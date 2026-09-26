@@ -48,11 +48,11 @@ Inspect `pkg/controller/resourceconfig/static_config.go` for the resource's `{Gr
 
 ### B. Mock Support & `realGCPSkipFixtures`
 *   MockGCP support for the updated resource must work hermetically.
-*   If a PR adds an existing fixture to `realGCPSkipFixtures` in `pkg/test/resourcefixture/golden_alignment_test.go`, evaluate the reason in context (it is not an automatic blocker). If it bypasses alignment for the changed resource instead of re-recording against real GCP, ask to remove the skip entry and re-record.
+*   If a PR adds an existing fixture to `realGCPSkipFixtures` in `pkg/test/goldenalignment/golden_alignment_test.go`, evaluate the reason in context (it is not an automatic blocker). If it bypasses alignment for the changed resource instead of re-recording against real GCP, ask to remove the skip entry and re-record.
 
 ### C. HTTP Log Diffs & `golden_alignment_test.go`
 *   Verify real vs. mock log diffs **do not contain discrepancies affecting the PR's target fields or behavior**.
-*   If unexpected log diffs exist that `pkg/test/resourcefixture/golden_alignment_test.go` missed, updating `golden_alignment_test.go` is **out of scope** for the PR; instead, explicitly **recommend creating a follow-up GitHub issue** in the review summary to capture the test gap (do **not** run `gh issue create` automatically without user confirmation).
+*   If unexpected log diffs exist that `pkg/test/goldenalignment/golden_alignment_test.go` missed, updating `golden_alignment_test.go` is **out of scope** for the PR; instead, explicitly **recommend creating a follow-up GitHub issue** in the review summary to capture the test gap (do **not** run `gh issue create` automatically without user confirmation).
 
 ### D. KRM Golden Object Files (`_generated_object_<testname>.golden.yaml`)
 *   For unmigrated dual-controller resources, inspect `_final_object_old_controller.golden.yaml` vs. `_generated_object_<testname>.golden.yaml` (and `_final_object.diff`) to verify status alignment.
