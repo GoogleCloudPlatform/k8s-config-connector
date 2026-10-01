@@ -34,10 +34,9 @@ import (
 
 var mockGCPSkipFixtures = map[string]bool{
 	// TODO(https://github.com/GoogleCloudPlatform/k8s-config-connector/issues/12388): Align outdated ComposerEnvironment mock logs with real GCP
-	"composer/v1beta1/composerenvironment/composerenvironmentwithkms":         true,
-	"composer/v1beta1/composerenvironment/composerenvironmentwithrefs":        true,
-	"composer/v1beta1/composerenvironment/composerenvironmentnodeconfig":      true,
-	"container/v1beta1/containernodepool/containernodepool-windowsnodeconfig": true,
+	"composer/v1beta1/composerenvironment/composerenvironmentwithkms":    true,
+	"composer/v1beta1/composerenvironment/composerenvironmentwithrefs":   true,
+	"composer/v1beta1/composerenvironment/composerenvironmentnodeconfig": true,
 	// TODO(17961): Re-record _http.log and _http_old_controller.log against real GCP after folding direct controllers into dual-controller mode
 	"dialogflowcx/v1alpha1/dialogflowcxflow/dialogflowcxflow-minimal":     true,
 	"dialogflowcx/v1alpha1/dialogflowcxflow/dialogflowcxflow-maximal":     true,
