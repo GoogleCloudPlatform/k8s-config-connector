@@ -17,12 +17,16 @@ package secretmanager
 import (
 	"context"
 	"testing"
+	"time"
 
+	secretmanagerpb "cloud.google.com/go/secretmanager/apiv1/secretmanagerpb"
 	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	pubsubv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/pubsub/v1beta1"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/secretmanager/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/common"
+	"google.golang.org/protobuf/types/known/durationpb"
+	"google.golang.org/protobuf/types/known/timestamppb"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -182,6 +186,55 @@ func TestSecretManagerSecret_NormalizeReferences(t *testing.T) {
 		}
 		if protoObj.KmsKeyName != externalKey {
 			t.Errorf("protoObj KmsKeyName = %q, want %q", protoObj.KmsKeyName, externalKey)
+		}
+	})
+}
+
+func TestSecretUpdatePathsTTL(t *testing.T) {
+	expires := timestamppb.New(time.Date(2035, 10, 2, 15, 1, 23, 0, time.UTC))
+	actual := &secretmanagerpb.Secret{
+		Expiration: &secretmanagerpb.Secret_ExpireTime{ExpireTime: expires},
+	}
+
+	t.Run("no-op TTL reconciliation", func(t *testing.T) {
+		resource := &secretmanagerpb.Secret{
+			Expiration: &secretmanagerpb.Secret_Ttl{Ttl: durationpb.New(100 * time.Second)},
+		}
+		got, err := secretUpdatePaths(resource, actual)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(got) != 0 {
+			t.Fatalf("update mask = %v, want empty", got)
+		}
+	})
+
+	t.Run("retains explicit expiration changes", func(t *testing.T) {
+		resource := &secretmanagerpb.Secret{
+			Expiration: &secretmanagerpb.Secret_ExpireTime{
+				ExpireTime: timestamppb.New(expires.AsTime().Add(time.Hour)),
+			},
+		}
+		got, err := secretUpdatePaths(resource, actual)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(got) != 1 || !got.Has("expire_time") {
+			t.Fatalf("update mask = %v, want only expire_time", got)
+		}
+	})
+
+	t.Run("retains unrelated changes", func(t *testing.T) {
+		resource := &secretmanagerpb.Secret{
+			Expiration: &secretmanagerpb.Secret_Ttl{Ttl: durationpb.New(100 * time.Second)},
+			Labels:     map[string]string{"new": "value"},
+		}
+		got, err := secretUpdatePaths(resource, actual)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(got) != 1 || !got.Has("labels") {
+			t.Fatalf("update mask = %v, want only labels", got)
 		}
 	})
 }
