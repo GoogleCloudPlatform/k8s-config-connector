@@ -71,6 +71,9 @@ var realGCPSkipFixtures = map[string]bool{
 	"tags/v1beta1/tagstagkey/tagkeyprojectautogen":                     true,
 	"compute/v1beta1/computeurlmap/globalcomputeurlmapredirect":        true,
 	"compute/v1beta1/computeurlmap/globalcomputeurlmapredirect-direct": true,
+	// NetworkConnectivity ServiceConnectionMap requires producer-side internal allowlist/permissions in real GCP.
+	"networkconnectivity/v1alpha1/networkconnectivityserviceconnectionmap/networkconnectivityserviceconnectionmap-maximal": true,
+	"networkconnectivity/v1alpha1/networkconnectivityserviceconnectionmap/networkconnectivityserviceconnectionmap-minimal": true,
 }
 
 func TestGoldenLogAlignment(t *testing.T) {
