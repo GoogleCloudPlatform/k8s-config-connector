@@ -33,3 +33,6 @@ spec:
       imageMinimumGcAge: "1m0s"
       imageMaximumGcAge: "1h0m0s"
       insecureKubeletReadonlyPortEnabled: false
+      allowedUnsafeSysctls:
+        - "kernel.msg*"
+        - "net.core.somaxconn"

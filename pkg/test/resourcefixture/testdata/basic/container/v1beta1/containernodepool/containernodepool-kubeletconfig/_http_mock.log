@@ -939,6 +939,10 @@ Content-Type: application/json
     "config": {
       "flexStart": false,
       "kubeletConfig": {
+        "allowedUnsafeSysctls": [
+          "kernel.msg*",
+          "net.core.somaxconn"
+        ],
         "cpuCfsQuota": true,
         "cpuCfsQuotaPeriod": "100ms",
         "cpuManagerPolicy": "none",
@@ -1003,6 +1007,10 @@ X-Xss-Protection: 0
     "flexStart": false,
     "imageType": "COS_CONTAINERD",
     "kubeletConfig": {
+      "allowedUnsafeSysctls": [
+        "kernel.msg*",
+        "net.core.somaxconn"
+      ],
       "cpuCfsQuota": true,
       "cpuCfsQuotaPeriod": "100ms",
       "cpuManagerPolicy": "none",
@@ -1074,6 +1082,11 @@ Content-Type: application/json
 
 {
   "kubeletConfig": {
+    "allowedUnsafeSysctls": [
+      "kernel.msg*",
+      "kernel.sem",
+      "net.core.somaxconn"
+    ],
     "cpuCfsQuota": true,
     "cpuCfsQuotaPeriod": "100ms",
     "cpuManagerPolicy": "none",
@@ -1134,6 +1147,11 @@ X-Xss-Protection: 0
     "flexStart": false,
     "imageType": "COS_CONTAINERD",
     "kubeletConfig": {
+      "allowedUnsafeSysctls": [
+        "kernel.msg*",
+        "kernel.sem",
+        "net.core.somaxconn"
+      ],
       "cpuCfsQuota": true,
       "cpuCfsQuotaPeriod": "100ms",
       "cpuManagerPolicy": "none",

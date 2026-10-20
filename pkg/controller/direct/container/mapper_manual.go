@@ -334,6 +334,7 @@ func KubeletConfig_FromProto(mapCtx *direct.MapContext, in *pb.NodeKubeletConfig
 	if in.InsecureKubeletReadonlyPortEnabled != nil {
 		out.InsecureKubeletReadonlyPortEnabled = direct.PtrTo(*in.InsecureKubeletReadonlyPortEnabled)
 	}
+	out.AllowedUnsafeSysctls = in.AllowedUnsafeSysctls
 	return out
 }
 
@@ -353,6 +354,7 @@ func KubeletConfig_ToProto(mapCtx *direct.MapContext, in *krm.KubeletConfig) *pb
 	if in.InsecureKubeletReadonlyPortEnabled != nil {
 		out.InsecureKubeletReadonlyPortEnabled = direct.PtrTo(*in.InsecureKubeletReadonlyPortEnabled)
 	}
+	out.AllowedUnsafeSysctls = in.AllowedUnsafeSysctls
 	return out
 }
 
