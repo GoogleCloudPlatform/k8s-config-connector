@@ -15,11 +15,16 @@
 package compute
 
 import (
+	"context"
 	"testing"
 
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/v1beta1"
 	refs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
+	"k8s.io/apimachinery/pkg/runtime"
+	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 )
 
 func TestIsPSCForwardingRule(t *testing.T) {
@@ -113,4 +118,114 @@ func TestIsPSCForwardingRule(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestResolveComputeAddress(t *testing.T) {
+	ctx := context.Background()
+	scheme := runtime.NewScheme()
+
+	addrWithSelfLink := &unstructured.Unstructured{
+		Object: map[string]interface{}{
+			"apiVersion": "compute.cnrm.cloud.google.com/v1beta1",
+			"kind":       "ComputeAddress",
+			"metadata": map[string]interface{}{
+				"name":      "my-address",
+				"namespace": "default",
+			},
+			"status": map[string]interface{}{
+				"conditions": []interface{}{
+					map[string]interface{}{
+						"type":   "Ready",
+						"status": "True",
+					},
+				},
+				"selfLink": "https://www.googleapis.com/compute/v1/projects/p1/regions/r1/addresses/my-address",
+				"observedState": map[string]interface{}{
+					"address": "10.0.0.5",
+				},
+			},
+		},
+	}
+
+	addrWithExternalRefOnly := &unstructured.Unstructured{
+		Object: map[string]interface{}{
+			"apiVersion": "compute.cnrm.cloud.google.com/v1beta1",
+			"kind":       "ComputeAddress",
+			"metadata": map[string]interface{}{
+				"name":      "my-ext-address",
+				"namespace": "default",
+			},
+			"status": map[string]interface{}{
+				"conditions": []interface{}{
+					map[string]interface{}{
+						"type":   "Ready",
+						"status": "True",
+					},
+				},
+				"externalRef": "projects/p1/regions/r1/addresses/my-ext-address",
+				"observedState": map[string]interface{}{
+					"address": "10.0.0.6",
+				},
+			},
+		},
+	}
+
+	client := fake.NewClientBuilder().WithScheme(scheme).WithObjects(addrWithSelfLink, addrWithExternalRefOnly).Build()
+
+	t.Run("PSC forwarding rule resolves to selfLink", func(t *testing.T) {
+		src := &krm.ComputeForwardingRule{
+			ObjectMeta: metav1.ObjectMeta{Namespace: "default"},
+			Spec: krm.ComputeForwardingRuleSpec{
+				Target: &krm.Target{
+					ServiceAttachmentRef: &refs.ComputeServiceAttachmentRef{Name: "my-sa"},
+				},
+			},
+		}
+		ref := &krm.ComputeAddressRef{Name: "my-address"}
+		resolved, err := ResolveComputeAddress(ctx, client, src, ref)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if got, want := resolved.External, "https://www.googleapis.com/compute/v1/projects/p1/regions/r1/addresses/my-address"; got != want {
+			t.Errorf("got %v, want %v", got, want)
+		}
+	})
+
+	t.Run("PSC forwarding rule falls back to externalRef", func(t *testing.T) {
+		src := &krm.ComputeForwardingRule{
+			ObjectMeta: metav1.ObjectMeta{Namespace: "default"},
+			Spec: krm.ComputeForwardingRuleSpec{
+				Target: &krm.Target{
+					ServiceAttachmentRef: &refs.ComputeServiceAttachmentRef{Name: "my-sa"},
+				},
+			},
+		}
+		ref := &krm.ComputeAddressRef{Name: "my-ext-address"}
+		resolved, err := ResolveComputeAddress(ctx, client, src, ref)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if got, want := resolved.External, "projects/p1/regions/r1/addresses/my-ext-address"; got != want {
+			t.Errorf("got %v, want %v", got, want)
+		}
+	})
+
+	t.Run("non-PSC forwarding rule resolves to status.observedState.address", func(t *testing.T) {
+		src := &krm.ComputeForwardingRule{
+			ObjectMeta: metav1.ObjectMeta{Namespace: "default"},
+			Spec: krm.ComputeForwardingRuleSpec{
+				Target: &krm.Target{
+					TargetVPNGatewayRef: &refs.ComputeTargetVPNGatewayRef{Name: "my-vpn"},
+				},
+			},
+		}
+		ref := &krm.ComputeAddressRef{Name: "my-address"}
+		resolved, err := ResolveComputeAddress(ctx, client, src, ref)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if got, want := resolved.External, "10.0.0.5"; got != want {
+			t.Errorf("got %v, want %v", got, want)
+		}
+	})
 }

@@ -2064,7 +2064,35 @@ func TestResolveComputeForwardingRulePSCAddressReference(t *testing.T) {
 			},
 		},
 	}
-	c := fake.NewClientBuilder().WithObjects(computeAddr).Build()
+
+	addressExternalRef := "projects/my-project/regions/us-central1/addresses/my-ext-addr"
+	computeAddrExtOnly := &unstructured.Unstructured{
+		Object: map[string]interface{}{
+			"apiVersion": "compute.cnrm.cloud.google.com/v1beta1",
+			"kind":       "ComputeAddress",
+			"metadata": map[string]interface{}{
+				"name":      "my-ext-addr",
+				"namespace": ns,
+			},
+			"spec": map[string]interface{}{
+				"location":    "us-central1",
+				"addressType": "INTERNAL",
+			},
+			"status": map[string]interface{}{
+				"externalRef": addressExternalRef,
+				"observedState": map[string]interface{}{
+					"address": addressIP,
+				},
+				"conditions": []interface{}{
+					map[string]interface{}{
+						"type":   "Ready",
+						"status": "True",
+					},
+				},
+			},
+		},
+	}
+	c := fake.NewClientBuilder().WithObjects(computeAddr, computeAddrExtOnly).Build()
 
 	refConfig := v1alpha1.ReferenceConfig{
 		TFField: "ip_address",
@@ -2122,7 +2150,42 @@ func TestResolveComputeForwardingRulePSCAddressReference(t *testing.T) {
 		t.Fatalf("PSC ComputeForwardingRule ipAddress = %v, want %v", got, addressSelfLink)
 	}
 
-	// Case 2: Non-PSC ComputeForwardingRule resolves addressRef to IP literal
+	// Case 2: PSC ComputeForwardingRule falls back to externalRef when selfLink is omitted
+	pscExtResource := &Resource{}
+	pscExtResource.SetGroupVersionKind(schema.GroupVersionKind{
+		Group:   "compute.cnrm.cloud.google.com",
+		Version: "v1beta1",
+		Kind:    "ComputeForwardingRule",
+	})
+	pscExtResource.SetNamespace(ns)
+	pscExtResource.Spec = map[string]interface{}{
+		"location": "us-central1",
+		"target": map[string]interface{}{
+			"serviceAttachmentRef": map[string]interface{}{
+				"name": "my-service-attachment",
+			},
+		},
+		"ipAddress": map[string]interface{}{
+			"addressRef": map[string]interface{}{
+				"name": "my-ext-addr",
+			},
+		},
+	}
+	pscExtConfig := map[string]interface{}{
+		"ipAddress": map[string]interface{}{
+			"addressRef": map[string]interface{}{
+				"name": "my-ext-addr",
+			},
+		},
+	}
+	if err := ResolveResourceReference([]string{"ip_address"}, pscExtConfig, refConfig, pscExtResource, c, smLoader); err != nil {
+		t.Fatalf("unexpected error resolving PSC externalRef: %v", err)
+	}
+	if got := pscExtConfig["ipAddress"]; got != addressExternalRef {
+		t.Fatalf("PSC ComputeForwardingRule ipAddress = %v, want %v", got, addressExternalRef)
+	}
+
+	// Case 3: Non-PSC ComputeForwardingRule resolves addressRef to IP literal
 	nonPSCResource := &Resource{}
 	nonPSCResource.SetGroupVersionKind(schema.GroupVersionKind{
 		Group:   "compute.cnrm.cloud.google.com",
