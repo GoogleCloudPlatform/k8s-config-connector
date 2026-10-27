@@ -27,7 +27,7 @@ import (
 )
 
 // ParentRef is a reference to a parent resource.
-// +kcc:ref=Project;SecretManagerSecret;StorageBucket
+// +kcc:ref=Project;SQLInstance;SecretManagerSecret;StorageBucket
 type TagsTagBindingParentRef struct {
 	// Kind to which we are binding the tag.  Defaults to Project if not specified.
 	// +optional
