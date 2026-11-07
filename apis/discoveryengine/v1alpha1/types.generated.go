@@ -120,6 +120,7 @@ type Assistant_ToolList struct {
 }
 */
 
+/* unreachable type DataConnector_ConnectorMetadata
 // +kcc:proto=google.cloud.discoveryengine.v1.DataConnector.ConnectorMetadata
 type DataConnector_ConnectorMetadata struct {
 	// Optional. Display title of the connector.
@@ -146,7 +147,9 @@ type DataConnector_ConnectorMetadata struct {
 	// +kcc:proto:field=google.cloud.discoveryengine.v1.DataConnector.ConnectorMetadata.note
 	Note *string `json:"note,omitempty"`
 }
+*/
 
+/* unreachable type DataProtectionPolicy
 // +kcc:proto=google.cloud.discoveryengine.v1.DataProtectionPolicy
 type DataProtectionPolicy struct {
 	// Optional. Specifies the sensitive data protection policy for the connector
@@ -154,6 +157,7 @@ type DataProtectionPolicy struct {
 	// +kcc:proto:field=google.cloud.discoveryengine.v1.DataProtectionPolicy.sensitive_data_protection_policy
 	SensitiveDataProtectionPolicy *DataProtectionPolicy_SensitiveDataProtectionPolicy `json:"sensitiveDataProtectionPolicy,omitempty"`
 }
+*/
 
 // +kcc:proto=google.cloud.discoveryengine.v1.IdpConfig
 type IdpConfig struct {

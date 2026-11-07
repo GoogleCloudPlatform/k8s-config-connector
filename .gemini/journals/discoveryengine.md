@@ -189,6 +189,14 @@
   3. **Third-Party IDP Workforce Pools**: For `idpType: THIRD_PARTY`, GCP validates that referenced workforce pool resources (`locations/global/workforcePools/<name>`) exist in the organization. Pre-existing pools (`dummy-pool` and `test-pool`) in the test organization were used in maximal fixtures to verify initial creation and updating across workforce pools.
   4. **Validation**: Both minimal and maximal fixtures recorded cleanly against real GCP with 7/7 checks passed in `_http_report.md`. Audit probe logs verified real GCP interactions (`X-Audit-Probe: true`). Round-trip fuzzer passed cleanly. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` to reflect the newly covered fields.
 
+### [2026-11-06] DiscoveryEngineDataConnector Prepopulation
+- **Context**: Prepopulating direct KRM types, identity, and judgement queue for `DiscoveryEngineDataConnector` (Issue #15183).
+- **Details**:
+  1. `google.cloud.discoveryengine.v1.DataConnector` was added in proto commit `4d40dcbbad29b0ad0927d748796c6bb207a277de`.
+  2. Scaffolding `DiscoveryEngineDataConnector` using `NEW_PROTO_SHA` (`6a1db32dc52fd9421c1743dc8f5faa7a15e518d1`) along with other Greenfield resources in `apis/discoveryengine/generate.sh`.
+  3. Added `DiscoveryEngineDataConnector` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle` and opened triage entries in `apis/discoveryengine/judgement_queue.yaml`.
+- **Impact**: Cleanly scaffolds `DiscoveryEngineDataConnector` direct types, identity, and open judgement queue without regressions in existing DiscoveryEngine resources.
+
 ### [2026-12-02] DiscoveryEngineAssistant Direct Controller Implementation
 - **Context**: Greenfield Step 2 implementation (direct controller, fuzzer, and E2E fixtures) for `DiscoveryEngineAssistant` (Issue #16947).
 - **Details & Learnings**:
