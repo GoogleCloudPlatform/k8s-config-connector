@@ -1,3 +1,4 @@
+# Phase: CREATE
 GRPC /google.cloud.modelarmor.v1.ModelArmor/GetTemplate
 
 {
@@ -111,6 +112,7 @@ OK
 
 ---
 
+# Phase: UPDATE
 GRPC /google.cloud.modelarmor.v1.ModelArmor/GetTemplate
 
 {
@@ -179,7 +181,7 @@ GRPC /google.cloud.modelarmor.v1.ModelArmor/UpdateTemplate
         "filterEnforcement": "ENABLED"
       },
       "piAndJailbreakFilterSettings": {
-        "confidenceLevel": "MEDIUM_AND_ABOVE",
+        "confidenceLevel": "LOW_AND_ABOVE",
         "filterEnforcement": "ENABLED"
       },
       "raiSettings": {
@@ -219,7 +221,7 @@ GRPC /google.cloud.modelarmor.v1.ModelArmor/UpdateTemplate
       }
     }
   },
-  "updateMask": "filterConfig,labels,templateMetadata"
+  "updateMask": "labels,templateMetadata"
 }
 
 OK
@@ -231,7 +233,7 @@ OK
       "filterEnforcement": "ENABLED"
     },
     "piAndJailbreakFilterSettings": {
-      "confidenceLevel": "MEDIUM_AND_ABOVE",
+      "confidenceLevel": "LOW_AND_ABOVE",
       "filterEnforcement": "ENABLED"
     },
     "raiSettings": {
@@ -286,7 +288,7 @@ OK
       "filterEnforcement": "ENABLED"
     },
     "piAndJailbreakFilterSettings": {
-      "confidenceLevel": "MEDIUM_AND_ABOVE",
+      "confidenceLevel": "LOW_AND_ABOVE",
       "filterEnforcement": "ENABLED"
     },
     "raiSettings": {
@@ -330,6 +332,7 @@ OK
 
 ---
 
+# Phase: DELETE
 GRPC /google.cloud.modelarmor.v1.ModelArmor/DeleteTemplate
 
 {
