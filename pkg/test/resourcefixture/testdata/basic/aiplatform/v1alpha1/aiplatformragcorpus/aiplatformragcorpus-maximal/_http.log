@@ -88,34 +88,6 @@ OK
 
 ---
 
-GRPC /google.cloud.aiplatform.v1.VertexRagDataService/GetRagCorpus
-
-{
-  "name": "projects/${projectId}/locations/us-central1/ragCorpora/3671317703655686144"
-}
-
-OK
-
-{
-  "corpusStatus": {
-    "state": "ACTIVE"
-  },
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "description": "Maximal test for AIPlatformRAGCorpus",
-  "displayName": "ragcorpus-max-${uniqueId}",
-  "name": "projects/${projectId}/locations/us-central1/ragCorpora/3671317703655686144",
-  "updateTime": "2024-04-01T12:34:56.123456Z",
-  "vectorDbConfig": {
-    "ragEmbeddingModelConfig": {
-      "vertexPredictionEndpoint": {
-        "endpoint": "projects/${projectNumber}/locations/us-central1/publishers/google/models/text-embedding-005"
-      }
-    }
-  }
-}
-
----
-
 GRPC /google.cloud.aiplatform.v1.VertexRagDataService/DeleteRagCorpus
 
 {

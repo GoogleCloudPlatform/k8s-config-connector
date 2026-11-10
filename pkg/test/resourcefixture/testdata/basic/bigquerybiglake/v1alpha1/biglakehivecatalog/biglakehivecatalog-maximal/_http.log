@@ -249,29 +249,6 @@ OK
 
 ---
 
-GRPC /google.cloud.biglake.hive.v1.HiveMetastoreService/GetHiveCatalog
-
-{
-  "name": "projects/${projectId}/catalogs/biglakehivecatalog_max_${uniqueId}"
-}
-
-OK
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "description": "Updated Maximal BigLake Hive Catalog",
-  "locationUri": "gs://${projectId}-hive-max-${uniqueId}",
-  "name": "projects/${projectId}/catalogs/biglakehivecatalog_max_${uniqueId}",
-  "replicas": [
-    {
-      "region": "us-central1"
-    }
-  ],
-  "updateTime": "2024-04-01T12:34:56.123456Z"
-}
-
----
-
 GRPC /google.cloud.biglake.hive.v1.HiveMetastoreService/DeleteHiveCatalog
 
 {

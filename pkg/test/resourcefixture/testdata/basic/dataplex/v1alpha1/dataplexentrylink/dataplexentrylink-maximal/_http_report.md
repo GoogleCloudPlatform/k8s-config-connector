@@ -2,9 +2,9 @@
 
 - **Primary Resource:** `DataplexEntryLink` (`dataplex.cnrm.cloud.google.com/v1alpha1`)
 - **Resource Name:** `dataplexentrylink-maximal-${uniqueId} (resourceID: dataplexentrylink-max-${uniqueId})`
-- **Source Log:** `_http.log` (26 total HTTP entries, 22 dependency entries)
+- **Source Log:** `_http.log` (24 total HTTP entries, 20 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:213b6b173b2b1747`
+- **Integrity Hash:** `sha256:72734a810e6c3fc5`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
@@ -15,8 +15,8 @@ _No `update.yaml` in this fixture._
 | Dependency Kind | Total RPCs | Phases |
 | :--- | :--- | :--- |
 | `DataplexEntry` | 8 | `CREATE`, `DELETE` |
-| `DataplexEntryGroup` | 7 | `CREATE`, `DELETE` |
-| `DataplexEntryType` | 7 | `CREATE`, `DELETE` |
+| `DataplexEntryGroup` | 6 | `CREATE`, `DELETE` |
+| `DataplexEntryType` | 6 | `CREATE`, `DELETE` |
 
 ## 2. Primary Resource RPC Summary
 

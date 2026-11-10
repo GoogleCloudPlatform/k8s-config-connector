@@ -2,9 +2,9 @@
 
 - **Primary Resource:** `AIPlatformModelMonitor` (`aiplatform.cnrm.cloud.google.com/v1alpha1`)
 - **Resource Name:** `modelmonitor-max-${uniqueId}`
-- **Source Log:** `_http.log` (19 total HTTP entries, 7 dependency entries)
+- **Source Log:** `_http.log` (17 total HTTP entries, 6 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:794dca9fd5d299cb`
+- **Integrity Hash:** `sha256:2a1eb798d7f697e6`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
@@ -20,7 +20,7 @@
 
 | Dependency Kind | Total RPCs | Phases |
 | :--- | :--- | :--- |
-| `AIPlatformModel` | 7 | `CREATE`, `DELETE` |
+| `AIPlatformModel` | 6 | `CREATE`, `DELETE` |
 
 ## 2. Primary Resource RPC Summary
 
@@ -36,8 +36,7 @@
 | 12 | `UPDATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1beta1.ModelMonitoringService/`<br>`GetModelMonitor` | Pre-update read |
 | 13 | `UPDATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1beta1.ModelMonitoringService/`<br>`UpdateModelMonitor` | LRO: update -> done (sync)<br>updateMask: displayName, modelMonitoringSchema, notificationSpec, tabularObjective |
 | 14 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1beta1.ModelMonitoringService/`<br>`GetModelMonitor` | Pre-delete read |
-| 15 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1beta1.ModelMonitoringService/`<br>`GetModelMonitor` | Pre-delete read |
-| 16 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1beta1.ModelMonitoringService/`<br>`DeleteModelMonitor` | LRO: delete -> done (sync)<br>Deleted resource |
+| 15 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1beta1.ModelMonitoringService/`<br>`DeleteModelMonitor` | LRO: delete -> done (sync)<br>Deleted resource |
 
 ## 3. Automated Validation Checks
 

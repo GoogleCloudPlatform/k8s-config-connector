@@ -2,15 +2,15 @@
 
 - **Primary Resource:** `AIPlatformFeatureView` (`aiplatform.cnrm.cloud.google.com/v1alpha1`)
 - **Resource Name:** `aiplatformfeatureview-${uniqueId} (resourceID: featureview${uniqueId})`
-- **Source Log:** `_http.log` (26 total HTTP entries, 10 dependency entries)
+- **Source Log:** `_http.log` (22 total HTTP entries, 10 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:826fc78c375f3fa9`
+- **Integrity Hash:** `sha256:21396f120e91dc35`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
 | Field | Change (`create` -> `update`) | Sent in Update? | Final GCP State |
 | :--- | :--- | :--- | :--- |
-| `spec.syncConfig.cron` | **from:** `"0 0 * * *"`<br>**to:** `"0 12 * * *"` | Yes (#15 `GRPC`) | Yes |
+| `spec.syncConfig.cron` | **from:** `"0 0 * * *"`<br>**to:** `"0 12 * * *"` | Yes (#14 `GRPC`) | Yes |
 
 ## Dependency Traffic Summary
 
@@ -28,15 +28,11 @@
 | 10 | `CREATE` | `GRPC` `404` | `/google.cloud.aiplatform.v1.FeatureOnlineStoreAdminService/`<br>`GetFeatureView` | Post-create eventual-consistency poll |
 | 11 | `CREATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.FeatureOnlineStoreAdminService/`<br>`CreateFeatureView` | LRO: create -> done (#12)<br>Composite create follow-up (`GRPC`) |
 | 13 | `CREATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.FeatureOnlineStoreAdminService/`<br>`GetFeatureView` | Post-create read (matches `create.yaml`) |
-| 14 | `UPDATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.FeatureOnlineStoreAdminService/`<br>`GetFeatureView` | Pre-update read |
-| 15 | `UPDATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.FeatureOnlineStoreAdminService/`<br>`UpdateFeatureView` | LRO: update -> done (sync)<br>updateMask: syncConfig |
-| 16 | `UPDATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.FeatureOnlineStoreAdminService/`<br>`GetFeatureView` | Post-update read (matches `update.yaml`) |
-| 17 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.FeatureOnlineStoreAdminService/`<br>`GetFeatureView` | Pre-delete read |
-| 18 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.FeatureOnlineStoreAdminService/`<br>`GetFeatureView` | Pre-delete read |
-| 19 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.FeatureOnlineStoreAdminService/`<br>`DeleteFeatureView` | LRO: delete -> done (sync)<br>Deleted resource |
-| 20 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.FeatureOnlineStoreAdminService/`<br>`GetFeatureOnlineStore` | Pre-delete read |
-| 21 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.FeatureOnlineStoreAdminService/`<br>`GetFeatureOnlineStore` | Pre-delete read |
-| 22 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.FeatureOnlineStoreAdminService/`<br>`DeleteFeatureOnlineStore` | LRO: delete -> done (sync)<br>Deleted resource |
+| 14 | `UPDATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.FeatureOnlineStoreAdminService/`<br>`UpdateFeatureView` | LRO: update -> done (sync)<br>updateMask: syncConfig |
+| 15 | `UPDATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.FeatureOnlineStoreAdminService/`<br>`GetFeatureView` | Post-update read (matches `update.yaml`) |
+| 16 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.FeatureOnlineStoreAdminService/`<br>`DeleteFeatureView` | LRO: delete -> done (sync)<br>Deleted resource |
+| 17 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.FeatureOnlineStoreAdminService/`<br>`GetFeatureOnlineStore` | Pre-delete read |
+| 18 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.FeatureOnlineStoreAdminService/`<br>`DeleteFeatureOnlineStore` | LRO: delete -> done (sync)<br>Deleted resource |
 
 ## 3. Automated Validation Checks
 

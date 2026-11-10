@@ -2,15 +2,15 @@
 
 - **Primary Resource:** `DataplexAspectType` (`dataplex.cnrm.cloud.google.com/v1alpha1`)
 - **Resource Name:** `aspecttype-minimal-${uniqueId}`
-- **Source Log:** `_http.log` (12 total HTTP entries, 0 dependency entries)
+- **Source Log:** `_http.log` (9 total HTTP entries, 0 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:c252b59abfae04b9`
+- **Integrity Hash:** `sha256:4e5d859428c4acd4`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
 | Field | Change (`create` -> `update`) | Sent in Update? | Final GCP State |
 | :--- | :--- | :--- | :--- |
-| `spec.description` | **from:** `"Minimal aspect type"`<br>**to:** `"Minimal aspect type updated"` | Yes (#6 `GRPC`) | Yes |
+| `spec.description` | **from:** `"Minimal aspect type"`<br>**to:** `"Minimal aspect type updated"` | Yes (#5 `GRPC`) | Yes |
 
 ## 2. Primary Resource RPC Summary
 
@@ -19,12 +19,9 @@
 | 1 | `CREATE` | `GRPC` `404` | `/google.cloud.dataplex.v1.CatalogService/`<br>`GetAspectType` | Pre-create existence check |
 | 2 | `CREATE` | `GRPC` `200` | `/google.cloud.dataplex.v1.CatalogService/`<br>`CreateAspectType` | LRO: create -> done (#3)<br>Created resource |
 | 4 | `CREATE` | `GRPC` `200` | `/google.cloud.dataplex.v1.CatalogService/`<br>`GetAspectType` | Post-create read (matches `create.yaml`) |
-| 5 | `CREATE` | `GRPC` `200` | `/google.cloud.dataplex.v1.CatalogService/`<br>`GetAspectType` | Post-create read (matches `create.yaml`) |
-| 6 | `UPDATE` | `GRPC` `200` | `/google.cloud.dataplex.v1.CatalogService/`<br>`UpdateAspectType` | LRO: update -> done (#7)<br>updateMask: description |
-| 8 | `UPDATE` | `GRPC` `200` | `/google.cloud.dataplex.v1.CatalogService/`<br>`GetAspectType` | Post-update read (matches `update.yaml`) |
-| 9 | `UPDATE` | `GRPC` `200` | `/google.cloud.dataplex.v1.CatalogService/`<br>`GetAspectType` | Post-update read (matches `update.yaml`) |
-| 10 | `UPDATE` | `GRPC` `200` | `/google.cloud.dataplex.v1.CatalogService/`<br>`GetAspectType` | Post-update read (matches `update.yaml`) |
-| 11 | `DELETE` | `GRPC` `200` | `/google.cloud.dataplex.v1.CatalogService/`<br>`DeleteAspectType` | LRO: delete -> done (#12)<br>Deleted resource |
+| 5 | `UPDATE` | `GRPC` `200` | `/google.cloud.dataplex.v1.CatalogService/`<br>`UpdateAspectType` | LRO: update -> done (#6)<br>updateMask: description |
+| 7 | `UPDATE` | `GRPC` `200` | `/google.cloud.dataplex.v1.CatalogService/`<br>`GetAspectType` | Post-update read (matches `update.yaml`) |
+| 8 | `DELETE` | `GRPC` `200` | `/google.cloud.dataplex.v1.CatalogService/`<br>`DeleteAspectType` | LRO: delete -> done (#9)<br>Deleted resource |
 
 ## 3. Automated Validation Checks
 

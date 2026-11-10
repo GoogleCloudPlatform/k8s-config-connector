@@ -2,9 +2,9 @@
 
 - **Primary Resource:** `DataplexMetadataFeed` (`dataplex.cnrm.cloud.google.com/v1alpha1`)
 - **Resource Name:** `metadatafeed-maximal-${uniqueId}`
-- **Source Log:** `_http.log` (43 total HTTP entries, 34 dependency entries)
+- **Source Log:** `_http.log` (40 total HTTP entries, 31 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:30475fda36236e9a`
+- **Integrity Hash:** `sha256:4616e310e7d967f5`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
@@ -17,9 +17,9 @@
 
 | Dependency Kind | Total RPCs | Phases |
 | :--- | :--- | :--- |
-| `DataplexAspectType` | 8 | `CREATE`, `DELETE` |
-| `DataplexEntryGroup` | 7 | `CREATE`, `DELETE` |
-| `DataplexEntryType` | 7 | `CREATE`, `DELETE` |
+| `DataplexAspectType` | 7 | `CREATE`, `DELETE` |
+| `DataplexEntryGroup` | 6 | `CREATE`, `DELETE` |
+| `DataplexEntryType` | 6 | `CREATE`, `DELETE` |
 | `Project` | 1 | `UPDATE` |
 | `PubSubTopic` | 11 | `CREATE`, `DELETE` |
 

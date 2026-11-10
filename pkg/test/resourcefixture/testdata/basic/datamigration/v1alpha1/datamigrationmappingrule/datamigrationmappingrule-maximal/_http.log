@@ -218,33 +218,6 @@ OK
 
 ---
 
-GRPC /google.cloud.clouddms.v1.DataMigrationService/GetMappingRule
-
-{
-  "name": "projects/${projectId}/locations/us-central1/conversionWorkspaces/datamigrationmappingrule-maximal-dep-${uniqueId}/mappingRules/datamigrationmappingrule-maximal-${uniqueId}"
-}
-
-OK
-
-{
-  "displayName": "Maximal Mapping Rule ${uniqueId}",
-  "filter": {
-    "entities": [
-      "schema1.table1"
-    ]
-  },
-  "revisionCreateTime": "2024-04-01T12:34:56.123456Z",
-  "revisionId": "revision-id-placeholder",
-  "ruleOrder": "2",
-  "ruleScope": "DATABASE_ENTITY_TYPE_TABLE",
-  "singleEntityRename": {
-    "newName": "renamed_table"
-  },
-  "state": "ENABLED"
-}
-
----
-
 GRPC /google.cloud.clouddms.v1.DataMigrationService/DeleteMappingRule
 
 {
@@ -254,48 +227,6 @@ GRPC /google.cloud.clouddms.v1.DataMigrationService/DeleteMappingRule
 error: rpc error: code = NotFound desc = com.google.apps.framework.request.CanonicalCodeException: MappingRule (projects/${projectId}/locations/us-central1/conversionWorkspaces/datamigrationmappingrule-maximal-dep-${uniqueId}/mappingRules/datamigrationmappingrule-maximal-${uniqueId}) does not exist Code: NOT_FOUND
 
 {}
-
----
-
-GRPC /google.cloud.clouddms.v1.DataMigrationService/GetConversionWorkspace
-
-{
-  "name": "projects/${projectId}/locations/us-central1/conversionWorkspaces/datamigrationmappingrule-maximal-dep-${uniqueId}"
-}
-
-OK
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "destination": {
-    "engine": "POSTGRESQL",
-    "version": "14"
-  },
-  "displayName": "datamigrationmappingrule-maximal-dep-${uniqueId}",
-  "globalSettings": {
-    "has_apply": "false",
-    "has_apply_success": "false",
-    "has_convert": "false",
-    "has_convert_success": "false",
-    "has_dry_run": "false",
-    "has_dry_run_success": "false",
-    "has_ora2pg": "false",
-    "has_ora2pg_success": "false",
-    "has_rules": "ConditionalColumnSetValueRule: 3, ConvertRowIdToColumnRule: 1, SingleEntityRenameRule: 1",
-    "has_seed": "false",
-    "has_seed_success": "false",
-    "needs_conversion_for_issues": "false"
-  },
-  "hasUncommittedChanges": true,
-  "latestCommitId": "5498ed98",
-  "latestCommitTime": "2024-04-01T12:34:56.123456Z",
-  "name": "projects/${projectId}/locations/us-central1/conversionWorkspaces/datamigrationmappingrule-maximal-dep-${uniqueId}",
-  "source": {
-    "engine": "ORACLE",
-    "version": "11"
-  },
-  "updateTime": "2024-04-01T12:34:56.123456Z"
-}
 
 ---
 

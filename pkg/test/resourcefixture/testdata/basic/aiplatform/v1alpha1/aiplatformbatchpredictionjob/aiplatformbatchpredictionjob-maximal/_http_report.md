@@ -2,9 +2,9 @@
 
 - **Primary Resource:** `AIPlatformBatchPredictionJob` (`aiplatform.cnrm.cloud.google.com/v1alpha1`)
 - **Resource Name:** `bpj-max-${uniqueId}`
-- **Source Log:** `_http.log` (11 total HTTP entries, 6 dependency entries)
+- **Source Log:** `_http.log` (10 total HTTP entries, 6 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:7663914817635872`
+- **Integrity Hash:** `sha256:c6c34eb30bba09d3`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
@@ -23,8 +23,7 @@ _No `update.yaml` in this fixture._
 | 4 | `CREATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.JobService/`<br>`CreateBatchPredictionJob` | Created resource |
 | 5 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.JobService/`<br>`GetBatchPredictionJob` | Pre-delete read |
 | 6 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.JobService/`<br>`GetBatchPredictionJob` | Pre-delete read |
-| 7 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.JobService/`<br>`GetBatchPredictionJob` | Pre-delete read |
-| 8 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.JobService/`<br>`DeleteBatchPredictionJob` | LRO: delete -> done (sync)<br>Deleted resource |
+| 7 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.JobService/`<br>`DeleteBatchPredictionJob` | LRO: delete -> done (sync)<br>Deleted resource |
 
 ## 3. Automated Validation Checks
 

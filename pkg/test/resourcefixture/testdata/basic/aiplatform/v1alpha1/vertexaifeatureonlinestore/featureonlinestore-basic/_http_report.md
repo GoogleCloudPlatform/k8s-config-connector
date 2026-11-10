@@ -2,15 +2,15 @@
 
 - **Primary Resource:** `VertexAIFeatureOnlineStore` (`aiplatform.cnrm.cloud.google.com/v1alpha1`)
 - **Resource Name:** `featureonlinestore${uniqueId}`
-- **Source Log:** `_http.log` (11 total HTTP entries, 0 dependency entries)
+- **Source Log:** `_http.log` (8 total HTTP entries, 0 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:f59bd22581207d3e`
+- **Integrity Hash:** `sha256:7016b1f3126ed579`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
 | Field | Change (`create` -> `update`) | Sent in Update? | Final GCP State |
 | :--- | :--- | :--- | :--- |
-| `spec.labels.foo` | **from:** `"bar"`<br>**to:** `"baz"` | Yes (#6 `GRPC`) | Yes |
+| `spec.labels.foo` | **from:** `"bar"`<br>**to:** `"baz"` | Yes (#5 `GRPC`) | Yes |
 
 ## 2. Primary Resource RPC Summary
 
@@ -19,12 +19,9 @@
 | 1 | `CREATE` | `GRPC` `404` | `/google.cloud.aiplatform.v1.FeatureOnlineStoreAdminService/`<br>`GetFeatureOnlineStore` | Pre-create existence check |
 | 2 | `CREATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.FeatureOnlineStoreAdminService/`<br>`CreateFeatureOnlineStore` | LRO: create -> done (#3)<br>Created resource |
 | 4 | `CREATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.FeatureOnlineStoreAdminService/`<br>`GetFeatureOnlineStore` | Post-create read (matches `create.yaml`) |
-| 5 | `UPDATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.FeatureOnlineStoreAdminService/`<br>`GetFeatureOnlineStore` | Pre-update read |
-| 6 | `UPDATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.FeatureOnlineStoreAdminService/`<br>`UpdateFeatureOnlineStore` | LRO: update -> done (#7)<br>updateMask: labels |
-| 8 | `UPDATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.FeatureOnlineStoreAdminService/`<br>`GetFeatureOnlineStore` | Post-update read (matches `update.yaml`) |
-| 9 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.FeatureOnlineStoreAdminService/`<br>`GetFeatureOnlineStore` | Pre-delete read |
-| 10 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.FeatureOnlineStoreAdminService/`<br>`GetFeatureOnlineStore` | Pre-delete read |
-| 11 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.FeatureOnlineStoreAdminService/`<br>`DeleteFeatureOnlineStore` | LRO: delete -> done (sync)<br>Deleted resource |
+| 5 | `UPDATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.FeatureOnlineStoreAdminService/`<br>`UpdateFeatureOnlineStore` | LRO: update -> done (#6)<br>updateMask: labels |
+| 7 | `UPDATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.FeatureOnlineStoreAdminService/`<br>`GetFeatureOnlineStore` | Post-update read (matches `update.yaml`) |
+| 8 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.FeatureOnlineStoreAdminService/`<br>`DeleteFeatureOnlineStore` | LRO: delete -> done (sync)<br>Deleted resource |
 
 ## 3. Automated Validation Checks
 

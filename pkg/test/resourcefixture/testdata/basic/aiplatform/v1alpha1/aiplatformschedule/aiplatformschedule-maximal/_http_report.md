@@ -2,9 +2,9 @@
 
 - **Primary Resource:** `AIPlatformSchedule` (`aiplatform.cnrm.cloud.google.com/v1alpha1`)
 - **Resource Name:** `aiplatformschedule-maximal-${uniqueId}`
-- **Source Log:** `_http.log` (13 total HTTP entries, 6 dependency entries)
+- **Source Log:** `_http.log` (11 total HTTP entries, 6 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:4ab8e91a117aa115`
+- **Integrity Hash:** `sha256:933fee84da0d7374`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
@@ -28,9 +28,7 @@
 | 5 | `CREATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.ScheduleService/`<br>`GetSchedule` | Post-create read (matches `create.yaml`) |
 | 6 | `UPDATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.ScheduleService/`<br>`UpdateSchedule` | updateMask: allowQueueing, displayName, maxConcurrentRunCount |
 | 7 | `UPDATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.ScheduleService/`<br>`GetSchedule` | Post-update read (matches `update.yaml`) |
-| 8 | `UPDATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.ScheduleService/`<br>`GetSchedule` | Post-update read (matches `update.yaml`) |
-| 9 | `UPDATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.ScheduleService/`<br>`GetSchedule` | Post-update read (matches `update.yaml`) |
-| 10 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.ScheduleService/`<br>`DeleteSchedule` | LRO: delete -> done (sync)<br>Deleted resource |
+| 8 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.ScheduleService/`<br>`DeleteSchedule` | LRO: delete -> done (sync)<br>Deleted resource |
 
 ## 3. Automated Validation Checks
 
