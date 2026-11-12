@@ -150,6 +150,10 @@ cp ${REPO_ROOT}/mockgcp/apis/google/cloud/dataform/v1/* google/cloud/dataform/v1
 mkdir -p google/cloud/memorystore/v1
 cp ${REPO_ROOT}/mockgcp/apis/google/cloud/memorystore/v1/memorystore.proto google/cloud/memorystore/v1/memorystore.proto
 
+# Overwrite cloud_redis_cluster.proto with the updated version that has zones and active_zones
+mkdir -p google/cloud/redis/cluster/v1
+cp ${REPO_ROOT}/mockgcp/apis/google/cloud/redis/cluster/v1/cloud_redis_cluster.proto google/cloud/redis/cluster/v1/cloud_redis_cluster.proto
+
 # Patch monitoring dashboard metrics.proto to include OpsAnalyticsQuery
 sed -i '/string prometheus_query = 6;/a \ \ \ \ // A query used to fetch time series with SQL.\n    OpsAnalyticsQuery ops_analytics_query = 8;' google/monitoring/dashboard/v1/metrics.proto
 cat >> google/monitoring/dashboard/v1/metrics.proto <<EOF
