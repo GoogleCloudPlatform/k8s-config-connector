@@ -59,6 +59,15 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 				}
 			}
 		}
+		if path == ".name" && strings.Contains(value, "/agent/entityTypes/") {
+			tokens := strings.Split(value, "/")
+			for i := 0; i < len(tokens)-1; i++ {
+				if tokens[i] == "entityTypes" && i > 0 && tokens[i-1] == "agent" {
+					entityTypeID := tokens[i+1]
+					replacements.ReplaceStringValue(entityTypeID, "${entityTypeID}")
+				}
+			}
+		}
 		if strings.Contains(value, "/conversationDatasets/") {
 			tokens := strings.Split(value, "/")
 			for i := 0; i < len(tokens)-1; i++ {
