@@ -2,27 +2,21 @@
 
 - **Primary Resource:** `FirebaseAndroidApp` (`firebase.cnrm.cloud.google.com/v1alpha1`)
 - **Resource Name:** `firebaseandroidapp-${uniqueId}`
-- **Source Log:** `_http.log` (7 total HTTP entries, 2 dependency entries)
+- **Source Log:** `_http.log` (5 total HTTP entries, 0 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:c3ad70dd53e0c235`
+- **Integrity Hash:** `sha256:0df3dd7d41716d71`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
 _No `update.yaml` in this fixture._
 
-## Dependency Traffic Summary
-
-| Dependency Kind | Total RPCs | Phases |
-| :--- | :--- | :--- |
-| `FirebaseProject` | 2 | `CREATE`, `DELETE` |
-
 ## 2. Primary Resource RPC Summary
 
 | # | Phase | Method / Status | Endpoint | Details / LRO / Mask |
 | :--- | :--- | :--- | :--- | :--- |
-| 2 | `CREATE` | `POST` `200` | `.../androidApps` | LRO: create -> done (#3..#4)<br>Created resource |
-| 5 | `CREATE` | `GET` `200` | `.../androidApps/`<br>`1:${projectNumber}:android:a8e7a1ea798bfe548b7d90` | Post-create read (matches `create.yaml`) |
-| 6 | `DELETE` | `POST` `200` | `.../androidApps/`<br>`1:${projectNumber}:android:a8e7a1ea798bfe548b7d90:remove` | LRO: create -> done (sync)<br>Teardown (`POST`) |
+| 1 | `CREATE` | `POST` `200` | `.../androidApps` | LRO: create -> done (#2..#3)<br>Created resource |
+| 4 | `CREATE` | `GET` `200` | `.../androidApps/`<br>`1:${projectNumber}:android:e0ec16c940d75f1d8b7d90` | Post-create read (matches `create.yaml`) |
+| 5 | `DELETE` | `POST` `200` | `.../androidApps/`<br>`1:${projectNumber}:android:e0ec16c940d75f1d8b7d90:remove` | LRO: create -> done (sync)<br>Teardown (`POST`) |
 
 ## 3. Automated Validation Checks
 
