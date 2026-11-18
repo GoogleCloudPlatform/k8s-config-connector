@@ -39,9 +39,8 @@ var mockGCPSkipFixtures = map[string]bool{
 	"composer/v1beta1/composerenvironment/composerenvironmentnodeconfig":      true,
 	"container/v1beta1/containernodepool/containernodepool-windowsnodeconfig": true,
 	// TODO(17961): Re-record _http.log and _http_old_controller.log against real GCP after folding direct controllers into dual-controller mode
-	"dialogflowcx/v1alpha1/dialogflowcxflow/dialogflowcxflow-minimal":     true,
-	"dialogflowcx/v1alpha1/dialogflowcxflow/dialogflowcxflow-maximal":     true,
-	"dialogflowcx/v1alpha1/dialogflowcxwebhook/dialogflowcxwebhook-basic": true,
+	"dialogflowcx/v1alpha1/dialogflowcxflow/dialogflowcxflow-minimal": true,
+	"dialogflowcx/v1alpha1/dialogflowcxflow/dialogflowcxflow-maximal": true,
 	// AlloyDB restore continuous backup test relies on pre-existing resources in external project KCC_ALLOYDB_TEST_PROJECT
 	"alloydb/v1beta1/alloydbcluster/restorecontinuesbackupalloydbcluster": true,
 	// monitoringalertpolicy baseline _http.log was recorded without condition names on update; cannot re-record against real GCP until missing documentation.mimeType is resolved (see #17000)
