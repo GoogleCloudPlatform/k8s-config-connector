@@ -92,4 +92,13 @@
   - Golden objects updated to align with MockGCP's standard agent ID `9ff582e4-9e01-416e-b373-418b2e4f4e75`.
   - `TestGoldenLogAlignment` and `./dev/ci/presubmits/tests-e2e-fixtures-suite dialogflowcx` pass with zero discrepancies.
 
+## DialogflowCXWebhook Direct Controller Implementation
+
+- **Service-Generated Resource ID**: `DialogflowCXWebhook` uses server-assigned IDs (UUIDs). Follows service-generated ID rules:
+  - `Find()` pre-checks `!a.id.HasIdentitySpecified()` and returns `false, nil` without calling API when empty.
+  - `Create()` clears `resource.Name = ""` before sending `CreateWebhook` request so GCP assigns the UUID.
+  - Sets `spec.resourceID` via `createOp.SetSpecResourceID` upon creation to maintain backward compatibility with brownfield Terraform controller.
+  - Populates both `status.name` and `status.externalRef` on status updates.
+- **Reconciliation & CompareBrownfieldSpec**: Used `common.CompareBrownfieldSpec` with `DialogflowCXWebhookSpec_FromProto` and `DialogflowCXWebhookSpec_ToProto` to compare spec fields and generate the FieldMask for `UpdateWebhookRequest`, ensuring 0-write steady-state re-reconciliation.
+- **Client & Endpoint**: GAPIC REST client (`cx.NewWebhooksRESTClient`) with `{location}-dialogflow.googleapis.com` endpoint without port suffix cleanly aligns with MockGCP and real GCP recording.
 
