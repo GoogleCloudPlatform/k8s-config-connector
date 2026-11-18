@@ -40,6 +40,9 @@ Use this review guide when reviewing a **Greenfield Step 2** PR for `<Kind>`. En
 
 ## 4. Real-GCP E2E Fixtures & Ratcheting Opt-In
 *   Verify `pkg/test/resourcefixture/testdata/basic/<service>/<version>/<kind_lower>/` contains both `<kind_lower>-minimal` and `<kind_lower>-maximal` fixtures with `create.yaml`, `update.yaml` (if mutable), `_http.log`, and `_audit_probe.log` recorded against **real GCP** (never mockgcp).
+*   Verify `update.yaml` is present if the resource has mutable fields, `dependencies.yaml` is present if references exist, and `spec.resourceID` is NOT redundantly specified when matching `metadata.name`.
+*   Verify no standalone unit tests (`*_test.go`) or fuzzer tests (`*_fuzzer_test.go`) were added under `pkg/controller/direct/<service>/`.
+*   Verify `go.mod` and `mockgcp/go.mod` do not contain unrelated dependency bumps or `replace` directives.
 *   Verify no `_http.log`, `_audit_probe.log` or golden file was edited by hand: they come from `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`.
 *   **Fixture Conventions**: Verify `create.yaml` does not set `spec.resourceID` if its value matches `metadata.name`. Verify `update.yaml` is provided if the resource has any mutable fields, and `dependencies.yaml` is provided if reference fields exist.
 *   **Audit Probe Hygiene**: Verify `_audit_probe.log` does not contain ONLY incidental IAM entries for gRPC services where service audit logs are skipped (if so, `_audit_probe.log` must be removed).
