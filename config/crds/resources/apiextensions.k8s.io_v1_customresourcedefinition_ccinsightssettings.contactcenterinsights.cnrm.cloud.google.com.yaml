@@ -77,7 +77,7 @@ spec:
                           the first provided issue model will be used for inference.
                         items:
                           description: CCInsightsIssueModelRef is a reference to a
-                            CCInsightsIssueModel.
+                            GCP CCInsightsIssueModel resource.
                           oneOf:
                           - not:
                               required:
