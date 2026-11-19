@@ -63,6 +63,13 @@ var mockGCPSkipFixtures = map[string]bool{
 	"compute/v1beta1/computeaddress/globalcomputeaddress-direct":   true,
 	"compute/v1beta1/computeaddress/regionalcomputeaddress":        true,
 	"compute/v1beta1/computeaddress/regionalcomputeaddress-direct": true,
+	// TODO: re-record these _http.log files against real GCP.
+	// They predate the real/mock log split and were produced by MockGCP, which at the time echoed
+	// networkIP/natIP address references back and omitted networkInterfaces[].name.
+	"compute/v1beta1/computeinstance/computeinstancebasicexample":             true,
+	"compute/v1beta1/computeinstance/computeinstancebasicexample-direct":      true,
+	"compute/v1beta1/computeinstance/computeinstancewithencrypteddisk":        true,
+	"compute/v1beta1/computeinstance/computeinstancewithencrypteddisk-direct": true,
 }
 
 var realGCPSkipFixtures = map[string]bool{

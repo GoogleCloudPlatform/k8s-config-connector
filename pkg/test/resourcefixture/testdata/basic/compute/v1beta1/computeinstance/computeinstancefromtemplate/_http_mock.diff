@@ -1,9 +1,10 @@
-605c605,606
+579c579,581
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}?alt=json&prettyPrint=false
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}
 > Content-Type: application/json
-633,741c634
+> X-Goog-Api-Version: 2026-11-01
+607,716c609
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a?alt=json&prettyPrint=false
 < 
 < 200 OK
@@ -72,7 +73,7 @@
 <       {
 <         "autoDelete": true,
 <         "boot": true,
-<         "deviceName": "boot",
+<         "deviceName": "persistent-disk-0",
 <         "index": 0,
 <         "initializeParams": {
 <           "diskType": "pd-standard",
@@ -90,7 +91,7 @@
 <     },
 <     "machineType": "n1-standard-1",
 <     "metadata": {
-<       "fingerprint": "1B2M2Y8AsgTpgAmY7PhCfg==",
+<       "fingerprint": "abcdef0123A=",
 <       "kind": "compute#metadata"
 <     },
 <     "networkInterfaces": [
@@ -103,7 +104,8 @@
 <     "scheduling": {
 <       "automaticRestart": true,
 <       "onHostMaintenance": "MIGRATE",
-<       "preemptible": false
+<       "preemptible": false,
+<       "provisioningModel": "STANDARD"
 <     },
 <     "tags": {}
 <   },
@@ -115,12 +117,14 @@
 < POST https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances?alt=json&prettyPrint=false&sourceInstanceTemplate=projects%2F${projectId}%2Fglobal%2FinstanceTemplates%2F${instanceTemplateID}
 ---
 > POST https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances
-745,765d637
+717a611
+> X-Goog-Api-Version: 2026-11-01
+720,740d613
 <   "disks": [
 <     {
 <       "autoDelete": true,
 <       "boot": true,
-<       "deviceName": "boot",
+<       "deviceName": "persistent-disk-0",
 <       "initializeParams": {
 <         "diskType": "zones/us-west1-a/diskTypes/pd-standard",
 <         "sourceImage": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/images/${imageID}"
@@ -137,62 +141,311 @@
 <     "managed-by-cnrm": "true"
 <   },
 <   "metadata": {},
-767,773c639
+742,749c615
 <   "params": {},
 <   "scheduling": {
 <     "automaticRestart": true,
-<     "onHostMaintenance": "MIGRATE"
+<     "onHostMaintenance": "MIGRATE",
+<     "provisioningModel": "STANDARD"
 <   },
 <   "tags": {},
 <   "zone": ""
 ---
 >   "zone": "us-west1-a"
-804c670,671
+780c646,648
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/operations/${operationID}?alt=json&prettyPrint=false
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/operations/${operationID}
 > Content-Type: application/json
-835c702,703
+> X-Goog-Api-Version: 2026-11-01
+811,1061c679,681
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}?alt=json&prettyPrint=false
----
-> GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}
-> Content-Type: application/json
-849,863d716
+< 
+< 200 OK
+< Content-Type: application/json; charset=UTF-8
+< Server: ESF
+< Vary: Origin
+< Vary: X-Origin
+< Vary: Referer
+< X-Content-Type-Options: nosniff
+< X-Frame-Options: SAMEORIGIN
+< X-Xss-Protection: 0
+< 
+< {
+<   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
 <   "disks": [
 <     {
 <       "autoDelete": true,
 <       "boot": true,
 <       "deviceName": "boot",
-<       "initializeParams": {
-<         "diskType": "zones/us-west1-a/diskTypes/pd-standard",
-<         "sourceImage": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/images/${imageID}"
-<       },
+<       "diskSizeGb": "500",
+<       "index": 0,
 <       "interface": "SCSI",
 <       "kind": "compute#attachedDisk",
 <       "mode": "READ_WRITE",
+<       "source": "https://www.googleapis.com/compute/beta/projects/${projectId}/zones/us-west1-a/disks/${instanceID}",
 <       "type": "PERSISTENT"
 <     }
 <   ],
-867,872d719
+<   "id": "000000000000000000000",
+<   "kind": "compute#instance",
+<   "labelFingerprint": "abcdef0123A=",
 <   "labels": {
 <     "cnrm-test": "true",
 <     "label-one": "value-one",
 <     "managed-by-cnrm": "true"
 <   },
 <   "metadata": {},
-874,878d720
+<   "name": "${instanceID}",
 <   "params": {},
 <   "scheduling": {
 <     "automaticRestart": true,
 <     "onHostMaintenance": "MIGRATE"
 <   },
-881,942d722
+<   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}",
+<   "status": "RUNNING",
 <   "tags": {},
 <   "zone": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a"
 < }
 < 
 < ---
 < 
+< GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/disks/${instanceID}?alt=json&prettyPrint=false
+< 
+< 200 OK
+< Content-Type: application/json; charset=UTF-8
+< Server: ESF
+< Vary: Origin
+< Vary: X-Origin
+< Vary: Referer
+< X-Content-Type-Options: nosniff
+< X-Frame-Options: SAMEORIGIN
+< X-Xss-Protection: 0
+< 
+< {
+<   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+<   "id": "000000000000000000000",
+<   "kind": "compute#disk",
+<   "labelFingerprint": "abcdef0123A=",
+<   "name": "${instanceID}",
+<   "physicalBlockSizeBytes": "4096",
+<   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/disks/${instanceID}",
+<   "sourceImage": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/images/${imageID}",
+<   "sourceImageId": "${imageID}",
+<   "status": "READY",
+<   "type": "projects/${projectId}/zones/us-west1-a/diskTypes/pd-standard",
+<   "users": [
+<     "https://www.googleapis.com/compute/beta/projects/${projectId}/zones/us-west1-a/instances/${instanceID}"
+<   ],
+<   "zone": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a"
+< }
+< 
+< ---
+< 
+< GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}?alt=json&prettyPrint=false
+< 
+< 200 OK
+< Content-Type: application/json; charset=UTF-8
+< Server: ESF
+< Vary: Origin
+< Vary: X-Origin
+< Vary: Referer
+< X-Content-Type-Options: nosniff
+< X-Frame-Options: SAMEORIGIN
+< X-Xss-Protection: 0
+< 
+< {
+<   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+<   "disks": [
+<     {
+<       "autoDelete": true,
+<       "boot": true,
+<       "deviceName": "boot",
+<       "diskSizeGb": "500",
+<       "index": 0,
+<       "interface": "SCSI",
+<       "kind": "compute#attachedDisk",
+<       "mode": "READ_WRITE",
+<       "source": "https://www.googleapis.com/compute/beta/projects/${projectId}/zones/us-west1-a/disks/${instanceID}",
+<       "type": "PERSISTENT"
+<     }
+<   ],
+<   "id": "000000000000000000000",
+<   "kind": "compute#instance",
+<   "labelFingerprint": "abcdef0123A=",
+<   "labels": {
+<     "cnrm-test": "true",
+<     "label-one": "value-one",
+<     "managed-by-cnrm": "true"
+<   },
+<   "metadata": {},
+<   "name": "${instanceID}",
+<   "params": {},
+<   "scheduling": {
+<     "automaticRestart": true,
+<     "onHostMaintenance": "MIGRATE"
+<   },
+<   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}",
+<   "status": "RUNNING",
+<   "tags": {},
+<   "zone": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a"
+< }
+< 
+< ---
+< 
+< GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/disks/${instanceID}?alt=json&prettyPrint=false
+< 
+< 200 OK
+< Content-Type: application/json; charset=UTF-8
+< Server: ESF
+< Vary: Origin
+< Vary: X-Origin
+< Vary: Referer
+< X-Content-Type-Options: nosniff
+< X-Frame-Options: SAMEORIGIN
+< X-Xss-Protection: 0
+< 
+< {
+<   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+<   "id": "000000000000000000000",
+<   "kind": "compute#disk",
+<   "labelFingerprint": "abcdef0123A=",
+<   "name": "${instanceID}",
+<   "physicalBlockSizeBytes": "4096",
+<   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/disks/${instanceID}",
+<   "sourceImage": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/images/${imageID}",
+<   "sourceImageId": "${imageID}",
+<   "status": "READY",
+<   "type": "projects/${projectId}/zones/us-west1-a/diskTypes/pd-standard",
+<   "users": [
+<     "https://www.googleapis.com/compute/beta/projects/${projectId}/zones/us-west1-a/instances/${instanceID}"
+<   ],
+<   "zone": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a"
+< }
+< 
+< ---
+< 
+< # Phase: UPDATE
+< GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}?alt=json&prettyPrint=false
+< 
+< 200 OK
+< Content-Type: application/json; charset=UTF-8
+< Server: ESF
+< Vary: Origin
+< Vary: X-Origin
+< Vary: Referer
+< X-Content-Type-Options: nosniff
+< X-Frame-Options: SAMEORIGIN
+< X-Xss-Protection: 0
+< 
+< {
+<   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+<   "disks": [
+<     {
+<       "autoDelete": true,
+<       "boot": true,
+<       "deviceName": "boot",
+<       "diskSizeGb": "500",
+<       "index": 0,
+<       "interface": "SCSI",
+<       "kind": "compute#attachedDisk",
+<       "mode": "READ_WRITE",
+<       "source": "https://www.googleapis.com/compute/beta/projects/${projectId}/zones/us-west1-a/disks/${instanceID}",
+<       "type": "PERSISTENT"
+<     }
+<   ],
+<   "id": "000000000000000000000",
+<   "kind": "compute#instance",
+<   "labelFingerprint": "abcdef0123A=",
+<   "labels": {
+<     "cnrm-test": "true",
+<     "label-one": "value-one",
+<     "managed-by-cnrm": "true"
+<   },
+<   "metadata": {},
+<   "name": "${instanceID}",
+<   "params": {},
+<   "scheduling": {
+<     "automaticRestart": true,
+<     "onHostMaintenance": "MIGRATE"
+<   },
+<   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}",
+<   "status": "RUNNING",
+<   "tags": {},
+<   "zone": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a"
+< }
+< 
+< ---
+< 
+< GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/disks/${instanceID}?alt=json&prettyPrint=false
+< 
+< 200 OK
+< Content-Type: application/json; charset=UTF-8
+< Server: ESF
+< Vary: Origin
+< Vary: X-Origin
+< Vary: Referer
+< X-Content-Type-Options: nosniff
+< X-Frame-Options: SAMEORIGIN
+< X-Xss-Protection: 0
+< 
+< {
+<   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+<   "id": "000000000000000000000",
+<   "kind": "compute#disk",
+<   "labelFingerprint": "abcdef0123A=",
+<   "name": "${instanceID}",
+<   "physicalBlockSizeBytes": "4096",
+<   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/disks/${instanceID}",
+<   "sourceImage": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/images/${imageID}",
+<   "sourceImageId": "${imageID}",
+<   "status": "READY",
+<   "type": "projects/${projectId}/zones/us-west1-a/diskTypes/pd-standard",
+<   "users": [
+<     "https://www.googleapis.com/compute/beta/projects/${projectId}/zones/us-west1-a/instances/${instanceID}"
+<   ],
+<   "zone": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a"
+< }
+< 
+< ---
+< 
+< GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}?alt=json&prettyPrint=false
+---
+> GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}
+> Content-Type: application/json
+> X-Goog-Api-Version: 2026-11-01
+1075,1088d694
+<   "disks": [
+<     {
+<       "autoDelete": true,
+<       "boot": true,
+<       "deviceName": "boot",
+<       "diskSizeGb": "500",
+<       "index": 0,
+<       "interface": "SCSI",
+<       "kind": "compute#attachedDisk",
+<       "mode": "READ_WRITE",
+<       "source": "https://www.googleapis.com/compute/beta/projects/${projectId}/zones/us-west1-a/disks/${instanceID}",
+<       "type": "PERSISTENT"
+<     }
+<   ],
+1092,1097d697
+<   "labels": {
+<     "cnrm-test": "true",
+<     "label-one": "value-one",
+<     "managed-by-cnrm": "true"
+<   },
+<   "metadata": {},
+1099,1104d698
+<   "params": {},
+<   "scheduling": {
+<     "automaticRestart": true,
+<     "onHostMaintenance": "MIGRATE",
+<     "provisioningModel": "STANDARD"
+<   },
+1107d700
+<   "tags": {},
+1114,1175c707
 < POST https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}/stop?alt=json&prettyPrint=false
 < 
 < 200 OK
@@ -249,20 +502,27 @@
 <   "targetId": "${instanceID}",
 <   "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}",
 <   "user": "user@example.com",
-948c728
+<   "zone": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a"
+< }
+< 
+< ---
+< 
 < POST https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}/setMachineType?alt=json&prettyPrint=false
 ---
 > POST https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}/setMachineType
-952c732
+1176a709
+> X-Goog-Api-Version: 2026-11-01
+1179c712
 <   "machineType": "projects/${projectId}/zones/us-west1-a/machineTypes/n1-standard-2"
 ---
 >   "machineType": "zones/us-west1-a/machineTypes/n1-standard-2"
-983c763,764
+1210c743,745
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/operations/${operationID}?alt=json&prettyPrint=false
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/operations/${operationID}
 > Content-Type: application/json
-1014,1024c795,796
+> X-Goog-Api-Version: 2026-11-01
+1241,1251c776,778
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}?alt=json&prettyPrint=false
 < 
 < 200 OK
@@ -277,26 +537,170 @@
 ---
 > POST https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}/setLabels
 > Content-Type: application/json
-1027,1044d798
+> X-Goog-Api-Version: 2026-11-01
+1254,1270d780
 <   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
 <   "disks": [
 <     {
 <       "autoDelete": true,
 <       "boot": true,
 <       "deviceName": "boot",
-<       "initializeParams": {
-<         "diskType": "zones/us-west1-a/diskTypes/pd-standard",
-<         "sourceImage": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/images/${imageID}"
-<       },
+<       "diskSizeGb": "500",
+<       "index": 0,
 <       "interface": "SCSI",
 <       "kind": "compute#attachedDisk",
 <       "mode": "READ_WRITE",
+<       "source": "https://www.googleapis.com/compute/beta/projects/${projectId}/zones/us-west1-a/disks/${instanceID}",
 <       "type": "PERSISTENT"
 <     }
 <   ],
 <   "id": "000000000000000000000",
 <   "kind": "compute#instance",
-1048,1062c802,803
+1274,1289c784,785
+<     "label-one": "value-one",
+<     "managed-by-cnrm": "true"
+<   },
+<   "machineType": "projects/${projectId}/zones/us-west1-a/machineTypes/n1-standard-2",
+<   "metadata": {},
+<   "name": "${instanceID}",
+<   "params": {},
+<   "scheduling": {
+<     "automaticRestart": true,
+<     "onHostMaintenance": "MIGRATE",
+<     "provisioningModel": "STANDARD"
+<   },
+<   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}",
+<   "status": "TERMINATED",
+<   "tags": {},
+<   "zone": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a"
+---
+>     "label-one": "value-one"
+>   }
+1292,1295d787
+< ---
+< 
+< POST https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}/start?alt=json&prettyPrint=false
+< 
+1311c803
+<   "operationType": "start",
+---
+>   "operationType": "setLabels",
+1324c816,818
+< GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/operations/${operationID}?alt=json&prettyPrint=false
+---
+> GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/operations/${operationID}
+> Content-Type: application/json
+> X-Goog-Api-Version: 2026-11-01
+1342c836
+<   "operationType": "start",
+---
+>   "operationType": "setLabels",
+1355c849,851
+< GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}?alt=json&prettyPrint=false
+---
+> GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}
+> Content-Type: application/json
+> X-Goog-Api-Version: 2026-11-01
+1369,1382d864
+<   "disks": [
+<     {
+<       "autoDelete": true,
+<       "boot": true,
+<       "deviceName": "boot",
+<       "diskSizeGb": "500",
+<       "index": 0,
+<       "interface": "SCSI",
+<       "kind": "compute#attachedDisk",
+<       "mode": "READ_WRITE",
+<       "source": "https://www.googleapis.com/compute/beta/projects/${projectId}/zones/us-west1-a/disks/${instanceID}",
+<       "type": "PERSISTENT"
+<     }
+<   ],
+1388,1389c870
+<     "label-one": "value-one",
+<     "managed-by-cnrm": "true"
+---
+>     "label-one": "value-one"
+1391,1392c872
+<   "machineType": "projects/${projectId}/zones/us-west1-a/machineTypes/n1-standard-2",
+<   "metadata": {},
+---
+>   "machineType": "zones/us-west1-a/machineTypes/n1-standard-2",
+1394,1399d873
+<   "params": {},
+<   "scheduling": {
+<     "automaticRestart": true,
+<     "onHostMaintenance": "MIGRATE",
+<     "provisioningModel": "STANDARD"
+<   },
+1402,1434d875
+<   "tags": {},
+<   "zone": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a"
+< }
+< 
+< ---
+< 
+< GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/disks/${instanceID}?alt=json&prettyPrint=false
+< 
+< 200 OK
+< Content-Type: application/json; charset=UTF-8
+< Server: ESF
+< Vary: Origin
+< Vary: X-Origin
+< Vary: Referer
+< X-Content-Type-Options: nosniff
+< X-Frame-Options: SAMEORIGIN
+< X-Xss-Protection: 0
+< 
+< {
+<   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+<   "id": "000000000000000000000",
+<   "kind": "compute#disk",
+<   "labelFingerprint": "abcdef0123A=",
+<   "name": "${instanceID}",
+<   "physicalBlockSizeBytes": "4096",
+<   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/disks/${instanceID}",
+<   "sourceImage": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/images/${imageID}",
+<   "sourceImageId": "${imageID}",
+<   "status": "READY",
+<   "type": "projects/${projectId}/zones/us-west1-a/diskTypes/pd-standard",
+<   "users": [
+<     "https://www.googleapis.com/compute/beta/projects/${projectId}/zones/us-west1-a/instances/${instanceID}"
+<   ],
+1441,1525c882,884
+< GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}?alt=json&prettyPrint=false
+< 
+< 200 OK
+< Content-Type: application/json; charset=UTF-8
+< Server: ESF
+< Vary: Origin
+< Vary: X-Origin
+< Vary: Referer
+< X-Content-Type-Options: nosniff
+< X-Frame-Options: SAMEORIGIN
+< X-Xss-Protection: 0
+< 
+< {
+<   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+<   "disks": [
+<     {
+<       "autoDelete": true,
+<       "boot": true,
+<       "deviceName": "boot",
+<       "diskSizeGb": "500",
+<       "index": 0,
+<       "interface": "SCSI",
+<       "kind": "compute#attachedDisk",
+<       "mode": "READ_WRITE",
+<       "source": "https://www.googleapis.com/compute/beta/projects/${projectId}/zones/us-west1-a/disks/${instanceID}",
+<       "type": "PERSISTENT"
+<     }
+<   ],
+<   "id": "000000000000000000000",
+<   "kind": "compute#instance",
+<   "labelFingerprint": "abcdef0123A=",
+<   "labels": {
+<     "cnrm-test": "true",
 <     "label-one": "value-one",
 <     "managed-by-cnrm": "true"
 <   },
@@ -309,76 +713,53 @@
 <     "onHostMaintenance": "MIGRATE"
 <   },
 <   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}",
-<   "status": "TERMINATED",
+<   "status": "RUNNING",
 <   "tags": {},
 <   "zone": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a"
----
->     "label-one": "value-one"
->   }
-1065,1068d805
+< }
+< 
 < ---
 < 
-< POST https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}/start?alt=json&prettyPrint=false
+< GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/disks/${instanceID}?alt=json&prettyPrint=false
 < 
-1084c821
-<   "operationType": "start",
----
->   "operationType": "setLabels",
-1097c834,835
-< GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/operations/${operationID}?alt=json&prettyPrint=false
----
-> GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/operations/${operationID}
-> Content-Type: application/json
-1115c853
-<   "operationType": "start",
----
->   "operationType": "setLabels",
-1128c866,867
-< GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}?alt=json&prettyPrint=false
----
-> GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}
-> Content-Type: application/json
-1142,1156d880
-<   "disks": [
-<     {
-<       "autoDelete": true,
-<       "boot": true,
-<       "deviceName": "boot",
-<       "initializeParams": {
-<         "diskType": "zones/us-west1-a/diskTypes/pd-standard",
-<         "sourceImage": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/images/${imageID}"
-<       },
-<       "interface": "SCSI",
-<       "kind": "compute#attachedDisk",
-<       "mode": "READ_WRITE",
-<       "type": "PERSISTENT"
-<     }
+< 200 OK
+< Content-Type: application/json; charset=UTF-8
+< Server: ESF
+< Vary: Origin
+< Vary: X-Origin
+< Vary: Referer
+< X-Content-Type-Options: nosniff
+< X-Frame-Options: SAMEORIGIN
+< X-Xss-Protection: 0
+< 
+< {
+<   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+<   "id": "000000000000000000000",
+<   "kind": "compute#disk",
+<   "labelFingerprint": "abcdef0123A=",
+<   "name": "${instanceID}",
+<   "physicalBlockSizeBytes": "4096",
+<   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/disks/${instanceID}",
+<   "sourceImage": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/images/${imageID}",
+<   "sourceImageId": "${imageID}",
+<   "status": "READY",
+<   "type": "projects/${projectId}/zones/us-west1-a/diskTypes/pd-standard",
+<   "users": [
+<     "https://www.googleapis.com/compute/beta/projects/${projectId}/zones/us-west1-a/instances/${instanceID}"
 <   ],
-1162,1163c886
-<     "label-one": "value-one",
-<     "managed-by-cnrm": "true"
----
->     "label-one": "value-one"
-1165,1166c888
-<   "machineType": "projects/${projectId}/zones/us-west1-a/machineTypes/n1-standard-2",
-<   "metadata": {},
----
->   "machineType": "zones/us-west1-a/machineTypes/n1-standard-2",
-1168,1172d889
-<   "params": {},
-<   "scheduling": {
-<     "automaticRestart": true,
-<     "onHostMaintenance": "MIGRATE"
-<   },
-1175d891
-<   "tags": {},
-1181c897,898
+<   "zone": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a"
+< }
+< 
+< ---
+< 
 < DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}?alt=json&prettyPrint=false
 ---
 > DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}
 > Content-Type: application/json
-1211c928,929
+> X-Goog-Api-Version: 2026-11-01
+1555c914,916
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/operations/${operationID}?alt=json&prettyPrint=false
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/operations/${operationID}
 > Content-Type: application/json
+> X-Goog-Api-Version: 2026-11-01
