@@ -246,5 +246,8 @@ fix the issue. Its relevant coverage is:
   immutable boot-image error.
 - **AC3** (restart loop): the mock implements `addAccessConfig` / `deleteAccessConfig` and natIP resolution, so a
   test can replay the five operations listed in the issue: delete access config, add access config, stop, set
-  machine type, start.
+  machine type, start. Two loop sources reproduced in unit tests and the mock are fixed in the provider by
+  [#16232](https://github.com/GoogleCloudPlatform/k8s-config-connector/pull/16232), and the
+  `computeinstance-293-natip-machinetype` fixture replays the cycle end to end in the mock. The reporter's own
+  trigger is unconfirmed.
 - **AC4** (GKE add-on version lag) and **AC5** (GKE to KCC version mapping docs) are out of scope.
