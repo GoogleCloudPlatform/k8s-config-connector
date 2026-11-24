@@ -212,7 +212,6 @@ BLOCKED_KINDS=(
     "ModelArmorTemplate"
     "NetworkSecurityInterceptDeploymentGroup"
     "NetworkSecurityInterceptEndpointGroupAssociation"
-    "NetworkSecurityMirroringDeployment"
     "NetworkSecurityPartnerSSEGateway"
     "NetworkSecurityPartnerSSERealm"
     "NotebookRuntime"
