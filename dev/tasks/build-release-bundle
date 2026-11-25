@@ -255,7 +255,6 @@ BLOCKED_KINDS=(
     "AIPlatformPipelineJob"
     "VertexAIRagCorpus"
     "AIPlatformSpecialistPool"
-    "VertexAITrainingPipeline"
     "VertexAITuningJob"
     "VideoStitcherCDNKey"
     "VideoStitcherLiveConfig"
