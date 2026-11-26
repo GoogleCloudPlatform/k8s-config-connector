@@ -1657,13 +1657,18 @@ func flattenKubeletConfig(c *container.NodeKubeletConfig) []map[string]interface
 
 func flattenLinuxNodeConfig(c *container.LinuxNodeConfig) []map[string]interface{} {
 	result := []map[string]interface{}{}
-	if c != nil {
-		result = append(result, map[string]interface{}{
-			"sysctls":     c.Sysctls,
-			"cgroup_mode": c.CgroupMode,
-			"swap_config": flattenSwapConfig(c.SwapConfig),
-		})
+	if c == nil {
+		return result
 	}
+	swapConfig := flattenSwapConfig(c.SwapConfig)
+	if len(c.Sysctls) == 0 && (c.CgroupMode == "" || c.CgroupMode == "CGROUP_MODE_UNSPECIFIED") && len(swapConfig) == 0 {
+		return result
+	}
+	result = append(result, map[string]interface{}{
+		"sysctls":     c.Sysctls,
+		"cgroup_mode": c.CgroupMode,
+		"swap_config": swapConfig,
+	})
 	return result
 }
 

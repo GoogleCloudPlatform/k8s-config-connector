@@ -3905,37 +3905,45 @@ func resourceContainerClusterUpdate(d *schema.ResourceData, meta interface{}) er
 		}
 
 		if d.HasChange("node_config.0.linux_node_config") {
-			req := &container.UpdateNodePoolRequest{
-				Name: "default-pool",
-				LinuxNodeConfig: expandLinuxNodeConfig(
-					d.Get("node_config.0.linux_node_config")),
-			}
-			if req.LinuxNodeConfig == nil {
-				req.ForceSendFields = []string{"LinuxNodeConfig"}
-			}
-
-			updateF := func() error {
-				name := containerClusterFullName(project, location, clusterName)
-				nodePoolName := name + "/nodePools/default-pool"
-				clusterNodePoolsUpdateCall := config.NewContainerClient(userAgent).Projects.Locations.Clusters.NodePools.Update(nodePoolName, req)
-				if config.UserProjectOverride {
-					clusterNodePoolsUpdateCall.Header().Add("X-Goog-User-Project", project)
+			linuxNodeConfig := expandLinuxNodeConfig(
+				d.Get("node_config.0.linux_node_config"))
+			if d.Get("remove_default_node_pool").(bool) || !hasDefaultNodePool(d) {
+				if linuxNodeConfig != nil {
+					return fmt.Errorf("node_config.0.linux_node_config cannot be updated when remove_default_node_pool is true or default-pool is not present. To update linux_node_config for a non-default pool, use the node_config attribute on that pool.")
 				}
-				op, err := clusterNodePoolsUpdateCall.Do()
-				if err != nil {
+				log.Printf("[WARN] GKE cluster %s: default node pool is not present, skipping default node pool linux_node_config update", d.Id())
+			} else {
+				req := &container.UpdateNodePoolRequest{
+					Name:            "default-pool",
+					LinuxNodeConfig: linuxNodeConfig,
+				}
+				if req.LinuxNodeConfig == nil {
+					req.ForceSendFields = []string{"LinuxNodeConfig"}
+				}
+
+				updateF := func() error {
+					name := containerClusterFullName(project, location, clusterName)
+					nodePoolName := name + "/nodePools/default-pool"
+					clusterNodePoolsUpdateCall := config.NewContainerClient(userAgent).Projects.Locations.Clusters.NodePools.Update(nodePoolName, req)
+					if config.UserProjectOverride {
+						clusterNodePoolsUpdateCall.Header().Add("X-Goog-User-Project", project)
+					}
+					op, err := clusterNodePoolsUpdateCall.Do()
+					if err != nil {
+						return err
+					}
+
+					// Wait until it's updated
+					return ContainerOperationWait(config, op, project, location, "updating GKE default node pool linux_node_config", userAgent, d.Timeout(schema.TimeoutUpdate))
+				}
+
+				// Call update serially.
+				if err := transport_tpg.LockedCall(lockKey, updateF); err != nil {
 					return err
 				}
 
-				// Wait until it's updated
-				return ContainerOperationWait(config, op, project, location, "updating GKE default node pool linux_node_config", userAgent, d.Timeout(schema.TimeoutUpdate))
+				log.Printf("[INFO] GKE cluster %s: default node pool linux_node_config has been updated", d.Id())
 			}
-
-			// Call update serially.
-			if err := transport_tpg.LockedCall(lockKey, updateF); err != nil {
-				return err
-			}
-
-			log.Printf("[INFO] GKE cluster %s: default node pool linux_node_config has been updated", d.Id())
 		}
 	}
 
@@ -7010,6 +7018,17 @@ func DatabaseEncryptionSuppress(k, old, new string, d *schema.ResourceData) bool
 	}
 	if old == "ENCRYPTED" && new == "ALL_OBJECTS_ENCRYPTION_ENABLED" {
 		return true
+	}
+	return false
+}
+
+func hasDefaultNodePool(d *schema.ResourceData) bool {
+	if n, ok := d.GetOk("node_pool.#"); ok {
+		for i := 0; i < n.(int); i++ {
+			if name, ok := d.Get(fmt.Sprintf("node_pool.%d.name", i)).(string); ok && name == "default-pool" {
+				return true
+			}
+		}
 	}
 	return false
 }
