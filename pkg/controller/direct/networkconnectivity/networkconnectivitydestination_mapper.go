@@ -124,58 +124,6 @@ func NetworkConnectivityDestinationSpec_ToProto(mapCtx *direct.MapContext, in *k
 	return out
 }
 
-func NetworkConnectivityServiceConnectionTokenObservedState_FromProto(mapCtx *direct.MapContext, in *networkconnectivitypb.ServiceConnectionToken) *krm.NetworkConnectivityServiceConnectionTokenObservedState {
-	if in == nil {
-		return nil
-	}
-	out := &krm.NetworkConnectivityServiceConnectionTokenObservedState{}
-	// MISSING: Name
-	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
-	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
-	out.Token = direct.LazyPtr(in.GetToken())
-	out.ExpireTime = direct.StringTimestamp_FromProto(mapCtx, in.GetExpireTime())
-	return out
-}
-
-func NetworkConnectivityServiceConnectionTokenObservedState_ToProto(mapCtx *direct.MapContext, in *krm.NetworkConnectivityServiceConnectionTokenObservedState) *networkconnectivitypb.ServiceConnectionToken {
-	if in == nil {
-		return nil
-	}
-	out := &networkconnectivitypb.ServiceConnectionToken{}
-	// MISSING: Name
-	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
-	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
-	out.Token = direct.ValueOf(in.Token)
-	out.ExpireTime = direct.StringTimestamp_ToProto(mapCtx, in.ExpireTime)
-	return out
-}
-
-func NetworkConnectivityServiceConnectionTokenSpec_FromProto(mapCtx *direct.MapContext, in *networkconnectivitypb.ServiceConnectionToken) *krm.NetworkConnectivityServiceConnectionTokenSpec {
-	if in == nil {
-		return nil
-	}
-	out := &krm.NetworkConnectivityServiceConnectionTokenSpec{}
-	// MISSING: Name
-	out.Labels = in.Labels
-	out.Description = direct.LazyPtr(in.GetDescription())
-	out.Network = direct.LazyPtr(in.GetNetwork())
-	out.Etag = in.Etag
-	return out
-}
-
-func NetworkConnectivityServiceConnectionTokenSpec_ToProto(mapCtx *direct.MapContext, in *krm.NetworkConnectivityServiceConnectionTokenSpec) *networkconnectivitypb.ServiceConnectionToken {
-	if in == nil {
-		return nil
-	}
-	out := &networkconnectivitypb.ServiceConnectionToken{}
-	// MISSING: Name
-	out.Labels = in.Labels
-	out.Description = direct.ValueOf(in.Description)
-	out.Network = direct.ValueOf(in.Network)
-	out.Etag = in.Etag
-	return out
-}
-
 func StateTimelineObservedState_FromProto(mapCtx *direct.MapContext, in *networkconnectivitypb.StateTimeline) *krm.StateTimelineObservedState {
 	if in == nil {
 		return nil
