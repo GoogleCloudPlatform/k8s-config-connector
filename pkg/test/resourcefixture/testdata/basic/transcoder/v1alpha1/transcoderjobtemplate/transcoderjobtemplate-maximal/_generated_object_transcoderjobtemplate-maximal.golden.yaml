@@ -1,0 +1,144 @@
+apiVersion: transcoder.cnrm.cloud.google.com/v1alpha1
+kind: TranscoderJobTemplate
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 1
+  labels:
+    cnrm-test: "true"
+  name: transcoderjobtemplate-maximal-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  config:
+    adBreaks:
+    - startTimeOffset: 5s
+    editList:
+    - endTimeOffset: 10s
+      inputs:
+      - input0
+      key: atom0
+      startTimeOffset: 0s
+    elementaryStreams:
+    - key: video-stream0
+      videoStream:
+        h264:
+          bFrameCount: 3
+          bPyramid: true
+          bitrateBps: 550000
+          crfLevel: 21
+          entropyCoder: cabac
+          frameRate: 60
+          gopDuration: 3s
+          heightPixels: 360
+          pixelFormat: yuv420p
+          preset: veryfast
+          profile: high
+          rateControlMode: vbr
+          tune: film
+          vbvFullnessBits: 495000
+          vbvSizeBits: 550000
+          widthPixels: 640
+    - audioStream:
+        bitrateBps: 64000
+        channelCount: 2
+        channelLayout:
+        - fl
+        - fr
+        codec: aac
+        mapping:
+        - atomKey: atom0
+          gainDb: 0
+          inputChannel: 0
+          inputKey: input0
+          inputTrack: 0
+          outputChannel: 0
+        - atomKey: atom0
+          gainDb: 0
+          inputChannel: 1
+          inputKey: input0
+          inputTrack: 0
+          outputChannel: 1
+        sampleRateHertz: 48000
+      key: audio-stream0
+    - key: text-stream0
+      textStream:
+        codec: webvtt
+        mapping:
+        - atomKey: atom0
+          inputKey: input0
+          inputTrack: 0
+    encryptions:
+    - aes128: {}
+      drmSystems:
+        clearkey: {}
+      id: enc0
+      secretManagerKeySource:
+        secretVersionRef:
+          external: projects/${projectId}/secrets/test-secret/versions/1
+    inputs:
+    - key: input0
+      uri: gs://${projectId}-transcoder-bucket/input.mp4
+    manifests:
+    - fileName: manifest.m3u8
+      muxStreams:
+      - sd
+      type: HLS
+    muxStreams:
+    - container: ts
+      elementaryStreams:
+      - video-stream0
+      - audio-stream0
+      encryptionID: enc0
+      fileName: sd.ts
+      key: sd
+      segmentSettings:
+        individualSegments: false
+        segmentDuration: 6s
+    - container: vtt
+      elementaryStreams:
+      - text-stream0
+      fileName: text-mux.vtt
+      key: text-mux
+    output:
+      uri: gs://${projectId}-transcoder-bucket/output/
+    overlays:
+    - animations:
+      - animationFade:
+          endTimeOffset: 5s
+          fadeType: FADE_IN
+          startTimeOffset: 0s
+          xy:
+            x: 0.1
+            "y": 0.1
+      image:
+        uri: gs://${projectId}-transcoder-bucket/overlay.png
+    pubsubDestination:
+      topicRef:
+        name: pubsubtopic-${uniqueId}
+    spriteSheets:
+    - columnCount: 10
+      filePrefix: sprite-
+      format: jpeg
+      rowCount: 10
+      spriteHeightPixels: 64
+      spriteWidthPixels: 64
+      totalCount: 100
+  labels:
+    test-label: maximal
+  location: us-central1
+  projectRef:
+    external: projects/${projectId}
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/us-central1/jobTemplates/transcoderjobtemplate-maximal-${uniqueId}
+  observedGeneration: 1
+  observedState:
+    config:
+      inputs:
+      - {}

@@ -1,0 +1,726 @@
+# Phase: CREATE
+GET https://pubsub.googleapis.com/v1/projects/${projectId}/topics/pubsubtopic-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Resource not found (resource=pubsubtopic-${uniqueId}).",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+PUT https://pubsub.googleapis.com/v1/projects/${projectId}/topics/pubsubtopic-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+{
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/topics/pubsubtopic-${uniqueId}"
+}
+
+---
+
+GET https://pubsub.googleapis.com/v1/projects/${projectId}/topics/pubsubtopic-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/topics/pubsubtopic-${uniqueId}"
+}
+
+---
+
+GET https://transcoder.googleapis.com/v1/projects/${projectId}/locations/us-central1/jobTemplates/transcoderjobtemplate-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FjobTemplates%2Ftranscoderjobtemplate-maximal-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Resource 'projects/${projectId}/locations/us-central1/jobTemplates/transcoderjobtemplate-maximal-${uniqueId}' was not found",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://transcoder.googleapis.com/v1/projects/${projectId}/locations/us-central1/jobTemplates?%24alt=json%3Benum-encoding%3Dint&jobTemplateId=transcoderjobtemplate-maximal-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-central1
+
+{
+  "config": {
+    "adBreaks": [
+      {
+        "startTimeOffset": "5s"
+      }
+    ],
+    "editList": [
+      {
+        "endTimeOffset": "10s",
+        "inputs": [
+          "input0"
+        ],
+        "key": "atom0",
+        "startTimeOffset": "0s"
+      }
+    ],
+    "elementaryStreams": [
+      {
+        "key": "video-stream0",
+        "videoStream": {
+          "h264": {
+            "bFrameCount": 3,
+            "bPyramid": true,
+            "bitrateBps": 550000,
+            "crfLevel": 21,
+            "entropyCoder": "cabac",
+            "frameRate": 60,
+            "gopDuration": "3s",
+            "heightPixels": 360,
+            "pixelFormat": "yuv420p",
+            "preset": "veryfast",
+            "profile": "high",
+            "rateControlMode": "vbr",
+            "tune": "film",
+            "vbvFullnessBits": 495000,
+            "vbvSizeBits": 550000,
+            "widthPixels": 640
+          }
+        }
+      },
+      {
+        "audioStream": {
+          "bitrateBps": 64000,
+          "channelCount": 2,
+          "channelLayout": [
+            "fl",
+            "fr"
+          ],
+          "codec": "aac",
+          "mapping": [
+            {
+              "atomKey": "atom0",
+              "inputKey": "input0"
+            },
+            {
+              "atomKey": "atom0",
+              "inputChannel": 1,
+              "inputKey": "input0",
+              "outputChannel": 1
+            }
+          ],
+          "sampleRateHertz": 48000
+        },
+        "key": "audio-stream0"
+      },
+      {
+        "key": "text-stream0",
+        "textStream": {
+          "codec": "webvtt",
+          "mapping": [
+            {
+              "atomKey": "atom0",
+              "inputKey": "input0"
+            }
+          ]
+        }
+      }
+    ],
+    "encryptions": [
+      {
+        "aes128": {},
+        "drmSystems": {
+          "clearkey": {}
+        },
+        "id": "enc0",
+        "secretManagerKeySource": {
+          "secretVersion": "projects/${projectId}/secrets/test-secret/versions/1"
+        }
+      }
+    ],
+    "inputs": [
+      {
+        "key": "input0",
+        "uri": "gs://${projectId}-transcoder-bucket/input.mp4"
+      }
+    ],
+    "manifests": [
+      {
+        "fileName": "manifest.m3u8",
+        "muxStreams": [
+          "sd"
+        ],
+        "type": 1
+      }
+    ],
+    "muxStreams": [
+      {
+        "container": "ts",
+        "elementaryStreams": [
+          "video-stream0",
+          "audio-stream0"
+        ],
+        "encryptionId": "enc0",
+        "fileName": "sd.ts",
+        "key": "sd",
+        "segmentSettings": {
+          "segmentDuration": "6s"
+        }
+      },
+      {
+        "container": "vtt",
+        "elementaryStreams": [
+          "text-stream0"
+        ],
+        "fileName": "text-mux.vtt",
+        "key": "text-mux"
+      }
+    ],
+    "output": {
+      "uri": "gs://${projectId}-transcoder-bucket/output/"
+    },
+    "overlays": [
+      {
+        "animations": [
+          {
+            "animationFade": {
+              "endTimeOffset": "5s",
+              "fadeType": 1,
+              "startTimeOffset": "0s",
+              "xy": {
+                "x": 0.1,
+                "y": 0.1
+              }
+            }
+          }
+        ],
+        "image": {
+          "uri": "gs://${projectId}-transcoder-bucket/overlay.png"
+        }
+      }
+    ],
+    "pubsubDestination": {
+      "topic": "projects/${projectId}/topics/pubsubtopic-${uniqueId}"
+    },
+    "spriteSheets": [
+      {
+        "columnCount": 10,
+        "filePrefix": "sprite-",
+        "format": "jpeg",
+        "rowCount": 10,
+        "spriteHeightPixels": 64,
+        "spriteWidthPixels": 64,
+        "totalCount": 100
+      }
+    ]
+  },
+  "labels": {
+    "test-label": "maximal"
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "config": {
+    "adBreaks": [
+      {
+        "startTimeOffset": "5s"
+      }
+    ],
+    "editList": [
+      {
+        "endTimeOffset": "10s",
+        "inputs": [
+          "input0"
+        ],
+        "key": "atom0",
+        "startTimeOffset": "0s"
+      }
+    ],
+    "elementaryStreams": [
+      {
+        "key": "video-stream0",
+        "videoStream": {
+          "h264": {
+            "bFrameCount": 3,
+            "bPyramid": true,
+            "bitrateBps": 550000,
+            "crfLevel": 21,
+            "entropyCoder": "cabac",
+            "frameRate": 60,
+            "frameRateConversionStrategy": 1,
+            "gopDuration": "3s",
+            "heightPixels": 360,
+            "pixelFormat": "yuv420p",
+            "preset": "veryfast",
+            "profile": "high",
+            "rateControlMode": "vbr",
+            "tune": "film",
+            "vbvFullnessBits": 495000,
+            "vbvSizeBits": 550000,
+            "widthPixels": 640
+          }
+        }
+      },
+      {
+        "audioStream": {
+          "bitrateBps": 64000,
+          "channelCount": 2,
+          "channelLayout": [
+            "fl",
+            "fr"
+          ],
+          "codec": "aac",
+          "mapping": [
+            {
+              "atomKey": "atom0",
+              "inputKey": "input0"
+            },
+            {
+              "atomKey": "atom0",
+              "inputChannel": 1,
+              "inputKey": "input0",
+              "outputChannel": 1
+            }
+          ],
+          "sampleRateHertz": 48000
+        },
+        "key": "audio-stream0"
+      },
+      {
+        "key": "text-stream0",
+        "textStream": {
+          "codec": "webvtt",
+          "mapping": [
+            {
+              "atomKey": "atom0",
+              "inputKey": "input0"
+            }
+          ]
+        }
+      }
+    ],
+    "encryptions": [
+      {
+        "aes128": {},
+        "drmSystems": {
+          "clearkey": {}
+        },
+        "id": "enc0",
+        "secretManagerKeySource": {
+          "secretVersion": "projects/${projectId}/secrets/test-secret/versions/1"
+        }
+      }
+    ],
+    "inputs": [
+      {
+        "key": "input0",
+        "uri": "gs://${projectId}-transcoder-bucket/input.mp4"
+      }
+    ],
+    "manifests": [
+      {
+        "fileName": "manifest.m3u8",
+        "muxStreams": [
+          "sd"
+        ],
+        "type": 1
+      }
+    ],
+    "muxStreams": [
+      {
+        "container": "ts",
+        "elementaryStreams": [
+          "video-stream0",
+          "audio-stream0"
+        ],
+        "encryptionId": "enc0",
+        "fileName": "sd.ts",
+        "key": "sd",
+        "segmentSettings": {
+          "segmentDuration": "6s"
+        }
+      },
+      {
+        "container": "vtt",
+        "elementaryStreams": [
+          "text-stream0"
+        ],
+        "fileName": "text-mux.vtt",
+        "key": "text-mux"
+      }
+    ],
+    "output": {
+      "uri": "gs://${projectId}-transcoder-bucket/output/"
+    },
+    "overlays": [
+      {
+        "animations": [
+          {
+            "animationFade": {
+              "endTimeOffset": "5s",
+              "fadeType": 1,
+              "startTimeOffset": "0s",
+              "xy": {
+                "x": 0.1,
+                "y": 0.1
+              }
+            }
+          }
+        ],
+        "image": {
+          "alpha": 1,
+          "resolution": {},
+          "uri": "gs://${projectId}-transcoder-bucket/overlay.png"
+        }
+      }
+    ],
+    "pubsubDestination": {
+      "topic": "projects/${projectId}/topics/pubsubtopic-${uniqueId}"
+    },
+    "spriteSheets": [
+      {
+        "columnCount": 10,
+        "filePrefix": "sprite-",
+        "format": "jpeg",
+        "quality": 100,
+        "rowCount": 10,
+        "spriteHeightPixels": 64,
+        "spriteWidthPixels": 64,
+        "startTimeOffset": "0s",
+        "totalCount": 100
+      }
+    ]
+  },
+  "labels": {
+    "test-label": "maximal"
+  },
+  "name": "projects/${projectNumber}/locations/us-central1/jobTemplates/transcoderjobtemplate-maximal-${uniqueId}"
+}
+
+---
+
+# Phase: DELETE
+GET https://transcoder.googleapis.com/v1/projects/${projectId}/locations/us-central1/jobTemplates/transcoderjobtemplate-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FjobTemplates%2Ftranscoderjobtemplate-maximal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "config": {
+    "adBreaks": [
+      {
+        "startTimeOffset": "5s"
+      }
+    ],
+    "editList": [
+      {
+        "endTimeOffset": "10s",
+        "inputs": [
+          "input0"
+        ],
+        "key": "atom0",
+        "startTimeOffset": "0s"
+      }
+    ],
+    "elementaryStreams": [
+      {
+        "key": "video-stream0",
+        "videoStream": {
+          "h264": {
+            "bFrameCount": 3,
+            "bPyramid": true,
+            "bitrateBps": 550000,
+            "crfLevel": 21,
+            "entropyCoder": "cabac",
+            "frameRate": 60,
+            "frameRateConversionStrategy": 1,
+            "gopDuration": "3s",
+            "heightPixels": 360,
+            "pixelFormat": "yuv420p",
+            "preset": "veryfast",
+            "profile": "high",
+            "rateControlMode": "vbr",
+            "tune": "film",
+            "vbvFullnessBits": 495000,
+            "vbvSizeBits": 550000,
+            "widthPixels": 640
+          }
+        }
+      },
+      {
+        "audioStream": {
+          "bitrateBps": 64000,
+          "channelCount": 2,
+          "channelLayout": [
+            "fl",
+            "fr"
+          ],
+          "codec": "aac",
+          "mapping": [
+            {
+              "atomKey": "atom0",
+              "inputKey": "input0"
+            },
+            {
+              "atomKey": "atom0",
+              "inputChannel": 1,
+              "inputKey": "input0",
+              "outputChannel": 1
+            }
+          ],
+          "sampleRateHertz": 48000
+        },
+        "key": "audio-stream0"
+      },
+      {
+        "key": "text-stream0",
+        "textStream": {
+          "codec": "webvtt",
+          "mapping": [
+            {
+              "atomKey": "atom0",
+              "inputKey": "input0"
+            }
+          ]
+        }
+      }
+    ],
+    "encryptions": [
+      {
+        "aes128": {},
+        "drmSystems": {
+          "clearkey": {}
+        },
+        "id": "enc0",
+        "secretManagerKeySource": {
+          "secretVersion": "projects/${projectId}/secrets/test-secret/versions/1"
+        }
+      }
+    ],
+    "inputs": [
+      {
+        "key": "input0",
+        "uri": "gs://${projectId}-transcoder-bucket/input.mp4"
+      }
+    ],
+    "manifests": [
+      {
+        "fileName": "manifest.m3u8",
+        "muxStreams": [
+          "sd"
+        ],
+        "type": 1
+      }
+    ],
+    "muxStreams": [
+      {
+        "container": "ts",
+        "elementaryStreams": [
+          "video-stream0",
+          "audio-stream0"
+        ],
+        "encryptionId": "enc0",
+        "fileName": "sd.ts",
+        "key": "sd",
+        "segmentSettings": {
+          "segmentDuration": "6s"
+        }
+      },
+      {
+        "container": "vtt",
+        "elementaryStreams": [
+          "text-stream0"
+        ],
+        "fileName": "text-mux.vtt",
+        "key": "text-mux"
+      }
+    ],
+    "output": {
+      "uri": "gs://${projectId}-transcoder-bucket/output/"
+    },
+    "overlays": [
+      {
+        "animations": [
+          {
+            "animationFade": {
+              "endTimeOffset": "5s",
+              "fadeType": 1,
+              "startTimeOffset": "0s",
+              "xy": {
+                "x": 0.1,
+                "y": 0.1
+              }
+            }
+          }
+        ],
+        "image": {
+          "alpha": 1,
+          "resolution": {},
+          "uri": "gs://${projectId}-transcoder-bucket/overlay.png"
+        }
+      }
+    ],
+    "pubsubDestination": {
+      "topic": "projects/${projectId}/topics/pubsubtopic-${uniqueId}"
+    },
+    "spriteSheets": [
+      {
+        "columnCount": 10,
+        "filePrefix": "sprite-",
+        "format": "jpeg",
+        "quality": 100,
+        "rowCount": 10,
+        "spriteHeightPixels": 64,
+        "spriteWidthPixels": 64,
+        "startTimeOffset": "0s",
+        "totalCount": 100
+      }
+    ]
+  },
+  "labels": {
+    "test-label": "maximal"
+  },
+  "name": "projects/${projectNumber}/locations/us-central1/jobTemplates/transcoderjobtemplate-maximal-${uniqueId}"
+}
+
+---
+
+DELETE https://transcoder.googleapis.com/v1/projects/${projectId}/locations/us-central1/jobTemplates/transcoderjobtemplate-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FjobTemplates%2Ftranscoderjobtemplate-maximal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}
+
+---
+
+GET https://pubsub.googleapis.com/v1/projects/${projectId}/topics/pubsubtopic-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/topics/pubsubtopic-${uniqueId}"
+}
+
+---
+
+DELETE https://pubsub.googleapis.com/v1/projects/${projectId}/topics/pubsubtopic-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}
