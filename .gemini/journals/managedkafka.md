@@ -41,3 +41,9 @@
   3. In `Export`, explicitly populated `obj.Spec.ParentRef` and `obj.Spec.ResourceID` from the resource identity.
 - **Impact**: Clean re-reconciliation with zero false diffs, and real-GCP golden logs recorded and verified for both minimal and maximal fixtures.
 
+### [2026-11-28] ManagedKafkaSchemaRegistry Parent and Location Modelling
+- **Context**: Triaging judgement queue and finalizing types for `ManagedKafkaSchemaRegistry`.
+- **Details**: `ManagedKafkaSchemaRegistry` is a regional project-parented resource (`projects/{project}/locations/{location}/schemaRegistries/{schema_registry}`).
+- **Resolution**: Modelled parent hierarchy by inlining `*parent.ProjectAndLocationRef` in `ManagedKafkaSchemaRegistrySpec` following `references/PARENT_AND_IDENTITY.md` (Case A). Replaced separate `ProjectRef` and `Location` fields. Resolved all `judgement_queue.yaml` entries (`untriaged-bulk-generation` and `location-or-parent-ref`) as edited. Controller and round-trip fuzzer verified.
+
+
