@@ -58,3 +58,15 @@
   3. Moved `etag` from `spec` to `status.observedState`, and preserved `spec.labels` as required for greenfield direct resources.
   4. Moved and updated mapper functions into dedicated `networkconnectivityserviceconnectiontoken_mapper.go` adhering to `TestDirectResourceFileNaming`, and regenerated controller and fuzzer.
 - **Impact**: Clean isolation of mappers per kind for networkconnectivity direct controllers, and standard regional project-parented resource modeling.
+
+### [2026-11-28] NetworkConnectivityPolicyBasedRoute direct controller, fuzzer, and real-GCP E2E fixtures
+- **Context**: Greenfield Step 2 implementation of direct controller, fuzzer, and E2E fixtures for `NetworkConnectivityPolicyBasedRoute`.
+- **Problem**:
+  1. `PolicyBasedRoute` is an immutable resource in GCP (there is no `UpdatePolicyBasedRoute` RPC method in the API).
+  2. The generated fuzzer had marked `next_hop_ilb_ip` and `next_hop_other_routes` as `Unimplemented_NotYetTriaged`, even though both are supported and mapped in KRM.
+  3. Real GCP API requires either `nextHopIlbIp` or `nextHopOtherRoutes` upon creation (`next_hop empty or next_hop type not supported`).
+- **Solution**:
+  1. In `networkconnectivitypolicybasedroute_controller.go`, `Update` detects diffs using `common.CompareGreenfieldSpec` and errors with an immutability message if spec changed, while updating status with observed state on no-op reconciles without an update RPC. Omitted `update.yaml` from test fixtures as the resource is immutable.
+  2. Updated `networkconnectivitypolicybasedroute_fuzzer.generated.go` to test round-tripping for `.next_hop_ilb_ip` and `.next_hop_other_routes` via `f.SpecField`.
+  3. Set `nextHopOtherRoutes: DEFAULT_ROUTING` in minimal and maximal fixtures, which avoids requiring an external L4 ILB infrastructure during testing. Recorded fixtures against real GCP.
+- **Impact**: Round-trip fuzzing covers all mapped spec fields, and E2E fixtures verify creation and deletion against real GCP.
