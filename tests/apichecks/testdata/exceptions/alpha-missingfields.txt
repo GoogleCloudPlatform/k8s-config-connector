@@ -6489,7 +6489,7 @@
 [missing_field] crd=networkconnectivitypolicybasedroutes.networkconnectivity.cnrm.cloud.google.com version=v1alpha1: field ".spec.filter.srcRange" is not set in unstructured objects
 [missing_field] crd=networkconnectivitypolicybasedroutes.networkconnectivity.cnrm.cloud.google.com version=v1alpha1: field ".spec.interconnectAttachment.region" is not set in unstructured objects
 [missing_field] crd=networkconnectivitypolicybasedroutes.networkconnectivity.cnrm.cloud.google.com version=v1alpha1: field ".spec.labels" is not set in unstructured objects
-[missing_field] crd=networkconnectivitypolicybasedroutes.networkconnectivity.cnrm.cloud.google.com version=v1alpha1: field ".spec.network" is not set in unstructured objects
+[missing_field] crd=networkconnectivitypolicybasedroutes.networkconnectivity.cnrm.cloud.google.com version=v1alpha1: field ".spec.networkRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=networkconnectivitypolicybasedroutes.networkconnectivity.cnrm.cloud.google.com version=v1alpha1: field ".spec.nextHopIlbIP" is not set in unstructured objects
 [missing_field] crd=networkconnectivitypolicybasedroutes.networkconnectivity.cnrm.cloud.google.com version=v1alpha1: field ".spec.nextHopOtherRoutes" is not set in unstructured objects
 [missing_field] crd=networkconnectivitypolicybasedroutes.networkconnectivity.cnrm.cloud.google.com version=v1alpha1: field ".spec.priority" is not set in unstructured objects
