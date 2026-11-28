@@ -31,4 +31,21 @@
   3. Moved concurrency-control field `etag` to `status.observedState`, and removed top-level `labels` from `spec`.
 - **Impact**: All child resources under `MulticloudDataTransferConfig` can reuse `NetworkConnectivityMulticloudDataTransferConfigRef` as `spec.parentRef`.
 
+### [2026-11-28] NetworkConnectivityPolicyBasedRoute types, identity, and reference finalization
+- **Context**: Triaging judgement queue and finalizing KRM types, identity, and controller/fuzzer for `NetworkConnectivityPolicyBasedRoute`.
+- **Problem**:
+  1. `NetworkConnectivityPolicyBasedRoute` is a global resource (`projects/{project}/locations/global/policyBasedRoutes/{policy_based_route}`) with a multi-pattern warning in judgement queue due to PascalCase vs camelCase collection naming in the proto.
+  2. The proto defined `network` as an authoritative proto reference to `compute.googleapis.com/Network`.
+  3. `interconnectAttachment.region` had a `location-or-parent-ref` queue warning.
+  4. The doc link in the guess comment pointed to `.../PolicyBasedRoutes` instead of `.../policyBasedRoutes`.
+- **Solution**:
+  1. Verified identity template `projects/{projectsid}/locations/global/policyBasedRoutes/{policybasedroutesid}` matches CAI and REST API. Kept `ProjectRef` as the root parent without `Location` field since location is fixed to `global`.
+  2. Converted `spec.network` to `spec.networkRef (*computerefs.ComputeNetworkRef)`.
+  3. Kept `interconnectAttachment.region` as a plain string because it accepts GCP region names or the literal string `all`.
+  4. Preserved `spec.labels` (greenfield direct resources preserve proto `labels` in `spec.labels` rather than stripping them).
+  5. Updated doc URL to `https://cloud.google.com/network-connectivity/docs/reference/networkconnectivity/rest/v1/projects.locations.global.policyBasedRoutes`.
+  6. Isolated mapper functions in `networkconnectivitypolicybasedroute_mapper.go` instead of dumping them into `destination_mapper.go`, and regenerated controller and fuzzer.
+- **Impact**: Clean alignment of types, mappers, fuzzer, and controller for PolicyBasedRoute.
+
+
 
