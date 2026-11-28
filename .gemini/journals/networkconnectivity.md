@@ -47,5 +47,14 @@
   6. Isolated mapper functions in `networkconnectivitypolicybasedroute_mapper.go` instead of dumping them into `destination_mapper.go`, and regenerated controller and fuzzer.
 - **Impact**: Clean alignment of types, mappers, fuzzer, and controller for PolicyBasedRoute.
 
-
-
+### [2026-11-28] NetworkConnectivityServiceConnectionToken types, parent, references, and mapper isolation
+- **Context**: Triaging judgement queue and finalizing KRM types and identity for NetworkConnectivityServiceConnectionToken.
+- **Problem**:
+  1. `NetworkConnectivityServiceConnectionToken` had open queue entries: `untriaged-bulk-generation`, `etag-in-spec`, `location-or-parent-ref`, and `authoritative-proto-reference` for `.spec.network`.
+  2. Pre-existing mapper functions for ServiceConnectionToken were placed inside `networkconnectivitydestination_mapper.go`.
+- **Solution**:
+  1. Replaced separate `ProjectRef` and `Location` with inlined `*parent.ProjectAndLocationRef`.
+  2. Converted `.network` to `NetworkRef *computerefs.ComputeNetworkRef` using `apis/compute/refs`.
+  3. Moved `etag` from `spec` to `status.observedState`, and preserved `spec.labels` as required for greenfield direct resources.
+  4. Moved and updated mapper functions into dedicated `networkconnectivityserviceconnectiontoken_mapper.go` adhering to `TestDirectResourceFileNaming`, and regenerated controller and fuzzer.
+- **Impact**: Clean isolation of mappers per kind for networkconnectivity direct controllers, and standard regional project-parented resource modeling.
