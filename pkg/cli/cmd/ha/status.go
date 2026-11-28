@@ -196,7 +196,7 @@ func inspectCluster(ctx context.Context, h *clusterHandle, runner commandRunner)
 	switch {
 	case c.err == nil:
 		c.ha = clusterHAConfigured
-		c.workloads, c.workloadsErr = fetchClusterWorkloads(ctx, h, c.state.configConnector)
+		c.workloads, c.workloadsErr = fetchClusterWorkloads(fetchCtx, h, c.state.configConnector)
 	case errors.As(c.err, &notConfigured):
 		c.ha = clusterHANotConfigured
 	case errors.As(c.err, &notFound):
@@ -221,17 +221,15 @@ func inspectCluster(ctx context.Context, h *clusterHandle, runner commandRunner)
 	// Fall back to resolveGKECluster when the cluster is unreachable or unconfigured so
 	// PROJECT, LOCATION, and clusterIdentity() remain accurate.
 	if c.gke.project == "" {
-		gke, err := resolveGKECluster(ctx, h, runner)
+		resolveCtx, resolveCancel := context.WithTimeout(ctx, statusClusterTimeout)
+		defer resolveCancel()
+
+		gke, err := resolveGKECluster(resolveCtx, h, runner)
 		if err == nil {
 			c.gke = gke
 		} else {
 			c.gke.contextName = h.contextName
-			if c.err == nil {
-				c.ha = clusterHAError
-				c.err = err
-			} else {
-				c.err = fmt.Errorf("%w; resolving GKE cluster: %w", c.err, err)
-			}
+			c.err = fmt.Errorf("%w; resolving GKE cluster: %w", c.err, err)
 		}
 	}
 

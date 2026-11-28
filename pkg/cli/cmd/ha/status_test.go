@@ -407,3 +407,130 @@ func TestStatusConnectGateway_UnreachableCluster(t *testing.T) {
 		}
 	}
 }
+
+func TestStatusValidateAcceptsConnectGatewayAndFreeContextNames(t *testing.T) {
+	opts := newStatusOptions()
+	opts.contexts = []string{"connectgateway_fleet-proj_global_cluster-a", "prod-east"}
+
+	if err := opts.validate(); err != nil {
+		t.Fatalf("expected validate() to accept Connect Gateway and free context names, got: %v", err)
+	}
+}
+
+func TestStatusUnreachableClusterWithLookupFailure(t *testing.T) {
+	handleA := healthyHAFixtures().handles(t)[0]
+
+	failingClient := &failingGetClient{err: errors.New("connection refused")}
+	handleB := &clusterHandle{
+		contextName: "connectgateway_fleet-proj_global_cluster-b",
+		client: &kubecli.Client{
+			Client: failingClient,
+			RestConfig: &rest.Config{
+				Host: "https://connectgateway.googleapis.com/v1/projects/fleet-proj/locations/global/memberships/cluster-b",
+			},
+		},
+	}
+
+	runner := &recordingCommandRunner{
+		outputFn: func(ctx context.Context, name string, args ...string) ([]byte, error) {
+			return nil, errors.New("fleet describe permission denied")
+		},
+	}
+
+	report := executeStatusWithRunner(context.Background(), []*clusterHandle{handleA, handleB}, testNow, runner)
+
+	if report.state != haStateError {
+		t.Fatalf("expected state %q, got %q", haStateError, report.state)
+	}
+
+	var out bytes.Buffer
+	report.render(&out)
+	got := out.String()
+
+	found := false
+	for _, prob := range report.problems {
+		if strings.Contains(prob, "connection refused") && strings.Contains(prob, "resolving GKE cluster: ") && strings.Contains(prob, "fleet describe permission denied") {
+			found = true
+			break
+		}
+	}
+	if !found {
+		t.Fatalf("expected problem line to contain both the cluster error and resolving GKE cluster error, got problems:\n%s\nrendered output:\n%s", strings.Join(report.problems, "\n"), got)
+	}
+}
+
+type deadlineCheckingClient struct {
+	client.Client
+	t *testing.T
+}
+
+func (c *deadlineCheckingClient) Get(ctx context.Context, key client.ObjectKey, obj client.Object, opts ...client.GetOption) error {
+	if _, ok := ctx.Deadline(); !ok {
+		c.t.Errorf("client.Get called without context deadline for %T %s", obj, key)
+	}
+	return c.Client.Get(ctx, key, obj, opts...)
+}
+
+func (c *deadlineCheckingClient) List(ctx context.Context, list client.ObjectList, opts ...client.ListOption) error {
+	if _, ok := ctx.Deadline(); !ok {
+		c.t.Errorf("client.List called without context deadline for %T", list)
+	}
+	return c.Client.List(ctx, list, opts...)
+}
+
+func TestInspectClusterRequiresDeadlines(t *testing.T) {
+	t.Run("configured cluster reads enforce context deadline", func(t *testing.T) {
+		handle := healthyHAFixtures().handles(t)[0]
+		handle.client.Client = &deadlineCheckingClient{
+			Client: handle.client.Client,
+			t:      t,
+		}
+
+		runner := &recordingCommandRunner{}
+		// Call inspectCluster with context.Background() (no deadline)
+		c := inspectCluster(context.Background(), handle, runner)
+		if c.ha != clusterHAConfigured {
+			t.Fatalf("expected configured cluster, got ha=%q, err=%v", c.ha, c.err)
+		}
+	})
+
+	t.Run("unreachable cluster and runner command enforce context deadline", func(t *testing.T) {
+		failingClient := &failingGetClient{err: errors.New("connection timed out")}
+		wrappedClient := &deadlineCheckingClient{
+			Client: failingClient,
+			t:      t,
+		}
+
+		handle := &clusterHandle{
+			contextName: "connectgateway_fleet-proj_global_cluster-b",
+			clusterName: "connectgateway_fleet-proj_global_cluster-b",
+			client: &kubecli.Client{
+				Client: wrappedClient,
+				RestConfig: &rest.Config{
+					Host: "https://connectgateway.googleapis.com/v1/projects/fleet-proj/locations/global/memberships/cluster-b",
+				},
+			},
+		}
+
+		runner := &recordingCommandRunner{
+			outputFn: func(ctx context.Context, name string, args ...string) ([]byte, error) {
+				if _, ok := ctx.Deadline(); !ok {
+					t.Errorf("runner command %s %v called without context deadline", name, args)
+				}
+				return []byte(`{
+					"endpoint": {
+						"gkeCluster": {
+							"resourceLink": "//container.googleapis.com/projects/proj-b/locations/us-east1/clusters/cluster-b"
+						}
+					}
+				}`), nil
+			},
+		}
+
+		// Call inspectCluster with context.Background() (no deadline)
+		c := inspectCluster(context.Background(), handle, runner)
+		if c.gke.project != "proj-b" || c.gke.location != "us-east1" || c.gke.clusterName != "cluster-b" {
+			t.Fatalf("expected resolved cluster proj-b/us-east1/cluster-b, got %+v", c.gke)
+		}
+	})
+}

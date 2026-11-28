@@ -26,7 +26,7 @@ import (
 )
 
 var (
-	connectGatewayHostRegex = regexp.MustCompile(`^https://(?:[a-z0-9-]+-)?connectgateway\.googleapis\.com/v[^/]+/projects/([^/]+)/locations/([^/]+)/gkeMemberships/([^/]+)/?$`)
+	connectGatewayHostRegex = regexp.MustCompile(`^https://(?:[a-z0-9-]+-)?connectgateway\.googleapis\.com/v[^/]+/projects/([^/]+)/locations/([^/]+)/(?:gkeMemberships|memberships)/([^/]+)/?$`)
 	gkeResourceLinkRegex    = regexp.MustCompile(`projects/([^/]+)/(?:locations|zones)/([^/]+)/clusters/([^/]+)`)
 )
 
@@ -67,7 +67,7 @@ func (i gkeClusterInfo) gkeCluster() operatorv1beta1.GKECluster {
 //
 // Connect Gateway path:
 //  3. If the cluster endpoint host matches Connect Gateway
-//     (https://[<loc>-]connectgateway.googleapis.com/v.../projects/<fleet-proj>/locations/<mem-loc>/gkeMemberships/<membership>),
+//     (https://[<loc>-]connectgateway.googleapis.com/v.../projects/<fleet-proj>/locations/<mem-loc>/(?:gkeMemberships|memberships)/<membership>),
 //     it runs read-only `gcloud container fleet memberships describe` to retrieve
 //     endpoint.gkeCluster.resourceLink. If the resource link uses a numeric project number,
 //     it resolves the GCP project ID via `gcloud projects describe <proj> --format=value(projectId)`.
@@ -179,7 +179,7 @@ func resolveGKECluster(ctx context.Context, handle *clusterHandle, runner comman
 	}
 
 	return gkeClusterInfo{}, fmt.Errorf(
-		"context %q does not match expected GKE context format \"gke_<project>_<location>_<cluster>\"; run `gcloud container clusters get-credentials <cluster> --location=<location> --project=<project>`",
+		"context %q does not match an accepted GKE context format: expected a context or cluster entry named \"gke_<project>_<location>_<cluster>\" (run `gcloud container clusters get-credentials <cluster> --location=<location> --project=<project>`), or a Connect Gateway server URL from `gcloud container fleet memberships get-credentials`",
 		handle.contextName,
 	)
 }

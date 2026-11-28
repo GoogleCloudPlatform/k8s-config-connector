@@ -17,6 +17,8 @@ package ha
 import (
 	"context"
 	"fmt"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -153,6 +155,7 @@ func TestResolveGKECluster_ConnectGateway(t *testing.T) {
 
 		handle := &clusterHandle{
 			contextName: "connectgateway_fleet-proj_global_mem-a",
+			clusterName: "connectgateway_fleet-proj_global_mem-a",
 			client: &kubecli.Client{
 				RestConfig: &rest.Config{
 					Host: "https://connectgateway.googleapis.com/v1/projects/fleet-proj/locations/global/gkeMemberships/mem-a",
@@ -198,6 +201,7 @@ func TestResolveGKECluster_ConnectGateway(t *testing.T) {
 
 		handle := &clusterHandle{
 			contextName: "connectgateway_111222333_us-east1_mem-b",
+			clusterName: "connectgateway_111222333_us-east1_mem-b",
 			client: &kubecli.Client{
 				RestConfig: &rest.Config{
 					Host: "https://us-east1-connectgateway.googleapis.com/v1/projects/111222333/locations/us-east1/gkeMemberships/mem-b",
@@ -235,6 +239,7 @@ func TestResolveGKECluster_ConnectGateway(t *testing.T) {
 
 		handle := &clusterHandle{
 			contextName: "custom-gateway-context",
+			clusterName: "custom-gateway-cluster",
 			client: &kubecli.Client{
 				RestConfig: &rest.Config{
 					Host: "https://connectgateway.googleapis.com/v1beta1/projects/fleet-host-proj/locations/global/gkeMemberships/custom-mem",
@@ -251,6 +256,82 @@ func TestResolveGKECluster_ConnectGateway(t *testing.T) {
 			project:     "actual-gke-proj",
 			location:    "europe-west1",
 			clusterName: "actual-cluster",
+		}
+		if got != want {
+			t.Fatalf("got %+v, want %+v", got, want)
+		}
+	})
+
+	t.Run("zonal cluster resourceLink", func(t *testing.T) {
+		runner := &recordingCommandRunner{
+			outputFn: func(ctx context.Context, name string, args ...string) ([]byte, error) {
+				return []byte(`{
+					"endpoint": {
+						"gkeCluster": {
+							"resourceLink": "//container.googleapis.com/projects/zonal-proj/zones/us-central1-a/clusters/zonal-cluster"
+						}
+					}
+				}`), nil
+			},
+		}
+
+		handle := &clusterHandle{
+			contextName: "connectgateway_fleet-proj_global_zonal-mem",
+			clusterName: "connectgateway_fleet-proj_global_zonal-mem",
+			client: &kubecli.Client{
+				RestConfig: &rest.Config{
+					Host: "https://connectgateway.googleapis.com/v1/projects/fleet-proj/locations/global/gkeMemberships/zonal-mem",
+				},
+			},
+		}
+
+		got, err := resolveGKECluster(context.Background(), handle, runner)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		want := gkeClusterInfo{
+			contextName: "connectgateway_fleet-proj_global_zonal-mem",
+			project:     "zonal-proj",
+			location:    "us-central1-a",
+			clusterName: "zonal-cluster",
+		}
+		if got != want {
+			t.Fatalf("got %+v, want %+v", got, want)
+		}
+	})
+
+	t.Run("standard memberships URL with gkeCluster", func(t *testing.T) {
+		runner := &recordingCommandRunner{
+			outputFn: func(ctx context.Context, name string, args ...string) ([]byte, error) {
+				return []byte(`{
+					"endpoint": {
+						"gkeCluster": {
+							"resourceLink": "//container.googleapis.com/projects/fleet-workload-proj/locations/us-central1/clusters/cluster-d"
+						}
+					}
+				}`), nil
+			},
+		}
+
+		handle := &clusterHandle{
+			contextName: "connectgateway_fleet-proj_global_mem-d",
+			clusterName: "connectgateway_fleet-proj_global_mem-d",
+			client: &kubecli.Client{
+				RestConfig: &rest.Config{
+					Host: "https://connectgateway.googleapis.com/v1/projects/fleet-proj/locations/global/memberships/mem-d",
+				},
+			},
+		}
+
+		got, err := resolveGKECluster(context.Background(), handle, runner)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		want := gkeClusterInfo{
+			contextName: "connectgateway_fleet-proj_global_mem-d",
+			project:     "fleet-workload-proj",
+			location:    "us-central1",
+			clusterName: "cluster-d",
 		}
 		if got != want {
 			t.Fatalf("got %+v, want %+v", got, want)
@@ -273,9 +354,10 @@ func TestResolveGKECluster_NonGKEFleetMembership(t *testing.T) {
 
 	handle := &clusterHandle{
 		contextName: "connectgateway_fleet-proj_global_attached-mem",
+		clusterName: "connectgateway_fleet-proj_global_attached-mem",
 		client: &kubecli.Client{
 			RestConfig: &rest.Config{
-				Host: "https://connectgateway.googleapis.com/v1/projects/fleet-proj/locations/global/gkeMemberships/attached-mem",
+				Host: "https://connectgateway.googleapis.com/v1/projects/fleet-proj/locations/global/memberships/attached-mem",
 			},
 		},
 	}
@@ -300,10 +382,11 @@ func TestResolveGKECluster_Errors(t *testing.T) {
 	t.Run("unrecognized context format", func(t *testing.T) {
 		handle := &clusterHandle{
 			contextName: "invalid-context",
+			clusterName: "invalid-cluster",
 			client:      &kubecli.Client{},
 		}
 		_, err := resolveGKECluster(context.Background(), handle, nil)
-		if err == nil || !strings.Contains(err.Error(), "does not match expected GKE context format") {
+		if err == nil || !strings.Contains(err.Error(), "does not match an accepted GKE context") {
 			t.Fatalf("expected invalid format error, got %v", err)
 		}
 	})
@@ -316,6 +399,7 @@ func TestResolveGKECluster_Errors(t *testing.T) {
 		}
 		handle := &clusterHandle{
 			contextName: "connectgateway_fleet_global_mem",
+			clusterName: "connectgateway_fleet_global_mem",
 			client: &kubecli.Client{
 				RestConfig: &rest.Config{
 					Host: "https://connectgateway.googleapis.com/v1/projects/fleet/locations/global/gkeMemberships/mem",
@@ -345,6 +429,7 @@ func TestResolveGKECluster_Errors(t *testing.T) {
 		}
 		handle := &clusterHandle{
 			contextName: "connectgateway_fleet_global_mem",
+			clusterName: "connectgateway_fleet_global_mem",
 			client: &kubecli.Client{
 				RestConfig: &rest.Config{
 					Host: "https://connectgateway.googleapis.com/v1/projects/fleet/locations/global/gkeMemberships/mem",
@@ -356,4 +441,80 @@ func TestResolveGKECluster_Errors(t *testing.T) {
 			t.Fatalf("expected project not found error, got %v", err)
 		}
 	})
+}
+
+func TestResolveGKECluster_KubeconfigLookup(t *testing.T) {
+	tempDir := t.TempDir()
+	kubeconfigPath := filepath.Join(tempDir, "kubeconfig")
+
+	kubeconfigContent := `apiVersion: v1
+kind: Config
+clusters:
+- name: gke_proj-a_us-central1_cluster-a
+  cluster:
+    server: https://127.0.0.1:6443
+- name: cg-cluster
+  cluster:
+    server: https://connectgateway.googleapis.com/v1/projects/fleet-proj/locations/global/gkeMemberships/mem-b
+contexts:
+- name: renamed-gke-context
+  context:
+    cluster: gke_proj-a_us-central1_cluster-a
+- name: cg-context
+  context:
+    cluster: cg-cluster
+current-context: renamed-gke-context
+`
+	if err := os.WriteFile(kubeconfigPath, []byte(kubeconfigContent), 0600); err != nil {
+		t.Fatalf("writing kubeconfig: %v", err)
+	}
+	t.Setenv("KUBECONFIG", kubeconfigPath)
+
+	handles, err := buildClusterHandles(context.Background(), []string{"renamed-gke-context", "cg-context"})
+	if err != nil {
+		t.Fatalf("buildClusterHandles failed: %v", err)
+	}
+	if len(handles) != 2 {
+		t.Fatalf("expected 2 handles, got %d", len(handles))
+	}
+
+	runner := &recordingCommandRunner{
+		outputFn: func(ctx context.Context, name string, args ...string) ([]byte, error) {
+			return []byte(`{
+				"endpoint": {
+					"gkeCluster": {
+						"resourceLink": "//container.googleapis.com/projects/proj-b/locations/us-east1/clusters/cluster-b"
+					}
+				}
+			}`), nil
+		},
+	}
+
+	info1, err := resolveGKECluster(context.Background(), handles[0], runner)
+	if err != nil {
+		t.Fatalf("resolving renamed GKE context failed: %v", err)
+	}
+	want1 := gkeClusterInfo{
+		contextName: "renamed-gke-context",
+		project:     "proj-a",
+		location:    "us-central1",
+		clusterName: "cluster-a",
+	}
+	if info1 != want1 {
+		t.Fatalf("got info1 %+v, want %+v", info1, want1)
+	}
+
+	info2, err := resolveGKECluster(context.Background(), handles[1], runner)
+	if err != nil {
+		t.Fatalf("resolving connect gateway context failed: %v", err)
+	}
+	want2 := gkeClusterInfo{
+		contextName: "cg-context",
+		project:     "proj-b",
+		location:    "us-east1",
+		clusterName: "cluster-b",
+	}
+	if info2 != want2 {
+		t.Fatalf("got info2 %+v, want %+v", info2, want2)
+	}
 }

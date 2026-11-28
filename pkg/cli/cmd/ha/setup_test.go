@@ -641,7 +641,7 @@ func TestExecuteSetupPreflightErrors(t *testing.T) {
 					newFakeClusterHandle(t, "cluster-b", newBaseConfigConnector()),
 				}
 			},
-			wantErrPart: "does not match expected GKE context format",
+			wantErrPart: "does not match an accepted GKE context",
 		},
 		{
 			name: "missing ConfigConnector accumulates across clusters",
@@ -670,6 +670,36 @@ func TestExecuteSetupPreflightErrors(t *testing.T) {
 				t.Fatalf("expected 0 gcloud commands when preflight fails, got %v", runner.commands)
 			}
 		})
+	}
+}
+
+func TestExecuteSetupDuplicateResolvedClustersFails(t *testing.T) {
+	handles := []*clusterHandle{
+		newFakeClusterHandle(t, "gke_proj-a_us-central1_cluster-a", newBaseConfigConnector()),
+		{
+			contextName: "prod-a",
+			clusterName: "gke_proj-a_us-central1_cluster-a",
+			client:      newFakeClusterHandle(t, "gke_proj-a_us-central1_cluster-a", newBaseConfigConnector()).client,
+		},
+	}
+	runner := &recordingCommandRunner{}
+	opts := newTestSetupOptions()
+	opts.contexts = []string{"gke_proj-a_us-central1_cluster-a", "prod-a"}
+
+	err := executeSetup(context.Background(), opts, handles, runner)
+	if err == nil {
+		t.Fatalf("expected executeSetup to fail for duplicate resolved cluster, got nil")
+	}
+	for _, wantPart := range []string{
+		`contexts "gke_proj-a_us-central1_cluster-a" and "prod-a" resolve to the same GKE cluster "projects/proj-a/locations/us-central1/clusters/cluster-a"`,
+		"specify distinct clusters in --contexts",
+	} {
+		if !strings.Contains(err.Error(), wantPart) {
+			t.Errorf("expected error to contain %q, got: %v", wantPart, err)
+		}
+	}
+	if len(runner.runCommands) != 0 {
+		t.Fatalf("expected runner.runCommands to be empty, got: %v", runner.runCommands)
 	}
 }
 
