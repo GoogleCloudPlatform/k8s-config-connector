@@ -26,6 +26,7 @@ package transcoder
 import (
 	pb "cloud.google.com/go/video/transcoder/apiv1/transcoderpb"
 	krmpubsubv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/pubsub/v1beta1"
+	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/transcoder/v1alpha1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 )
@@ -381,7 +382,9 @@ func Encryption_SecretManagerSourceWithRequired_FromProto(mapCtx *direct.MapCont
 		return nil
 	}
 	out := &krm.Encryption_SecretManagerSourceWithRequired{}
-	out.SecretVersion = direct.LazyPtr(in.GetSecretVersion())
+	if in.GetSecretVersion() != "" {
+		out.SecretVersionRef = &refsv1beta1.SecretManagerSecretVersionRef{External: in.GetSecretVersion()}
+	}
 	return out
 }
 func Encryption_SecretManagerSourceWithRequired_ToProto(mapCtx *direct.MapContext, in *krm.Encryption_SecretManagerSourceWithRequired) *pb.Encryption_SecretManagerSource {
@@ -389,7 +392,9 @@ func Encryption_SecretManagerSourceWithRequired_ToProto(mapCtx *direct.MapContex
 		return nil
 	}
 	out := &pb.Encryption_SecretManagerSource{}
-	out.SecretVersion = direct.ValueOf(in.SecretVersion)
+	if in.SecretVersionRef != nil {
+		out.SecretVersion = in.SecretVersionRef.External
+	}
 	return out
 }
 func Encryption_Widevine_FromProto(mapCtx *direct.MapContext, in *pb.Encryption_Widevine) *krm.Encryption_Widevine {

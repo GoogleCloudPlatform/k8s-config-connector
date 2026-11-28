@@ -7794,7 +7794,7 @@
 [missing_field] crd=transcoderjobtemplates.transcoder.cnrm.cloud.google.com version=v1alpha1: field ".spec.config.encryptions[].id" is not set in unstructured objects
 [missing_field] crd=transcoderjobtemplates.transcoder.cnrm.cloud.google.com version=v1alpha1: field ".spec.config.encryptions[].mpegCenc.scheme" is not set in unstructured objects
 [missing_field] crd=transcoderjobtemplates.transcoder.cnrm.cloud.google.com version=v1alpha1: field ".spec.config.encryptions[].sampleAes" is not set in unstructured objects
-[missing_field] crd=transcoderjobtemplates.transcoder.cnrm.cloud.google.com version=v1alpha1: field ".spec.config.encryptions[].secretManagerKeySource.secretVersion" is not set in unstructured objects
+[missing_field] crd=transcoderjobtemplates.transcoder.cnrm.cloud.google.com version=v1alpha1: field ".spec.config.encryptions[].secretManagerKeySource.secretVersionRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=transcoderjobtemplates.transcoder.cnrm.cloud.google.com version=v1alpha1: field ".spec.config.inputs[].attributes.trackDefinitions[].detectLanguages" is not set in unstructured objects
 [missing_field] crd=transcoderjobtemplates.transcoder.cnrm.cloud.google.com version=v1alpha1: field ".spec.config.inputs[].attributes.trackDefinitions[].inputTrack" is not set in unstructured objects
 [missing_field] crd=transcoderjobtemplates.transcoder.cnrm.cloud.google.com version=v1alpha1: field ".spec.config.inputs[].attributes.trackDefinitions[].languages[]" is not set in unstructured objects
