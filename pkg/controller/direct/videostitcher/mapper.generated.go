@@ -285,7 +285,9 @@ func VideoStitcherLiveConfigSpec_FromProto(mapCtx *direct.MapContext, in *pb.Liv
 	out.AdTagURI = direct.LazyPtr(in.GetAdTagUri())
 	out.GamLiveConfig = GamLiveConfig_FromProto(mapCtx, in.GetGamLiveConfig())
 	out.AdTracking = direct.Enum_FromProto(mapCtx, in.GetAdTracking())
-	out.DefaultSlate = direct.LazyPtr(in.GetDefaultSlate())
+	if in.GetDefaultSlate() != "" {
+		out.DefaultSlateRef = &krm.VideoStitcherSlateRef{External: in.GetDefaultSlate()}
+	}
 	out.StitchingPolicy = direct.Enum_FromProto(mapCtx, in.GetStitchingPolicy())
 	out.PrefetchConfig = PrefetchConfig_FromProto(mapCtx, in.GetPrefetchConfig())
 	out.SourceFetchOptions = FetchOptions_FromProto(mapCtx, in.GetSourceFetchOptions())
@@ -301,7 +303,9 @@ func VideoStitcherLiveConfigSpec_ToProto(mapCtx *direct.MapContext, in *krm.Vide
 	out.AdTagUri = direct.ValueOf(in.AdTagURI)
 	out.GamLiveConfig = GamLiveConfig_ToProto(mapCtx, in.GamLiveConfig)
 	out.AdTracking = direct.Enum_ToProto[pb.AdTracking](mapCtx, in.AdTracking)
-	out.DefaultSlate = direct.ValueOf(in.DefaultSlate)
+	if in.DefaultSlateRef != nil {
+		out.DefaultSlate = in.DefaultSlateRef.External
+	}
 	out.StitchingPolicy = direct.Enum_ToProto[pb.LiveConfig_StitchingPolicy](mapCtx, in.StitchingPolicy)
 	out.PrefetchConfig = PrefetchConfig_ToProto(mapCtx, in.PrefetchConfig)
 	out.SourceFetchOptions = FetchOptions_ToProto(mapCtx, in.SourceFetchOptions)
