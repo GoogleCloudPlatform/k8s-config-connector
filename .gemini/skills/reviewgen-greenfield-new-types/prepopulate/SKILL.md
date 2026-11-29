@@ -19,6 +19,9 @@ Please enforce all of the following review criteria and invariants.
         2. `controllerbuilder generate-identity` with `--resource <Kind>:<ProtoMessage>`.
         3. `controllerbuilder generate-mapper` **after** all `generate-types` and `generate-identity` calls, with `--prepopulate-resource` (plus `--multiversion` if the service has both `v1alpha1` and `v1beta1`).
         4. `cd ${REPO_ROOT}`, `dev/tasks/generate-crds`, and `goimports` on `pkg/controller/direct/<service>/`.
+*   **Proto Isolation When Using Newer googleapis SHA**:
+    *   If the new resource pins a newer googleapis commit than pre-existing resources in the service, verify it defines `NEW_PROTO_SHA` / `NEW_PROTO_OUT` without changing existing `PROTO_SHA` / `PROTO_OUT` variables.
+    *   Verify an additional `generate-mapper` targeting `NEW_PROTO_OUT` is added rather than replacing the existing `PROTO_OUT` mapper command, ensuring zero collateral diffs to existing kinds.
 *   **No `--allow-non-ga-proto`**:
     *   Reject the PR if `--allow-non-ga-proto` is passed in `apis/<service>/generate.sh` (unless the PR issue explicitly authorized a non-GA proto exception).
 *   **API Version & Copyright**:
