@@ -11,3 +11,10 @@
   - The resource uses regional project parent format `projects/{project}/locations/{location}/vodConfigs/{vod_config}`. Per `go/kcc-oneparent`, replaced `ProjectRef` and `Location` with inlined `*parent.ProjectAndLocationRef`.
   - Added REST reference and service docs URLs (`https://cloud.google.com/video-stitcher/docs/reference/rest/v1/projects.locations.vodConfigs` and `https://cloud.google.com/video-stitcher/docs/reference/rest`).
 
+### [2026-11-29] VideoStitcherSlate Judgement Queue Triage
+- **Context**: Greenfield Step 1b triage for `VideoStitcherSlate` (`videostitcher.cnrm.cloud.google.com/v1alpha1`).
+- **Hierarchy & Parent**: `VideoStitcherSlate` follows the regional project pattern `projects/{project}/locations/{location}/slates/{slate}`. Replaced separate `projectRef` and `location` fields on `VideoStitcherSlateSpec` with inlined `*parent.ProjectAndLocationRef`.
+- **Identity**: `CreateSlateRequest` requires `slate_id` as the client-specified identifier; `VideoStitcherSlateIdentity` implements `identity.IdentityV2` using `gcpurls.Template`.
+- **Documentation**: Service docs set to `https://cloud.google.com/video-stitcher/docs` and resource REST docs set to `https://cloud.google.com/video-stitcher/docs/reference/rest/v1/projects.locations.slates`.
+- **Fields & Structs**: `Slate_GamSlate` contains `networkCode` (required) and observed `gamSlateID`. `uri` is the media source URI. No other references or omittable fields required modification.
+
