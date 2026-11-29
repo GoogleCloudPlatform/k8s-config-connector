@@ -68,6 +68,10 @@ func (m *modelQuotaRule) AdapterForObject(ctx context.Context, op *directbase.Ad
 	}
 	id := i.(*krm.NetappQuotaRuleIdentity)
 
+	if err := common.NormalizeGreenfieldReferences(ctx, reader, obj, nil); err != nil {
+		return nil, fmt.Errorf("normalizing references: %w", err)
+	}
+
 	// Get netapp GCP client
 	gcpClient, err := m.client(ctx)
 	if err != nil {

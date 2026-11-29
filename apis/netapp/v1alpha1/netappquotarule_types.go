@@ -20,7 +20,6 @@
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -31,14 +30,14 @@ var NetappQuotaRuleGVK = GroupVersion.WithKind("NetappQuotaRule")
 // +kcc:spec:proto=google.cloud.netapp.v1.QuotaRule
 // +kcc:required-from-proto
 type NetappQuotaRuleSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
+	// The NetAppVolume this NetappQuotaRule is created under.
+	// +required
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="parentRef is immutable"
+	ParentRef *NetAppVolumeRef `json:"parentRef"`
 
 	// The NetappQuotaRule name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
+
 	// Optional. The quota rule applies to the specified user or group, identified
 	//  by a Unix UID/GID, Windows SID, or null for default.
 	// +kcc:proto:field=google.cloud.netapp.v1.QuotaRule.target
