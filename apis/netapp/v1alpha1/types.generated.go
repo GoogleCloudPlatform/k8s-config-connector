@@ -375,11 +375,12 @@ type DailySchedule struct {
 	Hour *float64 `json:"hour,omitempty"`
 }
 
+/* found existing non-generated go type "DestinationVolumeParameters", skipping
+
 // +kcc:proto=google.cloud.netapp.v1.DestinationVolumeParameters
 type DestinationVolumeParameters struct {
 	// Required. Existing destination StoragePool name.
 	// +kcc:proto:field=google.cloud.netapp.v1.DestinationVolumeParameters.storage_pool
-	// +required
 	StoragePool *string `json:"storagePool,omitempty"`
 
 	// Desired destination volume resource id. If not specified, source volume's
@@ -402,6 +403,7 @@ type DestinationVolumeParameters struct {
 	// +kcc:proto:field=google.cloud.netapp.v1.DestinationVolumeParameters.tiering_policy
 	TieringPolicy *TieringPolicy `json:"tieringPolicy,omitempty"`
 }
+*/
 
 // +kcc:proto=google.cloud.netapp.v1.ExportPolicy
 type ExportPolicy struct {

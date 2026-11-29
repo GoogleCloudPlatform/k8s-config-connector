@@ -52,4 +52,15 @@
 - **Fixtures & Tests**:
   - `netappvolume-minimal` and `netappvolume-maximal` recorded against real GCP. Both fixtures passed all 7 automated checks (V1 through V7) in `_http_report.md` with complete and clean CREATE -> UPDATE -> RE-RECONCILE -> DELETE lifecycles.
 
-
+### [2026-11-29] NetappReplication Types Finalization
+- **Context**: Greenfield Step 1b types finalization and judgement queue triage for `NetappReplication`.
+- **Hierarchy & Parent**:
+  - `NetappReplication` is a child resource under `NetAppVolume` (`projects/{project}/locations/{location}/volumes/{volume}/replications/{replication}`).
+  - Modeled parent as required immutable `spec.parentRef` (`*NetAppVolumeRef`), removing `ProjectRef` and `Location`.
+  - Identity implements `IdentityV2` using `spec.parentRef` and `ResourceID`.
+- **References & Nested Structs**:
+  - Moved `DestinationVolumeParameters` into `netappreplication_types.go` and converted `storagePool` to `storagePoolRef` (`*NetAppStoragePoolRef`).
+  - Marked `destinationVolumeParameters.volumeID` as `not-applicable` (desired destination volume resource ID to be created, not an existing resource reference).
+  - Preserved `spec.labels` on `NetappReplicationSpec` per Greenfield direct conventions.
+- **Controller & Fuzzer**:
+  - Regenerated controller and fuzzer in lockstep using `dev/tools/controllerbuilder` (`generate-controller` and `generate-fuzzer`), adding `common.NormalizeGreenfieldReferences` and updating labels in fuzzer. Fuzzer tests pass cleanly.

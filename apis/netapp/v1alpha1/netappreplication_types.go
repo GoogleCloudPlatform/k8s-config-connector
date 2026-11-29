@@ -20,7 +20,6 @@
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -31,14 +30,14 @@ var NetappReplicationGVK = GroupVersion.WithKind("NetappReplication")
 // +kcc:spec:proto=google.cloud.netapp.v1.Replication
 // +kcc:required-from-proto
 type NetappReplicationSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
+	// The NetAppVolume this NetappReplication is created under.
+	// +required
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="parentRef is immutable"
+	ParentRef *NetAppVolumeRef `json:"parentRef"`
 
 	// The NetappReplication name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
+
 	// Required. Indicates the schedule for replication.
 	// +kcc:proto:field=google.cloud.netapp.v1.Replication.replication_schedule
 	// +required
@@ -60,6 +59,35 @@ type NetappReplicationSpec struct {
 	// Optional. Location of the user cluster.
 	// +kcc:proto:field=google.cloud.netapp.v1.Replication.cluster_location
 	ClusterLocation *string `json:"clusterLocation,omitempty"`
+}
+
+// DestinationVolumeParameters specify input parameters used for creating destination volume.
+// +kcc:proto=google.cloud.netapp.v1.DestinationVolumeParameters
+type DestinationVolumeParameters struct {
+	// Required. Existing destination StoragePool name.
+	// +kcc:proto:field=google.cloud.netapp.v1.DestinationVolumeParameters.storage_pool
+	// +required
+	StoragePoolRef *NetAppStoragePoolRef `json:"storagePoolRef,omitempty"`
+
+	// Desired destination volume resource id. If not specified, source volume's
+	//  resource id will be used.
+	//  This value must start with a lowercase letter followed by up to 62
+	//  lowercase letters, numbers, or hyphens, and cannot end with a hyphen.
+	// +kcc:proto:field=google.cloud.netapp.v1.DestinationVolumeParameters.volume_id
+	VolumeID *string `json:"volumeID,omitempty"`
+
+	// Destination volume's share name. If not specified, source volume's share
+	//  name will be used.
+	// +kcc:proto:field=google.cloud.netapp.v1.DestinationVolumeParameters.share_name
+	ShareName *string `json:"shareName,omitempty"`
+
+	// Description for the destination volume.
+	// +kcc:proto:field=google.cloud.netapp.v1.DestinationVolumeParameters.description
+	Description *string `json:"description,omitempty"`
+
+	// Optional. Tiering policy for the volume.
+	// +kcc:proto:field=google.cloud.netapp.v1.DestinationVolumeParameters.tiering_policy
+	TieringPolicy *TieringPolicy `json:"tieringPolicy,omitempty"`
 }
 
 // NetappReplicationStatus defines the config connector machine state of NetappReplication

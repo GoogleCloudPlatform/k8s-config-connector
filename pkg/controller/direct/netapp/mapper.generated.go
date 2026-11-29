@@ -405,7 +405,9 @@ func DestinationVolumeParameters_FromProto(mapCtx *direct.MapContext, in *pb.Des
 		return nil
 	}
 	out := &krm.DestinationVolumeParameters{}
-	out.StoragePool = direct.LazyPtr(in.GetStoragePool())
+	if in.GetStoragePool() != "" {
+		out.StoragePoolRef = &krm.NetAppStoragePoolRef{External: in.GetStoragePool()}
+	}
 	out.VolumeID = direct.LazyPtr(in.GetVolumeId())
 	out.ShareName = direct.LazyPtr(in.GetShareName())
 	out.Description = in.Description
@@ -418,7 +420,9 @@ func DestinationVolumeParameters_ToProto(mapCtx *direct.MapContext, in *krm.Dest
 		return nil
 	}
 	out := &pb.DestinationVolumeParameters{}
-	out.StoragePool = direct.ValueOf(in.StoragePool)
+	if in.StoragePoolRef != nil {
+		out.StoragePool = in.StoragePoolRef.External
+	}
 	out.VolumeId = direct.ValueOf(in.VolumeID)
 	out.ShareName = direct.ValueOf(in.ShareName)
 	out.Description = in.Description
