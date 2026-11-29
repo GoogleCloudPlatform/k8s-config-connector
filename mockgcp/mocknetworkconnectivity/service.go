@@ -68,6 +68,10 @@ func (s *MockService) Register(grpcServer *grpc.Server) {
 	pb.RegisterProjectsLocationsMulticloudDataTransferConfigsServerServer(grpcServer, &multicloudDataTransferConfigsServer{MockService: s})
 	pb.RegisterProjectsLocationsTransportsServerServer(grpcServer, &transportsServer{MockService: s})
 	networkconnectivitypb.RegisterPolicyBasedRoutingServiceServer(grpcServer, &policyBasedRoutesServer{MockService: s})
+
+	tokensServer := &serviceConnectionTokensServer{MockService: s}
+	pb.RegisterProjectsLocationsServiceConnectionTokensServerServer(grpcServer, tokensServer)
+	networkconnectivitypb.RegisterCrossNetworkAutomationServiceServer(grpcServer, tokensServer)
 }
 
 func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (http.Handler, error) {
@@ -79,6 +83,7 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 		pb.RegisterProjectsLocationsSpokesServerHandler,
 		pb.RegisterProjectsLocationsMulticloudDataTransferConfigsServerHandler,
 		pb.RegisterProjectsLocationsTransportsServerHandler,
+		pb.RegisterProjectsLocationsServiceConnectionTokensServerHandler,
 		s.operations.RegisterOperationsPath("/v1/{prefix=**}/operations/{name}"),
 	)
 	if err != nil {

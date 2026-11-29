@@ -1,0 +1,12 @@
+- caisURL: //compute.googleapis.com/projects/${projectId}/global/networks/network-${uniqueId}
+  group: compute.cnrm.cloud.google.com
+  kind: ComputeNetwork
+  name: network-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1beta1
+- caisURL: //networkconnectivity.googleapis.com/projects/${projectId}/locations/us-central1/serviceConnectionTokens/networkconnectivityserviceconnectiontoken-maximal-${uniqueId}
+  group: networkconnectivity.cnrm.cloud.google.com
+  kind: NetworkConnectivityServiceConnectionToken
+  name: networkconnectivityserviceconnectiontoken-maximal-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1
