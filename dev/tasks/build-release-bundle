@@ -232,7 +232,6 @@ BLOCKED_KINDS=(
     "NetappQuotaRule"
     "NetappReplication"
     "NetworkConnectivityDestination"
-    "NetworkConnectivityPolicyBasedRoute"
     "NetworkConnectivityServiceConnectionToken"
     "NetworkSecurityInterceptDeploymentGroup"
     "NetworkSecurityInterceptEndpointGroupAssociation"
