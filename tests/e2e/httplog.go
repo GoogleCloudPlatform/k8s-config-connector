@@ -225,6 +225,8 @@ func (x *Normalizer) Render(events test.LogEntries) string {
 	addReplacement("metadata.endTime", "2024-04-01T12:34:56.123456Z")
 	addReplacement("metadata.instance.createTime", "2024-04-01T12:34:56.123456Z")
 	addReplacement("metadata.instance.updateTime", "2024-04-01T12:34:56.123456Z")
+	addReplacement("metadata.instancePartition.createTime", "2024-04-01T12:34:56.123456Z")
+	addReplacement("metadata.instancePartition.updateTime", "2024-04-01T12:34:56.123456Z")
 
 	// Specific to vertexai
 	addReplacement("blobStoragePathPrefix", "cloud-ai-platform-00000000-1111-2222-3333-444444444444")

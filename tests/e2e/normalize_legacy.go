@@ -267,6 +267,8 @@ func LegacyNormalize(t *testing.T, h *create.Harness, project testgcp.GCPProject
 	addReplacement("metadata.endTime", "2024-04-01T12:34:56.123456Z")
 	addReplacement("metadata.instance.createTime", "2024-04-01T12:34:56.123456Z")
 	addReplacement("metadata.instance.updateTime", "2024-04-01T12:34:56.123456Z")
+	addReplacement("metadata.instancePartition.createTime", "2024-04-01T12:34:56.123456Z")
+	addReplacement("metadata.instancePartition.updateTime", "2024-04-01T12:34:56.123456Z")
 
 	// Specific to spanner database
 	addReplacement("earliestVersionTime", "2024-04-01T12:34:56.123456Z")

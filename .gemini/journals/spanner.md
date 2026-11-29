@@ -6,3 +6,24 @@
   3. Field placement: Moved `etag` from `spec` to `status.observedState`.
   4. Regenerated identity, mappers, CRDs, and controller via `apis/spanner/generate.sh` and `controllerbuilder generate-controller` / `generate-fuzzer`.
   5. In `spannerinstancepartition_fuzzer.generated.go`, retained `f.Unimplemented_NotYetTriaged(".autoscaling_config")` because the Go protobuf module includes `autoscaling_config` on `InstancePartition`.
+
+### [2026-11-29] Implementing direct controller, E2E fixtures, and fuzzer for SpannerInstancePartition
+- **Context**: Implementing direct controller, fuzzer, and minimal/maximal E2E fixtures for `SpannerInstancePartition` (#16700).
+- **Learnings & API Nuances**:
+  1. **Enterprise Plus Edition Requirement**: Instance partitions in Cloud Spanner require the parent `SpannerInstance` to have `edition: ENTERPRISE_PLUS`. In KCC, this is configured on the `SpannerInstance` dependency with `alpha.cnrm.cloud.google.com/reconciler: "direct"`.
+  2. **Instance Configuration Eligibility**: In GCP Spanner, only instance configurations marked `additionalInstancePartitionEligible: true` (such as multi-region configs `nam3`, `nam6`, `nam-eur-asia1`) support instance partitions. Single regional configs (`regional-*`) fail with `Instance configuration '<config>' does not support additional instance partitions`.
+  3. **Distinct Configuration Constraint**: An instance partition cannot share a base configuration with the parent instance or another partition on that instance (e.g. if the parent instance is configured with `nam3`, the partition cannot also use `nam3`; attempting to do so returns `Cannot create an instance partition that shares a base config with another instance partition`). Pairing a parent instance with `nam3` and partitions with `nam6` satisfies this constraint.
+  4. **Display Name Length**: The Spanner API enforces that `displayName` must be between 4 and 30 characters in length.
+  5. **Compute Capacity Scaling**: An instance partition's compute capacity can be specified via either `nodeCount` (e.g., 1 -> 2) or `processingUnits` (e.g., 1000 -> 2000), both of which are updatable via PATCH with `updateMask`.
+  6. **Export Implementation**: Enhanced `Export` in `spannerinstancepartition_controller.go` to populate `obj.Spec.ParentRef = &v1beta1.SpannerInstanceRef{External: a.id.ParentString()}` and set the K8s resource name to the short name `a.id.InstancePartition`.
+
+### [2026-11-29] Implementing MockGCP and Alignment for SpannerInstancePartition
+- **Context**: Greenfield Step 3 MockGCP implementation and golden log alignment for `SpannerInstancePartition` (#16722).
+- **Implementation & Alignment**:
+  1. **Mock Implementation**: Implemented `GetInstancePartition`, `CreateInstancePartition`, `UpdateInstancePartition`, `DeleteInstancePartition`, and `ListInstancePartitions` on `SpannerInstanceV1` in `mockgcp/mockspanner/admin/instancepartition.go`.
+  2. **Name Parsing**: Added `parseInstancePartitionName` and `spannerInstancePartitionName` to `mockgcp/mockspanner/admin/names.go`.
+  3. **LRO Handling**: For `CreateInstancePartition` and `UpdateInstancePartition`, used `s.operations.StartLRO` with corresponding `CreateInstancePartitionMetadata` and `UpdateInstancePartitionMetadata`. The initial POST returns partition state in metadata, and upon LRO completion, sets end time and returns the completed instance partition.
+  4. **Normalization**: Created `mockgcp/mockspanner/admin/normalize.go` implementing `mockgcpregistry.SupportsNormalization` scoped to `spanner.googleapis.com`, normalizing `createTime` and `updateTime` within `.metadata.instancePartition` across `tests/e2e/normalize.go`, `httplog.go`, and `normalize_legacy.go`.
+  5. **Allowlisting**: Added `SpannerInstancePartition` to supported GroupKinds in `config/tests/samples/create/harness.go`.
+  6. **Verification**: Generated `_http_mock.log` for both `spannerinstancepartition-minimal` and `spannerinstancepartition-maximal`, passing `hack/compare-mock`, `TestGoldenLogAlignment`, and `./dev/ci/presubmits/tests-e2e-fixtures-suite spanner`.
+

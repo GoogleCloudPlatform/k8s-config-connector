@@ -256,7 +256,6 @@ BLOCKED_KINDS=(
     "SecuritycenterSecurityHealthAnalyticsCustomModule"
     "SecurityposturePosture"
     "SecurityposturePostureDeployment"
-    "SpannerInstancePartition"
     "StorageBatchOperationsJob"
     "StorageRapidCache"
     "TelcoAutomationBlueprint"
