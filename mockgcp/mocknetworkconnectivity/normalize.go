@@ -35,8 +35,7 @@ func isNetworkConnectivityOperation(m map[string]any) bool {
 
 func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.NormalizingVisitor) {
 	if !strings.Contains(url, "networkconnectivity.googleapis.com") &&
-		!strings.Contains(url, "google.cloud.networkconnectivity") &&
-		url != "/google.longrunning.Operations/GetOperation" {
+		!strings.Contains(url, "google.cloud.networkconnectivity") {
 		return
 	}
 

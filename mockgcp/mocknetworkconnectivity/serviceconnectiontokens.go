@@ -110,7 +110,9 @@ func (r *serviceConnectionTokensServer) CreateServiceConnectionToken(ctx context
 	prefix := fmt.Sprintf("projects/%s/locations/%s", name.Project.ID, name.Location)
 	return r.operations.StartLRO(ctx, prefix, metadata, func() (proto.Message, error) {
 		metadata.EndTime = timestamppb.Now()
-		return obj, nil
+		lroObj := proto.Clone(obj).(*networkconnectivitypb.ServiceConnectionToken)
+		lroObj.Labels = nil
+		return lroObj, nil
 	})
 }
 
