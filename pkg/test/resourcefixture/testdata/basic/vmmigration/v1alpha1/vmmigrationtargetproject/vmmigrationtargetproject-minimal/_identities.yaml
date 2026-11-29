@@ -1,0 +1,6 @@
+- caisURL: //vmmigration.googleapis.com/projects/${projectId}/locations/global/targetProjects/vmmtp-${uniqueId}
+  group: vmmigration.cnrm.cloud.google.com
+  kind: VMMigrationTargetProject
+  name: vmmtp-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1
