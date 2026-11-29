@@ -15,6 +15,7 @@
 // +tool:mockgcp-service
 // http.host: networkconnectivity.googleapis.com
 // proto.service: google.cloud.networkconnectivity.v1.HubService
+// proto.service: google.cloud.networkconnectivity.v1.PolicyBasedRoutingService
 
 package mocknetworkconnectivity
 
@@ -22,6 +23,7 @@ import (
 	"context"
 	"net/http"
 
+	networkconnectivitypb "cloud.google.com/go/networkconnectivity/apiv1/networkconnectivitypb"
 	"google.golang.org/grpc"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common"
@@ -65,6 +67,7 @@ func (s *MockService) Register(grpcServer *grpc.Server) {
 	pb.RegisterProjectsLocationsSpokesServerServer(grpcServer, &spokesServer{MockService: s})
 	pb.RegisterProjectsLocationsMulticloudDataTransferConfigsServerServer(grpcServer, &multicloudDataTransferConfigsServer{MockService: s})
 	pb.RegisterProjectsLocationsTransportsServerServer(grpcServer, &transportsServer{MockService: s})
+	networkconnectivitypb.RegisterPolicyBasedRoutingServiceServer(grpcServer, &policyBasedRoutesServer{MockService: s})
 }
 
 func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (http.Handler, error) {
