@@ -52,6 +52,7 @@ func dataplexEntryLinkFuzzer() fuzztesting.KRMFuzzer {
 
 	// Unimplemented / Not Yet Triaged fields
 	f.Unimplemented_NotYetTriaged(".aspects")
+	f.Unimplemented_NotYetTriaged(".entry_references[].name")
 
 	return f
 }

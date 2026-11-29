@@ -1275,27 +1275,6 @@ type Entity_CompatibilityStatus_Compatibility struct {
 }
 */
 
-// +kcc:proto=google.cloud.dataplex.v1.EntryLink.EntryReference
-type EntryLink_EntryReference struct {
-	// Required. Immutable. The relative resource name of the referenced Entry,
-	//  of the form:
-	//  `projects/{project_id_or_number}/locations/{location_id}/entryGroups/{entry_group_id}/entries/{entry_id}`
-	// +kcc:proto:field=google.cloud.dataplex.v1.EntryLink.EntryReference.name
-	// +required
-	Name *string `json:"name,omitempty"`
-
-	// Immutable. The path in the Entry that is referenced in the Entry Link.
-	//  Empty path denotes that the Entry itself is referenced in the Entry
-	//  Link.
-	// +kcc:proto:field=google.cloud.dataplex.v1.EntryLink.EntryReference.path
-	Path *string `json:"path,omitempty"`
-
-	// Required. Immutable. The reference type of the Entry.
-	// +kcc:proto:field=google.cloud.dataplex.v1.EntryLink.EntryReference.type
-	// +required
-	Type *string `json:"type,omitempty"`
-}
-
 // +kcc:proto=google.cloud.dataplex.v1.EntrySource
 type EntrySource struct {
 	// The name of the resource in the source system.
