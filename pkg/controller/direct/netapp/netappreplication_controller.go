@@ -23,6 +23,7 @@ import (
 	"context"
 	"fmt"
 	"strings"
+	"time"
 
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/netapp/v1alpha1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/config"
@@ -173,6 +174,15 @@ func (a *ReplicationAdapter) Create(ctx context.Context, createOp *directbase.Cr
 	}
 	log.V(2).Info("successfully created Replication", "name", a.id)
 
+	for created.GetState() == netapppb.Replication_CREATING {
+		log.V(2).Info("waiting for Replication to reach READY state", "name", a.id, "state", created.GetState())
+		time.Sleep(5 * time.Second)
+		created, err = a.gcpClient.GetReplication(ctx, &netapppb.GetReplicationRequest{Name: a.id.String()})
+		if err != nil {
+			return fmt.Errorf("getting Replication %s while waiting for READY: %w", a.id, err)
+		}
+	}
+
 	status := &krm.NetappReplicationStatus{}
 	status.ObservedState = NetappReplicationObservedState_FromProto(mapCtx, created)
 	if mapCtx.Err() != nil {
@@ -260,25 +270,89 @@ func (a *ReplicationAdapter) Delete(ctx context.Context, deleteOp *directbase.De
 	log := klog.FromContext(ctx)
 	log.V(2).Info("deleting Replication", "name", a.id)
 
+	actual := a.actual
+	if actual == nil {
+		var err error
+		actual, err = a.gcpClient.GetReplication(ctx, &netapppb.GetReplicationRequest{Name: a.id.String()})
+		if err != nil {
+			if direct.IsNotFound(err) {
+				return true, nil
+			}
+			return false, fmt.Errorf("getting Replication %s before delete: %w", a.id, err)
+		}
+	}
+
+	for actual.GetState() == netapppb.Replication_CREATING || actual.GetMirrorState() == netapppb.Replication_PREPARING {
+		log.V(2).Info("waiting for Replication to finish preparing before delete", "name", a.id)
+		time.Sleep(5 * time.Second)
+		var err error
+		actual, err = a.gcpClient.GetReplication(ctx, &netapppb.GetReplicationRequest{Name: a.id.String()})
+		if err != nil {
+			if direct.IsNotFound(err) {
+				return true, nil
+			}
+			return false, fmt.Errorf("getting Replication %s while waiting for READY: %w", a.id, err)
+		}
+	}
+
+	if actual.GetMirrorState() != netapppb.Replication_STOPPED {
+		log.V(2).Info("stopping Replication before delete", "name", a.id)
+		stopOp, err := a.gcpClient.StopReplication(ctx, &netapppb.StopReplicationRequest{
+			Name:  a.id.String(),
+			Force: true,
+		})
+		if err != nil {
+			if !direct.IsNotFound(err) {
+				return false, fmt.Errorf("stopping Replication %s: %w", a.id, err)
+			}
+		} else {
+			if _, err := stopOp.Wait(ctx); err != nil {
+				if !direct.IsNotFound(err) && !strings.Contains(err.Error(), "missing \"value\" field") {
+					return false, fmt.Errorf("waiting for Replication %s to stop: %w", a.id, err)
+				}
+			}
+		}
+	}
+
+	destVol := actual.GetDestinationVolume()
 	req := &netapppb.DeleteReplicationRequest{
 		Name: a.id.String(),
 	}
 	op, err := a.gcpClient.DeleteReplication(ctx, req)
 	if err != nil {
 		if direct.IsNotFound(err) {
-			// Return success if not found (assume it was already deleted).
 			log.V(2).Info("skipping delete for non-existent Replication, assuming it was already deleted", "name", a.id)
-			return true, nil
+		} else {
+			return false, fmt.Errorf("deleting Replication %s: %w", a.id, err)
 		}
-		return false, fmt.Errorf("deleting Replication %s: %w", a.id, err)
-	}
-	log.V(2).Info("successfully deleted Replication", "name", a.id)
-	err = op.Wait(ctx)
-	if err != nil {
-		if direct.IsNotFound(err) || strings.Contains(err.Error(), "missing \"value\" field") {
-			return true, nil
+	} else {
+		log.V(2).Info("successfully deleted Replication", "name", a.id)
+		err = op.Wait(ctx)
+		if err != nil {
+			if !direct.IsNotFound(err) && !strings.Contains(err.Error(), "missing \"value\" field") {
+				return false, fmt.Errorf("waiting delete Replication %s: %w", a.id, err)
+			}
 		}
-		return false, fmt.Errorf("waiting delete Replication %s: %w", a.id, err)
 	}
+
+	if destVol != "" {
+		log.V(2).Info("deleting destination Volume created by Replication", "destinationVolume", destVol)
+		delVolOp, err := a.gcpClient.DeleteVolume(ctx, &netapppb.DeleteVolumeRequest{
+			Name:  destVol,
+			Force: true,
+		})
+		if err != nil {
+			if !direct.IsNotFound(err) {
+				log.V(2).Info("warning: failed to delete destination volume", "destinationVolume", destVol, "error", err)
+			}
+		} else {
+			if err := delVolOp.Wait(ctx); err != nil {
+				if !direct.IsNotFound(err) && !strings.Contains(err.Error(), "missing \"value\" field") {
+					log.V(2).Info("warning: waiting to delete destination volume", "destinationVolume", destVol, "error", err)
+				}
+			}
+		}
+	}
+
 	return true, nil
 }

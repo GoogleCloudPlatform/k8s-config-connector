@@ -1,0 +1,50 @@
+apiVersion: netapp.cnrm.cloud.google.com/v1alpha1
+kind: NetappReplication
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: netappreplication-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  description: Updated replication description
+  destinationVolumeParameters:
+    description: Destination volume description
+    shareName: destshare${uniqueId}
+    storagePoolRef:
+      name: netappreplication-dst-pool-${uniqueId}
+    volumeID: destvol-${uniqueId}
+  labels:
+    env: prod
+  parentRef:
+    name: netappreplication-src-vol-${uniqueId}
+  replicationSchedule: HOURLY
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/us-central1/volumes/netappreplication-src-vol-${uniqueId}/replications/netappreplication-${uniqueId}
+  observedGeneration: 2
+  observedState:
+    createTime: "1970-01-01T00:00:00Z"
+    destinationVolume: projects/${projectNumber}/locations/us-east4/volumes/destvol-${uniqueId}
+    healthy: true
+    mirrorState: MIRRORED
+    role: SOURCE
+    sourceVolume: projects/${projectNumber}/locations/us-central1/volumes/netappreplication-src-vol-${uniqueId}
+    state: READY
+    stateDetails: Available for use
+    transferStats:
+      lagDuration: 4m38s
+      lastTransferBytes: 0
+      lastTransferDuration: 0s
+      lastTransferEndTime: "2026-11-29T22:07:33Z"
+      lastTransferError: ""
+      totalTransferDuration: 3s
+      transferBytes: 20336

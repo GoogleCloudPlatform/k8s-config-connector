@@ -285,7 +285,8 @@ func (a *VolumeAdapter) Delete(ctx context.Context, deleteOp *directbase.DeleteO
 	log.V(2).Info("deleting Volume", "name", a.id)
 
 	req := &netapppb.DeleteVolumeRequest{
-		Name: a.id.String(),
+		Name:  a.id.String(),
+		Force: true,
 	}
 	op, err := a.gcpClient.DeleteVolume(ctx, req)
 	if err != nil {
