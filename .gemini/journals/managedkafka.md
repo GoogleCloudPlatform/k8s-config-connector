@@ -57,5 +57,16 @@
   3. Omitted `update.yaml` as the resource has no mutable fields and no Update RPC. Recorded golden HTTP logs, identities, golden objects, and audit probe markers against real GCP.
 - **Impact**: Clean creation, re-reconciliation, and deletion with 7/7 HTTP Lifecycle checks passing.
 
+### [2026-11-29] ManagedKafkaSchemaRegistry MockGCP Implementation and Alignment
+- **Context**: Greenfield Step 3 implementation of MockGCP and alignment for `ManagedKafkaSchemaRegistry`.
+- **Details**:
+  1. Implemented `managedKafkaSchemaRegistry` in `mockgcp/mockmanagedkafka/schemaregistry.go` embedding `schemaregistrypb.UnimplementedManagedSchemaRegistryServer` from `cloud.google.com/go/managedkafka/schemaregistry/apiv1/schemaregistrypb`.
+  2. Implemented CRUD handlers: `GetSchemaRegistry`, `CreateSchemaRegistry`, `ListSchemaRegistries`, and `DeleteSchemaRegistry`.
+  3. Populated output-only `contexts` (`["projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/contexts/."]`) on write and read paths.
+  4. Registered gRPC server and HTTP client via `schemaregistrypb.RegisterManagedSchemaRegistryServer` and `schemaregistrypb.NewManagedSchemaRegistryClient` in `mockgcp/mockmanagedkafka/service.go`.
+  5. Added `ManagedKafkaSchemaRegistry` to supported GroupKinds in `config/tests/samples/create/harness.go`.
+  6. Generated `_http_mock.log` files and confirmed zero discrepancies against real GCP golden logs in both minimal and maximal fixtures (`TestGoldenLogAlignment` passes with zero errors).
+
+
 
 
