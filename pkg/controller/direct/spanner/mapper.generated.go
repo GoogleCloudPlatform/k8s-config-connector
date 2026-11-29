@@ -629,6 +629,7 @@ func SpannerInstancePartitionObservedState_v1alpha1_FromProto(mapCtx *direct.Map
 	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
 	out.ReferencingDatabases = in.ReferencingDatabases
 	out.ReferencingBackups = in.ReferencingBackups
+	out.Etag = direct.LazyPtr(in.GetEtag())
 	return out
 }
 func SpannerInstancePartitionObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmspannerv1alpha1.SpannerInstancePartitionObservedState) *pb.InstancePartition {
@@ -642,6 +643,7 @@ func SpannerInstancePartitionObservedState_v1alpha1_ToProto(mapCtx *direct.MapCo
 	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
 	out.ReferencingDatabases = in.ReferencingDatabases
 	out.ReferencingBackups = in.ReferencingBackups
+	out.Etag = direct.ValueOf(in.Etag)
 	return out
 }
 func SpannerInstancePartitionSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InstancePartition) *krmspannerv1alpha1.SpannerInstancePartitionSpec {
@@ -650,11 +652,12 @@ func SpannerInstancePartitionSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, 
 	}
 	out := &krmspannerv1alpha1.SpannerInstancePartitionSpec{}
 	// MISSING: Name
-	out.Config = direct.LazyPtr(in.GetConfig())
+	if in.GetConfig() != "" {
+		out.ConfigRef = &krmspannerv1alpha1.InstanceConfigRef{External: in.GetConfig()}
+	}
 	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
 	out.NodeCount = direct.LazyPtr(in.GetNodeCount())
 	out.ProcessingUnits = direct.LazyPtr(in.GetProcessingUnits())
-	out.Etag = direct.LazyPtr(in.GetEtag())
 	return out
 }
 func SpannerInstancePartitionSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmspannerv1alpha1.SpannerInstancePartitionSpec) *pb.InstancePartition {
@@ -663,7 +666,9 @@ func SpannerInstancePartitionSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in
 	}
 	out := &pb.InstancePartition{}
 	// MISSING: Name
-	out.Config = direct.ValueOf(in.Config)
+	if in.ConfigRef != nil {
+		out.Config = in.ConfigRef.External
+	}
 	out.DisplayName = direct.ValueOf(in.DisplayName)
 	if oneof := SpannerInstancePartitionSpec_NodeCount_ToProto(mapCtx, in.NodeCount); oneof != nil {
 		out.ComputeCapacity = oneof
@@ -671,7 +676,6 @@ func SpannerInstancePartitionSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in
 	if oneof := SpannerInstancePartitionSpec_ProcessingUnits_ToProto(mapCtx, in.ProcessingUnits); oneof != nil {
 		out.ComputeCapacity = oneof
 	}
-	out.Etag = direct.ValueOf(in.Etag)
 	return out
 }
 func SpannerInstancePartitionSpec_NodeCount_ToProto(mapCtx *direct.MapContext, in *int32) *pb.InstancePartition_NodeCount {

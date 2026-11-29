@@ -24,6 +24,7 @@ package v1alpha1
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/identity"
@@ -78,22 +79,19 @@ func getIdentityFromSpannerInstancePartitionSpec(ctx context.Context, reader cli
 		return nil, fmt.Errorf("cannot resolve resource ID: %w", err)
 	}
 
-	projectID, err := refs.ResolveProjectID(ctx, reader, obj)
-	if err != nil {
-		return nil, fmt.Errorf("cannot resolve project: %w", err)
+	if obj.Spec.ParentRef == nil {
+		return nil, fmt.Errorf("spec.parentRef is required")
 	}
-
-	// +kcc:guess reason=identity-root-unknown
-	instance := ""
-	if instance == "" {
-		return nil, fmt.Errorf("cannot resolve instance for SpannerInstancePartition")
+	parentRef := *obj.Spec.ParentRef
+	if err := parentRef.Normalize(ctx, reader, obj.GetNamespace()); err != nil {
+		return nil, fmt.Errorf("resolving spec.parentRef: %w", err)
 	}
-
-	return &SpannerInstancePartitionIdentity{
-		Project:           projectID,
-		Instance:          instance,
-		InstancePartition: resourceID,
-	}, nil
+	parsed := &SpannerInstancePartitionIdentity{}
+	if err := parsed.FromExternal(strings.TrimSuffix(parentRef.GetExternal(), "/") + "/instancePartitions" + "/" + resourceID); err != nil {
+		return nil, fmt.Errorf("parsing spec.parentRef external=%q: %w", parentRef.GetExternal(), err)
+	}
+	parsed.InstancePartition = resourceID
+	return parsed, nil
 }
 
 func (obj *SpannerInstancePartition) GetIdentity(ctx context.Context, reader client.Reader) (identity.Identity, error) {
