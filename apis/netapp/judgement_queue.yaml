@@ -151,23 +151,31 @@ entries:
     group: netapp.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled parentRef (*NetAppVolumeRef), removed ProjectRef and Location, preserved Spec.Labels
   - kind: NetappQuotaRule
     group: netapp.cnrm.cloud.google.com
     reason: identity-root-unknown
     detail: pattern "projects/{project}/locations/{location}/volumes/{volume}/quotaRules/{quota_rule}" contains ancestor segment(s) volumes/{volume} with no matching reference or field on NetappQuotaRuleSpec
-    status: open
+    status: resolved
+    resolution: edited
+    note: resolved by modelling spec.parentRef (*NetAppVolumeRef)
   - kind: NetappQuotaRule
     group: netapp.cnrm.cloud.google.com
     reason: parent-ref-not-modelled
     detail: the parent is projects/{project}/locations/{location}/volumes/{volume}, and no VolumeRef type exists to point at; add the parent resource first, then model this as a reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*NetAppVolumeRef); removed ProjectRef and Location
   - kind: NetappQuotaRule
     group: netapp.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: the parent is projects/{project}/locations/{location}/volumes/{volume}, which already names the location; a reference to it could replace location and the root reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: replaced with spec.parentRef (*NetAppVolumeRef)
   - kind: NetappReplication
     group: netapp.cnrm.cloud.google.com
     reason: untriaged-bulk-generation

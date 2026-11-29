@@ -6369,8 +6369,7 @@
 [missing_field] crd=netappquotarules.netapp.cnrm.cloud.google.com version=v1alpha1: field ".spec.description" is not set in unstructured objects
 [missing_field] crd=netappquotarules.netapp.cnrm.cloud.google.com version=v1alpha1: field ".spec.diskLimitMIB" is not set in unstructured objects
 [missing_field] crd=netappquotarules.netapp.cnrm.cloud.google.com version=v1alpha1: field ".spec.labels" is not set in unstructured objects
-[missing_field] crd=netappquotarules.netapp.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
-[missing_field] crd=netappquotarules.netapp.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
+[missing_field] crd=netappquotarules.netapp.cnrm.cloud.google.com version=v1alpha1: field ".spec.parentRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=netappquotarules.netapp.cnrm.cloud.google.com version=v1alpha1: field ".spec.target" is not set in unstructured objects
 [missing_field] crd=netappquotarules.netapp.cnrm.cloud.google.com version=v1alpha1: field ".spec.type" is not set in unstructured objects
 [missing_field] crd=netappreplications.netapp.cnrm.cloud.google.com version=v1alpha1: field ".spec.clusterLocation" is not set in unstructured objects
