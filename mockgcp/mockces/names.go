@@ -101,6 +101,34 @@ func (s *MockService) parseDeploymentName(name string) (*deploymentName, error) 
 	return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
 }
 
+type agentName struct {
+	Project  *projects.ProjectData
+	Location string
+	AppID    string
+	AgentID  string
+}
+
+func (n *agentName) String() string {
+	return fmt.Sprintf("projects/%s/locations/%s/apps/%s/agents/%s", n.Project.ID, n.Location, n.AppID, n.AgentID)
+}
+
+func (s *MockService) parseAgentName(name string) (*agentName, error) {
+	tokens := strings.Split(name, "/")
+	if len(tokens) == 8 && tokens[0] == "projects" && tokens[2] == "locations" && tokens[4] == "apps" && tokens[6] == "agents" {
+		project, err := s.Projects.GetProjectByID(tokens[1])
+		if err != nil {
+			return nil, err
+		}
+		return &agentName{
+			Project:  project,
+			Location: tokens[3],
+			AppID:    tokens[5],
+			AgentID:  tokens[7],
+		}, nil
+	}
+	return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
+}
+
 type guardrailName struct {
 	Project     *projects.ProjectData
 	Location    string
