@@ -83,3 +83,18 @@
   4. Verified minimal fixture with only required `location` and `projectRef`, and maximal fixture with `description`, `labels`, and `networkRef` referencing a `ComputeNetwork` dependency.
   5. Recorded golden logs and objects against real GCP in `cnrm-barni-4`, passing all 7/7 lifecycle checks and re-reconciliation testing.
 - **Impact**: Direct controller and authentic golden fixtures for NetworkConnectivityServiceConnectionToken are verified and ready for MockGCP alignment in Step 3.
+
+### [2026-11-29] NetworkConnectivityServiceConnectionToken MockGCP implementation and log alignment
+- **Context**: Implementing Phase 3 (MockGCP and Alignment) for `NetworkConnectivityServiceConnectionToken`.
+- **Problem**:
+  1. `NetworkConnectivityServiceConnectionToken` direct controller calls GCP via GAPIC gRPC `CrossNetworkAutomationClient` while REST HTTP is used for audit probing.
+  2. The mock server needed to support both `networkconnectivitypb.CrossNetworkAutomationServiceServer` (gRPC) and `pb.ProjectsLocationsServiceConnectionTokensServerServer` (HTTP REST).
+  3. `mocknetworkconnectivity/normalize.go` originally filtered URLs on `strings.Contains(url, "networkconnectivity.googleapis.com")`, which bypassed gRPC request paths like `/google.cloud.networkconnectivity.v1...` and `/google.longrunning.Operations/GetOperation`.
+  4. Real GCP omits `labels` in the LRO creation response, and server-generates `expireTime` (~48h from creation).
+- **Solution**:
+  1. Implemented `serviceConnectionTokensServer` in `mockgcp/mocknetworkconnectivity/serviceconnectiontokens.go` implementing both gRPC and HTTP gateway interfaces, backed by in-memory protobuf storage.
+  2. Set `expireTime` to 48 hours in future on create and added `.expireTime` and `.response.expireTime` to `ConfigureVisitor` timestamp replacement.
+  3. Expanded `ConfigureVisitor` URL filter in `normalize.go` to accept `google.cloud.networkconnectivity` and `google.longrunning.Operations/GetOperation` URLs, enabling LRO `labels` removal for networkconnectivity operations.
+  4. Added `NetworkConnectivityServiceConnectionToken` to `config/tests/samples/create/harness.go` under mock-supported GroupKinds.
+  5. Verified zero discrepancies between `_http.log` and `_http_mock.log` across minimal and maximal test fixtures, passing all e2e fixtures tests with re-reconciliation enabled.
+- **Impact**: Full behavioral simulation and golden log alignment for `NetworkConnectivityServiceConnectionToken` in MockGCP.

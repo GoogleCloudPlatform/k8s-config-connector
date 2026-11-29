@@ -34,7 +34,9 @@ func isNetworkConnectivityOperation(m map[string]any) bool {
 }
 
 func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.NormalizingVisitor) {
-	if !strings.Contains(url, "networkconnectivity.googleapis.com") && !strings.Contains(url, "google.cloud.networkconnectivity") {
+	if !strings.Contains(url, "networkconnectivity.googleapis.com") &&
+		!strings.Contains(url, "google.cloud.networkconnectivity") &&
+		url != "/google.longrunning.Operations/GetOperation" {
 		return
 	}
 
@@ -44,6 +46,8 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	replacements.ReplacePath(".updateTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".response.createTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".response.updateTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".expireTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".response.expireTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".metadata.createTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".metadata.endTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".uniqueId", "111111111111111111111")
