@@ -112,6 +112,19 @@
   - `FOCUS=CCInsightsQAScorecardRevision go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers` passes 200-seed round-trip.
   - Both `ccinsightsqascorecardrevision-minimal` and `ccinsightsqascorecardrevision-maximal` passed all 7/7 automated validation checks in `unified_test.go` (`hack/record-gcp`) against real GCP (`cnrm-barni-4`) with genuine `_http.log` and `_audit_probe.log` recorded.
 
+### [2026-11-29] CCInsightsQaQuestion Greenfield Types Judgement Triage (Step 1b)
+- **Context**: Triaging `apis/contactcenterinsights/judgement_queue.yaml` entries and finalizing direct KRM types, identity, and controller/fuzzer for `CCInsightsQaQuestion` (`google.cloud.contactcenterinsights.v1.QaQuestion`).
+- **Parent & Identity Resolution**:
+  - `CCInsightsQaQuestion` is a child resource under `qaScorecards/{qa_scorecard}/revisions/{revision}` with pattern `projects/{project}/locations/{location}/qaScorecards/{qa_scorecard}/revisions/{revision}/qaQuestions/{qa_question}`.
+  - Replaced `projectRef` and `location` with `spec.parentRef *CCInsightsQAScorecardRevisionRef`, marked `// +required` and immutable via `+kubebuilder:validation:XValidation:rule="self == oldSelf"`.
+  - Re-generated identity via `generate-identity`, which resolves `ParentRef` and builds identity from the parent's external reference and `resourceID`.
+- **Queue Triage & Verification**:
+  - Resolved all 4 `judgement_queue.yaml` entries (`untriaged-bulk-generation`, `identity-root-unknown`, `parent-ref-not-modelled`, `location-or-parent-ref`).
+  - Regenerated controller (`generate-controller`) and fuzzer (`generate-fuzzer`) in lockstep against finalized types.
+  - Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via golden recording (`.spec.location` and `.spec.projectRef` removed, `.spec.parentRef` added).
+  - Verified zero diff on `generate.sh`, fuzz testing passes (`TestFocusedMappers/CCInsightsQaQuestion`), and all test suites pass.
+
+
 
 
 

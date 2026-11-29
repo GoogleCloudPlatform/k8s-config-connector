@@ -24,6 +24,7 @@ package v1alpha1
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/identity"
@@ -80,35 +81,19 @@ func getIdentityFromCCInsightsQaQuestionSpec(ctx context.Context, reader client.
 		return nil, fmt.Errorf("cannot resolve resource ID: %w", err)
 	}
 
-	projectID, err := refs.ResolveProjectID(ctx, reader, obj)
-	if err != nil {
-		return nil, fmt.Errorf("cannot resolve project: %w", err)
+	if obj.Spec.ParentRef == nil {
+		return nil, fmt.Errorf("spec.parentRef is required")
 	}
-
-	location, err := refs.GetLocation(obj)
-	if err != nil {
-		return nil, fmt.Errorf("cannot resolve location: %w", err)
+	parentRef := *obj.Spec.ParentRef
+	if err := parentRef.Normalize(ctx, reader, obj.GetNamespace()); err != nil {
+		return nil, fmt.Errorf("resolving spec.parentRef: %w", err)
 	}
-
-	// +kcc:guess reason=identity-root-unknown
-	qaScorecard := ""
-	if qaScorecard == "" {
-		return nil, fmt.Errorf("cannot resolve qa_scorecard for CCInsightsQaQuestion")
+	parsed := &CCInsightsQaQuestionIdentity{}
+	if err := parsed.FromExternal(strings.TrimSuffix(parentRef.GetExternal(), "/") + "/qaQuestions" + "/" + resourceID); err != nil {
+		return nil, fmt.Errorf("parsing spec.parentRef external=%q: %w", parentRef.GetExternal(), err)
 	}
-
-	// +kcc:guess reason=identity-root-unknown
-	revision := ""
-	if revision == "" {
-		return nil, fmt.Errorf("cannot resolve revision for CCInsightsQaQuestion")
-	}
-
-	return &CCInsightsQaQuestionIdentity{
-		Project:     projectID,
-		Location:    location,
-		QaScorecard: qaScorecard,
-		Revision:    revision,
-		QaQuestion:  resourceID,
-	}, nil
+	parsed.QaQuestion = resourceID
+	return parsed, nil
 }
 
 func (obj *CCInsightsQaQuestion) GetIdentity(ctx context.Context, reader client.Reader) (identity.Identity, error) {

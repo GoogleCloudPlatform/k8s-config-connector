@@ -98,16 +98,14 @@ spec:
               answerInstructions:
                 description: Instructions describing how to determine the answer.
                 type: string
-              location:
-                description: The location of this resource.
-                type: string
               order:
                 description: Defines the order of the question within its parent scorecard
                   revision.
                 format: int32
                 type: integer
-              projectRef:
-                description: The project that this resource belongs to.
+              parentRef:
+                description: The CCInsightsQAScorecardRevision this CCInsightsQaQuestion
+                  is created under.
                 oneOf:
                 - not:
                     required:
@@ -124,20 +122,20 @@ spec:
                   - external
                 properties:
                   external:
-                    description: The `projectID` field of a project, when not managed
-                      by Config Connector.
-                    type: string
-                  kind:
-                    description: The kind of the Project resource; optional but must
-                      be `Project` if provided.
+                    description: A reference to an externally managed CCInsightsQAScorecardRevision
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/qaScorecards/{{qaScorecardID}}/revisions/{{revisionID}}".
                     type: string
                   name:
-                    description: The `name` field of a `Project` resource.
+                    description: The name of a CCInsightsQAScorecardRevision resource.
                     type: string
                   namespace:
-                    description: The `namespace` field of a `Project` resource.
+                    description: The namespace of a CCInsightsQAScorecardRevision
+                      resource.
                     type: string
                 type: object
+                x-kubernetes-validations:
+                - message: parentRef is immutable
+                  rule: self == oldSelf
               questionBody:
                 description: Question text. E.g., "Did the agent greet the customer?"
                 type: string
@@ -174,8 +172,7 @@ spec:
                     type: string
                 type: object
             required:
-            - location
-            - projectRef
+            - parentRef
             type: object
           status:
             description: CCInsightsQaQuestionStatus defines the config connector machine
