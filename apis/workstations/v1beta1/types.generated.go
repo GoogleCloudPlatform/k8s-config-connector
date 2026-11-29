@@ -690,7 +690,8 @@ type WorkstationConfig_Host_GCEInstance struct {
 }
 */
 
-/* unreachable type WorkstationConfig_Host_GCEInstance_Accelerator
+/* found existing non-generated go type with proto tag "google.cloud.workstations.v1.WorkstationConfig.Host.GceInstance.Accelerator", skipping
+
 // +kcc:proto=google.cloud.workstations.v1.WorkstationConfig.Host.GceInstance.Accelerator
 type WorkstationConfig_Host_GCEInstance_Accelerator struct {
 	// Optional. Type of accelerator resource to attach to the instance, for

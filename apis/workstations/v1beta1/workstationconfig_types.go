@@ -145,6 +145,24 @@ type WorkstationConfig_Host_GceInstance struct {
 	//  compatible with the OS version.
 	// +kcc:proto:field=google.cloud.workstations.v1.WorkstationConfig.Host.GceInstance.startup_script_uri
 	StartupScriptURI *string `json:"startupScriptURI,omitempty"`
+
+	// Optional. A list of the type and count of accelerator cards attached to
+	//  the instance.
+	// +kcc:proto:field=google.cloud.workstations.v1.WorkstationConfig.Host.GceInstance.accelerators
+	Accelerators []WorkstationConfig_Host_GceInstance_Accelerator `json:"accelerators,omitempty"`
+}
+
+// +kcc:proto=google.cloud.workstations.v1.WorkstationConfig.Host.GceInstance.Accelerator
+type WorkstationConfig_Host_GceInstance_Accelerator struct {
+	// Optional. Type of accelerator resource to attach to the instance, for
+	//  example,
+	//  `"nvidia-tesla-p100"`.
+	// +kcc:proto:field=google.cloud.workstations.v1.WorkstationConfig.Host.GceInstance.Accelerator.type
+	Type *string `json:"type,omitempty"`
+
+	// Optional. Number of accelerator cards exposed to the instance.
+	// +kcc:proto:field=google.cloud.workstations.v1.WorkstationConfig.Host.GceInstance.Accelerator.count
+	Count *int32 `json:"count,omitempty"`
 }
 
 // +kcc:proto=google.cloud.workstations.v1.WorkstationConfig.Host.GceInstance.GceShieldedInstanceConfig

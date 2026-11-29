@@ -250,6 +250,7 @@ func WorkstationConfig_Host_GceInstance_FromProto(mapCtx *direct.MapContext, in 
 	out.ConfidentialInstanceConfig = WorkstationConfig_Host_GceInstance_GceConfidentialInstanceConfig_FromProto(mapCtx, in.GetConfidentialInstanceConfig())
 	out.BootDiskSizeGB = direct.LazyPtr(in.BootDiskSizeGb)
 	out.StartupScriptURI = direct.LazyPtr(in.GetStartupScriptUri())
+	out.Accelerators = direct.Slice_FromProto(mapCtx, in.Accelerators, WorkstationConfig_Host_GceInstance_Accelerator_FromProto)
 	return out
 }
 
@@ -271,6 +272,7 @@ func WorkstationConfig_Host_GceInstance_ToProto(mapCtx *direct.MapContext, in *k
 	out.ConfidentialInstanceConfig = WorkstationConfig_Host_GceInstance_GceConfidentialInstanceConfig_ToProto(mapCtx, in.ConfidentialInstanceConfig)
 	out.BootDiskSizeGb = direct.ValueOf(in.BootDiskSizeGB)
 	out.StartupScriptUri = direct.ValueOf(in.StartupScriptURI)
+	out.Accelerators = direct.Slice_ToProto(mapCtx, in.Accelerators, WorkstationConfig_Host_GceInstance_Accelerator_ToProto)
 	return out
 }
 

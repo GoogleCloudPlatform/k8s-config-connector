@@ -61,7 +61,9 @@ func preserveUnmappedWorkstationConfigFields(in *krm.WorkstationConfigSpec, out 
 	out.GrantWorkstationAdminRoleOnCreate = actual.GrantWorkstationAdminRoleOnCreate
 
 	if outGce, actualGce := out.GetHost().GetGceInstance(), actual.GetHost().GetGceInstance(); outGce != nil && actualGce != nil {
-		outGce.Accelerators = actualGce.Accelerators
+		if in.Host == nil || in.Host.GceInstance == nil || in.Host.GceInstance.Accelerators == nil {
+			outGce.Accelerators = actualGce.Accelerators
+		}
 		outGce.BoostConfigs = actualGce.BoostConfigs
 		outGce.DisableSsh = actualGce.DisableSsh
 		outGce.InstanceMetadata = actualGce.InstanceMetadata

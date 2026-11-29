@@ -214,3 +214,33 @@ func TestWorkstationConfig_StartupScriptURIInUpdateMask(t *testing.T) {
 		t.Errorf("update mask paths = %v, want %v", sets.List(paths), want)
 	}
 }
+
+func TestWorkstationConfig_AcceleratorsInUpdateMask(t *testing.T) {
+	mapCtx := &direct.MapContext{}
+	accelType := "nvidia-tesla-t4"
+	one, two := int32(1), int32(2)
+	spec := &krm.WorkstationConfigSpec{
+		Host: &krm.WorkstationConfig_Host{
+			GceInstance: &krm.WorkstationConfig_Host_GceInstance{
+				Accelerators: []krm.WorkstationConfig_Host_GceInstance_Accelerator{{Type: &accelType, Count: &one}},
+			},
+		},
+	}
+	actual := WorkstationConfigSpec_ToProto(mapCtx, spec)
+	ApplyWorkstationConfigGCPDefaults(mapCtx, spec, actual, nil)
+
+	spec.Host.GceInstance.Accelerators[0].Count = &two
+	desired := WorkstationConfigSpec_ToProto(mapCtx, spec)
+	ApplyWorkstationConfigGCPDefaults(mapCtx, spec, desired, actual)
+	if mapCtx.Err() != nil {
+		t.Fatalf("mapping failed: %v", mapCtx.Err())
+	}
+
+	paths, err := common.CompareProtoMessage(desired, actual, common.BasicDiff)
+	if err != nil {
+		t.Fatalf("CompareProtoMessage failed: %v", err)
+	}
+	if want := []string{"host.gce_instance.accelerators"}; !reflect.DeepEqual(sets.List(paths), want) {
+		t.Errorf("update mask paths = %v, want %v", sets.List(paths), want)
+	}
+}

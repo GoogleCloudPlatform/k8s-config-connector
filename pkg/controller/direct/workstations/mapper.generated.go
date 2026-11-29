@@ -23,6 +23,12 @@
 
 package workstations
 
+import (
+	pb "cloud.google.com/go/workstations/apiv1/workstationspb"
+	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/workstations/v1beta1"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
+)
+
 /* found existing non-generated mapping function "WorkstationClusterObservedState_FromProto", skipping
 func WorkstationClusterObservedState_FromProto(mapCtx *direct.MapContext, in *pb.WorkstationCluster) *krm.WorkstationClusterObservedState {
 	if in == nil {
@@ -394,11 +400,11 @@ func WorkstationConfig_Host_GceInstance_FromProto(mapCtx *direct.MapContext, in 
 	out.ShieldedInstanceConfig = WorkstationConfig_Host_GceInstance_GceShieldedInstanceConfig_FromProto(mapCtx, in.GetShieldedInstanceConfig())
 	out.ConfidentialInstanceConfig = WorkstationConfig_Host_GceInstance_GceConfidentialInstanceConfig_FromProto(mapCtx, in.GetConfidentialInstanceConfig())
 	out.BootDiskSizeGB = direct.LazyPtr(in.GetBootDiskSizeGb())
-	// MISSING: Accelerators
+	out.Accelerators = direct.Slice_FromProto(mapCtx, in.Accelerators, WorkstationConfig_Host_GceInstance_Accelerator_FromProto)
 	// MISSING: BoostConfigs
 	// MISSING: DisableSSH
 	// MISSING: VMTags
-	// MISSING: StartupScriptURI
+	out.StartupScriptURI = direct.LazyPtr(in.GetStartupScriptUri())
 	// MISSING: InstanceMetadata
 	return out
 }
@@ -423,11 +429,11 @@ func WorkstationConfig_Host_GceInstance_ToProto(mapCtx *direct.MapContext, in *k
 	out.ShieldedInstanceConfig = WorkstationConfig_Host_GceInstance_GceShieldedInstanceConfig_ToProto(mapCtx, in.ShieldedInstanceConfig)
 	out.ConfidentialInstanceConfig = WorkstationConfig_Host_GceInstance_GceConfidentialInstanceConfig_ToProto(mapCtx, in.ConfidentialInstanceConfig)
 	out.BootDiskSizeGb = direct.ValueOf(in.BootDiskSizeGB)
-	// MISSING: Accelerators
+	out.Accelerators = direct.Slice_ToProto(mapCtx, in.Accelerators, WorkstationConfig_Host_GceInstance_Accelerator_ToProto)
 	// MISSING: BoostConfigs
 	// MISSING: DisableSSH
 	// MISSING: VMTags
-	// MISSING: StartupScriptURI
+	out.StartupScriptUri = direct.ValueOf(in.StartupScriptURI)
 	// MISSING: InstanceMetadata
 	return out
 }
@@ -460,32 +466,52 @@ func WorkstationConfig_Host_GceInstanceObservedState_FromProto(mapCtx *direct.Ma
 }
 */
 
-/* found existing non-generated mapping function "WorkstationConfig_Host_GceInstanceObservedState_ToProto", skipping
-func WorkstationConfig_Host_GceInstanceObservedState_ToProto(mapCtx *direct.MapContext, in *krm.WorkstationConfig_Host_GceInstanceObservedState) *pb.WorkstationConfig_Host_GceInstance {
+/*
+found existing non-generated mapping function "WorkstationConfig_Host_GceInstanceObservedState_ToProto", skipping
+
+	func WorkstationConfig_Host_GceInstanceObservedState_ToProto(mapCtx *direct.MapContext, in *krm.WorkstationConfig_Host_GceInstanceObservedState) *pb.WorkstationConfig_Host_GceInstance {
+		if in == nil {
+			return nil
+		}
+		out := &pb.WorkstationConfig_Host_GceInstance{}
+		// MISSING: MachineType
+		// MISSING: ServiceAccount
+		// MISSING: ServiceAccountScopes
+		// MISSING: Tags
+		// MISSING: PoolSize
+		out.PooledInstances = direct.ValueOf(in.PooledInstances)
+		// MISSING: DisablePublicIPAddresses
+		// MISSING: EnableNestedVirtualization
+		// MISSING: ShieldedInstanceConfig
+		// MISSING: ConfidentialInstanceConfig
+		// MISSING: BootDiskSizeGB
+		// MISSING: Accelerators
+		// MISSING: BoostConfigs
+		// MISSING: DisableSSH
+		// MISSING: VMTags
+		// MISSING: StartupScriptURI
+		// MISSING: InstanceMetadata
+		return out
+	}
+*/
+func WorkstationConfig_Host_GceInstance_Accelerator_FromProto(mapCtx *direct.MapContext, in *pb.WorkstationConfig_Host_GceInstance_Accelerator) *krm.WorkstationConfig_Host_GceInstance_Accelerator {
 	if in == nil {
 		return nil
 	}
-	out := &pb.WorkstationConfig_Host_GceInstance{}
-	// MISSING: MachineType
-	// MISSING: ServiceAccount
-	// MISSING: ServiceAccountScopes
-	// MISSING: Tags
-	// MISSING: PoolSize
-	out.PooledInstances = direct.ValueOf(in.PooledInstances)
-	// MISSING: DisablePublicIPAddresses
-	// MISSING: EnableNestedVirtualization
-	// MISSING: ShieldedInstanceConfig
-	// MISSING: ConfidentialInstanceConfig
-	// MISSING: BootDiskSizeGB
-	// MISSING: Accelerators
-	// MISSING: BoostConfigs
-	// MISSING: DisableSSH
-	// MISSING: VMTags
-	// MISSING: StartupScriptURI
-	// MISSING: InstanceMetadata
+	out := &krm.WorkstationConfig_Host_GceInstance_Accelerator{}
+	out.Type = direct.LazyPtr(in.GetType())
+	out.Count = direct.LazyPtr(in.GetCount())
 	return out
 }
-*/
+func WorkstationConfig_Host_GceInstance_Accelerator_ToProto(mapCtx *direct.MapContext, in *krm.WorkstationConfig_Host_GceInstance_Accelerator) *pb.WorkstationConfig_Host_GceInstance_Accelerator {
+	if in == nil {
+		return nil
+	}
+	out := &pb.WorkstationConfig_Host_GceInstance_Accelerator{}
+	out.Type = direct.ValueOf(in.Type)
+	out.Count = direct.ValueOf(in.Count)
+	return out
+}
 
 /* found existing non-generated mapping function "WorkstationConfig_Host_GceInstance_GceConfidentialInstanceConfig_FromProto", skipping
 func WorkstationConfig_Host_GceInstance_GceConfidentialInstanceConfig_FromProto(mapCtx *direct.MapContext, in *pb.WorkstationConfig_Host_GceInstance_GceConfidentialInstanceConfig) *krm.WorkstationConfig_Host_GceInstance_GceConfidentialInstanceConfig {

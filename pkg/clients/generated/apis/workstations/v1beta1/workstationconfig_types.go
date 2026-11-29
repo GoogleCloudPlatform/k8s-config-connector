@@ -38,6 +38,16 @@ import (
 
 var _ = apiextensionsv1.JSON{}
 
+type WorkstationconfigAccelerators struct {
+	/* Optional. Number of accelerator cards exposed to the instance. */
+	// +optional
+	Count *int32 `json:"count,omitempty"`
+
+	/* Optional. Type of accelerator resource to attach to the instance, for example, `"nvidia-tesla-p100"`. */
+	// +optional
+	Type *string `json:"type,omitempty"`
+}
+
 type WorkstationconfigAnnotations struct {
 	/* Key for the annotation. */
 	// +optional
@@ -112,6 +122,10 @@ type WorkstationconfigEnv struct {
 }
 
 type WorkstationconfigGceInstance struct {
+	/* Optional. A list of the type and count of accelerator cards attached to the instance. */
+	// +optional
+	Accelerators []WorkstationconfigAccelerators `json:"accelerators,omitempty"`
+
 	/* Optional. The size of the boot disk for the VM in gigabytes (GB). The minimum boot disk size is `30` GB. Defaults to `50` GB. */
 	// +optional
 	BootDiskSizeGB *int32 `json:"bootDiskSizeGB,omitempty"`

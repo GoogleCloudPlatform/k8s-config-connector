@@ -218,6 +218,22 @@ spec:
                   gceInstance:
                     description: Specifies a Compute Engine instance as the host.
                     properties:
+                      accelerators:
+                        description: Optional. A list of the type and count of accelerator
+                          cards attached to the instance.
+                        items:
+                          properties:
+                            count:
+                              description: Optional. Number of accelerator cards exposed
+                                to the instance.
+                              format: int32
+                              type: integer
+                            type:
+                              description: Optional. Type of accelerator resource
+                                to attach to the instance, for example, `"nvidia-tesla-p100"`.
+                              type: string
+                          type: object
+                        type: array
                       bootDiskSizeGB:
                         description: Optional. The size of the boot disk for the VM
                           in gigabytes (GB). The minimum boot disk size is `30` GB.
@@ -857,6 +873,22 @@ spec:
                   gceInstance:
                     description: Specifies a Compute Engine instance as the host.
                     properties:
+                      accelerators:
+                        description: Optional. A list of the type and count of accelerator
+                          cards attached to the instance.
+                        items:
+                          properties:
+                            count:
+                              description: Optional. Number of accelerator cards exposed
+                                to the instance.
+                              format: int32
+                              type: integer
+                            type:
+                              description: Optional. Type of accelerator resource
+                                to attach to the instance, for example, `"nvidia-tesla-p100"`.
+                              type: string
+                          type: object
+                        type: array
                       bootDiskSizeGB:
                         description: Optional. The size of the boot disk for the VM
                           in gigabytes (GB). The minimum boot disk size is `30` GB.
