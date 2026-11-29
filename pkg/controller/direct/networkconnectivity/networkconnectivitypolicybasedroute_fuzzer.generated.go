@@ -45,6 +45,8 @@ func networkConnectivityPolicyBasedRouteFuzzer() fuzztesting.KRMFuzzer {
 	f.SpecField(".interconnect_attachment")
 	f.SpecField(".labels")
 	f.SpecField(".network")
+	f.SpecField(".next_hop_ilb_ip")
+	f.SpecField(".next_hop_other_routes")
 	f.SpecField(".priority")
 	f.SpecField(".virtual_machine")
 
@@ -57,10 +59,6 @@ func networkConnectivityPolicyBasedRouteFuzzer() fuzztesting.KRMFuzzer {
 
 	// Identity / Special fields
 	f.Unimplemented_Identity(".name")
-
-	// Unimplemented / Not Yet Triaged fields
-	f.Unimplemented_NotYetTriaged(".next_hop_ilb_ip")
-	f.Unimplemented_NotYetTriaged(".next_hop_other_routes")
 
 	return f
 }
