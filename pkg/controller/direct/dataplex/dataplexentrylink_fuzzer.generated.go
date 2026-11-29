@@ -42,6 +42,7 @@ func dataplexEntryLinkFuzzer() fuzztesting.KRMFuzzer {
 	// Spec fields
 	f.SpecField(".entry_link_type")
 	f.SpecField(".entry_references")
+	f.SpecField(".entry_references[].name")
 
 	// Status fields
 	f.StatusField(".create_time")
@@ -52,7 +53,6 @@ func dataplexEntryLinkFuzzer() fuzztesting.KRMFuzzer {
 
 	// Unimplemented / Not Yet Triaged fields
 	f.Unimplemented_NotYetTriaged(".aspects")
-	f.Unimplemented_NotYetTriaged(".entry_references[].name")
 
 	return f
 }

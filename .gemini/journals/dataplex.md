@@ -233,6 +233,21 @@
   7. Updated `alpha-missingfields.txt` and verified all tests and presubmits pass.
 - **Impact**: Conforms to Greenfield Step 1b standards, passes all conformance, apichecks, and round-trip fuzz tests.
 
+### [2026-11-29] Implement Greenfield DataplexEntryLink Direct Controller, Fixtures, and Fuzzer
+- **Context**: Greenfield Step 2 implementation for `DataplexEntryLink` (direct controller, E2E fixtures, and fuzzer) under issue #16752.
+- **Problem**:
+  1. `DataplexEntryLink` references two `DataplexEntry` resources in `entryReferences`. System entry link types like `projects/dataplex-types/locations/global/entryLinkTypes/related` require `type: UNSPECIFIED`, whereas directed types like `reference` require `type: SOURCE` and `type: TARGET`. In addition, GCP converts `projects/dataplex-types/...` to `projects/655216118709/...` and entry reference names to use project numbers (`projects/<project-number>/...`), which caused diff detection on re-reconciliation without normalization.
+  2. All fields on `DataplexEntryLinkSpec` (excluding optional Dataplex-owned aspects) are immutable in GCP.
+  3. Multi-tier dependencies in `dependencies.yaml`: `DataplexEntry` references `DataplexEntryType` and `DataplexEntryGroup`. `EntryTypeRef.Normalize` and `EntryGroupRef.Normalize` previously used fallback from `spec`, resolving prematurely before the LRO in GCP completed and leading to 403 Forbidden errors.
+- **Solution**:
+  1. Integrated `ProjectMapper.ReplaceProjectNumberWithIDInLink` and system project alias normalization in `CompareGreenfieldSpec` inside `dataplexentrylink_controller.go`. Normalized references and set `obj.Spec.ParentRef` in `Export`.
+  2. Aligned `EntryTypeRef.Normalize` and `EntryGroupRef.Normalize` to use standard `refs.Normalize`, returning `ReferenceNotReadyError` until `status.externalRef` is populated.
+  3. Created `dataplexentrylink-minimal` (using `related` with `UNSPECIFIED`) and `dataplexentrylink-maximal` (using `reference` with `SOURCE`/`TARGET`). Omitted `update.yaml` as all spec fields are immutable.
+  4. Recorded authentic golden HTTP logs and objects against real GCP (`cnrm-barni-4`) using `hack/record-gcp`, passing all 7/7 HTTP lifecycle checks.
+  5. Verified focused fuzzer roundtrip tests (`FOCUS=DataplexEntryLink go test ./pkg/fuzztesting/fuzztests -run TestFocusedMappers`).
+- **Impact**: Complete direct controller and authentic E2E test coverage for DataplexEntryLink. Robust multi-tier dependency resolution across Dataplex catalog resources.
+
+
 
 
 

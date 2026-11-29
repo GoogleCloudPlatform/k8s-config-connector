@@ -278,6 +278,46 @@ func TestGoldenIdentitiesYamlFiles(t *testing.T) {
 				}
 			}
 
+			// Inject status.externalRef for DataplexEntryGroup to simulate a reconciled entry group in static unit tests.
+			if u.GetKind() == "DataplexEntryGroup" && u.GroupVersionKind().Group == "dataplex.cnrm.cloud.google.com" {
+				projectID := annotations["cnrm.cloud.google.com/project-id"]
+				if proj, _, _ := unstructured.NestedString(u.Object, "spec", "projectRef", "external"); proj != "" {
+					projectID = proj
+				}
+				location, _, _ := unstructured.NestedString(u.Object, "spec", "location")
+				if location == "" {
+					location = "us-central1"
+				}
+				entryGroupID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+				if entryGroupID == "" {
+					entryGroupID = u.GetName()
+				}
+				extRef := fmt.Sprintf("projects/%s/locations/%s/entryGroups/%s", projectID, location, entryGroupID)
+				if err := unstructured.SetNestedField(u.Object, extRef, "status", "externalRef"); err != nil {
+					t.Fatalf("failed to inject status.externalRef for DataplexEntryGroup %s: %v", u.GetName(), err)
+				}
+			}
+
+			// Inject status.externalRef for DataplexEntryType to simulate a reconciled entry type in static unit tests.
+			if u.GetKind() == "DataplexEntryType" && u.GroupVersionKind().Group == "dataplex.cnrm.cloud.google.com" {
+				projectID := annotations["cnrm.cloud.google.com/project-id"]
+				if proj, _, _ := unstructured.NestedString(u.Object, "spec", "projectRef", "external"); proj != "" {
+					projectID = proj
+				}
+				location, _, _ := unstructured.NestedString(u.Object, "spec", "location")
+				if location == "" {
+					location = "us-central1"
+				}
+				entryTypeID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+				if entryTypeID == "" {
+					entryTypeID = u.GetName()
+				}
+				extRef := fmt.Sprintf("projects/%s/locations/%s/entryTypes/%s", projectID, location, entryTypeID)
+				if err := unstructured.SetNestedField(u.Object, extRef, "status", "externalRef"); err != nil {
+					t.Fatalf("failed to inject status.externalRef for DataplexEntryType %s: %v", u.GetName(), err)
+				}
+			}
+
 			// Inject status.externalRef for AIPlatformBatchPredictionJob to simulate a reconciled batch prediction job in static unit tests.
 			if u.GetKind() == "AIPlatformBatchPredictionJob" && u.GroupVersionKind().Group == "aiplatform.cnrm.cloud.google.com" {
 				goldens, _ := filepath.Glob(filepath.Join(dir, "_generated_object_*.golden.yaml"))
