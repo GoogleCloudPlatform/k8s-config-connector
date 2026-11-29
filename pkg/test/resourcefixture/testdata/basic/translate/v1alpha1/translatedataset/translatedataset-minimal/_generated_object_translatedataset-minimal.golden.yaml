@@ -23,6 +23,8 @@ status:
     reason: UpToDate
     status: "True"
     type: Ready
-  externalRef: projects/${projectId}/locations/us-central1/datasets/fd29a5423dccbc23
+  externalRef: projects/${projectId}/locations/us-central1/datasets/490e724afa41cdec
   observedGeneration: 1
-  observedState: {}
+  observedState:
+    createTime: "1970-01-01T00:00:00Z"
+    updateTime: "1970-01-01T00:00:00Z"
