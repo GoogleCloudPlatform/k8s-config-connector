@@ -1669,27 +1669,25 @@
 [missing_field] crd=cesagents.ces.cnrm.cloud.google.com version=v1alpha1: field ".spec.beforeToolCallbacks[].disabled" is not set in unstructured objects
 [missing_field] crd=cesagents.ces.cnrm.cloud.google.com version=v1alpha1: field ".spec.beforeToolCallbacks[].proactiveExecutionEnabled" is not set in unstructured objects
 [missing_field] crd=cesagents.ces.cnrm.cloud.google.com version=v1alpha1: field ".spec.beforeToolCallbacks[].pythonCode" is not set in unstructured objects
-[missing_field] crd=cesagents.ces.cnrm.cloud.google.com version=v1alpha1: field ".spec.childAgents[]" is not set in unstructured objects
+[missing_field] crd=cesagents.ces.cnrm.cloud.google.com version=v1alpha1: field ".spec.childAgentRefs[]" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=cesagents.ces.cnrm.cloud.google.com version=v1alpha1: field ".spec.description" is not set in unstructured objects
 [missing_field] crd=cesagents.ces.cnrm.cloud.google.com version=v1alpha1: field ".spec.displayName" is not set in unstructured objects
-[missing_field] crd=cesagents.ces.cnrm.cloud.google.com version=v1alpha1: field ".spec.etag" is not set in unstructured objects
-[missing_field] crd=cesagents.ces.cnrm.cloud.google.com version=v1alpha1: field ".spec.guardrails[]" is not set in unstructured objects
+[missing_field] crd=cesagents.ces.cnrm.cloud.google.com version=v1alpha1: field ".spec.guardrailRefs[]" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=cesagents.ces.cnrm.cloud.google.com version=v1alpha1: field ".spec.instruction" is not set in unstructured objects
 [missing_field] crd=cesagents.ces.cnrm.cloud.google.com version=v1alpha1: field ".spec.llmAgent" is not set in unstructured objects
-[missing_field] crd=cesagents.ces.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
 [missing_field] crd=cesagents.ces.cnrm.cloud.google.com version=v1alpha1: field ".spec.modelSettings.model" is not set in unstructured objects
 [missing_field] crd=cesagents.ces.cnrm.cloud.google.com version=v1alpha1: field ".spec.modelSettings.temperature" is not set in unstructured objects
-[missing_field] crd=cesagents.ces.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=cesagents.ces.cnrm.cloud.google.com version=v1alpha1: field ".spec.remoteDialogflowAgent.agent" is not set in unstructured objects
+[missing_field] crd=cesagents.ces.cnrm.cloud.google.com version=v1alpha1: field ".spec.parentRef" is not set; neither 'external' nor 'name' are set
+[missing_field] crd=cesagents.ces.cnrm.cloud.google.com version=v1alpha1: field ".spec.remoteDialogflowAgent.agentRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=cesagents.ces.cnrm.cloud.google.com version=v1alpha1: field ".spec.remoteDialogflowAgent.environmentID" is not set in unstructured objects
 [missing_field] crd=cesagents.ces.cnrm.cloud.google.com version=v1alpha1: field ".spec.remoteDialogflowAgent.flowID" is not set in unstructured objects
 [missing_field] crd=cesagents.ces.cnrm.cloud.google.com version=v1alpha1: field ".spec.remoteDialogflowAgent.inputVariableMapping" is not set in unstructured objects
 [missing_field] crd=cesagents.ces.cnrm.cloud.google.com version=v1alpha1: field ".spec.remoteDialogflowAgent.outputVariableMapping" is not set in unstructured objects
 [missing_field] crd=cesagents.ces.cnrm.cloud.google.com version=v1alpha1: field ".spec.remoteDialogflowAgent.respectResponseInterruptionSettings" is not set in unstructured objects
-[missing_field] crd=cesagents.ces.cnrm.cloud.google.com version=v1alpha1: field ".spec.tools[]" is not set in unstructured objects
+[missing_field] crd=cesagents.ces.cnrm.cloud.google.com version=v1alpha1: field ".spec.toolRefs[]" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=cesagents.ces.cnrm.cloud.google.com version=v1alpha1: field ".spec.toolsets[].toolIDs[]" is not set in unstructured objects
-[missing_field] crd=cesagents.ces.cnrm.cloud.google.com version=v1alpha1: field ".spec.toolsets[].toolset" is not set in unstructured objects
-[missing_field] crd=cesagents.ces.cnrm.cloud.google.com version=v1alpha1: field ".spec.transferRules[].childAgent" is not set in unstructured objects
+[missing_field] crd=cesagents.ces.cnrm.cloud.google.com version=v1alpha1: field ".spec.toolsets[].toolsetRef" is not set; neither 'external' nor 'name' are set
+[missing_field] crd=cesagents.ces.cnrm.cloud.google.com version=v1alpha1: field ".spec.transferRules[].childAgentRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=cesagents.ces.cnrm.cloud.google.com version=v1alpha1: field ".spec.transferRules[].deterministicTransfer.expressionCondition.expression" is not set in unstructured objects
 [missing_field] crd=cesagents.ces.cnrm.cloud.google.com version=v1alpha1: field ".spec.transferRules[].deterministicTransfer.pythonCodeCondition.pythonCode" is not set in unstructured objects
 [missing_field] crd=cesagents.ces.cnrm.cloud.google.com version=v1alpha1: field ".spec.transferRules[].direction" is not set in unstructured objects

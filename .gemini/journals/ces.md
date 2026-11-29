@@ -189,4 +189,22 @@
   3. **Field Mutability**: `displayName`, `description`, `toolFakeConfig` (`enableFakeMode`), and `openAPIToolset` (`openAPISchema`, `ignoreUnknownFields`, `apiAuthentication.bearerTokenConfig.token`) update in-place cleanly via `UpdateToolset` with `updateMask: description, displayName, openApiToolset, toolFakeConfig`.
   4. **Audit Probe & E2E Validation**: Golden HTTP logs and audit probes were recorded against real GCP project `cnrm-barni-4` for `cestoolset-minimal` and `cestoolset-maximal`, with all 7/7 automated lifecycle checks passing cleanly.
 
+### [2026-11-29] Triaging Judgement Queue and Finalizing Direct KRM Types for CesAgent
+- **Context**: Greenfield Step 1b for `CesAgent` under `ces.cnrm.cloud.google.com/v1alpha1` using `google.cloud.ces.v1` (`Agent` proto).
+- **Observations & Decisions**:
+  1. **Parent Modeling**: `Agent` is a child resource of `CESApp` (`projects/{project}/locations/{location}/apps/{app}/agents/{agent}`). Replaced `ProjectRef` and `Location` with a single immutable, required `ParentRef *CESAppRef`. `controllerbuilder` generated identity conformance helpers parsing `parentRef`.
+  2. **References**:
+     - `spec.childAgentRefs`: Converted to `[]CesAgentRef`.
+     - `spec.guardrailRefs`: Converted to `[]CesGuardrailRef`.
+     - `spec.toolRefs`: Converted to `[]CesToolRef`.
+     - `spec.toolsets[].toolsetRef`: Converted to `*CesToolsetRef` on `Agent_AgentToolset`.
+     - `spec.transferRules[].childAgentRef`: Converted to `*CesAgentRef` on `TransferRule`.
+     - `spec.remoteDialogflowAgent.agentRef`: Converted to `*dialogflowcxv1alpha1.DialogflowCXAgentRef` on `Agent_RemoteDialogflowAgent`.
+  3. **Etag**: Moved `etag` from `CesAgentSpec` to `CesAgentObservedState` and removed `cesagents.ces.cnrm.cloud.google.com` from `tests/apichecks/testdata/exceptions/spec_dislike_etag.txt`.
+  4. **Non-Reference Identifiers**: `remoteDialogflowAgent.environmentID`, `remoteDialogflowAgent.flowID`, and `toolsets[].toolIDs` are non-GCP sub-resource identifiers; marked `not-applicable`.
+  5. **Resolved Judgement Queue**: All 14 `CesAgent` entries in `apis/ces/judgement_queue.yaml` are triaged and resolved.
+  6. **Controller & Fuzzer Synchronization**: Regenerated controller and fuzzer using `bin/controllerbuilder generate-controller` and `generate-fuzzer` with `--prepopulate-resource`.
+- **Impact**: All unit tests in `apis/ces/...`, `pkg/fuzztesting/fuzztests/...`, and `tests/apichecks` pass cleanly.
+
+
 

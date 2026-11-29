@@ -20,7 +20,7 @@
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	dialogflowcxv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/dialogflowcx/v1alpha1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -31,11 +31,10 @@ var CesAgentGVK = GroupVersion.WithKind("CesAgent")
 // +kcc:spec:proto=google.cloud.ces.v1.Agent
 // +kcc:required-from-proto
 type CesAgentSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
+	// The CESApp this CesAgent is created under.
+	// +required
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="parentRef is immutable"
+	ParentRef *CESAppRef `json:"parentRef"`
 
 	// The CesAgent name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
@@ -74,12 +73,12 @@ type CesAgentSpec struct {
 	// Optional. List of available tools for the agent.
 	//  Format: `projects/{project}/locations/{location}/apps/{app}/tools/{tool}`
 	// +kcc:proto:field=google.cloud.ces.v1.Agent.tools
-	Tools []string `json:"tools,omitempty"`
+	ToolRefs []CesToolRef `json:"toolRefs,omitempty"`
 
 	// Optional. List of child agents in the agent tree.
 	//  Format: `projects/{project}/locations/{location}/apps/{app}/agents/{agent}`
 	// +kcc:proto:field=google.cloud.ces.v1.Agent.child_agents
-	ChildAgents []string `json:"childAgents,omitempty"`
+	ChildAgentRefs []CesAgentRef `json:"childAgentRefs,omitempty"`
 
 	// Optional. The callbacks to execute before the agent is called.
 	//  The provided callbacks are executed sequentially in the exact order they
@@ -131,13 +130,7 @@ type CesAgentSpec struct {
 	//  Format:
 	//  `projects/{project}/locations/{location}/apps/{app}/guardrails/{guardrail}`
 	// +kcc:proto:field=google.cloud.ces.v1.Agent.guardrails
-	Guardrails []string `json:"guardrails,omitempty"`
-
-	// Etag used to ensure the object hasn't changed during a read-modify-write
-	//  operation. If the etag is empty, the update will overwrite any concurrent
-	//  changes.
-	// +kcc:proto:field=google.cloud.ces.v1.Agent.etag
-	Etag *string `json:"etag,omitempty"`
+	GuardrailRefs []CesGuardrailRef `json:"guardrailRefs,omitempty"`
 
 	// Optional. List of toolsets for the agent.
 	// +kcc:proto:field=google.cloud.ces.v1.Agent.toolsets
@@ -147,6 +140,88 @@ type CesAgentSpec struct {
 	//  If multiple rules match, the first one in the list will be used.
 	// +kcc:proto:field=google.cloud.ces.v1.Agent.transfer_rules
 	TransferRules []TransferRule `json:"transferRules,omitempty"`
+}
+
+// +kcc:proto=google.cloud.ces.v1.Agent.AgentToolset
+type Agent_AgentToolset struct {
+	// Required. The resource name of the toolset.
+	//  Format:
+	//  `projects/{project}/locations/{location}/apps/{app}/toolsets/{toolset}`
+	// +kcc:proto:field=google.cloud.ces.v1.Agent.AgentToolset.toolset
+	// +required
+	ToolsetRef *CesToolsetRef `json:"toolsetRef,omitempty"`
+
+	// Optional. The tools IDs to filter the toolset.
+	// +kcc:proto:field=google.cloud.ces.v1.Agent.AgentToolset.tool_ids
+	ToolIDs []string `json:"toolIDs,omitempty"`
+}
+
+// +kcc:proto=google.cloud.ces.v1.Agent.RemoteDialogflowAgent
+type Agent_RemoteDialogflowAgent struct {
+	// Required. The
+	//  [Dialogflow](https://docs.cloud.google.com/dialogflow/cx/docs/concept/agent)
+	//  agent resource name.
+	//  Format: `projects/{project}/locations/{location}/agents/{agent}`
+	// +kcc:proto:field=google.cloud.ces.v1.Agent.RemoteDialogflowAgent.agent
+	// +required
+	AgentRef *dialogflowcxv1alpha1.DialogflowCXAgentRef `json:"agentRef,omitempty"`
+
+	// Optional. The flow ID of the flow in the Dialogflow agent.
+	// +kcc:proto:field=google.cloud.ces.v1.Agent.RemoteDialogflowAgent.flow_id
+	FlowID *string `json:"flowID,omitempty"`
+
+	// Optional. The environment ID of the Dialogflow agent to be used for the
+	//  agent execution. If not specified, the draft environment will be used.
+	// +kcc:proto:field=google.cloud.ces.v1.Agent.RemoteDialogflowAgent.environment_id
+	EnvironmentID *string `json:"environmentID,omitempty"`
+
+	// Optional. The mapping of the app variables names to the Dialogflow
+	//  session parameters names to be sent to the Dialogflow agent as input.
+	// +kcc:proto:field=google.cloud.ces.v1.Agent.RemoteDialogflowAgent.input_variable_mapping
+	InputVariableMapping map[string]string `json:"inputVariableMapping,omitempty"`
+
+	// Optional. The mapping of the Dialogflow session parameters names to the
+	//  app variables names to be sent back to the CES agent after the Dialogflow
+	//  agent execution ends.
+	// +kcc:proto:field=google.cloud.ces.v1.Agent.RemoteDialogflowAgent.output_variable_mapping
+	OutputVariableMapping map[string]string `json:"outputVariableMapping,omitempty"`
+
+	// Optional. Indicates whether to respect the message-level interruption
+	//  settings configured in the Dialogflow agent.
+	//
+	//  * If false: all response messages from the Dialogflow agent follow the
+	//  app-level barge-in settings.
+	//  * If true: only response messages with
+	//  [`allow_playback_interruption`](https://docs.cloud.google.com/dialogflow/cx/docs/reference/rpc/google.cloud.dialogflow.cx.v3#text)
+	//  set to true will be interruptable, all other messages follow the
+	//  app-level barge-in settings.
+	// +kcc:proto:field=google.cloud.ces.v1.Agent.RemoteDialogflowAgent.respect_response_interruption_settings
+	RespectResponseInterruptionSettings *bool `json:"respectResponseInterruptionSettings,omitempty"`
+}
+
+// +kcc:proto=google.cloud.ces.v1.TransferRule
+type TransferRule struct {
+	// Optional. A rule that immediately transfers to the target agent when the
+	//  condition is met.
+	// +kcc:proto:field=google.cloud.ces.v1.TransferRule.deterministic_transfer
+	DeterministicTransfer *TransferRule_DeterministicTransfer `json:"deterministicTransfer,omitempty"`
+
+	// Optional. Rule that prevents the planner from transferring to the target
+	//  agent.
+	// +kcc:proto:field=google.cloud.ces.v1.TransferRule.disable_planner_transfer
+	DisablePlannerTransfer *TransferRule_DisablePlannerTransfer `json:"disablePlannerTransfer,omitempty"`
+
+	// Required. The resource name of the child agent the rule applies to.
+	//  Format:
+	//  `projects/{project}/locations/{location}/apps/{app}/agents/{agent}`
+	// +kcc:proto:field=google.cloud.ces.v1.TransferRule.child_agent
+	// +required
+	ChildAgentRef *CesAgentRef `json:"childAgentRef,omitempty"`
+
+	// Required. The direction of the transfer.
+	// +kcc:proto:field=google.cloud.ces.v1.TransferRule.direction
+	// +required
+	Direction *string `json:"direction,omitempty"`
 }
 
 // CesAgentStatus defines the config connector machine state of CesAgent
@@ -168,6 +243,11 @@ type CesAgentStatus struct {
 // CesAgentObservedState is the state of the CesAgent resource as most recently observed in GCP.
 // +kcc:observedstate:proto=google.cloud.ces.v1.Agent
 type CesAgentObservedState struct {
+	// Etag used to ensure the object hasn't changed during a read-modify-write
+	//  operation.
+	// +kcc:proto:field=google.cloud.ces.v1.Agent.etag
+	Etag *string `json:"etag,omitempty"`
+
 	// Output only. Timestamp when the agent was created.
 	// +kcc:proto:field=google.cloud.ces.v1.Agent.create_time
 	CreateTime *string `json:"createTime,omitempty"`
