@@ -163,7 +163,6 @@ BLOCKED_KINDS=(
     "DatabaseMigrationJob"
     "DatabaseMigrationMigrationJob"
     "DatabaseMigrationPrivateConnection"
-    "DataformWorkspace"
     "DataLabelingAnnotationSpecSet"
     "DataLabelingEvaluationJob"
     "DataLabelingInstruction"
