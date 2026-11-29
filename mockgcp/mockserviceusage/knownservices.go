@@ -59,6 +59,7 @@ var allServices = []string{
 	"privateca.googleapis.com",
 	"cloudkms.googleapis.com",
 	"dialogflow.googleapis.com",
+	"translate.googleapis.com",
 }
 
 func isKnownService(serviceName string) bool {

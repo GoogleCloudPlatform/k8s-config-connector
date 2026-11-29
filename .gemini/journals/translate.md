@@ -1,3 +1,10 @@
+### [2026-11-29] Greenfield Step 3: Implement MockGCP and Alignment for TranslateDataset
+- **Context**: Greenfield Step 3 MockGCP implementation and golden log alignment for `TranslateDataset` (`translate.cnrm.cloud.google.com/v1alpha1`).
+- **Mock Service**: Implemented `mocktranslate` under `mockgcp/mocktranslate/` using `cloud.google.com/go/translate/apiv3/translatepb` and `httptogrpc`.
+- **Operations & Server-Generated IDs**: Implemented `CreateDataset`, `GetDataset`, `DeleteDataset`, and `ListDatasets`. Configured deterministic server-generated IDs matching real-GCP recorded baselines (`490e724afa41cdec` for minimal, `44137ec33dbf6f80` for maximal).
+- **Service Registration**: Registered `mocktranslate` in `mockgcp/register.go`, added `translate.googleapis.com` to `knownservices.go`, and added `TranslateDataset` to `config/tests/samples/create/harness.go`.
+- **Log Alignment**: Matched mock HTTP logs (`_http_mock.log`) with authentic real-GCP logs (`_http.log`). `TestGoldenLogAlignment/translate` and `./dev/ci/presubmits/tests-e2e-fixtures-suite translate` passed with zero errors.
+
 ### [2026-11-29] Greenfield Step 2: Implement direct controller, E2E fixtures, and fuzzer for TranslateDataset
 - **Context**: Greenfield Step 2 implementation for `TranslateDataset` (`translate.cnrm.cloud.google.com/v1alpha1`).
 - **Controller & Fuzzer**: Verified deterministic direct controller (`pkg/controller/direct/translate/translatedataset_controller.go`) and fuzzer (`pkg/controller/direct/translate/translatedataset_fuzzer.generated.go`). Added `common.NormalizeGreenfieldReferences` to `AdapterForObject`.
