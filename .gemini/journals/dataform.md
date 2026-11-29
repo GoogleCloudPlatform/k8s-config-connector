@@ -47,3 +47,11 @@
   2. Immutability: Dataform Workspace does not support Update in the GCP API (no UpdateWorkspace RPC). Minimal and maximal test fixtures contain `create.yaml` and `dependencies.yaml` without `update.yaml`. Controller diff reporting correctly rejects any mutation attempts while permitting no-op re-reconciliation.
   3. Fixtures & Verification: Minimal and maximal fixtures successfully recorded against real GCP with `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`, passing all 7/7 HTTP lifecycle validations. Fuzzer verified with `TestFocusedMappers`.
 
+### [2026-11-29] Implement MockGCP and Alignment for DataformWorkspace
+- **Context**: Greenfield Step 3 implementation of MockGCP service handler and HTTP log alignment for `DataformWorkspace`.
+- **Learnings & API Quirks**:
+  1. Proto Integration: Updated `mockgcp/apply-proto-patches.sh` to copy the `apis/google/cloud/dataform/v1/*` proto overlay containing `Workspace.disable_moves`, `PrivateResourceMetadata`, and `TeamFolder` into third_party/googleapis before compilation, and updated `mockgcp/Makefile` to reference the overlay.
+  2. Mock Implementation: Implemented `GetWorkspace`, `CreateWorkspace`, `DeleteWorkspace`, and `ListWorkspaces` in `mockgcp/mockdataform/workspace.go`. Enforced parent repository existence validation (returning 404 with standard message format), defaulted `disableMoves` to `false` when unspecified, populated output-only `privateResourceMetadata.userScoped = true`, and deterministic `internalMetadata` matching real-GCP observedState.
+  3. Harness Support: Added `DataformWorkspace` to the mock-supported kinds list in `config/tests/samples/create/harness.go`. Generated `_http_mock.log` files with zero diffs across all target CRUD requests, passing `TestGoldenLogAlignment` and presubmit test suites.
+
+

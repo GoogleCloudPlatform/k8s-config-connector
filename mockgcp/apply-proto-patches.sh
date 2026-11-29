@@ -607,6 +607,10 @@ message Folder {
 }
 EOF
 
+# Overwrite dataform v1 protos with the updated version that has Workspace.disable_moves and TeamFolder
+cp ${REPO_ROOT}/mockgcp/apis/google/cloud/dataform/v1/* ${REPO_ROOT}/mockgcp/third_party/googleapis/google/cloud/dataform/v1/
+
+if ! grep -q "rpc GetTeamFolder" ${REPO_ROOT}/mockgcp/third_party/googleapis/google/cloud/dataform/v1/dataform.proto; then
 go run . --file ${REPO_ROOT}/mockgcp/third_party/googleapis/google/cloud/dataform/v1/dataform.proto --service "Dataform" --mode "append" <<EOF
   // Fetches a single TeamFolder.
   rpc GetTeamFolder(GetTeamFolderRequest) returns (TeamFolder) {
@@ -720,6 +724,7 @@ message TeamFolder {
   string creator_iam_principal = 6 [(google.api.field_behavior) = OUTPUT_ONLY];
 }
 EOF
+fi
 
 # Composer patches
 
