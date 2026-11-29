@@ -63,20 +63,28 @@ entries:
     group: contactcenterinsights.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled parent as spec.parentRef (*CCInsightsQAScorecardRevisionRef)
   - kind: CCInsightsQaQuestion
     group: contactcenterinsights.cnrm.cloud.google.com
     reason: identity-root-unknown
     detail: pattern "projects/{project}/locations/{location}/qaScorecards/{qa_scorecard}/revisions/{revision}/qaQuestions/{qa_question}" contains ancestor segment(s) qaScorecards/{qa_scorecard}, revisions/{revision} with no matching reference or field on CCInsightsQaQuestionSpec
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*CCInsightsQAScorecardRevisionRef); removed ProjectRef and Location
   - kind: CCInsightsQaQuestion
     group: contactcenterinsights.cnrm.cloud.google.com
     reason: parent-ref-not-modelled
     detail: the parent is projects/{project}/locations/{location}/qaScorecards/{qa_scorecard}/revisions/{revision}, and no RevisionRef type exists to point at; add the parent resource first, then model this as a reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*CCInsightsQAScorecardRevisionRef); removed ProjectRef and Location
   - kind: CCInsightsQaQuestion
     group: contactcenterinsights.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: the parent is projects/{project}/locations/{location}/qaScorecards/{qa_scorecard}/revisions/{revision}, which already names the location; a reference to it could replace location and the root reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*CCInsightsQAScorecardRevisionRef); removed ProjectRef and Location
