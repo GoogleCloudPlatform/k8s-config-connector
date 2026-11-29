@@ -3008,8 +3008,6 @@
 [missing_field] crd=dataformreleaseconfigs.dataform.cnrm.cloud.google.com version=v1alpha1: field ".spec.codeCompilationConfig.defaultNotebookRuntimeOptions.aiPlatformNotebookRuntimeTemplateRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=dataformreleaseconfigs.dataform.cnrm.cloud.google.com version=v1alpha1: field ".spec.codeCompilationConfig.defaultNotebookRuntimeOptions.gcsOutputBucketRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=dataformreleaseconfigs.dataform.cnrm.cloud.google.com version=v1alpha1: field ".spec.releaseCompilationResultRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=dataformworkspaces.dataform.cnrm.cloud.google.com version=v1alpha1: field ".spec.disableMoves" is not set in unstructured objects
-[missing_field] crd=dataformworkspaces.dataform.cnrm.cloud.google.com version=v1alpha1: field ".spec.parentRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=datalabelingannotationspecsets.datalabeling.cnrm.cloud.google.com version=v1alpha1: field ".spec.annotationSpecs[].description" is not set in unstructured objects
 [missing_field] crd=datalabelingannotationspecsets.datalabeling.cnrm.cloud.google.com version=v1alpha1: field ".spec.annotationSpecs[].displayName" is not set in unstructured objects
 [missing_field] crd=datalabelingannotationspecsets.datalabeling.cnrm.cloud.google.com version=v1alpha1: field ".spec.description" is not set in unstructured objects
