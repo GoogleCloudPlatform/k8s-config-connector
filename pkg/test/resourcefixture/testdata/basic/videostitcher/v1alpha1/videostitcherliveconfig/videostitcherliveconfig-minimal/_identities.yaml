@@ -1,0 +1,6 @@
+- caisURL: //videostitcher.googleapis.com/projects/${projectId}/locations/us-central1/liveConfigs/videostitcherliveconfig-${uniqueId}
+  group: videostitcher.cnrm.cloud.google.com
+  kind: VideoStitcherLiveConfig
+  name: videostitcherliveconfig-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1
