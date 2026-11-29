@@ -3121,7 +3121,6 @@
 [missing_field] crd=datamigrationmappingrules.datamigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.filter.parentEntity" is not set in unstructured objects
 [missing_field] crd=datamigrationmappingrules.datamigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.filterTableColumns.excludeColumns[]" is not set in unstructured objects
 [missing_field] crd=datamigrationmappingrules.datamigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.filterTableColumns.includeColumns[]" is not set in unstructured objects
-[missing_field] crd=datamigrationmappingrules.datamigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
 [missing_field] crd=datamigrationmappingrules.datamigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.multiColumnDataTypeChange.customFeatures" is not set in unstructured objects
 [missing_field] crd=datamigrationmappingrules.datamigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.multiColumnDataTypeChange.newDataType" is not set in unstructured objects
 [missing_field] crd=datamigrationmappingrules.datamigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.multiColumnDataTypeChange.overrideFractionalSecondsPrecision" is not set in unstructured objects
@@ -3138,7 +3137,7 @@
 [missing_field] crd=datamigrationmappingrules.datamigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.multiColumnDataTypeChange.sourceTextFilter.sourceMinLengthFilter" is not set in unstructured objects
 [missing_field] crd=datamigrationmappingrules.datamigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.multiEntityRename.newNamePattern" is not set in unstructured objects
 [missing_field] crd=datamigrationmappingrules.datamigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.multiEntityRename.sourceNameTransformation" is not set in unstructured objects
-[missing_field] crd=datamigrationmappingrules.datamigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
+[missing_field] crd=datamigrationmappingrules.datamigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.parentRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=datamigrationmappingrules.datamigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.ruleOrder" is not set in unstructured objects
 [missing_field] crd=datamigrationmappingrules.datamigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.ruleScope" is not set in unstructured objects
 [missing_field] crd=datamigrationmappingrules.datamigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.setTablePrimaryKey.primaryKey" is not set in unstructured objects
