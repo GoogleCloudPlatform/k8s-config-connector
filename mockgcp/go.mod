@@ -101,6 +101,7 @@ require (
 	cloud.google.com/go/sql v0.7.0
 	cloud.google.com/go/storage v1.62.3
 	cloud.google.com/go/storageinsights v1.8.0
+	cloud.google.com/go/translate v1.17.0
 	cloud.google.com/go/vectorsearch v1.3.0
 	cloud.google.com/go/video v1.35.0
 	cloud.google.com/go/vision/v2 v2.15.0
