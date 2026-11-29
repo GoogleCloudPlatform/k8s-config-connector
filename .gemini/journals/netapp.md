@@ -75,3 +75,17 @@
 - **Fixtures & Tests**:
   - `netappquotarule-minimal` and `netappquotarule-maximal` recorded against real GCP. Both fixtures passed all 7 automated checks (V1 through V7) in `_http_report.md` with complete and clean CREATE -> UPDATE -> RE-RECONCILE -> DELETE lifecycles.
   - Updated `alpha-missingfields.txt` as all spec fields (`description`, `diskLimitMIB`, `labels`, `parentRef`, `target`, `type`) are covered.
+
+### [2026-11-29] NetappQuotaRule Greenfield MockGCP and Alignment
+- **Context**: Implementing Phase 3 (MockGCP and Alignment) for Greenfield resource `NetappQuotaRule`.
+- **Mock Service Implementation**:
+  - Implemented `GetQuotaRule`, `ListQuotaRules`, `CreateQuotaRule`, `UpdateQuotaRule`, and `DeleteQuotaRule` in `mockgcp/mocknetapp/quotarule.go` implementing `pb.NetAppServer`.
+  - Added parent volume validation in `CreateQuotaRule` ensuring the parent volume exists before creating the quota rule.
+  - Handled defaults (`State = READY`, `StateDetails = "Available for use"`) on both mutation (`CreateQuotaRule`, `UpdateQuotaRule`) and retrieval (`GetQuotaRule`, `ListQuotaRules`) paths.
+  - Field updates handled through `fields.UpdateByFieldMask`.
+  - Supported asynchronous long-running operations (LROs) for create, update, and delete verbs.
+- **Harness & Fixtures**:
+  - Registered `NetappQuotaRule` in `config/tests/samples/create/harness.go` under mock-supported GroupKinds.
+  - Generated and verified `_http_mock.log` for both minimal (`netappquotarule-minimal`) and maximal (`netappquotarule-maximal`) fixtures.
+  - Verified `TestGoldenLogAlignment` and `./dev/ci/presubmits/tests-e2e-fixtures-suite netapp` pass with 0 discrepancies and all 15 tests green.
+
