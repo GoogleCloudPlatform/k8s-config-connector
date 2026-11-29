@@ -16,3 +16,14 @@
   4. **Display Name Length**: The Spanner API enforces that `displayName` must be between 4 and 30 characters in length.
   5. **Compute Capacity Scaling**: An instance partition's compute capacity can be specified via either `nodeCount` (e.g., 1 -> 2) or `processingUnits` (e.g., 1000 -> 2000), both of which are updatable via PATCH with `updateMask`.
   6. **Export Implementation**: Enhanced `Export` in `spannerinstancepartition_controller.go` to populate `obj.Spec.ParentRef = &v1beta1.SpannerInstanceRef{External: a.id.ParentString()}` and set the K8s resource name to the short name `a.id.InstancePartition`.
+
+### [2026-11-29] Implementing MockGCP and Alignment for SpannerInstancePartition
+- **Context**: Greenfield Step 3 MockGCP implementation and golden log alignment for `SpannerInstancePartition` (#16722).
+- **Implementation & Alignment**:
+  1. **Mock Implementation**: Implemented `GetInstancePartition`, `CreateInstancePartition`, `UpdateInstancePartition`, `DeleteInstancePartition`, and `ListInstancePartitions` on `SpannerInstanceV1` in `mockgcp/mockspanner/admin/instancepartition.go`.
+  2. **Name Parsing**: Added `parseInstancePartitionName` and `spannerInstancePartitionName` to `mockgcp/mockspanner/admin/names.go`.
+  3. **LRO Handling**: For `CreateInstancePartition` and `UpdateInstancePartition`, used `s.operations.StartLRO` with corresponding `CreateInstancePartitionMetadata` and `UpdateInstancePartitionMetadata`. The initial POST returns partition state in metadata, and upon LRO completion, sets end time and returns the completed instance partition.
+  4. **Normalization**: Created `mockgcp/mockspanner/admin/normalize.go` implementing `mockgcpregistry.SupportsNormalization` scoped to `spanner.googleapis.com`, normalizing `createTime` and `updateTime` within `.metadata.instancePartition` across `tests/e2e/normalize.go`, `httplog.go`, and `normalize_legacy.go`.
+  5. **Allowlisting**: Added `SpannerInstancePartition` to supported GroupKinds in `config/tests/samples/create/harness.go`.
+  6. **Verification**: Generated `_http_mock.log` for both `spannerinstancepartition-minimal` and `spannerinstancepartition-maximal`, passing `hack/compare-mock`, `TestGoldenLogAlignment`, and `./dev/ci/presubmits/tests-e2e-fixtures-suite spanner`.
+

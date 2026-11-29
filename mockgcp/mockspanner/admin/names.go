@@ -17,6 +17,7 @@ package mockspanner
 import (
 	"strings"
 
+	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common/projects"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
@@ -64,6 +65,37 @@ func (s *MockService) parseInstanceName(name string) (*spannerInstanceName, erro
 		name := &spannerInstanceName{
 			Project:      project,
 			InstanceName: tokens[3],
+		}
+
+		return name, nil
+	} else {
+		return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
+	}
+}
+
+type spannerInstancePartitionName struct {
+	Project               *projects.ProjectData
+	InstanceName          string
+	InstancePartitionName string
+}
+
+func (n *spannerInstancePartitionName) String() string {
+	return "projects/" + n.Project.ID + "/instances/" + n.InstanceName + "/instancePartitions/" + n.InstancePartitionName
+}
+
+func (s *MockService) parseInstancePartitionName(name string) (*spannerInstancePartitionName, error) {
+	tokens := strings.Split(name, "/")
+
+	if len(tokens) == 6 && tokens[0] == "projects" && tokens[2] == "instances" && tokens[4] == "instancePartitions" {
+		project, err := s.Projects.GetProjectByID(tokens[1])
+		if err != nil {
+			return nil, err
+		}
+
+		name := &spannerInstancePartitionName{
+			Project:               project,
+			InstanceName:          tokens[3],
+			InstancePartitionName: tokens[5],
 		}
 
 		return name, nil
