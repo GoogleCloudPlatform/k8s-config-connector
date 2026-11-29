@@ -3,3 +3,11 @@
 - **Problem**: Passing `--service google.cloud.videostitcher.v1` to `generate-types` failed because the actual Google Cloud protobuf package is named `google.cloud.video.stitcher.v1` (with separate `.video.` and `.stitcher` package levels).
 - **Solution**: Set the `--service` flag to `google.cloud.video.stitcher.v1` in `generate.sh` while keeping the service directory named `videostitcher` and group `videostitcher.cnrm.cloud.google.com`.
 - **Impact**: Future developers/agents working on subsequent VideoStitcher resources can use the same `generate.sh` setup with `--service google.cloud.video.stitcher.v1` to successfully generate new resource types.
+
+### [2026-11-29] VideoStitcherVODConfig Judgement Queue Triage
+- **Context**: Triaged `judgement_queue.yaml` for `VideoStitcherVODConfig`.
+- **Learnings**:
+  - `VideoStitcherVODConfig` uses `CreateVodConfigRequest`, which explicitly specifies `vod_config_id` (`string vod_config_id = 2 [(google.api.field_behavior) = REQUIRED]`). Even though the proto resource definition marks `name` as `OUTPUT_ONLY`, the resource ID is client-specified rather than server-generated.
+  - The resource uses regional project parent format `projects/{project}/locations/{location}/vodConfigs/{vod_config}`. Per `go/kcc-oneparent`, replaced `ProjectRef` and `Location` with inlined `*parent.ProjectAndLocationRef`.
+  - Added REST reference and service docs URLs (`https://cloud.google.com/video-stitcher/docs/reference/rest/v1/projects.locations.vodConfigs` and `https://cloud.google.com/video-stitcher/docs/reference/rest`).
+
