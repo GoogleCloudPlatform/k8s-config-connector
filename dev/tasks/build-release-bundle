@@ -214,7 +214,6 @@ BLOCKED_KINDS=(
     "GSuiteAddonsDeployment"
     "IAMAccessPolicy"
     "IAMPrincipalAccessBoundaryPolicy"
-    "IAPTunnelDestGroup"
     "InfraManagerDeploymentGroup"
     "KMSEKMConnection"
     "KMSEkmConnection"

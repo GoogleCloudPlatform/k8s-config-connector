@@ -9,3 +9,15 @@
   - The resource is project- and location-parented with literal intermediate path `iap_tunnel`.
   - Replaced separate `projectRef` and `location` with inlined `*parent.ProjectAndLocationRef`.
 - **Impact**: Clean KRM schema with immutable location validation rule, full round-trip mapping and fuzz testing support.
+
+### [2026-11-28] IAPTunnelDestGroup Direct Controller, E2E Fixtures, and Fuzzer
+- **Context**: Greenfield Step 2 implementation of direct controller, round-trip fuzzer, and minimal/maximal E2E fixtures for `IAPTunnelDestGroup`.
+- **Controller Details**:
+  - Direct controller uses GAPIC REST client `NewIdentityAwareProxyAdminRESTClient`.
+  - Added `common.NormalizeGreenfieldReferences(ctx, reader, obj, nil)` in `AdapterForObject`.
+  - Create and Update RPCs are synchronous (no LRO). Update sends `updateMask` via `common.CompareGreenfieldSpec`.
+- **E2E Fixtures**:
+  - Recorded both `iaptunneldestgroup-minimal` and `iaptunneldestgroup-maximal` against real GCP using `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`.
+  - Minimal covers required fields with CIDR updates; maximal tests both CIDRs and FQDNs.
+  - Both fixtures passed all 7 automated HTTP log validation checks and generated authentic `_audit_probe.log`.
+
