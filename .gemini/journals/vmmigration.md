@@ -13,3 +13,11 @@
   - `spec.project` format: The GCP API requires `project` to be the raw project ID matching `^[a-z][-a-z0-9]{4,28}[a-z0-9]$` and rejects `projects/<projectID>` format with a `BadRequest` error.
   - `UpdateTargetProject` body requirements: GCP requires the `project` field to be populated in the request body during `UpdateTargetProject` calls even when `updateMask` only targets `description`. `common.CompareGreenfieldSpec` generates the proto object with `project` preserved from the desired spec, allowing updates to succeed.
 
+### 2026-11-29 MockGCP and Alignment for VMMigrationTargetProject
+- **Context**: Implemented MockGCP CRUD operations and verified alignment for `VMMigrationTargetProject` in `mockgcp/mockvmmigration`.
+- **Learnings**:
+  - `VmMigrationServer` TargetProject methods: The GAPIC client and REST endpoints communicate with `GetTargetProject`, `CreateTargetProject`, `UpdateTargetProject`, and `DeleteTargetProject` on `VmMigrationServer`.
+  - Operations metadata: `CreateTargetProject`, `UpdateTargetProject`, and `DeleteTargetProject` return LROs with `type.googleapis.com/google.cloud.vmmigration.v1.OperationMetadata`. `DeleteTargetProject` returns `type.googleapis.com/google.protobuf.Empty` as the response upon completion.
+  - Harness support: Enabled `VMMigrationTargetProject` in `config/tests/samples/create/harness.go`. Both minimal and maximal fixtures pass `TestGoldenLogAlignment` and E2E mock runner cleanly.
+
+
