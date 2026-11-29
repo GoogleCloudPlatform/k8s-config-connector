@@ -1,0 +1,15 @@
+apiVersion: videostitcher.cnrm.cloud.google.com/v1alpha1
+kind: VideoStitcherVODConfig
+metadata:
+  name: videostitchervodconfig-${uniqueId}
+spec:
+  projectRef:
+    external: ${projectId}
+  location: us-central1
+  sourceURI: https://storage.googleapis.com/cloud-samples-data/media/hls-vod/manifest.m3u8
+  adTagURI: https://pubads.g.doubleclick.net/gampad/ads?iu=/12345/updated-ad-unit&sz=640x480&gdfp_req=1&output=xml_vmap1&unviewed_position_start=1
+  gamVodConfig:
+    networkCode: "87654321"
+  sourceFetchOptions:
+    headers:
+      X-Custom-Header: "updated-value"
