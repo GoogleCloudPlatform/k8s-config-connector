@@ -206,5 +206,21 @@
   6. **Controller & Fuzzer Synchronization**: Regenerated controller and fuzzer using `bin/controllerbuilder generate-controller` and `generate-fuzzer` with `--prepopulate-resource`.
 - **Impact**: All unit tests in `apis/ces/...`, `pkg/fuzztesting/fuzztests/...`, and `tests/apichecks` pass cleanly.
 
+### [2026-11-29] Direct Controller, Fuzzer, and E2E Fixtures for CesAgent
+- **Context**: Implementing Greenfield Step 2 direct controller, fuzzer, and recording real-GCP E2E fixtures for `CesAgent` (`ces.cnrm.cloud.google.com/v1alpha1`).
+- **Learnings & Service Behaviors**:
+  1. **Synchronous REST CRUD**: `CreateAgent`, `UpdateAgent`, `GetAgent`, and `DeleteAgent` in `ces.googleapis.com/v1` are synchronous REST calls returning `*cespb.Agent` or `*emptypb.Empty` directly without LRO handling.
+  2. **Callback Python Function Signatures**: The CES API parses and enforces specific Python function names for each lifecycle callback hook:
+     - `beforeAgentCallbacks`: `def before_agent_callback(callback_context):`
+     - `afterAgentCallbacks`: `def after_agent_callback(callback_context):`
+     - `beforeModelCallbacks`: `def before_model_callback(callback_context, llm_request):`
+     - `afterModelCallbacks`: `def after_model_callback(callback_context, llm_response):`
+     - `beforeToolCallbacks`: `def before_tool_callback(tool, args, tool_context):`
+     - `afterToolCallbacks`: `def after_tool_callback(tool, args, tool_context, result):`
+     Using different function names (like `before_agent` or `fake_callback`) fails with HTTP 400 Bad Request (`"Failed to parse python function: Function before_agent_callback not found in code"`).
+  3. **Field Mutability & UpdateMask**: All top-level mutable fields (`displayName`, `description`, `instruction`, `modelSettings`, callbacks, `transferRules`, `childAgentRefs`, `guardrailRefs`, `toolRefs`, `toolsets`) update cleanly in-place via `UpdateAgent` with `updateMask`.
+  4. **Audit Probe & E2E Validation**: Golden HTTP logs and audit probes were recorded against real GCP project `cnrm-barni-4` for `cesagent-minimal` and `cesagent-maximal`, with 7/7 automated lifecycle checks passing cleanly.
+
+
 
 
