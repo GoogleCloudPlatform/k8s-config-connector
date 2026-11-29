@@ -64,3 +64,14 @@
   - Preserved `spec.labels` on `NetappReplicationSpec` per Greenfield direct conventions.
 - **Controller & Fuzzer**:
   - Regenerated controller and fuzzer in lockstep using `dev/tools/controllerbuilder` (`generate-controller` and `generate-fuzzer`), adding `common.NormalizeGreenfieldReferences` and updating labels in fuzzer. Fuzzer tests pass cleanly.
+
+### [2026-11-29] NetappQuotaRule Greenfield Direct Controller
+- **Context**: Implementing direct controller, E2E fixtures, and fuzzer for Greenfield resource `NetappQuotaRule`.
+- **GCP NetApp Volumes API Behaviors**:
+  1. `parentRef`: Child of `NetAppVolume` (`projects/{project}/locations/{location}/volumes/{volume}`).
+  2. `types & targets`: Supports `DEFAULT_USER_QUOTA` and `DEFAULT_GROUP_QUOTA` (no target needed), as well as `INDIVIDUAL_USER_QUOTA` and `INDIVIDUAL_GROUP_QUOTA` with `target` as UID or GID.
+  3. `updateMask`: Updates correctly propagate `diskLimitMib`, `description`, and `labels` via updateMask.
+  4. `Export`: Populated `obj.Spec.ParentRef = &krm.NetAppVolumeRef{External: a.id.ParentString()}` and `obj.Spec.ResourceID = direct.LazyPtr(a.id.QuotaRule)` in `QuotaRuleAdapter.Export`.
+- **Fixtures & Tests**:
+  - `netappquotarule-minimal` and `netappquotarule-maximal` recorded against real GCP. Both fixtures passed all 7 automated checks (V1 through V7) in `_http_report.md` with complete and clean CREATE -> UPDATE -> RE-RECONCILE -> DELETE lifecycles.
+  - Updated `alpha-missingfields.txt` as all spec fields (`description`, `diskLimitMIB`, `labels`, `parentRef`, `target`, `type`) are covered.
