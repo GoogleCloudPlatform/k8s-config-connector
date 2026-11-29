@@ -16,6 +16,7 @@ package workstations
 
 import (
 	"context"
+	"reflect"
 	"testing"
 
 	pb "cloud.google.com/go/workstations/apiv1/workstationspb"
@@ -184,5 +185,32 @@ func TestWorkstationConfig_UnmappedFieldsNotInUpdateMask(t *testing.T) {
 	}
 	if len(paths) != 0 {
 		t.Errorf("unexpected update mask paths for unmapped fields: %v", sets.List(paths))
+	}
+}
+
+func TestWorkstationConfig_StartupScriptURIInUpdateMask(t *testing.T) {
+	mapCtx := &direct.MapContext{}
+	oldURI, newURI := "gs://bucket/v1.sh", "gs://bucket/v2.sh"
+	spec := &krm.WorkstationConfigSpec{
+		Host: &krm.WorkstationConfig_Host{
+			GceInstance: &krm.WorkstationConfig_Host_GceInstance{StartupScriptURI: &oldURI},
+		},
+	}
+	actual := WorkstationConfigSpec_ToProto(mapCtx, spec)
+	ApplyWorkstationConfigGCPDefaults(mapCtx, spec, actual, nil)
+
+	spec.Host.GceInstance.StartupScriptURI = &newURI
+	desired := WorkstationConfigSpec_ToProto(mapCtx, spec)
+	ApplyWorkstationConfigGCPDefaults(mapCtx, spec, desired, actual)
+	if mapCtx.Err() != nil {
+		t.Fatalf("mapping failed: %v", mapCtx.Err())
+	}
+
+	paths, err := common.CompareProtoMessage(desired, actual, common.BasicDiff)
+	if err != nil {
+		t.Fatalf("CompareProtoMessage failed: %v", err)
+	}
+	if want := []string{"host.gce_instance.startup_script_uri"}; !reflect.DeepEqual(sets.List(paths), want) {
+		t.Errorf("update mask paths = %v, want %v", sets.List(paths), want)
 	}
 }

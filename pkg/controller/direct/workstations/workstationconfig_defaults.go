@@ -43,13 +43,13 @@ func ApplyWorkstationConfigGCPDefaults(mapCtx *direct.MapContext, in *krm.Workst
 		// If desired replica zones are not specified, assume user wants the actual.
 		out.ReplicaZones = actual.ReplicaZones
 	}
-	preserveUnmappedWorkstationConfigFields(out, actual)
+	preserveUnmappedWorkstationConfigFields(in, out, actual)
 }
 
-// preserveUnmappedWorkstationConfigFields copies fields that the KRM API does not expose
-// from the actual resource. Without this, the update mask contains these fields with
+// preserveUnmappedWorkstationConfigFields copies fields that the KRM API does not expose,
+// or that the spec leaves unset, from the actual resource. Without this, the update mask contains these fields with
 // empty values, and every reconcile resets values that were set outside of KCC.
-func preserveUnmappedWorkstationConfigFields(out *pb.WorkstationConfig, actual *pb.WorkstationConfig) {
+func preserveUnmappedWorkstationConfigFields(in *krm.WorkstationConfigSpec, out *pb.WorkstationConfig, actual *pb.WorkstationConfig) {
 	if actual == nil {
 		return
 	}
@@ -65,7 +65,9 @@ func preserveUnmappedWorkstationConfigFields(out *pb.WorkstationConfig, actual *
 		outGce.BoostConfigs = actualGce.BoostConfigs
 		outGce.DisableSsh = actualGce.DisableSsh
 		outGce.InstanceMetadata = actualGce.InstanceMetadata
-		outGce.StartupScriptUri = actualGce.StartupScriptUri
+		if in.Host == nil || in.Host.GceInstance == nil || in.Host.GceInstance.StartupScriptURI == nil {
+			outGce.StartupScriptUri = actualGce.StartupScriptUri
+		}
 		outGce.VmTags = actualGce.VmTags
 	}
 
