@@ -182,6 +182,15 @@ func (s *SpannerInstanceV1) ListInstancePartitions(ctx context.Context, req *pb.
 		return nil, err
 	}
 
+	// Verify parent instance exists
+	parentInstance := &pb.Instance{}
+	if err := s.storage.Get(ctx, instanceName.String(), parentInstance); err != nil {
+		if status.Code(err) == codes.NotFound {
+			return nil, status.Errorf(codes.NotFound, "Instance not found: %s", instanceName.String())
+		}
+		return nil, err
+	}
+
 	prefix := instanceName.String() + "/instancePartitions/"
 	list := make([]*pb.InstancePartition, 0)
 	snapshotKind := (&pb.InstancePartition{}).ProtoReflect().Descriptor()
