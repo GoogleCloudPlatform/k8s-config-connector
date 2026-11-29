@@ -3353,28 +3353,6 @@ func Entity_CompatibilityStatus_CompatibilityObservedState_ToProto(mapCtx *direc
 	return out
 }
 
-func EntryLink_EntryReference_FromProto(mapCtx *direct.MapContext, in *pb.EntryLink_EntryReference) *krm.EntryLink_EntryReference {
-	if in == nil {
-		return nil
-	}
-	out := &krm.EntryLink_EntryReference{}
-	out.Name = direct.LazyPtr(in.GetName())
-	out.Path = direct.LazyPtr(in.GetPath())
-	out.Type = direct.Enum_FromProto(mapCtx, in.GetType())
-	return out
-}
-
-func EntryLink_EntryReference_ToProto(mapCtx *direct.MapContext, in *krm.EntryLink_EntryReference) *pb.EntryLink_EntryReference {
-	if in == nil {
-		return nil
-	}
-	out := &pb.EntryLink_EntryReference{}
-	out.Name = direct.ValueOf(in.Name)
-	out.Path = direct.ValueOf(in.Path)
-	out.Type = direct.Enum_ToProto[pb.EntryLink_EntryReference_Type](mapCtx, in.Type)
-	return out
-}
-
 func EntrySource_FromProto(mapCtx *direct.MapContext, in *pb.EntrySource) *krm.EntrySource {
 	if in == nil {
 		return nil

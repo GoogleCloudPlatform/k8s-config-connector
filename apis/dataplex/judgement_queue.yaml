@@ -330,46 +330,62 @@ entries:
     group: dataplex.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: triaged all entries, modelled child hierarchy with spec.parentRef (*EntryGroupRef), converted entryReferences[].name to entryRef (*DataplexEntryRef), verified message map mapping for aspects and entryLinkType
   - kind: DataplexEntryLink
     group: dataplex.cnrm.cloud.google.com
     reason: identity-root-unknown
     detail: pattern "projects/{project}/locations/{location}/entryGroups/{entry_group}/entryLinks/{entry_link}" contains ancestor segment(s) entryGroups/{entry_group} with no matching reference or field on DataplexEntryLinkSpec
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*EntryGroupRef) per the single-parent rule; removed projectRef and location
   - kind: DataplexEntryLink
     group: dataplex.cnrm.cloud.google.com
     reason: identity-server-generated-id
     detail: proto marks the resource .name field OUTPUT_ONLY; confirm whether the resource ID is server-generated or client-specified via a Create request *_id parameter
-    status: open
+    status: resolved
+    resolution: accepted
+    note: client-specified ID via CreateEntryLinkRequest.entry_link_id; implements identity.IdentityV2
   - kind: DataplexEntryLink
     group: dataplex.cnrm.cloud.google.com
     field: .spec.aspects
     reason: message-map-derived
     detail: derived as map[string]Aspect from proto google.cloud.dataplex.v1.Aspect; verify Go type and mapping
-    status: open
+    status: resolved
+    resolution: accepted
+    note: verified Go type and mapping for map[string]Aspect
   - kind: DataplexEntryLink
     group: dataplex.cnrm.cloud.google.com
     field: .spec.entryGroupRef
     reason: parent-ref-guessed
     detail: emitted as a reference to EntryGroupRef, read from the entryGroups segment of projects/{project}/locations/{location}/entryGroups/{entry_group}/entryLinks/{entry_link}; the field name comes from the pattern rather than the proto, so confirm both the name and the target
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*EntryGroupRef) per the single-parent rule; removed projectRef and location
   - kind: DataplexEntryLink
     group: dataplex.cnrm.cloud.google.com
     field: .spec.entryLinkType
     reason: possible-reference-by-description-loose
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: refers to predefined Dataplex system entry link types (e.g. projects/dataplex-types/locations/global/entryLinkTypes/synonym), not a KCC-managed GCP resource
   - kind: DataplexEntryLink
     group: dataplex.cnrm.cloud.google.com
     field: .spec.entryReferences[].name
     reason: possible-reference-by-description
     detail: the description has the resource-name template "projects/{project_id_or_number}/locations/{location_id}/entryGroups/{entry_group_id}/entries/{entry_id}"
-    status: open
+    status: resolved
+    resolution: edited
+    note: converted to entryRef (*DataplexEntryRef)
   - kind: DataplexEntryLink
     group: dataplex.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: the parent is projects/{project}/locations/{location}/entryGroups/{entry_group}, which already names the location; a reference to it could replace location and the root reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*EntryGroupRef) per the single-parent rule; removed projectRef and location
   - kind: DataplexEnvironment
     group: dataplex.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
