@@ -127,7 +127,6 @@ BLOCKED_KINDS=(
     "CCInsightsIssueModel"
     "CCInsightsQaQuestion"
     "CertificateManagerTrustConfig"
-    "CesAgent"
     "ChronicleDataAccessLabel"
     "ChronicleDataAccessScope"
     "ChronicleDataTable"
