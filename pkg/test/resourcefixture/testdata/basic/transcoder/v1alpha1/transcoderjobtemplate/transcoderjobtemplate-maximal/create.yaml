@@ -1,0 +1,138 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+apiVersion: transcoder.cnrm.cloud.google.com/v1alpha1
+kind: TranscoderJobTemplate
+metadata:
+  name: transcoderjobtemplate-maximal-${uniqueId}
+spec:
+  projectRef:
+    external: projects/${projectId}
+  location: us-central1
+  labels:
+    test-label: maximal
+  config:
+    inputs:
+    - key: input0
+      uri: gs://${projectId}-transcoder-bucket/input.mp4
+    editList:
+    - key: atom0
+      inputs:
+      - input0
+      startTimeOffset: 0s
+      endTimeOffset: 10s
+    elementaryStreams:
+    - key: video-stream0
+      videoStream:
+        h264:
+          heightPixels: 360
+          widthPixels: 640
+          bitrateBps: 550000
+          frameRate: 60
+          pixelFormat: yuv420p
+          rateControlMode: vbr
+          crfLevel: 21
+          tune: film
+          preset: veryfast
+          profile: high
+          gopDuration: 3s
+          vbvSizeBits: 550000
+          vbvFullnessBits: 495000
+          entropyCoder: cabac
+          bPyramid: true
+          bFrameCount: 3
+    - key: audio-stream0
+      audioStream:
+        codec: aac
+        bitrateBps: 64000
+        channelCount: 2
+        channelLayout:
+        - fl
+        - fr
+        sampleRateHertz: 48000
+        mapping:
+        - atomKey: atom0
+          inputKey: input0
+          inputTrack: 0
+          inputChannel: 0
+          outputChannel: 0
+          gainDb: 0.0
+        - atomKey: atom0
+          inputKey: input0
+          inputTrack: 0
+          inputChannel: 1
+          outputChannel: 1
+          gainDb: 0.0
+    - key: text-stream0
+      textStream:
+        codec: webvtt
+        mapping:
+        - atomKey: atom0
+          inputKey: input0
+          inputTrack: 0
+    muxStreams:
+    - key: sd
+      container: ts
+      elementaryStreams:
+      - video-stream0
+      - audio-stream0
+      fileName: sd.ts
+      encryptionID: enc0
+      segmentSettings:
+        segmentDuration: 6s
+        individualSegments: false
+    - key: text-mux
+      container: vtt
+      elementaryStreams:
+      - text-stream0
+      fileName: text-mux.vtt
+    encryptions:
+    - id: enc0
+      aes128: {}
+      drmSystems:
+        clearkey: {}
+      secretManagerKeySource:
+        secretVersionRef:
+          external: projects/${projectId}/secrets/test-secret/versions/1
+    manifests:
+    - fileName: manifest.m3u8
+      type: HLS
+      muxStreams:
+      - sd
+    output:
+      uri: gs://${projectId}-transcoder-bucket/output/
+    adBreaks:
+    - startTimeOffset: 5s
+    pubsubDestination:
+      topicRef:
+        name: pubsubtopic-${uniqueId}
+    spriteSheets:
+    - filePrefix: sprite-
+      format: jpeg
+      spriteWidthPixels: 64
+      spriteHeightPixels: 64
+      columnCount: 10
+      rowCount: 10
+      totalCount: 100
+    overlays:
+    - image:
+        uri: gs://${projectId}-transcoder-bucket/overlay.png
+      animations:
+      - animationFade:
+          fadeType: FADE_IN
+          xy:
+            "x": 0.1
+            "y": 0.1
+          startTimeOffset: 0s
+          endTimeOffset: 5s

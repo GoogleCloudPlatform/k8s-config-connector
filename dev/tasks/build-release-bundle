@@ -270,7 +270,6 @@ BLOCKED_KINDS=(
     "TestingDeviceSession"
     "TPUQueuedResource"
     "TranscoderJob"
-    "TranscoderJobTemplate"
     "TranslateAdaptiveMtDataset"
     "TranslateDataset"
     "TranslateGlossary"
