@@ -32,3 +32,11 @@
   1. `serviceAccountRef`: GCP Dataform enforces strict act-as checks (`Service account must be set when strict act as checks are enabled`), requiring `invocationConfig.serviceAccountRef` on creation. In addition, `*refs.IAMServiceAccountRef` in `pkg/controller/direct/common/greenfield.go`'s `greenfieldRefNormalizer` needed explicit resolution so that referencing an `IAMServiceAccount` by `name` is resolved to its email address.
   2. Immutable Fields: GCP Dataform returns `400 Bad Request` (`Request update_mask contains immutable fields: [invocation_config]`) if `invocationConfig` is included in the PATCH updateMask. `invocationConfig` is immutable after creation and cannot be updated in-place. Mutable fields are `cronSchedule`, `timeZone`, and `disabled`.
   3. Hierarchy: `DataformWorkflowConfig` is scoped under `DataformRepository` (via `spec.parentRef`) and requires `spec.releaseConfigRef` pointing to a `DataformReleaseConfig`. Both parent resources must be created and ready as dependencies before creating `DataformWorkflowConfig`.
+
+### [2026-11-29] Finalize direct types and identity for DataformWorkspace
+- **Context**: Triaged judgement queue and finalized direct KRM types, identity, and references for `DataformWorkspace` (v1alpha1).
+- **Learnings & API Quirks**:
+  1. Single Parent Hierarchy: `DataformWorkspace` has proto pattern `projects/{project}/locations/{location}/repositories/{repository}/workspaces/{workspace}`. Following the single-parent hierarchy rule (`go/kcc-oneparent`), the resource models its parent as a single required, immutable `spec.parentRef (*dataformv1beta1.DataformRepositoryRef)`, removing `spec.projectRef` and `spec.location`.
+  2. Identity & Normalization: `controllerbuilder generate-identity` resolves `spec.parentRef` and sets the identity template matching the proto pattern. The direct controller `AdapterForObject` normalizes greenfield references before obtaining identity.
+  3. Immutability: Workspaces in the Dataform API cannot be updated via an Update RPC; steady-state reconciliation verifies that attempted updates report diffs appropriately.
+

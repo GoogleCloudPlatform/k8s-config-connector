@@ -158,20 +158,28 @@ entries:
     group: dataform.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: triaged parentRef and validated KRM types and identity
   - kind: DataformWorkspace
     group: dataform.cnrm.cloud.google.com
     reason: identity-root-unknown
     detail: pattern "projects/{project}/locations/{location}/repositories/{repository}/workspaces/{workspace}" contains ancestor segment(s) repositories/{repository} with no matching reference or field on DataformWorkspaceSpec
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*dataformv1beta1.DataformRepositoryRef) per the single-parent rule; removed projectRef and location
   - kind: DataformWorkspace
     group: dataform.cnrm.cloud.google.com
     reason: parent-ref-not-modelled
     detail: the parent is projects/{project}/locations/{location}/repositories/{repository}, and no RepositoryRef type exists to point at; add the parent resource first, then model this as a reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*dataformv1beta1.DataformRepositoryRef) per the single-parent rule; removed projectRef and location
   - kind: DataformWorkspace
     group: dataform.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: the parent is projects/{project}/locations/{location}/repositories/{repository}, which already names the location; a reference to it could replace location and the root reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*dataformv1beta1.DataformRepositoryRef) per the single-parent rule; removed projectRef and location
