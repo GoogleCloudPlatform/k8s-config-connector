@@ -274,18 +274,10 @@
 - **Validator & Tooling Findings**:
   - `pkg/test/httplogreport/specdiff/differ.go`: Added `unwrapKRMValue` unwrapping helper to `jsonContainsExpected` so that `google.protobuf.Value` KRM representations (such as `{listValue: {values: [...]}}` or `{stringValue: "..."}`) match the serialized JSON payload sent to and returned by the GCP API.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+### [2026-11-29] Prepopulating DesignCenterShare
+- **Context**: Prepopulating direct KRM types, identity, reference, mapper, and judgement queue for `DesignCenterShare` (Issue #16753).
+- **Details**:
+  - Added `--resource DesignCenterShare:Share` to `generate-types` and `generate-identity` in `apis/designcenter/generate.sh`.
+  - Added `DesignCenterShare` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  - Generated types, identity, reference, and CRDs.
+  - Recorded untriaged missing fields in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.

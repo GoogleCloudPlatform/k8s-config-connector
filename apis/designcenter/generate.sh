@@ -49,6 +49,7 @@ ${CONTROLLERBUILDER} generate-types \
   --resource DesignCenterApplication:Application \
   --resource DesignCenterComponent:Component \
   --resource DesignCenterConnection:Connection \
+  --resource DesignCenterShare:Share \
   --prepopulate-resource
 
 ${CONTROLLERBUILDER} generate-identity \
@@ -63,7 +64,8 @@ ${CONTROLLERBUILDER} generate-identity \
   --resource DesignCenterApplicationTemplate:ApplicationTemplate \
   --resource DesignCenterApplication:Application \
   --resource DesignCenterComponent:Component \
-  --resource DesignCenterConnection:Connection
+  --resource DesignCenterConnection:Connection \
+  --resource DesignCenterShare:Share
 
 ${CONTROLLERBUILDER} generate-mapper \
   --proto-source-path ${PROTO_OUT} \
