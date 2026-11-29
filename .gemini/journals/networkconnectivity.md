@@ -70,3 +70,16 @@
   2. Updated `networkconnectivitypolicybasedroute_fuzzer.generated.go` to test round-tripping for `.next_hop_ilb_ip` and `.next_hop_other_routes` via `f.SpecField`.
   3. Set `nextHopOtherRoutes: DEFAULT_ROUTING` in minimal and maximal fixtures, which avoids requiring an external L4 ILB infrastructure during testing. Recorded fixtures against real GCP.
 - **Impact**: Round-trip fuzzing covers all mapped spec fields, and E2E fixtures verify creation and deletion against real GCP.
+
+### [2026-11-29] NetworkConnectivityServiceConnectionToken direct controller, immutable resource, and real GCP E2E fixtures
+- **Context**: Implementing Greenfield direct controller, fuzzer, and recording real GCP E2E fixtures for `NetworkConnectivityServiceConnectionToken`.
+- **Problem**:
+  1. `CrossNetworkAutomationClient` in GAPIC `cloud.google.com/go/networkconnectivity/apiv1` does not have REST client variants (`NewCrossNetworkAutomationRESTClient` does not exist), requiring `m.config.GRPCClientOptions()`.
+  2. `ServiceConnectionToken` is an immutable resource in GCP (no `UpdateServiceConnectionToken` RPC exists in the API).
+- **Solution**:
+  1. Kept the GAPIC gRPC client via `NewCrossNetworkAutomationClient` with `m.config.GRPCClientOptions()`.
+  2. Reconciler `Update()` checks for diffs using `common.CompareGreenfieldSpec` and fails on any spec changes while updating status on no-op reconciliations.
+  3. Omitted `update.yaml` in both minimal and maximal fixtures per the greenfield skill rules for immutable resources without Update RPCs.
+  4. Verified minimal fixture with only required `location` and `projectRef`, and maximal fixture with `description`, `labels`, and `networkRef` referencing a `ComputeNetwork` dependency.
+  5. Recorded golden logs and objects against real GCP in `cnrm-barni-4`, passing all 7/7 lifecycle checks and re-reconciliation testing.
+- **Impact**: Direct controller and authentic golden fixtures for NetworkConnectivityServiceConnectionToken are verified and ready for MockGCP alignment in Step 3.

@@ -173,6 +173,13 @@ func (a *ServiceConnectionTokenAdapter) Create(ctx context.Context, createOp *di
 	}
 	log.V(2).Info("successfully created ServiceConnectionToken", "name", a.id)
 
+	created, err = a.gcpClient.GetServiceConnectionToken(ctx, &networkconnectivitypb.GetServiceConnectionTokenRequest{
+		Name: a.id.String(),
+	})
+	if err != nil {
+		return fmt.Errorf("getting created ServiceConnectionToken %s: %w", a.id, err)
+	}
+
 	status := &krm.NetworkConnectivityServiceConnectionTokenStatus{}
 	status.ObservedState = NetworkConnectivityServiceConnectionTokenObservedState_FromProto(mapCtx, created)
 	if mapCtx.Err() != nil {
