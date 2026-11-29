@@ -292,9 +292,6 @@ spec:
                       type: string
                     type: array
                 type: object
-              location:
-                description: The location of this resource.
-                type: string
               multiColumnDataTypeChange:
                 description: Optional. Rule to specify how multiple columns should
                   be converted to a different data type.
@@ -398,8 +395,9 @@ spec:
                       NO_TRANSFORMATION
                     type: string
                 type: object
-              projectRef:
-                description: The project that this resource belongs to.
+              parentRef:
+                description: The DatabaseMigrationConversionWorkspace this DataMigrationMappingRule
+                  is created under.
                 oneOf:
                 - not:
                     required:
@@ -416,20 +414,21 @@ spec:
                   - external
                 properties:
                   external:
-                    description: The `projectID` field of a project, when not managed
-                      by Config Connector.
-                    type: string
-                  kind:
-                    description: The kind of the Project resource; optional but must
-                      be `Project` if provided.
+                    description: A reference to an externally managed DatabaseMigrationConversionWorkspace
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/conversionWorkspaces/{{conversionWorkspaceID}}".
                     type: string
                   name:
-                    description: The `name` field of a `Project` resource.
+                    description: The name of a DatabaseMigrationConversionWorkspace
+                      resource.
                     type: string
                   namespace:
-                    description: The `namespace` field of a `Project` resource.
+                    description: The namespace of a DatabaseMigrationConversionWorkspace
+                      resource.
                     type: string
                 type: object
+                x-kubernetes-validations:
+                - message: parentRef is immutable
+                  rule: self == oldSelf
               resourceID:
                 description: The DataMigrationMappingRule name. If not given, the
                   metadata.name will be used.
@@ -557,8 +556,7 @@ spec:
                 type: string
             required:
             - filter
-            - location
-            - projectRef
+            - parentRef
             - ruleOrder
             - ruleScope
             type: object

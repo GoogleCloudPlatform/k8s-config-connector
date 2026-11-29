@@ -17,3 +17,13 @@
 - **Problem**: The proto service for `datamigration` is actually `google.cloud.clouddms.v1`. Specifying `google.cloud.datamigration.v1` in `generate-types` results in a message not found error.
 - **Solution**: Set the `--service` flag to `google.cloud.clouddms.v1` while configuring `--api-version` to `datamigration.cnrm.cloud.google.com/v1alpha1`. This correctly pulls the `PrivateConnection` proto and compiles everything under the correct API group directory `apis/datamigration/v1alpha1/`.
 - **Impact**: Helps next agents realize that DMS / Data Migration Service maps internally to `clouddms` protos in GCP googleapis.
+
+### [2026-11-29] DataMigrationMappingRule Judgement Queue Triage and ParentRef
+- **Context**: Triaging judgement queue and finalizing KRM types, identity, and references for `DataMigrationMappingRule`.
+- **Details**: `DataMigrationMappingRule` is a child resource of `DatabaseMigrationConversionWorkspace` (proto pattern `projects/{project}/locations/{location}/conversionWorkspaces/{conversion_workspace}/mappingRules/{mapping_rule}`).
+- **Resolution**:
+  - Generated `DatabaseMigrationConversionWorkspaceRef` by adding `--resource DatabaseMigrationConversionWorkspace:ConversionWorkspace` to `generate-identity` in `apis/datamigration/generate.sh`.
+  - Modeled `spec.parentRef` on `DataMigrationMappingRule` as an immutable `*DatabaseMigrationConversionWorkspaceRef` and removed `projectRef` and `location`.
+  - Retained `DataMigrationMappingRule:MappingRule` under `--prepopulate-resource` in `generate.sh` to preserve `EmitRequired` and `+required` OpenAPI validations on nested structs.
+  - Triaged all `DataMigrationMappingRule` entries in `apis/datamigration/judgement_queue.yaml`: resolved parent/location/identity-root entries to `edited`, kept `state` as user-configurable desired state (`accepted`), and deferred well-known proto types (`Empty`).
+
