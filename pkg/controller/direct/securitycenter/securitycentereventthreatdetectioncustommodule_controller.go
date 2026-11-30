@@ -68,6 +68,10 @@ func (m *modelEventThreatDetectionCustomModule) AdapterForObject(ctx context.Con
 	}
 	id := i.(*krm.SecuritycenterEventThreatDetectionCustomModuleIdentity)
 
+	if err := common.NormalizeGreenfieldReferences(ctx, reader, obj, nil); err != nil {
+		return nil, fmt.Errorf("normalizing references: %w", err)
+	}
+
 	// Get securitycenter GCP client
 	gcpClient, err := m.client(ctx)
 	if err != nil {

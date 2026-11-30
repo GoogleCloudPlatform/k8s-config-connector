@@ -29,13 +29,13 @@ import (
 
 func TestSecuritycenterEventThreatDetectionCustomModuleIdentity_Conformance(t *testing.T) {
 	identity.AssertConformance(t, identity.ConformanceCase[SecuritycenterEventThreatDetectionCustomModuleIdentity]{
-		SampleExternal:        "organizations/123456789/eventThreatDetectionSettings/customModules/my-module",
+		SampleExternal:        "projects/my-project/eventThreatDetectionSettings/customModules/my-module",
 		WantHost:              "securitycenter.googleapis.com",
-		WantParent:            "organizations/123456789/eventThreatDetectionSettings",
+		WantParent:            "projects/my-project/eventThreatDetectionSettings",
 		ExpectServerGenerated: true,
 		WantIdentity: &SecuritycenterEventThreatDetectionCustomModuleIdentity{
-			Organization: "123456789",
-			Module:       "my-module",
+			Project: "my-project",
+			Module:  "my-module",
 		},
 		Ref: &SecuritycenterEventThreatDetectionCustomModuleRef{},
 	})

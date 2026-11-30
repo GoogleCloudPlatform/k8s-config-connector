@@ -31,9 +31,19 @@ var SecuritycenterEventThreatDetectionCustomModuleGVK = GroupVersion.WithKind("S
 // SecuritycenterEventThreatDetectionCustomModuleSpec defines the desired state of SecuritycenterEventThreatDetectionCustomModule
 // +kcc:spec:proto=google.cloud.securitycenter.v1.EventThreatDetectionCustomModule
 // +kcc:required-from-proto
+// +kubebuilder:validation:XValidation:rule="(has(self.projectRef) ? 1 : 0) + (has(self.folderRef) ? 1 : 0) + (has(self.organizationRef) ? 1 : 0) == 1",message="Exactly one of projectRef, folderRef, or organizationRef must be specified."
 type SecuritycenterEventThreatDetectionCustomModuleSpec struct {
+	// The project that this resource belongs to.
+	// +optional
+	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef,omitempty"`
+
+	// The folder that this resource belongs to.
+	// +optional
+	FolderRef *refsv1beta1.FolderRef `json:"folderRef,omitempty"`
+
 	// The organization that this resource belongs to.
-	OrganizationRef *refsv1beta1.OrganizationRef `json:"organizationRef"`
+	// +optional
+	OrganizationRef *refsv1beta1.OrganizationRef `json:"organizationRef,omitempty"`
 
 	// The SecuritycenterEventThreatDetectionCustomModule name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
