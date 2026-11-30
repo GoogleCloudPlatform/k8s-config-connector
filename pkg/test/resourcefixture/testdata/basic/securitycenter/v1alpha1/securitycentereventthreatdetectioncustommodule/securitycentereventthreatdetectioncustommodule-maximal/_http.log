@@ -1,0 +1,202 @@
+# Phase: CREATE
+POST https://securitycenter.googleapis.com/v1/projects/${projectId}/eventThreatDetectionSettings/customModules?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: parent=projects%2F${projectId}%2FeventThreatDetectionSettings
+
+{
+  "config": {
+    "ips": [
+      "1.2.3.4",
+      "5.6.7.8"
+    ],
+    "metadata": {
+      "description": "My custom configurable bad IP module",
+      "severity": "MEDIUM"
+    }
+  },
+  "description": "A custom module for Event Threat Detection",
+  "displayName": "Maximal Event Threat Detection Custom Module",
+  "enablementState": 1,
+  "type": "CONFIGURABLE_BAD_IP"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "cloudProvider": 1,
+  "config": {
+    "ips": [
+      "1.2.3.4",
+      "5.6.7.8"
+    ],
+    "metadata": {
+      "description": "My custom configurable bad IP module",
+      "severity": "MEDIUM"
+    }
+  },
+  "description": "A custom module for Event Threat Detection",
+  "displayName": "Maximal Event Threat Detection Custom Module",
+  "enablementState": 1,
+  "lastEditor": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+  "name": "projects/${projectNumber}/eventThreatDetectionSettings/customModules/4566789448691985895",
+  "type": "CONFIGURABLE_BAD_IP",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+# Phase: UPDATE
+GET https://securitycenter.googleapis.com/v1/projects/${projectId}/eventThreatDetectionSettings/customModules/4566789448691985895?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2FeventThreatDetectionSettings%2FcustomModules%2F4566789448691985895
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "cloudProvider": 1,
+  "config": {
+    "ips": [
+      "1.2.3.4",
+      "5.6.7.8"
+    ],
+    "metadata": {
+      "description": "My custom configurable bad IP module",
+      "severity": "MEDIUM"
+    }
+  },
+  "description": "A custom module for Event Threat Detection",
+  "displayName": "Maximal Event Threat Detection Custom Module",
+  "enablementState": 1,
+  "lastEditor": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+  "name": "projects/${projectNumber}/eventThreatDetectionSettings/customModules/4566789448691985895",
+  "type": "CONFIGURABLE_BAD_IP",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+PATCH https://securitycenter.googleapis.com/v1/projects/${projectId}/eventThreatDetectionSettings/customModules/4566789448691985895?%24alt=json%3Benum-encoding%3Dint&updateMask=config%2Cdescription%2CdisplayName
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: event_threat_detection_custom_module.name=projects%2F${projectId}%2FeventThreatDetectionSettings%2FcustomModules%2F4566789448691985895
+
+{
+  "config": {
+    "ips": [
+      "1.2.3.4"
+    ],
+    "metadata": {
+      "description": "My updated custom configurable bad IP module",
+      "severity": "HIGH"
+    }
+  },
+  "description": "An updated custom module for Event Threat Detection",
+  "displayName": "Updated Maximal Event Threat Detection Custom Module",
+  "enablementState": 1,
+  "name": "projects/${projectId}/eventThreatDetectionSettings/customModules/4566789448691985895",
+  "type": "CONFIGURABLE_BAD_IP"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "cloudProvider": 1,
+  "config": {
+    "ips": [
+      "1.2.3.4"
+    ],
+    "metadata": {
+      "description": "My updated custom configurable bad IP module",
+      "severity": "HIGH"
+    }
+  },
+  "description": "An updated custom module for Event Threat Detection",
+  "displayName": "Updated Maximal Event Threat Detection Custom Module",
+  "lastEditor": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+  "name": "projects/${projectNumber}/eventThreatDetectionSettings/customModules/4566789448691985895",
+  "type": "CONFIGURABLE_BAD_IP",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+# Phase: DELETE
+GET https://securitycenter.googleapis.com/v1/projects/${projectId}/eventThreatDetectionSettings/customModules/4566789448691985895?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2FeventThreatDetectionSettings%2FcustomModules%2F4566789448691985895
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "cloudProvider": 1,
+  "config": {
+    "ips": [
+      "1.2.3.4"
+    ],
+    "metadata": {
+      "description": "My updated custom configurable bad IP module",
+      "severity": "HIGH"
+    }
+  },
+  "description": "An updated custom module for Event Threat Detection",
+  "displayName": "Updated Maximal Event Threat Detection Custom Module",
+  "enablementState": 1,
+  "lastEditor": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+  "name": "projects/${projectNumber}/eventThreatDetectionSettings/customModules/4566789448691985895",
+  "type": "CONFIGURABLE_BAD_IP",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+DELETE https://securitycenter.googleapis.com/v1/projects/${projectId}/eventThreatDetectionSettings/customModules/4566789448691985895?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2FeventThreatDetectionSettings%2FcustomModules%2F4566789448691985895
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}
