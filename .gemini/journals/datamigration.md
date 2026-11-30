@@ -35,4 +35,14 @@
   - `DatabaseMigrationConversionWorkspace` is used as a dependency in `dependencies.yaml` under `us-central1`.
   - In `AdapterForObject`, ensured `common.NormalizeGreenfieldReferences` is called.
 
+### [2026-11-30] DataMigrationMappingRule MockGCP and Alignment
+- **Context**: Phase 3 implementation of MockGCP and alignment for `DataMigrationMappingRule` (`datamigration.cnrm.cloud.google.com/v1alpha1`).
+- **GCP Service Behavior in MockGCP**:
+  - `MappingRule` responses omit the `name` field in GCP responses; mock sets `Name = ""` on returned messages to match.
+  - `CreateMappingRule` generates `revisionCreateTime` and `revisionId`, normalized respectively to placeholder timestamp and `revision-id-placeholder`.
+  - Creating a mapping rule sets `hasUncommittedChanges: true` and updates `has_rules` on the parent `ConversionWorkspace`.
+  - Real GCP `DeleteMappingRule` returns `codes.NotFound` with message `com.google.apps.framework.request.CanonicalCodeException: MappingRule (<name>) does not exist Code: NOT_FOUND`; MockGCP deletes the stored object and returns the same canonical error to align with real GCP behavior.
+  - Registered `DataMigrationMappingRule` in `config/tests/samples/create/harness.go`.
+
+
 

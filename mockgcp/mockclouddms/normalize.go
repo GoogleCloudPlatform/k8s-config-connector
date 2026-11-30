@@ -27,6 +27,10 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	replacements.ReplacePath(".response.createTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".response.updateTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".response.latestCommitTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".revisionCreateTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".response.revisionCreateTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".revisionId", "revision-id-placeholder")
+	replacements.ReplacePath(".response.revisionId", "revision-id-placeholder")
 }
 
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {
