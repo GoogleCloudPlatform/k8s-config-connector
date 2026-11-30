@@ -21,7 +21,6 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"reflect"
-	"strings"
 	"testing"
 
 	"google.golang.org/grpc"
@@ -106,6 +105,7 @@ func TestHostLocationValidation(t *testing.T) {
 		path       string
 		wantStatus int
 		wantError  bool
+		wantMsg    string
 	}{
 		{
 			name:       "valid global request to discoveryengine.googleapis.com",
@@ -127,6 +127,7 @@ func TestHostLocationValidation(t *testing.T) {
 			path:       "/v1beta/projects/p1/locations/us/sampleQuerySets/s1",
 			wantStatus: http.StatusBadRequest,
 			wantError:  true,
+			wantMsg:    `Incorrect API endpoint used. The current endpoint can only serve traffic from "global" region, but got "us" region from the API request. Please use "https://discoveryengine.us.rep.googleapis.com" endpoint to send your API request.`,
 		},
 		{
 			name:       "mismatched global request to discoveryengine.us.rep.googleapis.com returns 400",
@@ -134,6 +135,7 @@ func TestHostLocationValidation(t *testing.T) {
 			path:       "/v1beta/projects/p1/locations/global/sampleQuerySets/s1",
 			wantStatus: http.StatusBadRequest,
 			wantError:  true,
+			wantMsg:    `Incorrect API endpoint used. The current endpoint can only serve traffic from "us" region, but got "global" region from the API request. Please use "https://discoveryengine.googleapis.com" endpoint to send your API request.`,
 		},
 	}
 
@@ -166,8 +168,8 @@ func TestHostLocationValidation(t *testing.T) {
 				if body.Error.Status != "INVALID_ARGUMENT" {
 					t.Errorf("error.status = %q, want INVALID_ARGUMENT", body.Error.Status)
 				}
-				if !strings.Contains(body.Error.Message, "Incorrect API endpoint used") {
-					t.Errorf("expected error message to contain 'Incorrect API endpoint used', got: %s", body.Error.Message)
+				if tc.wantMsg != "" && body.Error.Message != tc.wantMsg {
+					t.Errorf("error.message = %q, want %q", body.Error.Message, tc.wantMsg)
 				}
 			}
 		})

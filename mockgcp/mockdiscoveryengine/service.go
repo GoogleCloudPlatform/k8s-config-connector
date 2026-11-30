@@ -106,8 +106,6 @@ func (h *hostLocationValidationHandler) ServeHTTP(w http.ResponseWriter, r *http
 			expectedLoc = "global"
 		} else if strings.HasPrefix(host, "discoveryengine.") && strings.HasSuffix(host, ".rep.googleapis.com") {
 			expectedLoc = strings.TrimSuffix(strings.TrimPrefix(host, "discoveryengine."), ".rep.googleapis.com")
-		} else if strings.HasSuffix(host, "-discoveryengine.googleapis.com") {
-			expectedLoc = strings.TrimSuffix(host, "-discoveryengine.googleapis.com")
 		}
 
 		if expectedLoc != "" && reqLoc != expectedLoc {
@@ -115,7 +113,7 @@ func (h *hostLocationValidationHandler) ServeHTTP(w http.ResponseWriter, r *http
 			if reqLoc == "global" {
 				correctEndpoint = "https://discoveryengine.googleapis.com"
 			} else {
-				correctEndpoint = fmt.Sprintf("https://%s-discoveryengine.googleapis.com", reqLoc)
+				correctEndpoint = fmt.Sprintf("https://discoveryengine.%s.rep.googleapis.com", reqLoc)
 			}
 			msg := fmt.Sprintf("Incorrect API endpoint used. The current endpoint can only serve traffic from %q region, but got %q region from the API request. Please use %q endpoint to send your API request.", expectedLoc, reqLoc, correctEndpoint)
 			w.Header().Set("Content-Type", "application/json; charset=UTF-8")

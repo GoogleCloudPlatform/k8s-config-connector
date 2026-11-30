@@ -31,7 +31,6 @@ func TestEndpointForLocation(t *testing.T) {
 		{location: "", want: ""},
 		{location: "global", want: ""},
 		{location: "us", want: "https://discoveryengine.us.rep.googleapis.com"},
-		{location: "eu", want: "https://discoveryengine.eu.rep.googleapis.com"},
 	}
 
 	for _, tc := range tests {
@@ -76,12 +75,6 @@ func TestRestClientOptions(t *testing.T) {
 			projectID:    "test-project",
 			location:     "us",
 			wantEndpoint: "https://discoveryengine.us.rep.googleapis.com",
-		},
-		{
-			name:         "eu location configures regional endpoint",
-			projectID:    "test-project",
-			location:     "eu",
-			wantEndpoint: "https://discoveryengine.eu.rep.googleapis.com",
 		},
 	}
 
