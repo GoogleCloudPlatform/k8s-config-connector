@@ -15,3 +15,13 @@
   - The resource ID is server-generated: `CreateSecurityHealthAnalyticsCustomModuleRequest` does not accept a custom module ID parameter, and `name` is marked `IDENTIFIER`. The identity correctly implements `identity.ServerGeneratedIdentity`.
   - The REST documentation URL was updated to `https://cloud.google.com/security-command-center/docs/reference/security-center-management/rest/v1/organizations.locations.securityHealthAnalyticsCustomModules`.
 
+### [2026-11-30] SecurityCenterManagementSecurityHealthAnalyticsCustomModule Controller, Fuzzer, and E2E Fixtures
+- **Context**: Implementing Greenfield Step 2 direct controller, round-trip fuzzer, and minimal/maximal E2E fixtures for `SecurityCenterManagementSecurityHealthAnalyticsCustomModule`.
+- **Learnings & Decisions**:
+  - `UpdateSecurityHealthAnalyticsCustomModuleRequest` only supports `custom_config` and `enablement_state` in `updateMask`; `displayName` is immutable and must not be mutated in `update.yaml`.
+  - Added `common.NormalizeGreenfieldReferences` in `AdapterForObject` and mapped `OrganizationRef` and `Location` in `Export`.
+  - Round-trip fuzzer verified via `FOCUS=SecurityCenterManagementSecurityHealthAnalyticsCustomModule go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers`.
+  - Minimal and maximal E2E fixtures created under `pkg/test/resourcefixture/testdata/basic/securitycentermanagement/v1alpha1/securitycentermanagementsecurityhealthanalyticscustommodule/`, exercising all CRD spec fields and clearing missing field exceptions from `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+  - Real GCP recording against `organizations/${TEST_ORG_ID}` is blocked due to missing organization-level IAM permissions (`securitycentermanagement.securityHealthAnalyticsCustomModules.create`) on the test runner service account, which will be emulated and aligned via MockGCP in Step 3.
+
+
