@@ -16,3 +16,14 @@
 - **Solution**: Added optional `ProjectRef`, `FolderRef`, and `OrganizationRef` with a CEL validation rule requiring exactly one parent. Ran `generate.sh` which deterministically produced multi-parent `IdentityV2` and `ServerGeneratedIdentity` implementation, triaged all judgement queue entries, added unit tests, and integrated `NormalizeGreenfieldReferences` in the controller.
 - **Impact**: When a resource can be scoped to organization, folder, or project levels, modeling all three roots on Spec allows `controllerbuilder generate-identity` to generate complete multi-parent identity resolution out of the box.
 
+### [2026-11-30] SecuritycenterEventThreatDetectionCustomModule E2E Recording & API Quirks
+- **Context**: Implementing direct controller, E2E fixtures, and fuzzer in Greenfield Step 2.
+- **Problem**:
+  1. The v1 Security Center API returns an unvendored field `cloudProvider` in the response JSON, causing V7 protobuf schema verification to fail in `httplogreport`.
+  2. The upstream v1 Security Center API (`securitycenter.googleapis.com/v1`) returns a `500 Internal Server Error` ("Internal error encountered.") when `enablementState` is included in the `updateMask` during PATCH requests on custom modules.
+- **Solution**:
+  1. Added `google.cloud.securitycenter.v1.EventThreatDetectionCustomModule` to `unmarshalDynamicJSON`'s `discardUnknown` list in `pkg/test/httplogreport/validator/protovalidate.go`.
+  2. Kept `enablementState: ENABLED` in `update.yaml` to avoid triggering the upstream API crash while exercising in-place updates for `displayName`, `description`, and `config` (`ips`, `metadata.severity`, `metadata.description`).
+- **Impact**: Documented real GCP API quirks for Security Center ETD custom modules.
+
+
