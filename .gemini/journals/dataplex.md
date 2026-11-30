@@ -233,6 +233,37 @@
   7. Updated `alpha-missingfields.txt` and verified all tests and presubmits pass.
 - **Impact**: Conforms to Greenfield Step 1b standards, passes all conformance, apichecks, and round-trip fuzz tests.
 
+### [2026-11-29] Implement Greenfield DataplexEntryLink Direct Controller, Fixtures, and Fuzzer
+- **Context**: Greenfield Step 2 implementation for `DataplexEntryLink` (direct controller, E2E fixtures, and fuzzer) under issue #16752.
+- **Problem**:
+  1. `DataplexEntryLink` references two `DataplexEntry` resources in `entryReferences`. System entry link types like `projects/dataplex-types/locations/global/entryLinkTypes/related` require `type: UNSPECIFIED`, whereas directed types like `reference` require `type: SOURCE` and `type: TARGET`. In addition, GCP converts `projects/dataplex-types/...` to `projects/655216118709/...` and entry reference names to use project numbers (`projects/<project-number>/...`), which caused diff detection on re-reconciliation without normalization.
+  2. All fields on `DataplexEntryLinkSpec` (excluding optional Dataplex-owned aspects) are immutable in GCP.
+  3. Multi-tier dependencies in `dependencies.yaml`: `DataplexEntry` references `DataplexEntryType` and `DataplexEntryGroup`. `EntryTypeRef.Normalize` and `EntryGroupRef.Normalize` previously used fallback from `spec`, resolving prematurely before the LRO in GCP completed and leading to 403 Forbidden errors.
+- **Solution**:
+  1. Integrated `ProjectMapper.ReplaceProjectNumberWithIDInLink` and system project alias normalization in `CompareGreenfieldSpec` inside `dataplexentrylink_controller.go`. Normalized references and set `obj.Spec.ParentRef` in `Export`.
+  2. Aligned `EntryTypeRef.Normalize` and `EntryGroupRef.Normalize` to use standard `refs.Normalize`, returning `ReferenceNotReadyError` until `status.externalRef` is populated.
+  3. Created `dataplexentrylink-minimal` (using `related` with `UNSPECIFIED`) and `dataplexentrylink-maximal` (using `reference` with `SOURCE`/`TARGET`). Omitted `update.yaml` as all spec fields are immutable.
+  4. Recorded authentic golden HTTP logs and objects against real GCP (`cnrm-barni-4`) using `hack/record-gcp`, passing all 7/7 HTTP lifecycle checks.
+  5. Verified focused fuzzer roundtrip tests (`FOCUS=DataplexEntryLink go test ./pkg/fuzztesting/fuzztests -run TestFocusedMappers`).
+- **Impact**: Complete direct controller and authentic E2E test coverage for DataplexEntryLink. Robust multi-tier dependency resolution across Dataplex catalog resources.
+
+### [2026-11-30] Implement Greenfield DataplexEntryLink MockGCP and Golden Log Alignment
+- **Context**: Greenfield Step 3 implementation for `DataplexEntryLink` (`dataplex.cnrm.cloud.google.com/v1alpha1`) under issue #16788.
+- **Problem**:
+  1. `DataplexEntryLink` was not yet supported in MockGCP or registered in `config/tests/samples/create/harness.go`.
+  2. In GCP Dataplex API, `CatalogService` handles `EntryLink` synchronously (no LRO), returning the deleted object on `DeleteEntryLink`.
+  3. When creating an `EntryLink`, GCP returns `entryLinkType` and `entryReferences[].name` as provided in the request payload, but on subsequent `GetEntryLink` and `DeleteEntryLink` calls, GCP formats `projects/dataplex-types/` to `projects/655216118709/` and resolves project IDs in `entryReferences[].name` to project numbers (`projects/<project-number>/...`).
+- **Solution**:
+  1. Added `DataplexEntryLink` to supported GroupKinds in `config/tests/samples/create/harness.go`.
+  2. Implemented `CreateEntryLink`, `GetEntryLink`, `UpdateEntryLink`, and `DeleteEntryLink` in `mockgcp/mockdataplex/entrylink.go`.
+  3. Updated `formatProjectNumberInLink` in `mockgcp/mockdataplex/entry.go` to map system project alias `dataplex-types` to project number `655216118709`.
+  4. Formatted `entryLinkType` and `entryReferences[].name` using `s.formatProjectNumberInLink` in `GetEntryLink`, `UpdateEntryLink`, and `DeleteEntryLink`.
+  5. Verified mock execution via `hack/compare-mock "fixtures/dataplexentrylink"`, achieving 100% golden log alignment with zero body discrepancies for both `dataplexentrylink-minimal` and `dataplexentrylink-maximal`.
+  6. Verified `TestGoldenLogAlignment` and full fixtures test suite `./dev/ci/presubmits/tests-e2e-fixtures-suite dataplex`.
+- **Impact**: Fully functional MockGCP support and golden test alignment for DataplexEntryLink.
+
+
+
 
 
 

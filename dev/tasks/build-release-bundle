@@ -172,7 +172,6 @@ BLOCKED_KINDS=(
     "DataplexDataAttributeBinding"
     "DataplexDataTaxonomy"
     "DataplexEncryptionConfig"
-    "DataplexEntryLink"
     "DataplexEnvironment"
     "DesignCenterShare"
     "DevConnectConnection"
