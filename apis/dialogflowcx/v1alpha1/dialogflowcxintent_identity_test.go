@@ -201,6 +201,23 @@ func TestDialogflowCXIntent_GetIdentity(t *testing.T) {
 			},
 		},
 		{
+			name: "spec without resourceID, resolved from short status.name (e.g. Terraform provider)",
+			obj: &DialogflowCXIntent{
+				Spec: DialogflowCXIntentSpec{
+					Parent: common.LazyPtr("projects/my-project/locations/us-central1/agents/my-agent"),
+				},
+				Status: DialogflowCXIntentStatus{
+					Name: common.LazyPtr("server-id-short"),
+				},
+			},
+			want: &DialogflowCXIntentIdentity{
+				Project:  "my-project",
+				Location: "us-central1",
+				Agent:    "my-agent",
+				Intent:   "server-id-short",
+			},
+		},
+		{
 			name: "drift detection error when spec resourceID does not match status",
 			obj: &DialogflowCXIntent{
 				Spec: DialogflowCXIntentSpec{
@@ -209,6 +226,19 @@ func TestDialogflowCXIntent_GetIdentity(t *testing.T) {
 				},
 				Status: DialogflowCXIntentStatus{
 					ExternalRef: common.LazyPtr("projects/my-project/locations/us-central1/agents/my-agent/intents/different-id"),
+				},
+			},
+			wantErr: true,
+		},
+		{
+			name: "drift detection error when spec resourceID does not match short status.name",
+			obj: &DialogflowCXIntent{
+				Spec: DialogflowCXIntentSpec{
+					Parent:     common.LazyPtr("projects/my-project/locations/us-central1/agents/my-agent"),
+					ResourceID: common.LazyPtr("spec-id"),
+				},
+				Status: DialogflowCXIntentStatus{
+					Name: common.LazyPtr("different-id"),
 				},
 			},
 			wantErr: true,
@@ -330,6 +360,25 @@ func TestDialogflowCXIntentRef_Normalize(t *testing.T) {
 		},
 	}
 
+	readyObjWithShortName := &DialogflowCXIntent{
+		ObjectMeta: metav1.ObjectMeta{
+			Name:      "ready-short-name",
+			Namespace: "test-ns",
+		},
+		Spec: DialogflowCXIntentSpec{
+			Parent: common.LazyPtr("projects/my-project/locations/us-central1/agents/my-agent"),
+		},
+		Status: DialogflowCXIntentStatus{
+			Conditions: []k8sv1alpha1.Condition{
+				{
+					Type:   "Ready",
+					Status: "True",
+				},
+			},
+			Name: common.LazyPtr("intent-short"),
+		},
+	}
+
 	readyObjWithSpecOnly := &DialogflowCXIntent{
 		ObjectMeta: metav1.ObjectMeta{
 			Name:      "ready-spec",
@@ -369,7 +418,7 @@ func TestDialogflowCXIntentRef_Normalize(t *testing.T) {
 
 	fakeClient := fake.NewClientBuilder().
 		WithScheme(scheme).
-		WithObjects(readyObjWithExternalRef, readyObjWithName, readyObjWithSpecOnly, notReadyObj).
+		WithObjects(readyObjWithExternalRef, readyObjWithName, readyObjWithShortName, readyObjWithSpecOnly, notReadyObj).
 		Build()
 
 	tests := []struct {
@@ -415,6 +464,16 @@ func TestDialogflowCXIntentRef_Normalize(t *testing.T) {
 			defaultNamespace: "test-ns",
 			wantErr:          false,
 			wantExternal:     "projects/my-project/locations/us-central1/agents/my-agent/intents/intent-2",
+		},
+		{
+			name: "by name and namespace when ready with short status.name",
+			ref: &DialogflowCXIntentRef{
+				Name:      "ready-short-name",
+				Namespace: "test-ns",
+			},
+			defaultNamespace: "test-ns",
+			wantErr:          false,
+			wantExternal:     "projects/my-project/locations/us-central1/agents/my-agent/intents/intent-short",
 		},
 		{
 			name: "by name and namespace when ready with spec fallback",
