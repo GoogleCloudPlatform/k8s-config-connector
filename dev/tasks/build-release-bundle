@@ -185,7 +185,6 @@ BLOCKED_KINDS=(
     "DiscoveryEngineAssistant"
     "DiscoveryEngineCMEKConfig"
     "DiscoveryEngineIdentityMappingStore"
-    "DLPConnection"
     "DLPContentPolicy"
     "DLPDiscoveryConfig"
     "EdgeNetworkInterconnectAttachment"
