@@ -61,15 +61,9 @@ spec:
           spec:
             description: DesignCenterShareSpec defines the desired state of DesignCenterShare
             properties:
-              destinationSpace:
+              destinationSpaceRef:
                 description: Required. The space resource path to which the catalog
                   is shared. Format is `projects/$project/locations/$location/spaces/$space`
-                type: string
-              location:
-                description: The location of this resource.
-                type: string
-              projectRef:
-                description: The project that this resource belongs to.
                 oneOf:
                 - not:
                     required:
@@ -86,28 +80,55 @@ spec:
                   - external
                 properties:
                   external:
-                    description: The `projectID` field of a project, when not managed
-                      by Config Connector.
-                    type: string
-                  kind:
-                    description: The kind of the Project resource; optional but must
-                      be `Project` if provided.
+                    description: A reference to an externally managed DesignCenterSpace
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/spaces/{{spaceID}}".
                     type: string
                   name:
-                    description: The `name` field of a `Project` resource.
+                    description: The name of a DesignCenterSpace resource.
                     type: string
                   namespace:
-                    description: The `namespace` field of a `Project` resource.
+                    description: The namespace of a DesignCenterSpace resource.
                     type: string
                 type: object
+              parentRef:
+                description: The DesignCenterCatalog this DesignCenterShare is created
+                  under.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: A reference to an externally managed DesignCenterCatalog
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/spaces/{{spaceID}}/catalogs/{{catalogID}}".
+                    type: string
+                  name:
+                    description: The name of a DesignCenterCatalog resource.
+                    type: string
+                  namespace:
+                    description: The namespace of a DesignCenterCatalog resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: parentRef is immutable
+                  rule: self == oldSelf
               resourceID:
                 description: The DesignCenterShare name. If not given, the metadata.name
                   will be used.
                 type: string
             required:
-            - destinationSpace
-            - location
-            - projectRef
+            - destinationSpaceRef
+            - parentRef
             type: object
           status:
             description: DesignCenterShareStatus defines the config connector machine

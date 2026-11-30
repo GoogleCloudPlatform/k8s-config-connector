@@ -1503,7 +1503,9 @@ func DesignCenterShareSpec_FromProto(mapCtx *direct.MapContext, in *pb.Share) *k
 	}
 	out := &krm.DesignCenterShareSpec{}
 	// MISSING: Name
-	out.DestinationSpace = direct.LazyPtr(in.GetDestinationSpace())
+	if in.GetDestinationSpace() != "" {
+		out.DestinationSpaceRef = &krm.DesignCenterSpaceRef{External: in.GetDestinationSpace()}
+	}
 	return out
 }
 
@@ -1513,7 +1515,9 @@ func DesignCenterShareSpec_ToProto(mapCtx *direct.MapContext, in *krm.DesignCent
 	}
 	out := &pb.Share{}
 	// MISSING: Name
-	out.DestinationSpace = direct.ValueOf(in.DestinationSpace)
+	if in.DestinationSpaceRef != nil {
+		out.DestinationSpace = in.DestinationSpaceRef.External
+	}
 	return out
 }
 

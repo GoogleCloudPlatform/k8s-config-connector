@@ -14,15 +14,12 @@
 
 // API sources for DesignCenterShare, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/547f8fdb4b91dbac70d540b3757520f0608ae356/google/cloud/designcenter/v1/sharing.proto
-// +kcc:guess=source-link reason=verify-service-docs-link
-// +kcc:source:service-docs=
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=
+// +kcc:source:service-docs=https://cloud.google.com/application-design-center/docs
+// +kcc:source:resource-docs=https://cloud.google.com/application-design-center/docs/reference/rest/v1/projects.locations.spaces.catalogs.shares
 
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -33,23 +30,19 @@ var DesignCenterShareGVK = GroupVersion.WithKind("DesignCenterShare")
 // +kcc:spec:proto=google.cloud.designcenter.v1.Share
 // +kcc:required-from-proto
 type DesignCenterShareSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
-
-	// A reference to the projects/{project}/locations/{location}/spaces/{space}/catalogs/{catalog} this resource belongs to.
-	// +kcc:guess
-	// CatalogRef *DesignCenterCatalogRef `json:"catalogRef,omitempty"`
+	// The DesignCenterCatalog this DesignCenterShare is created under.
+	// +required
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="parentRef is immutable"
+	ParentRef *DesignCenterCatalogRef `json:"parentRef"`
 
 	// The DesignCenterShare name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
+
 	// Required. The space resource path to which the catalog is shared.
 	//  Format is `projects/$project/locations/$location/spaces/$space`
 	// +kcc:proto:field=google.cloud.designcenter.v1.Share.destination_space
 	// +required
-	DestinationSpace *string `json:"destinationSpace,omitempty"`
+	DestinationSpaceRef *DesignCenterSpaceRef `json:"destinationSpaceRef"`
 }
 
 // DesignCenterShareStatus defines the config connector machine state of DesignCenterShare
