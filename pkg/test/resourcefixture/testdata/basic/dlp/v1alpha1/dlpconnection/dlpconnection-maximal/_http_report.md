@@ -4,7 +4,7 @@
 - **Resource Name:** `dlpconnection-maximal-${uniqueId}`
 - **Source Log:** `_http.log` (12 total HTTP entries, 5 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:eacdd940d9747e9e`
+- **Integrity Hash:** `sha256:45cf0c084ab0555e`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

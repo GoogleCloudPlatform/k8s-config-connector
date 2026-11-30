@@ -26,7 +26,7 @@ status:
     reason: UpToDate
     status: "True"
     type: Ready
-  externalRef: projects/${projectId}/locations/us-central1/connections/csql-7bc21634b0986ff4
+  externalRef: projects/${projectId}/locations/us-central1/connections/${connectionID}
   observedGeneration: 2
   observedState:
-    name: projects/${projectId}/locations/us-central1/connections/csql-7bc21634b0986ff4
+    name: projects/${projectId}/locations/us-central1/connections/${connectionID}

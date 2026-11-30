@@ -4,7 +4,7 @@
 - **Resource Name:** `dlpconnection-minimal-${uniqueId}`
 - **Source Log:** `_http.log` (5 total HTTP entries, 0 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:84e90b80422a8840`
+- **Integrity Hash:** `sha256:9b981bc3b0d47aa1`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

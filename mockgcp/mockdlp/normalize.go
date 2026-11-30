@@ -37,4 +37,31 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 	if !strings.Contains(event.URL(), "dlp.googleapis.com") {
 		return
 	}
+
+	previsitConnection := func(val string) {
+		if strings.Contains(val, "/connections/") {
+			tokens := strings.Split(val, "/")
+			for i := 0; i < len(tokens)-1; i++ {
+				if tokens[i] == "connections" {
+					id := tokens[i+1]
+					if idx := strings.Index(id, "?"); idx != -1 {
+						id = id[:idx]
+					}
+					if strings.HasPrefix(id, "csql-") {
+						replacements.ReplaceStringValue(id, "${connectionID}")
+					}
+				}
+			}
+		}
+	}
+
+	previsitConnection(event.URL())
+
+	event.VisitRequestStringValues(func(path string, value string) {
+		previsitConnection(value)
+	})
+
+	event.VisitResponseStringValues(func(path string, value string) {
+		previsitConnection(value)
+	})
 }

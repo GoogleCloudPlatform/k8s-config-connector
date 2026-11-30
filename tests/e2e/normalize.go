@@ -1245,6 +1245,13 @@ func findLinksInKRMObject(t *testing.T, replacement *Replacements, u *unstructur
 				replacement.PathIDs[s] = "${keyID}"
 			}
 		case ".status.externalRef":
+			if u.GetKind() == "DLPConnection" {
+				parts := strings.Split(s, "/")
+				if len(parts) > 0 {
+					connectionID := parts[len(parts)-1]
+					replacement.PathIDs[connectionID] = "${connectionID}"
+				}
+			}
 			if u.GetKind() == "CCInsightsView" {
 				parts := strings.Split(s, "/")
 				if len(parts) > 0 {
