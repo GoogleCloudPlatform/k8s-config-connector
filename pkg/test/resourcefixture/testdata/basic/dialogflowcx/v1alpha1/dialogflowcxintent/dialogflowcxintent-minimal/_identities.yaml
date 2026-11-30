@@ -1,6 +1,4 @@
 - caisURL: unknown
-  error: format of DialogflowCXIntent external="e4140dec-4a1e-4e24-9cee-07ab0d759c28"
-    was not known (use projects/{project}/locations/{location}/agents/{agent}/intents/{intent})
   group: dialogflowcx.cnrm.cloud.google.com
   kind: DialogflowCXIntent
   name: dialogflowcxintent-minimal-${uniqueId}
