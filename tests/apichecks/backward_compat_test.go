@@ -16,13 +16,13 @@ package lint
 
 import (
 	"bytes"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"maps"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -92,7 +92,7 @@ func checkCRDFileBackwardCompatibility(repoRoot, baseRev, relCRDPath string) str
 	newBytes, err := os.ReadFile(filepath.Join(repoRoot, relCRDPath))
 	if err != nil {
 		if os.IsNotExist(err) {
-			if isKindDeprecated(repoRoot, kind) {
+			if isKindBlockedAtRef(repoRoot, baseRev, kind) {
 				return ""
 			}
 			return fmt.Sprintf("%s (%s.%s): CRD file was deleted for a triaged or pre-existing resource", relCRDPath, kind, group)
@@ -776,13 +776,23 @@ spec:
 		untriagedCRDPath   = "config/crds/resources/untriaged.yaml"
 		triagedCRDPath     = "config/crds/resources/triaged.yaml"
 		preexistingCRDPath = "config/crds/resources/preexisting.yaml"
+		blockedCRDPath     = "config/crds/resources/blocked.yaml"
+		releasedCRDPath    = "config/crds/resources/released.yaml"
 		newCRDPath         = "config/crds/resources/brandnew.yaml"
 		queuePath          = "apis/svc/judgement_queue.yaml"
+		bundleScriptPath   = "dev/tasks/build-release-bundle"
 	)
 
 	writeRepoFile(untriagedCRDPath, crdForKind("SvcUntriaged", "rawNetwork"))
 	writeRepoFile(triagedCRDPath, crdForKind("SvcTriaged", "sharedField"))
 	writeRepoFile(preexistingCRDPath, crdForKind("SvcPreexisting", "sharedField"))
+	writeRepoFile(blockedCRDPath, crdForKind("SvcBlocked", "blockedField"))
+	writeRepoFile(releasedCRDPath, crdForKind("SvcReleased", "releasedField"))
+	writeRepoFile(bundleScriptPath, `#!/usr/bin/env bash
+BLOCKED_KINDS=(
+    "SvcBlocked"
+)
+`)
 	writeRepoFile(queuePath, `entries:
 - kind: SvcTriaged
   group: svc.cnrm.cloud.google.com
@@ -797,11 +807,17 @@ spec:
 	runGit("add", ".")
 	runGit("commit", "-m", "base commit")
 
-	// Simulate a triage PR that resolves SvcUntriaged while mutating all CRDs.
+	// Simulate a triage PR that resolves SvcUntriaged while mutating CRDs and deleting others.
 	writeRepoFile(untriagedCRDPath, crdForKind("SvcUntriaged", "networkRef"))
 	writeRepoFile(triagedCRDPath, crdForKind("SvcTriaged", "renamedField"))
 	writeRepoFile(preexistingCRDPath, crdForKind("SvcPreexisting", "renamedField"))
 	writeRepoFile(newCRDPath, crdForKind("SvcBrandNew", "anyField"))
+	if err := os.Remove(filepath.Join(repo, blockedCRDPath)); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Remove(filepath.Join(repo, releasedCRDPath)); err != nil {
+		t.Fatal(err)
+	}
 	writeRepoFile(queuePath, `entries:
 - kind: SvcTriaged
   group: svc.cnrm.cloud.google.com
@@ -827,6 +843,12 @@ spec:
 	}
 	if got := checkCRDFileBackwardCompatibility(repo, "HEAD", preexistingCRDPath); !strings.Contains(got, "field removed: spec.sharedField") {
 		t.Errorf("pre-existing Kind should reject breaking changes, got: %q", got)
+	}
+	if got := checkCRDFileBackwardCompatibility(repo, "HEAD", blockedCRDPath); got != "" {
+		t.Errorf("deleted CRD for unreleased blocked Kind should be exempt, got: %s", got)
+	}
+	if got := checkCRDFileBackwardCompatibility(repo, "HEAD", releasedCRDPath); !strings.Contains(got, "CRD file was deleted for a triaged or pre-existing resource") {
+		t.Errorf("deleted CRD for released Kind should be rejected, got: %q", got)
 	}
 }
 
@@ -1144,24 +1166,31 @@ type CompletelyUnrelatedName struct {
 	}
 }
 
-func isKindDeprecated(repoRoot, kind string) bool {
-	path := filepath.Join(repoRoot, "hack/tools/greenfield/deprecated_services.json")
-	data, err := os.ReadFile(path)
-	if err != nil {
+func isKindBlockedAtRef(repoRoot, rev, kind string) bool {
+	data, isNew, err := gitShowFile(repoRoot, rev, "dev/tasks/build-release-bundle")
+	if err != nil || isNew {
 		return false
 	}
-	var services []struct {
-		Kinds []string `json:"kinds"`
+	blocked := parseBlockedKinds(string(data))
+	return blocked[kind]
+}
+
+func parseBlockedKinds(content string) map[string]bool {
+	idx := strings.Index(content, "BLOCKED_KINDS=(")
+	if idx == -1 {
+		return nil
 	}
-	if err := json.Unmarshal(data, &services); err != nil {
-		return false
+	sub := content[idx+len("BLOCKED_KINDS=("):]
+	end := strings.Index(sub, ")")
+	if end == -1 {
+		return nil
 	}
-	for _, s := range services {
-		for _, k := range s.Kinds {
-			if k == kind {
-				return true
-			}
-		}
+	body := sub[:end]
+
+	blocked := make(map[string]bool)
+	re := regexp.MustCompile(`"([^"]+)"`)
+	for _, match := range re.FindAllStringSubmatch(body, -1) {
+		blocked[match[1]] = true
 	}
-	return false
+	return blocked
 }

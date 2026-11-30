@@ -22,14 +22,12 @@
 // resource: DataplexTask:Task
 // resource: DataplexEntryGroup:EntryGroup
 // resource: DataplexEntryType:EntryType
-// resource: DataplexDataTaxonomy:DataTaxonomy
 // resource: DataplexAspectType:AspectType
 // resource: DataplexDataScan:DataScan
 // resource: DataplexMetadataJob:MetadataJob
 // resource: DataplexMetadataFeed:MetadataFeed
 // resource: DataplexAsset:Asset
 // resource: DataplexDataAsset:DataAsset
-// resource: DataplexDataAttribute:DataAttribute
 // resource: DataplexEncryptionConfig:EncryptionConfig
 // resource: DataplexEntity:Entity
 // resource: DataplexEntry:Entry
