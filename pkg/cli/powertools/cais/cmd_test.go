@@ -1230,6 +1230,30 @@ func TestGoldenIdentitiesYamlFiles(t *testing.T) {
 				}
 			}
 
+			// Inject status.externalRef for DatabaseMigrationConversionWorkspace to simulate a reconciled workspace in static unit tests.
+			if u.GetKind() == "DatabaseMigrationConversionWorkspace" && u.GroupVersionKind().Group == "datamigration.cnrm.cloud.google.com" {
+				projectID, _, _ := unstructured.NestedString(u.Object, "spec", "projectRef", "external")
+				projectID = strings.TrimPrefix(projectID, "projects/")
+				if projectID == "" {
+					projectID = annotations["cnrm.cloud.google.com/project-id"]
+				}
+				if projectID == "" {
+					projectID = "mock-project"
+				}
+				location, _, _ := unstructured.NestedString(u.Object, "spec", "location")
+				if location == "" {
+					location = "us-central1"
+				}
+				workspaceID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+				if workspaceID == "" {
+					workspaceID = u.GetName()
+				}
+				extRef := fmt.Sprintf("projects/%s/locations/%s/conversionWorkspaces/%s", projectID, location, workspaceID)
+				if err := unstructured.SetNestedField(u.Object, extRef, "status", "externalRef"); err != nil {
+					t.Fatalf("failed to inject status.externalRef for DatabaseMigrationConversionWorkspace %s: %v", u.GetName(), err)
+				}
+			}
+
 			// If the identity is server-generated, and not specified, inject a spec.resourceID value.
 			gk := u.GroupVersionKind().GroupKind()
 			if obj, err := kccscheme.NewObject(gk); err == nil {
@@ -1843,6 +1867,26 @@ func normalizeFixtureKCCObjects(allObjs []*unstructured.Unstructured) []*unstruc
 				extRef := fmt.Sprintf("projects/%s/locations/%s/volumes/%s", projectID, location, volumeID)
 				_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
 			}
+		}
+		if u.GetKind() == "DatabaseMigrationConversionWorkspace" && group == "datamigration.cnrm.cloud.google.com" {
+			projectID, _, _ := unstructured.NestedString(u.Object, "spec", "projectRef", "external")
+			projectID = strings.TrimPrefix(projectID, "projects/")
+			if projectID == "" {
+				projectID = ann["cnrm.cloud.google.com/project-id"]
+			}
+			if projectID == "" {
+				projectID = "mock-project"
+			}
+			location, _, _ := unstructured.NestedString(u.Object, "spec", "location")
+			if location == "" {
+				location = "us-central1"
+			}
+			workspaceID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+			if workspaceID == "" {
+				workspaceID = u.GetName()
+			}
+			extRef := fmt.Sprintf("projects/%s/locations/%s/conversionWorkspaces/%s", projectID, location, workspaceID)
+			_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
 		}
 		kccObjs = append(kccObjs, u)
 	}

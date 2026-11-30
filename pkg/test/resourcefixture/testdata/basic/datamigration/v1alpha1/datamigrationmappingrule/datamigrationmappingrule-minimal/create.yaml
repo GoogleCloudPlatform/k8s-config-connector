@@ -1,0 +1,15 @@
+apiVersion: datamigration.cnrm.cloud.google.com/v1alpha1
+kind: DataMigrationMappingRule
+metadata:
+  name: datamigrationmappingrule-minimal-${uniqueId}
+spec:
+  parentRef:
+    name: datamigrationmappingrule-minimal-dep-${uniqueId}
+  state: ENABLED
+  ruleScope: DATABASE_ENTITY_TYPE_SCHEMA
+  ruleOrder: 1
+  filter:
+    entities:
+      - test_schema
+  singleEntityRename:
+    newName: renamed_schema

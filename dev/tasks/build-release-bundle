@@ -165,7 +165,6 @@ BLOCKED_KINDS=(
     "DataLabelingEvaluationJob"
     "DataLabelingInstruction"
     "DatamigrationConnectionProfile"
-    "DataMigrationMappingRule"
     "DataplexContent"
     "DataplexDataAttribute"
     "DataplexDataAttributeBinding"

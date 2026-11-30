@@ -1,0 +1,381 @@
+# Phase: CREATE
+GRPC /google.cloud.clouddms.v1.DataMigrationService/GetConversionWorkspace
+
+{
+  "name": "projects/${projectId}/locations/us-central1/conversionWorkspaces/datamigrationmappingrule-minimal-dep-${uniqueId}"
+}
+
+error: rpc error: code = NotFound desc = Resource 'projects/${projectId}/locations/us-central1/conversionWorkspaces/datamigrationmappingrule-minimal-dep-${uniqueId}' was not found
+
+{}
+
+---
+
+GRPC /google.cloud.clouddms.v1.DataMigrationService/CreateConversionWorkspace
+
+{
+  "conversionWorkspace": {
+    "destination": {
+      "engine": "POSTGRESQL",
+      "version": "14"
+    },
+    "source": {
+      "engine": "ORACLE",
+      "version": "11"
+    }
+  },
+  "conversionWorkspaceId": "datamigrationmappingrule-minimal-dep-${uniqueId}",
+  "parent": "projects/${projectId}/locations/us-central1"
+}
+
+OK
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.clouddms.v1.OperationMetadata",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-central1/conversionWorkspaces/datamigrationmappingrule-minimal-dep-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
+}
+
+---
+
+GRPC /google.longrunning.Operations/GetOperation
+
+{
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
+}
+
+OK
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.clouddms.v1.OperationMetadata",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-central1/conversionWorkspaces/datamigrationmappingrule-minimal-dep-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.clouddms.v1.ConversionWorkspace",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "destination": {
+      "engine": "POSTGRESQL",
+      "version": "14"
+    },
+    "displayName": "datamigrationmappingrule-minimal-dep-${uniqueId}",
+    "globalSettings": {
+      "has_apply": "false",
+      "has_apply_success": "false",
+      "has_convert": "false",
+      "has_convert_success": "false",
+      "has_dry_run": "false",
+      "has_dry_run_success": "false",
+      "has_ora2pg": "false",
+      "has_ora2pg_success": "false",
+      "has_rules": "ConditionalColumnSetValueRule: 3, ConvertRowIdToColumnRule: 1",
+      "has_seed": "false",
+      "has_seed_success": "false",
+      "needs_conversion_for_issues": "false"
+    },
+    "latestCommitId": "f16fc22b",
+    "latestCommitTime": "2024-04-01T12:34:56.123456Z",
+    "name": "projects/${projectId}/locations/us-central1/conversionWorkspaces/datamigrationmappingrule-minimal-dep-${uniqueId}",
+    "source": {
+      "engine": "ORACLE",
+      "version": "11"
+    },
+    "updateTime": "2024-04-01T12:34:56.123456Z"
+  }
+}
+
+---
+
+GRPC /google.cloud.clouddms.v1.DataMigrationService/GetConversionWorkspace
+
+{
+  "name": "projects/${projectId}/locations/us-central1/conversionWorkspaces/datamigrationmappingrule-minimal-dep-${uniqueId}"
+}
+
+OK
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "destination": {
+    "engine": "POSTGRESQL",
+    "version": "14"
+  },
+  "displayName": "datamigrationmappingrule-minimal-dep-${uniqueId}",
+  "globalSettings": {
+    "has_apply": "false",
+    "has_apply_success": "false",
+    "has_convert": "false",
+    "has_convert_success": "false",
+    "has_dry_run": "false",
+    "has_dry_run_success": "false",
+    "has_ora2pg": "false",
+    "has_ora2pg_success": "false",
+    "has_rules": "ConditionalColumnSetValueRule: 3, ConvertRowIdToColumnRule: 1",
+    "has_seed": "false",
+    "has_seed_success": "false",
+    "needs_conversion_for_issues": "false"
+  },
+  "latestCommitId": "f16fc22b",
+  "latestCommitTime": "2024-04-01T12:34:56.123456Z",
+  "name": "projects/${projectId}/locations/us-central1/conversionWorkspaces/datamigrationmappingrule-minimal-dep-${uniqueId}",
+  "source": {
+    "engine": "ORACLE",
+    "version": "11"
+  },
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GRPC /google.cloud.clouddms.v1.DataMigrationService/GetMappingRule
+
+{
+  "name": "projects/${projectId}/locations/us-central1/conversionWorkspaces/datamigrationmappingrule-minimal-dep-${uniqueId}/mappingRules/datamigrationmappingrule-minimal-${uniqueId}"
+}
+
+error: rpc error: code = NotFound desc = com.google.apps.framework.request.CanonicalCodeException: Mapping rule projects/${projectId}/locations/us-central1/conversionWorkspaces/datamigrationmappingrule-minimal-dep-${uniqueId}/mappingRules/datamigrationmappingrule-minimal-${uniqueId} not found. Code: NOT_FOUND
+
+{}
+
+---
+
+GRPC /google.cloud.clouddms.v1.DataMigrationService/CreateMappingRule
+
+{
+  "mappingRule": {
+    "filter": {
+      "entities": [
+        "test_schema"
+      ]
+    },
+    "ruleOrder": "1",
+    "ruleScope": "DATABASE_ENTITY_TYPE_SCHEMA",
+    "singleEntityRename": {
+      "newName": "renamed_schema"
+    },
+    "state": "ENABLED"
+  },
+  "mappingRuleId": "datamigrationmappingrule-minimal-${uniqueId}",
+  "parent": "projects/${projectId}/locations/us-central1/conversionWorkspaces/datamigrationmappingrule-minimal-dep-${uniqueId}"
+}
+
+OK
+
+{
+  "filter": {
+    "entities": [
+      "test_schema"
+    ]
+  },
+  "revisionCreateTime": "2024-04-01T12:34:56.123456Z",
+  "revisionId": "revision-id-placeholder",
+  "ruleOrder": "1",
+  "ruleScope": "DATABASE_ENTITY_TYPE_SCHEMA",
+  "singleEntityRename": {
+    "newName": "renamed_schema"
+  },
+  "state": "ENABLED"
+}
+
+---
+
+# Phase: DELETE
+GRPC /google.cloud.clouddms.v1.DataMigrationService/GetMappingRule
+
+{
+  "name": "projects/${projectId}/locations/us-central1/conversionWorkspaces/datamigrationmappingrule-minimal-dep-${uniqueId}/mappingRules/datamigrationmappingrule-minimal-${uniqueId}"
+}
+
+OK
+
+{
+  "filter": {
+    "entities": [
+      "test_schema"
+    ]
+  },
+  "revisionCreateTime": "2024-04-01T12:34:56.123456Z",
+  "revisionId": "revision-id-placeholder",
+  "ruleOrder": "1",
+  "ruleScope": "DATABASE_ENTITY_TYPE_SCHEMA",
+  "singleEntityRename": {
+    "newName": "renamed_schema"
+  },
+  "state": "ENABLED"
+}
+
+---
+
+GRPC /google.cloud.clouddms.v1.DataMigrationService/GetMappingRule
+
+{
+  "name": "projects/${projectId}/locations/us-central1/conversionWorkspaces/datamigrationmappingrule-minimal-dep-${uniqueId}/mappingRules/datamigrationmappingrule-minimal-${uniqueId}"
+}
+
+OK
+
+{
+  "filter": {
+    "entities": [
+      "test_schema"
+    ]
+  },
+  "revisionCreateTime": "2024-04-01T12:34:56.123456Z",
+  "revisionId": "revision-id-placeholder",
+  "ruleOrder": "1",
+  "ruleScope": "DATABASE_ENTITY_TYPE_SCHEMA",
+  "singleEntityRename": {
+    "newName": "renamed_schema"
+  },
+  "state": "ENABLED"
+}
+
+---
+
+GRPC /google.cloud.clouddms.v1.DataMigrationService/DeleteMappingRule
+
+{
+  "name": "projects/${projectId}/locations/us-central1/conversionWorkspaces/datamigrationmappingrule-minimal-dep-${uniqueId}/mappingRules/datamigrationmappingrule-minimal-${uniqueId}"
+}
+
+error: rpc error: code = NotFound desc = com.google.apps.framework.request.CanonicalCodeException: MappingRule (projects/${projectId}/locations/us-central1/conversionWorkspaces/datamigrationmappingrule-minimal-dep-${uniqueId}/mappingRules/datamigrationmappingrule-minimal-${uniqueId}) does not exist Code: NOT_FOUND
+
+{}
+
+---
+
+GRPC /google.cloud.clouddms.v1.DataMigrationService/GetConversionWorkspace
+
+{
+  "name": "projects/${projectId}/locations/us-central1/conversionWorkspaces/datamigrationmappingrule-minimal-dep-${uniqueId}"
+}
+
+OK
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "destination": {
+    "engine": "POSTGRESQL",
+    "version": "14"
+  },
+  "displayName": "datamigrationmappingrule-minimal-dep-${uniqueId}",
+  "globalSettings": {
+    "has_apply": "false",
+    "has_apply_success": "false",
+    "has_convert": "false",
+    "has_convert_success": "false",
+    "has_dry_run": "false",
+    "has_dry_run_success": "false",
+    "has_ora2pg": "false",
+    "has_ora2pg_success": "false",
+    "has_rules": "ConditionalColumnSetValueRule: 3, ConvertRowIdToColumnRule: 1, SingleEntityRenameRule: 1",
+    "has_seed": "false",
+    "has_seed_success": "false",
+    "needs_conversion_for_issues": "false"
+  },
+  "hasUncommittedChanges": true,
+  "latestCommitId": "f16fc22b",
+  "latestCommitTime": "2024-04-01T12:34:56.123456Z",
+  "name": "projects/${projectId}/locations/us-central1/conversionWorkspaces/datamigrationmappingrule-minimal-dep-${uniqueId}",
+  "source": {
+    "engine": "ORACLE",
+    "version": "11"
+  },
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GRPC /google.cloud.clouddms.v1.DataMigrationService/GetConversionWorkspace
+
+{
+  "name": "projects/${projectId}/locations/us-central1/conversionWorkspaces/datamigrationmappingrule-minimal-dep-${uniqueId}"
+}
+
+OK
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "destination": {
+    "engine": "POSTGRESQL",
+    "version": "14"
+  },
+  "displayName": "datamigrationmappingrule-minimal-dep-${uniqueId}",
+  "globalSettings": {
+    "has_apply": "false",
+    "has_apply_success": "false",
+    "has_convert": "false",
+    "has_convert_success": "false",
+    "has_dry_run": "false",
+    "has_dry_run_success": "false",
+    "has_ora2pg": "false",
+    "has_ora2pg_success": "false",
+    "has_rules": "ConditionalColumnSetValueRule: 3, ConvertRowIdToColumnRule: 1, SingleEntityRenameRule: 1",
+    "has_seed": "false",
+    "has_seed_success": "false",
+    "needs_conversion_for_issues": "false"
+  },
+  "hasUncommittedChanges": true,
+  "latestCommitId": "f16fc22b",
+  "latestCommitTime": "2024-04-01T12:34:56.123456Z",
+  "name": "projects/${projectId}/locations/us-central1/conversionWorkspaces/datamigrationmappingrule-minimal-dep-${uniqueId}",
+  "source": {
+    "engine": "ORACLE",
+    "version": "11"
+  },
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GRPC /google.cloud.clouddms.v1.DataMigrationService/DeleteConversionWorkspace
+
+{
+  "name": "projects/${projectId}/locations/us-central1/conversionWorkspaces/datamigrationmappingrule-minimal-dep-${uniqueId}"
+}
+
+OK
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.clouddms.v1.OperationMetadata",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-central1/conversionWorkspaces/datamigrationmappingrule-minimal-dep-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
+}
+
+---
+
+GRPC /google.longrunning.Operations/GetOperation
+
+{
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
+}
+
+OK
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.clouddms.v1.OperationMetadata",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-central1/conversionWorkspaces/datamigrationmappingrule-minimal-dep-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.protobuf.Empty"
+  }
+}
