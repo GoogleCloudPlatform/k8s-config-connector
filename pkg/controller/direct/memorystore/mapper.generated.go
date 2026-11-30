@@ -1278,7 +1278,7 @@ func ZoneDistributionConfig_FromProto(mapCtx *direct.MapContext, in *memorystore
 	}
 	out := &krm.ZoneDistributionConfig{}
 	out.Zone = direct.LazyPtr(in.GetZone())
-	// MISSING: Zones
+	out.Zones = in.Zones
 	// MISSING: ActiveZones
 	out.Mode = direct.Enum_FromProto(mapCtx, in.GetMode())
 	return out
@@ -1292,7 +1292,7 @@ func ZoneDistributionConfig_ToProto(mapCtx *direct.MapContext, in *krm.ZoneDistr
 	}
 	out := &memorystorepb.ZoneDistributionConfig{}
 	out.Zone = direct.ValueOf(in.Zone)
-	// MISSING: Zones
+	out.Zones = in.Zones
 	// MISSING: ActiveZones
 	out.Mode = direct.Enum_ToProto[memorystorepb.ZoneDistributionConfig_ZoneDistributionMode](mapCtx, in.Mode)
 	return out
@@ -1300,24 +1300,28 @@ func ZoneDistributionConfig_ToProto(mapCtx *direct.MapContext, in *krm.ZoneDistr
 */
 
 /* found existing non-generated mapping function "ZoneDistributionConfigObservedState_FromProto", skipping
-func ZoneDistributionConfigObservedState_FromProto(mapCtx *direct.MapContext, in *pb.ZoneDistributionConfig) *krm.ZoneDistributionConfigObservedState {
+func ZoneDistributionConfigObservedState_FromProto(mapCtx *direct.MapContext, in *memorystorepb.ZoneDistributionConfig) *krm.ZoneDistributionConfigObservedState {
 	if in == nil {
 		return nil
 	}
 	out := &krm.ZoneDistributionConfigObservedState{}
 	// MISSING: Zone
+	// MISSING: Zones
+	out.ActiveZones = in.ActiveZones
 	// MISSING: Mode
 	return out
 }
 */
 
 /* found existing non-generated mapping function "ZoneDistributionConfigObservedState_ToProto", skipping
-func ZoneDistributionConfigObservedState_ToProto(mapCtx *direct.MapContext, in *krm.ZoneDistributionConfigObservedState) *pb.ZoneDistributionConfig {
+func ZoneDistributionConfigObservedState_ToProto(mapCtx *direct.MapContext, in *krm.ZoneDistributionConfigObservedState) *memorystorepb.ZoneDistributionConfig {
 	if in == nil {
 		return nil
 	}
-	out := &pb.ZoneDistributionConfig{}
+	out := &memorystorepb.ZoneDistributionConfig{}
 	// MISSING: Zone
+	// MISSING: Zones
+	out.ActiveZones = in.ActiveZones
 	// MISSING: Mode
 	return out
 }

@@ -1256,9 +1256,8 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		}
 		// output-only field
 		// todo: need to normalize its value in logs and re-generate
-		if effectiveMaintenanceVersion, ok := v["effectiveMaintenanceVersion"].(string); ok && effectiveMaintenanceVersion == "REDISCLUSTER_20260626_00_01" {
-			delete(v, "effectiveMaintenanceVersion")
-		}
+		delete(v, "effectiveMaintenanceVersion")
+		delete(v, "availableMaintenanceVersions")
 		// currently unsupported in CRD
 		// todo: recover fields once they are supported
 		delete(v, "satisfiesPzi")
