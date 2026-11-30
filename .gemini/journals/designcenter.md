@@ -292,3 +292,28 @@
   - `untriaged-bulk-generation`: Resolved with resolution `edited`.
   - Updated golden exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
 
+### [2026-11-30] Greenfield Step 2: Implement direct controller, fuzzer, and E2E fixtures for DesignCenterShare
+- **Context**: Greenfield implementation of direct controller, round-trip fuzzer, and real-GCP recorded E2E fixtures for `DesignCenterShare` (`designcenter.cnrm.cloud.google.com/v1alpha1`, Issue #16797).
+- **Resolutions & Findings**:
+  - **Controller and Fuzzer**: Generated using `controllerbuilder generate-controller` and `generate-fuzzer --prepopulate-resource`. The controller registers with `static_config.go` and uses the standard REST GAPIC client with `NormalizeGreenfieldReferences` and `CompareGreenfieldSpec`.
+  - **Immutable Resource Behavior**: The DesignCenter Share API does not support `UpdateShare` (PATCH /shares returns 404). Controllerbuilder generated an update handler that cleanly rejects spec changes (`updating DesignCenterShare is not supported, fields modified: ...`).
+  - **Single Space Per Management Project Constraint**: DesignCenter enforces that only one space is allowed per region within an AppHub management project. For E2E testing of `DesignCenterShare` within a single test project, sharing a catalog to the parent space itself (`destinationSpaceRef` pointing to ancestor `DesignCenterSpace`) is supported by the API and transitions to `state: IN_SYNC`.
+  - **Fixtures & Golden Logs**: Created `designcentershare-minimal` and `designcentershare-maximal` fixtures under parent `DesignCenterCatalog` and grandparent `DesignCenterSpace`. Recorded against real GCP (`cnrm-barni-4`) using `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`. Both minimal and maximal fixtures passed all HTTP report validation checks and re-reconciliation testing with authentic audit probe logs recorded.
+  - **Validation**: 200-seed focused round-trip fuzzer (`TestFocusedMappers/DesignCenterShare`), `TestCRDFieldPresenceInTestsForAlpha`, and presubmit checks all passed cleanly.
+
+### [2026-11-30] Greenfield Step 3: Implement MockGCP and Alignment for DesignCenterShare
+- **Context**: Implementing Greenfield Step 3 MockGCP emulation and golden log alignment for `DesignCenterShare` (`designcenter.cnrm.cloud.google.com/v1alpha1`, Issue #16821) following `.gemini/skills/kcc-direct-mockgcp-implementer/SKILL.md`.
+- **Resolutions & Findings**:
+  - **Mock Implementation**: Added `shareName` parser and formatting methods in `mockgcp/mockdesigncenter/names.go`. Implemented `GetShare`, `CreateShare`, `DeleteShare`, `ListShares`, and `populateShare` in `mockgcp/mockdesigncenter/share.go`.
+  - **LRO & Defaulting Semantics**:
+    - `CreateShare` returns a Long Running Operation with `OperationMetadata` (verb "create") and done state without an explicit `response` field, matching authentic GCP API behavior.
+    - `DeleteShare` returns an LRO with `OperationMetadata` (verb "delete") and `response: Empty`.
+    - `populateShare` defaults `state` to `pb.Share_IN_SYNC` (enum value 1) when unspecified.
+  - **Harness Registration**: Added `DesignCenterShare` to the MockGCP allowlist in `config/tests/samples/create/harness.go`.
+  - **Golden Alignment & Fixtures**:
+    - Ran `hack/compare-mock "fixtures/designcentershare"` to generate `_http_mock.log` for both `designcentershare-minimal` and `designcentershare-maximal`.
+    - Verified log alignment with `go test -v ./pkg/test/resourcefixture -run "TestGoldenLogAlignment/designcenter/v1alpha1/designcentershare/.*"` (0 diffs/errors).
+    - Verified all 20 fixtures in `./dev/ci/presubmits/tests-e2e-fixtures-suite designcenter` pass cleanly in parallel.
+
+
+

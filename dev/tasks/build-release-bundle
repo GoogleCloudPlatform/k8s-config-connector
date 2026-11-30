@@ -171,7 +171,6 @@ BLOCKED_KINDS=(
     "DataplexDataTaxonomy"
     "DataplexEncryptionConfig"
     "DataplexEnvironment"
-    "DesignCenterShare"
     "DevConnectConnection"
     "DeveloperConnectGitRepositoryLink"
     "DialogflowConversationModel"
