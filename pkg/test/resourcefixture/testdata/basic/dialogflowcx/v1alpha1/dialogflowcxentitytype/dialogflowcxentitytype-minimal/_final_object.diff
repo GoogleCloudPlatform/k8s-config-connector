@@ -1,0 +1,14 @@
+6d5
+<     cnrm.cloud.google.com/state-into-spec: absent
+10c9
+<   generation: 3
+---
+>   generation: 2
+24d22
+<   resourceID: 13c4c465-0c78-4834-9f62-ff93d1a73f8f
+31a30
+>   externalRef: projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/entityTypes/13c4c465-0c78-4834-9f62-ff93d1a73f8f
+33c32
+<   observedGeneration: 3
+---
+>   observedGeneration: 2

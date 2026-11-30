@@ -1,0 +1,49 @@
+2c2
+< POST https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/entityTypes?alt=json
+---
+> POST https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/entityTypes?%24alt=json%3Benum-encoding%3Dint
+15c15
+<   "kind": "KIND_MAP"
+---
+>   "kind": 1
+37c37
+<   "kind": "KIND_MAP",
+---
+>   "kind": 1,
+43c43,44
+< GET https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/entityTypes/13c4c465-0c78-4834-9f62-ff93d1a73f8f?alt=json
+---
+> # Phase: UPDATE
+> GET https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/entityTypes/13c4c465-0c78-4834-9f62-ff93d1a73f8f?%24alt=json%3Benum-encoding%3Dint
+65c66
+<   "kind": "KIND_MAP",
+---
+>   "kind": 1,
+71,72c72
+< # Phase: UPDATE
+< PATCH https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/entityTypes/13c4c465-0c78-4834-9f62-ff93d1a73f8f?alt=json&updateMask=entities
+---
+> PATCH https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/entityTypes/13c4c465-0c78-4834-9f62-ff93d1a73f8f?%24alt=json%3Benum-encoding%3Dint&updateMask=entities
+86c86,87
+<   "kind": "KIND_MAP"
+---
+>   "kind": 1,
+>   "name": "projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/entityTypes/13c4c465-0c78-4834-9f62-ff93d1a73f8f"
+109c110
+<   "kind": "KIND_MAP",
+---
+>   "kind": 1,
+115c116,117
+< GET https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/entityTypes/13c4c465-0c78-4834-9f62-ff93d1a73f8f?alt=json
+---
+> # Phase: DELETE
+> GET https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/entityTypes/13c4c465-0c78-4834-9f62-ff93d1a73f8f?%24alt=json%3Benum-encoding%3Dint
+138c140
+<   "kind": "KIND_MAP",
+---
+>   "kind": 1,
+144,145c146
+< # Phase: DELETE
+< DELETE https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/entityTypes/13c4c465-0c78-4834-9f62-ff93d1a73f8f?alt=json
+---
+> DELETE https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/entityTypes/13c4c465-0c78-4834-9f62-ff93d1a73f8f?%24alt=json%3Benum-encoding%3Dint
