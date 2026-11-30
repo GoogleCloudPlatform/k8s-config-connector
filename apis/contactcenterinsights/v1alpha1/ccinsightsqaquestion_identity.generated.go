@@ -28,14 +28,13 @@ import (
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/identity"
-	refs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/gcpurls"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
 
 var (
-	_ identity.IdentityV2 = &CCInsightsQaQuestionIdentity{}
-	_ identity.Resource   = &CCInsightsQaQuestion{}
+	_ identity.ServerGeneratedIdentity = &CCInsightsQaQuestionIdentity{}
+	_ identity.Resource                = &CCInsightsQaQuestion{}
 )
 
 var CCInsightsQaQuestionIdentityFormat = gcpurls.Template[CCInsightsQaQuestionIdentity]("contactcenterinsights.googleapis.com", "projects/{project}/locations/{location}/qaScorecards/{qaScorecard}/revisions/{revision}/qaQuestions/{qaQuestion}")
@@ -48,6 +47,10 @@ type CCInsightsQaQuestionIdentity struct {
 	QaScorecard string
 	Revision    string
 	QaQuestion  string
+}
+
+func (i *CCInsightsQaQuestionIdentity) HasIdentitySpecified() bool {
+	return i.QaQuestion != ""
 }
 
 func (i *CCInsightsQaQuestionIdentity) String() string {
@@ -76,10 +79,7 @@ func (i *CCInsightsQaQuestionIdentity) ParentString() string {
 }
 
 func getIdentityFromCCInsightsQaQuestionSpec(ctx context.Context, reader client.Reader, obj *CCInsightsQaQuestion) (*CCInsightsQaQuestionIdentity, error) {
-	resourceID, err := refs.GetResourceID(obj)
-	if err != nil {
-		return nil, fmt.Errorf("cannot resolve resource ID: %w", err)
-	}
+	resourceID := common.ValueOf(obj.Spec.ResourceID)
 
 	if obj.Spec.ParentRef == nil {
 		return nil, fmt.Errorf("spec.parentRef is required")
@@ -89,7 +89,7 @@ func getIdentityFromCCInsightsQaQuestionSpec(ctx context.Context, reader client.
 		return nil, fmt.Errorf("resolving spec.parentRef: %w", err)
 	}
 	parsed := &CCInsightsQaQuestionIdentity{}
-	if err := parsed.FromExternal(strings.TrimSuffix(parentRef.GetExternal(), "/") + "/qaQuestions" + "/" + resourceID); err != nil {
+	if err := parsed.FromExternal(strings.TrimSuffix(parentRef.GetExternal(), "/") + "/qaQuestions" + "/_"); err != nil {
 		return nil, fmt.Errorf("parsing spec.parentRef external=%q: %w", parentRef.GetExternal(), err)
 	}
 	parsed.QaQuestion = resourceID
@@ -108,6 +108,10 @@ func (obj *CCInsightsQaQuestion) GetIdentity(ctx context.Context, reader client.
 		statusIdentity := &CCInsightsQaQuestionIdentity{}
 		if err := statusIdentity.FromExternal(externalRef); err != nil {
 			return nil, err
+		}
+
+		if specIdentity.QaQuestion == "" {
+			specIdentity.QaQuestion = statusIdentity.QaQuestion
 		}
 
 		if statusIdentity.String() != specIdentity.String() {

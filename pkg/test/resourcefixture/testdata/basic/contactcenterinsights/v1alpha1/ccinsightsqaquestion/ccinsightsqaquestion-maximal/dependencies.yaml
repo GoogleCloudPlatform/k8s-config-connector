@@ -1,0 +1,19 @@
+apiVersion: contactcenterinsights.cnrm.cloud.google.com/v1alpha1
+kind: CCInsightsQAScorecard
+metadata:
+  name: scorecard-max-${uniqueId}
+spec:
+  projectRef:
+    external: ${projectId}
+  location: us-central1
+  displayName: "Scorecard max ${uniqueId}"
+---
+apiVersion: contactcenterinsights.cnrm.cloud.google.com/v1alpha1
+kind: CCInsightsQAScorecardRevision
+metadata:
+  name: rev-max-${uniqueId}
+spec:
+  parentRef:
+    name: scorecard-max-${uniqueId}
+  snapshot:
+    displayName: "Revision max ${uniqueId}"

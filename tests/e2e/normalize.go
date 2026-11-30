@@ -1373,6 +1373,48 @@ func NormalizeHTTPLog(t *testing.T, events test.LogEntries, services mockgcpregi
 		}
 	}
 
+	if strings.Contains(t.Name(), "/ccinsightsqaquestion") {
+		// Find contactcenterinsights scorecard revision IDs in URL or Body and add to PathIDs
+		scorecardRevisionIDRegex := regexp.MustCompile(`/revisions/(\d+)`)
+		for _, event := range events {
+			if !strings.Contains(event.Request.URL, "contactcenterinsights") {
+				continue
+			}
+			if matches := scorecardRevisionIDRegex.FindStringSubmatch(event.Request.URL); len(matches) > 1 {
+				normalizer.Replacements.PathIDs[matches[1]] = "${scorecardRevisionId}"
+			}
+			if event.Response.Body != "" {
+				if matches := scorecardRevisionIDRegex.FindAllStringSubmatch(event.Response.Body, -1); len(matches) > 0 {
+					for _, match := range matches {
+						if len(match) > 1 {
+							normalizer.Replacements.PathIDs[match[1]] = "${scorecardRevisionId}"
+						}
+					}
+				}
+			}
+		}
+
+		// Find contactcenterinsights qaQuestion IDs in URL or Body and add to PathIDs
+		qaQuestionIDRegex := regexp.MustCompile(`/qaQuestions/(\d+)`)
+		for _, event := range events {
+			if !strings.Contains(event.Request.URL, "contactcenterinsights") {
+				continue
+			}
+			if matches := qaQuestionIDRegex.FindStringSubmatch(event.Request.URL); len(matches) > 1 {
+				normalizer.Replacements.PathIDs[matches[1]] = "${qaQuestionId}"
+			}
+			if event.Response.Body != "" {
+				if matches := qaQuestionIDRegex.FindAllStringSubmatch(event.Response.Body, -1); len(matches) > 0 {
+					for _, match := range matches {
+						if len(match) > 1 {
+							normalizer.Replacements.PathIDs[match[1]] = "${qaQuestionId}"
+						}
+					}
+				}
+			}
+		}
+	}
+
 	// Find AssuredWorkloads workload IDs in URL or Body and add to PathIDs
 	workloadIDRegex := regexp.MustCompile(`/workloads/([a-zA-Z0-9_-]+)`)
 	for _, event := range events {
@@ -1501,6 +1543,9 @@ func normalizeHTTPResponses(t *testing.T, normalizer mockgcpregistry.Normalizer,
 
 	// If we get detailed info, don't record it - it's not part of the API contract
 	visitor.removePaths.Insert(".error.errors[].debugInfo")
+	if strings.Contains(t.Name(), "/ccinsightsqaquestion") {
+		visitor.removePaths.Insert(".questionType")
+	}
 	if strings.Contains(t.Name(), "/dnsauthorization") {
 		visitor.removePaths.Insert(".metadata.requestedCancellation")
 		visitor.removePaths.Insert(".metadata.endTime")

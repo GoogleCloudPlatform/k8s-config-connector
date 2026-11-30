@@ -318,6 +318,62 @@ func TestGoldenIdentitiesYamlFiles(t *testing.T) {
 				}
 			}
 
+			// Inject status.externalRef for CCInsightsQaQuestion to simulate a reconciled question in static unit tests.
+			if u.GetKind() == "CCInsightsQaQuestion" && u.GroupVersionKind().Group == "contactcenterinsights.cnrm.cloud.google.com" {
+				goldens, _ := filepath.Glob(filepath.Join(dir, "_generated_object_*.golden.yaml"))
+				for _, gPath := range goldens {
+					for _, gu := range parseFixtureYAML(t, gPath, gcpProject) {
+						if gu.GetKind() == u.GetKind() && gu.GetName() == u.GetName() {
+							if extRef, ok, _ := unstructured.NestedString(gu.Object, "status", "externalRef"); ok && extRef != "" {
+								_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
+							}
+						}
+					}
+				}
+			}
+
+			// Inject status.externalRef for CCInsightsQAScorecardRevision to simulate a reconciled revision in static unit tests.
+			if u.GetKind() == "CCInsightsQAScorecardRevision" && u.GroupVersionKind().Group == "contactcenterinsights.cnrm.cloud.google.com" {
+				goldens, _ := filepath.Glob(filepath.Join(dir, "_generated_object_*.golden.yaml"))
+				for _, gPath := range goldens {
+					for _, gu := range parseFixtureYAML(t, gPath, gcpProject) {
+						if gu.GetKind() == u.GetKind() && gu.GetName() == u.GetName() {
+							if extRef, ok, _ := unstructured.NestedString(gu.Object, "status", "externalRef"); ok && extRef != "" {
+								_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
+							}
+						}
+					}
+				}
+				if extRef, ok, _ := unstructured.NestedString(u.Object, "status", "externalRef"); !ok || extRef == "" {
+					revID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+					if revID == "" {
+						revID = u.GetName()
+					}
+					parentName, _, _ := unstructured.NestedString(u.Object, "spec", "parentRef", "name")
+					parentExt, _, _ := unstructured.NestedString(u.Object, "spec", "parentRef", "external")
+					if parentExt != "" {
+						extRef = fmt.Sprintf("%s/revisions/%s", strings.TrimSuffix(parentExt, "/"), revID)
+						_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
+					} else if parentName != "" {
+						projectID := annotations["cnrm.cloud.google.com/project-id"]
+						location := "us-central1"
+						for _, other := range kccObjs {
+							if other.GetKind() == "CCInsightsQAScorecard" && other.GetName() == parentName {
+								if loc, _, _ := unstructured.NestedString(other.Object, "spec", "location"); loc != "" {
+									location = loc
+								}
+								if proj, _, _ := unstructured.NestedString(other.Object, "spec", "projectRef", "external"); proj != "" {
+									projectID = proj
+								}
+								break
+							}
+						}
+						extRef = fmt.Sprintf("projects/%s/locations/%s/qaScorecards/%s/revisions/%s", projectID, location, parentName, revID)
+						_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
+					}
+				}
+			}
+
 			// Inject status.externalRef for AIPlatformBatchPredictionJob to simulate a reconciled batch prediction job in static unit tests.
 			if u.GetKind() == "AIPlatformBatchPredictionJob" && u.GroupVersionKind().Group == "aiplatform.cnrm.cloud.google.com" {
 				goldens, _ := filepath.Glob(filepath.Join(dir, "_generated_object_*.golden.yaml"))
