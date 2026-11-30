@@ -234,7 +234,7 @@ BLOCKED_KINDS=(
     "ParallelstoreInstance"
     "RetailModel"
     "RunInstance"
-    "SaasServiceMgmtRelease"
+    "SecretManagerBackup"
     "SecretManagerRegionalSecret"
     "SecureSourceManagerHook"
     "SecurityCenterBigQueryExport"
