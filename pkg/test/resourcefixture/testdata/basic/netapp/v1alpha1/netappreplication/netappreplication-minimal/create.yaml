@@ -1,0 +1,11 @@
+apiVersion: netapp.cnrm.cloud.google.com/v1alpha1
+kind: NetappReplication
+metadata:
+  name: netappreplication-${uniqueId}
+spec:
+  parentRef:
+    name: netappreplication-src-vol-${uniqueId}
+  replicationSchedule: EVERY_10_MINUTES
+  destinationVolumeParameters:
+    storagePoolRef:
+      name: netappreplication-dst-pool-${uniqueId}

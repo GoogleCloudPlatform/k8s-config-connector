@@ -1,0 +1,40 @@
+apiVersion: netapp.cnrm.cloud.google.com/v1alpha1
+kind: NetAppStoragePool
+metadata:
+  name: netappreplication-src-pool-${uniqueId}
+spec:
+  projectRef:
+    external: projects/${projectId}
+  location: us-central1
+  serviceLevel: STANDARD
+  capacityGib: 2048
+  networkRef:
+    external: projects/${projectId}/global/networks/default
+---
+apiVersion: netapp.cnrm.cloud.google.com/v1alpha1
+kind: NetAppVolume
+metadata:
+  name: netappreplication-src-vol-${uniqueId}
+spec:
+  projectRef:
+    external: projects/${projectId}
+  location: us-central1
+  storagePoolRef:
+    name: netappreplication-src-pool-${uniqueId}
+  shareName: share${uniqueId}
+  capacityGib: 100
+  protocols:
+    - NFSV3
+---
+apiVersion: netapp.cnrm.cloud.google.com/v1alpha1
+kind: NetAppStoragePool
+metadata:
+  name: netappreplication-dst-pool-${uniqueId}
+spec:
+  projectRef:
+    external: projects/${projectId}
+  location: us-east4
+  serviceLevel: STANDARD
+  capacityGib: 2048
+  networkRef:
+    external: projects/${projectId}/global/networks/default

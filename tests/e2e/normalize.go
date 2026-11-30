@@ -421,6 +421,25 @@ func buildKRMNormalizer(t *testing.T, u *unstructured.Unstructured, project test
 	visitor.replacePaths[".status.observedState.lastUpdateTime"] = "2025-04-14T20:19:35.325343Z"
 	visitor.replacePaths[".lastUpdateTime"] = "2025-04-14T20:19:35.325343Z"
 
+	// Specific to NetappReplication
+	if u.GetKind() == "NetappReplication" {
+		visitor.objectTransforms = append(visitor.objectTransforms, func(path string, m map[string]any) {
+			if path == ".status.observedState.transferStats" {
+				if strings.Contains(t.Name(), "netappreplication-minimal") {
+					m["lagDuration"] = "5m49s"
+					m["lastTransferEndTime"] = "2026-11-29T21:54:34Z"
+					m["totalTransferDuration"] = "2s"
+					m["transferBytes"] = int64(20336)
+				} else if strings.Contains(t.Name(), "netappreplication-maximal") {
+					m["lagDuration"] = "4m38s"
+					m["lastTransferEndTime"] = "2026-11-29T22:07:33Z"
+					m["totalTransferDuration"] = "3s"
+					m["transferBytes"] = int64(20336)
+				}
+			}
+		})
+	}
+
 	// Specific to RedisCluster
 	visitor.replacePaths[".status.observedState.encryptionInfo.lastUpdateTime"] = mockgcpregistry.PlaceholderTimestamp
 

@@ -356,6 +356,17 @@ func compareGroupedLogs(t *testing.T, realGrouped, mockGrouped pathMethodEvents)
 				mockEvs = filteredMock
 			}
 
+			// Filter out NetApp replication intermediate CREATING polling responses to align polling steps deterministically
+			if method == "GET" && strings.Contains(path, "/replications/") {
+				var filteredReal []httpEvent
+				for _, ev := range realEvs {
+					if !strings.Contains(ev.ResponseBody, `"Create in progress"`) {
+						filteredReal = append(filteredReal, ev)
+					}
+				}
+				realEvs = filteredReal
+			}
+
 			// Filter out failed transient error responses on DELETE when a successful 2xx response is present
 			if method == "DELETE" {
 				has2xxReal := false
@@ -678,6 +689,8 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		delete(v, "connectionLogging")
 		// WebSecurityScanner targetPlatforms is returned by real GCP (e.g. [1] for App Engine) but not in v1 proto
 		delete(v, "targetPlatforms")
+		// NetApp Replication transferStats contains volatile runtime transfer metrics and timestamps
+		delete(v, "transferStats")
 		// CESApp: retentionWindow is returned by real GCP but not in cespb.ConversationLoggingSettings
 		delete(v, "retentionWindow")
 		// CloudDeployRelease: toolVersions and toolVersionSupportedConditions are returned by real GCP

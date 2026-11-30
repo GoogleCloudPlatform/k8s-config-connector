@@ -89,3 +89,17 @@
   - Generated and verified `_http_mock.log` for both minimal (`netappquotarule-minimal`) and maximal (`netappquotarule-maximal`) fixtures.
   - Verified `TestGoldenLogAlignment` and `./dev/ci/presubmits/tests-e2e-fixtures-suite netapp` pass with 0 discrepancies and all 15 tests green.
 
+### [2026-11-29] NetappReplication Greenfield Direct Controller
+- **Context**: Implementing direct controller, E2E fixtures, and fuzzer for Greenfield resource `NetappReplication`.
+- **GCP NetApp Volumes API Behaviors & Discoveries**:
+  1. `Supported Region Pairs & Service Levels`: GCP NetApp Volumes cross-region volume replication requires specific supported region pairs (e.g., `us-central1` and `us-east4`). Used `us-central1` (source) and `us-east4` (destination) with `serviceLevel: STANDARD`.
+  2. `Create Lifecycle & READY State`: The `CreateReplication` LRO may complete before the replication finishes the initial setup and reaches `READY` (initial state is `CREATING` / `PREPARING`). Added polling in `ReplicationAdapter.Create` until `created.GetState() == netapppb.Replication_READY` before marking the resource ready.
+  3. `Delete Lifecycle Requirements`:
+     - If deleted while in `PREPARING` or before `READY`, GCP returns `400: Replication in preparing state. Please wait until replication is in 'READY' STATE and try again later.` The controller waits until `state` is `READY` before proceeding with deletion.
+     - A replication cannot be deleted while in `MIRRORED` state; GCP requires stopping it first (`Cannot delete this replication in current state. Please STOP the replication before deleting`). The controller invokes `StopReplication(Force: true)` and waits until `mirrorState` is `STOPPED`.
+     - Deleting a replication in GCP breaks the relationship but leaves the destination volume behind in the destination storage pool. The controller automatically cleans up the destination volume created by the replication (`DeleteVolume(Force: true)`), allowing the destination storage pool to be deleted cleanly without hitting `Error deleting pool - Pool still contains volumes`.
+  4. `Source Volume Deletion`: Volume replication creates internal replication snapshots on the source volume. Set `Force: true` in `DeleteVolumeRequest` in `netappvolume_controller.go` so volumes that participated in replication can be deleted cleanly without being blocked by nested replication snapshots.
+- **Fixtures & Tests**:
+  - `netappreplication-minimal` and `netappreplication-maximal` fixtures recorded against real GCP (`RECORD_AUDIT_PROBE=1`).
+  - Both fixtures passed all 7 automated checks (V1 through V7) in `_http_report.md` with complete and clean CREATE -> UPDATE -> DELETE lifecycles.
+
