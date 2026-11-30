@@ -1,0 +1,12 @@
+- caisURL: //compute.googleapis.com/projects/${projectId}/global/networks/computenetwork-min-${uniqueId}
+  group: compute.cnrm.cloud.google.com
+  kind: ComputeNetwork
+  name: computenetwork-min-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1beta1
+- caisURL: //datamigration.googleapis.com/projects/${projectId}/locations/us-central1/privateConnections/db-pc-min-${uniqueId}
+  group: datamigration.cnrm.cloud.google.com
+  kind: DatabaseMigrationPrivateConnection
+  name: db-pc-min-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1
