@@ -81,3 +81,65 @@ X-Xss-Protection: 0
   "state": "ACTIVE",
   "webId": "MGEzYWJkY2EtZDQ3OS00Y2VjLTgxNjktNzA1YTdhOTZjY2E4"
 }
+
+---
+
+# Phase: UPDATE
+PATCH https://firebase.googleapis.com/v1beta1/projects/${projectId}/webApps/1:${projectNumber}:web:d845db9c6118f7948b7d90?alt=json&updateMask=displayName
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+{
+  "apiKeyId": "6d1ee53e-9817-4331-ac63-7fdfba6d5e07",
+  "displayName": "Display Name Basic Updated"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "apiKeyId": "6d1ee53e-9817-4331-ac63-7fdfba6d5e07",
+  "appId": "1:${projectNumber}:web:d845db9c6118f7948b7d90",
+  "displayName": "Display Name Basic Updated",
+  "etag": "abcdef0123A=",
+  "expireTime": "2024-04-01T12:34:56.123456Z",
+  "name": "projects/${projectId}/webApps/1:${projectNumber}:web:d845db9c6118f7948b7d90",
+  "projectId": "${projectId}",
+  "state": "ACTIVE",
+  "webId": "MGEzYWJkY2EtZDQ3OS00Y2VjLTgxNjktNzA1YTdhOTZjY2E4"
+}
+
+---
+
+GET https://firebase.googleapis.com/v1beta1/projects/${projectId}/webApps/1:${projectNumber}:web:d845db9c6118f7948b7d90?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "apiKeyId": "6d1ee53e-9817-4331-ac63-7fdfba6d5e07",
+  "appId": "1:${projectNumber}:web:d845db9c6118f7948b7d90",
+  "displayName": "Display Name Basic Updated",
+  "etag": "abcdef0123A=",
+  "expireTime": "2024-04-01T12:34:56.123456Z",
+  "name": "projects/${projectId}/webApps/1:${projectNumber}:web:d845db9c6118f7948b7d90",
+  "projectId": "${projectId}",
+  "state": "ACTIVE",
+  "webId": "MGEzYWJkY2EtZDQ3OS00Y2VjLTgxNjktNzA1YTdhOTZjY2E4"
+}
