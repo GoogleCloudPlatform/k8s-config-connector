@@ -1475,6 +1475,52 @@ func DesignCenterPolicySpec_PolicyRevisionUri_ToProto(mapCtx *direct.MapContext,
 	return &pb.Policy_PolicyRevisionUri{PolicyRevisionUri: *in}
 }
 
+func DesignCenterShareObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Share) *krm.DesignCenterShareObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.DesignCenterShareObservedState{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	return out
+}
+
+func DesignCenterShareObservedState_ToProto(mapCtx *direct.MapContext, in *krm.DesignCenterShareObservedState) *pb.Share {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Share{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.State = direct.Enum_ToProto[pb.Share_State](mapCtx, in.State)
+	return out
+}
+
+func DesignCenterShareSpec_FromProto(mapCtx *direct.MapContext, in *pb.Share) *krm.DesignCenterShareSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.DesignCenterShareSpec{}
+	// MISSING: Name
+	if in.GetDestinationSpace() != "" {
+		out.DestinationSpaceRef = &krm.DesignCenterSpaceRef{External: in.GetDestinationSpace()}
+	}
+	return out
+}
+
+func DesignCenterShareSpec_ToProto(mapCtx *direct.MapContext, in *krm.DesignCenterShareSpec) *pb.Share {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Share{}
+	// MISSING: Name
+	if in.DestinationSpaceRef != nil {
+		out.DestinationSpace = in.DestinationSpaceRef.External
+	}
+	return out
+}
+
 func DesignCenterSpaceObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Space) *krm.DesignCenterSpaceObservedState {
 	if in == nil {
 		return nil

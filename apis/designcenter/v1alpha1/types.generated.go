@@ -26,6 +26,7 @@
 // resource: DesignCenterApplication:Application
 // resource: DesignCenterComponent:Component
 // resource: DesignCenterConnection:Connection
+// resource: DesignCenterShare:Share
 
 package v1alpha1
 
@@ -1317,6 +1318,22 @@ type SerializedProvider struct {
 	//  Parameter message.
 	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedProvider.parameters
 	Parameters []Parameter `json:"parameters,omitempty"`
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.cloud.designcenter.v1.Share", skipping
+
+// +kcc:proto=google.cloud.designcenter.v1.Share
+type Share struct {
+	// Identifier. The share name in the following format:
+	//  `projects/$project/locations/$location/spaces/$space/catalogs/$catalog/shares/$share`
+	// +kcc:proto:field=google.cloud.designcenter.v1.Share.name
+	Name *string `json:"name,omitempty"`
+
+	// Required. The space resource path to which the catalog is shared.
+	//  Format is `projects/$project/locations/$location/spaces/$space`
+	// +kcc:proto:field=google.cloud.designcenter.v1.Share.destination_space
+	DestinationSpace *string `json:"destinationSpace,omitempty"`
 }
 */
 
@@ -2804,6 +2821,20 @@ type SerializedProviderObservedState struct {
 	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedProvider.parameters
 	Parameters []ParameterObservedState `json:"parameters,omitempty"`
 }
+
+/* found existing non-generated go type with proto tag "google.cloud.designcenter.v1.Share", skipping
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.Share
+type ShareObservedState struct {
+	// Output only. The share creation timestamp.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Share.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// Output only. The state of the share.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Share.state
+	State *string `json:"state,omitempty"`
+}
+*/
 
 /* found existing non-generated go type with proto tag "google.cloud.designcenter.v1.Space", skipping
 

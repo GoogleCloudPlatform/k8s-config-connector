@@ -274,18 +274,21 @@
 - **Validator & Tooling Findings**:
   - `pkg/test/httplogreport/specdiff/differ.go`: Added `unwrapKRMValue` unwrapping helper to `jsonContainsExpected` so that `google.protobuf.Value` KRM representations (such as `{listValue: {values: [...]}}` or `{stringValue: "..."}`) match the serialized JSON payload sent to and returned by the GCP API.
 
+### [2026-11-29] Prepopulating DesignCenterShare
+- **Context**: Prepopulating direct KRM types, identity, reference, mapper, and judgement queue for `DesignCenterShare` (Issue #16753).
+- **Details**:
+  - Added `--resource DesignCenterShare:Share` to `generate-types` and `generate-identity` in `apis/designcenter/generate.sh`.
+  - Added `DesignCenterShare` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  - Generated types, identity, reference, and CRDs.
+  - Recorded untriaged missing fields in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+### [2026-11-30] Greenfield Step 1b: Triaging judgement queue and finalizing KRM types for DesignCenterShare
+- **Context**: Triaged `apis/designcenter/judgement_queue.yaml` and finalized KRM types, identity, and reference types for `DesignCenterShare` (Issue #16771).
+- **Resolutions & Findings**:
+  - `location-or-parent-ref`, `parent-ref-guessed`, `identity-root-unknown`: `DesignCenterShare` is a child resource under `DesignCenterCatalog` (`projects/{project}/locations/{location}/spaces/{space}/catalogs/{catalog}/shares/{share}`). Per `judgement/references/PARENT_AND_IDENTITY.md` (Case B), replaced `ProjectRef`, `Location`, and guessed `CatalogRef` with required, immutable `ParentRef *DesignCenterCatalogRef` (`json:"parentRef"`).
+  - `authoritative-proto-reference`: Converted `.spec.destinationSpace` to required `DestinationSpaceRef *DesignCenterSpaceRef` (`json:"destinationSpaceRef"`). Controllerbuilder's `generate-mapper` automatically maps this reference cleanly in `mapper.generated.go`.
+  - `identity-not-in-cai`: Verified template `//designcenter.googleapis.com/projects/{project}/locations/{location}/spaces/{space}/catalogs/{catalog}/shares/{share}` against proto `google.api.resource` pattern and marked accepted.
+  - `verify-service-docs-link` & `verify-resource-docs-link`: Added service docs `https://cloud.google.com/application-design-center/docs` and REST reference `https://cloud.google.com/application-design-center/docs/reference/rest/v1/projects.locations.spaces.catalogs.shares`.
+  - `untriaged-bulk-generation`: Resolved with resolution `edited`.
+  - Updated golden exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
 
