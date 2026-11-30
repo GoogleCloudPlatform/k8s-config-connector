@@ -27,7 +27,6 @@ import (
 
 	gcp "cloud.google.com/go/discoveryengine/apiv1"
 	pb "cloud.google.com/go/discoveryengine/apiv1/discoveryenginepb"
-	"google.golang.org/api/option"
 	"google.golang.org/protobuf/proto"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -55,17 +54,8 @@ type sitemapModel struct {
 	config config.ControllerConfig
 }
 
-func (m *sitemapModel) client(ctx context.Context, projectID string) (*gcp.SiteSearchEngineClient, error) {
-	var opts []option.ClientOption
-
-	config := m.config
-
-	if !config.UserProjectOverride || config.BillingProject == "" {
-		config.UserProjectOverride = true
-		config.BillingProject = projectID
-	}
-
-	opts, err := config.RESTClientOptions()
+func (m *sitemapModel) client(ctx context.Context, projectID, location string) (*gcp.SiteSearchEngineClient, error) {
+	opts, err := restClientOptions(m.config, projectID, location)
 	if err != nil {
 		return nil, err
 	}
@@ -102,7 +92,7 @@ func (m *sitemapModel) AdapterForObject(ctx context.Context, op *directbase.Adap
 		return nil, mapCtx.Err()
 	}
 
-	gcpClient, err := m.client(ctx, id.Project)
+	gcpClient, err := m.client(ctx, id.Project, id.Location)
 	if err != nil {
 		return nil, err
 	}
@@ -123,7 +113,7 @@ func (m *sitemapModel) AdapterForURL(ctx context.Context, url string) (directbas
 			log.V(2).Error(err, "url did not match DiscoveryEngineSitemap format", "url", url)
 			return nil, nil
 		}
-		gcpClient, err := m.client(ctx, id.Project)
+		gcpClient, err := m.client(ctx, id.Project, id.Location)
 		if err != nil {
 			return nil, err
 		}
