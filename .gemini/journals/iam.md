@@ -1,0 +1,4 @@
+# IAM Journal
+
+## Prepopulate Notes
+- `IAMPolicyBinding`: `v1beta1/iamdenypolicy_types.go` already defines a non-resource helper struct `IAMPolicyBinding`. When adding the new v1alpha1 `IAMPolicyBinding` CRD type, `controller-gen` matches the struct name in `v1beta1` and attempts to register `v1beta1` as a CRD version, failing with `CRD for IAMPolicyBinding.iam.cnrm.cloud.google.com has no storage version`. Adding `// +kubebuilder:skipversion` to the `IAMPolicyBinding` struct in `apis/iam/v1beta1/iamdenypolicy_types.go` instructs `controller-gen` to omit `v1beta1` from the generated CRD spec, resolving the collision cleanly.

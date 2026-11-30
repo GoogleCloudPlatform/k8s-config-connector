@@ -61,6 +61,7 @@ type AuditLogConfig struct {
 	ExemptedMembers []Member `json:"exemptedMembers,omitempty"`
 }
 
+// +kubebuilder:skipversion
 // Specifies the members to bind to an IAM role.
 type IAMPolicyBinding struct {
 	// Optional. The list of IAM users to be bound to the role.

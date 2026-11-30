@@ -208,6 +208,7 @@ BLOCKED_KINDS=(
     "GrafeasNote"
     "GSuiteAddonsDeployment"
     "IAMAccessPolicy"
+    "IAMPolicyBinding"
     "IAMPrincipalAccessBoundaryPolicy"
     "InfraManagerDeploymentGroup"
     "KMSEKMConnection"
