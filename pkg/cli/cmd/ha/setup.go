@@ -244,7 +244,7 @@ func runSetup(ctx context.Context, opts setupOptions) error {
 }
 
 func executeSetup(ctx context.Context, opts setupOptions, handles []*clusterHandle, runner commandRunner) error {
-	configurers, gkeClusters, err := initClusterConfigurers(ctx, handles, opts)
+	configurers, gkeClusters, err := initClusterConfigurers(ctx, handles, opts, runner)
 	if err != nil {
 		return err
 	}
@@ -269,7 +269,7 @@ func executeSetup(ctx context.Context, opts setupOptions, handles []*clusterHand
 	return waitForHAHealthy(ctx, opts, configurers, handles)
 }
 
-func initClusterConfigurers(ctx context.Context, handles []*clusterHandle, opts setupOptions) ([]*clusterConfigurer, []gkeClusterInfo, error) {
+func initClusterConfigurers(ctx context.Context, handles []*clusterHandle, opts setupOptions, runner commandRunner) ([]*clusterConfigurer, []gkeClusterInfo, error) {
 	if len(handles) == 0 {
 		return nil, nil, fmt.Errorf("no cluster handles provided for `config-connector ha setup`")
 	}
@@ -278,7 +278,7 @@ func initClusterConfigurers(ctx context.Context, handles []*clusterHandle, opts 
 	configurers := make([]*clusterConfigurer, 0, len(handles))
 	gkeClusters := make([]gkeClusterInfo, 0, len(handles))
 	for _, h := range handles {
-		cfg, err := newClusterConfigurer(ctx, h, opts.mclImage, opts.syncerImage, opts.leaderEndpointType, opts.leaderEndpointTypeExplicit, opts.leaseName, opts.leaseNamespace, opts.bucket)
+		cfg, err := newClusterConfigurer(ctx, h, runner, opts.mclImage, opts.syncerImage, opts.leaderEndpointType, opts.leaderEndpointTypeExplicit, opts.leaseName, opts.leaseNamespace, opts.bucket)
 		if err != nil {
 			errs = append(errs, err)
 			continue
@@ -298,11 +298,40 @@ func initClusterConfigurers(ctx context.Context, handles []*clusterHandle, opts 
 		return nil, nil, errors.Join(errs...)
 	}
 
+	clusterContexts := make(map[string][]string)
+	for _, c := range gkeClusters {
+		clusterID := fmt.Sprintf("projects/%s/locations/%s/clusters/%s", c.project, c.location, c.clusterName)
+		clusterContexts[clusterID] = append(clusterContexts[clusterID], c.contextName)
+	}
+	var dupErrs []error
+	for _, c := range gkeClusters {
+		clusterID := fmt.Sprintf("projects/%s/locations/%s/clusters/%s", c.project, c.location, c.clusterName)
+		contexts, ok := clusterContexts[clusterID]
+		if ok && len(contexts) > 1 {
+			delete(clusterContexts, clusterID)
+			dupErrs = append(dupErrs, fmt.Errorf("contexts %s resolve to the same GKE cluster %q; specify distinct clusters in --contexts", formatQuotedContexts(contexts), clusterID))
+		}
+	}
+	if len(dupErrs) > 0 {
+		return nil, nil, errors.Join(dupErrs...)
+	}
+
 	for i, cfg := range configurers {
 		cfg.setPeerProjects(peerProjectsForCluster(gkeClusters, i))
 	}
 
 	return configurers, gkeClusters, nil
+}
+
+func formatQuotedContexts(contexts []string) string {
+	quoted := make([]string, len(contexts))
+	for i, c := range contexts {
+		quoted[i] = fmt.Sprintf("%q", c)
+	}
+	if len(quoted) <= 2 {
+		return strings.Join(quoted, " and ")
+	}
+	return strings.Join(quoted[:len(quoted)-1], ", ") + ", and " + quoted[len(quoted)-1]
 }
 
 // peerProjectsForCluster returns the projects of every cluster other than clusters[selfIndex].
