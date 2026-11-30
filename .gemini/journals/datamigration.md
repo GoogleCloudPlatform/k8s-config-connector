@@ -27,3 +27,12 @@
   - Retained `DataMigrationMappingRule:MappingRule` under `--prepopulate-resource` in `generate.sh` to preserve `EmitRequired` and `+required` OpenAPI validations on nested structs.
   - Triaged all `DataMigrationMappingRule` entries in `apis/datamigration/judgement_queue.yaml`: resolved parent/location/identity-root entries to `edited`, kept `state` as user-configurable desired state (`accepted`), and deferred well-known proto types (`Empty`).
 
+### [2026-11-30] DataMigrationMappingRule Controller and E2E Fixtures
+- **Context**: Greenfield implementation of direct controller, E2E fixtures, and fuzzer for `DataMigrationMappingRule` under `datamigration.cnrm.cloud.google.com/v1alpha1`.
+- **GCP Service Behavior**:
+  - `MappingRule` requires `state: ENABLED` when creating the resource; omitting `state` causes GCP to return 400 `InvalidArgument` (`ResourceState cannot be unspecified`).
+  - In Cloud DMS API (`google.cloud.clouddms.v1.DataMigrationService`), there is no `UpdateMappingRule` RPC; mapping rules are immutable on GCP. The direct controller detects spec diffs and rejects updates while refreshing status on no-op re-reconciliation.
+  - `DatabaseMigrationConversionWorkspace` is used as a dependency in `dependencies.yaml` under `us-central1`.
+  - In `AdapterForObject`, ensured `common.NormalizeGreenfieldReferences` is called.
+
+

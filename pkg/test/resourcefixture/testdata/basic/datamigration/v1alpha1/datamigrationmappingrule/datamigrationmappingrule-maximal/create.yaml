@@ -1,0 +1,16 @@
+apiVersion: datamigration.cnrm.cloud.google.com/v1alpha1
+kind: DataMigrationMappingRule
+metadata:
+  name: datamigrationmappingrule-maximal-${uniqueId}
+spec:
+  parentRef:
+    name: datamigrationmappingrule-maximal-dep-${uniqueId}
+  displayName: Maximal Mapping Rule ${uniqueId}
+  state: ENABLED
+  ruleScope: DATABASE_ENTITY_TYPE_TABLE
+  ruleOrder: 2
+  filter:
+    entities:
+      - schema1.table1
+  singleEntityRename:
+    newName: renamed_table

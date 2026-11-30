@@ -3112,9 +3112,7 @@
 [missing_field] crd=datamigrationmappingrules.datamigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.conditionalColumnSetValue.valueTransformation.valueList.valuePresentList" is not set in unstructured objects
 [missing_field] crd=datamigrationmappingrules.datamigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.conditionalColumnSetValue.valueTransformation.valueList.values[]" is not set in unstructured objects
 [missing_field] crd=datamigrationmappingrules.datamigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.convertRowidColumn.onlyIfNoPrimaryKey" is not set in unstructured objects
-[missing_field] crd=datamigrationmappingrules.datamigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.displayName" is not set in unstructured objects
 [missing_field] crd=datamigrationmappingrules.datamigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.entityMove.newSchema" is not set in unstructured objects
-[missing_field] crd=datamigrationmappingrules.datamigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.filter.entities[]" is not set in unstructured objects
 [missing_field] crd=datamigrationmappingrules.datamigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.filter.entityNameContains" is not set in unstructured objects
 [missing_field] crd=datamigrationmappingrules.datamigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.filter.entityNamePrefix" is not set in unstructured objects
 [missing_field] crd=datamigrationmappingrules.datamigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.filter.entityNameSuffix" is not set in unstructured objects
@@ -3137,9 +3135,6 @@
 [missing_field] crd=datamigrationmappingrules.datamigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.multiColumnDataTypeChange.sourceTextFilter.sourceMinLengthFilter" is not set in unstructured objects
 [missing_field] crd=datamigrationmappingrules.datamigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.multiEntityRename.newNamePattern" is not set in unstructured objects
 [missing_field] crd=datamigrationmappingrules.datamigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.multiEntityRename.sourceNameTransformation" is not set in unstructured objects
-[missing_field] crd=datamigrationmappingrules.datamigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.parentRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=datamigrationmappingrules.datamigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.ruleOrder" is not set in unstructured objects
-[missing_field] crd=datamigrationmappingrules.datamigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.ruleScope" is not set in unstructured objects
 [missing_field] crd=datamigrationmappingrules.datamigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.setTablePrimaryKey.primaryKey" is not set in unstructured objects
 [missing_field] crd=datamigrationmappingrules.datamigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.setTablePrimaryKey.primaryKeyColumns[]" is not set in unstructured objects
 [missing_field] crd=datamigrationmappingrules.datamigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.singleColumnChange.array" is not set in unstructured objects
@@ -3157,11 +3152,9 @@
 [missing_field] crd=datamigrationmappingrules.datamigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.singleColumnChange.scale" is not set in unstructured objects
 [missing_field] crd=datamigrationmappingrules.datamigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.singleColumnChange.setValues[]" is not set in unstructured objects
 [missing_field] crd=datamigrationmappingrules.datamigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.singleColumnChange.udt" is not set in unstructured objects
-[missing_field] crd=datamigrationmappingrules.datamigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.singleEntityRename.newName" is not set in unstructured objects
 [missing_field] crd=datamigrationmappingrules.datamigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.singlePackageChange.packageBody" is not set in unstructured objects
 [missing_field] crd=datamigrationmappingrules.datamigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.singlePackageChange.packageDescription" is not set in unstructured objects
 [missing_field] crd=datamigrationmappingrules.datamigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.sourceSQLChange.sqlCode" is not set in unstructured objects
-[missing_field] crd=datamigrationmappingrules.datamigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.state" is not set in unstructured objects
 [missing_field] crd=dataplexaspecttypes.dataplex.cnrm.cloud.google.com version=v1alpha1: field ".spec.authorization.alternateUsePermission" is not set in unstructured objects
 [missing_field] crd=dataplexaspecttypes.dataplex.cnrm.cloud.google.com version=v1alpha1: field ".spec.metadataTemplate.annotations.deprecated" is not set in unstructured objects
 [missing_field] crd=dataplexaspecttypes.dataplex.cnrm.cloud.google.com version=v1alpha1: field ".spec.metadataTemplate.annotations.description" is not set in unstructured objects
