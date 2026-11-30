@@ -749,7 +749,7 @@ func DLPConnectionObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Conn
 		return nil
 	}
 	out := &krm.DLPConnectionObservedState{}
-	out.Name = direct.LazyPtr(in.GetName())
+	// MISSING: Name
 	out.Errors = direct.Slice_FromProto(mapCtx, in.Errors, Error_FromProto)
 	return out
 }
@@ -758,7 +758,7 @@ func DLPConnectionObservedState_ToProto(mapCtx *direct.MapContext, in *krm.DLPCo
 		return nil
 	}
 	out := &pb.Connection{}
-	out.Name = direct.ValueOf(in.Name)
+	// MISSING: Name
 	out.Errors = direct.Slice_ToProto(mapCtx, in.Errors, Error_ToProto)
 	return out
 }
@@ -767,6 +767,7 @@ func DLPConnectionSpec_FromProto(mapCtx *direct.MapContext, in *pb.Connection) *
 		return nil
 	}
 	out := &krm.DLPConnectionSpec{}
+	// MISSING: Name
 	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
 	out.CloudSQL = CloudSQLProperties_FromProto(mapCtx, in.GetCloudSql())
 	return out
@@ -776,6 +777,7 @@ func DLPConnectionSpec_ToProto(mapCtx *direct.MapContext, in *krm.DLPConnectionS
 		return nil
 	}
 	out := &pb.Connection{}
+	// MISSING: Name
 	out.State = direct.Enum_ToProto[pb.ConnectionState](mapCtx, in.State)
 	if oneof := CloudSQLProperties_ToProto(mapCtx, in.CloudSQL); oneof != nil {
 		out.Properties = &pb.Connection_CloudSql{CloudSql: oneof}
@@ -2378,7 +2380,7 @@ func SecretManagerCredential_FromProto(mapCtx *direct.MapContext, in *pb.SecretM
 	}
 	out := &krm.SecretManagerCredential{}
 	out.Username = direct.LazyPtr(in.GetUsername())
-	// MISSING: PasswordSecretVersionName
+	out.PasswordSecretVersionName = direct.LazyPtr(in.GetPasswordSecretVersionName())
 	return out
 }
 func SecretManagerCredential_ToProto(mapCtx *direct.MapContext, in *krm.SecretManagerCredential) *pb.SecretManagerCredential {
@@ -2387,7 +2389,7 @@ func SecretManagerCredential_ToProto(mapCtx *direct.MapContext, in *krm.SecretMa
 	}
 	out := &pb.SecretManagerCredential{}
 	out.Username = direct.ValueOf(in.Username)
-	// MISSING: PasswordSecretVersionName
+	out.PasswordSecretVersionName = direct.ValueOf(in.PasswordSecretVersionName)
 	return out
 }
 func SecretsDiscoveryTarget_FromProto(mapCtx *direct.MapContext, in *pb.SecretsDiscoveryTarget) *krm.SecretsDiscoveryTarget {

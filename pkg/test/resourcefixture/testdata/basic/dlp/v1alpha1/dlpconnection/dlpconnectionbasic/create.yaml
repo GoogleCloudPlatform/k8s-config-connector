@@ -27,6 +27,5 @@ spec:
     maxConnections: 5
     usernamePassword:
       username: "my-user"
-      secretRef:
-        external: "projects/${PROJECT_ID}/secrets/my-secret/versions/1"
+      passwordSecretVersionName: "projects/${PROJECT_ID}/secrets/my-secret/versions/1"
     cloudSQLIAM: {}
