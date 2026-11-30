@@ -7,13 +7,13 @@ metadata:
   finalizers:
   - cnrm.cloud.google.com/finalizer
   - cnrm.cloud.google.com/deletion-defender
-  generation: 2
+  generation: 3
   labels:
     cnrm-test: "true"
   name: firebasewebapp-${uniqueId}
   namespace: ${uniqueId}
 spec:
-  displayName: Display Name Basic
+  displayName: Display Name Basic Updated
   project: ${projectId}
   resourceID: projects/${projectId}/webApps/1:${projectNumber}:web:d845db9c6118f7948b7d90
 status:
@@ -25,4 +25,4 @@ status:
     status: "True"
     type: Ready
   name: projects/${projectId}/webApps/1:${projectNumber}:web:d845db9c6118f7948b7d90
-  observedGeneration: 2
+  observedGeneration: 3
