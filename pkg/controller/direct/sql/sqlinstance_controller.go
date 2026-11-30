@@ -707,12 +707,47 @@ func (a *sqlInstanceAdapter) cloneInstance(ctx context.Context, createOp *direct
 	return setStatus(u, status)
 }
 
+func stripExpiredAuthorizedNetworks(instance *api.DatabaseInstance, now time.Time) []string {
+	if instance == nil || instance.Settings == nil || instance.Settings.IpConfiguration == nil {
+		return nil
+	}
+	var kept []*api.AclEntry
+	var stripped []string
+	for _, entry := range instance.Settings.IpConfiguration.AuthorizedNetworks {
+		if entry == nil {
+			continue
+		}
+		if entry.ExpirationTime != "" {
+			if expTime, err := time.Parse(time.RFC3339Nano, entry.ExpirationTime); err == nil {
+				if expTime.Before(now) {
+					summary := entry.Value
+					if entry.Name != "" {
+						summary = fmt.Sprintf("%s (%s)", entry.Name, entry.Value)
+					}
+					if summary == "" {
+						summary = entry.ExpirationTime
+					}
+					stripped = append(stripped, summary)
+					continue
+				}
+			}
+		}
+		kept = append(kept, entry)
+	}
+	instance.Settings.IpConfiguration.AuthorizedNetworks = kept
+	return stripped
+}
+
 func (a *sqlInstanceAdapter) insertInstance(ctx context.Context, createOp *directbase.CreateOperation) error {
 	log := klog.FromContext(ctx)
 	u := createOp.GetUnstructured()
 	desiredGCP, err := SQLInstanceKRMToGCP(a.desired, a.actual, a.fieldMeta)
 	if err != nil {
 		return err
+	}
+
+	if stripped := stripExpiredAuthorizedNetworks(desiredGCP, time.Now()); len(stripped) > 0 {
+		log.V(0).Info("ignoring expired authorizedNetworks entries; consider removing them from spec", "instance", a.resourceID, "expiredEntries", stripped)
 	}
 
 	op, err := a.sqlInstancesClient.Insert(a.projectID, desiredGCP).Context(ctx).Do()
@@ -926,6 +961,10 @@ func (a *sqlInstanceAdapter) Update(ctx context.Context, updateOp *directbase.Up
 	desiredGCP, err := SQLInstanceKRMToGCP(a.desired, a.actual, a.fieldMeta)
 	if err != nil {
 		return err
+	}
+
+	if stripped := stripExpiredAuthorizedNetworks(desiredGCP, time.Now()); len(stripped) > 0 {
+		log.V(0).Info("ignoring expired authorizedNetworks entries; consider removing them from spec", "instance", a.resourceID, "expiredEntries", stripped)
 	}
 
 	instanceForStatus := a.actual

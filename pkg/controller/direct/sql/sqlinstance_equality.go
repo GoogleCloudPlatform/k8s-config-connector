@@ -19,6 +19,7 @@ import (
 	"reflect"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/privateca/privatecarefs"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/structuredreporting"
@@ -579,18 +580,44 @@ func (a AclEntriesByName) Less(i, j int) bool {
 }
 
 func DiffAclEntryLists(desired []*api.AclEntry, actual []*api.AclEntry) *structuredreporting.Diff {
+	return diffAclEntryListsAt(desired, actual, time.Now())
+}
+
+func diffAclEntryListsAt(desired []*api.AclEntry, actual []*api.AclEntry, now time.Time) *structuredreporting.Diff {
 	diff := &structuredreporting.Diff{}
-	if len(desired) != len(actual) {
+
+	filterExpired := func(entries []*api.AclEntry) []*api.AclEntry {
+		var out []*api.AclEntry
+		for _, entry := range entries {
+			if entry == nil {
+				continue
+			}
+			if entry.ExpirationTime != "" {
+				if expTime, err := time.Parse(time.RFC3339Nano, entry.ExpirationTime); err == nil {
+					if expTime.Before(now) {
+						continue
+					}
+				}
+			}
+			out = append(out, entry)
+		}
+		return out
+	}
+
+	desiredFiltered := filterExpired(desired)
+	actualFiltered := filterExpired(actual)
+
+	if len(desiredFiltered) != len(actualFiltered) {
 		diff.AddField(".settings.ipConfiguration.authorizedNetworks", actual, desired)
 		return diff
 	}
 	// Copy and sort so we don't modify the arguments
-	desiredSorted := make([]*api.AclEntry, len(desired))
-	copy(desiredSorted, desired)
+	desiredSorted := make([]*api.AclEntry, len(desiredFiltered))
+	copy(desiredSorted, desiredFiltered)
 	sort.Sort(AclEntriesByName(desiredSorted))
 
-	actualSorted := make([]*api.AclEntry, len(actual))
-	copy(actualSorted, actual)
+	actualSorted := make([]*api.AclEntry, len(actualFiltered))
+	copy(actualSorted, actualFiltered)
 	sort.Sort(AclEntriesByName(actualSorted))
 
 	for i := 0; i < len(desiredSorted); i++ {
@@ -608,7 +635,15 @@ func DiffAclEntries(desired *api.AclEntry, actual *api.AclEntry) *structuredrepo
 		actual = &api.AclEntry{}
 	}
 	if desired.ExpirationTime != actual.ExpirationTime {
-		diff.AddField(".settings.ipConfiguration.authorizedNetworks.expirationTime", actual.ExpirationTime, desired.ExpirationTime)
+		desiredTime, err1 := time.Parse(time.RFC3339Nano, desired.ExpirationTime)
+		actualTime, err2 := time.Parse(time.RFC3339Nano, actual.ExpirationTime)
+		if err1 == nil && err2 == nil {
+			if !desiredTime.Equal(actualTime) {
+				diff.AddField(".settings.ipConfiguration.authorizedNetworks.expirationTime", actual.ExpirationTime, desired.ExpirationTime)
+			}
+		} else {
+			diff.AddField(".settings.ipConfiguration.authorizedNetworks.expirationTime", actual.ExpirationTime, desired.ExpirationTime)
+		}
 	}
 	// Ignore Kind. It is sometimes not set in API responses.
 	if desired.Name != actual.Name {
