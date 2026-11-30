@@ -170,7 +170,13 @@ func (a *FlowAdapter) Create(ctx context.Context, createOp *directbase.CreateOpe
 	if err := parsedID.FromExternal(created.GetName()); err != nil {
 		return err
 	}
-	a.id.Flow = parsedID.Flow
+	resourceID := parsedID.Flow
+	if a.desiredKRM.Spec.ResourceID == nil || *a.desiredKRM.Spec.ResourceID == "" {
+		if err := createOp.SetSpecResourceID(ctx, resourceID); err != nil {
+			return err
+		}
+	}
+	a.id.Flow = resourceID
 	a.actual = created
 
 	status := &krm.DialogflowCXFlowStatus{}
