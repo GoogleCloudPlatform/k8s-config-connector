@@ -15,8 +15,7 @@
 // API sources for SecurityCenterManagementSecurityHealthAnalyticsCustomModule, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/1765b559c42386788ff0c6412491277b4791107a/google/cloud/securitycentermanagement/v1/security_center_management.proto
 // +kcc:source:service-docs=https://cloud.google.com/security-command-center/docs/reference/security-center-management/rest
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/securitycentermanagement/docs/reference/rest/v1/organizations.locations.securityHealthAnalyticsCustomModules
+// +kcc:source:resource-docs=https://cloud.google.com/security-command-center/docs/reference/security-center-management/rest/v1/organizations.locations.securityHealthAnalyticsCustomModules
 
 package v1alpha1
 

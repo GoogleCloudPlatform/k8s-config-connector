@@ -7,3 +7,11 @@
   - Replaced `ProjectRef` with `refs.OrganizationRef` in `securitycentermanagementeventthreatdetectioncustommodule_types.go`.
   - Converted `Location` from `string` to `*string` and updated `securitycentermanagementeventthreatdetectioncustommodule_identity.go` to handle nil checks/dereferencing for the `Location` field.
 - **Impact**: Enables support for the organization-level `SecurityCenterManagementEventThreatDetectionCustomModule` resource while adhering to strict KCC KRM guidelines regarding pointers for scalar primitive types.
+
+### [2026-11-30] SecurityCenterManagementSecurityHealthAnalyticsCustomModule Types Judgement Triage
+- **Context**: Triaging judgement queue and finalizing direct KRM types and identity for `SecurityCenterManagementSecurityHealthAnalyticsCustomModule`.
+- **Learnings & Decisions**:
+  - The resource is organization-scoped with location: `organizations/{organization}/locations/{location}/securityHealthAnalyticsCustomModules/{custom_module}`. Retained `OrganizationRef` and `Location` in spec as no shared reference type covers `organizations/{organization}/locations/{location}`.
+  - The resource ID is server-generated: `CreateSecurityHealthAnalyticsCustomModuleRequest` does not accept a custom module ID parameter, and `name` is marked `IDENTIFIER`. The identity correctly implements `identity.ServerGeneratedIdentity`.
+  - The REST documentation URL was updated to `https://cloud.google.com/security-command-center/docs/reference/security-center-management/rest/v1/organizations.locations.securityHealthAnalyticsCustomModules`.
+

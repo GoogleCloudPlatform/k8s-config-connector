@@ -39,7 +39,6 @@ ${CONTROLLERBUILDER} generate-types \
 ${CONTROLLERBUILDER} generate-types \
   --service google.cloud.securitycentermanagement.v1 \
   --api-version securitycentermanagement.cnrm.cloud.google.com/v1alpha1 \
-  --prepopulate-resource \
   --resource SecurityCenterManagementSecurityHealthAnalyticsCustomModule:SecurityHealthAnalyticsCustomModule
 
 ${CONTROLLERBUILDER} generate-identity \
