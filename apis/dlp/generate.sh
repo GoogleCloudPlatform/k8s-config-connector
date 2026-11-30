@@ -50,7 +50,8 @@ ${CONTROLLERBUILDER} generate-identity \
   --service google.privacy.dlp.v2 \
   --api-version dlp.cnrm.cloud.google.com/v1alpha1 \
   --resource DLPContentPolicy:ContentPolicy \
-  --resource DLPConnection:Connection
+  --resource DLPConnection:Connection \
+  --pattern DLPConnection=projects/{project}/locations/{location}/connections/{connection}
 
 ${CONTROLLERBUILDER} generate-mapper \
   --service google.privacy.dlp.v2 \

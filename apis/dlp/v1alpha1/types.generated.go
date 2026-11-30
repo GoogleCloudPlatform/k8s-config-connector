@@ -1872,19 +1872,20 @@ type ProcessingLocation_ImageFallbackLocation struct {
 type ProcessingLocation_MultiRegionProcessing struct {
 }
 
+/* found existing non-generated go type "SecretManagerCredential", skipping
+
 // +kcc:proto=google.privacy.dlp.v2.SecretManagerCredential
 type SecretManagerCredential struct {
 	// Required. The username.
 	// +kcc:proto:field=google.privacy.dlp.v2.SecretManagerCredential.username
-	// +required
 	Username *string `json:"username,omitempty"`
 
 	// Required. The name of the Secret Manager resource that stores the password,
 	//  in the form `projects/project-id/secrets/secret-name/versions/version`.
 	// +kcc:proto:field=google.privacy.dlp.v2.SecretManagerCredential.password_secret_version_name
-	// +required
 	PasswordSecretVersionName *string `json:"passwordSecretVersionName,omitempty"`
 }
+*/
 
 // +kcc:proto=google.privacy.dlp.v2.SecretsDiscoveryTarget
 type SecretsDiscoveryTarget struct {

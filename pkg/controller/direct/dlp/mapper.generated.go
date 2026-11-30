@@ -749,7 +749,7 @@ func DLPConnectionObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Conn
 		return nil
 	}
 	out := &krm.DLPConnectionObservedState{}
-	// MISSING: Name
+	out.Name = direct.LazyPtr(in.GetName())
 	out.Errors = direct.Slice_FromProto(mapCtx, in.Errors, Error_FromProto)
 	return out
 }
@@ -758,7 +758,7 @@ func DLPConnectionObservedState_ToProto(mapCtx *direct.MapContext, in *krm.DLPCo
 		return nil
 	}
 	out := &pb.Connection{}
-	// MISSING: Name
+	out.Name = direct.ValueOf(in.Name)
 	out.Errors = direct.Slice_ToProto(mapCtx, in.Errors, Error_ToProto)
 	return out
 }
@@ -767,7 +767,6 @@ func DLPConnectionSpec_FromProto(mapCtx *direct.MapContext, in *pb.Connection) *
 		return nil
 	}
 	out := &krm.DLPConnectionSpec{}
-	// MISSING: Name
 	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
 	out.CloudSQL = CloudSQLProperties_FromProto(mapCtx, in.GetCloudSql())
 	return out
@@ -777,7 +776,6 @@ func DLPConnectionSpec_ToProto(mapCtx *direct.MapContext, in *krm.DLPConnectionS
 		return nil
 	}
 	out := &pb.Connection{}
-	// MISSING: Name
 	out.State = direct.Enum_ToProto[pb.ConnectionState](mapCtx, in.State)
 	if oneof := CloudSQLProperties_ToProto(mapCtx, in.CloudSQL); oneof != nil {
 		out.Properties = &pb.Connection_CloudSql{CloudSql: oneof}
@@ -2374,24 +2372,32 @@ func ProcessingLocation_MultiRegionProcessing_ToProto(mapCtx *direct.MapContext,
 	out := &pb.ProcessingLocation_MultiRegionProcessing{}
 	return out
 }
+
+/* found existing non-generated mapping function "SecretManagerCredential_FromProto", skipping
 func SecretManagerCredential_FromProto(mapCtx *direct.MapContext, in *pb.SecretManagerCredential) *krm.SecretManagerCredential {
 	if in == nil {
 		return nil
 	}
 	out := &krm.SecretManagerCredential{}
 	out.Username = direct.LazyPtr(in.GetUsername())
-	out.PasswordSecretVersionName = direct.LazyPtr(in.GetPasswordSecretVersionName())
+	// MISSING: PasswordSecretVersionName
 	return out
 }
-func SecretManagerCredential_ToProto(mapCtx *direct.MapContext, in *krm.SecretManagerCredential) *pb.SecretManagerCredential {
-	if in == nil {
-		return nil
+*/
+
+/*
+found existing non-generated mapping function "SecretManagerCredential_ToProto", skipping
+
+	func SecretManagerCredential_ToProto(mapCtx *direct.MapContext, in *krm.SecretManagerCredential) *pb.SecretManagerCredential {
+		if in == nil {
+			return nil
+		}
+		out := &pb.SecretManagerCredential{}
+		out.Username = direct.ValueOf(in.Username)
+		// MISSING: PasswordSecretVersionName
+		return out
 	}
-	out := &pb.SecretManagerCredential{}
-	out.Username = direct.ValueOf(in.Username)
-	out.PasswordSecretVersionName = direct.ValueOf(in.PasswordSecretVersionName)
-	return out
-}
+*/
 func SecretsDiscoveryTarget_FromProto(mapCtx *direct.MapContext, in *pb.SecretsDiscoveryTarget) *krm.SecretsDiscoveryTarget {
 	if in == nil {
 		return nil

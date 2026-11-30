@@ -93,15 +93,41 @@ spec:
                   usernamePassword:
                     description: A username and password stored in Secret Manager.
                     properties:
-                      passwordSecretVersionName:
-                        description: Required. The name of the Secret Manager resource
-                          that stores the password, in the form `projects/project-id/secrets/secret-name/versions/version`.
-                        type: string
+                      secretRef:
+                        description: Required. The Secret Manager secret version that
+                          stores the password.
+                        oneOf:
+                        - not:
+                            required:
+                            - external
+                          required:
+                          - name
+                        - not:
+                            anyOf:
+                            - required:
+                              - name
+                            - required:
+                              - namespace
+                          required:
+                          - external
+                        properties:
+                          external:
+                            description: ' If provided must be in the format `projects/*/secrets/*/versions/*`.'
+                            type: string
+                          name:
+                            description: The `name` field of a `SecretManagerSecretVersion`
+                              resource.
+                            type: string
+                          namespace:
+                            description: The `metadata.namespace` field of a `SecretManagerSecretVersion`
+                              resource.
+                            type: string
+                        type: object
                       username:
                         description: Required. The username.
                         type: string
                     required:
-                    - passwordSecretVersionName
+                    - secretRef
                     - username
                     type: object
                 required:
@@ -109,10 +135,13 @@ spec:
                 - maxConnections
                 type: object
               location:
-                description: The location of this resource.
+                description: The location that this resource belongs to.
                 type: string
+                x-kubernetes-validations:
+                - message: Location is immutable.
+                  rule: self == oldSelf
               projectRef:
-                description: The project that this resource belongs to.
+                description: The Project that this resource belongs to.
                 oneOf:
                 - not:
                     required:
@@ -144,8 +173,9 @@ spec:
                     type: string
                 type: object
               resourceID:
-                description: The DLPConnection name. If not given, the metadata.name
-                  will be used.
+                description: The DLPConnection name. The server-generated name of
+                  the resource. Used for acquisition only. Leave unset to create a
+                  new resource.
                 type: string
               state:
                 description: Required. The connection's state in its lifecycle.
@@ -233,6 +263,9 @@ spec:
                           type: array
                       type: object
                     type: array
+                  name:
+                    description: 'Output only. Name of the connection: `projects/{project}/locations/{location}/connections/{name}`.'
+                    type: string
                 type: object
             type: object
         required:

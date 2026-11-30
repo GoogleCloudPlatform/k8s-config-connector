@@ -20,6 +20,7 @@
 package v1alpha1
 
 import (
+	parent "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/parent"
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -31,14 +32,11 @@ var DLPConnectionGVK = GroupVersion.WithKind("DLPConnection")
 // +kcc:spec:proto=google.privacy.dlp.v2.Connection
 // +kcc:required-from-proto
 type DLPConnectionSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
+	*parent.ProjectAndLocationRef `json:",inline"`
 
-	// The location of this resource.
-	Location *string `json:"location"`
-
-	// The DLPConnection name. If not given, the metadata.name will be used.
+	// The DLPConnection name. The server-generated name of the resource. Used for acquisition only. Leave unset to create a new resource.
 	ResourceID *string `json:"resourceID,omitempty"`
+
 	// Required. The connection's state in its lifecycle.
 	// +kcc:proto:field=google.privacy.dlp.v2.Connection.state
 	// +required
@@ -47,6 +45,19 @@ type DLPConnectionSpec struct {
 	// Connect to a Cloud SQL instance.
 	// +kcc:proto:field=google.privacy.dlp.v2.Connection.cloud_sql
 	CloudSQL *CloudSQLProperties `json:"cloudSQL,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.SecretManagerCredential
+type SecretManagerCredential struct {
+	// Required. The username.
+	// +kcc:proto:field=google.privacy.dlp.v2.SecretManagerCredential.username
+	// +required
+	Username *string `json:"username,omitempty"`
+
+	// Required. The Secret Manager secret version that stores the password.
+	// +kcc:proto:field=google.privacy.dlp.v2.SecretManagerCredential.password_secret_version_name
+	// +required
+	SecretRef *refsv1beta1.SecretManagerSecretVersionRef `json:"secretRef,omitempty"`
 }
 
 // DLPConnectionStatus defines the config connector machine state of DLPConnection
@@ -68,6 +79,11 @@ type DLPConnectionStatus struct {
 // DLPConnectionObservedState is the state of the DLPConnection resource as most recently observed in GCP.
 // +kcc:observedstate:proto=google.privacy.dlp.v2.Connection
 type DLPConnectionObservedState struct {
+	// Output only. Name of the connection:
+	//  `projects/{project}/locations/{location}/connections/{name}`.
+	// +kcc:proto:field=google.privacy.dlp.v2.Connection.name
+	Name *string `json:"name,omitempty"`
+
 	// Output only. Set if status == ERROR, to provide additional details. Will
 	//  store the last 10 errors sorted with the most recent first.
 	// +kcc:proto:field=google.privacy.dlp.v2.Connection.errors
