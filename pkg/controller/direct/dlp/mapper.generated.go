@@ -2372,6 +2372,8 @@ func ProcessingLocation_MultiRegionProcessing_ToProto(mapCtx *direct.MapContext,
 	out := &pb.ProcessingLocation_MultiRegionProcessing{}
 	return out
 }
+
+/* found existing non-generated mapping function "SecretManagerCredential_FromProto", skipping
 func SecretManagerCredential_FromProto(mapCtx *direct.MapContext, in *pb.SecretManagerCredential) *krm.SecretManagerCredential {
 	if in == nil {
 		return nil
@@ -2381,15 +2383,21 @@ func SecretManagerCredential_FromProto(mapCtx *direct.MapContext, in *pb.SecretM
 	// MISSING: PasswordSecretVersionName
 	return out
 }
-func SecretManagerCredential_ToProto(mapCtx *direct.MapContext, in *krm.SecretManagerCredential) *pb.SecretManagerCredential {
-	if in == nil {
-		return nil
+*/
+
+/*
+found existing non-generated mapping function "SecretManagerCredential_ToProto", skipping
+
+	func SecretManagerCredential_ToProto(mapCtx *direct.MapContext, in *krm.SecretManagerCredential) *pb.SecretManagerCredential {
+		if in == nil {
+			return nil
+		}
+		out := &pb.SecretManagerCredential{}
+		out.Username = direct.ValueOf(in.Username)
+		// MISSING: PasswordSecretVersionName
+		return out
 	}
-	out := &pb.SecretManagerCredential{}
-	out.Username = direct.ValueOf(in.Username)
-	// MISSING: PasswordSecretVersionName
-	return out
-}
+*/
 func SecretsDiscoveryTarget_FromProto(mapCtx *direct.MapContext, in *pb.SecretsDiscoveryTarget) *krm.SecretsDiscoveryTarget {
 	if in == nil {
 		return nil

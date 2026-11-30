@@ -23,6 +23,10 @@
 
 package v1alpha1
 
+import (
+	common "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common"
+)
+
 /* unreachable type AdjustByImageFindings
 // +kcc:proto=google.privacy.dlp.v2.AdjustByImageFindings
 type AdjustByImageFindings struct {
@@ -271,14 +275,9 @@ type CloudSQLDiscoveryTarget struct {
 	Disabled *Disabled `json:"disabled,omitempty"`
 }
 
-/* found existing non-generated go type "CloudSQLIAMCredential", skipping
-
 // +kcc:proto=google.privacy.dlp.v2.CloudSqlIamCredential
 type CloudSQLIAMCredential struct {
 }
-*/
-
-/* found existing non-generated go type "CloudSQLProperties", skipping
 
 // +kcc:proto=google.privacy.dlp.v2.CloudSqlProperties
 type CloudSQLProperties struct {
@@ -306,14 +305,15 @@ type CloudSQLProperties struct {
 	// Required. The DLP API will limit its connections to max_connections.
 	//  Must be 2 or greater.
 	// +kcc:proto:field=google.privacy.dlp.v2.CloudSqlProperties.max_connections
+	// +required
 	MaxConnections *int32 `json:"maxConnections,omitempty"`
 
 	// Required. The database engine used by the Cloud SQL instance that this
 	//  connection configures.
 	// +kcc:proto:field=google.privacy.dlp.v2.CloudSqlProperties.database_engine
+	// +required
 	DatabaseEngine *string `json:"databaseEngine,omitempty"`
 }
-*/
 
 // +kcc:proto=google.privacy.dlp.v2.CloudStorageDiscoveryTarget
 type CloudStorageDiscoveryTarget struct {
@@ -1414,8 +1414,6 @@ type Encloses struct {
 }
 */
 
-/* found existing non-generated go type "Error", skipping
-
 // +kcc:proto=google.privacy.dlp.v2.Error
 type Error struct {
 	// Detailed error codes and messages.
@@ -1431,7 +1429,6 @@ type Error struct {
 	// +kcc:proto:field=google.privacy.dlp.v2.Error.extra_info
 	ExtraInfo *string `json:"extraInfo,omitempty"`
 }
-*/
 
 // +kcc:proto=google.privacy.dlp.v2.ExcludeByHotword
 type ExcludeByHotword struct {

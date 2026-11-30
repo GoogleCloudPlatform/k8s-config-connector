@@ -40,4 +40,22 @@
   5. Recorded authentic `_http.log` and `_generated_object_*.golden.yaml` on real GCP (`cnrm-barni-4`) for `dlpcontentpolicy-minimal` and `dlpcontentpolicy-maximal`, passing all 7 HTTP lifecycle report validation checks.
 - **Impact**: Completes Step 2 for `DLPContentPolicy` with verified round-trip fuzzing and authentic E2E fixtures.
 
+### [2026-11-30] DLPConnection Prepopulate Types, Identity, and Judgement Queue
+- **Context**: Prepopulating direct KRM types, identity, and judgement queue for `DLPConnection` under `dlp.cnrm.cloud.google.com/v1alpha1` following Greenfield Step 1a (`prepopulate/SKILL.md`).
+- **Findings & Actions**:
+  1. Updated `apis/dlp/generate.sh` to include `DLPConnection:Connection` in `generate-types --prepopulate-resource` and `generate-identity`.
+  2. Scaffolds `dlpconnection_types.go` with `+kcc:required-from-proto` and generates `dlpconnection_identity.generated.go`, `dlpconnection_reference.generated.go`, and `dlpconnection_identity_generated_test.go`.
+  3. Prepopulated 6 open entries in `apis/dlp/judgement_queue.yaml` (including `untriaged-bulk-generation`, `identity-multi-pattern`, `identity-server-generated-id`, `sensitive-field`, `possible-reference-by-name`, and `location-or-parent-ref`) for Step 1b triage.
+  4. Updated `dlpconnectionbasic/create.yaml` to use `passwordSecretVersionName` matching the raw proto field and generated CRD schema.
+  5. Recorded `.spec.cloudSQL.usernamePassword` in `tests/apichecks/testdata/exceptions/sensitive.txt`.
+- **Impact**: Prepopulates types, identity, and judgement queue for `DLPConnection`, enabling Greenfield Step 1b triage.
 
+### [2026-11-30] DLPConnection Judgement Queue Triage and Type Finalization
+- **Context**: Triaging `apis/dlp/judgement_queue.yaml` and finalizing direct KRM types and identity for `DLPConnection` under `apis/dlp/v1alpha1`.
+- **Findings & Actions**:
+  1. Parent & Location (`location-or-parent-ref`): Inlined `*parent.ProjectAndLocationRef` in `DLPConnectionSpec`, replacing separate `ProjectRef` and `Location` fields while keeping the CRD schema identical and enforcing immutability on `location`.
+  2. Identity Pattern (`identity-multi-pattern`): Locked in canonical pattern `projects/{project}/locations/{location}/connections/{connection}` via `--pattern` in `apis/dlp/generate.sh`.
+  3. Server-Generated ID (`identity-server-generated-id`): Confirmed `CreateConnectionRequest` has no `connection_id` parameter and `Connection.name` is marked `OUTPUT_ONLY` in proto; verified `DLPConnectionIdentity` implements `identity.ServerGeneratedIdentity` and updated `spec.resourceID` comment.
+  4. Secret Version Reference (`possible-reference-by-name`): Resolved `.spec.cloudSQL.usernamePassword.passwordSecretVersionName` by moving `SecretManagerCredential` to `dlpconnection_types.go` and retaining `SecretRef *refsv1beta1.SecretManagerSecretVersionRef` (`json:"secretRef,omitempty"`) matching the pre-existing CRD schema for backward compatibility. Added handwritten mappers for `SecretManagerCredential` in `pkg/controller/direct/dlp/mappings.go`.
+  5. Sensitive Field (`sensitive-field`): Resolved with `resolution: deferred` as password is provided via `secretRef`. Removed the obsolete exception from `tests/apichecks/testdata/exceptions/sensitive.txt`.
+- **Impact**: Fully resolves all 6 judgement queue entries for `DLPConnection` while maintaining backward compatibility with the existing CRD schema and ensuring all conformance and backward compatibility tests pass.

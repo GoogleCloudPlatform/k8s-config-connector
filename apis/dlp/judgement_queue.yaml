@@ -21,6 +21,51 @@
 # file does not have.
 
 entries:
+  - kind: DLPConnection
+    group: dlp.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: resolved
+    resolution: edited
+    note: triaged DLPConnection; inlined ProjectAndLocationRef, locked in project-level pattern via --pattern, verified server-generated ID, retained secretRef for SecretManagerSecretVersionRef
+  - kind: DLPConnection
+    group: dlp.cnrm.cloud.google.com
+    reason: identity-multi-pattern
+    detail: proto message google.privacy.dlp.v2.Connection declares 2 resource name patterns (projects/{project}/locations/{location}/connections/{connection}, organizations/{organization}/locations/{location}/connections/{connection}); generated identity uses "projects/{project}/locations/{location}/connections/{connection}" (pass --pattern DLPConnection=<pattern> to override)
+    status: resolved
+    resolution: accepted
+    note: locked in canonical projects/{project}/locations/{location}/connections/{connection} pattern via --pattern in generate.sh
+  - kind: DLPConnection
+    group: dlp.cnrm.cloud.google.com
+    reason: identity-server-generated-id
+    detail: generated DLPConnectionIdentity implements identity.ServerGeneratedIdentity because the Create RPC has no *_id parameter; confirm whether the resource ID is truly server-generated or client-specified in .name
+    status: resolved
+    resolution: accepted
+    note: confirmed server-generated ID; CreateConnectionRequest has no connection_id parameter and Connection.name is output-only
+  - kind: DLPConnection
+    group: dlp.cnrm.cloud.google.com
+    field: .spec.cloudSQL.usernamePassword
+    reason: sensitive-field
+    detail: the name says this holds a password, and it is generated as a plain value. Leave this open until we settle how new Kinds take secrets
+    status: resolved
+    resolution: deferred
+    note: deferred pending team policy on sensitive field; password is provided via secretRef
+  - kind: DLPConnection
+    group: dlp.cnrm.cloud.google.com
+    field: .spec.cloudSQL.usernamePassword.passwordSecretVersionName
+    reason: possible-reference-by-name
+    detail: SecretManagerSecretVersionRef
+    status: resolved
+    resolution: edited
+    note: retained secretRef (*refsv1beta1.SecretManagerSecretVersionRef) matching existing CRD schema
+  - kind: DLPConnection
+    group: dlp.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
+    status: resolved
+    resolution: edited
+    note: replaced ProjectRef and Location with inlined *parent.ProjectAndLocationRef
   - kind: DLPContentPolicy
     group: dlp.cnrm.cloud.google.com
     reason: untriaged-bulk-generation

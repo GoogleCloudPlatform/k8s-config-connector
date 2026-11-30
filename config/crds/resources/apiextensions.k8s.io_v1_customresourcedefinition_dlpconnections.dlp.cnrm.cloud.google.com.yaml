@@ -8,7 +8,6 @@ metadata:
   creationTimestamp: null
   labels:
     cnrm.cloud.google.com/managed-by-kcc: "true"
-    cnrm.cloud.google.com/stability-level: alpha
     cnrm.cloud.google.com/system: "true"
   name: dlpconnections.dlp.cnrm.cloud.google.com
 spec:
@@ -136,8 +135,11 @@ spec:
                 - maxConnections
                 type: object
               location:
-                description: The location of this resource.
+                description: The location that this resource belongs to.
                 type: string
+                x-kubernetes-validations:
+                - message: Location is immutable.
+                  rule: self == oldSelf
               projectRef:
                 description: The Project that this resource belongs to.
                 oneOf:
@@ -171,16 +173,12 @@ spec:
                     type: string
                 type: object
               resourceID:
-                description: The DLPConnection name. If not given, the metadata.name
-                  will be used.
+                description: The DLPConnection name. The server-generated name of
+                  the resource. Used for acquisition only. Leave unset to create a
+                  new resource.
                 type: string
               state:
                 description: Required. The connection's state in its lifecycle.
-                enum:
-                - CONNECTION_STATE_UNSPECIFIED
-                - MISSING_CREDENTIALS
-                - AVAILABLE
-                - ERROR
                 type: string
             required:
             - location
