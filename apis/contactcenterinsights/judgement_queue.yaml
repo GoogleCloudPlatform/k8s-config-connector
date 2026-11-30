@@ -75,6 +75,13 @@ entries:
     note: modelled as spec.parentRef (*CCInsightsQAScorecardRevisionRef); removed ProjectRef and Location
   - kind: CCInsightsQaQuestion
     group: contactcenterinsights.cnrm.cloud.google.com
+    reason: identity-server-generated-id
+    detail: generated CCInsightsQaQuestionIdentity implements identity.ServerGeneratedIdentity because the Create RPC has no *_id parameter; confirm whether the resource ID is truly server-generated or client-specified in .name
+    status: resolved
+    resolution: accepted
+    note: Real GCP ignores qaQuestionId query parameter and always assigns a server-generated numeric ID
+  - kind: CCInsightsQaQuestion
+    group: contactcenterinsights.cnrm.cloud.google.com
     reason: parent-ref-not-modelled
     detail: the parent is projects/{project}/locations/{location}/qaScorecards/{qa_scorecard}/revisions/{revision}, and no RevisionRef type exists to point at; add the parent resource first, then model this as a reference
     status: resolved

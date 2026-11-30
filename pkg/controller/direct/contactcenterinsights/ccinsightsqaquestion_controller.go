@@ -131,6 +131,10 @@ func (a *QaQuestionAdapter) Find(ctx context.Context) (bool, error) {
 	log := klog.FromContext(ctx)
 	log.V(2).Info("getting QaQuestion", "name", a.id)
 
+	if !a.id.HasIdentitySpecified() {
+		return false, nil
+	}
+
 	req := &contactcenterinsightspb.GetQaQuestionRequest{
 		Name: a.id.String(),
 	}
@@ -167,14 +171,19 @@ func (a *QaQuestionAdapter) Create(ctx context.Context, createOp *directbase.Cre
 	if err != nil {
 		return fmt.Errorf("creating QaQuestion %s: %w", a.id, err)
 	}
-	log.V(2).Info("successfully created QaQuestion", "name", a.id)
+	log.V(2).Info("successfully created QaQuestion", "name", created.GetName())
 
 	status := &krm.CCInsightsQaQuestionStatus{}
 	status.ObservedState = CCInsightsQaQuestionObservedState_FromProto(mapCtx, created)
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
-	status.ExternalRef = direct.LazyPtr(a.id.String())
+	createdID := *a.id
+	createdName := created.GetName()
+	if slash := strings.LastIndex(createdName, "/"); slash != -1 {
+		createdID.QaQuestion = createdName[slash+1:]
+	}
+	status.ExternalRef = direct.LazyPtr(createdID.String())
 	return createOp.UpdateStatus(ctx, status, nil)
 }
 
@@ -251,6 +260,10 @@ func (a *QaQuestionAdapter) Export(ctx context.Context) (*unstructured.Unstructu
 func (a *QaQuestionAdapter) Delete(ctx context.Context, deleteOp *directbase.DeleteOperation) (bool, error) {
 	log := klog.FromContext(ctx)
 	log.V(2).Info("deleting QaQuestion", "name", a.id)
+
+	if !a.id.HasIdentitySpecified() {
+		return true, nil
+	}
 
 	req := &contactcenterinsightspb.DeleteQaQuestionRequest{
 		Name: a.id.String(),

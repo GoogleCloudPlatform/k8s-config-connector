@@ -1,0 +1,28 @@
+apiVersion: contactcenterinsights.cnrm.cloud.google.com/v1alpha1
+kind: CCInsightsQaQuestion
+metadata:
+  name: qaquestion-max-${uniqueId}
+spec:
+  parentRef:
+    name: rev-max-${uniqueId}
+  abbreviation: "greeting-qa"
+  questionBody: "Did the agent greet the customer and offer assistance?"
+  answerInstructions: "Listen to the first 30 seconds of the call for a standard greeting."
+  order: 1
+  tags:
+  - "BUSINESS"
+  answerChoices:
+  - key: "excellent"
+    strValue: "excellent"
+    score: 1.0
+  - key: "good"
+    strValue: "good"
+    score: 0.8
+  - key: "fair"
+    strValue: "fair"
+    score: 0.5
+  - key: "poor"
+    strValue: "poor"
+    score: 0.0
+  - key: "na"
+    naValue: true

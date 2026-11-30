@@ -56,11 +56,11 @@ func ccInsightsQaQuestionFuzzer() fuzztesting.KRMFuzzer {
 	// Identity / Special fields
 	f.Unimplemented_Identity(".name")
 
-	// Unimplemented / Not Yet Triaged fields
-	f.Unimplemented_NotYetTriaged(".answer_choices[].bool_value")
-	f.Unimplemented_NotYetTriaged(".answer_choices[].na_value")
-	f.Unimplemented_NotYetTriaged(".answer_choices[].num_value")
-	f.Unimplemented_NotYetTriaged(".answer_choices[].str_value")
+	// Oneof fields in answer_choices
+	f.SpecField(".answer_choices[].bool_value")
+	f.SpecField(".answer_choices[].na_value")
+	f.SpecField(".answer_choices[].num_value")
+	f.SpecField(".answer_choices[].str_value")
 
 	return f
 }

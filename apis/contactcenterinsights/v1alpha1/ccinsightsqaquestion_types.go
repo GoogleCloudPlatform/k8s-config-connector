@@ -35,7 +35,7 @@ type CCInsightsQaQuestionSpec struct {
 	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="parentRef is immutable"
 	ParentRef *CCInsightsQAScorecardRevisionRef `json:"parentRef"`
 
-	// The CCInsightsQaQuestion name. If not given, the metadata.name will be used.
+	// The CCInsightsQaQuestion name. If not given, it will be server-generated.
 	ResourceID *string `json:"resourceID,omitempty"`
 	// Short, descriptive string, used in the UI where it's not practical
 	//  to display the full question body. E.g., "Greeting".

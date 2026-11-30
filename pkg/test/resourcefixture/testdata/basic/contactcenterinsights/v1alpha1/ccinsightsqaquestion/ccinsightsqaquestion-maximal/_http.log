@@ -1,0 +1,720 @@
+# Phase: CREATE
+GET https://contactcenterinsights.googleapis.com/v1/projects/${projectId}/locations/us-central1/qaScorecards/scorecard-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FqaScorecards%2Fscorecard-max-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: scaffolding on HTTPServer2
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "No QaScorecardRevision found for (project ${projectNumber}, qa_scorecard_id scorecard-max-${uniqueId}, revision_id latest).",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://contactcenterinsights.googleapis.com/v1/projects/${projectId}/locations/us-central1/qaScorecards?%24alt=json%3Benum-encoding%3Dint&qaScorecardId=scorecard-max-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-central1
+
+{
+  "displayName": "Scorecard max ${uniqueId}",
+  "name": "projects/${projectId}/locations/us-central1/qaScorecards/scorecard-max-${uniqueId}"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: scaffolding on HTTPServer2
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Scorecard max ${uniqueId}",
+  "name": "projects/${projectNumber}/locations/us-central1/qaScorecards/scorecard-max-${uniqueId}",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GET https://contactcenterinsights.googleapis.com/v1/projects/${projectId}/locations/us-central1/qaScorecards/scorecard-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FqaScorecards%2Fscorecard-max-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: scaffolding on HTTPServer2
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Scorecard max ${uniqueId}",
+  "name": "projects/${projectNumber}/locations/us-central1/qaScorecards/scorecard-max-${uniqueId}",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GET https://contactcenterinsights.googleapis.com/v1/projects/${projectId}/locations/us-central1/qaScorecards/scorecard-max-${uniqueId}/revisions/rev-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FqaScorecards%2Fscorecard-max-${uniqueId}%2Frevisions%2Frev-max-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: scaffolding on HTTPServer2
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "No QaScorecardRevision found for (project ${projectNumber}, qa_scorecard_id scorecard-max-${uniqueId}, revision_id rev-max-${uniqueId}).",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+GET https://contactcenterinsights.googleapis.com/v1/projects/${projectId}/locations/us-central1/qaScorecards/scorecard-max-${uniqueId}/revisions?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: scaffolding on HTTPServer2
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "qaScorecardRevisions": [
+    {
+      "alternateIds": [
+        "latest"
+      ],
+      "createTime": "2024-04-01T12:34:56.123456Z",
+      "name": "projects/${projectNumber}/locations/us-central1/qaScorecards/scorecard-max-${uniqueId}/revisions/${scorecardRevisionId}",
+      "snapshot": {
+        "createTime": "2024-04-01T12:34:56.123456Z",
+        "displayName": "Scorecard max ${uniqueId}",
+        "name": "projects/${projectNumber}/locations/us-central1/qaScorecards/scorecard-max-${uniqueId}",
+        "source": 1,
+        "updateTime": "2024-04-01T12:34:56.123456Z"
+      },
+      "state": 12
+    }
+  ]
+}
+
+---
+
+POST https://contactcenterinsights.googleapis.com/v1/projects/${projectNumber}/locations/us-central1/qaScorecards/scorecard-max-${uniqueId}/revisions/${scorecardRevisionId}:tuneQaScorecardRevision?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: parent=projects%2F${projectNumber}%2Flocations%2Fus-central1%2FqaScorecards%2Fscorecard-max-${uniqueId}%2Frevisions%2F${scorecardRevisionId}
+
+{
+  "parent": "projects/${projectNumber}/locations/us-central1/qaScorecards/scorecard-max-${uniqueId}/revisions/${scorecardRevisionId}"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: scaffolding on HTTPServer2
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.contactcenterinsights.v1.TuneQaScorecardRevisionMetadata",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "request": {
+      "parent": "projects/${projectNumber}/locations/us-central1/qaScorecards/scorecard-max-${uniqueId}/revisions/${scorecardRevisionId}"
+    }
+  },
+  "name": "projects/${projectNumber}/locations/us-central1/operations/${operationID}"
+}
+
+---
+
+GET https://contactcenterinsights.googleapis.com/v1/projects/${projectNumber}/locations/us-central1/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectNumber}%2Flocations%2Fus-central1%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: scaffolding on HTTPServer2
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.contactcenterinsights.v1.TuneQaScorecardRevisionMetadata",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "request": {
+      "parent": "projects/${projectNumber}/locations/us-central1/qaScorecards/scorecard-max-${uniqueId}/revisions/${scorecardRevisionId}"
+    },
+    "tuningCompletionRatio": 0.2
+  },
+  "name": "projects/${projectNumber}/locations/us-central1/operations/${operationID}"
+}
+
+---
+
+GET https://contactcenterinsights.googleapis.com/v1/projects/${projectId}/locations/us-central1/qaScorecards/scorecard-max-${uniqueId}/revisions/rev-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FqaScorecards%2Fscorecard-max-${uniqueId}%2Frevisions%2Frev-max-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: scaffolding on HTTPServer2
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "No QaScorecardRevision found for (project ${projectNumber}, qa_scorecard_id scorecard-max-${uniqueId}, revision_id rev-max-${uniqueId}).",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+GET https://contactcenterinsights.googleapis.com/v1/projects/${projectId}/locations/us-central1/qaScorecards/scorecard-max-${uniqueId}/revisions?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: scaffolding on HTTPServer2
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "qaScorecardRevisions": [
+    {
+      "alternateIds": [
+        "latest"
+      ],
+      "createTime": "2024-04-01T12:34:56.123456Z",
+      "name": "projects/${projectNumber}/locations/us-central1/qaScorecards/scorecard-max-${uniqueId}/revisions/${scorecardRevisionId}",
+      "snapshot": {
+        "createTime": "2024-04-01T12:34:56.123456Z",
+        "displayName": "Scorecard max ${uniqueId}",
+        "name": "projects/${projectNumber}/locations/us-central1/qaScorecards/scorecard-max-${uniqueId}",
+        "source": 1,
+        "updateTime": "2024-04-01T12:34:56.123456Z"
+      },
+      "state": 11
+    }
+  ]
+}
+
+---
+
+POST https://contactcenterinsights.googleapis.com/v1/projects/${projectId}/locations/us-central1/qaScorecards/scorecard-max-${uniqueId}/revisions?%24alt=json%3Benum-encoding%3Dint&qaScorecardRevisionId=rev-max-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-central1%2FqaScorecards%2Fscorecard-max-${uniqueId}
+
+{
+  "snapshot": {
+    "displayName": "Revision max ${uniqueId}"
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: scaffolding on HTTPServer2
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "alternateIds": [
+    "latest"
+  ],
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "name": "projects/${projectNumber}/locations/us-central1/qaScorecards/scorecard-max-${uniqueId}/revisions/rev-max-${uniqueId}",
+  "snapshot": {
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "displayName": "Scorecard max ${uniqueId}",
+    "name": "projects/${projectNumber}/locations/us-central1/qaScorecards/scorecard-max-${uniqueId}",
+    "source": 1,
+    "updateTime": "2024-04-01T12:34:56.123456Z"
+  },
+  "state": 12
+}
+
+---
+
+POST https://contactcenterinsights.googleapis.com/v1/projects/${projectId}/locations/us-central1/qaScorecards/scorecard-max-${uniqueId}/revisions/rev-max-${uniqueId}/qaQuestions?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-central1%2FqaScorecards%2Fscorecard-max-${uniqueId}%2Frevisions%2Frev-max-${uniqueId}
+
+{
+  "abbreviation": "greeting-qa",
+  "answerChoices": [
+    {
+      "key": "excellent",
+      "score": 1,
+      "strValue": "excellent"
+    },
+    {
+      "key": "good",
+      "score": 0.8,
+      "strValue": "good"
+    },
+    {
+      "key": "fair",
+      "score": 0.5,
+      "strValue": "fair"
+    },
+    {
+      "key": "poor",
+      "score": 0,
+      "strValue": "poor"
+    },
+    {
+      "key": "na",
+      "naValue": true
+    }
+  ],
+  "answerInstructions": "Listen to the first 30 seconds of the call for a standard greeting.",
+  "order": 1,
+  "questionBody": "Did the agent greet the customer and offer assistance?",
+  "tags": [
+    "BUSINESS"
+  ]
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: scaffolding on HTTPServer2
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "abbreviation": "greeting-qa",
+  "answerChoices": [
+    {
+      "key": "excellent",
+      "score": 1,
+      "strValue": "excellent"
+    },
+    {
+      "key": "good",
+      "score": 0.8,
+      "strValue": "good"
+    },
+    {
+      "key": "fair",
+      "score": 0.5,
+      "strValue": "fair"
+    },
+    {
+      "key": "poor",
+      "score": 0,
+      "strValue": "poor"
+    },
+    {
+      "key": "na",
+      "naValue": true
+    }
+  ],
+  "answerInstructions": "Listen to the first 30 seconds of the call for a standard greeting.",
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "name": "projects/${projectNumber}/locations/us-central1/qaScorecards/scorecard-max-${uniqueId}/revisions/rev-max-${uniqueId}/qaQuestions/${qaQuestionId}",
+  "order": 1,
+  "questionBody": "Did the agent greet the customer and offer assistance?",
+  "tags": [
+    "BUSINESS"
+  ],
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+# Phase: UPDATE
+GET https://contactcenterinsights.googleapis.com/v1/projects/${projectId}/locations/us-central1/qaScorecards/scorecard-max-${uniqueId}/revisions/rev-max-${uniqueId}/qaQuestions/${qaQuestionId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FqaScorecards%2Fscorecard-max-${uniqueId}%2Frevisions%2Frev-max-${uniqueId}%2FqaQuestions%2F${qaQuestionId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: scaffolding on HTTPServer2
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "abbreviation": "greeting-qa",
+  "answerChoices": [
+    {
+      "key": "excellent",
+      "score": 1,
+      "strValue": "excellent"
+    },
+    {
+      "key": "good",
+      "score": 0.8,
+      "strValue": "good"
+    },
+    {
+      "key": "fair",
+      "score": 0.5,
+      "strValue": "fair"
+    },
+    {
+      "key": "poor",
+      "score": 0,
+      "strValue": "poor"
+    },
+    {
+      "key": "na",
+      "naValue": true
+    }
+  ],
+  "answerInstructions": "Listen to the first 30 seconds of the call for a standard greeting.",
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "name": "projects/${projectNumber}/locations/us-central1/qaScorecards/scorecard-max-${uniqueId}/revisions/rev-max-${uniqueId}/qaQuestions/${qaQuestionId}",
+  "order": 1,
+  "questionBody": "Did the agent greet the customer and offer assistance?",
+  "tags": [
+    "BUSINESS"
+  ],
+  "tuningMetadata": {},
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+PATCH https://contactcenterinsights.googleapis.com/v1/projects/${projectId}/locations/us-central1/qaScorecards/scorecard-max-${uniqueId}/revisions/rev-max-${uniqueId}/qaQuestions/${qaQuestionId}?%24alt=json%3Benum-encoding%3Dint&updateMask=abbreviation%2CanswerChoices%2CanswerInstructions%2Corder%2CquestionBody%2Ctags
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: qa_question.name=projects%2F${projectId}%2Flocations%2Fus-central1%2FqaScorecards%2Fscorecard-max-${uniqueId}%2Frevisions%2Frev-max-${uniqueId}%2FqaQuestions%2F${qaQuestionId}
+
+{
+  "abbreviation": "greeting-qa-updated",
+  "answerChoices": [
+    {
+      "key": "excellent",
+      "score": 1,
+      "strValue": "excellent"
+    },
+    {
+      "key": "good",
+      "score": 0.75,
+      "strValue": "good"
+    },
+    {
+      "key": "fair",
+      "score": 0.5,
+      "strValue": "fair"
+    },
+    {
+      "key": "poor",
+      "score": 0,
+      "strValue": "poor"
+    },
+    {
+      "key": "na",
+      "naValue": true
+    }
+  ],
+  "answerInstructions": "Listen carefully to the first 60 seconds of the call.",
+  "name": "projects/${projectId}/locations/us-central1/qaScorecards/scorecard-max-${uniqueId}/revisions/rev-max-${uniqueId}/qaQuestions/${qaQuestionId}",
+  "order": 2,
+  "questionBody": "Did the agent warmly greet the customer and offer prompt assistance?",
+  "tags": [
+    "BUSINESS",
+    "COMPLIANCE"
+  ],
+  "tuningMetadata": {}
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: scaffolding on HTTPServer2
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "abbreviation": "greeting-qa-updated",
+  "answerChoices": [
+    {
+      "key": "excellent",
+      "score": 1,
+      "strValue": "excellent"
+    },
+    {
+      "key": "good",
+      "score": 0.75,
+      "strValue": "good"
+    },
+    {
+      "key": "fair",
+      "score": 0.5,
+      "strValue": "fair"
+    },
+    {
+      "key": "poor",
+      "score": 0,
+      "strValue": "poor"
+    },
+    {
+      "key": "na",
+      "naValue": true
+    }
+  ],
+  "answerInstructions": "Listen carefully to the first 60 seconds of the call.",
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "name": "projects/${projectNumber}/locations/us-central1/qaScorecards/scorecard-max-${uniqueId}/revisions/rev-max-${uniqueId}/qaQuestions/${qaQuestionId}",
+  "order": 2,
+  "questionBody": "Did the agent warmly greet the customer and offer prompt assistance?",
+  "tags": [
+    "BUSINESS",
+    "COMPLIANCE"
+  ],
+  "tuningMetadata": {},
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+# Phase: DELETE
+GET https://contactcenterinsights.googleapis.com/v1/projects/${projectId}/locations/us-central1/qaScorecards/scorecard-max-${uniqueId}/revisions/rev-max-${uniqueId}/qaQuestions/${qaQuestionId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FqaScorecards%2Fscorecard-max-${uniqueId}%2Frevisions%2Frev-max-${uniqueId}%2FqaQuestions%2F${qaQuestionId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: scaffolding on HTTPServer2
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "abbreviation": "greeting-qa-updated",
+  "answerChoices": [
+    {
+      "key": "excellent",
+      "score": 1,
+      "strValue": "excellent"
+    },
+    {
+      "key": "good",
+      "score": 0.75,
+      "strValue": "good"
+    },
+    {
+      "key": "fair",
+      "score": 0.5,
+      "strValue": "fair"
+    },
+    {
+      "key": "poor",
+      "score": 0,
+      "strValue": "poor"
+    },
+    {
+      "key": "na",
+      "naValue": true
+    }
+  ],
+  "answerInstructions": "Listen carefully to the first 60 seconds of the call.",
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "name": "projects/${projectNumber}/locations/us-central1/qaScorecards/scorecard-max-${uniqueId}/revisions/rev-max-${uniqueId}/qaQuestions/${qaQuestionId}",
+  "order": 2,
+  "questionBody": "Did the agent warmly greet the customer and offer prompt assistance?",
+  "tags": [
+    "BUSINESS",
+    "COMPLIANCE"
+  ],
+  "tuningMetadata": {},
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+DELETE https://contactcenterinsights.googleapis.com/v1/projects/${projectId}/locations/us-central1/qaScorecards/scorecard-max-${uniqueId}/revisions/rev-max-${uniqueId}/qaQuestions/${qaQuestionId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FqaScorecards%2Fscorecard-max-${uniqueId}%2Frevisions%2Frev-max-${uniqueId}%2FqaQuestions%2F${qaQuestionId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: scaffolding on HTTPServer2
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}
+
+---
+
+GET https://contactcenterinsights.googleapis.com/v1/projects/${projectId}/locations/us-central1/qaScorecards/scorecard-max-${uniqueId}/revisions/rev-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FqaScorecards%2Fscorecard-max-${uniqueId}%2Frevisions%2Frev-max-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: scaffolding on HTTPServer2
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "alternateIds": [
+    "latest"
+  ],
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "name": "projects/${projectNumber}/locations/us-central1/qaScorecards/scorecard-max-${uniqueId}/revisions/rev-max-${uniqueId}",
+  "snapshot": {
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "displayName": "Scorecard max ${uniqueId}",
+    "name": "projects/${projectNumber}/locations/us-central1/qaScorecards/scorecard-max-${uniqueId}",
+    "source": 1,
+    "updateTime": "2024-04-01T12:34:56.123456Z"
+  },
+  "state": 12
+}
+
+---
+
+DELETE https://contactcenterinsights.googleapis.com/v1/projects/${projectId}/locations/us-central1/qaScorecards/scorecard-max-${uniqueId}/revisions/rev-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FqaScorecards%2Fscorecard-max-${uniqueId}%2Frevisions%2Frev-max-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: scaffolding on HTTPServer2
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}
+
+---
+
+GET https://contactcenterinsights.googleapis.com/v1/projects/${projectId}/locations/us-central1/qaScorecards/scorecard-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FqaScorecards%2Fscorecard-max-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: scaffolding on HTTPServer2
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Scorecard max ${uniqueId}",
+  "name": "projects/${projectNumber}/locations/us-central1/qaScorecards/scorecard-max-${uniqueId}",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+DELETE https://contactcenterinsights.googleapis.com/v1/projects/${projectId}/locations/us-central1/qaScorecards/scorecard-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FqaScorecards%2Fscorecard-max-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: scaffolding on HTTPServer2
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}

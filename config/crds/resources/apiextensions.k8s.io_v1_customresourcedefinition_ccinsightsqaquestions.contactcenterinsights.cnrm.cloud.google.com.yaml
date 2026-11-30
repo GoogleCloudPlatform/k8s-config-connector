@@ -140,8 +140,8 @@ spec:
                 description: Question text. E.g., "Did the agent greet the customer?"
                 type: string
               resourceID:
-                description: The CCInsightsQaQuestion name. If not given, the metadata.name
-                  will be used.
+                description: The CCInsightsQaQuestion name. If not given, it will
+                  be server-generated.
                 type: string
               tags:
                 description: User-defined list of arbitrary tags for the question.

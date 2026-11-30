@@ -96,6 +96,10 @@ func NormalizeDynamicIDs(s string) string {
 		if idx := strings.Index(line, "/builds/"); idx != -1 {
 			lines[i] = line[:idx+len("/builds/")] + "${buildID}"
 		}
+		// Normalize ContactCenterInsights QaQuestion server-generated IDs: .../qaQuestions/<qaQuestionId>
+		if idx := strings.Index(line, "/qaQuestions/"); idx != -1 {
+			lines[i] = line[:idx+len("/qaQuestions/")] + "${qaQuestionId}"
+		}
 		// Normalize ComputeFirewallPolicy IDs: locations/global/firewallPolicies/<firewallPolicyId>
 		// Since it has a server-generated ID, we normalize it to unknown to match static unit tests consistently.
 		if idx := strings.Index(line, "/firewallPolicies/"); idx != -1 {
