@@ -12,11 +12,15 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+// API sources for DatabaseMigrationPrivateConnection, recorded by generate-types:
+// +kcc:source:proto=https://github.com/googleapis/googleapis/blob/1765b559c42386788ff0c6412491277b4791107a/google/cloud/clouddms/v1/clouddms_resources.proto
+// +kcc:source:service-docs=https://cloud.google.com/database-migration/
+// +kcc:source:resource-docs=https://docs.cloud.google.com/database-migration/docs/reference/rest/v1/projects.locations.privateConnections
+
 package v1alpha1
 
 import (
 	common "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common"
-	computerefs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/refs"
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -24,30 +28,18 @@ import (
 
 var DatabaseMigrationPrivateConnectionGVK = GroupVersion.WithKind("DatabaseMigrationPrivateConnection")
 
-// +kcc:proto=google.cloud.clouddms.v1.VpcPeeringConfig
-type VpcPeeringConfig struct {
-	// Required. Fully qualified name of the VPC that Database Migration Service
-	//  will peer to.
-	// +kcc:proto:field=google.cloud.clouddms.v1.VpcPeeringConfig.vpc_name
-	VpcNameRef *computerefs.ComputeNetworkRef `json:"vpcNameRef,omitempty"`
-
-	// Required. A free subnet for peering. (CIDR of /29)
-	// +kcc:proto:field=google.cloud.clouddms.v1.VpcPeeringConfig.subnet
-	Subnet *string `json:"subnet,omitempty"`
-}
-
 // DatabaseMigrationPrivateConnectionSpec defines the desired state of DatabaseMigrationPrivateConnection
 // +kcc:spec:proto=google.cloud.clouddms.v1.PrivateConnection
+// +kcc:required-from-proto
 type DatabaseMigrationPrivateConnectionSpec struct {
 	// The project that this resource belongs to.
 	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
 
 	// The location of this resource.
-	Location string `json:"location"`
+	Location *string `json:"location"`
 
 	// The DatabaseMigrationPrivateConnection name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
-
 	// The resource labels for private connections to use to annotate any related
 	//  underlying resources such as Compute Engine VMs. An object containing a
 	//  list of "key": "value" pairs.
@@ -62,7 +54,7 @@ type DatabaseMigrationPrivateConnectionSpec struct {
 
 	// VPC peering configuration.
 	// +kcc:proto:field=google.cloud.clouddms.v1.PrivateConnection.vpc_peering_config
-	VpcPeeringConfig *VpcPeeringConfig `json:"vpcPeeringConfig,omitempty"`
+	VPCPeeringConfig *VPCPeeringConfig `json:"vpcPeeringConfig,omitempty"`
 }
 
 // DatabaseMigrationPrivateConnectionStatus defines the config connector machine state of DatabaseMigrationPrivateConnection
@@ -107,7 +99,6 @@ type DatabaseMigrationPrivateConnectionObservedState struct {
 // +kubebuilder:subresource:status
 // +kubebuilder:metadata:labels="cnrm.cloud.google.com/managed-by-kcc=true"
 // +kubebuilder:metadata:labels="cnrm.cloud.google.com/system=true"
-// +kubebuilder:metadata:labels="cnrm.cloud.google.com/stability-level=alpha"
 // +kubebuilder:printcolumn:name="Age",JSONPath=".metadata.creationTimestamp",type="date"
 // +kubebuilder:printcolumn:name="Ready",JSONPath=".status.conditions[?(@.type=='Ready')].status",type="string",description="When 'True', the most recent reconcile of the resource succeeded"
 // +kubebuilder:printcolumn:name="Status",JSONPath=".status.conditions[?(@.type=='Ready')].reason",type="string",description="The reason for the value in 'Ready'"

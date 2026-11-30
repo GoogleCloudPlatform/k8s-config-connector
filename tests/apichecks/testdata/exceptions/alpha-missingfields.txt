@@ -2894,7 +2894,7 @@
 [missing_field] crd=databasemigrationprivateconnections.datamigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
 [missing_field] crd=databasemigrationprivateconnections.datamigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=databasemigrationprivateconnections.datamigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.vpcPeeringConfig.subnet" is not set in unstructured objects
-[missing_field] crd=databasemigrationprivateconnections.datamigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.vpcPeeringConfig.vpcNameRef" is not set; neither 'external' nor 'name' are set
+[missing_field] crd=databasemigrationprivateconnections.datamigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.vpcPeeringConfig.vpcName" is not set in unstructured objects
 [missing_field] crd=datacatalogentries.datacatalog.cnrm.cloud.google.com version=v1alpha1: field ".spec.businessContext.contacts.people[].designation" is not set in unstructured objects
 [missing_field] crd=datacatalogentries.datacatalog.cnrm.cloud.google.com version=v1alpha1: field ".spec.businessContext.contacts.people[].email" is not set in unstructured objects
 [missing_field] crd=datacatalogentries.datacatalog.cnrm.cloud.google.com version=v1alpha1: field ".spec.businessContext.entryOverview.overview" is not set in unstructured objects

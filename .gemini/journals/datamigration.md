@@ -27,3 +27,10 @@
   - Retained `DataMigrationMappingRule:MappingRule` under `--prepopulate-resource` in `generate.sh` to preserve `EmitRequired` and `+required` OpenAPI validations on nested structs.
   - Triaged all `DataMigrationMappingRule` entries in `apis/datamigration/judgement_queue.yaml`: resolved parent/location/identity-root entries to `edited`, kept `state` as user-configurable desired state (`accepted`), and deferred well-known proto types (`Empty`).
 
+### [2026-11-30] DatabaseMigrationPrivateConnection Greenfield Prepopulate Scaffolding
+- **Context**: Prepopulating direct KRM types, identity, reference, and judgement queue for `DatabaseMigrationPrivateConnection`.
+- **Details**:
+  - Moved `--resource DatabaseMigrationPrivateConnection:PrivateConnection` to the `--prepopulate-resource` block in `apis/datamigration/generate.sh`.
+  - Added `--resource DatabaseMigrationPrivateConnection:PrivateConnection` to `generate-identity` in `apis/datamigration/generate.sh`.
+  - Re-scaffolded types with `--prepopulate-resource` to generate `apis/datamigration/judgement_queue.yaml` entries (`untriaged-bulk-generation: open`, location/parentRef, and VPC reference findings).
+  - Emitted `databasemigrationprivateconnection_identity.generated.go`, `databasemigrationprivateconnection_reference.generated.go`, and `databasemigrationprivateconnection_identity_generated_test.go` using `generate-identity`.

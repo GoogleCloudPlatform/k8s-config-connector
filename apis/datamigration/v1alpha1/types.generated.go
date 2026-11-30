@@ -1297,20 +1297,19 @@ type ValueTransformation struct {
 	ApplyHash *ApplyHash `json:"applyHash,omitempty"`
 }
 
-/* found existing non-generated go type with proto tag "google.cloud.clouddms.v1.VpcPeeringConfig", skipping
-
 // +kcc:proto=google.cloud.clouddms.v1.VpcPeeringConfig
 type VPCPeeringConfig struct {
 	// Required. Fully qualified name of the VPC that Database Migration Service
 	//  will peer to.
 	// +kcc:proto:field=google.cloud.clouddms.v1.VpcPeeringConfig.vpc_name
+	// +required
 	VPCName *string `json:"vpcName,omitempty"`
 
 	// Required. A free subnet for peering. (CIDR of /29)
 	// +kcc:proto:field=google.cloud.clouddms.v1.VpcPeeringConfig.subnet
+	// +required
 	Subnet *string `json:"subnet,omitempty"`
 }
-*/
 
 /* found existing non-generated go type "VPCPeeringConnectivity", skipping
 

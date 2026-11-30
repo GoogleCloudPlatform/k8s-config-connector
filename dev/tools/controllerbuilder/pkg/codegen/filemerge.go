@@ -375,6 +375,15 @@ func importedAPIDirs(baseDir string, importMaps ...map[string]string) []string {
 			}
 
 			apiDir := filepath.Join(baseDir, "apis", filepath.FromSlash(rel))
+			if _, err := os.Stat(apiDir); err != nil {
+				for d := baseDir; d != "/" && d != "."; d = filepath.Dir(d) {
+					candidate := filepath.Join(d, "apis", filepath.FromSlash(rel))
+					if info, err := os.Stat(candidate); err == nil && info.IsDir() {
+						apiDir = candidate
+						break
+					}
+				}
+			}
 			if seenDirs[apiDir] {
 				continue
 			}

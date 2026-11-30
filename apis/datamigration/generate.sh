@@ -36,8 +36,7 @@ ${CONTROLLERBUILDER} generate-types \
   --api-version datamigration.cnrm.cloud.google.com/v1alpha1 \
   --include-skipped-output \
   --resource DatabaseMigrationConversionWorkspace:ConversionWorkspace \
-  --resource DatabaseMigrationMigrationJob:MigrationJob \
-  --resource DatabaseMigrationPrivateConnection:PrivateConnection
+  --resource DatabaseMigrationMigrationJob:MigrationJob
 
 ${CONTROLLERBUILDER} generate-types \
   --service google.cloud.clouddms.v1 \
@@ -45,14 +44,16 @@ ${CONTROLLERBUILDER} generate-types \
   --include-skipped-output \
   --prepopulate-resource \
   --resource DatamigrationConnectionProfile:ConnectionProfile \
-  --resource DataMigrationMappingRule:MappingRule
+  --resource DataMigrationMappingRule:MappingRule \
+  --resource DatabaseMigrationPrivateConnection:PrivateConnection
 
 ${CONTROLLERBUILDER} generate-identity \
   --service google.cloud.clouddms.v1 \
   --api-version datamigration.cnrm.cloud.google.com/v1alpha1 \
   --resource DatabaseMigrationConversionWorkspace:ConversionWorkspace \
   --resource DatamigrationConnectionProfile:ConnectionProfile \
-  --resource DataMigrationMappingRule:MappingRule
+  --resource DataMigrationMappingRule:MappingRule \
+  --resource DatabaseMigrationPrivateConnection:PrivateConnection
 
 ${CONTROLLERBUILDER} generate-mapper \
   --service google.cloud.clouddms.v1,google.protobuf \
