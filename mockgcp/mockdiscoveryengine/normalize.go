@@ -24,7 +24,7 @@ import (
 var _ mockgcpregistry.SupportsNormalization = &MockService{}
 
 func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.NormalizingVisitor) {
-	if !strings.Contains(url, "discoveryengine.googleapis.com") {
+	if !strings.Contains(url, "discoveryengine") {
 		return
 	}
 	replacements.ReplacePath(".startTime", mockgcpregistry.PlaceholderTimestamp)
@@ -85,7 +85,7 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 }
 
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {
-	if !strings.Contains(event.URL(), "discoveryengine.googleapis.com") {
+	if !strings.Contains(event.URL(), "discoveryengine") {
 		return
 	}
 

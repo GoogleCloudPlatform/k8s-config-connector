@@ -29,7 +29,6 @@ import (
 
 	gcp "cloud.google.com/go/discoveryengine/apiv1"
 	pb "cloud.google.com/go/discoveryengine/apiv1/discoveryenginepb"
-	"google.golang.org/api/option"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
@@ -60,17 +59,8 @@ type schemaModel struct {
 	config config.ControllerConfig
 }
 
-func (m *schemaModel) client(ctx context.Context, projectID string) (*gcp.SchemaClient, error) {
-	var opts []option.ClientOption
-
-	config := m.config
-
-	if !config.UserProjectOverride || config.BillingProject == "" {
-		config.UserProjectOverride = true
-		config.BillingProject = projectID
-	}
-
-	opts, err := config.RESTClientOptions()
+func (m *schemaModel) client(ctx context.Context, projectID, location string) (*gcp.SchemaClient, error) {
+	opts, err := restClientOptions(m.config, projectID, location)
 	if err != nil {
 		return nil, err
 	}
@@ -107,7 +97,7 @@ func (m *schemaModel) AdapterForObject(ctx context.Context, op *directbase.Adapt
 		return nil, mapCtx.Err()
 	}
 
-	gcpClient, err := m.client(ctx, id.Project)
+	gcpClient, err := m.client(ctx, id.Project, id.Location)
 	if err != nil {
 		return nil, err
 	}
@@ -128,7 +118,7 @@ func (m *schemaModel) AdapterForURL(ctx context.Context, url string) (directbase
 			log.V(2).Error(err, "url did not match DiscoveryEngineSchema format", "url", url)
 			return nil, nil
 		}
-		gcpClient, err := m.client(ctx, id.Project)
+		gcpClient, err := m.client(ctx, id.Project, id.Location)
 		if err != nil {
 			return nil, err
 		}

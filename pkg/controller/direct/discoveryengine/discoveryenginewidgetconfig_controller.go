@@ -34,7 +34,6 @@ import (
 
 	gcp "cloud.google.com/go/discoveryengine/apiv1"
 	discoveryenginepb "cloud.google.com/go/discoveryengine/apiv1/discoveryenginepb"
-	"google.golang.org/api/option"
 
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -73,7 +72,7 @@ func (m *modelWidgetConfig) AdapterForObject(ctx context.Context, op *directbase
 	}
 
 	// Get discoveryengine GCP client
-	gcpClient, err := m.client(ctx)
+	gcpClient, err := m.client(ctx, id.Project, id.Location)
 	if err != nil {
 		return nil, err
 	}
@@ -92,7 +91,7 @@ func (m *modelWidgetConfig) AdapterForURL(ctx context.Context, url string) (dire
 	if err := id.FromExternal(url); err != nil {
 		return nil, nil
 	}
-	gcpClient, err := m.client(ctx)
+	gcpClient, err := m.client(ctx, id.Project, id.Location)
 	if err != nil {
 		return nil, err
 	}
@@ -101,9 +100,8 @@ func (m *modelWidgetConfig) AdapterForURL(ctx context.Context, url string) (dire
 		gcpClient: gcpClient,
 	}, nil
 }
-func (m *modelWidgetConfig) client(ctx context.Context) (*gcp.WidgetConfigClient, error) {
-	var opts []option.ClientOption
-	opts, err := m.config.RESTClientOptions()
+func (m *modelWidgetConfig) client(ctx context.Context, projectID, location string) (*gcp.WidgetConfigClient, error) {
+	opts, err := restClientOptions(m.config, projectID, location)
 	if err != nil {
 		return nil, err
 	}
