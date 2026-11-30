@@ -25,7 +25,13 @@
   - Generated `DatabaseMigrationConversionWorkspaceRef` by adding `--resource DatabaseMigrationConversionWorkspace:ConversionWorkspace` to `generate-identity` in `apis/datamigration/generate.sh`.
   - Modeled `spec.parentRef` on `DataMigrationMappingRule` as an immutable `*DatabaseMigrationConversionWorkspaceRef` and removed `projectRef` and `location`.
   - Retained `DataMigrationMappingRule:MappingRule` under `--prepopulate-resource` in `generate.sh` to preserve `EmitRequired` and `+required` OpenAPI validations on nested structs.
-  - Triaged all `DataMigrationMappingRule` entries in `apis/datamigration/judgement_queue.yaml`: resolved parent/location/identity-root entries to `edited`, kept `state` as user-configurable desired state (`accepted`), and deferred well-known proto types (`Empty`).
+### [2026-11-30] DatabaseMigrationPrivateConnection Direct Controller Implementation
+- **Context**: Implementing Greenfield direct controller, fuzzer, and E2E fixtures for `DatabaseMigrationPrivateConnection`.
+- **Client**: `cloud.google.com/go/clouddms/apiv1` does not provide a REST client (`NewDataMigrationRESTClient`); the service uses gRPC (`NewDataMigrationClient` with `m.config.GRPCClientOptions()`).
+- **Immutability**: Cloud DMS API does not support `UpdatePrivateConnection`. Spec changes are rejected using `common.CompareGreenfieldSpec`, while no-op reconciles refresh status.
+- **Reference Normalization**: `common.NormalizeGreenfieldReferences` is called before resolving identity with `obj.GetIdentity` in `AdapterForObject`.
+- **Custom Mappers**: `VpcPeeringConfig` uses `VpcNameRef *computerefs.ComputeNetworkRef` instead of raw string `vpc_name`, and the KRM field name `VpcPeeringConfig` differs slightly in casing from the proto camelCase. Custom mappers are implemented in `databasemigrationprivateconnection_mapper.go` and `--skip-proto PrivateConnection,VpcPeeringConfig` was added to `generate-mapper` in `apis/datamigration/generate.sh`.
+- **LRO Handling**: Uses standard `op.Wait(ctx)` for LROs in `Create` and `Delete`. Recorded real-GCP fixtures with `RECORD_AUDIT_PROBE=1` to generate authentic audit probe logs alongside `_http.log`.
 
 ### [2026-11-30] DataMigrationMappingRule Controller and E2E Fixtures
 - **Context**: Greenfield implementation of direct controller, E2E fixtures, and fuzzer for `DataMigrationMappingRule` under `datamigration.cnrm.cloud.google.com/v1alpha1`.
