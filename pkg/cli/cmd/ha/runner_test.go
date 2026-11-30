@@ -18,6 +18,7 @@ import (
 	"bytes"
 	"context"
 	"testing"
+	"time"
 )
 
 func TestExecCommandRunnerDryRun(t *testing.T) {
@@ -97,6 +98,27 @@ func TestExecCommandRunnerOutput(t *testing.T) {
 		wantPart := "exit status 1"
 		if !bytes.Contains([]byte(err.Error()), []byte(wantPart)) {
 			t.Fatalf("expected error to contain %q, got: %v", wantPart, err)
+		}
+	})
+
+	t.Run("child process holding stdout terminates promptly via WaitDelay", func(t *testing.T) {
+		var stdout, stderr bytes.Buffer
+		runner := newExecCommandRunner(&stdout, &stderr, false)
+
+		ctx, cancel := context.WithTimeout(context.Background(), 200*time.Millisecond)
+		defer cancel()
+
+		start := time.Now()
+		// Start a background child holding stdout open for 5s while parent also sleeps 5s.
+		// With WaitDelay = 1s, output() must return within ~1.5s rather than waiting 5s.
+		_, err := runner.output(ctx, "sh", "-c", "sleep 5 & sleep 5")
+		elapsed := time.Since(start)
+
+		if err == nil {
+			t.Fatalf("expected timeout error, got nil")
+		}
+		if elapsed > 3*time.Second {
+			t.Fatalf("expected output() to return in under 3s with WaitDelay, took %v", elapsed)
 		}
 	})
 }

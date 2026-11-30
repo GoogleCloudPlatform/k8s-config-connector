@@ -22,7 +22,6 @@ import (
 	"strings"
 
 	operatorv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/operator/pkg/apis/core/v1beta1"
-	"k8s.io/client-go/tools/clientcmd"
 )
 
 var (
@@ -92,19 +91,7 @@ func resolveGKECluster(ctx context.Context, handle *clusterHandle, runner comman
 		return info, nil
 	}
 
-	clusterName := handle.clusterName
-	var serverURL string
-	if clusterName == "" || (handle.client == nil || handle.client.RestConfig == nil || handle.client.RestConfig.Host == "") {
-		cfgCluster, cfgServer := getKubeconfigContext(trimmedContext)
-		if clusterName == "" {
-			clusterName = cfgCluster
-		}
-		if serverURL == "" {
-			serverURL = cfgServer
-		}
-	}
-
-	clusterParts := strings.Split(strings.TrimSpace(clusterName), "_")
+	clusterParts := strings.Split(strings.TrimSpace(handle.clusterName), "_")
 	if isValidGKEContextParts(clusterParts) {
 		info := gkeClusterInfo{
 			contextName: trimmedContext,
@@ -119,8 +106,6 @@ func resolveGKECluster(ctx context.Context, handle *clusterHandle, runner comman
 	host := ""
 	if handle.client != nil && handle.client.RestConfig != nil && handle.client.RestConfig.Host != "" {
 		host = strings.TrimSpace(handle.client.RestConfig.Host)
-	} else if serverURL != "" {
-		host = strings.TrimSpace(serverURL)
 	}
 
 	if match := connectGatewayHostRegex.FindStringSubmatch(host); len(match) == 4 {
@@ -182,25 +167,6 @@ func resolveGKECluster(ctx context.Context, handle *clusterHandle, runner comman
 		"context %q does not match an accepted GKE context format: expected a context or cluster entry named \"gke_<project>_<location>_<cluster>\" (run `gcloud container clusters get-credentials <cluster> --location=<location> --project=<project>`), or a Connect Gateway server URL from `gcloud container fleet memberships get-credentials`",
 		handle.contextName,
 	)
-}
-
-func getKubeconfigContext(contextName string) (clusterName, server string) {
-	loadingRules := clientcmd.NewDefaultClientConfigLoadingRules()
-	cfg, err := loadingRules.Load()
-	if err != nil || cfg == nil || cfg.Contexts == nil {
-		return "", ""
-	}
-	ctxObj := cfg.Contexts[contextName]
-	if ctxObj == nil {
-		return "", ""
-	}
-	clusterName = ctxObj.Cluster
-	if cfg.Clusters != nil {
-		if clObj := cfg.Clusters[clusterName]; clObj != nil {
-			server = clObj.Server
-		}
-	}
-	return clusterName, server
 }
 
 func isNumeric(s string) bool {

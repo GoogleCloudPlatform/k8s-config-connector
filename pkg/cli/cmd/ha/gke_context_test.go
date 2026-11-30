@@ -176,6 +176,18 @@ func TestResolveGKECluster_ConnectGateway(t *testing.T) {
 		if got != want {
 			t.Fatalf("got %+v, want %+v", got, want)
 		}
+
+		// Re-resolving with cached handle.gkeInfo returns cached info without invoking runner again.
+		got2, err := resolveGKECluster(context.Background(), handle, runner)
+		if err != nil {
+			t.Fatalf("unexpected error on second resolve: %v", err)
+		}
+		if got2 != want {
+			t.Fatalf("got %+v, want %+v", got2, want)
+		}
+		if len(runner.commands) != 1 {
+			t.Fatalf("expected 1 command recorded, got %d: %v", len(runner.commands), runner.commands)
+		}
 	})
 
 	t.Run("regional connect gateway URL with numeric project number", func(t *testing.T) {

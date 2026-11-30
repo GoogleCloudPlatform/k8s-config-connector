@@ -174,8 +174,9 @@ func (c *clusterStatus) identity() string {
 	return identity
 }
 
-// statusClusterTimeout bounds how long a single cluster is inspected, so that one unreachable
-// cluster cannot hang the command.
+// statusClusterTimeout bounds how long a single cluster is inspected (at most 30s for the
+// cluster reads, and at most another 30s if GKE cluster coordinates must be resolved via gcloud),
+// so that one unreachable cluster cannot hang the command.
 const statusClusterTimeout = 30 * time.Second
 
 // inspectCluster fetches the cluster's HA state with fetchClusterHAState and maps the result

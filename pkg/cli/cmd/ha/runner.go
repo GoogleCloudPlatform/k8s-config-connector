@@ -21,6 +21,7 @@ import (
 	"io"
 	"os/exec"
 	"strings"
+	"time"
 )
 
 // commandRunner executes external CLI commands (such as `gcloud`) or logs them during dry runs.
@@ -85,6 +86,7 @@ func (r *execCommandRunner) output(ctx context.Context, name string, args ...str
 	cmd := exec.CommandContext(ctx, name, args...)
 	cmd.Stdout = &stdoutBuf
 	cmd.Stderr = &stderrBuf
+	cmd.WaitDelay = time.Second
 
 	if err := cmd.Run(); err != nil {
 		stderrMsg := strings.TrimSpace(stderrBuf.String())
