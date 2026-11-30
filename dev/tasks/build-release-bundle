@@ -173,7 +173,6 @@ BLOCKED_KINDS=(
     "DataplexDataAttributeBinding"
     "DataplexDataTaxonomy"
     "DataplexEncryptionConfig"
-    "DataplexEntryLink"
     "DataplexEnvironment"
     "DevConnectConnection"
     "DeveloperConnectGitRepositoryLink"
