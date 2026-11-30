@@ -345,7 +345,6 @@ X-Xss-Protection: 0
   "createTime": "2024-04-01T12:34:56.123456Z",
   "name": "projects/${projectNumber}/locations/us-central1/qaScorecards/scorecard-min-${uniqueId}/revisions/rev-min-${uniqueId}/qaQuestions/${qaQuestionId}",
   "questionBody": "Did the agent greet the customer?",
-  "tuningMetadata": {},
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
 

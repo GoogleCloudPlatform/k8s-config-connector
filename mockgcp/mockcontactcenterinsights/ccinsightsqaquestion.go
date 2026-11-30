@@ -80,12 +80,13 @@ func (s *ContactCenterInsightsServer) CreateQaQuestion(ctx context.Context, req 
 	obj.CreateTime = now
 	obj.UpdateTime = now
 
-	// Ensure tuningMetadata is non-nil if nil so it serializes as "{}"
-	if obj.TuningMetadata == nil {
-		obj.TuningMetadata = &pb.QaQuestion_TuningMetadata{}
+	// Ensure tuningMetadata is non-nil in storage so subsequent GET/UPDATE return it
+	stored := proto.Clone(obj).(*pb.QaQuestion)
+	if stored.TuningMetadata == nil {
+		stored.TuningMetadata = &pb.QaQuestion_TuningMetadata{}
 	}
 
-	if err := s.storage.Create(ctx, fqn, obj); err != nil {
+	if err := s.storage.Create(ctx, fqn, stored); err != nil {
 		return nil, err
 	}
 
