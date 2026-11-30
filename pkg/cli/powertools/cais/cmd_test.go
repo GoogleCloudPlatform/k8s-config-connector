@@ -1082,6 +1082,58 @@ func TestGoldenIdentitiesYamlFiles(t *testing.T) {
 				}
 			}
 
+			// Inject status.externalRef for NetAppStoragePool to simulate a reconciled storage pool in static unit tests.
+			if u.GetKind() == "NetAppStoragePool" && u.GroupVersionKind().Group == "netapp.cnrm.cloud.google.com" {
+				if extRef, ok, _ := unstructured.NestedString(u.Object, "status", "externalRef"); !ok || extRef == "" {
+					projectID, _, _ := unstructured.NestedString(u.Object, "spec", "projectRef", "external")
+					projectID = strings.TrimPrefix(projectID, "projects/")
+					if projectID == "" {
+						projectID = annotations["cnrm.cloud.google.com/project-id"]
+					}
+					if projectID == "" {
+						projectID = "mock-project"
+					}
+					location, _, _ := unstructured.NestedString(u.Object, "spec", "location")
+					if location == "" {
+						location = "us-central1"
+					}
+					poolID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+					if poolID == "" {
+						poolID = u.GetName()
+					}
+					extRef := fmt.Sprintf("projects/%s/locations/%s/storagePools/%s", projectID, location, poolID)
+					if err := unstructured.SetNestedField(u.Object, extRef, "status", "externalRef"); err != nil {
+						t.Fatalf("failed to inject status.externalRef for NetAppStoragePool %s: %v", u.GetName(), err)
+					}
+				}
+			}
+
+			// Inject status.externalRef for NetAppVolume to simulate a reconciled volume in static unit tests.
+			if u.GetKind() == "NetAppVolume" && u.GroupVersionKind().Group == "netapp.cnrm.cloud.google.com" {
+				if extRef, ok, _ := unstructured.NestedString(u.Object, "status", "externalRef"); !ok || extRef == "" {
+					projectID, _, _ := unstructured.NestedString(u.Object, "spec", "projectRef", "external")
+					projectID = strings.TrimPrefix(projectID, "projects/")
+					if projectID == "" {
+						projectID = annotations["cnrm.cloud.google.com/project-id"]
+					}
+					if projectID == "" {
+						projectID = "mock-project"
+					}
+					location, _, _ := unstructured.NestedString(u.Object, "spec", "location")
+					if location == "" {
+						location = "us-central1"
+					}
+					volumeID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+					if volumeID == "" {
+						volumeID = u.GetName()
+					}
+					extRef := fmt.Sprintf("projects/%s/locations/%s/volumes/%s", projectID, location, volumeID)
+					if err := unstructured.SetNestedField(u.Object, extRef, "status", "externalRef"); err != nil {
+						t.Fatalf("failed to inject status.externalRef for NetAppVolume %s: %v", u.GetName(), err)
+					}
+				}
+			}
+
 			// If the identity is server-generated, and not specified, inject a spec.resourceID value.
 			gk := u.GroupVersionKind().GroupKind()
 			if obj, err := kccscheme.NewObject(gk); err == nil {
@@ -1651,6 +1703,50 @@ func normalizeFixtureKCCObjects(allObjs []*unstructured.Unstructured) []*unstruc
 			}
 			extRef := fmt.Sprintf("projects/%s/locations/%s/servers/%s", projectID, location, serverID)
 			_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
+		}
+		if u.GetKind() == "NetAppStoragePool" && group == "netapp.cnrm.cloud.google.com" {
+			if extRef, ok, _ := unstructured.NestedString(u.Object, "status", "externalRef"); !ok || extRef == "" {
+				projectID, _, _ := unstructured.NestedString(u.Object, "spec", "projectRef", "external")
+				projectID = strings.TrimPrefix(projectID, "projects/")
+				if projectID == "" {
+					projectID = ann["cnrm.cloud.google.com/project-id"]
+				}
+				if projectID == "" {
+					projectID = "mock-project"
+				}
+				location, _, _ := unstructured.NestedString(u.Object, "spec", "location")
+				if location == "" {
+					location = "us-central1"
+				}
+				poolID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+				if poolID == "" {
+					poolID = u.GetName()
+				}
+				extRef := fmt.Sprintf("projects/%s/locations/%s/storagePools/%s", projectID, location, poolID)
+				_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
+			}
+		}
+		if u.GetKind() == "NetAppVolume" && group == "netapp.cnrm.cloud.google.com" {
+			if extRef, ok, _ := unstructured.NestedString(u.Object, "status", "externalRef"); !ok || extRef == "" {
+				projectID, _, _ := unstructured.NestedString(u.Object, "spec", "projectRef", "external")
+				projectID = strings.TrimPrefix(projectID, "projects/")
+				if projectID == "" {
+					projectID = ann["cnrm.cloud.google.com/project-id"]
+				}
+				if projectID == "" {
+					projectID = "mock-project"
+				}
+				location, _, _ := unstructured.NestedString(u.Object, "spec", "location")
+				if location == "" {
+					location = "us-central1"
+				}
+				volumeID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+				if volumeID == "" {
+					volumeID = u.GetName()
+				}
+				extRef := fmt.Sprintf("projects/%s/locations/%s/volumes/%s", projectID, location, volumeID)
+				_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
+			}
 		}
 		kccObjs = append(kccObjs, u)
 	}

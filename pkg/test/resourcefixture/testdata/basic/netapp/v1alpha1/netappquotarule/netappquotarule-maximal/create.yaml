@@ -1,0 +1,13 @@
+apiVersion: netapp.cnrm.cloud.google.com/v1alpha1
+kind: NetappQuotaRule
+metadata:
+  name: netappquotarule-${uniqueId}
+spec:
+  parentRef:
+    name: netappquotarule-dep-vol-${uniqueId}
+  type: INDIVIDUAL_USER_QUOTA
+  target: "1001"
+  diskLimitMIB: 100
+  description: Initial quota rule description
+  labels:
+    env: test
