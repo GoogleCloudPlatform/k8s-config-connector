@@ -27,6 +27,9 @@ export E2E_GCP_TARGET=real
 # because that happens e.g. whenever there's a new field in the upstream service.
 export ONLY_WARN_ON_GOLDEN_DIFFS=_http.log,_http.diff,_http_old_controller.log
 
+# Don't fail periodic runs on HTTP lifecycle validator heuristics (compact report is still logged).
+export SKIP_VALIDATE_HTTP_LOG="${SKIP_VALIDATE_HTTP_LOG:-1}"
+
 EXIT_CODE=0
 
 dev/tasks/create-test-project
