@@ -73,7 +73,7 @@ start:
         YAML in EXACTLY this structure, with nothing else in the file:
 
         triage:
-          labels: []        # exactly one: [overseer/assessment/good], [overseer/assessment/fair] or [overseer/assessment/poor]
+          labels: []        # [overseer/assessment/good], [overseer/assessment/fair], or [overseer/assessment/poor, overseer/needs-human]
           priority: ""      # leave empty
           duplicates: []    # leave empty
           assessment: ""    # the comment for the PR, in Markdown (see below)
@@ -81,7 +81,8 @@ start:
         The assessment is the report the skill's "Reporting" section
         describes: the "**Assessment: ...**" line, a bullet per check, each
         finding named by its judgement queue entry, and "To make it good:"
-        unless it is good. The label matches the grade.
+        unless it is good. The label matches the grade; a poor grade also
+        adds overseer/needs-human, so a person looks at what holds it back.
 
         Write the whole file with your file tool (if it refuses the path,
         with the shell), replacing anything in it. Then say in a line or two

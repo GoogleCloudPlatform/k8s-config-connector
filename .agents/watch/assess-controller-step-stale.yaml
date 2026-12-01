@@ -41,4 +41,4 @@ when:
     none: [step/mockgcp, step/mockgcp-alignment, step/release, overseer/ready-for-human]
   reviewed-at-head: false
 run:
-  unlabel: [overseer/assessment/good, overseer/assessment/fair, overseer/assessment/poor]
+  unlabel: [overseer/assessment/good, overseer/assessment/fair, overseer/assessment/poor, overseer/needs-human]
