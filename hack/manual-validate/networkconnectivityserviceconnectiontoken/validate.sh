@@ -62,7 +62,7 @@ TOKEN_ID="${RESOURCE_ID:-${TOKEN_K8S}}"
 LOCATION="$(grep -m1 '^[[:space:]]*location:[[:space:]]*' "${CREATE}" | awk '{print $2}' || true)"
 LOCATION="${LOCATION:-us-central1}"
 
-NET_K8S="$(grep -E '^[[:space:]]*name:[[:space:]]*computenetwork-' "${DEPS}" 2>/dev/null | head -1 | awk '{print $2}' || true)"
+NET_K8S="$(grep -E '^[[:space:]]*name:[[:space:]]*(computenetwork|network)-' "${DEPS}" 2>/dev/null | head -1 | awk '{print $2}' || true)"
 NET_ID="${NET_K8S}"
 
 TOKEN_BASE="https://networkconnectivity.googleapis.com/v1/projects/${GCP_PROJECT_ID}/locations/${LOCATION}/serviceConnectionTokens"
