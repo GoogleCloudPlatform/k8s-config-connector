@@ -17,6 +17,7 @@
 // krm.group: vertexai.cnrm.cloud.google.com
 // krm.version: v1alpha1
 // proto.service: google.cloud.aiplatform.v1beta1
+// proto.service: google.cloud.aiplatform.v1
 // resource: VertexAIFeaturestore:Featurestore
 // resource: VertexAIMetadataStore:MetadataStore
 // resource: VertexAIDeploymentResourcePool:DeploymentResourcePool
@@ -29,6 +30,57 @@
 // resource: VertexAIFeaturestoreEntityType:EntityType
 
 package v1alpha1
+
+/* found existing non-generated go type with proto tag "google.cloud.aiplatform.v1.FeatureGroup", skipping
+
+// +kcc:proto=google.cloud.aiplatform.v1.FeatureGroup
+type FeatureGroup struct {
+	// Indicates that features for this group come from BigQuery Table/View.
+	//  By default treats the source as a sparse time series source. The BigQuery
+	//  source table or view must have at least one entity ID column and a column
+	//  named `feature_timestamp`.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FeatureGroup.big_query
+	BigQuery *FeatureGroup_BigQuery `json:"bigQuery,omitempty"`
+
+	// Identifier. Name of the FeatureGroup. Format:
+	//  `projects/{project}/locations/{location}/featureGroups/{featureGroup}`
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FeatureGroup.name
+	Name *string `json:"name,omitempty"`
+
+	// Optional. Used to perform consistent read-modify-write updates. If not set,
+	//  a blind "overwrite" update happens.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FeatureGroup.etag
+	Etag *string `json:"etag,omitempty"`
+
+	// Optional. The labels with user-defined metadata to organize your
+	//  FeatureGroup.
+	//
+	//  Label keys and values can be no longer than 64 characters
+	//  (Unicode codepoints), can only contain lowercase letters, numeric
+	//  characters, underscores and dashes. International characters are allowed.
+	//
+	//  See https://goo.gl/xmQnxf for more information on and examples of labels.
+	//  No more than 64 user labels can be associated with one
+	//  FeatureGroup(System labels are excluded)." System reserved label keys
+	//  are prefixed with "aiplatform.googleapis.com/" and are immutable.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FeatureGroup.labels
+	Labels map[string]string `json:"labels,omitempty"`
+
+	// Optional. Description of the FeatureGroup.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FeatureGroup.description
+	Description *string `json:"description,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.aiplatform.v1.FeatureGroup.BigQuery.TimeSeries
+type FeatureGroup_BigQuery_TimeSeries struct {
+	// Optional. Column hosting timestamp values for a time-series source.
+	//  Will be used to determine the latest `feature_values` for each entity.
+	//  Optional. If not provided, column named `feature_timestamp` of
+	//  type `TIMESTAMP` will be used.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FeatureGroup.BigQuery.TimeSeries.timestamp_column
+	TimestampColumn *string `json:"timestampColumn,omitempty"`
+}
 
 // +kcc:proto=google.cloud.aiplatform.v1beta1.ActiveLearningConfig
 type ActiveLearningConfig struct {
@@ -302,16 +354,6 @@ type FeatureGroup_BigQuery struct {
 	//  not set, `(e1, 20, 15)` is synced to online stores.
 	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.FeatureGroup.BigQuery.dense
 	Dense *bool `json:"dense,omitempty"`
-}
-
-// +kcc:proto=google.cloud.aiplatform.v1beta1.FeatureGroup.BigQuery.TimeSeries
-type FeatureGroup_BigQuery_TimeSeries struct {
-	// Optional. Column hosting timestamp values for a time-series source.
-	//  Will be used to determine the latest `feature_values` for each entity.
-	//  Optional. If not provided, column named `feature_timestamp` of
-	//  type `TIMESTAMP` will be used.
-	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.FeatureGroup.BigQuery.TimeSeries.timestamp_column
-	TimestampColumn *string `json:"timestampColumn,omitempty"`
 }
 
 /* unreachable type FeatureStatsAndAnomaly
@@ -802,6 +844,20 @@ type Money struct {
 	// +kcc:proto:field=google.type.Money.nanos
 	Nanos *int32 `json:"nanos,omitempty"`
 }
+
+/* found existing non-generated go type with proto tag "google.cloud.aiplatform.v1.FeatureGroup", skipping
+
+// +kcc:observedstate:proto=google.cloud.aiplatform.v1.FeatureGroup
+type FeatureGroupObservedState struct {
+	// Output only. Timestamp when this FeatureGroup was created.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FeatureGroup.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// Output only. Timestamp when this FeatureGroup was last updated.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FeatureGroup.update_time
+	UpdateTime *string `json:"updateTime,omitempty"`
+}
+*/
 
 /* unreachable type Feature_MonitoringStatsAnomalyObservedState
 // +kcc:observedstate:proto=google.cloud.aiplatform.v1beta1.Feature.MonitoringStatsAnomaly

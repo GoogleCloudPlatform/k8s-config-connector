@@ -83,7 +83,6 @@ func VertexAIFeatureGroupObservedState_FromProto(mapCtx *direct.MapContext, in *
 	out := &krm.VertexAIFeatureGroupObservedState{}
 	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
 	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
-	out.ServiceAccountEmail = direct.LazyPtr(in.GetServiceAccountEmail())
 	return out
 }
 func VertexAIFeatureGroupObservedState_ToProto(mapCtx *direct.MapContext, in *krm.VertexAIFeatureGroupObservedState) *pb.FeatureGroup {
@@ -93,7 +92,6 @@ func VertexAIFeatureGroupObservedState_ToProto(mapCtx *direct.MapContext, in *kr
 	out := &pb.FeatureGroup{}
 	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
 	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
-	out.ServiceAccountEmail = direct.ValueOf(in.ServiceAccountEmail)
 	return out
 }
 func VertexAIFeatureGroupSpec_FromProto(mapCtx *direct.MapContext, in *pb.FeatureGroup) *krm.VertexAIFeatureGroupSpec {
@@ -104,7 +102,6 @@ func VertexAIFeatureGroupSpec_FromProto(mapCtx *direct.MapContext, in *pb.Featur
 	out.Description = direct.LazyPtr(in.GetDescription())
 	out.Labels = in.GetLabels()
 	out.BigQuery = FeatureGroup_BigQuery_FromProto(mapCtx, in.GetBigQuery())
-	out.ServiceAgentType = direct.Enum_FromProto(mapCtx, in.GetServiceAgentType())
 	return out
 }
 func VertexAIFeatureGroupSpec_ToProto(mapCtx *direct.MapContext, in *krm.VertexAIFeatureGroupSpec) *pb.FeatureGroup {
@@ -117,6 +114,5 @@ func VertexAIFeatureGroupSpec_ToProto(mapCtx *direct.MapContext, in *krm.VertexA
 	if oneof := FeatureGroup_BigQuery_ToProto(mapCtx, in.BigQuery); oneof != nil {
 		out.Source = &pb.FeatureGroup_BigQuery_{BigQuery: oneof}
 	}
-	out.ServiceAgentType = direct.Enum_ToProto[pb.FeatureGroup_ServiceAgentType](mapCtx, in.ServiceAgentType)
 	return out
 }

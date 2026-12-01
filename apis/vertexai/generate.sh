@@ -39,12 +39,23 @@ ${CONTROLLERBUILDER} generate-types \
     --resource VertexAIMetadataStore:MetadataStore \
     --resource VertexAIDeploymentResourcePool:DeploymentResourcePool \
     --resource VertexAIExampleStore:ExampleStore \
-    --resource VertexAIFeatureGroup:FeatureGroup \
     --resource VertexAIDataLabelingJob:DataLabelingJob \
     --resource VertexAITensorboard:Tensorboard \
     --resource VertexAITensorboardExperiment:TensorboardExperiment \
     --resource VertexAIFeaturestoreEntityTypeFeature:Feature \
     --resource VertexAIFeaturestoreEntityType:EntityType
+
+${CONTROLLERBUILDER} generate-types \
+    --service google.cloud.aiplatform.v1 \
+    --api-version vertexai.cnrm.cloud.google.com/v1alpha1 \
+    --include-skipped-output \
+    --resource VertexAIFeatureGroup:FeatureGroup \
+    --prepopulate-resource
+
+${CONTROLLERBUILDER} generate-identity \
+    --service google.cloud.aiplatform.v1 \
+    --api-version vertexai.cnrm.cloud.google.com/v1alpha1 \
+    --resource VertexAIFeatureGroup:FeatureGroup
 
 # --- v1beta1 ---
 ${CONTROLLERBUILDER} generate-types \
@@ -58,10 +69,21 @@ ${CONTROLLERBUILDER} generate-mapper \
     --service google.cloud.aiplatform.v1beta1 \
     --api-version vertexai.cnrm.cloud.google.com/v1beta1 \
     --include-skipped-output \
-    --multiversion
+    --multiversion \
+    --skip-proto FeatureGroup,BigQuery,TimeSeries,google.cloud.aiplatform.v1beta1.FeatureGroup,google.cloud.aiplatform.v1beta1.FeatureGroup.BigQuery,google.cloud.aiplatform.v1beta1.FeatureGroup.BigQuery.TimeSeries
 
 cd ${REPO_ROOT}
 sed -i 's/apiextensionsv1.JSON_v1alpha1_/JSON_v1alpha1_/g' "${REPO_ROOT}/pkg/controller/direct/vertexai/mapper.generated.go"
+python3 -c '
+import re
+path = "pkg/controller/direct/vertexai/mapper.generated.go"
+with open(path, "r") as f:
+    content = f.read()
+content = re.sub(r"func FeatureGroup_BigQuery_v1alpha1_FromProto.*?\n\}\n", "", content, flags=re.DOTALL)
+content = re.sub(r"func FeatureGroup_BigQuery_v1alpha1_ToProto.*?\n\}\n", "", content, flags=re.DOTALL)
+with open(path, "w") as f:
+    f.write(content)
+'
 
 dev/tasks/generate-crds
 

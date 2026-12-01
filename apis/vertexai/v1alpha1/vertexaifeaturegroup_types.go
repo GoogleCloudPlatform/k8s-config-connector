@@ -12,6 +12,11 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+// API sources for VertexAIFeatureGroup, recorded by generate-types:
+// +kcc:source:proto=https://github.com/googleapis/googleapis/blob/1765b559c42386788ff0c6412491277b4791107a/google/cloud/aiplatform/v1/feature_group.proto
+// +kcc:source:service-docs=https://cloud.google.com/vertex-ai/
+// +kcc:source:resource-docs=https://docs.cloud.google.com/vertex-ai/docs/reference/rest/v1/projects.locations.featureGroups
+
 package v1alpha1
 
 import (
@@ -23,34 +28,46 @@ import (
 var VertexAIFeatureGroupGVK = GroupVersion.WithKind("VertexAIFeatureGroup")
 
 // VertexAIFeatureGroupSpec defines the desired state of VertexAIFeatureGroup
-// +kcc:spec:proto=google.cloud.aiplatform.v1beta1.FeatureGroup
+// +kcc:spec:proto=google.cloud.aiplatform.v1.FeatureGroup
+// +kcc:required-from-proto
 type VertexAIFeatureGroupSpec struct {
 	// The project that this resource belongs to.
-	// +required
 	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
 
 	// The location of this resource.
-	// +required
 	Location *string `json:"location"`
 
 	// The VertexAIFeatureGroup name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
-
-	// Optional. Description of the FeatureGroup.
-	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.FeatureGroup.description
-	Description *string `json:"description,omitempty"`
-
-	// Optional. The labels with user-defined metadata to organize your FeatureGroup.
-	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.FeatureGroup.labels
-	Labels map[string]string `json:"labels,omitempty"`
-
-	// Indicates that that the source of this FeatureGroup is BigQuery.
-	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.FeatureGroup.big_query
+	// Indicates that features for this group come from BigQuery Table/View.
+	//  By default treats the source as a sparse time series source. The BigQuery
+	//  source table or view must have at least one entity ID column and a column
+	//  named `feature_timestamp`.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FeatureGroup.big_query
 	BigQuery *FeatureGroup_BigQuery `json:"bigQuery,omitempty"`
 
-	// Optional. A service account type for BigQuery data reading.
-	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.FeatureGroup.service_agent_type
-	ServiceAgentType *string `json:"serviceAgentType,omitempty"`
+	// Optional. Used to perform consistent read-modify-write updates. If not set,
+	//  a blind "overwrite" update happens.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FeatureGroup.etag
+	Etag *string `json:"etag,omitempty"`
+
+	// Optional. The labels with user-defined metadata to organize your
+	//  FeatureGroup.
+	//
+	//  Label keys and values can be no longer than 64 characters
+	//  (Unicode codepoints), can only contain lowercase letters, numeric
+	//  characters, underscores and dashes. International characters are allowed.
+	//
+	//  See https://goo.gl/xmQnxf for more information on and examples of labels.
+	//  No more than 64 user labels can be associated with one
+	//  FeatureGroup(System labels are excluded)." System reserved label keys
+	//  are prefixed with "aiplatform.googleapis.com/" and are immutable.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FeatureGroup.labels
+	Labels map[string]string `json:"labels,omitempty"`
+
+	// Optional. Description of the FeatureGroup.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FeatureGroup.description
+	Description *string `json:"description,omitempty"`
 }
 
 // VertexAIFeatureGroupStatus defines the config connector machine state of VertexAIFeatureGroup
@@ -70,19 +87,15 @@ type VertexAIFeatureGroupStatus struct {
 }
 
 // VertexAIFeatureGroupObservedState is the state of the VertexAIFeatureGroup resource as most recently observed in GCP.
-// +kcc:observedstate:proto=google.cloud.aiplatform.v1beta1.FeatureGroup
+// +kcc:observedstate:proto=google.cloud.aiplatform.v1.FeatureGroup
 type VertexAIFeatureGroupObservedState struct {
 	// Output only. Timestamp when this FeatureGroup was created.
-	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.FeatureGroup.create_time
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FeatureGroup.create_time
 	CreateTime *string `json:"createTime,omitempty"`
 
 	// Output only. Timestamp when this FeatureGroup was last updated.
-	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.FeatureGroup.update_time
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FeatureGroup.update_time
 	UpdateTime *string `json:"updateTime,omitempty"`
-
-	// Output only. The email of the service account used to read the BigQuery data.
-	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.FeatureGroup.service_account_email
-	ServiceAccountEmail *string `json:"serviceAccountEmail,omitempty"`
 }
 
 // +genclient

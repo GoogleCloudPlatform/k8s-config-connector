@@ -63,8 +63,10 @@ spec:
             description: VertexAIFeatureGroupSpec defines the desired state of VertexAIFeatureGroup
             properties:
               bigQuery:
-                description: Indicates that that the source of this FeatureGroup is
-                  BigQuery.
+                description: Indicates that features for this group come from BigQuery
+                  Table/View. By default treats the source as a sparse time series
+                  source. The BigQuery source table or view must have at least one
+                  entity ID column and a column named `feature_timestamp`.
                 properties:
                   bigQuerySource:
                     description: Required. Immutable. The BigQuery source URI that
@@ -118,11 +120,25 @@ spec:
               description:
                 description: Optional. Description of the FeatureGroup.
                 type: string
+              etag:
+                description: Optional. Used to perform consistent read-modify-write
+                  updates. If not set, a blind "overwrite" update happens.
+                type: string
               labels:
                 additionalProperties:
                   type: string
-                description: Optional. The labels with user-defined metadata to organize
-                  your FeatureGroup.
+                description: |-
+                  Optional. The labels with user-defined metadata to organize your
+                   FeatureGroup.
+
+                   Label keys and values can be no longer than 64 characters
+                   (Unicode codepoints), can only contain lowercase letters, numeric
+                   characters, underscores and dashes. International characters are allowed.
+
+                   See https://goo.gl/xmQnxf for more information on and examples of labels.
+                   No more than 64 user labels can be associated with one
+                   FeatureGroup(System labels are excluded)." System reserved label keys
+                   are prefixed with "aiplatform.googleapis.com/" and are immutable.
                 type: object
               location:
                 description: The location of this resource.
@@ -162,9 +178,6 @@ spec:
               resourceID:
                 description: The VertexAIFeatureGroup name. If not given, the metadata.name
                   will be used.
-                type: string
-              serviceAgentType:
-                description: Optional. A service account type for BigQuery data reading.
                 type: string
             required:
             - location
@@ -219,10 +232,6 @@ spec:
                   createTime:
                     description: Output only. Timestamp when this FeatureGroup was
                       created.
-                    type: string
-                  serviceAccountEmail:
-                    description: Output only. The email of the service account used
-                      to read the BigQuery data.
                     type: string
                   updateTime:
                     description: Output only. Timestamp when this FeatureGroup was
