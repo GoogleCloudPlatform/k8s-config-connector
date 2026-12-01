@@ -10,3 +10,11 @@
 - **Identity & Reference**: Generated `vertexaifeaturegroup_identity.generated.go`, `vertexaifeaturegroup_reference.generated.go`, and conformance unit test `vertexaifeaturegroup_identity_generated_test.go`.
 - **Judgement Queue**: Emitted `apis/vertexai/judgement_queue.yaml` with open `untriaged-bulk-generation` entry for Step 1b triage.
 
+### 2026-12-01 VertexAIFeatureGroup Types Finalization
+- **Context**: Greenfield Step 1b triage of judgement queue and finalization of direct KRM types, identity, and direct controller/fuzzer/mapper for `VertexAIFeatureGroup`.
+- **Parent & Location**: Replaced `ProjectRef` and `Location` with inlined `*parent.ProjectAndLocationRef` in `VertexAIFeatureGroupSpec`.
+- **Etag & Labels**: Moved `Etag` from Spec to `VertexAIFeatureGroupObservedState`. Removed top-level `Labels` map from `VertexAIFeatureGroupSpec` as labels map via `metadata.labels`.
+- **Judgement Queue**: Resolved all entries for `VertexAIFeatureGroup` in `apis/vertexai/judgement_queue.yaml`.
+- **Controller/Mapper/Fuzzer**: Updated direct controller `Export()` method to set `ProjectAndLocationRef`, updated mapper to map `Etag` in `ObservedState`, and updated fuzzer fields.
+
+

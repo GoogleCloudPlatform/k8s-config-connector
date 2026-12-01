@@ -25,34 +25,46 @@ entries:
     group: vertexai.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: triaged and finalized direct KRM types, identity, and parent reference for VertexAIFeatureGroup
   - kind: VertexAIFeatureGroup
     group: vertexai.cnrm.cloud.google.com
     field: .spec.bigQuery.bigQuerySource
     reason: required-not-enforced
     detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change VertexAIFeatureGroupSpec.BigQuery in vertexaifeaturegroup_types.go from FeatureGroup_BigQuery to FeatureGroup_BigQueryWithRequired and run generate.sh again. VertexAIFeatureGroup is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept optional per KRM field conventions
   - kind: VertexAIFeatureGroup
     group: vertexai.cnrm.cloud.google.com
     field: .spec.bigQuery.bigQuerySource.inputURI
     reason: reference-not-representable
     detail: 'bq-scheme-not-a-gcp-resource-name: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: accepted
+    note: 'bq-scheme-not-a-gcp-resource-name: names another resource, but KCC cannot express it as a reference today, so it stays a string'
   - kind: VertexAIFeatureGroup
     group: vertexai.cnrm.cloud.google.com
     field: .spec.bigQuery.bigQuerySource.inputURI
     reason: required-not-enforced
     detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change VertexAIFeatureGroupSpec.BigQuery in vertexaifeaturegroup_types.go from FeatureGroup_BigQuery to FeatureGroup_BigQueryWithRequired and run generate.sh again. VertexAIFeatureGroup is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept optional per KRM field conventions
   - kind: VertexAIFeatureGroup
     group: vertexai.cnrm.cloud.google.com
     field: .spec.etag
     reason: etag-in-spec
     detail: etag was generated in the Spec because the proto does not mark it OUTPUT_ONLY; confirm whether it belongs in status.observedState
-    status: open
+    status: resolved
+    resolution: edited
+    note: moved Etag from Spec to ObservedState
   - kind: VertexAIFeatureGroup
     group: vertexai.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
-    status: open
+    status: resolved
+    resolution: edited
+    note: replaced ProjectRef and Location with inlined *parent.ProjectAndLocationRef

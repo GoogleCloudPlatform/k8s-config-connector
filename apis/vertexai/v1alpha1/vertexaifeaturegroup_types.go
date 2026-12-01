@@ -20,7 +20,7 @@
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	parent "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/parent"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -31,11 +31,7 @@ var VertexAIFeatureGroupGVK = GroupVersion.WithKind("VertexAIFeatureGroup")
 // +kcc:spec:proto=google.cloud.aiplatform.v1.FeatureGroup
 // +kcc:required-from-proto
 type VertexAIFeatureGroupSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
+	*parent.ProjectAndLocationRef `json:",inline"`
 
 	// The VertexAIFeatureGroup name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
@@ -46,28 +42,18 @@ type VertexAIFeatureGroupSpec struct {
 	// +kcc:proto:field=google.cloud.aiplatform.v1.FeatureGroup.big_query
 	BigQuery *FeatureGroup_BigQuery `json:"bigQuery,omitempty"`
 
-	// Optional. Used to perform consistent read-modify-write updates. If not set,
-	//  a blind "overwrite" update happens.
-	// +kcc:proto:field=google.cloud.aiplatform.v1.FeatureGroup.etag
-	Etag *string `json:"etag,omitempty"`
-
 	// Optional. The labels with user-defined metadata to organize your
 	//  FeatureGroup.
-	//
-	//  Label keys and values can be no longer than 64 characters
-	//  (Unicode codepoints), can only contain lowercase letters, numeric
-	//  characters, underscores and dashes. International characters are allowed.
-	//
-	//  See https://goo.gl/xmQnxf for more information on and examples of labels.
-	//  No more than 64 user labels can be associated with one
-	//  FeatureGroup(System labels are excluded)." System reserved label keys
-	//  are prefixed with "aiplatform.googleapis.com/" and are immutable.
 	// +kcc:proto:field=google.cloud.aiplatform.v1.FeatureGroup.labels
 	Labels map[string]string `json:"labels,omitempty"`
 
 	// Optional. Description of the FeatureGroup.
 	// +kcc:proto:field=google.cloud.aiplatform.v1.FeatureGroup.description
 	Description *string `json:"description,omitempty"`
+
+	// Optional. A service account type for BigQuery data reading.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FeatureGroup.service_agent_type
+	ServiceAgentType *string `json:"serviceAgentType,omitempty"`
 }
 
 // VertexAIFeatureGroupStatus defines the config connector machine state of VertexAIFeatureGroup
@@ -96,6 +82,15 @@ type VertexAIFeatureGroupObservedState struct {
 	// Output only. Timestamp when this FeatureGroup was last updated.
 	// +kcc:proto:field=google.cloud.aiplatform.v1.FeatureGroup.update_time
 	UpdateTime *string `json:"updateTime,omitempty"`
+
+	// Optional. Used to perform consistent read-modify-write updates. If not set,
+	//  a blind "overwrite" update happens.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FeatureGroup.etag
+	Etag *string `json:"etag,omitempty"`
+
+	// Output only. The email of the service account used to read the BigQuery data.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FeatureGroup.service_account_email
+	ServiceAccountEmail *string `json:"serviceAccountEmail,omitempty"`
 }
 
 // +genclient
