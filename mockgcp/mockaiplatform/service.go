@@ -77,6 +77,7 @@ func (s *MockService) Register(grpcServer *grpc.Server) {
 	pbv1.RegisterGenAiCacheServiceServer(grpcServer, &cachedContentService{MockService: s})
 	pbv1.RegisterVertexRagDataServiceServer(grpcServer, &ragCorpusService{MockService: s})
 	pbv1.RegisterNotebookServiceServer(grpcServer, &notebookServiceV1{MockService: s})
+	pbv1.RegisterVizierServiceServer(grpcServer, &vizierService{MockService: s})
 
 	// Also register under v1 name so that v1 gRPC clients can call it
 	desc := pb.FeatureOnlineStoreAdminService_ServiceDesc

@@ -4,7 +4,7 @@
 - **Resource Name:** `vertexaistudy-minimal-${uniqueId}`
 - **Source Log:** `_http.log` (4 total HTTP entries, 0 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:6ec6b190c5f7e16c`
+- **Integrity Hash:** `sha256:b558ffff8b33b933`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

@@ -90,7 +90,7 @@ OK
 {
   "createTime": "2024-04-01T12:34:56.123456Z",
   "displayName": "maximal_study_${uniqueId}",
-  "name": "projects/${projectNumber}/locations/us-central1/studies/2428598215648",
+  "name": "projects/${projectNumber}/locations/us-central1/studies/${studyID}",
   "state": "ACTIVE",
   "studySpec": {
     "algorithm": "RANDOM_SEARCH",
@@ -176,7 +176,7 @@ OK
 GRPC /google.cloud.aiplatform.v1.VizierService/GetStudy
 
 {
-  "name": "projects/${projectId}/locations/us-central1/studies/2428598215648"
+  "name": "projects/${projectId}/locations/us-central1/studies/${studyID}"
 }
 
 OK
@@ -184,7 +184,7 @@ OK
 {
   "createTime": "2024-04-01T12:34:56.123456Z",
   "displayName": "maximal_study_${uniqueId}",
-  "name": "projects/${projectNumber}/locations/us-central1/studies/2428598215648",
+  "name": "projects/${projectNumber}/locations/us-central1/studies/${studyID}",
   "state": "ACTIVE",
   "studySpec": {
     "algorithm": "RANDOM_SEARCH",
@@ -269,7 +269,7 @@ OK
 GRPC /google.cloud.aiplatform.v1.VizierService/GetStudy
 
 {
-  "name": "projects/${projectId}/locations/us-central1/studies/2428598215648"
+  "name": "projects/${projectId}/locations/us-central1/studies/${studyID}"
 }
 
 OK
@@ -277,7 +277,7 @@ OK
 {
   "createTime": "2024-04-01T12:34:56.123456Z",
   "displayName": "maximal_study_${uniqueId}",
-  "name": "projects/${projectNumber}/locations/us-central1/studies/2428598215648",
+  "name": "projects/${projectNumber}/locations/us-central1/studies/${studyID}",
   "state": "ACTIVE",
   "studySpec": {
     "algorithm": "RANDOM_SEARCH",
@@ -362,7 +362,7 @@ OK
 GRPC /google.cloud.aiplatform.v1.VizierService/DeleteStudy
 
 {
-  "name": "projects/${projectId}/locations/us-central1/studies/2428598215648"
+  "name": "projects/${projectId}/locations/us-central1/studies/${studyID}"
 }
 
 OK
