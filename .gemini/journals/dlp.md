@@ -59,3 +59,19 @@
   4. Secret Version Reference (`possible-reference-by-name`): Resolved `.spec.cloudSQL.usernamePassword.passwordSecretVersionName` by moving `SecretManagerCredential` to `dlpconnection_types.go` and retaining `SecretRef *refsv1beta1.SecretManagerSecretVersionRef` (`json:"secretRef,omitempty"`) matching the pre-existing CRD schema for backward compatibility. Added handwritten mappers for `SecretManagerCredential` in `pkg/controller/direct/dlp/mappings.go`.
   5. Sensitive Field (`sensitive-field`): Resolved with `resolution: deferred` as password is provided via `secretRef`. Removed the obsolete exception from `tests/apichecks/testdata/exceptions/sensitive.txt`.
 - **Impact**: Fully resolves all 6 judgement queue entries for `DLPConnection` while maintaining backward compatibility with the existing CRD schema and ensuring all conformance and backward compatibility tests pass.
+
+### [2026-11-30] DLPConnection Direct Controller, Fuzzer, and E2E Fixtures
+- **Context**: Implementing direct controller, round-trip fuzzer, and recording authentic E2E fixtures for `DLPConnection` under `dlp.cnrm.cloud.google.com/v1alpha1`.
+- **Findings & Actions**:
+  1. Generated direct controller (`dlpconnection_controller.go`) and fuzzer (`dlpconnection_fuzzer.generated.go`) using `controllerbuilder` one-shot generation flags with `--prepopulate-resource`.
+  2. Removed legacy stub registration of `DLPConnectionGVK` from `pkg/controller/direct/dlp/dlp_controller.go` to avoid registration collisions.
+  3. Removed obsolete skip for `DLPConnection` in `config/tests/samples/create/harness.go`.
+  4. Enhanced `pkg/controller/direct/common/greenfield.go` (`greenfieldRefNormalizer`) to resolve `*refs.SecretManagerSecretVersionRef` and `*refs.SecretManagerSecretRef` via their respective resolvers.
+  5. Empirically determined on real GCP (`cnrm-barni-4`) that:
+     - `CreateConnection` requires `state: AVAILABLE` (returning 400 `Connections must be in AVAILABLE state when created.` if in `CONNECTION_STATE_UNSPECIFIED` or `MISSING_CREDENTIALS`).
+     - `connection.properties` (`cloud_sql`) must be provided with `max_connections >= 2` and a valid `connection_name` format (`project-id:region:sql-instance`).
+     - Updating `cloud_sql.max_connections` and `cloud_sql.username_password.username` succeeds in-place with `updateMask`.
+  6. Created `dlpconnection-minimal` (testing `cloudSQLIAM`) and `dlpconnection-maximal` (testing `usernamePassword` with `SecretManagerSecretVersionRef` dependency) fixtures and recorded them against real GCP, passing all 7/7 validation checks in the HTTP lifecycle report.
+  7. Verified 200-seed round-trip fuzzer test (`TestFocusedMappers`) and API conformance checks.
+- **Impact**: Fully implements the direct controller and authentic E2E fixtures for `DLPConnection`.
+

@@ -963,13 +963,6 @@ func (h *Harness) GCPHTTPClient() *http.Client {
 }
 
 func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructured) {
-	for _, resource := range resources {
-		gvk := resource.GroupVersionKind()
-		if gvk.Group == "dlp.cnrm.cloud.google.com" && gvk.Kind == "DLPConnection" {
-			t.Skip("skipping DLPConnection as the controller is not implemented yet")
-		}
-	}
-
 	// Note: we don't have the harness yet, we have to look to the env var
 	gcpTarget := os.Getenv("E2E_GCP_TARGET")
 
@@ -1727,6 +1720,7 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 			case schema.GroupKind{Group: "connectors.cnrm.cloud.google.com", Kind: "ConnectorsConnection"}:
 
 			case schema.GroupKind{Group: "dlp.cnrm.cloud.google.com", Kind: "DLPContentPolicy"}:
+			case schema.GroupKind{Group: "dlp.cnrm.cloud.google.com", Kind: "DLPConnection"}:
 
 			case schema.GroupKind{Group: "websecurityscanner.cnrm.cloud.google.com", Kind: "WebSecurityScannerScanConfig"}:
 
