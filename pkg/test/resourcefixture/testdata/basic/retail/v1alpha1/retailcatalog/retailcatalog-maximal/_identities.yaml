@@ -1,0 +1,6 @@
+- caisURL: //retail.googleapis.com/projects/${projectId}/locations/global/catalogs/default_catalog
+  group: retail.cnrm.cloud.google.com
+  kind: RetailCatalog
+  name: retailcatalog-maximal-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1

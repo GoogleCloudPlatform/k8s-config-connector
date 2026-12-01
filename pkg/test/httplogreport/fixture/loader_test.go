@@ -154,6 +154,7 @@ func TestData_IsNonDeletable(t *testing.T) {
 		{kind: "DiscoveryEngineWidgetConfig", want: true},
 		{kind: "FirestoreField", want: true},
 		{kind: "IAPSettings", want: true},
+		{kind: "RetailCatalog", want: true},
 		{kind: "StorageControlFolderIntelligenceConfig", want: true},
 		{kind: "APIKeysKey", want: false},
 		{kind: "PrivateCACertificateAuthority", want: false},

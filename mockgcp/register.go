@@ -105,6 +105,7 @@ import (
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockpubsub"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockredis"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockresourcemanager"
+	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockretail"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockrun"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mocksaasservicemgmt"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mocksecuritycenter"
