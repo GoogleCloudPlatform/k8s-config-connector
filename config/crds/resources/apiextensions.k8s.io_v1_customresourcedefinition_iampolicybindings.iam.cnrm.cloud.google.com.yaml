@@ -135,11 +135,47 @@ spec:
                 description: Optional. The etag for the policy binding. If this is
                   provided on update, it must match the server's etag.
                 type: string
+              folderRef:
+                description: Immutable. The Folder that this resource belongs to.
+                  One and only one of 'projectRef', 'folderRef', or 'organizationRef'
+                  must be set.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The 'name' field of a folder, when not managed by
+                      Config Connector. This field must be set when 'name' field is
+                      not set.
+                    type: string
+                  name:
+                    description: The 'name' field of a 'Folder' resource. This field
+                      must be set when 'external' field is not set.
+                    type: string
+                  namespace:
+                    description: The 'namespace' field of a 'Folder' resource. If
+                      unset, the namespace is defaulted to the namespace of the referencer
+                      resource.
+                    type: string
+                type: object
               location:
                 description: The location of this resource.
                 type: string
               organizationRef:
-                description: The organization that this resource belongs to.
+                description: Immutable. The Organization that this resource belongs
+                  to. One and only one of 'projectRef', 'folderRef', or 'organizationRef'
+                  must be set.
                 properties:
                   external:
                     description: The 'name' field of an organization, when not managed
@@ -161,6 +197,40 @@ spec:
                    - Left empty (will be automatically set to the policy kind)
                    - The input policy kind
                 type: string
+              projectRef:
+                description: Immutable. The Project that this resource belongs to.
+                  One and only one of 'projectRef', 'folderRef', or 'organizationRef'
+                  must be set.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
               resourceID:
                 description: The IAMPolicyBinding name. If not given, the metadata.name
                   will be used.
@@ -212,10 +282,14 @@ spec:
                 type: object
             required:
             - location
-            - organizationRef
             - policy
             - target
             type: object
+            x-kubernetes-validations:
+            - message: At most one of projectRef, folderRef or organizationRef must
+                be specified.
+              rule: '(has(self.projectRef) ? 1 : 0) + (has(self.folderRef) ? 1 : 0)
+                + (has(self.organizationRef) ? 1 : 0) <= 1'
           status:
             description: IAMPolicyBindingStatus defines the config connector machine
               state of IAMPolicyBinding

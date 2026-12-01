@@ -29,11 +29,11 @@ import (
 
 func TestIAMPolicyBindingIdentity_Conformance(t *testing.T) {
 	identity.AssertConformance(t, identity.ConformanceCase[IAMPolicyBindingIdentity]{
-		SampleExternal: "organizations/123456789/locations/us-central1/policyBindings/my-policy-binding",
+		SampleExternal: "projects/my-project/locations/us-central1/policyBindings/my-policy-binding",
 		WantHost:       "iam.googleapis.com",
-		WantParent:     "organizations/123456789/locations/us-central1",
+		WantParent:     "projects/my-project/locations/us-central1",
 		WantIdentity: &IAMPolicyBindingIdentity{
-			Organization:  "123456789",
+			Project:       "my-project",
 			Location:      "us-central1",
 			PolicyBinding: "my-policy-binding",
 		},

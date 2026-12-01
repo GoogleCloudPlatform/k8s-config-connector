@@ -36,7 +36,7 @@ var _ refs.Ref = &IAMPolicyBindingRef{}
 // IAMPolicyBindingRef is a reference to a GCP IAMPolicyBinding resource.
 type IAMPolicyBindingRef struct {
 	// A reference to an externally managed IAMPolicyBinding resource.
-	// Should be in the format "organizations/{{organizationID}}/locations/{{location}}/policyBindings/{{policyBindingID}}".
+	// Should be in the format "projects/{{projectID}}/locations/{{location}}/policyBindings/{{policyBindingID}}".
 	External string `json:"external,omitempty"`
 
 	// The name of a IAMPolicyBinding resource.

@@ -58,34 +58,46 @@ entries:
     group: iam.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: accepted
+    note: triaged and finalized KRM types, identity, and references
   - kind: IAMPolicyBinding
     group: iam.cnrm.cloud.google.com
     reason: identity-multi-pattern
     detail: proto message google.iam.v3.PolicyBinding declares 3 resource name patterns (organizations/{organization}/locations/{location}/policyBindings/{policy_binding}, folders/{folder}/locations/{location}/policyBindings/{policy_binding}, projects/{project}/locations/{location}/policyBindings/{policy_binding}); generated identity uses "organizations/{organization}/locations/{location}/policyBindings/{policy_binding}" (pass --pattern IAMPolicyBinding=<pattern> to override)
-    status: open
+    status: resolved
+    resolution: edited
+    note: added ProjectRef, FolderRef, and OrganizationRef to Spec to support multi-parent identity
   - kind: IAMPolicyBinding
     group: iam.cnrm.cloud.google.com
     field: .spec.etag
     reason: etag-in-spec
     detail: etag was generated in the Spec because the proto does not mark it OUTPUT_ONLY; confirm whether it belongs in status.observedState
-    status: open
+    status: resolved
+    resolution: accepted
+    note: etag is used for optimistic concurrency control on update
   - kind: IAMPolicyBinding
     group: iam.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: the parent is organizations/{organization}/locations/{location}, and no shared reference type covers it yet; keep location unless one is added
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept location as required string field since resource is multi-parent (project/folder/organization)
   - kind: IAMPolicyBinding
     group: iam.cnrm.cloud.google.com
     field: .spec.policy
     reason: possible-reference-by-description-loose
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: policy is a string field referencing multiple policy types (IAMPrincipalAccessBoundaryPolicy or IAMAccessPolicy)
   - kind: IAMPolicyBinding
     group: iam.cnrm.cloud.google.com
     field: .spec.target
     reason: possible-reference-by-description-loose
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: target is a polymorphic struct containing resource name strings across various GCP resource kinds
   - kind: IAMPrincipalAccessBoundaryPolicy
     group: iam.cnrm.cloud.google.com
     reason: untriaged-bulk-generation

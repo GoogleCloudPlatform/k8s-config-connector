@@ -37,39 +37,66 @@ var (
 	_ identity.Resource   = &IAMPolicyBinding{}
 )
 
-var IAMPolicyBindingIdentityFormat = gcpurls.Template[IAMPolicyBindingIdentity]("iam.googleapis.com", "organizations/{organization}/locations/{location}/policyBindings/{policyBinding}")
+var (
+	ProjectIAMPolicyBindingIdentityFormat      = gcpurls.Template[IAMPolicyBindingIdentity]("iam.googleapis.com", "projects/{project}/locations/{location}/policyBindings/{policyBinding}")
+	FolderIAMPolicyBindingIdentityFormat       = gcpurls.Template[IAMPolicyBindingIdentity]("iam.googleapis.com", "folders/{folder}/locations/{location}/policyBindings/{policyBinding}")
+	OrganizationIAMPolicyBindingIdentityFormat = gcpurls.Template[IAMPolicyBindingIdentity]("iam.googleapis.com", "organizations/{organization}/locations/{location}/policyBindings/{policyBinding}")
+)
 
 // IAMPolicyBindingIdentity is the identity of a GCP IAMPolicyBinding resource.
 // +k8s:deepcopy-gen=false
 type IAMPolicyBindingIdentity struct {
+	Project       string
+	Folder        string
 	Organization  string
 	Location      string
 	PolicyBinding string
 }
 
 func (i *IAMPolicyBindingIdentity) String() string {
-	return IAMPolicyBindingIdentityFormat.ToString(*i)
+	if i.Project != "" {
+		return ProjectIAMPolicyBindingIdentityFormat.ToString(*i)
+	}
+	if i.Folder != "" {
+		return FolderIAMPolicyBindingIdentityFormat.ToString(*i)
+	}
+	if i.Organization != "" {
+		return OrganizationIAMPolicyBindingIdentityFormat.ToString(*i)
+	}
+	return ""
 }
 
 func (i *IAMPolicyBindingIdentity) FromExternal(ref string) error {
-	parsed, match, err := IAMPolicyBindingIdentityFormat.Parse(ref)
-	if err != nil {
-		return fmt.Errorf("format of IAMPolicyBinding external=%q was not known (use %s): %w", ref, IAMPolicyBindingIdentityFormat.CanonicalForm(), err)
+	if parsed, match, _ := ProjectIAMPolicyBindingIdentityFormat.Parse(ref); match {
+		*i = *parsed
+		return nil
 	}
-	if !match {
-		return fmt.Errorf("format of IAMPolicyBinding external=%q was not known (use %s)", ref, IAMPolicyBindingIdentityFormat.CanonicalForm())
+	if parsed, match, _ := FolderIAMPolicyBindingIdentityFormat.Parse(ref); match {
+		*i = *parsed
+		return nil
 	}
-
-	*i = *parsed
-	return nil
+	if parsed, match, _ := OrganizationIAMPolicyBindingIdentityFormat.Parse(ref); match {
+		*i = *parsed
+		return nil
+	}
+	return fmt.Errorf("format of IAMPolicyBinding external=%q was not known (use %s)", ref, ProjectIAMPolicyBindingIdentityFormat.CanonicalForm())
 }
 
 func (i *IAMPolicyBindingIdentity) Host() string {
-	return IAMPolicyBindingIdentityFormat.Host()
+	return ProjectIAMPolicyBindingIdentityFormat.Host()
 }
 
 func (i *IAMPolicyBindingIdentity) ParentString() string {
-	return "organizations/" + i.Organization + "/locations/" + i.Location
+	if i.Project != "" {
+		return "projects/" + i.Project + "/locations/" + i.Location
+	}
+	if i.Folder != "" {
+		return "folders/" + i.Folder + "/locations/" + i.Location
+	}
+	if i.Organization != "" {
+		return "organizations/" + i.Organization + "/locations/" + i.Location
+	}
+	return ""
 }
 
 func getIdentityFromIAMPolicyBindingSpec(ctx context.Context, reader client.Reader, obj *IAMPolicyBinding) (*IAMPolicyBindingIdentity, error) {
@@ -78,31 +105,57 @@ func getIdentityFromIAMPolicyBindingSpec(ctx context.Context, reader client.Read
 		return nil, fmt.Errorf("cannot resolve resource ID: %w", err)
 	}
 
-	var organizationID string
-	if obj.Spec.OrganizationRef != nil {
-		org, err := refs.ResolveOrganization(ctx, reader, obj, obj.Spec.OrganizationRef)
-		if err != nil {
-			return nil, fmt.Errorf("cannot resolve organization: %w", err)
-		}
-		organizationID = org.OrganizationID
-	} else {
-		org, err := refs.ResolveOrganizationFromAnnotation(ctx, reader, obj)
-		if err != nil {
-			return nil, fmt.Errorf("cannot resolve organization: %w", err)
-		}
-		organizationID = org.OrganizationID
-	}
-
 	location, err := refs.GetLocation(obj)
 	if err != nil {
 		return nil, fmt.Errorf("cannot resolve location: %w", err)
 	}
 
-	return &IAMPolicyBindingIdentity{
-		Organization:  organizationID,
+	specIdentity := &IAMPolicyBindingIdentity{
 		Location:      location,
 		PolicyBinding: resourceID,
-	}, nil
+	}
+
+	parentCount := 0
+	if obj.Spec.ProjectRef != nil {
+		parentCount++
+	}
+	if obj.Spec.FolderRef != nil {
+		parentCount++
+	}
+	if obj.Spec.OrganizationRef != nil {
+		parentCount++
+	}
+	if parentCount > 1 {
+		return nil, fmt.Errorf("at most one of spec.projectRef, spec.folderRef, spec.organizationRef can be set")
+	}
+
+	if obj.Spec.ProjectRef != nil {
+		projectID, err := refs.ResolveProjectID(ctx, reader, obj)
+		if err != nil {
+			return nil, fmt.Errorf("cannot resolve project: %w", err)
+		}
+		specIdentity.Project = projectID
+	} else if obj.Spec.FolderRef != nil {
+		folder, err := refs.ResolveFolder(ctx, reader, obj, obj.Spec.FolderRef)
+		if err != nil {
+			return nil, fmt.Errorf("cannot resolve folder: %w", err)
+		}
+		specIdentity.Folder = folder.FolderID
+	} else if obj.Spec.OrganizationRef != nil {
+		org, err := refs.ResolveOrganization(ctx, reader, obj, obj.Spec.OrganizationRef)
+		if err != nil {
+			return nil, fmt.Errorf("cannot resolve organization: %w", err)
+		}
+		specIdentity.Organization = org.OrganizationID
+	} else {
+		projectID, err := refs.ResolveProjectID(ctx, reader, obj)
+		if err != nil {
+			return nil, fmt.Errorf("cannot resolve project: %w", err)
+		}
+		specIdentity.Project = projectID
+	}
+
+	return specIdentity, nil
 }
 
 func (obj *IAMPolicyBinding) GetIdentity(ctx context.Context, reader client.Reader) (identity.Identity, error) {
