@@ -451,3 +451,28 @@
      - Passed `apichecks` (`TestCRDFieldPresenceInTestsForAlpha`, `TestGenerateScripts`, `TestDirectResourceFileNaming`), `resourcefixture` tests, and `make fmt`.
 - **Impact**: `AIPlatformNasJob` direct controller, fuzzer, and real GCP E2E fixtures are fully implemented and verified against real GCP APIs.
 
+### [2026-12-01] Greenfield Step 2: Implementing Direct Controller, Fuzzer, and E2E Fixtures for VertexAIStudy
+- **Context**: Implementing Greenfield Step 2 direct controller, fuzzer, and real GCP E2E fixtures for `VertexAIStudy` under `aiplatform.cnrm.cloud.google.com/v1alpha1` (Issue #16896).
+- **Implementation & Learnings**:
+  1. **Deterministic Controller & Fuzzer Generation**:
+     - Generated `pkg/controller/direct/aiplatform/vertexaistudy_controller.go` and `pkg/controller/direct/aiplatform/vertexaistudy_fuzzer.generated.go` via one-shot `controllerbuilder generate-controller` and `generate-fuzzer` with `--prepopulate-resource`.
+     - Updated static configuration in `pkg/controller/resourceconfig/static_config.go` via `dev/tasks/generate_static_config.py`.
+  2. **Service-Generated Identity Handling**:
+     - In GCP Vertex AI Vizier, `Study` resource identifiers are strictly server-assigned numbers (e.g. `projects/{project}/locations/{location}/studies/{study_number}`). User-specified study IDs are not accepted by `CreateStudy`.
+     - Updated `VertexAIStudyIdentity` in `apis/aiplatform/v1alpha1/vertexaistudy_identity.go` to implement `identity.ServerGeneratedIdentity`, `HasIdentitySpecified()`, and `ParentString()`.
+     - Updated `getIdentityFromVertexAIStudySpec` and `GetIdentity` to support empty `spec.resourceID` during creation and retain the server-assigned ID from `status.externalRef` on subsequent reconciliations without false-positive identity drift.
+     - In `StudyAdapter`, enforced Rule 2 (`Find` returns `false, nil` when `!a.id.HasIdentitySpecified()`), Rule 3 (`Create` does not set `Study.Name`, allowing GCP to assign the ID, and parses the assigned ID from `created.Name` into `a.id.Study` and `status.ExternalRef`), and checked `HasIdentitySpecified()` in `Delete`.
+     - Added `common.NormalizeGreenfieldReferences` in `AdapterForObject`.
+  3. **Display Name Constraint**:
+     - `CreateStudy` rejects hyphens in `displayName`, returning `400 INVALID_ARGUMENT: A display name should start with a letter and contain only letters, numbers and underscores.`
+     - Formatted `displayName` in fixtures as `minimal_study_${uniqueId}` and `maximal_study_${uniqueId}` using underscores instead of hyphens.
+  4. **E2E Fixtures & Real GCP Verification**:
+     - Created `vertexaistudy-minimal` and `vertexaistudy-maximal` test fixtures under `pkg/test/resourcefixture/testdata/basic/aiplatform/v1alpha1/vertexaistudy/`.
+     - Recorded golden HTTP logs against real GCP (`cnrm-barni-4`) using `./hack/record-gcp`. Both fixtures passed all 7/7 automated lifecycle checks in their HTTP lifecycle reports cleanly.
+     - Confirmed Cloud Audit Logs captured `CreateStudy` and `DeleteStudy` calls from the test harness.
+  5. **Fuzzing & Linters**:
+     - Verified 200-seed round-trip fuzzer via `FOCUS=VertexAIStudy go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers`.
+     - Updated golden exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test -v ./tests/apichecks/... -run TestCRDFieldPresenceInTestsForAlpha`.
+     - Ran `make fmt`, `go vet`, and unit tests across modified packages.
+- **Impact**: `VertexAIStudy` direct controller, fuzzer, and real GCP E2E fixtures are fully implemented and verified against real GCP APIs.
+

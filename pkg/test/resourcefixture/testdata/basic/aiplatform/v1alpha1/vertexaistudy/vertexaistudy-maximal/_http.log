@@ -1,0 +1,370 @@
+# Phase: CREATE
+GRPC /google.cloud.aiplatform.v1.VizierService/CreateStudy
+
+{
+  "parent": "projects/${projectId}/locations/us-central1",
+  "study": {
+    "displayName": "maximal_study_${uniqueId}",
+    "studySpec": {
+      "algorithm": "RANDOM_SEARCH",
+      "decayCurveStoppingSpec": {
+        "useElapsedDuration": true
+      },
+      "measurementSelectionType": "BEST_MEASUREMENT",
+      "metrics": [
+        {
+          "goal": "MAXIMIZE",
+          "metricId": "accuracy"
+        },
+        {
+          "goal": "MINIMIZE",
+          "metricId": "latency",
+          "safetyConfig": {
+            "desiredMinSafeTrialsFraction": 0.8,
+            "safetyThreshold": 100
+          }
+        }
+      ],
+      "observationNoise": "LOW",
+      "parameters": [
+        {
+          "doubleValueSpec": {
+            "defaultValue": 0.01,
+            "maxValue": 0.1,
+            "minValue": 0.0001
+          },
+          "parameterId": "learning_rate",
+          "scaleType": "UNIT_LOG_SCALE"
+        },
+        {
+          "discreteValueSpec": {
+            "defaultValue": 32,
+            "values": [
+              16,
+              32,
+              64
+            ]
+          },
+          "parameterId": "batch_size"
+        },
+        {
+          "integerValueSpec": {
+            "defaultValue": "3",
+            "maxValue": "10",
+            "minValue": "1"
+          },
+          "parameterId": "num_layers",
+          "scaleType": "UNIT_LINEAR_SCALE"
+        },
+        {
+          "categoricalValueSpec": {
+            "defaultValue": "adam",
+            "values": [
+              "adam",
+              "sgd",
+              "rmsprop"
+            ]
+          },
+          "parameterId": "optimizer"
+        }
+      ],
+      "studyStoppingConfig": {
+        "maxDurationNoProgress": "3600s",
+        "maxNumTrials": 20,
+        "maxNumTrialsNoProgress": 3,
+        "maximumRuntimeConstraint": {
+          "maxDuration": "7200s"
+        },
+        "minNumTrials": 5,
+        "minimumRuntimeConstraint": {
+          "maxDuration": "600s"
+        },
+        "shouldStopAsap": false
+      }
+    }
+  }
+}
+
+OK
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "maximal_study_${uniqueId}",
+  "name": "projects/${projectNumber}/locations/us-central1/studies/2428598215648",
+  "state": "ACTIVE",
+  "studySpec": {
+    "algorithm": "RANDOM_SEARCH",
+    "decayCurveStoppingSpec": {
+      "useElapsedDuration": true
+    },
+    "metrics": [
+      {
+        "goal": "MAXIMIZE",
+        "metricId": "accuracy"
+      },
+      {
+        "goal": "MINIMIZE",
+        "metricId": "latency",
+        "safetyConfig": {
+          "desiredMinSafeTrialsFraction": 0.8,
+          "safetyThreshold": 100
+        }
+      }
+    ],
+    "observationNoise": "LOW",
+    "parameters": [
+      {
+        "doubleValueSpec": {
+          "defaultValue": 0.01,
+          "maxValue": 0.1,
+          "minValue": 0.0001
+        },
+        "parameterId": "learning_rate",
+        "scaleType": "UNIT_LOG_SCALE"
+      },
+      {
+        "discreteValueSpec": {
+          "defaultValue": 32,
+          "values": [
+            16,
+            32,
+            64
+          ]
+        },
+        "parameterId": "batch_size"
+      },
+      {
+        "integerValueSpec": {
+          "defaultValue": "3",
+          "maxValue": "10",
+          "minValue": "1"
+        },
+        "parameterId": "num_layers",
+        "scaleType": "UNIT_LINEAR_SCALE"
+      },
+      {
+        "categoricalValueSpec": {
+          "defaultValue": "adam",
+          "values": [
+            "adam",
+            "sgd",
+            "rmsprop"
+          ]
+        },
+        "parameterId": "optimizer"
+      }
+    ],
+    "studyStoppingConfig": {
+      "maxDurationNoProgress": "3600s",
+      "maxNumTrials": 20,
+      "maxNumTrialsNoProgress": 3,
+      "maximumRuntimeConstraint": {
+        "maxDuration": "7200s"
+      },
+      "minNumTrials": 5,
+      "minimumRuntimeConstraint": {
+        "maxDuration": "600s"
+      },
+      "shouldStopAsap": false
+    }
+  }
+}
+
+---
+
+# Phase: DELETE
+GRPC /google.cloud.aiplatform.v1.VizierService/GetStudy
+
+{
+  "name": "projects/${projectId}/locations/us-central1/studies/2428598215648"
+}
+
+OK
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "maximal_study_${uniqueId}",
+  "name": "projects/${projectNumber}/locations/us-central1/studies/2428598215648",
+  "state": "ACTIVE",
+  "studySpec": {
+    "algorithm": "RANDOM_SEARCH",
+    "decayCurveStoppingSpec": {
+      "useElapsedDuration": true
+    },
+    "metrics": [
+      {
+        "goal": "MAXIMIZE",
+        "metricId": "accuracy"
+      },
+      {
+        "goal": "MINIMIZE",
+        "metricId": "latency",
+        "safetyConfig": {
+          "desiredMinSafeTrialsFraction": 0.8,
+          "safetyThreshold": 100
+        }
+      }
+    ],
+    "observationNoise": "LOW",
+    "parameters": [
+      {
+        "doubleValueSpec": {
+          "defaultValue": 0.01,
+          "maxValue": 0.1,
+          "minValue": 0.0001
+        },
+        "parameterId": "learning_rate",
+        "scaleType": "UNIT_LOG_SCALE"
+      },
+      {
+        "discreteValueSpec": {
+          "defaultValue": 32,
+          "values": [
+            16,
+            32,
+            64
+          ]
+        },
+        "parameterId": "batch_size"
+      },
+      {
+        "integerValueSpec": {
+          "defaultValue": "3",
+          "maxValue": "10",
+          "minValue": "1"
+        },
+        "parameterId": "num_layers",
+        "scaleType": "UNIT_LINEAR_SCALE"
+      },
+      {
+        "categoricalValueSpec": {
+          "defaultValue": "adam",
+          "values": [
+            "adam",
+            "sgd",
+            "rmsprop"
+          ]
+        },
+        "parameterId": "optimizer"
+      }
+    ],
+    "studyStoppingConfig": {
+      "maxDurationNoProgress": "3600s",
+      "maxNumTrials": 20,
+      "maxNumTrialsNoProgress": 3,
+      "maximumRuntimeConstraint": {
+        "maxDuration": "7200s"
+      },
+      "minNumTrials": 5,
+      "minimumRuntimeConstraint": {
+        "maxDuration": "600s"
+      },
+      "shouldStopAsap": false
+    }
+  }
+}
+
+---
+
+GRPC /google.cloud.aiplatform.v1.VizierService/GetStudy
+
+{
+  "name": "projects/${projectId}/locations/us-central1/studies/2428598215648"
+}
+
+OK
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "maximal_study_${uniqueId}",
+  "name": "projects/${projectNumber}/locations/us-central1/studies/2428598215648",
+  "state": "ACTIVE",
+  "studySpec": {
+    "algorithm": "RANDOM_SEARCH",
+    "decayCurveStoppingSpec": {
+      "useElapsedDuration": true
+    },
+    "metrics": [
+      {
+        "goal": "MAXIMIZE",
+        "metricId": "accuracy"
+      },
+      {
+        "goal": "MINIMIZE",
+        "metricId": "latency",
+        "safetyConfig": {
+          "desiredMinSafeTrialsFraction": 0.8,
+          "safetyThreshold": 100
+        }
+      }
+    ],
+    "observationNoise": "LOW",
+    "parameters": [
+      {
+        "doubleValueSpec": {
+          "defaultValue": 0.01,
+          "maxValue": 0.1,
+          "minValue": 0.0001
+        },
+        "parameterId": "learning_rate",
+        "scaleType": "UNIT_LOG_SCALE"
+      },
+      {
+        "discreteValueSpec": {
+          "defaultValue": 32,
+          "values": [
+            16,
+            32,
+            64
+          ]
+        },
+        "parameterId": "batch_size"
+      },
+      {
+        "integerValueSpec": {
+          "defaultValue": "3",
+          "maxValue": "10",
+          "minValue": "1"
+        },
+        "parameterId": "num_layers",
+        "scaleType": "UNIT_LINEAR_SCALE"
+      },
+      {
+        "categoricalValueSpec": {
+          "defaultValue": "adam",
+          "values": [
+            "adam",
+            "sgd",
+            "rmsprop"
+          ]
+        },
+        "parameterId": "optimizer"
+      }
+    ],
+    "studyStoppingConfig": {
+      "maxDurationNoProgress": "3600s",
+      "maxNumTrials": 20,
+      "maxNumTrialsNoProgress": 3,
+      "maximumRuntimeConstraint": {
+        "maxDuration": "7200s"
+      },
+      "minNumTrials": 5,
+      "minimumRuntimeConstraint": {
+        "maxDuration": "600s"
+      },
+      "shouldStopAsap": false
+    }
+  }
+}
+
+---
+
+GRPC /google.cloud.aiplatform.v1.VizierService/DeleteStudy
+
+{
+  "name": "projects/${projectId}/locations/us-central1/studies/2428598215648"
+}
+
+OK
+
+{}
