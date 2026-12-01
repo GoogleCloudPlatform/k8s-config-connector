@@ -4,7 +4,7 @@
 - **Resource Name:** `computeimage-test-${uniqueId}`
 - **Source Log:** `_http.log` (16 total HTTP entries, 7 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:b58eedb0d0c38b5b`
+- **Integrity Hash:** `sha256:5de2b6ea4d62f65c`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

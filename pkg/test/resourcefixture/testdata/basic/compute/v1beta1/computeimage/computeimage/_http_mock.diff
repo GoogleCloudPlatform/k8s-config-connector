@@ -1,28 +1,29 @@
-0a1
-> # Phase: CREATE
-134c135
+135c135
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/images/${imageID}?alt=json
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/images/${imageID}
-163c164
+164c164
 < POST https://compute.googleapis.com/compute/v1/projects/${projectId}/global/images?alt=json
 ---
 > POST https://compute.googleapis.com/compute/v1/projects/${projectId}/global/images
-202c203,204
+168c168
+<   "diskSizeGb": 500,
+---
+>   "diskSizeGb": "500",
+204c204,205
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}?alt=json&prettyPrint=false
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}
 > Content-Type: application/json
-232c234
+234c235
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/images/${imageID}?alt=json
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/images/${imageID}
-268c270,271
+271c272
 < POST https://compute.googleapis.com/compute/v1/projects/${projectId}/global/images/${imageID}/setLabels?alt=json
 ---
-> # Phase: UPDATE
 > POST https://compute.googleapis.com/compute/v1/projects/${projectId}/global/images/${imageID}/setLabels
-308c311,342
+311c312,343
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/images/${imageID}?alt=json
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}
@@ -57,16 +58,15 @@
 > ---
 > 
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/images/${imageID}
-344c378
+347c379
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/images/${imageID}?alt=json
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/images/${imageID}
-381c415,416
+385c417
 < DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/global/images/${imageID}?alt=json
 ---
-> # Phase: DELETE
 > DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/global/images/${imageID}
-411c446,447
+415c447,448
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}?alt=json&prettyPrint=false
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}

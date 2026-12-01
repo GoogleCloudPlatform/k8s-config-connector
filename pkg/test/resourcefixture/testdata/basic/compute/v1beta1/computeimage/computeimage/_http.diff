@@ -6,20 +6,24 @@
 < POST https://compute.googleapis.com/compute/v1/projects/${projectId}/global/images?alt=json
 ---
 > POST https://compute.googleapis.com/compute/v1/projects/${projectId}/global/images
-203c203,204
+168c168
+<   "diskSizeGb": 500,
+---
+>   "diskSizeGb": "500",
+204c204,205
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}?alt=json&prettyPrint=false
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}
 > Content-Type: application/json
-233c234
+234c235
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/images/${imageID}?alt=json
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/images/${imageID}
-270c271
+271c272
 < POST https://compute.googleapis.com/compute/v1/projects/${projectId}/global/images/${imageID}/setLabels?alt=json
 ---
 > POST https://compute.googleapis.com/compute/v1/projects/${projectId}/global/images/${imageID}/setLabels
-310c311,342
+311c312,343
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/images/${imageID}?alt=json
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}
@@ -54,11 +58,11 @@
 > ---
 > 
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/images/${imageID}
-348c380
+349c381
 < DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/global/images/${imageID}?alt=json
 ---
 > DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/global/images/${imageID}
-378c410,411
+379c411,412
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}?alt=json&prettyPrint=false
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}

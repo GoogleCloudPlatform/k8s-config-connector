@@ -17,6 +17,7 @@ metadata:
 spec:
   diskRef:
     name: ${diskID}
+  diskSizeGb: 500
   resourceID: ${imageID}
 status:
   conditions:
