@@ -5,3 +5,7 @@
 
 ## Judgement Notes
 - `IAMPolicyBinding`: Multi-parent resource supporting project, folder, and organization scopes (`projects/{project}/locations/{location}/policyBindings/{policyBinding}`, `folders/{folder}/locations/{location}/policyBindings/{policyBinding}`, `organizations/{organization}/locations/{location}/policyBindings/{policyBinding}`). `ProjectRef`, `FolderRef`, and `OrganizationRef` are modelled on `IAMPolicyBindingSpec`.
+
+## Direct Controller Notes
+- `IAMPolicyBinding`: Generated direct controller (`iampolicybinding_controller.go`), fuzzer (`iampolicybinding_fuzzer.generated.go`), and mappers (`iampolicybinding_mapper.go`) via `controllerbuilder generate-controller` and `generate-fuzzer --prepopulate-resource`. The fuzzer passes 200/200 seeds without errors.
+

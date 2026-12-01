@@ -1,0 +1,30 @@
+apiVersion: iam.cnrm.cloud.google.com/v1alpha1
+kind: IAMPolicyBinding
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: iampolicybinding-mini-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  displayName: Updated Display Name ${uniqueId}
+  location: global
+  policy: organizations/560086518012/locations/global/principalAccessBoundaryPolicies/iampabpolicy-${uniqueId}
+  policyKind: PRINCIPAL_ACCESS_BOUNDARY
+  projectRef:
+    external: projects/${projectId}
+  target:
+    principalSet: //cloudresourcemanager.googleapis.com/projects/${projectId}
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: |-
+      Update call failed: error creating: creating PolicyBinding projects/${projectId}/locations/global/policyBindings/iampolicybinding-mini-${uniqueId}: googleapi: Error 403: Permission denied on resource (or it might not exist).
+      error details: name = ErrorInfo reason = POLICY_PERMISSION_DENIED domain = iam.googleapis.com metadata = map[deny_explanation:]
+    reason: UpdateFailed
+    status: "False"
+    type: Ready
+  observedGeneration: 2

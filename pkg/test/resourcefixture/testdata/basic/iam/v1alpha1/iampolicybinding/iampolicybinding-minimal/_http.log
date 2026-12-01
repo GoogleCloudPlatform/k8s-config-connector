@@ -1,0 +1,359 @@
+# Phase: CREATE
+GET https://iam.googleapis.com/v3/organizations/560086518012/locations/global/principalAccessBoundaryPolicies/iampabpolicy-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=organizations%2F560086518012%2Flocations%2Fglobal%2FprincipalAccessBoundaryPolicies%2Fiampabpolicy-${uniqueId}
+
+403 Forbidden
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 403,
+    "message": "Permission 'iam.principalaccessboundarypolicies.get' denied on resource '//iam.googleapis.com/organizations/560086518012/locations/global/principalAccessBoundaryPolicies/iampabpolicy-${uniqueId}' (or it may not exist). Remediate access with this Troubleshooter URL or share it with your administrator - https://console.cloud.google.com/iam-admin/troubleshooter/summary;errorId=CiQwMWEyMzE0YS01Zjg1LTdkYTUtOGY5OC1kYTZhOThlM2UzNjMSaG9yZ2FuaXphdGlvbnMvNTYwMDg2NTE4MDEyL2xvY2F0aW9ucy9nbG9iYWwvcHJpbmNpcGFsQWNjZXNzQm91bmRhcnlQb2xpY2llcy9pYW1wYWJwb2xpY3kta2ltcnJjc3E3Y3B0dWZx .",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+---
+
+GET https://iam.googleapis.com/v3/organizations/560086518012/locations/global/principalAccessBoundaryPolicies/iampabpolicy-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=organizations%2F560086518012%2Flocations%2Fglobal%2FprincipalAccessBoundaryPolicies%2Fiampabpolicy-${uniqueId}
+
+403 Forbidden
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 403,
+    "message": "Permission 'iam.principalaccessboundarypolicies.get' denied on resource '//iam.googleapis.com/organizations/560086518012/locations/global/principalAccessBoundaryPolicies/iampabpolicy-${uniqueId}' (or it may not exist). Remediate access with this Troubleshooter URL or share it with your administrator - https://console.cloud.google.com/iam-admin/troubleshooter/summary;errorId=CiQwMWEyMzE0YS02MTExLTczOGItODM1YS1jMzg4N2YxNmJkMDESaG9yZ2FuaXphdGlvbnMvNTYwMDg2NTE4MDEyL2xvY2F0aW9ucy9nbG9iYWwvcHJpbmNpcGFsQWNjZXNzQm91bmRhcnlQb2xpY2llcy9pYW1wYWJwb2xpY3kta2ltcnJjc3E3Y3B0dWZx .",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+---
+
+GET https://iam.googleapis.com/v3/projects/${projectId}/locations/global/policyBindings/iampolicybinding-mini-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2FpolicyBindings%2Fiampolicybinding-mini-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Resource 'projects/${projectId}/locations/global/policyBindings/iampolicybinding-mini-${uniqueId}' was not found",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://iam.googleapis.com/v3/projects/${projectId}/locations/global/policyBindings?%24alt=json%3Benum-encoding%3Dint&policyBindingId=iampolicybinding-mini-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fglobal
+
+{
+  "policy": "organizations/560086518012/locations/global/principalAccessBoundaryPolicies/iampabpolicy-${uniqueId}",
+  "policyKind": 1,
+  "target": {
+    "principalSet": "//cloudresourcemanager.googleapis.com/projects/${projectId}"
+  }
+}
+
+403 Forbidden
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 403,
+    "message": "Permission denied on resource (or it might not exist).",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+---
+
+GET https://iam.googleapis.com/v3/organizations/560086518012/locations/global/principalAccessBoundaryPolicies/iampabpolicy-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=organizations%2F560086518012%2Flocations%2Fglobal%2FprincipalAccessBoundaryPolicies%2Fiampabpolicy-${uniqueId}
+
+403 Forbidden
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 403,
+    "message": "Permission 'iam.principalaccessboundarypolicies.get' denied on resource '//iam.googleapis.com/organizations/560086518012/locations/global/principalAccessBoundaryPolicies/iampabpolicy-${uniqueId}' (or it may not exist). Remediate access with this Troubleshooter URL or share it with your administrator - https://console.cloud.google.com/iam-admin/troubleshooter/summary;errorId=CiQwMWEyMzE0YS02MzcyLTc2OWItYWZjYi1lNTc1YzI5NGU0ZTMSaG9yZ2FuaXphdGlvbnMvNTYwMDg2NTE4MDEyL2xvY2F0aW9ucy9nbG9iYWwvcHJpbmNpcGFsQWNjZXNzQm91bmRhcnlQb2xpY2llcy9pYW1wYWJwb2xpY3kta2ltcnJjc3E3Y3B0dWZx .",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+---
+
+GET https://iam.googleapis.com/v3/projects/${projectId}/locations/global/policyBindings/iampolicybinding-mini-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2FpolicyBindings%2Fiampolicybinding-mini-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Resource 'projects/${projectId}/locations/global/policyBindings/iampolicybinding-mini-${uniqueId}' was not found",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://iam.googleapis.com/v3/projects/${projectId}/locations/global/policyBindings?%24alt=json%3Benum-encoding%3Dint&policyBindingId=iampolicybinding-mini-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fglobal
+
+{
+  "policy": "organizations/560086518012/locations/global/principalAccessBoundaryPolicies/iampabpolicy-${uniqueId}",
+  "policyKind": 1,
+  "target": {
+    "principalSet": "//cloudresourcemanager.googleapis.com/projects/${projectId}"
+  }
+}
+
+403 Forbidden
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 403,
+    "message": "Permission denied on resource (or it might not exist).",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+---
+
+# Phase: UPDATE
+GET https://iam.googleapis.com/v3/projects/${projectId}/locations/global/policyBindings/iampolicybinding-mini-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2FpolicyBindings%2Fiampolicybinding-mini-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Resource 'projects/${projectId}/locations/global/policyBindings/iampolicybinding-mini-${uniqueId}' was not found",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://iam.googleapis.com/v3/projects/${projectId}/locations/global/policyBindings?%24alt=json%3Benum-encoding%3Dint&policyBindingId=iampolicybinding-mini-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fglobal
+
+{
+  "displayName": "Updated Display Name ${uniqueId}",
+  "policy": "organizations/560086518012/locations/global/principalAccessBoundaryPolicies/iampabpolicy-${uniqueId}",
+  "policyKind": 1,
+  "target": {
+    "principalSet": "//cloudresourcemanager.googleapis.com/projects/${projectId}"
+  }
+}
+
+403 Forbidden
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 403,
+    "message": "Permission denied on resource (or it might not exist).",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+---
+
+GET https://iam.googleapis.com/v3/projects/${projectId}/locations/global/policyBindings/iampolicybinding-mini-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2FpolicyBindings%2Fiampolicybinding-mini-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Resource 'projects/${projectId}/locations/global/policyBindings/iampolicybinding-mini-${uniqueId}' was not found",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+GET https://iam.googleapis.com/v3/organizations/560086518012/locations/global/principalAccessBoundaryPolicies/iampabpolicy-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=organizations%2F560086518012%2Flocations%2Fglobal%2FprincipalAccessBoundaryPolicies%2Fiampabpolicy-${uniqueId}
+
+403 Forbidden
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 403,
+    "message": "Permission 'iam.principalaccessboundarypolicies.get' denied on resource '//iam.googleapis.com/organizations/560086518012/locations/global/principalAccessBoundaryPolicies/iampabpolicy-${uniqueId}' (or it may not exist). Remediate access with this Troubleshooter URL or share it with your administrator - https://console.cloud.google.com/iam-admin/troubleshooter/summary;errorId=CiQwMWEyMzE0YS02MzcyLTc2OWItYWZjYi1lNTc1YzI5NGU0ZTMSaG9yZ2FuaXphdGlvbnMvNTYwMDg2NTE4MDEyL2xvY2F0aW9ucy9nbG9iYWwvcHJpbmNpcGFsQWNjZXNzQm91bmRhcnlQb2xpY2llcy9pYW1wYWJwb2xpY3kta2ltcnJjc3E3Y3B0dWZx .",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+---
+
+POST https://iam.googleapis.com/v3/projects/${projectId}/locations/global/policyBindings?%24alt=json%3Benum-encoding%3Dint&policyBindingId=iampolicybinding-mini-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fglobal
+
+{
+  "displayName": "Updated Display Name ${uniqueId}",
+  "policy": "organizations/560086518012/locations/global/principalAccessBoundaryPolicies/iampabpolicy-${uniqueId}",
+  "policyKind": 1,
+  "target": {
+    "principalSet": "//cloudresourcemanager.googleapis.com/projects/${projectId}"
+  }
+}
+
+403 Forbidden
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 403,
+    "message": "Permission denied on resource (or it might not exist).",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+---
+
+# Phase: DELETE
+GET https://iam.googleapis.com/v3/projects/${projectId}/locations/global/policyBindings/iampolicybinding-mini-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2FpolicyBindings%2Fiampolicybinding-mini-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Resource 'projects/${projectId}/locations/global/policyBindings/iampolicybinding-mini-${uniqueId}' was not found",
+    "status": "NOT_FOUND"
+  }
+}

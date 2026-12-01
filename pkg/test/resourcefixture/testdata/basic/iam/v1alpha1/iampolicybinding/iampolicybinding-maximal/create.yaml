@@ -1,0 +1,19 @@
+apiVersion: iam.cnrm.cloud.google.com/v1alpha1
+kind: IAMPolicyBinding
+metadata:
+  name: iampolicybinding-max-${uniqueId}
+spec:
+  projectRef:
+    external: projects/${projectId}
+  location: global
+  displayName: Maximal IAM Policy Binding ${uniqueId}
+  annotations:
+    foo: bar
+  target:
+    principalSet: //cloudresourcemanager.googleapis.com/projects/${projectId}
+  policyKind: PRINCIPAL_ACCESS_BOUNDARY
+  policy: organizations/${IAM_INTEGRATION_TESTS_ORGANIZATION_ID}/locations/global/principalAccessBoundaryPolicies/iampabpolicy-max-${uniqueId}
+  condition:
+    expression: "principal.type == 'iam.googleapis.com/ServiceAccount'"
+    title: Service Account Only
+    description: Restrict to service accounts
