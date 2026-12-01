@@ -327,12 +327,16 @@ func preflightCheckAPIs(ctx context.Context, h *Harness, resources []*unstructur
 	}
 
 	h.Logf("[Pre-flight] Checking if required services can be enabled: %v", services)
-	httpClient := h.GCPHTTPClient()
-	if httpClient == nil {
-		return fmt.Errorf("GCP HTTP client is nil")
+	// Use a dedicated client instead of h.GCPHTTPClient() so pre-flight requests
+	// are not captured by the harness HTTP recorder (which would pollute _http.log
+	// and fail verifyUserAgent, since option.WithHTTPClient ignores option.WithUserAgent).
+	opts := []option.ClientOption{
+		option.WithUserAgent("kcc-e2e-preflight"),
 	}
-
-	su, err := serviceusage.NewService(ctx, option.WithHTTPClient(httpClient), option.WithUserAgent("kcc-e2e-preflight"))
+	if h.Project.ProjectID != "" {
+		opts = append(opts, option.WithQuotaProject(h.Project.ProjectID))
+	}
+	su, err := serviceusage.NewService(ctx, opts...)
 	if err != nil {
 		return fmt.Errorf("failed to create serviceusage client: %w", err)
 	}
