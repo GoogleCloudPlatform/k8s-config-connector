@@ -53,9 +53,9 @@ type model struct {
 	config config.ControllerConfig
 }
 
-func (m *model) client(ctx context.Context) (*gcp.KnowledgeBasesClient, error) {
+func (m *model) client(ctx context.Context, projectID string) (*gcp.KnowledgeBasesClient, error) {
 	var opts []option.ClientOption
-	opts, err := m.config.RESTClientOptions()
+	opts, err := m.config.RESTClientOptions(config.WithDefaultQuotaProject(projectID))
 	if err != nil {
 		return nil, err
 	}
@@ -84,7 +84,7 @@ func (m *model) AdapterForObject(ctx context.Context, op *directbase.AdapterForO
 	}
 	id := identity.(*krm.DialogflowKnowledgeBaseIdentity)
 
-	gcpClient, err := m.client(ctx)
+	gcpClient, err := m.client(ctx, id.Project)
 	if err != nil {
 		return nil, err
 	}
@@ -108,7 +108,7 @@ func (m *model) AdapterForURL(ctx context.Context, url string) (directbase.Adapt
 		return nil, nil
 	}
 
-	gcpClient, err := m.client(ctx)
+	gcpClient, err := m.client(ctx, id.Project)
 	if err != nil {
 		return nil, err
 	}

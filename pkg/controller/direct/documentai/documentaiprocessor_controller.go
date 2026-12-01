@@ -50,9 +50,9 @@ type modelProcessor struct {
 	config config.ControllerConfig
 }
 
-func (m *modelProcessor) client(ctx context.Context) (*gcp.DocumentProcessorClient, error) {
+func (m *modelProcessor) client(ctx context.Context, projectID string) (*gcp.DocumentProcessorClient, error) {
 	var opts []option.ClientOption
-	opts, err := m.config.RESTClientOptions()
+	opts, err := m.config.RESTClientOptions(config.WithDefaultQuotaProject(projectID))
 	if err != nil {
 		return nil, err
 	}
@@ -81,7 +81,7 @@ func (m *modelProcessor) AdapterForObject(ctx context.Context, op *directbase.Ad
 	}
 
 	// Get documentai GCP client
-	gcpClient, err := m.client(ctx)
+	gcpClient, err := m.client(ctx, id.Parent().ProjectID)
 	if err != nil {
 		return nil, err
 	}

@@ -74,7 +74,7 @@ func (m *modelConnection) AdapterForObject(ctx context.Context, op *directbase.A
 	id := i.(*krm.DLPConnectionIdentity)
 
 	// Get dlp GCP client
-	gcpClient, err := m.client(ctx)
+	gcpClient, err := m.client(ctx, id.Project)
 	if err != nil {
 		return nil, err
 	}
@@ -93,7 +93,7 @@ func (m *modelConnection) AdapterForURL(ctx context.Context, url string) (direct
 	if err := id.FromExternal(url); err != nil {
 		return nil, nil
 	}
-	gcpClient, err := m.client(ctx)
+	gcpClient, err := m.client(ctx, id.Project)
 	if err != nil {
 		return nil, err
 	}
@@ -102,9 +102,9 @@ func (m *modelConnection) AdapterForURL(ctx context.Context, url string) (direct
 		gcpClient: gcpClient,
 	}, nil
 }
-func (m *modelConnection) client(ctx context.Context) (*gcp.Client, error) {
+func (m *modelConnection) client(ctx context.Context, projectID string) (*gcp.Client, error) {
 	var opts []option.ClientOption
-	opts, err := m.config.RESTClientOptions()
+	opts, err := m.config.RESTClientOptions(config.WithDefaultQuotaProject(projectID))
 	if err != nil {
 		return nil, err
 	}

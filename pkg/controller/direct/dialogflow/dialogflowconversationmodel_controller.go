@@ -69,7 +69,7 @@ func (m *modelConversationModel) AdapterForObject(ctx context.Context, op *direc
 	id := i.(*krm.DialogflowConversationModelIdentity)
 
 	// Get dialogflow GCP client
-	gcpClient, err := m.client(ctx)
+	gcpClient, err := m.client(ctx, id.Project)
 	if err != nil {
 		return nil, err
 	}
@@ -88,7 +88,7 @@ func (m *modelConversationModel) AdapterForURL(ctx context.Context, url string) 
 	if err := id.FromExternal(url); err != nil {
 		return nil, nil
 	}
-	gcpClient, err := m.client(ctx)
+	gcpClient, err := m.client(ctx, id.Project)
 	if err != nil {
 		return nil, err
 	}
@@ -97,9 +97,9 @@ func (m *modelConversationModel) AdapterForURL(ctx context.Context, url string) 
 		gcpClient: gcpClient,
 	}, nil
 }
-func (m *modelConversationModel) client(ctx context.Context) (*gcp.ConversationModelsClient, error) {
+func (m *modelConversationModel) client(ctx context.Context, projectID string) (*gcp.ConversationModelsClient, error) {
 	var opts []option.ClientOption
-	opts, err := m.config.RESTClientOptions()
+	opts, err := m.config.RESTClientOptions(config.WithDefaultQuotaProject(projectID))
 	if err != nil {
 		return nil, err
 	}

@@ -28,7 +28,6 @@ import (
 	gcp "cloud.google.com/go/orgpolicy/apiv2"
 
 	orgpolicypb "cloud.google.com/go/orgpolicy/apiv2/orgpolicypb"
-	"google.golang.org/api/option"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 
@@ -51,9 +50,8 @@ type modelPolicy struct {
 	config config.ControllerConfig
 }
 
-func (m *modelPolicy) client(ctx context.Context) (*gcp.Client, error) {
-	var opts []option.ClientOption
-	opts, err := m.config.RESTClientOptions()
+func (m *modelPolicy) client(ctx context.Context, projectID string) (*gcp.Client, error) {
+	opts, err := m.config.RESTClientOptions(config.WithDefaultQuotaProject(projectID))
 	if err != nil {
 		return nil, err
 	}
@@ -78,7 +76,7 @@ func (m *modelPolicy) AdapterForObject(ctx context.Context, op *directbase.Adapt
 	}
 
 	// Get orgpolicy GCP client
-	gcpClient, err := m.client(ctx)
+	gcpClient, err := m.client(ctx, id.Parent().ProjectID)
 	if err != nil {
 		return nil, err
 	}

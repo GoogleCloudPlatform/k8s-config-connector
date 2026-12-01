@@ -74,7 +74,7 @@ func (m *modelGeneratorEvaluation) AdapterForObject(ctx context.Context, op *dir
 	id := i.(*krm.DialogflowGeneratorEvaluationIdentity)
 
 	// Get dialogflow GCP client
-	gcpClient, err := m.client(ctx, id.Location)
+	gcpClient, err := m.client(ctx, id.Project, id.Location)
 	if err != nil {
 		return nil, err
 	}
@@ -93,7 +93,7 @@ func (m *modelGeneratorEvaluation) AdapterForURL(ctx context.Context, url string
 	if err := id.FromExternal(url); err != nil {
 		return nil, nil
 	}
-	gcpClient, err := m.client(ctx, id.Location)
+	gcpClient, err := m.client(ctx, id.Project, id.Location)
 	if err != nil {
 		return nil, err
 	}
@@ -102,9 +102,9 @@ func (m *modelGeneratorEvaluation) AdapterForURL(ctx context.Context, url string
 		gcpClient: gcpClient,
 	}, nil
 }
-func (m *modelGeneratorEvaluation) client(ctx context.Context, location string) (*gcp.GeneratorEvaluationsClient, error) {
+func (m *modelGeneratorEvaluation) client(ctx context.Context, projectID, location string) (*gcp.GeneratorEvaluationsClient, error) {
 	var opts []option.ClientOption
-	opts, err := m.config.RESTClientOptions()
+	opts, err := m.config.RESTClientOptions(config.WithDefaultQuotaProject(projectID))
 	if err != nil {
 		return nil, err
 	}
