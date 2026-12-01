@@ -44,6 +44,15 @@ type VertexAIFeatureGroupSpec struct {
 
 	// Optional. The labels with user-defined metadata to organize your
 	//  FeatureGroup.
+	//
+	//  Label keys and values can be no longer than 64 characters
+	//  (Unicode codepoints), can only contain lowercase letters, numeric
+	//  characters, underscores and dashes. International characters are allowed.
+	//
+	//  See https://goo.gl/xmQnxf for more information on and examples of labels.
+	//  No more than 64 user labels can be associated with one
+	//  FeatureGroup(System labels are excluded)." System reserved label keys
+	//  are prefixed with "aiplatform.googleapis.com/" and are immutable.
 	// +kcc:proto:field=google.cloud.aiplatform.v1.FeatureGroup.labels
 	Labels map[string]string `json:"labels,omitempty"`
 
@@ -52,7 +61,8 @@ type VertexAIFeatureGroupSpec struct {
 	Description *string `json:"description,omitempty"`
 
 	// Optional. A service account type for BigQuery data reading.
-	// +kcc:proto:field=google.cloud.aiplatform.v1.FeatureGroup.service_agent_type
+	// Retained from pre-existing v1beta1 schema for CRD backward compatibility.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.FeatureGroup.service_agent_type
 	ServiceAgentType *string `json:"serviceAgentType,omitempty"`
 }
 
@@ -89,7 +99,8 @@ type VertexAIFeatureGroupObservedState struct {
 	Etag *string `json:"etag,omitempty"`
 
 	// Output only. The email of the service account used to read the BigQuery data.
-	// +kcc:proto:field=google.cloud.aiplatform.v1.FeatureGroup.service_account_email
+	// Retained from pre-existing v1beta1 schema for CRD backward compatibility.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.FeatureGroup.service_account_email
 	ServiceAccountEmail *string `json:"serviceAccountEmail,omitempty"`
 }
 

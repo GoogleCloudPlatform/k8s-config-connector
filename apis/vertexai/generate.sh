@@ -70,20 +70,10 @@ ${CONTROLLERBUILDER} generate-mapper \
     --api-version vertexai.cnrm.cloud.google.com/v1beta1 \
     --include-skipped-output \
     --multiversion \
-    --skip-proto FeatureGroup,BigQuery,TimeSeries,google.cloud.aiplatform.v1beta1.FeatureGroup,google.cloud.aiplatform.v1beta1.FeatureGroup.BigQuery,google.cloud.aiplatform.v1beta1.FeatureGroup.BigQuery.TimeSeries
+    --skip-proto FeatureGroup
 
 cd ${REPO_ROOT}
 sed -i 's/apiextensionsv1.JSON_v1alpha1_/JSON_v1alpha1_/g' "${REPO_ROOT}/pkg/controller/direct/vertexai/mapper.generated.go"
-python3 -c '
-import re
-path = "pkg/controller/direct/vertexai/mapper.generated.go"
-with open(path, "r") as f:
-    content = f.read()
-content = re.sub(r"func FeatureGroup_BigQuery_v1alpha1_FromProto.*?\n\}\n", "", content, flags=re.DOTALL)
-content = re.sub(r"func FeatureGroup_BigQuery_v1alpha1_ToProto.*?\n\}\n", "", content, flags=re.DOTALL)
-with open(path, "w") as f:
-    f.write(content)
-'
 
 dev/tasks/generate-crds
 

@@ -35,7 +35,7 @@ entries:
     detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change VertexAIFeatureGroupSpec.BigQuery in vertexaifeaturegroup_types.go from FeatureGroup_BigQuery to FeatureGroup_BigQueryWithRequired and run generate.sh again. VertexAIFeatureGroup is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
     status: resolved
     resolution: accepted
-    note: kept optional per KRM field conventions
+    note: kept optional because VertexAIFeatureGroup is a pre-existing CRD on master where this field was optional; enforcing it would break CRD backward compatibility (TestCRDBackwardCompatibility)
   - kind: VertexAIFeatureGroup
     group: vertexai.cnrm.cloud.google.com
     field: .spec.bigQuery.bigQuerySource.inputURI
@@ -51,7 +51,7 @@ entries:
     detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change VertexAIFeatureGroupSpec.BigQuery in vertexaifeaturegroup_types.go from FeatureGroup_BigQuery to FeatureGroup_BigQueryWithRequired and run generate.sh again. VertexAIFeatureGroup is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
     status: resolved
     resolution: accepted
-    note: kept optional per KRM field conventions
+    note: kept optional because VertexAIFeatureGroup is a pre-existing CRD on master where this field was optional; enforcing it would break CRD backward compatibility (TestCRDBackwardCompatibility)
   - kind: VertexAIFeatureGroup
     group: vertexai.cnrm.cloud.google.com
     field: .spec.etag

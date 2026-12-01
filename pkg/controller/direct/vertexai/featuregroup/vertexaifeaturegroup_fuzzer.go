@@ -35,6 +35,7 @@ func fuzzer() fuzztesting.KRMFuzzer {
 
 	f.SpecField(".description")
 	f.SpecField(".big_query")
+	f.SpecField(".labels")
 	f.SpecField(".service_agent_type")
 
 	f.StatusField(".create_time")
@@ -42,7 +43,6 @@ func fuzzer() fuzztesting.KRMFuzzer {
 	f.StatusField(".etag")
 	f.StatusField(".service_account_email")
 
-	f.Unimplemented_LabelsAnnotations(".labels")
 	f.IdentityField(".name")
 	return f
 }

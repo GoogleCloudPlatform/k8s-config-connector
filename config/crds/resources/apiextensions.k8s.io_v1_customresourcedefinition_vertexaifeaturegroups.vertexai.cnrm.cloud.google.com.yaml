@@ -123,8 +123,18 @@ spec:
               labels:
                 additionalProperties:
                   type: string
-                description: Optional. The labels with user-defined metadata to organize
-                  your FeatureGroup.
+                description: |-
+                  Optional. The labels with user-defined metadata to organize your
+                   FeatureGroup.
+
+                   Label keys and values can be no longer than 64 characters
+                   (Unicode codepoints), can only contain lowercase letters, numeric
+                   characters, underscores and dashes. International characters are allowed.
+
+                   See https://goo.gl/xmQnxf for more information on and examples of labels.
+                   No more than 64 user labels can be associated with one
+                   FeatureGroup(System labels are excluded)." System reserved label keys
+                   are prefixed with "aiplatform.googleapis.com/" and are immutable.
                 type: object
               location:
                 description: The location that this resource belongs to.
@@ -170,6 +180,7 @@ spec:
                 type: string
               serviceAgentType:
                 description: Optional. A service account type for BigQuery data reading.
+                  Retained from pre-existing v1beta1 schema for CRD backward compatibility.
                 type: string
             required:
             - location
@@ -231,7 +242,8 @@ spec:
                     type: string
                   serviceAccountEmail:
                     description: Output only. The email of the service account used
-                      to read the BigQuery data.
+                      to read the BigQuery data. Retained from pre-existing v1beta1
+                      schema for CRD backward compatibility.
                     type: string
                   updateTime:
                     description: Output only. Timestamp when this FeatureGroup was
