@@ -53,6 +53,7 @@ ${CONTROLLERBUILDER} generate-types \
   --api-version iam.cnrm.cloud.google.com/v1alpha1 \
   --prepopulate-resource \
   --resource IAMAccessPolicy:AccessPolicy \
+  --resource IAMPolicyBinding:PolicyBinding \
   --resource IAMPrincipalAccessBoundaryPolicy:PrincipalAccessBoundaryPolicy
 
 ${CONTROLLERBUILDER} generate-identity \
@@ -60,6 +61,7 @@ ${CONTROLLERBUILDER} generate-identity \
   --service google.iam.v3 \
   --api-version iam.cnrm.cloud.google.com/v1alpha1 \
   --resource IAMAccessPolicy:AccessPolicy \
+  --resource IAMPolicyBinding:PolicyBinding \
   --resource IAMPrincipalAccessBoundaryPolicy:PrincipalAccessBoundaryPolicy
 
 ${CONTROLLERBUILDER} generate-mapper \
