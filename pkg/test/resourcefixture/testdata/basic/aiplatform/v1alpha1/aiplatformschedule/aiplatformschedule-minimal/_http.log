@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://storage.googleapis.com/storage/v1/b/vertexai-schedule-bucket-${uniqueId}?alt=json&prettyPrint=false
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
@@ -7,6 +8,7 @@ Pragma: no-cache
 Server: UploadServer
 Vary: Origin
 Vary: X-Origin
+X-Goog-Gcs-Base-Ts: 1a2339be6d1
 
 {
   "error": {
@@ -55,6 +57,7 @@ Pragma: no-cache
 Server: UploadServer
 Vary: Origin
 Vary: X-Origin
+X-Goog-Gcs-Base-Ts: 1a2339be958
 
 {
   "etag": "abcdef0123A=",
@@ -100,6 +103,7 @@ Content-Type: application/json; charset=UTF-8
 Server: UploadServer
 Vary: Origin
 Vary: X-Origin
+X-Goog-Gcs-Base-Ts: 1a2339be99f
 
 {
   "etag": "abcdef0123A=",
@@ -266,6 +270,7 @@ OK
 
 ---
 
+# Phase: UPDATE
 GRPC /google.cloud.aiplatform.v1.ScheduleService/GetSchedule
 
 {
@@ -542,6 +547,7 @@ OK
 
 ---
 
+# Phase: DELETE
 GRPC /google.cloud.aiplatform.v1.ScheduleService/GetSchedule
 
 {
@@ -721,6 +727,7 @@ Content-Type: application/json; charset=UTF-8
 Server: UploadServer
 Vary: Origin
 Vary: X-Origin
+X-Goog-Gcs-Base-Ts: 1a2339c0336
 
 {
   "etag": "abcdef0123A=",
@@ -766,13 +773,10 @@ Content-Type: application/json; charset=UTF-8
 Server: UploadServer
 Vary: Origin
 Vary: X-Origin
+X-Goog-Gcs-Base-Ts: 1a2339c036a
 
 {
-  "kind": "storage#objects",
-  "prefixes": [
-    "testfolder",
-    "testmanagedfolder"
-  ]
+  "kind": "storage#objects"
 }
 
 ---
@@ -786,3 +790,4 @@ Pragma: no-cache
 Server: UploadServer
 Vary: Origin
 Vary: X-Origin
+X-Goog-Gcs-Base-Ts: 1a2339c051d
