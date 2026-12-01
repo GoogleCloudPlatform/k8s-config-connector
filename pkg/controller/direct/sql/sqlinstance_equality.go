@@ -26,7 +26,22 @@ import (
 	api "google.golang.org/api/sqladmin/v1beta4"
 )
 
+func isAclEntryExpired(entry *api.AclEntry, now time.Time) bool {
+	if entry == nil || entry.ExpirationTime == "" {
+		return false
+	}
+	expTime, err := time.Parse(time.RFC3339Nano, entry.ExpirationTime)
+	if err != nil {
+		return false
+	}
+	return expTime.Before(now)
+}
+
 func DiffInstances(desired *api.DatabaseInstance, actual *api.DatabaseInstance) *structuredreporting.Diff {
+	return DiffInstancesAt(desired, actual, time.Now())
+}
+
+func DiffInstancesAt(desired *api.DatabaseInstance, actual *api.DatabaseInstance, now time.Time) *structuredreporting.Diff {
 	diff := &structuredreporting.Diff{}
 	if desired == nil {
 		desired = &api.DatabaseInstance{}
@@ -61,7 +76,7 @@ func DiffInstances(desired *api.DatabaseInstance, actual *api.DatabaseInstance) 
 	diff.AddDiff(DiffReplicaConfiguration(desired.ReplicaConfiguration, actual.ReplicaConfiguration))
 	diff.AddDiff(DiffReplicationCluster(desired.ReplicationCluster, actual.ReplicationCluster))
 	// Ignore RootPassword. It is not exported.
-	diff.AddDiff(DiffSettings(desired.Settings, actual.Settings))
+	diff.AddDiff(DiffSettingsAt(desired.Settings, actual.Settings, now))
 
 	// Ignore SqlNetworkArchitecture. It is not supported in KRM API.
 	// Ignore SwitchTransactionLogsToCloudStorageEnabled. It is not supported in KRM API.
@@ -107,6 +122,10 @@ func DiffReplicaConfiguration(desired *api.ReplicaConfiguration, actual *api.Rep
 }
 
 func DiffSettings(desired *api.Settings, actual *api.Settings) *structuredreporting.Diff {
+	return DiffSettingsAt(desired, actual, time.Now())
+}
+
+func DiffSettingsAt(desired *api.Settings, actual *api.Settings, now time.Time) *structuredreporting.Diff {
 	diff := &structuredreporting.Diff{}
 	if desired == nil {
 		desired = &api.Settings{}
@@ -154,7 +173,7 @@ func DiffSettings(desired *api.Settings, actual *api.Settings) *structuredreport
 	// Ignore EnableDataplexIntegration. It is not supported in KRM API.
 	// Ignore EnableGoogleMlIntegration. It is not supported in KRM API.
 	diff.AddDiff(DiffInsightsConfig(desired.InsightsConfig, actual.InsightsConfig))
-	diff.AddDiff(DiffIpConfiguration(desired.IpConfiguration, actual.IpConfiguration))
+	diff.AddDiff(DiffIpConfigurationAt(desired.IpConfiguration, actual.IpConfiguration, now))
 	// Ignore Kind. It is sometimes not set in API responses.
 	diff.AddDiff(DiffLocationPreference(desired.LocationPreference, actual.LocationPreference))
 	diff.AddDiff(DiffMaintenanceWindow(desired.MaintenanceWindow, actual.MaintenanceWindow))
@@ -493,6 +512,10 @@ func DiffInsightsConfig(desired *api.InsightsConfig, actual *api.InsightsConfig)
 }
 
 func DiffIpConfiguration(desired *api.IpConfiguration, actual *api.IpConfiguration) *structuredreporting.Diff {
+	return DiffIpConfigurationAt(desired, actual, time.Now())
+}
+
+func DiffIpConfigurationAt(desired *api.IpConfiguration, actual *api.IpConfiguration, now time.Time) *structuredreporting.Diff {
 	diff := &structuredreporting.Diff{}
 	if desired == nil {
 		desired = &api.IpConfiguration{
@@ -509,7 +532,7 @@ func DiffIpConfiguration(desired *api.IpConfiguration, actual *api.IpConfigurati
 	if desired.AllocatedIpRange != actual.AllocatedIpRange {
 		diff.AddField(".settings.ipConfiguration.allocatedIpRange", actual.AllocatedIpRange, desired.AllocatedIpRange)
 	}
-	diff.AddDiff(DiffAclEntryLists(desired.AuthorizedNetworks, actual.AuthorizedNetworks))
+	diff.AddDiff(diffAclEntryListsAt(desired.AuthorizedNetworks, actual.AuthorizedNetworks, now))
 	if !stringSlicesSetEqual(desired.CustomSubjectAlternativeNames, actual.CustomSubjectAlternativeNames) {
 		diff.AddField(".settings.ipConfiguration.customSubjectAlternativeNames", actual.CustomSubjectAlternativeNames, desired.CustomSubjectAlternativeNames)
 	}
@@ -592,12 +615,8 @@ func diffAclEntryListsAt(desired []*api.AclEntry, actual []*api.AclEntry, now ti
 			if entry == nil {
 				continue
 			}
-			if entry.ExpirationTime != "" {
-				if expTime, err := time.Parse(time.RFC3339Nano, entry.ExpirationTime); err == nil {
-					if expTime.Before(now) {
-						continue
-					}
-				}
+			if isAclEntryExpired(entry, now) {
+				continue
 			}
 			out = append(out, entry)
 		}
@@ -608,20 +627,18 @@ func diffAclEntryListsAt(desired []*api.AclEntry, actual []*api.AclEntry, now ti
 	actualFiltered := filterExpired(actual)
 
 	if len(desiredFiltered) != len(actualFiltered) {
-		diff.AddField(".settings.ipConfiguration.authorizedNetworks", actual, desired)
+		diff.AddField(".settings.ipConfiguration.authorizedNetworks", actualFiltered, desiredFiltered)
 		return diff
 	}
-	// Copy and sort so we don't modify the arguments
-	desiredSorted := make([]*api.AclEntry, len(desiredFiltered))
-	copy(desiredSorted, desiredFiltered)
-	sort.Sort(AclEntriesByName(desiredSorted))
+	if len(desiredFiltered) == 0 {
+		return diff
+	}
 
-	actualSorted := make([]*api.AclEntry, len(actualFiltered))
-	copy(actualSorted, actualFiltered)
-	sort.Sort(AclEntriesByName(actualSorted))
+	sort.Sort(AclEntriesByName(desiredFiltered))
+	sort.Sort(AclEntriesByName(actualFiltered))
 
-	for i := 0; i < len(desiredSorted); i++ {
-		diff.AddDiff(DiffAclEntries(desiredSorted[i], actualSorted[i]))
+	for i := 0; i < len(desiredFiltered); i++ {
+		diff.AddDiff(DiffAclEntries(desiredFiltered[i], actualFiltered[i]))
 	}
 	return diff
 }

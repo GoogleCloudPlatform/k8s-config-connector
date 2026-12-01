@@ -707,6 +707,16 @@ func (a *sqlInstanceAdapter) cloneInstance(ctx context.Context, createOp *direct
 	return setStatus(u, status)
 }
 
+func (a *sqlInstanceAdapter) isAuthorizedNetworksUnmanaged() bool {
+	if settingsField, ok := a.fieldMeta["spec.settings"]; ok && settingsField.isUnmanaged {
+		return true
+	}
+	if ipConfigField, ok := a.fieldMeta["spec.settings.ipConfiguration"]; ok && ipConfigField.isUnmanaged {
+		return true
+	}
+	return false
+}
+
 func stripExpiredAuthorizedNetworks(instance *api.DatabaseInstance, now time.Time) []string {
 	if instance == nil || instance.Settings == nil || instance.Settings.IpConfiguration == nil {
 		return nil
@@ -717,24 +727,28 @@ func stripExpiredAuthorizedNetworks(instance *api.DatabaseInstance, now time.Tim
 		if entry == nil {
 			continue
 		}
-		if entry.ExpirationTime != "" {
-			if expTime, err := time.Parse(time.RFC3339Nano, entry.ExpirationTime); err == nil {
-				if expTime.Before(now) {
-					summary := entry.Value
-					if entry.Name != "" {
-						summary = fmt.Sprintf("%s (%s)", entry.Name, entry.Value)
-					}
-					if summary == "" {
-						summary = entry.ExpirationTime
-					}
-					stripped = append(stripped, summary)
-					continue
-				}
+		if isAclEntryExpired(entry, now) {
+			summary := entry.Value
+			if entry.Name != "" && entry.Value != "" {
+				summary = fmt.Sprintf("%s (%s)", entry.Name, entry.Value)
+			} else if entry.Name != "" {
+				summary = entry.Name
 			}
+			if summary == "" {
+				summary = entry.ExpirationTime
+			}
+			stripped = append(stripped, summary)
+			continue
 		}
 		kept = append(kept, entry)
 	}
-	instance.Settings.IpConfiguration.AuthorizedNetworks = kept
+	if len(stripped) > 0 {
+		settingsCopy := *instance.Settings
+		ipConfigCopy := *settingsCopy.IpConfiguration
+		ipConfigCopy.AuthorizedNetworks = kept
+		settingsCopy.IpConfiguration = &ipConfigCopy
+		instance.Settings = &settingsCopy
+	}
 	return stripped
 }
 
@@ -746,8 +760,11 @@ func (a *sqlInstanceAdapter) insertInstance(ctx context.Context, createOp *direc
 		return err
 	}
 
-	if stripped := stripExpiredAuthorizedNetworks(desiredGCP, time.Now()); len(stripped) > 0 {
-		log.V(0).Info("ignoring expired authorizedNetworks entries; consider removing them from spec", "instance", a.resourceID, "expiredEntries", stripped)
+	now := time.Now()
+	if !a.isAuthorizedNetworksUnmanaged() {
+		if stripped := stripExpiredAuthorizedNetworks(desiredGCP, now); len(stripped) > 0 {
+			log.V(0).Info("ignoring expired authorizedNetworks entries; consider removing them from spec", "instance", a.resourceID, "expiredEntries", stripped)
+		}
 	}
 
 	op, err := a.sqlInstancesClient.Insert(a.projectID, desiredGCP).Context(ctx).Do()
@@ -963,13 +980,16 @@ func (a *sqlInstanceAdapter) Update(ctx context.Context, updateOp *directbase.Up
 		return err
 	}
 
-	if stripped := stripExpiredAuthorizedNetworks(desiredGCP, time.Now()); len(stripped) > 0 {
-		log.V(0).Info("ignoring expired authorizedNetworks entries; consider removing them from spec", "instance", a.resourceID, "expiredEntries", stripped)
+	now := time.Now()
+	if !a.isAuthorizedNetworksUnmanaged() {
+		if stripped := stripExpiredAuthorizedNetworks(desiredGCP, now); len(stripped) > 0 {
+			log.V(0).Info("ignoring expired authorizedNetworks entries; consider removing them from spec", "instance", a.resourceID, "expiredEntries", stripped)
+		}
 	}
 
 	instanceForStatus := a.actual
 
-	if instanceDiff := DiffInstances(desiredGCP, a.actual); instanceDiff.HasDiff() {
+	if instanceDiff := DiffInstancesAt(desiredGCP, a.actual, now); instanceDiff.HasDiff() {
 		updateOp.RecordUpdatingEvent()
 		instanceDiff.Object = u
 

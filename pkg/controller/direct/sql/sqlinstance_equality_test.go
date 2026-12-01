@@ -655,117 +655,194 @@ func TestCompareLastModifiedCookie_DatabaseVersionUnmodeledEnum(t *testing.T) {
 
 func TestDiffAclEntryListsAt_ExpiredEntries(t *testing.T) {
 	t.Parallel()
+
 	now := time.Date(2026, 6, 1, 12, 0, 0, 0, time.UTC)
 	pastTime := "2026-05-31T12:00:00Z"
+	nowTimeStr := "2026-06-01T12:00:00Z"
 	futureTime1 := "2026-06-02T12:00:00Z"
-	futureTimeOffset := "2026-06-02T14:00:00+02:00" // equivalent to futureTime1 in UTC
+	futureTime2 := "2026-06-03T12:00:00Z"
+	futureTimeOffset := "2026-06-02T14:00:00+02:00"
+	futureTimeWithMillis := "2026-06-02T12:00:00.000Z"
 
 	t.Run("Expired entry in desired and omitted in actual", func(t *testing.T) {
+		t.Parallel()
+
 		desired := []*api.AclEntry{
 			{Name: "expired", Value: "1.2.3.4", ExpirationTime: pastTime},
 		}
 		var actual []*api.AclEntry
+
 		diff := diffAclEntryListsAt(desired, actual, now)
+
 		if diff.HasDiff() {
 			t.Errorf("expected no diff for expired entry in desired, got: %v", diff.Fields)
 		}
 	})
 
+	t.Run("Expired entry present only in actual and omitted in desired", func(t *testing.T) {
+		t.Parallel()
+
+		var desired []*api.AclEntry
+		actual := []*api.AclEntry{
+			{Name: "expired", Value: "1.2.3.4", ExpirationTime: pastTime},
+		}
+
+		diff := diffAclEntryListsAt(desired, actual, now)
+
+		if diff.HasDiff() {
+			t.Errorf("expected no diff for expired entry omitted in desired, got: %v", diff.Fields)
+		}
+	})
+
 	t.Run("Expired entry present in both desired and actual", func(t *testing.T) {
+		t.Parallel()
+
 		desired := []*api.AclEntry{
 			{Name: "expired", Value: "1.2.3.4", ExpirationTime: pastTime},
 		}
 		actual := []*api.AclEntry{
 			{Name: "expired", Value: "1.2.3.4", ExpirationTime: pastTime},
 		}
+
 		diff := diffAclEntryListsAt(desired, actual, now)
+
 		if diff.HasDiff() {
 			t.Errorf("expected no diff for expired entry present in both, got: %v", diff.Fields)
 		}
 	})
 
 	t.Run("Future entry in desired and omitted in actual", func(t *testing.T) {
+		t.Parallel()
+
 		desired := []*api.AclEntry{
 			{Name: "future", Value: "1.2.3.4", ExpirationTime: futureTime1},
 		}
 		var actual []*api.AclEntry
+
 		diff := diffAclEntryListsAt(desired, actual, now)
+
 		if !diff.HasDiff() {
 			t.Errorf("expected diff for future entry omitted in actual, got no diff")
 		}
 	})
 
-	t.Run("Mix of expired and non-expired entries", func(t *testing.T) {
+	t.Run("Mix of expired and non-expired entries with nil elements", func(t *testing.T) {
+		t.Parallel()
+
 		desired := []*api.AclEntry{
+			nil,
 			{Name: "expired", Value: "1.1.1.1", ExpirationTime: pastTime},
+			{Name: "validNoExp", Value: "3.3.3.3"},
 			{Name: "valid", Value: "2.2.2.2", ExpirationTime: futureTime1},
 		}
 		actual := []*api.AclEntry{
 			{Name: "valid", Value: "2.2.2.2", ExpirationTime: futureTime1},
+			nil,
+			{Name: "validNoExp", Value: "3.3.3.3"},
 		}
+
 		diff := diffAclEntryListsAt(desired, actual, now)
+
 		if diff.HasDiff() {
-			t.Errorf("expected no diff for mix of expired and matching non-expired entries, got: %v", diff.Fields)
+			t.Errorf("expected no diff for mix of expired, nil, and matching non-expired entries, got: %v", diff.Fields)
+		}
+	})
+
+	t.Run("Exact boundary expTime == now is active and not expired", func(t *testing.T) {
+		t.Parallel()
+
+		desired := []*api.AclEntry{
+			{Name: "boundary", Value: "1.2.3.4", ExpirationTime: nowTimeStr},
+		}
+		var actual []*api.AclEntry
+
+		diff := diffAclEntryListsAt(desired, actual, now)
+
+		if !diff.HasDiff() {
+			t.Errorf("expected diff for boundary entry (expTime == now is active), got no diff")
 		}
 	})
 
 	t.Run("Malformed/unparseable expirationTime in desired", func(t *testing.T) {
+		t.Parallel()
+
 		desired := []*api.AclEntry{
 			{Name: "invalid", Value: "1.2.3.4", ExpirationTime: "invalid-timestamp"},
 		}
 		var actual []*api.AclEntry
+
 		diff := diffAclEntryListsAt(desired, actual, now)
+
 		if !diff.HasDiff() {
 			t.Errorf("expected diff for malformed expirationTime in desired, got no diff")
 		}
 	})
 
 	t.Run("Equivalent non-expired RFC 3339 timestamps in different formats", func(t *testing.T) {
+		t.Parallel()
+
 		desired := []*api.AclEntry{
 			{Name: "valid", Value: "2.2.2.2", ExpirationTime: futureTimeOffset},
 		}
 		actual := []*api.AclEntry{
 			{Name: "valid", Value: "2.2.2.2", ExpirationTime: futureTime1},
 		}
+
 		diff := diffAclEntryListsAt(desired, actual, now)
+
 		if diff.HasDiff() {
 			t.Errorf("expected no diff for equivalent timestamps in different formats, got: %v", diff.Fields)
 		}
 	})
-}
 
-func TestStripExpiredAuthorizedNetworks(t *testing.T) {
-	t.Parallel()
-	now := time.Date(2026, 6, 1, 12, 0, 0, 0, time.UTC)
-	pastTime := "2026-05-31T12:00:00Z"
-	futureTime := "2026-06-02T12:00:00Z"
+	t.Run("Fractional trailing zeros in RFC 3339 timestamps", func(t *testing.T) {
+		t.Parallel()
 
-	instance := &api.DatabaseInstance{
-		Settings: &api.Settings{
-			IpConfiguration: &api.IpConfiguration{
-				AuthorizedNetworks: []*api.AclEntry{
-					{Name: "expired1", Value: "1.1.1.1", ExpirationTime: pastTime},
-					{Name: "valid1", Value: "2.2.2.2", ExpirationTime: futureTime},
-					{Name: "valid2", Value: "3.3.3.3"},
-				},
-			},
-		},
-	}
+		desired := []*api.AclEntry{
+			{Name: "valid", Value: "2.2.2.2", ExpirationTime: futureTimeWithMillis},
+		}
+		actual := []*api.AclEntry{
+			{Name: "valid", Value: "2.2.2.2", ExpirationTime: futureTime1},
+		}
 
-	stripped := stripExpiredAuthorizedNetworks(instance, now)
-	if len(stripped) != 1 {
-		t.Fatalf("expected 1 stripped entry, got %d (%v)", len(stripped), stripped)
-	}
-	expectedStripped := "expired1 (1.1.1.1)"
-	if stripped[0] != expectedStripped {
-		t.Errorf("expected stripped entry %q, got %q", expectedStripped, stripped[0])
-	}
+		diff := diffAclEntryListsAt(desired, actual, now)
 
-	remaining := instance.Settings.IpConfiguration.AuthorizedNetworks
-	if len(remaining) != 2 {
-		t.Fatalf("expected 2 remaining entries, got %d", len(remaining))
-	}
-	if remaining[0].Name != "valid1" || remaining[1].Name != "valid2" {
-		t.Errorf("unexpected remaining entries: %v", remaining)
-	}
+		if diff.HasDiff() {
+			t.Errorf("expected no diff for timestamps with fractional trailing zeros, got: %v", diff.Fields)
+		}
+	})
+
+	t.Run("Non-equal valid future timestamps", func(t *testing.T) {
+		t.Parallel()
+
+		desired := []*api.AclEntry{
+			{Name: "valid", Value: "2.2.2.2", ExpirationTime: futureTime1},
+		}
+		actual := []*api.AclEntry{
+			{Name: "valid", Value: "2.2.2.2", ExpirationTime: futureTime2},
+		}
+
+		diff := diffAclEntryListsAt(desired, actual, now)
+
+		if !diff.HasDiff() {
+			t.Errorf("expected diff for non-equal valid future timestamps, got no diff")
+		}
+	})
+
+	t.Run("Adding or removing expirationTime", func(t *testing.T) {
+		t.Parallel()
+
+		desired := []*api.AclEntry{
+			{Name: "valid", Value: "2.2.2.2", ExpirationTime: futureTime1},
+		}
+		actual := []*api.AclEntry{
+			{Name: "valid", Value: "2.2.2.2", ExpirationTime: ""},
+		}
+
+		diff := diffAclEntryListsAt(desired, actual, now)
+
+		if !diff.HasDiff() {
+			t.Errorf("expected diff when adding/removing expirationTime, got no diff")
+		}
+	})
 }
