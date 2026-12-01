@@ -172,7 +172,7 @@ OK
   },
   "maxFailedTrialCount": 1,
   "maxTrialCount": 2,
-  "name": "projects/${projectNumber}/locations/us-central1/hyperparameterTuningJobs/3529700133551734784",
+  "name": "projects/${projectNumber}/locations/us-central1/hyperparameterTuningJobs/${hyperparameterTuningJobID}",
   "parallelTrialCount": 1,
   "state": "JOB_STATE_PENDING",
   "studySpec": {
@@ -246,7 +246,7 @@ OK
 GRPC /google.cloud.aiplatform.v1.JobService/GetHyperparameterTuningJob
 
 {
-  "name": "projects/${projectId}/locations/us-central1/hyperparameterTuningJobs/3529700133551734784"
+  "name": "projects/${projectId}/locations/us-central1/hyperparameterTuningJobs/${hyperparameterTuningJobID}"
 }
 
 OK
@@ -260,7 +260,7 @@ OK
   },
   "maxFailedTrialCount": 1,
   "maxTrialCount": 2,
-  "name": "projects/${projectNumber}/locations/us-central1/hyperparameterTuningJobs/3529700133551734784",
+  "name": "projects/${projectNumber}/locations/us-central1/hyperparameterTuningJobs/${hyperparameterTuningJobID}",
   "parallelTrialCount": 1,
   "startTime": "2024-04-01T12:34:56.123456Z",
   "state": "JOB_STATE_PENDING",
@@ -334,7 +334,7 @@ OK
 GRPC /google.cloud.aiplatform.v1.JobService/GetHyperparameterTuningJob
 
 {
-  "name": "projects/${projectId}/locations/us-central1/hyperparameterTuningJobs/3529700133551734784"
+  "name": "projects/${projectId}/locations/us-central1/hyperparameterTuningJobs/${hyperparameterTuningJobID}"
 }
 
 OK
@@ -348,7 +348,7 @@ OK
   },
   "maxFailedTrialCount": 1,
   "maxTrialCount": 2,
-  "name": "projects/${projectNumber}/locations/us-central1/hyperparameterTuningJobs/3529700133551734784",
+  "name": "projects/${projectNumber}/locations/us-central1/hyperparameterTuningJobs/${hyperparameterTuningJobID}",
   "parallelTrialCount": 1,
   "startTime": "2024-04-01T12:34:56.123456Z",
   "state": "JOB_STATE_PENDING",
@@ -422,7 +422,7 @@ OK
 GRPC /google.cloud.aiplatform.v1.JobService/GetHyperparameterTuningJob
 
 {
-  "name": "projects/${projectId}/locations/us-central1/hyperparameterTuningJobs/3529700133551734784"
+  "name": "projects/${projectId}/locations/us-central1/hyperparameterTuningJobs/${hyperparameterTuningJobID}"
 }
 
 OK
@@ -436,7 +436,7 @@ OK
   },
   "maxFailedTrialCount": 1,
   "maxTrialCount": 2,
-  "name": "projects/${projectNumber}/locations/us-central1/hyperparameterTuningJobs/3529700133551734784",
+  "name": "projects/${projectNumber}/locations/us-central1/hyperparameterTuningJobs/${hyperparameterTuningJobID}",
   "parallelTrialCount": 1,
   "startTime": "2024-04-01T12:34:56.123456Z",
   "state": "JOB_STATE_PENDING",
@@ -510,7 +510,7 @@ OK
 GRPC /google.cloud.aiplatform.v1.JobService/CancelHyperparameterTuningJob
 
 {
-  "name": "projects/${projectId}/locations/us-central1/hyperparameterTuningJobs/3529700133551734784"
+  "name": "projects/${projectId}/locations/us-central1/hyperparameterTuningJobs/${hyperparameterTuningJobID}"
 }
 
 OK
@@ -522,7 +522,7 @@ OK
 GRPC /google.cloud.aiplatform.v1.JobService/GetHyperparameterTuningJob
 
 {
-  "name": "projects/${projectId}/locations/us-central1/hyperparameterTuningJobs/3529700133551734784"
+  "name": "projects/${projectId}/locations/us-central1/hyperparameterTuningJobs/${hyperparameterTuningJobID}"
 }
 
 OK
@@ -541,7 +541,7 @@ OK
   },
   "maxFailedTrialCount": 1,
   "maxTrialCount": 2,
-  "name": "projects/${projectNumber}/locations/us-central1/hyperparameterTuningJobs/3529700133551734784",
+  "name": "projects/${projectNumber}/locations/us-central1/hyperparameterTuningJobs/${hyperparameterTuningJobID}",
   "parallelTrialCount": 1,
   "startTime": "2024-04-01T12:34:56.123456Z",
   "state": "JOB_STATE_CANCELLED",
@@ -615,7 +615,7 @@ OK
 GRPC /google.cloud.aiplatform.v1.JobService/GetHyperparameterTuningJob
 
 {
-  "name": "projects/${projectId}/locations/us-central1/hyperparameterTuningJobs/3529700133551734784"
+  "name": "projects/${projectId}/locations/us-central1/hyperparameterTuningJobs/${hyperparameterTuningJobID}"
 }
 
 OK
@@ -634,7 +634,7 @@ OK
   },
   "maxFailedTrialCount": 1,
   "maxTrialCount": 2,
-  "name": "projects/${projectNumber}/locations/us-central1/hyperparameterTuningJobs/3529700133551734784",
+  "name": "projects/${projectNumber}/locations/us-central1/hyperparameterTuningJobs/${hyperparameterTuningJobID}",
   "parallelTrialCount": 1,
   "startTime": "2024-04-01T12:34:56.123456Z",
   "state": "JOB_STATE_CANCELLED",
@@ -708,7 +708,7 @@ OK
 GRPC /google.cloud.aiplatform.v1.JobService/DeleteHyperparameterTuningJob
 
 {
-  "name": "projects/${projectId}/locations/us-central1/hyperparameterTuningJobs/3529700133551734784"
+  "name": "projects/${projectId}/locations/us-central1/hyperparameterTuningJobs/${hyperparameterTuningJobID}"
 }
 
 OK
