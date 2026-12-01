@@ -46,7 +46,7 @@ run:
   recipe: assess-controller
   apply: [comment, label]
   on-start:
-    unlabel: [overseer/assessment/good, overseer/assessment/fair, overseer/assessment/poor]
+    unlabel: [overseer/assessment/good, overseer/assessment/fair, overseer/assessment/poor, overseer/needs-human]
 policy:
   dedupe: head
   cooldown:
