@@ -135,6 +135,44 @@ func Model_ServingConfigList_ToProto(mapCtx *direct.MapContext, in *krm.Model_Se
 	out.ServingConfigIds = in.ServingConfigIDs
 	return out
 }
+func ProductLevelConfig_FromProto(mapCtx *direct.MapContext, in *pb.ProductLevelConfig) *krm.ProductLevelConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ProductLevelConfig{}
+	out.IngestionProductType = direct.LazyPtr(in.GetIngestionProductType())
+	out.MerchantCenterProductIDField = direct.LazyPtr(in.GetMerchantCenterProductIdField())
+	return out
+}
+func ProductLevelConfig_ToProto(mapCtx *direct.MapContext, in *krm.ProductLevelConfig) *pb.ProductLevelConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ProductLevelConfig{}
+	out.IngestionProductType = direct.ValueOf(in.IngestionProductType)
+	out.MerchantCenterProductIdField = direct.ValueOf(in.MerchantCenterProductIDField)
+	return out
+}
+func RetailCatalogSpec_FromProto(mapCtx *direct.MapContext, in *pb.Catalog) *krm.RetailCatalogSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.RetailCatalogSpec{}
+	// MISSING: Name
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	out.ProductLevelConfig = ProductLevelConfig_FromProto(mapCtx, in.GetProductLevelConfig())
+	return out
+}
+func RetailCatalogSpec_ToProto(mapCtx *direct.MapContext, in *krm.RetailCatalogSpec) *pb.Catalog {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Catalog{}
+	// MISSING: Name
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	out.ProductLevelConfig = ProductLevelConfig_ToProto(mapCtx, in.ProductLevelConfig)
+	return out
+}
 func RetailControlObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Control) *krm.RetailControlObservedState {
 	if in == nil {
 		return nil

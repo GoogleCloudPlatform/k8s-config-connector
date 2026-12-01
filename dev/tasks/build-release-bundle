@@ -235,6 +235,7 @@ BLOCKED_KINDS=(
     "ParallelstoreInstance"
     "RapidMigrationAssessmentCollector"
     "RedisACLPolicy"
+    "RetailCatalog"
     "RetailControl"
     "RetailModel"
     "RetailServingConfig"
