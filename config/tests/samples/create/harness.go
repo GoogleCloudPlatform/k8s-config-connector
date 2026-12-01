@@ -36,6 +36,7 @@ import (
 	cloudresourcemanagerv1 "google.golang.org/api/cloudresourcemanager/v1"
 	"google.golang.org/api/option"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/metadata"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 	"gopkg.in/dnaeon/go-vcr.v3/recorder"
@@ -79,6 +80,23 @@ import (
 	testwebhook "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/test/webhook"
 	cnrmwebhook "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/webhook"
 )
+
+type defaultQuotaProjectRoundTripper struct {
+	quotaProject string
+	inner        http.RoundTripper
+}
+
+func (r *defaultQuotaProjectRoundTripper) RoundTrip(req *http.Request) (*http.Response, error) {
+	if r.quotaProject != "" && req.Header.Get("X-Goog-User-Project") == "" {
+		req = req.Clone(req.Context())
+		req.Header.Set("X-Goog-User-Project", r.quotaProject)
+	}
+	inner := r.inner
+	if inner == nil {
+		inner = http.DefaultTransport
+	}
+	return inner.RoundTrip(req)
+}
 
 type Harness struct {
 	*testing.T
@@ -718,6 +736,11 @@ func NewHarness(ctx context.Context, t *testing.T, opts ...HarnessOption) *Harne
 
 			if mockCloudGRPCClientConnection != nil {
 				cc = mockCloudGRPCClientConnection
+			} else if h.GCPTarget == GCPTargetModeReal && h.Project.ProjectID != "" {
+				md, _ := metadata.FromOutgoingContext(ctx)
+				if len(md.Get("x-goog-user-project")) == 0 {
+					ctx = metadata.AppendToOutgoingContext(ctx, "x-goog-user-project", h.Project.ProjectID)
+				}
 			}
 			err := invoker(ctx, method, req, reply, cc, opts...)
 
@@ -751,6 +774,12 @@ func NewHarness(ctx context.Context, t *testing.T, opts ...HarnessOption) *Harne
 				if err != nil {
 					t.Fatalf("error creating the http client to be used by DCL: %v", err)
 				}
+				if h.GCPTarget == GCPTargetModeReal && h.Project.ProjectID != "" {
+					httpClient.Transport = &defaultQuotaProjectRoundTripper{
+						quotaProject: h.Project.ProjectID,
+						inner:        httpClient.Transport,
+					}
+				}
 				kccConfig.HTTPClient = httpClient
 			}
 			t := test.NewHTTPRecorder(kccConfig.HTTPClient.Transport, eventSinks...)
@@ -765,6 +794,13 @@ func NewHarness(ctx context.Context, t *testing.T, opts ...HarnessOption) *Harne
 			ret := inner
 			if t := ctx.Value(httpRoundTripperKey); t != nil {
 				ret = &http.Client{Transport: t.(http.RoundTripper)}
+			} else if h.GCPTarget == GCPTargetModeReal && h.Project.ProjectID != "" {
+				copied := *ret
+				copied.Transport = &defaultQuotaProjectRoundTripper{
+					quotaProject: h.Project.ProjectID,
+					inner:        ret.Transport,
+				}
+				ret = &copied
 			}
 			sinks := test.EventSinksFromContext(ctx)
 			if len(sinks) == 0 {
