@@ -7026,11 +7026,6 @@
 [missing_field] crd=redisaclpolicies.redis.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=redisaclpolicies.redis.cnrm.cloud.google.com version=v1alpha1: field ".spec.rules[].rule" is not set in unstructured objects
 [missing_field] crd=redisaclpolicies.redis.cnrm.cloud.google.com version=v1alpha1: field ".spec.rules[].username" is not set in unstructured objects
-[missing_field] crd=retailcatalogs.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.displayName" is not set in unstructured objects
-[missing_field] crd=retailcatalogs.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
-[missing_field] crd=retailcatalogs.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.productLevelConfig.ingestionProductType" is not set in unstructured objects
-[missing_field] crd=retailcatalogs.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.productLevelConfig.merchantCenterProductIDField" is not set in unstructured objects
-[missing_field] crd=retailcatalogs.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=retailcontrols.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.displayName" is not set in unstructured objects
 [missing_field] crd=retailcontrols.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
 [missing_field] crd=retailcontrols.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
