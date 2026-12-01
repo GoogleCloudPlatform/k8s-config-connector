@@ -1,0 +1,157 @@
+# Phase: CREATE
+GET https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "catalogs": [
+    {
+      "displayName": "Product Catalog",
+      "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog",
+      "productLevelConfig": {
+        "ingestionProductType": "primary",
+        "merchantCenterProductIdField": "itemGroupId"
+      }
+    }
+  ]
+}
+
+---
+
+PATCH https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog?%24alt=json%3Benum-encoding%3Dint&updateMask=productLevelConfig
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: catalog.name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog
+
+{
+  "displayName": "Product Catalog",
+  "name": "projects/${projectId}/locations/global/catalogs/default_catalog",
+  "productLevelConfig": {
+    "ingestionProductType": "primary",
+    "merchantCenterProductIdField": "offerId"
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "Product Catalog",
+  "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog",
+  "productLevelConfig": {
+    "ingestionProductType": "primary",
+    "merchantCenterProductIdField": "offerId"
+  }
+}
+
+---
+
+# Phase: UPDATE
+GET https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "catalogs": [
+    {
+      "displayName": "Product Catalog",
+      "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog",
+      "productLevelConfig": {
+        "ingestionProductType": "primary",
+        "merchantCenterProductIdField": "offerId"
+      }
+    }
+  ]
+}
+
+---
+
+PATCH https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog?%24alt=json%3Benum-encoding%3Dint&updateMask=productLevelConfig
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: catalog.name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog
+
+{
+  "displayName": "Product Catalog",
+  "name": "projects/${projectId}/locations/global/catalogs/default_catalog",
+  "productLevelConfig": {
+    "ingestionProductType": "primary",
+    "merchantCenterProductIdField": "itemGroupId"
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "Product Catalog",
+  "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog",
+  "productLevelConfig": {
+    "ingestionProductType": "primary",
+    "merchantCenterProductIdField": "itemGroupId"
+  }
+}
+
+---
+
+# Phase: DELETE
+GET https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "catalogs": [
+    {
+      "displayName": "Product Catalog",
+      "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog",
+      "productLevelConfig": {
+        "ingestionProductType": "primary",
+        "merchantCenterProductIdField": "itemGroupId"
+      }
+    }
+  ]
+}
