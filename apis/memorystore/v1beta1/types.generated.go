@@ -519,7 +519,7 @@ type ZoneDistributionConfig struct {
 	// +kcc:proto:field=google.cloud.memorystore.v1.ZoneDistributionConfig.zone
 	Zone *string `json:"zone,omitempty"`
 
-	// Optional. Specify the zones of a multi-zone instance where Memorystore
+	// Optional. Immutable. Specify the zones of a multi-zone instance where Memorystore
 	//  instance allocates resources. This flag isn't applicable for single-zone
 	//  instances.
 	// +kcc:proto:field=google.cloud.memorystore.v1.ZoneDistributionConfig.zones
@@ -1010,7 +1010,7 @@ type PSCConnectionObservedState struct {
 }
 */
 
-/* found existing non-generated go type with proto tag "google.cloud.memorystore.v1.ZoneDistributionConfig", skipping
+/* found existing non-generated go type "ZoneDistributionConfigObservedState", skipping
 
 // +kcc:observedstate:proto=google.cloud.memorystore.v1.ZoneDistributionConfig
 type ZoneDistributionConfigObservedState struct {
