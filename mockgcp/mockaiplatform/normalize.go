@@ -171,4 +171,30 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 			previsitMonitoringJob(value)
 		})
 	}
+
+	if strings.Contains(event.URL(), "VizierService") || strings.Contains(event.URL(), "studies") {
+		previsitStudy := func(val string) {
+			if strings.Contains(val, "/studies/") {
+				tokens := strings.Split(val, "/")
+				for i := 0; i < len(tokens)-1; i++ {
+					if tokens[i] == "studies" {
+						id := tokens[i+1]
+						if idx := strings.Index(id, "?"); idx != -1 {
+							id = id[:idx]
+						}
+						if isNumeric(id) {
+							replacements.ReplaceStringValue(id, "${studyID}")
+						}
+					}
+				}
+			}
+		}
+		previsitStudy(event.URL())
+		event.VisitRequestStringValues(func(path string, value string) {
+			previsitStudy(value)
+		})
+		event.VisitResponseStringValues(func(path string, value string) {
+			previsitStudy(value)
+		})
+	}
 }

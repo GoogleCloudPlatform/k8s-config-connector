@@ -1,0 +1,83 @@
+apiVersion: aiplatform.cnrm.cloud.google.com/v1alpha1
+kind: VertexAIStudy
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 1
+  labels:
+    cnrm-test: "true"
+  name: vertexaistudy-maximal-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  displayName: maximal_study_${uniqueId}
+  location: us-central1
+  projectRef:
+    external: ${projectId}
+  studySpec:
+    algorithm: RANDOM_SEARCH
+    decayCurveStoppingSpec:
+      useElapsedDuration: true
+    measurementSelectionType: BEST_MEASUREMENT
+    metrics:
+    - goal: MAXIMIZE
+      metricID: accuracy
+    - goal: MINIMIZE
+      metricID: latency
+      safetyConfig:
+        desiredMinSafeTrialsFraction: 0.8
+        safetyThreshold: 100
+    observationNoise: LOW
+    parameters:
+    - doubleValueSpec:
+        defaultValue: 0.01
+        maxValue: 0.1
+        minValue: 0.0001
+      parameterID: learning_rate
+      scaleType: UNIT_LOG_SCALE
+    - discreteValueSpec:
+        defaultValue: 32
+        values:
+        - 16
+        - 32
+        - 64
+      parameterID: batch_size
+    - integerValueSpec:
+        defaultValue: 3
+        maxValue: 10
+        minValue: 1
+      parameterID: num_layers
+      scaleType: UNIT_LINEAR_SCALE
+    - categoricalValueSpec:
+        defaultValue: adam
+        values:
+        - adam
+        - sgd
+        - rmsprop
+      parameterID: optimizer
+    studyStoppingConfig:
+      maxDurationNoProgress: 3600s
+      maxNumTrials:
+        value: 20
+      maxNumTrialsNoProgress:
+        value: 3
+      maximumRuntimeConstraint:
+        maxDuration: 7200s
+      minNumTrials:
+        value: 5
+      minimumRuntimeConstraint:
+        maxDuration: 600s
+      shouldStopAsap: false
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/us-central1/studies/${studyID}
+  observedGeneration: 1
+  observedState:
+    createTime: "1970-01-01T00:00:00Z"
+    name: projects/${projectNumber}/locations/us-central1/studies/${studyID}
+    state: ACTIVE
