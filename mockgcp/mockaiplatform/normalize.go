@@ -119,9 +119,33 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 		})
 	}
 
-	if strings.Contains(event.URL(), "JobService") || strings.Contains(event.URL(), "customJobs") || strings.Contains(event.URL(), "modelDeploymentMonitoringJobs") || strings.Contains(event.URL(), "batchPredictionJobs") {
+	if strings.Contains(event.URL(), "JobService") || strings.Contains(event.URL(), "customJobs") || strings.Contains(event.URL(), "modelDeploymentMonitoringJobs") || strings.Contains(event.URL(), "batchPredictionJobs") || strings.Contains(event.URL(), "hyperparameterTuningJobs") {
 		replacements.ReplaceStringValue("type.googleapis.com/google.cloud.aiplatform.v1beta1.UpdateModelDeploymentMonitoringJobOperationMetadata", "type.googleapis.com/google.cloud.aiplatform.v1.UpdateModelDeploymentMonitoringJobOperationMetadata")
 		replacements.ReplaceStringValue("type.googleapis.com/google.cloud.aiplatform.v1beta1.DeleteOperationMetadata", "type.googleapis.com/google.cloud.aiplatform.v1.DeleteOperationMetadata")
+
+		previsitHptJob := func(val string) {
+			if strings.Contains(val, "/hyperparameterTuningJobs/") {
+				tokens := strings.Split(val, "/")
+				for i := 0; i < len(tokens)-1; i++ {
+					if tokens[i] == "hyperparameterTuningJobs" {
+						id := tokens[i+1]
+						if idx := strings.Index(id, "?"); idx != -1 {
+							id = id[:idx]
+						}
+						if isNumeric(id) {
+							replacements.ReplaceStringValue(id, "${hyperparameterTuningJobID}")
+						}
+					}
+				}
+			}
+		}
+		previsitHptJob(event.URL())
+		event.VisitRequestStringValues(func(path string, value string) {
+			previsitHptJob(value)
+		})
+		event.VisitResponseStringValues(func(path string, value string) {
+			previsitHptJob(value)
+		})
 
 		previsitCustomJob := func(val string) {
 			if strings.Contains(val, "/customJobs/") {
