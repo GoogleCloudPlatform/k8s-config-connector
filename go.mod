@@ -103,7 +103,6 @@ require (
 	cloud.google.com/go/privilegedaccessmanager v0.3.1
 	cloud.google.com/go/profiler v0.4.3
 	cloud.google.com/go/pubsub/v2 v2.5.1
-	cloud.google.com/go/rapidmigrationassessment v1.7.0
 	cloud.google.com/go/recaptchaenterprise/v2 v2.26.0
 	cloud.google.com/go/redis v1.29.0
 	cloud.google.com/go/resourcemanager v1.15.0
@@ -127,7 +126,6 @@ require (
 	cloud.google.com/go/translate v1.17.0
 	cloud.google.com/go/vectorsearch v1.3.0
 	cloud.google.com/go/video v1.35.0
-	cloud.google.com/go/vision/v2 v2.15.0
 	cloud.google.com/go/visionai v1.3.0
 	cloud.google.com/go/vmmigration v1.15.0
 	cloud.google.com/go/vmwareengine v1.8.0

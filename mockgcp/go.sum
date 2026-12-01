@@ -210,8 +210,6 @@ cloud.google.com/go/pubsub/v2 v2.5.1 h1:+TwXJr78P9RrMV3S8lKHIhJo2E99jI7ta65e+ujJ
 cloud.google.com/go/pubsub/v2 v2.5.1/go.mod h1:Pd+qeabMX+576vQJhTN7TelE4k6kJh15dLU/ptOQ/UA=
 cloud.google.com/go/pubsublite v1.8.2 h1:jLQozsEVr+c6tOU13vDugtnaBSUy/PD5zK6mhm+uF1Y=
 cloud.google.com/go/pubsublite v1.8.2/go.mod h1:4r8GSa9NznExjuLPEJlF1VjOPOpgf3IT6k8x/YgaOPI=
-cloud.google.com/go/rapidmigrationassessment v1.7.0 h1:audpH/IK18sUwqaF+ijAVfR4GKenmL6dYPVYAY9SPRk=
-cloud.google.com/go/rapidmigrationassessment v1.7.0/go.mod h1:jJgPgGSEeted4nHzIJibhAKQ6rwwp/HmphAcWTXfsgw=
 cloud.google.com/go/recaptchaenterprise/v2 v2.26.0 h1:9qDHoQtUIZ8FDN5uFAfnNz8jyyXdpAJf6rMN4ZMmMcU=
 cloud.google.com/go/recaptchaenterprise/v2 v2.26.0/go.mod h1:+ntF70/j7qBa6G/pwmYA0mkBcDeTCXV6WDqUL7GObfs=
 cloud.google.com/go/redis v1.29.0 h1:AoJGdFMQob09WpEzDl+k+RTsbe9Nnq3jkNBnXBBRV2I=
@@ -260,8 +258,6 @@ cloud.google.com/go/vectorsearch v1.3.0 h1:kiVZo/QPrd4GHHm1w39AWkTlHM9GvNa5wbC/h
 cloud.google.com/go/vectorsearch v1.3.0/go.mod h1:HMLeswDndrwvnGK6wIo2cravUOv6HPJnOUyJqXL59xE=
 cloud.google.com/go/video v1.35.0 h1:5vHBF0dAPmcW8dJ7lTRDI7I15p3x726G3pNIctnt7i8=
 cloud.google.com/go/video v1.35.0/go.mod h1:29/1PD7wjlvgrSA+GQ906lfGe4E6O5SbYrthfrta06c=
-cloud.google.com/go/vision/v2 v2.15.0 h1:aTR1vj4++WtS9HD6YdGuoaYygMTJ873WaoV9sYjlQCc=
-cloud.google.com/go/vision/v2 v2.15.0/go.mod h1:DUdjdFkXqPvEoPC4WDYFvYCn0LlAZ4vVz29A0bXvW90=
 cloud.google.com/go/visionai v1.3.0 h1:oOaxs0bzw6wNuBC+chOITg5SiN6EfEyI2ezmj4mawRw=
 cloud.google.com/go/visionai v1.3.0/go.mod h1:XfHvngk96pCC8/4r6kcG//lNGK7SssmY3PLBsCwFnhA=
 cloud.google.com/go/vmmigration v1.15.0 h1:F2uqT8+JXvSywV381YoQ4To3RnJETRtPkvcbdWXGmgM=

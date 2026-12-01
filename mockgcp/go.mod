@@ -54,7 +54,6 @@ require (
 	cloud.google.com/go/dialogflow v1.87.0
 	cloud.google.com/go/discoveryengine v1.38.0
 	cloud.google.com/go/dlp v1.38.0
-	cloud.google.com/go/documentai v1.51.0
 	cloud.google.com/go/edgecontainer v1.9.0
 	cloud.google.com/go/edgenetwork v1.8.0
 	cloud.google.com/go/essentialcontacts v1.12.0
@@ -104,7 +103,6 @@ require (
 	cloud.google.com/go/translate v1.17.0
 	cloud.google.com/go/vectorsearch v1.3.0
 	cloud.google.com/go/video v1.35.0
-	cloud.google.com/go/vision/v2 v2.15.0
 	cloud.google.com/go/visionai v1.3.0
 	cloud.google.com/go/vmmigration v1.15.0
 	cloud.google.com/go/vmwareengine v1.8.0
