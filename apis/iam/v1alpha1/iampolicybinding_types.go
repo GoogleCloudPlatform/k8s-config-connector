@@ -55,10 +55,6 @@ type IAMPolicyBindingSpec struct {
 
 	// The IAMPolicyBinding name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
-	// Optional. The etag for the policy binding.
-	//  If this is provided on update, it must match the server's etag.
-	// +kcc:proto:field=google.iam.v3.PolicyBinding.etag
-	Etag *string `json:"etag,omitempty"`
 
 	// Optional. The description of the policy binding. Must be less than or equal
 	//  to 63 characters.
@@ -167,6 +163,10 @@ type IAMPolicyBindingObservedState struct {
 	// Output only. The time when the policy binding was most recently updated.
 	// +kcc:proto:field=google.iam.v3.PolicyBinding.update_time
 	UpdateTime *string `json:"updateTime,omitempty"`
+
+	// Optional. The etag for the policy binding.
+	// +kcc:proto:field=google.iam.v3.PolicyBinding.etag
+	Etag *string `json:"etag,omitempty"`
 }
 
 // +genclient

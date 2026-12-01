@@ -74,8 +74,8 @@ entries:
     reason: etag-in-spec
     detail: etag was generated in the Spec because the proto does not mark it OUTPUT_ONLY; confirm whether it belongs in status.observedState
     status: resolved
-    resolution: accepted
-    note: etag is used for optimistic concurrency control on update
+    resolution: edited
+    note: moved etag from Spec to ObservedState
   - kind: IAMPolicyBinding
     group: iam.cnrm.cloud.google.com
     field: .spec.location

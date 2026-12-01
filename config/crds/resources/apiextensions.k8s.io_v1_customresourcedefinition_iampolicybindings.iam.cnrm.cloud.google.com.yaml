@@ -131,10 +131,6 @@ spec:
                 description: Optional. The description of the policy binding. Must
                   be less than or equal to 63 characters.
                 type: string
-              etag:
-                description: Optional. The etag for the policy binding. If this is
-                  provided on update, it must match the server's etag.
-                type: string
               folderRef:
                 description: Immutable. The Folder that this resource belongs to.
                   One and only one of 'projectRef', 'folderRef', or 'organizationRef'
@@ -339,6 +335,9 @@ spec:
                   createTime:
                     description: Output only. The time when the policy binding was
                       created.
+                    type: string
+                  etag:
+                    description: Optional. The etag for the policy binding.
                     type: string
                   policyUid:
                     description: Output only. The globally unique ID of the policy
