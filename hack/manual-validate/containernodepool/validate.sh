@@ -148,7 +148,7 @@ fi
 # --- Phase: delete ------------------------------------------------------------
 mv_delete delete ContainerNodePool "${NODEPOOL_K8S}" 600
 mv_wait_http delete "nodepool-gone" "${NODEPOOL_REST_URL}" 404 300
-mv_expect_audit delete "audit-nodepool" "clusters/${CLUSTER_K8S}/nodePools/${NODEPOOL_K8S}" "CreateNodePool,UpdateNodePool,DeleteNodePool" 300
+mv_expect_audit delete "audit-nodepool" "clusters/${CLUSTER_K8S}/nodePools/${NODEPOOL_K8S}" "CreateNodePool,UpdateCluster,UpdateNodePool,DeleteNodePool" 300
 mv_cli delete gcloud-nodepool-list -- gcloud container node-pools list --cluster="${CLUSTER_K8S}" --zone="${ZONE}" --project="${GCP_PROJECT_ID}"
 
 # --- Phase: teardown ----------------------------------------------------------
