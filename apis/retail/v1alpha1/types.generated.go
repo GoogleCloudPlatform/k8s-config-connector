@@ -17,6 +17,7 @@
 // krm.group: retail.cnrm.cloud.google.com
 // krm.version: v1alpha1
 // proto.service: google.cloud.retail.v2
+// resource: RetailCatalog:Catalog
 // resource: RetailControl:Control
 // resource: RetailModel:Model
 // resource: RetailServingConfig:ServingConfig
@@ -95,6 +96,61 @@ type Model_ServingConfigList struct {
 	//  `PAGE_OPTIMIZATION`.
 	// +kcc:proto:field=google.cloud.retail.v2.Model.ServingConfigList.serving_config_ids
 	ServingConfigIDs []string `json:"servingConfigIDs,omitempty"`
+}
+
+// +kcc:proto=google.cloud.retail.v2.ProductLevelConfig
+type ProductLevelConfig struct {
+	// The type of [Product][google.cloud.retail.v2.Product]s allowed to be
+	//  ingested into the catalog. Acceptable values are:
+	//
+	//  * `primary` (default): You can ingest
+	//  [Product][google.cloud.retail.v2.Product]s of all types. When
+	//    ingesting a [Product][google.cloud.retail.v2.Product], its type will
+	//    default to
+	//    [Product.Type.PRIMARY][google.cloud.retail.v2.Product.Type.PRIMARY] if
+	//    unset.
+	//  * `variant` (incompatible with Retail Search): You can only
+	//    ingest
+	//    [Product.Type.VARIANT][google.cloud.retail.v2.Product.Type.VARIANT]
+	//    [Product][google.cloud.retail.v2.Product]s. This means
+	//    [Product.primary_product_id][google.cloud.retail.v2.Product.primary_product_id]
+	//    cannot be empty.
+	//
+	//  If this field is set to an invalid value other than these, an
+	//  INVALID_ARGUMENT error is returned.
+	//
+	//  If this field is `variant` and
+	//  [merchant_center_product_id_field][google.cloud.retail.v2.ProductLevelConfig.merchant_center_product_id_field]
+	//  is `itemGroupId`, an INVALID_ARGUMENT error is returned.
+	//
+	//  See [Product
+	//  levels](https://cloud.google.com/retail/docs/catalog#product-levels)
+	//  for more details.
+	// +kcc:proto:field=google.cloud.retail.v2.ProductLevelConfig.ingestion_product_type
+	IngestionProductType *string `json:"ingestionProductType,omitempty"`
+
+	// Which field of [Merchant Center
+	//  Product](/bigquery-transfer/docs/merchant-center-products-schema) should be
+	//  imported as [Product.id][google.cloud.retail.v2.Product.id]. Acceptable
+	//  values are:
+	//
+	//  * `offerId` (default): Import `offerId` as the product ID.
+	//  * `itemGroupId`: Import `itemGroupId` as the product ID. Notice that Retail
+	//    API will choose one item from the ones with the same `itemGroupId`, and
+	//    use it to represent the item group.
+	//
+	//  If this field is set to an invalid value other than these, an
+	//  INVALID_ARGUMENT error is returned.
+	//
+	//  If this field is `itemGroupId` and
+	//  [ingestion_product_type][google.cloud.retail.v2.ProductLevelConfig.ingestion_product_type]
+	//  is `variant`, an INVALID_ARGUMENT error is returned.
+	//
+	//  See [Product
+	//  levels](https://cloud.google.com/retail/docs/catalog#product-levels)
+	//  for more details.
+	// +kcc:proto:field=google.cloud.retail.v2.ProductLevelConfig.merchant_center_product_id_field
+	MerchantCenterProductIDField *string `json:"merchantCenterProductIDField,omitempty"`
 }
 
 // +kcc:proto=google.cloud.retail.v2.Rule
