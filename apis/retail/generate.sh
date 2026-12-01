@@ -35,6 +35,7 @@ ${CONTROLLERBUILDER} generate-types \
   --service google.cloud.retail.v2 \
   --api-version retail.cnrm.cloud.google.com/v1alpha1 \
   --prepopulate-resource \
+  --resource RetailAttributesConfig:AttributesConfig \
   --resource RetailControl:Control \
   --resource RetailModel:Model \
   --resource RetailServingConfig:ServingConfig
@@ -42,6 +43,7 @@ ${CONTROLLERBUILDER} generate-types \
 ${CONTROLLERBUILDER} generate-identity \
   --service google.cloud.retail.v2 \
   --api-version retail.cnrm.cloud.google.com/v1alpha1 \
+  --resource RetailAttributesConfig:AttributesConfig \
   --resource RetailControl:Control \
   --resource RetailModel:Model \
   --resource RetailServingConfig:ServingConfig
