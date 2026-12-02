@@ -396,7 +396,9 @@ designcenter.cnrm.cloud.google.com,DesignCenterCatalog,True,False,False,Direct,T
 designcenter.cnrm.cloud.google.com,DesignCenterCatalogTemplateRevision,True,False,False,Direct,True
 designcenter.cnrm.cloud.google.com,DesignCenterCatalogTemplate,True,False,False,Direct,True
 designcenter.cnrm.cloud.google.com,DesignCenterComponent,True,False,False,Direct,True
+designcenter.cnrm.cloud.google.com,DesignCenterConnection,True,False,False,Direct,True
 designcenter.cnrm.cloud.google.com,DesignCenterPolicy,True,False,False,Direct,True
+designcenter.cnrm.cloud.google.com,DesignCenterShare,True,False,False,Direct,True
 designcenter.cnrm.cloud.google.com,DesignCenterSpace,True,False,False,Direct,True
 developerconnect.cnrm.cloud.google.com,DevConnectAccountConnector,True,False,False,Direct,True
 developerconnect.cnrm.cloud.google.com,DevConnectConnection,True,False,False,Direct,True
@@ -538,6 +540,7 @@ iam.cnrm.cloud.google.com,IAMCustomRole,False,True,False,Terraform,False
 iam.cnrm.cloud.google.com,IAMDenyPolicy,True,False,False,Direct,True
 iam.cnrm.cloud.google.com,IAMPartialPolicy,False,True,False,Direct,True
 iam.cnrm.cloud.google.com,IAMPolicy,False,True,False,Direct,True
+iam.cnrm.cloud.google.com,IAMPolicyBinding,True,False,False,Direct,True
 iam.cnrm.cloud.google.com,IAMPolicyMember,False,True,False,Direct,True
 iam.cnrm.cloud.google.com,IAMPrincipalAccessBoundaryPolicy,True,False,False,Direct,True
 iam.cnrm.cloud.google.com,IAMServiceAccountKey,False,True,False,Terraform,True
@@ -551,7 +554,7 @@ iap.cnrm.cloud.google.com,IAPIdentityAwareProxyClient,False,True,False,DCL,False
 iap.cnrm.cloud.google.com,IAPSettings,True,True,False,Direct,True
 iap.cnrm.cloud.google.com,IAPTunnelDestGroup,True,False,False,Direct,True
 identityplatform.cnrm.cloud.google.com,IdentityPlatformConfig,False,True,False,DCL,False
-identityplatform.cnrm.cloud.google.com,IdentityPlatformDefaultSupportedIDPConfig,True,False,False,Terraform,False
+identityplatform.cnrm.cloud.google.com,IdentityPlatformDefaultSupportedIDPConfig,True,False,False,Terraform,True
 identityplatform.cnrm.cloud.google.com,IdentityPlatformInboundSAMLConfig,True,False,False,Terraform,False
 identityplatform.cnrm.cloud.google.com,IdentityPlatformOAuthIDPConfig,False,True,False,DCL,False
 identityplatform.cnrm.cloud.google.com,IdentityPlatformProjectDefaultConfig,True,False,False,Terraform,False
@@ -628,6 +631,7 @@ netapp.cnrm.cloud.google.com,NetAppKMSConfig,True,False,False,Direct,True
 netapp.cnrm.cloud.google.com,NetappQuotaRule,True,False,False,Direct,True
 netapp.cnrm.cloud.google.com,NetappReplication,True,False,False,Direct,True
 netapp.cnrm.cloud.google.com,NetAppStoragePool,True,False,False,Direct,True
+netapp.cnrm.cloud.google.com,NetAppVolume,True,False,False,Direct,True
 networkconnectivity.cnrm.cloud.google.com,NetworkConnectivityDestination,True,False,False,Direct,True
 networkconnectivity.cnrm.cloud.google.com,NetworkConnectivityHub,False,True,False,DCL,False
 networkconnectivity.cnrm.cloud.google.com,NetworkConnectivityInternalRange,True,False,False,Direct,True
@@ -728,6 +732,7 @@ redis.cnrm.cloud.google.com,RedisInstance,False,True,False,Terraform,True
 resourcemanager.cnrm.cloud.google.com,ResourceManagerLien,False,True,False,Terraform,False
 resourcemanager.cnrm.cloud.google.com,ResourceManagerPolicy,False,True,False,Terraform,False
 resourcemanager.cnrm.cloud.google.com,ResourceManagerTagHold,True,False,False,Direct,True
+retail.cnrm.cloud.google.com,RetailCatalog,True,False,False,Direct,True
 retail.cnrm.cloud.google.com,RetailControl,True,False,False,Direct,True
 retail.cnrm.cloud.google.com,RetailModel,True,False,False,Direct,True
 retail.cnrm.cloud.google.com,RetailServingConfig,True,False,False,Direct,True
