@@ -441,7 +441,8 @@ func isUnvendoredRealGCPTypeURL(typeURL string) bool {
 	case "type.googleapis.com/google.cloud.backupdr.v1.AutoProtectionPolicy",
 		"type.googleapis.com/google.cloud.dataplex.v1.OperationMetadataV1",
 		"type.googleapis.com/google.cloud.dataplex.v1.DataAsset",
-		"type.googleapis.com/google.cloud.dataplex.v1.DataProduct":
+		"type.googleapis.com/google.cloud.dataplex.v1.DataProduct",
+		"type.googleapis.com/google.cloud.redis.cluster.v1.AclPolicy":
 		return true
 	default:
 		return false

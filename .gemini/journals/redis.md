@@ -16,3 +16,10 @@
   3. Fixed resource-docs link from guessed `https://docs.cloud.google.com/memorystore/docs/redis/reference/rest/v1/projects.locations.aclPolicies` to `https://cloud.google.com/memorystore/docs/cluster/reference/rest/v1/projects.locations.aclPolicies`.
   4. Confirmed `AclRule` in `RedisACLPolicySpec` does not hold GCP control-plane resource references (`username` specifies Redis OSS username/IAM principal name, and `rule` specifies the Redis OSS ACL rule string).
 
+### [2026-11-30] Greenfield direct controller implementation for RedisACLPolicy
+- **Context**: Implemented direct controller, fuzzer, static config entry, and E2E fixtures for `RedisACLPolicy` (Step 2).
+- **Learnings & Observations**:
+  1. Memorystore Redis Cluster ACL Policies reject password tokens in rules (e.g., tokens starting with `>`). Valid rule strings must omit password specifications (e.g., `on +@all` or `on ~* +@read`).
+  2. LRO polling responses from `UpdateAclPolicy` return `@type` `"type.googleapis.com/google.cloud.redis.cluster.v1.AclPolicy"`. Registered this type URL in `isUnvendoredRealGCPTypeURL` in `pkg/test/httplogreport/validator/protovalidate.go`.
+
+
