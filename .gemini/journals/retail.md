@@ -1,5 +1,11 @@
 # Retail Service Journal
 
+## RetailCompletionConfig
+- Greenfield Step 1a prepopulated via `generate-types` and `generate-identity` for `google.cloud.retail.v2.CompletionConfig`.
+- Resource URL pattern: `projects/{project}/locations/{location}/catalogs/{catalog}/completionConfig`.
+- Added `RetailCompletionConfig` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+- Requires `,google.type` in `--service` for `generate-mapper` in `apis/retail/generate.sh` to resolve `google.type.Date` mapping helpers.
+
 ## RetailCatalog
 - Greenfield Step 1a prepopulated via `generate-types` and `generate-identity` for `google.cloud.retail.v2.Catalog`.
 - Resource URL pattern: `projects/{project}/locations/{location}/catalogs/{catalog}`.
