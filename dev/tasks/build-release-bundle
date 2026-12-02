@@ -228,7 +228,6 @@ BLOCKED_KINDS=(
     "OracleDatabaseCloudExadataInfrastructure"
     "OracleDatabaseCloudVMCluster"
     "ParallelstoreInstance"
-    "RedisACLPolicy"
     "RetailControl"
     "RetailModel"
     "RetailServingConfig"
