@@ -68,6 +68,7 @@ func (m *model) client(ctx context.Context) (pb.BatchServiceClient, error) {
 	}
 
 	opts = append(opts, option.WithEndpoint("batch.googleapis.com:443"))
+	opts = append(opts, option.WithScopes("https://www.googleapis.com/auth/cloud-platform"))
 
 	conn, err := grpc.Dial(ctx, opts...)
 	if err != nil {
