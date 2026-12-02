@@ -68,9 +68,6 @@ spec:
                   Default value is false. Only after enabling auto learning can users
                   use `cloud-retail` data in [CompleteQueryRequest][google.cloud.retail.v2.CompleteQueryRequest].
                 type: boolean
-              location:
-                description: The location of this resource.
-                type: string
               matchingOrder:
                 description: |-
                   Specifies the matching order for autocomplete suggestions, e.g., a query
@@ -101,8 +98,9 @@ spec:
                    Value range is 1 to 20.
                 format: int32
                 type: integer
-              projectRef:
-                description: The project that this resource belongs to.
+              parentRef:
+                description: The RetailCatalog this RetailCompletionConfig is created
+                  under.
                 oneOf:
                 - not:
                     required:
@@ -119,27 +117,21 @@ spec:
                   - external
                 properties:
                   external:
-                    description: The `projectID` field of a project, when not managed
-                      by Config Connector.
-                    type: string
-                  kind:
-                    description: The kind of the Project resource; optional but must
-                      be `Project` if provided.
+                    description: A reference to an externally managed RetailCatalog
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/catalogs/{{catalogID}}".
                     type: string
                   name:
-                    description: The `name` field of a `Project` resource.
+                    description: The name of a RetailCatalog resource.
                     type: string
                   namespace:
-                    description: The `namespace` field of a `Project` resource.
+                    description: The namespace of a RetailCatalog resource.
                     type: string
                 type: object
-              resourceID:
-                description: The RetailCompletionConfig name. If not given, the metadata.name
-                  will be used.
-                type: string
+                x-kubernetes-validations:
+                - message: parentRef is immutable
+                  rule: self == oldSelf
             required:
-            - location
-            - projectRef
+            - parentRef
             type: object
           status:
             description: RetailCompletionConfigStatus defines the config connector

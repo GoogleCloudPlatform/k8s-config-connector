@@ -24,10 +24,10 @@ package v1alpha1
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/identity"
-	refs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/gcpurls"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
@@ -73,27 +73,18 @@ func (i *RetailCompletionConfigIdentity) ParentString() string {
 }
 
 func getIdentityFromRetailCompletionConfigSpec(ctx context.Context, reader client.Reader, obj *RetailCompletionConfig) (*RetailCompletionConfigIdentity, error) {
-	projectID, err := refs.ResolveProjectID(ctx, reader, obj)
-	if err != nil {
-		return nil, fmt.Errorf("cannot resolve project: %w", err)
+	if obj.Spec.ParentRef == nil {
+		return nil, fmt.Errorf("spec.parentRef is required")
 	}
-
-	location, err := refs.GetLocation(obj)
-	if err != nil {
-		return nil, fmt.Errorf("cannot resolve location: %w", err)
+	parentRef := *obj.Spec.ParentRef
+	if err := parentRef.Normalize(ctx, reader, obj.GetNamespace()); err != nil {
+		return nil, fmt.Errorf("resolving spec.parentRef: %w", err)
 	}
-
-	// +kcc:guess reason=identity-root-unknown
-	catalog := ""
-	if catalog == "" {
-		return nil, fmt.Errorf("cannot resolve catalog for RetailCompletionConfig")
+	parsed := &RetailCompletionConfigIdentity{}
+	if err := parsed.FromExternal(strings.TrimSuffix(parentRef.GetExternal(), "/") + "/completionConfig"); err != nil {
+		return nil, fmt.Errorf("parsing spec.parentRef external=%q: %w", parentRef.GetExternal(), err)
 	}
-
-	return &RetailCompletionConfigIdentity{
-		Project:  projectID,
-		Location: location,
-		Catalog:  catalog,
-	}, nil
+	return parsed, nil
 }
 
 func (obj *RetailCompletionConfig) GetIdentity(ctx context.Context, reader client.Reader) (identity.Identity, error) {

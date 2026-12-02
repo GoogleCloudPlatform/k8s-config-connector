@@ -5,6 +5,10 @@
 - Resource URL pattern: `projects/{project}/locations/{location}/catalogs/{catalog}/completionConfig`.
 - Added `RetailCompletionConfig` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
 - Requires `,google.type` in `--service` for `generate-mapper` in `apis/retail/generate.sh` to resolve `google.type.Date` mapping helpers.
+- Greenfield Step 1b triaged `judgement_queue.yaml` entries:
+  - Modelled hierarchy as `spec.parentRef *RetailCatalogRef`, removing `spec.projectRef` and `spec.location`.
+  - Removed `spec.resourceID` as it is a singleton resource under catalog with fixed literal suffix `completionConfig`.
+  - Updated resource doc URL to `https://cloud.google.com/retail/docs/reference/rest/v2/projects.locations.catalogs/getCompletionConfig`.
 
 ## RetailCatalog
 - Greenfield Step 1a prepopulated via `generate-types` and `generate-identity` for `google.cloud.retail.v2.Catalog`.

@@ -15,13 +15,11 @@
 // API sources for RetailCompletionConfig, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/1765b559c42386788ff0c6412491277b4791107a/google/cloud/retail/v2/catalog.proto
 // +kcc:source:service-docs=https://cloud.google.com/recommendations
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/recommendations/docs/reference/rest/v2/projects.locations.catalogs.completionConfig
+// +kcc:source:resource-docs=https://cloud.google.com/retail/docs/reference/rest/v2/projects.locations.catalogs/getCompletionConfig
 
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -32,18 +30,11 @@ var RetailCompletionConfigGVK = GroupVersion.WithKind("RetailCompletionConfig")
 // +kcc:spec:proto=google.cloud.retail.v2.CompletionConfig
 // +kcc:required-from-proto
 type RetailCompletionConfigSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
+	// The RetailCatalog this RetailCompletionConfig is created under.
+	// +required
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="parentRef is immutable"
+	ParentRef *RetailCatalogRef `json:"parentRef"`
 
-	// The location of this resource.
-	Location *string `json:"location"`
-
-	// A reference to the projects/{project}/locations/{location}/catalogs/{catalog} this resource belongs to.
-	// +kcc:guess
-	// CatalogRef *RetailCatalogRef `json:"catalogRef,omitempty"`
-
-	// The RetailCompletionConfig name. If not given, the metadata.name will be used.
-	ResourceID *string `json:"resourceID,omitempty"`
 	// Specifies the matching order for autocomplete suggestions, e.g., a query
 	//  consisting of 'sh' with 'out-of-order' specified would suggest "women's
 	//  shoes", whereas a query of 'red s' with 'exact-prefix' specified would
