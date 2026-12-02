@@ -4,7 +4,7 @@
 - **Resource Name:** `nc-dest-${uniqueId}`
 - **Source Log:** `_http.log` (17 total HTTP entries, 7 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:63e0b169074930ba`
+- **Integrity Hash:** `sha256:88c11052317c9b13`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
