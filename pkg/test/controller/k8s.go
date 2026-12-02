@@ -17,6 +17,7 @@ package testcontroller
 import (
 	"context"
 	"fmt"
+	"os"
 	"reflect"
 	"strconv"
 	"strings"
@@ -146,6 +147,45 @@ func WaitForUnstructDeleteToFinish(t *testing.T, kubeClient client.Client, origU
 // ReplaceTestVars replaces all occurrences of placeholder strings e.g. ${uniqueId} in a given byte slice.
 func ReplaceTestVars(t *testing.T, b []byte, uniqueID string, project testgcp.GCPProject) []byte {
 	s := string(b)
+	if os.Getenv("E2E_GCP_TARGET") == "real" {
+		requiredVars := []struct {
+			key string
+			val string
+		}{
+			{testgcp.TestFolderID.Key, testgcp.TestFolderID.Get()},
+			{testgcp.TestFolder2ID.Key, testgcp.TestFolder2ID.Get()},
+			{testgcp.TestOrgID.Key, testgcp.TestOrgID.Get()},
+			{testgcp.TestDependentOrgProjectID.Key, testgcp.TestDependentOrgProjectID.Get()},
+			{testgcp.TestDependentOrgProjectIDWithoutQuotation, testgcp.TestDependentOrgProjectID.Get()},
+			{testgcp.TestDependentFolderProjectID.Key, testgcp.TestDependentFolderProjectID.Get()},
+			{testgcp.TestDependentFolder2ProjectID, testgcp.GetDependentFolder2ProjectID(t)},
+			{testgcp.TestDependentNoNetworkProjectID.Key, testgcp.TestDependentNoNetworkProjectID.Get()},
+			{testgcp.IAMIntegrationTestsOrganizationID.Key, testgcp.IAMIntegrationTestsOrganizationID.Get()},
+			{testgcp.IsolatedTestOrgName.Key, testgcp.IsolatedTestOrgName.Get()},
+			{testgcp.TestBillingAccountID.Key, testgcp.TestBillingAccountID.Get()},
+			{testgcp.TestBillingAccountIDForBillingResources.Key, testgcp.TestBillingAccountIDForBillingResources.Get()},
+			{testgcp.IAMIntegrationTestsBillingAccountID.Key, testgcp.IAMIntegrationTestsBillingAccountID.Get()},
+			{testgcp.CloudFunctionsTestProject, testgcp.GetCloudFunctionsTestProject(t)},
+			{testgcp.IdentityPlatformTestProject.Key, testgcp.IdentityPlatformTestProject.Get()},
+			{testgcp.InterconnectTestProject, testgcp.GetInterconnectTestProject(t)},
+			{testgcp.HighCPUQuotaTestProject, testgcp.GetHighCPUQuotaTestProject(t)},
+			{testgcp.RecaptchaEnterpriseTestProject.Key, testgcp.RecaptchaEnterpriseTestProject.Get()},
+			{testgcp.TestKCCAttachedClusterProject.Key, testgcp.TestKCCAttachedClusterProject.Get()},
+			{testgcp.TestKCCAttachedClusterPlatformVersion.Key, testgcp.TestKCCAttachedClusterPlatformVersion.Get()},
+			{testgcp.TestKCCVertexAIIndexBucket.Key, testgcp.TestKCCVertexAIIndexBucket.Get()},
+			{testgcp.TestKCCVertexAIIndexDataURI.Key, testgcp.TestKCCVertexAIIndexDataURI.Get()},
+			{testgcp.TestInterconnectID.Key, testgcp.TestInterconnectID.Get()},
+			{testgcp.TestKCCAlloyDBProject.Key, testgcp.TestKCCAlloyDBProject.Get()},
+			{testgcp.TestKCCAlloyDBProjectNumber.Key, testgcp.TestKCCAlloyDBProjectNumber.Get()},
+			{testgcp.TestSharedReservationsProject.Key, testgcp.TestSharedReservationsProject.Get()},
+			{testgcp.DLPTestBucket, testgcp.GetDLPTestBucket(t)},
+		}
+		for _, rv := range requiredVars {
+			if strings.Contains(s, fmt.Sprintf("${%s}", rv.key)) && rv.val == "" {
+				t.Skipf("skipping test because required environment variable %s is not set", rv.key)
+			}
+		}
+	}
 	s = strings.Replace(s, "${uniqueId}", uniqueID, -1)
 	s = strings.Replace(s, "${futureTimestamp}", "2035-01-01T10:00:00Z", -1)
 	s = strings.Replace(s, "${projectId}", project.ProjectID, -1)
@@ -187,6 +227,7 @@ func ReplaceTestVars(t *testing.T, b []byte, uniqueID string, project testgcp.GC
 	s = strings.Replace(s, fmt.Sprintf("${%s}", testgcp.TestKCCAlloyDBProject.Key), testgcp.TestKCCAlloyDBProject.Get(), -1)
 	s = strings.Replace(s, fmt.Sprintf("${%s}", testgcp.TestKCCAlloyDBProjectNumber.Key), testgcp.TestKCCAlloyDBProjectNumber.Get(), -1)
 	s = strings.Replace(s, fmt.Sprintf("${%s}", testgcp.TestSharedReservationsProject.Key), testgcp.TestSharedReservationsProject.Get(), -1)
+	s = strings.Replace(s, fmt.Sprintf("${%s}", testgcp.DLPTestBucket), testgcp.GetDLPTestBucket(t), -1)
 	return []byte(s)
 }
 
