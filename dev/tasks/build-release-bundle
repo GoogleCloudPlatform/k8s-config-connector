@@ -213,7 +213,6 @@ BLOCKED_KINDS=(
     "MapsPlatformDatasetsDataset"
     "MarketingPlatformAdminAnalyticsAccountLink"
     "ModelArmorTemplate"
-    "NetworkConnectivityDestination"
     "NetworkSecurityInterceptDeploymentGroup"
     "NetworkSecurityInterceptEndpointGroupAssociation"
     "NetworkSecurityMirroringDeployment"
