@@ -712,7 +712,7 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		delete(v, "skaffoldVersionSupportedCondition")
 		// AccessContextManagerServicePerimeter: real GCP returns output-only "etag"
 		// which is not yet present in the vendored accesscontextmanagerpb.ServicePerimeter proto.
-		if name, ok := v["name"].(string); ok && strings.Contains(name, "/servicePerimeters/") {
+		if name, ok := v["name"].(string); ok && strings.HasPrefix(name, "accessPolicies/") && strings.Contains(name, "/servicePerimeters/") {
 			delete(v, "etag")
 		}
 		if dps, ok := v["deliveryPipelineSnapshot"].(map[string]interface{}); ok {
@@ -1623,4 +1623,80 @@ func isDependencyEvent(ev httpEvent, depKinds map[string]string, primaryKind str
 		return true
 	}
 	return false
+}
+
+func TestNormalizeRepresentation_ServicePerimeterEtag(t *testing.T) {
+	t.Run("strips etag from ServicePerimeter GET response", func(t *testing.T) {
+		// Arrange
+		input := map[string]interface{}{
+			"name":  "accessPolicies/12345/servicePerimeters/myperimeter",
+			"title": "my perimeter",
+			"etag":  "abcdef0123A=",
+		}
+		want := map[string]interface{}{
+			"name":  "accessPolicies/12345/servicePerimeters/myperimeter",
+			"title": "my perimeter",
+		}
+
+		// Act
+		got := normalizeRepresentation(input)
+
+		// Assert
+		if diff := cmp.Diff(want, got); diff != "" {
+			t.Errorf("normalizeRepresentation() mismatch (-want +got):\n%s", diff)
+		}
+	})
+
+	t.Run("strips etag from ServicePerimeter nested in LRO response while preserving outer operation fields", func(t *testing.T) {
+		// Arrange
+		input := map[string]interface{}{
+			"name": "operations/accessPolicies/12345/servicePerimeters/myperimeter/create/op-1",
+			"etag": "outer-etag",
+			"response": map[string]interface{}{
+				"@type": "type.googleapis.com/google.identity.accesscontextmanager.v1.ServicePerimeter",
+				"name":  "accessPolicies/12345/servicePerimeters/myperimeter",
+				"title": "my perimeter",
+				"etag":  "abcdef0123A=",
+			},
+		}
+		want := map[string]interface{}{
+			"name": "operations/${operationID}",
+			"etag": "outer-etag",
+			"response": map[string]interface{}{
+				"@type": "type.googleapis.com/google.identity.accesscontextmanager.v1.ServicePerimeter",
+				"name":  "accessPolicies/12345/servicePerimeters/myperimeter",
+				"title": "my perimeter",
+			},
+		}
+
+		// Act
+		got := normalizeRepresentation(input)
+
+		// Assert
+		if diff := cmp.Diff(want, got); diff != "" {
+			t.Errorf("normalizeRepresentation() mismatch (-want +got):\n%s", diff)
+		}
+	})
+
+	t.Run("preserves etag on AccessPolicy", func(t *testing.T) {
+		// Arrange
+		input := map[string]interface{}{
+			"name":  "accessPolicies/12345",
+			"title": "default policy",
+			"etag":  "policy-etag-123",
+		}
+		want := map[string]interface{}{
+			"name":  "accessPolicies/12345",
+			"title": "default policy",
+			"etag":  "policy-etag-123",
+		}
+
+		// Act
+		got := normalizeRepresentation(input)
+
+		// Assert
+		if diff := cmp.Diff(want, got); diff != "" {
+			t.Errorf("normalizeRepresentation() mismatch (-want +got):\n%s", diff)
+		}
+	})
 }

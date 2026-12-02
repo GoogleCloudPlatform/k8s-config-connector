@@ -77,7 +77,7 @@ type ServiceperimeterEgressTo struct {
 }
 
 type ServiceperimeterIdentities struct {
-	/* A Google group identity, in the format of a Google Groups email address. */
+	/* A Google group identity, in the format of a Google Groups email address without the "group:" prefix (for example, "eng@example.com"). */
 	// +optional
 	Group *string `json:"group,omitempty"`
 

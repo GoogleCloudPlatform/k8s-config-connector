@@ -416,7 +416,7 @@ themselves. Default value: "PERIMETER_TYPE_REGULAR" Possible values: ["PERIMETER
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>A Google group identity, in the format of a Google Groups email address.</p>
+            <p>A Google group identity, in the format of a Google Groups email address without the "group:" prefix (for example, "eng@example.com").</p>
         </td>
     </tr>
     <tr>
@@ -706,7 +706,7 @@ themselves. Default value: "PERIMETER_TYPE_REGULAR" Possible values: ["PERIMETER
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>A Google group identity, in the format of a Google Groups email address.</p>
+            <p>A Google group identity, in the format of a Google Groups email address without the "group:" prefix (for example, "eng@example.com").</p>
         </td>
     </tr>
     <tr>
@@ -1256,7 +1256,7 @@ themselves. Default value: "PERIMETER_TYPE_REGULAR" Possible values: ["PERIMETER
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>A Google group identity, in the format of a Google Groups email address.</p>
+            <p>A Google group identity, in the format of a Google Groups email address without the "group:" prefix (for example, "eng@example.com").</p>
         </td>
     </tr>
     <tr>
@@ -1546,7 +1546,7 @@ themselves. Default value: "PERIMETER_TYPE_REGULAR" Possible values: ["PERIMETER
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>A Google group identity, in the format of a Google Groups email address.</p>
+            <p>A Google group identity, in the format of a Google Groups email address without the "group:" prefix (for example, "eng@example.com").</p>
         </td>
     </tr>
     <tr>

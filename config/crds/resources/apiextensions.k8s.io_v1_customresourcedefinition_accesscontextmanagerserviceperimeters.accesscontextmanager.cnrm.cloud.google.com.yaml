@@ -197,7 +197,8 @@ spec:
                                 properties:
                                   group:
                                     description: A Google group identity, in the format
-                                      of a Google Groups email address.
+                                      of a Google Groups email address without the
+                                      "group:" prefix (for example, "eng@example.com").
                                     type: string
                                   serviceAccountRef:
                                     description: A reference to an IAMServiceAccount
@@ -375,7 +376,8 @@ spec:
                                 properties:
                                   group:
                                     description: A Google group identity, in the format
-                                      of a Google Groups email address.
+                                      of a Google Groups email address without the
+                                      "group:" prefix (for example, "eng@example.com").
                                     type: string
                                   serviceAccountRef:
                                     description: A reference to an IAMServiceAccount
@@ -733,7 +735,8 @@ spec:
                                 properties:
                                   group:
                                     description: A Google group identity, in the format
-                                      of a Google Groups email address.
+                                      of a Google Groups email address without the
+                                      "group:" prefix (for example, "eng@example.com").
                                     type: string
                                   serviceAccountRef:
                                     description: A reference to an IAMServiceAccount
@@ -911,7 +914,8 @@ spec:
                                 properties:
                                   group:
                                     description: A Google group identity, in the format
-                                      of a Google Groups email address.
+                                      of a Google Groups email address without the
+                                      "group:" prefix (for example, "eng@example.com").
                                     type: string
                                   serviceAccountRef:
                                     description: A reference to an IAMServiceAccount

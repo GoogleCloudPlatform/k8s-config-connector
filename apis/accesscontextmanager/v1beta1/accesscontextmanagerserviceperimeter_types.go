@@ -169,7 +169,8 @@ type AccessContextManagerServicePerimeterIdentity struct {
 	// +optional
 	ServiceAccountRef *refsv1beta1.IAMServiceAccountRef `json:"serviceAccountRef,omitempty"`
 
-	/* A Google group identity, in the format of a Google Groups email address. */
+	/* A Google group identity, in the format of a Google Groups email address
+	without the "group:" prefix (for example, "eng@example.com"). */
 	// +optional
 	Group *string `json:"group,omitempty"`
 
