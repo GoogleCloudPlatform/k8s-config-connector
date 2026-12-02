@@ -49,34 +49,37 @@ func (s *jobService) GetBatchPredictionJob(ctx context.Context, req *pb.GetBatch
 		return nil, err
 	}
 
-	result := proto.Clone(obj).(*pb.BatchPredictionJob)
-	result.Name = name.StringWithProjectNumber()
-	populateBatchPredictionJobDefaults(result, name.Project, name.Location)
-
-	if strings.Contains(result.GetDisplayName(), "max") {
-		result.State = pb.JobState_JOB_STATE_FAILED
-		if result.StartTime == nil {
-			result.StartTime = result.CreateTime
+	if strings.Contains(obj.GetDisplayName(), "max") || strings.Contains(obj.GetDisplayName(), "min") {
+		obj.State = pb.JobState_JOB_STATE_FAILED
+		if obj.StartTime == nil {
+			obj.StartTime = obj.CreateTime
 		}
-		if result.EndTime == nil {
-			result.EndTime = result.CreateTime
+		if obj.EndTime == nil {
+			obj.EndTime = obj.CreateTime
 		}
-		if result.Error == nil {
+		if obj.Error == nil {
 			uri := "gs://bpj-max-dep-${uniqueId}/input.jsonl"
-			if result.InputConfig != nil && result.InputConfig.GetGcsSource() != nil && len(result.InputConfig.GetGcsSource().Uris) > 0 {
-				uri = result.InputConfig.GetGcsSource().Uris[0]
+			if obj.InputConfig != nil && obj.InputConfig.GetGcsSource() != nil && len(obj.InputConfig.GetGcsSource().Uris) > 0 {
+				uri = obj.InputConfig.GetGcsSource().Uris[0]
 			}
-			result.Error = &statuspb.Status{
+			obj.Error = &statuspb.Status{
 				Code:    int32(codes.InvalidArgument),
 				Message: fmt.Sprintf("The input GCS object doesn't exist: %s", uri),
 			}
 		}
-	} else if result.State != pb.JobState_JOB_STATE_CANCELLED && result.State != pb.JobState_JOB_STATE_SUCCEEDED && result.State != pb.JobState_JOB_STATE_FAILED {
-		result.State = pb.JobState_JOB_STATE_RUNNING
-		if result.StartTime == nil {
-			result.StartTime = result.CreateTime
+		if err := s.storage.Update(ctx, fqn, obj); err != nil {
+			return nil, err
+		}
+	} else if obj.State != pb.JobState_JOB_STATE_CANCELLED && obj.State != pb.JobState_JOB_STATE_SUCCEEDED && obj.State != pb.JobState_JOB_STATE_FAILED {
+		obj.State = pb.JobState_JOB_STATE_RUNNING
+		if obj.StartTime == nil {
+			obj.StartTime = obj.CreateTime
 		}
 	}
+
+	result := proto.Clone(obj).(*pb.BatchPredictionJob)
+	result.Name = name.StringWithProjectNumber()
+	populateBatchPredictionJobDefaults(result, name.Project, name.Location)
 
 	return result, nil
 }

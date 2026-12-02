@@ -4,7 +4,7 @@
 - **Resource Name:** `aiplatformcachedcontent-${uniqueId}`
 - **Source Log:** `_http.log` (6 total HTTP entries, 0 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:1fcf785d8d6b400c`
+- **Integrity Hash:** `sha256:6e677a9d4b3c80ba`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

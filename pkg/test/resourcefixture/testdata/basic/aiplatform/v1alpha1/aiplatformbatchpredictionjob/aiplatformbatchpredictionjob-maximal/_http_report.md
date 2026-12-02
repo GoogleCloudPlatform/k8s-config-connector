@@ -4,7 +4,7 @@
 - **Resource Name:** `bpj-max-${uniqueId}`
 - **Source Log:** `_http.log` (11 total HTTP entries, 6 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:7663914817635872`
+- **Integrity Hash:** `sha256:eb6364c9823481d4`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

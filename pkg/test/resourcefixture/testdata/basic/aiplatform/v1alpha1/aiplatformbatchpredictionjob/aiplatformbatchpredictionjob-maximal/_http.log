@@ -8,7 +8,6 @@ Pragma: no-cache
 Server: UploadServer
 Vary: Origin
 Vary: X-Origin
-X-Goog-Gcs-Base-Ts: 1a1e3874ea8
 
 {
   "error": {
@@ -57,7 +56,6 @@ Pragma: no-cache
 Server: UploadServer
 Vary: Origin
 Vary: X-Origin
-X-Goog-Gcs-Base-Ts: 1a1e3875096
 
 {
   "etag": "abcdef0123A=",
@@ -103,7 +101,6 @@ Content-Type: application/json; charset=UTF-8
 Server: UploadServer
 Vary: Origin
 Vary: X-Origin
-X-Goog-Gcs-Base-Ts: 1a1e38750cc
 
 {
   "etag": "abcdef0123A=",
@@ -206,7 +203,7 @@ OK
   },
   "model": "projects/${projectNumber}/locations/us-central1/models/0",
   "modelVersionId": "1",
-  "name": "projects/${projectNumber}/locations/us-central1/batchPredictionJobs/8871658410525851648",
+  "name": "projects/${projectNumber}/locations/us-central1/batchPredictionJobs/${batchPredictionJobID}",
   "outputConfig": {
     "gcsDestination": {
       "outputUriPrefix": "gs://bpj-max-dep-${uniqueId}/output"
@@ -223,7 +220,7 @@ OK
 GRPC /google.cloud.aiplatform.v1.JobService/GetBatchPredictionJob
 
 {
-  "name": "projects/${projectId}/locations/us-central1/batchPredictionJobs/8871658410525851648"
+  "name": "projects/${projectId}/locations/us-central1/batchPredictionJobs/${batchPredictionJobID}"
 }
 
 OK
@@ -257,7 +254,7 @@ OK
   },
   "model": "projects/${projectNumber}/locations/us-central1/models/0",
   "modelVersionId": "1",
-  "name": "projects/${projectNumber}/locations/us-central1/batchPredictionJobs/8871658410525851648",
+  "name": "projects/${projectNumber}/locations/us-central1/batchPredictionJobs/${batchPredictionJobID}",
   "outputConfig": {
     "gcsDestination": {
       "outputUriPrefix": "gs://bpj-max-dep-${uniqueId}/output"
@@ -274,7 +271,7 @@ OK
 GRPC /google.cloud.aiplatform.v1.JobService/GetBatchPredictionJob
 
 {
-  "name": "projects/${projectId}/locations/us-central1/batchPredictionJobs/8871658410525851648"
+  "name": "projects/${projectId}/locations/us-central1/batchPredictionJobs/${batchPredictionJobID}"
 }
 
 OK
@@ -308,7 +305,7 @@ OK
   },
   "model": "projects/${projectNumber}/locations/us-central1/models/0",
   "modelVersionId": "1",
-  "name": "projects/${projectNumber}/locations/us-central1/batchPredictionJobs/8871658410525851648",
+  "name": "projects/${projectNumber}/locations/us-central1/batchPredictionJobs/${batchPredictionJobID}",
   "outputConfig": {
     "gcsDestination": {
       "outputUriPrefix": "gs://bpj-max-dep-${uniqueId}/output"
@@ -325,7 +322,7 @@ OK
 GRPC /google.cloud.aiplatform.v1.JobService/GetBatchPredictionJob
 
 {
-  "name": "projects/${projectId}/locations/us-central1/batchPredictionJobs/8871658410525851648"
+  "name": "projects/${projectId}/locations/us-central1/batchPredictionJobs/${batchPredictionJobID}"
 }
 
 OK
@@ -359,7 +356,7 @@ OK
   },
   "model": "projects/${projectNumber}/locations/us-central1/models/0",
   "modelVersionId": "1",
-  "name": "projects/${projectNumber}/locations/us-central1/batchPredictionJobs/8871658410525851648",
+  "name": "projects/${projectNumber}/locations/us-central1/batchPredictionJobs/${batchPredictionJobID}",
   "outputConfig": {
     "gcsDestination": {
       "outputUriPrefix": "gs://bpj-max-dep-${uniqueId}/output"
@@ -376,7 +373,7 @@ OK
 GRPC /google.cloud.aiplatform.v1.JobService/DeleteBatchPredictionJob
 
 {
-  "name": "projects/${projectId}/locations/us-central1/batchPredictionJobs/8871658410525851648"
+  "name": "projects/${projectId}/locations/us-central1/batchPredictionJobs/${batchPredictionJobID}"
 }
 
 OK
@@ -406,7 +403,6 @@ Content-Type: application/json; charset=UTF-8
 Server: UploadServer
 Vary: Origin
 Vary: X-Origin
-X-Goog-Gcs-Base-Ts: 1a1e3876681
 
 {
   "etag": "abcdef0123A=",
@@ -452,7 +448,6 @@ Content-Type: application/json; charset=UTF-8
 Server: UploadServer
 Vary: Origin
 Vary: X-Origin
-X-Goog-Gcs-Base-Ts: 1a1e38766ab
 
 {
   "kind": "storage#objects"
@@ -469,4 +464,3 @@ Pragma: no-cache
 Server: UploadServer
 Vary: Origin
 Vary: X-Origin
-X-Goog-Gcs-Base-Ts: 1a1e38767f1
