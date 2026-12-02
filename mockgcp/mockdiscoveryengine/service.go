@@ -84,6 +84,7 @@ func (s *MockService) Register(grpcServer *grpc.Server) {
 	pb.RegisterSiteSearchEngineServiceServer(grpcServer, &siteSearchEngineService{MockService: s})
 	pb.RegisterSchemaServiceServer(grpcServer, &schemaService{MockService: s})
 	pb.RegisterWidgetConfigServiceServer(grpcServer, &widgetConfigService{MockService: s})
+	pb.RegisterAclConfigServiceServer(grpcServer, &aclConfigService{MockService: s})
 }
 
 var locationRegex = regexp.MustCompile(`/locations/([^/]+)`)
@@ -150,6 +151,7 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 	mux.AddService(pb.NewSiteSearchEngineServiceClient(conn))
 	mux.AddService(pb.NewSchemaServiceClient(conn))
 	mux.AddService(pb.NewWidgetConfigServiceClient(conn))
+	mux.AddService(pb.NewAclConfigServiceClient(conn))
 	mux.AddOperationsPath("/v1/{prefix=**}/operations/{name}", conn)
 
 	return &hostLocationValidationHandler{handler: mux}, nil
