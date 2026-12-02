@@ -76,7 +76,11 @@
   - Successfully verified round-trip fuzzer with `FOCUS=LustreMirror go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers`.
   - Updated `pkg/controller/resourceconfig/static_config.go` with `generate_static_config.py`.
   - Eliminated all 6 missing field exceptions for `LustreMirror` in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
-  - Ran `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`: real GCP returned `400 Bad Request` with `FAILED_PRECONDITION: GCS Mirror is not allowlisted for this project.` indicating GCS Mirror is in a restricted preview requiring project allowlisting. Following repo standard for allowlist-gated services (e.g. `FinancialServicesDataset`), omitted failed HTTP error log from the PR.
+  - Ran `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`: successfully recorded both minimal and maximal fixtures against an allowlisted GCP project in `us-east4-b`.
+  - Encountered a "proto resolution error" (`unable to resolve "type.googleapis.com/google.cloud.lustre.v1alpha.Mirror"`) in LRO `Wait` calls during `Create`, `Update`, and `Delete` operations on real GCP.
+  - Implemented a workaround in `pkg/controller/direct/lustre/lustremirror_controller.go` by falling back to a `GetMirror` call when `Wait` fails with a proto resolution error, ensuring `ObservedState` is correctly populated from the latest state.
+  - Added `IAMPolicyMember` to `dependencies.yaml` for both fixtures to grant the Lustre service agent (`service-${projectNumber}@gcp-sa-lustre.iam.gserviceaccount.com`) `roles/storage.admin` on the source/destination GCS bucket, as required by Managed Lustre GCS Mirror.
+  - All 7 automated validation checks (V1-V7) passed on both fixtures with authentic HTTP logs and reports.
 
 
 ## Resource: LustreDirectoryPolicy
