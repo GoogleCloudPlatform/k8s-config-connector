@@ -20,6 +20,7 @@
 // krm.group: retail.cnrm.cloud.google.com
 // krm.version: v1alpha1
 // proto.service: google.cloud.retail.v2
+// proto.service: google.type
 
 package retail
 
@@ -27,8 +28,55 @@ import (
 	pb "cloud.google.com/go/retail/apiv2/retailpb"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/retail/v1alpha1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
+	datepb "google.golang.org/genproto/googleapis/type/date"
 )
 
+func BigQuerySourceObservedState_FromProto(mapCtx *direct.MapContext, in *pb.BigQuerySource) *krm.BigQuerySourceObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.BigQuerySourceObservedState{}
+	out.PartitionDate = Date_FromProto(mapCtx, in.GetPartitionDate())
+	out.ProjectID = direct.LazyPtr(in.GetProjectId())
+	out.DatasetID = direct.LazyPtr(in.GetDatasetId())
+	out.TableID = direct.LazyPtr(in.GetTableId())
+	out.GCSStagingDir = direct.LazyPtr(in.GetGcsStagingDir())
+	out.DataSchema = direct.LazyPtr(in.GetDataSchema())
+	return out
+}
+func BigQuerySourceObservedState_ToProto(mapCtx *direct.MapContext, in *krm.BigQuerySourceObservedState) *pb.BigQuerySource {
+	if in == nil {
+		return nil
+	}
+	out := &pb.BigQuerySource{}
+	if oneof := Date_ToProto(mapCtx, in.PartitionDate); oneof != nil {
+		out.Partition = &pb.BigQuerySource_PartitionDate{PartitionDate: oneof}
+	}
+	out.ProjectId = direct.ValueOf(in.ProjectID)
+	out.DatasetId = direct.ValueOf(in.DatasetID)
+	out.TableId = direct.ValueOf(in.TableID)
+	out.GcsStagingDir = direct.ValueOf(in.GCSStagingDir)
+	out.DataSchema = direct.ValueOf(in.DataSchema)
+	return out
+}
+func CompletionDataInputConfigObservedState_FromProto(mapCtx *direct.MapContext, in *pb.CompletionDataInputConfig) *krm.CompletionDataInputConfigObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.CompletionDataInputConfigObservedState{}
+	out.BigQuerySource = BigQuerySourceObservedState_FromProto(mapCtx, in.GetBigQuerySource())
+	return out
+}
+func CompletionDataInputConfigObservedState_ToProto(mapCtx *direct.MapContext, in *krm.CompletionDataInputConfigObservedState) *pb.CompletionDataInputConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.CompletionDataInputConfig{}
+	if oneof := BigQuerySourceObservedState_ToProto(mapCtx, in.BigQuerySource); oneof != nil {
+		out.Source = &pb.CompletionDataInputConfig_BigQuerySource{BigQuerySource: oneof}
+	}
+	return out
+}
 func Condition_FromProto(mapCtx *direct.MapContext, in *pb.Condition) *krm.Condition {
 	if in == nil {
 		return nil
@@ -83,6 +131,26 @@ func Condition_TimeRange_ToProto(mapCtx *direct.MapContext, in *krm.Condition_Ti
 	out := &pb.Condition_TimeRange{}
 	out.StartTime = direct.StringTimestamp_ToProto(mapCtx, in.StartTime)
 	out.EndTime = direct.StringTimestamp_ToProto(mapCtx, in.EndTime)
+	return out
+}
+func Date_FromProto(mapCtx *direct.MapContext, in *datepb.Date) *krm.Date {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Date{}
+	out.Year = direct.LazyPtr(in.GetYear())
+	out.Month = direct.LazyPtr(in.GetMonth())
+	out.Day = direct.LazyPtr(in.GetDay())
+	return out
+}
+func Date_ToProto(mapCtx *direct.MapContext, in *krm.Date) *datepb.Date {
+	if in == nil {
+		return nil
+	}
+	out := &datepb.Date{}
+	out.Year = direct.ValueOf(in.Year)
+	out.Month = direct.ValueOf(in.Month)
+	out.Day = direct.ValueOf(in.Day)
 	return out
 }
 func Model_FrequentlyBoughtTogetherFeaturesConfig_FromProto(mapCtx *direct.MapContext, in *pb.Model_FrequentlyBoughtTogetherFeaturesConfig) *krm.Model_FrequentlyBoughtTogetherFeaturesConfig {
@@ -171,6 +239,58 @@ func RetailCatalogSpec_ToProto(mapCtx *direct.MapContext, in *krm.RetailCatalogS
 	// MISSING: Name
 	out.DisplayName = direct.ValueOf(in.DisplayName)
 	out.ProductLevelConfig = ProductLevelConfig_ToProto(mapCtx, in.ProductLevelConfig)
+	return out
+}
+func RetailCompletionConfigObservedState_FromProto(mapCtx *direct.MapContext, in *pb.CompletionConfig) *krm.RetailCompletionConfigObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.RetailCompletionConfigObservedState{}
+	// MISSING: Name
+	out.SuggestionsInputConfig = CompletionDataInputConfigObservedState_FromProto(mapCtx, in.GetSuggestionsInputConfig())
+	out.LastSuggestionsImportOperation = direct.LazyPtr(in.GetLastSuggestionsImportOperation())
+	out.DenylistInputConfig = CompletionDataInputConfigObservedState_FromProto(mapCtx, in.GetDenylistInputConfig())
+	out.LastDenylistImportOperation = direct.LazyPtr(in.GetLastDenylistImportOperation())
+	out.AllowlistInputConfig = CompletionDataInputConfigObservedState_FromProto(mapCtx, in.GetAllowlistInputConfig())
+	out.LastAllowlistImportOperation = direct.LazyPtr(in.GetLastAllowlistImportOperation())
+	return out
+}
+func RetailCompletionConfigObservedState_ToProto(mapCtx *direct.MapContext, in *krm.RetailCompletionConfigObservedState) *pb.CompletionConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.CompletionConfig{}
+	// MISSING: Name
+	out.SuggestionsInputConfig = CompletionDataInputConfigObservedState_ToProto(mapCtx, in.SuggestionsInputConfig)
+	out.LastSuggestionsImportOperation = direct.ValueOf(in.LastSuggestionsImportOperation)
+	out.DenylistInputConfig = CompletionDataInputConfigObservedState_ToProto(mapCtx, in.DenylistInputConfig)
+	out.LastDenylistImportOperation = direct.ValueOf(in.LastDenylistImportOperation)
+	out.AllowlistInputConfig = CompletionDataInputConfigObservedState_ToProto(mapCtx, in.AllowlistInputConfig)
+	out.LastAllowlistImportOperation = direct.ValueOf(in.LastAllowlistImportOperation)
+	return out
+}
+func RetailCompletionConfigSpec_FromProto(mapCtx *direct.MapContext, in *pb.CompletionConfig) *krm.RetailCompletionConfigSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.RetailCompletionConfigSpec{}
+	// MISSING: Name
+	out.MatchingOrder = direct.LazyPtr(in.GetMatchingOrder())
+	out.MaxSuggestions = direct.LazyPtr(in.GetMaxSuggestions())
+	out.MinPrefixLength = direct.LazyPtr(in.GetMinPrefixLength())
+	out.AutoLearning = direct.LazyPtr(in.GetAutoLearning())
+	return out
+}
+func RetailCompletionConfigSpec_ToProto(mapCtx *direct.MapContext, in *krm.RetailCompletionConfigSpec) *pb.CompletionConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.CompletionConfig{}
+	// MISSING: Name
+	out.MatchingOrder = direct.ValueOf(in.MatchingOrder)
+	out.MaxSuggestions = direct.ValueOf(in.MaxSuggestions)
+	out.MinPrefixLength = direct.ValueOf(in.MinPrefixLength)
+	out.AutoLearning = direct.ValueOf(in.AutoLearning)
 	return out
 }
 func RetailControlObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Control) *krm.RetailControlObservedState {
