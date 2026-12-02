@@ -28,7 +28,9 @@ import (
 	pb "cloud.google.com/go/discoveryengine/apiv1/discoveryenginepb"
 	discoveryenginepb "cloud.google.com/go/discoveryengine/apiv1beta/discoveryenginepb"
 	krmdiscoveryenginev1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/discoveryengine/v1alpha1"
+	krmdlpv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/dlp/v1alpha1"
 	krmkmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
+	krmmodelarmorv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/modelarmor/v1alpha1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 )
 
@@ -634,6 +636,112 @@ func AssistantGroundedContent_v1alpha1_ToProto(mapCtx *direct.MapContext, in *kr
 	// MISSING: CitationMetadata
 	return out
 }
+func Assistant_CustomerPolicy_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Assistant_CustomerPolicy) *krmdiscoveryenginev1alpha1.Assistant_CustomerPolicy {
+	if in == nil {
+		return nil
+	}
+	out := &krmdiscoveryenginev1alpha1.Assistant_CustomerPolicy{}
+	out.BannedPhrases = direct.Slice_FromProto(mapCtx, in.BannedPhrases, Assistant_CustomerPolicy_BannedPhrase_v1alpha1_FromProto)
+	out.ModelArmorConfig = Assistant_CustomerPolicy_ModelArmorConfig_v1alpha1_FromProto(mapCtx, in.GetModelArmorConfig())
+	out.DataProtectionPolicy = DataProtectionPolicy_v1alpha1_FromProto(mapCtx, in.GetDataProtectionPolicy())
+	return out
+}
+func Assistant_CustomerPolicy_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdiscoveryenginev1alpha1.Assistant_CustomerPolicy) *pb.Assistant_CustomerPolicy {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Assistant_CustomerPolicy{}
+	out.BannedPhrases = direct.Slice_ToProto(mapCtx, in.BannedPhrases, Assistant_CustomerPolicy_BannedPhrase_v1alpha1_ToProto)
+	out.ModelArmorConfig = Assistant_CustomerPolicy_ModelArmorConfig_v1alpha1_ToProto(mapCtx, in.ModelArmorConfig)
+	out.DataProtectionPolicy = DataProtectionPolicy_v1alpha1_ToProto(mapCtx, in.DataProtectionPolicy)
+	return out
+}
+func Assistant_CustomerPolicy_BannedPhrase_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Assistant_CustomerPolicy_BannedPhrase) *krmdiscoveryenginev1alpha1.Assistant_CustomerPolicy_BannedPhrase {
+	if in == nil {
+		return nil
+	}
+	out := &krmdiscoveryenginev1alpha1.Assistant_CustomerPolicy_BannedPhrase{}
+	out.Phrase = direct.LazyPtr(in.GetPhrase())
+	out.MatchType = direct.Enum_FromProto(mapCtx, in.GetMatchType())
+	out.IgnoreDiacritics = direct.LazyPtr(in.GetIgnoreDiacritics())
+	return out
+}
+func Assistant_CustomerPolicy_BannedPhrase_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdiscoveryenginev1alpha1.Assistant_CustomerPolicy_BannedPhrase) *pb.Assistant_CustomerPolicy_BannedPhrase {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Assistant_CustomerPolicy_BannedPhrase{}
+	out.Phrase = direct.ValueOf(in.Phrase)
+	out.MatchType = direct.Enum_ToProto[pb.Assistant_CustomerPolicy_BannedPhrase_BannedPhraseMatchType](mapCtx, in.MatchType)
+	out.IgnoreDiacritics = direct.ValueOf(in.IgnoreDiacritics)
+	return out
+}
+func Assistant_CustomerPolicy_ModelArmorConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Assistant_CustomerPolicy_ModelArmorConfig) *krmdiscoveryenginev1alpha1.Assistant_CustomerPolicy_ModelArmorConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krmdiscoveryenginev1alpha1.Assistant_CustomerPolicy_ModelArmorConfig{}
+	if in.GetUserPromptTemplate() != "" {
+		out.UserPromptTemplateRef = &krmmodelarmorv1alpha1.ModelArmorTemplateRef{External: in.GetUserPromptTemplate()}
+	}
+	if in.GetResponseTemplate() != "" {
+		out.ResponseTemplateRef = &krmmodelarmorv1alpha1.ModelArmorTemplateRef{External: in.GetResponseTemplate()}
+	}
+	out.FailureMode = direct.Enum_FromProto(mapCtx, in.GetFailureMode())
+	return out
+}
+func Assistant_CustomerPolicy_ModelArmorConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdiscoveryenginev1alpha1.Assistant_CustomerPolicy_ModelArmorConfig) *pb.Assistant_CustomerPolicy_ModelArmorConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Assistant_CustomerPolicy_ModelArmorConfig{}
+	if in.UserPromptTemplateRef != nil {
+		out.UserPromptTemplate = in.UserPromptTemplateRef.External
+	}
+	if in.ResponseTemplateRef != nil {
+		out.ResponseTemplate = in.ResponseTemplateRef.External
+	}
+	out.FailureMode = direct.Enum_ToProto[pb.Assistant_CustomerPolicy_ModelArmorConfig_FailureMode](mapCtx, in.FailureMode)
+	return out
+}
+func Assistant_GenerationConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Assistant_GenerationConfig) *krmdiscoveryenginev1alpha1.Assistant_GenerationConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krmdiscoveryenginev1alpha1.Assistant_GenerationConfig{}
+	out.DefaultModelID = direct.LazyPtr(in.GetDefaultModelId())
+	out.AllowedModelIDs = in.AllowedModelIds
+	out.SystemInstruction = Assistant_GenerationConfig_SystemInstruction_v1alpha1_FromProto(mapCtx, in.GetSystemInstruction())
+	out.DefaultLanguage = direct.LazyPtr(in.GetDefaultLanguage())
+	return out
+}
+func Assistant_GenerationConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdiscoveryenginev1alpha1.Assistant_GenerationConfig) *pb.Assistant_GenerationConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Assistant_GenerationConfig{}
+	out.DefaultModelId = direct.ValueOf(in.DefaultModelID)
+	out.AllowedModelIds = in.AllowedModelIDs
+	out.SystemInstruction = Assistant_GenerationConfig_SystemInstruction_v1alpha1_ToProto(mapCtx, in.SystemInstruction)
+	out.DefaultLanguage = direct.ValueOf(in.DefaultLanguage)
+	return out
+}
+func Assistant_GenerationConfig_SystemInstruction_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Assistant_GenerationConfig_SystemInstruction) *krmdiscoveryenginev1alpha1.Assistant_GenerationConfig_SystemInstruction {
+	if in == nil {
+		return nil
+	}
+	out := &krmdiscoveryenginev1alpha1.Assistant_GenerationConfig_SystemInstruction{}
+	out.AdditionalSystemInstruction = direct.LazyPtr(in.GetAdditionalSystemInstruction())
+	return out
+}
+func Assistant_GenerationConfig_SystemInstruction_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdiscoveryenginev1alpha1.Assistant_GenerationConfig_SystemInstruction) *pb.Assistant_GenerationConfig_SystemInstruction {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Assistant_GenerationConfig_SystemInstruction{}
+	out.AdditionalSystemInstruction = direct.ValueOf(in.AdditionalSystemInstruction)
+	return out
+}
 func CmekConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.CmekConfig) *krmdiscoveryenginev1alpha1.CmekConfig {
 	if in == nil {
 		return nil
@@ -916,6 +1024,42 @@ func ConversationMessage_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdisc
 	// MISSING: CreateTime
 	return out
 }
+func DataProtectionPolicy_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DataProtectionPolicy) *krmdiscoveryenginev1alpha1.DataProtectionPolicy {
+	if in == nil {
+		return nil
+	}
+	out := &krmdiscoveryenginev1alpha1.DataProtectionPolicy{}
+	out.SensitiveDataProtectionPolicy = DataProtectionPolicy_SensitiveDataProtectionPolicy_v1alpha1_FromProto(mapCtx, in.GetSensitiveDataProtectionPolicy())
+	return out
+}
+func DataProtectionPolicy_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdiscoveryenginev1alpha1.DataProtectionPolicy) *pb.DataProtectionPolicy {
+	if in == nil {
+		return nil
+	}
+	out := &pb.DataProtectionPolicy{}
+	out.SensitiveDataProtectionPolicy = DataProtectionPolicy_SensitiveDataProtectionPolicy_v1alpha1_ToProto(mapCtx, in.SensitiveDataProtectionPolicy)
+	return out
+}
+func DataProtectionPolicy_SensitiveDataProtectionPolicy_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DataProtectionPolicy_SensitiveDataProtectionPolicy) *krmdiscoveryenginev1alpha1.DataProtectionPolicy_SensitiveDataProtectionPolicy {
+	if in == nil {
+		return nil
+	}
+	out := &krmdiscoveryenginev1alpha1.DataProtectionPolicy_SensitiveDataProtectionPolicy{}
+	if in.GetPolicy() != "" {
+		out.PolicyRef = &krmdlpv1alpha1.DLPContentPolicyRef{External: in.GetPolicy()}
+	}
+	return out
+}
+func DataProtectionPolicy_SensitiveDataProtectionPolicy_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdiscoveryenginev1alpha1.DataProtectionPolicy_SensitiveDataProtectionPolicy) *pb.DataProtectionPolicy_SensitiveDataProtectionPolicy {
+	if in == nil {
+		return nil
+	}
+	out := &pb.DataProtectionPolicy_SensitiveDataProtectionPolicy{}
+	if in.PolicyRef != nil {
+		out.Policy = in.PolicyRef.External
+	}
+	return out
+}
 func DataStore_BillingEstimation_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DataStore_BillingEstimation) *krmdiscoveryenginev1alpha1.DataStore_BillingEstimation {
 	if in == nil {
 		return nil
@@ -966,6 +1110,9 @@ func DiscoveryEngineAssistantObservedState_v1alpha1_FromProto(mapCtx *direct.Map
 	}
 	out := &krmdiscoveryenginev1alpha1.DiscoveryEngineAssistantObservedState{}
 	// MISSING: Name
+	// MISSING: EnabledTools
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
 	return out
 }
 func DiscoveryEngineAssistantObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdiscoveryenginev1alpha1.DiscoveryEngineAssistantObservedState) *pb.Assistant {
@@ -974,6 +1121,9 @@ func DiscoveryEngineAssistantObservedState_v1alpha1_ToProto(mapCtx *direct.MapCo
 	}
 	out := &pb.Assistant{}
 	// MISSING: Name
+	// MISSING: EnabledTools
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
 	return out
 }
 func DiscoveryEngineAssistantSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Assistant) *krmdiscoveryenginev1alpha1.DiscoveryEngineAssistantSpec {
@@ -982,6 +1132,13 @@ func DiscoveryEngineAssistantSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, 
 	}
 	out := &krmdiscoveryenginev1alpha1.DiscoveryEngineAssistantSpec{}
 	// MISSING: Name
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	out.Description = direct.LazyPtr(in.GetDescription())
+	out.GenerationConfig = Assistant_GenerationConfig_v1alpha1_FromProto(mapCtx, in.GetGenerationConfig())
+	out.WebGroundingType = direct.Enum_FromProto(mapCtx, in.GetWebGroundingType())
+	out.DefaultWebGroundingToggleOff = direct.LazyPtr(in.GetDefaultWebGroundingToggleOff())
+	// MISSING: EnabledTools
+	out.CustomerPolicy = Assistant_CustomerPolicy_v1alpha1_FromProto(mapCtx, in.GetCustomerPolicy())
 	return out
 }
 func DiscoveryEngineAssistantSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdiscoveryenginev1alpha1.DiscoveryEngineAssistantSpec) *pb.Assistant {
@@ -990,6 +1147,13 @@ func DiscoveryEngineAssistantSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in
 	}
 	out := &pb.Assistant{}
 	// MISSING: Name
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	out.Description = direct.ValueOf(in.Description)
+	out.GenerationConfig = Assistant_GenerationConfig_v1alpha1_ToProto(mapCtx, in.GenerationConfig)
+	out.WebGroundingType = direct.Enum_ToProto[pb.Assistant_WebGroundingType](mapCtx, in.WebGroundingType)
+	out.DefaultWebGroundingToggleOff = direct.ValueOf(in.DefaultWebGroundingToggleOff)
+	// MISSING: EnabledTools
+	out.CustomerPolicy = Assistant_CustomerPolicy_v1alpha1_ToProto(mapCtx, in.CustomerPolicy)
 	return out
 }
 func DiscoveryEngineCMEKConfigObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.CmekConfig) *krmdiscoveryenginev1alpha1.DiscoveryEngineCMEKConfigObservedState {
