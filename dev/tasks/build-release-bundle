@@ -262,7 +262,6 @@ BLOCKED_KINDS=(
     "VertexAIPersistentResource"
     "AIPlatformPipelineJob"
     "VertexAIRagCorpus"
-    "AIPlatformSchedule"
     "AIPlatformSpecialistPool"
     "VertexAITrainingPipeline"
     "VertexAITuningJob"

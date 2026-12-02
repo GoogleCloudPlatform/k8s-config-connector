@@ -7,7 +7,6 @@ Pragma: no-cache
 Server: UploadServer
 Vary: Origin
 Vary: X-Origin
-X-Goog-Gcs-Base-Ts: 1a18e703a2b
 
 {
   "error": {
@@ -56,7 +55,6 @@ Pragma: no-cache
 Server: UploadServer
 Vary: Origin
 Vary: X-Origin
-X-Goog-Gcs-Base-Ts: 1a18e703c6a
 
 {
   "etag": "abcdef0123A=",
@@ -102,7 +100,6 @@ Content-Type: application/json; charset=UTF-8
 Server: UploadServer
 Vary: Origin
 Vary: X-Origin
-X-Goog-Gcs-Base-Ts: 1a18e703ca1
 
 {
   "etag": "abcdef0123A=",
@@ -779,7 +776,6 @@ Content-Type: application/json; charset=UTF-8
 Server: UploadServer
 Vary: Origin
 Vary: X-Origin
-X-Goog-Gcs-Base-Ts: 1a18e705652
 
 {
   "etag": "abcdef0123A=",
@@ -825,7 +821,6 @@ Content-Type: application/json; charset=UTF-8
 Server: UploadServer
 Vary: Origin
 Vary: X-Origin
-X-Goog-Gcs-Base-Ts: 1a18e70567c
 
 {
   "kind": "storage#objects"
@@ -842,4 +837,3 @@ Pragma: no-cache
 Server: UploadServer
 Vary: Origin
 Vary: X-Origin
-X-Goog-Gcs-Base-Ts: 1a18e7057c6

@@ -354,6 +354,7 @@ func (x *Normalizer) Render(events test.LogEntries) string {
 	events.RemoveHTTPResponseHeader("Alt-Svc")
 	events.RemoveHTTPResponseHeader("Server-Timing")
 	events.RemoveHTTPResponseHeader("Expires")
+	events.RemoveHTTPResponseHeader("X-Goog-Gcs-Base-Ts")
 
 	got := events.FormatHTTP()
 	normalizers := []func(string) string{}

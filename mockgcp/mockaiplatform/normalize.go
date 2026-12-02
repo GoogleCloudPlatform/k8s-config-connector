@@ -43,6 +43,30 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 
 	if strings.Contains(event.URL(), "PipelineService") || strings.Contains(event.URL(), "pipelineJobs") || strings.Contains(event.URL(), "persistentResources") || strings.Contains(event.URL(), "ScheduleService") || strings.Contains(event.URL(), "MetadataService") || strings.Contains(event.URL(), "contexts") {
 		replacements.ReplaceStringValue("type.googleapis.com/google.cloud.aiplatform.v1beta1.DeleteOperationMetadata", "type.googleapis.com/google.cloud.aiplatform.v1.DeleteOperationMetadata")
+
+		previsitSchedule := func(val string) {
+			if strings.Contains(val, "/schedules/") {
+				tokens := strings.Split(val, "/")
+				for i := 0; i < len(tokens)-1; i++ {
+					if tokens[i] == "schedules" {
+						id := tokens[i+1]
+						if idx := strings.Index(id, "?"); idx != -1 {
+							id = id[:idx]
+						}
+						if isNumeric(id) {
+							replacements.ReplaceStringValue(id, "${scheduleID}")
+						}
+					}
+				}
+			}
+		}
+		previsitSchedule(event.URL())
+		event.VisitRequestStringValues(func(path string, value string) {
+			previsitSchedule(value)
+		})
+		event.VisitResponseStringValues(func(path string, value string) {
+			previsitSchedule(value)
+		})
 	}
 
 	if strings.Contains(event.URL(), "PipelineService") || strings.Contains(event.URL(), "pipelineJobs") {

@@ -1,7 +1,7 @@
 apiVersion: aiplatform.cnrm.cloud.google.com/v1alpha1
 kind: AIPlatformSchedule
 metadata:
-  name: "14143703553298638269"
+  name: ${scheduleID}
 spec:
   createPipelineJobRequest:
     parent: projects/${projectId}/locations/us-central1
@@ -45,5 +45,5 @@ spec:
   maxConcurrentRunCount: 2
   projectRef:
     name: ${projectNumber}
-  resourceID: "14143703553298638269"
+  resourceID: ${scheduleID}
   startTime: "1970-01-01T00:00:00Z"
