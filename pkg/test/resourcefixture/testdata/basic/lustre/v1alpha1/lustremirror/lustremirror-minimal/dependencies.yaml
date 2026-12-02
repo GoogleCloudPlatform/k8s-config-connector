@@ -34,6 +34,20 @@ spec:
   softDeletePolicy:
     retentionDurationSeconds: 604800
 ---
+apiVersion: iam.cnrm.cloud.google.com/v1beta1
+kind: IAMPolicyMember
+metadata:
+  annotations:
+    cnrm.cloud.google.com/reconcile-interval-in-seconds: "0"
+  name: lustremirror-min-iam-${uniqueId}
+spec:
+  member: serviceAccount:service-${projectNumber}@gcp-sa-lustre.iam.gserviceaccount.com
+  role: roles/storage.admin
+  resourceRef:
+    apiVersion: storage.cnrm.cloud.google.com/v1beta1
+    kind: StorageBucket
+    name: ${projectId}-lmin-${uniqueId}
+---
 apiVersion: lustre.cnrm.cloud.google.com/v1alpha1
 kind: LustreInstance
 metadata:

@@ -172,7 +172,13 @@ func (a *MirrorAdapter) Create(ctx context.Context, createOp *directbase.CreateO
 	}
 	created, err := op.Wait(ctx)
 	if err != nil {
-		return fmt.Errorf("Mirror %s waiting creation: %w", a.id, err)
+		if !isProtoResolutionError(err) {
+			return fmt.Errorf("Mirror %s waiting creation: %w", a.id, err)
+		}
+		created, err = a.gcpClient.GetMirror(ctx, &lustrepb.GetMirrorRequest{Name: a.id.String()})
+		if err != nil {
+			return fmt.Errorf("getting Mirror %s after creation: %w", a.id, err)
+		}
 	}
 	log.V(2).Info("successfully created Mirror", "name", a.id)
 
@@ -220,7 +226,13 @@ func (a *MirrorAdapter) Update(ctx context.Context, updateOp *directbase.UpdateO
 		}
 		updated, err = op.Wait(ctx)
 		if err != nil {
-			return fmt.Errorf("Mirror %s waiting update: %w", a.id, err)
+			if !isProtoResolutionError(err) {
+				return fmt.Errorf("Mirror %s waiting update: %w", a.id, err)
+			}
+			updated, err = a.gcpClient.GetMirror(ctx, &lustrepb.GetMirrorRequest{Name: a.id.String()})
+			if err != nil {
+				return fmt.Errorf("getting Mirror %s after update: %w", a.id, err)
+			}
 		}
 		log.V(2).Info("successfully updated Mirror", "name", a.id)
 	}
@@ -280,10 +292,18 @@ func (a *MirrorAdapter) Delete(ctx context.Context, deleteOp *directbase.DeleteO
 	log.V(2).Info("successfully deleted Mirror", "name", a.id)
 	err = op.Wait(ctx)
 	if err != nil {
-		if direct.IsNotFound(err) || strings.Contains(err.Error(), "missing \"value\" field") {
+		if direct.IsNotFound(err) || strings.Contains(err.Error(), "missing \"value\" field") || isProtoResolutionError(err) {
 			return true, nil
 		}
 		return false, fmt.Errorf("waiting delete Mirror %s: %w", a.id, err)
 	}
 	return true, nil
+}
+
+func isProtoResolutionError(err error) bool {
+	if err == nil {
+		return false
+	}
+	s := err.Error()
+	return strings.Contains(s, "unable to resolve") || strings.Contains(s, "v1main")
 }
