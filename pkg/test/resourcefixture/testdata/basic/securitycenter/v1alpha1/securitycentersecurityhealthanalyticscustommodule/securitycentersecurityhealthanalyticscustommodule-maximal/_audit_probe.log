@@ -1,0 +1,36 @@
+GET https://securitycenter.googleapis.com/v1/projects/${projectId}/securityHealthAnalyticsSettings/customModules/1061236012845705522?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "customConfig": {
+    "customOutput": {
+      "properties": [
+        {
+          "name": "bucket_name",
+          "valueExpression": {
+            "expression": "resource.name",
+            "title": "Updated Bucket Name"
+          }
+        }
+      ]
+    },
+    "description": "Updated custom module description",
+    "predicate": {
+      "expression": "has(resource.storageClass)"
+    },
+    "recommendation": "Updated recommendation steps",
+    "resourceSelector": {
+      "resourceTypes": [
+        "storage.googleapis.com/Bucket"
+      ]
+    },
+    "severity": 1
+  },
+  "displayName": "shacmmax${uniqueId}",
+  "enablementState": 2,
+  "name": "projects/${projectNumber}/securityHealthAnalyticsSettings/customModules/1061236012845705522",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}

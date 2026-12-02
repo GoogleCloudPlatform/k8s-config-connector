@@ -26,4 +26,14 @@
   2. Kept `enablementState: ENABLED` in `update.yaml` to avoid triggering the upstream API crash while exercising in-place updates for `displayName`, `description`, and `config` (`ips`, `metadata.severity`, `metadata.description`).
 - **Impact**: Documented real GCP API quirks for Security Center ETD custom modules.
 
+### [2026-12-02] SecuritycenterSecurityHealthAnalyticsCustomModule E2E Recording & API Quirks
+- **Context**: Implementing direct controller, E2E fixtures, and fuzzer in Greenfield Step 2.
+- **Problem**:
+  1. The v1 Security Center API (`securitycenter.googleapis.com/v1`) returns a `400 Bad Request` ("Request contains an invalid argument.") when creating a project-scoped custom module if `description` or `recommendation` fields are missing from `customConfig`, even though they are marked as optional in the protobuf definition.
+  2. Similar to ETD custom modules, the response JSON includes an undocumented output-only field `cloudProvider`, which causes `V7` protobuf schema verification failures in E2E tests.
+- **Solution**:
+  1. Updated E2E fixtures to always include non-empty `description` and `recommendation` in `customConfig`.
+  2. Added a normalizer in `mockgcp/mocksecuritycenter/normalize.go` to strip the `.cloudProvider` field from golden HTTP logs, ensuring they align with the current vendored protobuf schema.
+- **Impact**: Enables successful E2E recording and verification against real GCP for project-scoped SHA custom modules.
+
 

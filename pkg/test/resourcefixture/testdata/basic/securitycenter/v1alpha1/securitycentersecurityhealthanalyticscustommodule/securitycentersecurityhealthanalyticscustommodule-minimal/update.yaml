@@ -1,0 +1,18 @@
+apiVersion: securitycenter.cnrm.cloud.google.com/v1alpha1
+kind: SecuritycenterSecurityHealthAnalyticsCustomModule
+metadata:
+  name: scsha-min-${uniqueId}
+spec:
+  projectRef:
+    external: projects/${projectId}
+  displayName: "shacmmin${uniqueId}"
+  enablementState: DISABLED
+  customConfig:
+    predicate:
+      expression: "has(resource.storageClass)"
+    resourceSelector:
+      resourceTypes:
+        - storage.googleapis.com/Bucket
+    severity: MEDIUM
+    description: "Updated minimal description"
+    recommendation: "Minimal recommendation"

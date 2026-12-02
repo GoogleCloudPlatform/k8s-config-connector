@@ -540,8 +540,8 @@ func TestGoldenIdentitiesYamlFiles(t *testing.T) {
 				}
 			}
 
-			// Inject status.externalRef for SecuritycenterEventThreatDetectionCustomModule to simulate a reconciled custom module in static unit tests.
-			if u.GetKind() == "SecuritycenterEventThreatDetectionCustomModule" && u.GroupVersionKind().Group == "securitycenter.cnrm.cloud.google.com" {
+			// Inject status.externalRef for SecuritycenterEventThreatDetectionCustomModule and SecuritycenterSecurityHealthAnalyticsCustomModule to simulate a reconciled custom module in static unit tests.
+			if (u.GetKind() == "SecuritycenterEventThreatDetectionCustomModule" || u.GetKind() == "SecuritycenterSecurityHealthAnalyticsCustomModule") && u.GroupVersionKind().Group == "securitycenter.cnrm.cloud.google.com" {
 				goldens, _ := filepath.Glob(filepath.Join(dir, "_generated_object_*.golden.yaml"))
 				for _, gPath := range goldens {
 					for _, gu := range parseFixtureYAML(t, gPath, gcpProject) {
