@@ -1144,6 +1144,7 @@ func TestCRDObjectTypes(t *testing.T) {
 		"aiplatformnotebookexecutionjobs.aiplatform.cnrm.cloud.google.com":              true, // GCP known pattern: Empty oneof option (spec.workbenchRuntime)
 		"aiplatformragcorpuses.aiplatform.cnrm.cloud.google.com":                        true, // GCP known pattern: Empty oneof option (spec.vectorDbConfig.ragManagedDb.knn)
 		"dlpcontentpolicies.dlp.cnrm.cloud.google.com":                                  true, // GCP known pattern: Empty oneof option (spec.rules[].conditions[].infoTypeCondition.anyInfoType)
+		"dlpjobs.dlp.cnrm.cloud.google.com":                                             true, // GCP known pattern: Empty oneof option (spec.inspectDetails.requestedOptions.jobConfig.actions[].jobNotificationEmails)
 		"cestools.ces.cnrm.cloud.google.com":                                            true, // GCP known pattern: Empty oneof option (spec.openAPITool.apiAuthentication.serviceAgentIDTokenAuthConfig)
 		"clouddeployrollouts.clouddeploy.cnrm.cloud.google.com":                         true, // GCP known pattern: Empty oneof option (status.observedState.phases[].childRolloutJobs.advanceRolloutJobs[].advanceChildRolloutJob)
 		"dialogflowcxtools.dialogflowcx.cnrm.cloud.google.com":                          true, // GCP known pattern: Empty oneof option (spec.dataStoreSpec.fallbackPrompt)
