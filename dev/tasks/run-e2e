@@ -107,6 +107,7 @@ if [[ "${E2E_GCP_TARGET}" == "real" ]]; then
   fi
   echo "Using GCP_PROJECT_ID: ${GCP_PROJECT_ID}"
   export GCP_PROJECT_ID
+  export GOOGLE_CLOUD_QUOTA_PROJECT="${GCP_PROJECT_ID}"
 
   parent_type=$(gcloud projects describe ${GCP_PROJECT_ID} --format='value(parent.type)')
   if [[ "${parent_type}" == "folder" ]]; then
