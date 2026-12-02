@@ -258,7 +258,6 @@ BLOCKED_KINDS=(
     "VertexAICachedContent"
     "VertexAIDeploymentResourcePool"
     "VertexAIExampleStore"
-    "VertexAIFeatureGroup"
     "VertexAIHyperparameterTuningJob"
     "VertexAIModelDeploymentMonitoringJob"
     "VertexAIPersistentResource"
