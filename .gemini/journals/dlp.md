@@ -86,3 +86,12 @@
   7. Verified 200-seed round-trip fuzzer test (`TestFocusedMappers`) and API conformance checks.
 - **Impact**: Fully implements the direct controller and authentic E2E fixtures for `DLPConnection`.
 
+### [2026-12-02] DLPJob Judgement Queue Triage and Type Finalization
+- **Context**: Triaging `apis/dlp/judgement_queue.yaml` and finalizing direct KRM types and identity for `DLPJob` under `apis/dlp/v1alpha1`.
+- **Findings & Actions**:
+  1. Parent & Location (`identity-root-unknown`): Inlined `*parent.ProjectAndLocationRef` in `DLPJobSpec`, replacing `ProjectRef`, providing `projectRef` and `location` for pattern `projects/{project}/locations/{location}/dlpJobs/{dlpJob}`.
+  2. Status Fields (`possible-status-field-in-spec`): Moved server-populated job execution output fields (`state`, `startTime`, `endTime`) from `DLPJobSpec` to `DLPJobObservedState`.
+  3. Resource References: Moved `Action_PublishToPubSub` to `dlpjob_types.go` and converted `Topic` to `TopicRef *pubsubv1beta1.PubSubTopicRef` (`json:"topicRef,omitempty"`). Triaged 36 `cryptoKeyName` entries as inline string fields in `KMSWrappedCryptoKey`, 35 `datasetID`/`projectID`/`tableID` entries as inline string fields in `BigQueryTable`, `jobTriggerName` as server-populated string output, and `cloudStorageOutput` as non-representable GCS URI string. Added `regexFileSet.bucketName` to `tests/apichecks/testdata/exceptions/refs_deferred.txt`.
+  4. Well-Known Proto Types: Deferred `well-known-proto-type` items (`inferred` on `deltaPresenceEstimationConfig`/`kMapEstimationConfig`) per standard team-policy guidelines.
+- **Impact**: Resolves all 89 judgement queue entries for `DLPJob`, finalizing direct KRM types, IdentityV2, and CRD schema.
+

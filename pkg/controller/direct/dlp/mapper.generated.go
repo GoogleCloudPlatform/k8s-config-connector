@@ -189,7 +189,9 @@ func Action_PublishToPubSub_FromProto(mapCtx *direct.MapContext, in *pb.Action_P
 		return nil
 	}
 	out := &krm.Action_PublishToPubSub{}
-	out.Topic = direct.LazyPtr(in.GetTopic())
+	if in.GetTopic() != "" {
+		out.TopicRef = &krmpubsubv1beta1.PubSubTopicRef{External: in.GetTopic()}
+	}
 	return out
 }
 func Action_PublishToPubSub_ToProto(mapCtx *direct.MapContext, in *krm.Action_PublishToPubSub) *pb.Action_PublishToPubSub {
@@ -197,7 +199,9 @@ func Action_PublishToPubSub_ToProto(mapCtx *direct.MapContext, in *krm.Action_Pu
 		return nil
 	}
 	out := &pb.Action_PublishToPubSub{}
-	out.Topic = direct.ValueOf(in.Topic)
+	if in.TopicRef != nil {
+		out.Topic = in.TopicRef.External
+	}
 	return out
 }
 func Action_PublishToStackdriver_FromProto(mapCtx *direct.MapContext, in *pb.Action_PublishToStackdriver) *krm.Action_PublishToStackdriver {
@@ -1772,8 +1776,11 @@ func DLPJobObservedState_FromProto(mapCtx *direct.MapContext, in *pb.DlpJob) *kr
 	}
 	out := &krm.DLPJobObservedState{}
 	// MISSING: Name
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
 	out.InspectDetails = InspectDataSourceDetailsObservedState_FromProto(mapCtx, in.GetInspectDetails())
 	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.StartTime = direct.StringTimestamp_FromProto(mapCtx, in.GetStartTime())
+	out.EndTime = direct.StringTimestamp_FromProto(mapCtx, in.GetEndTime())
 	out.ActionDetails = direct.Slice_FromProto(mapCtx, in.ActionDetails, ActionDetailsObservedState_FromProto)
 	return out
 }
@@ -1783,10 +1790,13 @@ func DLPJobObservedState_ToProto(mapCtx *direct.MapContext, in *krm.DLPJobObserv
 	}
 	out := &pb.DlpJob{}
 	// MISSING: Name
+	out.State = direct.Enum_ToProto[pb.DlpJob_JobState](mapCtx, in.State)
 	if oneof := InspectDataSourceDetailsObservedState_ToProto(mapCtx, in.InspectDetails); oneof != nil {
 		out.Details = &pb.DlpJob_InspectDetails{InspectDetails: oneof}
 	}
 	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.StartTime = direct.StringTimestamp_ToProto(mapCtx, in.StartTime)
+	out.EndTime = direct.StringTimestamp_ToProto(mapCtx, in.EndTime)
 	out.ActionDetails = direct.Slice_ToProto(mapCtx, in.ActionDetails, ActionDetailsObservedState_ToProto)
 	return out
 }
@@ -1797,11 +1807,8 @@ func DLPJobSpec_FromProto(mapCtx *direct.MapContext, in *pb.DlpJob) *krm.DLPJobS
 	out := &krm.DLPJobSpec{}
 	// MISSING: Name
 	out.Type = direct.Enum_FromProto(mapCtx, in.GetType())
-	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
 	out.RiskDetails = AnalyzeDataSourceRiskDetails_FromProto(mapCtx, in.GetRiskDetails())
 	out.InspectDetails = InspectDataSourceDetails_FromProto(mapCtx, in.GetInspectDetails())
-	out.StartTime = direct.StringTimestamp_FromProto(mapCtx, in.GetStartTime())
-	out.EndTime = direct.StringTimestamp_FromProto(mapCtx, in.GetEndTime())
 	out.LastModified = direct.StringTimestamp_FromProto(mapCtx, in.GetLastModified())
 	out.JobTriggerName = direct.LazyPtr(in.GetJobTriggerName())
 	out.Errors = direct.Slice_FromProto(mapCtx, in.Errors, Error_FromProto)
@@ -1815,15 +1822,12 @@ func DLPJobSpec_ToProto(mapCtx *direct.MapContext, in *krm.DLPJobSpec) *pb.DlpJo
 	out := &pb.DlpJob{}
 	// MISSING: Name
 	out.Type = direct.Enum_ToProto[pb.DlpJobType](mapCtx, in.Type)
-	out.State = direct.Enum_ToProto[pb.DlpJob_JobState](mapCtx, in.State)
 	if oneof := AnalyzeDataSourceRiskDetails_ToProto(mapCtx, in.RiskDetails); oneof != nil {
 		out.Details = &pb.DlpJob_RiskDetails{RiskDetails: oneof}
 	}
 	if oneof := InspectDataSourceDetails_ToProto(mapCtx, in.InspectDetails); oneof != nil {
 		out.Details = &pb.DlpJob_InspectDetails{InspectDetails: oneof}
 	}
-	out.StartTime = direct.StringTimestamp_ToProto(mapCtx, in.StartTime)
-	out.EndTime = direct.StringTimestamp_ToProto(mapCtx, in.EndTime)
 	out.LastModified = direct.StringTimestamp_ToProto(mapCtx, in.LastModified)
 	out.JobTriggerName = direct.ValueOf(in.JobTriggerName)
 	out.Errors = direct.Slice_ToProto(mapCtx, in.Errors, Error_ToProto)

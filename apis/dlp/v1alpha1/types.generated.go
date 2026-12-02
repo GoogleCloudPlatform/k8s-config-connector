@@ -164,6 +164,8 @@ type Action_PublishFindingsToCloudDataCatalog struct {
 type Action_PublishSummaryToCscc struct {
 }
 
+/* found existing non-generated go type "Action_PublishToPubSub", skipping
+
 // +kcc:proto=google.privacy.dlp.v2.Action.PublishToPubSub
 type Action_PublishToPubSub struct {
 	// Cloud Pub/Sub topic to send notifications to. The topic must have given
@@ -173,6 +175,7 @@ type Action_PublishToPubSub struct {
 	// +kcc:proto:field=google.privacy.dlp.v2.Action.PublishToPubSub.topic
 	Topic *string `json:"topic,omitempty"`
 }
+*/
 
 // +kcc:proto=google.privacy.dlp.v2.Action.PublishToStackdriver
 type Action_PublishToStackdriver struct {

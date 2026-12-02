@@ -20,7 +20,8 @@
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	parent "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/parent"
+	pubsubv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/pubsub/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -31,18 +32,13 @@ var DLPJobGVK = GroupVersion.WithKind("DLPJob")
 // +kcc:spec:proto=google.privacy.dlp.v2.DlpJob
 // +kcc:required-from-proto
 type DLPJobSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
+	*parent.ProjectAndLocationRef `json:",inline"`
 
 	// The DLPJob name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
 	// The type of job.
 	// +kcc:proto:field=google.privacy.dlp.v2.DlpJob.type
 	Type *string `json:"type,omitempty"`
-
-	// State of a job.
-	// +kcc:proto:field=google.privacy.dlp.v2.DlpJob.state
-	State *string `json:"state,omitempty"`
 
 	// Results from analyzing risk of a data source.
 	// +kcc:proto:field=google.privacy.dlp.v2.DlpJob.risk_details
@@ -51,14 +47,6 @@ type DLPJobSpec struct {
 	// Results from inspecting a data source.
 	// +kcc:proto:field=google.privacy.dlp.v2.DlpJob.inspect_details
 	InspectDetails *InspectDataSourceDetails `json:"inspectDetails,omitempty"`
-
-	// Time when the job started.
-	// +kcc:proto:field=google.privacy.dlp.v2.DlpJob.start_time
-	StartTime *string `json:"startTime,omitempty"`
-
-	// Time when the job finished.
-	// +kcc:proto:field=google.privacy.dlp.v2.DlpJob.end_time
-	EndTime *string `json:"endTime,omitempty"`
 
 	// Time when the job was last modified by the system.
 	// +kcc:proto:field=google.privacy.dlp.v2.DlpJob.last_modified
@@ -97,18 +85,39 @@ type DLPJobStatus struct {
 // DLPJobObservedState is the state of the DLPJob resource as most recently observed in GCP.
 // +kcc:observedstate:proto=google.privacy.dlp.v2.DlpJob
 type DLPJobObservedState struct {
+	// State of a job.
+	// +kcc:proto:field=google.privacy.dlp.v2.DlpJob.state
+	State *string `json:"state,omitempty"`
+
 	// Results from inspecting a data source.
 	// +kcc:proto:field=google.privacy.dlp.v2.DlpJob.inspect_details
 	InspectDetails *InspectDataSourceDetailsObservedState `json:"inspectDetails,omitempty"`
 
 	// Time when the job was created.
-	// +kcc:guess=placement reason=no-field-behavior-on-message
 	// +kcc:proto:field=google.privacy.dlp.v2.DlpJob.create_time
 	CreateTime *string `json:"createTime,omitempty"`
+
+	// Time when the job started.
+	// +kcc:proto:field=google.privacy.dlp.v2.DlpJob.start_time
+	StartTime *string `json:"startTime,omitempty"`
+
+	// Time when the job finished.
+	// +kcc:proto:field=google.privacy.dlp.v2.DlpJob.end_time
+	EndTime *string `json:"endTime,omitempty"`
 
 	// Events that should occur after the job has completed.
 	// +kcc:proto:field=google.privacy.dlp.v2.DlpJob.action_details
 	ActionDetails []ActionDetailsObservedState `json:"actionDetails,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.Action.PublishToPubSub
+type Action_PublishToPubSub struct {
+	// Cloud Pub/Sub topic to send notifications to. The topic must have given
+	//  publishing access rights to the DLP API service account executing
+	//  the long running DlpJob sending the notifications.
+	//  Format is projects/{project}/topics/{topic}.
+	// +kcc:proto:field=google.privacy.dlp.v2.Action.PublishToPubSub.topic
+	TopicRef *pubsubv1beta1.PubSubTopicRef `json:"topicRef,omitempty"`
 }
 
 // +genclient

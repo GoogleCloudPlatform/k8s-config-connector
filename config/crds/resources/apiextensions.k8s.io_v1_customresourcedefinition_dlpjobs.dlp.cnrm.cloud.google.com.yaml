@@ -16215,9 +16215,6 @@ spec:
                       type: object
                   type: object
                 type: array
-              endTime:
-                description: Time when the job finished.
-                type: string
               errors:
                 description: A stream of errors encountered running the job.
                 items:
@@ -16426,13 +16423,40 @@ spec:
                                   description: Publish a notification to a Pub/Sub
                                     topic.
                                   properties:
-                                    topic:
+                                    topicRef:
                                       description: Cloud Pub/Sub topic to send notifications
                                         to. The topic must have given publishing access
                                         rights to the DLP API service account executing
                                         the long running DlpJob sending the notifications.
                                         Format is projects/{project}/topics/{topic}.
-                                      type: string
+                                      oneOf:
+                                      - not:
+                                          required:
+                                          - external
+                                        required:
+                                        - name
+                                      - not:
+                                          anyOf:
+                                          - required:
+                                            - name
+                                          - required:
+                                            - namespace
+                                        required:
+                                        - external
+                                      properties:
+                                        external:
+                                          description: A reference to an externally
+                                            managed PubSubTopic resource. Should be
+                                            in the format "projects/{{projectID}}/topics/{{topicID}}".
+                                          type: string
+                                        name:
+                                          description: The name of a PubSubTopic resource.
+                                          type: string
+                                        namespace:
+                                          description: The namespace of a PubSubTopic
+                                            resource.
+                                          type: string
+                                      type: object
                                   type: object
                                 publishFindingsToCloudDataCatalog:
                                   description: Publish findings to Cloud Datahub.
@@ -18485,8 +18509,14 @@ spec:
               lastModified:
                 description: Time when the job was last modified by the system.
                 type: string
+              location:
+                description: The location that this resource belongs to.
+                type: string
+                x-kubernetes-validations:
+                - message: Location is immutable.
+                  rule: self == oldSelf
               projectRef:
-                description: The project that this resource belongs to.
+                description: The Project that this resource belongs to.
                 oneOf:
                 - not:
                     required:
@@ -19642,13 +19672,40 @@ spec:
                                   description: Publish a notification to a Pub/Sub
                                     topic.
                                   properties:
-                                    topic:
+                                    topicRef:
                                       description: Cloud Pub/Sub topic to send notifications
                                         to. The topic must have given publishing access
                                         rights to the DLP API service account executing
                                         the long running DlpJob sending the notifications.
                                         Format is projects/{project}/topics/{topic}.
-                                      type: string
+                                      oneOf:
+                                      - not:
+                                          required:
+                                          - external
+                                        required:
+                                        - name
+                                      - not:
+                                          anyOf:
+                                          - required:
+                                            - name
+                                          - required:
+                                            - namespace
+                                        required:
+                                        - external
+                                      properties:
+                                        external:
+                                          description: A reference to an externally
+                                            managed PubSubTopic resource. Should be
+                                            in the format "projects/{{projectID}}/topics/{{topicID}}".
+                                          type: string
+                                        name:
+                                          description: The name of a PubSubTopic resource.
+                                          type: string
+                                        namespace:
+                                          description: The namespace of a PubSubTopic
+                                            resource.
+                                          type: string
+                                      type: object
                                   type: object
                                 publishFindingsToCloudDataCatalog:
                                   description: Publish findings to Cloud Datahub.
@@ -20463,16 +20520,11 @@ spec:
                         type: string
                     type: object
                 type: object
-              startTime:
-                description: Time when the job started.
-                type: string
-              state:
-                description: State of a job.
-                type: string
               type:
                 description: The type of job.
                 type: string
             required:
+            - location
             - projectRef
             type: object
           status:
@@ -20603,6 +20655,9 @@ spec:
                   createTime:
                     description: Time when the job was created.
                     type: string
+                  endTime:
+                    description: Time when the job finished.
+                    type: string
                   inspectDetails:
                     description: Results from inspecting a data source.
                     properties:
@@ -20632,6 +20687,12 @@ spec:
                             type: object
                         type: object
                     type: object
+                  startTime:
+                    description: Time when the job started.
+                    type: string
+                  state:
+                    description: State of a job.
+                    type: string
                 type: object
             type: object
         required:

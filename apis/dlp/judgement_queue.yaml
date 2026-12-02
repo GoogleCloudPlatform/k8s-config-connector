@@ -132,494 +132,672 @@ entries:
     group: dlp.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: triaged references, location/parent, and observedState fields
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     reason: identity-root-unknown
     detail: pattern "projects/{project}/locations/{location}/dlpJobs/{dlpJob}" contains ancestor segment(s) locations/{location} with no matching reference or field on DLPJobSpec
-    status: open
+    status: resolved
+    resolution: edited
+    note: replaced ProjectRef with inlined *parent.ProjectAndLocationRef
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.actionDetails[].deidentifyDetails.requestedOptions.snapshotDeidentifyTemplate.deidentifyConfig.infoTypeTransformations.transformations[].primitiveTransformation.cryptoDeterministicConfig.cryptoKey.kmsWrapped.cryptoKeyName
     reason: possible-reference-by-description-loose
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string in KMSWrappedCryptoKey struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.actionDetails[].deidentifyDetails.requestedOptions.snapshotDeidentifyTemplate.deidentifyConfig.infoTypeTransformations.transformations[].primitiveTransformation.cryptoHashConfig.cryptoKey.kmsWrapped.cryptoKeyName
     reason: possible-reference-by-description-loose
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string in KMSWrappedCryptoKey struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.actionDetails[].deidentifyDetails.requestedOptions.snapshotDeidentifyTemplate.deidentifyConfig.infoTypeTransformations.transformations[].primitiveTransformation.cryptoReplaceFfxFpeConfig.cryptoKey.kmsWrapped.cryptoKeyName
     reason: possible-reference-by-description-loose
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string in KMSWrappedCryptoKey struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.actionDetails[].deidentifyDetails.requestedOptions.snapshotDeidentifyTemplate.deidentifyConfig.infoTypeTransformations.transformations[].primitiveTransformation.dateShiftConfig.cryptoKey.kmsWrapped.cryptoKeyName
     reason: possible-reference-by-description-loose
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string in KMSWrappedCryptoKey struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.actionDetails[].deidentifyDetails.requestedOptions.snapshotDeidentifyTemplate.deidentifyConfig.recordTransformations.fieldTransformations[].infoTypeTransformations.transformations[].primitiveTransformation.cryptoDeterministicConfig.cryptoKey.kmsWrapped.cryptoKeyName
     reason: possible-reference-by-description-loose
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string in KMSWrappedCryptoKey struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.actionDetails[].deidentifyDetails.requestedOptions.snapshotDeidentifyTemplate.deidentifyConfig.recordTransformations.fieldTransformations[].infoTypeTransformations.transformations[].primitiveTransformation.cryptoHashConfig.cryptoKey.kmsWrapped.cryptoKeyName
     reason: possible-reference-by-description-loose
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string in KMSWrappedCryptoKey struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.actionDetails[].deidentifyDetails.requestedOptions.snapshotDeidentifyTemplate.deidentifyConfig.recordTransformations.fieldTransformations[].infoTypeTransformations.transformations[].primitiveTransformation.cryptoReplaceFfxFpeConfig.cryptoKey.kmsWrapped.cryptoKeyName
     reason: possible-reference-by-description-loose
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string in KMSWrappedCryptoKey struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.actionDetails[].deidentifyDetails.requestedOptions.snapshotDeidentifyTemplate.deidentifyConfig.recordTransformations.fieldTransformations[].infoTypeTransformations.transformations[].primitiveTransformation.dateShiftConfig.cryptoKey.kmsWrapped.cryptoKeyName
     reason: possible-reference-by-description-loose
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string in KMSWrappedCryptoKey struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.actionDetails[].deidentifyDetails.requestedOptions.snapshotDeidentifyTemplate.deidentifyConfig.recordTransformations.fieldTransformations[].primitiveTransformation.cryptoDeterministicConfig.cryptoKey.kmsWrapped.cryptoKeyName
     reason: possible-reference-by-description-loose
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string in KMSWrappedCryptoKey struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.actionDetails[].deidentifyDetails.requestedOptions.snapshotDeidentifyTemplate.deidentifyConfig.recordTransformations.fieldTransformations[].primitiveTransformation.cryptoHashConfig.cryptoKey.kmsWrapped.cryptoKeyName
     reason: possible-reference-by-description-loose
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string in KMSWrappedCryptoKey struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.actionDetails[].deidentifyDetails.requestedOptions.snapshotDeidentifyTemplate.deidentifyConfig.recordTransformations.fieldTransformations[].primitiveTransformation.cryptoReplaceFfxFpeConfig.cryptoKey.kmsWrapped.cryptoKeyName
     reason: possible-reference-by-description-loose
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string in KMSWrappedCryptoKey struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.actionDetails[].deidentifyDetails.requestedOptions.snapshotDeidentifyTemplate.deidentifyConfig.recordTransformations.fieldTransformations[].primitiveTransformation.dateShiftConfig.cryptoKey.kmsWrapped.cryptoKeyName
     reason: possible-reference-by-description-loose
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string in KMSWrappedCryptoKey struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.actionDetails[].deidentifyDetails.requestedOptions.snapshotImageRedactTemplate.deidentifyConfig.infoTypeTransformations.transformations[].primitiveTransformation.cryptoDeterministicConfig.cryptoKey.kmsWrapped.cryptoKeyName
     reason: possible-reference-by-description-loose
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string in KMSWrappedCryptoKey struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.actionDetails[].deidentifyDetails.requestedOptions.snapshotImageRedactTemplate.deidentifyConfig.infoTypeTransformations.transformations[].primitiveTransformation.cryptoHashConfig.cryptoKey.kmsWrapped.cryptoKeyName
     reason: possible-reference-by-description-loose
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string in KMSWrappedCryptoKey struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.actionDetails[].deidentifyDetails.requestedOptions.snapshotImageRedactTemplate.deidentifyConfig.infoTypeTransformations.transformations[].primitiveTransformation.cryptoReplaceFfxFpeConfig.cryptoKey.kmsWrapped.cryptoKeyName
     reason: possible-reference-by-description-loose
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string in KMSWrappedCryptoKey struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.actionDetails[].deidentifyDetails.requestedOptions.snapshotImageRedactTemplate.deidentifyConfig.infoTypeTransformations.transformations[].primitiveTransformation.dateShiftConfig.cryptoKey.kmsWrapped.cryptoKeyName
     reason: possible-reference-by-description-loose
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string in KMSWrappedCryptoKey struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.actionDetails[].deidentifyDetails.requestedOptions.snapshotImageRedactTemplate.deidentifyConfig.recordTransformations.fieldTransformations[].infoTypeTransformations.transformations[].primitiveTransformation.cryptoDeterministicConfig.cryptoKey.kmsWrapped.cryptoKeyName
     reason: possible-reference-by-description-loose
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string in KMSWrappedCryptoKey struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.actionDetails[].deidentifyDetails.requestedOptions.snapshotImageRedactTemplate.deidentifyConfig.recordTransformations.fieldTransformations[].infoTypeTransformations.transformations[].primitiveTransformation.cryptoHashConfig.cryptoKey.kmsWrapped.cryptoKeyName
     reason: possible-reference-by-description-loose
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string in KMSWrappedCryptoKey struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.actionDetails[].deidentifyDetails.requestedOptions.snapshotImageRedactTemplate.deidentifyConfig.recordTransformations.fieldTransformations[].infoTypeTransformations.transformations[].primitiveTransformation.cryptoReplaceFfxFpeConfig.cryptoKey.kmsWrapped.cryptoKeyName
     reason: possible-reference-by-description-loose
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string in KMSWrappedCryptoKey struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.actionDetails[].deidentifyDetails.requestedOptions.snapshotImageRedactTemplate.deidentifyConfig.recordTransformations.fieldTransformations[].infoTypeTransformations.transformations[].primitiveTransformation.dateShiftConfig.cryptoKey.kmsWrapped.cryptoKeyName
     reason: possible-reference-by-description-loose
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string in KMSWrappedCryptoKey struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.actionDetails[].deidentifyDetails.requestedOptions.snapshotImageRedactTemplate.deidentifyConfig.recordTransformations.fieldTransformations[].primitiveTransformation.cryptoDeterministicConfig.cryptoKey.kmsWrapped.cryptoKeyName
     reason: possible-reference-by-description-loose
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string in KMSWrappedCryptoKey struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.actionDetails[].deidentifyDetails.requestedOptions.snapshotImageRedactTemplate.deidentifyConfig.recordTransformations.fieldTransformations[].primitiveTransformation.cryptoHashConfig.cryptoKey.kmsWrapped.cryptoKeyName
     reason: possible-reference-by-description-loose
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string in KMSWrappedCryptoKey struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.actionDetails[].deidentifyDetails.requestedOptions.snapshotImageRedactTemplate.deidentifyConfig.recordTransformations.fieldTransformations[].primitiveTransformation.cryptoReplaceFfxFpeConfig.cryptoKey.kmsWrapped.cryptoKeyName
     reason: possible-reference-by-description-loose
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string in KMSWrappedCryptoKey struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.actionDetails[].deidentifyDetails.requestedOptions.snapshotImageRedactTemplate.deidentifyConfig.recordTransformations.fieldTransformations[].primitiveTransformation.dateShiftConfig.cryptoKey.kmsWrapped.cryptoKeyName
     reason: possible-reference-by-description-loose
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string in KMSWrappedCryptoKey struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.actionDetails[].deidentifyDetails.requestedOptions.snapshotStructuredDeidentifyTemplate.deidentifyConfig.infoTypeTransformations.transformations[].primitiveTransformation.cryptoDeterministicConfig.cryptoKey.kmsWrapped.cryptoKeyName
     reason: possible-reference-by-description-loose
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string in KMSWrappedCryptoKey struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.actionDetails[].deidentifyDetails.requestedOptions.snapshotStructuredDeidentifyTemplate.deidentifyConfig.infoTypeTransformations.transformations[].primitiveTransformation.cryptoHashConfig.cryptoKey.kmsWrapped.cryptoKeyName
     reason: possible-reference-by-description-loose
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string in KMSWrappedCryptoKey struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.actionDetails[].deidentifyDetails.requestedOptions.snapshotStructuredDeidentifyTemplate.deidentifyConfig.infoTypeTransformations.transformations[].primitiveTransformation.cryptoReplaceFfxFpeConfig.cryptoKey.kmsWrapped.cryptoKeyName
     reason: possible-reference-by-description-loose
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string in KMSWrappedCryptoKey struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.actionDetails[].deidentifyDetails.requestedOptions.snapshotStructuredDeidentifyTemplate.deidentifyConfig.infoTypeTransformations.transformations[].primitiveTransformation.dateShiftConfig.cryptoKey.kmsWrapped.cryptoKeyName
     reason: possible-reference-by-description-loose
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string in KMSWrappedCryptoKey struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.actionDetails[].deidentifyDetails.requestedOptions.snapshotStructuredDeidentifyTemplate.deidentifyConfig.recordTransformations.fieldTransformations[].infoTypeTransformations.transformations[].primitiveTransformation.cryptoDeterministicConfig.cryptoKey.kmsWrapped.cryptoKeyName
     reason: possible-reference-by-description-loose
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string in KMSWrappedCryptoKey struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.actionDetails[].deidentifyDetails.requestedOptions.snapshotStructuredDeidentifyTemplate.deidentifyConfig.recordTransformations.fieldTransformations[].infoTypeTransformations.transformations[].primitiveTransformation.cryptoHashConfig.cryptoKey.kmsWrapped.cryptoKeyName
     reason: possible-reference-by-description-loose
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string in KMSWrappedCryptoKey struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.actionDetails[].deidentifyDetails.requestedOptions.snapshotStructuredDeidentifyTemplate.deidentifyConfig.recordTransformations.fieldTransformations[].infoTypeTransformations.transformations[].primitiveTransformation.cryptoReplaceFfxFpeConfig.cryptoKey.kmsWrapped.cryptoKeyName
     reason: possible-reference-by-description-loose
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string in KMSWrappedCryptoKey struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.actionDetails[].deidentifyDetails.requestedOptions.snapshotStructuredDeidentifyTemplate.deidentifyConfig.recordTransformations.fieldTransformations[].infoTypeTransformations.transformations[].primitiveTransformation.dateShiftConfig.cryptoKey.kmsWrapped.cryptoKeyName
     reason: possible-reference-by-description-loose
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string in KMSWrappedCryptoKey struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.actionDetails[].deidentifyDetails.requestedOptions.snapshotStructuredDeidentifyTemplate.deidentifyConfig.recordTransformations.fieldTransformations[].primitiveTransformation.cryptoDeterministicConfig.cryptoKey.kmsWrapped.cryptoKeyName
     reason: possible-reference-by-description-loose
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string in KMSWrappedCryptoKey struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.actionDetails[].deidentifyDetails.requestedOptions.snapshotStructuredDeidentifyTemplate.deidentifyConfig.recordTransformations.fieldTransformations[].primitiveTransformation.cryptoHashConfig.cryptoKey.kmsWrapped.cryptoKeyName
     reason: possible-reference-by-description-loose
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string in KMSWrappedCryptoKey struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.actionDetails[].deidentifyDetails.requestedOptions.snapshotStructuredDeidentifyTemplate.deidentifyConfig.recordTransformations.fieldTransformations[].primitiveTransformation.cryptoReplaceFfxFpeConfig.cryptoKey.kmsWrapped.cryptoKeyName
     reason: possible-reference-by-description-loose
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string in KMSWrappedCryptoKey struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.actionDetails[].deidentifyDetails.requestedOptions.snapshotStructuredDeidentifyTemplate.deidentifyConfig.recordTransformations.fieldTransformations[].primitiveTransformation.dateShiftConfig.cryptoKey.kmsWrapped.cryptoKeyName
     reason: possible-reference-by-description-loose
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string in KMSWrappedCryptoKey struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.endTime
     reason: possible-status-field-in-spec
     detail: endTime was generated in the Spec because the proto does not mark it OUTPUT_ONLY; confirm whether it is user-configurable desired state, a duplicate of spec.resourceID, or belongs in status.observedState
-    status: open
+    status: resolved
+    resolution: edited
+    note: moved server-populated output field endTime to ObservedState
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.inspectDetails.requestedOptions.jobConfig.actions[].deidentify.cloudStorageOutput
     reason: reference-not-representable
     detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: accepted
+    note: gcs path decomposable as bucketref plus path stays a string
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.inspectDetails.requestedOptions.jobConfig.actions[].deidentify.transformationDetailsStorageConfig.table.datasetID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string field in BigQueryTable struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.inspectDetails.requestedOptions.jobConfig.actions[].deidentify.transformationDetailsStorageConfig.table.projectID
     reason: possible-reference-by-name
     detail: ProjectRef
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string field in BigQueryTable struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.inspectDetails.requestedOptions.jobConfig.actions[].deidentify.transformationDetailsStorageConfig.table.tableID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string field in BigQueryTable struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.inspectDetails.requestedOptions.jobConfig.actions[].pubSub.topic
     reason: possible-reference-by-description
     detail: the description has the resource-name template "projects/{project}/topics/{topic}"
-    status: open
+    status: resolved
+    resolution: edited
+    note: converted to topicRef (*pubsubv1beta1.PubSubTopicRef)
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.inspectDetails.requestedOptions.jobConfig.actions[].saveFindings.outputConfig.table.datasetID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string field in BigQueryTable struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.inspectDetails.requestedOptions.jobConfig.actions[].saveFindings.outputConfig.table.projectID
     reason: possible-reference-by-name
     detail: ProjectRef
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string field in BigQueryTable struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.inspectDetails.requestedOptions.jobConfig.actions[].saveFindings.outputConfig.table.tableID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string field in BigQueryTable struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.inspectDetails.requestedOptions.jobConfig.storageConfig.bigQueryOptions.tableReference.datasetID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string field in BigQueryTable struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.inspectDetails.requestedOptions.jobConfig.storageConfig.bigQueryOptions.tableReference.projectID
     reason: possible-reference-by-name
     detail: ProjectRef
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string field in BigQueryTable struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.inspectDetails.requestedOptions.jobConfig.storageConfig.bigQueryOptions.tableReference.tableID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string field in BigQueryTable struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.inspectDetails.requestedOptions.jobConfig.storageConfig.cloudStorageOptions.fileSet.regexFileSet.bucketName
     reason: possible-reference-by-description
     detail: the field name has bucket and the description mentions Cloud Storage
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string; Cloud Storage bucket name or regex pattern string
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.inspectDetails.requestedOptions.jobConfig.storageConfig.datastoreOptions.partitionID.namespaceID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string; Datastore partition namespace/project ID string
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.inspectDetails.requestedOptions.jobConfig.storageConfig.datastoreOptions.partitionID.projectID
     reason: possible-reference-by-name
     detail: ProjectRef
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string; Datastore partition namespace/project ID string
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.jobTriggerName
     reason: possible-reference-by-description-loose
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string; server-populated string output referencing trigger that instantiated the job
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.riskDetails.requestedOptions.jobConfig.actions[].deidentify.cloudStorageOutput
     reason: reference-not-representable
     detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: accepted
+    note: gcs path decomposable as bucketref plus path stays a string
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.riskDetails.requestedOptions.jobConfig.actions[].deidentify.transformationDetailsStorageConfig.table.datasetID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string field in BigQueryTable struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.riskDetails.requestedOptions.jobConfig.actions[].deidentify.transformationDetailsStorageConfig.table.projectID
     reason: possible-reference-by-name
     detail: ProjectRef
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string field in BigQueryTable struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.riskDetails.requestedOptions.jobConfig.actions[].deidentify.transformationDetailsStorageConfig.table.tableID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string field in BigQueryTable struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.riskDetails.requestedOptions.jobConfig.actions[].pubSub.topic
     reason: possible-reference-by-description
     detail: the description has the resource-name template "projects/{project}/topics/{topic}"
-    status: open
+    status: resolved
+    resolution: edited
+    note: converted to topicRef (*pubsubv1beta1.PubSubTopicRef)
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.riskDetails.requestedOptions.jobConfig.actions[].saveFindings.outputConfig.table.datasetID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string field in BigQueryTable struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.riskDetails.requestedOptions.jobConfig.actions[].saveFindings.outputConfig.table.projectID
     reason: possible-reference-by-name
     detail: ProjectRef
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string field in BigQueryTable struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.riskDetails.requestedOptions.jobConfig.actions[].saveFindings.outputConfig.table.tableID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string field in BigQueryTable struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.riskDetails.requestedOptions.jobConfig.privacyMetric.deltaPresenceEstimationConfig.auxiliaryTables[].table.datasetID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string field in BigQueryTable struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.riskDetails.requestedOptions.jobConfig.privacyMetric.deltaPresenceEstimationConfig.auxiliaryTables[].table.projectID
     reason: possible-reference-by-name
     detail: ProjectRef
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string field in BigQueryTable struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.riskDetails.requestedOptions.jobConfig.privacyMetric.deltaPresenceEstimationConfig.auxiliaryTables[].table.tableID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string field in BigQueryTable struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.riskDetails.requestedOptions.jobConfig.privacyMetric.deltaPresenceEstimationConfig.quasiIDs[].inferred
     reason: well-known-proto-type
     detail: field uses well-known protobuf type google.protobuf.Empty, which was generated as struct Empty; confirm KRM representation
-    status: open
+    status: resolved
+    resolution: deferred
+    note: deferred team-policy item for google.protobuf.Empty
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.riskDetails.requestedOptions.jobConfig.privacyMetric.kMapEstimationConfig.auxiliaryTables[].table.datasetID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string field in BigQueryTable struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.riskDetails.requestedOptions.jobConfig.privacyMetric.kMapEstimationConfig.auxiliaryTables[].table.projectID
     reason: possible-reference-by-name
     detail: ProjectRef
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string field in BigQueryTable struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.riskDetails.requestedOptions.jobConfig.privacyMetric.kMapEstimationConfig.auxiliaryTables[].table.tableID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string field in BigQueryTable struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.riskDetails.requestedOptions.jobConfig.privacyMetric.kMapEstimationConfig.quasiIDs[].inferred
     reason: well-known-proto-type
     detail: field uses well-known protobuf type google.protobuf.Empty, which was generated as struct Empty; confirm KRM representation
-    status: open
+    status: resolved
+    resolution: deferred
+    note: deferred team-policy item for google.protobuf.Empty
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.riskDetails.requestedOptions.jobConfig.sourceTable.datasetID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string field in BigQueryTable struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.riskDetails.requestedOptions.jobConfig.sourceTable.projectID
     reason: possible-reference-by-name
     detail: ProjectRef
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string field in BigQueryTable struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.riskDetails.requestedOptions.jobConfig.sourceTable.tableID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string field in BigQueryTable struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.riskDetails.requestedPrivacyMetric.deltaPresenceEstimationConfig.auxiliaryTables[].table.datasetID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string field in BigQueryTable struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.riskDetails.requestedPrivacyMetric.deltaPresenceEstimationConfig.auxiliaryTables[].table.projectID
     reason: possible-reference-by-name
     detail: ProjectRef
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string field in BigQueryTable struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.riskDetails.requestedPrivacyMetric.deltaPresenceEstimationConfig.auxiliaryTables[].table.tableID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string field in BigQueryTable struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.riskDetails.requestedPrivacyMetric.deltaPresenceEstimationConfig.quasiIDs[].inferred
     reason: well-known-proto-type
     detail: field uses well-known protobuf type google.protobuf.Empty, which was generated as struct Empty; confirm KRM representation
-    status: open
+    status: resolved
+    resolution: deferred
+    note: deferred team-policy item for google.protobuf.Empty
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.riskDetails.requestedPrivacyMetric.kMapEstimationConfig.auxiliaryTables[].table.datasetID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string field in BigQueryTable struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.riskDetails.requestedPrivacyMetric.kMapEstimationConfig.auxiliaryTables[].table.projectID
     reason: possible-reference-by-name
     detail: ProjectRef
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string field in BigQueryTable struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.riskDetails.requestedPrivacyMetric.kMapEstimationConfig.auxiliaryTables[].table.tableID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string field in BigQueryTable struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.riskDetails.requestedPrivacyMetric.kMapEstimationConfig.quasiIDs[].inferred
     reason: well-known-proto-type
     detail: field uses well-known protobuf type google.protobuf.Empty, which was generated as struct Empty; confirm KRM representation
-    status: open
+    status: resolved
+    resolution: deferred
+    note: deferred team-policy item for google.protobuf.Empty
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.riskDetails.requestedSourceTable.datasetID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string field in BigQueryTable struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.riskDetails.requestedSourceTable.projectID
     reason: possible-reference-by-name
     detail: ProjectRef
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string field in BigQueryTable struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.riskDetails.requestedSourceTable.tableID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string field in BigQueryTable struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.startTime
     reason: possible-status-field-in-spec
     detail: startTime was generated in the Spec because the proto does not mark it OUTPUT_ONLY; confirm whether it is user-configurable desired state, a duplicate of spec.resourceID, or belongs in status.observedState
-    status: open
+    status: resolved
+    resolution: edited
+    note: moved server-populated output field startTime to ObservedState
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .spec.state
     reason: possible-status-field-in-spec
     detail: state was generated in the Spec because the proto does not mark it OUTPUT_ONLY; confirm whether it is user-configurable desired state, a duplicate of spec.resourceID, or belongs in status.observedState
-    status: open
+    status: resolved
+    resolution: edited
+    note: moved server-populated output field state to ObservedState
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .status.observedState.createTime
     reason: server-set-field-placed
     detail: 'moved to ObservedState because its name is on the server-set allowlist, not because the proto says so: no field on this message carries field_behavior. Confirm GCP sets this field instead of a user'
-    status: open
+    status: resolved
+    resolution: accepted
+    note: confirmed createTime is set by GCP server
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .status.observedState.inspectDetails.requestedOptions.jobConfig.inspectConfig.customInfoTypes[].storedType.createTime
     reason: possible-output-only-pattern-in-comment
     detail: 'proto comment mentions output only but doesn''t start with "Output only." or "[Output Only]", and there is no field_behavior annotation, so it was generated into the Spec at .spec.inspectDetails.requestedOptions.jobConfig.inspectConfig.customInfoTypes[].storedType.createTime. The comment may be a typo, apply only some of the time, or mean something else. Move the field to .status.observedState.inspectDetails.requestedOptions.jobConfig.inspectConfig.customInfoTypes[].storedType.createTime if it is confirmed output only. Proto comment: Timestamp indicating when the version of the `StoredInfoType` used for inspection was created. Output-only field, populated by the system.'
-    status: open
+    status: resolved
+    resolution: accepted
+    note: confirmed output-only field placed in ObservedState
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     field: .status.observedState.inspectDetails.requestedOptions.snapshotInspectTemplate.inspectConfig.customInfoTypes[].storedType.createTime
     reason: possible-output-only-pattern-in-comment
     detail: 'proto comment mentions output only but doesn''t start with "Output only." or "[Output Only]", and there is no field_behavior annotation, so it was generated into the Spec at .spec.inspectDetails.requestedOptions.snapshotInspectTemplate.inspectConfig.customInfoTypes[].storedType.createTime. The comment may be a typo, apply only some of the time, or mean something else. Move the field to .status.observedState.inspectDetails.requestedOptions.snapshotInspectTemplate.inspectConfig.customInfoTypes[].storedType.createTime if it is confirmed output only. Proto comment: Timestamp indicating when the version of the `StoredInfoType` used for inspection was created. Output-only field, populated by the system.'
-    status: open
+    status: resolved
+    resolution: accepted
+    note: confirmed output-only field placed in ObservedState

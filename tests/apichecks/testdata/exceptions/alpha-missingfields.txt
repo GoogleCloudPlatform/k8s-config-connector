@@ -6593,7 +6593,6 @@
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.actionDetails[].deidentifyDetails.requestedOptions.snapshotStructuredDeidentifyTemplate.deidentifyConfig.transformationErrorHandling.throwError" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.actionDetails[].deidentifyDetails.requestedOptions.snapshotStructuredDeidentifyTemplate.description" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.actionDetails[].deidentifyDetails.requestedOptions.snapshotStructuredDeidentifyTemplate.displayName" is not set in unstructured objects
-[missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.endTime" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.errors[].details.code" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.errors[].details.message" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.errors[].extraInfo" is not set in unstructured objects
@@ -6607,7 +6606,7 @@
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectDetails.requestedOptions.jobConfig.actions[].deidentify.transformationDetailsStorageConfig.table.projectID" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectDetails.requestedOptions.jobConfig.actions[].deidentify.transformationDetailsStorageConfig.table.tableID" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectDetails.requestedOptions.jobConfig.actions[].jobNotificationEmails" is not set in unstructured objects
-[missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectDetails.requestedOptions.jobConfig.actions[].pubSub.topic" is not set in unstructured objects
+[missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectDetails.requestedOptions.jobConfig.actions[].pubSub.topicRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectDetails.requestedOptions.jobConfig.actions[].publishFindingsToCloudDataCatalog" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectDetails.requestedOptions.jobConfig.actions[].publishSummaryToCscc" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectDetails.requestedOptions.jobConfig.actions[].publishToStackdriver" is not set in unstructured objects
@@ -6773,6 +6772,7 @@
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectDetails.result.totalEstimatedBytes" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.jobTriggerName" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.lastModified" is not set in unstructured objects
+[missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.riskDetails.categoricalStatsResult.valueFrequencyHistogramBuckets[].bucketSize" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.riskDetails.categoricalStatsResult.valueFrequencyHistogramBuckets[].bucketValueCount" is not set in unstructured objects
@@ -6927,7 +6927,7 @@
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.riskDetails.requestedOptions.jobConfig.actions[].deidentify.transformationDetailsStorageConfig.table.projectID" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.riskDetails.requestedOptions.jobConfig.actions[].deidentify.transformationDetailsStorageConfig.table.tableID" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.riskDetails.requestedOptions.jobConfig.actions[].jobNotificationEmails" is not set in unstructured objects
-[missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.riskDetails.requestedOptions.jobConfig.actions[].pubSub.topic" is not set in unstructured objects
+[missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.riskDetails.requestedOptions.jobConfig.actions[].pubSub.topicRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.riskDetails.requestedOptions.jobConfig.actions[].publishFindingsToCloudDataCatalog" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.riskDetails.requestedOptions.jobConfig.actions[].publishSummaryToCscc" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.riskDetails.requestedOptions.jobConfig.actions[].publishToStackdriver" is not set in unstructured objects
@@ -7005,8 +7005,6 @@
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.riskDetails.requestedSourceTable.datasetID" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.riskDetails.requestedSourceTable.projectID" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.riskDetails.requestedSourceTable.tableID" is not set in unstructured objects
-[missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.startTime" is not set in unstructured objects
-[missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.state" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.type" is not set in unstructured objects
 [missing_field] crd=dnsresponsepolicies.dns.cnrm.cloud.google.com version=v1alpha1: field ".spec.gkeClusters[].gkeClusterName" is not set in unstructured objects
 [missing_field] crd=dnsresponsepolicyrules.dns.cnrm.cloud.google.com version=v1alpha1: field ".spec.behavior" is not set in unstructured objects
