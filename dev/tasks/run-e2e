@@ -96,6 +96,8 @@ export E2E_KUBE_TARGET
 if [[ -z "${ARTIFACTS:-}" ]]; then
   ARTIFACTS=${REPO_ROOT}/artifactz/${E2E_GCP_TARGET}
 fi
+mkdir -p "${ARTIFACTS}"
+ARTIFACTS="$(cd "${ARTIFACTS}" && pwd)"
 echo "Using ARTIFACTS: ${ARTIFACTS}"
 export ARTIFACTS
 
@@ -142,10 +144,36 @@ if [[ -n "${ONLY_TEST_APIGROUPS:-}" ]]; then
   echo "Running tests with ONLY_TEST_APIGROUPS=${ONLY_TEST_APIGROUPS:-}"
 fi
 
-# Run e2e tests
+run_e2e_tests() {
+  GOLDEN_REQUEST_CHECKS=1 \
+  GOLDEN_OBJECT_CHECKS=1 \
+  WRITE_GOLDEN_OUTPUT=1 \
+  RUN_E2E=1 \
+    ${PREBUILT_TEST_BINARY} -test.timeout ${TEST_TIMEOUT} -test.v -test.run $RUN_TESTS -test.skip $SKIP_TESTS
+}
+
 cd tests/e2e
-GOLDEN_REQUEST_CHECKS=1 \
-GOLDEN_OBJECT_CHECKS=1 \
-WRITE_GOLDEN_OUTPUT=1 \
-RUN_E2E=1 \
- ${PREBUILT_TEST_BINARY} -test.timeout ${TEST_TIMEOUT} -test.v -test.run $RUN_TESTS -test.skip $SKIP_TESTS
+if [[ "${SKIP_JUNIT_REPORT:-}" == "1" || "${SKIP_JUNIT_REPORT:-}" == "true" || -n "${SKIP_ALL:-}" ]]; then
+  run_e2e_tests
+else
+  # Run e2e tests and convert verbose output to JUnit XML for TestGrid/Prow.
+  # Parallel test runners can opt out via SKIP_JUNIT_REPORT=1.
+  TEST_LOG="$(mktemp)"
+  JUNIT_TMP="$(mktemp "${ARTIFACTS}/.junit_e2e.xml.XXXXXX")"
+  trap 'rm -f "${TEST_LOG}" "${JUNIT_TMP}"' EXIT
+
+  EXIT_CODE=0
+  run_e2e_tests 2>&1 | tee "${TEST_LOG}" || EXIT_CODE=$?
+
+  if [[ -s "${TEST_LOG}" ]]; then
+    echo "Generating JUnit XML report at ${ARTIFACTS}/junit_e2e.xml"
+    if "${REPO_ROOT}/hack/convert-to-junit-report" < "${TEST_LOG}" > "${JUNIT_TMP}" && [[ -s "${JUNIT_TMP}" ]]; then
+      chmod 0644 "${JUNIT_TMP}"
+      mv "${JUNIT_TMP}" "${ARTIFACTS}/junit_e2e.xml"
+    else
+      echo "Warning: failed to generate JUnit XML report" >&2
+    fi
+  fi
+
+  exit ${EXIT_CODE}
+fi
