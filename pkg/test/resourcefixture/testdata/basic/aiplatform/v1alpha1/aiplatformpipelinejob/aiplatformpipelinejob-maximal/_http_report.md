@@ -4,7 +4,7 @@
 - **Resource Name:** `aiplatformpipelinejob-maximal-${uniqueId}`
 - **Source Log:** `_http.log` (27 total HTTP entries, 6 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:4767080cb726e2b8`
+- **Integrity Hash:** `sha256:970be3662dd3c83e`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

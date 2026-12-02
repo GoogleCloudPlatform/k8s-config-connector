@@ -74,6 +74,17 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 			if strings.HasSuffix(path, `["vertex-ai-pipelines-run-billing-id"]`) || strings.HasSuffix(path, `.vertex-ai-pipelines-run-billing-id`) {
 				replacements.ReplaceStringValue(value, "619702208161644544")
 			}
+			if strings.Contains(path, "pipelineContext") || strings.Contains(path, "pipelineRunContext") || strings.Contains(path, "taskDetails") {
+				if strings.HasSuffix(path, ".createTime") || strings.HasSuffix(path, `["createTime"]`) ||
+					strings.HasSuffix(path, ".updateTime") || strings.HasSuffix(path, `["updateTime"]`) ||
+					strings.HasSuffix(path, ".startTime") || strings.HasSuffix(path, `["startTime"]`) ||
+					strings.HasSuffix(path, ".endTime") || strings.HasSuffix(path, `["endTime"]`) {
+					replacements.ReplaceStringValue(value, mockgcpregistry.PlaceholderTimestamp)
+				}
+				if strings.HasSuffix(path, ".etag") || strings.HasSuffix(path, `["etag"]`) {
+					replacements.ReplaceStringValue(value, "1784802251222")
+				}
+			}
 		})
 	}
 
