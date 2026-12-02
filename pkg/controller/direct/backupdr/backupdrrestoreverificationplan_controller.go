@@ -268,7 +268,6 @@ func (a *RestoreVerificationPlanAdapter) Delete(ctx context.Context, deleteOp *d
 		}
 		return false, fmt.Errorf("deleting RestoreVerificationPlan %s: %w", a.id, err)
 	}
-	log.V(2).Info("successfully deleted RestoreVerificationPlan", "name", a.id)
 	err = op.Wait(ctx)
 	if err != nil {
 		if direct.IsNotFound(err) || strings.Contains(err.Error(), "missing \"value\" field") {
@@ -276,5 +275,6 @@ func (a *RestoreVerificationPlanAdapter) Delete(ctx context.Context, deleteOp *d
 		}
 		return false, fmt.Errorf("waiting delete RestoreVerificationPlan %s: %w", a.id, err)
 	}
+	log.V(2).Info("successfully deleted RestoreVerificationPlan", "name", a.id)
 	return true, nil
 }
