@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
@@ -1426,8 +1427,8 @@ X-Xss-Protection: 0
     "etag": "abcdef0123A=",
     "manual": true,
     "name": "projects/${projectId}/locations/us-central1/backupPlans/gkebackupbackupplan-minimal-${uniqueId}/backups/gkebackupbackup-minimal-${uniqueId}",
-    "state": "IN_PROGRESS",
-    "stateReason": "Starting to back up Kubernetes resources",
+    "state": "SUCCEEDED",
+    "stateReason": "Backup succeeded.",
     "uid": "111111111111111111111",
     "updateTime": "2024-04-01T12:34:56.123456Z"
   }
@@ -1679,6 +1680,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: UPDATE
 GET https://gkebackup.googleapis.com/v1/projects/${projectId}/locations/us-central1/restorePlans/gkebackuprestoreplan-minimal-${uniqueId}/restores/gkebackuprestore-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
@@ -1710,8 +1712,8 @@ X-Xss-Protection: 0
     "namespacedResourceRestoreMode": 2,
     "volumeDataRestorePolicy": 1
   },
-  "state": 1,
-  "stateReason": "RestoreJob is being pushed to target cluster.",
+  "state": 3,
+  "stateReason": "Restore succeeded.",
   "uid": "111111111111111111111",
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
@@ -1795,8 +1797,8 @@ X-Xss-Protection: 0
       "namespacedResourceRestoreMode": "FAIL_ON_CONFLICT",
       "volumeDataRestorePolicy": "RESTORE_VOLUME_DATA_FROM_BACKUP"
     },
-    "state": "CREATING",
-    "stateReason": "RestoreJob is being pushed to target cluster.",
+    "state": "SUCCEEDED",
+    "stateReason": "Restore succeeded.",
     "uid": "111111111111111111111",
     "updateTime": "2024-04-01T12:34:56.123456Z"
   }
@@ -1804,6 +1806,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 GET https://gkebackup.googleapis.com/v1/projects/${projectId}/locations/us-central1/restorePlans/gkebackuprestoreplan-minimal-${uniqueId}/restores/gkebackuprestore-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
@@ -1835,8 +1838,8 @@ X-Xss-Protection: 0
     "namespacedResourceRestoreMode": 2,
     "volumeDataRestorePolicy": 1
   },
-  "state": 1,
-  "stateReason": "RestoreJob is being pushed to target cluster.",
+  "state": 3,
+  "stateReason": "Restore succeeded.",
   "uid": "111111111111111111111",
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
@@ -2040,8 +2043,8 @@ X-Xss-Protection: 0
   "etag": "abcdef0123A=",
   "manual": true,
   "name": "projects/${projectId}/locations/us-central1/backupPlans/gkebackupbackupplan-minimal-${uniqueId}/backups/gkebackupbackup-minimal-${uniqueId}",
-  "state": 2,
-  "stateReason": "Starting to back up Kubernetes resources",
+  "state": 3,
+  "stateReason": "Backup succeeded.",
   "uid": "111111111111111111111",
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
