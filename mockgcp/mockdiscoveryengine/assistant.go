@@ -77,6 +77,9 @@ func (s *assistantService) CreateAssistant(ctx context.Context, req *pb.CreateAs
 
 	fqn := name.String()
 	obj := proto.Clone(req.GetAssistant()).(*pb.Assistant)
+	if obj == nil {
+		obj = &pb.Assistant{}
+	}
 	obj.Name = fqn
 
 	if err := s.storage.Create(ctx, fqn, obj); err != nil {

@@ -244,7 +244,7 @@ func (a *AssistantAdapter) Export(ctx context.Context) (*unstructured.Unstructur
 	}
 
 	u.Object = uObj
-	u.SetName(a.id.String())
+	u.SetName(a.id.Assistant)
 	u.SetGroupVersionKind(krm.DiscoveryEngineAssistantGVK)
 
 	return u, nil
