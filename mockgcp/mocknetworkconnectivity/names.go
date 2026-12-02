@@ -189,3 +189,36 @@ func (s *MockService) parseServiceConnectionTokenName(name string) (*serviceConn
 
 	return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
 }
+
+type destinationName struct {
+	Project                        *projects.ProjectData
+	Location                       string
+	MulticloudDataTransferConfigID string
+	DestinationID                  string
+}
+
+func (n *destinationName) String() string {
+	return fmt.Sprintf("projects/%s/locations/%s/multicloudDataTransferConfigs/%s/destinations/%s", n.Project.ID, n.Location, n.MulticloudDataTransferConfigID, n.DestinationID)
+}
+
+func (s *MockService) parseDestinationName(name string) (*destinationName, error) {
+	tokens := strings.Split(name, "/")
+
+	if len(tokens) == 8 && tokens[0] == "projects" && tokens[2] == "locations" && tokens[4] == "multicloudDataTransferConfigs" && tokens[6] == "destinations" {
+		project, err := s.Projects.GetProjectByIDOrNumber(tokens[1])
+		if err != nil {
+			return nil, err
+		}
+
+		name := &destinationName{
+			Project:                        project,
+			Location:                       tokens[3],
+			MulticloudDataTransferConfigID: tokens[5],
+			DestinationID:                  tokens[7],
+		}
+
+		return name, nil
+	}
+
+	return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
+}
