@@ -4,7 +4,7 @@
 - **Resource Name:** `aiplatformschedule-minimal-${uniqueId}`
 - **Source Log:** `_http.log` (13 total HTTP entries, 6 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:4f1f8978038ff47b`
+- **Integrity Hash:** `sha256:d9f76fb6def64d9e`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

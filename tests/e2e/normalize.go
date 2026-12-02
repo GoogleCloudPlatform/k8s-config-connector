@@ -1531,6 +1531,7 @@ func NormalizeHTTPLog(t *testing.T, events test.LogEntries, services mockgcpregi
 	events.RemoveHTTPResponseHeader("Content-Length") // an artifact of encoding
 	events.RemoveHTTPResponseHeader("Cache-Control")  // not really relevant to us
 	events.RemoveHTTPResponseHeader("Expires")        // not behavioural
+	events.RemoveHTTPResponseHeader("X-Goog-Gcs-Base-Ts")
 
 	normalizeHTTPResponses(t, services, events)
 
