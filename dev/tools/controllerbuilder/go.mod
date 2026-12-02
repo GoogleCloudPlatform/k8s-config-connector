@@ -1,8 +1,8 @@
 module github.com/GoogleCloudPlatform/k8s-config-connector/dev/tools/controllerbuilder
 
-go 1.22.0
+go 1.26.0
 
-toolchain go1.23.2
+toolchain go1.26.11
 
 require (
 	github.com/fatih/color v1.17.0
