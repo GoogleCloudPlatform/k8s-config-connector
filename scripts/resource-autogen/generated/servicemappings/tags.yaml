@@ -34,21 +34,13 @@ spec:
       resourceReferences:
         - key: parentRef
           tfField: parent
-          types:
-            - gvk:
-                kind: Project
-                version: v1beta1
-                group: resourcemanager.cnrm.cloud.google.com
-              targetField: number
-              valueTemplate: "//cloudresourcemanager.googleapis.com/projects/{{value}}"
-              parent: true
-            - gvk:
-                kind: SecretManagerSecret
-                version: v1beta1
-                group: secretmanager.cnrm.cloud.google.com
-              targetField: name
-              valueTemplate: "//secretmanager.googleapis.com/{{value}}"
-              parent: true
+          gvk:
+            kind: Project
+            version: v1beta1
+            group: resourcemanager.cnrm.cloud.google.com
+          targetField: number
+          valueTemplate: "//cloudresourcemanager.googleapis.com/projects/{{value}}"
+          parent: true
         - key: tagValueRef
           tfField: tag_value
           gvk:

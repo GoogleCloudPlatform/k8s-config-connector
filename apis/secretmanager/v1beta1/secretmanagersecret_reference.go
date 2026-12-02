@@ -153,7 +153,7 @@ func ParseSecretExternal(external string) (*SecretIdentity, error) {
 	external = identity.StripReferencePrefixes(external, "secretmanager.googleapis.com")
 	external = strings.TrimPrefix(external, "/")
 	tokens := strings.Split(external, "/")
-	if len(tokens) != 4 || tokens[0] != "projects" || tokens[2] != "secrets" {
+	if len(tokens) != 4 || tokens[0] != "projects" || tokens[1] == "" || tokens[2] != "secrets" || tokens[3] == "" {
 		return nil, fmt.Errorf("format of SecretManagerSecret external=%q was not known (use projects/{{projectId}}/secrets/{{secretID}})", external)
 	}
 	return &SecretIdentity{

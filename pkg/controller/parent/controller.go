@@ -235,6 +235,14 @@ func (r *ParentReconciler) determineControllerType(ctx context.Context, u *unstr
 		return k8s.ReconcilerTypeDirect, nil
 	}
 
+	requiresDirect, err := resourceconfig.RequiresDirectController(u)
+	if err != nil {
+		return "", err
+	}
+	if requiresDirect {
+		return k8s.ReconcilerTypeDirect, nil
+	}
+
 	// Special case handling. Will be removed after the resources have turned on direct as default.
 	if r.gvk.Kind == "BigQueryTable" {
 		obj := &bigquerykrm.BigQueryTable{}

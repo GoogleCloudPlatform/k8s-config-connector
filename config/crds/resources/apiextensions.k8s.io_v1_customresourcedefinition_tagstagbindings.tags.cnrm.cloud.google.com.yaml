@@ -82,7 +82,10 @@ spec:
                 properties:
                   external:
                     description: The external identifier of the resource to which
-                      the tag is bound. Supported formats depend on Kind.
+                      the tag is bound. Supported formats include `//cloudresourcemanager.googleapis.com/projects/{{project}}`,
+                      `//cloudresourcemanager.googleapis.com/organizations/{{organization}}`,
+                      `//secretmanager.googleapis.com/projects/{{project}}/secrets/{{secret}}`,
+                      and `//storage.googleapis.com/projects/{{project}}/buckets/{{bucket}}`.
                     type: string
                   kind:
                     description: Kind to which we are binding the tag.  Defaults to

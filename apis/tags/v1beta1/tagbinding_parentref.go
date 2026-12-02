@@ -41,7 +41,10 @@ type TagsTagBindingParentRef struct {
 	Namespace string `json:"namespace,omitempty"`
 
 	// The external identifier of the resource to which the tag is bound.
-	// Supported formats depend on Kind.
+	// Supported formats include `//cloudresourcemanager.googleapis.com/projects/{{project}}`,
+	// `//cloudresourcemanager.googleapis.com/organizations/{{organization}}`,
+	// `//secretmanager.googleapis.com/projects/{{project}}/secrets/{{secret}}`, and
+	// `//storage.googleapis.com/projects/{{project}}/buckets/{{bucket}}`.
 	External string `json:"external,omitempty"`
 }
 
@@ -105,9 +108,10 @@ func (r *TagsTagBindingParentRef) Normalize(ctx context.Context, reader client.R
 
 	external := id.GetExternal()
 	if service == "" {
+		kind := id.GetGVK().Kind
 		extRef, ok := id.(refs.ExternalRef)
 		if !ok {
-			return fmt.Errorf("kind %q does not implement ExternalRef", r.Kind)
+			return fmt.Errorf("kind %q does not implement ExternalRef", kind)
 		}
 		parsed, err := extRef.ParseExternalToIdentity()
 		if err != nil {
@@ -115,7 +119,7 @@ func (r *TagsTagBindingParentRef) Normalize(ctx context.Context, reader client.R
 		}
 		idV2, ok := parsed.(identity.IdentityV2)
 		if !ok {
-			return fmt.Errorf("identity for kind %q does not implement IdentityV2", r.Kind)
+			return fmt.Errorf("identity for kind %q does not implement IdentityV2", kind)
 		}
 		service = idV2.Host()
 		external = parsed.String()

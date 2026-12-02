@@ -15,14 +15,31 @@
 package resourceconfig
 
 import (
+	"fmt"
+
 	"github.com/GoogleCloudPlatform/k8s-config-connector/operator/pkg/apis/core/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/k8s"
 
+	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 )
 
 type ControllerSelector struct {
 	Config *ResourcesControllerMap
+}
+
+// RequiresDirectController reports whether an object uses a feature that is
+// supported only by its direct controller.
+func RequiresDirectController(u *unstructured.Unstructured) (bool, error) {
+	if u.GroupVersionKind().GroupKind() != (schema.GroupKind{Group: "tags.cnrm.cloud.google.com", Kind: "TagsTagBinding"}) {
+		return false, nil
+	}
+
+	parentKind, _, err := unstructured.NestedString(u.Object, "spec", "parentRef", "kind")
+	if err != nil {
+		return false, fmt.Errorf("reading spec.parentRef.kind: %w", err)
+	}
+	return parentKind == "SecretManagerSecret", nil
 }
 
 func NewControllerSelector(config *ResourcesControllerMap) *ControllerSelector {

@@ -92,7 +92,7 @@ tagValueRef:
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>The external identifier of the resource to which the tag is bound. Supported formats depend on Kind.</p>
+            <p>The external identifier of the resource to which the tag is bound. Supported formats include `//cloudresourcemanager.googleapis.com/projects/{{project}}`, `//cloudresourcemanager.googleapis.com/organizations/{{organization}}`, `//secretmanager.googleapis.com/projects/{{project}}/secrets/{{secret}}`, and `//storage.googleapis.com/projects/{{project}}/buckets/{{bucket}}`.</p>
         </td>
     </tr>
     <tr>
