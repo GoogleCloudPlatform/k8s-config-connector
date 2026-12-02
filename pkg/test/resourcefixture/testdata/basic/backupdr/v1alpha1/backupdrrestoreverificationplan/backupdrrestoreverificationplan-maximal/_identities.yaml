@@ -1,0 +1,6 @@
+- caisURL: //backupdr.googleapis.com/projects/${projectId}/locations/us-central1/restoreVerificationPlans/backupdrrestoreverificationplan-maximal-${uniqueId}
+  group: backupdr.cnrm.cloud.google.com
+  kind: BackupDRRestoreVerificationPlan
+  name: backupdrrestoreverificationplan-maximal-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1

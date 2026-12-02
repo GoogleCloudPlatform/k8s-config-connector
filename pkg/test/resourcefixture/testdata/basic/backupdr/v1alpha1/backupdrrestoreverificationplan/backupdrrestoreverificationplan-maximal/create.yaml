@@ -30,4 +30,4 @@ spec:
     skipCleanup: false
   failureCleanupRule:
     cleanupDelay: "7200s"
-    skipCleanup: true
+    skipCleanup: false
