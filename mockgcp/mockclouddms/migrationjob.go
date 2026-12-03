@@ -83,7 +83,6 @@ func (s *DataMigrationServiceV1) CreateMigrationJob(ctx context.Context, req *pb
 		RequestedCancellation: false,
 		Target:                name.String(),
 		Verb:                  "create",
-		ApiVersion:            "v1",
 	}
 	return s.operations.StartLRO(ctx, lroPrefix, lroMetadata, func() (proto.Message, error) {
 		lroMetadata.EndTime = timestamppb.Now()
@@ -122,7 +121,6 @@ func (s *DataMigrationServiceV1) UpdateMigrationJob(ctx context.Context, req *pb
 		RequestedCancellation: false,
 		Target:                name.String(),
 		Verb:                  "update",
-		ApiVersion:            "v1",
 	}
 	return s.operations.StartLRO(ctx, lroPrefix, lroMetadata, func() (proto.Message, error) {
 		lroMetadata.EndTime = timestamppb.Now()
@@ -149,7 +147,6 @@ func (s *DataMigrationServiceV1) DeleteMigrationJob(ctx context.Context, req *pb
 		RequestedCancellation: false,
 		Target:                name.String(),
 		Verb:                  "delete",
-		ApiVersion:            "v1",
 	}
 	return s.operations.StartLRO(ctx, lroPrefix, lroMetadata, func() (proto.Message, error) {
 		lroMetadata.EndTime = timestamppb.Now()
