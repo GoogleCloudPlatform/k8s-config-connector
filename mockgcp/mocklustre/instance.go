@@ -104,6 +104,12 @@ func (s *lustreServer) CreateInstance(ctx context.Context, req *pb.CreateInstanc
 		obj.PerUnitStorageThroughput = 1000
 	}
 
+	// Simulate an instance with an available upgrade for targetVersion testing.
+	if strings.Contains(instanceID, "targetversion") {
+		obj.EffectiveVersion = proto.String("Lustre_20261101.01_p00")
+		obj.AvailableVersion = proto.String("Lustre_20261201.01_p00")
+	}
+
 	if err := s.storage.Create(ctx, fqn, obj); err != nil {
 		return nil, err
 	}
@@ -185,14 +191,29 @@ func (s *lustreServer) UpdateInstance(ctx context.Context, req *pb.UpdateInstanc
 				obj.MaintenancePolicy = nil
 			}
 		case "target_version", "targetVersion":
-			obj.TargetVersion = req.GetInstance().TargetVersion
-			if obj.GetTargetVersion() != "" {
-				effective := obj.GetTargetVersion()
-				if effective == "latest" {
-					effective = "Lustre_20261201.01_p00"
-				}
-				obj.EffectiveVersion = proto.String(effective)
+			reqTarget := req.GetInstance().GetTargetVersion()
+			if reqTarget == "" {
+				return nil, status.Errorf(codes.InvalidArgument, "target_version cannot be empty")
 			}
+			resolved := reqTarget
+			if strings.EqualFold(reqTarget, "latest") {
+				if obj.GetAvailableVersion() == "" {
+					if obj.GetEffectiveVersion() != "" {
+						return nil, status.Errorf(codes.InvalidArgument, "Instance is already running the latest version %q", obj.GetEffectiveVersion())
+					}
+					return nil, status.Errorf(codes.InvalidArgument, "Version %q is not a valid update version", reqTarget)
+				}
+				resolved = obj.GetAvailableVersion()
+			}
+			if obj.GetEffectiveVersion() != "" && resolved == obj.GetEffectiveVersion() {
+				return nil, status.Errorf(codes.InvalidArgument, "Instance is already running version %q", obj.GetEffectiveVersion())
+			}
+			if obj.GetAvailableVersion() == "" || obj.GetAvailableVersion() != resolved {
+				return nil, status.Errorf(codes.InvalidArgument, "Version %q is not a valid update version", resolved)
+			}
+			obj.TargetVersion = proto.String(resolved)
+			obj.EffectiveVersion = proto.String(resolved)
+			obj.AvailableVersion = nil
 		default:
 			return nil, status.Errorf(codes.InvalidArgument, "update_mask path %q not supported by mockgcp", path)
 		}
