@@ -295,7 +295,7 @@ X-Xss-Protection: 0
     "network": "projects/${projectId}/global/networks/${networkID}",
     "perUnitStorageThroughput": "1000",
     "state": "ACTIVE",
-    "targetVersion": "latest",
+    "targetVersion": "Lustre_20261201.01_p00",
     "updateTime": "2024-04-01T12:34:56.123456Z"
   }
 }
@@ -331,7 +331,7 @@ X-Xss-Protection: 0
   "network": "projects/${projectId}/global/networks/${networkID}",
   "perUnitStorageThroughput": "1000",
   "state": 1,
-  "targetVersion": "latest",
+  "targetVersion": "Lustre_20261201.01_p00",
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
 
