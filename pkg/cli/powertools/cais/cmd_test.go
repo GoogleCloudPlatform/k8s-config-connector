@@ -1991,6 +1991,26 @@ func normalizeFixtureKCCObjects(allObjs []*unstructured.Unstructured) []*unstruc
 			extRef := fmt.Sprintf("projects/%s/locations/%s/conversionWorkspaces/%s", projectID, location, workspaceID)
 			_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
 		}
+		if u.GetKind() == "RetailCatalog" && group == "retail.cnrm.cloud.google.com" {
+			projectID, _, _ := unstructured.NestedString(u.Object, "spec", "projectRef", "external")
+			projectID = strings.TrimPrefix(projectID, "projects/")
+			if projectID == "" {
+				projectID = ann["cnrm.cloud.google.com/project-id"]
+			}
+			if projectID == "" {
+				projectID = "mock-project"
+			}
+			location, _, _ := unstructured.NestedString(u.Object, "spec", "location")
+			if location == "" {
+				location = "global"
+			}
+			catalogID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+			if catalogID == "" {
+				catalogID = u.GetName()
+			}
+			extRef := fmt.Sprintf("projects/%s/locations/%s/catalogs/%s", projectID, location, catalogID)
+			_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
+		}
 		kccObjs = append(kccObjs, u)
 	}
 	return kccObjs
