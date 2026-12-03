@@ -1,0 +1,67 @@
+apiVersion: lustre.cnrm.cloud.google.com/v1alpha1
+kind: LustreInstance
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+    env: prod
+  name: lustreinstance-full-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  accessRulesOptions:
+    accessRules: []
+    defaultSquashMode: NO_SQUASH
+  capacityGib: 18000
+  description: Full instance updated description
+  filesystem: fullfs
+  kmsKeyRef:
+    name: kmscryptokey-${uniqueId}
+  location: us-east4-b
+  maintenancePolicy:
+    maintenanceExclusionWindow:
+    - endDate:
+        day: 26
+        month: 12
+        year: 2026
+      startDate:
+        day: 24
+        month: 12
+        year: 2026
+      time:
+        hours: 0
+        minutes: 0
+        nanos: 0
+        seconds: 0
+    weeklyMaintenanceWindows:
+    - dayOfWeek: SATURDAY
+      startTime:
+        hours: 4
+        minutes: 30
+        nanos: 0
+        seconds: 0
+  networkRef:
+    name: ${networkID}
+  perUnitStorageThroughput: 1000
+  placementPolicyRef:
+    name: ${resourcePolicyID}
+  projectRef:
+    external: ${projectId}
+  targetVersion: Lustre_20261201.01_p00
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/us-east4-b/instances/lustreinstance-full-${uniqueId}
+  observedGeneration: 2
+  observedState:
+    createTime: "1970-01-01T00:00:00Z"
+    effectiveVersion: Lustre_20261201.01_p00
+    mountPoint: 192.168.84.3@tcp:/fullfs
+    state: ACTIVE
+    updateTime: "1970-01-01T00:00:00Z"

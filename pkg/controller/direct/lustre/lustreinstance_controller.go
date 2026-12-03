@@ -210,6 +210,19 @@ func (a *InstanceAdapter) Update(ctx context.Context, updateOp *directbase.Updat
 		report.Object = updateOp.GetUnstructured()
 		structuredreporting.ReportDiff(ctx, report)
 		resource.Name = a.id.String()
+		// When switching defaultSquashMode to NO_SQUASH without specifying UID/GID,
+		// clear any server values merged from the previous ROOT_SQUASH state since
+		// GCP rejects non-zero defaultSquashUid/defaultSquashGid under NO_SQUASH.
+		if a.desired.Spec.AccessRulesOptions != nil &&
+			direct.ValueOf(a.desired.Spec.AccessRulesOptions.DefaultSquashMode) == lustrepb.AccessRulesOptions_NO_SQUASH.String() &&
+			resource.GetAccessRulesOptions() != nil {
+			if a.desired.Spec.AccessRulesOptions.DefaultSquashUid == nil {
+				resource.AccessRulesOptions.DefaultSquashUid = 0
+			}
+			if a.desired.Spec.AccessRulesOptions.DefaultSquashGid == nil {
+				resource.AccessRulesOptions.DefaultSquashGid = 0
+			}
+		}
 		req := &lustrepb.UpdateInstanceRequest{
 			UpdateMask: updateMask,
 			Instance:   resource,
