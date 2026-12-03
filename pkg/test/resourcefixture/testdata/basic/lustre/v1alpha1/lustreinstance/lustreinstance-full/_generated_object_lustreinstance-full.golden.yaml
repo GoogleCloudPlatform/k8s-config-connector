@@ -49,7 +49,6 @@ spec:
     name: ${resourcePolicyID}
   projectRef:
     external: ${projectId}
-  targetVersion: Lustre_20261201.01_p00
 status:
   conditions:
   - lastTransitionTime: "1970-01-01T00:00:00Z"
@@ -61,7 +60,6 @@ status:
   observedGeneration: 2
   observedState:
     createTime: "1970-01-01T00:00:00Z"
-    effectiveVersion: Lustre_20261201.01_p00
     mountPoint: 192.168.84.3@tcp:/fullfs
     state: ACTIVE
     updateTime: "1970-01-01T00:00:00Z"
