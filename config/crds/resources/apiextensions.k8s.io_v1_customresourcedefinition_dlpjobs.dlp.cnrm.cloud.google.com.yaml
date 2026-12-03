@@ -18548,8 +18548,8 @@ spec:
                     type: string
                 type: object
               resourceID:
-                description: The DLPJob name. If not given, the metadata.name will
-                  be used.
+                description: The DLPJob name. The server-generated name of the resource.
+                  Used for acquisition only. Leave unset to create a new resource.
                 type: string
               riskDetails:
                 description: Results from analyzing risk of a data source.

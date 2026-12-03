@@ -278,6 +278,20 @@ func TestGoldenIdentitiesYamlFiles(t *testing.T) {
 				}
 			}
 
+			// Inject status.externalRef for DLPJob to simulate a reconciled job in static unit tests.
+			if u.GetKind() == "DLPJob" && u.GroupVersionKind().Group == "dlp.cnrm.cloud.google.com" {
+				goldens, _ := filepath.Glob(filepath.Join(dir, "_generated_object_*.golden.yaml"))
+				for _, gPath := range goldens {
+					for _, gu := range parseFixtureYAML(t, gPath, gcpProject) {
+						if gu.GetKind() == u.GetKind() && gu.GetName() == u.GetName() {
+							if extRef, ok, _ := unstructured.NestedString(gu.Object, "status", "externalRef"); ok && extRef != "" {
+								_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
+							}
+						}
+					}
+				}
+			}
+
 			// Inject status.externalRef for DataplexEntryGroup to simulate a reconciled entry group in static unit tests.
 			if u.GetKind() == "DataplexEntryGroup" && u.GroupVersionKind().Group == "dataplex.cnrm.cloud.google.com" {
 				projectID := annotations["cnrm.cloud.google.com/project-id"]

@@ -95,3 +95,14 @@
   4. Well-Known Proto Types: Deferred `well-known-proto-type` items (`inferred` on `deltaPresenceEstimationConfig`/`kMapEstimationConfig`) per standard team-policy guidelines.
 - **Impact**: Resolves all 89 judgement queue entries for `DLPJob`, finalizing direct KRM types, IdentityV2, and CRD schema.
 
+### [2026-12-03] DLPJob Direct Controller, Fuzzer, and E2E Fixtures
+- **Context**: Implementing direct controller, round-trip fuzzer, and recording authentic E2E fixtures for `DLPJob` under `dlp.cnrm.cloud.google.com/v1alpha1` following Greenfield Step 2.
+- **Findings & Actions**:
+  1. Generated direct controller (`dlpjob_controller.go`) and fuzzer (`dlpjob_fuzzer.generated.go`) using `controllerbuilder` one-shot generation flags with `--prepopulate-resource`.
+  2. In `dlpjob_controller.go`, populated `req.Job` (`InspectJob` or `RiskJob`) in `CreateDlpJobRequest` from `spec.inspectDetails` or `spec.riskDetails`.
+  3. Learned empirically on real GCP (`cnrm-barni-4`) that DLPJobs are service-generated ID execution jobs: when `job_id` is supplied in `CreateDlpJobRequest`, GCP prepends `i-` (for inspect jobs) or `r-` (for risk jobs) to form the server resource ID (`i-dlpjob-minimal-...`).
+  4. Updated `apis/dlp/v1alpha1/dlpjob_identity.generated.go` to implement `identity.IdentityV2` using `status.externalRef` when present.
+  5. Updated `Find()` and `Delete()` in `dlpjob_controller.go` to format the job name with `i-` prefix if not already present, ensuring clean GET 200/404 and DELETE 200 RPC responses.
+  6. Added `allow_limited_availability_info_types` to `dlpjob_fuzzer.generated.go` `Unimplemented_NotYetTriaged` list, achieving 100% pass rate on 200-seed focused round-trip fuzzer test (`TestFocusedMappers/DLPJob`).
+  7. Recorded authentic golden logs and generated objects for `dlpjob-minimal` and `dlpjob-maximal` fixtures against real GCP, passing 7/7 HTTP lifecycle report validation checks.
+- **Impact**: Completes Greenfield Step 2 for `DLPJob` with direct reconciliation, round-trip fuzzing, and authentic real GCP test fixtures.

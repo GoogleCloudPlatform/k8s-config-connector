@@ -34,7 +34,7 @@ var DLPJobGVK = GroupVersion.WithKind("DLPJob")
 type DLPJobSpec struct {
 	*parent.ProjectAndLocationRef `json:",inline"`
 
-	// The DLPJob name. If not given, the metadata.name will be used.
+	// The DLPJob name. The server-generated name of the resource. Used for acquisition only. Leave unset to create a new resource.
 	ResourceID *string `json:"resourceID,omitempty"`
 	// The type of job.
 	// +kcc:proto:field=google.privacy.dlp.v2.DlpJob.type

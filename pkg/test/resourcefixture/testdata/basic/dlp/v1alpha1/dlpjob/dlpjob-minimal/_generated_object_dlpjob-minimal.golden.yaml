@@ -1,0 +1,40 @@
+apiVersion: dlp.cnrm.cloud.google.com/v1alpha1
+kind: DLPJob
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 1
+  labels:
+    cnrm-test: "true"
+  name: dlpjob-minimal-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  inspectDetails:
+    requestedOptions:
+      jobConfig:
+        inspectConfig:
+          infoTypes:
+          - name: EMAIL_ADDRESS
+        storageConfig:
+          cloudStorageOptions:
+            fileSet:
+              url: gs://dlpjob-dep-${uniqueId}/*.txt
+  location: us-central1
+  projectRef:
+    external: projects/${projectId}
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/us-central1/dlpJobs/i-dlpjob-minimal-${uniqueId}
+  observedGeneration: 1
+  observedState:
+    createTime: "1970-01-01T00:00:00Z"
+    inspectDetails:
+      requestedOptions:
+        snapshotInspectTemplate: {}
+    state: PENDING

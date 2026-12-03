@@ -33,8 +33,8 @@ import (
 )
 
 var (
-	_ identity.IdentityV2 = &DLPJobIdentity{}
-	_ identity.Resource   = &DLPJob{}
+	_ identity.ServerGeneratedIdentity = &DLPJobIdentity{}
+	_ identity.Resource                = &DLPJob{}
 )
 
 var DLPJobIdentityFormat = gcpurls.Template[DLPJobIdentity]("dlp.googleapis.com", "projects/{project}/locations/{location}/dlpJobs/{dlpJob}")
@@ -45,6 +45,10 @@ type DLPJobIdentity struct {
 	Project  string
 	Location string
 	DlpJob   string
+}
+
+func (i *DLPJobIdentity) HasIdentitySpecified() bool {
+	return i.DlpJob != ""
 }
 
 func (i *DLPJobIdentity) String() string {
@@ -73,10 +77,7 @@ func (i *DLPJobIdentity) ParentString() string {
 }
 
 func getIdentityFromDLPJobSpec(ctx context.Context, reader client.Reader, obj *DLPJob) (*DLPJobIdentity, error) {
-	resourceID, err := refs.GetResourceID(obj)
-	if err != nil {
-		return nil, fmt.Errorf("cannot resolve resource ID: %w", err)
-	}
+	resourceID := common.ValueOf(obj.Spec.ResourceID)
 
 	projectID, err := refs.ResolveProjectID(ctx, reader, obj)
 	if err != nil {
@@ -107,6 +108,10 @@ func (obj *DLPJob) GetIdentity(ctx context.Context, reader client.Reader) (ident
 		statusIdentity := &DLPJobIdentity{}
 		if err := statusIdentity.FromExternal(externalRef); err != nil {
 			return nil, err
+		}
+
+		if specIdentity.DlpJob == "" {
+			specIdentity.DlpJob = statusIdentity.DlpJob
 		}
 
 		if statusIdentity.String() != specIdentity.String() {
