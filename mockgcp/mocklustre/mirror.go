@@ -60,6 +60,13 @@ func (s *lustreServer) CreateMirror(ctx context.Context, req *pb.CreateMirrorReq
 		return nil, err
 	}
 
+	if err := s.storage.Get(ctx, parent.String(), &pb.Instance{}); err != nil {
+		if status.Code(err) == codes.NotFound {
+			return nil, status.Errorf(codes.NotFound, "Resource '%s' was not found", parent.String())
+		}
+		return nil, err
+	}
+
 	mirrorID := req.GetMirrorId()
 	if mirrorID == "" {
 		tokens := strings.Split(req.GetMirror().GetName(), "/")
@@ -78,6 +85,7 @@ func (s *lustreServer) CreateMirror(ctx context.Context, req *pb.CreateMirrorReq
 	obj.CreateTime = timestamppb.New(now)
 	obj.UpdateTime = timestamppb.New(now)
 	obj.State = pb.Mirror_ACTIVE
+	obj.Uid = "0123456789abcdef"
 
 	if err := s.storage.Create(ctx, fqn, obj); err != nil {
 		return nil, err
