@@ -8301,16 +8301,11 @@
 [missing_field] crd=networksecuritypartnersserealms.networksecurity.cnrm.cloud.google.com version=v1alpha1: field ".spec.partnerNetwork" is not set in unstructured objects
 [missing_field] crd=networksecuritypartnersserealms.networksecurity.cnrm.cloud.google.com version=v1alpha1: field ".spec.partnerVPC" is not set in unstructured objects
 [missing_field] crd=networksecuritypartnersserealms.networksecurity.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=networkservicesagentgateways.networkservices.cnrm.cloud.google.com version=v1alpha1: field ".spec.description" is not set in unstructured objects
-[missing_field] crd=networkservicesagentgateways.networkservices.cnrm.cloud.google.com version=v1alpha1: field ".spec.googleManaged.governedAccessPath" is not set in unstructured objects
-[missing_field] crd=networkservicesagentgateways.networkservices.cnrm.cloud.google.com version=v1alpha1: field ".spec.labels" is not set in unstructured objects
-[missing_field] crd=networkservicesagentgateways.networkservices.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
 [missing_field] crd=networkservicesagentgateways.networkservices.cnrm.cloud.google.com version=v1alpha1: field ".spec.networkConfig.dnsPeeringConfig.domains[]" is not set in unstructured objects
 [missing_field] crd=networkservicesagentgateways.networkservices.cnrm.cloud.google.com version=v1alpha1: field ".spec.networkConfig.dnsPeeringConfig.targetNetworkRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=networkservicesagentgateways.networkservices.cnrm.cloud.google.com version=v1alpha1: field ".spec.networkConfig.dnsPeeringConfig.targetProjectRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=networkservicesagentgateways.networkservices.cnrm.cloud.google.com version=v1alpha1: field ".spec.networkConfig.egress.networkAttachmentRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=networkservicesagentgateways.networkservices.cnrm.cloud.google.com version=v1alpha1: field ".spec.networkConfig.egress.trustConfig.pemCertificates[]" is not set in unstructured objects
-[missing_field] crd=networkservicesagentgateways.networkservices.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=networkservicesagentgateways.networkservices.cnrm.cloud.google.com version=v1alpha1: field ".spec.registries[]" is not set in unstructured objects
 [missing_field] crd=networkservicesagentgateways.networkservices.cnrm.cloud.google.com version=v1alpha1: field ".spec.selfManaged.resourceURI" is not set in unstructured objects
 [missing_field] crd=networkservicesagentgateways.networkservices.cnrm.cloud.google.com version=v1alpha1: field ".spec.selfManaged.resourceURIs[]" is not set in unstructured objects
