@@ -79,12 +79,17 @@ type AgentGateway_AgentGatewayOutputCard struct {
 }
 */
 
+/* found existing non-generated go type "AgentGateway_GoogleManaged", skipping
+
 // +kcc:proto=google.cloud.networkservices.v1.AgentGateway.GoogleManaged
 type AgentGateway_GoogleManaged struct {
 	// Optional. Operating Mode of Agent Gateway.
 	// +kcc:proto:field=google.cloud.networkservices.v1.AgentGateway.GoogleManaged.governed_access_path
 	GovernedAccessPath *string `json:"governedAccessPath,omitempty"`
 }
+*/
+
+/* found existing non-generated go type "AgentGateway_NetworkConfig", skipping
 
 // +kcc:proto=google.cloud.networkservices.v1.AgentGateway.NetworkConfig
 type AgentGateway_NetworkConfig struct {
@@ -98,29 +103,32 @@ type AgentGateway_NetworkConfig struct {
 	// +kcc:proto:field=google.cloud.networkservices.v1.AgentGateway.NetworkConfig.dns_peering_config
 	DNSPeeringConfig *AgentGateway_NetworkConfig_DNSPeeringConfig `json:"dnsPeeringConfig,omitempty"`
 }
+*/
+
+/* found existing non-generated go type "AgentGateway_NetworkConfig_DNSPeeringConfig", skipping
 
 // +kcc:proto=google.cloud.networkservices.v1.AgentGateway.NetworkConfig.DnsPeeringConfig
 type AgentGateway_NetworkConfig_DNSPeeringConfig struct {
 	// Required. Domain names for which DNS queries should be forwarded to the
 	//  target network.
 	// +kcc:proto:field=google.cloud.networkservices.v1.AgentGateway.NetworkConfig.DnsPeeringConfig.domains
-	// +required
 	Domains []string `json:"domains,omitempty"`
 
 	// Required. Target project ID to which DNS queries should be forwarded
 	//  to. This can be the same project that contains the AgentGateway or a
 	//  different project.
 	// +kcc:proto:field=google.cloud.networkservices.v1.AgentGateway.NetworkConfig.DnsPeeringConfig.target_project
-	// +required
 	TargetProject *string `json:"targetProject,omitempty"`
 
 	// Required. Target network in 'target project' to which DNS queries
 	//  should be forwarded to. Must be in format of
 	//  `projects/{project}/global/networks/{network}`.
 	// +kcc:proto:field=google.cloud.networkservices.v1.AgentGateway.NetworkConfig.DnsPeeringConfig.target_network
-	// +required
 	TargetNetwork *string `json:"targetNetwork,omitempty"`
 }
+*/
+
+/* found existing non-generated go type "AgentGateway_NetworkConfig_Egress", skipping
 
 // +kcc:proto=google.cloud.networkservices.v1.AgentGateway.NetworkConfig.Egress
 type AgentGateway_NetworkConfig_Egress struct {
@@ -132,15 +140,20 @@ type AgentGateway_NetworkConfig_Egress struct {
 	// +kcc:proto:field=google.cloud.networkservices.v1.AgentGateway.NetworkConfig.Egress.trust_config
 	TrustConfig *AgentGateway_NetworkConfig_Egress_TrustConfig `json:"trustConfig,omitempty"`
 }
+*/
+
+/* found existing non-generated go type "AgentGateway_NetworkConfig_Egress_TrustConfig", skipping
 
 // +kcc:proto=google.cloud.networkservices.v1.AgentGateway.NetworkConfig.Egress.TrustConfig
 type AgentGateway_NetworkConfig_Egress_TrustConfig struct {
 	// Required. PEM encoded root certificates used to validate the identity
 	//  of the upstream servers/destinations during egress connections.
 	// +kcc:proto:field=google.cloud.networkservices.v1.AgentGateway.NetworkConfig.Egress.TrustConfig.pem_certificates
-	// +required
 	PemCertificates []string `json:"pemCertificates,omitempty"`
 }
+*/
+
+/* found existing non-generated go type "AgentGateway_SelfManaged", skipping
 
 // +kcc:proto=google.cloud.networkservices.v1.AgentGateway.SelfManaged
 type AgentGateway_SelfManaged struct {
@@ -155,6 +168,7 @@ type AgentGateway_SelfManaged struct {
 	// +kcc:proto:field=google.cloud.networkservices.v1.AgentGateway.SelfManaged.resource_uris
 	ResourceURIs []string `json:"resourceURIs,omitempty"`
 }
+*/
 
 /* found existing non-generated go type with proto tag "google.cloud.networkservices.v1.AgentGateway", skipping
 

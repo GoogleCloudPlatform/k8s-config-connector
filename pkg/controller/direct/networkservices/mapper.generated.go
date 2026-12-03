@@ -25,9 +25,12 @@ package networkservices
 
 import (
 	pb "cloud.google.com/go/networkservices/apiv1/networkservicespb"
+	krmcomputerefs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/refs"
+	krmcomputev1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/v1alpha1"
 	krmcomputev1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/v1beta1"
 	krmnetworkservicesv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/networkservices/v1alpha1"
 	krmnetworkservicesv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/networkservices/v1beta1"
+	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	krmservicedirectoryv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/servicedirectory/v1alpha1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 )
@@ -92,8 +95,12 @@ func AgentGateway_NetworkConfig_DNSPeeringConfig_v1alpha1_FromProto(mapCtx *dire
 	}
 	out := &krmnetworkservicesv1alpha1.AgentGateway_NetworkConfig_DNSPeeringConfig{}
 	out.Domains = in.Domains
-	out.TargetProject = direct.LazyPtr(in.GetTargetProject())
-	out.TargetNetwork = direct.LazyPtr(in.GetTargetNetwork())
+	if in.GetTargetProject() != "" {
+		out.TargetProjectRef = &refsv1beta1.ProjectRef{External: in.GetTargetProject()}
+	}
+	if in.GetTargetNetwork() != "" {
+		out.TargetNetworkRef = &krmcomputerefs.ComputeNetworkRef{External: in.GetTargetNetwork()}
+	}
 	return out
 }
 func AgentGateway_NetworkConfig_DNSPeeringConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmnetworkservicesv1alpha1.AgentGateway_NetworkConfig_DNSPeeringConfig) *pb.AgentGateway_NetworkConfig_DnsPeeringConfig {
@@ -102,8 +109,12 @@ func AgentGateway_NetworkConfig_DNSPeeringConfig_v1alpha1_ToProto(mapCtx *direct
 	}
 	out := &pb.AgentGateway_NetworkConfig_DnsPeeringConfig{}
 	out.Domains = in.Domains
-	out.TargetProject = direct.ValueOf(in.TargetProject)
-	out.TargetNetwork = direct.ValueOf(in.TargetNetwork)
+	if in.TargetProjectRef != nil {
+		out.TargetProject = in.TargetProjectRef.External
+	}
+	if in.TargetNetworkRef != nil {
+		out.TargetNetwork = in.TargetNetworkRef.External
+	}
 	return out
 }
 func AgentGateway_NetworkConfig_Egress_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AgentGateway_NetworkConfig_Egress) *krmnetworkservicesv1alpha1.AgentGateway_NetworkConfig_Egress {
@@ -111,7 +122,9 @@ func AgentGateway_NetworkConfig_Egress_v1alpha1_FromProto(mapCtx *direct.MapCont
 		return nil
 	}
 	out := &krmnetworkservicesv1alpha1.AgentGateway_NetworkConfig_Egress{}
-	out.NetworkAttachment = direct.LazyPtr(in.GetNetworkAttachment())
+	if in.GetNetworkAttachment() != "" {
+		out.NetworkAttachmentRef = &krmcomputev1alpha1.ComputeNetworkAttachmentRef{External: in.GetNetworkAttachment()}
+	}
 	out.TrustConfig = AgentGateway_NetworkConfig_Egress_TrustConfig_v1alpha1_FromProto(mapCtx, in.GetTrustConfig())
 	return out
 }
@@ -120,7 +133,9 @@ func AgentGateway_NetworkConfig_Egress_v1alpha1_ToProto(mapCtx *direct.MapContex
 		return nil
 	}
 	out := &pb.AgentGateway_NetworkConfig_Egress{}
-	out.NetworkAttachment = direct.ValueOf(in.NetworkAttachment)
+	if in.NetworkAttachmentRef != nil {
+		out.NetworkAttachment = in.NetworkAttachmentRef.External
+	}
 	out.TrustConfig = AgentGateway_NetworkConfig_Egress_TrustConfig_v1alpha1_ToProto(mapCtx, in.TrustConfig)
 	return out
 }
@@ -786,6 +801,7 @@ func NetworkServicesAgentGatewayObservedState_v1alpha1_FromProto(mapCtx *direct.
 	// MISSING: Name
 	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
 	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	out.Etag = direct.LazyPtr(in.GetEtag())
 	// MISSING: Protocols
 	out.AgentGatewayCard = AgentGateway_AgentGatewayOutputCardObservedState_v1alpha1_FromProto(mapCtx, in.GetAgentGatewayCard())
 	return out
@@ -798,6 +814,7 @@ func NetworkServicesAgentGatewayObservedState_v1alpha1_ToProto(mapCtx *direct.Ma
 	// MISSING: Name
 	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
 	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	out.Etag = direct.ValueOf(in.Etag)
 	// MISSING: Protocols
 	out.AgentGatewayCard = AgentGateway_AgentGatewayOutputCardObservedState_v1alpha1_ToProto(mapCtx, in.AgentGatewayCard)
 	return out
@@ -812,7 +829,6 @@ func NetworkServicesAgentGatewaySpec_v1alpha1_FromProto(mapCtx *direct.MapContex
 	// MISSING: Name
 	out.Labels = in.Labels
 	out.Description = direct.LazyPtr(in.GetDescription())
-	out.Etag = direct.LazyPtr(in.GetEtag())
 	// MISSING: Protocols
 	out.Registries = in.Registries
 	out.NetworkConfig = AgentGateway_NetworkConfig_v1alpha1_FromProto(mapCtx, in.GetNetworkConfig())
@@ -832,7 +848,6 @@ func NetworkServicesAgentGatewaySpec_v1alpha1_ToProto(mapCtx *direct.MapContext,
 	// MISSING: Name
 	out.Labels = in.Labels
 	out.Description = direct.ValueOf(in.Description)
-	out.Etag = direct.ValueOf(in.Etag)
 	// MISSING: Protocols
 	out.Registries = in.Registries
 	out.NetworkConfig = AgentGateway_NetworkConfig_v1alpha1_ToProto(mapCtx, in.NetworkConfig)

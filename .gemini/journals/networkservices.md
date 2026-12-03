@@ -43,16 +43,21 @@
   4. Created minimal and maximal test fixtures and recorded golden traffic (`_http.log`) and probe audits (`_audit_probe.log`) against live GCP with `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`.
 - **Impact**: Fully functional direct controller for `NetworkServicesServiceLBPolicy` verified against real GCP with golden logs and fuzz testing.
 
-### [2026-11-06] Prepopulating KRM Types, Identity, and Judgement Queue for NetworkServicesAgentGateway
-- **Context**: Prepopulating direct KRM types, identity, reference, and `judgement_queue.yaml` for `NetworkServicesAgentGateway` (Issue #15165).
+### [2026-12-03] Finalizing Direct KRM Types and Identity for NetworkServicesAgentGateway (Step 1b)
+- **Context**: Triaging `judgement_queue.yaml` and finalizing direct KRM types, identity, and references for `NetworkServicesAgentGateway` (Issue #17044).
 - **Problem**:
-  1. `cloud.google.com/go/networkservices` in `go.mod` was pinned to `v0.6.0`, which did not contain `AgentGateway` pb types or `ResourceUris` field on `AgentGateway_SelfManaged`.
-  2. Updating `cloud.google.com/go/networkservices` to `latest` (v1.8.1) failed because it forced transitively updating other Google Cloud SDKs whose newer transitive `genproto` dependency conflicted with legacy modules (`billing`, `firestore`, `tags`, etc.).
+  1. `NetworkServicesAgentGateway` had 9 open entries in `judgement_queue.yaml`.
+  2. `spec.location` and `spec.projectRef` needed to be replaced with inlined `*parent.ProjectAndLocationRef`.
+  3. `spec.etag` was present in `Spec` instead of `ObservedState`.
+  4. Top-level `spec.labels` was present in `Spec` and needed to be removed.
+  5. `spec.networkConfig.dnsPeeringConfig.targetNetwork` referenced `compute.googleapis.com/Network` and needed to be converted to `*computerefs.ComputeNetworkRef`.
+  6. `spec.networkConfig.egress.networkAttachment` referenced `NetworkAttachment` and needed to be converted to `*computev1alpha1.ComputeNetworkAttachmentRef`.
+  7. `spec.registries` referenced `agentregistry.googleapis.com` project/location URIs; resolved as non-applicable and recorded in `tests/apichecks/testdata/exceptions/refs_deferred.txt`.
 - **Solution**:
-  1. Updated `cloud.google.com/go/networkservices` specifically to `v1.4.0` in `go.mod`, which introduced full `AgentGateway` support without conflicting with pinned dependencies.
-  2. Added `--prepopulate-resource` and `--resource NetworkServicesAgentGateway:AgentGateway` to `generate-types` and `generate-identity` in `apis/networkservices/generate.sh`.
-  3. Added `NetworkServicesAgentGateway` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
-  4. Ran `apis/networkservices/generate.sh` and updated test golden exception files (`alpha-missingfields.txt` and `spec_dislike_etag.txt`).
-- **Impact**: Cleanly scaffolds `NetworkServicesAgentGateway` with complete KRM types, IdentityV2, reference, and judgement queue for Step 1b triage.
+  1. Updated `networkservicesagentgateway_types.go` with inlined `*parent.ProjectAndLocationRef`, moved nested structs from `types.generated.go`, converted `targetNetwork` and `networkAttachment` to KCC reference types, removed `labels` and `etag` from Spec, and added `etag` to `ObservedState`.
+  2. Resolved all entries in `judgement_queue.yaml`.
+  3. Added deferred ref exception to `tests/apichecks/testdata/exceptions/refs_deferred.txt` for `spec.registries`.
+  4. Ran `./apis/networkservices/generate.sh` and updated apichecks exception baselines.
+- **Impact**: All judgement queue entries for `NetworkServicesAgentGateway` are resolved, and direct KRM types, identities, and references are finalized.
 
 

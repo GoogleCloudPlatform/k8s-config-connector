@@ -15,12 +15,13 @@
 // API sources for NetworkServicesAgentGateway, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/1765b559c42386788ff0c6412491277b4791107a/google/cloud/networkservices/v1/agent_gateway.proto
 // +kcc:source:service-docs=https://cloud.google.com/networking
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/networking/docs/reference/rest/v1/projects.locations.agentGateways
 
 package v1alpha1
 
 import (
+	parent "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/parent"
+	computerefs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/refs"
+	computev1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/v1alpha1"
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -32,14 +33,11 @@ var NetworkServicesAgentGatewayGVK = GroupVersion.WithKind("NetworkServicesAgent
 // +kcc:spec:proto=google.cloud.networkservices.v1.AgentGateway
 // +kcc:required-from-proto
 type NetworkServicesAgentGatewaySpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
+	*parent.ProjectAndLocationRef `json:",inline"`
 
 	// The NetworkServicesAgentGateway name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
+
 	// Optional. Proxy is orchestrated and managed by GoogleCloud in a tenant
 	//  project.
 	// +kcc:proto:field=google.cloud.networkservices.v1.AgentGateway.google_managed
@@ -59,13 +57,6 @@ type NetworkServicesAgentGatewaySpec struct {
 	// +kcc:proto:field=google.cloud.networkservices.v1.AgentGateway.description
 	Description *string `json:"description,omitempty"`
 
-	// Optional. Etag of the resource.
-	//  If this is provided, it must match the server's etag. If the provided etag
-	//  does not match the server's etag, the request will fail with a 409 ABORTED
-	//  error.
-	// +kcc:proto:field=google.cloud.networkservices.v1.AgentGateway.etag
-	Etag *string `json:"etag,omitempty"`
-
 	// Optional. A list of Agent registries containing the agents, MCP servers and
 	//  tools governed by the Agent Gateway. Note: Currently limited to
 	//  project-scoped registries Must be of format
@@ -76,6 +67,82 @@ type NetworkServicesAgentGatewaySpec struct {
 	// Optional. Network configuration for the AgentGateway.
 	// +kcc:proto:field=google.cloud.networkservices.v1.AgentGateway.network_config
 	NetworkConfig *AgentGateway_NetworkConfig `json:"networkConfig,omitempty"`
+}
+
+// +kcc:proto=google.cloud.networkservices.v1.AgentGateway.GoogleManaged
+type AgentGateway_GoogleManaged struct {
+	// Optional. Operating Mode of Agent Gateway.
+	// +kcc:proto:field=google.cloud.networkservices.v1.AgentGateway.GoogleManaged.governed_access_path
+	GovernedAccessPath *string `json:"governedAccessPath,omitempty"`
+}
+
+// +kcc:proto=google.cloud.networkservices.v1.AgentGateway.SelfManaged
+type AgentGateway_SelfManaged struct {
+	// Optional. A supported Google Cloud networking proxy in the Project and
+	// Location
+	// +kcc:proto:field=google.cloud.networkservices.v1.AgentGateway.SelfManaged.resource_uri
+	ResourceURI *string `json:"resourceURI,omitempty"`
+
+	// Optional. Supported Google Cloud networking proxies in the Project and
+	// Location
+	// +kcc:proto:field=google.cloud.networkservices.v1.AgentGateway.SelfManaged.resource_uris
+	ResourceURIs []string `json:"resourceURIs,omitempty"`
+}
+
+// +kcc:proto=google.cloud.networkservices.v1.AgentGateway.NetworkConfig
+type AgentGateway_NetworkConfig struct {
+	// Optional. Optional PSC-Interface network attachment for connectivity to
+	// your private VPCs network.
+	// +kcc:proto:field=google.cloud.networkservices.v1.AgentGateway.NetworkConfig.egress
+	Egress *AgentGateway_NetworkConfig_Egress `json:"egress,omitempty"`
+
+	// Optional. Optional DNS peering configuration for connectivity to your
+	// private VPC network.
+	// +kcc:proto:field=google.cloud.networkservices.v1.AgentGateway.NetworkConfig.dns_peering_config
+	DNSPeeringConfig *AgentGateway_NetworkConfig_DNSPeeringConfig `json:"dnsPeeringConfig,omitempty"`
+}
+
+// +kcc:proto=google.cloud.networkservices.v1.AgentGateway.NetworkConfig.Egress
+type AgentGateway_NetworkConfig_Egress struct {
+	// Optional. The URI of the Network Attachment resource.
+	// +kcc:proto:field=google.cloud.networkservices.v1.AgentGateway.NetworkConfig.Egress.network_attachment
+	NetworkAttachmentRef *computev1alpha1.ComputeNetworkAttachmentRef `json:"networkAttachmentRef,omitempty"`
+
+	// Optional. TrustConfig defines the trust configuration for egress.
+	// +kcc:proto:field=google.cloud.networkservices.v1.AgentGateway.NetworkConfig.Egress.trust_config
+	TrustConfig *AgentGateway_NetworkConfig_Egress_TrustConfig `json:"trustConfig,omitempty"`
+}
+
+// +kcc:proto=google.cloud.networkservices.v1.AgentGateway.NetworkConfig.Egress.TrustConfig
+type AgentGateway_NetworkConfig_Egress_TrustConfig struct {
+	// Required. PEM encoded root certificates used to validate the identity
+	// of the upstream servers/destinations during egress connections.
+	// +required
+	// +kcc:proto:field=google.cloud.networkservices.v1.AgentGateway.NetworkConfig.Egress.TrustConfig.pem_certificates
+	PemCertificates []string `json:"pemCertificates,omitempty"`
+}
+
+// +kcc:proto=google.cloud.networkservices.v1.AgentGateway.NetworkConfig.DnsPeeringConfig
+type AgentGateway_NetworkConfig_DNSPeeringConfig struct {
+	// Required. Domain names for which DNS queries should be forwarded to the
+	// target network.
+	// +required
+	// +kcc:proto:field=google.cloud.networkservices.v1.AgentGateway.NetworkConfig.DnsPeeringConfig.domains
+	Domains []string `json:"domains,omitempty"`
+
+	// Required. Target project ID to which DNS queries should be forwarded
+	// to. This can be the same project that contains the AgentGateway or a
+	// different project.
+	// +required
+	// +kcc:proto:field=google.cloud.networkservices.v1.AgentGateway.NetworkConfig.DnsPeeringConfig.target_project
+	TargetProjectRef *refsv1beta1.ProjectRef `json:"targetProjectRef,omitempty"`
+
+	// Required. Target network in 'target project' to which DNS queries
+	// should be forwarded to. Must be in format of
+	// `projects/{project}/global/networks/{network}`.
+	// +required
+	// +kcc:proto:field=google.cloud.networkservices.v1.AgentGateway.NetworkConfig.DnsPeeringConfig.target_network
+	TargetNetworkRef *computerefs.ComputeNetworkRef `json:"targetNetworkRef,omitempty"`
 }
 
 // NetworkServicesAgentGatewayStatus defines the config connector machine state of NetworkServicesAgentGateway
@@ -105,6 +172,10 @@ type NetworkServicesAgentGatewayObservedState struct {
 	// +kcc:proto:field=google.cloud.networkservices.v1.AgentGateway.update_time
 	UpdateTime *string `json:"updateTime,omitempty"`
 
+	// Etag of the resource.
+	// +kcc:proto:field=google.cloud.networkservices.v1.AgentGateway.etag
+	Etag *string `json:"etag,omitempty"`
+
 	// Output only. Field for populated AgentGateway card.
 	// +kcc:proto:field=google.cloud.networkservices.v1.AgentGateway.agent_gateway_card
 	AgentGatewayCard *AgentGateway_AgentGatewayOutputCardObservedState `json:"agentGatewayCard,omitempty"`
@@ -115,6 +186,7 @@ type NetworkServicesAgentGatewayObservedState struct {
 // +kubebuilder:resource:categories=gcp,shortName=gcpnetworkservicesagentgateway;gcpnetworkservicesagentgateways
 // +kubebuilder:subresource:status
 // +kubebuilder:metadata:labels="cnrm.cloud.google.com/managed-by-kcc=true"
+// +kubebuilder:metadata:labels="cnrm.cloud.google.com/stability-level=alpha"
 // +kubebuilder:metadata:labels="cnrm.cloud.google.com/system=true"
 // +kubebuilder:printcolumn:name="Age",JSONPath=".metadata.creationTimestamp",type="date"
 // +kubebuilder:printcolumn:name="Ready",JSONPath=".status.conditions[?(@.type=='Ready')].status",type="string",description="When 'True', the most recent reconcile of the resource succeeded"
