@@ -673,6 +673,7 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		delete(v, "updateTime")
 		delete(v, "update-time")
 		delete(v, "updateTimestamp")
+		delete(v, "lastModified")
 		delete(v, "consistencyMembershipResolutionTime")
 		delete(v, "rolloutOperation")
 		delete(v, "activationUpdateTime")

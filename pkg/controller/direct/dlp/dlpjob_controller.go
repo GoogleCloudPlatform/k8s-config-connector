@@ -158,9 +158,13 @@ func (a *DlpJobAdapter) Create(ctx context.Context, createOp *directbase.CreateO
 	log.V(2).Info("creating DlpJob", "name", a.id)
 	mapCtx := &direct.MapContext{}
 
+	jobID := a.id.DlpJob
+	if jobID == "" {
+		jobID = a.desired.GetName()
+	}
 	req := &dlppb.CreateDlpJobRequest{
 		Parent: a.id.ParentString(),
-		JobId:  a.id.DlpJob,
+		JobId:  jobID,
 	}
 	if a.desired.Spec.InspectDetails != nil && a.desired.Spec.InspectDetails.RequestedOptions != nil && a.desired.Spec.InspectDetails.RequestedOptions.JobConfig != nil {
 		req.Job = &dlppb.CreateDlpJobRequest_InspectJob{

@@ -4,7 +4,7 @@
   name: dlpjob-dep-${uniqueId}
   namespace: ${uniqueId}
   version: v1beta1
-- caisURL: //dlp.googleapis.com/projects/${projectId}/locations/us-central1/dlpJobs/dlpjob-minimal-${uniqueId}
+- caisURL: //dlp.googleapis.com/projects/${projectId}/locations/us-central1/dlpJobs/i-dlpjob-minimal-${uniqueId}
   group: dlp.cnrm.cloud.google.com
   kind: DLPJob
   name: dlpjob-minimal-${uniqueId}

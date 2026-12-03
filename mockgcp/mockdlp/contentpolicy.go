@@ -92,7 +92,10 @@ type parentName struct {
 }
 
 func (n *parentName) String() string {
-	return "projects/" + n.Project.ID + "/locations/" + n.Location
+	if n.Location != "" {
+		return "projects/" + n.Project.ID + "/locations/" + n.Location
+	}
+	return "projects/" + n.Project.ID
 }
 
 func (s *dlpServiceServer) parseParent(parent string) (*parentName, error) {
@@ -113,9 +116,25 @@ func (s *dlpServiceServer) parseParent(parent string) (*parentName, error) {
 			Location: tokens[3],
 		}, nil
 	}
+	if len(tokens) == 2 && tokens[0] == "projects" {
+		projectName, err := projects.ParseProjectName("projects/" + tokens[1])
+		if err != nil {
+			return nil, err
+		}
+
+		project, err := s.Projects.GetProject(projectName)
+		if err != nil {
+			return nil, err
+		}
+
+		return &parentName{
+			Project:  project,
+			Location: "",
+		}, nil
+	}
 	return nil, status.Errorf(
 		codes.InvalidArgument,
-		"parent %q is not valid. expected format is projects/<projectID>/locations/<location>",
+		"parent %q is not valid. expected format is projects/<projectID>/locations/<location> or projects/<projectID>",
 		parent,
 	)
 }
