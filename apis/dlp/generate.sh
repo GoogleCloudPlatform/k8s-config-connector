@@ -43,7 +43,9 @@ ${CONTROLLERBUILDER} generate-types \
   --api-version dlp.cnrm.cloud.google.com/v1alpha1 \
   --resource DLPContentPolicy:ContentPolicy \
   --resource DLPConnection:Connection \
+  --resource DLPJob:DlpJob \
   --include-skipped-output \
+  --allow-non-declarative \
   --prepopulate-resource
 
 ${CONTROLLERBUILDER} generate-identity \
@@ -51,10 +53,12 @@ ${CONTROLLERBUILDER} generate-identity \
   --api-version dlp.cnrm.cloud.google.com/v1alpha1 \
   --resource DLPContentPolicy:ContentPolicy \
   --resource DLPConnection:Connection \
-  --pattern DLPConnection=projects/{project}/locations/{location}/connections/{connection}
+  --resource DLPJob:DlpJob \
+  --pattern DLPConnection=projects/{project}/locations/{location}/connections/{connection} \
+  --pattern DLPJob=projects/{project}/locations/{location}/dlpJobs/{dlpJob}
 
 ${CONTROLLERBUILDER} generate-mapper \
-  --service google.privacy.dlp.v2 \
+  --service google.privacy.dlp.v2,google.type \
   --api-version dlp.cnrm.cloud.google.com/v1alpha1 \
   --include-skipped-output \
   --prepopulate-resource

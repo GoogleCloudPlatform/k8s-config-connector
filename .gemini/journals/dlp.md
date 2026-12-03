@@ -48,6 +48,17 @@
   3. Prepopulated 6 open entries in `apis/dlp/judgement_queue.yaml` (including `untriaged-bulk-generation`, `identity-multi-pattern`, `identity-server-generated-id`, `sensitive-field`, `possible-reference-by-name`, and `location-or-parent-ref`) for Step 1b triage.
   4. Updated `dlpconnectionbasic/create.yaml` to use `passwordSecretVersionName` matching the raw proto field and generated CRD schema.
   5. Recorded `.spec.cloudSQL.usernamePassword` in `tests/apichecks/testdata/exceptions/sensitive.txt`.
+
+### [2026-12-02] DLPJob Prepopulate Types, Identity, and Judgement Queue
+- **Context**: Prepopulating direct KRM types, identity, and judgement queue for `DLPJob` under `dlp.cnrm.cloud.google.com/v1alpha1` following Greenfield Step 1a (`prepopulate/SKILL.md`).
+- **Findings & Actions**:
+  1. Updated `apis/dlp/generate.sh` to include `DLPJob:DlpJob` in `generate-types --prepopulate-resource` (with `--allow-non-declarative` because `google.privacy.dlp.v2` defines `CreateDlpJob` without `UpdateDlpJob`, representing an execution job) and `generate-identity` (with `--pattern DLPJob=projects/{project}/locations/{location}/dlpJobs/{dlpJob}`).
+  2. Included `,google.type` in `generate-mapper` `--service` in `apis/dlp/generate.sh` to resolve `TimeOfDay` and `Date` proto mapping helpers required by `DlpJob`.
+  3. Added `DLPJob` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  4. Added `dlpjobs.dlp.cnrm.cloud.google.com` to `knownInvalidCRDs` in `tests/apichecks/crds_test.go` due to empty oneof option (`spec.inspectDetails.requestedOptions.jobConfig.actions[].jobNotificationEmails`).
+  5. Added `{ServicePrefix: "DLP", Message: "DlpJob", Want: "DLPJob"}` to `knownKindNames` in `tests/apichecks/kind_name_violations_test.go` to avoid duplicating the `DLP` service prefix on `DlpJob`.
+  6. Generated initial direct KRM types (`dlpjob_types.go`), IdentityV2 (`dlpjob_identity.generated.go`, `dlpjob_reference.generated.go`, `dlpjob_identity_generated_test.go`), CRD, mappers, and open entries in `apis/dlp/judgement_queue.yaml` for Step 1b triage.
+
 - **Impact**: Prepopulates types, identity, and judgement queue for `DLPConnection`, enabling Greenfield Step 1b triage.
 
 ### [2026-11-30] DLPConnection Judgement Queue Triage and Type Finalization
@@ -74,4 +85,13 @@
   6. Created `dlpconnection-minimal` (testing `cloudSQLIAM`) and `dlpconnection-maximal` (testing `usernamePassword` with `SecretManagerSecretVersionRef` dependency) fixtures and recorded them against real GCP, passing all 7/7 validation checks in the HTTP lifecycle report.
   7. Verified 200-seed round-trip fuzzer test (`TestFocusedMappers`) and API conformance checks.
 - **Impact**: Fully implements the direct controller and authentic E2E fixtures for `DLPConnection`.
+
+### [2026-12-02] DLPJob Judgement Queue Triage and Type Finalization
+- **Context**: Triaging `apis/dlp/judgement_queue.yaml` and finalizing direct KRM types and identity for `DLPJob` under `apis/dlp/v1alpha1`.
+- **Findings & Actions**:
+  1. Parent & Location (`identity-root-unknown`): Inlined `*parent.ProjectAndLocationRef` in `DLPJobSpec`, replacing `ProjectRef`, providing `projectRef` and `location` for pattern `projects/{project}/locations/{location}/dlpJobs/{dlpJob}`.
+  2. Status Fields (`possible-status-field-in-spec`): Moved server-populated job execution output fields (`state`, `startTime`, `endTime`) from `DLPJobSpec` to `DLPJobObservedState`.
+  3. Resource References: Moved `Action_PublishToPubSub` to `dlpjob_types.go` and converted `Topic` to `TopicRef *pubsubv1beta1.PubSubTopicRef` (`json:"topicRef,omitempty"`). Triaged 36 `cryptoKeyName` entries as inline string fields in `KMSWrappedCryptoKey`, 35 `datasetID`/`projectID`/`tableID` entries as inline string fields in `BigQueryTable`, `jobTriggerName` as server-populated string output, and `cloudStorageOutput` as non-representable GCS URI string. Added `regexFileSet.bucketName` to `tests/apichecks/testdata/exceptions/refs_deferred.txt`.
+  4. Well-Known Proto Types: Deferred `well-known-proto-type` items (`inferred` on `deltaPresenceEstimationConfig`/`kMapEstimationConfig`) per standard team-policy guidelines.
+- **Impact**: Resolves all 89 judgement queue entries for `DLPJob`, finalizing direct KRM types, IdentityV2, and CRD schema.
 
