@@ -59,6 +59,134 @@ func BigQuerySourceObservedState_ToProto(mapCtx *direct.MapContext, in *krm.BigQ
 	out.DataSchema = direct.ValueOf(in.DataSchema)
 	return out
 }
+func CatalogAttribute_FromProto(mapCtx *direct.MapContext, in *pb.CatalogAttribute) *krm.CatalogAttribute {
+	if in == nil {
+		return nil
+	}
+	out := &krm.CatalogAttribute{}
+	out.Key = direct.LazyPtr(in.GetKey())
+	// MISSING: InUse
+	// MISSING: Type
+	out.IndexableOption = direct.Enum_FromProto(mapCtx, in.GetIndexableOption())
+	out.DynamicFacetableOption = direct.Enum_FromProto(mapCtx, in.GetDynamicFacetableOption())
+	out.SearchableOption = direct.Enum_FromProto(mapCtx, in.GetSearchableOption())
+	out.ExactSearchableOption = direct.Enum_FromProto(mapCtx, in.GetExactSearchableOption())
+	out.RetrievableOption = direct.Enum_FromProto(mapCtx, in.GetRetrievableOption())
+	out.FacetConfig = CatalogAttribute_FacetConfig_FromProto(mapCtx, in.GetFacetConfig())
+	return out
+}
+func CatalogAttribute_ToProto(mapCtx *direct.MapContext, in *krm.CatalogAttribute) *pb.CatalogAttribute {
+	if in == nil {
+		return nil
+	}
+	out := &pb.CatalogAttribute{}
+	out.Key = direct.ValueOf(in.Key)
+	// MISSING: InUse
+	// MISSING: Type
+	out.IndexableOption = direct.Enum_ToProto[pb.CatalogAttribute_IndexableOption](mapCtx, in.IndexableOption)
+	out.DynamicFacetableOption = direct.Enum_ToProto[pb.CatalogAttribute_DynamicFacetableOption](mapCtx, in.DynamicFacetableOption)
+	out.SearchableOption = direct.Enum_ToProto[pb.CatalogAttribute_SearchableOption](mapCtx, in.SearchableOption)
+	out.ExactSearchableOption = direct.Enum_ToProto[pb.CatalogAttribute_ExactSearchableOption](mapCtx, in.ExactSearchableOption)
+	out.RetrievableOption = direct.Enum_ToProto[pb.CatalogAttribute_RetrievableOption](mapCtx, in.RetrievableOption)
+	out.FacetConfig = CatalogAttribute_FacetConfig_ToProto(mapCtx, in.FacetConfig)
+	return out
+}
+func CatalogAttribute_FacetConfig_FromProto(mapCtx *direct.MapContext, in *pb.CatalogAttribute_FacetConfig) *krm.CatalogAttribute_FacetConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.CatalogAttribute_FacetConfig{}
+	out.FacetIntervals = direct.Slice_FromProto(mapCtx, in.FacetIntervals, Interval_FromProto)
+	out.IgnoredFacetValues = direct.Slice_FromProto(mapCtx, in.IgnoredFacetValues, CatalogAttribute_FacetConfig_IgnoredFacetValues_FromProto)
+	out.MergedFacetValues = direct.Slice_FromProto(mapCtx, in.MergedFacetValues, CatalogAttribute_FacetConfig_MergedFacetValue_FromProto)
+	out.MergedFacet = CatalogAttribute_FacetConfig_MergedFacet_FromProto(mapCtx, in.GetMergedFacet())
+	out.RerankConfig = CatalogAttribute_FacetConfig_RerankConfig_FromProto(mapCtx, in.GetRerankConfig())
+	return out
+}
+func CatalogAttribute_FacetConfig_ToProto(mapCtx *direct.MapContext, in *krm.CatalogAttribute_FacetConfig) *pb.CatalogAttribute_FacetConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.CatalogAttribute_FacetConfig{}
+	out.FacetIntervals = direct.Slice_ToProto(mapCtx, in.FacetIntervals, Interval_ToProto)
+	out.IgnoredFacetValues = direct.Slice_ToProto(mapCtx, in.IgnoredFacetValues, CatalogAttribute_FacetConfig_IgnoredFacetValues_ToProto)
+	out.MergedFacetValues = direct.Slice_ToProto(mapCtx, in.MergedFacetValues, CatalogAttribute_FacetConfig_MergedFacetValue_ToProto)
+	out.MergedFacet = CatalogAttribute_FacetConfig_MergedFacet_ToProto(mapCtx, in.MergedFacet)
+	out.RerankConfig = CatalogAttribute_FacetConfig_RerankConfig_ToProto(mapCtx, in.RerankConfig)
+	return out
+}
+func CatalogAttribute_FacetConfig_IgnoredFacetValues_FromProto(mapCtx *direct.MapContext, in *pb.CatalogAttribute_FacetConfig_IgnoredFacetValues) *krm.CatalogAttribute_FacetConfig_IgnoredFacetValues {
+	if in == nil {
+		return nil
+	}
+	out := &krm.CatalogAttribute_FacetConfig_IgnoredFacetValues{}
+	out.Values = in.Values
+	out.StartTime = direct.StringTimestamp_FromProto(mapCtx, in.GetStartTime())
+	out.EndTime = direct.StringTimestamp_FromProto(mapCtx, in.GetEndTime())
+	return out
+}
+func CatalogAttribute_FacetConfig_IgnoredFacetValues_ToProto(mapCtx *direct.MapContext, in *krm.CatalogAttribute_FacetConfig_IgnoredFacetValues) *pb.CatalogAttribute_FacetConfig_IgnoredFacetValues {
+	if in == nil {
+		return nil
+	}
+	out := &pb.CatalogAttribute_FacetConfig_IgnoredFacetValues{}
+	out.Values = in.Values
+	out.StartTime = direct.StringTimestamp_ToProto(mapCtx, in.StartTime)
+	out.EndTime = direct.StringTimestamp_ToProto(mapCtx, in.EndTime)
+	return out
+}
+func CatalogAttribute_FacetConfig_MergedFacet_FromProto(mapCtx *direct.MapContext, in *pb.CatalogAttribute_FacetConfig_MergedFacet) *krm.CatalogAttribute_FacetConfig_MergedFacet {
+	if in == nil {
+		return nil
+	}
+	out := &krm.CatalogAttribute_FacetConfig_MergedFacet{}
+	out.MergedFacetKey = direct.LazyPtr(in.GetMergedFacetKey())
+	return out
+}
+func CatalogAttribute_FacetConfig_MergedFacet_ToProto(mapCtx *direct.MapContext, in *krm.CatalogAttribute_FacetConfig_MergedFacet) *pb.CatalogAttribute_FacetConfig_MergedFacet {
+	if in == nil {
+		return nil
+	}
+	out := &pb.CatalogAttribute_FacetConfig_MergedFacet{}
+	out.MergedFacetKey = direct.ValueOf(in.MergedFacetKey)
+	return out
+}
+func CatalogAttribute_FacetConfig_MergedFacetValue_FromProto(mapCtx *direct.MapContext, in *pb.CatalogAttribute_FacetConfig_MergedFacetValue) *krm.CatalogAttribute_FacetConfig_MergedFacetValue {
+	if in == nil {
+		return nil
+	}
+	out := &krm.CatalogAttribute_FacetConfig_MergedFacetValue{}
+	out.Values = in.Values
+	out.MergedValue = direct.LazyPtr(in.GetMergedValue())
+	return out
+}
+func CatalogAttribute_FacetConfig_MergedFacetValue_ToProto(mapCtx *direct.MapContext, in *krm.CatalogAttribute_FacetConfig_MergedFacetValue) *pb.CatalogAttribute_FacetConfig_MergedFacetValue {
+	if in == nil {
+		return nil
+	}
+	out := &pb.CatalogAttribute_FacetConfig_MergedFacetValue{}
+	out.Values = in.Values
+	out.MergedValue = direct.ValueOf(in.MergedValue)
+	return out
+}
+func CatalogAttribute_FacetConfig_RerankConfig_FromProto(mapCtx *direct.MapContext, in *pb.CatalogAttribute_FacetConfig_RerankConfig) *krm.CatalogAttribute_FacetConfig_RerankConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.CatalogAttribute_FacetConfig_RerankConfig{}
+	out.RerankFacet = direct.LazyPtr(in.GetRerankFacet())
+	out.FacetValues = in.FacetValues
+	return out
+}
+func CatalogAttribute_FacetConfig_RerankConfig_ToProto(mapCtx *direct.MapContext, in *krm.CatalogAttribute_FacetConfig_RerankConfig) *pb.CatalogAttribute_FacetConfig_RerankConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.CatalogAttribute_FacetConfig_RerankConfig{}
+	out.RerankFacet = direct.ValueOf(in.RerankFacet)
+	out.FacetValues = in.FacetValues
+	return out
+}
 func CompletionDataInputConfigObservedState_FromProto(mapCtx *direct.MapContext, in *pb.CompletionDataInputConfig) *krm.CompletionDataInputConfigObservedState {
 	if in == nil {
 		return nil
@@ -153,6 +281,60 @@ func Date_ToProto(mapCtx *direct.MapContext, in *krm.Date) *datepb.Date {
 	out.Day = direct.ValueOf(in.Day)
 	return out
 }
+func Interval_FromProto(mapCtx *direct.MapContext, in *pb.Interval) *krm.Interval {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Interval{}
+	out.Minimum = direct.LazyPtr(in.GetMinimum())
+	out.ExclusiveMinimum = direct.LazyPtr(in.GetExclusiveMinimum())
+	out.Maximum = direct.LazyPtr(in.GetMaximum())
+	out.ExclusiveMaximum = direct.LazyPtr(in.GetExclusiveMaximum())
+	return out
+}
+func Interval_ToProto(mapCtx *direct.MapContext, in *krm.Interval) *pb.Interval {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Interval{}
+	if oneof := Interval_Minimum_ToProto(mapCtx, in.Minimum); oneof != nil {
+		out.Min = oneof
+	}
+	if oneof := Interval_ExclusiveMinimum_ToProto(mapCtx, in.ExclusiveMinimum); oneof != nil {
+		out.Min = oneof
+	}
+	if oneof := Interval_Maximum_ToProto(mapCtx, in.Maximum); oneof != nil {
+		out.Max = oneof
+	}
+	if oneof := Interval_ExclusiveMaximum_ToProto(mapCtx, in.ExclusiveMaximum); oneof != nil {
+		out.Max = oneof
+	}
+	return out
+}
+func Interval_Minimum_ToProto(mapCtx *direct.MapContext, in *float64) *pb.Interval_Minimum {
+	if in == nil {
+		return nil
+	}
+	return &pb.Interval_Minimum{Minimum: *in}
+}
+func Interval_ExclusiveMinimum_ToProto(mapCtx *direct.MapContext, in *float64) *pb.Interval_ExclusiveMinimum {
+	if in == nil {
+		return nil
+	}
+	return &pb.Interval_ExclusiveMinimum{ExclusiveMinimum: *in}
+}
+func Interval_Maximum_ToProto(mapCtx *direct.MapContext, in *float64) *pb.Interval_Maximum {
+	if in == nil {
+		return nil
+	}
+	return &pb.Interval_Maximum{Maximum: *in}
+}
+func Interval_ExclusiveMaximum_ToProto(mapCtx *direct.MapContext, in *float64) *pb.Interval_ExclusiveMaximum {
+	if in == nil {
+		return nil
+	}
+	return &pb.Interval_ExclusiveMaximum{ExclusiveMaximum: *in}
+}
 func Model_FrequentlyBoughtTogetherFeaturesConfig_FromProto(mapCtx *direct.MapContext, in *pb.Model_FrequentlyBoughtTogetherFeaturesConfig) *krm.Model_FrequentlyBoughtTogetherFeaturesConfig {
 	if in == nil {
 		return nil
@@ -219,6 +401,54 @@ func ProductLevelConfig_ToProto(mapCtx *direct.MapContext, in *krm.ProductLevelC
 	out := &pb.ProductLevelConfig{}
 	out.IngestionProductType = direct.ValueOf(in.IngestionProductType)
 	out.MerchantCenterProductIdField = direct.ValueOf(in.MerchantCenterProductIDField)
+	return out
+}
+func RetailAttributesConfigObservedState_FromProto(mapCtx *direct.MapContext, in *pb.AttributesConfig) *krm.RetailAttributesConfigObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.RetailAttributesConfigObservedState{}
+	// MISSING: Name
+	out.AttributeConfigLevel = direct.Enum_FromProto(mapCtx, in.GetAttributeConfigLevel())
+	return out
+}
+func RetailAttributesConfigObservedState_ToProto(mapCtx *direct.MapContext, in *krm.RetailAttributesConfigObservedState) *pb.AttributesConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.AttributesConfig{}
+	// MISSING: Name
+	out.AttributeConfigLevel = direct.Enum_ToProto[pb.AttributeConfigLevel](mapCtx, in.AttributeConfigLevel)
+	return out
+}
+func RetailAttributesConfigSpec_FromProto(mapCtx *direct.MapContext, in *pb.AttributesConfig) *krm.RetailAttributesConfigSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.RetailAttributesConfigSpec{}
+	// MISSING: Name
+	if in.CatalogAttributes != nil {
+		out.CatalogAttributes = make(map[string]krm.CatalogAttribute, len(in.CatalogAttributes))
+		for k, v := range in.CatalogAttributes {
+			if c := CatalogAttribute_FromProto(mapCtx, v); c != nil {
+				out.CatalogAttributes[k] = *c
+			}
+		}
+	}
+	return out
+}
+func RetailAttributesConfigSpec_ToProto(mapCtx *direct.MapContext, in *krm.RetailAttributesConfigSpec) *pb.AttributesConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.AttributesConfig{}
+	// MISSING: Name
+	if in.CatalogAttributes != nil {
+		out.CatalogAttributes = make(map[string]*pb.CatalogAttribute, len(in.CatalogAttributes))
+		for k, v := range in.CatalogAttributes {
+			out.CatalogAttributes[k] = CatalogAttribute_ToProto(mapCtx, &v)
+		}
+	}
 	return out
 }
 func RetailCatalogSpec_FromProto(mapCtx *direct.MapContext, in *pb.Catalog) *krm.RetailCatalogSpec {
