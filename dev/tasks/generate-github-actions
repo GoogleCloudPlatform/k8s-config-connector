@@ -130,7 +130,7 @@ emitted_scenarios=false
 #   run_global - only for changes that are not scoped to services
 job_condition() {
     case "$1" in
-        capture-pprof|smoketest-with-kind|test-pause|tests-gcptracker|tests-preview|unit-tests-operator)
+        capture-pprof|smoketest-with-kind|test-ha-failover|test-pause|tests-gcptracker|tests-preview|unit-tests-operator)
             echo "needs.plan-tests.outputs.run_global == 'true'" ;;
         test-mockgcp)
             echo "needs.plan-tests.outputs.run_mock == 'true'" ;;

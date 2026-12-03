@@ -129,6 +129,15 @@ type Harness struct {
 	// preGenerations maps a resource key to its generation before an update.
 	// This is used to detect metadata-only updates that do not increment generation.
 	preGenerations map[string]int64
+
+	// withoutManager is set by WithoutManager.
+	withoutManager bool
+
+	// gcpFrom is set by WithGCPFrom.
+	gcpFrom *Harness
+
+	// webhooks are the webhooks that the harness installed in the API server.
+	webhooks []cnrmwebhook.Config
 }
 
 type httpRoundTripperKeyType int
@@ -166,6 +175,25 @@ func WithVCRPath(vcrPath string) HarnessOption {
 func WithKubeTarget(kubeTarget string) HarnessOption {
 	return func(h *Harness) {
 		h.KubeTarget = kubeTarget
+	}
+}
+
+// WithoutManager makes NewHarness set up the cluster, the CRDs and GCP, but not create or start
+// the KCC manager. It is for tests that run the manager themselves, for example several of
+// them under multi-cluster leader election. Such a test creates its managers from
+// ManagerConfig, and serves the webhooks of Webhooks on WebhookServer.
+func WithoutManager() HarnessOption {
+	return func(h *Harness) {
+		h.withoutManager = true
+	}
+}
+
+// WithGCPFrom makes the harness use the mock GCP of another harness instead of creating its own,
+// so that two clusters see the same cloud. Each harness still records the GCP requests of its
+// own manager in its own Events.
+func WithGCPFrom(other *Harness) HarnessOption {
+	return func(h *Harness) {
+		h.gcpFrom = other
 	}
 }
 
@@ -506,9 +534,17 @@ func NewHarness(ctx context.Context, t *testing.T, opts ...HarnessOption) *Harne
 		h.GCPTarget = GCPTargetMode(os.Getenv("E2E_GCP_TARGET"))
 	}
 	if h.GCPTarget == GCPTargetModeMock {
-		t.Logf("creating mock gcp")
-
-		mockCloud := mockgcp.NewMockRoundTripperForTest(t, h.client, storage.NewInMemoryStorage())
+		var mockCloud mockgcp.Interface
+		if h.gcpFrom != nil {
+			if h.gcpFrom.MockGCP == nil {
+				t.Fatalf("WithGCPFrom needs a harness that runs against mock GCP")
+			}
+			t.Logf("sharing the mock gcp of another harness")
+			mockCloud = h.gcpFrom.MockGCP
+		} else {
+			t.Logf("creating mock gcp")
+			mockCloud = mockgcp.NewMockRoundTripperForTest(t, h.client, storage.NewInMemoryStorage())
+		}
 
 		mockCloudGRPCClientConnection = mockCloud.NewGRPCConnection(ctx)
 		h.MockGCP = mockCloud
@@ -568,6 +604,14 @@ func NewHarness(ctx context.Context, t *testing.T, opts ...HarnessOption) *Harne
 
 		crm := h.getCloudResourceManagerClient(kccConfig.HTTPClient)
 		createProject := func(projectID string) *cloudresourcemanagerv1.Project {
+			if h.gcpFrom != nil {
+				// The harness that created this GCP also created its projects.
+				found, err := crm.Projects.Get(projectID).Context(ctx).Do()
+				if err != nil {
+					t.Fatalf("FAIL: error reading project %q of the shared mock gcp: %v", projectID, err)
+				}
+				return found
+			}
 			req := &cloudresourcemanagerv1.Project{
 				ProjectId: projectID,
 			}
@@ -796,7 +840,22 @@ func NewHarness(ctx context.Context, t *testing.T, opts ...HarnessOption) *Harne
 		harnessGlobalMutex.Unlock()
 	}
 
+	kccConfig.ManagerOptions.Logger = filterLogs(log)
+	kccConfig.ManagerOptions.Controller.SkipNameValidation = ptr.To(true)
+	kccConfig.SkipNameValidation = true
+
+	harnessGlobalMutex.Lock()
+	krmtotf.SetUserAgentForTerraformProvider()
+	harnessGlobalMutex.Unlock()
+
 	h.kccConfig = kccConfig
+	h.webhooks = webhooks
+
+	if h.withoutManager {
+		// The test runs the manager, and serves the webhooks, itself.
+		return h
+	}
+
 	// We must cancel the manager Context before cancelling the envtest Context
 	// Create a context specifically for this, and register the test cleanup function
 	// after the envtest cleanup function (these run last-in, first-out).
@@ -812,13 +871,6 @@ func NewHarness(ctx context.Context, t *testing.T, opts ...HarnessOption) *Harne
 		ctrlManagerShutdown.Wait()
 		t.Log("controller-runtime manager is shutdown")
 	})
-	kccConfig.ManagerOptions.Logger = filterLogs(log)
-	kccConfig.ManagerOptions.Controller.SkipNameValidation = ptr.To(true)
-	kccConfig.SkipNameValidation = true
-
-	harnessGlobalMutex.Lock()
-	krmtotf.SetUserAgentForTerraformProvider()
-	harnessGlobalMutex.Unlock()
 
 	mgr, err := kccmanager.New(mgrContext, h.restConfig, kccConfig)
 	if err != nil {
@@ -950,6 +1002,28 @@ func (h *Harness) GetClient() client.Client {
 
 func (h *Harness) GetRESTConfig() *rest.Config {
 	return h.restConfig
+}
+
+// ManagerConfig returns the configuration that NewHarness creates its KCC manager with. A
+// manager created from it talks to this harness's GCP and records its requests in h.Events.
+// It is for tests that use WithoutManager. The webhook server is not part of it: one manager
+// per cluster serves the webhooks, see WebhookServer.
+func (h *Harness) ManagerConfig() kccmanager.Config {
+	cfg := h.kccConfig
+	cfg.ManagerOptions.WebhookServer = nil
+	return cfg
+}
+
+// WebhookServer returns the server that the API server calls for the webhooks of Webhooks, or
+// nil if the harness installed none. With WithoutManager, the test adds it to a manager of
+// its own and registers the webhooks on it.
+func (h *Harness) WebhookServer() webhook.Server {
+	return h.kccConfig.ManagerOptions.WebhookServer
+}
+
+// Webhooks returns the webhooks that the harness installed in the API server.
+func (h *Harness) Webhooks() []cnrmwebhook.Config {
+	return h.webhooks
 }
 
 func (h *Harness) GCPAuthorization() oauth2.TokenSource {
