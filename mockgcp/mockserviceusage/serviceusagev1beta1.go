@@ -78,6 +78,8 @@ func (s *ServiceUsageV1Beta1) GenerateServiceIdentity(ctx context.Context, req *
 	case "spanner.googleapis.com":
 		identity.Email = "service-" + strconv.FormatInt(name.Project.Number, 10) + "@gcp-sa-spanner.iam.gserviceaccount.com"
 		identity.UniqueId = "123456789009"
+	case "lustre.googleapis.com":
+		identity.Email = "service-" + strconv.FormatInt(name.Project.Number, 10) + "@gcp-sa-lustre.iam.gserviceaccount.com"
 	case "notebooks.googleapis.com":
 		identity.Email = "service-" + strconv.FormatInt(name.Project.Number, 10) + "@gcp-sa-notebooks.iam.gserviceaccount.com"
 	default:

@@ -76,6 +76,10 @@ func (s *lustreServer) CreateInstance(ctx context.Context, req *pb.CreateInstanc
 
 	fqn := fmt.Sprintf("%s/instances/%s", parent.String(), instanceID)
 
+	if req.GetInstance().GetTargetVersion() != "" {
+		return nil, status.Errorf(codes.InvalidArgument, "target_version cannot be specified during instance creation; new instances are automatically provisioned with the latest release")
+	}
+
 	if err := validateAccessRulesOptions(req.GetInstance().GetAccessRulesOptions()); err != nil {
 		return nil, err
 	}
@@ -98,14 +102,6 @@ func (s *lustreServer) CreateInstance(ctx context.Context, req *pb.CreateInstanc
 	// Default throughput only applies when not using the Dynamic tier.
 	if obj.GetPerUnitStorageThroughput() == 0 && obj.GetDynamicTierOptions().GetMode() != pb.DynamicTierOptions_DEFAULT_CACHE {
 		obj.PerUnitStorageThroughput = 1000
-	}
-
-	if obj.GetTargetVersion() != "" {
-		effective := obj.GetTargetVersion()
-		if effective == "latest" {
-			effective = "Lustre_20261201.01_p00"
-		}
-		obj.EffectiveVersion = proto.String(effective)
 	}
 
 	if err := s.storage.Create(ctx, fqn, obj); err != nil {
@@ -145,6 +141,19 @@ func (s *lustreServer) UpdateInstance(ctx context.Context, req *pb.UpdateInstanc
 	paths := req.GetUpdateMask().GetPaths()
 	if len(paths) == 0 {
 		return nil, status.Errorf(codes.InvalidArgument, "update_mask must be provided")
+	}
+
+	var hasTargetVersion, hasCapacityOrMaintenance bool
+	for _, path := range paths {
+		switch path {
+		case "target_version", "targetVersion":
+			hasTargetVersion = true
+		case "capacity_gib", "capacityGib", "maintenance_policy", "maintenancePolicy":
+			hasCapacityOrMaintenance = true
+		}
+	}
+	if hasTargetVersion && hasCapacityOrMaintenance {
+		return nil, status.Errorf(codes.InvalidArgument, "updating capacity or maintenance policy along with target version is not supported")
 	}
 
 	now := time.Now()
