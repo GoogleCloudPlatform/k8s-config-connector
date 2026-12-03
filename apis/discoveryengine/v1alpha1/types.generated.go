@@ -17,6 +17,7 @@
 // krm.group: discoveryengine.cnrm.cloud.google.com
 // krm.version: v1alpha1
 // proto.service: google.cloud.discoveryengine.v1
+// resource: DiscoveryEngineCollection:Collection
 // resource: DiscoveryEngineWidgetConfig:WidgetConfig
 // resource: DiscoveryEngineACLConfig:AclConfig
 // resource: DiscoveryEngineAssistant:Assistant

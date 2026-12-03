@@ -77,7 +77,9 @@ ${CONTROLLERBUILDER} generate-types \
   --proto-source-path ${NEW_PROTO_OUT} \
   --service google.cloud.discoveryengine.v1 \
   --api-version discoveryengine.cnrm.cloud.google.com/v1alpha1 \
+  --allow-non-declarative \
   --prepopulate-resource \
+  --resource DiscoveryEngineCollection:Collection \
   --resource DiscoveryEngineWidgetConfig:WidgetConfig \
   --resource DiscoveryEngineACLConfig:AclConfig \
   --resource DiscoveryEngineAssistant:Assistant \
@@ -87,6 +89,7 @@ ${CONTROLLERBUILDER} generate-identity \
   --proto-source-path ${NEW_PROTO_OUT} \
   --service google.cloud.discoveryengine.v1 \
   --api-version discoveryengine.cnrm.cloud.google.com/v1alpha1 \
+  --resource DiscoveryEngineCollection:Collection \
   --resource DiscoveryEngineWidgetConfig:WidgetConfig \
   --resource DiscoveryEngineACLConfig:AclConfig \
   --resource DiscoveryEngineAssistant:Assistant \
