@@ -1318,6 +1318,14 @@ func NormalizeHTTPLog(t *testing.T, events test.LogEntries, services mockgcpregi
 		if event.Request.Method == "GRPC" && strings.HasSuffix(event.Request.URL, "/google.cloud.aiplatform.v1.ModelService/UpdateModel") {
 			event.Response.Body = ""
 		}
+		if event.Request.Method == "GRPC" && strings.Contains(event.Request.URL, "OnlineEvaluatorService") {
+			switch {
+			case strings.HasSuffix(event.Request.URL, "/CreateOnlineEvaluator"),
+				strings.HasSuffix(event.Request.URL, "/UpdateOnlineEvaluator"),
+				strings.HasSuffix(event.Request.URL, "/DeleteOnlineEvaluator"):
+				event.Response.Body = ""
+			}
+		}
 	}
 
 	normalizer := NewNormalizer(uniqueID, project)

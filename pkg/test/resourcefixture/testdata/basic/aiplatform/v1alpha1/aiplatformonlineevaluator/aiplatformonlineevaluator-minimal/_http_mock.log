@@ -111,9 +111,6 @@ GRPC /google.cloud.aiplatform.v1beta1.OnlineEvaluatorService/CreateOnlineEvaluat
 
 OK
 
-{
-  "name": "projects/${projectNumber}/locations/us-central1/operations/${operationID}"
-}
 
 ---
 
@@ -328,9 +325,6 @@ GRPC /google.cloud.aiplatform.v1beta1.OnlineEvaluatorService/UpdateOnlineEvaluat
 
 OK
 
-{
-  "name": "projects/${projectNumber}/locations/us-central1/operations/${operationID}"
-}
 
 ---
 
@@ -564,9 +558,6 @@ GRPC /google.cloud.aiplatform.v1beta1.OnlineEvaluatorService/DeleteOnlineEvaluat
 
 OK
 
-{
-  "name": "projects/${projectNumber}/locations/us-central1/operations/${operationID}"
-}
 
 ---
 
