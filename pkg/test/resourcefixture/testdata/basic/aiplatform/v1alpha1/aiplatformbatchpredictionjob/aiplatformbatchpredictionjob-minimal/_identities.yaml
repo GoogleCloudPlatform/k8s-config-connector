@@ -4,7 +4,7 @@
   name: bpj-min-dep-${uniqueId}
   namespace: ${uniqueId}
   version: v1beta1
-- caisURL: //aiplatform.googleapis.com/projects/${projectId}/locations/us-central1/batchPredictionJobs/1515555635041665024
+- caisURL: //aiplatform.googleapis.com/projects/${projectId}/locations/us-central1/batchPredictionJobs/${batchPredictionJobID}
   group: aiplatform.cnrm.cloud.google.com
   kind: AIPlatformBatchPredictionJob
   name: bpj-min-${uniqueId}
