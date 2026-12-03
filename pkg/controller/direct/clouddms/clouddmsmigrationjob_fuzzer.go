@@ -33,19 +33,31 @@ func dmsMigrationJobFuzzer() fuzztesting.KRMFuzzer {
 		CloudDMSMigrationJobObservedState_FromProto, CloudDMSMigrationJobObservedState_ToProto,
 	)
 
-	f.SpecFields.Insert(".type")
-	f.SpecFields.Insert(".source")
-	f.SpecFields.Insert(".destination")
-	f.SpecFields.Insert(".conversion_workspace")
-
-	f.StatusFields.Insert(".phase")
-	f.StatusFields.Insert(".create_time")
-	f.StatusFields.Insert(".update_time")
-	f.StatusFields.Insert(".duration")
-	f.StatusFields.Insert(".error")
+	f.SpecField(".display_name")
+	f.SpecField(".type")
+	f.SpecField(".dump_path")
+	f.SpecField(".dump_flags")
+	f.SpecField(".source")
+	f.SpecField(".destination")
+	f.SpecField(".reverse_ssh_connectivity")
+	f.SpecField(".vpc_peering_connectivity")
+	f.SpecField(".static_ip_connectivity")
+	f.SpecField(".source_database")
+	f.SpecField(".destination_database")
+	f.SpecField(".conversion_workspace")
+	f.SpecField(".filter")
+	f.SpecField(".cmek_key_name")
+	f.SpecField(".performance_config")
 
 	f.Unimplemented_Identity(".name")
-	f.Unimplemented_Etag()
+	f.Unimplemented_NotYetTriaged(".labels")
+	f.Unimplemented_NotYetTriaged(".create_time")
+	f.Unimplemented_NotYetTriaged(".update_time")
+	f.Unimplemented_NotYetTriaged(".state")
+	f.Unimplemented_NotYetTriaged(".phase")
+	f.Unimplemented_NotYetTriaged(".duration")
+	f.Unimplemented_NotYetTriaged(".error")
+	f.Unimplemented_NotYetTriaged(".end_time")
 
 	return f
 }

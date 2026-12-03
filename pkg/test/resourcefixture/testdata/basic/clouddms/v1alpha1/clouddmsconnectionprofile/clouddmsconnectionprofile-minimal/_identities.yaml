@@ -1,0 +1,6 @@
+- caisURL: //datamigration.googleapis.com/projects/${projectId}/locations/us-central1/connectionProfiles/clouddmsconnectionprofile-${uniqueId}
+  group: clouddms.cnrm.cloud.google.com
+  kind: CloudDMSConnectionProfile
+  name: clouddmsconnectionprofile-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1

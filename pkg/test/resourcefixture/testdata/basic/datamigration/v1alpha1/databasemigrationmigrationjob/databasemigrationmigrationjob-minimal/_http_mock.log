@@ -1,3 +1,4 @@
+# Phase: CREATE
 GRPC /google.cloud.clouddms.v1.DataMigrationService/GetMigrationJob
 
 {
@@ -27,7 +28,6 @@ OK
 {
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.clouddms.v1.OperationMetadata",
-    "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "target": "projects/${projectId}/locations/us-central1/migrationJobs/db-mj-min-${uniqueId}",
     "verb": "create"
@@ -49,7 +49,6 @@ OK
   "done": true,
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.clouddms.v1.OperationMetadata",
-    "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "endTime": "2024-04-01T12:34:56.123456Z",
     "target": "projects/${projectId}/locations/us-central1/migrationJobs/db-mj-min-${uniqueId}",
@@ -90,6 +89,7 @@ OK
 
 ---
 
+# Phase: DELETE
 GRPC /google.cloud.clouddms.v1.DataMigrationService/GetMigrationJob
 
 {
@@ -141,7 +141,6 @@ OK
 {
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.clouddms.v1.OperationMetadata",
-    "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "target": "projects/${projectId}/locations/us-central1/migrationJobs/db-mj-min-${uniqueId}",
     "verb": "delete"
@@ -163,7 +162,6 @@ OK
   "done": true,
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.clouddms.v1.OperationMetadata",
-    "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "endTime": "2024-04-01T12:34:56.123456Z",
     "target": "projects/${projectId}/locations/us-central1/migrationJobs/db-mj-min-${uniqueId}",
