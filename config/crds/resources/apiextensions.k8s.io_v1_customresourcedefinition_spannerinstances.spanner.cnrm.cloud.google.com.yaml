@@ -68,6 +68,88 @@ spec:
                   and processing_units are treated as OUTPUT_ONLY fields and reflect
                   the current compute capacity allocated to the instance.
                 properties:
+                  asymmetricAutoscalingOptions:
+                    description: |-
+                      Optional. Optional asymmetric autoscaling options.
+                       Replicas matching the replica selection criteria will be autoscaled
+                       independently from other replicas. The autoscaler will scale the replicas
+                       based on the utilization of replicas identified by the replica selection.
+                       Replica selections should not overlap with each other.
+
+                       Other replicas (those do not match any replica selection) will be
+                       autoscaled together and will have the same compute capacity allocated to
+                       them.
+                    items:
+                      properties:
+                        overrides:
+                          description: Optional. Overrides applied to the top-level
+                            autoscaling configuration for the selected replicas.
+                          properties:
+                            autoscalingLimits:
+                              description: Optional. If specified, overrides the min/max
+                                limit in the top-level autoscaling configuration for
+                                the selected replicas.
+                              properties:
+                                maxNodes:
+                                  description: Maximum number of nodes allocated to
+                                    the instance. If set, this number should be greater
+                                    than or equal to min_nodes.
+                                  format: int32
+                                  type: integer
+                                maxProcessingUnits:
+                                  description: Maximum number of processing units
+                                    allocated to the instance. If set, this number
+                                    should be multiples of 1000 and be greater than
+                                    or equal to min_processing_units.
+                                  format: int32
+                                  type: integer
+                                minNodes:
+                                  description: Minimum number of nodes allocated to
+                                    the instance. If set, this number should be greater
+                                    than or equal to 1.
+                                  format: int32
+                                  type: integer
+                                minProcessingUnits:
+                                  description: Minimum number of processing units
+                                    allocated to the instance. If set, this number
+                                    should be multiples of 1000.
+                                  format: int32
+                                  type: integer
+                              type: object
+                            autoscalingTargetHighPriorityCpuUtilizationPercent:
+                              description: Optional. If specified, overrides the autoscaling
+                                target high_priority_cpu_utilization_percent in the
+                                top-level autoscaling configuration for the selected
+                                replicas.
+                              format: int32
+                              type: integer
+                            autoscalingTargetTotalCpuUtilizationPercent:
+                              description: Optional. If specified, overrides the autoscaling
+                                target total_cpu_utilization_percent in the top-level
+                                autoscaling configuration for the selected replicas.
+                              format: int32
+                              type: integer
+                            disableHighPriorityCpuAutoscaling:
+                              description: Optional. If specified, disables high priority
+                                CPU autoscaling for the selected replicas.
+                              type: boolean
+                            disableTotalCpuAutoscaling:
+                              description: Optional. If specified, disables total
+                                CPU autoscaling for the selected replicas.
+                              type: boolean
+                          type: object
+                        replicaSelection:
+                          description: Required. Selects the replicas to which this
+                            AsymmetricAutoscalingOption applies. Only read-only replicas
+                            are supported.
+                          properties:
+                            location:
+                              description: Required. Name of the location of the replicas
+                                (e.g., "us-central1").
+                              type: string
+                          type: object
+                      type: object
+                    type: array
                   autoscalingLimits:
                     description: Required. Autoscaling limits for an instance.
                     properties:
@@ -112,6 +194,13 @@ spec:
                           inclusive.
                         format: int32
                         type: integer
+                      totalCpuUtilizationPercent:
+                        description: Optional. The target total cpu utilization percentage
+                          that the autoscaler should be trying to achieve for the
+                          instance. This number is on a scale from 0 (no utilization)
+                          to 100 (full utilization). The valid range is [10, 90] inclusive.
+                        format: int32
+                        type: integer
                     type: object
                 type: object
               config:
@@ -148,6 +237,13 @@ spec:
                   accepted values are STANDARD, ENTERPRISE, ENTERPRISE_PLUS. If edition
                   is unspecified, it has automatically upgraded to the lowest edition
                   that matches your usage pattern.
+                type: string
+              instanceType:
+                description: Optional. The `InstanceType` of the current instance.
+                  Currently accepted values are PROVISIONED or FREE_INSTANCE. Free
+                  instances are limited to 1 per project. Free instances can be upgraded
+                  to PROVISIONED instances, but PROVISIONED instances cannot be downgraded
+                  to free.
                 type: string
               labels:
                 additionalProperties:

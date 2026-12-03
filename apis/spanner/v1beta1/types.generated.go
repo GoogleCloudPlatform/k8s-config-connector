@@ -21,19 +21,17 @@ type AutoscalingConfig struct {
 
 	// Required. The autoscaling targets for an instance.
 	AutoscalingTargets *AutoscalingConfig_AutoscalingTargets `json:"autoscalingTargets,omitempty"`
-	/*
-		NOT YET supported in GCP API
-		// Optional. Optional asymmetric autoscaling options.
-		//  Replicas matching the replica selection criteria will be autoscaled
-		//  independently from other replicas. The autoscaler will scale the replicas
-		//  based on the utilization of replicas identified by the replica selection.
-		//  Replica selections should not overlap with each other.
-		//
-		//  Other replicas (those do not match any replica selection) will be
-		//  autoscaled together and will have the same compute capacity allocated to
-		//  them.
-		AsymmetricAutoscalingOptions []AutoscalingConfig_AsymmetricAutoscalingOption `json:"asymmetricAutoscalingOptions,omitempty"`
-	*/
+
+	// Optional. Optional asymmetric autoscaling options.
+	//  Replicas matching the replica selection criteria will be autoscaled
+	//  independently from other replicas. The autoscaler will scale the replicas
+	//  based on the utilization of replicas identified by the replica selection.
+	//  Replica selections should not overlap with each other.
+	//
+	//  Other replicas (those do not match any replica selection) will be
+	//  autoscaled together and will have the same compute capacity allocated to
+	//  them.
+	AsymmetricAutoscalingOptions []AutoscalingConfig_AsymmetricAutoscalingOption `json:"asymmetricAutoscalingOptions,omitempty"`
 }
 
 // +kcc:proto=google.spanner.admin.instance.v1.AutoscalingConfig.AsymmetricAutoscalingOption
@@ -57,6 +55,19 @@ type AutoscalingConfig_AsymmetricAutoscalingOption_AutoscalingConfigOverrides st
 	//  high_priority_cpu_utilization_percent in the top-level autoscaling
 	//  configuration for the selected replicas.
 	AutoscalingTargetHighPriorityCpuUtilizationPercent *int32 `json:"autoscalingTargetHighPriorityCpuUtilizationPercent,omitempty"`
+
+	// Optional. If specified, overrides the autoscaling target
+	//  total_cpu_utilization_percent in the top-level autoscaling
+	//  configuration for the selected replicas.
+	AutoscalingTargetTotalCpuUtilizationPercent *int32 `json:"autoscalingTargetTotalCpuUtilizationPercent,omitempty"`
+
+	// Optional. If specified, disables high priority CPU autoscaling
+	//  for the selected replicas.
+	DisableHighPriorityCpuAutoscaling *bool `json:"disableHighPriorityCpuAutoscaling,omitempty"`
+
+	// Optional. If specified, disables total CPU autoscaling
+	//  for the selected replicas.
+	DisableTotalCpuAutoscaling *bool `json:"disableTotalCpuAutoscaling,omitempty"`
 }
 
 // +kcc:proto=google.spanner.admin.instance.v1.AutoscalingConfig.AutoscalingLimits
@@ -143,6 +154,12 @@ type AutoscalingConfig_AutoscalingTargets struct {
 	//  from 0 (no utilization) to 100 (full utilization). The valid range is
 	//  [10, 100] inclusive.
 	StorageUtilizationPercent *int32 `json:"storageUtilizationPercent,omitempty"`
+
+	// Optional. The target total cpu utilization percentage that the autoscaler
+	//  should be trying to achieve for the instance. This number is on a scale
+	//  from 0 (no utilization) to 100 (full utilization). The valid range is
+	//  [10, 90] inclusive.
+	TotalCpuUtilizationPercent *int32 `json:"totalCpuUtilizationPercent,omitempty"`
 }
 
 // +kcc:proto=google.spanner.admin.instance.v1.Instance
@@ -259,6 +276,9 @@ type Instance struct {
 
 	// Optional. The `Edition` of the current instance.
 	Edition *string `json:"edition,omitempty"`
+
+	// Optional. The `InstanceType` of the current instance.
+	InstanceType *string `json:"instanceType,omitempty"`
 
 	// Optional. Controls the default backup behavior for new databases within the
 	//  instance.
