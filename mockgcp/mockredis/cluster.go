@@ -441,7 +441,7 @@ func (s *clusterServer) populateDefaultsForCluster(ctx context.Context, name *cl
 		return fmt.Errorf("unknown node type %v", obj.GetNodeType())
 	}
 	obj.PreciseSizeGb = mocks.PtrTo(float64(nodeCapacity * float64(obj.GetShardCount())))
-	obj.SizeGb = mocks.PtrTo(int32(obj.GetPreciseSizeGb()))
+	obj.SizeGb = mocks.PtrTo(int32(obj.GetPreciseSizeGb() + 0.5))
 
 	if obj.TransitEncryptionMode == pb.TransitEncryptionMode_TRANSIT_ENCRYPTION_MODE_UNSPECIFIED {
 		obj.TransitEncryptionMode = pb.TransitEncryptionMode_TRANSIT_ENCRYPTION_MODE_DISABLED

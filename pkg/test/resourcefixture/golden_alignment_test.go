@@ -40,6 +40,8 @@ var mockGCPSkipFixtures = map[string]bool{
 	"container/v1beta1/containernodepool/containernodepool-windowsnodeconfig": true,
 	// AlloyDB restore continuous backup test relies on pre-existing resources in external project KCC_ALLOYDB_TEST_PROJECT
 	"alloydb/v1beta1/alloydbcluster/restorecontinuesbackupalloydbcluster": true,
+	// fullrediscluster real log is broken by persistent 400 errors from real GCP due to zone mismatch in recording
+	"redis/v1beta1/rediscluster/fullrediscluster": true,
 }
 
 var realGCPSkipFixtures = map[string]bool{
@@ -1315,6 +1317,13 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		if strings.Contains(v, "/revisions/") {
 			re := regexp.MustCompile(`/revisions/[a-f0-9]+`)
 			v = re.ReplaceAllString(v, "/revisions/00000000")
+		}
+		if strings.Contains(v, "/serviceAttachments/") {
+			reProject := regexp.MustCompile(`projects/\d+/`)
+			v = reProject.ReplaceAllLiteralString(v, "projects/${projectId}/")
+
+			reAttachment := regexp.MustCompile(`serviceAttachments/gcp-memorystore-auto-[a-f0-9]+-psc-sa(-2)?`)
+			v = reAttachment.ReplaceAllString(v, "serviceAttachments/gcp-memorystore-auto-abcdef0123456789-psc-sa$1")
 		}
 		if strings.HasPrefix(v, "projects/projects/") {
 			v = v[len("projects/"):]
