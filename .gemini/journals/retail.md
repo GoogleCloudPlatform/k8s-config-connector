@@ -4,6 +4,10 @@
 - Greenfield Step 1a prepopulated via `generate-types`, `generate-identity`, and `generate-mapper` for `google.cloud.retail.v2.AttributesConfig`.
 - Resource URL pattern: `projects/{project}/locations/{location}/catalogs/{catalog}/attributesConfig`.
 - Added `RetailAttributesConfig` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+- Greenfield Step 1b triaged `judgement_queue.yaml` entries:
+  - Modelled hierarchy as `spec.parentRef *RetailCatalogRef`, removing `spec.projectRef` and `spec.location`.
+  - Removed `spec.resourceID` as it is a singleton resource under catalog with fixed literal suffix `attributesConfig`.
+  - Updated resource doc URL to `https://cloud.google.com/retail/docs/reference/rest/v2/projects.locations.catalogs/getAttributesConfig`.
 
 ## RetailCompletionConfig
 - Greenfield Step 1a prepopulated via `generate-types` and `generate-identity` for `google.cloud.retail.v2.CompletionConfig`.
