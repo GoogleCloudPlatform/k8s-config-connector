@@ -265,7 +265,7 @@ func (a *CmekConfigAdapter) Export(ctx context.Context) (*unstructured.Unstructu
 	}
 
 	u.Object = uObj
-	u.SetName(a.id.String())
+	u.SetName(a.id.CmekConfig)
 	u.SetGroupVersionKind(krm.DiscoveryEngineCMEKConfigGVK)
 
 	return u, nil

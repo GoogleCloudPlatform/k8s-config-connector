@@ -15,7 +15,6 @@ spec:
   location: us
   projectRef:
     external: ${projectId}
-  resourceID: discoveryenginecmekconfig-maximal-${uniqueId}
   singleRegionKeys:
   - kmsKeyRef:
       name: kmscryptokey-central1-${uniqueId}
