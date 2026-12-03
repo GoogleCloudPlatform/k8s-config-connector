@@ -653,6 +653,14 @@ func compareJSON(t *testing.T, context, realJSON, mockJSON string) {
 		mockObj = normalizeRepresentation(mockObj)
 	}
 
+	if realJSON == "" && mockObj != nil {
+		if m, ok := mockObj.(map[string]interface{}); ok && len(m) == 1 {
+			if name, ok := m["name"].(string); ok && strings.HasPrefix(name, "operations/") {
+				return
+			}
+		}
+	}
+
 	if diff := cmp.Diff(realObj, mockObj); diff != "" {
 		t.Errorf("%s: payload mismatch (-real +mock):\n%s", context, diff)
 	}

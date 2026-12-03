@@ -27,6 +27,7 @@ import (
 	pbv1 "cloud.google.com/go/aiplatform/apiv1/aiplatformpb"
 	pb "cloud.google.com/go/aiplatform/apiv1beta1/aiplatformpb"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockgcpregistry"
+	directpb "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/aiplatform/pb"
 )
 
 func init() {
@@ -79,6 +80,9 @@ func (s *MockService) Register(grpcServer *grpc.Server) {
 	pbv1.RegisterVertexRagDataServiceServer(grpcServer, &ragCorpusService{MockService: s})
 	pbv1.RegisterNotebookServiceServer(grpcServer, &notebookServiceV1{MockService: s})
 	pbv1.RegisterVizierServiceServer(grpcServer, &vizierService{MockService: s})
+	descOnlineEvaluator := directpb.OnlineEvaluatorService_ServiceDesc
+	descOnlineEvaluator.ServiceName = "google.cloud.aiplatform.v1beta1.OnlineEvaluatorService"
+	grpcServer.RegisterService(&descOnlineEvaluator, &onlineEvaluatorService{MockService: s})
 
 	// Also register under v1 name so that v1 gRPC clients can call it
 	desc := pb.FeatureOnlineStoreAdminService_ServiceDesc
@@ -137,6 +141,7 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 	mux.AddService(pbv1.NewGenAiCacheServiceClient(conn))
 	mux.AddService(pbv1.NewVertexRagDataServiceClient(conn))
 	mux.AddService(pbv1.NewNotebookServiceClient(conn))
+	mux.AddService(directpb.NewOnlineEvaluatorServiceClient(conn))
 
 	mux.AddOperationsPath("/v1/{prefix=**}/operations/{name}", conn)
 	mux.AddOperationsPath("/v1beta1/{prefix=**}/operations/{name}", conn)
