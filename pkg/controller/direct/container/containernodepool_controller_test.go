@@ -809,7 +809,8 @@ func TestContainerNodePool_Update_SwapDisabled(t *testing.T) {
 		ContainerNodePoolSpec_FromProto,
 		ContainerNodePoolSpec_ToProto,
 		nil,
-		true,
+		common.WithFineGrained(),
+		common.WithSortAllListFields(),
 	)
 	if err != nil {
 		t.Fatalf("unexpected error comparing specs: %v", err)
@@ -889,7 +890,8 @@ func TestContainerNodePool_Update_PrivateRegistryAccessDisabled(t *testing.T) {
 		ContainerNodePoolSpec_FromProto,
 		ContainerNodePoolSpec_ToProto,
 		nil,
-		true,
+		common.WithFineGrained(),
+		common.WithSortAllListFields(),
 	)
 	if err != nil {
 		t.Fatalf("unexpected error comparing specs: %v", err)
@@ -953,7 +955,8 @@ func TestContainerNodePool_Update_RemoveHandledPaths(t *testing.T) {
 		ContainerNodePoolSpec_FromProto,
 		ContainerNodePoolSpec_ToProto,
 		nil,
-		true,
+		common.WithFineGrained(),
+		common.WithSortAllListFields(),
 	)
 	if err != nil {
 		t.Fatalf("unexpected error comparing specs: %v", err)
@@ -1012,7 +1015,8 @@ func TestContainerNodePool_Update_Gvnic(t *testing.T) {
 		ContainerNodePoolSpec_FromProto,
 		ContainerNodePoolSpec_ToProto,
 		nil,
-		true,
+		common.WithFineGrained(),
+		common.WithSortAllListFields(),
 	)
 	if err != nil {
 		t.Fatalf("unexpected error comparing specs: %v", err)

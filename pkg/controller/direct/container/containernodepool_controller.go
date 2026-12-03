@@ -359,7 +359,8 @@ func (a *nodePoolAdapter) Update(ctx context.Context, updateOp *directbase.Updat
 		ContainerNodePoolSpec_FromProto,
 		ContainerNodePoolSpec_ToProto,
 		a.normalizeNodePool,
-		true, // fineGrained
+		common.WithFineGrained(),
+		common.WithSortAllListFields(),
 	)
 	if err != nil {
 		return fmt.Errorf("comparing specs for ContainerNodePool %q: %w", a.id.String(), err)

@@ -1359,3 +1359,599 @@ func TestCompareProtoMessage_IgnoresOutputOnlyInRepeatedMessages(t *testing.T) {
 		t.Errorf("CompareProtoMessage() returned unexpected diff paths for OUTPUT_ONLY field in repeated message: %v", paths)
 	}
 }
+
+type specifiedListElem struct {
+	Name        *string           `json:"name,omitempty"`
+	DefaultVal  *int64            `json:"defaultVal,omitempty"`
+	InnerList   []string          `json:"innerList,omitempty"`
+	ResourceRef *specifiedTestRef `json:"resourceRef,omitempty"`
+}
+
+type specifiedTestRef struct {
+	Name      string `json:"name,omitempty"`
+	Namespace string `json:"namespace,omitempty"`
+	External  string `json:"external,omitempty"`
+}
+
+type specifiedMapElem struct {
+	Val        *string `json:"val,omitempty"`
+	DefaultVal *int64  `json:"defaultVal,omitempty"`
+}
+
+type specifiedTestSpec struct {
+	Name        *string                      `json:"name,omitempty"`
+	Description *string                      `json:"description,omitempty"`
+	Sub         *sampleKRMSub                `json:"sub,omitempty"`
+	StringSlice []string                     `json:"stringSlice,omitempty"`
+	StringMap   map[string]string            `json:"stringMap,omitempty"`
+	StructMap   map[string]*specifiedMapElem `json:"structMap,omitempty"`
+	OrderedList []specifiedListElem          `json:"orderedList,omitempty"`
+	OtherList   []specifiedListElem          `json:"otherList,omitempty"`
+	OneofStr    *string                      `json:"oneofStr,omitempty"`
+	OneofBool   *bool                        `json:"oneofBool,omitempty"`
+}
+
+func specifiedTestSpecFromProto(mapCtx *direct.MapContext, in *descriptorpb.FileDescriptorProto) *specifiedTestSpec {
+	if in == nil {
+		return nil
+	}
+	out := &specifiedTestSpec{
+		Name:        in.Name,
+		Description: in.Package,
+	}
+	if len(in.Dependency) > 0 {
+		out.StringSlice = append([]string(nil), in.Dependency...)
+	}
+	for _, svc := range in.Service {
+		elem := specifiedListElem{
+			Name: svc.Name,
+		}
+		if svc.Options != nil && svc.Options.Deprecated != nil {
+			if *svc.Options.Deprecated {
+				v := int64(100)
+				elem.DefaultVal = &v
+			}
+		}
+		for _, m := range svc.Method {
+			elem.InnerList = append(elem.InnerList, m.GetName())
+			if m.InputType != nil {
+				elem.ResourceRef = &specifiedTestRef{External: *m.InputType}
+			}
+		}
+		out.OrderedList = append(out.OrderedList, elem)
+	}
+	for _, msg := range in.MessageType {
+		elem := specifiedListElem{
+			Name: msg.Name,
+		}
+		if msg.Options != nil && msg.Options.Deprecated != nil && *msg.Options.Deprecated {
+			v := int64(200)
+			elem.DefaultVal = &v
+		}
+		out.OtherList = append(out.OtherList, elem)
+	}
+	if in.Options != nil {
+		if in.Options.GoPackage != nil || in.Options.JavaPackage != nil {
+			out.Sub = &sampleKRMSub{
+				StrVal: in.Options.GoPackage,
+				IntVal: func() *int64 {
+					if in.Options.JavaPackage == nil {
+						return nil
+					}
+					v := int64(len(*in.Options.JavaPackage))
+					return &v
+				}(),
+			}
+		}
+		for _, opt := range in.Options.UninterpretedOption {
+			if len(opt.Name) == 0 {
+				continue
+			}
+			k := opt.Name[0].GetNamePart()
+			if strings.HasPrefix(k, "map.") {
+				if out.StructMap == nil {
+					out.StructMap = map[string]*specifiedMapElem{}
+				}
+				entry := &specifiedMapElem{Val: stringPtr(string(opt.GetStringValue()))}
+				if opt.PositiveIntValue != nil {
+					v := int64(*opt.PositiveIntValue)
+					entry.DefaultVal = &v
+				}
+				out.StructMap[strings.TrimPrefix(k, "map.")] = entry
+			} else {
+				if out.StringMap == nil {
+					out.StringMap = map[string]string{}
+				}
+				out.StringMap[k] = string(opt.GetStringValue())
+			}
+		}
+	}
+	return out
+}
+
+func specifiedTestSpecToProto(mapCtx *direct.MapContext, in *specifiedTestSpec) *descriptorpb.FileDescriptorProto {
+	if in == nil {
+		return nil
+	}
+	out := &descriptorpb.FileDescriptorProto{
+		Name:       in.Name,
+		Package:    in.Description,
+		Dependency: append([]string(nil), in.StringSlice...),
+	}
+	for _, elem := range in.OrderedList {
+		svc := &descriptorpb.ServiceDescriptorProto{
+			Name: elem.Name,
+		}
+		if elem.DefaultVal != nil && *elem.DefaultVal == 100 {
+			svc.Options = &descriptorpb.ServiceOptions{Deprecated: boolPtr(true)}
+		}
+		for _, mName := range elem.InnerList {
+			svc.Method = append(svc.Method, &descriptorpb.MethodDescriptorProto{
+				Name: stringPtr(mName),
+			})
+		}
+		if elem.ResourceRef != nil && elem.ResourceRef.External != "" {
+			if len(svc.Method) == 0 {
+				svc.Method = append(svc.Method, &descriptorpb.MethodDescriptorProto{})
+			}
+			svc.Method[0].InputType = stringPtr(elem.ResourceRef.External)
+		}
+		out.Service = append(out.Service, svc)
+	}
+	for _, elem := range in.OtherList {
+		msg := &descriptorpb.DescriptorProto{
+			Name: elem.Name,
+		}
+		if elem.DefaultVal != nil && *elem.DefaultVal == 200 {
+			msg.Options = &descriptorpb.MessageOptions{Deprecated: boolPtr(true)}
+		}
+		out.MessageType = append(out.MessageType, msg)
+	}
+	if in.Sub != nil || len(in.StringMap) > 0 || len(in.StructMap) > 0 {
+		out.Options = &descriptorpb.FileOptions{}
+		if in.Sub != nil {
+			out.Options.GoPackage = in.Sub.StrVal
+			if in.Sub.IntVal != nil {
+				s := strings.Repeat("x", int(*in.Sub.IntVal))
+				out.Options.JavaPackage = &s
+			}
+		}
+		for k, v := range in.StringMap {
+			out.Options.UninterpretedOption = append(out.Options.UninterpretedOption, &descriptorpb.UninterpretedOption{
+				Name:        []*descriptorpb.UninterpretedOption_NamePart{{NamePart: stringPtr(k)}},
+				StringValue: []byte(v),
+			})
+		}
+		for k, v := range in.StructMap {
+			opt := &descriptorpb.UninterpretedOption{
+				Name:        []*descriptorpb.UninterpretedOption_NamePart{{NamePart: stringPtr("map." + k)}},
+				StringValue: []byte(direct.ValueOf(v.Val)),
+			}
+			if v.DefaultVal != nil {
+				u := uint64(*v.DefaultVal)
+				opt.PositiveIntValue = &u
+			}
+			out.Options.UninterpretedOption = append(out.Options.UninterpretedOption, opt)
+		}
+	}
+	return out
+}
+
+func TestCompareSpecifiedSpec_ListOrderingOptions(t *testing.T) {
+	ctx := context.Background()
+
+	t.Run("default preserves list order and produces diff on reordered list", func(t *testing.T) {
+		desired := &specifiedTestSpec{
+			StringSlice: []string{"b", "a"},
+		}
+		actual := &descriptorpb.FileDescriptorProto{
+			Dependency: []string{"a", "b"},
+		}
+		res, err := CompareSpecifiedSpec(ctx, desired, actual, specifiedTestSpecFromProto, specifiedTestSpecToProto, nil)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if res.Empty() {
+			t.Fatalf("expected diff when list order differs by default")
+		}
+		if diff := cmp.Diff([]string{"dependency"}, res.FieldMask.GetPaths()); diff != "" {
+			t.Errorf("FieldMask.Paths mismatch (-want +got):\n%s", diff)
+		}
+	})
+
+	t.Run("WithFineGrained produces subfield paths", func(t *testing.T) {
+		desired := &specifiedTestSpec{
+			Sub: &sampleKRMSub{StrVal: stringPtr("new-pkg")},
+		}
+		actual := &descriptorpb.FileDescriptorProto{
+			Options: &descriptorpb.FileOptions{
+				GoPackage:   stringPtr("old-pkg"),
+				JavaPackage: stringPtr("abcd"),
+			},
+		}
+		res, err := CompareSpecifiedSpec(ctx, desired, actual, specifiedTestSpecFromProto, specifiedTestSpecToProto, nil, WithFineGrained())
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if diff := cmp.Diff([]string{"options.go_package"}, res.FieldMask.GetPaths()); diff != "" {
+			t.Errorf("FieldMask.Paths mismatch (-want +got):\n%s", diff)
+		}
+		if res.MergedDesired.GetOptions().GetJavaPackage() != "xxxx" {
+			t.Errorf("expected MergedDesired to preserve unmanaged java_package, got %q", res.MergedDesired.GetOptions().GetJavaPackage())
+		}
+	})
+
+	t.Run("WithSortAllListFields ignores order, keeps MergedDesired order, and keeps slices atomic", func(t *testing.T) {
+		desired := &specifiedTestSpec{
+			OrderedList: []specifiedListElem{
+				{Name: stringPtr("svc-b")},
+				{Name: stringPtr("svc-a")},
+			},
+		}
+		actual := &descriptorpb.FileDescriptorProto{
+			Service: []*descriptorpb.ServiceDescriptorProto{
+				{Name: stringPtr("svc-a")},
+				{Name: stringPtr("svc-b")},
+			},
+		}
+		res, err := CompareSpecifiedSpec(ctx, desired, actual, specifiedTestSpecFromProto, specifiedTestSpecToProto, nil, WithSortAllListFields())
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if !res.Empty() {
+			t.Fatalf("expected no diff with WithSortAllListFields, got %v", res.FieldMask.GetPaths())
+		}
+		// MergedDesired must preserve original KRM slice order.
+		if got := res.MergedDesired.GetService()[0].GetName(); got != "svc-b" {
+			t.Errorf("expected MergedDesired.Service[0].Name == %q, got %q", "svc-b", got)
+		}
+
+		// WithSortAllListFields also keeps slice elements atomic (no inner default merge).
+		desiredWithDefaultOmitted := &specifiedTestSpec{
+			OrderedList: []specifiedListElem{{Name: stringPtr("svc-a")}},
+		}
+		actualWithDefault := &descriptorpb.FileDescriptorProto{
+			Service: []*descriptorpb.ServiceDescriptorProto{
+				{Name: stringPtr("svc-a"), Options: &descriptorpb.ServiceOptions{Deprecated: boolPtr(true)}},
+			},
+		}
+		res2, err := CompareSpecifiedSpec(ctx, desiredWithDefaultOmitted, actualWithDefault, specifiedTestSpecFromProto, specifiedTestSpecToProto, nil, WithSortAllListFields())
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if res2.Empty() {
+			t.Fatalf("expected diff when slice elements are atomic under WithSortAllListFields")
+		}
+	})
+
+	t.Run("WithUnorderedListPaths sorts nested unordered path inside ordered outer list", func(t *testing.T) {
+		desired := &specifiedTestSpec{
+			// Outer "service" stays ordered, while nested "service.method" is unordered.
+			OrderedList: []specifiedListElem{
+				{Name: stringPtr("svc-a"), InnerList: []string{"m2", "m1"}},
+			},
+			// OtherList ("message_type") stays ordered: reordering produces a diff.
+			OtherList: []specifiedListElem{
+				{Name: stringPtr("msg-b")},
+				{Name: stringPtr("msg-a")},
+			},
+		}
+		actual := &descriptorpb.FileDescriptorProto{
+			Service: []*descriptorpb.ServiceDescriptorProto{
+				{
+					Name: stringPtr("svc-a"),
+					Method: []*descriptorpb.MethodDescriptorProto{
+						{Name: stringPtr("m1")},
+						{Name: stringPtr("m2")},
+					},
+				},
+			},
+			MessageType: []*descriptorpb.DescriptorProto{
+				{Name: stringPtr("msg-a")},
+				{Name: stringPtr("msg-b")},
+			},
+		}
+		res, err := CompareSpecifiedSpec(ctx, desired, actual, specifiedTestSpecFromProto, specifiedTestSpecToProto, nil, WithUnorderedListPaths("service.method"))
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if diff := cmp.Diff([]string{"message_type"}, res.FieldMask.GetPaths()); diff != "" {
+			t.Errorf("expected only message_type diff, got (-want +got):\n%s", diff)
+		}
+		// InnerList original order is preserved on MergedDesired.
+		if got := res.MergedDesired.GetService()[0].GetMethod()[0].GetName(); got != "m2" {
+			t.Errorf("expected MergedDesired inner list order preserved (m2), got %q", got)
+		}
+	})
+
+	t.Run("WithUnorderedListPaths merges ordered list defaults while keeping unordered list atomic", func(t *testing.T) {
+		desired := &specifiedTestSpec{
+			OrderedList: []specifiedListElem{
+				{Name: stringPtr("svc-a")}, // ordered -> merges omitted DefaultVal=100
+			},
+			OtherList: []specifiedListElem{
+				{Name: stringPtr("msg-a")}, // unordered -> stays atomic, DefaultVal=200 NOT merged
+			},
+		}
+		actual := &descriptorpb.FileDescriptorProto{
+			Service: []*descriptorpb.ServiceDescriptorProto{
+				{Name: stringPtr("svc-a"), Options: &descriptorpb.ServiceOptions{Deprecated: boolPtr(true)}},
+			},
+			MessageType: []*descriptorpb.DescriptorProto{
+				{Name: stringPtr("msg-a"), Options: &descriptorpb.MessageOptions{Deprecated: boolPtr(true)}},
+			},
+		}
+		res, err := CompareSpecifiedSpec(ctx, desired, actual, specifiedTestSpecFromProto, specifiedTestSpecToProto, nil, WithUnorderedListPaths("message_type"))
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if diff := cmp.Diff([]string{"message_type"}, res.FieldMask.GetPaths()); diff != "" {
+			t.Errorf("expected only message_type diff, got (-want +got):\n%s", diff)
+		}
+	})
+
+	t.Run("WithOrderedListPaths keeps specified path ordered and sorts all others", func(t *testing.T) {
+		desired := &specifiedTestSpec{
+			OrderedList: []specifiedListElem{
+				{Name: stringPtr("svc-a")}, // omitted DefaultVal=100 should merge
+			},
+			OtherList: []specifiedListElem{
+				{Name: stringPtr("msg-b")},
+				{Name: stringPtr("msg-a")},
+			},
+		}
+		actual := &descriptorpb.FileDescriptorProto{
+			Service: []*descriptorpb.ServiceDescriptorProto{
+				{Name: stringPtr("svc-a"), Options: &descriptorpb.ServiceOptions{Deprecated: boolPtr(true)}},
+			},
+			MessageType: []*descriptorpb.DescriptorProto{
+				{Name: stringPtr("msg-a")},
+				{Name: stringPtr("msg-b")},
+			},
+		}
+		res, err := CompareSpecifiedSpec(ctx, desired, actual, specifiedTestSpecFromProto, specifiedTestSpecToProto, nil, WithOrderedListPaths("service"))
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if !res.Empty() {
+			t.Fatalf("expected no diff when service merges defaults and message_type sorts, got %v", res.FieldMask.GetPaths())
+		}
+		if got := res.MergedDesired.GetMessageType()[0].GetName(); got != "msg-b" {
+			t.Errorf("expected MergedDesired.MessageType[0].Name == %q, got %q", "msg-b", got)
+		}
+	})
+
+	t.Run("WithOrderedListPaths keeps unordered path atomic when mixed", func(t *testing.T) {
+		desired := &specifiedTestSpec{
+			OrderedList: []specifiedListElem{
+				{Name: stringPtr("svc-a")}, // ordered -> merges DefaultVal=100
+			},
+			OtherList: []specifiedListElem{
+				{Name: stringPtr("msg-a")}, // unordered -> stays atomic, DefaultVal=200 NOT merged
+			},
+		}
+		actual := &descriptorpb.FileDescriptorProto{
+			Service: []*descriptorpb.ServiceDescriptorProto{
+				{Name: stringPtr("svc-a"), Options: &descriptorpb.ServiceOptions{Deprecated: boolPtr(true)}},
+			},
+			MessageType: []*descriptorpb.DescriptorProto{
+				{Name: stringPtr("msg-a"), Options: &descriptorpb.MessageOptions{Deprecated: boolPtr(true)}},
+			},
+		}
+		res, err := CompareSpecifiedSpec(ctx, desired, actual, specifiedTestSpecFromProto, specifiedTestSpecToProto, nil, WithOrderedListPaths("service"))
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if diff := cmp.Diff([]string{"message_type"}, res.FieldMask.GetPaths()); diff != "" {
+			t.Errorf("expected only message_type diff, got (-want +got):\n%s", diff)
+		}
+	})
+
+	t.Run("mutually exclusive and invalid CompareOptions return errors", func(t *testing.T) {
+		desired := &specifiedTestSpec{}
+		actual := &descriptorpb.FileDescriptorProto{}
+		invalidOpts := [][]CompareOption{
+			{WithSortAllListFields(), WithUnorderedListPaths("dependency")},
+			{WithSortAllListFields(), WithOrderedListPaths("dependency")},
+			{WithUnorderedListPaths("dependency"), WithOrderedListPaths("service")},
+			{WithUnorderedListPaths("")},
+			{WithOrderedListPaths("")},
+		}
+		for _, opts := range invalidOpts {
+			if _, err := CompareSpecifiedSpec(ctx, desired, actual, specifiedTestSpecFromProto, specifiedTestSpecToProto, nil, opts...); err == nil {
+				t.Errorf("expected validation error for options %+v, got nil", opts)
+			}
+		}
+	})
+}
+
+func TestCompareSpecifiedSpec_MergingAndEdgeCases(t *testing.T) {
+	ctx := context.Background()
+
+	t.Run("preserves explicit non-nil empty slice and map instead of overwriting with actual", func(t *testing.T) {
+		desired := &specifiedTestSpec{
+			StringSlice: []string{},
+			StringMap:   map[string]string{},
+		}
+		actual := &descriptorpb.FileDescriptorProto{
+			Dependency: []string{"dep-a"},
+			Options: &descriptorpb.FileOptions{
+				UninterpretedOption: []*descriptorpb.UninterpretedOption{
+					{Name: []*descriptorpb.UninterpretedOption_NamePart{{NamePart: stringPtr("k")}}, StringValue: []byte("v")},
+				},
+			},
+		}
+		res, err := CompareSpecifiedSpec(ctx, desired, actual, specifiedTestSpecFromProto, specifiedTestSpecToProto, nil)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		gotPaths := sets.New(res.FieldMask.GetPaths()...)
+		wantPaths := sets.New("dependency", "options")
+		if !gotPaths.Equal(wantPaths) {
+			t.Errorf("expected paths %v, got %v", wantPaths, gotPaths)
+		}
+	})
+
+	t.Run("merges omitted defaults in struct-valued maps regardless of list sorting option", func(t *testing.T) {
+		desired := &specifiedTestSpec{
+			StructMap: map[string]*specifiedMapElem{
+				"k1": {Val: stringPtr("v1")}, // DefaultVal omitted
+			},
+		}
+		v := uint64(42)
+		actual := &descriptorpb.FileDescriptorProto{
+			Options: &descriptorpb.FileOptions{
+				UninterpretedOption: []*descriptorpb.UninterpretedOption{
+					{
+						Name:             []*descriptorpb.UninterpretedOption_NamePart{{NamePart: stringPtr("map.k1")}},
+						StringValue:      []byte("v1"),
+						PositiveIntValue: &v,
+					},
+				},
+			},
+		}
+		res, err := CompareSpecifiedSpec(ctx, desired, actual, specifiedTestSpecFromProto, specifiedTestSpecToProto, nil, WithSortAllListFields())
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if !res.Empty() {
+			t.Fatalf("expected no diff when struct map entry adopts omitted default, got %v", res.FieldMask.GetPaths())
+		}
+	})
+
+	t.Run("treats KRM Ref structs as atomic leaves using External in ordered slice conflict check", func(t *testing.T) {
+		desired := &specifiedTestSpec{
+			OrderedList: []specifiedListElem{
+				{
+					Name: stringPtr("svc-a"),
+					ResourceRef: &specifiedTestRef{
+						Name:      "my-ref",
+						Namespace: "ns",
+						External:  "projects/p/topics/t",
+					},
+				},
+			},
+		}
+		actual := &descriptorpb.FileDescriptorProto{
+			Service: []*descriptorpb.ServiceDescriptorProto{
+				{
+					Name:    stringPtr("svc-a"),
+					Options: &descriptorpb.ServiceOptions{Deprecated: boolPtr(true)},
+					Method: []*descriptorpb.MethodDescriptorProto{
+						{InputType: stringPtr("projects/p/topics/t")},
+					},
+				},
+			},
+		}
+		res, err := CompareSpecifiedSpec(ctx, desired, actual, specifiedTestSpecFromProto, specifiedTestSpecToProto, nil)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if !res.Empty() {
+			t.Fatalf("expected no diff when KRM Ref External matches, got %v", res.FieldMask.GetPaths())
+		}
+	})
+
+	t.Run("preserves desired protobuf oneof selection when actual has sibling branch set", func(t *testing.T) {
+		fromProto := func(_ *direct.MapContext, in *structpb.Value) *specifiedTestSpec {
+			if in == nil {
+				return nil
+			}
+			out := &specifiedTestSpec{}
+			switch k := in.GetKind().(type) {
+			case *structpb.Value_StringValue:
+				out.OneofStr = &k.StringValue
+			case *structpb.Value_BoolValue:
+				out.OneofBool = &k.BoolValue
+			}
+			return out
+		}
+		toProto := func(_ *direct.MapContext, in *specifiedTestSpec) *structpb.Value {
+			if in == nil {
+				return nil
+			}
+			out := &structpb.Value{}
+			if in.OneofStr != nil {
+				out.Kind = &structpb.Value_StringValue{StringValue: *in.OneofStr}
+			}
+			// Assign OneofBool after OneofStr so merged sibling OneofBool would overwrite OneofStr without preserveDesiredOneofs.
+			if in.OneofBool != nil {
+				out.Kind = &structpb.Value_BoolValue{BoolValue: *in.OneofBool}
+			}
+			return out
+		}
+		desired := &specifiedTestSpec{OneofStr: stringPtr("chosen")}
+		actual := structpb.NewBoolValue(true)
+
+		res, err := CompareSpecifiedSpec(ctx, desired, actual, fromProto, toProto, nil)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if res.MergedDesired.GetStringValue() != "chosen" {
+			t.Fatalf("expected MergedDesired to preserve StringValue=%q, got %v", "chosen", res.MergedDesired.GetKind())
+		}
+		gotPaths := sets.New(res.FieldMask.GetPaths()...)
+		wantPaths := sets.New("bool_value", "string_value")
+		if !gotPaths.Equal(wantPaths) {
+			t.Errorf("expected paths %v, got %v", wantPaths, gotPaths)
+		}
+	})
+
+	t.Run("safely handles typed-nil protos without panicking or calling normalize on nil", func(t *testing.T) {
+		normalizeCalls := 0
+		normalize := func(_ context.Context, pb *descriptorpb.FileDescriptorProto) error {
+			normalizeCalls++
+			_ = *pb.Name // would panic if called with nil pb
+			return nil
+		}
+		var nilActual *descriptorpb.FileDescriptorProto
+		res, err := CompareSpecifiedSpec(ctx, (*specifiedTestSpec)(nil), nilActual, specifiedTestSpecFromProto, specifiedTestSpecToProto, normalize)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if !res.Empty() || normalizeCalls != 0 {
+			t.Errorf("expected empty result and 0 normalize calls, got empty=%v calls=%d", res.Empty(), normalizeCalls)
+		}
+	})
+}
+
+func TestCompareSpecifiedSpecAndLabels(t *testing.T) {
+	ctx := context.Background()
+
+	fromProto := func(_ *direct.MapContext, in *pb.Instance) *specifiedTestSpec {
+		if in == nil {
+			return nil
+		}
+		return &specifiedTestSpec{Description: direct.LazyPtr(in.GetDescription())}
+	}
+	toProto := func(_ *direct.MapContext, in *specifiedTestSpec) *pb.Instance {
+		if in == nil {
+			return nil
+		}
+		return &pb.Instance{Description: direct.ValueOf(in.Description)}
+	}
+
+	u := &unstructured.Unstructured{}
+	u.SetLabels(map[string]string{
+		"env":                        "prod",
+		"cnrm.cloud.google.com/skip": "ignored",
+	})
+
+	desired := &specifiedTestSpec{Description: stringPtr("my-inst")}
+	actual := &pb.Instance{
+		Description: "my-inst",
+		Labels:      map[string]string{"env": "dev", "managed-by-cnrm": "true"},
+	}
+
+	res, err := CompareSpecifiedSpecAndLabels(ctx, u, desired, actual, "labels", fromProto, toProto, nil)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if diff := cmp.Diff([]string{"labels"}, res.FieldMask.GetPaths()); diff != "" {
+		t.Errorf("FieldMask.Paths mismatch (-want +got):\n%s", diff)
+	}
+	wantLabels := map[string]string{"env": "prod", "managed-by-cnrm": "true"}
+	if diff := cmp.Diff(wantLabels, res.MergedDesired.GetLabels()); diff != "" {
+		t.Errorf("MergedDesired.Labels mismatch (-want +got):\n%s", diff)
+	}
+}

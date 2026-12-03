@@ -219,7 +219,8 @@ func (a *standardAppVersionAdapter) Update(ctx context.Context, updateOp *direct
 		AppEngineStandardAppVersionSpec_v1alpha1_FromProto,
 		AppEngineStandardAppVersionSpec_v1alpha1_ToProto,
 		normalizeStandardAppVersionForDiff,
-		true, // fineGrained
+		common.WithFineGrained(),
+		common.WithSortAllListFields(),
 	)
 	if err != nil {
 		return err
