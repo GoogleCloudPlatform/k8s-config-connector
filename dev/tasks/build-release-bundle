@@ -219,7 +219,6 @@ BLOCKED_KINDS=(
     "NetworkSecurityPartnerSSEGateway"
     "NetworkSecurityPartnerSSERealm"
     "NetworkServicesAgentGateway"
-    "NetworkServicesAuthzExtension"
     "NotebookRuntime"
     "NotebooksRuntime"
     "NotebooksSchedule"
