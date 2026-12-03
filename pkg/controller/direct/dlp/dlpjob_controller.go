@@ -62,15 +62,16 @@ func (m *modelDlpJob) AdapterForObject(ctx context.Context, op *directbase.Adapt
 	if err := runtime.DefaultUnstructuredConverter.FromUnstructured(u.Object, &obj); err != nil {
 		return nil, fmt.Errorf("error converting to %T: %w", obj, err)
 	}
+
+	if err := common.NormalizeGreenfieldReferences(ctx, reader, obj, nil); err != nil {
+		return nil, fmt.Errorf("normalizing references: %w", err)
+	}
+
 	i, err := obj.GetIdentity(ctx, reader)
 	if err != nil {
 		return nil, err
 	}
 	id := i.(*krm.DLPJobIdentity)
-
-	if err := common.NormalizeGreenfieldReferences(ctx, reader, obj, nil); err != nil {
-		return nil, fmt.Errorf("normalizing references: %w", err)
-	}
 
 	// Get dlp GCP client
 	gcpClient, err := m.client(ctx)
@@ -135,13 +136,8 @@ func (a *DlpJobAdapter) Find(ctx context.Context) (bool, error) {
 		return false, nil
 	}
 
-	dlpJobName := a.id.DlpJob
-	if !strings.HasPrefix(dlpJobName, "i-") && !strings.HasPrefix(dlpJobName, "r-") {
-		dlpJobName = "i-" + dlpJobName
-	}
-
 	req := &dlppb.GetDlpJobRequest{
-		Name: fmt.Sprintf("projects/%s/locations/%s/dlpJobs/%s", a.id.Project, a.id.Location, dlpJobName),
+		Name: a.id.String(),
 	}
 
 	dlpjobpb, err := a.gcpClient.GetDlpJob(ctx, req)
@@ -182,6 +178,9 @@ func (a *DlpJobAdapter) Create(ctx context.Context, createOp *directbase.CreateO
 	if err != nil {
 		return fmt.Errorf("creating DlpJob %s: %w", a.id, err)
 	}
+	if err := a.id.FromExternal(created.GetName()); err != nil {
+		return fmt.Errorf("parsing external ID from created DlpJob: %w", err)
+	}
 	log.V(2).Info("successfully created DlpJob", "name", a.id)
 
 	status := &krm.DLPJobStatus{}
@@ -189,7 +188,7 @@ func (a *DlpJobAdapter) Create(ctx context.Context, createOp *directbase.CreateO
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
-	status.ExternalRef = direct.LazyPtr(created.Name)
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return createOp.UpdateStatus(ctx, status, nil)
 }
 
@@ -259,13 +258,8 @@ func (a *DlpJobAdapter) Delete(ctx context.Context, deleteOp *directbase.DeleteO
 		return true, nil
 	}
 
-	dlpJobName := a.id.DlpJob
-	if !strings.HasPrefix(dlpJobName, "i-") && !strings.HasPrefix(dlpJobName, "r-") {
-		dlpJobName = "i-" + dlpJobName
-	}
-
 	req := &dlppb.DeleteDlpJobRequest{
-		Name: fmt.Sprintf("projects/%s/locations/%s/dlpJobs/%s", a.id.Project, a.id.Location, dlpJobName),
+		Name: a.id.String(),
 	}
 	err := a.gcpClient.DeleteDlpJob(ctx, req)
 	if err != nil {
