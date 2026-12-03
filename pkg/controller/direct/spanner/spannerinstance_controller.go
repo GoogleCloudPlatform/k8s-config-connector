@@ -222,6 +222,12 @@ func (a *SpannerInstanceAdapter) Update(ctx context.Context, updateOp *directbas
 		updateMask.Paths = append(updateMask.Paths, "default_backup_schedule_type")
 	}
 
+	// if instanceType is not set in spec, the field becomes unmanaged.
+	if a.desired.Spec.InstanceType != nil && !reflect.DeepEqual(resource.InstanceType, a.actual.InstanceType) {
+		report.AddField("instance_type", a.actual.InstanceType, desired.Spec.InstanceType)
+		updateMask.Paths = append(updateMask.Paths, "instance_type")
+	}
+
 	autoscaling_path, err := common.CompareProtoMessage(resource.AutoscalingConfig, a.actual.AutoscalingConfig, common.BasicDiff)
 	if err != nil {
 		return err

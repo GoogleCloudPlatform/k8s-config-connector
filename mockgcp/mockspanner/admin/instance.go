@@ -136,7 +136,9 @@ func (s *SpannerInstanceV1) populateDefaultsForSpannerInstance(update, obj *pb.I
 		}
 	}
 
-	if update.InstanceType == pb.Instance_INSTANCE_TYPE_UNSPECIFIED {
+	if update.InstanceType != pb.Instance_INSTANCE_TYPE_UNSPECIFIED {
+		obj.InstanceType = update.InstanceType
+	} else if obj.InstanceType == pb.Instance_INSTANCE_TYPE_UNSPECIFIED {
 		obj.InstanceType = pb.Instance_PROVISIONED
 	}
 }
@@ -251,6 +253,8 @@ func (s *SpannerInstanceV1) UpdateInstance(ctx context.Context, req *pb.UpdateIn
 			obj.AutoscalingConfig = updated.AutoscalingConfig
 		case "default_backup_schedule_type":
 			obj.DefaultBackupScheduleType = updated.DefaultBackupScheduleType
+		case "instance_type":
+			obj.InstanceType = updated.InstanceType
 		default:
 			return nil, status.Errorf(codes.InvalidArgument, "update_mask path %q not valid", path)
 		}

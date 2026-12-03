@@ -39,7 +39,7 @@ func AutoscalingConfig_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Autos
 	out := &krmspannerv1beta1.AutoscalingConfig{}
 	out.AutoscalingLimits = AutoscalingConfig_AutoscalingLimits_v1beta1_FromProto(mapCtx, in.GetAutoscalingLimits())
 	out.AutoscalingTargets = AutoscalingConfig_AutoscalingTargets_v1beta1_FromProto(mapCtx, in.GetAutoscalingTargets())
-	// MISSING: AsymmetricAutoscalingOptions
+	out.AsymmetricAutoscalingOptions = direct.Slice_FromProto(mapCtx, in.AsymmetricAutoscalingOptions, AutoscalingConfig_AsymmetricAutoscalingOption_v1beta1_FromProto)
 	return out
 }
 func AutoscalingConfig_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmspannerv1beta1.AutoscalingConfig) *pb.AutoscalingConfig {
@@ -49,7 +49,7 @@ func AutoscalingConfig_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmspanner
 	out := &pb.AutoscalingConfig{}
 	out.AutoscalingLimits = AutoscalingConfig_AutoscalingLimits_v1beta1_ToProto(mapCtx, in.AutoscalingLimits)
 	out.AutoscalingTargets = AutoscalingConfig_AutoscalingTargets_v1beta1_ToProto(mapCtx, in.AutoscalingTargets)
-	// MISSING: AsymmetricAutoscalingOptions
+	out.AsymmetricAutoscalingOptions = direct.Slice_ToProto(mapCtx, in.AsymmetricAutoscalingOptions, AutoscalingConfig_AsymmetricAutoscalingOption_v1beta1_ToProto)
 	return out
 }
 func AutoscalingConfig_AsymmetricAutoscalingOption_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.AutoscalingConfig_AsymmetricAutoscalingOption) *krmspannerv1beta1.AutoscalingConfig_AsymmetricAutoscalingOption {
@@ -366,7 +366,7 @@ func Instance_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Instance) *krm
 	out.AutoscalingConfig = AutoscalingConfig_v1beta1_FromProto(mapCtx, in.GetAutoscalingConfig())
 	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
 	out.Labels = in.Labels
-	// MISSING: InstanceType
+	out.InstanceType = direct.Enum_FromProto(mapCtx, in.GetInstanceType())
 	out.EndpointUris = in.EndpointUris
 	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
 	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
@@ -389,7 +389,7 @@ func Instance_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmspannerv1beta1.I
 	out.AutoscalingConfig = AutoscalingConfig_v1beta1_ToProto(mapCtx, in.AutoscalingConfig)
 	out.State = direct.Enum_ToProto[pb.Instance_State](mapCtx, in.State)
 	out.Labels = in.Labels
-	// MISSING: InstanceType
+	out.InstanceType = direct.Enum_ToProto[pb.Instance_InstanceType](mapCtx, in.InstanceType)
 	out.EndpointUris = in.EndpointUris
 	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
 	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
@@ -704,7 +704,7 @@ func SpannerInstanceSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Ins
 	out.AutoscalingConfig = AutoscalingConfig_v1beta1_FromProto(mapCtx, in.GetAutoscalingConfig())
 	// MISSING: State
 	out.Labels = in.Labels
-	// MISSING: InstanceType
+	out.InstanceType = direct.Enum_FromProto(mapCtx, in.GetInstanceType())
 	// MISSING: EndpointUris
 	// MISSING: CreateTime
 	// MISSING: UpdateTime
@@ -727,7 +727,7 @@ func SpannerInstanceSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmspann
 	out.AutoscalingConfig = AutoscalingConfig_v1beta1_ToProto(mapCtx, in.AutoscalingConfig)
 	// MISSING: State
 	out.Labels = in.Labels
-	// MISSING: InstanceType
+	out.InstanceType = direct.Enum_ToProto[pb.Instance_InstanceType](mapCtx, in.InstanceType)
 	// MISSING: EndpointUris
 	// MISSING: CreateTime
 	// MISSING: UpdateTime
