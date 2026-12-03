@@ -82,3 +82,32 @@ func (s *MockService) parseParent(parent string) (*parentName, error) {
 
 	return nil, status.Errorf(codes.InvalidArgument, "parent %q is not valid", parent)
 }
+
+type mirrorName struct {
+	Instance *instanceName
+	Name     string
+}
+
+func (n *mirrorName) String() string {
+	return n.Instance.String() + "/mirrors/" + n.Name
+}
+
+// parseMirrorName parses a string into a mirrorName.
+// The expected form is `projects/*/locations/*/instances/*/mirrors/*`.
+func (s *MockService) parseMirrorName(name string) (*mirrorName, error) {
+	tokens := strings.Split(name, "/")
+
+	if len(tokens) == 8 && tokens[0] == "projects" && tokens[2] == "locations" && tokens[4] == "instances" && tokens[6] == "mirrors" {
+		inst, err := s.parseInstanceName(strings.Join(tokens[:6], "/"))
+		if err != nil {
+			return nil, err
+		}
+
+		return &mirrorName{
+			Instance: inst,
+			Name:     tokens[7],
+		}, nil
+	}
+
+	return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
+}
