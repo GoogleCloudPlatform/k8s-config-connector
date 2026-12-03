@@ -3176,6 +3176,18 @@ rules:
   - patch
   - delete
 - apiGroups:
+  - designcenter.cnrm.cloud.google.com
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - watch
+  - create
+  - update
+  - patch
+  - delete
+- apiGroups:
   - developerconnect.cnrm.cloud.google.com
   resources:
   - '*'
@@ -3596,6 +3608,18 @@ rules:
   - patch
   - delete
 - apiGroups:
+  - lustre.cnrm.cloud.google.com
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - watch
+  - create
+  - update
+  - patch
+  - delete
+- apiGroups:
   - managedkafka.cnrm.cloud.google.com
   resources:
   - '*'
@@ -3897,18 +3921,6 @@ rules:
   - delete
 - apiGroups:
   - pubsublite.cnrm.cloud.google.com
-  resources:
-  - '*'
-  verbs:
-  - get
-  - list
-  - watch
-  - create
-  - update
-  - patch
-  - delete
-- apiGroups:
-  - rapidmigrationassessment.cnrm.cloud.google.com
   resources:
   - '*'
   verbs:
@@ -4281,18 +4293,6 @@ rules:
   - delete
 - apiGroups:
   - videostitcher.cnrm.cloud.google.com
-  resources:
-  - '*'
-  verbs:
-  - get
-  - list
-  - watch
-  - create
-  - update
-  - patch
-  - delete
-- apiGroups:
-  - vision.cnrm.cloud.google.com
   resources:
   - '*'
   verbs:
@@ -5270,6 +5270,14 @@ rules:
   - list
   - watch
 - apiGroups:
+  - designcenter.cnrm.cloud.google.com
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
   - developerconnect.cnrm.cloud.google.com
   resources:
   - '*'
@@ -5550,6 +5558,14 @@ rules:
   - list
   - watch
 - apiGroups:
+  - lustre.cnrm.cloud.google.com
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
   - managedkafka.cnrm.cloud.google.com
   resources:
   - '*'
@@ -5751,14 +5767,6 @@ rules:
   - watch
 - apiGroups:
   - pubsublite.cnrm.cloud.google.com
-  resources:
-  - '*'
-  verbs:
-  - get
-  - list
-  - watch
-- apiGroups:
-  - rapidmigrationassessment.cnrm.cloud.google.com
   resources:
   - '*'
   verbs:
@@ -6007,14 +6015,6 @@ rules:
   - watch
 - apiGroups:
   - videostitcher.cnrm.cloud.google.com
-  resources:
-  - '*'
-  verbs:
-  - get
-  - list
-  - watch
-- apiGroups:
-  - vision.cnrm.cloud.google.com
   resources:
   - '*'
   verbs:

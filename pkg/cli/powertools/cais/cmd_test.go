@@ -264,6 +264,130 @@ func TestGoldenIdentitiesYamlFiles(t *testing.T) {
 				}
 			}
 
+			// Inject status.externalRef for TranslateDataset to simulate a reconciled dataset in static unit tests.
+			if u.GetKind() == "TranslateDataset" && u.GroupVersionKind().Group == "translate.cnrm.cloud.google.com" {
+				goldens, _ := filepath.Glob(filepath.Join(dir, "_generated_object_*.golden.yaml"))
+				for _, gPath := range goldens {
+					for _, gu := range parseFixtureYAML(t, gPath, gcpProject) {
+						if gu.GetKind() == u.GetKind() && gu.GetName() == u.GetName() {
+							if extRef, ok, _ := unstructured.NestedString(gu.Object, "status", "externalRef"); ok && extRef != "" {
+								_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
+							}
+						}
+					}
+				}
+			}
+
+			// Inject status.externalRef for DLPJob to simulate a reconciled job in static unit tests.
+			if u.GetKind() == "DLPJob" && u.GroupVersionKind().Group == "dlp.cnrm.cloud.google.com" {
+				goldens, _ := filepath.Glob(filepath.Join(dir, "_generated_object_*.golden.yaml"))
+				for _, gPath := range goldens {
+					for _, gu := range parseFixtureYAML(t, gPath, gcpProject) {
+						if gu.GetKind() == u.GetKind() && gu.GetName() == u.GetName() {
+							if extRef, ok, _ := unstructured.NestedString(gu.Object, "status", "externalRef"); ok && extRef != "" {
+								_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
+							}
+						}
+					}
+				}
+			}
+
+			// Inject status.externalRef for DataplexEntryGroup to simulate a reconciled entry group in static unit tests.
+			if u.GetKind() == "DataplexEntryGroup" && u.GroupVersionKind().Group == "dataplex.cnrm.cloud.google.com" {
+				projectID := annotations["cnrm.cloud.google.com/project-id"]
+				if proj, _, _ := unstructured.NestedString(u.Object, "spec", "projectRef", "external"); proj != "" {
+					projectID = proj
+				}
+				location, _, _ := unstructured.NestedString(u.Object, "spec", "location")
+				if location == "" {
+					location = "us-central1"
+				}
+				entryGroupID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+				if entryGroupID == "" {
+					entryGroupID = u.GetName()
+				}
+				extRef := fmt.Sprintf("projects/%s/locations/%s/entryGroups/%s", projectID, location, entryGroupID)
+				if err := unstructured.SetNestedField(u.Object, extRef, "status", "externalRef"); err != nil {
+					t.Fatalf("failed to inject status.externalRef for DataplexEntryGroup %s: %v", u.GetName(), err)
+				}
+			}
+
+			// Inject status.externalRef for DataplexEntryType to simulate a reconciled entry type in static unit tests.
+			if u.GetKind() == "DataplexEntryType" && u.GroupVersionKind().Group == "dataplex.cnrm.cloud.google.com" {
+				projectID := annotations["cnrm.cloud.google.com/project-id"]
+				if proj, _, _ := unstructured.NestedString(u.Object, "spec", "projectRef", "external"); proj != "" {
+					projectID = proj
+				}
+				location, _, _ := unstructured.NestedString(u.Object, "spec", "location")
+				if location == "" {
+					location = "us-central1"
+				}
+				entryTypeID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+				if entryTypeID == "" {
+					entryTypeID = u.GetName()
+				}
+				extRef := fmt.Sprintf("projects/%s/locations/%s/entryTypes/%s", projectID, location, entryTypeID)
+				if err := unstructured.SetNestedField(u.Object, extRef, "status", "externalRef"); err != nil {
+					t.Fatalf("failed to inject status.externalRef for DataplexEntryType %s: %v", u.GetName(), err)
+				}
+			}
+
+			// Inject status.externalRef for CCInsightsQaQuestion to simulate a reconciled question in static unit tests.
+			if u.GetKind() == "CCInsightsQaQuestion" && u.GroupVersionKind().Group == "contactcenterinsights.cnrm.cloud.google.com" {
+				goldens, _ := filepath.Glob(filepath.Join(dir, "_generated_object_*.golden.yaml"))
+				for _, gPath := range goldens {
+					for _, gu := range parseFixtureYAML(t, gPath, gcpProject) {
+						if gu.GetKind() == u.GetKind() && gu.GetName() == u.GetName() {
+							if extRef, ok, _ := unstructured.NestedString(gu.Object, "status", "externalRef"); ok && extRef != "" {
+								_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
+							}
+						}
+					}
+				}
+			}
+
+			// Inject status.externalRef for CCInsightsQAScorecardRevision to simulate a reconciled revision in static unit tests.
+			if u.GetKind() == "CCInsightsQAScorecardRevision" && u.GroupVersionKind().Group == "contactcenterinsights.cnrm.cloud.google.com" {
+				goldens, _ := filepath.Glob(filepath.Join(dir, "_generated_object_*.golden.yaml"))
+				for _, gPath := range goldens {
+					for _, gu := range parseFixtureYAML(t, gPath, gcpProject) {
+						if gu.GetKind() == u.GetKind() && gu.GetName() == u.GetName() {
+							if extRef, ok, _ := unstructured.NestedString(gu.Object, "status", "externalRef"); ok && extRef != "" {
+								_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
+							}
+						}
+					}
+				}
+				if extRef, ok, _ := unstructured.NestedString(u.Object, "status", "externalRef"); !ok || extRef == "" {
+					revID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+					if revID == "" {
+						revID = u.GetName()
+					}
+					parentName, _, _ := unstructured.NestedString(u.Object, "spec", "parentRef", "name")
+					parentExt, _, _ := unstructured.NestedString(u.Object, "spec", "parentRef", "external")
+					if parentExt != "" {
+						extRef = fmt.Sprintf("%s/revisions/%s", strings.TrimSuffix(parentExt, "/"), revID)
+						_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
+					} else if parentName != "" {
+						projectID := annotations["cnrm.cloud.google.com/project-id"]
+						location := "us-central1"
+						for _, other := range kccObjs {
+							if other.GetKind() == "CCInsightsQAScorecard" && other.GetName() == parentName {
+								if loc, _, _ := unstructured.NestedString(other.Object, "spec", "location"); loc != "" {
+									location = loc
+								}
+								if proj, _, _ := unstructured.NestedString(other.Object, "spec", "projectRef", "external"); proj != "" {
+									projectID = proj
+								}
+								break
+							}
+						}
+						extRef = fmt.Sprintf("projects/%s/locations/%s/qaScorecards/%s/revisions/%s", projectID, location, parentName, revID)
+						_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
+					}
+				}
+			}
+
 			// Inject status.externalRef for AIPlatformBatchPredictionJob to simulate a reconciled batch prediction job in static unit tests.
 			if u.GetKind() == "AIPlatformBatchPredictionJob" && u.GroupVersionKind().Group == "aiplatform.cnrm.cloud.google.com" {
 				goldens, _ := filepath.Glob(filepath.Join(dir, "_generated_object_*.golden.yaml"))
@@ -278,8 +402,78 @@ func TestGoldenIdentitiesYamlFiles(t *testing.T) {
 				}
 			}
 
+			// Inject status.externalRef for AIPlatformNasJob to simulate a reconciled nas job in static unit tests.
+			if u.GetKind() == "AIPlatformNasJob" && u.GroupVersionKind().Group == "aiplatform.cnrm.cloud.google.com" {
+				goldens, _ := filepath.Glob(filepath.Join(dir, "_generated_object_*.golden.yaml"))
+				for _, gPath := range goldens {
+					for _, gu := range parseFixtureYAML(t, gPath, gcpProject) {
+						if gu.GetKind() == u.GetKind() && gu.GetName() == u.GetName() {
+							if extRef, ok, _ := unstructured.NestedString(gu.Object, "status", "externalRef"); ok && extRef != "" {
+								_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
+							}
+						}
+					}
+				}
+			}
+
+			// Inject status.externalRef for DialogflowConversationProfile to simulate a reconciled conversation profile in static unit tests.
+			if u.GetKind() == "DialogflowConversationProfile" && u.GroupVersionKind().Group == "dialogflow.cnrm.cloud.google.com" {
+				goldens, _ := filepath.Glob(filepath.Join(dir, "_generated_object_*.golden.yaml"))
+				for _, gPath := range goldens {
+					for _, gu := range parseFixtureYAML(t, gPath, gcpProject) {
+						if gu.GetKind() == u.GetKind() && gu.GetName() == u.GetName() {
+							if extRef, ok, _ := unstructured.NestedString(gu.Object, "status", "externalRef"); ok && extRef != "" {
+								_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
+							}
+						}
+					}
+				}
+			}
+
+			// Inject status.externalRef for DialogflowGeneratorEvaluation to simulate a reconciled generator evaluation in static unit tests.
+			if u.GetKind() == "DialogflowGeneratorEvaluation" && u.GroupVersionKind().Group == "dialogflow.cnrm.cloud.google.com" {
+				goldens, _ := filepath.Glob(filepath.Join(dir, "_generated_object_*.golden.yaml"))
+				for _, gPath := range goldens {
+					for _, gu := range parseFixtureYAML(t, gPath, gcpProject) {
+						if gu.GetKind() == u.GetKind() && gu.GetName() == u.GetName() {
+							if extRef, ok, _ := unstructured.NestedString(gu.Object, "status", "externalRef"); ok && extRef != "" {
+								_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
+							}
+						}
+					}
+				}
+			}
+
 			// Inject status.externalRef for ResourceManagerTagHold to simulate a reconciled tag hold in static unit tests.
 			if u.GetKind() == "ResourceManagerTagHold" && u.GroupVersionKind().Group == "resourcemanager.cnrm.cloud.google.com" {
+				goldens, _ := filepath.Glob(filepath.Join(dir, "_generated_object_*.golden.yaml"))
+				for _, gPath := range goldens {
+					for _, gu := range parseFixtureYAML(t, gPath, gcpProject) {
+						if gu.GetKind() == u.GetKind() && gu.GetName() == u.GetName() {
+							if extRef, ok, _ := unstructured.NestedString(gu.Object, "status", "externalRef"); ok && extRef != "" {
+								_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
+							}
+						}
+					}
+				}
+			}
+
+			// Inject status.externalRef for CloudBuildBuild to simulate a reconciled build in static unit tests.
+			if u.GetKind() == "CloudBuildBuild" && u.GroupVersionKind().Group == "cloudbuild.cnrm.cloud.google.com" {
+				goldens, _ := filepath.Glob(filepath.Join(dir, "_generated_object_*.golden.yaml"))
+				for _, gPath := range goldens {
+					for _, gu := range parseFixtureYAML(t, gPath, gcpProject) {
+						if gu.GetKind() == u.GetKind() && gu.GetName() == u.GetName() {
+							if extRef, ok, _ := unstructured.NestedString(gu.Object, "status", "externalRef"); ok && extRef != "" {
+								_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
+							}
+						}
+					}
+				}
+			}
+
+			// Inject status.externalRef for BigLakeIcebergNamespace to simulate a reconciled iceberg namespace in static unit tests.
+			if u.GetKind() == "BigLakeIcebergNamespace" && u.GroupVersionKind().Group == "bigquerybiglake.cnrm.cloud.google.com" {
 				goldens, _ := filepath.Glob(filepath.Join(dir, "_generated_object_*.golden.yaml"))
 				for _, gPath := range goldens {
 					for _, gu := range parseFixtureYAML(t, gPath, gcpProject) {
@@ -348,6 +542,20 @@ func TestGoldenIdentitiesYamlFiles(t *testing.T) {
 
 			// Inject status.externalRef for DataplexPartition to simulate a reconciled partition in static unit tests.
 			if u.GetKind() == "DataplexPartition" && u.GroupVersionKind().Group == "dataplex.cnrm.cloud.google.com" {
+				goldens, _ := filepath.Glob(filepath.Join(dir, "_generated_object_*.golden.yaml"))
+				for _, gPath := range goldens {
+					for _, gu := range parseFixtureYAML(t, gPath, gcpProject) {
+						if gu.GetKind() == u.GetKind() && gu.GetName() == u.GetName() {
+							if extRef, ok, _ := unstructured.NestedString(gu.Object, "status", "externalRef"); ok && extRef != "" {
+								_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
+							}
+						}
+					}
+				}
+			}
+
+			// Inject status.externalRef for SecuritycenterEventThreatDetectionCustomModule and SecuritycenterSecurityHealthAnalyticsCustomModule to simulate a reconciled custom module in static unit tests.
+			if (u.GetKind() == "SecuritycenterEventThreatDetectionCustomModule" || u.GetKind() == "SecuritycenterSecurityHealthAnalyticsCustomModule") && u.GroupVersionKind().Group == "securitycenter.cnrm.cloud.google.com" {
 				goldens, _ := filepath.Glob(filepath.Join(dir, "_generated_object_*.golden.yaml"))
 				for _, gPath := range goldens {
 					for _, gu := range parseFixtureYAML(t, gPath, gcpProject) {
@@ -554,6 +762,26 @@ func TestGoldenIdentitiesYamlFiles(t *testing.T) {
 				}
 			}
 
+			// Inject status.externalRef for MigrationCenterImportJob to simulate a reconciled import job in static unit tests.
+			if u.GetKind() == "MigrationCenterImportJob" && u.GroupVersionKind().Group == "migrationcenter.cnrm.cloud.google.com" {
+				projectID := annotations["cnrm.cloud.google.com/project-id"]
+				if proj, _, _ := unstructured.NestedString(u.Object, "spec", "projectRef", "external"); proj != "" {
+					projectID = strings.TrimPrefix(proj, "projects/")
+				}
+				location, _, _ := unstructured.NestedString(u.Object, "spec", "location")
+				if location == "" {
+					location = "us-central1"
+				}
+				importJobID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+				if importJobID == "" {
+					importJobID = u.GetName()
+				}
+				extRef := fmt.Sprintf("projects/%s/locations/%s/importJobs/%s", projectID, location, importJobID)
+				if err := unstructured.SetNestedField(u.Object, extRef, "status", "externalRef"); err != nil {
+					t.Fatalf("failed to inject status.externalRef for MigrationCenterImportJob %s: %v", u.GetName(), err)
+				}
+			}
+
 			// Inject status.externalRef for FinancialServicesInstance to simulate a reconciled instance in static unit tests.
 			if u.GetKind() == "FinancialServicesInstance" && u.GroupVersionKind().Group == "financialservices.cnrm.cloud.google.com" {
 				projectID, _, _ := unstructured.NestedString(u.Object, "spec", "projectRef", "external")
@@ -626,6 +854,458 @@ func TestGoldenIdentitiesYamlFiles(t *testing.T) {
 				}
 			}
 
+			// Inject status.externalRef for CloudDeployDeliveryPipeline to simulate a reconciled delivery pipeline in static unit tests.
+			if u.GetKind() == "CloudDeployDeliveryPipeline" && u.GroupVersionKind().Group == "clouddeploy.cnrm.cloud.google.com" {
+				projectID, _, _ := unstructured.NestedString(u.Object, "spec", "projectRef", "external")
+				projectID = strings.TrimPrefix(projectID, "projects/")
+				if projectID == "" {
+					projectID = annotations["cnrm.cloud.google.com/project-id"]
+				}
+				if projectID == "" {
+					projectID = "mock-project"
+				}
+				location, _, _ := unstructured.NestedString(u.Object, "spec", "location")
+				if location == "" {
+					location = "us-central1"
+				}
+				pipelineID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+				if pipelineID == "" {
+					pipelineID = u.GetName()
+				}
+				extRef := fmt.Sprintf("projects/%s/locations/%s/deliveryPipelines/%s", projectID, location, pipelineID)
+				if err := unstructured.SetNestedField(u.Object, extRef, "status", "externalRef"); err != nil {
+					t.Fatalf("failed to inject status.externalRef for CloudDeployDeliveryPipeline %s: %v", u.GetName(), err)
+				}
+			}
+
+			// Inject status.externalRef for CloudDeployRelease to simulate a reconciled release in static unit tests.
+			if u.GetKind() == "CloudDeployRelease" && u.GroupVersionKind().Group == "clouddeploy.cnrm.cloud.google.com" {
+				if extRef, ok, _ := unstructured.NestedString(u.Object, "status", "externalRef"); !ok || extRef == "" {
+					releaseID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+					if releaseID == "" {
+						releaseID = u.GetName()
+					}
+					var extRef string
+					if parentExt, _, _ := unstructured.NestedString(u.Object, "spec", "parentRef", "external"); parentExt != "" {
+						extRef = fmt.Sprintf("%s/releases/%s", strings.TrimSuffix(parentExt, "/"), releaseID)
+					} else if parentName, _, _ := unstructured.NestedString(u.Object, "spec", "parentRef", "name"); parentName != "" {
+						for _, other := range kccObjs {
+							if other.GetKind() == "CloudDeployDeliveryPipeline" && other.GetName() == parentName {
+								if otherExt, ok, _ := unstructured.NestedString(other.Object, "status", "externalRef"); ok && otherExt != "" {
+									extRef = fmt.Sprintf("%s/releases/%s", strings.TrimSuffix(otherExt, "/"), releaseID)
+								} else {
+									projectID, _, _ := unstructured.NestedString(other.Object, "spec", "projectRef", "external")
+									projectID = strings.TrimPrefix(projectID, "projects/")
+									if projectID == "" {
+										otherAnn := other.GetAnnotations()
+										if otherAnn != nil {
+											projectID = otherAnn["cnrm.cloud.google.com/project-id"]
+										}
+									}
+									if projectID == "" {
+										projectID = annotations["cnrm.cloud.google.com/project-id"]
+									}
+									if projectID == "" {
+										projectID = "mock-project"
+									}
+									location, _, _ := unstructured.NestedString(other.Object, "spec", "location")
+									if location == "" {
+										location = "us-central1"
+									}
+									pipelineID, _, _ := unstructured.NestedString(other.Object, "spec", "resourceID")
+									if pipelineID == "" {
+										pipelineID = other.GetName()
+									}
+									extRef = fmt.Sprintf("projects/%s/locations/%s/deliveryPipelines/%s/releases/%s", projectID, location, pipelineID, releaseID)
+								}
+								break
+							}
+						}
+					}
+					if extRef != "" {
+						if err := unstructured.SetNestedField(u.Object, extRef, "status", "externalRef"); err != nil {
+							t.Fatalf("failed to inject status.externalRef for CloudDeployRelease %s: %v", u.GetName(), err)
+						}
+					}
+				}
+			}
+
+			// Inject status.externalRef for DesignCenterSpace to simulate a reconciled space in static unit tests.
+			if u.GetKind() == "DesignCenterSpace" && u.GroupVersionKind().Group == "designcenter.cnrm.cloud.google.com" {
+				projectID, _, _ := unstructured.NestedString(u.Object, "spec", "projectRef", "external")
+				projectID = strings.TrimPrefix(projectID, "projects/")
+				if projectID == "" {
+					projectID = annotations["cnrm.cloud.google.com/project-id"]
+				}
+				if projectID == "" {
+					projectID = "mock-project"
+				}
+				location, _, _ := unstructured.NestedString(u.Object, "spec", "location")
+				if location == "" {
+					location = "us-central1"
+				}
+				spaceID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+				if spaceID == "" {
+					spaceID = u.GetName()
+				}
+				extRef := fmt.Sprintf("projects/%s/locations/%s/spaces/%s", projectID, location, spaceID)
+				if err := unstructured.SetNestedField(u.Object, extRef, "status", "externalRef"); err != nil {
+					t.Fatalf("failed to inject status.externalRef for DesignCenterSpace %s: %v", u.GetName(), err)
+				}
+			}
+
+			// Inject status.externalRef for DesignCenterCatalog to simulate a reconciled catalog in static unit tests.
+			if u.GetKind() == "DesignCenterCatalog" && u.GroupVersionKind().Group == "designcenter.cnrm.cloud.google.com" {
+				if extRef, ok, _ := unstructured.NestedString(u.Object, "status", "externalRef"); !ok || extRef == "" {
+					catalogID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+					if catalogID == "" {
+						catalogID = u.GetName()
+					}
+					var extRef string
+					if parentExt, _, _ := unstructured.NestedString(u.Object, "spec", "parentRef", "external"); parentExt != "" {
+						extRef = fmt.Sprintf("%s/catalogs/%s", strings.TrimSuffix(parentExt, "/"), catalogID)
+					} else if parentName, _, _ := unstructured.NestedString(u.Object, "spec", "parentRef", "name"); parentName != "" {
+						for _, other := range kccObjs {
+							if other.GetKind() == "DesignCenterSpace" && other.GetName() == parentName {
+								if otherExt, ok, _ := unstructured.NestedString(other.Object, "status", "externalRef"); ok && otherExt != "" {
+									extRef = fmt.Sprintf("%s/catalogs/%s", strings.TrimSuffix(otherExt, "/"), catalogID)
+								} else {
+									projectID, _, _ := unstructured.NestedString(other.Object, "spec", "projectRef", "external")
+									projectID = strings.TrimPrefix(projectID, "projects/")
+									if projectID == "" {
+										otherAnn := other.GetAnnotations()
+										if otherAnn != nil {
+											projectID = otherAnn["cnrm.cloud.google.com/project-id"]
+										}
+									}
+									if projectID == "" {
+										projectID = annotations["cnrm.cloud.google.com/project-id"]
+									}
+									if projectID == "" {
+										projectID = "mock-project"
+									}
+									location, _, _ := unstructured.NestedString(other.Object, "spec", "location")
+									if location == "" {
+										location = "us-central1"
+									}
+									spaceID, _, _ := unstructured.NestedString(other.Object, "spec", "resourceID")
+									if spaceID == "" {
+										spaceID = other.GetName()
+									}
+									extRef = fmt.Sprintf("projects/%s/locations/%s/spaces/%s/catalogs/%s", projectID, location, spaceID, catalogID)
+								}
+								break
+							}
+						}
+					}
+					if extRef != "" {
+						if err := unstructured.SetNestedField(u.Object, extRef, "status", "externalRef"); err != nil {
+							t.Fatalf("failed to inject status.externalRef for DesignCenterCatalog %s: %v", u.GetName(), err)
+						}
+					}
+				}
+			}
+
+			// Inject status.externalRef for DesignCenterCatalogTemplate to simulate a reconciled template in static unit tests.
+			if u.GetKind() == "DesignCenterCatalogTemplate" && u.GroupVersionKind().Group == "designcenter.cnrm.cloud.google.com" {
+				if extRef, ok, _ := unstructured.NestedString(u.Object, "status", "externalRef"); !ok || extRef == "" {
+					templateID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+					if templateID == "" {
+						templateID = u.GetName()
+					}
+					var extRef string
+					if parentExt, _, _ := unstructured.NestedString(u.Object, "spec", "parentRef", "external"); parentExt != "" {
+						extRef = fmt.Sprintf("%s/templates/%s", strings.TrimSuffix(parentExt, "/"), templateID)
+					} else if parentName, _, _ := unstructured.NestedString(u.Object, "spec", "parentRef", "name"); parentName != "" {
+						for _, other := range kccObjs {
+							if other.GetKind() == "DesignCenterCatalog" && other.GetName() == parentName {
+								if otherExt, ok, _ := unstructured.NestedString(other.Object, "status", "externalRef"); ok && otherExt != "" {
+									extRef = fmt.Sprintf("%s/templates/%s", strings.TrimSuffix(otherExt, "/"), templateID)
+								}
+								break
+							}
+						}
+					}
+					if extRef != "" {
+						if err := unstructured.SetNestedField(u.Object, extRef, "status", "externalRef"); err != nil {
+							t.Fatalf("failed to inject status.externalRef for DesignCenterCatalogTemplate %s: %v", u.GetName(), err)
+						}
+					}
+				}
+			}
+
+			// Inject status.externalRef for DesignCenterApplicationTemplate to simulate a reconciled application template in static unit tests.
+			if u.GetKind() == "DesignCenterApplicationTemplate" && u.GroupVersionKind().Group == "designcenter.cnrm.cloud.google.com" {
+				if extRef, ok, _ := unstructured.NestedString(u.Object, "status", "externalRef"); !ok || extRef == "" {
+					templateID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+					if templateID == "" {
+						templateID = u.GetName()
+					}
+					var extRef string
+					if parentExt, _, _ := unstructured.NestedString(u.Object, "spec", "parentRef", "external"); parentExt != "" {
+						extRef = fmt.Sprintf("%s/applicationTemplates/%s", strings.TrimSuffix(parentExt, "/"), templateID)
+					} else if parentName, _, _ := unstructured.NestedString(u.Object, "spec", "parentRef", "name"); parentName != "" {
+						for _, other := range kccObjs {
+							if other.GetKind() == "DesignCenterSpace" && other.GetName() == parentName {
+								if otherExt, ok, _ := unstructured.NestedString(other.Object, "status", "externalRef"); ok && otherExt != "" {
+									extRef = fmt.Sprintf("%s/applicationTemplates/%s", strings.TrimSuffix(otherExt, "/"), templateID)
+								} else {
+									projectID, _, _ := unstructured.NestedString(other.Object, "spec", "projectRef", "external")
+									projectID = strings.TrimPrefix(projectID, "projects/")
+									if projectID == "" {
+										otherAnn := other.GetAnnotations()
+										if otherAnn != nil {
+											projectID = otherAnn["cnrm.cloud.google.com/project-id"]
+										}
+									}
+									if projectID == "" {
+										projectID = annotations["cnrm.cloud.google.com/project-id"]
+									}
+									if projectID == "" {
+										projectID = "mock-project"
+									}
+									location, _, _ := unstructured.NestedString(other.Object, "spec", "location")
+									if location == "" {
+										location = "us-central1"
+									}
+									spaceID, _, _ := unstructured.NestedString(other.Object, "spec", "resourceID")
+									if spaceID == "" {
+										spaceID = other.GetName()
+									}
+									extRef = fmt.Sprintf("projects/%s/locations/%s/spaces/%s/applicationTemplates/%s", projectID, location, spaceID, templateID)
+								}
+								break
+							}
+						}
+					}
+					if extRef != "" {
+						if err := unstructured.SetNestedField(u.Object, extRef, "status", "externalRef"); err != nil {
+							t.Fatalf("failed to inject status.externalRef for DesignCenterApplicationTemplate %s: %v", u.GetName(), err)
+						}
+					}
+				}
+			}
+
+			// Inject status.externalRef for DesignCenterComponent to simulate a reconciled component in static unit tests.
+			if u.GetKind() == "DesignCenterComponent" && u.GroupVersionKind().Group == "designcenter.cnrm.cloud.google.com" {
+				if extRef, ok, _ := unstructured.NestedString(u.Object, "status", "externalRef"); !ok || extRef == "" {
+					componentID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+					if componentID == "" {
+						componentID = u.GetName()
+					}
+					var extRef string
+					if parentExt, _, _ := unstructured.NestedString(u.Object, "spec", "parentRef", "external"); parentExt != "" {
+						extRef = fmt.Sprintf("%s/components/%s", strings.TrimSuffix(parentExt, "/"), componentID)
+					} else if parentName, _, _ := unstructured.NestedString(u.Object, "spec", "parentRef", "name"); parentName != "" {
+						for _, other := range kccObjs {
+							if other.GetKind() == "DesignCenterApplicationTemplate" && other.GetName() == parentName {
+								if otherExt, ok, _ := unstructured.NestedString(other.Object, "status", "externalRef"); ok && otherExt != "" {
+									extRef = fmt.Sprintf("%s/components/%s", strings.TrimSuffix(otherExt, "/"), componentID)
+								}
+								break
+							}
+						}
+					}
+					if extRef != "" {
+						if err := unstructured.SetNestedField(u.Object, extRef, "status", "externalRef"); err != nil {
+							t.Fatalf("failed to inject status.externalRef for DesignCenterComponent %s: %v", u.GetName(), err)
+						}
+					}
+				}
+			}
+
+			// Inject status.externalRef for BigLakeIcebergCatalog and BigLakeHiveCatalog to simulate a reconciled catalog in static unit tests.
+			if (u.GetKind() == "BigLakeIcebergCatalog" || u.GetKind() == "BigLakeHiveCatalog") && u.GroupVersionKind().Group == "bigquerybiglake.cnrm.cloud.google.com" {
+				projectID, _, _ := unstructured.NestedString(u.Object, "spec", "projectRef", "external")
+				projectID = strings.TrimPrefix(projectID, "projects/")
+				if projectID == "" {
+					projectID = annotations["cnrm.cloud.google.com/project-id"]
+				}
+				if projectID == "" {
+					projectID = "mock-project"
+				}
+				catalogID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+				if catalogID == "" {
+					catalogID = u.GetName()
+				}
+				extRef := fmt.Sprintf("projects/%s/catalogs/%s", projectID, catalogID)
+				if err := unstructured.SetNestedField(u.Object, extRef, "status", "externalRef"); err != nil {
+					t.Fatalf("failed to inject status.externalRef for %s %s: %v", u.GetKind(), u.GetName(), err)
+				}
+			}
+
+			// Inject status.externalRef for BigLakeHiveDatabase to simulate a reconciled database in static unit tests.
+			if u.GetKind() == "BigLakeHiveDatabase" && u.GroupVersionKind().Group == "bigquerybiglake.cnrm.cloud.google.com" {
+				if extRef, ok, _ := unstructured.NestedString(u.Object, "status", "externalRef"); !ok || extRef == "" {
+					databaseID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+					if databaseID == "" {
+						databaseID = u.GetName()
+					}
+					var extRef string
+					if parentExt, _, _ := unstructured.NestedString(u.Object, "spec", "parentRef", "external"); parentExt != "" {
+						extRef = fmt.Sprintf("%s/databases/%s", strings.TrimSuffix(parentExt, "/"), databaseID)
+					} else if parentName, _, _ := unstructured.NestedString(u.Object, "spec", "parentRef", "name"); parentName != "" {
+						for _, other := range kccObjs {
+							if other.GetKind() == "BigLakeHiveCatalog" && other.GetName() == parentName {
+								if otherExt, ok, _ := unstructured.NestedString(other.Object, "status", "externalRef"); ok && otherExt != "" {
+									extRef = fmt.Sprintf("%s/databases/%s", strings.TrimSuffix(otherExt, "/"), databaseID)
+								} else {
+									projectID, _, _ := unstructured.NestedString(other.Object, "spec", "projectRef", "external")
+									projectID = strings.TrimPrefix(projectID, "projects/")
+									if projectID == "" {
+										otherAnn := other.GetAnnotations()
+										if otherAnn != nil {
+											projectID = otherAnn["cnrm.cloud.google.com/project-id"]
+										}
+									}
+									if projectID == "" {
+										projectID = annotations["cnrm.cloud.google.com/project-id"]
+									}
+									if projectID == "" {
+										projectID = "mock-project"
+									}
+									catalogID, _, _ := unstructured.NestedString(other.Object, "spec", "resourceID")
+									if catalogID == "" {
+										catalogID = other.GetName()
+									}
+									extRef = fmt.Sprintf("projects/%s/catalogs/%s/databases/%s", projectID, catalogID, databaseID)
+								}
+								break
+							}
+						}
+					}
+					if extRef != "" {
+						if err := unstructured.SetNestedField(u.Object, extRef, "status", "externalRef"); err != nil {
+							t.Fatalf("failed to inject status.externalRef for BigLakeHiveDatabase %s: %v", u.GetName(), err)
+						}
+					}
+				}
+			}
+
+			// Inject status.externalRef for FTPServer to simulate a reconciled server in static unit tests.
+			if u.GetKind() == "FTPServer" && u.GroupVersionKind().Group == "ftp.cnrm.cloud.google.com" {
+				projectID, _, _ := unstructured.NestedString(u.Object, "spec", "projectRef", "external")
+				projectID = strings.TrimPrefix(projectID, "projects/")
+				if projectID == "" {
+					projectID = annotations["cnrm.cloud.google.com/project-id"]
+				}
+				if projectID == "" {
+					projectID = "mock-project"
+				}
+				location, _, _ := unstructured.NestedString(u.Object, "spec", "location")
+				if location == "" {
+					location = "us-central1"
+				}
+				serverID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+				if serverID == "" {
+					serverID = u.GetName()
+				}
+				extRef := fmt.Sprintf("projects/%s/locations/%s/servers/%s", projectID, location, serverID)
+				if err := unstructured.SetNestedField(u.Object, extRef, "status", "externalRef"); err != nil {
+					t.Fatalf("failed to inject status.externalRef for FTPServer %s: %v", u.GetName(), err)
+				}
+			}
+
+			// Inject status.externalRef for NetAppStoragePool to simulate a reconciled storage pool in static unit tests.
+			if u.GetKind() == "NetAppStoragePool" && u.GroupVersionKind().Group == "netapp.cnrm.cloud.google.com" {
+				if extRef, ok, _ := unstructured.NestedString(u.Object, "status", "externalRef"); !ok || extRef == "" {
+					projectID, _, _ := unstructured.NestedString(u.Object, "spec", "projectRef", "external")
+					projectID = strings.TrimPrefix(projectID, "projects/")
+					if projectID == "" {
+						projectID = annotations["cnrm.cloud.google.com/project-id"]
+					}
+					if projectID == "" {
+						projectID = "mock-project"
+					}
+					location, _, _ := unstructured.NestedString(u.Object, "spec", "location")
+					if location == "" {
+						location = "us-central1"
+					}
+					poolID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+					if poolID == "" {
+						poolID = u.GetName()
+					}
+					extRef := fmt.Sprintf("projects/%s/locations/%s/storagePools/%s", projectID, location, poolID)
+					if err := unstructured.SetNestedField(u.Object, extRef, "status", "externalRef"); err != nil {
+						t.Fatalf("failed to inject status.externalRef for NetAppStoragePool %s: %v", u.GetName(), err)
+					}
+				}
+			}
+
+			// Inject status.externalRef for NetAppVolume to simulate a reconciled volume in static unit tests.
+			if u.GetKind() == "NetAppVolume" && u.GroupVersionKind().Group == "netapp.cnrm.cloud.google.com" {
+				if extRef, ok, _ := unstructured.NestedString(u.Object, "status", "externalRef"); !ok || extRef == "" {
+					projectID, _, _ := unstructured.NestedString(u.Object, "spec", "projectRef", "external")
+					projectID = strings.TrimPrefix(projectID, "projects/")
+					if projectID == "" {
+						projectID = annotations["cnrm.cloud.google.com/project-id"]
+					}
+					if projectID == "" {
+						projectID = "mock-project"
+					}
+					location, _, _ := unstructured.NestedString(u.Object, "spec", "location")
+					if location == "" {
+						location = "us-central1"
+					}
+					volumeID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+					if volumeID == "" {
+						volumeID = u.GetName()
+					}
+					extRef := fmt.Sprintf("projects/%s/locations/%s/volumes/%s", projectID, location, volumeID)
+					if err := unstructured.SetNestedField(u.Object, extRef, "status", "externalRef"); err != nil {
+						t.Fatalf("failed to inject status.externalRef for NetAppVolume %s: %v", u.GetName(), err)
+					}
+				}
+			}
+
+			// Inject status.externalRef for DatabaseMigrationConversionWorkspace to simulate a reconciled workspace in static unit tests.
+			if u.GetKind() == "DatabaseMigrationConversionWorkspace" && u.GroupVersionKind().Group == "datamigration.cnrm.cloud.google.com" {
+				projectID, _, _ := unstructured.NestedString(u.Object, "spec", "projectRef", "external")
+				projectID = strings.TrimPrefix(projectID, "projects/")
+				if projectID == "" {
+					projectID = annotations["cnrm.cloud.google.com/project-id"]
+				}
+				if projectID == "" {
+					projectID = "mock-project"
+				}
+				location, _, _ := unstructured.NestedString(u.Object, "spec", "location")
+				if location == "" {
+					location = "us-central1"
+				}
+				workspaceID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+				if workspaceID == "" {
+					workspaceID = u.GetName()
+				}
+				extRef := fmt.Sprintf("projects/%s/locations/%s/conversionWorkspaces/%s", projectID, location, workspaceID)
+				if err := unstructured.SetNestedField(u.Object, extRef, "status", "externalRef"); err != nil {
+					t.Fatalf("failed to inject status.externalRef for DatabaseMigrationConversionWorkspace %s: %v", u.GetName(), err)
+				}
+			}
+
+			// Inject status.externalRef for LustreInstance to simulate a reconciled instance in static unit tests.
+			if u.GetKind() == "LustreInstance" && u.GroupVersionKind().Group == "lustre.cnrm.cloud.google.com" {
+				projectID, _, _ := unstructured.NestedString(u.Object, "spec", "projectRef", "external")
+				projectID = strings.TrimPrefix(projectID, "projects/")
+				if projectID == "" {
+					projectID = annotations["cnrm.cloud.google.com/project-id"]
+				}
+				if projectID == "" {
+					projectID = "mock-project"
+				}
+				location, _, _ := unstructured.NestedString(u.Object, "spec", "location")
+				if location == "" {
+					location = "us-central1"
+				}
+				instanceID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+				if instanceID == "" {
+					instanceID = u.GetName()
+				}
+				extRef := fmt.Sprintf("projects/%s/locations/%s/instances/%s", projectID, location, instanceID)
+				if err := unstructured.SetNestedField(u.Object, extRef, "status", "externalRef"); err != nil {
+					t.Fatalf("failed to inject status.externalRef for LustreInstance %s: %v", u.GetName(), err)
+				}
+			}
+
 			// If the identity is server-generated, and not specified, inject a spec.resourceID value.
 			gk := u.GroupVersionKind().GroupKind()
 			if obj, err := kccscheme.NewObject(gk); err == nil {
@@ -642,6 +1322,11 @@ func TestGoldenIdentitiesYamlFiles(t *testing.T) {
 										}
 									} else if gk.Kind == "MonitoringAlertPolicy" {
 										placeholder := "alertpolicy-placeholder"
+										if err := unstructured.SetNestedField(u.Object, placeholder, "spec", "resourceID"); err != nil {
+											t.Fatalf("failed to set spec.resourceID for %s: %v", u.GetName(), err)
+										}
+									} else if gk.Kind == "AIPlatformOnlineEvaluator" {
+										placeholder := "${onlineEvaluatorID}"
 										if err := unstructured.SetNestedField(u.Object, placeholder, "spec", "resourceID"); err != nil {
 											t.Fatalf("failed to set spec.resourceID for %s: %v", u.GetName(), err)
 										}
@@ -845,6 +1530,26 @@ func normalizeFixtureKCCObjects(allObjs []*unstructured.Unstructured) []*unstruc
 			extRef := fmt.Sprintf("projects/%s/locations/%s/instances/%s", projectID, location, instanceID)
 			_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
 		}
+		if u.GetKind() == "LustreInstance" && group == "lustre.cnrm.cloud.google.com" {
+			projectID, _, _ := unstructured.NestedString(u.Object, "spec", "projectRef", "external")
+			projectID = strings.TrimPrefix(projectID, "projects/")
+			if projectID == "" {
+				projectID = ann["cnrm.cloud.google.com/project-id"]
+			}
+			if projectID == "" {
+				projectID = "mock-project"
+			}
+			location, _, _ := unstructured.NestedString(u.Object, "spec", "location")
+			if location == "" {
+				location = "us-central1"
+			}
+			instanceID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+			if instanceID == "" {
+				instanceID = u.GetName()
+			}
+			extRef := fmt.Sprintf("projects/%s/locations/%s/instances/%s", projectID, location, instanceID)
+			_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
+		}
 		if u.GetKind() == "CESApp" && group == "ces.cnrm.cloud.google.com" {
 			projectID, _, _ := unstructured.NestedString(u.Object, "spec", "projectRef", "external")
 			projectID = strings.TrimPrefix(projectID, "projects/")
@@ -863,6 +1568,401 @@ func normalizeFixtureKCCObjects(allObjs []*unstructured.Unstructured) []*unstruc
 				appID = u.GetName()
 			}
 			extRef := fmt.Sprintf("projects/%s/locations/%s/apps/%s", projectID, location, appID)
+			_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
+		}
+		if u.GetKind() == "CloudDeployDeliveryPipeline" && group == "clouddeploy.cnrm.cloud.google.com" {
+			projectID, _, _ := unstructured.NestedString(u.Object, "spec", "projectRef", "external")
+			projectID = strings.TrimPrefix(projectID, "projects/")
+			if projectID == "" {
+				projectID = ann["cnrm.cloud.google.com/project-id"]
+			}
+			if projectID == "" {
+				projectID = "mock-project"
+			}
+			location, _, _ := unstructured.NestedString(u.Object, "spec", "location")
+			if location == "" {
+				location = "us-central1"
+			}
+			pipelineID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+			if pipelineID == "" {
+				pipelineID = u.GetName()
+			}
+			extRef := fmt.Sprintf("projects/%s/locations/%s/deliveryPipelines/%s", projectID, location, pipelineID)
+			_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
+		}
+		if u.GetKind() == "CloudDeployRelease" && group == "clouddeploy.cnrm.cloud.google.com" {
+			if extRef, ok, _ := unstructured.NestedString(u.Object, "status", "externalRef"); !ok || extRef == "" {
+				releaseID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+				if releaseID == "" {
+					releaseID = u.GetName()
+				}
+				var extRef string
+				if parentExt, _, _ := unstructured.NestedString(u.Object, "spec", "parentRef", "external"); parentExt != "" {
+					extRef = fmt.Sprintf("%s/releases/%s", strings.TrimSuffix(parentExt, "/"), releaseID)
+				} else if parentName, _, _ := unstructured.NestedString(u.Object, "spec", "parentRef", "name"); parentName != "" {
+					for _, other := range allObjs {
+						if other.GetKind() == "CloudDeployDeliveryPipeline" && other.GetName() == parentName {
+							if otherExt, ok, _ := unstructured.NestedString(other.Object, "status", "externalRef"); ok && otherExt != "" {
+								extRef = fmt.Sprintf("%s/releases/%s", strings.TrimSuffix(otherExt, "/"), releaseID)
+							} else {
+								projectID, _, _ := unstructured.NestedString(other.Object, "spec", "projectRef", "external")
+								projectID = strings.TrimPrefix(projectID, "projects/")
+								if projectID == "" {
+									otherAnn := other.GetAnnotations()
+									if otherAnn != nil {
+										projectID = otherAnn["cnrm.cloud.google.com/project-id"]
+									}
+								}
+								if projectID == "" {
+									projectID = ann["cnrm.cloud.google.com/project-id"]
+								}
+								if projectID == "" {
+									projectID = "mock-project"
+								}
+								location, _, _ := unstructured.NestedString(other.Object, "spec", "location")
+								if location == "" {
+									location = "us-central1"
+								}
+								pipelineID, _, _ := unstructured.NestedString(other.Object, "spec", "resourceID")
+								if pipelineID == "" {
+									pipelineID = other.GetName()
+								}
+								extRef = fmt.Sprintf("projects/%s/locations/%s/deliveryPipelines/%s/releases/%s", projectID, location, pipelineID, releaseID)
+							}
+							break
+						}
+					}
+				}
+				if extRef != "" {
+					_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
+				}
+			}
+		}
+		if u.GetKind() == "DesignCenterSpace" && group == "designcenter.cnrm.cloud.google.com" {
+			projectID, _, _ := unstructured.NestedString(u.Object, "spec", "projectRef", "external")
+			projectID = strings.TrimPrefix(projectID, "projects/")
+			if projectID == "" {
+				projectID = ann["cnrm.cloud.google.com/project-id"]
+			}
+			if projectID == "" {
+				projectID = "mock-project"
+			}
+			location, _, _ := unstructured.NestedString(u.Object, "spec", "location")
+			if location == "" {
+				location = "us-central1"
+			}
+			spaceID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+			if spaceID == "" {
+				spaceID = u.GetName()
+			}
+			extRef := fmt.Sprintf("projects/%s/locations/%s/spaces/%s", projectID, location, spaceID)
+			_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
+		}
+		if u.GetKind() == "DesignCenterCatalog" && group == "designcenter.cnrm.cloud.google.com" {
+			if extRef, ok, _ := unstructured.NestedString(u.Object, "status", "externalRef"); !ok || extRef == "" {
+				catalogID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+				if catalogID == "" {
+					catalogID = u.GetName()
+				}
+				var extRef string
+				if parentExt, _, _ := unstructured.NestedString(u.Object, "spec", "parentRef", "external"); parentExt != "" {
+					extRef = fmt.Sprintf("%s/catalogs/%s", strings.TrimSuffix(parentExt, "/"), catalogID)
+				} else if parentName, _, _ := unstructured.NestedString(u.Object, "spec", "parentRef", "name"); parentName != "" {
+					for _, other := range allObjs {
+						if other.GetKind() == "DesignCenterSpace" && other.GetName() == parentName {
+							if otherExt, ok, _ := unstructured.NestedString(other.Object, "status", "externalRef"); ok && otherExt != "" {
+								extRef = fmt.Sprintf("%s/catalogs/%s", strings.TrimSuffix(otherExt, "/"), catalogID)
+							} else {
+								projectID, _, _ := unstructured.NestedString(other.Object, "spec", "projectRef", "external")
+								projectID = strings.TrimPrefix(projectID, "projects/")
+								if projectID == "" {
+									otherAnn := other.GetAnnotations()
+									if otherAnn != nil {
+										projectID = otherAnn["cnrm.cloud.google.com/project-id"]
+									}
+								}
+								if projectID == "" {
+									projectID = ann["cnrm.cloud.google.com/project-id"]
+								}
+								if projectID == "" {
+									projectID = "mock-project"
+								}
+								location, _, _ := unstructured.NestedString(other.Object, "spec", "location")
+								if location == "" {
+									location = "us-central1"
+								}
+								spaceID, _, _ := unstructured.NestedString(other.Object, "spec", "resourceID")
+								if spaceID == "" {
+									spaceID = other.GetName()
+								}
+								extRef = fmt.Sprintf("projects/%s/locations/%s/spaces/%s/catalogs/%s", projectID, location, spaceID, catalogID)
+							}
+							break
+						}
+					}
+				}
+				if extRef != "" {
+					_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
+				}
+			}
+		}
+		if u.GetKind() == "DesignCenterCatalogTemplate" && group == "designcenter.cnrm.cloud.google.com" {
+			if extRef, ok, _ := unstructured.NestedString(u.Object, "status", "externalRef"); !ok || extRef == "" {
+				templateID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+				if templateID == "" {
+					templateID = u.GetName()
+				}
+				var extRef string
+				if parentExt, _, _ := unstructured.NestedString(u.Object, "spec", "parentRef", "external"); parentExt != "" {
+					extRef = fmt.Sprintf("%s/templates/%s", strings.TrimSuffix(parentExt, "/"), templateID)
+				} else if parentName, _, _ := unstructured.NestedString(u.Object, "spec", "parentRef", "name"); parentName != "" {
+					for _, other := range allObjs {
+						if other.GetKind() == "DesignCenterCatalog" && other.GetName() == parentName {
+							if otherExt, ok, _ := unstructured.NestedString(other.Object, "status", "externalRef"); ok && otherExt != "" {
+								extRef = fmt.Sprintf("%s/templates/%s", strings.TrimSuffix(otherExt, "/"), templateID)
+							}
+							break
+						}
+					}
+				}
+				if extRef != "" {
+					_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
+				}
+			}
+		}
+		if u.GetKind() == "DesignCenterApplicationTemplate" && group == "designcenter.cnrm.cloud.google.com" {
+			if extRef, ok, _ := unstructured.NestedString(u.Object, "status", "externalRef"); !ok || extRef == "" {
+				templateID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+				if templateID == "" {
+					templateID = u.GetName()
+				}
+				var extRef string
+				if parentExt, _, _ := unstructured.NestedString(u.Object, "spec", "parentRef", "external"); parentExt != "" {
+					extRef = fmt.Sprintf("%s/applicationTemplates/%s", strings.TrimSuffix(parentExt, "/"), templateID)
+				} else if parentName, _, _ := unstructured.NestedString(u.Object, "spec", "parentRef", "name"); parentName != "" {
+					for _, other := range allObjs {
+						if other.GetKind() == "DesignCenterSpace" && other.GetName() == parentName {
+							if otherExt, ok, _ := unstructured.NestedString(other.Object, "status", "externalRef"); ok && otherExt != "" {
+								extRef = fmt.Sprintf("%s/applicationTemplates/%s", strings.TrimSuffix(otherExt, "/"), templateID)
+							} else {
+								projectID, _, _ := unstructured.NestedString(other.Object, "spec", "projectRef", "external")
+								projectID = strings.TrimPrefix(projectID, "projects/")
+								if projectID == "" {
+									otherAnn := other.GetAnnotations()
+									if otherAnn != nil {
+										projectID = otherAnn["cnrm.cloud.google.com/project-id"]
+									}
+								}
+								if projectID == "" {
+									projectID = ann["cnrm.cloud.google.com/project-id"]
+								}
+								if projectID == "" {
+									projectID = "mock-project"
+								}
+								location, _, _ := unstructured.NestedString(other.Object, "spec", "location")
+								if location == "" {
+									location = "us-central1"
+								}
+								spaceID, _, _ := unstructured.NestedString(other.Object, "spec", "resourceID")
+								if spaceID == "" {
+									spaceID = other.GetName()
+								}
+								extRef = fmt.Sprintf("projects/%s/locations/%s/spaces/%s/applicationTemplates/%s", projectID, location, spaceID, templateID)
+							}
+							break
+						}
+					}
+				}
+				if extRef != "" {
+					_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
+				}
+			}
+		}
+		if u.GetKind() == "DesignCenterComponent" && group == "designcenter.cnrm.cloud.google.com" {
+			if extRef, ok, _ := unstructured.NestedString(u.Object, "status", "externalRef"); !ok || extRef == "" {
+				componentID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+				if componentID == "" {
+					componentID = u.GetName()
+				}
+				var extRef string
+				if parentExt, _, _ := unstructured.NestedString(u.Object, "spec", "parentRef", "external"); parentExt != "" {
+					extRef = fmt.Sprintf("%s/components/%s", strings.TrimSuffix(parentExt, "/"), componentID)
+				} else if parentName, _, _ := unstructured.NestedString(u.Object, "spec", "parentRef", "name"); parentName != "" {
+					for _, other := range allObjs {
+						if other.GetKind() == "DesignCenterApplicationTemplate" && other.GetName() == parentName {
+							if otherExt, ok, _ := unstructured.NestedString(other.Object, "status", "externalRef"); ok && otherExt != "" {
+								extRef = fmt.Sprintf("%s/components/%s", strings.TrimSuffix(otherExt, "/"), componentID)
+							}
+							break
+						}
+					}
+				}
+				if extRef != "" {
+					_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
+				}
+			}
+		}
+		if (u.GetKind() == "BigLakeIcebergCatalog" || u.GetKind() == "BigLakeHiveCatalog") && group == "bigquerybiglake.cnrm.cloud.google.com" {
+			projectID, _, _ := unstructured.NestedString(u.Object, "spec", "projectRef", "external")
+			projectID = strings.TrimPrefix(projectID, "projects/")
+			if projectID == "" {
+				projectID = ann["cnrm.cloud.google.com/project-id"]
+			}
+			if projectID == "" {
+				projectID = "mock-project"
+			}
+			catalogID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+			if catalogID == "" {
+				catalogID = u.GetName()
+			}
+			extRef := fmt.Sprintf("projects/%s/catalogs/%s", projectID, catalogID)
+			_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
+		}
+		if u.GetKind() == "BigLakeHiveDatabase" && group == "bigquerybiglake.cnrm.cloud.google.com" {
+			if extRef, ok, _ := unstructured.NestedString(u.Object, "status", "externalRef"); !ok || extRef == "" {
+				databaseID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+				if databaseID == "" {
+					databaseID = u.GetName()
+				}
+				var extRef string
+				if parentExt, _, _ := unstructured.NestedString(u.Object, "spec", "parentRef", "external"); parentExt != "" {
+					extRef = fmt.Sprintf("%s/databases/%s", strings.TrimSuffix(parentExt, "/"), databaseID)
+				} else if parentName, _, _ := unstructured.NestedString(u.Object, "spec", "parentRef", "name"); parentName != "" {
+					for _, other := range allObjs {
+						if other.GetKind() == "BigLakeHiveCatalog" && other.GetName() == parentName {
+							if otherExt, ok, _ := unstructured.NestedString(other.Object, "status", "externalRef"); ok && otherExt != "" {
+								extRef = fmt.Sprintf("%s/databases/%s", strings.TrimSuffix(otherExt, "/"), databaseID)
+							} else {
+								projectID, _, _ := unstructured.NestedString(other.Object, "spec", "projectRef", "external")
+								projectID = strings.TrimPrefix(projectID, "projects/")
+								if projectID == "" {
+									otherAnn := other.GetAnnotations()
+									if otherAnn != nil {
+										projectID = otherAnn["cnrm.cloud.google.com/project-id"]
+									}
+								}
+								if projectID == "" {
+									projectID = ann["cnrm.cloud.google.com/project-id"]
+								}
+								if projectID == "" {
+									projectID = "mock-project"
+								}
+								catalogID, _, _ := unstructured.NestedString(other.Object, "spec", "resourceID")
+								if catalogID == "" {
+									catalogID = other.GetName()
+								}
+								extRef = fmt.Sprintf("projects/%s/catalogs/%s/databases/%s", projectID, catalogID, databaseID)
+							}
+							break
+						}
+					}
+				}
+				if extRef != "" {
+					_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
+				}
+			}
+		}
+		if u.GetKind() == "MigrationCenterImportJob" && group == "migrationcenter.cnrm.cloud.google.com" {
+			projectID := ann["cnrm.cloud.google.com/project-id"]
+			if proj, _, _ := unstructured.NestedString(u.Object, "spec", "projectRef", "external"); proj != "" {
+				projectID = strings.TrimPrefix(proj, "projects/")
+			}
+			if projectID == "" {
+				projectID = "mock-project"
+			}
+			location, _, _ := unstructured.NestedString(u.Object, "spec", "location")
+			if location == "" {
+				location = "us-central1"
+			}
+			importJobID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+			if importJobID == "" {
+				importJobID = u.GetName()
+			}
+			extRef := fmt.Sprintf("projects/%s/locations/%s/importJobs/%s", projectID, location, importJobID)
+			_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
+		}
+		if u.GetKind() == "FTPServer" && group == "ftp.cnrm.cloud.google.com" {
+			projectID, _, _ := unstructured.NestedString(u.Object, "spec", "projectRef", "external")
+			projectID = strings.TrimPrefix(projectID, "projects/")
+			if projectID == "" {
+				projectID = ann["cnrm.cloud.google.com/project-id"]
+			}
+			if projectID == "" {
+				projectID = "mock-project"
+			}
+			location, _, _ := unstructured.NestedString(u.Object, "spec", "location")
+			if location == "" {
+				location = "us-central1"
+			}
+			serverID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+			if serverID == "" {
+				serverID = u.GetName()
+			}
+			extRef := fmt.Sprintf("projects/%s/locations/%s/servers/%s", projectID, location, serverID)
+			_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
+		}
+		if u.GetKind() == "NetAppStoragePool" && group == "netapp.cnrm.cloud.google.com" {
+			if extRef, ok, _ := unstructured.NestedString(u.Object, "status", "externalRef"); !ok || extRef == "" {
+				projectID, _, _ := unstructured.NestedString(u.Object, "spec", "projectRef", "external")
+				projectID = strings.TrimPrefix(projectID, "projects/")
+				if projectID == "" {
+					projectID = ann["cnrm.cloud.google.com/project-id"]
+				}
+				if projectID == "" {
+					projectID = "mock-project"
+				}
+				location, _, _ := unstructured.NestedString(u.Object, "spec", "location")
+				if location == "" {
+					location = "us-central1"
+				}
+				poolID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+				if poolID == "" {
+					poolID = u.GetName()
+				}
+				extRef := fmt.Sprintf("projects/%s/locations/%s/storagePools/%s", projectID, location, poolID)
+				_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
+			}
+		}
+		if u.GetKind() == "NetAppVolume" && group == "netapp.cnrm.cloud.google.com" {
+			if extRef, ok, _ := unstructured.NestedString(u.Object, "status", "externalRef"); !ok || extRef == "" {
+				projectID, _, _ := unstructured.NestedString(u.Object, "spec", "projectRef", "external")
+				projectID = strings.TrimPrefix(projectID, "projects/")
+				if projectID == "" {
+					projectID = ann["cnrm.cloud.google.com/project-id"]
+				}
+				if projectID == "" {
+					projectID = "mock-project"
+				}
+				location, _, _ := unstructured.NestedString(u.Object, "spec", "location")
+				if location == "" {
+					location = "us-central1"
+				}
+				volumeID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+				if volumeID == "" {
+					volumeID = u.GetName()
+				}
+				extRef := fmt.Sprintf("projects/%s/locations/%s/volumes/%s", projectID, location, volumeID)
+				_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
+			}
+		}
+		if u.GetKind() == "DatabaseMigrationConversionWorkspace" && group == "datamigration.cnrm.cloud.google.com" {
+			projectID, _, _ := unstructured.NestedString(u.Object, "spec", "projectRef", "external")
+			projectID = strings.TrimPrefix(projectID, "projects/")
+			if projectID == "" {
+				projectID = ann["cnrm.cloud.google.com/project-id"]
+			}
+			if projectID == "" {
+				projectID = "mock-project"
+			}
+			location, _, _ := unstructured.NestedString(u.Object, "spec", "location")
+			if location == "" {
+				location = "us-central1"
+			}
+			workspaceID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+			if workspaceID == "" {
+				workspaceID = u.GetName()
+			}
+			extRef := fmt.Sprintf("projects/%s/locations/%s/conversionWorkspaces/%s", projectID, location, workspaceID)
 			_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
 		}
 		kccObjs = append(kccObjs, u)

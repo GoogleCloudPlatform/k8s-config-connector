@@ -18,6 +18,7 @@ import (
 	"context"
 	"fmt"
 
+	parent "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/parent"
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/vertexai/v1alpha1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/config"
@@ -30,11 +31,9 @@ import (
 	gcp "cloud.google.com/go/aiplatform/apiv1beta1"
 	pb "cloud.google.com/go/aiplatform/apiv1beta1/aiplatformpb"
 	"google.golang.org/api/option"
-	"google.golang.org/protobuf/types/known/fieldmaskpb"
 
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
-	"k8s.io/apimachinery/pkg/util/sets"
 	"k8s.io/klog/v2"
 )
 
@@ -58,9 +57,9 @@ func (m *model) client(ctx context.Context, location string) (*gcp.FeatureRegist
 	if err != nil {
 		return nil, err
 	}
-	endpoint := fmt.Sprintf("%s-aiplatform.googleapis.com:443", location)
+	endpoint := fmt.Sprintf("https://%s-aiplatform.googleapis.com", location)
 	opts = append(opts, option.WithEndpoint(endpoint))
-	gcpClient, err := gcp.NewFeatureRegistryClient(ctx, opts...)
+	gcpClient, err := gcp.NewFeatureRegistryRESTClient(ctx, opts...)
 	if err != nil {
 		return nil, fmt.Errorf("building FeatureRegistry client: %w", err)
 	}
@@ -80,6 +79,10 @@ func (m *model) AdapterForObject(ctx context.Context, op *directbase.AdapterForO
 		return nil, err
 	}
 	vertexaiID := id.(*krm.VertexAIFeatureGroupIdentity)
+
+	if err := common.NormalizeReferences(ctx, reader, obj, nil); err != nil {
+		return nil, fmt.Errorf("normalizing references: %w", err)
+	}
 
 	// Get vertexai GCP client
 	gcpClient, err := m.client(ctx, vertexaiID.Location)
@@ -144,13 +147,16 @@ func (a *Adapter) Create(ctx context.Context, createOp *directbase.CreateOperati
 	if err != nil {
 		return fmt.Errorf("creating VertexAIFeatureGroup %s: %w", a.id, err)
 	}
-	created, err := op.Wait(ctx)
-	if err != nil {
+	if _, err := op.Wait(ctx); err != nil {
 		return fmt.Errorf("waiting creation VertexAIFeatureGroup %s: %w", a.id, err)
 	}
 	log.V(2).Info("successfully created VertexAIFeatureGroup", "name", a.id)
+	latest, err := a.gcpClient.GetFeatureGroup(ctx, &pb.GetFeatureGroupRequest{Name: a.id.String()})
+	if err != nil {
+		return fmt.Errorf("getting VertexAIFeatureGroup %s after creation: %w", a.id, err)
+	}
 	status := &krm.VertexAIFeatureGroupStatus{}
-	status.ObservedState = VertexAIFeatureGroupObservedState_FromProto(mapCtx, created)
+	status.ObservedState = VertexAIFeatureGroupObservedState_FromProto(mapCtx, latest)
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
@@ -161,53 +167,53 @@ func (a *Adapter) Create(ctx context.Context, createOp *directbase.CreateOperati
 func (a *Adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperation) error {
 	log := klog.FromContext(ctx)
 	log.V(2).Info("updating VertexAIFeatureGroup", "name", a.id)
-	mapCtx := &direct.MapContext{}
 
-	desiredPb := VertexAIFeatureGroupSpec_ToProto(mapCtx, &a.desired.DeepCopy().Spec)
-	if mapCtx.Err() != nil {
-		return mapCtx.Err()
-	}
-
-	paths, err := common.CompareProtoMessage(desiredPb, a.actual, common.BasicDiff)
+	resource, report, updateMask, err := common.CompareGreenfieldSpec(
+		ctx,
+		&a.desired.Spec,
+		a.actual,
+		VertexAIFeatureGroupSpec_FromProto,
+		VertexAIFeatureGroupSpec_ToProto,
+		nil,
+	)
 	if err != nil {
 		return err
 	}
 
-	if len(paths) == 0 {
+	updated := a.actual
+	if !report.HasDiff() {
 		log.V(2).Info("no field needs update", "name", a.id)
-		return nil
+	} else {
+		report.Object = updateOp.GetUnstructured()
+		structuredreporting.ReportDiff(ctx, report)
+
+		resource.Name = a.id.String()
+		req := &pb.UpdateFeatureGroupRequest{
+			UpdateMask:   updateMask,
+			FeatureGroup: resource,
+		}
+		op, err := a.gcpClient.UpdateFeatureGroup(ctx, req)
+		if err != nil {
+			return fmt.Errorf("updating VertexAIFeatureGroup %s: %w", a.id, err)
+		}
+		if _, err := op.Wait(ctx); err != nil {
+			return fmt.Errorf("waiting update VertexAIFeatureGroup %s: %w", a.id, err)
+		}
+		log.V(2).Info("successfully updated VertexAIFeatureGroup", "name", a.id)
+		latest, err := a.gcpClient.GetFeatureGroup(ctx, &pb.GetFeatureGroupRequest{Name: a.id.String()})
+		if err != nil {
+			return fmt.Errorf("getting VertexAIFeatureGroup %s after update: %w", a.id, err)
+		}
+		updated = latest
 	}
 
-	report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
-	for path := range paths {
-		report.AddField(path, nil, nil)
-	}
-	structuredreporting.ReportDiff(ctx, report)
-
-	updateMask := &fieldmaskpb.FieldMask{
-		Paths: sets.List(paths),
-	}
-
-	desiredPb.Name = a.id.String()
-	req := &pb.UpdateFeatureGroupRequest{
-		UpdateMask:   updateMask,
-		FeatureGroup: desiredPb,
-	}
-	op, err := a.gcpClient.UpdateFeatureGroup(ctx, req)
-	if err != nil {
-		return fmt.Errorf("updating VertexAIFeatureGroup %s: %w", a.id, err)
-	}
-	updated, err := op.Wait(ctx)
-	if err != nil {
-		return fmt.Errorf("waiting update VertexAIFeatureGroup %s: %w", a.id, err)
-	}
-	log.V(2).Info("successfully updated VertexAIFeatureGroup", "name", a.id)
-
+	mapCtx := &direct.MapContext{}
 	status := &krm.VertexAIFeatureGroupStatus{}
 	status.ObservedState = VertexAIFeatureGroupObservedState_FromProto(mapCtx, updated)
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return updateOp.UpdateStatus(ctx, status, nil)
 }
 
@@ -223,14 +229,16 @@ func (a *Adapter) Export(ctx context.Context) (*unstructured.Unstructured, error
 	if mapCtx.Err() != nil {
 		return nil, mapCtx.Err()
 	}
-	obj.Spec.ProjectRef = &refsv1beta1.ProjectRef{Name: a.id.Project}
-	obj.Spec.Location = direct.PtrTo(a.id.Location)
+	obj.Spec.ProjectAndLocationRef = &parent.ProjectAndLocationRef{
+		ProjectRef: &refsv1beta1.ProjectRef{Name: a.id.Project},
+		Location:   a.id.Location,
+	}
 	uObj, err := runtime.DefaultUnstructuredConverter.ToUnstructured(obj)
 	if err != nil {
 		return nil, err
 	}
 
-	u.SetName(a.actual.Name)
+	u.SetName(a.id.FeatureGroup)
 	u.SetGroupVersionKind(krm.VertexAIFeatureGroupGVK)
 
 	u.Object = uObj

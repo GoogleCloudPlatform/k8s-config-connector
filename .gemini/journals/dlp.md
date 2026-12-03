@@ -40,4 +40,69 @@
   5. Recorded authentic `_http.log` and `_generated_object_*.golden.yaml` on real GCP (`cnrm-barni-4`) for `dlpcontentpolicy-minimal` and `dlpcontentpolicy-maximal`, passing all 7 HTTP lifecycle report validation checks.
 - **Impact**: Completes Step 2 for `DLPContentPolicy` with verified round-trip fuzzing and authentic E2E fixtures.
 
+### [2026-11-30] DLPConnection Prepopulate Types, Identity, and Judgement Queue
+- **Context**: Prepopulating direct KRM types, identity, and judgement queue for `DLPConnection` under `dlp.cnrm.cloud.google.com/v1alpha1` following Greenfield Step 1a (`prepopulate/SKILL.md`).
+- **Findings & Actions**:
+  1. Updated `apis/dlp/generate.sh` to include `DLPConnection:Connection` in `generate-types --prepopulate-resource` and `generate-identity`.
+  2. Scaffolds `dlpconnection_types.go` with `+kcc:required-from-proto` and generates `dlpconnection_identity.generated.go`, `dlpconnection_reference.generated.go`, and `dlpconnection_identity_generated_test.go`.
+  3. Prepopulated 6 open entries in `apis/dlp/judgement_queue.yaml` (including `untriaged-bulk-generation`, `identity-multi-pattern`, `identity-server-generated-id`, `sensitive-field`, `possible-reference-by-name`, and `location-or-parent-ref`) for Step 1b triage.
+  4. Updated `dlpconnectionbasic/create.yaml` to use `passwordSecretVersionName` matching the raw proto field and generated CRD schema.
+  5. Recorded `.spec.cloudSQL.usernamePassword` in `tests/apichecks/testdata/exceptions/sensitive.txt`.
 
+### [2026-12-02] DLPJob Prepopulate Types, Identity, and Judgement Queue
+- **Context**: Prepopulating direct KRM types, identity, and judgement queue for `DLPJob` under `dlp.cnrm.cloud.google.com/v1alpha1` following Greenfield Step 1a (`prepopulate/SKILL.md`).
+- **Findings & Actions**:
+  1. Updated `apis/dlp/generate.sh` to include `DLPJob:DlpJob` in `generate-types --prepopulate-resource` (with `--allow-non-declarative` because `google.privacy.dlp.v2` defines `CreateDlpJob` without `UpdateDlpJob`, representing an execution job) and `generate-identity` (with `--pattern DLPJob=projects/{project}/locations/{location}/dlpJobs/{dlpJob}`).
+  2. Included `,google.type` in `generate-mapper` `--service` in `apis/dlp/generate.sh` to resolve `TimeOfDay` and `Date` proto mapping helpers required by `DlpJob`.
+  3. Added `DLPJob` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  4. Added `dlpjobs.dlp.cnrm.cloud.google.com` to `knownInvalidCRDs` in `tests/apichecks/crds_test.go` due to empty oneof option (`spec.inspectDetails.requestedOptions.jobConfig.actions[].jobNotificationEmails`).
+  5. Added `{ServicePrefix: "DLP", Message: "DlpJob", Want: "DLPJob"}` to `knownKindNames` in `tests/apichecks/kind_name_violations_test.go` to avoid duplicating the `DLP` service prefix on `DlpJob`.
+  6. Generated initial direct KRM types (`dlpjob_types.go`), IdentityV2 (`dlpjob_identity.generated.go`, `dlpjob_reference.generated.go`, `dlpjob_identity_generated_test.go`), CRD, mappers, and open entries in `apis/dlp/judgement_queue.yaml` for Step 1b triage.
+
+- **Impact**: Prepopulates types, identity, and judgement queue for `DLPConnection`, enabling Greenfield Step 1b triage.
+
+### [2026-11-30] DLPConnection Judgement Queue Triage and Type Finalization
+- **Context**: Triaging `apis/dlp/judgement_queue.yaml` and finalizing direct KRM types and identity for `DLPConnection` under `apis/dlp/v1alpha1`.
+- **Findings & Actions**:
+  1. Parent & Location (`location-or-parent-ref`): Inlined `*parent.ProjectAndLocationRef` in `DLPConnectionSpec`, replacing separate `ProjectRef` and `Location` fields while keeping the CRD schema identical and enforcing immutability on `location`.
+  2. Identity Pattern (`identity-multi-pattern`): Locked in canonical pattern `projects/{project}/locations/{location}/connections/{connection}` via `--pattern` in `apis/dlp/generate.sh`.
+  3. Server-Generated ID (`identity-server-generated-id`): Confirmed `CreateConnectionRequest` has no `connection_id` parameter and `Connection.name` is marked `OUTPUT_ONLY` in proto; verified `DLPConnectionIdentity` implements `identity.ServerGeneratedIdentity` and updated `spec.resourceID` comment.
+  4. Secret Version Reference (`possible-reference-by-name`): Resolved `.spec.cloudSQL.usernamePassword.passwordSecretVersionName` by moving `SecretManagerCredential` to `dlpconnection_types.go` and retaining `SecretRef *refsv1beta1.SecretManagerSecretVersionRef` (`json:"secretRef,omitempty"`) matching the pre-existing CRD schema for backward compatibility. Added handwritten mappers for `SecretManagerCredential` in `pkg/controller/direct/dlp/mappings.go`.
+  5. Sensitive Field (`sensitive-field`): Resolved with `resolution: deferred` as password is provided via `secretRef`. Removed the obsolete exception from `tests/apichecks/testdata/exceptions/sensitive.txt`.
+- **Impact**: Fully resolves all 6 judgement queue entries for `DLPConnection` while maintaining backward compatibility with the existing CRD schema and ensuring all conformance and backward compatibility tests pass.
+
+### [2026-11-30] DLPConnection Direct Controller, Fuzzer, and E2E Fixtures
+- **Context**: Implementing direct controller, round-trip fuzzer, and recording authentic E2E fixtures for `DLPConnection` under `dlp.cnrm.cloud.google.com/v1alpha1`.
+- **Findings & Actions**:
+  1. Generated direct controller (`dlpconnection_controller.go`) and fuzzer (`dlpconnection_fuzzer.generated.go`) using `controllerbuilder` one-shot generation flags with `--prepopulate-resource`.
+  2. Removed legacy stub registration of `DLPConnectionGVK` from `pkg/controller/direct/dlp/dlp_controller.go` to avoid registration collisions.
+  3. Removed obsolete skip for `DLPConnection` in `config/tests/samples/create/harness.go`.
+  4. Enhanced `pkg/controller/direct/common/greenfield.go` (`greenfieldRefNormalizer`) to resolve `*refs.SecretManagerSecretVersionRef` and `*refs.SecretManagerSecretRef` via their respective resolvers.
+  5. Empirically determined on real GCP (`cnrm-barni-4`) that:
+     - `CreateConnection` requires `state: AVAILABLE` (returning 400 `Connections must be in AVAILABLE state when created.` if in `CONNECTION_STATE_UNSPECIFIED` or `MISSING_CREDENTIALS`).
+     - `connection.properties` (`cloud_sql`) must be provided with `max_connections >= 2` and a valid `connection_name` format (`project-id:region:sql-instance`).
+     - Updating `cloud_sql.max_connections` and `cloud_sql.username_password.username` succeeds in-place with `updateMask`.
+  6. Created `dlpconnection-minimal` (testing `cloudSQLIAM`) and `dlpconnection-maximal` (testing `usernamePassword` with `SecretManagerSecretVersionRef` dependency) fixtures and recorded them against real GCP, passing all 7/7 validation checks in the HTTP lifecycle report.
+  7. Verified 200-seed round-trip fuzzer test (`TestFocusedMappers`) and API conformance checks.
+- **Impact**: Fully implements the direct controller and authentic E2E fixtures for `DLPConnection`.
+
+### [2026-12-02] DLPJob Judgement Queue Triage and Type Finalization
+- **Context**: Triaging `apis/dlp/judgement_queue.yaml` and finalizing direct KRM types and identity for `DLPJob` under `apis/dlp/v1alpha1`.
+- **Findings & Actions**:
+  1. Parent & Location (`identity-root-unknown`): Inlined `*parent.ProjectAndLocationRef` in `DLPJobSpec`, replacing `ProjectRef`, providing `projectRef` and `location` for pattern `projects/{project}/locations/{location}/dlpJobs/{dlpJob}`.
+  2. Status Fields (`possible-status-field-in-spec`): Moved server-populated job execution output fields (`state`, `startTime`, `endTime`) from `DLPJobSpec` to `DLPJobObservedState`.
+  3. Resource References: Moved `Action_PublishToPubSub` to `dlpjob_types.go` and converted `Topic` to `TopicRef *pubsubv1beta1.PubSubTopicRef` (`json:"topicRef,omitempty"`). Triaged 36 `cryptoKeyName` entries as inline string fields in `KMSWrappedCryptoKey`, 35 `datasetID`/`projectID`/`tableID` entries as inline string fields in `BigQueryTable`, `jobTriggerName` as server-populated string output, and `cloudStorageOutput` as non-representable GCS URI string. Added `regexFileSet.bucketName` to `tests/apichecks/testdata/exceptions/refs_deferred.txt`.
+  4. Well-Known Proto Types: Deferred `well-known-proto-type` items (`inferred` on `deltaPresenceEstimationConfig`/`kMapEstimationConfig`) per standard team-policy guidelines.
+- **Impact**: Resolves all 89 judgement queue entries for `DLPJob`, finalizing direct KRM types, IdentityV2, and CRD schema.
+
+### [2026-12-03] DLPJob Direct Controller, Fuzzer, and E2E Fixtures
+- **Context**: Implementing direct controller, round-trip fuzzer, and recording authentic E2E fixtures for `DLPJob` under `dlp.cnrm.cloud.google.com/v1alpha1` following Greenfield Step 2.
+- **Findings & Actions**:
+  1. Generated direct controller (`dlpjob_controller.go`) and fuzzer (`dlpjob_fuzzer.generated.go`) using `controllerbuilder` one-shot generation flags with `--prepopulate-resource`.
+  2. In `dlpjob_controller.go`, populated `req.Job` (`InspectJob` or `RiskJob`) in `CreateDlpJobRequest` from `spec.inspectDetails` or `spec.riskDetails`.
+  3. Learned empirically on real GCP (`cnrm-barni-4`) that DLPJobs are service-generated ID execution jobs: when `job_id` is supplied in `CreateDlpJobRequest`, GCP prepends `i-` (for inspect jobs) or `r-` (for risk jobs) to form the server resource ID (`i-dlpjob-minimal-...`).
+  4. Updated `apis/dlp/v1alpha1/dlpjob_identity.generated.go` to implement `identity.IdentityV2` using `status.externalRef` when present.
+  5. Updated `Find()` and `Delete()` in `dlpjob_controller.go` to format the job name with `i-` prefix if not already present, ensuring clean GET 200/404 and DELETE 200 RPC responses.
+  6. Added `allow_limited_availability_info_types` to `dlpjob_fuzzer.generated.go` `Unimplemented_NotYetTriaged` list, achieving 100% pass rate on 200-seed focused round-trip fuzzer test (`TestFocusedMappers/DLPJob`).
+  7. Recorded authentic golden logs and generated objects for `dlpjob-minimal` and `dlpjob-maximal` fixtures against real GCP, passing 7/7 HTTP lifecycle report validation checks.
+- **Impact**: Completes Greenfield Step 2 for `DLPJob` with direct reconciliation, round-trip fuzzing, and authentic real GCP test fixtures.

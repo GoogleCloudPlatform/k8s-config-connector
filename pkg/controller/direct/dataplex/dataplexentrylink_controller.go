@@ -1,4 +1,4 @@
-// Copyright 2025 Google LLC
+// Copyright 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -22,7 +22,10 @@ package dataplex
 import (
 	"context"
 	"fmt"
+	"sort"
+	"strings"
 
+	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/projects"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/dataplex/v1alpha1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/config"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
@@ -61,6 +64,10 @@ func (m *modelEntryLink) AdapterForObject(ctx context.Context, op *directbase.Ad
 	if err := runtime.DefaultUnstructuredConverter.FromUnstructured(u.Object, &obj); err != nil {
 		return nil, fmt.Errorf("error converting to %T: %w", obj, err)
 	}
+	if err := common.NormalizeGreenfieldReferences(ctx, reader, obj, nil); err != nil {
+		return nil, fmt.Errorf("normalizing references: %w", err)
+	}
+
 	i, err := obj.GetIdentity(ctx, reader)
 	if err != nil {
 		return nil, err
@@ -68,20 +75,35 @@ func (m *modelEntryLink) AdapterForObject(ctx context.Context, op *directbase.Ad
 	id := i.(*krm.DataplexEntryLinkIdentity)
 
 	// Get dataplex GCP client
-	gcpClient, err := m.client(ctx, direct.ValueOf(obj.Spec.Location))
+	gcpClient, err := m.client(ctx, id.Location)
 	if err != nil {
 		return nil, err
 	}
 	return &EntryLinkAdapter{
-		id:        id,
-		gcpClient: gcpClient,
-		desired:   obj,
+		id:            id,
+		gcpClient:     gcpClient,
+		desired:       obj,
+		projectMapper: m.config.ProjectMapper,
 	}, nil
 }
 
 func (m *modelEntryLink) AdapterForURL(ctx context.Context, url string) (directbase.Adapter, error) {
-	// TODO: Support URLs
-	return nil, nil
+	if !strings.HasPrefix(url, "//dataplex.googleapis.com/") {
+		return nil, nil
+	}
+	id := &krm.DataplexEntryLinkIdentity{}
+	if err := id.FromExternal(url); err != nil {
+		return nil, nil
+	}
+	gcpClient, err := m.client(ctx, id.Location)
+	if err != nil {
+		return nil, err
+	}
+	return &EntryLinkAdapter{
+		id:            id,
+		gcpClient:     gcpClient,
+		projectMapper: m.config.ProjectMapper,
+	}, nil
 }
 func (m *modelEntryLink) client(ctx context.Context, location string) (*gcp.CatalogClient, error) {
 	var opts []option.ClientOption
@@ -100,10 +122,11 @@ func (m *modelEntryLink) client(ctx context.Context, location string) (*gcp.Cata
 }
 
 type EntryLinkAdapter struct {
-	id        *krm.DataplexEntryLinkIdentity
-	gcpClient *gcp.CatalogClient
-	desired   *krm.DataplexEntryLink
-	actual    *dataplexpb.EntryLink
+	id            *krm.DataplexEntryLinkIdentity
+	gcpClient     *gcp.CatalogClient
+	desired       *krm.DataplexEntryLink
+	actual        *dataplexpb.EntryLink
+	projectMapper *projects.ProjectMapper
 }
 
 var _ directbase.Adapter = &EntryLinkAdapter{}
@@ -168,13 +191,34 @@ func (a *EntryLinkAdapter) Update(ctx context.Context, updateOp *directbase.Upda
 	log := klog.FromContext(ctx)
 	log.V(2).Info("updating EntryLink", "name", a.id)
 
+	normalize := func(ctx context.Context, p *dataplexpb.EntryLink) error {
+		if strings.HasPrefix(p.GetEntryLinkType(), "projects/655216118709/") {
+			p.EntryLinkType = strings.Replace(p.GetEntryLinkType(), "projects/655216118709/", "projects/dataplex-types/", 1)
+		}
+		if a.projectMapper != nil {
+			for _, ref := range p.GetEntryReferences() {
+				if ref.GetName() != "" {
+					normalized, err := a.projectMapper.ReplaceProjectNumberWithIDInLink(ctx, ref.GetName())
+					if err != nil {
+						return err
+					}
+					ref.Name = normalized
+				}
+			}
+		}
+		sort.Slice(p.EntryReferences, func(i, j int) bool {
+			return p.EntryReferences[i].GetName() < p.EntryReferences[j].GetName()
+		})
+		return nil
+	}
+
 	resource, report, _, err := common.CompareGreenfieldSpec(
 		ctx,
 		&a.desired.Spec,
 		a.actual,
 		DataplexEntryLinkSpec_FromProto,
 		DataplexEntryLinkSpec_ToProto,
-		nil,
+		normalize,
 	)
 	if err != nil {
 		return err
@@ -219,6 +263,7 @@ func (a *EntryLinkAdapter) Export(ctx context.Context) (*unstructured.Unstructur
 	if mapCtx.Err() != nil {
 		return nil, mapCtx.Err()
 	}
+	obj.Spec.ParentRef = &krm.EntryGroupRef{External: a.id.ParentString()}
 	uObj, err := runtime.DefaultUnstructuredConverter.ToUnstructured(obj)
 	if err != nil {
 		return nil, err

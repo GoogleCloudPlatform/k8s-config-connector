@@ -1,0 +1,159 @@
+# Phase: CREATE
+POST https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-central1/connections?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-central1
+
+{
+  "connection": {
+    "cloudSql": {
+      "cloudSqlIam": {},
+      "connectionName": "${projectId}:us-central1:sql-${uniqueId}",
+      "databaseEngine": 1,
+      "maxConnections": 5
+    },
+    "state": 2
+  },
+  "parent": "projects/${projectId}/locations/us-central1"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "cloudSql": {
+    "cloudSqlIam": {},
+    "connectionName": "${projectId}:us-central1:sql-${uniqueId}",
+    "databaseEngine": 1,
+    "maxConnections": 5
+  },
+  "name": "projects/${projectId}/locations/us-central1/connections/${connectionID}",
+  "state": 2
+}
+
+---
+
+# Phase: UPDATE
+GET https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-central1/connections/${connectionID}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Fconnections%2F${connectionID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "cloudSql": {
+    "cloudSqlIam": {},
+    "connectionName": "${projectId}:us-central1:sql-${uniqueId}",
+    "databaseEngine": 1,
+    "maxConnections": 5
+  },
+  "name": "projects/${projectId}/locations/us-central1/connections/${connectionID}",
+  "state": 2
+}
+
+---
+
+PATCH https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-central1/connections/${connectionID}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Fconnections%2F${connectionID}
+
+{
+  "connection": {
+    "cloudSql": {
+      "cloudSqlIam": {},
+      "connectionName": "${projectId}:us-central1:sql-${uniqueId}",
+      "databaseEngine": 1,
+      "maxConnections": 10
+    },
+    "name": "projects/${projectId}/locations/us-central1/connections/${connectionID}",
+    "state": 2
+  },
+  "name": "projects/${projectId}/locations/us-central1/connections/${connectionID}",
+  "updateMask": "cloudSql"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "cloudSql": {
+    "cloudSqlIam": {},
+    "connectionName": "${projectId}:us-central1:sql-${uniqueId}",
+    "databaseEngine": 1,
+    "maxConnections": 10
+  },
+  "name": "projects/${projectId}/locations/us-central1/connections/${connectionID}",
+  "state": 2
+}
+
+---
+
+# Phase: DELETE
+GET https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-central1/connections/${connectionID}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Fconnections%2F${connectionID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "cloudSql": {
+    "cloudSqlIam": {},
+    "connectionName": "${projectId}:us-central1:sql-${uniqueId}",
+    "databaseEngine": 1,
+    "maxConnections": 10
+  },
+  "name": "projects/${projectId}/locations/us-central1/connections/${connectionID}",
+  "state": 2
+}
+
+---
+
+DELETE https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-central1/connections/${connectionID}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Fconnections%2F${connectionID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}

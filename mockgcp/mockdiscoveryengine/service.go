@@ -16,7 +16,12 @@ package mockdiscoveryengine
 
 import (
 	"context"
+	"encoding/json"
+	"fmt"
+	"net"
 	"net/http"
+	"regexp"
+	"strings"
 
 	"google.golang.org/grpc"
 
@@ -61,7 +66,10 @@ func New(env *common.MockEnvironment, storage storage.Storage) mockgcpregistry.M
 }
 
 func (s *MockService) ExpectedHosts() []string {
-	return []string{"discoveryengine.googleapis.com"}
+	return []string{
+		"discoveryengine.googleapis.com",
+		"discoveryengine.us.rep.googleapis.com",
+	}
 }
 
 func (s *MockService) Register(grpcServer *grpc.Server) {
@@ -75,6 +83,56 @@ func (s *MockService) Register(grpcServer *grpc.Server) {
 	pb.RegisterControlServiceServer(grpcServer, &controlService{MockService: s})
 	pb.RegisterSiteSearchEngineServiceServer(grpcServer, &siteSearchEngineService{MockService: s})
 	pb.RegisterSchemaServiceServer(grpcServer, &schemaService{MockService: s})
+	pb.RegisterWidgetConfigServiceServer(grpcServer, &widgetConfigService{MockService: s})
+	pb.RegisterAclConfigServiceServer(grpcServer, &aclConfigService{MockService: s})
+	pb.RegisterAssistantServiceServer(grpcServer, &assistantService{MockService: s})
+}
+
+var locationRegex = regexp.MustCompile(`/locations/([^/]+)`)
+
+type hostLocationValidationHandler struct {
+	handler http.Handler
+}
+
+func (h *hostLocationValidationHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	host := r.Host
+	if strippedHost, _, err := net.SplitHostPort(host); err == nil {
+		host = strippedHost
+	}
+
+	match := locationRegex.FindStringSubmatch(r.URL.Path)
+	if len(match) > 1 {
+		reqLoc := match[1]
+		var expectedLoc string
+		if host == "discoveryengine.googleapis.com" {
+			expectedLoc = "global"
+		} else if strings.HasPrefix(host, "discoveryengine.") && strings.HasSuffix(host, ".rep.googleapis.com") {
+			expectedLoc = strings.TrimSuffix(strings.TrimPrefix(host, "discoveryengine."), ".rep.googleapis.com")
+		}
+
+		if expectedLoc != "" && reqLoc != expectedLoc {
+			var correctEndpoint string
+			if reqLoc == "global" {
+				correctEndpoint = "https://discoveryengine.googleapis.com"
+			} else {
+				correctEndpoint = fmt.Sprintf("https://discoveryengine.%s.rep.googleapis.com", reqLoc)
+			}
+			msg := fmt.Sprintf("Incorrect API endpoint used. The current endpoint can only serve traffic from %q region, but got %q region from the API request. Please use %q endpoint to send your API request.", expectedLoc, reqLoc, correctEndpoint)
+			w.Header().Set("Content-Type", "application/json; charset=UTF-8")
+			w.WriteHeader(http.StatusBadRequest)
+			resp := map[string]any{
+				"error": map[string]any{
+					"code":    http.StatusBadRequest,
+					"message": msg,
+					"status":  "INVALID_ARGUMENT",
+				},
+			}
+			_ = json.NewEncoder(w).Encode(resp)
+			return
+		}
+	}
+
+	h.handler.ServeHTTP(w, r)
 }
 
 func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (http.Handler, error) {
@@ -93,7 +151,10 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 	mux.AddService(pb.NewControlServiceClient(conn))
 	mux.AddService(pb.NewSiteSearchEngineServiceClient(conn))
 	mux.AddService(pb.NewSchemaServiceClient(conn))
+	mux.AddService(pb.NewWidgetConfigServiceClient(conn))
+	mux.AddService(pb.NewAclConfigServiceClient(conn))
+	mux.AddService(pb.NewAssistantServiceClient(conn))
 	mux.AddOperationsPath("/v1/{prefix=**}/operations/{name}", conn)
 
-	return mux, nil
+	return &hostLocationValidationHandler{handler: mux}, nil
 }

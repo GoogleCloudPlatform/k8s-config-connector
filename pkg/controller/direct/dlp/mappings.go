@@ -15,11 +15,37 @@
 package dlp
 
 import (
+	pb "cloud.google.com/go/dlp/apiv2/dlppb"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/dlp/v1alpha1"
+	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 	"google.golang.org/protobuf/types/known/emptypb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
+
+func SecretManagerCredential_FromProto(mapCtx *direct.MapContext, in *pb.SecretManagerCredential) *krm.SecretManagerCredential {
+	if in == nil {
+		return nil
+	}
+	out := &krm.SecretManagerCredential{}
+	out.Username = direct.LazyPtr(in.GetUsername())
+	if in.GetPasswordSecretVersionName() != "" {
+		out.SecretRef = &refsv1beta1.SecretManagerSecretVersionRef{External: in.GetPasswordSecretVersionName()}
+	}
+	return out
+}
+
+func SecretManagerCredential_ToProto(mapCtx *direct.MapContext, in *krm.SecretManagerCredential) *pb.SecretManagerCredential {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SecretManagerCredential{}
+	out.Username = direct.ValueOf(in.Username)
+	if in.SecretRef != nil {
+		out.PasswordSecretVersionName = in.SecretRef.External
+	}
+	return out
+}
 
 func Empty_FromProto(mapCtx *direct.MapContext, in *emptypb.Empty) *krm.Empty {
 	if in == nil {

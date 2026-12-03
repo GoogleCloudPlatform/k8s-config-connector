@@ -356,6 +356,17 @@ func compareGroupedLogs(t *testing.T, realGrouped, mockGrouped pathMethodEvents)
 				mockEvs = filteredMock
 			}
 
+			// Filter out NetApp replication intermediate CREATING polling responses to align polling steps deterministically
+			if method == "GET" && strings.Contains(path, "/replications/") {
+				var filteredReal []httpEvent
+				for _, ev := range realEvs {
+					if !strings.Contains(ev.ResponseBody, `"Create in progress"`) {
+						filteredReal = append(filteredReal, ev)
+					}
+				}
+				realEvs = filteredReal
+			}
+
 			// Filter out failed transient error responses on DELETE when a successful 2xx response is present
 			if method == "DELETE" {
 				has2xxReal := false
@@ -460,7 +471,7 @@ func compareGroupedLogs(t *testing.T, realGrouped, mockGrouped pathMethodEvents)
 	}
 }
 
-var statusRegex = regexp.MustCompile(`^\d{3} `)
+var statusRegex = regexp.MustCompile(`^(\d{3} |OK$|error: )`)
 
 func parseLog(t *testing.T, content string) []httpEvent {
 	var events []httpEvent
@@ -551,6 +562,12 @@ func cleanURL(u string) string {
 	u = regexp.MustCompile(`/agents/[0-9a-fA-F-]+`).ReplaceAllString(u, "/agents/${agentID}")
 	u = regexp.MustCompile(`/revisions/[0-9]+`).ReplaceAllString(u, "/revisions/${qaScorecardRevisionID}")
 	u = regexp.MustCompile(`/teamFolders/[0-9a-fA-F-]+`).ReplaceAllString(u, "/teamFolders/2ba614be-5147-410a-ad89-bab4ff528497")
+	u = regexp.MustCompile(`/webhooks/[0-9a-fA-F-]+`).ReplaceAllString(u, "/webhooks/${webhookID}")
+	u = regexp.MustCompile(`/generators/[0-9a-fA-F-]+`).ReplaceAllString(u, "/generators/${generatorID}")
+	u = regexp.MustCompile(`/backupRuns/[0-9]+`).ReplaceAllLiteralString(u, "/backupRuns/${backupID}")
+	u = regexp.MustCompile(`/evaluations/[0-9a-zA-Z=_-]+`).ReplaceAllString(u, "/evaluations/${evaluationID}")
+	u = regexp.MustCompile(`/entityTypes/[0-9a-fA-F-]+`).ReplaceAllString(u, "/entityTypes/${entityTypeID}")
+	u = regexp.MustCompile(`/connections/csql-[0-9a-fA-F]+`).ReplaceAllLiteralString(u, "/connections/${connectionID}")
 	return u
 }
 
@@ -558,6 +575,14 @@ func compareJSON(t *testing.T, context, realJSON, mockJSON string) {
 	if realJSON == "" && mockJSON == "" {
 		return
 	}
+
+	evalRegex := regexp.MustCompile(`/evaluations/[0-9a-zA-Z=_-]+`)
+	realJSON = evalRegex.ReplaceAllString(realJSON, "/evaluations/${evaluationID}")
+	mockJSON = evalRegex.ReplaceAllString(mockJSON, "/evaluations/${evaluationID}")
+
+	dlpConnRegex := regexp.MustCompile(`/connections/csql-[0-9a-fA-F]+`)
+	realJSON = dlpConnRegex.ReplaceAllLiteralString(realJSON, "/connections/${connectionID}")
+	mockJSON = dlpConnRegex.ReplaceAllLiteralString(mockJSON, "/connections/${connectionID}")
 
 	// Normalize any UUIDs to dummy UUID to align real and mock logs
 	uuidRegex := regexp.MustCompile(`[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}`)
@@ -641,10 +666,14 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		delete(v, "requestedCancellation")
 		delete(v, "endTime")
 		delete(v, "statusMessage")
+		delete(v, "completeTime")
 		delete(v, "createTime")
+		delete(v, "create-time")
 		delete(v, "creationTime")
 		delete(v, "updateTime")
+		delete(v, "update-time")
 		delete(v, "updateTimestamp")
+		delete(v, "lastModified")
 		delete(v, "consistencyMembershipResolutionTime")
 		delete(v, "rolloutOperation")
 		delete(v, "activationUpdateTime")
@@ -663,10 +692,47 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		delete(v, "labels")
 		delete(v, "instanceCreateTime")
 		delete(v, "activityDataRetentionPeriodDays")
+		// SecuritycenterEventThreatDetectionCustomModule: cloudProvider is returned by real GCP but not in current securitycenterpb.EventThreatDetectionCustomModule protobuf
+		delete(v, "cloudProvider")
+		// NetworkManagementVpcFlowLogsConfig: connectionLogging is returned by real GCP but not in v1 proto
+		delete(v, "connectionLogging")
 		// WebSecurityScanner targetPlatforms is returned by real GCP (e.g. [1] for App Engine) but not in v1 proto
 		delete(v, "targetPlatforms")
+		// NetApp Replication transferStats contains volatile runtime transfer metrics and timestamps
+		delete(v, "transferStats")
 		// CESApp: retentionWindow is returned by real GCP but not in cespb.ConversationLoggingSettings
 		delete(v, "retentionWindow")
+		// CloudDeployRelease: toolVersions and toolVersionSupportedConditions are returned by real GCP
+		// but are not in the current deploypb.Release protobuf.
+		delete(v, "toolVersions")
+		delete(v, "dockerVersionSupportedCondition")
+		delete(v, "helmVersionSupportedCondition")
+		delete(v, "kptVersionSupportedCondition")
+		delete(v, "kubectlVersionSupportedCondition")
+		delete(v, "kustomizeVersionSupportedCondition")
+		delete(v, "skaffoldVersionSupportedCondition")
+		// AccessContextManagerServicePerimeter: real GCP returns output-only "etag"
+		// which is not yet present in the vendored accesscontextmanagerpb.ServicePerimeter proto.
+		if name, ok := v["name"].(string); ok && strings.HasPrefix(name, "accessPolicies/") && strings.Contains(name, "/servicePerimeters/") {
+			delete(v, "etag")
+		}
+		if dps, ok := v["deliveryPipelineSnapshot"].(map[string]interface{}); ok {
+			delete(dps, "etag")
+		}
+		if tss, ok := v["targetSnapshots"].([]interface{}); ok {
+			for _, ts := range tss {
+				if tsm, ok := ts.(map[string]interface{}); ok {
+					delete(tsm, "etag")
+					if ecs, ok := tsm["executionConfigs"].([]interface{}); ok {
+						for _, ec := range ecs {
+							if ecm, ok := ec.(map[string]interface{}); ok {
+								delete(ecm, "usages")
+							}
+						}
+					}
+				}
+			}
+		}
 		if qm, ok := v["qualityMetadata"].(map[string]interface{}); ok {
 			if agentInfo, ok := qm["agentInfo"].([]interface{}); ok {
 				for _, a := range agentInfo {
@@ -717,6 +783,13 @@ func normalizeRepresentation(obj interface{}) interface{} {
 			delete(v, "state")
 		}
 
+		// ContainerCluster workloadIdentityConfig: identityNamespace and identityProvider are computed
+		// output-only fields returned by live GKE APIs when workloadPool is set.
+		if wic, ok := v["workloadIdentityConfig"].(map[string]interface{}); ok {
+			delete(wic, "identityNamespace")
+			delete(wic, "identityProvider")
+		}
+
 		// DataplexEntity compatibility bigquery field normalization due to async background scan in real GCP
 		if comp, ok := v["compatibility"].(map[string]interface{}); ok {
 			delete(comp, "bigquery")
@@ -727,6 +800,8 @@ func normalizeRepresentation(obj interface{}) interface{} {
 			delete(v, "displayName")
 			delete(v, "name")
 			delete(v, "parent")
+			delete(v, "configuredCapabilities")
+			delete(v, "isManagementProject")
 		}
 
 		// Cloud KMS ImportJob specific fields (HSM attestation and wrapping public key are dynamically generated per job)
@@ -943,6 +1018,16 @@ func normalizeRepresentation(obj interface{}) interface{} {
 					}
 				}
 			}
+		}
+		if kind, ok := v["kind"].(string); ok && kind == "sql#backupRun" {
+			// databaseVersion and maxChargeableBytes are returned by real GCP but not in cloud_sql_resources v1beta4.BackupRun protobuf.
+			delete(v, "databaseVersion")
+			delete(v, "maxChargeableBytes")
+			delete(v, "enqueuedTime")
+			delete(v, "windowStartTime")
+		}
+		if bc, ok := v["backupContext"].(map[string]interface{}); ok {
+			delete(bc, "backupId")
 		}
 		if kind, ok := v["kind"].(string); ok && kind == "compute#backendService" {
 			delete(v, "port")
@@ -1183,9 +1268,8 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		}
 		// output-only field
 		// todo: need to normalize its value in logs and re-generate
-		if effectiveMaintenanceVersion, ok := v["effectiveMaintenanceVersion"].(string); ok && effectiveMaintenanceVersion == "REDISCLUSTER_20260626_00_01" {
-			delete(v, "effectiveMaintenanceVersion")
-		}
+		delete(v, "effectiveMaintenanceVersion")
+		delete(v, "availableMaintenanceVersions")
 		// currently unsupported in CRD
 		// todo: recover fields once they are supported
 		delete(v, "satisfiesPzi")
@@ -1365,6 +1449,8 @@ func getPlaceholdersForKind(kind string) []string {
 		return []string{"${healthCheckID}"}
 	case "ComputeBackendService":
 		return []string{"${backendServiceID}"}
+	case "ComputeBackendBucket":
+		return []string{"${backendBucketID}"}
 	case "ComputeURLMap":
 		return []string{"${urlMapID}"}
 	case "ComputeTargetHTTPProxy":
@@ -1385,6 +1471,12 @@ func getPlaceholdersForKind(kind string) []string {
 		return []string{"${datasetID}"}
 	case "DialogflowCXAgent":
 		return []string{"${agentID}"}
+	case "DialogflowCXWebhook", "DialogflowWebhook":
+		return []string{"${agentID}", "${webhookID}"}
+	case "DialogflowCXTool":
+		return []string{"${agentID}", "${toolID}"}
+	case "DialogflowCXEntityType":
+		return []string{"${agentID}", "${entityTypeID}"}
 	}
 	return nil
 }
@@ -1532,4 +1624,80 @@ func isDependencyEvent(ev httpEvent, depKinds map[string]string, primaryKind str
 		return true
 	}
 	return false
+}
+
+func TestNormalizeRepresentation_ServicePerimeterEtag(t *testing.T) {
+	t.Run("strips etag from ServicePerimeter GET response", func(t *testing.T) {
+		// Arrange
+		input := map[string]interface{}{
+			"name":  "accessPolicies/12345/servicePerimeters/myperimeter",
+			"title": "my perimeter",
+			"etag":  "abcdef0123A=",
+		}
+		want := map[string]interface{}{
+			"name":  "accessPolicies/12345/servicePerimeters/myperimeter",
+			"title": "my perimeter",
+		}
+
+		// Act
+		got := normalizeRepresentation(input)
+
+		// Assert
+		if diff := cmp.Diff(want, got); diff != "" {
+			t.Errorf("normalizeRepresentation() mismatch (-want +got):\n%s", diff)
+		}
+	})
+
+	t.Run("strips etag from ServicePerimeter nested in LRO response while preserving outer operation fields", func(t *testing.T) {
+		// Arrange
+		input := map[string]interface{}{
+			"name": "operations/accessPolicies/12345/servicePerimeters/myperimeter/create/op-1",
+			"etag": "outer-etag",
+			"response": map[string]interface{}{
+				"@type": "type.googleapis.com/google.identity.accesscontextmanager.v1.ServicePerimeter",
+				"name":  "accessPolicies/12345/servicePerimeters/myperimeter",
+				"title": "my perimeter",
+				"etag":  "abcdef0123A=",
+			},
+		}
+		want := map[string]interface{}{
+			"name": "operations/${operationID}",
+			"etag": "outer-etag",
+			"response": map[string]interface{}{
+				"@type": "type.googleapis.com/google.identity.accesscontextmanager.v1.ServicePerimeter",
+				"name":  "accessPolicies/12345/servicePerimeters/myperimeter",
+				"title": "my perimeter",
+			},
+		}
+
+		// Act
+		got := normalizeRepresentation(input)
+
+		// Assert
+		if diff := cmp.Diff(want, got); diff != "" {
+			t.Errorf("normalizeRepresentation() mismatch (-want +got):\n%s", diff)
+		}
+	})
+
+	t.Run("preserves etag on AccessPolicy", func(t *testing.T) {
+		// Arrange
+		input := map[string]interface{}{
+			"name":  "accessPolicies/12345",
+			"title": "default policy",
+			"etag":  "policy-etag-123",
+		}
+		want := map[string]interface{}{
+			"name":  "accessPolicies/12345",
+			"title": "default policy",
+			"etag":  "policy-etag-123",
+		}
+
+		// Act
+		got := normalizeRepresentation(input)
+
+		// Assert
+		if diff := cmp.Diff(want, got); diff != "" {
+			t.Errorf("normalizeRepresentation() mismatch (-want +got):\n%s", diff)
+		}
+	})
 }

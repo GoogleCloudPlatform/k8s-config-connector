@@ -1,0 +1,29 @@
+apiVersion: contactcenterinsights.cnrm.cloud.google.com/v1alpha1
+kind: CCInsightsQaQuestion
+metadata:
+  name: qaquestion-max-${uniqueId}
+spec:
+  parentRef:
+    name: rev-max-${uniqueId}
+  abbreviation: "greeting-qa-updated"
+  questionBody: "Did the agent warmly greet the customer and offer prompt assistance?"
+  answerInstructions: "Listen carefully to the first 60 seconds of the call."
+  order: 2
+  tags:
+  - "BUSINESS"
+  - "COMPLIANCE"
+  answerChoices:
+  - key: "excellent"
+    strValue: "excellent"
+    score: 1.0
+  - key: "good"
+    strValue: "good"
+    score: 0.75
+  - key: "fair"
+    strValue: "fair"
+    score: 0.5
+  - key: "poor"
+    strValue: "poor"
+    score: 0.0
+  - key: "na"
+    naValue: true

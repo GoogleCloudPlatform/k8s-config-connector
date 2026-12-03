@@ -102,9 +102,7 @@ gen-proto-no-fixup:
 		./third_party/googleapis/mockgcp/cloud/metastore/v1/*.proto \
 		./third_party/googleapis/mockgcp/cloud/gkebackup/v1/*.proto \
 		./third_party/googleapis/mockgcp/cloud/run/v2/*.proto \
-		./third_party/googleapis/mockgcp/cloud/rapidmigrationassessment/v1/*.proto \
 		./third_party/googleapis/mockgcp/cloud/connectors/v1/*.proto \
-		./third_party/googleapis/mockgcp/cloud/contentwarehouse/v1/*.proto \
 		./third_party/googleapis/mockgcp/monitoring/dashboard/v1/*.proto \
 		./third_party/googleapis/mockgcp/devtools/sourcerepo/v1/*.proto
 
@@ -134,24 +132,30 @@ generate-grpc-for-google-protos:
 		./third_party/googleapis/google/cloud/networkservices/v1/*.proto \
 		./third_party/googleapis/google/cloud/recaptchaenterprise/v1/*.proto \
 		./third_party/googleapis/google/cloud/video/stitcher/v1/*.proto \
+		./third_party/googleapis/google/cloud/video/transcoder/v1/*.proto \
 		./third_party/googleapis/google/cloud/dialogflow/v2beta1/*.proto \
 		./third_party/googleapis/google/cloud/securitycenter/v1/*.proto \
 		./third_party/googleapis/google/iam/v2/*.proto \
 		./third_party/googleapis/google/cloud/apihub/v1/*.proto \
-		./third_party/googleapis/google/cloud/dataform/v1/*.proto \
+		./apis/google/cloud/dataform/v1/*.proto \
 		./third_party/googleapis/google/cloud/licensemanager/v1/*.proto \
-		./third_party/googleapis/google/cloud/vision/v1/*.proto \
 		./third_party/googleapis/google/cloud/developerconnect/v1/*.proto \
 		./apis/google/cloud/vectorsearch/v1/*.proto \
 		./apis/google/cloud/observability/v1/*.proto \
 		./apis/google/cloud/ftp/v1/*.proto \
+		./apis/google/cloud/designcenter/v1/*.proto \
+		./apis/google/cloud/agentidentity/v1/*.proto \
+		./apis/google/cloud/sql/v1/cloud_sql_blue_green_deployments.proto \
+		./apis/google/cloud/biglake/v1/*.proto \
+		./apis/google/cloud/biglake/hive/v1/*.proto \
 		./third_party/googleapis/google/cloud/contactcenterinsights/v1/*.proto \
 		./third_party/googleapis/google/cloud/configdelivery/v1/*.proto \
 		./third_party/googleapis/google/cloud/saasplatform/saasservicemgmt/v1beta1/*.proto \
 		./third_party/googleapis/google/cloud/devicestreaming/v1/*.proto \
 		./third_party/googleapis/google/cloud/datacatalog/lineage/v1/*.proto \
 		./third_party/googleapis/google/cloud/securitycentermanagement/v1/security_center_management.proto \
-		./third_party/googleapis/google/cloud/websecurityscanner/v1/*.proto
+		./third_party/googleapis/google/cloud/websecurityscanner/v1/*.proto \
+		./third_party/googleapis/google/cloud/retail/v2/*.proto
 
 .PHONY: generate-protos-from-openapi
 generate-protos-from-openapi:

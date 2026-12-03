@@ -17,11 +17,272 @@
 // krm.group: retail.cnrm.cloud.google.com
 // krm.version: v1alpha1
 // proto.service: google.cloud.retail.v2
+// resource: RetailAttributesConfig:AttributesConfig
+// resource: RetailCatalog:Catalog
+// resource: RetailCompletionConfig:CompletionConfig
 // resource: RetailControl:Control
 // resource: RetailModel:Model
 // resource: RetailServingConfig:ServingConfig
 
 package v1alpha1
+
+/* unreachable type BigQuerySource
+// +kcc:proto=google.cloud.retail.v2.BigQuerySource
+type BigQuerySource struct {
+	// BigQuery time partitioned table's _PARTITIONDATE in YYYY-MM-DD format.
+	// +kcc:proto:field=google.cloud.retail.v2.BigQuerySource.partition_date
+	PartitionDate *Date `json:"partitionDate,omitempty"`
+
+	// The project ID (can be project # or ID) that the BigQuery source is in with
+	//  a length limit of 128 characters. If not specified, inherits the project
+	//  ID from the parent request.
+	// +kcc:proto:field=google.cloud.retail.v2.BigQuerySource.project_id
+	ProjectID *string `json:"projectID,omitempty"`
+
+	// Required. The BigQuery data set to copy the data from with a length limit
+	//  of 1,024 characters.
+	// +kcc:proto:field=google.cloud.retail.v2.BigQuerySource.dataset_id
+	DatasetID *string `json:"datasetID,omitempty"`
+
+	// Required. The BigQuery table to copy the data from with a length limit of
+	//  1,024 characters.
+	// +kcc:proto:field=google.cloud.retail.v2.BigQuerySource.table_id
+	TableID *string `json:"tableID,omitempty"`
+
+	// Intermediate Cloud Storage directory used for the import with a length
+	//  limit of 2,000 characters. Can be specified if one wants to have the
+	//  BigQuery export to a specific Cloud Storage directory.
+	// +kcc:proto:field=google.cloud.retail.v2.BigQuerySource.gcs_staging_dir
+	GCSStagingDir *string `json:"gcsStagingDir,omitempty"`
+
+	// The schema to use when parsing the data from the source.
+	//
+	//  Supported values for product imports:
+	//
+	//  * `product` (default): One JSON [Product][google.cloud.retail.v2.Product]
+	//  per line. Each product must
+	//    have a valid [Product.id][google.cloud.retail.v2.Product.id].
+	//  * `product_merchant_center`: See [Importing catalog data from Merchant
+	//    Center](https://cloud.google.com/retail/recommendations-ai/docs/upload-catalog#mc).
+	//
+	//  Supported values for user events imports:
+	//
+	//  * `user_event` (default): One JSON
+	//  [UserEvent][google.cloud.retail.v2.UserEvent] per line.
+	//  * `user_event_ga360`:
+	//    The schema is available here:
+	//    https://support.google.com/analytics/answer/3437719.
+	//  * `user_event_ga4`:
+	//    The schema is available here:
+	//    https://support.google.com/analytics/answer/7029846.
+	//
+	//  Supported values for autocomplete imports:
+	//
+	//  * `suggestions` (default): One JSON completion suggestion per line.
+	//  * `denylist`:  One JSON deny suggestion per line.
+	//  * `allowlist`:  One JSON allow suggestion per line.
+	// +kcc:proto:field=google.cloud.retail.v2.BigQuerySource.data_schema
+	DataSchema *string `json:"dataSchema,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.retail.v2.CatalogAttribute
+type CatalogAttribute struct {
+	// Required. Attribute name.
+	//  For example: `color`, `brands`, `attributes.custom_attribute`, such as
+	//  `attributes.xyz`.
+	//  To be indexable, the attribute name can contain only alpha-numeric
+	//  characters and underscores. For example, an attribute named
+	//  `attributes.abc_xyz` can be indexed, but an attribute named
+	//  `attributes.abc-xyz` cannot be indexed.
+	//
+	//  If the attribute key starts with `attributes.`, then the attribute is a
+	//  custom attribute. Attributes such as `brands`, `patterns`, and `title` are
+	//  built-in and called system attributes.
+	// +kcc:proto:field=google.cloud.retail.v2.CatalogAttribute.key
+	// +required
+	Key *string `json:"key,omitempty"`
+
+	// When
+	//  [AttributesConfig.attribute_config_level][google.cloud.retail.v2.AttributesConfig.attribute_config_level]
+	//  is CATALOG_LEVEL_ATTRIBUTE_CONFIG, if INDEXABLE_ENABLED attribute values
+	//  are indexed so that it can be filtered, faceted, or boosted in
+	//  [SearchService.Search][google.cloud.retail.v2.SearchService.Search].
+	//
+	//  Must be specified when
+	//  [AttributesConfig.attribute_config_level][google.cloud.retail.v2.AttributesConfig.attribute_config_level]
+	//  is CATALOG_LEVEL_ATTRIBUTE_CONFIG, otherwise throws INVALID_FORMAT error.
+	// +kcc:proto:field=google.cloud.retail.v2.CatalogAttribute.indexable_option
+	IndexableOption *string `json:"indexableOption,omitempty"`
+
+	// If DYNAMIC_FACETABLE_ENABLED, attribute values are available for dynamic
+	//  facet. Could only be DYNAMIC_FACETABLE_DISABLED if
+	//  [CatalogAttribute.indexable_option][google.cloud.retail.v2.CatalogAttribute.indexable_option]
+	//  is INDEXABLE_DISABLED. Otherwise, an INVALID_ARGUMENT error is returned.
+	//
+	//  Must be specified, otherwise throws INVALID_FORMAT error.
+	// +kcc:proto:field=google.cloud.retail.v2.CatalogAttribute.dynamic_facetable_option
+	DynamicFacetableOption *string `json:"dynamicFacetableOption,omitempty"`
+
+	// When
+	//  [AttributesConfig.attribute_config_level][google.cloud.retail.v2.AttributesConfig.attribute_config_level]
+	//  is CATALOG_LEVEL_ATTRIBUTE_CONFIG, if SEARCHABLE_ENABLED, attribute values
+	//  are searchable by text queries in
+	//  [SearchService.Search][google.cloud.retail.v2.SearchService.Search].
+	//
+	//  If SEARCHABLE_ENABLED but attribute type is numerical, attribute values
+	//  will not be searchable by text queries in
+	//  [SearchService.Search][google.cloud.retail.v2.SearchService.Search], as
+	//  there are no text values associated to numerical attributes.
+	//
+	//  Must be specified, when
+	//  [AttributesConfig.attribute_config_level][google.cloud.retail.v2.AttributesConfig.attribute_config_level]
+	//  is CATALOG_LEVEL_ATTRIBUTE_CONFIG, otherwise throws INVALID_FORMAT error.
+	// +kcc:proto:field=google.cloud.retail.v2.CatalogAttribute.searchable_option
+	SearchableOption *string `json:"searchableOption,omitempty"`
+
+	// If EXACT_SEARCHABLE_ENABLED, attribute values will be exact searchable.
+	//  This property only applies to textual custom attributes and requires
+	//  indexable set to enabled to enable exact-searchable. If unset, the server
+	//  behavior defaults to
+	//  [EXACT_SEARCHABLE_DISABLED][google.cloud.retail.v2.CatalogAttribute.ExactSearchableOption.EXACT_SEARCHABLE_DISABLED].
+	// +kcc:proto:field=google.cloud.retail.v2.CatalogAttribute.exact_searchable_option
+	ExactSearchableOption *string `json:"exactSearchableOption,omitempty"`
+
+	// If RETRIEVABLE_ENABLED, attribute values are retrievable in the search
+	//  results. If unset, the server behavior defaults to
+	//  [RETRIEVABLE_DISABLED][google.cloud.retail.v2.CatalogAttribute.RetrievableOption.RETRIEVABLE_DISABLED].
+	// +kcc:proto:field=google.cloud.retail.v2.CatalogAttribute.retrievable_option
+	RetrievableOption *string `json:"retrievableOption,omitempty"`
+
+	// Contains facet options.
+	// +kcc:proto:field=google.cloud.retail.v2.CatalogAttribute.facet_config
+	FacetConfig *CatalogAttribute_FacetConfig `json:"facetConfig,omitempty"`
+}
+
+// +kcc:proto=google.cloud.retail.v2.CatalogAttribute.FacetConfig
+type CatalogAttribute_FacetConfig struct {
+	// If you don't set the facet
+	//  [SearchRequest.FacetSpec.FacetKey.intervals][google.cloud.retail.v2.SearchRequest.FacetSpec.FacetKey.intervals]
+	//  in the request to a numerical attribute, then we use the computed
+	//  intervals with rounded bounds obtained from all its product numerical
+	//  attribute values. The computed intervals might not be ideal for some
+	//  attributes. Therefore, we give you the option to overwrite them with the
+	//  facet_intervals field. The maximum of facet intervals per
+	//  [CatalogAttribute][google.cloud.retail.v2.CatalogAttribute] is 40. Each
+	//  interval must have a lower bound or an upper bound. If both bounds are
+	//  provided, then the lower bound must be smaller or equal than the upper
+	//  bound.
+	// +kcc:proto:field=google.cloud.retail.v2.CatalogAttribute.FacetConfig.facet_intervals
+	FacetIntervals []Interval `json:"facetIntervals,omitempty"`
+
+	// Each instance represents a list of attribute values to ignore as facet
+	//  values for a specific time range. The maximum number of instances per
+	//  [CatalogAttribute][google.cloud.retail.v2.CatalogAttribute] is 25.
+	// +kcc:proto:field=google.cloud.retail.v2.CatalogAttribute.FacetConfig.ignored_facet_values
+	IgnoredFacetValues []CatalogAttribute_FacetConfig_IgnoredFacetValues `json:"ignoredFacetValues,omitempty"`
+
+	// Each instance replaces a list of facet values by a merged facet
+	//  value. If a facet value is not in any list, then it will stay the same.
+	//  To avoid conflicts, only paths of length 1 are accepted. In other words,
+	//  if "dark_blue" merged into "BLUE", then the latter can't merge into
+	//  "blues" because this would create a path of length 2. The maximum number
+	//  of instances of MergedFacetValue per
+	//  [CatalogAttribute][google.cloud.retail.v2.CatalogAttribute] is 100. This
+	//  feature is available only for textual custom attributes.
+	// +kcc:proto:field=google.cloud.retail.v2.CatalogAttribute.FacetConfig.merged_facet_values
+	MergedFacetValues []CatalogAttribute_FacetConfig_MergedFacetValue `json:"mergedFacetValues,omitempty"`
+
+	// Use this field only if you want to merge a facet key into another facet
+	//  key.
+	// +kcc:proto:field=google.cloud.retail.v2.CatalogAttribute.FacetConfig.merged_facet
+	MergedFacet *CatalogAttribute_FacetConfig_MergedFacet `json:"mergedFacet,omitempty"`
+
+	// Set this field only if you want to rerank based on facet values engaged
+	//  by the user for the current key. This option is only possible for custom
+	//  facetable textual keys.
+	// +kcc:proto:field=google.cloud.retail.v2.CatalogAttribute.FacetConfig.rerank_config
+	RerankConfig *CatalogAttribute_FacetConfig_RerankConfig `json:"rerankConfig,omitempty"`
+}
+
+// +kcc:proto=google.cloud.retail.v2.CatalogAttribute.FacetConfig.IgnoredFacetValues
+type CatalogAttribute_FacetConfig_IgnoredFacetValues struct {
+	// List of facet values to ignore for the following time range. The facet
+	//  values are the same as the attribute values. There is a limit of 10
+	//  values per instance of IgnoredFacetValues. Each value can have at most
+	//  128 characters.
+	// +kcc:proto:field=google.cloud.retail.v2.CatalogAttribute.FacetConfig.IgnoredFacetValues.values
+	Values []string `json:"values,omitempty"`
+
+	// Time range for the current list of facet values to ignore.
+	//  If multiple time ranges are specified for an facet value for the
+	//  current attribute, consider all of them. If both are empty, ignore
+	//  always. If start time and end time are set, then start time
+	//  must be before end time.
+	//  If start time is not empty and end time is empty, then will ignore
+	//  these facet values after the start time.
+	// +kcc:proto:field=google.cloud.retail.v2.CatalogAttribute.FacetConfig.IgnoredFacetValues.start_time
+	StartTime *string `json:"startTime,omitempty"`
+
+	// If start time is empty and end time is not empty, then ignore these
+	//  facet values before end time.
+	// +kcc:proto:field=google.cloud.retail.v2.CatalogAttribute.FacetConfig.IgnoredFacetValues.end_time
+	EndTime *string `json:"endTime,omitempty"`
+}
+
+// +kcc:proto=google.cloud.retail.v2.CatalogAttribute.FacetConfig.MergedFacet
+type CatalogAttribute_FacetConfig_MergedFacet struct {
+	// The merged facet key should be a valid facet key that is different than
+	//  the facet key of the current catalog attribute. We refer this is
+	//  merged facet key as the child of the current catalog attribute. This
+	//  merged facet key can't be a parent of another facet key (i.e. no
+	//  directed path of length 2). This merged facet key needs to be either a
+	//  textual custom attribute or a numerical custom attribute.
+	// +kcc:proto:field=google.cloud.retail.v2.CatalogAttribute.FacetConfig.MergedFacet.merged_facet_key
+	MergedFacetKey *string `json:"mergedFacetKey,omitempty"`
+}
+
+// +kcc:proto=google.cloud.retail.v2.CatalogAttribute.FacetConfig.MergedFacetValue
+type CatalogAttribute_FacetConfig_MergedFacetValue struct {
+	// All the facet values that are replaces by the same
+	//  [merged_value][google.cloud.retail.v2.CatalogAttribute.FacetConfig.MergedFacetValue.merged_value]
+	//  that follows. The maximum number of values per MergedFacetValue is 25.
+	//  Each value can have up to 128 characters.
+	// +kcc:proto:field=google.cloud.retail.v2.CatalogAttribute.FacetConfig.MergedFacetValue.values
+	Values []string `json:"values,omitempty"`
+
+	// All the previous values are replaced by this merged facet value.
+	//  This merged_value must be non-empty and can have up to 128 characters.
+	// +kcc:proto:field=google.cloud.retail.v2.CatalogAttribute.FacetConfig.MergedFacetValue.merged_value
+	MergedValue *string `json:"mergedValue,omitempty"`
+}
+
+// +kcc:proto=google.cloud.retail.v2.CatalogAttribute.FacetConfig.RerankConfig
+type CatalogAttribute_FacetConfig_RerankConfig struct {
+	// If set to true, then we also rerank the dynamic facets based on the
+	//  facet values engaged by the user for the current attribute key during
+	//  serving.
+	// +kcc:proto:field=google.cloud.retail.v2.CatalogAttribute.FacetConfig.RerankConfig.rerank_facet
+	RerankFacet *bool `json:"rerankFacet,omitempty"`
+
+	// If empty, rerank on all facet values for the current key. Otherwise,
+	//  will rerank on the facet values from this list only.
+	// +kcc:proto:field=google.cloud.retail.v2.CatalogAttribute.FacetConfig.RerankConfig.facet_values
+	FacetValues []string `json:"facetValues,omitempty"`
+}
+
+/* unreachable type CompletionDataInputConfig
+// +kcc:proto=google.cloud.retail.v2.CompletionDataInputConfig
+type CompletionDataInputConfig struct {
+	// Required. BigQuery input source.
+	//
+	//  Add the IAM permission "BigQuery Data Viewer" for
+	//  cloud-retail-customer-data-access@system.gserviceaccount.com before
+	//  using this feature otherwise an error is thrown.
+	// +kcc:proto:field=google.cloud.retail.v2.CompletionDataInputConfig.big_query_source
+	BigQuerySource *BigQuerySource `json:"bigQuerySource,omitempty"`
+}
+*/
 
 // +kcc:proto=google.cloud.retail.v2.Condition
 type Condition struct {
@@ -72,6 +333,25 @@ type Condition_TimeRange struct {
 	EndTime *string `json:"endTime,omitempty"`
 }
 
+// +kcc:proto=google.cloud.retail.v2.Interval
+type Interval struct {
+	// Inclusive lower bound.
+	// +kcc:proto:field=google.cloud.retail.v2.Interval.minimum
+	Minimum *float64 `json:"minimum,omitempty"`
+
+	// Exclusive lower bound.
+	// +kcc:proto:field=google.cloud.retail.v2.Interval.exclusive_minimum
+	ExclusiveMinimum *float64 `json:"exclusiveMinimum,omitempty"`
+
+	// Inclusive upper bound.
+	// +kcc:proto:field=google.cloud.retail.v2.Interval.maximum
+	Maximum *float64 `json:"maximum,omitempty"`
+
+	// Exclusive upper bound.
+	// +kcc:proto:field=google.cloud.retail.v2.Interval.exclusive_maximum
+	ExclusiveMaximum *float64 `json:"exclusiveMaximum,omitempty"`
+}
+
 // +kcc:proto=google.cloud.retail.v2.Model.FrequentlyBoughtTogetherFeaturesConfig
 type Model_FrequentlyBoughtTogetherFeaturesConfig struct {
 	// Optional. Specifies the context of the model when it is used in predict
@@ -95,6 +375,61 @@ type Model_ServingConfigList struct {
 	//  `PAGE_OPTIMIZATION`.
 	// +kcc:proto:field=google.cloud.retail.v2.Model.ServingConfigList.serving_config_ids
 	ServingConfigIDs []string `json:"servingConfigIDs,omitempty"`
+}
+
+// +kcc:proto=google.cloud.retail.v2.ProductLevelConfig
+type ProductLevelConfig struct {
+	// The type of [Product][google.cloud.retail.v2.Product]s allowed to be
+	//  ingested into the catalog. Acceptable values are:
+	//
+	//  * `primary` (default): You can ingest
+	//  [Product][google.cloud.retail.v2.Product]s of all types. When
+	//    ingesting a [Product][google.cloud.retail.v2.Product], its type will
+	//    default to
+	//    [Product.Type.PRIMARY][google.cloud.retail.v2.Product.Type.PRIMARY] if
+	//    unset.
+	//  * `variant` (incompatible with Retail Search): You can only
+	//    ingest
+	//    [Product.Type.VARIANT][google.cloud.retail.v2.Product.Type.VARIANT]
+	//    [Product][google.cloud.retail.v2.Product]s. This means
+	//    [Product.primary_product_id][google.cloud.retail.v2.Product.primary_product_id]
+	//    cannot be empty.
+	//
+	//  If this field is set to an invalid value other than these, an
+	//  INVALID_ARGUMENT error is returned.
+	//
+	//  If this field is `variant` and
+	//  [merchant_center_product_id_field][google.cloud.retail.v2.ProductLevelConfig.merchant_center_product_id_field]
+	//  is `itemGroupId`, an INVALID_ARGUMENT error is returned.
+	//
+	//  See [Product
+	//  levels](https://cloud.google.com/retail/docs/catalog#product-levels)
+	//  for more details.
+	// +kcc:proto:field=google.cloud.retail.v2.ProductLevelConfig.ingestion_product_type
+	IngestionProductType *string `json:"ingestionProductType,omitempty"`
+
+	// Which field of [Merchant Center
+	//  Product](/bigquery-transfer/docs/merchant-center-products-schema) should be
+	//  imported as [Product.id][google.cloud.retail.v2.Product.id]. Acceptable
+	//  values are:
+	//
+	//  * `offerId` (default): Import `offerId` as the product ID.
+	//  * `itemGroupId`: Import `itemGroupId` as the product ID. Notice that Retail
+	//    API will choose one item from the ones with the same `itemGroupId`, and
+	//    use it to represent the item group.
+	//
+	//  If this field is set to an invalid value other than these, an
+	//  INVALID_ARGUMENT error is returned.
+	//
+	//  If this field is `itemGroupId` and
+	//  [ingestion_product_type][google.cloud.retail.v2.ProductLevelConfig.ingestion_product_type]
+	//  is `variant`, an INVALID_ARGUMENT error is returned.
+	//
+	//  See [Product
+	//  levels](https://cloud.google.com/retail/docs/catalog#product-levels)
+	//  for more details.
+	// +kcc:proto:field=google.cloud.retail.v2.ProductLevelConfig.merchant_center_product_id_field
+	MerchantCenterProductIDField *string `json:"merchantCenterProductIDField,omitempty"`
 }
 
 // +kcc:proto=google.cloud.retail.v2.Rule
@@ -344,4 +679,92 @@ type SearchRequest_PersonalizationSpec struct {
 	//  [Mode.AUTO][google.cloud.retail.v2.SearchRequest.PersonalizationSpec.Mode.AUTO].
 	// +kcc:proto:field=google.cloud.retail.v2.SearchRequest.PersonalizationSpec.mode
 	Mode *string `json:"mode,omitempty"`
+}
+
+// +kcc:proto=google.type.Date
+type Date struct {
+	// Year of the date. Must be from 1 to 9999, or 0 to specify a date without
+	//  a year.
+	// +kcc:proto:field=google.type.Date.year
+	Year *int32 `json:"year,omitempty"`
+
+	// Month of a year. Must be from 1 to 12, or 0 to specify a year without a
+	//  month and day.
+	// +kcc:proto:field=google.type.Date.month
+	Month *int32 `json:"month,omitempty"`
+
+	// Day of a month. Must be from 1 to 31 and valid for the year and month, or 0
+	//  to specify a year by itself or a year and month where the day isn't
+	//  significant.
+	// +kcc:proto:field=google.type.Date.day
+	Day *int32 `json:"day,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.retail.v2.BigQuerySource
+type BigQuerySourceObservedState struct {
+	// BigQuery time partitioned table's _PARTITIONDATE in YYYY-MM-DD format.
+	// +kcc:proto:field=google.cloud.retail.v2.BigQuerySource.partition_date
+	PartitionDate *Date `json:"partitionDate,omitempty"`
+
+	// The project ID (can be project # or ID) that the BigQuery source is in with
+	//  a length limit of 128 characters. If not specified, inherits the project
+	//  ID from the parent request.
+	// +kcc:proto:field=google.cloud.retail.v2.BigQuerySource.project_id
+	ProjectID *string `json:"projectID,omitempty"`
+
+	// Required. The BigQuery data set to copy the data from with a length limit
+	//  of 1,024 characters.
+	// +kcc:proto:field=google.cloud.retail.v2.BigQuerySource.dataset_id
+	DatasetID *string `json:"datasetID,omitempty"`
+
+	// Required. The BigQuery table to copy the data from with a length limit of
+	//  1,024 characters.
+	// +kcc:proto:field=google.cloud.retail.v2.BigQuerySource.table_id
+	TableID *string `json:"tableID,omitempty"`
+
+	// Intermediate Cloud Storage directory used for the import with a length
+	//  limit of 2,000 characters. Can be specified if one wants to have the
+	//  BigQuery export to a specific Cloud Storage directory.
+	// +kcc:proto:field=google.cloud.retail.v2.BigQuerySource.gcs_staging_dir
+	GCSStagingDir *string `json:"gcsStagingDir,omitempty"`
+
+	// The schema to use when parsing the data from the source.
+	//
+	//  Supported values for product imports:
+	//
+	//  * `product` (default): One JSON [Product][google.cloud.retail.v2.Product]
+	//  per line. Each product must
+	//    have a valid [Product.id][google.cloud.retail.v2.Product.id].
+	//  * `product_merchant_center`: See [Importing catalog data from Merchant
+	//    Center](https://cloud.google.com/retail/recommendations-ai/docs/upload-catalog#mc).
+	//
+	//  Supported values for user events imports:
+	//
+	//  * `user_event` (default): One JSON
+	//  [UserEvent][google.cloud.retail.v2.UserEvent] per line.
+	//  * `user_event_ga360`:
+	//    The schema is available here:
+	//    https://support.google.com/analytics/answer/3437719.
+	//  * `user_event_ga4`:
+	//    The schema is available here:
+	//    https://support.google.com/analytics/answer/7029846.
+	//
+	//  Supported values for autocomplete imports:
+	//
+	//  * `suggestions` (default): One JSON completion suggestion per line.
+	//  * `denylist`:  One JSON deny suggestion per line.
+	//  * `allowlist`:  One JSON allow suggestion per line.
+	// +kcc:proto:field=google.cloud.retail.v2.BigQuerySource.data_schema
+	DataSchema *string `json:"dataSchema,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.retail.v2.CompletionDataInputConfig
+type CompletionDataInputConfigObservedState struct {
+	// Required. BigQuery input source.
+	//
+	//  Add the IAM permission "BigQuery Data Viewer" for
+	//  cloud-retail-customer-data-access@system.gserviceaccount.com before
+	//  using this feature otherwise an error is thrown.
+	// +kcc:proto:field=google.cloud.retail.v2.CompletionDataInputConfig.big_query_source
+	BigQuerySource *BigQuerySourceObservedState `json:"bigQuerySource,omitempty"`
 }

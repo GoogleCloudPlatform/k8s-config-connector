@@ -49,15 +49,27 @@ ${CONTROLLERBUILDER} generate-types \
   --resource DialogflowCXEntityType:EntityType \
   --resource DialogflowCXWebhook:Webhook \
   --resource DialogflowCXPage:Page \
-  --resource DialogflowCXIntent:Intent
+  --resource DialogflowCXIntent:Intent \
+  --resource DialogflowCXGenerator:Generator \
+  --resource DialogflowCXTool:Tool \
+  --prepopulate-resource
 
 ${CONTROLLERBUILDER} generate-identity \
   --service google.cloud.dialogflow.cx.v3 \
   --api-version dialogflowcx.cnrm.cloud.google.com/v1alpha1 \
   --resource DialogflowCXEntityType:EntityType \
   --resource DialogflowCXFlow:Flow \
+  --resource DialogflowCXIntent:Intent \
   --resource DialogflowCXPage:Page \
-  --resource DialogflowCXWebhook:Webhook
+  --resource DialogflowCXWebhook:Webhook \
+  --resource DialogflowCXGenerator:Generator \
+  --resource DialogflowCXTool:Tool
+
+${CONTROLLERBUILDER} generate-mapper \
+  --service google.cloud.dialogflow.cx.v3 \
+  --api-version dialogflowcx.cnrm.cloud.google.com/v1alpha1 \
+  --skip-proto Flow,Fulfillment,EventHandler,ResponseMessage,NluSettings,TransitionRoute,ConditionalCases,SetParameterAction,ConversationSuccess,LiveAgentHandoff,OutputAudioText,PlayAudio,TelephonyTransferCall,Text,Agent,SpeechToTextSettings,Page,Form,Parameter,FillBehavior,Webhook,GenericWebService,Intent,TrainingPhrase,Part \
+  --prepopulate-resource
 
 cd ${REPO_ROOT}
 if [[ -z "${SKIP_GENERATE_CRDS:-}" ]]; then

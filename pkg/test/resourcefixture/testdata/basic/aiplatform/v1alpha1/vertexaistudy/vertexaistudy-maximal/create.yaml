@@ -1,0 +1,63 @@
+apiVersion: aiplatform.cnrm.cloud.google.com/v1alpha1
+kind: VertexAIStudy
+metadata:
+  name: vertexaistudy-maximal-${uniqueId}
+spec:
+  projectRef:
+    external: ${projectId}
+  location: us-central1
+  displayName: maximal_study_${uniqueId}
+  studySpec:
+    metrics:
+    - metricID: accuracy
+      goal: MAXIMIZE
+    - metricID: latency
+      goal: MINIMIZE
+      safetyConfig:
+        safetyThreshold: 100
+        desiredMinSafeTrialsFraction: 0.8
+    parameters:
+    - parameterID: learning_rate
+      doubleValueSpec:
+        minValue: 0.0001
+        maxValue: 0.1
+        defaultValue: 0.01
+      scaleType: UNIT_LOG_SCALE
+    - parameterID: batch_size
+      discreteValueSpec:
+        values:
+        - 16
+        - 32
+        - 64
+        defaultValue: 32
+    - parameterID: num_layers
+      integerValueSpec:
+        minValue: 1
+        maxValue: 10
+        defaultValue: 3
+      scaleType: UNIT_LINEAR_SCALE
+    - parameterID: optimizer
+      categoricalValueSpec:
+        values:
+        - adam
+        - sgd
+        - rmsprop
+        defaultValue: adam
+    algorithm: RANDOM_SEARCH
+    observationNoise: LOW
+    measurementSelectionType: BEST_MEASUREMENT
+    decayCurveStoppingSpec:
+      useElapsedDuration: true
+    studyStoppingConfig:
+      shouldStopAsap: false
+      minNumTrials:
+        value: 5
+      maxNumTrials:
+        value: 20
+      maxNumTrialsNoProgress:
+        value: 3
+      maxDurationNoProgress: 3600s
+      minimumRuntimeConstraint:
+        maxDuration: 600s
+      maximumRuntimeConstraint:
+        maxDuration: 7200s

@@ -1,0 +1,6 @@
+- caisURL: //securitycenter.googleapis.com/projects/${projectId}/eventThreatDetectionSettings/customModules/7496627338625696262
+  group: securitycenter.cnrm.cloud.google.com
+  kind: SecuritycenterEventThreatDetectionCustomModule
+  name: scetdcm-min-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1

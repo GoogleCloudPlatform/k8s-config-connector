@@ -29,6 +29,12 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 
 	replacements.ReplacePath(".createTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".updateTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".completeTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".response.completeTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".initialGenerator.createTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".initialGenerator.updateTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".response.initialGenerator.createTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".response.initialGenerator.updateTime", mockgcpregistry.PlaceholderTimestamp)
 
 	replacements.TransformObject(".error", func(m map[string]any) {
 		delete(m, "errors")
@@ -56,6 +62,15 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 				if tokens[i] == "conversationDatasets" {
 					datasetID := tokens[i+1]
 					replacements.ReplaceStringValue(datasetID, "${conversationDatasetID}")
+				}
+			}
+		}
+		if path == ".name" && strings.Contains(value, "/sipTrunks/") {
+			tokens := strings.Split(value, "/")
+			for i := 0; i < len(tokens)-1; i++ {
+				if tokens[i] == "sipTrunks" {
+					sipTrunkID := tokens[i+1]
+					replacements.ReplaceStringValue(sipTrunkID, "${sipTrunkID}")
 				}
 			}
 		}

@@ -1,0 +1,270 @@
+# Judgement queue for this service, written by controllerbuilder generate-types.
+#
+# Each entry is a call the generator could not make with confidence. Review it,
+# then set status: resolved and a resolution:
+#   accepted        the generated output is right as it is
+#   edited          you changed the type; the note says how
+#   deferred        right, but handled elsewhere; the note says where
+#   not-applicable  wrong for this resource; the note says why
+#
+# Do not delete entries. The file is also the record of what was decided, and
+# regenerating keeps the status of every entry it already has.
+#
+# While a possible-reference entry is open, TestMissingRefs does not fail on
+# that field. Once it is resolved, the field is checked like any other. A field
+# can have several of these entries, one per signal. Give them all the same
+# status, or tests/apichecks fails.
+#
+# Until a Kind's untriaged-bulk-generation entry is resolved, every run checks
+# the Kind again and adds new findings here. The Kind's <kind>_types.go is
+# never rewritten, so after a generator change a finding can name a field that
+# file does not have.
+
+entries:
+  - kind: DiscoveryEngineACLConfig
+    group: discoveryengine.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: resolved
+    resolution: edited
+    note: inlined *parent.ProjectAndLocationRef, retained resourceID, verified observedState and resource docs link
+  - kind: DiscoveryEngineACLConfig
+    group: discoveryengine.cnrm.cloud.google.com
+    reason: empty-observedstate
+    detail: nothing was generated into status.observedState; the proto probably marks no field OUTPUT_ONLY, so output fields landed in the Spec. Decide what belongs in status
+    status: resolved
+    resolution: edited
+    note: proto has no output fields; observedState is commented out
+  - kind: DiscoveryEngineACLConfig
+    group: discoveryengine.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: 'none of these loaded as a page ending in /v1/projects.locations.aclConfig: https://docs.cloud.google.com/generative-ai-app-builder/docs/reference/rest/v1/projects.locations.aclConfig'
+    status: resolved
+    resolution: edited
+    note: updated resource-docs link to valid cloud.google.com REST reference and removed guess marker
+  - kind: DiscoveryEngineACLConfig
+    group: discoveryengine.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
+    status: resolved
+    resolution: edited
+    note: replaced ProjectRef and Location with inlined *parent.ProjectAndLocationRef
+  - kind: DiscoveryEngineAssistant
+    group: discoveryengine.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: resolved
+    resolution: edited
+    note: triaged judgement queue, configured spec.parentRef (*DiscoveryEngineEngineRef) per Case B, removed projectRef and location, implemented refs.Ref on DiscoveryEngineEngineRef, and regenerated identity via controllerbuilder
+  - kind: DiscoveryEngineAssistant
+    group: discoveryengine.cnrm.cloud.google.com
+    reason: empty-observedstate
+    detail: nothing was generated into status.observedState; the proto probably marks no field OUTPUT_ONLY, so output fields landed in the Spec. Decide what belongs in status
+    status: resolved
+    resolution: accepted
+    note: output-only timestamp fields (create_time, update_time) are managed at the KRM level or status.conditions
+  - kind: DiscoveryEngineAssistant
+    group: discoveryengine.cnrm.cloud.google.com
+    reason: identity-root-unknown
+    detail: pattern "projects/{project}/locations/{location}/collections/{collection}/engines/{engine}/assistants/{assistant}" contains ancestor segment(s) collections/{collection}, engines/{engine} with no matching reference or field on DiscoveryEngineAssistantSpec
+    status: resolved
+    resolution: edited
+    note: resolved by modeling spec.parentRef (*DiscoveryEngineEngineRef) per Case B
+  - kind: DiscoveryEngineAssistant
+    group: discoveryengine.cnrm.cloud.google.com
+    field: .spec.customerPolicy.dataProtectionPolicy.sensitiveDataProtectionPolicy.policyRef
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dlp.googleapis.com/ContentPolicy (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: edited
+    note: converted to policyRef (*dlpv1alpha1.DLPContentPolicyRef)
+  - kind: DiscoveryEngineAssistant
+    group: discoveryengine.cnrm.cloud.google.com
+    field: .spec.customerPolicy.modelArmorConfig.responseTemplateRef
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to modelarmor.googleapis.com/Template (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: edited
+    note: converted to responseTemplateRef (*modelarmorv1alpha1.ModelArmorTemplateRef)
+  - kind: DiscoveryEngineAssistant
+    group: discoveryengine.cnrm.cloud.google.com
+    field: .spec.customerPolicy.modelArmorConfig.userPromptTemplateRef
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to modelarmor.googleapis.com/Template (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: edited
+    note: converted to userPromptTemplateRef (*modelarmorv1alpha1.ModelArmorTemplateRef)
+  - kind: DiscoveryEngineAssistant
+    group: discoveryengine.cnrm.cloud.google.com
+    field: .spec.enabledTools
+    reason: message-map-derived
+    detail: derived as map[string]Assistant_ToolList from proto google.cloud.discoveryengine.v1.Assistant.ToolList; verify Go type and mapping
+    status: resolved
+    resolution: not-applicable
+    note: omitted from spec; proto explicitly notes 'not implemented yet. Use enabled_actions instead' and DataConnector is unreleased
+  - kind: DiscoveryEngineAssistant
+    group: discoveryengine.cnrm.cloud.google.com
+    field: .spec.enabledTools
+    reason: possible-reference-by-description
+    detail: the description has the resource-name template "projects/{projectId}/locations/{locationId}/collections/{collectionId}/dataconnector"
+    status: resolved
+    resolution: not-applicable
+    note: omitted from spec; proto explicitly notes 'not implemented yet. Use enabled_actions instead' and DataConnector is unreleased
+  - kind: DiscoveryEngineAssistant
+    group: discoveryengine.cnrm.cloud.google.com
+    field: .spec.engineRef
+    reason: parent-ref-guessed
+    detail: emitted as a reference to DiscoveryEngineEngineRef, read from the engines segment of projects/{project}/locations/{location}/collections/{collection}/engines/{engine}/assistants/{assistant}; the field name comes from the pattern rather than the proto, so confirm both the name and the target
+    status: resolved
+    resolution: edited
+    note: modelled parent hierarchy as spec.parentRef (*DiscoveryEngineEngineRef) per Case B
+  - kind: DiscoveryEngineAssistant
+    group: discoveryengine.cnrm.cloud.google.com
+    field: .spec.generationConfig.allowedModelIDs
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: resolved
+    resolution: accepted
+    note: model IDs are external model identifiers (e.g. gemini-1.5-flash), not KCC resource references
+  - kind: DiscoveryEngineAssistant
+    group: discoveryengine.cnrm.cloud.google.com
+    field: .spec.generationConfig.defaultModelID
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: resolved
+    resolution: accepted
+    note: model ID is an external model identifier (e.g. gemini-1.5-flash), not a KCC resource reference
+  - kind: DiscoveryEngineAssistant
+    group: discoveryengine.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: the parent is projects/{project}/locations/{location}/collections/{collection}/engines/{engine}, which already names the location; a reference to it could replace location and the root reference
+    status: resolved
+    resolution: edited
+    note: modelled parent hierarchy as spec.parentRef (*DiscoveryEngineEngineRef); removed projectRef and location per Case B
+  - kind: DiscoveryEngineCMEKConfig
+    group: discoveryengine.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: resolved
+    resolution: edited
+    note: triaged judgement queue, updated parent to *parent.ProjectAndLocationRef, locked in pattern projects/{project}/locations/{location}/cmekConfigs/{cmek_config} via --pattern in generate.sh, converted KMSKey to KMSKeyRef (*kmsv1beta1.KMSCryptoKeyRef) on DiscoveryEngineCMEKConfigSpec and SingleRegionKeyWithRefs, and updated resource docs link
+  - kind: DiscoveryEngineCMEKConfig
+    group: discoveryengine.cnrm.cloud.google.com
+    reason: identity-multi-pattern
+    detail: proto message google.cloud.discoveryengine.v1.CmekConfig declares 2 resource name patterns (projects/{project}/locations/{location}/cmekConfig, projects/{project}/locations/{location}/cmekConfigs/{cmek_config}) that tied on DiscoveryEngineCMEKConfigSpec; generated identity defaulted to "projects/{project}/locations/{location}/cmekConfig" (pass --pattern DiscoveryEngineCMEKConfig=<pattern> to override)
+    status: resolved
+    resolution: accepted
+    note: locked in pattern projects/{project}/locations/{location}/cmekConfigs/{cmek_config} via --pattern in generate.sh
+  - kind: DiscoveryEngineCMEKConfig
+    group: discoveryengine.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: 'none of these loaded as a page ending in /v1/projects.locations.cmekConfig: https://docs.cloud.google.com/generative-ai-app-builder/docs/reference/rest/v1/projects.locations.cmekConfig'
+    status: resolved
+    resolution: edited
+    note: updated resource doc URL to valid reference docs page https://cloud.google.com/generative-ai-app-builder/docs/reference/rest/v1/projects.locations.cmekConfigs
+  - kind: DiscoveryEngineCMEKConfig
+    group: discoveryengine.cnrm.cloud.google.com
+    field: .spec.kmsKey
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to cloudkms.googleapis.com/CryptoKeys (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: edited
+    note: converted to KMSKeyRef (*kmsv1beta1.KMSCryptoKeyRef)
+  - kind: DiscoveryEngineCMEKConfig
+    group: discoveryengine.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
+    status: resolved
+    resolution: edited
+    note: replaced ProjectRef and Location with inlined *parent.ProjectAndLocationRef
+  - kind: DiscoveryEngineCMEKConfig
+    group: discoveryengine.cnrm.cloud.google.com
+    field: .spec.singleRegionKeys[].kmsKey
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to cloudkms.googleapis.com/CryptoKeys (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: edited
+    note: converted to KMSKeyRef (*kmsv1beta1.KMSCryptoKeyRef) on SingleRegionKeyWithRefs
+  - kind: DiscoveryEngineCollection
+    group: discoveryengine.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: open
+  - kind: DiscoveryEngineCollection
+    group: discoveryengine.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
+    status: open
+  - kind: DiscoveryEngineWidgetConfig
+    group: discoveryengine.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: resolved
+    resolution: edited
+    note: triaged judgement queue, configured spec.parentRef (*DiscoveryEngineDataStoreRef), removed projectRef and location, locked pattern in generate.sh, and regenerated identity via controllerbuilder
+  - kind: DiscoveryEngineWidgetConfig
+    group: discoveryengine.cnrm.cloud.google.com
+    reason: identity-multi-pattern
+    detail: proto message google.cloud.discoveryengine.v1.WidgetConfig declares 3 resource name patterns (projects/{project}/locations/{location}/dataStores/{data_store}/widgetConfigs/{widget_config}, projects/{project}/locations/{location}/collections/{collection}/dataStores/{data_store}/widgetConfigs/{widget_config}, projects/{project}/locations/{location}/collections/{collection}/engines/{engine}/widgetConfigs/{widget_config}) that tied on DiscoveryEngineWidgetConfigSpec; generated identity defaulted to "projects/{project}/locations/{location}/dataStores/{data_store}/widgetConfigs/{widget_config}" (pass --pattern DiscoveryEngineWidgetConfig=<pattern> to override)
+    status: resolved
+    resolution: accepted
+    note: locked in 5-segment pattern projects/{project}/locations/{location}/collections/{collection}/dataStores/{dataStore}/widgetConfigs/{widgetConfig} via --pattern in generate.sh to align with parent DiscoveryEngineDataStore
+  - kind: DiscoveryEngineWidgetConfig
+    group: discoveryengine.cnrm.cloud.google.com
+    reason: identity-root-unknown
+    detail: pattern "projects/{project}/locations/{location}/dataStores/{dataStore}/widgetConfigs/{widgetConfig}" contains ancestor segment(s) dataStores/{dataStore} with no matching reference or field on DiscoveryEngineWidgetConfigSpec
+    status: resolved
+    resolution: edited
+    note: resolved by modeling spec.parentRef (*DiscoveryEngineDataStoreRef) per Case B
+  - kind: DiscoveryEngineWidgetConfig
+    group: discoveryengine.cnrm.cloud.google.com
+    field: .spec.dataStoreRef
+    reason: parent-ref-guessed
+    detail: emitted as a reference to DiscoveryEngineDataStoreRef, read from the dataStores segment of projects/{project}/locations/{location}/dataStores/{data_store}/widgetConfigs/{widget_config}; the field name comes from the pattern rather than the proto, so confirm both the name and the target
+    status: resolved
+    resolution: edited
+    note: modelled parent hierarchy as spec.parentRef (*DiscoveryEngineDataStoreRef) per Case B
+  - kind: DiscoveryEngineWidgetConfig
+    group: discoveryengine.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: the parent is projects/{project}/locations/{location}/dataStores/{data_store}, which already names the location; a reference to it could replace location and the root reference
+    status: resolved
+    resolution: edited
+    note: modelled parent hierarchy as spec.parentRef (*DiscoveryEngineDataStoreRef); removed projectRef and location per Case B
+  - kind: DiscoveryEngineWidgetConfig
+    group: discoveryengine.cnrm.cloud.google.com
+    field: .spec.uiSettings.dataStoreUiConfigs[].fieldsUiComponentsMap
+    reason: message-map-derived
+    detail: derived as map[string]WidgetConfig_UiComponentField from proto google.cloud.discoveryengine.v1.WidgetConfig.UIComponentField; verify Go type and mapping
+    status: resolved
+    resolution: accepted
+    note: verified map[string]WidgetConfig_UiComponentField type and mapping
+  - kind: DiscoveryEngineWidgetConfig
+    group: discoveryengine.cnrm.cloud.google.com
+    field: .spec.uiSettings.dataStoreUiConfigs[].name
+    reason: possible-reference-by-description
+    detail: the description has the resource-name template "projects/{project}/locations/{location}/collections/{collection_id}/dataStores/{data_store_id}"
+    status: resolved
+    resolution: edited
+    note: converted to dataStoreRef (*DiscoveryEngineDataStoreRef)
+  - kind: DiscoveryEngineWidgetConfig
+    group: discoveryengine.cnrm.cloud.google.com
+    field: .status.observedState.uiSettings.features
+    reason: unsupported-field-type
+    detail: unsupported map type with key string and value enum
+    status: resolved
+    resolution: deferred
+    note: unsupported map type with key string and value enum deferred pending generator support
+  - kind: DiscoveryEngineWidgetConfig
+    group: discoveryengine.cnrm.cloud.google.com
+    field: .status.observedState.uiSettings.modelConfigs
+    reason: unsupported-field-type
+    detail: unsupported map type with key string and value enum
+    status: resolved
+    resolution: deferred
+    note: unsupported map type with key string and value enum deferred pending generator support

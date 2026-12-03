@@ -22,6 +22,7 @@ import (
 	"google.golang.org/grpc"
 
 	pb "cloud.google.com/go/managedkafka/apiv1/managedkafkapb"
+	schemaregistrypb "cloud.google.com/go/managedkafka/schemaregistry/apiv1/schemaregistrypb"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common/httptogrpc"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common/operations"
@@ -40,8 +41,9 @@ type MockService struct {
 
 	operations *operations.Operations
 
-	v1        *managedKafka
-	connectv1 *managedKafkaConnect
+	v1               *managedKafka
+	connectv1        *managedKafkaConnect
+	schemaregistryv1 *managedKafkaSchemaRegistry
 }
 
 // New creates a MockService.
@@ -53,6 +55,7 @@ func New(env *common.MockEnvironment, storage storage.Storage) mockgcpregistry.M
 	}
 	s.v1 = &managedKafka{MockService: s}
 	s.connectv1 = &managedKafkaConnect{MockService: s}
+	s.schemaregistryv1 = &managedKafkaSchemaRegistry{MockService: s}
 	return s
 }
 
@@ -63,6 +66,7 @@ func (s *MockService) ExpectedHosts() []string {
 func (s *MockService) Register(grpcServer *grpc.Server) {
 	pb.RegisterManagedKafkaServer(grpcServer, s.v1)
 	pb.RegisterManagedKafkaConnectServer(grpcServer, s.connectv1)
+	schemaregistrypb.RegisterManagedSchemaRegistryServer(grpcServer, s.schemaregistryv1)
 }
 
 func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (http.Handler, error) {
@@ -73,6 +77,7 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 
 	grpcMux.AddService(pb.NewManagedKafkaClient(conn))
 	grpcMux.AddService(pb.NewManagedKafkaConnectClient(conn))
+	grpcMux.AddService(schemaregistrypb.NewManagedSchemaRegistryClient(conn))
 
 	grpcMux.AddOperationsPath("/v1/{prefix=**}/operations/{name}", conn)
 

@@ -27,7 +27,6 @@ import (
 
 	gcp "cloud.google.com/go/discoveryengine/apiv1"
 	pb "cloud.google.com/go/discoveryengine/apiv1/discoveryenginepb"
-	"google.golang.org/api/option"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
@@ -59,17 +58,8 @@ type engineModel struct {
 	config config.ControllerConfig
 }
 
-func (m *engineModel) client(ctx context.Context, projectID string) (*gcp.EngineClient, error) {
-	var opts []option.ClientOption
-
-	config := m.config
-
-	if !config.UserProjectOverride || config.BillingProject == "" {
-		config.UserProjectOverride = true
-		config.BillingProject = projectID
-	}
-
-	opts, err := config.RESTClientOptions()
+func (m *engineModel) client(ctx context.Context, projectID, location string) (*gcp.EngineClient, error) {
+	opts, err := restClientOptions(m.config, projectID, location)
 	if err != nil {
 		return nil, err
 	}
@@ -127,7 +117,7 @@ func (m *engineModel) AdapterForObject(ctx context.Context, op *directbase.Adapt
 		desired.DataStoreIds = append(desired.DataStoreIds, dsLink.DataStore)
 	}
 
-	gcpClient, err := m.client(ctx, id.Parent().ProjectID)
+	gcpClient, err := m.client(ctx, id.Parent().ProjectID, id.Parent().Location)
 	if err != nil {
 		return nil, err
 	}
@@ -157,7 +147,7 @@ func (m *engineModel) AdapterForURL(ctx context.Context, url string) (directbase
 		if err != nil {
 			return nil, err
 		}
-		gcpClient, err := m.client(ctx, parent.ProjectID)
+		gcpClient, err := m.client(ctx, parent.ProjectID, parent.Location)
 		if err != nil {
 			return nil, err
 		}

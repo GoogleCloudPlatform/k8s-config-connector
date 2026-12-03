@@ -84,6 +84,10 @@ func TestRegisteredTemplatesMatchCAI(t *testing.T) {
 		"//automl.googleapis.com/projects/{}/locations/{}/datasets/{}": true,
 
 		// BigLake
+		"//biglake.googleapis.com/projects/{}/catalogs/{}":                        true,
+		"//biglake.googleapis.com/projects/{}/catalogs/{}/databases/{}":           true,
+		"//biglake.googleapis.com/projects/{}/catalogs/{}/databases/{}/tables/{}": true,
+		"//biglake.googleapis.com/projects/{}/catalogs/{}/namespaces/{}":          true,
 
 		// BigQuery
 		"//bigquery.googleapis.com/projects/{}/datasets/{}/access/{}": true,
@@ -136,9 +140,6 @@ func TestRegisteredTemplatesMatchCAI(t *testing.T) {
 		"//datalabeling.googleapis.com/projects/{}/evaluationJobs/{}":     true,
 		"//datalabeling.googleapis.com/projects/{}/instructions/{}":       true,
 
-		// Dataplex
-		"//dataplex.googleapis.com/projects/{}/locations/{}/dataAttributeBindings/{}": true,
-		"//dataplex.googleapis.com/projects/{}/locations/{}/dataTaxonomies/{}":        true,
 		// Dataproc
 		"//dataproc.googleapis.com/v1/projects/{}/regions/{}/clusters/{}": true,
 
@@ -203,8 +204,6 @@ func TestRegisteredTemplatesMatchCAI(t *testing.T) {
 
 		// Translate
 		"//translate.googleapis.com/projects/{}/locations/{}/adaptiveMtDatasets/{}": true,
-
-		// Vision
 
 		// Vision AI
 		"//visionai.googleapis.com/projects/{}/locations/{}/applications/{}": true,

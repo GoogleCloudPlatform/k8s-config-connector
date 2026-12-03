@@ -25,59 +25,79 @@ entries:
     group: datamigration.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: triaged DataMigrationMappingRule; modelled parent as spec.parentRef (*DatabaseMigrationConversionWorkspaceRef), removed projectRef and location, verified client-specified ID, retained desired state in spec, deferred well-known Empty types
   - kind: DataMigrationMappingRule
     group: datamigration.cnrm.cloud.google.com
     reason: identity-root-unknown
     detail: pattern "projects/{project}/locations/{location}/conversionWorkspaces/{conversion_workspace}/mappingRules/{mapping_rule}" contains ancestor segment(s) conversionWorkspaces/{conversion_workspace} with no matching reference or field on DataMigrationMappingRuleSpec
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*DatabaseMigrationConversionWorkspaceRef); removed ProjectRef and Location
   - kind: DataMigrationMappingRule
     group: datamigration.cnrm.cloud.google.com
     reason: parent-ref-not-modelled
     detail: the parent is projects/{project}/locations/{location}/conversionWorkspaces/{conversion_workspace}, and no ConversionWorkspaceRef type exists to point at; add the parent resource first, then model this as a reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*DatabaseMigrationConversionWorkspaceRef); removed ProjectRef and Location
   - kind: DataMigrationMappingRule
     group: datamigration.cnrm.cloud.google.com
     field: .spec.conditionalColumnSetValue.valueTransformation.applyHash.uuidFromBytes
     reason: well-known-proto-type
     detail: field uses well-known protobuf type google.protobuf.Empty, which was generated as struct Empty; confirm KRM representation
-    status: open
+    status: resolved
+    resolution: deferred
+    note: deferred well-known proto type Empty resolution pending team-wide conventions
   - kind: DataMigrationMappingRule
     group: datamigration.cnrm.cloud.google.com
     field: .spec.conditionalColumnSetValue.valueTransformation.assignMaxValue
     reason: well-known-proto-type
     detail: field uses well-known protobuf type google.protobuf.Empty, which was generated as struct Empty; confirm KRM representation
-    status: open
+    status: resolved
+    resolution: deferred
+    note: deferred well-known proto type Empty resolution pending team-wide conventions
   - kind: DataMigrationMappingRule
     group: datamigration.cnrm.cloud.google.com
     field: .spec.conditionalColumnSetValue.valueTransformation.assignMinValue
     reason: well-known-proto-type
     detail: field uses well-known protobuf type google.protobuf.Empty, which was generated as struct Empty; confirm KRM representation
-    status: open
+    status: resolved
+    resolution: deferred
+    note: deferred well-known proto type Empty resolution pending team-wide conventions
   - kind: DataMigrationMappingRule
     group: datamigration.cnrm.cloud.google.com
     field: .spec.conditionalColumnSetValue.valueTransformation.assignNull
     reason: well-known-proto-type
     detail: field uses well-known protobuf type google.protobuf.Empty, which was generated as struct Empty; confirm KRM representation
-    status: open
+    status: resolved
+    resolution: deferred
+    note: deferred well-known proto type Empty resolution pending team-wide conventions
   - kind: DataMigrationMappingRule
     group: datamigration.cnrm.cloud.google.com
     field: .spec.conditionalColumnSetValue.valueTransformation.isNull
     reason: well-known-proto-type
     detail: field uses well-known protobuf type google.protobuf.Empty, which was generated as struct Empty; confirm KRM representation
-    status: open
+    status: resolved
+    resolution: deferred
+    note: deferred well-known proto type Empty resolution pending team-wide conventions
   - kind: DataMigrationMappingRule
     group: datamigration.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: the parent is projects/{project}/locations/{location}/conversionWorkspaces/{conversion_workspace}, which already names the location; a reference to it could replace location and the root reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*DatabaseMigrationConversionWorkspaceRef); removed ProjectRef and Location
   - kind: DataMigrationMappingRule
     group: datamigration.cnrm.cloud.google.com
     field: .spec.state
     reason: possible-status-field-in-spec
     detail: state was generated in the Spec because the proto does not mark it OUTPUT_ONLY; confirm whether it is user-configurable desired state, a duplicate of spec.resourceID, or belongs in status.observedState
-    status: open
+    status: resolved
+    resolution: accepted
+    note: user-configurable desired state (enabled/disabled toggle), not output-only status
   - kind: DatamigrationConnectionProfile
     group: datamigration.cnrm.cloud.google.com
     reason: untriaged-bulk-generation

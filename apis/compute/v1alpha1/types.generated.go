@@ -17,6 +17,10 @@
 // krm.group: compute.cnrm.cloud.google.com
 // krm.version: v1alpha1
 // proto.service: google.cloud.compute.v1
+// resource: ComputeCrossSiteNetwork:CrossSiteNetwork
+// resource: ComputeInstantSnapshotGroup:InstantSnapshotGroup
+// resource: ComputeInterconnectAttachmentGroup:InterconnectAttachmentGroup
+// resource: ComputeInterconnectGroup:InterconnectGroup
 // resource: ComputeNetworkEdgeSecurityService:NetworkEdgeSecurityService
 // resource: ComputeNetworkAttachment:NetworkAttachment
 // resource: ComputeInterconnect:Interconnect
@@ -37,13 +41,13 @@
 // resource: ComputeNotificationEndpoint:NotificationEndpoint
 // resource: ComputeHealthAggregationPolicy:HealthAggregationPolicy
 // resource: ComputeGlobalVMExtensionPolicy:GlobalVmExtensionPolicy
-// resource: ComputeCrossSiteNetwork:CrossSiteNetwork
-// resource: ComputeInterconnectGroup:InterconnectGroup
-// resource: ComputeInterconnectAttachmentGroup:InterconnectAttachmentGroup
 // resource: ComputeStoragePool:StoragePool
 // resource: ComputeHealthSource:HealthSource
-// resource: ComputeInstantSnapshotGroup:InstantSnapshotGroup
 // resource: ComputeRolloutPlan:RolloutPlan
+// resource: ComputeInstanceGroupManagerResizeRequest:InstanceGroupManagerResizeRequest
+// resource: ComputeCompositeHealthCheck:CompositeHealthCheck
+// resource: ComputeLicense:License
+// resource: ComputePublicAdvertisedPrefix:PublicAdvertisedPrefix
 
 package v1alpha1
 
@@ -513,6 +517,79 @@ type AutoscalingPolicyScalingSchedule struct {
 }
 */
 
+/* found existing non-generated go type with proto tag "google.cloud.compute.v1.CompositeHealthCheck", skipping
+
+// +kcc:proto=google.cloud.compute.v1.CompositeHealthCheck
+type CompositeHealthCheck struct {
+	// Output only. [Output Only] Creation timestamp inRFC3339
+	//  text format.
+	// +kcc:proto:field=google.cloud.compute.v1.CompositeHealthCheck.creation_timestamp
+	CreationTimestamp *string `json:"creationTimestamp,omitempty"`
+
+	// An optional description of this resource. Provide this property when you
+	//  create the resource.
+	// +kcc:proto:field=google.cloud.compute.v1.CompositeHealthCheck.description
+	Description *string `json:"description,omitempty"`
+
+	// Fingerprint of this resource. A hash of the contents stored in this object.
+	//  This field is used in optimistic locking. This field will be ignored when
+	//  inserting a CompositeHealthCheck. An up-to-date fingerprint
+	//  must be provided in order to patch the CompositeHealthCheck; Otherwise,
+	//  the request will fail with error 412 conditionNotMet. To see
+	//  the latest fingerprint, make a get() request to retrieve the
+	//  CompositeHealthCheck.
+	// +kcc:proto:field=google.cloud.compute.v1.CompositeHealthCheck.fingerprint
+	Fingerprint *string `json:"fingerprint,omitempty"`
+
+	// URL to the destination resource. Must be set. Must be aForwardingRule. The ForwardingRule must have
+	//  load balancing scheme INTERNAL orINTERNAL_MANAGED and must be regional and in the same region
+	//  as the CompositeHealthCheck (cross-region deployment forINTERNAL_MANAGED is not supported). Can be mutated.
+	// +kcc:proto:field=google.cloud.compute.v1.CompositeHealthCheck.health_destination
+	HealthDestination *string `json:"healthDestination,omitempty"`
+
+	// URLs to the HealthSource resources whose results are AND'ed.
+	//  I.e. he aggregated result is is HEALTHY only if all sources
+	//  are HEALTHY. Must have at least 1. Must not have more than 10.
+	//  Must be regional and in the same region as theCompositeHealthCheck. Can be mutated.
+	// +kcc:proto:field=google.cloud.compute.v1.CompositeHealthCheck.health_sources
+	HealthSources []string `json:"healthSources,omitempty"`
+
+	// Output only. [Output Only] A unique identifier for this resource type. The server
+	//  generates this identifier.
+	// +kcc:proto:field=google.cloud.compute.v1.CompositeHealthCheck.id
+	ID *uint64 `json:"id,omitempty"`
+
+	// Output only. [Output Only] Type of the resource. Alwayscompute#compositeHealthCheck for composite health checks.
+	// +kcc:proto:field=google.cloud.compute.v1.CompositeHealthCheck.kind
+	Kind *string `json:"kind,omitempty"`
+
+	// Name of the resource. Provided by the client when the resource is created.
+	//  The name must be 1-63 characters long, and comply withRFC1035.
+	//  Specifically, the name must be 1-63 characters long and match the regular
+	//  expression `[a-z]([-a-z0-9]*[a-z0-9])?` which means the first
+	//  character must be a lowercase letter, and all following characters must
+	//  be a dash, lowercase letter, or digit, except the last character, which
+	//  cannot be a dash.
+	// +kcc:proto:field=google.cloud.compute.v1.CompositeHealthCheck.name
+	Name *string `json:"name,omitempty"`
+
+	// Output only. [Output Only] URL of the region where the composite health check resides.
+	//  This field applies only to the regional resource. You must specify this
+	//  field as part of the HTTP request URL. It is not settable as a field in
+	//  the request body.
+	// +kcc:proto:field=google.cloud.compute.v1.CompositeHealthCheck.region
+	Region *string `json:"region,omitempty"`
+
+	// Output only. [Output Only] Server-defined URL for the resource.
+	// +kcc:proto:field=google.cloud.compute.v1.CompositeHealthCheck.self_link
+	SelfLink *string `json:"selfLink,omitempty"`
+
+	// Output only. [Output Only] Server-defined URL with id for the resource.
+	// +kcc:proto:field=google.cloud.compute.v1.CompositeHealthCheck.self_link_with_id
+	SelfLinkWithID *string `json:"selfLinkWithID,omitempty"`
+}
+*/
+
 /* unreachable type ConfidentialInstanceConfig
 // +kcc:proto=google.cloud.compute.v1.ConfidentialInstanceConfig
 type ConfidentialInstanceConfig struct {
@@ -595,6 +672,76 @@ type Data struct {
 	Value *string `json:"value,omitempty"`
 }
 */
+
+/* found existing non-generated go type "Duration", skipping
+
+// +kcc:proto=google.cloud.compute.v1.Duration
+type Duration struct {
+	// Span of time that's a fraction of a second at nanosecond resolution. Durations less than one second are represented with a 0 `seconds` field and a positive `nanos` field. Must be from 0 to 999,999,999 inclusive.
+	// +kcc:proto:field=google.cloud.compute.v1.Duration.nanos
+	Nanos *int32 `json:"nanos,omitempty"`
+
+	// Span of time at a resolution of a second. Must be from 0 to 315,576,000,000 inclusive. Note: these bounds are computed from: 60 sec/min * 60 min/hr * 24 hr/day * 365.25 days/year * 10000 years
+	// +kcc:proto:field=google.cloud.compute.v1.Duration.seconds
+	Seconds *int64 `json:"seconds,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.compute.v1.Error
+type Error struct {
+	// [Output Only] The array of errors encountered while processing this operation.
+	// +kcc:proto:field=google.cloud.compute.v1.Error.errors
+	Errors []Errors `json:"errors,omitempty"`
+}
+
+// +kcc:proto=google.cloud.compute.v1.ErrorDetails
+type ErrorDetails struct {
+	// +kcc:proto:field=google.cloud.compute.v1.ErrorDetails.error_info
+	ErrorInfo *ErrorInfo `json:"errorInfo,omitempty"`
+
+	// +kcc:proto:field=google.cloud.compute.v1.ErrorDetails.help
+	Help *Help `json:"help,omitempty"`
+
+	// +kcc:proto:field=google.cloud.compute.v1.ErrorDetails.localized_message
+	LocalizedMessage *LocalizedMessage `json:"localizedMessage,omitempty"`
+
+	// +kcc:proto:field=google.cloud.compute.v1.ErrorDetails.quota_info
+	QuotaInfo *QuotaExceededInfo `json:"quotaInfo,omitempty"`
+}
+
+// +kcc:proto=google.cloud.compute.v1.ErrorInfo
+type ErrorInfo struct {
+	// The logical grouping to which the "reason" belongs. The error domain is typically the registered service name of the tool or product that generates the error. Example: "pubsub.googleapis.com". If the error is generated by some common infrastructure, the error domain must be a globally unique value that identifies the infrastructure. For Google API infrastructure, the error domain is "googleapis.com".
+	// +kcc:proto:field=google.cloud.compute.v1.ErrorInfo.domain
+	Domain *string `json:"domain,omitempty"`
+
+	// Additional structured details about this error. Keys must match a regular expression of `a-z+` but should ideally be lowerCamelCase. Also, they must be limited to 64 characters in length. When identifying the current value of an exceeded limit, the units should be contained in the key, not the value. For example, rather than `{"instanceLimit": "100/request"}`, should be returned as, `{"instanceLimitPerRequest": "100"}`, if the client exceeds the number of instances that can be created in a single (batch) request.
+	// +kcc:proto:field=google.cloud.compute.v1.ErrorInfo.metadatas
+	Metadatas map[string]string `json:"metadatas,omitempty"`
+
+	// The reason of the error. This is a constant value that identifies the proximate cause of the error. Error reasons are unique within a particular domain of errors. This should be at most 63 characters and match a regular expression of `A-Z+[A-Z0-9]`, which represents UPPER_SNAKE_CASE.
+	// +kcc:proto:field=google.cloud.compute.v1.ErrorInfo.reason
+	Reason *string `json:"reason,omitempty"`
+}
+
+// +kcc:proto=google.cloud.compute.v1.Errors
+type Errors struct {
+	// [Output Only] The error type identifier for this error.
+	// +kcc:proto:field=google.cloud.compute.v1.Errors.code
+	Code *string `json:"code,omitempty"`
+
+	// [Output Only] An optional list of messages that contain the error details. There is a set of defined message types to use for providing details.The syntax depends on the error code. For example, QuotaExceededInfo will have details when the error code is QUOTA_EXCEEDED.
+	// +kcc:proto:field=google.cloud.compute.v1.Errors.error_details
+	ErrorDetails []ErrorDetails `json:"errorDetails,omitempty"`
+
+	// [Output Only] Indicates the field in the request that caused the error. This property is optional.
+	// +kcc:proto:field=google.cloud.compute.v1.Errors.location
+	Location *string `json:"location,omitempty"`
+
+	// [Output Only] An optional, human-readable error message.
+	// +kcc:proto:field=google.cloud.compute.v1.Errors.message
+	Message *string `json:"message,omitempty"`
+}
 
 /* unreachable type Expr
 // +kcc:proto=google.cloud.compute.v1.Expr
@@ -1123,6 +1270,24 @@ type HealthSource struct {
 }
 */
 
+// +kcc:proto=google.cloud.compute.v1.Help
+type Help struct {
+	// URL(s) pointing to additional information on handling the current error.
+	// +kcc:proto:field=google.cloud.compute.v1.Help.links
+	Links []HelpLink `json:"links,omitempty"`
+}
+
+// +kcc:proto=google.cloud.compute.v1.HelpLink
+type HelpLink struct {
+	// Describes what the link offers.
+	// +kcc:proto:field=google.cloud.compute.v1.HelpLink.description
+	Description *string `json:"description,omitempty"`
+
+	// The URL of the link.
+	// +kcc:proto:field=google.cloud.compute.v1.HelpLink.url
+	URL *string `json:"url,omitempty"`
+}
+
 /* unreachable type InitialStateConfig
 // +kcc:proto=google.cloud.compute.v1.InitialStateConfig
 type InitialStateConfig struct {
@@ -1143,6 +1308,79 @@ type InitialStateConfig struct {
 	Pk *FileContentBuffer `json:"pk,omitempty"`
 }
 */
+
+/* found existing non-generated go type with proto tag "google.cloud.compute.v1.InstanceGroupManagerResizeRequest", skipping
+
+// +kcc:proto=google.cloud.compute.v1.InstanceGroupManagerResizeRequest
+type InstanceGroupManagerResizeRequest struct {
+	// [Output Only] The creation timestamp for this resize request in RFC3339 text format.
+	// +kcc:proto:field=google.cloud.compute.v1.InstanceGroupManagerResizeRequest.creation_timestamp
+	CreationTimestamp *string `json:"creationTimestamp,omitempty"`
+
+	// An optional description of this resource.
+	// +kcc:proto:field=google.cloud.compute.v1.InstanceGroupManagerResizeRequest.description
+	Description *string `json:"description,omitempty"`
+
+	// [Output Only] A unique identifier for this resource type. The server generates this identifier.
+	// +kcc:proto:field=google.cloud.compute.v1.InstanceGroupManagerResizeRequest.id
+	ID *uint64 `json:"id,omitempty"`
+
+	// [Output Only] The resource type, which is always compute#instanceGroupManagerResizeRequest for resize requests.
+	// +kcc:proto:field=google.cloud.compute.v1.InstanceGroupManagerResizeRequest.kind
+	Kind *string `json:"kind,omitempty"`
+
+	// The name of this resize request. The name must be 1-63 characters long, and comply with RFC1035.
+	// +kcc:proto:field=google.cloud.compute.v1.InstanceGroupManagerResizeRequest.name
+	Name *string `json:"name,omitempty"`
+
+	// Requested run duration for instances that will be created by this request. At the end of the run duration instance will be deleted.
+	// +kcc:proto:field=google.cloud.compute.v1.InstanceGroupManagerResizeRequest.requested_run_duration
+	RequestedRunDuration *Duration `json:"requestedRunDuration,omitempty"`
+
+	// The number of instances to be created by this resize request. The group's target size will be increased by this number. This field cannot be used together with 'instances'.
+	// +kcc:proto:field=google.cloud.compute.v1.InstanceGroupManagerResizeRequest.resize_by
+	ResizeBy *int32 `json:"resizeBy,omitempty"`
+
+	// [Output Only] The URL for this resize request. The server defines this URL.
+	// +kcc:proto:field=google.cloud.compute.v1.InstanceGroupManagerResizeRequest.self_link
+	SelfLink *string `json:"selfLink,omitempty"`
+
+	// [Output Only] Server-defined URL for this resource with the resource id.
+	// +kcc:proto:field=google.cloud.compute.v1.InstanceGroupManagerResizeRequest.self_link_with_id
+	SelfLinkWithID *string `json:"selfLinkWithID,omitempty"`
+
+	// [Output only] Current state of the request.
+	//  Check the State enum for the list of possible values.
+	// +kcc:proto:field=google.cloud.compute.v1.InstanceGroupManagerResizeRequest.state
+	State *string `json:"state,omitempty"`
+
+	// [Output only] Status of the request.
+	// +kcc:proto:field=google.cloud.compute.v1.InstanceGroupManagerResizeRequest.status
+	Status *InstanceGroupManagerResizeRequestStatus `json:"status,omitempty"`
+
+	// [Output Only] The URL of a zone where the resize request is located. Populated only for zonal resize requests.
+	// +kcc:proto:field=google.cloud.compute.v1.InstanceGroupManagerResizeRequest.zone
+	Zone *string `json:"zone,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.compute.v1.InstanceGroupManagerResizeRequestStatus
+type InstanceGroupManagerResizeRequestStatus struct {
+	// [Output only] Fatal errors encountered during the queueing or provisioning phases of the ResizeRequest that caused the transition to the FAILED state. Contrary to the last_attempt errors, this field is final and errors are never removed from here, as the ResizeRequest is not going to retry.
+	// +kcc:proto:field=google.cloud.compute.v1.InstanceGroupManagerResizeRequestStatus.error
+	Error *Error `json:"error,omitempty"`
+
+	// [Output only] Information about the last attempt to fulfill the request. The value is temporary since the ResizeRequest can retry, as long as it's still active and the last attempt value can either be cleared or replaced with a different error. Since ResizeRequest retries infrequently, the value may be stale and no longer show an active problem. The value is cleared when ResizeRequest transitions to the final state (becomes inactive). If the final state is FAILED the error describing it will be storred in the "error" field only.
+	// +kcc:proto:field=google.cloud.compute.v1.InstanceGroupManagerResizeRequestStatus.last_attempt
+	LastAttempt *InstanceGroupManagerResizeRequestStatusLastAttempt `json:"lastAttempt,omitempty"`
+}
+
+// +kcc:proto=google.cloud.compute.v1.InstanceGroupManagerResizeRequestStatusLastAttempt
+type InstanceGroupManagerResizeRequestStatusLastAttempt struct {
+	// Errors that prevented the ResizeRequest to be fulfilled.
+	// +kcc:proto:field=google.cloud.compute.v1.InstanceGroupManagerResizeRequestStatusLastAttempt.error
+	Error *Error `json:"error,omitempty"`
+}
 
 /* unreachable type InstanceProperties
 // +kcc:proto=google.cloud.compute.v1.InstanceProperties
@@ -2009,6 +2247,118 @@ type Items struct {
 }
 */
 
+/* found existing non-generated go type with proto tag "google.cloud.compute.v1.License", skipping
+
+// +kcc:proto=google.cloud.compute.v1.License
+type License struct {
+	// Specifies licenseCodes of licenses that can replace this license. Note: such replacements are allowed even if removable_from_disk is false.
+	// +kcc:proto:field=google.cloud.compute.v1.License.allowed_replacement_licenses
+	AllowedReplacementLicenses []string `json:"allowedReplacementLicenses,omitempty"`
+
+	// If true, this license can be appended to an existing disk's set of licenses.
+	// +kcc:proto:field=google.cloud.compute.v1.License.appendable_to_disk
+	AppendableToDisk *bool `json:"appendableToDisk,omitempty"`
+
+	// [Output Only] Deprecated. This field no longer reflects whether a license charges a usage fee.
+	// +kcc:proto:field=google.cloud.compute.v1.License.charges_use_fee
+	ChargesUseFee *bool `json:"chargesUseFee,omitempty"`
+
+	// [Output Only] Creation timestamp in RFC3339 text format.
+	// +kcc:proto:field=google.cloud.compute.v1.License.creation_timestamp
+	CreationTimestamp *string `json:"creationTimestamp,omitempty"`
+
+	// An optional textual description of the resource; provided by the client when the resource is created.
+	// +kcc:proto:field=google.cloud.compute.v1.License.description
+	Description *string `json:"description,omitempty"`
+
+	// [Output Only] The unique identifier for the resource. This identifier is defined by the server.
+	// +kcc:proto:field=google.cloud.compute.v1.License.id
+	ID *uint64 `json:"id,omitempty"`
+
+	// Specifies licenseCodes of licenses that are incompatible with this license. If a license is incompatible with this license, it cannot be attached to the same disk or image.
+	// +kcc:proto:field=google.cloud.compute.v1.License.incompatible_licenses
+	IncompatibleLicenses []string `json:"incompatibleLicenses,omitempty"`
+
+	// [Output Only] Type of resource. Always compute#license for licenses.
+	// +kcc:proto:field=google.cloud.compute.v1.License.kind
+	Kind *string `json:"kind,omitempty"`
+
+	// [Output Only] The unique code used to attach this license to images, snapshots, and disks.
+	// +kcc:proto:field=google.cloud.compute.v1.License.license_code
+	LicenseCode *uint64 `json:"licenseCode,omitempty"`
+
+	// If set, this license will be unable to be removed or replaced once attached to a disk until the minimum_retention period has passed.
+	// +kcc:proto:field=google.cloud.compute.v1.License.minimum_retention
+	MinimumRetention *Duration `json:"minimumRetention,omitempty"`
+
+	// If true, this license can only be used on VMs on multi tenant nodes.
+	// +kcc:proto:field=google.cloud.compute.v1.License.multi_tenant_only
+	MultiTenantOnly *bool `json:"multiTenantOnly,omitempty"`
+
+	// Name of the resource. The name must be 1-63 characters long and comply with RFC1035.
+	// +kcc:proto:field=google.cloud.compute.v1.License.name
+	Name *string `json:"name,omitempty"`
+
+	// If true, indicates this is an OS license. Only one OS license can be attached to a disk or image at a time.
+	// +kcc:proto:field=google.cloud.compute.v1.License.os_license
+	OSLicense *bool `json:"osLicense,omitempty"`
+
+	// If true, this license can be removed from a disk's set of licenses, with no replacement license needed.
+	// +kcc:proto:field=google.cloud.compute.v1.License.removable_from_disk
+	RemovableFromDisk *bool `json:"removableFromDisk,omitempty"`
+
+	// Specifies the set of permissible coattached licenseCodes of licenses that satisfy the coattachment requirement of this license. At least one license from the set must be attached to the same disk or image as this license.
+	// +kcc:proto:field=google.cloud.compute.v1.License.required_coattached_licenses
+	RequiredCoattachedLicenses []string `json:"requiredCoattachedLicenses,omitempty"`
+
+	// [Input Only] Deprecated.
+	// +kcc:proto:field=google.cloud.compute.v1.License.resource_requirements
+	ResourceRequirements *LicenseResourceRequirements `json:"resourceRequirements,omitempty"`
+
+	// [Output Only] Server-defined URL for the resource.
+	// +kcc:proto:field=google.cloud.compute.v1.License.self_link
+	SelfLink *string `json:"selfLink,omitempty"`
+
+	// [Output Only] Server-defined URL for this resource with the resource id.
+	// +kcc:proto:field=google.cloud.compute.v1.License.self_link_with_id
+	SelfLinkWithID *string `json:"selfLinkWithID,omitempty"`
+
+	// If true, this license can only be used on VMs on sole tenant nodes.
+	// +kcc:proto:field=google.cloud.compute.v1.License.sole_tenant_only
+	SoleTenantOnly *bool `json:"soleTenantOnly,omitempty"`
+
+	// If false, licenses will not be copied from the source resource when creating an image from a disk, disk from snapshot, or snapshot from disk.
+	// +kcc:proto:field=google.cloud.compute.v1.License.transferable
+	Transferable *bool `json:"transferable,omitempty"`
+
+	// [Output Only] Last update timestamp in RFC3339 text format.
+	// +kcc:proto:field=google.cloud.compute.v1.License.update_timestamp
+	UpdateTimestamp *string `json:"updateTimestamp,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.compute.v1.LicenseResourceRequirements
+type LicenseResourceRequirements struct {
+	// [Input Only] Deprecated. This field no longer reflects the minimum number of guest cpus required to use the Instance.
+	// +kcc:proto:field=google.cloud.compute.v1.LicenseResourceRequirements.min_guest_cpu_count
+	MinGuestCPUCount *int32 `json:"minGuestCPUCount,omitempty"`
+
+	// [Input Only] Deprecated. This field no longer reflects the minimum memory required to use the Instance.
+	// +kcc:proto:field=google.cloud.compute.v1.LicenseResourceRequirements.min_memory_mb
+	MinMemoryMb *int32 `json:"minMemoryMb,omitempty"`
+}
+
+// +kcc:proto=google.cloud.compute.v1.LocalizedMessage
+type LocalizedMessage struct {
+	// The locale used following the specification defined at https://www.rfc-editor.org/rfc/bcp/bcp47.txt. Examples are: "en-US", "fr-CH", "es-MX"
+	// +kcc:proto:field=google.cloud.compute.v1.LocalizedMessage.locale
+	Locale *string `json:"locale,omitempty"`
+
+	// The localized error message in the above locale.
+	// +kcc:proto:field=google.cloud.compute.v1.LocalizedMessage.message
+	Message *string `json:"message,omitempty"`
+}
+
 /* found existing non-generated go type with proto tag "google.cloud.compute.v1.MachineImage", skipping
 
 // +kcc:proto=google.cloud.compute.v1.MachineImage
@@ -2520,6 +2870,122 @@ type PreservedStatePreservedNetworkIPIPAddress struct {
 	Literal *string `json:"literal,omitempty"`
 }
 */
+
+/* found existing non-generated go type with proto tag "google.cloud.compute.v1.PublicAdvertisedPrefix", skipping
+
+// +kcc:proto=google.cloud.compute.v1.PublicAdvertisedPrefix
+type PublicAdvertisedPrefix struct {
+	// [Output Only] The version of BYOIP API.
+	//  Check the ByoipApiVersion enum for the list of possible values.
+	// +kcc:proto:field=google.cloud.compute.v1.PublicAdvertisedPrefix.byoip_api_version
+	ByoipAPIVersion *string `json:"byoipAPIVersion,omitempty"`
+
+	// [Output Only] Creation timestamp in RFC3339 text format.
+	// +kcc:proto:field=google.cloud.compute.v1.PublicAdvertisedPrefix.creation_timestamp
+	CreationTimestamp *string `json:"creationTimestamp,omitempty"`
+
+	// An optional description of this resource. Provide this property when you create the resource.
+	// +kcc:proto:field=google.cloud.compute.v1.PublicAdvertisedPrefix.description
+	Description *string `json:"description,omitempty"`
+
+	// The address to be used for reverse DNS verification.
+	// +kcc:proto:field=google.cloud.compute.v1.PublicAdvertisedPrefix.dns_verification_ip
+	DNSVerificationIP *string `json:"dnsVerificationIP,omitempty"`
+
+	// Fingerprint of this resource. A hash of the contents stored in this object. This field is used in optimistic locking. This field will be ignored when inserting a new PublicAdvertisedPrefix. An up-to-date fingerprint must be provided in order to update the PublicAdvertisedPrefix, otherwise the request will fail with error 412 conditionNotMet. To see the latest fingerprint, make a get() request to retrieve a PublicAdvertisedPrefix.
+	// +kcc:proto:field=google.cloud.compute.v1.PublicAdvertisedPrefix.fingerprint
+	Fingerprint *string `json:"fingerprint,omitempty"`
+
+	// [Output Only] The unique identifier for the resource type. The server generates this identifier.
+	// +kcc:proto:field=google.cloud.compute.v1.PublicAdvertisedPrefix.id
+	ID *uint64 `json:"id,omitempty"`
+
+	// The address range, in CIDR format, represented by this public advertised prefix.
+	// +kcc:proto:field=google.cloud.compute.v1.PublicAdvertisedPrefix.ip_cidr_range
+	IPCIDRRange *string `json:"ipCIDRRange,omitempty"`
+
+	// [Output Only] Type of the resource. Always compute#publicAdvertisedPrefix for public advertised prefixes.
+	// +kcc:proto:field=google.cloud.compute.v1.PublicAdvertisedPrefix.kind
+	Kind *string `json:"kind,omitempty"`
+
+	// Name of the resource. Provided by the client when the resource is created. The name must be 1-63 characters long, and comply with RFC1035. Specifically, the name must be 1-63 characters long and match the regular expression `[a-z]([-a-z0-9]*[a-z0-9])?` which means the first character must be a lowercase letter, and all following characters must be a dash, lowercase letter, or digit, except the last character, which cannot be a dash.
+	// +kcc:proto:field=google.cloud.compute.v1.PublicAdvertisedPrefix.name
+	Name *string `json:"name,omitempty"`
+
+	// Specifies how child public delegated prefix will be scoped. It could be one of following values: - `REGIONAL`: The public delegated prefix is regional only. The provisioning will take a few minutes. - `GLOBAL`: The public delegated prefix is global only. The provisioning will take ~4 weeks. - `GLOBAL_AND_REGIONAL` [output only]: The public delegated prefixes is BYOIP V1 legacy prefix. This is output only value and no longer supported in BYOIP V2.
+	//  Check the PdpScope enum for the list of possible values.
+	// +kcc:proto:field=google.cloud.compute.v1.PublicAdvertisedPrefix.pdp_scope
+	PdpScope *string `json:"pdpScope,omitempty"`
+
+	// [Output Only] The list of public delegated prefixes that exist for this public advertised prefix.
+	// +kcc:proto:field=google.cloud.compute.v1.PublicAdvertisedPrefix.public_delegated_prefixs
+	PublicDelegatedPrefixs []PublicAdvertisedPrefixPublicDelegatedPrefix `json:"publicDelegatedPrefixs,omitempty"`
+
+	// [Output Only] Server-defined URL for the resource.
+	// +kcc:proto:field=google.cloud.compute.v1.PublicAdvertisedPrefix.self_link
+	SelfLink *string `json:"selfLink,omitempty"`
+
+	// [Output Only] The shared secret to be used for reverse DNS verification.
+	// +kcc:proto:field=google.cloud.compute.v1.PublicAdvertisedPrefix.shared_secret
+	SharedSecret *string `json:"sharedSecret,omitempty"`
+
+	// The status of the public advertised prefix. Possible values include: - `INITIAL`: RPKI validation is complete. - `PTR_CONFIGURED`: User has configured the PTR. - `VALIDATED`: Reverse DNS lookup is successful. - `REVERSE_DNS_LOOKUP_FAILED`: Reverse DNS lookup failed. - `PREFIX_CONFIGURATION_IN_PROGRESS`: The prefix is being configured. - `PREFIX_CONFIGURATION_COMPLETE`: The prefix is fully configured. - `PREFIX_REMOVAL_IN_PROGRESS`: The prefix is being removed.
+	//  Check the Status enum for the list of possible values.
+	// +kcc:proto:field=google.cloud.compute.v1.PublicAdvertisedPrefix.status
+	Status *string `json:"status,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.compute.v1.PublicAdvertisedPrefixPublicDelegatedPrefix
+type PublicAdvertisedPrefixPublicDelegatedPrefix struct {
+	// The IP address range of the public delegated prefix
+	// +kcc:proto:field=google.cloud.compute.v1.PublicAdvertisedPrefixPublicDelegatedPrefix.ip_range
+	IPRange *string `json:"ipRange,omitempty"`
+
+	// The name of the public delegated prefix
+	// +kcc:proto:field=google.cloud.compute.v1.PublicAdvertisedPrefixPublicDelegatedPrefix.name
+	Name *string `json:"name,omitempty"`
+
+	// The project number of the public delegated prefix
+	// +kcc:proto:field=google.cloud.compute.v1.PublicAdvertisedPrefixPublicDelegatedPrefix.project
+	Project *string `json:"project,omitempty"`
+
+	// The region of the public delegated prefix if it is regional. If absent, the prefix is global.
+	// +kcc:proto:field=google.cloud.compute.v1.PublicAdvertisedPrefixPublicDelegatedPrefix.region
+	Region *string `json:"region,omitempty"`
+
+	// The status of the public delegated prefix. Possible values are: INITIALIZING: The public delegated prefix is being initialized and addresses cannot be created yet. ANNOUNCED: The public delegated prefix is active.
+	// +kcc:proto:field=google.cloud.compute.v1.PublicAdvertisedPrefixPublicDelegatedPrefix.status
+	Status *string `json:"status,omitempty"`
+}
+
+// +kcc:proto=google.cloud.compute.v1.QuotaExceededInfo
+type QuotaExceededInfo struct {
+	// The map holding related quota dimensions.
+	// +kcc:proto:field=google.cloud.compute.v1.QuotaExceededInfo.dimensions
+	Dimensions map[string]string `json:"dimensions,omitempty"`
+
+	// Future quota limit being rolled out. The limit's unit depends on the quota type or metric.
+	// +kcc:proto:field=google.cloud.compute.v1.QuotaExceededInfo.future_limit
+	FutureLimit *float64 `json:"futureLimit,omitempty"`
+
+	// Current effective quota limit. The limit's unit depends on the quota type or metric.
+	// +kcc:proto:field=google.cloud.compute.v1.QuotaExceededInfo.limit
+	Limit *float64 `json:"limit,omitempty"`
+
+	// The name of the quota limit.
+	// +kcc:proto:field=google.cloud.compute.v1.QuotaExceededInfo.limit_name
+	LimitName *string `json:"limitName,omitempty"`
+
+	// The Compute Engine quota metric name.
+	// +kcc:proto:field=google.cloud.compute.v1.QuotaExceededInfo.metric_name
+	MetricName *string `json:"metricName,omitempty"`
+
+	// Rollout status of the future quota limit.
+	//  Check the RolloutStatus enum for the list of possible values.
+	// +kcc:proto:field=google.cloud.compute.v1.QuotaExceededInfo.rollout_status
+	RolloutStatus *string `json:"rolloutStatus,omitempty"`
+}
 
 /* unreachable type ReservationAffinity
 // +kcc:proto=google.cloud.compute.v1.ReservationAffinity
@@ -4040,20 +4506,6 @@ type AllocationSpecificSkuAllocationReservedInstanceProperties struct {
 }
 */
 
-/* found existing non-generated go type "Duration", skipping
-
-// +kcc:proto=google.cloud.compute.v1beta.Duration
-type Duration struct {
-	// Span of time that's a fraction of a second at nanosecond resolution. Durations less than one second are represented with a 0 `seconds` field and a positive `nanos` field. Must be from 0 to 999,999,999 inclusive.
-	// +kcc:proto:field=google.cloud.compute.v1beta.Duration.nanos
-	Nanos *int32 `json:"nanos,omitempty"`
-
-	// Span of time at a resolution of a second. Must be from 0 to 315,576,000,000 inclusive. Note: these bounds are computed from: 60 sec/min * 60 min/hr * 24 hr/day * 365.25 days/year * 10000 years
-	// +kcc:proto:field=google.cloud.compute.v1beta.Duration.seconds
-	Seconds *int64 `json:"seconds,omitempty"`
-}
-*/
-
 /* found existing non-generated go type "FutureReservation", skipping
 
 // +kcc:proto=google.cloud.compute.v1beta.FutureReservation
@@ -4358,6 +4810,34 @@ type ShareSettingsProjectConfig struct {
 }
 */
 
+/* found existing non-generated go type with proto tag "google.cloud.compute.v1.CompositeHealthCheck", skipping
+
+// +kcc:observedstate:proto=google.cloud.compute.v1.CompositeHealthCheck
+type CompositeHealthCheckObservedState struct {
+	// Output only. [Output Only] Creation timestamp inRFC3339
+	//  text format.
+	// +kcc:proto:field=google.cloud.compute.v1.CompositeHealthCheck.creation_timestamp
+	CreationTimestamp *string `json:"creationTimestamp,omitempty"`
+
+	// Output only. [Output Only] A unique identifier for this resource type. The server
+	//  generates this identifier.
+	// +kcc:proto:field=google.cloud.compute.v1.CompositeHealthCheck.id
+	ID *uint64 `json:"id,omitempty"`
+
+	// Output only. [Output Only] Type of the resource. Alwayscompute#compositeHealthCheck for composite health checks.
+	// +kcc:proto:field=google.cloud.compute.v1.CompositeHealthCheck.kind
+	Kind *string `json:"kind,omitempty"`
+
+	// Output only. [Output Only] Server-defined URL for the resource.
+	// +kcc:proto:field=google.cloud.compute.v1.CompositeHealthCheck.self_link
+	SelfLink *string `json:"selfLink,omitempty"`
+
+	// Output only. [Output Only] Server-defined URL with id for the resource.
+	// +kcc:proto:field=google.cloud.compute.v1.CompositeHealthCheck.self_link_with_id
+	SelfLinkWithID *string `json:"selfLinkWithID,omitempty"`
+}
+*/
+
 /* found existing non-generated go type with proto tag "google.cloud.compute.v1.CrossSiteNetwork", skipping
 
 // +kcc:observedstate:proto=google.cloud.compute.v1.CrossSiteNetwork
@@ -4397,6 +4877,32 @@ type HealthSourceObservedState struct {
 	SelfLink *string `json:"selfLink,omitempty"`
 
 	// +kcc:proto:field=google.cloud.compute.v1.HealthSource.self_link_with_id
+	SelfLinkWithID *string `json:"selfLinkWithID,omitempty"`
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.cloud.compute.v1.InstanceGroupManagerResizeRequest", skipping
+
+// +kcc:observedstate:proto=google.cloud.compute.v1.InstanceGroupManagerResizeRequest
+type InstanceGroupManagerResizeRequestObservedState struct {
+	// [Output Only] The creation timestamp for this resize request in RFC3339 text format.
+	// +kcc:proto:field=google.cloud.compute.v1.InstanceGroupManagerResizeRequest.creation_timestamp
+	CreationTimestamp *string `json:"creationTimestamp,omitempty"`
+
+	// [Output Only] A unique identifier for this resource type. The server generates this identifier.
+	// +kcc:proto:field=google.cloud.compute.v1.InstanceGroupManagerResizeRequest.id
+	ID *uint64 `json:"id,omitempty"`
+
+	// [Output Only] The resource type, which is always compute#instanceGroupManagerResizeRequest for resize requests.
+	// +kcc:proto:field=google.cloud.compute.v1.InstanceGroupManagerResizeRequest.kind
+	Kind *string `json:"kind,omitempty"`
+
+	// [Output Only] The URL for this resize request. The server defines this URL.
+	// +kcc:proto:field=google.cloud.compute.v1.InstanceGroupManagerResizeRequest.self_link
+	SelfLink *string `json:"selfLink,omitempty"`
+
+	// [Output Only] Server-defined URL for this resource with the resource id.
+	// +kcc:proto:field=google.cloud.compute.v1.InstanceGroupManagerResizeRequest.self_link_with_id
 	SelfLinkWithID *string `json:"selfLinkWithID,omitempty"`
 }
 */
@@ -4475,6 +4981,54 @@ type InterconnectGroupObservedState struct {
 
 	// [Output Only] Server-defined URL for the resource.
 	// +kcc:proto:field=google.cloud.compute.v1.InterconnectGroup.self_link
+	SelfLink *string `json:"selfLink,omitempty"`
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.cloud.compute.v1.License", skipping
+
+// +kcc:observedstate:proto=google.cloud.compute.v1.License
+type LicenseObservedState struct {
+	// [Output Only] Creation timestamp in RFC3339 text format.
+	// +kcc:proto:field=google.cloud.compute.v1.License.creation_timestamp
+	CreationTimestamp *string `json:"creationTimestamp,omitempty"`
+
+	// [Output Only] The unique identifier for the resource. This identifier is defined by the server.
+	// +kcc:proto:field=google.cloud.compute.v1.License.id
+	ID *uint64 `json:"id,omitempty"`
+
+	// [Output Only] Type of resource. Always compute#license for licenses.
+	// +kcc:proto:field=google.cloud.compute.v1.License.kind
+	Kind *string `json:"kind,omitempty"`
+
+	// [Output Only] Server-defined URL for the resource.
+	// +kcc:proto:field=google.cloud.compute.v1.License.self_link
+	SelfLink *string `json:"selfLink,omitempty"`
+
+	// [Output Only] Server-defined URL for this resource with the resource id.
+	// +kcc:proto:field=google.cloud.compute.v1.License.self_link_with_id
+	SelfLinkWithID *string `json:"selfLinkWithID,omitempty"`
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.cloud.compute.v1.PublicAdvertisedPrefix", skipping
+
+// +kcc:observedstate:proto=google.cloud.compute.v1.PublicAdvertisedPrefix
+type PublicAdvertisedPrefixObservedState struct {
+	// [Output Only] Creation timestamp in RFC3339 text format.
+	// +kcc:proto:field=google.cloud.compute.v1.PublicAdvertisedPrefix.creation_timestamp
+	CreationTimestamp *string `json:"creationTimestamp,omitempty"`
+
+	// [Output Only] The unique identifier for the resource type. The server generates this identifier.
+	// +kcc:proto:field=google.cloud.compute.v1.PublicAdvertisedPrefix.id
+	ID *uint64 `json:"id,omitempty"`
+
+	// [Output Only] Type of the resource. Always compute#publicAdvertisedPrefix for public advertised prefixes.
+	// +kcc:proto:field=google.cloud.compute.v1.PublicAdvertisedPrefix.kind
+	Kind *string `json:"kind,omitempty"`
+
+	// [Output Only] Server-defined URL for the resource.
+	// +kcc:proto:field=google.cloud.compute.v1.PublicAdvertisedPrefix.self_link
 	SelfLink *string `json:"selfLink,omitempty"`
 }
 */

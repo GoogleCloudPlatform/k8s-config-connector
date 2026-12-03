@@ -28,6 +28,7 @@ const (
 	APIDomainSuffix                      = ".cnrm.cloud.google.com"
 	SystemNamespace                      = "cnrm-system"
 	ControllerManagerNamePrefix          = "cnrm-controller-manager"
+	SyncerServiceAccountName             = "kcc-syncer"
 	ControllerMaxConcurrentReconciles    = 20
 	ReconcileDeadline                    = 59 * time.Minute
 	TimeToLeaseExpiration                = 40 * time.Minute
@@ -145,6 +146,7 @@ var (
 
 	LastChangedCookieAnnotation = FormatAnnotation("last-changed-cookie")
 
+	ReconcilerAnnotation      = FormatAnnotation("reconciler")
 	AlphaReconcilerAnnotation = "alpha.cnrm.cloud.google.com/reconciler"
 
 	// TODO(kcc-eng): Adjust the timeout back down after b/237398742 is fixed.

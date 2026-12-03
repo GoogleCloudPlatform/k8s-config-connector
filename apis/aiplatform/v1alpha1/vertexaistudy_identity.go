@@ -26,8 +26,9 @@ import (
 )
 
 var (
-	_ identity.IdentityV2 = &VertexAIStudyIdentity{}
-	_ identity.Resource   = &VertexAIStudy{}
+	_ identity.IdentityV2              = &VertexAIStudyIdentity{}
+	_ identity.ServerGeneratedIdentity = &VertexAIStudyIdentity{}
+	_ identity.Resource                = &VertexAIStudy{}
 )
 
 var VertexAIStudyIdentityFormat = gcpurls.Template[VertexAIStudyIdentity]("aiplatform.googleapis.com", "projects/{project}/locations/{location}/studies/{study}")
@@ -39,8 +40,16 @@ type VertexAIStudyIdentity struct {
 	Study    string
 }
 
+func (i *VertexAIStudyIdentity) HasIdentitySpecified() bool {
+	return i.Study != ""
+}
+
 func (i *VertexAIStudyIdentity) String() string {
 	return VertexAIStudyIdentityFormat.ToString(*i)
+}
+
+func (i *VertexAIStudyIdentity) ParentString() string {
+	return "projects/" + i.Project + "/locations/" + i.Location
 }
 
 func (i *VertexAIStudyIdentity) FromExternal(ref string) error {
@@ -60,20 +69,17 @@ func (i *VertexAIStudyIdentity) Host() string {
 	return VertexAIStudyIdentityFormat.Host()
 }
 
-func getIdentityFromVertexAIStudySpec(ctx context.Context, reader client.Reader, obj client.Object) (*VertexAIStudyIdentity, error) {
-	resourceID, err := refs.GetResourceID(obj)
-	if err != nil {
-		return nil, fmt.Errorf("cannot resolve resource ID")
-	}
+func getIdentityFromVertexAIStudySpec(ctx context.Context, reader client.Reader, obj *VertexAIStudy) (*VertexAIStudyIdentity, error) {
+	resourceID := common.ValueOf(obj.Spec.ResourceID)
 
 	location, err := refs.GetLocation(obj)
 	if err != nil {
-		return nil, fmt.Errorf("cannot resolve location")
+		return nil, fmt.Errorf("cannot resolve location: %w", err)
 	}
 
 	projectID, err := refs.ResolveProjectID(ctx, reader, obj)
 	if err != nil {
-		return nil, fmt.Errorf("cannot resolve project")
+		return nil, fmt.Errorf("cannot resolve project: %w", err)
 	}
 
 	identity := &VertexAIStudyIdentity{
@@ -96,6 +102,10 @@ func (obj *VertexAIStudy) GetIdentity(ctx context.Context, reader client.Reader)
 		statusIdentity := &VertexAIStudyIdentity{}
 		if err := statusIdentity.FromExternal(externalRef); err != nil {
 			return nil, err
+		}
+
+		if specIdentity.Study == "" {
+			specIdentity.Study = statusIdentity.Study
 		}
 
 		if statusIdentity.String() != specIdentity.String() {

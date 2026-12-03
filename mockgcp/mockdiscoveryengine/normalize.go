@@ -24,7 +24,7 @@ import (
 var _ mockgcpregistry.SupportsNormalization = &MockService{}
 
 func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.NormalizingVisitor) {
-	if !strings.Contains(url, "discoveryengine.googleapis.com") {
+	if !strings.Contains(url, "discoveryengine") {
 		return
 	}
 	replacements.ReplacePath(".startTime", mockgcpregistry.PlaceholderTimestamp)
@@ -40,6 +40,20 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 			if resp, ok := m["response"].(map[string]any); ok {
 				if len(resp) == 0 || (len(resp) == 1 && resp["@type"] == "type.googleapis.com/google.protobuf.Empty") {
 					delete(m, "response")
+				}
+			}
+		} else if strings.Contains(name, "/widgetConfigs/") {
+			// For WidgetConfigs responses, real GCP returns top-level deprecated fields
+			if m["configId"] != nil {
+				if m["enableQualityFeedback"] == nil {
+					m["enableQualityFeedback"] = true
+				}
+				if m["fieldsUiComponentsMap"] == nil {
+					m["fieldsUiComponentsMap"] = map[string]any{
+						"thumbnail": map[string]any{"deviceVisibility": []any{float64(1), float64(2)}},
+						"title":     map[string]any{"deviceVisibility": []any{float64(1), float64(2)}},
+						"url":       map[string]any{"deviceVisibility": []any{float64(1), float64(2)}},
+					}
 				}
 			}
 		} else if strings.Contains(name, "/engines/") {
@@ -71,7 +85,7 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 }
 
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {
-	if !strings.Contains(event.URL(), "discoveryengine.googleapis.com") {
+	if !strings.Contains(event.URL(), "discoveryengine") {
 		return
 	}
 

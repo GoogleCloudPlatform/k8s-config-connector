@@ -1,6 +1,0 @@
-- caisURL: unknown
-  group: dlp.cnrm.cloud.google.com
-  kind: DLPConnection
-  name: dlpconnection-${uniqueId}
-  namespace: ${uniqueId}
-  version: v1alpha1

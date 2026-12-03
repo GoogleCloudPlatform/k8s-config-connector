@@ -40,6 +40,41 @@ ${CONTROLLERBUILDER} generate-types \
     --resource BigLakeCatalog:Catalog \
     --resource BigLakeDatabase:Database
 
+${CONTROLLERBUILDER} generate-types \
+    --service google.cloud.biglake.v1 \
+    --api-version "bigquerybiglake.cnrm.cloud.google.com/v1alpha1" \
+    --include-skipped-output \
+    --resource BigLakeIcebergCatalog:IcebergCatalog \
+    --resource BigLakeIcebergNamespace:IcebergNamespace \
+    --prepopulate-resource
+
+${CONTROLLERBUILDER} generate-identity \
+    --service google.cloud.biglake.v1 \
+    --api-version "bigquerybiglake.cnrm.cloud.google.com/v1alpha1" \
+    --resource BigLakeIcebergCatalog:IcebergCatalog \
+    --resource BigLakeIcebergNamespace:IcebergNamespace \
+    --pattern BigLakeIcebergCatalog=projects/{project}/catalogs/{catalog} \
+    --pattern BigLakeIcebergNamespace=projects/{project}/catalogs/{catalog}/namespaces/{namespace}
+
+${CONTROLLERBUILDER} generate-types \
+    --service google.cloud.biglake.hive.v1 \
+    --api-version "bigquerybiglake.cnrm.cloud.google.com/v1alpha1" \
+    --include-skipped-output \
+    --resource BigLakeHiveCatalog:HiveCatalog \
+    --resource BigLakeHiveDatabase:HiveDatabase \
+    --resource BigLakeHiveTable:HiveTable \
+    --prepopulate-resource
+
+${CONTROLLERBUILDER} generate-identity \
+    --service google.cloud.biglake.hive.v1 \
+    --api-version "bigquerybiglake.cnrm.cloud.google.com/v1alpha1" \
+    --resource BigLakeHiveCatalog:HiveCatalog \
+    --resource BigLakeHiveDatabase:HiveDatabase \
+    --resource BigLakeHiveTable:HiveTable \
+    --pattern BigLakeHiveCatalog=projects/{project}/catalogs/{catalog} \
+    --pattern BigLakeHiveDatabase=projects/{project}/catalogs/{catalog}/databases/{database} \
+    --pattern BigLakeHiveTable=projects/{project}/catalogs/{catalog}/databases/{database}/tables/{table}
+
 # --- v1beta1 ---
 
 ${CONTROLLERBUILDER} generate-types \
@@ -49,8 +84,9 @@ ${CONTROLLERBUILDER} generate-types \
 
 ${CONTROLLERBUILDER} generate-mapper \
     --multiversion \
-    --service google.cloud.bigquery.biglake.v1 \
-    --api-version "bigquerybiglake.cnrm.cloud.google.com/v1beta1"
+    --service google.cloud.bigquery.biglake.v1,google.cloud.biglake.v1,google.cloud.biglake.hive.v1 \
+    --api-version "bigquerybiglake.cnrm.cloud.google.com/v1beta1" \
+    --prepopulate-resource
 
 cd ${REPO_ROOT}
 dev/tasks/generate-crds

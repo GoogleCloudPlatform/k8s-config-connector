@@ -20,7 +20,6 @@
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -31,18 +30,14 @@ var DataplexEntryLinkGVK = GroupVersion.WithKind("DataplexEntryLink")
 // +kcc:spec:proto=google.cloud.dataplex.v1.EntryLink
 // +kcc:required-from-proto
 type DataplexEntryLinkSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
-
-	// A reference to the projects/{project}/locations/{location}/entryGroups/{entry_group} this resource belongs to.
-	// +kcc:guess
-	// EntryGroupRef *EntryGroupRef `json:"entryGroupRef,omitempty"`
+	// The DataplexEntryGroup this DataplexEntryLink is created under.
+	// +required
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="parentRef is immutable"
+	ParentRef *EntryGroupRef `json:"parentRef"`
 
 	// The DataplexEntryLink name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
+
 	// Required. Immutable. Relative resource name of the Entry Link Type used to
 	//  create this Entry Link. For example:
 	//
@@ -68,6 +63,26 @@ type DataplexEntryLinkSpec struct {
 	// +kcc:proto:field=google.cloud.dataplex.v1.EntryLink.entry_references
 	// +required
 	EntryReferences []EntryLink_EntryReference `json:"entryReferences,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dataplex.v1.EntryLink.EntryReference
+type EntryLink_EntryReference struct {
+	// Required. Immutable. The referenced Entry, in the format
+	//  `projects/{project_id_or_number}/locations/{location_id}/entryGroups/{entry_group_id}/entries/{entry_id}`.
+	// +kcc:proto:field=google.cloud.dataplex.v1.EntryLink.EntryReference.name
+	// +required
+	EntryRef *DataplexEntryRef `json:"entryRef"`
+
+	// Immutable. The path in the Entry that is referenced in the Entry Link.
+	//  Empty path denotes that the Entry itself is referenced in the Entry
+	//  Link.
+	// +kcc:proto:field=google.cloud.dataplex.v1.EntryLink.EntryReference.path
+	Path *string `json:"path,omitempty"`
+
+	// Required. Immutable. The reference type of the Entry.
+	// +kcc:proto:field=google.cloud.dataplex.v1.EntryLink.EntryReference.type
+	// +required
+	Type *string `json:"type,omitempty"`
 }
 
 // DataplexEntryLinkStatus defines the config connector machine state of DataplexEntryLink

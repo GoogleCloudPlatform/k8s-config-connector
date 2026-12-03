@@ -50,6 +50,7 @@ ${CONTROLLERBUILDER} generate-types \
 ${CONTROLLERBUILDER} generate-identity \
   --service google.cloud.clouddms.v1 \
   --api-version datamigration.cnrm.cloud.google.com/v1alpha1 \
+  --resource DatabaseMigrationConversionWorkspace:ConversionWorkspace \
   --resource DatamigrationConnectionProfile:ConnectionProfile \
   --resource DataMigrationMappingRule:MappingRule
 
@@ -57,7 +58,8 @@ ${CONTROLLERBUILDER} generate-mapper \
   --service google.cloud.clouddms.v1,google.protobuf \
   --api-version datamigration.cnrm.cloud.google.com/v1alpha1 \
   --include-skipped-output \
-  --prepopulate-resource
+  --prepopulate-resource \
+  --skip-proto PrivateConnection,VpcPeeringConfig
 
 
 cd ${REPO_ROOT}

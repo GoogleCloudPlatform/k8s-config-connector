@@ -7,3 +7,99 @@
   1. Used concise static prefixes (`adnetbios` / `maxnetbios`) for fixture test configurations.
   2. Handled server default for `organizational_unit` in `compareActiveDirectory` to prevent unwanted diffs and extra updates during re-reconciliation.
 - **Impact**: All minimal and maximal fixtures successfully verified, recorded against real GCP, and passed re-reconciliation testing.
+
+### [2026-11-26] NetAppStoragePool Types Finalization
+- **Context**: Greenfield Step 1b types finalization and judgement queue triage for `NetAppStoragePool`.
+- **Hierarchy & References**:
+  - `StoragePool` is regional project-parented (`projects/{project}/locations/{location}/storagePools/{storagePool}`), so `ProjectRef` and `Location` were replaced by inlined `*parent.ProjectAndLocationRef`.
+  - Converted `network` to `networkRef` (`*computerefs.ComputeNetworkRef`).
+  - Converted `active_directory` to `activeDirectoryRef` (`*NetAppActiveDirectoryRef`).
+  - Converted `kms_config` to `kmsConfigRef` (`*NetAppKMSConfigRef`).
+- **Fields & Conventions**:
+  - `spec.labels` was removed in accordance with KCC conventions (`metadata.labels` managed by KCC).
+  - Deprecated field `global_access_allowed` was verified omitted from Spec.
+  - `spec.zone` was kept as a plain string parameter specifying the active zone for regional storage pools.
+
+### [2026-11-26] NetAppStoragePool Greenfield Direct Controller
+- **Context**: Implementing direct controller, E2E fixtures, and fuzzer for Greenfield resource `NetAppStoragePool`.
+- **GCP NetApp Volumes API Behaviors**:
+  1. `network`: GCP converts project ID in `projects/<project-id>/global/networks/<name>` to project number `projects/<project-number>/global/networks/<name>` upon creation, and `network` cannot be updated (returns `400: invalid update mask path "network"`). Added normalization logic in `StoragePoolAdapter.Update` to normalize network string when pointing to the same network.
+  2. `zone` & `replicaZone`: These fields are write-only / create-only parameters for regional storage pools and are not returned in GET/LIST responses by the GCP API. Furthermore, including them in `updateMask` causes GCP to fail with `400: invalid update mask path "replica_zone"`. Added normalization in `StoragePoolAdapter.Update` adopting actual state when empty to prevent false update diffs.
+  3. `labels`: Handled via `label.GCPLabels` on creation and `common.CompareGreenfieldSpecAndLabels` on update.
+- **Fixtures & Tests**:
+  - `netappstoragepool-minimal` and `netappstoragepool-maximal` fixtures recorded and verified against real GCP with clean CREATE -> UPDATE -> RE-RECONCILE -> DELETE lifecycles.
+
+### [2026-11-27] NetAppVolume Types Finalization
+- **Context**: Greenfield Step 1b types finalization and judgement queue triage for `NetAppVolume`.
+- **Hierarchy & References**:
+  - `Volume` is regional project-parented (`projects/{project}/locations/{location}/volumes/{volume}`), so `ProjectRef` and `Location` were replaced by inlined `*parent.ProjectAndLocationRef`.
+  - Converted `storagePool` to `storagePoolRef` (`*NetAppStoragePoolRef`).
+  - Converted `backupConfig.backupPolicies` to `backupPolicyRefs` (`[]BackupPolicyRef`) and `backupConfig.backupVault` to `backupVaultRef` (`*BackupVaultRef`).
+  - Converted `blockDevices[].hostGroups` to `hostGroupRefs` (`[]NetAppHostGroupRef`).
+  - Converted `hybridReplicationParameters.replication` to `replicationRef` (`*NetappReplicationRef`).
+  - Created external-only references `NetAppBackupRef` and `NetAppSnapshotRef` for `restoreParameters.sourceBackupRef` and `restoreParameters.sourceSnapshotRef`.
+- **Fields & Conventions**:
+  - `spec.labels` is preserved on `NetAppVolumeSpec` per Greenfield direct conventions.
+  - Moved child structs `BackupConfig` (plus `BackupConfigObservedState`), `BlockDevice` (plus `BlockDeviceObservedState`), `HybridReplicationParameters`, and `RestoreParameters` into `netappvolume_types.go`.
+  - Added custom mapper functions in `pkg/controller/direct/netapp/netappvolume_mapper.go` for `BackupConfig` and `RestoreParameters` to handle irregular pluralization and oneof proto source fields.
+
+### [2026-11-27] NetAppVolume Greenfield Direct Controller
+- **Context**: Implementing direct controller, E2E fixtures, and fuzzer for Greenfield resource `NetAppVolume`.
+- **GCP NetApp Volumes API Behaviors**:
+  1. `storagePool`: GCP NetApp Volumes requires `storagePool` in `CreateVolumeRequest` and `UpdateVolumeRequest` payloads to be the short storage pool ID (`<storagePoolId>`) rather than the fully-qualified resource name (`projects/<project>/locations/<location>/storagePools/<name>`). Supplying the full resource name causes the backend to prepend the parent resource prefix, producing `GetInternalStoragePool failed for "projects/.../locations/.../storagePools/projects/...": Malformed name`. Normalized `StoragePool` to `tokens[len(tokens)-1]` in `VolumeAdapter.Create`, `VolumeAdapter.Update`, and the `normalize` callback in `CompareGreenfieldSpec`. In `VolumeAdapter.Export`, formatted the exported `StoragePoolRef.External` back to the canonical fully-qualified resource URL.
+  2. `Private Service Access (PSA)`: GCP Cloud NetApp Volumes requires VPC peering with service `netapp.servicenetworking.goog` on the consumer network (e.g. `gcloud services vpc-peerings connect --service=netapp.servicenetworking.goog`).
+  3. `Fuzzer FilterStatus for Volume_CloneDetails`: The Go client protobuf struct `pb.Volume_CloneDetails` includes `SplitState` (added in newer SDK releases), which is not part of the pinned KRM `Volume_CloneDetailsObservedState`. Configured `f.FilterStatus` in `netappvolume_fuzzer.generated.go` to zero out `SplitState` during fuzz round-trips.
+- **Fixtures & Tests**:
+  - `netappvolume-minimal` and `netappvolume-maximal` recorded against real GCP. Both fixtures passed all 7 automated checks (V1 through V7) in `_http_report.md` with complete and clean CREATE -> UPDATE -> RE-RECONCILE -> DELETE lifecycles.
+
+### [2026-11-29] NetappReplication Types Finalization
+- **Context**: Greenfield Step 1b types finalization and judgement queue triage for `NetappReplication`.
+- **Hierarchy & Parent**:
+  - `NetappReplication` is a child resource under `NetAppVolume` (`projects/{project}/locations/{location}/volumes/{volume}/replications/{replication}`).
+  - Modeled parent as required immutable `spec.parentRef` (`*NetAppVolumeRef`), removing `ProjectRef` and `Location`.
+  - Identity implements `IdentityV2` using `spec.parentRef` and `ResourceID`.
+- **References & Nested Structs**:
+  - Moved `DestinationVolumeParameters` into `netappreplication_types.go` and converted `storagePool` to `storagePoolRef` (`*NetAppStoragePoolRef`).
+  - Marked `destinationVolumeParameters.volumeID` as `not-applicable` (desired destination volume resource ID to be created, not an existing resource reference).
+  - Preserved `spec.labels` on `NetappReplicationSpec` per Greenfield direct conventions.
+- **Controller & Fuzzer**:
+  - Regenerated controller and fuzzer in lockstep using `dev/tools/controllerbuilder` (`generate-controller` and `generate-fuzzer`), adding `common.NormalizeGreenfieldReferences` and updating labels in fuzzer. Fuzzer tests pass cleanly.
+
+### [2026-11-29] NetappQuotaRule Greenfield Direct Controller
+- **Context**: Implementing direct controller, E2E fixtures, and fuzzer for Greenfield resource `NetappQuotaRule`.
+- **GCP NetApp Volumes API Behaviors**:
+  1. `parentRef`: Child of `NetAppVolume` (`projects/{project}/locations/{location}/volumes/{volume}`).
+  2. `types & targets`: Supports `DEFAULT_USER_QUOTA` and `DEFAULT_GROUP_QUOTA` (no target needed), as well as `INDIVIDUAL_USER_QUOTA` and `INDIVIDUAL_GROUP_QUOTA` with `target` as UID or GID.
+  3. `updateMask`: Updates correctly propagate `diskLimitMib`, `description`, and `labels` via updateMask.
+  4. `Export`: Populated `obj.Spec.ParentRef = &krm.NetAppVolumeRef{External: a.id.ParentString()}` and `obj.Spec.ResourceID = direct.LazyPtr(a.id.QuotaRule)` in `QuotaRuleAdapter.Export`.
+- **Fixtures & Tests**:
+  - `netappquotarule-minimal` and `netappquotarule-maximal` recorded against real GCP. Both fixtures passed all 7 automated checks (V1 through V7) in `_http_report.md` with complete and clean CREATE -> UPDATE -> RE-RECONCILE -> DELETE lifecycles.
+  - Updated `alpha-missingfields.txt` as all spec fields (`description`, `diskLimitMIB`, `labels`, `parentRef`, `target`, `type`) are covered.
+
+### [2026-11-29] NetappQuotaRule Greenfield MockGCP and Alignment
+- **Context**: Implementing Phase 3 (MockGCP and Alignment) for Greenfield resource `NetappQuotaRule`.
+- **Mock Service Implementation**:
+  - Implemented `GetQuotaRule`, `ListQuotaRules`, `CreateQuotaRule`, `UpdateQuotaRule`, and `DeleteQuotaRule` in `mockgcp/mocknetapp/quotarule.go` implementing `pb.NetAppServer`.
+  - Added parent volume validation in `CreateQuotaRule` ensuring the parent volume exists before creating the quota rule.
+  - Handled defaults (`State = READY`, `StateDetails = "Available for use"`) on both mutation (`CreateQuotaRule`, `UpdateQuotaRule`) and retrieval (`GetQuotaRule`, `ListQuotaRules`) paths.
+  - Field updates handled through `fields.UpdateByFieldMask`.
+  - Supported asynchronous long-running operations (LROs) for create, update, and delete verbs.
+- **Harness & Fixtures**:
+  - Registered `NetappQuotaRule` in `config/tests/samples/create/harness.go` under mock-supported GroupKinds.
+  - Generated and verified `_http_mock.log` for both minimal (`netappquotarule-minimal`) and maximal (`netappquotarule-maximal`) fixtures.
+  - Verified `TestGoldenLogAlignment` and `./dev/ci/presubmits/tests-e2e-fixtures-suite netapp` pass with 0 discrepancies and all 15 tests green.
+
+### [2026-11-29] NetappReplication Greenfield Direct Controller
+- **Context**: Implementing direct controller, E2E fixtures, and fuzzer for Greenfield resource `NetappReplication`.
+- **GCP NetApp Volumes API Behaviors & Discoveries**:
+  1. `Supported Region Pairs & Service Levels`: GCP NetApp Volumes cross-region volume replication requires specific supported region pairs (e.g., `us-central1` and `us-east4`). Used `us-central1` (source) and `us-east4` (destination) with `serviceLevel: STANDARD`.
+  2. `Create Lifecycle & READY State`: The `CreateReplication` LRO may complete before the replication finishes the initial setup and reaches `READY` (initial state is `CREATING` / `PREPARING`). Added polling in `ReplicationAdapter.Create` until `created.GetState() == netapppb.Replication_READY` before marking the resource ready.
+  3. `Delete Lifecycle Requirements`:
+     - If deleted while in `PREPARING` or before `READY`, GCP returns `400: Replication in preparing state. Please wait until replication is in 'READY' STATE and try again later.` The controller waits until `state` is `READY` before proceeding with deletion.
+     - A replication cannot be deleted while in `MIRRORED` state; GCP requires stopping it first (`Cannot delete this replication in current state. Please STOP the replication before deleting`). The controller invokes `StopReplication(Force: true)` and waits until `mirrorState` is `STOPPED`.
+     - Deleting a replication in GCP breaks the relationship but leaves the destination volume behind in the destination storage pool. The controller automatically cleans up the destination volume created by the replication (`DeleteVolume(Force: true)`), allowing the destination storage pool to be deleted cleanly without hitting `Error deleting pool - Pool still contains volumes`.
+  4. `Source Volume Deletion`: Volume replication creates internal replication snapshots on the source volume. Set `Force: true` in `DeleteVolumeRequest` in `netappvolume_controller.go` so volumes that participated in replication can be deleted cleanly without being blocked by nested replication snapshots.
+- **Fixtures & Tests**:
+  - `netappreplication-minimal` and `netappreplication-maximal` fixtures recorded against real GCP (`RECORD_AUDIT_PROBE=1`).
+  - Both fixtures passed all 7 automated checks (V1 through V7) in `_http_report.md` with complete and clean CREATE -> UPDATE -> DELETE lifecycles.
+

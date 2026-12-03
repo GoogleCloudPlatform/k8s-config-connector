@@ -78,6 +78,38 @@ spec:
                 description: The state of enablement for the module at the given level
                   of the hierarchy.
                 type: string
+              folderRef:
+                description: The folder that this resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The 'name' field of a folder, when not managed by
+                      Config Connector. This field must be set when 'name' field is
+                      not set.
+                    type: string
+                  name:
+                    description: The 'name' field of a 'Folder' resource. This field
+                      must be set when 'external' field is not set.
+                    type: string
+                  namespace:
+                    description: The 'namespace' field of a 'Folder' resource. If
+                      unset, the namespace is defaulted to the namespace of the referencer
+                      resource.
+                    type: string
+                type: object
               organizationRef:
                 description: The organization that this resource belongs to.
                 properties:
@@ -88,6 +120,38 @@ spec:
                 required:
                 - external
                 type: object
+              projectRef:
+                description: The project that this resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
               resourceID:
                 description: The SecuritycenterEventThreatDetectionCustomModule name.
                   If not given, the metadata.name will be used.
@@ -95,9 +159,12 @@ spec:
               type:
                 description: Type for the module. e.g. CONFIGURABLE_BAD_IP.
                 type: string
-            required:
-            - organizationRef
             type: object
+            x-kubernetes-validations:
+            - message: Exactly one of projectRef, folderRef, or organizationRef must
+                be specified.
+              rule: '(has(self.projectRef) ? 1 : 0) + (has(self.folderRef) ? 1 : 0)
+                + (has(self.organizationRef) ? 1 : 0) == 1'
           status:
             description: SecuritycenterEventThreatDetectionCustomModuleStatus defines
               the config connector machine state of SecuritycenterEventThreatDetectionCustomModule

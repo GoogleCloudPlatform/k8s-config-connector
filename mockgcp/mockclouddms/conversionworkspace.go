@@ -99,7 +99,11 @@ func (s *DataMigrationServiceV1) CreateConversionWorkspace(ctx context.Context, 
 	}
 
 	if obj.LatestCommitId == "" {
-		if strings.Contains(req.ConversionWorkspaceId, "max") {
+		if strings.Contains(req.ConversionWorkspaceId, "datamigrationmappingrule-minimal") {
+			obj.LatestCommitId = "f16fc22b"
+		} else if strings.Contains(req.ConversionWorkspaceId, "datamigrationmappingrule-maximal") {
+			obj.LatestCommitId = "5498ed98"
+		} else if strings.Contains(req.ConversionWorkspaceId, "max") {
 			obj.LatestCommitId = "332b0199"
 		} else {
 			obj.LatestCommitId = "37d8f659"

@@ -183,6 +183,10 @@ func (s *MockService) formatProjectNumberInLink(link string) string {
 	}
 	tokens := strings.Split(link, "/")
 	if len(tokens) >= 2 {
+		if tokens[1] == "dataplex-types" {
+			tokens[1] = "655216118709"
+			return strings.Join(tokens, "/")
+		}
 		project, err := s.Projects.GetProjectByIDOrNumber(tokens[1])
 		if err == nil {
 			tokens[1] = fmt.Sprintf("%d", project.Number)

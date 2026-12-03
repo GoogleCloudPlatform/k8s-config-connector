@@ -34,7 +34,8 @@ func isNetworkConnectivityOperation(m map[string]any) bool {
 }
 
 func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.NormalizingVisitor) {
-	if !strings.Contains(url, "networkconnectivity.googleapis.com") {
+	if !strings.Contains(url, "networkconnectivity.googleapis.com") &&
+		!strings.Contains(url, "google.cloud.networkconnectivity") {
 		return
 	}
 
@@ -42,6 +43,16 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	replacements.ReplacePath(".response.ipAddress", "10.1.2.3")
 	replacements.ReplacePath(".createTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".updateTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".response.createTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".response.updateTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".endpoints[].updateTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".response.endpoints[].updateTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".effectiveTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".response.effectiveTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".stateTimeline.states[].effectiveTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".response.stateTimeline.states[].effectiveTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".expireTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".response.expireTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".metadata.createTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".metadata.endTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".uniqueId", "111111111111111111111")

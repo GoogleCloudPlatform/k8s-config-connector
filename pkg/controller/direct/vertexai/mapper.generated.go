@@ -195,46 +195,6 @@ func ExampleStoreConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmverte
 	out.VertexEmbeddingModel = direct.ValueOf(in.VertexEmbeddingModel)
 	return out
 }
-func FeatureGroup_BigQuery_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.FeatureGroup_BigQuery) *krmvertexaiv1alpha1.FeatureGroup_BigQuery {
-	if in == nil {
-		return nil
-	}
-	out := &krmvertexaiv1alpha1.FeatureGroup_BigQuery{}
-	out.BigQuerySource = BigQuerySource_v1alpha1_FromProto(mapCtx, in.GetBigQuerySource())
-	out.EntityIDColumns = in.EntityIdColumns
-	out.StaticDataSource = direct.LazyPtr(in.GetStaticDataSource())
-	out.TimeSeries = FeatureGroup_BigQuery_TimeSeries_v1alpha1_FromProto(mapCtx, in.GetTimeSeries())
-	out.Dense = direct.LazyPtr(in.GetDense())
-	return out
-}
-func FeatureGroup_BigQuery_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvertexaiv1alpha1.FeatureGroup_BigQuery) *pb.FeatureGroup_BigQuery {
-	if in == nil {
-		return nil
-	}
-	out := &pb.FeatureGroup_BigQuery{}
-	out.BigQuerySource = BigQuerySource_v1alpha1_ToProto(mapCtx, in.BigQuerySource)
-	out.EntityIdColumns = in.EntityIDColumns
-	out.StaticDataSource = direct.ValueOf(in.StaticDataSource)
-	out.TimeSeries = FeatureGroup_BigQuery_TimeSeries_v1alpha1_ToProto(mapCtx, in.TimeSeries)
-	out.Dense = direct.ValueOf(in.Dense)
-	return out
-}
-func FeatureGroup_BigQuery_TimeSeries_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.FeatureGroup_BigQuery_TimeSeries) *krmvertexaiv1alpha1.FeatureGroup_BigQuery_TimeSeries {
-	if in == nil {
-		return nil
-	}
-	out := &krmvertexaiv1alpha1.FeatureGroup_BigQuery_TimeSeries{}
-	out.TimestampColumn = direct.LazyPtr(in.GetTimestampColumn())
-	return out
-}
-func FeatureGroup_BigQuery_TimeSeries_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvertexaiv1alpha1.FeatureGroup_BigQuery_TimeSeries) *pb.FeatureGroup_BigQuery_TimeSeries {
-	if in == nil {
-		return nil
-	}
-	out := &pb.FeatureGroup_BigQuery_TimeSeries{}
-	out.TimestampColumn = direct.ValueOf(in.TimestampColumn)
-	return out
-}
 func FeaturestoreMonitoringConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.FeaturestoreMonitoringConfig) *krmvertexaiv1alpha1.FeaturestoreMonitoringConfig {
 	if in == nil {
 		return nil
@@ -806,58 +766,6 @@ func VertexAIExampleStoreSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *kr
 	out.DisplayName = VertexAIExampleStoreSpec_DisplayName_ToProto(mapCtx, in.DisplayName)
 	out.Description = direct.ValueOf(in.Description)
 	out.ExampleStoreConfig = ExampleStoreConfig_v1alpha1_ToProto(mapCtx, in.ExampleStoreConfig)
-	return out
-}
-func VertexAIFeatureGroupObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.FeatureGroup) *krmvertexaiv1alpha1.VertexAIFeatureGroupObservedState {
-	if in == nil {
-		return nil
-	}
-	out := &krmvertexaiv1alpha1.VertexAIFeatureGroupObservedState{}
-	// MISSING: Name
-	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
-	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
-	// MISSING: Etag
-	out.ServiceAccountEmail = direct.LazyPtr(in.GetServiceAccountEmail())
-	return out
-}
-func VertexAIFeatureGroupObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvertexaiv1alpha1.VertexAIFeatureGroupObservedState) *pb.FeatureGroup {
-	if in == nil {
-		return nil
-	}
-	out := &pb.FeatureGroup{}
-	// MISSING: Name
-	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
-	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
-	// MISSING: Etag
-	out.ServiceAccountEmail = direct.ValueOf(in.ServiceAccountEmail)
-	return out
-}
-func VertexAIFeatureGroupSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.FeatureGroup) *krmvertexaiv1alpha1.VertexAIFeatureGroupSpec {
-	if in == nil {
-		return nil
-	}
-	out := &krmvertexaiv1alpha1.VertexAIFeatureGroupSpec{}
-	out.BigQuery = FeatureGroup_BigQuery_v1alpha1_FromProto(mapCtx, in.GetBigQuery())
-	// MISSING: Name
-	// MISSING: Etag
-	out.Labels = in.Labels
-	out.Description = direct.LazyPtr(in.GetDescription())
-	out.ServiceAgentType = direct.Enum_FromProto(mapCtx, in.GetServiceAgentType())
-	return out
-}
-func VertexAIFeatureGroupSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvertexaiv1alpha1.VertexAIFeatureGroupSpec) *pb.FeatureGroup {
-	if in == nil {
-		return nil
-	}
-	out := &pb.FeatureGroup{}
-	if oneof := FeatureGroup_BigQuery_v1alpha1_ToProto(mapCtx, in.BigQuery); oneof != nil {
-		out.Source = &pb.FeatureGroup_BigQuery_{BigQuery: oneof}
-	}
-	// MISSING: Name
-	// MISSING: Etag
-	out.Labels = in.Labels
-	out.Description = direct.ValueOf(in.Description)
-	out.ServiceAgentType = direct.Enum_ToProto[pb.FeatureGroup_ServiceAgentType](mapCtx, in.ServiceAgentType)
 	return out
 }
 

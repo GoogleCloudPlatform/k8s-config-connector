@@ -112,6 +112,38 @@
   - `FOCUS=CCInsightsQAScorecardRevision go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers` passes 200-seed round-trip.
   - Both `ccinsightsqascorecardrevision-minimal` and `ccinsightsqascorecardrevision-maximal` passed all 7/7 automated validation checks in `unified_test.go` (`hack/record-gcp`) against real GCP (`cnrm-barni-4`) with genuine `_http.log` and `_audit_probe.log` recorded.
 
+### [2026-11-29] CCInsightsQaQuestion Greenfield Types Judgement Triage (Step 1b)
+- **Context**: Triaging `apis/contactcenterinsights/judgement_queue.yaml` entries and finalizing direct KRM types, identity, and controller/fuzzer for `CCInsightsQaQuestion` (`google.cloud.contactcenterinsights.v1.QaQuestion`).
+- **Parent & Identity Resolution**:
+  - `CCInsightsQaQuestion` is a child resource under `qaScorecards/{qa_scorecard}/revisions/{revision}` with pattern `projects/{project}/locations/{location}/qaScorecards/{qa_scorecard}/revisions/{revision}/qaQuestions/{qa_question}`.
+  - Replaced `projectRef` and `location` with `spec.parentRef *CCInsightsQAScorecardRevisionRef`, marked `// +required` and immutable via `+kubebuilder:validation:XValidation:rule="self == oldSelf"`.
+  - Re-generated identity via `generate-identity`, which resolves `ParentRef` and builds identity from the parent's external reference and `resourceID`.
+- **Queue Triage & Verification**:
+  - Resolved all 4 `judgement_queue.yaml` entries (`untriaged-bulk-generation`, `identity-root-unknown`, `parent-ref-not-modelled`, `location-or-parent-ref`).
+  - Regenerated controller (`generate-controller`) and fuzzer (`generate-fuzzer`) in lockstep against finalized types.
+  - Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via golden recording (`.spec.location` and `.spec.projectRef` removed, `.spec.parentRef` added).
+  - Verified zero diff on `generate.sh`, fuzz testing passes (`TestFocusedMappers/CCInsightsQaQuestion`), and all test suites pass.
+
+### [2026-11-30] CCInsightsQaQuestion Direct Controller, Fuzzer, and E2E Fixtures (Step 2)
+- **Context**: Implementing Greenfield direct controller logic, round-trip fuzzer, and recording/verifying E2E fixtures for `CCInsightsQaQuestion` (`google.cloud.contactcenterinsights.v1.QaQuestion`).
+- **Findings & GCP API Behaviors**:
+  1. **Server-Generated ID**: Real GCP ignores client-provided `qa_question_id` query parameters on `CreateQaQuestion` and unconditionally assigns an internal 64-bit integer ID (`projects/{project}/locations/{location}/qaScorecards/{scorecard}/revisions/{revision}/qaQuestions/{numericId}`).
+     - Documented `ResourceID` comment as `server-generated` in `ccinsightsqaquestion_types.go`, prompting `generate-identity` to generate `identity.ServerGeneratedIdentity`.
+     - Implemented `kcc-direct-service-generated-id` rules in `ccinsightsqaquestion_controller.go`: guard `Find()` with `!a.id.HasIdentitySpecified()`, populate `status.ExternalRef` with the server-assigned ID using the spec's project ID, and guard `Delete()`.
+  2. **AnswerChoices Validation Rules in Real GCP**:
+     - At least two answer choices are required.
+     - `score` must be specified on all non-NA answer choices.
+     - All non-NA answer choices within a question must share the same value type (`boolValue`, `strValue`, or `numValue`).
+     - On NA answer choices (`naValue: true`), GCP discards any provided `score`, returning it unset. To prevent re-reconciliation drift, omit `score` on `naValue` choices.
+  3. **Tags**: Tags must be standard names (e.g. `"BUSINESS"`, `"COMPLIANCE"`, `"CUSTOMER"`) or fully-qualified resource names (`projects/.../qaQuestionTags/...`).
+  4. **AnswerChoice Oneof Mapping & Fuzzing**: Custom `QaQuestion_AnswerChoice_FromProto` and `QaQuestion_AnswerChoice_ToProto` in `ccinsightsqaquestion_mapper.go` handle the protobuf `value` oneof variants without losing zero values (`boolValue: false`), enabling all oneof fields to be fuzzed in `ccinsightsqaquestion_fuzzer.generated.go`.
+  5. **Normalizers**: Added normalization for numeric `scorecardRevisionId` and `qaQuestionId` in `tests/e2e/normalize.go`, `mockgcp/mockcontactcenterinsights/normalize.go`, and `pkg/cais/caistesting/testing.go`. Stripped `.questionType` in `tests/e2e/normalize.go` as it is returned by real GCP but not present in the pinned proto.
+- **Verification**:
+  - `FOCUS=CCInsightsQaQuestion go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers -count=1` PASSED.
+  - Minimal and maximal E2E fixtures passed against real GCP with all 7/7 automated validation checks satisfied.
+
+
+
 
 
 

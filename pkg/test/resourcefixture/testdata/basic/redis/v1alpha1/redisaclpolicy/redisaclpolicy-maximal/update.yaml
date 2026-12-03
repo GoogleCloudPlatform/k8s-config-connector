@@ -1,0 +1,13 @@
+apiVersion: redis.cnrm.cloud.google.com/v1alpha1
+kind: RedisACLPolicy
+metadata:
+  name: redisaclpolicy-${uniqueId}
+spec:
+  projectRef:
+    external: projects/${projectId}
+  location: us-central1
+  rules:
+    - username: user1
+      rule: "on +@all"
+    - username: user2
+      rule: "on ~* +@read +@write"

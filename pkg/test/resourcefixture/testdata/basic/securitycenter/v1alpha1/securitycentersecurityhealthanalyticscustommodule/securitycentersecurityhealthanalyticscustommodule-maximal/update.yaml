@@ -1,0 +1,24 @@
+apiVersion: securitycenter.cnrm.cloud.google.com/v1alpha1
+kind: SecuritycenterSecurityHealthAnalyticsCustomModule
+metadata:
+  name: scsha-max-${uniqueId}
+spec:
+  projectRef:
+    external: projects/${projectId}
+  displayName: "shacmmax${uniqueId}"
+  enablementState: DISABLED
+  customConfig:
+    predicate:
+      expression: "has(resource.storageClass)"
+    description: "Updated custom module description"
+    recommendation: "Updated recommendation steps"
+    severity: CRITICAL
+    resourceSelector:
+      resourceTypes:
+        - storage.googleapis.com/Bucket
+    customOutput:
+      properties:
+        - name: "bucket_name"
+          valueExpression:
+            expression: "resource.name"
+            title: "Updated Bucket Name"

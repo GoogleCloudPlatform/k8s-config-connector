@@ -184,15 +184,22 @@ spec:
                               description: (Optional) A list of identities that are
                                 allowed access through this EgressPolicy. Should be
                                 in the format of email address. The email address
-                                should represent individual user or service account
-                                only.
+                                should represent an individual user, service account,
+                                or Google group.
                               items:
                                 oneOf:
                                 - required:
                                   - serviceAccountRef
                                 - required:
+                                  - group
+                                - required:
                                   - user
                                 properties:
+                                  group:
+                                    description: A Google group identity, in the format
+                                      of a Google Groups email address without the
+                                      "group:" prefix (for example, "eng@example.com").
+                                    type: string
                                   serviceAccountRef:
                                     description: A reference to an IAMServiceAccount
                                       resource.
@@ -333,6 +340,12 @@ spec:
                                 type: object
                               type: array
                           type: object
+                        title:
+                          description: Optional. Human-readable title for the egress
+                            rule. The title must be unique within the perimeter and
+                            cannot exceed 100 characters.
+                          maxLength: 100
+                          type: string
                       type: object
                     type: array
                   ingressPolicies:
@@ -350,15 +363,22 @@ spec:
                               description: (Optional) A list of identities that are
                                 allowed access through this ingress policy. Should
                                 be in the format of email address. The email address
-                                should represent individual user or service account
-                                only.
+                                should represent an individual user, service account,
+                                or Google group.
                               items:
                                 oneOf:
                                 - required:
                                   - serviceAccountRef
                                 - required:
+                                  - group
+                                - required:
                                   - user
                                 properties:
+                                  group:
+                                    description: A Google group identity, in the format
+                                      of a Google Groups email address without the
+                                      "group:" prefix (for example, "eng@example.com").
+                                    type: string
                                   serviceAccountRef:
                                     description: A reference to an IAMServiceAccount
                                       resource.
@@ -571,6 +591,12 @@ spec:
                                 type: object
                               type: array
                           type: object
+                        title:
+                          description: Optional. Human-readable title for the ingress
+                            rule. The title must be unique within the perimeter and
+                            cannot exceed 100 characters.
+                          maxLength: 100
+                          type: string
                       type: object
                     type: array
                   resources:
@@ -696,15 +722,22 @@ spec:
                               description: (Optional) A list of identities that are
                                 allowed access through this EgressPolicy. Should be
                                 in the format of email address. The email address
-                                should represent individual user or service account
-                                only.
+                                should represent an individual user, service account,
+                                or Google group.
                               items:
                                 oneOf:
                                 - required:
                                   - serviceAccountRef
                                 - required:
+                                  - group
+                                - required:
                                   - user
                                 properties:
+                                  group:
+                                    description: A Google group identity, in the format
+                                      of a Google Groups email address without the
+                                      "group:" prefix (for example, "eng@example.com").
+                                    type: string
                                   serviceAccountRef:
                                     description: A reference to an IAMServiceAccount
                                       resource.
@@ -845,6 +878,12 @@ spec:
                                 type: object
                               type: array
                           type: object
+                        title:
+                          description: Optional. Human-readable title for the egress
+                            rule. The title must be unique within the perimeter and
+                            cannot exceed 100 characters.
+                          maxLength: 100
+                          type: string
                       type: object
                     type: array
                   ingressPolicies:
@@ -862,15 +901,22 @@ spec:
                               description: (Optional) A list of identities that are
                                 allowed access through this ingress policy. Should
                                 be in the format of email address. The email address
-                                should represent individual user or service account
-                                only.
+                                should represent an individual user, service account,
+                                or Google group.
                               items:
                                 oneOf:
                                 - required:
                                   - serviceAccountRef
                                 - required:
+                                  - group
+                                - required:
                                   - user
                                 properties:
+                                  group:
+                                    description: A Google group identity, in the format
+                                      of a Google Groups email address without the
+                                      "group:" prefix (for example, "eng@example.com").
+                                    type: string
                                   serviceAccountRef:
                                     description: A reference to an IAMServiceAccount
                                       resource.
@@ -1083,6 +1129,12 @@ spec:
                                 type: object
                               type: array
                           type: object
+                        title:
+                          description: Optional. Human-readable title for the ingress
+                            rule. The title must be unique within the perimeter and
+                            cannot exceed 100 characters.
+                          maxLength: 100
+                          type: string
                       type: object
                     type: array
                   resources:

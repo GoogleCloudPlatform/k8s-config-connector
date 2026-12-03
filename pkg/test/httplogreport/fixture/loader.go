@@ -276,11 +276,23 @@ func (d *Data) IsNonDeletable() bool {
 	}
 	switch d.PrimaryCreate.Kind {
 	case "IAMPolicy", "IAMPartialPolicy", "IAMPolicyMember", "IAMAuditConfig",
+		"APIQuotaPreference", "APIQuotaAdjusterSettings",
 		"AppEngineServiceSplitTraffic",
-		"ComputeProjectMetadata", "ComputeSharedVPCHostProject", "Service", "ServiceIdentity",
+		"BigQueryJob", "BinaryAuthorizationPolicy",
+		"CloudBuildBuild", "CloudDeployRelease",
+		"ComputeProjectMetadata", "ComputeSharedVPCHostProject",
+		"DataflowFlexTemplateJob", "DataflowJob",
+		"DiscoveryEngineACLConfig", "DiscoveryEngineUserStore", "DiscoveryEngineLicenseConfig", "DiscoveryEngineWidgetConfig",
+		"FirestoreField",
+		"IAPSettings",
+		"Service", "ServiceIdentity",
 		"KMSAutokeyConfig", "KMSKeyRing", "KMSCryptoKey", "KMSCryptoKeyVersion", "KMSKeyRingImportJob",
 		"FirebaseProject", "FirebaseWebApp", "FirebaseAndroidApp",
-		"LoggingLogBucket", "Project", "Folder":
+		"LoggingLogBucket",
+		"PrivateCACertificate",
+		"Project", "Folder", "ResourceManagerPolicy",
+		"RetailCatalog",
+		"StorageControlFolderIntelligenceConfig":
 		return true
 	}
 	return false

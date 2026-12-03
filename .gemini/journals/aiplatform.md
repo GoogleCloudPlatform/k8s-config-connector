@@ -114,6 +114,19 @@
   During live execution against real GCP (`./hack/record-gcp`), the Vertex AI `CreateModelDeploymentMonitoringJob` API returned `rpc error: code = InvalidArgument desc = Deployed Model ID: deployed-model-1 does not match existing Deployed Models from ModelMonitoringObjectiveConfig`. The API requires deployed models to already exist on the target `VertexAIEndpoint`. Deploying a model to an endpoint requires a trained model artifact or container to be deployed first, which cannot be provisioned purely through basic test fixtures. Golden HTTP logs will be aligned with MockGCP in Phase 3.
 - **Impact**: Greenfield controller, fuzzer, and E2E fixtures implemented and verified with clean unit and fuzzer tests.
 
+### [2026-11-05] Implementing AIPlatformOnlineEvaluator Greenfield Direct Controller, Fuzzer, and E2E Fixtures
+- **Context**: Implementing the direct controller, E2E fixtures, and fuzzer for `AIPlatformOnlineEvaluator` (Issue #14933).
+- **Problem**: 
+  1. `OnlineEvaluator` proto definitions (`online_evaluator.proto`, `online_evaluator_service.proto`, `evaluation_service.proto`) were added in `googleapis-e7513c828b8db536fa12fc5493d541f323aedf90.pb`, but are not exported in the published Go SDK (`cloud.google.com/go/aiplatform@v1.125.0`).
+  2. Compiling proto files into `pkg/controller/direct/aiplatform/pb` caused Go protobuf registry duplicate registration panics (`evaluation_service.proto` already registered by `cloud.google.com/go/aiplatform/apiv1beta1/aiplatformpb`).
+- **Solution**:
+  1. Updated `apis/aiplatform/generate.sh` to pass `--proto-source-path ${REPO_ROOT}/.build/googleapis-e7513c828b8db536fa12fc5493d541f323aedf90.pb` to `generate-mapper`.
+  2. Updated `dev/tools/controllerbuilder/pkg/codegen/mappergenerator.go` to route `v1beta1/online_evaluator` and `v1beta1/evaluation_` proto files to `github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/aiplatform/pb` with import alias `aiplatformdirectpb`.
+  3. Compiled `online_evaluator.proto`, `online_evaluator_service.proto`, and dependent evaluation protos in `pkg/controller/direct/aiplatform/pb` under package `google.cloud.aiplatform.v1beta1.onlineevaluator` to avoid GlobalTypes/GlobalFiles protobuf collisions with GAPIC `apiv1beta1/aiplatformpb`.
+  4. Handwrote `MetricSource` and `Metric` mapping functions in `aiplatformonlineevaluator_mappings.go` to handle `MetricSpec` oneof branches, `PredefinedRubricGenerationSpec`, `AdditionalConfig`, and enum slice conversions.
+  5. Implemented `aiplatformonlineevaluator_controller.go`, generated and qualified `aiplatformonlineevaluator_fuzzer.generated.go` via `TestFocusedMappers`, registered `AIPlatformOnlineEvaluator` in `pkg/controller/resourceconfig/static_config.go`, and created minimal and maximal E2E fixtures under `pkg/test/resourcefixture/testdata/basic/aiplatform/v1alpha1/aiplatformonlineevaluator/`.
+- **Impact**: Provides a fully-compliant, package-isolated Greenfield direct controller, round-trip fuzzer, and E2E test fixtures for `AIPlatformOnlineEvaluator`.
+
 ### [2026-11-06] Triaging Judgement Queue and Finalizing Direct KRM Types and Identity for AIPlatformCachedContent
 - **Context**: Triaging judgement queue and finalizing types/identity for `AIPlatformCachedContent` (Issue #15070).
 - **Problem**: `AIPlatformCachedContent` was generated with separate `ProjectRef` and `Location` fields and open findings in `judgement_queue.yaml`.
@@ -400,4 +413,79 @@
      - Verified 200-seed round-trip fuzzer via `FOCUS=AIPlatformBatchPredictionJob go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers`.
      - Passed `apichecks` (`TestCRDFieldPresenceInTestsForAlpha`, `TestGenerateScripts`, `TestDirectResourceFileNaming`), `resourcefixture` tests, and `make fmt`.
 - **Impact**: AIPlatformBatchPredictionJob direct controller, fuzzer, and real GCP E2E fixtures are fully implemented and verified against real GCP APIs.
+
+### [2026-11-18] Greenfield Step 1a: Prepopulate direct KRM types, identity, and judgement queue for AIPlatformNasJob
+- **Context**: Prepopulating direct KRM types, identity, and `judgement_queue.yaml` for `AIPlatformNasJob` under `aiplatform.cnrm.cloud.google.com/v1alpha1` (Issue #16017).
+- **Implementation & Learnings**:
+  1. **Deterministic Generation**:
+     - Added `--resource AIPlatformNasJob:NasJob` to `generate-types` and `generate-identity` in `apis/aiplatform/generate.sh`.
+     - Proto `google.cloud.aiplatform.v1.NasJob` is GA and follows the URL pattern `projects/{project}/locations/{location}/nasJobs/{nas_job}`.
+     - `CreateNasJobRequest` does not accept a user-specified ID, so `controllerbuilder generate-identity` generated `identity.ServerGeneratedIdentity` for `AIPlatformNasJobIdentity`.
+  2. **Release Bundle Blocklist**:
+     - Added `AIPlatformNasJob` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  3. **Judgement Queue**:
+     - Open entries including `untriaged-bulk-generation` and `identity-server-generated-id` were populated in `apis/aiplatform/judgement_queue.yaml` for Step 1b triage.
+  4. **Golden Exceptions**:
+     - Updated `alpha-missingfields.txt` and `refs_not_representable.txt` for untriaged fields in `AIPlatformNasJob`.
+- **Impact**: Initial KRM scaffolding, IdentityV2, and judgement queue entries are successfully set up and verified with clean compilation and passing tests.
+
+
+
+### [2026-11-18] Greenfield Step 1b: Triaging Judgement Queue and Finalizing Direct KRM Types and Identity for AIPlatformNasJob
+- **Context**: Triaging judgement queue and finalizing direct KRM types, identity, and references for `AIPlatformNasJob` under `aiplatform.cnrm.cloud.google.com/v1alpha1` (Issue #16031).
+- **Implementation & Learnings**:
+  1. **Parent & Location Ref**: Replaced separate `ProjectRef` and `Location` fields on `AIPlatformNasJobSpec` with inlined `*parent.ProjectAndLocationRef`.
+  2. **References Modelled**:
+     - `SearchTrialJobSpec` and `TrainTrialJobSpec` inside `NasJobSpec` updated to use `CustomJobSpecWithRequired`, enabling typed references for `PersistentResourceRef`, `ServiceAccountRef`, `NetworkRef`, `ModelRefs`, `TensorboardRef`, `ExperimentRef`, `ExperimentRunRef`, and `PSCInterfaceConfig`.
+     - `ResumeNasJobRef` in `NasJobSpec` converted from `ResumeNasJobID *string` to `*AIPlatformNasJobRef`.
+  3. **Documentation URL**: Verified REST resource documentation URL `https://cloud.google.com/vertex-ai/docs/reference/rest/v1/projects.locations.nasJobs` and removed guess marker comment.
+  4. **Judgement Queue**: Triaged all 71 entries for `AIPlatformNasJob` in `apis/aiplatform/judgement_queue.yaml` (editing parentRef, docs link, CustomJobSpecWithRequired fields, ResumeNasJobRef; accepting server-generated identity, deprecated fields, and non-representable strings).
+  5. **Verification**: Ran `generate.sh`, `go test -v ./apis/aiplatform/...`, `go test -v ./pkg/cli/powertools/cais/...`, and `dev/tasks/diff-crds`. All tests passed cleanly.
+  6. **Top-Level Labels**: Removed top-level `Labels map[string]string` from `AIPlatformNasJobSpec` so resource labels are managed via KRM `metadata.labels`, avoiding dual reconciliation and satisfying `TestVerifyLabelsTestCasesExist`.
+
+### [2026-11-18] Greenfield Step 2: Implementing Direct Controller, Fuzzer, and E2E Fixtures for AIPlatformNasJob
+- **Context**: Implementing Greenfield Step 2 direct controller, fuzzer, and real GCP E2E fixtures for `AIPlatformNasJob` under `aiplatform.cnrm.cloud.google.com/v1alpha1` (Issue #16043).
+- **Implementation & Learnings**:
+  1. **Deterministic Controller & Fuzzer Generation**:
+     - Ran `controllerbuilder generate-controller` and `generate-fuzzer` with `--prepopulate-resource` for `AIPlatformNasJob:NasJob`.
+     - Generated `pkg/controller/direct/aiplatform/aiplatformnasjob_controller.go` and `pkg/controller/direct/aiplatform/aiplatformnasjob_fuzzer.generated.go`.
+     - Static configuration updated in `pkg/controller/resourceconfig/static_config.go` via `dev/tasks/generate_static_config.py`.
+  2. **Job Deletion Cancellation Requirement**:
+     - In GCP Vertex AI, `NasJob` cannot be deleted if it is in an active/non-terminal state (e.g. `JOB_STATE_PENDING` or `JOB_STATE_RUNNING`), returning `FAILED_PRECONDITION: The Job ... is in state "PENDING", and cannot be deleted. Please cancel it or wait for its completion before trying deleting it again.`
+     - Updated `NasJobAdapter.Delete` to inspect the job state via `GetNasJob`. If non-terminal, it initiates `CancelNasJob` and requeues until the job transitions to a terminal state (`JOB_STATE_SUCCEEDED`, `JOB_STATE_FAILED`, or `JOB_STATE_CANCELLED`), matching the pattern used in `HyperparameterTuningJob`, `BatchPredictionJob`, and `CustomJob`.
+  3. **E2E Fixtures & Real GCP Verification**:
+     - Created `aiplatformnasjob-minimal` and `aiplatformnasjob-maximal` under `pkg/test/resourcefixture/testdata/basic/aiplatform/v1alpha1/aiplatformnasjob/`.
+     - The minimal fixture specifies `searchSpaceSpec`, `metric`, and `searchTrialSpec` with container specifications.
+     - The maximal fixture exercises `multiTrialAlgorithm`, `trainTrialSpec` (`frequency` and `maxParallelTrialCount`), `maxFailedTrialCount`, and a service account dependency.
+     - Recorded golden HTTP logs against real GCP (`cnrm-barni-4`) using `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`. Both fixtures passed all 7/7 automated lifecycle checks cleanly.
+  4. **Fuzzing & Linters**:
+     - Verified 200-seed round-trip fuzzer via `FOCUS=AIPlatformNasJob go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers`.
+     - Updated golden exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test -v ./tests/apichecks/... -run TestCRDFieldPresenceInTestsForAlpha`.
+     - Passed `apichecks` (`TestCRDFieldPresenceInTestsForAlpha`, `TestGenerateScripts`, `TestDirectResourceFileNaming`), `resourcefixture` tests, and `make fmt`.
+- **Impact**: `AIPlatformNasJob` direct controller, fuzzer, and real GCP E2E fixtures are fully implemented and verified against real GCP APIs.
+
+### [2026-12-01] Greenfield Step 2: Implementing Direct Controller, Fuzzer, and E2E Fixtures for VertexAIStudy
+- **Context**: Implementing Greenfield Step 2 direct controller, fuzzer, and real GCP E2E fixtures for `VertexAIStudy` under `aiplatform.cnrm.cloud.google.com/v1alpha1` (Issue #16896).
+- **Implementation & Learnings**:
+  1. **Deterministic Controller & Fuzzer Generation**:
+     - Generated `pkg/controller/direct/aiplatform/vertexaistudy_controller.go` and `pkg/controller/direct/aiplatform/vertexaistudy_fuzzer.generated.go` via one-shot `controllerbuilder generate-controller` and `generate-fuzzer` with `--prepopulate-resource`.
+     - Updated static configuration in `pkg/controller/resourceconfig/static_config.go` via `dev/tasks/generate_static_config.py`.
+  2. **Service-Generated Identity Handling**:
+     - In GCP Vertex AI Vizier, `Study` resource identifiers are strictly server-assigned numbers (e.g. `projects/{project}/locations/{location}/studies/{study_number}`). User-specified study IDs are not accepted by `CreateStudy`.
+     - Updated `VertexAIStudyIdentity` in `apis/aiplatform/v1alpha1/vertexaistudy_identity.go` to implement `identity.ServerGeneratedIdentity`, `HasIdentitySpecified()`, and `ParentString()`.
+     - Updated `getIdentityFromVertexAIStudySpec` and `GetIdentity` to support empty `spec.resourceID` during creation and retain the server-assigned ID from `status.externalRef` on subsequent reconciliations without false-positive identity drift.
+     - In `StudyAdapter`, enforced Rule 2 (`Find` returns `false, nil` when `!a.id.HasIdentitySpecified()`), Rule 3 (`Create` does not set `Study.Name`, allowing GCP to assign the ID, and parses the assigned ID from `created.Name` into `a.id.Study` and `status.ExternalRef`), and checked `HasIdentitySpecified()` in `Delete`.
+     - Added `common.NormalizeGreenfieldReferences` in `AdapterForObject`.
+  3. **Display Name Constraint**:
+     - `CreateStudy` rejects hyphens in `displayName`, returning `400 INVALID_ARGUMENT: A display name should start with a letter and contain only letters, numbers and underscores.`
+     - Formatted `displayName` in fixtures as `minimal_study_${uniqueId}` and `maximal_study_${uniqueId}` using underscores instead of hyphens.
+  4. **E2E Fixtures & Real GCP Verification**:
+     - Created `vertexaistudy-minimal` and `vertexaistudy-maximal` test fixtures under `pkg/test/resourcefixture/testdata/basic/aiplatform/v1alpha1/vertexaistudy/`.
+     - Recorded golden HTTP logs against real GCP (`cnrm-barni-4`) using `./hack/record-gcp`. Both fixtures passed all 7/7 automated lifecycle checks in their HTTP lifecycle reports cleanly.
+     - Confirmed Cloud Audit Logs captured `CreateStudy` and `DeleteStudy` calls from the test harness.
+  5. **Fuzzing & Linters**:
+     - Verified 200-seed round-trip fuzzer via `FOCUS=VertexAIStudy go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers`.
+     - Updated golden exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test -v ./tests/apichecks/... -run TestCRDFieldPresenceInTestsForAlpha`.
+     - Ran `make fmt`, `go vet`, and unit tests across modified packages.
+- **Impact**: `VertexAIStudy` direct controller, fuzzer, and real GCP E2E fixtures are fully implemented and verified against real GCP APIs.
 

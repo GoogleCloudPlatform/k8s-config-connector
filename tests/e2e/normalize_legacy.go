@@ -67,6 +67,10 @@ func LegacyNormalize(t *testing.T, h *create.Harness, project testgcp.GCPProject
 			if len(tokens) == 2 && tokens[0] == "operations" {
 				id = strings.TrimPrefix(s, "operations/")
 			}
+			// operation name format: operations/build/{projectId}/{operationId}
+			if len(tokens) == 4 && tokens[0] == "operations" && tokens[1] == "build" {
+				id = tokens[3]
+			}
 			// operation name format: {prefix}/operations/{operationId}
 			if len(tokens) > 2 && tokens[len(tokens)-2] == "operations" {
 				id = tokens[len(tokens)-1]
@@ -87,6 +91,8 @@ func LegacyNormalize(t *testing.T, h *create.Harness, project testgcp.GCPProject
 			// Bigtable uses an unusual operation path: "operations/projects/${projectId}/instances/test-instance-${uniqueId}/locations/us-central1-b/operations/${operationID}"
 			case "accessPolicies":
 				// Access Context Manager uses an unusual operation path: "operations/accessPolicies/${accessPolicyId}/delete/${operationID}"
+			case "build":
+				// Cloud Build uses "operations/build/{project}/{id}"
 			default:
 				r.OperationIDs[id] = true
 			}
@@ -250,11 +256,19 @@ func LegacyNormalize(t *testing.T, h *create.Harness, project testgcp.GCPProject
 	// Specific to cloudbuild
 	addReplacement("metadata.completeTime", "2024-04-01T12:34:56.123456Z")
 
+	// Specific to Dialogflow
+	addReplacement("completeTime", "2024-04-01T12:34:56.123456Z")
+	addReplacement("response.completeTime", "2024-04-01T12:34:56.123456Z")
+	addReplacement("initialGenerator.createTime", "2024-04-01T12:34:56.123456Z")
+	addReplacement("initialGenerator.updateTime", "2024-04-01T12:34:56.123456Z")
+
 	// Specific to spanner
 	addReplacement("metadata.startTime", "2024-04-01T12:34:56.123456Z")
 	addReplacement("metadata.endTime", "2024-04-01T12:34:56.123456Z")
 	addReplacement("metadata.instance.createTime", "2024-04-01T12:34:56.123456Z")
 	addReplacement("metadata.instance.updateTime", "2024-04-01T12:34:56.123456Z")
+	addReplacement("metadata.instancePartition.createTime", "2024-04-01T12:34:56.123456Z")
+	addReplacement("metadata.instancePartition.updateTime", "2024-04-01T12:34:56.123456Z")
 
 	// Specific to spanner database
 	addReplacement("earliestVersionTime", "2024-04-01T12:34:56.123456Z")
@@ -902,40 +916,16 @@ func LegacyNormalize(t *testing.T, h *create.Harness, project testgcp.GCPProject
 		}
 	})
 
-	// Specific to RapidMigrationAssessment
+	// Specific to Lustre
 	jsonMutators = append(jsonMutators, func(requestURL string, obj map[string]any) {
-		if strings.Contains(requestURL, "/locations/us-central1/collectors/") || strings.Contains(requestURL, "/locations/us-central1/operations/") {
-			if bucket, found, _ := unstructured.NestedString(obj, "bucket"); found && bucket != "" {
-				obj["bucket"] = "normalized-bucket"
-			}
-			if guestOSScan, found, _ := unstructured.NestedMap(obj, "guestOsScan"); found {
-				if _, ok := guestOSScan["coreSource"]; ok {
-					guestOSScan["coreSource"] = "projects/${projectNumber}/locations/us-central1/sources/normalized-guest-os-scan-source"
-					_ = unstructured.SetNestedMap(obj, guestOSScan, "guestOsScan")
-				}
-			}
-			if vsphereScan, found, _ := unstructured.NestedMap(obj, "vsphereScan"); found {
-				if _, ok := vsphereScan["coreSource"]; ok {
-					vsphereScan["coreSource"] = "projects/${projectNumber}/locations/us-central1/sources/normalized-vsphere-scan-source"
-					_ = unstructured.SetNestedMap(obj, vsphereScan, "vsphereScan")
-				}
-			}
+		if strings.Contains(requestURL, "lustre.googleapis.com") {
+			delete(obj, "availableVersion")
+			delete(obj, "effectiveVersion")
+			delete(obj, "uid")
 			if response, found, _ := unstructured.NestedMap(obj, "response"); found {
-				if bucket, ok := response["bucket"].(string); ok && bucket != "" {
-					response["bucket"] = "normalized-bucket"
-				}
-				if guestOSScan, found, _ := unstructured.NestedMap(response, "guestOsScan"); found {
-					if _, ok := guestOSScan["coreSource"]; ok {
-						guestOSScan["coreSource"] = "projects/${projectNumber}/locations/us-central1/sources/normalized-guest-os-scan-source"
-						_ = unstructured.SetNestedMap(response, guestOSScan, "guestOsScan")
-					}
-				}
-				if vsphereScan, found, _ := unstructured.NestedMap(response, "vsphereScan"); found {
-					if _, ok := vsphereScan["coreSource"]; ok {
-						vsphereScan["coreSource"] = "projects/${projectNumber}/locations/us-central1/sources/normalized-vsphere-scan-source"
-						_ = unstructured.SetNestedMap(response, vsphereScan, "vsphereScan")
-					}
-				}
+				delete(response, "availableVersion")
+				delete(response, "effectiveVersion")
+				delete(response, "uid")
 				_ = unstructured.SetNestedMap(obj, response, "response")
 			}
 		}

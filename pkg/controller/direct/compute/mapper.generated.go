@@ -1058,7 +1058,7 @@ func ComputeBackendServiceSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *
 	// MISSING: ServiceBindings
 	// MISSING: ServiceLbPolicy
 	out.SessionAffinity = in.SessionAffinity
-	// MISSING: StrongSessionAffinityCookie
+	out.StrongSessionAffinityCookie = BackendServiceHttpCookie_v1beta1_FromProto(mapCtx, in.GetStrongSessionAffinityCookie())
 	out.Subsetting = Subsetting_v1beta1_FromProto(mapCtx, in.GetSubsetting())
 	out.TimeoutSec = in.TimeoutSec
 	// MISSING: TLSSettings
@@ -1127,7 +1127,7 @@ found existing non-generated mapping function "ComputeBackendServiceSpec_v1beta1
 		// MISSING: ServiceBindings
 		// MISSING: ServiceLbPolicy
 		out.SessionAffinity = in.SessionAffinity
-		// MISSING: StrongSessionAffinityCookie
+		out.StrongSessionAffinityCookie = BackendServiceHttpCookie_v1beta1_ToProto(mapCtx, in.StrongSessionAffinityCookie)
 		out.Subsetting = Subsetting_v1beta1_ToProto(mapCtx, in.Subsetting)
 		out.TimeoutSec = in.TimeoutSec
 		// MISSING: TLSSettings
@@ -1135,6 +1135,76 @@ found existing non-generated mapping function "ComputeBackendServiceSpec_v1beta1
 		return out
 	}
 */
+func ComputeCompositeHealthCheckObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.CompositeHealthCheck) *krmcomputev1alpha1.ComputeCompositeHealthCheckObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.ComputeCompositeHealthCheckObservedState{}
+	out.CreationTimestamp = in.CreationTimestamp
+	// MISSING: HealthSources
+	out.ID = in.Id
+	out.Kind = in.Kind
+	// MISSING: Name
+	out.Region = in.Region
+	out.SelfLink = in.SelfLink
+	out.SelfLinkWithID = in.SelfLinkWithId
+	return out
+}
+func ComputeCompositeHealthCheckObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeCompositeHealthCheckObservedState) *pb.CompositeHealthCheck {
+	if in == nil {
+		return nil
+	}
+	out := &pb.CompositeHealthCheck{}
+	out.CreationTimestamp = in.CreationTimestamp
+	// MISSING: HealthSources
+	out.Id = in.ID
+	out.Kind = in.Kind
+	// MISSING: Name
+	out.Region = in.Region
+	out.SelfLink = in.SelfLink
+	out.SelfLinkWithId = in.SelfLinkWithID
+	return out
+}
+func ComputeCompositeHealthCheckSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.CompositeHealthCheck) *krmcomputev1alpha1.ComputeCompositeHealthCheckSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.ComputeCompositeHealthCheckSpec{}
+	out.Description = in.Description
+	out.Fingerprint = in.Fingerprint
+	if in.GetHealthDestination() != "" {
+		out.HealthDestinationRef = &krmcomputev1beta1.ForwardingRuleRef{External: in.GetHealthDestination()}
+	}
+
+	if v := in.GetHealthSources(); len(v) != 0 {
+		for i := range v {
+			out.HealthSourceRefs = append(out.HealthSourceRefs, krmcomputev1alpha1.ComputeHealthSourceRef{External: v[i]})
+		}
+	}
+
+	// MISSING: Name
+	return out
+}
+func ComputeCompositeHealthCheckSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeCompositeHealthCheckSpec) *pb.CompositeHealthCheck {
+	if in == nil {
+		return nil
+	}
+	out := &pb.CompositeHealthCheck{}
+	out.Description = in.Description
+	out.Fingerprint = in.Fingerprint
+	if in.HealthDestinationRef != nil {
+		out.HealthDestination = &in.HealthDestinationRef.External
+	}
+
+	if v := in.HealthSourceRefs; len(v) != 0 {
+		for i := range v {
+			out.HealthSources = append(out.HealthSources, v[i].External)
+		}
+	}
+
+	// MISSING: Name
+	return out
+}
 func ComputeCrossSiteNetworkObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.CrossSiteNetwork) *krmcomputev1alpha1.ComputeCrossSiteNetworkObservedState {
 	if in == nil {
 		return nil
@@ -3735,6 +3805,78 @@ found existing non-generated mapping function "ComputeInterconnectSpec_v1alpha1_
 		return out
 	}
 */
+func ComputeLicenseObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.License) *krmcomputev1alpha1.ComputeLicenseObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.ComputeLicenseObservedState{}
+	out.ChargesUseFee = in.ChargesUseFee
+	out.CreationTimestamp = in.CreationTimestamp
+	out.ID = in.Id
+	out.Kind = in.Kind
+	out.LicenseCode = in.LicenseCode
+	// MISSING: Name
+	out.SelfLink = in.SelfLink
+	out.SelfLinkWithID = in.SelfLinkWithId
+	out.UpdateTimestamp = in.UpdateTimestamp
+	return out
+}
+func ComputeLicenseObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeLicenseObservedState) *pb.License {
+	if in == nil {
+		return nil
+	}
+	out := &pb.License{}
+	out.ChargesUseFee = in.ChargesUseFee
+	out.CreationTimestamp = in.CreationTimestamp
+	out.Id = in.ID
+	out.Kind = in.Kind
+	out.LicenseCode = in.LicenseCode
+	// MISSING: Name
+	out.SelfLink = in.SelfLink
+	out.SelfLinkWithId = in.SelfLinkWithID
+	out.UpdateTimestamp = in.UpdateTimestamp
+	return out
+}
+func ComputeLicenseSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.License) *krmcomputev1alpha1.ComputeLicenseSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.ComputeLicenseSpec{}
+	out.AllowedReplacementLicenses = in.AllowedReplacementLicenses
+	out.AppendableToDisk = in.AppendableToDisk
+	out.Description = in.Description
+	out.IncompatibleLicenses = in.IncompatibleLicenses
+	out.MinimumRetention = Duration_v1alpha1_FromProto(mapCtx, in.GetMinimumRetention())
+	out.MultiTenantOnly = in.MultiTenantOnly
+	// MISSING: Name
+	out.OSLicense = in.OsLicense
+	out.RemovableFromDisk = in.RemovableFromDisk
+	out.RequiredCoattachedLicenses = in.RequiredCoattachedLicenses
+	out.ResourceRequirements = LicenseResourceRequirements_v1alpha1_FromProto(mapCtx, in.GetResourceRequirements())
+	out.SoleTenantOnly = in.SoleTenantOnly
+	out.Transferable = in.Transferable
+	return out
+}
+func ComputeLicenseSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeLicenseSpec) *pb.License {
+	if in == nil {
+		return nil
+	}
+	out := &pb.License{}
+	out.AllowedReplacementLicenses = in.AllowedReplacementLicenses
+	out.AppendableToDisk = in.AppendableToDisk
+	out.Description = in.Description
+	out.IncompatibleLicenses = in.IncompatibleLicenses
+	out.MinimumRetention = Duration_v1alpha1_ToProto(mapCtx, in.MinimumRetention)
+	out.MultiTenantOnly = in.MultiTenantOnly
+	// MISSING: Name
+	out.OsLicense = in.OSLicense
+	out.RemovableFromDisk = in.RemovableFromDisk
+	out.RequiredCoattachedLicenses = in.RequiredCoattachedLicenses
+	out.ResourceRequirements = LicenseResourceRequirements_v1alpha1_ToProto(mapCtx, in.ResourceRequirements)
+	out.SoleTenantOnly = in.SoleTenantOnly
+	out.Transferable = in.Transferable
+	return out
+}
 func ComputeMachineImageSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.MachineImage) *krmcomputev1alpha1.ComputeMachineImageSpec {
 	if in == nil {
 		return nil
@@ -4972,29 +5114,89 @@ func ComputePacketMirroringStatus_v1beta1_FromProto(mapCtx *direct.MapContext, i
 }
 */
 
-/* found existing non-generated mapping function "ComputePacketMirroringStatus_v1beta1_ToProto", skipping
-func ComputePacketMirroringStatus_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputePacketMirroringStatus) *pb.PacketMirroring {
+/*
+found existing non-generated mapping function "ComputePacketMirroringStatus_v1beta1_ToProto", skipping
+
+	func ComputePacketMirroringStatus_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputePacketMirroringStatus) *pb.PacketMirroring {
+		if in == nil {
+			return nil
+		}
+		out := &pb.PacketMirroring{}
+		out.CollectorIlb = PacketmirroringCollectorIlbStatus_v1beta1_ToProto(mapCtx, in.CollectorIlb)
+		// MISSING: CreationTimestamp
+		// MISSING: Description
+		// MISSING: Enable
+		// MISSING: Filter
+		// MISSING: ID
+		// (near miss): "ID" vs "Id"
+		// MISSING: Kind
+		// MISSING: MirroredResources
+		// MISSING: Name
+		out.Network = PacketmirroringNetworkStatus_v1beta1_ToProto(mapCtx, in.Network)
+		// MISSING: Priority
+		out.Region = in.Region
+		out.SelfLink = in.SelfLink
+		return out
+	}
+*/
+func ComputePublicAdvertisedPrefixObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PublicAdvertisedPrefix) *krmcomputev1alpha1.ComputePublicAdvertisedPrefixObservedState {
 	if in == nil {
 		return nil
 	}
-	out := &pb.PacketMirroring{}
-	out.CollectorIlb = PacketmirroringCollectorIlbStatus_v1beta1_ToProto(mapCtx, in.CollectorIlb)
-	// MISSING: CreationTimestamp
-	// MISSING: Description
-	// MISSING: Enable
-	// MISSING: Filter
-	// MISSING: ID
-	// (near miss): "ID" vs "Id"
-	// MISSING: Kind
-	// MISSING: MirroredResources
+	out := &krmcomputev1alpha1.ComputePublicAdvertisedPrefixObservedState{}
+	out.ByoipAPIVersion = in.ByoipApiVersion
+	out.CreationTimestamp = in.CreationTimestamp
+	out.ID = in.Id
+	out.Kind = in.Kind
 	// MISSING: Name
-	out.Network = PacketmirroringNetworkStatus_v1beta1_ToProto(mapCtx, in.Network)
-	// MISSING: Priority
-	out.Region = in.Region
+	out.PublicDelegatedPrefixs = direct.Slice_FromProto(mapCtx, in.PublicDelegatedPrefixs, PublicAdvertisedPrefixPublicDelegatedPrefix_v1alpha1_FromProto)
 	out.SelfLink = in.SelfLink
+	out.SharedSecret = in.SharedSecret
+	out.Status = in.Status
 	return out
 }
-*/
+func ComputePublicAdvertisedPrefixObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputePublicAdvertisedPrefixObservedState) *pb.PublicAdvertisedPrefix {
+	if in == nil {
+		return nil
+	}
+	out := &pb.PublicAdvertisedPrefix{}
+	out.ByoipApiVersion = in.ByoipAPIVersion
+	out.CreationTimestamp = in.CreationTimestamp
+	out.Id = in.ID
+	out.Kind = in.Kind
+	// MISSING: Name
+	out.PublicDelegatedPrefixs = direct.Slice_ToProto(mapCtx, in.PublicDelegatedPrefixs, PublicAdvertisedPrefixPublicDelegatedPrefix_v1alpha1_ToProto)
+	out.SelfLink = in.SelfLink
+	out.SharedSecret = in.SharedSecret
+	out.Status = in.Status
+	return out
+}
+func ComputePublicAdvertisedPrefixSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PublicAdvertisedPrefix) *krmcomputev1alpha1.ComputePublicAdvertisedPrefixSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.ComputePublicAdvertisedPrefixSpec{}
+	out.Description = in.Description
+	out.DNSVerificationIP = in.DnsVerificationIp
+	out.Fingerprint = in.Fingerprint
+	out.IPCIDRRange = in.IpCidrRange
+	// MISSING: Name
+	out.PdpScope = in.PdpScope
+	return out
+}
+func ComputePublicAdvertisedPrefixSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputePublicAdvertisedPrefixSpec) *pb.PublicAdvertisedPrefix {
+	if in == nil {
+		return nil
+	}
+	out := &pb.PublicAdvertisedPrefix{}
+	out.Description = in.Description
+	out.DnsVerificationIp = in.DNSVerificationIP
+	out.Fingerprint = in.Fingerprint
+	out.IpCidrRange = in.IPCIDRRange
+	// MISSING: Name
+	out.PdpScope = in.PdpScope
+	return out
+}
 
 /* found existing non-generated mapping function "ComputeRegionAutoscalerSpec_v1alpha1_FromProto", skipping
 func ComputeRegionAutoscalerSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Autoscaler) *krmcomputev1alpha1.ComputeRegionAutoscalerSpec {
@@ -7341,6 +7543,86 @@ func Duration_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1
 	out.Seconds = in.Seconds
 	return out
 }
+func Error_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Error) *krmcomputev1alpha1.Error {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.Error{}
+	out.Errors = direct.Slice_FromProto(mapCtx, in.Errors, Errors_v1alpha1_FromProto)
+	return out
+}
+func Error_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.Error) *pb.Error {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Error{}
+	out.Errors = direct.Slice_ToProto(mapCtx, in.Errors, Errors_v1alpha1_ToProto)
+	return out
+}
+func ErrorDetails_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ErrorDetails) *krmcomputev1alpha1.ErrorDetails {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.ErrorDetails{}
+	out.ErrorInfo = ErrorInfo_v1alpha1_FromProto(mapCtx, in.GetErrorInfo())
+	out.Help = Help_v1alpha1_FromProto(mapCtx, in.GetHelp())
+	out.LocalizedMessage = LocalizedMessage_v1alpha1_FromProto(mapCtx, in.GetLocalizedMessage())
+	out.QuotaInfo = QuotaExceededInfo_v1alpha1_FromProto(mapCtx, in.GetQuotaInfo())
+	return out
+}
+func ErrorDetails_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ErrorDetails) *pb.ErrorDetails {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ErrorDetails{}
+	out.ErrorInfo = ErrorInfo_v1alpha1_ToProto(mapCtx, in.ErrorInfo)
+	out.Help = Help_v1alpha1_ToProto(mapCtx, in.Help)
+	out.LocalizedMessage = LocalizedMessage_v1alpha1_ToProto(mapCtx, in.LocalizedMessage)
+	out.QuotaInfo = QuotaExceededInfo_v1alpha1_ToProto(mapCtx, in.QuotaInfo)
+	return out
+}
+func ErrorInfo_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ErrorInfo) *krmcomputev1alpha1.ErrorInfo {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.ErrorInfo{}
+	out.Domain = in.Domain
+	out.Metadatas = in.Metadatas
+	out.Reason = in.Reason
+	return out
+}
+func ErrorInfo_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ErrorInfo) *pb.ErrorInfo {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ErrorInfo{}
+	out.Domain = in.Domain
+	out.Metadatas = in.Metadatas
+	out.Reason = in.Reason
+	return out
+}
+func Errors_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Errors) *krmcomputev1alpha1.Errors {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.Errors{}
+	out.Code = in.Code
+	out.ErrorDetails = direct.Slice_FromProto(mapCtx, in.ErrorDetails, ErrorDetails_v1alpha1_FromProto)
+	out.Location = in.Location
+	out.Message = in.Message
+	return out
+}
+func Errors_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.Errors) *pb.Errors {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Errors{}
+	out.Code = in.Code
+	out.ErrorDetails = direct.Slice_ToProto(mapCtx, in.ErrorDetails, ErrorDetails_v1alpha1_ToProto)
+	out.Location = in.Location
+	out.Message = in.Message
+	return out
+}
 
 /* found existing non-generated mapping function "FirewallAllow_v1beta1_FromProto", skipping
 func FirewallAllow_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Allowed) *krmcomputev1beta1.FirewallAllow {
@@ -7704,21 +7986,91 @@ func HealthCheckTCPHealthCheck_v1beta1_FromProto(mapCtx *direct.MapContext, in *
 }
 */
 
-/* found existing non-generated mapping function "HealthCheckTCPHealthCheck_v1beta1_ToProto", skipping
-func HealthCheckTCPHealthCheck_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.HealthCheckTCPHealthCheck) *pb.TCPHealthCheck {
+/*
+found existing non-generated mapping function "HealthCheckTCPHealthCheck_v1beta1_ToProto", skipping
+
+	func HealthCheckTCPHealthCheck_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.HealthCheckTCPHealthCheck) *pb.TCPHealthCheck {
+		if in == nil {
+			return nil
+		}
+		out := &pb.TCPHealthCheck{}
+		out.Port = in.Port
+		out.PortName = in.PortName
+		out.PortSpecification = in.PortSpecification
+		out.ProxyHeader = in.ProxyHeader
+		out.Request = in.Request
+		out.Response = in.Response
+		return out
+	}
+*/
+func Help_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Help) *krmcomputev1alpha1.Help {
 	if in == nil {
 		return nil
 	}
-	out := &pb.TCPHealthCheck{}
-	out.Port = in.Port
-	out.PortName = in.PortName
-	out.PortSpecification = in.PortSpecification
-	out.ProxyHeader = in.ProxyHeader
-	out.Request = in.Request
-	out.Response = in.Response
+	out := &krmcomputev1alpha1.Help{}
+	out.Links = direct.Slice_FromProto(mapCtx, in.Links, HelpLink_v1alpha1_FromProto)
 	return out
 }
-*/
+func Help_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.Help) *pb.Help {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Help{}
+	out.Links = direct.Slice_ToProto(mapCtx, in.Links, HelpLink_v1alpha1_ToProto)
+	return out
+}
+func HelpLink_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.HelpLink) *krmcomputev1alpha1.HelpLink {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.HelpLink{}
+	out.Description = in.Description
+	out.URL = in.Url
+	return out
+}
+func HelpLink_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.HelpLink) *pb.HelpLink {
+	if in == nil {
+		return nil
+	}
+	out := &pb.HelpLink{}
+	out.Description = in.Description
+	out.Url = in.URL
+	return out
+}
+func InstanceGroupManagerResizeRequestStatus_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InstanceGroupManagerResizeRequestStatus) *krmcomputev1alpha1.InstanceGroupManagerResizeRequestStatus {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.InstanceGroupManagerResizeRequestStatus{}
+	out.Error = Error_v1alpha1_FromProto(mapCtx, in.GetError())
+	out.LastAttempt = InstanceGroupManagerResizeRequestStatusLastAttempt_v1alpha1_FromProto(mapCtx, in.GetLastAttempt())
+	return out
+}
+func InstanceGroupManagerResizeRequestStatus_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.InstanceGroupManagerResizeRequestStatus) *pb.InstanceGroupManagerResizeRequestStatus {
+	if in == nil {
+		return nil
+	}
+	out := &pb.InstanceGroupManagerResizeRequestStatus{}
+	out.Error = Error_v1alpha1_ToProto(mapCtx, in.Error)
+	out.LastAttempt = InstanceGroupManagerResizeRequestStatusLastAttempt_v1alpha1_ToProto(mapCtx, in.LastAttempt)
+	return out
+}
+func InstanceGroupManagerResizeRequestStatusLastAttempt_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InstanceGroupManagerResizeRequestStatusLastAttempt) *krmcomputev1alpha1.InstanceGroupManagerResizeRequestStatusLastAttempt {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.InstanceGroupManagerResizeRequestStatusLastAttempt{}
+	out.Error = Error_v1alpha1_FromProto(mapCtx, in.GetError())
+	return out
+}
+func InstanceGroupManagerResizeRequestStatusLastAttempt_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.InstanceGroupManagerResizeRequestStatusLastAttempt) *pb.InstanceGroupManagerResizeRequestStatusLastAttempt {
+	if in == nil {
+		return nil
+	}
+	out := &pb.InstanceGroupManagerResizeRequestStatusLastAttempt{}
+	out.Error = Error_v1alpha1_ToProto(mapCtx, in.Error)
+	return out
+}
 
 /* found existing non-generated mapping function "InstanceGroupNamedPort_v1beta1_FromProto", skipping
 func InstanceGroupNamedPort_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.NamedPort) *krmcomputev1beta1.InstanceGroupNamedPort {
@@ -8237,6 +8589,42 @@ func InterconnectOutageNotification_v1alpha1_ToProto(mapCtx *direct.MapContext, 
 	out.State = in.State
 	return out
 }
+func LicenseResourceRequirements_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.LicenseResourceRequirements) *krmcomputev1alpha1.LicenseResourceRequirements {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.LicenseResourceRequirements{}
+	out.MinGuestCPUCount = in.MinGuestCpuCount
+	out.MinMemoryMb = in.MinMemoryMb
+	return out
+}
+func LicenseResourceRequirements_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.LicenseResourceRequirements) *pb.LicenseResourceRequirements {
+	if in == nil {
+		return nil
+	}
+	out := &pb.LicenseResourceRequirements{}
+	out.MinGuestCpuCount = in.MinGuestCPUCount
+	out.MinMemoryMb = in.MinMemoryMb
+	return out
+}
+func LocalizedMessage_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.LocalizedMessage) *krmcomputev1alpha1.LocalizedMessage {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.LocalizedMessage{}
+	out.Locale = in.Locale
+	out.Message = in.Message
+	return out
+}
+func LocalizedMessage_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.LocalizedMessage) *pb.LocalizedMessage {
+	if in == nil {
+		return nil
+	}
+	out := &pb.LocalizedMessage{}
+	out.Locale = in.Locale
+	out.Message = in.Message
+	return out
+}
 func MachineImageEncryptionKey_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.CustomerEncryptionKey) *krmcomputev1alpha1.MachineImageEncryptionKey {
 	if in == nil {
 		return nil
@@ -8687,18 +9075,70 @@ func PacketmirroringSubnetworks_v1beta1_FromProto(mapCtx *direct.MapContext, in 
 }
 */
 
-/* found existing non-generated mapping function "PacketmirroringSubnetworks_v1beta1_ToProto", skipping
-func PacketmirroringSubnetworks_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.PacketmirroringSubnetworks) *pb.PacketMirroringMirroredResourceInfoSubnetInfo {
+/*
+found existing non-generated mapping function "PacketmirroringSubnetworks_v1beta1_ToProto", skipping
+
+	func PacketmirroringSubnetworks_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.PacketmirroringSubnetworks) *pb.PacketMirroringMirroredResourceInfoSubnetInfo {
+		if in == nil {
+			return nil
+		}
+		out := &pb.PacketMirroringMirroredResourceInfoSubnetInfo{}
+		// MISSING: CanonicalURL
+		// (near miss): "CanonicalURL" vs "CanonicalUrl"
+		// MISSING: URL
+		return out
+	}
+*/
+func PublicAdvertisedPrefixPublicDelegatedPrefix_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PublicAdvertisedPrefixPublicDelegatedPrefix) *krmcomputev1alpha1.PublicAdvertisedPrefixPublicDelegatedPrefix {
 	if in == nil {
 		return nil
 	}
-	out := &pb.PacketMirroringMirroredResourceInfoSubnetInfo{}
-	// MISSING: CanonicalURL
-	// (near miss): "CanonicalURL" vs "CanonicalUrl"
-	// MISSING: URL
+	out := &krmcomputev1alpha1.PublicAdvertisedPrefixPublicDelegatedPrefix{}
+	out.IPRange = in.IpRange
+	out.Name = in.Name
+	out.Project = in.Project
+	out.Region = in.Region
+	out.Status = in.Status
 	return out
 }
-*/
+func PublicAdvertisedPrefixPublicDelegatedPrefix_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.PublicAdvertisedPrefixPublicDelegatedPrefix) *pb.PublicAdvertisedPrefixPublicDelegatedPrefix {
+	if in == nil {
+		return nil
+	}
+	out := &pb.PublicAdvertisedPrefixPublicDelegatedPrefix{}
+	out.IpRange = in.IPRange
+	out.Name = in.Name
+	out.Project = in.Project
+	out.Region = in.Region
+	out.Status = in.Status
+	return out
+}
+func QuotaExceededInfo_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.QuotaExceededInfo) *krmcomputev1alpha1.QuotaExceededInfo {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.QuotaExceededInfo{}
+	out.Dimensions = in.Dimensions
+	out.FutureLimit = in.FutureLimit
+	out.Limit = in.Limit
+	out.LimitName = in.LimitName
+	out.MetricName = in.MetricName
+	out.RolloutStatus = in.RolloutStatus
+	return out
+}
+func QuotaExceededInfo_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.QuotaExceededInfo) *pb.QuotaExceededInfo {
+	if in == nil {
+		return nil
+	}
+	out := &pb.QuotaExceededInfo{}
+	out.Dimensions = in.Dimensions
+	out.FutureLimit = in.FutureLimit
+	out.Limit = in.Limit
+	out.LimitName = in.LimitName
+	out.MetricName = in.MetricName
+	out.RolloutStatus = in.RolloutStatus
+	return out
+}
 
 /* found existing non-generated mapping function "RegionautoscalerAutoscalingPolicy_v1alpha1_FromProto", skipping
 func RegionautoscalerAutoscalingPolicy_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AutoscalingPolicy) *krmcomputev1alpha1.RegionautoscalerAutoscalingPolicy {

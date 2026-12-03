@@ -11,6 +11,7 @@
 [kind-name-violation] kind=CESToolset api=ces message=Toolset: the service prefix of API ces (CES) is pending approval in service-prefix-pending.yaml
 [kind-name-violation] kind=CesAgent api=ces message=Agent: the service prefix of API ces (CES) is pending approval in service-prefix-pending.yaml
 [kind-name-violation] kind=CloudBatchResourceAllowance api=batch message=ResourceAllowance: expected kind name is BatchResourceAllowance
+[kind-name-violation] kind=CloudDMSConnectionProfile api=datamigration message=ConnectionProfile: the service prefix of API datamigration (CloudDMS) is pending approval in service-prefix-pending.yaml
 [kind-name-violation] kind=CloudDMSConversionWorkspace api=datamigration message=ConversionWorkspace: the service prefix of API datamigration (CloudDMS) is pending approval in service-prefix-pending.yaml
 [kind-name-violation] kind=CloudDMSMigrationJob api=datamigration message=MigrationJob: the service prefix of API datamigration (CloudDMS) is pending approval in service-prefix-pending.yaml
 [kind-name-violation] kind=CloudDMSPrivateConnection api=datamigration message=PrivateConnection: the service prefix of API datamigration (CloudDMS) is pending approval in service-prefix-pending.yaml
@@ -48,6 +49,7 @@
 [kind-name-violation] kind=NotebookInstanceV2 api=notebooks message=Instance: expected kind name is NotebooksInstance
 [kind-name-violation] kind=RecaptchaEnterpriseKey api=recaptchaenterprise message=Key: expected kind name is ReCAPTCHAEnterpriseKey
 [kind-name-violation] kind=SQLAdminBackup api=sqladmin message=BackupRun: the service prefix of API sqladmin (SQLAdmin) is pending approval in service-prefix-pending.yaml
+[kind-name-violation] kind=SQLBlueGreenDeployment api=sqladmin message=BlueGreenDeployment: the service prefix of API sqladmin (SQLAdmin) is pending approval in service-prefix-pending.yaml
 [kind-name-violation] kind=SQLInstance api=sqladmin message=DatabaseInstance: the service prefix of API sqladmin (SQLAdmin) is pending approval in service-prefix-pending.yaml
 [kind-name-violation] kind=SQLSSLCert api=sqladmin message=SslCert: the service prefix of API sqladmin (SQLAdmin) is pending approval in service-prefix-pending.yaml
 [kind-name-violation] kind=SaasServiceMgmtRelease api=saasservicemgmt message=Release: expected kind name is SaaSServiceMgmtRelease

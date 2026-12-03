@@ -68,7 +68,56 @@
   - Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` as all spec fields are now tested.
 - **Impact**: Full lifecycle reconciliation for `MigrationCenterReport` verified with authentic GCP audit logs and golden traffic.
 
+### 2026-11-19 Greenfield Step 1b judgement queue triage for MigrationCenterImportJob
+- **Context**: Triaging judgement queue and finalizing direct KRM types, identity, and references for `MigrationCenterImportJob` under `v1alpha1`.
+- **Solution**:
+  - Replaced separate `projectRef` and `location` fields in `MigrationCenterImportJobSpec` with inlined `*parent.ProjectAndLocationRef`.
+  - Removed top-level `labels` field from `MigrationCenterImportJobSpec` (reconciled via standard `metadata.labels`).
+  - Replaced raw `assetSource *string` with strongly-typed `AssetSourceRef *MigrationCenterSourceRef`.
+  - Confirmed client-specified resource ID support (`CreateImportJobRequest` has `import_job_id`), retaining `IdentityV2`.
+  - Resolved all 4 entries for `MigrationCenterImportJob` in `apis/migrationcenter/judgement_queue.yaml`.
+  - Regenerated CRD, deepcopy code, mappers, and updated pre-generated controller and fuzzer in lockstep (`common.NormalizeGreenfieldReferences` emitted in controller, fuzzer updated to cover labels via `Unimplemented_LabelsAnnotations`).
+  - Re-recorded `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` to reflect the updated spec fields.
+- **Impact**: Clean, type-safe API for `MigrationCenterImportJob` with validated reference relationships and complete test passes.
 
+### 2026-11-19 Greenfield Step 2 direct controller, E2E fixtures, and fuzzer for MigrationCenterImportJob
+- **Context**: Implementing Greenfield direct controller, E2E fixtures, and fuzzer for `MigrationCenterImportJob` under `v1alpha1`.
+- **Details**:
+  - Verified direct controller in `pkg/controller/direct/migrationcenter/migrationcenterimportjob_controller.go` adheres to canonical standards (GAPIC REST client, `common.NormalizeGreenfieldReferences` called first in `AdapterForObject`, `IdentityV2` handling, declared-spec diffing via `common.CompareGreenfieldSpec` with `structuredreporting.ReportDiff`, and LRO waiting with status updating).
+  - Round-trip fuzzer in `migrationcenterimportjob_fuzzer.generated.go` covers all proto fields (`asset_source`, `display_name`, `complete_time`, `create_time`, `execution_report`, `state`, `update_time`, `validation_report`, `.name` identity, and `.labels`).
+  - Created minimal and maximal E2E test fixtures with dependency on `MigrationCenterSource`. Maximal fixture exercises `displayName` updates via `update.yaml`.
+  - Recorded golden HTTP logs (`_http.log`), golden objects, and audit probes against real GCP project `cnrm-barni-4` using `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`. All 7 automated validation checks passed for both fixtures.
+  - Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` to reflect 100% spec field coverage in tests.
+- **Impact**: Full lifecycle reconciliation for `MigrationCenterImportJob` verified with authentic GCP audit logs and golden traffic.
 
+### 2026-11-19 Greenfield Step 1a prepopulate types, identity, and judgement queue for MigrationCenterImportDataFile
+- **Context**: Prepopulating direct KRM types, identity, references, and `judgement_queue.yaml` for `MigrationCenterImportDataFile` under `v1alpha1`.
+- **Details**:
+  - Added `MigrationCenterImportDataFile:ImportDataFile` to `generate-types` and `generate-identity` in `apis/migrationcenter/generate.sh`.
+  - Added `MigrationCenterImportDataFile` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  - Ran `apis/migrationcenter/generate.sh` to scaffold `migrationcenterimportdatafile_types.go`, identity, reference, CRD, and entries in `apis/migrationcenter/judgement_queue.yaml`.
+  - Recorded untriaged fields in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+- **Impact**: Mechanical prepopulation complete with clean compilation, passing unit tests, and passing `apichecks`.
 
+### 2026-11-19 Greenfield Step 1b judgement queue triage for MigrationCenterImportDataFile
+- **Context**: Triaging judgement queue and finalizing direct KRM types, identity, and references for `MigrationCenterImportDataFile` under `v1alpha1`.
+- **Solution**:
+  - Modeled `MigrationCenterImportDataFile` as a child resource under `MigrationCenterImportJob` (`projects/{project}/locations/{location}/importJobs/{import_job}/importDataFiles/{import_data_file}`). Replaced `projectRef`, `location`, and guessed `importJobRef` with a required, immutable `ParentRef *MigrationCenterImportJobRef` (`json:"parentRef"`) per `PARENT_AND_IDENTITY.md` (Case B).
+  - Confirmed client-specified resource ID support (`CreateImportDataFileRequest` has required `import_data_file_id`), retaining `IdentityV2`.
+  - Verified output-only fields (`create_time`, `state`, and `upload_file_info`) are properly located in `MigrationCenterImportDataFileObservedState`.
+  - Resolved all 5 entries for `MigrationCenterImportDataFile` in `apis/migrationcenter/judgement_queue.yaml` including `untriaged-bulk-generation`.
+  - Regenerated CRD, deepcopy code, identity, and mappers via `apis/migrationcenter/generate.sh`.
+  - Re-recorded golden exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+- **Impact**: Clean, type-safe API for `MigrationCenterImportDataFile` ready for Phase 2 direct controller implementation.
+
+### 2026-11-20 Greenfield Step 2 direct controller, E2E fixtures, and fuzzer for MigrationCenterImportDataFile
+- **Context**: Implementing Greenfield direct controller, E2E fixtures, and fuzzer for `MigrationCenterImportDataFile` under `v1alpha1`.
+- **Solution**:
+  - Autogenerated direct controller in `pkg/controller/direct/migrationcenter/migrationcenterimportdatafile_controller.go` and round-trip fuzzer in `migrationcenterimportdatafile_fuzzer.generated.go` via one-shot `controllerbuilder` commands.
+  - Registered controller in `pkg/controller/resourceconfig/static_config.go`.
+  - Verified controller satisfies canonical standards: GAPIC REST client (`NewRESTClient`), `common.NormalizeGreenfieldReferences` first in `AdapterForObject`, `IdentityV2` handling, immutable resource handling rejecting in-place diffs with `common.CompareGreenfieldSpec` and `structuredreporting.ReportDiff`, and LRO operations handling for Create and Delete.
+  - Verified 200-seed round-trip fuzzer passes cleanly with no custom mappers needed.
+  - Created minimal and maximal E2E test fixtures with dependencies on `MigrationCenterSource` and `MigrationCenterImportJob`. Since the resource is immutable without an Update RPC, `update.yaml` is omitted.
+  - Recorded golden HTTP logs and objects against real GCP using `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`. Both minimal and maximal fixtures passed all 7 automated validation checks.
+- **Impact**: Full lifecycle reconciliation for `MigrationCenterImportDataFile` verified with authentic GCP audit logs and golden traffic.
 

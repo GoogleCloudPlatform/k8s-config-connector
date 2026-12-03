@@ -42,6 +42,7 @@ func dataplexEntryLinkFuzzer() fuzztesting.KRMFuzzer {
 	// Spec fields
 	f.SpecField(".entry_link_type")
 	f.SpecField(".entry_references")
+	f.SpecField(".entry_references[].name")
 
 	// Status fields
 	f.StatusField(".create_time")

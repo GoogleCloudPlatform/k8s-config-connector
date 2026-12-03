@@ -68,7 +68,7 @@ status:
     reason: UpToDate
     status: "True"
     type: Ready
-  externalRef: projects/${projectNumber}/locations/us-central1/schedules/10982031432294162491
+  externalRef: projects/${projectNumber}/locations/us-central1/schedules/${scheduleID}
   observedGeneration: 2
   observedState:
     createPipelineJobRequest:

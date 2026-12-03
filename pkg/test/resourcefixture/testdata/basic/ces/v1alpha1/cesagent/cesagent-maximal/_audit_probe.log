@@ -1,0 +1,212 @@
+GET https://ces.googleapis.com/v1/projects/${projectId}/locations/us/apps/cesapp-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "cesapp-${uniqueId}",
+  "etag": "abcdef0123A=",
+  "loggingSettings": {
+    "conversationLoggingSettings": {
+      "retentionWindow": "31536000s"
+    }
+  },
+  "modelSettings": {
+    "model": "gemini-3.5-flash"
+  },
+  "name": "projects/${projectId}/locations/us/apps/cesapp-${uniqueId}",
+  "predefinedVariableDeclarations": [
+    {
+      "description": "Current time represented in the ISO 8601 format along with its corresponding IANA Time Zone.",
+      "name": "current_date",
+      "schema": {
+        "type": 1
+      }
+    },
+    {
+      "description": "Contains session specific variables like modality, channel, recording control, and language code.",
+      "name": "_session",
+      "schema": {
+        "properties": {
+          "channel": {
+            "type": 1
+          },
+          "language_code": {
+            "type": 1
+          },
+          "modality": {
+            "type": 1
+          },
+          "recording_control": {
+            "type": 1
+          }
+        },
+        "type": 5
+      }
+    }
+  ],
+  "timeZoneSettings": {
+    "timeZone": "America/Los_Angeles"
+  },
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GET https://ces.googleapis.com/v1/projects/${projectId}/locations/us/apps/cesapp-${uniqueId}/tools/cestool-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "search-tool",
+  "etag": "abcdef0123A=",
+  "googleSearchTool": {
+    "name": "search-tool"
+  },
+  "name": "projects/${projectId}/locations/us/apps/cesapp-${uniqueId}/tools/cestool-${uniqueId}",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GET https://ces.googleapis.com/v1/projects/${projectId}/locations/us/apps/cesapp-${uniqueId}/guardrails/cesguardrail-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "contentFilter": {
+    "bannedContents": [
+      "blocked_phrase"
+    ],
+    "matchType": 1
+  },
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "cesguardrail-${uniqueId}",
+  "etag": "abcdef0123A=",
+  "name": "projects/${projectId}/locations/us/apps/cesapp-${uniqueId}/guardrails/cesguardrail-${uniqueId}",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GET https://ces.googleapis.com/v1/projects/${projectId}/locations/us/apps/cesapp-${uniqueId}/toolsets/cestoolset-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "etag": "abcdef0123A=",
+  "name": "projects/${projectId}/locations/us/apps/cesapp-${uniqueId}/toolsets/cestoolset-${uniqueId}",
+  "openApiToolset": {
+    "openApiSchema": "openapi: 3.0.0\ninfo:\n  title: Minimal Toolset API\n  version: 1.0.0\nservers:\n  - url: https://example.com\npaths:\n  /status:\n    get:\n      operationId: getStatus\n      summary: Get service status\n      responses:\n        '200':\n          description: OK\n"
+  },
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GET https://ces.googleapis.com/v1/projects/${projectId}/locations/us/apps/cesapp-${uniqueId}/agents/cesagent-child-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "cesagent-child-${uniqueId}",
+  "etag": "abcdef0123A=",
+  "name": "projects/${projectId}/locations/us/apps/cesapp-${uniqueId}/agents/cesagent-child-${uniqueId}",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GET https://ces.googleapis.com/v1/projects/${projectId}/locations/us/apps/cesapp-${uniqueId}/agents/cesagent-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "afterAgentCallbacks": [
+    {
+      "description": "Updated callback after agent execution",
+      "pythonCode": "def after_agent_callback(callback_context):\n  return None\n"
+    }
+  ],
+  "afterModelCallbacks": [
+    {
+      "description": "Updated callback after model execution",
+      "pythonCode": "def after_model_callback(callback_context, llm_response):\n  return None\n"
+    }
+  ],
+  "afterToolCallbacks": [
+    {
+      "description": "Updated callback after tool execution",
+      "pythonCode": "def after_tool_callback(tool, args, tool_context, result):\n  return None\n"
+    }
+  ],
+  "beforeAgentCallbacks": [
+    {
+      "description": "Updated callback before agent execution",
+      "pythonCode": "def before_agent_callback(callback_context):\n  return None\n"
+    }
+  ],
+  "beforeModelCallbacks": [
+    {
+      "description": "Updated callback before model execution",
+      "pythonCode": "def before_model_callback(callback_context, llm_request):\n  return None\n"
+    }
+  ],
+  "beforeToolCallbacks": [
+    {
+      "description": "Updated callback before tool execution",
+      "pythonCode": "def before_tool_callback(tool, args, tool_context):\n  return None\n"
+    }
+  ],
+  "childAgents": [
+    "projects/${projectId}/locations/us/apps/cesapp-${uniqueId}/agents/cesagent-child-${uniqueId}"
+  ],
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "Updated maximal CesAgent description",
+  "displayName": "cesagent-maximal-updated-${uniqueId}",
+  "etag": "abcdef0123A=",
+  "guardrails": [
+    "projects/${projectId}/locations/us/apps/cesapp-${uniqueId}/guardrails/cesguardrail-${uniqueId}"
+  ],
+  "instruction": "You are an updated helpful assistant.",
+  "modelSettings": {
+    "model": "gemini-3.5-flash",
+    "temperature": 0.5
+  },
+  "name": "projects/${projectId}/locations/us/apps/cesapp-${uniqueId}/agents/cesagent-maximal-${uniqueId}",
+  "tools": [
+    "projects/${projectId}/locations/us/apps/cesapp-${uniqueId}/tools/cestool-${uniqueId}"
+  ],
+  "toolsets": [
+    {
+      "toolset": "projects/${projectId}/locations/us/apps/cesapp-${uniqueId}/toolsets/cestoolset-${uniqueId}"
+    }
+  ],
+  "transferRules": [
+    {
+      "childAgent": "projects/${projectId}/locations/us/apps/cesapp-${uniqueId}/agents/cesagent-child-${uniqueId}",
+      "deterministicTransfer": {
+        "expressionCondition": {
+          "expression": "session.params.user_query == 'escalate'"
+        }
+      },
+      "direction": 1
+    }
+  ],
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}

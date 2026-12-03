@@ -1,0 +1,40 @@
+GET https://secretmanager.googleapis.com/v1/projects/${projectId}/secrets/smsecret-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "etag": "abcdef0123A=",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectNumber}/secrets/smsecret-${uniqueId}",
+  "replication": {
+    "automatic": {}
+  }
+}
+
+---
+
+GET https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-central1/connections/csql-2207c2f91de5daaf?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "cloudSql": {
+    "connectionName": "${projectId}:us-central1:sql-${uniqueId}",
+    "databaseEngine": 1,
+    "maxConnections": 10,
+    "usernamePassword": {
+      "passwordSecretVersionName": "projects/${projectId}/secrets/smsecret-${uniqueId}/versions/smsecretversion-${uniqueId}",
+      "username": "updateduser"
+    }
+  },
+  "name": "projects/${projectId}/locations/us-central1/connections/csql-2207c2f91de5daaf",
+  "state": 2
+}

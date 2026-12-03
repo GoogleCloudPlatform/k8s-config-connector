@@ -225,6 +225,8 @@ func (x *Normalizer) Render(events test.LogEntries) string {
 	addReplacement("metadata.endTime", "2024-04-01T12:34:56.123456Z")
 	addReplacement("metadata.instance.createTime", "2024-04-01T12:34:56.123456Z")
 	addReplacement("metadata.instance.updateTime", "2024-04-01T12:34:56.123456Z")
+	addReplacement("metadata.instancePartition.createTime", "2024-04-01T12:34:56.123456Z")
+	addReplacement("metadata.instancePartition.updateTime", "2024-04-01T12:34:56.123456Z")
 
 	// Specific to vertexai
 	addReplacement("blobStoragePathPrefix", "cloud-ai-platform-00000000-1111-2222-3333-444444444444")
@@ -237,6 +239,14 @@ func (x *Normalizer) Render(events test.LogEntries) string {
 	addSetStringReplacement(".versionUpdateTime", "2024-04-01T12:34:56.123456Z")
 	addSetStringReplacement(".response.versionCreateTime", "2024-04-01T12:34:56.123456Z")
 	addSetStringReplacement(".response.versionUpdateTime", "2024-04-01T12:34:56.123456Z")
+
+	// Specific to Dialogflow
+	addReplacement("completeTime", "2024-04-01T12:34:56.123456Z")
+	addReplacement("response.completeTime", "2024-04-01T12:34:56.123456Z")
+	addReplacement("initialGenerator.createTime", "2024-04-01T12:34:56.123456Z")
+	addReplacement("initialGenerator.updateTime", "2024-04-01T12:34:56.123456Z")
+	addReplacement("response.initialGenerator.createTime", "2024-04-01T12:34:56.123456Z")
+	addReplacement("response.initialGenerator.updateTime", "2024-04-01T12:34:56.123456Z")
 
 	// Specific to Sql
 	addReplacement("serverCaCert.cert", "-----BEGIN CERTIFICATE-----\n-----END CERTIFICATE-----\n")
@@ -344,6 +354,7 @@ func (x *Normalizer) Render(events test.LogEntries) string {
 	events.RemoveHTTPResponseHeader("Alt-Svc")
 	events.RemoveHTTPResponseHeader("Server-Timing")
 	events.RemoveHTTPResponseHeader("Expires")
+	events.RemoveHTTPResponseHeader("X-Goog-Gcs-Base-Ts")
 
 	got := events.FormatHTTP()
 	normalizers := []func(string) string{}
@@ -392,6 +403,10 @@ func (x *Normalizer) Preprocess(events []*test.LogEntry) {
 			if len(tokens) == 2 && tokens[0] == "operations" {
 				id = strings.TrimPrefix(s, "operations/")
 			}
+			// operation name format: operations/build/{projectId}/{operationId}
+			if len(tokens) == 4 && tokens[0] == "operations" && tokens[1] == "build" {
+				id = tokens[3]
+			}
 			// operation name format: {prefix}/operations/{operationId}
 			if len(tokens) > 2 && tokens[len(tokens)-2] == "operations" {
 				id = tokens[len(tokens)-1]
@@ -408,6 +423,8 @@ func (x *Normalizer) Preprocess(events []*test.LogEntry) {
 				// Bigtable uses an unusual operation path: "operations/projects/${projectId}/instances/test-instance-${uniqueId}/locations/us-central1-b/operations/${operationID}"
 			case "accessPolicies":
 				// Access Context Manager uses an unusual operation path: "operations/accessPolicies/${accessPolicyId}/delete/${operationID}"
+			case "build":
+				// Cloud Build uses "operations/build/{project}/{id}"
 			default:
 				x.OperationIDs[id] = true
 			}

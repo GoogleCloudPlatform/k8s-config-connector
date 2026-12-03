@@ -2,9 +2,9 @@
 
 - **Primary Resource:** `AIPlatformHyperparameterTuningJob` (`aiplatform.cnrm.cloud.google.com/v1alpha1`)
 - **Resource Name:** `hptjob-minimal-${uniqueId}`
-- **Source Log:** `_http.log` (17 total HTTP entries, 0 dependency entries)
+- **Source Log:** `_http.log` (14 total HTTP entries, 0 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:a1275350ef4e4b75`
+- **Integrity Hash:** `sha256:2983378635277c59`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
@@ -27,10 +27,7 @@ _No `update.yaml` in this fixture._
 | 11 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.JobService/`<br>`CancelHyperparameterTuningJob` | Deleted resource |
 | 12 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.JobService/`<br>`GetHyperparameterTuningJob` | Pre-delete read |
 | 13 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.JobService/`<br>`GetHyperparameterTuningJob` | Pre-delete read |
-| 14 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.JobService/`<br>`CancelHyperparameterTuningJob` | Deleted resource |
-| 15 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.JobService/`<br>`GetHyperparameterTuningJob` | Pre-delete read |
-| 16 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.JobService/`<br>`GetHyperparameterTuningJob` | Pre-delete read |
-| 17 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.JobService/`<br>`DeleteHyperparameterTuningJob` | LRO: delete -> done (sync)<br>Deleted resource |
+| 14 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.JobService/`<br>`DeleteHyperparameterTuningJob` | LRO: delete -> done (sync)<br>Deleted resource |
 
 ## 3. Automated Validation Checks
 

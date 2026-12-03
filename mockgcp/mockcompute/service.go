@@ -95,6 +95,8 @@ func (s *MockService) Register(grpcServer *grpc.Server) {
 	pb.RegisterHealthChecksServer(grpcServer, &GlobalHealthCheckV1{MockService: s})
 
 	pb.RegisterRegionHealthAggregationPoliciesServer(grpcServer, &RegionHealthAggregationPoliciesV1{MockService: s})
+	pb.RegisterRegionHealthSourcesServer(grpcServer, &RegionHealthSourcesV1{MockService: s})
+	pb.RegisterRegionCompositeHealthChecksServer(grpcServer, &RegionCompositeHealthChecksV1{MockService: s})
 
 	pb.RegisterBackendServicesServer(grpcServer, &GlobalBackendServicesV1{MockService: s})
 	pb.RegisterRegionBackendServicesServer(grpcServer, &RegionalBackendServicesV1{MockService: s})
@@ -156,6 +158,7 @@ func (s *MockService) Register(grpcServer *grpc.Server) {
 	pb.RegisterInterconnectGroupsServer(grpcServer, &InterconnectGroupsV1{MockService: s})
 	pb.RegisterStoragePoolsServer(grpcServer, &StoragePoolsV1{MockService: s})
 	pb.RegisterInterconnectAttachmentGroupsServer(grpcServer, &InterconnectAttachmentGroupsV1{MockService: s})
+	pb.RegisterLicensesServer(grpcServer, &LicensesV1{MockService: s})
 }
 
 func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (http.Handler, error) {
@@ -349,6 +352,12 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 	if err := pb.RegisterRegionHealthAggregationPoliciesHandler(ctx, mux.ServeMux, conn); err != nil {
 		return nil, err
 	}
+	if err := pb.RegisterRegionHealthSourcesHandler(ctx, mux.ServeMux, conn); err != nil {
+		return nil, err
+	}
+	if err := pb.RegisterRegionCompositeHealthChecksHandler(ctx, mux.ServeMux, conn); err != nil {
+		return nil, err
+	}
 
 	// for ssl certs and the managedsslcerts
 	if err := pb.RegisterSslCertificatesHandler(ctx, mux.ServeMux, conn); err != nil {
@@ -400,6 +409,9 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 		return nil, err
 	}
 	if err := pb.RegisterInterconnectAttachmentGroupsHandler(ctx, mux.ServeMux, conn); err != nil {
+		return nil, err
+	}
+	if err := pb.RegisterLicensesHandler(ctx, mux.ServeMux, conn); err != nil {
 		return nil, err
 	}
 	if err := RegisterZoneVmExtensionPoliciesHandler(ctx, mux.ServeMux, &ZoneVmExtensionPoliciesV1{MockService: s}); err != nil {

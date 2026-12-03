@@ -42,10 +42,10 @@ func spannerInstancePartitionFuzzer() fuzztesting.KRMFuzzer {
 	// Spec fields
 	f.SpecField(".config")
 	f.SpecField(".display_name")
-	f.SpecField(".etag")
 
 	// Status fields
 	f.StatusField(".create_time")
+	f.StatusField(".etag")
 	f.StatusField(".referencing_backups")
 	f.StatusField(".referencing_databases")
 	f.StatusField(".state")

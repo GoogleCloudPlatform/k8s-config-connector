@@ -1,0 +1,17 @@
+apiVersion: securitycenter.cnrm.cloud.google.com/v1alpha1
+kind: SecuritycenterEventThreatDetectionCustomModule
+metadata:
+  name: scetdcm-max-${uniqueId}
+spec:
+  projectRef:
+    external: projects/${projectId}
+  displayName: "Updated Maximal Event Threat Detection Custom Module"
+  description: "An updated custom module for Event Threat Detection"
+  enablementState: ENABLED
+  type: CONFIGURABLE_BAD_IP
+  config:
+    metadata:
+      severity: HIGH
+      description: "My updated custom configurable bad IP module"
+    ips:
+      - 1.2.3.4

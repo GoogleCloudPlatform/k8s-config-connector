@@ -63,8 +63,10 @@ spec:
             description: VertexAIFeatureGroupSpec defines the desired state of VertexAIFeatureGroup
             properties:
               bigQuery:
-                description: Indicates that that the source of this FeatureGroup is
-                  BigQuery.
+                description: Indicates that features for this group come from BigQuery
+                  Table/View. By default treats the source as a sparse time series
+                  source. The BigQuery source table or view must have at least one
+                  entity ID column and a column named `feature_timestamp`.
                 properties:
                   bigQuerySource:
                     description: Required. Immutable. The BigQuery source URI that
@@ -121,14 +123,27 @@ spec:
               labels:
                 additionalProperties:
                   type: string
-                description: Optional. The labels with user-defined metadata to organize
-                  your FeatureGroup.
+                description: |-
+                  Optional. The labels with user-defined metadata to organize your
+                   FeatureGroup.
+
+                   Label keys and values can be no longer than 64 characters
+                   (Unicode codepoints), can only contain lowercase letters, numeric
+                   characters, underscores and dashes. International characters are allowed.
+
+                   See https://goo.gl/xmQnxf for more information on and examples of labels.
+                   No more than 64 user labels can be associated with one
+                   FeatureGroup(System labels are excluded)." System reserved label keys
+                   are prefixed with "aiplatform.googleapis.com/" and are immutable.
                 type: object
               location:
-                description: The location of this resource.
+                description: The location that this resource belongs to.
                 type: string
+                x-kubernetes-validations:
+                - message: Location is immutable.
+                  rule: self == oldSelf
               projectRef:
-                description: The project that this resource belongs to.
+                description: The Project that this resource belongs to.
                 oneOf:
                 - not:
                     required:
@@ -165,6 +180,7 @@ spec:
                 type: string
               serviceAgentType:
                 description: Optional. A service account type for BigQuery data reading.
+                  Retained from pre-existing v1beta1 schema for CRD backward compatibility.
                 type: string
             required:
             - location
@@ -220,9 +236,14 @@ spec:
                     description: Output only. Timestamp when this FeatureGroup was
                       created.
                     type: string
+                  etag:
+                    description: Optional. Used to perform consistent read-modify-write
+                      updates. If not set, a blind "overwrite" update happens.
+                    type: string
                   serviceAccountEmail:
                     description: Output only. The email of the service account used
-                      to read the BigQuery data.
+                      to read the BigQuery data. Retained from pre-existing v1beta1
+                      schema for CRD backward compatibility.
                     type: string
                   updateTime:
                     description: Output only. Timestamp when this FeatureGroup was
