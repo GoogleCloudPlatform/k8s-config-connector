@@ -239,7 +239,6 @@ BLOCKED_KINDS=(
     "SecurityCenterManagementEventThreatDetectionCustomModule"
     "SecurityCenterManagementSecurityHealthAnalyticsCustomModule"
     "SecurityCenterMuteConfig"
-    "SecuritycenterSecurityHealthAnalyticsCustomModule"
     "SecurityposturePosture"
     "SecurityposturePostureDeployment"
     "StorageBatchOperationsJob"

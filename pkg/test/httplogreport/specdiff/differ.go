@@ -364,9 +364,37 @@ func (d *Differ) populateFinalStateCoverage(diffs []Item) {
 
 func collectFinalPhaseResponseBodies(primary []*classifier.ClassifiedEntry, phase string) []map[string]any {
 	var bodies []map[string]any
+	if phase == logparser.PhaseUpdate {
+		// Include pre-delete reads from PhaseDelete (the state right after UPDATE, before DELETE mutation).
+		for i := 0; i < len(primary); i++ {
+			ce := primary[i]
+			if ce.Phase == logparser.PhaseDelete {
+				if ce.Entry.IsMutation() || ce.Entry.IsDelete() {
+					break
+				}
+				if b, ok := ce.Entry.Response.ParseJSONBody(); ok && b != nil {
+					bodies = append(bodies, b)
+				}
+			}
+		}
+	}
+
+	// Find the first mutation in the requested phase. Reads before the first mutation
+	// are pre-mutation reads (e.g. pre-update read) that cannot reflect the final post-mutation state.
+	firstMutIdx := -1
+	for i, ce := range primary {
+		if ce.Phase == phase && ce.Entry.IsMutation() {
+			firstMutIdx = i
+			break
+		}
+	}
+
 	for i := len(primary) - 1; i >= 0; i-- {
 		ce := primary[i]
 		if ce.Phase != phase {
+			continue
+		}
+		if firstMutIdx != -1 && i < firstMutIdx {
 			continue
 		}
 		if ce.LRO != nil && ce.LRO.FinalResponse != nil {
