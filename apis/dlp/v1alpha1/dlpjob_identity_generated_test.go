@@ -29,9 +29,10 @@ import (
 
 func TestDLPJobIdentity_Conformance(t *testing.T) {
 	identity.AssertConformance(t, identity.ConformanceCase[DLPJobIdentity]{
-		SampleExternal: "projects/my-project/locations/us-central1/dlpJobs/my-dlpjob",
-		WantHost:       "dlp.googleapis.com",
-		WantParent:     "projects/my-project/locations/us-central1",
+		SampleExternal:        "projects/my-project/locations/us-central1/dlpJobs/my-dlpjob",
+		WantHost:              "dlp.googleapis.com",
+		WantParent:            "projects/my-project/locations/us-central1",
+		ExpectServerGenerated: true,
 		WantIdentity: &DLPJobIdentity{
 			Project:  "my-project",
 			Location: "us-central1",

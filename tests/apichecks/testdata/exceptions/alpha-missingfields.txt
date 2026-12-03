@@ -6713,8 +6713,6 @@
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectDetails.requestedOptions.jobConfig.inspectConfig.customInfoTypes[].storedType.name" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectDetails.requestedOptions.jobConfig.inspectConfig.customInfoTypes[].surrogateType" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectDetails.requestedOptions.jobConfig.inspectConfig.excludeInfoTypes" is not set in unstructured objects
-[missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectDetails.requestedOptions.jobConfig.inspectConfig.includeQuote" is not set in unstructured objects
-[missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectDetails.requestedOptions.jobConfig.inspectConfig.infoTypes[].name" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectDetails.requestedOptions.jobConfig.inspectConfig.infoTypes[].sensitivityScore.score" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectDetails.requestedOptions.jobConfig.inspectConfig.infoTypes[].version" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectDetails.requestedOptions.jobConfig.inspectConfig.limits.maxFindingsPerInfoType[].infoType.name" is not set in unstructured objects
@@ -6722,8 +6720,6 @@
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectDetails.requestedOptions.jobConfig.inspectConfig.limits.maxFindingsPerInfoType[].infoType.version" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectDetails.requestedOptions.jobConfig.inspectConfig.limits.maxFindingsPerInfoType[].maxFindings" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectDetails.requestedOptions.jobConfig.inspectConfig.limits.maxFindingsPerItem" is not set in unstructured objects
-[missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectDetails.requestedOptions.jobConfig.inspectConfig.limits.maxFindingsPerRequest" is not set in unstructured objects
-[missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectDetails.requestedOptions.jobConfig.inspectConfig.minLikelihood" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectDetails.requestedOptions.jobConfig.inspectConfig.minLikelihoodPerInfoType[].infoType.name" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectDetails.requestedOptions.jobConfig.inspectConfig.minLikelihoodPerInfoType[].infoType.sensitivityScore.score" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectDetails.requestedOptions.jobConfig.inspectConfig.minLikelihoodPerInfoType[].infoType.version" is not set in unstructured objects
@@ -6759,15 +6755,11 @@
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectDetails.requestedOptions.jobConfig.storageConfig.bigQueryOptions.tableReference.datasetID" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectDetails.requestedOptions.jobConfig.storageConfig.bigQueryOptions.tableReference.projectID" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectDetails.requestedOptions.jobConfig.storageConfig.bigQueryOptions.tableReference.tableID" is not set in unstructured objects
-[missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectDetails.requestedOptions.jobConfig.storageConfig.cloudStorageOptions.bytesLimitPerFile" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectDetails.requestedOptions.jobConfig.storageConfig.cloudStorageOptions.bytesLimitPerFilePercent" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectDetails.requestedOptions.jobConfig.storageConfig.cloudStorageOptions.fileSet.regexFileSet.bucketName" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectDetails.requestedOptions.jobConfig.storageConfig.cloudStorageOptions.fileSet.regexFileSet.excludeRegex[]" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectDetails.requestedOptions.jobConfig.storageConfig.cloudStorageOptions.fileSet.regexFileSet.includeRegex[]" is not set in unstructured objects
-[missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectDetails.requestedOptions.jobConfig.storageConfig.cloudStorageOptions.fileSet.url" is not set in unstructured objects
-[missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectDetails.requestedOptions.jobConfig.storageConfig.cloudStorageOptions.fileTypes[]" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectDetails.requestedOptions.jobConfig.storageConfig.cloudStorageOptions.filesLimitPercent" is not set in unstructured objects
-[missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectDetails.requestedOptions.jobConfig.storageConfig.cloudStorageOptions.sampleMethod" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectDetails.requestedOptions.jobConfig.storageConfig.datastoreOptions.kind.name" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectDetails.requestedOptions.jobConfig.storageConfig.datastoreOptions.partitionID.namespaceID" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectDetails.requestedOptions.jobConfig.storageConfig.datastoreOptions.partitionID.projectID" is not set in unstructured objects
@@ -6850,8 +6842,6 @@
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectDetails.result.totalEstimatedBytes" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.jobTriggerName" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.lastModified" is not set in unstructured objects
-[missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
-[missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.riskDetails.categoricalStatsResult.valueFrequencyHistogramBuckets[].bucketSize" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.riskDetails.categoricalStatsResult.valueFrequencyHistogramBuckets[].bucketValueCount" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.riskDetails.categoricalStatsResult.valueFrequencyHistogramBuckets[].bucketValues[].count" is not set in unstructured objects
