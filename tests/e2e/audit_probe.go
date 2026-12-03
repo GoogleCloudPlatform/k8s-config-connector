@@ -216,12 +216,7 @@ func grpcEventToRESTProbeURL(e *test.LogEntry) (string, bool) {
 	}
 	desc, err := protoregistry.GlobalFiles.FindDescriptorByName(protoreflect.FullName(serviceFullName))
 	if err != nil {
-		if serviceFullName == "google.cloud.aiplatform.v1beta1.OnlineEvaluatorService" {
-			desc, err = protoregistry.GlobalFiles.FindDescriptorByName("google.cloud.aiplatform.v1beta1.onlineevaluator.OnlineEvaluatorService")
-		}
-		if err != nil {
-			return "", false
-		}
+		return "", false
 	}
 	sd, ok := desc.(protoreflect.ServiceDescriptor)
 	if !ok {
