@@ -219,6 +219,7 @@ BLOCKED_KINDS=(
     "NetworkSecurityMirroringDeployment"
     "NetworkSecurityPartnerSSEGateway"
     "NetworkSecurityPartnerSSERealm"
+    "NetworkServicesAgentGateway"
     "NotebookRuntime"
     "NotebooksRuntime"
     "NotebooksSchedule"
