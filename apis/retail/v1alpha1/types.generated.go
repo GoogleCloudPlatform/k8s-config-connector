@@ -18,11 +18,85 @@
 // krm.version: v1alpha1
 // proto.service: google.cloud.retail.v2
 // resource: RetailCatalog:Catalog
+// resource: RetailCompletionConfig:CompletionConfig
 // resource: RetailControl:Control
 // resource: RetailModel:Model
 // resource: RetailServingConfig:ServingConfig
 
 package v1alpha1
+
+/* unreachable type BigQuerySource
+// +kcc:proto=google.cloud.retail.v2.BigQuerySource
+type BigQuerySource struct {
+	// BigQuery time partitioned table's _PARTITIONDATE in YYYY-MM-DD format.
+	// +kcc:proto:field=google.cloud.retail.v2.BigQuerySource.partition_date
+	PartitionDate *Date `json:"partitionDate,omitempty"`
+
+	// The project ID (can be project # or ID) that the BigQuery source is in with
+	//  a length limit of 128 characters. If not specified, inherits the project
+	//  ID from the parent request.
+	// +kcc:proto:field=google.cloud.retail.v2.BigQuerySource.project_id
+	ProjectID *string `json:"projectID,omitempty"`
+
+	// Required. The BigQuery data set to copy the data from with a length limit
+	//  of 1,024 characters.
+	// +kcc:proto:field=google.cloud.retail.v2.BigQuerySource.dataset_id
+	DatasetID *string `json:"datasetID,omitempty"`
+
+	// Required. The BigQuery table to copy the data from with a length limit of
+	//  1,024 characters.
+	// +kcc:proto:field=google.cloud.retail.v2.BigQuerySource.table_id
+	TableID *string `json:"tableID,omitempty"`
+
+	// Intermediate Cloud Storage directory used for the import with a length
+	//  limit of 2,000 characters. Can be specified if one wants to have the
+	//  BigQuery export to a specific Cloud Storage directory.
+	// +kcc:proto:field=google.cloud.retail.v2.BigQuerySource.gcs_staging_dir
+	GCSStagingDir *string `json:"gcsStagingDir,omitempty"`
+
+	// The schema to use when parsing the data from the source.
+	//
+	//  Supported values for product imports:
+	//
+	//  * `product` (default): One JSON [Product][google.cloud.retail.v2.Product]
+	//  per line. Each product must
+	//    have a valid [Product.id][google.cloud.retail.v2.Product.id].
+	//  * `product_merchant_center`: See [Importing catalog data from Merchant
+	//    Center](https://cloud.google.com/retail/recommendations-ai/docs/upload-catalog#mc).
+	//
+	//  Supported values for user events imports:
+	//
+	//  * `user_event` (default): One JSON
+	//  [UserEvent][google.cloud.retail.v2.UserEvent] per line.
+	//  * `user_event_ga360`:
+	//    The schema is available here:
+	//    https://support.google.com/analytics/answer/3437719.
+	//  * `user_event_ga4`:
+	//    The schema is available here:
+	//    https://support.google.com/analytics/answer/7029846.
+	//
+	//  Supported values for autocomplete imports:
+	//
+	//  * `suggestions` (default): One JSON completion suggestion per line.
+	//  * `denylist`:  One JSON deny suggestion per line.
+	//  * `allowlist`:  One JSON allow suggestion per line.
+	// +kcc:proto:field=google.cloud.retail.v2.BigQuerySource.data_schema
+	DataSchema *string `json:"dataSchema,omitempty"`
+}
+*/
+
+/* unreachable type CompletionDataInputConfig
+// +kcc:proto=google.cloud.retail.v2.CompletionDataInputConfig
+type CompletionDataInputConfig struct {
+	// Required. BigQuery input source.
+	//
+	//  Add the IAM permission "BigQuery Data Viewer" for
+	//  cloud-retail-customer-data-access@system.gserviceaccount.com before
+	//  using this feature otherwise an error is thrown.
+	// +kcc:proto:field=google.cloud.retail.v2.CompletionDataInputConfig.big_query_source
+	BigQuerySource *BigQuerySource `json:"bigQuerySource,omitempty"`
+}
+*/
 
 // +kcc:proto=google.cloud.retail.v2.Condition
 type Condition struct {
@@ -400,4 +474,92 @@ type SearchRequest_PersonalizationSpec struct {
 	//  [Mode.AUTO][google.cloud.retail.v2.SearchRequest.PersonalizationSpec.Mode.AUTO].
 	// +kcc:proto:field=google.cloud.retail.v2.SearchRequest.PersonalizationSpec.mode
 	Mode *string `json:"mode,omitempty"`
+}
+
+// +kcc:proto=google.type.Date
+type Date struct {
+	// Year of the date. Must be from 1 to 9999, or 0 to specify a date without
+	//  a year.
+	// +kcc:proto:field=google.type.Date.year
+	Year *int32 `json:"year,omitempty"`
+
+	// Month of a year. Must be from 1 to 12, or 0 to specify a year without a
+	//  month and day.
+	// +kcc:proto:field=google.type.Date.month
+	Month *int32 `json:"month,omitempty"`
+
+	// Day of a month. Must be from 1 to 31 and valid for the year and month, or 0
+	//  to specify a year by itself or a year and month where the day isn't
+	//  significant.
+	// +kcc:proto:field=google.type.Date.day
+	Day *int32 `json:"day,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.retail.v2.BigQuerySource
+type BigQuerySourceObservedState struct {
+	// BigQuery time partitioned table's _PARTITIONDATE in YYYY-MM-DD format.
+	// +kcc:proto:field=google.cloud.retail.v2.BigQuerySource.partition_date
+	PartitionDate *Date `json:"partitionDate,omitempty"`
+
+	// The project ID (can be project # or ID) that the BigQuery source is in with
+	//  a length limit of 128 characters. If not specified, inherits the project
+	//  ID from the parent request.
+	// +kcc:proto:field=google.cloud.retail.v2.BigQuerySource.project_id
+	ProjectID *string `json:"projectID,omitempty"`
+
+	// Required. The BigQuery data set to copy the data from with a length limit
+	//  of 1,024 characters.
+	// +kcc:proto:field=google.cloud.retail.v2.BigQuerySource.dataset_id
+	DatasetID *string `json:"datasetID,omitempty"`
+
+	// Required. The BigQuery table to copy the data from with a length limit of
+	//  1,024 characters.
+	// +kcc:proto:field=google.cloud.retail.v2.BigQuerySource.table_id
+	TableID *string `json:"tableID,omitempty"`
+
+	// Intermediate Cloud Storage directory used for the import with a length
+	//  limit of 2,000 characters. Can be specified if one wants to have the
+	//  BigQuery export to a specific Cloud Storage directory.
+	// +kcc:proto:field=google.cloud.retail.v2.BigQuerySource.gcs_staging_dir
+	GCSStagingDir *string `json:"gcsStagingDir,omitempty"`
+
+	// The schema to use when parsing the data from the source.
+	//
+	//  Supported values for product imports:
+	//
+	//  * `product` (default): One JSON [Product][google.cloud.retail.v2.Product]
+	//  per line. Each product must
+	//    have a valid [Product.id][google.cloud.retail.v2.Product.id].
+	//  * `product_merchant_center`: See [Importing catalog data from Merchant
+	//    Center](https://cloud.google.com/retail/recommendations-ai/docs/upload-catalog#mc).
+	//
+	//  Supported values for user events imports:
+	//
+	//  * `user_event` (default): One JSON
+	//  [UserEvent][google.cloud.retail.v2.UserEvent] per line.
+	//  * `user_event_ga360`:
+	//    The schema is available here:
+	//    https://support.google.com/analytics/answer/3437719.
+	//  * `user_event_ga4`:
+	//    The schema is available here:
+	//    https://support.google.com/analytics/answer/7029846.
+	//
+	//  Supported values for autocomplete imports:
+	//
+	//  * `suggestions` (default): One JSON completion suggestion per line.
+	//  * `denylist`:  One JSON deny suggestion per line.
+	//  * `allowlist`:  One JSON allow suggestion per line.
+	// +kcc:proto:field=google.cloud.retail.v2.BigQuerySource.data_schema
+	DataSchema *string `json:"dataSchema,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.retail.v2.CompletionDataInputConfig
+type CompletionDataInputConfigObservedState struct {
+	// Required. BigQuery input source.
+	//
+	//  Add the IAM permission "BigQuery Data Viewer" for
+	//  cloud-retail-customer-data-access@system.gserviceaccount.com before
+	//  using this feature otherwise an error is thrown.
+	// +kcc:proto:field=google.cloud.retail.v2.CompletionDataInputConfig.big_query_source
+	BigQuerySource *BigQuerySourceObservedState `json:"bigQuerySource,omitempty"`
 }
