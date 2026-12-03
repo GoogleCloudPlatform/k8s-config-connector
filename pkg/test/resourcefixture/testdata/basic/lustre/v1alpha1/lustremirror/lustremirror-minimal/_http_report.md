@@ -4,7 +4,7 @@
 - **Resource Name:** `lustremirror-minimal-${uniqueId}`
 - **Source Log:** `_http.log` (30 total HTTP entries, 21 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:aec85c1510bfe0c4`
+- **Integrity Hash:** `sha256:c1343e904c8e827c`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
