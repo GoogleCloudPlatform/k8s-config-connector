@@ -8670,8 +8670,6 @@
 [missing_field] crd=recaptchaenterprisefirewallpolicies.recaptchaenterprise.cnrm.cloud.google.com version=v1alpha1: field ".spec.actions[].substitute.path" is not set in unstructured objects
 [missing_field] crd=recaptchaenterprisefirewallpolicies.recaptchaenterprise.cnrm.cloud.google.com version=v1alpha1: field ".spec.condition" is not set in unstructured objects
 [missing_field] crd=recaptchaenterprisefirewallpolicies.recaptchaenterprise.cnrm.cloud.google.com version=v1alpha1: field ".spec.path" is not set in unstructured objects
-[missing_field] crd=retailattributesconfigs.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.catalogAttributes" is not set in unstructured objects
-[missing_field] crd=retailattributesconfigs.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.parentRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=retailcompletionconfigs.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.autoLearning" is not set in unstructured objects
 [missing_field] crd=retailcompletionconfigs.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.matchingOrder" is not set in unstructured objects
 [missing_field] crd=retailcompletionconfigs.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.maxSuggestions" is not set in unstructured objects

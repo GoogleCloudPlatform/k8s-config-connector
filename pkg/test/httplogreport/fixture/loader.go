@@ -291,7 +291,7 @@ func (d *Data) IsNonDeletable() bool {
 		"LoggingLogBucket",
 		"PrivateCACertificate",
 		"Project", "Folder", "ResourceManagerPolicy",
-		"RetailCatalog",
+		"RetailAttributesConfig", "RetailCatalog",
 		"StorageControlFolderIntelligenceConfig":
 		return true
 	}
