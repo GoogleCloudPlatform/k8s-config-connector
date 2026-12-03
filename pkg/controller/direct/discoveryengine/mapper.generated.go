@@ -1206,42 +1206,6 @@ func DiscoveryEngineCMEKConfigSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, i
 	out.SingleRegionKeys = direct.Slice_ToProto(mapCtx, in.SingleRegionKeys, SingleRegionKeyWithRefs_v1alpha1_ToProto)
 	return out
 }
-func DiscoveryEngineCollectionObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Collection) *krmdiscoveryenginev1alpha1.DiscoveryEngineCollectionObservedState {
-	if in == nil {
-		return nil
-	}
-	out := &krmdiscoveryenginev1alpha1.DiscoveryEngineCollectionObservedState{}
-	// MISSING: Name
-	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
-	return out
-}
-func DiscoveryEngineCollectionObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdiscoveryenginev1alpha1.DiscoveryEngineCollectionObservedState) *pb.Collection {
-	if in == nil {
-		return nil
-	}
-	out := &pb.Collection{}
-	// MISSING: Name
-	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
-	return out
-}
-func DiscoveryEngineCollectionSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Collection) *krmdiscoveryenginev1alpha1.DiscoveryEngineCollectionSpec {
-	if in == nil {
-		return nil
-	}
-	out := &krmdiscoveryenginev1alpha1.DiscoveryEngineCollectionSpec{}
-	// MISSING: Name
-	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
-	return out
-}
-func DiscoveryEngineCollectionSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdiscoveryenginev1alpha1.DiscoveryEngineCollectionSpec) *pb.Collection {
-	if in == nil {
-		return nil
-	}
-	out := &pb.Collection{}
-	// MISSING: Name
-	out.DisplayName = direct.ValueOf(in.DisplayName)
-	return out
-}
 func DiscoveryEngineControlSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Control) *krmdiscoveryenginev1alpha1.DiscoveryEngineControlSpec {
 	if in == nil {
 		return nil

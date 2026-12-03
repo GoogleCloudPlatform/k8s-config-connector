@@ -198,14 +198,4 @@
   4. **Enum Values for Banned Phrases**: The `BannedPhrase.matchType` enum accepts `SIMPLE_STRING_MATCH` and `WORD_BOUNDARY_STRING_MATCH` (rather than `EXACT_MATCH`).
   5. **Validation**: Both minimal and maximal fixtures recorded cleanly against real GCP (`cnrm-barni-4`) with 7/7 automated validation checks passed in `_http_report.md`. Round-trip fuzzer passed 200/200 seeds without errors.
 
-### [2026-12-01] DiscoveryEngineCollection Greenfield Prepopulation
-- **Context**: Prepopulating direct KRM types, IdentityV2, and `judgement_queue.yaml` for DiscoveryEngineCollection (Issue #16937).
-- **Details**:
-  1. `Collection` in proto is backed by `google.cloud.discoveryengine.v1.Collection` with resource pattern `projects/{project}/locations/{location}/collections/{collection}`.
-  2. In proto service definitions, `Collection` does not have Create/Update RPCs (only Delete/Get/GetIamPolicy/SetIamPolicy). Added `--allow-non-declarative` to `generate-types` in `apis/discoveryengine/generate.sh` so scaffolding succeeds.
-  3. Added `DiscoveryEngineCollection:Collection` to `generate-types` and `generate-identity` under `${NEW_PROTO_OUT}` in `apis/discoveryengine/generate.sh`.
-  4. Ran `./apis/discoveryengine/generate.sh` to generate `discoveryenginecollection_types.go`, `discoveryenginecollection_identity.generated.go`, `discoveryenginecollection_identity_generated_test.go`, `discoveryenginecollection_reference.generated.go`, CRD YAML, and open entries in `judgement_queue.yaml`.
-  5. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`.
-- **Impact**: Prepopulates initial direct KRM types, identity, reference, CRD, and open judgement queue items for DiscoveryEngineCollection, ready for Step 1b triage.
-
 

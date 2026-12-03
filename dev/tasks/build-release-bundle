@@ -173,7 +173,6 @@ BLOCKED_KINDS=(
     "DialogflowTransitionRouteGroup"
     "DialogflowWebhook"
     "DiscoveryEngineCMEKConfig"
-    "DiscoveryEngineCollection"
     "DiscoveryEngineIdentityMappingStore"
     "DLPContentPolicy"
     "DLPDiscoveryConfig"
