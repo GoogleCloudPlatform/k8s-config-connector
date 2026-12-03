@@ -21,6 +21,34 @@
 # file does not have.
 
 entries:
+  - kind: RetailAttributesConfig
+    group: retail.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: open
+  - kind: RetailAttributesConfig
+    group: retail.cnrm.cloud.google.com
+    reason: identity-root-unknown
+    detail: pattern "projects/{project}/locations/{location}/catalogs/{catalog}/attributesConfig" contains ancestor segment(s) catalogs/{catalog} with no matching reference or field on RetailAttributesConfigSpec
+    status: open
+  - kind: RetailAttributesConfig
+    group: retail.cnrm.cloud.google.com
+    field: .spec.catalogAttributes
+    reason: message-map-derived
+    detail: derived as map[string]CatalogAttribute from proto google.cloud.retail.v2.CatalogAttribute; verify Go type and mapping
+    status: open
+  - kind: RetailAttributesConfig
+    group: retail.cnrm.cloud.google.com
+    field: .spec.catalogRef
+    reason: parent-ref-guessed
+    detail: emitted as a reference to RetailCatalogRef, read from the catalogs segment of projects/{project}/locations/{location}/catalogs/{catalog}/attributesConfig; the field name comes from the pattern rather than the proto, so confirm both the name and the target
+    status: open
+  - kind: RetailAttributesConfig
+    group: retail.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: the parent is projects/{project}/locations/{location}/catalogs/{catalog}, which already names the location; a reference to it could replace location and the root reference
+    status: open
   - kind: RetailCatalog
     group: retail.cnrm.cloud.google.com
     reason: untriaged-bulk-generation

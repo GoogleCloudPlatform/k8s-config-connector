@@ -1,5 +1,10 @@
 # Retail Service Journal
 
+## RetailAttributesConfig
+- Greenfield Step 1a prepopulated via `generate-types`, `generate-identity`, and `generate-mapper` for `google.cloud.retail.v2.AttributesConfig`.
+- Resource URL pattern: `projects/{project}/locations/{location}/catalogs/{catalog}/attributesConfig`.
+- Added `RetailAttributesConfig` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+
 ## RetailCompletionConfig
 - Greenfield Step 1a prepopulated via `generate-types` and `generate-identity` for `google.cloud.retail.v2.CompletionConfig`.
 - Resource URL pattern: `projects/{project}/locations/{location}/catalogs/{catalog}/completionConfig`.
