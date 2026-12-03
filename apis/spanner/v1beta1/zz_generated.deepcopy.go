@@ -89,23 +89,23 @@ func (in *AutoscalingConfig_AsymmetricAutoscalingOption_AutoscalingConfigOverrid
 		*out = new(AutoscalingConfig_AutoscalingLimits)
 		(*in).DeepCopyInto(*out)
 	}
-	if in.AutoscalingTargetHighPriorityCpuUtilizationPercent != nil {
-		in, out := &in.AutoscalingTargetHighPriorityCpuUtilizationPercent, &out.AutoscalingTargetHighPriorityCpuUtilizationPercent
+	if in.AutoscalingTargetHighPriorityCPUUtilizationPercent != nil {
+		in, out := &in.AutoscalingTargetHighPriorityCPUUtilizationPercent, &out.AutoscalingTargetHighPriorityCPUUtilizationPercent
 		*out = new(int32)
 		**out = **in
 	}
-	if in.AutoscalingTargetTotalCpuUtilizationPercent != nil {
-		in, out := &in.AutoscalingTargetTotalCpuUtilizationPercent, &out.AutoscalingTargetTotalCpuUtilizationPercent
+	if in.AutoscalingTargetTotalCPUUtilizationPercent != nil {
+		in, out := &in.AutoscalingTargetTotalCPUUtilizationPercent, &out.AutoscalingTargetTotalCPUUtilizationPercent
 		*out = new(int32)
 		**out = **in
 	}
-	if in.DisableHighPriorityCpuAutoscaling != nil {
-		in, out := &in.DisableHighPriorityCpuAutoscaling, &out.DisableHighPriorityCpuAutoscaling
+	if in.DisableHighPriorityCPUAutoscaling != nil {
+		in, out := &in.DisableHighPriorityCPUAutoscaling, &out.DisableHighPriorityCPUAutoscaling
 		*out = new(bool)
 		**out = **in
 	}
-	if in.DisableTotalCpuAutoscaling != nil {
-		in, out := &in.DisableTotalCpuAutoscaling, &out.DisableTotalCpuAutoscaling
+	if in.DisableTotalCPUAutoscaling != nil {
+		in, out := &in.DisableTotalCPUAutoscaling, &out.DisableTotalCPUAutoscaling
 		*out = new(bool)
 		**out = **in
 	}
@@ -169,8 +169,8 @@ func (in *AutoscalingConfig_AutoscalingTargets) DeepCopyInto(out *AutoscalingCon
 		*out = new(int32)
 		**out = **in
 	}
-	if in.TotalCpuUtilizationPercent != nil {
-		in, out := &in.TotalCpuUtilizationPercent, &out.TotalCpuUtilizationPercent
+	if in.TotalCPUUtilizationPercent != nil {
+		in, out := &in.TotalCPUUtilizationPercent, &out.TotalCPUUtilizationPercent
 		*out = new(int32)
 		**out = **in
 	}

@@ -1,0 +1,997 @@
+# Phase: CREATE
+GET https://spanner.googleapis.com/v1/projects/${projectId}/instances/spannerinstance-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Instance not found: projects/${projectId}/instances/spannerinstance-${uniqueId}",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://spanner.googleapis.com/v1/projects/${projectId}/instances?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+
+{
+  "instance": {
+    "autoscalingConfig": {
+      "asymmetricAutoscalingOptions": [
+        {
+          "overrides": {
+            "autoscalingLimits": {
+              "maxNodes": 2,
+              "minNodes": 1
+            },
+            "autoscalingTargetTotalCpuUtilizationPercent": 70,
+            "disableHighPriorityCpuAutoscaling": true
+          },
+          "replicaSelection": {
+            "location": "us-west1"
+          }
+        },
+        {
+          "overrides": {
+            "autoscalingLimits": {
+              "maxNodes": 2,
+              "minNodes": 1
+            },
+            "autoscalingTargetHighPriorityCpuUtilizationPercent": 70,
+            "disableTotalCpuAutoscaling": true
+          },
+          "replicaSelection": {
+            "location": "us-west2"
+          }
+        }
+      ],
+      "autoscalingLimits": {
+        "maxNodes": 2,
+        "minNodes": 1
+      },
+      "autoscalingTargets": {
+        "highPriorityCpuUtilizationPercent": 65,
+        "storageUtilizationPercent": 80,
+        "totalCpuUtilizationPercent": 75
+      }
+    },
+    "config": "projects/${projectId}/instanceConfigs/nam6",
+    "displayName": "Advanced Autoscaling Instance",
+    "edition": 3,
+    "instanceType": 1,
+    "labels": {
+      "cnrm-test": "true",
+      "managed-by-cnrm": "true"
+    },
+    "name": "projects/${projectId}/instances/spannerinstance-${uniqueId}"
+  },
+  "instanceId": "spannerinstance-${uniqueId}",
+  "parent": "projects/${projectId}"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.spanner.admin.instance.v1.CreateInstanceMetadata",
+    "instance": {
+      "autoscalingConfig": {
+        "asymmetricAutoscalingOptions": [
+          {
+            "overrides": {
+              "autoscalingLimits": {
+                "maxNodes": 2,
+                "minNodes": 1
+              },
+              "autoscalingTargetTotalCpuUtilizationPercent": 70,
+              "disableHighPriorityCpuAutoscaling": true
+            },
+            "replicaSelection": {
+              "location": "us-west1",
+              "replicaType": 2
+            }
+          },
+          {
+            "overrides": {
+              "autoscalingLimits": {
+                "maxNodes": 2,
+                "minNodes": 1
+              },
+              "autoscalingTargetHighPriorityCpuUtilizationPercent": 70,
+              "disableTotalCpuAutoscaling": true
+            },
+            "replicaSelection": {
+              "location": "us-west2",
+              "replicaType": 2
+            }
+          }
+        ],
+        "autoscalingLimits": {
+          "maxNodes": 2,
+          "minNodes": 1
+        },
+        "autoscalingTargets": {
+          "highPriorityCpuUtilizationPercent": 65,
+          "storageUtilizationPercent": 80,
+          "totalCpuUtilizationPercent": 75
+        }
+      },
+      "config": "projects/${projectId}/instanceConfigs/nam6",
+      "defaultBackupScheduleType": 2,
+      "displayName": "Advanced Autoscaling Instance",
+      "edition": 3,
+      "instanceType": 1,
+      "labels": {
+        "cnrm-test": "true",
+        "managed-by-cnrm": "true"
+      },
+      "name": "projects/${projectId}/instances/spannerinstance-${uniqueId}",
+      "nodeCount": 1,
+      "processingUnits": 1000,
+      "replicaComputeCapacity": [
+        {
+          "nodeCount": 1,
+          "replicaSelection": {
+            "location": "us-central2",
+            "replicaType": 3
+          }
+        },
+        {
+          "nodeCount": 1,
+          "replicaSelection": {
+            "location": "us-east1",
+            "replicaType": 1
+          }
+        },
+        {
+          "nodeCount": 1,
+          "replicaSelection": {
+            "location": "us-central1",
+            "replicaType": 1
+          }
+        },
+        {
+          "nodeCount": 1,
+          "replicaSelection": {
+            "location": "us-west1",
+            "replicaType": 2
+          }
+        },
+        {
+          "nodeCount": 1,
+          "replicaSelection": {
+            "location": "us-west2",
+            "replicaType": 2
+          }
+        }
+      ],
+      "resourceLocation": "us",
+      "state": 2
+    },
+    "startTime": "2024-04-01T12:34:56.123456Z"
+  },
+  "name": "projects/${projectId}/instances/spannerinstance-${uniqueId}/operations/${operationID}"
+}
+
+---
+
+GET https://spanner.googleapis.com/v1/projects/${projectId}/instances/spannerinstance-${uniqueId}/operations/${operationID}
+Content-Type: application/json
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.spanner.admin.instance.v1.CreateInstanceMetadata",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "expectedFulfillmentPeriod": "FULFILLMENT_PERIOD_NORMAL",
+    "instance": {
+      "autoscalingConfig": {
+        "asymmetricAutoscalingOptions": [
+          {
+            "overrides": {
+              "autoscalingLimits": {
+                "maxNodes": 2,
+                "minNodes": 1
+              },
+              "autoscalingTargetTotalCpuUtilizationPercent": 70,
+              "disableHighPriorityCpuAutoscaling": true
+            },
+            "replicaSelection": {
+              "location": "us-west1"
+            }
+          },
+          {
+            "overrides": {
+              "autoscalingLimits": {
+                "maxNodes": 2,
+                "minNodes": 1
+              },
+              "autoscalingTargetHighPriorityCpuUtilizationPercent": 70,
+              "disableTotalCpuAutoscaling": true
+            },
+            "replicaSelection": {
+              "location": "us-west2"
+            }
+          }
+        ],
+        "autoscalingLimits": {
+          "maxNodes": 2,
+          "minNodes": 1
+        },
+        "autoscalingTargets": {
+          "highPriorityCpuUtilizationPercent": 65,
+          "storageUtilizationPercent": 80,
+          "totalCpuUtilizationPercent": 75
+        }
+      },
+      "config": "projects/${projectId}/instanceConfigs/nam6",
+      "createTime": "2024-04-01T12:34:56.123456Z",
+      "defaultBackupScheduleType": "AUTOMATIC",
+      "displayName": "Advanced Autoscaling Instance",
+      "edition": "ENTERPRISE_PLUS",
+      "instanceType": "PROVISIONED",
+      "labels": {
+        "cnrm-test": "true",
+        "managed-by-cnrm": "true"
+      },
+      "name": "projects/${projectId}/instances/spannerinstance-${uniqueId}",
+      "nodeCount": 1,
+      "processingUnits": 1000,
+      "replicaComputeCapacity": [
+        {
+          "nodeCount": 1,
+          "replicaSelection": {
+            "location": "us-central2"
+          }
+        },
+        {
+          "nodeCount": 1,
+          "replicaSelection": {
+            "location": "us-east1"
+          }
+        },
+        {
+          "nodeCount": 1,
+          "replicaSelection": {
+            "location": "us-central1"
+          }
+        },
+        {
+          "nodeCount": 1,
+          "replicaSelection": {
+            "location": "us-west1"
+          }
+        },
+        {
+          "nodeCount": 1,
+          "replicaSelection": {
+            "location": "us-west2"
+          }
+        }
+      ],
+      "resourceLocation": "us",
+      "state": "READY",
+      "updateTime": "2024-04-01T12:34:56.123456Z"
+    },
+    "startTime": "2024-04-01T12:34:56.123456Z"
+  },
+  "name": "projects/${projectId}/instances/spannerinstance-${uniqueId}/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.spanner.admin.instance.v1.Instance",
+    "autoscalingConfig": {
+      "asymmetricAutoscalingOptions": [
+        {
+          "overrides": {
+            "autoscalingLimits": {
+              "maxNodes": 2,
+              "minNodes": 1
+            },
+            "autoscalingTargetTotalCpuUtilizationPercent": 70,
+            "disableHighPriorityCpuAutoscaling": true
+          },
+          "replicaSelection": {
+            "location": "us-west1"
+          }
+        },
+        {
+          "overrides": {
+            "autoscalingLimits": {
+              "maxNodes": 2,
+              "minNodes": 1
+            },
+            "autoscalingTargetHighPriorityCpuUtilizationPercent": 70,
+            "disableTotalCpuAutoscaling": true
+          },
+          "replicaSelection": {
+            "location": "us-west2"
+          }
+        }
+      ],
+      "autoscalingLimits": {
+        "maxNodes": 2,
+        "minNodes": 1
+      },
+      "autoscalingTargets": {
+        "highPriorityCpuUtilizationPercent": 65,
+        "storageUtilizationPercent": 80,
+        "totalCpuUtilizationPercent": 75
+      }
+    },
+    "config": "projects/${projectId}/instanceConfigs/nam6",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "defaultBackupScheduleType": "AUTOMATIC",
+    "displayName": "Advanced Autoscaling Instance",
+    "edition": "ENTERPRISE_PLUS",
+    "instanceType": "PROVISIONED",
+    "labels": {
+      "cnrm-test": "true",
+      "managed-by-cnrm": "true"
+    },
+    "name": "projects/${projectId}/instances/spannerinstance-${uniqueId}",
+    "nodeCount": 1,
+    "processingUnits": 1000,
+    "replicaComputeCapacity": [
+      {
+        "nodeCount": 1,
+        "replicaSelection": {
+          "location": "us-central2"
+        }
+      },
+      {
+        "nodeCount": 1,
+        "replicaSelection": {
+          "location": "us-east1"
+        }
+      },
+      {
+        "nodeCount": 1,
+        "replicaSelection": {
+          "location": "us-central1"
+        }
+      },
+      {
+        "nodeCount": 1,
+        "replicaSelection": {
+          "location": "us-west1"
+        }
+      },
+      {
+        "nodeCount": 1,
+        "replicaSelection": {
+          "location": "us-west2"
+        }
+      }
+    ],
+    "resourceLocation": "us",
+    "state": "READY",
+    "updateTime": "2024-04-01T12:34:56.123456Z"
+  }
+}
+
+---
+
+# Phase: UPDATE
+GET https://spanner.googleapis.com/v1/projects/${projectId}/instances/spannerinstance-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "autoscalingConfig": {
+    "asymmetricAutoscalingOptions": [
+      {
+        "overrides": {
+          "autoscalingLimits": {
+            "maxNodes": 2,
+            "minNodes": 1
+          },
+          "autoscalingTargetTotalCpuUtilizationPercent": 70,
+          "disableHighPriorityCpuAutoscaling": true
+        },
+        "replicaSelection": {
+          "location": "us-west1"
+        }
+      },
+      {
+        "overrides": {
+          "autoscalingLimits": {
+            "maxNodes": 2,
+            "minNodes": 1
+          },
+          "autoscalingTargetHighPriorityCpuUtilizationPercent": 70,
+          "disableTotalCpuAutoscaling": true
+        },
+        "replicaSelection": {
+          "location": "us-west2"
+        }
+      }
+    ],
+    "autoscalingLimits": {
+      "maxNodes": 2,
+      "minNodes": 1
+    },
+    "autoscalingTargets": {
+      "highPriorityCpuUtilizationPercent": 65,
+      "storageUtilizationPercent": 80,
+      "totalCpuUtilizationPercent": 75
+    }
+  },
+  "config": "projects/${projectId}/instanceConfigs/nam6",
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "defaultBackupScheduleType": 2,
+  "displayName": "Advanced Autoscaling Instance",
+  "edition": 3,
+  "instanceType": 1,
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/instances/spannerinstance-${uniqueId}",
+  "nodeCount": 1,
+  "processingUnits": 1000,
+  "replicaComputeCapacity": [
+    {
+      "nodeCount": 1,
+      "replicaSelection": {
+        "location": "us-central2"
+      }
+    },
+    {
+      "nodeCount": 1,
+      "replicaSelection": {
+        "location": "us-east1"
+      }
+    },
+    {
+      "nodeCount": 1,
+      "replicaSelection": {
+        "location": "us-central1"
+      }
+    },
+    {
+      "nodeCount": 1,
+      "replicaSelection": {
+        "location": "us-west1"
+      }
+    },
+    {
+      "nodeCount": 1,
+      "replicaSelection": {
+        "location": "us-west2"
+      }
+    }
+  ],
+  "resourceLocation": "us",
+  "state": 2,
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+PATCH https://spanner.googleapis.com/v1/projects/${projectId}/instances/spannerinstance-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+
+{
+  "fieldMask": "displayName,autoscalingConfig",
+  "instance": {
+    "autoscalingConfig": {
+      "asymmetricAutoscalingOptions": [
+        {
+          "overrides": {
+            "autoscalingLimits": {
+              "maxProcessingUnits": 4000,
+              "minProcessingUnits": 2000
+            },
+            "autoscalingTargetTotalCpuUtilizationPercent": 75,
+            "disableHighPriorityCpuAutoscaling": true
+          },
+          "replicaSelection": {
+            "location": "us-west1"
+          }
+        },
+        {
+          "overrides": {
+            "autoscalingLimits": {
+              "maxProcessingUnits": 4000,
+              "minProcessingUnits": 2000
+            },
+            "autoscalingTargetHighPriorityCpuUtilizationPercent": 75,
+            "disableTotalCpuAutoscaling": true
+          },
+          "replicaSelection": {
+            "location": "us-west2"
+          }
+        }
+      ],
+      "autoscalingLimits": {
+        "maxProcessingUnits": 4000,
+        "minProcessingUnits": 2000
+      },
+      "autoscalingTargets": {
+        "highPriorityCpuUtilizationPercent": 70,
+        "storageUtilizationPercent": 85,
+        "totalCpuUtilizationPercent": 80
+      }
+    },
+    "config": "projects/${projectId}/instanceConfigs/nam6",
+    "displayName": "Adv Autoscaling Instance Upd",
+    "edition": 3,
+    "instanceType": 1,
+    "labels": {
+      "cnrm-test": "true",
+      "managed-by-cnrm": "true"
+    },
+    "name": "projects/${projectId}/instances/spannerinstance-${uniqueId}"
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.spanner.admin.instance.v1.UpdateInstanceMetadata",
+    "instance": {
+      "autoscalingConfig": {
+        "asymmetricAutoscalingOptions": [
+          {
+            "overrides": {
+              "autoscalingLimits": {
+                "maxProcessingUnits": 4000,
+                "minProcessingUnits": 2000
+              },
+              "autoscalingTargetTotalCpuUtilizationPercent": 75,
+              "disableHighPriorityCpuAutoscaling": true
+            },
+            "replicaSelection": {
+              "location": "us-west1",
+              "replicaType": 2
+            }
+          },
+          {
+            "overrides": {
+              "autoscalingLimits": {
+                "maxProcessingUnits": 4000,
+                "minProcessingUnits": 2000
+              },
+              "autoscalingTargetHighPriorityCpuUtilizationPercent": 75,
+              "disableTotalCpuAutoscaling": true
+            },
+            "replicaSelection": {
+              "location": "us-west2",
+              "replicaType": 2
+            }
+          }
+        ],
+        "autoscalingLimits": {
+          "maxProcessingUnits": 4000,
+          "minProcessingUnits": 2000
+        },
+        "autoscalingTargets": {
+          "highPriorityCpuUtilizationPercent": 70,
+          "storageUtilizationPercent": 85,
+          "totalCpuUtilizationPercent": 80
+        }
+      },
+      "config": "projects/${projectId}/instanceConfigs/nam6",
+      "createTime": "2024-04-01T12:34:56.123456Z",
+      "defaultBackupScheduleType": 2,
+      "displayName": "Adv Autoscaling Instance Upd",
+      "edition": 3,
+      "instanceType": 1,
+      "labels": {
+        "cnrm-test": "true",
+        "managed-by-cnrm": "true"
+      },
+      "name": "projects/${projectId}/instances/spannerinstance-${uniqueId}",
+      "nodeCount": 2,
+      "processingUnits": 2000,
+      "replicaComputeCapacity": [
+        {
+          "processingUnits": 2000,
+          "replicaSelection": {
+            "location": "us-west1",
+            "replicaType": 2
+          }
+        },
+        {
+          "processingUnits": 2000,
+          "replicaSelection": {
+            "location": "us-central1",
+            "replicaType": 1
+          }
+        },
+        {
+          "processingUnits": 2000,
+          "replicaSelection": {
+            "location": "us-central2",
+            "replicaType": 3
+          }
+        },
+        {
+          "processingUnits": 2000,
+          "replicaSelection": {
+            "location": "us-east1",
+            "replicaType": 1
+          }
+        },
+        {
+          "processingUnits": 2000,
+          "replicaSelection": {
+            "location": "us-west2",
+            "replicaType": 2
+          }
+        }
+      ],
+      "resourceLocation": "us",
+      "state": 2,
+      "updateTime": "2024-04-01T12:34:56.123456Z"
+    },
+    "startTime": "2024-04-01T12:34:56.123456Z"
+  },
+  "name": "projects/${projectId}/instances/spannerinstance-${uniqueId}/operations/${operationID}"
+}
+
+---
+
+GET https://spanner.googleapis.com/v1/projects/${projectId}/instances/spannerinstance-${uniqueId}/operations/${operationID}
+Content-Type: application/json
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.spanner.admin.instance.v1.UpdateInstanceMetadata",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "expectedFulfillmentPeriod": "FULFILLMENT_PERIOD_NORMAL",
+    "instance": {
+      "autoscalingConfig": {
+        "asymmetricAutoscalingOptions": [
+          {
+            "overrides": {
+              "autoscalingLimits": {
+                "maxProcessingUnits": 4000,
+                "minProcessingUnits": 2000
+              },
+              "autoscalingTargetTotalCpuUtilizationPercent": 75,
+              "disableHighPriorityCpuAutoscaling": true
+            },
+            "replicaSelection": {
+              "location": "us-west1"
+            }
+          },
+          {
+            "overrides": {
+              "autoscalingLimits": {
+                "maxProcessingUnits": 4000,
+                "minProcessingUnits": 2000
+              },
+              "autoscalingTargetHighPriorityCpuUtilizationPercent": 75,
+              "disableTotalCpuAutoscaling": true
+            },
+            "replicaSelection": {
+              "location": "us-west2"
+            }
+          }
+        ],
+        "autoscalingLimits": {
+          "maxProcessingUnits": 4000,
+          "minProcessingUnits": 2000
+        },
+        "autoscalingTargets": {
+          "highPriorityCpuUtilizationPercent": 70,
+          "storageUtilizationPercent": 85,
+          "totalCpuUtilizationPercent": 80
+        }
+      },
+      "config": "projects/${projectId}/instanceConfigs/nam6",
+      "createTime": "2024-04-01T12:34:56.123456Z",
+      "defaultBackupScheduleType": "AUTOMATIC",
+      "displayName": "Adv Autoscaling Instance Upd",
+      "edition": "ENTERPRISE_PLUS",
+      "instanceType": "PROVISIONED",
+      "labels": {
+        "cnrm-test": "true",
+        "managed-by-cnrm": "true"
+      },
+      "name": "projects/${projectId}/instances/spannerinstance-${uniqueId}",
+      "nodeCount": 2,
+      "processingUnits": 2000,
+      "replicaComputeCapacity": [
+        {
+          "processingUnits": 2000,
+          "replicaSelection": {
+            "location": "us-west1"
+          }
+        },
+        {
+          "processingUnits": 2000,
+          "replicaSelection": {
+            "location": "us-central1"
+          }
+        },
+        {
+          "processingUnits": 2000,
+          "replicaSelection": {
+            "location": "us-central2"
+          }
+        },
+        {
+          "processingUnits": 2000,
+          "replicaSelection": {
+            "location": "us-east1"
+          }
+        },
+        {
+          "processingUnits": 2000,
+          "replicaSelection": {
+            "location": "us-west2"
+          }
+        }
+      ],
+      "resourceLocation": "us",
+      "state": "READY",
+      "updateTime": "2024-04-01T12:34:56.123456Z"
+    },
+    "startTime": "2024-04-01T12:34:56.123456Z"
+  },
+  "name": "projects/${projectId}/instances/spannerinstance-${uniqueId}/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.spanner.admin.instance.v1.Instance",
+    "autoscalingConfig": {
+      "asymmetricAutoscalingOptions": [
+        {
+          "overrides": {
+            "autoscalingLimits": {
+              "maxProcessingUnits": 4000,
+              "minProcessingUnits": 2000
+            },
+            "autoscalingTargetTotalCpuUtilizationPercent": 75,
+            "disableHighPriorityCpuAutoscaling": true
+          },
+          "replicaSelection": {
+            "location": "us-west1"
+          }
+        },
+        {
+          "overrides": {
+            "autoscalingLimits": {
+              "maxProcessingUnits": 4000,
+              "minProcessingUnits": 2000
+            },
+            "autoscalingTargetHighPriorityCpuUtilizationPercent": 75,
+            "disableTotalCpuAutoscaling": true
+          },
+          "replicaSelection": {
+            "location": "us-west2"
+          }
+        }
+      ],
+      "autoscalingLimits": {
+        "maxProcessingUnits": 4000,
+        "minProcessingUnits": 2000
+      },
+      "autoscalingTargets": {
+        "highPriorityCpuUtilizationPercent": 70,
+        "storageUtilizationPercent": 85,
+        "totalCpuUtilizationPercent": 80
+      }
+    },
+    "config": "projects/${projectId}/instanceConfigs/nam6",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "defaultBackupScheduleType": "AUTOMATIC",
+    "displayName": "Adv Autoscaling Instance Upd",
+    "edition": "ENTERPRISE_PLUS",
+    "instanceType": "PROVISIONED",
+    "labels": {
+      "cnrm-test": "true",
+      "managed-by-cnrm": "true"
+    },
+    "name": "projects/${projectId}/instances/spannerinstance-${uniqueId}",
+    "nodeCount": 2,
+    "processingUnits": 2000,
+    "replicaComputeCapacity": [
+      {
+        "processingUnits": 2000,
+        "replicaSelection": {
+          "location": "us-west1"
+        }
+      },
+      {
+        "processingUnits": 2000,
+        "replicaSelection": {
+          "location": "us-central1"
+        }
+      },
+      {
+        "processingUnits": 2000,
+        "replicaSelection": {
+          "location": "us-central2"
+        }
+      },
+      {
+        "processingUnits": 2000,
+        "replicaSelection": {
+          "location": "us-east1"
+        }
+      },
+      {
+        "processingUnits": 2000,
+        "replicaSelection": {
+          "location": "us-west2"
+        }
+      }
+    ],
+    "resourceLocation": "us",
+    "state": "READY",
+    "updateTime": "2024-04-01T12:34:56.123456Z"
+  }
+}
+
+---
+
+# Phase: DELETE
+GET https://spanner.googleapis.com/v1/projects/${projectId}/instances/spannerinstance-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "autoscalingConfig": {
+    "asymmetricAutoscalingOptions": [
+      {
+        "overrides": {
+          "autoscalingLimits": {
+            "maxProcessingUnits": 4000,
+            "minProcessingUnits": 2000
+          },
+          "autoscalingTargetTotalCpuUtilizationPercent": 75,
+          "disableHighPriorityCpuAutoscaling": true
+        },
+        "replicaSelection": {
+          "location": "us-west1"
+        }
+      },
+      {
+        "overrides": {
+          "autoscalingLimits": {
+            "maxProcessingUnits": 4000,
+            "minProcessingUnits": 2000
+          },
+          "autoscalingTargetHighPriorityCpuUtilizationPercent": 75,
+          "disableTotalCpuAutoscaling": true
+        },
+        "replicaSelection": {
+          "location": "us-west2"
+        }
+      }
+    ],
+    "autoscalingLimits": {
+      "maxProcessingUnits": 4000,
+      "minProcessingUnits": 2000
+    },
+    "autoscalingTargets": {
+      "highPriorityCpuUtilizationPercent": 70,
+      "storageUtilizationPercent": 85,
+      "totalCpuUtilizationPercent": 80
+    }
+  },
+  "config": "projects/${projectId}/instanceConfigs/nam6",
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "defaultBackupScheduleType": 2,
+  "displayName": "Adv Autoscaling Instance Upd",
+  "edition": 3,
+  "instanceType": 1,
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/instances/spannerinstance-${uniqueId}",
+  "nodeCount": 2,
+  "processingUnits": 2000,
+  "replicaComputeCapacity": [
+    {
+      "processingUnits": 2000,
+      "replicaSelection": {
+        "location": "us-west1"
+      }
+    },
+    {
+      "processingUnits": 2000,
+      "replicaSelection": {
+        "location": "us-central1"
+      }
+    },
+    {
+      "processingUnits": 2000,
+      "replicaSelection": {
+        "location": "us-central2"
+      }
+    },
+    {
+      "processingUnits": 2000,
+      "replicaSelection": {
+        "location": "us-east1"
+      }
+    },
+    {
+      "processingUnits": 2000,
+      "replicaSelection": {
+        "location": "us-west2"
+      }
+    }
+  ],
+  "resourceLocation": "us",
+  "state": 2,
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+DELETE https://spanner.googleapis.com/v1/projects/${projectId}/instances/spannerinstance-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}

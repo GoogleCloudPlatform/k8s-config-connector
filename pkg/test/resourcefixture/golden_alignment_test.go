@@ -848,6 +848,10 @@ func normalizeRepresentation(obj interface{}) interface{} {
 			}
 		}
 
+		// SpannerInstance specific fields to normalize alignment differences between mock and real GCP responses
+		delete(v, "resourceLocation")
+		delete(v, "freeInstanceMetadata")
+
 		// SQLInstance specific fields to normalize alignment differences between mock and real GCP responses
 		delete(v, "databaseInstalledVersion")
 		delete(v, "maintenanceVersion")

@@ -64,10 +64,10 @@ func AutoscalingConfig_AsymmetricAutoscalingOption_AutoscalingConfigOverrides_Fr
 	}
 	out := &krm.AutoscalingConfig_AsymmetricAutoscalingOption_AutoscalingConfigOverrides{}
 	out.AutoscalingLimits = AutoscalingConfig_AutoscalingLimits_FromProto(mapCtx, in.GetAutoscalingLimits())
-	out.AutoscalingTargetHighPriorityCpuUtilizationPercent = direct.LazyPtr(in.GetAutoscalingTargetHighPriorityCpuUtilizationPercent())
-	out.AutoscalingTargetTotalCpuUtilizationPercent = direct.LazyPtr(in.GetAutoscalingTargetTotalCpuUtilizationPercent())
-	out.DisableHighPriorityCpuAutoscaling = direct.LazyPtr(in.GetDisableHighPriorityCpuAutoscaling())
-	out.DisableTotalCpuAutoscaling = direct.LazyPtr(in.GetDisableTotalCpuAutoscaling())
+	out.AutoscalingTargetHighPriorityCPUUtilizationPercent = direct.LazyPtr(in.GetAutoscalingTargetHighPriorityCpuUtilizationPercent())
+	out.AutoscalingTargetTotalCPUUtilizationPercent = direct.LazyPtr(in.GetAutoscalingTargetTotalCpuUtilizationPercent())
+	out.DisableHighPriorityCPUAutoscaling = direct.LazyPtr(in.GetDisableHighPriorityCpuAutoscaling())
+	out.DisableTotalCPUAutoscaling = direct.LazyPtr(in.GetDisableTotalCpuAutoscaling())
 	return out
 }
 func AutoscalingConfig_AsymmetricAutoscalingOption_AutoscalingConfigOverrides_ToProto(mapCtx *direct.MapContext, in *krm.AutoscalingConfig_AsymmetricAutoscalingOption_AutoscalingConfigOverrides) *pb.AutoscalingConfig_AsymmetricAutoscalingOption_AutoscalingConfigOverrides {
@@ -76,10 +76,10 @@ func AutoscalingConfig_AsymmetricAutoscalingOption_AutoscalingConfigOverrides_To
 	}
 	out := &pb.AutoscalingConfig_AsymmetricAutoscalingOption_AutoscalingConfigOverrides{}
 	out.AutoscalingLimits = AutoscalingConfig_AutoscalingLimits_ToProto(mapCtx, in.AutoscalingLimits)
-	out.AutoscalingTargetHighPriorityCpuUtilizationPercent = direct.ValueOf(in.AutoscalingTargetHighPriorityCpuUtilizationPercent)
-	out.AutoscalingTargetTotalCpuUtilizationPercent = direct.ValueOf(in.AutoscalingTargetTotalCpuUtilizationPercent)
-	out.DisableHighPriorityCpuAutoscaling = direct.ValueOf(in.DisableHighPriorityCpuAutoscaling)
-	out.DisableTotalCpuAutoscaling = direct.ValueOf(in.DisableTotalCpuAutoscaling)
+	out.AutoscalingTargetHighPriorityCpuUtilizationPercent = direct.ValueOf(in.AutoscalingTargetHighPriorityCPUUtilizationPercent)
+	out.AutoscalingTargetTotalCpuUtilizationPercent = direct.ValueOf(in.AutoscalingTargetTotalCPUUtilizationPercent)
+	out.DisableHighPriorityCpuAutoscaling = direct.ValueOf(in.DisableHighPriorityCPUAutoscaling)
+	out.DisableTotalCpuAutoscaling = direct.ValueOf(in.DisableTotalCPUAutoscaling)
 	return out
 }
 func AutoscalingConfig_AutoscalingLimits_FromProto(mapCtx *direct.MapContext, in *pb.AutoscalingConfig_AutoscalingLimits) *krm.AutoscalingConfig_AutoscalingLimits {
@@ -119,7 +119,7 @@ func AutoscalingConfig_AutoscalingTargets_FromProto(mapCtx *direct.MapContext, i
 	out := &krm.AutoscalingConfig_AutoscalingTargets{}
 	out.HighPriorityCpuUtilizationPercent = direct.LazyPtr(in.GetHighPriorityCpuUtilizationPercent())
 	out.StorageUtilizationPercent = direct.LazyPtr(in.GetStorageUtilizationPercent())
-	out.TotalCpuUtilizationPercent = direct.LazyPtr(in.GetTotalCpuUtilizationPercent())
+	out.TotalCPUUtilizationPercent = direct.LazyPtr(in.GetTotalCpuUtilizationPercent())
 	return out
 }
 func AutoscalingConfig_AutoscalingTargets_ToProto(mapCtx *direct.MapContext, in *krm.AutoscalingConfig_AutoscalingTargets) *pb.AutoscalingConfig_AutoscalingTargets {
@@ -129,7 +129,7 @@ func AutoscalingConfig_AutoscalingTargets_ToProto(mapCtx *direct.MapContext, in 
 	out := &pb.AutoscalingConfig_AutoscalingTargets{}
 	out.HighPriorityCpuUtilizationPercent = direct.ValueOf(in.HighPriorityCpuUtilizationPercent)
 	out.StorageUtilizationPercent = direct.ValueOf(in.StorageUtilizationPercent)
-	out.TotalCpuUtilizationPercent = direct.ValueOf(in.TotalCpuUtilizationPercent)
+	out.TotalCpuUtilizationPercent = direct.ValueOf(in.TotalCPUUtilizationPercent)
 	return out
 }
 func Instance_FromProto(mapCtx *direct.MapContext, in *pb.Instance, parent *string) *krm.Instance {

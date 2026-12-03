@@ -31,14 +31,27 @@ Content-Type: application/json
         {
           "overrides": {
             "autoscalingLimits": {
-              "maxProcessingUnits": 2000,
-              "minProcessingUnits": 1000
+              "maxNodes": 2,
+              "minNodes": 1
             },
-            "autoscalingTargetHighPriorityCpuUtilizationPercent": 70,
-            "autoscalingTargetTotalCpuUtilizationPercent": 70
+            "autoscalingTargetTotalCpuUtilizationPercent": 70,
+            "disableHighPriorityCpuAutoscaling": true
           },
           "replicaSelection": {
-            "location": "us-central1"
+            "location": "us-west1"
+          }
+        },
+        {
+          "overrides": {
+            "autoscalingLimits": {
+              "maxNodes": 2,
+              "minNodes": 1
+            },
+            "autoscalingTargetHighPriorityCpuUtilizationPercent": 70,
+            "disableTotalCpuAutoscaling": true
+          },
+          "replicaSelection": {
+            "location": "us-west2"
           }
         }
       ],
@@ -47,14 +60,14 @@ Content-Type: application/json
         "minNodes": 1
       },
       "autoscalingTargets": {
-        "highPriorityCpuUtilizationPercent": 75,
+        "highPriorityCpuUtilizationPercent": 65,
         "storageUtilizationPercent": 80,
         "totalCpuUtilizationPercent": 75
       }
     },
-    "config": "projects/${projectId}/instanceConfigs/regional-us-central1",
+    "config": "projects/${projectId}/instanceConfigs/nam6",
     "displayName": "Advanced Autoscaling Instance",
-    "edition": 2,
+    "edition": 3,
     "instanceType": 1,
     "labels": {
       "cnrm-test": "true",
@@ -84,13 +97,27 @@ X-Xss-Protection: 0
           {
             "overrides": {
               "autoscalingLimits": {
-                "maxProcessingUnits": 2000,
-                "minProcessingUnits": 1000
+                "maxNodes": 2,
+                "minNodes": 1
               },
-              "autoscalingTargetHighPriorityCpuUtilizationPercent": 70
+              "autoscalingTargetTotalCpuUtilizationPercent": 70,
+              "disableHighPriorityCpuAutoscaling": true
             },
             "replicaSelection": {
-              "location": "us-central1"
+              "location": "us-west1"
+            }
+          },
+          {
+            "overrides": {
+              "autoscalingLimits": {
+                "maxNodes": 2,
+                "minNodes": 1
+              },
+              "autoscalingTargetHighPriorityCpuUtilizationPercent": 70,
+              "disableTotalCpuAutoscaling": true
+            },
+            "replicaSelection": {
+              "location": "us-west2"
             }
           }
         ],
@@ -99,14 +126,15 @@ X-Xss-Protection: 0
           "minNodes": 1
         },
         "autoscalingTargets": {
-          "highPriorityCpuUtilizationPercent": 75,
-          "storageUtilizationPercent": 80
+          "highPriorityCpuUtilizationPercent": 65,
+          "storageUtilizationPercent": 80,
+          "totalCpuUtilizationPercent": 75
         }
       },
-      "config": "projects/${projectId}/instanceConfigs/regional-us-central1",
+      "config": "projects/${projectId}/instanceConfigs/nam6",
       "defaultBackupScheduleType": 2,
       "displayName": "Advanced Autoscaling Instance",
-      "edition": 2,
+      "edition": 3,
       "instanceType": 1,
       "labels": {
         "cnrm-test": "true",
@@ -120,6 +148,30 @@ X-Xss-Protection: 0
           "nodeCount": 1,
           "replicaSelection": {
             "location": "us-central1"
+          }
+        },
+        {
+          "nodeCount": 1,
+          "replicaSelection": {
+            "location": "us-central2"
+          }
+        },
+        {
+          "nodeCount": 1,
+          "replicaSelection": {
+            "location": "us-east1"
+          }
+        },
+        {
+          "nodeCount": 1,
+          "replicaSelection": {
+            "location": "us-west1"
+          }
+        },
+        {
+          "nodeCount": 1,
+          "replicaSelection": {
+            "location": "us-west2"
           }
         }
       ],
@@ -156,13 +208,27 @@ X-Xss-Protection: 0
           {
             "overrides": {
               "autoscalingLimits": {
-                "maxProcessingUnits": 2000,
-                "minProcessingUnits": 1000
+                "maxNodes": 2,
+                "minNodes": 1
               },
-              "autoscalingTargetHighPriorityCpuUtilizationPercent": 70
+              "autoscalingTargetTotalCpuUtilizationPercent": 70,
+              "disableHighPriorityCpuAutoscaling": true
             },
             "replicaSelection": {
-              "location": "us-central1"
+              "location": "us-west1"
+            }
+          },
+          {
+            "overrides": {
+              "autoscalingLimits": {
+                "maxNodes": 2,
+                "minNodes": 1
+              },
+              "autoscalingTargetHighPriorityCpuUtilizationPercent": 70,
+              "disableTotalCpuAutoscaling": true
+            },
+            "replicaSelection": {
+              "location": "us-west2"
             }
           }
         ],
@@ -171,15 +237,16 @@ X-Xss-Protection: 0
           "minNodes": 1
         },
         "autoscalingTargets": {
-          "highPriorityCpuUtilizationPercent": 75,
-          "storageUtilizationPercent": 80
+          "highPriorityCpuUtilizationPercent": 65,
+          "storageUtilizationPercent": 80,
+          "totalCpuUtilizationPercent": 75
         }
       },
-      "config": "projects/${projectId}/instanceConfigs/regional-us-central1",
+      "config": "projects/${projectId}/instanceConfigs/nam6",
       "createTime": "2024-04-01T12:34:56.123456Z",
       "defaultBackupScheduleType": "AUTOMATIC",
       "displayName": "Advanced Autoscaling Instance",
-      "edition": "ENTERPRISE",
+      "edition": "ENTERPRISE_PLUS",
       "instanceType": "PROVISIONED",
       "labels": {
         "cnrm-test": "true",
@@ -193,6 +260,30 @@ X-Xss-Protection: 0
           "nodeCount": 1,
           "replicaSelection": {
             "location": "us-central1"
+          }
+        },
+        {
+          "nodeCount": 1,
+          "replicaSelection": {
+            "location": "us-central2"
+          }
+        },
+        {
+          "nodeCount": 1,
+          "replicaSelection": {
+            "location": "us-east1"
+          }
+        },
+        {
+          "nodeCount": 1,
+          "replicaSelection": {
+            "location": "us-west1"
+          }
+        },
+        {
+          "nodeCount": 1,
+          "replicaSelection": {
+            "location": "us-west2"
           }
         }
       ],
@@ -209,13 +300,27 @@ X-Xss-Protection: 0
         {
           "overrides": {
             "autoscalingLimits": {
-              "maxProcessingUnits": 2000,
-              "minProcessingUnits": 1000
+              "maxNodes": 2,
+              "minNodes": 1
             },
-            "autoscalingTargetHighPriorityCpuUtilizationPercent": 70
+            "autoscalingTargetTotalCpuUtilizationPercent": 70,
+            "disableHighPriorityCpuAutoscaling": true
           },
           "replicaSelection": {
-            "location": "us-central1"
+            "location": "us-west1"
+          }
+        },
+        {
+          "overrides": {
+            "autoscalingLimits": {
+              "maxNodes": 2,
+              "minNodes": 1
+            },
+            "autoscalingTargetHighPriorityCpuUtilizationPercent": 70,
+            "disableTotalCpuAutoscaling": true
+          },
+          "replicaSelection": {
+            "location": "us-west2"
           }
         }
       ],
@@ -224,15 +329,16 @@ X-Xss-Protection: 0
         "minNodes": 1
       },
       "autoscalingTargets": {
-        "highPriorityCpuUtilizationPercent": 75,
-        "storageUtilizationPercent": 80
+        "highPriorityCpuUtilizationPercent": 65,
+        "storageUtilizationPercent": 80,
+        "totalCpuUtilizationPercent": 75
       }
     },
-    "config": "projects/${projectId}/instanceConfigs/regional-us-central1",
+    "config": "projects/${projectId}/instanceConfigs/nam6",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "defaultBackupScheduleType": "AUTOMATIC",
     "displayName": "Advanced Autoscaling Instance",
-    "edition": "ENTERPRISE",
+    "edition": "ENTERPRISE_PLUS",
     "instanceType": "PROVISIONED",
     "labels": {
       "cnrm-test": "true",
@@ -246,6 +352,30 @@ X-Xss-Protection: 0
         "nodeCount": 1,
         "replicaSelection": {
           "location": "us-central1"
+        }
+      },
+      {
+        "nodeCount": 1,
+        "replicaSelection": {
+          "location": "us-central2"
+        }
+      },
+      {
+        "nodeCount": 1,
+        "replicaSelection": {
+          "location": "us-east1"
+        }
+      },
+      {
+        "nodeCount": 1,
+        "replicaSelection": {
+          "location": "us-west1"
+        }
+      },
+      {
+        "nodeCount": 1,
+        "replicaSelection": {
+          "location": "us-west2"
         }
       }
     ],
@@ -275,13 +405,27 @@ X-Xss-Protection: 0
       {
         "overrides": {
           "autoscalingLimits": {
-            "maxProcessingUnits": 2000,
-            "minProcessingUnits": 1000
+            "maxNodes": 2,
+            "minNodes": 1
           },
-          "autoscalingTargetHighPriorityCpuUtilizationPercent": 70
+          "autoscalingTargetTotalCpuUtilizationPercent": 70,
+          "disableHighPriorityCpuAutoscaling": true
         },
         "replicaSelection": {
-          "location": "us-central1"
+          "location": "us-west1"
+        }
+      },
+      {
+        "overrides": {
+          "autoscalingLimits": {
+            "maxNodes": 2,
+            "minNodes": 1
+          },
+          "autoscalingTargetHighPriorityCpuUtilizationPercent": 70,
+          "disableTotalCpuAutoscaling": true
+        },
+        "replicaSelection": {
+          "location": "us-west2"
         }
       }
     ],
@@ -290,15 +434,16 @@ X-Xss-Protection: 0
       "minNodes": 1
     },
     "autoscalingTargets": {
-      "highPriorityCpuUtilizationPercent": 75,
-      "storageUtilizationPercent": 80
+      "highPriorityCpuUtilizationPercent": 65,
+      "storageUtilizationPercent": 80,
+      "totalCpuUtilizationPercent": 75
     }
   },
-  "config": "projects/${projectId}/instanceConfigs/regional-us-central1",
+  "config": "projects/${projectId}/instanceConfigs/nam6",
   "createTime": "2024-04-01T12:34:56.123456Z",
   "defaultBackupScheduleType": 2,
   "displayName": "Advanced Autoscaling Instance",
-  "edition": 2,
+  "edition": 3,
   "instanceType": 1,
   "labels": {
     "cnrm-test": "true",
@@ -312,6 +457,30 @@ X-Xss-Protection: 0
       "nodeCount": 1,
       "replicaSelection": {
         "location": "us-central1"
+      }
+    },
+    {
+      "nodeCount": 1,
+      "replicaSelection": {
+        "location": "us-central2"
+      }
+    },
+    {
+      "nodeCount": 1,
+      "replicaSelection": {
+        "location": "us-east1"
+      }
+    },
+    {
+      "nodeCount": 1,
+      "replicaSelection": {
+        "location": "us-west1"
+      }
+    },
+    {
+      "nodeCount": 1,
+      "replicaSelection": {
+        "location": "us-west2"
       }
     }
   ],
@@ -335,27 +504,40 @@ Content-Type: application/json
               "maxProcessingUnits": 4000,
               "minProcessingUnits": 2000
             },
-            "autoscalingTargetHighPriorityCpuUtilizationPercent": 75,
-            "autoscalingTargetTotalCpuUtilizationPercent": 75
+            "autoscalingTargetTotalCpuUtilizationPercent": 75,
+            "disableHighPriorityCpuAutoscaling": true
           },
           "replicaSelection": {
-            "location": "us-central1"
+            "location": "us-west1"
+          }
+        },
+        {
+          "overrides": {
+            "autoscalingLimits": {
+              "maxProcessingUnits": 4000,
+              "minProcessingUnits": 2000
+            },
+            "autoscalingTargetHighPriorityCpuUtilizationPercent": 75,
+            "disableTotalCpuAutoscaling": true
+          },
+          "replicaSelection": {
+            "location": "us-west2"
           }
         }
       ],
       "autoscalingLimits": {
-        "maxNodes": 4,
-        "minNodes": 2
+        "maxProcessingUnits": 4000,
+        "minProcessingUnits": 2000
       },
       "autoscalingTargets": {
-        "highPriorityCpuUtilizationPercent": 80,
+        "highPriorityCpuUtilizationPercent": 70,
         "storageUtilizationPercent": 85,
         "totalCpuUtilizationPercent": 80
       }
     },
-    "config": "projects/${projectId}/instanceConfigs/regional-us-central1",
+    "config": "projects/${projectId}/instanceConfigs/nam6",
     "displayName": "Adv Autoscaling Instance Upd",
-    "edition": 2,
+    "edition": 3,
     "instanceType": 1,
     "labels": {
       "cnrm-test": "true",
@@ -386,27 +568,42 @@ X-Xss-Protection: 0
                 "maxProcessingUnits": 4000,
                 "minProcessingUnits": 2000
               },
-              "autoscalingTargetHighPriorityCpuUtilizationPercent": 75
+              "autoscalingTargetTotalCpuUtilizationPercent": 75,
+              "disableHighPriorityCpuAutoscaling": true
             },
             "replicaSelection": {
-              "location": "us-central1"
+              "location": "us-west1"
+            }
+          },
+          {
+            "overrides": {
+              "autoscalingLimits": {
+                "maxProcessingUnits": 4000,
+                "minProcessingUnits": 2000
+              },
+              "autoscalingTargetHighPriorityCpuUtilizationPercent": 75,
+              "disableTotalCpuAutoscaling": true
+            },
+            "replicaSelection": {
+              "location": "us-west2"
             }
           }
         ],
         "autoscalingLimits": {
-          "maxNodes": 4,
-          "minNodes": 2
+          "maxProcessingUnits": 4000,
+          "minProcessingUnits": 2000
         },
         "autoscalingTargets": {
-          "highPriorityCpuUtilizationPercent": 80,
-          "storageUtilizationPercent": 85
+          "highPriorityCpuUtilizationPercent": 70,
+          "storageUtilizationPercent": 85,
+          "totalCpuUtilizationPercent": 80
         }
       },
-      "config": "projects/${projectId}/instanceConfigs/regional-us-central1",
+      "config": "projects/${projectId}/instanceConfigs/nam6",
       "createTime": "2024-04-01T12:34:56.123456Z",
       "defaultBackupScheduleType": 2,
       "displayName": "Adv Autoscaling Instance Upd",
-      "edition": 2,
+      "edition": 3,
       "instanceType": 1,
       "labels": {
         "cnrm-test": "true",
@@ -417,9 +614,33 @@ X-Xss-Protection: 0
       "processingUnits": 2000,
       "replicaComputeCapacity": [
         {
-          "nodeCount": 2,
+          "processingUnits": 2000,
           "replicaSelection": {
             "location": "us-central1"
+          }
+        },
+        {
+          "processingUnits": 2000,
+          "replicaSelection": {
+            "location": "us-central2"
+          }
+        },
+        {
+          "processingUnits": 2000,
+          "replicaSelection": {
+            "location": "us-east1"
+          }
+        },
+        {
+          "processingUnits": 2000,
+          "replicaSelection": {
+            "location": "us-west1"
+          }
+        },
+        {
+          "processingUnits": 2000,
+          "replicaSelection": {
+            "location": "us-west2"
           }
         }
       ],
@@ -460,27 +681,42 @@ X-Xss-Protection: 0
                 "maxProcessingUnits": 4000,
                 "minProcessingUnits": 2000
               },
-              "autoscalingTargetHighPriorityCpuUtilizationPercent": 75
+              "autoscalingTargetTotalCpuUtilizationPercent": 75,
+              "disableHighPriorityCpuAutoscaling": true
             },
             "replicaSelection": {
-              "location": "us-central1"
+              "location": "us-west1"
+            }
+          },
+          {
+            "overrides": {
+              "autoscalingLimits": {
+                "maxProcessingUnits": 4000,
+                "minProcessingUnits": 2000
+              },
+              "autoscalingTargetHighPriorityCpuUtilizationPercent": 75,
+              "disableTotalCpuAutoscaling": true
+            },
+            "replicaSelection": {
+              "location": "us-west2"
             }
           }
         ],
         "autoscalingLimits": {
-          "maxNodes": 4,
-          "minNodes": 2
+          "maxProcessingUnits": 4000,
+          "minProcessingUnits": 2000
         },
         "autoscalingTargets": {
-          "highPriorityCpuUtilizationPercent": 80,
-          "storageUtilizationPercent": 85
+          "highPriorityCpuUtilizationPercent": 70,
+          "storageUtilizationPercent": 85,
+          "totalCpuUtilizationPercent": 80
         }
       },
-      "config": "projects/${projectId}/instanceConfigs/regional-us-central1",
+      "config": "projects/${projectId}/instanceConfigs/nam6",
       "createTime": "2024-04-01T12:34:56.123456Z",
       "defaultBackupScheduleType": "AUTOMATIC",
       "displayName": "Adv Autoscaling Instance Upd",
-      "edition": "ENTERPRISE",
+      "edition": "ENTERPRISE_PLUS",
       "instanceType": "PROVISIONED",
       "labels": {
         "cnrm-test": "true",
@@ -491,9 +727,33 @@ X-Xss-Protection: 0
       "processingUnits": 2000,
       "replicaComputeCapacity": [
         {
-          "nodeCount": 2,
+          "processingUnits": 2000,
           "replicaSelection": {
             "location": "us-central1"
+          }
+        },
+        {
+          "processingUnits": 2000,
+          "replicaSelection": {
+            "location": "us-central2"
+          }
+        },
+        {
+          "processingUnits": 2000,
+          "replicaSelection": {
+            "location": "us-east1"
+          }
+        },
+        {
+          "processingUnits": 2000,
+          "replicaSelection": {
+            "location": "us-west1"
+          }
+        },
+        {
+          "processingUnits": 2000,
+          "replicaSelection": {
+            "location": "us-west2"
           }
         }
       ],
@@ -513,27 +773,42 @@ X-Xss-Protection: 0
               "maxProcessingUnits": 4000,
               "minProcessingUnits": 2000
             },
-            "autoscalingTargetHighPriorityCpuUtilizationPercent": 75
+            "autoscalingTargetTotalCpuUtilizationPercent": 75,
+            "disableHighPriorityCpuAutoscaling": true
           },
           "replicaSelection": {
-            "location": "us-central1"
+            "location": "us-west1"
+          }
+        },
+        {
+          "overrides": {
+            "autoscalingLimits": {
+              "maxProcessingUnits": 4000,
+              "minProcessingUnits": 2000
+            },
+            "autoscalingTargetHighPriorityCpuUtilizationPercent": 75,
+            "disableTotalCpuAutoscaling": true
+          },
+          "replicaSelection": {
+            "location": "us-west2"
           }
         }
       ],
       "autoscalingLimits": {
-        "maxNodes": 4,
-        "minNodes": 2
+        "maxProcessingUnits": 4000,
+        "minProcessingUnits": 2000
       },
       "autoscalingTargets": {
-        "highPriorityCpuUtilizationPercent": 80,
-        "storageUtilizationPercent": 85
+        "highPriorityCpuUtilizationPercent": 70,
+        "storageUtilizationPercent": 85,
+        "totalCpuUtilizationPercent": 80
       }
     },
-    "config": "projects/${projectId}/instanceConfigs/regional-us-central1",
+    "config": "projects/${projectId}/instanceConfigs/nam6",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "defaultBackupScheduleType": "AUTOMATIC",
     "displayName": "Adv Autoscaling Instance Upd",
-    "edition": "ENTERPRISE",
+    "edition": "ENTERPRISE_PLUS",
     "instanceType": "PROVISIONED",
     "labels": {
       "cnrm-test": "true",
@@ -544,9 +819,33 @@ X-Xss-Protection: 0
     "processingUnits": 2000,
     "replicaComputeCapacity": [
       {
-        "nodeCount": 2,
+        "processingUnits": 2000,
         "replicaSelection": {
           "location": "us-central1"
+        }
+      },
+      {
+        "processingUnits": 2000,
+        "replicaSelection": {
+          "location": "us-central2"
+        }
+      },
+      {
+        "processingUnits": 2000,
+        "replicaSelection": {
+          "location": "us-east1"
+        }
+      },
+      {
+        "processingUnits": 2000,
+        "replicaSelection": {
+          "location": "us-west1"
+        }
+      },
+      {
+        "processingUnits": 2000,
+        "replicaSelection": {
+          "location": "us-west2"
         }
       }
     ],
@@ -579,27 +878,42 @@ X-Xss-Protection: 0
             "maxProcessingUnits": 4000,
             "minProcessingUnits": 2000
           },
-          "autoscalingTargetHighPriorityCpuUtilizationPercent": 75
+          "autoscalingTargetTotalCpuUtilizationPercent": 75,
+          "disableHighPriorityCpuAutoscaling": true
         },
         "replicaSelection": {
-          "location": "us-central1"
+          "location": "us-west1"
+        }
+      },
+      {
+        "overrides": {
+          "autoscalingLimits": {
+            "maxProcessingUnits": 4000,
+            "minProcessingUnits": 2000
+          },
+          "autoscalingTargetHighPriorityCpuUtilizationPercent": 75,
+          "disableTotalCpuAutoscaling": true
+        },
+        "replicaSelection": {
+          "location": "us-west2"
         }
       }
     ],
     "autoscalingLimits": {
-      "maxNodes": 4,
-      "minNodes": 2
+      "maxProcessingUnits": 4000,
+      "minProcessingUnits": 2000
     },
     "autoscalingTargets": {
-      "highPriorityCpuUtilizationPercent": 80,
-      "storageUtilizationPercent": 85
+      "highPriorityCpuUtilizationPercent": 70,
+      "storageUtilizationPercent": 85,
+      "totalCpuUtilizationPercent": 80
     }
   },
-  "config": "projects/${projectId}/instanceConfigs/regional-us-central1",
+  "config": "projects/${projectId}/instanceConfigs/nam6",
   "createTime": "2024-04-01T12:34:56.123456Z",
   "defaultBackupScheduleType": 2,
   "displayName": "Adv Autoscaling Instance Upd",
-  "edition": 2,
+  "edition": 3,
   "instanceType": 1,
   "labels": {
     "cnrm-test": "true",
@@ -610,9 +924,33 @@ X-Xss-Protection: 0
   "processingUnits": 2000,
   "replicaComputeCapacity": [
     {
-      "nodeCount": 2,
+      "processingUnits": 2000,
       "replicaSelection": {
         "location": "us-central1"
+      }
+    },
+    {
+      "processingUnits": 2000,
+      "replicaSelection": {
+        "location": "us-central2"
+      }
+    },
+    {
+      "processingUnits": 2000,
+      "replicaSelection": {
+        "location": "us-east1"
+      }
+    },
+    {
+      "processingUnits": 2000,
+      "replicaSelection": {
+        "location": "us-west1"
+      }
+    },
+    {
+      "processingUnits": 2000,
+      "replicaSelection": {
+        "location": "us-west2"
       }
     }
   ],

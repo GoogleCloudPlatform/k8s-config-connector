@@ -19,7 +19,7 @@ metadata:
   annotations:
     alpha.cnrm.cloud.google.com/reconciler: "direct"
 spec:
-  config: regional-us-central1
+  config: nam6
   displayName: Advanced Autoscaling Instance
   instanceType: PROVISIONED
   autoscalingConfig:
@@ -27,20 +27,24 @@ spec:
       minNodes: 1
       maxNodes: 2
     autoscalingTargets:
-      highPriorityCpuUtilizationPercent: 75
+      highPriorityCpuUtilizationPercent: 65
       storageUtilizationPercent: 80
-      totalCpuUtilizationPercent: 75
+      totalCPUUtilizationPercent: 75
     asymmetricAutoscalingOptions:
     - replicaSelection:
-        location: us-central1
+        location: us-west1
       overrides:
         autoscalingLimits:
           minNodes: 1
           maxNodes: 2
-          minProcessingUnits: 1000
-          maxProcessingUnits: 2000
-        autoscalingTargetHighPriorityCpuUtilizationPercent: 70
-        autoscalingTargetTotalCpuUtilizationPercent: 70
-        disableHighPriorityCpuAutoscaling: false
-        disableTotalCpuAutoscaling: false
-  edition: ENTERPRISE
+        autoscalingTargetTotalCPUUtilizationPercent: 70
+        disableHighPriorityCPUAutoscaling: true
+    - replicaSelection:
+        location: us-west2
+      overrides:
+        autoscalingLimits:
+          minNodes: 1
+          maxNodes: 2
+        autoscalingTargetHighPriorityCPUUtilizationPercent: 70
+        disableTotalCPUAutoscaling: true
+  edition: ENTERPRISE_PLUS

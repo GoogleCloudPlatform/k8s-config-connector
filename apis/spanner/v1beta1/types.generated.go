@@ -54,20 +54,20 @@ type AutoscalingConfig_AsymmetricAutoscalingOption_AutoscalingConfigOverrides st
 	// Optional. If specified, overrides the autoscaling target
 	//  high_priority_cpu_utilization_percent in the top-level autoscaling
 	//  configuration for the selected replicas.
-	AutoscalingTargetHighPriorityCpuUtilizationPercent *int32 `json:"autoscalingTargetHighPriorityCpuUtilizationPercent,omitempty"`
+	AutoscalingTargetHighPriorityCPUUtilizationPercent *int32 `json:"autoscalingTargetHighPriorityCPUUtilizationPercent,omitempty"`
 
 	// Optional. If specified, overrides the autoscaling target
 	//  total_cpu_utilization_percent in the top-level autoscaling
 	//  configuration for the selected replicas.
-	AutoscalingTargetTotalCpuUtilizationPercent *int32 `json:"autoscalingTargetTotalCpuUtilizationPercent,omitempty"`
+	AutoscalingTargetTotalCPUUtilizationPercent *int32 `json:"autoscalingTargetTotalCPUUtilizationPercent,omitempty"`
 
 	// Optional. If specified, disables high priority CPU autoscaling
 	//  for the selected replicas.
-	DisableHighPriorityCpuAutoscaling *bool `json:"disableHighPriorityCpuAutoscaling,omitempty"`
+	DisableHighPriorityCPUAutoscaling *bool `json:"disableHighPriorityCPUAutoscaling,omitempty"`
 
 	// Optional. If specified, disables total CPU autoscaling
 	//  for the selected replicas.
-	DisableTotalCpuAutoscaling *bool `json:"disableTotalCpuAutoscaling,omitempty"`
+	DisableTotalCPUAutoscaling *bool `json:"disableTotalCPUAutoscaling,omitempty"`
 }
 
 // +kcc:proto=google.spanner.admin.instance.v1.AutoscalingConfig.AutoscalingLimits
@@ -159,7 +159,7 @@ type AutoscalingConfig_AutoscalingTargets struct {
 	//  should be trying to achieve for the instance. This number is on a scale
 	//  from 0 (no utilization) to 100 (full utilization). The valid range is
 	//  [10, 90] inclusive.
-	TotalCpuUtilizationPercent *int32 `json:"totalCpuUtilizationPercent,omitempty"`
+	TotalCPUUtilizationPercent *int32 `json:"totalCPUUtilizationPercent,omitempty"`
 }
 
 // +kcc:proto=google.spanner.admin.instance.v1.Instance

@@ -99,10 +99,10 @@ autoscalingConfig:
         maxProcessingUnits: integer
         minNodes: integer
         minProcessingUnits: integer
-      autoscalingTargetHighPriorityCpuUtilizationPercent: integer
-      autoscalingTargetTotalCpuUtilizationPercent: integer
-      disableHighPriorityCpuAutoscaling: boolean
-      disableTotalCpuAutoscaling: boolean
+      autoscalingTargetHighPriorityCPUUtilizationPercent: integer
+      autoscalingTargetTotalCPUUtilizationPercent: integer
+      disableHighPriorityCPUAutoscaling: boolean
+      disableTotalCPUAutoscaling: boolean
     replicaSelection:
       location: string
   autoscalingLimits:
@@ -113,7 +113,7 @@ autoscalingConfig:
   autoscalingTargets:
     highPriorityCpuUtilizationPercent: integer
     storageUtilizationPercent: integer
-    totalCpuUtilizationPercent: integer
+    totalCPUUtilizationPercent: integer
 config: string
 defaultBackupScheduleType: string
 displayName: string
@@ -233,7 +233,7 @@ resourceID: string
     </tr>
     <tr>
         <td>
-            <p><code>autoscalingConfig.asymmetricAutoscalingOptions[].overrides.autoscalingTargetHighPriorityCpuUtilizationPercent</code></p>
+            <p><code>autoscalingConfig.asymmetricAutoscalingOptions[].overrides.autoscalingTargetHighPriorityCPUUtilizationPercent</code></p>
             <p><i>Optional</i></p>
         </td>
         <td>
@@ -243,7 +243,7 @@ resourceID: string
     </tr>
     <tr>
         <td>
-            <p><code>autoscalingConfig.asymmetricAutoscalingOptions[].overrides.autoscalingTargetTotalCpuUtilizationPercent</code></p>
+            <p><code>autoscalingConfig.asymmetricAutoscalingOptions[].overrides.autoscalingTargetTotalCPUUtilizationPercent</code></p>
             <p><i>Optional</i></p>
         </td>
         <td>
@@ -253,7 +253,7 @@ resourceID: string
     </tr>
     <tr>
         <td>
-            <p><code>autoscalingConfig.asymmetricAutoscalingOptions[].overrides.disableHighPriorityCpuAutoscaling</code></p>
+            <p><code>autoscalingConfig.asymmetricAutoscalingOptions[].overrides.disableHighPriorityCPUAutoscaling</code></p>
             <p><i>Optional</i></p>
         </td>
         <td>
@@ -263,7 +263,7 @@ resourceID: string
     </tr>
     <tr>
         <td>
-            <p><code>autoscalingConfig.asymmetricAutoscalingOptions[].overrides.disableTotalCpuAutoscaling</code></p>
+            <p><code>autoscalingConfig.asymmetricAutoscalingOptions[].overrides.disableTotalCPUAutoscaling</code></p>
             <p><i>Optional</i></p>
         </td>
         <td>
@@ -373,7 +373,7 @@ resourceID: string
     </tr>
     <tr>
         <td>
-            <p><code>autoscalingConfig.autoscalingTargets.totalCpuUtilizationPercent</code></p>
+            <p><code>autoscalingConfig.autoscalingTargets.totalCPUUtilizationPercent</code></p>
             <p><i>Optional</i></p>
         </td>
         <td>

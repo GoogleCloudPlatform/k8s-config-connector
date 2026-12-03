@@ -140,8 +140,8 @@ func (a *SpannerInstanceAdapter) Create(ctx context.Context, createOp *directbas
 	resource := SpannerInstanceSpec_ToProto(mapCtx, &desired.Spec, a.id.SpannerInstanceConfigPrefix())
 
 	// If node count or processing unit and auto-scaling config is not specify,
-	// Default NodeCount to 1.
-	if resource.NodeCount == 0 && resource.ProcessingUnits == 0 && resource.AutoscalingConfig == nil {
+	// Default NodeCount to 1 (except for FREE_INSTANCE).
+	if resource.NodeCount == 0 && resource.ProcessingUnits == 0 && resource.AutoscalingConfig == nil && resource.InstanceType != spannerpb.Instance_FREE_INSTANCE {
 		resource.NodeCount = 1
 	}
 	resource.Name = a.id.String()

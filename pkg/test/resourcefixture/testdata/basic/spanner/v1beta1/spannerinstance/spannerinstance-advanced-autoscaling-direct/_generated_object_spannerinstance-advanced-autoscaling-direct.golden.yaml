@@ -18,26 +18,30 @@ spec:
     asymmetricAutoscalingOptions:
     - overrides:
         autoscalingLimits:
-          maxNodes: 4
           maxProcessingUnits: 4000
-          minNodes: 2
           minProcessingUnits: 2000
-        autoscalingTargetHighPriorityCpuUtilizationPercent: 75
-        autoscalingTargetTotalCpuUtilizationPercent: 75
-        disableHighPriorityCpuAutoscaling: false
-        disableTotalCpuAutoscaling: false
+        autoscalingTargetTotalCPUUtilizationPercent: 75
+        disableHighPriorityCPUAutoscaling: true
       replicaSelection:
-        location: us-central1
+        location: us-west1
+    - overrides:
+        autoscalingLimits:
+          maxProcessingUnits: 4000
+          minProcessingUnits: 2000
+        autoscalingTargetHighPriorityCPUUtilizationPercent: 75
+        disableTotalCPUAutoscaling: true
+      replicaSelection:
+        location: us-west2
     autoscalingLimits:
-      maxNodes: 4
-      minNodes: 2
+      maxProcessingUnits: 4000
+      minProcessingUnits: 2000
     autoscalingTargets:
-      highPriorityCpuUtilizationPercent: 80
+      highPriorityCpuUtilizationPercent: 70
       storageUtilizationPercent: 85
-      totalCpuUtilizationPercent: 80
-  config: regional-us-central1
+      totalCPUUtilizationPercent: 80
+  config: nam6
   displayName: Adv Autoscaling Instance Upd
-  edition: ENTERPRISE
+  edition: ENTERPRISE_PLUS
   instanceType: PROVISIONED
 status:
   conditions:

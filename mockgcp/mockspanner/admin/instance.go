@@ -84,7 +84,9 @@ func (s *SpannerInstanceV1) CreateInstance(ctx context.Context, req *pb.CreateIn
 	if len(obj.DisplayName) < 4 || len(obj.DisplayName) > 30 {
 		return nil, fmt.Errorf("Display name must be between 4-30 characters long")
 	}
-	if obj.Edition == pb.Instance_EDITION_UNSPECIFIED {
+	if obj.InstanceType == pb.Instance_FREE_INSTANCE {
+		obj.Edition = pb.Instance_ENTERPRISE
+	} else if obj.Edition == pb.Instance_EDITION_UNSPECIFIED {
 		obj.Edition = pb.Instance_STANDARD
 	}
 	if obj.DefaultBackupScheduleType == pb.Instance_DEFAULT_BACKUP_SCHEDULE_TYPE_UNSPECIFIED &&
@@ -136,75 +138,84 @@ func (s *SpannerInstanceV1) populateDefaultsForSpannerInstance(update, obj *pb.I
 		}
 	}
 
-	if update.InstanceType != pb.Instance_INSTANCE_TYPE_UNSPECIFIED {
-		obj.InstanceType = update.InstanceType
-	} else if obj.InstanceType == pb.Instance_INSTANCE_TYPE_UNSPECIFIED {
+	if obj.InstanceType == pb.Instance_INSTANCE_TYPE_UNSPECIFIED {
 		obj.InstanceType = pb.Instance_PROVISIONED
 	}
 }
 
 func (s *SpannerInstanceV1) populateReplicaComputeCapacityForSpannerInstance(obj *pb.Instance) {
-	if len(obj.ReplicaComputeCapacity) == 0 {
-		obj.ReplicaComputeCapacity = append(obj.ReplicaComputeCapacity, &pb.ReplicaComputeCapacity{})
-	}
-
 	tokens := strings.Split(obj.Config, "/")
-	var location string
+	var locations []string
 	if len(tokens) == 4 && tokens[0] == "projects" && tokens[2] == "instanceConfigs" {
-		location = strings.TrimPrefix(tokens[3], "regional-")
-	}
-	obj.ReplicaComputeCapacity[0].ReplicaSelection = &pb.ReplicaSelection{Location: location}
-
-	// When creating an instance, ReplicaComputeCapacity is initialized:
-	// - if autoscalingLimits are configured,
-	//   - if minNodes is set, set ReplicaComputeCapacity_NodeCount to minNodes
-	//   - else set ReplicaComputeCapacity_ProcessingUnits to minProcessingUnits
-	// - else
-	//   - if nodeCount is set, set ReplicaComputeCapacity_NodeCount to nodeCount
-	//   - else set ReplicaComputeCapacity_ProcessingUnits to processingUnits
-	// When updating an instance, ReplicaComputeCapacity is updated:
-	//   type of ComputeCapacity is not changed, but the value of it is updated accordingly.
-
-	// Check if the computeCapacity is already set.
-	var useNodeCount bool
-	var useProcessingUnits bool
-	if obj.ReplicaComputeCapacity[0].ComputeCapacity != nil {
-		if _, ok := obj.ReplicaComputeCapacity[0].ComputeCapacity.(*pb.ReplicaComputeCapacity_NodeCount); ok {
-			useNodeCount = true
+		configName := tokens[3]
+		if strings.HasPrefix(configName, "regional-") {
+			location := strings.TrimPrefix(configName, "regional-")
+			locations = []string{location}
+		} else if configName == "nam6" {
+			locations = []string{"us-central1", "us-central2", "us-east1", "us-west1", "us-west2"}
 		} else {
-			useProcessingUnits = true
+			location := configName
+			locations = []string{location}
+		}
+	} else {
+		locations = []string{""}
+	}
+
+	if len(obj.ReplicaComputeCapacity) == 0 {
+		for _, loc := range locations {
+			obj.ReplicaComputeCapacity = append(obj.ReplicaComputeCapacity, &pb.ReplicaComputeCapacity{
+				ReplicaSelection: &pb.ReplicaSelection{Location: loc},
+			})
 		}
 	}
 
-	// Instance creation
-	if !(useNodeCount || useProcessingUnits) {
-		if obj.AutoscalingConfig != nil && obj.AutoscalingConfig.AutoscalingLimits != nil {
-			limits := obj.AutoscalingConfig.AutoscalingLimits
-			if _, ok := limits.GetMinLimit().(*pb.AutoscalingConfig_AutoscalingLimits_MinNodes); ok {
-				obj.ReplicaComputeCapacity[0].ComputeCapacity = &pb.ReplicaComputeCapacity_NodeCount{NodeCount: limits.GetMinNodes()}
+	for _, replica := range obj.ReplicaComputeCapacity {
+		if obj.InstanceType == pb.Instance_FREE_INSTANCE {
+			replica.ComputeCapacity = &pb.ReplicaComputeCapacity_ProcessingUnits{ProcessingUnits: 100}
+			continue
+		}
+
+		// Check if the computeCapacity is already set.
+		var useNodeCount bool
+		var useProcessingUnits bool
+		if replica.ComputeCapacity != nil {
+			if _, ok := replica.ComputeCapacity.(*pb.ReplicaComputeCapacity_NodeCount); ok {
+				useNodeCount = true
 			} else {
-				obj.ReplicaComputeCapacity[0].ComputeCapacity = &pb.ReplicaComputeCapacity_ProcessingUnits{ProcessingUnits: limits.GetMinProcessingUnits()}
-			}
-		} else {
-			if obj.NodeCount != 0 {
-				obj.ReplicaComputeCapacity[0].ComputeCapacity = &pb.ReplicaComputeCapacity_NodeCount{NodeCount: obj.GetNodeCount()}
-			} else {
-				obj.ReplicaComputeCapacity[0].ComputeCapacity = &pb.ReplicaComputeCapacity_ProcessingUnits{ProcessingUnits: obj.GetProcessingUnits()}
+				useProcessingUnits = true
 			}
 		}
-	} else { // Instance Update
-		if obj.AutoscalingConfig != nil && obj.AutoscalingConfig.AutoscalingLimits != nil {
-			limits := obj.AutoscalingConfig.AutoscalingLimits
-			if useNodeCount {
-				obj.ReplicaComputeCapacity[0].ComputeCapacity = &pb.ReplicaComputeCapacity_NodeCount{NodeCount: limits.GetMinNodes()}
+
+		// Instance creation
+		if !(useNodeCount || useProcessingUnits) {
+			if obj.AutoscalingConfig != nil && obj.AutoscalingConfig.AutoscalingLimits != nil {
+				limits := obj.AutoscalingConfig.AutoscalingLimits
+				if _, ok := limits.GetMinLimit().(*pb.AutoscalingConfig_AutoscalingLimits_MinNodes); ok {
+					replica.ComputeCapacity = &pb.ReplicaComputeCapacity_NodeCount{NodeCount: limits.GetMinNodes()}
+				} else {
+					replica.ComputeCapacity = &pb.ReplicaComputeCapacity_ProcessingUnits{ProcessingUnits: limits.GetMinProcessingUnits()}
+				}
 			} else {
-				obj.ReplicaComputeCapacity[0].ComputeCapacity = &pb.ReplicaComputeCapacity_ProcessingUnits{ProcessingUnits: limits.GetMinProcessingUnits()}
+				if obj.NodeCount != 0 {
+					replica.ComputeCapacity = &pb.ReplicaComputeCapacity_NodeCount{NodeCount: obj.GetNodeCount()}
+				} else {
+					replica.ComputeCapacity = &pb.ReplicaComputeCapacity_ProcessingUnits{ProcessingUnits: obj.GetProcessingUnits()}
+				}
 			}
-		} else {
-			if useNodeCount {
-				obj.ReplicaComputeCapacity[0].ComputeCapacity = &pb.ReplicaComputeCapacity_NodeCount{NodeCount: obj.GetNodeCount()}
+		} else { // Instance Update
+			if obj.AutoscalingConfig != nil && obj.AutoscalingConfig.AutoscalingLimits != nil {
+				limits := obj.AutoscalingConfig.AutoscalingLimits
+				if _, ok := limits.GetMinLimit().(*pb.AutoscalingConfig_AutoscalingLimits_MinNodes); ok {
+					replica.ComputeCapacity = &pb.ReplicaComputeCapacity_NodeCount{NodeCount: limits.GetMinNodes()}
+				} else {
+					replica.ComputeCapacity = &pb.ReplicaComputeCapacity_ProcessingUnits{ProcessingUnits: limits.GetMinProcessingUnits()}
+				}
 			} else {
-				obj.ReplicaComputeCapacity[0].ComputeCapacity = &pb.ReplicaComputeCapacity_ProcessingUnits{ProcessingUnits: obj.GetProcessingUnits()}
+				if useNodeCount {
+					replica.ComputeCapacity = &pb.ReplicaComputeCapacity_NodeCount{NodeCount: obj.GetNodeCount()}
+				} else {
+					replica.ComputeCapacity = &pb.ReplicaComputeCapacity_ProcessingUnits{ProcessingUnits: obj.GetProcessingUnits()}
+				}
 			}
 		}
 	}
@@ -247,8 +258,14 @@ func (s *SpannerInstanceV1) UpdateInstance(ctx context.Context, req *pb.UpdateIn
 			obj.Labels = updated.Labels
 		case "node_count":
 			obj.NodeCount = updated.NodeCount
+			for _, replica := range obj.ReplicaComputeCapacity {
+				replica.ComputeCapacity = &pb.ReplicaComputeCapacity_NodeCount{NodeCount: updated.NodeCount}
+			}
 		case "processing_units":
 			obj.ProcessingUnits = updated.ProcessingUnits
+			for _, replica := range obj.ReplicaComputeCapacity {
+				replica.ComputeCapacity = &pb.ReplicaComputeCapacity_ProcessingUnits{ProcessingUnits: updated.ProcessingUnits}
+			}
 		case "autoscaling_config":
 			obj.AutoscalingConfig = updated.AutoscalingConfig
 		case "default_backup_schedule_type":
