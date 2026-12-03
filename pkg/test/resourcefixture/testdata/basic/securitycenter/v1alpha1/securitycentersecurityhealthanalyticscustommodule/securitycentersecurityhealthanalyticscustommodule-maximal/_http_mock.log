@@ -1,0 +1,247 @@
+# Phase: CREATE
+POST https://securitycenter.googleapis.com/v1/projects/${projectId}/securityHealthAnalyticsSettings/customModules?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: parent=projects%2F${projectId}%2FsecurityHealthAnalyticsSettings
+
+{
+  "customConfig": {
+    "customOutput": {
+      "properties": [
+        {
+          "name": "bucket_name",
+          "valueExpression": {
+            "expression": "resource.name",
+            "title": "Bucket Name"
+          }
+        }
+      ]
+    },
+    "description": "Maximal custom module description",
+    "predicate": {
+      "expression": "has(resource.storageClass)"
+    },
+    "recommendation": "Review storage bucket class",
+    "resourceSelector": {
+      "resourceTypes": [
+        "storage.googleapis.com/Bucket"
+      ]
+    },
+    "severity": 2
+  },
+  "displayName": "shacmmax${uniqueId}",
+  "enablementState": 1
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "customConfig": {
+    "customOutput": {
+      "properties": [
+        {
+          "name": "bucket_name",
+          "valueExpression": {
+            "expression": "resource.name",
+            "title": "Bucket Name"
+          }
+        }
+      ]
+    },
+    "description": "Maximal custom module description",
+    "predicate": {
+      "expression": "has(resource.storageClass)"
+    },
+    "recommendation": "Review storage bucket class",
+    "resourceSelector": {
+      "resourceTypes": [
+        "storage.googleapis.com/Bucket"
+      ]
+    },
+    "severity": 2
+  },
+  "displayName": "shacmmax${uniqueId}",
+  "enablementState": 1,
+  "lastEditor": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+  "name": "projects/${projectNumber}/securityHealthAnalyticsSettings/customModules/1061236012845705522",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+# Phase: UPDATE
+GET https://securitycenter.googleapis.com/v1/projects/${projectId}/securityHealthAnalyticsSettings/customModules/1061236012845705522?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2FsecurityHealthAnalyticsSettings%2FcustomModules%2F1061236012845705522
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "customConfig": {
+    "customOutput": {
+      "properties": [
+        {
+          "name": "bucket_name",
+          "valueExpression": {
+            "expression": "resource.name",
+            "title": "Bucket Name"
+          }
+        }
+      ]
+    },
+    "description": "Maximal custom module description",
+    "predicate": {
+      "expression": "has(resource.storageClass)"
+    },
+    "recommendation": "Review storage bucket class",
+    "resourceSelector": {
+      "resourceTypes": [
+        "storage.googleapis.com/Bucket"
+      ]
+    },
+    "severity": 2
+  },
+  "displayName": "shacmmax${uniqueId}",
+  "enablementState": 1,
+  "lastEditor": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+  "name": "projects/${projectNumber}/securityHealthAnalyticsSettings/customModules/1061236012845705522",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+PATCH https://securitycenter.googleapis.com/v1/projects/${projectId}/securityHealthAnalyticsSettings/customModules/1061236012845705522?%24alt=json%3Benum-encoding%3Dint&updateMask=customConfig%2CenablementState
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: security_health_analytics_custom_module.name=projects%2F${projectId}%2FsecurityHealthAnalyticsSettings%2FcustomModules%2F1061236012845705522
+
+{
+  "customConfig": {
+    "customOutput": {
+      "properties": [
+        {
+          "name": "bucket_name",
+          "valueExpression": {
+            "expression": "resource.name",
+            "title": "Updated Bucket Name"
+          }
+        }
+      ]
+    },
+    "description": "Updated custom module description",
+    "predicate": {
+      "expression": "has(resource.storageClass)"
+    },
+    "recommendation": "Updated recommendation steps",
+    "resourceSelector": {
+      "resourceTypes": [
+        "storage.googleapis.com/Bucket"
+      ]
+    },
+    "severity": 1
+  },
+  "displayName": "shacmmax${uniqueId}",
+  "enablementState": 2,
+  "name": "projects/${projectId}/securityHealthAnalyticsSettings/customModules/1061236012845705522"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "enablementState": 2,
+  "name": "projects/${projectNumber}/securityHealthAnalyticsSettings/customModules/1061236012845705522",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+# Phase: DELETE
+GET https://securitycenter.googleapis.com/v1/projects/${projectId}/securityHealthAnalyticsSettings/customModules/1061236012845705522?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2FsecurityHealthAnalyticsSettings%2FcustomModules%2F1061236012845705522
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "customConfig": {
+    "customOutput": {
+      "properties": [
+        {
+          "name": "bucket_name",
+          "valueExpression": {
+            "expression": "resource.name",
+            "title": "Updated Bucket Name"
+          }
+        }
+      ]
+    },
+    "description": "Updated custom module description",
+    "predicate": {
+      "expression": "has(resource.storageClass)"
+    },
+    "recommendation": "Updated recommendation steps",
+    "resourceSelector": {
+      "resourceTypes": [
+        "storage.googleapis.com/Bucket"
+      ]
+    },
+    "severity": 1
+  },
+  "displayName": "shacmmax${uniqueId}",
+  "enablementState": 2,
+  "name": "projects/${projectNumber}/securityHealthAnalyticsSettings/customModules/1061236012845705522",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+DELETE https://securitycenter.googleapis.com/v1/projects/${projectId}/securityHealthAnalyticsSettings/customModules/1061236012845705522?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2FsecurityHealthAnalyticsSettings%2FcustomModules%2F1061236012845705522
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}
