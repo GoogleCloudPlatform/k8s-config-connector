@@ -721,7 +721,13 @@ func jsonContainsExpected(actual, expected any) bool {
 	}
 	if aMap, aOk := actual.(map[string]any); aOk {
 		if eSlice, eIsSlice := expected.([]any); eIsSlice {
-			return mapContainsKeyedSlice(aMap, eSlice)
+			if mapContainsKeyedSlice(aMap, eSlice) {
+				return true
+			}
+			if len(eSlice) == 1 {
+				return jsonContainsExpected(aMap, eSlice[0])
+			}
+			return false
 		}
 		eMap, eOk := expected.(map[string]any)
 		if !eOk {
