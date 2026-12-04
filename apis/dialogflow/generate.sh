@@ -43,7 +43,8 @@ ${CONTROLLERBUILDER} generate-types \
   --resource DialogflowGenerator:Generator \
   --resource DialogflowConversationDataset:ConversationDataset \
   --resource DialogflowAgent:Agent \
-  --resource DialogflowEntityType:EntityType
+  --resource DialogflowEntityType:EntityType \
+  --resource DialogflowFulfillment:Fulfillment
 
 ${CONTROLLERBUILDER} generate-types \
   --service google.cloud.dialogflow.cx.v3 \
@@ -67,7 +68,8 @@ ${CONTROLLERBUILDER} generate-types \
   --resource DialogflowGenerator:Generator \
   --resource DialogflowConversationDataset:ConversationDataset \
   --resource DialogflowAgent:Agent \
-  --resource DialogflowEntityType:EntityType
+  --resource DialogflowEntityType:EntityType \
+  --resource DialogflowFulfillment:Fulfillment
 
 ${CONTROLLERBUILDER} generate-identity \
   --service google.cloud.dialogflow.v2 \
@@ -151,7 +153,7 @@ sed 's/package generator/package dialogflow/g' "${REPO_ROOT}/pkg/controller/dire
 ${CONTROLLERBUILDER} generate-mapper \
   --service google.cloud.dialogflow.v2 \
   --api-version dialogflow.cnrm.cloud.google.com/v1alpha1 \
-  --skip-proto Agent,EntityType,Entity,GeneratorEvaluation,GeneratorEvaluationConfig,SummarizationEvaluationMetrics,EvaluationStatus,SummarySection,SummarizationContext,FewShotExample,GeneratorSuggestion,FreeFormSuggestion,SummarySuggestion,Generator \
+  --skip-proto Agent,EntityType,Entity,GeneratorEvaluation,GeneratorEvaluationConfig,SummarizationEvaluationMetrics,EvaluationStatus,SummarySection,SummarizationContext,FewShotExample,GeneratorSuggestion,FreeFormSuggestion,SummarySuggestion,Generator,Fulfillment,Feature,GenericWebService \
   --output-dir "${REPO_ROOT}/pkg/controller/direct/dialogflow/generator"
 mv "${REPO_ROOT}/pkg/controller/direct/dialogflow/generator/dialogflow/mapper.generated.go" "${REPO_ROOT}/pkg/controller/direct/dialogflow/generator/mapper.generated.go" || true
 rmdir "${REPO_ROOT}/pkg/controller/direct/dialogflow/generator/dialogflow/" || true
@@ -163,7 +165,7 @@ sed 's/package conversationdataset/package dialogflow/g' "${REPO_ROOT}/pkg/contr
 ${CONTROLLERBUILDER} generate-mapper \
   --service google.cloud.dialogflow.v2 \
   --api-version dialogflow.cnrm.cloud.google.com/v1alpha1 \
-  --skip-proto Agent,EntityType,Entity,GeneratorEvaluation,GeneratorEvaluationConfig,SummarizationEvaluationMetrics,EvaluationStatus,SummarySection,SummarizationContext,FewShotExample,GeneratorSuggestion,FreeFormSuggestion,SummarySuggestion,Generator \
+  --skip-proto Agent,EntityType,Entity,GeneratorEvaluation,GeneratorEvaluationConfig,SummarizationEvaluationMetrics,EvaluationStatus,SummarySection,SummarizationContext,FewShotExample,GeneratorSuggestion,FreeFormSuggestion,SummarySuggestion,Generator,Fulfillment,Feature,GenericWebService \
   --output-dir "${REPO_ROOT}/pkg/controller/direct/dialogflow/conversationdataset"
 mv "${REPO_ROOT}/pkg/controller/direct/dialogflow/conversationdataset/dialogflow/mapper.generated.go" "${REPO_ROOT}/pkg/controller/direct/dialogflow/conversationdataset/mapper.generated.go" || true
 rmdir "${REPO_ROOT}/pkg/controller/direct/dialogflow/conversationdataset/dialogflow/" || true
