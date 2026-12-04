@@ -29,15 +29,31 @@ if [[ -z "${CONTROLLERBUILDER}" ]]; then
 fi
 source "${REPO_ROOT}/dev/tools/goimports.sh"
 cd ${REPO_ROOT}/dev/tools/controllerbuilder
-./generate-proto.sh
+
+PROTO_SHA="0e66c1130c431fd5a28e8d2e7f2dee012b1e76b6"
+PROTO_OUT="${REPO_ROOT}/.build/googleapis-${PROTO_SHA}.pb"
+
+./generate-proto.sh ${PROTO_SHA} ${PROTO_OUT}
 
 # --- v1alpha1 ---
 ${CONTROLLERBUILDER} generate-types \
-    --service google.cloud.run.v2 \
-    --api-version "run.cnrm.cloud.google.com/v1alpha1" \
-    --resource RunWorkerPool:WorkerPool
+  --service google.cloud.run.v2 \
+  --api-version "run.cnrm.cloud.google.com/v1alpha1" \
+  --resource RunWorkerPool:WorkerPool
 
+${CONTROLLERBUILDER} generate-types \
+  --proto-source-path ${PROTO_OUT} \
+  --service google.cloud.run.v2 \
+  --api-version run.cnrm.cloud.google.com/v1alpha1 \
+  --include-skipped-output \
+  --prepopulate-resource \
+  --resource RunInstance:Instance
 
+${CONTROLLERBUILDER} generate-identity \
+  --proto-source-path ${PROTO_OUT} \
+  --service google.cloud.run.v2 \
+  --api-version run.cnrm.cloud.google.com/v1alpha1 \
+  --resource RunInstance:Instance
 
 # --- v1beta1 ---
 ${CONTROLLERBUILDER} generate-types \
@@ -46,12 +62,17 @@ ${CONTROLLERBUILDER} generate-types \
   --resource RunJob:Job
 
 ${CONTROLLERBUILDER} generate-mapper \
+  --proto-source-path ${PROTO_OUT} \
   --service google.cloud.run.v2 \
   --api-version "run.cnrm.cloud.google.com/v1beta1" \
-  --multiversion
+  --include-skipped-output \
+  --multiversion \
+  --prepopulate-resource
 
 cd ${REPO_ROOT}
-dev/tasks/generate-crds
+if [[ -z "${SKIP_GENERATE_CRDS:-}" ]]; then
+  dev/tasks/generate-crds
+fi
 
 if [ -d "${REPO_ROOT}/pkg/controller/direct/run" ]; then
   go run -mod=readonly golang.org/x/tools/cmd/goimports@${GOLANG_X_TOOLS_VERSION} -w pkg/controller/direct/run/

@@ -68,6 +68,12 @@ func runWorkerPoolFuzzer() fuzztesting.KRMFuzzer {
 
 	// Only proto fields that do not exist in the apis/run/v1alpha1 KRM types:
 	f.Unimplemented_NotYetTriaged(".template.labels")
+	f.Unimplemented_NotYetTriaged(".template.sandboxes")
+	f.Unimplemented_NotYetTriaged(".template.client")
+	f.Unimplemented_NotYetTriaged(".template.client_version")
+	f.Unimplemented_NotYetTriaged(".template.containers[].sandbox_launcher")
+	f.Unimplemented_NotYetTriaged(".terminal_condition.instance_reason")
+	f.Unimplemented_NotYetTriaged(".conditions[].instance_reason")
 	f.Unimplemented_NotYetTriaged(".binary_authorization.policy")
 	f.Unimplemented_NotYetTriaged(".threat_detection_enabled")
 	f.Unimplemented_NotYetTriaged(".template.containers[].source_code")

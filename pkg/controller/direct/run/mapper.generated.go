@@ -38,6 +38,20 @@ import (
 	apipb "google.golang.org/genproto/googleapis/api"
 )
 
+/*
+found existing non-generated mapping function "BinaryAuthorization_v1alpha1_FromProto", skipping
+
+	func BinaryAuthorization_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.BinaryAuthorization) *krmrunv1alpha1.BinaryAuthorization {
+		if in == nil {
+			return nil
+		}
+		out := &krmrunv1alpha1.BinaryAuthorization{}
+		out.UseDefault = direct.LazyPtr(in.GetUseDefault())
+		// MISSING: Policy
+		out.BreakglassJustification = direct.LazyPtr(in.GetBreakglassJustification())
+		return out
+	}
+*/
 func BinaryAuthorization_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrunv1alpha1.BinaryAuthorization) *pb.BinaryAuthorization {
 	if in == nil {
 		return nil
@@ -50,6 +64,17 @@ func BinaryAuthorization_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrunv
 	out.BreakglassJustification = direct.ValueOf(in.BreakglassJustification)
 	return out
 }
+
+/*
+found existing non-generated mapping function "BinaryAuthorization_UseDefault_ToProto", skipping
+
+	func BinaryAuthorization_UseDefault_ToProto(mapCtx *direct.MapContext, in *bool) *pb.BinaryAuthorization_UseDefault {
+		if in == nil {
+			return nil
+		}
+		return &pb.BinaryAuthorization_UseDefault{UseDefault: *in}
+	}
+*/
 func BinaryAuthorization_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.BinaryAuthorization) *krmrunv1beta1.BinaryAuthorization {
 	if in == nil {
 		return nil
@@ -72,6 +97,17 @@ func BinaryAuthorization_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmrunv1
 	out.BreakglassJustification = direct.ValueOf(in.BreakglassJustification)
 	return out
 }
+
+/*
+found existing non-generated mapping function "BinaryAuthorization_UseDefault_ToProto", skipping
+
+	func BinaryAuthorization_UseDefault_ToProto(mapCtx *direct.MapContext, in *bool) *pb.BinaryAuthorization_UseDefault {
+		if in == nil {
+			return nil
+		}
+		return &pb.BinaryAuthorization_UseDefault{UseDefault: *in}
+	}
+*/
 func BuildInfoObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.BuildInfo) *krmrunv1alpha1.BuildInfoObservedState {
 	if in == nil {
 		return nil
@@ -159,6 +195,7 @@ func Condition_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Condition) *k
 	out.Reason = direct.Enum_FromProto(mapCtx, in.GetReason())
 	out.RevisionReason = direct.Enum_FromProto(mapCtx, in.GetRevisionReason())
 	out.ExecutionReason = direct.Enum_FromProto(mapCtx, in.GetExecutionReason())
+	// MISSING: InstanceReason
 	return out
 }
 func Condition_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmrunv1beta1.Condition) *pb.Condition {
@@ -180,6 +217,7 @@ func Condition_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmrunv1beta1.Cond
 	if oneof := Condition_ExecutionReason_ToProto(mapCtx, in.ExecutionReason); oneof != nil {
 		out.Reasons = oneof
 	}
+	// MISSING: InstanceReason
 	return out
 }
 func Condition_Reason_ToProto(mapCtx *direct.MapContext, in *string) *pb.Condition_Reason {
@@ -200,6 +238,70 @@ func Condition_ExecutionReason_ToProto(mapCtx *direct.MapContext, in *string) *p
 	}
 	return &pb.Condition_ExecutionReason_{ExecutionReason: direct.Enum_ToProto[pb.Condition_ExecutionReason](mapCtx, in)}
 }
+func ConditionObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Condition) *krmrunv1alpha1.ConditionObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmrunv1alpha1.ConditionObservedState{}
+	out.Type = direct.LazyPtr(in.GetType())
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	out.Message = direct.LazyPtr(in.GetMessage())
+	out.LastTransitionTime = direct.StringTimestamp_FromProto(mapCtx, in.GetLastTransitionTime())
+	out.Severity = direct.Enum_FromProto(mapCtx, in.GetSeverity())
+	out.Reason = direct.Enum_FromProto(mapCtx, in.GetReason())
+	out.RevisionReason = direct.Enum_FromProto(mapCtx, in.GetRevisionReason())
+	out.ExecutionReason = direct.Enum_FromProto(mapCtx, in.GetExecutionReason())
+	out.InstanceReason = direct.Enum_FromProto(mapCtx, in.GetInstanceReason())
+	return out
+}
+func ConditionObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrunv1alpha1.ConditionObservedState) *pb.Condition {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Condition{}
+	out.Type = direct.ValueOf(in.Type)
+	out.State = direct.Enum_ToProto[pb.Condition_State](mapCtx, in.State)
+	out.Message = direct.ValueOf(in.Message)
+	out.LastTransitionTime = direct.StringTimestamp_ToProto(mapCtx, in.LastTransitionTime)
+	out.Severity = direct.Enum_ToProto[pb.Condition_Severity](mapCtx, in.Severity)
+	if oneof := ConditionObservedState_Reason_ToProto(mapCtx, in.Reason); oneof != nil {
+		out.Reasons = oneof
+	}
+	if oneof := ConditionObservedState_RevisionReason_ToProto(mapCtx, in.RevisionReason); oneof != nil {
+		out.Reasons = oneof
+	}
+	if oneof := ConditionObservedState_ExecutionReason_ToProto(mapCtx, in.ExecutionReason); oneof != nil {
+		out.Reasons = oneof
+	}
+	if oneof := ConditionObservedState_InstanceReason_ToProto(mapCtx, in.InstanceReason); oneof != nil {
+		out.Reasons = oneof
+	}
+	return out
+}
+func ConditionObservedState_Reason_ToProto(mapCtx *direct.MapContext, in *string) *pb.Condition_Reason {
+	if in == nil {
+		return nil
+	}
+	return &pb.Condition_Reason{Reason: direct.Enum_ToProto[pb.Condition_CommonReason](mapCtx, in)}
+}
+func ConditionObservedState_RevisionReason_ToProto(mapCtx *direct.MapContext, in *string) *pb.Condition_RevisionReason_ {
+	if in == nil {
+		return nil
+	}
+	return &pb.Condition_RevisionReason_{RevisionReason: direct.Enum_ToProto[pb.Condition_RevisionReason](mapCtx, in)}
+}
+func ConditionObservedState_ExecutionReason_ToProto(mapCtx *direct.MapContext, in *string) *pb.Condition_ExecutionReason_ {
+	if in == nil {
+		return nil
+	}
+	return &pb.Condition_ExecutionReason_{ExecutionReason: direct.Enum_ToProto[pb.Condition_ExecutionReason](mapCtx, in)}
+}
+func ConditionObservedState_InstanceReason_ToProto(mapCtx *direct.MapContext, in *string) *pb.Condition_InstanceReason_ {
+	if in == nil {
+		return nil
+	}
+	return &pb.Condition_InstanceReason_{InstanceReason: direct.Enum_ToProto[pb.Condition_InstanceReason](mapCtx, in)}
+}
 func Container_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Container) *krmrunv1alpha1.Container {
 	if in == nil {
 		return nil
@@ -207,6 +309,7 @@ func Container_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Container) *
 	out := &krmrunv1alpha1.Container{}
 	out.Name = direct.LazyPtr(in.GetName())
 	out.Image = direct.LazyPtr(in.GetImage())
+	// MISSING: SourceCode
 	out.Command = in.Command
 	out.Args = in.Args
 	out.Env = direct.Slice_FromProto(mapCtx, in.Env, EnvVar_v1alpha1_FromProto)
@@ -216,9 +319,11 @@ func Container_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Container) *
 	out.WorkingDir = direct.LazyPtr(in.GetWorkingDir())
 	out.LivenessProbe = Probe_v1alpha1_FromProto(mapCtx, in.GetLivenessProbe())
 	out.StartupProbe = Probe_v1alpha1_FromProto(mapCtx, in.GetStartupProbe())
+	// MISSING: ReadinessProbe
 	out.DependsOn = in.DependsOn
 	out.BaseImageURI = direct.LazyPtr(in.GetBaseImageUri())
 	// MISSING: BuildInfo
+	// MISSING: SandboxLauncher
 	return out
 }
 func Container_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrunv1alpha1.Container) *pb.Container {
@@ -228,6 +333,7 @@ func Container_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrunv1alpha1.Co
 	out := &pb.Container{}
 	out.Name = direct.ValueOf(in.Name)
 	out.Image = direct.ValueOf(in.Image)
+	// MISSING: SourceCode
 	out.Command = in.Command
 	out.Args = in.Args
 	out.Env = direct.Slice_ToProto(mapCtx, in.Env, EnvVar_v1alpha1_ToProto)
@@ -237,9 +343,11 @@ func Container_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrunv1alpha1.Co
 	out.WorkingDir = direct.ValueOf(in.WorkingDir)
 	out.LivenessProbe = Probe_v1alpha1_ToProto(mapCtx, in.LivenessProbe)
 	out.StartupProbe = Probe_v1alpha1_ToProto(mapCtx, in.StartupProbe)
+	// MISSING: ReadinessProbe
 	out.DependsOn = in.DependsOn
 	out.BaseImageUri = direct.ValueOf(in.BaseImageURI)
 	// MISSING: BuildInfo
+	// MISSING: SandboxLauncher
 	return out
 }
 func Container_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Container) *krmrunv1beta1.Container {
@@ -249,6 +357,7 @@ func Container_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Container) *k
 	out := &krmrunv1beta1.Container{}
 	out.Name = direct.LazyPtr(in.GetName())
 	out.Image = direct.LazyPtr(in.GetImage())
+	// MISSING: SourceCode
 	out.Command = in.Command
 	out.Args = in.Args
 	out.Env = direct.Slice_FromProto(mapCtx, in.Env, EnvVar_v1beta1_FromProto)
@@ -258,9 +367,11 @@ func Container_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Container) *k
 	out.WorkingDir = direct.LazyPtr(in.GetWorkingDir())
 	out.LivenessProbe = Probe_v1beta1_FromProto(mapCtx, in.GetLivenessProbe())
 	out.StartupProbe = Probe_v1beta1_FromProto(mapCtx, in.GetStartupProbe())
+	// MISSING: ReadinessProbe
 	out.DependsOn = in.DependsOn
 	// MISSING: BaseImageURI
 	// MISSING: BuildInfo
+	// MISSING: SandboxLauncher
 	return out
 }
 func Container_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmrunv1beta1.Container) *pb.Container {
@@ -270,6 +381,7 @@ func Container_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmrunv1beta1.Cont
 	out := &pb.Container{}
 	out.Name = direct.ValueOf(in.Name)
 	out.Image = direct.ValueOf(in.Image)
+	// MISSING: SourceCode
 	out.Command = in.Command
 	out.Args = in.Args
 	out.Env = direct.Slice_ToProto(mapCtx, in.Env, EnvVar_v1beta1_ToProto)
@@ -279,9 +391,11 @@ func Container_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmrunv1beta1.Cont
 	out.WorkingDir = direct.ValueOf(in.WorkingDir)
 	out.LivenessProbe = Probe_v1beta1_ToProto(mapCtx, in.LivenessProbe)
 	out.StartupProbe = Probe_v1beta1_ToProto(mapCtx, in.StartupProbe)
+	// MISSING: ReadinessProbe
 	out.DependsOn = in.DependsOn
 	// MISSING: BaseImageURI
 	// MISSING: BuildInfo
+	// MISSING: SandboxLauncher
 	return out
 }
 func ContainerObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Container) *krmrunv1alpha1.ContainerObservedState {
@@ -291,6 +405,7 @@ func ContainerObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb
 	out := &krmrunv1alpha1.ContainerObservedState{}
 	// MISSING: Name
 	// MISSING: Image
+	// MISSING: SourceCode
 	// MISSING: Command
 	// MISSING: Args
 	// MISSING: Env
@@ -300,9 +415,11 @@ func ContainerObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb
 	// MISSING: WorkingDir
 	// MISSING: LivenessProbe
 	// MISSING: StartupProbe
+	// MISSING: ReadinessProbe
 	// MISSING: DependsOn
 	// MISSING: BaseImageURI
 	out.BuildInfo = BuildInfoObservedState_v1alpha1_FromProto(mapCtx, in.GetBuildInfo())
+	// MISSING: SandboxLauncher
 	return out
 }
 func ContainerObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrunv1alpha1.ContainerObservedState) *pb.Container {
@@ -312,6 +429,7 @@ func ContainerObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmr
 	out := &pb.Container{}
 	// MISSING: Name
 	// MISSING: Image
+	// MISSING: SourceCode
 	// MISSING: Command
 	// MISSING: Args
 	// MISSING: Env
@@ -321,9 +439,11 @@ func ContainerObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmr
 	// MISSING: WorkingDir
 	// MISSING: LivenessProbe
 	// MISSING: StartupProbe
+	// MISSING: ReadinessProbe
 	// MISSING: DependsOn
 	// MISSING: BaseImageURI
 	out.BuildInfo = BuildInfoObservedState_v1alpha1_ToProto(mapCtx, in.BuildInfo)
+	// MISSING: SandboxLauncher
 	return out
 }
 func ContainerPort_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ContainerPort) *krmrunv1alpha1.ContainerPort {
@@ -360,6 +480,24 @@ func ContainerPort_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmrunv1beta1.
 	out := &pb.ContainerPort{}
 	out.Name = direct.ValueOf(in.Name)
 	out.ContainerPort = direct.ValueOf(in.ContainerPort)
+	return out
+}
+func ContainerStatus_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ContainerStatus) *krmrunv1alpha1.ContainerStatus {
+	if in == nil {
+		return nil
+	}
+	out := &krmrunv1alpha1.ContainerStatus{}
+	out.Name = direct.LazyPtr(in.GetName())
+	out.ImageDigest = direct.LazyPtr(in.GetImageDigest())
+	return out
+}
+func ContainerStatus_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrunv1alpha1.ContainerStatus) *pb.ContainerStatus {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ContainerStatus{}
+	out.Name = direct.ValueOf(in.Name)
+	out.ImageDigest = direct.ValueOf(in.ImageDigest)
 	return out
 }
 func EmptyDirVolumeSource_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.EmptyDirVolumeSource) *krmrunv1alpha1.EmptyDirVolumeSource {
@@ -422,6 +560,17 @@ func EnvVar_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrunv1alpha1.EnvVa
 	}
 	return out
 }
+
+/*
+found existing non-generated mapping function "EnvVar_Value_ToProto", skipping
+
+	func EnvVar_Value_ToProto(mapCtx *direct.MapContext, in *string) *pb.EnvVar_Value {
+		if in == nil {
+			return nil
+		}
+		return &pb.EnvVar_Value{Value: *in}
+	}
+*/
 func EnvVar_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.EnvVar) *krmrunv1beta1.EnvVar {
 	if in == nil {
 		return nil
@@ -446,6 +595,17 @@ func EnvVar_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmrunv1beta1.EnvVar)
 	}
 	return out
 }
+
+/*
+found existing non-generated mapping function "EnvVar_Value_ToProto", skipping
+
+	func EnvVar_Value_ToProto(mapCtx *direct.MapContext, in *string) *pb.EnvVar_Value {
+		if in == nil {
+			return nil
+		}
+		return &pb.EnvVar_Value{Value: *in}
+	}
+*/
 func EnvVarSource_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.EnvVarSource) *krmrunv1alpha1.EnvVarSource {
 	if in == nil {
 		return nil
@@ -512,6 +672,9 @@ func ExecutionTemplate_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Execu
 	out.Parallelism = direct.LazyPtr(in.GetParallelism())
 	out.TaskCount = direct.LazyPtr(in.GetTaskCount())
 	out.Template = TaskTemplate_v1beta1_FromProto(mapCtx, in.GetTemplate())
+	// MISSING: DelayExecution
+	// MISSING: Client
+	// MISSING: ClientVersion
 	return out
 }
 func ExecutionTemplate_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmrunv1beta1.ExecutionTemplate) *pb.ExecutionTemplate {
@@ -524,6 +687,9 @@ func ExecutionTemplate_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmrunv1be
 	out.Parallelism = direct.ValueOf(in.Parallelism)
 	out.TaskCount = direct.ValueOf(in.TaskCount)
 	out.Template = TaskTemplate_v1beta1_ToProto(mapCtx, in.Template)
+	// MISSING: DelayExecution
+	// MISSING: Client
+	// MISSING: ClientVersion
 	return out
 }
 func GCSVolumeSource_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.GCSVolumeSource) *krmrunv1alpha1.GCSVolumeSource {
@@ -766,6 +932,22 @@ func NodeSelector_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrunv1alpha1
 	out.Accelerator = direct.ValueOf(in.Accelerator)
 	return out
 }
+func NodeSelectorWithRequired_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.NodeSelector) *krmrunv1alpha1.NodeSelectorWithRequired {
+	if in == nil {
+		return nil
+	}
+	out := &krmrunv1alpha1.NodeSelectorWithRequired{}
+	out.Accelerator = direct.LazyPtr(in.GetAccelerator())
+	return out
+}
+func NodeSelectorWithRequired_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrunv1alpha1.NodeSelectorWithRequired) *pb.NodeSelector {
+	if in == nil {
+		return nil
+	}
+	out := &pb.NodeSelector{}
+	out.Accelerator = direct.ValueOf(in.Accelerator)
+	return out
+}
 func Probe_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Probe) *krmrunv1alpha1.Probe {
 	if in == nil {
 		return nil
@@ -872,6 +1054,52 @@ func ResourceRequirements_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmrunv
 	// MISSING: StartupCPUBoost
 	return out
 }
+
+/* found existing non-generated mapping function "RunCondition_v1alpha1_FromProto", skipping
+func RunCondition_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Condition) *krmrunv1alpha1.RunCondition {
+	if in == nil {
+		return nil
+	}
+	out := &krmrunv1alpha1.RunCondition{}
+	out.Type = direct.LazyPtr(in.GetType())
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	out.Message = direct.LazyPtr(in.GetMessage())
+	out.LastTransitionTime = direct.StringTimestamp_FromProto(mapCtx, in.GetLastTransitionTime())
+	out.Severity = direct.Enum_FromProto(mapCtx, in.GetSeverity())
+	out.Reason = direct.Enum_FromProto(mapCtx, in.GetReason())
+	out.RevisionReason = direct.Enum_FromProto(mapCtx, in.GetRevisionReason())
+	out.ExecutionReason = direct.Enum_FromProto(mapCtx, in.GetExecutionReason())
+	// MISSING: InstanceReason
+	return out
+}
+*/
+
+/*
+found existing non-generated mapping function "RunCondition_v1alpha1_ToProto", skipping
+
+	func RunCondition_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrunv1alpha1.RunCondition) *pb.Condition {
+		if in == nil {
+			return nil
+		}
+		out := &pb.Condition{}
+		out.Type = direct.ValueOf(in.Type)
+		out.State = direct.Enum_ToProto[pb.Condition_State](mapCtx, in.State)
+		out.Message = direct.ValueOf(in.Message)
+		out.LastTransitionTime = direct.StringTimestamp_ToProto(mapCtx, in.LastTransitionTime)
+		out.Severity = direct.Enum_ToProto[pb.Condition_Severity](mapCtx, in.Severity)
+		if oneof := RunCondition_Reason_ToProto(mapCtx, in.Reason); oneof != nil {
+			out.Reasons = oneof
+		}
+		if oneof := RunCondition_RevisionReason_ToProto(mapCtx, in.RevisionReason); oneof != nil {
+			out.Reasons = oneof
+		}
+		if oneof := RunCondition_ExecutionReason_ToProto(mapCtx, in.ExecutionReason); oneof != nil {
+			out.Reasons = oneof
+		}
+		// MISSING: InstanceReason
+		return out
+	}
+*/
 func RunCondition_Reason_ToProto(mapCtx *direct.MapContext, in *string) *pb.Condition_Reason {
 	if in == nil {
 		return nil
@@ -889,6 +1117,122 @@ func RunCondition_ExecutionReason_ToProto(mapCtx *direct.MapContext, in *string)
 		return nil
 	}
 	return &pb.Condition_ExecutionReason_{ExecutionReason: direct.Enum_ToProto[pb.Condition_ExecutionReason](mapCtx, in)}
+}
+func RunInstanceObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Instance) *krmrunv1alpha1.RunInstanceObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmrunv1alpha1.RunInstanceObservedState{}
+	// MISSING: Name
+	out.Uid = direct.LazyPtr(in.GetUid())
+	out.Generation = direct.LazyPtr(in.GetGeneration())
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	out.DeleteTime = direct.StringTimestamp_FromProto(mapCtx, in.GetDeleteTime())
+	out.ExpireTime = direct.StringTimestamp_FromProto(mapCtx, in.GetExpireTime())
+	out.Creator = direct.LazyPtr(in.GetCreator())
+	out.LastModifier = direct.LazyPtr(in.GetLastModifier())
+	out.Containers = direct.Slice_FromProto(mapCtx, in.Containers, ContainerObservedState_v1alpha1_FromProto)
+	out.ObservedGeneration = direct.LazyPtr(in.GetObservedGeneration())
+	out.LogURI = direct.LazyPtr(in.GetLogUri())
+	out.TerminalCondition = ConditionObservedState_v1alpha1_FromProto(mapCtx, in.GetTerminalCondition())
+	out.Conditions = direct.Slice_FromProto(mapCtx, in.Conditions, ConditionObservedState_v1alpha1_FromProto)
+	out.ContainerStatuses = direct.Slice_FromProto(mapCtx, in.ContainerStatuses, ContainerStatus_v1alpha1_FromProto)
+	out.SatisfiesPzs = direct.LazyPtr(in.GetSatisfiesPzs())
+	out.URLs = in.Urls
+	out.Reconciling = direct.LazyPtr(in.GetReconciling())
+	return out
+}
+func RunInstanceObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrunv1alpha1.RunInstanceObservedState) *pb.Instance {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Instance{}
+	// MISSING: Name
+	out.Uid = direct.ValueOf(in.Uid)
+	out.Generation = direct.ValueOf(in.Generation)
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	out.DeleteTime = direct.StringTimestamp_ToProto(mapCtx, in.DeleteTime)
+	out.ExpireTime = direct.StringTimestamp_ToProto(mapCtx, in.ExpireTime)
+	out.Creator = direct.ValueOf(in.Creator)
+	out.LastModifier = direct.ValueOf(in.LastModifier)
+	out.Containers = direct.Slice_ToProto(mapCtx, in.Containers, ContainerObservedState_v1alpha1_ToProto)
+	out.ObservedGeneration = direct.ValueOf(in.ObservedGeneration)
+	out.LogUri = direct.ValueOf(in.LogURI)
+	out.TerminalCondition = ConditionObservedState_v1alpha1_ToProto(mapCtx, in.TerminalCondition)
+	out.Conditions = direct.Slice_ToProto(mapCtx, in.Conditions, ConditionObservedState_v1alpha1_ToProto)
+	out.ContainerStatuses = direct.Slice_ToProto(mapCtx, in.ContainerStatuses, ContainerStatus_v1alpha1_ToProto)
+	out.SatisfiesPzs = direct.ValueOf(in.SatisfiesPzs)
+	out.Urls = in.URLs
+	out.Reconciling = direct.ValueOf(in.Reconciling)
+	return out
+}
+func RunInstanceSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Instance) *krmrunv1alpha1.RunInstanceSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmrunv1alpha1.RunInstanceSpec{}
+	// MISSING: Name
+	out.Description = direct.LazyPtr(in.GetDescription())
+	out.Labels = in.Labels
+	out.Annotations = in.Annotations
+	out.Client = direct.LazyPtr(in.GetClient())
+	out.ClientVersion = direct.LazyPtr(in.GetClientVersion())
+	out.LaunchStage = direct.Enum_FromProto(mapCtx, in.GetLaunchStage())
+	out.BinaryAuthorization = BinaryAuthorization_v1alpha1_FromProto(mapCtx, in.GetBinaryAuthorization())
+	out.VPCAccess = VPCAccess_v1alpha1_FromProto(mapCtx, in.GetVpcAccess())
+	out.ServiceAccount = direct.LazyPtr(in.GetServiceAccount())
+	out.Containers = direct.Slice_FromProto(mapCtx, in.Containers, Container_v1alpha1_FromProto)
+	out.Sandboxes = SandboxConfiguration_v1alpha1_FromProto(mapCtx, in.GetSandboxes())
+	out.Volumes = direct.Slice_FromProto(mapCtx, in.Volumes, Volume_v1alpha1_FromProto)
+	out.EncryptionKey = direct.LazyPtr(in.GetEncryptionKey())
+	out.EncryptionKeyRevocationAction = direct.Enum_FromProto(mapCtx, in.GetEncryptionKeyRevocationAction())
+	out.EncryptionKeyShutdownDuration = direct.StringDuration_FromProto(mapCtx, in.GetEncryptionKeyShutdownDuration())
+	out.NodeSelector = NodeSelectorWithRequired_v1alpha1_FromProto(mapCtx, in.GetNodeSelector())
+	out.GpuZonalRedundancyDisabled = in.GpuZonalRedundancyDisabled
+	out.Ingress = direct.Enum_FromProto(mapCtx, in.GetIngress())
+	out.InvokerIAMDisabled = direct.LazyPtr(in.GetInvokerIamDisabled())
+	out.DefaultURIDisabled = direct.LazyPtr(in.GetDefaultUriDisabled())
+	out.IAPEnabled = direct.LazyPtr(in.GetIapEnabled())
+	out.SSHEnabled = in.SshEnabled
+	out.RestartPolicy = direct.Enum_FromProto(mapCtx, in.GetRestartPolicy())
+	// MISSING: Urls
+	out.Etag = direct.LazyPtr(in.GetEtag())
+	return out
+}
+func RunInstanceSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrunv1alpha1.RunInstanceSpec) *pb.Instance {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Instance{}
+	// MISSING: Name
+	out.Description = direct.ValueOf(in.Description)
+	out.Labels = in.Labels
+	out.Annotations = in.Annotations
+	out.Client = direct.ValueOf(in.Client)
+	out.ClientVersion = direct.ValueOf(in.ClientVersion)
+	out.LaunchStage = direct.Enum_ToProto[apipb.LaunchStage](mapCtx, in.LaunchStage)
+	out.BinaryAuthorization = BinaryAuthorization_v1alpha1_ToProto(mapCtx, in.BinaryAuthorization)
+	out.VpcAccess = VPCAccess_v1alpha1_ToProto(mapCtx, in.VPCAccess)
+	out.ServiceAccount = direct.ValueOf(in.ServiceAccount)
+	out.Containers = direct.Slice_ToProto(mapCtx, in.Containers, Container_v1alpha1_ToProto)
+	out.Sandboxes = SandboxConfiguration_v1alpha1_ToProto(mapCtx, in.Sandboxes)
+	out.Volumes = direct.Slice_ToProto(mapCtx, in.Volumes, Volume_v1alpha1_ToProto)
+	out.EncryptionKey = direct.ValueOf(in.EncryptionKey)
+	out.EncryptionKeyRevocationAction = direct.Enum_ToProto[pb.EncryptionKeyRevocationAction](mapCtx, in.EncryptionKeyRevocationAction)
+	out.EncryptionKeyShutdownDuration = direct.StringDuration_ToProto(mapCtx, in.EncryptionKeyShutdownDuration)
+	out.NodeSelector = NodeSelectorWithRequired_v1alpha1_ToProto(mapCtx, in.NodeSelector)
+	out.GpuZonalRedundancyDisabled = in.GpuZonalRedundancyDisabled
+	out.Ingress = direct.Enum_ToProto[pb.IngressTraffic](mapCtx, in.Ingress)
+	out.InvokerIamDisabled = direct.ValueOf(in.InvokerIAMDisabled)
+	out.DefaultUriDisabled = direct.ValueOf(in.DefaultURIDisabled)
+	out.IapEnabled = direct.ValueOf(in.IAPEnabled)
+	out.SshEnabled = in.SSHEnabled
+	out.RestartPolicy = direct.Enum_ToProto[pb.Instance_RestartPolicy](mapCtx, in.RestartPolicy)
+	// MISSING: Urls
+	out.Etag = direct.ValueOf(in.Etag)
+	return out
 }
 func RunJobObservedState_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Job) *krmrunv1beta1.RunJobObservedState {
 	if in == nil {
@@ -918,6 +1262,7 @@ func RunJobObservedState_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Job
 	// MISSING: SatisfiesPzs
 	// MISSING: StartExecutionToken
 	// MISSING: RunExecutionToken
+	// MISSING: FunctionalType
 	out.Etag = direct.LazyPtr(in.GetEtag())
 	return out
 }
@@ -949,6 +1294,7 @@ func RunJobObservedState_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmrunv1
 	// MISSING: SatisfiesPzs
 	// MISSING: StartExecutionToken
 	// MISSING: RunExecutionToken
+	// MISSING: FunctionalType
 	out.Etag = direct.ValueOf(in.Etag)
 	return out
 }
@@ -971,6 +1317,7 @@ func RunJobSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Job) *krmrun
 	// MISSING: SatisfiesPzs
 	// MISSING: StartExecutionToken
 	// MISSING: RunExecutionToken
+	// MISSING: FunctionalType
 	return out
 }
 func RunJobSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmrunv1beta1.RunJobSpec) *pb.Job {
@@ -992,8 +1339,73 @@ func RunJobSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmrunv1beta1.Run
 	// MISSING: SatisfiesPzs
 	// MISSING: StartExecutionToken
 	// MISSING: RunExecutionToken
+	// MISSING: FunctionalType
 	return out
 }
+
+/* found existing non-generated mapping function "RunWorkerPoolObservedState_v1alpha1_FromProto", skipping
+func RunWorkerPoolObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.WorkerPool) *krmrunv1alpha1.RunWorkerPoolObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmrunv1alpha1.RunWorkerPoolObservedState{}
+	// MISSING: Name
+	out.Uid = direct.LazyPtr(in.GetUid())
+	out.Generation = direct.LazyPtr(in.GetGeneration())
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	out.DeleteTime = direct.StringTimestamp_FromProto(mapCtx, in.GetDeleteTime())
+	out.ExpireTime = direct.StringTimestamp_FromProto(mapCtx, in.GetExpireTime())
+	out.Creator = direct.LazyPtr(in.GetCreator())
+	out.LastModifier = direct.LazyPtr(in.GetLastModifier())
+	out.Template = WorkerPoolRevisionTemplateObservedState_v1alpha1_FromProto(mapCtx, in.GetTemplate())
+	out.ObservedGeneration = direct.LazyPtr(in.GetObservedGeneration())
+	out.TerminalCondition = RunCondition_v1alpha1_FromProto(mapCtx, in.GetTerminalCondition())
+	// MISSING: Conditions
+	out.LatestReadyRevision = direct.LazyPtr(in.GetLatestReadyRevision())
+	out.LatestCreatedRevision = direct.LazyPtr(in.GetLatestCreatedRevision())
+	out.InstanceSplitStatuses = direct.Slice_FromProto(mapCtx, in.InstanceSplitStatuses, InstanceSplitStatus_v1alpha1_FromProto)
+	// MISSING: ThreatDetectionEnabled
+	out.CustomAudiences = in.CustomAudiences
+	out.SatisfiesPzs = direct.LazyPtr(in.GetSatisfiesPzs())
+	out.Reconciling = direct.LazyPtr(in.GetReconciling())
+	out.Etag = direct.LazyPtr(in.GetEtag())
+	return out
+}
+*/
+
+/*
+found existing non-generated mapping function "RunWorkerPoolObservedState_v1alpha1_ToProto", skipping
+
+	func RunWorkerPoolObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrunv1alpha1.RunWorkerPoolObservedState) *pb.WorkerPool {
+		if in == nil {
+			return nil
+		}
+		out := &pb.WorkerPool{}
+		// MISSING: Name
+		out.Uid = direct.ValueOf(in.Uid)
+		out.Generation = direct.ValueOf(in.Generation)
+		out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+		out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+		out.DeleteTime = direct.StringTimestamp_ToProto(mapCtx, in.DeleteTime)
+		out.ExpireTime = direct.StringTimestamp_ToProto(mapCtx, in.ExpireTime)
+		out.Creator = direct.ValueOf(in.Creator)
+		out.LastModifier = direct.ValueOf(in.LastModifier)
+		out.Template = WorkerPoolRevisionTemplateObservedState_v1alpha1_ToProto(mapCtx, in.Template)
+		out.ObservedGeneration = direct.ValueOf(in.ObservedGeneration)
+		out.TerminalCondition = RunCondition_v1alpha1_ToProto(mapCtx, in.TerminalCondition)
+		// MISSING: Conditions
+		out.LatestReadyRevision = direct.ValueOf(in.LatestReadyRevision)
+		out.LatestCreatedRevision = direct.ValueOf(in.LatestCreatedRevision)
+		out.InstanceSplitStatuses = direct.Slice_ToProto(mapCtx, in.InstanceSplitStatuses, InstanceSplitStatus_v1alpha1_ToProto)
+		// MISSING: ThreatDetectionEnabled
+		out.CustomAudiences = in.CustomAudiences
+		out.SatisfiesPzs = direct.ValueOf(in.SatisfiesPzs)
+		out.Reconciling = direct.ValueOf(in.Reconciling)
+		out.Etag = direct.ValueOf(in.Etag)
+		return out
+	}
+*/
 func RunWorkerPoolSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.WorkerPool) *krmrunv1alpha1.RunWorkerPoolSpec {
 	if in == nil {
 		return nil
@@ -1011,7 +1423,78 @@ func RunWorkerPoolSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Work
 	out.InstanceSplits = direct.Slice_FromProto(mapCtx, in.InstanceSplits, InstanceSplit_v1alpha1_FromProto)
 	out.Scaling = WorkerPoolScaling_v1alpha1_FromProto(mapCtx, in.GetScaling())
 	// MISSING: Conditions
+	// MISSING: ThreatDetectionEnabled
 	out.CustomAudiences = in.CustomAudiences
+	return out
+}
+
+/*
+found existing non-generated mapping function "RunWorkerPoolSpec_v1alpha1_ToProto", skipping
+
+	func RunWorkerPoolSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrunv1alpha1.RunWorkerPoolSpec) *pb.WorkerPool {
+		if in == nil {
+			return nil
+		}
+		out := &pb.WorkerPool{}
+		// MISSING: Name
+		out.Description = direct.ValueOf(in.Description)
+		out.Labels = in.Labels
+		out.Annotations = in.Annotations
+		out.Client = direct.ValueOf(in.Client)
+		out.ClientVersion = direct.ValueOf(in.ClientVersion)
+		out.LaunchStage = direct.Enum_ToProto[apipb.LaunchStage](mapCtx, in.LaunchStage)
+		out.BinaryAuthorization = BinaryAuthorization_v1alpha1_ToProto(mapCtx, in.BinaryAuthorization)
+		out.Template = WorkerPoolRevisionTemplate_v1alpha1_ToProto(mapCtx, in.Template)
+		out.InstanceSplits = direct.Slice_ToProto(mapCtx, in.InstanceSplits, InstanceSplit_v1alpha1_ToProto)
+		out.Scaling = WorkerPoolScaling_v1alpha1_ToProto(mapCtx, in.Scaling)
+		// MISSING: Conditions
+		// MISSING: ThreatDetectionEnabled
+		out.CustomAudiences = in.CustomAudiences
+		return out
+	}
+*/
+func SandboxConfiguration_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.SandboxConfiguration) *krmrunv1alpha1.SandboxConfiguration {
+	if in == nil {
+		return nil
+	}
+	out := &krmrunv1alpha1.SandboxConfiguration{}
+	out.Templates = direct.Slice_FromProto(mapCtx, in.Templates, SandboxTemplate_v1alpha1_FromProto)
+	return out
+}
+func SandboxConfiguration_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrunv1alpha1.SandboxConfiguration) *pb.SandboxConfiguration {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SandboxConfiguration{}
+	out.Templates = direct.Slice_ToProto(mapCtx, in.Templates, SandboxTemplate_v1alpha1_ToProto)
+	return out
+}
+func SandboxTemplate_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.SandboxTemplate) *krmrunv1alpha1.SandboxTemplate {
+	if in == nil {
+		return nil
+	}
+	out := &krmrunv1alpha1.SandboxTemplate{}
+	out.Name = direct.LazyPtr(in.GetName())
+	out.Image = direct.LazyPtr(in.GetImage())
+	out.Command = in.Command
+	out.Args = in.Args
+	out.Env = direct.Slice_FromProto(mapCtx, in.Env, EnvVar_v1alpha1_FromProto)
+	out.VolumeMounts = direct.Slice_FromProto(mapCtx, in.VolumeMounts, VolumeMount_v1alpha1_FromProto)
+	out.WorkingDir = direct.LazyPtr(in.GetWorkingDir())
+	return out
+}
+func SandboxTemplate_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrunv1alpha1.SandboxTemplate) *pb.SandboxTemplate {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SandboxTemplate{}
+	out.Name = direct.ValueOf(in.Name)
+	out.Image = direct.ValueOf(in.Image)
+	out.Command = in.Command
+	out.Args = in.Args
+	out.Env = direct.Slice_ToProto(mapCtx, in.Env, EnvVar_v1alpha1_ToProto)
+	out.VolumeMounts = direct.Slice_ToProto(mapCtx, in.VolumeMounts, VolumeMount_v1alpha1_ToProto)
+	out.WorkingDir = direct.ValueOf(in.WorkingDir)
 	return out
 }
 func SecretKeySelector_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.SecretKeySelector) *krmrunv1alpha1.SecretKeySelector {
@@ -1114,6 +1597,34 @@ func SecretVolumeSource_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmrunv1b
 	out.DefaultMode = direct.ValueOf(in.DefaultMode)
 	return out
 }
+
+/* found existing non-generated mapping function "ServiceMesh_v1alpha1_FromProto", skipping
+func ServiceMesh_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ServiceMesh) *krmrunv1alpha1.ServiceMesh {
+	if in == nil {
+		return nil
+	}
+	out := &krmrunv1alpha1.ServiceMesh{}
+	if in.GetMesh() != "" {
+		out.MeshRef = &krmnetworkservicesv1alpha1.NetworkServicesMeshRef{External: in.GetMesh()}
+	}
+	return out
+}
+*/
+
+/*
+found existing non-generated mapping function "ServiceMesh_v1alpha1_ToProto", skipping
+
+	func ServiceMesh_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrunv1alpha1.ServiceMesh) *pb.ServiceMesh {
+		if in == nil {
+			return nil
+		}
+		out := &pb.ServiceMesh{}
+		if in.MeshRef != nil {
+			out.Mesh = in.MeshRef.External
+		}
+		return out
+	}
+*/
 func TCPSocketAction_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.TCPSocketAction) *krmrunv1alpha1.TCPSocketAction {
 	if in == nil {
 		return nil
@@ -1152,6 +1663,7 @@ func TaskTemplate_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.TaskTempla
 	}
 	out := &krmrunv1beta1.TaskTemplate{}
 	out.Containers = direct.Slice_FromProto(mapCtx, in.Containers, Container_v1beta1_FromProto)
+	// MISSING: Sandboxes
 	out.Volumes = direct.Slice_FromProto(mapCtx, in.Volumes, Volume_v1beta1_FromProto)
 	out.MaxRetries = direct.LazyPtr(in.GetMaxRetries())
 	out.Timeout = direct.StringDuration_FromProto(mapCtx, in.GetTimeout())
@@ -1165,6 +1677,7 @@ func TaskTemplate_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.TaskTempla
 	out.VPCAccess = VPCAccess_v1beta1_FromProto(mapCtx, in.GetVpcAccess())
 	// MISSING: NodeSelector
 	// MISSING: GpuZonalRedundancyDisabled
+	// MISSING: WorkloadIdentityConfig
 	return out
 }
 func TaskTemplate_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmrunv1beta1.TaskTemplate) *pb.TaskTemplate {
@@ -1173,6 +1686,7 @@ func TaskTemplate_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmrunv1beta1.T
 	}
 	out := &pb.TaskTemplate{}
 	out.Containers = direct.Slice_ToProto(mapCtx, in.Containers, Container_v1beta1_ToProto)
+	// MISSING: Sandboxes
 	out.Volumes = direct.Slice_ToProto(mapCtx, in.Volumes, Volume_v1beta1_ToProto)
 	if oneof := TaskTemplate_MaxRetries_ToProto(mapCtx, in.MaxRetries); oneof != nil {
 		out.Retries = oneof
@@ -1188,6 +1702,7 @@ func TaskTemplate_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmrunv1beta1.T
 	out.VpcAccess = VPCAccess_v1beta1_ToProto(mapCtx, in.VPCAccess)
 	// MISSING: NodeSelector
 	// MISSING: GpuZonalRedundancyDisabled
+	// MISSING: WorkloadIdentityConfig
 	return out
 }
 func TaskTemplate_MaxRetries_ToProto(mapCtx *direct.MapContext, in *int32) *pb.TaskTemplate_MaxRetries {
@@ -1427,6 +1942,7 @@ func VolumeMount_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.VolumeMoun
 	out := &krmrunv1alpha1.VolumeMount{}
 	out.Name = direct.LazyPtr(in.GetName())
 	out.MountPath = direct.LazyPtr(in.GetMountPath())
+	out.SubPath = direct.LazyPtr(in.GetSubPath())
 	return out
 }
 func VolumeMount_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrunv1alpha1.VolumeMount) *pb.VolumeMount {
@@ -1436,6 +1952,7 @@ func VolumeMount_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrunv1alpha1.
 	out := &pb.VolumeMount{}
 	out.Name = direct.ValueOf(in.Name)
 	out.MountPath = direct.ValueOf(in.MountPath)
+	out.SubPath = direct.ValueOf(in.SubPath)
 	return out
 }
 func VolumeMount_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.VolumeMount) *krmrunv1beta1.VolumeMount {
@@ -1445,6 +1962,7 @@ func VolumeMount_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.VolumeMount
 	out := &krmrunv1beta1.VolumeMount{}
 	out.Name = direct.LazyPtr(in.GetName())
 	out.MountPath = direct.LazyPtr(in.GetMountPath())
+	// MISSING: SubPath
 	return out
 }
 func VolumeMount_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmrunv1beta1.VolumeMount) *pb.VolumeMount {
@@ -1454,6 +1972,27 @@ func VolumeMount_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmrunv1beta1.Vo
 	out := &pb.VolumeMount{}
 	out.Name = direct.ValueOf(in.Name)
 	out.MountPath = direct.ValueOf(in.MountPath)
+	// MISSING: SubPath
+	return out
+}
+func VolumeMountWithRequired_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.VolumeMount) *krmrunv1alpha1.VolumeMountWithRequired {
+	if in == nil {
+		return nil
+	}
+	out := &krmrunv1alpha1.VolumeMountWithRequired{}
+	out.Name = direct.LazyPtr(in.GetName())
+	out.MountPath = direct.LazyPtr(in.GetMountPath())
+	out.SubPath = direct.LazyPtr(in.GetSubPath())
+	return out
+}
+func VolumeMountWithRequired_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrunv1alpha1.VolumeMountWithRequired) *pb.VolumeMount {
+	if in == nil {
+		return nil
+	}
+	out := &pb.VolumeMount{}
+	out.Name = direct.ValueOf(in.Name)
+	out.MountPath = direct.ValueOf(in.MountPath)
+	out.SubPath = direct.ValueOf(in.SubPath)
 	return out
 }
 func WorkerPoolRevisionTemplate_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.WorkerPoolRevisionTemplate) *krmrunv1alpha1.WorkerPoolRevisionTemplate {
@@ -1469,6 +2008,7 @@ func WorkerPoolRevisionTemplate_v1alpha1_FromProto(mapCtx *direct.MapContext, in
 		out.ServiceAccountRef = &refsv1beta1.IAMServiceAccountRef{External: in.GetServiceAccount()}
 	}
 	out.Containers = direct.Slice_FromProto(mapCtx, in.Containers, Container_v1alpha1_FromProto)
+	// MISSING: Sandboxes
 	out.Volumes = direct.Slice_FromProto(mapCtx, in.Volumes, Volume_v1alpha1_FromProto)
 	if in.GetEncryptionKey() != "" {
 		out.EncryptionKeyRef = &krmkmsv1beta1.KMSCryptoKeyRef{External: in.GetEncryptionKey()}
@@ -1477,6 +2017,9 @@ func WorkerPoolRevisionTemplate_v1alpha1_FromProto(mapCtx *direct.MapContext, in
 	out.EncryptionKeyRevocationAction = direct.Enum_FromProto(mapCtx, in.GetEncryptionKeyRevocationAction())
 	out.EncryptionKeyShutdownDuration = direct.StringDuration_FromProto(mapCtx, in.GetEncryptionKeyShutdownDuration())
 	out.NodeSelector = NodeSelector_v1alpha1_FromProto(mapCtx, in.GetNodeSelector())
+	// MISSING: GpuZonalRedundancyDisabled
+	// MISSING: Client
+	// MISSING: ClientVersion
 	return out
 }
 func WorkerPoolRevisionTemplate_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrunv1alpha1.WorkerPoolRevisionTemplate) *pb.WorkerPoolRevisionTemplate {
@@ -1492,6 +2035,7 @@ func WorkerPoolRevisionTemplate_v1alpha1_ToProto(mapCtx *direct.MapContext, in *
 		out.ServiceAccount = in.ServiceAccountRef.External
 	}
 	out.Containers = direct.Slice_ToProto(mapCtx, in.Containers, Container_v1alpha1_ToProto)
+	// MISSING: Sandboxes
 	out.Volumes = direct.Slice_ToProto(mapCtx, in.Volumes, Volume_v1alpha1_ToProto)
 	if in.EncryptionKeyRef != nil {
 		out.EncryptionKey = in.EncryptionKeyRef.External
@@ -1500,6 +2044,9 @@ func WorkerPoolRevisionTemplate_v1alpha1_ToProto(mapCtx *direct.MapContext, in *
 	out.EncryptionKeyRevocationAction = direct.Enum_ToProto[pb.EncryptionKeyRevocationAction](mapCtx, in.EncryptionKeyRevocationAction)
 	out.EncryptionKeyShutdownDuration = direct.StringDuration_ToProto(mapCtx, in.EncryptionKeyShutdownDuration)
 	out.NodeSelector = NodeSelector_v1alpha1_ToProto(mapCtx, in.NodeSelector)
+	// MISSING: GpuZonalRedundancyDisabled
+	// MISSING: Client
+	// MISSING: ClientVersion
 	return out
 }
 func WorkerPoolRevisionTemplateObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.WorkerPoolRevisionTemplate) *krmrunv1alpha1.WorkerPoolRevisionTemplateObservedState {
@@ -1513,12 +2060,16 @@ func WorkerPoolRevisionTemplateObservedState_v1alpha1_FromProto(mapCtx *direct.M
 	// MISSING: VPCAccess
 	// MISSING: ServiceAccount
 	out.Containers = direct.Slice_FromProto(mapCtx, in.Containers, ContainerObservedState_v1alpha1_FromProto)
+	// MISSING: Sandboxes
 	// MISSING: Volumes
 	// MISSING: EncryptionKey
 	// MISSING: ServiceMesh
 	// MISSING: EncryptionKeyRevocationAction
 	// MISSING: EncryptionKeyShutdownDuration
 	// MISSING: NodeSelector
+	// MISSING: GpuZonalRedundancyDisabled
+	// MISSING: Client
+	// MISSING: ClientVersion
 	return out
 }
 func WorkerPoolRevisionTemplateObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrunv1alpha1.WorkerPoolRevisionTemplateObservedState) *pb.WorkerPoolRevisionTemplate {
@@ -1532,12 +2083,16 @@ func WorkerPoolRevisionTemplateObservedState_v1alpha1_ToProto(mapCtx *direct.Map
 	// MISSING: VPCAccess
 	// MISSING: ServiceAccount
 	out.Containers = direct.Slice_ToProto(mapCtx, in.Containers, ContainerObservedState_v1alpha1_ToProto)
+	// MISSING: Sandboxes
 	// MISSING: Volumes
 	// MISSING: EncryptionKey
 	// MISSING: ServiceMesh
 	// MISSING: EncryptionKeyRevocationAction
 	// MISSING: EncryptionKeyShutdownDuration
 	// MISSING: NodeSelector
+	// MISSING: GpuZonalRedundancyDisabled
+	// MISSING: Client
+	// MISSING: ClientVersion
 	return out
 }
 func WorkerPoolScaling_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.WorkerPoolScaling) *krmrunv1alpha1.WorkerPoolScaling {

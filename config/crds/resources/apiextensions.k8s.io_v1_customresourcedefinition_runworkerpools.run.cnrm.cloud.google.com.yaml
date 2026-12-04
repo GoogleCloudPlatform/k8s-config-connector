@@ -439,7 +439,7 @@ spec:
                               additionalProperties:
                                 type: string
                               description: |-
-                                Only `memory` and `cpu` keys in the map are supported.
+                                Only `memory`, `cpu` and `nvidia.com/gpu` keys in the map are supported.
 
                                  <p>Notes:
                                   * The only supported values for CPU are '1', '2', '4', and '8'. Setting 4
@@ -447,6 +447,7 @@ spec:
                                  https://cloud.google.com/run/docs/configuring/cpu.
                                    * For supported 'memory' values and syntax, go to
                                   https://cloud.google.com/run/docs/configuring/memory-limits
+                                  * The only supported 'nvidia.com/gpu' value is '1'.
                               type: object
                             startupCPUBoost:
                               description: Determines whether CPU should be boosted
@@ -566,6 +567,13 @@ spec:
                               name:
                                 description: Required. This must match the Name of
                                   a Volume.
+                                type: string
+                              subPath:
+                                description: |-
+                                  Optional. Path within the volume from which the container's volume should
+                                   be mounted. Defaults to "" (volume's root).
+
+                                   This field is currently rejected in Secret volume mounts.
                                 type: string
                             type: object
                           type: array
@@ -731,19 +739,20 @@ spec:
                           properties:
                             medium:
                               description: The medium on which the data is stored.
-                                Acceptable values today is only MEMORY or none. When
-                                none, the default will currently be backed by memory
-                                but could change over time. +optional
+                                Acceptable values are `MEMORY`, `DISK`, or unset (`MEDIUM_UNSPECIFIED`).
+                                When unset, the default is currently memory-backed
+                                but could change over time.
                               type: string
                             sizeLimit:
-                              description: 'Limit on the storage usable by this EmptyDir
+                              description: Limit on the storage usable by this EmptyDir
                                 volume. The size limit is also applicable for memory
                                 medium. The maximum usage on memory medium EmptyDir
                                 would be the minimum value between the SizeLimit specified
                                 here and the sum of memory limits of all containers.
                                 The default is nil which means that the limit is undefined.
-                                More info: https://cloud.google.com/run/docs/configuring/in-memory-volumes#configure-volume.
-                                Info in Kubernetes: https://kubernetes.io/docs/concepts/storage/volumes/#emptydir'
+                                For more information, see [Configure in-memory volume
+                                mounts](https://cloud.google.com/run/docs/configuring/in-memory-volumes#configure-volume)
+                                and the [Kubernetes `emptyDir` volume documentation](https://kubernetes.io/docs/concepts/storage/volumes/#emptydir).
                               type: string
                           type: object
                         gcs:
