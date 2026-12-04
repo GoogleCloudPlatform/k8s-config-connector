@@ -1,0 +1,73 @@
+2c2
+< POST https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/entityTypes?alt=json
+---
+> POST https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/entityTypes?%24alt=json%3Benum-encoding%3Dint
+6c6
+<   "autoExpansionMode": "AUTO_EXPANSION_MODE_DEFAULT",
+---
+>   "autoExpansionMode": 1,
+29c29
+<   "kind": "KIND_MAP",
+---
+>   "kind": 1,
+43c43
+<   "autoExpansionMode": "AUTO_EXPANSION_MODE_DEFAULT",
+---
+>   "autoExpansionMode": 1,
+66c66
+<   "kind": "KIND_MAP",
+---
+>   "kind": 1,
+73c73,74
+< GET https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/entityTypes/df4e8490-e1ba-4035-99de-ba3fdd265a33?alt=json
+---
+> # Phase: UPDATE
+> GET https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/entityTypes/df4e8490-e1ba-4035-99de-ba3fdd265a33?%24alt=json%3Benum-encoding%3Dint
+86c87
+<   "autoExpansionMode": "AUTO_EXPANSION_MODE_DEFAULT",
+---
+>   "autoExpansionMode": 1,
+109c110
+<   "kind": "KIND_MAP",
+---
+>   "kind": 1,
+116,117c117
+< # Phase: UPDATE
+< PATCH https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/entityTypes/df4e8490-e1ba-4035-99de-ba3fdd265a33?alt=json&updateMask=entities%2CexcludedPhrases%2CenableFuzzyExtraction
+---
+> PATCH https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/entityTypes/df4e8490-e1ba-4035-99de-ba3fdd265a33?%24alt=json%3Benum-encoding%3Dint&updateMask=enableFuzzyExtraction%2Centities%2CexcludedPhrases
+121c121
+<   "autoExpansionMode": "AUTO_EXPANSION_MODE_DEFAULT",
+---
+>   "autoExpansionMode": 1,
+149c149,150
+<   "kind": "KIND_MAP",
+---
+>   "kind": 1,
+>   "name": "projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/entityTypes/df4e8490-e1ba-4035-99de-ba3fdd265a33",
+163c164
+<   "autoExpansionMode": "AUTO_EXPANSION_MODE_DEFAULT",
+---
+>   "autoExpansionMode": 1,
+191c192
+<   "kind": "KIND_MAP",
+---
+>   "kind": 1,
+198c199,200
+< GET https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/entityTypes/df4e8490-e1ba-4035-99de-ba3fdd265a33?alt=json
+---
+> # Phase: DELETE
+> GET https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/entityTypes/df4e8490-e1ba-4035-99de-ba3fdd265a33?%24alt=json%3Benum-encoding%3Dint
+211c213
+<   "autoExpansionMode": "AUTO_EXPANSION_MODE_DEFAULT",
+---
+>   "autoExpansionMode": 1,
+239c241
+<   "kind": "KIND_MAP",
+---
+>   "kind": 1,
+246,247c248
+< # Phase: DELETE
+< DELETE https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/entityTypes/df4e8490-e1ba-4035-99de-ba3fdd265a33?alt=json
+---
+> DELETE https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/entityTypes/df4e8490-e1ba-4035-99de-ba3fdd265a33?%24alt=json%3Benum-encoding%3Dint

@@ -762,6 +762,28 @@ func normalizeRepresentation(obj interface{}) interface{} {
 			}
 		}
 
+		// Normalize DialogflowCXEntityType fields between TF and Direct controller mock/real logs:
+		if _, hasEntities := v["entities"]; hasEntities {
+			if k, ok := v["kind"].(float64); ok {
+				switch k {
+				case 1:
+					v["kind"] = "KIND_MAP"
+				case 2:
+					v["kind"] = "KIND_LIST"
+				case 3:
+					v["kind"] = "KIND_REGEXP"
+				}
+			}
+			if a, ok := v["autoExpansionMode"].(float64); ok {
+				switch a {
+				case 1:
+					v["autoExpansionMode"] = "AUTO_EXPANSION_MODE_DEFAULT"
+				}
+			}
+			// Direct controller sets name on resource in UpdateEntityType request, while legacy TF controller omitted it in PATCH request.
+			delete(v, "name")
+		}
+
 		// AssuredWorkloads specific fields to normalize alignment differences between mock and real GCP responses
 		delete(v, "complianceStatus")
 		delete(v, "partnerPermissions")

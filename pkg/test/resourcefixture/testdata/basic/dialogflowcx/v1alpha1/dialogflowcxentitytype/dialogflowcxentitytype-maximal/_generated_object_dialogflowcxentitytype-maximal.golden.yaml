@@ -3,11 +3,10 @@ kind: DialogflowCXEntityType
 metadata:
   annotations:
     cnrm.cloud.google.com/management-conflict-prevention-policy: none
-    cnrm.cloud.google.com/state-into-spec: absent
   finalizers:
   - cnrm.cloud.google.com/finalizer
   - cnrm.cloud.google.com/deletion-defender
-  generation: 3
+  generation: 2
   labels:
     cnrm-test: "true"
   name: dialogflowcxentitytype-maximal-${uniqueId}
@@ -32,7 +31,6 @@ spec:
   kind: KIND_MAP
   parent: projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf
   redact: true
-  resourceID: df4e8490-e1ba-4035-99de-ba3fdd265a33
 status:
   conditions:
   - lastTransitionTime: "1970-01-01T00:00:00Z"
@@ -40,5 +38,6 @@ status:
     reason: UpToDate
     status: "True"
     type: Ready
+  externalRef: projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/entityTypes/df4e8490-e1ba-4035-99de-ba3fdd265a33
   name: df4e8490-e1ba-4035-99de-ba3fdd265a33
-  observedGeneration: 3
+  observedGeneration: 2
