@@ -81,6 +81,40 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 		replacements.ReplaceStringValue("updateMask=description%2CdisplayName%2Clabels%2Csource", "updateMask=description%2CdisplayName%2Clabels")
 	}
 
+	if strings.Contains(event.URL(), "tensorboards") || strings.Contains(event.URL(), "TensorboardService") {
+		event.VisitResponseStringValues(func(path string, value string) {
+			if (strings.HasSuffix(path, "blobStoragePathPrefix") || strings.HasSuffix(path, "blob_storage_path_prefix")) && strings.HasPrefix(value, "cloud-ai-platform-") {
+				replacements.ReplaceStringValue(value, "cloud-ai-platform-00000000-1111-2222-3333-444444444444")
+			}
+		})
+	}
+
+	if strings.Contains(event.URL(), "GenAiCacheService") || strings.Contains(event.URL(), "cachedContents") {
+		previsitCachedContent := func(val string) {
+			if strings.Contains(val, "/cachedContents/") {
+				tokens := strings.Split(val, "/")
+				for i := 0; i < len(tokens)-1; i++ {
+					if tokens[i] == "cachedContents" {
+						id := tokens[i+1]
+						if idx := strings.Index(id, "?"); idx != -1 {
+							id = id[:idx]
+						}
+						if isNumeric(id) {
+							replacements.ReplaceStringValue(id, "${cachedContentID}")
+						}
+					}
+				}
+			}
+		}
+		previsitCachedContent(event.URL())
+		event.VisitRequestStringValues(func(path string, value string) {
+			previsitCachedContent(value)
+		})
+		event.VisitResponseStringValues(func(path string, value string) {
+			previsitCachedContent(value)
+		})
+	}
+
 	if strings.Contains(event.URL(), "ReasoningEngineService") || strings.Contains(event.URL(), "reasoningEngines") {
 		replacements.ReplaceStringValue("type.googleapis.com/google.cloud.aiplatform.v1beta1.CreateReasoningEngineOperationMetadata", "type.googleapis.com/google.cloud.aiplatform.v1.CreateReasoningEngineOperationMetadata")
 		replacements.ReplaceStringValue("type.googleapis.com/google.cloud.aiplatform.v1beta1.UpdateReasoningEngineOperationMetadata", "type.googleapis.com/google.cloud.aiplatform.v1.UpdateReasoningEngineOperationMetadata")
@@ -169,7 +203,7 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 		})
 	}
 
-	if strings.Contains(event.URL(), "JobService") || strings.Contains(event.URL(), "customJobs") || strings.Contains(event.URL(), "modelDeploymentMonitoringJobs") || strings.Contains(event.URL(), "batchPredictionJobs") || strings.Contains(event.URL(), "hyperparameterTuningJobs") {
+	if strings.Contains(event.URL(), "JobService") || strings.Contains(event.URL(), "customJobs") || strings.Contains(event.URL(), "modelDeploymentMonitoringJobs") || strings.Contains(event.URL(), "batchPredictionJobs") || strings.Contains(event.URL(), "hyperparameterTuningJobs") || strings.Contains(event.URL(), "nasJobs") {
 		replacements.ReplaceStringValue("type.googleapis.com/google.cloud.aiplatform.v1beta1.UpdateModelDeploymentMonitoringJobOperationMetadata", "type.googleapis.com/google.cloud.aiplatform.v1.UpdateModelDeploymentMonitoringJobOperationMetadata")
 		replacements.ReplaceStringValue("type.googleapis.com/google.cloud.aiplatform.v1beta1.DeleteOperationMetadata", "type.googleapis.com/google.cloud.aiplatform.v1.DeleteOperationMetadata")
 
@@ -242,6 +276,54 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 		})
 		event.VisitResponseStringValues(func(path string, value string) {
 			previsitMonitoringJob(value)
+		})
+
+		previsitBatchPredictionJob := func(val string) {
+			if strings.Contains(val, "/batchPredictionJobs/") {
+				tokens := strings.Split(val, "/")
+				for i := 0; i < len(tokens)-1; i++ {
+					if tokens[i] == "batchPredictionJobs" {
+						id := tokens[i+1]
+						if idx := strings.Index(id, "?"); idx != -1 {
+							id = id[:idx]
+						}
+						if isNumeric(id) {
+							replacements.ReplaceStringValue(id, "${batchPredictionJobID}")
+						}
+					}
+				}
+			}
+		}
+		previsitBatchPredictionJob(event.URL())
+		event.VisitRequestStringValues(func(path string, value string) {
+			previsitBatchPredictionJob(value)
+		})
+		event.VisitResponseStringValues(func(path string, value string) {
+			previsitBatchPredictionJob(value)
+		})
+
+		previsitNasJob := func(val string) {
+			if strings.Contains(val, "/nasJobs/") {
+				tokens := strings.Split(val, "/")
+				for i := 0; i < len(tokens)-1; i++ {
+					if tokens[i] == "nasJobs" {
+						id := tokens[i+1]
+						if idx := strings.Index(id, "?"); idx != -1 {
+							id = id[:idx]
+						}
+						if isNumeric(id) {
+							replacements.ReplaceStringValue(id, "${nasJobID}")
+						}
+					}
+				}
+			}
+		}
+		previsitNasJob(event.URL())
+		event.VisitRequestStringValues(func(path string, value string) {
+			previsitNasJob(value)
+		})
+		event.VisitResponseStringValues(func(path string, value string) {
+			previsitNasJob(value)
 		})
 	}
 

@@ -234,6 +234,24 @@ func NormalizeDynamicIDs(s string) string {
 			lines[i] = line[:start] + "${customJobID}"
 			lines[i] = strings.Replace(lines[i], "projects/${projectNumber}/locations/", "projects/${projectId}/locations/", 1)
 		}
+		// Normalize AIPlatformBatchPredictionJob batchPredictionJobs IDs: locations/.../batchPredictionJobs/<batchPredictionJobID>
+		if idx := strings.Index(line, "/batchPredictionJobs/"); idx != -1 {
+			start := idx + len("/batchPredictionJobs/")
+			lines[i] = line[:start] + "${batchPredictionJobID}"
+			lines[i] = strings.Replace(lines[i], "projects/${projectNumber}/locations/", "projects/${projectId}/locations/", 1)
+		}
+		// Normalize AIPlatformCachedContent cachedContents IDs: locations/.../cachedContents/<cachedContentID>
+		if idx := strings.Index(line, "/cachedContents/"); idx != -1 {
+			start := idx + len("/cachedContents/")
+			lines[i] = line[:start] + "${cachedContentID}"
+			lines[i] = strings.Replace(lines[i], "projects/${projectNumber}/locations/", "projects/${projectId}/locations/", 1)
+		}
+		// Normalize AIPlatformNasJob nasJobs IDs: locations/.../nasJobs/<nasJobID>
+		if idx := strings.Index(line, "/nasJobs/"); idx != -1 {
+			start := idx + len("/nasJobs/")
+			lines[i] = line[:start] + "${nasJobID}"
+			lines[i] = strings.Replace(lines[i], "projects/${projectNumber}/locations/", "projects/${projectId}/locations/", 1)
+		}
 		// Normalize AIPlatformModelDeploymentMonitoringJob IDs: locations/.../modelDeploymentMonitoringJobs/<id>
 		// Since it has a server-generated ID, we normalize it to unknown to match static unit tests consistently.
 		if idx := strings.Index(line, "/modelDeploymentMonitoringJobs/"); idx != -1 {

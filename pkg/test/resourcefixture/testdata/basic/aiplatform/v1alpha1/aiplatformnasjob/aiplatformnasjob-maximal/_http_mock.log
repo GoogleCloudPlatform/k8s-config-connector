@@ -158,7 +158,7 @@ OK
 {
   "createTime": "2024-04-01T12:34:56.123456Z",
   "displayName": "nasjob-maximal-${uniqueId}",
-  "name": "projects/${projectNumber}/locations/us-central1/nasJobs/2426236586107600896",
+  "name": "projects/${projectNumber}/locations/us-central1/nasJobs/${nasJobID}",
   "nasJobSpec": {
     "multiTrialAlgorithmSpec": {
       "metric": {
@@ -234,7 +234,7 @@ OK
 GRPC /google.cloud.aiplatform.v1.JobService/GetNasJob
 
 {
-  "name": "projects/${projectId}/locations/us-central1/nasJobs/2426236586107600896"
+  "name": "projects/${projectId}/locations/us-central1/nasJobs/${nasJobID}"
 }
 
 OK
@@ -247,7 +247,7 @@ OK
     "code": 3,
     "message": "Invalid search_space_spec. 'glove.' or 'pyglove.' must be presented: test-search-space"
   },
-  "name": "projects/${projectNumber}/locations/us-central1/nasJobs/2426236586107600896",
+  "name": "projects/${projectNumber}/locations/us-central1/nasJobs/${nasJobID}",
   "nasJobSpec": {
     "multiTrialAlgorithmSpec": {
       "metric": {
@@ -323,7 +323,7 @@ OK
 GRPC /google.cloud.aiplatform.v1.JobService/GetNasJob
 
 {
-  "name": "projects/${projectId}/locations/us-central1/nasJobs/2426236586107600896"
+  "name": "projects/${projectId}/locations/us-central1/nasJobs/${nasJobID}"
 }
 
 OK
@@ -336,7 +336,7 @@ OK
     "code": 3,
     "message": "Invalid search_space_spec. 'glove.' or 'pyglove.' must be presented: test-search-space"
   },
-  "name": "projects/${projectNumber}/locations/us-central1/nasJobs/2426236586107600896",
+  "name": "projects/${projectNumber}/locations/us-central1/nasJobs/${nasJobID}",
   "nasJobSpec": {
     "multiTrialAlgorithmSpec": {
       "metric": {
@@ -412,7 +412,7 @@ OK
 GRPC /google.cloud.aiplatform.v1.JobService/GetNasJob
 
 {
-  "name": "projects/${projectId}/locations/us-central1/nasJobs/2426236586107600896"
+  "name": "projects/${projectId}/locations/us-central1/nasJobs/${nasJobID}"
 }
 
 OK
@@ -425,7 +425,7 @@ OK
     "code": 3,
     "message": "Invalid search_space_spec. 'glove.' or 'pyglove.' must be presented: test-search-space"
   },
-  "name": "projects/${projectNumber}/locations/us-central1/nasJobs/2426236586107600896",
+  "name": "projects/${projectNumber}/locations/us-central1/nasJobs/${nasJobID}",
   "nasJobSpec": {
     "multiTrialAlgorithmSpec": {
       "metric": {
@@ -501,7 +501,7 @@ OK
 GRPC /google.cloud.aiplatform.v1.JobService/DeleteNasJob
 
 {
-  "name": "projects/${projectId}/locations/us-central1/nasJobs/2426236586107600896"
+  "name": "projects/${projectId}/locations/us-central1/nasJobs/${nasJobID}"
 }
 
 OK

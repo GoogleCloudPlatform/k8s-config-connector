@@ -44,7 +44,7 @@ OK
 {
   "createTime": "2024-04-01T12:34:56.123456Z",
   "displayName": "nasjob-minimal-${uniqueId}",
-  "name": "projects/${projectNumber}/locations/us-central1/nasJobs/7735980546777415680",
+  "name": "projects/${projectNumber}/locations/us-central1/nasJobs/${nasJobID}",
   "nasJobSpec": {
     "multiTrialAlgorithmSpec": {
       "metric": {
@@ -90,7 +90,7 @@ OK
 GRPC /google.cloud.aiplatform.v1.JobService/GetNasJob
 
 {
-  "name": "projects/${projectId}/locations/us-central1/nasJobs/7735980546777415680"
+  "name": "projects/${projectId}/locations/us-central1/nasJobs/${nasJobID}"
 }
 
 OK
@@ -103,7 +103,7 @@ OK
     "code": 3,
     "message": "com.google.apps.framework.request.BadRequestException: nas_tuning_config.multi_trial_algorithm_spec.multi_trial_algorithm should be provided."
   },
-  "name": "projects/${projectNumber}/locations/us-central1/nasJobs/7735980546777415680",
+  "name": "projects/${projectNumber}/locations/us-central1/nasJobs/${nasJobID}",
   "nasJobSpec": {
     "multiTrialAlgorithmSpec": {
       "metric": {
@@ -149,7 +149,7 @@ OK
 GRPC /google.cloud.aiplatform.v1.JobService/GetNasJob
 
 {
-  "name": "projects/${projectId}/locations/us-central1/nasJobs/7735980546777415680"
+  "name": "projects/${projectId}/locations/us-central1/nasJobs/${nasJobID}"
 }
 
 OK
@@ -162,7 +162,7 @@ OK
     "code": 3,
     "message": "com.google.apps.framework.request.BadRequestException: nas_tuning_config.multi_trial_algorithm_spec.multi_trial_algorithm should be provided."
   },
-  "name": "projects/${projectNumber}/locations/us-central1/nasJobs/7735980546777415680",
+  "name": "projects/${projectNumber}/locations/us-central1/nasJobs/${nasJobID}",
   "nasJobSpec": {
     "multiTrialAlgorithmSpec": {
       "metric": {
@@ -208,7 +208,7 @@ OK
 GRPC /google.cloud.aiplatform.v1.JobService/GetNasJob
 
 {
-  "name": "projects/${projectId}/locations/us-central1/nasJobs/7735980546777415680"
+  "name": "projects/${projectId}/locations/us-central1/nasJobs/${nasJobID}"
 }
 
 OK
@@ -221,7 +221,7 @@ OK
     "code": 3,
     "message": "com.google.apps.framework.request.BadRequestException: nas_tuning_config.multi_trial_algorithm_spec.multi_trial_algorithm should be provided."
   },
-  "name": "projects/${projectNumber}/locations/us-central1/nasJobs/7735980546777415680",
+  "name": "projects/${projectNumber}/locations/us-central1/nasJobs/${nasJobID}",
   "nasJobSpec": {
     "multiTrialAlgorithmSpec": {
       "metric": {
@@ -267,7 +267,7 @@ OK
 GRPC /google.cloud.aiplatform.v1.JobService/DeleteNasJob
 
 {
-  "name": "projects/${projectId}/locations/us-central1/nasJobs/7735980546777415680"
+  "name": "projects/${projectId}/locations/us-central1/nasJobs/${nasJobID}"
 }
 
 OK

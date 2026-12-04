@@ -41,7 +41,7 @@ status:
     reason: UpToDate
     status: "True"
     type: Ready
-  externalRef: projects/${projectId}/locations/us-central1/nasJobs/7735980546777415680
+  externalRef: projects/${projectId}/locations/us-central1/nasJobs/${nasJobID}
   observedGeneration: 1
   observedState:
     createTime: "1970-01-01T00:00:00Z"

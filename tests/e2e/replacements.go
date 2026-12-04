@@ -16,6 +16,7 @@ package e2e
 
 import (
 	"fmt"
+	"net/url"
 	"regexp"
 	"slices"
 	"sort"
@@ -64,19 +65,35 @@ func (r *Replacements) ApplyReplacements(s string) string {
 	// We sort to replace the longest values first, to avoid non-determinism with nested values
 	var replacements []replacement
 
-	normalizers := []func(string) string{}
+	addRepl := func(find string, replace string) {
+		if find == "" {
+			return
+		}
+		replacements = append(replacements, replacement{find: find, replace: replace})
+		if qEscaped := url.QueryEscape(find); qEscaped != find {
+			replacements = append(replacements, replacement{find: qEscaped, replace: replace})
+		}
+		if pEscaped := url.PathEscape(find); pEscaped != find {
+			replacements = append(replacements, replacement{find: pEscaped, replace: replace})
+		}
+	}
+
 	for k, v := range r.PathIDs {
-		replacements = append(replacements, replacement{find: k, replace: v})
+		addRepl(k, v)
 	}
 	for k := range r.OperationIDs {
-		replacements = append(replacements, replacement{find: k, replace: "${operationID}"})
+		addRepl(k, "${operationID}")
 	}
 
 	// Apply longest replacements first
 	sort.Slice(replacements, func(i, j int) bool {
-		return len(replacements[i].find) > len(replacements[j].find)
+		if len(replacements[i].find) != len(replacements[j].find) {
+			return len(replacements[i].find) > len(replacements[j].find)
+		}
+		return replacements[i].find < replacements[j].find
 	})
 
+	normalizers := []func(string) string{}
 	for _, replacement := range replacements {
 		normalizers = append(normalizers, ReplaceString(replacement.find, replacement.replace))
 	}
@@ -122,6 +139,12 @@ func (r *Replacements) placeholderForGCPResource(resource string, name string) s
 		return "${creatorID}"
 	case "tensorboards":
 		return "${tensorboardID}"
+	case "batchPredictionJobs":
+		return "${batchPredictionJobID}"
+	case "cachedContents":
+		return "${cachedContentID}"
+	case "nasJobs":
+		return "${nasJobID}"
 	case "schedules":
 		return "${scheduleID}"
 	case "datasets":
