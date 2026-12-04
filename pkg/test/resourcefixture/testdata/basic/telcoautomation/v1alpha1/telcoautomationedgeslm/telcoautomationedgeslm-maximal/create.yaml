@@ -7,7 +7,7 @@ spec:
     external: projects/${projectId}
   location: us-central1
   orchestrationClusterRef:
-    external: projects/${projectId}/locations/us-central1/orchestrationClusters/orchestrationcluster-${uniqueId}
+    name: orchestrationcluster-${uniqueId}
   labels:
     env: test
     label-key: label-value
