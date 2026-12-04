@@ -65,3 +65,20 @@
   - Modeled `model_id` and all 9 `*_control_ids` fields as typed references: `spec.modelRef *RetailModelRef` and `spec.*ControlRefs []RetailControlRef` (`facetControlRefs`, `boostControlRefs`, `filterControlRefs`, `redirectControlRefs`, `twowaySynonymsControlRefs`, `onewaySynonymsControlRefs`, `doNotAssociateControlRefs`, `replacementControlRefs`, `ignoreControlRefs`). In Step 2 controller/mapper, extract the short `Model` or `Control` ID segment if the Retail API expects bare IDs.
   - Verified no output-only fields in proto; `ObservedState` is commented out.
   - Regenerated direct controller and fuzzer in lockstep using `controllerbuilder`.
+- Greenfield Step 2 direct controller, fuzzer, and E2E fixtures implemented:
+  - Implemented custom mapper in `pkg/controller/direct/retail/retailservingconfig_mapper.go` to bidirectional-map `modelRef` to/from `model_id` and all 9 `*ControlRefs` to/from `*_control_ids`. Extracting short ID for API calls and constructing canonical external URLs from the serving config parent resource name.
+  - The round-trip fuzzer (`retailservingconfig_fuzzer.generated.go`) automatically triaged all 10 reference fields as `f.SpecField` upon detecting the round-tripping mappers, passing 1000 fuzz seeds.
+  - In `retailservingconfig_controller.go`:
+    - Moved `common.NormalizeGreenfieldReferences` before `obj.GetIdentity(ctx, reader)` in `AdapterForObject`.
+    - In `Export`, populated `obj.Spec.ParentRef` using `a.id.ParentString()` and set resource short name.
+  - In GCP Retail API:
+    - Only `solutionTypes: [SOLUTION_TYPE_SEARCH]` is currently supported for direct serving config creation without external prerequisites; `SOLUTION_TYPE_RECOMMENDATION` requires a trained recommendation model.
+    - Fields `modelRef`, `diversityLevel`, `diversityType`, `enableCategoryFilterLevel`, and `ignoreRecsDenylist` are only valid for recommendation solution type and require a trained model.
+    - `priceRerankingLevel` is rejected by GCP when `solutionType` is `SEARCH`.
+    - `facetControlIds` is rejected by GCP Retail API on ServingConfig create/update.
+    - Valid enum values for `dynamicFacetSpec.mode` are `ENABLED` and `DISABLED` (not `MODE_ENABLED`/`MODE_DISABLED`).
+    - Valid enum values for `personalizationSpec.mode` are `AUTO` and `DISABLED` (not `MODE_AUTO`/`MODE_DISABLED`).
+  - Created minimal fixture testing `displayName` and `solutionTypes: [SOLUTION_TYPE_SEARCH]`, verifying in-place update of `displayName`.
+  - Created maximal fixture testing `dynamicFacetSpec`, `personalizationSpec`, and all supported control references (`boostControlRefs`, `filterControlRefs`, `redirectControlRefs`, `twowaySynonymsControlRefs`, `onewaySynonymsControlRefs`, `doNotAssociateControlRefs`, `replacementControlRefs`, `ignoreControlRefs`) backed by 8 `RetailControl` dependencies in `dependencies.yaml`, verifying in-place update with updateMask.
+  - Verified and recorded both fixtures against real GCP (`cnrm-barni-4`) with authentic golden HTTP logs (`_http.log`), audit probe logs (`_audit_probe.log`), and 7/7 automated HTTP lifecycle validation checks passing.
+  - Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` exception list.
