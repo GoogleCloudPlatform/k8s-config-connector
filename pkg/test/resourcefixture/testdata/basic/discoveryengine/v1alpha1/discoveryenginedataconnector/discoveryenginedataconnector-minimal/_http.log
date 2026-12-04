@@ -1,0 +1,226 @@
+# Phase: CREATE
+GET https://discoveryengine.googleapis.com/v1/projects/${projectId}/locations/global/collections/col-${uniqueId}/dataConnector?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcollections%2Fcol-${uniqueId}%2FdataConnector
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Data connector projects/${projectNumber}/locations/global/collections/col-${uniqueId}/dataConnector not found.",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://discoveryengine.googleapis.com/v1/projects/${projectId}/locations/global:setUpDataConnector?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fglobal
+
+{
+  "collectionDisplayName": "Test Collection",
+  "collectionId": "col-${uniqueId}",
+  "dataConnector": {
+    "dataSource": "google_drive",
+    "refreshInterval": "3600s"
+  },
+  "parent": "projects/${projectId}/locations/global"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "name": "projects/${projectNumber}/locations/global/collections/col-${uniqueId}/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.discoveryengine.v1main.DataConnector"
+  }
+}
+
+---
+
+GET https://discoveryengine.googleapis.com/v1/projects/${projectId}/locations/global/collections/col-${uniqueId}/dataConnector?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcollections%2Fcol-${uniqueId}%2FdataConnector
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "connectorType": 7,
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "dataSource": "google_drive",
+  "name": "projects/${projectNumber}/locations/global/collections/col-${uniqueId}/dataConnector",
+  "refreshInterval": "3600s",
+  "state": 1,
+  "tag": "col-${uniqueId}",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+# Phase: UPDATE
+GET https://discoveryengine.googleapis.com/v1/projects/${projectId}/locations/global/collections/col-${uniqueId}/dataConnector?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcollections%2Fcol-${uniqueId}%2FdataConnector
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "connectorType": 7,
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "dataSource": "google_drive",
+  "errors": [
+    {
+      "code": 13,
+      "message": "Initialize connector failed due to pipeline failure. Please delete connector and retry creation."
+    }
+  ],
+  "name": "projects/${projectNumber}/locations/global/collections/col-${uniqueId}/dataConnector",
+  "refreshInterval": "3600s",
+  "state": 6,
+  "tag": "col-${uniqueId}",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+PATCH https://discoveryengine.googleapis.com/v1/projects/${projectId}/locations/global/collections/col-${uniqueId}/dataConnector?%24alt=json%3Benum-encoding%3Dint&updateMask=refreshInterval
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: data_connector.name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcollections%2Fcol-${uniqueId}%2FdataConnector
+
+{
+  "dataSource": "google_drive",
+  "name": "projects/${projectId}/locations/global/collections/col-${uniqueId}/dataConnector",
+  "refreshInterval": "7200s"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "actionConfig": {},
+  "connectorType": 7,
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "dataSource": "google_drive",
+  "errors": [
+    {
+      "code": 13,
+      "message": "Initialize connector failed due to pipeline failure. Please delete connector and retry creation."
+    }
+  ],
+  "identityScheduleConfig": {
+    "refreshInterval": "86400s"
+  },
+  "name": "projects/${projectNumber}/locations/global/collections/col-${uniqueId}/dataConnector",
+  "refreshInterval": "7200s",
+  "state": 6,
+  "tag": "col-${uniqueId}",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+# Phase: DELETE
+GET https://discoveryengine.googleapis.com/v1/projects/${projectId}/locations/global/collections/col-${uniqueId}/dataConnector?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcollections%2Fcol-${uniqueId}%2FdataConnector
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "actionConfig": {},
+  "connectorType": 7,
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "dataSource": "google_drive",
+  "errors": [
+    {
+      "code": 13,
+      "message": "Initialize connector failed due to pipeline failure. Please delete connector and retry creation."
+    }
+  ],
+  "identityScheduleConfig": {
+    "refreshInterval": "86400s"
+  },
+  "name": "projects/${projectNumber}/locations/global/collections/col-${uniqueId}/dataConnector",
+  "refreshInterval": "7200s",
+  "state": 6,
+  "tag": "col-${uniqueId}",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+DELETE https://discoveryengine.googleapis.com/v1/projects/${projectId}/locations/global/collections/col-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcollections%2Fcol-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "name": "projects/${projectNumber}/locations/global/operations/${operationID}"
+}

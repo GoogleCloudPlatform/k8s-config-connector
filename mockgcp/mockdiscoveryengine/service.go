@@ -86,9 +86,11 @@ func (s *MockService) Register(grpcServer *grpc.Server) {
 	pb.RegisterWidgetConfigServiceServer(grpcServer, &widgetConfigService{MockService: s})
 	pb.RegisterAclConfigServiceServer(grpcServer, &aclConfigService{MockService: s})
 	pb.RegisterAssistantServiceServer(grpcServer, &assistantService{MockService: s})
+	pb.RegisterDataConnectorServiceServer(grpcServer, &dataConnectorService{MockService: s})
+	pb.RegisterCollectionServiceServer(grpcServer, &collectionService{MockService: s})
 }
 
-var locationRegex = regexp.MustCompile(`/locations/([^/]+)`)
+var locationRegex = regexp.MustCompile(`/locations/([^/:]+)`)
 
 type hostLocationValidationHandler struct {
 	handler http.Handler
@@ -154,6 +156,8 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 	mux.AddService(pb.NewWidgetConfigServiceClient(conn))
 	mux.AddService(pb.NewAclConfigServiceClient(conn))
 	mux.AddService(pb.NewAssistantServiceClient(conn))
+	mux.AddService(pb.NewDataConnectorServiceClient(conn))
+	mux.AddService(pb.NewCollectionServiceClient(conn))
 	mux.AddOperationsPath("/v1/{prefix=**}/operations/{name}", conn)
 
 	return &hostLocationValidationHandler{handler: mux}, nil

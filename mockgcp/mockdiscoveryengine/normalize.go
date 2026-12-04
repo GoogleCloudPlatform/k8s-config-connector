@@ -89,6 +89,8 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 		return
 	}
 
+	replacements.ReplaceStringValue("type.googleapis.com/google.cloud.discoveryengine.v1main.DataConnector", "type.googleapis.com/google.cloud.discoveryengine.v1.DataConnector")
+
 	normalizeID := func(path string, value string) {
 		if path == ".name" || strings.HasSuffix(path, ".name") || path == "name" {
 			tokens := strings.Split(value, "/")

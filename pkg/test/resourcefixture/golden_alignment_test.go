@@ -913,6 +913,11 @@ func normalizeRepresentation(obj interface{}) interface{} {
 				delete(v, "response")
 			}
 		}
+		if typeStr, ok := v["@type"].(string); ok {
+			if strings.Contains(typeStr, "discoveryengine.v1main.") {
+				v["@type"] = strings.ReplaceAll(typeStr, "discoveryengine.v1main.", "discoveryengine.v1.")
+			}
+		}
 		delete(v, "selfLink")
 		delete(v, "internalMetadata")
 		delete(v, "availableCpuPlatforms")

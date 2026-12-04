@@ -1,0 +1,38 @@
+apiVersion: discoveryengine.cnrm.cloud.google.com/v1alpha1
+kind: DiscoveryEngineDataConnector
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: dataconnector-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  collectionDisplayName: Test Collection
+  collectionID: col-${uniqueId}
+  dataConnector:
+    dataSource: google_drive
+    refreshInterval: 7200s
+  location: global
+  projectRef:
+    external: ${projectId}
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/global/collections/col-${uniqueId}/dataConnector
+  observedGeneration: 2
+  observedState:
+    connectorType: GOOGLE_DRIVE
+    createTime: "1970-01-01T00:00:00Z"
+    errors:
+    - code: 13
+      message: Initialize connector failed due to pipeline failure. Please delete
+        connector and retry creation.
+    state: INITIALIZATION_FAILED
+    updateTime: "1970-01-01T00:00:00Z"
