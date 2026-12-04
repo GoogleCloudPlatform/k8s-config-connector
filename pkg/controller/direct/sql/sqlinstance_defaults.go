@@ -134,6 +134,19 @@ func ApplySQLInstanceGCPDefaults(in *krm.SQLInstance, out *api.DatabaseInstance,
 		if in.Spec.Settings.IpConfiguration == nil || in.Spec.Settings.IpConfiguration.CustomSubjectAlternativeNames == nil {
 			out.Settings.IpConfiguration.CustomSubjectAlternativeNames = actual.Settings.IpConfiguration.CustomSubjectAlternativeNames
 		}
+		// Preserve live networkAttachmentUri when networkAttachmentRef is unset in KRM
+		// (spec-field-only reconciliation), avoiding accidental detachment of out-of-band
+		// outbound PSC attachments on existing instances. Skip preservation if desired
+		// disables PSC, since Cloud SQL rejects networkAttachmentUri when pscEnabled is false.
+		if in.Spec.Settings.IpConfiguration != nil &&
+			len(in.Spec.Settings.IpConfiguration.PscConfig) > 0 &&
+			in.Spec.Settings.IpConfiguration.PscConfig[0].NetworkAttachmentRef == nil &&
+			out.Settings.IpConfiguration.PscConfig != nil &&
+			out.Settings.IpConfiguration.PscConfig.PscEnabled &&
+			actual.Settings.IpConfiguration.PscConfig != nil &&
+			actual.Settings.IpConfiguration.PscConfig.NetworkAttachmentUri != "" {
+			out.Settings.IpConfiguration.PscConfig.NetworkAttachmentUri = actual.Settings.IpConfiguration.PscConfig.NetworkAttachmentUri
+		}
 	}
 	if in.Spec.Settings.LocationPreference == nil && actual != nil {
 		// Use GCP specified locationPreference.
