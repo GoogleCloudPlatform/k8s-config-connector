@@ -48,6 +48,6 @@
 - Greenfield Step 1b triaged `judgement_queue.yaml` entries:
   - Modelled parent hierarchy as `spec.parentRef *RetailCatalogRef` with immutability rule, removing `spec.projectRef` and `spec.location`.
   - Retained `spec.resourceID` for client-specified serving config ID (`serving_config_id` in `CreateServingConfigRequest`).
-  - Resolved `modelID` and control ID fields (`boostControlIDs`, `doNotAssociateControlIDs`, `facetControlIDs`, `filterControlIDs`, `ignoreControlIDs`, `onewaySynonymsControlIDs`, `redirectControlIDs`, `replacementControlIDs`, `twowaySynonymsControlIDs`) as `not-applicable`: these are short string identifiers referencing models or controls scoped to the same parent catalog, not external KCC resource references.
+  - Modeled `model_id` and all 9 `*_control_ids` fields as typed references: `spec.modelRef *RetailModelRef` and `spec.*ControlRefs []RetailControlRef` (`facetControlRefs`, `boostControlRefs`, `filterControlRefs`, `redirectControlRefs`, `twowaySynonymsControlRefs`, `onewaySynonymsControlRefs`, `doNotAssociateControlRefs`, `replacementControlRefs`, `ignoreControlRefs`). In Step 2 controller/mapper, extract the short `Model` or `Control` ID segment if the Retail API expects bare IDs.
   - Verified no output-only fields in proto; `ObservedState` is commented out.
   - Regenerated direct controller and fuzzer in lockstep using `controllerbuilder`.

@@ -1501,9 +1501,9 @@ func (in *RetailServingConfigSpec) DeepCopyInto(out *RetailServingConfigSpec) {
 		*out = new(string)
 		**out = **in
 	}
-	if in.ModelID != nil {
-		in, out := &in.ModelID, &out.ModelID
-		*out = new(string)
+	if in.ModelRef != nil {
+		in, out := &in.ModelRef, &out.ModelRef
+		*out = new(RetailModelRef)
 		**out = **in
 	}
 	if in.PriceRerankingLevel != nil {
@@ -1511,9 +1511,9 @@ func (in *RetailServingConfigSpec) DeepCopyInto(out *RetailServingConfigSpec) {
 		*out = new(string)
 		**out = **in
 	}
-	if in.FacetControlIDs != nil {
-		in, out := &in.FacetControlIDs, &out.FacetControlIDs
-		*out = make([]string, len(*in))
+	if in.FacetControlRefs != nil {
+		in, out := &in.FacetControlRefs, &out.FacetControlRefs
+		*out = make([]RetailControlRef, len(*in))
 		copy(*out, *in)
 	}
 	if in.DynamicFacetSpec != nil {
@@ -1521,44 +1521,44 @@ func (in *RetailServingConfigSpec) DeepCopyInto(out *RetailServingConfigSpec) {
 		*out = new(SearchRequest_DynamicFacetSpec)
 		(*in).DeepCopyInto(*out)
 	}
-	if in.BoostControlIDs != nil {
-		in, out := &in.BoostControlIDs, &out.BoostControlIDs
-		*out = make([]string, len(*in))
+	if in.BoostControlRefs != nil {
+		in, out := &in.BoostControlRefs, &out.BoostControlRefs
+		*out = make([]RetailControlRef, len(*in))
 		copy(*out, *in)
 	}
-	if in.FilterControlIDs != nil {
-		in, out := &in.FilterControlIDs, &out.FilterControlIDs
-		*out = make([]string, len(*in))
+	if in.FilterControlRefs != nil {
+		in, out := &in.FilterControlRefs, &out.FilterControlRefs
+		*out = make([]RetailControlRef, len(*in))
 		copy(*out, *in)
 	}
-	if in.RedirectControlIDs != nil {
-		in, out := &in.RedirectControlIDs, &out.RedirectControlIDs
-		*out = make([]string, len(*in))
+	if in.RedirectControlRefs != nil {
+		in, out := &in.RedirectControlRefs, &out.RedirectControlRefs
+		*out = make([]RetailControlRef, len(*in))
 		copy(*out, *in)
 	}
-	if in.TwowaySynonymsControlIDs != nil {
-		in, out := &in.TwowaySynonymsControlIDs, &out.TwowaySynonymsControlIDs
-		*out = make([]string, len(*in))
+	if in.TwowaySynonymsControlRefs != nil {
+		in, out := &in.TwowaySynonymsControlRefs, &out.TwowaySynonymsControlRefs
+		*out = make([]RetailControlRef, len(*in))
 		copy(*out, *in)
 	}
-	if in.OnewaySynonymsControlIDs != nil {
-		in, out := &in.OnewaySynonymsControlIDs, &out.OnewaySynonymsControlIDs
-		*out = make([]string, len(*in))
+	if in.OnewaySynonymsControlRefs != nil {
+		in, out := &in.OnewaySynonymsControlRefs, &out.OnewaySynonymsControlRefs
+		*out = make([]RetailControlRef, len(*in))
 		copy(*out, *in)
 	}
-	if in.DoNotAssociateControlIDs != nil {
-		in, out := &in.DoNotAssociateControlIDs, &out.DoNotAssociateControlIDs
-		*out = make([]string, len(*in))
+	if in.DoNotAssociateControlRefs != nil {
+		in, out := &in.DoNotAssociateControlRefs, &out.DoNotAssociateControlRefs
+		*out = make([]RetailControlRef, len(*in))
 		copy(*out, *in)
 	}
-	if in.ReplacementControlIDs != nil {
-		in, out := &in.ReplacementControlIDs, &out.ReplacementControlIDs
-		*out = make([]string, len(*in))
+	if in.ReplacementControlRefs != nil {
+		in, out := &in.ReplacementControlRefs, &out.ReplacementControlRefs
+		*out = make([]RetailControlRef, len(*in))
 		copy(*out, *in)
 	}
-	if in.IgnoreControlIDs != nil {
-		in, out := &in.IgnoreControlIDs, &out.IgnoreControlIDs
-		*out = make([]string, len(*in))
+	if in.IgnoreControlRefs != nil {
+		in, out := &in.IgnoreControlRefs, &out.IgnoreControlRefs
+		*out = make([]RetailControlRef, len(*in))
 		copy(*out, *in)
 	}
 	if in.DiversityLevel != nil {

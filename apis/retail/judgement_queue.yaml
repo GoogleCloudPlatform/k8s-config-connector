@@ -187,7 +187,7 @@ entries:
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
     status: resolved
     resolution: edited
-    note: triaged RetailServingConfig; modelled hierarchy as spec.parentRef (*RetailCatalogRef), removed ProjectRef and Location, verified model and control ID fields, verified no output fields in status.observedState
+    note: triaged RetailServingConfig; modelled hierarchy as spec.parentRef (*RetailCatalogRef), removed ProjectRef and Location, converted modelID to modelRef (*RetailModelRef) and control IDs to typed *ControlRefs ([]RetailControlRef), verified no output fields in status.observedState
   - kind: RetailServingConfig
     group: retail.cnrm.cloud.google.com
     reason: empty-observedstate
@@ -215,40 +215,40 @@ entries:
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
     status: resolved
-    resolution: not-applicable
-    note: boostControlIDs contains short string IDs of RetailControl resources within the same parent catalog, not external KCC resource references
+    resolution: edited
+    note: converted to boostControlRefs ([]RetailControlRef)
   - kind: RetailServingConfig
     group: retail.cnrm.cloud.google.com
     field: .spec.doNotAssociateControlIDs
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
     status: resolved
-    resolution: not-applicable
-    note: doNotAssociateControlIDs contains short string IDs of RetailControl resources within the same parent catalog, not external KCC resource references
+    resolution: edited
+    note: converted to doNotAssociateControlRefs ([]RetailControlRef)
   - kind: RetailServingConfig
     group: retail.cnrm.cloud.google.com
     field: .spec.facetControlIDs
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
     status: resolved
-    resolution: not-applicable
-    note: facetControlIDs contains short string IDs of RetailControl resources within the same parent catalog, not external KCC resource references
+    resolution: edited
+    note: converted to facetControlRefs ([]RetailControlRef)
   - kind: RetailServingConfig
     group: retail.cnrm.cloud.google.com
     field: .spec.filterControlIDs
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
     status: resolved
-    resolution: not-applicable
-    note: filterControlIDs contains short string IDs of RetailControl resources within the same parent catalog, not external KCC resource references
+    resolution: edited
+    note: converted to filterControlRefs ([]RetailControlRef)
   - kind: RetailServingConfig
     group: retail.cnrm.cloud.google.com
     field: .spec.ignoreControlIDs
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
     status: resolved
-    resolution: not-applicable
-    note: ignoreControlIDs contains short string IDs of RetailControl resources within the same parent catalog, not external KCC resource references
+    resolution: edited
+    note: converted to ignoreControlRefs ([]RetailControlRef)
   - kind: RetailServingConfig
     group: retail.cnrm.cloud.google.com
     field: .spec.location
@@ -263,37 +263,37 @@ entries:
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
     status: resolved
-    resolution: not-applicable
-    note: modelID is a short string ID of a RetailModel resource within the same parent catalog, not an external KCC resource reference
+    resolution: edited
+    note: converted to modelRef (*RetailModelRef)
   - kind: RetailServingConfig
     group: retail.cnrm.cloud.google.com
     field: .spec.onewaySynonymsControlIDs
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
     status: resolved
-    resolution: not-applicable
-    note: onewaySynonymsControlIDs contains short string IDs of RetailControl resources within the same parent catalog, not external KCC resource references
+    resolution: edited
+    note: converted to onewaySynonymsControlRefs ([]RetailControlRef)
   - kind: RetailServingConfig
     group: retail.cnrm.cloud.google.com
     field: .spec.redirectControlIDs
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
     status: resolved
-    resolution: not-applicable
-    note: redirectControlIDs contains short string IDs of RetailControl resources within the same parent catalog, not external KCC resource references
+    resolution: edited
+    note: converted to redirectControlRefs ([]RetailControlRef)
   - kind: RetailServingConfig
     group: retail.cnrm.cloud.google.com
     field: .spec.replacementControlIDs
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
     status: resolved
-    resolution: not-applicable
-    note: replacementControlIDs contains short string IDs of RetailControl resources within the same parent catalog, not external KCC resource references
+    resolution: edited
+    note: converted to replacementControlRefs ([]RetailControlRef)
   - kind: RetailServingConfig
     group: retail.cnrm.cloud.google.com
     field: .spec.twowaySynonymsControlIDs
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
     status: resolved
-    resolution: not-applicable
-    note: twowaySynonymsControlIDs contains short string IDs of RetailControl resources within the same parent catalog, not external KCC resource references
+    resolution: edited
+    note: converted to twowaySynonymsControlRefs ([]RetailControlRef)
