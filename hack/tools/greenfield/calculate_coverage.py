@@ -431,6 +431,8 @@ def prepare_repo(repo_url, target_dir, sha):
 
 def singularize_name(name):
     """Singularizes a resource name cleanly."""
+    if name.endswith('Series'):
+        return name
     if name.endswith('ies'):
         return name[:-3] + 'y'
     if name.endswith('es') and name[:-2].endswith(('s', 'sh', 'ch', 'x', 'z')):
@@ -792,12 +794,15 @@ CRD_REL = "config/crds/resources"
 STATIC_CONFIG_REL = "pkg/controller/resourceconfig/static_config.go"
 DIRECT_CONTROLLERS_REL = "pkg/controller/direct"
 APIS_REL = "apis"
+BUILD_RELEASE_BUNDLE_REL = "dev/tasks/build-release-bundle"
 # Rule data next to this script (GREENFIELD_REL) that the list is computed from.
-RULE_FILES = ("coverage_skip.json", "policy_exclusions.json", "deprecated_services.json", "cp_resources_list.json")
+RULE_FILES = ("coverage_skip.json", "policy_exclusions.json", "deprecated_services.json", "cp_resources_list.json",
+              "manual_setup.json", "blocked_on_brownfield.json", "non_blocking_test_requirements.json")
 # Every file of the KCC tree that the list is computed from. meta.kcc_ref is the newest commit that changed one
 # of them (see kcc_input_commit), so the list only changes when its inputs do. Read them through kcc_input_path.
 KCC_INPUT_PATHS = (APIS_REL, CRD_REL, DIRECT_CONTROLLERS_REL, STATIC_CONFIG_REL, ND_REL, DEP_REL,
-                   SERVICE_PREFIXES_REL) + tuple("%s/%s" % (GREENFIELD_REL, f) for f in RULE_FILES)
+                   SERVICE_PREFIXES_REL, BUILD_RELEASE_BUNDLE_REL) + tuple(
+                       "%s/%s" % (GREENFIELD_REL, f) for f in RULE_FILES)
 # Mirrors isNonGAProto in dev/tools/controllerbuilder/pkg/commands/generatetypes/generatetypescommand.go.
 NONGA_SEGMENT_RE = re.compile(r"(?i)^v[0-9]+[a-z0-9]*(alpha|beta)[a-z0-9]*$")
 VERSION_SEGMENT_RE = re.compile(r"^v\d+[a-z0-9]*$")
@@ -806,14 +811,29 @@ PASCAL_WORD_RE = re.compile(r"[A-Z]+[a-z0-9]*|[a-z0-9]+")
 PB_TYPE_STRING = 9
 PB_TYPE_MESSAGE = 11
 
-BUCKET_FM = "Fully Manageable"
-BUCKET_PM_NO_DELETE = "Partially Manageable: no DELETE"
-BUCKET_PM_NO_CREATE = "Partially Manageable: no CREATE"
-BUCKET_REVIEW = "Needs review"
-BUCKET_NO_GOOGLEAPIS = "No googleapis resource"
-BUCKET_DROPPED = "Dropped"
-BUCKET_ORDER = [BUCKET_FM, BUCKET_PM_NO_DELETE, BUCKET_PM_NO_CREATE, BUCKET_REVIEW, BUCKET_NO_GOOGLEAPIS,
-                BUCKET_DROPPED]
+DECISION_IN_SCOPE_RELEASED = "In-Scope (Released)"
+DECISION_IN_SCOPE_TIER_1 = "In-Scope (Tier 1)"
+DECISION_IN_SCOPE_TIER_2 = "In-Scope (Tier 2)"
+DECISION_LEGACY_EXCEPTION = "In-Scope (Legacy Exception)"
+DECISION_NEEDS_REVIEW = "In-Scope (Needs Review)"
+DECISION_NO_GOOGLEAPIS = "No googleapis resource"
+DECISION_DROPPED = "Dropped"
+DECISION_ORDER = [
+    DECISION_IN_SCOPE_RELEASED,
+    DECISION_IN_SCOPE_TIER_1,
+    DECISION_IN_SCOPE_TIER_2,
+    DECISION_LEGACY_EXCEPTION,
+    DECISION_NEEDS_REVIEW,
+    DECISION_NO_GOOGLEAPIS,
+    DECISION_DROPPED,
+]
+IN_SCOPE_DECISIONS = frozenset([
+    DECISION_IN_SCOPE_RELEASED,
+    DECISION_IN_SCOPE_TIER_1,
+    DECISION_IN_SCOPE_TIER_2,
+    DECISION_LEGACY_EXCEPTION,
+    DECISION_NEEDS_REVIEW,
+])
 # kcc_status: how far KCC is with a resource. It doesn't depend on the version the kind serves (kcc_stability).
 STATUS_NET_NEW = "net-new"
 STATUS_BROWNFIELD = "brownfield (TF/DCL)"
@@ -827,11 +847,31 @@ STATUS_SHORT = {STATUS_NET_NEW: "net-new", STATUS_BROWNFIELD: "brownfield", STAT
 STABILITY_STABLE = "stable"
 STABILITY_ALPHA = "alpha"
 # Drop reasons in precedence order; policy:<reason> drops (policy_exclusions.json) sort last.
-DROP_ORDER = ["skip-list", "example-api", "deprecated", "non-ga-only", "no-crud", "read-only",
-              "nondeclarative:pattern", "nondeclarative:bulk-rpc"]
+DROP_ORDER = ["deprecated", "non-ga-only", "no-public-proto",
+              "no-crud", "read-only",
+              "nondeclarative:no-actual-state", "nondeclarative:ephemeral",
+              "nondeclarative:data-plane", "nondeclarative:bulk-rpc",
+              "nondeclarative:cross-resource-side-effects",
+              "skip-list", "example-api", "non-gcp-env",
+              "manual-setup", "blocked-on-brownfield", "parent-dropped"]
+
+# Proto packages and physical-hardware resources targeting non-GCP deployments/environments.
+NON_GCP_ENV_PACKAGES = (
+    ("google.spanner.admin.omni.", "Spanner Omni deployment (%s), non-GCP environment"),
+    ("google.spanner.auth.", "Spanner Omni standalone user auth (%s), non-GCP environment"),
+    ("google.devtools.resultstore.", "Bazel ResultStore (%s), non-GCP build tool service"),
+    ("google.cloud.gsuiteaddons.", "Google Workspace add-ons (%s), non-GCP environment"),
+    ("google.cloud.gdchardwaremanagement.", "Google Distributed Cloud physical rack/hardware ordering (%s), non-GCP environment"),
+    ("google.cloud.baremetalsolution.", "Bare Metal Solution dedicated physical bare-metal hardware under specialized allowlist-only access (%s), non-GCP environment"),
+)
+NON_GCP_ENV_RESOURCE_TYPES = {
+    "vmmigration.googleapis.com/DatacenterConnector": "On-prem VMware OVA connector appliance requiring external vCenter environment, non-GCP environment",
+    "vmmigration.googleapis.com/MigratingVm": "External VMware vCenter/AWS source VM migration targeting non-GCP source VM inventory, non-GCP environment",
+    "vmmigration.googleapis.com/Source": "External VMware vCenter/AWS migration source environment outside GCP, non-GCP environment",
+}
 
 MANAGEABILITY_COLUMNS = [
-    "id", "bucket", "kcc_status", "kcc_stability", "api_group", "api_family", "kind", "resource_type", "service",
+    "id", "decision", "kcc_status", "kcc_stability", "api_group", "api_family", "kind", "resource_type", "service",
     "api_area", "layer", "ops", "flags", "drop_reason", "drop_detail", "drop_link", "all_drop_reasons",
     "server_generated_id", "nondeclarative_go", "kcc_kinds", "kcc_match", "kcc_link", "in_cp_list", "proto_message",
     "proto_link", "other_packages", "patterns", "in_local_googleapis", "first_googleapis_sha", "first_googleapis_link",
@@ -846,8 +886,11 @@ CLOUD_PACKAGE_PREFIXES = (
     "google.cloud.", "google.spanner.", "google.bigtable.", "google.iam.", "google.storage.", "google.storagetransfer.",
     "google.logging.", "google.monitoring.", "google.pubsub.", "google.firestore.", "google.datastore.",
     "google.appengine.", "google.container.", "google.privacy.dlp.", "google.identity.accesscontextmanager.",
-    "google.api.",  # API Keys, Cloud Quotas, Service Usage
+    "google.api.",  # API Keys, Cloud Quotas, Service Usage, Service Management
     "google.devtools.",  # Artifact Registry, Cloud Build, Cloud Trace, Profiler, Error Reporting, ...
+    "google.dataflow.",  # Dataflow v1beta3
+    "google.firebase.",  # Firebase FCM Connection
+    "google.partner.aistreams.",  # AI Streams v1alpha1
     "grafeas.",  # Container Analysis
 )
 OTHER_API_FAMILIES = (  # everything else is "Misc" (Health, Gemini API, Actions, Home, ChromeOS, ...)
@@ -876,6 +919,9 @@ MANUAL_KIND_ALIASES = {
     "storagetransfer.googleapis.com/TransferJob": ["StorageTransferJob"],
     "compute.googleapis.com/NetworkEndpointGroup": ["ComputeNetworkEndpointGroup", "ComputeRegionNetworkEndpointGroup",
                                                     "ComputeGlobalNetworkEndpointGroup"],
+    "compute.googleapis.com/Project": ["ComputeProjectMetadata", "ComputeSharedVPCHostProject",
+                                       "ComputeSharedVPCServiceProject"],
+    "appengine.googleapis.com/Service": ["AppEngineServiceSplitTraffic"],
     "grafeas.io/Note": ["ContainerAnalysisNote"],
     "grafeas.io/Occurrence": ["ContainerAnalysisOccurrence"],
     "cloudasset.googleapis.com/Feed": ["CloudAssetFolderFeed", "CloudAssetOrganizationFeed", "CloudAssetProjectFeed"],
@@ -887,7 +933,7 @@ MANUAL_KIND_OVERRIDES = {
 }
 # KCC kinds that are never matched to a googleapis resource by name. They set the IAM allow policy of another
 # resource (getIamPolicy/setIamPolicy), which no API declares as a resource of its own: IAMPolicy is not the
-# deny policy google.iam.v2.Policy. They are listed under BUCKET_NO_GOOGLEAPIS like every unmatched kind.
+# deny policy google.iam.v2.Policy. They are listed under DECISION_NO_GOOGLEAPIS like every unmatched kind.
 KCC_ONLY_KINDS = frozenset(["IAMAuditConfig", "IAMPartialPolicy", "IAMPolicy", "IAMPolicyMember"])
 # googleapis service -> KCC API group prefixes, used to find TF/DCL kinds (which have no +kcc:proto annotations).
 MATCH_SERVICE_ALIASES = {
@@ -901,11 +947,26 @@ MATCH_SERVICE_ALIASES = {
     "storagetransfer": ["storagetransfer"], "cloudbuild": ["cloudbuild"], "cloudidentity": ["cloudidentity"],
     "osconfig": ["osconfig"], "datacatalog": ["datacatalog"], "monitoring": ["monitoring"],
 }
-# Services skipped when synthesizing resources for unannotated GA APIs (shared types, Ads, LRO, IAM policy).
-SYNTH_SKIP_PACKAGE_PREFIXES = ("google.ads.", "google.api", "google.longrunning", "google.iam.v1", "grafeas")
+# Services skipped when synthesizing resources for unannotated APIs (shared types, Ads, LRO, IAM policy).
+# Top-level `google.api` holds shared types (`HttpBody`, `MonitoredResourceDescriptor`), checked with exact equality.
+SYNTH_SKIP_PACKAGE_PREFIXES = ("google.ads.", "google.longrunning", "google.iam.v1", "grafeas")
+SYNTH_SKIP_EXACT_PACKAGES = ("google.api",)
 # Parent collections that don't count towards the layer depth.
 LAYER_SKIP_PARENTS = {"projects", "folders", "organizations", "billingAccounts", "locations", "regions", "zones",
                       "global"}
+# Second-wave non-standard creation/mutation/deletion verbs checked in ops_for only when first wave finds no C or U.
+SECOND_WAVE_CREATE_PREFIXES = ("Enable", "Add", "Train", "Assign", "Grant", "Initialize", "Place")
+SECOND_WAVE_UPDATE_PREFIXES = ("Modify",)
+SECOND_WAVE_DELETE_PREFIXES = ("Revoke",)
+SECOND_WAVE_CREATE_RPCS = {
+    "analyticshub.googleapis.com/Subscription": ("SubscribeListing", "SubscribeDataExchange"),
+    "bigquerydatatransfer.googleapis.com/Run": ("ScheduleTransferRuns", "StartManualTransferRuns"),
+    "bigtableadmin.googleapis.com/Snapshot": ("SnapshotTable",),
+    "memorystore.googleapis.com/Backup": ("BackupInstance",),
+    "osconfig.googleapis.com/PatchJob": ("ExecutePatchJob",),
+    "redis.googleapis.com/Backup": ("BackupCluster",),
+    "translate.googleapis.com/AdaptiveMtFile": ("ImportAdaptiveMtFile",),
+}
 
 
 # --- Minimal, dependency-free decoder for a protoc FileDescriptorSet ---------
@@ -1319,7 +1380,9 @@ def _http_to_pattern(path):
         if VERSION_SEGMENT_RE.match(s):
             segs = segs[i + 1:]
             break
-    p = re.sub(r"\{([a-zA-Z0-9_.]+)=[^}]*\}", r"{\1}", "/".join(segs))
+    p = "/".join(segs).split(":")[0]
+    p = re.sub(r"\{[a-zA-Z0-9_.]+=((?:projects|organizations|folders|billingAccounts)/[^}]*)\}", r"\1", p)
+    p = re.sub(r"\{([a-zA-Z0-9_.]+)=[^}]*\}", r"{\1}", p)
     return p if p.startswith(("projects", "organizations", "folders", "billingAccounts")) else None
 
 
@@ -1334,7 +1397,8 @@ def _read_text(path):
 
 
 class ManageabilityClassifier:
-    def __init__(self, files, googleapis_sha, proto_root, kcc_dir, kcc_ref, script_dir, pins, blob_reader):
+    def __init__(self, files, googleapis_sha, proto_root, kcc_dir, kcc_ref, script_dir, pins, blob_reader,
+                 gcp_only=False):
         self.googleapis_sha = googleapis_sha
         self.proto_root = proto_root
         self.kcc_dir = kcc_dir
@@ -1342,6 +1406,7 @@ class ManageabilityClassifier:
         self.script_dir = script_dir
         self.pins = pins  # [(sha, users, {message full name -> proto file})], global pin first
         self.blobs = blob_reader
+        self.gcp_only = gcp_only
         self._line_cache = {}
         self._index(files)
         self._load_rules()
@@ -1363,63 +1428,103 @@ class ManageabilityClassifier:
         return _read_text(path) if os.path.exists(path) else ""
 
     def _load_rules(self):
-        # nondeclarative.go: collection maps, bulk prefixes and rule line numbers.
-        self.ephemeral, self.leaf, self.bulk_prefixes = {}, {}, []
-        self.nd_rule_lines = {}
-        block = None
+        self._load_nondeclarative_rules()
+        self._load_known_deprecated()
+        # JSON configs from the analyzed KCC tree (so output depends only on the SHA inputs), with line numbers
+        # for permalinks. Falls back to the copies next to this script for older KCC trees that lack them.
+        self.config_fallbacks = []
+        self.skips = self._load_patterns("coverage_skip.json", "skips")
+        self.policy = self._load_patterns("policy_exclusions.json", "exclusions")
+        self.manual_setup = self._load_patterns("manual_setup.json", "exclusions")
+        self.blocked_on_brownfield = self._load_patterns("blocked_on_brownfield.json", "exclusions")
+        self.non_blocking_test_reqs = self._load_patterns("non_blocking_test_requirements.json", "flags")
+        self._load_blocked_kinds()
+        self._load_deprecated_kinds()
+        self._load_cp_keys()
+        self._load_kind_naming()
+
+    def _load_nondeclarative_rules(self):
+        """Loads collection/resource-type maps, bulk prefixes, and rule line numbers from nondeclarative.go."""
+        self.ephemeral, self.leaf = {}, {}
+        self.ephemeral_types, self.data_plane_types, self.cross_resource_types = {}, {}, {}
+        self.bulk_prefixes, self.nd_rule_lines = [], {}
         nd = self._kcc_text(ND_REL)
         if not nd:
             print("[WARN] %s not found; non-declarative drops are disabled" % ND_REL)
+        block_targets = {
+            "var ephemeralCollectionSegments": self.ephemeral,
+            "var nonDeclarativeLeafCollections": self.leaf,
+            "var nonDeclarativeEphemeralResourceTypes": self.ephemeral_types,
+            "var nonDeclarativeDataPlaneResourceTypes": self.data_plane_types,
+            "var nonDeclarativeCrossResourceSideEffectsResourceTypes": self.cross_resource_types,
+            "var bulkDataPlaneRPCPrefixes": self.bulk_prefixes,
+        }
+        rule_needles = (
+            ("1.1", "if !hasCreate && !hasUpdate && (hasGet || hasDelete)"),
+            ("1.2", "if hasCreate && !hasUpdate && (!hasDelete || hasCancel)"),
+            ("3.1", "if len(bulkRPCs) > 0"),
+        )
+        block = None
         for i, ln in enumerate(nd.splitlines(), 1):
-            if ln.startswith("var ephemeralCollectionSegments"):
-                block = self.ephemeral
-            elif ln.startswith("var nonDeclarativeLeafCollections"):
-                block = self.leaf
-            elif ln.startswith("var bulkDataPlaneRPCPrefixes"):
-                block = self.bulk_prefixes
+            matched_header = next((target for prefix, target in block_targets.items() if ln.startswith(prefix)), None)
+            if matched_header is not None:
+                block = matched_header
             elif ln.startswith("}"):
                 block = None
             elif isinstance(block, dict):
-                m = re.match(r'^\s+"(\w+)": "([^"]+)",', ln)
+                m = re.match(r'^\s+"([^"]+)":\s+"([^"]+)",', ln)
                 if m:
                     block[m.group(1)] = (m.group(2), i)
             elif isinstance(block, list):
                 m = re.match(r'^\s+"(\w+)",', ln)
                 if m:
                     block.append(m.group(1))
-            for key, needle in (("1.1", "if !hasCreate && !hasUpdate && (hasGet || hasDelete)"),
-                                ("1.2", "if hasCreate && !hasUpdate && (!hasDelete || hasCancel)"),
-                                ("3.1", "if len(bulkRPCs) > 0")):
+            for key, needle in rule_needles:
                 if needle in ln:
                     self.nd_rule_lines[key] = i
-        # deprecated.go: retired GA packages without `option deprecated`.
+
+    def _load_known_deprecated(self):
+        """Loads retired GA packages without `option deprecated` from deprecated.go."""
         self.known_deprecated = {}
         for i, ln in enumerate(self._kcc_text(DEP_REL).splitlines(), 1):
             m = re.match(r'^\s+"(google\.[\w.]+)": "([^"]+)",', ln)
             if m:
                 self.known_deprecated[m.group(1)] = (m.group(2), i)
-        # JSON configs from the analyzed KCC tree (so output depends only on the SHA inputs), with line numbers
-        # for permalinks. Falls back to the copies next to this script for older KCC trees that lack them.
-        self.config_fallbacks = []
-        self.skips = self._load_patterns("coverage_skip.json", "skips")
-        self.policy = self._load_patterns("policy_exclusions.json", "exclusions")
+
+    def _load_blocked_kinds(self):
+        """Loads unreleased alpha kinds listed in dev/tasks/build-release-bundle's BLOCKED_KINDS array."""
+        self.blocked_kinds = set()
+        bundle_script = self._kcc_text(BUILD_RELEASE_BUNDLE_REL)
+        m_blocked = (re.search(r"BLOCKED_KINDS=\(\s*\n(.*?)\n\)", bundle_script, re.S)
+                     or re.search(r"BLOCKED_KINDS=\((.*?)\)", bundle_script, re.S))
+        if not m_blocked:
+            return
+        for ln in m_blocked.group(1).splitlines():
+            val = ln.split("#")[0].strip().strip('"').strip("'")
+            if val:
+                self.blocked_kinds.add(val.lower())
+
+    def _load_deprecated_kinds(self):
         self.deprecated_kinds = {}
         path = self._config_path("deprecated_services.json")
-        if path:
-            text = _read_text(path)
-            lines = text.splitlines()
-            for item in json.loads(text):
-                base = item["service"].replace(".googleapis.com", "").lower()
-                ln = next((i for i, l in enumerate(lines, 1) if '"service": "%s"' % item["service"] in l), None)
-                for kind in item["kinds"]:
-                    self.deprecated_kinds[(base, kind.lower())] = (item["name"], item["evidence"], ln)
+        if not path:
+            return
+        text = _read_text(path)
+        lines = text.splitlines()
+        for item in json.loads(text):
+            base = item["service"].replace(".googleapis.com", "").lower()
+            ln = next((i for i, l in enumerate(lines, 1) if '"service": "%s"' % item["service"] in l), None)
+            for kind in item["kinds"]:
+                self.deprecated_kinds[(base, kind.lower())] = (item["name"], item["evidence"], ln)
+
+    def _load_cp_keys(self):
         self.cp_keys = set()
         path = self._config_path("cp_resources_list.json")
-        if path:
-            for item in json.loads(_read_text(path)):
-                self.cp_keys.add(("res", item.get("resource", "").lower()))
-                self.cp_keys.add(("kind", _norm(item.get("kind", ""))))
-        self._load_kind_naming()
+        if not path:
+            return
+        for item in json.loads(_read_text(path)):
+            self.cp_keys.add(("res", item.get("resource", "").lower()))
+            self.cp_keys.add(("kind", _norm(item.get("kind", ""))))
 
     def _load_kind_naming(self):
         """Loads the service prefixes and acronyms that Kind names are built from (SERVICE_PREFIXES_REL).
@@ -1479,15 +1584,35 @@ class ManageabilityClassifier:
             return "".join(p.capitalize() for p in re.split(r"[-_]", service)), "unlisted"
         return entry["prefix"], "pending" if entry["pending"] else "approved"
 
-    def _predicted_kind(self, service, pkg, name):
-        """The Kind a new resource gets: <service prefix><proto message>, with the acronyms applied to the message.
+    def _strip_full_prefix_repeat(self, prefix, name):
+        """Drops leading whole words of name when they repeat the full service prefix: APIHub + ApiHubInstance -> Instance."""
+        words = PASCAL_WORD_RE.findall(name)
+        for n in range(len(words), 0, -1):
+            if len("".join(words[:n])) == len(prefix) and prefix.lower() == "".join(words[:n]).lower():
+                return "".join(words[n:])
+        return name
 
-        sqladmin + BackupRun gives SQLAdminBackupRun. This is the name TestKindNamesFollowServicePrefixes expects.
+    def _singularize_settings(self, name):
+        """Singularizes a trailing Settings word to Setting (SecuritySettings -> SecuritySetting)."""
+        if name.endswith("Settings"):
+            return name[:-1]
+        return name
+
+    def _predicted_kind(self, service, pkg, name):
+        """The Kind a new resource gets: <service prefix><proto message>, with a full leading repeat of the service
+        prefix removed, trailing *Settings singularized to *Setting, and acronyms applied to the remainder.
+
+        sqladmin + BackupRun gives SQLAdminBackupRun; accessapproval + AccessApprovalSettings gives
+        AccessApprovalSetting. Partial suffix repeats (OracleDatabase + DatabaseConnection ->
+        OracleDatabaseDatabaseConnection) are kept. This is the name TestKindNamesFollowServicePrefixes expects.
         """
-        return self._service_prefix(service, pkg)[0] + apply_acronyms(name, self.kind_acronyms)
+        prefix = self._service_prefix(service, pkg)[0]
+        trimmed = self._strip_full_prefix_repeat(prefix, name)
+        return self._singularize_settings(prefix + apply_acronyms(trimmed, self.kind_acronyms))
 
     def _kind_without_repeat(self, prefix, name):
-        """Returns the Kind that says repeated words once, or "" if <prefix><message> repeats nothing.
+        """Returns the Kind that says trailing repeated words once, or "" if <prefix><message> repeats nothing
+        or only had a full-prefix repeat (already stripped automatically by _predicted_kind).
 
         A message can start with the words its service prefix ends with: CloudBuild + BuildTrigger gives
         CloudBuildBuildTrigger, and CloudBuildTrigger says them once. Using that Kind needs a knownKindNames
@@ -1496,12 +1621,12 @@ class ManageabilityClassifier:
         words = PASCAL_WORD_RE.findall(name)
         for n in range(len(words), 0, -1):
             start = len(prefix) - len("".join(words[:n]))
-            if start < 0 or prefix[start:].lower() != "".join(words[:n]).lower():
+            if start <= 0 or prefix[start:].lower() != "".join(words[:n]).lower():
                 continue
-            # The repeated words must start at a word of the prefix: at Hub in APIHub, but not at NS in DNS.
-            if start == 0 or (prefix[start].isupper() and (not prefix[start - 1].isupper()
-                                                           or prefix[start + 1:start + 2].islower())):
-                return prefix + apply_acronyms("".join(words[n:]), self.kind_acronyms)
+            # The repeated words must start at a word of the prefix: at Database in OracleDatabase, but not at NS in DNS.
+            if prefix[start].isupper() and (not prefix[start - 1].isupper()
+                                            or prefix[start + 1:start + 2].islower()):
+                return self._singularize_settings(prefix + apply_acronyms("".join(words[n:]), self.kind_acronyms))
         return ""
 
     def _load_patterns(self, fname, key):
@@ -1655,16 +1780,16 @@ class ManageabilityClassifier:
         return f, sorted(set(bulk))
 
     def nd_pattern_reason(self, patterns):
-        """Port of nonDeclarativePatternReason: (segment, category, line, pattern) or None."""
+        """Port of nonDeclarativePatternReason: (rule_kind, segment, category, line, pattern) or None."""
         for p in patterns:
             lits = _pattern_literals(p)
             if not lits:
                 continue
             for seg in lits:
                 if seg in self.ephemeral:
-                    return seg, self.ephemeral[seg][0], self.ephemeral[seg][1], p
+                    return "ephemeral", seg, self.ephemeral[seg][0], self.ephemeral[seg][1], p
             if lits[-1] in self.leaf:
-                return lits[-1], self.leaf[lits[-1]][0], self.leaf[lits[-1]][1], p
+                return "data-plane", lits[-1], self.leaf[lits[-1]][0], self.leaf[lits[-1]][1], p
         return None
 
     def method_manages(self, m, msg):
@@ -1714,23 +1839,45 @@ class ManageabilityClassifier:
                 found = res if found is None else (found or res)
         return found
 
-    def ops_for(self, pkg, name, patterns, collection, plural, synth_services):
-        """Rubric op detection over non-deprecated RPCs in the resource's own package."""
+    @staticmethod
+    def _is_foreign_attachment_action(mn, http_list):
+        """Returns True when Set<Name>/Remove<Name> is a sub-action suffix targeting a holder resource path."""
+        low = mn.lower()
+        return bool(http_list) and all(p.lower().endswith(("/" + low, ":" + low)) for _, p in http_list)
+
+    def ops_for(self, pkg, name, patterns, collection, plural, synth_services, rpc_nouns=None, rpc_svcs=None, rtype=""):
+        """Rubric op detection over non-deprecated RPCs in pkg."""
         cap = collection[:1].upper() + collection[1:] if collection else ""
-        plurals = {cap, name + "s", name + "es"}
+        def _plurals_for(n):
+            ps = {n + "s", n + "es"}
+            if n.endswith("Series"):
+                ps.add(n)
+            if n.endswith("y"):
+                ps.add(n[:-1] + "ies")
+            return ps
+        plurals = {cap} | _plurals_for(name)
         if plural:
             plurals.add(plural[:1].upper() + plural[1:])
-        if name.endswith("y"):
-            plurals.add(name[:-1] + "ies")
         plurals.discard("")
-        ops = {k: [] for k in ("C", "Calias", "R", "Ralias", "U", "Ualias", "D", "Dtag", "Dalias", "L")}
+        ops = {k: [] for k in ("C", "Calias", "Ccustom", "R", "Ralias", "U", "Ualias", "Ucustom",
+                               "D", "Dtag", "Dalias", "L")}
         deprecated = []
+
+        def _targets_for_svc(s):
+            if rpc_nouns:
+                targets = list(rpc_nouns) if (not rpc_svcs or s["name"] in rpc_svcs) else []
+                tp = {cap} if cap else set()
+                for tn in targets:
+                    tp |= _plurals_for(tn)
+                return targets, tp
+            return [name], set(plurals)
+
         for s, m in self.pkg_methods(pkg):
             mn = m["name"]
             hit = []
             if synth_services is not None and s["name"] in synth_services:
                 hit += {"Insert": ["C"], "Create": ["C"], "Get": ["R"], "Patch": ["U"], "Update": ["U"],
-                        "Delete": ["D"], "List": ["L"]}.get(mn, [])
+                        "Delete": ["D"], "Cancel": ["Dalias"], "List": ["L"], "AggregatedList": ["L"]}.get(mn, [])
             for verb, path in m["http"]:
                 if patterns and any(_matches_resource_pattern(path, rp) for rp in patterns):
                     if verb == "POST" and ":" not in path and mn.startswith("Create"):
@@ -1743,25 +1890,30 @@ class ManageabilityClassifier:
                         hit.append("R")
                     elif verb == "GET" and mn.startswith("List"):
                         hit.append("L")
-            if mn in ("Create" + name, "Insert" + name):
-                hit.append("C")
-            if mn in ("BatchCreate" + name, "BatchCreate" + cap, "Upload" + name, "Upsert" + name, "Set" + name):
-                hit.append("Calias")
-            if mn == "Get" + name:
-                hit.append("R")
-            if mn in ("BatchGet" + cap, "BatchGet" + name, "Describe" + name, "Read" + name):
-                hit.append("Ralias")
-            if mn in ("Update" + name, "Patch" + name):
-                hit.append("U")
-            if mn in ("BatchUpdate" + cap, "BatchUpdate" + name, "Upsert" + name, "Set" + name):
-                hit.append("Ualias")
-            if mn == "Delete" + name:
-                hit.append("D")
-            if mn in ("Destroy" + name, "Disable" + name, "Deactivate" + name, "Remove" + name):
-                hit.append("Dtag")
-            if mn in ("Cancel" + name, "Abort" + name, "Finish" + name, "Terminate" + name):
-                hit.append("Dalias")
-            if mn in {"List" + p for p in plurals}:
+            targets, target_plurals = _targets_for_svc(s)
+            for tn in targets:
+                if mn in ("Create" + tn, "Insert" + tn, "Submit" + tn):
+                    hit.append("C")
+                if mn in ("BatchCreate" + tn, "BatchCreate" + cap, "Upload" + tn, "Upsert" + tn) or (
+                        mn == "Set" + tn and not self._is_foreign_attachment_action(mn, m["http"])):
+                    hit.append("Calias")
+                if mn == "Get" + tn:
+                    hit.append("R")
+                if mn in ("BatchGet" + cap, "BatchGet" + tn, "Describe" + tn, "Read" + tn):
+                    hit.append("Ralias")
+                if mn in ("Update" + tn, "Patch" + tn):
+                    hit.append("U")
+                if mn in ("BatchUpdate" + cap, "BatchUpdate" + tn, "Upsert" + tn) or (
+                        mn == "Set" + tn and not self._is_foreign_attachment_action(mn, m["http"])):
+                    hit.append("Ualias")
+                if mn == "Delete" + tn:
+                    hit.append("D")
+                if mn in ("Destroy" + tn, "Disable" + tn, "Deactivate" + tn) or (
+                        mn == "Remove" + tn and not self._is_foreign_attachment_action(mn, m["http"])):
+                    hit.append("Dtag")
+                if mn in ("Cancel" + tn, "Abort" + tn, "Finish" + tn, "Terminate" + tn):
+                    hit.append("Dalias")
+            if mn in {"List" + p for p in target_plurals} or mn in {"AggregatedList" + p for p in target_plurals}:
                 hit.append("L")
             if not hit:
                 continue
@@ -1770,6 +1922,31 @@ class ManageabilityClassifier:
                 continue
             for h in set(hit):
                 ops[h].append(mn)
+
+        # Second wave: extend verb search only when wave 1 found no create/create-alias nor update/update-alias.
+        if not (ops["C"] or ops["Calias"] or ops["U"] or ops["Ualias"]):
+            special_creates = set(SECOND_WAVE_CREATE_RPCS.get(rtype, ()))
+            for s, m in self.pkg_methods(pkg):
+                mn = m["name"]
+                hit = []
+                targets, _ = _targets_for_svc(s)
+                if mn in special_creates:
+                    hit.append("Ccustom")
+                for tn in targets:
+                    if any(mn == p + tn for p in SECOND_WAVE_CREATE_PREFIXES):
+                        hit.append("Ccustom")
+                    if any(mn == p + tn for p in SECOND_WAVE_UPDATE_PREFIXES):
+                        hit.append("Ucustom")
+                    if any(mn == p + tn for p in SECOND_WAVE_DELETE_PREFIXES):
+                        hit.append("Dtag")
+                if not hit:
+                    continue
+                if s["deprecated"] or m["deprecated"]:
+                    deprecated.append(mn)
+                    continue
+                for h in set(hit):
+                    ops[h].append(mn)
+
         return {k: sorted(set(v)) for k, v in ops.items()}, sorted(set(deprecated))
 
     @staticmethod
@@ -1855,54 +2032,283 @@ class ManageabilityClassifier:
                               "msg": msg, "is_ga": bool(ga), "patterns": list(dict.fromkeys(msg["resource"]["patterns"])),
                               "plural": msg["resource"]["plural"], "synthesized": None,
                               "other_pkgs": sorted({m["pkg"] for m in msgs if m is not msg})})
-        # GA APIs without google.api.resource annotations (Compute, SQL Admin, BigQuery v2, ...).
+        # APIs without google.api.resource annotations (Compute, SQL Admin, BigQuery v2, ServiceManagement, Monitoring, Dataflow, ...).
         annotated = {m["full"] for ms in by_type.values() for m in ms}
-        synth = {}
+        annotated_tf = set(by_type.keys())
+        family_hosts = {}
+        for pkg, svcs in self.svcs_by_pkg.items():
+            for s in svcs:
+                if s["default_host"]:
+                    family_hosts.setdefault(_family(pkg), s["default_host"])
+
+        def _resolve_host(svc_host, pkg):
+            if svc_host:
+                return svc_host
+            if _family(pkg) in family_hosts:
+                return family_hosts[_family(pkg)]
+            parts = [seg for seg in _family(pkg).split(".")
+                     if seg not in ("google", "cloud", "api", "devtools", "partner")]
+            return (parts[-1] + ".googleapis.com") if parts else "unknown"
+
+        def _unwrap_get_msg(out_full):
+            out = self.msgs.get(out_full)
+            if out and out["name"].endswith("GetResponse"):
+                for f in out["fields"]:
+                    if f[0] == "resource" and f[1] == PB_TYPE_MESSAGE and f[2] in self.msgs:
+                        return self.msgs[f[2]]
+            return out
+
+        def _unwrap_list_msg(out_full):
+            lm = self.msgs.get(out_full)
+            if not lm:
+                return None
+            for f in lm["fields"]:
+                if f[1] == PB_TYPE_MESSAGE and f[0] != "unreachable":
+                    target = self.msgs.get(f[2])
+                    if target and target["name"] not in ("Status", "Operation"):
+                        return target
+            return None
+
+        CRUD_RPC_RE = re.compile(r"^(Create|Insert|Submit|Get|Update|Patch|Delete|List|AggregatedList)([A-Z]\w*)$")
+        SKIP_SYNTH_NAMES = frozenset(["Operation", "HttpBody", "Location", "Empty"])
+
+        def _is_entity_msg(m):
+            return (bool(m) and m["full"] not in annotated
+                    and not m["full"].startswith(".google.protobuf.")
+                    and not m["name"].endswith(("Response", "View", "Result"))
+                    and m["name"] not in SKIP_SYNTH_NAMES)
+
+        synth_by_tf = defaultdict(list)  # (rtype, fam) -> candidates
         for pkg, svcs in sorted(self.svcs_by_pkg.items()):
-            if _is_non_ga(pkg) or pkg.startswith(SYNTH_SKIP_PACKAGE_PREFIXES):
+            if pkg in SYNTH_SKIP_EXACT_PACKAGES or pkg.startswith(SYNTH_SKIP_PACKAGE_PREFIXES):
                 continue
-            for s in svcs:  # bare-verb services: service Addresses { rpc Get / Insert / ... }
+            fam = _family(pkg)
+            is_ga = not _is_non_ga(pkg)
+            # Loop A: bare-verb services: service Addresses { rpc Get / Insert / Patch / List / ... }
+            bare_hits = {}
+            for s in svcs:
                 names = {m["name"]: m for m in s["methods"]}
-                if "Get" in names and ("Insert" in names or "Create" in names):
-                    out = names["Get"]["output"]
-                    if out in annotated or out not in self.msgs:
-                        continue
-                    e = synth.setdefault(out, {"services": set(), "patterns": [], "host": s["default_host"]})
-                    e["services"].add(s["name"])
-                    for _, path in names["Get"]["http"]:
-                        p = _http_to_pattern(path)
-                        if p and p not in e["patterns"]:
-                            e["patterns"].append(p)
-            all_names = {x["name"] for _, x in self.pkg_methods(pkg)}
-            for s in svcs:  # <Verb><Msg>-style: GetDataset + InsertDataset
+                if "Get" not in names:
+                    continue
+                out_m = _unwrap_get_msg(names["Get"]["output"])
+                if not _is_entity_msg(out_m):
+                    continue
+                host = _resolve_host(s["default_host"], pkg)
+                rtype = "%s/%s" % (host, out_m["name"])
+                if (rtype, fam) in annotated_tf:
+                    continue
+                e = bare_hits.setdefault(rtype, {"rtype": rtype, "fam": fam, "pkg": pkg, "svc_pkg": pkg,
+                                                 "is_ga": is_ga, "msg": out_m, "patterns": [],
+                                                 "services": set(), "rpc_nouns": set(), "rpc_svcs": set()})
+                e["services"].add(s["name"])
+                for _, path in names["Get"]["http"]:
+                    p = _http_to_pattern(path)
+                    if p and p not in e["patterns"]:
+                        e["patterns"].append(p)
+            for e in bare_hits.values():
+                synth_by_tf[(e["rtype"], fam)].append(e)
+
+            # Loop B: <Verb><Noun> pairs (Get or List as Read + write/delete verb or Get+List together).
+            by_noun = defaultdict(list)
+            for s in svcs:
                 for m in s["methods"]:
-                    if m["name"].startswith("Get") and m["output"] not in annotated and m["output"] in self.msgs:
-                        mm = self.msgs[m["output"]]
-                        if mm["pkg"] != pkg or m["name"] != "Get" + mm["name"]:
-                            continue
-                        if ("Create" + mm["name"]) in all_names or ("Insert" + mm["name"]) in all_names:
-                            e = synth.setdefault(mm["full"], {"services": set(), "patterns": [], "host": s["default_host"]})
-                            for _, path in m["http"]:
-                                p = _http_to_pattern(path)
-                                if p and p not in e["patterns"]:
-                                    e["patterns"].append(p)
-        for full, e in sorted(synth.items()):
-            msg = self.msgs[full]
-            host = e["host"] or (msg["pkg"].split(".")[2] + ".googleapis.com" if msg["pkg"].count(".") >= 2 else "unknown")
-            rtype = "%s/%s" % (host, msg["name"])
+                    mm = CRUD_RPC_RE.match(m["name"])
+                    if not mm:
+                        continue
+                    verb, noun = mm.group(1), mm.group(2)
+                    if verb in ("List", "AggregatedList"):
+                        noun = singularize_name(noun)
+                    by_noun[noun].append((s, m, verb))
+            verb_hits = {}
+            for noun, hits in sorted(by_noun.items()):
+                if any(k[1] == fam and k[0].endswith("/" + noun) for k in annotated_tf):
+                    continue
+                verbs = {v for _, _, v in hits}
+                has_read = bool(verbs & {"Get", "List", "AggregatedList"})
+                has_write = bool(verbs & {"Create", "Insert", "Submit", "Update", "Patch", "Delete"})
+                has_get_and_list = "Get" in verbs and bool(verbs & {"List", "AggregatedList"})
+                if not (has_read and (has_write or has_get_and_list)):
+                    continue
+                out_m = None
+                for _, m, v in hits:
+                    if v == "Get":
+                        cand = _unwrap_get_msg(m["output"])
+                        if _is_entity_msg(cand):
+                            out_m = cand
+                            break
+                if not out_m:
+                    for _, m, v in hits:
+                        if v in ("List", "AggregatedList"):
+                            cand = _unwrap_list_msg(m["output"])
+                            if _is_entity_msg(cand):
+                                out_m = cand
+                                break
+                if not out_m:
+                    continue
+                host = _resolve_host(hits[0][0]["default_host"], pkg)
+                rtype = "%s/%s" % (host, out_m["name"])
+                if (rtype, fam) in annotated_tf:
+                    continue
+                e = verb_hits.setdefault(rtype, {"rtype": rtype, "fam": fam, "pkg": pkg, "svc_pkg": pkg,
+                                                 "is_ga": is_ga, "msg": out_m, "patterns": [],
+                                                 "services": set(), "rpc_nouns": set(), "rpc_svcs": set()})
+                e["rpc_nouns"].add(noun)
+                for s, m, v in hits:
+                    e["rpc_svcs"].add(s["name"])
+                    if v in ("Get", "List", "AggregatedList"):
+                        for _, path in m["http"]:
+                            p = _http_to_pattern(path)
+                            if p and p not in e["patterns"]:
+                                e["patterns"].append(p)
+            for e in verb_hits.values():
+                if e["rtype"] not in bare_hits:
+                    synth_by_tf[(e["rtype"], fam)].append(e)
+
+        synth_families = defaultdict(set)
+        for (rtype, fam) in synth_by_tf:
+            if rtype not in families:
+                synth_families[rtype].add(fam)
+        for (rtype, fam), entries in sorted(synth_by_tf.items()):
             if rtype in families:
                 continue
-            resources.append({"type": rtype, "id": rtype, "msg": msg, "is_ga": True, "patterns": e["patterns"],
-                              "plural": "", "synthesized": e["services"] or set(), "other_pkgs": []})
+            ga_e = sorted((e for e in entries if e["is_ga"]),
+                          key=lambda e: (-_major_version(e["pkg"]), e["pkg"]))
+            chosen = ga_e[0] if ga_e else sorted(entries,
+                                                 key=lambda e: (-_major_version(e["pkg"]), e["pkg"]))[0]
+            other_pkgs = sorted({e["pkg"] for e in entries if e["pkg"] != chosen["pkg"]})
+            rid = rtype if len(synth_families[rtype]) == 1 else "%s [%s]" % (rtype, fam)
+            resources.append({"type": rtype, "id": rid, "msg": chosen["msg"], "is_ga": bool(ga_e),
+                              "patterns": chosen["patterns"], "plural": "",
+                              "synthesized": chosen["services"] or set(), "other_pkgs": other_pkgs,
+                              "svc_pkg": chosen["svc_pkg"] if chosen["svc_pkg"] != chosen["msg"]["pkg"] else "",
+                              "rpc_nouns": sorted(chosen["rpc_nouns"]),
+                              "rpc_svcs": sorted(chosen["rpc_svcs"])})
         return resources
 
     # --- classification -----------------------------------------------------------
+    @staticmethod
+    def _norm_resource_pattern(pattern):
+        """Normalizes a resource pattern to comparable literal/wildcard segments."""
+        segs = [s.strip() for s in pattern.strip().split("/") if s.strip()]
+        if segs and VERSION_SEGMENT_RE.match(segs[0]):
+            segs = segs[1:]
+        return tuple("*" if s.startswith("{") or s == "*" else s for s in segs)
+
+    _PLATFORM_ROOT_PATTERNS = frozenset([
+        ("projects", "*"),
+        ("organizations", "*"),
+        ("folders", "*"),
+        ("billingAccounts", "*"),
+        ("projects", "*", "locations", "*"),
+        ("projects", "*", "regions", "*"),
+        ("projects", "*", "zones", "*"),
+        ("organizations", "*", "locations", "*"),
+        ("folders", "*", "locations", "*"),
+        ("billingAccounts", "*", "locations", "*"),
+    ])
+
+    # Pre-existing or auto-provisioned container parents dropped on their own (e.g. read-only) whose valid
+    # children remain In-Scope:
+    # - Collection: Engine/Assistant use built-in default_collection; DataConnector creates/deletes it via
+    #   SetUpDataConnector/DeleteCollection.
+    # - SiteSearchEngine: auto-provisioned singleton sub-path per DataStore; TargetSite parents under DataStore.
+    _PARENT_DROPPED_EXEMPT_PARENTS = frozenset([
+        "discoveryengine.googleapis.com/Collection",
+        "discoveryengine.googleapis.com/SiteSearchEngine",
+    ])
+
+    # Resources matched by versions/backups/snapshots leaf patterns that neither hold inline plain-text/binary
+    # payloads nor grow to high-cardinality dataset scale, so they stay In-Scope with a clarifying flag.
+    _DATA_PLANE_PATTERN_EXEMPTIONS = frozenset([
+        "apihub.googleapis.com/Version",
+        "alloydb.googleapis.com/Backup",
+        "bigtableadmin.googleapis.com/Backup",
+        "file.googleapis.com/Backup",
+        "gkebackup.googleapis.com/Backup",
+        "memorystore.googleapis.com/Backup",
+        "metastore.googleapis.com/Backup",
+        "netapp.googleapis.com/Backup",
+        "redis.googleapis.com/Backup",
+        "secretmanager.googleapis.com/Backup",
+        "spanner.googleapis.com/Backup",
+        "sqladmin.googleapis.com/Backup",
+        "bigtableadmin.googleapis.com/Snapshot",
+        "compute.googleapis.com/Snapshot",
+        "file.googleapis.com/Snapshot",
+        "netapp.googleapis.com/Snapshot",
+        "pubsub.googleapis.com/Snapshot",
+    ])
+
+    # General suffix rule for data-plane artifacts and records, paired with an exemption list for any
+    # declarative config resources sharing those suffixes.
+    _DATA_PLANE_NAME_SUFFIXES = ("Object", "File", "Report", "Record")
+    _DATA_PLANE_SUFFIX_EXEMPTIONS = {}
+
+    def _decision_for_drop(self, rec, is_unreleased):
+        """Classifies a drop-rule hit into Dropped (unreleased), Legacy Exception (stable), or Needs Review (alpha)."""
+        if is_unreleased:
+            return DECISION_DROPPED
+        if rec["kcc_stability"] == STABILITY_STABLE:
+            return DECISION_LEGACY_EXCEPTION
+        return DECISION_NEEDS_REVIEW
+
+    def _apply_parent_dropped(self, records, patterns_by_idx, is_unreleased_by_idx):
+        """Drops resources whose every resource pattern has a non-exempt ancestor hitting a drop rule (fixed-point)."""
+        pat_index = defaultdict(list)
+        for i, rec in enumerate(records):
+            for pat in patterns_by_idx[i]:
+                np = self._norm_resource_pattern(pat)
+                if len(np) >= 2:
+                    pat_index[(rec["api_group"], rec["service"], np)].append(rec)
+
+        while True:
+            changed = []
+            for i, rec in enumerate(records):
+                if rec["drop_reason"]:
+                    continue
+                norm_pats = [self._norm_resource_pattern(p) for p in patterns_by_idx[i] if p.strip()]
+                if not norm_pats:
+                    continue
+                pat_hits = []
+                for np in norm_pats:
+                    hit = None
+                    for k in range(len(np) - 1, 1, -1):
+                        anc = np[:k]
+                        if anc in self._PLATFORM_ROOT_PATTERNS:
+                            continue
+                        cands = pat_index.get((rec["api_group"], rec["service"], anc), [])
+                        if cands and all(bool(c["drop_reason"]) for c in cands):
+                            if all(c["resource_type"] in self._PARENT_DROPPED_EXEMPT_PARENTS for c in cands):
+                                continue
+                            hit = cands[0]
+                            break
+                    pat_hits.append(hit)
+                if all(h is not None for h in pat_hits):
+                    changed.append((rec, is_unreleased_by_idx[i], pat_hits[0]))
+            if not changed:
+                break
+            for rec, is_unreleased, parent_rec in changed:
+                rec["flags"] = "; ".join(f for f in rec["flags"].split("; ")
+                                          if f and not f.startswith(("pattern-exempt:", "suffix-exempt:")))
+                rec["decision"] = self._decision_for_drop(rec, is_unreleased)
+                rec["drop_reason"] = "parent-dropped"
+                rec["drop_detail"] = "parent resource %s is dropped (%s)" % (
+                    parent_rec["id"], parent_rec["drop_reason"])
+                rec["drop_link"] = parent_rec["drop_link"] or parent_rec["proto_link"]
+                rec["all_drop_reasons"] = "parent-dropped"
+
     def classify(self):
         records = []
+        patterns_by_idx = []
+        is_unreleased_by_idx = []
         self.matched_kinds = set()
         global_pin = self.pins[0][0] if self.pins else None
         for R in self.universe():
-            records.append(self._classify_one(R, global_pin))
+            rec, is_unreleased = self._classify_one(R, global_pin)
+            records.append(rec)
+            patterns_by_idx.append(list(R["patterns"]))
+            is_unreleased_by_idx.append(is_unreleased)
+        self._apply_parent_dropped(records, patterns_by_idx, is_unreleased_by_idx)
         # Every KCC kind is on the list: the ones no googleapis resource maps to get a row of their own. They are
         # sub-objects of another resource, kinds of APIs that publish no protos, kinds that only exist in KCC
         # (KCC_ONLY_KINDS), and resources that the protos don't declare as one.
@@ -1914,30 +2320,21 @@ class ManageabilityClassifier:
             rec = {col: "" for col in MANAGEABILITY_COLUMNS}
             rec.update(id="(no googleapis resource) " + kind, service=c["group"].split(".")[0], predicted_kind=kind,
                        kind=kind, kcc_kinds=self.kind_label(kind), kcc_status=status, kcc_stability=stability,
-                       bucket=BUCKET_NO_GOOGLEAPIS, kcc_link=self.kcc_link(c["file"]), api_group=API_GROUP_CLOUD,
+                       decision=DECISION_NO_GOOGLEAPIS, kcc_link=self.kcc_link(c["file"]), api_group=API_GROUP_CLOUD,
                        ga=None, flags="; ".join(flags))
             records.append(rec)
         return records
 
-    def _classify_one(self, R, global_pin):
-        msg, pkg, name = R["msg"], R["msg"]["pkg"], R["msg"]["name"]
-        service = R["type"].split("/")[0].split(".")[0]
-        patterns = R["patterns"]
-        collection = _collection_of(patterns[0]) if patterns else ""
-        if not collection and R["plural"]:
-            collection = R["plural"]
-        prefix, prefix_status = self._service_prefix(service, pkg)
-        predicted = self._predicted_kind(service, pkg, name)
-        api_group, api_family = api_group_of(pkg)
-        rec = {"id": R["id"], "resource_type": R["type"], "service": service, "api_group": api_group,
-               "api_family": api_family, "api_area": ".".join(pkg.split(".")[:2]),
-               "proto_message": msg["full"][1:], "proto_link": self.gapi_link(msg["file"], "message", name),
-               "ga": R["is_ga"], "unannotated": "yes" if R["synthesized"] is not None else "",
-               "other_packages": ";".join(R["other_pkgs"]), "patterns": " | ".join(patterns[:3]),
-               "layer": self.layer(patterns), "predicted_kind": predicted}
-        drops, flags = [], []
+    def _first_pattern_match(self, patterns, resource_type):
+        for rx, why, rel, ln in patterns:
+            if rx.match(resource_type):
+                return why, self.kcc_link(rel, ln)
+        return None
 
-        # KCC kinds: exact +kcc:proto matches, plus heuristics for TF/DCL kinds (never annotated).
+    def _resolve_kcc_kinds(self, R, service, pkg, name, prefix, prefix_status, predicted):
+        """Matches KCC CRDs for one resource and returns (rec_updates, is_unreleased, flags)."""
+        msg = R["msg"]
+        flags = []
         kinds = set(self.proto_to_kinds.get(self._proto_key(msg["full"][1:]), set()))
         match = "proto" if kinds else ""
         extra = {k for k in self.heuristic_kinds(service, name, pkg) if k not in self.annotated_kinds}
@@ -1951,10 +2348,14 @@ class ManageabilityClassifier:
             kinds = {k for k in MANUAL_KIND_OVERRIDES[R["type"]] if k in self.crd}
             match = "manual"
         self.matched_kinds |= kinds
-        rec["kcc_kinds"] = ";".join(sorted(self.kind_label(k) for k in kinds))
-        rec["kcc_match"] = match
+
+        updates = {
+            "kcc_kinds": ";".join(sorted(self.kind_label(k) for k in kinds)),
+            "kcc_match": match,
+        }
         if not kinds:
-            rec["kcc_status"], rec["kcc_stability"], rec["kind"], rec["kcc_link"] = STATUS_NET_NEW, "", predicted, ""
+            updates.update(kcc_status=STATUS_NET_NEW, kcc_stability="", kind=predicted, kcc_link="")
+            is_unreleased = True
             # The Kind is only a suggestion here: say when it can't be used as it is.
             if prefix_status != "approved":
                 flags.append("kind-prefix:" + prefix_status)
@@ -1962,153 +2363,457 @@ class ManageabilityClassifier:
             if once:
                 flags.append("kind-name:repeats-prefix(%s)" % once)
         else:
-            # What KCC has is recorded here and never drops the row: the bucket only says what the API can do.
-            rec["kcc_status"], rec["kcc_stability"], described = self.kcc_support(kinds)
-            rec["kind"] = described[0]
-            rec["kcc_link"] = self.kcc_link(self.crd[described[0]]["file"])
-        rec["in_cp_list"] = "yes" if (("res", ("%s/%s" % (service, singularize_name(name))).lower()) in self.cp_keys
-                                      or ("kind", _norm(rec["kind"])) in self.cp_keys) else ""
+            # What KCC has is recorded here along with is_unreleased for decision classification.
+            status, stability, described = self.kcc_support(kinds)
+            updates.update(
+                kcc_status=status,
+                kcc_stability=stability,
+                kind=described[0],
+                kcc_link=self.kcc_link(self.crd[described[0]]["file"]),
+            )
+            is_unreleased = (status == STATUS_TYPES_ONLY or
+                             (stability != STABILITY_STABLE and
+                              all(k.lower() in self.blocked_kinds for k in described
+                                  if self.kind_controller(k) != "none")))
 
-        # D1 skip list / example APIs
-        for rx, why, rel, ln in self.skips:
-            if rx.match(R["type"]):
-                drops.append(("skip-list", why, self.kcc_link(rel, ln)))
-                break
-        if pkg.startswith("google.example."):
-            drops.append(("example-api", "googleapis sample API (%s), not a real service" % pkg, rec["proto_link"]))
-        # D2 deprecated
+        updates["in_cp_list"] = "yes" if (
+            ("res", ("%s/%s" % (service, singularize_name(name))).lower()) in self.cp_keys
+            or ("kind", _norm(updates["kind"])) in self.cp_keys
+        ) else ""
+        return updates, is_unreleased, flags
+
+    def _collect_static_drops(self, R, msg, pkg, service, kind, predicted, proto_link):
+        """Evaluates non-RPC static drop reasons (deprecated, non-GA, empty proto, skip-list, non-GCP env)."""
+        drops = []
+        # D1 deprecated
         dep = self.deprecated_reason(msg)
         if dep:
             drops.append(("deprecated", dep[0], dep[1]))
-        for k in (rec["kind"], predicted):
+        for k in (kind, predicted):
             hit = self.deprecated_kinds.get((service, k.lower()))
             if hit:
                 drops.append(("deprecated", "%s: %s" % (hit[0], hit[1]),
                               self.kcc_link("%s/deprecated_services.json" % GREENFIELD_REL, hit[2])))
                 break
-        # D3 non-GA only
+        # D2 non-GA only
         if not R["is_ga"]:
             drops.append(("non-ga-only", "only defined in non-GA package %s (generate-types rejects without "
-                                         "--allow-non-ga-proto)" % pkg, rec["proto_link"]))
+                                         "--allow-non-ga-proto)" % pkg, proto_link))
+        # D3 no-public-proto (public proto message contains no fields / empty proto)
+        if not msg["fields"]:
+            drops.append(("no-public-proto", "public proto message %s has no fields (empty proto)" % msg["full"][1:],
+                          proto_link))
+        # D4 skip list and example APIs (legacy manageability mode only; skipped under --gcp-only) / non-GCP envs
+        if not self.gcp_only:
+            skip_hit = self._first_pattern_match(self.skips, R["type"])
+            if skip_hit:
+                drops.append(("skip-list", skip_hit[0], skip_hit[1]))
+            if pkg.startswith("google.example."):
+                drops.append(("example-api", "googleapis sample API (%s), not a real service" % pkg, proto_link))
+        for env_prefix, desc in NON_GCP_ENV_PACKAGES:
+            if pkg.startswith(env_prefix):
+                drops.append(("non-gcp-env", desc % pkg, proto_link))
+                return drops
+        if R["type"] in NON_GCP_ENV_RESOURCE_TYPES:
+            drops.append(("non-gcp-env", NON_GCP_ENV_RESOURCE_TYPES[R["type"]], proto_link))
+        return drops
 
-        # Operations
-        ops, deprecated_rpcs = self.ops_for(pkg, name, patterns, collection, R["plural"], R["synthesized"])
+    @staticmethod
+    def _root_family(pkg):
+        shared = {"common", "type", "types", "shared", "resources"}
+        return ".".join(seg for seg in pkg.split(".") if not VERSION_SEGMENT_RE.match(seg) and seg not in shared)
+
+    def _sibling_pkgs(self, R, base_pkg):
+        """Returns (ga_siblings, nonga_siblings) sharing the same service root or other_pkgs."""
+        root = self._root_family(base_pkg)
+        cands = set(R["other_pkgs"])
+        for sp in self.svcs_by_pkg:
+            if sp != base_pkg and root and self._root_family(sp) == root:
+                cands.add(sp)
+        cands.discard(base_pkg)
+        ga = sorted((sp for sp in cands if not _is_non_ga(sp)), key=lambda sp: (-_major_version(sp), sp))
+        nonga = sorted((sp for sp in cands if _is_non_ga(sp)), key=lambda sp: (-_major_version(sp), sp))
+        return ga, nonga
+
+    def _resolve_ops_and_read(self, R, pkg, name, patterns, collection, proto_link):
+        """Resolves CRUDL operations (with sibling fallback), RPC flags, and READ viability."""
+        rpc_nouns, rpc_svcs = R.get("rpc_nouns"), R.get("rpc_svcs")
+        ops_pkg = pkg
+        ops, deprecated_rpcs = self.ops_for(ops_pkg, name, patterns, collection, R["plural"], R["synthesized"],
+                                            rpc_nouns, rpc_svcs, R["type"])
+        sibling_flag = ""
+        dep_ga_hit = None
+        nonga_sibling = ""
+
+        def _crud_flags(o):
+            return (bool(o["C"] or o["Calias"] or o["Ccustom"]), bool(o["U"] or o["Ualias"] or o["Ucustom"]),
+                    bool(o["D"] or o["Dtag"] or o["Dalias"]), bool(o["R"] or o["Ralias"]), bool(o["L"]))
+
+        C, U, D, G, L = _crud_flags(ops)
+        if not (C or U or D or G or L):
+            if deprecated_rpcs:
+                dep_ga_hit = (ops_pkg, deprecated_rpcs)
+            ga_sibs, nonga_sibs = self._sibling_pkgs(R, ops_pkg)
+            for sp in ga_sibs:
+                s_ops, s_dep = self.ops_for(sp, name, patterns, collection, R["plural"], R["synthesized"],
+                                            rpc_nouns, rpc_svcs, R["type"])
+                sc, su, sd, sg_op, sl = _crud_flags(s_ops)
+                if sc or su or sd or sg_op or sl:
+                    ops_pkg, ops, deprecated_rpcs = sp, s_ops, s_dep
+                    C, U, D, G, L = sc, su, sd, sg_op, sl
+                    sibling_flag = "sibling-pkg:" + sp
+                    dep_ga_hit = None
+                    break
+                if s_dep and not dep_ga_hit:
+                    dep_ga_hit = (sp, s_dep)
+            if not (C or U or D or G or L) and not dep_ga_hit and R["is_ga"]:
+                for sp in nonga_sibs:
+                    s_ops, _ = self.ops_for(sp, name, patterns, collection, R["plural"], R["synthesized"],
+                                            rpc_nouns, rpc_svcs, R["type"])
+                    if any(_crud_flags(s_ops)):
+                        nonga_sibling = sp
+                        break
+
+        flags, drops = [], []
+        if sibling_flag:
+            flags.append(sibling_flag)
+        if dep_ga_hit:
+            dep_pkg, dep_list = dep_ga_hit
+            drops.append(("deprecated", "all matching GA RPCs (%s) in %s are marked deprecated in proto"
+                          % (",".join(dep_list), dep_pkg), proto_link))
+        elif nonga_sibling:
+            drops.append(("non-ga-only", "RPCs only exist in non-GA sibling package %s" % nonga_sibling, proto_link))
         if deprecated_rpcs:
             flags.append("deprecated-rpc:" + ",".join(deprecated_rpcs))
-        C = bool(ops["C"] or ops["Calias"])
-        U = bool(ops["U"] or ops["Ualias"])
-        D = bool(ops["D"] or ops["Dtag"] or ops["Dalias"])
-        G = bool(ops["R"] or ops["Ralias"])
-        L = bool(ops["L"])
-        for key, flag in (("Calias", "alias:bulk/upsert"), ("Ualias", "alias:bulk/upsert"), ("Ralias", "alias:read"),
-                          ("Dalias", "alias:one-shot")):
+
+        # TODO: Clean up flags (e.g., unify delete-via:* under alias:*, drop unused suffix-exempt:* if
+        # _DATA_PLANE_SUFFIX_EXEMPTIONS stays empty, and clarify when alias:* vs canonical verbs apply).
+        for key, flag in (("Calias", "alias:bulk/upsert"), ("Ualias", "alias:bulk/upsert"),
+                          ("Ccustom", "alias:custom-create"), ("Ucustom", "alias:custom-update"),
+                          ("Ralias", "alias:read"), ("Dalias", "alias:one-shot")):
             if ops[key]:
                 flags.append("%s(%s)" % (flag, ",".join(ops[key])))
         if ops["Dtag"] and not ops["D"]:
             flags.append("delete-via:" + ",".join(ops["Dtag"]))
-        rec["ops"] = " ".join(x for x, b in (("C", C), ("R", G), ("U", U), ("D", D), ("L", L)) if b)
-        rec["rpcs"] = "; ".join("%s=%s" % (k, ",".join(v)) for k, v in ops.items() if v)
 
-        # READ resolution: List counts as Get only for server-generated IDs.
-        sg = self.server_generated(pkg, ["Create" + name, "Insert" + name])
-        rec["server_generated_id"] = {True: "yes", False: "no", None: "unknown (no Create RPC)"}[sg]
+        sg = self.server_generated(ops_pkg, ops["C"] or ["Create" + name, "Insert" + name])
         read_ok, review = G, ""
         if not G:
-            if L and sg:
+            if L:
                 read_ok = True
                 flags.append("read-via-list")
             else:
-                review = "review:list-only" if L else "review:no-read"
+                drops.append(("nondeclarative:no-actual-state",
+                              "neither Get nor List RPC (no actual state to reconcile)",
+                              proto_link))
 
-        # nondeclarative.go verdict (tool parity for annotated resources)
+        op_updates = {
+            "ops": " ".join(x for x, b in (("C", C), ("R", G), ("U", U), ("D", D), ("L", L)) if b),
+            "rpcs": "; ".join("%s=%s" % (k, ",".join(v)) for k, v in ops.items() if v),
+            "server_generated_id": {True: "yes", False: "no", None: "unknown (no Create RPC)"}[sg],
+        }
+        return ops_pkg, ops, (C, U, D, G, L), read_ok, review, op_updates, flags, drops
+
+    def _evaluate_nondeclarative(self, R, pkg, name, patterns, collection, ops, C, U):
+        """Mirrors nondeclarative.go checks for tool parity, ephemeral/data-plane rules, and one-shot jobs."""
         nd = ""
         pr = self.nd_pattern_reason(patterns)
+        is_one_shot = False
+        has_cancel = any(d.startswith("Cancel") for d in ops["Dalias"])
+        flags, drops = [], []
         if R["synthesized"] is None:
             f, bulk = self.nd_rpc_flags(pkg, name, patterns, collection)
+            has_cancel = has_cancel or f["Cancel"]
+            has_single_cud = (
+                f["C"] or f["U"] or f["D"]
+                or bool(ops["C"] or ops["Ccustom"] or ops["U"] or ops["Ucustom"] or ops["D"] or ops["Dtag"])
+            )
+            bulk_only = bool(bulk) and not has_single_cud
             one_shot_tool = f["C"] and not f["U"] and (not f["D"] or f["Cancel"])
             if pr:
-                nd = "pattern %r has %s collection %r" % (pr[3], pr[1], pr[0])
+                nd = "pattern %r has %s collection %r" % (pr[4], pr[2], pr[1])
             elif not f["C"] and not f["U"] and (f["G"] or f["D"]):
                 nd = "1.1 read-only/discovered"
             elif one_shot_tool:
                 nd = "1.2 one-shot (delete=%s, cancel=%s)" % (f["D"], f["Cancel"])
-            elif bulk:
-                nd = "3.1 bulk RPCs %s" % ",".join(bulk)
-            if one_shot_tool or (C and not U and not (ops["D"] or ops["Dtag"])):
-                flags.append("nondeclarative:one-shot")
-            if bulk:
-                drops.append(("nondeclarative:bulk-rpc", "bulk/purge RPCs %s (Criterion 3.1)" % ",".join(bulk),
+            elif bulk_only:
+                nd = "3.1 bulk-only RPCs %s" % ",".join(bulk)
+            is_one_shot = one_shot_tool or (C and not U and not (ops["D"] or ops["Dtag"]))
+            if bulk_only:
+                drops.append(("nondeclarative:bulk-rpc",
+                              "bulk/purge RPCs %s without single-resource C/U/D (Criterion 3.1)" % ",".join(bulk),
                               self.kcc_link(ND_REL, self.nd_rule_lines.get("3.1"))))
-        elif C and not U and not D:
+        elif C and not U and (not (ops["D"] or ops["Dtag"]) or bool(ops["Dalias"])):
+            is_one_shot = True
+
+        if is_one_shot:
             flags.append("nondeclarative:one-shot")
+            if name == "Job" or name.endswith("Job") or has_cancel:
+                drops.append(("nondeclarative:ephemeral",
+                              "one-shot %s (ephemeral state; Criterion 1.2)" % (
+                                  "job" if (name == "Job" or name.endswith("Job")) else "execution with Cancel RPC"),
+                              self.kcc_link(ND_REL, self.nd_rule_lines.get("1.2"))))
         if pr:
-            drops.append(("nondeclarative:pattern", "%s collection %r (Criteria 2/3)" % (pr[1], pr[0]),
-                          self.kcc_link(ND_REL, pr[2])))
+            if R["type"] in self._DATA_PLANE_PATTERN_EXEMPTIONS:
+                flags.append("pattern-exempt:%s (neither holds inline data payload nor high-cardinality dataset entries)" % pr[1])
+            else:
+                drop_reason = "nondeclarative:" + pr[0]
+                criterion = "Criterion 2" if pr[0] == "ephemeral" else "Criterion 3"
+                drops.append((drop_reason, "%s collection %r (%s)" % (pr[2], pr[1], criterion),
+                              self.kcc_link(ND_REL, pr[3])))
+        for lookup, drop_reason, criterion in (
+            (self.ephemeral_types, "nondeclarative:ephemeral", "Criterion 2"),
+            (self.data_plane_types, "nondeclarative:data-plane", "Criterion 3"),
+            (self.cross_resource_types, "nondeclarative:cross-resource-side-effects", "Criterion 3"),
+        ):
+            hit = lookup.get(R["type"])
+            if hit:
+                drops.append((drop_reason, "%s (%s)" % (hit[0], criterion), self.kcc_link(ND_REL, hit[1])))
+                if not nd:
+                    nd = "resource type %r is %s" % (R["type"], hit[0])
+        res_name = R["type"].split("/")[-1]
+        for suffix in self._DATA_PLANE_NAME_SUFFIXES:
+            if res_name.endswith(suffix):
+                if R["type"] in self._DATA_PLANE_SUFFIX_EXEMPTIONS:
+                    flags.append("suffix-exempt:%s (%s)" % (suffix, self._DATA_PLANE_SUFFIX_EXEMPTIONS[R["type"]]))
+                else:
+                    drops.append(("nondeclarative:data-plane",
+                                  "resource name ends with %r (data-plane artifact/record/request; Criterion 3)" % suffix,
+                                  self.kcc_link(ND_REL, self.nd_rule_lines.get("3.1"))))
+                    if not nd:
+                        nd = "resource name %r ends with %r" % (res_name, suffix)
+                break
+        return nd, flags, drops
+
+    def _finalize_decision(self, rec, R, is_unreleased, review, drops, flags):
+        """Selects decision and primary drop reason (preserved for Legacy Exception / Needs Review subsections)."""
+        drops.sort(key=lambda d: DROP_ORDER.index(d[0]) if d[0] in DROP_ORDER else len(DROP_ORDER))
+        if drops:
+            if is_unreleased and drops[0][0] == "manual-setup":
+                rec["decision"] = DECISION_IN_SCOPE_TIER_2
+                rec["drop_reason"] = rec["drop_detail"] = rec["drop_link"] = rec["all_drop_reasons"] = ""
+                flags.append("manual-setup: %s" % drops[0][1].replace("; ", ", "))
+            else:
+                flags = [f for f in flags if not f.startswith(("pattern-exempt:", "suffix-exempt:"))]
+                rec["decision"] = self._decision_for_drop(rec, is_unreleased)
+                rec["drop_reason"], rec["drop_detail"], rec["drop_link"] = drops[0]
+                rec["all_drop_reasons"] = "; ".join(sorted({d[0] for d in drops}, key=lambda c: DROP_ORDER.index(c)
+                                                           if c in DROP_ORDER else len(DROP_ORDER)))
+        else:
+            if is_unreleased:
+                for rx, flag_name, _rel, _ln in self.non_blocking_test_reqs:
+                    if rx.match(R["type"]):
+                        flags.append(flag_name)
+            rec["drop_reason"] = rec["drop_detail"] = rec["drop_link"] = rec["all_drop_reasons"] = ""
+            if review:
+                flags = [f for f in flags if not f.startswith(("pattern-exempt:", "suffix-exempt:"))]
+                rec["decision"] = DECISION_NEEDS_REVIEW
+                flags.append(review)
+            elif is_unreleased:
+                rec["decision"] = DECISION_IN_SCOPE_TIER_1
+            else:
+                rec["decision"] = DECISION_IN_SCOPE_RELEASED
+        if rec["kcc_status"] == STATUS_BROWNFIELD:
+            flags.append("brownfield")
+        rec["flags"] = "; ".join(flags)
+
+    def _classify_one(self, R, global_pin):
+        msg, pkg, name = R["msg"], R["msg"]["pkg"], R["msg"]["name"]
+        ctrl_pkg = R.get("svc_pkg") or pkg
+        service = R["type"].split("/")[0].split(".")[0]
+        patterns = R["patterns"]
+        collection = (_collection_of(patterns[0]) if patterns else "") or R["plural"]
+        prefix, prefix_status = self._service_prefix(service, ctrl_pkg)
+        predicted = self._predicted_kind(service, ctrl_pkg, name)
+        api_group, api_family = api_group_of(ctrl_pkg)
+        rec = {"id": R["id"], "resource_type": R["type"], "service": service, "api_group": api_group,
+               "api_family": api_family, "api_area": ".".join(ctrl_pkg.split(".")[:2]),
+               "proto_message": msg["full"][1:], "proto_link": self.gapi_link(msg["file"], "message", name),
+               "ga": R["is_ga"], "unannotated": "yes" if R["synthesized"] is not None else "",
+               "other_packages": ";".join(R["other_pkgs"]), "patterns": " | ".join(patterns[:3]),
+               "layer": self.layer(patterns), "predicted_kind": predicted}
+
+        kcc_updates, is_unreleased, flags = self._resolve_kcc_kinds(
+            R, service, ctrl_pkg, name, prefix, prefix_status, predicted)
+        rec.update(kcc_updates)
+
+        ops_pkg, ops, (C, U, D, G, L), _read_ok, review, op_updates, op_flags, op_drops = self._resolve_ops_and_read(
+            R, ctrl_pkg, name, patterns, collection, rec["proto_link"])
+        rec.update(op_updates)
+        flags.extend(op_flags)
+
+        drops = self._collect_static_drops(R, msg, ctrl_pkg, service, rec["kind"], predicted, rec["proto_link"])
+        drops.extend(op_drops)
+
+        nd, nd_flags, nd_drops = self._evaluate_nondeclarative(R, ops_pkg, name, patterns, collection, ops, C, U)
         rec["nondeclarative_go"] = nd
+        flags.extend(nd_flags)
+        drops.extend(nd_drops)
 
         # D9 / D5
         if not (C or U or D or G or L):
-            drops.append(("no-crud", "no Create/Get/Update/Delete/List RPCs in %s" % pkg, rec["proto_link"]))
+            drops.append(("no-crud", "no Create/Get/Update/Delete/List RPCs in %s" % ops_pkg, rec["proto_link"]))
         elif not C and not U:
             drops.append(("read-only", "neither CREATE nor UPDATE (nondeclarative.go Criterion 1.1)",
                           self.kcc_link(ND_REL, self.nd_rule_lines.get("1.1"))))
-        # Policy exclusions (policy_exclusions.json)
-        for rx, why, rel, ln in self.policy:
-            if rx.match(R["type"]):
-                drops.append(("policy:" + why, "excluded by policy review: %s" % why, self.kcc_link(rel, ln)))
-                break
+
+        # Unreleased-only drops and legacy policy exclusions
+        if is_unreleased:
+            for pattern_list, reason in ((self.manual_setup, "manual-setup"),
+                                         (self.blocked_on_brownfield, "blocked-on-brownfield")):
+                hit = self._first_pattern_match(pattern_list, R["type"])
+                if hit:
+                    drops.append((reason, hit[0], hit[1]))
+        if not self.gcp_only:
+            hit = self._first_pattern_match(self.policy, R["type"])
+            if hit:
+                drops.append(("policy:" + hit[0], "excluded by policy review: %s" % hit[0], hit[1]))
 
         # Earliest KCC googleapis pin with this message.
-        sha, users, link = self.first_pin(msg)
+        sha, _users, link = self.first_pin(msg)
         rec["in_local_googleapis"] = sha[:8] if sha else "master only"
         rec["first_googleapis_sha"] = sha or self.googleapis_sha
         rec["first_googleapis_link"] = link or rec["proto_link"]
         if sha != global_pin:
             flags.append("not-in-kcc-pinned-googleapis")
 
-        # Bucket
-        drops.sort(key=lambda d: DROP_ORDER.index(d[0]) if d[0] in DROP_ORDER else len(DROP_ORDER))
-        if drops:
-            rec["bucket"] = BUCKET_DROPPED
-            rec["drop_reason"], rec["drop_detail"], rec["drop_link"] = drops[0]
-            rec["all_drop_reasons"] = "; ".join(sorted({d[0] for d in drops}, key=lambda c: DROP_ORDER.index(c)
-                                                       if c in DROP_ORDER else len(DROP_ORDER)))
-        else:
-            rec["drop_reason"] = rec["drop_detail"] = rec["drop_link"] = rec["all_drop_reasons"] = ""
-            if review:
-                rec["bucket"] = BUCKET_REVIEW
-                flags.append(review)
-            elif C and read_ok and D:
-                rec["bucket"] = BUCKET_FM
-            elif C and read_ok:
-                rec["bucket"] = BUCKET_PM_NO_DELETE
-            elif read_ok and U:
-                rec["bucket"] = BUCKET_PM_NO_CREATE
-            else:
-                rec["bucket"] = BUCKET_REVIEW
-                flags.append("review:unclassified")
-        if rec["kcc_status"] == STATUS_BROWNFIELD:
-            flags.append("brownfield")
-        rec["flags"] = "; ".join(flags)
-        return rec
+        self._finalize_decision(rec, R, is_unreleased, review, drops, flags)
+        return rec, is_unreleased
+
+
+GCP_UNSUPPORTED_COLUMNS = ["resource_type", "kind", "service", "kcc_status", "decision"]
+GCP_UNSUPPORTED_STATUSES = frozenset([STATUS_NET_NEW, STATUS_TYPES_ONLY])
 
 
 def _sorted_rows(records):
-    """Total, deterministic order (api group, bucket, KCC status, id) with a fixed column order."""
-    rows = sorted(records, key=lambda r: (API_GROUP_ORDER.index(r["api_group"]), BUCKET_ORDER.index(r["bucket"]),
+    """Total, deterministic order (api group, decision, KCC status, id) with a fixed column order."""
+    rows = sorted(records, key=lambda r: (API_GROUP_ORDER.index(r["api_group"]), DECISION_ORDER.index(r["decision"]),
                                           STATUS_ORDER.index(r["kcc_status"]), r["id"]))
     return [{col: r.get(col, "") for col in MANAGEABILITY_COLUMNS} for r in rows]
 
 
-def manageability_counts(rows, stable_only=False):
-    """Rows per API group, bucket and KCC status. stable_only counts the rows that a stable KCC kind serves."""
+def manageability_counts(rows, stable_only=False, api_groups=API_GROUP_ORDER):
+    """Rows per API group, decision and KCC status. stable_only counts the rows that a stable KCC kind serves."""
     counts = {}
-    for group in API_GROUP_ORDER:
-        c = Counter((r["bucket"], r["kcc_status"]) for r in rows if r["api_group"] == group
+    for group in api_groups:
+        c = Counter((r["decision"], r["kcc_status"]) for r in rows if r["api_group"] == group
                     and (not stable_only or r["kcc_stability"] == STABILITY_STABLE))
-        counts[group] = {b: {s: c[(b, s)] for s in STATUS_ORDER if c[(b, s)]}
-                         for b in BUCKET_ORDER if any(c[(b, s)] for s in STATUS_ORDER)}
+        counts[group] = {d: {s: c[(d, s)] for s in STATUS_ORDER if c[(d, s)]}
+                         for d in DECISION_ORDER if any(c[(d, s)] for s in STATUS_ORDER)}
     return counts
+
+
+def _pattern_literal_sets(patterns_str):
+    return {tuple(_pattern_literals(p.strip())) for p in patterns_str.split("|") if p.strip()}
+
+
+def scope_gcp_resources(records):
+    """Scopes classified rows to GCP resources from googleapis only, stripping dirty duplicate declarations.
+
+    Excludes Other Google APIs and synthetic KCC-only "No googleapis resource" rows. When multiple googleapis
+    packages declare the same resource_type, strips:
+      - cross-service no-crud re-declarations when a GA row with ops exists for that resource_type;
+      - old renamed non-ga-only beta packages whose URL patterns overlap a GA row for that resource_type.
+    Genuinely distinct APIs sharing a service domain (e.g. Dialogflow ES vs CX, BigLake Hive/Iceberg) are kept.
+    """
+    gcp_raw = [r for r in records if r["api_group"] == API_GROUP_CLOUD and r["decision"] != DECISION_NO_GOOGLEAPIS]
+    by_rt = defaultdict(list)
+    for r in gcp_raw:
+        by_rt[r["resource_type"]].append(r)
+
+    removed = []
+    removed_ids = set()
+    for rt, group in sorted(by_rt.items()):
+        if len(group) <= 1:
+            continue
+        ga_with_ops = [r for r in group if r["ga"] and r["drop_reason"] != "no-crud"]
+        if not ga_with_ops:
+            continue
+        ga_patterns = set().union(*(_pattern_literal_sets(r["patterns"]) for r in ga_with_ops))
+        for r in group:
+            dup_kind = None
+            if r["drop_reason"] == "no-crud":
+                dup_kind = "duplicate:foreign-no-crud"
+            elif r["drop_reason"] == "non-ga-only" and (_pattern_literal_sets(r["patterns"]) & ga_patterns):
+                dup_kind = "duplicate:superseded-non-ga"
+            if dup_kind:
+                removed_ids.add(r["id"])
+                removed.append({
+                    "id": r["id"],
+                    "resource_type": rt,
+                    "proto_message": r["proto_message"],
+                    "drop_reason": r["drop_reason"],
+                    "reason": dup_kind,
+                })
+
+    kept = []
+    remaining_per_rt = Counter(r["resource_type"] for r in gcp_raw if r["id"] not in removed_ids)
+    for r in gcp_raw:
+        if r["id"] in removed_ids:
+            continue
+        rec = dict(r)
+        # Drop the "[pkg_family]" suffix once dirty duplicates are gone and only one row remains for this resource_type.
+        if remaining_per_rt[rec["resource_type"]] == 1:
+            rec["id"] = rec["resource_type"]
+        kept.append(rec)
+
+    removed.sort(key=lambda d: (d["resource_type"], d["proto_message"]))
+    return kept, removed
+
+
+def _reason_counts(rows):
+    return dict(sorted(Counter(r["drop_reason"] for r in rows if r["drop_reason"]).items(),
+                       key=lambda kv: (-kv[1], kv[0])))
+
+
+def gcp_resource_summary(records, removed_duplicates):
+    """GCP-resource-only counts (no KCC-kind summary, no Other Google APIs)."""
+    in_scope = [r for r in records if r["decision"] in IN_SCOPE_DECISIONS]
+    in_scope_released = [r for r in records if r["decision"] == DECISION_IN_SCOPE_RELEASED]
+    in_scope_tier_1 = [r for r in records if r["decision"] == DECISION_IN_SCOPE_TIER_1]
+    in_scope_tier_2 = [r for r in records if r["decision"] == DECISION_IN_SCOPE_TIER_2]
+    legacy_exception = [r for r in records if r["decision"] == DECISION_LEGACY_EXCEPTION]
+    needs_review = [r for r in records if r["decision"] == DECISION_NEEDS_REVIEW]
+    dropped = [r for r in records if r["decision"] == DECISION_DROPPED]
+    supported = [r for r in in_scope if r["kcc_status"] not in GCP_UNSUPPORTED_STATUSES]
+    types_only = [r for r in in_scope if r["kcc_status"] == STATUS_TYPES_ONLY]
+    net_new = [r for r in in_scope if r["kcc_status"] == STATUS_NET_NEW]
+    return {
+        "total": len(records),
+        "in_scope": len(in_scope),
+        "in_scope_released": len(in_scope_released),
+        "in_scope_tier_1": len(in_scope_tier_1),
+        "in_scope_tier_2": len(in_scope_tier_2),
+        "in_scope_legacy_exception": len(legacy_exception),
+        "in_scope_legacy_exception_reasons": _reason_counts(legacy_exception),
+        "in_scope_needs_review": len(needs_review),
+        "in_scope_needs_review_reasons": _reason_counts(needs_review),
+        "in_scope_supported": len(supported),
+        "in_scope_types_only": len(types_only),
+        "in_scope_net_new": len(net_new),
+        "in_scope_unsupported": len(types_only) + len(net_new),
+        "dropped": len(dropped),
+        "drop_reasons": _reason_counts(dropped),
+        "removed_duplicates": len(removed_duplicates),
+        "removed_duplicate_rows": removed_duplicates,
+    }
+
+
+CANDIDATE_DECISION_ORDER = {DECISION_IN_SCOPE_TIER_1: 0, DECISION_IN_SCOPE_TIER_2: 1}
+CANDIDATE_LAYER_ORDER = {"Easy (Leaf)": 0, "Next Layer (1 Parent)": 1, "Next Next Layer (2 Parents)": 2, "Deeply Nested": 3}
+
+
+def _write_json(path, payload):
+    with open(path, "w", newline="\n") as f:
+        json.dump(payload, f, indent=1)
+        f.write("\n")
+
+
+def _write_csv(path, fieldnames, rows):
+    with open(path, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=fieldnames, lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
 
 
 def write_manageability_outputs(records, out_dir, meta):
@@ -2118,61 +2823,155 @@ def write_manageability_outputs(records, out_dir, meta):
     doc = {"meta": dict(meta, counts=manageability_counts(rows), stable_counts=manageability_counts(rows, True)),
            "resources": rows}
     json_path = os.path.join(out_dir, "manageability_list.json")
-    with open(json_path, "w", newline="\n") as f:
-        json.dump(doc, f, indent=1)
-        f.write("\n")
     csv_path = os.path.join(out_dir, "manageability_list.csv")
-    with open(csv_path, "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=MANAGEABILITY_COLUMNS, lineterminator="\n")
-        w.writeheader()
-        w.writerows(rows)
+    _write_json(json_path, doc)
+    _write_csv(csv_path, MANAGEABILITY_COLUMNS, rows)
     return json_path, csv_path
 
 
+def write_gcp_only_outputs(records, removed_duplicates, out_dir, meta):
+    """Writes gcp_resources_all.{json,csv} and compact gcp_resources_unsupported.{csv,json}."""
+    os.makedirs(out_dir, exist_ok=True)
+    rows = _sorted_rows(records)
+    summary = gcp_resource_summary(rows, removed_duplicates)
+    all_meta = dict(
+        meta,
+        gcp_resources=summary,
+        counts=manageability_counts(rows, api_groups=(API_GROUP_CLOUD,)),
+        stable_counts=manageability_counts(rows, True, api_groups=(API_GROUP_CLOUD,)),
+    )
+    all_json = os.path.join(out_dir, "gcp_resources_all.json")
+    all_csv = os.path.join(out_dir, "gcp_resources_all.csv")
+    _write_json(all_json, {"meta": all_meta, "resources": rows})
+    _write_csv(all_csv, MANAGEABILITY_COLUMNS, rows)
+
+    unsupported_src = [r for r in rows if r["decision"] in (DECISION_IN_SCOPE_TIER_1, DECISION_IN_SCOPE_TIER_2)]
+    unsupported_src.sort(key=lambda r: (r["service"], r["resource_type"], r["kind"]))
+    unsupported_rows = [{
+        "resource_type": r.get("resource_type", ""),
+        "kind": r.get("kind", ""),
+        "service": r.get("service", ""),
+        "kcc_status": STATUS_NET_NEW if r.get("kcc_status") == STATUS_NET_NEW else "in progress",
+        "decision": r.get("decision", ""),
+    } for r in unsupported_src]
+
+    unsup_csv = os.path.join(out_dir, "gcp_resources_unsupported.csv")
+    unsup_json = os.path.join(out_dir, "gcp_resources_unsupported.json")
+    _write_csv(unsup_csv, GCP_UNSUPPORTED_COLUMNS, unsupported_rows)
+
+    unsup_meta = {
+        "schema_version": meta["schema_version"],
+        "googleapis_sha": meta["googleapis_sha"],
+        "kcc_ref": meta["kcc_ref"],
+        "count": len(unsupported_rows),
+        "by_kcc_status": {s: sum(1 for r in unsupported_rows if r["kcc_status"] == s)
+                          for s in ("net-new", "in progress")
+                          if any(r["kcc_status"] == s for r in unsupported_rows)},
+        "by_decision": {d: sum(1 for r in unsupported_rows if r["decision"] == d)
+                        for d in (DECISION_IN_SCOPE_TIER_1, DECISION_IN_SCOPE_TIER_2)
+                        if any(r["decision"] == d for r in unsupported_rows)},
+    }
+    _write_json(unsup_json, {"meta": unsup_meta, "resources": unsupported_rows})
+    return all_json, all_csv, unsup_csv, unsup_json
+
+
+def _print_decision_matrices(sections):
+    """Prints one or more (title, rows) decision x KCC-status tables using a shared column width."""
+    width = max(len(d) for d in DECISION_ORDER)
+    header = "%-*s %s  total" % (width, "decision", " ".join("%11s" % STATUS_SHORT[s] for s in STATUS_ORDER))
+    for title, part in sections:
+        if not part:
+            continue
+        counts = Counter((r["decision"], r["kcc_status"]) for r in part)
+        print("\n--- %s ---" % title)
+        print(header)
+        for d in DECISION_ORDER:
+            vals = [counts.get((d, s), 0) for s in STATUS_ORDER]
+            if sum(vals):
+                print("%-*s %s  %5d" % (width, d, " ".join("%11s" % (v or "") for v in vals), sum(vals)))
+
+
+def _print_top_candidates(title, candidates, k, include_status=False):
+    print("\n--- %s (%d total) ---" % (title, len(candidates)))
+    for r in candidates[:k]:
+        suffix = " [%s]" % r["kcc_status"] if include_status else ""
+        print("  - %s (%s)%s" % (r["kind"], r["resource_type"], suffix))
+        print("    Decision: %s | Layer: %s | Ops: %s" % (r["decision"], r["layer"] or "?", r["ops"]))
+        flags = [f for f in r["flags"].split("; ") if f]
+        if flags:
+            print("    Flags:    %s" % ", ".join(flags))
+
+
 def print_manageability_summary(records, k, kcc_kinds):
-    width = max(len(b) for b in BUCKET_ORDER)
-    header = "%-*s %s  total" % (width, "bucket", " ".join("%11s" % STATUS_SHORT[s] for s in STATUS_ORDER))
+    sections = []
     for group in API_GROUP_ORDER:
         rows = [r for r in records if r["api_group"] == group]
         stable = [r for r in rows if r["kcc_stability"] == STABILITY_STABLE]
-        for title, part in (("%s (bucket x KCC status)" % group, rows),
-                            ("%s: of those, the rows a stable (v1beta1) KCC kind serves" % group, stable)):
-            if not part:
-                continue
-            counts = Counter((r["bucket"], r["kcc_status"]) for r in part)
-            print("\n--- %s ---" % title)
-            print(header)
-            for b in BUCKET_ORDER:
-                vals = [counts.get((b, s), 0) for s in STATUS_ORDER]
-                if sum(vals):
-                    print("%-*s %s  %5d" % (width, b, " ".join("%11s" % (v or "") for v in vals), sum(vals)))
+        sections.append(("%s (decision x KCC status)" % group, rows))
+        sections.append(("%s: of those, the rows a stable (v1beta1) KCC kind serves" % group, stable))
+    _print_decision_matrices(sections)
     print("\nKCC kinds: all %d are on the list, %d on a googleapis resource and %d under \"%s\"." % (
         kcc_kinds["total"], kcc_kinds["with_googleapis_resource"], kcc_kinds["without_googleapis_resource"],
-        BUCKET_NO_GOOGLEAPIS))
-    print("\n--- Drop reasons (Google Cloud / Other Google APIs) ---")
-    dropped = [r for r in records if r["bucket"] == BUCKET_DROPPED]
-    for reason, n in Counter(r["drop_reason"] for r in dropped).most_common():
-        cloud = sum(1 for r in dropped if r["drop_reason"] == reason and r["api_group"] == API_GROUP_CLOUD)
-        print("  %5d %5d  %s" % (cloud, n - cloud, reason))
-    order = {BUCKET_FM: 0, BUCKET_PM_NO_DELETE: 1, BUCKET_PM_NO_CREATE: 2, BUCKET_REVIEW: 3}
-    layers = {"Easy (Leaf)": 0, "Next Layer (1 Parent)": 1, "Next Next Layer (2 Parents)": 2, "Deeply Nested": 3}
-    new = [r for r in records if r["kcc_status"] == STATUS_NET_NEW and r["bucket"] in order]
-    cloud_new = sorted((r for r in new if r["api_group"] == API_GROUP_CLOUD),
-                       key=lambda r: (order[r["bucket"]], layers.get(r["layer"], 4), r["id"]))
+        DECISION_NO_GOOGLEAPIS))
+    for dec in (DECISION_LEGACY_EXCEPTION, DECISION_NEEDS_REVIEW, DECISION_DROPPED):
+        sub = [r for r in records if r["decision"] == dec and r["drop_reason"]]
+        if not sub:
+            continue
+        print("\n--- %s subsections (Google Cloud / Other Google APIs) ---" % dec)
+        for reason, n in Counter(r["drop_reason"] for r in sub).most_common():
+            cloud = sum(1 for r in sub if r["drop_reason"] == reason and r["api_group"] == API_GROUP_CLOUD)
+            print("  %5d %5d  %s" % (cloud, n - cloud, reason))
+    new = [r for r in records if r["kcc_status"] == STATUS_NET_NEW and r["decision"] in CANDIDATE_DECISION_ORDER]
+    cloud_new = sorted(
+        (r for r in new if r["api_group"] == API_GROUP_CLOUD),
+        key=lambda r: (CANDIDATE_DECISION_ORDER[r["decision"]], CANDIDATE_LAYER_ORDER.get(r["layer"], 4), r["id"]),
+    )
     other_new = Counter(r["api_family"] for r in new if r["api_group"] == API_GROUP_OTHER)
-    print("\n--- Top %d net-new Google Cloud candidates (%d total) ---" % (k, len(cloud_new)))
-    for r in cloud_new[:k]:
-        print("  - %s (%s)" % (r["kind"], r["resource_type"]))
-        print("    Bucket: %s | Layer: %s | Ops: %s" % (r["bucket"], r["layer"] or "?", r["ops"]))
-        flags = [f for f in r["flags"].split("; ") if f]
-        if flags:
-            print("    Flags:  %s" % ", ".join(flags))
+    _print_top_candidates("Top %d net-new Google Cloud candidates" % k, cloud_new, k)
     print("\nOther Google APIs: %d net-new candidates (%s)" % (
         sum(other_new.values()), ", ".join("%s %d" % kv for kv in sorted(other_new.items()))))
 
 
+def _print_reason_subsection(title, reasons):
+    print("\n--- %s ---" % title)
+    for reason, n in reasons.items():
+        print("  %5d  %s" % (n, reason))
+
+
+def print_gcp_only_summary(records, removed_duplicates, k):
+    summary = gcp_resource_summary(records, removed_duplicates)
+    stable = [r for r in records if r["kcc_stability"] == STABILITY_STABLE]
+    _print_decision_matrices((
+        ("Google Cloud googleapis resources (decision x KCC status)", records),
+        ("Google Cloud: of those, the rows a stable (v1beta1) KCC kind serves", stable),
+    ))
+    in_scope = summary["in_scope"]
+    pct = (100.0 * summary["in_scope_supported"] / in_scope) if in_scope else 0.0
+    print("\nGCP resources (googleapis, deduplicated): %d total = %d in-scope "
+          "(%d released, %d tier 1, %d tier 2, %d legacy exception, %d needs review) + %d dropped "
+          "(%d dirty duplicate declarations stripped)." % (
+              summary["total"], in_scope, summary["in_scope_released"], summary["in_scope_tier_1"],
+              summary["in_scope_tier_2"], summary["in_scope_legacy_exception"], summary["in_scope_needs_review"],
+              summary["dropped"], summary["removed_duplicates"]))
+    print("In-scope parity: %d/%d (%.1f%%) supported by a controller; %d unsupported (%d net-new, %d types-only)." % (
+        summary["in_scope_supported"], in_scope, pct, summary["in_scope_unsupported"],
+        summary["in_scope_net_new"], summary["in_scope_types_only"]))
+    if summary["in_scope_legacy_exception_reasons"]:
+        _print_reason_subsection("In-Scope (Legacy Exception) subsections (Google Cloud)",
+                                 summary["in_scope_legacy_exception_reasons"])
+    if summary["in_scope_needs_review_reasons"]:
+        _print_reason_subsection("In-Scope (Needs Review) subsections (Google Cloud)",
+                                 summary["in_scope_needs_review_reasons"])
+    _print_reason_subsection("Drop reasons (Google Cloud)", summary["drop_reasons"])
+    unsupported = sorted(
+        (r for r in records if r["decision"] in CANDIDATE_DECISION_ORDER and r["kcc_status"] in GCP_UNSUPPORTED_STATUSES),
+        key=lambda r: (CANDIDATE_DECISION_ORDER[r["decision"]], CANDIDATE_LAYER_ORDER.get(r["layer"], 4), r["id"]),
+    )
+    _print_top_candidates("Top %d unsupported Google Cloud candidates" % k, unsupported, k, include_status=True)
+
+
 def run_manageability(googleapis_sha, proto_root, googleapis_repo, kcc_dir, kcc_sha, temp_dir, out_dir, k,
-                      fetch_pins=True):
+                      fetch_pins=True, gcp_only=False):
     full_sha = resolve_commit(googleapis_repo, googleapis_sha) or googleapis_sha
     pb = compile_descriptor_set(proto_root, os.path.join(temp_dir, "googleapis-%s.pb" % full_sha))
     files = decode_descriptor_set(pb)
@@ -2213,16 +3012,26 @@ def run_manageability(googleapis_sha, proto_root, googleapis_repo, kcc_dir, kcc_
               % (len(uncommitted), ", ".join(uncommitted[:5]), ", ..." if len(uncommitted) > 5 else ""))
     script_dir = os.path.dirname(os.path.abspath(__file__))
     classifier = ManageabilityClassifier(files, full_sha, proto_root, kcc_dir, kcc_ref, script_dir, pins,
-                                         GitBlobReader(googleapis_repo))
+                                         GitBlobReader(googleapis_repo), gcp_only=gcp_only)
     records = classifier.classify()
+    # No timestamps or local paths: the JSON only depends on the inputs it records here.
+    base_meta = {"schema_version": 3, "googleapis_sha": full_sha, "kcc_ref": kcc_ref,
+                 "kcc_uncommitted_inputs": uncommitted,
+                 "googleapis_pins": [{"sha": sha, "used_by": users} for sha, users, _ in pins],
+                 "skipped_googleapis_pins": skipped, "config_fallbacks": sorted(set(classifier.config_fallbacks)),
+                 "kind_naming": classifier.kind_naming}
+    if gcp_only:
+        gcp_records, removed_dups = scope_gcp_resources(records)
+        all_json, all_csv, unsup_csv, unsup_json = write_gcp_only_outputs(gcp_records, removed_dups, out_dir, base_meta)
+        print_gcp_only_summary(gcp_records, removed_dups, k)
+        print("\n[SAVED] Full GCP resources written to %s and %s" % (all_json, all_csv))
+        print("[SAVED] Unsupported GCP resources written to %s and %s" % (unsup_csv, unsup_json))
+        return
+
     matched = len(classifier.matched_kinds)
     kcc_kinds = {"total": len(classifier.crd), "with_googleapis_resource": matched,
                  "without_googleapis_resource": len(classifier.crd) - matched}
-    # No timestamps or local paths: the JSON only depends on the inputs it records here.
-    meta = {"schema_version": 2, "googleapis_sha": full_sha, "kcc_ref": kcc_ref, "kcc_uncommitted_inputs": uncommitted,
-            "googleapis_pins": [{"sha": sha, "used_by": users} for sha, users, _ in pins],
-            "skipped_googleapis_pins": skipped, "config_fallbacks": sorted(set(classifier.config_fallbacks)),
-            "kind_naming": classifier.kind_naming, "kcc_kinds": kcc_kinds}
+    meta = dict(base_meta, kcc_kinds=kcc_kinds)
     json_path, csv_path = write_manageability_outputs(records, out_dir, meta)
     print_manageability_summary(records, k, kcc_kinds)
     print("\n[SAVED] Manageability list written to %s and %s" % (json_path, csv_path))
@@ -2239,8 +3048,14 @@ def main():
     parser.add_argument("--update-gap", action="store_true", help="write the gap_analysis.txt snapshot (legacy analysis)")
     parser.add_argument("--resources-list", action="store_true", help="write resources_list.json (legacy analysis)")
     parser.add_argument("--manageability", action="store_true",
-                        help="classify every googleapis resource (Fully/Partially Manageable, Needs review, Dropped "
-                             "with reason) and write manageability_list.json/.csv; requires protoc")
+                        help="classify every googleapis resource (In-Scope (Released), In-Scope (Tier 1), "
+                             "In-Scope (Tier 2), In-Scope (Legacy Exception), In-Scope (Needs Review), Dropped) "
+                             "and write manageability_list.json/.csv; requires protoc")
+    parser.add_argument("--gcp-only", action="store_true",
+                        help="run protoc-based decision classification scoped strictly to GCP resources from "
+                             "googleapis (excludes Other Google APIs, KCC-only rows, and dirty duplicate declarations) "
+                             "and write gcp_resources_all.{json,csv} and compact gcp_resources_unsupported.{csv,json} "
+                             "without touching manageability_list.{json,csv}")
     parser.add_argument("--googleapis-repo",
                         help="use this local googleapis git clone (e.g. .build/third_party/googleapis) instead of "
                              "cloning; protos are exported with `git archive`, so its checkout is not modified")
@@ -2267,10 +3082,10 @@ def main():
     if args.kcc_sha.upper() != "LOCAL":
         prepare_repo("https://github.com/GoogleCloudPlatform/k8s-config-connector.git", kcc_dir, args.kcc_sha)
 
-    if args.manageability:
+    if args.manageability or args.gcp_only:
         out_dir = args.output_dir or os.path.dirname(os.path.abspath(__file__))
         run_manageability(args.googleapis_sha, googleapis_dir, googleapis_repo, kcc_dir, args.kcc_sha, temp_dir,
-                          out_dir, args.k, fetch_pins=not args.no_fetch_pins)
+                          out_dir, args.k, fetch_pins=not args.no_fetch_pins, gcp_only=args.gcp_only)
         if not (args.update_gap or args.resources_list):
             return
 
