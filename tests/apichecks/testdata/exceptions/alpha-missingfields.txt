@@ -1609,11 +1609,6 @@
 [missing_field] crd=ccinsightsqaquestions.contactcenterinsights.cnrm.cloud.google.com version=v1alpha1: field ".spec.tuningMetadata.datasetValidationWarnings[]" is not set in unstructured objects
 [missing_field] crd=ccinsightsqaquestions.contactcenterinsights.cnrm.cloud.google.com version=v1alpha1: field ".spec.tuningMetadata.totalValidLabelCount" is not set in unstructured objects
 [missing_field] crd=ccinsightsqaquestions.contactcenterinsights.cnrm.cloud.google.com version=v1alpha1: field ".spec.tuningMetadata.tuningError" is not set in unstructured objects
-[missing_field] crd=certificatemanagertrustconfigs.certificatemanager.cnrm.cloud.google.com version=v1alpha1: field ".spec.description" is not set in unstructured objects
-[missing_field] crd=certificatemanagertrustconfigs.certificatemanager.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
-[missing_field] crd=certificatemanagertrustconfigs.certificatemanager.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=certificatemanagertrustconfigs.certificatemanager.cnrm.cloud.google.com version=v1alpha1: field ".spec.trustStores[].intermediateCAs[].pemCertificate" is not set in unstructured objects
-[missing_field] crd=certificatemanagertrustconfigs.certificatemanager.cnrm.cloud.google.com version=v1alpha1: field ".spec.trustStores[].trustAnchors[].pemCertificate" is not set in unstructured objects
 [missing_field] crd=cesagents.ces.cnrm.cloud.google.com version=v1alpha1: field ".spec.afterAgentCallbacks[].proactiveExecutionEnabled" is not set in unstructured objects
 [missing_field] crd=cesagents.ces.cnrm.cloud.google.com version=v1alpha1: field ".spec.afterToolCallbacks[].proactiveExecutionEnabled" is not set in unstructured objects
 [missing_field] crd=cesagents.ces.cnrm.cloud.google.com version=v1alpha1: field ".spec.beforeAgentCallbacks[].proactiveExecutionEnabled" is not set in unstructured objects
