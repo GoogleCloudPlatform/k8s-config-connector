@@ -22,10 +22,13 @@ go run . generate-direct-reconciler \
 ```
 ## Kind names for new resources
 
-A Kind is `<service prefix><proto message>`, with the acronyms in
-[`serviceprefixes/acronyms.yaml`](serviceprefixes/acronyms.yaml) applied to the message: `sqladmin`
-+ `BackupRun` gives `SQLAdminBackupRun`. So only the service prefix needs
-deciding, once per API.
+A Kind is `<service prefix><proto message>` (with any full leading repeat of the
+service prefix removed, e.g. `APIHub` + `ApiHubInstance` gives `APIHubInstance`,
+and trailing `*Settings` singularized to `*Setting`, e.g. `AccessApproval` +
+`AccessApprovalSettings` gives `AccessApprovalSetting`), with the acronyms in
+[`serviceprefixes/acronyms.yaml`](serviceprefixes/acronyms.yaml) applied to the
+remaining message words: `sqladmin` + `BackupRun` gives `SQLAdminBackupRun`. So
+only the service prefix needs deciding, once per API.
 
 Approved service prefixes are in the hand-maintained
 [`serviceprefixes/service-prefixes.yaml`](serviceprefixes/service-prefixes.yaml).

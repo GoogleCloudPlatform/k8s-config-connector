@@ -26,46 +26,46 @@ import (
 )
 
 var (
-	_ identity.IdentityV2 = &TranslateAdaptiveMtDatasetIdentity{}
-	_ identity.Resource   = &TranslateAdaptiveMtDataset{}
+	_ identity.IdentityV2 = &TranslateAdaptiveMTDatasetIdentity{}
+	_ identity.Resource   = &TranslateAdaptiveMTDataset{}
 )
 
-var TranslateAdaptiveMtDatasetIdentityFormat = gcpurls.Template[TranslateAdaptiveMtDatasetIdentity]("translate.googleapis.com", "projects/{project}/locations/{location}/adaptiveMtDatasets/{dataset}")
+var TranslateAdaptiveMTDatasetIdentityFormat = gcpurls.Template[TranslateAdaptiveMTDatasetIdentity]("translate.googleapis.com", "projects/{project}/locations/{location}/adaptiveMtDatasets/{dataset}")
 
-// TranslateAdaptiveMtDatasetIdentity is the identity of a GCP TranslateAdaptiveMtDataset resource.
+// TranslateAdaptiveMTDatasetIdentity is the identity of a GCP TranslateAdaptiveMTDataset resource.
 // +k8s:deepcopy-gen=false
-type TranslateAdaptiveMtDatasetIdentity struct {
+type TranslateAdaptiveMTDatasetIdentity struct {
 	Project  string
 	Location string
 	Dataset  string
 }
 
-func (i *TranslateAdaptiveMtDatasetIdentity) String() string {
-	return TranslateAdaptiveMtDatasetIdentityFormat.ToString(*i)
+func (i *TranslateAdaptiveMTDatasetIdentity) String() string {
+	return TranslateAdaptiveMTDatasetIdentityFormat.ToString(*i)
 }
 
-func (i *TranslateAdaptiveMtDatasetIdentity) FromExternal(ref string) error {
-	parsed, match, err := TranslateAdaptiveMtDatasetIdentityFormat.Parse(ref)
+func (i *TranslateAdaptiveMTDatasetIdentity) FromExternal(ref string) error {
+	parsed, match, err := TranslateAdaptiveMTDatasetIdentityFormat.Parse(ref)
 	if err != nil {
-		return fmt.Errorf("format of TranslateAdaptiveMtDataset external=%q was not known (use %s): %w", ref, TranslateAdaptiveMtDatasetIdentityFormat.CanonicalForm(), err)
+		return fmt.Errorf("format of TranslateAdaptiveMTDataset external=%q was not known (use %s): %w", ref, TranslateAdaptiveMTDatasetIdentityFormat.CanonicalForm(), err)
 	}
 	if !match {
-		return fmt.Errorf("format of TranslateAdaptiveMtDataset external=%q was not known (use %s)", ref, TranslateAdaptiveMtDatasetIdentityFormat.CanonicalForm())
+		return fmt.Errorf("format of TranslateAdaptiveMTDataset external=%q was not known (use %s)", ref, TranslateAdaptiveMTDatasetIdentityFormat.CanonicalForm())
 	}
 
 	*i = *parsed
 	return nil
 }
 
-func (i *TranslateAdaptiveMtDatasetIdentity) Host() string {
-	return TranslateAdaptiveMtDatasetIdentityFormat.Host()
+func (i *TranslateAdaptiveMTDatasetIdentity) Host() string {
+	return TranslateAdaptiveMTDatasetIdentityFormat.Host()
 }
 
-func (i *TranslateAdaptiveMtDatasetIdentity) ParentString() string {
+func (i *TranslateAdaptiveMTDatasetIdentity) ParentString() string {
 	return "projects/" + i.Project + "/locations/" + i.Location
 }
 
-func getIdentityFromTranslateAdaptiveMtDatasetSpec(ctx context.Context, reader client.Reader, obj *TranslateAdaptiveMtDataset) (*TranslateAdaptiveMtDatasetIdentity, error) {
+func getIdentityFromTranslateAdaptiveMTDatasetSpec(ctx context.Context, reader client.Reader, obj *TranslateAdaptiveMTDataset) (*TranslateAdaptiveMTDatasetIdentity, error) {
 	resourceID, err := refs.GetResourceID(obj)
 	if err != nil {
 		return nil, fmt.Errorf("cannot resolve resource ID")
@@ -81,7 +81,7 @@ func getIdentityFromTranslateAdaptiveMtDatasetSpec(ctx context.Context, reader c
 		return nil, fmt.Errorf("cannot resolve project")
 	}
 
-	identity := &TranslateAdaptiveMtDatasetIdentity{
+	identity := &TranslateAdaptiveMTDatasetIdentity{
 		Project:  projectID,
 		Location: location,
 		Dataset:  resourceID,
@@ -89,8 +89,8 @@ func getIdentityFromTranslateAdaptiveMtDatasetSpec(ctx context.Context, reader c
 	return identity, nil
 }
 
-func (obj *TranslateAdaptiveMtDataset) GetIdentity(ctx context.Context, reader client.Reader) (identity.Identity, error) {
-	specIdentity, err := getIdentityFromTranslateAdaptiveMtDatasetSpec(ctx, reader, obj)
+func (obj *TranslateAdaptiveMTDataset) GetIdentity(ctx context.Context, reader client.Reader) (identity.Identity, error) {
+	specIdentity, err := getIdentityFromTranslateAdaptiveMTDatasetSpec(ctx, reader, obj)
 	if err != nil {
 		return nil, err
 	}
@@ -99,13 +99,13 @@ func (obj *TranslateAdaptiveMtDataset) GetIdentity(ctx context.Context, reader c
 	externalRef := common.ValueOf(obj.Status.ExternalRef)
 	if externalRef != "" {
 		// Validate desired with actual
-		statusIdentity := &TranslateAdaptiveMtDatasetIdentity{}
+		statusIdentity := &TranslateAdaptiveMTDatasetIdentity{}
 		if err := statusIdentity.FromExternal(externalRef); err != nil {
 			return nil, err
 		}
 
 		if statusIdentity.String() != specIdentity.String() {
-			return nil, fmt.Errorf("cannot change TranslateAdaptiveMtDataset identity (old=%q, new=%q)", statusIdentity.String(), specIdentity.String())
+			return nil, fmt.Errorf("cannot change TranslateAdaptiveMTDataset identity (old=%q, new=%q)", statusIdentity.String(), specIdentity.String())
 		}
 	}
 

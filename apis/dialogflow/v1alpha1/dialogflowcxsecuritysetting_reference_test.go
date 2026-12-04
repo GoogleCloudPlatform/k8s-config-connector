@@ -18,7 +18,7 @@ import (
 	"testing"
 )
 
-func TestDialogflowSecuritySettingsRef_ValidateExternal(t *testing.T) {
+func TestDialogflowCXSecuritySettingRef_ValidateExternal(t *testing.T) {
 	tests := []struct {
 		name    string
 		ref     string
@@ -53,9 +53,9 @@ func TestDialogflowSecuritySettingsRef_ValidateExternal(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			r := &DialogflowSecuritySettingsRef{}
+			r := &DialogflowCXSecuritySettingRef{}
 			if err := r.ValidateExternal(tt.ref); (err != nil) != tt.wantErr {
-				t.Errorf("DialogflowSecuritySettingsRef.ValidateExternal() error = %v, wantErr %v", err, tt.wantErr)
+				t.Errorf("DialogflowCXSecuritySettingRef.ValidateExternal() error = %v, wantErr %v", err, tt.wantErr)
 			}
 		})
 	}

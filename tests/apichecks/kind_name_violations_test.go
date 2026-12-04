@@ -200,16 +200,13 @@ var knownKindNames = []struct {
 	{ServicePrefix: "CloudResourceManager", Message: "TagKey", Want: "TagsTagKey"},
 	{ServicePrefix: "CloudResourceManager", Message: "TagValue", Want: "TagsTagValue"},
 
-	// The message name starts with the words the service prefix ends with, so
-	// <servicePrefix><message> would repeat them (BigQueryDataPolicyDataPolicy).
-	// The Kind says them once.
-	{ServicePrefix: "APIHub", Message: "ApiHubInstance", Want: "APIHubInstance"},
+	// The message name starts with a trailing subset of the words in the
+	// service prefix, so <servicePrefix><message> would repeat them
+	// (BigQueryDataPolicyDataPolicy). The Kind says them once. (Full leading
+	// repeats like APIHub + ApiHubInstance -> APIHubInstance are stripped
+	// automatically without needing an entry here.)
 	{ServicePrefix: "BigQueryDataPolicy", Message: "DataPolicy", Want: "BigQueryDataPolicy"},
-	{ServicePrefix: "Billing", Message: "BillingAccount", Want: "BillingAccount"},
 	{ServicePrefix: "CloudBuild", Message: "BuildTrigger", Want: "CloudBuildTrigger"},
-	{ServicePrefix: "DLP", Message: "DlpJob", Want: "DLPJob"},
-	{ServicePrefix: "IAP", Message: "IapSettings", Want: "IAPSettings"},
-	{ServicePrefix: "VMwareEngine", Message: "VmwareEngineNetwork", Want: "VMwareEngineNetwork"},
 
 	// Others
 	{ServicePrefix: "CloudResourceManager", Message: "Folder", Want: "Folder"},
@@ -228,12 +225,41 @@ func isKnownKindName(servicePrefix, message, kind string) bool {
 	return false
 }
 
+// stripFullPrefixRepeat removes leading whole PascalCase words of message when
+// they match the entire servicePrefix (case-insensitively):
+// APIHub + ApiHubInstance -> Instance, Asset + Asset -> "".
+// Partial trailing overlaps (CloudBuild + BuildTrigger) are kept unchanged.
+func stripFullPrefixRepeat(servicePrefix, message string) string {
+	words := pascalWordRe.FindAllString(message, -1)
+	var joined strings.Builder
+	for i, w := range words {
+		joined.WriteString(w)
+		if joined.Len() == len(servicePrefix) && strings.EqualFold(joined.String(), servicePrefix) {
+			return strings.Join(words[i+1:], "")
+		}
+		if joined.Len() >= len(servicePrefix) {
+			break
+		}
+	}
+	return message
+}
+
+// singularizeKindSuffix singularizes a trailing Settings word to Setting
+// (SecuritySettings -> SecuritySetting).
+func singularizeKindSuffix(name string) string {
+	if strings.HasSuffix(name, "Settings") {
+		return strings.TrimSuffix(name, "s")
+	}
+	return name
+}
+
 // kindNameViolations checks the Kind of every resource that a generate.sh
 // passes to generate-types against the service-prefix table: the Kind must be
 // a CRD Kind, its API must have an approved service prefix, and the Kind must
-// be that prefix followed by the proto message name, with the
-// acronyms in acronymsFile applied to the
-// message words (UrlMap gives URLMap).
+// be that prefix followed by the proto message name (with any full leading
+// repeat of the service prefix removed and trailing *Settings singularized to
+// *Setting), with the acronyms in acronymsFile applied to the remaining message
+// words (UrlMap gives URLMap).
 //
 // The API is the one whose protoPackages lists a package of the
 // generate-types --service flag (the first listed package wins).
@@ -291,7 +317,7 @@ func kindNameViolations(apisDir string, prefixes map[string]servicePrefixEntry, 
 			errs = append(errs, fmt.Sprintf("%s: the service prefix of API %s (%s) is pending approval in %s", prefix, api, e.ServicePrefix, servicePrefixesPendingFile))
 			continue
 		}
-		typeName := applyAcronyms(r.Message, acronyms)
+		typeName := singularizeKindSuffix(applyAcronyms(stripFullPrefixRepeat(e.ServicePrefix, r.Message), acronyms))
 		want := e.ServicePrefix + typeName
 		if r.Kind != want {
 			errs = append(errs, fmt.Sprintf("%s: expected kind name is %s", prefix, want))
@@ -345,4 +371,48 @@ func TestKindNamesFollowServicePrefixes(t *testing.T) {
 		return
 	}
 	test.CompareGoldenFile(t, kindNameViolationsFile, got)
+}
+
+func TestStripFullPrefixRepeat(t *testing.T) {
+	t.Parallel()
+	cases := []struct {
+		servicePrefix string
+		message       string
+		want          string
+	}{
+		{servicePrefix: "APIHub", message: "ApiHubInstance", want: "Instance"},
+		{servicePrefix: "AccessApproval", message: "AccessApprovalSettings", want: "Settings"},
+		{servicePrefix: "Billing", message: "BillingAccount", want: "Account"},
+		{servicePrefix: "IAP", message: "IapSettings", want: "Settings"},
+		{servicePrefix: "VMwareEngine", message: "VmwareEngineNetwork", want: "Network"},
+		{servicePrefix: "Asset", message: "Asset", want: ""},
+		{servicePrefix: "OracleDatabase", message: "DatabaseConnection", want: "DatabaseConnection"},
+		{servicePrefix: "CloudBuild", message: "BuildTrigger", want: "BuildTrigger"},
+		{servicePrefix: "MapManagement", message: "MapContextConfig", want: "MapContextConfig"},
+		{servicePrefix: "SQLAdmin", message: "BackupRun", want: "BackupRun"},
+	}
+	for _, tc := range cases {
+		if got := stripFullPrefixRepeat(tc.servicePrefix, tc.message); got != tc.want {
+			t.Errorf("stripFullPrefixRepeat(%q, %q) = %q, want %q", tc.servicePrefix, tc.message, got, tc.want)
+		}
+	}
+}
+
+func TestSingularizeKindSuffix(t *testing.T) {
+	t.Parallel()
+	cases := []struct {
+		in   string
+		want string
+	}{
+		{in: "Settings", want: "Setting"},
+		{in: "SecuritySettings", want: "SecuritySetting"},
+		{in: "CMEKSettings", want: "CMEKSetting"},
+		{in: "FloorSetting", want: "FloorSetting"},
+		{in: "BackupRun", want: "BackupRun"},
+	}
+	for _, tc := range cases {
+		if got := singularizeKindSuffix(tc.in); got != tc.want {
+			t.Errorf("singularizeKindSuffix(%q) = %q, want %q", tc.in, got, tc.want)
+		}
+	}
 }

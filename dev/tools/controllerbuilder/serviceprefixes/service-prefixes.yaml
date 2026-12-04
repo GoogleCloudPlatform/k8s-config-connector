@@ -51,6 +51,10 @@ services:
     servicePrefix: AccessContextManager
     protoPackages:
       - google.identity.accesscontextmanager.v1
+  - api: advisorynotifications
+    title: Advisory Notifications API
+    servicePrefix: AdvisoryNotifications
+    reason: approved as proposed
   - api: agentidentity
     title: Enterprise Agent Identity API
     servicePrefix: AgentIdentity
@@ -214,6 +218,13 @@ services:
     servicePrefix: CertificateManager
     protoPackages:
       - google.cloud.certificatemanager.v1
+  - api: ces
+    title: Customer Engagement Suite API
+    servicePrefix: CES
+    protoPackages:
+      - google.cloud.ces.v1
+      - google.cloud.ces.v1beta
+    reason: approved as CES (align with existing CES* kinds)
   - api: chronicle
     title: Chronicle API
     servicePrefix: Chronicle
@@ -237,7 +248,7 @@ services:
       - google.devtools.cloudbuild.v2
   - api: cloudchannel
     title: Cloud Channel API
-    servicePrefix: Cloudchannel
+    servicePrefix: CloudChannel
     protoPackages:
       - google.cloud.channel.v1
   - api: clouddeploy
@@ -261,6 +272,10 @@ services:
     servicePrefix: CloudNumberRegistry
     protoPackages:
       - google.cloud.numberregistry.v1alpha
+  - api: cloudprofiler
+    title: Cloud Profiler API
+    servicePrefix: Profiler
+    reason: approved as Profiler
   - api: cloudresourcemanager
     title: Cloud Resource Manager API
     servicePrefix: CloudResourceManager
@@ -358,6 +373,12 @@ services:
     servicePrefix: DataLineage
     protoPackages:
       - google.cloud.datacatalog.lineage.v1
+  - api: datamigration
+    title: Database Migration API
+    servicePrefix: CloudDMS
+    protoPackages:
+      - google.cloud.clouddms.v1
+    reason: approved as CloudDMS for unreleased/new resources
   - api: dataplex
     title: Cloud Dataplex API
     servicePrefix: Dataplex
@@ -554,6 +575,10 @@ services:
     protoPackages:
       - google.cloud.lustre.v1
     reason: approved as proposed (PR #15180)
+  - api: managedidentities
+    title: Managed Service for Microsoft Active Directory API
+    servicePrefix: ManagedIdentities
+    reason: approved as ManagedIdentities (title omits word Identities)
   - api: managedkafka
     title: Managed Service for Apache Kafka API
     servicePrefix: ManagedKafka
@@ -738,7 +763,7 @@ services:
       - google.cloud.securitycentermanagement.v1
   - api: securityposture
     title: Security Posture API
-    servicePrefix: Securityposture
+    servicePrefix: SecurityPosture
     protoPackages:
       - google.cloud.securityposture.v1
   - api: servicedirectory

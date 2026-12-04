@@ -1139,14 +1139,14 @@ spec:
                   - external
                 properties:
                   external:
-                    description: A reference to an externally managed DialogflowSecuritySettings
+                    description: A reference to an externally managed DialogflowCXSecuritySetting
                       resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/securitySettings/{{securitySettingsID}}".
                     type: string
                   name:
-                    description: The name of a DialogflowSecuritySettings resource.
+                    description: The name of a DialogflowCXSecuritySetting resource.
                     type: string
                   namespace:
-                    description: The namespace of a DialogflowSecuritySettings resource.
+                    description: The namespace of a DialogflowCXSecuritySetting resource.
                     type: string
                 type: object
               sttConfig:

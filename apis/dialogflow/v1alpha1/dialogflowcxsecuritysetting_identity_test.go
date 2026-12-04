@@ -18,17 +18,17 @@ import (
 	"testing"
 )
 
-func TestDialogflowSecuritySettingsIdentity_FromExternal(t *testing.T) {
+func TestDialogflowCXSecuritySettingIdentity_FromExternal(t *testing.T) {
 	tests := []struct {
 		name    string
 		ref     string
 		wantErr bool
-		want    *DialogflowSecuritySettingsIdentity
+		want    *DialogflowCXSecuritySettingIdentity
 	}{
 		{
 			name: "valid reference",
 			ref:  "projects/my-project/locations/us-central1/securitySettings/my-settings",
-			want: &DialogflowSecuritySettingsIdentity{
+			want: &DialogflowCXSecuritySettingIdentity{
 				Project:          "my-project",
 				Location:         "us-central1",
 				SecuritySettings: "my-settings",
@@ -42,7 +42,7 @@ func TestDialogflowSecuritySettingsIdentity_FromExternal(t *testing.T) {
 		{
 			name: "full url",
 			ref:  "https://dialogflow.googleapis.com/projects/my-project/locations/us-central1/securitySettings/my-settings",
-			want: &DialogflowSecuritySettingsIdentity{
+			want: &DialogflowCXSecuritySettingIdentity{
 				Project:          "my-project",
 				Location:         "us-central1",
 				SecuritySettings: "my-settings",
@@ -52,7 +52,7 @@ func TestDialogflowSecuritySettingsIdentity_FromExternal(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			i := &DialogflowSecuritySettingsIdentity{}
+			i := &DialogflowCXSecuritySettingIdentity{}
 			err := i.FromExternal(tt.ref)
 			if (err != nil) != tt.wantErr {
 				t.Errorf("FromExternal() error = %v, wantErr %v", err, tt.wantErr)

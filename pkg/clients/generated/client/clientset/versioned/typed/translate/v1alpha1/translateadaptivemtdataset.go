@@ -32,45 +32,45 @@ import (
 	gentype "k8s.io/client-go/gentype"
 )
 
-// TranslateAdaptiveMtDatasetsGetter has a method to return a TranslateAdaptiveMtDatasetInterface.
+// TranslateAdaptiveMTDatasetsGetter has a method to return a TranslateAdaptiveMTDatasetInterface.
 // A group's client should implement this interface.
-type TranslateAdaptiveMtDatasetsGetter interface {
-	TranslateAdaptiveMtDatasets(namespace string) TranslateAdaptiveMtDatasetInterface
+type TranslateAdaptiveMTDatasetsGetter interface {
+	TranslateAdaptiveMTDatasets(namespace string) TranslateAdaptiveMTDatasetInterface
 }
 
-// TranslateAdaptiveMtDatasetInterface has methods to work with TranslateAdaptiveMtDataset resources.
-type TranslateAdaptiveMtDatasetInterface interface {
-	Create(ctx context.Context, translateAdaptiveMtDataset *translatev1alpha1.TranslateAdaptiveMtDataset, opts v1.CreateOptions) (*translatev1alpha1.TranslateAdaptiveMtDataset, error)
-	Update(ctx context.Context, translateAdaptiveMtDataset *translatev1alpha1.TranslateAdaptiveMtDataset, opts v1.UpdateOptions) (*translatev1alpha1.TranslateAdaptiveMtDataset, error)
+// TranslateAdaptiveMTDatasetInterface has methods to work with TranslateAdaptiveMTDataset resources.
+type TranslateAdaptiveMTDatasetInterface interface {
+	Create(ctx context.Context, translateAdaptiveMTDataset *translatev1alpha1.TranslateAdaptiveMTDataset, opts v1.CreateOptions) (*translatev1alpha1.TranslateAdaptiveMTDataset, error)
+	Update(ctx context.Context, translateAdaptiveMTDataset *translatev1alpha1.TranslateAdaptiveMTDataset, opts v1.UpdateOptions) (*translatev1alpha1.TranslateAdaptiveMTDataset, error)
 	// Add a +genclient:noStatus comment above the type to avoid generating UpdateStatus().
-	UpdateStatus(ctx context.Context, translateAdaptiveMtDataset *translatev1alpha1.TranslateAdaptiveMtDataset, opts v1.UpdateOptions) (*translatev1alpha1.TranslateAdaptiveMtDataset, error)
+	UpdateStatus(ctx context.Context, translateAdaptiveMTDataset *translatev1alpha1.TranslateAdaptiveMTDataset, opts v1.UpdateOptions) (*translatev1alpha1.TranslateAdaptiveMTDataset, error)
 	Delete(ctx context.Context, name string, opts v1.DeleteOptions) error
 	DeleteCollection(ctx context.Context, opts v1.DeleteOptions, listOpts v1.ListOptions) error
-	Get(ctx context.Context, name string, opts v1.GetOptions) (*translatev1alpha1.TranslateAdaptiveMtDataset, error)
-	List(ctx context.Context, opts v1.ListOptions) (*translatev1alpha1.TranslateAdaptiveMtDatasetList, error)
+	Get(ctx context.Context, name string, opts v1.GetOptions) (*translatev1alpha1.TranslateAdaptiveMTDataset, error)
+	List(ctx context.Context, opts v1.ListOptions) (*translatev1alpha1.TranslateAdaptiveMTDatasetList, error)
 	Watch(ctx context.Context, opts v1.ListOptions) (watch.Interface, error)
-	Patch(ctx context.Context, name string, pt types.PatchType, data []byte, opts v1.PatchOptions, subresources ...string) (result *translatev1alpha1.TranslateAdaptiveMtDataset, err error)
-	TranslateAdaptiveMtDatasetExpansion
+	Patch(ctx context.Context, name string, pt types.PatchType, data []byte, opts v1.PatchOptions, subresources ...string) (result *translatev1alpha1.TranslateAdaptiveMTDataset, err error)
+	TranslateAdaptiveMTDatasetExpansion
 }
 
-// translateAdaptiveMtDatasets implements TranslateAdaptiveMtDatasetInterface
-type translateAdaptiveMtDatasets struct {
-	*gentype.ClientWithList[*translatev1alpha1.TranslateAdaptiveMtDataset, *translatev1alpha1.TranslateAdaptiveMtDatasetList]
+// translateAdaptiveMTDatasets implements TranslateAdaptiveMTDatasetInterface
+type translateAdaptiveMTDatasets struct {
+	*gentype.ClientWithList[*translatev1alpha1.TranslateAdaptiveMTDataset, *translatev1alpha1.TranslateAdaptiveMTDatasetList]
 }
 
-// newTranslateAdaptiveMtDatasets returns a TranslateAdaptiveMtDatasets
-func newTranslateAdaptiveMtDatasets(c *TranslateV1alpha1Client, namespace string) *translateAdaptiveMtDatasets {
-	return &translateAdaptiveMtDatasets{
-		gentype.NewClientWithList[*translatev1alpha1.TranslateAdaptiveMtDataset, *translatev1alpha1.TranslateAdaptiveMtDatasetList](
+// newTranslateAdaptiveMTDatasets returns a TranslateAdaptiveMTDatasets
+func newTranslateAdaptiveMTDatasets(c *TranslateV1alpha1Client, namespace string) *translateAdaptiveMTDatasets {
+	return &translateAdaptiveMTDatasets{
+		gentype.NewClientWithList[*translatev1alpha1.TranslateAdaptiveMTDataset, *translatev1alpha1.TranslateAdaptiveMTDatasetList](
 			"translateadaptivemtdatasets",
 			c.RESTClient(),
 			scheme.ParameterCodec,
 			namespace,
-			func() *translatev1alpha1.TranslateAdaptiveMtDataset {
-				return &translatev1alpha1.TranslateAdaptiveMtDataset{}
+			func() *translatev1alpha1.TranslateAdaptiveMTDataset {
+				return &translatev1alpha1.TranslateAdaptiveMTDataset{}
 			},
-			func() *translatev1alpha1.TranslateAdaptiveMtDatasetList {
-				return &translatev1alpha1.TranslateAdaptiveMtDatasetList{}
+			func() *translatev1alpha1.TranslateAdaptiveMTDatasetList {
+				return &translatev1alpha1.TranslateAdaptiveMTDatasetList{}
 			},
 		),
 	}

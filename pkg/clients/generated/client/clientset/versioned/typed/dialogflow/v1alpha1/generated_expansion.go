@@ -35,6 +35,6 @@ type DialogflowIntentExpansion interface{}
 
 type DialogflowKnowledgeBaseExpansion interface{}
 
-type DialogflowSecuritySettingsExpansion interface{}
+type DialogflowCXSecuritySettingExpansion interface{}
 
 type DialogflowSipTrunkExpansion interface{}

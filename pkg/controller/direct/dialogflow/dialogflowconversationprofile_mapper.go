@@ -82,7 +82,7 @@ func DialogflowConversationProfileSpec_FromProto(mapCtx *direct.MapContext, in *
 	out.LanguageCode = direct.LazyPtr(in.GetLanguageCode())
 	out.TimeZone = direct.LazyPtr(in.GetTimeZone())
 	if in.GetSecuritySettings() != "" {
-		out.SecuritySettingsRef = &krm.DialogflowSecuritySettingsRef{External: in.GetSecuritySettings()}
+		out.SecuritySettingsRef = &krm.DialogflowCXSecuritySettingRef{External: in.GetSecuritySettings()}
 	}
 	out.TtsConfig = SynthesizeSpeechConfig_FromProto(mapCtx, in.GetTtsConfig())
 	return out

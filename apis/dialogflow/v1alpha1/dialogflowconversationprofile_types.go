@@ -104,7 +104,7 @@ type DialogflowConversationProfileSpec struct {
 	//  Format: `projects/<Project ID>/locations/<Location
 	//  ID>/securitySettings/<Security Settings ID>`.
 	// +kcc:proto:field=google.cloud.dialogflow.v2.ConversationProfile.security_settings
-	SecuritySettingsRef *DialogflowSecuritySettingsRef `json:"securitySettingsRef,omitempty"`
+	SecuritySettingsRef *DialogflowCXSecuritySettingRef `json:"securitySettingsRef,omitempty"`
 
 	// Configuration for Text-to-Speech synthesization.
 	//
