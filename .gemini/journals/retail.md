@@ -47,5 +47,12 @@
   - Created maximal fixture testing `boostAction` with `queryTerms`, `activeTimeRange`, and `searchSolutionUseCase`, verifying in-place update with updateMask.
   - Verified and recorded both fixtures against real GCP with all 7 automated HTTP lifecycle validation checks passing.
   - Updated `alpha-missingfields.txt` exception list.
+- Greenfield Step 3 MockGCP and Alignment implemented:
+  - Added `mockretail/control.go` implementing `ControlServiceServer` with `CreateControl`, `GetControl`, `UpdateControl`, `DeleteControl`, and `ListControls`.
+  - Registered `ControlServiceServer` and `pbhttp.RegisterControlServiceHandler` in `mockretail/service.go`.
+  - Added `RetailControl` to `config/tests/samples/create/harness.go` mock-supported GroupKinds.
+  - Included `retailcontrol` in `defaultMerchantCenterProductIDField` in `mockretail/catalog.go` to match `dependencies.yaml` default catalog response (`offerId`).
+  - Added defaulting for `SolutionTypes` (`SOLUTION_TYPE_SEARCH`) and `SearchSolutionUseCase` (`SEARCH_SOLUTION_USE_CASE_SEARCH`) matching real GCP behavior.
+  - Verified mock log alignment against real GCP with `_http_mock.log` matching `_http.log` cleanly across both minimal and maximal fixtures.
 
 
