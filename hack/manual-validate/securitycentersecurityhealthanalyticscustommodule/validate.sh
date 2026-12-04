@@ -229,6 +229,11 @@ if [[ -n "${WANT_CUSTOM_OUTPUT_NAMES}" ]]; then
   mv_expect_eq create "cloud customConfig customOutput property names match spec" "${WANT_CUSTOM_OUTPUT_NAMES}" \
     "$(jq -r '[.customConfig.customOutput.properties[]?.name] | sort | join(",")' "${MV_RUN_DIR}/cloud/create-module.json")" "cloud/create-module.json"
 fi
+WANT_CUSTOM_OUTPUT_PROPS="$(jq -c '[.spec.customConfig.customOutput.properties[]? | {name: .name, expr: .valueExpression.expression, title: (.valueExpression.title // null)}] | sort_by(.name)' "${SNAP}")"
+if [[ "${WANT_CUSTOM_OUTPUT_PROPS}" != "[]" ]]; then
+  GOT_CUSTOM_OUTPUT_PROPS="$(jq -c '[.customConfig.customOutput.properties[]? | {name: .name, expr: .valueExpression.expression, title: (.valueExpression.title // null)}] | sort_by(.name)' "${MV_RUN_DIR}/cloud/create-module.json")"
+  mv_expect_eq create "cloud customConfig customOutput properties match spec" "${WANT_CUSTOM_OUTPUT_PROPS}" "${GOT_CUSTOM_OUTPUT_PROPS}" "cloud/create-module.json"
+fi
 
 # Verify parent project matching projectRef
 IS_PROJECT_PARENT="$(jq -r --arg p "${GCP_PROJECT_ID}" --arg pnum "${GCP_PROJECT_NUMBER}" '((.name | test("^projects/(" + $p + "|" + $pnum + ")/securityHealthAnalyticsSettings/customModules/")) | tostring)' "${MV_RUN_DIR}/cloud/create-module.json")"
@@ -245,7 +250,20 @@ if [[ "${FUNCTIONAL}" == "1" ]]; then
   CONFIG_JSON="${MV_RUN_DIR}/cloud/create-module-custom-config.json"
   jq '.customConfig' "${MV_RUN_DIR}/cloud/create-module.json" >"${CONFIG_JSON}"
   SIM_RES_JSON="${MV_RUN_DIR}/cloud/create-simulated-resource.json"
-  cat << 'EOF' > "${SIM_RES_JSON}"
+  RES_TYPE="$(jq -r '.spec.customConfig.resourceSelector.resourceTypes[0] // empty' "${SNAP}")"
+  case "${RES_TYPE}" in
+    "storage.googleapis.com/Bucket")
+      cat << 'EOF' > "${SIM_RES_JSON}"
+{
+  "resourceType": "storage.googleapis.com/Bucket",
+  "resourceData": {
+    "storageClass": "STANDARD"
+  }
+}
+EOF
+      ;;
+    "cloudkms.googleapis.com/CryptoKey")
+      cat << 'EOF' > "${SIM_RES_JSON}"
 {
   "resourceType": "cloudkms.googleapis.com/CryptoKey",
   "resourceData": {
@@ -253,6 +271,16 @@ if [[ "${FUNCTIONAL}" == "1" ]]; then
   }
 }
 EOF
+      ;;
+    *)
+      cat << EOF > "${SIM_RES_JSON}"
+{
+  "resourceType": "${RES_TYPE}",
+  "resourceData": {}
+}
+EOF
+      ;;
+  esac
   mv_cli create gcloud-sha-simulate -- gcloud scc custom-modules sha simulate \
     --project="projects/${GCP_PROJECT_ID}" \
     --custom-config-from-file="${CONFIG_JSON}" \
@@ -309,6 +337,12 @@ if [[ -n "${UPDATE}" ]]; then
     mv_expect_jq update "cloud customConfig predicate description updated to new spec" "${MV_RUN_DIR}/cloud/update-module.json" '.customConfig.predicate.description' "${WANT_UPDATED_PREDICATE_DESC}"
   fi
 
+  WANT_UPDATED_CUSTOM_OUTPUT_PROPS="$(jq -c '[.spec.customConfig.customOutput.properties[]? | {name: .name, expr: .valueExpression.expression, title: (.valueExpression.title // null)}] | sort_by(.name)' "${SNAP}")"
+  if [[ "${WANT_UPDATED_CUSTOM_OUTPUT_PROPS}" != "[]" ]]; then
+    GOT_UPDATED_CUSTOM_OUTPUT_PROPS="$(jq -c '[.customConfig.customOutput.properties[]? | {name: .name, expr: .valueExpression.expression, title: (.valueExpression.title // null)}] | sort_by(.name)' "${MV_RUN_DIR}/cloud/update-module.json")"
+    mv_expect_eq update "cloud customConfig customOutput properties updated to new spec" "${WANT_UPDATED_CUSTOM_OUTPUT_PROPS}" "${GOT_UPDATED_CUSTOM_OUTPUT_PROPS}" "cloud/update-module.json"
+  fi
+
   # Verify unchanged fields
   mv_expect_jq update "cloud displayName unchanged" "${MV_RUN_DIR}/cloud/update-module.json" '.displayName' "${WANT_DISPLAY_NAME}"
   if [[ -n "${WANT_PREDICATE_EXPR}" ]]; then
@@ -321,6 +355,11 @@ if [[ -n "${UPDATE}" ]]; then
 
   UPDATE_MODULE_ID="$(jq -r '.name' "${MV_RUN_DIR}/cloud/update-module.json" | awk -F'/' '{print $NF}')"
   mv_expect_eq update "module ID unchanged after update (in-place update)" "${MODULE_ID}" "${UPDATE_MODULE_ID}" "cloud/update-module.json"
+
+  # Out-of-band CLI describe in update
+  mv_cli update gcloud-scc-describe -- gcloud scc custom-modules sha get "${MODULE_ID}" --project="${GCP_PROJECT_ID}" --format=json || true
+  mv_strip_cli_json "${MV_RUN_DIR}/cloud/update-gcloud-scc-describe.txt" "${MV_RUN_DIR}/cloud/update-gcloud-scc-describe.json"
+  mv_expect_jq update "gcloud describe enablementState matches spec" "${MV_RUN_DIR}/cloud/update-gcloud-scc-describe.json" '.enablementState' "${WANT_UPDATED_ENABLEMENT}"
 
   if [[ "${FUNCTIONAL}" == "1" ]]; then
     UPDATED_CONFIG_JSON="${MV_RUN_DIR}/cloud/update-module-custom-config.json"
