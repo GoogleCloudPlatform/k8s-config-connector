@@ -51,7 +51,6 @@ gcloud beta billing projects link --billing-account=${BILLING_ACCOUNT_ID} "${GCP
 # Tell gcloud to use this project by default
 echo "Setting default project to ${GCP_PROJECT_ID}"
 gcloud config set project "${GCP_PROJECT_ID}"
-gcloud config set billing/quota_project "${GCP_PROJECT_ID}"
 
 # Enable services in batches of 20 to avoid "Number of services must not exceed the maximum batch size (20)" error.
 gcloud services enable \
@@ -101,3 +100,18 @@ fi
 if [[ "${ONLY_TEST_APIGROUPS:-}" == "securesourcemanager.cnrm.cloud.google.com" ]]; then
   gcloud services enable securesourcemanager.googleapis.com
 fi
+
+# Set the quota project after enabling services and wait for IAM propagation so
+# Service Control accepts X-Goog-User-Project on the newly created project.
+gcloud config set billing/quota_project "${GCP_PROJECT_ID}"
+echo "Waiting for quota project ${GCP_PROJECT_ID} IAM propagation..."
+for i in $(seq 1 24); do
+  if gcloud services list --enabled --limit=1 --billing-project="${GCP_PROJECT_ID}" >/dev/null 2>&1; then
+    break
+  fi
+  if [[ "${i}" -eq 24 ]]; then
+    echo "Timed out waiting for quota project ${GCP_PROJECT_ID} IAM propagation"
+    exit 1
+  fi
+  sleep 5
+done
