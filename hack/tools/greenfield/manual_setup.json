@@ -1,0 +1,137 @@
+{
+  "description": "Unreleased Google Cloud resources classified as In-Scope (Tier 2) because automated E2E testing requires manual GCP or external setup beyond an isolated project/folder alone: service-team project allowlisting or Terms/Console opt-in, commercial/partner enrollment or external OCI tenancy linkage, verified external assets (BYOIP/domain/EKM/out-of-band registration) or physical colocation, dedicated bare-metal hardware quota/cost, org-level testing/verification, or license/paid Support SLA/billing account association with an isolated project.",
+  "exclusions": [
+    {
+      "pattern": "^accessapproval\\.googleapis\\.com/AccessApprovalSettings$",
+      "reason": "Requires Access Transparency and a paid Google Cloud Support license/tier (Standard/Enhanced/Premium) plus billing account association in addition to an isolated project/folder."
+    },
+    {
+      "pattern": "^apihub\\.googleapis\\.com/ApiHubInstance$",
+      "reason": "One-per-project API Hub instance requires having a billing account associated with the isolated project (and one-off host project registration)."
+    },
+    {
+      "pattern": "^apihub\\.googleapis\\.com/HostProjectRegistration$",
+      "reason": "Requires one-off host project registration (non-deletable, once per project) and having a billing account associated with the isolated project."
+    },
+    {
+      "pattern": "^apihub\\.googleapis\\.com/StyleGuide$",
+      "reason": "API Hub plugin singleton tied to an API Hub host project/instance requiring one-off registration and a billing account associated with the isolated project."
+    },
+    {
+      "pattern": "^appengine\\.googleapis\\.com/Application$",
+      "reason": "Permanent one-per-project singleton requiring having a billing account associated with the isolated project."
+    },
+    {
+      "pattern": "^appengine\\.googleapis\\.com/AuthorizedCertificate$",
+      "reason": "Requires Search Console / DNS domain ownership verification (#15767, PR #15787)."
+    },
+    {
+      "pattern": "^auditmanager\\.googleapis\\.com/AuditSchedule$",
+      "reason": "Requires one-off Audit Manager enrollment/registration via the non-declarative EnrollResource RPC and destination GCS bucket setup on an isolated project/folder (no Delete RPC)."
+    },
+    {
+      "pattern": "^cloudbilling\\.googleapis\\.com/ProjectBillingInfo$",
+      "reason": "Attaches, modifies, or disassociates a project's billing account link; requires external Cloud Billing account ownership / roles/billing.user in addition to an isolated project."
+    },
+    {
+      "pattern": "^cloudchannel\\.googleapis\\.com/.*$",
+      "reason": "Requires Google Cloud Partner Advantage reseller/distributor enrollment and Partner Sales Console (#15951)."
+    },
+    {
+      "pattern": "^cloudcontrolspartner\\.googleapis\\.com/Customer$",
+      "reason": "Requires Cloud Controls Partner organization enrollment."
+    },
+    {
+      "pattern": "^cloudkms\\.googleapis\\.com/EkmConfig$",
+      "reason": "Requires external third-party KMS/EKM service setup."
+    },
+    {
+      "pattern": "^cloudkms\\.googleapis\\.com/EkmConnection$",
+      "reason": "Requires an external third-party EKM TLS/IAM endpoint."
+    },
+    {
+      "pattern": "^cloudsupport\\.googleapis\\.com/SupportEventSubscription$",
+      "reason": "Requires an active paid Enhanced/Premium Cloud Support tier on the organization plus roles/cloudsupport.admin (#15735)."
+    },
+    {
+      "pattern": "^compute\\.googleapis\\.com/Commitment$",
+      "reason": "Purchases an uncancellable 1-year or 3-year Compute Engine billing commitment contract (no Delete RPC) in addition to an isolated project."
+    },
+    {
+      "pattern": "^compute\\.googleapis\\.com/HealthCheckService$",
+      "reason": "Requires service-team project allowlisting for the Compute HealthCheck as a Service feature (#15638)."
+    },
+    {
+      "pattern": "^compute\\.googleapis\\.com/Interconnect$",
+      "reason": "Requires physical carrier colocation cross-connect port provisioning and LOA-CFA handoff."
+    },
+    {
+      "pattern": "^compute\\.googleapis\\.com/NotificationEndpoint$",
+      "reason": "Requires service-team project allowlisting for the Compute HealthCheck as a Service feature (#15638, #15535)."
+    },
+    {
+      "pattern": "^compute\\.googleapis\\.com/PublicAdvertisedPrefix$",
+      "reason": "Requires public BYOIP IPv4/IPv6 ownership, RIR RPKI ROA setup, and a separate testing organization (#16073, #16058)."
+    },
+    {
+      "pattern": "^compute\\.googleapis\\.com/PublicDelegatedPrefix$",
+      "reason": "Requires a provisioned BYOIP PublicAdvertisedPrefix (#16073, #16058)."
+    },
+    {
+      "pattern": "^compute\\.googleapis\\.com/WireGroup$",
+      "reason": "Requires physical colocation Interconnect wire attachments."
+    },
+    {
+      "pattern": "^datalineage\\.googleapis\\.com/Config$",
+      "reason": "Billed Data Lineage singleton requiring having a billing account associated with the isolated project."
+    },
+    {
+      "pattern": "^dataplex\\.googleapis\\.com/EncryptionConfig$",
+      "reason": "Organization-wide Dataplex CMEK enforcement; requires a separate testing organization."
+    },
+    {
+      "pattern": "^dlp\\.googleapis\\.com/DiscoveryConfig$",
+      "reason": "One-per-project singleton requiring having a billing account associated with the isolated project."
+    },
+    {
+      "pattern": "^domains\\.googleapis\\.com/Registration$",
+      "reason": "Requires live public DNS domain purchase and ICANN registrant contact verification."
+    },
+    {
+      "pattern": "^eventarc\\.googleapis\\.com/ChannelConnection$",
+      "reason": "Requires service-team server-side project allowlisting for Eventarc event providers (#15936)."
+    },
+    {
+      "pattern": "^financialservices\\.googleapis\\.com/.*$",
+      "reason": "Early Access Anti-Money Laundering AI API requiring service-team project allowlist approval (#14955)."
+    },
+    {
+      "pattern": "^iam\\.googleapis\\.com/PrincipalAccessBoundaryPolicy$",
+      "reason": "Organization-only resource (organizations/{org}/locations/{loc}/principalAccessBoundaryPolicies/*); requires org-level testing and manual verification."
+    },
+    {
+      "pattern": "^jobs\\.googleapis\\.com/Company$",
+      "reason": "Requires a manual Cloud Console UI data-permission opt-in click (#15827)."
+    },
+    {
+      "pattern": "^jobs\\.googleapis\\.com/Tenant$",
+      "reason": "Requires a manual Cloud Console UI data-permission opt-in click (#15827)."
+    },
+    {
+      "pattern": "^oracledatabase\\.googleapis\\.com/.*$",
+      "reason": "Requires Cloud Marketplace offer acceptance, external OCI account/tenancy federation, OCI-GCP network setup, and high-cost dedicated Exadata hardware (#15655)."
+    },
+    {
+      "pattern": "^securityposture\\.googleapis\\.com/PostureDeployment$",
+      "reason": "Organization-level parent (organizations/{org}/locations/{loc}/postureDeployments/*); requires org-level testing and manual verification."
+    },
+    {
+      "pattern": "^storage\\.googleapis\\.com/IntelligenceConfig$",
+      "reason": "Paid Storage Intelligence subscription/trial tier requiring having a billing account associated with the isolated project."
+    },
+    {
+      "pattern": "^vmwareengine\\.googleapis\\.com/(Cluster|DnsForwarding|HcxActivationKey|LoggingServer|ManagementDnsZoneBinding|Subnet)$",
+      "reason": "Requires dedicated VMware Engine bare-metal VE1/standard-72 node quota and high-cost PrivateCloud provisioning (#15133)."
+    }
+  ]
+}
