@@ -578,6 +578,8 @@ services:
   - api: managedidentities
     title: Managed Service for Microsoft Active Directory API
     servicePrefix: ManagedIdentities
+    protoPackages:
+      - google.cloud.managedidentities.v1
     reason: approved as ManagedIdentities (title omits word Identities)
   - api: managedkafka
     title: Managed Service for Apache Kafka API
