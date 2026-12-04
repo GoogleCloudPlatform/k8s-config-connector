@@ -124,6 +124,40 @@ func (s *ServicesV2) CreateService(ctx context.Context, req *pb.CreateServiceReq
 		obj.Ingress = pb.IngressTraffic_INGRESS_TRAFFIC_ALL
 	}
 
+	obj.ObservedGeneration = obj.Generation
+	revID := fmt.Sprintf("%s-00001-abc", name.Service)
+	revName := fmt.Sprintf("%s/revisions/%s", obj.Name, revID)
+	obj.LatestCreatedRevision = revName
+	obj.LatestReadyRevision = revName
+	obj.Uri = fmt.Sprintf("https://%s-abcdef1234-uc.a.run.app", name.Service)
+	obj.Urls = []string{
+		fmt.Sprintf("https://%s-%d.%s.run.app", name.Service, name.Project.Number, name.Location),
+		obj.Uri,
+	}
+	var trafficStatuses []*pb.TrafficTargetStatus
+	for _, target := range obj.Traffic {
+		rev := target.Revision
+		if rev == "" {
+			rev = revID
+		}
+		trafficStatuses = append(trafficStatuses, &pb.TrafficTargetStatus{
+			Type:     target.Type,
+			Revision: rev,
+			Percent:  target.Percent,
+			Tag:      target.Tag,
+		})
+	}
+	if len(trafficStatuses) == 0 {
+		trafficStatuses = []*pb.TrafficTargetStatus{
+			{
+				Type:     pb.TrafficTargetAllocationType_TRAFFIC_TARGET_ALLOCATION_TYPE_LATEST,
+				Revision: revID,
+				Percent:  100,
+			},
+		}
+	}
+	obj.TrafficStatuses = trafficStatuses
+
 	if err := s.storage.Create(ctx, fqn, obj); err != nil {
 		return nil, err
 	}
@@ -144,6 +178,8 @@ func (s *ServicesV2) UpdateService(ctx context.Context, req *pb.UpdateServiceReq
 	if err := s.storage.Get(ctx, fqn, obj); err != nil {
 		return nil, err
 	}
+
+	oldTemplate := obj.Template
 
 	// Update logic from request
 	updatedService := req.GetService()
@@ -179,6 +215,49 @@ func (s *ServicesV2) UpdateService(ctx context.Context, req *pb.UpdateServiceReq
 	}
 	if updatedService.Scaling != nil {
 		obj.Scaling = updatedService.Scaling
+	}
+
+	obj.Generation++
+	obj.ObservedGeneration = obj.Generation
+
+	templateChanged := !proto.Equal(oldTemplate, obj.Template)
+	if templateChanged || obj.LatestCreatedRevision == "" {
+		revID := fmt.Sprintf("%s-%05d-abc", name.Service, obj.Generation)
+		revName := fmt.Sprintf("%s/revisions/%s", obj.Name, revID)
+		obj.LatestCreatedRevision = revName
+		obj.LatestReadyRevision = revName
+
+		var trafficStatuses []*pb.TrafficTargetStatus
+		for _, target := range obj.Traffic {
+			rev := target.Revision
+			if rev == "" {
+				rev = revID
+			}
+			trafficStatuses = append(trafficStatuses, &pb.TrafficTargetStatus{
+				Type:     target.Type,
+				Revision: rev,
+				Percent:  target.Percent,
+				Tag:      target.Tag,
+			})
+		}
+		if len(trafficStatuses) == 0 {
+			trafficStatuses = []*pb.TrafficTargetStatus{
+				{
+					Type:     pb.TrafficTargetAllocationType_TRAFFIC_TARGET_ALLOCATION_TYPE_LATEST,
+					Revision: revID,
+					Percent:  100,
+				},
+			}
+		}
+		obj.TrafficStatuses = trafficStatuses
+	}
+
+	if obj.Uri == "" {
+		obj.Uri = fmt.Sprintf("https://%s-abcdef1234-uc.a.run.app", name.Service)
+		obj.Urls = []string{
+			fmt.Sprintf("https://%s-%d.%s.run.app", name.Service, name.Project.Number, name.Location),
+			obj.Uri,
+		}
 	}
 
 	obj.UpdateTime = timestamppb.Now()

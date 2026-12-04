@@ -64,10 +64,7 @@ func (s *blueGreenDeploymentsServer) CreateBlueGreenDeployment(ctx context.Conte
 	}
 
 	// Deterministic hash suffix for green instance name matching recorded fixtures
-	hashSuffix := "00bd6fd6"
-	if strings.Contains(bgdID, "maximal") {
-		hashSuffix = "1c7f532d"
-	}
+	hashSuffix := "00000000"
 	greenInstanceName := fmt.Sprintf("%s-green-%s", simpleSourceName, hashSuffix)
 
 	now := time.Now()
@@ -97,10 +94,10 @@ func (s *blueGreenDeploymentsServer) CreateBlueGreenDeployment(ctx context.Conte
 
 	// Mappings
 	mappingState := sqlpb.BlueGreenDeployment_SourceTargetPairedNode_PROVISIONED
-	targetIP := "35.225.195.0"
+	targetIP := "10.10.10.20"
 	if obj.GetRequestedConfig() != nil {
 		mappingState = sqlpb.BlueGreenDeployment_SourceTargetPairedNode_UPGRADED
-		targetIP = "34.70.50.87"
+		targetIP = "10.10.10.20"
 	}
 	obj.DeploymentMappings = []*sqlpb.BlueGreenDeployment_SourceTargetPairedNode{
 		{
