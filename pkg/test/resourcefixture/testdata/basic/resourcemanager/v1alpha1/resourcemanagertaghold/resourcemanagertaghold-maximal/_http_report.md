@@ -4,7 +4,7 @@
 - **Resource Name:** `resourcemanagertaghold-${uniqueId}`
 - **Source Log:** `_http.log` (15 total HTTP entries, 12 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:3f4ea0000a832ab9`
+- **Integrity Hash:** `sha256:bd6b104d09474e51`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
@@ -23,7 +23,7 @@ _No `update.yaml` in this fixture._
 | :--- | :--- | :--- | :--- | :--- |
 | 7 | `CREATE` | `POST` `200` | `/v3/tagValues/${tagValueID}/tagHolds` | LRO: create -> done (sync)<br>Created resource |
 | 8 | `DELETE` | `GET` `200` | `/v3/tagValues/${tagValueID}/tagHolds` | Pre-delete read |
-| 9 | `DELETE` | `DELETE` `200` | `/v3/tagValues/${tagValueID}/tagHolds/`<br>`d33e9c4a-abe6-4847-a568-6433eb67dfb6` | LRO: delete -> done (sync)<br>Deleted resource |
+| 9 | `DELETE` | `DELETE` `200` | `/v3/tagValues/${tagValueID}/tagHolds/`<br>`${tagHoldID}` | LRO: delete -> done (sync)<br>Deleted resource |
 
 ## 3. Automated Validation Checks
 

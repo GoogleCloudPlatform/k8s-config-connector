@@ -10,7 +10,7 @@
   name: tagstagvalue-${uniqueId}
   namespace: ${uniqueId}
   version: v1beta1
-- caisURL: //cloudresourcemanager.googleapis.com/tagValues/281479802007622/tagHolds/d33e9c4a-abe6-4847-a568-6433eb67dfb6
+- caisURL: //cloudresourcemanager.googleapis.com/tagValues/${tagValueID}/tagHolds/${tagHoldID}
   group: resourcemanager.cnrm.cloud.google.com
   kind: ResourceManagerTagHold
   name: resourcemanagertaghold-${uniqueId}
