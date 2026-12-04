@@ -242,7 +242,7 @@ BLOCKED_KINDS=(
     "StorageRapidCache"
     "TelcoAutomationBlueprint"
     "TelcoAutomationDeployment"
-    "TelcoAutomationEdgeSlm"
+    "TelcoAutomationEdgeSLM"
     "TelcoAutomationOrchestrationCluster"
     "TestingDeviceSession"
     "TPUQueuedResource"

@@ -19,6 +19,7 @@
 // proto.service: google.cloud.telcoautomation.v1
 // resource: TelcoAutomationBlueprint:Blueprint
 // resource: TelcoAutomationDeployment:Deployment
+// resource: TelcoAutomationEdgeSLM:EdgeSlm
 // resource: TelcoAutomationOrchestrationCluster:OrchestrationCluster
 
 package v1alpha1
