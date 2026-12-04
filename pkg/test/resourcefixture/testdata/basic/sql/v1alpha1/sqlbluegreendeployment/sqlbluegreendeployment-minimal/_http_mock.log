@@ -480,11 +480,11 @@ X-Xss-Protection: 0
       },
       "state": 2,
       "target": {
-        "connection": "${projectId}:us-central1:sqlinstance-minimal-${uniqueId}-green-00bd6fd6",
-        "instance": "sqlinstance-minimal-${uniqueId}-green-00bd6fd6",
+        "connection": "${projectId}:us-central1:sqlinstance-minimal-${uniqueId}-green-00000000",
+        "instance": "sqlinstance-minimal-${uniqueId}-green-00000000",
         "ipMappings": [
           {
-            "ipAddress": "35.225.195.0"
+            "ipAddress": "10.10.10.20"
           }
         ]
       }
@@ -501,7 +501,7 @@ X-Xss-Protection: 0
   "name": "projects/${projectId}/locations/us-central1/blueGreenDeployments/sqlbgd-minimal-${uniqueId}",
   "sourceInstance": "sqlinstance-minimal-${uniqueId}",
   "state": 2,
-  "switchoverTargetInstance": "sqlinstance-minimal-${uniqueId}-green-00bd6fd6"
+  "switchoverTargetInstance": "sqlinstance-minimal-${uniqueId}-green-00000000"
 }
 
 ---
