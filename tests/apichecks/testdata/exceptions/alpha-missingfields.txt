@@ -8628,15 +8628,7 @@
 [missing_field] crd=recaptchaenterprisefirewallpolicies.recaptchaenterprise.cnrm.cloud.google.com version=v1alpha1: field ".spec.actions[].substitute.path" is not set in unstructured objects
 [missing_field] crd=recaptchaenterprisefirewallpolicies.recaptchaenterprise.cnrm.cloud.google.com version=v1alpha1: field ".spec.condition" is not set in unstructured objects
 [missing_field] crd=recaptchaenterprisefirewallpolicies.recaptchaenterprise.cnrm.cloud.google.com version=v1alpha1: field ".spec.path" is not set in unstructured objects
-[missing_field] crd=retailcontrols.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.displayName" is not set in unstructured objects
-[missing_field] crd=retailcontrols.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.parentRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=retailcontrols.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.rule.boostAction.boost" is not set in unstructured objects
-[missing_field] crd=retailcontrols.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.rule.boostAction.productsFilter" is not set in unstructured objects
-[missing_field] crd=retailcontrols.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.rule.condition.activeTimeRange[].endTime" is not set in unstructured objects
-[missing_field] crd=retailcontrols.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.rule.condition.activeTimeRange[].startTime" is not set in unstructured objects
 [missing_field] crd=retailcontrols.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.rule.condition.pageCategories[]" is not set in unstructured objects
-[missing_field] crd=retailcontrols.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.rule.condition.queryTerms[].fullMatch" is not set in unstructured objects
-[missing_field] crd=retailcontrols.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.rule.condition.queryTerms[].value" is not set in unstructured objects
 [missing_field] crd=retailcontrols.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.rule.doNotAssociateAction.doNotAssociateTerms[]" is not set in unstructured objects
 [missing_field] crd=retailcontrols.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.rule.doNotAssociateAction.queryTerms[]" is not set in unstructured objects
 [missing_field] crd=retailcontrols.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.rule.doNotAssociateAction.terms[]" is not set in unstructured objects
@@ -8653,9 +8645,6 @@
 [missing_field] crd=retailcontrols.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.rule.replacementAction.queryTerms[]" is not set in unstructured objects
 [missing_field] crd=retailcontrols.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.rule.replacementAction.replacementTerm" is not set in unstructured objects
 [missing_field] crd=retailcontrols.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.rule.replacementAction.term" is not set in unstructured objects
-[missing_field] crd=retailcontrols.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.rule.twowaySynonymsAction.synonyms[]" is not set in unstructured objects
-[missing_field] crd=retailcontrols.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.searchSolutionUseCase[]" is not set in unstructured objects
-[missing_field] crd=retailcontrols.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.solutionTypes[]" is not set in unstructured objects
 [missing_field] crd=retailmodels.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.displayName" is not set in unstructured objects
 [missing_field] crd=retailmodels.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.filteringOption" is not set in unstructured objects
 [missing_field] crd=retailmodels.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects

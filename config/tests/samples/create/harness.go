@@ -1787,6 +1787,7 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 			case schema.GroupKind{Group: "retail.cnrm.cloud.google.com", Kind: "RetailCatalog"}:
 			case schema.GroupKind{Group: "retail.cnrm.cloud.google.com", Kind: "RetailAttributesConfig"}:
 			case schema.GroupKind{Group: "retail.cnrm.cloud.google.com", Kind: "RetailCompletionConfig"}:
+			case schema.GroupKind{Group: "retail.cnrm.cloud.google.com", Kind: "RetailControl"}:
 
 			default:
 				t.Skipf("gk %v not suppported by mock gcp %v; skipping", gvk.GroupKind(), testKey)

@@ -41,4 +41,18 @@
   - Kept `spec.resourceID` as `Control` is client-named via `CreateControlRequest.control_id`.
   - Resolved `unsupported-field-type` for `.spec.rule.pinAction.pinMap` (`map<int64, string>`) as deferred pending generator support.
   - One-shot regenerated controller and round-trip fuzzer via `generate-controller` and `generate-fuzzer`.
+- Greenfield Step 2 direct controller, fuzzer, and E2E fixtures implemented:
+  - Ensured `common.NormalizeGreenfieldReferences` is called before resolving identity in `AdapterForObject`.
+  - Created minimal fixture testing `twowaySynonymsAction` with empty condition (`condition: {}`), verifying in-place update of synonyms and displayName.
+  - Created maximal fixture testing `boostAction` with `queryTerms`, `activeTimeRange`, and `searchSolutionUseCase`, verifying in-place update with updateMask.
+  - Verified and recorded both fixtures against real GCP with all 7 automated HTTP lifecycle validation checks passing.
+  - Updated `alpha-missingfields.txt` exception list.
+- Greenfield Step 3 MockGCP and Alignment implemented:
+  - Added `mockretail/control.go` implementing `ControlServiceServer` with `CreateControl`, `GetControl`, `UpdateControl`, `DeleteControl`, and `ListControls`.
+  - Registered `ControlServiceServer` and `pbhttp.RegisterControlServiceHandler` in `mockretail/service.go`.
+  - Added `RetailControl` to `config/tests/samples/create/harness.go` mock-supported GroupKinds.
+  - Included `retailcontrol` in `defaultMerchantCenterProductIDField` in `mockretail/catalog.go` to match `dependencies.yaml` default catalog response (`offerId`).
+  - Added defaulting for `SolutionTypes` (`SOLUTION_TYPE_SEARCH`) and `SearchSolutionUseCase` (`SEARCH_SOLUTION_USE_CASE_SEARCH`) matching real GCP behavior.
+  - Verified mock log alignment against real GCP with `_http_mock.log` matching `_http.log` cleanly across both minimal and maximal fixtures.
+
 

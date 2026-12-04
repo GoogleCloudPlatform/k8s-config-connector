@@ -1,0 +1,355 @@
+# Phase: CREATE
+GET https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "catalogs": [
+    {
+      "displayName": "Product Catalog",
+      "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog",
+      "productLevelConfig": {
+        "ingestionProductType": "primary",
+        "merchantCenterProductIdField": "offerId"
+      }
+    }
+  ]
+}
+
+---
+
+GET https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/controls/retailcontrol-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog%2Fcontrols%2Fretailcontrol-maximal-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "control 'projects/${projectNumber}/locations/global/catalogs/default_catalog/controls/retailcontrol-maximal-${uniqueId}' not found for catalog projects/${projectNumber}/locations/global/catalogs/default_catalog and project ${projectNumber}.",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/controls?%24alt=json%3Benum-encoding%3Dint&controlId=retailcontrol-maximal-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog
+
+{
+  "displayName": "Maximal Control",
+  "rule": {
+    "boostAction": {
+      "boost": 0.5,
+      "productsFilter": "(id: ANY(\"product_1\", \"product_2\"))"
+    },
+    "condition": {
+      "activeTimeRange": [
+        {
+          "endTime": "2030-12-31T23:59:59Z",
+          "startTime": "2027-01-01T00:00:00Z"
+        }
+      ],
+      "queryTerms": [
+        {
+          "fullMatch": true,
+          "value": "running shoes"
+        }
+      ]
+    }
+  },
+  "searchSolutionUseCase": [
+    1
+  ],
+  "solutionTypes": [
+    2
+  ]
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "Maximal Control",
+  "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog/controls/retailcontrol-maximal-${uniqueId}",
+  "rule": {
+    "boostAction": {
+      "boost": 0.5,
+      "productsFilter": "(id: ANY(\"product_1\", \"product_2\"))"
+    },
+    "condition": {
+      "activeTimeRange": [
+        {
+          "endTime": "2030-12-31T23:59:59Z",
+          "startTime": "2027-01-01T00:00:00Z"
+        }
+      ],
+      "queryTerms": [
+        {
+          "fullMatch": true,
+          "value": "running shoes"
+        }
+      ]
+    }
+  },
+  "searchSolutionUseCase": [
+    1
+  ],
+  "solutionTypes": [
+    2
+  ]
+}
+
+---
+
+# Phase: UPDATE
+GET https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/controls/retailcontrol-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog%2Fcontrols%2Fretailcontrol-maximal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "Maximal Control",
+  "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog/controls/retailcontrol-maximal-${uniqueId}",
+  "rule": {
+    "boostAction": {
+      "boost": 0.5,
+      "productsFilter": "(id: ANY(\"product_1\", \"product_2\"))"
+    },
+    "condition": {
+      "activeTimeRange": [
+        {
+          "endTime": "2030-12-31T23:59:59Z",
+          "startTime": "2027-01-01T00:00:00Z"
+        }
+      ],
+      "queryTerms": [
+        {
+          "fullMatch": true,
+          "value": "running shoes"
+        }
+      ]
+    }
+  },
+  "searchSolutionUseCase": [
+    1
+  ],
+  "solutionTypes": [
+    2
+  ]
+}
+
+---
+
+PATCH https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/controls/retailcontrol-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=displayName%2Crule
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: control.name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog%2Fcontrols%2Fretailcontrol-maximal-${uniqueId}
+
+{
+  "displayName": "Updated Maximal Control",
+  "name": "projects/${projectId}/locations/global/catalogs/default_catalog/controls/retailcontrol-maximal-${uniqueId}",
+  "rule": {
+    "boostAction": {
+      "boost": 0.8,
+      "productsFilter": "(id: ANY(\"product_1\", \"product_3\"))"
+    },
+    "condition": {
+      "activeTimeRange": [
+        {
+          "endTime": "2030-12-31T23:59:59Z",
+          "startTime": "2027-02-01T00:00:00Z"
+        }
+      ],
+      "queryTerms": [
+        {
+          "fullMatch": true,
+          "value": "athletic shoes"
+        }
+      ]
+    }
+  },
+  "searchSolutionUseCase": [
+    1
+  ],
+  "solutionTypes": [
+    2
+  ]
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "Updated Maximal Control",
+  "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog/controls/retailcontrol-maximal-${uniqueId}",
+  "rule": {
+    "boostAction": {
+      "boost": 0.8,
+      "productsFilter": "(id: ANY(\"product_1\", \"product_3\"))"
+    },
+    "condition": {
+      "activeTimeRange": [
+        {
+          "endTime": "2030-12-31T23:59:59Z",
+          "startTime": "2027-02-01T00:00:00Z"
+        }
+      ],
+      "queryTerms": [
+        {
+          "fullMatch": true,
+          "value": "athletic shoes"
+        }
+      ]
+    }
+  },
+  "searchSolutionUseCase": [
+    1
+  ],
+  "solutionTypes": [
+    2
+  ]
+}
+
+---
+
+# Phase: DELETE
+GET https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/controls/retailcontrol-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog%2Fcontrols%2Fretailcontrol-maximal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "Updated Maximal Control",
+  "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog/controls/retailcontrol-maximal-${uniqueId}",
+  "rule": {
+    "boostAction": {
+      "boost": 0.8,
+      "productsFilter": "(id: ANY(\"product_1\", \"product_3\"))"
+    },
+    "condition": {
+      "activeTimeRange": [
+        {
+          "endTime": "2030-12-31T23:59:59Z",
+          "startTime": "2027-02-01T00:00:00Z"
+        }
+      ],
+      "queryTerms": [
+        {
+          "fullMatch": true,
+          "value": "athletic shoes"
+        }
+      ]
+    }
+  },
+  "searchSolutionUseCase": [
+    1
+  ],
+  "solutionTypes": [
+    2
+  ]
+}
+
+---
+
+DELETE https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/controls/retailcontrol-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog%2Fcontrols%2Fretailcontrol-maximal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}
+
+---
+
+GET https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "catalogs": [
+    {
+      "displayName": "Product Catalog",
+      "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog",
+      "productLevelConfig": {
+        "ingestionProductType": "primary",
+        "merchantCenterProductIdField": "offerId"
+      }
+    }
+  ]
+}
