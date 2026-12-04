@@ -636,18 +636,18 @@ func RetailServingConfigSpec_FromProto(mapCtx *direct.MapContext, in *pb.Serving
 	out := &krm.RetailServingConfigSpec{}
 	// MISSING: Name
 	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
-	out.ModelID = direct.LazyPtr(in.GetModelId())
+	// MISSING: ModelID
 	out.PriceRerankingLevel = direct.LazyPtr(in.GetPriceRerankingLevel())
-	out.FacetControlIDs = in.FacetControlIds
+	// MISSING: FacetControlIds
 	out.DynamicFacetSpec = SearchRequest_DynamicFacetSpec_FromProto(mapCtx, in.GetDynamicFacetSpec())
-	out.BoostControlIDs = in.BoostControlIds
-	out.FilterControlIDs = in.FilterControlIds
-	out.RedirectControlIDs = in.RedirectControlIds
-	out.TwowaySynonymsControlIDs = in.TwowaySynonymsControlIds
-	out.OnewaySynonymsControlIDs = in.OnewaySynonymsControlIds
-	out.DoNotAssociateControlIDs = in.DoNotAssociateControlIds
-	out.ReplacementControlIDs = in.ReplacementControlIds
-	out.IgnoreControlIDs = in.IgnoreControlIds
+	// MISSING: BoostControlIds
+	// MISSING: FilterControlIds
+	// MISSING: RedirectControlIds
+	// MISSING: TwowaySynonymsControlIds
+	// MISSING: OnewaySynonymsControlIds
+	// MISSING: DoNotAssociateControlIds
+	// MISSING: ReplacementControlIds
+	// MISSING: IgnoreControlIds
 	out.DiversityLevel = direct.LazyPtr(in.GetDiversityLevel())
 	out.DiversityType = direct.Enum_FromProto(mapCtx, in.GetDiversityType())
 	out.EnableCategoryFilterLevel = direct.LazyPtr(in.GetEnableCategoryFilterLevel())
@@ -663,18 +663,18 @@ func RetailServingConfigSpec_ToProto(mapCtx *direct.MapContext, in *krm.RetailSe
 	out := &pb.ServingConfig{}
 	// MISSING: Name
 	out.DisplayName = direct.ValueOf(in.DisplayName)
-	out.ModelId = direct.ValueOf(in.ModelID)
+	// MISSING: ModelID
 	out.PriceRerankingLevel = direct.ValueOf(in.PriceRerankingLevel)
-	out.FacetControlIds = in.FacetControlIDs
+	// MISSING: FacetControlIds
 	out.DynamicFacetSpec = SearchRequest_DynamicFacetSpec_ToProto(mapCtx, in.DynamicFacetSpec)
-	out.BoostControlIds = in.BoostControlIDs
-	out.FilterControlIds = in.FilterControlIDs
-	out.RedirectControlIds = in.RedirectControlIDs
-	out.TwowaySynonymsControlIds = in.TwowaySynonymsControlIDs
-	out.OnewaySynonymsControlIds = in.OnewaySynonymsControlIDs
-	out.DoNotAssociateControlIds = in.DoNotAssociateControlIDs
-	out.ReplacementControlIds = in.ReplacementControlIDs
-	out.IgnoreControlIds = in.IgnoreControlIDs
+	// MISSING: BoostControlIds
+	// MISSING: FilterControlIds
+	// MISSING: RedirectControlIds
+	// MISSING: TwowaySynonymsControlIds
+	// MISSING: OnewaySynonymsControlIds
+	// MISSING: DoNotAssociateControlIds
+	// MISSING: ReplacementControlIds
+	// MISSING: IgnoreControlIds
 	out.DiversityLevel = direct.ValueOf(in.DiversityLevel)
 	out.DiversityType = direct.Enum_ToProto[pb.ServingConfig_DiversityType](mapCtx, in.DiversityType)
 	out.EnableCategoryFilterLevel = direct.ValueOf(in.EnableCategoryFilterLevel)

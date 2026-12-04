@@ -56,3 +56,12 @@
   - Verified mock log alignment against real GCP with `_http_mock.log` matching `_http.log` cleanly across both minimal and maximal fixtures.
 
 
+## RetailServingConfig
+- Resource URL pattern: `projects/{project}/locations/{location}/catalogs/{catalog}/servingConfigs/{serving_config}`.
+- Parent is `RetailCatalog` (`projects/{project}/locations/{location}/catalogs/{catalog}`).
+- Greenfield Step 1b triaged `judgement_queue.yaml` entries:
+  - Modelled parent hierarchy as `spec.parentRef *RetailCatalogRef` with immutability rule, removing `spec.projectRef` and `spec.location`.
+  - Retained `spec.resourceID` for client-specified serving config ID (`serving_config_id` in `CreateServingConfigRequest`).
+  - Modeled `model_id` and all 9 `*_control_ids` fields as typed references: `spec.modelRef *RetailModelRef` and `spec.*ControlRefs []RetailControlRef` (`facetControlRefs`, `boostControlRefs`, `filterControlRefs`, `redirectControlRefs`, `twowaySynonymsControlRefs`, `onewaySynonymsControlRefs`, `doNotAssociateControlRefs`, `replacementControlRefs`, `ignoreControlRefs`). In Step 2 controller/mapper, extract the short `Model` or `Control` ID segment if the Retail API expects bare IDs.
+  - Verified no output-only fields in proto; `ObservedState` is commented out.
+  - Regenerated direct controller and fuzzer in lockstep using `controllerbuilder`.

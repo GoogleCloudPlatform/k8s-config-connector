@@ -20,7 +20,6 @@
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -31,11 +30,10 @@ var RetailServingConfigGVK = GroupVersion.WithKind("RetailServingConfig")
 // +kcc:spec:proto=google.cloud.retail.v2.ServingConfig
 // +kcc:required-from-proto
 type RetailServingConfigSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
+	// The RetailCatalog this RetailServingConfig is created under.
+	// +required
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="parentRef is immutable"
+	ParentRef *RetailCatalogRef `json:"parentRef"`
 
 	// The RetailServingConfig name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
@@ -58,7 +56,7 @@ type RetailServingConfigSpec struct {
 	//  [solution_types][google.cloud.retail.v2.ServingConfig.solution_types] is
 	//  [SOLUTION_TYPE_RECOMMENDATION][google.cloud.retail.v2.SolutionType.SOLUTION_TYPE_RECOMMENDATION].
 	// +kcc:proto:field=google.cloud.retail.v2.ServingConfig.model_id
-	ModelID *string `json:"modelID,omitempty"`
+	ModelRef *RetailModelRef `json:"modelRef,omitempty"`
 
 	// How much price ranking we want in serving results.
 	//  Price reranking causes product items with a similar
@@ -93,7 +91,7 @@ type RetailServingConfigSpec struct {
 	//  [solution_types][google.cloud.retail.v2.ServingConfig.solution_types] is
 	//  [SOLUTION_TYPE_SEARCH][google.cloud.retail.v2.SolutionType.SOLUTION_TYPE_SEARCH].
 	// +kcc:proto:field=google.cloud.retail.v2.ServingConfig.facet_control_ids
-	FacetControlIDs []string `json:"facetControlIDs,omitempty"`
+	FacetControlRefs []RetailControlRef `json:"facetControlRefs,omitempty"`
 
 	// The specification for dynamically generated facets. Notice that only
 	//  textual facets can be dynamically generated.
@@ -121,7 +119,7 @@ type RetailServingConfigSpec struct {
 	//  [solution_types][google.cloud.retail.v2.ServingConfig.solution_types] is
 	//  [SOLUTION_TYPE_SEARCH][google.cloud.retail.v2.SolutionType.SOLUTION_TYPE_SEARCH].
 	// +kcc:proto:field=google.cloud.retail.v2.ServingConfig.boost_control_ids
-	BoostControlIDs []string `json:"boostControlIDs,omitempty"`
+	BoostControlRefs []RetailControlRef `json:"boostControlRefs,omitempty"`
 
 	// Condition filter specifications. If a product matches multiple conditions
 	//  in the specifications, filters from these specifications are all
@@ -132,7 +130,7 @@ type RetailServingConfigSpec struct {
 	//  [solution_types][google.cloud.retail.v2.ServingConfig.solution_types] is
 	//  [SOLUTION_TYPE_SEARCH][google.cloud.retail.v2.SolutionType.SOLUTION_TYPE_SEARCH].
 	// +kcc:proto:field=google.cloud.retail.v2.ServingConfig.filter_control_ids
-	FilterControlIDs []string `json:"filterControlIDs,omitempty"`
+	FilterControlRefs []RetailControlRef `json:"filterControlRefs,omitempty"`
 
 	// Condition redirect specifications. Only the first triggered redirect action
 	//  is applied, even if multiple apply. Maximum number of specifications is
@@ -142,7 +140,7 @@ type RetailServingConfigSpec struct {
 	//  [solution_types][google.cloud.retail.v2.ServingConfig.solution_types] is
 	//  [SOLUTION_TYPE_SEARCH][google.cloud.retail.v2.SolutionType.SOLUTION_TYPE_SEARCH].
 	// +kcc:proto:field=google.cloud.retail.v2.ServingConfig.redirect_control_ids
-	RedirectControlIDs []string `json:"redirectControlIDs,omitempty"`
+	RedirectControlRefs []RetailControlRef `json:"redirectControlRefs,omitempty"`
 
 	// Condition synonyms specifications. If multiple syonyms conditions match,
 	//  all matching synonyms control in the list will execute. Order of controls
@@ -153,7 +151,7 @@ type RetailServingConfigSpec struct {
 	//  [solution_types][google.cloud.retail.v2.ServingConfig.solution_types] is
 	//  [SOLUTION_TYPE_SEARCH][google.cloud.retail.v2.SolutionType.SOLUTION_TYPE_SEARCH].
 	// +kcc:proto:field=google.cloud.retail.v2.ServingConfig.twoway_synonyms_control_ids
-	TwowaySynonymsControlIDs []string `json:"twowaySynonymsControlIDs,omitempty"`
+	TwowaySynonymsControlRefs []RetailControlRef `json:"twowaySynonymsControlRefs,omitempty"`
 
 	// Condition oneway synonyms specifications. If multiple oneway synonyms
 	//  conditions match, all matching oneway synonyms controls in the list will
@@ -164,7 +162,7 @@ type RetailServingConfigSpec struct {
 	//  [solution_types][google.cloud.retail.v2.ServingConfig.solution_types] is
 	//  [SOLUTION_TYPE_SEARCH][google.cloud.retail.v2.SolutionType.SOLUTION_TYPE_SEARCH].
 	// +kcc:proto:field=google.cloud.retail.v2.ServingConfig.oneway_synonyms_control_ids
-	OnewaySynonymsControlIDs []string `json:"onewaySynonymsControlIDs,omitempty"`
+	OnewaySynonymsControlRefs []RetailControlRef `json:"onewaySynonymsControlRefs,omitempty"`
 
 	// Condition do not associate specifications. If multiple do not associate
 	//  conditions match, all matching do not associate controls in the list will
@@ -176,7 +174,7 @@ type RetailServingConfigSpec struct {
 	//  [solution_types][google.cloud.retail.v2.ServingConfig.solution_types] is
 	//  [SOLUTION_TYPE_SEARCH][google.cloud.retail.v2.SolutionType.SOLUTION_TYPE_SEARCH].
 	// +kcc:proto:field=google.cloud.retail.v2.ServingConfig.do_not_associate_control_ids
-	DoNotAssociateControlIDs []string `json:"doNotAssociateControlIDs,omitempty"`
+	DoNotAssociateControlRefs []RetailControlRef `json:"doNotAssociateControlRefs,omitempty"`
 
 	// Condition replacement specifications.
 	//  - Applied according to the order in the list.
@@ -187,7 +185,7 @@ type RetailServingConfigSpec struct {
 	//  [solution_types][google.cloud.retail.v2.ServingConfig.solution_types] is
 	//  [SOLUTION_TYPE_SEARCH][google.cloud.retail.v2.SolutionType.SOLUTION_TYPE_SEARCH].
 	// +kcc:proto:field=google.cloud.retail.v2.ServingConfig.replacement_control_ids
-	ReplacementControlIDs []string `json:"replacementControlIDs,omitempty"`
+	ReplacementControlRefs []RetailControlRef `json:"replacementControlRefs,omitempty"`
 
 	// Condition ignore specifications. If multiple ignore
 	//  conditions match, all matching ignore controls in the list will
@@ -199,7 +197,7 @@ type RetailServingConfigSpec struct {
 	//  [solution_types][google.cloud.retail.v2.ServingConfig.solution_types] is
 	//  [SOLUTION_TYPE_SEARCH][google.cloud.retail.v2.SolutionType.SOLUTION_TYPE_SEARCH].
 	// +kcc:proto:field=google.cloud.retail.v2.ServingConfig.ignore_control_ids
-	IgnoreControlIDs []string `json:"ignoreControlIDs,omitempty"`
+	IgnoreControlRefs []RetailControlRef `json:"ignoreControlRefs,omitempty"`
 
 	// How much diversity to use in recommendation model results e.g.
 	//  `medium-diversity` or `high-diversity`. Currently supported values:
