@@ -208,4 +208,17 @@
   5. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`.
 - **Impact**: Prepopulates initial direct KRM types, identity, reference, CRD, and open judgement queue items for DiscoveryEngineCollection, ready for Step 1b triage.
 
+### [2026-12-04] DiscoveryEngineDataConnector Greenfield Prepopulation
+- **Context**: Prepopulating direct KRM types, IdentityV2, and `judgement_queue.yaml` for DiscoveryEngineDataConnector (Issue #17187).
+- **Details**:
+  1. `DataConnector` in proto is backed by `google.cloud.discoveryengine.v1.DataConnector` with resource pattern `projects/{project}/locations/{location}/collections/{collection}/dataConnector`.
+  2. In proto service definitions (`DataConnectorService`), `DataConnector` has `SetUpDataConnector`, `GetDataConnector`, and `UpdateDataConnector` RPCs (singleton resource under a Collection).
+  3. Added `DiscoveryEngineDataConnector:DataConnector` to `generate-types` and `generate-identity` under `${NEW_PROTO_OUT}` in `apis/discoveryengine/generate.sh`. Added `,google.type` to `generate-mapper` to support `google.type.DateTime`.
+  4. Created minimal mapper overrides in `pkg/controller/direct/discoveryengine/discoveryenginedataconnector_mapper.go` for oneof struct mappings and helper functions (`HealthcareFhirConfig`, `DateTime`, `Status`) to resolve `mapper.generated.go` compilation errors.
+  5. Kept unreachable `HealthcareFhirConfig` commented out in `v1_types.generated.go` via a post-process step in `generate.sh` to avoid duplicate type declarations with the updated version in `types.generated.go`.
+  6. Added `DiscoveryEngineDataConnector` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  7. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`.
+- **Impact**: Prepopulates initial direct KRM types, identity, reference, CRD, and open judgement queue items for DiscoveryEngineDataConnector, ready for Step 1b triage.
+
+
 
