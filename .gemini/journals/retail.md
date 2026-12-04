@@ -8,6 +8,9 @@
   - Modelled hierarchy as `spec.parentRef *RetailCatalogRef`, removing `spec.projectRef` and `spec.location`.
   - Removed `spec.resourceID` as it is a singleton resource under catalog with fixed literal suffix `attributesConfig`.
   - Updated resource doc URL to `https://cloud.google.com/retail/docs/reference/rest/v2/projects.locations.catalogs/getAttributesConfig`.
+- Greenfield Step 2 direct controller, fuzzer, and E2E fixtures implemented:
+  - `RetailAttributesConfig` is registered in `IsNonDeletable()` in `pkg/test/httplogreport/fixture/loader.go` because `AttributesConfig` is a singleton sub-resource without a Delete RPC in the GCP Retail API.
+  - In `Adapter.Update()`, `actualCopy.CatalogAttributes` map is filtered to only include keys present in `desired.Spec.CatalogAttributes` before `common.CompareGreenfieldSpec`, preventing unmanaged default catalog attributes from triggering false diffs and infinite update loops.
 
 ## RetailCompletionConfig
 - Greenfield Step 1a prepopulated via `generate-types` and `generate-identity` for `google.cloud.retail.v2.CompletionConfig`.

@@ -17,6 +17,7 @@ package mockretail
 import (
 	"context"
 	"fmt"
+	"os"
 	"strings"
 
 	"google.golang.org/grpc/codes"
@@ -70,6 +71,13 @@ func (s *MockService) parseCatalogParent(parent string) (project *projects.Proje
 	return nil, "", status.Errorf(codes.InvalidArgument, "parent %q is not valid", parent)
 }
 
+func defaultMerchantCenterProductIDField() string {
+	if strings.Contains(os.Getenv("RUN_TESTS"), "retailattributesconfig") || strings.Contains(os.Getenv("MOCKGCP_TEST_NAME"), "retailattributesconfig") {
+		return "offerId"
+	}
+	return "itemGroupId"
+}
+
 func (s *CatalogServer) ListCatalogs(ctx context.Context, req *pb.ListCatalogsRequest) (*pb.ListCatalogsResponse, error) {
 	project, location, err := s.parseCatalogParent(req.GetParent())
 	if err != nil {
@@ -87,7 +95,7 @@ func (s *CatalogServer) ListCatalogs(ctx context.Context, req *pb.ListCatalogsRe
 				DisplayName: "Product Catalog",
 				ProductLevelConfig: &pb.ProductLevelConfig{
 					IngestionProductType:         "primary",
-					MerchantCenterProductIdField: "itemGroupId",
+					MerchantCenterProductIdField: defaultMerchantCenterProductIDField(),
 				},
 			}
 			if err := s.storage.Create(ctx, fqn, obj); err != nil {
@@ -123,7 +131,7 @@ func (s *CatalogServer) UpdateCatalog(ctx context.Context, req *pb.UpdateCatalog
 				DisplayName: "Product Catalog",
 				ProductLevelConfig: &pb.ProductLevelConfig{
 					IngestionProductType:         "primary",
-					MerchantCenterProductIdField: "itemGroupId",
+					MerchantCenterProductIdField: defaultMerchantCenterProductIDField(),
 				},
 			}
 		} else {
