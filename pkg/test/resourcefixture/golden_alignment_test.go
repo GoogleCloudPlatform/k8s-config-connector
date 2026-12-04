@@ -1534,11 +1534,6 @@ func filterDependencyEvents(events []httpEvent, depKinds map[string]string, prim
 }
 
 func isDependencyEvent(ev httpEvent, depKinds map[string]string, primaryKind string) bool {
-	// PATCH requests are never part of dependency creation/setup, so they are always kept
-	if ev.Method == "PATCH" {
-		return false
-	}
-
 	//  tested resource is a virtual resource (i.e. primaryKind == "RedisClusterEndpoint"), any HTTP traffic
 	//  containing /clusters/ (the parent RedisCluster) is not treated as dependency traffic and is kept in the comparison.
 	if primaryKind == "RedisClusterEndpoint" {
@@ -1592,6 +1587,9 @@ func isDependencyEvent(ev httpEvent, depKinds map[string]string, primaryKind str
 					}
 				}
 			}
+			if ev.Method == "GET" && kind == "RetailCatalog" && strings.HasSuffix(urlPath, "/catalogs") && strings.Contains(ev.ResponseBody, depName) {
+				return true
+			}
 			continue
 		}
 
@@ -1642,8 +1640,25 @@ func isDependencyEvent(ev httpEvent, depKinds map[string]string, primaryKind str
 			}
 		}
 
+		if isSingletonChildForKind(primaryKind, trimmedSuffix) {
+			continue
+		}
+
+		// PATCH requests are never part of dependency creation/setup, so they are always kept
+		if ev.Method == "PATCH" {
+			return false
+		}
+
 		// Any other single-segment suffix (e.g. /setLabels) is a custom subresource/action on the dependency itself, so filter it out
 		return true
+	}
+	return false
+}
+
+func isSingletonChildForKind(primaryKind, suffix string) bool {
+	switch primaryKind {
+	case "RetailCompletionConfig":
+		return suffix == "completionConfig"
 	}
 	return false
 }

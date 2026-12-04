@@ -21,6 +21,8 @@
   - Modelled hierarchy as `spec.parentRef *RetailCatalogRef`, removing `spec.projectRef` and `spec.location`.
   - Removed `spec.resourceID` as it is a singleton resource under catalog with fixed literal suffix `completionConfig`.
   - Updated resource doc URL to `https://cloud.google.com/retail/docs/reference/rest/v2/projects.locations.catalogs/getCompletionConfig`.
+- Accessing `CompletionConfig` requires enrolling the project in the Retail Search solution. This can be done via `POST https://retail.googleapis.com/v2alpha/projects/{project}:enrollSolution` with body `{"solution": "SOLUTION_TYPE_SEARCH"}`.
+- `RetailCompletionConfig` is registered in `IsNonDeletable()` in `pkg/test/httplogreport/fixture/loader.go` as it is a pre-existing singleton that cannot be deleted.
 
 ## RetailCatalog
 - Greenfield Step 1a prepopulated via `generate-types` and `generate-identity` for `google.cloud.retail.v2.Catalog`.
