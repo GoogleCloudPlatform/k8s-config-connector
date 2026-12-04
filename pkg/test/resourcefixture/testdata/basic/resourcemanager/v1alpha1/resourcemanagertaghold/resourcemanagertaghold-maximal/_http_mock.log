@@ -209,7 +209,7 @@ X-Xss-Protection: 0
     "createTime": "2024-04-01T12:34:56.123456Z",
     "helpLink": "https://cloud.google.com/resource-manager/docs/tags/tags-creating-and-managing",
     "holder": "//compute.googleapis.com/compute/projects/${projectId}/regions/us-central1/instanceGroupManagers/igm-${uniqueId}",
-    "name": "tagValues/${tagValueID}/tagHolds/d33e9c4a-abe6-4847-a568-6433eb67dfb6",
+    "name": "tagValues/${tagValueID}/tagHolds/${tagHoldID}",
     "origin": "origin-${uniqueId}"
   }
 }
@@ -237,7 +237,7 @@ X-Xss-Protection: 0
       "createTime": "2024-04-01T12:34:56.123456Z",
       "helpLink": "https://cloud.google.com/resource-manager/docs/tags/tags-creating-and-managing",
       "holder": "//compute.googleapis.com/compute/projects/${projectId}/regions/us-central1/instanceGroupManagers/igm-${uniqueId}",
-      "name": "tagValues/${tagValueID}/tagHolds/d33e9c4a-abe6-4847-a568-6433eb67dfb6",
+      "name": "tagValues/${tagValueID}/tagHolds/${tagHoldID}",
       "origin": "origin-${uniqueId}"
     }
   ]
@@ -245,10 +245,10 @@ X-Xss-Protection: 0
 
 ---
 
-DELETE https://cloudresourcemanager.googleapis.com/v3/tagValues/${tagValueID}/tagHolds/d33e9c4a-abe6-4847-a568-6433eb67dfb6?%24alt=json%3Benum-encoding%3Dint
+DELETE https://cloudresourcemanager.googleapis.com/v3/tagValues/${tagValueID}/tagHolds/${tagHoldID}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
-X-Goog-Request-Params: name=tagValues%2F${tagValueID}%2FtagHolds%2Fd33e9c4a-abe6-4847-a568-6433eb67dfb6
+X-Goog-Request-Params: name=tagValues%2F${tagValueID}%2FtagHolds%2F${tagHoldID}
 
 200 OK
 Content-Type: application/json; charset=UTF-8

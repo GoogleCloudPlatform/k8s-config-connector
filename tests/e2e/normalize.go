@@ -1247,6 +1247,8 @@ func findLinksInEvent(t *testing.T, replacement *Replacements, event *test.LogEn
 	}
 }
 
+var connectionUUIDRegex = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
+
 // findLinksInKRMObject looks for link paths and feeds the values into replacement.ExtractIDsFromLinks
 func findLinksInKRMObject(t *testing.T, replacement *Replacements, u *unstructured.Unstructured) {
 	linkPaths := sets.New(
@@ -1291,6 +1293,15 @@ func findLinksInKRMObject(t *testing.T, replacement *Replacements, u *unstructur
 				if len(parts) > 0 {
 					connectionID := parts[len(parts)-1]
 					replacement.PathIDs[connectionID] = "${connectionID}"
+				}
+			}
+			if u.GetKind() == "BigQueryConnectionConnection" {
+				parts := strings.Split(s, "/")
+				if len(parts) >= 6 && parts[len(parts)-2] == "connections" {
+					connectionID := parts[len(parts)-1]
+					if connectionUUIDRegex.MatchString(connectionID) {
+						replacement.PathIDs[connectionID] = "${connectionID}"
+					}
 				}
 			}
 			if u.GetKind() == "CCInsightsView" {
@@ -1558,6 +1569,26 @@ func NormalizeHTTPLog(t *testing.T, events test.LogEntries, services mockgcpregi
 		if event.Response.Body != "" {
 			for _, matches := range revisionIDRegexHttp.FindAllStringSubmatch(event.Response.Body, -1) {
 				normalizer.Replacements.PathIDs[matches[0]] = "runworkerpool-${uniqueId}-" + matches[2] + "-abc"
+			}
+		}
+	}
+
+	// Find BigQueryConnection connection IDs in URL or Body and add to PathIDs
+	connectionIDRegex := regexp.MustCompile(`/connections/([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})`)
+	for _, event := range events {
+		if !strings.Contains(event.Request.URL, "bigqueryconnection.googleapis.com") {
+			continue
+		}
+		if matches := connectionIDRegex.FindStringSubmatch(event.Request.URL); len(matches) > 1 {
+			normalizer.Replacements.PathIDs[matches[1]] = "${connectionID}"
+		}
+		if event.Response.Body != "" {
+			if matches := connectionIDRegex.FindAllStringSubmatch(event.Response.Body, -1); len(matches) > 0 {
+				for _, match := range matches {
+					if len(match) > 1 {
+						normalizer.Replacements.PathIDs[match[1]] = "${connectionID}"
+					}
+				}
 			}
 		}
 	}

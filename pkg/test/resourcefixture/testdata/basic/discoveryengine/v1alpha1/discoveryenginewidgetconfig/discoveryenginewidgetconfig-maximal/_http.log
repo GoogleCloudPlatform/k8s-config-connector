@@ -140,6 +140,7 @@ GET https://discoveryengine.googleapis.com/v1/projects/${projectId}/locations/gl
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcollections%2Fdefault_collection%2FdataStores%2Fdatastore-${uniqueId}%2FwidgetConfigs%2Fdefault_search_widget_config
+X-Goog-User-Project: ${projectId}
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -165,7 +166,8 @@ X-Xss-Protection: 0
       "name": "projects/${projectNumber}/locations/global/collections/default_collection"
     }
   ],
-  "configId": "c22e0a45-49bf-4d34-b335-b145cd0cd2f5",
+  "configId": "${configID}",
+  "createTime": "2024-04-01T12:34:56.123456Z",
   "dataStoreType": 2,
   "displayName": "default_search_widget_config",
   "enableQualityFeedback": true,
@@ -271,7 +273,8 @@ X-Xss-Protection: 0
       ]
     },
     "onedrivePickerEnabled": true
-  }
+  },
+  "updateTime": "2024-04-01T12:34:56.123456Z"
 }
 
 ---
@@ -280,6 +283,7 @@ PATCH https://discoveryengine.googleapis.com/v1/projects/${projectId}/locations/
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 X-Goog-Request-Params: widget_config.name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcollections%2Fdefault_collection%2FdataStores%2Fdatastore-${uniqueId}%2FwidgetConfigs%2Fdefault_search_widget_config
+X-Goog-User-Project: ${projectId}
 
 {
   "accessSettings": {
@@ -348,7 +352,8 @@ X-Xss-Protection: 0
       "example.com"
     ]
   },
-  "configId": "c22e0a45-49bf-4d34-b335-b145cd0cd2f5",
+  "configId": "${configID}",
+  "createTime": "2024-04-01T12:34:56.123456Z",
   "dataStoreType": 2,
   "displayName": "Widget Config Maximal",
   "enableQualityFeedback": true,
@@ -412,7 +417,8 @@ X-Xss-Protection: 0
       "resultCount": 5
     },
     "interactionType": 1
-  }
+  },
+  "updateTime": "2024-04-01T12:34:56.123456Z"
 }
 
 ---
@@ -422,6 +428,7 @@ GET https://discoveryengine.googleapis.com/v1/projects/${projectId}/locations/gl
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcollections%2Fdefault_collection%2FdataStores%2Fdatastore-${uniqueId}%2FwidgetConfigs%2Fdefault_search_widget_config
+X-Goog-User-Project: ${projectId}
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -452,7 +459,8 @@ X-Xss-Protection: 0
       "name": "projects/${projectNumber}/locations/global/collections/default_collection"
     }
   ],
-  "configId": "c22e0a45-49bf-4d34-b335-b145cd0cd2f5",
+  "configId": "${configID}",
+  "createTime": "2024-04-01T12:34:56.123456Z",
   "dataStoreType": 2,
   "displayName": "Widget Config Maximal",
   "enableQualityFeedback": true,
@@ -570,7 +578,8 @@ X-Xss-Protection: 0
       ]
     },
     "onedrivePickerEnabled": true
-  }
+  },
+  "updateTime": "2024-04-01T12:34:56.123456Z"
 }
 
 ---
@@ -579,6 +588,7 @@ PATCH https://discoveryengine.googleapis.com/v1/projects/${projectId}/locations/
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 X-Goog-Request-Params: widget_config.name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcollections%2Fdefault_collection%2FdataStores%2Fdatastore-${uniqueId}%2FwidgetConfigs%2Fdefault_search_widget_config
+X-Goog-User-Project: ${projectId}
 
 {
   "accessSettings": {
@@ -645,7 +655,8 @@ X-Xss-Protection: 0
       "updated.example.com"
     ]
   },
-  "configId": "c22e0a45-49bf-4d34-b335-b145cd0cd2f5",
+  "configId": "${configID}",
+  "createTime": "2024-04-01T12:34:56.123456Z",
   "dataStoreType": 2,
   "displayName": "Updated Widget Config Maximal",
   "enableQualityFeedback": true,
@@ -705,7 +716,8 @@ X-Xss-Protection: 0
       "resultCount": 3
     },
     "interactionType": 2
-  }
+  },
+  "updateTime": "2024-04-01T12:34:56.123456Z"
 }
 
 ---
@@ -715,6 +727,7 @@ GET https://discoveryengine.googleapis.com/v1/projects/${projectId}/locations/gl
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcollections%2Fdefault_collection%2FdataStores%2Fdatastore-${uniqueId}%2FwidgetConfigs%2Fdefault_search_widget_config
+X-Goog-User-Project: ${projectId}
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -746,7 +759,8 @@ X-Xss-Protection: 0
       "name": "projects/${projectNumber}/locations/global/collections/default_collection"
     }
   ],
-  "configId": "c22e0a45-49bf-4d34-b335-b145cd0cd2f5",
+  "configId": "${configID}",
+  "createTime": "2024-04-01T12:34:56.123456Z",
   "dataStoreType": 2,
   "displayName": "Updated Widget Config Maximal",
   "enableQualityFeedback": true,
@@ -860,7 +874,8 @@ X-Xss-Protection: 0
       ]
     },
     "onedrivePickerEnabled": true
-  }
+  },
+  "updateTime": "2024-04-01T12:34:56.123456Z"
 }
 
 ---
