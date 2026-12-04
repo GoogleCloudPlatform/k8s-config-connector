@@ -2228,6 +2228,18 @@ rules:
   - patch
   - delete
 - apiGroups:
+  - advisorynotifications.cnrm.cloud.google.com
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - watch
+  - create
+  - update
+  - patch
+  - delete
+- apiGroups:
   - agentidentity.cnrm.cloud.google.com
   resources:
   - '*'
@@ -4631,6 +4643,14 @@ metadata:
 rules:
 - apiGroups:
   - accesscontextmanager.cnrm.cloud.google.com
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - advisorynotifications.cnrm.cloud.google.com
   resources:
   - '*'
   verbs:

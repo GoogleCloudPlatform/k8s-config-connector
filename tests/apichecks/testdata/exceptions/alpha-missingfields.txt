@@ -6,6 +6,10 @@
 [missing_field] crd=accesscontextmanageraccesslevelconditions.accesscontextmanager.cnrm.cloud.google.com version=v1alpha1: field ".spec.devicePolicy.requireCorpOwned" is not set in unstructured objects
 [missing_field] crd=accesscontextmanageraccesslevelconditions.accesscontextmanager.cnrm.cloud.google.com version=v1alpha1: field ".spec.devicePolicy.requireScreenLock" is not set in unstructured objects
 [missing_field] crd=accesscontextmanageraccesslevelconditions.accesscontextmanager.cnrm.cloud.google.com version=v1alpha1: field ".spec.requiredAccessLevels[]" is not set in unstructured objects
+[missing_field] crd=advisorynotificationssettings.advisorynotifications.cnrm.cloud.google.com version=v1alpha1: field ".spec.etag" is not set in unstructured objects
+[missing_field] crd=advisorynotificationssettings.advisorynotifications.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
+[missing_field] crd=advisorynotificationssettings.advisorynotifications.cnrm.cloud.google.com version=v1alpha1: field ".spec.notificationSettings" is not set in unstructured objects
+[missing_field] crd=advisorynotificationssettings.advisorynotifications.cnrm.cloud.google.com version=v1alpha1: field ".spec.organizationRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=agentidentityauthproviders.agentidentity.cnrm.cloud.google.com version=v1alpha1: field ".spec.authProviderTypeParams.geAuthProvider" is not set in unstructured objects
 [missing_field] crd=agentregistryservices.agentregistry.cnrm.cloud.google.com version=v1alpha1: field ".spec.agentSpec.content" is not set in unstructured objects
 [missing_field] crd=agentregistryservices.agentregistry.cnrm.cloud.google.com version=v1alpha1: field ".spec.agentSpec.type" is not set in unstructured objects
