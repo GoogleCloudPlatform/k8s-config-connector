@@ -838,6 +838,18 @@ func normalizeRepresentation(obj interface{}) interface{} {
 			delete(v, "ciphertextCrc32c")
 		}
 
+		// CloudIDS Endpoint normalization between real GCP and mockgcp
+		if _, ok := v["endpointForwardingRule"]; ok {
+			delete(v, "description")
+			delete(v, "trafficLogs")
+			if slice, ok := v["threatExceptions"].([]interface{}); ok && len(slice) == 0 {
+				delete(v, "threatExceptions")
+			}
+			if v["state"] == nil || v["state"] == "READY" {
+				delete(v, "state")
+			}
+		}
+
 		// App Engine version dynamic internal CCFE minor version ID
 		if bs, ok := v["betaSettings"].(map[string]interface{}); ok {
 			delete(bs, "minor_version_id_ccfe")

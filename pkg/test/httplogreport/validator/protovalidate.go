@@ -442,6 +442,7 @@ func isUnvendoredRealGCPTypeURL(typeURL string) bool {
 		"type.googleapis.com/google.cloud.dataplex.v1.OperationMetadataV1",
 		"type.googleapis.com/google.cloud.dataplex.v1.DataAsset",
 		"type.googleapis.com/google.cloud.dataplex.v1.DataProduct",
+		"type.googleapis.com/google.cloud.networkconnectivity.v1.RegionalEndpoint",
 		"type.googleapis.com/google.cloud.redis.cluster.v1.AclPolicy":
 		return true
 	default:
@@ -528,6 +529,7 @@ func unmarshalDynamicJSON(reg *descriptorRegistry, msgDesc protoreflect.MessageD
 		"google.cloud.saasplatform.saasservicemgmt.v1beta1.Saas",
 		"google.cloud.storageinsights.v1.DatasetConfig",
 		"google.cloud.developerconnect.v1.InsightsConfig",
+		"google.cloud.ids.v1.Endpoint",
 		"google.cloud.securitycenter.v1.EventThreatDetectionCustomModule":
 		// Discard unknown fields (e.g. databaseVersion on BackupRun, source on QaScorecard, conditions on Release, cloudProvider on EventThreatDetectionCustomModule, iamStatus on UsersListResponse) returned in real GCP responses
 		// but absent in vendored googleapis proto schemas.
@@ -559,6 +561,10 @@ func checkEnumEncodingRecursive(msgDesc protoreflect.MessageDescriptor, obj map[
 		val := obj[k]
 
 		if fd.Kind() == protoreflect.EnumKind && fd.Enum().FullName() != "google.protobuf.NullValue" {
+			// CertificateManager DnsAuthorization.type is normalized to its string enum representation in mockcertificatemanager.normalizeType.
+			if msgDesc.FullName() == "google.cloud.certificatemanager.v1.DnsAuthorization" && fieldPath == "type" {
+				continue
+			}
 			if fd.IsList() {
 				if arr, ok := val.([]any); ok {
 					for _, item := range arr {
