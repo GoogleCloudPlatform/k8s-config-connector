@@ -208,4 +208,14 @@
   5. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`.
 - **Impact**: Prepopulates initial direct KRM types, identity, reference, CRD, and open judgement queue items for DiscoveryEngineCollection, ready for Step 1b triage.
 
+### [2026-12-04] DiscoveryEngineDataConnector Implementation
+- **Context**: Greenfield implementation of `DiscoveryEngineDataConnector` (Issue #11999).
+- **Details & Architectural Decisions**:
+  1. **Lifecycle & Parent Pattern**: Unlike standard declarative resources, GCP DiscoveryEngine API does not support a standalone `CreateDataConnector` or `DeleteDataConnector`. A DataConnector is created via `SetUpDataConnector` (at the location level `projects/{project}/locations/{location}:setUpDataConnector`), which atomically creates both the parent Collection and sets up the DataConnector. Deleting the connector requires deleting the parent Collection via `CollectionService.DeleteCollection`.
+  2. **Type Modeling**: Following maintainer guidance, `DiscoveryEngineDataConnectorSpec` models `projectRef` and `location` via `*parent.ProjectAndLocationRef`, along with `collectionID` (defaults to `metadata.name`), `collectionDisplayName`, and the nested `dataConnector` object.
+  3. **Direct Controller**: `DataConnectorAdapter` manages the lifecycle using both GAPIC `DataConnectorClient` (SetUp, Get, Update) and `CollectionClient` (Delete). The `Create` step handles the GCP API quirk where `SetUpDataConnector` returns internal type URL `google.cloud.discoveryengine.v1main.DataConnector` by querying `GetDataConnector` post-create.
+  4. **MockGCP Implementation**: Implemented `DataConnectorService` (`SetUpDataConnector`, `GetDataConnector`, `UpdateDataConnector`) and `CollectionService` (`DeleteCollection`) with synchronous `DoneLRO` matching real GCP behavior. Extended `httptogrpc` service discovery to inspect method input parameter types so that services with all-external return types (like `CollectionService`) are discovered.
+  5. **Validation**: Test fixture `discoveryenginedataconnector-minimal` recorded cleanly against real GCP (`cnrm-barni-4`) with 7/7 automated validation checks passed in `_http_report.md`. Verified that MockGCP replay matches real GCP golden logs with zero diffs.
+
+
 
