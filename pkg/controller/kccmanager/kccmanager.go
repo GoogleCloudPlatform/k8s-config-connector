@@ -118,6 +118,18 @@ type Config struct {
 	// If empty, the manager is cluster-scoped.
 	ScopedNamespace string
 
+	// SuppressExitOnLeadershipLoss makes Start return when the manager loses the multi-cluster
+	// lease or is stopped, instead of exiting the process. It is for tests that run several
+	// managers in one process. Production must leave it false: exiting is how a manager that
+	// lost the lease is known to have stopped writing to GCP.
+	SuppressExitOnLeadershipLoss bool
+
+	// OnFatal, if set, is called instead of klog.Fatalf when the manager cannot go on, for
+	// example when it starts leading and the MultiClusterLease names another holder. It must
+	// not return to its caller normally: it should end the goroutine (runtime.Goexit) or the
+	// process. It is for tests that run several managers in one process.
+	OnFatal func(format string, args ...interface{})
+
 	// used for smoke testing only; options not meant to be used in production.
 	testConfig
 }
@@ -390,7 +402,8 @@ func New(ctx context.Context, restConfig *rest.Config, cfg Config) (manager.Mana
 	var mclConfig *operatorv1beta1.MultiClusterLeaseSpec
 	var exitOnLeadershipLoss bool
 	if cfg.MultiClusterLease {
-		leConfig, mclConfig, exitOnLeadershipLoss, err = setUpMultiClusterLease(ctx, restConfig, opts.Scheme, cfg.multiClusterLeaseConfig, !cfg.suppressExitOnLeadershipLoss)
+		suppressExit := cfg.suppressExitOnLeadershipLoss || cfg.SuppressExitOnLeadershipLoss
+		leConfig, mclConfig, exitOnLeadershipLoss, err = setUpMultiClusterLease(ctx, restConfig, opts.Scheme, cfg.multiClusterLeaseConfig, !suppressExit)
 		if err != nil {
 			return nil, fmt.Errorf("error setting up multi-cluster leader election: %w", err)
 		}
@@ -557,6 +570,7 @@ func New(ctx context.Context, restConfig *rest.Config, cfg Config) (manager.Mana
 			mclConfig:            mclConfig,
 			exitOnLeadershipLoss: exitOnLeadershipLoss,
 			syncerInteg:          syncerInteg,
+			onFatal:              cfg.OnFatal,
 		}
 		if syncerInteg != nil {
 			leMgr.follower = newLeaderFollower(syncerInteg, mgr.GetEventRecorderFor(leaderFollowerEventSource))
