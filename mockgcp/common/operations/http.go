@@ -70,7 +70,7 @@ func (s *Operations) RegisterOperationsPath(path string) func(ctx context.Contex
 				}
 			}
 
-			b, err := httpmux.MarshalAsJSON(op)
+			b, err := httpmux.MarshalAsJSONReq(r, op)
 			if err != nil {
 				klog.Warningf("error converting to proto %T: %v", err, err)
 				w.WriteHeader(http.StatusInternalServerError)

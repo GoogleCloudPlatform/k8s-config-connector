@@ -1,0 +1,299 @@
+# Phase: CREATE
+GET https://networkservices.googleapis.com/v1/projects/${projectId}/locations/us-central1/agentGateways/networkservicesagentgateway-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FagentGateways%2Fnetworkservicesagentgateway-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+
+{
+  "error": {
+    "code": 404,
+    "message": "Resource 'projects/${projectId}/locations/us-central1/agentGateways/networkservicesagentgateway-${uniqueId}' was not found",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://networkservices.googleapis.com/v1/projects/${projectId}/locations/us-central1/agentGateways?%24alt=json%3Benum-encoding%3Dint&agentGatewayId=networkservicesagentgateway-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-central1
+
+{
+  "description": "Initial maximal agent gateway",
+  "googleManaged": {
+    "governedAccessPath": 1
+  },
+  "labels": {
+    "label-one": "value-one"
+  }
+}
+
+200 OK
+Content-Type: application/json
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.networkservices.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-central1/agentGateways/networkservicesagentgateway-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
+}
+
+---
+
+GET https://networkservices.googleapis.com/v1/projects/${projectId}/locations/us-central1/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.networkservices.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-central1/agentGateways/networkservicesagentgateway-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.networkservices.v1.AgentGateway",
+    "agentGatewayCard": {
+      "mtlsEndpoint": "projects/b7ff43a2c47dbc2efp-tp/regions/us-central1/serviceAttachments/unitkind1-swp-mtls-psc-sa",
+      "rootCertificates": [
+        "-----BEGIN CERTIFICATE-----\nMIIDwzCCAqugAwIBAgITOPuJNql/ecfN7SOwIgerLUiXEjANBgkqhkiG9w0BAQsF\nADBfMSUwIwYDVQQKExxHb29nbGUgQ2xvdWQgTWFuYWdlZCBTZXJ2aWNlMTYwNAYD\nVQQDEy1BZ2VudCBHYXRld2F5IFRMUyBJbnNwZWN0aW9uIENBICh1cy1jZW50cmFs\nMSkwHhcNMjYxMTI5MTE1MTEwWhcNMzYxMTI2MTE1MTA5WjBfMSUwIwYDVQQKExxH\nb29nbGUgQ2xvdWQgTWFuYWdlZCBTZXJ2aWNlMTYwNAYDVQQDEy1BZ2VudCBHYXRl\nd2F5IFRMUyBJbnNwZWN0aW9uIENBICh1cy1jZW50cmFsMSkwggEiMA0GCSqGSIb3\nDQEBAQUAA4IBDwAwggEKAoIBAQDAaoJqVONccDxE+tRAlLPF79LiUGlESHx08+tq\n0JujjnD6zHfILgBV8JMAF32yicq3Twf7/kihk5Ycw4n9uwKYS440BZ1HiGMWg6sK\nsnT5Dvzad2MInCwmCJxgYdK2n9fgFvS/LuaYiP929WLTTM9ufulSnRhHbwE4q5Ao\nCwrqEEQwRFUT1kq//a/0+g7gcFb/aa0k3NywXcIGE2l6GO0NB5AdKnTvQxUEGnax\nfpCHIQ+EvviCjtwo/72o+cpChOuWZJ03Q863HDaL7HGxV/UpLZM2iRF5ZLUoNl7Q\nuARQXmxZRhLZL3KWcglaJCszAxkhEkdFmHUpl/5pYYiMrpolAgMBAAGjeDB2MA4G\nA1UdDwEB/wQEAwIBJjATBgNVHSUEDDAKBggrBgEFBQcDATAPBgNVHRMBAf8EBTAD\nAQH/MB0GA1UdDgQWBBTJeSGP8gMNYFfWgbLecA+Y/8idDzAfBgNVHSMEGDAWgBTJ\neSGP8gMNYFfWgbLecA+Y/8idDzANBgkqhkiG9w0BAQsFAAOCAQEAbH4ONDJvoy8g\nhU7a9OpD5yVCx93eS3G8euTTbYopS5bUK7VUCQbEBlVXHKJ7DFWtWkfcj+JFY6FJ\nC5JQSCrUIqrnRB8tnnT0UqZbh8rVJRQVZnt09qY6gd3tj/X8w5jRKtusuz4ki1D6\niqzbo48tYIPX323p8TI6VJ+w0wIYKkcEeZ+0A00vBwyKS1HHkKyN6+UW1KIJ7sfG\nEbUChzXbP3lJvVofT2PzgfpbNINmWIKgIbR948rttaaZRcA21cGiOdNO8yxcNh8E\nqA304XWUoCo/0IqeEsCDoV7ntViUJjvURy0UaqB94q01a4HN/4GQwK4O4U/qw7mq\nSgzMrwFhhw==\n-----END CERTIFICATE-----\n"
+      ],
+      "serviceExtensionsServiceAccount": "service-136301643790@gcp-sa-dep.iam.gserviceaccount.com"
+    },
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "description": "Initial maximal agent gateway",
+    "etag": "abcdef0123A=",
+    "googleManaged": {
+      "governedAccessPath": "AGENT_TO_ANYWHERE"
+    },
+    "labels": {
+      "label-one": "value-one"
+    },
+    "name": "projects/${projectId}/locations/us-central1/agentGateways/networkservicesagentgateway-${uniqueId}",
+    "updateTime": "2024-04-01T12:34:56.123456Z"
+  }
+}
+
+---
+
+# Phase: UPDATE
+GET https://networkservices.googleapis.com/v1/projects/${projectId}/locations/us-central1/agentGateways/networkservicesagentgateway-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FagentGateways%2Fnetworkservicesagentgateway-${uniqueId}
+
+200 OK
+Content-Type: application/json
+
+{
+  "agentGatewayCard": {
+    "mtlsEndpoint": "projects/b7ff43a2c47dbc2efp-tp/regions/us-central1/serviceAttachments/unitkind1-swp-mtls-psc-sa",
+    "rootCertificates": [
+      "-----BEGIN CERTIFICATE-----\nMIIDwzCCAqugAwIBAgITOPuJNql/ecfN7SOwIgerLUiXEjANBgkqhkiG9w0BAQsF\nADBfMSUwIwYDVQQKExxHb29nbGUgQ2xvdWQgTWFuYWdlZCBTZXJ2aWNlMTYwNAYD\nVQQDEy1BZ2VudCBHYXRld2F5IFRMUyBJbnNwZWN0aW9uIENBICh1cy1jZW50cmFs\nMSkwHhcNMjYxMTI5MTE1MTEwWhcNMzYxMTI2MTE1MTA5WjBfMSUwIwYDVQQKExxH\nb29nbGUgQ2xvdWQgTWFuYWdlZCBTZXJ2aWNlMTYwNAYDVQQDEy1BZ2VudCBHYXRl\nd2F5IFRMUyBJbnNwZWN0aW9uIENBICh1cy1jZW50cmFsMSkwggEiMA0GCSqGSIb3\nDQEBAQUAA4IBDwAwggEKAoIBAQDAaoJqVONccDxE+tRAlLPF79LiUGlESHx08+tq\n0JujjnD6zHfILgBV8JMAF32yicq3Twf7/kihk5Ycw4n9uwKYS440BZ1HiGMWg6sK\nsnT5Dvzad2MInCwmCJxgYdK2n9fgFvS/LuaYiP929WLTTM9ufulSnRhHbwE4q5Ao\nCwrqEEQwRFUT1kq//a/0+g7gcFb/aa0k3NywXcIGE2l6GO0NB5AdKnTvQxUEGnax\nfpCHIQ+EvviCjtwo/72o+cpChOuWZJ03Q863HDaL7HGxV/UpLZM2iRF5ZLUoNl7Q\nuARQXmxZRhLZL3KWcglaJCszAxkhEkdFmHUpl/5pYYiMrpolAgMBAAGjeDB2MA4G\nA1UdDwEB/wQEAwIBJjATBgNVHSUEDDAKBggrBgEFBQcDATAPBgNVHRMBAf8EBTAD\nAQH/MB0GA1UdDgQWBBTJeSGP8gMNYFfWgbLecA+Y/8idDzAfBgNVHSMEGDAWgBTJ\neSGP8gMNYFfWgbLecA+Y/8idDzANBgkqhkiG9w0BAQsFAAOCAQEAbH4ONDJvoy8g\nhU7a9OpD5yVCx93eS3G8euTTbYopS5bUK7VUCQbEBlVXHKJ7DFWtWkfcj+JFY6FJ\nC5JQSCrUIqrnRB8tnnT0UqZbh8rVJRQVZnt09qY6gd3tj/X8w5jRKtusuz4ki1D6\niqzbo48tYIPX323p8TI6VJ+w0wIYKkcEeZ+0A00vBwyKS1HHkKyN6+UW1KIJ7sfG\nEbUChzXbP3lJvVofT2PzgfpbNINmWIKgIbR948rttaaZRcA21cGiOdNO8yxcNh8E\nqA304XWUoCo/0IqeEsCDoV7ntViUJjvURy0UaqB94q01a4HN/4GQwK4O4U/qw7mq\nSgzMrwFhhw==\n-----END CERTIFICATE-----\n"
+    ],
+    "serviceExtensionsServiceAccount": "service-136301643790@gcp-sa-dep.iam.gserviceaccount.com"
+  },
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "Initial maximal agent gateway",
+  "etag": "abcdef0123A=",
+  "googleManaged": {
+    "governedAccessPath": 1
+  },
+  "labels": {
+    "label-one": "value-one"
+  },
+  "name": "projects/${projectId}/locations/us-central1/agentGateways/networkservicesagentgateway-${uniqueId}",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+PATCH https://networkservices.googleapis.com/v1/projects/${projectId}/locations/us-central1/agentGateways/networkservicesagentgateway-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=description%2Clabels
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: agent_gateway.name=projects%2F${projectId}%2Flocations%2Fus-central1%2FagentGateways%2Fnetworkservicesagentgateway-${uniqueId}
+
+{
+  "description": "Updated maximal agent gateway",
+  "googleManaged": {
+    "governedAccessPath": 1
+  },
+  "labels": {
+    "label-one": "value-one-updated"
+  },
+  "name": "projects/${projectId}/locations/us-central1/agentGateways/networkservicesagentgateway-${uniqueId}"
+}
+
+200 OK
+Content-Type: application/json
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.networkservices.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-central1/agentGateways/networkservicesagentgateway-${uniqueId}",
+    "verb": "update"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
+}
+
+---
+
+GET https://networkservices.googleapis.com/v1/projects/${projectId}/locations/us-central1/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.networkservices.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-central1/agentGateways/networkservicesagentgateway-${uniqueId}",
+    "verb": "update"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.networkservices.v1.AgentGateway",
+    "agentGatewayCard": {
+      "mtlsEndpoint": "projects/b7ff43a2c47dbc2efp-tp/regions/us-central1/serviceAttachments/unitkind1-swp-mtls-psc-sa",
+      "rootCertificates": [
+        "-----BEGIN CERTIFICATE-----\nMIIDwzCCAqugAwIBAgITOPuJNql/ecfN7SOwIgerLUiXEjANBgkqhkiG9w0BAQsF\nADBfMSUwIwYDVQQKExxHb29nbGUgQ2xvdWQgTWFuYWdlZCBTZXJ2aWNlMTYwNAYD\nVQQDEy1BZ2VudCBHYXRld2F5IFRMUyBJbnNwZWN0aW9uIENBICh1cy1jZW50cmFs\nMSkwHhcNMjYxMTI5MTE1MTEwWhcNMzYxMTI2MTE1MTA5WjBfMSUwIwYDVQQKExxH\nb29nbGUgQ2xvdWQgTWFuYWdlZCBTZXJ2aWNlMTYwNAYDVQQDEy1BZ2VudCBHYXRl\nd2F5IFRMUyBJbnNwZWN0aW9uIENBICh1cy1jZW50cmFsMSkwggEiMA0GCSqGSIb3\nDQEBAQUAA4IBDwAwggEKAoIBAQDAaoJqVONccDxE+tRAlLPF79LiUGlESHx08+tq\n0JujjnD6zHfILgBV8JMAF32yicq3Twf7/kihk5Ycw4n9uwKYS440BZ1HiGMWg6sK\nsnT5Dvzad2MInCwmCJxgYdK2n9fgFvS/LuaYiP929WLTTM9ufulSnRhHbwE4q5Ao\nCwrqEEQwRFUT1kq//a/0+g7gcFb/aa0k3NywXcIGE2l6GO0NB5AdKnTvQxUEGnax\nfpCHIQ+EvviCjtwo/72o+cpChOuWZJ03Q863HDaL7HGxV/UpLZM2iRF5ZLUoNl7Q\nuARQXmxZRhLZL3KWcglaJCszAxkhEkdFmHUpl/5pYYiMrpolAgMBAAGjeDB2MA4G\nA1UdDwEB/wQEAwIBJjATBgNVHSUEDDAKBggrBgEFBQcDATAPBgNVHRMBAf8EBTAD\nAQH/MB0GA1UdDgQWBBTJeSGP8gMNYFfWgbLecA+Y/8idDzAfBgNVHSMEGDAWgBTJ\neSGP8gMNYFfWgbLecA+Y/8idDzANBgkqhkiG9w0BAQsFAAOCAQEAbH4ONDJvoy8g\nhU7a9OpD5yVCx93eS3G8euTTbYopS5bUK7VUCQbEBlVXHKJ7DFWtWkfcj+JFY6FJ\nC5JQSCrUIqrnRB8tnnT0UqZbh8rVJRQVZnt09qY6gd3tj/X8w5jRKtusuz4ki1D6\niqzbo48tYIPX323p8TI6VJ+w0wIYKkcEeZ+0A00vBwyKS1HHkKyN6+UW1KIJ7sfG\nEbUChzXbP3lJvVofT2PzgfpbNINmWIKgIbR948rttaaZRcA21cGiOdNO8yxcNh8E\nqA304XWUoCo/0IqeEsCDoV7ntViUJjvURy0UaqB94q01a4HN/4GQwK4O4U/qw7mq\nSgzMrwFhhw==\n-----END CERTIFICATE-----\n"
+      ],
+      "serviceExtensionsServiceAccount": "service-136301643790@gcp-sa-dep.iam.gserviceaccount.com"
+    },
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "description": "Updated maximal agent gateway",
+    "etag": "abcdef0123A=",
+    "googleManaged": {
+      "governedAccessPath": "AGENT_TO_ANYWHERE"
+    },
+    "labels": {
+      "label-one": "value-one-updated"
+    },
+    "name": "projects/${projectId}/locations/us-central1/agentGateways/networkservicesagentgateway-${uniqueId}",
+    "updateTime": "2024-04-01T12:34:56.123456Z"
+  }
+}
+
+---
+
+# Phase: DELETE
+GET https://networkservices.googleapis.com/v1/projects/${projectId}/locations/us-central1/agentGateways/networkservicesagentgateway-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FagentGateways%2Fnetworkservicesagentgateway-${uniqueId}
+
+200 OK
+Content-Type: application/json
+
+{
+  "agentGatewayCard": {
+    "mtlsEndpoint": "projects/b7ff43a2c47dbc2efp-tp/regions/us-central1/serviceAttachments/unitkind1-swp-mtls-psc-sa",
+    "rootCertificates": [
+      "-----BEGIN CERTIFICATE-----\nMIIDwzCCAqugAwIBAgITOPuJNql/ecfN7SOwIgerLUiXEjANBgkqhkiG9w0BAQsF\nADBfMSUwIwYDVQQKExxHb29nbGUgQ2xvdWQgTWFuYWdlZCBTZXJ2aWNlMTYwNAYD\nVQQDEy1BZ2VudCBHYXRld2F5IFRMUyBJbnNwZWN0aW9uIENBICh1cy1jZW50cmFs\nMSkwHhcNMjYxMTI5MTE1MTEwWhcNMzYxMTI2MTE1MTA5WjBfMSUwIwYDVQQKExxH\nb29nbGUgQ2xvdWQgTWFuYWdlZCBTZXJ2aWNlMTYwNAYDVQQDEy1BZ2VudCBHYXRl\nd2F5IFRMUyBJbnNwZWN0aW9uIENBICh1cy1jZW50cmFsMSkwggEiMA0GCSqGSIb3\nDQEBAQUAA4IBDwAwggEKAoIBAQDAaoJqVONccDxE+tRAlLPF79LiUGlESHx08+tq\n0JujjnD6zHfILgBV8JMAF32yicq3Twf7/kihk5Ycw4n9uwKYS440BZ1HiGMWg6sK\nsnT5Dvzad2MInCwmCJxgYdK2n9fgFvS/LuaYiP929WLTTM9ufulSnRhHbwE4q5Ao\nCwrqEEQwRFUT1kq//a/0+g7gcFb/aa0k3NywXcIGE2l6GO0NB5AdKnTvQxUEGnax\nfpCHIQ+EvviCjtwo/72o+cpChOuWZJ03Q863HDaL7HGxV/UpLZM2iRF5ZLUoNl7Q\nuARQXmxZRhLZL3KWcglaJCszAxkhEkdFmHUpl/5pYYiMrpolAgMBAAGjeDB2MA4G\nA1UdDwEB/wQEAwIBJjATBgNVHSUEDDAKBggrBgEFBQcDATAPBgNVHRMBAf8EBTAD\nAQH/MB0GA1UdDgQWBBTJeSGP8gMNYFfWgbLecA+Y/8idDzAfBgNVHSMEGDAWgBTJ\neSGP8gMNYFfWgbLecA+Y/8idDzANBgkqhkiG9w0BAQsFAAOCAQEAbH4ONDJvoy8g\nhU7a9OpD5yVCx93eS3G8euTTbYopS5bUK7VUCQbEBlVXHKJ7DFWtWkfcj+JFY6FJ\nC5JQSCrUIqrnRB8tnnT0UqZbh8rVJRQVZnt09qY6gd3tj/X8w5jRKtusuz4ki1D6\niqzbo48tYIPX323p8TI6VJ+w0wIYKkcEeZ+0A00vBwyKS1HHkKyN6+UW1KIJ7sfG\nEbUChzXbP3lJvVofT2PzgfpbNINmWIKgIbR948rttaaZRcA21cGiOdNO8yxcNh8E\nqA304XWUoCo/0IqeEsCDoV7ntViUJjvURy0UaqB94q01a4HN/4GQwK4O4U/qw7mq\nSgzMrwFhhw==\n-----END CERTIFICATE-----\n"
+    ],
+    "serviceExtensionsServiceAccount": "service-136301643790@gcp-sa-dep.iam.gserviceaccount.com"
+  },
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "Updated maximal agent gateway",
+  "etag": "abcdef0123A=",
+  "googleManaged": {
+    "governedAccessPath": 1
+  },
+  "labels": {
+    "label-one": "value-one-updated"
+  },
+  "name": "projects/${projectId}/locations/us-central1/agentGateways/networkservicesagentgateway-${uniqueId}",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+DELETE https://networkservices.googleapis.com/v1/projects/${projectId}/locations/us-central1/agentGateways/networkservicesagentgateway-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FagentGateways%2Fnetworkservicesagentgateway-${uniqueId}
+
+200 OK
+Content-Type: application/json
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.networkservices.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-central1/agentGateways/networkservicesagentgateway-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
+}
+
+---
+
+GET https://networkservices.googleapis.com/v1/projects/${projectId}/locations/us-central1/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.networkservices.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-central1/agentGateways/networkservicesagentgateway-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.protobuf.Empty"
+  }
+}

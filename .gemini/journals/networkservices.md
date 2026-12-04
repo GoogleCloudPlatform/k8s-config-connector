@@ -60,4 +60,17 @@
   4. Ran `./apis/networkservices/generate.sh` and updated apichecks exception baselines.
 - **Impact**: All judgement queue entries for `NetworkServicesAgentGateway` are resolved, and direct KRM types, identities, and references are finalized.
 
+### [2026-12-03] Implementing Direct Controller, Fuzzer, and E2E Fixtures for NetworkServicesAgentGateway (Step 2)
+- **Context**: Greenfield Step 2 implementation of direct controller, fuzzer, and recorded E2E fixtures for `NetworkServicesAgentGateway` (Issue #17066).
+- **Problem**:
+  1. `NetworkServicesAgentGateway` lacked direct controller and fuzzer implementation.
+  2. `spec.networkConfig.dnsPeeringConfig` required the `service-<projectNumber>@gcp-sa-agentgateway.iam.gserviceaccount.com` service agent to have `roles/compute.networkViewer` permission on target project/network when creating/updating DNS peering on GCP.
+- **Solution**:
+  1. Generated direct controller (`networkservicesagentgateway_controller.go`) and fuzzer (`networkservicesagentgateway_fuzzer.generated.go`) using `controllerbuilder generate-controller` and `generate-fuzzer`.
+  2. Registered `NetworkServicesAgentGateway` in `pkg/controller/resourceconfig/static_config.go`.
+  3. Created minimal and maximal E2E test fixtures, using `googleManaged` with `governedAccessPath: AGENT_TO_ANYWHERE`, `labels`, and `description` for maximal tests.
+  4. Recorded golden HTTP logs (`_http.log`) and audit probe markers (`_audit_probe.log`) against real GCP using `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`.
+- **Impact**: Greenfield Step 2 direct controller and fuzzer for `NetworkServicesAgentGateway` implemented and fully verified against real GCP with clean 7/7 validation checks.
+
+
 
