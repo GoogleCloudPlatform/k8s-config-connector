@@ -31,3 +31,12 @@
 - Retail Catalog is a pre-existing singleton (`default_catalog`). The API does not have CreateCatalog or DeleteCatalog RPCs; `UpdateCatalog` is used for updating configuration, and delete removes the finalizer without deleting the GCP resource.
 - In GCP responses, project numbers may be returned instead of project IDs; `Find()` matches by parsed identity (`Catalog` and `Location`).
 - `RetailCatalog` is registered in `IsNonDeletable()` in `pkg/test/httplogreport/fixture/loader.go`.
+
+## RetailControl
+- Greenfield Step 1b triaged `judgement_queue.yaml` entries:
+  - Resource URL pattern: `projects/{project}/locations/{location}/catalogs/{catalog}/controls/{control}`.
+  - Modelled hierarchy as `spec.parentRef *RetailCatalogRef`, removing `spec.projectRef` and `spec.location`.
+  - Kept `spec.resourceID` as `Control` is client-named via `CreateControlRequest.control_id`.
+  - Resolved `unsupported-field-type` for `.spec.rule.pinAction.pinMap` (`map<int64, string>`) as deferred pending generator support.
+  - One-shot regenerated controller and round-trip fuzzer via `generate-controller` and `generate-fuzzer`.
+

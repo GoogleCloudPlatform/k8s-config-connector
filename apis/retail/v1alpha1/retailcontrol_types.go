@@ -20,7 +20,6 @@
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -31,11 +30,10 @@ var RetailControlGVK = GroupVersion.WithKind("RetailControl")
 // +kcc:spec:proto=google.cloud.retail.v2.Control
 // +kcc:required-from-proto
 type RetailControlSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
+	// The RetailCatalog this RetailControl is created under.
+	// +required
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="parentRef is immutable"
+	ParentRef *RetailCatalogRef `json:"parentRef"`
 
 	// The RetailControl name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`

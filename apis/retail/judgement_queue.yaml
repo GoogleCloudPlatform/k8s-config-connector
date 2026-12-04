@@ -122,29 +122,39 @@ entries:
     group: retail.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: triaged RetailControl; modelled hierarchy as spec.parentRef (*RetailCatalogRef), removed ProjectRef and Location, verified Rule and Condition actions/types, deferred unsupported map type for pinAction.pinMap, and verified status.observedState
   - kind: RetailControl
     group: retail.cnrm.cloud.google.com
     reason: identity-root-unknown
     detail: pattern "projects/{project}/locations/{location}/catalogs/{catalog}/controls/{control}" contains ancestor segment(s) catalogs/{catalog} with no matching reference or field on RetailControlSpec
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*RetailCatalogRef); removed ProjectRef and Location
   - kind: RetailControl
     group: retail.cnrm.cloud.google.com
     reason: parent-ref-not-modelled
     detail: the parent is projects/{project}/locations/{location}/catalogs/{catalog}, and no CatalogRef type exists to point at; add the parent resource first, then model this as a reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*RetailCatalogRef); removed ProjectRef and Location
   - kind: RetailControl
     group: retail.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: the parent is projects/{project}/locations/{location}/catalogs/{catalog}, which already names the location; a reference to it could replace location and the root reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*RetailCatalogRef); removed ProjectRef and Location
   - kind: RetailControl
     group: retail.cnrm.cloud.google.com
     field: .spec.rule.pinAction.pinMap
     reason: unsupported-field-type
     detail: unsupported map type with key int64 and value string
-    status: open
+    status: resolved
+    resolution: deferred
+    note: unsupported map type with key int64 and value string deferred pending generator support
   - kind: RetailModel
     group: retail.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
