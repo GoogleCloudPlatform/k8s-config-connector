@@ -37,6 +37,7 @@ ${CONTROLLERBUILDER} generate-types \
   --prepopulate-resource \
   --resource TelcoAutomationBlueprint:Blueprint \
   --resource TelcoAutomationDeployment:Deployment \
+  --resource TelcoAutomationEdgeSLM:EdgeSlm \
   --resource TelcoAutomationOrchestrationCluster:OrchestrationCluster
 
 ${CONTROLLERBUILDER} generate-identity \
@@ -44,6 +45,7 @@ ${CONTROLLERBUILDER} generate-identity \
   --api-version telcoautomation.cnrm.cloud.google.com/v1alpha1 \
   --resource TelcoAutomationBlueprint:Blueprint \
   --resource TelcoAutomationDeployment:Deployment \
+  --resource TelcoAutomationEdgeSLM:EdgeSlm \
   --resource TelcoAutomationOrchestrationCluster:OrchestrationCluster
 
 ${CONTROLLERBUILDER} generate-mapper \
