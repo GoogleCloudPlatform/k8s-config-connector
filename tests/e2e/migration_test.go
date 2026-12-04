@@ -122,10 +122,9 @@ func TestMigrationToDirect(t *testing.T) {
 				continue
 			}
 
-			// Skip fixtures that explicitly specify the direct reconciler annotation or use a
-			// direct-only feature, as they cannot start on the legacy controller.
-			if strings.Contains(string(fixture.Create), "alpha.cnrm.cloud.google.com/reconciler: direct") ||
-				fixtureRequiresDirectController(t, fixture) {
+			// Skip fixtures that explicitly specify the direct reconciler annotation in their create.yaml,
+			// as they are already direct-first tests, not migration tests.
+			if strings.Contains(string(fixture.Create), "alpha.cnrm.cloud.google.com/reconciler: direct") {
 				continue
 			}
 

@@ -364,14 +364,13 @@ func testFixturesInSeries(ctx context.Context, t *testing.T, scenarioOptions Sce
 					runScenario(ctx, t, scenarioOptionsWithForce, fixture, loadFixture)
 				}
 
-				// Run with the fallback controller if we are forcing direct.
+				// Run with the fallback controller if we are forcing direct
 				if forceDirect {
-					requiresDirect := fixtureRequiresDirectController(t, fixture)
-					// Acquisition tests and fixtures that exercise direct-only features will fail with Terraform.
+					// Acquisition tests are designed for the Direct controller and will fail with Terraform
 					if fixture.Name == "tagkeyacquire" || fixture.Name == "tagvalueacquire" {
 						t.Logf("skipping scenario with fallback to old controller for acquisition test %q", fixture.TestKey)
-					} else if requiresDirect {
-						t.Logf("skipping scenario with fallback to old controller for direct-only fixture %q", fixture.TestKey)
+						// The tests would fail with Terraform, and we've fixed it in direct controller,
+						// or tests including direct-only features.
 					} else if fixture.Name == "dataproccluster-flexiblevm" {
 						t.Logf("skipping scenario with fallback to old controller for test %q", fixture.TestKey)
 					} else {
@@ -956,19 +955,6 @@ func bytesToUnstructured(t *testing.T, bytes []byte, testID string, project test
 	t.Helper()
 	updatedBytes := testcontroller.ReplaceTestVars(t, bytes, testID, project)
 	return test.ToUnstructWithNamespace(t, updatedBytes, testID)
-}
-
-func fixtureRequiresDirectController(t *testing.T, fixture resourcefixture.ResourceFixture) bool {
-	t.Helper()
-	u := bytesToUnstructured(t, fixture.Create, "direct-only-check", testgcp.GCPProject{
-		ProjectID:     "test-project",
-		ProjectNumber: 123456789,
-	})
-	requiresDirect, err := resourceconfig.RequiresDirectController(u)
-	if err != nil {
-		t.Fatalf("checking whether fixture %q requires the direct controller: %v", fixture.TestKey, err)
-	}
-	return requiresDirect
 }
 
 // verifyUserAgent verifies that the user agent is set to the expected KCC user agent for all requests

@@ -80,32 +80,6 @@ func (d *dummyChildReconciler) Reconcile(ctx context.Context, req reconcile.Requ
 	return reconcile.Result{}, nil
 }
 
-func TestDetermineControllerTypeUsesDirectOnlyFeature(t *testing.T) {
-	gvk := schema.GroupVersionKind{
-		Group:   "tags.cnrm.cloud.google.com",
-		Version: "v1beta1",
-		Kind:    "TagsTagBinding",
-	}
-	u := &unstructured.Unstructured{Object: map[string]any{
-		"apiVersion": gvk.GroupVersion().String(),
-		"kind":       gvk.Kind,
-		"spec": map[string]any{
-			"parentRef": map[string]any{
-				"kind": "SecretManagerSecret",
-			},
-		},
-	}}
-
-	r := &ParentReconciler{gvk: gvk}
-	got, err := r.determineControllerType(context.Background(), u)
-	if err != nil {
-		t.Fatalf("determineControllerType() unexpected error: %v", err)
-	}
-	if got != k8s.ReconcilerTypeDirect {
-		t.Errorf("determineControllerType() = %q, want %q", got, k8s.ReconcilerTypeDirect)
-	}
-}
-
 func TestParentReconcilerSingleGet(t *testing.T) {
 	gvk := schema.GroupVersionKind{
 		Group:   "iam.cnrm.cloud.google.com",

@@ -1,3 +1,4 @@
+# Phase: CREATE
 POST https://cloudresourcemanager.googleapis.com/v3/tagKeys?alt=json
 Content-Type: application/json
 
@@ -294,6 +295,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 GET https://cloudresourcemanager.googleapis.com/v3/tagBindings?%24alt=json%3Benum-encoding%3Dint&parent=%2F%2Fsecretmanager.googleapis.com%2Fprojects%2F${projectNumber}%2Fsecrets%2Fsecretmanagersecret-${uniqueId}
 Content-Type: application/json
 
