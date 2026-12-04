@@ -8676,12 +8676,11 @@
 [missing_field] crd=retailservingconfigs.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.filterControlIDs[]" is not set in unstructured objects
 [missing_field] crd=retailservingconfigs.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.ignoreControlIDs[]" is not set in unstructured objects
 [missing_field] crd=retailservingconfigs.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.ignoreRecsDenylist" is not set in unstructured objects
-[missing_field] crd=retailservingconfigs.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
 [missing_field] crd=retailservingconfigs.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.modelID" is not set in unstructured objects
 [missing_field] crd=retailservingconfigs.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.onewaySynonymsControlIDs[]" is not set in unstructured objects
+[missing_field] crd=retailservingconfigs.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.parentRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=retailservingconfigs.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.personalizationSpec.mode" is not set in unstructured objects
 [missing_field] crd=retailservingconfigs.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.priceRerankingLevel" is not set in unstructured objects
-[missing_field] crd=retailservingconfigs.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=retailservingconfigs.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.redirectControlIDs[]" is not set in unstructured objects
 [missing_field] crd=retailservingconfigs.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.replacementControlIDs[]" is not set in unstructured objects
 [missing_field] crd=retailservingconfigs.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.solutionTypes[]" is not set in unstructured objects

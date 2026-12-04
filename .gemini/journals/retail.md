@@ -42,3 +42,12 @@
   - Resolved `unsupported-field-type` for `.spec.rule.pinAction.pinMap` (`map<int64, string>`) as deferred pending generator support.
   - One-shot regenerated controller and round-trip fuzzer via `generate-controller` and `generate-fuzzer`.
 
+## RetailServingConfig
+- Resource URL pattern: `projects/{project}/locations/{location}/catalogs/{catalog}/servingConfigs/{serving_config}`.
+- Parent is `RetailCatalog` (`projects/{project}/locations/{location}/catalogs/{catalog}`).
+- Greenfield Step 1b triaged `judgement_queue.yaml` entries:
+  - Modelled parent hierarchy as `spec.parentRef *RetailCatalogRef` with immutability rule, removing `spec.projectRef` and `spec.location`.
+  - Retained `spec.resourceID` for client-specified serving config ID (`serving_config_id` in `CreateServingConfigRequest`).
+  - Resolved `modelID` and control ID fields (`boostControlIDs`, `doNotAssociateControlIDs`, `facetControlIDs`, `filterControlIDs`, `ignoreControlIDs`, `onewaySynonymsControlIDs`, `redirectControlIDs`, `replacementControlIDs`, `twowaySynonymsControlIDs`) as `not-applicable`: these are short string identifiers referencing models or controls scoped to the same parent catalog, not external KCC resource references.
+  - Verified no output-only fields in proto; `ObservedState` is commented out.
+  - Regenerated direct controller and fuzzer in lockstep using `controllerbuilder`.

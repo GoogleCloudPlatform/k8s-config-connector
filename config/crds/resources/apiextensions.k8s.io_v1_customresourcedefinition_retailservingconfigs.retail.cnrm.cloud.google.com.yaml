@@ -205,9 +205,6 @@ spec:
                 description: When the flag is enabled, the products in the denylist
                   will not be filtered out in the recommendation filtering results.
                 type: boolean
-              location:
-                description: The location of this resource.
-                type: string
               modelID:
                 description: |-
                   The id of the model in the same [Catalog][google.cloud.retail.v2.Catalog]
@@ -233,6 +230,38 @@ spec:
                 items:
                   type: string
                 type: array
+              parentRef:
+                description: The RetailCatalog this RetailServingConfig is created
+                  under.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: A reference to an externally managed RetailCatalog
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/catalogs/{{catalogID}}".
+                    type: string
+                  name:
+                    description: The name of a RetailCatalog resource.
+                    type: string
+                  namespace:
+                    description: The namespace of a RetailCatalog resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: parentRef is immutable
+                  rule: self == oldSelf
               personalizationSpec:
                 description: |-
                   The specification for personalization spec.
@@ -275,38 +304,6 @@ spec:
                    [solution_types][google.cloud.retail.v2.ServingConfig.solution_types] is
                    [SOLUTION_TYPE_RECOMMENDATION][google.cloud.retail.v2.SolutionType.SOLUTION_TYPE_RECOMMENDATION].
                 type: string
-              projectRef:
-                description: The project that this resource belongs to.
-                oneOf:
-                - not:
-                    required:
-                    - external
-                  required:
-                  - name
-                - not:
-                    anyOf:
-                    - required:
-                      - name
-                    - required:
-                      - namespace
-                  required:
-                  - external
-                properties:
-                  external:
-                    description: The `projectID` field of a project, when not managed
-                      by Config Connector.
-                    type: string
-                  kind:
-                    description: The kind of the Project resource; optional but must
-                      be `Project` if provided.
-                    type: string
-                  name:
-                    description: The `name` field of a `Project` resource.
-                    type: string
-                  namespace:
-                    description: The `namespace` field of a `Project` resource.
-                    type: string
-                type: object
               redirectControlIDs:
                 description: |-
                   Condition redirect specifications. Only the first triggered redirect action
@@ -358,8 +355,7 @@ spec:
                 type: array
             required:
             - displayName
-            - location
-            - projectRef
+            - parentRef
             - solutionTypes
             type: object
           status:
