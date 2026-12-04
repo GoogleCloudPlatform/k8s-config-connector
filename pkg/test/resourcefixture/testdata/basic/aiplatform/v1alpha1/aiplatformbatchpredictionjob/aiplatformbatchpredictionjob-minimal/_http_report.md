@@ -2,9 +2,9 @@
 
 - **Primary Resource:** `AIPlatformBatchPredictionJob` (`aiplatform.cnrm.cloud.google.com/v1alpha1`)
 - **Resource Name:** `bpj-min-${uniqueId}`
-- **Source Log:** `_http.log` (24 total HTTP entries, 6 dependency entries)
+- **Source Log:** `_http.log` (11 total HTTP entries, 6 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:b2e38604bc1f73a2`
+- **Integrity Hash:** `sha256:b2551040ed8fe83f`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
@@ -22,22 +22,9 @@ _No `update.yaml` in this fixture._
 | :--- | :--- | :--- | :--- | :--- |
 | 4 | `CREATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.JobService/`<br>`CreateBatchPredictionJob` | Created resource |
 | 5 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.JobService/`<br>`GetBatchPredictionJob` | Pre-delete read |
-| 6 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.JobService/`<br>`GetBatchPredictionJob` | Pre-delete read |
-| 7 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.JobService/`<br>`CancelBatchPredictionJob` | Deleted resource |
-| 8 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.JobService/`<br>`GetBatchPredictionJob` | Pre-delete read |
-| 9 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.JobService/`<br>`CancelBatchPredictionJob` | Deleted resource |
-| 10 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.JobService/`<br>`GetBatchPredictionJob` | Pre-delete read |
-| 11 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.JobService/`<br>`GetBatchPredictionJob` | Pre-delete read |
-| 12 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.JobService/`<br>`CancelBatchPredictionJob` | Deleted resource |
-| 13 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.JobService/`<br>`GetBatchPredictionJob` | Pre-delete read |
-| 14 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.JobService/`<br>`GetBatchPredictionJob` | Pre-delete read |
-| 15 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.JobService/`<br>`CancelBatchPredictionJob` | Deleted resource |
-| 16 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.JobService/`<br>`GetBatchPredictionJob` | Pre-delete read |
-| 17 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.JobService/`<br>`GetBatchPredictionJob` | Pre-delete read |
-| 18 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.JobService/`<br>`CancelBatchPredictionJob` | Deleted resource |
-| 19 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.JobService/`<br>`GetBatchPredictionJob` | Pre-delete read |
-| 20 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.JobService/`<br>`GetBatchPredictionJob` | Pre-delete read |
-| 21 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.JobService/`<br>`DeleteBatchPredictionJob` | LRO: delete -> done (sync)<br>Deleted resource |
+| 6 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.JobService/`<br>`CancelBatchPredictionJob` | Deleted resource |
+| 7 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.JobService/`<br>`GetBatchPredictionJob` | Pre-delete read |
+| 8 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.JobService/`<br>`DeleteBatchPredictionJob` | LRO: delete -> done (sync)<br>Deleted resource |
 
 ## 3. Automated Validation Checks
 

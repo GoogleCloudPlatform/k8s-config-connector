@@ -2,15 +2,15 @@
 
 - **Primary Resource:** `AIPlatformModelMonitor` (`aiplatform.cnrm.cloud.google.com/v1alpha1`)
 - **Resource Name:** `modelmonitor-min-${uniqueId}`
-- **Source Log:** `_http.log` (17 total HTTP entries, 6 dependency entries)
+- **Source Log:** `_http.log` (14 total HTTP entries, 6 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:259606483c47210f`
+- **Integrity Hash:** `sha256:65e2ecd8b9b4b5fd`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
 | Field | Change (`create` -> `update`) | Sent in Update? | Final GCP State |
 | :--- | :--- | :--- | :--- |
-| `spec.displayName` | **from:** `"modelmonitor-min-${uniqueId}"`<br>**to:** `"modelmonitor-min-${uniqueId}-updated"` | Yes (#13 `GRPC`) | Yes |
+| `spec.displayName` | **from:** `"modelmonitor-min-${uniqueId}"`<br>**to:** `"modelmonitor-min-${uniqueId}-updated"` | Yes (#10 `GRPC`) | Yes |
 
 ## Dependency Traffic Summary
 
@@ -26,13 +26,10 @@
 | 6 | `CREATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1beta1.ModelMonitoringService/`<br>`CreateModelMonitor` | LRO: create -> pending (sync)<br>Created resource |
 | 7 | `CREATE` | `GRPC` `404` | `/google.cloud.aiplatform.v1beta1.ModelMonitoringService/`<br>`GetModelMonitor` | Post-create eventual-consistency poll |
 | 8 | `CREATE` | `GRPC` `400` | `/google.cloud.aiplatform.v1beta1.ModelMonitoringService/`<br>`CreateModelMonitor` | Composite create follow-up (`GRPC`) |
-| 9 | `CREATE` | `GRPC` `404` | `/google.cloud.aiplatform.v1beta1.ModelMonitoringService/`<br>`GetModelMonitor` | Post-create eventual-consistency poll |
-| 10 | `CREATE` | `GRPC` `400` | `/google.cloud.aiplatform.v1beta1.ModelMonitoringService/`<br>`CreateModelMonitor` | Composite create follow-up (`GRPC`) |
-| 11 | `CREATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1beta1.ModelMonitoringService/`<br>`GetModelMonitor` | Post-create read (matches `create.yaml`) |
-| 12 | `UPDATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1beta1.ModelMonitoringService/`<br>`GetModelMonitor` | Pre-update read |
-| 13 | `UPDATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1beta1.ModelMonitoringService/`<br>`UpdateModelMonitor` | LRO: update -> done (sync)<br>updateMask: displayName |
-| 14 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1beta1.ModelMonitoringService/`<br>`GetModelMonitor` | Pre-delete read |
-| 15 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1beta1.ModelMonitoringService/`<br>`DeleteModelMonitor` | LRO: delete -> done (sync)<br>Deleted resource |
+| 9 | `CREATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1beta1.ModelMonitoringService/`<br>`GetModelMonitor` | Post-create read (matches `create.yaml`) |
+| 10 | `UPDATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1beta1.ModelMonitoringService/`<br>`UpdateModelMonitor` | LRO: update -> done (sync)<br>updateMask: displayName |
+| 11 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1beta1.ModelMonitoringService/`<br>`GetModelMonitor` | Pre-delete read |
+| 12 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1beta1.ModelMonitoringService/`<br>`DeleteModelMonitor` | LRO: delete -> done (sync)<br>Deleted resource |
 
 ## 3. Automated Validation Checks
 

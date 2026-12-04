@@ -2,9 +2,9 @@
 
 - **Primary Resource:** `CloudBuildBuild` (`cloudbuild.cnrm.cloud.google.com/v1alpha1`)
 - **Resource Name:** `cloudbuildbuild-minimal-${uniqueId}`
-- **Source Log:** `_http.log` (4 total HTTP entries, 0 dependency entries)
+- **Source Log:** `_http.log` (3 total HTTP entries, 0 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:22cfb0873ce0534b`
+- **Integrity Hash:** `sha256:da66fc20f0c93ee4`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
@@ -16,7 +16,6 @@ _No `update.yaml` in this fixture._
 | :--- | :--- | :--- | :--- | :--- |
 | 1 | `CREATE` | `GRPC` `200` | `/google.devtools.cloudbuild.v1.CloudBuild/`<br>`CreateBuild` | LRO: create -> done (#2)<br>Created resource |
 | 3 | `CREATE` | `GRPC` `200` | `/google.devtools.cloudbuild.v1.CloudBuild/`<br>`GetBuild` | Post-create read (matches `create.yaml`) |
-| 4 | `DELETE` | `GRPC` `200` | `/google.devtools.cloudbuild.v1.CloudBuild/`<br>`GetBuild` | Pre-delete read |
 
 ## 3. Automated Validation Checks
 
