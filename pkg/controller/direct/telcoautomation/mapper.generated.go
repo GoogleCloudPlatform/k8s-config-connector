@@ -315,7 +315,9 @@ func TelcoAutomationEdgeSLMSpec_FromProto(mapCtx *direct.MapContext, in *pb.Edge
 	}
 	out := &krm.TelcoAutomationEdgeSLMSpec{}
 	// MISSING: Name
-	out.OrchestrationCluster = direct.LazyPtr(in.GetOrchestrationCluster())
+	if in.GetOrchestrationCluster() != "" {
+		out.OrchestrationClusterRef = &krm.TelcoAutomationOrchestrationClusterRef{External: in.GetOrchestrationCluster()}
+	}
 	out.Labels = in.Labels
 	out.WorkloadClusterType = direct.Enum_FromProto(mapCtx, in.GetWorkloadClusterType())
 	return out
@@ -326,7 +328,9 @@ func TelcoAutomationEdgeSLMSpec_ToProto(mapCtx *direct.MapContext, in *krm.Telco
 	}
 	out := &pb.EdgeSlm{}
 	// MISSING: Name
-	out.OrchestrationCluster = direct.ValueOf(in.OrchestrationCluster)
+	if in.OrchestrationClusterRef != nil {
+		out.OrchestrationCluster = in.OrchestrationClusterRef.External
+	}
 	out.Labels = in.Labels
 	out.WorkloadClusterType = direct.Enum_ToProto[pb.EdgeSlm_WorkloadClusterType](mapCtx, in.WorkloadClusterType)
 	return out

@@ -15,13 +15,11 @@
 // API sources for TelcoAutomationEdgeSLM, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/1765b559c42386788ff0c6412491277b4791107a/google/cloud/telcoautomation/v1/telcoautomation.proto
 // +kcc:source:service-docs=https://cloud.google.com/telecom-network-automation
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/telecom-network-automation/docs/reference/rest/v1/projects.locations.edgeSlms
 
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/parent"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -32,19 +30,16 @@ var TelcoAutomationEdgeSLMGVK = GroupVersion.WithKind("TelcoAutomationEdgeSLM")
 // +kcc:spec:proto=google.cloud.telcoautomation.v1.EdgeSlm
 // +kcc:required-from-proto
 type TelcoAutomationEdgeSLMSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
+	*parent.ProjectAndLocationRef `json:",inline"`
 
 	// The TelcoAutomationEdgeSLM name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
+
 	// Immutable. Reference to the orchestration cluster on which templates for
 	//  this resources will be applied. This should be of format
 	//  projects/{project}/locations/{location}/orchestrationClusters/{orchestration_cluster}.
 	// +kcc:proto:field=google.cloud.telcoautomation.v1.EdgeSlm.orchestration_cluster
-	OrchestrationCluster *string `json:"orchestrationCluster,omitempty"`
+	OrchestrationClusterRef *TelcoAutomationOrchestrationClusterRef `json:"orchestrationClusterRef,omitempty"`
 
 	// Optional. Labels as key value pairs. The key and value should contain
 	//  characters which are UTF-8 compliant and less than 50 characters.
