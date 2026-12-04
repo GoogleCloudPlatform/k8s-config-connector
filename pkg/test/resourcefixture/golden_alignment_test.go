@@ -762,6 +762,28 @@ func normalizeRepresentation(obj interface{}) interface{} {
 			}
 		}
 
+		// Normalize DialogflowCXEntityType fields between TF and Direct controller mock/real logs:
+		if _, hasEntities := v["entities"]; hasEntities {
+			if k, ok := v["kind"].(float64); ok {
+				switch k {
+				case 1:
+					v["kind"] = "KIND_MAP"
+				case 2:
+					v["kind"] = "KIND_LIST"
+				case 3:
+					v["kind"] = "KIND_REGEXP"
+				}
+			}
+			if a, ok := v["autoExpansionMode"].(float64); ok {
+				switch a {
+				case 1:
+					v["autoExpansionMode"] = "AUTO_EXPANSION_MODE_DEFAULT"
+				}
+			}
+			// Direct controller sets name on resource in UpdateEntityType request, while legacy TF controller omitted it in PATCH request.
+			delete(v, "name")
+		}
+
 		// AssuredWorkloads specific fields to normalize alignment differences between mock and real GCP responses
 		delete(v, "complianceStatus")
 		delete(v, "partnerPermissions")
@@ -1512,11 +1534,6 @@ func filterDependencyEvents(events []httpEvent, depKinds map[string]string, prim
 }
 
 func isDependencyEvent(ev httpEvent, depKinds map[string]string, primaryKind string) bool {
-	// PATCH requests are never part of dependency creation/setup, so they are always kept
-	if ev.Method == "PATCH" {
-		return false
-	}
-
 	//  tested resource is a virtual resource (i.e. primaryKind == "RedisClusterEndpoint"), any HTTP traffic
 	//  containing /clusters/ (the parent RedisCluster) is not treated as dependency traffic and is kept in the comparison.
 	if primaryKind == "RedisClusterEndpoint" {
@@ -1570,6 +1587,9 @@ func isDependencyEvent(ev httpEvent, depKinds map[string]string, primaryKind str
 					}
 				}
 			}
+			if ev.Method == "GET" && kind == "RetailCatalog" && strings.HasSuffix(urlPath, "/catalogs") && strings.Contains(ev.ResponseBody, depName) {
+				return true
+			}
 			continue
 		}
 
@@ -1620,8 +1640,25 @@ func isDependencyEvent(ev httpEvent, depKinds map[string]string, primaryKind str
 			}
 		}
 
+		if isSingletonChildForKind(primaryKind, trimmedSuffix) {
+			continue
+		}
+
+		// PATCH requests are never part of dependency creation/setup, so they are always kept
+		if ev.Method == "PATCH" {
+			return false
+		}
+
 		// Any other single-segment suffix (e.g. /setLabels) is a custom subresource/action on the dependency itself, so filter it out
 		return true
+	}
+	return false
+}
+
+func isSingletonChildForKind(primaryKind, suffix string) bool {
+	switch primaryKind {
+	case "RetailCompletionConfig":
+		return suffix == "completionConfig"
 	}
 	return false
 }

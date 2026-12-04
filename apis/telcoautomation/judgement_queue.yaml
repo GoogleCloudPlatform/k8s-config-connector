@@ -83,6 +83,43 @@ entries:
     reason: location-or-parent-ref
     detail: the parent is projects/{project}/locations/{location}/orchestrationClusters/{orchestration_cluster}, which already names the location; a reference to it could replace location and the root reference
     status: open
+  - kind: TelcoAutomationEdgeSLM
+    group: telcoautomation.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: resolved
+    resolution: edited
+    note: inlined *parent.ProjectAndLocationRef, converted orchestrationCluster to TelcoAutomationOrchestrationClusterRef, preserved spec.labels, resolved resource-docs link
+  - kind: TelcoAutomationEdgeSLM
+    group: telcoautomation.cnrm.cloud.google.com
+    reason: identity-not-in-cai
+    detail: template "//telcoautomation.googleapis.com/projects/{project}/locations/{location}/edgeSlms/{edge_slm}" is not listed in docs/ai/metadata/cloudassetinventory_names.jsonl; verify the URL format or add an exception in pkg/gcpurls/registry_test.go
+    status: resolved
+    resolution: accepted
+    note: verified template against proto google.api.resource pattern
+  - kind: TelcoAutomationEdgeSLM
+    group: telcoautomation.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: 'none of these loaded as a page ending in /v1/projects.locations.edgeSlms: https://docs.cloud.google.com/telecom-network-automation/docs/reference/rest/v1/projects.locations.edgeSlms'
+    status: resolved
+    resolution: edited
+    note: removed resource-docs link as no public REST reference page exists; service-docs points to valid documentation
+  - kind: TelcoAutomationEdgeSLM
+    group: telcoautomation.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
+    status: resolved
+    resolution: edited
+    note: replaced ProjectRef and Location with inlined *parent.ProjectAndLocationRef
+  - kind: TelcoAutomationEdgeSLM
+    group: telcoautomation.cnrm.cloud.google.com
+    field: .spec.orchestrationCluster
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to telcoautomation.googleapis.com/OrchestrationCluster (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: edited
+    note: converted to orchestrationClusterRef (*TelcoAutomationOrchestrationClusterRef)
   - kind: TelcoAutomationOrchestrationCluster
     group: telcoautomation.cnrm.cloud.google.com
     reason: untriaged-bulk-generation

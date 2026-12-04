@@ -16,8 +16,10 @@ package e2e
 
 import (
 	"fmt"
+	"net/url"
 	"os"
 	"regexp"
+	"sort"
 	"strings"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/test"
@@ -357,22 +359,98 @@ func (x *Normalizer) Render(events test.LogEntries) string {
 	events.RemoveHTTPResponseHeader("Expires")
 	events.RemoveHTTPResponseHeader("X-Goog-Gcs-Base-Ts")
 
-	got := events.FormatHTTP()
-	normalizers := []func(string) string{}
-	normalizers = append(normalizers, ReplaceString(x.uniqueID, "${uniqueId}"))
-	normalizers = append(normalizers, ReplaceString(x.project.ProjectID, "${projectId}"))
-	normalizers = append(normalizers, ReplaceString(fmt.Sprintf("%d", x.project.ProjectNumber), "${projectNumber}"))
-	for k, v := range x.PathIDs {
-		normalizers = append(normalizers, ReplaceString(k, v))
-	}
-	for k := range x.OperationIDs {
-		normalizers = append(normalizers, ReplaceString(k, "${operationID}"))
+	// Pre-normalize headers using ApplyReplacements
+	for _, event := range events {
+		for k, values := range event.Request.Header {
+			for i, v := range values {
+				values[i] = x.ApplyReplacements(v)
+			}
+			event.Request.Header[k] = values
+		}
 	}
 
-	for _, normalizer := range normalizers {
-		got = normalizer(got)
+	got := events.FormatHTTP()
+
+	var replacements []replacement
+	var addRepl func(string, string)
+	addRepl = func(find string, replace string) {
+		if find == "" {
+			return
+		}
+		var qEscaped string
+		var pEscaped string
+		replacements = append(replacements, replacement{find: find, replace: replace})
+		qEscaped = url.QueryEscape(find)
+		if qEscaped != find {
+			replacements = append(replacements, replacement{find: qEscaped, replace: replace})
+		}
+		pEscaped = url.PathEscape(find)
+		if pEscaped != find {
+			replacements = append(replacements, replacement{find: pEscaped, replace: replace})
+		}
 	}
+
+	addRepl(x.uniqueID, "${uniqueId}")
+	addRepl(x.project.ProjectID, "${projectId}")
+	addRepl(fmt.Sprintf("%d", x.project.ProjectNumber), "${projectNumber}")
+	for k, v := range x.PathIDs {
+		addRepl(k, v)
+	}
+	for k := range x.OperationIDs {
+		addRepl(k, "${operationID}")
+	}
+
+	// Apply longest replacements first
+	sort.Slice(replacements, func(i, j int) bool {
+		if len(replacements[i].find) != len(replacements[j].find) {
+			return len(replacements[i].find) > len(replacements[j].find)
+		}
+		return replacements[i].find < replacements[j].find
+	})
+
+	for _, r := range replacements {
+		got = strings.ReplaceAll(got, r.find, r.replace)
+	}
+
 	return got
+}
+
+func (x *Normalizer) ApplyReplacements(s string) string {
+	var replacements []replacement
+	var addRepl = func(find string, replace string) {
+		if find == "" {
+			return
+		}
+		replacements = append(replacements, replacement{find: find, replace: replace})
+		if qEscaped := url.QueryEscape(find); qEscaped != find {
+			replacements = append(replacements, replacement{find: qEscaped, replace: replace})
+		}
+		if pEscaped := url.PathEscape(find); pEscaped != find {
+			replacements = append(replacements, replacement{find: pEscaped, replace: replace})
+		}
+	}
+	addRepl(x.uniqueID, "${uniqueId}")
+	addRepl(x.project.ProjectID, "${projectId}")
+	addRepl(fmt.Sprintf("%d", x.project.ProjectNumber), "${projectNumber}")
+	for k, v := range x.PathIDs {
+		addRepl(k, v)
+	}
+	for k := range x.OperationIDs {
+		addRepl(k, "${operationID}")
+	}
+
+	// Apply longest replacements first
+	sort.Slice(replacements, func(i, j int) bool {
+		if len(replacements[i].find) != len(replacements[j].find) {
+			return len(replacements[i].find) > len(replacements[j].find)
+		}
+		return replacements[i].find < replacements[j].find
+	})
+
+	for _, r := range replacements {
+		s = strings.ReplaceAll(s, r.find, r.replace)
+	}
+	return s
 }
 
 func (x *Normalizer) Preprocess(events []*test.LogEntry) {

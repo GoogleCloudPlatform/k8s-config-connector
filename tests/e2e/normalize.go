@@ -237,6 +237,7 @@ func buildKRMNormalizer(t *testing.T, u *unstructured.Unstructured, project test
 	visitor.replacePaths[".status.observedState.versionCreateTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.observedState.versionUpdateTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.blobStoragePathPrefix"] = "cloud-ai-platform-00000000-1111-2222-3333-444444444444"
+	visitor.replacePaths[".status.observedState.blobStoragePathPrefix"] = "cloud-ai-platform-00000000-1111-2222-3333-444444444444"
 	visitor.replacePaths[".status.state[].diskUtilizationBytes"] = "1"
 	visitor.replacePaths[".creator"] = "${creatorID}"
 	visitor.replacePaths[".status.observedState.state[].diskUtilizationBytes"] = "1"
@@ -644,13 +645,28 @@ func buildKRMNormalizer(t *testing.T, u *unstructured.Unstructured, project test
 			}
 			if typeName == "tensorboards" {
 				visitor.stringTransforms = append(visitor.stringTransforms, func(path string, s string) string {
-					return strings.ReplaceAll(s, id, "${tensorboardId}")
+					return strings.ReplaceAll(s, id, "${tensorboardID}")
+				})
+			}
+			if typeName == "batchPredictionJobs" {
+				visitor.stringTransforms = append(visitor.stringTransforms, func(path string, s string) string {
+					return strings.ReplaceAll(s, id, "${batchPredictionJobID}")
+				})
+			}
+			if typeName == "cachedContents" {
+				visitor.stringTransforms = append(visitor.stringTransforms, func(path string, s string) string {
+					return strings.ReplaceAll(s, id, "${cachedContentID}")
+				})
+			}
+			if typeName == "nasJobs" {
+				visitor.stringTransforms = append(visitor.stringTransforms, func(path string, s string) string {
+					return strings.ReplaceAll(s, id, "${nasJobID}")
 				})
 			}
 			if typeName == "experiments" && len(tokens) >= 4 && tokens[len(tokens)-4] == "tensorboards" {
 				tensorboardID := tokens[len(tokens)-3]
 				visitor.stringTransforms = append(visitor.stringTransforms, func(path string, s string) string {
-					return strings.ReplaceAll(s, tensorboardID, "${tensorboardId}")
+					return strings.ReplaceAll(s, tensorboardID, "${tensorboardID}")
 				})
 			}
 			if typeName == "notificationChannels" {

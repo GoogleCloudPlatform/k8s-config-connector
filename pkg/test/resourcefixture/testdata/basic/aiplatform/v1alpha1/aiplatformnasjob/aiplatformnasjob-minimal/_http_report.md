@@ -4,7 +4,7 @@
 - **Resource Name:** `nasjob-minimal-${uniqueId}`
 - **Source Log:** `_http.log` (3 total HTTP entries, 0 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:e3f1f4825298480e`
+- **Integrity Hash:** `sha256:da25b21ab02aeb82`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

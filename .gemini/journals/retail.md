@@ -21,6 +21,8 @@
   - Modelled hierarchy as `spec.parentRef *RetailCatalogRef`, removing `spec.projectRef` and `spec.location`.
   - Removed `spec.resourceID` as it is a singleton resource under catalog with fixed literal suffix `completionConfig`.
   - Updated resource doc URL to `https://cloud.google.com/retail/docs/reference/rest/v2/projects.locations.catalogs/getCompletionConfig`.
+- Accessing `CompletionConfig` requires enrolling the project in the Retail Search solution. This can be done via `POST https://retail.googleapis.com/v2alpha/projects/{project}:enrollSolution` with body `{"solution": "SOLUTION_TYPE_SEARCH"}`.
+- `RetailCompletionConfig` is registered in `IsNonDeletable()` in `pkg/test/httplogreport/fixture/loader.go` as it is a pre-existing singleton that cannot be deleted.
 
 ## RetailCatalog
 - Greenfield Step 1a prepopulated via `generate-types` and `generate-identity` for `google.cloud.retail.v2.Catalog`.
@@ -31,3 +33,35 @@
 - Retail Catalog is a pre-existing singleton (`default_catalog`). The API does not have CreateCatalog or DeleteCatalog RPCs; `UpdateCatalog` is used for updating configuration, and delete removes the finalizer without deleting the GCP resource.
 - In GCP responses, project numbers may be returned instead of project IDs; `Find()` matches by parsed identity (`Catalog` and `Location`).
 - `RetailCatalog` is registered in `IsNonDeletable()` in `pkg/test/httplogreport/fixture/loader.go`.
+
+## RetailControl
+- Greenfield Step 1b triaged `judgement_queue.yaml` entries:
+  - Resource URL pattern: `projects/{project}/locations/{location}/catalogs/{catalog}/controls/{control}`.
+  - Modelled hierarchy as `spec.parentRef *RetailCatalogRef`, removing `spec.projectRef` and `spec.location`.
+  - Kept `spec.resourceID` as `Control` is client-named via `CreateControlRequest.control_id`.
+  - Resolved `unsupported-field-type` for `.spec.rule.pinAction.pinMap` (`map<int64, string>`) as deferred pending generator support.
+  - One-shot regenerated controller and round-trip fuzzer via `generate-controller` and `generate-fuzzer`.
+- Greenfield Step 2 direct controller, fuzzer, and E2E fixtures implemented:
+  - Ensured `common.NormalizeGreenfieldReferences` is called before resolving identity in `AdapterForObject`.
+  - Created minimal fixture testing `twowaySynonymsAction` with empty condition (`condition: {}`), verifying in-place update of synonyms and displayName.
+  - Created maximal fixture testing `boostAction` with `queryTerms`, `activeTimeRange`, and `searchSolutionUseCase`, verifying in-place update with updateMask.
+  - Verified and recorded both fixtures against real GCP with all 7 automated HTTP lifecycle validation checks passing.
+  - Updated `alpha-missingfields.txt` exception list.
+- Greenfield Step 3 MockGCP and Alignment implemented:
+  - Added `mockretail/control.go` implementing `ControlServiceServer` with `CreateControl`, `GetControl`, `UpdateControl`, `DeleteControl`, and `ListControls`.
+  - Registered `ControlServiceServer` and `pbhttp.RegisterControlServiceHandler` in `mockretail/service.go`.
+  - Added `RetailControl` to `config/tests/samples/create/harness.go` mock-supported GroupKinds.
+  - Included `retailcontrol` in `defaultMerchantCenterProductIDField` in `mockretail/catalog.go` to match `dependencies.yaml` default catalog response (`offerId`).
+  - Added defaulting for `SolutionTypes` (`SOLUTION_TYPE_SEARCH`) and `SearchSolutionUseCase` (`SEARCH_SOLUTION_USE_CASE_SEARCH`) matching real GCP behavior.
+  - Verified mock log alignment against real GCP with `_http_mock.log` matching `_http.log` cleanly across both minimal and maximal fixtures.
+
+
+## RetailServingConfig
+- Resource URL pattern: `projects/{project}/locations/{location}/catalogs/{catalog}/servingConfigs/{serving_config}`.
+- Parent is `RetailCatalog` (`projects/{project}/locations/{location}/catalogs/{catalog}`).
+- Greenfield Step 1b triaged `judgement_queue.yaml` entries:
+  - Modelled parent hierarchy as `spec.parentRef *RetailCatalogRef` with immutability rule, removing `spec.projectRef` and `spec.location`.
+  - Retained `spec.resourceID` for client-specified serving config ID (`serving_config_id` in `CreateServingConfigRequest`).
+  - Modeled `model_id` and all 9 `*_control_ids` fields as typed references: `spec.modelRef *RetailModelRef` and `spec.*ControlRefs []RetailControlRef` (`facetControlRefs`, `boostControlRefs`, `filterControlRefs`, `redirectControlRefs`, `twowaySynonymsControlRefs`, `onewaySynonymsControlRefs`, `doNotAssociateControlRefs`, `replacementControlRefs`, `ignoreControlRefs`). In Step 2 controller/mapper, extract the short `Model` or `Control` ID segment if the Retail API expects bare IDs.
+  - Verified no output-only fields in proto; `ObservedState` is commented out.
+  - Regenerated direct controller and fuzzer in lockstep using `controllerbuilder`.

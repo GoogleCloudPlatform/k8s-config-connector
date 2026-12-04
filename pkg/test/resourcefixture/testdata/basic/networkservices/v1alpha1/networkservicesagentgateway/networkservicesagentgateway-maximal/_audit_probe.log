@@ -1,0 +1,26 @@
+GET https://networkservices.googleapis.com/v1/projects/${projectId}/locations/us-central1/agentGateways/networkservicesagentgateway-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "agentGatewayCard": {
+    "mtlsEndpoint": "projects/b7ff43a2c47dbc2efp-tp/regions/us-central1/serviceAttachments/unitkind1-swp-mtls-psc-sa",
+    "rootCertificates": [
+      "-----BEGIN CERTIFICATE-----\nMIIDwzCCAqugAwIBAgITOPuJNql/ecfN7SOwIgerLUiXEjANBgkqhkiG9w0BAQsF\nADBfMSUwIwYDVQQKExxHb29nbGUgQ2xvdWQgTWFuYWdlZCBTZXJ2aWNlMTYwNAYD\nVQQDEy1BZ2VudCBHYXRld2F5IFRMUyBJbnNwZWN0aW9uIENBICh1cy1jZW50cmFs\nMSkwHhcNMjYxMTI5MTE1MTEwWhcNMzYxMTI2MTE1MTA5WjBfMSUwIwYDVQQKExxH\nb29nbGUgQ2xvdWQgTWFuYWdlZCBTZXJ2aWNlMTYwNAYDVQQDEy1BZ2VudCBHYXRl\nd2F5IFRMUyBJbnNwZWN0aW9uIENBICh1cy1jZW50cmFsMSkwggEiMA0GCSqGSIb3\nDQEBAQUAA4IBDwAwggEKAoIBAQDAaoJqVONccDxE+tRAlLPF79LiUGlESHx08+tq\n0JujjnD6zHfILgBV8JMAF32yicq3Twf7/kihk5Ycw4n9uwKYS440BZ1HiGMWg6sK\nsnT5Dvzad2MInCwmCJxgYdK2n9fgFvS/LuaYiP929WLTTM9ufulSnRhHbwE4q5Ao\nCwrqEEQwRFUT1kq//a/0+g7gcFb/aa0k3NywXcIGE2l6GO0NB5AdKnTvQxUEGnax\nfpCHIQ+EvviCjtwo/72o+cpChOuWZJ03Q863HDaL7HGxV/UpLZM2iRF5ZLUoNl7Q\nuARQXmxZRhLZL3KWcglaJCszAxkhEkdFmHUpl/5pYYiMrpolAgMBAAGjeDB2MA4G\nA1UdDwEB/wQEAwIBJjATBgNVHSUEDDAKBggrBgEFBQcDATAPBgNVHRMBAf8EBTAD\nAQH/MB0GA1UdDgQWBBTJeSGP8gMNYFfWgbLecA+Y/8idDzAfBgNVHSMEGDAWgBTJ\neSGP8gMNYFfWgbLecA+Y/8idDzANBgkqhkiG9w0BAQsFAAOCAQEAbH4ONDJvoy8g\nhU7a9OpD5yVCx93eS3G8euTTbYopS5bUK7VUCQbEBlVXHKJ7DFWtWkfcj+JFY6FJ\nC5JQSCrUIqrnRB8tnnT0UqZbh8rVJRQVZnt09qY6gd3tj/X8w5jRKtusuz4ki1D6\niqzbo48tYIPX323p8TI6VJ+w0wIYKkcEeZ+0A00vBwyKS1HHkKyN6+UW1KIJ7sfG\nEbUChzXbP3lJvVofT2PzgfpbNINmWIKgIbR948rttaaZRcA21cGiOdNO8yxcNh8E\nqA304XWUoCo/0IqeEsCDoV7ntViUJjvURy0UaqB94q01a4HN/4GQwK4O4U/qw7mq\nSgzMrwFhhw==\n-----END CERTIFICATE-----\n"
+    ],
+    "serviceExtensionsServiceAccount": "service-136301643790@gcp-sa-dep.iam.gserviceaccount.com"
+  },
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "Updated maximal agent gateway",
+  "etag": "abcdef0123A=",
+  "googleManaged": {
+    "governedAccessPath": 1
+  },
+  "labels": {
+    "label-one": "value-one-updated"
+  },
+  "name": "projects/${projectId}/locations/us-central1/agentGateways/networkservicesagentgateway-${uniqueId}",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}

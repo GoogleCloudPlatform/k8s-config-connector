@@ -1,0 +1,325 @@
+// Copyright 2026 Google LLC
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//	http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+package harness
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"strings"
+	"testing"
+	"time"
+)
+
+// Resume prepares an invocation that does not bring the environment up: it looks up what
+// preflight would have, and fetches the credentials of the clusters that exist.
+func (e *Env) Resume(ctx context.Context, t *testing.T) error {
+	res, err := e.gcloud(ctx, "projects", "describe", e.cfg.project, "--format=value(projectNumber)")
+	if err != nil {
+		return err
+	}
+	e.projectNumber = strings.TrimSpace(res.Stdout)
+
+	owner, err := e.lockOwner(ctx)
+	if err != nil {
+		return err
+	}
+	if owner != e.cfg.runID {
+		if owner == "" {
+			owner = "nobody"
+		}
+		return fmt.Errorf("run %s does not hold the lock gs://%s (%s does); it has nothing to continue or to tear down", e.cfg.runID, e.lockBucket(), owner)
+	}
+	e.ownsLock = true
+	t.Logf("continuing run %s: it holds the lock gs://%s", e.cfg.runID, e.lockBucket())
+	// A cluster that does not answer must not keep teardown from deleting it.
+	if err := e.getCredentials(ctx); err != nil {
+		t.Logf("could not get the credentials of the clusters: %v", err)
+	}
+	return nil
+}
+
+// DeleteResources deletes the test objects through Config Connector and checks that their GCP
+// resources are gone. Whatever is left in GCP it deletes directly, and reports.
+func (e *Env) DeleteResources(ctx context.Context, t *testing.T) error {
+	var problems []string
+
+	// Delete on both clusters: an object that stays on one of them is created again in GCP
+	// as soon as that cluster leads.
+	reachable := []*Cluster{}
+	for _, c := range e.clusters {
+		if status, err := e.clusterStatus(ctx, c); err != nil || status != "RUNNING" {
+			continue
+		}
+		if _, err := e.kubectl(ctx, c, "get", "namespace", testNamespace, "--request-timeout=20s"); err != nil {
+			continue
+		}
+		reachable = append(reachable, c)
+		if _, err := e.sh.run(ctx, command{
+			name:  "kubectl",
+			args:  []string{"--context=" + c.Context, "delete", "-f", "-", "--ignore-not-found", "--wait=false"},
+			stdin: e.ResourceManifest(),
+		}); err != nil {
+			problems = append(problems, fmt.Sprintf("deleting the test objects on cluster %s: %v", c.Key, err))
+		}
+	}
+
+	if len(reachable) == len(e.clusters) {
+		if leader, err := e.Leader(ctx); err == nil {
+			// Only the leader acts on a delete. On a standby the objects wait.
+			err := Poll(ctx, t, "the test objects to be gone on the leader", 5*time.Minute, 10*time.Second, func() (bool, string, error) {
+				objects, err := e.objects(ctx, leader)
+				if err != nil {
+					return false, "", err
+				}
+				return len(objects) == 0, fmt.Sprintf("%d objects left", len(objects)), nil
+			})
+			if err != nil {
+				problems = append(problems, err.Error())
+			}
+		}
+	}
+
+	left, err := e.WrongCounts(ctx, 0)
+	if err != nil {
+		return err
+	}
+	if len(left) > 0 {
+		problems = append(problems, "Config Connector did not delete these GCP resources; deleting them directly: "+strings.Join(left, "; "))
+		if err := e.deleteResourcesDirectly(ctx); err != nil {
+			problems = append(problems, err.Error())
+		}
+	}
+	if len(problems) > 0 {
+		return errors.New(strings.Join(problems, "\n  "))
+	}
+	return nil
+}
+
+// deleteResourcesDirectly deletes the GCP resources of the test objects without Config Connector.
+func (e *Env) deleteResourcesDirectly(ctx context.Context) error {
+	var errs []error
+	project := "--project=" + e.cfg.project
+
+	res, err := e.gcloud(ctx, "pubsub", "topics", "list", project, "--format=value(name)")
+	errs = append(errs, err)
+	for _, name := range nonEmptyLines(res.Stdout) {
+		if !strings.HasSuffix(name, "/topics/"+e.topicName()) {
+			continue
+		}
+		_, err := e.gcloud(ctx, "pubsub", "topics", "delete", e.topicName(), project, "--quiet")
+		errs = append(errs, err)
+	}
+
+	if exists, err := e.bucketExists(ctx, e.dataBucket()); err != nil {
+		errs = append(errs, err)
+	} else if exists {
+		errs = append(errs, e.deleteBucket(ctx, e.dataBucket()))
+	}
+
+	for _, m := range monitoredKinds {
+		listed, err := e.listMonitoring(ctx, m.url, m.field)
+		errs = append(errs, err)
+		for _, o := range e.ofRun(listed) {
+			url := "https://monitoring.googleapis.com/v3/" + o.Name
+			switch m.kind {
+			case "MonitoringDashboard":
+				url = "https://monitoring.googleapis.com/v1/" + o.Name
+			case "MonitoringNotificationChannel":
+				url += "?force=true"
+			}
+			_, err := e.api(ctx, "DELETE", url, nil, nil)
+			errs = append(errs, err)
+		}
+	}
+	return errors.Join(errs...)
+}
+
+// deleteBucket deletes a bucket and its objects, so that nothing of it can be restored.
+func (e *Env) deleteBucket(ctx context.Context, name string) error {
+	if _, err := e.gcloud(ctx, "storage", "buckets", "update", "gs://"+name, "--clear-soft-delete"); err != nil {
+		return err
+	}
+	_, err := e.gcloud(ctx, "storage", "rm", "--recursive", "gs://"+name)
+	return err
+}
+
+// DeleteClusters deletes the run's clusters and waits until they are gone.
+func (e *Env) DeleteClusters(ctx context.Context, t *testing.T) error {
+	var errs []error
+	for _, c := range e.clusters {
+		// GKE refuses to delete a cluster that it still creates. Try until it accepts.
+		err := Poll(ctx, t, "GKE to accept the deletion of "+c.Name, 30*time.Minute, 30*time.Second, func() (bool, string, error) {
+			status, err := e.clusterStatus(ctx, c)
+			if err != nil {
+				return false, "", err
+			}
+			if status == "" || status == "STOPPING" {
+				return true, "deleting or gone", nil
+			}
+			if _, err := e.gcloud(ctx, "container", "clusters", "delete", c.Name, "--project="+e.cfg.project, "--location="+c.Region, "--quiet", "--async"); err != nil {
+				return false, "GKE refused: " + lastLines(err.Error(), 1), nil
+			}
+			return true, "deletion started", nil
+		})
+		errs = append(errs, err)
+	}
+	for _, c := range e.clusters {
+		err := Poll(ctx, t, "cluster "+c.Name+" to be gone", 40*time.Minute, 20*time.Second, func() (bool, string, error) {
+			status, err := e.clusterStatus(ctx, c)
+			if err != nil {
+				return false, "", err
+			}
+			return status == "", "status " + status, nil
+		})
+		errs = append(errs, err)
+	}
+	return errors.Join(errs...)
+}
+
+// ownAccounts are the service accounts of this run: the ones Config Connector runs as, and
+// the two that `ha setup` creates.
+func (e *Env) ownAccounts() []string {
+	domain := "@" + e.cfg.project + ".iam.gserviceaccount.com"
+	return []string{e.clusters[0].GSA, e.clusters[1].GSA, leaseControllerGSA + domain, syncerGSA + domain}
+}
+
+// DeleteProjectResources deletes what the run created in the project outside the clusters.
+// Every part is tried, whatever the result of the parts before it.
+func (e *Env) DeleteProjectResources(ctx context.Context) error {
+	var errs []error
+	project := "--project=" + e.cfg.project
+
+	// Remove the grants before the accounts. A grant to a deleted account stays in the
+	// project's policy for good, as a member named "deleted:...".
+	res, err := e.gcloudCommand(ctx, command{
+		name:       "gcloud",
+		args:       []string{"projects", "get-iam-policy", e.cfg.project, "--format=json"},
+		omitOutput: true,
+	})
+	errs = append(errs, err)
+	var policy struct {
+		Bindings []struct {
+			Role    string   `json:"role"`
+			Members []string `json:"members"`
+		} `json:"bindings"`
+	}
+	if err == nil {
+		errs = append(errs, json.Unmarshal([]byte(res.Stdout), &policy))
+	}
+	for _, b := range policy.Bindings {
+		for _, member := range b.Members {
+			for _, account := range e.ownAccounts() {
+				// A grant to a deleted account reads "deleted:serviceAccount:<email>?uid=<id>".
+				if member == "serviceAccount:"+account || strings.HasPrefix(member, "deleted:serviceAccount:"+account+"?") {
+					errs = append(errs, e.gcloudIAM(ctx, "projects", "remove-iam-policy-binding", e.cfg.project,
+						"--member="+member, "--role="+b.Role, "--condition=None"))
+				}
+			}
+		}
+	}
+
+	existing, err := e.serviceAccounts(ctx)
+	errs = append(errs, err)
+	for _, account := range e.ownAccounts() {
+		if !existing[account] {
+			continue
+		}
+		_, err := e.gcloud(ctx, "iam", "service-accounts", "delete", account, project, "--quiet")
+		errs = append(errs, err)
+	}
+
+	if exists, err := e.bucketExists(ctx, e.LeaseBucket()); err != nil {
+		errs = append(errs, err)
+	} else if exists {
+		errs = append(errs, e.deleteBucket(ctx, e.LeaseBucket()))
+	}
+
+	location := "--location=" + registryLocation
+	if _, err := e.gcloud(ctx, "artifacts", "repositories", "describe", e.registryRepo(), project, location, "--format=value(name)"); err == nil {
+		_, err := e.gcloud(ctx, "artifacts", "repositories", "delete", e.registryRepo(), project, location, "--quiet")
+		errs = append(errs, err)
+	}
+
+	// Image names that a failed push left in the local Docker daemon.
+	res, err = e.sh.run(ctx, command{name: "docker", args: []string{"image", "ls", "--format={{.Repository}}:{{.Tag}}"}, omitOutput: true})
+	errs = append(errs, err)
+	var images []string
+	for _, image := range nonEmptyLines(res.Stdout) {
+		if strings.HasPrefix(image, e.imagePrefix()) {
+			images = append(images, image)
+		}
+	}
+	if len(images) > 0 {
+		_, err := e.sh.run(ctx, command{name: "docker", args: append([]string{"image", "rm"}, images...)})
+		errs = append(errs, err)
+	}
+	return errors.Join(errs...)
+}
+
+// bucketExists reports whether a bucket of that name exists.
+func (e *Env) bucketExists(ctx context.Context, name string) (bool, error) {
+	status, err := e.api(ctx, "GET", "https://storage.googleapis.com/storage/v1/b/"+name+"?fields=name", nil, nil)
+	if status == 404 {
+		return false, nil
+	}
+	return err == nil, err
+}
+
+// ReleaseLock gives the project back to other runs. It is the last thing a run deletes.
+func (e *Env) ReleaseLock(ctx context.Context) error {
+	owner, err := e.lockOwner(ctx)
+	if err != nil {
+		return err
+	}
+	if owner != e.cfg.runID {
+		return nil
+	}
+	if err := e.deleteBucket(ctx, e.lockBucket()); err != nil {
+		return err
+	}
+	e.ownsLock = false
+	return nil
+}
+
+// CheckNoTrace compares the project with its state from before the run.
+func (e *Env) CheckNoTrace(ctx context.Context, t *testing.T) error {
+	after, err := e.readProjectState(ctx)
+	if err != nil {
+		return err
+	}
+	problems := e.leftovers(after)
+
+	before, err := e.loadState()
+	if err != nil {
+		return err
+	}
+	if before == nil {
+		t.Logf("the state of the project before the run is not on record; checked for the run's names only")
+	} else {
+		differences, notes := compareStates(before, after)
+		for _, note := range notes {
+			t.Logf("not undone: %s", note)
+		}
+		problems = append(problems, differences...)
+		t.Logf("compared %d kinds of resources and %d IAM grants with the state of %s",
+			len(after.Resources), len(after.Bindings), before.TakenAt.Format(time.RFC3339))
+	}
+	if len(problems) > 0 {
+		return fmt.Errorf("the run left the project changed:\n  %s", strings.Join(problems, "\n  "))
+	}
+	return nil
+}

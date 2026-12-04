@@ -1,0 +1,473 @@
+// Copyright 2026 Google LLC
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//	http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+package harness
+
+import (
+	"context"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"os/exec"
+	"reflect"
+	"strings"
+	"testing"
+	"time"
+
+	syncerv1alpha1 "github.com/gke-labs/kube-etl/syncer/api/v1alpha1"
+	mclv1alpha1 "github.com/gke-labs/multicluster-leader-election/api/v1alpha1"
+)
+
+// The tests in this file need no cloud. They cover the parts of the harness that decide
+// what a run reports and what it keeps out of its logs.
+
+func TestRedact(t *testing.T) {
+	// What `ha setup` prints around a grant: its own line, then what gcloud prints.
+	projectPolicy := `Running: gcloud projects add-iam-policy-binding example --member=serviceAccount:kcc-syncer@example.iam.gserviceaccount.com --role=roles/container.clusterViewer
+auditConfigs:
+- auditLogConfigs:
+  - logType: DATA_READ
+  service: storage.googleapis.com
+bindings:
+- members:
+  - serviceAccount:kcc-syncer@example.iam.gserviceaccount.com
+  - user:someone@example.com
+  role: roles/container.clusterViewer
+- condition:
+    expression: request.time < timestamp("2030-01-01T00:00:00Z")
+    title: temporary
+  members:
+  - group:team@example.com
+  role: roles/owner
+etag: BwYabc123=
+version: 3
+cluster "a": waiting up to 5m0s for Deployment "syncer-controller-manager" to become available
+`
+	bucketPolicy := `bindings:
+- members:
+  - projectEditor:example
+  - projectOwner:example
+  role: roles/storage.legacyBucketOwner
+etag: CAI=
+kind: storage#policy
+resourceId: projects/_/buckets/example-lease
+version: 1
+Multi-cluster HA is healthy.
+`
+	for _, tc := range []struct {
+		name  string
+		input string
+		want  string
+	}{
+		{
+			name:  "project policy",
+			input: projectPolicy,
+			want: `Running: gcloud projects add-iam-policy-binding example --member=serviceAccount:kcc-syncer@example.iam.gserviceaccount.com --role=roles/container.clusterViewer
+[IAM policy removed from the log: 17 lines]
+cluster "a": waiting up to 5m0s for Deployment "syncer-controller-manager" to become available
+`,
+		},
+		{
+			name:  "bucket policy",
+			input: bucketPolicy,
+			want:  "[IAM policy removed from the log: 9 lines]\nMulti-cluster HA is healthy.\n",
+		},
+		{
+			name:  "two policies in a row",
+			input: bucketPolicy + bucketPolicy,
+			want:  "[IAM policy removed from the log: 9 lines]\nMulti-cluster HA is healthy.\n[IAM policy removed from the log: 9 lines]\nMulti-cluster HA is healthy.\n",
+		},
+		{
+			name:  "policy cut off at the end of the output",
+			input: "bindings:\n- members:\n  - user:someone@example.com\n  role: roles/owner",
+			want:  "[IAM policy removed from the log: 4 lines]\n",
+		},
+		{
+			name:  "no policy",
+			input: "HA Status: HEALTHY\n",
+			want:  "HA Status: HEALTHY\n",
+		},
+		{
+			name:  "the word in other output",
+			input: "spec:\n  bindings:\n  - role: roles/viewer\n",
+			want:  "spec:\n  bindings:\n  - role: roles/viewer\n",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := Redact(tc.input)
+			if got != tc.want {
+				t.Errorf("Redact() =\n%s\nwant\n%s", got, tc.want)
+			}
+			for _, member := range []string{"someone@example.com", "team@example.com", "projectOwner:"} {
+				if strings.Contains(got, member) {
+					t.Errorf("Redact() kept the member %q", member)
+				}
+			}
+		})
+	}
+}
+
+func TestSteps(t *testing.T) {
+	s := NewSteps(t)
+	var ran []string
+	step := func(name string) func(*testing.T) {
+		return func(*testing.T) { ran = append(ran, name) }
+	}
+
+	s.Run("a/one", nil, step("a/one"))
+	s.Run("a/two", []string{"a/"}, func(t *testing.T) {
+		ran = append(ran, "a/two")
+		t.Skip("stands for a step that did not pass")
+	})
+	s.Run("a/three", []string{"a/"}, step("a/three")) // skipped: a/two did not pass
+	s.Run("b/one", []string{"a/one"}, step("b/one"))  // runs: it needs a/one only
+	s.Run("b/two", []string{"a/two"}, step("b/two"))  // skipped
+	s.Run("c/one", nil, step("c/one"))                // runs: it needs nothing, like teardown
+	s.Assume("d/")
+	s.Run("e/one", []string{"d/"}, step("e/one")) // runs: an earlier invocation ran d/
+
+	want := []string{"a/one", "a/two", "b/one", "c/one", "e/one"}
+	if !reflect.DeepEqual(ran, want) {
+		t.Errorf("steps that ran: %v, want %v", ran, want)
+	}
+}
+
+func TestParseStatus(t *testing.T) {
+	healthy := Result{Stdout: `CONTEXT                              PROJECT  LOCATION  HA          ROLE
+gke_example_us-east1_kcc-ha-x-a  example  us-east1  Configured  Leader
+gke_example_us-west1_kcc-ha-x-b  example  us-west1  Configured  Standby
+
+Lease: cnrm-system/kcc-multicluster-lease, held by gke_example_us-east1_kcc-ha-x-a (renewed 1s ago)
+HA Status: HEALTHY
+`}
+	got := parseStatus(healthy)
+	if got.state != "HEALTHY" || got.exitCode != 0 {
+		t.Errorf("state %q, exit code %d; want HEALTHY, 0", got.state, got.exitCode)
+	}
+	wantRoles := map[string]string{"gke_example_us-east1_kcc-ha-x-a": "Leader", "gke_example_us-west1_kcc-ha-x-b": "Standby"}
+	if !reflect.DeepEqual(got.roles, wantRoles) {
+		t.Errorf("roles %v, want %v", got.roles, wantRoles)
+	}
+
+	notSetUp := Result{Stdout: `CONTEXT                              PROJECT  LOCATION  HA              ROLE
+gke_example_us-east1_kcc-ha-x-a  example  us-east1  Not configured  -
+
+HA Status: NOT DETECTED
+`}
+	got = parseStatus(notSetUp)
+	if got.state != "NOT DETECTED" || len(got.roles) != 0 {
+		t.Errorf("state %q, roles %v; want NOT DETECTED and no roles", got.state, got.roles)
+	}
+}
+
+func TestUpstreamHATypes(t *testing.T) {
+	leader := &Cluster{Key: "a", Identity: "projects/example/locations/us-east1/clusters/kcc-ha-x-a"}
+	standby := &Cluster{Key: "b", Identity: "projects/example/locations/us-west1/clusters/kcc-ha-x-b"}
+
+	leaseJSON := `{
+		"apiVersion": "multicluster.x-k8s.io/v1alpha1",
+		"kind": "MultiClusterLease",
+		"metadata": {"name": "kcc-multicluster-lease", "namespace": "cnrm-system"},
+		"spec": {
+			"holderIdentity": "projects/example/locations/us-east1/clusters/kcc-ha-x-a",
+			"leaseDurationSeconds": 15,
+			"renewTime": "2026-12-03T01:21:12.209183Z",
+			"retryPeriodSeconds": 15
+		},
+		"status": {
+			"globalHolderIdentity": "projects/example/locations/us-east1/clusters/kcc-ha-x-a",
+			"globalLeaseDurationSeconds": 15,
+			"globalLeaseTransitions": 3,
+			"globalRenewTime": "2026-12-03T01:21:12Z",
+			"observedGeneration": 202
+		}
+	}`
+	var l mclv1alpha1.MultiClusterLease
+	if err := json.Unmarshal([]byte(leaseJSON), &l); err != nil {
+		t.Fatalf("unmarshaling MultiClusterLease: %v", err)
+	}
+	if got := leaseHolderIdentity(&l); got != leader.Identity {
+		t.Errorf("leaseHolderIdentity() = %q, want %q", got, leader.Identity)
+	}
+	if got := LeaseTransitions(&l); got != 3 {
+		t.Errorf("LeaseTransitions() = %d, want 3", got)
+	}
+
+	syncerListJSON := `{
+		"apiVersion": "v1",
+		"kind": "List",
+		"items": [
+			{
+				"apiVersion": "syncer.gke.io/v1alpha1",
+				"kind": "KRMSyncer",
+				"metadata": {"name": "kcc-multicluster-lease", "namespace": "cnrm-system"},
+				"spec": {
+					"mode": "pull",
+					"suspend": false,
+					"remote": {
+						"gkeCluster": {
+							"project": "example",
+							"location": "us-east1",
+							"name": "kcc-ha-x-a",
+							"endpoint": "Default"
+						}
+					}
+				},
+				"status": {
+					"observedGeneration": 3,
+					"conditions": [
+						{
+							"type": "Ready",
+							"status": "True",
+							"reason": "Syncing",
+							"message": "Syncing resources",
+							"lastTransitionTime": "2026-12-03T01:10:53Z"
+						}
+					]
+				}
+			}
+		]
+	}`
+	var list syncerv1alpha1.KRMSyncerList
+	if err := json.Unmarshal([]byte(syncerListJSON), &list); err != nil {
+		t.Fatalf("unmarshaling KRMSyncerList: %v", err)
+	}
+	if len(list.Items) != 1 {
+		t.Fatalf("got %d syncers, want 1", len(list.Items))
+	}
+	if problems := checkSyncer(standby, leader, list.Items[0]); len(problems) != 0 {
+		t.Errorf("healthy standby syncer reported problems: %v", problems)
+	}
+	if problems := checkSyncer(leader, leader, list.Items[0]); len(problems) != 1 {
+		t.Errorf("unsuspended leader syncer problems = %v, want 1", problems)
+	}
+	list.Items[0].Status.FailedObjects = 2
+	if problems := checkSyncer(standby, leader, list.Items[0]); len(problems) != 1 {
+		t.Errorf("standby syncer with failedObjects=2 problems = %v, want 1", problems)
+	}
+}
+
+func TestRenderOperator(t *testing.T) {
+	if _, err := exec.LookPath("kubectl"); err != nil {
+		t.Skip("kubectl not installed")
+	}
+	root, err := findRepoRoot()
+	if err != nil {
+		t.Fatalf("findRepoRoot(): %v", err)
+	}
+	e := &Env{
+		cfg:     &config{project: "example", runID: "test1", repoRoot: root, version: "1.0.0"},
+		workDir: t.TempDir(),
+		sh:      &shell{env: os.Environ()},
+	}
+	manifest, err := e.RenderOperator(context.Background())
+	if err != nil {
+		t.Fatalf("RenderOperator() failed: %v", err)
+	}
+	for _, want := range []string{
+		"image: us-docker.pkg.dev/example/kcc-ha-test1/operator:1.0.0",
+		"--local-repo=/configconnector-operator/channels",
+		"--image-prefix=us-docker.pkg.dev/example/kcc-ha-test1/",
+	} {
+		if !strings.Contains(manifest, want) {
+			t.Errorf("rendered manifest missing %q", want)
+		}
+	}
+}
+
+func TestCompareStates(t *testing.T) {
+	before := &projectState{
+		Resources: map[string][]string{"buckets": {"keep"}, "GKE clusters": {"old us-central1-a"}},
+		Bindings: map[string]binding{
+			"1": {Role: "roles/owner"},
+			"2": {Role: "roles/viewer"},
+		},
+	}
+	same := &projectState{
+		Resources: map[string][]string{"buckets": {"keep"}, "GKE clusters": {"old us-central1-a"}},
+		Bindings:  map[string]binding{"1": {Role: "roles/owner"}, "2": {Role: "roles/viewer"}},
+	}
+	if differences, notes := compareStates(before, same); len(differences) != 0 || len(notes) != 0 {
+		t.Errorf("equal states differ: %v, notes %v", differences, notes)
+	}
+
+	after := &projectState{
+		Resources: map[string][]string{"buckets": {"keep", "kcc-ha-x-lease"}, "GKE clusters": {}},
+		Bindings: map[string]binding{
+			"1": {Role: "roles/owner"},
+			"3": {Role: "roles/container.clusterViewer", OfRun: true},
+			"4": {Role: "roles/pubsub.admin", OfRun: true, Deleted: true},
+			"5": {Role: "roles/networkconnectivity.serviceAgent", ServiceAgent: true},
+		},
+	}
+	differences, notes := compareStates(before, after)
+	wantDifferences := []string{
+		`GKE clusters: "old us-central1-a" is gone`,
+		`buckets: "kcc-ha-x-lease" is new`,
+		"IAM: a grant of roles/viewer is gone (1)",
+		"IAM: roles/container.clusterViewer is still granted to a service account of an HA run (1)",
+		"IAM: roles/pubsub.admin is still granted to a deleted service account of an HA run (1)",
+	}
+	if !reflect.DeepEqual(differences, wantDifferences) {
+		t.Errorf("differences:\n  %s\nwant:\n  %s", strings.Join(differences, "\n  "), strings.Join(wantDifferences, "\n  "))
+	}
+	wantNotes := []string{"IAM: Google granted roles/networkconnectivity.serviceAgent to one of its service agents"}
+	if !reflect.DeepEqual(notes, wantNotes) {
+		t.Errorf("notes %v, want %v", notes, wantNotes)
+	}
+}
+
+func TestIsRunMember(t *testing.T) {
+	for member, want := range map[string]bool{
+		"serviceAccount:kcc-ha-e1a2b3-a@example.iam.gserviceaccount.com":              true,
+		"serviceAccount:kcc-mcl@example.iam.gserviceaccount.com":                      true,
+		"deleted:serviceAccount:kcc-syncer@example.iam.gserviceaccount.com?uid=12345": true,
+		"serviceAccount:kcc-mcl-other@example.iam.gserviceaccount.com":                false,
+		"serviceAccount:service-123@container-engine-robot.iam.gserviceaccount.com":   false,
+		"user:someone@example.com":                                                       false,
+		"serviceAccount:my-kcc-ha-app@example.iam.gserviceaccount.com":                   false,
+		"serviceAccount:kcc-ha-e1a2b3-app@example.iam.gserviceaccount.com":               false,
+		"serviceAccount:example.svc.id.goog[cnrm-system/kcc-mcl]":                        false,
+		"serviceAccount:kcc-ha-e1a2b3-b@example.iam.gserviceaccount.com?uid=anything":    true,
+		"deleted:serviceAccount:kcc-ha-e1a2b3-b@example.iam.gserviceaccount.com?uid=678": true,
+	} {
+		if got := isRunMember(member); got != want {
+			t.Errorf("isRunMember(%q) = %t, want %t", member, got, want)
+		}
+	}
+}
+
+// handovers is a timeline for the tests of the audit-log rules: cluster a leads, hands over
+// to b during a failover from 12:10 to 12:11, and gets the lead back during a failover from
+// 12:20 to 12:21.
+func handovers() (a, b *Cluster, timeline []leadership) {
+	a = &Cluster{Key: "a", GSA: "a@example"}
+	b = &Cluster{Key: "b", GSA: "b@example"}
+	timeline = []leadership{
+		{leader: a, from: minute(0), until: minute(11)},
+		{leader: b, from: minute(10), until: minute(21)},
+		{leader: a, from: minute(20)},
+	}
+	return a, b, timeline
+}
+
+func minute(m int) time.Time {
+	return time.Date(2026, 1, 1, 12, m, 0, 0, time.UTC)
+}
+
+func TestSortWrites(t *testing.T) {
+	a, b, timeline := handovers()
+	writes := []Write{
+		{at: minute(1), principal: a.GSA, method: "CreateTopic"},
+		{at: minute(2), principal: a.GSA, method: "CreateGroup"},
+		{at: minute(12), principal: b.GSA, method: "UpdateTopic"},
+		{at: minute(22), principal: a.GSA, method: "UpdateTopic"},
+	}
+	byLeadership, stray := sortWrites(timeline, writes)
+	if want := []int{2, 1, 1}; !reflect.DeepEqual(byLeadership, want) || len(stray) != 0 {
+		t.Errorf("writes of the leaders: %v, stray %v; want %v and none", byLeadership, stray, want)
+	}
+	if problems := singleWriter(t, timeline, writes); len(problems) != 0 {
+		t.Errorf("problems %v, want none", problems)
+	}
+
+	// The old leader writes two minutes after it handed over, and the standby writes before
+	// it ever led.
+	bad := []Write{
+		{at: minute(13), principal: a.GSA, method: "UpdateTopic"},
+		{at: minute(5), principal: b.GSA, method: "CreateGroup"},
+	}
+	if _, stray := sortWrites(timeline, bad); len(stray) != 2 {
+		t.Errorf("stray writes: %v, want both", stray)
+	}
+
+	// A log without a write of every leader proves nothing.
+	if problems := singleWriter(t, timeline, writes[:2]); len(problems) != 2 {
+		t.Errorf("problems %v, want one for each of the two stretches without a write", problems)
+	}
+}
+
+func TestCreatedAgain(t *testing.T) {
+	a, b, timeline := handovers()
+	writes := []Write{
+		{at: minute(1), principal: a.GSA, method: "google.pubsub.v1.Publisher.CreateTopic"},
+		{at: minute(1), principal: a.GSA, method: "storage.buckets.create"},
+		{at: minute(12), principal: b.GSA, method: "google.pubsub.v1.Publisher.UpdateTopic"},
+		{at: minute(22), principal: a.GSA, method: "google.monitoring.dashboard.v1.DashboardsService.UpdateDashboard"},
+	}
+	if again := createdAgain(timeline, writes); len(again) != 0 {
+		t.Errorf("created again: %v, want none", again)
+	}
+
+	// The new leader creates a group that the first leader had created, and the first
+	// leader does the same with a network when it leads again.
+	writes = append(writes,
+		Write{at: minute(12), principal: b.GSA, method: "google.monitoring.v3.GroupService.CreateGroup"},
+		Write{at: minute(22), principal: a.GSA, method: "v1.compute.networks.insert"},
+	)
+	if again := createdAgain(timeline, writes); len(again) != 2 {
+		t.Errorf("created again: %v, want the group and the network", again)
+	}
+
+	// Without a failover nothing can be created again.
+	if again := createdAgain(timeline[:1], writes); len(again) != 0 {
+		t.Errorf("created again without a failover: %v, want none", again)
+	}
+}
+
+func TestAPIRefreshesExpiredToken(t *testing.T) {
+	var seenBodies []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var payload map[string]string
+		_ = json.NewDecoder(r.Body).Decode(&payload)
+		seenBodies = append(seenBodies, payload["name"])
+		if r.Header.Get("Authorization") != "Bearer fresh-token" {
+			w.WriteHeader(http.StatusUnauthorized)
+			_, _ = w.Write([]byte(`{"error":{"code":401}}`))
+			return
+		}
+		_, _ = w.Write([]byte(`{"ok":true}`))
+	}))
+	defer srv.Close()
+
+	fetches := 0
+	e := &Env{
+		cfg: &config{project: "example"},
+		fetchToken: func(context.Context) (string, error) {
+			fetches++
+			if fetches == 1 {
+				return "stale-token", nil
+			}
+			return "fresh-token", nil
+		},
+	}
+
+	var out struct {
+		OK bool `json:"ok"`
+	}
+	status, err := e.api(context.Background(), "POST", srv.URL, map[string]string{"name": "bucket"}, &out)
+	if err != nil {
+		t.Fatalf("api() failed: %v", err)
+	}
+	if status != http.StatusOK || !out.OK {
+		t.Errorf("status=%d ok=%t, want 200 true", status, out.OK)
+	}
+	if fetches != 2 {
+		t.Errorf("token fetched %d times, want 2", fetches)
+	}
+	if want := []string{"bucket", "bucket"}; !reflect.DeepEqual(seenBodies, want) {
+		t.Errorf("request bodies = %v, want %v (body must be resent on retry)", seenBodies, want)
+	}
+}

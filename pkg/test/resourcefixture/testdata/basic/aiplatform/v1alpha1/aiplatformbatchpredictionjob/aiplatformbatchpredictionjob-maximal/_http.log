@@ -203,7 +203,7 @@ OK
   },
   "model": "projects/${projectNumber}/locations/us-central1/models/0",
   "modelVersionId": "1",
-  "name": "projects/${projectNumber}/locations/us-central1/batchPredictionJobs/8871658410525851648",
+  "name": "projects/${projectNumber}/locations/us-central1/batchPredictionJobs/${batchPredictionJobID}",
   "outputConfig": {
     "gcsDestination": {
       "outputUriPrefix": "gs://bpj-max-dep-${uniqueId}/output"
@@ -220,7 +220,7 @@ OK
 GRPC /google.cloud.aiplatform.v1.JobService/GetBatchPredictionJob
 
 {
-  "name": "projects/${projectId}/locations/us-central1/batchPredictionJobs/8871658410525851648"
+  "name": "projects/${projectId}/locations/us-central1/batchPredictionJobs/${batchPredictionJobID}"
 }
 
 OK
@@ -254,7 +254,7 @@ OK
   },
   "model": "projects/${projectNumber}/locations/us-central1/models/0",
   "modelVersionId": "1",
-  "name": "projects/${projectNumber}/locations/us-central1/batchPredictionJobs/8871658410525851648",
+  "name": "projects/${projectNumber}/locations/us-central1/batchPredictionJobs/${batchPredictionJobID}",
   "outputConfig": {
     "gcsDestination": {
       "outputUriPrefix": "gs://bpj-max-dep-${uniqueId}/output"
@@ -271,7 +271,7 @@ OK
 GRPC /google.cloud.aiplatform.v1.JobService/GetBatchPredictionJob
 
 {
-  "name": "projects/${projectId}/locations/us-central1/batchPredictionJobs/8871658410525851648"
+  "name": "projects/${projectId}/locations/us-central1/batchPredictionJobs/${batchPredictionJobID}"
 }
 
 OK
@@ -305,7 +305,7 @@ OK
   },
   "model": "projects/${projectNumber}/locations/us-central1/models/0",
   "modelVersionId": "1",
-  "name": "projects/${projectNumber}/locations/us-central1/batchPredictionJobs/8871658410525851648",
+  "name": "projects/${projectNumber}/locations/us-central1/batchPredictionJobs/${batchPredictionJobID}",
   "outputConfig": {
     "gcsDestination": {
       "outputUriPrefix": "gs://bpj-max-dep-${uniqueId}/output"
@@ -322,7 +322,7 @@ OK
 GRPC /google.cloud.aiplatform.v1.JobService/DeleteBatchPredictionJob
 
 {
-  "name": "projects/${projectId}/locations/us-central1/batchPredictionJobs/8871658410525851648"
+  "name": "projects/${projectId}/locations/us-central1/batchPredictionJobs/${batchPredictionJobID}"
 }
 
 OK
