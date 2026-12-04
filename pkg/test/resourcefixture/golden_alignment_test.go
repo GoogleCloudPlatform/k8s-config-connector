@@ -653,17 +653,6 @@ func compareJSON(t *testing.T, context, realJSON, mockJSON string) {
 		mockObj = normalizeRepresentation(mockObj)
 	}
 
-	if strings.Contains(context, "/completionConfig, method GET, call 0 response body") {
-		if rMap, ok := realObj.(map[string]interface{}); ok {
-			delete(rMap, "maxSuggestions")
-			delete(rMap, "minPrefixLength")
-		}
-		if mMap, ok := mockObj.(map[string]interface{}); ok {
-			delete(mMap, "maxSuggestions")
-			delete(mMap, "minPrefixLength")
-		}
-	}
-
 	if diff := cmp.Diff(realObj, mockObj); diff != "" {
 		t.Errorf("%s: payload mismatch (-real +mock):\n%s", context, diff)
 	}

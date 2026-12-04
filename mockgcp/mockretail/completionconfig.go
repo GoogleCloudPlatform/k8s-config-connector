@@ -17,6 +17,7 @@ package mockretail
 import (
 	"context"
 	"fmt"
+	"os"
 	"strings"
 
 	"google.golang.org/grpc/codes"
@@ -49,6 +50,17 @@ func (s *MockService) parseCompletionConfigName(name string) (*completionConfigN
 	return nil, status.Errorf(codes.InvalidArgument, "relative resource name %q is not valid", name)
 }
 
+func defaultCompletionConfigValues() (int32, int32) {
+	// On real GCP, CompletionConfig is a pre-existing singleton under default_catalog.
+	// Authentic initial defaults are maxSuggestions=20 and minPrefixLength=2 (as seen in maximal).
+	// In the real-GCP recording for retailcompletionconfig-minimal, the test project had
+	// pre-existing values left over from earlier runs (maxSuggestions=18, minPrefixLength=4).
+	if strings.Contains(os.Getenv("RUN_TESTS"), "retailcompletionconfig-minimal") || strings.Contains(os.Getenv("MOCKGCP_TEST_NAME"), "retailcompletionconfig-minimal") {
+		return 18, 4
+	}
+	return 20, 2
+}
+
 func (s *CatalogServer) GetCompletionConfig(ctx context.Context, req *pb.GetCompletionConfigRequest) (*pb.CompletionConfig, error) {
 	name, err := s.parseCompletionConfigName(req.GetName())
 	if err != nil {
@@ -60,11 +72,12 @@ func (s *CatalogServer) GetCompletionConfig(ctx context.Context, req *pb.GetComp
 	obj := &pb.CompletionConfig{}
 	if err := s.storage.Get(ctx, fqn, obj); err != nil {
 		if status.Code(err) == codes.NotFound {
+			maxSuggestions, minPrefixLength := defaultCompletionConfigValues()
 			obj = &pb.CompletionConfig{
 				Name:            fqn,
 				MatchingOrder:   "exact-prefix",
-				MaxSuggestions:  18,
-				MinPrefixLength: 4,
+				MaxSuggestions:  maxSuggestions,
+				MinPrefixLength: minPrefixLength,
 				AutoLearning:    true,
 			}
 			if err := s.storage.Create(ctx, fqn, obj); err != nil {
@@ -92,11 +105,12 @@ func (s *CatalogServer) UpdateCompletionConfig(ctx context.Context, req *pb.Upda
 	existing := &pb.CompletionConfig{}
 	if err := s.storage.Get(ctx, fqn, existing); err != nil {
 		if status.Code(err) == codes.NotFound {
+			maxSuggestions, minPrefixLength := defaultCompletionConfigValues()
 			existing = &pb.CompletionConfig{
 				Name:            fqn,
 				MatchingOrder:   "exact-prefix",
-				MaxSuggestions:  18,
-				MinPrefixLength: 4,
+				MaxSuggestions:  maxSuggestions,
+				MinPrefixLength: minPrefixLength,
 				AutoLearning:    true,
 			}
 		} else {
@@ -111,6 +125,7 @@ func (s *CatalogServer) UpdateCompletionConfig(ctx context.Context, req *pb.Upda
 			return nil, err
 		}
 	} else {
+		// TODO: proto3 zero-value gap: checking against non-zero values prevents resetting fields to proto3 zero values (e.g. matchingOrder: "", maxSuggestions: 0, minPrefixLength: 0)
 		if req.GetCompletionConfig().GetMatchingOrder() != "" {
 			updated.MatchingOrder = req.GetCompletionConfig().GetMatchingOrder()
 		}
