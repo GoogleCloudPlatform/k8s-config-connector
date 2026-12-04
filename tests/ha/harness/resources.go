@@ -1,0 +1,372 @@
+// Copyright 2026 Google LLC
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//	http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+package harness
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"sort"
+	"strings"
+	"testing"
+	"time"
+)
+
+// testResource is one kind of Config Connector object that the tests create.
+type testResource struct {
+	kind string
+	crd  string
+	// generatedID is true when the GCP service chooses the resource's ID. A new leader that
+	// does not know that ID creates the resource a second time.
+	generatedID bool
+}
+
+// testResources cover the three kinds of controller:
+//
+//   - PubSubTopic and StorageBucket: Terraform-based controller, the object's name is the ID
+//   - MonitoringNotificationChannel: Terraform-based controller, the service generates the ID
+//   - MonitoringGroup: DCL-based controller, the service generates the ID
+//   - MonitoringDashboard: direct controller, the object's name is the ID
+var testResources = []testResource{
+	{kind: "PubSubTopic", crd: "pubsubtopics.pubsub.cnrm.cloud.google.com"},
+	{kind: "StorageBucket", crd: "storagebuckets.storage.cnrm.cloud.google.com"},
+	{kind: "MonitoringNotificationChannel", crd: "monitoringnotificationchannels.monitoring.cnrm.cloud.google.com", generatedID: true},
+	{kind: "MonitoringGroup", crd: "monitoringgroups.monitoring.cnrm.cloud.google.com", generatedID: true},
+	{kind: "MonitoringDashboard", crd: "monitoringdashboards.monitoring.cnrm.cloud.google.com"},
+}
+
+// changeLabel is the label on the topic that the tests change to see who writes to GCP.
+const changeLabel = "change"
+
+func (e *Env) topicName() string  { return e.marker() + "-topic" }
+func (e *Env) dataBucket() string { return e.marker() + "-data-" + e.cfg.project }
+
+// ResourceManifest is applied to both clusters, as a GitOps tool would do it. Every GCP
+// resource in it is free of charge and holds no data.
+//
+// The topic's label differs from invocation to invocation. So the leader also writes to GCP
+// when the checks run again on an environment that has the resources already, and the
+// audit-log check has a write of every leader to look at.
+func (e *Env) ResourceManifest() string {
+	replacer := strings.NewReplacer(
+		"${MARK}", e.marker(),
+		"${TOPIC}", e.topicName(),
+		"${DATA_BUCKET}", e.dataBucket(),
+		"${NAMESPACE}", testNamespace,
+		"${PURPOSE}", purposeLabel,
+		"${CHANGE_LABEL}", changeLabel,
+		"${CHANGE}", e.firstChange,
+	)
+	return replacer.Replace(`apiVersion: pubsub.cnrm.cloud.google.com/v1beta1
+kind: PubSubTopic
+metadata:
+  name: ${TOPIC}
+  namespace: ${NAMESPACE}
+  labels:
+    purpose: ${PURPOSE}
+    ${CHANGE_LABEL}: ${CHANGE}
+---
+apiVersion: storage.cnrm.cloud.google.com/v1beta1
+kind: StorageBucket
+metadata:
+  name: ${DATA_BUCKET}
+  namespace: ${NAMESPACE}
+  labels:
+    purpose: ${PURPOSE}
+  annotations:
+    cnrm.cloud.google.com/force-destroy: "true"
+spec:
+  location: US
+  uniformBucketLevelAccess: true
+  publicAccessPrevention: enforced
+  softDeletePolicy:
+    retentionDurationSeconds: 0
+---
+apiVersion: monitoring.cnrm.cloud.google.com/v1beta1
+kind: MonitoringNotificationChannel
+metadata:
+  name: ${MARK}-channel
+  namespace: ${NAMESPACE}
+spec:
+  type: email
+  labels:
+    email_address: ${MARK}@example.com
+  description: "temporary: ${MARK}"
+  enabled: false
+---
+apiVersion: monitoring.cnrm.cloud.google.com/v1beta1
+kind: MonitoringGroup
+metadata:
+  name: ${MARK}-group
+  namespace: ${NAMESPACE}
+spec:
+  displayName: "temporary: ${MARK} group"
+  filter: resource.metadata.name=has_substring("${MARK}-nothing")
+---
+apiVersion: monitoring.cnrm.cloud.google.com/v1beta1
+kind: MonitoringDashboard
+metadata:
+  name: ${MARK}-dashboard
+  namespace: ${NAMESPACE}
+spec:
+  displayName: "temporary: ${MARK} dashboard"
+  columnLayout:
+    columns:
+      - weight: 1
+        widgets:
+          - title: "HA end-to-end test"
+            text:
+              content: "temporary: ${MARK}"
+              format: MARKDOWN
+`)
+}
+
+type condition struct {
+	Type    string `json:"type"`
+	Status  string `json:"status"`
+	Reason  string `json:"reason"`
+	Message string `json:"message"`
+}
+
+func findCondition(conditions []condition, conditionType string) condition {
+	for _, c := range conditions {
+		if c.Type == conditionType {
+			return c
+		}
+	}
+	return condition{}
+}
+
+// object is what the tests read of a Config Connector object.
+type object struct {
+	Kind     string `json:"kind"`
+	Metadata struct {
+		Name       string `json:"name"`
+		Generation int64  `json:"generation"`
+	} `json:"metadata"`
+	Spec struct {
+		ResourceID string `json:"resourceID"`
+	} `json:"spec"`
+	Status struct {
+		Conditions         []condition     `json:"conditions"`
+		ObservedGeneration int64           `json:"observedGeneration"`
+		Name               json.RawMessage `json:"name"`
+		ExternalRef        json.RawMessage `json:"externalRef"`
+	} `json:"status"`
+}
+
+func (o object) id() string { return o.Kind + "/" + o.Metadata.Name }
+
+// upToDate reports whether Config Connector has reconciled the object.
+func (o object) upToDate() bool {
+	ready := findCondition(o.Status.Conditions, "Ready")
+	return ready.Status == "True" && ready.Reason == "UpToDate"
+}
+
+// identity is how the object points at its GCP resource. A standby needs it from the leader.
+func (o object) identity() string {
+	return fmt.Sprintf("spec.resourceID=%q status.name=%s status.externalRef=%s", o.Spec.ResourceID, o.Status.Name, o.Status.ExternalRef)
+}
+
+func (o object) hasIdentity() bool {
+	return o.Spec.ResourceID != "" || len(o.Status.Name) > 0 || len(o.Status.ExternalRef) > 0
+}
+
+// objects reads the test objects from one cluster, by kind and name.
+func (e *Env) objects(ctx context.Context, c *Cluster) (map[string]object, error) {
+	res, err := e.sh.run(ctx, command{
+		name:  "kubectl",
+		args:  []string{"--context=" + c.Context, "get", "-f", "-", "--ignore-not-found", "-o", "json"},
+		stdin: e.ResourceManifest(),
+	})
+	if err != nil {
+		return nil, err
+	}
+	found := map[string]object{}
+	if strings.TrimSpace(res.Stdout) == "" {
+		return found, nil
+	}
+	// kubectl prints a list, or the object itself when it found only one.
+	var list struct {
+		Kind  string   `json:"kind"`
+		Items []object `json:"items"`
+	}
+	if err := json.Unmarshal([]byte(res.Stdout), &list); err != nil {
+		return nil, err
+	}
+	if list.Kind != "List" {
+		var single object
+		if err := json.Unmarshal([]byte(res.Stdout), &single); err != nil {
+			return nil, err
+		}
+		list.Items = []object{single}
+	}
+	for _, o := range list.Items {
+		found[o.id()] = o
+	}
+	return found, nil
+}
+
+// NotReconciled returns the test objects that the leader has not brought up to date.
+func (e *Env) NotReconciled(ctx context.Context, leader *Cluster) ([]string, error) {
+	objects, err := e.objects(ctx, leader)
+	if err != nil {
+		return nil, err
+	}
+	var waiting []string
+	if len(objects) != len(testResources) {
+		waiting = append(waiting, fmt.Sprintf("%d objects of %d exist", len(objects), len(testResources)))
+	}
+	for _, id := range sortedKeys(objects) {
+		o := objects[id]
+		ready := findCondition(o.Status.Conditions, "Ready")
+		if !o.upToDate() || o.Status.ObservedGeneration != o.Metadata.Generation {
+			waiting = append(waiting, fmt.Sprintf("%s: Ready=%s (%s), observed generation %d of %d: %s",
+				id, ready.Status, ready.Reason, o.Status.ObservedGeneration, o.Metadata.Generation, ready.Message))
+		}
+	}
+	return waiting, nil
+}
+
+// NotSynced returns what the standby lacks to take over: the leader's status for every test
+// object and, for a kind whose ID the service generates, the leader's pointer to the GCP
+// resource. Without that pointer a new leader creates the resource a second time.
+func (e *Env) NotSynced(ctx context.Context, leader *Cluster) ([]string, error) {
+	onLeader, err := e.objects(ctx, leader)
+	if err != nil {
+		return nil, err
+	}
+	onStandby, err := e.objects(ctx, e.Other(leader))
+	if err != nil {
+		return nil, err
+	}
+	generated := map[string]bool{}
+	for _, r := range testResources {
+		generated[r.kind] = r.generatedID
+	}
+
+	var waiting []string
+	for _, id := range sortedKeys(onLeader) {
+		l := onLeader[id]
+		s, ok := onStandby[id]
+		switch {
+		case !ok:
+			waiting = append(waiting, id+": not on the standby")
+		case !s.upToDate():
+			ready := findCondition(s.Status.Conditions, "Ready")
+			waiting = append(waiting, fmt.Sprintf("%s: the standby's copy is Ready=%s (%s)", id, ready.Status, ready.Reason))
+		case !generated[l.Kind]:
+			// The name of the object is the ID of the resource. There is nothing to copy.
+		case !l.hasIdentity():
+			waiting = append(waiting, id+": the leader records no ID for the GCP resource")
+		case s.identity() != l.identity():
+			waiting = append(waiting, fmt.Sprintf("%s: the standby has %s, the leader has %s", id, s.identity(), l.identity()))
+		}
+	}
+	return waiting, nil
+}
+
+// gcpCounts counts the GCP resources of the test objects, by kind. Each must be 1 while the
+// objects exist: 0 means that a resource was deleted, 2 that a leader created it again.
+//
+// The lists are filtered here and not by gcloud, so that a filter that matches nothing by
+// mistake cannot pass for "nothing is left".
+func (e *Env) gcpCounts(ctx context.Context) (map[string]int, error) {
+	counts := map[string]int{}
+	project := "--project=" + e.cfg.project
+
+	res, err := e.gcloud(ctx, "pubsub", "topics", "list", project, "--format=value(name)")
+	if err != nil {
+		return nil, err
+	}
+	for _, name := range nonEmptyLines(res.Stdout) {
+		if strings.HasSuffix(name, "/topics/"+e.topicName()) {
+			counts["PubSubTopic"]++
+		}
+	}
+
+	res, err = e.gcloud(ctx, "storage", "buckets", "list", project, "--format=value(name)")
+	if err != nil {
+		return nil, err
+	}
+	for _, name := range nonEmptyLines(res.Stdout) {
+		if name == e.dataBucket() {
+			counts["StorageBucket"]++
+		}
+	}
+
+	for _, m := range monitoredKinds {
+		listed, err := e.listMonitoring(ctx, m.url, m.field)
+		if err != nil {
+			return nil, err
+		}
+		counts[m.kind] = len(e.ofRun(listed))
+	}
+	return counts, nil
+}
+
+// ofRun returns the Monitoring objects that this run created.
+func (e *Env) ofRun(listed []monitoringObject) []monitoringObject {
+	var own []monitoringObject
+	for _, o := range listed {
+		if strings.Contains(o.DisplayName, e.marker()) || strings.Contains(o.Description, e.marker()) {
+			own = append(own, o)
+		}
+	}
+	return own
+}
+
+// WrongCounts returns the kinds that do not have exactly want GCP resources.
+func (e *Env) WrongCounts(ctx context.Context, want int) ([]string, error) {
+	counts, err := e.gcpCounts(ctx)
+	if err != nil {
+		return nil, err
+	}
+	var wrong []string
+	for _, r := range testResources {
+		if counts[r.kind] != want {
+			wrong = append(wrong, fmt.Sprintf("%s: %d in GCP, want %d", r.kind, counts[r.kind], want))
+		}
+	}
+	sort.Strings(wrong)
+	return wrong, nil
+}
+
+// ChangeValue returns a value for the topic's change label that no earlier change had.
+func ChangeValue(what string) string {
+	return fmt.Sprintf("%s-%d", what, time.Now().Unix())
+}
+
+// ChangeTopic changes a label of the topic on both clusters and waits until GCP has it. It
+// returns when it made the change.
+func (e *Env) ChangeTopic(ctx context.Context, t *testing.T, value string) (time.Time, error) {
+	t.Helper()
+	at := time.Now()
+	patch := fmt.Sprintf(`{"metadata":{"labels":{%q:%q}}}`, changeLabel, value)
+	for _, c := range e.clusters {
+		if _, err := e.kubectl(ctx, c, "-n", testNamespace, "patch", "pubsubtopic", e.topicName(), "--type=merge", "-p", patch); err != nil {
+			return at, err
+		}
+	}
+	err := Poll(ctx, t, "label "+changeLabel+"="+value+" on the topic in GCP", 2*time.Minute, 5*time.Second, func() (bool, string, error) {
+		res, err := e.gcloud(ctx, "pubsub", "topics", "describe", e.topicName(), "--project="+e.cfg.project, "--format=value(labels."+changeLabel+")")
+		if err != nil {
+			return false, "", err
+		}
+		got := strings.TrimSpace(res.Stdout)
+		return got == value, "GCP has " + got, nil
+	})
+	return at, err
+}

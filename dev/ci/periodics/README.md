@@ -21,3 +21,14 @@ export ARTIFACTS
 
 dev/ci/periodics/e2e-suite monitoring
 ```
+
+## Multi-cluster HA
+
+`dev/ci/periodics/ha-e2e <suite>` runs the end-to-end tests of the `config-connector ha`
+commands on real GKE clusters. It works in an existing project and deletes what it creates:
+
+```
+HA_E2E_PROJECT=$(gcloud config get-value project) dev/ci/periodics/ha-e2e cluster
+```
+
+See [tests/ha/README.md](../../../tests/ha/README.md) for what a run creates and what it needs.

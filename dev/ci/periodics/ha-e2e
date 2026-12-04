@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# dev/ci/periodics/ha-e2e runs one suite of the multi-cluster HA end-to-end tests.
+#
+# The suites run against real GKE clusters and real GCP. A suite creates what it needs in the
+# project (GKE clusters, an Artifact Registry repository, a lease bucket, service accounts),
+# runs its checks with the config-connector binary built from this checkout, and deletes
+# everything it created. See tests/ha/README.md.
+#
+# Usage:
+#   HA_E2E_PROJECT=<project> dev/ci/periodics/ha-e2e <suite>
+#
+# Suites:
+#   cluster   cluster mode, one project, two clusters in two regions
+#
+# Output:
+#   ${ARTIFACTS}/junit_ha_<suite>.xml   one test case per check, for TestGrid
+#   ${ARTIFACTS}/                       the commands that ran, with their output
+
+set -o errexit
+set -o nounset
+set -o pipefail
+
+SUITE="${1:-}"
+case "${SUITE}" in
+  cluster) TEST_NAME="TestCluster" ;;
+  *)
+    echo "Usage: HA_E2E_PROJECT=<project> $0 <suite>" >&2
+    echo "Suites: cluster" >&2
+    exit 1
+    ;;
+esac
+
+if [[ -z "${HA_E2E_PROJECT:-}" ]]; then
+  echo "HA_E2E_PROJECT is not set: name the GCP project to run in" >&2
+  exit 1
+fi
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+cd "${REPO_ROOT}"
+
+if [[ -z "${ARTIFACTS:-}" ]]; then
+  ARTIFACTS="${REPO_ROOT}/artifactz/ha-${SUITE}"
+fi
+mkdir -p "${ARTIFACTS}"
+ARTIFACTS="$(cd "${ARTIFACTS}" && pwd)"
+export ARTIFACTS
+echo "Using ARTIFACTS: ${ARTIFACTS}"
+
+WORK_DIR="$(mktemp -d)"
+JUNIT_TMP="$(mktemp "${ARTIFACTS}/.junit_ha_${SUITE}.xml.XXXXXX")"
+trap 'rm -rf "${WORK_DIR}" "${JUNIT_TMP}"' EXIT
+
+# The tests run the binary that users run, built from this checkout.
+if [[ -z "${HA_E2E_CLI:-}" ]]; then
+  echo "Building config-connector"
+  go build -o "${WORK_DIR}/config-connector" ./cmd/config-connector
+  export HA_E2E_CLI="${WORK_DIR}/config-connector"
+fi
+
+export RUN_HA_E2E=1
+
+TEST_LOG="${WORK_DIR}/test.log"
+EXIT_CODE=0
+go test -count=1 -v -timeout "${TEST_TIMEOUT:-6h}" ./tests/ha/ -run "^${TEST_NAME}\$" 2>&1 | tee "${TEST_LOG}" || EXIT_CODE=$?
+
+if [[ -s "${TEST_LOG}" ]]; then
+  echo "Generating JUnit XML report at ${ARTIFACTS}/junit_ha_${SUITE}.xml"
+  if "${REPO_ROOT}/hack/convert-to-junit-report" < "${TEST_LOG}" > "${JUNIT_TMP}" && [[ -s "${JUNIT_TMP}" ]]; then
+    chmod 0644 "${JUNIT_TMP}"
+    mv "${JUNIT_TMP}" "${ARTIFACTS}/junit_ha_${SUITE}.xml"
+  else
+    echo "Warning: failed to generate JUnit XML report" >&2
+  fi
+fi
+
+exit ${EXIT_CODE}
