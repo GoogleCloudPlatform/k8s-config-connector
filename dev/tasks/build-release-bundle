@@ -112,6 +112,7 @@ BLOCKED_KINDS=(
     "AutoMLDataset"
     "BackupdrBackup"
     "BackupDRRestoreTemplate"
+    "BackupDRRestoreVerificationPlanAssociation"
     "BeyondCorpClientConnectorService"
     "BigLakeCatalog"
     "BigLakeLock"
