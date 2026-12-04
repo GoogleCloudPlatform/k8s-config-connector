@@ -73,7 +73,7 @@ func (s *DataprocMetastoreFederationV1) CreateFederation(ctx context.Context, re
 	obj.CreateTime = timestamppb.New(now)
 	obj.UpdateTime = timestamppb.New(now)
 	obj.State = pb.Federation_CREATING
-	obj.EndpointUri = "federation-endpoint-" + name.Name
+	obj.EndpointUri = fmt.Sprintf("https://standalone-federation-%s-00000-0000000000-uc.a.run.app:443", name.Name)
 	obj.Version = "3.1.2"
 
 	if obj.BackendMetastores == nil {

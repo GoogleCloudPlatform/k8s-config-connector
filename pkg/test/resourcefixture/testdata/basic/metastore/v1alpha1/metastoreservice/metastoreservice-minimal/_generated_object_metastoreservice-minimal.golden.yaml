@@ -26,7 +26,7 @@ status:
   observedState:
     artifactGCSURI: gs://gcs-bucket-metastoreservice-minimal-${uniqueId}
     createTime: "1970-01-01T00:00:00Z"
-    endpointURI: thrift://mock-endpoint:9083
+    endpointURI: thrift://10.0.0.1:9083
     metadataManagementActivity: {}
     networkConfig: {}
     state: ACTIVE

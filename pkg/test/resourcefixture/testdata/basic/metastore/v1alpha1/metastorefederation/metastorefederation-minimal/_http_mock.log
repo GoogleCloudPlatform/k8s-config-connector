@@ -1,6 +1,7 @@
+# Phase: CREATE
 GET https://metastore.googleapis.com/v1/projects/${projectId}/locations/us-central1/services/msfed-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Fservices%2Fmsfed-${uniqueId}
 
 404 Not Found
@@ -25,7 +26,7 @@ X-Xss-Protection: 0
 
 POST https://metastore.googleapis.com/v1/projects/${projectId}/locations/us-central1/services?%24alt=json%3Benum-encoding%3Dint&serviceId=msfed-${uniqueId}
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-central1
 
 {
@@ -60,7 +61,7 @@ X-Xss-Protection: 0
 
 GET https://metastore.googleapis.com/v1/projects/${projectId}/locations/us-central1/operations/${operationID}
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Foperations%2F${operationID}
 
 200 OK
@@ -119,7 +120,7 @@ X-Xss-Protection: 0
 
 GET https://metastore.googleapis.com/v1/projects/${projectId}/locations/us-central1/federations/msfed-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Ffederations%2Fmsfed-${uniqueId}
 
 404 Not Found
@@ -144,7 +145,7 @@ X-Xss-Protection: 0
 
 POST https://metastore.googleapis.com/v1/projects/${projectId}/locations/us-central1/federations?%24alt=json%3Benum-encoding%3Dint&federationId=msfed-${uniqueId}
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-central1
 
 {
@@ -182,7 +183,7 @@ X-Xss-Protection: 0
 
 GET https://metastore.googleapis.com/v1/projects/${projectId}/locations/us-central1/operations/${operationID}
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Foperations%2F${operationID}
 
 200 OK
@@ -215,7 +216,7 @@ X-Xss-Protection: 0
       }
     },
     "createTime": "2024-04-01T12:34:56.123456Z",
-    "endpointUri": "federation-endpoint-msfed-${uniqueId}",
+    "endpointUri": "https://standalone-federation-msfed-${uniqueId}-00000-0000000000-uc.a.run.app:443",
     "name": "projects/${projectId}/locations/us-central1/federations/msfed-${uniqueId}",
     "state": "ACTIVE",
     "uid": "111111111111111111111",
@@ -226,9 +227,10 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: UPDATE
 GET https://metastore.googleapis.com/v1/projects/${projectId}/locations/us-central1/federations/msfed-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Ffederations%2Fmsfed-${uniqueId}
 
 200 OK
@@ -249,7 +251,7 @@ X-Xss-Protection: 0
     }
   },
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "endpointUri": "federation-endpoint-msfed-${uniqueId}",
+  "endpointUri": "https://standalone-federation-msfed-${uniqueId}-00000-0000000000-uc.a.run.app:443",
   "name": "projects/${projectId}/locations/us-central1/federations/msfed-${uniqueId}",
   "state": 2,
   "uid": "111111111111111111111",
@@ -261,7 +263,7 @@ X-Xss-Protection: 0
 
 PATCH https://metastore.googleapis.com/v1/projects/${projectId}/locations/us-central1/federations/msfed-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=labels%2CbackendMetastores
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: federation.name=projects%2F${projectId}%2Flocations%2Fus-central1%2Ffederations%2Fmsfed-${uniqueId}
 
 {
@@ -303,7 +305,7 @@ X-Xss-Protection: 0
 
 GET https://metastore.googleapis.com/v1/projects/${projectId}/locations/us-central1/operations/${operationID}
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Foperations%2F${operationID}
 
 200 OK
@@ -336,7 +338,7 @@ X-Xss-Protection: 0
       }
     },
     "createTime": "2024-04-01T12:34:56.123456Z",
-    "endpointUri": "federation-endpoint-msfed-${uniqueId}",
+    "endpointUri": "https://standalone-federation-msfed-${uniqueId}-00000-0000000000-uc.a.run.app:443",
     "labels": {
       "label1": "value1"
     },
@@ -350,9 +352,10 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 GET https://metastore.googleapis.com/v1/projects/${projectId}/locations/us-central1/federations/msfed-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Ffederations%2Fmsfed-${uniqueId}
 
 200 OK
@@ -373,7 +376,7 @@ X-Xss-Protection: 0
     }
   },
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "endpointUri": "federation-endpoint-msfed-${uniqueId}",
+  "endpointUri": "https://standalone-federation-msfed-${uniqueId}-00000-0000000000-uc.a.run.app:443",
   "labels": {
     "label1": "value1"
   },
@@ -388,7 +391,7 @@ X-Xss-Protection: 0
 
 DELETE https://metastore.googleapis.com/v1/projects/${projectId}/locations/us-central1/federations/msfed-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Ffederations%2Fmsfed-${uniqueId}
 
 200 OK
@@ -416,7 +419,7 @@ X-Xss-Protection: 0
 
 GET https://metastore.googleapis.com/v1/projects/${projectId}/locations/us-central1/operations/${operationID}
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Foperations%2F${operationID}
 
 200 OK
@@ -449,7 +452,7 @@ X-Xss-Protection: 0
 
 GET https://metastore.googleapis.com/v1/projects/${projectId}/locations/us-central1/services/msfed-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Fservices%2Fmsfed-${uniqueId}
 
 200 OK
@@ -495,7 +498,7 @@ X-Xss-Protection: 0
 
 DELETE https://metastore.googleapis.com/v1/projects/${projectId}/locations/us-central1/services/msfed-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Fservices%2Fmsfed-${uniqueId}
 
 200 OK
@@ -523,7 +526,7 @@ X-Xss-Protection: 0
 
 GET https://metastore.googleapis.com/v1/projects/${projectId}/locations/us-central1/operations/${operationID}
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Foperations%2F${operationID}
 
 200 OK
