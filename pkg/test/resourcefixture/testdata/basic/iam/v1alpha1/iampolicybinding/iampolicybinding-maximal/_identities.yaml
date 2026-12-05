@@ -1,0 +1,12 @@
+- caisURL: //iam.googleapis.com/organizations/560086518012/locations/global/principalAccessBoundaryPolicies/iampabpolicy-max-${uniqueId}
+  group: iam.cnrm.cloud.google.com
+  kind: IAMPrincipalAccessBoundaryPolicy
+  name: iampabpolicy-max-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1
+- caisURL: //iam.googleapis.com/projects/${projectId}/locations/global/policyBindings/iampolicybinding-max-${uniqueId}
+  group: iam.cnrm.cloud.google.com
+  kind: IAMPolicyBinding
+  name: iampolicybinding-max-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1

@@ -1,0 +1,14 @@
+apiVersion: iam.cnrm.cloud.google.com/v1alpha1
+kind: IAMPrincipalAccessBoundaryPolicy
+metadata:
+  name: iampabpolicy-max-${uniqueId}
+spec:
+  organizationRef:
+    external: organizations/${IAM_INTEGRATION_TESTS_ORGANIZATION_ID}
+  location: global
+  details:
+    rules:
+      - description: "Maximal test rule"
+        resources:
+          - "//cloudresourcemanager.googleapis.com/projects/${projectId}"
+        effect: ALLOW

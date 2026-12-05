@@ -1,0 +1,12 @@
+apiVersion: iam.cnrm.cloud.google.com/v1alpha1
+kind: IAMPolicyBinding
+metadata:
+  name: iampolicybinding-mini-${uniqueId}
+spec:
+  projectRef:
+    external: projects/${projectId}
+  location: global
+  target:
+    principalSet: //cloudresourcemanager.googleapis.com/projects/${projectId}
+  policyKind: PRINCIPAL_ACCESS_BOUNDARY
+  policy: organizations/${IAM_INTEGRATION_TESTS_ORGANIZATION_ID}/locations/global/principalAccessBoundaryPolicies/iampabpolicy-${uniqueId}
