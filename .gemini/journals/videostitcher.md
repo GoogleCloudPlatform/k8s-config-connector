@@ -18,3 +18,10 @@
 - **Documentation**: Service docs set to `https://cloud.google.com/video-stitcher/docs` and resource REST docs set to `https://cloud.google.com/video-stitcher/docs/reference/rest/v1/projects.locations.slates`.
 - **Fields & Structs**: `Slate_GamSlate` contains `networkCode` (required) and observed `gamSlateID`. `uri` is the media source URI. No other references or omittable fields required modification.
 
+### [2026-11-29] VideoStitcherVODConfig Controller Implementation & Real GCP Testing
+- **Context**: Implemented direct controller, fuzzer, and E2E fixtures for `VideoStitcherVODConfig`.
+- **Learnings**:
+  - `VideoStitcher` uses gRPC client (`NewVideoStitcherClient` with `GRPCClientOptions`) as GAPIC REST client is not generated for this service.
+  - Added `common.NormalizeGreenfieldReferences` in `AdapterForObject` to normalize `ProjectAndLocationRef`.
+  - The API service `videostitcher.googleapis.com` is not enabled in test projects and attempts to enable it fail with `PERMISSION_DENIED` (`servicemanagement.services.bind` error 110002), indicating consumer binding restrictions / allowlisting is required. E2E tests against real GCP cannot record HTTP logs until the API is enabled on the project; golden fixtures and mock alignment should proceed via MockGCP (Step 3).
+
