@@ -166,9 +166,12 @@ someone.
   recommendation, restates or confirms the issue when its author is external
   (not `OWNER`, `MEMBER` or `COLLABORATOR` - say which in the report), and
   adds `overseer/plan`.
-- Graphs and closing need a person (or a later step acting on this report):
-  the report gives what they need - the start block for a graph, the reason
-  and the link for a close.
+- Graphs need a person: the report gives the start block. A close is done
+  by the overseer's issue-triage rule from the triage result, with a comment
+  inviting a reopen, so recommend `close-obsolete` or `close-duplicate` only
+  when what you checked shows it; the report gives the reason and the link.
+  A blocker that is an open issue is recorded as a GitHub "blocked by"
+  dependency.
 - A graph's start block, for a maintainer to put in the issue body with
   `overseer/graph`:
 
