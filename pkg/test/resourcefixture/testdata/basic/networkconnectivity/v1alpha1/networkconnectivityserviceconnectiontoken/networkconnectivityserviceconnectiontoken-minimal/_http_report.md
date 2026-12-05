@@ -2,9 +2,9 @@
 
 - **Primary Resource:** `NetworkConnectivityServiceConnectionToken` (`networkconnectivity.cnrm.cloud.google.com/v1alpha1`)
 - **Resource Name:** `networkconnectivityserviceconnectiontoken-minimal-${uniqueId}`
-- **Source Log:** `_http.log` (8 total HTTP entries, 0 dependency entries)
+- **Source Log:** `_http.log` (6 total HTTP entries, 0 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:afd060986f422fde`
+- **Integrity Hash:** `sha256:434e541ad31f0997`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
@@ -17,9 +17,7 @@ _No `update.yaml` in this fixture._
 | 1 | `CREATE` | `GRPC` `404` | `/google.cloud.networkconnectivity.v1.CrossNetworkAutomationService/`<br>`GetServiceConnectionToken` | Pre-create existence check |
 | 2 | `CREATE` | `GRPC` `200` | `/google.cloud.networkconnectivity.v1.CrossNetworkAutomationService/`<br>`CreateServiceConnectionToken` | LRO: create -> done (#3)<br>Created resource |
 | 4 | `CREATE` | `GRPC` `200` | `/google.cloud.networkconnectivity.v1.CrossNetworkAutomationService/`<br>`GetServiceConnectionToken` | Post-create read (matches `create.yaml`) |
-| 5 | `DELETE` | `GRPC` `200` | `/google.cloud.networkconnectivity.v1.CrossNetworkAutomationService/`<br>`GetServiceConnectionToken` | Pre-delete read |
-| 6 | `DELETE` | `GRPC` `200` | `/google.cloud.networkconnectivity.v1.CrossNetworkAutomationService/`<br>`GetServiceConnectionToken` | Pre-delete read |
-| 7 | `DELETE` | `GRPC` `200` | `/google.cloud.networkconnectivity.v1.CrossNetworkAutomationService/`<br>`DeleteServiceConnectionToken` | LRO: delete -> done (#8)<br>Deleted resource |
+| 5 | `DELETE` | `GRPC` `200` | `/google.cloud.networkconnectivity.v1.CrossNetworkAutomationService/`<br>`DeleteServiceConnectionToken` | LRO: delete -> done (#6)<br>Deleted resource |
 
 ## 3. Automated Validation Checks
 

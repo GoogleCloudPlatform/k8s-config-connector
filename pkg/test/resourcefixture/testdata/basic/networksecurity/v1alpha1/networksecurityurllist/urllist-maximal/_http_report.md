@@ -2,9 +2,9 @@
 
 - **Primary Resource:** `NetworkSecurityURLList` (`networksecurity.cnrm.cloud.google.com/v1alpha1`)
 - **Resource Name:** `urllist-max-${uniqueId}`
-- **Source Log:** `_http.log` (10 total HTTP entries, 0 dependency entries)
+- **Source Log:** `_http.log` (9 total HTTP entries, 0 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:803a44ac5ac46dc3`
+- **Integrity Hash:** `sha256:716afb2998ef945a`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
@@ -22,8 +22,7 @@
 | 4 | `CREATE` | `GRPC` `200` | `/google.cloud.networksecurity.v1.NetworkSecurity/`<br>`GetUrlList` | Post-create read (matches `create.yaml`) |
 | 5 | `UPDATE` | `GRPC` `200` | `/google.cloud.networksecurity.v1.NetworkSecurity/`<br>`UpdateUrlList` | LRO: update -> done (#6)<br>updateMask: description, values |
 | 7 | `UPDATE` | `GRPC` `200` | `/google.cloud.networksecurity.v1.NetworkSecurity/`<br>`GetUrlList` | Post-update read (matches `update.yaml`) |
-| 8 | `UPDATE` | `GRPC` `200` | `/google.cloud.networksecurity.v1.NetworkSecurity/`<br>`GetUrlList` | Post-update read (matches `update.yaml`) |
-| 9 | `DELETE` | `GRPC` `200` | `/google.cloud.networksecurity.v1.NetworkSecurity/`<br>`DeleteUrlList` | LRO: delete -> done (#10)<br>Deleted resource |
+| 8 | `DELETE` | `GRPC` `200` | `/google.cloud.networksecurity.v1.NetworkSecurity/`<br>`DeleteUrlList` | LRO: delete -> done (#9)<br>Deleted resource |
 
 ## 3. Automated Validation Checks
 

@@ -2,9 +2,9 @@
 
 - **Primary Resource:** `BigLakeHiveDatabase` (`bigquerybiglake.cnrm.cloud.google.com/v1alpha1`)
 - **Resource Name:** `biglakehivedatabase-max-${uniqueId} (resourceID: biglakehivedatabase_max_${uniqueId})`
-- **Source Log:** `_http.log` (17 total HTTP entries, 6 dependency entries)
+- **Source Log:** `_http.log` (16 total HTTP entries, 6 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:49420f42ac82ea0d`
+- **Integrity Hash:** `sha256:50dd222b7f81ef8d`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
@@ -33,8 +33,7 @@
 | 10 | `DELETE` | `GET` `200` | `.../catalogs/biglakehivecatalog_max_${uniqueId}/databases/`<br>`biglakehivedatabase_max_${uniqueId}` | Pre-delete read |
 | 11 | `DELETE` | `DELETE` `200` | `.../catalogs/biglakehivecatalog_max_${uniqueId}/databases/`<br>`biglakehivedatabase_max_${uniqueId}` | Deleted resource |
 | 12 | `DELETE` | `GRPC` `200` | `/google.cloud.biglake.hive.v1.HiveMetastoreService/`<br>`GetHiveCatalog` | Pre-delete read |
-| 13 | `DELETE` | `GRPC` `200` | `/google.cloud.biglake.hive.v1.HiveMetastoreService/`<br>`GetHiveCatalog` | Pre-delete read |
-| 14 | `DELETE` | `GRPC` `200` | `/google.cloud.biglake.hive.v1.HiveMetastoreService/`<br>`DeleteHiveCatalog` | Deleted resource |
+| 13 | `DELETE` | `GRPC` `200` | `/google.cloud.biglake.hive.v1.HiveMetastoreService/`<br>`DeleteHiveCatalog` | Deleted resource |
 
 ## 3. Automated Validation Checks
 

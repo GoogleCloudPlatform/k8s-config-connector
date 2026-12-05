@@ -2,9 +2,9 @@
 
 - **Primary Resource:** `CloudDMSConnectionProfile` (`clouddms.cnrm.cloud.google.com/v1alpha1`)
 - **Resource Name:** `clouddmsconnectionprofile-${uniqueId}`
-- **Source Log:** `_http.log` (10 total HTTP entries, 0 dependency entries)
+- **Source Log:** `_http.log` (9 total HTTP entries, 0 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:dcbe88d7bdccb101`
+- **Integrity Hash:** `sha256:4caf004f9394d509`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
@@ -22,8 +22,7 @@
 | 4 | `UPDATE` | `GRPC` `200` | `/google.cloud.clouddms.v1.DataMigrationService/`<br>`GetConnectionProfile` | Pre-update read |
 | 5 | `UPDATE` | `GRPC` `200` | `/google.cloud.clouddms.v1.DataMigrationService/`<br>`UpdateConnectionProfile` | LRO: update -> done (#6)<br>updateMask: displayName, labels |
 | 7 | `DELETE` | `GRPC` `200` | `/google.cloud.clouddms.v1.DataMigrationService/`<br>`GetConnectionProfile` | Pre-delete read |
-| 8 | `DELETE` | `GRPC` `200` | `/google.cloud.clouddms.v1.DataMigrationService/`<br>`GetConnectionProfile` | Pre-delete read |
-| 9 | `DELETE` | `GRPC` `200` | `/google.cloud.clouddms.v1.DataMigrationService/`<br>`DeleteConnectionProfile` | LRO: delete -> done (#10)<br>Deleted resource |
+| 8 | `DELETE` | `GRPC` `200` | `/google.cloud.clouddms.v1.DataMigrationService/`<br>`DeleteConnectionProfile` | LRO: delete -> done (#9)<br>Deleted resource |
 
 ## 3. Automated Validation Checks
 

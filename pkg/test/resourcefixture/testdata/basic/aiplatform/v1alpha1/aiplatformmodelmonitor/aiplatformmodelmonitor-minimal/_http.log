@@ -180,52 +180,6 @@ GRPC /google.cloud.aiplatform.v1beta1.ModelMonitoringService/GetModelMonitor
   "name": "projects/${projectId}/locations/us-central1/modelMonitors/modelmonitor-min-${uniqueId}"
 }
 
-error: rpc error: code = NotFound desc = Model Monitor `projects/${projectId}/locations/us-central1/modelMonitors/modelmonitor-min-${uniqueId}` is not found or active.
-
-{}
-
----
-
-GRPC /google.cloud.aiplatform.v1beta1.ModelMonitoringService/CreateModelMonitor
-
-{
-  "modelMonitor": {
-    "displayName": "modelmonitor-min-${uniqueId}",
-    "modelMonitoringSchema": {
-      "featureFields": [
-        {
-          "dataType": "string",
-          "name": "feature1"
-        }
-      ]
-    },
-    "modelMonitoringTarget": {
-      "vertexModel": {
-        "model": "projects/${projectId}/locations/us-central1/models/model-min-${uniqueId}",
-        "modelVersionId": "1"
-      }
-    }
-  },
-  "modelMonitorId": "modelmonitor-min-${uniqueId}",
-  "parent": "projects/${projectId}/locations/us-central1"
-}
-
-error: rpc error: code = FailedPrecondition desc = Already existed a model Monitor `(${projectNumber}, modelmonitor-min-${uniqueId})` for model monitoring target: vertex_model 	 {
-  model: "projects/${projectId}/locations/us-central1/models/model-min-${uniqueId}"
-  model_version_id: "1"
-}
-. Please delete the existing one.
-
-{}
-
----
-
-GRPC /google.cloud.aiplatform.v1beta1.ModelMonitoringService/GetModelMonitor
-
-{
-  "name": "projects/${projectId}/locations/us-central1/modelMonitors/modelmonitor-min-${uniqueId}"
-}
-
 OK
 
 {
@@ -252,37 +206,6 @@ OK
 ---
 
 # Phase: UPDATE
-GRPC /google.cloud.aiplatform.v1beta1.ModelMonitoringService/GetModelMonitor
-
-{
-  "name": "projects/${projectId}/locations/us-central1/modelMonitors/modelmonitor-min-${uniqueId}"
-}
-
-OK
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "displayName": "modelmonitor-min-${uniqueId}",
-  "modelMonitoringSchema": {
-    "featureFields": [
-      {
-        "dataType": "string",
-        "name": "feature1"
-      }
-    ]
-  },
-  "modelMonitoringTarget": {
-    "vertexModel": {
-      "model": "projects/${projectId}/locations/us-central1/models/model-min-${uniqueId}",
-      "modelVersionId": "1"
-    }
-  },
-  "name": "projects/${projectNumber}/locations/us-central1/modelMonitors/modelmonitor-min-${uniqueId}",
-  "updateTime": "2024-04-01T12:34:56.123456Z"
-}
-
----
-
 GRPC /google.cloud.aiplatform.v1beta1.ModelMonitoringService/UpdateModelMonitor
 
 {
@@ -374,37 +297,6 @@ OK
 
 ---
 
-GRPC /google.cloud.aiplatform.v1beta1.ModelMonitoringService/GetModelMonitor
-
-{
-  "name": "projects/${projectId}/locations/us-central1/modelMonitors/modelmonitor-min-${uniqueId}"
-}
-
-OK
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "displayName": "modelmonitor-min-${uniqueId}-updated",
-  "modelMonitoringSchema": {
-    "featureFields": [
-      {
-        "dataType": "string",
-        "name": "feature1"
-      }
-    ]
-  },
-  "modelMonitoringTarget": {
-    "vertexModel": {
-      "model": "projects/${projectId}/locations/us-central1/models/model-min-${uniqueId}",
-      "modelVersionId": "1"
-    }
-  },
-  "name": "projects/${projectNumber}/locations/us-central1/modelMonitors/modelmonitor-min-${uniqueId}",
-  "updateTime": "2024-04-01T12:34:56.123456Z"
-}
-
----
-
 GRPC /google.cloud.aiplatform.v1beta1.ModelMonitoringService/DeleteModelMonitor
 
 {
@@ -427,17 +319,6 @@ OK
     "@type": "type.googleapis.com/google.protobuf.Empty"
   }
 }
-
----
-
-GRPC /google.cloud.aiplatform.v1.ModelService/GetModel
-
-{
-  "name": "projects/${projectId}/locations/us-central1/models/model-min-${uniqueId}"
-}
-
-OK
-
 
 ---
 

@@ -358,42 +358,6 @@ OK
 
 ---
 
-GRPC /google.cloud.networkconnectivity.v1.DataTransferService/GetDestination
-
-{
-  "name": "projects/${projectId}/locations/europe-west1/multicloudDataTransferConfigs/nc-mcdt-${uniqueId}/destinations/nc-dest-${uniqueId}"
-}
-
-OK
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "description": "Updated destination description",
-  "endpoints": [
-    {
-      "asn": "16509",
-      "csp": "aws",
-      "state": "VALID",
-      "updateTime": "2024-04-01T12:34:56.123456Z"
-    }
-  ],
-  "etag": "abcdef0123A=",
-  "ipPrefix": "203.0.113.0/24",
-  "name": "projects/${projectId}/locations/europe-west1/multicloudDataTransferConfigs/nc-mcdt-${uniqueId}/destinations/nc-dest-${uniqueId}",
-  "stateTimeline": {
-    "states": [
-      {
-        "effectiveTime": "2024-04-01T12:34:56.123456Z",
-        "state": "ADDING"
-      }
-    ]
-  },
-  "uid": "111111111111111111111",
-  "updateTime": "2024-04-01T12:34:56.123456Z"
-}
-
----
-
 GRPC /google.cloud.networkconnectivity.v1.DataTransferService/DeleteDestination
 
 {

@@ -2,9 +2,9 @@
 
 - **Primary Resource:** `AIPlatformArtifact` (`aiplatform.cnrm.cloud.google.com/v1alpha1`)
 - **Resource Name:** `aiplatformartifact-maximal-${uniqueId} (resourceID: artifact-maximal-${uniqueId})`
-- **Source Log:** `_http.log` (14 total HTTP entries, 7 dependency entries)
+- **Source Log:** `_http.log` (13 total HTTP entries, 7 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:f2772977aac058ec`
+- **Integrity Hash:** `sha256:abc1557d4bed1c89`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
@@ -34,8 +34,7 @@
 | 8 | `UPDATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.MetadataService/`<br>`GetArtifact` | Pre-update read |
 | 9 | `UPDATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.MetadataService/`<br>`UpdateArtifact` | updateMask: description, displayName, labels, metadata, state, uri |
 | 10 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.MetadataService/`<br>`GetArtifact` | Pre-delete read |
-| 11 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.MetadataService/`<br>`GetArtifact` | Pre-delete read |
-| 12 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.MetadataService/`<br>`DeleteArtifact` | LRO: delete -> done (sync)<br>Deleted resource |
+| 11 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.MetadataService/`<br>`DeleteArtifact` | LRO: delete -> done (sync)<br>Deleted resource |
 
 ## 3. Automated Validation Checks
 

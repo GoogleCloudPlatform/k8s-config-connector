@@ -84,42 +84,6 @@ OK
 ---
 
 # Phase: DELETE
-GRPC /google.cloud.networkconnectivity.v1.CrossNetworkAutomationService/GetServiceConnectionToken
-
-{
-  "name": "projects/${projectId}/locations/us-central1/serviceConnectionTokens/networkconnectivityserviceconnectiontoken-minimal-${uniqueId}"
-}
-
-OK
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "etag": "abcdef0123A=",
-  "expireTime": "2024-04-01T12:34:56.123456Z",
-  "name": "projects/${projectId}/locations/us-central1/serviceConnectionTokens/networkconnectivityserviceconnectiontoken-minimal-${uniqueId}",
-  "updateTime": "2024-04-01T12:34:56.123456Z"
-}
-
----
-
-GRPC /google.cloud.networkconnectivity.v1.CrossNetworkAutomationService/GetServiceConnectionToken
-
-{
-  "name": "projects/${projectId}/locations/us-central1/serviceConnectionTokens/networkconnectivityserviceconnectiontoken-minimal-${uniqueId}"
-}
-
-OK
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "etag": "abcdef0123A=",
-  "expireTime": "2024-04-01T12:34:56.123456Z",
-  "name": "projects/${projectId}/locations/us-central1/serviceConnectionTokens/networkconnectivityserviceconnectiontoken-minimal-${uniqueId}",
-  "updateTime": "2024-04-01T12:34:56.123456Z"
-}
-
----
-
 GRPC /google.cloud.networkconnectivity.v1.CrossNetworkAutomationService/DeleteServiceConnectionToken
 
 {

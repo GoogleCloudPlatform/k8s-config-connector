@@ -2,9 +2,9 @@
 
 - **Primary Resource:** `NetworkConnectivityDestination` (`networkconnectivity.cnrm.cloud.google.com/v1alpha1`)
 - **Resource Name:** `nc-dest-${uniqueId}`
-- **Source Log:** `_http.log` (17 total HTTP entries, 7 dependency entries)
+- **Source Log:** `_http.log` (16 total HTTP entries, 7 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:88c11052317c9b13`
+- **Integrity Hash:** `sha256:f3d51b11e1719776`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
@@ -27,8 +27,7 @@
 | 8 | `UPDATE` | `GRPC` `200` | `/google.cloud.networkconnectivity.v1.DataTransferService/`<br>`GetDestination` | Pre-update read |
 | 9 | `UPDATE` | `GRPC` `200` | `/google.cloud.networkconnectivity.v1.DataTransferService/`<br>`UpdateDestination` | LRO: update -> done (#10)<br>updateMask: description |
 | 11 | `DELETE` | `GRPC` `200` | `/google.cloud.networkconnectivity.v1.DataTransferService/`<br>`GetDestination` | Pre-delete read |
-| 12 | `DELETE` | `GRPC` `200` | `/google.cloud.networkconnectivity.v1.DataTransferService/`<br>`GetDestination` | Pre-delete read |
-| 13 | `DELETE` | `GRPC` `200` | `/google.cloud.networkconnectivity.v1.DataTransferService/`<br>`DeleteDestination` | LRO: delete -> done (#14)<br>Deleted resource |
+| 12 | `DELETE` | `GRPC` `200` | `/google.cloud.networkconnectivity.v1.DataTransferService/`<br>`DeleteDestination` | LRO: delete -> done (#13)<br>Deleted resource |
 
 ## 3. Automated Validation Checks
 

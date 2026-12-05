@@ -264,43 +264,6 @@ OK
 
 ---
 
-GRPC /google.cloud.networkconnectivity.v1.PolicyBasedRoutingService/GetPolicyBasedRoute
-
-{
-  "name": "projects/${projectId}/locations/global/policyBasedRoutes/networkconnectivitypolicybasedroute-maximal-${uniqueId}"
-}
-
-OK
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "description": "A maximal policy based route test",
-  "filter": {
-    "destRange": "192.168.0.0/16",
-    "ipProtocol": "TCP",
-    "protocolVersion": "IPV4",
-    "srcRange": "10.0.0.0/24"
-  },
-  "kind": "networkconnectivity#policyBasedRoute",
-  "labels": {
-    "env": "test",
-    "owner": "kcc"
-  },
-  "name": "projects/${projectId}/locations/global/policyBasedRoutes/networkconnectivitypolicybasedroute-maximal-${uniqueId}",
-  "network": "projects/${projectId}/global/networks/${networkID}",
-  "nextHopOtherRoutes": "DEFAULT_ROUTING",
-  "priority": 2000,
-  "updateTime": "2024-04-01T12:34:56.123456Z",
-  "virtualMachine": {
-    "tags": [
-      "tag-a",
-      "tag-b"
-    ]
-  }
-}
-
----
-
 GRPC /google.cloud.networkconnectivity.v1.PolicyBasedRoutingService/DeletePolicyBasedRoute
 
 {

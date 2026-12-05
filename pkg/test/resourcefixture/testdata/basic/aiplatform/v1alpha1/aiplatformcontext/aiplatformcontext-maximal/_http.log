@@ -306,35 +306,6 @@ OK
 
 ---
 
-GRPC /google.cloud.aiplatform.v1.MetadataService/GetContext
-
-{
-  "name": "projects/${projectId}/locations/us-central1/metadataStores/metadatastore-${uniqueId}/contexts/context-${uniqueId}"
-}
-
-OK
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "description": "Updated description for maximal context",
-  "displayName": "Updated Maximal Context ${uniqueId}",
-  "etag": "abcdef0123A=",
-  "labels": {
-    "cnrm-test": "true",
-    "managed-by-cnrm": "true",
-    "test-label": "updated-value"
-  },
-  "metadata": {
-    "framework": "pytorch"
-  },
-  "name": "projects/${projectNumber}/locations/us-central1/metadataStores/metadatastore-${uniqueId}/contexts/context-${uniqueId}",
-  "schemaTitle": "system.Experiment",
-  "schemaVersion": "0.0.1",
-  "updateTime": "2024-04-01T12:34:56.123456Z"
-}
-
----
-
 GRPC /google.cloud.aiplatform.v1.MetadataService/DeleteContext
 
 {

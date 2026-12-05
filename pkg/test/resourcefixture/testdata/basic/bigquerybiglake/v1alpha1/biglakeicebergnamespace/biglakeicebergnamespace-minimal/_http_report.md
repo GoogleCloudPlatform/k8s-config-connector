@@ -2,9 +2,9 @@
 
 - **Primary Resource:** `BigLakeIcebergNamespace` (`bigquerybiglake.cnrm.cloud.google.com/v1alpha1`)
 - **Resource Name:** `biglakeicebergnamespace-min-${uniqueId}`
-- **Source Log:** `_http.log` (16 total HTTP entries, 6 dependency entries)
+- **Source Log:** `_http.log` (15 total HTTP entries, 6 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:939c47232bf7b940`
+- **Integrity Hash:** `sha256:ee850531b054b4d8`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
@@ -30,8 +30,7 @@
 | 9 | `UPDATE` | `GET` `200` | `.../catalogs/biglakeicebergcatalog-ns-min-${uniqueId}/namespaces/`<br>`nsmin${uniqueId}` | Post-update read (matches `update.yaml`) |
 | 10 | `DELETE` | `DELETE` `200` | `.../catalogs/biglakeicebergcatalog-ns-min-${uniqueId}/namespaces/`<br>`nsmin${uniqueId}` | Deleted resource |
 | 11 | `DELETE` | `GRPC` `200` | `/google.cloud.biglake.v1.IcebergCatalogService/`<br>`GetIcebergCatalog` | Pre-delete read |
-| 12 | `DELETE` | `GRPC` `200` | `/google.cloud.biglake.v1.IcebergCatalogService/`<br>`GetIcebergCatalog` | Pre-delete read |
-| 13 | `DELETE` | `GRPC` `200` | `/google.cloud.biglake.v1.IcebergCatalogService/`<br>`DeleteIcebergCatalog` | Deleted resource |
+| 12 | `DELETE` | `GRPC` `200` | `/google.cloud.biglake.v1.IcebergCatalogService/`<br>`DeleteIcebergCatalog` | Deleted resource |
 
 ## 3. Automated Validation Checks
 

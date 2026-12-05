@@ -382,55 +382,6 @@ OK
 
 ---
 
-GRPC /google.cloud.aiplatform.v1.JobService/GetModelDeploymentMonitoringJob
-
-{
-  "name": "projects/${projectNumber}/locations/us-central1/modelDeploymentMonitoringJobs/${modelDeploymentMonitoringJobID}"
-}
-
-OK
-
-{
-  "bigqueryTables": [
-    {
-      "bigqueryTablePath": "bq://${projectId}.model_deployment_monitoring_vertexaiendpoint-${uniqueId}.serving_predict",
-      "logSource": "SERVING",
-      "logType": "PREDICT",
-      "requestResponseLoggingSchemaVersion": "v1"
-    }
-  ],
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "displayName": "Minimal Model Deployment Monitoring Job Updated ${uniqueId}",
-  "endpoint": "projects/${projectId}/locations/us-central1/endpoints/vertexaiendpoint-${uniqueId}",
-  "loggingSamplingStrategy": {
-    "randomSampleConfig": {
-      "sampleRate": 0.8
-    }
-  },
-  "modelDeploymentMonitoringObjectiveConfigs": [
-    {
-      "deployedModelId": "deployed-model-1",
-      "objectiveConfig": {
-        "predictionDriftDetectionConfig": {
-          "defaultDriftThreshold": {
-            "value": 0.1
-          }
-        }
-      }
-    }
-  ],
-  "modelDeploymentMonitoringScheduleConfig": {
-    "monitorInterval": "3600s"
-  },
-  "name": "projects/${projectNumber}/locations/us-central1/modelDeploymentMonitoringJobs/${modelDeploymentMonitoringJobID}",
-  "nextScheduleTime": "2024-04-01T12:34:56.123456Z",
-  "scheduleState": "OFFLINE",
-  "state": "JOB_STATE_RUNNING",
-  "updateTime": "2024-04-01T12:34:56.123456Z"
-}
-
----
-
 GRPC /google.cloud.aiplatform.v1.JobService/DeleteModelDeploymentMonitoringJob
 
 {

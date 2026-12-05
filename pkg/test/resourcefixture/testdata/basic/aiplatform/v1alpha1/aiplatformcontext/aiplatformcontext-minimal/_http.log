@@ -277,31 +277,6 @@ OK
 
 ---
 
-GRPC /google.cloud.aiplatform.v1.MetadataService/GetContext
-
-{
-  "name": "projects/${projectId}/locations/us-central1/metadataStores/metadatastore-${uniqueId}/contexts/aiplatformcontext-${uniqueId}"
-}
-
-OK
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "description": "Updated minimal context",
-  "etag": "abcdef0123A=",
-  "labels": {
-    "cnrm-test": "true",
-    "managed-by-cnrm": "true"
-  },
-  "metadata": {},
-  "name": "projects/${projectNumber}/locations/us-central1/metadataStores/metadatastore-${uniqueId}/contexts/aiplatformcontext-${uniqueId}",
-  "schemaTitle": "system.Experiment",
-  "schemaVersion": "0.0.1",
-  "updateTime": "2024-04-01T12:34:56.123456Z"
-}
-
----
-
 GRPC /google.cloud.aiplatform.v1.MetadataService/DeleteContext
 
 {

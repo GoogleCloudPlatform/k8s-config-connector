@@ -2,9 +2,9 @@
 
 - **Primary Resource:** `AIPlatformExecution` (`aiplatform.cnrm.cloud.google.com/v1alpha1`)
 - **Resource Name:** `aiplatformexecution-${uniqueId}`
-- **Source Log:** `_http.log` (14 total HTTP entries, 7 dependency entries)
+- **Source Log:** `_http.log` (13 total HTTP entries, 7 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:c3a82caa9ef84a02`
+- **Integrity Hash:** `sha256:7af33bc14fff3eeb`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
@@ -32,8 +32,7 @@
 | 8 | `UPDATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.MetadataService/`<br>`GetExecution` | Pre-update read |
 | 9 | `UPDATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.MetadataService/`<br>`UpdateExecution` | updateMask: description, displayName, metadata, state |
 | 10 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.MetadataService/`<br>`GetExecution` | Pre-delete read |
-| 11 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.MetadataService/`<br>`GetExecution` | Pre-delete read |
-| 12 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.MetadataService/`<br>`DeleteExecution` | LRO: delete -> done (sync)<br>Deleted resource |
+| 11 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.MetadataService/`<br>`DeleteExecution` | LRO: delete -> done (sync)<br>Deleted resource |
 
 ## 3. Automated Validation Checks
 

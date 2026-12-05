@@ -2,9 +2,9 @@
 
 - **Primary Resource:** `AIPlatformNasJob` (`aiplatform.cnrm.cloud.google.com/v1alpha1`)
 - **Resource Name:** `nasjob-maximal-${uniqueId}`
-- **Source Log:** `_http.log` (10 total HTTP entries, 5 dependency entries)
+- **Source Log:** `_http.log` (8 total HTTP entries, 5 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:02d1dd6bf897fb88`
+- **Integrity Hash:** `sha256:86884c164edf556d`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
@@ -22,9 +22,7 @@ _No `update.yaml` in this fixture._
 | :--- | :--- | :--- | :--- | :--- |
 | 4 | `CREATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.JobService/`<br>`CreateNasJob` | Created resource |
 | 5 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.JobService/`<br>`GetNasJob` | Pre-delete read |
-| 6 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.JobService/`<br>`GetNasJob` | Pre-delete read |
-| 7 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.JobService/`<br>`GetNasJob` | Pre-delete read |
-| 8 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.JobService/`<br>`DeleteNasJob` | LRO: delete -> done (sync)<br>Deleted resource |
+| 6 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.JobService/`<br>`DeleteNasJob` | LRO: delete -> done (sync)<br>Deleted resource |
 
 ## 3. Automated Validation Checks
 

@@ -2,9 +2,9 @@
 
 - **Primary Resource:** `DataMigrationMappingRule` (`datamigration.cnrm.cloud.google.com/v1alpha1`)
 - **Resource Name:** `datamigrationmappingrule-maximal-${uniqueId}`
-- **Source Log:** `_http.log` (13 total HTTP entries, 0 dependency entries)
+- **Source Log:** `_http.log` (11 total HTTP entries, 0 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:02fe0a377026c9e9`
+- **Integrity Hash:** `sha256:04daf65ddbaf9a7a`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
@@ -20,11 +20,9 @@ _No `update.yaml` in this fixture._
 | 5 | `CREATE` | `GRPC` `404` | `/google.cloud.clouddms.v1.DataMigrationService/`<br>`GetMappingRule` | Post-create eventual-consistency poll |
 | 6 | `CREATE` | `GRPC` `200` | `/google.cloud.clouddms.v1.DataMigrationService/`<br>`CreateMappingRule` | Composite create follow-up (`GRPC`) |
 | 7 | `DELETE` | `GRPC` `200` | `/google.cloud.clouddms.v1.DataMigrationService/`<br>`GetMappingRule` | Pre-delete read |
-| 8 | `DELETE` | `GRPC` `200` | `/google.cloud.clouddms.v1.DataMigrationService/`<br>`GetMappingRule` | Pre-delete read |
-| 9 | `DELETE` | `GRPC` `404` | `/google.cloud.clouddms.v1.DataMigrationService/`<br>`DeleteMappingRule` | Deleted resource |
-| 10 | `DELETE` | `GRPC` `200` | `/google.cloud.clouddms.v1.DataMigrationService/`<br>`GetConversionWorkspace` | Pre-delete read |
-| 11 | `DELETE` | `GRPC` `200` | `/google.cloud.clouddms.v1.DataMigrationService/`<br>`GetConversionWorkspace` | Pre-delete read |
-| 12 | `DELETE` | `GRPC` `200` | `/google.cloud.clouddms.v1.DataMigrationService/`<br>`DeleteConversionWorkspace` | LRO: delete -> done (#13)<br>Deleted resource |
+| 8 | `DELETE` | `GRPC` `404` | `/google.cloud.clouddms.v1.DataMigrationService/`<br>`DeleteMappingRule` | Deleted resource |
+| 9 | `DELETE` | `GRPC` `200` | `/google.cloud.clouddms.v1.DataMigrationService/`<br>`GetConversionWorkspace` | Pre-delete read |
+| 10 | `DELETE` | `GRPC` `200` | `/google.cloud.clouddms.v1.DataMigrationService/`<br>`DeleteConversionWorkspace` | LRO: delete -> done (#11)<br>Deleted resource |
 
 ## 3. Automated Validation Checks
 

@@ -2,23 +2,23 @@
 
 - **Primary Resource:** `AIPlatformOnlineEvaluator` (`aiplatform.cnrm.cloud.google.com/v1alpha1`)
 - **Resource Name:** `aiplatformonlineevaluator-max-${uniqueId}`
-- **Source Log:** `_http.log` (17 total HTTP entries, 9 dependency entries)
+- **Source Log:** `_http.log` (13 total HTTP entries, 8 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:160dbfba960129f6`
+- **Integrity Hash:** `sha256:3eaef6ed211f19ab`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
 | Field | Change (`create` -> `update`) | Sent in Update? | Final GCP State |
 | :--- | :--- | :--- | :--- |
-| `spec.config.`<br>`.maxEvaluatedSamplesPerRun` | **from:** `100`<br>**to:** `200` | Yes (#8 `GRPC`) | Yes |
-| `spec.config.randomSampling.`<br>`.percentage` | **from:** `50`<br>**to:** `80` | Yes (#8 `GRPC`) | Yes |
-| `spec.displayName` | **from:** `"onlineevaluator-max-${uniqueId}"`<br>**to:** `"onlineevaluator-max-updated-${uniqueId}"` | Yes (#8 `GRPC`) | Yes |
+| `spec.config.`<br>`.maxEvaluatedSamplesPerRun` | **from:** `100`<br>**to:** `200` | Yes (#7 `GRPC`) | Yes |
+| `spec.config.randomSampling.`<br>`.percentage` | **from:** `50`<br>**to:** `80` | Yes (#7 `GRPC`) | Yes |
+| `spec.displayName` | **from:** `"onlineevaluator-max-${uniqueId}"`<br>**to:** `"onlineevaluator-max-updated-${uniqueId}"` | Yes (#7 `GRPC`) | Yes |
 
 ## Dependency Traffic Summary
 
 | Dependency Kind | Total RPCs | Phases |
 | :--- | :--- | :--- |
-| `AIPlatformReasoningEngine` | 9 | `CREATE`, `UPDATE`, `DELETE` |
+| `AIPlatformReasoningEngine` | 8 | `CREATE`, `UPDATE`, `DELETE` |
 
 ## 2. Primary Resource RPC Summary
 
@@ -26,12 +26,9 @@
 | :--- | :--- | :--- | :--- | :--- |
 | 4 | `CREATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1beta1.OnlineEvaluatorService/`<br>`CreateOnlineEvaluator` | Created resource |
 | 6 | `CREATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1beta1.OnlineEvaluatorService/`<br>`GetOnlineEvaluator` | Post-create read (matches `create.yaml`) |
-| 7 | `UPDATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1beta1.OnlineEvaluatorService/`<br>`GetOnlineEvaluator` | Pre-update read |
-| 8 | `UPDATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1beta1.OnlineEvaluatorService/`<br>`UpdateOnlineEvaluator` | updateMask: config, displayName |
-| 10 | `UPDATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1beta1.OnlineEvaluatorService/`<br>`GetOnlineEvaluator` | Post-update read (matches `update.yaml`) |
-| 11 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1beta1.OnlineEvaluatorService/`<br>`GetOnlineEvaluator` | Pre-delete read |
-| 12 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1beta1.OnlineEvaluatorService/`<br>`GetOnlineEvaluator` | Pre-delete read |
-| 13 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1beta1.OnlineEvaluatorService/`<br>`DeleteOnlineEvaluator` | Deleted resource |
+| 7 | `UPDATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1beta1.OnlineEvaluatorService/`<br>`UpdateOnlineEvaluator` | updateMask: config, displayName |
+| 9 | `UPDATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1beta1.OnlineEvaluatorService/`<br>`GetOnlineEvaluator` | Post-update read (matches `update.yaml`) |
+| 10 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1beta1.OnlineEvaluatorService/`<br>`DeleteOnlineEvaluator` | Deleted resource |
 
 ## 3. Automated Validation Checks
 

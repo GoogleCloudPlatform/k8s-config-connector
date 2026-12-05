@@ -2,9 +2,9 @@
 
 - **Primary Resource:** `AIPlatformNotebookExecutionJob` (`aiplatform.cnrm.cloud.google.com/v1alpha1`)
 - **Resource Name:** `aipnb-min-${uniqueId}`
-- **Source Log:** `_http.log` (16 total HTTP entries, 7 dependency entries)
+- **Source Log:** `_http.log` (14 total HTTP entries, 7 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:8c861ae7f5057ac7`
+- **Integrity Hash:** `sha256:94a17fd76d60bbd3`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
@@ -23,11 +23,9 @@ _No `update.yaml` in this fixture._
 | 4 | `CREATE` | `GRPC` `404` | `/google.cloud.aiplatform.v1.NotebookService/`<br>`GetNotebookExecutionJob` | Pre-create existence check |
 | 5 | `CREATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.NotebookService/`<br>`CreateNotebookExecutionJob` | LRO: create -> done (#6)<br>Created resource |
 | 7 | `CREATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.NotebookService/`<br>`GetNotebookExecutionJob` | Post-create read (matches `create.yaml`) |
-| 8 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.NotebookService/`<br>`GetNotebookExecutionJob` | Pre-delete read |
-| 9 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.NotebookService/`<br>`GetNotebookExecutionJob` | Pre-delete read |
-| 10 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.NotebookService/`<br>`DeleteNotebookExecutionJob` | LRO: delete -> done (sync)<br>Deleted resource |
-| 13 | `DELETE` | `DELETE` `204` | `/storage/v1/b/aipnb-min-dep-${uniqueId}/o/`<br>`aipnb-min-${uniqueId}%2Fcontent.ipynb`<br>`?generation=1794626582810539` | Deleted resource |
-| 14 | `DELETE` | `DELETE` `204` | `/storage/v1/b/aipnb-min-dep-${uniqueId}/o/`<br>`aipnb-min-${uniqueId}%2Fcontent.html`<br>`?generation=1794626582901673` | Deleted resource |
+| 8 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.NotebookService/`<br>`DeleteNotebookExecutionJob` | LRO: delete -> done (sync)<br>Deleted resource |
+| 11 | `DELETE` | `DELETE` `204` | `/storage/v1/b/aipnb-min-dep-${uniqueId}/o/`<br>`aipnb-min-${uniqueId}%2Fcontent.ipynb`<br>`?generation=1794626582810539` | Deleted resource |
+| 12 | `DELETE` | `DELETE` `204` | `/storage/v1/b/aipnb-min-dep-${uniqueId}/o/`<br>`aipnb-min-${uniqueId}%2Fcontent.html`<br>`?generation=1794626582901673` | Deleted resource |
 
 ## 3. Automated Validation Checks
 

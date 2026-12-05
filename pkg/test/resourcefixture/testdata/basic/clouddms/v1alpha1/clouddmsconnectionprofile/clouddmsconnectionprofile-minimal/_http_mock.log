@@ -217,34 +217,6 @@ OK
 
 ---
 
-GRPC /google.cloud.clouddms.v1.DataMigrationService/GetConnectionProfile
-
-{
-  "name": "projects/${projectId}/locations/us-central1/connectionProfiles/clouddmsconnectionprofile-${uniqueId}"
-}
-
-OK
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "displayName": "Minimal Connection Profile ${uniqueId} Updated",
-  "labels": {
-    "cnrm-test": "true",
-    "managed-by-cnrm": "true"
-  },
-  "mysql": {
-    "host": "10.0.0.1",
-    "passwordSet": true,
-    "port": 3306,
-    "username": "root"
-  },
-  "name": "projects/${projectId}/locations/us-central1/connectionProfiles/clouddmsconnectionprofile-${uniqueId}",
-  "state": "READY",
-  "updateTime": "2024-04-01T12:34:56.123456Z"
-}
-
----
-
 GRPC /google.cloud.clouddms.v1.DataMigrationService/DeleteConnectionProfile
 
 {

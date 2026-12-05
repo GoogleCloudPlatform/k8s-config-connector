@@ -2,9 +2,9 @@
 
 - **Primary Resource:** `DatabaseMigrationPrivateConnection` (`datamigration.cnrm.cloud.google.com/v1alpha1`)
 - **Resource Name:** `db-pc-max-${uniqueId}`
-- **Source Log:** `_http.log` (15 total HTTP entries, 8 dependency entries)
+- **Source Log:** `_http.log` (14 total HTTP entries, 8 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:543443fd6c8bad23`
+- **Integrity Hash:** `sha256:72fd1cd35c1a9003`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
@@ -23,8 +23,7 @@ _No `update.yaml` in this fixture._
 | 5 | `CREATE` | `GRPC` `404` | `/google.cloud.clouddms.v1.DataMigrationService/`<br>`GetPrivateConnection` | Pre-create existence check |
 | 6 | `CREATE` | `GRPC` `200` | `/google.cloud.clouddms.v1.DataMigrationService/`<br>`CreatePrivateConnection` | LRO: create -> done (#7)<br>Created resource |
 | 8 | `DELETE` | `GRPC` `200` | `/google.cloud.clouddms.v1.DataMigrationService/`<br>`GetPrivateConnection` | Pre-delete read |
-| 9 | `DELETE` | `GRPC` `200` | `/google.cloud.clouddms.v1.DataMigrationService/`<br>`GetPrivateConnection` | Pre-delete read |
-| 10 | `DELETE` | `GRPC` `200` | `/google.cloud.clouddms.v1.DataMigrationService/`<br>`DeletePrivateConnection` | LRO: delete -> done (#12)<br>Deleted resource |
+| 9 | `DELETE` | `GRPC` `200` | `/google.cloud.clouddms.v1.DataMigrationService/`<br>`DeletePrivateConnection` | LRO: delete -> done (#11)<br>Deleted resource |
 
 ## 3. Automated Validation Checks
 

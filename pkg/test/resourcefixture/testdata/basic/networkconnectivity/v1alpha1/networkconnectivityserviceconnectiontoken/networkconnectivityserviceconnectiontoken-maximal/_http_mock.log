@@ -224,52 +224,6 @@ OK
 ---
 
 # Phase: DELETE
-GRPC /google.cloud.networkconnectivity.v1.CrossNetworkAutomationService/GetServiceConnectionToken
-
-{
-  "name": "projects/${projectId}/locations/us-central1/serviceConnectionTokens/networkconnectivityserviceconnectiontoken-maximal-${uniqueId}"
-}
-
-OK
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "description": "Sample NetworkConnectivityServiceConnectionToken",
-  "etag": "abcdef0123A=",
-  "expireTime": "2024-04-01T12:34:56.123456Z",
-  "labels": {
-    "label-one": "value-one"
-  },
-  "name": "projects/${projectId}/locations/us-central1/serviceConnectionTokens/networkconnectivityserviceconnectiontoken-maximal-${uniqueId}",
-  "network": "projects/${projectId}/global/networks/${networkID}",
-  "updateTime": "2024-04-01T12:34:56.123456Z"
-}
-
----
-
-GRPC /google.cloud.networkconnectivity.v1.CrossNetworkAutomationService/GetServiceConnectionToken
-
-{
-  "name": "projects/${projectId}/locations/us-central1/serviceConnectionTokens/networkconnectivityserviceconnectiontoken-maximal-${uniqueId}"
-}
-
-OK
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "description": "Sample NetworkConnectivityServiceConnectionToken",
-  "etag": "abcdef0123A=",
-  "expireTime": "2024-04-01T12:34:56.123456Z",
-  "labels": {
-    "label-one": "value-one"
-  },
-  "name": "projects/${projectId}/locations/us-central1/serviceConnectionTokens/networkconnectivityserviceconnectiontoken-maximal-${uniqueId}",
-  "network": "projects/${projectId}/global/networks/${networkID}",
-  "updateTime": "2024-04-01T12:34:56.123456Z"
-}
-
----
-
 GRPC /google.cloud.networkconnectivity.v1.CrossNetworkAutomationService/DeleteServiceConnectionToken
 
 {

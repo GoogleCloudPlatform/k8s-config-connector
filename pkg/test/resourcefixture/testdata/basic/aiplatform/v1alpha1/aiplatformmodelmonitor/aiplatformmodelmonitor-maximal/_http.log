@@ -368,66 +368,6 @@ OK
 ---
 
 # Phase: UPDATE
-GRPC /google.cloud.aiplatform.v1beta1.ModelMonitoringService/GetModelMonitor
-
-{
-  "name": "projects/${projectId}/locations/us-central1/modelMonitors/modelmonitor-max-${uniqueId}"
-}
-
-OK
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "displayName": "modelmonitor-max-${uniqueId}",
-  "modelMonitoringSchema": {
-    "featureFields": [
-      {
-        "dataType": "string",
-        "name": "feature1"
-      },
-      {
-        "dataType": "float",
-        "name": "feature2"
-      }
-    ],
-    "predictionFields": [
-      {
-        "dataType": "float",
-        "name": "prediction1"
-      }
-    ]
-  },
-  "modelMonitoringTarget": {
-    "vertexModel": {
-      "model": "projects/${projectId}/locations/us-central1/models/model-max-${uniqueId}",
-      "modelVersionId": "1"
-    }
-  },
-  "name": "projects/${projectNumber}/locations/us-central1/modelMonitors/modelmonitor-max-${uniqueId}",
-  "notificationSpec": {
-    "emailConfig": {
-      "userEmails": [
-        "alerts@example.com"
-      ]
-    },
-    "enableCloudLogging": true
-  },
-  "tabularObjective": {
-    "featureDriftSpec": {
-      "categoricalMetricType": "l_infinity",
-      "defaultCategoricalAlertCondition": {
-        "threshold": 0.1
-      },
-      "features": [
-        "feature1"
-      ]
-    }
-  },
-  "updateTime": "2024-04-01T12:34:56.123456Z"
-}
-
----
-
 GRPC /google.cloud.aiplatform.v1beta1.ModelMonitoringService/UpdateModelMonitor
 
 {
@@ -615,69 +555,6 @@ OK
 
 ---
 
-GRPC /google.cloud.aiplatform.v1beta1.ModelMonitoringService/GetModelMonitor
-
-{
-  "name": "projects/${projectId}/locations/us-central1/modelMonitors/modelmonitor-max-${uniqueId}"
-}
-
-OK
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "displayName": "modelmonitor-max-${uniqueId}-updated",
-  "modelMonitoringSchema": {
-    "featureFields": [
-      {
-        "dataType": "string",
-        "name": "feature1"
-      },
-      {
-        "dataType": "float",
-        "name": "feature2"
-      },
-      {
-        "dataType": "integer",
-        "name": "feature3"
-      }
-    ],
-    "predictionFields": [
-      {
-        "dataType": "float",
-        "name": "prediction1"
-      }
-    ]
-  },
-  "modelMonitoringTarget": {
-    "vertexModel": {
-      "model": "projects/${projectId}/locations/us-central1/models/model-max-${uniqueId}",
-      "modelVersionId": "1"
-    }
-  },
-  "name": "projects/${projectNumber}/locations/us-central1/modelMonitors/modelmonitor-max-${uniqueId}",
-  "notificationSpec": {
-    "emailConfig": {
-      "userEmails": [
-        "alerts-updated@example.com"
-      ]
-    }
-  },
-  "tabularObjective": {
-    "featureDriftSpec": {
-      "categoricalMetricType": "l_infinity",
-      "defaultCategoricalAlertCondition": {
-        "threshold": 0.2
-      },
-      "features": [
-        "feature1"
-      ]
-    }
-  },
-  "updateTime": "2024-04-01T12:34:56.123456Z"
-}
-
----
-
 GRPC /google.cloud.aiplatform.v1beta1.ModelMonitoringService/DeleteModelMonitor
 
 {
@@ -700,17 +577,6 @@ OK
     "@type": "type.googleapis.com/google.protobuf.Empty"
   }
 }
-
----
-
-GRPC /google.cloud.aiplatform.v1.ModelService/GetModel
-
-{
-  "name": "projects/${projectId}/locations/us-central1/models/model-max-${uniqueId}"
-}
-
-OK
-
 
 ---
 

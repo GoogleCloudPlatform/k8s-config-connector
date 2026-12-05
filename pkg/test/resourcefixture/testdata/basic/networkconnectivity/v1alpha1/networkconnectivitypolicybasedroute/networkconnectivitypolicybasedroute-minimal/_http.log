@@ -231,32 +231,6 @@ OK
 
 ---
 
-GRPC /google.cloud.networkconnectivity.v1.PolicyBasedRoutingService/GetPolicyBasedRoute
-
-{
-  "name": "projects/${projectId}/locations/global/policyBasedRoutes/networkconnectivitypolicybasedroute-minimal-${uniqueId}"
-}
-
-OK
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "filter": {
-    "destRange": "0.0.0.0/0",
-    "ipProtocol": "ALL",
-    "protocolVersion": "IPV4",
-    "srcRange": "0.0.0.0/0"
-  },
-  "kind": "networkconnectivity#policyBasedRoute",
-  "name": "projects/${projectId}/locations/global/policyBasedRoutes/networkconnectivitypolicybasedroute-minimal-${uniqueId}",
-  "network": "projects/${projectId}/global/networks/${networkID}",
-  "nextHopOtherRoutes": "DEFAULT_ROUTING",
-  "priority": 1000,
-  "updateTime": "2024-04-01T12:34:56.123456Z"
-}
-
----
-
 GRPC /google.cloud.networkconnectivity.v1.PolicyBasedRoutingService/DeletePolicyBasedRoute
 
 {

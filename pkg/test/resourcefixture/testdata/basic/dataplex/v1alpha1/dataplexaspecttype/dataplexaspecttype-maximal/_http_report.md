@@ -2,17 +2,17 @@
 
 - **Primary Resource:** `DataplexAspectType` (`dataplex.cnrm.cloud.google.com/v1alpha1`)
 - **Resource Name:** `aspecttype-maximal-${uniqueId}`
-- **Source Log:** `_http.log` (12 total HTTP entries, 0 dependency entries)
+- **Source Log:** `_http.log` (9 total HTTP entries, 0 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:b15d1cf950a11f02`
+- **Integrity Hash:** `sha256:d65cedcd1d33c3c4`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
 | Field | Change (`create` -> `update`) | Sent in Update? | Final GCP State |
 | :--- | :--- | :--- | :--- |
-| `spec.description` | **from:** `"Maximal aspect type description"`<br>**to:** `"Maximal aspect type description updated"` | Yes (#6 `GRPC`) | Yes |
-| `spec.displayName` | **from:** `"Maximal Aspect Type"`<br>**to:** `"Maximal Aspect Type Updated"` | Yes (#6 `GRPC`) | Yes |
-| `spec.metadataTemplate.`<br>`.recordFields` | **from:** `[{"annotations": {"description": "A simple string field", "di...`<br>**to:** `[{"annotations": {"description": "A simple string field", "di...` | Yes (#6 `GRPC`) | Yes |
+| `spec.description` | **from:** `"Maximal aspect type description"`<br>**to:** `"Maximal aspect type description updated"` | Yes (#5 `GRPC`) | Yes |
+| `spec.displayName` | **from:** `"Maximal Aspect Type"`<br>**to:** `"Maximal Aspect Type Updated"` | Yes (#5 `GRPC`) | Yes |
+| `spec.metadataTemplate.`<br>`.recordFields` | **from:** `[{"annotations": {"description": "A simple string field", "di...`<br>**to:** `[{"annotations": {"description": "A simple string field", "di...` | Yes (#5 `GRPC`) | Yes |
 
 ## 2. Primary Resource RPC Summary
 
@@ -21,12 +21,9 @@
 | 1 | `CREATE` | `GRPC` `404` | `/google.cloud.dataplex.v1.CatalogService/`<br>`GetAspectType` | Pre-create existence check |
 | 2 | `CREATE` | `GRPC` `200` | `/google.cloud.dataplex.v1.CatalogService/`<br>`CreateAspectType` | LRO: create -> done (#3)<br>Created resource |
 | 4 | `CREATE` | `GRPC` `200` | `/google.cloud.dataplex.v1.CatalogService/`<br>`GetAspectType` | Post-create read (matches `create.yaml`) |
-| 5 | `CREATE` | `GRPC` `200` | `/google.cloud.dataplex.v1.CatalogService/`<br>`GetAspectType` | Post-create read (matches `create.yaml`) |
-| 6 | `UPDATE` | `GRPC` `200` | `/google.cloud.dataplex.v1.CatalogService/`<br>`UpdateAspectType` | LRO: update -> done (#7)<br>updateMask: description, displayName, metadataTemplate |
-| 8 | `UPDATE` | `GRPC` `200` | `/google.cloud.dataplex.v1.CatalogService/`<br>`GetAspectType` | Post-update read (matches `update.yaml`) |
-| 9 | `UPDATE` | `GRPC` `200` | `/google.cloud.dataplex.v1.CatalogService/`<br>`GetAspectType` | Post-update read (matches `update.yaml`) |
-| 10 | `UPDATE` | `GRPC` `200` | `/google.cloud.dataplex.v1.CatalogService/`<br>`GetAspectType` | Post-update read (matches `update.yaml`) |
-| 11 | `DELETE` | `GRPC` `200` | `/google.cloud.dataplex.v1.CatalogService/`<br>`DeleteAspectType` | LRO: delete -> done (#12)<br>Deleted resource |
+| 5 | `UPDATE` | `GRPC` `200` | `/google.cloud.dataplex.v1.CatalogService/`<br>`UpdateAspectType` | LRO: update -> done (#6)<br>updateMask: description, displayName, metadataTemplate |
+| 7 | `UPDATE` | `GRPC` `200` | `/google.cloud.dataplex.v1.CatalogService/`<br>`GetAspectType` | Post-update read (matches `update.yaml`) |
+| 8 | `DELETE` | `GRPC` `200` | `/google.cloud.dataplex.v1.CatalogService/`<br>`DeleteAspectType` | LRO: delete -> done (#9)<br>Deleted resource |
 
 ## 3. Automated Validation Checks
 

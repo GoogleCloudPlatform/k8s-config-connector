@@ -250,28 +250,6 @@ OK
 
 ---
 
-GRPC /google.cloud.clouddms.v1.DataMigrationService/GetPrivateConnection
-
-{
-  "name": "projects/${projectId}/locations/us-central1/privateConnections/db-pc-min-${uniqueId}"
-}
-
-OK
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "displayName": "db-pc-min-${uniqueId}",
-  "name": "projects/${projectId}/locations/us-central1/privateConnections/db-pc-min-${uniqueId}",
-  "state": "CREATED",
-  "updateTime": "2024-04-01T12:34:56.123456Z",
-  "vpcPeeringConfig": {
-    "subnet": "10.0.0.0/29",
-    "vpcName": "projects/${projectId}/global/networks/${networkID}"
-  }
-}
-
----
-
 GRPC /google.cloud.clouddms.v1.DataMigrationService/DeletePrivateConnection
 
 {

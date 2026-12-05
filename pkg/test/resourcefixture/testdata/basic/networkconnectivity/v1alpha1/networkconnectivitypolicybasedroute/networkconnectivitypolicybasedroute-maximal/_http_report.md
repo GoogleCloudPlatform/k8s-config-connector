@@ -2,9 +2,9 @@
 
 - **Primary Resource:** `NetworkConnectivityPolicyBasedRoute` (`networkconnectivity.cnrm.cloud.google.com/v1alpha1`)
 - **Resource Name:** `networkconnectivitypolicybasedroute-maximal-${uniqueId}`
-- **Source Log:** `_http.log` (14 total HTTP entries, 7 dependency entries)
+- **Source Log:** `_http.log` (13 total HTTP entries, 7 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:5b68ada907209b46`
+- **Integrity Hash:** `sha256:cff6f8942410eed1`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
@@ -23,8 +23,7 @@ _No `update.yaml` in this fixture._
 | 5 | `CREATE` | `GRPC` `404` | `/google.cloud.networkconnectivity.v1.PolicyBasedRoutingService/`<br>`GetPolicyBasedRoute` | Pre-create existence check |
 | 6 | `CREATE` | `GRPC` `200` | `/google.cloud.networkconnectivity.v1.PolicyBasedRoutingService/`<br>`CreatePolicyBasedRoute` | LRO: create -> done (#7)<br>Created resource |
 | 8 | `DELETE` | `GRPC` `200` | `/google.cloud.networkconnectivity.v1.PolicyBasedRoutingService/`<br>`GetPolicyBasedRoute` | Pre-delete read |
-| 9 | `DELETE` | `GRPC` `200` | `/google.cloud.networkconnectivity.v1.PolicyBasedRoutingService/`<br>`GetPolicyBasedRoute` | Pre-delete read |
-| 10 | `DELETE` | `GRPC` `200` | `/google.cloud.networkconnectivity.v1.PolicyBasedRoutingService/`<br>`DeletePolicyBasedRoute` | LRO: delete -> done (#11)<br>Deleted resource |
+| 9 | `DELETE` | `GRPC` `200` | `/google.cloud.networkconnectivity.v1.PolicyBasedRoutingService/`<br>`DeletePolicyBasedRoute` | LRO: delete -> done (#10)<br>Deleted resource |
 
 ## 3. Automated Validation Checks
 
