@@ -64,6 +64,7 @@ Before generating or finalizing the controller and E2E fixtures for `{kind}`, ve
    - **No Standalone Unit Tests in Controllers:** Do NOT create standalone `*_test.go` or `*_mappings_test.go` files inside `pkg/controller/direct/<service>/`. Direct controllers and mappers are verified centrally via `TestFocusedMappers` in `pkg/fuzztesting/fuzztests` and the E2E fixture runner.
    - **Custom LROs & Immutable Resources Without `Update*` RPCs:** For immutable resources without an `Update*` RPC, verify `Update` refreshes status (`a.setStatus(u, actual)`) without calling an `Update*` RPC, and resolve any `// TODO:` markers in `<proto_lower>_controller.go`.
    - **`TestRegisteredTemplatesMatchCAI` & `TestVerifyLabelsTestCasesExist`:** Run `go test ./pkg/gcpurls/... ./pkg/test/resourcefixture/... -run "TestRegisteredTemplatesMatchCAI|TestVerifyLabelsTestCasesExist"`. If `{kind}`'s URL template is absent from CAI's asset inventory table, add it to `ignoredTemplates` in `pkg/gcpurls/registry_test.go`.
+   - **No Standalone Unit Tests:** Do NOT create unit test files (such as `*_test.go` or `*_fuzzer_test.go`) inside `pkg/controller/direct/<service>/`. Fuzzers are registered centrally via `init()`, and controllers are verified via E2E fixtures.
 
 4. **Verify Compilation & 200-Seed Fuzzer Round-Trip Immediately**:
    - Check that `pkg/controller/direct/<service>/...` compiles and passes 200-seed focused round-trip fuzzing:
@@ -95,7 +96,12 @@ Before generating or finalizing the controller and E2E fixtures for `{kind}`, ve
    - `update.yaml`: Modify all mutable fields defined in `create.yaml` (MANDATORY if mutable fields exist).
    - `dependencies.yaml`: Include all prerequisite KCC resources.
 
-3. **Parent fields** (as `<Kind>Spec` models them; see `kcc-direct-greenfield-types-implementer/judgement/references/PARENT_AND_IDENTITY.md`). Never change them in `update.yaml`.
+3. **Fixture Conventions**:
+   - **Do not specify `spec.resourceID`**: When its value matches `metadata.name`, do NOT specify `spec.resourceID` in `create.yaml` or `update.yaml`. `spec.resourceID` is a KCC-specific acquisition field; specifying it redundantly adds no testing value for controller/mapper logic against live GCP.
+   - **`update.yaml` is Mandatory for Mutable Resources**: Omitting `update.yaml` on a resource with mutable fields will cause review failure.
+   - **`dependencies.yaml` is Mandatory for Referenced Resources**: All `*Ref` dependencies must be provisioned via `dependencies.yaml`.
+
+4. **Parent fields** (as `<Kind>Spec` models them; see `kcc-direct-greenfield-types-implementer/judgement/references/PARENT_AND_IDENTITY.md`). Never change them in `update.yaml`.
    ```yaml
    # Top-level resource (project + location parent)
    spec:
