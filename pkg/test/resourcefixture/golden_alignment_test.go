@@ -658,6 +658,29 @@ func compareJSON(t *testing.T, context, realJSON, mockJSON string) {
 	}
 }
 
+func normalizeDialogflowCXNluSettings(nlu map[string]interface{}) {
+	if mtm, ok := nlu["modelTrainingMode"]; ok {
+		if f, ok := mtm.(float64); ok {
+			switch f {
+			case 1:
+				nlu["modelTrainingMode"] = "MODEL_TRAINING_MODE_AUTOMATIC"
+			case 2:
+				nlu["modelTrainingMode"] = "MODEL_TRAINING_MODE_MANUAL"
+			}
+		}
+	}
+	if mt, ok := nlu["modelType"]; ok {
+		if f, ok := mt.(float64); ok {
+			switch f {
+			case 1:
+				nlu["modelType"] = "MODEL_TYPE_STANDARD"
+			case 3:
+				nlu["modelType"] = "MODEL_TYPE_ADVANCED"
+			}
+		}
+	}
+}
+
 func normalizeRepresentation(obj interface{}) interface{} {
 	switch v := obj.(type) {
 	case map[string]interface{}:
@@ -782,6 +805,19 @@ func normalizeRepresentation(obj interface{}) interface{} {
 			}
 			// Direct controller sets name on resource in UpdateEntityType request, while legacy TF controller omitted it in PATCH request.
 			delete(v, "name")
+		}
+
+		// Normalize DialogflowCXFlow fields between TF and Direct controller mock/real logs:
+		// Direct controller passes the full proto object to UpdateFlow, which includes name,
+		// and GAPIC REST client uses integer enum encoding for NluSettings.
+		if nluSettings, ok := v["nluSettings"].(map[string]interface{}); ok {
+			if _, hasEventHandlers := v["eventHandlers"]; hasEventHandlers {
+				delete(v, "name")
+			}
+			normalizeDialogflowCXNluSettings(nluSettings)
+		}
+		if _, hasThreshold := v["classificationThreshold"]; hasThreshold {
+			normalizeDialogflowCXNluSettings(v)
 		}
 
 		// AssuredWorkloads specific fields to normalize alignment differences between mock and real GCP responses
