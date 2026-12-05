@@ -1,0 +1,20 @@
+# Managed Identities Journal
+
+## Resource
+- Kind: `ManagedIdentitiesDomain`
+- Proto Message: `google.cloud.managedidentities.v1.Domain`
+- Service: `managedidentities`
+- API Version: `managedidentities.cnrm.cloud.google.com/v1alpha1`
+
+## Notes & Findings
+- **Initial Greenfield Prepopulation (Step 1a)**:
+  - Registered `managedidentities` service prefix `ManagedIdentities` in `dev/tools/controllerbuilder/serviceprefixes/service-prefixes.yaml` and removed pending entry from `service-prefix-pending.yaml`.
+  - Added `apis/managedidentities/generate.sh` with `generate-types`, `generate-identity`, and `generate-mapper` commands using `--prepopulate-resource`.
+  - Identity pattern: `projects/{project}/locations/global/domains/{domain}` (proto declares both global and location-parameterized patterns).
+  - Emits deterministic `IdentityV2` and `refs.Ref` implementations and conformance tests via `controllerbuilder generate-identity`.
+  - Added `ManagedIdentitiesDomain` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  - Promoted `cloud.google.com/go/managedidentities` at `v1.6.5` to direct dependency in `go.mod` without transitive dependency churn.
+  - Generated CRD `managedidentitiesdomains.managedidentities.cnrm.cloud.google.com`.
+  - Synchronized RBAC definitions in `config/installbundle/components/clusterroles/cnrm_admin.yaml`, `cnrm_viewer.yaml`, and updated operator channel golden tests in `_expected.yaml`.
+  - Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` golden exception file.
+  - All unit tests and apichecks pass.
