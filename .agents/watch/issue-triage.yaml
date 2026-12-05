@@ -1,0 +1,52 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# issue-triage: an issue labelled overseer/triage that is not a greenfield or
+# brownfield workflow issue gets the generic triage (the issue-triage recipe,
+# .gemini/skills/kcc-issue-triage/SKILL.md): obsolete or duplicate, feature
+# request (meta-level or resource-specific) or bug, and one recommended
+# outcome. The result is commented on it, ending with a ```yaml triage block a
+# later step can act on, and its labels are added: overseer/plan when it is
+# ready to be planned and its author is trusted (which starts factory's plan
+# rule), overseer/needs-human when a person must decide, start a graph,
+# close it, or wait on the issue that blocks it (Blocked by #N), duplicate
+# for a duplicate, and enhancement / bug / resource request to classify it.
+# Once the triage is posted, overseer/triage comes off and overseer/triaged
+# goes on (it stays, to show the issue was triaged); adding overseer/triage
+# again triages again. The trigger label (overseer) comes off too, so the fix
+# rule does not start on an issue the triage has not sent to planning.
+# Greenfield and brownfield issues are left to greenfield-triage and
+# brownfield-triage (none: their workflow labels and direct-migration).
+# Order 6: after the specific triage rules (3, 4) and factory's
+# workflow-missing (5), before factory's other issue rules, so a triage asked
+# for runs before planning or a fix takes the issue. The overseer's gates skip
+# an issue labelled overseer/stop.
+name: issue-triage
+description: Triage a general issue - obsolete, duplicate, feature or bug - and comment and label it with a recommended outcome
+on: issue
+order: 6
+when:
+  labels:
+    all: [overseer/triage]
+    none: [workflow/greenfield, workflow/brownfield, workflow/migrate, direct-migration]
+run:
+  recipe: issue-triage
+  apply: [comment, label]
+  on-success:
+    unlabel: [overseer/triage, "{{trigger}}"]
+    label: [overseer/triaged]
+policy:
+  cooldown:
+    success: 1h
+    failure: 1h
