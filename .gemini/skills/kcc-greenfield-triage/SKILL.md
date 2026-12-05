@@ -24,7 +24,8 @@ Greenfield graphs got stuck, or built the wrong thing, for reasons a
 check up front finds: the API needs quota (#15037) or project
 allowlisting (#14955), the parent or a dependent resource is not in KCC
 yet (#13259, #15221), the resource does not follow standard CRUD
-(#15221), or real GCP rejects the create although the API is GA - a
+(#15221), the resource is non-declarative data-plane/ephemeral state
+(#16473), or real GCP rejects the create although the API is GA - a
 feature turned off for every model (#12690).
 
 ## Checks
@@ -34,8 +35,31 @@ feature turned off for every model (#12690).
    read its comments (`gh issue view <issue_number> --comments`)
    and its sub-issues, and find its proto message, service and
    RPCs under `.build/third_party/googleapis` (or the googleapis
-   repository online).
+   repository online). Also check
+   `dev/tools/controllerbuilder/pkg/commands/generatetypes/nondeclarative.go`
+   and `hack/tools/greenfield/gcp_resources_all.csv` if present.
 2. Check each of these, and note what you found and how:
+   - **Declarative fit**: does the resource model durable GCP
+     configuration that Kubernetes should own and reconcile, rather than
+     data-plane content or runtime churn? Inspect the proto fields and
+     RPCs, not just the resource name:
+     - **Clearly non-declarative (blocked / out of scope):** read-only
+       resources (only `Get`/`List`, no mutation RPCs), resources without
+       `Get`/`List` (`no-actual-state`), bulk/purge collections,
+       continuously accumulated records lacking `Get` and `Delete` (read
+       via `List` only), bulk data-plane payloads in `spec` or `status`
+       (raw files/archives, rows, generated CSVs/CRLs/reports), live
+       runtime sessions/activities, or `cross-resource-side-effects`
+       (create/delete mutates or tears down peer KCC resources outside
+       its subtree).
+     - **Gray area (check the proto, not just the name):** one-shot /
+       no-`Update` resources and names like `*Job`, `*Operation`,
+       `*Revision`, `versions`, or `backups` span both sides — mark
+       **blocked** when the proto hits one of the non-declarative
+       signals above, and **unsure** for a maintainer call when it models
+       durable config, infra DR, or a one-shot workflow/immutable
+       config that could reasonably go either way (see
+       [references/resource-patterns.md](references/resource-patterns.md)).
    - **API access**: is the API generally available, or does it
      need project allowlisting, early access or a private preview
      (its documentation, release notes, the discovery document)?
@@ -85,11 +109,15 @@ feature turned off for every model (#12690).
      any that is missing, or that has types but no controller.
    - **Lifecycle**: does the resource follow standard
      Create/Get/Update/Delete (and List) RPCs? A singleton, a
-     "SetUp"/"Provision" RPC instead of Create, no Delete, or
-     deletion through another resource needs a maintainer's design.
+     "SetUp"/"Provision" RPC instead of Create, no Delete on an
+     otherwise declarative config, a non-standard delete verb
+     (`:initiateDelete`, `:cancel`), or deletion through another
+     resource needs a maintainer's design.
    - **State on master**: are its types, identity and judgement
      queue there already (and resolved)? Is it implemented already,
      or blocked in `dev/tasks/build-release-bundle`'s BLOCKED_KINDS?
+     If `apis/<service>/generate.sh` exists, check whether its pinned
+     `googleapis` SHA already includes the resource's proto.
    - **Start block**: the issue's description must hold a
      `factory-graph` block with `graph: kcc-greenfield` and
      `params.kind` set to this kind: labelling it overseer/graph
@@ -100,7 +128,8 @@ feature turned off for every model (#12690).
    - **blocked**: at least one thing blocks it - which, and what a
      maintainer must do (request quota, ask for allowlisting,
      implement the parent kind first - name it - or decide the
-     modelling);
+     modelling) — or, if it fails **Declarative fit**, stop as out of
+     scope for KCC without requesting prerequisite parents;
    - **unsure**: you could not tell; say what a person must check.
      Unsure stops it too: nothing starts on a kind nobody has
      cleared.
@@ -109,13 +138,15 @@ feature turned off for every model (#12690).
 
 The report starts with one line - "**Ready to implement.**",
 "**Blocked: recommend overseer/stop.**" or "**Needs a person to
-check.**" - then, for each check (API access, quota, parent and
-dependencies, lifecycle, state on master, start block), a bullet with
-what you found and how. When blocked, end with "To unblock:" and what a
-maintainer must do, each item its own bullet; name the missing KCC
-kinds. When unsure, end with "To check:" and what a person must
-check. When ready, end with "Starting its graph: labelled
-`overseer/graph`."
+check.**" - then, for each check (declarative fit, API access, quota,
+parent and dependencies, lifecycle, state on master, start block), a
+bullet with what you found and how. When blocked, end with "To unblock:"
+and what a maintainer must do, each item its own bullet: name any
+missing KCC kinds, or when blocked as non-declarative state why it is
+unsuitable for KCC and recommend closing / keeping `overseer/stop`
+(without requesting prerequisite parents). When unsure, end with
+"To check:" and what a person must check. When ready, end with
+"Starting its graph: labelled `overseer/graph`."
 
 Labels: `overseer/graph` when ready - it starts the graph;
 `overseer/stop` when blocked or unsure. No other labels.
