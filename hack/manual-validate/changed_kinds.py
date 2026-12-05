@@ -483,7 +483,7 @@ def render_title(report):
 def render_issue(report, window, auto_merge=False):
     sel = [r for r in report["kinds"] if r["selected"]]
     base, head = report["base_sha"], report["head_sha"]
-    # overseer/auto-merge opts each child's PR in to merge-validate-kind (graded good, green). Off
+    # overseer/auto-merge opts each child's PR in to auto-merge (graded good, green). Off
     # unless asked: a batch is opted in by adding it to the labels line of its ## Fan-out section.
     child_labels = ", ".join([CHILD_LABEL] + (["overseer/auto-merge"] if auto_merge else []))
     items = "\n".join(f"- [ ] {item_line(r)}" for r in sel)

@@ -11,30 +11,25 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# merge-types-judgement: a greenfield Step 1b PR (step/types-judgement) that
-# the overseer handed to people and assess-types-judgement graded good is
-# merged by the merger once its checks are green, it is mergeable, not a
-# draft, not held, and nobody asked for changes: factory's merge recipe
-# approves it - the review's text carries prow's /lgtm and /approve - and
-# sets auto-merge at the head it checked, which the merge queue takes.
-#
-# Opt-in: only a PR labelled overseer/auto-merge is merged; take the label
-# off to keep a PR for a person.
-#
-# Retries: the merge queue can drop a PR after auto-merge is set. The rule
-# then runs again an hour after its last run, and gives up (overseer/stop
-# and a comment) after 6 runs at one head.
-#
-# Order 80: after factory's PR rules and the assessments (70, 71), which
-# put the grade on first.
-name: merge-types-judgement
-description: Merge a Step 1b PR opted in (overseer/auto-merge) and graded good, with green checks
+
+# auto-merge: merge a bot PR that is opted in (overseer/auto-merge), handed to
+# people (overseer/ready-for-human: reviewed at its head with no changes
+# requested) and graded good, with green checks. One rule for every grader
+# that sets overseer/assessment/good: assess-controller (controller and release
+# steps), assess-types-judgement, validate-kind. A PR graded fair or poor never
+# merges; it carries overseer/needs-human (needs-human-on-poor) for a person.
+# Replaces merge-types-judgement, merge-controller, merge-release and
+# merge-validate-kind. A prepopulate-only PR, which is never graded, merges by
+# auto-merge-prepopulate instead.
+name: auto-merge
+description: Merge a bot PR opted in, handed to people and graded good, with green checks
 on: pr
 order: 80
 when:
+  author: pool
   labels:
-    all: [overseer/auto-merge, step/types-judgement, greenfield, overseer/ready-for-human, overseer/assessment/good]
-    none: [do-not-merge/hold, overseer/stop]
+    all: [overseer/auto-merge, overseer/ready-for-human, overseer/assessment/good]
+    none: [do-not-merge/hold, overseer/stop, overseer/needs-human]
   checks: green
   mergeable: true
   draft: false
@@ -48,7 +43,7 @@ run:
       /lgtm
       /approve
 
-      Approved for merge by the overseer: this Step 1b PR meets the criteria for approval - assess-types-judgement graded it good, its checks are green, and it is mergeable.
+      Approved for merge by the overseer: this PR is opted in to auto-merge, was reviewed at its head with no changes requested, is graded good, its checks are green, and it is mergeable.
 policy:
   # No dedupe: an auto-merge the queue drops (a flaky check, a conflict)
   # leaves the PR open with this rule's when still holding, so it runs
