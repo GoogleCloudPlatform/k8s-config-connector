@@ -223,7 +223,6 @@ BLOCKED_KINDS=(
     "OracleDatabaseCloudVMCluster"
     "ParallelstoreInstance"
     "RetailModel"
-    "RetailServingConfig"
     "RunInstance"
     "SaasServiceMgmtRelease"
     "SecretManagerRegionalSecret"
