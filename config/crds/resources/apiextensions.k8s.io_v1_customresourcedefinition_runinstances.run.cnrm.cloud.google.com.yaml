@@ -471,11 +471,36 @@ spec:
                 description: User-provided description of the Instance. This field
                   currently has a 512-character limit.
                 type: string
-              encryptionKey:
+              encryptionKeyRef:
                 description: A reference to a customer managed encryption key (CMEK)
                   to use to encrypt this container image. For more information, go
                   to https://cloud.google.com/run/docs/securing/using-cmek
-                type: string
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: A reference to an externally managed KMSCryptoKey
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/keyRings/{{keyring}}/cryptoKeys/{{cryptokey}}".
+                    type: string
+                  name:
+                    description: The name of a KMSCryptoKey resource.
+                    type: string
+                  namespace:
+                    description: The namespace of a KMSCryptoKey resource.
+                    type: string
+                type: object
               encryptionKeyRevocationAction:
                 description: The action to take if the encryption key is revoked.
                 type: string
@@ -483,11 +508,6 @@ spec:
                 description: If `encryption_key_revocation_action` is `SHUTDOWN`,
                   the duration before shutting down all instances. The minimum increment
                   is 1 hour.
-                type: string
-              etag:
-                description: Optional. A system-generated fingerprint for this version
-                  of the resource. May be used to detect modification conflict during
-                  updates.
                 type: string
               gpuZonalRedundancyDisabled:
                 description: Optional. True if GPU zonal redundancy is disabled on
@@ -522,8 +542,11 @@ spec:
                     `GA`-level features are used, this field will be `BETA` on output.
                 type: string
               location:
-                description: The location of this resource.
+                description: The location that this resource belongs to.
                 type: string
+                x-kubernetes-validations:
+                - message: Location is immutable.
+                  rule: self == oldSelf
               nodeSelector:
                 description: Optional. The node selector for the instance.
                 properties:
@@ -534,7 +557,7 @@ spec:
                 - accelerator
                 type: object
               projectRef:
-                description: The project that this resource belongs to.
+                description: The Project that this resource belongs to.
                 oneOf:
                 - not:
                     required:
@@ -724,9 +747,37 @@ spec:
                           type: string
                       type: object
                     type: array
+                required:
+                - templates
                 type: object
-              serviceAccount:
-                type: string
+              serviceAccountRef:
+                description: Optional. Email address of the IAM service account associated
+                  with the Instance.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `email` field of an `IAMServiceAccount` resource.
+                    type: string
+                  name:
+                    description: 'Name of the referent. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names'
+                    type: string
+                  namespace:
+                    description: 'Namespace of the referent. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/'
+                    type: string
+                type: object
               sshEnabled:
                 description: Optional. Enables SSH access to the Instance.
                 type: boolean
@@ -1190,6 +1241,11 @@ spec:
                     type: string
                   deleteTime:
                     description: Output only. The deletion time.
+                    type: string
+                  etag:
+                    description: A system-generated fingerprint for this version of
+                      the resource. May be used to detect modification conflict during
+                      updates.
                     type: string
                   expireTime:
                     description: Output only. For a deleted resource, the time after

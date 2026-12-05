@@ -679,6 +679,14 @@ type SandboxConfiguration struct {
 	Templates []SandboxTemplate `json:"templates,omitempty"`
 }
 
+// +kcc:proto=google.cloud.run.v2.SandboxConfiguration
+type SandboxConfigurationWithRequired struct {
+	// Required. Sandbox templates that can be launched through the `sandbox` CLI.
+	// +kcc:proto:field=google.cloud.run.v2.SandboxConfiguration.templates
+	// +required
+	Templates []SandboxTemplate `json:"templates,omitempty"`
+}
+
 // +kcc:proto=google.cloud.run.v2.SandboxTemplate
 type SandboxTemplate struct {
 	// Required. Name of the sandbox specified as a DNS_LABEL (RFC 1123).

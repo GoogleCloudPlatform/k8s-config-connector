@@ -20,6 +20,8 @@
 package v1alpha1
 
 import (
+	parent "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/parent"
+	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -31,14 +33,11 @@ var RunInstanceGVK = GroupVersion.WithKind("RunInstance")
 // +kcc:spec:proto=google.cloud.run.v2.Instance
 // +kcc:required-from-proto
 type RunInstanceSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
+	*parent.ProjectAndLocationRef `json:",inline"`
 
 	// The RunInstance name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
+
 	// User-provided description of the Instance. This field currently has a
 	//  512-character limit.
 	// +kcc:proto:field=google.cloud.run.v2.Instance.description
@@ -80,8 +79,10 @@ type RunInstanceSpec struct {
 	// +kcc:proto:field=google.cloud.run.v2.Instance.vpc_access
 	VPCAccess *VPCAccess `json:"vpcAccess,omitempty"`
 
+	// Optional. Email address of the IAM service account associated with the
+	//  Instance.
 	// +kcc:proto:field=google.cloud.run.v2.Instance.service_account
-	ServiceAccount *string `json:"serviceAccount,omitempty"`
+	ServiceAccountRef *refsv1beta1.IAMServiceAccountRef `json:"serviceAccountRef,omitempty"`
 
 	// Required. Holds the single container that defines the unit of execution for
 	//  this Instance.
@@ -91,7 +92,7 @@ type RunInstanceSpec struct {
 
 	// Optional. Configuration for sandboxes.
 	// +kcc:proto:field=google.cloud.run.v2.Instance.sandboxes
-	Sandboxes *SandboxConfiguration `json:"sandboxes,omitempty"`
+	Sandboxes *SandboxConfigurationWithRequired `json:"sandboxes,omitempty"`
 
 	// A list of Volumes to make available to containers.
 	// +kcc:proto:field=google.cloud.run.v2.Instance.volumes
@@ -101,7 +102,7 @@ type RunInstanceSpec struct {
 	//  this container image. For more information, go to
 	//  https://cloud.google.com/run/docs/securing/using-cmek
 	// +kcc:proto:field=google.cloud.run.v2.Instance.encryption_key
-	EncryptionKey *string `json:"encryptionKey,omitempty"`
+	EncryptionKeyRef *kmsv1beta1.KMSCryptoKeyRef `json:"encryptionKeyRef,omitempty"`
 
 	// The action to take if the encryption key is revoked.
 	// +kcc:proto:field=google.cloud.run.v2.Instance.encryption_key_revocation_action
@@ -147,11 +148,6 @@ type RunInstanceSpec struct {
 	// Optional. Restart policy for the Instance.
 	// +kcc:proto:field=google.cloud.run.v2.Instance.restart_policy
 	RestartPolicy *string `json:"restartPolicy,omitempty"`
-
-	// Optional. A system-generated fingerprint for this version of the
-	//  resource. May be used to detect modification conflict during updates.
-	// +kcc:proto:field=google.cloud.run.v2.Instance.etag
-	Etag *string `json:"etag,omitempty"`
 }
 
 // RunInstanceStatus defines the config connector machine state of RunInstance
@@ -269,6 +265,11 @@ type RunInstanceObservedState struct {
 	//  can be found in `terminal_condition.state`.
 	// +kcc:proto:field=google.cloud.run.v2.Instance.reconciling
 	Reconciling *bool `json:"reconciling,omitempty"`
+
+	// A system-generated fingerprint for this version of the
+	//  resource. May be used to detect modification conflict during updates.
+	// +kcc:proto:field=google.cloud.run.v2.Instance.etag
+	Etag *string `json:"etag,omitempty"`
 }
 
 // +genclient
