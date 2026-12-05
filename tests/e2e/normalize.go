@@ -484,6 +484,34 @@ func buildKRMNormalizer(t *testing.T, u *unstructured.Unstructured, project test
 		visitor.replacePaths[".status.observedState.timing.PUSH.endTime"] = mockgcpregistry.PlaceholderTimestamp
 	}
 
+	// Specific to Metastore
+	switch u.GetKind() {
+	case "MetastoreBackup":
+		visitor.stringTransforms = append(visitor.stringTransforms, func(path string, s string) string {
+			if strings.HasSuffix(path, ".hiveMetastoreConfig.configOverrides.hive.metastore.warehouse.dir") {
+				return normalizeMetastoreBucketURI(s)
+			}
+			return s
+		})
+	case "MetastoreFederation":
+		visitor.stringTransforms = append(visitor.stringTransforms, func(path string, s string) string {
+			if path == ".status.observedState.endpointURI" {
+				return normalizeMetastoreEndpointURI(s)
+			}
+			return s
+		})
+	case "MetastoreService":
+		visitor.stringTransforms = append(visitor.stringTransforms, func(path string, s string) string {
+			if path == ".status.observedState.endpointURI" {
+				return normalizeMetastoreEndpointURI(s)
+			}
+			if path == ".status.observedState.artifactGCSURI" {
+				return normalizeMetastoreBucketURI(s)
+			}
+			return s
+		})
+	}
+
 	// Specific to Datacatalog
 	visitor.replacePaths[".dataCatalogTimestamps.createTime"] = mockgcpregistry.PlaceholderTimestamp
 	visitor.replacePaths[".dataCatalogTimestamps.updateTime"] = mockgcpregistry.PlaceholderTimestamp
@@ -1947,8 +1975,33 @@ func normalizeHTTPResponses(t *testing.T, normalizer mockgcpregistry.Normalizer,
 	visitor.replacePaths[".latestCommitTime"] = mockgcpregistry.PlaceholderTimestamp
 	visitor.replacePaths[".response.latestCommitTime"] = mockgcpregistry.PlaceholderTimestamp
 
+	// metastore
+	visitor.replacePaths[".serviceRevision.uid"] = "111111111111111111111"
+	visitor.replacePaths[".response.serviceRevision.uid"] = "111111111111111111111"
+	visitor.stringTransforms = append(visitor.stringTransforms, func(path string, s string) string {
+		switch {
+		case strings.HasSuffix(path, ".endpointUri"):
+			return normalizeMetastoreEndpointURI(s)
+		case strings.HasSuffix(path, ".artifactGcsUri"):
+			return normalizeMetastoreBucketURI(s)
+		case strings.HasSuffix(path, ".hiveMetastoreConfig.configOverrides.hive.metastore.warehouse.dir"):
+			return normalizeMetastoreBucketURI(s)
+		}
+		return s
+	})
+
 	// Run visitors
 	events.PrettifyJSON(func(requestURL string, obj map[string]any) {
+		if strings.Contains(requestURL, "metastore.googleapis.com") {
+			if val, found := obj["done"]; found && val == false {
+				delete(obj, "done")
+			}
+			if metadata, ok := obj["metadata"].(map[string]any); ok {
+				if val, found := metadata["requestedCancellation"]; found && val == false {
+					delete(metadata, "requestedCancellation")
+				}
+			}
+		}
 		if strings.Contains(requestURL, "/fleetPackages") {
 			removeKeysFromMap(obj, []string{"info"})
 		}
@@ -2193,4 +2246,31 @@ func testHasField(t *testing.T, fieldName string) bool {
 		}
 	}
 	return false
+}
+
+var (
+	metastoreBucketUUIDRegex             = regexp.MustCompile(`^(gs://gcs-bucket-[a-zA-Z0-9_\-${}]+)-[0-9a-f]{8}(-[0-9a-f]+)+(.*)$`)
+	metastoreThriftEndpointRegex         = regexp.MustCompile(`^thrift://.+:9083$`)
+	metastoreFederationEndpointRegex     = regexp.MustCompile(`^https://standalone-federation-([a-zA-Z0-9_\-${}]+)-[a-z0-9]+-[a-z0-9]+-([a-z0-9]+)\.a\.run\.app:443$`)
+	metastoreMockFederationEndpointRegex = regexp.MustCompile(`^federation-endpoint-([a-zA-Z0-9_\-${}]+)$`)
+)
+
+func normalizeMetastoreBucketURI(s string) string {
+	if matches := metastoreBucketUUIDRegex.FindStringSubmatch(s); len(matches) > 0 {
+		return matches[1] + matches[3]
+	}
+	return s
+}
+
+func normalizeMetastoreEndpointURI(s string) string {
+	if metastoreThriftEndpointRegex.MatchString(s) {
+		return "thrift://10.0.0.1:9083"
+	}
+	if matches := metastoreFederationEndpointRegex.FindStringSubmatch(s); len(matches) > 2 {
+		return fmt.Sprintf("https://standalone-federation-%s-00000-0000000000-%s.a.run.app:443", matches[1], matches[2])
+	}
+	if matches := metastoreMockFederationEndpointRegex.FindStringSubmatch(s); len(matches) > 1 {
+		return fmt.Sprintf("https://standalone-federation-%s-00000-0000000000-uc.a.run.app:443", matches[1])
+	}
+	return s
 }

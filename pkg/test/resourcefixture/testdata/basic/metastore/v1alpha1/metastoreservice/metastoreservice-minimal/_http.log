@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://metastore.googleapis.com/v1/projects/${projectId}/locations/us-central1/services/metastoreservice-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
@@ -85,7 +86,7 @@ X-Xss-Protection: 0
     "createTime": "2024-04-01T12:34:56.123456Z",
     "databaseType": "MYSQL",
     "encryptionConfig": {},
-    "endpointUri": "thrift://mock-endpoint:9083",
+    "endpointUri": "thrift://10.0.0.1:9083",
     "hiveMetastoreConfig": {
       "configOverrides": {
         "hive.metastore.warehouse.dir": "gs://gcs-bucket-metastoreservice-minimal-${uniqueId}/hive-warehouse"
@@ -112,6 +113,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: UPDATE
 GET https://metastore.googleapis.com/v1/projects/${projectId}/locations/us-central1/services/metastoreservice-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
@@ -132,7 +134,7 @@ X-Xss-Protection: 0
   "createTime": "2024-04-01T12:34:56.123456Z",
   "databaseType": 1,
   "encryptionConfig": {},
-  "endpointUri": "thrift://mock-endpoint:9083",
+  "endpointUri": "thrift://10.0.0.1:9083",
   "hiveMetastoreConfig": {
     "configOverrides": {
       "hive.metastore.warehouse.dir": "gs://gcs-bucket-metastoreservice-minimal-${uniqueId}/hive-warehouse"
@@ -223,7 +225,7 @@ X-Xss-Protection: 0
     "createTime": "2024-04-01T12:34:56.123456Z",
     "databaseType": "MYSQL",
     "encryptionConfig": {},
-    "endpointUri": "thrift://mock-endpoint:9083",
+    "endpointUri": "thrift://10.0.0.1:9083",
     "hiveMetastoreConfig": {
       "configOverrides": {
         "hive.metastore.warehouse.dir": "gs://gcs-bucket-metastoreservice-minimal-${uniqueId}/hive-warehouse"
@@ -250,6 +252,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 GET https://metastore.googleapis.com/v1/projects/${projectId}/locations/us-central1/services/metastoreservice-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
@@ -270,7 +273,7 @@ X-Xss-Protection: 0
   "createTime": "2024-04-01T12:34:56.123456Z",
   "databaseType": 1,
   "encryptionConfig": {},
-  "endpointUri": "thrift://mock-endpoint:9083",
+  "endpointUri": "thrift://10.0.0.1:9083",
   "hiveMetastoreConfig": {
     "configOverrides": {
       "hive.metastore.warehouse.dir": "gs://gcs-bucket-metastoreservice-minimal-${uniqueId}/hive-warehouse"
