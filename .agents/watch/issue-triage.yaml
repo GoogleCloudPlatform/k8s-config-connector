@@ -22,6 +22,10 @@
 # enhancement / bug / resource request to classify it. A recommended plan,
 # graph, close, or blocker (Blocked by #N) is in the comment and adds no label
 # beyond overseer/triaged: for now a person adds overseer/plan.
+# An obsolete or duplicate issue is closed (close: completed, not_planned,
+# or duplicate of an issue - GitHub's own marker), with a comment saying it
+# may be reopened if the triage got it wrong; a blocked one gets its
+# blockers recorded as GitHub "blocked by" dependencies (block).
 # Once the triage is posted, overseer/triage comes off and overseer/triaged
 # goes on (it stays, to show the issue was triaged); adding overseer/triage
 # again triages again. The trigger label (overseer) comes off too, so the fix
@@ -42,7 +46,7 @@ when:
     none: [workflow/greenfield, workflow/brownfield, workflow/migrate, direct-migration]
 run:
   recipe: issue-triage
-  apply: [comment, label]
+  apply: [comment, label, block, close]
   on-success:
     unlabel: [overseer/triage, "{{trigger}}"]
     label: [overseer/triaged]

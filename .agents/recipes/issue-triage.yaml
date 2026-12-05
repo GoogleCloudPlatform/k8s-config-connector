@@ -24,7 +24,9 @@
 # Run by the issue-triage watch rule (.agents/watch/) on an issue labelled
 # overseer/triage that is not a workflow issue. The agent changes nothing and
 # posts nothing: it writes a Triage, which the rule applies
-# (apply: [comment, label]). The comment links what it found (Duplicate of,
+# (apply: [comment, label, block, close]): close closes an obsolete or
+# duplicate issue, saying so on it with a hint to reopen if the triage got
+# it wrong; block records "blocked by" dependencies. The comment links what it found (Duplicate of,
 # Partially implemented by, Related to, Blocked by - each a cross-reference on
 # GitHub, and
 # "Duplicate of" GitHub's duplicate marker) and ends with a ```yaml triage block,
@@ -84,6 +86,13 @@ start:
           priority: ""      # low, medium or high: how much it matters to KCC users
           duplicates: []    # issue numbers it duplicates; [] unless the outcome is close-duplicate
           assessment: ""    # the comment for the issue, in Markdown: the skill's "Report"
+          outcome: ""       # the skill's outcome: plan, greenfield-graph, brownfield-graph,
+                            # field-change-graph, blocked, human, close-obsolete or close-duplicate
+          close: ""         # how the issue is closed, see the rules below; "" leaves it open
+          duplicate_of: 0   # close-duplicate: the issue it duplicates; else 0
+          blocked_by: []    # blocked: the open issues that must land first
+          partially_implemented_by: []  # as in the Links
+          related: []                   # as in the Links
 
         Rules:
         - Labels: only these, as the skill's outcome table says -
@@ -99,6 +108,23 @@ start:
           with that number also in duplicates), "Partially implemented by #<n>",
           "Related to #<n>", "Blocked by #<n>" (for blocked: what must land
           first) - and ending with the ```yaml triage block.
+        - outcome, duplicate_of, blocked_by, partially_implemented_by and
+          related are the same as in the ```yaml triage block (numbers only,
+          no #).
+        - close closes the issue when the rule applies the result, so set it
+          only when you are sure, from what you checked:
+          - close-obsolete: "completed" when the ask is already on master or
+            the bug is already fixed (name the PR or the code); "not_planned"
+            when it no longer applies or was never KCC's to do.
+          - close-duplicate: "duplicate", with duplicate_of the ISSUE that
+            already covers it. When only a pull request covers it, leave
+            close "" and duplicate_of 0: the PR closes the issue when it
+            merges.
+          - Every other outcome, or any doubt: "" (the issue stays open; say
+            what is unsure and recommend human instead).
+        - blocked_by: only open ISSUES (not pull requests) in this
+          repository; the rule records each as a GitHub "blocked by"
+          dependency.
         - Quote evidence (file and line, issue or PR numbers); do not invent
           what you did not check.
 
@@ -127,4 +153,8 @@ task-output:
       label: Post triage
     - verb: label
       label: Add the labels
+    - verb: block
+      label: Record what blocks it
+    - verb: close
+      label: Close the issue
     - verb: reject
