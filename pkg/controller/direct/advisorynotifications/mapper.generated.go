@@ -29,6 +29,24 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 )
 
+func AdvisoryNotificationsSettingsObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Settings) *krm.AdvisoryNotificationsSettingsObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AdvisoryNotificationsSettingsObservedState{}
+	// MISSING: Name
+	out.Etag = direct.LazyPtr(in.GetEtag())
+	return out
+}
+func AdvisoryNotificationsSettingsObservedState_ToProto(mapCtx *direct.MapContext, in *krm.AdvisoryNotificationsSettingsObservedState) *pb.Settings {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Settings{}
+	// MISSING: Name
+	out.Etag = direct.ValueOf(in.Etag)
+	return out
+}
 func AdvisoryNotificationsSettingsSpec_FromProto(mapCtx *direct.MapContext, in *pb.Settings) *krm.AdvisoryNotificationsSettingsSpec {
 	if in == nil {
 		return nil
@@ -43,7 +61,6 @@ func AdvisoryNotificationsSettingsSpec_FromProto(mapCtx *direct.MapContext, in *
 			}
 		}
 	}
-	out.Etag = direct.LazyPtr(in.GetEtag())
 	return out
 }
 func AdvisoryNotificationsSettingsSpec_ToProto(mapCtx *direct.MapContext, in *krm.AdvisoryNotificationsSettingsSpec) *pb.Settings {
@@ -58,7 +75,6 @@ func AdvisoryNotificationsSettingsSpec_ToProto(mapCtx *direct.MapContext, in *kr
 			out.NotificationSettings[k] = NotificationSettings_ToProto(mapCtx, &v)
 		}
 	}
-	out.Etag = direct.ValueOf(in.Etag)
 	return out
 }
 func NotificationSettings_FromProto(mapCtx *direct.MapContext, in *pb.NotificationSettings) *krm.NotificationSettings {

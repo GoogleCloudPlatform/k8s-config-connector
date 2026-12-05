@@ -37,65 +37,97 @@ var (
 	_ identity.Resource   = &AdvisoryNotificationsSettings{}
 )
 
-var AdvisoryNotificationsSettingsIdentityFormat = gcpurls.Template[AdvisoryNotificationsSettingsIdentity]("advisorynotifications.googleapis.com", "organizations/{organization}/locations/{location}/settings")
+var (
+	ProjectAdvisoryNotificationsSettingsIdentityFormat      = gcpurls.Template[AdvisoryNotificationsSettingsIdentity]("advisorynotifications.googleapis.com", "projects/{project}/locations/{location}/settings")
+	OrganizationAdvisoryNotificationsSettingsIdentityFormat = gcpurls.Template[AdvisoryNotificationsSettingsIdentity]("advisorynotifications.googleapis.com", "organizations/{organization}/locations/{location}/settings")
+)
 
 // AdvisoryNotificationsSettingsIdentity is the identity of a GCP AdvisoryNotificationsSettings resource.
 // +k8s:deepcopy-gen=false
 type AdvisoryNotificationsSettingsIdentity struct {
+	Project      string
 	Organization string
 	Location     string
 }
 
 func (i *AdvisoryNotificationsSettingsIdentity) String() string {
-	return AdvisoryNotificationsSettingsIdentityFormat.ToString(*i)
+	if i.Project != "" {
+		return ProjectAdvisoryNotificationsSettingsIdentityFormat.ToString(*i)
+	}
+	if i.Organization != "" {
+		return OrganizationAdvisoryNotificationsSettingsIdentityFormat.ToString(*i)
+	}
+	return ""
 }
 
 func (i *AdvisoryNotificationsSettingsIdentity) FromExternal(ref string) error {
-	parsed, match, err := AdvisoryNotificationsSettingsIdentityFormat.Parse(ref)
-	if err != nil {
-		return fmt.Errorf("format of AdvisoryNotificationsSettings external=%q was not known (use %s): %w", ref, AdvisoryNotificationsSettingsIdentityFormat.CanonicalForm(), err)
+	if parsed, match, _ := ProjectAdvisoryNotificationsSettingsIdentityFormat.Parse(ref); match {
+		*i = *parsed
+		return nil
 	}
-	if !match {
-		return fmt.Errorf("format of AdvisoryNotificationsSettings external=%q was not known (use %s)", ref, AdvisoryNotificationsSettingsIdentityFormat.CanonicalForm())
+	if parsed, match, _ := OrganizationAdvisoryNotificationsSettingsIdentityFormat.Parse(ref); match {
+		*i = *parsed
+		return nil
 	}
-
-	*i = *parsed
-	return nil
+	return fmt.Errorf("format of AdvisoryNotificationsSettings external=%q was not known (use %s)", ref, ProjectAdvisoryNotificationsSettingsIdentityFormat.CanonicalForm())
 }
 
 func (i *AdvisoryNotificationsSettingsIdentity) Host() string {
-	return AdvisoryNotificationsSettingsIdentityFormat.Host()
+	return ProjectAdvisoryNotificationsSettingsIdentityFormat.Host()
 }
 
 func (i *AdvisoryNotificationsSettingsIdentity) ParentString() string {
-	return "organizations/" + i.Organization + "/locations/" + i.Location
+	if i.Project != "" {
+		return "projects/" + i.Project + "/locations/" + i.Location
+	}
+	if i.Organization != "" {
+		return "organizations/" + i.Organization + "/locations/" + i.Location
+	}
+	return ""
 }
 
 func getIdentityFromAdvisoryNotificationsSettingsSpec(ctx context.Context, reader client.Reader, obj *AdvisoryNotificationsSettings) (*AdvisoryNotificationsSettingsIdentity, error) {
-	var organizationID string
-	if obj.Spec.OrganizationRef != nil {
-		org, err := refs.ResolveOrganization(ctx, reader, obj, obj.Spec.OrganizationRef)
-		if err != nil {
-			return nil, fmt.Errorf("cannot resolve organization: %w", err)
-		}
-		organizationID = org.OrganizationID
-	} else {
-		org, err := refs.ResolveOrganizationFromAnnotation(ctx, reader, obj)
-		if err != nil {
-			return nil, fmt.Errorf("cannot resolve organization: %w", err)
-		}
-		organizationID = org.OrganizationID
-	}
-
 	location, err := refs.GetLocation(obj)
 	if err != nil {
 		return nil, fmt.Errorf("cannot resolve location: %w", err)
 	}
 
-	return &AdvisoryNotificationsSettingsIdentity{
-		Organization: organizationID,
-		Location:     location,
-	}, nil
+	specIdentity := &AdvisoryNotificationsSettingsIdentity{
+		Location: location,
+	}
+
+	parentCount := 0
+	if obj.Spec.ProjectRef != nil {
+		parentCount++
+	}
+	if obj.Spec.OrganizationRef != nil {
+		parentCount++
+	}
+	if parentCount > 1 {
+		return nil, fmt.Errorf("at most one of spec.projectRef, spec.organizationRef can be set")
+	}
+
+	if obj.Spec.ProjectRef != nil {
+		projectID, err := refs.ResolveProjectID(ctx, reader, obj)
+		if err != nil {
+			return nil, fmt.Errorf("cannot resolve project: %w", err)
+		}
+		specIdentity.Project = projectID
+	} else if obj.Spec.OrganizationRef != nil {
+		org, err := refs.ResolveOrganization(ctx, reader, obj, obj.Spec.OrganizationRef)
+		if err != nil {
+			return nil, fmt.Errorf("cannot resolve organization: %w", err)
+		}
+		specIdentity.Organization = org.OrganizationID
+	} else {
+		projectID, err := refs.ResolveProjectID(ctx, reader, obj)
+		if err != nil {
+			return nil, fmt.Errorf("cannot resolve project: %w", err)
+		}
+		specIdentity.Project = projectID
+	}
+
+	return specIdentity, nil
 }
 
 func (obj *AdvisoryNotificationsSettings) GetIdentity(ctx context.Context, reader client.Reader) (identity.Identity, error) {

@@ -36,7 +36,7 @@ var _ refs.Ref = &AdvisoryNotificationsSettingsRef{}
 // AdvisoryNotificationsSettingsRef is a reference to a GCP AdvisoryNotificationsSettings resource.
 type AdvisoryNotificationsSettingsRef struct {
 	// A reference to an externally managed AdvisoryNotificationsSettings resource.
-	// Should be in the format "organizations/{{organizationID}}/locations/{{location}}/settings".
+	// Should be in the format "projects/{{projectID}}/locations/{{location}}/settings".
 	External string `json:"external,omitempty"`
 
 	// The name of a AdvisoryNotificationsSettings resource.

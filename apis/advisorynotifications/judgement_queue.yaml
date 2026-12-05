@@ -25,37 +25,51 @@ entries:
     group: advisorynotifications.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: triaged all queue entries; updated resource-docs link, removed inapplicable ResourceID, moved etag to observedState, modeled both projectRef and organizationRef with CEL validation to support multi-parent identity
   - kind: AdvisoryNotificationsSettings
     group: advisorynotifications.cnrm.cloud.google.com
     reason: empty-observedstate
     detail: nothing was generated into status.observedState; the proto probably marks no field OUTPUT_ONLY, so output fields landed in the Spec. Decide what belongs in status
-    status: open
+    status: resolved
+    resolution: edited
+    note: moved etag to observedState
   - kind: AdvisoryNotificationsSettings
     group: advisorynotifications.cnrm.cloud.google.com
     reason: identity-multi-pattern
     detail: proto message google.cloud.advisorynotifications.v1.Settings declares 2 resource name patterns (organizations/{organization}/locations/{location}/settings, projects/{project}/locations/{location}/settings); generated identity uses "organizations/{organization}/locations/{location}/settings" (pass --pattern AdvisoryNotificationsSettings=<pattern> to override)
-    status: open
+    status: resolved
+    resolution: edited
+    note: modeled both projectRef and organizationRef on Spec with CEL validation to support multi-parent identity
   - kind: AdvisoryNotificationsSettings
     group: advisorynotifications.cnrm.cloud.google.com
     reason: verify-resource-docs-link
     detail: 'none of these loaded as a page ending in /v1/organizations.locations.settings: https://docs.cloud.google.com/advisory-notifications/docs/reference/rest/v1/organizations.locations.settings'
-    status: open
+    status: resolved
+    resolution: edited
+    note: updated resource docs link to getSettings reference page
   - kind: AdvisoryNotificationsSettings
     group: advisorynotifications.cnrm.cloud.google.com
     field: .spec.etag
     reason: etag-in-spec
     detail: etag was generated in the Spec because the proto does not mark it OUTPUT_ONLY; confirm whether it belongs in status.observedState
-    status: open
+    status: resolved
+    resolution: edited
+    note: moved etag from Spec to ObservedState
   - kind: AdvisoryNotificationsSettings
     group: advisorynotifications.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: the parent is organizations/{organization}/locations/{location}, and no shared reference type covers it yet; keep location unless one is added
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept OrganizationRef and Location as top-level parent fields since no shared OrganizationAndLocationRef exists
   - kind: AdvisoryNotificationsSettings
     group: advisorynotifications.cnrm.cloud.google.com
     field: .spec.notificationSettings
     reason: message-map-derived
     detail: derived as map[string]NotificationSettings from proto google.cloud.advisorynotifications.v1.NotificationSettings; verify Go type and mapping
-    status: open
+    status: resolved
+    resolution: accepted
+    note: verified map[string]NotificationSettings type and mapping
