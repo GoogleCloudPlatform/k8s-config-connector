@@ -34,7 +34,7 @@ and you make no code changes: one script decides everything and opens at most on
 
    `AUTO_MERGE=1` opts the batch in to auto-merge: its children are labelled `overseer/auto-merge`,
    so their PRs merge on their own once graded `overseer/assessment/good` and green
-   (`.agents/watch/merge-validate-kind.yaml`). To open batches whose PRs wait for people, change it
+   (`.agents/watch/auto-merge.yaml`). To open batches whose PRs wait for people, change it
    to `AUTO_MERGE=0` here.
 
    It fetches `master`, finds the previous "Verify changed Kinds" batch (label

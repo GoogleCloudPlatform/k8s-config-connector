@@ -265,7 +265,7 @@ start:
       expects: change.yaml
 
     # The PR's assessment label, from the clean re-run's grade - never from the agent: any
-    # overseer/assessment/* label in change.yaml is dropped first. merge-validate-kind merges a PR
+    # overseer/assessment/* label in change.yaml is dropped first. auto-merge merges a PR
     # labelled overseer/assessment/good (and overseer/auto-merge, from the batch).
     - run: |
         set -euo pipefail
