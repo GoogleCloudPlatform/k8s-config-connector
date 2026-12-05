@@ -165,6 +165,18 @@ message OpsAnalyticsQuery {
 }
 EOF
 
+# Patch spanner_instance_admin.proto to include advanced autoscaling fields if missing
+if ! grep -q "autoscaling_target_total_cpu_utilization_percent" google/spanner/admin/instance/v1/spanner_instance_admin.proto; then
+  sed -i '/int32 storage_utilization_percent = 2/,/;/ s/;/;\n    int32 total_cpu_utilization_percent = 4;/' google/spanner/admin/instance/v1/spanner_instance_admin.proto
+  sed -i '/autoscaling_target_high_priority_cpu_utilization_percent = 2/,/;/ s/;/;\n      int32 autoscaling_target_total_cpu_utilization_percent = 4;\n      bool disable_high_priority_cpu_autoscaling = 5;\n      bool disable_total_cpu_autoscaling = 6;/' google/spanner/admin/instance/v1/spanner_instance_admin.proto
+fi
+if ! grep -q "replica_type" google/spanner/admin/instance/v1/common.proto; then
+  sed -i '/string location = 1/a \ \ int32 replica_type = 2;' google/spanner/admin/instance/v1/common.proto
+fi
+if ! grep -q "resource_location" google/spanner/admin/instance/v1/spanner_instance_admin.proto; then
+  sed -i '/default_backup_schedule_type = 23/,/;/ s/;/;\n  string resource_location = 21;/' google/spanner/admin/instance/v1/spanner_instance_admin.proto
+fi
+
 # Patch compute v1 compute.proto to include SecurityPolicyAssociation (which exists in apiv1/computepb) if missing
 if ! grep -q "message SecurityPolicyAssociation" google/cloud/compute/v1/compute.proto; then
 cat >> google/cloud/compute/v1/compute.proto <<EOF
