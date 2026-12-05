@@ -29,6 +29,7 @@ import (
 	"k8s.io/klog/v2"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
+	computev1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/v1alpha1"
 	refs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/sql/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/config"
@@ -643,11 +644,29 @@ func (a *sqlInstanceAdapter) Create(ctx context.Context, createOp *directbase.Cr
 			a.desired.Spec.MaintenanceVersion = nil
 		}
 
+		// Cloud SQL rejects networkAttachmentUri on instances.insert; strip it before insert
+		// and apply it in a follow-up Patch after instance creation.
+		var savedNetworkAttachmentRef *computev1alpha1.ComputeNetworkAttachmentRef
+		networkAttachmentURI := ""
+		if a.desired.Spec.Settings.IpConfiguration != nil &&
+			len(a.desired.Spec.Settings.IpConfiguration.PscConfig) > 0 &&
+			a.desired.Spec.Settings.IpConfiguration.PscConfig[0].NetworkAttachmentRef != nil {
+			savedNetworkAttachmentRef = a.desired.Spec.Settings.IpConfiguration.PscConfig[0].NetworkAttachmentRef
+			networkAttachmentURI = InstanceNetworkAttachmentRefKRMToGCP(savedNetworkAttachmentRef)
+			if networkAttachmentURI != "" {
+				if !direct.ValueOf(a.desired.Spec.Settings.IpConfiguration.PscConfig[0].PscEnabled) {
+					return fmt.Errorf("spec.settings.ipConfiguration.pscConfig[].networkAttachmentRef requires pscEnabled to be true")
+				}
+				a.desired.Spec.Settings.IpConfiguration.PscConfig[0].NetworkAttachmentRef = nil
+			}
+		}
+
 		if err := a.insertInstance(ctx, createOp); err != nil {
 			return err
 		}
 
 		if maintenanceVersion != "" {
+			a.desired.Spec.MaintenanceVersion = &maintenanceVersion
 			newMaintDb := &api.DatabaseInstance{
 				MaintenanceVersion: maintenanceVersion,
 			}
@@ -666,6 +685,46 @@ func (a *sqlInstanceAdapter) Create(ctx context.Context, createOp *directbase.Cr
 			}
 
 			log.V(2).Info("instance maintenanceVersion updated", "op", op, "instance", updated)
+		}
+
+		if networkAttachmentURI != "" {
+			a.desired.Spec.Settings.IpConfiguration.PscConfig[0].NetworkAttachmentRef = savedNetworkAttachmentRef
+			patchDb := &api.DatabaseInstance{
+				Settings: &api.Settings{
+					IpConfiguration: &api.IpConfiguration{
+						PscConfig: &api.PscConfig{
+							NetworkAttachmentUri: networkAttachmentURI,
+							ForceSendFields:      []string{"NetworkAttachmentUri"},
+						},
+					},
+				},
+			}
+
+			op, err := a.sqlInstancesClient.Patch(a.projectID, a.resourceID, patchDb).Context(ctx).Do()
+			if err != nil {
+				return fmt.Errorf("patching SQLInstance %s networkAttachmentUri failed: %w", a.resourceID, err)
+			}
+			if err := a.pollForLROCompletion(ctx, op, "networkAttachmentUri patch"); err != nil {
+				return err
+			}
+
+			updated, err := a.sqlInstancesClient.Get(a.projectID, a.resourceID).Context(ctx).Do()
+			if err != nil {
+				return fmt.Errorf("getting SQLInstance %s failed: %w", a.resourceID, err)
+			}
+
+			log.V(2).Info("instance networkAttachmentUri updated", "op", op, "instance", updated)
+
+			status, err := SQLInstanceStatusGCPToKRM(updated)
+			if err != nil {
+				return fmt.Errorf("updating SQLInstance status failed: %w", err)
+			}
+
+			if err := a.SetLastModifiedCookie(ctx, createOp, updated); err != nil {
+				return err
+			}
+
+			return setStatus(createOp.GetUnstructured(), status)
 		}
 		return nil
 	}
@@ -1066,6 +1125,23 @@ func (a *sqlInstanceAdapter) pollForLROCompletion(ctx context.Context, op *api.O
 		log.V(2).Info("polling", "op", op)
 
 		if op.Status == "DONE" {
+			if op.Error != nil && len(op.Error.Errors) > 0 {
+				var errMsgs []string
+				for _, opErr := range op.Error.Errors {
+					switch {
+					case opErr.Code != "" && opErr.Message != "":
+						errMsgs = append(errMsgs, fmt.Sprintf("%s: %s", opErr.Code, opErr.Message))
+					case opErr.Message != "":
+						errMsgs = append(errMsgs, opErr.Message)
+					case opErr.Code != "":
+						errMsgs = append(errMsgs, opErr.Code)
+					}
+				}
+				if len(errMsgs) == 0 {
+					errMsgs = append(errMsgs, "unknown error")
+				}
+				return fmt.Errorf("SQLInstance %s %s operation %s failed: %s", a.resourceID, verb, opName, strings.Join(errMsgs, "; "))
+			}
 			break
 		}
 		if err := gax.Sleep(ctx, pollingBackoff.Pause()); err != nil {

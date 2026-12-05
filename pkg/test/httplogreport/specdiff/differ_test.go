@@ -98,6 +98,89 @@ func TestValuesCompatible(t *testing.T) {
 			diffPath: "spec.columnLayout.columns",
 			want:     true,
 		},
+		{
+			name: "singleton KRM list block vs GCP object updating nested Ref field",
+			foundVal: map[string]any{
+				"allowedConsumerProjects": []any{"${projectId}"},
+				"networkAttachmentUri":    "projects/${projectId}/regions/europe-north2/networkAttachments/computenetworkattachment-2-${uniqueId}",
+				"pscEnabled":              true,
+			},
+			expectedVal: []any{
+				map[string]any{
+					"allowedConsumerProjects": []any{"${projectId}"},
+					"networkAttachmentRef":    map[string]any{"name": "computenetworkattachment-2-${uniqueId}"},
+					"pscEnabled":              true,
+				},
+			},
+			createVal: []any{
+				map[string]any{
+					"allowedConsumerProjects": []any{"${projectId}"},
+					"networkAttachmentRef":    map[string]any{"name": "computenetworkattachment-1-${uniqueId}"},
+					"pscEnabled":              true,
+				},
+			},
+			diffPath: "spec.settings.ipConfiguration.pscConfig",
+			want:     true,
+		},
+		{
+			name: "singleton KRM list block vs GCP object dropping nested Ref field",
+			foundVal: map[string]any{
+				"allowedConsumerProjects": []any{"${projectId}"},
+				"pscEnabled":              true,
+			},
+			expectedVal: []any{
+				map[string]any{
+					"allowedConsumerProjects": []any{"${projectId}"},
+					"networkAttachmentRef":    map[string]any{"name": "computenetworkattachment-2-${uniqueId}"},
+					"pscEnabled":              true,
+				},
+			},
+			createVal: []any{
+				map[string]any{
+					"allowedConsumerProjects": []any{"${projectId}"},
+					"networkAttachmentRef":    map[string]any{"name": "computenetworkattachment-1-${uniqueId}"},
+					"pscEnabled":              true,
+				},
+			},
+			diffPath: "spec.settings.ipConfiguration.pscConfig",
+			want:     false,
+		},
+		{
+			name: "singleton KRM list block rejects stale attachment URI from create",
+			foundVal: map[string]any{
+				"allowedConsumerProjects": []any{"${projectId}"},
+				"networkAttachmentUri":    "projects/${projectId}/regions/europe-north2/networkAttachments/computenetworkattachment-1-${uniqueId}",
+				"pscEnabled":              true,
+			},
+			expectedVal: []any{
+				map[string]any{
+					"allowedConsumerProjects": []any{"${projectId}"},
+					"networkAttachmentRef":    map[string]any{"name": "computenetworkattachment-2-${uniqueId}"},
+					"pscEnabled":              true,
+				},
+			},
+			createVal: []any{
+				map[string]any{
+					"allowedConsumerProjects": []any{"${projectId}"},
+					"networkAttachmentRef":    map[string]any{"name": "computenetworkattachment-1-${uniqueId}"},
+					"pscEnabled":              true,
+				},
+			},
+			diffPath: "spec.settings.ipConfiguration.pscConfig",
+			want:     false,
+		},
+		{
+			name: "nested networkRef does not false-match unrelated networkTier field",
+			foundVal: map[string]any{
+				"networkTier": "PREMIUM",
+			},
+			expectedVal: map[string]any{
+				"networkRef": map[string]any{"name": "computenetwork-${uniqueId}"},
+			},
+			createVal: map[string]any{},
+			diffPath:  "spec.networkConfig",
+			want:      false,
+		},
 	}
 
 	for _, tc := range tests {

@@ -692,22 +692,39 @@ func jsonContainsExpected(actual, expected any) bool {
 	}
 	if aMap, aOk := actual.(map[string]any); aOk {
 		if eSlice, eIsSlice := expected.([]any); eIsSlice {
-			return mapContainsKeyedSlice(aMap, eSlice)
+			if mapContainsKeyedSlice(aMap, eSlice) {
+				return true
+			}
+			if len(eSlice) == 1 {
+				return jsonContainsExpected(aMap, eSlice[0])
+			}
+			return false
 		}
 		eMap, eOk := expected.(map[string]any)
 		if !eOk {
 			return false
 		}
 		aNorm := make(map[string]any, len(aMap))
+		aKeys := make([]string, 0, len(aMap))
 		for k, v := range aMap {
-			aNorm[normalizeKey(k)] = v
+			nk := normalizeKey(k)
+			if _, dup := aNorm[nk]; !dup {
+				aKeys = append(aKeys, nk)
+			}
+			aNorm[nk] = v
 		}
+		sort.Strings(aKeys)
 		for k, eVal := range eMap {
 			nk := normalizeKey(k)
 			aVal, exists := aNorm[nk]
 			if !exists && strings.HasSuffix(k, "Ref") {
-				stripped := normalizeKey(strings.TrimSuffix(k, "Ref"))
-				aVal, exists = aNorm[stripped]
+				for _, ak := range aKeys {
+					if refKeysMatch(nk, ak) {
+						aVal = aNorm[ak]
+						exists = true
+						break
+					}
+				}
 			}
 			if !exists && strings.HasSuffix(nk, "s") {
 				aVal, exists = aNorm[strings.TrimSuffix(nk, "s")]
@@ -728,6 +745,12 @@ func jsonContainsExpected(actual, expected any) bool {
 				continue
 			}
 			eVal = simplifyRefValue(k, eVal)
+			if strings.HasSuffix(k, "Ref") {
+				if valuesCompatible(aVal, eVal, nil, "") {
+					continue
+				}
+				return false
+			}
 			if !jsonContainsExpected(aVal, eVal) {
 				return false
 			}

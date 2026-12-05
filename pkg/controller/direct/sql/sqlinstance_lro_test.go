@@ -82,3 +82,48 @@ func TestPollForLROCompletion_NoNilDerefOnGetError(t *testing.T) {
 		}
 	})
 }
+
+func TestPollForLROCompletion_ReturnsOperationError(t *testing.T) {
+	a := &sqlInstanceAdapter{
+		projectID:  "test-project",
+		resourceID: "test-instance",
+	}
+
+	t.Run("code only", func(t *testing.T) {
+		op := &api.Operation{
+			Name:   "op-internal",
+			Status: "DONE",
+			Error: &api.OperationErrors{
+				Errors: []*api.OperationError{
+					{Code: "INTERNAL"},
+				},
+			},
+		}
+		err := a.pollForLROCompletion(context.Background(), op, "update")
+		if err == nil {
+			t.Fatal("expected error for failed DONE operation, got nil")
+		}
+		if !strings.Contains(err.Error(), "op-internal") || !strings.Contains(err.Error(), "INTERNAL") {
+			t.Errorf("expected error to mention operation name and code, got: %v", err)
+		}
+	})
+
+	t.Run("code and message", func(t *testing.T) {
+		op := &api.Operation{
+			Name:   "op-invalid",
+			Status: "DONE",
+			Error: &api.OperationErrors{
+				Errors: []*api.OperationError{
+					{Code: "INVALID_ARGUMENT", Message: "invalid network attachment"},
+				},
+			},
+		}
+		err := a.pollForLROCompletion(context.Background(), op, "networkAttachmentUri patch")
+		if err == nil {
+			t.Fatal("expected error for failed DONE operation, got nil")
+		}
+		if !strings.Contains(err.Error(), "INVALID_ARGUMENT: invalid network attachment") {
+			t.Errorf("expected error to contain code and message, got: %v", err)
+		}
+	})
+}
