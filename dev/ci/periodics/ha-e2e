@@ -22,6 +22,13 @@
 #
 # Usage:
 #   HA_E2E_PROJECT=<project> dev/ci/periodics/ha-e2e <suite>
+#   PARENT_FOLDER_ID=<folder> BILLING_ACCOUNT_ID=<billing> dev/ci/periodics/ha-e2e <suite>
+#
+# Modes:
+#   Static project:    Pass HA_E2E_PROJECT to run in an existing project. The project
+#                      is preserved after the run.
+#   Ephemeral project: Pass PARENT_FOLDER_ID and BILLING_ACCOUNT_ID (with HA_E2E_PROJECT unset)
+#                      to create a fresh kcctest-* project and delete it on exit.
 #
 # Suites:
 #   cluster   cluster mode, one project, two clusters in two regions
@@ -34,19 +41,26 @@ set -o errexit
 set -o nounset
 set -o pipefail
 
+usage() {
+  echo "Usage:" >&2
+  echo "  HA_E2E_PROJECT=<project> $0 <suite>" >&2
+  echo "  PARENT_FOLDER_ID=<folder> BILLING_ACCOUNT_ID=<billing> $0 <suite>" >&2
+  echo "Suites: cluster" >&2
+  exit 1
+}
+
 SUITE="${1:-}"
 case "${SUITE}" in
   cluster) TEST_NAME="TestCluster" ;;
   *)
-    echo "Usage: HA_E2E_PROJECT=<project> $0 <suite>" >&2
-    echo "Suites: cluster" >&2
-    exit 1
+    usage
     ;;
 esac
 
 if [[ -z "${HA_E2E_PROJECT:-}" ]]; then
-  echo "HA_E2E_PROJECT is not set: name the GCP project to run in" >&2
-  exit 1
+  if [[ -z "${PARENT_FOLDER_ID:-}" || -z "${BILLING_ACCOUNT_ID:-}" ]]; then
+    usage
+  fi
 fi
 
 REPO_ROOT="$(git rev-parse --show-toplevel)"
@@ -62,7 +76,69 @@ echo "Using ARTIFACTS: ${ARTIFACTS}"
 
 WORK_DIR="$(mktemp -d)"
 JUNIT_TMP="$(mktemp "${ARTIFACTS}/.junit_ha_${SUITE}.xml.XXXXXX")"
-trap 'rm -rf "${WORK_DIR}" "${JUNIT_TMP}"' EXIT
+CREATED_EPHEMERAL_PROJECT=0
+
+cleanup() {
+  if [[ "${CREATED_EPHEMERAL_PROJECT:-0}" -eq 1 ]]; then
+    "${REPO_ROOT}/dev/tasks/cleanup-test-resources" || true
+  fi
+  rm -rf "${WORK_DIR}" "${JUNIT_TMP}"
+}
+trap cleanup EXIT
+
+# Fallback tool installation if gcloud, kubectl, or gke-gcloud-auth-plugin is missing from PATH.
+# Installs under WORK_DIR to avoid polluting the repo or Docker context.
+if ! command -v gcloud >/dev/null 2>&1 || ! command -v kubectl >/dev/null 2>&1 || ! command -v gke-gcloud-auth-plugin >/dev/null 2>&1; then
+  GCLOUD_VERSION="546.0.0"
+  GCLOUD_DIR="${WORK_DIR}/google-cloud-sdk"
+  echo "Required tools missing from PATH; downloading Google Cloud SDK ${GCLOUD_VERSION}..."
+  TARBALL="${WORK_DIR}/google-cloud-sdk-${GCLOUD_VERSION}-linux-x86_64.tar.gz"
+  curl -fL --retry 5 --retry-all-errors --retry-delay 5 \
+    "https://dl.google.com/dl/cloudsdk/channels/rapid/downloads/google-cloud-sdk-${GCLOUD_VERSION}-linux-x86_64.tar.gz" \
+    -o "${TARBALL}"
+  tar -xzf "${TARBALL}" -C "${WORK_DIR}"
+  rm -f "${TARBALL}"
+
+  for attempt in 1 2 3; do
+    if "${GCLOUD_DIR}/bin/gcloud" components install alpha beta kubectl gke-gcloud-auth-plugin --quiet; then
+      break
+    fi
+    if [[ "${attempt}" -eq 3 ]]; then
+      echo "ERROR: Failed to install gcloud components after ${attempt} attempts" >&2
+      exit 1
+    fi
+    echo "Retrying gcloud components install (attempt $((attempt + 1))/3)..."
+    sleep 5
+  done
+
+  export PATH="${GCLOUD_DIR}/bin:${PATH}"
+fi
+
+# Activate service account credentials if provided.
+if [[ -n "${GOOGLE_APPLICATION_CREDENTIALS:-}" ]]; then
+  echo "Activating service-account in gcloud (GOOGLE_APPLICATION_CREDENTIALS=${GOOGLE_APPLICATION_CREDENTIALS})"
+  gcloud auth activate-service-account --key-file="${GOOGLE_APPLICATION_CREDENTIALS}"
+fi
+
+# Provision ephemeral test project if HA_E2E_PROJECT was not provided.
+if [[ -z "${HA_E2E_PROJECT:-}" ]]; then
+  extra_services="cloudresourcemanager.googleapis.com iamcredentials.googleapis.com storage.googleapis.com"
+  if [[ -n "${EXTRA_GCP_SERVICES:-}" ]]; then
+    export EXTRA_GCP_SERVICES="${EXTRA_GCP_SERVICES} ${extra_services}"
+  else
+    export EXTRA_GCP_SERVICES="${extra_services}"
+  fi
+
+  CREATED_EPHEMERAL_PROJECT=1
+  "${REPO_ROOT}/dev/tasks/create-test-project"
+
+  HA_E2E_PROJECT="$(gcloud config get-value project 2>/dev/null)"
+  if [[ -z "${HA_E2E_PROJECT}" || "${HA_E2E_PROJECT}" == "(unset)" ]]; then
+    echo "ERROR: Failed to determine project ID after create-test-project" >&2
+    exit 1
+  fi
+  export HA_E2E_PROJECT
+fi
 
 # The tests run the binary that users run, built from this checkout.
 if [[ -z "${HA_E2E_CLI:-}" ]]; then
@@ -75,7 +151,7 @@ export RUN_HA_E2E=1
 
 TEST_LOG="${WORK_DIR}/test.log"
 EXIT_CODE=0
-go test -count=1 -v -timeout "${TEST_TIMEOUT:-6h}" ./tests/ha/ -run "^${TEST_NAME}\$" 2>&1 | tee "${TEST_LOG}" || EXIT_CODE=$?
+go test -count=1 -v -timeout "${TEST_TIMEOUT:-5h}" ./tests/ha/ -run "^${TEST_NAME}\$" 2>&1 | tee "${TEST_LOG}" || EXIT_CODE=$?
 
 if [[ -s "${TEST_LOG}" ]]; then
   echo "Generating JUnit XML report at ${ARTIFACTS}/junit_ha_${SUITE}.xml"
