@@ -15,12 +15,15 @@
 package mockcertificatemanager
 
 import (
+	"regexp"
 	"strings"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockgcpregistry"
 )
 
 var _ mockgcpregistry.SupportsNormalization = &MockService{}
+
+var reAcmeChallenge = regexp.MustCompile(`_acme-challenge_[a-z0-9]+`)
 
 func (s *MockService) ConfigureVisitor(url string, visitor mockgcpregistry.NormalizingVisitor) {
 	if !strings.Contains(url, "certificatemanager.googleapis.com") {
@@ -66,4 +69,14 @@ func (s *MockService) ConfigureVisitor(url string, visitor mockgcpregistry.Norma
 }
 
 func (s *MockService) Previsit(event mockgcpregistry.Event, visitor mockgcpregistry.NormalizingVisitor) {
+	if !strings.Contains(event.URL(), "certificatemanager.googleapis.com") {
+		return
+	}
+	event.VisitResponseStringValues(func(path string, value string) {
+		if strings.HasSuffix(path, ".dnsResourceRecord.name") {
+			if match := reAcmeChallenge.FindString(value); match != "" {
+				visitor.ReplaceStringValue(match, "_acme-challenge")
+			}
+		}
+	})
 }

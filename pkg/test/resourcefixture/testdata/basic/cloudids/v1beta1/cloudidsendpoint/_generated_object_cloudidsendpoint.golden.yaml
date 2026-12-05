@@ -31,4 +31,7 @@ status:
     type: Ready
   observedGeneration: 3
   observedState:
+    createTime: "1970-01-01T00:00:00Z"
+    endpointForwardingRule: projects/${tenantProjectId}/regions/us-west2/forwardingRules/${forwardingRuleID}
+    endpointIP: 10.11.12.13
     updateTime: "1970-01-01T00:00:00Z"
