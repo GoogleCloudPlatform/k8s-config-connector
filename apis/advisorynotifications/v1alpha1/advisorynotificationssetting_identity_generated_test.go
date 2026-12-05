@@ -27,15 +27,15 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/identity"
 )
 
-func TestAdvisoryNotificationsSettingsIdentity_Conformance(t *testing.T) {
-	identity.AssertConformance(t, identity.ConformanceCase[AdvisoryNotificationsSettingsIdentity]{
+func TestAdvisoryNotificationsSettingIdentity_Conformance(t *testing.T) {
+	identity.AssertConformance(t, identity.ConformanceCase[AdvisoryNotificationsSettingIdentity]{
 		SampleExternal: "organizations/123456789/locations/us-central1/settings",
 		WantHost:       "advisorynotifications.googleapis.com",
 		WantParent:     "organizations/123456789/locations/us-central1",
-		WantIdentity: &AdvisoryNotificationsSettingsIdentity{
+		WantIdentity: &AdvisoryNotificationsSettingIdentity{
 			Organization: "123456789",
 			Location:     "us-central1",
 		},
-		Ref: &AdvisoryNotificationsSettingsRef{},
+		Ref: &AdvisoryNotificationsSettingRef{},
 	})
 }

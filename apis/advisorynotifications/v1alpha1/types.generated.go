@@ -17,7 +17,7 @@
 // krm.group: advisorynotifications.cnrm.cloud.google.com
 // krm.version: v1alpha1
 // proto.service: google.cloud.advisorynotifications.v1
-// resource: AdvisoryNotificationsSettings:Settings
+// resource: AdvisoryNotificationsSetting:Settings
 
 package v1alpha1
 

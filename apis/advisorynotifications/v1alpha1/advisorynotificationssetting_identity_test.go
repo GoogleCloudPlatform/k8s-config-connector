@@ -23,55 +23,55 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
-func TestGetIdentityFromAdvisoryNotificationsSettingsSpec(t *testing.T) {
+func TestGetIdentityFromAdvisoryNotificationsSettingSpec(t *testing.T) {
 	loc := "global"
 	tests := []struct {
 		name    string
-		obj     *AdvisoryNotificationsSettings
-		want    *AdvisoryNotificationsSettingsIdentity
+		obj     *AdvisoryNotificationsSetting
+		want    *AdvisoryNotificationsSettingIdentity
 		wantErr bool
 	}{
 		{
 			name: "valid projectRef and location",
-			obj: &AdvisoryNotificationsSettings{
+			obj: &AdvisoryNotificationsSetting{
 				ObjectMeta: metav1.ObjectMeta{
 					Name:      "test-settings",
 					Namespace: "test-ns",
 				},
-				Spec: AdvisoryNotificationsSettingsSpec{
+				Spec: AdvisoryNotificationsSettingSpec{
 					ProjectRef: &refsv1beta1.ProjectRef{
 						External: "my-project",
 					},
 					Location: &loc,
 				},
 			},
-			want: &AdvisoryNotificationsSettingsIdentity{
+			want: &AdvisoryNotificationsSettingIdentity{
 				Project:  "my-project",
 				Location: "global",
 			},
 		},
 		{
 			name: "valid organizationRef and location",
-			obj: &AdvisoryNotificationsSettings{
+			obj: &AdvisoryNotificationsSetting{
 				ObjectMeta: metav1.ObjectMeta{
 					Name:      "test-settings",
 					Namespace: "test-ns",
 				},
-				Spec: AdvisoryNotificationsSettingsSpec{
+				Spec: AdvisoryNotificationsSettingSpec{
 					OrganizationRef: &refsv1beta1.OrganizationRef{
 						External: "organizations/123456789",
 					},
 					Location: &loc,
 				},
 			},
-			want: &AdvisoryNotificationsSettingsIdentity{
+			want: &AdvisoryNotificationsSettingIdentity{
 				Organization: "123456789",
 				Location:     "global",
 			},
 		},
 		{
 			name: "default project from annotation and location",
-			obj: &AdvisoryNotificationsSettings{
+			obj: &AdvisoryNotificationsSetting{
 				ObjectMeta: metav1.ObjectMeta{
 					Name:      "test-settings",
 					Namespace: "test-ns",
@@ -79,23 +79,23 @@ func TestGetIdentityFromAdvisoryNotificationsSettingsSpec(t *testing.T) {
 						"cnrm.cloud.google.com/project-id": "default-project",
 					},
 				},
-				Spec: AdvisoryNotificationsSettingsSpec{
+				Spec: AdvisoryNotificationsSettingSpec{
 					Location: &loc,
 				},
 			},
-			want: &AdvisoryNotificationsSettingsIdentity{
+			want: &AdvisoryNotificationsSettingIdentity{
 				Project:  "default-project",
 				Location: "global",
 			},
 		},
 		{
 			name: "error when both projectRef and organizationRef are set",
-			obj: &AdvisoryNotificationsSettings{
+			obj: &AdvisoryNotificationsSetting{
 				ObjectMeta: metav1.ObjectMeta{
 					Name:      "test-settings",
 					Namespace: "test-ns",
 				},
-				Spec: AdvisoryNotificationsSettingsSpec{
+				Spec: AdvisoryNotificationsSettingSpec{
 					ProjectRef: &refsv1beta1.ProjectRef{
 						External: "my-project",
 					},
@@ -109,12 +109,12 @@ func TestGetIdentityFromAdvisoryNotificationsSettingsSpec(t *testing.T) {
 		},
 		{
 			name: "missing location",
-			obj: &AdvisoryNotificationsSettings{
+			obj: &AdvisoryNotificationsSetting{
 				ObjectMeta: metav1.ObjectMeta{
 					Name:      "test-settings",
 					Namespace: "test-ns",
 				},
-				Spec: AdvisoryNotificationsSettingsSpec{
+				Spec: AdvisoryNotificationsSettingSpec{
 					ProjectRef: &refsv1beta1.ProjectRef{
 						External: "my-project",
 					},
@@ -126,32 +126,32 @@ func TestGetIdentityFromAdvisoryNotificationsSettingsSpec(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got, err := getIdentityFromAdvisoryNotificationsSettingsSpec(context.Background(), nil, tt.obj)
+			got, err := getIdentityFromAdvisoryNotificationsSettingSpec(context.Background(), nil, tt.obj)
 			if (err != nil) != tt.wantErr {
-				t.Fatalf("getIdentityFromAdvisoryNotificationsSettingsSpec() error = %v, wantErr %v", err, tt.wantErr)
+				t.Fatalf("getIdentityFromAdvisoryNotificationsSettingSpec() error = %v, wantErr %v", err, tt.wantErr)
 			}
 			if !tt.wantErr {
 				if diff := cmp.Diff(tt.want, got); diff != "" {
-					t.Errorf("getIdentityFromAdvisoryNotificationsSettingsSpec() mismatch (-want +got):\n%s", diff)
+					t.Errorf("getIdentityFromAdvisoryNotificationsSettingSpec() mismatch (-want +got):\n%s", diff)
 				}
 			}
 		})
 	}
 }
 
-func TestAdvisoryNotificationsSettings_GetIdentity(t *testing.T) {
+func TestAdvisoryNotificationsSetting_GetIdentity(t *testing.T) {
 	loc := "global"
 
 	t.Run("organization parent", func(t *testing.T) {
 		validExternalRef := "organizations/123456789/locations/global/settings"
 		mismatchedExternalRef := "organizations/999999999/locations/global/settings"
 
-		obj := &AdvisoryNotificationsSettings{
+		obj := &AdvisoryNotificationsSetting{
 			ObjectMeta: metav1.ObjectMeta{
 				Name:      "test-settings",
 				Namespace: "test-ns",
 			},
-			Spec: AdvisoryNotificationsSettingsSpec{
+			Spec: AdvisoryNotificationsSettingSpec{
 				OrganizationRef: &refsv1beta1.OrganizationRef{
 					External: "organizations/123456789",
 				},
@@ -163,7 +163,7 @@ func TestAdvisoryNotificationsSettings_GetIdentity(t *testing.T) {
 		if err != nil {
 			t.Fatalf("GetIdentity() error = %v", err)
 		}
-		want := &AdvisoryNotificationsSettingsIdentity{
+		want := &AdvisoryNotificationsSettingIdentity{
 			Organization: "123456789",
 			Location:     "global",
 		}
@@ -192,12 +192,12 @@ func TestAdvisoryNotificationsSettings_GetIdentity(t *testing.T) {
 		validExternalRef := "projects/my-project/locations/global/settings"
 		mismatchedExternalRef := "projects/other-project/locations/global/settings"
 
-		obj := &AdvisoryNotificationsSettings{
+		obj := &AdvisoryNotificationsSetting{
 			ObjectMeta: metav1.ObjectMeta{
 				Name:      "test-settings",
 				Namespace: "test-ns",
 			},
-			Spec: AdvisoryNotificationsSettingsSpec{
+			Spec: AdvisoryNotificationsSettingSpec{
 				ProjectRef: &refsv1beta1.ProjectRef{
 					External: "my-project",
 				},
@@ -209,7 +209,7 @@ func TestAdvisoryNotificationsSettings_GetIdentity(t *testing.T) {
 		if err != nil {
 			t.Fatalf("GetIdentity() error = %v", err)
 		}
-		want := &AdvisoryNotificationsSettingsIdentity{
+		want := &AdvisoryNotificationsSettingIdentity{
 			Project:  "my-project",
 			Location: "global",
 		}
