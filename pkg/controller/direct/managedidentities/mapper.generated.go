@@ -25,6 +25,7 @@ package managedidentities
 
 import (
 	pb "cloud.google.com/go/managedidentities/apiv1/managedidentitiespb"
+	krmcomputerefs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/refs"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/managedidentities/v1alpha1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 )
@@ -35,6 +36,7 @@ func ManagedIdentitiesDomainObservedState_FromProto(mapCtx *direct.MapContext, i
 	}
 	out := &krm.ManagedIdentitiesDomainObservedState{}
 	// MISSING: Name
+	// MISSING: AuthorizedNetworks
 	out.FQDN = direct.LazyPtr(in.GetFqdn())
 	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
 	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
@@ -49,6 +51,7 @@ func ManagedIdentitiesDomainObservedState_ToProto(mapCtx *direct.MapContext, in 
 	}
 	out := &pb.Domain{}
 	// MISSING: Name
+	// MISSING: AuthorizedNetworks
 	out.Fqdn = direct.ValueOf(in.FQDN)
 	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
 	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
@@ -64,7 +67,13 @@ func ManagedIdentitiesDomainSpec_FromProto(mapCtx *direct.MapContext, in *pb.Dom
 	out := &krm.ManagedIdentitiesDomainSpec{}
 	// MISSING: Name
 	out.Labels = in.Labels
-	out.AuthorizedNetworks = in.AuthorizedNetworks
+
+	if v := in.GetAuthorizedNetworks(); len(v) != 0 {
+		for i := range v {
+			out.AuthorizedNetworkRefs = append(out.AuthorizedNetworkRefs, krmcomputerefs.ComputeNetworkRef{External: v[i]})
+		}
+	}
+
 	out.ReservedIPRange = direct.LazyPtr(in.GetReservedIpRange())
 	out.Locations = in.Locations
 	out.Admin = direct.LazyPtr(in.GetAdmin())
@@ -77,7 +86,13 @@ func ManagedIdentitiesDomainSpec_ToProto(mapCtx *direct.MapContext, in *krm.Mana
 	out := &pb.Domain{}
 	// MISSING: Name
 	out.Labels = in.Labels
-	out.AuthorizedNetworks = in.AuthorizedNetworks
+
+	if v := in.AuthorizedNetworkRefs; len(v) != 0 {
+		for i := range v {
+			out.AuthorizedNetworks = append(out.AuthorizedNetworks, v[i].External)
+		}
+	}
+
 	out.ReservedIpRange = direct.ValueOf(in.ReservedIPRange)
 	out.Locations = in.Locations
 	out.Admin = direct.ValueOf(in.Admin)

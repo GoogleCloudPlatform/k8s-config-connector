@@ -18,3 +18,12 @@
   - Synchronized RBAC definitions in `config/installbundle/components/clusterroles/cnrm_admin.yaml`, `cnrm_viewer.yaml`, and updated operator channel golden tests in `_expected.yaml`.
   - Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` golden exception file.
   - All unit tests and apichecks pass.
+- **Judgement Queue Triage & Types Finalization (Step 1b)**:
+  - Resolved all entries in `apis/managedidentities/judgement_queue.yaml`.
+  - Canonical identity pattern is global: `projects/{project}/locations/global/domains/{domain}`.
+  - Removed `Location` from Spec as it is global and only `ProjectRef` represents the parent.
+  - Preserved `Spec.Labels` in accordance with greenfield standards.
+  - Converted `AuthorizedNetworks` slice of strings to `AuthorizedNetworkRefs []computerefs.ComputeNetworkRef` referencing `ComputeNetwork`.
+  - Updated documentation link to valid REST reference `https://cloud.google.com/managed-microsoft-ad/docs/reference/rest/v1/projects.locations.global.domains`.
+  - Regenerated CRD, mapper, deepcopy, and updated alpha-missingfields golden list.
+

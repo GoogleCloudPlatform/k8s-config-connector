@@ -68,14 +68,40 @@ spec:
                   used to perform Active Directory operations. If not specified, `setupadmin`
                   will be used.
                 type: string
-              authorizedNetworks:
+              authorizedNetworkRefs:
                 description: Optional. The full names of the Google Compute Engine
                   [networks](/compute/docs/networks-and-firewalls#networks) the domain
                   instance is connected to. Networks can be added using UpdateDomain.
                   The domain is only available on networks listed in `authorized_networks`.
                   If CIDR subnets overlap between networks, domain creation will fail.
                 items:
-                  type: string
+                  description: ComputeNetworkRef is a reference to a GCP ComputeNetwork.
+                  oneOf:
+                  - not:
+                      required:
+                      - external
+                    required:
+                    - name
+                  - not:
+                      anyOf:
+                      - required:
+                        - name
+                      - required:
+                        - namespace
+                    required:
+                    - external
+                  properties:
+                    external:
+                      description: A reference to an externally managed ComputeNetwork
+                        resource. Should be in the format "projects/{{projectID}}/global/networks/{{networkID}}".
+                      type: string
+                    name:
+                      description: The name of a ComputeNetwork resource.
+                      type: string
+                    namespace:
+                      description: The namespace of a ComputeNetwork resource.
+                      type: string
+                  type: object
                 type: array
               labels:
                 additionalProperties:
@@ -83,9 +109,6 @@ spec:
                 description: Optional. Resource labels that can contain user-provided
                   metadata.
                 type: object
-              location:
-                description: The location of this resource.
-                type: string
               locations:
                 description: Required. Locations where domain needs to be provisioned.
                   [regions][compute/docs/regions-zones/] e.g. us-west1 or us-east4
@@ -137,7 +160,6 @@ spec:
                   will be used.
                 type: string
             required:
-            - location
             - locations
             - projectRef
             - reservedIPRange
