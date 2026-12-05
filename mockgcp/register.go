@@ -46,6 +46,7 @@ import (
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockcloudnumberregistry"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockcloudsecuritycompliance"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockcloudtalentsolution"
+	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockcomposer"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockcompute"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockconfig"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockconfigdelivery"
