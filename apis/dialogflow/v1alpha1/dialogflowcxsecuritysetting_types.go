@@ -20,7 +20,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
-var DialogflowSecuritySettingsGVK = GroupVersion.WithKind("DialogflowSecuritySettings")
+var DialogflowCXSecuritySettingGVK = GroupVersion.WithKind("DialogflowCXSecuritySetting")
 
 type Parent struct {
 	// The project that this resource belongs to.
@@ -33,9 +33,9 @@ type Parent struct {
 	Location *string `json:"location"`
 }
 
-// DialogflowSecuritySettingsSpec defines the desired state of DialogflowSecuritySettings
+// DialogflowCXSecuritySettingSpec defines the desired state of DialogflowCXSecuritySetting
 // +kcc:spec:proto=google.cloud.dialogflow.cx.v3.SecuritySettings
-type DialogflowSecuritySettingsSpec struct {
+type DialogflowCXSecuritySettingSpec struct {
 	Parent `json:",inline"`
 
 	// Required. The human-readable name of the security settings, unique within
@@ -83,13 +83,13 @@ type DialogflowSecuritySettingsSpec struct {
 	// +optional
 	InsightsExportSettings *SecuritySettings_InsightsExportSettings `json:"insightsExportSettings,omitempty"`
 
-	// The DialogflowSecuritySettings name. If not given, the metadata.name will be used.
+	// The DialogflowCXSecuritySetting name. If not given, the metadata.name will be used.
 	// +optional
 	ResourceID *string `json:"resourceID,omitempty"`
 }
 
-// DialogflowSecuritySettingsStatus defines the config connector machine state of DialogflowSecuritySettings
-type DialogflowSecuritySettingsStatus struct {
+// DialogflowCXSecuritySettingStatus defines the config connector machine state of DialogflowCXSecuritySetting
+type DialogflowCXSecuritySettingStatus struct {
 	/* Conditions represent the latest available observations of the
 	   object's current state. */
 	Conditions []v1alpha1.Condition `json:"conditions,omitempty"`
@@ -97,21 +97,21 @@ type DialogflowSecuritySettingsStatus struct {
 	// ObservedGeneration is the generation of the resource that was most recently observed by the Config Connector controller. If this is equal to metadata.generation, then that means that the current reported status reflects the most recent desired state of the resource.
 	ObservedGeneration *int64 `json:"observedGeneration,omitempty"`
 
-	// A unique specifier for the DialogflowSecuritySettings resource in GCP.
+	// A unique specifier for the DialogflowCXSecuritySetting resource in GCP.
 	ExternalRef *string `json:"externalRef,omitempty"`
 
 	// ObservedState is the state of the resource as most recently observed in GCP.
-	// ObservedState *DialogflowSecuritySettingsObservedState `json:"observedState,omitempty"`
+	// ObservedState *DialogflowCXSecuritySettingObservedState `json:"observedState,omitempty"`
 }
 
-// DialogflowSecuritySettingsObservedState is the state of the DialogflowSecuritySettings resource as most recently observed in GCP.
+// DialogflowCXSecuritySettingObservedState is the state of the DialogflowCXSecuritySetting resource as most recently observed in GCP.
 // // +kcc:observedstate:proto=google.cloud.dialogflow.cx.v3.SecuritySettings
-// type DialogflowSecuritySettingsObservedState struct {
+// type DialogflowCXSecuritySettingObservedState struct {
 // }
 
 // +genclient
 // +k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object
-// +kubebuilder:resource:categories=gcp,shortName=gcpdialogflowsecuritysetting;gcpdialogflowsecuritysettings
+// +kubebuilder:resource:categories=gcp,shortName=gcpdialogflowcxsecuritysetting;gcpdialogflowcxsecuritysettings
 // +kubebuilder:subresource:status
 // +kubebuilder:metadata:labels="cnrm.cloud.google.com/managed-by-kcc=true"
 // +kubebuilder:metadata:labels="cnrm.cloud.google.com/system=true"
@@ -121,25 +121,25 @@ type DialogflowSecuritySettingsStatus struct {
 // +kubebuilder:printcolumn:name="Status",JSONPath=".status.conditions[?(@.type=='Ready')].reason",type="string",description="The reason for the value in 'Ready'"
 // +kubebuilder:printcolumn:name="Status Age",JSONPath=".status.conditions[?(@.type=='Ready')].lastTransitionTime",type="date",description="The last transition time for the value in 'Status'"
 
-// DialogflowSecuritySettings is the Schema for the DialogflowSecuritySettings API
+// DialogflowCXSecuritySetting is the Schema for the DialogflowCXSecuritySetting API
 // +k8s:openapi-gen=true
-type DialogflowSecuritySettings struct {
+type DialogflowCXSecuritySetting struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`
 
 	// +required
-	Spec   DialogflowSecuritySettingsSpec   `json:"spec,omitempty"`
-	Status DialogflowSecuritySettingsStatus `json:"status,omitempty"`
+	Spec   DialogflowCXSecuritySettingSpec   `json:"spec,omitempty"`
+	Status DialogflowCXSecuritySettingStatus `json:"status,omitempty"`
 }
 
 // +k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object
-// DialogflowSecuritySettingsList contains a list of DialogflowSecuritySettings
-type DialogflowSecuritySettingsList struct {
+// DialogflowCXSecuritySettingList contains a list of DialogflowCXSecuritySetting
+type DialogflowCXSecuritySettingList struct {
 	metav1.TypeMeta `json:",inline"`
 	metav1.ListMeta `json:"metadata,omitempty"`
-	Items           []DialogflowSecuritySettings `json:"items"`
+	Items           []DialogflowCXSecuritySetting `json:"items"`
 }
 
 func init() {
-	SchemeBuilder.Register(&DialogflowSecuritySettings{}, &DialogflowSecuritySettingsList{})
+	SchemeBuilder.Register(&DialogflowCXSecuritySetting{}, &DialogflowCXSecuritySettingList{})
 }

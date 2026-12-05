@@ -27,26 +27,26 @@ import (
 	gentype "k8s.io/client-go/gentype"
 )
 
-// fakeDialogflowSecuritySettingses implements DialogflowSecuritySettingsInterface
-type fakeDialogflowSecuritySettingses struct {
-	*gentype.FakeClientWithList[*v1alpha1.DialogflowSecuritySettings, *v1alpha1.DialogflowSecuritySettingsList]
+// fakeDialogflowCXSecuritySettings implements DialogflowCXSecuritySettingInterface
+type fakeDialogflowCXSecuritySettings struct {
+	*gentype.FakeClientWithList[*v1alpha1.DialogflowCXSecuritySetting, *v1alpha1.DialogflowCXSecuritySettingList]
 	Fake *FakeDialogflowV1alpha1
 }
 
-func newFakeDialogflowSecuritySettingses(fake *FakeDialogflowV1alpha1, namespace string) dialogflowv1alpha1.DialogflowSecuritySettingsInterface {
-	return &fakeDialogflowSecuritySettingses{
-		gentype.NewFakeClientWithList[*v1alpha1.DialogflowSecuritySettings, *v1alpha1.DialogflowSecuritySettingsList](
+func newFakeDialogflowCXSecuritySettings(fake *FakeDialogflowV1alpha1, namespace string) dialogflowv1alpha1.DialogflowCXSecuritySettingInterface {
+	return &fakeDialogflowCXSecuritySettings{
+		gentype.NewFakeClientWithList[*v1alpha1.DialogflowCXSecuritySetting, *v1alpha1.DialogflowCXSecuritySettingList](
 			fake.Fake,
 			namespace,
-			v1alpha1.SchemeGroupVersion.WithResource("dialogflowsecuritysettingses"),
-			v1alpha1.SchemeGroupVersion.WithKind("DialogflowSecuritySettings"),
-			func() *v1alpha1.DialogflowSecuritySettings { return &v1alpha1.DialogflowSecuritySettings{} },
-			func() *v1alpha1.DialogflowSecuritySettingsList { return &v1alpha1.DialogflowSecuritySettingsList{} },
-			func(dst, src *v1alpha1.DialogflowSecuritySettingsList) { dst.ListMeta = src.ListMeta },
-			func(list *v1alpha1.DialogflowSecuritySettingsList) []*v1alpha1.DialogflowSecuritySettings {
+			v1alpha1.SchemeGroupVersion.WithResource("dialogflowcxsecuritysettings"),
+			v1alpha1.SchemeGroupVersion.WithKind("DialogflowCXSecuritySetting"),
+			func() *v1alpha1.DialogflowCXSecuritySetting { return &v1alpha1.DialogflowCXSecuritySetting{} },
+			func() *v1alpha1.DialogflowCXSecuritySettingList { return &v1alpha1.DialogflowCXSecuritySettingList{} },
+			func(dst, src *v1alpha1.DialogflowCXSecuritySettingList) { dst.ListMeta = src.ListMeta },
+			func(list *v1alpha1.DialogflowCXSecuritySettingList) []*v1alpha1.DialogflowCXSecuritySetting {
 				return gentype.ToPointerSlice(list.Items)
 			},
-			func(list *v1alpha1.DialogflowSecuritySettingsList, items []*v1alpha1.DialogflowSecuritySettings) {
+			func(list *v1alpha1.DialogflowCXSecuritySettingList, items []*v1alpha1.DialogflowCXSecuritySetting) {
 				list.Items = gentype.FromPointerSlice(items)
 			},
 		),

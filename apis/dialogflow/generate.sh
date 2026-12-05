@@ -50,7 +50,7 @@ ${CONTROLLERBUILDER} generate-types \
   --service google.cloud.dialogflow.cx.v3 \
   --api-version dialogflow.cnrm.cloud.google.com/v1alpha1 \
   --include-skipped-output \
-  --resource DialogflowSecuritySettings:SecuritySettings
+  --resource DialogflowCXSecuritySetting:SecuritySettings
 mv ${REPO_ROOT}/apis/dialogflow/v1alpha1/types.generated.go ${REPO_ROOT}/apis/dialogflow/v1alpha1/securitysettings_types.generated.go
 
 ${CONTROLLERBUILDER} generate-types \

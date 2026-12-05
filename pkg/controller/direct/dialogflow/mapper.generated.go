@@ -138,6 +138,58 @@ func DataStoreConnection_ToProto(mapCtx *direct.MapContext, in *krm.DataStoreCon
 	out.DocumentProcessingMode = direct.Enum_ToProto[pb.DocumentProcessingMode](mapCtx, in.DocumentProcessingMode)
 	return out
 }
+func DialogflowCXSecuritySettingSpec_FromProto(mapCtx *direct.MapContext, in *pb.SecuritySettings) *krm.DialogflowCXSecuritySettingSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.DialogflowCXSecuritySettingSpec{}
+	// MISSING: Name
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	out.RedactionStrategy = direct.Enum_FromProto(mapCtx, in.GetRedactionStrategy())
+	out.RedactionScope = direct.Enum_FromProto(mapCtx, in.GetRedactionScope())
+	out.InspectTemplate = direct.LazyPtr(in.GetInspectTemplate())
+	out.DeidentifyTemplate = direct.LazyPtr(in.GetDeidentifyTemplate())
+	out.RetentionWindowDays = direct.LazyPtr(in.GetRetentionWindowDays())
+	out.RetentionStrategy = direct.Enum_FromProto(mapCtx, in.GetRetentionStrategy())
+	out.PurgeDataTypes = direct.EnumSlice_FromProto(mapCtx, in.PurgeDataTypes)
+	out.AudioExportSettings = SecuritySettings_AudioExportSettings_FromProto(mapCtx, in.GetAudioExportSettings())
+	out.InsightsExportSettings = SecuritySettings_InsightsExportSettings_FromProto(mapCtx, in.GetInsightsExportSettings())
+	return out
+}
+func DialogflowCXSecuritySettingSpec_ToProto(mapCtx *direct.MapContext, in *krm.DialogflowCXSecuritySettingSpec) *pb.SecuritySettings {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SecuritySettings{}
+	// MISSING: Name
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	out.RedactionStrategy = direct.Enum_ToProto[pb.SecuritySettings_RedactionStrategy](mapCtx, in.RedactionStrategy)
+	out.RedactionScope = direct.Enum_ToProto[pb.SecuritySettings_RedactionScope](mapCtx, in.RedactionScope)
+	out.InspectTemplate = direct.ValueOf(in.InspectTemplate)
+	out.DeidentifyTemplate = direct.ValueOf(in.DeidentifyTemplate)
+	if oneof := DialogflowCXSecuritySettingSpec_RetentionWindowDays_ToProto(mapCtx, in.RetentionWindowDays); oneof != nil {
+		out.DataRetention = oneof
+	}
+	if oneof := DialogflowCXSecuritySettingSpec_RetentionStrategy_ToProto(mapCtx, in.RetentionStrategy); oneof != nil {
+		out.DataRetention = oneof
+	}
+	out.PurgeDataTypes = direct.EnumSlice_ToProto[pb.SecuritySettings_PurgeDataType](mapCtx, in.PurgeDataTypes)
+	out.AudioExportSettings = SecuritySettings_AudioExportSettings_ToProto(mapCtx, in.AudioExportSettings)
+	out.InsightsExportSettings = SecuritySettings_InsightsExportSettings_ToProto(mapCtx, in.InsightsExportSettings)
+	return out
+}
+func DialogflowCXSecuritySettingSpec_RetentionWindowDays_ToProto(mapCtx *direct.MapContext, in *int32) *pb.SecuritySettings_RetentionWindowDays {
+	if in == nil {
+		return nil
+	}
+	return &pb.SecuritySettings_RetentionWindowDays{RetentionWindowDays: *in}
+}
+func DialogflowCXSecuritySettingSpec_RetentionStrategy_ToProto(mapCtx *direct.MapContext, in *string) *pb.SecuritySettings_RetentionStrategy_ {
+	if in == nil {
+		return nil
+	}
+	return &pb.SecuritySettings_RetentionStrategy_{RetentionStrategy: direct.Enum_ToProto[pb.SecuritySettings_RetentionStrategy](mapCtx, in)}
+}
 func DialogflowEnvironmentObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Environment) *krm.DialogflowEnvironmentObservedState {
 	if in == nil {
 		return nil
@@ -299,58 +351,6 @@ func DialogflowPageSpec_ToProto(mapCtx *direct.MapContext, in *krm.DialogflowPag
 	out.AdvancedSettings = AdvancedSettings_ToProto(mapCtx, in.AdvancedSettings)
 	out.KnowledgeConnectorSettings = KnowledgeConnectorSettings_ToProto(mapCtx, in.KnowledgeConnectorSettings)
 	return out
-}
-func DialogflowSecuritySettingsSpec_FromProto(mapCtx *direct.MapContext, in *pb.SecuritySettings) *krm.DialogflowSecuritySettingsSpec {
-	if in == nil {
-		return nil
-	}
-	out := &krm.DialogflowSecuritySettingsSpec{}
-	// MISSING: Name
-	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
-	out.RedactionStrategy = direct.Enum_FromProto(mapCtx, in.GetRedactionStrategy())
-	out.RedactionScope = direct.Enum_FromProto(mapCtx, in.GetRedactionScope())
-	out.InspectTemplate = direct.LazyPtr(in.GetInspectTemplate())
-	out.DeidentifyTemplate = direct.LazyPtr(in.GetDeidentifyTemplate())
-	out.RetentionWindowDays = direct.LazyPtr(in.GetRetentionWindowDays())
-	out.RetentionStrategy = direct.Enum_FromProto(mapCtx, in.GetRetentionStrategy())
-	out.PurgeDataTypes = direct.EnumSlice_FromProto(mapCtx, in.PurgeDataTypes)
-	out.AudioExportSettings = SecuritySettings_AudioExportSettings_FromProto(mapCtx, in.GetAudioExportSettings())
-	out.InsightsExportSettings = SecuritySettings_InsightsExportSettings_FromProto(mapCtx, in.GetInsightsExportSettings())
-	return out
-}
-func DialogflowSecuritySettingsSpec_ToProto(mapCtx *direct.MapContext, in *krm.DialogflowSecuritySettingsSpec) *pb.SecuritySettings {
-	if in == nil {
-		return nil
-	}
-	out := &pb.SecuritySettings{}
-	// MISSING: Name
-	out.DisplayName = direct.ValueOf(in.DisplayName)
-	out.RedactionStrategy = direct.Enum_ToProto[pb.SecuritySettings_RedactionStrategy](mapCtx, in.RedactionStrategy)
-	out.RedactionScope = direct.Enum_ToProto[pb.SecuritySettings_RedactionScope](mapCtx, in.RedactionScope)
-	out.InspectTemplate = direct.ValueOf(in.InspectTemplate)
-	out.DeidentifyTemplate = direct.ValueOf(in.DeidentifyTemplate)
-	if oneof := DialogflowSecuritySettingsSpec_RetentionWindowDays_ToProto(mapCtx, in.RetentionWindowDays); oneof != nil {
-		out.DataRetention = oneof
-	}
-	if oneof := DialogflowSecuritySettingsSpec_RetentionStrategy_ToProto(mapCtx, in.RetentionStrategy); oneof != nil {
-		out.DataRetention = oneof
-	}
-	out.PurgeDataTypes = direct.EnumSlice_ToProto[pb.SecuritySettings_PurgeDataType](mapCtx, in.PurgeDataTypes)
-	out.AudioExportSettings = SecuritySettings_AudioExportSettings_ToProto(mapCtx, in.AudioExportSettings)
-	out.InsightsExportSettings = SecuritySettings_InsightsExportSettings_ToProto(mapCtx, in.InsightsExportSettings)
-	return out
-}
-func DialogflowSecuritySettingsSpec_RetentionWindowDays_ToProto(mapCtx *direct.MapContext, in *int32) *pb.SecuritySettings_RetentionWindowDays {
-	if in == nil {
-		return nil
-	}
-	return &pb.SecuritySettings_RetentionWindowDays{RetentionWindowDays: *in}
-}
-func DialogflowSecuritySettingsSpec_RetentionStrategy_ToProto(mapCtx *direct.MapContext, in *string) *pb.SecuritySettings_RetentionStrategy_ {
-	if in == nil {
-		return nil
-	}
-	return &pb.SecuritySettings_RetentionStrategy_{RetentionStrategy: direct.Enum_ToProto[pb.SecuritySettings_RetentionStrategy](mapCtx, in)}
 }
 func DialogflowTransitionRouteGroupObservedState_FromProto(mapCtx *direct.MapContext, in *pb.TransitionRouteGroup) *krm.DialogflowTransitionRouteGroupObservedState {
 	if in == nil {

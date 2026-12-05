@@ -197,6 +197,7 @@
 | clouddeploy.cnrm.cloud.google.com              | CloudDeployRelease                                          | True         | False       | False  | Direct     | True        |
 | clouddeploy.cnrm.cloud.google.com              | CloudDeployRollout                                          | True         | False       | False  | Direct     | True        |
 | clouddeploy.cnrm.cloud.google.com              | CloudDeployTarget                                           | True         | False       | False  | Direct     | True        |
+| clouddms.cnrm.cloud.google.com                 | CloudDMSConnectionProfile                                   | True         | False       | False  | Direct     | True        |
 | clouddms.cnrm.cloud.google.com                 | CloudDMSConversionWorkspace                                 | True         | False       | False  | Direct     | True        |
 | clouddms.cnrm.cloud.google.com                 | CloudDMSMigrationJob                                        | True         | False       | False  | Direct     | True        |
 | clouddms.cnrm.cloud.google.com                 | CloudDMSPrivateConnection                                   | True         | False       | False  | Direct     | True        |
@@ -419,6 +420,7 @@
 | dialogflowcx.cnrm.cloud.google.com             | DialogflowCXGenerator                                       | True         | False       | False  | Direct     | True        |
 | dialogflowcx.cnrm.cloud.google.com             | DialogflowCXIntent                                          | True         | False       | False  | Terraform  | True        |
 | dialogflowcx.cnrm.cloud.google.com             | DialogflowCXPage                                            | True         | False       | False  | Terraform  | True        |
+| dialogflow.cnrm.cloud.google.com               | DialogflowCXSecuritySetting                                 | True         | False       | False  | Direct     | True        |
 | dialogflowcx.cnrm.cloud.google.com             | DialogflowCXTool                                            | True         | False       | False  | Direct     | True        |
 | dialogflowcx.cnrm.cloud.google.com             | DialogflowCXWebhook                                         | True         | False       | False  | Terraform  | True        |
 | dialogflow.cnrm.cloud.google.com               | DialogflowEntityType                                        | True         | False       | False  | Terraform  | True        |
@@ -431,13 +433,13 @@
 | dialogflow.cnrm.cloud.google.com               | DialogflowKnowledgeBase                                     | True         | False       | False  | Direct     | True        |
 | dialogflow.cnrm.cloud.google.com               | DialogflowPage                                              | True         | False       | False  | Direct     | True        |
 | dialogflow.cnrm.cloud.google.com               | DialogflowPlaybook                                          | True         | False       | False  | Direct     | True        |
-| dialogflow.cnrm.cloud.google.com               | DialogflowSecuritySettings                                  | True         | False       | False  | Direct     | True        |
 | dialogflow.cnrm.cloud.google.com               | DialogflowSipTrunk                                          | True         | False       | False  | Direct     | True        |
 | dialogflow.cnrm.cloud.google.com               | DialogflowTransitionRouteGroup                              | True         | False       | False  | Direct     | True        |
 | dialogflow.cnrm.cloud.google.com               | DialogflowWebhook                                           | True         | False       | False  | Direct     | True        |
 | discoveryengine.cnrm.cloud.google.com          | DiscoveryEngineACLConfig                                    | True         | False       | False  | Direct     | True        |
 | discoveryengine.cnrm.cloud.google.com          | DiscoveryEngineAssistant                                    | True         | False       | False  | Direct     | True        |
 | discoveryengine.cnrm.cloud.google.com          | DiscoveryEngineCMEKConfig                                   | True         | False       | False  | Direct     | True        |
+| discoveryengine.cnrm.cloud.google.com          | DiscoveryEngineCollection                                   | True         | False       | False  | Direct     | True        |
 | discoveryengine.cnrm.cloud.google.com          | DiscoveryEngineControl                                      | True         | False       | False  | Direct     | True        |
 | discoveryengine.cnrm.cloud.google.com          | DiscoveryEngineConversation                                 | True         | False       | False  | Direct     | True        |
 | discoveryengine.cnrm.cloud.google.com          | DiscoveryEngineDataStore                                    | True         | False       | False  | Direct     | True        |
@@ -457,6 +459,7 @@
 | dlp.cnrm.cloud.google.com                      | DLPDeidentifyTemplate                                       | False        | True        | False  | DCL        | False       |
 | dlp.cnrm.cloud.google.com                      | DLPDiscoveryConfig                                          | True         | False       | False  | Direct     | True        |
 | dlp.cnrm.cloud.google.com                      | DLPInspectTemplate                                          | False        | True        | False  | DCL        | False       |
+| dlp.cnrm.cloud.google.com                      | DLPJob                                                      | True         | False       | False  | Direct     | True        |
 | dlp.cnrm.cloud.google.com                      | DLPJobTrigger                                               | False        | True        | False  | DCL        | False       |
 | dlp.cnrm.cloud.google.com                      | DLPStoredInfoType                                           | False        | True        | False  | DCL        | False       |
 | dns.cnrm.cloud.google.com                      | DNSManagedZone                                              | False        | True        | False  | Terraform  | True        |
@@ -674,6 +677,7 @@
 | networksecurity.cnrm.cloud.google.com          | NetworkSecurityServerTLSPolicy                              | False        | True        | False  | DCL        | False       |
 | networksecurity.cnrm.cloud.google.com          | NetworkSecurityTLSInspectionPolicy                          | True         | False       | False  | Direct     | True        |
 | networksecurity.cnrm.cloud.google.com          | NetworkSecurityURLList                                      | True         | False       | False  | Direct     | True        |
+| networkservices.cnrm.cloud.google.com          | NetworkServicesAgentGateway                                 | True         | False       | False  | Direct     | True        |
 | networkservices.cnrm.cloud.google.com          | NetworkServicesAuthzExtension                               | True         | False       | False  | Direct     | True        |
 | networkservices.cnrm.cloud.google.com          | NetworkServicesEdgeCacheKeyset                              | True         | False       | False  | Terraform  | False       |
 | networkservices.cnrm.cloud.google.com          | NetworkServicesEdgeCacheOrigin                              | True         | False       | False  | Terraform  | False       |
@@ -735,7 +739,9 @@
 | resourcemanager.cnrm.cloud.google.com          | ResourceManagerLien                                         | False        | True        | False  | Terraform  | False       |
 | resourcemanager.cnrm.cloud.google.com          | ResourceManagerPolicy                                       | False        | True        | False  | Terraform  | False       |
 | resourcemanager.cnrm.cloud.google.com          | ResourceManagerTagHold                                      | True         | False       | False  | Direct     | True        |
+| retail.cnrm.cloud.google.com                   | RetailAttributesConfig                                      | True         | False       | False  | Direct     | True        |
 | retail.cnrm.cloud.google.com                   | RetailCatalog                                               | True         | False       | False  | Direct     | True        |
+| retail.cnrm.cloud.google.com                   | RetailCompletionConfig                                      | True         | False       | False  | Direct     | True        |
 | retail.cnrm.cloud.google.com                   | RetailControl                                               | True         | False       | False  | Direct     | True        |
 | retail.cnrm.cloud.google.com                   | RetailModel                                                 | True         | False       | False  | Direct     | True        |
 | retail.cnrm.cloud.google.com                   | RetailServingConfig                                         | True         | False       | False  | Direct     | True        |
@@ -808,6 +814,7 @@
 | cloudtasks.cnrm.cloud.google.com               | TasksQueue                                                  | True         | False       | False  | Direct     | True        |
 | telcoautomation.cnrm.cloud.google.com          | TelcoAutomationBlueprint                                    | True         | False       | False  | Direct     | True        |
 | telcoautomation.cnrm.cloud.google.com          | TelcoAutomationDeployment                                   | True         | False       | False  | Direct     | True        |
+| telcoautomation.cnrm.cloud.google.com          | TelcoAutomationEdgeSLM                                      | True         | False       | False  | Direct     | True        |
 | telcoautomation.cnrm.cloud.google.com          | TelcoAutomationOrchestrationCluster                         | True         | False       | False  | Direct     | True        |
 | testing.cnrm.cloud.google.com                  | TestingDeviceSession                                        | True         | False       | False  | Direct     | True        |
 | tpu.cnrm.cloud.google.com                      | TPUNode                                                     | True         | False       | False  | Terraform  | False       |
@@ -815,7 +822,7 @@
 | tpu.cnrm.cloud.google.com                      | TPUVirtualMachine                                           | True         | False       | False  | Direct     | True        |
 | transcoder.cnrm.cloud.google.com               | TranscoderJob                                               | True         | False       | False  | Direct     | True        |
 | transcoder.cnrm.cloud.google.com               | TranscoderJobTemplate                                       | True         | False       | False  | Direct     | True        |
-| translate.cnrm.cloud.google.com                | TranslateAdaptiveMtDataset                                  | True         | False       | False  | Direct     | True        |
+| translate.cnrm.cloud.google.com                | TranslateAdaptiveMTDataset                                  | True         | False       | False  | Direct     | True        |
 | translate.cnrm.cloud.google.com                | TranslateDataset                                            | True         | False       | False  | Direct     | True        |
 | translate.cnrm.cloud.google.com                | TranslateGlossary                                           | True         | False       | False  | Direct     | True        |
 | translate.cnrm.cloud.google.com                | TranslateGlossaryEntry                                      | True         | False       | False  | Direct     | True        |

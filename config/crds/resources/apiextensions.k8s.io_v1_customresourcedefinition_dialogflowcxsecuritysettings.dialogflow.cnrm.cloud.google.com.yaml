@@ -10,19 +10,19 @@ metadata:
     cnrm.cloud.google.com/managed-by-kcc: "true"
     cnrm.cloud.google.com/stability-level: alpha
     cnrm.cloud.google.com/system: "true"
-  name: dialogflowsecuritysettings.dialogflow.cnrm.cloud.google.com
+  name: dialogflowcxsecuritysettings.dialogflow.cnrm.cloud.google.com
 spec:
   group: dialogflow.cnrm.cloud.google.com
   names:
     categories:
     - gcp
-    kind: DialogflowSecuritySettings
-    listKind: DialogflowSecuritySettingsList
-    plural: dialogflowsecuritysettings
+    kind: DialogflowCXSecuritySetting
+    listKind: DialogflowCXSecuritySettingList
+    plural: dialogflowcxsecuritysettings
     shortNames:
-    - gcpdialogflowsecuritysetting
-    - gcpdialogflowsecuritysettings
-    singular: dialogflowsecuritysettings
+    - gcpdialogflowcxsecuritysetting
+    - gcpdialogflowcxsecuritysettings
+    singular: dialogflowcxsecuritysetting
   preserveUnknownFields: false
   scope: Namespaced
   versions:
@@ -45,7 +45,7 @@ spec:
     name: v1alpha1
     schema:
       openAPIV3Schema:
-        description: DialogflowSecuritySettings is the Schema for the DialogflowSecuritySettings
+        description: DialogflowCXSecuritySetting is the Schema for the DialogflowCXSecuritySetting
           API
         properties:
           apiVersion:
@@ -61,8 +61,8 @@ spec:
           metadata:
             type: object
           spec:
-            description: DialogflowSecuritySettingsSpec defines the desired state
-              of DialogflowSecuritySettings
+            description: DialogflowCXSecuritySettingSpec defines the desired state
+              of DialogflowCXSecuritySetting
             properties:
               audioExportSettings:
                 description: Controls audio export settings for post-conversation
@@ -166,7 +166,7 @@ spec:
                 description: Strategy that defines how we do redaction.
                 type: string
               resourceID:
-                description: The DialogflowSecuritySettings name. If not given, the
+                description: The DialogflowCXSecuritySetting name. If not given, the
                   metadata.name will be used.
                 type: string
               retentionStrategy:
@@ -182,8 +182,8 @@ spec:
             - projectRef
             type: object
           status:
-            description: DialogflowSecuritySettingsStatus defines the config connector
-              machine state of DialogflowSecuritySettings
+            description: DialogflowCXSecuritySettingStatus defines the config connector
+              machine state of DialogflowCXSecuritySetting
             properties:
               conditions:
                 description: Conditions represent the latest available observations
@@ -212,7 +212,7 @@ spec:
                   type: object
                 type: array
               externalRef:
-                description: A unique specifier for the DialogflowSecuritySettings
+                description: A unique specifier for the DialogflowCXSecuritySetting
                   resource in GCP.
                 type: string
               observedGeneration:

@@ -20,11 +20,11 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
-var TranslateAdaptiveMtDatasetGVK = GroupVersion.WithKind("TranslateAdaptiveMtDataset")
+var TranslateAdaptiveMTDatasetGVK = GroupVersion.WithKind("TranslateAdaptiveMTDataset")
 
-// TranslateAdaptiveMtDatasetSpec defines the desired state of TranslateAdaptiveMtDataset
+// TranslateAdaptiveMTDatasetSpec defines the desired state of TranslateAdaptiveMTDataset
 // +kcc:spec:proto=google.cloud.translation.v3.AdaptiveMtDataset
-type TranslateAdaptiveMtDatasetSpec struct {
+type TranslateAdaptiveMTDatasetSpec struct {
 	// The project that this resource belongs to.
 	// +required
 	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
@@ -33,7 +33,7 @@ type TranslateAdaptiveMtDatasetSpec struct {
 	// +required
 	Location *string `json:"location"`
 
-	// The TranslateAdaptiveMtDataset name. If not given, the metadata.name will be used.
+	// The TranslateAdaptiveMTDataset name. If not given, the metadata.name will be used.
 	// +optional
 	ResourceID *string `json:"resourceID,omitempty"`
 
@@ -56,8 +56,8 @@ type TranslateAdaptiveMtDatasetSpec struct {
 	ExampleCount *int32 `json:"exampleCount,omitempty"`
 }
 
-// TranslateAdaptiveMtDatasetStatus defines the config connector machine state of TranslateAdaptiveMtDataset
-type TranslateAdaptiveMtDatasetStatus struct {
+// TranslateAdaptiveMTDatasetStatus defines the config connector machine state of TranslateAdaptiveMTDataset
+type TranslateAdaptiveMTDatasetStatus struct {
 	/* Conditions represent the latest available observations of the
 	   object's current state. */
 	Conditions []v1alpha1.Condition `json:"conditions,omitempty"`
@@ -65,16 +65,16 @@ type TranslateAdaptiveMtDatasetStatus struct {
 	// ObservedGeneration is the generation of the resource that was most recently observed by the Config Connector controller. If this is equal to metadata.generation, then that means that the current reported status reflects the most recent desired state of the resource.
 	ObservedGeneration *int64 `json:"observedGeneration,omitempty"`
 
-	// A unique specifier for the TranslateAdaptiveMtDataset resource in GCP.
+	// A unique specifier for the TranslateAdaptiveMTDataset resource in GCP.
 	ExternalRef *string `json:"externalRef,omitempty"`
 
 	// ObservedState is the state of the resource as most recently observed in GCP.
-	ObservedState *TranslateAdaptiveMtDatasetObservedState `json:"observedState,omitempty"`
+	ObservedState *TranslateAdaptiveMTDatasetObservedState `json:"observedState,omitempty"`
 }
 
-// TranslateAdaptiveMtDatasetObservedState is the state of the TranslateAdaptiveMtDataset resource as most recently observed in GCP.
+// TranslateAdaptiveMTDatasetObservedState is the state of the TranslateAdaptiveMTDataset resource as most recently observed in GCP.
 // +kcc:observedstate:proto=google.cloud.translation.v3.AdaptiveMtDataset
-type TranslateAdaptiveMtDatasetObservedState struct {
+type TranslateAdaptiveMTDatasetObservedState struct {
 	// Output only. Timestamp when this dataset was created.
 	// +optional
 	CreateTime *string `json:"createTime,omitempty"`
@@ -96,25 +96,25 @@ type TranslateAdaptiveMtDatasetObservedState struct {
 // +kubebuilder:printcolumn:name="Status",JSONPath=".status.conditions[?(@.type=='Ready')].reason",type="string",description="The reason for the value in 'Ready'"
 // +kubebuilder:printcolumn:name="Status Age",JSONPath=".status.conditions[?(@.type=='Ready')].lastTransitionTime",type="date",description="The last transition time for the value in 'Status'"
 
-// TranslateAdaptiveMtDataset is the Schema for the TranslateAdaptiveMtDataset API
+// TranslateAdaptiveMTDataset is the Schema for the TranslateAdaptiveMTDataset API
 // +k8s:openapi-gen=true
-type TranslateAdaptiveMtDataset struct {
+type TranslateAdaptiveMTDataset struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`
 
 	// +required
-	Spec   TranslateAdaptiveMtDatasetSpec   `json:"spec,omitempty"`
-	Status TranslateAdaptiveMtDatasetStatus `json:"status,omitempty"`
+	Spec   TranslateAdaptiveMTDatasetSpec   `json:"spec,omitempty"`
+	Status TranslateAdaptiveMTDatasetStatus `json:"status,omitempty"`
 }
 
 // +k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object
-// TranslateAdaptiveMtDatasetList contains a list of TranslateAdaptiveMtDataset
-type TranslateAdaptiveMtDatasetList struct {
+// TranslateAdaptiveMTDatasetList contains a list of TranslateAdaptiveMTDataset
+type TranslateAdaptiveMTDatasetList struct {
 	metav1.TypeMeta `json:",inline"`
 	metav1.ListMeta `json:"metadata,omitempty"`
-	Items           []TranslateAdaptiveMtDataset `json:"items"`
+	Items           []TranslateAdaptiveMTDataset `json:"items"`
 }
 
 func init() {
-	SchemeBuilder.Register(&TranslateAdaptiveMtDataset{}, &TranslateAdaptiveMtDatasetList{})
+	SchemeBuilder.Register(&TranslateAdaptiveMTDataset{}, &TranslateAdaptiveMTDatasetList{})
 }

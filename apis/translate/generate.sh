@@ -35,7 +35,7 @@ ${CONTROLLERBUILDER} generate-types \
   --service google.cloud.translation.v3 \
   --api-version translate.cnrm.cloud.google.com/v1alpha1 \
   --include-skipped-output \
-  --resource TranslateAdaptiveMtDataset:AdaptiveMtDataset
+  --resource TranslateAdaptiveMTDataset:AdaptiveMtDataset
 
 ${CONTROLLERBUILDER} generate-types \
   --service google.cloud.translation.v3 \

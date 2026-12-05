@@ -26,42 +26,42 @@ import (
 )
 
 var (
-	_ identity.IdentityV2 = &DialogflowSecuritySettingsIdentity{}
-	_ identity.Resource   = &DialogflowSecuritySettings{}
+	_ identity.IdentityV2 = &DialogflowCXSecuritySettingIdentity{}
+	_ identity.Resource   = &DialogflowCXSecuritySetting{}
 )
 
-var DialogflowSecuritySettingsIdentityFormat = gcpurls.Template[DialogflowSecuritySettingsIdentity]("dialogflow.googleapis.com", "projects/{project}/locations/{location}/securitySettings/{securitySettings}")
+var DialogflowCXSecuritySettingIdentityFormat = gcpurls.Template[DialogflowCXSecuritySettingIdentity]("dialogflow.googleapis.com", "projects/{project}/locations/{location}/securitySettings/{securitySettings}")
 
 // +k8s:deepcopy-gen=false
-// DialogflowSecuritySettingsIdentity is the identity of a GCP DialogflowSecuritySettings resource.
-type DialogflowSecuritySettingsIdentity struct {
+// DialogflowCXSecuritySettingIdentity is the identity of a GCP DialogflowCXSecuritySetting resource.
+type DialogflowCXSecuritySettingIdentity struct {
 	Project          string
 	Location         string
 	SecuritySettings string
 }
 
-func (i *DialogflowSecuritySettingsIdentity) String() string {
-	return DialogflowSecuritySettingsIdentityFormat.ToString(*i)
+func (i *DialogflowCXSecuritySettingIdentity) String() string {
+	return DialogflowCXSecuritySettingIdentityFormat.ToString(*i)
 }
 
-func (i *DialogflowSecuritySettingsIdentity) FromExternal(ref string) error {
-	parsed, match, err := DialogflowSecuritySettingsIdentityFormat.Parse(ref)
+func (i *DialogflowCXSecuritySettingIdentity) FromExternal(ref string) error {
+	parsed, match, err := DialogflowCXSecuritySettingIdentityFormat.Parse(ref)
 	if err != nil {
-		return fmt.Errorf("format of DialogflowSecuritySettings external=%q was not known (use %s): %w", ref, DialogflowSecuritySettingsIdentityFormat.CanonicalForm(), err)
+		return fmt.Errorf("format of DialogflowCXSecuritySetting external=%q was not known (use %s): %w", ref, DialogflowCXSecuritySettingIdentityFormat.CanonicalForm(), err)
 	}
 	if !match {
-		return fmt.Errorf("format of DialogflowSecuritySettings external=%q was not known (use %s)", ref, DialogflowSecuritySettingsIdentityFormat.CanonicalForm())
+		return fmt.Errorf("format of DialogflowCXSecuritySetting external=%q was not known (use %s)", ref, DialogflowCXSecuritySettingIdentityFormat.CanonicalForm())
 	}
 
 	*i = *parsed
 	return nil
 }
 
-func (i *DialogflowSecuritySettingsIdentity) Host() string {
-	return DialogflowSecuritySettingsIdentityFormat.Host()
+func (i *DialogflowCXSecuritySettingIdentity) Host() string {
+	return DialogflowCXSecuritySettingIdentityFormat.Host()
 }
 
-func getIdentityFromDialogflowSecuritySettingsSpec(ctx context.Context, reader client.Reader, obj *DialogflowSecuritySettings) (*DialogflowSecuritySettingsIdentity, error) {
+func getIdentityFromDialogflowCXSecuritySettingSpec(ctx context.Context, reader client.Reader, obj *DialogflowCXSecuritySetting) (*DialogflowCXSecuritySettingIdentity, error) {
 	resourceID, err := refs.GetResourceID(obj)
 	if err != nil {
 		return nil, fmt.Errorf("cannot resolve resource ID: %w", err)
@@ -77,7 +77,7 @@ func getIdentityFromDialogflowSecuritySettingsSpec(ctx context.Context, reader c
 		return nil, fmt.Errorf("cannot resolve project: %w", err)
 	}
 
-	identity := &DialogflowSecuritySettingsIdentity{
+	identity := &DialogflowCXSecuritySettingIdentity{
 		Project:          projectID,
 		Location:         location,
 		SecuritySettings: resourceID,
@@ -85,8 +85,8 @@ func getIdentityFromDialogflowSecuritySettingsSpec(ctx context.Context, reader c
 	return identity, nil
 }
 
-func (obj *DialogflowSecuritySettings) GetIdentity(ctx context.Context, reader client.Reader) (identity.Identity, error) {
-	specIdentity, err := getIdentityFromDialogflowSecuritySettingsSpec(ctx, reader, obj)
+func (obj *DialogflowCXSecuritySetting) GetIdentity(ctx context.Context, reader client.Reader) (identity.Identity, error) {
+	specIdentity, err := getIdentityFromDialogflowCXSecuritySettingSpec(ctx, reader, obj)
 	if err != nil {
 		return nil, err
 	}
@@ -95,13 +95,13 @@ func (obj *DialogflowSecuritySettings) GetIdentity(ctx context.Context, reader c
 	externalRef := common.ValueOf(obj.Status.ExternalRef)
 	if externalRef != "" {
 		// Validate desired with actual
-		statusIdentity := &DialogflowSecuritySettingsIdentity{}
+		statusIdentity := &DialogflowCXSecuritySettingIdentity{}
 		if err := statusIdentity.FromExternal(externalRef); err != nil {
 			return nil, err
 		}
 
 		if statusIdentity.String() != specIdentity.String() {
-			return nil, fmt.Errorf("cannot change DialogflowSecuritySettings identity (old=%q, new=%q)", statusIdentity.String(), specIdentity.String())
+			return nil, fmt.Errorf("cannot change DialogflowCXSecuritySetting identity (old=%q, new=%q)", statusIdentity.String(), specIdentity.String())
 		}
 	}
 

@@ -66,7 +66,7 @@ type SecuritysettingsInsightsExportSettings struct {
 	EnableInsightsExport *bool `json:"enableInsightsExport,omitempty"`
 }
 
-type DialogflowSecuritySettingsSpec struct {
+type DialogflowCXSecuritySettingSpec struct {
 	/* Controls audio export settings for post-conversation analytics. */
 	// +optional
 	AudioExportSettings *SecuritysettingsAudioExportSettings `json:"audioExportSettings,omitempty"`
@@ -104,7 +104,7 @@ type DialogflowSecuritySettingsSpec struct {
 	// +optional
 	RedactionStrategy *string `json:"redactionStrategy,omitempty"`
 
-	/* The DialogflowSecuritySettings name. If not given, the metadata.name will be used. */
+	/* The DialogflowCXSecuritySetting name. If not given, the metadata.name will be used. */
 	// +optional
 	ResourceID *string `json:"resourceID,omitempty"`
 
@@ -120,11 +120,11 @@ type DialogflowSecuritySettingsSpec struct {
 type SecuritysettingsObservedStateStatus struct {
 }
 
-type DialogflowSecuritySettingsStatus struct {
+type DialogflowCXSecuritySettingStatus struct {
 	/* Conditions represent the latest available observations of the
-	   DialogflowSecuritySettings's current state. */
+	   DialogflowCXSecuritySetting's current state. */
 	Conditions []v1alpha1.Condition `json:"conditions,omitempty"`
-	/* A unique specifier for the DialogflowSecuritySettings resource in GCP. */
+	/* A unique specifier for the DialogflowCXSecuritySetting resource in GCP. */
 	// +optional
 	ExternalRef *string `json:"externalRef,omitempty"`
 
@@ -139,7 +139,7 @@ type DialogflowSecuritySettingsStatus struct {
 
 // +genclient
 // +k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object
-// +kubebuilder:resource:categories=gcp,shortName=gcpdialogflowsecuritysetting;gcpdialogflowsecuritysettings
+// +kubebuilder:resource:categories=gcp,shortName=gcpdialogflowcxsecuritysetting;gcpdialogflowcxsecuritysettings
 // +kubebuilder:subresource:status
 // +kubebuilder:metadata:labels="cnrm.cloud.google.com/managed-by-kcc=true"
 // +kubebuilder:metadata:labels="cnrm.cloud.google.com/stability-level=alpha"
@@ -149,25 +149,25 @@ type DialogflowSecuritySettingsStatus struct {
 // +kubebuilder:printcolumn:name="Status",JSONPath=".status.conditions[?(@.type=='Ready')].reason",type="string",description="The reason for the value in 'Ready'"
 // +kubebuilder:printcolumn:name="Status Age",JSONPath=".status.conditions[?(@.type=='Ready')].lastTransitionTime",type="date",description="The last transition time for the value in 'Status'"
 
-// DialogflowSecuritySettings is the Schema for the dialogflow API
+// DialogflowCXSecuritySetting is the Schema for the dialogflow API
 // +k8s:openapi-gen=true
-type DialogflowSecuritySettings struct {
+type DialogflowCXSecuritySetting struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`
 
-	Spec   DialogflowSecuritySettingsSpec   `json:"spec,omitempty"`
-	Status DialogflowSecuritySettingsStatus `json:"status,omitempty"`
+	Spec   DialogflowCXSecuritySettingSpec   `json:"spec,omitempty"`
+	Status DialogflowCXSecuritySettingStatus `json:"status,omitempty"`
 }
 
 // +k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object
 
-// DialogflowSecuritySettingsList contains a list of DialogflowSecuritySettings
-type DialogflowSecuritySettingsList struct {
+// DialogflowCXSecuritySettingList contains a list of DialogflowCXSecuritySetting
+type DialogflowCXSecuritySettingList struct {
 	metav1.TypeMeta `json:",inline"`
 	metav1.ListMeta `json:"metadata,omitempty"`
-	Items           []DialogflowSecuritySettings `json:"items"`
+	Items           []DialogflowCXSecuritySetting `json:"items"`
 }
 
 func init() {
-	SchemeBuilder.Register(&DialogflowSecuritySettings{}, &DialogflowSecuritySettingsList{})
+	SchemeBuilder.Register(&DialogflowCXSecuritySetting{}, &DialogflowCXSecuritySettingList{})
 }

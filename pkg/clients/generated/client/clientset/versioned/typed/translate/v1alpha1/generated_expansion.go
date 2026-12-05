@@ -21,4 +21,4 @@
 
 package v1alpha1
 
-type TranslateAdaptiveMtDatasetExpansion interface{}
+type TranslateAdaptiveMTDatasetExpansion interface{}

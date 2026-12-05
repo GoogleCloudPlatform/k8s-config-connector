@@ -26,66 +26,66 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
 
-var _ refs.Ref = &DialogflowSecuritySettingsRef{}
+var _ refs.Ref = &DialogflowCXSecuritySettingRef{}
 
-// DialogflowSecuritySettingsRef is a reference to a GCP DialogflowSecuritySettings.
-type DialogflowSecuritySettingsRef struct {
-	// A reference to an externally managed DialogflowSecuritySettings resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/securitySettings/{{securitySettingsID}}".
+// DialogflowCXSecuritySettingRef is a reference to a GCP DialogflowCXSecuritySetting.
+type DialogflowCXSecuritySettingRef struct {
+	// A reference to an externally managed DialogflowCXSecuritySetting resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/securitySettings/{{securitySettingsID}}".
 	External string `json:"external,omitempty"`
 
-	// The name of a DialogflowSecuritySettings resource.
+	// The name of a DialogflowCXSecuritySetting resource.
 	Name string `json:"name,omitempty"`
 
-	// The namespace of a DialogflowSecuritySettings resource.
+	// The namespace of a DialogflowCXSecuritySetting resource.
 	Namespace string `json:"namespace,omitempty"`
 }
 
 func init() {
-	refs.Register(&DialogflowSecuritySettingsRef{})
+	refs.Register(&DialogflowCXSecuritySettingRef{})
 }
 
-func (r *DialogflowSecuritySettingsRef) GetGVK() schema.GroupVersionKind {
-	return DialogflowSecuritySettingsGVK
+func (r *DialogflowCXSecuritySettingRef) GetGVK() schema.GroupVersionKind {
+	return DialogflowCXSecuritySettingGVK
 }
 
-func (r *DialogflowSecuritySettingsRef) GetNamespacedName() types.NamespacedName {
+func (r *DialogflowCXSecuritySettingRef) GetNamespacedName() types.NamespacedName {
 	return types.NamespacedName{
 		Name:      r.Name,
 		Namespace: r.Namespace,
 	}
 }
 
-func (r *DialogflowSecuritySettingsRef) GetExternal() string {
+func (r *DialogflowCXSecuritySettingRef) GetExternal() string {
 	return r.External
 }
 
-func (r *DialogflowSecuritySettingsRef) SetExternal(ref string) {
+func (r *DialogflowCXSecuritySettingRef) SetExternal(ref string) {
 	r.External = ref
 }
 
-func (r *DialogflowSecuritySettingsRef) ValidateExternal(ref string) error {
-	id := &DialogflowSecuritySettingsIdentity{}
+func (r *DialogflowCXSecuritySettingRef) ValidateExternal(ref string) error {
+	id := &DialogflowCXSecuritySettingIdentity{}
 	if err := id.FromExternal(ref); err != nil {
 		return err
 	}
 	return nil
 }
 
-func (r *DialogflowSecuritySettingsRef) ParseExternalToIdentity() (identity.Identity, error) {
-	id := &DialogflowSecuritySettingsIdentity{}
+func (r *DialogflowCXSecuritySettingRef) ParseExternalToIdentity() (identity.Identity, error) {
+	id := &DialogflowCXSecuritySettingIdentity{}
 	if err := id.FromExternal(r.External); err != nil {
 		return nil, err
 	}
 	return id, nil
 }
 
-func (r *DialogflowSecuritySettingsRef) Normalize(ctx context.Context, reader client.Reader, defaultNamespace string) error {
+func (r *DialogflowCXSecuritySettingRef) Normalize(ctx context.Context, reader client.Reader, defaultNamespace string) error {
 	fallback := func(u *unstructured.Unstructured) string {
-		obj, err := common.ToStructuredType[*DialogflowSecuritySettings](u)
+		obj, err := common.ToStructuredType[*DialogflowCXSecuritySetting](u)
 		if err != nil {
 			return ""
 		}
-		identity, err := getIdentityFromDialogflowSecuritySettingsSpec(ctx, reader, obj)
+		identity, err := getIdentityFromDialogflowCXSecuritySettingSpec(ctx, reader, obj)
 		if err != nil {
 			return ""
 		}
