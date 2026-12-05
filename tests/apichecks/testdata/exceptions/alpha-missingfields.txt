@@ -4428,10 +4428,6 @@
 [missing_field] crd=dialogflowflows.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.transitionRoutes[].triggerFulfillment.tag" is not set in unstructured objects
 [missing_field] crd=dialogflowflows.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.transitionRoutes[].triggerFulfillment.webhook" is not set in unstructured objects
 [missing_field] crd=dialogflowfulfillments.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.features[].type" is not set in unstructured objects
-[missing_field] crd=dialogflowfulfillments.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.genericWebService.password" is not set in unstructured objects
-[missing_field] crd=dialogflowfulfillments.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.genericWebService.requestHeaders" is not set in unstructured objects
-[missing_field] crd=dialogflowfulfillments.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.genericWebService.uri" is not set in unstructured objects
-[missing_field] crd=dialogflowfulfillments.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.genericWebService.username" is not set in unstructured objects
 [missing_field] crd=dialogflowgeneratorevaluations.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.generatorEvaluationConfig.inputDataConfig.datasetInputDataConfig.datasetRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=dialogflowgeneratorevaluations.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.initialGenerator.freeFormContext.text" is not set in unstructured objects
 [missing_field] crd=dialogflowgeneratorevaluations.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.initialGenerator.summarizationContext.fewShotExamples[].conversationContext.messageEntries[].createTime" is not set in unstructured objects
