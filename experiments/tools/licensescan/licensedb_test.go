@@ -76,7 +76,9 @@ func TestLicensesForConsistency(t *testing.T) {
 					"modules/go.opentelemetry.io/otel/sdk",
 					"modules/go.opentelemetry.io/otel/sdk/metric",
 					"modules/go.opentelemetry.io/otel/trace",
-					"modules/go.opentelemetry.io/contrib/detectors/gcp":
+					"modules/go.opentelemetry.io/contrib/detectors/gcp",
+					"modules/go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc",
+					"modules/go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp":
 					// license changed from Apache-2.0 to (Apache-2.0, BSD-3-Clause) in newer versions
 				default:
 					t.Errorf("license mismatch: %v=%v, %v=%v", f1, m1.License, f2, m2.License)
