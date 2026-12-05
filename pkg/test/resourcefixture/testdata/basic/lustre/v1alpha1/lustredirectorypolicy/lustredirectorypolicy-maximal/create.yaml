@@ -17,7 +17,7 @@ kind: LustreDirectoryPolicy
 metadata:
   name: lustredirectorypolicy-maximal-${uniqueId}
 spec:
-  resourceID: lustredirectorypolicy-maximal-${uniqueId}
+  resourceID: dirpolicy-max-${uniqueId}
   parentRef:
     name: lustreinstance-${uniqueId}
   directoryPath: /lustre/maxFolder
