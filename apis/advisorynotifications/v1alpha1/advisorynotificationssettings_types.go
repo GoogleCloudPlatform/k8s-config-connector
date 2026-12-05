@@ -15,8 +15,7 @@
 // API sources for AdvisoryNotificationsSettings, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/1765b559c42386788ff0c6412491277b4791107a/google/cloud/advisorynotifications/v1/service.proto
 // +kcc:source:service-docs=https://cloud.google.com/advisory-notifications
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/advisory-notifications/docs/reference/rest/v1/organizations.locations.settings
+// +kcc:source:resource-docs=https://cloud.google.com/advisory-notifications/docs/reference/rest/v1/organizations.locations/getSettings
 
 package v1alpha1
 
@@ -31,29 +30,25 @@ var AdvisoryNotificationsSettingsGVK = GroupVersion.WithKind("AdvisoryNotificati
 // AdvisoryNotificationsSettingsSpec defines the desired state of AdvisoryNotificationsSettings
 // +kcc:spec:proto=google.cloud.advisorynotifications.v1.Settings
 // +kcc:required-from-proto
+// +kubebuilder:validation:XValidation:rule="(has(self.projectRef) ? 1 : 0) + (has(self.organizationRef) ? 1 : 0) <= 1",message="At most one of projectRef or organizationRef must be specified."
 type AdvisoryNotificationsSettingsSpec struct {
+	// The project that this resource belongs to.
+	// +optional
+	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef,omitempty"`
+
 	// The organization that this resource belongs to.
-	OrganizationRef *refsv1beta1.OrganizationRef `json:"organizationRef"`
+	// +optional
+	OrganizationRef *refsv1beta1.OrganizationRef `json:"organizationRef,omitempty"`
 
 	// The location of this resource.
 	Location *string `json:"location"`
 
-	// The AdvisoryNotificationsSettings name. If not given, the metadata.name will be used.
-	ResourceID *string `json:"resourceID,omitempty"`
 	// Required. Map of each notification type and its settings to get/set all
 	//  settings at once. The server will validate the value for each notification
 	//  type.
 	// +kcc:proto:field=google.cloud.advisorynotifications.v1.Settings.notification_settings
 	// +required
 	NotificationSettings map[string]NotificationSettings `json:"notificationSettings,omitempty"`
-
-	// Required. Fingerprint for optimistic concurrency returned in Get requests.
-	//  Must be provided for Update requests. If the value provided does not match
-	//  the value known to the server, ABORTED will be thrown, and the client
-	//  should retry the read-modify-write cycle.
-	// +kcc:proto:field=google.cloud.advisorynotifications.v1.Settings.etag
-	// +required
-	Etag *string `json:"etag,omitempty"`
 }
 
 // AdvisoryNotificationsSettingsStatus defines the config connector machine state of AdvisoryNotificationsSettings
@@ -69,13 +64,16 @@ type AdvisoryNotificationsSettingsStatus struct {
 	ExternalRef *string `json:"externalRef,omitempty"`
 
 	// ObservedState is the state of the resource as most recently observed in GCP.
-	// ObservedState *AdvisoryNotificationsSettingsObservedState `json:"observedState,omitempty"`
+	ObservedState *AdvisoryNotificationsSettingsObservedState `json:"observedState,omitempty"`
 }
 
 // AdvisoryNotificationsSettingsObservedState is the state of the AdvisoryNotificationsSettings resource as most recently observed in GCP.
 // +kcc:observedstate:proto=google.cloud.advisorynotifications.v1.Settings
-// type AdvisoryNotificationsSettingsObservedState struct {
-// }
+type AdvisoryNotificationsSettingsObservedState struct {
+	// Fingerprint for optimistic concurrency returned in Get requests.
+	// +kcc:proto:field=google.cloud.advisorynotifications.v1.Settings.etag
+	Etag *string `json:"etag,omitempty"`
+}
 
 // +genclient
 // +k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object
