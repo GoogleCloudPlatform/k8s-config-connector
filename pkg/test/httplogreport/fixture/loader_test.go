@@ -148,6 +148,7 @@ func TestData_IsNonDeletable(t *testing.T) {
 		kind string
 		want bool
 	}{
+		{kind: "AdvisoryNotificationsSetting", want: true},
 		{kind: "APIQuotaPreference", want: true},
 		{kind: "APIQuotaAdjusterSettings", want: true},
 		{kind: "DiscoveryEngineACLConfig", want: true},

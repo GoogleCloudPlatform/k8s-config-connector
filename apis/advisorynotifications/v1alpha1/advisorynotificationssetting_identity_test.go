@@ -21,6 +21,10 @@ import (
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/google/go-cmp/cmp"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
+	"k8s.io/apimachinery/pkg/runtime"
+	"k8s.io/apimachinery/pkg/runtime/schema"
+	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 )
 
 func TestGetIdentityFromAdvisoryNotificationsSettingSpec(t *testing.T) {
@@ -225,6 +229,60 @@ func TestAdvisoryNotificationsSetting_GetIdentity(t *testing.T) {
 		}
 		if diff := cmp.Diff(want, got); diff != "" {
 			t.Errorf("GetIdentity() mismatch (-want +got):\n%s", diff)
+		}
+
+		// With numeric project number in Status.ExternalRef
+		numericExternalRef := "projects/123456789/locations/global/settings"
+		obj.Status.ExternalRef = &numericExternalRef
+		got, err = obj.GetIdentity(context.Background(), nil)
+		if err != nil {
+			t.Fatalf("GetIdentity() with numeric status error = %v", err)
+		}
+		numericWant := &AdvisoryNotificationsSettingIdentity{
+			Project:  "123456789",
+			Location: "global",
+		}
+		if diff := cmp.Diff(numericWant, got); diff != "" {
+			t.Errorf("GetIdentity() mismatch (-want +got):\n%s", diff)
+		}
+
+		// With reader and matching Project resource in cluster
+		scheme := runtime.NewScheme()
+		matchingProject := &unstructured.Unstructured{}
+		matchingProject.SetGroupVersionKind(schema.GroupVersionKind{
+			Group:   "resourcemanager.cnrm.cloud.google.com",
+			Version: "v1beta1",
+			Kind:    "Project",
+		})
+		matchingProject.SetName("my-project")
+		matchingProject.SetNamespace("test-ns")
+		if err := unstructured.SetNestedField(matchingProject.Object, "123456789", "status", "number"); err != nil {
+			t.Fatalf("SetNestedField status.number: %v", err)
+		}
+		matchingReader := fake.NewClientBuilder().WithScheme(scheme).WithObjects(matchingProject).Build()
+		got, err = obj.GetIdentity(context.Background(), matchingReader)
+		if err != nil {
+			t.Fatalf("GetIdentity() with matching Project resource error = %v", err)
+		}
+		if diff := cmp.Diff(numericWant, got); diff != "" {
+			t.Errorf("GetIdentity() with matching Project resource mismatch (-want +got):\n%s", diff)
+		}
+
+		// With reader and mismatching Project resource in cluster
+		mismatchingProject := &unstructured.Unstructured{}
+		mismatchingProject.SetGroupVersionKind(schema.GroupVersionKind{
+			Group:   "resourcemanager.cnrm.cloud.google.com",
+			Version: "v1beta1",
+			Kind:    "Project",
+		})
+		mismatchingProject.SetName("my-project")
+		mismatchingProject.SetNamespace("test-ns")
+		if err := unstructured.SetNestedField(mismatchingProject.Object, "999999999", "status", "number"); err != nil {
+			t.Fatalf("SetNestedField status.number: %v", err)
+		}
+		mismatchingReader := fake.NewClientBuilder().WithScheme(scheme).WithObjects(mismatchingProject).Build()
+		if _, err := obj.GetIdentity(context.Background(), mismatchingReader); err == nil {
+			t.Fatalf("GetIdentity() with mismatching Project resource expected error, got nil")
 		}
 
 		// With drifting Status.ExternalRef

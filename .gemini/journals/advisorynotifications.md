@@ -28,3 +28,12 @@
   - Removed `ResourceID` from `AdvisoryNotificationsSettingSpec` as this is a singleton resource without a user-defined resource ID segment.
   - Added unit tests in `advisorynotificationssetting_identity_test.go` covering spec extraction for both project and organization parents, annotation fallback, multi-parent exclusivity error, and status externalRef drift detection.
   - Re-recorded apichecks exceptions (`spec_dislike_etag.txt` and `alpha-missingfields.txt`).
+- **Direct Controller, Fuzzer, and E2E Fixtures (Step 2)**:
+  - Generated direct controller and roundtrip fuzzer with `controllerbuilder generate-controller` and `generate-fuzzer --prepopulate-resource`.
+  - Registered controller in `pkg/controller/direct/register/register.go` and `static_config.go`.
+  - **Singleton Lifecycle**: `Settings` has no GCP Create or Delete RPC. The controller uses `GetSettings` to find and `UpdateSettings` to update. Delete cleanly removes the finalizer without deleting GCP resources. Added `AdvisoryNotificationsSetting` to `IsNonDeletable` in `pkg/test/httplogreport/fixture/loader.go`.
+  - **Project Number Requirement**: The Advisory Notifications API strictly requires the numeric project number in `projects/{projectNumber}/locations/global/settings`; passing an alphanumeric project ID causes 500/400 errors from the API. The controller maps project IDs to numbers using `m.config.ProjectMapper.LookupProjectNumber`. Updated `GetIdentity` to preserve status identity with numeric project number when spec identity uses project ID.
+  - **Etag Concurrency**: Populated `resource.Etag` from `a.actual.GetEtag()` during `Update` and `Create` since etag is in `status.observedState`.
+  - **Notification Types Constraints**: `NOTIFICATION_TYPE_SECURITY_PRIVACY_ADVISORY` and `NOTIFICATION_TYPE_SECURITY_MSA` are mandatory security advisories that cannot be disabled on GCP (API returns 400). `NOTIFICATION_TYPE_THREAT_HORIZONS` and `NOTIFICATION_TYPE_SENSITIVE_ACTIONS` are mutable (`enabled: true` or `enabled: false`).
+  - **Map Adoption**: The API manages notification types together; controller merges unmentioned notification types from `a.actual.NotificationSettings` into desired state to avoid false re-reconciliation diff loops and preserve existing server settings.
+  - Created minimal and maximal E2E fixtures and recorded golden HTTP traffic and object states against real GCP.

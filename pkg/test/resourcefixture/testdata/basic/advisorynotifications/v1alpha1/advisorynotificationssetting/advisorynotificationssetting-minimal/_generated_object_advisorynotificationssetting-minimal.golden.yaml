@@ -1,0 +1,29 @@
+apiVersion: advisorynotifications.cnrm.cloud.google.com/v1alpha1
+kind: AdvisoryNotificationsSetting
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: advisorynotificationssetting-minimal-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  location: global
+  notificationSettings:
+    NOTIFICATION_TYPE_THREAT_HORIZONS:
+      enabled: false
+  projectRef:
+    external: projects/${projectId}
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectNumber}/locations/global/settings
+  observedGeneration: 2
+  observedState:
+    etag: abcdef123456
