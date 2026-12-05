@@ -1,0 +1,6 @@
+- caisURL: //managedidentities.googleapis.com/projects/${projectId}/locations/global/domains/ad.min-${uniqueId}.com
+  group: managedidentities.cnrm.cloud.google.com
+  kind: ManagedIdentitiesDomain
+  name: ad.min-${uniqueId}.com
+  namespace: ${uniqueId}
+  version: v1alpha1

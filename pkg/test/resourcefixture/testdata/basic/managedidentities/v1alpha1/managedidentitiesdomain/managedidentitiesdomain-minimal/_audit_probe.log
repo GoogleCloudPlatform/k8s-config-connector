@@ -1,0 +1,21 @@
+GET https://managedidentities.googleapis.com/v1/projects/${projectId}/locations/global/domains/ad.min-${uniqueId}.com
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "admin": "setupadmin",
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "fqdn": "ad.min-${uniqueId}.com",
+  "labels": {
+    "env": "test-updated"
+  },
+  "locations": [
+    "us-central1"
+  ],
+  "name": "projects/${projectId}/locations/global/domains/ad.min-${uniqueId}.com",
+  "reservedIpRange": "10.1.2.0/24",
+  "state": "READY",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}

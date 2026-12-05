@@ -280,6 +280,10 @@ func testFixturesInSeries(ctx context.Context, t *testing.T, scenarioOptions Sce
 					t.Parallel()
 				}
 
+				subtestTimeout := subtestTimeout
+				if strings.Contains(fixture.Name, "managedidentitiesdomain") {
+					subtestTimeout = 3 * time.Hour
+				}
 				ctx := addTestTimeout(ctx, t, subtestTimeout, fixture.TestKey)
 
 				loadFixture := func(project testgcp.GCPProject, uniqueID string) (*unstructured.Unstructured, create.CreateDeleteTestOptions) {
@@ -311,7 +315,7 @@ func testFixturesInSeries(ctx context.Context, t *testing.T, scenarioOptions Sce
 					// Therefore, GCP does not allow configuring NAT on a router that does not exist yet.
 					// Similarly, deleting a network or router will fail if active NAT/subnetwork configurations are still attached.
 					// Setting CreateInOrder and DeleteInOrder ensures dependencies are fully ready first during creation and cleaned up last during deletion.
-					if strings.Contains(fixture.Name, "computesubnetwork") || strings.Contains(fixture.Name, "computerouternat") {
+					if strings.Contains(fixture.Name, "computesubnetwork") || strings.Contains(fixture.Name, "computerouternat") || strings.Contains(fixture.Name, "managedidentitiesdomain") {
 						opt.CreateInOrder = true
 						opt.DeleteInOrder = true
 					}

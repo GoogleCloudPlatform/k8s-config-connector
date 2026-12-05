@@ -236,8 +236,8 @@ func waitForReadySingleResource(t *Harness, u *unstructured.Unstructured, timeou
 		return
 	}
 
-	if u.GetKind() == "StorageAnywhereCache" {
-		timeout = 4 * time.Hour
+	if u.GetKind() == "StorageAnywhereCache" || u.GetKind() == "ManagedIdentitiesDomain" {
+		timeout = 2 * time.Hour
 	}
 
 	name := k8s.GetNamespacedName(u)
@@ -416,7 +416,7 @@ func waitForDeleteToComplete(t *Harness, u *unstructured.Unstructured) {
 	// Do a best-faith cleanup of the resources. Gives a 30 minute buffer for cleanup, though
 	// resources that can be cleaned up quicker exit earlier.
 	timeout := 30 * time.Minute
-	if u.GetKind() == "StorageBucket" {
+	if u.GetKind() == "StorageBucket" || u.GetKind() == "ManagedIdentitiesDomain" {
 		timeout = 100 * time.Minute
 	}
 

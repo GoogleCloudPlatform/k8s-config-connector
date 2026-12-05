@@ -1,0 +1,12 @@
+- caisURL: //compute.googleapis.com/projects/${projectId}/global/networks/computenetwork-${uniqueId}
+  group: compute.cnrm.cloud.google.com
+  kind: ComputeNetwork
+  name: computenetwork-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1beta1
+- caisURL: //managedidentities.googleapis.com/projects/${projectId}/locations/global/domains/ad.max-${uniqueId}.com
+  group: managedidentities.cnrm.cloud.google.com
+  kind: ManagedIdentitiesDomain
+  name: ad.max-${uniqueId}.com
+  namespace: ${uniqueId}
+  version: v1alpha1
