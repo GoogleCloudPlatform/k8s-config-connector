@@ -22,6 +22,7 @@
 // resource: DiscoveryEngineACLConfig:AclConfig
 // resource: DiscoveryEngineAssistant:Assistant
 // resource: DiscoveryEngineCMEKConfig:CmekConfig
+// resource: DiscoveryEngineDataConnector:DataConnector
 
 package v1alpha1
 
@@ -120,6 +121,56 @@ type Assistant_ToolList struct {
 }
 */
 
+// +kcc:proto=google.cloud.discoveryengine.v1.BAPConfig
+type BapConfig struct {
+	// Required. The supported connector modes for the associated BAP connection.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.BAPConfig.supported_connector_modes
+	// +required
+	SupportedConnectorModes []string `json:"supportedConnectorModes,omitempty"`
+
+	// Optional. The actions enabled on the associated BAP connection.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.BAPConfig.enabled_actions
+	EnabledActions []string `json:"enabledActions,omitempty"`
+
+	// Optional. Custom toolspec overrides for this connection. For Enterprise BAP
+	//  connectors that support admin-curated tool definitions, this holds the
+	//  (simplified) per-tool overrides. On Get, populated by the server by
+	//  merging persisted overrides with live runtime tool definitions and
+	//  trimming the result for UI consumption. On Update, the supplied value
+	//  replaces the persisted overrides after server-side validation and
+	//  merging: the `base_version` field MUST match the server's current base
+	//  toolspec version (otherwise the request is rejected with a user-facing
+	//  error directing the admin to re-download the latest tools first).
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.BAPConfig.toolspec_override
+	ToolspecOverride *BapConfig_ToolspecOverride `json:"toolspecOverride,omitempty"`
+}
+
+// +kcc:proto=google.cloud.discoveryengine.v1.BAPConfig.ToolspecOverride
+type BapConfig_ToolspecOverride struct {
+	// Required. Tool definitions (one Struct per tool) that the admin has
+	//  customised on top of the base toolspec returned by the fed API.
+	//  REQUIRED because it is the only user-editable field in the
+	//  modify API; the request must carry at least one tool.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.BAPConfig.ToolspecOverride.tools
+	// +required
+	Tools []apiextensionsv1.JSON `json:"tools,omitempty"`
+
+	// Required. Base toolspec version against which `tools` were authored. On
+	//  Update, MUST match the server's current stable toolspec version
+	//  for the connection; mismatch is rejected with a user-facing error
+	//  directing the admin to re-download the latest tools first.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.BAPConfig.ToolspecOverride.base_version
+	// +required
+	BaseVersion *string `json:"baseVersion,omitempty"`
+}
+
+// +kcc:proto=google.cloud.discoveryengine.v1.CliConfig
+type CliConfig struct {
+	// Optional. The actions enabled on the associated CLI connection.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.CliConfig.enabled_actions
+	EnabledActions []string `json:"enabledActions,omitempty"`
+}
+
 // +kcc:proto=google.cloud.discoveryengine.v1.DataConnector.ConnectorMetadata
 type DataConnector_ConnectorMetadata struct {
 	// Optional. Display title of the connector.
@@ -147,12 +198,206 @@ type DataConnector_ConnectorMetadata struct {
 	Note *string `json:"note,omitempty"`
 }
 
+// +kcc:proto=google.cloud.discoveryengine.v1.DataConnector.EndUserConfig
+type DataConnector_EndUserConfig struct {
+	// Optional. Any authentication parameters specific to EUA connectors.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.DataConnector.EndUserConfig.auth_params
+	AuthParams apiextensionsv1.JSON `json:"authParams,omitempty"`
+
+	// Optional. Any authentication parameters specific to EUA connectors in
+	//  json string format.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.DataConnector.EndUserConfig.json_auth_params
+	JsonAuthParams *string `json:"jsonAuthParams,omitempty"`
+
+	// Optional. Any additional parameters needed for EUA.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.DataConnector.EndUserConfig.additional_params
+	AdditionalParams apiextensionsv1.JSON `json:"additionalParams,omitempty"`
+
+	// Optional. The tenant project the connector is connected to.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.DataConnector.EndUserConfig.tenant
+	Tenant *Tenant `json:"tenant,omitempty"`
+}
+
+// +kcc:proto=google.cloud.discoveryengine.v1.DataConnector.FederatedConfig
+type DataConnector_FederatedConfig struct {
+	// Optional. Any authentication parameters specific to FEDERATED
+	//  connectors.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.DataConnector.FederatedConfig.auth_params
+	AuthParams apiextensionsv1.JSON `json:"authParams,omitempty"`
+
+	// Optional. Any authentication parameters specific to FEDERATED
+	//  connectors in json string format.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.DataConnector.FederatedConfig.json_auth_params
+	JsonAuthParams *string `json:"jsonAuthParams,omitempty"`
+
+	// Optional. Any additional parameters needed for FEDERATED.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.DataConnector.FederatedConfig.additional_params
+	AdditionalParams apiextensionsv1.JSON `json:"additionalParams,omitempty"`
+}
+
+// +kcc:proto=google.cloud.discoveryengine.v1.DataConnector.SourceEntity
+type DataConnector_SourceEntity struct {
+	// The parameters for the entity to facilitate data ingestion in
+	//  structured json format.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.DataConnector.SourceEntity.params
+	Params apiextensionsv1.JSON `json:"params,omitempty"`
+
+	// The parameters for the entity to facilitate data ingestion in json
+	//  string format.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.DataConnector.SourceEntity.json_params
+	JsonParams *string `json:"jsonParams,omitempty"`
+
+	// The name of the entity. Supported values by data source:
+	//
+	//  * Salesforce: `Lead`, `Opportunity`, `Contact`, `Account`, `Case`,
+	//    `Contract`, `Campaign`
+	//  * Jira: `Issue`
+	//  * Confluence: `Content`, `Space`
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.DataConnector.SourceEntity.entity_name
+	EntityName *string `json:"entityName,omitempty"`
+
+	// Attributes for indexing.
+	//  Key: Field name.
+	//  Value: The key property to map a field to, such as `title`, and
+	//  `description`. Supported key properties:
+	//
+	//  * `title`: The title for data record. This would be displayed on search
+	//    results.
+	//  * `description`: The description for data record. This would be displayed
+	//    on search results.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.DataConnector.SourceEntity.key_property_mappings
+	KeyPropertyMappings map[string]string `json:"keyPropertyMappings,omitempty"`
+
+	// Optional. The start schema to use for the
+	//  [DataStore][google.cloud.discoveryengine.v1.DataStore] created from this
+	//  SourceEntity. If unset, a default vertical specialized schema will be
+	//  used.
+	//
+	//  This field is only used by
+	//  [SetUpDataConnector][google.cloud.discoveryengine.v1.DataConnectorService.SetUpDataConnector]
+	//  API, and will be ignored if used in other APIs. This field will be
+	//  omitted from all API responses including
+	//  [GetDataConnector][google.cloud.discoveryengine.v1.DataConnectorService.GetDataConnector]
+	//  API. To retrieve a schema of a
+	//  [DataStore][google.cloud.discoveryengine.v1.DataStore], use
+	//  [SchemaService.GetSchema][google.cloud.discoveryengine.v1.SchemaService.GetSchema]
+	//  API instead.
+	//
+	//  The provided schema will be validated against certain rules on schema.
+	//  Learn more from [this
+	//  doc](https://cloud.google.com/generative-ai-app-builder/docs/provide-schema).
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.DataConnector.SourceEntity.starting_schema
+	StartingSchema *Schema `json:"startingSchema,omitempty"`
+
+	// Optional. Configuration for `HEALTHCARE_FHIR` vertical.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.DataConnector.SourceEntity.healthcare_fhir_config
+	HealthcareFhirConfig *HealthcareFhirConfig `json:"healthcareFhirConfig,omitempty"`
+}
+
 // +kcc:proto=google.cloud.discoveryengine.v1.DataProtectionPolicy
 type DataProtectionPolicy struct {
 	// Optional. Specifies the sensitive data protection policy for the connector
 	//  source.
 	// +kcc:proto:field=google.cloud.discoveryengine.v1.DataProtectionPolicy.sensitive_data_protection_policy
 	SensitiveDataProtectionPolicy *DataProtectionPolicy_SensitiveDataProtectionPolicy `json:"sensitiveDataProtectionPolicy,omitempty"`
+}
+
+// +kcc:proto=google.cloud.discoveryengine.v1.DestinationConfig
+type DestinationConfig struct {
+	// Optional. Additional parameters for this destination config in structured
+	//  json format.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.DestinationConfig.params
+	Params apiextensionsv1.JSON `json:"params,omitempty"`
+
+	// Additional parameters for this destination config in json string format.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.DestinationConfig.json_params
+	JsonParams *string `json:"jsonParams,omitempty"`
+
+	// Optional. Unique destination identifier that is supported by the connector.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.DestinationConfig.key
+	Key *string `json:"key,omitempty"`
+
+	// Optional. The destinations for the corresponding key.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.DestinationConfig.destinations
+	Destinations []DestinationConfig_Destination `json:"destinations,omitempty"`
+}
+
+// +kcc:proto=google.cloud.discoveryengine.v1.DestinationConfig.Destination
+type DestinationConfig_Destination struct {
+	// Publicly routable host.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.DestinationConfig.Destination.host
+	Host *string `json:"host,omitempty"`
+
+	// Optional. Target port number accepted by the destination.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.DestinationConfig.Destination.port
+	Port *int32 `json:"port,omitempty"`
+}
+
+/* unreachable type DynamicTool
+// +kcc:proto=google.cloud.discoveryengine.v1.DynamicTool
+type DynamicTool struct {
+	// Required. The name of the tool.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.DynamicTool.name
+	Name *string `json:"name,omitempty"`
+
+	// Optional. The description of the tool.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.DynamicTool.description
+	Description *string `json:"description,omitempty"`
+
+	// Optional. Whether the tool is enabled.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.DynamicTool.enabled
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// Optional. The display name of the tool.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.DynamicTool.display_name
+	DisplayName *string `json:"displayName,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.discoveryengine.v1.HealthcareFhirConfig
+type HealthcareFhirConfig struct {
+	// Whether to enable configurable schema for `HEALTHCARE_FHIR` vertical.
+	//
+	//  If set to `true`, the predefined healthcare fhir schema can be extended
+	//  for more customized searching and filtering.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.HealthcareFhirConfig.enable_configurable_schema
+	EnableConfigurableSchema *bool `json:"enableConfigurableSchema,omitempty"`
+
+	// Whether to enable static indexing for `HEALTHCARE_FHIR` batch
+	//  ingestion.
+	//
+	//  If set to `true`, the batch ingestion will be processed in a static
+	//  indexing mode which is slower but more capable of handling larger
+	//  volume.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.HealthcareFhirConfig.enable_static_indexing_for_batch_ingestion
+	EnableStaticIndexingForBatchIngestion *bool `json:"enableStaticIndexingForBatchIngestion,omitempty"`
+
+	// Optional. Names of the Group resources to use as a basis for the initial
+	//  patient filter, in format
+	//  `projects/{project_id}/locations/{location_id}/datasets/{dataset_id}/fhirStores/{fhir_store_id}/fhir/Group/{group_id}`.
+	//  The filter group must be a FHIR resource name of
+	//  type Group, and the filter will be constructed from the direct members of
+	//  the group which are Patient resources.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.HealthcareFhirConfig.initial_filter_groups
+	InitialFilterGroups []string `json:"initialFilterGroups,omitempty"`
+}
+
+// +kcc:proto=google.cloud.discoveryengine.v1.IdentityScheduleConfig
+type IdentityScheduleConfig struct {
+	// Optional. The refresh interval to sync the Access Control List information
+	//  for the documents ingested by this connector. If not set, the
+	//  access control list will be refreshed at the default interval of 30
+	//  minutes. The identity refresh interval can be at least 30 minutes
+	//  and at most 7 days.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.IdentityScheduleConfig.refresh_interval
+	RefreshInterval *string `json:"refreshInterval,omitempty"`
+
+	// Optional. The UTC time when the next data sync is expected to start for the
+	//  Data Connector. Customers are only able to specify the hour and minute to
+	//  schedule the data sync. This is utilized when the data connector has a
+	//  refresh interval greater than 1 day.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.IdentityScheduleConfig.next_sync_time
+	NextSyncTime *DateTime `json:"nextSyncTime,omitempty"`
 }
 
 // +kcc:proto=google.cloud.discoveryengine.v1.IdpConfig
@@ -172,6 +417,24 @@ type IdpConfig_ExternalIdpConfig struct {
 	//  Example: "locations/global/workforcePools/pool_id"
 	// +kcc:proto:field=google.cloud.discoveryengine.v1.IdpConfig.ExternalIdpConfig.workforce_pool_name
 	WorkforcePoolName *string `json:"workforcePoolName,omitempty"`
+}
+
+// +kcc:proto=google.cloud.discoveryengine.v1.Tenant
+type Tenant struct {
+	// The tenant's instance ID. Examples: Jira
+	//  ("8594f221-9797-5f78-1fa4-485e198d7cd0"), Slack ("T123456").
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.Tenant.id
+	ID *string `json:"id,omitempty"`
+
+	// The URI of the tenant, if applicable. For example, the URI of a Jira
+	//  instance is https://my-jira-instance.atlassian.net, and a Slack tenant does
+	//  not have a URI.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.Tenant.uri
+	URI *string `json:"uri,omitempty"`
+
+	// Optional display name for the tenant, e.g. "My Slack Team".
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.Tenant.display_name
+	DisplayName *string `json:"displayName,omitempty"`
 }
 
 // +kcc:proto=google.cloud.discoveryengine.v1.WidgetConfig.AccessSettings
@@ -518,6 +781,105 @@ type WidgetConfig_UiSettings_SearchAddonSpec struct {
 	//  answer add-on includes natural language to filters and simple answers.
 	// +kcc:proto:field=google.cloud.discoveryengine.v1.WidgetConfig.UiSettings.SearchAddonSpec.generative_answer_add_on_disabled
 	GenerativeAnswerAddOnDisabled *bool `json:"generativeAnswerAddOnDisabled,omitempty"`
+}
+
+// +kcc:proto=google.type.DateTime
+type DateTime struct {
+	// Optional. Year of date. Must be from 1 to 9999, or 0 if specifying a
+	//  datetime without a year.
+	// +kcc:proto:field=google.type.DateTime.year
+	Year *int32 `json:"year,omitempty"`
+
+	// Optional. Month of year. Must be from 1 to 12, or 0 if specifying a
+	//  datetime without a month.
+	// +kcc:proto:field=google.type.DateTime.month
+	Month *int32 `json:"month,omitempty"`
+
+	// Optional. Day of month. Must be from 1 to 31 and valid for the year and
+	//  month, or 0 if specifying a datetime without a day.
+	// +kcc:proto:field=google.type.DateTime.day
+	Day *int32 `json:"day,omitempty"`
+
+	// Optional. Hours of day in 24 hour format. Should be from 0 to 23, defaults
+	//  to 0 (midnight). An API may choose to allow the value "24:00:00" for
+	//  scenarios like business closing time.
+	// +kcc:proto:field=google.type.DateTime.hours
+	Hours *int32 `json:"hours,omitempty"`
+
+	// Optional. Minutes of hour of day. Must be from 0 to 59, defaults to 0.
+	// +kcc:proto:field=google.type.DateTime.minutes
+	Minutes *int32 `json:"minutes,omitempty"`
+
+	// Optional. Seconds of minutes of the time. Must normally be from 0 to 59,
+	//  defaults to 0. An API may allow the value 60 if it allows leap-seconds.
+	// +kcc:proto:field=google.type.DateTime.seconds
+	Seconds *int32 `json:"seconds,omitempty"`
+
+	// Optional. Fractions of seconds in nanoseconds. Must be from 0 to
+	//  999,999,999, defaults to 0.
+	// +kcc:proto:field=google.type.DateTime.nanos
+	Nanos *int32 `json:"nanos,omitempty"`
+
+	// UTC offset. Must be whole seconds, between -18 hours and +18 hours.
+	//  For example, a UTC offset of -4:00 would be represented as
+	//  { seconds: -14400 }.
+	// +kcc:proto:field=google.type.DateTime.utc_offset
+	UtcOffset *string `json:"utcOffset,omitempty"`
+
+	// Time zone.
+	// +kcc:proto:field=google.type.DateTime.time_zone
+	TimeZone *TimeZone `json:"timeZone,omitempty"`
+}
+
+// +kcc:proto=google.type.TimeZone
+type TimeZone struct {
+	// IANA Time Zone Database time zone. For example "America/New_York".
+	// +kcc:proto:field=google.type.TimeZone.id
+	ID *string `json:"id,omitempty"`
+
+	// Optional. IANA Time Zone Database version number. For example "2019a".
+	// +kcc:proto:field=google.type.TimeZone.version
+	Version *string `json:"version,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.discoveryengine.v1.ActionConfig
+type ActionConfigObservedState struct {
+	// Output only. The connector contains the necessary parameters and is
+	//  configured to support actions.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.ActionConfig.is_action_configured
+	IsActionConfigured *bool `json:"isActionConfigured,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.discoveryengine.v1.DataConnector.SourceEntity
+type DataConnector_SourceEntityObservedState struct {
+	// Output only. The full resource name of the associated data store for the
+	//  source entity. Format:
+	//  `projects/*/locations/*/collections/*/dataStores/*`.
+	//  When the connector is initialized by the
+	//  [DataConnectorService.SetUpDataConnector][google.cloud.discoveryengine.v1.DataConnectorService.SetUpDataConnector]
+	//  method, a [DataStore][google.cloud.discoveryengine.v1.DataStore] is
+	//  automatically created for each source entity.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.DataConnector.SourceEntity.data_store
+	DataStore *string `json:"dataStore,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.discoveryengine.v1.DynamicTool
+type DynamicToolObservedState struct {
+	// Required. The name of the tool.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.DynamicTool.name
+	Name *string `json:"name,omitempty"`
+
+	// Optional. The description of the tool.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.DynamicTool.description
+	Description *string `json:"description,omitempty"`
+
+	// Optional. Whether the tool is enabled.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.DynamicTool.enabled
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// Optional. The display name of the tool.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.DynamicTool.display_name
+	DisplayName *string `json:"displayName,omitempty"`
 }
 
 // +kcc:observedstate:proto=google.cloud.discoveryengine.v1.WidgetConfig.AssistantSettings
