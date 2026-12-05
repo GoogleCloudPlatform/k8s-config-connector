@@ -4,7 +4,7 @@
   name: dialogflowagent-${uniqueId}
   namespace: ${uniqueId}
   version: v1alpha1
-- caisURL: unknown
+- caisURL: //dialogflow.googleapis.com/projects/${projectId}/agent/fulfillment
   group: dialogflow.cnrm.cloud.google.com
   kind: DialogflowFulfillment
   name: dialogflowfulfillment-${uniqueId}
