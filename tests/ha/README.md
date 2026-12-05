@@ -9,8 +9,16 @@ A suite creates GKE clusters, takes the better part of an hour and costs money. 
 
 ## Running a suite
 
+In an existing project:
+
 ```bash
 HA_E2E_PROJECT=<project> dev/ci/periodics/ha-e2e cluster
+```
+
+Or with an ephemeral test project provisioned and torn down automatically:
+
+```bash
+PARENT_FOLDER_ID=<folder> BILLING_ACCOUNT_ID=<billing> dev/ci/periodics/ha-e2e cluster
 ```
 
 The script builds the `config-connector` binary, runs the suite, and writes
@@ -23,7 +31,9 @@ registry in a directory of its own, and it names the project in every gcloud com
 
 | Variable | Meaning |
 |---|---|
-| `HA_E2E_PROJECT` | The GCP project to run in. Required. |
+| `HA_E2E_PROJECT` | The GCP project to run in. Required unless running in ephemeral project mode (`PARENT_FOLDER_ID` and `BILLING_ACCOUNT_ID`). |
+| `PARENT_FOLDER_ID` | Folder ID to create an ephemeral test project in (required if `HA_E2E_PROJECT` is unset). |
+| `BILLING_ACCOUNT_ID` | Billing account ID to link the ephemeral test project to (required if `HA_E2E_PROJECT` is unset). |
 | `ARTIFACTS` | Where logs and evidence go. Default: `artifactz/ha-<suite>`. |
 | `HA_E2E_RUN_ID` | Names everything the run creates. Default: random. |
 | `HA_E2E_PHASES` | A subset of `bringup,checks,teardown`. Default: all three. |
