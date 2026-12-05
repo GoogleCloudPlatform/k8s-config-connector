@@ -35,4 +35,12 @@
   - Configured timeouts for `ManagedIdentitiesDomain` in `samples.go` and `unified_test.go` as Managed Microsoft AD domain controller provisioning and deprovisioning take 30-45 minutes.
   - Added minimal and maximal E2E fixtures covering all spec fields (`projectRef`, `locations`, `reservedIPRange`, `labels`, `admin`, `authorizedNetworkRefs`).
   - Removed missing field exceptions from `alpha-missingfields.txt`.
+- **MockGCP and Alignment (Step 3)**:
+  - Implemented `mockmanagedidentities` under `mockgcp/mockmanagedidentities/` with `service.go`, `domain.go`, and `normalize.go`.
+  - Added `cloud.google.com/go/managedidentities v1.6.5` to `mockgcp/go.mod` adhering strictly to dependency hygiene.
+  - Implemented CRUD methods (`CreateMicrosoftAdDomain`, `GetDomain`, `UpdateDomain`, `DeleteDomain`, `ListDomains`) and LRO lifecycle (`OpMetadata` with `create`, `update`, `delete` verbs).
+  - Defaulting in mock: `admin` defaults to `"setupadmin"`, `fqdn` defaults to domain name, `state` defaults to `READY`.
+  - Registered service in `mockgcp/register.go`, added `managedidentities.googleapis.com` to `knownservices.go`, and added `ManagedIdentitiesDomain` to `harness.go`'s `SupportedMockGCP`.
+  - Aligned mock behavior with authentic real GCP logs with 0 errors in `TestGoldenLogAlignment` and full passes across both `managedidentitiesdomain-minimal` and `managedidentitiesdomain-maximal` fixtures.
+
 
