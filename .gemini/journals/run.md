@@ -1,0 +1,5 @@
+### [2026-12-04] Greenfield RunInstance Prepopulation and Client Library Alignment
+- **Context**: Prepopulating direct KRM types, identity, and judgement queue for `RunInstance:Instance` under `run.cnrm.cloud.google.com/v1alpha1`.
+- **Problem**: The `Instance` proto message includes `SandboxConfiguration` and `DefaultUriDisabled`, which require `cloud.google.com/go/run` at `v1.25.0` or higher to compile `mapper.generated.go`. Updating `cloud.google.com/go/run` to `v1.25.0` introduced new fields in `runpb` (`Condition.InstanceReason`, `Job.FunctionalType`, `WorkerPoolRevisionTemplate.Client`, etc.) that caused `TestFuzzRunJob` and `TestFuzzRunWorkerPool` round-trip tests to fail.
+- **Solution**: Upgraded `cloud.google.com/go/run` from `v1.21.0` to `v1.25.0` in `go.mod`. Updated `runjob_fuzzer.go` and `runworkerpool_fuzzer.go` to ignore the newly introduced proto fields using `f.Unimplemented_NotYetTriaged(...)`. Added `RunInstance` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+- **Impact**: All unit tests, fuzz tests, conformance tests, and apichecks pass cleanly, and `apis/run/generate.sh` executes idempotently.

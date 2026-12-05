@@ -1274,8 +1274,8 @@ cloud.google.com/go/run v1.3.1/go.mod h1:cymddtZOzdwLIAsmS6s+Asl4JoXIDm/K1cpZTxV
 cloud.google.com/go/run v1.3.2/go.mod h1:SIhmqArbjdU/D9M6JoHaAqnAMKLFtXaVdNeq04NjnVE=
 cloud.google.com/go/run v1.3.3/go.mod h1:WSM5pGyJ7cfYyYbONVQBN4buz42zFqwG67Q3ch07iK4=
 cloud.google.com/go/run v1.3.4/go.mod h1:FGieuZvQ3tj1e9GnzXqrMABSuir38AJg5xhiYq+SF3o=
-cloud.google.com/go/run v1.21.0 h1:gQJUy0//XNXXpiZs42KlbLPhbycxbpS2QymGRFlPXv4=
-cloud.google.com/go/run v1.21.0/go.mod h1:Z5wHbyFirI8XU48EPs5XJf/qmVm1SXZEhuS8EvZOuQU=
+cloud.google.com/go/run v1.25.0 h1:ddLJB4WUchBI9OtHly+MdwoRmOJuwQdbQ8hBrjr8T/c=
+cloud.google.com/go/run v1.25.0/go.mod h1:qcFpJvl+EzRKP8XNtVzkD80FdlrihiWZ2CchMNONa8E=
 cloud.google.com/go/saasplatform v0.9.0 h1:FktrN10p0Dum0ZbNjLXg+JE9ktoistj+tFuJEABkDK4=
 cloud.google.com/go/saasplatform v0.9.0/go.mod h1:U+Gyh1iyxZD05J/ywyxkyxGvIFIFcdOLYah1BOLg9VA=
 cloud.google.com/go/scheduler v1.4.0/go.mod h1:drcJBmxF3aqZJRhmkHQ9b3uSSpQoltBPGPxGAWROx6s=
