@@ -278,7 +278,6 @@ func (a *DomainAdapter) Delete(ctx context.Context, deleteOp *directbase.DeleteO
 		}
 		return false, fmt.Errorf("deleting Domain %s: %w", a.id, err)
 	}
-	log.V(2).Info("successfully deleted Domain", "name", a.id)
 	err = op.Wait(ctx)
 	if err != nil {
 		if direct.IsNotFound(err) || strings.Contains(err.Error(), "missing \"value\" field") {
@@ -286,5 +285,6 @@ func (a *DomainAdapter) Delete(ctx context.Context, deleteOp *directbase.DeleteO
 		}
 		return false, fmt.Errorf("waiting delete Domain %s: %w", a.id, err)
 	}
+	log.V(2).Info("successfully deleted Domain", "name", a.id)
 	return true, nil
 }
