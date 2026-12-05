@@ -27,6 +27,9 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "${HERE}/../lib.sh"
 
 DEFAULT_FIXTURE="${MV_REPO_ROOT}/pkg/test/resourcefixture/testdata/basic/contactcenterinsights/v1alpha1/ccinsightsqaquestion/ccinsightsqaquestion-maximal"
+if [[ ! -d "${DEFAULT_FIXTURE}" ]]; then
+  DEFAULT_FIXTURE="${HERE}/fixtures/qaquestion"
+fi
 FIXTURE_DIR="${FIXTURE_DIR:-${DEFAULT_FIXTURE}}"
 if [[ "${FIXTURE_DIR}" != /* ]]; then
   RECORDED_FIXTURE_DIR="${FIXTURE_DIR}"
