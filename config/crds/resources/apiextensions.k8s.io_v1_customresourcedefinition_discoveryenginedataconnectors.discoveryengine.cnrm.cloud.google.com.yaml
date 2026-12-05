@@ -82,7 +82,7 @@ spec:
                   jsonActionParams:
                     description: Optional. Action parameters in json string format.
                     type: string
-                  serviceName:
+                  serviceRef:
                     description: |-
                       Optional. The Service Directory resource name
                        (projects/*/locations/*/namespaces/*/services/*)
@@ -91,7 +91,32 @@ spec:
                        [DataConnector.params][google.cloud.discoveryengine.v1.DataConnector.params].
 
                        Required when VPC Service Controls are enabled.
-                    type: string
+                    oneOf:
+                    - not:
+                        required:
+                        - external
+                      required:
+                      - name
+                    - not:
+                        anyOf:
+                        - required:
+                          - name
+                        - required:
+                          - namespace
+                      required:
+                      - external
+                    properties:
+                      external:
+                        description: A reference to an externally managed ServiceDirectoryService
+                          resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/namespaces/{{namespaceID}}/services/{{serviceID}}".
+                        type: string
+                      name:
+                        description: The name of a ServiceDirectoryService resource.
+                        type: string
+                      namespace:
+                        description: The namespace of a ServiceDirectoryService resource.
+                        type: string
+                    type: object
                   useStaticSecrets:
                     description: Optional. Whether to use static secrets for the connector.
                       If true, the secrets provided in the action_params will be ignored.
@@ -127,10 +152,35 @@ spec:
                         - enrollState
                         type: object
                       type: array
-                    alertPolicyName:
+                    alertPolicyRef:
                       description: Immutable. The fully qualified resource name of
                         the AlertPolicy.
-                      type: string
+                      oneOf:
+                      - not:
+                          required:
+                          - external
+                        required:
+                        - name
+                      - not:
+                          anyOf:
+                          - required:
+                            - name
+                          - required:
+                            - namespace
+                        required:
+                        - external
+                      properties:
+                        external:
+                          description: A reference to an externally managed MonitoringAlertPolicy
+                            resource. Should be in the format "projects/{{projectID}}/alertPolicies/{{alertPolicyID}}".
+                          type: string
+                        name:
+                          description: The name of a MonitoringAlertPolicy resource.
+                          type: string
+                        namespace:
+                          description: The namespace of a MonitoringAlertPolicy resource.
+                          type: string
+                      type: object
                   type: object
                 type: array
               autoRunDisabled:
@@ -413,14 +463,36 @@ spec:
                         jsonSchema:
                           description: The JSON representation of the schema.
                           type: string
-                        name:
-                          description: |-
-                            Immutable. The full resource name of the schema, in the format of
-                             `projects/{project}/locations/{location}/collections/{collection}/dataStores/{data_store}/schemas/{schema}`.
-
-                             This field must be a UTF-8 encoded string with a length limit of 1024
-                             characters.
-                          type: string
+                        schemaRef:
+                          description: Immutable. The full resource name of the schema,
+                            in the format of `projects/{project}/locations/{location}/collections/{collection}/dataStores/{data_store}/schemas/{schema}`.
+                          oneOf:
+                          - not:
+                              required:
+                              - external
+                            required:
+                            - name
+                          - not:
+                              anyOf:
+                              - required:
+                                - name
+                              - required:
+                                - namespace
+                            required:
+                            - external
+                          properties:
+                            external:
+                              description: A reference to an externally managed DiscoveryEngineSchema
+                                resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/dataStores/{{datastoreID}}/schemas/{{schemaID}}"
+                              type: string
+                            name:
+                              description: The name of a DiscoveryEngineSchema resource.
+                              type: string
+                            namespace:
+                              description: The namespace of a DiscoveryEngineSchema
+                                resource.
+                              type: string
+                          type: object
                         structSchema:
                           description: The structured representation of the schema.
                           x-kubernetes-preserve-unknown-fields: true
@@ -546,7 +618,7 @@ spec:
               jsonParams:
                 description: Required data connector parameters in json string format.
                 type: string
-              kmsKeyName:
+              kmsKeyRef:
                 description: |-
                   Input only. The KMS key to be used to protect the DataStores managed by
                    this connector.
@@ -556,10 +628,32 @@ spec:
 
                    If this field is set and processed successfully, the DataStores created by
                    this connector will be protected by the KMS key.
-                type: string
-              location:
-                description: The location of this resource.
-                type: string
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: A reference to an externally managed KMSCryptoKey
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/keyRings/{{keyring}}/cryptoKeys/{{cryptokey}}".
+                    type: string
+                  name:
+                    description: The name of a KMSCryptoKey resource.
+                    type: string
+                  namespace:
+                    description: The namespace of a KMSCryptoKey resource.
+                    type: string
+                type: object
               metadata:
                 description: Optional. User-facing metadata for the connector. Populated
                   from the connector's generated metadata / registry `ConnectorSource`.
@@ -656,8 +750,9 @@ spec:
                 description: Required data connector parameters in structured json
                   format.
                 x-kubernetes-preserve-unknown-fields: true
-              projectRef:
-                description: The project that this resource belongs to.
+              parentRef:
+                description: The DiscoveryEngineCollection this DiscoveryEngineDataConnector
+                  is created under.
                 oneOf:
                 - not:
                     required:
@@ -674,27 +769,51 @@ spec:
                   - external
                 properties:
                   external:
-                    description: The `projectID` field of a project, when not managed
-                      by Config Connector.
-                    type: string
-                  kind:
-                    description: The kind of the Project resource; optional but must
-                      be `Project` if provided.
+                    description: A reference to an externally managed DiscoveryEngineCollection
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/collections/{{collectionID}}".
                     type: string
                   name:
-                    description: The `name` field of a `Project` resource.
+                    description: The name of a DiscoveryEngineCollection resource.
                     type: string
                   namespace:
-                    description: The `namespace` field of a `Project` resource.
+                    description: The namespace of a DiscoveryEngineCollection resource.
                     type: string
                 type: object
+                x-kubernetes-validations:
+                - message: parentRef is immutable
+                  rule: self == oldSelf
               realtimeSyncConfig:
                 description: Optional. The configuration for realtime sync.
                 properties:
-                  realtimeSyncSecret:
+                  realtimeSyncSecretRef:
                     description: Optional. The ID of the Secret Manager secret used
                       for webhook secret.
-                    type: string
+                    oneOf:
+                    - not:
+                        required:
+                        - external
+                      required:
+                      - name
+                    - not:
+                        anyOf:
+                        - required:
+                          - name
+                        - required:
+                          - namespace
+                      required:
+                      - external
+                    properties:
+                      external:
+                        description: ' If provided must be in the format `projects/*/secrets/*`.'
+                        type: string
+                      name:
+                        description: The `name` field of a `SecretManagerSecret` resource.
+                        type: string
+                      namespace:
+                        description: The `metadata.namespace` field of a `SecretManagerSecret`
+                          resource.
+                        type: string
+                    type: object
                   streamingError:
                     description: Optional. Streaming error details.
                     properties:
@@ -738,10 +857,6 @@ spec:
                 items:
                   type: string
                 type: array
-              resourceID:
-                description: The DiscoveryEngineDataConnector name. If not given,
-                  the metadata.name will be used.
-                type: string
               staticIPEnabled:
                 description: Optional. Whether customer has enabled static IP addresses
                   for this connector.
@@ -770,8 +885,7 @@ spec:
                 type: string
             required:
             - dataSource
-            - location
-            - projectRef
+            - parentRef
             - refreshInterval
             type: object
           status:

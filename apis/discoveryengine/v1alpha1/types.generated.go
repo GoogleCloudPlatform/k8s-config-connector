@@ -27,74 +27,8 @@
 package v1alpha1
 
 import (
-	common "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common"
 	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 )
-
-// +kcc:proto=google.cloud.discoveryengine.v1.ActionConfig
-type ActionConfig struct {
-	// Optional. Action parameters in structured json format.
-	// +kcc:proto:field=google.cloud.discoveryengine.v1.ActionConfig.action_params
-	ActionParams apiextensionsv1.JSON `json:"actionParams,omitempty"`
-
-	// Optional. Action parameters in json string format.
-	// +kcc:proto:field=google.cloud.discoveryengine.v1.ActionConfig.json_action_params
-	JsonActionParams *string `json:"jsonActionParams,omitempty"`
-
-	// Optional. The Service Directory resource name
-	//  (projects/*/locations/*/namespaces/*/services/*)
-	//  representing a VPC network endpoint used to connect to the data source's
-	//  `instance_uri`, defined in
-	//  [DataConnector.params][google.cloud.discoveryengine.v1.DataConnector.params].
-	//
-	//  Required when VPC Service Controls are enabled.
-	// +kcc:proto:field=google.cloud.discoveryengine.v1.ActionConfig.service_name
-	ServiceName *string `json:"serviceName,omitempty"`
-
-	// Optional. Whether to use static secrets for the connector. If true, the
-	//  secrets provided in the action_params will be ignored.
-	// +kcc:proto:field=google.cloud.discoveryengine.v1.ActionConfig.use_static_secrets
-	UseStaticSecrets *bool `json:"useStaticSecrets,omitempty"`
-
-	// Optional. Whether to create a BAP connection for the connector.
-	// +kcc:proto:field=google.cloud.discoveryengine.v1.ActionConfig.create_bap_connection
-	CreateBapConnection *bool `json:"createBapConnection,omitempty"`
-
-	// Optional. Mapping from operation name to the list of scopes. Only be
-	//  populated if there are user specified scopes.
-	// +kcc:proto:field=google.cloud.discoveryengine.v1.ActionConfig.user_defined_scopes_mapping
-	UserDefinedScopesMapping map[string]ActionConfig_ScopeList `json:"userDefinedScopesMapping,omitempty"`
-}
-
-// +kcc:proto=google.cloud.discoveryengine.v1.ActionConfig.ScopeList
-type ActionConfig_ScopeList struct {
-	// Optional. The list of scopes.
-	// +kcc:proto:field=google.cloud.discoveryengine.v1.ActionConfig.ScopeList.scopes
-	Scopes []string `json:"scopes,omitempty"`
-}
-
-// +kcc:proto=google.cloud.discoveryengine.v1.AlertPolicyConfig
-type AlertPolicyConfig struct {
-	// Immutable. The fully qualified resource name of the AlertPolicy.
-	// +kcc:proto:field=google.cloud.discoveryengine.v1.AlertPolicyConfig.alert_policy_name
-	AlertPolicyName *string `json:"alertPolicyName,omitempty"`
-
-	// Optional. The enrollment states of each alert.
-	// +kcc:proto:field=google.cloud.discoveryengine.v1.AlertPolicyConfig.alert_enrollments
-	AlertEnrollments []AlertPolicyConfig_AlertEnrollment `json:"alertEnrollments,omitempty"`
-}
-
-// +kcc:proto=google.cloud.discoveryengine.v1.AlertPolicyConfig.AlertEnrollment
-type AlertPolicyConfig_AlertEnrollment struct {
-	// Immutable. The id of an alert.
-	// +kcc:proto:field=google.cloud.discoveryengine.v1.AlertPolicyConfig.AlertEnrollment.alert_id
-	AlertID *string `json:"alertID,omitempty"`
-
-	// Required. The enrollment status of a customer.
-	// +kcc:proto:field=google.cloud.discoveryengine.v1.AlertPolicyConfig.AlertEnrollment.enroll_state
-	// +required
-	EnrollState *string `json:"enrollState,omitempty"`
-}
 
 // +kcc:proto=google.cloud.discoveryengine.v1.Assistant.CustomerPolicy
 type Assistant_CustomerPolicy struct {
@@ -301,33 +235,6 @@ type DataConnector_FederatedConfig struct {
 	AdditionalParams apiextensionsv1.JSON `json:"additionalParams,omitempty"`
 }
 
-// +kcc:proto=google.cloud.discoveryengine.v1.DataConnector.RealtimeSyncConfig
-type DataConnector_RealtimeSyncConfig struct {
-	// Optional. Webhook url for the connector to specify additional params for
-	//  realtime sync.
-	// +kcc:proto:field=google.cloud.discoveryengine.v1.DataConnector.RealtimeSyncConfig.webhook_uri
-	WebhookURI *string `json:"webhookURI,omitempty"`
-
-	// Optional. The ID of the Secret Manager secret used for webhook secret.
-	// +kcc:proto:field=google.cloud.discoveryengine.v1.DataConnector.RealtimeSyncConfig.realtime_sync_secret
-	RealtimeSyncSecret *string `json:"realtimeSyncSecret,omitempty"`
-
-	// Optional. Streaming error details.
-	// +kcc:proto:field=google.cloud.discoveryengine.v1.DataConnector.RealtimeSyncConfig.streaming_error
-	StreamingError *DataConnector_RealtimeSyncConfig_StreamingError `json:"streamingError,omitempty"`
-}
-
-// +kcc:proto=google.cloud.discoveryengine.v1.DataConnector.RealtimeSyncConfig.StreamingError
-type DataConnector_RealtimeSyncConfig_StreamingError struct {
-	// Optional. Streaming error.
-	// +kcc:proto:field=google.cloud.discoveryengine.v1.DataConnector.RealtimeSyncConfig.StreamingError.streaming_error_reason
-	StreamingErrorReason *string `json:"streamingErrorReason,omitempty"`
-
-	// Optional. Error details.
-	// +kcc:proto:field=google.cloud.discoveryengine.v1.DataConnector.RealtimeSyncConfig.StreamingError.error
-	Error *common.Status `json:"error,omitempty"`
-}
-
 // +kcc:proto=google.cloud.discoveryengine.v1.DataConnector.SourceEntity
 type DataConnector_SourceEntity struct {
 	// The parameters for the entity to facilitate data ingestion in
@@ -510,25 +417,6 @@ type IdpConfig_ExternalIdpConfig struct {
 	//  Example: "locations/global/workforcePools/pool_id"
 	// +kcc:proto:field=google.cloud.discoveryengine.v1.IdpConfig.ExternalIdpConfig.workforce_pool_name
 	WorkforcePoolName *string `json:"workforcePoolName,omitempty"`
-}
-
-// +kcc:proto=google.cloud.discoveryengine.v1.Schema
-type Schema struct {
-	// The structured representation of the schema.
-	// +kcc:proto:field=google.cloud.discoveryengine.v1.Schema.struct_schema
-	StructSchema apiextensionsv1.JSON `json:"structSchema,omitempty"`
-
-	// The JSON representation of the schema.
-	// +kcc:proto:field=google.cloud.discoveryengine.v1.Schema.json_schema
-	JsonSchema *string `json:"jsonSchema,omitempty"`
-
-	// Immutable. The full resource name of the schema, in the format of
-	//  `projects/{project}/locations/{location}/collections/{collection}/dataStores/{data_store}/schemas/{schema}`.
-	//
-	//  This field must be a UTF-8 encoded string with a length limit of 1024
-	//  characters.
-	// +kcc:proto:field=google.cloud.discoveryengine.v1.Schema.name
-	Name *string `json:"name,omitempty"`
 }
 
 // +kcc:proto=google.cloud.discoveryengine.v1.Tenant

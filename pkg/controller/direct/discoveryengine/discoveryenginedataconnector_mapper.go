@@ -17,6 +17,9 @@ package discoveryengine
 import (
 	pb "cloud.google.com/go/discoveryengine/apiv1/discoveryenginepb"
 	krmdiscoveryenginev1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/discoveryengine/v1alpha1"
+	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
+	monitoringv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/monitoring/v1beta1"
+	servicedirectoryv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/servicedirectory/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 )
 
@@ -32,7 +35,9 @@ func ActionConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdiscoveryen
 		out.ActionConfigParams = oneof
 	}
 	// MISSING: IsActionConfigured
-	out.ServiceName = direct.ValueOf(in.ServiceName)
+	if in.ServiceRef != nil {
+		out.ServiceName = in.ServiceRef.External
+	}
 	out.UseStaticSecrets = direct.ValueOf(in.UseStaticSecrets)
 	out.CreateBapConnection = direct.ValueOf(in.CreateBapConnection)
 	if in.UserDefinedScopesMapping != nil {
@@ -41,6 +46,54 @@ func ActionConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdiscoveryen
 			out.UserDefinedScopesMapping[k] = ActionConfig_ScopeList_v1alpha1_ToProto(mapCtx, &v)
 		}
 	}
+	return out
+}
+
+func ActionConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ActionConfig) *krmdiscoveryenginev1alpha1.ActionConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krmdiscoveryenginev1alpha1.ActionConfig{}
+	if v := direct.Struct_FromProto(mapCtx, in.GetActionParams()); v != nil {
+		out.ActionParams = *v
+	}
+	out.JsonActionParams = direct.LazyPtr(in.GetJsonActionParams())
+	// MISSING: IsActionConfigured
+	if in.GetServiceName() != "" {
+		out.ServiceRef = &servicedirectoryv1beta1.ServiceDirectoryServiceRef{External: in.GetServiceName()}
+	}
+	out.UseStaticSecrets = direct.LazyPtr(in.GetUseStaticSecrets())
+	out.CreateBapConnection = direct.LazyPtr(in.GetCreateBapConnection())
+	if in.UserDefinedScopesMapping != nil {
+		out.UserDefinedScopesMapping = make(map[string]krmdiscoveryenginev1alpha1.ActionConfig_ScopeList, len(in.UserDefinedScopesMapping))
+		for k, v := range in.UserDefinedScopesMapping {
+			out.UserDefinedScopesMapping[k] = *ActionConfig_ScopeList_v1alpha1_FromProto(mapCtx, v)
+		}
+	}
+	return out
+}
+
+func AlertPolicyConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdiscoveryenginev1alpha1.AlertPolicyConfig) *pb.AlertPolicyConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.AlertPolicyConfig{}
+	if in.AlertPolicyRef != nil {
+		out.AlertPolicyName = in.AlertPolicyRef.External
+	}
+	out.AlertEnrollments = direct.Slice_ToProto(mapCtx, in.AlertEnrollments, AlertPolicyConfig_AlertEnrollment_v1alpha1_ToProto)
+	return out
+}
+
+func AlertPolicyConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AlertPolicyConfig) *krmdiscoveryenginev1alpha1.AlertPolicyConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krmdiscoveryenginev1alpha1.AlertPolicyConfig{}
+	if in.GetAlertPolicyName() != "" {
+		out.AlertPolicyRef = &monitoringv1beta1.MonitoringAlertPolicyRef{External: in.GetAlertPolicyName()}
+	}
+	out.AlertEnrollments = direct.Slice_FromProto(mapCtx, in.AlertEnrollments, AlertPolicyConfig_AlertEnrollment_v1alpha1_FromProto)
 	return out
 }
 
@@ -210,7 +263,9 @@ func DiscoveryEngineDataConnectorSpec_v1alpha1_ToProto(mapCtx *direct.MapContext
 	out.NextSyncTime = DateTime_v1alpha1_ToProto(mapCtx, in.NextSyncTime)
 	out.Entities = direct.Slice_ToProto(mapCtx, in.Entities, DataConnector_SourceEntity_v1alpha1_ToProto)
 	out.SyncMode = direct.Enum_ToProto[pb.DataConnector_SyncMode](mapCtx, in.SyncMode)
-	out.KmsKeyName = direct.ValueOf(in.KMSKeyName)
+	if in.KMSKeyRef != nil {
+		out.KmsKeyName = in.KMSKeyRef.External
+	}
 	out.DestinationConfigs = direct.Slice_ToProto(mapCtx, in.DestinationConfigs, DestinationConfig_v1alpha1_ToProto)
 	out.ActionConfig = ActionConfig_v1alpha1_ToProto(mapCtx, in.ActionConfig)
 	out.EndUserConfig = DataConnector_EndUserConfig_v1alpha1_ToProto(mapCtx, in.EndUserConfig)
@@ -223,11 +278,60 @@ func DiscoveryEngineDataConnectorSpec_v1alpha1_ToProto(mapCtx *direct.MapContext
 	out.RealtimeSyncConfig = DataConnector_RealtimeSyncConfig_v1alpha1_ToProto(mapCtx, in.RealtimeSyncConfig)
 	out.AclEnabled = direct.ValueOf(in.AclEnabled)
 	out.CreateEuaSaas = direct.ValueOf(in.CreateEuaSaas)
+	out.AutoRunDisabled = direct.ValueOf(in.AutoRunDisabled)
+	out.IncrementalSyncDisabled = direct.ValueOf(in.IncrementalSyncDisabled)
+	out.IncrementalRefreshInterval = direct.StringDuration_ToProto(mapCtx, in.IncrementalRefreshInterval)
+	out.HybridIngestionDisabled = direct.ValueOf(in.HybridIngestionDisabled)
+	out.DataProtectionPolicy = DataProtectionPolicy_v1alpha1_ToProto(mapCtx, in.DataProtectionPolicy)
 	// MISSING: EgressFqdns
 	out.CliConfig = CliConfig_v1alpha1_ToProto(mapCtx, in.CliConfig)
 	out.ConnectorSourceId = direct.ValueOf(in.ConnectorSourceID)
 	out.Tag = direct.ValueOf(in.Tag)
 	out.Metadata = DataConnector_ConnectorMetadata_v1alpha1_ToProto(mapCtx, in.Metadata)
+	return out
+}
+
+func DiscoveryEngineDataConnectorSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DataConnector) *krmdiscoveryenginev1alpha1.DiscoveryEngineDataConnectorSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmdiscoveryenginev1alpha1.DiscoveryEngineDataConnectorSpec{}
+	if v := direct.Struct_FromProto(mapCtx, in.GetParams()); v != nil {
+		out.Params = *v
+	}
+	out.JsonParams = direct.LazyPtr(in.GetJsonParams())
+	// MISSING: Name
+	out.DataSource = direct.LazyPtr(in.GetDataSource())
+	out.RemoveParamKeys = in.RemoveParamKeys
+	out.RefreshInterval = direct.StringDuration_FromProto(mapCtx, in.GetRefreshInterval())
+	out.NextSyncTime = DateTime_v1alpha1_FromProto(mapCtx, in.GetNextSyncTime())
+	out.Entities = direct.Slice_FromProto(mapCtx, in.Entities, DataConnector_SourceEntity_v1alpha1_FromProto)
+	out.SyncMode = direct.Enum_FromProto(mapCtx, in.GetSyncMode())
+	if in.GetKmsKeyName() != "" {
+		out.KMSKeyRef = &kmsv1beta1.KMSCryptoKeyRef{External: in.GetKmsKeyName()}
+	}
+	out.DestinationConfigs = direct.Slice_FromProto(mapCtx, in.DestinationConfigs, DestinationConfig_v1alpha1_FromProto)
+	out.ActionConfig = ActionConfig_v1alpha1_FromProto(mapCtx, in.GetActionConfig())
+	out.EndUserConfig = DataConnector_EndUserConfig_v1alpha1_FromProto(mapCtx, in.GetEndUserConfig())
+	out.FederatedConfig = DataConnector_FederatedConfig_v1alpha1_FromProto(mapCtx, in.GetFederatedConfig())
+	out.ConnectorModes = direct.EnumSlice_FromProto(mapCtx, in.ConnectorModes)
+	out.StaticIPEnabled = direct.LazyPtr(in.GetStaticIpEnabled())
+	out.IdentityScheduleConfig = IdentityScheduleConfig_v1alpha1_FromProto(mapCtx, in.GetIdentityScheduleConfig())
+	out.BapConfig = BapConfig_v1alpha1_FromProto(mapCtx, in.GetBapConfig())
+	out.AlertPolicyConfigs = direct.Slice_FromProto(mapCtx, in.AlertPolicyConfigs, AlertPolicyConfig_v1alpha1_FromProto)
+	out.RealtimeSyncConfig = DataConnector_RealtimeSyncConfig_v1alpha1_FromProto(mapCtx, in.GetRealtimeSyncConfig())
+	out.AclEnabled = direct.LazyPtr(in.GetAclEnabled())
+	out.CreateEuaSaas = direct.LazyPtr(in.GetCreateEuaSaas())
+	out.AutoRunDisabled = direct.LazyPtr(in.GetAutoRunDisabled())
+	out.IncrementalSyncDisabled = direct.LazyPtr(in.GetIncrementalSyncDisabled())
+	out.IncrementalRefreshInterval = direct.StringDuration_FromProto(mapCtx, in.GetIncrementalRefreshInterval())
+	out.HybridIngestionDisabled = direct.LazyPtr(in.GetHybridIngestionDisabled())
+	out.DataProtectionPolicy = DataProtectionPolicy_v1alpha1_FromProto(mapCtx, in.GetDataProtectionPolicy())
+	// MISSING: EgressFqdns
+	out.CliConfig = CliConfig_v1alpha1_FromProto(mapCtx, in.GetCliConfig())
+	out.ConnectorSourceID = direct.LazyPtr(in.GetConnectorSourceId())
+	out.Tag = direct.LazyPtr(in.GetTag())
+	out.Metadata = DataConnector_ConnectorMetadata_v1alpha1_FromProto(mapCtx, in.GetMetadata())
 	return out
 }
 
@@ -242,7 +346,24 @@ func Schema_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdiscoveryenginev1
 	if oneof := Schema_JsonSchema_ToProto(mapCtx, in.JsonSchema); oneof != nil {
 		out.Schema = oneof
 	}
-	out.Name = direct.ValueOf(in.Name)
+	if in.SchemaRef != nil {
+		out.Name = in.SchemaRef.External
+	}
+	return out
+}
+
+func Schema_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Schema) *krmdiscoveryenginev1alpha1.Schema {
+	if in == nil {
+		return nil
+	}
+	out := &krmdiscoveryenginev1alpha1.Schema{}
+	if v := direct.Struct_FromProto(mapCtx, in.GetStructSchema()); v != nil {
+		out.StructSchema = *v
+	}
+	out.JsonSchema = direct.LazyPtr(in.GetJsonSchema())
+	if in.GetName() != "" {
+		out.SchemaRef = &krmdiscoveryenginev1alpha1.DiscoveryEngineSchemaRef{External: in.GetName()}
+	}
 	return out
 }
 

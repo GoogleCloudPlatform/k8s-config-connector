@@ -5183,12 +5183,12 @@
 [missing_field] crd=discoveryenginedataconnectors.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.actionConfig.actionParams" is not set in unstructured objects
 [missing_field] crd=discoveryenginedataconnectors.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.actionConfig.createBapConnection" is not set in unstructured objects
 [missing_field] crd=discoveryenginedataconnectors.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.actionConfig.jsonActionParams" is not set in unstructured objects
-[missing_field] crd=discoveryenginedataconnectors.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.actionConfig.serviceName" is not set in unstructured objects
+[missing_field] crd=discoveryenginedataconnectors.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.actionConfig.serviceRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=discoveryenginedataconnectors.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.actionConfig.useStaticSecrets" is not set in unstructured objects
 [missing_field] crd=discoveryenginedataconnectors.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.actionConfig.userDefinedScopesMapping" is not set in unstructured objects
 [missing_field] crd=discoveryenginedataconnectors.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.alertPolicyConfigs[].alertEnrollments[].alertID" is not set in unstructured objects
 [missing_field] crd=discoveryenginedataconnectors.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.alertPolicyConfigs[].alertEnrollments[].enrollState" is not set in unstructured objects
-[missing_field] crd=discoveryenginedataconnectors.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.alertPolicyConfigs[].alertPolicyName" is not set in unstructured objects
+[missing_field] crd=discoveryenginedataconnectors.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.alertPolicyConfigs[].alertPolicyRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=discoveryenginedataconnectors.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.autoRunDisabled" is not set in unstructured objects
 [missing_field] crd=discoveryenginedataconnectors.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.bapConfig.enabledActions[]" is not set in unstructured objects
 [missing_field] crd=discoveryenginedataconnectors.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.bapConfig.supportedConnectorModes[]" is not set in unstructured objects
@@ -5219,7 +5219,7 @@
 [missing_field] crd=discoveryenginedataconnectors.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.entities[].keyPropertyMappings" is not set in unstructured objects
 [missing_field] crd=discoveryenginedataconnectors.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.entities[].params" is not set in unstructured objects
 [missing_field] crd=discoveryenginedataconnectors.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.entities[].startingSchema.jsonSchema" is not set in unstructured objects
-[missing_field] crd=discoveryenginedataconnectors.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.entities[].startingSchema.name" is not set in unstructured objects
+[missing_field] crd=discoveryenginedataconnectors.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.entities[].startingSchema.schemaRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=discoveryenginedataconnectors.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.entities[].startingSchema.structSchema" is not set in unstructured objects
 [missing_field] crd=discoveryenginedataconnectors.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.federatedConfig.additionalParams" is not set in unstructured objects
 [missing_field] crd=discoveryenginedataconnectors.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.federatedConfig.authParams" is not set in unstructured objects
@@ -5239,8 +5239,7 @@
 [missing_field] crd=discoveryenginedataconnectors.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.incrementalRefreshInterval" is not set in unstructured objects
 [missing_field] crd=discoveryenginedataconnectors.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.incrementalSyncDisabled" is not set in unstructured objects
 [missing_field] crd=discoveryenginedataconnectors.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.jsonParams" is not set in unstructured objects
-[missing_field] crd=discoveryenginedataconnectors.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.kmsKeyName" is not set in unstructured objects
-[missing_field] crd=discoveryenginedataconnectors.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
+[missing_field] crd=discoveryenginedataconnectors.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.kmsKeyRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=discoveryenginedataconnectors.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.metadata.author" is not set in unstructured objects
 [missing_field] crd=discoveryenginedataconnectors.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.metadata.description" is not set in unstructured objects
 [missing_field] crd=discoveryenginedataconnectors.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.metadata.note" is not set in unstructured objects
@@ -5257,8 +5256,8 @@
 [missing_field] crd=discoveryenginedataconnectors.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.nextSyncTime.utcOffset" is not set in unstructured objects
 [missing_field] crd=discoveryenginedataconnectors.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.nextSyncTime.year" is not set in unstructured objects
 [missing_field] crd=discoveryenginedataconnectors.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.params" is not set in unstructured objects
-[missing_field] crd=discoveryenginedataconnectors.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=discoveryenginedataconnectors.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.realtimeSyncConfig.realtimeSyncSecret" is not set in unstructured objects
+[missing_field] crd=discoveryenginedataconnectors.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.parentRef" is not set; neither 'external' nor 'name' are set
+[missing_field] crd=discoveryenginedataconnectors.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.realtimeSyncConfig.realtimeSyncSecretRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=discoveryenginedataconnectors.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.realtimeSyncConfig.streamingError.error.code" is not set in unstructured objects
 [missing_field] crd=discoveryenginedataconnectors.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.realtimeSyncConfig.streamingError.error.message" is not set in unstructured objects
 [missing_field] crd=discoveryenginedataconnectors.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.realtimeSyncConfig.streamingError.streamingErrorReason" is not set in unstructured objects

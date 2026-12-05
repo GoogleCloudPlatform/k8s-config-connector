@@ -21,7 +21,10 @@ package v1alpha1
 
 import (
 	common "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common"
+	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
+	monitoringv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/monitoring/v1beta1"
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	servicedirectoryv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/servicedirectory/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -33,18 +36,11 @@ var DiscoveryEngineDataConnectorGVK = GroupVersion.WithKind("DiscoveryEngineData
 // +kcc:spec:proto=google.cloud.discoveryengine.v1.DataConnector
 // +kcc:required-from-proto
 type DiscoveryEngineDataConnectorSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
+	// The DiscoveryEngineCollection this DiscoveryEngineDataConnector is created under.
+	// +required
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="parentRef is immutable"
+	ParentRef *DiscoveryEngineCollectionRef `json:"parentRef"`
 
-	// The location of this resource.
-	Location *string `json:"location"`
-
-	// A reference to the projects/{project}/locations/{location}/collections/{collection} this resource belongs to.
-	// +kcc:guess
-	// CollectionRef *DiscoveryEngineCollectionRef `json:"collectionRef,omitempty"`
-
-	// The DiscoveryEngineDataConnector name. If not given, the metadata.name will be used.
-	ResourceID *string `json:"resourceID,omitempty"`
 	// Required data connector parameters in structured json format.
 	// +kcc:proto:field=google.cloud.discoveryengine.v1.DataConnector.params
 	Params apiextensionsv1.JSON `json:"params,omitempty"`
@@ -105,7 +101,7 @@ type DiscoveryEngineDataConnectorSpec struct {
 	//  If this field is set and processed successfully, the DataStores created by
 	//  this connector will be protected by the KMS key.
 	// +kcc:proto:field=google.cloud.discoveryengine.v1.DataConnector.kms_key_name
-	KMSKeyName *string `json:"kmsKeyName,omitempty"`
+	KMSKeyRef *kmsv1beta1.KMSCryptoKeyRef `json:"kmsKeyRef,omitempty"`
 
 	// Optional. Any target destinations used to connect to third-party services.
 	// +kcc:proto:field=google.cloud.discoveryengine.v1.DataConnector.destination_configs
@@ -381,4 +377,112 @@ type DiscoveryEngineDataConnectorList struct {
 
 func init() {
 	SchemeBuilder.Register(&DiscoveryEngineDataConnector{}, &DiscoveryEngineDataConnectorList{})
+}
+
+// +kcc:proto=google.cloud.discoveryengine.v1.ActionConfig
+type ActionConfig struct {
+	// Optional. Action parameters in structured json format.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.ActionConfig.action_params
+	ActionParams apiextensionsv1.JSON `json:"actionParams,omitempty"`
+
+	// Optional. Action parameters in json string format.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.ActionConfig.json_action_params
+	JsonActionParams *string `json:"jsonActionParams,omitempty"`
+
+	// Optional. The Service Directory resource name
+	//  (projects/*/locations/*/namespaces/*/services/*)
+	//  representing a VPC network endpoint used to connect to the data source's
+	//  `instance_uri`, defined in
+	//  [DataConnector.params][google.cloud.discoveryengine.v1.DataConnector.params].
+	//
+	//  Required when VPC Service Controls are enabled.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.ActionConfig.service_name
+	ServiceRef *servicedirectoryv1beta1.ServiceDirectoryServiceRef `json:"serviceRef,omitempty"`
+
+	// Optional. Whether to use static secrets for the connector. If true, the
+	//  secrets provided in the action_params will be ignored.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.ActionConfig.use_static_secrets
+	UseStaticSecrets *bool `json:"useStaticSecrets,omitempty"`
+
+	// Optional. Whether to create a BAP connection for the connector.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.ActionConfig.create_bap_connection
+	CreateBapConnection *bool `json:"createBapConnection,omitempty"`
+
+	// Optional. Mapping from operation name to the list of scopes. Only be
+	//  populated if there are user specified scopes.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.ActionConfig.user_defined_scopes_mapping
+	UserDefinedScopesMapping map[string]ActionConfig_ScopeList `json:"userDefinedScopesMapping,omitempty"`
+}
+
+// +kcc:proto=google.cloud.discoveryengine.v1.ActionConfig.ScopeList
+type ActionConfig_ScopeList struct {
+	// Optional. The list of scopes.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.ActionConfig.ScopeList.scopes
+	Scopes []string `json:"scopes,omitempty"`
+}
+
+// +kcc:proto=google.cloud.discoveryengine.v1.AlertPolicyConfig
+type AlertPolicyConfig struct {
+	// Immutable. The fully qualified resource name of the AlertPolicy.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.AlertPolicyConfig.alert_policy_name
+	AlertPolicyRef *monitoringv1beta1.MonitoringAlertPolicyRef `json:"alertPolicyRef,omitempty"`
+
+	// Optional. The enrollment states of each alert.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.AlertPolicyConfig.alert_enrollments
+	AlertEnrollments []AlertPolicyConfig_AlertEnrollment `json:"alertEnrollments,omitempty"`
+}
+
+// +kcc:proto=google.cloud.discoveryengine.v1.AlertPolicyConfig.AlertEnrollment
+type AlertPolicyConfig_AlertEnrollment struct {
+	// Immutable. The id of an alert.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.AlertPolicyConfig.AlertEnrollment.alert_id
+	AlertID *string `json:"alertID,omitempty"`
+
+	// Required. The enrollment status of a customer.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.AlertPolicyConfig.AlertEnrollment.enroll_state
+	// +required
+	EnrollState *string `json:"enrollState,omitempty"`
+}
+
+// +kcc:proto=google.cloud.discoveryengine.v1.DataConnector.RealtimeSyncConfig
+type DataConnector_RealtimeSyncConfig struct {
+	// Optional. Webhook url for the connector to specify additional params for
+	//  realtime sync.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.DataConnector.RealtimeSyncConfig.webhook_uri
+	WebhookURI *string `json:"webhookURI,omitempty"`
+
+	// Optional. The ID of the Secret Manager secret used for webhook secret.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.DataConnector.RealtimeSyncConfig.realtime_sync_secret
+	RealtimeSyncSecretRef *refsv1beta1.SecretManagerSecretRef `json:"realtimeSyncSecretRef,omitempty"`
+
+	// Optional. Streaming error details.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.DataConnector.RealtimeSyncConfig.streaming_error
+	StreamingError *DataConnector_RealtimeSyncConfig_StreamingError `json:"streamingError,omitempty"`
+}
+
+// +kcc:proto=google.cloud.discoveryengine.v1.DataConnector.RealtimeSyncConfig.StreamingError
+type DataConnector_RealtimeSyncConfig_StreamingError struct {
+	// Optional. Streaming error.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.DataConnector.RealtimeSyncConfig.StreamingError.streaming_error_reason
+	StreamingErrorReason *string `json:"streamingErrorReason,omitempty"`
+
+	// Optional. Error details.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.DataConnector.RealtimeSyncConfig.StreamingError.error
+	Error *common.Status `json:"error,omitempty"`
+}
+
+// +kcc:proto=google.cloud.discoveryengine.v1.Schema
+type Schema struct {
+	// The structured representation of the schema.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.Schema.struct_schema
+	StructSchema apiextensionsv1.JSON `json:"structSchema,omitempty"`
+
+	// The JSON representation of the schema.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.Schema.json_schema
+	JsonSchema *string `json:"jsonSchema,omitempty"`
+
+	// Immutable. The full resource name of the schema, in the format of
+	//  `projects/{project}/locations/{location}/collections/{collection}/dataStores/{data_store}/schemas/{schema}`.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.Schema.name
+	SchemaRef *DiscoveryEngineSchemaRef `json:"schemaRef,omitempty"`
 }
