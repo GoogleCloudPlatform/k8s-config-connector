@@ -1141,6 +1141,7 @@ func RunInstanceObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *
 	out.SatisfiesPzs = direct.LazyPtr(in.GetSatisfiesPzs())
 	out.URLs = in.Urls
 	out.Reconciling = direct.LazyPtr(in.GetReconciling())
+	out.Etag = direct.LazyPtr(in.GetEtag())
 	return out
 }
 func RunInstanceObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrunv1alpha1.RunInstanceObservedState) *pb.Instance {
@@ -1166,6 +1167,7 @@ func RunInstanceObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *kr
 	out.SatisfiesPzs = direct.ValueOf(in.SatisfiesPzs)
 	out.Urls = in.URLs
 	out.Reconciling = direct.ValueOf(in.Reconciling)
+	out.Etag = direct.ValueOf(in.Etag)
 	return out
 }
 func RunInstanceSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Instance) *krmrunv1alpha1.RunInstanceSpec {
@@ -1182,11 +1184,15 @@ func RunInstanceSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Instan
 	out.LaunchStage = direct.Enum_FromProto(mapCtx, in.GetLaunchStage())
 	out.BinaryAuthorization = BinaryAuthorization_v1alpha1_FromProto(mapCtx, in.GetBinaryAuthorization())
 	out.VPCAccess = VPCAccess_v1alpha1_FromProto(mapCtx, in.GetVpcAccess())
-	out.ServiceAccount = direct.LazyPtr(in.GetServiceAccount())
+	if in.GetServiceAccount() != "" {
+		out.ServiceAccountRef = &refsv1beta1.IAMServiceAccountRef{External: in.GetServiceAccount()}
+	}
 	out.Containers = direct.Slice_FromProto(mapCtx, in.Containers, Container_v1alpha1_FromProto)
-	out.Sandboxes = SandboxConfiguration_v1alpha1_FromProto(mapCtx, in.GetSandboxes())
+	out.Sandboxes = SandboxConfigurationWithRequired_v1alpha1_FromProto(mapCtx, in.GetSandboxes())
 	out.Volumes = direct.Slice_FromProto(mapCtx, in.Volumes, Volume_v1alpha1_FromProto)
-	out.EncryptionKey = direct.LazyPtr(in.GetEncryptionKey())
+	if in.GetEncryptionKey() != "" {
+		out.EncryptionKeyRef = &krmkmsv1beta1.KMSCryptoKeyRef{External: in.GetEncryptionKey()}
+	}
 	out.EncryptionKeyRevocationAction = direct.Enum_FromProto(mapCtx, in.GetEncryptionKeyRevocationAction())
 	out.EncryptionKeyShutdownDuration = direct.StringDuration_FromProto(mapCtx, in.GetEncryptionKeyShutdownDuration())
 	out.NodeSelector = NodeSelectorWithRequired_v1alpha1_FromProto(mapCtx, in.GetNodeSelector())
@@ -1198,7 +1204,6 @@ func RunInstanceSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Instan
 	out.SSHEnabled = in.SshEnabled
 	out.RestartPolicy = direct.Enum_FromProto(mapCtx, in.GetRestartPolicy())
 	// MISSING: Urls
-	out.Etag = direct.LazyPtr(in.GetEtag())
 	return out
 }
 func RunInstanceSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrunv1alpha1.RunInstanceSpec) *pb.Instance {
@@ -1215,11 +1220,15 @@ func RunInstanceSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrunv1alp
 	out.LaunchStage = direct.Enum_ToProto[apipb.LaunchStage](mapCtx, in.LaunchStage)
 	out.BinaryAuthorization = BinaryAuthorization_v1alpha1_ToProto(mapCtx, in.BinaryAuthorization)
 	out.VpcAccess = VPCAccess_v1alpha1_ToProto(mapCtx, in.VPCAccess)
-	out.ServiceAccount = direct.ValueOf(in.ServiceAccount)
+	if in.ServiceAccountRef != nil {
+		out.ServiceAccount = in.ServiceAccountRef.External
+	}
 	out.Containers = direct.Slice_ToProto(mapCtx, in.Containers, Container_v1alpha1_ToProto)
-	out.Sandboxes = SandboxConfiguration_v1alpha1_ToProto(mapCtx, in.Sandboxes)
+	out.Sandboxes = SandboxConfigurationWithRequired_v1alpha1_ToProto(mapCtx, in.Sandboxes)
 	out.Volumes = direct.Slice_ToProto(mapCtx, in.Volumes, Volume_v1alpha1_ToProto)
-	out.EncryptionKey = direct.ValueOf(in.EncryptionKey)
+	if in.EncryptionKeyRef != nil {
+		out.EncryptionKey = in.EncryptionKeyRef.External
+	}
 	out.EncryptionKeyRevocationAction = direct.Enum_ToProto[pb.EncryptionKeyRevocationAction](mapCtx, in.EncryptionKeyRevocationAction)
 	out.EncryptionKeyShutdownDuration = direct.StringDuration_ToProto(mapCtx, in.EncryptionKeyShutdownDuration)
 	out.NodeSelector = NodeSelectorWithRequired_v1alpha1_ToProto(mapCtx, in.NodeSelector)
@@ -1231,7 +1240,6 @@ func RunInstanceSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrunv1alp
 	out.SshEnabled = in.SSHEnabled
 	out.RestartPolicy = direct.Enum_ToProto[pb.Instance_RestartPolicy](mapCtx, in.RestartPolicy)
 	// MISSING: Urls
-	out.Etag = direct.ValueOf(in.Etag)
 	return out
 }
 func RunJobObservedState_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Job) *krmrunv1beta1.RunJobObservedState {
@@ -1462,6 +1470,22 @@ func SandboxConfiguration_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.S
 	return out
 }
 func SandboxConfiguration_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrunv1alpha1.SandboxConfiguration) *pb.SandboxConfiguration {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SandboxConfiguration{}
+	out.Templates = direct.Slice_ToProto(mapCtx, in.Templates, SandboxTemplate_v1alpha1_ToProto)
+	return out
+}
+func SandboxConfigurationWithRequired_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.SandboxConfiguration) *krmrunv1alpha1.SandboxConfigurationWithRequired {
+	if in == nil {
+		return nil
+	}
+	out := &krmrunv1alpha1.SandboxConfigurationWithRequired{}
+	out.Templates = direct.Slice_FromProto(mapCtx, in.Templates, SandboxTemplate_v1alpha1_FromProto)
+	return out
+}
+func SandboxConfigurationWithRequired_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrunv1alpha1.SandboxConfigurationWithRequired) *pb.SandboxConfiguration {
 	if in == nil {
 		return nil
 	}
