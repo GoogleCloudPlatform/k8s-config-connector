@@ -13,3 +13,11 @@
 - **Identity & Docs**: Verified template `//telcoautomation.googleapis.com/projects/{project}/locations/{location}/edgeSlms/{edge_slm}` against proto; resolved unverified REST resource docs link since no public REST documentation page exists yet for edgeSlms while `service-docs` links to valid overview documentation.
 - **Queue**: Resolved all 5 `judgement_queue.yaml` entries for `TelcoAutomationEdgeSLM`.
 
+### [2026-12-04] Greenfield Step 2: Implement direct controller, fuzzer, and E2E fixtures for TelcoAutomationEdgeSLM
+- **Context**: Greenfield Step 2 (`step/controller`) for `TelcoAutomationEdgeSLM` (`telcoautomation.cnrm.cloud.google.com/v1alpha1`).
+- **Controller & Fuzzer**: Generated deterministic direct controller (`pkg/controller/direct/telcoautomation/telcoautomationedgeslm_controller.go`) and round-trip fuzzer (`pkg/controller/direct/telcoautomation/telcoautomationedgeslm_fuzzer.generated.go`) using `controllerbuilder` one-shot commands.
+- **Registration**: Registered `TelcoAutomationEdgeSLM` with `ReconcilerTypeDirect` in `pkg/controller/resourceconfig/static_config.go`.
+- **E2E Test Fixtures**: Added minimal and maximal test fixtures under `pkg/test/resourcefixture/testdata/basic/telcoautomation/v1alpha1/telcoautomationedgeslm/`. TelcoAutomationEdgeSLM has no Update RPC in its protobuf service definition, so `update.yaml` is omitted per skill guidelines.
+- **API Allowlist Restriction**: `telcoautomation.googleapis.com` is a private preview / allowlist-restricted API that is not publicly available (`gcloud services list --available` omits it). Enabling it fails with `PERMISSION_DENIED` requiring `servicemanagement.services.bind`. Consequently, live GCP recording via `hack/record-gcp` encounters `403 SERVICE_DISABLED`. MockGCP emulation in Step 3 will provide hermetic testing.
+
+
