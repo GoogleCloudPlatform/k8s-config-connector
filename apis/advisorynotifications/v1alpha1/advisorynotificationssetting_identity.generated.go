@@ -33,50 +33,50 @@ import (
 )
 
 var (
-	_ identity.IdentityV2 = &AdvisoryNotificationsSettingsIdentity{}
-	_ identity.Resource   = &AdvisoryNotificationsSettings{}
+	_ identity.IdentityV2 = &AdvisoryNotificationsSettingIdentity{}
+	_ identity.Resource   = &AdvisoryNotificationsSetting{}
 )
 
 var (
-	ProjectAdvisoryNotificationsSettingsIdentityFormat      = gcpurls.Template[AdvisoryNotificationsSettingsIdentity]("advisorynotifications.googleapis.com", "projects/{project}/locations/{location}/settings")
-	OrganizationAdvisoryNotificationsSettingsIdentityFormat = gcpurls.Template[AdvisoryNotificationsSettingsIdentity]("advisorynotifications.googleapis.com", "organizations/{organization}/locations/{location}/settings")
+	ProjectAdvisoryNotificationsSettingIdentityFormat      = gcpurls.Template[AdvisoryNotificationsSettingIdentity]("advisorynotifications.googleapis.com", "projects/{project}/locations/{location}/settings")
+	OrganizationAdvisoryNotificationsSettingIdentityFormat = gcpurls.Template[AdvisoryNotificationsSettingIdentity]("advisorynotifications.googleapis.com", "organizations/{organization}/locations/{location}/settings")
 )
 
-// AdvisoryNotificationsSettingsIdentity is the identity of a GCP AdvisoryNotificationsSettings resource.
+// AdvisoryNotificationsSettingIdentity is the identity of a GCP AdvisoryNotificationsSetting resource.
 // +k8s:deepcopy-gen=false
-type AdvisoryNotificationsSettingsIdentity struct {
+type AdvisoryNotificationsSettingIdentity struct {
 	Project      string
 	Organization string
 	Location     string
 }
 
-func (i *AdvisoryNotificationsSettingsIdentity) String() string {
+func (i *AdvisoryNotificationsSettingIdentity) String() string {
 	if i.Project != "" {
-		return ProjectAdvisoryNotificationsSettingsIdentityFormat.ToString(*i)
+		return ProjectAdvisoryNotificationsSettingIdentityFormat.ToString(*i)
 	}
 	if i.Organization != "" {
-		return OrganizationAdvisoryNotificationsSettingsIdentityFormat.ToString(*i)
+		return OrganizationAdvisoryNotificationsSettingIdentityFormat.ToString(*i)
 	}
 	return ""
 }
 
-func (i *AdvisoryNotificationsSettingsIdentity) FromExternal(ref string) error {
-	if parsed, match, _ := ProjectAdvisoryNotificationsSettingsIdentityFormat.Parse(ref); match {
+func (i *AdvisoryNotificationsSettingIdentity) FromExternal(ref string) error {
+	if parsed, match, _ := ProjectAdvisoryNotificationsSettingIdentityFormat.Parse(ref); match {
 		*i = *parsed
 		return nil
 	}
-	if parsed, match, _ := OrganizationAdvisoryNotificationsSettingsIdentityFormat.Parse(ref); match {
+	if parsed, match, _ := OrganizationAdvisoryNotificationsSettingIdentityFormat.Parse(ref); match {
 		*i = *parsed
 		return nil
 	}
-	return fmt.Errorf("format of AdvisoryNotificationsSettings external=%q was not known (use %s)", ref, ProjectAdvisoryNotificationsSettingsIdentityFormat.CanonicalForm())
+	return fmt.Errorf("format of AdvisoryNotificationsSetting external=%q was not known (use %s)", ref, ProjectAdvisoryNotificationsSettingIdentityFormat.CanonicalForm())
 }
 
-func (i *AdvisoryNotificationsSettingsIdentity) Host() string {
-	return ProjectAdvisoryNotificationsSettingsIdentityFormat.Host()
+func (i *AdvisoryNotificationsSettingIdentity) Host() string {
+	return ProjectAdvisoryNotificationsSettingIdentityFormat.Host()
 }
 
-func (i *AdvisoryNotificationsSettingsIdentity) ParentString() string {
+func (i *AdvisoryNotificationsSettingIdentity) ParentString() string {
 	if i.Project != "" {
 		return "projects/" + i.Project + "/locations/" + i.Location
 	}
@@ -86,13 +86,13 @@ func (i *AdvisoryNotificationsSettingsIdentity) ParentString() string {
 	return ""
 }
 
-func getIdentityFromAdvisoryNotificationsSettingsSpec(ctx context.Context, reader client.Reader, obj *AdvisoryNotificationsSettings) (*AdvisoryNotificationsSettingsIdentity, error) {
+func getIdentityFromAdvisoryNotificationsSettingSpec(ctx context.Context, reader client.Reader, obj *AdvisoryNotificationsSetting) (*AdvisoryNotificationsSettingIdentity, error) {
 	location, err := refs.GetLocation(obj)
 	if err != nil {
 		return nil, fmt.Errorf("cannot resolve location: %w", err)
 	}
 
-	specIdentity := &AdvisoryNotificationsSettingsIdentity{
+	specIdentity := &AdvisoryNotificationsSettingIdentity{
 		Location: location,
 	}
 
@@ -130,8 +130,8 @@ func getIdentityFromAdvisoryNotificationsSettingsSpec(ctx context.Context, reade
 	return specIdentity, nil
 }
 
-func (obj *AdvisoryNotificationsSettings) GetIdentity(ctx context.Context, reader client.Reader) (identity.Identity, error) {
-	specIdentity, err := getIdentityFromAdvisoryNotificationsSettingsSpec(ctx, reader, obj)
+func (obj *AdvisoryNotificationsSetting) GetIdentity(ctx context.Context, reader client.Reader) (identity.Identity, error) {
+	specIdentity, err := getIdentityFromAdvisoryNotificationsSettingSpec(ctx, reader, obj)
 	if err != nil {
 		return nil, err
 	}
@@ -139,13 +139,13 @@ func (obj *AdvisoryNotificationsSettings) GetIdentity(ctx context.Context, reade
 	// Cross-check the identity against the status value, if present.
 	externalRef := common.ValueOf(obj.Status.ExternalRef)
 	if externalRef != "" {
-		statusIdentity := &AdvisoryNotificationsSettingsIdentity{}
+		statusIdentity := &AdvisoryNotificationsSettingIdentity{}
 		if err := statusIdentity.FromExternal(externalRef); err != nil {
 			return nil, err
 		}
 
 		if statusIdentity.String() != specIdentity.String() {
-			return nil, fmt.Errorf("cannot change AdvisoryNotificationsSettings identity (old=%q, new=%q)", statusIdentity.String(), specIdentity.String())
+			return nil, fmt.Errorf("cannot change AdvisoryNotificationsSetting identity (old=%q, new=%q)", statusIdentity.String(), specIdentity.String())
 		}
 	}
 

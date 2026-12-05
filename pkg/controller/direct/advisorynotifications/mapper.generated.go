@@ -29,16 +29,16 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 )
 
-func AdvisoryNotificationsSettingsObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Settings) *krm.AdvisoryNotificationsSettingsObservedState {
+func AdvisoryNotificationsSettingObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Settings) *krm.AdvisoryNotificationsSettingObservedState {
 	if in == nil {
 		return nil
 	}
-	out := &krm.AdvisoryNotificationsSettingsObservedState{}
+	out := &krm.AdvisoryNotificationsSettingObservedState{}
 	// MISSING: Name
 	out.Etag = direct.LazyPtr(in.GetEtag())
 	return out
 }
-func AdvisoryNotificationsSettingsObservedState_ToProto(mapCtx *direct.MapContext, in *krm.AdvisoryNotificationsSettingsObservedState) *pb.Settings {
+func AdvisoryNotificationsSettingObservedState_ToProto(mapCtx *direct.MapContext, in *krm.AdvisoryNotificationsSettingObservedState) *pb.Settings {
 	if in == nil {
 		return nil
 	}
@@ -47,11 +47,11 @@ func AdvisoryNotificationsSettingsObservedState_ToProto(mapCtx *direct.MapContex
 	out.Etag = direct.ValueOf(in.Etag)
 	return out
 }
-func AdvisoryNotificationsSettingsSpec_FromProto(mapCtx *direct.MapContext, in *pb.Settings) *krm.AdvisoryNotificationsSettingsSpec {
+func AdvisoryNotificationsSettingSpec_FromProto(mapCtx *direct.MapContext, in *pb.Settings) *krm.AdvisoryNotificationsSettingSpec {
 	if in == nil {
 		return nil
 	}
-	out := &krm.AdvisoryNotificationsSettingsSpec{}
+	out := &krm.AdvisoryNotificationsSettingSpec{}
 	// MISSING: Name
 	if in.NotificationSettings != nil {
 		out.NotificationSettings = make(map[string]krm.NotificationSettings, len(in.NotificationSettings))
@@ -63,7 +63,7 @@ func AdvisoryNotificationsSettingsSpec_FromProto(mapCtx *direct.MapContext, in *
 	}
 	return out
 }
-func AdvisoryNotificationsSettingsSpec_ToProto(mapCtx *direct.MapContext, in *krm.AdvisoryNotificationsSettingsSpec) *pb.Settings {
+func AdvisoryNotificationsSettingSpec_ToProto(mapCtx *direct.MapContext, in *krm.AdvisoryNotificationsSettingSpec) *pb.Settings {
 	if in == nil {
 		return nil
 	}

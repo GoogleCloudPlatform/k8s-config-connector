@@ -35,13 +35,13 @@ ${CONTROLLERBUILDER} generate-types \
   --service google.cloud.advisorynotifications.v1 \
   --api-version advisorynotifications.cnrm.cloud.google.com/v1alpha1 \
   --include-skipped-output \
-  --resource AdvisoryNotificationsSettings:Settings \
+  --resource AdvisoryNotificationsSetting:Settings \
   --prepopulate-resource
 
 ${CONTROLLERBUILDER} generate-identity \
   --service google.cloud.advisorynotifications.v1 \
   --api-version advisorynotifications.cnrm.cloud.google.com/v1alpha1 \
-  --resource AdvisoryNotificationsSettings:Settings
+  --resource AdvisoryNotificationsSetting:Settings
 
 ${CONTROLLERBUILDER} generate-mapper \
   --service google.cloud.advisorynotifications.v1 \

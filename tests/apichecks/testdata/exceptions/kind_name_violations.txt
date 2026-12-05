@@ -1,6 +1,5 @@
 [kind-name-violation] kind=APIQuotaAdjusterSettings api=cloudquotas message=QuotaAdjusterSettings: the service prefix of API cloudquotas (CloudQuotas) is pending approval in service-prefix-pending.yaml
 [kind-name-violation] kind=APIQuotaPreference api=cloudquotas message=QuotaPreference: the service prefix of API cloudquotas (CloudQuotas) is pending approval in service-prefix-pending.yaml
-[kind-name-violation] kind=AdvisoryNotificationsSettings api=advisorynotifications message=Settings: expected kind name is AdvisoryNotificationsSetting
 [kind-name-violation] kind=ApigeeregistryAPIDeployment api=apigeeregistry message=ApiDeployment: expected kind name is ApigeeRegistryAPIDeployment
 [kind-name-violation] kind=ApigeeregistryAPISpec api=apigeeregistry message=ApiSpec: expected kind name is ApigeeRegistryAPISpec
 [kind-name-violation] kind=ApihubSpec api=apihub message=Spec: expected kind name is APIHubSpec

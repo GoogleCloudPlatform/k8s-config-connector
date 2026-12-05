@@ -31,62 +31,62 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
 
-var _ refs.Ref = &AdvisoryNotificationsSettingsRef{}
+var _ refs.Ref = &AdvisoryNotificationsSettingRef{}
 
-// AdvisoryNotificationsSettingsRef is a reference to a GCP AdvisoryNotificationsSettings resource.
-type AdvisoryNotificationsSettingsRef struct {
-	// A reference to an externally managed AdvisoryNotificationsSettings resource.
+// AdvisoryNotificationsSettingRef is a reference to a GCP AdvisoryNotificationsSetting resource.
+type AdvisoryNotificationsSettingRef struct {
+	// A reference to an externally managed AdvisoryNotificationsSetting resource.
 	// Should be in the format "projects/{{projectID}}/locations/{{location}}/settings".
 	External string `json:"external,omitempty"`
 
-	// The name of a AdvisoryNotificationsSettings resource.
+	// The name of a AdvisoryNotificationsSetting resource.
 	Name string `json:"name,omitempty"`
 
-	// The namespace of a AdvisoryNotificationsSettings resource.
+	// The namespace of a AdvisoryNotificationsSetting resource.
 	Namespace string `json:"namespace,omitempty"`
 }
 
 func init() {
-	refs.Register(&AdvisoryNotificationsSettingsRef{}, &AdvisoryNotificationsSettings{})
+	refs.Register(&AdvisoryNotificationsSettingRef{}, &AdvisoryNotificationsSetting{})
 }
 
-func (r *AdvisoryNotificationsSettingsRef) GetGVK() schema.GroupVersionKind {
-	return AdvisoryNotificationsSettingsGVK
+func (r *AdvisoryNotificationsSettingRef) GetGVK() schema.GroupVersionKind {
+	return AdvisoryNotificationsSettingGVK
 }
 
-func (r *AdvisoryNotificationsSettingsRef) GetNamespacedName() types.NamespacedName {
+func (r *AdvisoryNotificationsSettingRef) GetNamespacedName() types.NamespacedName {
 	return types.NamespacedName{
 		Name:      r.Name,
 		Namespace: r.Namespace,
 	}
 }
 
-func (r *AdvisoryNotificationsSettingsRef) GetExternal() string {
+func (r *AdvisoryNotificationsSettingRef) GetExternal() string {
 	return r.External
 }
 
-func (r *AdvisoryNotificationsSettingsRef) SetExternal(ref string) {
+func (r *AdvisoryNotificationsSettingRef) SetExternal(ref string) {
 	r.External = ref
 	r.Name = ""
 	r.Namespace = ""
 }
 
-func (r *AdvisoryNotificationsSettingsRef) ValidateExternal(ref string) error {
-	id := &AdvisoryNotificationsSettingsIdentity{}
+func (r *AdvisoryNotificationsSettingRef) ValidateExternal(ref string) error {
+	id := &AdvisoryNotificationsSettingIdentity{}
 	if err := id.FromExternal(ref); err != nil {
 		return err
 	}
 	return nil
 }
 
-func (r *AdvisoryNotificationsSettingsRef) ParseExternalToIdentity() (identity.Identity, error) {
-	id := &AdvisoryNotificationsSettingsIdentity{}
+func (r *AdvisoryNotificationsSettingRef) ParseExternalToIdentity() (identity.Identity, error) {
+	id := &AdvisoryNotificationsSettingIdentity{}
 	if err := id.FromExternal(r.External); err != nil {
 		return nil, err
 	}
 	return id, nil
 }
 
-func (r *AdvisoryNotificationsSettingsRef) Normalize(ctx context.Context, reader client.Reader, defaultNamespace string) error {
+func (r *AdvisoryNotificationsSettingRef) Normalize(ctx context.Context, reader client.Reader, defaultNamespace string) error {
 	return refs.Normalize(ctx, reader, r, defaultNamespace)
 }

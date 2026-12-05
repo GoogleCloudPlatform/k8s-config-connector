@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// API sources for AdvisoryNotificationsSettings, recorded by generate-types:
+// API sources for AdvisoryNotificationsSetting, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/1765b559c42386788ff0c6412491277b4791107a/google/cloud/advisorynotifications/v1/service.proto
 // +kcc:source:service-docs=https://cloud.google.com/advisory-notifications
 // +kcc:source:resource-docs=https://cloud.google.com/advisory-notifications/docs/reference/rest/v1/organizations.locations/getSettings
@@ -25,13 +25,13 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
-var AdvisoryNotificationsSettingsGVK = GroupVersion.WithKind("AdvisoryNotificationsSettings")
+var AdvisoryNotificationsSettingGVK = GroupVersion.WithKind("AdvisoryNotificationsSetting")
 
-// AdvisoryNotificationsSettingsSpec defines the desired state of AdvisoryNotificationsSettings
+// AdvisoryNotificationsSettingSpec defines the desired state of AdvisoryNotificationsSetting
 // +kcc:spec:proto=google.cloud.advisorynotifications.v1.Settings
 // +kcc:required-from-proto
 // +kubebuilder:validation:XValidation:rule="(has(self.projectRef) ? 1 : 0) + (has(self.organizationRef) ? 1 : 0) <= 1",message="At most one of projectRef or organizationRef must be specified."
-type AdvisoryNotificationsSettingsSpec struct {
+type AdvisoryNotificationsSettingSpec struct {
 	// The project that this resource belongs to.
 	// +optional
 	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef,omitempty"`
@@ -51,8 +51,8 @@ type AdvisoryNotificationsSettingsSpec struct {
 	NotificationSettings map[string]NotificationSettings `json:"notificationSettings,omitempty"`
 }
 
-// AdvisoryNotificationsSettingsStatus defines the config connector machine state of AdvisoryNotificationsSettings
-type AdvisoryNotificationsSettingsStatus struct {
+// AdvisoryNotificationsSettingStatus defines the config connector machine state of AdvisoryNotificationsSetting
+type AdvisoryNotificationsSettingStatus struct {
 	/* Conditions represent the latest available observations of the
 	   object's current state. */
 	Conditions []v1alpha1.Condition `json:"conditions,omitempty"`
@@ -60,16 +60,16 @@ type AdvisoryNotificationsSettingsStatus struct {
 	// ObservedGeneration is the generation of the resource that was most recently observed by the Config Connector controller. If this is equal to metadata.generation, then that means that the current reported status reflects the most recent desired state of the resource.
 	ObservedGeneration *int64 `json:"observedGeneration,omitempty"`
 
-	// A unique specifier for the AdvisoryNotificationsSettings resource in GCP.
+	// A unique specifier for the AdvisoryNotificationsSetting resource in GCP.
 	ExternalRef *string `json:"externalRef,omitempty"`
 
 	// ObservedState is the state of the resource as most recently observed in GCP.
-	ObservedState *AdvisoryNotificationsSettingsObservedState `json:"observedState,omitempty"`
+	ObservedState *AdvisoryNotificationsSettingObservedState `json:"observedState,omitempty"`
 }
 
-// AdvisoryNotificationsSettingsObservedState is the state of the AdvisoryNotificationsSettings resource as most recently observed in GCP.
+// AdvisoryNotificationsSettingObservedState is the state of the AdvisoryNotificationsSetting resource as most recently observed in GCP.
 // +kcc:observedstate:proto=google.cloud.advisorynotifications.v1.Settings
-type AdvisoryNotificationsSettingsObservedState struct {
+type AdvisoryNotificationsSettingObservedState struct {
 	// Fingerprint for optimistic concurrency returned in Get requests.
 	// +kcc:proto:field=google.cloud.advisorynotifications.v1.Settings.etag
 	Etag *string `json:"etag,omitempty"`
@@ -77,7 +77,7 @@ type AdvisoryNotificationsSettingsObservedState struct {
 
 // +genclient
 // +k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object
-// +kubebuilder:resource:categories=gcp,shortName=gcpadvisorynotificationssettings;gcpadvisorynotificationssettings
+// +kubebuilder:resource:categories=gcp,shortName=gcpadvisorynotificationssetting;gcpadvisorynotificationssettings
 // +kubebuilder:subresource:status
 // +kubebuilder:metadata:labels="cnrm.cloud.google.com/managed-by-kcc=true"
 // +kubebuilder:metadata:labels="cnrm.cloud.google.com/system=true"
@@ -86,25 +86,25 @@ type AdvisoryNotificationsSettingsObservedState struct {
 // +kubebuilder:printcolumn:name="Status",JSONPath=".status.conditions[?(@.type=='Ready')].reason",type="string",description="The reason for the value in 'Ready'"
 // +kubebuilder:printcolumn:name="Status Age",JSONPath=".status.conditions[?(@.type=='Ready')].lastTransitionTime",type="date",description="The last transition time for the value in 'Status'"
 
-// AdvisoryNotificationsSettings is the Schema for the AdvisoryNotificationsSettings API
+// AdvisoryNotificationsSetting is the Schema for the AdvisoryNotificationsSetting API
 // +k8s:openapi-gen=true
-type AdvisoryNotificationsSettings struct {
+type AdvisoryNotificationsSetting struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`
 
 	// +required
-	Spec   AdvisoryNotificationsSettingsSpec   `json:"spec,omitempty"`
-	Status AdvisoryNotificationsSettingsStatus `json:"status,omitempty"`
+	Spec   AdvisoryNotificationsSettingSpec   `json:"spec,omitempty"`
+	Status AdvisoryNotificationsSettingStatus `json:"status,omitempty"`
 }
 
 // +k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object
-// AdvisoryNotificationsSettingsList contains a list of AdvisoryNotificationsSettings
-type AdvisoryNotificationsSettingsList struct {
+// AdvisoryNotificationsSettingList contains a list of AdvisoryNotificationsSetting
+type AdvisoryNotificationsSettingList struct {
 	metav1.TypeMeta `json:",inline"`
 	metav1.ListMeta `json:"metadata,omitempty"`
-	Items           []AdvisoryNotificationsSettings `json:"items"`
+	Items           []AdvisoryNotificationsSetting `json:"items"`
 }
 
 func init() {
-	SchemeBuilder.Register(&AdvisoryNotificationsSettings{}, &AdvisoryNotificationsSettingsList{})
+	SchemeBuilder.Register(&AdvisoryNotificationsSetting{}, &AdvisoryNotificationsSettingList{})
 }
