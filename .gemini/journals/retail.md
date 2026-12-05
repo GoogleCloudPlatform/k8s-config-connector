@@ -82,3 +82,13 @@
   - Created maximal fixture testing `dynamicFacetSpec`, `personalizationSpec`, and all supported control references (`boostControlRefs`, `filterControlRefs`, `redirectControlRefs`, `twowaySynonymsControlRefs`, `onewaySynonymsControlRefs`, `doNotAssociateControlRefs`, `replacementControlRefs`, `ignoreControlRefs`) backed by 8 `RetailControl` dependencies in `dependencies.yaml`, verifying in-place update with updateMask.
   - Verified and recorded both fixtures against real GCP (`cnrm-barni-4`) with authentic golden HTTP logs (`_http.log`), audit probe logs (`_audit_probe.log`), and 7/7 automated HTTP lifecycle validation checks passing.
   - Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` exception list.
+- Greenfield Step 3 MockGCP and Alignment implemented:
+  - Added `mockretail/servingconfig.go` implementing `ServingConfigServiceServer` with `CreateServingConfig`, `GetServingConfig`, `UpdateServingConfig`, `DeleteServingConfig`, and `ListServingConfigs`.
+  - Registered `ServingConfigServiceServer` and `pbhttp.RegisterServingConfigServiceHandler` in `mockretail/service.go`.
+  - Added `RetailServingConfig` to `config/tests/samples/create/harness.go` mock-supported GroupKinds whitelist.
+  - Included `retailservingconfig` in `defaultMerchantCenterProductIDField` in `mockretail/catalog.go` to match `dependencies.yaml` default catalog response (`offerId`).
+  - Added defaulting for `SolutionTypes` (`SOLUTION_TYPE_SEARCH`) matching real GCP behavior.
+  - Formatted NotFound error string to match authentic real GCP response (`servingConfig '%s' not found for catalog %s and project %d.`).
+  - Generated and verified `_http_mock.log` for both `retailservingconfig-minimal` and `retailservingconfig-maximal` fixtures.
+  - Verified `TestGoldenLogAlignment` and `./dev/ci/presubmits/tests-e2e-fixtures-suite retail` pass with zero discrepancies.
+

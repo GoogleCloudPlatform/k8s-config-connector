@@ -72,7 +72,7 @@ func (s *MockService) parseCatalogParent(parent string) (project *projects.Proje
 }
 
 func defaultMerchantCenterProductIDField() string {
-	for _, test := range []string{"retailattributesconfig", "retailcompletionconfig", "retailcontrol"} {
+	for _, test := range []string{"retailattributesconfig", "retailcompletionconfig", "retailcontrol", "retailservingconfig"} {
 		if strings.Contains(os.Getenv("RUN_TESTS"), test) || strings.Contains(os.Getenv("MOCKGCP_TEST_NAME"), test) {
 			return "offerId"
 		}
