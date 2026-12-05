@@ -861,6 +861,7 @@ NON_GCP_ENV_PACKAGES = (
     ("google.spanner.auth.", "Spanner Omni standalone user auth (%s), non-GCP environment"),
     ("google.devtools.resultstore.", "Bazel ResultStore (%s), non-GCP build tool service"),
     ("google.cloud.gsuiteaddons.", "Google Workspace add-ons (%s), non-GCP environment"),
+    ("google.cloud.channel.", "Cloud Channel Partner Sales Console resale across GCP/Workspace/Maps/Chrome using apps.order DwD auth (%s), non-GCP environment"),
     ("google.cloud.gdchardwaremanagement.", "Google Distributed Cloud physical rack/hardware ordering (%s), non-GCP environment"),
     ("google.cloud.baremetalsolution.", "Bare Metal Solution dedicated physical bare-metal hardware under specialized allowlist-only access (%s), non-GCP environment"),
 )
