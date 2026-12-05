@@ -6,7 +6,7 @@ spec:
   projectRef:
     external: ${projectId}
   location: us-central1
-  unitKind: "projects/${projectId}/locations/us-central1/unitKinds/kcc-test-unit-kind"
+  unitKind: "projects/${projectId}/locations/us-central1/unitKinds/saasservicemgmtunitkind-${uniqueId}"
   inputVariableDefaults:
     - variable: "my-var"
       type: "STRING"
