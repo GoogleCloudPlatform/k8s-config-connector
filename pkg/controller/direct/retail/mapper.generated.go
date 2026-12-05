@@ -629,60 +629,6 @@ func RetailModelSpec_ToProto(mapCtx *direct.MapContext, in *krm.RetailModelSpec)
 	out.ModelFeaturesConfig = Model_ModelFeaturesConfig_ToProto(mapCtx, in.ModelFeaturesConfig)
 	return out
 }
-func RetailServingConfigSpec_FromProto(mapCtx *direct.MapContext, in *pb.ServingConfig) *krm.RetailServingConfigSpec {
-	if in == nil {
-		return nil
-	}
-	out := &krm.RetailServingConfigSpec{}
-	// MISSING: Name
-	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
-	// MISSING: ModelID
-	out.PriceRerankingLevel = direct.LazyPtr(in.GetPriceRerankingLevel())
-	// MISSING: FacetControlIds
-	out.DynamicFacetSpec = SearchRequest_DynamicFacetSpec_FromProto(mapCtx, in.GetDynamicFacetSpec())
-	// MISSING: BoostControlIds
-	// MISSING: FilterControlIds
-	// MISSING: RedirectControlIds
-	// MISSING: TwowaySynonymsControlIds
-	// MISSING: OnewaySynonymsControlIds
-	// MISSING: DoNotAssociateControlIds
-	// MISSING: ReplacementControlIds
-	// MISSING: IgnoreControlIds
-	out.DiversityLevel = direct.LazyPtr(in.GetDiversityLevel())
-	out.DiversityType = direct.Enum_FromProto(mapCtx, in.GetDiversityType())
-	out.EnableCategoryFilterLevel = direct.LazyPtr(in.GetEnableCategoryFilterLevel())
-	out.IgnoreRecsDenylist = direct.LazyPtr(in.GetIgnoreRecsDenylist())
-	out.PersonalizationSpec = SearchRequest_PersonalizationSpec_FromProto(mapCtx, in.GetPersonalizationSpec())
-	out.SolutionTypes = direct.EnumSlice_FromProto(mapCtx, in.SolutionTypes)
-	return out
-}
-func RetailServingConfigSpec_ToProto(mapCtx *direct.MapContext, in *krm.RetailServingConfigSpec) *pb.ServingConfig {
-	if in == nil {
-		return nil
-	}
-	out := &pb.ServingConfig{}
-	// MISSING: Name
-	out.DisplayName = direct.ValueOf(in.DisplayName)
-	// MISSING: ModelID
-	out.PriceRerankingLevel = direct.ValueOf(in.PriceRerankingLevel)
-	// MISSING: FacetControlIds
-	out.DynamicFacetSpec = SearchRequest_DynamicFacetSpec_ToProto(mapCtx, in.DynamicFacetSpec)
-	// MISSING: BoostControlIds
-	// MISSING: FilterControlIds
-	// MISSING: RedirectControlIds
-	// MISSING: TwowaySynonymsControlIds
-	// MISSING: OnewaySynonymsControlIds
-	// MISSING: DoNotAssociateControlIds
-	// MISSING: ReplacementControlIds
-	// MISSING: IgnoreControlIds
-	out.DiversityLevel = direct.ValueOf(in.DiversityLevel)
-	out.DiversityType = direct.Enum_ToProto[pb.ServingConfig_DiversityType](mapCtx, in.DiversityType)
-	out.EnableCategoryFilterLevel = direct.ValueOf(in.EnableCategoryFilterLevel)
-	out.IgnoreRecsDenylist = direct.ValueOf(in.IgnoreRecsDenylist)
-	out.PersonalizationSpec = SearchRequest_PersonalizationSpec_ToProto(mapCtx, in.PersonalizationSpec)
-	out.SolutionTypes = direct.EnumSlice_ToProto[pb.SolutionType](mapCtx, in.SolutionTypes)
-	return out
-}
 func Rule_FromProto(mapCtx *direct.MapContext, in *pb.Rule) *krm.Rule {
 	if in == nil {
 		return nil

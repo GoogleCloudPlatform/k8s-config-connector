@@ -39,30 +39,28 @@ func retailServingConfigFuzzer() fuzztesting.KRMFuzzer {
 	)
 
 	// Spec fields
+	f.SpecField(".boost_control_ids")
 	f.SpecField(".display_name")
 	f.SpecField(".diversity_level")
 	f.SpecField(".diversity_type")
+	f.SpecField(".do_not_associate_control_ids")
 	f.SpecField(".dynamic_facet_spec")
 	f.SpecField(".enable_category_filter_level")
+	f.SpecField(".facet_control_ids")
+	f.SpecField(".filter_control_ids")
+	f.SpecField(".ignore_control_ids")
 	f.SpecField(".ignore_recs_denylist")
+	f.SpecField(".model_id")
+	f.SpecField(".oneway_synonyms_control_ids")
 	f.SpecField(".personalization_spec")
 	f.SpecField(".price_reranking_level")
+	f.SpecField(".redirect_control_ids")
+	f.SpecField(".replacement_control_ids")
 	f.SpecField(".solution_types")
+	f.SpecField(".twoway_synonyms_control_ids")
 
 	// Identity / Special fields
 	f.Unimplemented_Identity(".name")
-
-	// Unimplemented / Not Yet Triaged fields
-	f.Unimplemented_NotYetTriaged(".boost_control_ids")
-	f.Unimplemented_NotYetTriaged(".do_not_associate_control_ids")
-	f.Unimplemented_NotYetTriaged(".facet_control_ids")
-	f.Unimplemented_NotYetTriaged(".filter_control_ids")
-	f.Unimplemented_NotYetTriaged(".ignore_control_ids")
-	f.Unimplemented_NotYetTriaged(".model_id")
-	f.Unimplemented_NotYetTriaged(".oneway_synonyms_control_ids")
-	f.Unimplemented_NotYetTriaged(".redirect_control_ids")
-	f.Unimplemented_NotYetTriaged(".replacement_control_ids")
-	f.Unimplemented_NotYetTriaged(".twoway_synonyms_control_ids")
 
 	return f
 }

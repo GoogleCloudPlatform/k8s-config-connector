@@ -1,0 +1,46 @@
+apiVersion: retail.cnrm.cloud.google.com/v1alpha1
+kind: RetailServingConfig
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: retailservingconfig-maximal-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  boostControlRefs:
+  - name: retailcontrol-boost-dep-${uniqueId}
+  displayName: Updated Maximal Serving Config
+  doNotAssociateControlRefs:
+  - name: retailcontrol-donotassociate-dep-${uniqueId}
+  dynamicFacetSpec:
+    mode: DISABLED
+  filterControlRefs:
+  - name: retailcontrol-filter-dep-${uniqueId}
+  ignoreControlRefs:
+  - name: retailcontrol-ignore-dep-${uniqueId}
+  onewaySynonymsControlRefs:
+  - name: retailcontrol-onewaysynonyms-dep-${uniqueId}
+  parentRef:
+    name: retailcatalog-dep-${uniqueId}
+  personalizationSpec:
+    mode: DISABLED
+  redirectControlRefs:
+  - name: retailcontrol-redirect-dep-${uniqueId}
+  replacementControlRefs:
+  - name: retailcontrol-replacement-dep-${uniqueId}
+  solutionTypes:
+  - SOLUTION_TYPE_SEARCH
+  twowaySynonymsControlRefs:
+  - name: retailcontrol-synonyms-dep-${uniqueId}
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/global/catalogs/default_catalog/servingConfigs/retailservingconfig-maximal-${uniqueId}
+  observedGeneration: 2
