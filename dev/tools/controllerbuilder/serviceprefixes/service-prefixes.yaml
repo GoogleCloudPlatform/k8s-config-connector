@@ -54,6 +54,8 @@ services:
   - api: advisorynotifications
     title: Advisory Notifications API
     servicePrefix: AdvisoryNotifications
+    protoPackages:
+      - google.cloud.advisorynotifications.v1
     reason: approved as proposed
   - api: agentidentity
     title: Enterprise Agent Identity API
