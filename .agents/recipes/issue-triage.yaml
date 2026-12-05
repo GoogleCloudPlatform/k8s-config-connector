@@ -87,10 +87,12 @@ start:
 
         Rules:
         - Labels: only these, as the skill's outcome table says -
-          overseer/plan (a trusted author only: OWNER, MEMBER or COLLABORATOR),
-          overseer/needs-human, duplicate, and enhancement, bug or
-          resource request when the issue does not have it yet.
-          Never any other label.
+          overseer/needs-human (outcome human only - an issue waiting on a
+          person's decision), duplicate (outcome close-duplicate), and
+          enhancement, bug or resource request when the issue does not have it
+          yet. The plan, graph, blocked and close-obsolete outcomes add no
+          outcome label: never add overseer/plan, a person does. Never any
+          other label.
         - The assessment is the report the skill's "Report" section describes:
           the one-line outcome, then the Links lines, each on a line of its
           own and starting it - "Duplicate of #<n>" (for close-duplicate,

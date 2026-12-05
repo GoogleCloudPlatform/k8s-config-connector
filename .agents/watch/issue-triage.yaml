@@ -17,15 +17,15 @@
 # .gemini/skills/kcc-issue-triage/SKILL.md): obsolete or duplicate, feature
 # request (meta-level or resource-specific) or bug, and one recommended
 # outcome. The result is commented on it, ending with a ```yaml triage block a
-# later step can act on, and its labels are added: overseer/plan when it is
-# ready to be planned and its author is trusted (which starts factory's plan
-# rule), overseer/needs-human when a person must decide, start a graph,
-# close it, or wait on the issue that blocks it (Blocked by #N), duplicate
-# for a duplicate, and enhancement / bug / resource request to classify it.
+# later step can act on, and its labels are added: overseer/needs-human only
+# when it waits on a person's decision, duplicate for a duplicate, and
+# enhancement / bug / resource request to classify it. A recommended plan,
+# graph, close, or blocker (Blocked by #N) is in the comment and adds no label
+# beyond overseer/triaged: for now a person adds overseer/plan.
 # Once the triage is posted, overseer/triage comes off and overseer/triaged
 # goes on (it stays, to show the issue was triaged); adding overseer/triage
 # again triages again. The trigger label (overseer) comes off too, so the fix
-# rule does not start on an issue the triage has not sent to planning.
+# rule does not start on an issue nobody has sent to planning.
 # Greenfield and brownfield issues are left to greenfield-triage and
 # brownfield-triage (none: their workflow labels and direct-migration).
 # Order 6: after the specific triage rules (3, 4) and factory's

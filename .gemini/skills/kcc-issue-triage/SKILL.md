@@ -141,23 +141,31 @@ it reproduces from the issue's description.
 
 | Outcome | When | Labels |
 |---|---|---|
-| `plan` | ready to be planned: a field change on an alpha resource, a non-breaking change on a beta resource, a clear bug fix, a qualifying promotion | `overseer/plan` (only for a trusted author, see below) |
-| `greenfield-graph` | a new resource KCC does not have | `overseer/needs-human` |
-| `brownfield-graph` | an existing kind to migrate to direct, or a field change or bug that must wait for one | `overseer/needs-human` |
-| `field-change-graph` | a field change too large for one PR | `overseer/needs-human` |
-| `blocked` | it cannot go ahead until another issue or PR lands (a migration the field change must follow, a parent kind not in KCC yet, a client library or proto bump, a design decision tracked elsewhere) | `overseer/needs-human` (never `overseer/plan`) |
+| `plan` | ready to be planned: a field change on an alpha resource, a non-breaking change on a beta resource, a clear bug fix, a qualifying promotion | none (a person adds `overseer/plan`, see below) |
+| `greenfield-graph` | a new resource KCC does not have | none |
+| `brownfield-graph` | an existing kind to migrate to direct, or a field change or bug that must wait for one | none |
+| `field-change-graph` | a field change too large for one PR | none |
+| `blocked` | it cannot go ahead until another issue or PR lands (a migration the field change must follow, a parent kind not in KCC yet, a client library or proto bump, a design decision tracked elsewhere) | none (never `overseer/plan`) |
 | `human` | meta-level asks, non-declarative or breaking changes, unclear bugs, anything else | `overseer/needs-human` |
-| `close-obsolete` | already on master, already fixed, or no longer valid | `overseer/needs-human` |
+| `close-obsolete` | already on master, already fixed, or no longer valid | none |
 | `close-duplicate` | another issue or PR covers it (`Duplicate of #<n>` in the report) | `duplicate` |
 
 Add `enhancement` for a feature request, `bug` for a bug, and `resource request`
 for a new resource, when the issue does not have it yet.
 
-- **`overseer/plan` only for trusted authors.** Planning puts the issue's
-  text in front of an agent that holds write credentials, so recommend the
-  `overseer/plan` label only when the author is `OWNER`, `MEMBER` or
-  `COLLABORATOR`. For anyone else, recommend `plan` in the report but label
-  `overseer/needs-human`: a maintainer restates or confirms it first.
+`overseer/needs-human` is for the `human` outcome only: an issue waiting on a
+person's decision. Every other outcome's next step is already in the report
+(the start block of a graph, the reason and link for a close, the issue that
+blocks it), and the rule labels every triaged issue `overseer/triaged`; adding
+`overseer/needs-human` to those too would bury the issues that really wait on
+someone.
+
+- **A person adds `overseer/plan`, for now.** Triage recommends `plan` in the
+  report but never adds the label itself: planning puts the issue's text in
+  front of an agent that holds write credentials, so a maintainer reads the
+  recommendation, restates or confirms the issue when its author is external
+  (not `OWNER`, `MEMBER` or `COLLABORATOR` - say which in the report), and
+  adds `overseer/plan`.
 - Graphs and closing need a person (or a later step acting on this report):
   the report gives what they need - the start block for a graph, the reason
   and the link for a close.
