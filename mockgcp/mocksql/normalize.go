@@ -16,6 +16,7 @@ package mocksql
 
 import (
 	"net/url"
+	"regexp"
 	"strings"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockgcpregistry"
@@ -23,6 +24,8 @@ import (
 )
 
 var _ mockgcpregistry.SupportsNormalization = &MockService{}
+
+var reGreenHex = regexp.MustCompile(`-green-[0-9a-f]{8}\b`)
 
 func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.NormalizingVisitor) {
 	if !strings.Contains(url, "sqladmin.googleapis.com") {
@@ -87,6 +90,22 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 		}
 		if strings.HasSuffix(path, "enqueuedTime") || strings.HasSuffix(path, "windowStartTime") {
 			replacements.ReplaceStringValue(value, mockgcpregistry.PlaceholderTimestamp)
+		}
+		if strings.HasSuffix(path, "switchoverTargetInstance") ||
+			strings.HasSuffix(path, ".target.instance") ||
+			strings.HasSuffix(path, ".target.connection") ||
+			strings.HasSuffix(path, ".targetId.name") {
+			if reGreenHex.MatchString(value) {
+				normalized := reGreenHex.ReplaceAllString(value, "-green-00000000")
+				if value != normalized {
+					replacements.ReplaceStringValue(value, normalized)
+				}
+			}
+		}
+		if strings.HasSuffix(path, ".target.ipMappings[].ipAddress") {
+			if value != "10.10.10.20" {
+				replacements.ReplaceStringValue(value, "10.10.10.20")
+			}
 		}
 	})
 

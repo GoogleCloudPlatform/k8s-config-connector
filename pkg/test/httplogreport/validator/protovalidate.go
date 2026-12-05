@@ -528,8 +528,9 @@ func unmarshalDynamicJSON(reg *descriptorRegistry, msgDesc protoreflect.MessageD
 		"google.cloud.saasplatform.saasservicemgmt.v1beta1.Saas",
 		"google.cloud.storageinsights.v1.DatasetConfig",
 		"google.cloud.developerconnect.v1.InsightsConfig",
-		"google.cloud.securitycenter.v1.EventThreatDetectionCustomModule":
-		// Discard unknown fields (e.g. databaseVersion on BackupRun, source on QaScorecard, conditions on Release, cloudProvider on EventThreatDetectionCustomModule, iamStatus on UsersListResponse) returned in real GCP responses
+		"google.cloud.securitycenter.v1.EventThreatDetectionCustomModule",
+		"google.cloud.run.v2.Service":
+		// Discard unknown fields (e.g. databaseVersion on BackupRun, source on QaScorecard, conditions on Release, cloudProvider on EventThreatDetectionCustomModule, iamStatus on UsersListResponse, scaling.maxInstanceCount on Service) returned in real GCP responses
 		// but absent in vendored googleapis proto schemas.
 		discardUnknown = true
 	}

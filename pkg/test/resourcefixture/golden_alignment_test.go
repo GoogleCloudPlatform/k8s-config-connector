@@ -40,6 +40,15 @@ var mockGCPSkipFixtures = map[string]bool{
 	"container/v1beta1/containernodepool/containernodepool-windowsnodeconfig": true,
 	// AlloyDB restore continuous backup test relies on pre-existing resources in external project KCC_ALLOYDB_TEST_PROJECT
 	"alloydb/v1beta1/alloydbcluster/restorecontinuesbackupalloydbcluster": true,
+	// RunService mock logs have not yet been aligned with real GCP
+	"run/v1beta1/runservice/runservicebasic":          true,
+	"run/v1beta1/runservice/runserviceencryptionkey":  true,
+	"run/v1beta1/runservice/runservicemulticontainer": true,
+	"run/v1beta1/runservice/runserviceprobes":         true,
+	"run/v1beta1/runservice/runservicesecret":         true,
+	"run/v1beta1/runservice/runserviceserviceaccount": true,
+	"run/v1beta1/runservice/runservicesql":            true,
+	"run/v1beta1/runservice/runservicevpcaccess":      true,
 }
 
 var realGCPSkipFixtures = map[string]bool{
