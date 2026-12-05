@@ -21,8 +21,13 @@
 // resource: BackupDRRestoreVerificationPlan:RestoreVerificationPlan
 // resource: BackupDRAutoProtectionPolicy:AutoProtectionPolicy
 // resource: BackupDRRestoreTemplate:RestoreTemplate
+// resource: BackupDRRestoreVerificationPlanAssociation:RestoreVerificationPlanAssociation
 
 package v1alpha1
+
+import (
+	common "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common"
+)
 
 /* found existing non-generated go type with proto tag "google.cloud.backupdr.v1.AutoProtectionPolicy", skipping
 
@@ -338,6 +343,38 @@ type RestoreVerificationPlan struct {
 }
 */
 
+/* found existing non-generated go type with proto tag "google.cloud.backupdr.v1.RestoreVerificationPlanAssociation", skipping
+
+// +kcc:proto=google.cloud.backupdr.v1.RestoreVerificationPlanAssociation
+type RestoreVerificationPlanAssociation struct {
+
+	// Optional. The description of the `RestoreVerificationPlanAssociation`
+	//  resource.
+	// +kcc:proto:field=google.cloud.backupdr.v1.RestoreVerificationPlanAssociation.description
+	Description *string `json:"description,omitempty"`
+
+	// Required. Immutable. The type of the Google Cloud resource (e.g.,
+	//  `compute.googleapis.com/Instance`, `sqladmin.googleapis.com/Instance`).
+	// +kcc:proto:field=google.cloud.backupdr.v1.RestoreVerificationPlanAssociation.resource_type
+	ResourceType *string `json:"resourceType,omitempty"`
+
+	// Required. Immutable. The canonical name of the RestoreTemplate to
+	//  trigger.
+	// +kcc:proto:field=google.cloud.backupdr.v1.RestoreVerificationPlanAssociation.restore_template
+	RestoreTemplate *string `json:"restoreTemplate,omitempty"`
+
+	// Optional. User-defined labels.
+	// +kcc:proto:field=google.cloud.backupdr.v1.RestoreVerificationPlanAssociation.labels
+	Labels map[string]string `json:"labels,omitempty"`
+}
+*/
+
+/* unreachable type TriggerSummary
+// +kcc:proto=google.cloud.backupdr.v1.TriggerSummary
+type TriggerSummary struct {
+}
+*/
+
 /* found existing non-generated go type "VerificationConfig", skipping
 
 // +kcc:proto=google.cloud.backupdr.v1.VerificationConfig
@@ -558,6 +595,59 @@ type RestoreVerificationPlanObservedState struct {
 	State *string `json:"state,omitempty"`
 }
 */
+
+/* found existing non-generated go type with proto tag "google.cloud.backupdr.v1.RestoreVerificationPlanAssociation", skipping
+
+// +kcc:observedstate:proto=google.cloud.backupdr.v1.RestoreVerificationPlanAssociation
+type RestoreVerificationPlanAssociationObservedState struct {
+	// Output only. Identifier. The resource name of the
+	//  `RestoreVerificationPlanAssociation`.
+	//
+	//  Format:
+	//  `projects/{project}/locations/{location}/restoreVerificationPlans/{restore_verification_plan}/associations/{association}`
+	// +kcc:proto:field=google.cloud.backupdr.v1.RestoreVerificationPlanAssociation.name
+	Name *string `json:"name,omitempty"`
+
+	// Output only. The time when the association was created.
+	// +kcc:proto:field=google.cloud.backupdr.v1.RestoreVerificationPlanAssociation.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// Output only. The time when the association was updated.
+	// +kcc:proto:field=google.cloud.backupdr.v1.RestoreVerificationPlanAssociation.update_time
+	UpdateTime *string `json:"updateTime,omitempty"`
+
+	// Output only. The `State` for the `RestoreVerificationPlanAssociation`.
+	// +kcc:proto:field=google.cloud.backupdr.v1.RestoreVerificationPlanAssociation.state
+	State *string `json:"state,omitempty"`
+
+	// Output only. Results of the most recent automated restore initiation
+	//  and the next scheduled execution time.
+	// +kcc:proto:field=google.cloud.backupdr.v1.RestoreVerificationPlanAssociation.trigger_summary
+	TriggerSummary *TriggerSummaryObservedState `json:"triggerSummary,omitempty"`
+}
+*/
+
+// +kcc:observedstate:proto=google.cloud.backupdr.v1.TriggerSummary
+type TriggerSummaryObservedState struct {
+	// Output only. The time of the most recent trigger initiation.
+	// +kcc:proto:field=google.cloud.backupdr.v1.TriggerSummary.last_trigger_time
+	LastTriggerTime *string `json:"lastTriggerTime,omitempty"`
+
+	// Output only. The scheduled time of the next trigger initiation.
+	// +kcc:proto:field=google.cloud.backupdr.v1.TriggerSummary.next_trigger_time
+	NextTriggerTime *string `json:"nextTriggerTime,omitempty"`
+
+	// Output only. The error status of the most recent failed trigger.
+	// +kcc:proto:field=google.cloud.backupdr.v1.TriggerSummary.last_trigger_error
+	LastTriggerError *common.Status `json:"lastTriggerError,omitempty"`
+
+	// Output only. The resource name of the most recent initiated
+	//  RestoreTemplateExecution.
+	//  Format:
+	//  `projects/{project}/locations/{location}/restoreTemplates/{restore_template}/executions/{execution}`
+	// +kcc:proto:field=google.cloud.backupdr.v1.TriggerSummary.last_verification_execution
+	LastVerificationExecution *string `json:"lastVerificationExecution,omitempty"`
+}
 
 // +kcc:observedstate:proto=google.cloud.backupdr.v1.WorkforceIdentityBasedManagementURI
 type WorkforceIdentityBasedManagementURIObservedState struct {

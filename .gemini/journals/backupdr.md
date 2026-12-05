@@ -1,3 +1,13 @@
+### [2026-12-04] Greenfield Step 1a: Prepopulate direct KRM types, identity, and judgement queue for BackupDRRestoreVerificationPlanAssociation
+- **Context**: Prepopulating direct KRM types, identity, reference, and `judgement_queue.yaml` for `BackupDRRestoreVerificationPlanAssociation` under `backupdr.cnrm.cloud.google.com/v1alpha1` (Issue #17178).
+- **Protos & Dependencies**: Added `google/cloud/backupdr/v1/restore_verification_plan_association.proto` under `mockgcp/apis/google/cloud/backupdr/v1/` and wired proto link tracking in `dev/tools/controllerbuilder/pkg/sourcelinks/sourcelinks.go` (`kccProtoOverrides`).
+- **Generator Config (`apis/backupdr/generate.sh`)**: Added `generate-types --prepopulate-resource`, `generate-identity`, and updated `generate-mapper` for `BackupDRRestoreVerificationPlanAssociation:RestoreVerificationPlanAssociation`.
+- **KRM Types & CRD**: Generated initial `BackupDRRestoreVerificationPlanAssociation` types, deepcopy methods, and CRD manifest under `config/crds/resources/`.
+- **Identity & Reference**: Emitted canonical `BackupDRRestoreVerificationPlanAssociationIdentity`, `BackupDRRestoreVerificationPlanAssociationRef`, and unit conformance tests.
+- **Judgement Queue (`apis/backupdr/judgement_queue.yaml`)**: Initialized judgement queue with open triage entries for Step 1b.
+- **Release Bundle**: Added `BackupDRRestoreVerificationPlanAssociation` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+- **Exceptions**: Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+
 ### [2026-11-26] Greenfield Step 1b: Triage judgement queue and finalize direct KRM types and identity for BackupDRRestoreTemplate
 - **Context**: Triaged `apis/backupdr/judgement_queue.yaml` and finalized KRM types and identity for `BackupDRRestoreTemplate` (Issue #16512).
 - **Details**:
