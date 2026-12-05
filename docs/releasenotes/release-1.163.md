@@ -2,17 +2,17 @@
 
 ## New Alpha Resources (Direct Reconciler):
 
-*   `ApiHubDependency`
-    *   Manage [API Hub dependencies](https://cloud.google.com/api-hub/docs) to track relationships between APIs.
+*   `APIHubDependency`
+    *   Manage [API Hub dependencies](https://cloud.google.com/apigee/docs/apihub/what-is-api-hub) to track relationships between APIs.
 
-*   `ApiHubDeployment`
-    *   Manage [API Hub deployments](https://cloud.google.com/api-hub/docs) to represent deployed API services.
+*   `APIHubDeployment`
+    *   Manage [API Hub deployments](https://cloud.google.com/apigee/docs/apihub/what-is-api-hub) to represent deployed API services.
 
 *   `CCInsightsConversation`
-    *   Manage [Contact Center Insights conversations](https://cloud.google.com/contact-center/insights/docs) to store and analyze customer interaction data.
+    *   Manage [Contact Center Insights conversations](https://docs.cloud.google.com/contact-center/insights/docs) to store and analyze customer interaction data.
 
 *   `CCInsightsView`
-    *   Manage [Contact Center Insights views](https://cloud.google.com/contact-center/insights/docs) to create filtered views of conversations.
+    *   Manage [Contact Center Insights views](https://docs.cloud.google.com/contact-center/insights/docs) to create filtered views of conversations.
 
 *   `ComputeCompositeHealthCheck`
     *   Manage [Compute Engine composite health checks](https://cloud.google.com/load-balancing/docs/health-checks) to aggregate multiple health check evaluations.
@@ -33,10 +33,10 @@
     *   Manage [Developer Connect insights configurations](https://cloud.google.com/developer-connect/docs) to configure engineering metrics and insights.
 
 *   `DialogflowGenerator`
-    *   Manage [Dialogflow CX generators](https://cloud.google.com/dialogflow/cx/docs/concept/generators) to define LLM prompt templates and generate dynamic agent responses.
+    *   Manage [Dialogflow generators](https://cloud.google.com/dialogflow/docs) to define LLM prompt templates and generate dynamic agent responses.
 
 *   `DialogflowSipTrunk`
-    *   Manage [Dialogflow CX SIP trunks](https://cloud.google.com/dialogflow/cx/docs) to integrate telephone systems with Dialogflow CX agents.
+    *   Manage [Dialogflow SIP trunks](https://cloud.google.com/dialogflow/docs) to integrate telephone systems with Dialogflow agents.
 
 *   `DiscoveryEngineConversation`
     *   Manage [Discovery Engine conversations](https://cloud.google.com/generative-ai-app-builder/docs) to manage chat conversations and sessions.
@@ -59,13 +59,13 @@
 *   `NetworkConnectivityMulticloudDataTransferConfig`
     *   Manage [Network Connectivity multicloud data transfer configurations](https://cloud.google.com/network-connectivity/docs) to configure data transfers across cloud providers.
 
-*   `NetworkManagementVpcFlowLogsConfig`
+*   `NetworkManagementVPCFlowLogsConfig`
     *   Manage [Network Management VPC flow logs configurations](https://cloud.google.com/vpc/docs/flow-logs) to configure advanced VPC flow log collection and analysis.
 
 *   `NetworkSecurityMirroringDeploymentGroup`
     *   Manage [Network Security packet mirroring deployment groups](https://cloud.google.com/vpc/docs/packet-mirroring) to orchestrate network packet mirroring deployments.
 
-*   `NetworkSecurityUrlList`
+*   `NetworkSecurityURLList`
     *   Manage [Network Security URL lists](https://cloud.google.com/secure-web-proxy/docs/overview) to define URL patterns for Secure Web Proxy policies.
 
 *   `NetworkServicesAuthzExtension`
@@ -107,10 +107,6 @@ support (and we list some of the issues that this fixes):
 
 *   `AppEngineDomainMapping`
     *   Support direct reconciliation (opt-in).
-
-The following resources now use the direct reconciler by default:
-
-*   `IAMPartialPolicy`
 
 ## New Features:
 
