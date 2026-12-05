@@ -4,7 +4,7 @@
 - **Resource Name:** `widgetconfig-${uniqueId} (resourceID: default_search_widget_config)`
 - **Source Log:** `_http.log` (13 total HTTP entries, 8 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:b395a70c72bb04b8`
+- **Integrity Hash:** `sha256:20af6492d3390141`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

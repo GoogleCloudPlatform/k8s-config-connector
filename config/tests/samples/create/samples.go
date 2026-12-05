@@ -169,6 +169,10 @@ func RunCreateDeleteTest(t *Harness, opt CreateDeleteTestOptions) {
 		}
 		if opt.CreateInOrder && !opt.SkipWaitForReady {
 			waitForReadySingleResource(t, u, DefaultWaitForReadyTimeout)
+			if t.GCPTarget == GCPTargetModeReal && u.GetKind() == "TagsTagValue" && opt.PrimaryResource != nil && opt.PrimaryResource.GetKind() == "ResourceManagerTagHold" {
+				t.Log("waiting 65s for TagValue to propagate to TagHold service...")
+				time.Sleep(65 * time.Second)
+			}
 		}
 	}
 

@@ -194,6 +194,10 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	replacements.ReplacePath(".status.existingMatchingUsageInfo.timestamp", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".status.observedState.status.existingMatchingUsageInfo.timestamp", mockgcpregistry.PlaceholderTimestamp)
 
+	// License
+	replacements.ReplacePath(".licenseCode", 1234567890)
+	replacements.ReplacePath(".status.observedState.licenseCode", 1234567890)
+
 	transformComputeResources := func(m map[string]any) {
 		if m["kind"] == "compute#urlMap" {
 			delete(m, "status")

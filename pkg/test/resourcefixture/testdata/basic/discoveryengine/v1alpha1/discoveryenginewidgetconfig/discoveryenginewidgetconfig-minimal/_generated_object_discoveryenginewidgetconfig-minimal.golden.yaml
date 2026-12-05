@@ -25,7 +25,7 @@ status:
   externalRef: projects/${projectId}/locations/global/collections/default_collection/dataStores/datastore-${uniqueId}/widgetConfigs/default_search_widget_config
   observedGeneration: 2
   observedState:
-    configID: fc352bc0-c024-4b2d-ab4d-3cc68680ebd0
+    configID: ${configID}
     createTime: "1970-01-01T00:00:00Z"
     dataStoreType: STRUCTURED
     uiSettings:

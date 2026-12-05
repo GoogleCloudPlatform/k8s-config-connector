@@ -68,6 +68,12 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 		if path == ".name" || path == ".response.name" {
 			name = value
 		}
+		if path == ".name" || path == ".response.name" || path == ".tagHolds[].name" || path == ".response.tagHolds[].name" {
+			tokens := strings.Split(value, "/")
+			if len(tokens) == 4 && tokens[0] == "tagValues" && tokens[2] == "tagHolds" {
+				replacements.ReplaceStringValue(tokens[3], "${tagHoldID}")
+			}
+		}
 		if path == ".projectNumber" {
 			replacements.ReplaceStringValue(value, "${projectNumber}")
 		}

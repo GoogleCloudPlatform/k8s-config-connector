@@ -135,7 +135,7 @@ X-Xss-Protection: 0
   "description": "A maximal Compute License for E2E testing",
   "id": "000000000000000000000",
   "kind": "compute#license",
-  "licenseCode": "6897853162713229499",
+  "licenseCode": 1234567890,
   "minimumRetention": {
     "nanos": 0,
     "seconds": "3600"
@@ -260,7 +260,7 @@ X-Xss-Protection: 0
   "description": "A maximal Compute License for E2E testing",
   "id": "000000000000000000000",
   "kind": "compute#license",
-  "licenseCode": "6897853162713229499",
+  "licenseCode": 1234567890,
   "minimumRetention": {
     "nanos": 0,
     "seconds": "7200"

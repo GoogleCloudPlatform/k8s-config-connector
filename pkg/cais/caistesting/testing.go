@@ -195,6 +195,10 @@ func NormalizeDynamicIDs(s string) string {
 		if idx := strings.Index(line, "/connections/"); idx != -1 {
 			lines[i] = line[:idx+len("/connections/")]
 		}
+		// Normalize ResourceManagerTagHold UUIDs: tagValues/.../tagHolds/<tagHoldId>
+		if idx := strings.Index(line, "/tagHolds/"); idx != -1 {
+			lines[i] = line[:idx+len("/tagHolds/")] + "${tagHoldID}"
+		}
 		// Normalize KMSKeyHandle keyHandles IDs: locations/.../keyHandles/<keyHandleId>
 		if idx := strings.Index(line, "/keyHandles/"); idx != -1 {
 			start := idx + len("/keyHandles/")
@@ -434,9 +438,9 @@ func NormalizeDynamicIDs(s string) string {
 			}
 		}
 		// Normalize TagHolds parent TagValue ID: tagValues/<tagValueID>/tagHolds/<tagHoldID>
-		if strings.Contains(line, "/tagValues/") && strings.Contains(line, "/tagHolds/") {
+		if strings.Contains(lines[i], "/tagValues/") && strings.Contains(lines[i], "/tagHolds/") {
 			re := regexp.MustCompile(`/tagValues/\d+/tagHolds/`)
-			lines[i] = re.ReplaceAllString(line, "/tagValues/$${tagValueID}/tagHolds/")
+			lines[i] = re.ReplaceAllString(lines[i], "/tagValues/$${tagValueID}/tagHolds/")
 		}
 	}
 	return strings.Join(lines, "\n")

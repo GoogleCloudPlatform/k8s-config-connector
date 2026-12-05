@@ -1,6 +1,7 @@
+# Phase: CREATE
 POST https://bigqueryconnection.googleapis.com/v1/projects/${projectId}/locations/azure-eastus2/connections?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fazure-eastus2
 
 {
@@ -28,15 +29,16 @@ X-Xss-Protection: 0
   },
   "creationTime": "123456789",
   "lastModifiedTime": "123456789",
-  "name": "projects/${projectNumber}/locations/azure-eastus2/connections/71389360-831c-431d-8975-837aee2153be"
+  "name": "projects/${projectNumber}/locations/azure-eastus2/connections/${connectionID}"
 }
 
 ---
 
-GET https://bigqueryconnection.googleapis.com/v1/projects/${projectId}/locations/azure-eastus2/connections/71389360-831c-431d-8975-837aee2153be?%24alt=json%3Benum-encoding%3Dint
+# Phase: UPDATE
+GET https://bigqueryconnection.googleapis.com/v1/projects/${projectId}/locations/azure-eastus2/connections/${connectionID}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
-X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fazure-eastus2%2Fconnections%2F71389360-831c-431d-8975-837aee2153be
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fazure-eastus2%2Fconnections%2F${connectionID}
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -56,22 +58,22 @@ X-Xss-Protection: 0
   },
   "creationTime": "123456789",
   "lastModifiedTime": "123456789",
-  "name": "projects/${projectNumber}/locations/azure-eastus2/connections/71389360-831c-431d-8975-837aee2153be"
+  "name": "projects/${projectNumber}/locations/azure-eastus2/connections/${connectionID}"
 }
 
 ---
 
-PATCH https://bigqueryconnection.googleapis.com/v1/projects/${projectId}/locations/azure-eastus2/connections/71389360-831c-431d-8975-837aee2153be?%24alt=json%3Benum-encoding%3Dint&updateMask=azure.customerTenantId%2Cazure.federatedApplicationClientId
+PATCH https://bigqueryconnection.googleapis.com/v1/projects/${projectId}/locations/azure-eastus2/connections/${connectionID}?%24alt=json%3Benum-encoding%3Dint&updateMask=azure.customerTenantId%2Cazure.federatedApplicationClientId
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
-X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fazure-eastus2%2Fconnections%2F71389360-831c-431d-8975-837aee2153be
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fazure-eastus2%2Fconnections%2F${connectionID}
 
 {
   "azure": {
     "customerTenantId": "customer-tenant-id-2222222",
     "federatedApplicationClientId": "b43eeeee-eeee-eeee-eeee-a480155501ce-001"
   },
-  "name": "projects/${projectNumber}/locations/azure-eastus2/connections/71389360-831c-431d-8975-837aee2153be"
+  "name": "projects/${projectNumber}/locations/azure-eastus2/connections/${connectionID}"
 }
 
 200 OK
@@ -92,15 +94,16 @@ X-Xss-Protection: 0
   },
   "creationTime": "123456789",
   "lastModifiedTime": "123456789",
-  "name": "projects/${projectNumber}/locations/azure-eastus2/connections/71389360-831c-431d-8975-837aee2153be"
+  "name": "projects/${projectNumber}/locations/azure-eastus2/connections/${connectionID}"
 }
 
 ---
 
-GET https://bigqueryconnection.googleapis.com/v1/projects/${projectId}/locations/azure-eastus2/connections/71389360-831c-431d-8975-837aee2153be?%24alt=json%3Benum-encoding%3Dint
+# Phase: DELETE
+GET https://bigqueryconnection.googleapis.com/v1/projects/${projectId}/locations/azure-eastus2/connections/${connectionID}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
-X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fazure-eastus2%2Fconnections%2F71389360-831c-431d-8975-837aee2153be
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fazure-eastus2%2Fconnections%2F${connectionID}
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -120,15 +123,15 @@ X-Xss-Protection: 0
   },
   "creationTime": "123456789",
   "lastModifiedTime": "123456789",
-  "name": "projects/${projectNumber}/locations/azure-eastus2/connections/71389360-831c-431d-8975-837aee2153be"
+  "name": "projects/${projectNumber}/locations/azure-eastus2/connections/${connectionID}"
 }
 
 ---
 
-DELETE https://bigqueryconnection.googleapis.com/v1/projects/${projectId}/locations/azure-eastus2/connections/71389360-831c-431d-8975-837aee2153be?%24alt=json%3Benum-encoding%3Dint
+DELETE https://bigqueryconnection.googleapis.com/v1/projects/${projectId}/locations/azure-eastus2/connections/${connectionID}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
-X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fazure-eastus2%2Fconnections%2F71389360-831c-431d-8975-837aee2153be
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fazure-eastus2%2Fconnections%2F${connectionID}
 
 200 OK
 Content-Type: application/json; charset=UTF-8
