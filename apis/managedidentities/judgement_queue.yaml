@@ -25,20 +25,28 @@ entries:
     group: managedidentities.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: removed Location (global resource), preserved Spec.Labels, and converted AuthorizedNetworks to AuthorizedNetworkRefs ([]computerefs.ComputeNetworkRef)
   - kind: ManagedIdentitiesDomain
     group: managedidentities.cnrm.cloud.google.com
     reason: identity-multi-pattern
     detail: proto message google.cloud.managedidentities.v1.Domain declares 2 resource name patterns (projects/{project}/locations/{location}/domains/{domain}, projects/{project}/locations/global/domains/{domain}); generated identity uses "projects/{project}/locations/global/domains/{domain}" (pass --pattern ManagedIdentitiesDomain=<pattern> to override)
-    status: open
+    status: resolved
+    resolution: accepted
+    note: confirmed canonical projects/{project}/locations/global/domains/{domain} pattern matching CAI and REST API
   - kind: ManagedIdentitiesDomain
     group: managedidentities.cnrm.cloud.google.com
     reason: verify-resource-docs-link
     detail: 'none of these loaded as a page ending in /v1/projects.locations.domains: https://docs.cloud.google.com/managed-microsoft-ad/docs/reference/rest/v1/projects.locations.domains'
-    status: open
+    status: resolved
+    resolution: edited
+    note: updated doc link to valid https://cloud.google.com/managed-microsoft-ad/docs/reference/rest/v1/projects.locations.global.domains URL
   - kind: ManagedIdentitiesDomain
     group: managedidentities.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
-    status: open
+    status: resolved
+    resolution: edited
+    note: removed location because ManagedIdentitiesDomain is a global resource under projects/{project}/locations/global/domains/{domain}

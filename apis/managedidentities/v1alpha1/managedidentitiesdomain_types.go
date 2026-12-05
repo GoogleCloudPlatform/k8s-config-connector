@@ -15,12 +15,12 @@
 // API sources for ManagedIdentitiesDomain, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/1765b559c42386788ff0c6412491277b4791107a/google/cloud/managedidentities/v1/resource.proto
 // +kcc:source:service-docs=https://cloud.google.com/managed-microsoft-ad/
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/managed-microsoft-ad/docs/reference/rest/v1/projects.locations.domains
+// +kcc:source:resource-docs=https://cloud.google.com/managed-microsoft-ad/docs/reference/rest/v1/projects.locations.global.domains
 
 package v1alpha1
 
 import (
+	computerefs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/refs"
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -33,13 +33,12 @@ var ManagedIdentitiesDomainGVK = GroupVersion.WithKind("ManagedIdentitiesDomain"
 // +kcc:required-from-proto
 type ManagedIdentitiesDomainSpec struct {
 	// The project that this resource belongs to.
+	// +required
 	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
 
 	// The ManagedIdentitiesDomain name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
+
 	// Optional. Resource labels that can contain user-provided metadata.
 	// +kcc:proto:field=google.cloud.managedidentities.v1.Domain.labels
 	Labels map[string]string `json:"labels,omitempty"`
@@ -50,7 +49,7 @@ type ManagedIdentitiesDomainSpec struct {
 	//  The domain is only available on networks listed in `authorized_networks`.
 	//  If CIDR subnets overlap between networks, domain creation will fail.
 	// +kcc:proto:field=google.cloud.managedidentities.v1.Domain.authorized_networks
-	AuthorizedNetworks []string `json:"authorizedNetworks,omitempty"`
+	AuthorizedNetworkRefs []computerefs.ComputeNetworkRef `json:"authorizedNetworkRefs,omitempty"`
 
 	// Required. The CIDR range of internal addresses that are reserved for this
 	//  domain. Reserved networks must be /24 or larger. Ranges must be

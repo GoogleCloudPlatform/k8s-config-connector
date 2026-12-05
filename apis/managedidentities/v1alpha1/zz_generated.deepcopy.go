@@ -19,6 +19,7 @@
 package v1alpha1
 
 import (
+	refs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/refs"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	k8sv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
@@ -153,11 +154,6 @@ func (in *ManagedIdentitiesDomainSpec) DeepCopyInto(out *ManagedIdentitiesDomain
 		*out = new(v1beta1.ProjectRef)
 		**out = **in
 	}
-	if in.Location != nil {
-		in, out := &in.Location, &out.Location
-		*out = new(string)
-		**out = **in
-	}
 	if in.ResourceID != nil {
 		in, out := &in.ResourceID, &out.ResourceID
 		*out = new(string)
@@ -170,9 +166,9 @@ func (in *ManagedIdentitiesDomainSpec) DeepCopyInto(out *ManagedIdentitiesDomain
 			(*out)[key] = val
 		}
 	}
-	if in.AuthorizedNetworks != nil {
-		in, out := &in.AuthorizedNetworks, &out.AuthorizedNetworks
-		*out = make([]string, len(*in))
+	if in.AuthorizedNetworkRefs != nil {
+		in, out := &in.AuthorizedNetworkRefs, &out.AuthorizedNetworkRefs
+		*out = make([]refs.ComputeNetworkRef, len(*in))
 		copy(*out, *in)
 	}
 	if in.ReservedIPRange != nil {
