@@ -34,10 +34,6 @@
       "reason": "Attaches, modifies, or disassociates a project's billing account link; requires external Cloud Billing account ownership / roles/billing.user in addition to an isolated project."
     },
     {
-      "pattern": "^cloudchannel\\.googleapis\\.com/.*$",
-      "reason": "Requires Google Cloud Partner Advantage reseller/distributor enrollment and Partner Sales Console (#15951)."
-    },
-    {
       "pattern": "^cloudcontrolspartner\\.googleapis\\.com/Customer$",
       "reason": "Requires Cloud Controls Partner organization enrollment."
     },
