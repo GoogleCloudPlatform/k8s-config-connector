@@ -47,9 +47,9 @@ type webhookModel struct {
 	config config.ControllerConfig
 }
 
-func (m *webhookModel) client(ctx context.Context, location string) (*cx.WebhooksClient, error) {
+func (m *webhookModel) client(ctx context.Context, projectID, location string) (*cx.WebhooksClient, error) {
 	var opts []option.ClientOption
-	opts, err := m.config.RESTClientOptions()
+	opts, err := m.config.RESTClientOptions(config.WithDefaultQuotaProject(projectID))
 	if err != nil {
 		return nil, err
 	}
@@ -95,7 +95,7 @@ func (m *webhookModel) AdapterForObject(ctx context.Context, op *directbase.Adap
 		return nil, mapCtx.Err()
 	}
 
-	gcpClient, err := m.client(ctx, id.Location)
+	gcpClient, err := m.client(ctx, id.Project, id.Location)
 	if err != nil {
 		return nil, err
 	}
@@ -113,7 +113,7 @@ func (m *webhookModel) AdapterForURL(ctx context.Context, url string) (directbas
 		return nil, nil
 	}
 
-	gcpClient, err := m.client(ctx, id.Location)
+	gcpClient, err := m.client(ctx, id.Project, id.Location)
 	if err != nil {
 		return nil, err
 	}

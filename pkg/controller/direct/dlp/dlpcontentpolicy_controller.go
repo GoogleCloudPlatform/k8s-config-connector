@@ -34,7 +34,6 @@ import (
 
 	gcp "cloud.google.com/go/dlp/apiv2"
 	dlppb "cloud.google.com/go/dlp/apiv2/dlppb"
-	"google.golang.org/api/option"
 
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -74,7 +73,7 @@ func (m *modelContentPolicy) AdapterForObject(ctx context.Context, op *directbas
 	id := i.(*krm.DLPContentPolicyIdentity)
 
 	// Get dlp GCP client
-	gcpClient, err := m.client(ctx)
+	gcpClient, err := m.client(ctx, id.Project)
 	if err != nil {
 		return nil, err
 	}
@@ -89,15 +88,14 @@ func (m *modelContentPolicy) AdapterForURL(ctx context.Context, url string) (dir
 	if err := id.FromExternal(url); err != nil {
 		return nil, fmt.Errorf("parsing DLPContentPolicy URL %q: %w", url, err)
 	}
-	gcpClient, err := m.client(ctx)
+	gcpClient, err := m.client(ctx, id.Project)
 	if err != nil {
 		return nil, err
 	}
 	return newContentPolicyAdapter(id, gcpClient, nil), nil
 }
-func (m *modelContentPolicy) client(ctx context.Context) (*gcp.Client, error) {
-	var opts []option.ClientOption
-	opts, err := m.config.RESTClientOptions()
+func (m *modelContentPolicy) client(ctx context.Context, projectID string) (*gcp.Client, error) {
+	opts, err := m.config.RESTClientOptions(config.WithDefaultQuotaProject(projectID))
 	if err != nil {
 		return nil, err
 	}

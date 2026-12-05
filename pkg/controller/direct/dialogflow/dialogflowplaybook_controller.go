@@ -74,7 +74,7 @@ func (m *modelPlaybook) AdapterForObject(ctx context.Context, op *directbase.Ada
 	id := i.(*krm.DialogflowPlaybookIdentity)
 
 	// Get dialogflow GCP client
-	gcpClient, err := m.client(ctx)
+	gcpClient, err := m.client(ctx, id.Project)
 	if err != nil {
 		return nil, err
 	}
@@ -93,7 +93,7 @@ func (m *modelPlaybook) AdapterForURL(ctx context.Context, url string) (directba
 	if err := id.FromExternal(url); err != nil {
 		return nil, nil
 	}
-	gcpClient, err := m.client(ctx)
+	gcpClient, err := m.client(ctx, id.Project)
 	if err != nil {
 		return nil, err
 	}
@@ -102,9 +102,9 @@ func (m *modelPlaybook) AdapterForURL(ctx context.Context, url string) (directba
 		gcpClient: gcpClient,
 	}, nil
 }
-func (m *modelPlaybook) client(ctx context.Context) (*gcp.PlaybooksClient, error) {
+func (m *modelPlaybook) client(ctx context.Context, projectID string) (*gcp.PlaybooksClient, error) {
 	var opts []option.ClientOption
-	opts, err := m.config.RESTClientOptions()
+	opts, err := m.config.RESTClientOptions(config.WithDefaultQuotaProject(projectID))
 	if err != nil {
 		return nil, err
 	}

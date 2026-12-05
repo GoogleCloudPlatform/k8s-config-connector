@@ -73,7 +73,7 @@ func (m *modelCompanionAgent) AdapterForObject(ctx context.Context, op *directba
 	}
 
 	// Get dialogflow GCP client
-	gcpClient, err := m.client(ctx, id.Location)
+	gcpClient, err := m.client(ctx, id.Project, id.Location)
 	if err != nil {
 		return nil, err
 	}
@@ -92,7 +92,7 @@ func (m *modelCompanionAgent) AdapterForURL(ctx context.Context, url string) (di
 	if err := id.FromExternal(url); err != nil {
 		return nil, nil
 	}
-	gcpClient, err := m.client(ctx, id.Location)
+	gcpClient, err := m.client(ctx, id.Project, id.Location)
 	if err != nil {
 		return nil, err
 	}
@@ -101,9 +101,9 @@ func (m *modelCompanionAgent) AdapterForURL(ctx context.Context, url string) (di
 		gcpClient: gcpClient,
 	}, nil
 }
-func (m *modelCompanionAgent) client(ctx context.Context, location string) (*gcp.CompanionAgentsClient, error) {
+func (m *modelCompanionAgent) client(ctx context.Context, projectID, location string) (*gcp.CompanionAgentsClient, error) {
 	var opts []option.ClientOption
-	opts, err := m.config.RESTClientOptions()
+	opts, err := m.config.RESTClientOptions(config.WithDefaultQuotaProject(projectID))
 	if err != nil {
 		return nil, err
 	}

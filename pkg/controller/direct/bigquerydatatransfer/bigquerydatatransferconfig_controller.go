@@ -31,7 +31,6 @@ import (
 
 	gcp "cloud.google.com/go/bigquery/datatransfer/apiv1"
 	bigquerydatatransferpb "cloud.google.com/go/bigquery/datatransfer/apiv1/datatransferpb"
-	"google.golang.org/api/option"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
@@ -57,9 +56,8 @@ type model struct {
 	config config.ControllerConfig
 }
 
-func (m *model) client(ctx context.Context) (*gcp.Client, error) {
-	var opts []option.ClientOption
-	opts, err := m.config.RESTClientOptions()
+func (m *model) client(ctx context.Context, projectID string) (*gcp.Client, error) {
+	opts, err := m.config.RESTClientOptions(config.WithDefaultQuotaProject(projectID))
 	if err != nil {
 		return nil, err
 	}
@@ -176,7 +174,7 @@ func (m *model) AdapterForObject(ctx context.Context, op *directbase.AdapterForO
 	}
 
 	// Get bigquerydatatransfer GCP client
-	gcpClient, err := m.client(ctx)
+	gcpClient, err := m.client(ctx, projectID)
 	if err != nil {
 		return nil, err
 	}

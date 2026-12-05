@@ -73,7 +73,7 @@ func (m *modelConversationProfile) AdapterForObject(ctx context.Context, op *dir
 	}
 
 	// Get dialogflow GCP client
-	gcpClient, err := m.client(ctx, id.Location)
+	gcpClient, err := m.client(ctx, id.Project, id.Location)
 	if err != nil {
 		return nil, err
 	}
@@ -92,7 +92,7 @@ func (m *modelConversationProfile) AdapterForURL(ctx context.Context, url string
 	if err := id.FromExternal(url); err != nil {
 		return nil, nil
 	}
-	gcpClient, err := m.client(ctx, id.Location)
+	gcpClient, err := m.client(ctx, id.Project, id.Location)
 	if err != nil {
 		return nil, err
 	}
@@ -101,9 +101,9 @@ func (m *modelConversationProfile) AdapterForURL(ctx context.Context, url string
 		gcpClient: gcpClient,
 	}, nil
 }
-func (m *modelConversationProfile) client(ctx context.Context, location string) (*gcp.ConversationProfilesClient, error) {
+func (m *modelConversationProfile) client(ctx context.Context, projectID, location string) (*gcp.ConversationProfilesClient, error) {
 	var opts []option.ClientOption
-	opts, err := m.config.RESTClientOptions()
+	opts, err := m.config.RESTClientOptions(config.WithDefaultQuotaProject(projectID))
 	if err != nil {
 		return nil, err
 	}
