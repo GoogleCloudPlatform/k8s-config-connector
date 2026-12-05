@@ -1,0 +1,38 @@
+apiVersion: managedidentities.cnrm.cloud.google.com/v1alpha1
+kind: ManagedIdentitiesDomain
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: ad.max-${uniqueId}.com
+  namespace: ${uniqueId}
+spec:
+  admin: setupadmin
+  authorizedNetworkRefs:
+  - name: ${networkID}
+  labels:
+    env: updated
+    extra: label
+    managed-by: kcc
+  locations:
+  - us-central1
+  projectRef:
+    external: ${projectId}
+  reservedIPRange: 10.254.0.0/24
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/global/domains/ad.max-${uniqueId}.com
+  observedGeneration: 2
+  observedState:
+    createTime: "1970-01-01T00:00:00Z"
+    fqdn: ad.max-${uniqueId}.com
+    state: READY
+    updateTime: "1970-01-01T00:00:00Z"

@@ -158,6 +158,7 @@ cloud.google.com/go/longrunning v1.5.0 h1:aGonu6LHQl38DyozLs2jxGieI4Ixk+7GTnmHVc
 cloud.google.com/go/longrunning v1.5.0/go.mod h1:vjM1U85ZQuTv8lJoUBSA44HLWvM6BBFeaSJYGFF1Q00=
 cloud.google.com/go/lustre v1.3.1 h1:yDbUqEp//0MZYT51xpxUrLNrAtxUNtP6u8hV/oINMtM=
 cloud.google.com/go/lustre v1.3.1/go.mod h1:YMqddpkdznws3PmJUdkNC8xDvcxh4OjB6eNM4i01MBk=
+cloud.google.com/go/managedidentities v1.6.5/go.mod h1:fkFI2PwwyRQbjLxlm5bQ8SjtObFMW3ChBGNqaMcgZjI=
 cloud.google.com/go/managedkafka v0.8.1 h1:Bd5KPCg/TkknTyHYh/tYqGhmSJmINDBK0QGL/CoBZfg=
 cloud.google.com/go/managedkafka v0.8.1/go.mod h1:avX/DyZA0vPVlhJjt0wQ4q36kh6Ex/zEpScKyWBJdhg=
 cloud.google.com/go/maps v1.43.0 h1:wnaL0IgoQKzKYhCTzGjpKdNI9h5FRoPF8hjfilXiAlE=

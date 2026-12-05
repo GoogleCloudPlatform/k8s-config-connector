@@ -7864,12 +7864,6 @@
 [missing_field] crd=logginglogscopes.logging.cnrm.cloud.google.com version=v1alpha1: field ".spec.resourceRefs[]" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=lustredirectorypolicies.lustre.cnrm.cloud.google.com version=v1alpha1: field ".spec.directoryPath" is not set in unstructured objects
 [missing_field] crd=lustredirectorypolicies.lustre.cnrm.cloud.google.com version=v1alpha1: field ".spec.parentRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=managedidentitiesdomains.managedidentities.cnrm.cloud.google.com version=v1alpha1: field ".spec.admin" is not set in unstructured objects
-[missing_field] crd=managedidentitiesdomains.managedidentities.cnrm.cloud.google.com version=v1alpha1: field ".spec.authorizedNetworkRefs[]" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=managedidentitiesdomains.managedidentities.cnrm.cloud.google.com version=v1alpha1: field ".spec.labels" is not set in unstructured objects
-[missing_field] crd=managedidentitiesdomains.managedidentities.cnrm.cloud.google.com version=v1alpha1: field ".spec.locations[]" is not set in unstructured objects
-[missing_field] crd=managedidentitiesdomains.managedidentities.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=managedidentitiesdomains.managedidentities.cnrm.cloud.google.com version=v1alpha1: field ".spec.reservedIPRange" is not set in unstructured objects
 [missing_field] crd=managedkafkaconnectclusters.managedkafka.cnrm.cloud.google.com version=v1alpha1: field ".spec.config" is not set in unstructured objects
 [missing_field] crd=managedkafkaconnectclusters.managedkafka.cnrm.cloud.google.com version=v1alpha1: field ".spec.gcpConfig.secretPaths[].external" is not set in unstructured objects
 [missing_field] crd=managedkafkaconnectclusters.managedkafka.cnrm.cloud.google.com version=v1alpha1: field ".spec.gcpConfig.secretPaths[].name" is not set in unstructured objects
