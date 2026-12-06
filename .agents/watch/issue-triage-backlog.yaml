@@ -27,7 +27,7 @@
 # allows.
 # pace: at most 2 issues waiting on triage at once (counting issues labelled
 # overseer/triage by hand, so the backlog backs off while those wait), and
-# at most 12 handed on a day. Raise it here; per-day: 0 pauses it.
+# at most 24 handed on a day. Raise it here; per-day: 0 pauses it.
 # Order 7: after issue-triage (6). Needs a factory with scan and pace
 # (gke-labs/gemini-for-kubernetes-development#2290).
 name: issue-triage-backlog
@@ -51,4 +51,4 @@ run:
 policy:
   pace:
     in-flight: 2
-    per-day: 12
+    per-day: 24
