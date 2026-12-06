@@ -96,12 +96,15 @@ start:
 
         Rules:
         - Labels: only these, as the skill's outcome table says -
-          overseer/needs-human (outcome human only - an issue waiting on a
-          person's decision), duplicate (outcome close-duplicate), and
+          exactly one outcome label, triaged/<outcome>: triaged/plan,
+          triaged/greenfield-graph, triaged/brownfield-graph,
+          triaged/field-change-graph, triaged/blocked, triaged/human,
+          triaged/obsolete (close-obsolete) or triaged/duplicate
+          (close-duplicate); with it, overseer/plan for outcome plan (it
+          starts planning), overseer/needs-human for outcome human (an issue
+          waiting on a person's decision), duplicate for close-duplicate; and
           enhancement, bug or resource request when the issue does not have it
-          yet. The plan, graph, blocked and close-obsolete outcomes add no
-          outcome label: never add overseer/plan, a person does. Never any
-          other label.
+          yet. Never any other label.
         - The assessment is the report the skill's "Report" section describes:
           the one-line outcome, then the Links lines, each on a line of its
           own and starting it - "Duplicate of #<n>" (for close-duplicate,

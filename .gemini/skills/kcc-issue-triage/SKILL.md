@@ -141,14 +141,18 @@ it reproduces from the issue's description.
 
 | Outcome | When | Labels |
 |---|---|---|
-| `plan` | ready to be planned: a field change on an alpha resource, a non-breaking change on a beta resource, a clear bug fix, a qualifying promotion | none (a person adds `overseer/plan`, see below) |
-| `greenfield-graph` | a new resource KCC does not have | none |
-| `brownfield-graph` | an existing kind to migrate to direct, or a field change or bug that must wait for one | none |
-| `field-change-graph` | a field change too large for one PR | none |
-| `blocked` | it cannot go ahead until another issue or PR lands (a migration the field change must follow, a parent kind not in KCC yet, a client library or proto bump, a design decision tracked elsewhere) | none (never `overseer/plan`) |
-| `human` | meta-level asks, non-declarative or breaking changes, unclear bugs, anything else | `overseer/needs-human` |
-| `close-obsolete` | already on master, already fixed, or no longer valid | none |
-| `close-duplicate` | another issue or PR covers it (`Duplicate of #<n>` in the report) | `duplicate` |
+| `plan` | ready to be planned: a field change on an alpha resource, a non-breaking change on a beta resource, a clear bug fix, a qualifying promotion | `triaged/plan`, `overseer/plan` (starts planning) |
+| `greenfield-graph` | a new resource KCC does not have | `triaged/greenfield-graph` |
+| `brownfield-graph` | an existing kind to migrate to direct, or a field change or bug that must wait for one | `triaged/brownfield-graph` |
+| `field-change-graph` | a field change too large for one PR | `triaged/field-change-graph` |
+| `blocked` | it cannot go ahead until another issue or PR lands (a migration the field change must follow, a parent kind not in KCC yet, a client library or proto bump, a design decision tracked elsewhere) | `triaged/blocked` (never `overseer/plan`) |
+| `human` | meta-level asks, non-declarative or breaking changes, unclear bugs, anything else | `triaged/human`, `overseer/needs-human` |
+| `close-obsolete` | already on master, already fixed, or no longer valid | `triaged/obsolete` |
+| `close-duplicate` | another issue or PR covers it (`Duplicate of #<n>` in the report) | `triaged/duplicate`, `duplicate` |
+
+Every triaged issue gets exactly one `triaged/<outcome>` label, the outcome
+for anyone filtering the backlog (`triaged/obsolete` for `close-obsolete`,
+`triaged/duplicate` for `close-duplicate`, `triaged/<outcome>` otherwise).
 
 Add `enhancement` for a feature request, `bug` for a bug, and `resource request`
 for a new resource, when the issue does not have it yet.
@@ -160,12 +164,10 @@ blocks it), and the rule labels every triaged issue `overseer/triaged`; adding
 `overseer/needs-human` to those too would bury the issues that really wait on
 someone.
 
-- **A person adds `overseer/plan`, for now.** Triage recommends `plan` in the
-  report but never adds the label itself: planning puts the issue's text in
-  front of an agent that holds write credentials, so a maintainer reads the
-  recommendation, restates or confirms the issue when its author is external
-  (not `OWNER`, `MEMBER` or `COLLABORATOR` - say which in the report), and
-  adds `overseer/plan`.
+- **A `plan` outcome starts planning.** Triage adds `overseer/plan` with
+  `triaged/plan`, and the overseer's plan rule writes the plan. Say in the
+  report whether the author is external (not `OWNER`, `MEMBER` or
+  `COLLABORATOR`): planning reads the issue's text, which is theirs.
 - Graphs need a person: the report gives the start block. A close is done
   by the overseer's issue-triage rule from the triage result, with a comment
   inviting a reopen, so recommend `close-obsolete` or `close-duplicate` only

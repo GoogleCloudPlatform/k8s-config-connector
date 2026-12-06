@@ -17,11 +17,12 @@
 # .gemini/skills/kcc-issue-triage/SKILL.md): obsolete or duplicate, feature
 # request (meta-level or resource-specific) or bug, and one recommended
 # outcome. The result is commented on it, ending with a ```yaml triage block a
-# later step can act on, and its labels are added: overseer/needs-human only
+# later step can act on, and its labels are added: one triaged/<outcome>
+# label (triaged/plan, triaged/brownfield-graph, triaged/obsolete, ...),
+# overseer/plan for a plan (which starts planning), overseer/needs-human only
 # when it waits on a person's decision, duplicate for a duplicate, and
-# enhancement / bug / resource request to classify it. A recommended plan,
-# graph, close, or blocker (Blocked by #N) is in the comment and adds no label
-# beyond overseer/triaged: for now a person adds overseer/plan.
+# enhancement / bug / resource request to classify it. A recommended graph,
+# close, or blocker (Blocked by #N) is in the comment.
 # An obsolete or duplicate issue is closed (close: completed, not_planned,
 # or duplicate of an issue - GitHub's own marker), with a comment saying it
 # may be reopened if the triage got it wrong; a blocked one gets its
