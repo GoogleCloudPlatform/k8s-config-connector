@@ -121,7 +121,6 @@ BLOCKED_KINDS=(
     "BinaryAuthorizationPlatformPolicy"
     "BlockchainNodeEngineBlockchainNode"
     "CCInsightsIssueModel"
-    "CertificateManagerTrustConfig"
     "ChronicleDataAccessLabel"
     "ChronicleDataAccessScope"
     "ChronicleDataTable"
