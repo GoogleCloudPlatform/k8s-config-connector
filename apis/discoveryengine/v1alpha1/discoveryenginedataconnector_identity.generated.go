@@ -17,17 +17,17 @@
 // +generated:identity
 // krm.group: discoveryengine.cnrm.cloud.google.com
 // krm.version: v1alpha1
-// proto.message: google.cloud.discoveryengine.v1.DataConnector
+// proto.message: google.cloud.discoveryengine.v1.SetUpDataConnectorRequest
 
 package v1alpha1
 
 import (
 	"context"
 	"fmt"
-	"strings"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/identity"
+	refs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/gcpurls"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
@@ -73,18 +73,23 @@ func (i *DiscoveryEngineDataConnectorIdentity) ParentString() string {
 }
 
 func getIdentityFromDiscoveryEngineDataConnectorSpec(ctx context.Context, reader client.Reader, obj *DiscoveryEngineDataConnector) (*DiscoveryEngineDataConnectorIdentity, error) {
-	if obj.Spec.ParentRef == nil {
-		return nil, fmt.Errorf("spec.parentRef is required")
+	projectID, err := refs.ResolveProjectID(ctx, reader, obj)
+	if err != nil {
+		return nil, fmt.Errorf("cannot resolve project: %w", err)
 	}
-	parentRef := *obj.Spec.ParentRef
-	if err := parentRef.Normalize(ctx, reader, obj.GetNamespace()); err != nil {
-		return nil, fmt.Errorf("resolving spec.parentRef: %w", err)
+
+	location, err := refs.GetLocation(obj)
+	if err != nil {
+		return nil, fmt.Errorf("cannot resolve location: %w", err)
 	}
-	parsed := &DiscoveryEngineDataConnectorIdentity{}
-	if err := parsed.FromExternal(strings.TrimSuffix(parentRef.GetExternal(), "/") + "/dataConnector"); err != nil {
-		return nil, fmt.Errorf("parsing spec.parentRef external=%q: %w", parentRef.GetExternal(), err)
-	}
-	return parsed, nil
+
+	collection := common.ValueOf(obj.Spec.CollectionID)
+
+	return &DiscoveryEngineDataConnectorIdentity{
+		Project:    projectID,
+		Location:   location,
+		Collection: collection,
+	}, nil
 }
 
 func (obj *DiscoveryEngineDataConnector) GetIdentity(ctx context.Context, reader client.Reader) (identity.Identity, error) {

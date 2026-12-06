@@ -62,22 +62,6 @@ ${CONTROLLERBUILDER} generate-types \
   --resource DiscoveryEngineSitemap:Sitemap \
   --resource DiscoveryEngineSchema:Schema
 mv ../../../apis/discoveryengine/v1alpha1/types.generated.go ../../../apis/discoveryengine/v1alpha1/v1_types.generated.go
-# HealthcareFhirConfig is generated in types.generated.go for DiscoveryEngineDataConnector (using NEW_PROTO_OUT).
-# In v1_types.generated.go it is unreachable for the v1 resources, so keep it commented out to prevent duplicate type declarations.
-python3 -c '
-path = "../../../apis/discoveryengine/v1alpha1/v1_types.generated.go"
-with open(path, "r") as f:
-    content = f.read()
-target = "// +kcc:proto=google.cloud.discoveryengine.v1.HealthcareFhirConfig\ntype HealthcareFhirConfig struct {"
-if target in content and "/* unreachable type HealthcareFhirConfig" not in content:
-    idx = content.find(target)
-    end_idx = content.find("}\n", idx) + 2
-    block = content[idx:end_idx]
-    new_block = "/* unreachable type HealthcareFhirConfig\n" + block + "*/\n"
-    content = content[:idx] + new_block + content[end_idx:]
-    with open(path, "w") as f:
-        f.write(content)
-'
 
 ${CONTROLLERBUILDER} generate-types \
   --proto-source-path ${PROTO_OUT} \
@@ -100,7 +84,7 @@ ${CONTROLLERBUILDER} generate-types \
   --resource DiscoveryEngineACLConfig:AclConfig \
   --resource DiscoveryEngineAssistant:Assistant \
   --resource DiscoveryEngineCMEKConfig:CmekConfig \
-  --resource DiscoveryEngineDataConnector:DataConnector
+  --resource DiscoveryEngineDataConnector:SetUpDataConnectorRequest
 
 ${CONTROLLERBUILDER} generate-identity \
   --proto-source-path ${NEW_PROTO_OUT} \
@@ -111,20 +95,21 @@ ${CONTROLLERBUILDER} generate-identity \
   --resource DiscoveryEngineACLConfig:AclConfig \
   --resource DiscoveryEngineAssistant:Assistant \
   --resource DiscoveryEngineCMEKConfig:CmekConfig \
-  --resource DiscoveryEngineDataConnector:DataConnector \
+  --resource DiscoveryEngineDataConnector:SetUpDataConnectorRequest \
   --pattern DiscoveryEngineWidgetConfig="projects/{project}/locations/{location}/collections/{collection}/dataStores/{dataStore}/widgetConfigs/{widgetConfig}" \
-  --pattern DiscoveryEngineCMEKConfig="projects/{project}/locations/{location}/cmekConfigs/{cmek_config}"
+  --pattern DiscoveryEngineCMEKConfig="projects/{project}/locations/{location}/cmekConfigs/{cmek_config}" \
+  --pattern DiscoveryEngineDataConnector="projects/{project}/locations/{location}/collections/{collection}/dataConnector"
 
 ${CONTROLLERBUILDER} generate-mapper \
   --proto-source-path ${PROTO_OUT} \
-  --service google.cloud.discoveryengine.v1,google.cloud.discoveryengine.v1beta,google.type \
+  --service google.cloud.discoveryengine.v1,google.cloud.discoveryengine.v1beta \
   --api-version "discoveryengine.cnrm.cloud.google.com/v1alpha1" \
   --multiversion \
   --prepopulate-resource
 
 ${CONTROLLERBUILDER} generate-mapper \
   --proto-source-path ${NEW_PROTO_OUT} \
-  --service google.cloud.discoveryengine.v1,google.cloud.discoveryengine.v1beta,google.type \
+  --service google.cloud.discoveryengine.v1,google.cloud.discoveryengine.v1beta \
   --api-version "discoveryengine.cnrm.cloud.google.com/v1alpha1" \
   --multiversion \
   --prepopulate-resource

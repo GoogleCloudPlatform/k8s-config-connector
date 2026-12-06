@@ -191,11 +191,29 @@ func DestinationConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdiscov
 	return out
 }
 
-func DiscoveryEngineDataConnectorObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DataConnector) *krmdiscoveryenginev1alpha1.DiscoveryEngineDataConnectorObservedState {
+func DiscoveryEngineDataConnectorObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.SetUpDataConnectorRequest) *krmdiscoveryenginev1alpha1.DiscoveryEngineDataConnectorObservedState {
 	if in == nil {
 		return nil
 	}
 	out := &krmdiscoveryenginev1alpha1.DiscoveryEngineDataConnectorObservedState{}
+	out.DataConnector = DataConnectorObservedState_v1alpha1_FromProto(mapCtx, in.GetDataConnector())
+	return out
+}
+
+func DiscoveryEngineDataConnectorObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdiscoveryenginev1alpha1.DiscoveryEngineDataConnectorObservedState) *pb.SetUpDataConnectorRequest {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SetUpDataConnectorRequest{}
+	out.DataConnector = DataConnectorObservedState_v1alpha1_ToProto(mapCtx, in.DataConnector)
+	return out
+}
+
+func DataConnectorObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DataConnector) *krmdiscoveryenginev1alpha1.DataConnectorObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmdiscoveryenginev1alpha1.DataConnectorObservedState{}
 	// MISSING: Name
 	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
 	out.Entities = direct.Slice_FromProto(mapCtx, in.Entities, DataConnector_SourceEntityObservedState_v1alpha1_FromProto)
@@ -218,7 +236,7 @@ func DiscoveryEngineDataConnectorObservedState_v1alpha1_FromProto(mapCtx *direct
 	return out
 }
 
-func DiscoveryEngineDataConnectorObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdiscoveryenginev1alpha1.DiscoveryEngineDataConnectorObservedState) *pb.DataConnector {
+func DataConnectorObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdiscoveryenginev1alpha1.DataConnectorObservedState) *pb.DataConnector {
 	if in == nil {
 		return nil
 	}
@@ -245,7 +263,30 @@ func DiscoveryEngineDataConnectorObservedState_v1alpha1_ToProto(mapCtx *direct.M
 	return out
 }
 
-func DiscoveryEngineDataConnectorSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdiscoveryenginev1alpha1.DiscoveryEngineDataConnectorSpec) *pb.DataConnector {
+func DiscoveryEngineDataConnectorSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdiscoveryenginev1alpha1.DiscoveryEngineDataConnectorSpec) *pb.SetUpDataConnectorRequest {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SetUpDataConnectorRequest{}
+	// parent is derived from projectRef & location by controller
+	out.CollectionId = direct.ValueOf(in.CollectionID)
+	out.CollectionDisplayName = direct.ValueOf(in.CollectionDisplayName)
+	out.DataConnector = DataConnector_v1alpha1_ToProto(mapCtx, in.DataConnector)
+	return out
+}
+
+func DiscoveryEngineDataConnectorSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.SetUpDataConnectorRequest) *krmdiscoveryenginev1alpha1.DiscoveryEngineDataConnectorSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmdiscoveryenginev1alpha1.DiscoveryEngineDataConnectorSpec{}
+	out.CollectionID = direct.LazyPtr(in.GetCollectionId())
+	out.CollectionDisplayName = direct.LazyPtr(in.GetCollectionDisplayName())
+	out.DataConnector = DataConnector_v1alpha1_FromProto(mapCtx, in.GetDataConnector())
+	return out
+}
+
+func DataConnector_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdiscoveryenginev1alpha1.DataConnector) *pb.DataConnector {
 	if in == nil {
 		return nil
 	}
@@ -253,7 +294,7 @@ func DiscoveryEngineDataConnectorSpec_v1alpha1_ToProto(mapCtx *direct.MapContext
 	if oneof := direct.Struct_ToProto(mapCtx, &in.Params); oneof != nil {
 		out.DataConnectorParams = &pb.DataConnector_Params{Params: oneof}
 	}
-	if oneof := DiscoveryEngineDataConnectorSpec_JsonParams_ToProto(mapCtx, in.JsonParams); oneof != nil {
+	if oneof := DataConnector_JsonParams_ToProto(mapCtx, in.JsonParams); oneof != nil {
 		out.DataConnectorParams = oneof
 	}
 	// MISSING: Name
@@ -272,12 +313,8 @@ func DiscoveryEngineDataConnectorSpec_v1alpha1_ToProto(mapCtx *direct.MapContext
 	out.FederatedConfig = DataConnector_FederatedConfig_v1alpha1_ToProto(mapCtx, in.FederatedConfig)
 	out.ConnectorModes = direct.EnumSlice_ToProto[pb.DataConnector_ConnectorMode](mapCtx, in.ConnectorModes)
 	out.StaticIpEnabled = direct.ValueOf(in.StaticIPEnabled)
-	out.IdentityScheduleConfig = IdentityScheduleConfig_v1alpha1_ToProto(mapCtx, in.IdentityScheduleConfig)
-	out.BapConfig = BapConfig_v1alpha1_ToProto(mapCtx, in.BapConfig)
 	out.AlertPolicyConfigs = direct.Slice_ToProto(mapCtx, in.AlertPolicyConfigs, AlertPolicyConfig_v1alpha1_ToProto)
 	out.RealtimeSyncConfig = DataConnector_RealtimeSyncConfig_v1alpha1_ToProto(mapCtx, in.RealtimeSyncConfig)
-	out.AclEnabled = direct.ValueOf(in.AclEnabled)
-	out.CreateEuaSaas = direct.ValueOf(in.CreateEuaSaas)
 	out.AutoRunDisabled = direct.ValueOf(in.AutoRunDisabled)
 	out.IncrementalSyncDisabled = direct.ValueOf(in.IncrementalSyncDisabled)
 	out.IncrementalRefreshInterval = direct.StringDuration_ToProto(mapCtx, in.IncrementalRefreshInterval)
@@ -291,11 +328,11 @@ func DiscoveryEngineDataConnectorSpec_v1alpha1_ToProto(mapCtx *direct.MapContext
 	return out
 }
 
-func DiscoveryEngineDataConnectorSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DataConnector) *krmdiscoveryenginev1alpha1.DiscoveryEngineDataConnectorSpec {
+func DataConnector_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DataConnector) *krmdiscoveryenginev1alpha1.DataConnector {
 	if in == nil {
 		return nil
 	}
-	out := &krmdiscoveryenginev1alpha1.DiscoveryEngineDataConnectorSpec{}
+	out := &krmdiscoveryenginev1alpha1.DataConnector{}
 	if v := direct.Struct_FromProto(mapCtx, in.GetParams()); v != nil {
 		out.Params = *v
 	}
@@ -316,12 +353,8 @@ func DiscoveryEngineDataConnectorSpec_v1alpha1_FromProto(mapCtx *direct.MapConte
 	out.FederatedConfig = DataConnector_FederatedConfig_v1alpha1_FromProto(mapCtx, in.GetFederatedConfig())
 	out.ConnectorModes = direct.EnumSlice_FromProto(mapCtx, in.ConnectorModes)
 	out.StaticIPEnabled = direct.LazyPtr(in.GetStaticIpEnabled())
-	out.IdentityScheduleConfig = IdentityScheduleConfig_v1alpha1_FromProto(mapCtx, in.GetIdentityScheduleConfig())
-	out.BapConfig = BapConfig_v1alpha1_FromProto(mapCtx, in.GetBapConfig())
 	out.AlertPolicyConfigs = direct.Slice_FromProto(mapCtx, in.AlertPolicyConfigs, AlertPolicyConfig_v1alpha1_FromProto)
 	out.RealtimeSyncConfig = DataConnector_RealtimeSyncConfig_v1alpha1_FromProto(mapCtx, in.GetRealtimeSyncConfig())
-	out.AclEnabled = direct.LazyPtr(in.GetAclEnabled())
-	out.CreateEuaSaas = direct.LazyPtr(in.GetCreateEuaSaas())
 	out.AutoRunDisabled = direct.LazyPtr(in.GetAutoRunDisabled())
 	out.IncrementalSyncDisabled = direct.LazyPtr(in.GetIncrementalSyncDisabled())
 	out.IncrementalRefreshInterval = direct.StringDuration_FromProto(mapCtx, in.GetIncrementalRefreshInterval())

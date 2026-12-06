@@ -33,13 +33,38 @@ import (
 var DiscoveryEngineDataConnectorGVK = GroupVersion.WithKind("DiscoveryEngineDataConnector")
 
 // DiscoveryEngineDataConnectorSpec defines the desired state of DiscoveryEngineDataConnector
-// +kcc:spec:proto=google.cloud.discoveryengine.v1.DataConnector
+// +kcc:spec:proto=google.cloud.discoveryengine.v1.SetUpDataConnectorRequest
 // +kcc:required-from-proto
 type DiscoveryEngineDataConnectorSpec struct {
-	// The DiscoveryEngineCollection this DiscoveryEngineDataConnector is created under.
+	// The project that this resource belongs to.
 	// +required
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="parentRef is immutable"
-	ParentRef *DiscoveryEngineCollectionRef `json:"parentRef"`
+	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
+
+	// The location of this resource.
+	// +required
+	Location string `json:"location"`
+
+	// Required. The ID to use for the Collection, which will become the final
+	// component of the Collection's resource name. A new Collection is created
+	// as part of the DataConnector setup.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.SetUpDataConnectorRequest.collection_id
+	// +required
+	CollectionID *string `json:"collectionID,omitempty"`
+
+	// Required. The display name of the Collection.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.SetUpDataConnectorRequest.collection_display_name
+	// +required
+	CollectionDisplayName *string `json:"collectionDisplayName,omitempty"`
+
+	// Required. The DataConnector to initialize in the newly created Collection.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.SetUpDataConnectorRequest.data_connector
+	// +required
+	DataConnector *DataConnector `json:"dataConnector,omitempty"`
+}
+
+// DataConnector manages the connection to external data sources for all data stores grouped under a Collection.
+// +kcc:proto=google.cloud.discoveryengine.v1.DataConnector
+type DataConnector struct {
 
 	// Required data connector parameters in structured json format.
 	// +kcc:proto:field=google.cloud.discoveryengine.v1.DataConnector.params
@@ -244,105 +269,11 @@ type DiscoveryEngineDataConnectorStatus struct {
 }
 
 // DiscoveryEngineDataConnectorObservedState is the state of the DiscoveryEngineDataConnector resource as most recently observed in GCP.
-// +kcc:observedstate:proto=google.cloud.discoveryengine.v1.DataConnector
+// +kcc:observedstate:proto=google.cloud.discoveryengine.v1.SetUpDataConnectorRequest
 type DiscoveryEngineDataConnectorObservedState struct {
-	// Output only. State of the connector.
-	// +kcc:proto:field=google.cloud.discoveryengine.v1.DataConnector.state
-	State *string `json:"state,omitempty"`
-
-	// List of entities from the connected data source to ingest.
-	// +kcc:proto:field=google.cloud.discoveryengine.v1.DataConnector.entities
-	Entities []DataConnector_SourceEntityObservedState `json:"entities,omitempty"`
-
-	// Output only. Timestamp the
-	//  [DataConnector][google.cloud.discoveryengine.v1.DataConnector] was created
-	//  at.
-	// +kcc:proto:field=google.cloud.discoveryengine.v1.DataConnector.create_time
-	CreateTime *string `json:"createTime,omitempty"`
-
-	// Output only. The most recent timestamp when this
-	//  [DataConnector][google.cloud.discoveryengine.v1.DataConnector] was paused,
-	//  affecting all functionalities such as data synchronization.
-	//  Pausing a connector has the following effects:
-	//
-	//    - All functionalities, including data synchronization, are halted.
-	//    - Any ongoing data synchronization job will be canceled.
-	//    - No future data synchronization runs will be scheduled nor can be
-	//    triggered.
-	// +kcc:proto:field=google.cloud.discoveryengine.v1.DataConnector.latest_pause_time
-	LatestPauseTime *string `json:"latestPauseTime,omitempty"`
-
-	// Output only. For periodic connectors only, the last time a data sync was
-	//  completed.
-	// +kcc:proto:field=google.cloud.discoveryengine.v1.DataConnector.last_sync_time
-	LastSyncTime *string `json:"lastSyncTime,omitempty"`
-
-	// Output only. Timestamp the
-	//  [DataConnector][google.cloud.discoveryengine.v1.DataConnector] was last
-	//  updated.
-	// +kcc:proto:field=google.cloud.discoveryengine.v1.DataConnector.update_time
-	UpdateTime *string `json:"updateTime,omitempty"`
-
-	// Output only. The errors from initialization or from the latest connector
-	//  run.
-	// +kcc:proto:field=google.cloud.discoveryengine.v1.DataConnector.errors
-	Errors []common.Status `json:"errors,omitempty"`
-
-	// Output only. State of the action connector. This reflects whether the
-	//  action connector is initializing, active or has encountered errors.
-	// +kcc:proto:field=google.cloud.discoveryengine.v1.DataConnector.action_state
-	ActionState *string `json:"actionState,omitempty"`
-
-	// Optional. Action configurations to make the connector support actions.
-	// +kcc:proto:field=google.cloud.discoveryengine.v1.DataConnector.action_config
-	ActionConfig *ActionConfigObservedState `json:"actionConfig,omitempty"`
-
-	// Output only. The static IP addresses used by this connector.
-	// +kcc:proto:field=google.cloud.discoveryengine.v1.DataConnector.static_ip_addresses
-	StaticIPAddresses []string `json:"staticIPAddresses,omitempty"`
-
-	// Output only. The static IP addresses used by this connector for OAuth APIs
-	//  (e.g. end user authentication). These are surfaced separately from
-	//  `static_ip_addresses` so that customers can apply granular firewall
-	//  settings for OAuth endpoints. Only populated for connectors that have
-	//  static IP enabled and are used for actions and/or federated search.
-	// +kcc:proto:field=google.cloud.discoveryengine.v1.DataConnector.oauth_static_ip_addresses
-	OauthStaticIPAddresses []string `json:"oauthStaticIPAddresses,omitempty"`
-
-	// Output only. User actions that must be completed before the connector can
-	//  start syncing data.
-	// +kcc:proto:field=google.cloud.discoveryengine.v1.DataConnector.blocking_reasons
-	BlockingReasons []string `json:"blockingReasons,omitempty"`
-
-	// Output only. The tenant project ID associated with private connectivity
-	//  connectors. This project must be allowlisted by in order for the connector
-	//  to function.
-	// +kcc:proto:field=google.cloud.discoveryengine.v1.DataConnector.private_connectivity_project_id
-	PrivateConnectivityProjectID *string `json:"privateConnectivityProjectID,omitempty"`
-
-	// Output only. The type of connector. Each source can only map to one type.
-	//   For example, salesforce, confluence and jira have THIRD_PARTY connector
-	//   type. It is not mutable once set by system.
-	// +kcc:proto:field=google.cloud.discoveryengine.v1.DataConnector.connector_type
-	ConnectorType *string `json:"connectorType,omitempty"`
-
-	// Output only. real-time sync state
-	// +kcc:proto:field=google.cloud.discoveryengine.v1.DataConnector.realtime_state
-	RealtimeState *string `json:"realtimeState,omitempty"`
-
-	// Output only. The list of FQDNs of the data connector can egress to. This
-	//  includes both FQDN derived from the customer provided instance URL and
-	//  default per connector type FQDNs.
-	// +kcc:proto:field=google.cloud.discoveryengine.v1.DataConnector.egress_fqdns
-	EgressFQDNs []string `json:"egressFQDNs,omitempty"`
-
-	// Output only. Whether the connector is created with VPC-SC enabled.
-	// +kcc:proto:field=google.cloud.discoveryengine.v1.DataConnector.vpcsc_enabled
-	VpcscEnabled *bool `json:"vpcscEnabled,omitempty"`
-
-	// Output only. The dynamic tools fetched for this connector.
-	// +kcc:proto:field=google.cloud.discoveryengine.v1.DataConnector.dynamic_tools
-	DynamicTools []DynamicToolObservedState `json:"dynamicTools,omitempty"`
+	// The DataConnector initialized in the Collection.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.SetUpDataConnectorRequest.data_connector
+	DataConnector *DataConnectorObservedState `json:"dataConnector,omitempty"`
 }
 
 // +genclient
@@ -485,4 +416,27 @@ type Schema struct {
 	//  `projects/{project}/locations/{location}/collections/{collection}/dataStores/{data_store}/schemas/{schema}`.
 	// +kcc:proto:field=google.cloud.discoveryengine.v1.Schema.name
 	SchemaRef *DiscoveryEngineSchemaRef `json:"schemaRef,omitempty"`
+}
+
+// +kcc:proto=google.cloud.discoveryengine.v1.HealthcareFhirConfig
+type HealthcareFhirConfig struct {
+	// Whether to enable configurable schema for `HEALTHCARE_FHIR` vertical.
+	//
+	//  If set to `true`, the predefined healthcare fhir schema can be extended
+	//  for more customized searching and filtering.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.HealthcareFhirConfig.enable_configurable_schema
+	EnableConfigurableSchema *bool `json:"enableConfigurableSchema,omitempty"`
+
+	// Whether to enable static indexing for `HEALTHCARE_FHIR` batch
+	//  ingestion.
+	//
+	//  If set to `true`, the batch ingestion will be processed in a static
+	//  indexing mode which is slower but more capable of handling larger
+	//  volume.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.HealthcareFhirConfig.enable_static_indexing_for_batch_ingestion
+	EnableStaticIndexingForBatchIngestion *bool `json:"enableStaticIndexingForBatchIngestion,omitempty"`
+
+	// The FHIR resources to be ingested in this DataStore.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.HealthcareFhirConfig.initial_filter_groups
+	InitialFilterGroups []string `json:"initialFilterGroups,omitempty"`
 }
