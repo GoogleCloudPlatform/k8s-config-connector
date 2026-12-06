@@ -32,6 +32,10 @@ body:
     value: |-
       Thank you for filing a feature request. Please complete the form below so we evaluate your feature request.
 
+      **Enterprise & Partner Prioritization:** If you are a Google Cloud customer or partner and need this prioritized for your roadmap or production workloads, please share this GitHub issue URL with your Google Cloud account team (TAM, Customer Engineer, PSO, or Field Sales) or Google Partner team so they can link it to your account.
+
+      **KCC Customer Forum:** Join our quarterly community sessions and peer discussions at [groups.google.com/g/kcc-customer-forum](https://groups.google.com/g/kcc-customer-forum).
+
 - id: 'fr-desc'
   type: 'textarea'
   attributes:
