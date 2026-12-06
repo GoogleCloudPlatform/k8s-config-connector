@@ -1,0 +1,54 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# issue-triage-backlog: works through KCC's untriaged issues, oldest first,
+# a few at a time. It triages nothing itself: it labels the oldest open
+# issue not yet triaged overseer/triage, which hands it to the issue-triage
+# rule exactly as if a person had labelled it (the same recipe, comment,
+# labels, blockers and close).
+# An issue is done once issue-triage labels it overseer/triaged: it no
+# longer matches, and the scan moves on to the next oldest. Workflow issues
+# (greenfield, brownfield, migrate) are left to their own triage; an issue
+# labelled overseer/stop is skipped; to keep an issue out, label it
+# overseer/triaged.
+# scan: on each full listing (every 10 minutes) the watcher lists open
+# issues oldest first and labels the first that hold - as many as the pace
+# allows.
+# pace: at most 2 issues waiting on triage at once (counting issues labelled
+# overseer/triage by hand, so the backlog backs off while those wait), and
+# at most 12 handed on a day. Raise it here; per-day: 0 pauses it.
+# Order 7: after issue-triage (6). Needs a factory with scan and pace
+# (gke-labs/gemini-for-kubernetes-development#2290).
+name: issue-triage-backlog
+description: Hand the oldest untriaged issues to issue-triage, a few at a time
+on: issue
+order: 7
+scan:
+  order: oldest
+when:
+  labels:
+    none:
+      - overseer/triaged
+      - overseer/triage
+      - overseer/stop
+      - workflow/greenfield
+      - workflow/brownfield
+      - workflow/migrate
+      - direct-migration
+run:
+  label: [overseer/triage]
+policy:
+  pace:
+    in-flight: 2
+    per-day: 12
