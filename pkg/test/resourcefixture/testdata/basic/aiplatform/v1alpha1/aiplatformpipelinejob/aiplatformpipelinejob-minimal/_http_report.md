@@ -2,9 +2,9 @@
 
 - **Primary Resource:** `AIPlatformPipelineJob` (`aiplatform.cnrm.cloud.google.com/v1alpha1`)
 - **Resource Name:** `aiplatformpipelinejob-minimal-${uniqueId}`
-- **Source Log:** `_http.log` (27 total HTTP entries, 6 dependency entries)
+- **Source Log:** `_http.log` (14 total HTTP entries, 6 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:dc782bab5d43c9b8`
+- **Integrity Hash:** `sha256:4184b8de839b733b`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
@@ -23,24 +23,11 @@ _No `update.yaml` in this fixture._
 | 4 | `CREATE` | `GRPC` `404` | `/google.cloud.aiplatform.v1.PipelineService/`<br>`GetPipelineJob` | Pre-create existence check |
 | 5 | `CREATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.PipelineService/`<br>`CreatePipelineJob` | Created resource |
 | 6 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.PipelineService/`<br>`GetPipelineJob` | Pre-delete read |
-| 7 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.PipelineService/`<br>`GetPipelineJob` | Pre-delete read |
+| 7 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.PipelineService/`<br>`CancelPipelineJob` | Deleted resource |
 | 8 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.PipelineService/`<br>`GetPipelineJob` | Pre-delete read |
-| 9 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.PipelineService/`<br>`CancelPipelineJob` | Deleted resource |
+| 9 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.PipelineService/`<br>`GetPipelineJob` | Pre-delete read |
 | 10 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.PipelineService/`<br>`GetPipelineJob` | Pre-delete read |
-| 11 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.PipelineService/`<br>`GetPipelineJob` | Pre-delete read |
-| 12 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.PipelineService/`<br>`GetPipelineJob` | Pre-delete read |
-| 13 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.PipelineService/`<br>`GetPipelineJob` | Pre-delete read |
-| 14 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.PipelineService/`<br>`GetPipelineJob` | Pre-delete read |
-| 15 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.PipelineService/`<br>`GetPipelineJob` | Pre-delete read |
-| 16 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.PipelineService/`<br>`GetPipelineJob` | Pre-delete read |
-| 17 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.PipelineService/`<br>`GetPipelineJob` | Pre-delete read |
-| 18 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.PipelineService/`<br>`GetPipelineJob` | Pre-delete read |
-| 19 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.PipelineService/`<br>`GetPipelineJob` | Pre-delete read |
-| 20 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.PipelineService/`<br>`GetPipelineJob` | Pre-delete read |
-| 21 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.PipelineService/`<br>`GetPipelineJob` | Pre-delete read |
-| 22 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.PipelineService/`<br>`GetPipelineJob` | Pre-delete read |
-| 23 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.PipelineService/`<br>`GetPipelineJob` | Pre-delete read |
-| 24 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.PipelineService/`<br>`DeletePipelineJob` | LRO: delete -> done (sync)<br>Deleted resource |
+| 11 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.PipelineService/`<br>`DeletePipelineJob` | LRO: delete -> done (sync)<br>Deleted resource |
 
 ## 3. Automated Validation Checks
 
