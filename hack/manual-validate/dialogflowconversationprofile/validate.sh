@@ -27,11 +27,18 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=../lib.sh
 . "${HERE}/../lib.sh"
 
-FIXTURE_DIR="${FIXTURE_DIR:-${MV_REPO_ROOT}/pkg/test/resourcefixture/testdata/basic/dialogflow/v1alpha1/dialogflowconversationprofile/dialogflowconversationprofile-maximal}"
+DEFAULT_FIXTURE="${MV_REPO_ROOT}/pkg/test/resourcefixture/testdata/basic/dialogflow/v1alpha1/dialogflowconversationprofile/dialogflowconversationprofile-maximal"
+FIXTURE_DIR="${FIXTURE_DIR:-${DEFAULT_FIXTURE}}"
+if [[ "${FIXTURE_DIR}" != /* ]]; then
+  RECORDED_FIXTURE_DIR="${FIXTURE_DIR}"
+  FIXTURE_DIR="${MV_REPO_ROOT}/${FIXTURE_DIR}"
+else
+  RECORDED_FIXTURE_DIR="${FIXTURE_DIR#"${MV_REPO_ROOT}"/}"
+fi
 FUNCTIONAL="${FUNCTIONAL:-1}"
 
 mv_init DialogflowConversationProfile
-echo "fixture_dir: ${FIXTURE_DIR#"${MV_REPO_ROOT}"/}" >>"${MV_RUN_DIR}/env.yaml"
+echo "fixture_dir: ${RECORDED_FIXTURE_DIR}" >>"${MV_RUN_DIR}/env.yaml"
 
 # Pre-render manifests to derive resource IDs
 DEPS=""
@@ -142,6 +149,7 @@ WANT_DISPLAY_NAME="$(jq -r '.spec.displayName // empty' "${SNAP}")"
 WANT_LANGUAGE_CODE="$(jq -r '.spec.languageCode // empty' "${SNAP}")"
 WANT_LOGGING="$(jq -r '.spec.loggingConfig.enableStackdriverLogging // false | tostring' "${SNAP}")"
 WANT_TIME_ZONE="$(jq -r '.spec.timeZone // empty' "${SNAP}")"
+WANT_SECURITY_SETTINGS="$(jq -r '.spec.securitySettingsRef.external // empty' "${SNAP}")"
 
 # Find the server-generated profile out-of-band via ListConversationProfiles
 start=$(date +%s)
@@ -187,6 +195,9 @@ fi
 if [[ -n "${WANT_TIME_ZONE}" ]]; then
   mv_expect_jq create "cloud timeZone matches spec" "${MV_RUN_DIR}/cloud/create-profile.json" '.timeZone' "${WANT_TIME_ZONE}"
 fi
+if [[ -n "${WANT_SECURITY_SETTINGS}" ]]; then
+  mv_expect_jq create "cloud securitySettings matches spec" "${MV_RUN_DIR}/cloud/create-profile.json" '.securitySettings' "${WANT_SECURITY_SETTINGS}"
+fi
 
 mv_record create "gcloud CLI surface" INFO "cloud/create-profile.json" "no gcloud CLI command for dialogflow conversation-profiles; REST GET used out of band"
 
@@ -208,6 +219,7 @@ mv_expect_jq update "k8s generation advanced to 2" "${SNAP}" '.metadata.generati
 WANT_UPDATED_DISPLAY_NAME="$(jq -r '.spec.displayName // empty' "${SNAP}")"
 WANT_UPDATED_LANGUAGE_CODE="$(jq -r '.spec.languageCode // empty' "${SNAP}")"
 WANT_UPDATED_LOGGING="$(jq -r '.spec.loggingConfig.enableStackdriverLogging // false | tostring' "${SNAP}")"
+WANT_UPDATED_SECURITY_SETTINGS="$(jq -r '.spec.securitySettingsRef.external // empty' "${SNAP}")"
 
 mv_wait_http update profile "${PROFILE_URL}" 200
 
@@ -220,6 +232,9 @@ fi
 if [[ -n "${WANT_UPDATED_LOGGING}" ]]; then
   mv_expect_jq update "cloud loggingConfig.enableStackdriverLogging updated to new spec" "${MV_RUN_DIR}/cloud/update-profile.json" \
     '.loggingConfig.enableStackdriverLogging // false | tostring' "${WANT_UPDATED_LOGGING}"
+fi
+if [[ -n "${WANT_UPDATED_SECURITY_SETTINGS}" ]]; then
+  mv_expect_jq update "cloud securitySettings updated to new spec" "${MV_RUN_DIR}/cloud/update-profile.json" '.securitySettings' "${WANT_UPDATED_SECURITY_SETTINGS}"
 fi
 
 CREATE_T="$(jq -r '.createTime // empty' "${MV_RUN_DIR}/cloud/create-profile.json")"
