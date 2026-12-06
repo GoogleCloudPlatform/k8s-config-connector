@@ -38,6 +38,11 @@ to decide how you want to install Config Connector.
 For simple starter examples, see the
 [Resource reference](https://cloud.google.com/config-connector/docs/reference/overview).
 
+## Community & Enterprise Prioritization
+
+- **KCC Customer Forum:** For general questions about Config Connector, quarterly community sessions, and peer discussions with other operators and the KCC Product and Engineering teams, join the newly created [KCC Customer Forum](https://groups.google.com/g/kcc-customer-forum).
+- **Enterprise & Partner Prioritization:** If you are a Google Cloud customer or partner and need a GitHub issue prioritized for your roadmap or production workloads, share the GitHub issue URL with your Google Cloud account team (TAM, Customer Engineer, PSO, or Field Sales) or Google Partner team so they can link it to your account and work with KCC Product Management to prioritize it. If you are not sure who your account team is, email [kcc-product-feedback@google.com](mailto:kcc-product-feedback@google.com) with the GitHub issue URL and your company name so the KCC Product and Engineering team can help connect you.
+
 ## Contributing to Config Connector
 
 Please refer to our [contribution guide](CONTRIBUTING.md) for more details.
