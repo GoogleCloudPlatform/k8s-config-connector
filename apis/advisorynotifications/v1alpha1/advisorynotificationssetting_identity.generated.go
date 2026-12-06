@@ -25,7 +25,6 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/identity"
 	refs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/gcpurls"
@@ -34,7 +33,6 @@ import (
 
 var (
 	_ identity.IdentityV2 = &AdvisoryNotificationsSettingIdentity{}
-	_ identity.Resource   = &AdvisoryNotificationsSetting{}
 )
 
 var (
@@ -125,28 +123,6 @@ func getIdentityFromAdvisoryNotificationsSettingSpec(ctx context.Context, reader
 			return nil, fmt.Errorf("cannot resolve project: %w", err)
 		}
 		specIdentity.Project = projectID
-	}
-
-	return specIdentity, nil
-}
-
-func (obj *AdvisoryNotificationsSetting) GetIdentity(ctx context.Context, reader client.Reader) (identity.Identity, error) {
-	specIdentity, err := getIdentityFromAdvisoryNotificationsSettingSpec(ctx, reader, obj)
-	if err != nil {
-		return nil, err
-	}
-
-	// Cross-check the identity against the status value, if present.
-	externalRef := common.ValueOf(obj.Status.ExternalRef)
-	if externalRef != "" {
-		statusIdentity := &AdvisoryNotificationsSettingIdentity{}
-		if err := statusIdentity.FromExternal(externalRef); err != nil {
-			return nil, err
-		}
-
-		if statusIdentity.String() != specIdentity.String() {
-			return nil, fmt.Errorf("cannot change AdvisoryNotificationsSetting identity (old=%q, new=%q)", statusIdentity.String(), specIdentity.String())
-		}
 	}
 
 	return specIdentity, nil
