@@ -1,0 +1,6 @@
+- caisURL: //advisorynotifications.googleapis.com/projects/${projectNumber}/locations/global/settings
+  group: advisorynotifications.cnrm.cloud.google.com
+  kind: AdvisoryNotificationsSetting
+  name: advisorynotificationssetting-maximal-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1

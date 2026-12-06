@@ -1,0 +1,47 @@
+GET https://cloudresourcemanager.googleapis.com/v3/projects/${projectId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "configuredCapabilities": [
+    "projects/${projectNumber}/capabilities/app-management"
+  ],
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Dependent Project",
+  "etag": "abcdef0123A=",
+  "isManagementProject": true,
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectNumber}",
+  "parent": "organizations/${organizationID}",
+  "projectId": "${projectId}",
+  "state": 1,
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GET https://advisorynotifications.googleapis.com/v1/projects/${projectNumber}/locations/global/settings?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "etag": "abcdef0123A=",
+  "name": "projects/${projectNumber}/locations/global/settings",
+  "notificationSettings": {
+    "NOTIFICATION_TYPE_SECURITY_MSA": {
+      "enabled": true
+    },
+    "NOTIFICATION_TYPE_SECURITY_PRIVACY_ADVISORY": {
+      "enabled": true
+    },
+    "NOTIFICATION_TYPE_SENSITIVE_ACTIONS": {},
+    "NOTIFICATION_TYPE_THREAT_HORIZONS": {}
+  }
+}
