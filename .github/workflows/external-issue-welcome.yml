@@ -40,10 +40,10 @@ jobs:
               'Thank you for filing this issue with Kubernetes Config Connector (KCC).',
               '',
               '**Need this prioritized for your organization?**',
-              'If you are a Google Cloud customer or partner, please share this GitHub issue URL with your Google Cloud account team (TAM, Customer Engineer, PSO, or Field Sales) or Google Partner team so they can link it to your account and help the Product team prioritize it. If you are not sure who your account team is, email kcc-product-feedback@google.com with this GitHub issue URL and your company name so the KCC Product and Engineering team can help connect you.',
+              'If you are a Google Cloud customer or partner, please share this GitHub issue URL with your Google Cloud account team (TAM, Customer Engineer, PSO, or Field Sales) or Google Partner team so they can link it to your account and work with KCC Product Management to prioritize it. If you are not sure who your account team is, email kcc-product-feedback@google.com with this GitHub issue URL and your company name so the KCC Product and Engineering team can help connect you.',
               '',
               '**Join the KCC Customer Forum:**',
-              'Connect with the KCC Product and Engineering teams and other enterprise operators at https://groups.google.com/g/kcc-customer-forum (quarterly roadmap sessions and peer discussions).',
+              'Also, for general questions about KCC, please use the newly created KCC Customer Forum at https://groups.google.com/g/kcc-customer-forum to join quarterly community sessions and peer discussions.',
             ].join('\n');
             await github.rest.issues.createComment({
               owner: context.repo.owner,
