@@ -133,9 +133,6 @@ func (a *firestoreIndexAdapter) Find(ctx context.Context) (bool, error) {
 	obj, err := a.firestoreAdminClient.GetIndex(ctx, req)
 	if err != nil {
 		if direct.IsNotFound(err) {
-			if a.acquisition {
-				return false, fmt.Errorf("FirestoreIndex %q can't be acquired: %w; unset 'spec.resourceID' if you want to create it", fqn, err)
-			}
 			return false, nil
 		}
 		return false, fmt.Errorf("getting FirestoreIndex %q: %w", fqn, err)
@@ -146,6 +143,10 @@ func (a *firestoreIndexAdapter) Find(ctx context.Context) (bool, error) {
 }
 
 func (a *firestoreIndexAdapter) Create(ctx context.Context, createOp *directbase.CreateOperation) error {
+	if a.id != nil && a.id.Index != "" {
+		return fmt.Errorf("cannot create FirestoreIndex %q: requested index does not exist", a.id.String())
+	}
+
 	log := klog.FromContext(ctx)
 	parent := a.id.Parent().String()
 	log.V(2).Info("creating FirestoreIndex", "parent", parent)
