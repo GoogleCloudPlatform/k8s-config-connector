@@ -16,6 +16,7 @@ package classifier
 
 import (
 	"fmt"
+	"net/url"
 	"reflect"
 	"strings"
 
@@ -387,6 +388,11 @@ func matchesPrimaryResourceDirectly(e *logparser.Entry, primary *fixture.KRMReso
 		primaryTokens = append(primaryTokens, strings.TrimPrefix(primary.ExternalRef, "/"))
 	}
 
+	paths := []string{uPath}
+	if unescapedPath, err := url.PathUnescape(uPath); err == nil && unescapedPath != uPath {
+		paths = append(paths, unescapedPath)
+	}
+
 	for _, tok := range primaryTokens {
 		sharedWithDep := false
 		for _, d := range deps {
@@ -398,10 +404,12 @@ func matchesPrimaryResourceDirectly(e *logparser.Entry, primary *fixture.KRMReso
 		if sharedWithDep {
 			continue
 		}
-		if idx := strings.Index(uPath, tok); idx != -1 {
-			suffix := strings.TrimPrefix(uPath[idx+len(tok):], "/")
-			if suffix == "" || strings.HasPrefix(suffix, ":") || !strings.Contains(suffix, "/") {
-				return true
+		for _, path := range paths {
+			if idx := strings.Index(path, tok); idx != -1 {
+				suffix := strings.TrimPrefix(path[idx+len(tok):], "/")
+				if suffix == "" || strings.HasPrefix(suffix, ":") || !strings.Contains(suffix, "/") {
+					return true
+				}
 			}
 		}
 		if _, query, hasQuery := strings.Cut(e.Request.URL, "?"); hasQuery && strings.Contains(query, tok) {

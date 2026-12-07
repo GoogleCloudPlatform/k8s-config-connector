@@ -89,6 +89,24 @@ func TestSecretIdentityParse(t *testing.T) {
 			wantError: false,
 		},
 		{
+			name:  "valid host-qualified external",
+			input: "//secretmanager.googleapis.com/projects/p1/secrets/s1",
+			want: &SecretIdentity{
+				parent: &SecretParent{ProjectID: "p1"},
+				id:     "s1",
+			},
+		},
+		{
+			name:      "missing project",
+			input:     "projects//secrets/s1",
+			wantError: true,
+		},
+		{
+			name:      "missing secret",
+			input:     "projects/p1/secrets/",
+			wantError: true,
+		},
+		{
 			name:      "invalid external",
 			input:     "projects/p1/locations/l1/secrets/s1",
 			wantError: true,

@@ -96,6 +96,45 @@ func TestClassifier_Classify(t *testing.T) {
 			wantParentIdxs:  []int{0, 0, 0, 0},
 		},
 		{
+			name: "double-encoded primary resource name is not classified as nested dependency",
+			fix: &fixture.Data{
+				PrimaryCreate: &fixture.KRMResource{
+					Kind:        "TagsTagBinding",
+					Group:       "tags.cnrm.cloud.google.com",
+					Name:        "tagbinding-1",
+					ExternalRef: "tagBindings/%2F%2Fsecretmanager.googleapis.com%2Fprojects%2F123%2Fsecrets%2Fsecret-1/tagValues/456",
+				},
+				Dependencies: []*fixture.KRMResource{
+					{
+						Kind:  "SecretManagerSecret",
+						Group: "secretmanager.cnrm.cloud.google.com",
+						Name:  "secret-1",
+					},
+					{
+						Kind:       "TagsTagValue",
+						Group:      "tags.cnrm.cloud.google.com",
+						Name:       "tagvalue-1",
+						ResourceID: "456",
+					},
+				},
+			},
+			entries: []*logparser.Entry{
+				{
+					Phase: logparser.PhaseDelete,
+					Request: logparser.HTTPRequest{
+						Method: "DELETE",
+						URL:    "https://cloudresourcemanager.googleapis.com/v3/tagBindings/%252F%252Fsecretmanager.googleapis.com%252Fprojects%252F123%252Fsecrets%252Fsecret-1/tagValues/456",
+					},
+					Response: logparser.HTTPResponse{Status: "200 OK", StatusCode: 200},
+				},
+			},
+			wantPhaseSource: PhaseSourceExplicit,
+			wantRoles:       []string{RolePrimary},
+			wantKinds:       []string{"TagsTagBinding"},
+			wantPhases:      []string{logparser.PhaseDelete},
+			wantParentIdxs:  []int{0},
+		},
+		{
 			name: "interleaved dependency and primary LRO polls op-net vs op-widget",
 			fix:  defaultFixture,
 			entries: []*logparser.Entry{
