@@ -83,7 +83,8 @@ ${CONTROLLERBUILDER} generate-types \
   --resource DiscoveryEngineWidgetConfig:WidgetConfig \
   --resource DiscoveryEngineACLConfig:AclConfig \
   --resource DiscoveryEngineAssistant:Assistant \
-  --resource DiscoveryEngineCMEKConfig:CmekConfig
+  --resource DiscoveryEngineCMEKConfig:CmekConfig \
+  --resource DiscoveryEngineDataConnector:DataConnector
 
 ${CONTROLLERBUILDER} generate-identity \
   --proto-source-path ${NEW_PROTO_OUT} \
@@ -94,6 +95,7 @@ ${CONTROLLERBUILDER} generate-identity \
   --resource DiscoveryEngineACLConfig:AclConfig \
   --resource DiscoveryEngineAssistant:Assistant \
   --resource DiscoveryEngineCMEKConfig:CmekConfig \
+  --resource DiscoveryEngineDataConnector:DataConnector \
   --pattern DiscoveryEngineWidgetConfig="projects/{project}/locations/{location}/collections/{collection}/dataStores/{dataStore}/widgetConfigs/{widgetConfig}" \
   --pattern DiscoveryEngineCMEKConfig="projects/{project}/locations/{location}/cmekConfigs/{cmek_config}"
 

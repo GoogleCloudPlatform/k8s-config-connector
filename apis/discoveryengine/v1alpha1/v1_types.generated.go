@@ -1117,27 +1117,6 @@ type Engine_SearchEngineConfig struct {
 	SearchAddOns []string `json:"searchAddOns,omitempty"`
 }
 
-/* unreachable type HealthcareFhirConfig
-// +kcc:proto=google.cloud.discoveryengine.v1.HealthcareFhirConfig
-type HealthcareFhirConfig struct {
-	// Whether to enable configurable schema for `HEALTHCARE_FHIR` vertical.
-	//
-	//  If set to `true`, the predefined healthcare fhir schema can be extended
-	//  for more customized searching and filtering.
-	// +kcc:proto:field=google.cloud.discoveryengine.v1.HealthcareFhirConfig.enable_configurable_schema
-	EnableConfigurableSchema *bool `json:"enableConfigurableSchema,omitempty"`
-
-	// Whether to enable static indexing for `HEALTHCARE_FHIR` batch
-	//  ingestion.
-	//
-	//  If set to `true`, the batch ingestion will be processed in a static
-	//  indexing mode which is slower but more capable of handling larger
-	//  volume.
-	// +kcc:proto:field=google.cloud.discoveryengine.v1.HealthcareFhirConfig.enable_static_indexing_for_batch_ingestion
-	EnableStaticIndexingForBatchIngestion *bool `json:"enableStaticIndexingForBatchIngestion,omitempty"`
-}
-*/
-
 /* unreachable type NaturalLanguageQueryUnderstandingConfig
 // +kcc:proto=google.cloud.discoveryengine.v1.NaturalLanguageQueryUnderstandingConfig
 type NaturalLanguageQueryUnderstandingConfig struct {

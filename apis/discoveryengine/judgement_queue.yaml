@@ -199,6 +199,115 @@ entries:
     reason: location-or-parent-ref
     detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
     status: open
+  - kind: DiscoveryEngineDataConnector
+    group: discoveryengine.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: resolved
+    resolution: edited
+    note: structured DiscoveryEngineDataConnectorSpec with inlined *parent.ProjectAndLocationRef, collectionID, collectionDisplayName, and dataConnector (*DataConnector) to match setUpDataConnector API and Collection lifecycle; converted references inside DataConnector
+  - kind: DiscoveryEngineDataConnector
+    group: discoveryengine.cnrm.cloud.google.com
+    field: .spec.actionConfig.serviceName
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to servicedirectory.googleapis.com/Service (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: edited
+    note: converted to serviceRef (*servicedirectoryv1beta1.ServiceDirectoryServiceRef) in ActionConfig under dataConnector
+  - kind: DiscoveryEngineDataConnector
+    group: discoveryengine.cnrm.cloud.google.com
+    field: .spec.actionConfig.userDefinedScopesMapping
+    reason: message-map-derived
+    detail: derived as map[string]ActionConfig_ScopeList from proto google.cloud.discoveryengine.v1.ActionConfig.ScopeList; verify Go type and mapping
+    status: resolved
+    resolution: accepted
+    note: verified Go type map[string]ActionConfig_ScopeList and mapping in ActionConfig under dataConnector
+  - kind: DiscoveryEngineDataConnector
+    group: discoveryengine.cnrm.cloud.google.com
+    field: .spec.alertPolicyConfigs[].alertEnrollments[].alertID
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: resolved
+    resolution: not-applicable
+    note: local alert identifier string within the alert policy, not a GCP resource reference
+  - kind: DiscoveryEngineDataConnector
+    group: discoveryengine.cnrm.cloud.google.com
+    field: .spec.alertPolicyConfigs[].alertEnrollments[].enrollState
+    reason: required-not-enforced
+    detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, add +required to AlertPolicyConfig_AlertEnrollment.EnrollState in discoveryenginedataconnector_types.go. DiscoveryEngineDataConnector is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
+    status: resolved
+    resolution: edited
+    note: added +required to AlertPolicyConfig_AlertEnrollment.EnrollState
+  - kind: DiscoveryEngineDataConnector
+    group: discoveryengine.cnrm.cloud.google.com
+    field: .spec.alertPolicyConfigs[].alertPolicyName
+    reason: possible-reference-by-description-loose
+    status: resolved
+    resolution: edited
+    note: converted to alertPolicyRef (*monitoringv1beta1.MonitoringAlertPolicyRef) in AlertPolicyConfig under dataConnector
+  - kind: DiscoveryEngineDataConnector
+    group: discoveryengine.cnrm.cloud.google.com
+    field: .spec.collectionRef
+    reason: parent-ref-guessed
+    detail: emitted as a reference to DiscoveryEngineCollectionRef, read from the collections segment of projects/{project}/locations/{location}/collections/{collection}/dataConnector; the field name comes from the pattern rather than the proto, so confirm both the name and the target
+    status: resolved
+    resolution: edited
+    note: collectionRef not used; DataConnector is initialized via setUpDataConnector which creates a Collection with collectionID and collectionDisplayName under projects/{project}/locations/{location}
+  - kind: DiscoveryEngineDataConnector
+    group: discoveryengine.cnrm.cloud.google.com
+    field: .spec.connectorSourceID
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: resolved
+    resolution: not-applicable
+    note: catalog connector source identifier string used instead of dataSource, not a GCP resource reference
+  - kind: DiscoveryEngineDataConnector
+    group: discoveryengine.cnrm.cloud.google.com
+    field: .spec.dataProtectionPolicy.sensitiveDataProtectionPolicy.policy
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dlp.googleapis.com/ContentPolicy (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: edited
+    note: converted to policyRef (*dlpv1alpha1.DLPContentPolicyRef) reusing DataProtectionPolicy_SensitiveDataProtectionPolicy
+  - kind: DiscoveryEngineDataConnector
+    group: discoveryengine.cnrm.cloud.google.com
+    field: .spec.entities[].healthcareFhirConfig.initialFilterGroups
+    reason: possible-reference-by-description-loose
+    status: resolved
+    resolution: not-applicable
+    note: data-plane FHIR Group resource name within healthcare FHIR store, not a KCC control-plane resource
+  - kind: DiscoveryEngineDataConnector
+    group: discoveryengine.cnrm.cloud.google.com
+    field: .spec.entities[].startingSchema.name
+    reason: possible-reference-by-description
+    detail: the description has the resource-name template "projects/{project}/locations/{location}/collections/{collection}/dataStores/{data_store}/schemas/{schema}"
+    status: resolved
+    resolution: edited
+    note: converted to schemaRef (*DiscoveryEngineSchemaRef) in Schema under dataConnector.entities[].startingSchema
+  - kind: DiscoveryEngineDataConnector
+    group: discoveryengine.cnrm.cloud.google.com
+    field: .spec.kmsKeyName
+    reason: possible-reference-by-name
+    detail: KMSCryptoKeyRef
+    status: resolved
+    resolution: edited
+    note: converted to kmsKeyRef (*kmsv1beta1.KMSCryptoKeyRef) in DataConnector
+  - kind: DiscoveryEngineDataConnector
+    group: discoveryengine.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: the parent is projects/{project}/locations/{location}/collections/{collection}, which already names the location; a reference to it could replace location and the root reference
+    status: resolved
+    resolution: edited
+    note: replaced ProjectRef and Location with inlined *parent.ProjectAndLocationRef per "one parent" design
+  - kind: DiscoveryEngineDataConnector
+    group: discoveryengine.cnrm.cloud.google.com
+    field: .spec.realtimeSyncConfig.realtimeSyncSecret
+    reason: possible-reference-by-name
+    detail: SecretManagerSecretVersionRef
+    status: resolved
+    resolution: edited
+    note: converted to realtimeSyncSecretRef (*refsv1beta1.SecretManagerSecretRef) in DataConnector_RealtimeSyncConfig under dataConnector
   - kind: DiscoveryEngineWidgetConfig
     group: discoveryengine.cnrm.cloud.google.com
     reason: untriaged-bulk-generation

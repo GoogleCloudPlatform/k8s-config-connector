@@ -221,4 +221,42 @@
   5. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`.
 - **Impact**: Prepopulates initial direct KRM types, identity, reference, CRD, and open judgement queue items for DiscoveryEngineCollection, ready for Step 1b triage.
 
+### [2026-12-04] DiscoveryEngineDataConnector Greenfield Prepopulation
+- **Context**: Prepopulating direct KRM types, IdentityV2, and `judgement_queue.yaml` for DiscoveryEngineDataConnector (Issue #17187).
+- **Details**:
+  1. `DataConnector` in proto is backed by `google.cloud.discoveryengine.v1.DataConnector` with resource pattern `projects/{project}/locations/{location}/collections/{collection}/dataConnector`.
+  2. In proto service definitions (`DataConnectorService`), `DataConnector` has `SetUpDataConnector`, `GetDataConnector`, and `UpdateDataConnector` RPCs (singleton resource under a Collection).
+  3. Added `DiscoveryEngineDataConnector:DataConnector` to `generate-types` and `generate-identity` under `${NEW_PROTO_OUT}` in `apis/discoveryengine/generate.sh`. Added `,google.type` to `generate-mapper` to support `google.type.DateTime`.
+  4. Created minimal mapper overrides in `pkg/controller/direct/discoveryengine/discoveryenginedataconnector_mapper.go` for oneof struct mappings and helper functions (`HealthcareFhirConfig`, `DateTime`, `Status`) to resolve `mapper.generated.go` compilation errors.
+  5. Kept unreachable `HealthcareFhirConfig` commented out in `v1_types.generated.go` via a post-process step in `generate.sh` to avoid duplicate type declarations with the updated version in `types.generated.go`.
+  6. Added `DiscoveryEngineDataConnector` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  7. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`.
+- **Impact**: Prepopulates initial direct KRM types, identity, reference, CRD, and open judgement queue items for DiscoveryEngineDataConnector, ready for Step 1b triage.
+
+### [2026-12-05] DiscoveryEngineDataConnector Greenfield Types Finalization and Judgement Queue Triage
+- **Context**: Greenfield Step 1b implementation (triage judgement queue and finalize direct KRM types, identity, and references) for `DiscoveryEngineDataConnector` (Issue #17201).
+- **Details & Learnings**:
+  1. **Singleton & Hierarchy**: `DataConnector` is a singleton sub-resource of `Collection` with pattern `projects/{project}/locations/{location}/collections/{collection}/dataConnector`. Modeled parent as required, immutable `spec.parentRef` (`*DiscoveryEngineCollectionRef`) per Case B. Removed `projectRef`, `location`, and `resourceID` from `DiscoveryEngineDataConnectorSpec` as `dataConnector` is a literal suffix with no client-chosen or server-generated ID variable.
+  2. **References Finalized**:
+     - `spec.kmsKeyName`: converted to `kmsKeyRef` (`*kmsv1beta1.KMSCryptoKeyRef`).
+     - `spec.actionConfig.serviceName`: converted to `serviceRef` (`*servicedirectoryv1beta1.ServiceDirectoryServiceRef`).
+     - `spec.alertPolicyConfigs[].alertPolicyName`: converted to `alertPolicyRef` (`*monitoringv1beta1.MonitoringAlertPolicyRef`).
+     - `spec.realtimeSyncConfig.realtimeSyncSecret`: converted to `realtimeSyncSecretRef` (`*refsv1beta1.SecretManagerSecretRef`).
+     - `spec.entities[].startingSchema.name`: converted to `schemaRef` (`*DiscoveryEngineSchemaRef`).
+     - `spec.dataProtectionPolicy.sensitiveDataProtectionPolicy.policy`: reused existing `DataProtectionPolicy_SensitiveDataProtectionPolicy` which has `policyRef` (`*dlpv1alpha1.DLPContentPolicyRef`).
+  3. **Non-Resource Fields**:
+     - `spec.connectorSourceID`: marked `not-applicable` (third-party catalog connector source identifier string).
+     - `spec.alertPolicyConfigs[].alertEnrollments[].alertID`: marked `not-applicable` (alert identifier within the alert policy).
+     - `spec.entities[].healthcareFhirConfig.initialFilterGroups`: marked `not-applicable` (data-plane FHIR group resource, not a KCC resource).
+  4. **Enforced Required Fields**:
+     - Added `// +required` to `AlertPolicyConfig_AlertEnrollment.EnrollState`.
+  5. **Mappers & Unshared Structs**:
+     - Moved unshared nested structs (`ActionConfig`, `AlertPolicyConfig`, `DataConnector_RealtimeSyncConfig`, `Schema`) to `discoveryenginedataconnector_types.go` and implemented bidirectional mapper functions in `discoveryenginedataconnector_mapper.go`.
+  6. **Validation**:
+     - Generated CRDs and updated identity via `./apis/discoveryengine/generate.sh`.
+     - Verified with `go test -v ./tests/apichecks/... -run "TestMissingRefs|TestJudgementQueueResolved|TestJudgementQueueIsWellFormed"` and `go test -v ./apis/discoveryengine/... ./pkg/controller/direct/discoveryengine/...`.
+- **Impact**: Fully triages `judgement_queue.yaml` (all entries resolved) and finalizes direct KRM types and identity for `DiscoveryEngineDataConnector`.
+
+
+
 
