@@ -15,6 +15,7 @@
 package mockbigquerybiglake
 
 import (
+	"regexp"
 	"strings"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockgcpregistry"
@@ -34,4 +35,26 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 }
 
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {
+	if !strings.Contains(event.URL(), "biglake") {
+		return
+	}
+
+	saRegex := regexp.MustCompile(`blirc-[^@]+@gcp-sa-biglakerestcatalog\.iam\.gserviceaccount\.com`)
+	event.VisitResponseStringValues(func(path string, value string) {
+		if strings.HasSuffix(path, "biglake-service-account") || strings.HasSuffix(path, "biglakeServiceAccount") || saRegex.MatchString(value) {
+			for _, match := range saRegex.FindAllString(value, -1) {
+				if match != "blirc-${projectNumber}-00000000@gcp-sa-biglakerestcatalog.iam.gserviceaccount.com" {
+					replacements.ReplaceStringValue(match, "blirc-${projectNumber}-00000000@gcp-sa-biglakerestcatalog.iam.gserviceaccount.com")
+				}
+			}
+		}
+		if strings.HasSuffix(path, "biglake-service-account-id") ||
+			strings.HasSuffix(path, "biglake-service-account-unique-id") ||
+			strings.HasSuffix(path, "biglakeServiceAccountUniqueID") ||
+			strings.HasSuffix(path, "biglakeServiceAccountUniqueId") {
+			if value != "111111111111111111111" {
+				replacements.ReplaceStringValue(value, "111111111111111111111")
+			}
+		}
+	})
 }
