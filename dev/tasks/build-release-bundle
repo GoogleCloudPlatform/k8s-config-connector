@@ -90,6 +90,7 @@ BLOCKED_KINDS=(
     "AIPlatformRAGCorpus"
     "AIPlatformRAGEngineConfig"
     "AgentRegistrySkill"
+    "AgentRegistrySkillEncryptionSpec"
     "ApigeeApiProduct"
     "ApigeeRegistryAPI"
     "ApigeeregistryAPIDeployment"

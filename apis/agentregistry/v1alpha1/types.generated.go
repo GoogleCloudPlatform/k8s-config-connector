@@ -20,6 +20,7 @@
 // resource: AgentRegistryService:Service
 // resource: AgentRegistrySkill:Skill
 // resource: AgentRegistryBinding:Binding
+// resource: AgentRegistrySkillEncryptionSpec:SkillEncryptionSpec
 
 package v1alpha1
 
@@ -235,6 +236,27 @@ type Skill struct {
 }
 */
 
+/* found existing non-generated go type with proto tag "google.cloud.agentregistry.v1.SkillEncryptionSpec", skipping
+
+// +kcc:proto=google.cloud.agentregistry.v1.SkillEncryptionSpec
+type SkillEncryptionSpec struct {
+	// Identifier. Resource name of the SkillEncryptionSpec.
+	//  Format: `projects/{project}/locations/{location}/skillEncryptionSpec`
+	// +kcc:proto:field=google.cloud.agentregistry.v1.SkillEncryptionSpec.name
+	Name *string `json:"name,omitempty"`
+
+	// Required. The Cloud KMS CryptoKey resource name used to protect Skill
+	//  payloads in this project and location.
+	//  This field can be set or updated only when no Skills exist in the target
+	//  project and location. Once any Skill exists in the location, updating this
+	//  field is rejected with `FAILED_PRECONDITION`.
+	//  Format:
+	//  `projects/{project}/locations/{location}/keyRings/{keyRing}/cryptoKeys/{cryptoKey}`
+	// +kcc:proto:field=google.cloud.agentregistry.v1.SkillEncryptionSpec.crypto_key_name
+	CryptoKeyName *string `json:"cryptoKeyName,omitempty"`
+}
+*/
+
 /* found existing non-generated go type "SkillRevision", skipping
 
 // +kcc:proto=google.cloud.agentregistry.v1.SkillRevision
@@ -348,6 +370,20 @@ type SkillObservedState struct {
 	//  creation but must never return it in responses.
 	// +kcc:proto:field=google.cloud.agentregistry.v1.Skill.initial_revision
 	InitialRevision *SkillRevisionObservedState `json:"initialRevision,omitempty"`
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.cloud.agentregistry.v1.SkillEncryptionSpec", skipping
+
+// +kcc:observedstate:proto=google.cloud.agentregistry.v1.SkillEncryptionSpec
+type SkillEncryptionSpecObservedState struct {
+	// Output only. Creation timestamp.
+	// +kcc:proto:field=google.cloud.agentregistry.v1.SkillEncryptionSpec.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// Output only. Most recent update timestamp.
+	// +kcc:proto:field=google.cloud.agentregistry.v1.SkillEncryptionSpec.update_time
+	UpdateTime *string `json:"updateTime,omitempty"`
 }
 */
 

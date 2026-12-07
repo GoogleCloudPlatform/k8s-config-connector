@@ -97,3 +97,30 @@ entries:
     status: resolved
     resolution: edited
     note: converted to publisherRef (*AgentRegistryPublisherRef)
+  - kind: AgentRegistrySkillEncryptionSpec
+    group: agentregistry.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: open
+  - kind: AgentRegistrySkillEncryptionSpec
+    group: agentregistry.cnrm.cloud.google.com
+    reason: identity-not-in-cai
+    detail: template "//agentregistry.googleapis.com/projects/{project}/locations/{location}/skillEncryptionSpec" is not listed in docs/ai/metadata/cloudassetinventory_names.jsonl; verify the URL format or add an exception in pkg/gcpurls/registry_test.go
+    status: open
+  - kind: AgentRegistrySkillEncryptionSpec
+    group: agentregistry.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: 'none of these loaded as a page ending in /v1/projects.locations.skillEncryptionSpec: https://docs.cloud.google.com/agent-registry/overview/docs/reference/rest/v1/projects.locations.skillEncryptionSpec'
+    status: open
+  - kind: AgentRegistrySkillEncryptionSpec
+    group: agentregistry.cnrm.cloud.google.com
+    field: .spec.cryptoKeyName
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to cloudkms.googleapis.com/CryptoKey (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: AgentRegistrySkillEncryptionSpec
+    group: agentregistry.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
+    status: open

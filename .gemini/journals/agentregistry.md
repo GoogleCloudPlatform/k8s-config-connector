@@ -60,6 +60,16 @@
   9. Resolved `untriaged-bulk-generation` and verified all `tests/apichecks` tests and `apis/agentregistry/v1alpha1` tests pass.
 - **Impact**: `AgentRegistrySkill` KRM types, identity, and references are triaged, finalized, and ready for Greenfield Step 2 controller implementation.
 
+### [2026-12-07] Greenfield Step 1a: Prepopulate direct KRM types, identity, and judgement queue for AgentRegistrySkillEncryptionSpec
+- **Context**: Prepopulating direct KRM types, identity, reference, and `judgement_queue.yaml` for `AgentRegistrySkillEncryptionSpec` under `agentregistry.cnrm.cloud.google.com/v1alpha1` (Issue #17281).
+- **Details**:
+  1. Updated `apis/agentregistry/generate.sh` to add `generate-types --prepopulate-resource` and `generate-identity` for `AgentRegistrySkillEncryptionSpec:SkillEncryptionSpec`.
+  2. Executed `./apis/agentregistry/generate.sh` to generate `agentregistryskillencryptionspec_types.go`, `agentregistryskillencryptionspec_identity.generated.go`, `agentregistryskillencryptionspec_reference.generated.go`, `agentregistryskillencryptionspec_identity_generated_test.go`, CRD, and update `judgement_queue.yaml`.
+  3. Added `AgentRegistrySkillEncryptionSpec` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  4. Verified all unit tests and `apichecks` pass, updating `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+- **Impact**: Establishes initial scaffolding and judgement queue for `AgentRegistrySkillEncryptionSpec` ready for Step 1b triage.
+
+
 
 
 
