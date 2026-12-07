@@ -23,7 +23,15 @@ import (
 
 var _ mockgcpregistry.SupportsNormalization = &MockService{}
 
+func isDataprocAPI(url string) bool {
+	return strings.Contains(url, "dataproc.googleapis.com") || strings.Contains(url, "google.cloud.dataproc.")
+}
+
 func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.NormalizingVisitor) {
+	if !isDataprocAPI(url) {
+		return
+	}
+
 	// Cluster
 	replacements.ReplacePath(".status.stateStartTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".response.status.stateStartTime", mockgcpregistry.PlaceholderTimestamp)
@@ -38,6 +46,16 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	// Job
 	replacements.ReplacePath(".statusHistory[].stateStartTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".status.stateStartTime", mockgcpregistry.PlaceholderTimestamp)
+
+	// Session
+	if strings.Contains(url, "/sessions") {
+		replacements.ReplacePath(".runtimeConfig.version", "2.2.0")
+		replacements.ReplacePath(".response.runtimeConfig.version", "2.2.0")
+		replacements.ReplacePath(".runtimeInfo.version", "2.2.0")
+		replacements.ReplacePath(".response.runtimeInfo.version", "2.2.0")
+		replacements.ReplacePath(".sessions[].runtimeConfig.version", "2.2.0")
+		replacements.ReplacePath(".sessions[].runtimeInfo.version", "2.2.0")
+	}
 
 	// metrics are volatile and more "data plane"
 	for _, metric := range []string{
@@ -54,6 +72,38 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {
 	if !strings.Contains(event.URL(), "dataproc.googleapis.com") {
+		return
+	}
+
+	isSession := strings.Contains(event.URL(), "/sessions")
+	if !isSession {
+		event.VisitResponseStringValues(func(path string, value string) {
+			if strings.Contains(value, "/sessions/") || strings.Contains(value, ".Session") {
+				isSession = true
+			}
+		})
+	}
+
+	if isSession {
+		var sessionUUID string
+		event.VisitResponseStringValues(func(path string, value string) {
+			if strings.HasSuffix(path, "sessionUuid") || (strings.HasSuffix(path, ".uuid") && !strings.Contains(value, "/")) {
+				if value != "" && value != "00000000-0000-0000-0000-000000000001" {
+					sessionUUID = value
+				}
+			}
+		})
+		if sessionUUID != "" {
+			replacements.ReplaceStringValue(sessionUUID, "00000000-0000-0000-0000-000000000001")
+		}
+
+		event.VisitResponseStringValues(func(path string, value string) {
+			if strings.HasSuffix(path, "runtimeConfig.version") || strings.HasSuffix(path, "runtimeInfo.version") {
+				if value != "" {
+					replacements.ReplaceStringValue(value, "2.2.0")
+				}
+			}
+		})
 		return
 	}
 
