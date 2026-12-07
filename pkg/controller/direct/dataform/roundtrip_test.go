@@ -40,6 +40,13 @@ func FuzzDataformRepositorySpec(f *testing.F) {
 			".name",
 			".labels",
 			".git_remote_settings.token_status", // not supported by KCC anymore
+			// Fields added in cloud.google.com/go/dataform v0.13.0, not implemented in KRM
+			".containing_folder",
+			".create_time",
+			".data_encryption_state",
+			".internal_metadata",
+			".kms_key_name",
+			".team_folder_name",
 		)
 
 		// Remove any known-unimplemented fields

@@ -67,6 +67,11 @@ func FuzzComputeForwardingRuleSpec(f *testing.F) {
 		// We can verify this field by fixtures tests.
 		unimplementedFields.Insert(".target")
 
+		// Fields added in cloud.google.com/go/compute v1.54.0, not implemented in KRM
+		unimplementedFields.Insert(".external_managed_backend_bucket_migration_state")
+		unimplementedFields.Insert(".external_managed_backend_bucket_migration_testing_percentage")
+		unimplementedFields.Insert(".self_link_with_id")
+
 		// Remove any output only or known-unimplemented fields
 		clearFields := &fuzz.ClearFields{
 			Paths: unimplementedFields.Union(outputFields),

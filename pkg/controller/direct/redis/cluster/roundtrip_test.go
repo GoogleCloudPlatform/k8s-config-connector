@@ -43,6 +43,21 @@ func FuzzRedisClusterSpec(f *testing.F) {
 		unimplementedFields := sets.New(
 			".name",
 			".labels",
+			// Fields added in cloud.google.com/go/redis v1.18.3, not implemented in KRM
+			".automated_backup_config",
+			".backup_collection",
+			".cluster_endpoints",
+			".cross_cluster_replication_config",
+			".encryption_info",
+			".gcs_source",
+			".kms_key",
+			".maintenance_policy",
+			".maintenance_schedule",
+			".managed_backup_source",
+			".psc_connections[].connection_type",
+			".psc_connections[].psc_connection_status",
+			".psc_connections[].service_attachment",
+			".psc_service_attachments",
 		)
 
 		// Status fields
@@ -103,6 +118,21 @@ func FuzzRedisClusterObservedState(f *testing.F) {
 		unimplementedFields := sets.New(
 			".name",
 			".labels",
+			// Fields added in cloud.google.com/go/redis v1.18.3, not implemented in KRM
+			".automated_backup_config",
+			".backup_collection",
+			".cluster_endpoints",
+			".cross_cluster_replication_config",
+			".encryption_info",
+			".gcs_source",
+			".kms_key",
+			".maintenance_policy",
+			".maintenance_schedule",
+			".managed_backup_source",
+			".psc_connections[].connection_type",
+			".psc_connections[].psc_connection_status",
+			".psc_connections[].service_attachment",
+			".psc_service_attachments",
 		)
 
 		// Spec fields
