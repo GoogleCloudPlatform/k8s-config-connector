@@ -1,0 +1,6 @@
+- caisURL: //discoveryengine.googleapis.com/projects/${projectId}/locations/global/collections/dataconnector-min-${uniqueId}/dataConnector
+  group: discoveryengine.cnrm.cloud.google.com
+  kind: DiscoveryEngineDataConnector
+  name: dataconnector-min-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1

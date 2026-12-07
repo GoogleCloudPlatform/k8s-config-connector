@@ -1,0 +1,48 @@
+apiVersion: discoveryengine.cnrm.cloud.google.com/v1alpha1
+kind: DiscoveryEngineDataConnector
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: dataconnector-min-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  collectionDisplayName: DataConnector Min ${uniqueId}
+  collectionID: dataconnector-min-${uniqueId}
+  dataConnector:
+    autoRunDisabled: true
+    connectorModes:
+    - FEDERATED
+    dataSource: onedrive_federated_search
+    incrementalRefreshInterval: 21600s
+    incrementalSyncDisabled: true
+    params:
+      auth_type: OAUTH
+      client_id: client_id_1
+      client_secret: client_secret_1
+      tenant_id: tenant_id_1
+    refreshInterval: 172800s
+    staticIPEnabled: false
+    tag: dataconnector-min-${uniqueId}
+  location: global
+  projectRef:
+    external: ${projectId}
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/global/collections/dataconnector-min-${uniqueId}/dataConnector
+  observedGeneration: 2
+  observedState:
+    dataConnector:
+      actionConfig: {}
+      connectorType: THIRD_PARTY_FEDERATED
+      createTime: "2026-12-07T09:39:33.756463Z"
+      state: ACTIVE
+      updateTime: "2026-12-07T09:39:39.457695Z"
