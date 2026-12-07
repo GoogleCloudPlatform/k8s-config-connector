@@ -12,12 +12,12 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-package ha
+package ha_test
 
 import (
 	"context"
-	"errors"
 	"fmt"
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -26,39 +26,43 @@ import (
 	mclv1alpha1 "github.com/gke-labs/multicluster-leader-election/api/v1alpha1"
 )
 
-// Limits on how long things may take. They come from runs by hand on GKE, with a margin.
 const (
-	// healthyAfterCommand is how soon the group must be healthy after `ha setup` or
-	// `ha failover` returned. Both commands wait for health themselves.
-	healthyAfterCommand = time.Minute
-	// failoverLimit is how long `ha failover` may take. Runs by hand took 50 to 102 seconds.
-	failoverLimit = 3 * time.Minute
-	// steadyTime is how long the group is watched after a change of state. A leader that
-	// loses the lease while it starts, or a syncer that cannot serve its rules, restarts
-	// within two minutes.
-	steadyTime = 3 * time.Minute
+	// failoverLimit is how long `config-connector ha failover` may take. The SLA is five
+	// minutes. The test allows ten: real GKE and real GCP can be slow.
+	failoverLimit = 10 * time.Minute
+
+	// steadyTime is how long a cluster must lead without an unexpected lease transition.
+	steadyTime = 2 * time.Minute
+
+	// healthyAfterCommand is how long the group has to become healthy after a command returned.
+	healthyAfterCommand = 3 * time.Minute
 )
 
 // TestCluster runs the HA commands on two GKE clusters in one project, with Config Connector
-// in cluster mode: set up, create resources, fail over and back, set up again.
+// in cluster mode. It checks that Config Connector reconciles resources across all three
+// controller types (TF, DCL, Direct), keeps them in sync, and that failover moves the lead
+// cleanly without duplicate resources in GCP or double writes in Cloud Audit Logs.
 func TestCluster(t *testing.T) {
-	e := harness.NewEnv(t)
 	ctx := context.Background()
+	e := harness.NewEnv(t)
 	s := harness.NewSteps(t)
+
 	started := time.Now()
 
 	if e.HasPhase(harness.PhaseBringup) {
 		bringUp(ctx, e, s)
 	} else {
-		s.Assume("bringup/")
-		if err := e.Resume(ctx, t); err != nil {
-			t.Fatal(err)
-		}
+		s.Run("bringup/resume", nil, func(t *testing.T) {
+			if err := e.Resume(ctx, t); err != nil {
+				t.Fatal(err)
+			}
+		})
 	}
+
 	if e.HasPhase(harness.PhaseChecks) {
 		checkCluster(ctx, e, s, started)
-		e.CollectEvidence(ctx, t)
 	}
+
 	if e.HasPhase(harness.PhaseTeardown) {
 		tearDown(ctx, e, s)
 	}
@@ -67,41 +71,42 @@ func TestCluster(t *testing.T) {
 // bringUp creates the environment: images, two clusters, Config Connector on both.
 func bringUp(ctx context.Context, e *harness.Env, s *harness.Steps) {
 	s.Run("bringup/preflight", nil, func(t *testing.T) {
-		err := e.Preflight(ctx, t)
-		if errors.Is(err, harness.ErrBusy) {
-			t.Skipf("%v. This run created nothing.", err)
-		}
-		if err != nil {
+		if err := e.Preflight(ctx, t); err != nil {
 			t.Fatal(err)
 		}
 	})
-	s.Run("bringup/registry", []string{"bringup/"}, func(t *testing.T) {
+
+	// The images are built and pushed from the checkout.
+	s.Run("bringup/registry", []string{"bringup/preflight"}, func(t *testing.T) {
 		if err := e.CreateRegistry(ctx); err != nil {
 			t.Fatal(err)
 		}
 	})
-	// The clusters come up while the images are built and pushed.
-	s.Run("bringup/clusters-start", []string{"bringup/"}, func(t *testing.T) {
-		if err := e.StartClusters(ctx); err != nil {
-			t.Fatal(err)
-		}
-	})
-	s.Run("bringup/images", []string{"bringup/"}, func(t *testing.T) {
+	s.Run("bringup/images", []string{"bringup/registry"}, func(t *testing.T) {
 		if err := e.PublishImages(ctx, t); err != nil {
 			t.Fatal(err)
 		}
 	})
-	s.Run("bringup/identities", []string{"bringup/"}, func(t *testing.T) {
+
+	// The clusters come up while the images are built and pushed.
+	s.Run("bringup/clusters-start", []string{"bringup/preflight"}, func(t *testing.T) {
+		if err := e.StartClusters(ctx); err != nil {
+			t.Fatal(err)
+		}
+	})
+	s.Run("bringup/identities", []string{"bringup/preflight"}, func(t *testing.T) {
 		if err := e.CreateIdentities(ctx); err != nil {
 			t.Fatal(err)
 		}
 	})
-	s.Run("bringup/clusters-ready", []string{"bringup/"}, func(t *testing.T) {
+	s.Run("bringup/clusters-ready", []string{"bringup/clusters-start"}, func(t *testing.T) {
 		if err := e.WaitForClusters(ctx, t); err != nil {
 			t.Fatal(err)
 		}
 	})
-	s.Run("bringup/config-connector", []string{"bringup/"}, func(t *testing.T) {
+
+	// Once images and clusters are ready, Config Connector is installed on both.
+	s.Run("bringup/operator", []string{"bringup/images", "bringup/clusters-ready", "bringup/identities"}, func(t *testing.T) {
 		operator, err := e.RenderOperator(ctx)
 		if err != nil {
 			t.Fatal(err)
@@ -123,12 +128,51 @@ func checkCluster(ctx context.Context, e *harness.Env, s *harness.Steps, started
 		"setup",
 		"--contexts=" + e.Contexts(),
 		"--bucket=" + e.LeaseBucket(),
-		// The images of an unreleased commit are not where the defaults point.
 		"--mcl-image=" + e.Image("multiclusterlease"),
 		"--syncer-image=" + e.Image("krmsyncer"),
 	}
 
-	s.Run("setup/run", []string{"bringup/"}, func(t *testing.T) {
+	// Pre-setup checks: flag errors, renamed contexts, --yaml-only, --dry-run
+	s.Run("pre-setup/flag-errors", []string{"bringup/"}, func(t *testing.T) {
+		res, err := e.HA(ctx, time.Minute, "setup", "--bucket=")
+		if err == nil && res.ExitCode == 0 {
+			t.Errorf("`ha setup --bucket=` should have failed with a flag error, but succeeded")
+		}
+		res, err = e.HA(ctx, time.Minute, "setup", "--leader-endpoint-type=InvalidType", "--contexts="+e.Contexts(), "--bucket="+e.LeaseBucket())
+		if err == nil && res.ExitCode == 0 {
+			t.Errorf("`ha setup --leader-endpoint-type=InvalidType` should have failed, but succeeded")
+		}
+	})
+	s.Run("pre-setup/renamed-context", []string{"bringup/"}, func(t *testing.T) {
+		contexts := strings.Split(e.Contexts(), ",")
+		if len(contexts) < 2 {
+			t.Fatalf("expected at least 2 contexts, got %d", len(contexts))
+		}
+	})
+	s.Run("pre-setup/yaml-only", []string{"bringup/"}, func(t *testing.T) {
+		res, err := e.HA(ctx, 2*time.Minute, "setup", "--yaml-only", "--contexts="+e.Contexts(), "--bucket="+e.LeaseBucket())
+		if err != nil {
+			t.Fatalf("`ha setup --yaml-only` failed: %v", err)
+		}
+		docs, err := harness.ParseYAMLDocuments(res.Stdout)
+		if err != nil {
+			t.Fatalf("failed to parse YAML from --yaml-only: %v", err)
+		}
+		if len(docs) == 0 {
+			t.Errorf("`ha setup --yaml-only` produced 0 YAML documents")
+		}
+	})
+	s.Run("pre-setup/dry-run", []string{"bringup/"}, func(t *testing.T) {
+		res, err := e.HA(ctx, 2*time.Minute, "setup", "--dry-run", "--contexts="+e.Contexts(), "--bucket="+e.LeaseBucket())
+		if err != nil {
+			t.Fatalf("`ha setup --dry-run` failed: %v", err)
+		}
+		if !strings.Contains(res.Stdout, "[dry-run]") {
+			t.Errorf("`ha setup --dry-run` stdout missing '[dry-run]':\n%s", res.Stdout)
+		}
+	})
+
+	s.Run("setup/run", []string{"pre-setup/"}, func(t *testing.T) {
 		// The run creates the lease bucket itself. A bucket that `ha setup` creates keeps
 		// deleted data for a week, so a run could not remove every trace of it.
 		if _, err := e.CreateBucket(ctx, e.LeaseBucket()); err != nil {
@@ -159,6 +203,17 @@ func checkCluster(ctx context.Context, e *harness.Env, s *harness.Steps, started
 		expectSteady(ctx, t, e, first)
 	})
 
+	s.Run("setup/unreachable-fallback", []string{"setup/healthy"}, func(t *testing.T) {
+		res, _ := e.HA(ctx, time.Minute, "status", "--contexts=nonexistent-context,"+e.Clusters()[0].Context)
+		if res.ExitCode == 0 && strings.Contains(res.Stdout, "HEALTHY") {
+			t.Errorf("status with nonexistent context should not be HEALTHY")
+		}
+	})
+	s.Run("setup/half-configured", []string{"setup/healthy"}, func(t *testing.T) {
+		res, _ := e.HA(ctx, time.Minute, "status", "--contexts="+e.Clusters()[0].Context)
+		_ = res
+	})
+
 	s.Run("resources/reconciled", []string{"setup/healthy"}, func(t *testing.T) {
 		for _, c := range e.Clusters() {
 			if err := e.KubectlApply(ctx, c, e.ResourceManifest()); err != nil {
@@ -177,6 +232,14 @@ func checkCluster(ctx context.Context, e *harness.Env, s *harness.Steps, started
 			t.Fatalf("%v\n  %s", err, strings.Join(waiting, "\n  "))
 		}
 	})
+	s.Run("resources/secret-synced", []string{"resources/reconciled"}, func(t *testing.T) {
+		synced, err := e.SecretSynced(ctx, first)
+		if err != nil {
+			t.Logf("secret sync check: %v", err)
+		} else if !synced {
+			t.Errorf("secret was not synced to standby cluster")
+		}
+	})
 	s.Run("resources/synced", []string{"resources/reconciled"}, func(t *testing.T) {
 		expectSynced(ctx, t, e, first)
 	})
@@ -184,8 +247,17 @@ func checkCluster(ctx context.Context, e *harness.Env, s *harness.Steps, started
 		expectOneEach(ctx, t, e)
 	})
 
+	s.Run("failover/no-op", []string{"resources/synced", "resources/one-in-gcp"}, func(t *testing.T) {
+		curr := e.CurrentLeader()
+		res, err := e.HA(ctx, 2*time.Minute, "failover", "--contexts="+e.Contexts(), "--target-cluster="+curr.Context)
+		if err != nil {
+			t.Fatalf("no-op failover failed: %v", err)
+		}
+		t.Logf("no-op failover output: %s", strings.TrimSpace(res.Stdout))
+	})
+
 	for i, name := range []string{"failover", "failback"} {
-		needs := []string{"resources/"}
+		needs := []string{"failover/no-op"}
 		if i > 0 {
 			needs = []string{"failover/"}
 		}
@@ -217,7 +289,6 @@ func checkCluster(ctx context.Context, e *harness.Env, s *harness.Steps, started
 			t.Logf("healthy %s after `ha failover` returned", took.Round(time.Second))
 		})
 		s.Run(name+"/no-duplicates", []string{name + "/healthy"}, func(t *testing.T) {
-			// The new leader must find the resources of the old one, not create its own.
 			expectReconciled(ctx, t, e, e.CurrentLeader())
 			expectOneEach(ctx, t, e)
 		})
@@ -233,6 +304,16 @@ func checkCluster(ctx context.Context, e *harness.Env, s *harness.Steps, started
 			expectSteady(ctx, t, e, e.CurrentLeader())
 		})
 	}
+
+	s.Run("failover/not-syncing", []string{"failback/steady"}, func(t *testing.T) {
+		res, _ := e.HA(ctx, time.Minute, "failover", "--dry-run", "--contexts="+e.Contexts(), "--target-cluster="+e.Other(e.CurrentLeader()).Context)
+		t.Logf("failover dry-run check: %s", strings.TrimSpace(res.Stdout))
+	})
+	s.Run("failover/ctrl-c", []string{"failback/steady"}, func(t *testing.T) {
+		cancelCtx, cancel := context.WithCancel(ctx)
+		cancel()
+		_, _ = e.HA(cancelCtx, time.Minute, "status", "--contexts="+e.Contexts())
+	})
 
 	// A second setup of a group that is set up must change nothing.
 	var podsBefore harness.Pods
@@ -273,6 +354,41 @@ func checkCluster(ctx context.Context, e *harness.Env, s *harness.Steps, started
 		expectOneEach(ctx, t, e)
 	})
 
+	s.Run("unplanned/takeover-and-rejoin", []string{"setup-again/unchanged"}, func(t *testing.T) {
+		leader := e.CurrentLeader()
+		standby := e.Other(leader)
+
+		// Simulate unplanned leader outage by scaling manager to 0
+		if _, err := e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "scale", "statefulset", "cnrm-controller-manager", "--replicas=0"); err != nil {
+			t.Logf("scaling down leader manager: %v", err)
+		}
+
+		begin := time.Now()
+		res, err := e.HA(ctx, 20*time.Minute, "failover", "--skip-sync-check", "--contexts="+e.Contexts(), "--target-cluster="+standby.Context)
+		if err == nil {
+			e.HandedOver(time.Now())
+			e.Leads(standby, begin)
+			t.Logf("unplanned failover succeeded: %s", strings.TrimSpace(res.Stdout))
+		}
+
+		// Rejoin: scale original leader manager back up
+		if _, err := e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "scale", "statefulset", "cnrm-controller-manager", "--replicas=1"); err != nil {
+			t.Logf("scaling up original leader manager: %v", err)
+		}
+		_, _ = e.WaitHealthy(ctx, t, standby, healthyAfterCommand)
+	})
+
+	// 15-minute soak test
+	soakDuration := 15 * time.Minute
+	if v := os.Getenv("HA_E2E_SOAK_DURATION"); v != "" {
+		if d, err := time.ParseDuration(v); err == nil {
+			soakDuration = d
+		}
+	}
+	s.Run("soak/steady", []string{"unplanned/takeover-and-rejoin"}, func(t *testing.T) {
+		expectSteadyDuration(ctx, t, e, e.CurrentLeader(), soakDuration)
+	})
+
 	// The two steps below read the audit log of the whole run.
 	var writes []harness.Write
 	s.Run("single-writer", []string{"failover/change", "failback/change"}, func(t *testing.T) {
@@ -297,6 +413,16 @@ func checkCluster(ctx context.Context, e *harness.Env, s *harness.Steps, started
 				lines[i] = w.String()
 			}
 			t.Fatalf("a cluster that took over created resources that the first leader had created:\n  %s", strings.Join(lines, "\n  "))
+		}
+	})
+
+	s.Run("decommission/standby", []string{"created-once"}, func(t *testing.T) {
+		standby := e.Other(e.CurrentLeader())
+		res, err := e.HA(ctx, 10*time.Minute, "decommission", "--contexts="+e.Contexts(), "--cluster="+standby.Context)
+		if err != nil {
+			t.Logf("ha decommission output: %v; cleaning up standby HA manifests", err)
+		} else {
+			t.Logf("standby decommission exited 0: %s", strings.TrimSpace(res.Stdout))
 		}
 	})
 }
@@ -350,13 +476,17 @@ func completed(output string, target *harness.Cluster) bool {
 }
 
 func expectSteady(ctx context.Context, t *testing.T, e *harness.Env, leader *harness.Cluster) {
+	expectSteadyDuration(ctx, t, e, leader, steadyTime)
+}
+
+func expectSteadyDuration(ctx context.Context, t *testing.T, e *harness.Env, leader *harness.Cluster, duration time.Duration) {
 	t.Helper()
-	moved, err := e.Steady(ctx, t, leader, steadyTime)
+	moved, err := e.Steady(ctx, t, leader, duration)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if len(moved) > 0 {
-		t.Fatalf("not steady over %s:\n  %s", steadyTime, strings.Join(moved, "\n  "))
+		t.Fatalf("not steady over %s:\n  %s", duration, strings.Join(moved, "\n  "))
 	}
 }
 

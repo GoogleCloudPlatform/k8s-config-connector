@@ -34,6 +34,8 @@ const (
 	// point at an existing developer project, while scheduled CI runs create and delete an
 	// ephemeral project in dev/ci/periodics/ha-e2e before invoking `go test`.
 	envProject = "HA_E2E_PROJECT"
+	// envSecondaryProject is the second GCP project used by two-project suites like namespaced.
+	envSecondaryProject = "HA_E2E_SECONDARY_PROJECT"
 	// envRunID names everything the run creates. Optional; a random one is the default.
 	// Set it to run single phases against the environment of an earlier invocation.
 	envRunID = "HA_E2E_RUN_ID"
@@ -60,33 +62,119 @@ const (
 
 var runIDPattern = regexp.MustCompile(`^[a-z][a-z0-9]{3,9}$`)
 
+// NetworkTopology specifies how the clusters' VPC networks and endpoints are structured.
+type NetworkTopology string
+
+const (
+	TopologyDefault      NetworkTopology = "default"
+	TopologyUnpeeredVPCs NetworkTopology = "unpeered-vpcs"
+	TopologySharedVPC    NetworkTopology = "shared-vpc"
+	TopologyCloudHAVPN   NetworkTopology = "cloud-ha-vpn"
+)
+
+// EnvOption configures optional characteristics of an HA test environment.
+type EnvOption func(*config)
+
+// WithSecondaryProject enables two-project mode and requires HA_E2E_SECONDARY_PROJECT to be set.
+func WithSecondaryProject() EnvOption {
+	return func(c *config) {
+		c.multiProject = true
+	}
+}
+
+// WithExtraAPIs specifies additional APIs that must be enabled in the participating projects.
+func WithExtraAPIs(apis ...string) EnvOption {
+	return func(c *config) {
+		c.extraAPIs = append(c.extraAPIs, apis...)
+	}
+}
+
+// WithPrivateClusters configures private GKE clusters.
+func WithPrivateClusters() EnvOption {
+	return func(c *config) {
+		c.privateClusters = true
+	}
+}
+
+// WithRegionalClusters configures regional GKE clusters instead of zonal.
+func WithRegionalClusters() EnvOption {
+	return func(c *config) {
+		c.regionalClusters = true
+	}
+}
+
+// WithNetworkTopology configures the network topology for the clusters.
+func WithNetworkTopology(topology NetworkTopology) EnvOption {
+	return func(c *config) {
+		c.networkTopology = topology
+	}
+}
+
+// WithHubCluster configures a third cluster as the GitOps tooling hub cluster.
+func WithHubCluster() EnvOption {
+	return func(c *config) {
+		c.hubCluster = true
+	}
+}
+
+// WithNamespaces configures Config Connector to run in namespaced mode across the given namespaces.
+func WithNamespaces(namespaces ...string) EnvOption {
+	return func(c *config) {
+		c.namespaces = append(c.namespaces, namespaces...)
+	}
+}
+
 // config is one run's settings.
 type config struct {
-	project        string
-	runID          string
-	phases         map[string]bool
-	regions        [2]string
-	cli            string
-	prebuiltImages string
-	artifacts      string
+	project          string
+	secondaryProject string
+	runID            string
+	phases           map[string]bool
+	regions          [2]string
+	cli              string
+	prebuiltImages   string
+	artifacts        string
 	// repoRoot is the root of the repository checkout that the tests run from.
 	repoRoot string
 	// version is the Config Connector version in version/VERSION. The operator's manifests
 	// name images by this tag.
 	version string
+
+	// Options configured by EnvOption
+	multiProject     bool
+	extraAPIs        []string
+	privateClusters  bool
+	regionalClusters bool
+	hubCluster       bool
+	networkTopology  NetworkTopology
+	namespaces       []string
 }
 
-func loadConfig() (*config, error) {
+func loadConfig(opts ...EnvOption) (*config, error) {
 	c := &config{
-		project:        os.Getenv(envProject),
-		runID:          os.Getenv(envRunID),
-		cli:            os.Getenv(envCLI),
-		prebuiltImages: os.Getenv(envPrebuiltImages),
-		artifacts:      os.Getenv(envArtifacts),
-		regions:        [2]string{"us-east1", "us-west1"},
+		project:         os.Getenv(envProject),
+		runID:           os.Getenv(envRunID),
+		cli:             os.Getenv(envCLI),
+		prebuiltImages:  os.Getenv(envPrebuiltImages),
+		artifacts:       os.Getenv(envArtifacts),
+		regions:         [2]string{"us-east1", "us-west1"},
+		networkTopology: TopologyDefault,
 	}
+	for _, opt := range opts {
+		opt(c)
+	}
+
 	if c.project == "" {
 		return nil, fmt.Errorf("%s is not set: name the GCP project to run in", envProject)
+	}
+	if c.multiProject {
+		c.secondaryProject = os.Getenv(envSecondaryProject)
+		if c.secondaryProject == "" {
+			return nil, fmt.Errorf("%s is not set: name the secondary GCP project to run in", envSecondaryProject)
+		}
+		if c.secondaryProject == c.project {
+			return nil, fmt.Errorf("%s must be distinct from %s", envSecondaryProject, envProject)
+		}
 	}
 	if c.cli == "" {
 		return nil, fmt.Errorf("%s is not set: give the path of the config-connector binary under test", envCLI)

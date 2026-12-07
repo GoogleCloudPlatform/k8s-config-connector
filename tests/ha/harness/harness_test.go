@@ -471,3 +471,259 @@ func TestAPIRefreshesExpiredToken(t *testing.T) {
 		t.Errorf("request bodies = %v, want %v (body must be resent on retry)", seenBodies, want)
 	}
 }
+
+func TestRedactSharedSecret(t *testing.T) {
+	cases := []struct {
+		name  string
+		input string
+		want  string
+	}{
+		{
+			name:  "equals flag",
+			input: "gcloud compute vpn-tunnels create t1 --shared-secret=supersecret123 --region=us-central1",
+			want:  "gcloud compute vpn-tunnels create t1 --shared-secret=[REDACTED] --region=us-central1",
+		},
+		{
+			name:  "space separated flag",
+			input: "gcloud compute vpn-tunnels create t1 --shared-secret supersecret123 --region=us-central1",
+			want:  "gcloud compute vpn-tunnels create t1 --shared-secret [REDACTED] --region=us-central1",
+		},
+		{
+			name:  "double quoted secret",
+			input: `gcloud compute vpn-tunnels create t1 --shared-secret="secret-with-quotes" --region=us-central1`,
+			want:  "gcloud compute vpn-tunnels create t1 --shared-secret=[REDACTED] --region=us-central1",
+		},
+		{
+			name:  "single quoted secret",
+			input: "gcloud compute vpn-tunnels create t1 --shared-secret 'single-quoted-secret' --region=us-central1",
+			want:  "gcloud compute vpn-tunnels create t1 --shared-secret [REDACTED] --region=us-central1",
+		},
+		{
+			name:  "ike-key flag",
+			input: "gcloud compute vpn-tunnels create t1 --ike-key=mykey123",
+			want:  "gcloud compute vpn-tunnels create t1 --ike-key=[REDACTED]",
+		},
+		{
+			name:  "mixed with regular text and output",
+			input: "output line\n--shared-secret=secretVal\ncompleted successfully",
+			want:  "output line\n--shared-secret=[REDACTED]\ncompleted successfully",
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got := Redact(tc.input)
+			if got != tc.want {
+				t.Errorf("Redact(%q) = %q, want %q", tc.input, got, tc.want)
+			}
+			if strings.Contains(got, "supersecret123") || strings.Contains(got, "secret-with-quotes") ||
+				strings.Contains(got, "single-quoted-secret") || strings.Contains(got, "mykey123") || strings.Contains(got, "secretVal") {
+				t.Errorf("Redact leaked sensitive secret in output: %s", got)
+			}
+		})
+	}
+}
+
+func TestNetworkNameMatching(t *testing.T) {
+	cases := []struct {
+		name        string
+		netA, projA string
+		netB, projB string
+		wantMatch   bool
+	}{
+		{
+			name:      "same short name in same project",
+			netA:      "default",
+			projA:     "proj-a",
+			netB:      "default",
+			projB:     "proj-a",
+			wantMatch: true,
+		},
+		{
+			name:      "same short name in different projects (unpeered)",
+			netA:      "default",
+			projA:     "proj-a",
+			netB:      "default",
+			projB:     "proj-b",
+			wantMatch: false,
+		},
+		{
+			name:      "short name vs resource path in same project",
+			netA:      "custom-vpc",
+			projA:     "proj-a",
+			netB:      "projects/proj-a/global/networks/custom-vpc",
+			projB:     "proj-a",
+			wantMatch: true,
+		},
+		{
+			name:      "full https url vs short name",
+			netA:      "https://www.googleapis.com/compute/v1/projects/shared-proj/global/networks/shared-net",
+			projA:     "shared-proj",
+			netB:      "shared-net",
+			projB:     "shared-proj",
+			wantMatch: true,
+		},
+		{
+			name:      "different network names in same project",
+			netA:      "net-1",
+			projA:     "proj-a",
+			netB:      "net-2",
+			projB:     "proj-a",
+			wantMatch: false,
+		},
+		{
+			name:      "empty network",
+			netA:      "",
+			projA:     "proj-a",
+			netB:      "net-1",
+			projB:     "proj-a",
+			wantMatch: false,
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := NetworksMatch(tc.netA, tc.projA, tc.netB, tc.projB); got != tc.wantMatch {
+				t.Errorf("NetworksMatch(%q, %q, %q, %q) = %t, want %t",
+					tc.netA, tc.projA, tc.netB, tc.projB, got, tc.wantMatch)
+			}
+		})
+	}
+}
+
+func TestMultiProjectAuditAndResourceHelpers(t *testing.T) {
+	a := &Cluster{Key: "a", Project: "proj-a", GSA: "kcc-ha-x-a@proj-a.iam.gserviceaccount.com"}
+	b := &Cluster{Key: "b", Project: "proj-b", GSA: "kcc-ha-x-b@proj-b.iam.gserviceaccount.com"}
+
+	timeline := []leadership{
+		{leader: a, from: minute(0), until: minute(11)},
+		{leader: b, from: minute(10), until: minute(21)},
+		{leader: a, from: minute(20)},
+	}
+
+	writes := []Write{
+		{at: minute(1), principal: a.GSA, method: "CreateTopic", resource: "projects/proj-a/topics/topic-1"},
+		{at: minute(3), principal: a.GSA, method: "storage.buckets.create", resource: "projects/proj-a/buckets/b-1"},
+		{at: minute(12), principal: b.GSA, method: "UpdateTopic", resource: "projects/proj-b/topics/topic-2"},
+		{at: minute(22), principal: a.GSA, method: "UpdateTopic", resource: "projects/proj-a/topics/topic-1"},
+	}
+
+	byLeadership, stray := sortWrites(timeline, writes)
+	if want := []int{2, 1, 1}; !reflect.DeepEqual(byLeadership, want) || len(stray) != 0 {
+		t.Errorf("sortWrites() byLeadership = %v, stray = %v; want %v and none", byLeadership, stray, want)
+	}
+
+	problems := singleWriter(t, timeline, writes)
+	if len(problems) != 0 {
+		t.Errorf("singleWriter() unexpected problems: %v", problems)
+	}
+
+	// Stray write from cluster b when cluster a leads
+	strayWrite := Write{at: minute(2), principal: b.GSA, method: "CreateTopic", resource: "projects/proj-b/topics/stray"}
+	_, strays := sortWrites(timeline, append(writes, strayWrite))
+	if len(strays) != 1 {
+		t.Errorf("expected 1 stray write, got %d", len(strays))
+	}
+
+	// Created again detection
+	if again := createdAgain(timeline, writes); len(again) != 0 {
+		t.Errorf("createdAgain() = %v, want none", again)
+	}
+
+	duplicateCreate := Write{at: minute(13), principal: b.GSA, method: "google.pubsub.v1.Publisher.CreateTopic", resource: "projects/proj-b/topics/t"}
+	if again := createdAgain(timeline, append(writes, duplicateCreate)); len(again) != 1 {
+		t.Errorf("createdAgain() = %v, want 1 duplicate create", again)
+	}
+
+	// Multi-project leftovers check
+	e := &Env{
+		cfg:      &config{runID: "e12345", project: "proj-a", secondaryProject: "proj-b"},
+		clusters: [2]*Cluster{a, b},
+	}
+	stateA := &projectState{
+		Resources: map[string][]string{
+			"Pub/Sub topics": {"kcc-ha-e12345-topic"},
+			"GKE clusters":   {"kcc-ha-e12345-a"},
+		},
+	}
+	leftA := e.leftoversFor(stateA, "proj-a")
+	if len(leftA) != 2 {
+		t.Errorf("leftoversFor(proj-a) = %v, want 2 items", leftA)
+	}
+}
+
+func TestYAMLOnlyParser(t *testing.T) {
+	sampleYAML := `apiVersion: multicluster.gke.io/v1alpha1
+kind: MultiClusterLease
+metadata:
+  name: kcc-multicluster-lease
+  namespace: cnrm-system
+spec:
+  leaseDurationSeconds: 60
+---
+apiVersion: syncer.gke.io/v1alpha1
+kind: KRMSyncer
+metadata:
+  name: kcc-krm-syncer
+  namespace: cnrm-system
+spec:
+  direction: Pull
+---
+apiVersion: core.cnrm.cloud.google.com/v1beta1
+kind: ConfigConnector
+metadata:
+  name: configconnector.core.cnrm.cloud.google.com
+spec:
+  mode: cluster
+`
+	docs, err := ParseYAMLDocuments(sampleYAML)
+	if err != nil {
+		t.Fatalf("ParseYAMLDocuments() error: %v", err)
+	}
+	if len(docs) != 3 {
+		t.Fatalf("ParseYAMLDocuments() returned %d docs, want 3", len(docs))
+	}
+
+	kinds := []string{docs[0]["kind"].(string), docs[1]["kind"].(string), docs[2]["kind"].(string)}
+	wantKinds := []string{"MultiClusterLease", "KRMSyncer", "ConfigConnector"}
+	if !reflect.DeepEqual(kinds, wantKinds) {
+		t.Errorf("kinds = %v, want %v", kinds, wantKinds)
+	}
+}
+
+func TestStatusAndGuardrailParsers(t *testing.T) {
+	statusOutput := `CONTEXT                              PROJECT  LOCATION  HA          ROLE
+gke_proj-a_us-east1_kcc-ha-x-a       proj-a   us-east1  Configured  Leader
+gke_proj-b_us-west1_kcc-ha-x-b       proj-b   us-west1  Configured  Standby
+
+HA Status: HEALTHY
+`
+	st := parseStatus(Result{ExitCode: 0, Stdout: statusOutput})
+	if st.exitCode != 0 {
+		t.Errorf("exitCode = %d, want 0", st.exitCode)
+	}
+	if st.state != "HEALTHY" {
+		t.Errorf("state = %q, want HEALTHY", st.state)
+	}
+	if st.roles["gke_proj-a_us-east1_kcc-ha-x-a"] != "Leader" {
+		t.Errorf("cluster a role = %q, want Leader", st.roles["gke_proj-a_us-east1_kcc-ha-x-a"])
+	}
+	if st.roles["gke_proj-b_us-west1_kcc-ha-x-b"] != "Standby" {
+		t.Errorf("cluster b role = %q, want Standby", st.roles["gke_proj-b_us-west1_kcc-ha-x-b"])
+	}
+
+	// Guardrail checking
+	crossVPCWarning := "the clusters are in different VPC networks: PrivateIP requires Cloud VPN or Cloud Interconnect (VPC Network Peering cannot reach GKE private endpoints); otherwise use --leader-endpoint-type=DNS"
+	if !CheckGuardrail("WARNING: "+crossVPCWarning, crossVPCWarning) {
+		t.Errorf("CheckGuardrail failed to match cross-VPC warning")
+	}
+
+	skipSyncCheckWarning := "cluster \"cluster-b\": --skip-sync-check is set, so failing over although it does not sync from the leader: SyncFailed"
+	if !CheckGuardrail(skipSyncCheckWarning, "--skip-sync-check is set") {
+		t.Errorf("CheckGuardrail failed to match --skip-sync-check warning")
+	}
+
+	if CheckGuardrail("all good", crossVPCWarning) {
+		t.Errorf("CheckGuardrail matched warning when not present")
+	}
+}

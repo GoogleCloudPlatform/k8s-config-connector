@@ -60,12 +60,14 @@ const (
 	tokenCacheTTL = 4 * time.Minute
 )
 
-// Cluster is one of the two GKE clusters of a run.
+// Cluster is one of the GKE clusters of a run.
 type Cluster struct {
-	// Key is "a" or "b".
-	Key    string
-	Name   string
-	Region string
+	// Key is "a", "b", or "hub".
+	Key string
+	// Project is the GCP project that holds this cluster.
+	Project string
+	Name    string
+	Region  string
 	// Context is the kubeconfig context that `gcloud container clusters get-credentials` writes.
 	Context string
 	// Identity is how the lease names this cluster as its holder.
@@ -75,7 +77,7 @@ type Cluster struct {
 	GSA string
 }
 
-// Env is the environment of one run: a GCP project, two GKE clusters with Config Connector
+// Env is the environment of one run: one or two GCP projects, GKE clusters with Config Connector
 // installed from the commit under test, and what the HA commands need.
 type Env struct {
 	cfg *config
@@ -84,10 +86,13 @@ type Env struct {
 	// so the run neither reads nor changes the files in the home directory.
 	workDir string
 
-	clusters [2]*Cluster
+	clusters   [2]*Cluster
+	hubCluster *Cluster
 
-	// projectNumber is set by preflight.
+	// projectNumber is set by preflight for the primary project.
 	projectNumber string
+	// projectNumbers maps each participating project to its project number.
+	projectNumbers map[string]string
 	// ownsLock is true once this run holds the project's lock. Teardown runs only then.
 	ownsLock bool
 
@@ -105,27 +110,51 @@ type Env struct {
 
 // NewEnv loads the configuration and prepares the private work directory. It skips the test
 // when the run is not asked for.
-func NewEnv(t *testing.T) *Env {
+func NewEnv(t *testing.T, opts ...EnvOption) *Env {
 	t.Helper()
 	if os.Getenv(envRun) == "" {
 		t.Skipf("%s is not set; skipping. This test creates GKE clusters in a real GCP project. See tests/ha/README.md.", envRun)
 	}
-	cfg, err := loadConfig()
+	cfg, err := loadConfig(opts...)
 	if err != nil {
 		t.Fatalf("configuration: %v", err)
 	}
 
-	e := &Env{cfg: cfg, workDir: t.TempDir(), firstChange: ChangeValue("applied")}
+	e := &Env{
+		cfg:            cfg,
+		workDir:        t.TempDir(),
+		firstChange:    ChangeValue("applied"),
+		projectNumbers: make(map[string]string),
+	}
 	for i, key := range []string{"a", "b"} {
+		project := cfg.project
+		if i == 1 && cfg.secondaryProject != "" {
+			project = cfg.secondaryProject
+		}
 		name := fmt.Sprintf("kcc-ha-%s-%s", cfg.runID, key)
 		region := cfg.regions[i]
 		e.clusters[i] = &Cluster{
 			Key:      key,
+			Project:  project,
 			Name:     name,
 			Region:   region,
-			Context:  fmt.Sprintf("gke_%s_%s_%s", cfg.project, region, name),
-			Identity: fmt.Sprintf("projects/%s/locations/%s/clusters/%s", cfg.project, region, name),
-			GSA:      fmt.Sprintf("%s@%s.iam.gserviceaccount.com", name, cfg.project),
+			Context:  fmt.Sprintf("gke_%s_%s_%s", project, region, name),
+			Identity: fmt.Sprintf("projects/%s/locations/%s/clusters/%s", project, region, name),
+			GSA:      fmt.Sprintf("%s@%s.iam.gserviceaccount.com", name, project),
+		}
+	}
+
+	if cfg.hubCluster {
+		hubName := fmt.Sprintf("kcc-ha-%s-hub", cfg.runID)
+		hubRegion := cfg.regions[0]
+		e.hubCluster = &Cluster{
+			Key:      "hub",
+			Project:  cfg.project,
+			Name:     hubName,
+			Region:   hubRegion,
+			Context:  fmt.Sprintf("gke_%s_%s_%s", cfg.project, hubRegion, hubName),
+			Identity: fmt.Sprintf("projects/%s/locations/%s/clusters/%s", cfg.project, hubRegion, hubName),
+			GSA:      fmt.Sprintf("%s@%s.iam.gserviceaccount.com", hubName, cfg.project),
 		}
 	}
 
@@ -186,6 +215,7 @@ func (e *Env) commandEnv() []string {
 // Names of what a run creates. Each carries the run ID, and teardown deletes by these names.
 
 func (e *Env) marker() string       { return "kcc-ha-" + e.cfg.runID }
+func (e *Env) Marker() string       { return e.marker() }
 func (e *Env) registryRepo() string { return e.marker() }
 
 // LeaseBucket returns the name of the GCS bucket holding the multi-cluster lease for this run.
@@ -248,6 +278,16 @@ func (e *Env) gcloudIAM(ctx context.Context, args ...string) error {
 		}
 	}
 	return err
+}
+
+// Kubectl runs kubectl against one cluster.
+func (e *Env) Kubectl(ctx context.Context, c *Cluster, args ...string) (Result, error) {
+	return e.kubectl(ctx, c, args...)
+}
+
+// SystemNamespace returns the namespace where Config Connector and HA components run.
+func SystemNamespace() string {
+	return systemNamespace
 }
 
 // kubectl runs kubectl against one cluster.
@@ -451,4 +491,44 @@ func (e *Env) CollectEvidence(ctx context.Context, t *testing.T) {
 			e.WriteArtifact(t, fmt.Sprintf("logs/cluster-%s-%s.log", c.Key, strings.ReplaceAll(workload, "/", "-")), res.Stdout)
 		}
 	}
+}
+
+// Projects returns all GCP projects participating in the test run.
+func (e *Env) Projects() []string {
+	if e.cfg.secondaryProject != "" {
+		return []string{e.cfg.project, e.cfg.secondaryProject}
+	}
+	return []string{e.cfg.project}
+}
+
+// SecondaryProject returns the secondary GCP project if configured.
+func (e *Env) SecondaryProject() string {
+	return e.cfg.secondaryProject
+}
+
+// HubCluster returns the GitOps hub cluster if configured.
+func (e *Env) HubCluster() *Cluster {
+	return e.hubCluster
+}
+
+// AllClusters returns the test clusters and the hub cluster if present.
+func (e *Env) AllClusters() []*Cluster {
+	all := []*Cluster{e.clusters[0], e.clusters[1]}
+	if e.hubCluster != nil {
+		all = append(all, e.hubCluster)
+	}
+	return all
+}
+
+// Namespaces returns the configured namespaces for namespaced mode.
+func (e *Env) Namespaces() []string {
+	return e.cfg.namespaces
+}
+
+// ProjectNumberFor returns the project number for a specific project.
+func (e *Env) ProjectNumberFor(project string) string {
+	if e.projectNumbers != nil && e.projectNumbers[project] != "" {
+		return e.projectNumbers[project]
+	}
+	return e.projectNumber
 }

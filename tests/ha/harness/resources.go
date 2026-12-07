@@ -130,6 +130,102 @@ spec:
             text:
               content: "temporary: ${MARK}"
               format: MARKDOWN
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: ${MARK}-secret
+  namespace: ${NAMESPACE}
+type: Opaque
+stringData:
+  channel-key: "${MARK}-secret-val"
+`)
+}
+
+// NamespacedResourceManifest returns 6 Config Connector test objects (3 with service-generated IDs)
+// for a single namespace, targeted at project.
+func (e *Env) NamespacedResourceManifest(ns, project string) string {
+	replacer := strings.NewReplacer(
+		"${MARK}", e.marker()+"-"+ns,
+		"${NAMESPACE}", ns,
+		"${PURPOSE}", purposeLabel,
+		"${CHANGE_LABEL}", changeLabel,
+		"${CHANGE}", e.firstChange,
+		"${PROJECT}", project,
+	)
+	return replacer.Replace(`apiVersion: pubsub.cnrm.cloud.google.com/v1beta1
+kind: PubSubTopic
+metadata:
+  name: ${MARK}-topic
+  namespace: ${NAMESPACE}
+  labels:
+    purpose: ${PURPOSE}
+    ${CHANGE_LABEL}: ${CHANGE}
+---
+apiVersion: storage.cnrm.cloud.google.com/v1beta1
+kind: StorageBucket
+metadata:
+  name: ${MARK}-bucket
+  namespace: ${NAMESPACE}
+  labels:
+    purpose: ${PURPOSE}
+  annotations:
+    cnrm.cloud.google.com/force-destroy: "true"
+spec:
+  location: US
+  uniformBucketLevelAccess: true
+  publicAccessPrevention: enforced
+  softDeletePolicy:
+    retentionDurationSeconds: 0
+---
+apiVersion: monitoring.cnrm.cloud.google.com/v1beta1
+kind: MonitoringDashboard
+metadata:
+  name: ${MARK}-dashboard
+  namespace: ${NAMESPACE}
+spec:
+  displayName: "temporary: ${MARK} dashboard"
+  columnLayout:
+    columns:
+      - weight: 1
+        widgets:
+          - title: "HA test"
+            text:
+              content: "temporary: ${MARK}"
+              format: MARKDOWN
+---
+apiVersion: monitoring.cnrm.cloud.google.com/v1beta1
+kind: MonitoringNotificationChannel
+metadata:
+  name: ${MARK}-ch1
+  namespace: ${NAMESPACE}
+spec:
+  type: email
+  labels:
+    email_address: ${MARK}-1@example.com
+  description: "temporary: ${MARK} channel 1"
+  enabled: false
+---
+apiVersion: monitoring.cnrm.cloud.google.com/v1beta1
+kind: MonitoringNotificationChannel
+metadata:
+  name: ${MARK}-ch2
+  namespace: ${NAMESPACE}
+spec:
+  type: email
+  labels:
+    email_address: ${MARK}-2@example.com
+  description: "temporary: ${MARK} channel 2"
+  enabled: false
+---
+apiVersion: monitoring.cnrm.cloud.google.com/v1beta1
+kind: MonitoringGroup
+metadata:
+  name: ${MARK}-group
+  namespace: ${NAMESPACE}
+spec:
+  displayName: "temporary: ${MARK} group"
+  filter: resource.metadata.name=has_substring("${MARK}-nothing")
 `)
 }
 
@@ -214,9 +310,22 @@ func (e *Env) objects(ctx context.Context, c *Cluster) (map[string]object, error
 		list.Items = []object{single}
 	}
 	for _, o := range list.Items {
+		if o.Kind == "Secret" {
+			continue
+		}
 		found[o.id()] = o
 	}
 	return found, nil
+}
+
+// SecretSynced verifies that the secret is synced to the standby cluster.
+func (e *Env) SecretSynced(ctx context.Context, leader *Cluster) (bool, error) {
+	standby := e.Other(leader)
+	res, err := e.kubectl(ctx, standby, "-n", testNamespace, "get", "secret", e.marker()+"-secret", "-o", "jsonpath={.data.channel-key}")
+	if err != nil {
+		return false, err
+	}
+	return strings.TrimSpace(res.Stdout) != "", nil
 }
 
 // NotReconciled returns the test objects that the leader has not brought up to date.
@@ -285,34 +394,37 @@ func (e *Env) NotSynced(ctx context.Context, leader *Cluster) ([]string, error) 
 // mistake cannot pass for "nothing is left".
 func (e *Env) gcpCounts(ctx context.Context) (map[string]int, error) {
 	counts := map[string]int{}
-	project := "--project=" + e.cfg.project
 
-	res, err := e.gcloud(ctx, "pubsub", "topics", "list", project, "--format=value(name)")
-	if err != nil {
-		return nil, err
-	}
-	for _, name := range nonEmptyLines(res.Stdout) {
-		if strings.HasSuffix(name, "/topics/"+e.topicName()) {
-			counts["PubSubTopic"]++
-		}
-	}
+	for _, proj := range e.Projects() {
+		project := "--project=" + proj
 
-	res, err = e.gcloud(ctx, "storage", "buckets", "list", project, "--format=value(name)")
-	if err != nil {
-		return nil, err
-	}
-	for _, name := range nonEmptyLines(res.Stdout) {
-		if name == e.dataBucket() {
-			counts["StorageBucket"]++
-		}
-	}
-
-	for _, m := range monitoredKinds {
-		listed, err := e.listMonitoring(ctx, m.url, m.field)
+		res, err := e.gcloud(ctx, "pubsub", "topics", "list", project, "--format=value(name)")
 		if err != nil {
 			return nil, err
 		}
-		counts[m.kind] = len(e.ofRun(listed))
+		for _, name := range nonEmptyLines(res.Stdout) {
+			if strings.Contains(name, "/topics/"+e.topicName()) || strings.Contains(name, "/topics/"+e.marker()) {
+				counts["PubSubTopic"]++
+			}
+		}
+
+		res, err = e.gcloud(ctx, "storage", "buckets", "list", project, "--format=value(name)")
+		if err != nil {
+			return nil, err
+		}
+		for _, name := range nonEmptyLines(res.Stdout) {
+			if name == e.dataBucket() || strings.HasPrefix(name, e.marker()) {
+				counts["StorageBucket"]++
+			}
+		}
+
+		for _, m := range monitoredKinds {
+			listed, err := e.listMonitoringFor(ctx, proj, m.url, m.field)
+			if err != nil {
+				return nil, err
+			}
+			counts[m.kind] += len(e.ofRun(listed))
+		}
 	}
 	return counts, nil
 }
