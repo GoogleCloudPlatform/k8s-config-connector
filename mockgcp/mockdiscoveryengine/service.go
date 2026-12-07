@@ -69,7 +69,6 @@ func (s *MockService) ExpectedHosts() []string {
 	return []string{
 		"discoveryengine.googleapis.com",
 		"discoveryengine.us.rep.googleapis.com",
-		"us-discoveryengine.googleapis.com",
 	}
 }
 
