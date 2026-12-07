@@ -44,6 +44,9 @@ func FuzzBigQueryDataTransferConfigSpec(f *testing.F) {
 			".state",
 			".update_time",
 			".user_id",
+			// Fields added in cloud.google.com/go/bigquery v1.74.0, not implemented in KRM
+			".error",
+			".schedule_options_v2",
 		)
 
 		clearFields := &fuzz.ClearFields{
