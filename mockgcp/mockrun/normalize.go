@@ -45,6 +45,21 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	replacements.ReplacePath(".metadata.lastRestartTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".response.lastRestartTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".response.metadata.lastRestartTime", mockgcpregistry.PlaceholderTimestamp)
+
+	if strings.Contains(url, "workerPools") {
+		replacements.ReplacePath(".creator", "user@example.com")
+		replacements.ReplacePath(".lastModifier", "user@example.com")
+		replacements.ReplacePath(".response.creator", "user@example.com")
+		replacements.ReplacePath(".response.lastModifier", "user@example.com")
+		replacements.ReplacePath(".metadata.creator", "user@example.com")
+		replacements.ReplacePath(".metadata.lastModifier", "user@example.com")
+		replacements.ReplacePath(".status.observedState.creator", "user@example.com")
+		replacements.ReplacePath(".status.observedState.lastModifier", "user@example.com")
+
+		replacements.RemovePath(".metadata.scaling.scalingMode")
+		replacements.RemovePath(".response.scaling.scalingMode")
+		replacements.RemovePath(".scaling.scalingMode")
+	}
 }
 
 var (

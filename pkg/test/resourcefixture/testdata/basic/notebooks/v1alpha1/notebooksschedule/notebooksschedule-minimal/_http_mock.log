@@ -208,6 +208,7 @@ OK
     "@type": "type.googleapis.com/google.cloud.notebooks.v1.Schedule",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "cronSchedule": "0 0 * * WED",
+    "displayName": "notebooksschedule-minimal-${uniqueId}",
     "executionTemplate": {
       "containerImageUri": "gcr.io/deeplearning-platform-release/base-cpu",
       "inputNotebookFile": "gs://${projectId}-bucket-${uniqueId}/notebook.ipynb",
@@ -234,6 +235,7 @@ OK
 {
   "createTime": "2024-04-01T12:34:56.123456Z",
   "cronSchedule": "0 0 * * WED",
+  "displayName": "notebooksschedule-minimal-${uniqueId}",
   "executionTemplate": {
     "containerImageUri": "gcr.io/deeplearning-platform-release/base-cpu",
     "inputNotebookFile": "gs://${projectId}-bucket-${uniqueId}/notebook.ipynb",

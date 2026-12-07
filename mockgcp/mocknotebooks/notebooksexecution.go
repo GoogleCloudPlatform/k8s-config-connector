@@ -65,7 +65,18 @@ func (s *NotebookServiceV1) CreateExecution(ctx context.Context, req *pb.CreateE
 	obj.Name = fqn
 	obj.CreateTime = timestamppb.New(time.Now())
 	obj.UpdateTime = timestamppb.New(time.Now())
-	obj.State = pb.Execution_SUCCEEDED
+	if obj.DisplayName == "" {
+		obj.DisplayName = req.GetExecutionId()
+	}
+	obj.JobUri = fmt.Sprintf("https://console.cloud.google.com/ai-platform/jobs/%s", req.GetExecutionId())
+	if obj.GetExecutionTemplate().GetDataprocParameters() != nil {
+		obj.State = pb.Execution_INITIALIZING
+	} else {
+		obj.State = pb.Execution_PREPARING
+	}
+	if obj.GetExecutionTemplate().GetDataprocParameters() == nil && obj.GetExecutionTemplate().GetOutputNotebookFolder() != "" {
+		obj.OutputNotebookFile = fmt.Sprintf("%s/notebook_at_1970_01_01_00_00_00.ipynb", obj.GetExecutionTemplate().GetOutputNotebookFolder())
+	}
 
 	if err := s.storage.Create(ctx, fqn, obj); err != nil {
 		return nil, err

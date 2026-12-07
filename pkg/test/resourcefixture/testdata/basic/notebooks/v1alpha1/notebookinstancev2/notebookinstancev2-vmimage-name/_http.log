@@ -1,3 +1,4 @@
+# Phase: CREATE
 GRPC /google.cloud.notebooks.v2.NotebookService/GetInstance
 
 {
@@ -63,7 +64,7 @@ OK
   "response": {
     "@type": "type.googleapis.com/google.cloud.notebooks.v2.Instance",
     "createTime": "2024-04-01T12:34:56.123456Z",
-    "creator": "yuhou@google.com",
+    "creator": "user@example.com",
     "gceSetup": {
       "bootDisk": {
         "diskEncryption": "GMEK",
@@ -81,6 +82,7 @@ OK
       "machineType": "n1-standard-1",
       "metadata": {
         "disable-swap-binaries": "true",
+        "enable-antigravity": "true",
         "enable-guest-attributes": "TRUE",
         "enable-jupyterlab4": "true",
         "enable-oslogin": "TRUE",
@@ -88,10 +90,10 @@ OK
         "new-proxy-agent-enabled": "true",
         "notebooks-api": "PROD",
         "notebooks-api-version": "v2",
-        "proxy-backend-id": "3d6e4b6f79d90294",
+        "proxy-backend-id": "7f9c447a948c65bb",
         "proxy-mode": "service_account",
         "proxy-registration-url": "https://us-central1.notebooks.cloud.google.com/tun/m/4592f092208ecc84946b8f8f8016274df1b36a14",
-        "proxy-url": "3d6e4b6f79d90294-dot-us-central1.notebooks.googleusercontent.com",
+        "proxy-url": "7f9c447a948c65bb-dot-us-central1.notebooks.googleusercontent.com",
         "report-event-url": "https://notebooks.googleapis.com/v2/projects/${projectId}/locations/us-central1-a/instances/ni2-vm-name-${uniqueId}:reportInfoSystem",
         "resource-url": "https://notebooks.googleapis.com/v2/projects/${projectId}/locations/us-central1-a/instances/ni2-vm-name-${uniqueId}",
         "serial-port-logging-enable": "true",
@@ -133,7 +135,7 @@ OK
       "resource-name": "ni2-vm-name-${uniqueId}"
     },
     "name": "projects/${projectId}/locations/us-central1-a/instances/ni2-vm-name-${uniqueId}",
-    "proxyUri": "3d6e4b6f79d90294-dot-us-central1.notebooks.googleusercontent.com",
+    "proxyUri": "https://proxy.example.com",
     "state": "PROVISIONING",
     "updateTime": "2024-04-01T12:34:56.123456Z"
   }
@@ -141,6 +143,7 @@ OK
 
 ---
 
+# Phase: DELETE
 GRPC /google.cloud.notebooks.v2.NotebookService/GetInstance
 
 {
@@ -169,6 +172,7 @@ OK
     "machineType": "n1-standard-1",
     "metadata": {
       "disable-swap-binaries": "true",
+      "enable-antigravity": "true",
       "enable-guest-attributes": "TRUE",
       "enable-jupyterlab4": "true",
       "enable-oslogin": "TRUE",
@@ -176,10 +180,10 @@ OK
       "new-proxy-agent-enabled": "true",
       "notebooks-api": "PROD",
       "notebooks-api-version": "v2",
-      "proxy-backend-id": "3d6e4b6f79d90294",
+      "proxy-backend-id": "7f9c447a948c65bb",
       "proxy-mode": "service_account",
       "proxy-registration-url": "https://us-central1.notebooks.cloud.google.com/tun/m/4592f092208ecc84946b8f8f8016274df1b36a14",
-      "proxy-url": "3d6e4b6f79d90294-dot-us-central1.notebooks.googleusercontent.com",
+      "proxy-url": "7f9c447a948c65bb-dot-us-central1.notebooks.googleusercontent.com",
       "report-event-url": "https://notebooks.googleapis.com/v2/projects/${projectId}/locations/us-central1-a/instances/ni2-vm-name-${uniqueId}:reportInfoSystem",
       "resource-url": "https://notebooks.googleapis.com/v2/projects/${projectId}/locations/us-central1-a/instances/ni2-vm-name-${uniqueId}",
       "serial-port-logging-enable": "true",
@@ -221,7 +225,7 @@ OK
     "resource-name": "ni2-vm-name-${uniqueId}"
   },
   "name": "projects/${projectId}/locations/us-central1-a/instances/ni2-vm-name-${uniqueId}",
-  "proxyUri": "3d6e4b6f79d90294-dot-us-central1.notebooks.googleusercontent.com",
+  "proxyUri": "https://proxy.example.com",
   "state": "PROVISIONING",
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }

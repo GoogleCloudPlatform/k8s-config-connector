@@ -458,6 +458,7 @@ OK
   "response": {
     "@type": "type.googleapis.com/google.cloud.notebooks.v1.Execution",
     "createTime": "2024-04-01T12:34:56.123456Z",
+    "displayName": "n-exec-full-${uniqueId}",
     "executionTemplate": {
       "containerImageUri": "gcr.io/deeplearning-platform-release/base-cpu",
       "jobType": "VERTEX_AI",
@@ -469,8 +470,9 @@ OK
         "network": "projects/${projectId}/global/networks/${networkID}"
       }
     },
+    "jobUri": "https://console.cloud.google.com/ai-platform/jobs/${jobID}",
     "name": "projects/${projectId}/locations/us-central1/executions/n-exec-full-${uniqueId}",
-    "state": "SUCCEEDED",
+    "state": "PREPARING",
     "updateTime": "2024-04-01T12:34:56.123456Z"
   }
 }
@@ -488,6 +490,7 @@ OK
 
 {
   "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "n-exec-full-${uniqueId}",
   "executionTemplate": {
     "containerImageUri": "gcr.io/deeplearning-platform-release/base-cpu",
     "jobType": "VERTEX_AI",
@@ -499,8 +502,9 @@ OK
       "network": "projects/${projectId}/global/networks/${networkID}"
     }
   },
+  "jobUri": "https://console.cloud.google.com/ai-platform/jobs/${jobID}",
   "name": "projects/${projectId}/locations/us-central1/executions/n-exec-full-${uniqueId}",
-  "state": "SUCCEEDED",
+  "state": "PREPARING",
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
 

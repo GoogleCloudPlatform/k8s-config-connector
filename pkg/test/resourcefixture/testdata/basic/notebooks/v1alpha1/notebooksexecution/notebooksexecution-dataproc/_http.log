@@ -992,6 +992,7 @@ OK
 
 {
   "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "notebooksexec-dp-${uniqueId}",
   "executionTemplate": {
     "dataprocParameters": {
       "cluster": "projects/${projectId}/regions/us-central1/clusters/dataproccluster-${uniqueId}"
@@ -1002,8 +1003,9 @@ OK
     "outputNotebookFolder": "gs://${projectId}-bucket-${uniqueId}/output",
     "scaleTier": "CUSTOM"
   },
+  "jobUri": "https://console.cloud.google.com/ai-platform/jobs/${jobID}",
   "name": "projects/${projectId}/locations/us-central1/executions/notebooksexec-dp-${uniqueId}",
-  "state": "SUCCEEDED",
+  "state": "INITIALIZING",
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
 
