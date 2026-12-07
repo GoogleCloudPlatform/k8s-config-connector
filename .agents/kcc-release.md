@@ -95,6 +95,8 @@ When compiling and writing the release notes, you MUST strictly adhere to the fo
 12. **No Reference Doc Links for Alpha Resources**: Do NOT include markdown links to `https://cloud.google.com/config-connector/docs/reference/resource-docs/...` for `v1alpha1` resources (these links 404 as documentation is only generated for Beta and GA resources). Format alpha resources as plain backticks without links (e.g. `DialogflowCXAgent`).
 13. **Accurate Categorization of New Fields**: PRs adding new fields to an existing resource must be categorized under "New Fields" under the resource, NOT under "Bug Fixes".
 14. **Validate External Documentation Links**: Verify that any external Google Cloud documentation links included in release notes resolve to valid, active pages (no 404s).
+15. **No `resource-docs` Links for `v1alpha1`-Only Resources**: Only Beta (`v1beta1`)resources have `/config-connector/docs/reference/resource-docs/<service>/<kind>` pages (matching `scripts/generate-google3-docs/resource-reference/generated/resource-docs/` at `v{{VERSION}}`). `v1alpha1`-only resources do NOT have `resource-docs` pages — render `v1alpha1` resource kinds as plain code spans (e.g., `` `DiscoveryEngineDataStore` ``) without `/config-connector/docs/reference/resource-docs/...` links in all sections (`New Fields`, `Reconciliation Improvements`, `Bug Fixes`, etc.).
+16. **Valid External Links & Exact CRD Field Casing**: Every external product or API documentation URL MUST return HTTP 200 and MUST NOT return HTTP 404 or a soft-404 (`Page Not Found`). When listing new or updated fields, verify exact camelCase field names against the CRD schema under `config/crds/resources/` (e.g., `serverCAMode` and `serverCAPoolRef`, not `serverCaMode` or `serverCaPoolRef`).
 
 # Task
 1.  **Identify Version Range**:
@@ -110,9 +112,9 @@ When compiling and writing the release notes, you MUST strictly adhere to the fo
       ./dev/tasks/gather-release-notes {{PREVIOUS_TAG}} {{CURRENT_TAG}} -o /tmp/gathered-release-notes-{{VERSION}}.md
       ```
     - **Draft Release Notes**: Use the gathered data in `/tmp/gathered-release-notes-{{VERSION}}.md` and `docs/releasenotes/template.md` as a base to draft `docs/releasenotes/release-{{MAJOR_MINOR}}.md`.
-      - Filter and categorize changes following the Drafting Guidelines (rules 1–11).
+      - Filter and categorize changes following the Drafting Guidelines (rules 1–13).
       - Extract contributors from the gathered PRs for the shout-outs section.
-    - **Verify No Blocked Kinds**: Check the draft against `BLOCKED_KINDS` (rule 11). If the command reports any lines, remove those entries and re-run it until it passes:
+    - **Verify Blocked Kinds & Links**: Validate the draft against `BLOCKED_KINDS`, generated Config Connector `resource-docs` pages, and external URL reachability/soft-404s (rules 11–13). If the command reports any violations, fix or remove the offending entries/links and re-run it until it passes:
       ```bash
       ./dev/tasks/gather-release-notes {{PREVIOUS_TAG}} {{CURRENT_TAG}} --check-notes docs/releasenotes/release-{{MAJOR_MINOR}}.md
       ```
