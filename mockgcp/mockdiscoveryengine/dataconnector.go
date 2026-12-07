@@ -188,9 +188,7 @@ func (s *collectionService) DeleteCollection(ctx context.Context, req *pb.Delete
 
 	deletedColl := &pb.Collection{}
 	if err := s.storage.Delete(ctx, name.String(), deletedColl); err != nil {
-		if status.Code(err) != codes.NotFound {
-			return nil, err
-		}
+		return nil, err
 	}
 
 	prefix := fmt.Sprintf("projects/%d/locations/%s", name.Project.Number, name.Location)
