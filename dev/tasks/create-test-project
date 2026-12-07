@@ -62,19 +62,21 @@ gcloud services enable \
   bigquery.googleapis.com \
   bigtable.googleapis.com \
   bigtableadmin.googleapis.com \
+  cloudbilling.googleapis.com \
   cloudbuild.googleapis.com \
   cloudfunctions.googleapis.com \
   cloudkms.googleapis.com \
+  cloudresourcemanager.googleapis.com \
   compute.googleapis.com \
   container.googleapis.com \
   dataflow.googleapis.com \
   discoveryengine.googleapis.com \
   eventarc.googleapis.com \
-  firestore.googleapis.com \
-  iam.googleapis.com \
-  logging.googleapis.com
+  firestore.googleapis.com
 
 gcloud services enable \
+  iam.googleapis.com \
+  logging.googleapis.com \
   memcache.googleapis.com \
   monitoring.googleapis.com \
   pubsub.googleapis.com \
