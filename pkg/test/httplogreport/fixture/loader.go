@@ -293,7 +293,7 @@ func (d *Data) IsNonDeletable() bool {
 		"FirestoreField",
 		"IAPSettings",
 		"Service", "ServiceIdentity",
-		"KMSAutokeyConfig", "KMSKeyRing", "KMSCryptoKey", "KMSCryptoKeyVersion", "KMSKeyRingImportJob",
+		"KMSAutokeyConfig", "KMSKeyRing", "KMSCryptoKey", "KMSCryptoKeyVersion", "KMSKeyRingImportJob", "KMSSecretCiphertext",
 		"FirebaseProject", "FirebaseWebApp", "FirebaseAndroidApp",
 		"LoggingCMEKSetting",
 		"LoggingLogBucket",

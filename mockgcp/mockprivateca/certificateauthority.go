@@ -285,8 +285,19 @@ func (s *PrivateCAV1) UpdateCertificateAuthority(ctx context.Context, req *pb.Up
 		return nil, err
 	}
 
-	// TODO: FieldMask
-	proto.Merge(obj, req.GetCertificateAuthority())
+	// Respect updateMask
+	if mask := req.GetUpdateMask(); mask != nil && len(mask.GetPaths()) > 0 {
+		for _, path := range mask.GetPaths() {
+			switch path {
+			case "labels":
+				obj.Labels = req.GetCertificateAuthority().GetLabels()
+			default:
+				proto.Merge(obj, req.GetCertificateAuthority())
+			}
+		}
+	} else {
+		proto.Merge(obj, req.GetCertificateAuthority())
+	}
 
 	// service seems to remove "zero" values
 	pruneKU := func(ku *pb.KeyUsage) {

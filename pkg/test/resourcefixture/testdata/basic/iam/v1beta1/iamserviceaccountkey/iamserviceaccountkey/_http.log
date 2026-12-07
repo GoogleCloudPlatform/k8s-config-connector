@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://iam.googleapis.com/v1/projects/${projectId}/serviceAccounts/gsa-${uniqueId}@${projectId}.iam.gserviceaccount.com?alt=json&prettyPrint=false
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
@@ -86,6 +87,61 @@ X-Xss-Protection: 0
 
 ---
 
+GET https://iam.googleapis.com/v1/projects/${projectId}/serviceAccounts/gsa-${uniqueId}@${projectId}.iam.gserviceaccount.com?alt=json&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "errors": [
+      {
+        "domain": "global",
+        "message": "Service account projects/${projectId}/serviceAccounts/gsa-${uniqueId}@${projectId}.iam.gserviceaccount.com does not exist.",
+        "reason": "notFound"
+      }
+    ],
+    "message": "Service account projects/${projectId}/serviceAccounts/gsa-${uniqueId}@${projectId}.iam.gserviceaccount.com does not exist.",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+GET https://iam.googleapis.com/v1/projects/${projectId}/serviceAccounts/gsa-${uniqueId}@${projectId}.iam.gserviceaccount.com?alt=json&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "ExampleGSA",
+  "email": "gsa-${uniqueId}@${projectId}.iam.gserviceaccount.com",
+  "etag": "abcdef0123A=",
+  "name": "projects/${projectId}/serviceAccounts/gsa-${uniqueId}@${projectId}.iam.gserviceaccount.com",
+  "oauth2ClientId": "888888888888888888888",
+  "projectId": "${projectId}",
+  "uniqueId": "111111111111111111111"
+}
+
+---
+
 POST https://iam.googleapis.com/v1/projects/-/serviceAccounts/gsa-${uniqueId}@${projectId}.iam.gserviceaccount.com/keys?alt=json&prettyPrint=false
 Content-Type: application/json
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
@@ -121,6 +177,36 @@ X-Xss-Protection: 0
 GET https://iam.googleapis.com/v1/projects/${projectId}/serviceAccounts/gsa-${uniqueId}@${projectId}.iam.gserviceaccount.com/keys/${serviceAccountKeyID}?alt=json&prettyPrint=false&publicKeyType=TYPE_X509_PEM_FILE
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "errors": [
+      {
+        "domain": "global",
+        "message": "Service account key ${serviceAccountKeyID} does not exist.",
+        "reason": "notFound"
+      }
+    ],
+    "message": "Service account key ${serviceAccountKeyID} does not exist.",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+GET https://iam.googleapis.com/v1/projects/${projectId}/serviceAccounts/gsa-${uniqueId}@${projectId}.iam.gserviceaccount.com/keys/${serviceAccountKeyID}?alt=json&prettyPrint=false&publicKeyType=TYPE_X509_PEM_FILE
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
 200 OK
 Content-Type: application/json; charset=UTF-8
 Server: ESF
@@ -136,12 +222,14 @@ X-Xss-Protection: 0
   "keyOrigin": "GOOGLE_PROVIDED",
   "keyType": "USER_MANAGED",
   "name": "projects/${projectId}/serviceAccounts/gsa-${uniqueId}@${projectId}.iam.gserviceaccount.com/keys/${serviceAccountKeyID}",
+  "publicKeyData": "LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUMvRENDQWVTZ0F3SUJBZ0lJVGNoUi90aEtyU0V3RFFZSktvWklodmNOQVFFRkJRQXdJREVlTUJ3R0ExVUUKQXd3Vk1URXlNRGN3TmpRME56a3lNREk1TXpFM016RXpNQ0FYRFRJMk1USXdOekl4TURrME0xb1lEems1T1RreApNak14TWpNMU9UVTVXakFnTVI0d0hBWURWUVFEREJVeE1USXdOekEyTkRRM09USXdNamt6TVRjek1UTXdnZ0VpCk1BMEdDU3FHU0liM0RRRUJBUVVBQTRJQkR3QXdnZ0VLQW9JQkFRRGR3QzZVMll3RzlidDZqMStxZ3Bycjc4VmoKRGdhcnJsU254S1VvZ295UysxdWlHV3hORWhsWGV3TC9RSTF3TGxjdzZOV0xMSjFibkh2UU13ZVA0amlKdkNabgpVWjBSRU1KN091RDFuWlNvLzkvZUthZU5BaFhiazJaVkRqc0k2dEF6QkZsZDk5REVJeW9sVkl4ampoZDYrdnY2CkpIcDZWVFlxcE90UHA3dDZLL2x0dm9kN25tL2dxYTlqa255NXZyT0krUlJhNDhDQ2ovWHh5MHd1L1ZiaXhLdkEKOEJsTExyZ0pqU3VJV0pSTi9BVjZidFBZRHA2bEpDL2svRFBja1YyanpJeTFkeWVkNituZ3psa0d0ayt2ZFY3agpvNmt1bFp1cUl0KzIzVkdLempBd3lhdHRPbHNhSVcwYU9pUHhtZUNzNEdza0hFdjE2d1lCODNJK0h0SmZBZ01CCkFBR2pPREEyTUF3R0ExVWRFd0VCL3dRQ01BQXdEZ1lEVlIwUEFRSC9CQVFEQWdlQU1CWUdBMVVkSlFFQi93UU0KTUFvR0NDc0dBUVVGQndNQ01BMEdDU3FHU0liM0RRRUJCUVVBQTRJQkFRQ3BMZUsxSDdrZmFDUWYzbmUwcTNTZwpDbzZ0bXR4K2djWEFSYUhXUXcyS3VuN0E0bmhpanJRQ2szTUVwRkExcHE3TnJxZHh3S0xaR0I2N0RGMDB2eXBnClVXTloyekhmYzVYblc4alZvV0s0YVR0NXBHcjZVTTB2R0llWk51Y2VwTWJ0UVFKVXhDTUlyRWhNQjdGNzViUGkKYUptQ1kwMXQ3QXJGcjVneGhTdjhBL0ZmbSs3Y2RNTHpDZTZ6M1FZT2lBcm5lUmFaa2V1WXpoUkJIa012SEt2TApDTllpcm1mOGJESkREL21Pb01KZTFEbzJSWHFnREdMY2NPUzdKRFdyRXhrV1JYK3R4WWRXNkN1eC81OFhEaUc0CjYxZlIwYUtkYVJ5MWJNQWYxWmNnc1Y1bUFJSlNmSk5qUnNaQW5Bd0lTK3pyaWhzWC9rZXFFK2NKT1pPYWhvNlQKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=",
   "validAfterTime": "2024-04-01T12:34:56Z",
   "validBeforeTime": "9999-12-31T23:59:59Z"
 }
 
 ---
 
+# Phase: DELETE
 DELETE https://iam.googleapis.com/v1/projects/${projectId}/serviceAccounts/gsa-${uniqueId}@${projectId}.iam.gserviceaccount.com/keys/${serviceAccountKeyID}?alt=json&prettyPrint=false
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
