@@ -205,7 +205,7 @@ entries:
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
     status: resolved
     resolution: edited
-    note: structured DiscoveryEngineDataConnectorSpec with projectRef, location, collectionID, collectionDisplayName, and dataConnector (*DataConnector) to match setUpDataConnector API and Collection lifecycle; converted references inside DataConnector
+    note: structured DiscoveryEngineDataConnectorSpec with inlined *parent.ProjectAndLocationRef, collectionID, collectionDisplayName, and dataConnector (*DataConnector) to match setUpDataConnector API and Collection lifecycle; converted references inside DataConnector
   - kind: DiscoveryEngineDataConnector
     group: discoveryengine.cnrm.cloud.google.com
     field: .spec.actionConfig.serviceName
@@ -298,8 +298,8 @@ entries:
     reason: location-or-parent-ref
     detail: the parent is projects/{project}/locations/{location}/collections/{collection}, which already names the location; a reference to it could replace location and the root reference
     status: resolved
-    resolution: accepted
-    note: location is retained on spec with projectRef and collectionID because setUpDataConnector creates the Collection under projects/{project}/locations/{location}
+    resolution: edited
+    note: replaced ProjectRef and Location with inlined *parent.ProjectAndLocationRef per "one parent" design
   - kind: DiscoveryEngineDataConnector
     group: discoveryengine.cnrm.cloud.google.com
     field: .spec.realtimeSyncConfig.realtimeSyncSecret

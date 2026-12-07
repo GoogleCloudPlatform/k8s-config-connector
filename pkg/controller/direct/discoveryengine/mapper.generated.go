@@ -21,7 +21,6 @@
 // krm.version: v1alpha1
 // proto.service: google.cloud.discoveryengine.v1
 // proto.service: google.cloud.discoveryengine.v1beta
-// proto.service: google.type
 
 package discoveryengine
 

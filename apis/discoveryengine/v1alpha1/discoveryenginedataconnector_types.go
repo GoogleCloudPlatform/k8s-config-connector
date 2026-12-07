@@ -21,6 +21,7 @@ package v1alpha1
 
 import (
 	common "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common"
+	parent "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/parent"
 	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	monitoringv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/monitoring/v1beta1"
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
@@ -36,13 +37,8 @@ var DiscoveryEngineDataConnectorGVK = GroupVersion.WithKind("DiscoveryEngineData
 // +kcc:spec:proto=google.cloud.discoveryengine.v1.DataConnector
 // +kcc:required-from-proto
 type DiscoveryEngineDataConnectorSpec struct {
-	// The project that this resource belongs to.
-	// +required
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	// +required
-	Location string `json:"location"`
+	// Required. Defines the parent path of the resource.
+	*parent.ProjectAndLocationRef `json:",inline"`
 
 	// Required. The ID to use for the Collection, which will become the final
 	// component of the Collection's resource name. A new Collection is created
