@@ -33,6 +33,7 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	replacements.ReplacePath(".metadata.updateTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.RemovePath(".servingConfigDataStore")
 	replacements.RemovePath(".response.servingConfigDataStore")
+	replacements.ReplaceStringValue("type.googleapis.com/google.cloud.discoveryengine.v1.DataConnector", "type.googleapis.com/google.cloud.discoveryengine.v1main.DataConnector")
 
 	transformFunc := func(m map[string]any) {
 		name, _ := m["name"].(string)
@@ -67,6 +68,13 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 			// For DataStores, the real log has createTime, naturalLanguageQueryUnderstandingConfig, solutionTypes
 			if m["createTime"] != nil {
 				m["createTime"] = mockgcpregistry.PlaceholderTimestamp
+			}
+		} else if strings.Contains(name, "/collections/") && strings.HasSuffix(name, "/dataConnector") {
+			if m["createTime"] != nil {
+				m["createTime"] = mockgcpregistry.PlaceholderTimestamp
+			}
+			if m["updateTime"] != nil {
+				m["updateTime"] = mockgcpregistry.PlaceholderTimestamp
 			}
 		}
 

@@ -257,6 +257,24 @@
      - Verified with `go test -v ./tests/apichecks/... -run "TestMissingRefs|TestJudgementQueueResolved|TestJudgementQueueIsWellFormed"` and `go test -v ./apis/discoveryengine/... ./pkg/controller/direct/discoveryengine/...`.
 - **Impact**: Fully triages `judgement_queue.yaml` (all entries resolved) and finalizes direct KRM types and identity for `DiscoveryEngineDataConnector`.
 
+### [2026-12-07] DiscoveryEngineDataConnector Direct Controller Implementation
+- **Context**: Greenfield Step 2 implementation (direct controller, fuzzer, and E2E fixtures) for `DiscoveryEngineDataConnector` (Issue #17270).
+- **Details & Learnings**:
+  1. **Autogeneration & Mapper Alignment**:
+     - Controller (`discoveryenginedataconnector_controller.go`) and round-trip fuzzer (`discoveryenginedataconnector_fuzzer.generated.go`) were generated via `controllerbuilder generate-controller` and `generate-fuzzer` with `--prepopulate-resource --resource DiscoveryEngineDataConnector:DataConnector`.
+     - In `discoveryenginedataconnector_mapper.go`, aligned `DiscoveryEngineDataConnectorSpec_v1alpha1_ToProto`/`FromProto` and `DiscoveryEngineDataConnectorObservedState_v1alpha1_ToProto`/`FromProto` to map to/from `*pb.DataConnector` (the resource proto), while adding `DiscoveryEngineDataConnectorSetUpRequest_v1alpha1_ToProto` helper for the setup RPC request.
+     - Added missing assignments in `DataConnector_v1alpha1_ToProto`/`FromProto` for `IdentityScheduleConfig`, `BapConfig`, `AclEnabled`, and `CreateEuaSaas`.
+  2. **Lifecycle & Controller Logic**:
+     - **Create**: `DataConnector` is created via `SetUpDataConnector` on `DataConnectorClient`, which initializes the Collection and its singleton DataConnector via LRO.
+     - **Initialization Polling (`waitForDataConnectorReady`)**: `SetUpDataConnector` returns a completed LRO before background initialization finishes; during this time, `state` remains `CREATING` / `INITIALIZING` and subsequent updates fail with `FAILED_PRECONDITION`. Added polling in `Create` (and pre-check in `Update`) to wait until `state` and `action_state` leave `CREATING`.
+     - **Write-Only Field Normalization**: GCP strips sensitive credentials (`client_id`, `client_secret`) from `params` on GET. Configured a `normalize` hook in `CompareGreenfieldSpec` to prune omitted keys from desired params during comparison, preventing false update diffs.
+     - **Delete**: Since `DataConnectorService` has no delete RPC, deletion deletes the parent collection via `CollectionClient.DeleteCollection`, cleanly handling the REST client's `unsupported result type <nil>: <nil>` LRO response.
+  3. **Validation**:
+     - Round-trip fuzzer passed 200/200 seeds without errors across Spec and Status (`FOCUS=DiscoveryEngineDataConnector go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers`).
+     - Real GCP E2E fixtures (`discoveryenginedataconnector-minimal` and `discoveryenginedataconnector-maximal`) recorded against project `cnrm-barni-4` with `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`. Both produced `_audit_probe.log` and passed 7/7 automated validation checks in `_http_report.md`.
+     - Static config updated via `dev/tasks/generate_static_config.py`.
+
+
 
 
 
