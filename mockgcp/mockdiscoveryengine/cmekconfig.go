@@ -143,10 +143,12 @@ func (s *cmekConfigService) UpdateCmekConfig(ctx context.Context, req *pb.Update
 	now := time.Now()
 	metadata := &pb.UpdateCmekConfigMetadata{}
 	prefix := fmt.Sprintf("projects/%d/locations/%s", name.Project.Number, name.Location)
+	lroResp := proto.Clone(req.GetConfig()).(*pb.CmekConfig)
+	lroResp.Name = fqn
 	return s.operations.StartLRO(ctx, prefix, metadata, func() (proto.Message, error) {
 		metadata.CreateTime = timestamppb.New(now)
 		metadata.UpdateTime = timestamppb.New(now)
-		return obj, nil
+		return lroResp, nil
 	})
 }
 

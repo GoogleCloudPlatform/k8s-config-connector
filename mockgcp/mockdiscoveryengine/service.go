@@ -69,7 +69,7 @@ func (s *MockService) ExpectedHosts() []string {
 	return []string{
 		"discoveryengine.googleapis.com",
 		"discoveryengine.us.rep.googleapis.com",
-		"{location}-discoveryengine.googleapis.com",
+		"us-discoveryengine.googleapis.com",
 	}
 }
 
@@ -115,8 +115,6 @@ func (h *hostLocationValidationHandler) ServeHTTP(w http.ResponseWriter, r *http
 			expectedLoc = "global"
 		} else if strings.HasPrefix(host, "discoveryengine.") && strings.HasSuffix(host, ".rep.googleapis.com") {
 			expectedLoc = strings.TrimSuffix(strings.TrimPrefix(host, "discoveryengine."), ".rep.googleapis.com")
-		} else if strings.HasSuffix(host, "-discoveryengine.googleapis.com") {
-			expectedLoc = strings.TrimSuffix(host, "-discoveryengine.googleapis.com")
 		}
 
 		if expectedLoc != "" && reqLoc != expectedLoc {
