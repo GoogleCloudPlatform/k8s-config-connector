@@ -17,7 +17,7 @@
 // +generated:reference
 // krm.group: discoveryengine.cnrm.cloud.google.com
 // krm.version: v1alpha1
-// proto.message: google.cloud.discoveryengine.v1.SetUpDataConnectorRequest
+// proto.message: google.cloud.discoveryengine.v1.DataConnector
 
 package v1alpha1
 

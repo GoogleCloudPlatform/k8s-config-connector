@@ -205,14 +205,7 @@ entries:
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
     status: resolved
     resolution: edited
-    note: triaged judgement queue, configured spec.parentRef (*DiscoveryEngineCollectionRef), removed projectRef, location, and resourceID (singleton resource), converted references, and regenerated CRD and identity via controllerbuilder
-  - kind: DiscoveryEngineDataConnector
-    group: discoveryengine.cnrm.cloud.google.com
-    reason: identity-root-unknown
-    detail: pattern "projects/{project}/locations/{location}/collections/{collection}/dataConnector" contains ancestor segment(s) collections/{collection} with no matching reference or field on DiscoveryEngineDataConnectorSpec
-    status: resolved
-    resolution: edited
-    note: resolved by modeling spec.parentRef (*DiscoveryEngineCollectionRef) per Case B
+    note: structured DiscoveryEngineDataConnectorSpec with projectRef, location, collectionID, collectionDisplayName, and dataConnector (*DataConnector) to match setUpDataConnector API and Collection lifecycle; converted references inside DataConnector
   - kind: DiscoveryEngineDataConnector
     group: discoveryengine.cnrm.cloud.google.com
     field: .spec.actionConfig.serviceName
@@ -220,7 +213,7 @@ entries:
     detail: the proto marks this field as a reference to servicedirectory.googleapis.com/Service (google.api.resource_reference); confirm whether it should be a KCC reference
     status: resolved
     resolution: edited
-    note: converted to serviceRef (*servicedirectoryv1beta1.ServiceDirectoryServiceRef)
+    note: converted to serviceRef (*servicedirectoryv1beta1.ServiceDirectoryServiceRef) in ActionConfig under dataConnector
   - kind: DiscoveryEngineDataConnector
     group: discoveryengine.cnrm.cloud.google.com
     field: .spec.actionConfig.userDefinedScopesMapping
@@ -228,7 +221,7 @@ entries:
     detail: derived as map[string]ActionConfig_ScopeList from proto google.cloud.discoveryengine.v1.ActionConfig.ScopeList; verify Go type and mapping
     status: resolved
     resolution: accepted
-    note: verified Go type map[string]ActionConfig_ScopeList and mapping
+    note: verified Go type map[string]ActionConfig_ScopeList and mapping in ActionConfig under dataConnector
   - kind: DiscoveryEngineDataConnector
     group: discoveryengine.cnrm.cloud.google.com
     field: .spec.alertPolicyConfigs[].alertEnrollments[].alertID
@@ -236,7 +229,7 @@ entries:
     detail: the field name ends in ID/IDs; confirm whether it references another resource
     status: resolved
     resolution: not-applicable
-    note: alert identifier string within the alert policy, not a GCP resource reference
+    note: local alert identifier string within the alert policy, not a GCP resource reference
   - kind: DiscoveryEngineDataConnector
     group: discoveryengine.cnrm.cloud.google.com
     field: .spec.alertPolicyConfigs[].alertEnrollments[].enrollState
@@ -251,7 +244,7 @@ entries:
     reason: possible-reference-by-description-loose
     status: resolved
     resolution: edited
-    note: converted to alertPolicyRef (*monitoringv1beta1.MonitoringAlertPolicyRef)
+    note: converted to alertPolicyRef (*monitoringv1beta1.MonitoringAlertPolicyRef) in AlertPolicyConfig under dataConnector
   - kind: DiscoveryEngineDataConnector
     group: discoveryengine.cnrm.cloud.google.com
     field: .spec.collectionRef
@@ -259,7 +252,7 @@ entries:
     detail: emitted as a reference to DiscoveryEngineCollectionRef, read from the collections segment of projects/{project}/locations/{location}/collections/{collection}/dataConnector; the field name comes from the pattern rather than the proto, so confirm both the name and the target
     status: resolved
     resolution: edited
-    note: resolved by modeling spec.parentRef (*DiscoveryEngineCollectionRef) per Case B
+    note: collectionRef not used; DataConnector is initialized via setUpDataConnector which creates a Collection with collectionID and collectionDisplayName under projects/{project}/locations/{location}
   - kind: DiscoveryEngineDataConnector
     group: discoveryengine.cnrm.cloud.google.com
     field: .spec.connectorSourceID
@@ -267,7 +260,7 @@ entries:
     detail: the field name ends in ID/IDs; confirm whether it references another resource
     status: resolved
     resolution: not-applicable
-    note: connector source identifier string used instead of dataSource, not a GCP resource reference
+    note: catalog connector source identifier string used instead of dataSource, not a GCP resource reference
   - kind: DiscoveryEngineDataConnector
     group: discoveryengine.cnrm.cloud.google.com
     field: .spec.dataProtectionPolicy.sensitiveDataProtectionPolicy.policy
@@ -290,7 +283,7 @@ entries:
     detail: the description has the resource-name template "projects/{project}/locations/{location}/collections/{collection}/dataStores/{data_store}/schemas/{schema}"
     status: resolved
     resolution: edited
-    note: converted to schemaRef (*DiscoveryEngineSchemaRef)
+    note: converted to schemaRef (*DiscoveryEngineSchemaRef) in Schema under dataConnector.entities[].startingSchema
   - kind: DiscoveryEngineDataConnector
     group: discoveryengine.cnrm.cloud.google.com
     field: .spec.kmsKeyName
@@ -298,15 +291,15 @@ entries:
     detail: KMSCryptoKeyRef
     status: resolved
     resolution: edited
-    note: converted to kmsKeyRef (*kmsv1beta1.KMSCryptoKeyRef)
+    note: converted to kmsKeyRef (*kmsv1beta1.KMSCryptoKeyRef) in DataConnector
   - kind: DiscoveryEngineDataConnector
     group: discoveryengine.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: the parent is projects/{project}/locations/{location}/collections/{collection}, which already names the location; a reference to it could replace location and the root reference
     status: resolved
-    resolution: edited
-    note: resolved by modeling spec.parentRef (*DiscoveryEngineCollectionRef) per Case B
+    resolution: accepted
+    note: location is retained on spec with projectRef and collectionID because setUpDataConnector creates the Collection under projects/{project}/locations/{location}
   - kind: DiscoveryEngineDataConnector
     group: discoveryengine.cnrm.cloud.google.com
     field: .spec.realtimeSyncConfig.realtimeSyncSecret
@@ -314,7 +307,7 @@ entries:
     detail: SecretManagerSecretVersionRef
     status: resolved
     resolution: edited
-    note: converted to realtimeSyncSecretRef (*refsv1beta1.SecretManagerSecretRef)
+    note: converted to realtimeSyncSecretRef (*refsv1beta1.SecretManagerSecretRef) in DataConnector_RealtimeSyncConfig under dataConnector
   - kind: DiscoveryEngineWidgetConfig
     group: discoveryengine.cnrm.cloud.google.com
     reason: untriaged-bulk-generation

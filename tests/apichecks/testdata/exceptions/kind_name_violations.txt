@@ -33,7 +33,6 @@
 [kind-name-violation] kind=DialogflowPlaybook api=dialogflow message=Playbook: expected kind name is DialogflowCXPlaybook
 [kind-name-violation] kind=DialogflowSecuritySettings api=dialogflow message=SecuritySettings: expected kind name is DialogflowCXSecuritySettings
 [kind-name-violation] kind=DialogflowTransitionRouteGroup api=dialogflow message=TransitionRouteGroup: expected kind name is DialogflowCXTransitionRouteGroup
-[kind-name-violation] kind=DiscoveryEngineDataConnector api=discoveryengine message=SetUpDataConnectorRequest: expected kind name is DiscoveryEngineSetUpDataConnectorRequest
 [kind-name-violation] kind=DiscoveryEngineDataStoreTargetSite api=discoveryengine message=TargetSite: expected kind name is DiscoveryEngineTargetSite
 [kind-name-violation] kind=EdgenetworkRouter api=edgenetwork message=Router: expected kind name is EdgeNetworkRouter
 [kind-name-violation] kind=GKEHubFeatureMembership api=gkehub message=MembershipFeatureSpec: expected kind name is GKEHubMembershipFeatureSpec
