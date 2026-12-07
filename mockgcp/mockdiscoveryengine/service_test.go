@@ -43,6 +43,7 @@ func TestServiceCreation(t *testing.T) {
 	expected := []string{
 		"discoveryengine.googleapis.com",
 		"discoveryengine.us.rep.googleapis.com",
+		"{location}-discoveryengine.googleapis.com",
 	}
 	if !reflect.DeepEqual(expectedHosts, expected) {
 		t.Errorf("unexpected expected hosts: got %v, want %v", expectedHosts, expected)

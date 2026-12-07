@@ -69,6 +69,7 @@ func (s *MockService) ExpectedHosts() []string {
 	return []string{
 		"discoveryengine.googleapis.com",
 		"discoveryengine.us.rep.googleapis.com",
+		"{location}-discoveryengine.googleapis.com",
 	}
 }
 
@@ -88,6 +89,7 @@ func (s *MockService) Register(grpcServer *grpc.Server) {
 	pb.RegisterAssistantServiceServer(grpcServer, &assistantService{MockService: s})
 	pb.RegisterDataConnectorServiceServer(grpcServer, &dataConnectorService{MockService: s})
 	pb.RegisterCollectionServiceServer(grpcServer, &collectionService{MockService: s})
+	pb.RegisterCmekConfigServiceServer(grpcServer, &cmekConfigService{MockService: s})
 }
 
 var locationRegex = regexp.MustCompile(`/locations/([^/]+)`)
@@ -113,6 +115,8 @@ func (h *hostLocationValidationHandler) ServeHTTP(w http.ResponseWriter, r *http
 			expectedLoc = "global"
 		} else if strings.HasPrefix(host, "discoveryengine.") && strings.HasSuffix(host, ".rep.googleapis.com") {
 			expectedLoc = strings.TrimSuffix(strings.TrimPrefix(host, "discoveryengine."), ".rep.googleapis.com")
+		} else if strings.HasSuffix(host, "-discoveryengine.googleapis.com") {
+			expectedLoc = strings.TrimSuffix(host, "-discoveryengine.googleapis.com")
 		}
 
 		if expectedLoc != "" && reqLoc != expectedLoc {
@@ -161,6 +165,7 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 	mux.AddService(pb.NewAssistantServiceClient(conn))
 	mux.AddService(pb.NewDataConnectorServiceClient(conn))
 	mux.AddService(pb.NewCollectionServiceClient(conn))
+	mux.AddService(pb.NewCmekConfigServiceClient(conn))
 	mux.AddOperationsPath("/v1/{prefix=**}/operations/{name}", conn)
 
 	return &hostLocationValidationHandler{handler: mux}, nil

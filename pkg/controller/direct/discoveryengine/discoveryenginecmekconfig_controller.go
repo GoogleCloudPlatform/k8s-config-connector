@@ -239,6 +239,9 @@ func (a *CmekConfigAdapter) setStatus(ctx context.Context, op directbase.Operati
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
+	if status.ObservedState != nil {
+		status.ObservedState.IsDefault = direct.PtrTo(actual.GetIsDefault())
+	}
 	return op.UpdateStatus(ctx, status, nil)
 }
 

@@ -274,7 +274,12 @@
      - Real GCP E2E fixtures (`discoveryenginedataconnector-minimal` and `discoveryenginedataconnector-maximal`) recorded against project `cnrm-barni-4` with `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`. Both produced `_audit_probe.log` and passed 7/7 automated validation checks in `_http_report.md`.
      - Static config updated via `dev/tasks/generate_static_config.py`.
 
-
-
+### [2026-12-07] DiscoveryEngineCMEKConfig MockGCP and Alignment
+- **Context**: Phase 3 (MockGCP and Alignment) implementation for `DiscoveryEngineCMEKConfig` (Issue #17267).
+- **Details & Learnings**:
+  1. **Mock Service**: Implemented `cmekConfigService` in `mockgcp/mockdiscoveryengine/cmekconfig.go` providing `UpdateCmekConfig`, `GetCmekConfig`, `ListCmekConfigs`, and `DeleteCmekConfig` methods with long-running operations.
+  2. **Regional Endpoints in MockGCP**: Discovery Engine CMEK configs use regional endpoints such as `us-discoveryengine.googleapis.com:443`. Added `"{location}-discoveryengine.googleapis.com"` to `ExpectedHosts` and updated `hostLocationValidationHandler` in `mockgcp/mockdiscoveryengine/service.go` to support regional endpoints matching `{location}-discoveryengine.googleapis.com`.
+  3. **LRO Empty Response Preservation**: In `mockgcp/mockdiscoveryengine/normalize.go`, preserved the empty response body (`{"@type": "type.googleapis.com/google.protobuf.Empty"}`) for `DeleteCmekConfigMetadata` operations, which matches real GCP behavior where `DeleteCmekConfig` retains the empty response object in completed operations.
+  4. **Validation & Alignment**: Registered `DiscoveryEngineCMEKConfig` in `config/tests/samples/create/harness.go`. Generated and aligned `_http_mock.log` files for both `discoveryenginecmekconfig-minimal` and `discoveryenginecmekconfig-maximal` fixtures. All tests passed with zero discrepancies against authentic real GCP baseline logs (`TestGoldenLogAlignment` and `./dev/ci/presubmits/tests-e2e-fixtures-suite discoveryengine`).
 
 
