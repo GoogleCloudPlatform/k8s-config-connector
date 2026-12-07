@@ -44,6 +44,6 @@ status:
     dataConnector:
       actionConfig: {}
       connectorType: THIRD_PARTY_FEDERATED
-      createTime: "2026-12-07T10:43:54.586543Z"
+      createTime: "1970-01-01T00:00:00Z"
       state: ACTIVE
-      updateTime: "2026-12-07T10:44:01.160719Z"
+      updateTime: "1970-01-01T00:00:00Z"
