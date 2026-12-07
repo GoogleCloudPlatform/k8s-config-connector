@@ -46,19 +46,19 @@ X-Xss-Protection: 0
 
 {
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "creatorIamPrincipal": "user:overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+  "creatorIamPrincipal": "user:user@example.com",
   "displayName": "Minimal Team Folder",
-  "name": "projects/${projectId}/locations/us-central1/teamFolders/7f507d3e-cbb3-4274-866a-803bb7a9d4d9",
+  "name": "projects/${projectId}/locations/us-central1/teamFolders/b047f176-d9eb-451e-939e-ef3605868f84",
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
 
 ---
 
 # Phase: DELETE
-GET https://dataform.googleapis.com/v1/projects/${projectId}/locations/us-central1/teamFolders/7f507d3e-cbb3-4274-866a-803bb7a9d4d9?%24alt=json%3Benum-encoding%3Dint
+GET https://dataform.googleapis.com/v1/projects/${projectId}/locations/us-central1/teamFolders/b047f176-d9eb-451e-939e-ef3605868f84?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
-X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FteamFolders%2F7f507d3e-cbb3-4274-866a-803bb7a9d4d9
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FteamFolders%2Fb047f176-d9eb-451e-939e-ef3605868f84
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -72,18 +72,18 @@ X-Xss-Protection: 0
 
 {
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "creatorIamPrincipal": "user:overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+  "creatorIamPrincipal": "user:user@example.com",
   "displayName": "Minimal Team Folder",
-  "name": "projects/${projectId}/locations/us-central1/teamFolders/7f507d3e-cbb3-4274-866a-803bb7a9d4d9",
+  "name": "projects/${projectId}/locations/us-central1/teamFolders/b047f176-d9eb-451e-939e-ef3605868f84",
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
 
 ---
 
-DELETE https://dataform.googleapis.com/v1/projects/${projectId}/locations/us-central1/teamFolders/7f507d3e-cbb3-4274-866a-803bb7a9d4d9?%24alt=json%3Benum-encoding%3Dint
+DELETE https://dataform.googleapis.com/v1/projects/${projectId}/locations/us-central1/teamFolders/b047f176-d9eb-451e-939e-ef3605868f84?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
-X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FteamFolders%2F7f507d3e-cbb3-4274-866a-803bb7a9d4d9
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FteamFolders%2Fb047f176-d9eb-451e-939e-ef3605868f84
 
 200 OK
 Content-Type: application/json; charset=UTF-8

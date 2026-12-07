@@ -53,7 +53,7 @@ X-Xss-Protection: 0
 
 {
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "creatorIamPrincipal": "user:overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+  "creatorIamPrincipal": "user:user@example.com",
   "displayName": "Minimal Team Folder",
   "name": "projects/${projectId}/locations/us-central1/teamFolders/2ba614be-5147-410a-ad89-bab4ff528497",
   "updateTime": "2024-04-01T12:34:56.123456Z"
@@ -79,7 +79,7 @@ X-Xss-Protection: 0
 
 {
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "creatorIamPrincipal": "user:overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+  "creatorIamPrincipal": "user:user@example.com",
   "displayName": "Minimal Team Folder",
   "name": "projects/${projectId}/locations/us-central1/teamFolders/2ba614be-5147-410a-ad89-bab4ff528497",
   "updateTime": "2024-04-01T12:34:56.123456Z"

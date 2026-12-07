@@ -2,17 +2,17 @@
 
 - **Primary Resource:** `DataformWorkflowConfig` (`dataform.cnrm.cloud.google.com/v1alpha1`)
 - **Resource Name:** `dfworkflowconfig-${uniqueId}`
-- **Source Log:** `_http.log` (19 total HTTP entries, 13 dependency entries)
+- **Source Log:** `_http.log` (20 total HTTP entries, 14 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:b2655e3c082a053c`
+- **Integrity Hash:** `sha256:038b283848cda833`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
 | Field | Change (`create` -> `update`) | Sent in Update? | Final GCP State |
 | :--- | :--- | :--- | :--- |
-| `spec.cronSchedule` | **from:** `"0 0 * * *"`<br>**to:** `"0 12 * * *"` | Yes (#11 `PATCH`) | Yes |
-| `spec.disabled` | **from:** `false`<br>**to:** `true` | Yes (#11 `PATCH`) | Yes |
-| `spec.timeZone` | **from:** `"America/New_York"`<br>**to:** `"UTC"` | Yes (#11 `PATCH`) | Yes |
+| `spec.cronSchedule` | **from:** `"0 0 * * *"`<br>**to:** `"0 12 * * *"` | Yes (#12 `PATCH`) | Yes |
+| `spec.disabled` | **from:** `false`<br>**to:** `true` | Yes (#12 `PATCH`) | Yes |
+| `spec.timeZone` | **from:** `"America/New_York"`<br>**to:** `"UTC"` | Yes (#12 `PATCH`) | Yes |
 
 ## Dependency Traffic Summary
 
@@ -20,18 +20,18 @@
 | :--- | :--- | :--- |
 | `DataformReleaseConfig` | 4 | `CREATE`, `DELETE` |
 | `DataformRepository` | 4 | `CREATE`, `DELETE` |
-| `IAMServiceAccount` | 5 | `CREATE`, `DELETE` |
+| `IAMServiceAccount` | 6 | `CREATE`, `DELETE` |
 
 ## 2. Primary Resource RPC Summary
 
 | # | Phase | Method / Status | Endpoint | Details / LRO / Mask |
 | :--- | :--- | :--- | :--- | :--- |
-| 8 | `CREATE` | `GET` `404` | `.../locations/us-central1/repositories/dfrepo-${uniqueId}/workflowConfigs/`<br>`dfworkflowconfig-${uniqueId}` | Pre-create existence check |
-| 9 | `CREATE` | `POST` `200` | `.../locations/us-central1/repositories/dfrepo-${uniqueId}/`<br>`workflowConfigs`<br>`?workflowConfigId=dfworkflowconfig-${uniqueId}` | Created resource |
-| 10 | `UPDATE` | `GET` `200` | `.../locations/us-central1/repositories/dfrepo-${uniqueId}/workflowConfigs/`<br>`dfworkflowconfig-${uniqueId}` | Pre-update read |
-| 11 | `UPDATE` | `PATCH` `200` | `.../locations/us-central1/repositories/dfrepo-${uniqueId}/workflowConfigs/`<br>`dfworkflowconfig-${uniqueId}` | updateMask: cronSchedule, disabled, timeZone |
-| 12 | `DELETE` | `GET` `200` | `.../locations/us-central1/repositories/dfrepo-${uniqueId}/workflowConfigs/`<br>`dfworkflowconfig-${uniqueId}` | Pre-delete read |
-| 13 | `DELETE` | `DELETE` `200` | `.../locations/us-central1/repositories/dfrepo-${uniqueId}/workflowConfigs/`<br>`dfworkflowconfig-${uniqueId}` | Deleted resource |
+| 9 | `CREATE` | `GET` `404` | `.../locations/us-central1/repositories/dfrepo-${uniqueId}/workflowConfigs/`<br>`dfworkflowconfig-${uniqueId}` | Pre-create existence check |
+| 10 | `CREATE` | `POST` `200` | `.../locations/us-central1/repositories/dfrepo-${uniqueId}/`<br>`workflowConfigs`<br>`?workflowConfigId=dfworkflowconfig-${uniqueId}` | Created resource |
+| 11 | `UPDATE` | `GET` `200` | `.../locations/us-central1/repositories/dfrepo-${uniqueId}/workflowConfigs/`<br>`dfworkflowconfig-${uniqueId}` | Pre-update read |
+| 12 | `UPDATE` | `PATCH` `200` | `.../locations/us-central1/repositories/dfrepo-${uniqueId}/workflowConfigs/`<br>`dfworkflowconfig-${uniqueId}` | updateMask: cronSchedule, disabled, timeZone |
+| 13 | `DELETE` | `GET` `200` | `.../locations/us-central1/repositories/dfrepo-${uniqueId}/workflowConfigs/`<br>`dfworkflowconfig-${uniqueId}` | Pre-delete read |
+| 14 | `DELETE` | `DELETE` `200` | `.../locations/us-central1/repositories/dfrepo-${uniqueId}/workflowConfigs/`<br>`dfworkflowconfig-${uniqueId}` | Deleted resource |
 
 ## 3. Automated Validation Checks
 

@@ -2,16 +2,16 @@
 
 - **Primary Resource:** `DataformWorkflowConfig` (`dataform.cnrm.cloud.google.com/v1alpha1`)
 - **Resource Name:** `dfworkflowconfig-${uniqueId}`
-- **Source Log:** `_http.log` (19 total HTTP entries, 13 dependency entries)
+- **Source Log:** `_http.log` (30 total HTTP entries, 16 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:30d22d9b67fe2224`
+- **Integrity Hash:** `sha256:4cc46126fb3199ef`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
 | Field | Change (`create` -> `update`) | Sent in Update? | Final GCP State |
 | :--- | :--- | :--- | :--- |
-| `spec.cronSchedule` | **from:** *(unset)*<br>**to:** `"0 6 * * *"` | Yes (#11 `PATCH`) | Yes |
-| `spec.timeZone` | **from:** *(unset)*<br>**to:** `"UTC"` | Yes (#11 `PATCH`) | Yes |
+| `spec.cronSchedule` | **from:** *(unset)*<br>**to:** `"0 6 * * *"` | Yes (#22 `PATCH`) | Yes |
+| `spec.timeZone` | **from:** *(unset)*<br>**to:** `"UTC"` | Yes (#22 `PATCH`) | Yes |
 
 ## Dependency Traffic Summary
 
@@ -19,18 +19,26 @@
 | :--- | :--- | :--- |
 | `DataformReleaseConfig` | 4 | `CREATE`, `DELETE` |
 | `DataformRepository` | 4 | `CREATE`, `DELETE` |
-| `IAMServiceAccount` | 5 | `CREATE`, `DELETE` |
+| `IAMServiceAccount` | 8 | `CREATE`, `DELETE` |
 
 ## 2. Primary Resource RPC Summary
 
 | # | Phase | Method / Status | Endpoint | Details / LRO / Mask |
 | :--- | :--- | :--- | :--- | :--- |
-| 8 | `CREATE` | `GET` `404` | `.../locations/us-central1/repositories/dfrepo-${uniqueId}/workflowConfigs/`<br>`dfworkflowconfig-${uniqueId}` | Pre-create existence check |
-| 9 | `CREATE` | `POST` `200` | `.../locations/us-central1/repositories/dfrepo-${uniqueId}/`<br>`workflowConfigs`<br>`?workflowConfigId=dfworkflowconfig-${uniqueId}` | Created resource |
-| 10 | `UPDATE` | `GET` `200` | `.../locations/us-central1/repositories/dfrepo-${uniqueId}/workflowConfigs/`<br>`dfworkflowconfig-${uniqueId}` | Pre-update read |
-| 11 | `UPDATE` | `PATCH` `200` | `.../locations/us-central1/repositories/dfrepo-${uniqueId}/workflowConfigs/`<br>`dfworkflowconfig-${uniqueId}` | updateMask: cronSchedule, timeZone |
-| 12 | `DELETE` | `GET` `200` | `.../locations/us-central1/repositories/dfrepo-${uniqueId}/workflowConfigs/`<br>`dfworkflowconfig-${uniqueId}` | Pre-delete read |
-| 13 | `DELETE` | `DELETE` `200` | `.../locations/us-central1/repositories/dfrepo-${uniqueId}/workflowConfigs/`<br>`dfworkflowconfig-${uniqueId}` | Deleted resource |
+| 11 | `CREATE` | `GET` `404` | `.../locations/us-central1/repositories/dfrepo-${uniqueId}/workflowConfigs/`<br>`dfworkflowconfig-${uniqueId}` | Pre-create existence check |
+| 12 | `CREATE` | `POST` `404` | `.../locations/us-central1/repositories/dfrepo-${uniqueId}/`<br>`workflowConfigs`<br>`?workflowConfigId=dfworkflowconfig-${uniqueId}` | Created resource |
+| 13 | `CREATE` | `GET` `404` | `.../locations/us-central1/repositories/dfrepo-${uniqueId}/workflowConfigs/`<br>`dfworkflowconfig-${uniqueId}` | Post-create eventual-consistency poll |
+| 14 | `CREATE` | `POST` `404` | `.../locations/us-central1/repositories/dfrepo-${uniqueId}/`<br>`workflowConfigs`<br>`?workflowConfigId=dfworkflowconfig-${uniqueId}` | Composite create follow-up (`POST`) |
+| 15 | `CREATE` | `GET` `404` | `.../locations/us-central1/repositories/dfrepo-${uniqueId}/workflowConfigs/`<br>`dfworkflowconfig-${uniqueId}` | Post-create eventual-consistency poll |
+| 16 | `CREATE` | `POST` `404` | `.../locations/us-central1/repositories/dfrepo-${uniqueId}/`<br>`workflowConfigs`<br>`?workflowConfigId=dfworkflowconfig-${uniqueId}` | Composite create follow-up (`POST`) |
+| 17 | `CREATE` | `GET` `404` | `.../locations/us-central1/repositories/dfrepo-${uniqueId}/workflowConfigs/`<br>`dfworkflowconfig-${uniqueId}` | Post-create eventual-consistency poll |
+| 18 | `CREATE` | `POST` `404` | `.../locations/us-central1/repositories/dfrepo-${uniqueId}/`<br>`workflowConfigs`<br>`?workflowConfigId=dfworkflowconfig-${uniqueId}` | Composite create follow-up (`POST`) |
+| 19 | `CREATE` | `GET` `404` | `.../locations/us-central1/repositories/dfrepo-${uniqueId}/workflowConfigs/`<br>`dfworkflowconfig-${uniqueId}` | Post-create eventual-consistency poll |
+| 20 | `CREATE` | `POST` `200` | `.../locations/us-central1/repositories/dfrepo-${uniqueId}/`<br>`workflowConfigs`<br>`?workflowConfigId=dfworkflowconfig-${uniqueId}` | Composite create follow-up (`POST`) |
+| 21 | `UPDATE` | `GET` `200` | `.../locations/us-central1/repositories/dfrepo-${uniqueId}/workflowConfigs/`<br>`dfworkflowconfig-${uniqueId}` | Pre-update read |
+| 22 | `UPDATE` | `PATCH` `200` | `.../locations/us-central1/repositories/dfrepo-${uniqueId}/workflowConfigs/`<br>`dfworkflowconfig-${uniqueId}` | updateMask: cronSchedule, timeZone |
+| 23 | `DELETE` | `GET` `200` | `.../locations/us-central1/repositories/dfrepo-${uniqueId}/workflowConfigs/`<br>`dfworkflowconfig-${uniqueId}` | Pre-delete read |
+| 24 | `DELETE` | `DELETE` `200` | `.../locations/us-central1/repositories/dfrepo-${uniqueId}/workflowConfigs/`<br>`dfworkflowconfig-${uniqueId}` | Deleted resource |
 
 ## 3. Automated Validation Checks
 
