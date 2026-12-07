@@ -84,7 +84,7 @@ func (s *DataprocMetastoreV1) CreateService(ctx context.Context, req *pb.CreateS
 		obj.EndpointUri = fmt.Sprintf("https://%s-random-suffix.a.run.app:%d", name.Name, obj.Port)
 	} else {
 		obj.Port = 9083
-		obj.EndpointUri = "thrift://mock-endpoint:9083"
+		obj.EndpointUri = "thrift://10.0.0.1:9083"
 	}
 	obj.DatabaseType = pb.Service_MYSQL
 	obj.StateMessage = "The service is being created"
@@ -124,7 +124,7 @@ func (s *DataprocMetastoreV1) CreateService(ctx context.Context, req *pb.CreateS
 
 	// Generate a UID if not present
 	if obj.Uid == "" {
-		obj.Uid = name.Name
+		obj.Uid = "111111111111111111111"
 	}
 
 	// Add tier if not set

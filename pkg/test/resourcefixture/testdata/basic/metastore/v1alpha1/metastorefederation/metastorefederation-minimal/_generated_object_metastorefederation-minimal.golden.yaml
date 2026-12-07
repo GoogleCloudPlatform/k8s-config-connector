@@ -32,7 +32,7 @@ status:
   observedGeneration: 2
   observedState:
     createTime: "1970-01-01T00:00:00Z"
-    endpointURI: federation-endpoint-msfed-${uniqueId}
+    endpointURI: https://standalone-federation-msfed-${uniqueId}-00000-0000000000-uc.a.run.app:443
     state: ACTIVE
     uid: 0123456789abcdef
     updateTime: "1970-01-01T00:00:00Z"
