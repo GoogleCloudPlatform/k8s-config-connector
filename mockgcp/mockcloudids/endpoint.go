@@ -95,6 +95,13 @@ func (c *CloudIDSEndpointV1) CreateProjectsLocationsEndpoint(ctx context.Context
 
 	fqn := endpoint.String()
 	obj := proto.CloneOf(request.ProjectsLocationsEndpoint)
+	now := time.Now()
+	obj.CreateTime = timestamppb.New(now)
+	obj.UpdateTime = timestamppb.New(now)
+	forwardingRule := "projects/tenant-project/regions/us-west2/forwardingRules/autogen-rule-1"
+	obj.EndpointForwardingRule = &forwardingRule
+	ip := "10.11.12.13"
+	obj.EndpointIp = &ip
 	if err := c.storage.Create(ctx, fqn, obj); err != nil {
 		return nil, err
 	}

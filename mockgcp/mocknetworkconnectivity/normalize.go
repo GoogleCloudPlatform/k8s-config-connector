@@ -15,6 +15,7 @@
 package mocknetworkconnectivity
 
 import (
+	"regexp"
 	"strings"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockgcpregistry"
@@ -39,8 +40,10 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 		return
 	}
 
-	replacements.ReplacePath(".ipAddress", "10.1.2.3")
-	replacements.ReplacePath(".response.ipAddress", "10.1.2.3")
+	if strings.Contains(url, "/regionalEndpoints") {
+		replacements.ReplacePath(".address", "10.128.0.2")
+		replacements.ReplacePath(".response.address", "10.128.0.2")
+	}
 	replacements.ReplacePath(".createTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".updateTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".response.createTime", mockgcpregistry.PlaceholderTimestamp)
@@ -108,5 +111,17 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	})
 }
 
+var reAutogenFR = regexp.MustCompile(`autogen-fr-[a-z0-9-]+`)
+
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {
+	if !strings.Contains(event.URL(), "networkconnectivity.googleapis.com") {
+		return
+	}
+	event.VisitResponseStringValues(func(path string, value string) {
+		if strings.HasSuffix(path, ".pscForwardingRule") {
+			if match := reAutogenFR.FindString(value); match != "" {
+				replacements.ReplaceStringValue(match, "autogen-fr-00000000")
+			}
+		}
+	})
 }

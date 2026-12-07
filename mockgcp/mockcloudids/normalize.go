@@ -15,12 +15,50 @@
 package mockcloudids
 
 import (
+	"strings"
+
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockgcpregistry"
 )
 
 var _ mockgcpregistry.SupportsNormalization = &MockService{}
 
 func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.NormalizingVisitor) {
+	if !strings.Contains(url, "ids.googleapis.com") {
+		return
+	}
+
+	region := "us-west2"
+	if idx := strings.Index(url, "/locations/"); idx != -1 {
+		loc := url[idx+len("/locations/"):]
+		if slash := strings.Index(loc, "/"); slash != -1 {
+			loc = loc[:slash]
+		}
+		if q := strings.Index(loc, "?"); q != -1 {
+			loc = loc[:q]
+		}
+		if lastDash := strings.LastIndex(loc, "-"); lastDash != -1 && len(loc)-lastDash == 2 {
+			region = loc[:lastDash]
+		} else if loc != "" {
+			region = loc
+		}
+	}
+	fwdRule := "projects/${tenantProjectId}/regions/" + region + "/forwardingRules/${forwardingRuleID}"
+
+	replacements.ReplacePath(".createTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".response.createTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".updateTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".response.updateTime", mockgcpregistry.PlaceholderTimestamp)
+
+	replacements.ReplacePath(".endpointForwardingRule", fwdRule)
+	replacements.ReplacePath(".response.endpointForwardingRule", fwdRule)
+
+	replacements.ReplacePath(".endpointIp", "10.11.12.13")
+	replacements.ReplacePath(".response.endpointIp", "10.11.12.13")
+
+	replacements.ReplacePath(".status.observedState.createTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".status.observedState.updateTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".status.observedState.endpointForwardingRule", fwdRule)
+	replacements.ReplacePath(".status.observedState.endpointIP", "10.11.12.13")
 }
 
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {

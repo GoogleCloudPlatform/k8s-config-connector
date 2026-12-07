@@ -70,8 +70,16 @@ func (r *regionalEndpoints) CreateProjectsLocationsRegionalEndpoint(ctx context.
 	obj.Name = fqn
 	obj.CreateTime = timestamppb.New(now)
 	obj.UpdateTime = timestamppb.New(now)
-	obj.PscForwardingRule = fmt.Sprintf("//compute.googleapis.com/projects/%s/regions/%s/forwardingRules/rep-%s", name.Project.ID, name.Location, name.RegionalEndpointName)
-	obj.IpAddress = "10.128.0.2"
+	obj.PscForwardingRule = fmt.Sprintf("//compute.googleapis.com/projects/%s/regions/%s/forwardingRules/rep-autogen-fr-00000000", name.Project.ID, name.Location)
+	if obj.GetNetwork() == "" {
+		obj.Network = fmt.Sprintf("projects/%s/global/networks/default", name.Project.ID)
+	}
+	if obj.GetSubnetwork() == "" {
+		obj.Subnetwork = fmt.Sprintf("projects/%s/regions/%s/subnetworks/default", name.Project.ID, name.Location)
+	}
+	if obj.GetAddress() == "" || strings.HasPrefix(obj.GetAddress(), "projects/") {
+		obj.Address = "10.128.0.2"
+	}
 	if err := r.storage.Create(ctx, fqn, obj); err != nil {
 		return nil, err
 	}
