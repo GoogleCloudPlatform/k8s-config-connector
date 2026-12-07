@@ -45,6 +45,7 @@
 // resource: AIPlatformNotebookExecutionJob:NotebookExecutionJob
 // resource: AIPlatformBatchPredictionJob:BatchPredictionJob
 // resource: AIPlatformNasJob:NasJob
+// resource: AIPlatformRAGEngineConfig:RagEngineConfig
 
 package v1alpha1
 
@@ -3117,6 +3118,33 @@ type RagEmbeddingModelConfig struct {
 	//  This is used for dense vector search.
 	// +kcc:proto:field=google.cloud.aiplatform.v1.RagEmbeddingModelConfig.vertex_prediction_endpoint
 	VertexPredictionEndpoint *RagEmbeddingModelConfig_VertexPredictionEndpoint `json:"vertexPredictionEndpoint,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.RagManagedDbConfig
+type RagManagedDbConfig struct {
+	// Sets the RagManagedDb to the Scaled tier.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.RagManagedDbConfig.scaled
+	Scaled *RagManagedDbConfig_Scaled `json:"scaled,omitempty"`
+
+	// Sets the RagManagedDb to the Basic tier.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.RagManagedDbConfig.basic
+	Basic *RagManagedDbConfig_Basic `json:"basic,omitempty"`
+
+	// Sets the RagManagedDb to the Unprovisioned tier.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.RagManagedDbConfig.unprovisioned
+	Unprovisioned *RagManagedDbConfig_Unprovisioned `json:"unprovisioned,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.RagManagedDbConfig.Basic
+type RagManagedDbConfig_Basic struct {
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.RagManagedDbConfig.Scaled
+type RagManagedDbConfig_Scaled struct {
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.RagManagedDbConfig.Unprovisioned
+type RagManagedDbConfig_Unprovisioned struct {
 }
 
 // +kcc:proto=google.cloud.aiplatform.v1.RagRetrievalConfig

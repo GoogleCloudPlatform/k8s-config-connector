@@ -489,3 +489,21 @@
      - Ran `make fmt`, `go vet`, and unit tests across modified packages.
 - **Impact**: `VertexAIStudy` direct controller, fuzzer, and real GCP E2E fixtures are fully implemented and verified against real GCP APIs.
 
+### [2026-12-07] Greenfield Step 1a: Prepopulating KRM Types, Identity, and Judgement Queue for AIPlatformRAGEngineConfig
+- **Context**: Prepopulating direct KRM types, identity, reference, and `judgement_queue.yaml` entries for `AIPlatformRAGEngineConfig` under `aiplatform.cnrm.cloud.google.com/v1alpha1` (Issue #17280).
+- **Implementation & Learnings**:
+  1. **Scaffolding via Controllerbuilder**:
+     - Configured `apis/aiplatform/generate.sh` to generate types and identity for `AIPlatformRAGEngineConfig:RagEngineConfig` from `google.cloud.aiplatform.v1`.
+     - `RagEngineConfig` is a singleton resource under `projects/{project}/locations/{location}/ragEngineConfig`.
+     - Scaffolding mechanically generated `aiplatformragengineconfig_types.go`, `aiplatformragengineconfig_identity.generated.go`, `aiplatformragengineconfig_reference.generated.go`, conformance tests, mapper entries, CRD, and added entries with `status: open` in `apis/aiplatform/judgement_queue.yaml`.
+  2. **Release Bundle Blocklist**:
+     - Added `"AIPlatformRAGEngineConfig"` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle` in alphabetical order.
+  3. **Empty Oneof Option**:
+     - `RagManagedDbConfig` has a `oneof tier` with empty struct messages (`Basic`, `Scaled`, `Unprovisioned`).
+     - Added `aiplatformragengineconfigs.aiplatform.cnrm.cloud.google.com` to `knownInvalidCRDs` in `tests/apichecks/crds_test.go` with comment `// GCP known pattern: Empty oneof option (spec.ragManagedDbConfig.basic)`.
+  4. **Validation**:
+     - Passed all package unit tests (`go test -v ./apis/aiplatform/... ./pkg/controller/direct/aiplatform/...`).
+     - Verified idempotency of `apis/aiplatform/generate.sh`.
+     - Updated golden exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` and verified all `tests/apichecks/...` passed.
+- **Impact**: `AIPlatformRAGEngineConfig` is successfully prepopulated and ready for Step 1b (Judgement Queue Triage).
+

@@ -1413,6 +1413,26 @@ func AIPlatformRAGCorpusSpec_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatfo
 	return out
 }
 
+func AIPlatformRAGEngineConfigSpec_FromProto(mapCtx *direct.MapContext, in *pb.RagEngineConfig) *krm.AIPlatformRAGEngineConfigSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AIPlatformRAGEngineConfigSpec{}
+	// MISSING: Name
+	out.RagManagedDbConfig = RagManagedDbConfig_FromProto(mapCtx, in.GetRagManagedDbConfig())
+	return out
+}
+
+func AIPlatformRAGEngineConfigSpec_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformRAGEngineConfigSpec) *pb.RagEngineConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.RagEngineConfig{}
+	// MISSING: Name
+	out.RagManagedDbConfig = RagManagedDbConfig_ToProto(mapCtx, in.RagManagedDbConfig)
+	return out
+}
+
 func AIPlatformReasoningEngineObservedState_FromProto(mapCtx *direct.MapContext, in *pb.ReasoningEngine) *krm.AIPlatformReasoningEngineObservedState {
 	if in == nil {
 		return nil
@@ -6778,6 +6798,82 @@ func RagEmbeddingModelConfig_VertexPredictionEndpointObservedState_ToProto(mapCt
 	// MISSING: Endpoint
 	out.Model = direct.ValueOf(in.Model)
 	out.ModelVersionId = direct.ValueOf(in.ModelVersionID)
+	return out
+}
+
+func RagManagedDbConfig_FromProto(mapCtx *direct.MapContext, in *pb.RagManagedDbConfig) *krm.RagManagedDbConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.RagManagedDbConfig{}
+	out.Scaled = RagManagedDbConfig_Scaled_FromProto(mapCtx, in.GetScaled())
+	out.Basic = RagManagedDbConfig_Basic_FromProto(mapCtx, in.GetBasic())
+	out.Unprovisioned = RagManagedDbConfig_Unprovisioned_FromProto(mapCtx, in.GetUnprovisioned())
+	return out
+}
+
+func RagManagedDbConfig_ToProto(mapCtx *direct.MapContext, in *krm.RagManagedDbConfig) *pb.RagManagedDbConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.RagManagedDbConfig{}
+	if oneof := RagManagedDbConfig_Scaled_ToProto(mapCtx, in.Scaled); oneof != nil {
+		out.Tier = &pb.RagManagedDbConfig_Scaled_{Scaled: oneof}
+	}
+	if oneof := RagManagedDbConfig_Basic_ToProto(mapCtx, in.Basic); oneof != nil {
+		out.Tier = &pb.RagManagedDbConfig_Basic_{Basic: oneof}
+	}
+	if oneof := RagManagedDbConfig_Unprovisioned_ToProto(mapCtx, in.Unprovisioned); oneof != nil {
+		out.Tier = &pb.RagManagedDbConfig_Unprovisioned_{Unprovisioned: oneof}
+	}
+	return out
+}
+
+func RagManagedDbConfig_Basic_FromProto(mapCtx *direct.MapContext, in *pb.RagManagedDbConfig_Basic) *krm.RagManagedDbConfig_Basic {
+	if in == nil {
+		return nil
+	}
+	out := &krm.RagManagedDbConfig_Basic{}
+	return out
+}
+
+func RagManagedDbConfig_Basic_ToProto(mapCtx *direct.MapContext, in *krm.RagManagedDbConfig_Basic) *pb.RagManagedDbConfig_Basic {
+	if in == nil {
+		return nil
+	}
+	out := &pb.RagManagedDbConfig_Basic{}
+	return out
+}
+
+func RagManagedDbConfig_Scaled_FromProto(mapCtx *direct.MapContext, in *pb.RagManagedDbConfig_Scaled) *krm.RagManagedDbConfig_Scaled {
+	if in == nil {
+		return nil
+	}
+	out := &krm.RagManagedDbConfig_Scaled{}
+	return out
+}
+
+func RagManagedDbConfig_Scaled_ToProto(mapCtx *direct.MapContext, in *krm.RagManagedDbConfig_Scaled) *pb.RagManagedDbConfig_Scaled {
+	if in == nil {
+		return nil
+	}
+	out := &pb.RagManagedDbConfig_Scaled{}
+	return out
+}
+
+func RagManagedDbConfig_Unprovisioned_FromProto(mapCtx *direct.MapContext, in *pb.RagManagedDbConfig_Unprovisioned) *krm.RagManagedDbConfig_Unprovisioned {
+	if in == nil {
+		return nil
+	}
+	out := &krm.RagManagedDbConfig_Unprovisioned{}
+	return out
+}
+
+func RagManagedDbConfig_Unprovisioned_ToProto(mapCtx *direct.MapContext, in *krm.RagManagedDbConfig_Unprovisioned) *pb.RagManagedDbConfig_Unprovisioned {
+	if in == nil {
+		return nil
+	}
+	out := &pb.RagManagedDbConfig_Unprovisioned{}
 	return out
 }
 
