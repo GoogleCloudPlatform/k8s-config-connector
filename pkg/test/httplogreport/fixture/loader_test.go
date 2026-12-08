@@ -151,6 +151,7 @@ func TestData_IsNonDeletable(t *testing.T) {
 		{kind: "AdvisoryNotificationsSetting", want: true},
 		{kind: "APIQuotaPreference", want: true},
 		{kind: "APIQuotaAdjusterSettings", want: true},
+		{kind: "DataformConfig", want: true},
 		{kind: "DiscoveryEngineACLConfig", want: true},
 		{kind: "DiscoveryEngineUserStore", want: true},
 		{kind: "DiscoveryEngineWidgetConfig", want: true},
