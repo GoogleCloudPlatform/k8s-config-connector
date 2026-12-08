@@ -15,13 +15,12 @@
 // API sources for ConfigAutoMigrationConfig, recorded by generate-types:
 // +kcc:source:proto=https://github.com/GoogleCloudPlatform/k8s-config-connector/blob/master/mockgcp/apis/google/cloud/config/v1/config.proto
 // +kcc:source:service-docs=https://cloud.google.com/infrastructure-manager/docs
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/infrastructure-manager/docs/reference/rest/v1/projects.locations.autoMigrationConfig
+// +kcc:source:resource-docs=https://cloud.google.com/infrastructure-manager/docs/reference/rest/v1/projects.locations/getAutoMigrationConfig
 
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	parent "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/parent"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -32,14 +31,8 @@ var ConfigAutoMigrationConfigGVK = GroupVersion.WithKind("ConfigAutoMigrationCon
 // +kcc:spec:proto=google.cloud.config.v1.AutoMigrationConfig
 // +kcc:required-from-proto
 type ConfigAutoMigrationConfigSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
+	*parent.ProjectAndLocationRef `json:",inline"`
 
-	// The location of this resource.
-	Location *string `json:"location"`
-
-	// The ConfigAutoMigrationConfig name. If not given, the metadata.name will be used.
-	ResourceID *string `json:"resourceID,omitempty"`
 	// Optional. Whether the auto migration is enabled for the project.
 	// +kcc:proto:field=google.cloud.config.v1.AutoMigrationConfig.auto_migration_enabled
 	AutoMigrationEnabled *bool `json:"autoMigrationEnabled,omitempty"`
