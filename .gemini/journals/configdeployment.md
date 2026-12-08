@@ -34,3 +34,9 @@
 - **Immutable Resource Handling**: In `google.cloud.config.v1`, `Preview` is immutable and has no `UpdatePreview` RPC. The direct controller `Update` method checks for spec differences; if none exist, it refreshes status and returns cleanly. If spec differences are detected, it reports the diff via `structuredreporting.ReportDiff` and returns an error indicating updates are not supported.
 - **Fixtures & Real-GCP Verification**: Created minimal (`configpreview-minimal`) and maximal (`configpreview-maximal`) E2E fixtures with `IAMServiceAccount` and `StorageBucket` dependencies, omitting `update.yaml` due to immutability. Recorded authentic golden logs and audit probes against real GCP using `RECORD_AUDIT_PROBE=1 ./hack/record-gcp` (both passed all 7/7 automated validation checks). Updated `alpha-missingfields.txt` via `TestCRDFieldPresenceInTestsForAlpha`.
 
+### 2026-12-08 ConfigAutoMigrationConfig Types Prepopulation & Identity
+- **Context**: Prepopulating direct KRM types, identity, reference, CRD, and `judgement_queue.yaml` for `ConfigAutoMigrationConfig` under `apis/configdeployment/v1alpha1/` (Issue #17314).
+- **Resource Details**: `AutoMigrationConfig` in `google.cloud.config.v1` has resource pattern `projects/{project}/locations/{location}/autoMigrationConfig`. It has `GetAutoMigrationConfig` and `UpdateAutoMigrationConfig` RPCs (declarative).
+- **Blocked Kinds**: Added `ConfigAutoMigrationConfig` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+
+
