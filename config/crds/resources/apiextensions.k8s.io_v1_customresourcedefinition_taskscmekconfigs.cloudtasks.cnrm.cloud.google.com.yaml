@@ -61,16 +61,44 @@ spec:
           spec:
             description: TasksCMEKConfigSpec defines the desired state of TasksCMEKConfig
             properties:
-              kmsKey:
+              kmsKeyRef:
                 description: Resource name of the Cloud KMS key, of the form `projects/PROJECT_ID/locations/LOCATION_ID/keyRings/KEY_RING_ID/cryptoKeys/KEY_ID`,
                   that will be used to encrypt the Queues & Tasks in the region. Setting
                   this as blank will turn off CMEK encryption.
-                type: string
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: A reference to an externally managed KMSCryptoKey
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/keyRings/{{keyring}}/cryptoKeys/{{cryptokey}}".
+                    type: string
+                  name:
+                    description: The name of a KMSCryptoKey resource.
+                    type: string
+                  namespace:
+                    description: The namespace of a KMSCryptoKey resource.
+                    type: string
+                type: object
               location:
-                description: The location of this resource.
+                description: The location that this resource belongs to.
                 type: string
+                x-kubernetes-validations:
+                - message: Location is immutable.
+                  rule: self == oldSelf
               projectRef:
-                description: The project that this resource belongs to.
+                description: The Project that this resource belongs to.
                 oneOf:
                 - not:
                     required:
