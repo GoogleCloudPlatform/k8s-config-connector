@@ -69,6 +69,13 @@
   2. Reference Types: `default_kms_key_name` references a Cloud KMS key (`cloudkms.googleapis.com/CryptoKey`). Modelled as `DefaultKMSKeyNameRef *kmsv1beta1.KMSCryptoKeyRef` with json key `defaultKMSKeyNameRef`.
   3. REST Documentation Link: REST documentation for Dataform location config methods is hosted under `projects.locations/updateConfig` and `projects.locations/getConfig`. Updated resource-docs source link to `https://cloud.google.com/dataform/reference/rest/v1/projects.locations/updateConfig`.
 
+### [2026-12-08] Implement direct controller, E2E fixtures, and fuzzer for DataformConfig
+- **Context**: Greenfield Step 2 implementation of direct controller, fuzzer, and real-GCP E2E fixtures for `DataformConfig` (v1alpha1).
+- **Learnings & API Quirks**:
+  1. Singleton Location Config: `DataformConfig` is a regional singleton resource with pattern `projects/{project}/locations/{location}/config`. `GetConfig` returns 200 OK even on unconfigured locations with an empty KMS key and default metadata (`internalMetadata: "{}"`). The direct controller generated via `controllerbuilder generate-controller --prepopulate-resource` treats this resource as a singleton: `Find` fetches the config, and `Create`/`Update` both perform `UpdateConfig` with field masks.
+  2. Non-Deletable Resource: In GCP Dataform, `config` cannot be deleted (`DeleteConfig` does not exist). `Delete` in the direct controller removes the finalizer without deleting the GCP resource. Added `DataformConfig` to `IsNonDeletable()` in `pkg/test/httplogreport/fixture/loader.go` so HTTP lifecycle validation V4 passes cleanly without requiring a `DELETE` RPC.
+  3. CMEK & IAM Dependencies: In maximal fixture, `defaultKMSKeyNameRef` requires the Dataform service agent (`serviceAccount:service-${projectNumber}@gcp-sa-dataform.iam.gserviceaccount.com`) to have `roles/cloudkms.cryptoKeyEncrypterDecrypter` on the KMS key. To avoid test collisions across fixtures on the same GCP project, minimal uses `us-central1` (default empty KMS key) while maximal uses `us-east4` with key updating from `df-key1-${uniqueId}` to `df-key2-${uniqueId}`.
+
 
 
 
