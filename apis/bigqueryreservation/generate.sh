@@ -49,6 +49,20 @@ ${CONTROLLERBUILDER} generate-types \
 
 ${CONTROLLERBUILDER} generate-types \
     --service google.cloud.bigquery.reservation.v1 \
+    --api-version "bigqueryreservation.cnrm.cloud.google.com/v1alpha1" \
+    --include-skipped-output \
+    --resource BigQueryReservationBIReservation:BiReservation \
+    --prepopulate-resource \
+    --proto-source-path ${PROTO_OUT}
+
+${CONTROLLERBUILDER} generate-identity \
+    --service google.cloud.bigquery.reservation.v1 \
+    --api-version "bigqueryreservation.cnrm.cloud.google.com/v1alpha1" \
+    --resource BigQueryReservationBIReservation:BiReservation \
+    --proto-source-path ${PROTO_OUT}
+
+${CONTROLLERBUILDER} generate-types \
+    --service google.cloud.bigquery.reservation.v1 \
     --api-version "bigqueryreservation.cnrm.cloud.google.com/v1beta1" \
     --include-skipped-output \
     --resource BigQueryReservationReservation:Reservation \
@@ -60,6 +74,7 @@ ${CONTROLLERBUILDER} generate-mapper \
     --service google.cloud.bigquery.reservation.v1 \
     --api-version "bigqueryreservation.cnrm.cloud.google.com/v1beta1" \
     --include-skipped-output \
+    --prepopulate-resource \
     --proto-source-path ${PROTO_OUT}
 
 cd ${REPO_ROOT}
