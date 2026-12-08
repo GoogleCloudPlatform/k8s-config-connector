@@ -1,4 +1,10 @@
-- caisURL: //iam.googleapis.com/organizations/560086518012/locations/global/principalAccessBoundaryPolicies/iampabpolicy-${uniqueId}
+- caisURL: unknown
+  group: iam.cnrm.cloud.google.com
+  kind: IAMWorkloadIdentityPool
+  name: iamwip-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1beta1
+- caisURL: //iam.googleapis.com/organizations/${TEST_ORG_ID}/locations/global/principalAccessBoundaryPolicies/iampabpolicy-${uniqueId}
   group: iam.cnrm.cloud.google.com
   kind: IAMPrincipalAccessBoundaryPolicy
   name: iampabpolicy-${uniqueId}
