@@ -96,13 +96,6 @@ func WithPrivateClusters() EnvOption {
 	}
 }
 
-// WithRegionalClusters configures regional GKE clusters instead of zonal.
-func WithRegionalClusters() EnvOption {
-	return func(c *config) {
-		c.regionalClusters = true
-	}
-}
-
 // WithNetworkTopology configures the network topology for the clusters.
 func WithNetworkTopology(topology NetworkTopology) EnvOption {
 	return func(c *config) {
@@ -141,13 +134,12 @@ type config struct {
 	version string
 
 	// Options configured by EnvOption
-	multiProject     bool
-	extraAPIs        []string
-	privateClusters  bool
-	regionalClusters bool
-	hubCluster       bool
-	networkTopology  NetworkTopology
-	namespaces       []string
+	multiProject    bool
+	extraAPIs       []string
+	privateClusters bool
+	hubCluster      bool
+	networkTopology NetworkTopology
+	namespaces      []string
 }
 
 func loadConfig(opts ...EnvOption) (*config, error) {

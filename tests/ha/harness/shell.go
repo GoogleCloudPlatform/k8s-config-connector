@@ -276,7 +276,9 @@ func lastLines(text string, n int) string {
 // Poll calls check every interval until it reports done, an error, or the timeout passes.
 // check also returns a short description of what it saw; Poll logs it when it changes.
 func Poll(ctx context.Context, t *testing.T, what string, timeout, interval time.Duration, check func() (done bool, state string, err error)) error {
-	t.Helper()
+	if t != nil {
+		t.Helper()
+	}
 	start := time.Now()
 	deadline := start.Add(timeout)
 	last := ""
@@ -286,7 +288,9 @@ func Poll(ctx context.Context, t *testing.T, what string, timeout, interval time
 			return fmt.Errorf("waiting for %s: %w", what, err)
 		}
 		if state != last {
-			t.Logf("%s: %s (after %s)", what, state, time.Since(start).Round(time.Second))
+			if t != nil {
+				t.Logf("%s: %s (after %s)", what, state, time.Since(start).Round(time.Second))
+			}
 			last = state
 		}
 		if done {

@@ -101,9 +101,25 @@ echo "Using ARTIFACTS: ${ARTIFACTS}"
 
 WORK_DIR="$(mktemp -d)"
 JUNIT_TMP="$(mktemp "${ARTIFACTS}/.junit_ha_${SUITE}.xml.XXXXXX")"
+EPHEMERAL_MODE=0
 CREATED_EPHEMERAL_PROJECTS=()
 
 cleanup() {
+  if [[ "${EPHEMERAL_MODE:-0}" -eq 1 ]]; then
+    current_proj="$(gcloud config get-value project 2>/dev/null || true)"
+    if [[ -n "${current_proj}" && "${current_proj}" != "(unset)" && "${current_proj}" =~ ^kcctest- ]]; then
+      already_tracked=0
+      for p in "${CREATED_EPHEMERAL_PROJECTS[@]}"; do
+        if [[ "${p}" == "${current_proj}" ]]; then
+          already_tracked=1
+          break
+        fi
+      done
+      if [[ "${already_tracked}" -eq 0 ]]; then
+        CREATED_EPHEMERAL_PROJECTS+=("${current_proj}")
+      fi
+    fi
+  fi
   for proj in "${CREATED_EPHEMERAL_PROJECTS[@]}"; do
     if [[ "${proj}" =~ ^kcctest- ]]; then
       echo "Deleting ephemeral GCP project ${proj}"
@@ -150,6 +166,7 @@ fi
 
 # Provision ephemeral test project(s) if HA_E2E_PROJECT was not provided.
 if [[ -z "${HA_E2E_PROJECT:-}" ]]; then
+  EPHEMERAL_MODE=1
   extra_services="cloudresourcemanager.googleapis.com iamcredentials.googleapis.com storage.googleapis.com"
   if [[ "${SUITE}" == "gitops" ]]; then
     extra_services="${extra_services} bigqueryconnection.googleapis.com"
@@ -182,6 +199,7 @@ if [[ -z "${HA_E2E_PROJECT:-}" ]]; then
 
     # Keep gcloud's default/quota project pointed at HA_E2E_PROJECT
     gcloud config set project "${HA_E2E_PROJECT}"
+    gcloud config set billing/quota_project "${HA_E2E_PROJECT}"
   fi
 fi
 

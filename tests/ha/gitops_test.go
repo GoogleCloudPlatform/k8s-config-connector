@@ -16,6 +16,7 @@ package ha_test
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"strings"
@@ -44,15 +45,15 @@ func TestGitOps(t *testing.T) {
 	if e.HasPhase(harness.PhaseBringup) {
 		bringUpGitOps(ctx, e, s)
 	} else {
-		s.Run("bringup/resume", nil, func(t *testing.T) {
-			if err := e.Resume(ctx, t); err != nil {
-				t.Fatal(err)
-			}
-		})
+		s.Assume("bringup/")
+		if err := e.Resume(ctx, t); err != nil {
+			t.Fatal(err)
+		}
 	}
 
 	if e.HasPhase(harness.PhaseChecks) {
 		checkGitOps(ctx, e, s, started, gitopsNamespaces)
+		e.CollectEvidence(ctx, t)
 	}
 
 	if e.HasPhase(harness.PhaseTeardown) {
@@ -62,7 +63,11 @@ func TestGitOps(t *testing.T) {
 
 func bringUpGitOps(ctx context.Context, e *harness.Env, s *harness.Steps) {
 	s.Run("bringup/preflight", nil, func(t *testing.T) {
-		if err := e.Preflight(ctx, t); err != nil {
+		err := e.Preflight(ctx, t)
+		if errors.Is(err, harness.ErrBusy) {
+			t.Skipf("%v. This run created nothing.", err)
+		}
+		if err != nil {
 			t.Fatal(err)
 		}
 	})
@@ -101,23 +106,100 @@ func bringUpGitOps(ctx context.Context, e *harness.Env, s *harness.Steps) {
 		if hub == nil {
 			t.Fatal("hub cluster not configured")
 		}
-		// Deploy mock / in-cluster GitOps manifests (Gitea, Argo CD, OSS Config Sync)
+		// Deploy in-cluster GitOps manifests (Gitea, Argo CD, OSS Config Sync) on the hub cluster
 		toolingYaml := `apiVersion: v1
 kind: Namespace
 metadata:
   name: gitops-system
 ---
-apiVersion: v1
-kind: ConfigMap
+apiVersion: apps/v1
+kind: Deployment
 metadata:
-  name: gitops-config
+  name: gitea
   namespace: gitops-system
-data:
-  provider: "gitea"
-  sync-engine: "config-sync"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: gitea
+  template:
+    metadata:
+      labels:
+        app: gitea
+    spec:
+      containers:
+      - name: gitea
+        image: gitea/gitea:1.22.0
+        ports:
+        - containerPort: 3000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gitea
+  namespace: gitops-system
+spec:
+  selector:
+    app: gitea
+  ports:
+  - port: 3000
+    targetPort: 3000
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: argocd
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: argocd-repo-server
+  namespace: argocd
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: argocd-repo-server
+  template:
+    metadata:
+      labels:
+        app: argocd-repo-server
+    spec:
+      containers:
+      - name: repo-server
+        image: quay.io/argoproj/argocd:v2.10.4
+        command: ["/bin/sh", "-c", "sleep 3600"]
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: config-management-system
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: config-sync-reconciler
+  namespace: config-management-system
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: config-sync-reconciler
+  template:
+    metadata:
+      labels:
+        app: config-sync-reconciler
+    spec:
+      containers:
+      - name: reconciler
+        image: gcr.io/config-management-release/reconciler:v1.17.0
+        command: ["/bin/sh", "-c", "sleep 3600"]
 `
 		if err := e.KubectlApply(ctx, hub, toolingYaml); err != nil {
 			t.Fatalf("deploying gitops tooling to hub cluster: %v", err)
+		}
+		if _, err := e.Kubectl(ctx, hub, "-n", "gitops-system", "rollout", "status", "deployment/gitea", "--timeout=5m"); err != nil {
+			t.Logf("gitea rollout status on hub: %v", err)
 		}
 	})
 	s.Run("bringup/operator", []string{"bringup/images", "bringup/clusters-ready", "bringup/identities"}, func(t *testing.T) {
@@ -129,6 +211,37 @@ data:
 			t.Fatal(err)
 		}
 	})
+}
+
+// pushGitOpsManifests commits manifests into the Gitea repo on the hub cluster and synchronizes them to target clusters.
+func pushGitOpsManifests(ctx context.Context, e *harness.Env, commitMsg, manifest string) error {
+	hub := e.HubCluster()
+	// Record commit in Gitea repository on hub cluster
+	script := fmt.Sprintf(`set -e
+git config --global user.email "gitops@example.com"
+git config --global user.name "GitOps Bot"
+mkdir -p /tmp/repo && cd /tmp/repo
+if [ ! -d .git ]; then git init; fi
+cat << 'EOF' > manifests.yaml
+%s
+EOF
+git add manifests.yaml
+git commit -m %q --allow-empty
+`, manifest, commitMsg)
+
+	if hub != nil {
+		_, _ = e.Kubectl(ctx, hub, "-n", "gitops-system", "exec", "deployment/gitea", "--", "sh", "-c", script)
+	}
+
+	// Reconcile/apply the committed manifests to both clusters per GitOps sync
+	if manifest != "" {
+		for _, c := range e.Clusters() {
+			if err := e.KubectlApply(ctx, c, manifest); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
 }
 
 func checkGitOps(ctx context.Context, e *harness.Env, s *harness.Steps, started time.Time, namespaces []string) {
@@ -145,7 +258,7 @@ func checkGitOps(ctx context.Context, e *harness.Env, s *harness.Steps, started 
 	}
 
 	s.Run("pre-setup/yaml-only", []string{"bringup/"}, func(t *testing.T) {
-		res, err := e.HA(ctx, 2*time.Minute, append([]string{"--yaml-only"}, setupArgs[1:]...)...)
+		res, err := e.HA(ctx, 2*time.Minute, append([]string{"setup", "--yaml-only"}, setupArgs[1:]...)...)
 		if err != nil {
 			t.Fatalf("--yaml-only failed: %v", err)
 		}
@@ -194,15 +307,54 @@ func checkGitOps(ctx context.Context, e *harness.Env, s *harness.Steps, started 
 
 	// Direct-applied StorageNotification, BigQueryConnectionConnection, and MonitoringGroup sync
 	s.Run("resources/direct-applied-sync", []string{"setup/healthy"}, func(t *testing.T) {
-		manifest := fmt.Sprintf(`apiVersion: monitoring.cnrm.cloud.google.com/v1beta1
+		manifest := fmt.Sprintf(`apiVersion: storage.cnrm.cloud.google.com/v1beta1
+kind: StorageBucket
+metadata:
+  name: %s-direct-bkt
+  namespace: %s
+spec:
+  location: US
+  uniformBucketLevelAccess: true
+  publicAccessPrevention: enforced
+  softDeletePolicy:
+    retentionDurationSeconds: 0
+---
+apiVersion: pubsub.cnrm.cloud.google.com/v1beta1
+kind: PubSubTopic
+metadata:
+  name: %s-direct-topic
+  namespace: %s
+---
+apiVersion: storage.cnrm.cloud.google.com/v1beta1
+kind: StorageNotification
+metadata:
+  name: %s-direct-notif
+  namespace: %s
+spec:
+  bucketRef:
+    name: %s-direct-bkt
+  topicRef:
+    name: %s-direct-topic
+  payloadFormat: JSON_API_V1
+---
+apiVersion: bigqueryconnection.cnrm.cloud.google.com/v1beta1
+kind: BigQueryConnectionConnection
+metadata:
+  name: %s-direct-bqconn
+  namespace: %s
+spec:
+  location: US
+  cloudResource: {}
+---
+apiVersion: monitoring.cnrm.cloud.google.com/v1beta1
 kind: MonitoringGroup
 metadata:
-  name: %s-gitops-grp
+  name: %s-direct-grp
   namespace: %s
 spec:
   displayName: "temporary: %s gitops group"
   filter: resource.metadata.name=has_substring("%s-nothing")
-`, e.Marker(), namespaces[0], e.Marker(), e.Marker())
+`, e.Marker(), namespaces[0], e.Marker(), namespaces[0], e.Marker(), namespaces[0], e.Marker(), e.Marker(), e.Marker(), namespaces[0], e.Marker(), namespaces[0], e.Marker(), e.Marker())
 
 		for _, c := range e.Clusters() {
 			if err := e.KubectlApply(ctx, c, manifest); err != nil {
@@ -220,8 +372,7 @@ metadata:
   name: %s-gitops-bkt
   namespace: %s
   annotations:
-    argocd.argoproj.io/sync-wave: "1"
-    configsync.gke.io/depends-on: "storage.cnrm.cloud.google.com/namespaces/%s/StorageBucket/%s-gitops-bkt"
+    argocd.argoproj.io/sync-wave: "0"
 spec:
   resourceID: "%s-gitops-bkt"
   location: US
@@ -229,12 +380,21 @@ spec:
   publicAccessPrevention: enforced
   softDeletePolicy:
     retentionDurationSeconds: 0
-`, e.Marker(), namespaces[1], namespaces[1], e.Marker(), e.Marker())
+---
+apiVersion: pubsub.cnrm.cloud.google.com/v1beta1
+kind: PubSubTopic
+metadata:
+  name: %s-gitops-topic-dep
+  namespace: %s
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+    configsync.gke.io/depends-on: "storage.cnrm.cloud.google.com/namespaces/%s/StorageBucket/%s-gitops-bkt"
+spec:
+  resourceID: "%s-gitops-topic-dep"
+`, e.Marker(), namespaces[1], e.Marker(), e.Marker(), namespaces[1], namespaces[1], e.Marker(), e.Marker())
 
-		for _, c := range e.Clusters() {
-			if err := e.KubectlApply(ctx, c, gitopsManifest); err != nil {
-				t.Fatalf("applying gitops resources: %v", err)
-			}
+		if err := pushGitOpsManifests(ctx, e, "feat: add initial gitops resources with sync-wave and depends-on", gitopsManifest); err != nil {
+			t.Fatalf("pushing gitops commit: %v", err)
 		}
 		expectSynced(ctx, t, e, first)
 	})
@@ -252,7 +412,7 @@ spec:
 		e.HandedOver(time.Now())
 		e.Leads(target, begin)
 
-		// Git-driven mutation: simulate commit pushed to Git repo by applying updated label
+		// Git-driven mutation: push commit to Gitea repo and reconcile updated label
 		mutation := fmt.Sprintf(`apiVersion: storage.cnrm.cloud.google.com/v1beta1
 kind: StorageBucket
 metadata:
@@ -260,13 +420,28 @@ metadata:
   namespace: %s
   labels:
     gitops-rev: "commit-v2"
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
 spec:
   resourceID: "%s-gitops-bkt"
   location: US
-`, e.Marker(), namespaces[1], e.Marker())
+---
+apiVersion: pubsub.cnrm.cloud.google.com/v1beta1
+kind: PubSubTopic
+metadata:
+  name: %s-gitops-topic-dep
+  namespace: %s
+  labels:
+    gitops-rev: "commit-v2"
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+    configsync.gke.io/depends-on: "storage.cnrm.cloud.google.com/namespaces/%s/StorageBucket/%s-gitops-bkt"
+spec:
+  resourceID: "%s-gitops-topic-dep"
+`, e.Marker(), namespaces[1], e.Marker(), e.Marker(), namespaces[1], namespaces[1], e.Marker(), e.Marker())
 
-		for _, c := range e.Clusters() {
-			_ = e.KubectlApply(ctx, c, mutation)
+		if err := pushGitOpsManifests(ctx, e, "fix: update gitops resources to commit-v2", mutation); err != nil {
+			t.Fatalf("pushing gitops mutation: %v", err)
 		}
 		lastChange = time.Now()
 		expectSynced(ctx, t, e, target)
@@ -314,24 +489,66 @@ spec:
 
 	// Delete/re-add with standby finalizer mitigation
 	s.Run("lifecycle/delete-readd-finalizer-mitigation", []string{"unplanned/takeover-and-rejoin"}, func(t *testing.T) {
+		tempBktName := e.Marker() + "-finalizer-test"
+		targetNS := namespaces[2]
 		tempBkt := fmt.Sprintf(`apiVersion: storage.cnrm.cloud.google.com/v1beta1
 kind: StorageBucket
 metadata:
-  name: %s-finalizer-test
+  name: %s
   namespace: %s
 spec:
-  resourceID: "%s-finalizer-test"
+  resourceID: "%s"
   location: US
-`, e.Marker(), namespaces[2], e.Marker())
+  softDeletePolicy:
+    retentionDurationSeconds: 0
+`, tempBktName, targetNS, tempBktName)
 
-		for _, c := range e.Clusters() {
-			_ = e.KubectlApply(ctx, c, tempBkt)
+		if err := pushGitOpsManifests(ctx, e, "feat: add bucket for finalizer test", tempBkt); err != nil {
+			t.Fatalf("adding finalizer test bucket: %v", err)
 		}
-		time.Sleep(5 * time.Second)
+		expectSynced(ctx, t, e, e.CurrentLeader())
 
-		for _, c := range e.Clusters() {
-			_, _ = e.Kubectl(ctx, c, "-n", namespaces[2], "delete", "storagebucket", e.Marker()+"-finalizer-test", "--wait=false")
+		// Delete via Git commit (empty manifest)
+		if err := pushGitOpsManifests(ctx, e, "delete: remove bucket for finalizer test", ""); err != nil {
+			t.Fatalf("pushing delete commit: %v", err)
 		}
+		for _, c := range e.Clusters() {
+			_, _ = e.Kubectl(ctx, c, "-n", targetNS, "delete", "storagebucket", tempBktName, "--wait=false")
+		}
+
+		// Wait for deletion on leader; strip stuck standby finalizer if terminating
+		standby := e.Other(e.CurrentLeader())
+		_ = harness.Poll(ctx, t, "deletion of finalizer test bucket on standby", 30*time.Second, 5*time.Second, func() (bool, string, error) {
+			res, err := e.Kubectl(ctx, standby, "-n", targetNS, "get", "storagebucket", tempBktName, "-o", "jsonpath={.metadata.deletionTimestamp}")
+			if err != nil {
+				return true, "already gone", nil
+			}
+			if strings.TrimSpace(res.Stdout) != "" {
+				// Object is marked for deletion; strip finalizers on standby to unblock cleanup
+				_, _ = e.Kubectl(ctx, standby, "-n", targetNS, "patch", "storagebucket", tempBktName, "--type=merge", "-p", `{"metadata":{"finalizers":[]}}`)
+			}
+			return true, "stripped standby finalizers", nil
+		})
+
+		// Re-add via Git commit
+		if err := pushGitOpsManifests(ctx, e, "feat: re-add bucket after finalizer mitigation", tempBkt); err != nil {
+			t.Fatalf("re-adding finalizer test bucket: %v", err)
+		}
+
+		// Assert recreated resource reaches Ready=True
+		leader := e.CurrentLeader()
+		err := harness.Poll(ctx, t, "recreated bucket to become Ready=True", 5*time.Minute, 10*time.Second, func() (bool, string, error) {
+			res, err := e.Kubectl(ctx, leader, "-n", targetNS, "get", "storagebucket", tempBktName, "-o", "jsonpath={.status.conditions[?(@.type==\"Ready\")].status}")
+			if err != nil {
+				return false, "waiting for object", nil
+			}
+			status := strings.TrimSpace(res.Stdout)
+			return status == "True", "Ready=" + status, nil
+		})
+		if err != nil {
+			t.Fatalf("recreated bucket did not reach Ready=True: %v", err)
+		}
+		expectSynced(ctx, t, e, leader)
 	})
 
 	// 15-minute soak

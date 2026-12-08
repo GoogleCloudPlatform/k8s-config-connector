@@ -33,7 +33,6 @@ var ErrBusy = errors.New("the project is in use by another HA run")
 // requiredAPIs are the Google APIs that the HA commands and the test resources need.
 var requiredAPIs = []string{
 	"artifactregistry.googleapis.com",
-	"cloudaudit.googleapis.com",
 	"cloudresourcemanager.googleapis.com",
 	"compute.googleapis.com",
 	"container.googleapis.com",
@@ -55,7 +54,16 @@ var managerRoles = []string{
 }
 
 // componentImages are the Config Connector images that the operator deploys.
-var componentImages = []string{"operator", "cnrm-controller-manager", "cnrm-webhook-manager", "recorder"}
+var componentImages = []string{
+	"controller",
+	"deletiondefender",
+	"krmsyncer",
+	"multiclusterlease",
+	"operator",
+	"recorder",
+	"unmanageddetector",
+	"webhook",
+}
 
 // lockOwner reads who holds the project's lock.
 func (e *Env) lockOwner(ctx context.Context) (string, error) {
@@ -131,8 +139,24 @@ func (e *Env) Preflight(ctx context.Context, t *testing.T) error {
 		if len(missing) > 0 {
 			return fmt.Errorf("these APIs are not enabled in %s: %s. The run does not enable APIs; enable them, or use another project", proj, strings.Join(missing, ", "))
 		}
+	}
 
-		res, err = e.gcloud(ctx, "container", "clusters", "list", "--project="+proj, "--format=value(name)")
+	owner, err := e.lockOwner(ctx)
+	if err != nil {
+		return err
+	}
+	switch owner {
+	case e.cfg.runID:
+		e.ownsLock = true
+		t.Logf("continuing run %s: it holds the lock gs://%s", e.cfg.runID, e.lockBucket())
+		return nil
+	case "":
+	default:
+		return fmt.Errorf("%w: run %s holds the lock gs://%s", ErrBusy, owner, e.lockBucket())
+	}
+
+	for _, proj := range e.Projects() {
+		res, err := e.gcloud(ctx, "container", "clusters", "list", "--project="+proj, "--format=value(name)")
 		if err != nil {
 			return err
 		}
@@ -163,20 +187,6 @@ func (e *Env) Preflight(ctx context.Context, t *testing.T) error {
 		if err := e.saveState(state, proj); err != nil {
 			return err
 		}
-	}
-
-	owner, err := e.lockOwner(ctx)
-	if err != nil {
-		return err
-	}
-	switch owner {
-	case e.cfg.runID:
-		e.ownsLock = true
-		t.Logf("continuing run %s: it holds the lock gs://%s", e.cfg.runID, e.lockBucket())
-		return nil
-	case "":
-	default:
-		return fmt.Errorf("%w: run %s holds the lock gs://%s", ErrBusy, owner, e.lockBucket())
 	}
 
 	existed, err := e.CreateBucket(ctx, e.lockBucket())
@@ -236,12 +246,15 @@ func (e *Env) CreateNetworking(ctx context.Context) error {
 				return err
 			}
 			if _, err := e.gcloud(ctx, "compute", "networks", "subnets", "create", subName,
-				"--project="+c.Project, "--network="+netName, "--region="+c.Region, "--range="+cidr); err != nil {
+				"--project="+c.Project, "--network="+netName, "--region="+c.Region, "--range="+cidr,
+				"--enable-private-ip-google-access"); err != nil {
 				return err
 			}
 			fwName := fmt.Sprintf("kcc-ha-%s-allow-internal-%s", e.cfg.runID, c.Key)
-			_, _ = e.gcloud(ctx, "compute", "firewall-rules", "create", fwName,
-				"--project="+c.Project, "--network="+netName, "--allow=tcp,udp,icmp", "--source-ranges=10.0.0.0/8")
+			if _, err := e.gcloud(ctx, "compute", "firewall-rules", "create", fwName,
+				"--project="+c.Project, "--network="+netName, "--allow=tcp,udp,icmp", "--source-ranges=10.0.0.0/8"); err != nil {
+				return err
+			}
 		}
 		return nil
 
@@ -259,13 +272,16 @@ func (e *Env) CreateNetworking(ctx context.Context) error {
 				cidr = "10.20.0.0/20"
 			}
 			if _, err := e.gcloud(ctx, "compute", "networks", "subnets", "create", regSub,
-				"--project="+e.cfg.project, "--network="+netName, "--region="+region, "--range="+cidr); err != nil {
+				"--project="+e.cfg.project, "--network="+netName, "--region="+region, "--range="+cidr,
+				"--enable-private-ip-google-access"); err != nil {
 				return err
 			}
 		}
 		fwName := fmt.Sprintf("kcc-ha-%s-allow-internal", e.cfg.runID)
-		_, _ = e.gcloud(ctx, "compute", "firewall-rules", "create", fwName,
-			"--project="+e.cfg.project, "--network="+netName, "--allow=tcp,udp,icmp", "--source-ranges=10.0.0.0/8")
+		if _, err := e.gcloud(ctx, "compute", "firewall-rules", "create", fwName,
+			"--project="+e.cfg.project, "--network="+netName, "--allow=tcp,udp,icmp", "--source-ranges=10.0.0.0/8"); err != nil {
+			return err
+		}
 		return nil
 
 	case TopologyCloudHAVPN:
@@ -292,7 +308,8 @@ func (e *Env) CreateNetworking(ctx context.Context) error {
 				return err
 			}
 			if _, err := e.gcloud(ctx, "compute", "networks", "subnets", "create", item.sub,
-				"--project="+e.cfg.project, "--network="+item.net, "--region="+item.region, "--range="+item.cidr); err != nil {
+				"--project="+e.cfg.project, "--network="+item.net, "--region="+item.region, "--range="+item.cidr,
+				"--enable-private-ip-google-access"); err != nil {
 				return err
 			}
 			if _, err := e.gcloud(ctx, "compute", "routers", "create", item.router,
@@ -303,6 +320,11 @@ func (e *Env) CreateNetworking(ctx context.Context) error {
 				"--project="+e.cfg.project, "--network="+item.net, "--region="+item.region); err != nil {
 				return err
 			}
+			fw := fmt.Sprintf("kcc-ha-%s-allow-%s", e.cfg.runID, item.net)
+			if _, err := e.gcloud(ctx, "compute", "firewall-rules", "create", fw,
+				"--project="+e.cfg.project, "--network="+item.net, "--allow=tcp,udp,icmp", "--source-ranges=10.0.0.0/8"); err != nil {
+				return err
+			}
 		}
 
 		sharedSecret := fmt.Sprintf("kcc-ha-secret-%s", e.cfg.runID)
@@ -310,15 +332,94 @@ func (e *Env) CreateNetworking(ctx context.Context) error {
 		for i := 0; i < 2; i++ {
 			tunAtoB := fmt.Sprintf("kcc-ha-%s-tun-a%d", e.cfg.runID, i)
 			tunBtoA := fmt.Sprintf("kcc-ha-%s-tun-b%d", e.cfg.runID, i)
-			_, _ = e.gcloud(ctx, "compute", "vpn-tunnels", "create", tunAtoB,
+			if _, err := e.gcloud(ctx, "compute", "vpn-tunnels", "create", tunAtoB,
 				"--project="+e.cfg.project, "--region="+regionA, "--vpn-gateway="+gwA, "--interface="+fmt.Sprint(i),
-				"--peer-gcp-gateway="+gwB, "--router="+rA, "--shared-secret="+sharedSecret, "--ike-version=2")
-			_, _ = e.gcloud(ctx, "compute", "vpn-tunnels", "create", tunBtoA,
+				"--peer-gcp-gateway="+gwB, "--router="+rA, "--shared-secret="+sharedSecret, "--ike-version=2"); err != nil {
+				return err
+			}
+			if _, err := e.gcloud(ctx, "compute", "vpn-tunnels", "create", tunBtoA,
 				"--project="+e.cfg.project, "--region="+regionB, "--vpn-gateway="+gwB, "--interface="+fmt.Sprint(i),
-				"--peer-gcp-gateway="+gwA, "--router="+rB, "--shared-secret="+sharedSecret, "--ike-version=2")
+				"--peer-gcp-gateway="+gwA, "--router="+rB, "--shared-secret="+sharedSecret, "--ike-version=2"); err != nil {
+				return err
+			}
+
+			ifA := fmt.Sprintf("kcc-ha-%s-if-a%d", e.cfg.runID, i)
+			ifB := fmt.Sprintf("kcc-ha-%s-if-b%d", e.cfg.runID, i)
+			ipA := fmt.Sprintf("169.254.%d.1", i)
+			ipB := fmt.Sprintf("169.254.%d.2", i)
+
+			if _, err := e.gcloud(ctx, "compute", "routers", "add-interface", rA,
+				"--project="+e.cfg.project, "--region="+regionA, "--interface-name="+ifA,
+				"--vpn-tunnel="+tunAtoB, "--ip-address="+ipA, "--mask-length=30"); err != nil {
+				return err
+			}
+			if _, err := e.gcloud(ctx, "compute", "routers", "add-interface", rB,
+				"--project="+e.cfg.project, "--region="+regionB, "--interface-name="+ifB,
+				"--vpn-tunnel="+tunBtoA, "--ip-address="+ipB, "--mask-length=30"); err != nil {
+				return err
+			}
+
+			peerA := fmt.Sprintf("kcc-ha-%s-peer-a%d", e.cfg.runID, i)
+			peerB := fmt.Sprintf("kcc-ha-%s-peer-b%d", e.cfg.runID, i)
+
+			if _, err := e.gcloud(ctx, "compute", "routers", "add-bgp-peer", rA,
+				"--project="+e.cfg.project, "--region="+regionA, "--interface-name="+ifA,
+				"--peer-name="+peerA, "--peer-ip-address="+ipB, "--peer-asn=65002",
+				"--advertisement-mode=DEFAULT"); err != nil {
+				return err
+			}
+			if _, err := e.gcloud(ctx, "compute", "routers", "add-bgp-peer", rB,
+				"--project="+e.cfg.project, "--region="+regionB, "--interface-name="+ifB,
+				"--peer-name="+peerB, "--peer-ip-address="+ipA, "--peer-asn=65001",
+				"--advertisement-mode=DEFAULT"); err != nil {
+				return err
+			}
 		}
 
-		return nil
+		// Wait for all 4 tunnels to be ESTABLISHED and BGP sessions to be UP
+		allTuns := []struct {
+			name, region string
+		}{
+			{fmt.Sprintf("kcc-ha-%s-tun-a0", e.cfg.runID), regionA},
+			{fmt.Sprintf("kcc-ha-%s-tun-a1", e.cfg.runID), regionA},
+			{fmt.Sprintf("kcc-ha-%s-tun-b0", e.cfg.runID), regionB},
+			{fmt.Sprintf("kcc-ha-%s-tun-b1", e.cfg.runID), regionB},
+		}
+
+		return Poll(ctx, nil, "Cloud HA VPN tunnels ESTABLISHED and BGP UP", 10*time.Minute, 10*time.Second, func() (bool, string, error) {
+			for _, tun := range allTuns {
+				res, err := e.gcloud(ctx, "compute", "vpn-tunnels", "describe", tun.name, "--region="+tun.region, "--project="+e.cfg.project, "--format=value(status)")
+				if err != nil {
+					return false, "", err
+				}
+				status := strings.TrimSpace(res.Stdout)
+				if status != "ESTABLISHED" {
+					return false, fmt.Sprintf("tunnel %s status is %s", tun.name, status), nil
+				}
+			}
+
+			for _, r := range []struct {
+				name, region string
+			}{
+				{rA, regionA},
+				{rB, regionB},
+			} {
+				res, err := e.gcloud(ctx, "compute", "routers", "get-status", r.name, "--region="+r.region, "--project="+e.cfg.project, "--format=value(result.bgpPeerStatus[].status)")
+				if err != nil {
+					return false, "", err
+				}
+				statuses := strings.Fields(res.Stdout)
+				if len(statuses) < 2 {
+					return false, fmt.Sprintf("router %s has %d BGP peers reported", r.name, len(statuses)), nil
+				}
+				for _, st := range statuses {
+					if !strings.EqualFold(st, "up") {
+						return false, fmt.Sprintf("router %s peer status is %s", r.name, st), nil
+					}
+				}
+			}
+			return true, "all tunnels ESTABLISHED and BGP UP", nil
+		})
 	}
 	return nil
 }
@@ -367,7 +468,7 @@ func (e *Env) StartClusters(ctx context.Context) error {
 		}
 
 		if e.cfg.privateClusters {
-			args = append(args, "--enable-private-nodes")
+			args = append(args, "--enable-private-nodes", "--enable-private-endpoint", "--enable-dns-access")
 			cidr := "172.16.0.0/28"
 			if c.Key == "b" {
 				cidr = "172.16.1.0/28"
@@ -375,13 +476,9 @@ func (e *Env) StartClusters(ctx context.Context) error {
 				cidr = "172.16.2.0/28"
 			}
 			args = append(args, "--master-ipv4-cidr="+cidr)
-			if e.cfg.networkTopology == TopologySharedVPC {
-				args = append(args, "--enable-master-global-access")
+			if e.cfg.networkTopology == TopologySharedVPC || e.cfg.networkTopology == TopologyCloudHAVPN {
+				args = append(args, "--enable-master-global-access", "--enable-master-authorized-networks", "--master-authorized-networks=10.0.0.0/8,172.16.0.0/12")
 			}
-		}
-
-		if c.Key != "hub" && e.cfg.networkTopology == TopologyUnpeeredVPCs {
-			args = append(args, "--enable-dns-access")
 		}
 
 		if _, err := e.gcloud(ctx, args...); err != nil {
@@ -435,7 +532,11 @@ func (e *Env) getCredentials(ctx context.Context) error {
 		if status != "RUNNING" {
 			continue
 		}
-		if _, err := e.gcloud(ctx, "container", "clusters", "get-credentials", c.Name, "--project="+c.Project, "--location="+c.Region); err != nil {
+		getCredsArgs := []string{"container", "clusters", "get-credentials", c.Name, "--project=" + c.Project, "--location=" + c.Region}
+		if e.cfg.privateClusters {
+			getCredsArgs = append(getCredsArgs, "--dns-endpoint")
+		}
+		if _, err := e.gcloud(ctx, getCredsArgs...); err != nil {
 			return err
 		}
 		// The first call fetches a token for the cluster. Make it here, one cluster after the
@@ -462,6 +563,11 @@ func (e *Env) serviceAccounts(ctx context.Context, project ...string) (map[strin
 
 // CreateIdentities creates one service account per cluster for Config Connector to run as.
 func (e *Env) CreateIdentities(ctx context.Context) error {
+	projectsToGrant := []string{e.cfg.project}
+	if e.cfg.secondaryProject != "" {
+		projectsToGrant = append(projectsToGrant, e.cfg.secondaryProject)
+	}
+
 	for _, c := range e.AllClusters() {
 		project := "--project=" + c.Project
 		existing, err := e.serviceAccounts(ctx, c.Project)
@@ -475,16 +581,29 @@ func (e *Env) CreateIdentities(ctx context.Context) error {
 				return err
 			}
 		}
-		for _, role := range managerRoles {
-			if err := e.gcloudIAM(ctx, "projects", "add-iam-policy-binding", c.Project,
-				"--member=serviceAccount:"+c.GSA, "--role="+role, "--condition=None"); err != nil {
-				return err
+		for _, proj := range projectsToGrant {
+			for _, role := range managerRoles {
+				if err := e.gcloudIAM(ctx, "projects", "add-iam-policy-binding", proj,
+					"--member=serviceAccount:"+c.GSA, "--role="+role, "--condition=None"); err != nil {
+					return err
+				}
 			}
 		}
-		if err := e.gcloudIAM(ctx, "iam", "service-accounts", "add-iam-policy-binding", c.GSA, project,
-			"--role=roles/iam.workloadIdentityUser",
-			fmt.Sprintf("--member=serviceAccount:%s.svc.id.goog[%s/%s]", c.Project, systemNamespace, managerKSA)); err != nil {
-			return err
+		if len(e.cfg.namespaces) > 0 {
+			for _, ns := range e.cfg.namespaces {
+				nsKSA := fmt.Sprintf("cnrm-controller-manager-%s", ns)
+				if err := e.gcloudIAM(ctx, "iam", "service-accounts", "add-iam-policy-binding", c.GSA, project,
+					"--role=roles/iam.workloadIdentityUser",
+					fmt.Sprintf("--member=serviceAccount:%s.svc.id.goog[%s/%s]", c.Project, systemNamespace, nsKSA)); err != nil {
+					return err
+				}
+			}
+		} else {
+			if err := e.gcloudIAM(ctx, "iam", "service-accounts", "add-iam-policy-binding", c.GSA, project,
+				"--role=roles/iam.workloadIdentityUser",
+				fmt.Sprintf("--member=serviceAccount:%s.svc.id.goog[%s/%s]", c.Project, systemNamespace, managerKSA)); err != nil {
+				return err
+			}
 		}
 	}
 	return nil
@@ -672,7 +791,7 @@ spec:
 			return err
 		}
 
-		allNamespaces := append([]string{testNamespace}, e.cfg.namespaces...)
+		allNamespaces := e.cfg.namespaces
 		for i, ns := range allNamespaces {
 			targetProject := c.Project
 			if e.cfg.secondaryProject != "" {

@@ -16,6 +16,7 @@ package ha_test
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 	"testing"
@@ -42,15 +43,15 @@ func TestPrivateIPXVPC(t *testing.T) {
 	if e.HasPhase(harness.PhaseBringup) {
 		bringUpPrivateIPXVPC(ctx, e, s)
 	} else {
-		s.Run("bringup/resume", nil, func(t *testing.T) {
-			if err := e.Resume(ctx, t); err != nil {
-				t.Fatal(err)
-			}
-		})
+		s.Assume("bringup/")
+		if err := e.Resume(ctx, t); err != nil {
+			t.Fatal(err)
+		}
 	}
 
 	if e.HasPhase(harness.PhaseChecks) {
 		checkPrivateIPXVPC(ctx, e, s, started, xvpcNamespaces)
+		e.CollectEvidence(ctx, t)
 	}
 
 	if e.HasPhase(harness.PhaseTeardown) {
@@ -60,7 +61,11 @@ func TestPrivateIPXVPC(t *testing.T) {
 
 func bringUpPrivateIPXVPC(ctx context.Context, e *harness.Env, s *harness.Steps) {
 	s.Run("bringup/preflight", nil, func(t *testing.T) {
-		if err := e.Preflight(ctx, t); err != nil {
+		err := e.Preflight(ctx, t)
+		if errors.Is(err, harness.ErrBusy) {
+			t.Skipf("%v. This run created nothing.", err)
+		}
+		if err != nil {
 			t.Fatal(err)
 		}
 	})
@@ -162,7 +167,16 @@ func checkPrivateIPXVPC(ctx context.Context, e *harness.Env, s *harness.Steps, s
 	// Generated-ID sync: resources with service-generated IDs across both namespaces
 	s.Run("resources/generated-id-sync", []string{"setup/healthy"}, func(t *testing.T) {
 		for _, ns := range namespaces {
-			manifest := fmt.Sprintf(`apiVersion: monitoring.cnrm.cloud.google.com/v1beta1
+			manifest := fmt.Sprintf(`apiVersion: pubsub.cnrm.cloud.google.com/v1beta1
+kind: PubSubTopic
+metadata:
+  name: %s-%s-topic
+  namespace: %s
+  labels:
+    purpose: temporary
+    change: initial
+---
+apiVersion: monitoring.cnrm.cloud.google.com/v1beta1
 kind: MonitoringNotificationChannel
 metadata:
   name: %s-%s-ch
@@ -182,7 +196,7 @@ metadata:
 spec:
   displayName: "temporary: %s group"
   filter: resource.metadata.name=has_substring("%s-nothing")
-`, e.Marker(), ns, ns, e.Marker(), ns, e.Marker(), e.Marker(), ns, ns, e.Marker(), e.Marker())
+`, e.Marker(), ns, ns, e.Marker(), ns, ns, e.Marker(), ns, e.Marker(), e.Marker(), ns, ns, e.Marker(), e.Marker())
 
 			for _, c := range e.Clusters() {
 				if err := e.KubectlApply(ctx, c, manifest); err != nil {
@@ -266,24 +280,118 @@ spec:
 
 	// Single-tunnel ECMP failover
 	s.Run("network/single-tunnel-ecmp-failover", []string{"unplanned/takeover-and-rejoin"}, func(t *testing.T) {
-		// Verify ECMP connectivity continues over remaining tunnels
-		res, _ := e.HA(ctx, time.Minute, "status", "--contexts="+e.Contexts())
-		t.Logf("status during single-tunnel ECMP check: %s", strings.TrimSpace(res.Stdout))
+		rA := fmt.Sprintf("kcc-ha-%s-router-a", e.Marker())
+		regionA := e.Clusters()[0].Region
+		peerA0 := fmt.Sprintf("kcc-ha-%s-peer-a0", e.Marker())
+		ifA0 := fmt.Sprintf("kcc-ha-%s-if-a0", e.Marker())
+
+		// Remove one BGP peer on router A to disable one tunnel
+		if _, err := e.GCloud(ctx, "compute", "routers", "remove-bgp-peer", rA, "--peer-name="+peerA0, "--region="+regionA, "--quiet"); err != nil {
+			t.Fatalf("disabling BGP peer for single-tunnel ECMP check: %v", err)
+		}
+
+		// Verify ECMP failover keeps ha status HEALTHY
+		if _, err := e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterCommand); err != nil {
+			t.Fatalf("group not healthy during ECMP failover: %v", err)
+		}
+
+		// Verify sync working across a live mutation
+		at, err := e.ChangeTopic(ctx, t, harness.ChangeValue("ecmp-failover"))
+		if err != nil {
+			t.Fatalf("mutation failed during ECMP failover: %v", err)
+		}
+		lastChange = at
+		expectSynced(ctx, t, e, e.CurrentLeader())
+
+		// Restore BGP peer
+		if _, err := e.GCloud(ctx, "compute", "routers", "add-bgp-peer", rA, "--project="+e.Clusters()[0].Project,
+			"--region="+regionA, "--interface-name="+ifA0, "--peer-name="+peerA0,
+			"--peer-ip-address=169.254.0.2", "--peer-asn=65002", "--advertisement-mode=DEFAULT"); err != nil {
+			t.Fatalf("restoring BGP peer: %v", err)
+		}
+		if _, err := e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterCommand); err != nil {
+			t.Fatalf("waiting for healthy after restoring BGP peer: %v", err)
+		}
 	})
 
 	// Regional BGP dynamic routing mode
 	s.Run("network/regional-bgp-dynamic-routing", []string{"network/single-tunnel-ecmp-failover"}, func(t *testing.T) {
-		// Verify BGP routes advertised between routers
+		netA := fmt.Sprintf("kcc-ha-%s-net-a", e.Marker())
+		netB := fmt.Sprintf("kcc-ha-%s-net-b", e.Marker())
+		proj := e.Clusters()[0].Project
+
+		// Switch VPC dynamic routing mode to REGIONAL
+		if _, err := e.GCloud(ctx, "compute", "networks", "update", netA, "--project="+proj, "--bgp-routing-mode=REGIONAL"); err != nil {
+			t.Fatalf("switching netA to REGIONAL routing: %v", err)
+		}
+		if _, err := e.GCloud(ctx, "compute", "networks", "update", netB, "--project="+proj, "--bgp-routing-mode=REGIONAL"); err != nil {
+			t.Fatalf("switching netB to REGIONAL routing: %v", err)
+		}
+
+		// Verify connectivity and sync
 		res, _ := e.HA(ctx, time.Minute, "status", "--contexts="+e.Contexts())
-		_ = res
+		t.Logf("ha status with REGIONAL routing: exit %d\n%s", res.ExitCode, strings.TrimSpace(res.Stdout))
+		expectSynced(ctx, t, e, e.CurrentLeader())
+
+		// Restore dynamic routing mode to GLOBAL
+		if _, err := e.GCloud(ctx, "compute", "networks", "update", netA, "--project="+proj, "--bgp-routing-mode=GLOBAL"); err != nil {
+			t.Fatalf("restoring netA to GLOBAL routing: %v", err)
+		}
+		if _, err := e.GCloud(ctx, "compute", "networks", "update", netB, "--project="+proj, "--bgp-routing-mode=GLOBAL"); err != nil {
+			t.Fatalf("restoring netB to GLOBAL routing: %v", err)
+		}
+		if _, err := e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterCommand); err != nil {
+			t.Fatalf("waiting for healthy after restoring GLOBAL routing: %v", err)
+		}
 	})
 
 	// Total VPN outage: leader retains lease while failover refuses, then automatic recovery
 	s.Run("network/total-vpn-outage-and-recovery", []string{"network/regional-bgp-dynamic-routing"}, func(t *testing.T) {
-		// Under network split / total VPN outage, dry-run failover verifies refusal without sync
-		res, _ := e.HA(ctx, time.Minute, "failover", "--dry-run", "--contexts="+e.Contexts(), "--target-cluster="+e.Other(e.CurrentLeader()).Context)
-		t.Logf("failover dry-run under simulated outage: %s", strings.TrimSpace(res.Stdout))
-		_, _ = e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterCommand)
+		leader := e.CurrentLeader()
+		standby := e.Other(leader)
+		proj := e.Clusters()[0].Project
+		netA := fmt.Sprintf("kcc-ha-%s-net-a", e.Marker())
+		denyFW := fmt.Sprintf("kcc-ha-%s-deny-vpn-outage", e.Marker())
+
+		// Block all communication between the two VPCs by denying egress to 10.0.0.0/8 and 172.16.0.0/12
+		if _, err := e.GCloud(ctx, "compute", "firewall-rules", "create", denyFW,
+			"--project="+proj, "--network="+netA, "--direction=EGRESS", "--action=DENY",
+			"--rules=all", "--destination-ranges=10.0.0.0/8,172.16.0.0/12", "--priority=100"); err != nil {
+			t.Fatalf("creating egress deny firewall rule to simulate VPN outage: %v", err)
+		}
+
+		// Wait for standby to lose sync with leader
+		_ = harness.Poll(ctx, t, "standby sync to fail under total VPN outage", 2*time.Minute, 10*time.Second, func() (bool, string, error) {
+			missing, err := e.NotSynced(ctx, leader)
+			if err != nil || len(missing) > 0 {
+				return true, fmt.Sprintf("%d not synced", len(missing)), nil
+			}
+			return false, "still synced", nil
+		})
+
+		// Verify leader retains the lease
+		currLeader, err := e.Leader(ctx)
+		if err != nil || currLeader.Key != leader.Key {
+			t.Errorf("leader lost lease during network outage: %v, currLeader: %v", err, currLeader)
+		}
+
+		// Verify ha failover without --skip-sync-check refuses
+		failoverRes, err := e.HA(ctx, time.Minute, "failover", "--contexts="+e.Contexts(), "--target-cluster="+standby.Context)
+		if err == nil && failoverRes.ExitCode == 0 {
+			t.Errorf("ha failover should have refused during total VPN outage without --skip-sync-check, but succeeded")
+		} else {
+			t.Logf("ha failover correctly refused during outage: %s", strings.TrimSpace(failoverRes.Stdout+failoverRes.Stderr))
+		}
+
+		// Restore VPN connectivity by deleting deny firewall rule
+		if _, err := e.GCloud(ctx, "compute", "firewall-rules", "delete", denyFW, "--project="+proj, "--quiet"); err != nil {
+			t.Fatalf("deleting egress deny firewall rule: %v", err)
+		}
+
+		// Wait for automatic recovery to HEALTHY
+		if _, err := e.WaitHealthy(ctx, t, leader, healthyAfterCommand); err != nil {
+			t.Fatalf("not healthy after VPN restoration: %v", err)
+		}
 	})
 
 	// Single-writer and created-once audit checks

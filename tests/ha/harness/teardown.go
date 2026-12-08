@@ -70,7 +70,11 @@ func (e *Env) DeleteResources(ctx context.Context, t *testing.T) error {
 		if status, err := e.clusterStatus(ctx, c); err != nil || status != "RUNNING" {
 			continue
 		}
-		if _, err := e.kubectl(ctx, c, "get", "namespace", testNamespace, "--request-timeout=20s"); err != nil {
+		nsToCheck := testNamespace
+		if len(e.cfg.namespaces) > 0 {
+			nsToCheck = e.cfg.namespaces[0]
+		}
+		if _, err := e.kubectl(ctx, c, "get", "namespace", nsToCheck, "--request-timeout=20s"); err != nil {
 			continue
 		}
 		reachable = append(reachable, c)
@@ -124,17 +128,25 @@ func (e *Env) deleteResourcesDirectly(ctx context.Context) error {
 		res, err := e.gcloud(ctx, "pubsub", "topics", "list", project, "--format=value(name)")
 		errs = append(errs, err)
 		for _, name := range nonEmptyLines(res.Stdout) {
-			if !strings.HasSuffix(name, "/topics/"+e.topicName()) {
-				continue
+			topicName := name
+			if idx := strings.LastIndex(name, "/topics/"); idx != -1 {
+				topicName = name[idx+len("/topics/"):]
 			}
-			_, err := e.gcloud(ctx, "pubsub", "topics", "delete", e.topicName(), project, "--quiet")
-			errs = append(errs, err)
+			if strings.Contains(topicName, e.marker()) {
+				_, err := e.gcloud(ctx, "pubsub", "topics", "delete", topicName, project, "--quiet")
+				errs = append(errs, err)
+			}
 		}
 
-		if exists, err := e.bucketExists(ctx, e.dataBucket()); err != nil {
-			errs = append(errs, err)
-		} else if exists {
-			errs = append(errs, e.deleteBucket(ctx, e.dataBucket()))
+		res, err = e.gcloud(ctx, "storage", "buckets", "list", project, "--format=value(name)")
+		errs = append(errs, err)
+		for _, name := range nonEmptyLines(res.Stdout) {
+			if name == e.LeaseBucket() || name == e.lockBucket() {
+				continue
+			}
+			if strings.HasPrefix(name, e.marker()) {
+				errs = append(errs, e.deleteBucket(ctx, name))
+			}
 		}
 
 		for _, m := range monitoredKinds {
@@ -256,34 +268,56 @@ func (e *Env) deleteNetworking(ctx context.Context, project string) error {
 	// 4. Retry loop to delete subnets before firewalls and VPCs cleanly
 	retryLimit := 5
 	for attempt := 1; attempt <= retryLimit; attempt++ {
-		// Subnets first
-		if res, err := e.gcloud(ctx, "compute", "networks", "subnets", "list", "--project="+project, "--format=value(name,region.basename())"); err == nil {
-			for _, line := range nonEmptyLines(res.Stdout) {
-				fields := strings.Fields(line)
-				if len(fields) >= 2 && strings.Contains(fields[0], e.marker()) {
-					_, _ = e.gcloud(ctx, "compute", "networks", "subnets", "delete", fields[0], "--region="+fields[1], "--project="+project, "--quiet")
+		// Discover run VPC networks in this project
+		runVPCs := map[string]bool{}
+		if res, err := e.gcloud(ctx, "compute", "networks", "list", "--project="+project, "--format=value(name)"); err == nil {
+			for _, name := range nonEmptyLines(res.Stdout) {
+				if strings.Contains(name, e.marker()) {
+					runVPCs[name] = true
 				}
 			}
 		}
 
-		// Firewall rules next
-		if res, err := e.gcloud(ctx, "compute", "firewall-rules", "list", "--project="+project, "--format=value(name)"); err == nil {
-			for _, name := range nonEmptyLines(res.Stdout) {
-				if strings.Contains(name, e.marker()) {
-					_, _ = e.gcloud(ctx, "compute", "firewall-rules", "delete", name, "--project="+project, "--quiet")
+		// Subnets first
+		if res, err := e.gcloud(ctx, "compute", "networks", "subnets", "list", "--project="+project, "--format=value(name,region.basename(),network.basename())"); err == nil {
+			for _, line := range nonEmptyLines(res.Stdout) {
+				fields := strings.Fields(line)
+				if len(fields) >= 2 {
+					name := fields[0]
+					region := fields[1]
+					net := ""
+					if len(fields) >= 3 {
+						net = fields[2]
+					}
+					if strings.Contains(name, e.marker()) || runVPCs[net] {
+						_, _ = e.gcloud(ctx, "compute", "networks", "subnets", "delete", name, "--region="+region, "--project="+project, "--quiet")
+					}
+				}
+			}
+		}
+
+		// Firewall rules next: delete every rule whose network matches the run's VPC or whose name matches the marker
+		if res, err := e.gcloud(ctx, "compute", "firewall-rules", "list", "--project="+project, "--format=value(name,network.basename())"); err == nil {
+			for _, line := range nonEmptyLines(res.Stdout) {
+				fields := strings.Fields(line)
+				if len(fields) >= 1 {
+					name := fields[0]
+					net := ""
+					if len(fields) >= 2 {
+						net = fields[1]
+					}
+					if strings.Contains(name, e.marker()) || runVPCs[net] {
+						_, _ = e.gcloud(ctx, "compute", "firewall-rules", "delete", name, "--project="+project, "--quiet")
+					}
 				}
 			}
 		}
 
 		// VPC networks last
 		var remainingVPCs []string
-		if res, err := e.gcloud(ctx, "compute", "networks", "list", "--project="+project, "--format=value(name)"); err == nil {
-			for _, name := range nonEmptyLines(res.Stdout) {
-				if strings.Contains(name, e.marker()) {
-					if _, err := e.gcloud(ctx, "compute", "networks", "delete", name, "--project="+project, "--quiet"); err != nil {
-						remainingVPCs = append(remainingVPCs, name)
-					}
-				}
+		for name := range runVPCs {
+			if _, err := e.gcloud(ctx, "compute", "networks", "delete", name, "--project="+project, "--quiet"); err != nil {
+				remainingVPCs = append(remainingVPCs, name)
 			}
 		}
 
@@ -291,7 +325,7 @@ func (e *Env) deleteNetworking(ctx context.Context, project string) error {
 			break
 		}
 		if attempt < retryLimit {
-			time.Sleep(5 * time.Second)
+			time.Sleep(3 * time.Second)
 		} else {
 			errs = append(errs, fmt.Errorf("project %s: failed to delete VPC networks: %s", project, strings.Join(remainingVPCs, ", ")))
 		}

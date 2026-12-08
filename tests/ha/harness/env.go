@@ -234,6 +234,14 @@ func (e *Env) Image(name string) string {
 func (e *Env) Contexts() string { return e.clusters[0].Context + "," + e.clusters[1].Context }
 func (e *Env) labels() string   { return "purpose=" + purposeLabel + ",run=" + e.cfg.runID }
 
+// CLI returns the path to the config-connector CLI under test.
+func (e *Env) CLI() string { return e.cfg.cli }
+
+// GCloud runs a gcloud command.
+func (e *Env) GCloud(ctx context.Context, args ...string) (Result, error) {
+	return e.gcloud(ctx, args...)
+}
+
 // Other returns the cluster that c is not.
 func (e *Env) Other(c *Cluster) *Cluster {
 	if c == e.clusters[0] {

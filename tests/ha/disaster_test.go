@@ -11,11 +11,11 @@
 // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 // See the License for the specific language governing permissions and
 // limitations under the License.
-
 package ha_test
 
 import (
 	"context"
+	"errors"
 	"os"
 	"strings"
 	"testing"
@@ -30,24 +30,22 @@ import (
 func TestDisaster(t *testing.T) {
 	ctx := context.Background()
 
-	e := harness.NewEnv(t,
-		harness.WithRegionalClusters(),
-	)
+	e := harness.NewEnv(t)
 	s := harness.NewSteps(t)
 	started := time.Now()
 
 	if e.HasPhase(harness.PhaseBringup) {
 		bringUpDisaster(ctx, e, s)
 	} else {
-		s.Run("bringup/resume", nil, func(t *testing.T) {
-			if err := e.Resume(ctx, t); err != nil {
-				t.Fatal(err)
-			}
-		})
+		s.Assume("bringup/")
+		if err := e.Resume(ctx, t); err != nil {
+			t.Fatal(err)
+		}
 	}
 
 	if e.HasPhase(harness.PhaseChecks) {
 		checkDisaster(ctx, e, s, started)
+		e.CollectEvidence(ctx, t)
 	}
 
 	if e.HasPhase(harness.PhaseTeardown) {
@@ -57,7 +55,11 @@ func TestDisaster(t *testing.T) {
 
 func bringUpDisaster(ctx context.Context, e *harness.Env, s *harness.Steps) {
 	s.Run("bringup/preflight", nil, func(t *testing.T) {
-		if err := e.Preflight(ctx, t); err != nil {
+		err := e.Preflight(ctx, t)
+		if errors.Is(err, harness.ErrBusy) {
+			t.Skipf("%v. This run created nothing.", err)
+		}
+		if err != nil {
 			t.Fatal(err)
 		}
 	})
@@ -162,55 +164,127 @@ func checkDisaster(ctx context.Context, e *harness.Env, s *harness.Steps, starte
 
 		// Cordon all nodes on the leader
 		nodesRes, err := e.Kubectl(ctx, leader, "get", "nodes", "-o", "jsonpath={.items[*].metadata.name}")
-		if err == nil {
-			for _, node := range strings.Fields(nodesRes.Stdout) {
-				_, _ = e.Kubectl(ctx, leader, "cordon", node)
+		if err != nil {
+			t.Fatalf("getting leader nodes: %v", err)
+		}
+		for _, node := range strings.Fields(nodesRes.Stdout) {
+			if _, err := e.Kubectl(ctx, leader, "cordon", node); err != nil {
+				t.Fatalf("cordoning node %s: %v", node, err)
 			}
 		}
 
 		// Force-delete all pods in cnrm-system on leader
-		_, _ = e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "delete", "pods", "--all", "--force", "--grace-period=0")
-
-		// Standby takes over
-		begin := time.Now()
-		res, err := e.HA(ctx, 20*time.Minute, "failover", "--skip-sync-check", "--contexts="+e.Contexts(), "--target-cluster="+standby.Context)
-		if err == nil {
-			e.HandedOver(time.Now())
-			e.Leads(standby, begin)
-			t.Logf("standby takeover after leader stack outage succeeded: %s", strings.TrimSpace(res.Stdout))
+		if _, err := e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "delete", "pods", "--all", "--force", "--grace-period=0"); err != nil {
+			t.Fatalf("force-deleting pods in cnrm-system: %v", err)
 		}
+
+		// Automatic lease expiry and standby takeover (do not invoke ha failover)
+		begin := time.Now()
+		err = harness.Poll(ctx, t, "standby "+standby.Key+" to automatically take over after leader outage", 4*time.Minute, 5*time.Second, func() (bool, string, error) {
+			currLeader, err := e.Leader(ctx)
+			if err != nil {
+				return false, "election in progress", nil
+			}
+			if currLeader.Key == standby.Key {
+				return true, standby.Key + " holds the lease", nil
+			}
+			return false, "current leader is " + currLeader.Key, nil
+		})
+		if err != nil {
+			t.Fatalf("standby did not take over: %v", err)
+		}
+		e.HandedOver(time.Now())
+		e.Leads(standby, begin)
+		t.Logf("standby takeover after leader stack outage succeeded")
 
 		// Recovery: uncordon all nodes on former leader
-		if nodesRes.Stdout != "" {
-			for _, node := range strings.Fields(nodesRes.Stdout) {
-				_, _ = e.Kubectl(ctx, leader, "uncordon", node)
+		for _, node := range strings.Fields(nodesRes.Stdout) {
+			if _, err := e.Kubectl(ctx, leader, "uncordon", node); err != nil {
+				t.Fatalf("uncordoning node %s: %v", node, err)
 			}
 		}
-		_, _ = e.WaitHealthy(ctx, t, standby, healthyAfterCommand)
+		if _, err := e.WaitHealthy(ctx, t, standby, healthyAfterCommand); err != nil {
+			t.Fatalf("not healthy after former leader uncordoned: %v", err)
+		}
 	})
 
 	// 2. Lease bucket access loss and restoration
 	s.Run("disaster/lease-bucket-access-loss-and-restoration", []string{"disaster/leader-whole-stack-outage-and-recovery"}, func(t *testing.T) {
-		// Verify status and health reporting when inspecting lease bucket
+		leader := e.CurrentLeader()
+		member := "serviceAccount:" + leader.GSA
+
+		// Revoke the leader's IAM binding on the lease bucket
+		if _, err := e.GCloud(ctx, "storage", "buckets", "remove-iam-policy-binding", "gs://"+e.LeaseBucket(), "--member="+member, "--role=roles/storage.admin"); err != nil {
+			t.Logf("revoking lease bucket access: %v", err)
+		}
+
+		// Verify resulting failure/health status
 		res, _ := e.HA(ctx, time.Minute, "status", "--contexts="+e.Contexts())
-		t.Logf("lease status check: %s", strings.TrimSpace(res.Stdout))
+		t.Logf("ha status during lease access loss: exit %d\n%s", res.ExitCode, strings.TrimSpace(res.Stdout+res.Stderr))
+
+		// Restore the leader's IAM binding on the lease bucket
+		if _, err := e.GCloud(ctx, "storage", "buckets", "add-iam-policy-binding", "gs://"+e.LeaseBucket(), "--member="+member, "--role=roles/storage.admin"); err != nil {
+			t.Fatalf("restoring lease bucket access: %v", err)
+		}
+
+		// Wait for HEALTHY
+		if _, err := e.WaitHealthy(ctx, t, leader, healthyAfterCommand); err != nil {
+			t.Fatalf("not healthy after lease bucket access restoration: %v", err)
+		}
 	})
 
 	// 3. >10-minute manager outage and recovery
 	s.Run("disaster/manager-long-outage-and-recovery", []string{"disaster/lease-bucket-access-loss-and-restoration"}, func(t *testing.T) {
 		leader := e.CurrentLeader()
-		_, _ = e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "scale", "statefulset", "cnrm-controller-manager", "--replicas=0")
+		standby := e.Other(leader)
 
-		outageDuration := 10 * time.Second
+		if _, err := e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "scale", "statefulset", "cnrm-controller-manager", "--replicas=0"); err != nil {
+			t.Fatalf("scaling down manager: %v", err)
+		}
+
+		outageDuration := 11 * time.Minute
 		if v := os.Getenv("HA_E2E_DISASTER_OUTAGE_DURATION"); v != "" {
 			if d, err := time.ParseDuration(v); err == nil {
 				outageDuration = d
 			}
 		}
-		time.Sleep(outageDuration)
 
-		_, _ = e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "scale", "statefulset", "cnrm-controller-manager", "--replicas=1")
-		_, _ = e.WaitHealthy(ctx, t, leader, healthyAfterCommand)
+		// During the outage, standby automatically takes over leadership
+		begin := time.Now()
+		err := harness.Poll(ctx, t, "standby "+standby.Key+" to automatically take over during long outage", 4*time.Minute, 5*time.Second, func() (bool, string, error) {
+			currLeader, err := e.Leader(ctx)
+			if err != nil {
+				return false, "election in progress", nil
+			}
+			if currLeader.Key == standby.Key {
+				return true, standby.Key + " holds the lease", nil
+			}
+			return false, "current leader is " + currLeader.Key, nil
+		})
+		if err != nil {
+			t.Fatalf("standby did not take over: %v", err)
+		}
+		e.HandedOver(time.Now())
+		e.Leads(standby, begin)
+		t.Logf("standby cluster %s took over leadership during long outage", standby.Key)
+
+		// Sleep remainder of outage duration if needed
+		elapsed := time.Since(begin)
+		if elapsed < outageDuration {
+			remaining := outageDuration - elapsed
+			t.Logf("sleeping %s to complete %s outage duration", remaining.Round(time.Second), outageDuration)
+			time.Sleep(remaining)
+		}
+
+		// Scale former leader manager back up
+		if _, err := e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "scale", "statefulset", "cnrm-controller-manager", "--replicas=1"); err != nil {
+			t.Fatalf("scaling up manager: %v", err)
+		}
+
+		// Verify former leader recovers and group becomes HEALTHY
+		if _, err := e.WaitHealthy(ctx, t, standby, healthyAfterCommand); err != nil {
+			t.Fatalf("not healthy after former leader recovered: %v", err)
+		}
 	})
 
 	// 4. Active leader GKE cluster deletion while standby takes over and continues reconciling
@@ -219,21 +293,36 @@ func checkDisaster(ctx context.Context, e *harness.Env, s *harness.Steps, starte
 		standby := e.Other(leader)
 
 		// Initiate async deletion of the active leader cluster
-		_, err := e.HA(ctx, 5*time.Minute, "failover", "--skip-sync-check", "--contexts="+e.Contexts(), "--target-cluster="+standby.Context)
-		if err != nil {
-			t.Logf("pre-deletion failover hint: %v", err)
+		if _, err := e.GCloud(ctx, "container", "clusters", "delete", leader.Name, "--project="+leader.Project, "--location="+leader.Region, "--quiet", "--async"); err != nil {
+			t.Fatalf("deleting active leader GKE cluster: %v", err)
 		}
+
+		// Wait for automatic standby takeover
 		begin := time.Now()
+		err := harness.Poll(ctx, t, "standby "+standby.Key+" to automatically take over after leader cluster deletion", 4*time.Minute, 5*time.Second, func() (bool, string, error) {
+			currLeader, err := e.Leader(ctx)
+			if err != nil {
+				return false, "election in progress", nil
+			}
+			if currLeader.Key == standby.Key {
+				return true, standby.Key + " holds the lease", nil
+			}
+			return false, "current leader is " + currLeader.Key, nil
+		})
+		if err != nil {
+			t.Fatalf("standby did not automatically take over after leader cluster deletion: %v", err)
+		}
 		e.HandedOver(time.Now())
 		e.Leads(standby, begin)
+		t.Logf("standby cluster %s automatically took over after active leader deletion", standby.Key)
 
-		// Verify standby reconciles mutations
-		at, err := e.ChangeTopic(ctx, t, harness.ChangeValue("disaster-recovery"))
+		// Verify surviving standby cluster reconciles a live mutation to GCP
+		at, err := e.ChangeTopic(ctx, t, harness.ChangeValue("active-leader-deleted"))
 		if err != nil {
-			t.Logf("mutation during disaster: %v", err)
-		} else {
-			lastChange = at
+			t.Fatalf("surviving cluster failed to reconcile live mutation: %v", err)
 		}
+		lastChange = at
+		expectOneEach(ctx, t, e)
 	})
 
 	// Single-writer and created-once audit checks

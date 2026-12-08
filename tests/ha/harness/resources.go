@@ -60,6 +60,15 @@ func (e *Env) dataBucket() string { return e.marker() + "-data-" + e.cfg.project
 // when the checks run again on an environment that has the resources already, and the
 // audit-log check has a write of every leader to look at.
 func (e *Env) ResourceManifest() string {
+	if len(e.cfg.namespaces) > 0 {
+		var manifests []string
+		for i, ns := range e.cfg.namespaces {
+			proj := e.Projects()[i%len(e.Projects())]
+			manifests = append(manifests, e.NamespacedResourceManifest(ns, proj))
+		}
+		return strings.Join(manifests, "\n---\n")
+	}
+
 	replacer := strings.NewReplacer(
 		"${MARK}", e.marker(),
 		"${TOPIC}", e.topicName(),
@@ -100,9 +109,16 @@ metadata:
   name: ${MARK}-channel
   namespace: ${NAMESPACE}
 spec:
-  type: email
+  type: webhook_basicauth
   labels:
-    email_address: ${MARK}@example.com
+    url: http://hooks.example.com/notifications
+    username: admin
+  sensitiveLabels:
+    password:
+      valueFrom:
+        secretKeyRef:
+          name: ${MARK}-secret
+          key: password
   description: "temporary: ${MARK}"
   enabled: false
 ---
@@ -138,7 +154,7 @@ metadata:
   namespace: ${NAMESPACE}
 type: Opaque
 stringData:
-  channel-key: "${MARK}-secret-val"
+  password: "${MARK}-secret-val"
 `)
 }
 
@@ -250,6 +266,7 @@ type object struct {
 	Kind     string `json:"kind"`
 	Metadata struct {
 		Name       string `json:"name"`
+		Namespace  string `json:"namespace"`
 		Generation int64  `json:"generation"`
 	} `json:"metadata"`
 	Spec struct {
@@ -263,7 +280,12 @@ type object struct {
 	} `json:"status"`
 }
 
-func (o object) id() string { return o.Kind + "/" + o.Metadata.Name }
+func (o object) id() string {
+	if o.Metadata.Namespace != "" && o.Metadata.Namespace != testNamespace {
+		return o.Kind + "/" + o.Metadata.Namespace + "/" + o.Metadata.Name
+	}
+	return o.Kind + "/" + o.Metadata.Name
+}
 
 // upToDate reports whether Config Connector has reconciled the object.
 func (o object) upToDate() bool {
@@ -318,14 +340,18 @@ func (e *Env) objects(ctx context.Context, c *Cluster) (map[string]object, error
 	return found, nil
 }
 
-// SecretSynced verifies that the secret is synced to the standby cluster.
+// SecretSynced verifies that the secret is present and that the MonitoringNotificationChannel referencing it reconciles Ready=True.
 func (e *Env) SecretSynced(ctx context.Context, leader *Cluster) (bool, error) {
-	standby := e.Other(leader)
-	res, err := e.kubectl(ctx, standby, "-n", testNamespace, "get", "secret", e.marker()+"-secret", "-o", "jsonpath={.data.channel-key}")
+	channelName := e.marker() + "-channel"
+	res, err := e.kubectl(ctx, leader, "-n", testNamespace, "get", "monitoringnotificationchannel", channelName, "-o", "jsonpath={.status.conditions[?(@.type==\"Ready\")].status},{.status.conditions[?(@.type==\"Ready\")].reason}")
 	if err != nil {
 		return false, err
 	}
-	return strings.TrimSpace(res.Stdout) != "", nil
+	parts := strings.Split(strings.TrimSpace(res.Stdout), ",")
+	if len(parts) >= 2 && parts[0] == "True" && parts[1] == "UpToDate" {
+		return true, nil
+	}
+	return false, fmt.Errorf("channel %s status is %s", channelName, strings.TrimSpace(res.Stdout))
 }
 
 // NotReconciled returns the test objects that the leader has not brought up to date.
@@ -334,9 +360,13 @@ func (e *Env) NotReconciled(ctx context.Context, leader *Cluster) ([]string, err
 	if err != nil {
 		return nil, err
 	}
+	expectedCount := len(testResources)
+	if len(e.cfg.namespaces) > 0 {
+		expectedCount = 6 * len(e.cfg.namespaces)
+	}
 	var waiting []string
-	if len(objects) != len(testResources) {
-		waiting = append(waiting, fmt.Sprintf("%d objects of %d exist", len(objects), len(testResources)))
+	if len(objects) != expectedCount {
+		waiting = append(waiting, fmt.Sprintf("%d objects of %d exist", len(objects), expectedCount))
 	}
 	for _, id := range sortedKeys(objects) {
 		o := objects[id]
@@ -361,7 +391,11 @@ func (e *Env) NotSynced(ctx context.Context, leader *Cluster) ([]string, error) 
 	if err != nil {
 		return nil, err
 	}
-	generated := map[string]bool{}
+	generated := map[string]bool{
+		"MonitoringNotificationChannel": true,
+		"MonitoringGroup":               true,
+		"MonitoringDashboard":           true,
+	}
 	for _, r := range testResources {
 		generated[r.kind] = r.generatedID
 	}
@@ -413,6 +447,9 @@ func (e *Env) gcpCounts(ctx context.Context) (map[string]int, error) {
 			return nil, err
 		}
 		for _, name := range nonEmptyLines(res.Stdout) {
+			if name == e.LeaseBucket() || name == e.lockBucket() {
+				continue
+			}
 			if name == e.dataBucket() || strings.HasPrefix(name, e.marker()) {
 				counts["StorageBucket"]++
 			}
@@ -438,6 +475,11 @@ func (e *Env) ofRun(listed []monitoringObject) []monitoringObject {
 		}
 	}
 	return own
+}
+
+// GCPCounts returns the counts of GCP resources for the test objects across all participating projects.
+func (e *Env) GCPCounts(ctx context.Context) (map[string]int, error) {
+	return e.gcpCounts(ctx)
 }
 
 // WrongCounts returns the kinds that do not have exactly want GCP resources.
@@ -467,18 +509,43 @@ func (e *Env) ChangeTopic(ctx context.Context, t *testing.T, value string) (time
 	t.Helper()
 	at := time.Now()
 	patch := fmt.Sprintf(`{"metadata":{"labels":{%q:%q}}}`, changeLabel, value)
-	for _, c := range e.clusters {
-		if _, err := e.kubectl(ctx, c, "-n", testNamespace, "patch", "pubsubtopic", e.topicName(), "--type=merge", "-p", patch); err != nil {
+
+	if len(e.cfg.namespaces) == 0 {
+		for _, c := range e.clusters {
+			if _, err := e.kubectl(ctx, c, "-n", testNamespace, "patch", "pubsubtopic", e.topicName(), "--type=merge", "-p", patch); err != nil {
+				return at, err
+			}
+		}
+		err := Poll(ctx, t, "label "+changeLabel+"="+value+" on the topic in GCP", 2*time.Minute, 5*time.Second, func() (bool, string, error) {
+			res, err := e.gcloud(ctx, "pubsub", "topics", "describe", e.topicName(), "--project="+e.cfg.project, "--format=value(labels."+changeLabel+")")
+			if err != nil {
+				return false, "", err
+			}
+			got := strings.TrimSpace(res.Stdout)
+			return got == value, "GCP has " + got, nil
+		})
+		return at, err
+	}
+
+	for i, ns := range e.cfg.namespaces {
+		topic := e.marker() + "-" + ns + "-topic"
+		proj := e.Projects()[i%len(e.Projects())]
+		for _, c := range e.clusters {
+			if _, err := e.kubectl(ctx, c, "-n", ns, "patch", "pubsubtopic", topic, "--type=merge", "-p", patch); err != nil {
+				return at, err
+			}
+		}
+		err := Poll(ctx, t, "label "+changeLabel+"="+value+" on topic "+topic+" in GCP", 2*time.Minute, 5*time.Second, func() (bool, string, error) {
+			res, err := e.gcloud(ctx, "pubsub", "topics", "describe", topic, "--project="+proj, "--format=value(labels."+changeLabel+")")
+			if err != nil {
+				return false, "", err
+			}
+			got := strings.TrimSpace(res.Stdout)
+			return got == value, "GCP has " + got, nil
+		})
+		if err != nil {
 			return at, err
 		}
 	}
-	err := Poll(ctx, t, "label "+changeLabel+"="+value+" on the topic in GCP", 2*time.Minute, 5*time.Second, func() (bool, string, error) {
-		res, err := e.gcloud(ctx, "pubsub", "topics", "describe", e.topicName(), "--project="+e.cfg.project, "--format=value(labels."+changeLabel+")")
-		if err != nil {
-			return false, "", err
-		}
-		got := strings.TrimSpace(res.Stdout)
-		return got == value, "GCP has " + got, nil
-	})
-	return at, err
+	return at, nil
 }
