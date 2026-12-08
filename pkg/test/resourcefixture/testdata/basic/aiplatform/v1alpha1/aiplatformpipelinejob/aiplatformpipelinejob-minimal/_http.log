@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://storage.googleapis.com/storage/v1/b/bucket-${uniqueId}?alt=json&prettyPrint=false
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
@@ -269,6 +270,7 @@ OK
 
 ---
 
+# Phase: DELETE
 GRPC /google.cloud.aiplatform.v1.PipelineService/GetPipelineJob
 
 {
@@ -280,7 +282,112 @@ OK
 {
   "createTime": "2024-04-01T12:34:56.123456Z",
   "displayName": "Minimal Pipeline Job",
-  "jobDetail": {},
+  "jobDetail": {
+    "pipelineContext": {
+      "createTime": "2024-04-01T12:34:56.123456Z",
+      "displayName": "hello-world-pipeline",
+      "etag": "1784802251222",
+      "metadata": {},
+      "name": "projects/${projectNumber}/locations/us-central1/metadataStores/default/contexts/hello-world-pipeline",
+      "schemaTitle": "system.Pipeline",
+      "schemaVersion": "0.0.1",
+      "updateTime": "2024-04-01T12:34:56.123456Z"
+    },
+    "pipelineRunContext": {
+      "createTime": "2024-04-01T12:34:56.123456Z",
+      "displayName": "aiplatformpipelinejob-minimal-${uniqueId}",
+      "etag": "1784802251222",
+      "metadata": {},
+      "name": "projects/${projectNumber}/locations/us-central1/metadataStores/default/contexts/aiplatformpipelinejob-minimal-${uniqueId}",
+      "parentContexts": [
+        "projects/${projectNumber}/locations/us-central1/metadataStores/default/contexts/hello-world-pipeline"
+      ],
+      "schemaTitle": "system.PipelineRun",
+      "schemaVersion": "0.0.1",
+      "updateTime": "2024-04-01T12:34:56.123456Z"
+    },
+    "taskDetails": [
+      {
+        "createTime": "2024-04-01T12:34:56.123456Z",
+        "execution": {
+          "createTime": "2024-04-01T12:34:56.123456Z",
+          "displayName": "hello-world-task",
+          "etag": "1784802251222",
+          "metadata": {
+            "vmlmd_lineage_integration": {
+              "pipeline_run_component": {
+                "location_id": "us-central1",
+                "parent_task_names": [
+                  "aiplatformpipelinejob-minimal-${uniqueId}"
+                ],
+                "pipeline_run_id": "aiplatformpipelinejob-minimal-${uniqueId}",
+                "project_id": "${projectId}",
+                "task_name": "hello-world-task"
+              }
+            }
+          },
+          "name": "projects/${projectNumber}/locations/us-central1/metadataStores/default/executions/688722226329080625",
+          "schemaTitle": "system.ContainerExecution",
+          "schemaVersion": "0.0.1",
+          "state": "RUNNING",
+          "updateTime": "2024-04-01T12:34:56.123456Z"
+        },
+        "executorDetail": {
+          "containerDetail": {
+            "mainJob": "projects/${projectNumber}/locations/us-central1/customJobs/1295189315579543552"
+          }
+        },
+        "parentTaskId": "-2016866116206329856",
+        "pipelineTaskStatus": [
+          {
+            "state": "RUNNING",
+            "updateTime": "2024-04-01T12:34:56.123456Z"
+          }
+        ],
+        "startTime": "2024-04-01T12:34:56.123456Z",
+        "state": "RUNNING",
+        "taskId": "-2306785342218305536",
+        "taskName": "hello-world-task",
+        "taskUniqueName": "hello-world-task"
+      },
+      {
+        "createTime": "2024-04-01T12:34:56.123456Z",
+        "execution": {
+          "createTime": "2024-04-01T12:34:56.123456Z",
+          "displayName": "aiplatformpipelinejob-minimal-${uniqueId}",
+          "etag": "1784802251222",
+          "metadata": {
+            "vmlmd_lineage_integration": {
+              "pipeline_run_component": {
+                "location_id": "us-central1",
+                "parent_task_names": [],
+                "pipeline_run_id": "aiplatformpipelinejob-minimal-${uniqueId}",
+                "project_id": "${projectId}",
+                "task_name": "aiplatformpipelinejob-minimal-${uniqueId}"
+              }
+            }
+          },
+          "name": "projects/${projectNumber}/locations/us-central1/metadataStores/default/executions/6606277224251845033",
+          "schemaTitle": "system.Run",
+          "schemaVersion": "0.0.1",
+          "state": "RUNNING",
+          "updateTime": "2024-04-01T12:34:56.123456Z"
+        },
+        "executorDetail": {},
+        "pipelineTaskStatus": [
+          {
+            "state": "RUNNING",
+            "updateTime": "2024-04-01T12:34:56.123456Z"
+          }
+        ],
+        "startTime": "2024-04-01T12:34:56.123456Z",
+        "state": "RUNNING",
+        "taskId": "-2016866116206329856",
+        "taskName": "aiplatformpipelinejob-minimal-${uniqueId}",
+        "taskUniqueName": "aiplatformpipelinejob-minimal-${uniqueId}"
+      }
+    ]
+  },
   "labels": {
     "vertex-ai-pipelines-run-billing-id": "619702208161644544"
   },
@@ -333,7 +440,8 @@ OK
     "gcsOutputDirectory": "gs://bucket-${uniqueId}"
   },
   "serviceAccount": "${projectNumber}-compute@developer.gserviceaccount.com",
-  "state": "PIPELINE_STATE_PENDING",
+  "startTime": "2024-04-01T12:34:56.123456Z",
+  "state": "PIPELINE_STATE_RUNNING",
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
 
@@ -362,22 +470,21 @@ OK
 {
   "createTime": "2024-04-01T12:34:56.123456Z",
   "displayName": "Minimal Pipeline Job",
-  "endTime": "2024-04-01T12:34:56.123456Z",
   "jobDetail": {
     "pipelineContext": {
-      "createTime": "2026-07-23T09:10:49.314Z",
+      "createTime": "2024-04-01T12:34:56.123456Z",
       "displayName": "hello-world-pipeline",
       "etag": "1784802251222",
       "metadata": {},
       "name": "projects/${projectNumber}/locations/us-central1/metadataStores/default/contexts/hello-world-pipeline",
       "schemaTitle": "system.Pipeline",
       "schemaVersion": "0.0.1",
-      "updateTime": "2026-07-23T10:24:11.222Z"
+      "updateTime": "2024-04-01T12:34:56.123456Z"
     },
     "pipelineRunContext": {
-      "createTime": "2026-07-23T10:24:11.297Z",
+      "createTime": "2024-04-01T12:34:56.123456Z",
       "displayName": "aiplatformpipelinejob-minimal-${uniqueId}",
-      "etag": "1784802251297",
+      "etag": "1784802251222",
       "metadata": {},
       "name": "projects/${projectNumber}/locations/us-central1/metadataStores/default/contexts/aiplatformpipelinejob-minimal-${uniqueId}",
       "parentContexts": [
@@ -385,8 +492,89 @@ OK
       ],
       "schemaTitle": "system.PipelineRun",
       "schemaVersion": "0.0.1",
-      "updateTime": "2026-07-23T10:24:11.297Z"
-    }
+      "updateTime": "2024-04-01T12:34:56.123456Z"
+    },
+    "taskDetails": [
+      {
+        "createTime": "2024-04-01T12:34:56.123456Z",
+        "execution": {
+          "createTime": "2024-04-01T12:34:56.123456Z",
+          "displayName": "hello-world-task",
+          "etag": "1784802251222",
+          "metadata": {
+            "vmlmd_lineage_integration": {
+              "pipeline_run_component": {
+                "location_id": "us-central1",
+                "parent_task_names": [
+                  "aiplatformpipelinejob-minimal-${uniqueId}"
+                ],
+                "pipeline_run_id": "aiplatformpipelinejob-minimal-${uniqueId}",
+                "project_id": "${projectId}",
+                "task_name": "hello-world-task"
+              }
+            }
+          },
+          "name": "projects/${projectNumber}/locations/us-central1/metadataStores/default/executions/688722226329080625",
+          "schemaTitle": "system.ContainerExecution",
+          "schemaVersion": "0.0.1",
+          "state": "RUNNING",
+          "updateTime": "2024-04-01T12:34:56.123456Z"
+        },
+        "executorDetail": {
+          "containerDetail": {
+            "mainJob": "projects/${projectNumber}/locations/us-central1/customJobs/1295189315579543552"
+          }
+        },
+        "parentTaskId": "-2016866116206329856",
+        "pipelineTaskStatus": [
+          {
+            "state": "CANCEL_PENDING",
+            "updateTime": "2024-04-01T12:34:56.123456Z"
+          }
+        ],
+        "startTime": "2024-04-01T12:34:56.123456Z",
+        "state": "CANCEL_PENDING",
+        "taskId": "-2306785342218305536",
+        "taskName": "hello-world-task",
+        "taskUniqueName": "hello-world-task"
+      },
+      {
+        "createTime": "2024-04-01T12:34:56.123456Z",
+        "execution": {
+          "createTime": "2024-04-01T12:34:56.123456Z",
+          "displayName": "aiplatformpipelinejob-minimal-${uniqueId}",
+          "etag": "1784802251222",
+          "metadata": {
+            "vmlmd_lineage_integration": {
+              "pipeline_run_component": {
+                "location_id": "us-central1",
+                "parent_task_names": [],
+                "pipeline_run_id": "aiplatformpipelinejob-minimal-${uniqueId}",
+                "project_id": "${projectId}",
+                "task_name": "aiplatformpipelinejob-minimal-${uniqueId}"
+              }
+            }
+          },
+          "name": "projects/${projectNumber}/locations/us-central1/metadataStores/default/executions/6606277224251845033",
+          "schemaTitle": "system.Run",
+          "schemaVersion": "0.0.1",
+          "state": "RUNNING",
+          "updateTime": "2024-04-01T12:34:56.123456Z"
+        },
+        "executorDetail": {},
+        "pipelineTaskStatus": [
+          {
+            "state": "CANCEL_PENDING",
+            "updateTime": "2024-04-01T12:34:56.123456Z"
+          }
+        ],
+        "startTime": "2024-04-01T12:34:56.123456Z",
+        "state": "CANCEL_PENDING",
+        "taskId": "-2016866116206329856",
+        "taskName": "aiplatformpipelinejob-minimal-${uniqueId}",
+        "taskUniqueName": "aiplatformpipelinejob-minimal-${uniqueId}"
+      }
+    ]
   },
   "labels": {
     "vertex-ai-pipelines-run-billing-id": "619702208161644544"
@@ -440,6 +628,366 @@ OK
     "gcsOutputDirectory": "gs://bucket-${uniqueId}"
   },
   "serviceAccount": "${projectNumber}-compute@developer.gserviceaccount.com",
+  "startTime": "2024-04-01T12:34:56.123456Z",
+  "state": "PIPELINE_STATE_CANCELLING",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GRPC /google.cloud.aiplatform.v1.PipelineService/GetPipelineJob
+
+{
+  "name": "projects/${projectId}/locations/us-central1/pipelineJobs/aiplatformpipelinejob-minimal-${uniqueId}"
+}
+
+OK
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Minimal Pipeline Job",
+  "jobDetail": {
+    "pipelineContext": {
+      "createTime": "2024-04-01T12:34:56.123456Z",
+      "displayName": "hello-world-pipeline",
+      "etag": "1784802251222",
+      "metadata": {},
+      "name": "projects/${projectNumber}/locations/us-central1/metadataStores/default/contexts/hello-world-pipeline",
+      "schemaTitle": "system.Pipeline",
+      "schemaVersion": "0.0.1",
+      "updateTime": "2024-04-01T12:34:56.123456Z"
+    },
+    "pipelineRunContext": {
+      "createTime": "2024-04-01T12:34:56.123456Z",
+      "displayName": "aiplatformpipelinejob-minimal-${uniqueId}",
+      "etag": "1784802251222",
+      "metadata": {},
+      "name": "projects/${projectNumber}/locations/us-central1/metadataStores/default/contexts/aiplatformpipelinejob-minimal-${uniqueId}",
+      "parentContexts": [
+        "projects/${projectNumber}/locations/us-central1/metadataStores/default/contexts/hello-world-pipeline"
+      ],
+      "schemaTitle": "system.PipelineRun",
+      "schemaVersion": "0.0.1",
+      "updateTime": "2024-04-01T12:34:56.123456Z"
+    },
+    "taskDetails": [
+      {
+        "createTime": "2024-04-01T12:34:56.123456Z",
+        "execution": {
+          "createTime": "2024-04-01T12:34:56.123456Z",
+          "displayName": "hello-world-task",
+          "etag": "1784802251222",
+          "metadata": {
+            "vmlmd_lineage_integration": {
+              "pipeline_run_component": {
+                "location_id": "us-central1",
+                "parent_task_names": [
+                  "aiplatformpipelinejob-minimal-${uniqueId}"
+                ],
+                "pipeline_run_id": "aiplatformpipelinejob-minimal-${uniqueId}",
+                "project_id": "${projectId}",
+                "task_name": "hello-world-task"
+              }
+            }
+          },
+          "name": "projects/${projectNumber}/locations/us-central1/metadataStores/default/executions/688722226329080625",
+          "schemaTitle": "system.ContainerExecution",
+          "schemaVersion": "0.0.1",
+          "state": "RUNNING",
+          "updateTime": "2024-04-01T12:34:56.123456Z"
+        },
+        "executorDetail": {
+          "containerDetail": {
+            "mainJob": "projects/${projectNumber}/locations/us-central1/customJobs/1295189315579543552"
+          }
+        },
+        "parentTaskId": "-2016866116206329856",
+        "pipelineTaskStatus": [
+          {
+            "state": "CANCELLING",
+            "updateTime": "2024-04-01T12:34:56.123456Z"
+          }
+        ],
+        "startTime": "2024-04-01T12:34:56.123456Z",
+        "state": "CANCELLING",
+        "taskId": "-2306785342218305536",
+        "taskName": "hello-world-task",
+        "taskUniqueName": "hello-world-task"
+      },
+      {
+        "createTime": "2024-04-01T12:34:56.123456Z",
+        "execution": {
+          "createTime": "2024-04-01T12:34:56.123456Z",
+          "displayName": "aiplatformpipelinejob-minimal-${uniqueId}",
+          "etag": "1784802251222",
+          "metadata": {
+            "vmlmd_lineage_integration": {
+              "pipeline_run_component": {
+                "location_id": "us-central1",
+                "parent_task_names": [],
+                "pipeline_run_id": "aiplatformpipelinejob-minimal-${uniqueId}",
+                "project_id": "${projectId}",
+                "task_name": "aiplatformpipelinejob-minimal-${uniqueId}"
+              }
+            }
+          },
+          "name": "projects/${projectNumber}/locations/us-central1/metadataStores/default/executions/6606277224251845033",
+          "schemaTitle": "system.Run",
+          "schemaVersion": "0.0.1",
+          "state": "RUNNING",
+          "updateTime": "2024-04-01T12:34:56.123456Z"
+        },
+        "executorDetail": {},
+        "pipelineTaskStatus": [
+          {
+            "state": "CANCEL_PENDING",
+            "updateTime": "2024-04-01T12:34:56.123456Z"
+          }
+        ],
+        "startTime": "2024-04-01T12:34:56.123456Z",
+        "state": "CANCEL_PENDING",
+        "taskId": "-2016866116206329856",
+        "taskName": "aiplatformpipelinejob-minimal-${uniqueId}",
+        "taskUniqueName": "aiplatformpipelinejob-minimal-${uniqueId}"
+      }
+    ]
+  },
+  "labels": {
+    "vertex-ai-pipelines-run-billing-id": "619702208161644544"
+  },
+  "name": "projects/${projectNumber}/locations/us-central1/pipelineJobs/aiplatformpipelinejob-minimal-${uniqueId}",
+  "pipelineSpec": {
+    "components": {
+      "hello-world-component": {
+        "executorLabel": "hello-world-executor"
+      }
+    },
+    "deploymentConfig": {
+      "@type": "type.googleapis.com/ml_pipelines.PipelineDeploymentConfig"
+    },
+    "deploymentSpec": {
+      "executors": {
+        "hello-world-executor": {
+          "container": {
+            "command": [
+              "echo",
+              "Hello World"
+            ],
+            "image": "alpine:latest"
+          }
+        }
+      }
+    },
+    "pipelineInfo": {
+      "name": "hello-world-pipeline"
+    },
+    "root": {
+      "dag": {
+        "tasks": {
+          "hello-world-task": {
+            "cachingOptions": {
+              "enableCache": true
+            },
+            "componentRef": {
+              "name": "hello-world-component"
+            },
+            "taskInfo": {
+              "name": "hello-world-task"
+            }
+          }
+        }
+      }
+    },
+    "schemaVersion": "2.1.0"
+  },
+  "runtimeConfig": {
+    "gcsOutputDirectory": "gs://bucket-${uniqueId}"
+  },
+  "serviceAccount": "${projectNumber}-compute@developer.gserviceaccount.com",
+  "startTime": "2024-04-01T12:34:56.123456Z",
+  "state": "PIPELINE_STATE_CANCELLING",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GRPC /google.cloud.aiplatform.v1.PipelineService/GetPipelineJob
+
+{
+  "name": "projects/${projectId}/locations/us-central1/pipelineJobs/aiplatformpipelinejob-minimal-${uniqueId}"
+}
+
+OK
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Minimal Pipeline Job",
+  "endTime": "2024-04-01T12:34:56.123456Z",
+  "jobDetail": {
+    "pipelineContext": {
+      "createTime": "2024-04-01T12:34:56.123456Z",
+      "displayName": "hello-world-pipeline",
+      "etag": "1784802251222",
+      "metadata": {},
+      "name": "projects/${projectNumber}/locations/us-central1/metadataStores/default/contexts/hello-world-pipeline",
+      "schemaTitle": "system.Pipeline",
+      "schemaVersion": "0.0.1",
+      "updateTime": "2024-04-01T12:34:56.123456Z"
+    },
+    "pipelineRunContext": {
+      "createTime": "2024-04-01T12:34:56.123456Z",
+      "displayName": "aiplatformpipelinejob-minimal-${uniqueId}",
+      "etag": "1784802251222",
+      "metadata": {},
+      "name": "projects/${projectNumber}/locations/us-central1/metadataStores/default/contexts/aiplatformpipelinejob-minimal-${uniqueId}",
+      "parentContexts": [
+        "projects/${projectNumber}/locations/us-central1/metadataStores/default/contexts/hello-world-pipeline"
+      ],
+      "schemaTitle": "system.PipelineRun",
+      "schemaVersion": "0.0.1",
+      "updateTime": "2024-04-01T12:34:56.123456Z"
+    },
+    "taskDetails": [
+      {
+        "createTime": "2024-04-01T12:34:56.123456Z",
+        "endTime": "2024-04-01T12:34:56.123456Z",
+        "error": {
+          "code": 1,
+          "message": "CANCELED"
+        },
+        "execution": {
+          "createTime": "2024-04-01T12:34:56.123456Z",
+          "displayName": "hello-world-task",
+          "etag": "1784802251222",
+          "metadata": {
+            "vmlmd_lineage_integration": {
+              "pipeline_run_component": {
+                "location_id": "us-central1",
+                "parent_task_names": [
+                  "aiplatformpipelinejob-minimal-${uniqueId}"
+                ],
+                "pipeline_run_id": "aiplatformpipelinejob-minimal-${uniqueId}",
+                "project_id": "${projectId}",
+                "task_name": "hello-world-task"
+              }
+            }
+          },
+          "name": "projects/${projectNumber}/locations/us-central1/metadataStores/default/executions/688722226329080625",
+          "schemaTitle": "system.ContainerExecution",
+          "schemaVersion": "0.0.1",
+          "state": "CANCELLED",
+          "updateTime": "2024-04-01T12:34:56.123456Z"
+        },
+        "executorDetail": {
+          "containerDetail": {
+            "mainJob": "projects/${projectNumber}/locations/us-central1/customJobs/1295189315579543552"
+          }
+        },
+        "parentTaskId": "-2016866116206329856",
+        "pipelineTaskStatus": [
+          {
+            "state": "CANCELLED",
+            "updateTime": "2024-04-01T12:34:56.123456Z"
+          }
+        ],
+        "startTime": "2024-04-01T12:34:56.123456Z",
+        "state": "CANCELLED",
+        "taskId": "-2306785342218305536",
+        "taskName": "hello-world-task",
+        "taskUniqueName": "hello-world-task"
+      },
+      {
+        "createTime": "2024-04-01T12:34:56.123456Z",
+        "endTime": "2024-04-01T12:34:56.123456Z",
+        "execution": {
+          "createTime": "2024-04-01T12:34:56.123456Z",
+          "displayName": "aiplatformpipelinejob-minimal-${uniqueId}",
+          "etag": "1784802251222",
+          "metadata": {
+            "vmlmd_lineage_integration": {
+              "pipeline_run_component": {
+                "location_id": "us-central1",
+                "parent_task_names": [],
+                "pipeline_run_id": "aiplatformpipelinejob-minimal-${uniqueId}",
+                "project_id": "${projectId}",
+                "task_name": "aiplatformpipelinejob-minimal-${uniqueId}"
+              }
+            }
+          },
+          "name": "projects/${projectNumber}/locations/us-central1/metadataStores/default/executions/6606277224251845033",
+          "schemaTitle": "system.Run",
+          "schemaVersion": "0.0.1",
+          "state": "CANCELLED",
+          "updateTime": "2024-04-01T12:34:56.123456Z"
+        },
+        "executorDetail": {},
+        "pipelineTaskStatus": [
+          {
+            "state": "CANCELLED",
+            "updateTime": "2024-04-01T12:34:56.123456Z"
+          }
+        ],
+        "startTime": "2024-04-01T12:34:56.123456Z",
+        "state": "CANCELLED",
+        "taskId": "-2016866116206329856",
+        "taskName": "aiplatformpipelinejob-minimal-${uniqueId}",
+        "taskUniqueName": "aiplatformpipelinejob-minimal-${uniqueId}"
+      }
+    ]
+  },
+  "labels": {
+    "vertex-ai-pipelines-run-billing-id": "619702208161644544"
+  },
+  "name": "projects/${projectNumber}/locations/us-central1/pipelineJobs/aiplatformpipelinejob-minimal-${uniqueId}",
+  "pipelineSpec": {
+    "components": {
+      "hello-world-component": {
+        "executorLabel": "hello-world-executor"
+      }
+    },
+    "deploymentConfig": {
+      "@type": "type.googleapis.com/ml_pipelines.PipelineDeploymentConfig"
+    },
+    "deploymentSpec": {
+      "executors": {
+        "hello-world-executor": {
+          "container": {
+            "command": [
+              "echo",
+              "Hello World"
+            ],
+            "image": "alpine:latest"
+          }
+        }
+      }
+    },
+    "pipelineInfo": {
+      "name": "hello-world-pipeline"
+    },
+    "root": {
+      "dag": {
+        "tasks": {
+          "hello-world-task": {
+            "cachingOptions": {
+              "enableCache": true
+            },
+            "componentRef": {
+              "name": "hello-world-component"
+            },
+            "taskInfo": {
+              "name": "hello-world-task"
+            }
+          }
+        }
+      }
+    },
+    "schemaVersion": "2.1.0"
+  },
+  "runtimeConfig": {
+    "gcsOutputDirectory": "gs://bucket-${uniqueId}"
+  },
+  "serviceAccount": "${projectNumber}-compute@developer.gserviceaccount.com",
+  "startTime": "2024-04-01T12:34:56.123456Z",
   "state": "PIPELINE_STATE_CANCELLED",
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }

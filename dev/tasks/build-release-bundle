@@ -253,7 +253,6 @@ BLOCKED_KINDS=(
     "VertexAIHyperparameterTuningJob"
     "VertexAIModelDeploymentMonitoringJob"
     "VertexAIPersistentResource"
-    "AIPlatformPipelineJob"
     "VertexAIRagCorpus"
     "AIPlatformSpecialistPool"
     "VertexAITrainingPipeline"
