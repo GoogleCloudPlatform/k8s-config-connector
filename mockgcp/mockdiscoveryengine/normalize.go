@@ -34,6 +34,9 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	replacements.RemovePath(".servingConfigDataStore")
 	replacements.RemovePath(".response.servingConfigDataStore")
 	replacements.ReplaceStringValue("type.googleapis.com/google.cloud.discoveryengine.v1.DataConnector", "type.googleapis.com/google.cloud.discoveryengine.v1main.DataConnector")
+	replacements.ReplacePath(".configId", "${configID}")
+	replacements.ReplacePath(".response.configId", "${configID}")
+	replacements.ReplacePath(".status.observedState.configID", "${configID}")
 
 	transformFunc := func(m map[string]any) {
 		name, _ := m["name"].(string)

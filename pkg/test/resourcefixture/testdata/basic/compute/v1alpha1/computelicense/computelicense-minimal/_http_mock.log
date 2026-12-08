@@ -121,7 +121,7 @@ X-Xss-Protection: 0
   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
   "id": "000000000000000000000",
   "kind": "compute#license",
-  "licenseCode": "8227486501098990469",
+  "licenseCode": 1234567890,
   "minimumRetention": {
     "nanos": 0,
     "seconds": "0"
@@ -240,7 +240,7 @@ X-Xss-Protection: 0
   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
   "id": "000000000000000000000",
   "kind": "compute#license",
-  "licenseCode": "8227486501098990469",
+  "licenseCode": 1234567890,
   "minimumRetention": {
     "nanos": 0,
     "seconds": "0"

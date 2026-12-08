@@ -4,7 +4,7 @@
 - **Resource Name:** `computelicense-maximal-${uniqueId}`
 - **Source Log:** `_http.log` (9 total HTTP entries, 0 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:51f67c86e356ebf6`
+- **Integrity Hash:** `sha256:abbdb85d0f006286`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

@@ -20,7 +20,7 @@ status:
     reason: UpToDate
     status: "True"
     type: Ready
-  externalRef: tagValues/${tagValueID}/tagHolds/1a169d35-7132-4512-a405-28ed1dff13ac
+  externalRef: tagValues/${tagValueID}/tagHolds/${tagHoldID}
   observedGeneration: 1
   observedState:
     createTime: "1970-01-01T00:00:00Z"
