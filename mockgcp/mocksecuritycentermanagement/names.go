@@ -51,3 +51,34 @@ func (s *MockService) parseEventThreatDetectionCustomModuleName(name string) (*e
 		return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
 	}
 }
+
+type securityHealthAnalyticsCustomModuleName struct {
+	ParentType                            string // "projects", "folders", "organizations"
+	ParentID                              string
+	Location                              string
+	SecurityHealthAnalyticsCustomModuleID string
+}
+
+func (n *securityHealthAnalyticsCustomModuleName) String() string {
+	return n.ParentType + "/" + n.ParentID + "/locations/" + n.Location + "/securityHealthAnalyticsCustomModules/" + n.SecurityHealthAnalyticsCustomModuleID
+}
+
+// parseSecurityHealthAnalyticsCustomModuleName parses a string into a securityHealthAnalyticsCustomModuleName.
+// Expected forms:
+// - organizations/<orgID>/locations/<location>/securityHealthAnalyticsCustomModules/<moduleID>
+// - folders/<folderID>/locations/<location>/securityHealthAnalyticsCustomModules/<moduleID>
+// - projects/<projectID>/locations/<location>/securityHealthAnalyticsCustomModules/<moduleID>
+func (s *MockService) parseSecurityHealthAnalyticsCustomModuleName(name string) (*securityHealthAnalyticsCustomModuleName, error) {
+	tokens := strings.Split(name, "/")
+
+	if len(tokens) == 6 && (tokens[0] == "projects" || tokens[0] == "folders" || tokens[0] == "organizations") && tokens[2] == "locations" && tokens[4] == "securityHealthAnalyticsCustomModules" {
+		return &securityHealthAnalyticsCustomModuleName{
+			ParentType:                            tokens[0],
+			ParentID:                              tokens[1],
+			Location:                              tokens[3],
+			SecurityHealthAnalyticsCustomModuleID: tokens[5],
+		}, nil
+	} else {
+		return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
+	}
+}

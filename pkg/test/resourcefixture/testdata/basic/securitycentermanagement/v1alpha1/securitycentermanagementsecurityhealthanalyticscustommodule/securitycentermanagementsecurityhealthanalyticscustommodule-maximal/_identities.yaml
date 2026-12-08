@@ -1,0 +1,6 @@
+- caisURL: //securitycentermanagement.googleapis.com/organizations/${TEST_ORG_ID}/locations/global/securityHealthAnalyticsCustomModules/9820030160647834836
+  group: securitycentermanagement.cnrm.cloud.google.com
+  kind: SecurityCenterManagementSecurityHealthAnalyticsCustomModule
+  name: sccshacm-max-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1

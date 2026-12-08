@@ -1,0 +1,190 @@
+# Phase: CREATE
+POST https://securitycentermanagement.googleapis.com/v1/organizations/${organizationID}/locations/global/securityHealthAnalyticsCustomModules?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: parent=organizations%2F${organizationID}%2Flocations%2Fglobal
+
+{
+  "customConfig": {
+    "description": "The KMS key rotation period is greater than 30 days.",
+    "predicate": {
+      "expression": "resource.rotationPeriod \u003e duration('2592000s')"
+    },
+    "recommendation": "Set the rotation period to 30 days or less.",
+    "resourceSelector": {
+      "resourceTypes": [
+        "cloudkms.googleapis.com/CryptoKey"
+      ]
+    },
+    "severity": 3
+  },
+  "displayName": "shacm_min_${uniqueId}",
+  "enablementState": 1
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "customConfig": {
+    "description": "The KMS key rotation period is greater than 30 days.",
+    "predicate": {
+      "expression": "resource.rotationPeriod \u003e duration('2592000s')"
+    },
+    "recommendation": "Set the rotation period to 30 days or less.",
+    "resourceSelector": {
+      "resourceTypes": [
+        "cloudkms.googleapis.com/CryptoKey"
+      ]
+    },
+    "severity": 3
+  },
+  "displayName": "shacm_min_${uniqueId}",
+  "enablementState": 1,
+  "name": "organizations/${organizationID}/locations/global/securityHealthAnalyticsCustomModules/15655593957689149865",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+# Phase: UPDATE
+GET https://securitycentermanagement.googleapis.com/v1/organizations/${organizationID}/locations/global/securityHealthAnalyticsCustomModules/15655593957689149865?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=organizations%2F${organizationID}%2Flocations%2Fglobal%2FsecurityHealthAnalyticsCustomModules%2F15655593957689149865
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "customConfig": {
+    "description": "The KMS key rotation period is greater than 30 days.",
+    "predicate": {
+      "expression": "resource.rotationPeriod \u003e duration('2592000s')"
+    },
+    "recommendation": "Set the rotation period to 30 days or less.",
+    "resourceSelector": {
+      "resourceTypes": [
+        "cloudkms.googleapis.com/CryptoKey"
+      ]
+    },
+    "severity": 3
+  },
+  "displayName": "shacm_min_${uniqueId}",
+  "enablementState": 1,
+  "name": "organizations/${organizationID}/locations/global/securityHealthAnalyticsCustomModules/15655593957689149865",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+PATCH https://securitycentermanagement.googleapis.com/v1/organizations/${organizationID}/locations/global/securityHealthAnalyticsCustomModules/15655593957689149865?%24alt=json%3Benum-encoding%3Dint&updateMask=enablementState
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: security_health_analytics_custom_module.name=organizations%2F${organizationID}%2Flocations%2Fglobal%2FsecurityHealthAnalyticsCustomModules%2F15655593957689149865
+
+{
+  "customConfig": {
+    "description": "The KMS key rotation period is greater than 30 days.",
+    "predicate": {
+      "expression": "resource.rotationPeriod \u003e duration('2592000s')"
+    },
+    "recommendation": "Set the rotation period to 30 days or less.",
+    "resourceSelector": {
+      "resourceTypes": [
+        "cloudkms.googleapis.com/CryptoKey"
+      ]
+    },
+    "severity": 3
+  },
+  "displayName": "shacm_min_${uniqueId}",
+  "enablementState": 2,
+  "name": "organizations/${organizationID}/locations/global/securityHealthAnalyticsCustomModules/15655593957689149865"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "enablementState": 2,
+  "name": "organizations/${organizationID}/locations/global/securityHealthAnalyticsCustomModules/15655593957689149865",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GET https://securitycentermanagement.googleapis.com/v1/organizations/${organizationID}/locations/global/securityHealthAnalyticsCustomModules/15655593957689149865?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=organizations%2F${organizationID}%2Flocations%2Fglobal%2FsecurityHealthAnalyticsCustomModules%2F15655593957689149865
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "customConfig": {
+    "description": "The KMS key rotation period is greater than 30 days.",
+    "predicate": {
+      "expression": "resource.rotationPeriod \u003e duration('2592000s')"
+    },
+    "recommendation": "Set the rotation period to 30 days or less.",
+    "resourceSelector": {
+      "resourceTypes": [
+        "cloudkms.googleapis.com/CryptoKey"
+      ]
+    },
+    "severity": 3
+  },
+  "displayName": "shacm_min_${uniqueId}",
+  "enablementState": 2,
+  "name": "organizations/${organizationID}/locations/global/securityHealthAnalyticsCustomModules/15655593957689149865",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+# Phase: DELETE
+DELETE https://securitycentermanagement.googleapis.com/v1/organizations/${organizationID}/locations/global/securityHealthAnalyticsCustomModules/15655593957689149865?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=organizations%2F${organizationID}%2Flocations%2Fglobal%2FsecurityHealthAnalyticsCustomModules%2F15655593957689149865
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}

@@ -1,0 +1,30 @@
+apiVersion: securitycentermanagement.cnrm.cloud.google.com/v1alpha1
+kind: SecurityCenterManagementSecurityHealthAnalyticsCustomModule
+metadata:
+  name: sccshacm-max-${uniqueId}
+spec:
+  organizationRef:
+    external: organizations/${TEST_ORG_ID}
+  location: global
+  displayName: "shacm_max_${uniqueId}"
+  enablementState: DISABLED
+  customConfig:
+    predicate:
+      expression: "resource.rotationPeriod > duration('5184000s')"
+      title: "Updated Rotation Period Predicate"
+      description: "Checks whether key rotation period exceeds 60 days"
+      location: "predicate_updated.cel"
+    customOutput:
+      properties:
+        - name: "rotation_period"
+          valueExpression:
+            expression: "resource.rotationPeriod"
+            title: "Updated Rotation Period Value"
+            description: "Extracts updated key rotation period"
+            location: "output_updated.cel"
+    resourceSelector:
+      resourceTypes:
+        - "cloudkms.googleapis.com/CryptoKey"
+    severity: MEDIUM
+    description: "Updated maximal Security Health Analytics custom module description."
+    recommendation: "Updated maximal Security Health Analytics custom module recommendation."

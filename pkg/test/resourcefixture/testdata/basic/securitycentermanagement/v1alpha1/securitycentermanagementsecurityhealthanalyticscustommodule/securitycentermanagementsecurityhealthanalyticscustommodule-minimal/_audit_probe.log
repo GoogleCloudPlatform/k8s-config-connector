@@ -1,0 +1,25 @@
+GET https://securitycentermanagement.googleapis.com/v1/organizations/${organizationID}/locations/global/securityHealthAnalyticsCustomModules/15655593957689149865?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "customConfig": {
+    "description": "The KMS key rotation period is greater than 30 days.",
+    "predicate": {
+      "expression": "resource.rotationPeriod \u003e duration('2592000s')"
+    },
+    "recommendation": "Set the rotation period to 30 days or less.",
+    "resourceSelector": {
+      "resourceTypes": [
+        "cloudkms.googleapis.com/CryptoKey"
+      ]
+    },
+    "severity": 3
+  },
+  "displayName": "shacm_min_${uniqueId}",
+  "enablementState": 2,
+  "name": "organizations/${organizationID}/locations/global/securityHealthAnalyticsCustomModules/15655593957689149865",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
