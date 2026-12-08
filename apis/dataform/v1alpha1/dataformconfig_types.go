@@ -15,13 +15,13 @@
 // API sources for DataformConfig, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/cdc919ff596e263f2cc55a9780d2f74633da1ced/google/cloud/dataform/v1/dataform.proto
 // +kcc:source:service-docs=https://cloud.google.com/dataform/docs
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/dataform/docs/reference/rest/v1/projects.locations.config
+// +kcc:source:resource-docs=https://cloud.google.com/dataform/reference/rest/v1/projects.locations/updateConfig
 
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/parent"
+	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -32,18 +32,15 @@ var DataformConfigGVK = GroupVersion.WithKind("DataformConfig")
 // +kcc:spec:proto=google.cloud.dataform.v1.Config
 // +kcc:required-from-proto
 type DataformConfigSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
+	*parent.ProjectAndLocationRef `json:",inline"`
 
 	// The DataformConfig name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
+
 	// Optional. The default KMS key that is used if no encryption key is provided
 	//  when a repository is created.
 	// +kcc:proto:field=google.cloud.dataform.v1.Config.default_kms_key_name
-	DefaultKMSKeyName *string `json:"defaultKMSKeyName,omitempty"`
+	DefaultKMSKeyNameRef *kmsv1beta1.KMSCryptoKeyRef `json:"defaultKMSKeyNameRef,omitempty"`
 }
 
 // DataformConfigStatus defines the config connector machine state of DataformConfig

@@ -62,5 +62,13 @@
   3. Added `DataformConfig` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle` in strict alphabetical order.
   4. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` for untriaged alpha fields.
 
+### [2026-12-08] Finalize direct types and identity for DataformConfig
+- **Context**: Greenfield Step 1b triage of `judgement_queue.yaml` and finalization of direct KRM types and identity for `DataformConfig` (v1alpha1).
+- **Learnings & API Quirks**:
+  1. Parent & Location: `DataformConfig` has resource pattern `projects/{project}/locations/{location}/config`. Triaged `location-or-parent-ref` by inlining `*parent.ProjectAndLocationRef`, which preserves `.spec.projectRef` and `.spec.location` on the CRD while leveraging common parent semantics.
+  2. Reference Types: `default_kms_key_name` references a Cloud KMS key (`cloudkms.googleapis.com/CryptoKey`). Modelled as `DefaultKMSKeyNameRef *kmsv1beta1.KMSCryptoKeyRef` with json key `defaultKMSKeyNameRef`.
+  3. REST Documentation Link: REST documentation for Dataform location config methods is hosted under `projects.locations/updateConfig` and `projects.locations/getConfig`. Updated resource-docs source link to `https://cloud.google.com/dataform/reference/rest/v1/projects.locations/updateConfig`.
+
+
 
 
