@@ -20,6 +20,7 @@
 // resource: DataformWorkflowConfig:WorkflowConfig
 // resource: DataformReleaseConfig:ReleaseConfig
 // resource: DataformWorkspace:Workspace
+// resource: DataformConfig:Config
 
 package v1alpha1
 

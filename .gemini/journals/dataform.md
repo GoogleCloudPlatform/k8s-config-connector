@@ -54,4 +54,13 @@
   2. Mock Implementation: Implemented `GetWorkspace`, `CreateWorkspace`, `DeleteWorkspace`, and `ListWorkspaces` in `mockgcp/mockdataform/workspace.go`. Enforced parent repository existence validation (returning 404 with standard message format), defaulted `disableMoves` to `false` when unspecified, populated output-only `privateResourceMetadata.userScoped = true`, and deterministic `internalMetadata` matching real-GCP observedState.
   3. Harness Support: Added `DataformWorkspace` to the mock-supported kinds list in `config/tests/samples/create/harness.go`. Generated `_http_mock.log` files with zero diffs across all target CRUD requests, passing `TestGoldenLogAlignment` and presubmit test suites.
 
+### [2026-12-08] Prepopulate direct types, identity, and judgement queue for DataformConfig
+- **Context**: Greenfield Step 1a prepopulation of initial direct KRM types, identity, and judgement queue for `DataformConfig` (v1alpha1).
+- **Details**:
+  1. Configured `apis/dataform/generate.sh` to include `DataformConfig:Config` in `generate-types` (with `--prepopulate-resource`) and `generate-identity`.
+  2. Mechanically generated `dataformconfig_types.go`, `dataformconfig_identity.generated.go`, `dataformconfig_reference.generated.go`, `dataformconfig_identity_generated_test.go`, CRD YAML, and open entries in `apis/dataform/judgement_queue.yaml` (`untriaged-bulk-generation`).
+  3. Added `DataformConfig` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle` in strict alphabetical order.
+  4. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` for untriaged alpha fields.
+
+
 

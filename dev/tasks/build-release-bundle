@@ -159,6 +159,7 @@ BLOCKED_KINDS=(
     "DataLabelingAnnotationSpecSet"
     "DataLabelingEvaluationJob"
     "DataLabelingInstruction"
+    "DataformConfig"
     "DatamigrationConnectionProfile"
     "DataplexContent"
     "DataplexEncryptionConfig"
