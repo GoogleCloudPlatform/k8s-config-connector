@@ -25,6 +25,7 @@ package logging
 
 import (
 	pb "cloud.google.com/go/logging/apiv2/loggingpb"
+	krmloggingv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/logging/v1alpha1"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/logging/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 )
@@ -43,6 +44,44 @@ func BigQueryDatasetObservedState_ToProto(mapCtx *direct.MapContext, in *krm.Big
 	}
 	out := &pb.BigQueryDataset{}
 	out.DatasetId = direct.ValueOf(in.DatasetID)
+	return out
+}
+func LoggingCMEKSettingsObservedState_FromProto(mapCtx *direct.MapContext, in *pb.CmekSettings) *krmloggingv1alpha1.LoggingCMEKSettingsObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmloggingv1alpha1.LoggingCMEKSettingsObservedState{}
+	// MISSING: Name
+	out.ServiceAccountID = direct.LazyPtr(in.GetServiceAccountId())
+	return out
+}
+func LoggingCMEKSettingsObservedState_ToProto(mapCtx *direct.MapContext, in *krmloggingv1alpha1.LoggingCMEKSettingsObservedState) *pb.CmekSettings {
+	if in == nil {
+		return nil
+	}
+	out := &pb.CmekSettings{}
+	// MISSING: Name
+	out.ServiceAccountId = direct.ValueOf(in.ServiceAccountID)
+	return out
+}
+func LoggingCMEKSettingsSpec_FromProto(mapCtx *direct.MapContext, in *pb.CmekSettings) *krmloggingv1alpha1.LoggingCMEKSettingsSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmloggingv1alpha1.LoggingCMEKSettingsSpec{}
+	// MISSING: Name
+	out.KMSKeyName = direct.LazyPtr(in.GetKmsKeyName())
+	out.KMSKeyVersionName = direct.LazyPtr(in.GetKmsKeyVersionName())
+	return out
+}
+func LoggingCMEKSettingsSpec_ToProto(mapCtx *direct.MapContext, in *krmloggingv1alpha1.LoggingCMEKSettingsSpec) *pb.CmekSettings {
+	if in == nil {
+		return nil
+	}
+	out := &pb.CmekSettings{}
+	// MISSING: Name
+	out.KmsKeyName = direct.ValueOf(in.KMSKeyName)
+	out.KmsKeyVersionName = direct.ValueOf(in.KMSKeyVersionName)
 	return out
 }
 func LoggingLinkObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Link) *krm.LoggingLinkObservedState {

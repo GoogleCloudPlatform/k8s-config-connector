@@ -24,3 +24,10 @@
   5. Created minimal and maximal fixtures and recorded real GCP traffic (`RECORD_AUDIT_PROBE=1 ./hack/record-gcp`).
 - **Impact**: Enables declarative management of GCP Cloud Logging LogScopes with KCC direct controller.
 
+### [2026-12-08] LoggingCMEKSettings Step 1a Prepopulate
+- **Context**: Prepopulating direct KRM types, identity, and judgement queue for LoggingCMEKSettings under Issue #17399.
+- **Problem**: `logging` has existing direct controllers in `v1beta1`. Running `generate-mapper` with `--multiversion` would rename existing v1beta1 mapper functions and break existing controllers. Furthermore, `TestKindNamesFollowServicePrefixes` flags `LoggingCMEKSettings` due to trailing plural `Settings`.
+- **Solution**: Maintained the established `apis/logging/generate.sh` pattern where `generate-types` and `generate-identity` target `v1alpha1` with `--prepopulate-resource`, and `generate-mapper` runs against `v1beta1` without `--multiversion` (which still emits the clean v1alpha1 mappers for `LoggingCMEKSettings`). Recorded `LoggingCMEKSettings` kind name exception in `kind_name_violations.txt` and missing alpha fields in `alpha-missingfields.txt`.
+- **Impact**: Successfully prepares `LoggingCMEKSettings` for Greenfield Step 1b (judgement queue triage).
+
+
