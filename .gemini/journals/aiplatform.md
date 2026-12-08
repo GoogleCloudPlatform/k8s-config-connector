@@ -507,3 +507,14 @@
      - Updated golden exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` and verified all `tests/apichecks/...` passed.
 - **Impact**: `AIPlatformRAGEngineConfig` is successfully prepopulated and ready for Step 1b (Judgement Queue Triage).
 
+### [2026-12-08] Greenfield Step 1b: Triaging Judgement Queue and Finalizing Direct KRM Types and Identity for AIPlatformRAGEngineConfig
+- **Context**: Triaging judgement queue and finalizing KRM types and identity for `AIPlatformRAGEngineConfig` (Issue #17294).
+- **Implementation & Learnings**:
+  1. **Parent Hierarchy**: Inlined `*parent.ProjectAndLocationRef` in `AIPlatformRAGEngineConfigSpec`, replacing the separate `projectRef` and `location` fields. This preserves the CRD schema while adding standard immutability validation to `location`.
+  2. **Singleton Resource & Identity**: `RagEngineConfig` is a regional singleton resource at `projects/{project}/locations/{location}/ragEngineConfig`. Retained `resourceID` in spec as optional while `AIPlatformRAGEngineConfigIdentity` uses the project and location parent segments.
+  3. **Empty ObservedState**: `RagEngineConfig` in proto contains only `name` and `rag_managed_db_config`; there are no server-assigned output-only fields, timestamps, or state enums. Commented-out `ObservedState` in status was verified and confirmed.
+  4. **Documentation Link**: Updated the REST documentation link to `https://cloud.google.com/vertex-ai/docs/reference/rest/v1/projects.locations/getRagEngineConfig` (which documents the singleton GET endpoint) and removed the `+kcc:guess=source-link` annotation.
+  5. **Judgement Queue**: Resolved all 4 open findings (`untriaged-bulk-generation`, `empty-observedstate`, `verify-resource-docs-link`, `location-or-parent-ref`) in `apis/aiplatform/judgement_queue.yaml` with `resolution: edited`.
+  6. **Validation**: Re-ran `./apis/aiplatform/generate.sh` and verified all apichecks, gcpurls, resourcefixture, and aiplatform tests pass.
+- **Impact**: `AIPlatformRAGEngineConfig` types, identity, and CRD manifests are triaged and finalized according to KCC standards.
+
