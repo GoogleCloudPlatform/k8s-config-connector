@@ -445,7 +445,9 @@ func MigrationCenterSettingSpec_FromProto(mapCtx *direct.MapContext, in *pb.Sett
 	}
 	out := &krm.MigrationCenterSettingSpec{}
 	// MISSING: Name
-	out.PreferenceSet = direct.LazyPtr(in.GetPreferenceSet())
+	if in.GetPreferenceSet() != "" {
+		out.PreferenceSetRef = &krm.MigrationCenterPreferenceSetRef{External: in.GetPreferenceSet()}
+	}
 	return out
 }
 func MigrationCenterSettingSpec_ToProto(mapCtx *direct.MapContext, in *krm.MigrationCenterSettingSpec) *pb.Settings {
@@ -454,7 +456,9 @@ func MigrationCenterSettingSpec_ToProto(mapCtx *direct.MapContext, in *krm.Migra
 	}
 	out := &pb.Settings{}
 	// MISSING: Name
-	out.PreferenceSet = direct.ValueOf(in.PreferenceSet)
+	if in.PreferenceSetRef != nil {
+		out.PreferenceSet = in.PreferenceSetRef.External
+	}
 	return out
 }
 func MigrationCenterSourceObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Source) *krm.MigrationCenterSourceObservedState {

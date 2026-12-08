@@ -130,3 +130,18 @@
   - Recorded untriaged fields in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
 - **Impact**: Pure mechanical prepopulation complete with clean compilation, passing unit tests, and passing `apichecks`.
 
+### 2026-12-08 Greenfield Step 1b judgement queue triage for MigrationCenterSetting
+- **Context**: Triaging judgement queue and finalizing direct KRM types, identity, and references for `MigrationCenterSetting` under `v1alpha1`.
+- **Solution**:
+  - Replaced separate `projectRef` and `location` fields in `MigrationCenterSettingSpec` with inlined `*parent.ProjectAndLocationRef`.
+  - Removed inapplicable `resourceID` field from `MigrationCenterSettingSpec` as `MigrationCenterSetting` is a singleton resource with fixed path `projects/{project}/locations/{location}/settings`.
+  - Converted `preferenceSet` string field to strongly-typed `PreferenceSetRef *MigrationCenterPreferenceSetRef`.
+  - Updated resource documentation link in `migrationcentersetting_types.go` to the REST reference for `getSettings` (`https://cloud.google.com/migration-center/docs/reference/rest/v1/projects.locations/getSettings`).
+  - Confirmed `MigrationCenterSettingIdentity` implements `identity.IdentityV2` with canonical singleton template format.
+  - Omitted `ObservedState` as the proto defines no server-populated output-only fields beyond identity `.name`.
+  - Resolved all 6 entries for `MigrationCenterSetting` in `apis/migrationcenter/judgement_queue.yaml`.
+  - Regenerated CRD, deepcopy code, and mappers via `apis/migrationcenter/generate.sh`.
+  - Re-recorded `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` to reflect the updated spec reference field.
+- **Impact**: Clean, type-safe API for `MigrationCenterSetting` ready for Phase 2 direct controller implementation.
+
+
