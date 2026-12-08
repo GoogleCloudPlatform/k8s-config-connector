@@ -1150,6 +1150,7 @@ func TestCRDObjectTypes(t *testing.T) {
 		"clouddeployrollouts.clouddeploy.cnrm.cloud.google.com":                         true, // GCP known pattern: Empty oneof option (status.observedState.phases[].childRolloutJobs.advanceRolloutJobs[].advanceChildRolloutJob)
 		"dialogflowcxtools.dialogflowcx.cnrm.cloud.google.com":                          true, // GCP known pattern: Empty oneof option (spec.dataStoreSpec.fallbackPrompt)
 		"aiplatformragengineconfigs.aiplatform.cnrm.cloud.google.com":                   true, // GCP known pattern: Empty oneof option (spec.ragManagedDbConfig.basic)
+		"recaptchaenterprisepolicies.recaptchaenterprise.cnrm.cloud.google.com":         true, // GCP known pattern: Empty oneof option (spec.challengeRuleGroups[].challengeRules[].noChallenge)
 	}
 
 	crds, err := crdloader.LoadAllCRDs()

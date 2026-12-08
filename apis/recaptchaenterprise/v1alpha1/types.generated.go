@@ -18,8 +18,94 @@
 // krm.version: v1alpha1
 // proto.service: google.cloud.recaptchaenterprise.v1
 // resource: ReCAPTCHAEnterpriseFirewallPolicy:FirewallPolicy
+// resource: ReCAPTCHAEnterprisePolicy:Policy
 
 package v1alpha1
+
+// +kcc:proto=google.cloud.recaptchaenterprise.v1.ChallengeRule
+type ChallengeRule struct {
+	// Optional. A CEL condition that must be met for this rule to apply.
+	//  If unspecified, the rule applies unconditionally.
+	//  The following fields can be referenced in the condition:
+	//  * `score`
+	//  * `user_ip_address`
+	//  * `user_asn`
+	//  * `user_agent`
+	//  * `verified_bots.name`
+	//  * `verified_bots.bot_type`
+	//
+	//  Examples:
+	//  * `score < 0.5`
+	//  * `user_ip_address == "123.45.67.89"`
+	//  * `user_agent.contains("Chrome")`
+	//  * `score < 0.5 && user_ip_address == "123.45.67.89"`
+	// +kcc:proto:field=google.cloud.recaptchaenterprise.v1.ChallengeRule.condition
+	Condition *string `json:"condition,omitempty"`
+
+	// Do not present a challenge to the user.
+	// +kcc:proto:field=google.cloud.recaptchaenterprise.v1.ChallengeRule.no_challenge
+	NoChallenge *ChallengeRule_NoChallengeOutcome `json:"noChallenge,omitempty"`
+
+	// Present a challenge to the user.
+	// +kcc:proto:field=google.cloud.recaptchaenterprise.v1.ChallengeRule.challenge
+	Challenge *ChallengeRule_ChallengeOutcome `json:"challenge,omitempty"`
+}
+
+// +kcc:proto=google.cloud.recaptchaenterprise.v1.ChallengeRule.ChallengeOutcome
+type ChallengeRule_ChallengeOutcome struct {
+	// Optional. The difficulty of the challenge to present to the user.
+	//  If unspecified, `BALANCE` is used.
+	// +kcc:proto:field=google.cloud.recaptchaenterprise.v1.ChallengeRule.ChallengeOutcome.difficulty
+	Difficulty *string `json:"difficulty,omitempty"`
+}
+
+// +kcc:proto=google.cloud.recaptchaenterprise.v1.ChallengeRule.NoChallengeOutcome
+type ChallengeRule_NoChallengeOutcome struct {
+}
+
+// +kcc:proto=google.cloud.recaptchaenterprise.v1.ChallengeRuleGroup
+type ChallengeRuleGroup struct {
+	// Required. Action name provided at token generation. The action name is not
+	//  case-sensitive and can only contain alphanumeric characters, slashes, and
+	//  underscores. If "*" is provided, the rule group applies to all actions. If
+	//  multiple actions are provided, the rule group is applied to all of
+	//  them. This field is required.
+	// +kcc:proto:field=google.cloud.recaptchaenterprise.v1.ChallengeRuleGroup.actions
+	// +required
+	Actions []string `json:"actions,omitempty"`
+
+	// Required. A list of rules that configure when and how reCAPTCHA presents a
+	//  challenge. reCAPTCHA evaluates these rules in order and applies the first
+	//  one that matches.
+	// +kcc:proto:field=google.cloud.recaptchaenterprise.v1.ChallengeRuleGroup.challenge_rules
+	// +required
+	ChallengeRules []ChallengeRule `json:"challengeRules,omitempty"`
+}
+
+// +kcc:proto=google.cloud.recaptchaenterprise.v1.ClientSettings
+type ClientSettings struct {
+	// Optional. Domains or subdomains of websites allowed to use the policy. All
+	//  subdomains of an allowed domain are automatically allowed. A valid domain
+	//  requires a host and must not include any path, port, query or fragment.
+	//  Examples: 'example.com' or 'subdomain.example.com'
+	//  Each policy supports a maximum of 250 domains. To use a policy on more
+	//  domains, set `allow_all_domains` to true. When this is set, you are
+	//  responsible for validating the hostname by checking the
+	//  `token_properties.hostname` field in each assessment response against your
+	//  list of allowed domains.
+	// +kcc:proto:field=google.cloud.recaptchaenterprise.v1.ClientSettings.allowed_domains
+	AllowedDomains []string `json:"allowedDomains,omitempty"`
+
+	// Optional. If set to true, it means allowed_domains are not enforced.
+	// +kcc:proto:field=google.cloud.recaptchaenterprise.v1.ClientSettings.allow_all_domains
+	AllowAllDomains *bool `json:"allowAllDomains,omitempty"`
+
+	// Optional. Configuration for all API endpoints to protect with reCAPTCHA. If
+	//  this field is not set, reCAPTCHA will not automatically request tokens on
+	//  any API endpoints.
+	// +kcc:proto:field=google.cloud.recaptchaenterprise.v1.ClientSettings.protected_endpoint_group
+	ProtectedEndpointGroup *ProtectedEndpointGroup `json:"protectedEndpointGroup,omitempty"`
+}
 
 // +kcc:proto=google.cloud.recaptchaenterprise.v1.FirewallAction
 type FirewallAction struct {
@@ -133,3 +219,63 @@ type FirewallPolicy struct {
 	Actions []FirewallAction `json:"actions,omitempty"`
 }
 */
+
+/* found existing non-generated go type with proto tag "google.cloud.recaptchaenterprise.v1.Policy", skipping
+
+// +kcc:proto=google.cloud.recaptchaenterprise.v1.Policy
+type Policy struct {
+	// Identifier. Resource name for this policy.
+	//  Format: "projects/{project}/keys/{key}/policy" for a policy under a key.
+	// +kcc:proto:field=google.cloud.recaptchaenterprise.v1.Policy.name
+	Name *string `json:"name,omitempty"`
+
+	// Required. Configuration for clients protected by this policy.
+	// +kcc:proto:field=google.cloud.recaptchaenterprise.v1.Policy.client_settings
+	ClientSettings *ClientSettings `json:"clientSettings,omitempty"`
+
+	// Optional. Rules to configure the behavior of reCAPTCHA for showing a
+	//  challenge. Rule groups are evaluated in order. Evaluation stops when the
+	//  first matching rule group is found.
+	// +kcc:proto:field=google.cloud.recaptchaenterprise.v1.Policy.challenge_rule_groups
+	ChallengeRuleGroups []ChallengeRuleGroup `json:"challengeRuleGroups,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.recaptchaenterprise.v1.ProtectedEndpoint
+type ProtectedEndpoint struct {
+	// Required. URI path of the API endpoint to protect. Must start with '/'.
+	//  Supports glob characters '*' to match a single path segment and '**' to
+	//  match multiple path segments. Standalone root catch-alls ('/*' and '/**')
+	//  are invalid because it can negatively impact performance to trigger
+	//  reCAPTCHA on every single request to your backend.
+	//
+	//  Matching is evaluated against the URL path only (domain, scheme, and query
+	//  parameters are ignored).
+	//
+	//  Examples:
+	//  - `/login` matches `/login`, `https://example.com/login`, and
+	//  `/login?query=1`, but not `/login/step1`.
+	//  - `/products/*` matches `/products/123`, but not `/products/123/456`.
+	//  - `/content/**` matches `/content/articles/2024/01/01`.
+	// +kcc:proto:field=google.cloud.recaptchaenterprise.v1.ProtectedEndpoint.path
+	// +required
+	Path *string `json:"path,omitempty"`
+
+	// Required. Action name to be used for token generation for this endpoint.
+	//  The action name can only contain alphanumeric characters, slashes, and
+	//  underscores.
+	// +kcc:proto:field=google.cloud.recaptchaenterprise.v1.ProtectedEndpoint.action
+	// +required
+	Action *string `json:"action,omitempty"`
+}
+
+// +kcc:proto=google.cloud.recaptchaenterprise.v1.ProtectedEndpointGroup
+type ProtectedEndpointGroup struct {
+	// Optional. List of API endpoints to automatically protect with reCAPTCHA. If
+	//  any of these endpoints is invoked from a page where a key bound to this
+	//  policy is installed, a reCAPTCHA token is automatically generated and
+	//  attached to the request. If multiple protected endpoints match a given API
+	//  endpoint, the first one in the list is used.
+	// +kcc:proto:field=google.cloud.recaptchaenterprise.v1.ProtectedEndpointGroup.protected_endpoints
+	ProtectedEndpoints []ProtectedEndpoint `json:"protectedEndpoints,omitempty"`
+}

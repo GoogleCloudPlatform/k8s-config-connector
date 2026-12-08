@@ -90,7 +90,7 @@ require (
 	cloud.google.com/go/parametermanager v1.1.0
 	cloud.google.com/go/pubsub v1.50.2
 	cloud.google.com/go/pubsublite v1.8.2
-	cloud.google.com/go/recaptchaenterprise/v2 v2.26.0
+	cloud.google.com/go/recaptchaenterprise/v2 v2.29.1
 	cloud.google.com/go/redis v1.29.0
 	cloud.google.com/go/saasplatform v0.9.0
 	cloud.google.com/go/secretmanager v1.20.0
