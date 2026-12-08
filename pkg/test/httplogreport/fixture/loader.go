@@ -280,7 +280,7 @@ func (d *Data) IsNonDeletable() bool {
 		"AIPlatformRAGEngineConfig",
 		"APIQuotaPreference", "APIQuotaAdjusterSettings",
 		"AppEngineServiceSplitTraffic",
-		"BigQueryJob", "BinaryAuthorizationPolicy",
+		"BigQueryJob", "BigQueryReservationBIReservation", "BinaryAuthorizationPolicy",
 		"CloudBuildBuild", "CloudDeployRelease",
 		"ComputeProjectMetadata", "ComputeSharedVPCHostProject",
 		"DataflowFlexTemplateJob", "DataflowJob",
