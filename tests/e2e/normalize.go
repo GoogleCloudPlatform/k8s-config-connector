@@ -1304,6 +1304,13 @@ func findLinksInKRMObject(t *testing.T, replacement *Replacements, u *unstructur
 					}
 				}
 			}
+			if u.GetKind() == "ReCAPTCHAEnterprisePolicy" {
+				parts := strings.Split(s, "/")
+				if len(parts) == 5 && parts[2] == "keys" {
+					keyID := parts[3]
+					replacement.PathIDs[keyID] = "${keyID}"
+				}
+			}
 			if u.GetKind() == "CCInsightsView" {
 				parts := strings.Split(s, "/")
 				if len(parts) > 0 {

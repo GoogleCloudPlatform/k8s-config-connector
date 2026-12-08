@@ -23,5 +23,5 @@ status:
     reason: UpToDate
     status: "True"
     type: Ready
-  externalRef: projects/${projectId}/keys/6LeehT8uAAAAAMXD8bFPuoZ0-SEKNit6FxMTJXaS/policy
+  externalRef: projects/${projectId}/keys/${keyID}/policy
   observedGeneration: 2

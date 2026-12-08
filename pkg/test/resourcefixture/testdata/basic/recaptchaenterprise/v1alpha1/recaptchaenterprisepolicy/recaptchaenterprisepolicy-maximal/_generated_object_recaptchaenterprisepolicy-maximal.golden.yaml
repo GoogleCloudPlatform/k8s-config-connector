@@ -37,5 +37,5 @@ status:
     reason: UpToDate
     status: "True"
     type: Ready
-  externalRef: projects/${projectId}/keys/6LefhT8uAAAAAJv8XlSJxuRwXTA7zM6sxGnw67r8/policy
+  externalRef: projects/${projectId}/keys/${keyID}/policy
   observedGeneration: 2

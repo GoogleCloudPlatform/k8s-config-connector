@@ -4,7 +4,7 @@
 - **Resource Name:** `recaptchaenterprisepolicy-${uniqueId}`
 - **Source Log:** `_http.log` (9 total HTTP entries, 4 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:6ad87718a05399b1`
+- **Integrity Hash:** `sha256:335175fd069fd94a`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
