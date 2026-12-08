@@ -60,12 +60,21 @@ ${CONTROLLERBUILDER} generate-types \
     --resource BackupDRRestoreTemplate:RestoreTemplate \
     --prepopulate-resource
 
+${CONTROLLERBUILDER} generate-types \
+    --service google.cloud.backupdr.v1 \
+    --api-version backupdr.cnrm.cloud.google.com/v1alpha1 \
+    --include-skipped-output \
+    --resource BackupDRDataSource:DataSource \
+    --prepopulate-resource
+
 ${CONTROLLERBUILDER} generate-identity \
     --service google.cloud.backupdr.v1 \
     --api-version backupdr.cnrm.cloud.google.com/v1alpha1 \
     --resource BackupDRRestoreVerificationPlan:RestoreVerificationPlan \
     --resource BackupDRAutoProtectionPolicy:AutoProtectionPolicy \
-    --resource BackupDRRestoreTemplate:RestoreTemplate
+    --resource BackupDRRestoreTemplate:RestoreTemplate \
+    --resource BackupDRDataSource:DataSource \
+    --pattern "BackupDRDataSource=projects/{project}/locations/{location}/backupVaults/{backupVault}/dataSources/{dataSource}"
 
 # --- v1beta1 ---
 ${CONTROLLERBUILDER} generate-types \

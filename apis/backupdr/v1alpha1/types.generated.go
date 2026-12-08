@@ -21,8 +21,13 @@
 // resource: BackupDRRestoreVerificationPlan:RestoreVerificationPlan
 // resource: BackupDRAutoProtectionPolicy:AutoProtectionPolicy
 // resource: BackupDRRestoreTemplate:RestoreTemplate
+// resource: BackupDRDataSource:DataSource
 
 package v1alpha1
+
+import (
+	common "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common"
+)
 
 /* found existing non-generated go type with proto tag "google.cloud.backupdr.v1.AutoProtectionPolicy", skipping
 
@@ -46,6 +51,51 @@ type AutoProtectionPolicy struct {
 	//  If this is provided on update, it must match the server's etag.
 	// +kcc:proto:field=google.cloud.backupdr.v1.AutoProtectionPolicy.etag
 	Etag *string `json:"etag,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.backupdr.v1.BackupApplianceBackupConfig
+type BackupApplianceBackupConfig struct {
+	// The name of the backup appliance.
+	// +kcc:proto:field=google.cloud.backupdr.v1.BackupApplianceBackupConfig.backup_appliance_name
+	BackupApplianceName *string `json:"backupApplianceName,omitempty"`
+
+	// The ID of the backup appliance.
+	// +kcc:proto:field=google.cloud.backupdr.v1.BackupApplianceBackupConfig.backup_appliance_id
+	BackupApplianceID *int64 `json:"backupApplianceID,omitempty"`
+
+	// The ID of the SLA of this application.
+	// +kcc:proto:field=google.cloud.backupdr.v1.BackupApplianceBackupConfig.sla_id
+	SlaID *int64 `json:"slaID,omitempty"`
+
+	// The name of the application.
+	// +kcc:proto:field=google.cloud.backupdr.v1.BackupApplianceBackupConfig.application_name
+	ApplicationName *string `json:"applicationName,omitempty"`
+
+	// The name of the host where the application is running.
+	// +kcc:proto:field=google.cloud.backupdr.v1.BackupApplianceBackupConfig.host_name
+	HostName *string `json:"hostName,omitempty"`
+
+	// The name of the SLT associated with the application.
+	// +kcc:proto:field=google.cloud.backupdr.v1.BackupApplianceBackupConfig.slt_name
+	SltName *string `json:"sltName,omitempty"`
+
+	// The name of the SLP associated with the application.
+	// +kcc:proto:field=google.cloud.backupdr.v1.BackupApplianceBackupConfig.slp_name
+	SlpName *string `json:"slpName,omitempty"`
+}
+
+/* unreachable type BackupConfigInfo
+// +kcc:proto=google.cloud.backupdr.v1.BackupConfigInfo
+type BackupConfigInfo struct {
+
+	// Configuration for a Google Cloud resource.
+	// +kcc:proto:field=google.cloud.backupdr.v1.BackupConfigInfo.gcp_backup_config
+	GcpBackupConfig *GcpBackupConfig `json:"gcpBackupConfig,omitempty"`
+
+	// Configuration for an application backed up by a Backup Appliance.
+	// +kcc:proto:field=google.cloud.backupdr.v1.BackupConfigInfo.backup_appliance_backup_config
+	BackupApplianceBackupConfig *BackupApplianceBackupConfig `json:"backupApplianceBackupConfig,omitempty"`
 }
 */
 
@@ -84,6 +134,35 @@ type BindingSummary struct {
 }
 */
 
+/* unreachable type CloudSQLInstanceDataSourceProperties
+// +kcc:proto=google.cloud.backupdr.v1.CloudSqlInstanceDataSourceProperties
+type CloudSQLInstanceDataSourceProperties struct {
+}
+*/
+
+// +kcc:proto=google.cloud.backupdr.v1.ComputeInstanceDataSourceProperties
+type ComputeInstanceDataSourceProperties struct {
+	// Name of the compute instance backed up by the datasource.
+	// +kcc:proto:field=google.cloud.backupdr.v1.ComputeInstanceDataSourceProperties.name
+	Name *string `json:"name,omitempty"`
+
+	// The description of the Compute Engine instance.
+	// +kcc:proto:field=google.cloud.backupdr.v1.ComputeInstanceDataSourceProperties.description
+	Description *string `json:"description,omitempty"`
+
+	// The machine type of the instance.
+	// +kcc:proto:field=google.cloud.backupdr.v1.ComputeInstanceDataSourceProperties.machine_type
+	MachineType *string `json:"machineType,omitempty"`
+
+	// The total number of disks attached to the Instance.
+	// +kcc:proto:field=google.cloud.backupdr.v1.ComputeInstanceDataSourceProperties.total_disk_count
+	TotalDiskCount *int64 `json:"totalDiskCount,omitempty"`
+
+	// The sum of all the disk sizes.
+	// +kcc:proto:field=google.cloud.backupdr.v1.ComputeInstanceDataSourceProperties.total_disk_size_gb
+	TotalDiskSizeGB *int64 `json:"totalDiskSizeGB,omitempty"`
+}
+
 // +kcc:proto=google.cloud.backupdr.v1.Criteria
 type Criteria struct {
 	// Required. A list of matching conditions that a resource must meet to be
@@ -93,11 +172,148 @@ type Criteria struct {
 	MatchingConditions []MatchingCondition `json:"matchingConditions,omitempty"`
 }
 
+/* found existing non-generated go type with proto tag "google.cloud.backupdr.v1.DataSource", skipping
+
+// +kcc:proto=google.cloud.backupdr.v1.DataSource
+type DataSource struct {
+
+	// Optional. Resource labels to represent user provided metadata.
+	//  No labels currently defined:
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSource.labels
+	Labels map[string]string `json:"labels,omitempty"`
+
+	// Number of backups in the data source.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSource.backup_count
+	BackupCount *int64 `json:"backupCount,omitempty"`
+
+	// Server specified ETag for the ManagementServer resource to prevent
+	//  simultaneous updates from overwiting each other.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSource.etag
+	Etag *string `json:"etag,omitempty"`
+
+	// The number of bytes (metadata and data) stored in this datasource.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSource.total_stored_bytes
+	TotalStoredBytes *int64 `json:"totalStoredBytes,omitempty"`
+
+	// The backed up resource is a Google Cloud resource.
+	//  The word 'DataSource' was included in the names to indicate that this is
+	//  the representation of the Google Cloud resource used within the
+	//  DataSource object.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSource.data_source_gcp_resource
+	DataSourceGcpResource *DataSourceGcpResource `json:"dataSourceGcpResource,omitempty"`
+
+	// The backed up resource is a backup appliance application.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSource.data_source_backup_appliance_application
+	DataSourceBackupApplianceApplication *DataSourceBackupApplianceApplication `json:"dataSourceBackupApplianceApplication,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.backupdr.v1.DataSourceBackupApplianceApplication
+type DataSourceBackupApplianceApplication struct {
+	// The name of the Application as known to the Backup Appliance.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSourceBackupApplianceApplication.application_name
+	ApplicationName *string `json:"applicationName,omitempty"`
+
+	// Appliance name.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSourceBackupApplianceApplication.backup_appliance
+	BackupAppliance *string `json:"backupAppliance,omitempty"`
+
+	// Appliance Id of the Backup Appliance.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSourceBackupApplianceApplication.appliance_id
+	ApplianceID *int64 `json:"applianceID,omitempty"`
+
+	// The type of the application. e.g. VMBackup
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSourceBackupApplianceApplication.type
+	Type *string `json:"type,omitempty"`
+
+	// The appid field of the application within the Backup Appliance.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSourceBackupApplianceApplication.application_id
+	ApplicationID *int64 `json:"applicationID,omitempty"`
+
+	// Hostname of the host where the application is running.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSourceBackupApplianceApplication.hostname
+	Hostname *string `json:"hostname,omitempty"`
+
+	// Hostid of the application host.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSourceBackupApplianceApplication.host_id
+	HostID *int64 `json:"hostID,omitempty"`
+}
+
+// +kcc:proto=google.cloud.backupdr.v1.DataSourceGcpResource
+type DataSourceGcpResource struct {
+
+	// Location of the resource: <region>/<zone>/"global"/"unspecified".
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSourceGcpResource.location
+	Location *string `json:"location,omitempty"`
+
+	// The type of the Google Cloud resource. Use the Unified Resource Type,
+	//  eg. compute.googleapis.com/Instance.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSourceGcpResource.type
+	Type *string `json:"type,omitempty"`
+
+	// ComputeInstanceDataSourceProperties has a subset of Compute Instance
+	//  properties that are useful at the Datasource level.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSourceGcpResource.compute_instance_datasource_properties
+	ComputeInstanceDatasourceProperties *ComputeInstanceDataSourceProperties `json:"computeInstanceDatasourceProperties,omitempty"`
+
+	// DiskDataSourceProperties has a subset of Disk properties that are useful
+	//  at the Datasource level.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSourceGcpResource.disk_datasource_properties
+	DiskDatasourceProperties *DiskDataSourceProperties `json:"diskDatasourceProperties,omitempty"`
+}
+
+// +kcc:proto=google.cloud.backupdr.v1.DiskDataSourceProperties
+type DiskDataSourceProperties struct {
+	// Name of the disk backed up by the datasource.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DiskDataSourceProperties.name
+	Name *string `json:"name,omitempty"`
+
+	// The description of the disk.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DiskDataSourceProperties.description
+	Description *string `json:"description,omitempty"`
+
+	// The type of the disk.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DiskDataSourceProperties.type
+	Type *string `json:"type,omitempty"`
+
+	// The size of the disk in GB.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DiskDataSourceProperties.size_gb
+	SizeGB *int64 `json:"sizeGB,omitempty"`
+}
+
 /* unreachable type ExecutionSummary
 // +kcc:proto=google.cloud.backupdr.v1.ExecutionSummary
 type ExecutionSummary struct {
 }
 */
+
+// +kcc:proto=google.cloud.backupdr.v1.GcpBackupConfig
+type GcpBackupConfig struct {
+	// The name of the backup plan.
+	// +kcc:proto:field=google.cloud.backupdr.v1.GcpBackupConfig.backup_plan
+	BackupPlan *string `json:"backupPlan,omitempty"`
+
+	// The description of the backup plan.
+	// +kcc:proto:field=google.cloud.backupdr.v1.GcpBackupConfig.backup_plan_description
+	BackupPlanDescription *string `json:"backupPlanDescription,omitempty"`
+
+	// The name of the backup plan association.
+	// +kcc:proto:field=google.cloud.backupdr.v1.GcpBackupConfig.backup_plan_association
+	BackupPlanAssociation *string `json:"backupPlanAssociation,omitempty"`
+
+	// The names of the backup plan rules which point to this backupvault
+	// +kcc:proto:field=google.cloud.backupdr.v1.GcpBackupConfig.backup_plan_rules
+	BackupPlanRules []string `json:"backupPlanRules,omitempty"`
+
+	// The name of the backup plan revision.
+	// +kcc:proto:field=google.cloud.backupdr.v1.GcpBackupConfig.backup_plan_revision_name
+	BackupPlanRevisionName *string `json:"backupPlanRevisionName,omitempty"`
+
+	// The user friendly id of the backup plan revision.
+	//  E.g. v0, v1 etc.
+	// +kcc:proto:field=google.cloud.backupdr.v1.GcpBackupConfig.backup_plan_revision_id
+	BackupPlanRevisionID *string `json:"backupPlanRevisionID,omitempty"`
+}
 
 // +kcc:proto=google.cloud.backupdr.v1.KeyValuePair
 type KeyValuePair struct {
@@ -402,11 +618,116 @@ type AutoProtectionPolicyObservedState struct {
 }
 */
 
+// +kcc:observedstate:proto=google.cloud.backupdr.v1.BackupConfigInfo
+type BackupConfigInfoObservedState struct {
+	// Output only. The status of the last backup to this BackupVault
+	// +kcc:proto:field=google.cloud.backupdr.v1.BackupConfigInfo.last_backup_state
+	LastBackupState *string `json:"lastBackupState,omitempty"`
+
+	// Output only. If the last backup were successful, this field has the
+	//  consistency date.
+	// +kcc:proto:field=google.cloud.backupdr.v1.BackupConfigInfo.last_successful_backup_consistency_time
+	LastSuccessfulBackupConsistencyTime *string `json:"lastSuccessfulBackupConsistencyTime,omitempty"`
+
+	// Output only. If the last backup failed, this field has the error message.
+	// +kcc:proto:field=google.cloud.backupdr.v1.BackupConfigInfo.last_backup_error
+	LastBackupError *common.Status `json:"lastBackupError,omitempty"`
+
+	// Configuration for a Google Cloud resource.
+	// +kcc:proto:field=google.cloud.backupdr.v1.BackupConfigInfo.gcp_backup_config
+	GcpBackupConfig *GcpBackupConfig `json:"gcpBackupConfig,omitempty"`
+
+	// Configuration for an application backed up by a Backup Appliance.
+	// +kcc:proto:field=google.cloud.backupdr.v1.BackupConfigInfo.backup_appliance_backup_config
+	BackupApplianceBackupConfig *BackupApplianceBackupConfig `json:"backupApplianceBackupConfig,omitempty"`
+}
+
 // +kcc:observedstate:proto=google.cloud.backupdr.v1.BindingSummary
 type BindingSummaryObservedState struct {
 	// Output only. Total count of Projects protected with this policy.
 	// +kcc:proto:field=google.cloud.backupdr.v1.BindingSummary.project_count
 	ProjectCount *int64 `json:"projectCount,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.backupdr.v1.CloudSqlInstanceDataSourceProperties
+type CloudSQLInstanceDataSourcePropertiesObservedState struct {
+	// Output only. Name of the Cloud SQL instance backed up by the datasource.
+	//  Format:
+	//  projects/{project}/instances/{instance}
+	// +kcc:proto:field=google.cloud.backupdr.v1.CloudSqlInstanceDataSourceProperties.name
+	Name *string `json:"name,omitempty"`
+
+	// Output only. The installed database version of the Cloud SQL instance.
+	// +kcc:proto:field=google.cloud.backupdr.v1.CloudSqlInstanceDataSourceProperties.database_installed_version
+	DatabaseInstalledVersion *string `json:"databaseInstalledVersion,omitempty"`
+
+	// Output only. The instance creation timestamp.
+	// +kcc:proto:field=google.cloud.backupdr.v1.CloudSqlInstanceDataSourceProperties.instance_create_time
+	InstanceCreateTime *string `json:"instanceCreateTime,omitempty"`
+
+	// Output only. The tier (or machine type) for this instance. Example:
+	//  `db-custom-1-3840`
+	// +kcc:proto:field=google.cloud.backupdr.v1.CloudSqlInstanceDataSourceProperties.instance_tier
+	InstanceTier *string `json:"instanceTier,omitempty"`
+}
+
+/* found existing non-generated go type with proto tag "google.cloud.backupdr.v1.DataSource", skipping
+
+// +kcc:observedstate:proto=google.cloud.backupdr.v1.DataSource
+type DataSourceObservedState struct {
+	// Output only. Identifier. Name of the datasource to create.
+	//  It must have the
+	//  format`"projects/{project}/locations/{location}/backupVaults/{backupvault}/dataSources/{datasource}"`.
+	//  `{datasource}` cannot be changed after creation. It must be between 3-63
+	//  characters long and must be unique within the backup vault.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSource.name
+	Name *string `json:"name,omitempty"`
+
+	// Output only. The DataSource resource instance state.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSource.state
+	State *string `json:"state,omitempty"`
+
+	// Output only. The time when the instance was created.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSource.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// Output only. The time when the instance was updated.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSource.update_time
+	UpdateTime *string `json:"updateTime,omitempty"`
+
+	// Output only. The backup configuration state.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSource.config_state
+	ConfigState *string `json:"configState,omitempty"`
+
+	// Output only. Details of how the resource is configured for backup.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSource.backup_config_info
+	BackupConfigInfo *BackupConfigInfoObservedState `json:"backupConfigInfo,omitempty"`
+
+	// The backed up resource is a Google Cloud resource.
+	//  The word 'DataSource' was included in the names to indicate that this is
+	//  the representation of the Google Cloud resource used within the
+	//  DataSource object.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSource.data_source_gcp_resource
+	DataSourceGcpResource *DataSourceGcpResourceObservedState `json:"dataSourceGcpResource,omitempty"`
+
+	// Output only. This field is set to true if the backup is blocked by vault
+	//  access restriction.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSource.backup_blocked_by_vault_access_restriction
+	BackupBlockedByVaultAccessRestriction *bool `json:"backupBlockedByVaultAccessRestriction,omitempty"`
+}
+*/
+
+// +kcc:observedstate:proto=google.cloud.backupdr.v1.DataSourceGcpResource
+type DataSourceGcpResourceObservedState struct {
+	// Output only. Full resource pathname URL of the source Google Cloud
+	//  resource.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSourceGcpResource.gcp_resourcename
+	GcpResourcename *string `json:"gcpResourcename,omitempty"`
+
+	// Output only. CloudSqlInstanceDataSourceProperties has a subset of Cloud
+	//  SQL Instance properties that are useful at the Datasource level.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSourceGcpResource.cloud_sql_instance_datasource_properties
+	CloudSQLInstanceDatasourceProperties *CloudSQLInstanceDataSourcePropertiesObservedState `json:"cloudSQLInstanceDatasourceProperties,omitempty"`
 }
 
 // +kcc:observedstate:proto=google.cloud.backupdr.v1.ExecutionSummary
