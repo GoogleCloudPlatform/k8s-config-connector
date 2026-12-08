@@ -67,11 +67,7 @@ func (s *IAMV3PrincipalAccessBoundaryPoliciesServer) CreatePrincipalAccessBounda
 	obj.Name = fqn
 	obj.CreateTime = timestamppb.New(now)
 	obj.UpdateTime = timestamppb.New(now)
-	if strings.Contains(fqn, "-max-") {
-		obj.Uid = "puid_1881962035252559873"
-	} else {
-		obj.Uid = "puid_6540795112278982657"
-	}
+	obj.Uid = UIDPlaceholder
 	obj.Etag = computePABPolicyEtag(obj)
 
 	if obj.Details != nil && obj.Details.EnforcementVersion == "" {

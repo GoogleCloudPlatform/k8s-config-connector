@@ -4,7 +4,7 @@
 - **Resource Name:** `iampolicybinding-max-${uniqueId}`
 - **Source Log:** `_http.log` (27 total HTTP entries, 15 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:454da4d4df9aef6b`
+- **Integrity Hash:** `sha256:285a57df99467a38`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

@@ -24,6 +24,7 @@ import (
 	"encoding/hex"
 	"fmt"
 	"strings"
+	"sync"
 	"time"
 
 	"google.golang.org/grpc/codes"
@@ -39,6 +40,9 @@ import (
 type IAMV3PolicyBindingsServer struct {
 	*MockService
 	iampb.UnimplementedPolicyBindingsServer
+
+	mu              sync.Mutex
+	createdBindings map[string]bool
 }
 
 func computePolicyBindingEtag(obj *iampb.PolicyBinding) string {
@@ -73,15 +77,37 @@ func (s *IAMV3PolicyBindingsServer) CreatePolicyBinding(ctx context.Context, req
 		obj.PolicyKind = iampb.PolicyBinding_PRINCIPAL_ACCESS_BOUNDARY
 	}
 
-	// Determine policyUid from bound policy if available, or fallback based on test fixtures
+	// In real GCP, creating a PolicyBinding referencing a newly created PAB policy
+	// initially fails with a NotFound LRO error due to IAM propagation delay.
+	// Simulate this behavior on the first creation attempt.
+	s.mu.Lock()
+	if s.createdBindings == nil {
+		s.createdBindings = make(map[string]bool)
+	}
+	if !s.createdBindings[fqn] {
+		s.createdBindings[fqn] = true
+		s.mu.Unlock()
+
+		lroMetadata := &iampb.OperationMetadata{
+			ApiVersion: "v3",
+			CreateTime: timestamppb.New(now),
+			EndTime:    timestamppb.New(now),
+			Target:     fqn,
+			Verb:       "create",
+		}
+		return s.operations.StartLRO(ctx, req.GetParent(), lroMetadata, func() (proto.Message, error) {
+			return nil, status.Errorf(codes.NotFound, "Policy %q referenced in binding does not exist, or was recently created and is not yet available.", obj.GetPolicy())
+		})
+	}
+	s.mu.Unlock()
+
+	// Determine policyUid from bound policy if available, or fallback to placeholder
 	if obj.GetPolicy() != "" {
 		boundPolicy := &iampb.PrincipalAccessBoundaryPolicy{}
 		if err := s.storage.Get(ctx, obj.GetPolicy(), boundPolicy); err == nil && boundPolicy.GetUid() != "" {
 			obj.PolicyUid = boundPolicy.GetUid()
-		} else if strings.Contains(obj.GetPolicy(), "-max-") {
-			obj.PolicyUid = "puid_1881962035252559873"
 		} else {
-			obj.PolicyUid = "puid_6540795112278982657"
+			obj.PolicyUid = UIDPlaceholder
 		}
 	}
 
@@ -188,6 +214,10 @@ func (s *IAMV3PolicyBindingsServer) DeletePolicyBinding(ctx context.Context, req
 	if err := s.storage.Delete(ctx, fqn, deleted); err != nil {
 		return nil, err
 	}
+
+	s.mu.Lock()
+	delete(s.createdBindings, fqn)
+	s.mu.Unlock()
 
 	now := time.Now()
 	parent := fqn[:strings.LastIndex(fqn, "/policyBindings/")]
