@@ -22,6 +22,8 @@
   - Added `common.NormalizeGreenfieldReferences` in `AdapterForObject` and mapped `OrganizationRef` and `Location` in `Export`.
   - Round-trip fuzzer verified via `FOCUS=SecurityCenterManagementSecurityHealthAnalyticsCustomModule go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers`.
   - Minimal and maximal E2E fixtures created under `pkg/test/resourcefixture/testdata/basic/securitycentermanagement/v1alpha1/securitycentermanagementsecurityhealthanalyticscustommodule/`, exercising all CRD spec fields and clearing missing field exceptions from `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
-  - Real GCP recording against `organizations/${TEST_ORG_ID}` is blocked due to missing organization-level IAM permissions (`securitycentermanagement.securityHealthAnalyticsCustomModules.create`) on the test runner service account, which will be emulated and aligned via MockGCP in Step 3.
+  - Granted `roles/securitycenter.settingsEditor` on `organizations/${TEST_ORG_ID}` to the test runner service account, unblocking live GCP testing.
+  - Successfully recorded both minimal and maximal fixtures against real GCP using `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`.
+  - In `Update`, fetched the fully-populated resource via `GetSecurityHealthAnalyticsCustomModule` after PATCH to ensure status `ObservedState` is complete and the HTTP log captures the updated end-state (`customConfig`), as GCP's `UpdateSecurityHealthAnalyticsCustomModule` PATCH response returns a partial message omitting `customConfig`.
 
 

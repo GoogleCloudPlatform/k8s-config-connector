@@ -218,6 +218,15 @@ func (a *SecurityHealthAnalyticsCustomModuleAdapter) Update(ctx context.Context,
 			return fmt.Errorf("updating SecurityHealthAnalyticsCustomModule %s: %w", a.id, err)
 		}
 		log.V(2).Info("successfully updated SecurityHealthAnalyticsCustomModule", "name", a.id)
+
+		// Fetch fully-populated resource after update to ensure complete status and final state
+		getReq := &securitycentermanagementpb.GetSecurityHealthAnalyticsCustomModuleRequest{Name: a.id.String()}
+		latest, err := a.gcpClient.GetSecurityHealthAnalyticsCustomModule(ctx, getReq)
+		if err != nil {
+			return fmt.Errorf("getting SecurityHealthAnalyticsCustomModule %s after update: %w", a.id, err)
+		}
+		updated = latest
+		a.actual = updated
 	}
 
 	status := &krm.SecurityCenterManagementSecurityHealthAnalyticsCustomModuleStatus{}
