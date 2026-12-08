@@ -52,5 +52,13 @@
 - **Singleton & Non-Deletable Lifecycle**: `AutoMigrationConfig` in `google.cloud.config.v1` is a singleton resource per location that only supports `GetAutoMigrationConfig` and `UpdateAutoMigrationConfig` (no delete RPC). The controller logs that deletion is not supported and releases finalizers cleanly. Added `ConfigAutoMigrationConfig` to `IsNonDeletable()` in `pkg/test/httplogreport/fixture/loader.go` so HTTP lifecycle validation passes V4 (Delete).
 - **Fixtures & Real-GCP Verification**: Created minimal (`configautomigrationconfig-minimal`) and maximal (`configautomigrationconfig-maximal` with mutable update `autoMigrationEnabled: true -> false`) fixtures. Recorded authentic golden logs and audit probes against real GCP using `RECORD_AUDIT_PROBE=1 ./hack/record-gcp` (both passed all 7/7 automated validation checks). Updated `alpha-missingfields.txt` via `TestCRDFieldPresenceInTestsForAlpha`.
 
+### 2026-12-08 ConfigAutoMigrationConfig MockGCP & Alignment
+- **Context**: Greenfield MockGCP implementation and golden log alignment for `ConfigAutoMigrationConfig` (Issue #17373).
+- **Mock Service Implementation**: Implemented `GetAutoMigrationConfig` and `UpdateAutoMigrationConfig` in `mockgcp/mockconfig/automigrationconfig.go`.
+- **Singleton Lifecycle**: `AutoMigrationConfig` exists as a singleton per project location. In `GetAutoMigrationConfig`, if the resource is not found in mock storage, a default `AutoMigrationConfig` is initialized and saved with `AutoMigrationEnabled: false`.
+- **LRO Handling**: `UpdateAutoMigrationConfig` updates `AutoMigrationEnabled` per `updateMask`, persists the object, and returns an asynchronous LRO with `OperationMetadata` (verb: "update", target: fqn) resolved via `s.operations.StartLRO`.
+- **Test Harness Registration**: Added `schema.GroupKind{Group: "configdeployment.cnrm.cloud.google.com", Kind: "ConfigAutoMigrationConfig"}` to `config/tests/samples/create/harness.go` to enable mock testing.
+- **Verification & Alignment**: Generated `_http_mock.log` for both `configautomigrationconfig-minimal` and `configautomigrationconfig-maximal` fixtures. All 8 `configdeployment` fixtures tests passed with zero discrepancies, and `TestGoldenLogAlignment` succeeded.
+
 
 
