@@ -104,10 +104,6 @@ spec:
                   AR when using partial redirection.
                 format: int32
                 type: integer
-              resourceID:
-                description: The ArtifactRegistryProjectSettings name. If not given,
-                  the metadata.name will be used.
-                type: string
             required:
             - projectRef
             type: object

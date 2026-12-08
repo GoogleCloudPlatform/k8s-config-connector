@@ -303,11 +303,6 @@ func (in *ArtifactRegistryProjectSettingsSpec) DeepCopyInto(out *ArtifactRegistr
 		*out = new(v1beta1.ProjectRef)
 		**out = **in
 	}
-	if in.ResourceID != nil {
-		in, out := &in.ResourceID, &out.ResourceID
-		*out = new(string)
-		**out = **in
-	}
 	if in.LegacyRedirectionState != nil {
 		in, out := &in.LegacyRedirectionState, &out.LegacyRedirectionState
 		*out = new(string)

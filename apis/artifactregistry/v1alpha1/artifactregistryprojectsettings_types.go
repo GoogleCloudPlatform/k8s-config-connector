@@ -15,8 +15,7 @@
 // API sources for ArtifactRegistryProjectSettings, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/1765b559c42386788ff0c6412491277b4791107a/google/devtools/artifactregistry/v1/settings.proto
 // +kcc:source:service-docs=https://cloud.google.com/artifacts/docs/
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/artifacts/docs/reference/rest/v1/projects.projectSettings
+// +kcc:source:resource-docs=https://cloud.google.com/artifact-registry/docs/reference/rest/v1/ProjectSettings
 
 package v1alpha1
 
@@ -35,8 +34,6 @@ type ArtifactRegistryProjectSettingsSpec struct {
 	// The project that this resource belongs to.
 	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
 
-	// The ArtifactRegistryProjectSettings name. If not given, the metadata.name will be used.
-	ResourceID *string `json:"resourceID,omitempty"`
 	// The redirection state of the legacy repositories in this project.
 	// +kcc:proto:field=google.devtools.artifactregistry.v1.ProjectSettings.legacy_redirection_state
 	LegacyRedirectionState *string `json:"legacyRedirectionState,omitempty"`
