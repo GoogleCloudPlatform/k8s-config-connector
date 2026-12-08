@@ -15,13 +15,12 @@
 // API sources for ReCAPTCHAEnterprisePolicy, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/28ba5d15234eff44241492ca72b135e1171fc537/google/cloud/recaptchaenterprise/v1/recaptchaenterprise.proto
 // +kcc:source:service-docs=https://cloud.google.com/recaptcha-enterprise/
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/recaptcha-enterprise/docs/reference/rest/v1/projects.keys.policy
+// +kcc:source:resource-docs=https://docs.cloud.google.com/recaptcha/docs/reference/rest/v1/projects.keys/getPolicy
 
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	recaptchaenterprisev1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/recaptchaenterprise/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -32,11 +31,11 @@ var ReCAPTCHAEnterprisePolicyGVK = GroupVersion.WithKind("ReCAPTCHAEnterprisePol
 // +kcc:spec:proto=google.cloud.recaptchaenterprise.v1.Policy
 // +kcc:required-from-proto
 type ReCAPTCHAEnterprisePolicySpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
+	// The RecaptchaEnterpriseKey this ReCAPTCHAEnterprisePolicy is created under.
+	// +required
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="parentRef is immutable"
+	ParentRef *recaptchaenterprisev1beta1.RecaptchaEnterpriseKeyRef `json:"parentRef"`
 
-	// The ReCAPTCHAEnterprisePolicy name. If not given, the metadata.name will be used.
-	ResourceID *string `json:"resourceID,omitempty"`
 	// Required. Configuration for clients protected by this policy.
 	// +kcc:proto:field=google.cloud.recaptchaenterprise.v1.Policy.client_settings
 	// +required

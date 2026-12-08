@@ -9,3 +9,14 @@
   2. Upgraded `cloud.google.com/go/recaptchaenterprise/v2` to `v2.29.1` using `go get`.
   3. Registered `recaptchaenterprisepolicies.recaptchaenterprise.cnrm.cloud.google.com` in `knownInvalidCRDs` in `tests/apichecks/crds_test.go` with `// GCP known pattern: Empty oneof option (spec.challengeRuleGroups[].challengeRules[].noChallenge)`.
 - **Impact**: Step 1b and subsequent controller implementation can proceed with the updated types and protobuf bindings in place.
+
+### [2026-12-08] ReCAPTCHAEnterprisePolicy Judgement Queue Triage & Finalization
+- **Context**: Triaging `apis/recaptchaenterprise/judgement_queue.yaml` and finalizing direct KRM types and identity for `ReCAPTCHAEnterprisePolicy`.
+- **Decisions**:
+  1. `ReCAPTCHAEnterprisePolicy` is a singleton child resource of `RecaptchaEnterpriseKey` with resource name pattern `projects/{project}/keys/{key}/policy`.
+  2. In accordance with the single-parent hierarchy rule (Case B of `PARENT_AND_IDENTITY.md`), `spec.projectRef` was removed and replaced with a required, immutable `spec.parentRef` referencing `recaptchaenterprisev1beta1.RecaptchaEnterpriseKeyRef`.
+  3. `spec.resourceID` was removed as `ReCAPTCHAEnterprisePolicy` is a singleton resource under its parent key without an independent resource ID.
+  4. The proto contains no server-generated output-only fields, so `observedState` was omitted from Status.
+  5. The resource documentation link was updated to `https://docs.cloud.google.com/recaptcha/docs/reference/rest/v1/projects.keys/getPolicy`.
+  6. Generated identity conformance tests in `recaptchaenterprisepolicy_identity_generated_test.go` and verified all tests in `apis/recaptchaenterprise/...` and `tests/apichecks/...` pass.
+

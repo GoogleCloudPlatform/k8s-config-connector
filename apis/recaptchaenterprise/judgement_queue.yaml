@@ -25,24 +25,34 @@ entries:
     group: recaptchaenterprise.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: triaged judgement queue; modelled parent as spec.parentRef (*recaptchaenterprisev1beta1.RecaptchaEnterpriseKeyRef), removed inapplicable ResourceID, updated resource-docs link, and confirmed observedState is omitted
   - kind: ReCAPTCHAEnterprisePolicy
     group: recaptchaenterprise.cnrm.cloud.google.com
     reason: empty-observedstate
     detail: nothing was generated into status.observedState; the proto probably marks no field OUTPUT_ONLY, so output fields landed in the Spec. Decide what belongs in status
-    status: open
+    status: resolved
+    resolution: edited
+    note: Policy has no output-only fields in the proto; observedState is omitted from Status
   - kind: ReCAPTCHAEnterprisePolicy
     group: recaptchaenterprise.cnrm.cloud.google.com
     reason: identity-root-unknown
     detail: pattern "projects/{project}/keys/{key}/policy" contains ancestor segment(s) keys/{key} with no matching reference or field on ReCAPTCHAEnterprisePolicySpec
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*recaptchaenterprisev1beta1.RecaptchaEnterpriseKeyRef); removed projectRef and ResourceID
   - kind: ReCAPTCHAEnterprisePolicy
     group: recaptchaenterprise.cnrm.cloud.google.com
     reason: parent-ref-not-modelled
     detail: the parent is projects/{project}/keys/{key}, and no KeyRef type exists to point at; add the parent resource first, then model this as a reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*recaptchaenterprisev1beta1.RecaptchaEnterpriseKeyRef); removed projectRef and ResourceID
   - kind: ReCAPTCHAEnterprisePolicy
     group: recaptchaenterprise.cnrm.cloud.google.com
     reason: verify-resource-docs-link
     detail: 'none of these loaded as a page ending in /v1/projects.keys.policy: https://docs.cloud.google.com/recaptcha-enterprise/docs/reference/rest/v1/projects.keys.policy'
-    status: open
+    status: resolved
+    resolution: edited
+    note: updated resource-docs link to valid REST reference page https://docs.cloud.google.com/recaptcha/docs/reference/rest/v1/projects.keys/getPolicy
