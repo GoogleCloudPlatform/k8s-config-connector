@@ -1421,9 +1421,6 @@
 [missing_field] crd=artifactregistryattachments.artifactregistry.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=artifactregistryattachments.artifactregistry.cnrm.cloud.google.com version=v1alpha1: field ".spec.target" is not set in unstructured objects
 [missing_field] crd=artifactregistryattachments.artifactregistry.cnrm.cloud.google.com version=v1alpha1: field ".spec.type" is not set in unstructured objects
-[missing_field] crd=artifactregistryprojectsettings.artifactregistry.cnrm.cloud.google.com version=v1alpha1: field ".spec.legacyRedirectionState" is not set in unstructured objects
-[missing_field] crd=artifactregistryprojectsettings.artifactregistry.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=artifactregistryprojectsettings.artifactregistry.cnrm.cloud.google.com version=v1alpha1: field ".spec.pullPercent" is not set in unstructured objects
 [missing_field] crd=artifactregistryvpcscconfigs.artifactregistry.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
 [missing_field] crd=artifactregistryvpcscconfigs.artifactregistry.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=artifactregistryvpcscconfigs.artifactregistry.cnrm.cloud.google.com version=v1alpha1: field ".spec.vpcscPolicy" is not set in unstructured objects

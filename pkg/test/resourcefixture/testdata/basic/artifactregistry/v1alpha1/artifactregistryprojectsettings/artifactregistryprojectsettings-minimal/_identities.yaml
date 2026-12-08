@@ -1,0 +1,6 @@
+- caisURL: //artifactregistry.googleapis.com/projects/${projectId}/projectSettings
+  group: artifactregistry.cnrm.cloud.google.com
+  kind: ArtifactRegistryProjectSettings
+  name: arprojectsettings-minimal-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1

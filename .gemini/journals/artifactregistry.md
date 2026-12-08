@@ -26,6 +26,17 @@
 - **Details**: `ArtifactRegistryProjectSettings` is a singleton resource directly under `projects/{project}` without a sub-resource ID placeholder. The proto defines no output-only fields (`ObservedState` commented out). `ResourceID` was removed from `Spec` as it is not applicable for this singleton resource. The REST resource doc link was updated to `https://cloud.google.com/artifact-registry/docs/reference/rest/v1/ProjectSettings`. All `judgement_queue.yaml` entries were triaged and resolved.
 - **Impact**: KRM types, CRD schema, identity, and reference definitions are finalized for controller implementation in Step 2.
 
+### [2026-12-08] Direct controller, E2E fixtures, and fuzzer for ArtifactRegistryProjectSettings
+- **Context**: Greenfield Step 2 (controller, fuzzer, and real-GCP E2E fixtures) for `ArtifactRegistryProjectSettings:ProjectSettings`.
+- **Details**:
+  - `ProjectSettings` is a project-level singleton with `GetProjectSettings` and `UpdateProjectSettings` RPCs (no GCP Create or Delete RPC). `Find()` retrieves existing settings, `Create()` safely detects existing settings or creates them via `UpdateProjectSettings`, and `Delete()` acknowledges deletion is unsupported and removes finalizers.
+  - Registered `ArtifactRegistryProjectSettings` in `pkg/test/httplogreport/fixture/loader.go` under non-deletable kinds so HTTP log validation check V4 recognizes it requires no DELETE RPC.
+  - In real GCP, legacy repository redirection from `gcr.io` is permanently enabled and frozen following Container Registry shutdown; updating `legacyRedirectionState` to any other state is rejected by GCP with `400: This field can no longer be updated: all gcr.io urls use Artifact Registry.`.
+  - `pullPercent` is only retained on GCP during partial redirection. Added `normalizeProjectSettings` to zero out `PullPercent` when `legacyRedirectionState != REDIRECTION_FROM_GCR_IO_PARTIAL_AND_COPYING`, preventing infinite reconciliation loops.
+  - Minimal and maximal E2E fixtures were recorded against real GCP project `cnrm-barni-4` with authentic golden logs (`_http.log`, `_audit_probe.log`, golden objects, and CAIS identities), passing all 7 validation checks (V1-V7).
+- **Impact**: Controller, mappers, fuzzer, and verified golden fixtures are ready for MockGCP implementation in Step 3.
+
+
 
 
 
