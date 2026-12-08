@@ -293,7 +293,8 @@ func (d *Data) IsNonDeletable() bool {
 		"PrivateCACertificate",
 		"Project", "Folder", "ResourceManagerPolicy",
 		"RetailAttributesConfig", "RetailCatalog", "RetailCompletionConfig",
-		"StorageControlFolderIntelligenceConfig":
+		"StorageControlFolderIntelligenceConfig",
+		"TasksCMEKConfig":
 		return true
 	}
 	return false
