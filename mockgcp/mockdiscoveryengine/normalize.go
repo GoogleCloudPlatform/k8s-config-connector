@@ -38,6 +38,18 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	transformFunc := func(m map[string]any) {
 		name, _ := m["name"].(string)
 		if strings.Contains(name, "/operations/") || m["done"] == true {
+			if meta, ok := m["metadata"].(map[string]any); ok {
+				if meta["@type"] == "type.googleapis.com/google.cloud.discoveryengine.v1.DeleteCmekConfigMetadata" {
+					return
+				}
+				if meta["@type"] == "type.googleapis.com/google.cloud.discoveryengine.v1.UpdateCmekConfigMetadata" {
+					if resp, ok := m["response"].(map[string]any); ok {
+						delete(resp, "kmsKeyVersion")
+						delete(resp, "notebooklmState")
+						delete(resp, "state")
+					}
+				}
+			}
 			if resp, ok := m["response"].(map[string]any); ok {
 				if len(resp) == 0 || (len(resp) == 1 && resp["@type"] == "type.googleapis.com/google.protobuf.Empty") {
 					delete(m, "response")

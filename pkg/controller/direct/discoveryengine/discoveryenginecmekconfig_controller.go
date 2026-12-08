@@ -36,7 +36,6 @@ import (
 
 	gcp "cloud.google.com/go/discoveryengine/apiv1"
 	discoveryenginepb "cloud.google.com/go/discoveryengine/apiv1/discoveryenginepb"
-	"google.golang.org/api/option"
 
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -104,30 +103,16 @@ func (m *modelCmekConfig) AdapterForURL(ctx context.Context, url string) (direct
 	}, nil
 }
 func (m *modelCmekConfig) client(ctx context.Context, location, projectID string) (*gcp.CmekConfigClient, error) {
-	var opts []option.ClientOption
-
-	config := m.config
-	if !config.UserProjectOverride || config.BillingProject == "" {
-		config.UserProjectOverride = true
-		config.BillingProject = projectID
-	}
-
-	opts, err := config.RESTClientOptions()
+	opts, err := restClientOptions(m.config, projectID, location)
 	if err != nil {
 		return nil, err
-	}
-
-	if location == "us" {
-		opts = append(opts, option.WithEndpoint("us-discoveryengine.googleapis.com:443"))
-	} else if location == "eu" {
-		opts = append(opts, option.WithEndpoint("eu-discoveryengine.googleapis.com:443"))
 	}
 
 	gcpClient, err := gcp.NewCmekConfigRESTClient(ctx, opts...)
 	if err != nil {
 		return nil, fmt.Errorf("building CmekConfig client: %w", err)
 	}
-	return gcpClient, err
+	return gcpClient, nil
 }
 
 type CmekConfigAdapter struct {
@@ -238,6 +223,9 @@ func (a *CmekConfigAdapter) setStatus(ctx context.Context, op directbase.Operati
 	status.ObservedState = DiscoveryEngineCMEKConfigObservedState_v1alpha1_FromProto(mapCtx, actual)
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
+	}
+	if status.ObservedState != nil {
+		status.ObservedState.IsDefault = direct.PtrTo(actual.GetIsDefault())
 	}
 	return op.UpdateStatus(ctx, status, nil)
 }

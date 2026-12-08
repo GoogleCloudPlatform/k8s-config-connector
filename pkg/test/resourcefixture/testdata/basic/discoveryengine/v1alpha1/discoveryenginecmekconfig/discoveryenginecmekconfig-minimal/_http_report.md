@@ -4,7 +4,7 @@
 - **Resource Name:** `discoveryenginecmekconfig-${uniqueId}`
 - **Source Log:** `_http.log` (22 total HTTP entries, 15 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:288c897f8933982b`
+- **Integrity Hash:** `sha256:71c883d1b15beba6`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

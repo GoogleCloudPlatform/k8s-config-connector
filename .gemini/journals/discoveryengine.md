@@ -274,7 +274,12 @@
      - Real GCP E2E fixtures (`discoveryenginedataconnector-minimal` and `discoveryenginedataconnector-maximal`) recorded against project `cnrm-barni-4` with `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`. Both produced `_audit_probe.log` and passed 7/7 automated validation checks in `_http_report.md`.
      - Static config updated via `dev/tasks/generate_static_config.py`.
 
-
-
+### [2026-12-07] DiscoveryEngineCMEKConfig MockGCP and Alignment
+- **Context**: Phase 3 (MockGCP and Alignment) implementation for `DiscoveryEngineCMEKConfig` (Issue #17267).
+- **Details & Learnings**:
+  1. **Mock Service**: Implemented `cmekConfigService` in `mockgcp/mockdiscoveryengine/cmekconfig.go` providing `UpdateCmekConfig`, `GetCmekConfig`, `ListCmekConfigs`, and `DeleteCmekConfig` methods with long-running operations. `UpdateCmekConfig` populates runtime status fields (`kmsKeyVersion`, `notebooklmState`, `state`) so `status.ObservedState` matches the recorded authentic real-GCP golden object.
+  2. **Regional Endpoints**: Aligned `DiscoveryEngineCMEKConfig` controller to use the shared `restClientOptions(m.config, projectID, location)` helper, routing regional traffic to `https://discoveryengine.us.rep.googleapis.com` per official DiscoveryEngine API specifications. In `mockgcp/mockdiscoveryengine/service.go`, `ExpectedHosts` retains the canonical endpoints `discoveryengine.googleapis.com` and `discoveryengine.us.rep.googleapis.com`.
+  3. **LRO Normalization**: In real GCP, the HTTP wire payload for the completed `UpdateCmekConfig` operation response does not include `kmsKeyVersion`, `notebooklmState`, and `state`. In `mockgcp/mockdiscoveryengine/normalize.go`, deleted those three fields from the LRO response payload in the HTTP log to align with the real GCP wire response. Also preserved the empty response body (`{"@type": "type.googleapis.com/google.protobuf.Empty"}`) for `DeleteCmekConfigMetadata` operations, which matches real GCP behavior where `DeleteCmekConfig` retains the empty response object in completed operations.
+  4. **Validation & Alignment**: Registered `DiscoveryEngineCMEKConfig` in `config/tests/samples/create/harness.go`. Generated and aligned `_http_mock.log` files for both `discoveryenginecmekconfig-minimal` and `discoveryenginecmekconfig-maximal` fixtures. All tests passed with zero discrepancies against authentic real GCP baseline logs (`TestGoldenLogAlignment` and `./dev/ci/presubmits/tests-e2e-fixtures-suite discoveryengine`).
 
 
