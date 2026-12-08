@@ -39,4 +39,12 @@
 - **Resource Details**: `AutoMigrationConfig` in `google.cloud.config.v1` has resource pattern `projects/{project}/locations/{location}/autoMigrationConfig`. It has `GetAutoMigrationConfig` and `UpdateAutoMigrationConfig` RPCs (declarative).
 - **Blocked Kinds**: Added `ConfigAutoMigrationConfig` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
 
+### 2026-12-08 ConfigAutoMigrationConfig Judgement Queue Triage & Types Finalization
+- **Context**: Triaging `judgement_queue.yaml` and finalizing direct KRM types and identity for `ConfigAutoMigrationConfig` (Issue #17337).
+- **Parent & Location**: `projects/{project}/locations/{location}/autoMigrationConfig` is a regional project-parented singleton resource. Inlined `*parent.ProjectAndLocationRef` in `ConfigAutoMigrationConfigSpec`.
+- **ResourceID**: Removed `ResourceID` from `ConfigAutoMigrationConfigSpec` because `AutoMigrationConfig` is a singleton resource with a fixed URL segment (`autoMigrationConfig`).
+- **Resource Docs**: Updated the resource doc link to the valid REST method documentation (`https://cloud.google.com/infrastructure-manager/docs/reference/rest/v1/projects.locations/getAutoMigrationConfig`) and removed `+kcc:guess=source-link`.
+- **Queue Resolution**: Resolved all entries for `ConfigAutoMigrationConfig` in `apis/configdeployment/judgement_queue.yaml`.
+
+
 
