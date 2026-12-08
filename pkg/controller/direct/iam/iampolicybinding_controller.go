@@ -25,6 +25,7 @@ import (
 	"strings"
 
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/iam/v1alpha1"
+	refs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/config"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/common"
@@ -242,13 +243,30 @@ func (a *PolicyBindingAdapter) Export(ctx context.Context) (*unstructured.Unstru
 	if mapCtx.Err() != nil {
 		return nil, mapCtx.Err()
 	}
+
+	obj.Spec.Location = &a.id.Location
+	if a.id.Project != "" {
+		obj.Spec.ProjectRef = &refs.ProjectRef{External: "projects/" + a.id.Project}
+	} else if a.id.Folder != "" {
+		obj.Spec.FolderRef = &refs.FolderRef{External: "folders/" + a.id.Folder}
+	} else if a.id.Organization != "" {
+		obj.Spec.OrganizationRef = &refs.OrganizationRef{External: "organizations/" + a.id.Organization}
+	}
+	if a.id.PolicyBinding != "" {
+		obj.Spec.ResourceID = &a.id.PolicyBinding
+	}
+
 	uObj, err := runtime.DefaultUnstructuredConverter.ToUnstructured(obj)
 	if err != nil {
 		return nil, err
 	}
 
 	u.Object = uObj
-	u.SetName(a.id.String())
+	if a.id.PolicyBinding != "" {
+		u.SetName(a.id.PolicyBinding)
+	} else {
+		u.SetName(a.id.String())
+	}
 	u.SetGroupVersionKind(krm.IAMPolicyBindingGVK)
 
 	return u, nil
