@@ -512,27 +512,6 @@ func buildKRMNormalizer(t *testing.T, u *unstructured.Unstructured, project test
 		})
 	}
 
-	// Specific to Workstations
-	switch u.GetKind() {
-	case "Workstation":
-		visitor.stringTransforms = append(visitor.stringTransforms, func(path string, s string) string {
-			if path == ".status.observedState.host" {
-				return normalizeWorkstationHost(s)
-			}
-			return s
-		})
-	case "WorkstationCluster":
-		visitor.stringTransforms = append(visitor.stringTransforms, func(path string, s string) string {
-			if path == ".status.observedState.clusterHostname" {
-				return normalizeWorkstationHost(s)
-			}
-			if path == ".status.observedState.serviceAttachmentUri" {
-				return normalizeWorkstationServiceAttachmentURI(s)
-			}
-			return s
-		})
-	}
-
 	// Specific to Datacatalog
 	visitor.replacePaths[".dataCatalogTimestamps.createTime"] = mockgcpregistry.PlaceholderTimestamp
 	visitor.replacePaths[".dataCatalogTimestamps.updateTime"] = mockgcpregistry.PlaceholderTimestamp
@@ -2011,19 +1990,6 @@ func normalizeHTTPResponses(t *testing.T, normalizer mockgcpregistry.Normalizer,
 		return s
 	})
 
-	// workstations
-	visitor.stringTransforms = append(visitor.stringTransforms, func(path string, s string) string {
-		switch {
-		case strings.HasSuffix(path, ".clusterHostname"):
-			return normalizeWorkstationHost(s)
-		case strings.HasSuffix(path, ".host"):
-			return normalizeWorkstationHost(s)
-		case strings.HasSuffix(path, ".serviceAttachmentUri"):
-			return normalizeWorkstationServiceAttachmentURI(s)
-		}
-		return s
-	})
-
 	// Run visitors
 	events.PrettifyJSON(func(requestURL string, obj map[string]any) {
 		if strings.Contains(requestURL, "metastore.googleapis.com") {
@@ -2307,17 +2273,4 @@ func normalizeMetastoreEndpointURI(s string) string {
 		return fmt.Sprintf("https://standalone-federation-%s-00000-0000000000-uc.a.run.app:443", matches[1])
 	}
 	return s
-}
-
-var (
-	workstationClusterHostnameRegex      = regexp.MustCompile(`cluster-[a-z0-9]+\.cloudworkstations\.dev`)
-	workstationServiceAttachmentURIRegex = regexp.MustCompile(`https://www.googleapis.com/compute/v1/projects/[^/]+/regions/([^/]+)/serviceAttachments/k8s1-sa-[^/]+-cloudshell-gateway-[^/]+`)
-)
-
-func normalizeWorkstationHost(s string) string {
-	return workstationClusterHostnameRegex.ReplaceAllString(s, "cluster-abcdef.cloudworkstations.dev")
-}
-
-func normalizeWorkstationServiceAttachmentURI(s string) string {
-	return workstationServiceAttachmentURIRegex.ReplaceAllString(s, "https://www.googleapis.com/compute/v1/projects/$${projectId}/regions/$1/serviceAttachments/k8s1-sa-abcdef-cloudshell-gateway-abcdef")
 }
