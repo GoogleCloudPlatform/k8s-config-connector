@@ -14,3 +14,10 @@
   - Aligned error messaging on 404 Not Found to match live GCP: `Reservation group <fqn> not found.`.
   - Re-reconciliation and mock tests pass for both `bigqueryreservationreservationgroup-minimal` and `bigqueryreservationreservationgroup-maximal`.
 
+### [2026-12-08] BigQueryReservationBiReservation Prepopulate Direct KRM Types
+- **Context**: Prepopulating direct KRM types, identity, and judgement queue for BigQueryReservationBiReservation (`v1alpha1`).
+- **Problem**: In GCP protobuf definitions (`google.cloud.bigquery.reservation.v1`), `BiReservation` is a singleton resource whose name format is `projects/{project}/locations/{location}/biReservation`. `acronyms.yaml` maps `Bi` to `BI`, which triggers `TestKindNamesFollowServicePrefixes` when using the issue's kind `BigQueryReservationBiReservation`.
+- **Solution**: Configured `generate.sh` with `--resource BigQueryReservationBiReservation:BiReservation` using `--prepopulate-resource` and `generate-identity`. Recorded the expected kind name exception in `kind_name_violations.txt` and untriaged missing fields in `alpha-missingfields.txt`.
+- **Impact**: Step 1b (`judgement`) can triage `apis/bigqueryreservation/judgement_queue.yaml` directly; the identity and reference types are generated deterministically and pass conformance testing.
+
+

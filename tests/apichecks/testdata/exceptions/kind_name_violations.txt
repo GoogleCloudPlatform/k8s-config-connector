@@ -3,6 +3,7 @@
 [kind-name-violation] kind=ApigeeregistryAPIDeployment api=apigeeregistry message=ApiDeployment: expected kind name is ApigeeRegistryAPIDeployment
 [kind-name-violation] kind=ApigeeregistryAPISpec api=apigeeregistry message=ApiSpec: expected kind name is ApigeeRegistryAPISpec
 [kind-name-violation] kind=ApihubSpec api=apihub message=Spec: expected kind name is APIHubSpec
+[kind-name-violation] kind=BigQueryReservationBiReservation api=bigqueryreservation message=BiReservation: expected kind name is BigQueryReservationBIReservation
 [kind-name-violation] kind=CCInsightsQaQuestion api=contactcenterinsights message=QaQuestion: expected kind name is CCInsightsQAQuestion
 [kind-name-violation] kind=CesAgent api=ces message=Agent: expected kind name is CESAgent
 [kind-name-violation] kind=CloudBatchResourceAllowance api=batch message=ResourceAllowance: expected kind name is BatchResourceAllowance
