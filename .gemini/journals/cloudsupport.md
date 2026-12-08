@@ -18,4 +18,10 @@
   6. Updated alpha missing field exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
   7. Verified 200-seed fuzzer round-trip (`FOCUS=CloudSupportSupportEventSubscription go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers`), apichecks tests (`TestGenerateScripts`, `TestDirectResourceFileNaming`, `TestCRDFieldPresenceInTestsForAlpha`), and CAI tests (`TestRegisteredTemplatesMatchCAI`, `TestVerifyLabelsTestCasesExist`).
 - **Observation**:
-  - Live execution against real GCP (`./hack/record-gcp`) failed with HTTP 403 `Permission 'cloudsupport.supportSubscriptions.create' denied on resource '//cloudresourcemanager.googleapis.com/organizations/128653134652'` because the test service account (`overseer-kcc-tester@cnrm-barni-4.iam.gserviceaccount.com`) lacks organization-level permissions (`roles/cloudsupport.admin`). Golden logs and fixtures are prepared for MockGCP simulation in Step 3.
+  - Live execution against real GCP previously failed with HTTP 403 because the test runner service account lacked organization-level permissions.
+  - On 2026-12-08, `roles/cloudsupport.supportSubscriptionEditor` was granted on `${TEST_ORG_ID}` to the test runner service account (`cloudsupport.supportSubscriptions.{create,get,list,update,delete}`).
+  - Live recording against real GCP (`RECORD_AUDIT_PROBE=1 ./hack/record-gcp "fixtures/cloudsupportsupporteventsubscription"`) was executed at 2026-12-07 23:46:00 PST (2026-12-08 07:46:00 UTC).
+  - Both `cloudsupportsupporteventsubscription-minimal` and `cloudsupportsupporteventsubscription-maximal` fixtures reached the primary resource `Create` step, confirming permissions are resolved.
+  - However, `POST https://cloudsupport.googleapis.com/v2/organizations/${organizationID}/supportEventSubscriptions` failed with HTTP 400 Bad Request (`FAILED_PRECONDITION`):
+    `"The organization 'organizations/${organizationID}' is not eligible to create support event subscriptions. Premium support is required."`
+  - Real-GCP golden recording cannot complete until the test organization has Premium support enabled. CloudSupportSupportEventSubscription remains safely in `BLOCKED_KINDS`.
