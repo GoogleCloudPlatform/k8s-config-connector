@@ -518,3 +518,38 @@
   6. **Validation**: Re-ran `./apis/aiplatform/generate.sh` and verified all apichecks, gcpurls, resourcefixture, and aiplatform tests pass.
 - **Impact**: `AIPlatformRAGEngineConfig` types, identity, and CRD manifests are triaged and finalized according to KCC standards.
 
+### [2026-12-08] Greenfield Step 1a: Prepopulating KRM Types, Identity, and Judgement Queue for AIPlatformAgentAnomalyDetectionScope
+- **Context**: Prepopulating direct KRM types, identity, reference, and `judgement_queue.yaml` entries for `AIPlatformAgentAnomalyDetectionScope` under `aiplatform.cnrm.cloud.google.com/v1alpha1` (Issue #17329).
+- **Implementation & Learnings**:
+  1. **Proto Location & Compilation**:
+     - `AgentAnomalyDetectionScope` is defined in `google.cloud.aiplatform.v1.agent_anomaly_detection_service.proto`.
+     - It was introduced in googleapis commit `0e66c1130c431fd5a28e8d2e7f2dee012b1e76b6`.
+     - Updated `apis/aiplatform/generate.sh` to compile and reference `googleapis-0e66c1130c431fd5a28e8d2e7f2dee012b1e76b6.pb` via `PROTO_SHA`.
+     - The service provides `CreateAgentAnomalyDetectionScope`, `GetAgentAnomalyDetectionScope`, `ListAgentAnomalyDetectionScopes`, and `DeleteAgentAnomalyDetectionScope` (no Update RPC), so `--allow-non-declarative` was required for `generate-types`.
+  2. **Scaffolding via Controllerbuilder**:
+     - Generated types, identity, and references via `controllerbuilder generate-types` and `generate-identity`.
+     - Mechanically produced `aiplatformagentanomalydetectionscope_types.go`, `aiplatformagentanomalydetectionscope_identity.generated.go`, `aiplatformagentanomalydetectionscope_reference.generated.go`, `aiplatformagentanomalydetectionscope_identity_generated_test.go`, and CRD manifest `config/crds/resources/apiextensions.k8s.io_v1_customresourcedefinition_aiplatformagentanomalydetectionscopes.aiplatform.cnrm.cloud.google.com.yaml`.
+     - Added open review findings to `apis/aiplatform/judgement_queue.yaml` with `reason: untriaged-bulk-generation`.
+  3. **Release Bundle Blocklist**:
+     - Added `"AIPlatformAgentAnomalyDetectionScope"` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle` in alphabetical order.
+  4. **Validation**:
+     - Verified all package tests pass (`go test -v ./apis/aiplatform/... ./pkg/controller/direct/aiplatform/...`).
+     - Verified identity conformance test passes.
+     - Verified idempotency of `apis/aiplatform/generate.sh` (zero diff on rerun).
+     - Updated golden exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...` and verified all `tests/apichecks/...` pass.
+- **Impact**: `AIPlatformAgentAnomalyDetectionScope` direct KRM types, identity, and judgement queue entries are successfully prepopulated and ready for Step 1b (Judgement Queue Triage).
+
+### [2026-12-08] Greenfield Step 1b: Triaging Judgement Queue and Finalizing Direct KRM Types and Identity for AIPlatformAgentAnomalyDetectionScope
+- **Context**: Triaging judgement queue and finalizing KRM types and identity for `AIPlatformAgentAnomalyDetectionScope` (Issue #17342).
+- **Implementation & Learnings**:
+  1. **Parent Hierarchy**: `AgentAnomalyDetectionScope` is a regional project-parented resource with pattern `projects/{project}/locations/{location}/agentAnomalyDetectionScopes/{agent_anomaly_detection_scope}`. Inlined `*parent.ProjectAndLocationRef` in `AIPlatformAgentAnomalyDetectionScopeSpec`, replacing the separate `projectRef` and `location` fields. This maintains the existing CRD keys while enforcing immutability on `location` via CEL.
+  2. **References**:
+     - `logBuckets`: References Cloud Logging buckets (`projects/{project}/locations/{location}/buckets/{bucket}`). Converted to `LogBucketRefs []loggingv1beta1.LoggingLogBucketRef` with `json:"logBucketRefs,omitempty"`.
+     - `observabilityBuckets`: References Cloud Observability datasets (`projects/{project}/locations/{location}/buckets/{bucket}/datasets/{dataset}`). Converted to `ObservabilityBucketRefs []observabilityv1alpha1.ObservabilityDatasetRef` with `json:"observabilityBucketRefs,omitempty"`.
+     - `encryptionSpec`: Kept `KmsKeyRef` optional on shared `EncryptionSpec` to avoid breaking existing resources in `aiplatform`.
+  3. **Documentation Link**: Removed the 404 REST documentation link and `+kcc:guess=source-link` annotation as no public REST doc page exists for `projects.locations.agentAnomalyDetectionScopes`.
+  4. **Judgement Queue**: Resolved all 8 open findings (`untriaged-bulk-generation`, `identity-root-unknown`, `verify-resource-docs-link`, `location-or-parent-ref`, KMS key name/ref, and log/observability bucket references) in `apis/aiplatform/judgement_queue.yaml`.
+  5. **Validation**: Re-ran `./apis/aiplatform/generate.sh`, updated golden exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`, and verified all apichecks, identity conformance, and package tests pass cleanly.
+- **Impact**: `AIPlatformAgentAnomalyDetectionScope` types, references, identity, and CRD manifests are triaged and finalized according to KCC standards.
+
+
