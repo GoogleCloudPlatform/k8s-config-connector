@@ -48,6 +48,21 @@ entries:
     reason: location-or-parent-ref
     detail: the parent is projects/{project}/locations/{location}/repositories/{repository}, which already names the location; a reference to it could replace location and the root reference
     status: open
+  - kind: ArtifactRegistryProjectSettings
+    group: artifactregistry.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: open
+  - kind: ArtifactRegistryProjectSettings
+    group: artifactregistry.cnrm.cloud.google.com
+    reason: empty-observedstate
+    detail: nothing was generated into status.observedState; the proto probably marks no field OUTPUT_ONLY, so output fields landed in the Spec. Decide what belongs in status
+    status: open
+  - kind: ArtifactRegistryProjectSettings
+    group: artifactregistry.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: 'none of these loaded as a page ending in /v1/projects.projectSettings: https://docs.cloud.google.com/artifacts/docs/reference/rest/v1/projects.projectSettings, https://docs.cloud.google.com/artifact-registry/docs/reference/rest/v1/projects.projectSettings'
+    status: open
   - kind: ArtifactRegistryRule
     group: artifactregistry.cnrm.cloud.google.com
     reason: untriaged-bulk-generation

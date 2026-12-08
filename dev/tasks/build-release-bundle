@@ -109,6 +109,7 @@ BLOCKED_KINDS=(
     "AppHubWorkload"
     "AppOptimizeReport"
     "ArtifactRegistryAttachment"
+    "ArtifactRegistryProjectSettings"
     "ArtifactRegistryRule"
     "ArtifactRegistryVPCSCConfig"
     "AutoMLDataset"
