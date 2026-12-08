@@ -1,0 +1,22 @@
+apiVersion: recaptchaenterprise.cnrm.cloud.google.com/v1alpha1
+kind: ReCAPTCHAEnterprisePolicy
+metadata:
+  name: recaptchaenterprisepolicy-${uniqueId}
+spec:
+  parentRef:
+    name: recaptchaenterprisekey-${uniqueId}
+  clientSettings:
+    allowAllDomains: true
+    allowedDomains:
+      - example.com
+    protectedEndpointGroup:
+      protectedEndpoints:
+        - path: "/login"
+          action: "login"
+  challengeRuleGroups:
+    - actions:
+        - "login"
+      challengeRules:
+        - condition: "score < 0.5"
+          challenge:
+            difficulty: BALANCE

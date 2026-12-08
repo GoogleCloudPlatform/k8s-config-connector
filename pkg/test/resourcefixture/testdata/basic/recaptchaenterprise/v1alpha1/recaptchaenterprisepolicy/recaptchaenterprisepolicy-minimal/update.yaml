@@ -1,0 +1,11 @@
+apiVersion: recaptchaenterprise.cnrm.cloud.google.com/v1alpha1
+kind: ReCAPTCHAEnterprisePolicy
+metadata:
+  name: recaptchaenterprisepolicy-${uniqueId}
+spec:
+  parentRef:
+    name: recaptchaenterprisekey-${uniqueId}
+  clientSettings:
+    allowAllDomains: false
+    allowedDomains:
+      - example.com

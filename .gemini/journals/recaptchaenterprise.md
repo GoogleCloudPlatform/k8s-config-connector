@@ -20,3 +20,11 @@
   5. The resource documentation link was updated to `https://docs.cloud.google.com/recaptcha/docs/reference/rest/v1/projects.keys/getPolicy`.
   6. Generated identity conformance tests in `recaptchaenterprisepolicy_identity_generated_test.go` and verified all tests in `apis/recaptchaenterprise/...` and `tests/apichecks/...` pass.
 
+### [2026-12-08] ReCAPTCHAEnterprisePolicy Controller, Fuzzer, and Fixtures
+- **Context**: Implementing direct controller, round-trip fuzzer, and E2E fixtures for `ReCAPTCHAEnterprisePolicy`.
+- **Learnings**:
+  1. In GCP reCAPTCHA Enterprise, `Policy` is only supported on **Universal keys** (`universalSettings`). Web keys (Score, Checkbox, etc.) return `INVALID_ARGUMENT: Policy is not supported for this key.`.
+  2. To support `Policy` in KCC, `UniversalSettings` (`*KeyUniversalSettings`) was exposed in `RecaptchaEnterpriseKeySpec` (`v1beta1`) and mapped to `PlatformSettings: &pb.Key_UniversalSettings{}` in the direct controller.
+  3. `Policy` is a singleton resource under a key without a separate `DeletePolicy` RPC (it is implicitly managed and destroyed with the parent key). Thus `Delete` removes finalizers without deleting GCP resources, and `ReCAPTCHAEnterprisePolicy` was added to `IsNonDeletable()` in `pkg/test/httplogreport/fixture/loader.go`.
+
+

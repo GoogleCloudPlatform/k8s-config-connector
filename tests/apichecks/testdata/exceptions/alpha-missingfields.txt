@@ -8744,15 +8744,6 @@
 [missing_field] crd=recaptchaenterprisefirewallpolicies.recaptchaenterprise.cnrm.cloud.google.com version=v1alpha1: field ".spec.actions[].substitute.path" is not set in unstructured objects
 [missing_field] crd=recaptchaenterprisefirewallpolicies.recaptchaenterprise.cnrm.cloud.google.com version=v1alpha1: field ".spec.condition" is not set in unstructured objects
 [missing_field] crd=recaptchaenterprisefirewallpolicies.recaptchaenterprise.cnrm.cloud.google.com version=v1alpha1: field ".spec.path" is not set in unstructured objects
-[missing_field] crd=recaptchaenterprisepolicies.recaptchaenterprise.cnrm.cloud.google.com version=v1alpha1: field ".spec.challengeRuleGroups[].actions[]" is not set in unstructured objects
-[missing_field] crd=recaptchaenterprisepolicies.recaptchaenterprise.cnrm.cloud.google.com version=v1alpha1: field ".spec.challengeRuleGroups[].challengeRules[].challenge.difficulty" is not set in unstructured objects
-[missing_field] crd=recaptchaenterprisepolicies.recaptchaenterprise.cnrm.cloud.google.com version=v1alpha1: field ".spec.challengeRuleGroups[].challengeRules[].condition" is not set in unstructured objects
-[missing_field] crd=recaptchaenterprisepolicies.recaptchaenterprise.cnrm.cloud.google.com version=v1alpha1: field ".spec.challengeRuleGroups[].challengeRules[].noChallenge" is not set in unstructured objects
-[missing_field] crd=recaptchaenterprisepolicies.recaptchaenterprise.cnrm.cloud.google.com version=v1alpha1: field ".spec.clientSettings.allowAllDomains" is not set in unstructured objects
-[missing_field] crd=recaptchaenterprisepolicies.recaptchaenterprise.cnrm.cloud.google.com version=v1alpha1: field ".spec.clientSettings.allowedDomains[]" is not set in unstructured objects
-[missing_field] crd=recaptchaenterprisepolicies.recaptchaenterprise.cnrm.cloud.google.com version=v1alpha1: field ".spec.clientSettings.protectedEndpointGroup.protectedEndpoints[].action" is not set in unstructured objects
-[missing_field] crd=recaptchaenterprisepolicies.recaptchaenterprise.cnrm.cloud.google.com version=v1alpha1: field ".spec.clientSettings.protectedEndpointGroup.protectedEndpoints[].path" is not set in unstructured objects
-[missing_field] crd=recaptchaenterprisepolicies.recaptchaenterprise.cnrm.cloud.google.com version=v1alpha1: field ".spec.parentRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=retailcontrols.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.rule.condition.pageCategories[]" is not set in unstructured objects
 [missing_field] crd=retailcontrols.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.rule.doNotAssociateAction.doNotAssociateTerms[]" is not set in unstructured objects
 [missing_field] crd=retailcontrols.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.rule.doNotAssociateAction.queryTerms[]" is not set in unstructured objects
