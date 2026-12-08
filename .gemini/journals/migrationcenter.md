@@ -144,4 +144,20 @@
   - Re-recorded `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` to reflect the updated spec reference field.
 - **Impact**: Clean, type-safe API for `MigrationCenterSetting` ready for Phase 2 direct controller implementation.
 
+### 2026-12-08 Greenfield Step 2 direct controller, E2E fixtures, and fuzzer for MigrationCenterSetting
+- **Context**: Implementing Greenfield direct controller, E2E fixtures, and fuzzer for `MigrationCenterSetting` under `v1alpha1`.
+- **Details**:
+  - Direct controller in `pkg/controller/direct/migrationcenter/migrationcentersetting_controller.go` handles singleton resource with path `projects/{project}/locations/{location}/settings` using GAPIC REST client.
+  - In `Create` and `Update`, calls `UpdateSettings` with `updateMask` (`preference_set`).
+  - In `Delete`, since GCP Migration Center has no Delete RPC for singleton settings, the controller updates `Settings` to clear `preferenceSet` (`preference_set: ""`). This allows referenced `MigrationCenterPreferenceSet` resources to be cleanly deleted without triggering GCP's `failed to delete, check if the preference set is being used` precondition error.
+  - Added `MigrationCenterSetting` to `IsNonDeletable()` in `pkg/test/httplogreport/fixture/loader.go` and test suite.
+  - Implemented `Export` with `ProjectAndLocationRef` population.
+  - Registered controller in `pkg/controller/resourceconfig/static_config.go`.
+  - Round-trip fuzzer in `migrationcentersetting_fuzzer.generated.go` covers all proto fields (`preference_set` and `.name` identity).
+  - Created minimal and maximal E2E test fixtures with dependencies on `MigrationCenterPreferenceSet`. Maximal fixture exercises `preferenceSetRef` mutation via `update.yaml`.
+  - Recorded golden HTTP logs (`_http.log`), golden objects, and audit probes against real GCP project `cnrm-barni-4` using `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`. All 7 automated validation checks passed for both fixtures.
+  - Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` as all spec fields are now tested.
+- **Impact**: Full lifecycle reconciliation for singleton `MigrationCenterSetting` verified with authentic GCP audit logs and golden traffic.
+
+
 
