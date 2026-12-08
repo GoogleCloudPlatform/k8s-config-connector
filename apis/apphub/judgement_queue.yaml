@@ -25,24 +25,32 @@ entries:
     group: apphub.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: triaged all findings, inlined *parent.ProjectAndLocationRef, converted crmNode to crmNodeRef, and updated documentation link
   - kind: AppHubBoundary
     group: apphub.cnrm.cloud.google.com
     reason: verify-resource-docs-link
     detail: 'none of these loaded as a page ending in /v1/projects.locations.boundary: https://docs.cloud.google.com/app-hub/docs/reference/rest/v1/projects.locations.boundary'
-    status: open
+    status: resolved
+    resolution: edited
+    note: updated resource docs link to https://cloud.google.com/app-hub/docs/reference/rest/v1/projects.locations/getBoundary and removed +kcc:guess annotation
   - kind: AppHubBoundary
     group: apphub.cnrm.cloud.google.com
     field: .spec.crmNode
     reason: possible-reference-by-description
     detail: the description has the resource-name template "projects/{project-number}"
-    status: open
+    status: resolved
+    resolution: edited
+    note: converted to crmNodeRef (*refsv1beta1.ProjectRef)
   - kind: AppHubBoundary
     group: apphub.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
-    status: open
+    status: resolved
+    resolution: edited
+    note: replaced ProjectRef and Location with inlined *parent.ProjectAndLocationRef
   - kind: AppHubService
     group: apphub.cnrm.cloud.google.com
     reason: untriaged-bulk-generation

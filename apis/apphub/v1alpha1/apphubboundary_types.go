@@ -15,12 +15,12 @@
 // API sources for AppHubBoundary, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/1765b559c42386788ff0c6412491277b4791107a/google/cloud/apphub/v1/boundary.proto
 // +kcc:source:service-docs=https://cloud.google.com/app-hub/docs/
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/app-hub/docs/reference/rest/v1/projects.locations.boundary
+// +kcc:source:resource-docs=https://cloud.google.com/app-hub/docs/reference/rest/v1/projects.locations/getBoundary
 
 package v1alpha1
 
 import (
+	parent "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/parent"
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -32,19 +32,16 @@ var AppHubBoundaryGVK = GroupVersion.WithKind("AppHubBoundary")
 // +kcc:spec:proto=google.cloud.apphub.v1.Boundary
 // +kcc:required-from-proto
 type AppHubBoundarySpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
+	*parent.ProjectAndLocationRef `json:",inline"`
 
 	// The AppHubBoundary name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
+
 	// Optional. The resource name of the CRM node being attached to the
 	//  boundary.
 	//  Format: `projects/{project-number}` or `projects/{project-id}`
 	// +kcc:proto:field=google.cloud.apphub.v1.Boundary.crm_node
-	CrmNode *string `json:"crmNode,omitempty"`
+	CrmNodeRef *refsv1beta1.ProjectRef `json:"crmNodeRef,omitempty"`
 }
 
 // AppHubBoundaryStatus defines the config connector machine state of AppHubBoundary

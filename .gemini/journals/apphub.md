@@ -23,3 +23,19 @@
   3. Prepopulated `AppHubBoundary` using `controllerbuilder generate-types` and `generate-identity` in `apis/apphub/generate.sh`, added to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`, and recorded open entries in `apis/apphub/judgement_queue.yaml`.
   4. Marked new upstream proto fields added in `cloud.google.com/go/apphub v1.4.1` (such as `Application` properties/type, `ServiceProperties` functional type/identity/registration type/extended metadata, and `WorkloadProperties` equivalents) as `f.Unimplemented_NotYetTriaged` across AppHub fuzzers.
 - **Impact**: Enables `AppHubBoundary` direct KRM types generation and subsequent judgement triage in Step 1b, while keeping existing AppHub roundtrip fuzzers green.
+
+### 2026-12-08 AppHubBoundary Judgement Queue Triage & KRM Types Finalization
+- **Context**: Greenfield direct KRM types finalization and judgement queue triage for AppHubBoundary (GVK: `apphub.cnrm.cloud.google.com/v1alpha1`, Kind: `AppHubBoundary`, Issue #17355).
+- **Problem**:
+  1. `judgement_queue.yaml` flagged `location-or-parent-ref` for `.spec.location`, noting `parent.ProjectAndLocationRef` could replace separate `projectRef` and `location`.
+  2. `crm_node` was flagged as `possible-reference-by-description` with template `projects/{project-number}`. Leaving it as a plain string fails `TestMissingRefs`.
+  3. `verify-resource-docs-link` was open due to no standalone `projects.locations.boundary` doc page existing (the REST method is `projects.locations/getBoundary`).
+  4. Mapping `crmNodeRef` to proto `Boundary_CrmNode` failed standard generator compilation because `crm_node` is a `oneof scope` string field in protobuf, which requires custom mapping logic.
+- **Solution**:
+  1. Inlined `*parent.ProjectAndLocationRef` in `AppHubBoundarySpec`, replacing the separate `ProjectRef` and `Location` fields.
+  2. Replaced `CrmNode *string` with `CrmNodeRef *refsv1beta1.ProjectRef` with tag `json:"crmNodeRef,omitempty"` and kept the `// +kcc:proto:field=google.cloud.apphub.v1.Boundary.crm_node` marker.
+  3. Updated the resource documentation URL to `https://cloud.google.com/app-hub/docs/reference/rest/v1/projects.locations/getBoundary` and removed `// +kcc:guess=source-link`.
+  4. Implemented `AppHubBoundarySpec_v1alpha1_FromProto` and `AppHubBoundarySpec_v1alpha1_ToProto` in `pkg/controller/direct/apphub/apphubboundary_mapper.go` to handle the `oneof scope` `*pb.Boundary_CrmNode` mapping for `CrmNodeRef`.
+  5. Resolved all 4 open entries in `apis/apphub/judgement_queue.yaml` with `resolution: edited`.
+- **Impact**: AppHubBoundary types and schema conform to KCC direct standards with proper reference and parent representations; all apichecks and unit tests pass.
+
