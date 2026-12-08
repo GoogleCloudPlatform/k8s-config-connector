@@ -47,7 +47,8 @@ ${CONTROLLERBUILDER} generate-types \
   --resource MigrationCenterImportDataFile:ImportDataFile \
   --resource MigrationCenterImportJob:ImportJob \
   --resource MigrationCenterReport:Report \
-  --resource MigrationCenterReportConfig:ReportConfig
+  --resource MigrationCenterReportConfig:ReportConfig \
+  --resource MigrationCenterSetting:Settings
 
 ${CONTROLLERBUILDER} generate-identity \
   --service google.cloud.migrationcenter.v1 \
@@ -55,7 +56,8 @@ ${CONTROLLERBUILDER} generate-identity \
   --resource MigrationCenterImportDataFile:ImportDataFile \
   --resource MigrationCenterImportJob:ImportJob \
   --resource MigrationCenterReport:Report \
-  --resource MigrationCenterReportConfig:ReportConfig
+  --resource MigrationCenterReportConfig:ReportConfig \
+  --resource MigrationCenterSetting:Settings
 
 ${CONTROLLERBUILDER} generate-mapper \
   --service google.cloud.migrationcenter.v1,google.type \
