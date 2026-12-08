@@ -21,5 +21,11 @@
 - **Details**: `ProjectSettings` is a project-scoped singleton resource with URL pattern `projects/{project}/projectSettings`. Because its Kind name ends in "Settings" rather than the singular "Setting", `kind_name_violations.txt` records an exception for `TestKindNamesFollowServicePrefixes`.
 - **Impact**: Step 1a mechanical prepopulation complete with open entries in `judgement_queue.yaml` for Step 1b triage.
 
+### [2026-12-08] Triaged judgement queue and finalized direct KRM types for ArtifactRegistryProjectSettings
+- **Context**: Greenfield Step 1b (types judgement) for `ArtifactRegistryProjectSettings:ProjectSettings`.
+- **Details**: `ArtifactRegistryProjectSettings` is a singleton resource directly under `projects/{project}` without a sub-resource ID placeholder. The proto defines no output-only fields (`ObservedState` commented out). `ResourceID` was removed from `Spec` as it is not applicable for this singleton resource. The REST resource doc link was updated to `https://cloud.google.com/artifact-registry/docs/reference/rest/v1/ProjectSettings`. All `judgement_queue.yaml` entries were triaged and resolved.
+- **Impact**: KRM types, CRD schema, identity, and reference definitions are finalized for controller implementation in Step 2.
+
+
 
 

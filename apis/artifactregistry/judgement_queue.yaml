@@ -52,17 +52,23 @@ entries:
     group: artifactregistry.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: triaged queue entries; updated resource docs link, verified no output-only fields in proto, removed inapplicable ResourceID from singleton Spec, and verified identity and reference
   - kind: ArtifactRegistryProjectSettings
     group: artifactregistry.cnrm.cloud.google.com
     reason: empty-observedstate
     detail: nothing was generated into status.observedState; the proto probably marks no field OUTPUT_ONLY, so output fields landed in the Spec. Decide what belongs in status
-    status: open
+    status: resolved
+    resolution: edited
+    note: no output-only fields in proto; ObservedState commented out
   - kind: ArtifactRegistryProjectSettings
     group: artifactregistry.cnrm.cloud.google.com
     reason: verify-resource-docs-link
     detail: 'none of these loaded as a page ending in /v1/projects.projectSettings: https://docs.cloud.google.com/artifacts/docs/reference/rest/v1/projects.projectSettings, https://docs.cloud.google.com/artifact-registry/docs/reference/rest/v1/projects.projectSettings'
-    status: open
+    status: resolved
+    resolution: edited
+    note: updated resource docs link to https://cloud.google.com/artifact-registry/docs/reference/rest/v1/ProjectSettings
   - kind: ArtifactRegistryRule
     group: artifactregistry.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
