@@ -117,26 +117,84 @@ spec:
                     type: object
                 type: object
               location:
-                description: The location of this resource.
+                description: The location that this resource belongs to.
                 type: string
-              logBuckets:
+                x-kubernetes-validations:
+                - message: Location is immutable.
+                  rule: self == oldSelf
+              logBucketRefs:
                 description: 'Required. Customer-owned Cloud Logging bucket resource
                   names attached to this scope. Specify exactly one bucket, in the
                   same project as this scope. Format: `projects/{project}/locations/{location}/buckets/{bucket}`.'
                 items:
-                  type: string
+                  description: LoggingLogBucketRef is a reference to a LoggingLogBucket.
+                  oneOf:
+                  - not:
+                      required:
+                      - external
+                    required:
+                    - name
+                  - not:
+                      anyOf:
+                      - required:
+                        - name
+                      - required:
+                        - namespace
+                    required:
+                    - external
+                  properties:
+                    external:
+                      description: A reference to an externally managed LoggingLogBucket
+                        resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/buckets/{{bucketID}}".
+                      type: string
+                    kind:
+                      description: The kind of the LoggingLogBucket resource.
+                      type: string
+                    name:
+                      description: The name of a LoggingLogBucket resource.
+                      type: string
+                    namespace:
+                      description: The namespace of a LoggingLogBucket resource.
+                      type: string
+                  type: object
                 type: array
-              observabilityBuckets:
+              observabilityBucketRefs:
                 description: 'Required. Customer-owned Cloud Observability datasets
                   attached to this scope. Each value is the resource name of a dataset
                   in an Observability bucket, such as the `Spans` dataset in the `_Trace`
                   bucket. Specify exactly one dataset, in the same project as this
                   scope. Format: `projects/{project}/locations/{location}/buckets/{bucket}/datasets/{dataset}`.'
                 items:
-                  type: string
+                  description: ObservabilityDatasetRef is a reference to a GCP ObservabilityDataset.
+                  oneOf:
+                  - not:
+                      required:
+                      - external
+                    required:
+                    - name
+                  - not:
+                      anyOf:
+                      - required:
+                        - name
+                      - required:
+                        - namespace
+                    required:
+                    - external
+                  properties:
+                    external:
+                      description: A reference to an externally managed ObservabilityDataset
+                        resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/buckets/{{bucketID}}/datasets/{{datasetID}}".
+                      type: string
+                    name:
+                      description: The name of an ObservabilityDataset resource.
+                      type: string
+                    namespace:
+                      description: The namespace of an ObservabilityDataset resource.
+                      type: string
+                  type: object
                 type: array
               projectRef:
-                description: The project that this resource belongs to.
+                description: The Project that this resource belongs to.
                 oneOf:
                 - not:
                     required:
@@ -173,8 +231,8 @@ spec:
                 type: string
             required:
             - location
-            - logBuckets
-            - observabilityBuckets
+            - logBucketRefs
+            - observabilityBucketRefs
             - projectRef
             type: object
           status:

@@ -15,13 +15,13 @@
 // API sources for AIPlatformAgentAnomalyDetectionScope, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/0e66c1130c431fd5a28e8d2e7f2dee012b1e76b6/google/cloud/aiplatform/v1/agent_anomaly_detection_service.proto
 // +kcc:source:service-docs=https://cloud.google.com/vertex-ai/
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/vertex-ai/docs/reference/rest/v1/projects.locations.agentAnomalyDetectionScopes
 
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	parent "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/parent"
+	loggingv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/logging/v1beta1"
+	observabilityv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/observability/v1alpha1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -30,11 +30,7 @@ import (
 // +kcc:spec:proto=google.cloud.aiplatform.v1.AgentAnomalyDetectionScope
 // +kcc:required-from-proto
 type AIPlatformAgentAnomalyDetectionScopeSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
+	*parent.ProjectAndLocationRef `json:",inline"`
 
 	// The AIPlatformAgentAnomalyDetectionScope name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
@@ -47,7 +43,7 @@ type AIPlatformAgentAnomalyDetectionScopeSpec struct {
 	//  Format: `projects/{project}/locations/{location}/buckets/{bucket}`.
 	// +kcc:proto:field=google.cloud.aiplatform.v1.AgentAnomalyDetectionScope.log_buckets
 	// +required
-	LogBuckets []string `json:"logBuckets,omitempty"`
+	LogBucketRefs []loggingv1beta1.LoggingLogBucketRef `json:"logBucketRefs,omitempty"`
 
 	// Required. Customer-owned Cloud Observability datasets attached to this
 	//  scope. Each value is the resource name of a dataset in an Observability
@@ -57,7 +53,7 @@ type AIPlatformAgentAnomalyDetectionScopeSpec struct {
 	//  `projects/{project}/locations/{location}/buckets/{bucket}/datasets/{dataset}`.
 	// +kcc:proto:field=google.cloud.aiplatform.v1.AgentAnomalyDetectionScope.observability_buckets
 	// +required
-	ObservabilityBuckets []string `json:"observabilityBuckets,omitempty"`
+	ObservabilityBucketRefs []observabilityv1alpha1.ObservabilityDatasetRef `json:"observabilityBucketRefs,omitempty"`
 
 	// Optional. When `true`, newly discovered agents that share log and
 	//  observability buckets with this scope are automatically enrolled as

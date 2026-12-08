@@ -25,47 +25,63 @@ entries:
     group: aiplatform.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: triaged all findings; replaced ProjectRef and Location with inlined *parent.ProjectAndLocationRef, converted logBuckets to logBucketRefs and observabilityBuckets to observabilityBucketRefs, removed resource-docs link and guess marker, accepted KMSCryptoKeyRef on shared EncryptionSpec.
   - kind: AIPlatformAgentAnomalyDetectionScope
     group: aiplatform.cnrm.cloud.google.com
     reason: identity-root-unknown
     detail: pattern "projects/{project}/locations/{location}/agentAnomalyDetectionScopes/{agent_anomaly_detection_scope}" contains ancestor segment(s) projects/{project}, locations/{location} with no matching reference or field on AIPlatformAgentAnomalyDetectionScopeSpec
-    status: open
+    status: resolved
+    resolution: edited
+    note: replaced ProjectRef and Location with inlined *parent.ProjectAndLocationRef
   - kind: AIPlatformAgentAnomalyDetectionScope
     group: aiplatform.cnrm.cloud.google.com
     reason: verify-resource-docs-link
     detail: 'none of these loaded as a page ending in /v1/projects.locations.agentAnomalyDetectionScopes: https://docs.cloud.google.com/vertex-ai/docs/reference/rest/v1/projects.locations.agentAnomalyDetectionScopes, https://docs.cloud.google.com/ai-platform/docs/reference/rest/v1/projects.locations.agentAnomalyDetectionScopes'
-    status: open
+    status: resolved
+    resolution: edited
+    note: removed resource-docs link and guess marker as no public REST doc page exists
   - kind: AIPlatformAgentAnomalyDetectionScope
     group: aiplatform.cnrm.cloud.google.com
     field: .spec.encryptionSpec.kmsKeyName
     reason: possible-reference-by-name
     detail: KMSCryptoKeyRef
-    status: open
+    status: resolved
+    resolution: accepted
+    note: already modeled as KmsKeyRef (*kmsv1beta1.KMSCryptoKeyRef) on shared EncryptionSpec.
   - kind: AIPlatformAgentAnomalyDetectionScope
     group: aiplatform.cnrm.cloud.google.com
     field: .spec.encryptionSpec.kmsKeyRef
     reason: required-not-enforced
     detail: The proto marks this field REQUIRED, but the CRD leaves it optional. EncryptionSpec in aiplatformschedule_types.go is also used by AIPlatformBatchPredictionJob, AIPlatformCachedContent, AIPlatformCustomJob, AIPlatformHyperparameterTuningJob, AIPlatformModel, AIPlatformModelDeploymentMonitoringJob, AIPlatformModelMonitor, AIPlatformNasJob, AIPlatformNotebookExecutionJob, AIPlatformNotebookRuntimeTemplate, AIPlatformPersistentResource, AIPlatformPipelineJob, AIPlatformRAGCorpus, AIPlatformReasoningEngine, AIPlatformSchedule, VertexAIFeatureOnlineStore, VertexAITrainingPipeline, VertexAITuningJob. +required on EncryptionSpec.KmsKeyRef would apply there too. To enforce it for AIPlatformAgentAnomalyDetectionScope only, give AIPlatformAgentAnomalyDetectionScope its own copy of EncryptionSpec. AIPlatformAgentAnomalyDetectionScope is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept optional on shared EncryptionSpec to avoid breaking existing resources.
   - kind: AIPlatformAgentAnomalyDetectionScope
     group: aiplatform.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
-    status: open
+    status: resolved
+    resolution: edited
+    note: replaced ProjectRef and Location with inlined *parent.ProjectAndLocationRef
   - kind: AIPlatformAgentAnomalyDetectionScope
     group: aiplatform.cnrm.cloud.google.com
     field: .spec.logBuckets
     reason: possible-reference-by-description
     detail: the description has the resource-name template "projects/{project}/locations/{location}/buckets/{bucket}"
-    status: open
+    status: resolved
+    resolution: edited
+    note: converted to logBucketRefs ([]loggingv1beta1.LoggingLogBucketRef)
   - kind: AIPlatformAgentAnomalyDetectionScope
     group: aiplatform.cnrm.cloud.google.com
     field: .spec.observabilityBuckets
     reason: possible-reference-by-description
     detail: the description has the resource-name template "projects/{project}/locations/{location}/buckets/{bucket}/datasets/{dataset}"
-    status: open
+    status: resolved
+    resolution: edited
+    note: converted to observabilityBucketRefs ([]observabilityv1alpha1.ObservabilityDatasetRef)
   - kind: AIPlatformArtifact
     group: aiplatform.cnrm.cloud.google.com
     reason: untriaged-bulk-generation

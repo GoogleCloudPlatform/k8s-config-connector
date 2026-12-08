@@ -31,8 +31,8 @@
 [missing_field] crd=aiplatformagentanomalydetectionscopes.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.displayName" is not set in unstructured objects
 [missing_field] crd=aiplatformagentanomalydetectionscopes.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.encryptionSpec.kmsKeyRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=aiplatformagentanomalydetectionscopes.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
-[missing_field] crd=aiplatformagentanomalydetectionscopes.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.logBuckets[]" is not set in unstructured objects
-[missing_field] crd=aiplatformagentanomalydetectionscopes.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.observabilityBuckets[]" is not set in unstructured objects
+[missing_field] crd=aiplatformagentanomalydetectionscopes.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.logBucketRefs[]" is not set; neither 'external' nor 'name' are set
+[missing_field] crd=aiplatformagentanomalydetectionscopes.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.observabilityBucketRefs[]" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=aiplatformagentanomalydetectionscopes.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=aiplatformbatchpredictionjobs.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.dedicatedResources.flexStart.maxRuntimeDuration" is not set in unstructured objects
 [missing_field] crd=aiplatformbatchpredictionjobs.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.dedicatedResources.machineSpec.acceleratorCount" is not set in unstructured objects
