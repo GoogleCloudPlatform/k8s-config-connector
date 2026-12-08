@@ -43,6 +43,7 @@ func AppHubApplicationObservedState_v1beta1_FromProto(mapCtx *direct.MapContext,
 	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
 	return out
 }
+
 func AppHubApplicationObservedState_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmapphubv1beta1.AppHubApplicationObservedState) *pb.Application {
 	if in == nil {
 		return nil
@@ -55,6 +56,7 @@ func AppHubApplicationObservedState_v1beta1_ToProto(mapCtx *direct.MapContext, i
 	out.State = direct.Enum_ToProto[pb.Application_State](mapCtx, in.State)
 	return out
 }
+
 func AppHubApplicationSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Application) *krmapphubv1beta1.AppHubApplicationSpec {
 	if in == nil {
 		return nil
@@ -67,6 +69,7 @@ func AppHubApplicationSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.A
 	out.Scope = Scope_v1beta1_FromProto(mapCtx, in.GetScope())
 	return out
 }
+
 func AppHubApplicationSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmapphubv1beta1.AppHubApplicationSpec) *pb.Application {
 	if in == nil {
 		return nil
@@ -79,6 +82,7 @@ func AppHubApplicationSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmapp
 	out.Scope = Scope_v1beta1_ToProto(mapCtx, in.Scope)
 	return out
 }
+
 func AppHubBoundaryObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Boundary) *krmapphubv1alpha1.AppHubBoundaryObservedState {
 	if in == nil {
 		return nil
@@ -90,6 +94,7 @@ func AppHubBoundaryObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, i
 	out.Type = direct.Enum_FromProto(mapCtx, in.GetType())
 	return out
 }
+
 func AppHubBoundaryObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmapphubv1alpha1.AppHubBoundaryObservedState) *pb.Boundary {
 	if in == nil {
 		return nil
@@ -101,32 +106,42 @@ func AppHubBoundaryObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in 
 	out.Type = direct.Enum_ToProto[pb.Boundary_Type](mapCtx, in.Type)
 	return out
 }
+
+/* found existing non-generated mapping function "AppHubBoundarySpec_v1alpha1_FromProto", skipping
 func AppHubBoundarySpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Boundary) *krmapphubv1alpha1.AppHubBoundarySpec {
 	if in == nil {
 		return nil
 	}
 	out := &krmapphubv1alpha1.AppHubBoundarySpec{}
-	out.CrmNode = direct.LazyPtr(in.GetCrmNode())
+	if in.GetCrmNode() != "" {
+		out.CrmNodeRef = &refsv1beta1.ProjectRef{External: in.GetCrmNode()}
+	}
 	// MISSING: Name
 	return out
 }
+*/
+
+/* found existing non-generated mapping function "AppHubBoundarySpec_v1alpha1_ToProto", skipping
 func AppHubBoundarySpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmapphubv1alpha1.AppHubBoundarySpec) *pb.Boundary {
 	if in == nil {
 		return nil
 	}
 	out := &pb.Boundary{}
-	if oneof := AppHubBoundarySpec_CrmNode_ToProto(mapCtx, in.CrmNode); oneof != nil {
-		out.Scope = oneof
+	if in.CrmNodeRef != nil {
+		out.CrmNode = in.CrmNodeRef.External
 	}
 	// MISSING: Name
 	return out
 }
+*/
+
 func AppHubBoundarySpec_CrmNode_ToProto(mapCtx *direct.MapContext, in *string) *pb.Boundary_CrmNode {
 	if in == nil {
 		return nil
 	}
 	return &pb.Boundary_CrmNode{CrmNode: *in}
 }
+
 func AppHubDiscoveredServiceObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveredService) *krmapphubv1alpha1.AppHubDiscoveredServiceObservedState {
 	if in == nil {
 		return nil
@@ -137,6 +152,7 @@ func AppHubDiscoveredServiceObservedState_v1alpha1_FromProto(mapCtx *direct.MapC
 	out.ServiceProperties = ServicePropertiesObservedState_v1alpha1_FromProto(mapCtx, in.GetServiceProperties())
 	return out
 }
+
 func AppHubDiscoveredServiceObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmapphubv1alpha1.AppHubDiscoveredServiceObservedState) *pb.DiscoveredService {
 	if in == nil {
 		return nil
@@ -147,6 +163,7 @@ func AppHubDiscoveredServiceObservedState_v1alpha1_ToProto(mapCtx *direct.MapCon
 	out.ServiceProperties = ServicePropertiesObservedState_v1alpha1_ToProto(mapCtx, in.ServiceProperties)
 	return out
 }
+
 func AppHubDiscoveredServiceSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveredService) *krmapphubv1alpha1.AppHubDiscoveredServiceSpec {
 	if in == nil {
 		return nil
@@ -155,6 +172,7 @@ func AppHubDiscoveredServiceSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, i
 	// MISSING: Name
 	return out
 }
+
 func AppHubDiscoveredServiceSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmapphubv1alpha1.AppHubDiscoveredServiceSpec) *pb.DiscoveredService {
 	if in == nil {
 		return nil
@@ -163,6 +181,7 @@ func AppHubDiscoveredServiceSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in 
 	// MISSING: Name
 	return out
 }
+
 func AppHubDiscoveredWorkloadObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveredWorkload) *krmapphubv1alpha1.AppHubDiscoveredWorkloadObservedState {
 	if in == nil {
 		return nil
@@ -173,6 +192,7 @@ func AppHubDiscoveredWorkloadObservedState_v1alpha1_FromProto(mapCtx *direct.Map
 	out.WorkloadProperties = WorkloadPropertiesObservedState_v1alpha1_FromProto(mapCtx, in.GetWorkloadProperties())
 	return out
 }
+
 func AppHubDiscoveredWorkloadObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmapphubv1alpha1.AppHubDiscoveredWorkloadObservedState) *pb.DiscoveredWorkload {
 	if in == nil {
 		return nil
@@ -183,6 +203,7 @@ func AppHubDiscoveredWorkloadObservedState_v1alpha1_ToProto(mapCtx *direct.MapCo
 	out.WorkloadProperties = WorkloadPropertiesObservedState_v1alpha1_ToProto(mapCtx, in.WorkloadProperties)
 	return out
 }
+
 func AppHubDiscoveredWorkloadSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveredWorkload) *krmapphubv1alpha1.AppHubDiscoveredWorkloadSpec {
 	if in == nil {
 		return nil
@@ -191,6 +212,7 @@ func AppHubDiscoveredWorkloadSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, 
 	// MISSING: Name
 	return out
 }
+
 func AppHubDiscoveredWorkloadSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmapphubv1alpha1.AppHubDiscoveredWorkloadSpec) *pb.DiscoveredWorkload {
 	if in == nil {
 		return nil
@@ -199,6 +221,7 @@ func AppHubDiscoveredWorkloadSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in
 	// MISSING: Name
 	return out
 }
+
 func AppHubServiceObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Service) *krmapphubv1alpha1.AppHubServiceObservedState {
 	if in == nil {
 		return nil
@@ -213,6 +236,7 @@ func AppHubServiceObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in
 	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
 	return out
 }
+
 func AppHubServiceObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmapphubv1alpha1.AppHubServiceObservedState) *pb.Service {
 	if in == nil {
 		return nil
@@ -227,6 +251,7 @@ func AppHubServiceObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *
 	out.State = direct.Enum_ToProto[pb.Service_State](mapCtx, in.State)
 	return out
 }
+
 func AppHubServiceProjectAttachmentObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ServiceProjectAttachment) *krmapphubv1alpha1.AppHubServiceProjectAttachmentObservedState {
 	if in == nil {
 		return nil
@@ -238,6 +263,7 @@ func AppHubServiceProjectAttachmentObservedState_v1alpha1_FromProto(mapCtx *dire
 	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
 	return out
 }
+
 func AppHubServiceProjectAttachmentObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmapphubv1alpha1.AppHubServiceProjectAttachmentObservedState) *pb.ServiceProjectAttachment {
 	if in == nil {
 		return nil
@@ -249,6 +275,7 @@ func AppHubServiceProjectAttachmentObservedState_v1alpha1_ToProto(mapCtx *direct
 	out.State = direct.Enum_ToProto[pb.ServiceProjectAttachment_State](mapCtx, in.State)
 	return out
 }
+
 func AppHubServiceProjectAttachmentSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ServiceProjectAttachment) *krmapphubv1alpha1.AppHubServiceProjectAttachmentSpec {
 	if in == nil {
 		return nil
@@ -260,6 +287,7 @@ func AppHubServiceProjectAttachmentSpec_v1alpha1_FromProto(mapCtx *direct.MapCon
 	}
 	return out
 }
+
 func AppHubServiceProjectAttachmentSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmapphubv1alpha1.AppHubServiceProjectAttachmentSpec) *pb.ServiceProjectAttachment {
 	if in == nil {
 		return nil
@@ -271,6 +299,7 @@ func AppHubServiceProjectAttachmentSpec_v1alpha1_ToProto(mapCtx *direct.MapConte
 	}
 	return out
 }
+
 func AppHubServiceSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Service) *krmapphubv1alpha1.AppHubServiceSpec {
 	if in == nil {
 		return nil
@@ -283,6 +312,7 @@ func AppHubServiceSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Serv
 	out.DiscoveredService = direct.LazyPtr(in.GetDiscoveredService())
 	return out
 }
+
 func AppHubServiceSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmapphubv1alpha1.AppHubServiceSpec) *pb.Service {
 	if in == nil {
 		return nil
@@ -295,6 +325,7 @@ func AppHubServiceSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmapphub
 	out.DiscoveredService = direct.ValueOf(in.DiscoveredService)
 	return out
 }
+
 func AppHubWorkloadObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Workload) *krmapphubv1alpha1.AppHubWorkloadObservedState {
 	if in == nil {
 		return nil
@@ -309,6 +340,7 @@ func AppHubWorkloadObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, i
 	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
 	return out
 }
+
 func AppHubWorkloadObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmapphubv1alpha1.AppHubWorkloadObservedState) *pb.Workload {
 	if in == nil {
 		return nil
@@ -323,6 +355,7 @@ func AppHubWorkloadObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in 
 	out.State = direct.Enum_ToProto[pb.Workload_State](mapCtx, in.State)
 	return out
 }
+
 func AppHubWorkloadSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Workload) *krmapphubv1alpha1.AppHubWorkloadSpec {
 	if in == nil {
 		return nil
@@ -335,6 +368,7 @@ func AppHubWorkloadSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Wor
 	out.Attributes = Attributes_v1alpha1_FromProto(mapCtx, in.GetAttributes())
 	return out
 }
+
 func AppHubWorkloadSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmapphubv1alpha1.AppHubWorkloadSpec) *pb.Workload {
 	if in == nil {
 		return nil
@@ -347,6 +381,7 @@ func AppHubWorkloadSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmapphu
 	out.Attributes = Attributes_v1alpha1_ToProto(mapCtx, in.Attributes)
 	return out
 }
+
 func Attributes_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Attributes) *krmapphubv1alpha1.Attributes {
 	if in == nil {
 		return nil
@@ -359,6 +394,7 @@ func Attributes_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Attributes)
 	out.BusinessOwners = direct.Slice_FromProto(mapCtx, in.BusinessOwners, ContactInfo_v1alpha1_FromProto)
 	return out
 }
+
 func Attributes_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmapphubv1alpha1.Attributes) *pb.Attributes {
 	if in == nil {
 		return nil
@@ -371,6 +407,7 @@ func Attributes_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmapphubv1alpha
 	out.BusinessOwners = direct.Slice_ToProto(mapCtx, in.BusinessOwners, ContactInfo_v1alpha1_ToProto)
 	return out
 }
+
 func Attributes_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Attributes) *krmapphubv1beta1.Attributes {
 	if in == nil {
 		return nil
@@ -383,6 +420,7 @@ func Attributes_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Attributes) 
 	out.BusinessOwners = direct.Slice_FromProto(mapCtx, in.BusinessOwners, ContactInfo_v1beta1_FromProto)
 	return out
 }
+
 func Attributes_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmapphubv1beta1.Attributes) *pb.Attributes {
 	if in == nil {
 		return nil
@@ -395,6 +433,7 @@ func Attributes_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmapphubv1beta1.
 	out.BusinessOwners = direct.Slice_ToProto(mapCtx, in.BusinessOwners, ContactInfo_v1beta1_ToProto)
 	return out
 }
+
 func ContactInfo_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ContactInfo) *krmapphubv1alpha1.ContactInfo {
 	if in == nil {
 		return nil
@@ -404,6 +443,7 @@ func ContactInfo_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ContactInf
 	out.Email = direct.LazyPtr(in.GetEmail())
 	return out
 }
+
 func ContactInfo_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmapphubv1alpha1.ContactInfo) *pb.ContactInfo {
 	if in == nil {
 		return nil
@@ -413,6 +453,7 @@ func ContactInfo_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmapphubv1alph
 	out.Email = direct.ValueOf(in.Email)
 	return out
 }
+
 func ContactInfo_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.ContactInfo) *krmapphubv1beta1.ContactInfo {
 	if in == nil {
 		return nil
@@ -422,6 +463,7 @@ func ContactInfo_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.ContactInfo
 	out.Email = direct.LazyPtr(in.GetEmail())
 	return out
 }
+
 func ContactInfo_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmapphubv1beta1.ContactInfo) *pb.ContactInfo {
 	if in == nil {
 		return nil
@@ -431,6 +473,7 @@ func ContactInfo_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmapphubv1beta1
 	out.Email = direct.ValueOf(in.Email)
 	return out
 }
+
 func Criticality_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Criticality) *krmapphubv1alpha1.Criticality {
 	if in == nil {
 		return nil
@@ -439,6 +482,7 @@ func Criticality_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Criticalit
 	out.Type = direct.Enum_FromProto(mapCtx, in.GetType())
 	return out
 }
+
 func Criticality_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmapphubv1alpha1.Criticality) *pb.Criticality {
 	if in == nil {
 		return nil
@@ -447,6 +491,7 @@ func Criticality_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmapphubv1alph
 	out.Type = direct.Enum_ToProto[pb.Criticality_Type](mapCtx, in.Type)
 	return out
 }
+
 func Criticality_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Criticality) *krmapphubv1beta1.Criticality {
 	if in == nil {
 		return nil
@@ -455,6 +500,7 @@ func Criticality_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Criticality
 	out.Type = direct.Enum_FromProto(mapCtx, in.GetType())
 	return out
 }
+
 func Criticality_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmapphubv1beta1.Criticality) *pb.Criticality {
 	if in == nil {
 		return nil
@@ -463,6 +509,7 @@ func Criticality_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmapphubv1beta1
 	out.Type = direct.Enum_ToProto[pb.Criticality_Type](mapCtx, in.Type)
 	return out
 }
+
 func Environment_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Environment) *krmapphubv1alpha1.Environment {
 	if in == nil {
 		return nil
@@ -471,6 +518,7 @@ func Environment_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Environmen
 	out.Type = direct.Enum_FromProto(mapCtx, in.GetType())
 	return out
 }
+
 func Environment_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmapphubv1alpha1.Environment) *pb.Environment {
 	if in == nil {
 		return nil
@@ -479,6 +527,7 @@ func Environment_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmapphubv1alph
 	out.Type = direct.Enum_ToProto[pb.Environment_Type](mapCtx, in.Type)
 	return out
 }
+
 func Environment_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Environment) *krmapphubv1beta1.Environment {
 	if in == nil {
 		return nil
@@ -487,6 +536,7 @@ func Environment_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Environment
 	out.Type = direct.Enum_FromProto(mapCtx, in.GetType())
 	return out
 }
+
 func Environment_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmapphubv1beta1.Environment) *pb.Environment {
 	if in == nil {
 		return nil
@@ -495,6 +545,7 @@ func Environment_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmapphubv1beta1
 	out.Type = direct.Enum_ToProto[pb.Environment_Type](mapCtx, in.Type)
 	return out
 }
+
 func Scope_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Scope) *krmapphubv1beta1.Scope {
 	if in == nil {
 		return nil
@@ -503,6 +554,7 @@ func Scope_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Scope) *krmapphub
 	out.Type = direct.Enum_FromProto(mapCtx, in.GetType())
 	return out
 }
+
 func Scope_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmapphubv1beta1.Scope) *pb.Scope {
 	if in == nil {
 		return nil
@@ -511,6 +563,7 @@ func Scope_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmapphubv1beta1.Scope
 	out.Type = direct.Enum_ToProto[pb.Scope_Type](mapCtx, in.Type)
 	return out
 }
+
 func ServiceProperties_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ServiceProperties) *krmapphubv1alpha1.ServiceProperties {
 	if in == nil {
 		return nil
@@ -521,6 +574,7 @@ func ServiceProperties_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Serv
 	// MISSING: Zone
 	return out
 }
+
 func ServiceProperties_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmapphubv1alpha1.ServiceProperties) *pb.ServiceProperties {
 	if in == nil {
 		return nil
@@ -531,6 +585,7 @@ func ServiceProperties_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmapphub
 	// MISSING: Zone
 	return out
 }
+
 func ServicePropertiesObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ServiceProperties) *krmapphubv1alpha1.ServicePropertiesObservedState {
 	if in == nil {
 		return nil
@@ -541,6 +596,7 @@ func ServicePropertiesObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext
 	out.Zone = direct.LazyPtr(in.GetZone())
 	return out
 }
+
 func ServicePropertiesObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmapphubv1alpha1.ServicePropertiesObservedState) *pb.ServiceProperties {
 	if in == nil {
 		return nil
@@ -551,6 +607,7 @@ func ServicePropertiesObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, 
 	out.Zone = direct.ValueOf(in.Zone)
 	return out
 }
+
 func ServiceReference_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ServiceReference) *krmapphubv1alpha1.ServiceReference {
 	if in == nil {
 		return nil
@@ -559,6 +616,7 @@ func ServiceReference_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Servi
 	// MISSING: URI
 	return out
 }
+
 func ServiceReference_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmapphubv1alpha1.ServiceReference) *pb.ServiceReference {
 	if in == nil {
 		return nil
@@ -567,6 +625,7 @@ func ServiceReference_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmapphubv
 	// MISSING: URI
 	return out
 }
+
 func ServiceReferenceObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ServiceReference) *krmapphubv1alpha1.ServiceReferenceObservedState {
 	if in == nil {
 		return nil
@@ -575,6 +634,7 @@ func ServiceReferenceObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext,
 	out.URI = direct.LazyPtr(in.GetUri())
 	return out
 }
+
 func ServiceReferenceObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmapphubv1alpha1.ServiceReferenceObservedState) *pb.ServiceReference {
 	if in == nil {
 		return nil
@@ -583,6 +643,7 @@ func ServiceReferenceObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, i
 	out.Uri = direct.ValueOf(in.URI)
 	return out
 }
+
 func WorkloadPropertiesObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.WorkloadProperties) *krmapphubv1alpha1.WorkloadPropertiesObservedState {
 	if in == nil {
 		return nil
@@ -593,6 +654,7 @@ func WorkloadPropertiesObservedState_v1alpha1_FromProto(mapCtx *direct.MapContex
 	out.Zone = direct.LazyPtr(in.GetZone())
 	return out
 }
+
 func WorkloadPropertiesObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmapphubv1alpha1.WorkloadPropertiesObservedState) *pb.WorkloadProperties {
 	if in == nil {
 		return nil
@@ -603,6 +665,7 @@ func WorkloadPropertiesObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext,
 	out.Zone = direct.ValueOf(in.Zone)
 	return out
 }
+
 func WorkloadReferenceObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.WorkloadReference) *krmapphubv1alpha1.WorkloadReferenceObservedState {
 	if in == nil {
 		return nil
@@ -611,6 +674,7 @@ func WorkloadReferenceObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext
 	out.URI = direct.LazyPtr(in.GetUri())
 	return out
 }
+
 func WorkloadReferenceObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmapphubv1alpha1.WorkloadReferenceObservedState) *pb.WorkloadReference {
 	if in == nil {
 		return nil
