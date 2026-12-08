@@ -14,7 +14,7 @@ require (
 	cloud.google.com/go/accesscontextmanager v1.14.0
 	cloud.google.com/go/advisorynotifications v1.12.1
 	cloud.google.com/go/agentidentity v0.1.0
-	cloud.google.com/go/agentregistry v0.2.0
+	cloud.google.com/go/agentregistry v0.5.0
 	cloud.google.com/go/aiplatform v1.127.1
 	cloud.google.com/go/alloydb v1.31.0
 	cloud.google.com/go/analytics v0.35.0
