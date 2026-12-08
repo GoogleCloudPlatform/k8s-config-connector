@@ -20,4 +20,13 @@
 - **Solution**: Configured `generate.sh` with `--resource BigQueryReservationBIReservation:BiReservation` using `--prepopulate-resource` and `generate-identity`. No exception in `kind_name_violations.txt` is required. Recorded untriaged missing fields in `alpha-missingfields.txt`.
 - **Impact**: Step 1b (`judgement`) can triage `apis/bigqueryreservation/judgement_queue.yaml` directly; the identity and reference types are generated deterministically and pass conformance testing.
 
+### [2026-12-08] BigQueryReservationBIReservation Triage Judgement Queue and Finalize Types
+- **Context**: Triaging `apis/bigqueryreservation/judgement_queue.yaml` and finalizing direct KRM types for `BigQueryReservationBIReservation` (`v1alpha1`).
+- **Observations**:
+  - `BiReservation` is a regional project-parented singleton resource under `projects/{project}/locations/{location}/biReservation`.
+  - Inlined `*parent.ProjectAndLocationRef` to standardize parent/location fields under `spec.projectRef` and `spec.location`, while retaining `ResourceID`.
+  - Removed unverified `resource-docs` link since there is no standalone public REST documentation page ending in `/v1/projects.locations.biReservation`.
+  - Triaged `preferredTables[].{datasetID,projectID,tableID}` as `not-applicable` because they represent BigQuery table components inside the nested `TableReference` struct rather than standalone KCC references.
+- **Impact**: All judgement queue entries for `BigQueryReservationBIReservation` are resolved cleanly.
+
 

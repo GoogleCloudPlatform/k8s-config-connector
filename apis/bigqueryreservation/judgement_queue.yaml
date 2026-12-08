@@ -25,33 +25,45 @@ entries:
     group: bigqueryreservation.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: triaged BigQueryReservationBIReservation; inlined *parent.ProjectAndLocationRef, retained resourceID, removed unverified resource-docs link, and confirmed preferredTables fields are BigQuery table component identifiers
   - kind: BigQueryReservationBIReservation
     group: bigqueryreservation.cnrm.cloud.google.com
     reason: verify-resource-docs-link
     detail: 'none of these loaded as a page ending in /v1/projects.locations.biReservation: https://docs.cloud.google.com/bigquery/docs/reference/rest/v1/projects.locations.biReservation'
-    status: open
+    status: resolved
+    resolution: edited
+    note: removed unverified resource-docs link and guess marker as no dedicated public REST reference page exists
   - kind: BigQueryReservationBIReservation
     group: bigqueryreservation.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
-    status: open
+    status: resolved
+    resolution: edited
+    note: replaced ProjectRef and Location with inlined *parent.ProjectAndLocationRef
   - kind: BigQueryReservationBIReservation
     group: bigqueryreservation.cnrm.cloud.google.com
     field: .spec.preferredTables[].datasetID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: BigQuery dataset ID string within TableReference
   - kind: BigQueryReservationBIReservation
     group: bigqueryreservation.cnrm.cloud.google.com
     field: .spec.preferredTables[].projectID
     reason: possible-reference-by-name
     detail: ProjectRef
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: BigQuery project ID string within TableReference
   - kind: BigQueryReservationBIReservation
     group: bigqueryreservation.cnrm.cloud.google.com
     field: .spec.preferredTables[].tableID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: BigQuery table ID string within TableReference
