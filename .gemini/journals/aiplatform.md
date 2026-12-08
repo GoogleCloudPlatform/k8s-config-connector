@@ -518,3 +518,24 @@
   6. **Validation**: Re-ran `./apis/aiplatform/generate.sh` and verified all apichecks, gcpurls, resourcefixture, and aiplatform tests pass.
 - **Impact**: `AIPlatformRAGEngineConfig` types, identity, and CRD manifests are triaged and finalized according to KCC standards.
 
+### [2026-12-08] Greenfield Step 1a: Prepopulating KRM Types, Identity, and Judgement Queue for AIPlatformAgentAnomalyDetectionScope
+- **Context**: Prepopulating direct KRM types, identity, reference, and `judgement_queue.yaml` entries for `AIPlatformAgentAnomalyDetectionScope` under `aiplatform.cnrm.cloud.google.com/v1alpha1` (Issue #17329).
+- **Implementation & Learnings**:
+  1. **Proto Location & Compilation**:
+     - `AgentAnomalyDetectionScope` is defined in `google.cloud.aiplatform.v1.agent_anomaly_detection_service.proto`.
+     - It was introduced in googleapis commit `0e66c1130c431fd5a28e8d2e7f2dee012b1e76b6`.
+     - Updated `apis/aiplatform/generate.sh` to compile and reference `googleapis-0e66c1130c431fd5a28e8d2e7f2dee012b1e76b6.pb` via `PROTO_SHA`.
+     - The service provides `CreateAgentAnomalyDetectionScope`, `GetAgentAnomalyDetectionScope`, `ListAgentAnomalyDetectionScopes`, and `DeleteAgentAnomalyDetectionScope` (no Update RPC), so `--allow-non-declarative` was required for `generate-types`.
+  2. **Scaffolding via Controllerbuilder**:
+     - Generated types, identity, and references via `controllerbuilder generate-types` and `generate-identity`.
+     - Mechanically produced `aiplatformagentanomalydetectionscope_types.go`, `aiplatformagentanomalydetectionscope_identity.generated.go`, `aiplatformagentanomalydetectionscope_reference.generated.go`, `aiplatformagentanomalydetectionscope_identity_generated_test.go`, and CRD manifest `config/crds/resources/apiextensions.k8s.io_v1_customresourcedefinition_aiplatformagentanomalydetectionscopes.aiplatform.cnrm.cloud.google.com.yaml`.
+     - Added open review findings to `apis/aiplatform/judgement_queue.yaml` with `reason: untriaged-bulk-generation`.
+  3. **Release Bundle Blocklist**:
+     - Added `"AIPlatformAgentAnomalyDetectionScope"` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle` in alphabetical order.
+  4. **Validation**:
+     - Verified all package tests pass (`go test -v ./apis/aiplatform/... ./pkg/controller/direct/aiplatform/...`).
+     - Verified identity conformance test passes.
+     - Verified idempotency of `apis/aiplatform/generate.sh` (zero diff on rerun).
+     - Updated golden exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...` and verified all `tests/apichecks/...` pass.
+- **Impact**: `AIPlatformAgentAnomalyDetectionScope` direct KRM types, identity, and judgement queue entries are successfully prepopulated and ready for Step 1b (Judgement Queue Triage).
+

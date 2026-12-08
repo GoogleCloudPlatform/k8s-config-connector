@@ -46,6 +46,7 @@
 // resource: AIPlatformBatchPredictionJob:BatchPredictionJob
 // resource: AIPlatformNasJob:NasJob
 // resource: AIPlatformRAGEngineConfig:RagEngineConfig
+// resource: AIPlatformAgentAnomalyDetectionScope:AgentAnomalyDetectionScope
 
 package v1alpha1
 
