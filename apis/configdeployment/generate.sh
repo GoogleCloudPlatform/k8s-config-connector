@@ -52,6 +52,18 @@ ${CONTROLLERBUILDER} generate-identity \
   --api-version configdeployment.cnrm.cloud.google.com/v1alpha1 \
   --resource ConfigPreview:Preview
 
+${CONTROLLERBUILDER} generate-types \
+  --service google.cloud.config.v1 \
+  --api-version configdeployment.cnrm.cloud.google.com/v1alpha1 \
+  --include-skipped-output \
+  --resource ConfigAutoMigrationConfig:AutoMigrationConfig \
+  --prepopulate-resource
+
+${CONTROLLERBUILDER} generate-identity \
+  --service google.cloud.config.v1 \
+  --api-version configdeployment.cnrm.cloud.google.com/v1alpha1 \
+  --resource ConfigAutoMigrationConfig:AutoMigrationConfig
+
 ${CONTROLLERBUILDER} generate-mapper \
   --service google.cloud.config.v1 \
   --api-version "configdeployment.cnrm.cloud.google.com/v1alpha1" \

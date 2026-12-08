@@ -150,6 +150,7 @@ BLOCKED_KINDS=(
     "ComputeInstanceGroupManagerResizeRequest"
     "ComputeNotificationEndpoint"
     "ComputePublicAdvertisedPrefix"
+    "ConfigAutoMigrationConfig"
     "ContactCenterInsightsConversation"
     "DatabaseMigrationConnectionProfile"
     "DatabaseMigrationJob"
