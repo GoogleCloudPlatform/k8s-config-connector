@@ -129,20 +129,16 @@ if [[ "${E2E_GCP_TARGET}" == "real" ]]; then
   fi
   export TEST_FOLDER_2_ID
 
-  if [[ -z "${IAM_INTEGRATION_TESTS_ORGANIZATION_ID:-}" && -n "${TEST_ORG_ID:-}" ]]; then
-    IAM_INTEGRATION_TESTS_ORGANIZATION_ID="${TEST_ORG_ID}"
-  fi
-  export IAM_INTEGRATION_TESTS_ORGANIZATION_ID
-
   if [[ -z "${BILLING_ACCOUNT_ID_FOR_BILLING_RESOURCES:-}" && -n "${TEST_BILLING_ACCOUNT_ID:-}" ]]; then
     BILLING_ACCOUNT_ID_FOR_BILLING_RESOURCES="${TEST_BILLING_ACCOUNT_ID}"
   fi
   export BILLING_ACCOUNT_ID_FOR_BILLING_RESOURCES
 
-  if [[ -z "${IAM_INTEGRATION_TESTS_BILLING_ACCOUNT_ID:-}" && -n "${TEST_BILLING_ACCOUNT_ID:-}" ]]; then
-    IAM_INTEGRATION_TESTS_BILLING_ACCOUNT_ID="${TEST_BILLING_ACCOUNT_ID}"
-  fi
-  export IAM_INTEGRATION_TESTS_BILLING_ACCOUNT_ID
+  # Do NOT default IAM_INTEGRATION_TESTS_ORGANIZATION_ID or
+  # IAM_INTEGRATION_TESTS_BILLING_ACCOUNT_ID to TEST_ORG_ID /
+  # TEST_BILLING_ACCOUNT_ID: authoritative IAMPolicy fixtures overwrite the
+  # entire target IAM policy and must only run against dedicated throwaway
+  # resources explicitly provided by the caller.
 fi
 
 if [[ -z "${TEST_TIMEOUT:-}" ]]; then
