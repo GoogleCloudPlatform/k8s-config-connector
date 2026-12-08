@@ -81,6 +81,26 @@ func ArtifactRegistryAttachmentSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, 
 	out.Files = in.Files
 	return out
 }
+func ArtifactRegistryProjectSettingsSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ProjectSettings) *krmartifactregistryv1alpha1.ArtifactRegistryProjectSettingsSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmartifactregistryv1alpha1.ArtifactRegistryProjectSettingsSpec{}
+	// MISSING: Name
+	out.LegacyRedirectionState = direct.Enum_FromProto(mapCtx, in.GetLegacyRedirectionState())
+	out.PullPercent = direct.LazyPtr(in.GetPullPercent())
+	return out
+}
+func ArtifactRegistryProjectSettingsSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmartifactregistryv1alpha1.ArtifactRegistryProjectSettingsSpec) *pb.ProjectSettings {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ProjectSettings{}
+	// MISSING: Name
+	out.LegacyRedirectionState = direct.Enum_ToProto[pb.ProjectSettings_RedirectionState](mapCtx, in.LegacyRedirectionState)
+	out.PullPercent = direct.ValueOf(in.PullPercent)
+	return out
+}
 func ArtifactRegistryRepositoryCommonRepository_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.RemoteRepositoryConfig_CommonRemoteRepository) *krmartifactregistryv1beta1.ArtifactRegistryRepositoryCommonRepository {
 	if in == nil {
 		return nil

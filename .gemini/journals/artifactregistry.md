@@ -16,4 +16,10 @@
 - **Solution**: Implemented unary CRUD methods in `mockartifactregistry/artifactregistryrule.go`, supported `ruleName` parsing in `mockartifactregistry/names.go`, cleaned up child rules on `DeleteRepository`, and registered `schema.GroupKind{Group: "artifactregistry.cnrm.cloud.google.com", Kind: "ArtifactRegistryRule"}` in `config/tests/samples/create/harness.go`.
 - **Impact**: Fixture tests for `ArtifactRegistryRule` can now run hermetically in MockGCP during CI presubmit.
 
+### [2026-12-08] Prepopulated direct KRM types, identity, and judgement queue for ArtifactRegistryProjectSettings
+- **Context**: Prepopulating direct KRM types, identity, and judgement queue for `ArtifactRegistryProjectSettings:ProjectSettings` (`artifactregistry.cnrm.cloud.google.com/v1alpha1`).
+- **Details**: `ProjectSettings` is a project-scoped singleton resource with URL pattern `projects/{project}/projectSettings`. Because its Kind name ends in "Settings" rather than the singular "Setting", `kind_name_violations.txt` records an exception for `TestKindNamesFollowServicePrefixes`.
+- **Impact**: Step 1a mechanical prepopulation complete with open entries in `judgement_queue.yaml` for Step 1b triage.
+
+
 
