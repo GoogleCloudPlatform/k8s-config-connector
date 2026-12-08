@@ -2,15 +2,15 @@
  "meta": {
   "schema_version": 3,
   "googleapis_sha": "9c0bfc06db6841da058b88c7054153ac22fc2465",
-  "kcc_ref": "a6616beafb92fba4e670e7667bb211539cc2c8aa",
-  "count": 192,
+  "kcc_ref": "e2bebe65e2fc2f542524d5b385bf5453be442f07",
+  "count": 180,
   "by_kcc_status": {
-   "net-new": 88,
-   "in progress": 104
+   "net-new": 82,
+   "in progress": 98
   },
   "by_decision": {
-   "In-Scope (Tier 1)": 138,
-   "In-Scope (Tier 2)": 54
+   "In-Scope (Tier 1)": 132,
+   "In-Scope (Tier 2)": 48
   }
  },
  "resources": [
@@ -20,13 +20,6 @@
    "service": "accessapproval",
    "kcc_status": "net-new",
    "decision": "In-Scope (Tier 2)"
-  },
-  {
-   "resource_type": "advisorynotifications.googleapis.com/Settings",
-   "kind": "AdvisoryNotificationsSetting",
-   "service": "advisorynotifications",
-   "kcc_status": "net-new",
-   "decision": "In-Scope (Tier 1)"
   },
   {
    "resource_type": "agentregistry.googleapis.com/Skill",
@@ -39,7 +32,7 @@
    "resource_type": "agentregistry.googleapis.com/SkillEncryptionSpec",
    "kind": "AgentRegistrySkillEncryptionSpec",
    "service": "agentregistry",
-   "kcc_status": "net-new",
+   "kcc_status": "in progress",
    "decision": "In-Scope (Tier 1)"
   },
   {
@@ -81,7 +74,7 @@
    "resource_type": "aiplatform.googleapis.com/RagEngineConfig",
    "kind": "AIPlatformRAGEngineConfig",
    "service": "aiplatform",
-   "kcc_status": "net-new",
+   "kcc_status": "in progress",
    "decision": "In-Scope (Tier 1)"
   },
   {
@@ -226,7 +219,7 @@
   },
   {
    "resource_type": "auditmanager.googleapis.com/AuditSchedule",
-   "kind": "AuditmanagerAuditSchedule",
+   "kind": "AuditManagerAuditSchedule",
    "service": "auditmanager",
    "kcc_status": "net-new",
    "decision": "In-Scope (Tier 2)"
@@ -275,7 +268,7 @@
   },
   {
    "resource_type": "bigqueryreservation.googleapis.com/BiReservation",
-   "kind": "BigQueryReservationBiReservation",
+   "kind": "BigQueryReservationBIReservation",
    "service": "bigqueryreservation",
    "kcc_status": "net-new",
    "decision": "In-Scope (Tier 1)"
@@ -285,13 +278,6 @@
    "kind": "BigtableSnapshot",
    "service": "bigtableadmin",
    "kcc_status": "net-new",
-   "decision": "In-Scope (Tier 1)"
-  },
-  {
-   "resource_type": "certificatemanager.googleapis.com/TrustConfig",
-   "kind": "CertificateManagerTrustConfig",
-   "service": "certificatemanager",
-   "kcc_status": "in progress",
    "decision": "In-Scope (Tier 1)"
   },
   {
@@ -569,7 +555,7 @@
   },
   {
    "resource_type": "dialogflow.googleapis.com/SecuritySettings",
-   "kind": "DialogflowSecuritySettings",
+   "kind": "DialogflowCXSecuritySetting",
    "service": "dialogflow",
    "kcc_status": "in progress",
    "decision": "In-Scope (Tier 1)"
@@ -593,13 +579,6 @@
    "kind": "DiscoveryEngineCMEKConfig",
    "service": "discoveryengine",
    "kcc_status": "in progress",
-   "decision": "In-Scope (Tier 1)"
-  },
-  {
-   "resource_type": "discoveryengine.googleapis.com/DataConnector",
-   "kind": "DiscoveryEngineDataConnector",
-   "service": "discoveryengine",
-   "kcc_status": "net-new",
    "decision": "In-Scope (Tier 1)"
   },
   {
@@ -650,48 +629,6 @@
    "service": "eventarc",
    "kcc_status": "in progress",
    "decision": "In-Scope (Tier 1)"
-  },
-  {
-   "resource_type": "financialservices.googleapis.com/BacktestResult",
-   "kind": "FinancialServicesBacktestResult",
-   "service": "financialservices",
-   "kcc_status": "in progress",
-   "decision": "In-Scope (Tier 2)"
-  },
-  {
-   "resource_type": "financialservices.googleapis.com/Dataset",
-   "kind": "FinancialServicesDataset",
-   "service": "financialservices",
-   "kcc_status": "in progress",
-   "decision": "In-Scope (Tier 2)"
-  },
-  {
-   "resource_type": "financialservices.googleapis.com/EngineConfig",
-   "kind": "FinancialServicesEngineConfig",
-   "service": "financialservices",
-   "kcc_status": "in progress",
-   "decision": "In-Scope (Tier 2)"
-  },
-  {
-   "resource_type": "financialservices.googleapis.com/Instance",
-   "kind": "FinancialServicesInstance",
-   "service": "financialservices",
-   "kcc_status": "in progress",
-   "decision": "In-Scope (Tier 2)"
-  },
-  {
-   "resource_type": "financialservices.googleapis.com/Model",
-   "kind": "FinancialServicesModel",
-   "service": "financialservices",
-   "kcc_status": "in progress",
-   "decision": "In-Scope (Tier 2)"
-  },
-  {
-   "resource_type": "financialservices.googleapis.com/PredictionResult",
-   "kind": "FinancialServicesPredictionResult",
-   "service": "financialservices",
-   "kcc_status": "in progress",
-   "decision": "In-Scope (Tier 2)"
   },
   {
    "resource_type": "gkebackup.googleapis.com/BackupChannel",
@@ -775,13 +712,6 @@
    "kind": "LustreDirectoryPolicy",
    "service": "lustre",
    "kcc_status": "in progress",
-   "decision": "In-Scope (Tier 1)"
-  },
-  {
-   "resource_type": "managedidentities.googleapis.com/Domain",
-   "kind": "ManagedidentitiesDomain",
-   "service": "managedidentities",
-   "kcc_status": "net-new",
    "decision": "In-Scope (Tier 1)"
   },
   {
@@ -1044,13 +974,6 @@
    "decision": "In-Scope (Tier 1)"
   },
   {
-   "resource_type": "retail.googleapis.com/Control",
-   "kind": "RetailControl",
-   "service": "retail",
-   "kcc_status": "in progress",
-   "decision": "In-Scope (Tier 1)"
-  },
-  {
    "resource_type": "retail.googleapis.com/GenerativeQuestionsFeatureConfig",
    "kind": "RetailGenerativeQuestionsFeatureConfig",
    "service": "retail",
@@ -1065,17 +988,10 @@
    "decision": "In-Scope (Tier 1)"
   },
   {
-   "resource_type": "retail.googleapis.com/ServingConfig",
-   "kind": "RetailServingConfig",
-   "service": "retail",
-   "kcc_status": "in progress",
-   "decision": "In-Scope (Tier 1)"
-  },
-  {
    "resource_type": "run.googleapis.com/Instance",
    "kind": "RunInstance",
    "service": "run",
-   "kcc_status": "net-new",
+   "kcc_status": "in progress",
    "decision": "In-Scope (Tier 1)"
   },
   {
@@ -1157,21 +1073,21 @@
   },
   {
    "resource_type": "servicemanagement.googleapis.com/ManagedService",
-   "kind": "ServicemanagementManagedService",
+   "kind": "ServiceManagementManagedService",
    "service": "servicemanagement",
    "kcc_status": "net-new",
    "decision": "In-Scope (Tier 1)"
   },
   {
    "resource_type": "servicemanagement.googleapis.com/Rollout",
-   "kind": "ServicemanagementRollout",
+   "kind": "ServiceManagementRollout",
    "service": "servicemanagement",
    "kcc_status": "net-new",
    "decision": "In-Scope (Tier 1)"
   },
   {
    "resource_type": "servicemanagement.googleapis.com/Service",
-   "kind": "ServicemanagementService",
+   "kind": "ServiceManagementService",
    "service": "servicemanagement",
    "kcc_status": "net-new",
    "decision": "In-Scope (Tier 1)"
@@ -1255,7 +1171,7 @@
   },
   {
    "resource_type": "translate.googleapis.com/AdaptiveMtDataset",
-   "kind": "TranslateAdaptiveMtDataset",
+   "kind": "TranslateAdaptiveMTDataset",
    "service": "translate",
    "kcc_status": "in progress",
    "decision": "In-Scope (Tier 1)"

@@ -797,7 +797,8 @@ APIS_REL = "apis"
 BUILD_RELEASE_BUNDLE_REL = "dev/tasks/build-release-bundle"
 # Rule data next to this script (GREENFIELD_REL) that the list is computed from.
 RULE_FILES = ("coverage_skip.json", "policy_exclusions.json", "deprecated_services.json", "cp_resources_list.json",
-              "manual_setup.json", "blocked_on_brownfield.json", "non_blocking_test_requirements.json")
+              "saas_exclusions.json", "manual_setup.json", "blocked_on_brownfield.json",
+              "non_blocking_test_requirements.json")
 # Every file of the KCC tree that the list is computed from. meta.kcc_ref is the newest commit that changed one
 # of them (see kcc_input_commit), so the list only changes when its inputs do. Read them through kcc_input_path.
 KCC_INPUT_PATHS = (APIS_REL, CRD_REL, DIRECT_CONTROLLERS_REL, STATIC_CONFIG_REL, ND_REL, DEP_REL,
@@ -853,7 +854,7 @@ DROP_ORDER = ["deprecated", "non-ga-only", "no-public-proto",
               "nondeclarative:data-plane", "nondeclarative:bulk-rpc",
               "nondeclarative:cross-resource-side-effects",
               "skip-list", "example-api", "non-gcp-env",
-              "manual-setup", "blocked-on-brownfield", "parent-dropped"]
+              "saas", "manual-setup", "blocked-on-brownfield", "parent-dropped"]
 
 # Proto packages and physical-hardware resources targeting non-GCP deployments/environments.
 NON_GCP_ENV_PACKAGES = (
@@ -1436,6 +1437,7 @@ class ManageabilityClassifier:
         self.config_fallbacks = []
         self.skips = self._load_patterns("coverage_skip.json", "skips")
         self.policy = self._load_patterns("policy_exclusions.json", "exclusions")
+        self.saas_exclusions = self._load_patterns("saas_exclusions.json", "exclusions")
         self.manual_setup = self._load_patterns("manual_setup.json", "exclusions")
         self.blocked_on_brownfield = self._load_patterns("blocked_on_brownfield.json", "exclusions")
         self.non_blocking_test_reqs = self._load_patterns("non_blocking_test_requirements.json", "flags")
@@ -2660,7 +2662,8 @@ class ManageabilityClassifier:
 
         # Unreleased-only drops and legacy policy exclusions
         if is_unreleased:
-            for pattern_list, reason in ((self.manual_setup, "manual-setup"),
+            for pattern_list, reason in ((self.saas_exclusions, "saas"),
+                                         (self.manual_setup, "manual-setup"),
                                          (self.blocked_on_brownfield, "blocked-on-brownfield")):
                 hit = self._first_pattern_match(pattern_list, R["type"])
                 if hit:

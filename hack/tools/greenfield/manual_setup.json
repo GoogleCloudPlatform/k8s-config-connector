@@ -98,10 +98,6 @@
       "reason": "Requires service-team server-side project allowlisting for Eventarc event providers (#15936)."
     },
     {
-      "pattern": "^financialservices\\.googleapis\\.com/.*$",
-      "reason": "Early Access Anti-Money Laundering AI API requiring service-team project allowlist approval (#14955)."
-    },
-    {
       "pattern": "^iam\\.googleapis\\.com/PrincipalAccessBoundaryPolicy$",
       "reason": "Organization-only resource (organizations/{org}/locations/{loc}/principalAccessBoundaryPolicies/*); requires org-level testing and manual verification."
     },

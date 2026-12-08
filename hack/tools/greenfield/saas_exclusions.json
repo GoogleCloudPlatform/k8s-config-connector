@@ -1,0 +1,9 @@
+{
+  "description": "Unreleased Google Cloud resources dropped under drop_reason 'saas' because they belong to application/vertical SaaS products outside core cloud infrastructure and are excluded unless customer-requested.",
+  "exclusions": [
+    {
+      "pattern": "^financialservices\\.googleapis\\.com/(BacktestResult|Dataset|EngineConfig|Instance|Model|PredictionResult)$",
+      "reason": "Vertical Anti-Money Laundering AI SaaS product outside core KCC cloud infrastructure scope; excluded unless customer-requested (#14955)."
+    }
+  ]
+}
