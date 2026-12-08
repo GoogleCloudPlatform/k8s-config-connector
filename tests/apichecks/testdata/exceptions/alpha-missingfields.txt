@@ -946,11 +946,6 @@
 [missing_field] crd=aiplatformragcorpuses.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.vectorDbConfig.vertexVectorSearch.indexEndpointRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=aiplatformragcorpuses.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.vectorDbConfig.vertexVectorSearch.indexRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=aiplatformragcorpuses.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.vertexAiSearchConfig.servingConfigRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=aiplatformragengineconfigs.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
-[missing_field] crd=aiplatformragengineconfigs.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=aiplatformragengineconfigs.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.ragManagedDbConfig.basic" is not set in unstructured objects
-[missing_field] crd=aiplatformragengineconfigs.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.ragManagedDbConfig.scaled" is not set in unstructured objects
-[missing_field] crd=aiplatformragengineconfigs.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.ragManagedDbConfig.unprovisioned" is not set in unstructured objects
 [missing_field] crd=aiplatformreasoningengines.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.encryptionSpec.kmsKeyRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=aiplatformreasoningengines.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.spec.deploymentSpec.containerConcurrency" is not set in unstructured objects
 [missing_field] crd=aiplatformreasoningengines.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.spec.deploymentSpec.env[].name" is not set in unstructured objects

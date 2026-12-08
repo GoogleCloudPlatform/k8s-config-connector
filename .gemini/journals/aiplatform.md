@@ -552,4 +552,27 @@
   5. **Validation**: Re-ran `./apis/aiplatform/generate.sh`, updated golden exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`, and verified all apichecks, identity conformance, and package tests pass cleanly.
 - **Impact**: `AIPlatformAgentAnomalyDetectionScope` types, references, identity, and CRD manifests are triaged and finalized according to KCC standards.
 
+### [2026-12-08] Greenfield Step 2: Direct Controller, Fuzzer, and Real GCP E2E Fixtures for AIPlatformRAGEngineConfig
+- **Context**: Implementing direct controller, fuzzer, and real GCP E2E fixtures for `AIPlatformRAGEngineConfig` (Issue #17307).
+- **Implementation & Learnings**:
+  1. **Controller & Fuzzer Generation**:
+     - Generated direct controller and round-trip fuzzer via `controllerbuilder` one-shot commands (`generate-controller` and `generate-fuzzer` with `--prepopulate-resource`).
+     - Updated static config registration via `python3 dev/tasks/generate_static_config.py`.
+     - Controller leverages `cloud.google.com/go/aiplatform/apiv1.NewVertexRagDataClient` over gRPC with `m.config.GRPCClientOptions()`.
+     - Standardized `AdapterForObject` with `common.NormalizeGreenfieldReferences(ctx, reader, obj, nil)`.
+     - Standardized `Create` and `Update` with `setStatus` helper returning `status.externalRef`.
+  2. **Singleton & Non-Deletable Lifecycle**:
+     - `RagEngineConfig` is a regional singleton resource at `projects/{project}/locations/{location}/ragEngineConfig`.
+     - The GCP API only provides `GetRagEngineConfig` and `UpdateRagEngineConfig`; there is no `Create` or `Delete` RPC.
+     - Controller handles `Create` and `Update` using `UpdateRagEngineConfig`.
+     - Controller handles `Delete` as a non-deletable resource, removing the finalizer without deleting the GCP resource.
+     - Added `AIPlatformRAGEngineConfig` to `IsNonDeletable()` in `pkg/test/httplogreport/fixture/loader.go` and verified in unit tests so HTTP lifecycle validation accounts for the absence of a DELETE RPC.
+  3. **E2E Fixtures & Real GCP Verification**:
+     - Created `aiplatformragengineconfig-minimal` (testing `ragManagedDbConfig.basic` -> `ragManagedDbConfig.unprovisioned`) and `aiplatformragengineconfig-maximal` (testing `ragManagedDbConfig.scaled` -> `ragManagedDbConfig.unprovisioned`).
+     - Recorded golden HTTP logs against real GCP (`cnrm-barni-4`) using `./hack/record-gcp`. Both fixtures passed all 7/7 automated lifecycle checks in their HTTP lifecycle reports cleanly.
+  4. **Fuzzing, Ratcheting, & Field Coverage**:
+     - Verified round-trip fuzzer with `FOCUS=AIPlatformRAGEngineConfig go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers`.
+     - Verified re-reconciliation passes on real GCP.
+     - Updated golden exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test -v ./tests/apichecks/... -run TestCRDFieldPresenceInTestsForAlpha`. All 5 missing fields for `AIPlatformRAGEngineConfig` were removed.
+- **Impact**: `AIPlatformRAGEngineConfig` direct controller, fuzzer, and real GCP E2E fixtures are fully implemented and verified against real GCP APIs.
 
