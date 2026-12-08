@@ -33,45 +33,45 @@ import (
 )
 
 var (
-	_ identity.IdentityV2 = &MigrationCenterSettingsIdentity{}
-	_ identity.Resource   = &MigrationCenterSettings{}
+	_ identity.IdentityV2 = &MigrationCenterSettingIdentity{}
+	_ identity.Resource   = &MigrationCenterSetting{}
 )
 
-var MigrationCenterSettingsIdentityFormat = gcpurls.Template[MigrationCenterSettingsIdentity]("migrationcenter.googleapis.com", "projects/{project}/locations/{location}/settings")
+var MigrationCenterSettingIdentityFormat = gcpurls.Template[MigrationCenterSettingIdentity]("migrationcenter.googleapis.com", "projects/{project}/locations/{location}/settings")
 
-// MigrationCenterSettingsIdentity is the identity of a GCP MigrationCenterSettings resource.
+// MigrationCenterSettingIdentity is the identity of a GCP MigrationCenterSetting resource.
 // +k8s:deepcopy-gen=false
-type MigrationCenterSettingsIdentity struct {
+type MigrationCenterSettingIdentity struct {
 	Project  string
 	Location string
 }
 
-func (i *MigrationCenterSettingsIdentity) String() string {
-	return MigrationCenterSettingsIdentityFormat.ToString(*i)
+func (i *MigrationCenterSettingIdentity) String() string {
+	return MigrationCenterSettingIdentityFormat.ToString(*i)
 }
 
-func (i *MigrationCenterSettingsIdentity) FromExternal(ref string) error {
-	parsed, match, err := MigrationCenterSettingsIdentityFormat.Parse(ref)
+func (i *MigrationCenterSettingIdentity) FromExternal(ref string) error {
+	parsed, match, err := MigrationCenterSettingIdentityFormat.Parse(ref)
 	if err != nil {
-		return fmt.Errorf("format of MigrationCenterSettings external=%q was not known (use %s): %w", ref, MigrationCenterSettingsIdentityFormat.CanonicalForm(), err)
+		return fmt.Errorf("format of MigrationCenterSetting external=%q was not known (use %s): %w", ref, MigrationCenterSettingIdentityFormat.CanonicalForm(), err)
 	}
 	if !match {
-		return fmt.Errorf("format of MigrationCenterSettings external=%q was not known (use %s)", ref, MigrationCenterSettingsIdentityFormat.CanonicalForm())
+		return fmt.Errorf("format of MigrationCenterSetting external=%q was not known (use %s)", ref, MigrationCenterSettingIdentityFormat.CanonicalForm())
 	}
 
 	*i = *parsed
 	return nil
 }
 
-func (i *MigrationCenterSettingsIdentity) Host() string {
-	return MigrationCenterSettingsIdentityFormat.Host()
+func (i *MigrationCenterSettingIdentity) Host() string {
+	return MigrationCenterSettingIdentityFormat.Host()
 }
 
-func (i *MigrationCenterSettingsIdentity) ParentString() string {
+func (i *MigrationCenterSettingIdentity) ParentString() string {
 	return "projects/" + i.Project + "/locations/" + i.Location
 }
 
-func getIdentityFromMigrationCenterSettingsSpec(ctx context.Context, reader client.Reader, obj *MigrationCenterSettings) (*MigrationCenterSettingsIdentity, error) {
+func getIdentityFromMigrationCenterSettingSpec(ctx context.Context, reader client.Reader, obj *MigrationCenterSetting) (*MigrationCenterSettingIdentity, error) {
 	projectID, err := refs.ResolveProjectID(ctx, reader, obj)
 	if err != nil {
 		return nil, fmt.Errorf("cannot resolve project: %w", err)
@@ -82,14 +82,14 @@ func getIdentityFromMigrationCenterSettingsSpec(ctx context.Context, reader clie
 		return nil, fmt.Errorf("cannot resolve location: %w", err)
 	}
 
-	return &MigrationCenterSettingsIdentity{
+	return &MigrationCenterSettingIdentity{
 		Project:  projectID,
 		Location: location,
 	}, nil
 }
 
-func (obj *MigrationCenterSettings) GetIdentity(ctx context.Context, reader client.Reader) (identity.Identity, error) {
-	specIdentity, err := getIdentityFromMigrationCenterSettingsSpec(ctx, reader, obj)
+func (obj *MigrationCenterSetting) GetIdentity(ctx context.Context, reader client.Reader) (identity.Identity, error) {
+	specIdentity, err := getIdentityFromMigrationCenterSettingSpec(ctx, reader, obj)
 	if err != nil {
 		return nil, err
 	}
@@ -97,13 +97,13 @@ func (obj *MigrationCenterSettings) GetIdentity(ctx context.Context, reader clie
 	// Cross-check the identity against the status value, if present.
 	externalRef := common.ValueOf(obj.Status.ExternalRef)
 	if externalRef != "" {
-		statusIdentity := &MigrationCenterSettingsIdentity{}
+		statusIdentity := &MigrationCenterSettingIdentity{}
 		if err := statusIdentity.FromExternal(externalRef); err != nil {
 			return nil, err
 		}
 
 		if statusIdentity.String() != specIdentity.String() {
-			return nil, fmt.Errorf("cannot change MigrationCenterSettings identity (old=%q, new=%q)", statusIdentity.String(), specIdentity.String())
+			return nil, fmt.Errorf("cannot change MigrationCenterSetting identity (old=%q, new=%q)", statusIdentity.String(), specIdentity.String())
 		}
 	}
 

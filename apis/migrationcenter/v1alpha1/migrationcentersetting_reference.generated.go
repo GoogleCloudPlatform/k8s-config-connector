@@ -31,62 +31,62 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
 
-var _ refs.Ref = &MigrationCenterSettingsRef{}
+var _ refs.Ref = &MigrationCenterSettingRef{}
 
-// MigrationCenterSettingsRef is a reference to a GCP MigrationCenterSettings resource.
-type MigrationCenterSettingsRef struct {
-	// A reference to an externally managed MigrationCenterSettings resource.
+// MigrationCenterSettingRef is a reference to a GCP MigrationCenterSetting resource.
+type MigrationCenterSettingRef struct {
+	// A reference to an externally managed MigrationCenterSetting resource.
 	// Should be in the format "projects/{{projectID}}/locations/{{location}}/settings".
 	External string `json:"external,omitempty"`
 
-	// The name of a MigrationCenterSettings resource.
+	// The name of a MigrationCenterSetting resource.
 	Name string `json:"name,omitempty"`
 
-	// The namespace of a MigrationCenterSettings resource.
+	// The namespace of a MigrationCenterSetting resource.
 	Namespace string `json:"namespace,omitempty"`
 }
 
 func init() {
-	refs.Register(&MigrationCenterSettingsRef{}, &MigrationCenterSettings{})
+	refs.Register(&MigrationCenterSettingRef{}, &MigrationCenterSetting{})
 }
 
-func (r *MigrationCenterSettingsRef) GetGVK() schema.GroupVersionKind {
-	return MigrationCenterSettingsGVK
+func (r *MigrationCenterSettingRef) GetGVK() schema.GroupVersionKind {
+	return MigrationCenterSettingGVK
 }
 
-func (r *MigrationCenterSettingsRef) GetNamespacedName() types.NamespacedName {
+func (r *MigrationCenterSettingRef) GetNamespacedName() types.NamespacedName {
 	return types.NamespacedName{
 		Name:      r.Name,
 		Namespace: r.Namespace,
 	}
 }
 
-func (r *MigrationCenterSettingsRef) GetExternal() string {
+func (r *MigrationCenterSettingRef) GetExternal() string {
 	return r.External
 }
 
-func (r *MigrationCenterSettingsRef) SetExternal(ref string) {
+func (r *MigrationCenterSettingRef) SetExternal(ref string) {
 	r.External = ref
 	r.Name = ""
 	r.Namespace = ""
 }
 
-func (r *MigrationCenterSettingsRef) ValidateExternal(ref string) error {
-	id := &MigrationCenterSettingsIdentity{}
+func (r *MigrationCenterSettingRef) ValidateExternal(ref string) error {
+	id := &MigrationCenterSettingIdentity{}
 	if err := id.FromExternal(ref); err != nil {
 		return err
 	}
 	return nil
 }
 
-func (r *MigrationCenterSettingsRef) ParseExternalToIdentity() (identity.Identity, error) {
-	id := &MigrationCenterSettingsIdentity{}
+func (r *MigrationCenterSettingRef) ParseExternalToIdentity() (identity.Identity, error) {
+	id := &MigrationCenterSettingIdentity{}
 	if err := id.FromExternal(r.External); err != nil {
 		return nil, err
 	}
 	return id, nil
 }
 
-func (r *MigrationCenterSettingsRef) Normalize(ctx context.Context, reader client.Reader, defaultNamespace string) error {
+func (r *MigrationCenterSettingRef) Normalize(ctx context.Context, reader client.Reader, defaultNamespace string) error {
 	return refs.Normalize(ctx, reader, r, defaultNamespace)
 }

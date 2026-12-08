@@ -21,7 +21,7 @@
 // resource: MigrationCenterImportJob:ImportJob
 // resource: MigrationCenterReport:Report
 // resource: MigrationCenterReportConfig:ReportConfig
-// resource: MigrationCenterSettings:Settings
+// resource: MigrationCenterSetting:Settings
 
 package v1alpha1
 

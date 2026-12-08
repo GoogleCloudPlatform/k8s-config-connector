@@ -27,15 +27,15 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/identity"
 )
 
-func TestMigrationCenterSettingsIdentity_Conformance(t *testing.T) {
-	identity.AssertConformance(t, identity.ConformanceCase[MigrationCenterSettingsIdentity]{
+func TestMigrationCenterSettingIdentity_Conformance(t *testing.T) {
+	identity.AssertConformance(t, identity.ConformanceCase[MigrationCenterSettingIdentity]{
 		SampleExternal: "projects/my-project/locations/us-central1/settings",
 		WantHost:       "migrationcenter.googleapis.com",
 		WantParent:     "projects/my-project/locations/us-central1",
-		WantIdentity: &MigrationCenterSettingsIdentity{
+		WantIdentity: &MigrationCenterSettingIdentity{
 			Project:  "my-project",
 			Location: "us-central1",
 		},
-		Ref: &MigrationCenterSettingsRef{},
+		Ref: &MigrationCenterSettingRef{},
 	})
 }

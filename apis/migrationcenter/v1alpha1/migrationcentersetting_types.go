@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// API sources for MigrationCenterSettings, recorded by generate-types:
+// API sources for MigrationCenterSetting, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/1765b559c42386788ff0c6412491277b4791107a/google/cloud/migrationcenter/v1/migrationcenter.proto
 // +kcc:source:service-docs=https://cloud.google.com/migration-center
 // +kcc:guess=source-link reason=verify-resource-docs-link
@@ -26,27 +26,27 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
-var MigrationCenterSettingsGVK = GroupVersion.WithKind("MigrationCenterSettings")
+var MigrationCenterSettingGVK = GroupVersion.WithKind("MigrationCenterSetting")
 
-// MigrationCenterSettingsSpec defines the desired state of MigrationCenterSettings
+// MigrationCenterSettingSpec defines the desired state of MigrationCenterSetting
 // +kcc:spec:proto=google.cloud.migrationcenter.v1.Settings
 // +kcc:required-from-proto
-type MigrationCenterSettingsSpec struct {
+type MigrationCenterSettingSpec struct {
 	// The project that this resource belongs to.
 	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
 
 	// The location of this resource.
 	Location *string `json:"location"`
 
-	// The MigrationCenterSettings name. If not given, the metadata.name will be used.
+	// The MigrationCenterSetting name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
 	// The preference set used by default for a project.
 	// +kcc:proto:field=google.cloud.migrationcenter.v1.Settings.preference_set
 	PreferenceSet *string `json:"preferenceSet,omitempty"`
 }
 
-// MigrationCenterSettingsStatus defines the config connector machine state of MigrationCenterSettings
-type MigrationCenterSettingsStatus struct {
+// MigrationCenterSettingStatus defines the config connector machine state of MigrationCenterSetting
+type MigrationCenterSettingStatus struct {
 	/* Conditions represent the latest available observations of the
 	   object's current state. */
 	Conditions []v1alpha1.Condition `json:"conditions,omitempty"`
@@ -54,21 +54,21 @@ type MigrationCenterSettingsStatus struct {
 	// ObservedGeneration is the generation of the resource that was most recently observed by the Config Connector controller. If this is equal to metadata.generation, then that means that the current reported status reflects the most recent desired state of the resource.
 	ObservedGeneration *int64 `json:"observedGeneration,omitempty"`
 
-	// A unique specifier for the MigrationCenterSettings resource in GCP.
+	// A unique specifier for the MigrationCenterSetting resource in GCP.
 	ExternalRef *string `json:"externalRef,omitempty"`
 
 	// ObservedState is the state of the resource as most recently observed in GCP.
-	// ObservedState *MigrationCenterSettingsObservedState `json:"observedState,omitempty"`
+	// ObservedState *MigrationCenterSettingObservedState `json:"observedState,omitempty"`
 }
 
-// MigrationCenterSettingsObservedState is the state of the MigrationCenterSettings resource as most recently observed in GCP.
+// MigrationCenterSettingObservedState is the state of the MigrationCenterSetting resource as most recently observed in GCP.
 // +kcc:observedstate:proto=google.cloud.migrationcenter.v1.Settings
-// type MigrationCenterSettingsObservedState struct {
+// type MigrationCenterSettingObservedState struct {
 // }
 
 // +genclient
 // +k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object
-// +kubebuilder:resource:categories=gcp,shortName=gcpmigrationcentersettings;gcpmigrationcentersettings
+// +kubebuilder:resource:categories=gcp,shortName=gcpmigrationcentersetting;gcpmigrationcentersettings
 // +kubebuilder:subresource:status
 // +kubebuilder:metadata:labels="cnrm.cloud.google.com/managed-by-kcc=true"
 // +kubebuilder:metadata:labels="cnrm.cloud.google.com/system=true"
@@ -77,25 +77,25 @@ type MigrationCenterSettingsStatus struct {
 // +kubebuilder:printcolumn:name="Status",JSONPath=".status.conditions[?(@.type=='Ready')].reason",type="string",description="The reason for the value in 'Ready'"
 // +kubebuilder:printcolumn:name="Status Age",JSONPath=".status.conditions[?(@.type=='Ready')].lastTransitionTime",type="date",description="The last transition time for the value in 'Status'"
 
-// MigrationCenterSettings is the Schema for the MigrationCenterSettings API
+// MigrationCenterSetting is the Schema for the MigrationCenterSetting API
 // +k8s:openapi-gen=true
-type MigrationCenterSettings struct {
+type MigrationCenterSetting struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`
 
 	// +required
-	Spec   MigrationCenterSettingsSpec   `json:"spec,omitempty"`
-	Status MigrationCenterSettingsStatus `json:"status,omitempty"`
+	Spec   MigrationCenterSettingSpec   `json:"spec,omitempty"`
+	Status MigrationCenterSettingStatus `json:"status,omitempty"`
 }
 
 // +k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object
-// MigrationCenterSettingsList contains a list of MigrationCenterSettings
-type MigrationCenterSettingsList struct {
+// MigrationCenterSettingList contains a list of MigrationCenterSetting
+type MigrationCenterSettingList struct {
 	metav1.TypeMeta `json:",inline"`
 	metav1.ListMeta `json:"metadata,omitempty"`
-	Items           []MigrationCenterSettings `json:"items"`
+	Items           []MigrationCenterSetting `json:"items"`
 }
 
 func init() {
-	SchemeBuilder.Register(&MigrationCenterSettings{}, &MigrationCenterSettingsList{})
+	SchemeBuilder.Register(&MigrationCenterSetting{}, &MigrationCenterSettingList{})
 }
