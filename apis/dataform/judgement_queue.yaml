@@ -21,6 +21,28 @@
 # file does not have.
 
 entries:
+  - kind: DataformConfig
+    group: dataform.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: open
+  - kind: DataformConfig
+    group: dataform.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: 'none of these loaded as a page ending in /v1/projects.locations.config: https://docs.cloud.google.com/dataform/docs/reference/rest/v1/projects.locations.config, https://docs.cloud.google.com/dataform/reference/rest/v1/projects.locations.config'
+    status: open
+  - kind: DataformConfig
+    group: dataform.cnrm.cloud.google.com
+    field: .spec.defaultKMSKeyName
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to cloudkms.googleapis.com/CryptoKey (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DataformConfig
+    group: dataform.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
+    status: open
   - kind: DataformReleaseConfig
     group: dataform.cnrm.cloud.google.com
     reason: untriaged-bulk-generation

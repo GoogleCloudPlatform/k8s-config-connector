@@ -87,6 +87,46 @@ func DataEncryptionStateObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext
 	return out
 }
 
+func DataformConfigObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Config) *krmdataformv1alpha1.DataformConfigObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmdataformv1alpha1.DataformConfigObservedState{}
+	// MISSING: Name
+	out.InternalMetadata = in.InternalMetadata
+	return out
+}
+
+func DataformConfigObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdataformv1alpha1.DataformConfigObservedState) *pb.Config {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Config{}
+	// MISSING: Name
+	out.InternalMetadata = in.InternalMetadata
+	return out
+}
+
+func DataformConfigSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Config) *krmdataformv1alpha1.DataformConfigSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmdataformv1alpha1.DataformConfigSpec{}
+	// MISSING: Name
+	out.DefaultKMSKeyName = direct.LazyPtr(in.GetDefaultKmsKeyName())
+	return out
+}
+
+func DataformConfigSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdataformv1alpha1.DataformConfigSpec) *pb.Config {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Config{}
+	// MISSING: Name
+	out.DefaultKmsKeyName = direct.ValueOf(in.DefaultKMSKeyName)
+	return out
+}
+
 func DataformFolderObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *dataformpb.Folder) *krmdataformv1alpha1.DataformFolderObservedState {
 	if in == nil {
 		return nil
