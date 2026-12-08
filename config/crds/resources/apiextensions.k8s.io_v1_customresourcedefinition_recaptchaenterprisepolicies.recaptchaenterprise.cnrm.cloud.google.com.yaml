@@ -187,8 +187,9 @@ spec:
                         type: array
                     type: object
                 type: object
-              projectRef:
-                description: The project that this resource belongs to.
+              parentRef:
+                description: The RecaptchaEnterpriseKey this ReCAPTCHAEnterprisePolicy
+                  is created under.
                 oneOf:
                 - not:
                     required:
@@ -205,27 +206,22 @@ spec:
                   - external
                 properties:
                   external:
-                    description: The `projectID` field of a project, when not managed
-                      by Config Connector.
-                    type: string
-                  kind:
-                    description: The kind of the Project resource; optional but must
-                      be `Project` if provided.
+                    description: A reference to an externally managed RecaptchaEnterpriseKey
+                      resource. Should be in the format "projects/{{projectID}}/keys/{{keyID}}".
                     type: string
                   name:
-                    description: The `name` field of a `Project` resource.
+                    description: The name of a RecaptchaEnterpriseKey resource.
                     type: string
                   namespace:
-                    description: The `namespace` field of a `Project` resource.
+                    description: The namespace of a RecaptchaEnterpriseKey resource.
                     type: string
                 type: object
-              resourceID:
-                description: The ReCAPTCHAEnterprisePolicy name. If not given, the
-                  metadata.name will be used.
-                type: string
+                x-kubernetes-validations:
+                - message: parentRef is immutable
+                  rule: self == oldSelf
             required:
             - clientSettings
-            - projectRef
+            - parentRef
             type: object
           status:
             description: ReCAPTCHAEnterprisePolicyStatus defines the config connector

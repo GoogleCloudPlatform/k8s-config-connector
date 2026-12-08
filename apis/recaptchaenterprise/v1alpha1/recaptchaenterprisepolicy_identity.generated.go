@@ -24,10 +24,10 @@ package v1alpha1
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/identity"
-	refs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/gcpurls"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
@@ -72,21 +72,18 @@ func (i *ReCAPTCHAEnterprisePolicyIdentity) ParentString() string {
 }
 
 func getIdentityFromReCAPTCHAEnterprisePolicySpec(ctx context.Context, reader client.Reader, obj *ReCAPTCHAEnterprisePolicy) (*ReCAPTCHAEnterprisePolicyIdentity, error) {
-	projectID, err := refs.ResolveProjectID(ctx, reader, obj)
-	if err != nil {
-		return nil, fmt.Errorf("cannot resolve project: %w", err)
+	if obj.Spec.ParentRef == nil {
+		return nil, fmt.Errorf("spec.parentRef is required")
 	}
-
-	// +kcc:guess reason=identity-root-unknown
-	key := ""
-	if key == "" {
-		return nil, fmt.Errorf("cannot resolve key for ReCAPTCHAEnterprisePolicy")
+	parentRef := *obj.Spec.ParentRef
+	if err := parentRef.Normalize(ctx, reader, obj.GetNamespace()); err != nil {
+		return nil, fmt.Errorf("resolving spec.parentRef: %w", err)
 	}
-
-	return &ReCAPTCHAEnterprisePolicyIdentity{
-		Project: projectID,
-		Key:     key,
-	}, nil
+	parsed := &ReCAPTCHAEnterprisePolicyIdentity{}
+	if err := parsed.FromExternal(strings.TrimSuffix(parentRef.GetExternal(), "/") + "/policy"); err != nil {
+		return nil, fmt.Errorf("parsing spec.parentRef external=%q: %w", parentRef.GetExternal(), err)
+	}
+	return parsed, nil
 }
 
 func (obj *ReCAPTCHAEnterprisePolicy) GetIdentity(ctx context.Context, reader client.Reader) (identity.Identity, error) {
