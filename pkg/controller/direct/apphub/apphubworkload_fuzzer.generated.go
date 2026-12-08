@@ -56,5 +56,9 @@ func appHubWorkloadFuzzer() fuzztesting.KRMFuzzer {
 	// Identity / Special fields
 	f.Unimplemented_Identity(".name")
 
+	f.Unimplemented_NotYetTriaged(".workload_properties.functional_type")
+	f.Unimplemented_NotYetTriaged(".workload_properties.extended_metadata")
+	f.Unimplemented_NotYetTriaged(".workload_properties.identity")
+
 	return f
 }

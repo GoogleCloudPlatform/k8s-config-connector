@@ -79,6 +79,54 @@ func AppHubApplicationSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmapp
 	out.Scope = Scope_v1beta1_ToProto(mapCtx, in.Scope)
 	return out
 }
+func AppHubBoundaryObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Boundary) *krmapphubv1alpha1.AppHubBoundaryObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmapphubv1alpha1.AppHubBoundaryObservedState{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	out.Type = direct.Enum_FromProto(mapCtx, in.GetType())
+	return out
+}
+func AppHubBoundaryObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmapphubv1alpha1.AppHubBoundaryObservedState) *pb.Boundary {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Boundary{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	out.Type = direct.Enum_ToProto[pb.Boundary_Type](mapCtx, in.Type)
+	return out
+}
+func AppHubBoundarySpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Boundary) *krmapphubv1alpha1.AppHubBoundarySpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmapphubv1alpha1.AppHubBoundarySpec{}
+	out.CrmNode = direct.LazyPtr(in.GetCrmNode())
+	// MISSING: Name
+	return out
+}
+func AppHubBoundarySpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmapphubv1alpha1.AppHubBoundarySpec) *pb.Boundary {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Boundary{}
+	if oneof := AppHubBoundarySpec_CrmNode_ToProto(mapCtx, in.CrmNode); oneof != nil {
+		out.Scope = oneof
+	}
+	// MISSING: Name
+	return out
+}
+func AppHubBoundarySpec_CrmNode_ToProto(mapCtx *direct.MapContext, in *string) *pb.Boundary_CrmNode {
+	if in == nil {
+		return nil
+	}
+	return &pb.Boundary_CrmNode{CrmNode: *in}
+}
 func AppHubDiscoveredServiceObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveredService) *krmapphubv1alpha1.AppHubDiscoveredServiceObservedState {
 	if in == nil {
 		return nil

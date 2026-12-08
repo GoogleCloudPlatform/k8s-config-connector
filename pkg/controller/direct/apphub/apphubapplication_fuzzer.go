@@ -42,6 +42,9 @@ func apphubApplicationFuzzer() fuzztesting.KRMFuzzer {
 	f.StatusFields.Insert(".uid")
 	f.StatusFields.Insert(".state")
 
+	f.Unimplemented_NotYetTriaged(".application_properties")
+	f.Unimplemented_NotYetTriaged(".application_type")
+
 	f.UnimplementedFields.Insert(".name")
 	return f
 }
