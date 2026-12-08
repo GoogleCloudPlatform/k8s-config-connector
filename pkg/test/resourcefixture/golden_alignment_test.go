@@ -335,8 +335,8 @@ func compareGroupedLogs(t *testing.T, realGrouped, mockGrouped pathMethodEvents)
 				return mockEvs[i].RequestBody < mockEvs[j].RequestBody
 			})
 
-			// Filter out GKE clusters and node pools GET 404 polling responses to align polling steps deterministically
-			if method == "GET" && (strings.Contains(path, "/clusters/") || strings.Contains(path, "/nodePools")) {
+			// Filter out GKE clusters, node pools, and policy bindings GET 404 polling responses to align polling steps deterministically
+			if method == "GET" && (strings.Contains(path, "/clusters/") || strings.Contains(path, "/nodePools") || strings.Contains(path, "/policyBindings/")) {
 				var filteredReal []httpEvent
 				for _, ev := range realEvs {
 					is404 := strings.Contains(ev.Status, "404") || strings.Contains(ev.ResponseBody, `"code": 404`) || strings.Contains(ev.ResponseBody, `"code":404`)
