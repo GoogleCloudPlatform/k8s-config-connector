@@ -202,6 +202,11 @@ var kccProtoOverrides = map[string]bool{
 	"google/cloud/config/v1/config.proto":                      true,
 	"google/cloud/dataplex/v1/catalog.proto":                   true,
 	"google/cloud/lustre/v1/mirror.proto":                      true,
+	"google/cloud/tasks/v2/cloudtasks.proto":                   true,
+	"google/cloud/tasks/v2/cmek_config.proto":                  true,
+	"google/cloud/tasks/v2/queue.proto":                        true,
+	"google/cloud/tasks/v2/target.proto":                       true,
+	"google/cloud/tasks/v2/task.proto":                         true,
 	"google/logging/v2/logging_config.proto":                   true,
 	"google/privacy/dlp/v2/dlp.proto":                          true,
 }

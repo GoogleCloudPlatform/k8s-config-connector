@@ -36,12 +36,20 @@ ${CONTROLLERBUILDER} generate-types \
   --service google.cloud.tasks.v2 \
   --api-version cloudtasks.cnrm.cloud.google.com/v1alpha1 \
   --include-skipped-output \
-  --resource TasksQueue:Queue
+  --resource TasksQueue:Queue \
+  --resource TasksCMEKConfig:CmekConfig \
+  --prepopulate-resource
+
+${CONTROLLERBUILDER} generate-identity \
+  --service google.cloud.tasks.v2 \
+  --api-version cloudtasks.cnrm.cloud.google.com/v1alpha1 \
+  --resource TasksCMEKConfig:CmekConfig
 
 ${CONTROLLERBUILDER} generate-mapper \
   --service google.cloud.tasks.v2 \
   --api-version cloudtasks.cnrm.cloud.google.com/v1alpha1 \
-  --include-skipped-output
+  --include-skipped-output \
+  --prepopulate-resource
 
 cd ${REPO_ROOT}
 dev/tasks/generate-crds
