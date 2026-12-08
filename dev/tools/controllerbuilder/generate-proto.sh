@@ -154,6 +154,10 @@ cp ${REPO_ROOT}/mockgcp/apis/google/cloud/memorystore/v1/memorystore.proto googl
 mkdir -p google/cloud/redis/cluster/v1
 cp ${REPO_ROOT}/mockgcp/apis/google/cloud/redis/cluster/v1/cloud_redis_cluster.proto google/cloud/redis/cluster/v1/cloud_redis_cluster.proto
 
+# Overwrite tasks v2 protos with the updated version that has CmekConfig
+mkdir -p google/cloud/tasks/v2
+cp ${REPO_ROOT}/mockgcp/apis/google/cloud/tasks/v2/* google/cloud/tasks/v2/
+
 # Patch monitoring dashboard metrics.proto to include OpsAnalyticsQuery
 sed -i '/string prometheus_query = 6;/a \ \ \ \ // A query used to fetch time series with SQL.\n    OpsAnalyticsQuery ops_analytics_query = 8;' google/monitoring/dashboard/v1/metrics.proto
 cat >> google/monitoring/dashboard/v1/metrics.proto <<EOF
