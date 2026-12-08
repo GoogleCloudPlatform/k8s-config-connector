@@ -1,3 +1,13 @@
+### [2026-12-08] Greenfield Step 1a: Prepopulate direct KRM types, identity, and judgement queue for BackupDRDataSource
+- **Context**: Prepopulating direct KRM types, identity, reference, and `judgement_queue.yaml` for `BackupDRDataSource` under `backupdr.cnrm.cloud.google.com/v1alpha1` (Issue #17374).
+- **Details**:
+  1. Updated `apis/backupdr/generate.sh` with `generate-types --prepopulate-resource` for `BackupDRDataSource:DataSource` and added `BackupDRDataSource:DataSource` to `generate-identity` with explicit pattern `BackupDRDataSource=projects/{project}/locations/{location}/backupVaults/{backupVault}/dataSources/{dataSource}`.
+  2. Replaced earlier manual stubs (`backupdrdatasource_identity.go`, `backupdrdatasource_reference.go`, and `backupdrdatasource_identity_test.go`, which were external-only reference placeholders) with standard deterministic generated files (`backupdrdatasource_identity.generated.go`, `backupdrdatasource_reference.generated.go`, and `backupdrdatasource_identity_generated_test.go`).
+  3. Added `BackupDRDataSource` in alphabetical order to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  4. Regenerated CRDs, mappers, and updated `apis/backupdr/judgement_queue.yaml` leaving `status: open` for Step 1b triage.
+  5. Updated `tests/apichecks` golden files (`alpha-missingfields.txt`, `spec_dislike_etag.txt`, and removed resolved entries in `naming_violations.txt`).
+- **Impact**: Establishes initial direct KRM types, canonical identity/reference, and judgement queue for `BackupDRDataSource` ready for Step 1b triage.
+
 ### [2026-11-26] Greenfield Step 1b: Triage judgement queue and finalize direct KRM types and identity for BackupDRRestoreTemplate
 - **Context**: Triaged `apis/backupdr/judgement_queue.yaml` and finalized KRM types and identity for `BackupDRRestoreTemplate` (Issue #16512).
 - **Details**:

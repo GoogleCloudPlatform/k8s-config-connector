@@ -33,6 +33,62 @@ import (
 	monthpb "google.golang.org/genproto/googleapis/type/month"
 )
 
+func BackupApplianceBackupConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.BackupApplianceBackupConfig) *krmbackupdrv1alpha1.BackupApplianceBackupConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krmbackupdrv1alpha1.BackupApplianceBackupConfig{}
+	out.BackupApplianceName = direct.LazyPtr(in.GetBackupApplianceName())
+	out.BackupApplianceID = direct.LazyPtr(in.GetBackupApplianceId())
+	out.SlaID = direct.LazyPtr(in.GetSlaId())
+	out.ApplicationName = direct.LazyPtr(in.GetApplicationName())
+	out.HostName = direct.LazyPtr(in.GetHostName())
+	out.SltName = direct.LazyPtr(in.GetSltName())
+	out.SlpName = direct.LazyPtr(in.GetSlpName())
+	return out
+}
+func BackupApplianceBackupConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.BackupApplianceBackupConfig) *pb.BackupApplianceBackupConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.BackupApplianceBackupConfig{}
+	out.BackupApplianceName = direct.ValueOf(in.BackupApplianceName)
+	out.BackupApplianceId = direct.ValueOf(in.BackupApplianceID)
+	out.SlaId = direct.ValueOf(in.SlaID)
+	out.ApplicationName = direct.ValueOf(in.ApplicationName)
+	out.HostName = direct.ValueOf(in.HostName)
+	out.SltName = direct.ValueOf(in.SltName)
+	out.SlpName = direct.ValueOf(in.SlpName)
+	return out
+}
+func BackupConfigInfoObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.BackupConfigInfo) *krmbackupdrv1alpha1.BackupConfigInfoObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmbackupdrv1alpha1.BackupConfigInfoObservedState{}
+	out.LastBackupState = direct.Enum_FromProto(mapCtx, in.GetLastBackupState())
+	out.LastSuccessfulBackupConsistencyTime = direct.StringTimestamp_FromProto(mapCtx, in.GetLastSuccessfulBackupConsistencyTime())
+	out.LastBackupError = direct.Status_FromProto(mapCtx, in.GetLastBackupError())
+	out.GcpBackupConfig = GcpBackupConfig_v1alpha1_FromProto(mapCtx, in.GetGcpBackupConfig())
+	out.BackupApplianceBackupConfig = BackupApplianceBackupConfig_v1alpha1_FromProto(mapCtx, in.GetBackupApplianceBackupConfig())
+	return out
+}
+func BackupConfigInfoObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.BackupConfigInfoObservedState) *pb.BackupConfigInfo {
+	if in == nil {
+		return nil
+	}
+	out := &pb.BackupConfigInfo{}
+	out.LastBackupState = direct.Enum_ToProto[pb.BackupConfigInfo_LastBackupState](mapCtx, in.LastBackupState)
+	out.LastSuccessfulBackupConsistencyTime = direct.StringTimestamp_ToProto(mapCtx, in.LastSuccessfulBackupConsistencyTime)
+	out.LastBackupError = direct.Status_ToProto(mapCtx, in.LastBackupError)
+	if oneof := GcpBackupConfig_v1alpha1_ToProto(mapCtx, in.GcpBackupConfig); oneof != nil {
+		out.BackupConfig = &pb.BackupConfigInfo_GcpBackupConfig{GcpBackupConfig: oneof}
+	}
+	if oneof := BackupApplianceBackupConfig_v1alpha1_ToProto(mapCtx, in.BackupApplianceBackupConfig); oneof != nil {
+		out.BackupConfig = &pb.BackupConfigInfo_BackupApplianceBackupConfig{BackupApplianceBackupConfig: oneof}
+	}
+	return out
+}
 func BackupDRAutoProtectionPolicyObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AutoProtectionPolicy) *krmbackupdrv1alpha1.BackupDRAutoProtectionPolicyObservedState {
 	if in == nil {
 		return nil
@@ -299,23 +355,89 @@ func BackupDRBackupVaultSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb
 	return out
 }
 
-/* found existing non-generated mapping function "BackupDRBackupVaultSpec_v1beta1_ToProto", skipping
-func BackupDRBackupVaultSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1beta1.BackupDRBackupVaultSpec) *pb.BackupVault {
+/*
+found existing non-generated mapping function "BackupDRBackupVaultSpec_v1beta1_ToProto", skipping
+
+	func BackupDRBackupVaultSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1beta1.BackupDRBackupVaultSpec) *pb.BackupVault {
+		if in == nil {
+			return nil
+		}
+		out := &pb.BackupVault{}
+		// MISSING: Name
+		out.Description = in.Description
+		// MISSING: Labels
+		out.BackupMinimumEnforcedRetentionDuration = direct.StringDuration_ToProto(mapCtx, in.BackupMinimumEnforcedRetentionDuration)
+		out.EffectiveTime = direct.StringTimestamp_ToProto(mapCtx, in.EffectiveTime)
+		// MISSING: Uid
+		out.Annotations = in.Annotations
+		out.AccessRestriction = direct.Enum_ToProto[pb.BackupVault_AccessRestriction](mapCtx, in.AccessRestriction)
+		return out
+	}
+*/
+func BackupDRDataSourceObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DataSource) *krmbackupdrv1alpha1.BackupDRDataSourceObservedState {
 	if in == nil {
 		return nil
 	}
-	out := &pb.BackupVault{}
+	out := &krmbackupdrv1alpha1.BackupDRDataSourceObservedState{}
 	// MISSING: Name
-	out.Description = in.Description
-	// MISSING: Labels
-	out.BackupMinimumEnforcedRetentionDuration = direct.StringDuration_ToProto(mapCtx, in.BackupMinimumEnforcedRetentionDuration)
-	out.EffectiveTime = direct.StringTimestamp_ToProto(mapCtx, in.EffectiveTime)
-	// MISSING: Uid
-	out.Annotations = in.Annotations
-	out.AccessRestriction = direct.Enum_ToProto[pb.BackupVault_AccessRestriction](mapCtx, in.AccessRestriction)
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	out.ConfigState = direct.Enum_FromProto(mapCtx, in.GetConfigState())
+	out.BackupConfigInfo = BackupConfigInfoObservedState_v1alpha1_FromProto(mapCtx, in.GetBackupConfigInfo())
+	out.DataSourceGcpResource = DataSourceGcpResourceObservedState_v1alpha1_FromProto(mapCtx, in.GetDataSourceGcpResource())
+	out.BackupBlockedByVaultAccessRestriction = direct.LazyPtr(in.GetBackupBlockedByVaultAccessRestriction())
 	return out
 }
-*/
+func BackupDRDataSourceObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.BackupDRDataSourceObservedState) *pb.DataSource {
+	if in == nil {
+		return nil
+	}
+	out := &pb.DataSource{}
+	// MISSING: Name
+	out.State = direct.Enum_ToProto[pb.DataSource_State](mapCtx, in.State)
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	out.ConfigState = direct.Enum_ToProto[pb.BackupConfigState](mapCtx, in.ConfigState)
+	out.BackupConfigInfo = BackupConfigInfoObservedState_v1alpha1_ToProto(mapCtx, in.BackupConfigInfo)
+	if oneof := DataSourceGcpResourceObservedState_v1alpha1_ToProto(mapCtx, in.DataSourceGcpResource); oneof != nil {
+		out.SourceResource = &pb.DataSource_DataSourceGcpResource{DataSourceGcpResource: oneof}
+	}
+	out.BackupBlockedByVaultAccessRestriction = direct.ValueOf(in.BackupBlockedByVaultAccessRestriction)
+	return out
+}
+func BackupDRDataSourceSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DataSource) *krmbackupdrv1alpha1.BackupDRDataSourceSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmbackupdrv1alpha1.BackupDRDataSourceSpec{}
+	// MISSING: Name
+	out.Labels = in.Labels
+	out.BackupCount = in.BackupCount
+	out.Etag = in.Etag
+	out.TotalStoredBytes = in.TotalStoredBytes
+	out.DataSourceGcpResource = DataSourceGcpResource_v1alpha1_FromProto(mapCtx, in.GetDataSourceGcpResource())
+	out.DataSourceBackupApplianceApplication = DataSourceBackupApplianceApplication_v1alpha1_FromProto(mapCtx, in.GetDataSourceBackupApplianceApplication())
+	return out
+}
+func BackupDRDataSourceSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.BackupDRDataSourceSpec) *pb.DataSource {
+	if in == nil {
+		return nil
+	}
+	out := &pb.DataSource{}
+	// MISSING: Name
+	out.Labels = in.Labels
+	out.BackupCount = in.BackupCount
+	out.Etag = in.Etag
+	out.TotalStoredBytes = in.TotalStoredBytes
+	if oneof := DataSourceGcpResource_v1alpha1_ToProto(mapCtx, in.DataSourceGcpResource); oneof != nil {
+		out.SourceResource = &pb.DataSource_DataSourceGcpResource{DataSourceGcpResource: oneof}
+	}
+	if oneof := DataSourceBackupApplianceApplication_v1alpha1_ToProto(mapCtx, in.DataSourceBackupApplianceApplication); oneof != nil {
+		out.SourceResource = &pb.DataSource_DataSourceBackupApplianceApplication{DataSourceBackupApplianceApplication: oneof}
+	}
+	return out
+}
 
 /* found existing non-generated mapping function "BackupDRManagementServerObservedState_v1alpha1_FromProto", skipping
 func BackupDRManagementServerObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ManagementServer) *krmbackupdrv1alpha1.BackupDRManagementServerObservedState {
@@ -617,6 +739,52 @@ func BindingSummaryObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in 
 	out.ProjectCount = direct.ValueOf(in.ProjectCount)
 	return out
 }
+func CloudSQLInstanceDataSourcePropertiesObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.CloudSqlInstanceDataSourceProperties) *krmbackupdrv1alpha1.CloudSQLInstanceDataSourcePropertiesObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmbackupdrv1alpha1.CloudSQLInstanceDataSourcePropertiesObservedState{}
+	out.Name = direct.LazyPtr(in.GetName())
+	out.DatabaseInstalledVersion = direct.LazyPtr(in.GetDatabaseInstalledVersion())
+	out.InstanceCreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetInstanceCreateTime())
+	out.InstanceTier = direct.LazyPtr(in.GetInstanceTier())
+	return out
+}
+func CloudSQLInstanceDataSourcePropertiesObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.CloudSQLInstanceDataSourcePropertiesObservedState) *pb.CloudSqlInstanceDataSourceProperties {
+	if in == nil {
+		return nil
+	}
+	out := &pb.CloudSqlInstanceDataSourceProperties{}
+	out.Name = direct.ValueOf(in.Name)
+	out.DatabaseInstalledVersion = direct.ValueOf(in.DatabaseInstalledVersion)
+	out.InstanceCreateTime = direct.StringTimestamp_ToProto(mapCtx, in.InstanceCreateTime)
+	out.InstanceTier = direct.ValueOf(in.InstanceTier)
+	return out
+}
+func ComputeInstanceDataSourceProperties_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ComputeInstanceDataSourceProperties) *krmbackupdrv1alpha1.ComputeInstanceDataSourceProperties {
+	if in == nil {
+		return nil
+	}
+	out := &krmbackupdrv1alpha1.ComputeInstanceDataSourceProperties{}
+	out.Name = direct.LazyPtr(in.GetName())
+	out.Description = direct.LazyPtr(in.GetDescription())
+	out.MachineType = direct.LazyPtr(in.GetMachineType())
+	out.TotalDiskCount = direct.LazyPtr(in.GetTotalDiskCount())
+	out.TotalDiskSizeGB = direct.LazyPtr(in.GetTotalDiskSizeGb())
+	return out
+}
+func ComputeInstanceDataSourceProperties_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.ComputeInstanceDataSourceProperties) *pb.ComputeInstanceDataSourceProperties {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ComputeInstanceDataSourceProperties{}
+	out.Name = direct.ValueOf(in.Name)
+	out.Description = direct.ValueOf(in.Description)
+	out.MachineType = direct.ValueOf(in.MachineType)
+	out.TotalDiskCount = direct.ValueOf(in.TotalDiskCount)
+	out.TotalDiskSizeGb = direct.ValueOf(in.TotalDiskSizeGB)
+	return out
+}
 func Criteria_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Criteria) *krmbackupdrv1alpha1.Criteria {
 	if in == nil {
 		return nil
@@ -631,6 +799,114 @@ func Criteria_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha
 	}
 	out := &pb.Criteria{}
 	out.MatchingConditions = direct.Slice_ToProto(mapCtx, in.MatchingConditions, MatchingCondition_v1alpha1_ToProto)
+	return out
+}
+func DataSourceBackupApplianceApplication_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DataSourceBackupApplianceApplication) *krmbackupdrv1alpha1.DataSourceBackupApplianceApplication {
+	if in == nil {
+		return nil
+	}
+	out := &krmbackupdrv1alpha1.DataSourceBackupApplianceApplication{}
+	out.ApplicationName = direct.LazyPtr(in.GetApplicationName())
+	out.BackupAppliance = direct.LazyPtr(in.GetBackupAppliance())
+	out.ApplianceID = direct.LazyPtr(in.GetApplianceId())
+	out.Type = direct.LazyPtr(in.GetType())
+	out.ApplicationID = direct.LazyPtr(in.GetApplicationId())
+	out.Hostname = direct.LazyPtr(in.GetHostname())
+	out.HostID = direct.LazyPtr(in.GetHostId())
+	return out
+}
+func DataSourceBackupApplianceApplication_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.DataSourceBackupApplianceApplication) *pb.DataSourceBackupApplianceApplication {
+	if in == nil {
+		return nil
+	}
+	out := &pb.DataSourceBackupApplianceApplication{}
+	out.ApplicationName = direct.ValueOf(in.ApplicationName)
+	out.BackupAppliance = direct.ValueOf(in.BackupAppliance)
+	out.ApplianceId = direct.ValueOf(in.ApplianceID)
+	out.Type = direct.ValueOf(in.Type)
+	out.ApplicationId = direct.ValueOf(in.ApplicationID)
+	out.Hostname = direct.ValueOf(in.Hostname)
+	out.HostId = direct.ValueOf(in.HostID)
+	return out
+}
+func DataSourceGcpResource_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DataSourceGcpResource) *krmbackupdrv1alpha1.DataSourceGcpResource {
+	if in == nil {
+		return nil
+	}
+	out := &krmbackupdrv1alpha1.DataSourceGcpResource{}
+	// MISSING: GcpResourcename
+	out.Location = direct.LazyPtr(in.GetLocation())
+	out.Type = direct.LazyPtr(in.GetType())
+	out.ComputeInstanceDatasourceProperties = ComputeInstanceDataSourceProperties_v1alpha1_FromProto(mapCtx, in.GetComputeInstanceDatasourceProperties())
+	// MISSING: CloudSQLInstanceDatasourceProperties
+	out.DiskDatasourceProperties = DiskDataSourceProperties_v1alpha1_FromProto(mapCtx, in.GetDiskDatasourceProperties())
+	return out
+}
+func DataSourceGcpResource_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.DataSourceGcpResource) *pb.DataSourceGcpResource {
+	if in == nil {
+		return nil
+	}
+	out := &pb.DataSourceGcpResource{}
+	// MISSING: GcpResourcename
+	out.Location = direct.ValueOf(in.Location)
+	out.Type = direct.ValueOf(in.Type)
+	if oneof := ComputeInstanceDataSourceProperties_v1alpha1_ToProto(mapCtx, in.ComputeInstanceDatasourceProperties); oneof != nil {
+		out.GcpResourceProperties = &pb.DataSourceGcpResource_ComputeInstanceDatasourceProperties{ComputeInstanceDatasourceProperties: oneof}
+	}
+	// MISSING: CloudSQLInstanceDatasourceProperties
+	if oneof := DiskDataSourceProperties_v1alpha1_ToProto(mapCtx, in.DiskDatasourceProperties); oneof != nil {
+		out.GcpResourceProperties = &pb.DataSourceGcpResource_DiskDatasourceProperties{DiskDatasourceProperties: oneof}
+	}
+	return out
+}
+func DataSourceGcpResourceObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DataSourceGcpResource) *krmbackupdrv1alpha1.DataSourceGcpResourceObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmbackupdrv1alpha1.DataSourceGcpResourceObservedState{}
+	out.GcpResourcename = direct.LazyPtr(in.GetGcpResourcename())
+	// MISSING: Location
+	// MISSING: Type
+	// MISSING: ComputeInstanceDatasourceProperties
+	out.CloudSQLInstanceDatasourceProperties = CloudSQLInstanceDataSourcePropertiesObservedState_v1alpha1_FromProto(mapCtx, in.GetCloudSqlInstanceDatasourceProperties())
+	// MISSING: DiskDatasourceProperties
+	return out
+}
+func DataSourceGcpResourceObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.DataSourceGcpResourceObservedState) *pb.DataSourceGcpResource {
+	if in == nil {
+		return nil
+	}
+	out := &pb.DataSourceGcpResource{}
+	out.GcpResourcename = direct.ValueOf(in.GcpResourcename)
+	// MISSING: Location
+	// MISSING: Type
+	// MISSING: ComputeInstanceDatasourceProperties
+	if oneof := CloudSQLInstanceDataSourcePropertiesObservedState_v1alpha1_ToProto(mapCtx, in.CloudSQLInstanceDatasourceProperties); oneof != nil {
+		out.GcpResourceProperties = &pb.DataSourceGcpResource_CloudSqlInstanceDatasourceProperties{CloudSqlInstanceDatasourceProperties: oneof}
+	}
+	// MISSING: DiskDatasourceProperties
+	return out
+}
+func DiskDataSourceProperties_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DiskDataSourceProperties) *krmbackupdrv1alpha1.DiskDataSourceProperties {
+	if in == nil {
+		return nil
+	}
+	out := &krmbackupdrv1alpha1.DiskDataSourceProperties{}
+	out.Name = direct.LazyPtr(in.GetName())
+	out.Description = direct.LazyPtr(in.GetDescription())
+	out.Type = direct.LazyPtr(in.GetType())
+	out.SizeGB = direct.LazyPtr(in.GetSizeGb())
+	return out
+}
+func DiskDataSourceProperties_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.DiskDataSourceProperties) *pb.DiskDataSourceProperties {
+	if in == nil {
+		return nil
+	}
+	out := &pb.DiskDataSourceProperties{}
+	out.Name = direct.ValueOf(in.Name)
+	out.Description = direct.ValueOf(in.Description)
+	out.Type = direct.ValueOf(in.Type)
+	out.SizeGb = direct.ValueOf(in.SizeGB)
 	return out
 }
 func ExecutionSummaryObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ExecutionSummary) *krmbackupdrv1alpha1.ExecutionSummaryObservedState {
@@ -649,6 +925,32 @@ func ExecutionSummaryObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, i
 	out := &pb.ExecutionSummary{}
 	out.LastExecution = direct.ValueOf(in.LastExecution)
 	out.LastExecutionState = direct.Enum_ToProto[pb.RestoreTemplateExecution_ExecutionState](mapCtx, in.LastExecutionState)
+	return out
+}
+func GcpBackupConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.GcpBackupConfig) *krmbackupdrv1alpha1.GcpBackupConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krmbackupdrv1alpha1.GcpBackupConfig{}
+	out.BackupPlan = direct.LazyPtr(in.GetBackupPlan())
+	out.BackupPlanDescription = direct.LazyPtr(in.GetBackupPlanDescription())
+	out.BackupPlanAssociation = direct.LazyPtr(in.GetBackupPlanAssociation())
+	out.BackupPlanRules = in.BackupPlanRules
+	out.BackupPlanRevisionName = direct.LazyPtr(in.GetBackupPlanRevisionName())
+	out.BackupPlanRevisionID = direct.LazyPtr(in.GetBackupPlanRevisionId())
+	return out
+}
+func GcpBackupConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.GcpBackupConfig) *pb.GcpBackupConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GcpBackupConfig{}
+	out.BackupPlan = direct.ValueOf(in.BackupPlan)
+	out.BackupPlanDescription = direct.ValueOf(in.BackupPlanDescription)
+	out.BackupPlanAssociation = direct.ValueOf(in.BackupPlanAssociation)
+	out.BackupPlanRules = in.BackupPlanRules
+	out.BackupPlanRevisionName = direct.ValueOf(in.BackupPlanRevisionName)
+	out.BackupPlanRevisionId = direct.ValueOf(in.BackupPlanRevisionID)
 	return out
 }
 func KeyValuePair_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.KeyValuePair) *krmbackupdrv1alpha1.KeyValuePair {
