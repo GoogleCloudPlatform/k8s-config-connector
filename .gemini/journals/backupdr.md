@@ -1,3 +1,15 @@
+### [2026-12-08] Greenfield Step 1b: Triage judgement queue and finalize direct KRM types and identity for BackupDRDataSource
+- **Context**: Triaging `apis/backupdr/judgement_queue.yaml` and finalizing direct KRM types, identity, and CRDs for `BackupDRDataSource` under `backupdr.cnrm.cloud.google.com/v1alpha1` (Issue #17383).
+- **Details**:
+  1. Modelled parent hierarchy as a single required, immutable `spec.parentRef` (`*backupdrv1beta1.BackupVaultRef`), removing `projectRef` and `location` per `go/kcc-oneparent` Case B child resource rules.
+  2. Fixed cross-version import cycle: updated `backupdrbackupplan_types.go` and `backupdrbackupplanassociation_types.go` in `v1beta1` to embed local `Parent` instead of importing `apis/backupdr/v1alpha1.Parent`, enabling `v1alpha1` to safely import `BackupVaultRef` from `v1beta1`.
+  3. Moved `etag` from `BackupDRDataSourceSpec` to `BackupDRDataSourceObservedState` and removed it from `tests/apichecks/testdata/exceptions/spec_dislike_etag.txt`.
+  4. Preserved `Labels map[string]string` on `BackupDRDataSourceSpec` as greenfield direct resources preserve proto map labels on Spec.
+  5. Confirmed `BackupDRDataSourceIdentity` implements `identity.IdentityV2` and regenerated deterministic identity/conformance tests via `controllerbuilder generate-identity` without guess annotations.
+  6. Triaged and resolved all 6 open findings for `BackupDRDataSource` in `apis/backupdr/judgement_queue.yaml`.
+  7. Regenerated CRD manifests and deepcopy logic via `./apis/backupdr/generate.sh`, and updated golden exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+- **Impact**: Finalized direct KRM types, single parentRef identity, and CRDs for `BackupDRDataSource`.
+
 ### [2026-12-08] Greenfield Step 1a: Prepopulate direct KRM types, identity, and judgement queue for BackupDRDataSource
 - **Context**: Prepopulating direct KRM types, identity, reference, and `judgement_queue.yaml` for `BackupDRDataSource` under `backupdr.cnrm.cloud.google.com/v1alpha1` (Issue #17374).
 - **Details**:

@@ -151,21 +151,15 @@ spec:
                       Resource Type, eg. compute.googleapis.com/Instance.
                     type: string
                 type: object
-              etag:
-                description: Server specified ETag for the ManagementServer resource
-                  to prevent simultaneous updates from overwiting each other.
-                type: string
               labels:
                 additionalProperties:
                   type: string
                 description: 'Optional. Resource labels to represent user provided
                   metadata. No labels currently defined:'
                 type: object
-              location:
-                description: The location of this resource.
-                type: string
-              projectRef:
-                description: The project that this resource belongs to.
+              parentRef:
+                description: The BackupDRBackupVault this BackupDRDataSource is created
+                  under.
                 oneOf:
                 - not:
                     required:
@@ -182,20 +176,19 @@ spec:
                   - external
                 properties:
                   external:
-                    description: The `projectID` field of a project, when not managed
-                      by Config Connector.
-                    type: string
-                  kind:
-                    description: The kind of the Project resource; optional but must
-                      be `Project` if provided.
+                    description: A reference to an externally managed BackupDRBackupVault
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/backupVaults/{{backupvaultID}}".
                     type: string
                   name:
-                    description: The `name` field of a `Project` resource.
+                    description: The name of a BackupDRBackupVault resource.
                     type: string
                   namespace:
-                    description: The `namespace` field of a `Project` resource.
+                    description: The namespace of a BackupDRBackupVault resource.
                     type: string
                 type: object
+                x-kubernetes-validations:
+                - message: parentRef is immutable
+                  rule: self == oldSelf
               resourceID:
                 description: The BackupDRDataSource name. If not given, the metadata.name
                   will be used.
@@ -206,8 +199,7 @@ spec:
                 format: int64
                 type: integer
             required:
-            - location
-            - projectRef
+            - parentRef
             type: object
           status:
             description: BackupDRDataSourceStatus defines the config connector machine
@@ -381,6 +373,10 @@ spec:
                           source Google Cloud resource.
                         type: string
                     type: object
+                  etag:
+                    description: Server specified ETag for the DataSource resource
+                      to prevent simultaneous updates from overwriting each other.
+                    type: string
                   state:
                     description: Output only. The DataSource resource instance state.
                     type: string

@@ -383,6 +383,7 @@ func BackupDRDataSourceObservedState_v1alpha1_FromProto(mapCtx *direct.MapContex
 	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
 	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
 	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	out.Etag = in.Etag
 	out.ConfigState = direct.Enum_FromProto(mapCtx, in.GetConfigState())
 	out.BackupConfigInfo = BackupConfigInfoObservedState_v1alpha1_FromProto(mapCtx, in.GetBackupConfigInfo())
 	out.DataSourceGcpResource = DataSourceGcpResourceObservedState_v1alpha1_FromProto(mapCtx, in.GetDataSourceGcpResource())
@@ -398,6 +399,7 @@ func BackupDRDataSourceObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext,
 	out.State = direct.Enum_ToProto[pb.DataSource_State](mapCtx, in.State)
 	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
 	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	out.Etag = in.Etag
 	out.ConfigState = direct.Enum_ToProto[pb.BackupConfigState](mapCtx, in.ConfigState)
 	out.BackupConfigInfo = BackupConfigInfoObservedState_v1alpha1_ToProto(mapCtx, in.BackupConfigInfo)
 	if oneof := DataSourceGcpResourceObservedState_v1alpha1_ToProto(mapCtx, in.DataSourceGcpResource); oneof != nil {
@@ -414,7 +416,6 @@ func BackupDRDataSourceSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb
 	// MISSING: Name
 	out.Labels = in.Labels
 	out.BackupCount = in.BackupCount
-	out.Etag = in.Etag
 	out.TotalStoredBytes = in.TotalStoredBytes
 	out.DataSourceGcpResource = DataSourceGcpResource_v1alpha1_FromProto(mapCtx, in.GetDataSourceGcpResource())
 	out.DataSourceBackupApplianceApplication = DataSourceBackupApplianceApplication_v1alpha1_FromProto(mapCtx, in.GetDataSourceBackupApplianceApplication())
@@ -428,7 +429,6 @@ func BackupDRDataSourceSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmb
 	// MISSING: Name
 	out.Labels = in.Labels
 	out.BackupCount = in.BackupCount
-	out.Etag = in.Etag
 	out.TotalStoredBytes = in.TotalStoredBytes
 	if oneof := DataSourceGcpResource_v1alpha1_ToProto(mapCtx, in.DataSourceGcpResource); oneof != nil {
 		out.SourceResource = &pb.DataSource_DataSourceGcpResource{DataSourceGcpResource: oneof}

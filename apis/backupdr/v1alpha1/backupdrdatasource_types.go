@@ -20,7 +20,7 @@
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	backupdrv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/backupdr/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -29,14 +29,14 @@ import (
 // +kcc:spec:proto=google.cloud.backupdr.v1.DataSource
 // +kcc:required-from-proto
 type BackupDRDataSourceSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
+	// The BackupDRBackupVault this BackupDRDataSource is created under.
+	// +required
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="parentRef is immutable"
+	ParentRef *backupdrv1beta1.BackupVaultRef `json:"parentRef"`
 
 	// The BackupDRDataSource name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
+
 	// Optional. Resource labels to represent user provided metadata.
 	//  No labels currently defined:
 	// +kcc:proto:field=google.cloud.backupdr.v1.DataSource.labels
@@ -45,11 +45,6 @@ type BackupDRDataSourceSpec struct {
 	// Number of backups in the data source.
 	// +kcc:proto:field=google.cloud.backupdr.v1.DataSource.backup_count
 	BackupCount *int64 `json:"backupCount,omitempty"`
-
-	// Server specified ETag for the ManagementServer resource to prevent
-	//  simultaneous updates from overwiting each other.
-	// +kcc:proto:field=google.cloud.backupdr.v1.DataSource.etag
-	Etag *string `json:"etag,omitempty"`
 
 	// The number of bytes (metadata and data) stored in this datasource.
 	// +kcc:proto:field=google.cloud.backupdr.v1.DataSource.total_stored_bytes
@@ -86,6 +81,11 @@ type BackupDRDataSourceStatus struct {
 // BackupDRDataSourceObservedState is the state of the BackupDRDataSource resource as most recently observed in GCP.
 // +kcc:observedstate:proto=google.cloud.backupdr.v1.DataSource
 type BackupDRDataSourceObservedState struct {
+	// Server specified ETag for the DataSource resource to prevent
+	//  simultaneous updates from overwriting each other.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSource.etag
+	Etag *string `json:"etag,omitempty"`
+
 	// Output only. The DataSource resource instance state.
 	// +kcc:proto:field=google.cloud.backupdr.v1.DataSource.state
 	State *string `json:"state,omitempty"`
