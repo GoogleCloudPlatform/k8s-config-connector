@@ -51,6 +51,21 @@ func TestResolveComputeInstanceRefs_ComputeAddressRefsResolveToIP(t *testing.T) 
 			},
 		},
 		{
+			name: "name refs with an explicit namespace resolve in that namespace",
+			objs: []runtime.Object{
+				newComputeAddressInNamespace("ns-2", "internal", "10.128.0.10"),
+				newComputeAddressInNamespace("ns-2", "external", "34.1.2.4"),
+			},
+			networkInterface: krm.InstanceNetworkInterface{
+				NetworkIpRef: &k8sv1alpha1.ResourceRef{Name: "internal", Namespace: "ns-2"},
+				AccessConfig: []krm.InstanceAccessConfig{{NatIpRef: &krm.InstanceResourceRef{Name: "external", Namespace: "ns-2"}}},
+			},
+			want: krm.InstanceNetworkInterface{
+				NetworkIpRef: &k8sv1alpha1.ResourceRef{Name: "internal", Namespace: "ns-2", External: "10.128.0.10"},
+				AccessConfig: []krm.InstanceAccessConfig{{NatIpRef: &krm.InstanceResourceRef{Name: "external", Namespace: "ns-2", External: "34.1.2.4"}}},
+			},
+		},
+		{
 			name: "external IP literals are passed through unchanged",
 			networkInterface: krm.InstanceNetworkInterface{
 				NetworkIpRef: &k8sv1alpha1.ResourceRef{External: "10.128.0.9"},
@@ -127,18 +142,23 @@ func newComputeInstance(networkInterface krm.InstanceNetworkInterface) *krm.Comp
 	}
 }
 
-// newComputeAddress returns a ComputeAddress whose status.externalRef is set,
-// as on any reconciled ComputeAddress, so tests prove natIP/networkIP do not
-// resolve to it. An empty ip leaves status.observedState.address unset.
+// newComputeAddress returns a ComputeAddress in ns-1 whose status.externalRef
+// is set, as on any reconciled ComputeAddress, so tests prove natIP/networkIP
+// do not resolve to it. An empty ip leaves status.observedState unset.
 func newComputeAddress(name, ip string) *unstructured.Unstructured {
-	u := &unstructured.Unstructured{Object: map[string]any{
-		"status": map[string]any{
-			"externalRef":   "projects/p/regions/r/addresses/" + name,
-			"observedState": map[string]any{"address": ip},
-		},
-	}}
+	return newComputeAddressInNamespace("ns-1", name, ip)
+}
+
+func newComputeAddressInNamespace(namespace, name, ip string) *unstructured.Unstructured {
+	status := map[string]any{
+		"externalRef": "projects/p/regions/r/addresses/" + name,
+	}
+	if ip != "" {
+		status["observedState"] = map[string]any{"address": ip}
+	}
+	u := &unstructured.Unstructured{Object: map[string]any{"status": status}}
 	u.SetGroupVersionKind(ComputeAddressGVK)
-	u.SetNamespace("ns-1")
+	u.SetNamespace(namespace)
 	u.SetName(name)
 	return u
 }
