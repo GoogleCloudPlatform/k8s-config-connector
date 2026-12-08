@@ -21,6 +21,7 @@
 // resource: MigrationCenterImportJob:ImportJob
 // resource: MigrationCenterReport:Report
 // resource: MigrationCenterReportConfig:ReportConfig
+// resource: MigrationCenterSettings:Settings
 
 package v1alpha1
 
@@ -502,6 +503,17 @@ type ReportSummary_VmwareNodeAllocation struct {
 	AllocatedAssetCount *int64 `json:"allocatedAssetCount,omitempty"`
 }
 
+/* found existing non-generated go type with proto tag "google.cloud.migrationcenter.v1.Settings", skipping
+
+// +kcc:proto=google.cloud.migrationcenter.v1.Settings
+type Settings struct {
+
+	// The preference set used by default for a project.
+	// +kcc:proto:field=google.cloud.migrationcenter.v1.Settings.preference_set
+	PreferenceSet *string `json:"preferenceSet,omitempty"`
+}
+*/
+
 // +kcc:proto=google.cloud.migrationcenter.v1.SoleTenancyPreferences
 type SoleTenancyPreferences struct {
 	// CPU overcommit ratio.
@@ -755,6 +767,16 @@ type ReportConfigObservedState struct {
 	// Output only. The timestamp when the resource was last updated.
 	// +kcc:proto:field=google.cloud.migrationcenter.v1.ReportConfig.update_time
 	UpdateTime *string `json:"updateTime,omitempty"`
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.cloud.migrationcenter.v1.Settings", skipping
+
+// +kcc:observedstate:proto=google.cloud.migrationcenter.v1.Settings
+type SettingsObservedState struct {
+	// Output only. The name of the resource.
+	// +kcc:proto:field=google.cloud.migrationcenter.v1.Settings.name
+	Name *string `json:"name,omitempty"`
 }
 */
 

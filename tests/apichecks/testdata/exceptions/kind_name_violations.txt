@@ -38,6 +38,7 @@
 [kind-name-violation] kind=IAPSettings api=iap message=IapSettings: expected kind name is IAPSetting
 [kind-name-violation] kind=KMSEkmConnection api=cloudkms message=EkmConnection: expected kind name is KMSEKMConnection
 [kind-name-violation] kind=MapmanagementMapContextConfig api=mapmanagement message=MapContextConfig: expected kind name is MapManagementMapContextConfig
+[kind-name-violation] kind=MigrationCenterSettings api=migrationcenter message=Settings: expected kind name is MigrationCenterSetting
 [kind-name-violation] kind=NetappQuotaRule api=netapp message=QuotaRule: expected kind name is NetAppQuotaRule
 [kind-name-violation] kind=NetappReplication api=netapp message=Replication: expected kind name is NetAppReplication
 [kind-name-violation] kind=NotebookInstance api=notebooks message=Instance: expected kind name is NotebooksInstance

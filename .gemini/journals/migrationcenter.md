@@ -121,3 +121,12 @@
   - Recorded golden HTTP logs and objects against real GCP using `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`. Both minimal and maximal fixtures passed all 7 automated validation checks.
 - **Impact**: Full lifecycle reconciliation for `MigrationCenterImportDataFile` verified with authentic GCP audit logs and golden traffic.
 
+### 2026-12-08 Greenfield Step 1a prepopulate types, identity, and judgement queue for MigrationCenterSettings
+- **Context**: Prepopulating direct KRM types, identity, reference, and `judgement_queue.yaml` for `MigrationCenterSettings` under `v1alpha1`.
+- **Details**:
+  - Added `MigrationCenterSettings:Settings` to `generate-types` and `generate-identity` in `apis/migrationcenter/generate.sh`.
+  - Added `MigrationCenterSettings` to `BLOCKED_KINDS` in alphabetical order in `dev/tasks/build-release-bundle`.
+  - Ran `apis/migrationcenter/generate.sh` to scaffold `migrationcentersettings_types.go`, generated identity, reference, CRD, and open findings in `apis/migrationcenter/judgement_queue.yaml`.
+  - Recorded untriaged fields in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` and `kind_name_violations.txt`.
+- **Impact**: Pure mechanical prepopulation complete with clean compilation, passing unit tests, and passing `apichecks`.
+

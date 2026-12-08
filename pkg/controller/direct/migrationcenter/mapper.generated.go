@@ -439,6 +439,24 @@ func MigrationCenterReportSpec_ToProto(mapCtx *direct.MapContext, in *krm.Migrat
 	out.Type = direct.Enum_ToProto[pb.Report_Type](mapCtx, in.Type)
 	return out
 }
+func MigrationCenterSettingsSpec_FromProto(mapCtx *direct.MapContext, in *pb.Settings) *krm.MigrationCenterSettingsSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.MigrationCenterSettingsSpec{}
+	// MISSING: Name
+	out.PreferenceSet = direct.LazyPtr(in.GetPreferenceSet())
+	return out
+}
+func MigrationCenterSettingsSpec_ToProto(mapCtx *direct.MapContext, in *krm.MigrationCenterSettingsSpec) *pb.Settings {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Settings{}
+	// MISSING: Name
+	out.PreferenceSet = direct.ValueOf(in.PreferenceSet)
+	return out
+}
 func MigrationCenterSourceObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Source) *krm.MigrationCenterSourceObservedState {
 	if in == nil {
 		return nil
