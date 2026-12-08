@@ -15,13 +15,13 @@
 // API sources for TasksCMEKConfig, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/1765b559c42386788ff0c6412491277b4791107a/google/cloud/tasks/v2/cmek_config.proto
 // +kcc:source:service-docs=https://cloud.google.com/tasks/
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/tasks/docs/reference/rest/v2/projects.locations.cmekConfig
+// +kcc:source:resource-docs=https://cloud.google.com/tasks/docs/reference/rest/v2/projects.locations/getCmekConfig
 
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	parent "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/parent"
+	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -32,20 +32,17 @@ var TasksCMEKConfigGVK = GroupVersion.WithKind("TasksCMEKConfig")
 // +kcc:spec:proto=google.cloud.tasks.v2.CmekConfig
 // +kcc:required-from-proto
 type TasksCMEKConfigSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
+	*parent.ProjectAndLocationRef `json:",inline"`
 
 	// The TasksCMEKConfig name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
+
 	// Resource name of the Cloud KMS key, of the form
 	//  `projects/PROJECT_ID/locations/LOCATION_ID/keyRings/KEY_RING_ID/cryptoKeys/KEY_ID`,
 	//  that will be used to encrypt the Queues & Tasks in the region. Setting
 	//  this as blank will turn off CMEK encryption.
 	// +kcc:proto:field=google.cloud.tasks.v2.CmekConfig.kms_key
-	KMSKey *string `json:"kmsKey,omitempty"`
+	KMSKeyRef *kmsv1beta1.KMSCryptoKeyRef `json:"kmsKeyRef,omitempty"`
 }
 
 // TasksCMEKConfigStatus defines the config connector machine state of TasksCMEKConfig

@@ -26,6 +26,7 @@ package cloudtasks
 import (
 	pb "cloud.google.com/go/cloudtasks/apiv2/cloudtaskspb"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/cloudtasks/v1alpha1"
+	krmkmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 )
 
@@ -117,7 +118,9 @@ func TasksCMEKConfigSpec_FromProto(mapCtx *direct.MapContext, in *pb.CmekConfig)
 	}
 	out := &krm.TasksCMEKConfigSpec{}
 	// MISSING: Name
-	out.KMSKey = direct.LazyPtr(in.GetKmsKey())
+	if in.GetKmsKey() != "" {
+		out.KMSKeyRef = &krmkmsv1beta1.KMSCryptoKeyRef{External: in.GetKmsKey()}
+	}
 	return out
 }
 func TasksCMEKConfigSpec_ToProto(mapCtx *direct.MapContext, in *krm.TasksCMEKConfigSpec) *pb.CmekConfig {
@@ -126,7 +129,9 @@ func TasksCMEKConfigSpec_ToProto(mapCtx *direct.MapContext, in *krm.TasksCMEKCon
 	}
 	out := &pb.CmekConfig{}
 	// MISSING: Name
-	out.KmsKey = direct.ValueOf(in.KMSKey)
+	if in.KMSKeyRef != nil {
+		out.KmsKey = in.KMSKeyRef.External
+	}
 	return out
 }
 func TasksQueueObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Queue) *krm.TasksQueueObservedState {
