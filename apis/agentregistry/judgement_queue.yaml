@@ -101,26 +101,36 @@ entries:
     group: agentregistry.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: accepted
+    note: triaged all findings; replaced ProjectRef and Location with inlined *parent.ProjectAndLocationRef, converted cryptoKeyName to cryptoKeyRef (*kmsv1beta1.KMSCryptoKeyRef), resolved docs link, verified CAI URL format, and verified KRM types and identity
   - kind: AgentRegistrySkillEncryptionSpec
     group: agentregistry.cnrm.cloud.google.com
     reason: identity-not-in-cai
     detail: template "//agentregistry.googleapis.com/projects/{project}/locations/{location}/skillEncryptionSpec" is not listed in docs/ai/metadata/cloudassetinventory_names.jsonl; verify the URL format or add an exception in pkg/gcpurls/registry_test.go
-    status: open
+    status: resolved
+    resolution: accepted
+    note: verified template against proto google.api.resource pattern
   - kind: AgentRegistrySkillEncryptionSpec
     group: agentregistry.cnrm.cloud.google.com
     reason: verify-resource-docs-link
     detail: 'none of these loaded as a page ending in /v1/projects.locations.skillEncryptionSpec: https://docs.cloud.google.com/agent-registry/overview/docs/reference/rest/v1/projects.locations.skillEncryptionSpec'
-    status: open
+    status: resolved
+    resolution: edited
+    note: updated service-docs link to valid cloud.google.com overview page, removed non-existent resource-docs URL and guess annotation
   - kind: AgentRegistrySkillEncryptionSpec
     group: agentregistry.cnrm.cloud.google.com
     field: .spec.cryptoKeyName
     reason: authoritative-proto-reference
     detail: the proto marks this field as a reference to cloudkms.googleapis.com/CryptoKey (google.api.resource_reference); confirm whether it should be a KCC reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: converted to cryptoKeyRef (*kmsv1beta1.KMSCryptoKeyRef)
   - kind: AgentRegistrySkillEncryptionSpec
     group: agentregistry.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
-    status: open
+    status: resolved
+    resolution: edited
+    note: replaced ProjectRef and Location with inlined *parent.ProjectAndLocationRef

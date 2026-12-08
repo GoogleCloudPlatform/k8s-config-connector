@@ -69,6 +69,18 @@
   4. Verified all unit tests and `apichecks` pass, updating `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
 - **Impact**: Establishes initial scaffolding and judgement queue for `AgentRegistrySkillEncryptionSpec` ready for Step 1b triage.
 
+### [2026-12-08] Greenfield Step 1b: Triage judgement queue and finalize direct KRM types and identity for AgentRegistrySkillEncryptionSpec
+- **Context**: Triaged `apis/agentregistry/judgement_queue.yaml` and finalized KRM types and identity for `AgentRegistrySkillEncryptionSpec` under `agentregistry.cnrm.cloud.google.com/v1alpha1` (Issue #17299).
+- **Details**:
+  1. Inlined `*parent.ProjectAndLocationRef` on `AgentRegistrySkillEncryptionSpecSpec` (resolving `location-or-parent-ref`).
+  2. Converted `CryptoKeyName` in `AgentRegistrySkillEncryptionSpecSpec` to `CryptoKeyRef *kmsv1beta1.KMSCryptoKeyRef` with `json:"cryptoKeyRef,omitempty"` (resolving `authoritative-proto-reference`).
+  3. Resolved `verify-resource-docs-link` by updating `+kcc:source:service-docs` to `https://cloud.google.com/gemini-enterprise-agent-platform/govern/agent-registry` and removing non-existent `resource-docs` link and `+kcc:guess` annotation.
+  4. Resolved `identity-not-in-cai` after verifying template against proto `google.api.resource` pattern (`projects/{project}/locations/{location}/skillEncryptionSpec`).
+  5. Regenerated CRD and deepcopy via `./apis/agentregistry/generate.sh`. Updated golden exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+  6. Resolved `untriaged-bulk-generation` and verified all `tests/apichecks` tests, `pkg/gcpurls` tests, and `apis/agentregistry/v1alpha1` tests pass.
+- **Impact**: `AgentRegistrySkillEncryptionSpec` KRM types and identity are triaged, finalized, and ready for Greenfield Step 2 controller implementation.
+
+
 
 
 

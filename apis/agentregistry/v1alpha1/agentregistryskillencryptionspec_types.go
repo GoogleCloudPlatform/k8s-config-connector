@@ -14,14 +14,13 @@
 
 // API sources for AgentRegistrySkillEncryptionSpec, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/25fb8ea2d4bfa8fd41e24b28029e34a4adc35db0/google/cloud/agentregistry/v1/skill_encryption_spec.proto
-// +kcc:source:service-docs=https://docs.cloud.google.com/agent-registry/overview
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/agent-registry/overview/docs/reference/rest/v1/projects.locations.skillEncryptionSpec
+// +kcc:source:service-docs=https://cloud.google.com/gemini-enterprise-agent-platform/govern/agent-registry
 
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/parent"
+	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -32,14 +31,11 @@ var AgentRegistrySkillEncryptionSpecGVK = GroupVersion.WithKind("AgentRegistrySk
 // +kcc:spec:proto=google.cloud.agentregistry.v1.SkillEncryptionSpec
 // +kcc:required-from-proto
 type AgentRegistrySkillEncryptionSpecSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
+	*parent.ProjectAndLocationRef `json:",inline"`
 
 	// The AgentRegistrySkillEncryptionSpec name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
+
 	// Required. The Cloud KMS CryptoKey resource name used to protect Skill
 	//  payloads in this project and location.
 	//  This field can be set or updated only when no Skills exist in the target
@@ -49,7 +45,7 @@ type AgentRegistrySkillEncryptionSpecSpec struct {
 	//  `projects/{project}/locations/{location}/keyRings/{keyRing}/cryptoKeys/{cryptoKey}`
 	// +kcc:proto:field=google.cloud.agentregistry.v1.SkillEncryptionSpec.crypto_key_name
 	// +required
-	CryptoKeyName *string `json:"cryptoKeyName,omitempty"`
+	CryptoKeyRef *kmsv1beta1.KMSCryptoKeyRef `json:"cryptoKeyRef,omitempty"`
 }
 
 // AgentRegistrySkillEncryptionSpecStatus defines the config connector machine state of AgentRegistrySkillEncryptionSpec
