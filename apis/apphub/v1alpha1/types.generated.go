@@ -17,6 +17,7 @@
 // krm.group: apphub.cnrm.cloud.google.com
 // krm.version: v1alpha1
 // proto.service: google.cloud.apphub.v1
+// resource: AppHubBoundary:Boundary
 // resource: AppHubService:Service
 // resource: AppHubWorkload:Workload
 

@@ -14,6 +14,7 @@ replace github.com/gke-labs/kube-etl/syncer => ../third_party/github.com/gke-lab
 
 require (
 	cloud.google.com/go/accesscontextmanager v1.14.0
+	cloud.google.com/go/advisorynotifications v1.12.1
 	cloud.google.com/go/agentidentity v0.1.0
 	cloud.google.com/go/aiplatform v1.127.0
 	cloud.google.com/go/alloydb v1.31.0
@@ -79,6 +80,7 @@ require (
 	cloud.google.com/go/modelarmor v1.0.0
 	cloud.google.com/go/monitoring v1.30.0
 	cloud.google.com/go/netapp v1.21.1
+	cloud.google.com/go/networkconnectivity v1.27.0
 	cloud.google.com/go/networkmanagement v1.28.0
 	cloud.google.com/go/networksecurity v0.17.0
 	cloud.google.com/go/networkservices v1.4.0
@@ -92,6 +94,7 @@ require (
 	cloud.google.com/go/pubsublite v1.8.2
 	cloud.google.com/go/recaptchaenterprise/v2 v2.29.1
 	cloud.google.com/go/redis v1.29.0
+	cloud.google.com/go/retail v1.31.0
 	cloud.google.com/go/saasplatform v0.9.0
 	cloud.google.com/go/secretmanager v1.20.0
 	cloud.google.com/go/securesourcemanager v1.4.1
@@ -139,7 +142,6 @@ require (
 	cloud.google.com/go/auth/oauth2adapt v0.3.0 // indirect
 	cloud.google.com/go/compute/metadata v0.10.0 // indirect
 	cloud.google.com/go/config v1.15.1 // indirect
-	cloud.google.com/go/networkconnectivity v1.27.0 // indirect
 	cloud.google.com/go/pubsub/v2 v2.5.1 // indirect
 	cloud.google.com/go/resourcemanager v1.15.0 // indirect
 	contrib.go.opencensus.io/exporter/prometheus v0.1.0 // indirect
@@ -288,5 +290,3 @@ require (
 	sigs.k8s.io/randfill v1.0.0 // indirect
 	sigs.k8s.io/structured-merge-diff/v4 v4.6.0 // indirect
 )
-
-replace cloud.google.com/go/apphub => cloud.google.com/go/apphub v0.4.0

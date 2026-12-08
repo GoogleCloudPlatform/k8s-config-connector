@@ -43,12 +43,14 @@ ${CONTROLLERBUILDER} generate-types \
   --service google.cloud.apphub.v1 \
   --api-version apphub.cnrm.cloud.google.com/v1alpha1 \
   --prepopulate-resource \
+  --resource AppHubBoundary:Boundary \
   --resource AppHubService:Service \
   --resource AppHubWorkload:Workload
 
 ${CONTROLLERBUILDER} generate-identity \
   --service google.cloud.apphub.v1 \
   --api-version apphub.cnrm.cloud.google.com/v1alpha1 \
+  --resource AppHubBoundary:Boundary \
   --resource AppHubService:Service \
   --resource AppHubWorkload:Workload
 

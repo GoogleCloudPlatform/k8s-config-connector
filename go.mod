@@ -418,5 +418,3 @@ replace (
 	k8s.io/kubectl => k8s.io/kubectl v0.32.1
 	sigs.k8s.io/yaml => sigs.k8s.io/yaml v1.4.0
 )
-
-replace cloud.google.com/go/apphub => cloud.google.com/go/apphub v0.4.0

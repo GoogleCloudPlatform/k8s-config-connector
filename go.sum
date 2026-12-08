@@ -165,8 +165,8 @@ cloud.google.com/go/appengine v1.8.4/go.mod h1:TZ24v+wXBujtkK77CXCpjZbnuTvsFNT41
 cloud.google.com/go/appengine v1.8.5/go.mod h1:uHBgNoGLTS5di7BvU25NFDuKa82v0qQLjyMJLuPQrVo=
 cloud.google.com/go/appengine v1.17.0 h1:K7U9ZmXApr0kFoPRIUSyURncoctlBjttZArjixWqt1E=
 cloud.google.com/go/appengine v1.17.0/go.mod h1:7PL/JRRneGBlLmOXpSmMn9boXjjgvRliNyyQzOofmDQ=
-cloud.google.com/go/apphub v0.4.0 h1:RJ38Qn1lIQH2YOQUboeVX9zUcPpG00NuzRrbowFeup0=
-cloud.google.com/go/apphub v0.4.0/go.mod h1:c/B7trbbiXwn1uOsa/qFa1JqS7nPnUca69exiqtZmb8=
+cloud.google.com/go/apphub v1.4.1 h1:TYIB06lS5bNCsDgq1TD/rLi/4QbtoqwMkInf3OjWeXk=
+cloud.google.com/go/apphub v1.4.1/go.mod h1:EiaGXETH27p83GZy3rDvAfehJ3EP/IoWhyBi4/4XqbI=
 cloud.google.com/go/area120 v0.5.0/go.mod h1:DE/n4mp+iqVyvxHN41Vf1CR602GiHQjFPusMFW6bGR4=
 cloud.google.com/go/area120 v0.6.0/go.mod h1:39yFJqWVgm0UZqWTOdqkLhjoC7uFfgXRC8g/ZegeAh0=
 cloud.google.com/go/area120 v0.7.0/go.mod h1:a3+8EUD1SX5RUcCs3MY5YasiO1z6yLiNLRiFrykbynY=
