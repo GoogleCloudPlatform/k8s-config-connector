@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// API sources for BigQueryReservationBiReservation, recorded by generate-types:
+// API sources for BigQueryReservationBIReservation, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/2193a2bfcecb92b92aad7a4d81baa428cafd7dfd/google/cloud/bigquery/reservation/v1/reservation.proto
 // +kcc:source:service-docs=https://cloud.google.com/bigquery/
 // +kcc:guess=source-link reason=verify-resource-docs-link
@@ -26,19 +26,19 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
-var BigQueryReservationBiReservationGVK = GroupVersion.WithKind("BigQueryReservationBiReservation")
+var BigQueryReservationBIReservationGVK = GroupVersion.WithKind("BigQueryReservationBIReservation")
 
-// BigQueryReservationBiReservationSpec defines the desired state of BigQueryReservationBiReservation
+// BigQueryReservationBIReservationSpec defines the desired state of BigQueryReservationBIReservation
 // +kcc:spec:proto=google.cloud.bigquery.reservation.v1.BiReservation
 // +kcc:required-from-proto
-type BigQueryReservationBiReservationSpec struct {
+type BigQueryReservationBIReservationSpec struct {
 	// The project that this resource belongs to.
 	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
 
 	// The location of this resource.
 	Location *string `json:"location"`
 
-	// The BigQueryReservationBiReservation name. If not given, the metadata.name will be used.
+	// The BigQueryReservationBIReservation name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
 	// Optional. Size of a reservation, in bytes.
 	// +kcc:proto:field=google.cloud.bigquery.reservation.v1.BiReservation.size
@@ -49,8 +49,8 @@ type BigQueryReservationBiReservationSpec struct {
 	PreferredTables []TableReference `json:"preferredTables,omitempty"`
 }
 
-// BigQueryReservationBiReservationStatus defines the config connector machine state of BigQueryReservationBiReservation
-type BigQueryReservationBiReservationStatus struct {
+// BigQueryReservationBIReservationStatus defines the config connector machine state of BigQueryReservationBIReservation
+type BigQueryReservationBIReservationStatus struct {
 	/* Conditions represent the latest available observations of the
 	   object's current state. */
 	Conditions []v1alpha1.Condition `json:"conditions,omitempty"`
@@ -58,16 +58,16 @@ type BigQueryReservationBiReservationStatus struct {
 	// ObservedGeneration is the generation of the resource that was most recently observed by the Config Connector controller. If this is equal to metadata.generation, then that means that the current reported status reflects the most recent desired state of the resource.
 	ObservedGeneration *int64 `json:"observedGeneration,omitempty"`
 
-	// A unique specifier for the BigQueryReservationBiReservation resource in GCP.
+	// A unique specifier for the BigQueryReservationBIReservation resource in GCP.
 	ExternalRef *string `json:"externalRef,omitempty"`
 
 	// ObservedState is the state of the resource as most recently observed in GCP.
-	ObservedState *BigQueryReservationBiReservationObservedState `json:"observedState,omitempty"`
+	ObservedState *BigQueryReservationBIReservationObservedState `json:"observedState,omitempty"`
 }
 
-// BigQueryReservationBiReservationObservedState is the state of the BigQueryReservationBiReservation resource as most recently observed in GCP.
+// BigQueryReservationBIReservationObservedState is the state of the BigQueryReservationBIReservation resource as most recently observed in GCP.
 // +kcc:observedstate:proto=google.cloud.bigquery.reservation.v1.BiReservation
-type BigQueryReservationBiReservationObservedState struct {
+type BigQueryReservationBIReservationObservedState struct {
 	// Output only. The last update timestamp of a reservation.
 	// +kcc:proto:field=google.cloud.bigquery.reservation.v1.BiReservation.update_time
 	UpdateTime *string `json:"updateTime,omitempty"`
@@ -84,25 +84,25 @@ type BigQueryReservationBiReservationObservedState struct {
 // +kubebuilder:printcolumn:name="Status",JSONPath=".status.conditions[?(@.type=='Ready')].reason",type="string",description="The reason for the value in 'Ready'"
 // +kubebuilder:printcolumn:name="Status Age",JSONPath=".status.conditions[?(@.type=='Ready')].lastTransitionTime",type="date",description="The last transition time for the value in 'Status'"
 
-// BigQueryReservationBiReservation is the Schema for the BigQueryReservationBiReservation API
+// BigQueryReservationBIReservation is the Schema for the BigQueryReservationBIReservation API
 // +k8s:openapi-gen=true
-type BigQueryReservationBiReservation struct {
+type BigQueryReservationBIReservation struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`
 
 	// +required
-	Spec   BigQueryReservationBiReservationSpec   `json:"spec,omitempty"`
-	Status BigQueryReservationBiReservationStatus `json:"status,omitempty"`
+	Spec   BigQueryReservationBIReservationSpec   `json:"spec,omitempty"`
+	Status BigQueryReservationBIReservationStatus `json:"status,omitempty"`
 }
 
 // +k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object
-// BigQueryReservationBiReservationList contains a list of BigQueryReservationBiReservation
-type BigQueryReservationBiReservationList struct {
+// BigQueryReservationBIReservationList contains a list of BigQueryReservationBIReservation
+type BigQueryReservationBIReservationList struct {
 	metav1.TypeMeta `json:",inline"`
 	metav1.ListMeta `json:"metadata,omitempty"`
-	Items           []BigQueryReservationBiReservation `json:"items"`
+	Items           []BigQueryReservationBIReservation `json:"items"`
 }
 
 func init() {
-	SchemeBuilder.Register(&BigQueryReservationBiReservation{}, &BigQueryReservationBiReservationList{})
+	SchemeBuilder.Register(&BigQueryReservationBIReservation{}, &BigQueryReservationBIReservationList{})
 }

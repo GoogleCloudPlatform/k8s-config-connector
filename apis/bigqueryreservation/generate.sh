@@ -51,14 +51,14 @@ ${CONTROLLERBUILDER} generate-types \
     --service google.cloud.bigquery.reservation.v1 \
     --api-version "bigqueryreservation.cnrm.cloud.google.com/v1alpha1" \
     --include-skipped-output \
-    --resource BigQueryReservationBiReservation:BiReservation \
+    --resource BigQueryReservationBIReservation:BiReservation \
     --prepopulate-resource \
     --proto-source-path ${PROTO_OUT}
 
 ${CONTROLLERBUILDER} generate-identity \
     --service google.cloud.bigquery.reservation.v1 \
     --api-version "bigqueryreservation.cnrm.cloud.google.com/v1alpha1" \
-    --resource BigQueryReservationBiReservation:BiReservation \
+    --resource BigQueryReservationBIReservation:BiReservation \
     --proto-source-path ${PROTO_OUT}
 
 ${CONTROLLERBUILDER} generate-types \

@@ -17,7 +17,7 @@
 // krm.group: bigqueryreservation.cnrm.cloud.google.com
 // krm.version: v1alpha1
 // proto.service: google.cloud.bigquery.reservation.v1
-// resource: BigQueryReservationBiReservation:BiReservation
+// resource: BigQueryReservationBIReservation:BiReservation
 
 package v1alpha1
 

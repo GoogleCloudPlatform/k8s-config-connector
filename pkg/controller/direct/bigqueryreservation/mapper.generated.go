@@ -106,16 +106,16 @@ found existing non-generated mapping function "BigQueryReservationAssignmentSpec
 		return out
 	}
 */
-func BigQueryReservationBiReservationObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.BiReservation) *krmbigqueryreservationv1alpha1.BigQueryReservationBiReservationObservedState {
+func BigQueryReservationBIReservationObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.BiReservation) *krmbigqueryreservationv1alpha1.BigQueryReservationBIReservationObservedState {
 	if in == nil {
 		return nil
 	}
-	out := &krmbigqueryreservationv1alpha1.BigQueryReservationBiReservationObservedState{}
+	out := &krmbigqueryreservationv1alpha1.BigQueryReservationBIReservationObservedState{}
 	// MISSING: Name
 	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
 	return out
 }
-func BigQueryReservationBiReservationObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigqueryreservationv1alpha1.BigQueryReservationBiReservationObservedState) *pb.BiReservation {
+func BigQueryReservationBIReservationObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigqueryreservationv1alpha1.BigQueryReservationBIReservationObservedState) *pb.BiReservation {
 	if in == nil {
 		return nil
 	}
@@ -124,17 +124,17 @@ func BigQueryReservationBiReservationObservedState_v1alpha1_ToProto(mapCtx *dire
 	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
 	return out
 }
-func BigQueryReservationBiReservationSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.BiReservation) *krmbigqueryreservationv1alpha1.BigQueryReservationBiReservationSpec {
+func BigQueryReservationBIReservationSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.BiReservation) *krmbigqueryreservationv1alpha1.BigQueryReservationBIReservationSpec {
 	if in == nil {
 		return nil
 	}
-	out := &krmbigqueryreservationv1alpha1.BigQueryReservationBiReservationSpec{}
+	out := &krmbigqueryreservationv1alpha1.BigQueryReservationBIReservationSpec{}
 	// MISSING: Name
 	out.Size = direct.LazyPtr(in.GetSize())
 	out.PreferredTables = direct.Slice_FromProto(mapCtx, in.PreferredTables, TableReference_v1alpha1_FromProto)
 	return out
 }
-func BigQueryReservationBiReservationSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigqueryreservationv1alpha1.BigQueryReservationBiReservationSpec) *pb.BiReservation {
+func BigQueryReservationBIReservationSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigqueryreservationv1alpha1.BigQueryReservationBIReservationSpec) *pb.BiReservation {
 	if in == nil {
 		return nil
 	}

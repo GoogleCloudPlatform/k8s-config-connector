@@ -31,62 +31,62 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
 
-var _ refs.Ref = &BigQueryReservationBiReservationRef{}
+var _ refs.Ref = &BigQueryReservationBIReservationRef{}
 
-// BigQueryReservationBiReservationRef is a reference to a GCP BigQueryReservationBiReservation resource.
-type BigQueryReservationBiReservationRef struct {
-	// A reference to an externally managed BigQueryReservationBiReservation resource.
+// BigQueryReservationBIReservationRef is a reference to a GCP BigQueryReservationBIReservation resource.
+type BigQueryReservationBIReservationRef struct {
+	// A reference to an externally managed BigQueryReservationBIReservation resource.
 	// Should be in the format "projects/{{projectID}}/locations/{{location}}/biReservation".
 	External string `json:"external,omitempty"`
 
-	// The name of a BigQueryReservationBiReservation resource.
+	// The name of a BigQueryReservationBIReservation resource.
 	Name string `json:"name,omitempty"`
 
-	// The namespace of a BigQueryReservationBiReservation resource.
+	// The namespace of a BigQueryReservationBIReservation resource.
 	Namespace string `json:"namespace,omitempty"`
 }
 
 func init() {
-	refs.Register(&BigQueryReservationBiReservationRef{}, &BigQueryReservationBiReservation{})
+	refs.Register(&BigQueryReservationBIReservationRef{}, &BigQueryReservationBIReservation{})
 }
 
-func (r *BigQueryReservationBiReservationRef) GetGVK() schema.GroupVersionKind {
-	return BigQueryReservationBiReservationGVK
+func (r *BigQueryReservationBIReservationRef) GetGVK() schema.GroupVersionKind {
+	return BigQueryReservationBIReservationGVK
 }
 
-func (r *BigQueryReservationBiReservationRef) GetNamespacedName() types.NamespacedName {
+func (r *BigQueryReservationBIReservationRef) GetNamespacedName() types.NamespacedName {
 	return types.NamespacedName{
 		Name:      r.Name,
 		Namespace: r.Namespace,
 	}
 }
 
-func (r *BigQueryReservationBiReservationRef) GetExternal() string {
+func (r *BigQueryReservationBIReservationRef) GetExternal() string {
 	return r.External
 }
 
-func (r *BigQueryReservationBiReservationRef) SetExternal(ref string) {
+func (r *BigQueryReservationBIReservationRef) SetExternal(ref string) {
 	r.External = ref
 	r.Name = ""
 	r.Namespace = ""
 }
 
-func (r *BigQueryReservationBiReservationRef) ValidateExternal(ref string) error {
-	id := &BigQueryReservationBiReservationIdentity{}
+func (r *BigQueryReservationBIReservationRef) ValidateExternal(ref string) error {
+	id := &BigQueryReservationBIReservationIdentity{}
 	if err := id.FromExternal(ref); err != nil {
 		return err
 	}
 	return nil
 }
 
-func (r *BigQueryReservationBiReservationRef) ParseExternalToIdentity() (identity.Identity, error) {
-	id := &BigQueryReservationBiReservationIdentity{}
+func (r *BigQueryReservationBIReservationRef) ParseExternalToIdentity() (identity.Identity, error) {
+	id := &BigQueryReservationBIReservationIdentity{}
 	if err := id.FromExternal(r.External); err != nil {
 		return nil, err
 	}
 	return id, nil
 }
 
-func (r *BigQueryReservationBiReservationRef) Normalize(ctx context.Context, reader client.Reader, defaultNamespace string) error {
+func (r *BigQueryReservationBIReservationRef) Normalize(ctx context.Context, reader client.Reader, defaultNamespace string) error {
 	return refs.Normalize(ctx, reader, r, defaultNamespace)
 }

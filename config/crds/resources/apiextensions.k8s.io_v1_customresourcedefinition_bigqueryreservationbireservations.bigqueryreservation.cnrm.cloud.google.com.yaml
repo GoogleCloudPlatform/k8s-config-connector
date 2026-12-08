@@ -15,8 +15,8 @@ spec:
   names:
     categories:
     - gcp
-    kind: BigQueryReservationBiReservation
-    listKind: BigQueryReservationBiReservationList
+    kind: BigQueryReservationBIReservation
+    listKind: BigQueryReservationBIReservationList
     plural: bigqueryreservationbireservations
     shortNames:
     - gcpbigqueryreservationbireservation
@@ -44,7 +44,7 @@ spec:
     name: v1alpha1
     schema:
       openAPIV3Schema:
-        description: BigQueryReservationBiReservation is the Schema for the BigQueryReservationBiReservation
+        description: BigQueryReservationBIReservation is the Schema for the BigQueryReservationBIReservation
           API
         properties:
           apiVersion:
@@ -60,8 +60,8 @@ spec:
           metadata:
             type: object
           spec:
-            description: BigQueryReservationBiReservationSpec defines the desired
-              state of BigQueryReservationBiReservation
+            description: BigQueryReservationBIReservationSpec defines the desired
+              state of BigQueryReservationBIReservation
             properties:
               location:
                 description: The location of this resource.
@@ -114,7 +114,7 @@ spec:
                     type: string
                 type: object
               resourceID:
-                description: The BigQueryReservationBiReservation name. If not given,
+                description: The BigQueryReservationBIReservation name. If not given,
                   the metadata.name will be used.
                 type: string
               size:
@@ -126,8 +126,8 @@ spec:
             - projectRef
             type: object
           status:
-            description: BigQueryReservationBiReservationStatus defines the config
-              connector machine state of BigQueryReservationBiReservation
+            description: BigQueryReservationBIReservationStatus defines the config
+              connector machine state of BigQueryReservationBIReservation
             properties:
               conditions:
                 description: Conditions represent the latest available observations
@@ -156,7 +156,7 @@ spec:
                   type: object
                 type: array
               externalRef:
-                description: A unique specifier for the BigQueryReservationBiReservation
+                description: A unique specifier for the BigQueryReservationBIReservation
                   resource in GCP.
                 type: string
               observedGeneration:

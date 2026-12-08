@@ -27,15 +27,15 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/identity"
 )
 
-func TestBigQueryReservationBiReservationIdentity_Conformance(t *testing.T) {
-	identity.AssertConformance(t, identity.ConformanceCase[BigQueryReservationBiReservationIdentity]{
+func TestBigQueryReservationBIReservationIdentity_Conformance(t *testing.T) {
+	identity.AssertConformance(t, identity.ConformanceCase[BigQueryReservationBIReservationIdentity]{
 		SampleExternal: "projects/my-project/locations/us-central1/biReservation",
 		WantHost:       "bigqueryreservation.googleapis.com",
 		WantParent:     "projects/my-project/locations/us-central1",
-		WantIdentity: &BigQueryReservationBiReservationIdentity{
+		WantIdentity: &BigQueryReservationBIReservationIdentity{
 			Project:  "my-project",
 			Location: "us-central1",
 		},
-		Ref: &BigQueryReservationBiReservationRef{},
+		Ref: &BigQueryReservationBIReservationRef{},
 	})
 }

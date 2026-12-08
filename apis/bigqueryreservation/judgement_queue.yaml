@@ -21,35 +21,35 @@
 # file does not have.
 
 entries:
-  - kind: BigQueryReservationBiReservation
+  - kind: BigQueryReservationBIReservation
     group: bigqueryreservation.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
     status: open
-  - kind: BigQueryReservationBiReservation
+  - kind: BigQueryReservationBIReservation
     group: bigqueryreservation.cnrm.cloud.google.com
     reason: verify-resource-docs-link
     detail: 'none of these loaded as a page ending in /v1/projects.locations.biReservation: https://docs.cloud.google.com/bigquery/docs/reference/rest/v1/projects.locations.biReservation'
     status: open
-  - kind: BigQueryReservationBiReservation
+  - kind: BigQueryReservationBIReservation
     group: bigqueryreservation.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
     status: open
-  - kind: BigQueryReservationBiReservation
+  - kind: BigQueryReservationBIReservation
     group: bigqueryreservation.cnrm.cloud.google.com
     field: .spec.preferredTables[].datasetID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
     status: open
-  - kind: BigQueryReservationBiReservation
+  - kind: BigQueryReservationBIReservation
     group: bigqueryreservation.cnrm.cloud.google.com
     field: .spec.preferredTables[].projectID
     reason: possible-reference-by-name
     detail: ProjectRef
     status: open
-  - kind: BigQueryReservationBiReservation
+  - kind: BigQueryReservationBIReservation
     group: bigqueryreservation.cnrm.cloud.google.com
     field: .spec.preferredTables[].tableID
     reason: possible-reference-by-name

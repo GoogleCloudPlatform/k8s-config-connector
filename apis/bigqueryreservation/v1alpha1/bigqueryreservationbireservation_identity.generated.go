@@ -33,45 +33,45 @@ import (
 )
 
 var (
-	_ identity.IdentityV2 = &BigQueryReservationBiReservationIdentity{}
-	_ identity.Resource   = &BigQueryReservationBiReservation{}
+	_ identity.IdentityV2 = &BigQueryReservationBIReservationIdentity{}
+	_ identity.Resource   = &BigQueryReservationBIReservation{}
 )
 
-var BigQueryReservationBiReservationIdentityFormat = gcpurls.Template[BigQueryReservationBiReservationIdentity]("bigqueryreservation.googleapis.com", "projects/{project}/locations/{location}/biReservation")
+var BigQueryReservationBIReservationIdentityFormat = gcpurls.Template[BigQueryReservationBIReservationIdentity]("bigqueryreservation.googleapis.com", "projects/{project}/locations/{location}/biReservation")
 
-// BigQueryReservationBiReservationIdentity is the identity of a GCP BigQueryReservationBiReservation resource.
+// BigQueryReservationBIReservationIdentity is the identity of a GCP BigQueryReservationBIReservation resource.
 // +k8s:deepcopy-gen=false
-type BigQueryReservationBiReservationIdentity struct {
+type BigQueryReservationBIReservationIdentity struct {
 	Project  string
 	Location string
 }
 
-func (i *BigQueryReservationBiReservationIdentity) String() string {
-	return BigQueryReservationBiReservationIdentityFormat.ToString(*i)
+func (i *BigQueryReservationBIReservationIdentity) String() string {
+	return BigQueryReservationBIReservationIdentityFormat.ToString(*i)
 }
 
-func (i *BigQueryReservationBiReservationIdentity) FromExternal(ref string) error {
-	parsed, match, err := BigQueryReservationBiReservationIdentityFormat.Parse(ref)
+func (i *BigQueryReservationBIReservationIdentity) FromExternal(ref string) error {
+	parsed, match, err := BigQueryReservationBIReservationIdentityFormat.Parse(ref)
 	if err != nil {
-		return fmt.Errorf("format of BigQueryReservationBiReservation external=%q was not known (use %s): %w", ref, BigQueryReservationBiReservationIdentityFormat.CanonicalForm(), err)
+		return fmt.Errorf("format of BigQueryReservationBIReservation external=%q was not known (use %s): %w", ref, BigQueryReservationBIReservationIdentityFormat.CanonicalForm(), err)
 	}
 	if !match {
-		return fmt.Errorf("format of BigQueryReservationBiReservation external=%q was not known (use %s)", ref, BigQueryReservationBiReservationIdentityFormat.CanonicalForm())
+		return fmt.Errorf("format of BigQueryReservationBIReservation external=%q was not known (use %s)", ref, BigQueryReservationBIReservationIdentityFormat.CanonicalForm())
 	}
 
 	*i = *parsed
 	return nil
 }
 
-func (i *BigQueryReservationBiReservationIdentity) Host() string {
-	return BigQueryReservationBiReservationIdentityFormat.Host()
+func (i *BigQueryReservationBIReservationIdentity) Host() string {
+	return BigQueryReservationBIReservationIdentityFormat.Host()
 }
 
-func (i *BigQueryReservationBiReservationIdentity) ParentString() string {
+func (i *BigQueryReservationBIReservationIdentity) ParentString() string {
 	return "projects/" + i.Project + "/locations/" + i.Location
 }
 
-func getIdentityFromBigQueryReservationBiReservationSpec(ctx context.Context, reader client.Reader, obj *BigQueryReservationBiReservation) (*BigQueryReservationBiReservationIdentity, error) {
+func getIdentityFromBigQueryReservationBIReservationSpec(ctx context.Context, reader client.Reader, obj *BigQueryReservationBIReservation) (*BigQueryReservationBIReservationIdentity, error) {
 	projectID, err := refs.ResolveProjectID(ctx, reader, obj)
 	if err != nil {
 		return nil, fmt.Errorf("cannot resolve project: %w", err)
@@ -82,14 +82,14 @@ func getIdentityFromBigQueryReservationBiReservationSpec(ctx context.Context, re
 		return nil, fmt.Errorf("cannot resolve location: %w", err)
 	}
 
-	return &BigQueryReservationBiReservationIdentity{
+	return &BigQueryReservationBIReservationIdentity{
 		Project:  projectID,
 		Location: location,
 	}, nil
 }
 
-func (obj *BigQueryReservationBiReservation) GetIdentity(ctx context.Context, reader client.Reader) (identity.Identity, error) {
-	specIdentity, err := getIdentityFromBigQueryReservationBiReservationSpec(ctx, reader, obj)
+func (obj *BigQueryReservationBIReservation) GetIdentity(ctx context.Context, reader client.Reader) (identity.Identity, error) {
+	specIdentity, err := getIdentityFromBigQueryReservationBIReservationSpec(ctx, reader, obj)
 	if err != nil {
 		return nil, err
 	}
@@ -97,13 +97,13 @@ func (obj *BigQueryReservationBiReservation) GetIdentity(ctx context.Context, re
 	// Cross-check the identity against the status value, if present.
 	externalRef := common.ValueOf(obj.Status.ExternalRef)
 	if externalRef != "" {
-		statusIdentity := &BigQueryReservationBiReservationIdentity{}
+		statusIdentity := &BigQueryReservationBIReservationIdentity{}
 		if err := statusIdentity.FromExternal(externalRef); err != nil {
 			return nil, err
 		}
 
 		if statusIdentity.String() != specIdentity.String() {
-			return nil, fmt.Errorf("cannot change BigQueryReservationBiReservation identity (old=%q, new=%q)", statusIdentity.String(), specIdentity.String())
+			return nil, fmt.Errorf("cannot change BigQueryReservationBIReservation identity (old=%q, new=%q)", statusIdentity.String(), specIdentity.String())
 		}
 	}
 
