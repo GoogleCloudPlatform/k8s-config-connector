@@ -16,6 +16,7 @@ package ha_test
 import (
 	"context"
 	"errors"
+	"fmt"
 	"os"
 	"strings"
 	"testing"
@@ -88,7 +89,7 @@ func bringUpDisaster(ctx context.Context, e *harness.Env, s *harness.Steps) {
 			t.Fatal(err)
 		}
 	})
-	s.Run("bringup/operator", []string{"bringup/images", "bringup/clusters-ready", "bringup/identities"}, func(t *testing.T) {
+	s.Run("bringup/config-connector", []string{"bringup/images", "bringup/clusters-ready", "bringup/identities"}, func(t *testing.T) {
 		operator, err := e.RenderOperator(ctx)
 		if err != nil {
 			t.Fatal(err)
@@ -211,19 +212,39 @@ func checkDisaster(ctx context.Context, e *harness.Env, s *harness.Steps, starte
 	// 2. Lease bucket access loss and restoration
 	s.Run("disaster/lease-bucket-access-loss-and-restoration", []string{"disaster/leader-whole-stack-outage-and-recovery"}, func(t *testing.T) {
 		leader := e.CurrentLeader()
-		member := "serviceAccount:" + leader.GSA
+		mclMember := fmt.Sprintf("serviceAccount:kcc-mcl@%s.iam.gserviceaccount.com", e.Project())
 
-		// Revoke the leader's IAM binding on the lease bucket
-		if _, err := e.GCloud(ctx, "storage", "buckets", "remove-iam-policy-binding", "gs://"+e.LeaseBucket(), "--member="+member, "--role=roles/storage.admin"); err != nil {
-			t.Logf("revoking lease bucket access: %v", err)
+		// Determine exact role bound to kcc-mcl on the lease bucket
+		roleToRevoke := "roles/storage.objectAdmin"
+		policyRes, err := e.GCloud(ctx, "storage", "buckets", "get-iam-policy", "gs://"+e.LeaseBucket(), "--format=json")
+		if err == nil && strings.Contains(policyRes.Stdout, "roles/storage.objectUser") {
+			roleToRevoke = "roles/storage.objectUser"
 		}
 
-		// Verify resulting failure/health status
-		res, _ := e.HA(ctx, time.Minute, "status", "--contexts="+e.Contexts())
-		t.Logf("ha status during lease access loss: exit %d\n%s", res.ExitCode, strings.TrimSpace(res.Stdout+res.Stderr))
+		t.Cleanup(func() {
+			_, _ = e.GCloud(ctx, "storage", "buckets", "add-iam-policy-binding", "gs://"+e.LeaseBucket(), "--member="+mclMember, "--role="+roleToRevoke)
+			_, _ = e.WaitHealthy(ctx, t, leader, healthyAfterCommand)
+		})
 
-		// Restore the leader's IAM binding on the lease bucket
-		if _, err := e.GCloud(ctx, "storage", "buckets", "add-iam-policy-binding", "gs://"+e.LeaseBucket(), "--member="+member, "--role=roles/storage.admin"); err != nil {
+		// Revoke MCL's IAM binding on the lease bucket
+		if _, err := e.GCloud(ctx, "storage", "buckets", "remove-iam-policy-binding", "gs://"+e.LeaseBucket(), "--member="+mclMember, "--role="+roleToRevoke); err != nil {
+			t.Fatalf("revoking lease bucket access: %v", err)
+		}
+
+		// Verify status degrades
+		err = harness.Poll(ctx, t, "ha status or lease to degrade after bucket access revocation", 3*time.Minute, 10*time.Second, func() (bool, string, error) {
+			res, _ := e.HA(ctx, time.Minute, "status", "--contexts="+e.Contexts())
+			if res.ExitCode != 0 || strings.Contains(res.Stdout+res.Stderr, "ERROR") || strings.Contains(res.Stdout+res.Stderr, "expired") {
+				return true, "status degraded: exit " + fmt.Sprint(res.ExitCode), nil
+			}
+			return false, "still reporting healthy", nil
+		})
+		if err != nil {
+			t.Fatalf("status did not degrade after bucket access revocation: %v", err)
+		}
+
+		// Restore MCL's IAM binding on the lease bucket
+		if _, err := e.GCloud(ctx, "storage", "buckets", "add-iam-policy-binding", "gs://"+e.LeaseBucket(), "--member="+mclMember, "--role="+roleToRevoke); err != nil {
 			t.Fatalf("restoring lease bucket access: %v", err)
 		}
 
@@ -316,8 +337,8 @@ func checkDisaster(ctx context.Context, e *harness.Env, s *harness.Steps, starte
 		e.Leads(standby, begin)
 		t.Logf("standby cluster %s automatically took over after active leader deletion", standby.Key)
 
-		// Verify surviving standby cluster reconciles a live mutation to GCP
-		at, err := e.ChangeTopic(ctx, t, harness.ChangeValue("active-leader-deleted"))
+		// Verify surviving standby cluster reconciles a live mutation to GCP on the surviving cluster only
+		at, err := e.ChangeTopicOn(ctx, t, []*harness.Cluster{standby}, harness.ChangeValue("active-leader-deleted"))
 		if err != nil {
 			t.Fatalf("surviving cluster failed to reconcile live mutation: %v", err)
 		}

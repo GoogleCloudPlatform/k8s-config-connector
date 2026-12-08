@@ -297,19 +297,19 @@ func (e *Env) CreateNetworking(ctx context.Context) error {
 		regionB := e.cfg.regions[1]
 
 		for _, item := range []struct {
-			net, sub, region, cidr, router, gw string
-			asn                                string
+			net, sub, region, cidr, secRange, router, gw string
+			asn                                          string
 		}{
-			{netA, subA, regionA, "10.10.0.0/20", rA, gwA, "65001"},
-			{netB, subB, regionB, "10.20.0.0/20", rB, gwB, "65002"},
+			{netA, subA, regionA, "10.10.0.0/20", "--secondary-range=pods=10.100.0.0/16,services=10.101.0.0/20", rA, gwA, "65001"},
+			{netB, subB, regionB, "10.20.0.0/20", "--secondary-range=pods=10.200.0.0/16,services=10.201.0.0/20", rB, gwB, "65002"},
 		} {
 			if _, err := e.gcloud(ctx, "compute", "networks", "create", item.net,
-				"--project="+e.cfg.project, "--subnet-mode=custom"); err != nil {
+				"--project="+e.cfg.project, "--subnet-mode=custom", "--bgp-routing-mode=GLOBAL"); err != nil {
 				return err
 			}
 			if _, err := e.gcloud(ctx, "compute", "networks", "subnets", "create", item.sub,
 				"--project="+e.cfg.project, "--network="+item.net, "--region="+item.region, "--range="+item.cidr,
-				"--enable-private-ip-google-access"); err != nil {
+				item.secRange, "--enable-private-ip-google-access"); err != nil {
 				return err
 			}
 			if _, err := e.gcloud(ctx, "compute", "routers", "create", item.router,
@@ -332,14 +332,16 @@ func (e *Env) CreateNetworking(ctx context.Context) error {
 		for i := 0; i < 2; i++ {
 			tunAtoB := fmt.Sprintf("kcc-ha-%s-tun-a%d", e.cfg.runID, i)
 			tunBtoA := fmt.Sprintf("kcc-ha-%s-tun-b%d", e.cfg.runID, i)
+			peerGWForA := fmt.Sprintf("projects/%s/regions/%s/vpnGateways/%s", e.cfg.project, regionB, gwB)
+			peerGWForB := fmt.Sprintf("projects/%s/regions/%s/vpnGateways/%s", e.cfg.project, regionA, gwA)
 			if _, err := e.gcloud(ctx, "compute", "vpn-tunnels", "create", tunAtoB,
 				"--project="+e.cfg.project, "--region="+regionA, "--vpn-gateway="+gwA, "--interface="+fmt.Sprint(i),
-				"--peer-gcp-gateway="+gwB, "--router="+rA, "--shared-secret="+sharedSecret, "--ike-version=2"); err != nil {
+				"--peer-gcp-gateway="+peerGWForA, "--router="+rA, "--shared-secret="+sharedSecret, "--ike-version=2"); err != nil {
 				return err
 			}
 			if _, err := e.gcloud(ctx, "compute", "vpn-tunnels", "create", tunBtoA,
 				"--project="+e.cfg.project, "--region="+regionB, "--vpn-gateway="+gwB, "--interface="+fmt.Sprint(i),
-				"--peer-gcp-gateway="+gwA, "--router="+rB, "--shared-secret="+sharedSecret, "--ike-version=2"); err != nil {
+				"--peer-gcp-gateway="+peerGWForB, "--router="+rB, "--shared-secret="+sharedSecret, "--ike-version=2"); err != nil {
 				return err
 			}
 
@@ -467,17 +469,25 @@ func (e *Env) StartClusters(ctx context.Context) error {
 			args = append(args, "--network="+net, "--subnetwork="+sub, "--enable-ip-alias")
 		}
 
-		if e.cfg.privateClusters {
+		if e.cfg.privateClusters && c.Key != "hub" {
 			args = append(args, "--enable-private-nodes", "--enable-private-endpoint", "--enable-dns-access")
 			cidr := "172.16.0.0/28"
 			if c.Key == "b" {
 				cidr = "172.16.1.0/28"
-			} else if c.Key == "hub" {
-				cidr = "172.16.2.0/28"
 			}
 			args = append(args, "--master-ipv4-cidr="+cidr)
-			if e.cfg.networkTopology == TopologySharedVPC || e.cfg.networkTopology == TopologyCloudHAVPN {
-				args = append(args, "--enable-master-global-access", "--enable-master-authorized-networks", "--master-authorized-networks=10.0.0.0/8,172.16.0.0/12")
+			if e.cfg.networkTopology == TopologyCloudHAVPN {
+				args = append(args,
+					"--cluster-secondary-range-name=pods",
+					"--services-secondary-range-name=services",
+					"--enable-master-global-access",
+					"--enable-master-authorized-networks",
+					"--master-authorized-networks=10.10.0.0/20,10.20.0.0/20,10.100.0.0/16,10.101.0.0/20,10.200.0.0/16,10.201.0.0/20,172.16.0.0/12")
+			} else if e.cfg.networkTopology == TopologySharedVPC {
+				args = append(args,
+					"--enable-master-global-access",
+					"--enable-master-authorized-networks",
+					"--master-authorized-networks=10.0.0.0/8,172.16.0.0/12")
 			}
 		}
 

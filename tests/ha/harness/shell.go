@@ -59,6 +59,8 @@ type command struct {
 	// omitOutput keeps the command's output out of the log. It is for output that holds IAM
 	// policies or tokens, and for output that is too long to be of use there.
 	omitOutput bool
+	// env overrides or appends to the environment variables for this command.
+	env []string
 }
 
 // Result is what a finished command left behind.
@@ -86,6 +88,9 @@ func (s *shell) run(ctx context.Context, c command) (Result, error) {
 	var stdout, stderr bytes.Buffer
 	cmd := exec.CommandContext(ctx, c.name, c.args...)
 	cmd.Env = s.env
+	if len(c.env) > 0 {
+		cmd.Env = append(append([]string{}, s.env...), c.env...)
+	}
 	cmd.Stdout = &stdout
 	cmd.Stderr = &stderr
 	cmd.WaitDelay = 10 * time.Second

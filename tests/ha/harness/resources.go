@@ -60,6 +60,9 @@ func (e *Env) dataBucket() string { return e.marker() + "-data-" + e.cfg.project
 // when the checks run again on an environment that has the resources already, and the
 // audit-log check has a write of every leader to look at.
 func (e *Env) ResourceManifest() string {
+	if e.customManifest != "" {
+		return e.customManifest
+	}
 	if len(e.cfg.namespaces) > 0 {
 		var manifests []string
 		for i, ns := range e.cfg.namespaces {
@@ -503,15 +506,14 @@ func ChangeValue(what string) string {
 	return fmt.Sprintf("%s-%d", what, time.Now().Unix())
 }
 
-// ChangeTopic changes a label of the topic on both clusters and waits until GCP has it. It
-// returns when it made the change.
-func (e *Env) ChangeTopic(ctx context.Context, t *testing.T, value string) (time.Time, error) {
+// ChangeTopicOn changes a label of the topic on the specified clusters and waits until GCP has it.
+func (e *Env) ChangeTopicOn(ctx context.Context, t *testing.T, clusters []*Cluster, value string) (time.Time, error) {
 	t.Helper()
 	at := time.Now()
 	patch := fmt.Sprintf(`{"metadata":{"labels":{%q:%q}}}`, changeLabel, value)
 
 	if len(e.cfg.namespaces) == 0 {
-		for _, c := range e.clusters {
+		for _, c := range clusters {
 			if _, err := e.kubectl(ctx, c, "-n", testNamespace, "patch", "pubsubtopic", e.topicName(), "--type=merge", "-p", patch); err != nil {
 				return at, err
 			}
@@ -530,7 +532,7 @@ func (e *Env) ChangeTopic(ctx context.Context, t *testing.T, value string) (time
 	for i, ns := range e.cfg.namespaces {
 		topic := e.marker() + "-" + ns + "-topic"
 		proj := e.Projects()[i%len(e.Projects())]
-		for _, c := range e.clusters {
+		for _, c := range clusters {
 			if _, err := e.kubectl(ctx, c, "-n", ns, "patch", "pubsubtopic", topic, "--type=merge", "-p", patch); err != nil {
 				return at, err
 			}
@@ -548,4 +550,10 @@ func (e *Env) ChangeTopic(ctx context.Context, t *testing.T, value string) (time
 		}
 	}
 	return at, nil
+}
+
+// ChangeTopic changes a label of the topic on both clusters and waits until GCP has it. It
+// returns when it made the change.
+func (e *Env) ChangeTopic(ctx context.Context, t *testing.T, value string) (time.Time, error) {
+	return e.ChangeTopicOn(ctx, t, e.clusters[:], value)
 }

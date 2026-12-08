@@ -104,7 +104,7 @@ func bringUpNamespaced(ctx context.Context, e *harness.Env, s *harness.Steps) {
 			t.Fatal(err)
 		}
 	})
-	s.Run("bringup/operator", []string{"bringup/images", "bringup/clusters-ready", "bringup/identities"}, func(t *testing.T) {
+	s.Run("bringup/config-connector", []string{"bringup/images", "bringup/clusters-ready", "bringup/identities"}, func(t *testing.T) {
 		operator, err := e.RenderOperator(ctx)
 		if err != nil {
 			t.Fatal(err)
@@ -282,10 +282,32 @@ func checkNamespaced(ctx context.Context, e *harness.Env, s *harness.Steps, star
 		if _, err := e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "scale", "statefulset", targetSS, "--replicas=0"); err != nil {
 			t.Fatalf("scaling down leader manager: %v", err)
 		}
-		res, _ := e.HA(ctx, time.Minute, "status", "--contexts="+e.Contexts())
-		if res.ExitCode != 2 && res.ExitCode == 0 {
-			t.Errorf("ha status should have exited 2 (ERROR) when single namespace manager is scaled to 0, got exit %d:\n%s", res.ExitCode, res.Stdout+res.Stderr)
+
+		// Wait for pod to actually terminate before polling status
+		err := harness.Poll(ctx, t, "manager pod to terminate", time.Minute, 2*time.Second, func() (bool, string, error) {
+			res, err := e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "get", "pods", "-l", "cnrm.cloud.google.com/scoped-namespace="+namespaces[0], "-o", "jsonpath={.items[*].metadata.name}")
+			if err != nil {
+				return false, "", err
+			}
+			names := strings.Fields(res.Stdout)
+			return len(names) == 0, fmt.Sprintf("%d pods still running", len(names)), nil
+		})
+		if err != nil {
+			t.Fatalf("waiting for manager pod termination: %v", err)
 		}
+
+		// Poll ha status until it reports exit 2 (ERROR)
+		err = harness.Poll(ctx, t, "ha status to report ERROR on manager outage", time.Minute, 5*time.Second, func() (bool, string, error) {
+			res, _ := e.HA(ctx, time.Minute, "status", "--contexts="+e.Contexts())
+			if res.ExitCode == 2 {
+				return true, "reported exit 2 (ERROR)", nil
+			}
+			return false, fmt.Sprintf("exit code %d", res.ExitCode), nil
+		})
+		if err != nil {
+			t.Fatalf("ha status did not report exit 2 on manager outage: %v", err)
+		}
+
 		if _, err := e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "scale", "statefulset", targetSS, "--replicas=1"); err != nil {
 			t.Fatalf("scaling up leader manager: %v", err)
 		}
@@ -300,10 +322,32 @@ func checkNamespaced(ctx context.Context, e *harness.Env, s *harness.Steps, star
 		if _, err := e.Kubectl(ctx, standby, "-n", harness.SystemNamespace(), "scale", "statefulset", targetSS, "--replicas=0"); err != nil {
 			t.Fatalf("scaling down standby manager: %v", err)
 		}
-		res, _ := e.HA(ctx, time.Minute, "status", "--contexts="+e.Contexts())
-		if res.ExitCode != 2 && res.ExitCode == 0 {
-			t.Errorf("ha status should have exited 2 (ERROR) when standby namespace manager is scaled to 0, got exit %d:\n%s", res.ExitCode, res.Stdout+res.Stderr)
+
+		// Wait for pod to actually terminate before polling status
+		err := harness.Poll(ctx, t, "standby manager pod to terminate", time.Minute, 2*time.Second, func() (bool, string, error) {
+			res, err := e.Kubectl(ctx, standby, "-n", harness.SystemNamespace(), "get", "pods", "-l", "cnrm.cloud.google.com/scoped-namespace="+namespaces[0], "-o", "jsonpath={.items[*].metadata.name}")
+			if err != nil {
+				return false, "", err
+			}
+			names := strings.Fields(res.Stdout)
+			return len(names) == 0, fmt.Sprintf("%d pods still running", len(names)), nil
+		})
+		if err != nil {
+			t.Fatalf("waiting for standby manager pod termination: %v", err)
 		}
+
+		// Poll ha status until it reports exit 2 (ERROR)
+		err = harness.Poll(ctx, t, "ha status to report ERROR on standby manager outage", time.Minute, 5*time.Second, func() (bool, string, error) {
+			res, _ := e.HA(ctx, time.Minute, "status", "--contexts="+e.Contexts())
+			if res.ExitCode == 2 {
+				return true, "reported exit 2 (ERROR)", nil
+			}
+			return false, fmt.Sprintf("exit code %d", res.ExitCode), nil
+		})
+		if err != nil {
+			t.Fatalf("ha status did not report exit 2 on standby manager outage: %v", err)
+		}
+
 		if _, err := e.Kubectl(ctx, standby, "-n", harness.SystemNamespace(), "scale", "statefulset", targetSS, "--replicas=1"); err != nil {
 			t.Fatalf("scaling up standby manager: %v", err)
 		}
@@ -316,10 +360,7 @@ func checkNamespaced(ctx context.Context, e *harness.Env, s *harness.Steps, star
 	s.Run("guardrail/sync-failed-refusal-and-skip-sync-check", []string{"failback/healthy"}, func(t *testing.T) {
 		standby := e.Other(e.CurrentLeader())
 		targetNS := namespaces[0]
-		// Scale down syncer and annotate KRMSyncer to advance generation on standby
-		if _, err := e.Kubectl(ctx, standby, "-n", harness.SystemNamespace(), "scale", "deployment", "syncer-controller-manager", "--replicas=0"); err != nil {
-			t.Fatalf("scaling down syncer: %v", err)
-		}
+
 		res, _ := e.Kubectl(ctx, standby, "-n", harness.SystemNamespace(), "get", "krmsyncer", "-o", "jsonpath={.items[*].metadata.name}")
 		krmSyncerToPatch := "kcc-multicluster-lease"
 		for _, name := range strings.Fields(res.Stdout) {
@@ -328,8 +369,39 @@ func checkNamespaced(ctx context.Context, e *harness.Env, s *harness.Steps, star
 				break
 			}
 		}
-		if _, err := e.Kubectl(ctx, standby, "-n", harness.SystemNamespace(), "annotate", "krmsyncer", krmSyncerToPatch, "test.ha/unsync=1", "--overwrite"); err != nil {
-			t.Fatalf("annotating krmsyncer: %v", err)
+
+		savedSpecRes, err := e.Kubectl(ctx, standby, "-n", harness.SystemNamespace(), "get", "krmsyncer", krmSyncerToPatch, "-o", "jsonpath={.spec}")
+		if err != nil {
+			t.Fatalf("getting krmsyncer spec: %v", err)
+		}
+		savedSpec := strings.TrimSpace(savedSpecRes.Stdout)
+
+		t.Cleanup(func() {
+			patchRestore := fmt.Sprintf(`{"spec":%s}`, savedSpec)
+			_, _ = e.Kubectl(ctx, standby, "-n", harness.SystemNamespace(), "patch", "krmsyncer", krmSyncerToPatch, "--type=merge", "-p", patchRestore)
+			_, _ = e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterCommand)
+		})
+
+		// Point remote cluster to unreachable nonexistent cluster to trigger SyncFailed
+		patchBroken := `{"spec":{"remote":{"gkeCluster":{"name":"unreachable-nonexistent-cluster"}}}}`
+		if _, err := e.Kubectl(ctx, standby, "-n", harness.SystemNamespace(), "patch", "krmsyncer", krmSyncerToPatch, "--type=merge", "-p", patchBroken); err != nil {
+			t.Fatalf("breaking krmsyncer spec: %v", err)
+		}
+
+		// Poll until KRMSyncer transitions to Ready=False
+		err = harness.Poll(ctx, t, "standby KRMSyncer to report Ready=False", 2*time.Minute, 5*time.Second, func() (bool, string, error) {
+			res, err := e.Kubectl(ctx, standby, "-n", harness.SystemNamespace(), "get", "krmsyncer", krmSyncerToPatch, "-o", "jsonpath={.status.conditions[?(@.type==\"Ready\")].status}")
+			if err != nil {
+				return false, "", err
+			}
+			status := strings.TrimSpace(res.Stdout)
+			if status == "False" {
+				return true, "Ready=False", nil
+			}
+			return false, "Ready=" + status, nil
+		})
+		if err != nil {
+			t.Fatalf("standby KRMSyncer did not transition to Ready=False: %v", err)
 		}
 
 		// ha failover without --skip-sync-check must refuse
@@ -348,9 +420,10 @@ func checkNamespaced(ctx context.Context, e *harness.Env, s *harness.Steps, star
 			t.Logf("ha failover --dry-run --skip-sync-check succeeded: %s", strings.TrimSpace(skipRes.Stdout))
 		}
 
-		// Restore syncer on standby
-		if _, err := e.Kubectl(ctx, standby, "-n", harness.SystemNamespace(), "scale", "deployment", "syncer-controller-manager", "--replicas=1"); err != nil {
-			t.Fatalf("scaling up syncer: %v", err)
+		// Restore syncer spec
+		patchRestore := fmt.Sprintf(`{"spec":%s}`, savedSpec)
+		if _, err := e.Kubectl(ctx, standby, "-n", harness.SystemNamespace(), "patch", "krmsyncer", krmSyncerToPatch, "--type=merge", "-p", patchRestore); err != nil {
+			t.Fatalf("restoring krmsyncer spec: %v", err)
 		}
 		if _, err := e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterCommand); err != nil {
 			t.Fatalf("waiting for healthy after restoring syncer: %v", err)
@@ -404,11 +477,28 @@ func checkNamespaced(ctx context.Context, e *harness.Env, s *harness.Steps, star
 	// Day-2 namespace add/remove with orphan KRMSyncer cleanup
 	s.Run("day2/namespace-lifecycle-and-orphan-cleanup", []string{"unplanned/takeover-and-rejoin"}, func(t *testing.T) {
 		day2NS := "ha-ns-day2"
+		day2KSA := "cnrm-controller-manager-" + day2NS
+		for _, c := range e.Clusters() {
+			// Bind Workload Identity for day-2 KSA
+			_ = e.GCloudIAM(ctx, "iam", "service-accounts", "add-iam-policy-binding", c.GSA, "--project="+c.Project,
+				"--role=roles/iam.workloadIdentityUser",
+				fmt.Sprintf("--member=serviceAccount:%s.svc.id.goog[%s/%s]", c.Project, harness.SystemNamespace(), day2KSA))
+		}
+		t.Cleanup(func() {
+			for _, c := range e.Clusters() {
+				_ = e.GCloudIAM(ctx, "iam", "service-accounts", "remove-iam-policy-binding", c.GSA, "--project="+c.Project,
+					"--role=roles/iam.workloadIdentityUser",
+					fmt.Sprintf("--member=serviceAccount:%s.svc.id.goog[%s/%s]", c.Project, harness.SystemNamespace(), day2KSA))
+			}
+		})
+
 		for _, c := range e.Clusters() {
 			nsYaml := fmt.Sprintf(`apiVersion: v1
 kind: Namespace
 metadata:
   name: %s
+  annotations:
+    cnrm.cloud.google.com/project-id: %q
 ---
 apiVersion: core.cnrm.cloud.google.com/v1beta1
 kind: ConfigConnectorContext
@@ -417,13 +507,13 @@ metadata:
   namespace: %s
 spec:
   googleServiceAccount: %q
-`, day2NS, day2NS, c.GSA)
+`, day2NS, c.Project, day2NS, c.GSA)
 			if err := e.KubectlApply(ctx, c, nsYaml); err != nil {
 				t.Fatalf("applying day2 namespace on %s: %v", c.Key, err)
 			}
 		}
 
-		// Wait for day-2 namespace manager and KRMSyncer to become ready
+		// Wait for day-2 namespace manager to become ready
 		for _, c := range e.Clusters() {
 			mgrSS := "cnrm-controller-manager-" + day2NS
 			err := harness.Poll(ctx, t, "day2 manager on "+c.Key, 5*time.Minute, 5*time.Second, func() (bool, string, error) {
@@ -438,6 +528,23 @@ spec:
 			}
 		}
 
+		// Wait for day-2 KRMSyncer to be created and ready
+		err := harness.Poll(ctx, t, "day-2 KRMSyncer to be created and ready", 3*time.Minute, 5*time.Second, func() (bool, string, error) {
+			res, err := e.Kubectl(ctx, e.Other(e.CurrentLeader()), "-n", harness.SystemNamespace(), "get", "krmsyncer", "-o", "jsonpath={.items[*].metadata.name}")
+			if err != nil {
+				return false, "", err
+			}
+			for _, name := range strings.Fields(res.Stdout) {
+				if strings.Contains(name, day2NS) {
+					return true, "syncer " + name + " exists", nil
+				}
+			}
+			return false, "waiting for syncer", nil
+		})
+		if err != nil {
+			t.Fatalf("waiting for day-2 KRMSyncer: %v", err)
+		}
+
 		// Delete day-2 namespace and CCC
 		for _, c := range e.Clusters() {
 			if _, err := e.Kubectl(ctx, c, "delete", "namespace", day2NS, "--wait=false"); err != nil {
@@ -445,7 +552,18 @@ spec:
 			}
 		}
 
-		// Check and clean up orphaned KRMSyncer if operator leaves it
+		// Wait for namespace/manager StatefulSet deletion to finish before checking/deleting orphaned KRMSyncer
+		for _, c := range e.Clusters() {
+			_ = harness.Poll(ctx, t, "day-2 namespace to be deleted on "+c.Key, 3*time.Minute, 5*time.Second, func() (bool, string, error) {
+				res, err := e.Kubectl(ctx, c, "get", "namespace", day2NS, "--ignore-not-found")
+				if err != nil {
+					return false, "", err
+				}
+				return strings.TrimSpace(res.Stdout) == "", "namespace still terminating", nil
+			})
+		}
+
+		// Check and clean up orphaned KRMSyncer
 		for _, c := range e.Clusters() {
 			res, _ := e.Kubectl(ctx, c, "-n", harness.SystemNamespace(), "get", "krmsyncer", "-o", "jsonpath={.items[*].metadata.name}")
 			for _, name := range strings.Fields(res.Stdout) {

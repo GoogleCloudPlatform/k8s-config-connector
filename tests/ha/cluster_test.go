@@ -19,7 +19,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"os/exec"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -130,9 +130,14 @@ func checkCluster(ctx context.Context, e *harness.Env, s *harness.Steps, started
 	var first *harness.Cluster
 	var lastChange time.Time
 
+	c0 := e.Clusters()[0]
+	c1 := e.Clusters()[1]
+	aliasA := "alias-" + c0.Key + "-" + e.Marker()
+	aliasB := "alias-" + c1.Key + "-" + e.Marker()
+
 	setupArgs := []string{
 		"setup",
-		"--contexts=" + e.Contexts(),
+		"--contexts=" + aliasA + "," + aliasB,
 		"--bucket=" + e.LeaseBucket(),
 		"--mcl-image=" + e.Image("multiclusterlease"),
 		"--syncer-image=" + e.Image("krmsyncer"),
@@ -150,11 +155,6 @@ func checkCluster(ctx context.Context, e *harness.Env, s *harness.Steps, started
 		}
 	})
 	s.Run("pre-setup/renamed-context", []string{"bringup/"}, func(t *testing.T) {
-		c0 := e.Clusters()[0]
-		c1 := e.Clusters()[1]
-		aliasA := "alias-" + c0.Key + "-" + e.Marker()
-		aliasB := "alias-" + c1.Key + "-" + e.Marker()
-
 		if _, err := e.Kubectl(ctx, c0, "config", "set-context", aliasA, "--cluster="+c0.Context, "--user="+c0.Context); err != nil {
 			t.Fatalf("creating context alias A: %v", err)
 		}
@@ -162,23 +162,35 @@ func checkCluster(ctx context.Context, e *harness.Env, s *harness.Steps, started
 			t.Fatalf("creating context alias B: %v", err)
 		}
 
-		// Non-GKE context rejection
-		if _, err := e.Kubectl(ctx, c0, "config", "set-context", "non-gke-ctx", "--cluster=non-gke-cluster"); err == nil {
-			res, _ := e.HA(ctx, time.Minute, "status", "--contexts=non-gke-ctx,"+aliasB)
-			if res.ExitCode == 0 {
-				t.Errorf("ha status should have rejected non-GKE context, but exited 0")
-			}
+		// Non-GKE context rejection in a temporary copy of kubeconfig
+		tmpKubeconfig := filepath.Join(t.TempDir(), "config")
+		data, err := os.ReadFile(e.Kubeconfig())
+		if err != nil {
+			t.Fatalf("reading kubeconfig: %v", err)
+		}
+		if err := os.WriteFile(tmpKubeconfig, data, 0600); err != nil {
+			t.Fatalf("writing temp kubeconfig: %v", err)
+		}
+		_, _ = e.KubectlWithKubeconfig(ctx, tmpKubeconfig, "config", "set-context", "non-gke-ctx", "--cluster=non-gke-cluster")
+		res, _ := e.HAWithKubeconfig(ctx, tmpKubeconfig, time.Minute, "status", "--contexts=non-gke-ctx,"+aliasB)
+		if res.ExitCode == 0 {
+			t.Errorf("ha status should have rejected non-GKE context, but exited 0")
 		}
 
-		// Duplicate resolved cluster rejection
-		dupRes, _ := e.HA(ctx, time.Minute, "status", "--contexts="+aliasA+","+aliasA)
+		// Duplicate resolved cluster rejection: c0.Context and aliasA resolve to the same GKE cluster
+		dupRes, _ := e.HA(ctx, time.Minute, "status", "--contexts="+c0.Context+","+aliasA)
 		if dupRes.ExitCode == 0 {
-			t.Errorf("ha status should have rejected duplicate resolved clusters, but exited 0")
+			t.Errorf("ha status should have rejected duplicate resolved clusters (%s and %s), but exited 0", c0.Context, aliasA)
 		}
 
-		// Pre-setup ha status with renamed aliases
-		statusRes, _ := e.HA(ctx, time.Minute, "status", "--contexts="+aliasA+","+aliasB)
-		t.Logf("pre-setup ha status with renamed aliases: exit %d\n%s", statusRes.ExitCode, strings.TrimSpace(statusRes.Stdout))
+		// Pre-setup ha status with renamed aliases exits 0 with NOT DETECTED
+		statusRes, err := e.HA(ctx, time.Minute, "status", "--contexts="+aliasA+","+aliasB)
+		if err != nil || statusRes.ExitCode != 0 {
+			t.Fatalf("pre-setup ha status with renamed aliases failed (exit %d): %v\n%s", statusRes.ExitCode, err, statusRes.Stdout+statusRes.Stderr)
+		}
+		if !strings.Contains(statusRes.Stdout, "NOT DETECTED") {
+			t.Errorf("pre-setup ha status with renamed aliases want NOT DETECTED, got:\n%s", statusRes.Stdout)
+		}
 	})
 	s.Run("pre-setup/yaml-only", []string{"bringup/"}, func(t *testing.T) {
 		res, err := e.HA(ctx, 2*time.Minute, "setup", "--yaml-only", "--contexts="+e.Contexts(), "--bucket="+e.LeaseBucket())
@@ -248,14 +260,27 @@ func checkCluster(ctx context.Context, e *harness.Env, s *harness.Steps, started
 		}
 		savedExperiments := strings.TrimSpace(ccRes.Stdout)
 
+		t.Cleanup(func() {
+			patchRestore := fmt.Sprintf(`{"spec":{"experiments":%s}}`, savedExperiments)
+			_, _ = e.Kubectl(ctx, standby, "patch", "configconnector", "configconnector.core.cnrm.cloud.google.com", "--type=merge", "-p", patchRestore)
+			_, _ = e.WaitHealthy(ctx, t, first, healthyAfterCommand)
+		})
+
 		patchRemove := `[{"op": "remove", "path": "/spec/experiments"}]`
 		if _, err := e.Kubectl(ctx, standby, "patch", "configconnector", "configconnector.core.cnrm.cloud.google.com", "--type=json", "-p", patchRemove); err != nil {
 			t.Fatalf("removing experiments on standby: %v", err)
 		}
 
-		statusRes, _ := e.HA(ctx, time.Minute, "status", "--contexts="+e.Contexts())
-		if statusRes.ExitCode == 0 || (!strings.Contains(statusRes.Stdout+statusRes.Stderr, "ERROR") && !strings.Contains(statusRes.Stdout+statusRes.Stderr, "Not configured")) {
-			t.Errorf("expected ha status to report ERROR or Not configured, got exit %d:\n%s", statusRes.ExitCode, statusRes.Stdout+statusRes.Stderr)
+		// Poll ha status after removing /spec/experiments rather than checking once immediately
+		err = harness.Poll(ctx, t, "ha status to report ERROR or Not configured", time.Minute, 5*time.Second, func() (bool, string, error) {
+			statusRes, _ := e.HA(ctx, time.Minute, "status", "--contexts="+e.Contexts())
+			if statusRes.ExitCode != 0 && (strings.Contains(statusRes.Stdout+statusRes.Stderr, "ERROR") || strings.Contains(statusRes.Stdout+statusRes.Stderr, "Not configured")) {
+				return true, "reported ERROR / Not configured", nil
+			}
+			return false, fmt.Sprintf("exit code %d: %s", statusRes.ExitCode, statusRes.Stdout), nil
+		})
+		if err != nil {
+			t.Fatalf("ha status did not report ERROR or Not configured: %v", err)
 		}
 
 		failoverRes, err := e.HA(ctx, time.Minute, "failover", "--dry-run", "--contexts="+e.Contexts(), "--target-cluster="+standby.Context)
@@ -369,12 +394,40 @@ func checkCluster(ctx context.Context, e *harness.Env, s *harness.Steps, started
 
 	s.Run("failover/not-syncing", []string{"failback/steady"}, func(t *testing.T) {
 		standby := e.Other(e.CurrentLeader())
-		// Induce non-syncing state on standby by scaling down syncer and advancing KRMSyncer generation
-		if _, err := e.Kubectl(ctx, standby, "-n", harness.SystemNamespace(), "scale", "deployment", "syncer-controller-manager", "--replicas=0"); err != nil {
-			t.Fatalf("scaling down syncer: %v", err)
+
+		// Keep syncer-controller-manager running, break standby KRMSyncer spec
+		savedSpecRes, err := e.Kubectl(ctx, standby, "-n", harness.SystemNamespace(), "get", "krmsyncer", "kcc-multicluster-lease", "-o", "jsonpath={.spec}")
+		if err != nil {
+			t.Fatalf("getting krmsyncer spec: %v", err)
 		}
-		if _, err := e.Kubectl(ctx, standby, "-n", harness.SystemNamespace(), "annotate", "krmsyncer", "kcc-multicluster-lease", "test.ha/unsync=1", "--overwrite"); err != nil {
-			t.Fatalf("annotating krmsyncer: %v", err)
+		savedSpec := strings.TrimSpace(savedSpecRes.Stdout)
+
+		t.Cleanup(func() {
+			patchRestore := fmt.Sprintf(`{"spec":%s}`, savedSpec)
+			_, _ = e.Kubectl(ctx, standby, "-n", harness.SystemNamespace(), "patch", "krmsyncer", "kcc-multicluster-lease", "--type=merge", "-p", patchRestore)
+			_, _ = e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterCommand)
+		})
+
+		// Point remote cluster to unreachable nonexistent cluster to trigger SyncFailed
+		patchBroken := `{"spec":{"remote":{"gkeCluster":{"name":"unreachable-nonexistent-cluster"}}}}`
+		if _, err := e.Kubectl(ctx, standby, "-n", harness.SystemNamespace(), "patch", "krmsyncer", "kcc-multicluster-lease", "--type=merge", "-p", patchBroken); err != nil {
+			t.Fatalf("breaking krmsyncer spec: %v", err)
+		}
+
+		// Poll until KRMSyncer transitions to Ready=False
+		err = harness.Poll(ctx, t, "standby KRMSyncer to report Ready=False", 2*time.Minute, 5*time.Second, func() (bool, string, error) {
+			res, err := e.Kubectl(ctx, standby, "-n", harness.SystemNamespace(), "get", "krmsyncer", "kcc-multicluster-lease", "-o", "jsonpath={.status.conditions[?(@.type==\"Ready\")].status}")
+			if err != nil {
+				return false, "", err
+			}
+			status := strings.TrimSpace(res.Stdout)
+			if status == "False" {
+				return true, "Ready=False", nil
+			}
+			return false, "Ready=" + status, nil
+		})
+		if err != nil {
+			t.Fatalf("standby KRMSyncer did not transition to Ready=False: %v", err)
 		}
 
 		// ha failover without --skip-sync-check must refuse
@@ -385,30 +438,24 @@ func checkCluster(ctx context.Context, e *harness.Env, s *harness.Steps, started
 			t.Logf("ha failover correctly refused without --skip-sync-check: %s", strings.TrimSpace(res.Stdout+res.Stderr))
 		}
 
-		// Restore syncer on standby
-		if _, err := e.Kubectl(ctx, standby, "-n", harness.SystemNamespace(), "scale", "deployment", "syncer-controller-manager", "--replicas=1"); err != nil {
-			t.Fatalf("scaling up syncer: %v", err)
+		// ha failover with --dry-run --skip-sync-check must succeed
+		dryRes, err := e.HA(ctx, time.Minute, "failover", "--dry-run", "--skip-sync-check", "--contexts="+e.Contexts(), "--target-cluster="+standby.Context)
+		if err != nil || dryRes.ExitCode != 0 {
+			t.Errorf("ha failover --dry-run --skip-sync-check should have succeeded, got error %v:\n%s", err, dryRes.Stdout+dryRes.Stderr)
+		}
+
+		// Restore syncer spec
+		patchRestore := fmt.Sprintf(`{"spec":%s}`, savedSpec)
+		if _, err := e.Kubectl(ctx, standby, "-n", harness.SystemNamespace(), "patch", "krmsyncer", "kcc-multicluster-lease", "--type=merge", "-p", patchRestore); err != nil {
+			t.Fatalf("restoring krmsyncer spec: %v", err)
 		}
 		if _, err := e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterCommand); err != nil {
 			t.Fatalf("waiting for healthy after restoring syncer: %v", err)
 		}
 	})
 	s.Run("failover/ctrl-c", []string{"failback/steady"}, func(t *testing.T) {
-		cmd := exec.Command(e.CLI(), "status", "--contexts="+e.Contexts())
-		stdout, err := cmd.StdoutPipe()
-		if err != nil {
-			t.Fatal(err)
-		}
-		cmd.Stderr = os.Stderr
-		if err := cmd.Start(); err != nil {
-			t.Fatal(err)
-		}
-		buf := make([]byte, 128)
-		_, _ = stdout.Read(buf)
-		if err := cmd.Process.Signal(os.Interrupt); err != nil {
-			t.Logf("sending SIGINT: %v", err)
-		}
-		_ = cmd.Wait()
+		standby := e.Other(e.CurrentLeader())
+		_, _ = e.InterruptHA(ctx, "failover", "--dry-run", "--contexts="+e.Contexts(), "--target-cluster="+standby.Context)
 
 		took, err := e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterCommand)
 		if err != nil {
@@ -553,14 +600,26 @@ func checkCluster(ctx context.Context, e *harness.Env, s *harness.Steps, started
 			t.Fatalf("deleting standby GKE cluster: %v", err)
 		}
 
+		// Wait for standby cluster deletion to finish before mutating surviving leader
+		err := harness.Poll(ctx, t, "standby cluster "+standby.Name+" to be deleted", 30*time.Minute, 20*time.Second, func() (bool, string, error) {
+			status, err := e.ClusterStatus(ctx, standby)
+			if err != nil {
+				return false, "", err
+			}
+			return status == "", status, nil
+		})
+		if err != nil {
+			t.Fatalf("waiting for standby cluster deletion: %v", err)
+		}
+
 		// Verify surviving leader retains the lease
 		currLeader, err := e.Leader(ctx)
 		if err != nil || currLeader.Key != leader.Key {
 			t.Fatalf("surviving leader did not retain lease: leader=%v, err=%v", currLeader, err)
 		}
 
-		// Reconcile a live mutation to GCP
-		at, err := e.ChangeTopic(ctx, t, harness.ChangeValue("after-decommission"))
+		// Reconcile a live mutation to GCP on the surviving leader only
+		at, err := e.ChangeTopicOn(ctx, t, []*harness.Cluster{leader}, harness.ChangeValue("after-decommission"))
 		if err != nil {
 			t.Fatalf("surviving leader failed to reconcile mutation: %v", err)
 		}

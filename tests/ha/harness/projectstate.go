@@ -24,6 +24,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -143,6 +144,12 @@ func (e *Env) readProjectStateFor(ctx context.Context, project string) (*project
 			return nil, fmt.Errorf("listing %s in %s: %w", l.category, project, err)
 		}
 		state.Resources[l.category] = nonEmptyLines(res.Stdout)
+	}
+	if slices.Contains(e.cfg.extraAPIs, "bigqueryconnection.googleapis.com") {
+		res, err := e.gcloud(ctx, "bigquery", "connections", "list", "--location=US", "--project="+project, "--format=value(name)")
+		if err == nil {
+			state.Resources["BigQuery connections"] = nonEmptyLines(res.Stdout)
+		}
 	}
 	for _, m := range monitoredKinds {
 		objects, err := e.listMonitoringFor(ctx, project, m.url, m.field)

@@ -153,22 +153,22 @@ metadata:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: argocd-repo-server
+  name: argocd-application-controller
   namespace: argocd
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: argocd-repo-server
+      app: argocd-application-controller
   template:
     metadata:
       labels:
-        app: argocd-repo-server
+        app: argocd-application-controller
     spec:
       containers:
-      - name: repo-server
+      - name: controller
         image: quay.io/argoproj/argocd:v2.10.4
-        command: ["/bin/sh", "-c", "sleep 3600"]
+        command: ["argocd-application-controller", "--status-processors", "5", "--operation-processors", "5"]
 ---
 apiVersion: v1
 kind: Namespace
@@ -193,16 +193,15 @@ spec:
       containers:
       - name: reconciler
         image: gcr.io/config-management-release/reconciler:v1.17.0
-        command: ["/bin/sh", "-c", "sleep 3600"]
 `
 		if err := e.KubectlApply(ctx, hub, toolingYaml); err != nil {
 			t.Fatalf("deploying gitops tooling to hub cluster: %v", err)
 		}
 		if _, err := e.Kubectl(ctx, hub, "-n", "gitops-system", "rollout", "status", "deployment/gitea", "--timeout=5m"); err != nil {
-			t.Logf("gitea rollout status on hub: %v", err)
+			t.Fatalf("gitea rollout on hub failed: %v", err)
 		}
 	})
-	s.Run("bringup/operator", []string{"bringup/images", "bringup/clusters-ready", "bringup/identities"}, func(t *testing.T) {
+	s.Run("bringup/config-connector", []string{"bringup/images", "bringup/clusters-ready", "bringup/identities"}, func(t *testing.T) {
 		operator, err := e.RenderOperator(ctx)
 		if err != nil {
 			t.Fatal(err)
@@ -230,11 +229,14 @@ git commit -m %q --allow-empty
 `, manifest, commitMsg)
 
 	if hub != nil {
-		_, _ = e.Kubectl(ctx, hub, "-n", "gitops-system", "exec", "deployment/gitea", "--", "sh", "-c", script)
+		if _, err := e.Kubectl(ctx, hub, "-n", "gitops-system", "exec", "deployment/gitea", "--", "sh", "-c", script); err != nil {
+			return fmt.Errorf("recording git commit in gitea: %w", err)
+		}
 	}
 
 	// Reconcile/apply the committed manifests to both clusters per GitOps sync
 	if manifest != "" {
+		e.AddResourceManifest(manifest)
 		for _, c := range e.Clusters() {
 			if err := e.KubectlApply(ctx, c, manifest); err != nil {
 				return err
@@ -307,6 +309,12 @@ func checkGitOps(ctx context.Context, e *harness.Env, s *harness.Steps, started 
 
 	// Direct-applied StorageNotification, BigQueryConnectionConnection, and MonitoringGroup sync
 	s.Run("resources/direct-applied-sync", []string{"setup/healthy"}, func(t *testing.T) {
+		proj := e.Project()
+		projNum := e.ProjectNumber(proj)
+		gcsServiceAgent := fmt.Sprintf("serviceAccount:service-%s@gs-project-accounts.iam.gserviceaccount.com", projNum)
+		_ = e.GCloudIAM(ctx, "projects", "add-iam-policy-binding", proj,
+			"--member="+gcsServiceAgent, "--role=roles/pubsub.publisher", "--condition=None")
+
 		manifest := fmt.Sprintf(`apiVersion: storage.cnrm.cloud.google.com/v1beta1
 kind: StorageBucket
 metadata:
@@ -356,6 +364,7 @@ spec:
   filter: resource.metadata.name=has_substring("%s-nothing")
 `, e.Marker(), namespaces[0], e.Marker(), namespaces[0], e.Marker(), namespaces[0], e.Marker(), e.Marker(), e.Marker(), namespaces[0], e.Marker(), namespaces[0], e.Marker(), e.Marker())
 
+		e.AddResourceManifest(manifest)
 		for _, c := range e.Clusters() {
 			if err := e.KubectlApply(ctx, c, manifest); err != nil {
 				t.Fatalf("applying direct resources: %v", err)
@@ -462,29 +471,45 @@ spec:
 		_, _ = e.WaitHealthy(ctx, t, target, healthyAfterCommand)
 	})
 
-	// Unplanned failover + rejoin
+	// Unplanned failover + rejoin: wait for automatic lease takeover
 	s.Run("unplanned/takeover-and-rejoin", []string{"failback/run"}, func(t *testing.T) {
 		leader := e.CurrentLeader()
 		standby := e.Other(leader)
 
 		for _, ns := range namespaces {
 			ss := "cnrm-controller-manager-" + ns
-			_, _ = e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "scale", "statefulset", ss, "--replicas=0")
+			if _, err := e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "scale", "statefulset", ss, "--replicas=0"); err != nil {
+				t.Fatalf("scaling down manager %s: %v", ss, err)
+			}
 		}
 
 		begin := time.Now()
-		res, err := e.HA(ctx, 20*time.Minute, "failover", "--skip-sync-check", "--contexts="+e.Contexts(), "--target-cluster="+standby.Context)
-		if err == nil {
-			e.HandedOver(time.Now())
-			e.Leads(standby, begin)
-			t.Logf("unplanned failover succeeded: %s", strings.TrimSpace(res.Stdout))
+		err := harness.Poll(ctx, t, "standby "+standby.Key+" to automatically take over leadership", 4*time.Minute, 5*time.Second, func() (bool, string, error) {
+			currLeader, err := e.Leader(ctx)
+			if err != nil {
+				return false, "election in progress", nil
+			}
+			if currLeader.Key == standby.Key {
+				return true, standby.Key + " holds the lease", nil
+			}
+			return false, "current leader is " + currLeader.Key, nil
+		})
+		if err != nil {
+			t.Fatalf("standby did not automatically take over leadership: %v", err)
 		}
+		e.HandedOver(time.Now())
+		e.Leads(standby, begin)
+		t.Logf("standby cluster %s automatically took over leadership", standby.Key)
 
 		for _, ns := range namespaces {
 			ss := "cnrm-controller-manager-" + ns
-			_, _ = e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "scale", "statefulset", ss, "--replicas=1")
+			if _, err := e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "scale", "statefulset", ss, "--replicas=1"); err != nil {
+				t.Fatalf("scaling up manager %s: %v", ss, err)
+			}
 		}
-		_, _ = e.WaitHealthy(ctx, t, standby, healthyAfterCommand)
+		if _, err := e.WaitHealthy(ctx, t, standby, healthyAfterCommand); err != nil {
+			t.Fatalf("not healthy after leader rejoined: %v", err)
+		}
 	})
 
 	// Delete/re-add with standby finalizer mitigation
@@ -516,28 +541,62 @@ spec:
 			_, _ = e.Kubectl(ctx, c, "-n", targetNS, "delete", "storagebucket", tempBktName, "--wait=false")
 		}
 
-		// Wait for deletion on leader; strip stuck standby finalizer if terminating
-		standby := e.Other(e.CurrentLeader())
-		_ = harness.Poll(ctx, t, "deletion of finalizer test bucket on standby", 30*time.Second, 5*time.Second, func() (bool, string, error) {
+		leader := e.CurrentLeader()
+		standby := e.Other(leader)
+
+		// Wait until object is completely gone on leader
+		err := harness.Poll(ctx, t, "leader to delete bucket in GCP and Kubernetes", 5*time.Minute, 10*time.Second, func() (bool, string, error) {
+			res, err := e.Kubectl(ctx, leader, "-n", targetNS, "get", "storagebucket", tempBktName, "--ignore-not-found")
+			if err != nil {
+				return false, "", err
+			}
+			if strings.TrimSpace(res.Stdout) == "" {
+				return true, "gone on leader", nil
+			}
+			return false, "still present on leader", nil
+		})
+		if err != nil {
+			t.Fatalf("waiting for bucket deletion on leader: %v", err)
+		}
+
+		// Wait for deletionTimestamp to be set on standby before stripping finalizer
+		_ = harness.Poll(ctx, t, "deletionTimestamp to be set on standby", 2*time.Minute, 5*time.Second, func() (bool, string, error) {
 			res, err := e.Kubectl(ctx, standby, "-n", targetNS, "get", "storagebucket", tempBktName, "-o", "jsonpath={.metadata.deletionTimestamp}")
 			if err != nil {
-				return true, "already gone", nil
+				return true, "already gone on standby", nil
 			}
-			if strings.TrimSpace(res.Stdout) != "" {
-				// Object is marked for deletion; strip finalizers on standby to unblock cleanup
-				_, _ = e.Kubectl(ctx, standby, "-n", targetNS, "patch", "storagebucket", tempBktName, "--type=merge", "-p", `{"metadata":{"finalizers":[]}}`)
+			ts := strings.TrimSpace(res.Stdout)
+			if ts != "" {
+				return true, "deletionTimestamp=" + ts, nil
 			}
-			return true, "stripped standby finalizers", nil
+			return false, "waiting for deletionTimestamp", nil
 		})
+
+		// Strip stuck standby finalizer
+		_, _ = e.Kubectl(ctx, standby, "-n", targetNS, "patch", "storagebucket", tempBktName, "--type=merge", "-p", `{"metadata":{"finalizers":[]}}`)
+
+		// Confirm object is gone on both clusters
+		err = harness.Poll(ctx, t, "bucket to be gone on both clusters", 2*time.Minute, 5*time.Second, func() (bool, string, error) {
+			resStandby, err := e.Kubectl(ctx, standby, "-n", targetNS, "get", "storagebucket", tempBktName, "--ignore-not-found")
+			if err != nil {
+				return false, "", err
+			}
+			if strings.TrimSpace(resStandby.Stdout) == "" {
+				return true, "gone on both clusters", nil
+			}
+			return false, "still terminating on standby", nil
+		})
+		if err != nil {
+			t.Fatalf("waiting for bucket deletion on standby: %v", err)
+		}
 
 		// Re-add via Git commit
 		if err := pushGitOpsManifests(ctx, e, "feat: re-add bucket after finalizer mitigation", tempBkt); err != nil {
 			t.Fatalf("re-adding finalizer test bucket: %v", err)
 		}
 
-		// Assert recreated resource reaches Ready=True
-		leader := e.CurrentLeader()
-		err := harness.Poll(ctx, t, "recreated bucket to become Ready=True", 5*time.Minute, 10*time.Second, func() (bool, string, error) {
+		// Assert recreated resource reaches Ready=True on leader and standby
+		err = harness.Poll(ctx, t, "recreated bucket to become Ready=True", 5*time.Minute, 10*time.Second, func() (bool, string, error) {
 			res, err := e.Kubectl(ctx, leader, "-n", targetNS, "get", "storagebucket", tempBktName, "-o", "jsonpath={.status.conditions[?(@.type==\"Ready\")].status}")
 			if err != nil {
 				return false, "waiting for object", nil

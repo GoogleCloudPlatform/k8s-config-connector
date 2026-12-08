@@ -149,6 +149,20 @@ func (e *Env) deleteResourcesDirectly(ctx context.Context) error {
 			}
 		}
 
+		res, err = e.gcloud(ctx, "bigquery", "connections", "list", project, "--location=US", "--format=value(name)")
+		if err == nil {
+			for _, line := range nonEmptyLines(res.Stdout) {
+				if strings.Contains(line, e.marker()) {
+					connID := line
+					if idx := strings.LastIndex(line, "/connections/"); idx != -1 {
+						connID = line[idx+len("/connections/"):]
+					}
+					_, delErr := e.gcloud(ctx, "bigquery", "connections", "delete", connID, project, "--location=US", "--quiet")
+					errs = append(errs, delErr)
+				}
+			}
+		}
+
 		for _, m := range monitoredKinds {
 			listed, err := e.listMonitoringFor(ctx, proj, m.url, m.field)
 			errs = append(errs, err)

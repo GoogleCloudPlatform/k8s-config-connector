@@ -18,10 +18,12 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"sync"
@@ -100,6 +102,8 @@ type Env struct {
 	timeline []leadership
 	// firstChange is the value that the topic's change label gets when the test objects are applied.
 	firstChange string
+	// customManifest overrides ResourceManifest when set by a test suite.
+	customManifest string
 
 	tokenMu     sync.Mutex
 	token       string
@@ -234,12 +238,97 @@ func (e *Env) Image(name string) string {
 func (e *Env) Contexts() string { return e.clusters[0].Context + "," + e.clusters[1].Context }
 func (e *Env) labels() string   { return "purpose=" + purposeLabel + ",run=" + e.cfg.runID }
 
+// RunID returns the run ID.
+func (e *Env) RunID() string { return e.cfg.runID }
+
+// Kubeconfig returns the path to the run's private kubeconfig file.
+func (e *Env) Kubeconfig() string { return filepath.Join(e.workDir, "kube", "config") }
+
+// Project returns the primary project.
+func (e *Env) Project() string { return e.cfg.project }
+
+// ProjectNumber returns the project number for proj (or the default project if proj is not specified).
+func (e *Env) ProjectNumber(proj ...string) string {
+	p := e.cfg.project
+	if len(proj) > 0 && proj[0] != "" {
+		p = proj[0]
+	}
+	return e.projectNumbers[p]
+}
+
+// ClusterStatus returns GKE's status of a cluster, or "" when the cluster does not exist.
+func (e *Env) ClusterStatus(ctx context.Context, c *Cluster) (string, error) {
+	return e.clusterStatus(ctx, c)
+}
+
+// SetResourceManifest sets a custom manifest for the suite, overriding ResourceManifest().
+func (e *Env) SetResourceManifest(manifest string) {
+	e.customManifest = manifest
+}
+
+// AddResourceManifest appends manifests to the suite's custom resource manifest.
+func (e *Env) AddResourceManifest(manifest string) {
+	if e.customManifest == "" {
+		e.customManifest = manifest
+	} else {
+		e.customManifest += "\n---\n" + manifest
+	}
+}
+
 // CLI returns the path to the config-connector CLI under test.
 func (e *Env) CLI() string { return e.cfg.cli }
 
 // GCloud runs a gcloud command.
 func (e *Env) GCloud(ctx context.Context, args ...string) (Result, error) {
 	return e.gcloud(ctx, args...)
+}
+
+// GCloudIAM runs an IAM gcloud command with retry on concurrent policy conflicts.
+func (e *Env) GCloudIAM(ctx context.Context, args ...string) error {
+	return e.gcloudIAM(ctx, args...)
+}
+
+// InterruptHA starts a config-connector ha command with the environment of the run,
+// waits until output starts, sends SIGINT, and waits for it to exit.
+func (e *Env) InterruptHA(ctx context.Context, args ...string) (Result, error) {
+	fullArgs := append([]string{"ha"}, args...)
+	cmd := exec.CommandContext(ctx, e.cfg.cli, fullArgs...)
+	cmd.Env = append(os.Environ(), e.commandEnv()...)
+	var stdout, stderr bytes.Buffer
+	r, w := io.Pipe()
+	cmd.Stdout = io.MultiWriter(&stdout, w)
+	cmd.Stderr = &stderr
+
+	start := time.Now()
+	if err := cmd.Start(); err != nil {
+		return Result{}, err
+	}
+
+	// Read until first output arrives
+	buf := make([]byte, 128)
+	_, _ = r.Read(buf)
+
+	if cmd.Process != nil {
+		_ = cmd.Process.Signal(os.Interrupt)
+	}
+	waitErr := cmd.Wait()
+	duration := time.Since(start)
+
+	exitCode := 0
+	if waitErr != nil {
+		var exitErr *exec.ExitError
+		if errors.As(waitErr, &exitErr) {
+			exitCode = exitErr.ExitCode()
+		} else {
+			exitCode = 1
+		}
+	}
+	return Result{
+		Stdout:   stdout.String(),
+		Stderr:   stderr.String(),
+		ExitCode: exitCode,
+		Duration: duration,
+	}, waitErr
 }
 
 // Other returns the cluster that c is not.
@@ -323,6 +412,18 @@ func (e *Env) kubectlJSON(ctx context.Context, c *Cluster, out any, args ...stri
 // IAM policies (`ha setup` passes on what gcloud prints); the shell removes them from the log.
 func (e *Env) HA(ctx context.Context, timeout time.Duration, args ...string) (Result, error) {
 	return e.sh.run(ctx, command{name: e.cfg.cli, args: append([]string{"ha"}, args...), timeout: timeout})
+}
+
+// HAWithKubeconfig runs a `config-connector ha` subcommand using a specific kubeconfig file.
+func (e *Env) HAWithKubeconfig(ctx context.Context, kubeconfigFile string, timeout time.Duration, args ...string) (Result, error) {
+	env := []string{"KUBECONFIG=" + kubeconfigFile}
+	return e.sh.run(ctx, command{name: e.cfg.cli, args: append([]string{"ha"}, args...), timeout: timeout, env: env})
+}
+
+// KubectlWithKubeconfig runs kubectl with a specific kubeconfig file.
+func (e *Env) KubectlWithKubeconfig(ctx context.Context, kubeconfigFile string, args ...string) (Result, error) {
+	env := []string{"KUBECONFIG=" + kubeconfigFile}
+	return e.sh.run(ctx, command{name: "kubectl", args: args, env: env})
 }
 
 // BothClusters runs fn for the two clusters at the same time and returns the first error.

@@ -99,7 +99,7 @@ func bringUpPrivateIPXVPC(ctx context.Context, e *harness.Env, s *harness.Steps)
 			t.Fatal(err)
 		}
 	})
-	s.Run("bringup/operator", []string{"bringup/images", "bringup/clusters-ready", "bringup/identities"}, func(t *testing.T) {
+	s.Run("bringup/config-connector", []string{"bringup/images", "bringup/clusters-ready", "bringup/identities"}, func(t *testing.T) {
 		operator, err := e.RenderOperator(ctx)
 		if err != nil {
 			t.Fatal(err)
@@ -166,8 +166,9 @@ func checkPrivateIPXVPC(ctx context.Context, e *harness.Env, s *harness.Steps, s
 
 	// Generated-ID sync: resources with service-generated IDs across both namespaces
 	s.Run("resources/generated-id-sync", []string{"setup/healthy"}, func(t *testing.T) {
+		var allManifests []string
 		for _, ns := range namespaces {
-			manifest := fmt.Sprintf(`apiVersion: pubsub.cnrm.cloud.google.com/v1beta1
+			m := fmt.Sprintf(`apiVersion: pubsub.cnrm.cloud.google.com/v1beta1
 kind: PubSubTopic
 metadata:
   name: %s-%s-topic
@@ -197,11 +198,14 @@ spec:
   displayName: "temporary: %s group"
   filter: resource.metadata.name=has_substring("%s-nothing")
 `, e.Marker(), ns, ns, e.Marker(), ns, ns, e.Marker(), ns, e.Marker(), e.Marker(), ns, ns, e.Marker(), e.Marker())
+			allManifests = append(allManifests, m)
+		}
+		manifest := strings.Join(allManifests, "\n---\n")
+		e.SetResourceManifest(manifest)
 
-			for _, c := range e.Clusters() {
-				if err := e.KubectlApply(ctx, c, manifest); err != nil {
-					t.Fatalf("applying generated-id resources: %v", err)
-				}
+		for _, c := range e.Clusters() {
+			if err := e.KubectlApply(ctx, c, manifest); err != nil {
+				t.Fatalf("applying generated-id resources: %v", err)
 			}
 		}
 		expectSynced(ctx, t, e, first)
@@ -253,40 +257,64 @@ spec:
 		})
 	}
 
-	// Unplanned takeover + rejoin
+	// Unplanned takeover + rejoin: wait for automatic lease takeover
 	s.Run("unplanned/takeover-and-rejoin", []string{"failback/steady"}, func(t *testing.T) {
 		leader := e.CurrentLeader()
 		standby := e.Other(leader)
 
 		for _, ns := range namespaces {
 			ss := "cnrm-controller-manager-" + ns
-			_, _ = e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "scale", "statefulset", ss, "--replicas=0")
+			if _, err := e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "scale", "statefulset", ss, "--replicas=0"); err != nil {
+				t.Fatalf("scaling down manager %s: %v", ss, err)
+			}
 		}
 
 		begin := time.Now()
-		res, err := e.HA(ctx, 20*time.Minute, "failover", "--skip-sync-check", "--contexts="+e.Contexts(), "--target-cluster="+standby.Context)
-		if err == nil {
-			e.HandedOver(time.Now())
-			e.Leads(standby, begin)
-			t.Logf("unplanned failover succeeded: %s", strings.TrimSpace(res.Stdout))
+		err := harness.Poll(ctx, t, "standby "+standby.Key+" to automatically take over leadership", 4*time.Minute, 5*time.Second, func() (bool, string, error) {
+			currLeader, err := e.Leader(ctx)
+			if err != nil {
+				return false, "election in progress", nil
+			}
+			if currLeader.Key == standby.Key {
+				return true, standby.Key + " holds the lease", nil
+			}
+			return false, "current leader is " + currLeader.Key, nil
+		})
+		if err != nil {
+			t.Fatalf("standby did not automatically take over leadership: %v", err)
 		}
+		e.HandedOver(time.Now())
+		e.Leads(standby, begin)
+		t.Logf("standby cluster %s automatically took over leadership", standby.Key)
 
 		for _, ns := range namespaces {
 			ss := "cnrm-controller-manager-" + ns
-			_, _ = e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "scale", "statefulset", ss, "--replicas=1")
+			if _, err := e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "scale", "statefulset", ss, "--replicas=1"); err != nil {
+				t.Fatalf("scaling up manager %s: %v", ss, err)
+			}
 		}
-		_, _ = e.WaitHealthy(ctx, t, standby, healthyAfterCommand)
+		if _, err := e.WaitHealthy(ctx, t, standby, healthyAfterCommand); err != nil {
+			t.Fatalf("not healthy after leader rejoined: %v", err)
+		}
 	})
 
 	// Single-tunnel ECMP failover
 	s.Run("network/single-tunnel-ecmp-failover", []string{"unplanned/takeover-and-rejoin"}, func(t *testing.T) {
-		rA := fmt.Sprintf("kcc-ha-%s-router-a", e.Marker())
+		rA := fmt.Sprintf("%s-router-a", e.Marker())
 		regionA := e.Clusters()[0].Region
-		peerA0 := fmt.Sprintf("kcc-ha-%s-peer-a0", e.Marker())
-		ifA0 := fmt.Sprintf("kcc-ha-%s-if-a0", e.Marker())
+		peerA0 := fmt.Sprintf("%s-peer-a0", e.Marker())
+		ifA0 := fmt.Sprintf("%s-if-a0", e.Marker())
+		proj := e.Clusters()[0].Project
+
+		t.Cleanup(func() {
+			_, _ = e.GCloud(ctx, "compute", "routers", "add-bgp-peer", rA, "--project="+proj,
+				"--region="+regionA, "--interface-name="+ifA0, "--peer-name="+peerA0,
+				"--peer-ip-address=169.254.0.2", "--peer-asn=65002", "--advertisement-mode=DEFAULT")
+			_, _ = e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterCommand)
+		})
 
 		// Remove one BGP peer on router A to disable one tunnel
-		if _, err := e.GCloud(ctx, "compute", "routers", "remove-bgp-peer", rA, "--peer-name="+peerA0, "--region="+regionA, "--quiet"); err != nil {
+		if _, err := e.GCloud(ctx, "compute", "routers", "remove-bgp-peer", rA, "--project="+proj, "--peer-name="+peerA0, "--region="+regionA, "--quiet"); err != nil {
 			t.Fatalf("disabling BGP peer for single-tunnel ECMP check: %v", err)
 		}
 
@@ -304,7 +332,7 @@ spec:
 		expectSynced(ctx, t, e, e.CurrentLeader())
 
 		// Restore BGP peer
-		if _, err := e.GCloud(ctx, "compute", "routers", "add-bgp-peer", rA, "--project="+e.Clusters()[0].Project,
+		if _, err := e.GCloud(ctx, "compute", "routers", "add-bgp-peer", rA, "--project="+proj,
 			"--region="+regionA, "--interface-name="+ifA0, "--peer-name="+peerA0,
 			"--peer-ip-address=169.254.0.2", "--peer-asn=65002", "--advertisement-mode=DEFAULT"); err != nil {
 			t.Fatalf("restoring BGP peer: %v", err)
@@ -316,9 +344,15 @@ spec:
 
 	// Regional BGP dynamic routing mode
 	s.Run("network/regional-bgp-dynamic-routing", []string{"network/single-tunnel-ecmp-failover"}, func(t *testing.T) {
-		netA := fmt.Sprintf("kcc-ha-%s-net-a", e.Marker())
-		netB := fmt.Sprintf("kcc-ha-%s-net-b", e.Marker())
+		netA := fmt.Sprintf("%s-net-a", e.Marker())
+		netB := fmt.Sprintf("%s-net-b", e.Marker())
 		proj := e.Clusters()[0].Project
+
+		t.Cleanup(func() {
+			_, _ = e.GCloud(ctx, "compute", "networks", "update", netA, "--project="+proj, "--bgp-routing-mode=GLOBAL")
+			_, _ = e.GCloud(ctx, "compute", "networks", "update", netB, "--project="+proj, "--bgp-routing-mode=GLOBAL")
+			_, _ = e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterCommand)
+		})
 
 		// Switch VPC dynamic routing mode to REGIONAL
 		if _, err := e.GCloud(ctx, "compute", "networks", "update", netA, "--project="+proj, "--bgp-routing-mode=REGIONAL"); err != nil {
@@ -350,24 +384,48 @@ spec:
 		leader := e.CurrentLeader()
 		standby := e.Other(leader)
 		proj := e.Clusters()[0].Project
-		netA := fmt.Sprintf("kcc-ha-%s-net-a", e.Marker())
-		denyFW := fmt.Sprintf("kcc-ha-%s-deny-vpn-outage", e.Marker())
+		regionA := e.Clusters()[0].Region
+		rA := fmt.Sprintf("%s-router-a", e.Marker())
+		peerA0 := fmt.Sprintf("%s-peer-a0", e.Marker())
+		peerA1 := fmt.Sprintf("%s-peer-a1", e.Marker())
+		ifA0 := fmt.Sprintf("%s-if-a0", e.Marker())
+		ifA1 := fmt.Sprintf("%s-if-a1", e.Marker())
 
-		// Block all communication between the two VPCs by denying egress to 10.0.0.0/8 and 172.16.0.0/12
-		if _, err := e.GCloud(ctx, "compute", "firewall-rules", "create", denyFW,
-			"--project="+proj, "--network="+netA, "--direction=EGRESS", "--action=DENY",
-			"--rules=all", "--destination-ranges=10.0.0.0/8,172.16.0.0/12", "--priority=100"); err != nil {
-			t.Fatalf("creating egress deny firewall rule to simulate VPN outage: %v", err)
+		t.Cleanup(func() {
+			_, _ = e.GCloud(ctx, "compute", "routers", "add-bgp-peer", rA, "--project="+proj,
+				"--region="+regionA, "--interface-name="+ifA0, "--peer-name="+peerA0,
+				"--peer-ip-address=169.254.0.2", "--peer-asn=65002", "--advertisement-mode=DEFAULT")
+			_, _ = e.GCloud(ctx, "compute", "routers", "add-bgp-peer", rA, "--project="+proj,
+				"--region="+regionA, "--interface-name="+ifA1, "--peer-name="+peerA1,
+				"--peer-ip-address=169.254.1.2", "--peer-asn=65002", "--advertisement-mode=DEFAULT")
+			_, _ = e.WaitHealthy(ctx, t, leader, healthyAfterCommand)
+		})
+
+		// Disable all BGP sessions by removing both BGP peers on router A
+		if _, err := e.GCloud(ctx, "compute", "routers", "remove-bgp-peer", rA, "--project="+proj, "--region="+regionA, "--peer-name="+peerA0, "--quiet"); err != nil {
+			t.Fatalf("removing peer A0: %v", err)
+		}
+		if _, err := e.GCloud(ctx, "compute", "routers", "remove-bgp-peer", rA, "--project="+proj, "--region="+regionA, "--peer-name="+peerA1, "--quiet"); err != nil {
+			t.Fatalf("removing peer A1: %v", err)
 		}
 
-		// Wait for standby to lose sync with leader
-		_ = harness.Poll(ctx, t, "standby sync to fail under total VPN outage", 2*time.Minute, 10*time.Second, func() (bool, string, error) {
-			missing, err := e.NotSynced(ctx, leader)
-			if err != nil || len(missing) > 0 {
-				return true, fmt.Sprintf("%d not synced", len(missing)), nil
+		// Wait for standby KRMSyncer to report Ready=False
+		err := harness.Poll(ctx, t, "standby KRMSyncer to report Ready=False under total VPN outage", 3*time.Minute, 10*time.Second, func() (bool, string, error) {
+			res, err := e.Kubectl(ctx, standby, "-n", harness.SystemNamespace(), "get", "krmsyncer", "-o", "jsonpath={.items[*].status.conditions[?(@.type==\"Ready\")].status}")
+			if err != nil {
+				return false, "", err
 			}
-			return false, "still synced", nil
+			statuses := strings.Fields(res.Stdout)
+			for _, st := range statuses {
+				if st == "False" {
+					return true, "KRMSyncer Ready=False", nil
+				}
+			}
+			return false, "waiting for Ready=False", nil
 		})
+		if err != nil {
+			t.Fatalf("standby KRMSyncer did not report Ready=False: %v", err)
+		}
 
 		// Verify leader retains the lease
 		currLeader, err := e.Leader(ctx)
@@ -383,9 +441,16 @@ spec:
 			t.Logf("ha failover correctly refused during outage: %s", strings.TrimSpace(failoverRes.Stdout+failoverRes.Stderr))
 		}
 
-		// Restore VPN connectivity by deleting deny firewall rule
-		if _, err := e.GCloud(ctx, "compute", "firewall-rules", "delete", denyFW, "--project="+proj, "--quiet"); err != nil {
-			t.Fatalf("deleting egress deny firewall rule: %v", err)
+		// Restore BGP peers
+		if _, err := e.GCloud(ctx, "compute", "routers", "add-bgp-peer", rA, "--project="+proj,
+			"--region="+regionA, "--interface-name="+ifA0, "--peer-name="+peerA0,
+			"--peer-ip-address=169.254.0.2", "--peer-asn=65002", "--advertisement-mode=DEFAULT"); err != nil {
+			t.Fatalf("restoring peer A0: %v", err)
+		}
+		if _, err := e.GCloud(ctx, "compute", "routers", "add-bgp-peer", rA, "--project="+proj,
+			"--region="+regionA, "--interface-name="+ifA1, "--peer-name="+peerA1,
+			"--peer-ip-address=169.254.1.2", "--peer-asn=65002", "--advertisement-mode=DEFAULT"); err != nil {
+			t.Fatalf("restoring peer A1: %v", err)
 		}
 
 		// Wait for automatic recovery to HEALTHY
