@@ -16,6 +16,8 @@ package mocks
 
 import (
 	"fmt"
+	"strings"
+	"sync"
 	"testing"
 
 	v1 "k8s.io/api/core/v1"
@@ -33,6 +35,7 @@ type eventParams struct {
 }
 
 type MockEventRecorder struct {
+	mu     sync.Mutex
 	t      *testing.T
 	scheme *runtime.Scheme
 	events []*eventParams
@@ -63,6 +66,8 @@ func (r *MockEventRecorder) addEvent(object runtime.Object, eventtype, reason, m
 	if err != nil {
 		r.t.Fatalf("could not get ObjectReference to Object %v: %v", object, err)
 	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
 	r.events = append(r.events, &eventParams{
 		object:    ref,
 		eventtype: eventtype,
@@ -72,6 +77,8 @@ func (r *MockEventRecorder) addEvent(object runtime.Object, eventtype, reason, m
 }
 
 func (r *MockEventRecorder) AssertEventRecorded(kind string, nn types.NamespacedName, eventtype, reason, message string) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
 	for _, e := range r.events {
 		if e.object.Kind == kind &&
 			e.object.Namespace == nn.Namespace &&
@@ -83,4 +90,74 @@ func (r *MockEventRecorder) AssertEventRecorded(kind string, nn types.Namespaced
 		}
 	}
 	r.t.Errorf("event with type '%v', reason '%v', and message '%v' not recorded for object with kind %v and name %v", eventtype, reason, message, kind, nn)
+}
+
+func (r *MockEventRecorder) AssertEventRecordedContaining(kind string, nn types.NamespacedName, eventtype, reason string, substrings ...string) {
+	r.t.Helper()
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	for _, e := range r.events {
+		if e.object.Kind != kind ||
+			e.object.Namespace != nn.Namespace ||
+			e.object.Name != nn.Name ||
+			e.eventtype != eventtype ||
+			e.reason != reason {
+			continue
+		}
+		matchedAll := true
+		for _, sub := range substrings {
+			if !strings.Contains(e.message, sub) {
+				matchedAll = false
+				break
+			}
+		}
+		if matchedAll {
+			return
+		}
+	}
+	r.t.Errorf("event with type %q, reason %q, and message containing %q not recorded for object with kind %v and name %v; recorded events: %v", eventtype, reason, substrings, kind, nn, r.formatEventsLocked())
+}
+
+func (r *MockEventRecorder) AssertNoEventWithReason(kind string, nn types.NamespacedName, reason string) {
+	r.t.Helper()
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	for _, e := range r.events {
+		if e.object.Kind == kind &&
+			e.object.Namespace == nn.Namespace &&
+			e.object.Name == nn.Name &&
+			e.reason == reason {
+			r.t.Errorf("unexpected event with reason %q recorded for object with kind %v and name %v: type=%q message=%q", reason, kind, nn, e.eventtype, e.message)
+			return
+		}
+	}
+}
+
+func (r *MockEventRecorder) EventCountWithReason(kind string, nn types.NamespacedName, reason string) int {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	count := 0
+	for _, e := range r.events {
+		if e.object.Kind == kind &&
+			e.object.Namespace == nn.Namespace &&
+			e.object.Name == nn.Name &&
+			e.reason == reason {
+			count++
+		}
+	}
+	return count
+}
+
+func (r *MockEventRecorder) Reset() {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.events = nil
+}
+
+func (r *MockEventRecorder) formatEventsLocked() []string {
+	out := make([]string, 0, len(r.events))
+	for _, e := range r.events {
+		out = append(out, fmt.Sprintf("[%s/%s %s %s: %s]", e.object.Kind, e.object.Name, e.eventtype, e.reason, e.message))
+	}
+	return out
 }

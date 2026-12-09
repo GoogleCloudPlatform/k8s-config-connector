@@ -19,6 +19,7 @@ import (
 	goerrors "errors"
 	"fmt"
 	"strings"
+	"sync"
 	"time"
 
 	customizev1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/operator/pkg/apis/core/customize/v1beta1"
@@ -43,6 +44,7 @@ import (
 	"k8s.io/apimachinery/pkg/types"
 	"k8s.io/apimachinery/pkg/util/wait"
 	"k8s.io/client-go/dynamic"
+	"k8s.io/client-go/metadata"
 	"k8s.io/client-go/tools/record"
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/builder"
@@ -75,14 +77,21 @@ type ReconcilerOptions struct {
 type Reconciler struct {
 	reconciler                *declarative.Reconciler
 	client                    client.Client
+	metadataClient            metadata.Interface
 	recorder                  record.EventRecorder
 	labelMaker                declarative.LabelMaker
 	log                       logr.Logger
 	customizationWatcher      *controllers.CustomizationWatcher
 	managerNamespaceIsolation string
+	excludedCRDsMu            sync.Mutex
+	excludedCRDs              []crdPruningCandidate
 }
 
 func Add(mgr ctrl.Manager, opt *ReconcilerOptions) (*Reconciler, error) {
+	return addWithOptions(mgr, opt, controller.Options{MaxConcurrentReconciles: 1})
+}
+
+func addWithOptions(mgr ctrl.Manager, opt *ReconcilerOptions, ctrlOpts controller.Options) (*Reconciler, error) {
 	r, err := newReconciler(mgr, opt)
 	if err != nil {
 		return r, err
@@ -93,8 +102,13 @@ func Add(mgr ctrl.Manager, opt *ReconcilerOptions) (*Reconciler, error) {
 	_, err = builder.
 		ControllerManagedBy(mgr).
 		Named(controllerName).
-		WithOptions(controller.Options{MaxConcurrentReconciles: 1}).
+		WithOptions(ctrlOpts).
 		WatchesRawSource(source.TypedChannel(r.customizationWatcher.Events(), &handler.EnqueueRequestForObject{})).
+		Watches(
+			&corev1beta1.ConfigConnectorContext{},
+			handler.EnqueueRequestsFromMapFunc(r.enqueueConfigConnector),
+			builder.WithPredicates(configConnectorContextResourceSettingsChangedPredicate()),
+		).
 		For(obj, builder.OnlyMetadata).
 		Build(r)
 	if err != nil {
@@ -112,9 +126,15 @@ func newReconciler(mgr ctrl.Manager, opt *ReconcilerOptions) (*Reconciler, error
 		preflight.NewUpgradeChecker(mgr.GetClient(), repo),
 	})
 
+	metadataClient, err := metadata.NewForConfig(mgr.GetConfig())
+	if err != nil {
+		return nil, fmt.Errorf("error creating metadata client: %w", err)
+	}
+
 	r := &Reconciler{
 		reconciler:                &declarative.Reconciler{},
 		client:                    mgr.GetClient(),
+		metadataClient:            metadataClient,
 		recorder:                  mgr.GetEventRecorderFor(controllerName),
 		labelMaker:                declarative.SourceLabel(mgr.GetScheme()),
 		log:                       ctrl.Log.WithName(controllerName),
@@ -136,8 +156,10 @@ func newReconciler(mgr ctrl.Manager, opt *ReconcilerOptions) (*Reconciler, error
 		declarative.WithObjectTransform(r.transformForClusterMode()),
 		declarative.WithObjectTransform(r.handleConfigConnectorLifecycle()),
 		declarative.WithObjectTransform(r.installV1Beta1CRDsOnly()),
+		declarative.WithObjectTransform(r.filterCRDsForResourceSettings()),
 		declarative.WithObjectTransform(r.applyCustomizations()),
 		declarative.WithObjectTransform(r.transformForExperiments()),
+		declarative.WithHook(r.pruneUnusedCRDsHook()),
 		declarative.WithStatus(&declarative.StatusBuilder{
 			PreflightImpl: preflight,
 		}),
@@ -151,7 +173,7 @@ func newReconciler(mgr ctrl.Manager, opt *ReconcilerOptions) (*Reconciler, error
 		options = append(options, declarative.WithObjectTransform(r.transformPerNamespaceComponents()))
 	}
 
-	err := r.reconciler.Init(mgr, &corev1beta1.ConfigConnector{}, options...)
+	err = r.reconciler.Init(mgr, &corev1beta1.ConfigConnector{}, options...)
 	return r, err
 }
 
@@ -575,6 +597,9 @@ func (r *Reconciler) updateConfigConnectorStatus(ctx context.Context, cc *corev1
 }
 
 func (r *Reconciler) recordEvent(cc *corev1beta1.ConfigConnector, eventtype, reason, message string) {
+	if r.recorder == nil {
+		return
+	}
 	r.recorder.Event(cc, eventtype, reason, message)
 }
 
