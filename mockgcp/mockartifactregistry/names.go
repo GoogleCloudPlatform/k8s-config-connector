@@ -94,3 +94,32 @@ func (s *MockService) parseRuleName(name string) (*ruleName, error) {
 		return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
 	}
 }
+
+type projectSettingsName struct {
+	Project *projects.ProjectData
+}
+
+func (n *projectSettingsName) String() string {
+	return "projects/" + n.Project.ID + "/projectSettings"
+}
+
+// parseProjectSettingsName parses a string into a projectSettingsName.
+// The expected form is projects/<projectID>/projectSettings
+func (s *MockService) parseProjectSettingsName(name string) (*projectSettingsName, error) {
+	tokens := strings.Split(name, "/")
+
+	if len(tokens) == 3 && tokens[0] == "projects" && tokens[2] == "projectSettings" {
+		project, err := s.Projects.GetProjectByIDOrNumber(tokens[1])
+		if err != nil {
+			return nil, err
+		}
+
+		name := &projectSettingsName{
+			Project: project,
+		}
+
+		return name, nil
+	} else {
+		return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
+	}
+}
