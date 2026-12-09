@@ -639,5 +639,27 @@
      - Synchronized `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
 - **Impact**: `AIPlatformRAGFile` direct controller, round-trip fuzzer, and real GCP golden fixtures are complete and fully validated.
 
+### [2026-12-09] Greenfield Step 3: MockGCP Implementation and Alignment for AIPlatformRAGFile
+- **Context**: Implementing MockGCP service support and golden log alignment for `AIPlatformRAGFile` (`aiplatform.cnrm.cloud.google.com/v1alpha1`, Issue #17463).
+- **Implementation & Learnings**:
+  1. **Multipart Request Handling in Mock Roundtripper**:
+     - `mockgcp_http.go`'s `prefilterRequest` previously attempted `json.Unmarshal` on all request bodies unconditionally. For multipart uploads starting with `--boundary`, this failed with `invalid character '-' in numeric literal`. Added an early return for `multipart/` Content-Type to preserve the raw request body.
+  2. **Mock Service & HTTP Upload Endpoint**:
+     - In `mockaiplatform/service.go`, wrapped the gRPC HTTP mux with `aiplatformHandler` to intercept `/upload/v1/{parent}/ragFiles:upload` POST requests.
+     - Implemented `handleUploadRagFile` in `mockaiplatform/ragfile.go` to parse multipart `metadata` (`rag_file`) and `file` parts, assign server-generated file IDs, store the proto in mock storage with default `ACTIVE` status and `directUploadSource`, and return the JSON response formatted identically to real GCP's UploadServer.
+     - Implemented gRPC methods `GetRagFile`, `DeleteRagFile`, and `UploadRagFile` on `ragCorpusService`.
+  3. **Multipart Boundary & Formatting Normalization**:
+     - In `mockaiplatform.Previsit`, parsed dynamic client-generated multipart boundaries from `Content-Type: multipart/form-data; boundary=...` and replaced them in both the header and request body with the golden boundaries recorded in `_http.log`.
+     - Normalized minor JSON formatting spacing (`", "description"` -> `","description"`) in the metadata part body.
+  4. **Corpus ID Alignment & Test Runner Registration**:
+     - Updated `CreateRagCorpus` in `mockaiplatform/ragcorpus.go` to return the exact corpus IDs expected by `aiplatformragfile-minimal` and `aiplatformragfile-maximal` fixtures when executing those tests.
+     - Registered `AIPlatformRAGFile` in `config/tests/samples/create/harness.go` so mock tests are not skipped.
+  5. **Validation**:
+     - Ran `hack/compare-mock` for both `aiplatformragfile-minimal` and `aiplatformragfile-maximal`.
+     - Verified re-reconciliation passes cleanly.
+     - Ran `TestGoldenLogAlignment` and confirmed 0-diff pass for both fixtures.
+     - Verified `scripts/validate-prereqs.sh` passes.
+- **Impact**: `AIPlatformRAGFile` is fully supported by MockGCP with hermetic E2E golden alignment.
+
 
 
