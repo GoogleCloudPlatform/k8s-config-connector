@@ -102,6 +102,30 @@ func DialogflowCXEntityTypeSpec_ToProto(mapCtx *direct.MapContext, in *krm.Dialo
 	out.Redact = direct.ValueOf(in.Redact)
 	return out
 }
+func DialogflowCXGenerativeSettingSpec_FromProto(mapCtx *direct.MapContext, in *pb.GenerativeSettings) *krm.DialogflowCXGenerativeSettingSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.DialogflowCXGenerativeSettingSpec{}
+	// MISSING: Name
+	out.FallbackSettings = GenerativeSettings_FallbackSettings_FromProto(mapCtx, in.GetFallbackSettings())
+	out.GenerativeSafetySettings = SafetySettings_FromProto(mapCtx, in.GetGenerativeSafetySettings())
+	out.KnowledgeConnectorSettings = GenerativeSettings_KnowledgeConnectorSettings_FromProto(mapCtx, in.GetKnowledgeConnectorSettings())
+	out.LanguageCode = direct.LazyPtr(in.GetLanguageCode())
+	return out
+}
+func DialogflowCXGenerativeSettingSpec_ToProto(mapCtx *direct.MapContext, in *krm.DialogflowCXGenerativeSettingSpec) *pb.GenerativeSettings {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GenerativeSettings{}
+	// MISSING: Name
+	out.FallbackSettings = GenerativeSettings_FallbackSettings_ToProto(mapCtx, in.FallbackSettings)
+	out.GenerativeSafetySettings = SafetySettings_ToProto(mapCtx, in.GenerativeSafetySettings)
+	out.KnowledgeConnectorSettings = GenerativeSettings_KnowledgeConnectorSettings_ToProto(mapCtx, in.KnowledgeConnectorSettings)
+	out.LanguageCode = direct.ValueOf(in.LanguageCode)
+	return out
+}
 func DialogflowCXGeneratorSpec_FromProto(mapCtx *direct.MapContext, in *pb.Generator) *krm.DialogflowCXGeneratorSpec {
 	if in == nil {
 		return nil
@@ -210,6 +234,70 @@ func EntityType_ExcludedPhrase_ToProto(mapCtx *direct.MapContext, in *krm.Entity
 	out.Value = direct.ValueOf(in.Value)
 	return out
 }
+func GenerativeSettings_FallbackSettings_FromProto(mapCtx *direct.MapContext, in *pb.GenerativeSettings_FallbackSettings) *krm.GenerativeSettings_FallbackSettings {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GenerativeSettings_FallbackSettings{}
+	out.SelectedPrompt = direct.LazyPtr(in.GetSelectedPrompt())
+	out.PromptTemplates = direct.Slice_FromProto(mapCtx, in.PromptTemplates, GenerativeSettings_FallbackSettings_PromptTemplate_FromProto)
+	return out
+}
+func GenerativeSettings_FallbackSettings_ToProto(mapCtx *direct.MapContext, in *krm.GenerativeSettings_FallbackSettings) *pb.GenerativeSettings_FallbackSettings {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GenerativeSettings_FallbackSettings{}
+	out.SelectedPrompt = direct.ValueOf(in.SelectedPrompt)
+	out.PromptTemplates = direct.Slice_ToProto(mapCtx, in.PromptTemplates, GenerativeSettings_FallbackSettings_PromptTemplate_ToProto)
+	return out
+}
+func GenerativeSettings_FallbackSettings_PromptTemplate_FromProto(mapCtx *direct.MapContext, in *pb.GenerativeSettings_FallbackSettings_PromptTemplate) *krm.GenerativeSettings_FallbackSettings_PromptTemplate {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GenerativeSettings_FallbackSettings_PromptTemplate{}
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	out.PromptText = direct.LazyPtr(in.GetPromptText())
+	out.Frozen = direct.LazyPtr(in.GetFrozen())
+	return out
+}
+func GenerativeSettings_FallbackSettings_PromptTemplate_ToProto(mapCtx *direct.MapContext, in *krm.GenerativeSettings_FallbackSettings_PromptTemplate) *pb.GenerativeSettings_FallbackSettings_PromptTemplate {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GenerativeSettings_FallbackSettings_PromptTemplate{}
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	out.PromptText = direct.ValueOf(in.PromptText)
+	out.Frozen = direct.ValueOf(in.Frozen)
+	return out
+}
+func GenerativeSettings_KnowledgeConnectorSettings_FromProto(mapCtx *direct.MapContext, in *pb.GenerativeSettings_KnowledgeConnectorSettings) *krm.GenerativeSettings_KnowledgeConnectorSettings {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GenerativeSettings_KnowledgeConnectorSettings{}
+	out.Business = direct.LazyPtr(in.GetBusiness())
+	out.Agent = direct.LazyPtr(in.GetAgent())
+	out.AgentIdentity = direct.LazyPtr(in.GetAgentIdentity())
+	out.BusinessDescription = direct.LazyPtr(in.GetBusinessDescription())
+	out.AgentScope = direct.LazyPtr(in.GetAgentScope())
+	out.DisableDataStoreFallback = direct.LazyPtr(in.GetDisableDataStoreFallback())
+	return out
+}
+func GenerativeSettings_KnowledgeConnectorSettings_ToProto(mapCtx *direct.MapContext, in *krm.GenerativeSettings_KnowledgeConnectorSettings) *pb.GenerativeSettings_KnowledgeConnectorSettings {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GenerativeSettings_KnowledgeConnectorSettings{}
+	out.Business = direct.ValueOf(in.Business)
+	out.Agent = direct.ValueOf(in.Agent)
+	out.AgentIdentity = direct.ValueOf(in.AgentIdentity)
+	out.BusinessDescription = direct.ValueOf(in.BusinessDescription)
+	out.AgentScope = direct.ValueOf(in.AgentScope)
+	out.DisableDataStoreFallback = direct.ValueOf(in.DisableDataStoreFallback)
+	return out
+}
 func Generator_ModelParameter_FromProto(mapCtx *direct.MapContext, in *pb.Generator_ModelParameter) *krm.Generator_ModelParameter {
 	if in == nil {
 		return nil
@@ -264,6 +352,40 @@ func Phrase_ToProto(mapCtx *direct.MapContext, in *krm.Phrase) *pb.Phrase {
 	}
 	out := &pb.Phrase{}
 	out.Text = direct.ValueOf(in.Text)
+	return out
+}
+func SafetySettings_FromProto(mapCtx *direct.MapContext, in *pb.SafetySettings) *krm.SafetySettings {
+	if in == nil {
+		return nil
+	}
+	out := &krm.SafetySettings{}
+	out.BannedPhrases = direct.Slice_FromProto(mapCtx, in.BannedPhrases, SafetySettings_Phrase_FromProto)
+	return out
+}
+func SafetySettings_ToProto(mapCtx *direct.MapContext, in *krm.SafetySettings) *pb.SafetySettings {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SafetySettings{}
+	out.BannedPhrases = direct.Slice_ToProto(mapCtx, in.BannedPhrases, SafetySettings_Phrase_ToProto)
+	return out
+}
+func SafetySettings_Phrase_FromProto(mapCtx *direct.MapContext, in *pb.SafetySettings_Phrase) *krm.SafetySettings_Phrase {
+	if in == nil {
+		return nil
+	}
+	out := &krm.SafetySettings_Phrase{}
+	out.Text = direct.LazyPtr(in.GetText())
+	out.LanguageCode = direct.LazyPtr(in.GetLanguageCode())
+	return out
+}
+func SafetySettings_Phrase_ToProto(mapCtx *direct.MapContext, in *krm.SafetySettings_Phrase) *pb.SafetySettings_Phrase {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SafetySettings_Phrase{}
+	out.Text = direct.ValueOf(in.Text)
+	out.LanguageCode = direct.ValueOf(in.LanguageCode)
 	return out
 }
 func Tool_Authentication_FromProto(mapCtx *direct.MapContext, in *pb.Tool_Authentication) *krm.Tool_Authentication {

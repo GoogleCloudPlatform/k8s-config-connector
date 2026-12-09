@@ -46,3 +46,10 @@
 - **AdapterForObject Order of Reference Normalization**: `common.NormalizeGreenfieldReferences` is called prior to `obj.GetIdentity(ctx, reader)` to ensure `spec.parentRef` is normalized on the object in place before identity resolution.
 - **Function Tool Schema Validation**: Dialogflow CX API enforces JSON schema rules requiring `properties` to be specified when `type: "object"` in `Tool_FunctionTool.InputSchema`.
 
+## DialogflowCXGenerativeSetting Prepopulation Notes
+
+- **Proto Source**: `google.cloud.dialogflow.cx.v3.GenerativeSettings` in `.build/third_party/googleapis/google/cloud/dialogflow/cx/v3/generative_settings.proto`.
+- **Prepopulation**: Added `DialogflowCXGenerativeSetting:GenerativeSettings` to `generate-types` and `generate-identity` in `apis/dialogflowcx/generate.sh`. Note that KCC conventions require singular Kind (`DialogflowCXGenerativeSetting`). Emitted `dialogflowcxgenerativesetting_types.go`, identity, reference, CRD, and open entries in `judgement_queue.yaml`.
+- **Release Bundle**: Registered `DialogflowCXGenerativeSetting` in `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+- **Golden Exceptions**: Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`. `kind_name_violations.txt` is untouched as `DialogflowCXGenerativeSetting` conforms to singularization rules.
+
