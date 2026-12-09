@@ -854,6 +854,11 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		delete(v, "billingAccount")
 		delete(v, "resourceSettings")
 
+		// VertexAIMetadataStore state normalization between real GCP and mockgcp
+		if state, ok := v["state"].(map[string]interface{}); ok {
+			delete(state, "diskUtilizationBytes")
+		}
+
 		// ConnectorsConnection specific fields to normalize alignment differences between mock and real GCP responses
 		delete(v, "billingConfig")
 		delete(v, "connectionRevision")

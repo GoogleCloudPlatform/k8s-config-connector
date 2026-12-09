@@ -54,9 +54,7 @@ func (s *metadataStoreService) GetMetadataStore(ctx context.Context, req *pb.Get
 		return nil, err
 	}
 	if obj.State == nil {
-		obj.State = &pb.MetadataStore_MetadataStoreState{
-			DiskUtilizationBytes: 1,
-		}
+		obj.State = &pb.MetadataStore_MetadataStoreState{}
 	}
 
 	return obj, nil
