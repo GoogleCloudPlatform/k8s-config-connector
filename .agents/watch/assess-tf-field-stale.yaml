@@ -16,10 +16,12 @@
 # `tf-field` PR moves to a new head before handover (`overseer/ready-for-human`
 # stripped by ready-unreview and `reviewed-at-head: false`), so an older head's
 # `overseer/assessment/good` label can never survive onto an unassessed head.
+# Order 76: after needs-human-on-poor (75) and before assess-tf-field (77)
+# and auto-merge (80).
 name: assess-tf-field-stale
 description: Take a TF field PR's assessment label off when its PR moves to a new head
 on: pr
-order: 72
+order: 76
 when:
   author: pool
   labels:

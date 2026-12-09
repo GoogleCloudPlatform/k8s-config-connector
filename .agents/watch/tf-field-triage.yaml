@@ -27,13 +27,13 @@
 # come off, and overseer/triaged goes on. Adding overseer/triage again (after
 # removing overseer/stop if stopped) triages again.
 #
-# Order 4: beside brownfield-triage (4) and before factory's workflow-missing
-# (5) and generic issue-triage (6), so workflow/tf-field issues are always
-# triaged here first.
+# Order 2: before greenfield-triage (3), brownfield-triage (4), factory's
+# workflow-missing (5), and generic issue-triage (6), so workflow/tf-field
+# issues are always triaged here first without clashing with other rules.
 name: tf-field-triage
 description: Check whether a Terraform-default field addition request is valid, active, and critical-infra flagged before starting kcc-tf-field
 on: issue
-order: 4
+order: 2
 when:
   labels:
     all: [overseer/triage, workflow/tf-field]
