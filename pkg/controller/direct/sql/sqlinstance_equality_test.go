@@ -16,9 +16,13 @@ package sql
 
 import (
 	"context"
+	"encoding/json"
 	"reflect"
+	"slices"
+	"strings"
 	"testing"
 
+	computev1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/v1alpha1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/changecookies"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
@@ -649,5 +653,538 @@ func TestCompareLastModifiedCookie_DatabaseVersionUnmodeledEnum(t *testing.T) {
 	}
 	if !upToDate {
 		t.Errorf("expected CompareLastModifiedCookie to return true when databaseVersion is nil and cookie matches, got false")
+	}
+}
+
+func TestDiffInstances_PscConfig_NetworkAttachmentUri_NoDiff(t *testing.T) {
+	t.Parallel()
+	desired := &api.DatabaseInstance{
+		Settings: &api.Settings{
+			IpConfiguration: &api.IpConfiguration{
+				PscConfig: &api.PscConfig{
+					PscEnabled:           true,
+					NetworkAttachmentUri: "projects/test-project/regions/us-central1/networkAttachments/my-na",
+				},
+			},
+		},
+	}
+
+	actual := &api.DatabaseInstance{
+		Settings: &api.Settings{
+			IpConfiguration: &api.IpConfiguration{
+				PscConfig: &api.PscConfig{
+					PscEnabled:           true,
+					NetworkAttachmentUri: "https://www.googleapis.com/compute/v1/projects/test-project/regions/us-central1/networkAttachments/my-na",
+				},
+			},
+		},
+	}
+
+	diff := DiffInstances(desired, actual)
+
+	if diff.HasDiff() {
+		t.Errorf("DiffInstances() expected no diffs for normalized networkAttachmentUri prefixes, but got: %v", diff.Fields)
+	}
+}
+
+func TestDiffInstances_PscConfig_NetworkAttachmentUri_WithDiff(t *testing.T) {
+	t.Parallel()
+	desired := &api.DatabaseInstance{
+		Settings: &api.Settings{
+			IpConfiguration: &api.IpConfiguration{
+				PscConfig: &api.PscConfig{
+					PscEnabled:           true,
+					NetworkAttachmentUri: "projects/test-project/regions/us-central1/networkAttachments/my-na-2",
+				},
+			},
+		},
+	}
+
+	actual := &api.DatabaseInstance{
+		Settings: &api.Settings{
+			IpConfiguration: &api.IpConfiguration{
+				PscConfig: &api.PscConfig{
+					PscEnabled:           true,
+					NetworkAttachmentUri: "projects/test-project/regions/us-central1/networkAttachments/my-na-1",
+				},
+			},
+		},
+	}
+
+	diff := DiffInstances(desired, actual)
+
+	if !diff.HasDiff() {
+		t.Fatalf("DiffInstances() expected diff when networkAttachmentUri differs, got none")
+	}
+	if len(diff.Fields) != 1 {
+		t.Fatalf("DiffInstances() expected 1 diff, got %d. Fields: %v", len(diff.Fields), diff.Fields)
+	}
+	if diff.Fields[0].ID != ".settings.ipConfiguration.pscConfig.networkAttachmentUri" {
+		t.Errorf("expected diff ID .settings.ipConfiguration.pscConfig.networkAttachmentUri, got %q", diff.Fields[0].ID)
+	}
+}
+
+func TestToProto_PreservesPscConfigNetworkAttachmentUri(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	adapter := &sqlInstanceAdapter{}
+
+	base := &api.DatabaseInstance{
+		Name: "my-instance",
+		Settings: &api.Settings{
+			IpConfiguration: &api.IpConfiguration{
+				PscConfig: &api.PscConfig{
+					PscEnabled:           true,
+					NetworkAttachmentUri: "projects/test-project/regions/us-central1/networkAttachments/na-1",
+				},
+			},
+		},
+	}
+	updated := &api.DatabaseInstance{
+		Name: "my-instance",
+		Settings: &api.Settings{
+			IpConfiguration: &api.IpConfiguration{
+				PscConfig: &api.PscConfig{
+					PscEnabled:           true,
+					NetworkAttachmentUri: "projects/test-project/regions/us-central1/networkAttachments/na-2",
+				},
+			},
+		},
+	}
+
+	baseProto, err := adapter.toProto(ctx, base)
+	if err != nil {
+		t.Fatalf("toProto(base) failed: %v", err)
+	}
+	updatedProto, err := adapter.toProto(ctx, updated)
+	if err != nil {
+		t.Fatalf("toProto(updated) failed: %v", err)
+	}
+
+	if got := baseProto.GetSettings().GetIpConfiguration().GetPscConfig().GetNetworkAttachmentUri(); got != "projects/test-project/regions/us-central1/networkAttachments/na-1" {
+		t.Errorf("expected NetworkAttachmentUri na-1, got %q", got)
+	}
+
+	cookie1, err := changecookies.ComputeChangeCookie(baseProto, baseProto)
+	if err != nil {
+		t.Fatalf("ComputeChangeCookie(base) failed: %v", err)
+	}
+	cookie2, err := changecookies.ComputeChangeCookie(updatedProto, baseProto)
+	if err != nil {
+		t.Fatalf("ComputeChangeCookie(updated) failed: %v", err)
+	}
+	if cookie1 == cookie2 {
+		t.Errorf("expected change cookie to differ when networkAttachmentUri changes, got identical cookie %q", cookie1)
+	}
+}
+
+func TestSQLInstanceKRMToGCP_PscConfig_CreateWithoutNetworkAttachment(t *testing.T) {
+	t.Parallel()
+	krmObj := &krm.SQLInstance{
+		Spec: krm.SQLInstanceSpec{
+			DatabaseVersion: direct.PtrTo("POSTGRES_16"),
+			Region:          direct.PtrTo("us-central1"),
+			Settings: krm.InstanceSettings{
+				Tier: "db-custom-1-3840",
+				IpConfiguration: &krm.InstanceIpConfiguration{
+					Ipv4Enabled: direct.PtrTo(false),
+					PscConfig: []krm.InstancePscConfig{
+						{
+							PscEnabled:              direct.PtrTo(true),
+							AllowedConsumerProjects: []string{"test-project"},
+						},
+					},
+				},
+			},
+		},
+	}
+
+	desiredGCP, err := SQLInstanceKRMToGCP(krmObj, nil, nil)
+	if err != nil {
+		t.Fatalf("SQLInstanceKRMToGCP() failed: %v", err)
+	}
+
+	psc := desiredGCP.Settings.IpConfiguration.PscConfig
+	if psc == nil {
+		t.Fatalf("expected non-nil PscConfig")
+	}
+	if psc.NetworkAttachmentUri != "" {
+		t.Errorf("expected empty NetworkAttachmentUri on create without networkAttachmentRef, got %q", psc.NetworkAttachmentUri)
+	}
+	if len(psc.NullFields) != 0 {
+		t.Errorf("expected empty NullFields on create without networkAttachmentRef, got %v", psc.NullFields)
+	}
+	for _, f := range psc.ForceSendFields {
+		if f == "NetworkAttachmentUri" {
+			t.Errorf("did not expect NetworkAttachmentUri in ForceSendFields when networkAttachmentRef is nil")
+		}
+	}
+
+	rawJSON, err := json.Marshal(psc)
+	if err != nil {
+		t.Fatalf("json.Marshal(psc) failed: %v", err)
+	}
+	if strings.Contains(string(rawJSON), "networkAttachmentUri") {
+		t.Errorf("expected create JSON to omit networkAttachmentUri completely, got %s", string(rawJSON))
+	}
+}
+
+func TestSQLInstanceKRMToGCP_PscConfig_SetNetworkAttachment_PrefixNormalizationAndForceSend(t *testing.T) {
+	t.Parallel()
+	wantRelative := "projects/test-project/regions/us-central1/networkAttachments/my-na"
+	inputs := []string{
+		"projects/test-project/regions/us-central1/networkAttachments/my-na",
+		"//compute.googleapis.com/projects/test-project/regions/us-central1/networkAttachments/my-na",
+		"https://www.googleapis.com/compute/v1/projects/test-project/regions/us-central1/networkAttachments/my-na",
+		"https://compute.googleapis.com/compute/v1/projects/test-project/regions/us-central1/networkAttachments/my-na",
+		"https://compute.googleapis.com/v1/projects/test-project/regions/us-central1/networkAttachments/my-na",
+		"https://compute.googleapis.com/projects/test-project/regions/us-central1/networkAttachments/my-na",
+	}
+
+	for _, external := range inputs {
+		krmObj := &krm.SQLInstance{
+			Spec: krm.SQLInstanceSpec{
+				Settings: krm.InstanceSettings{
+					Tier: "db-custom-1-3840",
+					IpConfiguration: &krm.InstanceIpConfiguration{
+						PscConfig: []krm.InstancePscConfig{
+							{
+								PscEnabled: direct.PtrTo(true),
+								NetworkAttachmentRef: &computev1alpha1.ComputeNetworkAttachmentRef{
+									External: external,
+								},
+							},
+						},
+					},
+				},
+			},
+		}
+
+		desiredGCP, err := SQLInstanceKRMToGCP(krmObj, nil, nil)
+		if err != nil {
+			t.Fatalf("SQLInstanceKRMToGCP(%q) failed: %v", external, err)
+		}
+
+		psc := desiredGCP.Settings.IpConfiguration.PscConfig
+		if psc.NetworkAttachmentUri != wantRelative {
+			t.Errorf("for input %q: expected NetworkAttachmentUri %q, got %q", external, wantRelative, psc.NetworkAttachmentUri)
+		}
+		hasForceSend := false
+		for _, f := range psc.ForceSendFields {
+			if f == "NetworkAttachmentUri" {
+				hasForceSend = true
+			}
+		}
+		if !hasForceSend {
+			t.Errorf("for input %q: expected NetworkAttachmentUri in ForceSendFields, got %v", external, psc.ForceSendFields)
+		}
+	}
+}
+
+func TestDiffPscConfig_UnsetDesiredNetworkAttachmentUri_NoDiff(t *testing.T) {
+	t.Parallel()
+	diff := DiffPscConfig(
+		&api.PscConfig{
+			PscEnabled:              true,
+			AllowedConsumerProjects: []string{"test-project"},
+			NetworkAttachmentUri:    "",
+		},
+		&api.PscConfig{
+			PscEnabled:              true,
+			AllowedConsumerProjects: []string{"test-project"},
+			NetworkAttachmentUri:    "projects/test-project/regions/us-central1/networkAttachments/na-1",
+		},
+	)
+	if diff.HasDiff() {
+		t.Errorf("DiffPscConfig() expected no diff when desired.NetworkAttachmentUri is empty, got %v", diff.Fields)
+	}
+}
+
+func TestSQLInstanceKRMToGCP_PscConfig_UnsetNetworkAttachment_PreservesActual(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	adapter := &sqlInstanceAdapter{}
+
+	const liveURI = "projects/test-project/regions/us-central1/networkAttachments/na-1"
+
+	// User's desired KRM has pscConfig managed, with networkAttachmentRef unset/nil.
+	krmWithoutAttachment := &krm.SQLInstance{
+		Spec: krm.SQLInstanceSpec{
+			DatabaseVersion: direct.PtrTo("POSTGRES_16"),
+			Region:          direct.PtrTo("us-central1"),
+			Settings: krm.InstanceSettings{
+				Tier: "db-custom-1-3840",
+				IpConfiguration: &krm.InstanceIpConfiguration{
+					Ipv4Enabled: direct.PtrTo(false),
+					PscConfig: []krm.InstancePscConfig{
+						{
+							PscEnabled:              direct.PtrTo(true),
+							AllowedConsumerProjects: []string{"test-project"},
+							NetworkAttachmentRef:    nil,
+						},
+					},
+				},
+			},
+		},
+	}
+
+	// Live GCP currently has an out-of-band networkAttachmentUri attached.
+	actualWithAttachment := &api.DatabaseInstance{
+		DatabaseVersion: "POSTGRES_16",
+		InstanceType:    "CLOUD_SQL_INSTANCE",
+		Region:          "us-central1",
+		Settings: &api.Settings{
+			ActivationPolicy:          "ALWAYS",
+			AuthorizedGaeApplications: []string{},
+			AvailabilityType:          "ZONAL",
+			BackupConfiguration:       &api.BackupConfiguration{},
+			ConnectorEnforcement:      "NOT_REQUIRED",
+			DataDiskType:              "PD_SSD",
+			Edition:                   "ENTERPRISE",
+			PricingPlan:               "PER_USE",
+			ReplicationType:           "SYNCHRONOUS",
+			StorageAutoResize:         direct.PtrTo(true),
+			Tier:                      "db-custom-1-3840",
+			UserLabels:                map[string]string{"managed-by-cnrm": "true"},
+			IpConfiguration: &api.IpConfiguration{
+				Ipv4Enabled: false,
+				SslMode:     "ALLOW_UNENCRYPTED_AND_ENCRYPTED",
+				PscConfig: &api.PscConfig{
+					PscEnabled:              true,
+					AllowedConsumerProjects: []string{"test-project"},
+					NetworkAttachmentUri:    liveURI,
+				},
+			},
+		},
+	}
+
+	// 1. Spec-field-only reconciliation: when networkAttachmentRef is nil, SQLInstanceKRMToGCP
+	// preserves live networkAttachmentUri, leaves NullFields empty, serializes live URI on wire JSON
+	// (preventing accidental detachment during unrelated PUTs), produces zero diff, and matches cookie.
+	desiredPreservedGCP, err := SQLInstanceKRMToGCP(krmWithoutAttachment, actualWithAttachment, nil)
+	if err != nil {
+		t.Fatalf("SQLInstanceKRMToGCP(preserve) failed: %v", err)
+	}
+
+	psc := desiredPreservedGCP.Settings.IpConfiguration.PscConfig
+	if psc.NetworkAttachmentUri != liveURI {
+		t.Fatalf("expected live NetworkAttachmentUri %q to be preserved, got %q", liveURI, psc.NetworkAttachmentUri)
+	}
+	if len(psc.NullFields) != 0 {
+		t.Fatalf("expected empty NullFields under spec-field-only reconciliation, got %v", psc.NullFields)
+	}
+
+	rawJSON, err := json.Marshal(psc)
+	if err != nil {
+		t.Fatalf("json.Marshal(psc) failed: %v", err)
+	}
+	if !strings.Contains(string(rawJSON), `"networkAttachmentUri":"`+liveURI+`"`) {
+		t.Errorf("expected wire JSON to preserve live networkAttachmentUri, got %s", string(rawJSON))
+	}
+
+	diff := DiffInstances(desiredPreservedGCP, actualWithAttachment)
+	if diff.HasDiff() {
+		t.Fatalf("expected zero diff when networkAttachmentRef is unset, got %v", diff.Fields)
+	}
+
+	krmWithExplicitAttachment := krmWithoutAttachment.DeepCopy()
+	krmWithExplicitAttachment.Spec.Settings.IpConfiguration.PscConfig[0].NetworkAttachmentRef = &computev1alpha1.ComputeNetworkAttachmentRef{
+		External: liveURI,
+	}
+	desiredExplicitGCP, err := SQLInstanceKRMToGCP(krmWithExplicitAttachment, actualWithAttachment, nil)
+	if err != nil {
+		t.Fatalf("SQLInstanceKRMToGCP(explicit) failed: %v", err)
+	}
+	desiredProto, err := adapter.toProto(ctx, desiredPreservedGCP)
+	if err != nil {
+		t.Fatalf("toProto(desiredPreservedGCP) failed: %v", err)
+	}
+	explicitProto, err := adapter.toProto(ctx, desiredExplicitGCP)
+	if err != nil {
+		t.Fatalf("toProto(desiredExplicitGCP) failed: %v", err)
+	}
+	actualProto, err := adapter.toProto(ctx, actualWithAttachment)
+	if err != nil {
+		t.Fatalf("toProto(actualWithAttachment) failed: %v", err)
+	}
+	cookiePreserved, err := changecookies.ComputeChangeCookie(desiredProto, actualProto)
+	if err != nil {
+		t.Fatalf("ComputeChangeCookie(preserved) failed: %v", err)
+	}
+	cookieExplicit, err := changecookies.ComputeChangeCookie(explicitProto, actualProto)
+	if err != nil {
+		t.Fatalf("ComputeChangeCookie(explicit) failed: %v", err)
+	}
+	if cookiePreserved != cookieExplicit {
+		t.Errorf("expected identical change cookie when live networkAttachmentUri is preserved vs explicitly set, got %q vs %q", cookiePreserved, cookieExplicit)
+	}
+
+	// 2. When an unrelated field changes (e.g. diskSize), PUT payload still preserves liveURI.
+	krmWithDiskChange := krmWithoutAttachment.DeepCopy()
+	krmWithDiskChange.Spec.Settings.DiskSize = direct.PtrTo(int64(20))
+	desiredDiskChangeGCP, err := SQLInstanceKRMToGCP(krmWithDiskChange, actualWithAttachment, nil)
+	if err != nil {
+		t.Fatalf("SQLInstanceKRMToGCP(diskChange) failed: %v", err)
+	}
+	if got := desiredDiskChangeGCP.Settings.IpConfiguration.PscConfig.NetworkAttachmentUri; got != liveURI {
+		t.Errorf("expected unrelated PUT to preserve NetworkAttachmentUri %q, got %q", liveURI, got)
+	}
+
+	// 3. When desired explicitly disables PSC (pscEnabled: false), do NOT preserve NetworkAttachmentUri
+	// because Cloud SQL rejects networkAttachmentUri when pscEnabled is false.
+	krmDisablePsc := krmWithoutAttachment.DeepCopy()
+	krmDisablePsc.Spec.Settings.IpConfiguration.PscConfig[0].PscEnabled = direct.PtrTo(false)
+	desiredDisablePscGCP, err := SQLInstanceKRMToGCP(krmDisablePsc, actualWithAttachment, nil)
+	if err != nil {
+		t.Fatalf("SQLInstanceKRMToGCP(disablePsc) failed: %v", err)
+	}
+	if got := desiredDisablePscGCP.Settings.IpConfiguration.PscConfig.NetworkAttachmentUri; got != "" {
+		t.Errorf("expected empty NetworkAttachmentUri when pscEnabled is false, got %q", got)
+	}
+	if len(desiredDisablePscGCP.Settings.IpConfiguration.PscConfig.NullFields) != 0 {
+		t.Errorf("expected empty NullFields when pscEnabled is false, got %v", desiredDisablePscGCP.Settings.IpConfiguration.PscConfig.NullFields)
+	}
+
+	// 4. When live GCP has no attachment, unset ref stays empty with zero diff.
+	actualWithoutAttachment := &api.DatabaseInstance{
+		DatabaseVersion: "POSTGRES_16",
+		InstanceType:    "CLOUD_SQL_INSTANCE",
+		Region:          "us-central1",
+		Settings: &api.Settings{
+			ActivationPolicy:          "ALWAYS",
+			AuthorizedGaeApplications: []string{},
+			AvailabilityType:          "ZONAL",
+			BackupConfiguration:       &api.BackupConfiguration{},
+			ConnectorEnforcement:      "NOT_REQUIRED",
+			DataDiskType:              "PD_SSD",
+			Edition:                   "ENTERPRISE",
+			PricingPlan:               "PER_USE",
+			ReplicationType:           "SYNCHRONOUS",
+			StorageAutoResize:         direct.PtrTo(true),
+			Tier:                      "db-custom-1-3840",
+			UserLabels:                map[string]string{"managed-by-cnrm": "true"},
+			IpConfiguration: &api.IpConfiguration{
+				Ipv4Enabled: false,
+				SslMode:     "ALLOW_UNENCRYPTED_AND_ENCRYPTED",
+				PscConfig: &api.PscConfig{
+					PscEnabled:              true,
+					AllowedConsumerProjects: []string{"test-project"},
+					NetworkAttachmentUri:    "",
+				},
+			},
+		},
+	}
+
+	desiredSteadyGCP, err := SQLInstanceKRMToGCP(krmWithoutAttachment, actualWithoutAttachment, nil)
+	if err != nil {
+		t.Fatalf("SQLInstanceKRMToGCP(steady) failed: %v", err)
+	}
+	if desiredSteadyGCP.Settings.IpConfiguration.PscConfig.NetworkAttachmentUri != "" {
+		t.Errorf("expected empty NetworkAttachmentUri, got %q", desiredSteadyGCP.Settings.IpConfiguration.PscConfig.NetworkAttachmentUri)
+	}
+	if len(desiredSteadyGCP.Settings.IpConfiguration.PscConfig.NullFields) != 0 {
+		t.Errorf("expected empty NullFields, got %v", desiredSteadyGCP.Settings.IpConfiguration.PscConfig.NullFields)
+	}
+	if steadyDiff := DiffInstances(desiredSteadyGCP, actualWithoutAttachment); steadyDiff.HasDiff() {
+		t.Errorf("expected zero diff, got %v", steadyDiff.Fields)
+	}
+}
+
+func TestInstancePscConfigGCPToKRM_NetworkAttachmentUri(t *testing.T) {
+	t.Parallel()
+	uri := "projects/test-project/regions/us-central1/networkAttachments/my-na"
+	got := InstancePscConfigGCPToKRM(&api.PscConfig{
+		PscEnabled:           true,
+		NetworkAttachmentUri: uri,
+	})
+	if len(got) != 1 || got[0].NetworkAttachmentRef == nil || got[0].NetworkAttachmentRef.External != uri {
+		t.Fatalf("expected NetworkAttachmentRef.External = %q, got %+v", uri, got)
+	}
+
+	gotEmpty := InstancePscConfigGCPToKRM(&api.PscConfig{
+		PscEnabled:           true,
+		NetworkAttachmentUri: "",
+	})
+	if len(gotEmpty) != 1 || gotEmpty[0].NetworkAttachmentRef != nil {
+		t.Fatalf("expected nil NetworkAttachmentRef when NetworkAttachmentUri is empty, got %+v", gotEmpty)
+	}
+}
+
+func TestSQLInstanceKRMToGCP_PscConfig_EdgeCases(t *testing.T) {
+	t.Parallel()
+
+	// 1. Empty External on NetworkAttachmentRef must not force-send "".
+	pscEmptyExt := InstancePscConfigKRMToGCP([]krm.InstancePscConfig{
+		{
+			PscEnabled:           direct.PtrTo(true),
+			NetworkAttachmentRef: &computev1alpha1.ComputeNetworkAttachmentRef{External: ""},
+		},
+	})
+	if slices.Contains(pscEmptyExt.ForceSendFields, "NetworkAttachmentUri") {
+		t.Errorf("expected NetworkAttachmentUri not to be force-sent when External is empty, got ForceSendFields=%v", pscEmptyExt.ForceSendFields)
+	}
+
+	// 2. Project-number URIs are preserved verbatim by Cloud SQL and match without diff.
+	projNumURI := "projects/123456789012/regions/europe-north2/networkAttachments/my-na"
+	diffProjNum := DiffPscConfig(
+		&api.PscConfig{PscEnabled: true, NetworkAttachmentUri: "https://www.googleapis.com/compute/v1/" + projNumURI},
+		&api.PscConfig{PscEnabled: true, NetworkAttachmentUri: projNumURI},
+	)
+	if diffProjNum.HasDiff() {
+		t.Errorf("expected no diff for project-number networkAttachmentUri with URL prefix, got %v", diffProjNum.Fields)
+	}
+
+	// 3. Removing the entire pscConfig block from KRM sets desired PscConfig=nil and reports diffs
+	// on pscEnabled and allowedConsumerProjects rather than silently ignoring it.
+	krmNoPscBlock := &krm.SQLInstance{
+		Spec: krm.SQLInstanceSpec{
+			DatabaseVersion: direct.PtrTo("POSTGRES_16"),
+			Region:          direct.PtrTo("europe-north2"),
+			Settings: krm.InstanceSettings{
+				Tier: "db-custom-1-3840",
+				IpConfiguration: &krm.InstanceIpConfiguration{
+					Ipv4Enabled: direct.PtrTo(false),
+				},
+			},
+		},
+	}
+	actualWithPsc := &api.DatabaseInstance{
+		DatabaseVersion: "POSTGRES_16",
+		InstanceType:    "CLOUD_SQL_INSTANCE",
+		Region:          "europe-north2",
+		Settings: &api.Settings{
+			ActivationPolicy:          "ALWAYS",
+			AuthorizedGaeApplications: []string{},
+			AvailabilityType:          "ZONAL",
+			BackupConfiguration:       &api.BackupConfiguration{},
+			ConnectorEnforcement:      "NOT_REQUIRED",
+			DataDiskType:              "PD_SSD",
+			Edition:                   "ENTERPRISE",
+			PricingPlan:               "PER_USE",
+			ReplicationType:           "SYNCHRONOUS",
+			StorageAutoResize:         direct.PtrTo(true),
+			Tier:                      "db-custom-1-3840",
+			UserLabels:                map[string]string{"managed-by-cnrm": "true"},
+			IpConfiguration: &api.IpConfiguration{
+				Ipv4Enabled: false,
+				SslMode:     "ALLOW_UNENCRYPTED_AND_ENCRYPTED",
+				PscConfig: &api.PscConfig{
+					PscEnabled:              true,
+					AllowedConsumerProjects: []string{"test-project"},
+					NetworkAttachmentUri:    "projects/test-project/regions/europe-north2/networkAttachments/my-na",
+				},
+			},
+		},
+	}
+	desiredNoPsc, err := SQLInstanceKRMToGCP(krmNoPscBlock, actualWithPsc, nil)
+	if err != nil {
+		t.Fatalf("SQLInstanceKRMToGCP(no pscConfig) failed: %v", err)
+	}
+	if desiredNoPsc.Settings.IpConfiguration.PscConfig != nil {
+		t.Errorf("expected nil PscConfig when pscConfig block is omitted, got %+v", desiredNoPsc.Settings.IpConfiguration.PscConfig)
+	}
+	diffNoPsc := DiffInstances(desiredNoPsc, actualWithPsc)
+	if !diffNoPsc.HasDiff() {
+		t.Fatalf("expected diff when pscConfig block is removed from an active PSC instance")
 	}
 }
