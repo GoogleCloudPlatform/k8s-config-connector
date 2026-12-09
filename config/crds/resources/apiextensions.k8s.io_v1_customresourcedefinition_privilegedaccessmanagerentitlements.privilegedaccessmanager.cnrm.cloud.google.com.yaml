@@ -193,6 +193,15 @@ spec:
                       resource.
                     type: string
                 type: object
+              forceDeletion:
+                description: Optional. If set to true, any historical (terminal-state)
+                  child grants under this entitlement are also deleted when the entitlement
+                  is deleted. Otherwise, deletion fails if the entitlement has any
+                  child grants, including expired or completed grants. Regardless
+                  of this setting, the PAM API disallows deleting an entitlement while
+                  there are active or in-progress (non-terminal) grants under it.
+                  Defaults to false.
+                type: boolean
               location:
                 description: Immutable. Location of the resource.
                 type: string
@@ -557,6 +566,15 @@ spec:
                       resource.
                     type: string
                 type: object
+              forceDeletion:
+                description: Optional. If set to true, any historical (terminal-state)
+                  child grants under this entitlement are also deleted when the entitlement
+                  is deleted. Otherwise, deletion fails if the entitlement has any
+                  child grants, including expired or completed grants. Regardless
+                  of this setting, the PAM API disallows deleting an entitlement while
+                  there are active or in-progress (non-terminal) grants under it.
+                  Defaults to false.
+                type: boolean
               location:
                 description: Immutable. Location of the resource.
                 type: string

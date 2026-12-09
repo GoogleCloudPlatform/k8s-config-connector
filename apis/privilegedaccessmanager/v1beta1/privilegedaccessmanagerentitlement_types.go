@@ -81,6 +81,15 @@ type PrivilegedAccessManagerEntitlementSpec struct {
 	// Optional. Additional email addresses to be notified based on actions taken.
 	// +optional
 	AdditionalNotificationTargets *AdditionalNotificationTargets `json:"additionalNotificationTargets,omitempty"`
+
+	// Optional. If set to true, any historical (terminal-state) child grants under
+	// this entitlement are also deleted when the entitlement is deleted. Otherwise,
+	// deletion fails if the entitlement has any child grants, including expired or
+	// completed grants. Regardless of this setting, the PAM API disallows deleting
+	// an entitlement while there are active or in-progress (non-terminal) grants
+	// under it. Defaults to false.
+	// +optional
+	ForceDeletion *bool `json:"forceDeletion,omitempty"`
 }
 
 // PrivilegedAccessManagerEntitlementStatus defines the config connector machine
