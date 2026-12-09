@@ -1043,6 +1043,12 @@ func (o *objectWalker) visitAny(v any, path string) (any, error) {
 		return v, nil
 	case []any:
 		return o.visitSlice(v, path)
+	case []string:
+		var slice []any
+		for _, s := range v {
+			slice = append(slice, s)
+		}
+		return o.visitSlice(slice, path)
 	case int, int32, int64, float32, float64, bool:
 		return o.visitPrimitive(v, path)
 	case string:

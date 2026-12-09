@@ -36,6 +36,23 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 		replacements.ReplacePath(".ipAllocationPolicy.clusterIpv4CidrBlock", "10.112.0.0/14")
 		replacements.ReplacePath(".networkConfig.podIpv4CidrBlock", "10.112.0.0/14")
 
+		normalizeServicesCIDR := func(s string) string {
+			if isIPv4CIDR(s) {
+				return "34.118.224.0/20"
+			}
+			return s
+		}
+		replacements.TransformString(".servicesIpv4Cidr", normalizeServicesCIDR)
+		replacements.TransformString(".status.servicesIpv4Cidr", normalizeServicesCIDR)
+		replacements.TransformString(".ipAllocationPolicy.servicesIpv4Cidr", normalizeServicesCIDR)
+		replacements.TransformString(".ipAllocationPolicy.servicesIpv4CidrBlock", normalizeServicesCIDR)
+		replacements.TransformString(".clusters[].servicesIpv4Cidr", normalizeServicesCIDR)
+		replacements.TransformString(".clusters[].ipAllocationPolicy.servicesIpv4Cidr", normalizeServicesCIDR)
+		replacements.TransformString(".clusters[].ipAllocationPolicy.servicesIpv4CidrBlock", normalizeServicesCIDR)
+		replacements.TransformString(".response.servicesIpv4Cidr", normalizeServicesCIDR)
+		replacements.TransformString(".response.ipAllocationPolicy.servicesIpv4Cidr", normalizeServicesCIDR)
+		replacements.TransformString(".response.ipAllocationPolicy.servicesIpv4CidrBlock", normalizeServicesCIDR)
+
 		replacements.ReplacePath(".maintenancePolicy.resourceVersion", "abcd1234")
 
 		replacements.SortSlice(".monitoringConfig.componentConfig.enableSystemComponents")
@@ -137,4 +154,10 @@ func normalizeGKEInstanceGroupNames(value string, replacements mockgcpregistry.N
 func isIPv4Address(value string) bool {
 	ip := net.ParseIP(value)
 	return ip != nil && ip.To4() != nil
+}
+
+// Simple check for IPv4 CIDR format.
+func isIPv4CIDR(value string) bool {
+	ip, _, err := net.ParseCIDR(value)
+	return err == nil && ip.To4() != nil
 }
