@@ -165,6 +165,101 @@ func (a *ReservationAdapter) Create(ctx context.Context, createOp *directbase.Cr
 	return createOp.UpdateStatus(ctx, status, nil)
 }
 
+// computeReservationUpdate determines the update mask paths for updating a Reservation
+// and adjusts desiredPb when disabling a previously-set max_slots field.
+func computeReservationUpdate(id string, desiredSpec *krm.BigQueryReservationReservationSpec, desiredPb *pb.Reservation, actual *pb.Reservation, report *structuredreporting.Diff) ([]string, error) {
+	paths := []string{}
+
+	if !reflect.DeepEqual(desiredPb.SlotCapacity, actual.SlotCapacity) {
+		if report != nil {
+			report.AddField("slot_capacity", actual.SlotCapacity, desiredPb.SlotCapacity)
+		}
+		paths = append(paths, "slot_capacity")
+	}
+	if !reflect.DeepEqual(desiredPb.IgnoreIdleSlots, actual.IgnoreIdleSlots) {
+		if report != nil {
+			report.AddField("ignore_idle_slots", actual.IgnoreIdleSlots, desiredPb.IgnoreIdleSlots)
+		}
+		paths = append(paths, "ignore_idle_slots")
+	}
+	if !reflect.DeepEqual(desiredPb.Concurrency, actual.Concurrency) {
+		if report != nil {
+			report.AddField("concurrency", actual.Concurrency, desiredPb.Concurrency)
+		}
+		paths = append(paths, "concurrency")
+	}
+
+	// Handle secondaryLocation field which can be modified by API during failover
+	shouldUpdateSecondaryLocation := false
+
+	if actual.SecondaryLocation == "" && desiredPb.SecondaryLocation != "" {
+		// Case 1: Switching from non-failover to failover mode
+		shouldUpdateSecondaryLocation = true
+	} else if actual.SecondaryLocation != "" && desiredPb.SecondaryLocation == "" {
+		// Case 2: Switching from failover to non-failover mode
+		if actual.PrimaryLocation != desiredSpec.Location {
+			return nil, fmt.Errorf("updating Reservation %s: %s", id, "Reservation is not available for change in secondary region")
+		}
+		shouldUpdateSecondaryLocation = true
+	} // In all other cases, ignore the diff in this field
+
+	if shouldUpdateSecondaryLocation {
+		if desiredPb.Edition != pb.Edition_ENTERPRISE_PLUS {
+			return nil, fmt.Errorf("updating Reservation %s: %s", id, "secondaryLocation is only available for ENTERPRISE_PLUS")
+		}
+		if report != nil {
+			report.AddField("secondary_location", actual.SecondaryLocation, desiredPb.SecondaryLocation)
+		}
+		paths = append(paths, "secondary_location")
+	}
+
+	if desiredPb.Autoscale != nil && desiredPb.GetAutoscale().GetMaxSlots() != actual.GetAutoscale().GetMaxSlots() {
+		if report != nil {
+			report.AddField("autoscale", actual.Autoscale, desiredPb.Autoscale)
+		}
+		paths = append(paths, "autoscale")
+	} else if desiredPb.Autoscale == nil && actual.GetAutoscale().GetMaxSlots() != 0 && desiredPb.GetMaxSlots() > 0 {
+		if report != nil {
+			report.AddField("autoscale", actual.Autoscale, desiredPb.Autoscale)
+		}
+		paths = append(paths, "autoscale")
+	}
+
+	if desiredPb.GetMaxSlots() != actual.GetMaxSlots() {
+		if report != nil {
+			report.AddField("max_slots", actual.GetMaxSlots(), desiredPb.GetMaxSlots())
+		}
+		paths = append(paths, "max_slots")
+		// Explicitly send max_slots=0 over REST JSON when disabling a previously-set max_slots
+		// (per google.cloud.bigquery.reservation.v1.Reservation.max_slots proto semantics).
+		if desiredPb.MaxSlots == nil && actual.GetMaxSlots() != 0 {
+			desiredPb.MaxSlots = direct.PtrTo(int64(0))
+		}
+	}
+	if desiredPb.GetScalingMode() != actual.GetScalingMode() {
+		if report != nil {
+			report.AddField("scaling_mode", actual.GetScalingMode(), desiredPb.GetScalingMode())
+		}
+		paths = append(paths, "scaling_mode")
+	}
+
+	if !reflect.DeepEqual(desiredPb.ReservationGroup, actual.ReservationGroup) {
+		if report != nil {
+			report.AddField("reservation_group", actual.ReservationGroup, desiredPb.ReservationGroup)
+		}
+		paths = append(paths, "reservation_group")
+	}
+
+	if !proto.Equal(desiredPb.GetSchedulingPolicy(), actual.GetSchedulingPolicy()) {
+		if report != nil {
+			report.AddField("scheduling_policy", actual.GetSchedulingPolicy(), desiredPb.GetSchedulingPolicy())
+		}
+		paths = append(paths, "scheduling_policy")
+	}
+
+	return paths, nil
+}
+
 // Update updates the resource in GCP based on `spec` and update the Config Connector object `status` based on the GCP response.
 func (a *ReservationAdapter) Update(ctx context.Context, updateOp *directbase.UpdateOperation) error {
 	log := klog.FromContext(ctx)
@@ -186,59 +281,9 @@ func (a *ReservationAdapter) Update(ctx context.Context, updateOp *directbase.Up
 
 	report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
 
-	paths := []string{}
-
-	if !reflect.DeepEqual(desiredPb.SlotCapacity, a.actual.SlotCapacity) {
-		report.AddField("slot_capacity", a.actual.SlotCapacity, desiredPb.SlotCapacity)
-		paths = append(paths, "slot_capacity")
-	}
-	if !reflect.DeepEqual(desiredPb.IgnoreIdleSlots, a.actual.IgnoreIdleSlots) {
-		report.AddField("ignore_idle_slots", a.actual.IgnoreIdleSlots, desiredPb.IgnoreIdleSlots)
-		paths = append(paths, "ignore_idle_slots")
-	}
-	if !reflect.DeepEqual(desiredPb.Concurrency, a.actual.Concurrency) {
-		report.AddField("concurrency", a.actual.Concurrency, desiredPb.Concurrency)
-		paths = append(paths, "concurrency")
-	}
-
-	// Handle secondaryLocation field which can be modified by API during failover
-	shouldUpdateSecondaryLocation := false
-
-	if a.actual.SecondaryLocation == "" && desiredPb.SecondaryLocation != "" {
-		// Case 1: Switching from non-failover to failover mode
-		shouldUpdateSecondaryLocation = true
-	} else if a.actual.SecondaryLocation != "" && desiredPb.SecondaryLocation == "" {
-		// Case 2: Switching from failover to non-failover mode
-		if a.actual.PrimaryLocation != desiredSpec.Location {
-			return fmt.Errorf("updating Reservation %s: %s", a.id.String(), "Reservation is not available for change in secondary region")
-		}
-		shouldUpdateSecondaryLocation = true
-	} // In all other cases, ignore the diff in this field
-
-	if shouldUpdateSecondaryLocation {
-		if desiredPb.Edition != pb.Edition_ENTERPRISE_PLUS {
-			return fmt.Errorf("updating Reservation %s: %s", a.id.String(), "secondaryLocation is only available for ENTERPRISE_PLUS")
-		}
-		report.AddField("secondary_location", a.actual.SecondaryLocation, desiredPb.SecondaryLocation)
-		paths = append(paths, "secondary_location")
-	}
-
-	if desiredPb.Autoscale != nil && a.actual.Autoscale != nil && desiredPb.Autoscale.MaxSlots != a.actual.Autoscale.MaxSlots {
-		report.AddField("autoscale", a.actual.Autoscale, desiredPb.Autoscale)
-		paths = append(paths, "autoscale")
-	} else if desiredPb.Autoscale != nil && a.actual.Autoscale == nil {
-		report.AddField("autoscale", a.actual.Autoscale, desiredPb.Autoscale)
-		paths = append(paths, "autoscale")
-	}
-
-	if !reflect.DeepEqual(desiredPb.ReservationGroup, a.actual.ReservationGroup) {
-		report.AddField("reservation_group", a.actual.ReservationGroup, desiredPb.ReservationGroup)
-		paths = append(paths, "reservation_group")
-	}
-
-	if !proto.Equal(desiredPb.GetSchedulingPolicy(), a.actual.GetSchedulingPolicy()) {
-		report.AddField("scheduling_policy", a.actual.GetSchedulingPolicy(), desiredPb.GetSchedulingPolicy())
-		paths = append(paths, "scheduling_policy")
+	paths, err := computeReservationUpdate(a.id.String(), desiredSpec, desiredPb, a.actual, report)
+	if err != nil {
+		return err
 	}
 
 	if len(paths) == 0 {
@@ -289,6 +334,12 @@ func (a *ReservationAdapter) Export(ctx context.Context) (*unstructured.Unstruct
 	obj.Spec = direct.ValueOf(BigQueryReservationReservationSpec_FromProto(mapCtx, a.actual))
 	if mapCtx.Err() != nil {
 		return nil, mapCtx.Err()
+	}
+	// When maxSlots is active, GCP may still populate autoscale with max_slots=0 and
+	// current_slots>=0 in responses. Omit the empty autoscale spec on export so the
+	// exported manifest does not specify both maxSlots and autoscale.
+	if obj.Spec.MaxSlots != nil && *obj.Spec.MaxSlots > 0 && obj.Spec.Autoscale != nil && obj.Spec.Autoscale.MaxSlots == nil {
+		obj.Spec.Autoscale = nil
 	}
 	obj.Spec.ProjectRef = &refs.ProjectRef{External: a.id.Parent().ProjectID}
 	obj.Spec.Location = a.id.Parent().Location
