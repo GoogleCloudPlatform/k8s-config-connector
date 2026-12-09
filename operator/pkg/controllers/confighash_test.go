@@ -20,6 +20,7 @@ import (
 	corev1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/operator/pkg/apis/core/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/operator/pkg/k8s"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
+	"k8s.io/apimachinery/pkg/util/intstr"
 	"k8s.io/utils/ptr"
 )
 
@@ -372,6 +373,41 @@ func TestComputeCCConfigHash(t *testing.T) {
 		}
 		if got := ComputeCCConfigHash(ccUnsetReplicationMode); got != explicitHash {
 			t.Errorf("expected unset resourceReplicationMode hash to equal explicit defaults hash, got %q vs %q", got, explicitHash)
+		}
+	})
+
+	t.Run("rolloutStrategy does not affect config hash", func(t *testing.T) {
+		ccOnlyRollout := &corev1beta1.ConfigConnector{
+			Spec: corev1beta1.ConfigConnectorSpec{
+				Experiments: &corev1beta1.CCExperiments{
+					RolloutStrategy: &corev1beta1.RolloutStrategy{
+						MaxUnavailable: ptr.To(intstr.FromInt(2)),
+					},
+				},
+			},
+		}
+		if got := ComputeCCConfigHash(ccOnlyRollout); got != "" {
+			t.Errorf("expected empty hash when only rolloutStrategy is set, got %q", got)
+		}
+
+		ccBase := &corev1beta1.ConfigConnector{
+			Spec: corev1beta1.ConfigConnectorSpec{
+				Experiments: &corev1beta1.CCExperiments{
+					ResourceSettings: &corev1beta1.ResourceSettings{
+						Mode: corev1beta1.ResourceSettingsModeInclude,
+						Resources: []corev1beta1.ResourceFilter{
+							{Group: ptr.To("storage.cnrm.cloud.google.com"), Kind: ptr.To("StorageBucket")},
+						},
+					},
+				},
+			},
+		}
+		ccWithRollout := ccBase.DeepCopy()
+		ccWithRollout.Spec.Experiments.RolloutStrategy = &corev1beta1.RolloutStrategy{
+			MaxUnavailable: ptr.To(intstr.FromString("25%")),
+		}
+		if ComputeCCConfigHash(ccBase) != ComputeCCConfigHash(ccWithRollout) {
+			t.Errorf("expected rolloutStrategy not to affect ComputeCCConfigHash")
 		}
 	})
 }

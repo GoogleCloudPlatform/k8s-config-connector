@@ -24,6 +24,7 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/operator/pkg/k8s"
 	testcontroller "github.com/GoogleCloudPlatform/k8s-config-connector/operator/pkg/test/controller"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
+	"k8s.io/apimachinery/pkg/util/intstr"
 	"k8s.io/utils/ptr"
 	"sigs.k8s.io/kubebuilder-declarative-pattern/pkg/patterns/declarative/pkg/manifest"
 )
@@ -312,5 +313,38 @@ func TestApplyMultiClusterLeaseLeaderEndpointTypeConfigHash(t *testing.T) {
 				t.Errorf("expected pod template annotation %s to be removed when MultiClusterLease is nil", k8s.CCConfigHashAnnotation)
 			}
 		}
+	}
+}
+
+func TestApplyExperiments_RolloutStrategyValidation(t *testing.T) {
+	ctx := context.Background()
+	r := &Reconciler{}
+
+	validCC := &corev1beta1.ConfigConnector{
+		Spec: corev1beta1.ConfigConnectorSpec{
+			Experiments: &corev1beta1.CCExperiments{
+				RolloutStrategy: &corev1beta1.RolloutStrategy{
+					MaxUnavailable: ptr.To(intstr.FromString("25%")),
+				},
+			},
+		},
+	}
+	mValid := testcontroller.ParseObjects(ctx, t, testcontroller.ClusterModeComponents)
+	if err := r.applyExperiments(ctx, validCC, mValid); err != nil {
+		t.Fatalf("expected valid rolloutStrategy to succeed, got error: %v", err)
+	}
+
+	invalidCC := &corev1beta1.ConfigConnector{
+		Spec: corev1beta1.ConfigConnectorSpec{
+			Experiments: &corev1beta1.CCExperiments{
+				RolloutStrategy: &corev1beta1.RolloutStrategy{
+					MaxUnavailable: ptr.To(intstr.FromInt(0)),
+				},
+			},
+		},
+	}
+	mInvalid := testcontroller.ParseObjects(ctx, t, testcontroller.ClusterModeComponents)
+	if err := r.applyExperiments(ctx, invalidCC, mInvalid); err == nil {
+		t.Fatalf("expected invalid rolloutStrategy (maxUnavailable=0) to fail, got nil")
 	}
 }

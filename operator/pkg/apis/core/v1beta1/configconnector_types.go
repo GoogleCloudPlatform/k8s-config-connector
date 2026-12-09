@@ -17,6 +17,7 @@ package v1beta1
 import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/operator/pkg/k8s"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/util/intstr"
 	addonv1alpha1 "sigs.k8s.io/kubebuilder-declarative-pattern/pkg/patterns/addon/pkg/apis/v1alpha1"
 )
 
@@ -84,6 +85,31 @@ type CCExperiments struct {
 	// for a given resource kind. Keyed by Kind.group (e.g. BigQueryDataset.bigquery.cnrm.cloud.google.com: 50).
 	// +optional
 	MaxConcurrentReconcilesOverrides map[string]int `json:"maxConcurrentReconcilesOverrides,omitempty"`
+
+	// RolloutStrategy controls how global configuration changes (such as resourceSettings)
+	// that require controller-manager pod restarts are rolled out across per-namespace
+	// cnrm-controller-manager StatefulSets in namespaced mode.
+	// When omitted, global configuration changes roll out gradually using the default
+	// maxUnavailable of "10%" (minimum 1).
+	// +optional
+	RolloutStrategy *RolloutStrategy `json:"rolloutStrategy,omitempty"`
+}
+
+// RolloutStrategy configures gradual rolling restarts of per-namespace
+// cnrm-controller-manager StatefulSets when global ConfigConnector experiment
+// settings change in namespaced mode.
+type RolloutStrategy struct {
+	// MaxUnavailable is the maximum number of per-namespace cnrm-controller-manager
+	// StatefulSets that may be simultaneously unavailable (rolling out or not yet ready)
+	// during a global configuration change.
+	// Value can be an absolute positive integer (e.g., 5) or a percentage of existing
+	// per-namespace controller-manager StatefulSets (e.g., "10%").
+	// Absolute number is calculated from percentage by rounding down, with a minimum of 1.
+	// Set to "100%" to update all namespaces immediately without throttling.
+	// Defaults to "10%" (minimum 1).
+	// +optional
+	// +kubebuilder:validation:XValidation:rule="type(self) == int ? self >= 1 : (type(self) == string && self.matches('^([1-9][0-9]?|100)%$'))",message="maxUnavailable must be a positive integer (>= 1) or a percentage between 1% and 100%"
+	MaxUnavailable *intstr.IntOrString `json:"maxUnavailable,omitempty"`
 }
 
 type ResourceSettingsMode string
