@@ -33,6 +33,8 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	}
 	replacements.ReplacePath(".continuousBackupInfo.enabledTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".response.continuousBackupInfo.enabledTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".createCompletionTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".response.createCompletionTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".ipAddress", "10.1.2.3")
 	replacements.ReplacePath(".response.ipAddress", "10.1.2.3")
 	replacements.ReplacePath(".primary.createTime", mockgcpregistry.PlaceholderTimestamp)

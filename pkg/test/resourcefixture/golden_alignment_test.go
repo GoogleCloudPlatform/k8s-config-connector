@@ -40,6 +40,8 @@ var mockGCPSkipFixtures = map[string]bool{
 	"container/v1beta1/containernodepool/containernodepool-windowsnodeconfig": true,
 	// AlloyDB restore continuous backup test relies on pre-existing resources in external project KCC_ALLOYDB_TEST_PROJECT
 	"alloydb/v1beta1/alloydbcluster/restorecontinuesbackupalloydbcluster": true,
+	// AlloyDB restore backup test relies on AlloyDBBackup which is not supported in MockGCP
+	"alloydb/v1beta1/alloydbcluster/restorebackupalloydbcluster": true,
 	// monitoringalertpolicy baseline _http.log was recorded without condition names on update; cannot re-record against real GCP until missing documentation.mimeType is resolved (see #17000)
 	"monitoring/v1beta1/monitoringalertpolicy/monitoringalertpolicy": true,
 	// RunJob baseline _http.log was recorded prior to GCP API returning observedGeneration; cannot re-record without real GCP credentials (see #17000)
@@ -884,11 +886,6 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		delete(v, "violationNotificationsEnabled")
 		delete(v, "billingAccount")
 		delete(v, "resourceSettings")
-
-		// VertexAIMetadataStore state normalization between real GCP and mockgcp
-		if state, ok := v["state"].(map[string]interface{}); ok {
-			delete(state, "diskUtilizationBytes")
-		}
 
 		// ConnectorsConnection specific fields to normalize alignment differences between mock and real GCP responses
 		delete(v, "billingConfig")
