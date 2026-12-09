@@ -30,4 +30,22 @@
 - **Solution**: Maintained the established `apis/logging/generate.sh` pattern where `generate-types` and `generate-identity` target `v1alpha1` with `--prepopulate-resource`, and `generate-mapper` runs with `--prepopulate-resource` against `v1beta1` without `--multiversion` (which still emits the clean v1alpha1 mappers for `LoggingCMEKSetting`). Used singular kind `LoggingCMEKSetting` to adhere to KRM conventions and eliminate kind naming violations.
 - **Impact**: Successfully prepares `LoggingCMEKSetting` for Greenfield Step 1b (judgement queue triage).
 
+### [2026-12-09] LoggingCMEKSetting Step 1b Judgement Queue Triage and Types Finalization
+- **Context**: Triaging `apis/logging/judgement_queue.yaml` and finalizing direct KRM types and identity for `LoggingCMEKSetting` (`logging.cnrm.cloud.google.com/v1alpha1`) under Issue #17431.
+- **Problem**:
+  1. `CmekSettings` in Google Cloud Logging is a singleton resource across 4 root scopes (`projects/{project}/cmekSettings`, `folders/{folder}/cmekSettings`, `organizations/{organization}/cmekSettings`, `billingAccounts/{billing_account}/cmekSettings`).
+  2. The prepopulated spec had `ProjectRef` (required), `ResourceID` (inapplicable for a singleton), `kmsKeyName` as a raw string, and read-only `kmsKeyVersionName` in `Spec`.
+  3. `controllerbuilder generate-identity` hardcodes root prefixes (`projects`, `folders`, `organizations`) but omits `billingAccounts`, necessitating a handwritten multi-parent identity file identical to `LoggingLogScope`.
+  4. The documentation link `https://docs.cloud.google.com/logging/docs/reference/rest/v2/projects.cmekSettings` had failed verification.
+- **Solution**:
+  1. Modeled optional `ProjectRef`, `FolderRef`, `OrganizationRef`, and `BillingAccountRef` on `LoggingCMEKSettingSpec` with CEL validation ensuring exactly one parent is specified.
+  2. Converted `kmsKeyName` to `kmsKeyRef *kmsv1beta1.KMSCryptoKeyRef`.
+  3. Moved read-only `kmsKeyVersionName` from `Spec` to `ObservedState`.
+  4. Removed inapplicable `ResourceID` from singleton `Spec`.
+  5. Updated resource docs URL to `https://cloud.google.com/logging/docs/reference/rest/v2/projects/getCmekSettings` and removed the guess annotation.
+  6. Implemented handwritten `LoggingCMEKSettingIdentity` supporting all four scopes with status cross-checking, and comprehensive unit tests in `loggingcmeksetting_identity_test.go`.
+  7. Resolved all 6 entries for `LoggingCMEKSetting` in `apis/logging/judgement_queue.yaml` and regenerated CRDs, deepcopy, and golden exception files.
+- **Impact**: Prepares `LoggingCMEKSetting` for direct controller implementation (Step 2).
+
+
 

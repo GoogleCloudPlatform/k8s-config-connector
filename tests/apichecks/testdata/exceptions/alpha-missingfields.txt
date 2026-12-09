@@ -7972,8 +7972,10 @@
 [missing_field] crd=livestreamclips.livestream.cnrm.cloud.google.com version=v1alpha1: field ".spec.parentRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=livestreamclips.livestream.cnrm.cloud.google.com version=v1alpha1: field ".spec.slices[].timeSlice.markinTime" is not set in unstructured objects
 [missing_field] crd=livestreamclips.livestream.cnrm.cloud.google.com version=v1alpha1: field ".spec.slices[].timeSlice.markoutTime" is not set in unstructured objects
-[missing_field] crd=loggingcmeksettings.logging.cnrm.cloud.google.com version=v1alpha1: field ".spec.kmsKeyName" is not set in unstructured objects
-[missing_field] crd=loggingcmeksettings.logging.cnrm.cloud.google.com version=v1alpha1: field ".spec.kmsKeyVersionName" is not set in unstructured objects
+[missing_field] crd=loggingcmeksettings.logging.cnrm.cloud.google.com version=v1alpha1: field ".spec.billingAccountRef" is not set; neither 'external' nor 'name' are set
+[missing_field] crd=loggingcmeksettings.logging.cnrm.cloud.google.com version=v1alpha1: field ".spec.folderRef" is not set; neither 'external' nor 'name' are set
+[missing_field] crd=loggingcmeksettings.logging.cnrm.cloud.google.com version=v1alpha1: field ".spec.kmsKeyRef" is not set; neither 'external' nor 'name' are set
+[missing_field] crd=loggingcmeksettings.logging.cnrm.cloud.google.com version=v1alpha1: field ".spec.organizationRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=loggingcmeksettings.logging.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=logginglogscopes.logging.cnrm.cloud.google.com version=v1alpha1: field ".spec.billingAccountRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=logginglogscopes.logging.cnrm.cloud.google.com version=v1alpha1: field ".spec.folderRef" is not set; neither 'external' nor 'name' are set

@@ -15,12 +15,13 @@
 // API sources for LoggingCMEKSetting, recorded by generate-types:
 // +kcc:source:proto=https://github.com/GoogleCloudPlatform/k8s-config-connector/blob/master/mockgcp/apis/google/logging/v2/logging_config.proto
 // +kcc:source:service-docs=https://cloud.google.com/logging/docs/
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/logging/docs/reference/rest/v2/projects.cmekSettings
+// +kcc:source:resource-docs=https://cloud.google.com/logging/docs/reference/rest/v2/projects/getCmekSettings
 
 package v1alpha1
 
 import (
+	billingv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/billing/v1alpha1"
+	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -31,62 +32,49 @@ var LoggingCMEKSettingGVK = GroupVersion.WithKind("LoggingCMEKSetting")
 // LoggingCMEKSettingSpec defines the desired state of LoggingCMEKSetting
 // +kcc:spec:proto=google.logging.v2.CmekSettings
 // +kcc:required-from-proto
+// +kubebuilder:validation:XValidation:rule="(has(self.projectRef) ? 1 : 0) + (has(self.folderRef) ? 1 : 0) + (has(self.organizationRef) ? 1 : 0) + (has(self.billingAccountRef) ? 1 : 0) == 1",message="Exactly one of projectRef, folderRef, organizationRef, or billingAccountRef must be specified."
 type LoggingCMEKSettingSpec struct {
 	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
+	// +optional
+	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef,omitempty"`
 
-	// The LoggingCMEKSetting name. If not given, the metadata.name will be used.
-	ResourceID *string `json:"resourceID,omitempty"`
-	// The resource name for the configured Cloud KMS key.
+	// The folder that this resource belongs to.
+	// +optional
+	FolderRef *refsv1beta1.FolderRef `json:"folderRef,omitempty"`
+
+	// The organization that this resource belongs to.
+	// +optional
+	OrganizationRef *refsv1beta1.OrganizationRef `json:"organizationRef,omitempty"`
+
+	// The billing account that this resource belongs to.
+	// +optional
+	BillingAccountRef *billingv1alpha1.BillingAccountRef `json:"billingAccountRef,omitempty"`
+
+	// The Cloud KMS key used by the Log Router.
 	//
-	//  KMS key name format:
+	// KMS key name format:
 	//
-	//      "projects/[PROJECT_ID]/locations/[LOCATION]/keyRings/[KEYRING]/cryptoKeys/[KEY]"
+	//     "projects/[PROJECT_ID]/locations/[LOCATION]/keyRings/[KEYRING]/cryptoKeys/[KEY]"
 	//
-	//  For example:
+	// For example:
 	//
-	//    `"projects/my-project/locations/us-central1/keyRings/my-ring/cryptoKeys/my-key"`
+	//   `"projects/my-project/locations/us-central1/keyRings/my-ring/cryptoKeys/my-key"`
 	//
+	// To enable CMEK for the Log Router, set this field to a valid
+	// `kmsKeyRef` for which the associated service account has the required
+	// cloudkms.cryptoKeyEncrypterDecrypter roles assigned for the key.
 	//
+	// The Cloud KMS key used by the Log Router can be updated by changing the
+	// `kmsKeyRef` to a new valid key or disabled by unsetting the field. Encryption operations that are in progress will be
+	// completed with the key that was in use when they started. Decryption
+	// operations will be completed using the key that was used at the time of
+	// encryption unless access to that key has been revoked.
 	//
-	//  To enable CMEK for the Log Router, set this field to a valid
-	//  `kms_key_name` for which the associated service account has the required
-	//  cloudkms.cryptoKeyEncrypterDecrypter roles assigned for the key.
-	//
-	//  The Cloud KMS key used by the Log Router can be updated by changing the
-	//  `kms_key_name` to a new valid key name or disabled by setting the key name
-	//  to an empty string. Encryption operations that are in progress will be
-	//  completed with the key that was in use when they started. Decryption
-	//  operations will be completed using the key that was used at the time of
-	//  encryption unless access to that key has been revoked.
-	//
-	//  To disable CMEK for the Log Router, set this field to an empty string.
-	//
-	//  See [Enabling CMEK for Log
-	//  Router](https://cloud.google.com/logging/docs/routing/managed-encryption)
-	//  for more information.
+	// See [Enabling CMEK for Log
+	// Router](https://cloud.google.com/logging/docs/routing/managed-encryption)
+	// for more information.
 	// +kcc:proto:field=google.logging.v2.CmekSettings.kms_key_name
-	KMSKeyName *string `json:"kmsKeyName,omitempty"`
-
-	// The CryptoKeyVersion resource name for the configured Cloud KMS key.
-	//
-	//  KMS key name format:
-	//
-	//      "projects/[PROJECT_ID]/locations/[LOCATION]/keyRings/[KEYRING]/cryptoKeys/[KEY]/cryptoKeyVersions/[VERSION]"
-	//
-	//  For example:
-	//
-	//    `"projects/my-project/locations/us-central1/keyRings/my-ring/cryptoKeys/my-key/cryptoKeyVersions/1"`
-	//
-	//  This is a read-only field used to convey the specific configured
-	//  CryptoKeyVersion of `kms_key` that has been configured. It will be
-	//  populated in cases where the CMEK settings are bound to a single key
-	//  version.
-	//
-	//  If this field is populated, the `kms_key` is tied to a specific
-	//  CryptoKeyVersion.
-	// +kcc:proto:field=google.logging.v2.CmekSettings.kms_key_version_name
-	KMSKeyVersionName *string `json:"kmsKeyVersionName,omitempty"`
+	KMSKeyRef *kmsv1beta1.KMSCryptoKeyRef `json:"kmsKeyRef,omitempty"`
 }
 
 // LoggingCMEKSettingStatus defines the config connector machine state of LoggingCMEKSetting
@@ -108,6 +96,26 @@ type LoggingCMEKSettingStatus struct {
 // LoggingCMEKSettingObservedState is the state of the LoggingCMEKSetting resource as most recently observed in GCP.
 // +kcc:observedstate:proto=google.logging.v2.CmekSettings
 type LoggingCMEKSettingObservedState struct {
+	// The CryptoKeyVersion resource name for the configured Cloud KMS key.
+	//
+	// KMS key name format:
+	//
+	//     "projects/[PROJECT_ID]/locations/[LOCATION]/keyRings/[KEYRING]/cryptoKeys/[KEY]/cryptoKeyVersions/[VERSION]"
+	//
+	// For example:
+	//
+	//   `"projects/my-project/locations/us-central1/keyRings/my-ring/cryptoKeys/my-key/cryptoKeyVersions/1"`
+	//
+	// This is a read-only field used to convey the specific configured
+	// CryptoKeyVersion of `kms_key` that has been configured. It will be
+	// populated in cases where the CMEK settings are bound to a single key
+	// version.
+	//
+	// If this field is populated, the `kms_key` is tied to a specific
+	// CryptoKeyVersion.
+	// +kcc:proto:field=google.logging.v2.CmekSettings.kms_key_version_name
+	KMSKeyVersionName *string `json:"kmsKeyVersionName,omitempty"`
+
 	// Output only. The service account that will be used by the Log Router to
 	//  access your Cloud KMS key.
 	//
