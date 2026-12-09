@@ -44,6 +44,8 @@ type MockService struct {
 	storage storage.Storage
 
 	*computeOperations
+
+	dynamicAddresses map[string]bool
 }
 
 // New creates a MockService.
@@ -52,6 +54,7 @@ func New(env *common.MockEnvironment, storage storage.Storage) mockgcpregistry.M
 		MockEnvironment:   env,
 		storage:           storage,
 		computeOperations: newComputeOperationsService(storage),
+		dynamicAddresses:  make(map[string]bool),
 	}
 	return s
 }

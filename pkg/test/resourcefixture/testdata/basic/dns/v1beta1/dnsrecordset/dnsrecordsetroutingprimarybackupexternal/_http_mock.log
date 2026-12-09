@@ -1,6 +1,6 @@
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/healthChecks/${healthCheckID}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 404 Not Found
 Content-Type: application/json; charset=UTF-8
@@ -30,7 +30,7 @@ X-Xss-Protection: 0
 
 POST https://compute.googleapis.com/compute/v1/projects/${projectId}/global/healthChecks?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 {
   "checkIntervalSec": 30,
@@ -79,7 +79,7 @@ X-Xss-Protection: 0
 ---
 
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}?alt=json&prettyPrint=false
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -111,7 +111,7 @@ X-Xss-Protection: 0
 
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/healthChecks/${healthCheckID}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -150,7 +150,7 @@ X-Xss-Protection: 0
 
 GET https://dns.googleapis.com/dns/v1beta2/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 404 Not Found
 Content-Type: application/json; charset=UTF-8
@@ -181,7 +181,7 @@ X-Xss-Protection: 0
 
 POST https://dns.googleapis.com/dns/v1beta2/projects/${projectId}/managedZones?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 {
   "description": "Managed by Config Connector",
@@ -235,7 +235,7 @@ X-Xss-Protection: 0
 
 GET https://dns.googleapis.com/dns/v1beta2/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -274,7 +274,7 @@ X-Xss-Protection: 0
 ---
 
 GET https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}/rrsets?alt=json&name=cnrm-dns-example-${uniqueId}.com.&prettyPrint=false&type=A
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -293,7 +293,7 @@ X-Xss-Protection: 0
 ---
 
 GET https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}/rrsets?alt=json&prettyPrint=false
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -336,7 +336,7 @@ X-Xss-Protection: 0
 
 POST https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}/changes?alt=json&prettyPrint=false
 Content-Type: application/json
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 {
   "additions": [
@@ -385,11 +385,14 @@ X-Xss-Protection: 0
 {
   "additions": [
     {
+      "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
         "healthCheck": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/healthChecks/${healthCheckID}",
+        "kind": "dns#rRSetRoutingPolicy",
         "primaryBackup": {
           "backupGeoTargets": {
+            "enableFencing": false,
             "items": [
               {
                 "healthCheckedTargets": {
@@ -398,16 +401,20 @@ X-Xss-Protection: 0
                     "1.0.0.1"
                   ]
                 },
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
                 "location": "us-central1"
               }
-            ]
+            ],
+            "kind": "dns#rRSetRoutingPolicyGeoPolicy"
           },
+          "kind": "dns#rRSetRoutingPolicyPrimaryBackupPolicy",
           "primaryTargets": {
             "externalEndpoints": [
               "8.8.8.8",
               "8.8.4.4"
             ]
-          }
+          },
+          "trickleTraffic": 0
         }
       },
       "ttl": 300,
@@ -423,7 +430,7 @@ X-Xss-Protection: 0
 ---
 
 GET https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}/changes/${changeId}?alt=json&prettyPrint=false
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -438,11 +445,14 @@ X-Xss-Protection: 0
 {
   "additions": [
     {
+      "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
         "healthCheck": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/healthChecks/${healthCheckID}",
+        "kind": "dns#rRSetRoutingPolicy",
         "primaryBackup": {
           "backupGeoTargets": {
+            "enableFencing": false,
             "items": [
               {
                 "healthCheckedTargets": {
@@ -451,16 +461,20 @@ X-Xss-Protection: 0
                     "1.0.0.1"
                   ]
                 },
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
                 "location": "us-central1"
               }
-            ]
+            ],
+            "kind": "dns#rRSetRoutingPolicyGeoPolicy"
           },
+          "kind": "dns#rRSetRoutingPolicyPrimaryBackupPolicy",
           "primaryTargets": {
             "externalEndpoints": [
               "8.8.8.8",
               "8.8.4.4"
             ]
-          }
+          },
+          "trickleTraffic": 0
         }
       },
       "ttl": 300,
@@ -476,7 +490,7 @@ X-Xss-Protection: 0
 ---
 
 GET https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}/rrsets?alt=json&name=cnrm-dns-example-${uniqueId}.com.&prettyPrint=false&type=A
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -496,8 +510,10 @@ X-Xss-Protection: 0
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
         "healthCheck": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/healthChecks/${healthCheckID}",
+        "kind": "dns#rRSetRoutingPolicy",
         "primaryBackup": {
           "backupGeoTargets": {
+            "enableFencing": false,
             "items": [
               {
                 "healthCheckedTargets": {
@@ -506,16 +522,20 @@ X-Xss-Protection: 0
                     "1.0.0.1"
                   ]
                 },
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
                 "location": "us-central1"
               }
-            ]
+            ],
+            "kind": "dns#rRSetRoutingPolicyGeoPolicy"
           },
+          "kind": "dns#rRSetRoutingPolicyPrimaryBackupPolicy",
           "primaryTargets": {
             "externalEndpoints": [
               "8.8.8.8",
               "8.8.4.4"
             ]
-          }
+          },
+          "trickleTraffic": 0
         }
       },
       "ttl": 300,
@@ -528,7 +548,7 @@ X-Xss-Protection: 0
 
 POST https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}/changes?alt=json&prettyPrint=false
 Content-Type: application/json
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 {
   "additions": [
@@ -610,11 +630,14 @@ X-Xss-Protection: 0
 {
   "additions": [
     {
+      "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
         "healthCheck": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/healthChecks/${healthCheckID}",
+        "kind": "dns#rRSetRoutingPolicy",
         "primaryBackup": {
           "backupGeoTargets": {
+            "enableFencing": false,
             "items": [
               {
                 "healthCheckedTargets": {
@@ -624,17 +647,21 @@ X-Xss-Protection: 0
                     "1.1.1.2"
                   ]
                 },
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
                 "location": "us-central1"
               }
-            ]
+            ],
+            "kind": "dns#rRSetRoutingPolicyGeoPolicy"
           },
+          "kind": "dns#rRSetRoutingPolicyPrimaryBackupPolicy",
           "primaryTargets": {
             "externalEndpoints": [
               "8.8.8.8",
               "8.8.4.4",
               "8.8.8.9"
             ]
-          }
+          },
+          "trickleTraffic": 0
         }
       },
       "ttl": 300,
@@ -643,11 +670,14 @@ X-Xss-Protection: 0
   ],
   "deletions": [
     {
+      "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
         "healthCheck": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/healthChecks/${healthCheckID}",
+        "kind": "dns#rRSetRoutingPolicy",
         "primaryBackup": {
           "backupGeoTargets": {
+            "enableFencing": false,
             "items": [
               {
                 "healthCheckedTargets": {
@@ -656,16 +686,20 @@ X-Xss-Protection: 0
                     "1.0.0.1"
                   ]
                 },
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
                 "location": "us-central1"
               }
-            ]
+            ],
+            "kind": "dns#rRSetRoutingPolicyGeoPolicy"
           },
+          "kind": "dns#rRSetRoutingPolicyPrimaryBackupPolicy",
           "primaryTargets": {
             "externalEndpoints": [
               "8.8.8.8",
               "8.8.4.4"
             ]
-          }
+          },
+          "trickleTraffic": 0
         }
       },
       "ttl": 300,
@@ -681,7 +715,7 @@ X-Xss-Protection: 0
 ---
 
 GET https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}/changes/${changeId}?alt=json&prettyPrint=false
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -696,11 +730,14 @@ X-Xss-Protection: 0
 {
   "additions": [
     {
+      "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
         "healthCheck": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/healthChecks/${healthCheckID}",
+        "kind": "dns#rRSetRoutingPolicy",
         "primaryBackup": {
           "backupGeoTargets": {
+            "enableFencing": false,
             "items": [
               {
                 "healthCheckedTargets": {
@@ -710,17 +747,21 @@ X-Xss-Protection: 0
                     "1.1.1.2"
                   ]
                 },
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
                 "location": "us-central1"
               }
-            ]
+            ],
+            "kind": "dns#rRSetRoutingPolicyGeoPolicy"
           },
+          "kind": "dns#rRSetRoutingPolicyPrimaryBackupPolicy",
           "primaryTargets": {
             "externalEndpoints": [
               "8.8.8.8",
               "8.8.4.4",
               "8.8.8.9"
             ]
-          }
+          },
+          "trickleTraffic": 0
         }
       },
       "ttl": 300,
@@ -729,11 +770,14 @@ X-Xss-Protection: 0
   ],
   "deletions": [
     {
+      "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
         "healthCheck": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/healthChecks/${healthCheckID}",
+        "kind": "dns#rRSetRoutingPolicy",
         "primaryBackup": {
           "backupGeoTargets": {
+            "enableFencing": false,
             "items": [
               {
                 "healthCheckedTargets": {
@@ -742,16 +786,20 @@ X-Xss-Protection: 0
                     "1.0.0.1"
                   ]
                 },
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
                 "location": "us-central1"
               }
-            ]
+            ],
+            "kind": "dns#rRSetRoutingPolicyGeoPolicy"
           },
+          "kind": "dns#rRSetRoutingPolicyPrimaryBackupPolicy",
           "primaryTargets": {
             "externalEndpoints": [
               "8.8.8.8",
               "8.8.4.4"
             ]
-          }
+          },
+          "trickleTraffic": 0
         }
       },
       "ttl": 300,
@@ -767,7 +815,7 @@ X-Xss-Protection: 0
 ---
 
 GET https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}/rrsets?alt=json&name=cnrm-dns-example-${uniqueId}.com.&prettyPrint=false&type=A
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -787,8 +835,10 @@ X-Xss-Protection: 0
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
         "healthCheck": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/healthChecks/${healthCheckID}",
+        "kind": "dns#rRSetRoutingPolicy",
         "primaryBackup": {
           "backupGeoTargets": {
+            "enableFencing": false,
             "items": [
               {
                 "healthCheckedTargets": {
@@ -798,17 +848,21 @@ X-Xss-Protection: 0
                     "1.1.1.2"
                   ]
                 },
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
                 "location": "us-central1"
               }
-            ]
+            ],
+            "kind": "dns#rRSetRoutingPolicyGeoPolicy"
           },
+          "kind": "dns#rRSetRoutingPolicyPrimaryBackupPolicy",
           "primaryTargets": {
             "externalEndpoints": [
               "8.8.8.8",
               "8.8.4.4",
               "8.8.8.9"
             ]
-          }
+          },
+          "trickleTraffic": 0
         }
       },
       "ttl": 300,
@@ -821,7 +875,7 @@ X-Xss-Protection: 0
 
 POST https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}/changes?alt=json&prettyPrint=false
 Content-Type: application/json
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 {
   "deletions": [
@@ -872,11 +926,14 @@ X-Xss-Protection: 0
 {
   "deletions": [
     {
+      "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
         "healthCheck": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/healthChecks/${healthCheckID}",
+        "kind": "dns#rRSetRoutingPolicy",
         "primaryBackup": {
           "backupGeoTargets": {
+            "enableFencing": false,
             "items": [
               {
                 "healthCheckedTargets": {
@@ -886,17 +943,21 @@ X-Xss-Protection: 0
                     "1.1.1.2"
                   ]
                 },
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
                 "location": "us-central1"
               }
-            ]
+            ],
+            "kind": "dns#rRSetRoutingPolicyGeoPolicy"
           },
+          "kind": "dns#rRSetRoutingPolicyPrimaryBackupPolicy",
           "primaryTargets": {
             "externalEndpoints": [
               "8.8.8.8",
               "8.8.4.4",
               "8.8.8.9"
             ]
-          }
+          },
+          "trickleTraffic": 0
         }
       },
       "ttl": 300,
@@ -912,7 +973,7 @@ X-Xss-Protection: 0
 ---
 
 GET https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}/changes/${changeId}?alt=json&prettyPrint=false
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -927,11 +988,14 @@ X-Xss-Protection: 0
 {
   "deletions": [
     {
+      "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
         "healthCheck": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/healthChecks/${healthCheckID}",
+        "kind": "dns#rRSetRoutingPolicy",
         "primaryBackup": {
           "backupGeoTargets": {
+            "enableFencing": false,
             "items": [
               {
                 "healthCheckedTargets": {
@@ -941,17 +1005,21 @@ X-Xss-Protection: 0
                     "1.1.1.2"
                   ]
                 },
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
                 "location": "us-central1"
               }
-            ]
+            ],
+            "kind": "dns#rRSetRoutingPolicyGeoPolicy"
           },
+          "kind": "dns#rRSetRoutingPolicyPrimaryBackupPolicy",
           "primaryTargets": {
             "externalEndpoints": [
               "8.8.8.8",
               "8.8.4.4",
               "8.8.8.9"
             ]
-          }
+          },
+          "trickleTraffic": 0
         }
       },
       "ttl": 300,
@@ -968,7 +1036,7 @@ X-Xss-Protection: 0
 
 GET https://dns.googleapis.com/dns/v1beta2/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -1008,7 +1076,7 @@ X-Xss-Protection: 0
 
 DELETE https://dns.googleapis.com/dns/v1beta2/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -1026,7 +1094,7 @@ X-Xss-Protection: 0
 
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/healthChecks/${healthCheckID}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -1065,7 +1133,7 @@ X-Xss-Protection: 0
 
 DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/global/healthChecks/${healthCheckID}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -1095,7 +1163,7 @@ X-Xss-Protection: 0
 ---
 
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}?alt=json&prettyPrint=false
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
