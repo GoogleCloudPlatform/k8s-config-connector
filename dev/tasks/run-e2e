@@ -107,7 +107,13 @@ if [[ "${E2E_GCP_TARGET}" == "real" ]]; then
   fi
   echo "Using GCP_PROJECT_ID: ${GCP_PROJECT_ID}"
   export GCP_PROJECT_ID
-  export GOOGLE_CLOUD_QUOTA_PROJECT="${GCP_PROJECT_ID}"
+
+  # Do NOT export GOOGLE_CLOUD_QUOTA_PROJECT here: Google's gRPC PerRPCCredentials
+  # would inject an x-goog-user-project header that cannot be detected by
+  # metadata.FromOutgoingContext in the test harness interceptor, causing a
+  # duplicate comma-separated header ("<project>,<project>") on gRPC calls.
+  # The e2e harness (config/tests/samples/create/harness.go) is the single source
+  # of truth for default X-Goog-User-Project / x-goog-user-project injection.
 
   parent_type=$(gcloud projects describe ${GCP_PROJECT_ID} --format='value(parent.type)')
   if [[ "${parent_type}" == "folder" ]]; then
