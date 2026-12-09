@@ -177,6 +177,9 @@ func (a *pubSubSubscriptionAdapter) Create(ctx context.Context, createOp *direct
 
 	desired := proto.CloneOf(a.desired)
 	desired.Name = a.id.String()
+	if err := common.ReconcileProtoLabels(ctx, createOp.GetUnstructured(), desired, nil, "labels"); err != nil {
+		return fmt.Errorf("reconciling labels for pubsub subscription %s: %w", a.id.String(), err)
+	}
 
 	created, err := a.gcpClient.CreateSubscription(ctx, desired)
 	if err != nil {
@@ -223,6 +226,9 @@ func (a *pubSubSubscriptionAdapter) Update(ctx context.Context, updateOp *direct
 
 	desired := proto.CloneOf(a.desired)
 	desired.Name = a.id.String()
+	if err := common.ReconcileProtoLabels(ctx, updateOp.GetUnstructured(), desired, a.actual, "labels"); err != nil {
+		return fmt.Errorf("reconciling labels for pubsub subscription %s: %w", a.id, err)
+	}
 
 	diffs, updateMask, err := compareSubscription(ctx, a.actual, desired)
 	if err != nil {

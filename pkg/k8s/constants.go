@@ -107,6 +107,13 @@ const (
 	BackoffMaxDelayInSecondsAnnotation = "cnrm.cloud.google.com/backoff-max-delay-in-seconds"
 	DefaultBackoffMaxDelay             = 120 * time.Second
 	DefaultBackoffBaseDelay            = 250 * time.Millisecond
+
+	// Label preservation policy annotations.
+	LabelModeAnnotation     = "cnrm.cloud.google.com/label-mode"
+	LabelModeAuthoritative  = "authoritative"
+	LabelModeMerge          = "merge"
+	OwnedLabelsAnnotation   = "cnrm.cloud.google.com/owned-labels"
+	IgnoredLabelsAnnotation = "cnrm.cloud.google.com/ignored-labels"
 )
 
 var (

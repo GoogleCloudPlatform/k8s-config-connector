@@ -16,17 +16,20 @@ package conversion_test
 
 import (
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/dcl/constants"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/dcl/conversion"
 	dclmetadata "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/dcl/metadata"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/k8s"
 	testdclschemaloader "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/test/dclschemaloader"
 	testservicemetadataloader "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/test/servicemetadataloader"
 
 	dclunstruct "github.com/GoogleCloudPlatform/declarative-resource-client-library/unstructured"
 	"github.com/google/go-cmp/cmp"
 	"github.com/nasa9084/go-openapi"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 )
 
@@ -2118,6 +2121,267 @@ func TestLabelsConversion(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestLabelsConversionWithLiveLabels(t *testing.T) {
+	stvUserLabels := dclunstruct.ServiceTypeVersion{
+		Service: "test1",
+		Type:    "UserLabelsRes",
+		Version: "beta",
+	}
+	schemas := map[string]*openapi.Schema{
+		"test1_beta_bar":               dclSchemaMap["test1_beta_bar"],
+		"test1_beta_nolabelsextension": dclSchemaMap["test1_beta_nolabelsextension"],
+		"test1_beta_userlabelsres": {
+			Type: "object",
+			Properties: map[string]*openapi.Schema{
+				"project": {Type: "string"},
+				"name":    {Type: "string"},
+				"userLabels": {
+					Type:                 "object",
+					AdditionalProperties: &openapi.Schema{Type: "string"},
+				},
+			},
+			Extension: map[string]interface{}{
+				"x-dcl-parent-container": "project",
+				"x-dcl-labels":           "userLabels",
+			},
+		},
+	}
+	smLoader := dclmetadata.NewFromServiceList([]dclmetadata.ServiceMetadata{
+		{
+			Name:                 "test1",
+			APIVersion:           "v1alpha1",
+			ServiceNameUsedByDCL: "test1",
+			Resources: []dclmetadata.Resource{
+				{Kind: "Test1Bar", DCLType: "Bar", DCLVersion: "beta", Releasable: true},
+				{Kind: "Test1NoLabelsExtension", DCLType: "NoLabelsExtension", DCLVersion: "beta", Releasable: true},
+				{Kind: "Test1UserLabelsRes", DCLType: "UserLabelsRes", DCLVersion: "beta", Releasable: true},
+			},
+		},
+	})
+	converter := conversion.New(testdclschemaloader.New(schemas), smLoader)
+
+	makeObj := func(kind string, labels, annotations map[string]string) *unstructured.Unstructured {
+		ann := map[string]string{
+			"cnrm.cloud.google.com/project-id": "dcl-test",
+		}
+		for k, v := range annotations {
+			ann[k] = v
+		}
+		u := &unstructured.Unstructured{
+			Object: map[string]interface{}{
+				"kind":       kind,
+				"apiVersion": "test1.cnrm.cloud.google.com/v1alpha1",
+				"spec": map[string]interface{}{
+					"resourceID": "my-res",
+				},
+			},
+		}
+		u.SetName("my-res")
+		u.SetNamespace("test-system")
+		u.SetLabels(labels)
+		u.SetAnnotations(ann)
+		return u
+	}
+
+	tests := []struct {
+		name          string
+		krmObj        *unstructured.Unstructured
+		liveLabels    map[string]string
+		deleting      bool
+		wantLabelsKey string
+		wantLabels    map[string]interface{}
+		wantNoLabels  bool
+		wantErrSub    string
+		expectedSTV   dclunstruct.ServiceTypeVersion
+	}{
+		{
+			name:          "default authoritative wipes external live labels",
+			krmObj:        makeObj("Test1Bar", map[string]string{"app": "web"}, nil),
+			liveLabels:    map[string]string{"finops": "team-a", "managed-by-cnrm": "true"},
+			expectedSTV:   stvBar,
+			wantLabelsKey: "labels",
+			wantLabels: map[string]interface{}{
+				"app":             "web",
+				"managed-by-cnrm": "true",
+			},
+		},
+		{
+			name: "merge mode preserves external labels, overrides KRM key, filters KRM-prefixed labels",
+			krmObj: makeObj("Test1Bar", map[string]string{
+				"app":              "web-v2",
+				"example.io/owner": "krm-only",
+			}, map[string]string{
+				k8s.LabelModeAnnotation: k8s.LabelModeMerge,
+			}),
+			liveLabels: map[string]string{
+				"app":             "web-v1",
+				"finops":          "team-a",
+				"managed-by-cnrm": "true",
+			},
+			expectedSTV:   stvBar,
+			wantLabelsKey: "labels",
+			wantLabels: map[string]interface{}{
+				"app":             "web-v2",
+				"finops":          "team-a",
+				"managed-by-cnrm": "true",
+			},
+		},
+		{
+			name: "merge mode supports non-standard x-dcl-labels=userLabels",
+			krmObj: makeObj("Test1UserLabelsRes", map[string]string{
+				"app": "monitoring",
+			}, map[string]string{
+				k8s.LabelModeAnnotation: k8s.LabelModeMerge,
+			}),
+			liveLabels: map[string]string{
+				"finops": "team-a",
+			},
+			expectedSTV:   stvUserLabels,
+			wantLabelsKey: "userLabels",
+			wantLabels: map[string]interface{}{
+				"app":             "monitoring",
+				"finops":          "team-a",
+				"managed-by-cnrm": "true",
+			},
+		},
+		{
+			name: "owned-labels deletes removed owned key and preserves non-owned live key",
+			krmObj: makeObj("Test1Bar", map[string]string{
+				"app-tier": "frontend",
+			}, map[string]string{
+				k8s.OwnedLabelsAnnotation: "app-*",
+			}),
+			liveLabels: map[string]string{
+				"app-old": "gone",
+				"finops":  "team-a",
+			},
+			expectedSTV:   stvBar,
+			wantLabelsKey: "labels",
+			wantLabels: map[string]interface{}{
+				"app-tier":        "frontend",
+				"finops":          "team-a",
+				"managed-by-cnrm": "true",
+			},
+		},
+		{
+			name: "ignored-labels preserves matching live key and deletes non-ignored absent key",
+			krmObj: makeObj("Test1Bar", map[string]string{
+				"app": "web",
+			}, map[string]string{
+				k8s.IgnoredLabelsAnnotation: "finops-*",
+			}),
+			liveLabels: map[string]string{
+				"removed":      "gone",
+				"finops-owner": "team-a",
+			},
+			expectedSTV:   stvBar,
+			wantLabelsKey: "labels",
+			wantLabels: map[string]interface{}{
+				"app":             "web",
+				"finops-owner":    "team-a",
+				"managed-by-cnrm": "true",
+			},
+		},
+		{
+			name: "create with nil liveLabels works under merge mode",
+			krmObj: makeObj("Test1Bar", map[string]string{
+				"app": "web",
+			}, map[string]string{
+				k8s.LabelModeAnnotation: k8s.LabelModeMerge,
+			}),
+			liveLabels:    nil,
+			expectedSTV:   stvBar,
+			wantLabelsKey: "labels",
+			wantLabels: map[string]interface{}{
+				"app":             "web",
+				"managed-by-cnrm": "true",
+			},
+		},
+		{
+			name: "resource without x-dcl-labels does not set labels under merge mode",
+			krmObj: makeObj("Test1NoLabelsExtension", map[string]string{
+				"app": "web",
+			}, map[string]string{
+				k8s.LabelModeAnnotation: k8s.LabelModeMerge,
+			}),
+			liveLabels:   map[string]string{"finops": "team-a"},
+			expectedSTV:  stvNolabelsextension,
+			wantNoLabels: true,
+		},
+		{
+			name: "invalid annotation fails closed even on resource without x-dcl-labels",
+			krmObj: makeObj("Test1NoLabelsExtension", nil, map[string]string{
+				k8s.LabelModeAnnotation: "invalid",
+			}),
+			wantErrSub: "invalid value",
+		},
+		{
+			name: "invalid annotation fails closed on resource with x-dcl-labels",
+			krmObj: makeObj("Test1Bar", map[string]string{"other": "v"}, map[string]string{
+				k8s.OwnedLabelsAnnotation: "app-*",
+			}),
+			wantErrSub: "not matched by",
+		},
+		{
+			name: "deleting resource bypasses invalid annotation",
+			krmObj: makeObj("Test1Bar", map[string]string{"app": "web"}, map[string]string{
+				k8s.LabelModeAnnotation: "invalid",
+			}),
+			deleting:      true,
+			expectedSTV:   stvBar,
+			wantLabelsKey: "labels",
+			wantLabels: map[string]interface{}{
+				"app":             "web",
+				"managed-by-cnrm": "true",
+			},
+		},
+	}
+
+	for _, tc := range tests {
+		tc := tc
+		t.Run(tc.name, func(t *testing.T) {
+			if tc.deleting {
+				now := metav1.Now()
+				tc.krmObj.SetDeletionTimestamp(&now)
+			}
+			got, err := converter.KRMObjectToDCLObjectWithLiveLabels(tc.krmObj, tc.liveLabels)
+			if tc.wantErrSub != "" {
+				if err == nil {
+					t.Fatalf("expected error containing %q, got nil", tc.wantErrSub)
+				}
+				if !strings.Contains(err.Error(), tc.wantErrSub) {
+					t.Fatalf("error = %q, want substring %q", err.Error(), tc.wantErrSub)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+			if got.STV != tc.expectedSTV {
+				t.Errorf("STV = %v, want %v", got.STV, tc.expectedSTV)
+			}
+			if tc.wantNoLabels {
+				if _, exists := got.Object["labels"]; exists {
+					t.Errorf("expected no 'labels' key in DCL object, got %v", got.Object["labels"])
+				}
+				return
+			}
+			if diff := cmp.Diff(tc.wantLabels, got.Object[tc.wantLabelsKey]); diff != "" {
+				t.Errorf("DCL %s mismatch (-want +got):\n%s", tc.wantLabelsKey, diff)
+			}
+		})
+	}
+
+	t.Run("KRMObjectToDCLObject ignores invalid annotation for FetchLiveState/Delete safety", func(t *testing.T) {
+		obj := makeObj("Test1Bar", map[string]string{"app": "web"}, map[string]string{
+			k8s.LabelModeAnnotation: "invalid",
+		})
+		if _, err := converter.KRMObjectToDCLObject(obj); err != nil {
+			t.Fatalf("KRMObjectToDCLObject should not fail on invalid label policy annotation: %v", err)
+		}
+	})
 }
 
 func TestConverter_DCLObjectToKRMObject_WithStatus(t *testing.T) {

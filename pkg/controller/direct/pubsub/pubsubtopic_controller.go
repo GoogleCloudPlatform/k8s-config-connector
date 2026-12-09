@@ -28,6 +28,7 @@ import (
 	pb "cloud.google.com/go/pubsub/v2/apiv1/pubsubpb"
 
 	"google.golang.org/api/option"
+	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
@@ -166,7 +167,12 @@ func (a *pubSubTopicAdapter) Create(ctx context.Context, createOp *directbase.Cr
 	log := klog.FromContext(ctx)
 	log.Info("creating pubsub topic", "name", a.id)
 
-	created, err := a.gcpClient.CreateTopic(ctx, a.desired)
+	desired := proto.CloneOf(a.desired)
+	if err := common.ReconcileProtoLabels(ctx, createOp.GetUnstructured(), desired, nil, "labels"); err != nil {
+		return fmt.Errorf("reconciling labels for pubsub topic %s: %w", a.id.String(), err)
+	}
+
+	created, err := a.gcpClient.CreateTopic(ctx, desired)
 	if err != nil {
 		return fmt.Errorf("creating pubsub topic %s: %w", a.id.String(), err)
 	}
@@ -179,7 +185,12 @@ func (a *pubSubTopicAdapter) Update(ctx context.Context, updateOp *directbase.Up
 	log := klog.FromContext(ctx)
 	log.V(2).Info("updating pubsub topic", "name", a.id)
 
-	diffs, updateMask, err := compareTopic(ctx, a.actual, a.desired)
+	desired := proto.CloneOf(a.desired)
+	if err := common.ReconcileProtoLabels(ctx, updateOp.GetUnstructured(), desired, a.actual, "labels"); err != nil {
+		return fmt.Errorf("reconciling labels for pubsub topic %s: %w", a.id, err)
+	}
+
+	diffs, updateMask, err := compareTopic(ctx, a.actual, desired)
 	if err != nil {
 		return err
 	}
@@ -193,7 +204,7 @@ func (a *pubSubTopicAdapter) Update(ctx context.Context, updateOp *directbase.Up
 	structuredreporting.ReportDiff(ctx, diffs)
 
 	req := &pb.UpdateTopicRequest{
-		Topic:      a.desired,
+		Topic:      desired,
 		UpdateMask: updateMask,
 	}
 

@@ -59,6 +59,17 @@ func SQLInstanceKRMToGCP(in *krm.SQLInstance, actual *api.DatabaseInstance, fiel
 		// SwitchTransactionLogsToCloudStorageEnabled is not supported in KRM API.
 	}
 
+	// Reconcile GCP userLabels according to any opt-in label preservation policy.
+	var liveLabels map[string]string
+	if actual != nil && actual.Settings != nil {
+		liveLabels = actual.Settings.UserLabels
+	}
+	userLabels, err := label.GCPLabelsForObject(in, liveLabels)
+	if err != nil {
+		return nil, fmt.Errorf("reconciling labels: %w", err)
+	}
+	out.Settings.UserLabels = userLabels
+
 	// Here be dragons.
 	ApplySQLInstanceGCPDefaults(in, out, actual, fieldMetadata)
 

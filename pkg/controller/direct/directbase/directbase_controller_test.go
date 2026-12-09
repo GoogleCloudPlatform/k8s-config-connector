@@ -26,6 +26,7 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/lifecyclehandler"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/ratelimiter"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/k8s"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/label"
 	"google.golang.org/api/googleapi"
 
 	corev1 "k8s.io/api/core/v1"
@@ -58,11 +59,13 @@ func (m *mockJitterGenerator) JitteredReenqueue(gvk schema.GroupVersionKind, obj
 }
 
 type mockModel struct {
-	adapter Adapter
-	err     error
+	adapter                Adapter
+	err                    error
+	adapterForObjectCalled bool
 }
 
 func (m *mockModel) AdapterForObject(ctx context.Context, op *AdapterForObjectOperation) (Adapter, error) {
+	m.adapterForObjectCalled = true
 	return m.adapter, m.err
 }
 
@@ -80,9 +83,13 @@ type mockAdapter struct {
 
 	createCalled bool
 	createErr    error
+	createPolicy label.Policy
+	createHasPol bool
 
 	updateCalled bool
 	updateErr    error
+	updatePolicy label.Policy
+	updateHasPol bool
 }
 
 func (a *mockAdapter) Find(ctx context.Context) (bool, error) {
@@ -96,11 +103,13 @@ func (a *mockAdapter) Delete(ctx context.Context, op *DeleteOperation) (bool, er
 
 func (a *mockAdapter) Create(ctx context.Context, op *CreateOperation) error {
 	a.createCalled = true
+	a.createPolicy, a.createHasPol = label.PolicyFromContext(ctx)
 	return a.createErr
 }
 
 func (a *mockAdapter) Update(ctx context.Context, op *UpdateOperation) error {
 	a.updateCalled = true
+	a.updatePolicy, a.updateHasPol = label.PolicyFromContext(ctx)
 	return a.updateErr
 }
 
@@ -1539,5 +1548,251 @@ func TestUpdateStatus_NoOpGuard(t *testing.T) {
 	}
 	if countingClient.updateCount != 1 {
 		t.Fatalf("expected 1 status update for bumped generation, got %d", countingClient.updateCount)
+	}
+}
+
+func TestReconcile_LabelPolicy_PropagatesContextToCreateAndUpdate(t *testing.T) {
+	tests := []struct {
+		name        string
+		annotations map[string]string
+		findFound   bool
+		wantMode    label.Mode
+		wantOwned   []string
+		wantIgnored []string
+	}{
+		{
+			name:        "merge mode propagates to Update",
+			annotations: map[string]string{k8s.LabelModeAnnotation: k8s.LabelModeMerge},
+			findFound:   true,
+			wantMode:    label.ModeMerge,
+		},
+		{
+			name:        "owned-labels propagates to Create",
+			annotations: map[string]string{k8s.OwnedLabelsAnnotation: "app-*,env"},
+			findFound:   false,
+			wantMode:    label.ModeAuthoritative,
+			wantOwned:   []string{"app-*", "env"},
+		},
+		{
+			name:        "ignored-labels propagates to Update",
+			annotations: map[string]string{k8s.IgnoredLabelsAnnotation: "finops-*,goog-*"},
+			findFound:   true,
+			wantMode:    label.ModeAuthoritative,
+			wantIgnored: []string{"finops-*", "goog-*"},
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx := context.Background()
+			scheme := runtime.NewScheme()
+			_ = corev1.AddToScheme(scheme)
+			_ = operatorv1beta1.AddToScheme(scheme)
+
+			u := &unstructured.Unstructured{}
+			u.SetGroupVersionKind(testGVK)
+			u.SetName("test-label-policy")
+			u.SetNamespace("test-ns")
+			u.SetAnnotations(tc.annotations)
+
+			adapter := &mockAdapter{findFound: tc.findFound}
+			model := &mockModel{adapter: adapter}
+			k8sClient := fake.NewClientBuilder().
+				WithScheme(scheme).
+				WithStatusSubresource(u).
+				WithRuntimeObjects(u).
+				Build()
+
+			r := &DirectReconciler{
+				LifecycleHandler: lifecyclehandler.NewLifecycleHandler(k8sClient, record.NewFakeRecorder(100)),
+				Client:           k8sClient,
+				scheme:           scheme,
+				gvk:              testGVK,
+				model:            model,
+				jitterGenerator:  &mockJitterGenerator{},
+				rateLimiter:      ratelimiter.NewDynamicRateLimiter(),
+			}
+
+			req := reconcile.Request{
+				NamespacedName: types.NamespacedName{Namespace: "test-ns", Name: "test-label-policy"},
+			}
+			if _, err := r.Reconcile(ctx, req); err != nil {
+				t.Fatalf("Reconcile() unexpected error: %v", err)
+			}
+
+			var gotPolicy label.Policy
+			var hasPolicy bool
+			if tc.findFound {
+				if !adapter.updateCalled {
+					t.Fatalf("expected Update() to be called")
+				}
+				gotPolicy, hasPolicy = adapter.updatePolicy, adapter.updateHasPol
+			} else {
+				if !adapter.createCalled {
+					t.Fatalf("expected Create() to be called")
+				}
+				gotPolicy, hasPolicy = adapter.createPolicy, adapter.createHasPol
+			}
+			if !hasPolicy {
+				t.Fatalf("expected label.Policy to be attached to ctx")
+			}
+			if gotPolicy.Mode != tc.wantMode {
+				t.Errorf("policy.Mode = %q, want %q", gotPolicy.Mode, tc.wantMode)
+			}
+			if strings.Join(gotPolicy.OwnedLabels, ",") != strings.Join(tc.wantOwned, ",") {
+				t.Errorf("policy.OwnedLabels = %v, want %v", gotPolicy.OwnedLabels, tc.wantOwned)
+			}
+			if strings.Join(gotPolicy.IgnoredLabels, ",") != strings.Join(tc.wantIgnored, ",") {
+				t.Errorf("policy.IgnoredLabels = %v, want %v", gotPolicy.IgnoredLabels, tc.wantIgnored)
+			}
+		})
+	}
+}
+
+func TestReconcile_LabelPolicy_InvalidAnnotationFailsClosed(t *testing.T) {
+	tests := []struct {
+		name        string
+		annotations map[string]string
+		wantErrSub  string
+	}{
+		{
+			name:        "invalid label-mode",
+			annotations: map[string]string{k8s.LabelModeAnnotation: "invalid"},
+			wantErrSub:  "invalid value",
+		},
+		{
+			name: "mutually exclusive owned-labels and ignored-labels",
+			annotations: map[string]string{
+				k8s.OwnedLabelsAnnotation:   "app-*",
+				k8s.IgnoredLabelsAnnotation: "finops-*",
+			},
+			wantErrSub: "mutually exclusive",
+		},
+		{
+			name: "merge combined with owned-labels",
+			annotations: map[string]string{
+				k8s.LabelModeAnnotation:   k8s.LabelModeMerge,
+				k8s.OwnedLabelsAnnotation: "app-*",
+			},
+			wantErrSub: "cannot be combined",
+		},
+		{
+			name:        "malformed pattern",
+			annotations: map[string]string{k8s.IgnoredLabelsAnnotation: "[unclosed"},
+			wantErrSub:  "syntax error in pattern",
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx := context.Background()
+			scheme := runtime.NewScheme()
+			_ = corev1.AddToScheme(scheme)
+			_ = operatorv1beta1.AddToScheme(scheme)
+
+			u := &unstructured.Unstructured{}
+			u.SetGroupVersionKind(testGVK)
+			u.SetName("test-invalid-policy")
+			u.SetNamespace("test-ns")
+			u.SetAnnotations(tc.annotations)
+
+			adapter := &mockAdapter{findFound: true}
+			model := &mockModel{adapter: adapter}
+			k8sClient := fake.NewClientBuilder().
+				WithScheme(scheme).
+				WithStatusSubresource(u).
+				WithRuntimeObjects(u).
+				Build()
+
+			r := &DirectReconciler{
+				LifecycleHandler: lifecyclehandler.NewLifecycleHandler(k8sClient, record.NewFakeRecorder(100)),
+				Client:           k8sClient,
+				scheme:           scheme,
+				gvk:              testGVK,
+				model:            model,
+				jitterGenerator:  &mockJitterGenerator{},
+				rateLimiter:      ratelimiter.NewDynamicRateLimiter(),
+			}
+
+			req := reconcile.Request{
+				NamespacedName: types.NamespacedName{Namespace: "test-ns", Name: "test-invalid-policy"},
+			}
+			_, err := r.Reconcile(ctx, req)
+			if err == nil {
+				t.Fatalf("expected Reconcile() to fail on invalid label policy annotation")
+			}
+			if !strings.Contains(err.Error(), tc.wantErrSub) {
+				t.Fatalf("Reconcile() error = %q, want substring %q", err.Error(), tc.wantErrSub)
+			}
+			if model.adapterForObjectCalled {
+				t.Errorf("expected AdapterForObject() NOT to be called when label policy validation fails")
+			}
+			if adapter.createCalled || adapter.updateCalled {
+				t.Errorf("expected neither Create() nor Update() to be called on invalid label policy")
+			}
+
+			got := &unstructured.Unstructured{}
+			got.SetGroupVersionKind(testGVK)
+			if getErr := k8sClient.Get(ctx, req.NamespacedName, got); getErr != nil {
+				t.Fatalf("failed to fetch updated object: %v", getErr)
+			}
+			conds, found, _ := unstructured.NestedSlice(got.Object, "status", "conditions")
+			if !found || len(conds) == 0 {
+				t.Fatalf("expected Ready condition to be recorded on status")
+			}
+			first := conds[0].(map[string]any)
+			if first["status"] != string(corev1.ConditionFalse) || first["reason"] != k8s.UpdateFailed {
+				t.Errorf("Ready condition = (%v, %v), want (False, UpdateFailed)", first["status"], first["reason"])
+			}
+		})
+	}
+}
+
+func TestReconcile_LabelPolicy_DeleteBypassesInvalidAnnotation(t *testing.T) {
+	ctx := context.Background()
+	scheme := runtime.NewScheme()
+	_ = corev1.AddToScheme(scheme)
+	_ = operatorv1beta1.AddToScheme(scheme)
+
+	u := &unstructured.Unstructured{}
+	u.SetGroupVersionKind(testGVK)
+	u.SetName("test-delete-invalid-policy")
+	u.SetNamespace("test-ns")
+	u.SetAnnotations(map[string]string{
+		k8s.LabelModeAnnotation: "invalid-mode",
+	})
+	now := metav1.Now()
+	u.SetDeletionTimestamp(&now)
+	u.SetFinalizers([]string{k8s.ControllerFinalizerName})
+
+	adapter := &mockAdapter{
+		findFound:     true,
+		deleteDeleted: true,
+	}
+	model := &mockModel{adapter: adapter}
+	k8sClient := fake.NewClientBuilder().
+		WithScheme(scheme).
+		WithStatusSubresource(u).
+		WithRuntimeObjects(u).
+		Build()
+
+	r := &DirectReconciler{
+		LifecycleHandler: lifecyclehandler.NewLifecycleHandler(k8sClient, record.NewFakeRecorder(100)),
+		Client:           k8sClient,
+		scheme:           scheme,
+		gvk:              testGVK,
+		model:            model,
+		jitterGenerator:  &mockJitterGenerator{},
+		rateLimiter:      ratelimiter.NewDynamicRateLimiter(),
+	}
+
+	req := reconcile.Request{
+		NamespacedName: types.NamespacedName{Namespace: "test-ns", Name: "test-delete-invalid-policy"},
+	}
+	if _, err := r.Reconcile(ctx, req); err != nil {
+		t.Fatalf("Delete reconcile with invalid label-mode annotation failed: %v", err)
+	}
+	if !adapter.deleteCalled {
+		t.Errorf("expected Adapter.Delete() to be called even when label-mode annotation is invalid")
 	}
 }

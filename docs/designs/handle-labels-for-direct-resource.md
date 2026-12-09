@@ -103,4 +103,12 @@ spec:
 
 For brownfield resources, the Terraform/DCL controllers map Kubernetes `metadata.labels` to GCP labels. To avoid breaking existing users, the direct controller **must** keep the same behavior.
 
-See the [kcc-direct-brownfield-labels](../../.gemini/skills/kcc-direct-brownfield-labels/SKILL.md) skill has more detail.
+See the [kcc-direct-brownfield-labels](../../.gemini/skills/kcc-direct-brownfield-labels/SKILL.md) skill for more detail.
+
+### Opt-In External GCP Label Preservation
+
+Direct controllers should support Config Connector's opt-in label preservation policy annotations (`cnrm.cloud.google.com/label-mode`, `cnrm.cloud.google.com/owned-labels`, and `cnrm.cloud.google.com/ignored-labels`, parsed and attached to `ctx` by `directbase`):
+
+* **Greenfield helper (`common.CompareGreenfieldSpecAndLabels`)**: Automatically reconciles labels against `actualProto` using `label.GCPLabelsForUpdate(ctx, u, actualLabels)`.
+* **Brownfield helper (`common.CompareBrownfieldSpecAndLabels` + `common.ReconcileProtoLabels`)**: `CompareBrownfieldSpecAndLabels` computes policy-aware label diffs against `actualProto`. Callers that populate `desired.Labels` before invoking the Update RPC must also call `common.ReconcileProtoLabels(ctx, u, desired, a.actual, "labels")` (passing `nil` on Create and `a.actual` on Update) so preserved external labels are carried in the outbound request.
+* **Custom adapters**: Use `label.GCPLabelsForUpdate(ctx, u, actualLabels)` (for `metadata.labels`-mapped controllers) or `label.SpecLabelsForUpdate(ctx, u, desiredLabels, actualLabels, includeManagedByCNRM)` (for `label.ComputeLabels` / `spec.labels`-mapped controllers) before diffing and sending Create/Update requests. See [Preserving External GCP Labels](../features/label-preservation.md) for full user-facing semantics.

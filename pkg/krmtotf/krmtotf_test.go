@@ -16,9 +16,11 @@ package krmtotf_test
 
 import (
 	"context"
+	"strings"
 	"testing"
 
 	corekccv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/core/v1alpha1"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/k8s"
 	. "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/krmtotf"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/test"
 	testcontroller "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/test/controller"
@@ -31,6 +33,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 	corev1 "k8s.io/api/core/v1"
 	v1 "k8s.io/api/core/v1"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	k8sschema "k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/apimachinery/pkg/types"
@@ -1349,6 +1352,290 @@ func TestKRMResourceResourceIDToTFConfig(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestKRMResourceToTFResourceConfigWithLabelPolicy(t *testing.T) {
+	smLoader := testservicemappingloader.NewForUnitTest()
+
+	tests := []struct {
+		name           string
+		labelsField    string
+		krmLabels      map[string]string
+		annotations    map[string]string
+		liveState      *terraform.InstanceState
+		deleting       bool
+		expectedConfig map[string]interface{}
+		wantErrSub     string
+	}{
+		{
+			name:        "default authoritative wipes external live labels",
+			labelsField: "map_key",
+			krmLabels:   map[string]string{"app": "web"},
+			liveState: &terraform.InstanceState{
+				ID: "res-1",
+				Attributes: map[string]string{
+					"map_key.%":               "2",
+					"map_key.finops":          "team-a",
+					"map_key.managed-by-cnrm": "true",
+				},
+			},
+			expectedConfig: map[string]interface{}{
+				"map_key": map[string]interface{}{
+					"app":             "web",
+					"managed-by-cnrm": "true",
+				},
+			},
+		},
+		{
+			name:        "merge mode preserves external top-level labels and overrides matching KRM key",
+			labelsField: "map_key",
+			krmLabels: map[string]string{
+				"app":              "web-v2",
+				"example.io/owner": "krm-only",
+			},
+			annotations: map[string]string{
+				k8s.LabelModeAnnotation: k8s.LabelModeMerge,
+			},
+			liveState: &terraform.InstanceState{
+				ID: "res-1",
+				Attributes: map[string]string{
+					"map_key.%":               "3",
+					"map_key.app":             "web-v1",
+					"map_key.finops":          "team-a",
+					"map_key.managed-by-cnrm": "true",
+				},
+			},
+			expectedConfig: map[string]interface{}{
+				"map_key": map[string]interface{}{
+					"app":             "web-v2",
+					"finops":          "team-a",
+					"managed-by-cnrm": "true",
+				},
+			},
+		},
+		{
+			name:        "merge mode preserves nested labels (settings.user_labels pattern)",
+			labelsField: "nested_object_key.nested_map_key",
+			krmLabels:   map[string]string{"app": "db"},
+			annotations: map[string]string{
+				k8s.LabelModeAnnotation: k8s.LabelModeMerge,
+			},
+			liveState: &terraform.InstanceState{
+				ID: "sql-1",
+				Attributes: map[string]string{
+					"nested_object_key.#":                        "1",
+					"nested_object_key.0.nested_map_key.%":       "2",
+					"nested_object_key.0.nested_map_key.finops":  "team-a",
+					"nested_object_key.0.nested_map_key.managed": "ext",
+				},
+			},
+			expectedConfig: map[string]interface{}{
+				"nested_object_key": []interface{}{
+					map[string]interface{}{
+						"nested_map_key": map[string]interface{}{
+							"app":             "db",
+							"finops":          "team-a",
+							"managed":         "ext",
+							"managed-by-cnrm": "true",
+						},
+					},
+				},
+			},
+		},
+		{
+			name:        "owned-labels deletes removed owned key and preserves non-owned live key",
+			labelsField: "map_key",
+			krmLabels:   map[string]string{"app-tier": "frontend"},
+			annotations: map[string]string{
+				k8s.OwnedLabelsAnnotation: "app-*",
+			},
+			liveState: &terraform.InstanceState{
+				ID: "res-1",
+				Attributes: map[string]string{
+					"map_key.%":               "3",
+					"map_key.app-old":         "gone",
+					"map_key.finops":          "team-a",
+					"map_key.managed-by-cnrm": "true",
+				},
+			},
+			expectedConfig: map[string]interface{}{
+				"map_key": map[string]interface{}{
+					"app-tier":        "frontend",
+					"finops":          "team-a",
+					"managed-by-cnrm": "true",
+				},
+			},
+		},
+		{
+			name:        "ignored-labels preserves matching live key and deletes non-ignored absent key",
+			labelsField: "map_key",
+			krmLabels:   map[string]string{"app": "web"},
+			annotations: map[string]string{
+				k8s.IgnoredLabelsAnnotation: "finops-*",
+			},
+			liveState: &terraform.InstanceState{
+				ID: "res-1",
+				Attributes: map[string]string{
+					"map_key.%":               "3",
+					"map_key.removed":         "gone",
+					"map_key.finops-owner":    "team-a",
+					"map_key.managed-by-cnrm": "true",
+				},
+			},
+			expectedConfig: map[string]interface{}{
+				"map_key": map[string]interface{}{
+					"app":             "web",
+					"finops-owner":    "team-a",
+					"managed-by-cnrm": "true",
+				},
+			},
+		},
+		{
+			name:        "create with empty liveState succeeds under merge mode",
+			labelsField: "map_key",
+			krmLabels:   map[string]string{"app": "web"},
+			annotations: map[string]string{
+				k8s.LabelModeAnnotation: k8s.LabelModeMerge,
+			},
+			liveState: &terraform.InstanceState{},
+			expectedConfig: map[string]interface{}{
+				"map_key": map[string]interface{}{
+					"app":             "web",
+					"managed-by-cnrm": "true",
+				},
+			},
+		},
+		{
+			name:        "invalid annotation fails closed even when MetadataMapping.Labels is empty",
+			labelsField: "",
+			annotations: map[string]string{
+				k8s.LabelModeAnnotation: "bogus",
+			},
+			liveState:  &terraform.InstanceState{},
+			wantErrSub: "invalid value",
+		},
+		{
+			name:        "unowned KRM label fails closed on create",
+			labelsField: "map_key",
+			krmLabels:   map[string]string{"other": "val"},
+			annotations: map[string]string{
+				k8s.OwnedLabelsAnnotation: "app-*",
+			},
+			liveState:  &terraform.InstanceState{},
+			wantErrSub: "not matched by",
+		},
+		{
+			name:        "deleting resource bypasses invalid label policy annotation",
+			labelsField: "map_key",
+			krmLabels:   map[string]string{"app": "web"},
+			annotations: map[string]string{
+				k8s.LabelModeAnnotation: "bogus",
+			},
+			deleting:  true,
+			liveState: &terraform.InstanceState{},
+			expectedConfig: map[string]interface{}{
+				"map_key": map[string]interface{}{
+					"app":             "web",
+					"managed-by-cnrm": "true",
+				},
+			},
+		},
+	}
+
+	for _, tc := range tests {
+		tc := tc
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			c := mgr.GetClient()
+			r := resourceSkeleton()
+			r.ResourceConfig = corekccv1alpha1.ResourceConfig{
+				MetadataMapping: corekccv1alpha1.MetadataMapping{
+					Labels: tc.labelsField,
+				},
+			}
+			r.SetName("test-res")
+			r.SetNamespace(testvariable.NewUniqueID())
+			r.SetLabels(tc.krmLabels)
+			r.SetAnnotations(tc.annotations)
+			if tc.deleting {
+				now := metav1.Now()
+				r.SetDeletionTimestamp(&now)
+			}
+
+			actual, _, err := KRMResourceToTFResourceConfigWithLabelPolicy(r, c, smLoader, tc.liveState, nil, true)
+			if tc.wantErrSub != "" {
+				if err == nil {
+					t.Fatalf("expected error containing %q, got nil", tc.wantErrSub)
+				}
+				if !strings.Contains(err.Error(), tc.wantErrSub) {
+					t.Fatalf("error = %q, want substring %q", err.Error(), tc.wantErrSub)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+			if !test.Equals(t, tc.expectedConfig, actual.Raw) {
+				t.Fatalf("config mismatch:\ngot:  %#v\nwant: %#v", actual.Raw, tc.expectedConfig)
+			}
+		})
+	}
+
+	t.Run("WithFieldsPresetForRead ignores invalid label policy annotation for Delete safety", func(t *testing.T) {
+		c := mgr.GetClient()
+		r := resourceSkeleton()
+		r.ResourceConfig = corekccv1alpha1.ResourceConfig{
+			MetadataMapping: corekccv1alpha1.MetadataMapping{
+				Labels: "map_key",
+			},
+		}
+		r.SetName("test-delete-res")
+		r.SetNamespace(testvariable.NewUniqueID())
+		r.SetAnnotations(map[string]string{
+			k8s.LabelModeAnnotation: "invalid-mode",
+		})
+		if _, err := WithFieldsPresetForRead(map[string]interface{}{}, r, c, smLoader); err != nil {
+			t.Fatalf("WithFieldsPresetForRead should not fail on invalid label policy annotation: %v", err)
+		}
+	})
+
+	t.Run("ResolveSpecAndStatusWithResourceID does not leak external labels into spec under merge or absent", func(t *testing.T) {
+		for _, stateIntoSpec := range []string{k8s.StateMergeIntoSpec, k8s.StateAbsentInSpec} {
+			t.Run(stateIntoSpec, func(t *testing.T) {
+				r := resourceSkeleton()
+				r.ResourceConfig = corekccv1alpha1.ResourceConfig{
+					MetadataMapping: corekccv1alpha1.MetadataMapping{
+						Labels: "map_key",
+					},
+				}
+				r.SetAnnotations(map[string]string{
+					k8s.StateIntoSpecAnnotation: stateIntoSpec,
+					k8s.LabelModeAnnotation:     k8s.LabelModeMerge,
+				})
+				r.SetLabels(map[string]string{"app": "web"})
+				liveState := &terraform.InstanceState{
+					ID: "res-1",
+					Attributes: map[string]string{
+						"string_key":              "hello",
+						"map_key.%":               "3",
+						"map_key.app":             "web",
+						"map_key.finops":          "team-a",
+						"map_key.managed-by-cnrm": "true",
+					},
+				}
+				spec, status := ResolveSpecAndStatusWithResourceID(r, liveState)
+				if _, exists := spec["mapKey"]; exists {
+					t.Errorf("external labels leaked into spec under state-into-spec=%s: %v", stateIntoSpec, spec)
+				}
+				if _, exists := status["mapKey"]; exists {
+					t.Errorf("external labels leaked into status under state-into-spec=%s: %v", stateIntoSpec, status)
+				}
+				if _, leaked := r.GetLabels()["finops"]; leaked {
+					t.Errorf("external labels leaked into metadata.labels under state-into-spec=%s: %v", stateIntoSpec, r.GetLabels())
+				}
+			})
+		}
+	})
 }
 
 func TestMain(m *testing.M) {
