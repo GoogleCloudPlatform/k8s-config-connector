@@ -20,7 +20,6 @@
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -31,18 +30,14 @@ var AIPlatformRAGFileGVK = GroupVersion.WithKind("AIPlatformRAGFile")
 // +kcc:spec:proto=google.cloud.aiplatform.v1.RagFile
 // +kcc:required-from-proto
 type AIPlatformRAGFileSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
+	// The AIPlatformRAGCorpus this AIPlatformRAGFile is created under.
+	// +required
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="parentRef is immutable"
+	ParentRef *AIPlatformRAGCorpusRef `json:"parentRef"`
 
-	// The location of this resource.
-	Location *string `json:"location"`
-
-	// A reference to the projects/{project}/locations/{location}/ragCorpora/{rag_corpus} this resource belongs to.
-	// +kcc:guess
-	// RagCorporaRef *AIPlatformRAGCorpusRef `json:"ragCorporaRef,omitempty"`
-
-	// The AIPlatformRAGFile name. If not given, the metadata.name will be used.
+	// The AIPlatformRAGFile ID (which is server-generated). This field is acquire-only: if not given, a new AIPlatformRAGFile is created with a server-assigned ID; if given, Config Connector will acquire the existing resource with this ID.
 	ResourceID *string `json:"resourceID,omitempty"`
+
 	// The RagFile is imported from a Slack channel.
 	// +kcc:proto:field=google.cloud.aiplatform.v1.RagFile.slack_source
 	SlackSource *SlackSource `json:"slackSource,omitempty"`

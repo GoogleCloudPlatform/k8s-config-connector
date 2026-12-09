@@ -142,11 +142,9 @@ spec:
                 required:
                 - jiraQueries
                 type: object
-              location:
-                description: The location of this resource.
-                type: string
-              projectRef:
-                description: The project that this resource belongs to.
+              parentRef:
+                description: The AIPlatformRAGCorpus this AIPlatformRAGFile is created
+                  under.
                 oneOf:
                 - not:
                     required:
@@ -163,23 +161,24 @@ spec:
                   - external
                 properties:
                   external:
-                    description: The `projectID` field of a project, when not managed
-                      by Config Connector.
-                    type: string
-                  kind:
-                    description: The kind of the Project resource; optional but must
-                      be `Project` if provided.
+                    description: A reference to an externally managed AIPlatformRAGCorpus
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/ragCorpora/{{ragCorpusID}}".
                     type: string
                   name:
-                    description: The `name` field of a `Project` resource.
+                    description: The name of a AIPlatformRAGCorpus resource.
                     type: string
                   namespace:
-                    description: The `namespace` field of a `Project` resource.
+                    description: The namespace of a AIPlatformRAGCorpus resource.
                     type: string
                 type: object
+                x-kubernetes-validations:
+                - message: parentRef is immutable
+                  rule: self == oldSelf
               resourceID:
-                description: The AIPlatformRAGFile name. If not given, the metadata.name
-                  will be used.
+                description: 'The AIPlatformRAGFile ID (which is server-generated).
+                  This field is acquire-only: if not given, a new AIPlatformRAGFile
+                  is created with a server-assigned ID; if given, Config Connector
+                  will acquire the existing resource with this ID.'
                 type: string
               sharePointSources:
                 description: The RagFile is imported from a SharePoint source.
@@ -333,8 +332,7 @@ spec:
                 type: object
             required:
             - displayName
-            - location
-            - projectRef
+            - parentRef
             type: object
           status:
             description: AIPlatformRAGFileStatus defines the config connector machine

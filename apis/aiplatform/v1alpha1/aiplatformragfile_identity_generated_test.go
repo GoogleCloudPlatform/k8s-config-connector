@@ -29,9 +29,10 @@ import (
 
 func TestAIPlatformRAGFileIdentity_Conformance(t *testing.T) {
 	identity.AssertConformance(t, identity.ConformanceCase[AIPlatformRAGFileIdentity]{
-		SampleExternal: "projects/my-project/locations/us-central1/ragCorpora/my-rag-corpus/ragFiles/my-rag-file",
-		WantHost:       "aiplatform.googleapis.com",
-		WantParent:     "projects/my-project/locations/us-central1/ragCorpora/my-rag-corpus",
+		SampleExternal:        "projects/my-project/locations/us-central1/ragCorpora/my-rag-corpus/ragFiles/my-rag-file",
+		WantHost:              "aiplatform.googleapis.com",
+		WantParent:            "projects/my-project/locations/us-central1/ragCorpora/my-rag-corpus",
+		ExpectServerGenerated: true,
 		WantIdentity: &AIPlatformRAGFileIdentity{
 			Project:   "my-project",
 			Location:  "us-central1",

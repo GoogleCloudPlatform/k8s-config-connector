@@ -24,17 +24,17 @@ package v1alpha1
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/identity"
-	refs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/gcpurls"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
 
 var (
-	_ identity.IdentityV2 = &AIPlatformRAGFileIdentity{}
-	_ identity.Resource   = &AIPlatformRAGFile{}
+	_ identity.ServerGeneratedIdentity = &AIPlatformRAGFileIdentity{}
+	_ identity.Resource                = &AIPlatformRAGFile{}
 )
 
 var AIPlatformRAGFileIdentityFormat = gcpurls.Template[AIPlatformRAGFileIdentity]("aiplatform.googleapis.com", "projects/{project}/locations/{location}/ragCorpora/{ragCorpus}/ragFiles/{ragFile}")
@@ -46,6 +46,10 @@ type AIPlatformRAGFileIdentity struct {
 	Location  string
 	RagCorpus string
 	RagFile   string
+}
+
+func (i *AIPlatformRAGFileIdentity) HasIdentitySpecified() bool {
+	return i.RagFile != ""
 }
 
 func (i *AIPlatformRAGFileIdentity) String() string {
@@ -74,33 +78,21 @@ func (i *AIPlatformRAGFileIdentity) ParentString() string {
 }
 
 func getIdentityFromAIPlatformRAGFileSpec(ctx context.Context, reader client.Reader, obj *AIPlatformRAGFile) (*AIPlatformRAGFileIdentity, error) {
-	resourceID, err := refs.GetResourceID(obj)
-	if err != nil {
-		return nil, fmt.Errorf("cannot resolve resource ID: %w", err)
-	}
+	resourceID := common.ValueOf(obj.Spec.ResourceID)
 
-	projectID, err := refs.ResolveProjectID(ctx, reader, obj)
-	if err != nil {
-		return nil, fmt.Errorf("cannot resolve project: %w", err)
+	if obj.Spec.ParentRef == nil {
+		return nil, fmt.Errorf("spec.parentRef is required")
 	}
-
-	location, err := refs.GetLocation(obj)
-	if err != nil {
-		return nil, fmt.Errorf("cannot resolve location: %w", err)
+	parentRef := *obj.Spec.ParentRef
+	if err := parentRef.Normalize(ctx, reader, obj.GetNamespace()); err != nil {
+		return nil, fmt.Errorf("resolving spec.parentRef: %w", err)
 	}
-
-	// +kcc:guess reason=identity-root-unknown
-	ragCorpus := ""
-	if ragCorpus == "" {
-		return nil, fmt.Errorf("cannot resolve rag_corpus for AIPlatformRAGFile")
+	parsed := &AIPlatformRAGFileIdentity{}
+	if err := parsed.FromExternal(strings.TrimSuffix(parentRef.GetExternal(), "/") + "/ragFiles" + "/_"); err != nil {
+		return nil, fmt.Errorf("parsing spec.parentRef external=%q: %w", parentRef.GetExternal(), err)
 	}
-
-	return &AIPlatformRAGFileIdentity{
-		Project:   projectID,
-		Location:  location,
-		RagCorpus: ragCorpus,
-		RagFile:   resourceID,
-	}, nil
+	parsed.RagFile = resourceID
+	return parsed, nil
 }
 
 func (obj *AIPlatformRAGFile) GetIdentity(ctx context.Context, reader client.Reader) (identity.Identity, error) {
@@ -115,6 +107,10 @@ func (obj *AIPlatformRAGFile) GetIdentity(ctx context.Context, reader client.Rea
 		statusIdentity := &AIPlatformRAGFileIdentity{}
 		if err := statusIdentity.FromExternal(externalRef); err != nil {
 			return nil, err
+		}
+
+		if specIdentity.RagFile == "" {
+			specIdentity.RagFile = statusIdentity.RagFile
 		}
 
 		if statusIdentity.String() != specIdentity.String() {

@@ -597,3 +597,24 @@
      - All package unit tests, identity conformance test, apichecks, linters, and license checks pass cleanly.
 - **Impact**: `AIPlatformRAGFile` direct KRM types, identity, reference, and judgement queue are successfully prepopulated and ready for Step 1b (Judgement Queue Triage).
 
+### [2026-12-09] Greenfield Step 1b: Triaging Judgement Queue and Finalizing Direct KRM Types and Identity for AIPlatformRAGFile
+- **Context**: Triaging `apis/aiplatform/judgement_queue.yaml` and finalizing direct KRM types, identity, and references for `AIPlatformRAGFile` (`aiplatform.cnrm.cloud.google.com/v1alpha1`, Issue #17446).
+- **Implementation & Learnings**:
+  1. **Parent Hierarchy**:
+     - `RagFile` is a child of `RagCorpus`: `projects/{project}/locations/{location}/ragCorpora/{rag_corpus}/ragFiles/{rag_file}`.
+     - Following `judgement/references/PARENT_AND_IDENTITY.md` (Case B), replaced `ProjectRef`, `Location`, and guessed `RagCorporaRef` with a required, immutable `ParentRef *AIPlatformRAGCorpusRef` on `AIPlatformRAGFileSpec`.
+     - `controllerbuilder generate-identity` generated `AIPlatformRAGFileIdentity` resolving `parentRef` and setting `specIdentity.RagFile = resourceID` with status/spec cross-check.
+  2. **Server-Generated ID**:
+     - `RagFile.name` is output-only in the proto, and creation via `UploadRagFile` has no client ID field.
+     - Documented `ResourceID` as server-generated in `AIPlatformRAGFileSpec` comments, enabling `controllerbuilder generate-identity` to implement `identity.ServerGeneratedIdentity`.
+  3. **References & Exceptions**:
+     - In `JiraSource` and `SlackSource`, `apiKeyConfig` wraps `APIAuth_APIKeyConfig` which already points to `SecretManagerSecretVersionRef`.
+     - Because `io.proto` has the SecretVersion resource template in the doc comments of `api_key_config`, `TestMissingRefs` flagged `apiKeyConfig` as a reference. Added deliberate entries to `tests/apichecks/testdata/exceptions/refs_deferred.txt` noting the nested `SecretManagerSecretVersionRef`.
+     - Confirmed non-GCP external IDs (`channelID`, `clientID`, `driveID`, `sharepointFolderID`, `tenantID`) are `not-applicable`.
+  4. **Judgement Queue Triage**:
+     - Resolved all 16 open entries in `apis/aiplatform/judgement_queue.yaml` with appropriate `resolution` and `note`.
+  5. **Validation**:
+     - Re-ran `apis/aiplatform/generate.sh`, updated `alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`, and verified all identity conformance tests, `TestMissingRefs`, `TestJudgementQueueIsWellFormed`, and `tests/apichecks` pass cleanly.
+- **Impact**: `AIPlatformRAGFile` direct KRM types, identity, references, and CRD manifests are triaged and finalized according to KCC base KRM standards.
+
+
