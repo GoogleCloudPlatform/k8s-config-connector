@@ -553,6 +553,7 @@ func unmarshalDynamicJSON(reg *descriptorRegistry, msgDesc protoreflect.MessageD
 		"google.cloud.developerconnect.v1.InsightsConfig",
 		"google.cloud.ids.v1.Endpoint",
 		"google.cloud.compute.v1.InstanceGroupManager",
+		"google.cloud.bigquery.v2.Job",
 		"google.cloud.securitycenter.v1.EventThreatDetectionCustomModule",
 		"google.cloud.workstations.v1.WorkstationCluster",
 		"google.cloud.workstations.v1.Workstation",

@@ -362,6 +362,9 @@ func (c *Classifier) matchDependencyFromList(e *logparser.Entry, uPath string, p
 }
 
 func matchesPrimaryResourceDirectly(e *logparser.Entry, primary *fixture.KRMResource, deps []*fixture.KRMResource) bool {
+	if strings.HasPrefix(primary.Kind, "IAM") && (strings.Contains(e.Request.URL, ":setIamPolicy") || strings.Contains(e.Request.URL, ":getIamPolicy") || strings.Contains(e.Request.URL, ":testIamPermissions")) {
+		return true
+	}
 	uPath := e.CleanURLPath()
 	if urlTargetsKindCollection(uPath, primary.Kind, primary.Group) {
 		sharedCol := false
@@ -487,6 +490,9 @@ func matchesDepTokenInURLOrBody(e *logparser.Entry, uPath, depName string, dep, 
 	suffix := uPath[idx+len(depName):]
 	if strings.HasPrefix(suffix, ":") {
 		rawVerb := strings.TrimPrefix(suffix, ":")
+		if isIAMPrimary && (rawVerb == "setIamPolicy" || rawVerb == "getIamPolicy" || rawVerb == "testIamPermissions") {
+			return false
+		}
 		if actionVerbTargetsChildPrimary(rawVerb, primaryKind, primaryGroup, depKind, depGroup) {
 			return false
 		}
