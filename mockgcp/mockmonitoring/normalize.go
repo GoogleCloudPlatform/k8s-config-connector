@@ -15,6 +15,7 @@
 package mockmonitoring
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockgcpregistry"
@@ -79,9 +80,9 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	replacements.ReplacePath(".alertPolicies[].mutationRecords[].mutatedBy", emailPlaceholder)
 
 	// MetricDescriptor
-	replacements.ReplacePath(".monitoredResourceTypes", placeholderMonitoredResourceTypes)
-	replacements.ReplacePath(".status.monitoredResourceTypes", placeholderMonitoredResourceTypes)
-	replacements.ReplacePath(".metricDescriptors[].monitoredResourceTypes", placeholderMonitoredResourceTypes)
+	replacements.ReplacePath(".monitoredResourceTypes", slices.Clone(placeholderMonitoredResourceTypes))
+	replacements.ReplacePath(".status.monitoredResourceTypes", slices.Clone(placeholderMonitoredResourceTypes))
+	replacements.ReplacePath(".metricDescriptors[].monitoredResourceTypes", slices.Clone(placeholderMonitoredResourceTypes))
 }
 
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {

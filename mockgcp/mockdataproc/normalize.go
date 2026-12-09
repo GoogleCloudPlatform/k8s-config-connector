@@ -55,6 +55,9 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 		replacements.ReplacePath(".response.runtimeInfo.version", "2.2.0")
 		replacements.ReplacePath(".sessions[].runtimeConfig.version", "2.2.0")
 		replacements.ReplacePath(".sessions[].runtimeInfo.version", "2.2.0")
+		replacements.ReplacePath(".spec.runtimeConfig.version", "2.2.0")
+		replacements.ReplacePath(".status.observedState.runtimeInfo.version", "2.2.0")
+		replacements.ReplacePath(".status.runtimeInfo.version", "2.2.0")
 	}
 
 	// metrics are volatile and more "data plane"
@@ -96,14 +99,6 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 		if sessionUUID != "" {
 			replacements.ReplaceStringValue(sessionUUID, "00000000-0000-0000-0000-000000000001")
 		}
-
-		event.VisitResponseStringValues(func(path string, value string) {
-			if strings.HasSuffix(path, "runtimeConfig.version") || strings.HasSuffix(path, "runtimeInfo.version") {
-				if value != "" {
-					replacements.ReplaceStringValue(value, "2.2.0")
-				}
-			}
-		})
 		return
 	}
 
