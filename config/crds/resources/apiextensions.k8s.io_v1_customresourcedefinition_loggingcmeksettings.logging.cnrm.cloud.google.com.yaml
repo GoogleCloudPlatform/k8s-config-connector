@@ -15,13 +15,13 @@ spec:
   names:
     categories:
     - gcp
-    kind: LoggingCMEKSettings
-    listKind: LoggingCMEKSettingsList
+    kind: LoggingCMEKSetting
+    listKind: LoggingCMEKSettingList
     plural: loggingcmeksettings
     shortNames:
+    - gcploggingcmeksetting
     - gcploggingcmeksettings
-    - gcploggingcmeksettings
-    singular: loggingcmeksettings
+    singular: loggingcmeksetting
   preserveUnknownFields: false
   scope: Namespaced
   versions:
@@ -44,8 +44,7 @@ spec:
     name: v1alpha1
     schema:
       openAPIV3Schema:
-        description: LoggingCMEKSettings is the Schema for the LoggingCMEKSettings
-          API
+        description: LoggingCMEKSetting is the Schema for the LoggingCMEKSetting API
         properties:
           apiVersion:
             description: 'APIVersion defines the versioned schema of this representation
@@ -60,7 +59,7 @@ spec:
           metadata:
             type: object
           spec:
-            description: LoggingCMEKSettingsSpec defines the desired state of LoggingCMEKSettings
+            description: LoggingCMEKSettingSpec defines the desired state of LoggingCMEKSetting
             properties:
               kmsKeyName:
                 description: |-
@@ -144,15 +143,15 @@ spec:
                     type: string
                 type: object
               resourceID:
-                description: The LoggingCMEKSettings name. If not given, the metadata.name
+                description: The LoggingCMEKSetting name. If not given, the metadata.name
                   will be used.
                 type: string
             required:
             - projectRef
             type: object
           status:
-            description: LoggingCMEKSettingsStatus defines the config connector machine
-              state of LoggingCMEKSettings
+            description: LoggingCMEKSettingStatus defines the config connector machine
+              state of LoggingCMEKSetting
             properties:
               conditions:
                 description: Conditions represent the latest available observations
@@ -181,7 +180,7 @@ spec:
                   type: object
                 type: array
               externalRef:
-                description: A unique specifier for the LoggingCMEKSettings resource
+                description: A unique specifier for the LoggingCMEKSetting resource
                   in GCP.
                 type: string
               observedGeneration:

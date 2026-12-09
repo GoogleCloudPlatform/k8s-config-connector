@@ -27,14 +27,14 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/identity"
 )
 
-func TestLoggingCMEKSettingsIdentity_Conformance(t *testing.T) {
-	identity.AssertConformance(t, identity.ConformanceCase[LoggingCMEKSettingsIdentity]{
+func TestLoggingCMEKSettingIdentity_Conformance(t *testing.T) {
+	identity.AssertConformance(t, identity.ConformanceCase[LoggingCMEKSettingIdentity]{
 		SampleExternal: "projects/my-project/cmekSettings",
 		WantHost:       "logging.googleapis.com",
 		WantParent:     "projects/my-project",
-		WantIdentity: &LoggingCMEKSettingsIdentity{
+		WantIdentity: &LoggingCMEKSettingIdentity{
 			Project: "my-project",
 		},
-		Ref: &LoggingCMEKSettingsRef{},
+		Ref: &LoggingCMEKSettingRef{},
 	})
 }

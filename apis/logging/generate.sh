@@ -48,19 +48,20 @@ ${CONTROLLERBUILDER} generate-types \
   --api-version "logging.cnrm.cloud.google.com/v1alpha1" \
   --prepopulate-resource \
   --resource LoggingLogScope:LogScope \
-  --resource LoggingCMEKSettings:CmekSettings
+  --resource LoggingCMEKSetting:CmekSettings
 
 ${CONTROLLERBUILDER} generate-identity \
   --service google.logging.v2 \
   --api-version "logging.cnrm.cloud.google.com/v1alpha1" \
   --resource LoggingLogScope:LogScope \
-  --resource LoggingCMEKSettings:CmekSettings
+  --resource LoggingCMEKSetting:CmekSettings
 
 ${CONTROLLERBUILDER} generate-mapper \
     --service google.logging.v2 \
     --api-version "logging.cnrm.cloud.google.com/v1beta1" \
     --skip-proto LogScope \
-    --include-skipped-output
+    --include-skipped-output \
+    --prepopulate-resource
 
 cd ${REPO_ROOT}
 if [[ -z "${SKIP_GENERATE_CRDS:-}" ]]; then

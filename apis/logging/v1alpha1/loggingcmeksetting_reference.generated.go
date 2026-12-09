@@ -31,62 +31,62 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
 
-var _ refs.Ref = &LoggingCMEKSettingsRef{}
+var _ refs.Ref = &LoggingCMEKSettingRef{}
 
-// LoggingCMEKSettingsRef is a reference to a GCP LoggingCMEKSettings resource.
-type LoggingCMEKSettingsRef struct {
-	// A reference to an externally managed LoggingCMEKSettings resource.
+// LoggingCMEKSettingRef is a reference to a GCP LoggingCMEKSetting resource.
+type LoggingCMEKSettingRef struct {
+	// A reference to an externally managed LoggingCMEKSetting resource.
 	// Should be in the format "projects/{{projectID}}/cmekSettings".
 	External string `json:"external,omitempty"`
 
-	// The name of a LoggingCMEKSettings resource.
+	// The name of a LoggingCMEKSetting resource.
 	Name string `json:"name,omitempty"`
 
-	// The namespace of a LoggingCMEKSettings resource.
+	// The namespace of a LoggingCMEKSetting resource.
 	Namespace string `json:"namespace,omitempty"`
 }
 
 func init() {
-	refs.Register(&LoggingCMEKSettingsRef{}, &LoggingCMEKSettings{})
+	refs.Register(&LoggingCMEKSettingRef{}, &LoggingCMEKSetting{})
 }
 
-func (r *LoggingCMEKSettingsRef) GetGVK() schema.GroupVersionKind {
-	return LoggingCMEKSettingsGVK
+func (r *LoggingCMEKSettingRef) GetGVK() schema.GroupVersionKind {
+	return LoggingCMEKSettingGVK
 }
 
-func (r *LoggingCMEKSettingsRef) GetNamespacedName() types.NamespacedName {
+func (r *LoggingCMEKSettingRef) GetNamespacedName() types.NamespacedName {
 	return types.NamespacedName{
 		Name:      r.Name,
 		Namespace: r.Namespace,
 	}
 }
 
-func (r *LoggingCMEKSettingsRef) GetExternal() string {
+func (r *LoggingCMEKSettingRef) GetExternal() string {
 	return r.External
 }
 
-func (r *LoggingCMEKSettingsRef) SetExternal(ref string) {
+func (r *LoggingCMEKSettingRef) SetExternal(ref string) {
 	r.External = ref
 	r.Name = ""
 	r.Namespace = ""
 }
 
-func (r *LoggingCMEKSettingsRef) ValidateExternal(ref string) error {
-	id := &LoggingCMEKSettingsIdentity{}
+func (r *LoggingCMEKSettingRef) ValidateExternal(ref string) error {
+	id := &LoggingCMEKSettingIdentity{}
 	if err := id.FromExternal(ref); err != nil {
 		return err
 	}
 	return nil
 }
 
-func (r *LoggingCMEKSettingsRef) ParseExternalToIdentity() (identity.Identity, error) {
-	id := &LoggingCMEKSettingsIdentity{}
+func (r *LoggingCMEKSettingRef) ParseExternalToIdentity() (identity.Identity, error) {
+	id := &LoggingCMEKSettingIdentity{}
 	if err := id.FromExternal(r.External); err != nil {
 		return nil, err
 	}
 	return id, nil
 }
 
-func (r *LoggingCMEKSettingsRef) Normalize(ctx context.Context, reader client.Reader, defaultNamespace string) error {
+func (r *LoggingCMEKSettingRef) Normalize(ctx context.Context, reader client.Reader, defaultNamespace string) error {
 	return refs.Normalize(ctx, reader, r, defaultNamespace)
 }

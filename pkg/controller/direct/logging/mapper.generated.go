@@ -46,16 +46,16 @@ func BigQueryDatasetObservedState_ToProto(mapCtx *direct.MapContext, in *krm.Big
 	out.DatasetId = direct.ValueOf(in.DatasetID)
 	return out
 }
-func LoggingCMEKSettingsObservedState_FromProto(mapCtx *direct.MapContext, in *pb.CmekSettings) *krmloggingv1alpha1.LoggingCMEKSettingsObservedState {
+func LoggingCMEKSettingObservedState_FromProto(mapCtx *direct.MapContext, in *pb.CmekSettings) *krmloggingv1alpha1.LoggingCMEKSettingObservedState {
 	if in == nil {
 		return nil
 	}
-	out := &krmloggingv1alpha1.LoggingCMEKSettingsObservedState{}
+	out := &krmloggingv1alpha1.LoggingCMEKSettingObservedState{}
 	// MISSING: Name
 	out.ServiceAccountID = direct.LazyPtr(in.GetServiceAccountId())
 	return out
 }
-func LoggingCMEKSettingsObservedState_ToProto(mapCtx *direct.MapContext, in *krmloggingv1alpha1.LoggingCMEKSettingsObservedState) *pb.CmekSettings {
+func LoggingCMEKSettingObservedState_ToProto(mapCtx *direct.MapContext, in *krmloggingv1alpha1.LoggingCMEKSettingObservedState) *pb.CmekSettings {
 	if in == nil {
 		return nil
 	}
@@ -64,17 +64,17 @@ func LoggingCMEKSettingsObservedState_ToProto(mapCtx *direct.MapContext, in *krm
 	out.ServiceAccountId = direct.ValueOf(in.ServiceAccountID)
 	return out
 }
-func LoggingCMEKSettingsSpec_FromProto(mapCtx *direct.MapContext, in *pb.CmekSettings) *krmloggingv1alpha1.LoggingCMEKSettingsSpec {
+func LoggingCMEKSettingSpec_FromProto(mapCtx *direct.MapContext, in *pb.CmekSettings) *krmloggingv1alpha1.LoggingCMEKSettingSpec {
 	if in == nil {
 		return nil
 	}
-	out := &krmloggingv1alpha1.LoggingCMEKSettingsSpec{}
+	out := &krmloggingv1alpha1.LoggingCMEKSettingSpec{}
 	// MISSING: Name
 	out.KMSKeyName = direct.LazyPtr(in.GetKmsKeyName())
 	out.KMSKeyVersionName = direct.LazyPtr(in.GetKmsKeyVersionName())
 	return out
 }
-func LoggingCMEKSettingsSpec_ToProto(mapCtx *direct.MapContext, in *krmloggingv1alpha1.LoggingCMEKSettingsSpec) *pb.CmekSettings {
+func LoggingCMEKSettingSpec_ToProto(mapCtx *direct.MapContext, in *krmloggingv1alpha1.LoggingCMEKSettingSpec) *pb.CmekSettings {
 	if in == nil {
 		return nil
 	}

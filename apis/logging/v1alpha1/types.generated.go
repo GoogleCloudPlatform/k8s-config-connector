@@ -18,6 +18,6 @@
 // krm.version: v1alpha1
 // proto.service: google.logging.v2
 // resource: LoggingLogScope:LogScope
-// resource: LoggingCMEKSettings:CmekSettings
+// resource: LoggingCMEKSetting:CmekSettings
 
 package v1alpha1

@@ -38,7 +38,6 @@
 [kind-name-violation] kind=GrafeasNote api=containeranalysis message=Note: the service prefix of API containeranalysis (ContainerAnalysis) is pending approval in service-prefix-pending.yaml
 [kind-name-violation] kind=IAPSettings api=iap message=IapSettings: expected kind name is IAPSetting
 [kind-name-violation] kind=KMSEkmConnection api=cloudkms message=EkmConnection: expected kind name is KMSEKMConnection
-[kind-name-violation] kind=LoggingCMEKSettings api=logging message=CmekSettings: expected kind name is LoggingCMEKSetting
 [kind-name-violation] kind=MapmanagementMapContextConfig api=mapmanagement message=MapContextConfig: expected kind name is MapManagementMapContextConfig
 [kind-name-violation] kind=NetappQuotaRule api=netapp message=QuotaRule: expected kind name is NetAppQuotaRule
 [kind-name-violation] kind=NetappReplication api=netapp message=Replication: expected kind name is NetAppReplication

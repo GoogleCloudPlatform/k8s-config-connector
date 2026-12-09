@@ -33,56 +33,56 @@ import (
 )
 
 var (
-	_ identity.IdentityV2 = &LoggingCMEKSettingsIdentity{}
-	_ identity.Resource   = &LoggingCMEKSettings{}
+	_ identity.IdentityV2 = &LoggingCMEKSettingIdentity{}
+	_ identity.Resource   = &LoggingCMEKSetting{}
 )
 
-var LoggingCMEKSettingsIdentityFormat = gcpurls.Template[LoggingCMEKSettingsIdentity]("logging.googleapis.com", "projects/{project}/cmekSettings")
+var LoggingCMEKSettingIdentityFormat = gcpurls.Template[LoggingCMEKSettingIdentity]("logging.googleapis.com", "projects/{project}/cmekSettings")
 
-// LoggingCMEKSettingsIdentity is the identity of a GCP LoggingCMEKSettings resource.
+// LoggingCMEKSettingIdentity is the identity of a GCP LoggingCMEKSetting resource.
 // +k8s:deepcopy-gen=false
-type LoggingCMEKSettingsIdentity struct {
+type LoggingCMEKSettingIdentity struct {
 	Project string
 }
 
-func (i *LoggingCMEKSettingsIdentity) String() string {
-	return LoggingCMEKSettingsIdentityFormat.ToString(*i)
+func (i *LoggingCMEKSettingIdentity) String() string {
+	return LoggingCMEKSettingIdentityFormat.ToString(*i)
 }
 
-func (i *LoggingCMEKSettingsIdentity) FromExternal(ref string) error {
-	parsed, match, err := LoggingCMEKSettingsIdentityFormat.Parse(ref)
+func (i *LoggingCMEKSettingIdentity) FromExternal(ref string) error {
+	parsed, match, err := LoggingCMEKSettingIdentityFormat.Parse(ref)
 	if err != nil {
-		return fmt.Errorf("format of LoggingCMEKSettings external=%q was not known (use %s): %w", ref, LoggingCMEKSettingsIdentityFormat.CanonicalForm(), err)
+		return fmt.Errorf("format of LoggingCMEKSetting external=%q was not known (use %s): %w", ref, LoggingCMEKSettingIdentityFormat.CanonicalForm(), err)
 	}
 	if !match {
-		return fmt.Errorf("format of LoggingCMEKSettings external=%q was not known (use %s)", ref, LoggingCMEKSettingsIdentityFormat.CanonicalForm())
+		return fmt.Errorf("format of LoggingCMEKSetting external=%q was not known (use %s)", ref, LoggingCMEKSettingIdentityFormat.CanonicalForm())
 	}
 
 	*i = *parsed
 	return nil
 }
 
-func (i *LoggingCMEKSettingsIdentity) Host() string {
-	return LoggingCMEKSettingsIdentityFormat.Host()
+func (i *LoggingCMEKSettingIdentity) Host() string {
+	return LoggingCMEKSettingIdentityFormat.Host()
 }
 
-func (i *LoggingCMEKSettingsIdentity) ParentString() string {
+func (i *LoggingCMEKSettingIdentity) ParentString() string {
 	return "projects/" + i.Project
 }
 
-func getIdentityFromLoggingCMEKSettingsSpec(ctx context.Context, reader client.Reader, obj *LoggingCMEKSettings) (*LoggingCMEKSettingsIdentity, error) {
+func getIdentityFromLoggingCMEKSettingSpec(ctx context.Context, reader client.Reader, obj *LoggingCMEKSetting) (*LoggingCMEKSettingIdentity, error) {
 	projectID, err := refs.ResolveProjectID(ctx, reader, obj)
 	if err != nil {
 		return nil, fmt.Errorf("cannot resolve project: %w", err)
 	}
 
-	return &LoggingCMEKSettingsIdentity{
+	return &LoggingCMEKSettingIdentity{
 		Project: projectID,
 	}, nil
 }
 
-func (obj *LoggingCMEKSettings) GetIdentity(ctx context.Context, reader client.Reader) (identity.Identity, error) {
-	specIdentity, err := getIdentityFromLoggingCMEKSettingsSpec(ctx, reader, obj)
+func (obj *LoggingCMEKSetting) GetIdentity(ctx context.Context, reader client.Reader) (identity.Identity, error) {
+	specIdentity, err := getIdentityFromLoggingCMEKSettingSpec(ctx, reader, obj)
 	if err != nil {
 		return nil, err
 	}
@@ -90,13 +90,13 @@ func (obj *LoggingCMEKSettings) GetIdentity(ctx context.Context, reader client.R
 	// Cross-check the identity against the status value, if present.
 	externalRef := common.ValueOf(obj.Status.ExternalRef)
 	if externalRef != "" {
-		statusIdentity := &LoggingCMEKSettingsIdentity{}
+		statusIdentity := &LoggingCMEKSettingIdentity{}
 		if err := statusIdentity.FromExternal(externalRef); err != nil {
 			return nil, err
 		}
 
 		if statusIdentity.String() != specIdentity.String() {
-			return nil, fmt.Errorf("cannot change LoggingCMEKSettings identity (old=%q, new=%q)", statusIdentity.String(), specIdentity.String())
+			return nil, fmt.Errorf("cannot change LoggingCMEKSetting identity (old=%q, new=%q)", statusIdentity.String(), specIdentity.String())
 		}
 	}
 

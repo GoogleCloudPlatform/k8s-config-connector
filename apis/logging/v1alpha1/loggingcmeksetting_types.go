@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// API sources for LoggingCMEKSettings, recorded by generate-types:
+// API sources for LoggingCMEKSetting, recorded by generate-types:
 // +kcc:source:proto=https://github.com/GoogleCloudPlatform/k8s-config-connector/blob/master/mockgcp/apis/google/logging/v2/logging_config.proto
 // +kcc:source:service-docs=https://cloud.google.com/logging/docs/
 // +kcc:guess=source-link reason=verify-resource-docs-link
@@ -26,16 +26,16 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
-var LoggingCMEKSettingsGVK = GroupVersion.WithKind("LoggingCMEKSettings")
+var LoggingCMEKSettingGVK = GroupVersion.WithKind("LoggingCMEKSetting")
 
-// LoggingCMEKSettingsSpec defines the desired state of LoggingCMEKSettings
+// LoggingCMEKSettingSpec defines the desired state of LoggingCMEKSetting
 // +kcc:spec:proto=google.logging.v2.CmekSettings
 // +kcc:required-from-proto
-type LoggingCMEKSettingsSpec struct {
+type LoggingCMEKSettingSpec struct {
 	// The project that this resource belongs to.
 	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
 
-	// The LoggingCMEKSettings name. If not given, the metadata.name will be used.
+	// The LoggingCMEKSetting name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
 	// The resource name for the configured Cloud KMS key.
 	//
@@ -89,8 +89,8 @@ type LoggingCMEKSettingsSpec struct {
 	KMSKeyVersionName *string `json:"kmsKeyVersionName,omitempty"`
 }
 
-// LoggingCMEKSettingsStatus defines the config connector machine state of LoggingCMEKSettings
-type LoggingCMEKSettingsStatus struct {
+// LoggingCMEKSettingStatus defines the config connector machine state of LoggingCMEKSetting
+type LoggingCMEKSettingStatus struct {
 	/* Conditions represent the latest available observations of the
 	   object's current state. */
 	Conditions []v1alpha1.Condition `json:"conditions,omitempty"`
@@ -98,16 +98,16 @@ type LoggingCMEKSettingsStatus struct {
 	// ObservedGeneration is the generation of the resource that was most recently observed by the Config Connector controller. If this is equal to metadata.generation, then that means that the current reported status reflects the most recent desired state of the resource.
 	ObservedGeneration *int64 `json:"observedGeneration,omitempty"`
 
-	// A unique specifier for the LoggingCMEKSettings resource in GCP.
+	// A unique specifier for the LoggingCMEKSetting resource in GCP.
 	ExternalRef *string `json:"externalRef,omitempty"`
 
 	// ObservedState is the state of the resource as most recently observed in GCP.
-	ObservedState *LoggingCMEKSettingsObservedState `json:"observedState,omitempty"`
+	ObservedState *LoggingCMEKSettingObservedState `json:"observedState,omitempty"`
 }
 
-// LoggingCMEKSettingsObservedState is the state of the LoggingCMEKSettings resource as most recently observed in GCP.
+// LoggingCMEKSettingObservedState is the state of the LoggingCMEKSetting resource as most recently observed in GCP.
 // +kcc:observedstate:proto=google.logging.v2.CmekSettings
-type LoggingCMEKSettingsObservedState struct {
+type LoggingCMEKSettingObservedState struct {
 	// Output only. The service account that will be used by the Log Router to
 	//  access your Cloud KMS key.
 	//
@@ -126,7 +126,7 @@ type LoggingCMEKSettingsObservedState struct {
 
 // +genclient
 // +k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object
-// +kubebuilder:resource:categories=gcp,shortName=gcploggingcmeksettings;gcploggingcmeksettings
+// +kubebuilder:resource:categories=gcp,shortName=gcploggingcmeksetting;gcploggingcmeksettings
 // +kubebuilder:subresource:status
 // +kubebuilder:metadata:labels="cnrm.cloud.google.com/managed-by-kcc=true"
 // +kubebuilder:metadata:labels="cnrm.cloud.google.com/system=true"
@@ -135,25 +135,25 @@ type LoggingCMEKSettingsObservedState struct {
 // +kubebuilder:printcolumn:name="Status",JSONPath=".status.conditions[?(@.type=='Ready')].reason",type="string",description="The reason for the value in 'Ready'"
 // +kubebuilder:printcolumn:name="Status Age",JSONPath=".status.conditions[?(@.type=='Ready')].lastTransitionTime",type="date",description="The last transition time for the value in 'Status'"
 
-// LoggingCMEKSettings is the Schema for the LoggingCMEKSettings API
+// LoggingCMEKSetting is the Schema for the LoggingCMEKSetting API
 // +k8s:openapi-gen=true
-type LoggingCMEKSettings struct {
+type LoggingCMEKSetting struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`
 
 	// +required
-	Spec   LoggingCMEKSettingsSpec   `json:"spec,omitempty"`
-	Status LoggingCMEKSettingsStatus `json:"status,omitempty"`
+	Spec   LoggingCMEKSettingSpec   `json:"spec,omitempty"`
+	Status LoggingCMEKSettingStatus `json:"status,omitempty"`
 }
 
 // +k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object
-// LoggingCMEKSettingsList contains a list of LoggingCMEKSettings
-type LoggingCMEKSettingsList struct {
+// LoggingCMEKSettingList contains a list of LoggingCMEKSetting
+type LoggingCMEKSettingList struct {
 	metav1.TypeMeta `json:",inline"`
 	metav1.ListMeta `json:"metadata,omitempty"`
-	Items           []LoggingCMEKSettings `json:"items"`
+	Items           []LoggingCMEKSetting `json:"items"`
 }
 
 func init() {
-	SchemeBuilder.Register(&LoggingCMEKSettings{}, &LoggingCMEKSettingsList{})
+	SchemeBuilder.Register(&LoggingCMEKSetting{}, &LoggingCMEKSettingList{})
 }
