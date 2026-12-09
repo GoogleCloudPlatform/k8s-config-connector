@@ -1,43 +1,43 @@
-80c80
+139c139
 < GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-sample-${uniqueId}?alt=json
 ---
 > GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-sample-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-103c103
+162c162
 < PUT https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-sample-${uniqueId}?alt=json
 ---
 > PUT https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-sample-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-108,109d107
+167,168d166
 <   "deadLetterPolicy": null,
 <   "expirationPolicy": null,
-115a114
+174a173
 >   "name": "projects/${projectId}/subscriptions/pubsubsubscription-sample-${uniqueId}",
-142c141
+201c200
 <   "state": "ACTIVE",
 ---
 >   "state": 1,
-148c147
+207c206
 < GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-sample-${uniqueId}?alt=json
 ---
 > GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-sample-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-171c170
+230c229
 < GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-sample-${uniqueId}?alt=json
 ---
 > GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-sample-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-197c196
+256c255
 <   "state": "ACTIVE",
 ---
 >   "state": 1,
-203c202
+263c262
 < PATCH https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-sample-${uniqueId}?alt=json&updateMask=labels%2CackDeadlineSeconds%2CenableExactlyOnceDelivery
 ---
 > PATCH https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-sample-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-209d207
+269d267
 <     "deadLetterPolicy": null,
-211,213d208
+271,273d268
 <     "expirationPolicy": {
 <       "ttl": "2678400s"
 <     },
-220,221c215,219
+280,281c275,279
 <     "messageRetentionDuration": "86400s"
 <   }
 ---
@@ -46,19 +46,21 @@
 >     "topic": "projects/${projectId}/topics/pubsubtopic-sample-${uniqueId}"
 >   },
 >   "updateMask": "ackDeadlineSeconds,enableExactlyOnceDelivery,labels"
-253c251
+313c311
 <   "state": "ACTIVE",
 ---
 >   "state": 1,
-259c257
+319c317,318
 < GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-sample-${uniqueId}?alt=json
 ---
+> # Phase: DELETE
 > GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-sample-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-287c285
+347c346
 <   "state": "ACTIVE",
 ---
 >   "state": 1,
-293c291
+353,354c352
+< # Phase: DELETE
 < DELETE https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-sample-${uniqueId}?alt=json
 ---
 > DELETE https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-sample-${uniqueId}?%24alt=json%3Benum-encoding%3Dint

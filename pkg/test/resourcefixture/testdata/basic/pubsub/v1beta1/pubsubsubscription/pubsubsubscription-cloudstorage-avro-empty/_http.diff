@@ -1,0 +1,94 @@
+320c320
+< GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?alt=json
+---
+> GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+343c343
+< PUT https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?alt=json
+---
+> PUT https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+353,354d352
+<   "deadLetterPolicy": null,
+<   "expirationPolicy": null,
+359c357
+<   "messageRetentionDuration": "604800s",
+---
+>   "name": "projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}",
+380c378
+<     "state": "ACTIVE"
+---
+>     "state": 1
+392c390
+<   "state": "ACTIVE",
+---
+>   "state": 1,
+398c396
+< GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?alt=json
+---
+> GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+421c419
+< GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?alt=json
+---
+> GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+441c439
+<     "state": "ACTIVE"
+---
+>     "state": 1
+453c451
+<   "state": "ACTIVE",
+---
+>   "state": 1,
+460c458
+< PATCH https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?alt=json&updateMask=cloudStorageConfig
+---
+> PATCH https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+465d462
+<     "ackDeadlineSeconds": 300,
+467,469c464
+<       "avroConfig": {
+<         "writeMetadata": false
+<       },
+---
+>       "avroConfig": {},
+472,477c467
+<       "maxDuration": "300s",
+<       "state": "ACTIVE"
+<     },
+<     "deadLetterPolicy": null,
+<     "expirationPolicy": {
+<       "ttl": "2678400s"
+---
+>       "maxDuration": "300s"
+483,484c473,476
+<     "messageRetentionDuration": "604800s"
+<   }
+---
+>     "name": "projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}",
+>     "topic": "projects/${projectId}/topics/pubsubtopic-${uniqueId}"
+>   },
+>   "updateMask": "cloudStorageConfig"
+504c496
+<     "state": "ACTIVE"
+---
+>     "state": 1
+520c512
+<   "state": "ACTIVE",
+---
+>   "state": 1,
+526c518,519
+< GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?alt=json
+---
+> # Phase: DELETE
+> GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+546c539
+<     "state": "ACTIVE"
+---
+>     "state": 1
+558c551
+<   "state": "ACTIVE",
+---
+>   "state": 1,
+564,565c557
+< # Phase: DELETE
+< DELETE https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?alt=json
+---
+> DELETE https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
