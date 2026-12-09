@@ -57,6 +57,15 @@ func (s *ReservationV1) CreateReservation(ctx context.Context, req *pb.CreateRes
 	now := time.Now()
 
 	obj := proto.CloneOf(req.Reservation)
+	if obj == nil {
+		obj = &pb.Reservation{}
+	}
+	explicitAutoscale := req.Reservation.GetAutoscale() != nil
+	normalizeReservationScaling(obj)
+	if err := validateReservationScaling(obj, explicitAutoscale); err != nil {
+		return nil, err
+	}
+
 	obj.Name = fqn
 	obj.CreationTime = &timestamppb.Timestamp{
 		Seconds: now.Unix(),
@@ -135,6 +144,11 @@ func (s *ReservationV1) UpdateReservation(ctx context.Context, req *pb.UpdateRes
 		return nil, fmt.Errorf("update field_mask.paths: %w", err)
 	}
 
+	normalizeReservationScaling(obj)
+	if err := validateReservationScaling(obj, false); err != nil {
+		return nil, err
+	}
+
 	if updateSecondaryLocation {
 		// handle the case of changing from failover to non-failover reservation
 		if obj.SecondaryLocation == "" {
@@ -151,6 +165,67 @@ func (s *ReservationV1) UpdateReservation(ctx context.Context, req *pb.UpdateRes
 		return nil, err
 	}
 	return obj, nil
+}
+
+func normalizeReservationScaling(obj *pb.Reservation) {
+	if obj.MaxSlots != nil && *obj.MaxSlots == 0 {
+		obj.MaxSlots = nil
+	}
+	if obj.Autoscale != nil && obj.Autoscale.MaxSlots == 0 && obj.Autoscale.CurrentSlots == 0 {
+		obj.Autoscale = nil
+	}
+}
+
+func validateReservationScaling(obj *pb.Reservation, explicitAutoscale bool) error {
+	if obj.GetMaxSlots() < 0 {
+		return status.Error(codes.InvalidArgument, "max_slots must be non-negative")
+	}
+
+	hasMaxSlots := obj.GetMaxSlots() > 0
+	hasScalingMode := obj.GetScalingMode() != pb.Reservation_SCALING_MODE_UNSPECIFIED
+
+	if hasMaxSlots != hasScalingMode {
+		return status.Error(codes.InvalidArgument, "max_slots and scaling_mode must be set together")
+	}
+
+	if !hasMaxSlots {
+		return nil
+	}
+
+	if obj.GetAutoscale().GetMaxSlots() != 0 || explicitAutoscale {
+		return status.Error(codes.InvalidArgument, "max_slots and scaling_mode cannot be set together with autoscale")
+	}
+
+	if obj.GetSlotCapacity() >= obj.GetMaxSlots() {
+		return status.Errorf(codes.InvalidArgument, "max_slots (%d) must be greater than slot_capacity (%d)", obj.GetMaxSlots(), obj.GetSlotCapacity())
+	}
+
+	switch obj.GetScalingMode() {
+	case pb.Reservation_AUTOSCALE_ONLY:
+		if !obj.GetIgnoreIdleSlots() {
+			return status.Error(codes.InvalidArgument, "ignore_idle_slots must be true for AUTOSCALE_ONLY scaling mode")
+		}
+	case pb.Reservation_IDLE_SLOTS_ONLY, pb.Reservation_ALL_SLOTS:
+		if obj.GetIgnoreIdleSlots() {
+			return status.Errorf(codes.InvalidArgument, "ignore_idle_slots must be false for %s scaling mode", obj.GetScalingMode().String())
+		}
+	default:
+		return status.Errorf(codes.InvalidArgument, "unsupported scaling_mode: %v", obj.GetScalingMode())
+	}
+
+	if obj.GetEdition() == pb.Edition_STANDARD {
+		if obj.GetMaxSlots() > 1600 {
+			return status.Error(codes.InvalidArgument, "max_slots must be at most 1600 for STANDARD edition")
+		}
+		if obj.GetSlotCapacity() != 0 {
+			return status.Error(codes.InvalidArgument, "slot_capacity must be 0 for STANDARD edition")
+		}
+		if obj.GetScalingMode() != pb.Reservation_AUTOSCALE_ONLY {
+			return status.Error(codes.InvalidArgument, "scaling_mode must be AUTOSCALE_ONLY for STANDARD edition")
+		}
+	}
+
+	return nil
 }
 
 func (s *ReservationV1) DeleteReservation(ctx context.Context, req *pb.DeleteReservationRequest) (*emptypb.Empty, error) {
