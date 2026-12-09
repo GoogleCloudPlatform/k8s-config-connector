@@ -21,6 +21,36 @@
 # file does not have.
 
 entries:
+  - kind: LoggingCMEKSetting
+    group: logging.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: open
+  - kind: LoggingCMEKSetting
+    group: logging.cnrm.cloud.google.com
+    reason: identity-multi-pattern
+    detail: proto message google.logging.v2.CmekSettings declares 4 resource name patterns (projects/{project}/cmekSettings, organizations/{organization}/cmekSettings, folders/{folder}/cmekSettings, billingAccounts/{billing_account}/cmekSettings); generated identity uses "projects/{project}/cmekSettings" (pass --pattern LoggingCMEKSetting=<pattern> to override)
+    status: open
+  - kind: LoggingCMEKSetting
+    group: logging.cnrm.cloud.google.com
+    reason: identity-server-generated-id
+    detail: proto marks the resource .name field OUTPUT_ONLY; confirm whether the resource ID is server-generated or client-specified via a Create request *_id parameter
+    status: open
+  - kind: LoggingCMEKSetting
+    group: logging.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: 'none of these loaded as a page ending in /v2/projects.cmekSettings: https://docs.cloud.google.com/logging/docs/reference/rest/v2/projects.cmekSettings'
+    status: open
+  - kind: LoggingCMEKSetting
+    group: logging.cnrm.cloud.google.com
+    field: .spec.kmsKeyName
+    reason: possible-reference-by-description-loose
+    status: open
+  - kind: LoggingCMEKSetting
+    group: logging.cnrm.cloud.google.com
+    field: .spec.kmsKeyVersionName
+    reason: possible-reference-by-description-loose
+    status: open
   - kind: LoggingLogScope
     group: logging.cnrm.cloud.google.com
     reason: untriaged-bulk-generation

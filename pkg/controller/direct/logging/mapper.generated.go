@@ -25,6 +25,7 @@ package logging
 
 import (
 	pb "cloud.google.com/go/logging/apiv2/loggingpb"
+	krmloggingv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/logging/v1alpha1"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/logging/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 )
@@ -43,6 +44,44 @@ func BigQueryDatasetObservedState_ToProto(mapCtx *direct.MapContext, in *krm.Big
 	}
 	out := &pb.BigQueryDataset{}
 	out.DatasetId = direct.ValueOf(in.DatasetID)
+	return out
+}
+func LoggingCMEKSettingObservedState_FromProto(mapCtx *direct.MapContext, in *pb.CmekSettings) *krmloggingv1alpha1.LoggingCMEKSettingObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmloggingv1alpha1.LoggingCMEKSettingObservedState{}
+	// MISSING: Name
+	out.ServiceAccountID = direct.LazyPtr(in.GetServiceAccountId())
+	return out
+}
+func LoggingCMEKSettingObservedState_ToProto(mapCtx *direct.MapContext, in *krmloggingv1alpha1.LoggingCMEKSettingObservedState) *pb.CmekSettings {
+	if in == nil {
+		return nil
+	}
+	out := &pb.CmekSettings{}
+	// MISSING: Name
+	out.ServiceAccountId = direct.ValueOf(in.ServiceAccountID)
+	return out
+}
+func LoggingCMEKSettingSpec_FromProto(mapCtx *direct.MapContext, in *pb.CmekSettings) *krmloggingv1alpha1.LoggingCMEKSettingSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmloggingv1alpha1.LoggingCMEKSettingSpec{}
+	// MISSING: Name
+	out.KMSKeyName = direct.LazyPtr(in.GetKmsKeyName())
+	out.KMSKeyVersionName = direct.LazyPtr(in.GetKmsKeyVersionName())
+	return out
+}
+func LoggingCMEKSettingSpec_ToProto(mapCtx *direct.MapContext, in *krmloggingv1alpha1.LoggingCMEKSettingSpec) *pb.CmekSettings {
+	if in == nil {
+		return nil
+	}
+	out := &pb.CmekSettings{}
+	// MISSING: Name
+	out.KmsKeyName = direct.ValueOf(in.KMSKeyName)
+	out.KmsKeyVersionName = direct.ValueOf(in.KMSKeyVersionName)
 	return out
 }
 func LoggingLinkObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Link) *krm.LoggingLinkObservedState {
