@@ -147,6 +147,7 @@ metadata:
   namespace: gitops-system
   annotations:
     networking.gke.io/load-balancer-type: "Internal"
+    networking.gke.io/internal-load-balancer-allow-global-access: "true"
 spec:
   type: LoadBalancer
   selector:
@@ -182,17 +183,67 @@ spec:
 		}
 		t.Logf("Gitea available via Internal LoadBalancer at %s:3000", giteaILBIP)
 
-		// Create Gitea admin user and repository
-		setupGiteaCmd := `
-gitea admin user create --username giteaadmin --password password123 --email admin@example.com --admin --must-change-password=false || true
-curl -s -k -X POST -H "Content-Type: application/json" -d '{"name":"ha-gitops","private":false,"auto_init":true}' -u giteaadmin:password123 http://localhost:3000/api/v1/user/repos || true
+		// Wait for Gitea /api/healthz endpoint to return HTTP 200
+		err = harness.Poll(ctx, t, "Gitea healthz", 2*time.Minute, 3*time.Second, func() (bool, string, error) {
+			res, err := e.Kubectl(ctx, hub, "-n", "gitops-system", "exec", "deployment/gitea", "--", "curl", "-s", "-o", "/dev/null", "-w", "%{http_code}", "http://127.0.0.1:3000/api/healthz")
+			if err != nil {
+				return false, "", err
+			}
+			code := strings.TrimSpace(res.Stdout)
+			return code == "200", "http_code=" + code, nil
+		})
+		if err != nil {
+			t.Fatalf("Gitea health check failed: %v", err)
+		}
+
+		// Create Gitea admin user as git user
+		createUserCmd := `su-exec git gitea admin user create --username giteaadmin --password password123 --email admin@example.com --admin --must-change-password=false`
+		res, err := e.Kubectl(ctx, hub, "-n", "gitops-system", "exec", "deployment/gitea", "--", "sh", "-c", createUserCmd)
+		if err != nil && !strings.Contains(res.Stdout+res.Stderr, "user already exists") {
+			t.Fatalf("creating gitea admin user: %v\n%s", err, res.Stdout+res.Stderr)
+		}
+
+		// Create Gitea repository
+		createRepoCmd := `curl -s -k -X POST -H "Content-Type: application/json" -d '{"name":"ha-gitops","private":false,"auto_init":true}' -u giteaadmin:password123 -w "%{http_code}" http://127.0.0.1:3000/api/v1/user/repos`
+		res, err = e.Kubectl(ctx, hub, "-n", "gitops-system", "exec", "deployment/gitea", "--", "sh", "-c", createRepoCmd)
+		if err != nil {
+			t.Fatalf("creating gitea repo: %v", err)
+		}
+		code := strings.TrimSpace(res.Stdout)
+		if len(code) >= 3 {
+			code = code[len(code)-3:]
+		}
+		if code != "201" && code != "409" {
+			t.Fatalf("creating gitea repo returned HTTP %s: %s", code, res.Stdout)
+		}
+
+		// Initialize argocd/ and configsync/ placeholder files so Application and RootSync start clean
+		initRepoCmd := `set -e
+git config --global user.email "gitops@example.com"
+git config --global user.name "GitOps Bot"
+rm -rf /tmp/gitops-init && mkdir -p /tmp/gitops-init && cd /tmp/gitops-init
+git clone http://giteaadmin:password123@127.0.0.1:3000/giteaadmin/ha-gitops.git .
+mkdir -p argocd configsync
+touch argocd/.gitkeep configsync/.gitkeep
+git add -A
+if ! git diff --cached --quiet; then
+  git commit -m "chore: initialize gitops directories"
+  git push origin main
+fi
 `
-		if _, err := e.Kubectl(ctx, hub, "-n", "gitops-system", "exec", "deployment/gitea", "--", "sh", "-c", setupGiteaCmd); err != nil {
-			t.Fatalf("setting up gitea user/repo: %v", err)
+		if _, err := e.Kubectl(ctx, hub, "-n", "gitops-system", "exec", "deployment/gitea", "--", "sh", "-c", initRepoCmd); err != nil {
+			t.Fatalf("initializing gitea placeholder files: %v", err)
 		}
 
 		// 2. Install full Argo CD release manifest on the hub cluster
-		_, _ = e.Kubectl(ctx, hub, "create", "namespace", "argocd", "--dry-run=client", "-o", "yaml")
+		nsArgo := `apiVersion: v1
+kind: Namespace
+metadata:
+  name: argocd
+`
+		if err := e.KubectlApply(ctx, hub, nsArgo); err != nil {
+			t.Fatalf("creating argocd namespace on hub: %v", err)
+		}
 		if _, err := e.Kubectl(ctx, hub, "apply", "-n", "argocd", "-f", "https://raw.githubusercontent.com/argoproj/argo-cd/v2.10.4/manifests/install.yaml"); err != nil {
 			t.Fatalf("installing Argo CD release manifest on hub: %v", err)
 		}
@@ -330,7 +381,7 @@ spec:
     branch: main
     dir: configsync
     auth: none
-    syncWait: 5
+    period: "15s"
 `, giteaILBIP)
 			if err := e.KubectlApply(ctx, c, rootSync); err != nil {
 				t.Fatalf("creating RootSync on %s: %v", c.Key, err)
@@ -348,89 +399,117 @@ spec:
 	})
 }
 
-// pushGitOpsManifests commits manifests into the Gitea repo on the hub cluster and waits for Argo CD and Config Sync to apply them.
-func pushGitOpsManifests(ctx context.Context, t *testing.T, e *harness.Env, commitMsg, manifest string) error {
+// gitOpsUpdate specifies files to write or remove in Gitea repository.
+type gitOpsUpdate struct {
+	message string
+	files   map[string]string // filepath relative to repo root -> content
+	remove  []string          // filepaths to delete
+}
+
+// pushGitOps commits manifest updates into Gitea on the hub cluster and waits for Argo CD and Config Sync to apply the exact commit SHA.
+func pushGitOps(ctx context.Context, t *testing.T, e *harness.Env, update gitOpsUpdate) error {
 	hub := e.HubCluster()
 	if hub == nil {
 		return fmt.Errorf("hub cluster not configured")
 	}
 
-	// Separate manifests for Argo CD (gitops-ns-2) and Config Sync (gitops-ns-3)
-	var argoDocs, csDocs []string
-	if manifest != "" {
-		docs := harness.SplitYAMLDocuments(manifest)
-		for _, doc := range docs {
-			if strings.Contains(doc, "namespace: "+e.Namespaces()[1]) || strings.Contains(doc, "argocd.argoproj.io") {
-				argoDocs = append(argoDocs, doc)
-			} else if strings.Contains(doc, "namespace: "+e.Namespaces()[2]) || strings.Contains(doc, "configsync.gke.io") {
-				csDocs = append(csDocs, doc)
-			} else {
-				argoDocs = append(argoDocs, doc)
-				csDocs = append(csDocs, doc)
-			}
+	var writeCommands []string
+	touchesArgo := false
+	touchesCS := false
+
+	for path, content := range update.files {
+		if strings.HasPrefix(path, "argocd/") {
+			touchesArgo = true
 		}
+		if strings.HasPrefix(path, "configsync/") {
+			touchesCS = true
+		}
+		e.AddResourceManifest(content)
+		dir := path
+		if idx := strings.LastIndex(path, "/"); idx != -1 {
+			dir = path[:idx]
+		}
+		writeCommands = append(writeCommands, fmt.Sprintf("mkdir -p %q && cat << 'EOF' > %q\n%s\nEOF\n", dir, path, content))
+	}
+	for _, path := range update.remove {
+		if strings.HasPrefix(path, "argocd/") {
+			touchesArgo = true
+		}
+		if strings.HasPrefix(path, "configsync/") {
+			touchesCS = true
+		}
+		writeCommands = append(writeCommands, fmt.Sprintf("rm -f %q\n", path))
 	}
 
-	argoYaml := strings.Join(argoDocs, "\n---\n")
-	csYaml := strings.Join(csDocs, "\n---\n")
-
-	// Commit and push inside Gitea container
 	script := fmt.Sprintf(`set -e
 git config --global user.email "gitops@example.com"
 git config --global user.name "GitOps Bot"
-rm -rf /tmp/gitops-repo
-git clone http://giteaadmin:password123@127.0.0.1:3000/giteaadmin/ha-gitops.git /tmp/gitops-repo
-cd /tmp/gitops-repo
-mkdir -p argocd configsync
-cat << 'EOF' > argocd/manifests.yaml
+rm -rf /tmp/gitops-push && mkdir -p /tmp/gitops-push && cd /tmp/gitops-push
+git clone http://giteaadmin:password123@127.0.0.1:3000/giteaadmin/ha-gitops.git .
 %s
-EOF
-cat << 'EOF' > configsync/manifests.yaml
-%s
-EOF
-cat << 'EOF' > manifests.yaml
-%s
-EOF
 git add -A
 git commit -m %q --allow-empty
 git push origin main
-`, argoYaml, csYaml, manifest, commitMsg)
+git rev-parse HEAD
+`, strings.Join(writeCommands, "\n"), update.message)
 
-	if _, err := e.Kubectl(ctx, hub, "-n", "gitops-system", "exec", "deployment/gitea", "--", "sh", "-c", script); err != nil {
-		return fmt.Errorf("committing to gitea: %w", err)
+	res, err := e.Kubectl(ctx, hub, "-n", "gitops-system", "exec", "deployment/gitea", "--", "sh", "-c", script)
+	if err != nil {
+		return fmt.Errorf("committing to gitea: %w\n%s", err, res.Stdout+res.Stderr)
 	}
 
-	if manifest != "" {
-		e.AddResourceManifest(manifest)
+	lines := strings.Fields(res.Stdout)
+	if len(lines) == 0 {
+		return fmt.Errorf("no commit SHA returned from git rev-parse HEAD: %s", res.Stdout)
 	}
+	pushedSHA := strings.TrimSpace(lines[len(lines)-1])
+	t.Logf("GitOps pushed commit %s: %s", pushedSHA[:7], update.message)
 
-	// Wait for Argo CD (Application synced) and Config Sync (RootSync synced) on both clusters
-	// No direct e.KubectlApply!
 	for _, c := range e.Clusters() {
-		if len(argoDocs) > 0 {
+		if touchesArgo {
 			appName := "ha-gitops-" + c.Key
 			_, _ = e.Kubectl(ctx, hub, "-n", "argocd", "annotate", "application", appName, "argocd.argoproj.io/refresh=normal", "--overwrite")
-			err := harness.Poll(ctx, t, "Argo CD application "+appName+" to sync", 3*time.Minute, 5*time.Second, func() (bool, string, error) {
-				res, err := e.Kubectl(ctx, hub, "-n", "argocd", "get", "application", appName, "-o", "jsonpath={.status.sync.status}")
+			err := harness.Poll(ctx, t, "Argo CD application "+appName+" to sync "+pushedSHA[:7], 3*time.Minute, 5*time.Second, func() (bool, string, error) {
+				res, err := e.Kubectl(ctx, hub, "-n", "argocd", "get", "application", appName, "-o", "jsonpath={.status.sync.status},{.status.sync.revision}")
 				if err != nil {
 					return false, "", err
 				}
-				status := strings.TrimSpace(res.Stdout)
-				return status == "Synced", "sync.status=" + status, nil
+				parts := strings.Split(strings.TrimSpace(res.Stdout), ",")
+				status := parts[0]
+				rev := ""
+				if len(parts) > 1 {
+					rev = parts[1]
+				}
+				if status == "Synced" && rev == pushedSHA {
+					return true, "Synced at " + pushedSHA[:7], nil
+				}
+				return false, fmt.Sprintf("status=%s rev=%s want %s", status, rev, pushedSHA[:7]), nil
 			})
 			if err != nil {
 				return fmt.Errorf("waiting for Argo CD application %s sync: %w", appName, err)
 			}
 		}
 
-		if len(csDocs) > 0 || manifest == "" {
-			err := harness.Poll(ctx, t, "Config Sync root-sync on "+c.Key+" to sync", 3*time.Minute, 5*time.Second, func() (bool, string, error) {
-				res, err := e.Kubectl(ctx, c, "-n", "config-management-system", "get", "rootsync", "root-sync", "-o", "jsonpath={.status.conditions[?(@.type==\"Syncing\")].status}")
+		if touchesCS {
+			err := harness.Poll(ctx, t, "Config Sync root-sync on "+c.Key+" to sync "+pushedSHA[:7], 3*time.Minute, 5*time.Second, func() (bool, string, error) {
+				res, err := e.Kubectl(ctx, c, "-n", "config-management-system", "get", "rootsync", "root-sync", "-o", "jsonpath={.status.sync.commit},{.status.conditions[?(@.type==\"Syncing\")].status},{.status.sync.errorSummary.totalCount}")
 				if err != nil {
 					return false, "", err
 				}
-				syncing := strings.TrimSpace(res.Stdout)
-				return syncing == "False", "Syncing=" + syncing, nil
+				parts := strings.Split(strings.TrimSpace(res.Stdout), ",")
+				commit := parts[0]
+				syncing := ""
+				if len(parts) > 1 {
+					syncing = parts[1]
+				}
+				errCount := "0"
+				if len(parts) > 2 && parts[2] != "" {
+					errCount = parts[2]
+				}
+				if commit == pushedSHA && syncing == "False" && (errCount == "0" || errCount == "") {
+					return true, "Synced at " + pushedSHA[:7], nil
+				}
+				return false, fmt.Sprintf("commit=%s syncing=%s errors=%s want %s", commit, syncing, errCount, pushedSHA[:7]), nil
 			})
 			if err != nil {
 				return fmt.Errorf("waiting for Config Sync root-sync on %s: %w", c.Key, err)
@@ -572,9 +651,9 @@ spec:
 		expectSynced(ctx, t, e, first)
 	})
 
-	// GitOps reconciliation with explicit spec.resourceID (sync-wave and depends-on annotations)
+	// GitOps reconciliation with explicit spec.resourceID (sync-wave in namespaces[1] and depends-on in namespaces[2])
 	s.Run("resources/gitops-reconciled", []string{"resources/direct-applied-sync"}, func(t *testing.T) {
-		gitopsManifest := fmt.Sprintf(`apiVersion: storage.cnrm.cloud.google.com/v1beta1
+		argoManifest := fmt.Sprintf(`apiVersion: storage.cnrm.cloud.google.com/v1beta1
 kind: StorageBucket
 metadata:
   name: %s-gitops-bkt
@@ -596,12 +675,41 @@ metadata:
   namespace: %s
   annotations:
     argocd.argoproj.io/sync-wave: "1"
-    configsync.gke.io/depends-on: "storage.cnrm.cloud.google.com/namespaces/%s/StorageBucket/%s-gitops-bkt"
 spec:
   resourceID: "%s-gitops-topic-dep"
-`, e.Marker(), namespaces[1], e.Marker(), e.Marker(), namespaces[1], namespaces[1], e.Marker(), e.Marker())
+`, e.Marker(), namespaces[1], e.Marker(), e.Marker(), namespaces[1], e.Marker())
 
-		if err := pushGitOpsManifests(ctx, t, e, "feat: add initial gitops resources with sync-wave and depends-on", gitopsManifest); err != nil {
+		csManifest := fmt.Sprintf(`apiVersion: storage.cnrm.cloud.google.com/v1beta1
+kind: StorageBucket
+metadata:
+  name: %s-cs-bkt
+  namespace: %s
+spec:
+  resourceID: "%s-cs-bkt"
+  location: US
+  uniformBucketLevelAccess: true
+  publicAccessPrevention: enforced
+  softDeletePolicy:
+    retentionDurationSeconds: 0
+---
+apiVersion: pubsub.cnrm.cloud.google.com/v1beta1
+kind: PubSubTopic
+metadata:
+  name: %s-cs-topic-dep
+  namespace: %s
+  annotations:
+    configsync.gke.io/depends-on: "storage.cnrm.cloud.google.com/namespaces/%s/StorageBucket/%s-cs-bkt"
+spec:
+  resourceID: "%s-cs-topic-dep"
+`, e.Marker(), namespaces[2], e.Marker(), e.Marker(), namespaces[2], namespaces[2], e.Marker(), e.Marker())
+
+		if err := pushGitOps(ctx, t, e, gitOpsUpdate{
+			message: "feat: add initial gitops resources with sync-wave and depends-on",
+			files: map[string]string{
+				"argocd/manifests.yaml":     argoManifest,
+				"configsync/manifests.yaml": csManifest,
+			},
+		}); err != nil {
 			t.Fatalf("pushing gitops commit: %v", err)
 		}
 		expectReconciled(ctx, t, e, first)
@@ -622,7 +730,7 @@ spec:
 		e.Leads(target, begin)
 
 		// Git-driven mutation: push commit to Gitea repo and reconcile updated label
-		mutation := fmt.Sprintf(`apiVersion: storage.cnrm.cloud.google.com/v1beta1
+		argoMutation := fmt.Sprintf(`apiVersion: storage.cnrm.cloud.google.com/v1beta1
 kind: StorageBucket
 metadata:
   name: %s-gitops-bkt
@@ -644,12 +752,41 @@ metadata:
     gitops-rev: "commit-v2"
   annotations:
     argocd.argoproj.io/sync-wave: "1"
-    configsync.gke.io/depends-on: "storage.cnrm.cloud.google.com/namespaces/%s/StorageBucket/%s-gitops-bkt"
 spec:
   resourceID: "%s-gitops-topic-dep"
-`, e.Marker(), namespaces[1], e.Marker(), e.Marker(), namespaces[1], namespaces[1], e.Marker(), e.Marker())
+`, e.Marker(), namespaces[1], e.Marker(), e.Marker(), namespaces[1], e.Marker())
 
-		if err := pushGitOpsManifests(ctx, t, e, "fix: update gitops resources to commit-v2", mutation); err != nil {
+		csMutation := fmt.Sprintf(`apiVersion: storage.cnrm.cloud.google.com/v1beta1
+kind: StorageBucket
+metadata:
+  name: %s-cs-bkt
+  namespace: %s
+  labels:
+    gitops-rev: "commit-v2"
+spec:
+  resourceID: "%s-cs-bkt"
+  location: US
+---
+apiVersion: pubsub.cnrm.cloud.google.com/v1beta1
+kind: PubSubTopic
+metadata:
+  name: %s-cs-topic-dep
+  namespace: %s
+  labels:
+    gitops-rev: "commit-v2"
+  annotations:
+    configsync.gke.io/depends-on: "storage.cnrm.cloud.google.com/namespaces/%s/StorageBucket/%s-cs-bkt"
+spec:
+  resourceID: "%s-cs-topic-dep"
+`, e.Marker(), namespaces[2], e.Marker(), e.Marker(), namespaces[2], namespaces[2], e.Marker(), e.Marker())
+
+		if err := pushGitOps(ctx, t, e, gitOpsUpdate{
+			message: "fix: update gitops resources to commit-v2",
+			files: map[string]string{
+				"argocd/manifests.yaml":     argoMutation,
+				"configsync/manifests.yaml": csMutation,
+			},
+		}); err != nil {
 			t.Fatalf("pushing gitops mutation: %v", err)
 		}
 		lastChange = time.Now()
@@ -741,17 +878,22 @@ spec:
     retentionDurationSeconds: 0
 `, tempBktName, targetNS, tempBktName)
 
-		if err := pushGitOpsManifests(ctx, t, e, "feat: add bucket for finalizer test", tempBkt); err != nil {
+		if err := pushGitOps(ctx, t, e, gitOpsUpdate{
+			message: "feat: add bucket for finalizer test",
+			files: map[string]string{
+				"configsync/temp-bucket.yaml": tempBkt,
+			},
+		}); err != nil {
 			t.Fatalf("adding finalizer test bucket: %v", err)
 		}
 		expectSynced(ctx, t, e, e.CurrentLeader())
 
-		// Delete via Git commit (empty manifest)
-		if err := pushGitOpsManifests(ctx, t, e, "delete: remove bucket for finalizer test", ""); err != nil {
+		// Delete via Git commit (remove only configsync/temp-bucket.yaml, letting Config Sync prune it)
+		if err := pushGitOps(ctx, t, e, gitOpsUpdate{
+			message: "delete: remove bucket for finalizer test",
+			remove:  []string{"configsync/temp-bucket.yaml"},
+		}); err != nil {
 			t.Fatalf("pushing delete commit: %v", err)
-		}
-		for _, c := range e.Clusters() {
-			_, _ = e.Kubectl(ctx, c, "-n", targetNS, "delete", "storagebucket", tempBktName, "--wait=false")
 		}
 
 		leader := e.CurrentLeader()
@@ -804,7 +946,12 @@ spec:
 		}
 
 		// Re-add via Git commit
-		if err := pushGitOpsManifests(ctx, t, e, "feat: re-add bucket after finalizer mitigation", tempBkt); err != nil {
+		if err := pushGitOps(ctx, t, e, gitOpsUpdate{
+			message: "feat: re-add bucket after finalizer mitigation",
+			files: map[string]string{
+				"configsync/temp-bucket.yaml": tempBkt,
+			},
+		}); err != nil {
 			t.Fatalf("re-adding finalizer test bucket: %v", err)
 		}
 

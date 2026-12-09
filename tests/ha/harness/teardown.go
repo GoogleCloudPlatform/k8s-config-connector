@@ -67,11 +67,54 @@ func (e *Env) DeleteResources(ctx context.Context, t *testing.T) error {
 	// In GitOps runs, clean up Argo CD Applications, Config Sync RootSync/RepoSyncs, and Gitea ILB Service
 	if e.hubCluster != nil {
 		if status, err := e.clusterStatus(ctx, e.hubCluster); err == nil && status == "RUNNING" {
-			// Delete Argo CD Applications first to stop self-heal
-			_, _ = e.kubectl(ctx, e.hubCluster, "delete", "applications.argoproj.io", "--all", "-n", "argocd", "--ignore-not-found", "--wait=true")
-			// Delete Gitea Service and PVC
-			_, _ = e.kubectl(ctx, e.hubCluster, "delete", "service", "-n", "gitops-system", "gitea", "--ignore-not-found")
+			// Strip finalizers on Argo CD Applications and delete them
+			_, _ = e.kubectl(ctx, e.hubCluster, "-n", "argocd", "patch", "applications.argoproj.io", "--all", "--type=merge", "-p", `{"metadata":{"finalizers":[]}}`)
+			_, _ = e.kubectl(ctx, e.hubCluster, "delete", "applications.argoproj.io", "--all", "-n", "argocd", "--ignore-not-found", "--wait=false")
+
+			// Read ILB IP and annotations before deleting Service/gitea
+			var lbIP, backendSvc, fwRule string
+			svcRes, err := e.kubectl(ctx, e.hubCluster, "-n", "gitops-system", "get", "service", "gitea", "-o", "jsonpath={.status.loadBalancer.ingress[0].ip},{.metadata.annotations['service\\.kubernetes\\.io/backend-service']},{.metadata.annotations['service\\.kubernetes\\.io/firewall-rule']}")
+			if err == nil {
+				parts := strings.Split(strings.TrimSpace(svcRes.Stdout), ",")
+				if len(parts) > 0 {
+					lbIP = parts[0]
+				}
+				if len(parts) > 1 {
+					backendSvc = parts[1]
+				}
+				if len(parts) > 2 {
+					fwRule = parts[2]
+				}
+			}
+
+			// Delete Service and PVC
+			_, _ = e.kubectl(ctx, e.hubCluster, "delete", "service", "-n", "gitops-system", "gitea", "--ignore-not-found", "--wait=true")
 			_, _ = e.kubectl(ctx, e.hubCluster, "delete", "pvc", "--all", "-n", "gitops-system", "--ignore-not-found")
+
+			// Poll until GCP ILB forwarding rule, backend service, and firewall rule vanish
+			if lbIP != "" || backendSvc != "" || fwRule != "" {
+				_ = Poll(ctx, t, "Gitea ILB cloud resources to vanish", 5*time.Minute, 10*time.Second, func() (bool, string, error) {
+					if lbIP != "" {
+						res, err := e.gcloud(ctx, "compute", "forwarding-rules", "list", "--project="+e.cfg.project, "--filter=IPAddress="+lbIP, "--format=value(name)")
+						if err == nil && strings.TrimSpace(res.Stdout) != "" {
+							return false, "forwarding rule still exists: " + strings.TrimSpace(res.Stdout), nil
+						}
+					}
+					if backendSvc != "" {
+						res, err := e.gcloud(ctx, "compute", "backend-services", "list", "--project="+e.cfg.project, "--filter=name="+backendSvc, "--format=value(name)")
+						if err == nil && strings.TrimSpace(res.Stdout) != "" {
+							return false, "backend service still exists: " + strings.TrimSpace(res.Stdout), nil
+						}
+					}
+					if fwRule != "" {
+						res, err := e.gcloud(ctx, "compute", "firewall-rules", "list", "--project="+e.cfg.project, "--filter=name="+fwRule, "--format=value(name)")
+						if err == nil && strings.TrimSpace(res.Stdout) != "" {
+							return false, "firewall rule still exists: " + strings.TrimSpace(res.Stdout), nil
+						}
+					}
+					return true, "Gitea ILB resources vanished", nil
+				})
+			}
 		}
 		// Delete Config Sync RootSyncs on test clusters
 		for _, c := range e.clusters {
@@ -79,19 +122,6 @@ func (e *Env) DeleteResources(ctx context.Context, t *testing.T) error {
 				_, _ = e.kubectl(ctx, c, "delete", "rootsyncs.configsync.gke.io,reposyncs.configsync.gke.io", "--all", "-A", "--ignore-not-found", "--wait=true")
 			}
 		}
-		// Wait for GCP ILB forwarding rule, backend service, and firewall rule to vanish
-		_ = Poll(ctx, t, "Gitea ILB forwarding rules to vanish", 5*time.Minute, 10*time.Second, func() (bool, string, error) {
-			res, err := e.gcloud(ctx, "compute", "forwarding-rules", "list", "--project="+e.cfg.project, "--filter=loadBalancingScheme=INTERNAL", "--format=value(name)")
-			if err != nil {
-				return false, "", err
-			}
-			for _, name := range nonEmptyLines(res.Stdout) {
-				if strings.Contains(name, "gitea") || strings.Contains(name, e.marker()) {
-					return false, "forwarding rule still exists: " + name, nil
-				}
-			}
-			return true, "ILB forwarding rules vanished", nil
-		})
 	}
 
 	// Delete on all clusters: an object that stays on one of them is created again in GCP
