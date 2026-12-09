@@ -81,6 +81,18 @@
 - **Release Bundle**: Added `BackupDRRestoreTemplate` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
 - **Exceptions**: Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` and `spec_dislike_etag.txt` with `backupdrrestoretemplates` entries.
 
+### [2026-12-09] Greenfield Step 2: Implement direct controller, E2E fixtures, and fuzzer for BackupDRRestoreTemplate
+- **Context**: Greenfield Step 2 implementation for `BackupDRRestoreTemplate` (Issue #16531).
+- **Details**:
+  1. Generated direct controller (`backupdrrestoretemplate_controller.go`) and roundtrip fuzzer (`backupdrrestoretemplate_fuzzer.generated.go`) using `controllerbuilder`.
+  2. Registered model in `pkg/controller/resourceconfig/static_config.go`.
+  3. Verified `common.NormalizeGreenfieldReferences` is called first in `AdapterForObject`, and `Export` maps `obj.Spec.ProjectAndLocationRef` and resource name correctly.
+  4. Handled immutable `backup_selection_config.data_source`: GCP BackupDR validates that the referenced DataSource exists in the specified vault and normalizes the project ID in the DataSource URI to project number (e.g. `projects/<project-number>/locations/.../backupVaults/.../dataSources/...`). Added a normalizer callback to `common.CompareGreenfieldSpec` in `Update` that aligns DataSource URIs when location, vault, and data source name match, preventing spurious diffs on the immutable field.
+  5. Discovered during manual testing that optional hook configs (`preRestoreConfig`, `postRestoreConfig`, `verificationConfig`) synchronously validate that the referenced Cloud Run job exists via Cloud Run API, requiring the BackupDR Service Agent (`service-<project-number>@gcp-sa-backupdr.iam.gserviceaccount.com`) to have `run.jobs.run` IAM permission.
+  6. Created minimal and maximal E2E fixtures (`backupdrrestoretemplate-minimal` and `backupdrrestoretemplate-maximal`) referencing an active DataSource.
+  7. Recorded and verified both fixtures against real GCP using `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`. All 7/7 automated validation checks passed for both fixtures, verifying Create, Update, Delete, Re-reconciliation, and Cloud Audit Log probes.
+- **Impact**: Delivers complete direct controller, roundtrip fuzzer, and real GCP verified E2E fixtures for `BackupDRRestoreTemplate`.
+
 ### [2026-11-16] Greenfield Step 2: Implement direct controller, E2E fixtures, and fuzzer for BackupDRAutoProtectionPolicy
 - **Context**: Greenfield Step 2 implementation for `BackupDRAutoProtectionPolicy` (Issue #15802).
 - **Details**:
