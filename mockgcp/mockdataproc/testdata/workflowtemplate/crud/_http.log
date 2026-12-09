@@ -26,7 +26,8 @@ X-Xss-Protection: 0
   "placement": {
     "managedCluster": {}
   },
-  "updateTime": "2024-04-01T12:34:56.123456Z"
+  "updateTime": "2024-04-01T12:34:56.123456Z",
+  "version": 1
 }
 
 ---
@@ -53,7 +54,8 @@ X-Xss-Protection: 0
   "placement": {
     "managedCluster": {}
   },
-  "updateTime": "2024-04-01T12:34:56.123456Z"
+  "updateTime": "2024-04-01T12:34:56.123456Z",
+  "version": 1
 }
 
 ---
