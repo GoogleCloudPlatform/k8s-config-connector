@@ -71,6 +71,6 @@ status:
       runDuration: 0s
       state: QUEUED
     taskGroups:
-    - name: projects/${projectId}/locations/us-central1/jobs/batchjob-network-${uniqueId}/taskGroups/group0
+    - name: projects/${projectNumber}/locations/us-central1/jobs/batchjob-network-${uniqueId}/taskGroups/group0
     uid: 0123456789abcdef
     updateTime: "1970-01-01T00:00:00Z"
