@@ -61,55 +61,127 @@ spec:
           spec:
             description: LoggingCMEKSettingSpec defines the desired state of LoggingCMEKSetting
             properties:
-              kmsKeyName:
+              billingAccountRef:
+                description: The billing account that this resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: A reference to an externally managed BillingAccount
+                      resource. Should be in the format "billingAccounts/{billingAccountID}".
+                    type: string
+                  name:
+                    description: The name of a BillingAccount resource.
+                    type: string
+                  namespace:
+                    description: The namespace of a BillingAccount resource.
+                    type: string
+                type: object
+              folderRef:
+                description: The folder that this resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The 'name' field of a folder, when not managed by
+                      Config Connector. This field must be set when 'name' field is
+                      not set.
+                    type: string
+                  name:
+                    description: The 'name' field of a 'Folder' resource. This field
+                      must be set when 'external' field is not set.
+                    type: string
+                  namespace:
+                    description: The 'namespace' field of a 'Folder' resource. If
+                      unset, the namespace is defaulted to the namespace of the referencer
+                      resource.
+                    type: string
+                type: object
+              kmsKeyRef:
                 description: |-
-                  The resource name for the configured Cloud KMS key.
+                  The Cloud KMS key used by the Log Router.
 
-                   KMS key name format:
+                  KMS key name format:
 
-                       "projects/[PROJECT_ID]/locations/[LOCATION]/keyRings/[KEYRING]/cryptoKeys/[KEY]"
+                      "projects/[PROJECT_ID]/locations/[LOCATION]/keyRings/[KEYRING]/cryptoKeys/[KEY]"
 
-                   For example:
+                  For example:
 
-                     `"projects/my-project/locations/us-central1/keyRings/my-ring/cryptoKeys/my-key"`
+                    `"projects/my-project/locations/us-central1/keyRings/my-ring/cryptoKeys/my-key"`
 
-                   To enable CMEK for the Log Router, set this field to a valid
-                   `kms_key_name` for which the associated service account has the required
-                   cloudkms.cryptoKeyEncrypterDecrypter roles assigned for the key.
+                  To enable CMEK for the Log Router, set this field to a valid
+                  `kmsKeyRef` for which the associated service account has the required
+                  cloudkms.cryptoKeyEncrypterDecrypter roles assigned for the key.
 
-                   The Cloud KMS key used by the Log Router can be updated by changing the
-                   `kms_key_name` to a new valid key name or disabled by setting the key name
-                   to an empty string. Encryption operations that are in progress will be
-                   completed with the key that was in use when they started. Decryption
-                   operations will be completed using the key that was used at the time of
-                   encryption unless access to that key has been revoked.
+                  The Cloud KMS key used by the Log Router can be updated by changing the
+                  `kmsKeyRef` to a new valid key or disabled by unsetting the field. Encryption operations that are in progress will be
+                  completed with the key that was in use when they started. Decryption
+                  operations will be completed using the key that was used at the time of
+                  encryption unless access to that key has been revoked.
 
-                   To disable CMEK for the Log Router, set this field to an empty string.
-
-                   See [Enabling CMEK for Log
-                   Router](https://cloud.google.com/logging/docs/routing/managed-encryption)
-                   for more information.
-                type: string
-              kmsKeyVersionName:
-                description: |-
-                  The CryptoKeyVersion resource name for the configured Cloud KMS key.
-
-                   KMS key name format:
-
-                       "projects/[PROJECT_ID]/locations/[LOCATION]/keyRings/[KEYRING]/cryptoKeys/[KEY]/cryptoKeyVersions/[VERSION]"
-
-                   For example:
-
-                     `"projects/my-project/locations/us-central1/keyRings/my-ring/cryptoKeys/my-key/cryptoKeyVersions/1"`
-
-                   This is a read-only field used to convey the specific configured
-                   CryptoKeyVersion of `kms_key` that has been configured. It will be
-                   populated in cases where the CMEK settings are bound to a single key
-                   version.
-
-                   If this field is populated, the `kms_key` is tied to a specific
-                   CryptoKeyVersion.
-                type: string
+                  See [Enabling CMEK for Log
+                  Router](https://cloud.google.com/logging/docs/routing/managed-encryption)
+                  for more information.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: A reference to an externally managed KMSCryptoKey
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/keyRings/{{keyring}}/cryptoKeys/{{cryptokey}}".
+                    type: string
+                  name:
+                    description: The name of a KMSCryptoKey resource.
+                    type: string
+                  namespace:
+                    description: The namespace of a KMSCryptoKey resource.
+                    type: string
+                type: object
+              organizationRef:
+                description: The organization that this resource belongs to.
+                properties:
+                  external:
+                    description: The 'name' field of an organization, when not managed
+                      by Config Connector.
+                    type: string
+                required:
+                - external
+                type: object
               projectRef:
                 description: The project that this resource belongs to.
                 oneOf:
@@ -142,13 +214,13 @@ spec:
                     description: The `namespace` field of a `Project` resource.
                     type: string
                 type: object
-              resourceID:
-                description: The LoggingCMEKSetting name. If not given, the metadata.name
-                  will be used.
-                type: string
-            required:
-            - projectRef
             type: object
+            x-kubernetes-validations:
+            - message: Exactly one of projectRef, folderRef, organizationRef, or billingAccountRef
+                must be specified.
+              rule: '(has(self.projectRef) ? 1 : 0) + (has(self.folderRef) ? 1 : 0)
+                + (has(self.organizationRef) ? 1 : 0) + (has(self.billingAccountRef)
+                ? 1 : 0) == 1'
           status:
             description: LoggingCMEKSettingStatus defines the config connector machine
               state of LoggingCMEKSetting
@@ -195,6 +267,26 @@ spec:
                 description: ObservedState is the state of the resource as most recently
                   observed in GCP.
                 properties:
+                  kmsKeyVersionName:
+                    description: |-
+                      The CryptoKeyVersion resource name for the configured Cloud KMS key.
+
+                      KMS key name format:
+
+                          "projects/[PROJECT_ID]/locations/[LOCATION]/keyRings/[KEYRING]/cryptoKeys/[KEY]/cryptoKeyVersions/[VERSION]"
+
+                      For example:
+
+                        `"projects/my-project/locations/us-central1/keyRings/my-ring/cryptoKeys/my-key/cryptoKeyVersions/1"`
+
+                      This is a read-only field used to convey the specific configured
+                      CryptoKeyVersion of `kms_key` that has been configured. It will be
+                      populated in cases where the CMEK settings are bound to a single key
+                      version.
+
+                      If this field is populated, the `kms_key` is tied to a specific
+                      CryptoKeyVersion.
+                    type: string
                   serviceAccountID:
                     description: |-
                       Output only. The service account that will be used by the Log Router to

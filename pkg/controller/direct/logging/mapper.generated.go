@@ -52,6 +52,8 @@ func LoggingCMEKSettingObservedState_FromProto(mapCtx *direct.MapContext, in *pb
 	}
 	out := &krmloggingv1alpha1.LoggingCMEKSettingObservedState{}
 	// MISSING: Name
+	// MISSING: KMSKeyName
+	out.KMSKeyVersionName = direct.LazyPtr(in.GetKmsKeyVersionName())
 	out.ServiceAccountID = direct.LazyPtr(in.GetServiceAccountId())
 	return out
 }
@@ -61,6 +63,8 @@ func LoggingCMEKSettingObservedState_ToProto(mapCtx *direct.MapContext, in *krml
 	}
 	out := &pb.CmekSettings{}
 	// MISSING: Name
+	// MISSING: KMSKeyName
+	out.KmsKeyVersionName = direct.ValueOf(in.KMSKeyVersionName)
 	out.ServiceAccountId = direct.ValueOf(in.ServiceAccountID)
 	return out
 }
@@ -70,8 +74,7 @@ func LoggingCMEKSettingSpec_FromProto(mapCtx *direct.MapContext, in *pb.CmekSett
 	}
 	out := &krmloggingv1alpha1.LoggingCMEKSettingSpec{}
 	// MISSING: Name
-	out.KMSKeyName = direct.LazyPtr(in.GetKmsKeyName())
-	out.KMSKeyVersionName = direct.LazyPtr(in.GetKmsKeyVersionName())
+	// MISSING: KMSKeyName
 	return out
 }
 func LoggingCMEKSettingSpec_ToProto(mapCtx *direct.MapContext, in *krmloggingv1alpha1.LoggingCMEKSettingSpec) *pb.CmekSettings {
@@ -80,8 +83,7 @@ func LoggingCMEKSettingSpec_ToProto(mapCtx *direct.MapContext, in *krmloggingv1a
 	}
 	out := &pb.CmekSettings{}
 	// MISSING: Name
-	out.KmsKeyName = direct.ValueOf(in.KMSKeyName)
-	out.KmsKeyVersionName = direct.ValueOf(in.KMSKeyVersionName)
+	// MISSING: KMSKeyName
 	return out
 }
 func LoggingLinkObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Link) *krm.LoggingLinkObservedState {

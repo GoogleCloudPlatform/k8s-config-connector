@@ -25,32 +25,44 @@ entries:
     group: logging.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: triaged judgement queue; modeled optional parent references (projectRef, folderRef, organizationRef, billingAccountRef) on LoggingCMEKSettingSpec with CEL validation, converted kmsKeyName to kmsKeyRef (*kmsv1beta1.KMSCryptoKeyRef), moved read-only kmsKeyVersionName to observedState, removed inapplicable ResourceID from singleton Spec, updated doc URL, and implemented multi-parent IdentityV2
   - kind: LoggingCMEKSetting
     group: logging.cnrm.cloud.google.com
     reason: identity-multi-pattern
     detail: proto message google.logging.v2.CmekSettings declares 4 resource name patterns (projects/{project}/cmekSettings, organizations/{organization}/cmekSettings, folders/{folder}/cmekSettings, billingAccounts/{billing_account}/cmekSettings); generated identity uses "projects/{project}/cmekSettings" (pass --pattern LoggingCMEKSetting=<pattern> to override)
-    status: open
+    status: resolved
+    resolution: edited
+    note: modeled optional projectRef, folderRef, organizationRef, and billingAccountRef on LoggingCMEKSettingSpec and implemented multi-parent identity supporting project, folder, organization, and billing account scopes
   - kind: LoggingCMEKSetting
     group: logging.cnrm.cloud.google.com
     reason: identity-server-generated-id
     detail: proto marks the resource .name field OUTPUT_ONLY; confirm whether the resource ID is server-generated or client-specified via a Create request *_id parameter
-    status: open
+    status: resolved
+    resolution: accepted
+    note: confirmed singleton resource with fixed URL ending in cmekSettings; resource is updated via UpdateCmekSettings and implements identity.IdentityV2
   - kind: LoggingCMEKSetting
     group: logging.cnrm.cloud.google.com
     reason: verify-resource-docs-link
     detail: 'none of these loaded as a page ending in /v2/projects.cmekSettings: https://docs.cloud.google.com/logging/docs/reference/rest/v2/projects.cmekSettings'
-    status: open
+    status: resolved
+    resolution: edited
+    note: updated resource-docs link to valid REST getCmekSettings reference page, removed guess annotation
   - kind: LoggingCMEKSetting
     group: logging.cnrm.cloud.google.com
     field: .spec.kmsKeyName
     reason: possible-reference-by-description-loose
-    status: open
+    status: resolved
+    resolution: edited
+    note: converted to kmsKeyRef (*kmsv1beta1.KMSCryptoKeyRef)
   - kind: LoggingCMEKSetting
     group: logging.cnrm.cloud.google.com
     field: .spec.kmsKeyVersionName
     reason: possible-reference-by-description-loose
-    status: open
+    status: resolved
+    resolution: edited
+    note: moved read-only field from Spec to ObservedState
   - kind: LoggingLogScope
     group: logging.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
