@@ -189,6 +189,7 @@ mv_render() {
     -e "s|\${projectId}|${GCP_PROJECT_ID}|g" \
     -e "s|\${projectNumber}|${GCP_PROJECT_NUMBER}|g" \
     -e "s|\${futureTimestamp}|2035-01-01T10:00:00Z|g" \
+    -e "s|organizations/\${TEST_ORG_ID}|organizations/${TEST_ORG_ID:-}|g" \
     -e "s|\${TEST_ORG_ID}|\"${TEST_ORG_ID:-}\"|g" \
     -e "s|folders/\${TEST_FOLDER_ID}|folders/${TEST_FOLDER_ID:-}|g" \
     -e "s|\${TEST_FOLDER_ID}|\"${TEST_FOLDER_ID:-}\"|g" \
