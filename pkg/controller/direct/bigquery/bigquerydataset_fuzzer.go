@@ -15,11 +15,9 @@
 package bigquery
 
 import (
-	"time"
-
-	pb "cloud.google.com/go/bigquery"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/bigquerydataset"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/fuzztesting"
+	api "google.golang.org/api/bigquery/v2"
 )
 
 func init() {
@@ -27,90 +25,102 @@ func init() {
 }
 
 func bigQueryDatasetFuzzer() fuzztesting.KRMFuzzer_NoProto {
-	f := fuzztesting.NewKRMTypedFuzzer_NoProto(&pb.DatasetMetadata{},
+	f := fuzztesting.NewKRMTypedFuzzer_NoProto(&api.Dataset{},
 		bigquerydataset.BigQueryDatasetSpec_FromProto, bigquerydataset.BigQueryDatasetSpec_ToProto,
 		bigquerydataset.BigQueryDatasetStatus_FromProto, bigquerydataset.BigQueryDatasetStatus_ToProto,
 	)
 
+	// Spec fields
 	f.SpecField(".Access")
 	f.SpecField(".DefaultCollation")
-	f.SpecField(".DefaultPartitionExpiration")
-	f.SpecField(".DefaultTableExpiration")
-	f.SpecField(".DefaultEncryptionConfig")
+	f.SpecField(".DefaultEncryptionConfiguration")
+	f.SpecField(".DefaultPartitionExpirationMs")
+	f.SpecField(".DefaultTableExpirationMs")
 	f.SpecField(".Description")
-	f.SpecField(".Location")
-	f.SpecField(".MaxTimeTravel")
+	f.SpecField(".FailoverReservationId")
+	f.SpecField(".FriendlyName")
 	f.SpecField(".IsCaseInsensitive")
-	f.SpecField(".Name")
+	f.SpecField(".Location")
+	f.SpecField(".MaxTimeTravelHours")
+	f.SpecField(".Replicas[].Id")
+	f.SpecField(".Replicas[].Location")
+	f.SpecField(".Replicas[].ReplicaOptions")
 	f.SpecField(".StorageBillingModel")
 
-	f.StatusField(".ETag")
+	// Status fields
 	f.StatusField(".CreationTime")
+	f.StatusField(".Etag")
 	f.StatusField(".LastModifiedTime")
+	f.StatusField(".Replicas[].BackfillCompletionTime")
+	f.StatusField(".Replicas[].CreationTime")
+	f.StatusField(".Replicas[].FailoverReservationUri")
+	f.StatusField(".Replicas[].PrimaryAssignmentCompletionTime")
+	f.StatusField(".Replicas[].PrimaryAssignmentTime")
+	f.StatusField(".Replicas[].ReplicaState")
+	f.StatusField(".SelfLink")
 
-	f.IdentityField(".FullID")
+	// Identity fields
+	f.IdentityField(".DatasetReference")
+	f.IdentityField(".Id")
 
-	f.Unimplemented_NotYetTriaged(".Labels")
+	// JSON bookkeeping fields
+	f.Ignore_JSONBookkeeping(".ForceSendFields")
+	f.Ignore_JSONBookkeeping(".NullFields")
+	f.Ignore_JSONBookkeeping(".ServerResponse")
+	f.Ignore_JSONBookkeeping(".Access[].ForceSendFields")
+	f.Ignore_JSONBookkeeping(".Access[].NullFields")
+	f.Ignore_JSONBookkeeping(".Access[].Dataset.ForceSendFields")
+	f.Ignore_JSONBookkeeping(".Access[].Dataset.NullFields")
+	f.Ignore_JSONBookkeeping(".Access[].Dataset.Dataset.ForceSendFields")
+	f.Ignore_JSONBookkeeping(".Access[].Dataset.Dataset.NullFields")
+	f.Ignore_JSONBookkeeping(".Access[].Routine.ForceSendFields")
+	f.Ignore_JSONBookkeeping(".Access[].Routine.NullFields")
+	f.Ignore_JSONBookkeeping(".Access[].View.ForceSendFields")
+	f.Ignore_JSONBookkeeping(".Access[].View.NullFields")
+	f.Ignore_JSONBookkeeping(".DatasetReference.ForceSendFields")
+	f.Ignore_JSONBookkeeping(".DatasetReference.NullFields")
+	f.Ignore_JSONBookkeeping(".DefaultEncryptionConfiguration.ForceSendFields")
+	f.Ignore_JSONBookkeeping(".DefaultEncryptionConfiguration.NullFields")
+	f.Ignore_JSONBookkeeping(".Replicas[].ForceSendFields")
+	f.Ignore_JSONBookkeeping(".Replicas[].NullFields")
+	f.Ignore_JSONBookkeeping(".Replicas[].ReplicaOptions.ForceSendFields")
+	f.Ignore_JSONBookkeeping(".Replicas[].ReplicaOptions.NullFields")
+
+	// Untriaged / unimplemented API fields
+	f.Unimplemented_NotYetTriaged(".Access[].Condition")
+	f.Unimplemented_NotYetTriaged(".CatalogSource")
+	f.Unimplemented_NotYetTriaged(".DefaultRoundingMode")
+	f.Unimplemented_NotYetTriaged(".ExternalCatalogDatasetOptions")
 	f.Unimplemented_NotYetTriaged(".ExternalDatasetReference")
+	f.Unimplemented_NotYetTriaged(".Kind")
+	f.Unimplemented_NotYetTriaged(".Labels")
+	f.Unimplemented_NotYetTriaged(".LinkedDatasetMetadata")
+	f.Unimplemented_NotYetTriaged(".LinkedDatasetSource")
+	f.Unimplemented_NotYetTriaged(".ResourceTags")
+	f.Unimplemented_NotYetTriaged(".Restrictions")
+	f.Unimplemented_NotYetTriaged(".SatisfiesPzi")
+	f.Unimplemented_NotYetTriaged(".SatisfiesPzs")
 	f.Unimplemented_NotYetTriaged(".Tags")
+	f.Unimplemented_NotYetTriaged(".Type")
 
-	f.FilterSpec = func(in *pb.DatasetMetadata) {
-		// MaxTimeTravel must be between 48 and 168 hours to avoid scientific notation
-		hours := int64(in.MaxTimeTravel.Hours())
-		if hours < 48 || hours > 168 {
-			hours = 168
+	f.FilterSpec = func(in *api.Dataset) {
+		if in.MaxTimeTravelHours < 48 || in.MaxTimeTravelHours > 168 {
+			in.MaxTimeTravelHours = 168
 		}
-		in.MaxTimeTravel = time.Duration(hours) * time.Hour
-
-		in.DefaultPartitionExpiration = in.DefaultPartitionExpiration.Round(time.Millisecond)
-		in.DefaultTableExpiration = in.DefaultTableExpiration.Round(time.Millisecond)
-
-		// align Access Entry EntityType and fields
+		if len(in.Access) == 0 {
+			in.Access = nil
+		}
 		for _, entry := range in.Access {
-			entry.Condition = nil // Condition is not supported in KRM
-			if entry.EntityType < 1 || entry.EntityType > 8 {
-				entry.EntityType = pb.UserEmailEntity // Default/fallback
-			}
-			switch entry.EntityType {
-			case pb.DomainEntity, pb.GroupEmailEntity, pb.UserEmailEntity, pb.SpecialGroupEntity, pb.IAMMemberEntity:
-				entry.View = nil
-				entry.Routine = nil
-				entry.Dataset = nil
-			case pb.ViewEntity:
-				entry.Entity = ""
-				entry.Routine = nil
-				entry.Dataset = nil
-				if entry.View == nil {
-					entry.View = &pb.Table{}
-				}
-			case pb.RoutineEntity:
-				entry.Entity = ""
-				entry.View = nil
-				entry.Dataset = nil
-				if entry.Routine == nil {
-					entry.Routine = &pb.Routine{}
-				}
-			case pb.DatasetEntity:
-				entry.Entity = ""
-				entry.View = nil
-				entry.Routine = nil
-				if entry.Dataset == nil {
-					entry.Dataset = &pb.DatasetAccessEntry{
-						Dataset: &pb.Dataset{},
-					}
-				}
-			}
+			entry.Condition = nil
+		}
+		if len(in.Replicas) == 0 {
+			in.Replicas = nil
 		}
 	}
 
-	f.FilterStatus = func(in *pb.DatasetMetadata) {
-		in.CreationTime = in.CreationTime.Truncate(time.Millisecond)
-		in.LastModifiedTime = in.LastModifiedTime.Truncate(time.Millisecond)
-		if in.CreationTime.UnixMilli() <= 0 {
-			in.CreationTime = time.UnixMilli(1)
-		}
-		if in.LastModifiedTime.UnixMilli() <= 0 {
-			in.LastModifiedTime = time.UnixMilli(1)
+	f.FilterStatus = func(in *api.Dataset) {
+		if len(in.Replicas) == 0 {
+			in.Replicas = nil
 		}
 	}
 
