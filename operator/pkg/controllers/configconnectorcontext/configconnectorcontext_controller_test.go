@@ -2039,3 +2039,200 @@ func TestResourceSettingsModeConflictRejectsTransformAndSurfacesStatus(t *testin
 		t.Errorf("expected status.errors to contain mode conflict message, got: %v", status.Errors)
 	}
 }
+
+func TestManagerNamespaceCrossTenantCollision(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	mgr, stop := testmain.StartTestManagerFromNewTestEnv()
+	defer stop()
+	c := mgr.GetClient()
+
+	testcontroller.EnsureNamespaceExists(c, k8s.OperatorSystemNamespace)
+	testcontroller.EnsureNamespaceExists(c, k8s.CNRMSystemNamespace)
+	testcontroller.EnsureNamespaceExists(c, "tenant-a")
+	testcontroller.EnsureNamespaceExists(c, "tenant-b")
+
+	cc := &corev1beta1.ConfigConnector{
+		ObjectMeta: metav1.ObjectMeta{
+			Name: corev1beta1.ConfigConnectorAllowedName,
+		},
+		Spec: corev1beta1.ConfigConnectorSpec{
+			Mode: k8s.NamespacedMode,
+		},
+	}
+	if err := c.Create(ctx, cc); err != nil {
+		t.Fatalf("error creating ConfigConnector: %v", err)
+	}
+
+	r := newConfigConnectorReconciler(c)
+	r.managerNamespaceIsolation = k8s.ManagerNamespaceIsolationDedicated
+
+	// 1. Tenant A creates CCC-A with managerNamespace "tenant-a-supervisor".
+	cccA := &corev1beta1.ConfigConnectorContext{
+		ObjectMeta: metav1.ObjectMeta{
+			Name:      corev1beta1.ConfigConnectorContextAllowedName,
+			Namespace: "tenant-a",
+		},
+		Spec: corev1beta1.ConfigConnectorContextSpec{
+			GoogleServiceAccount: "tenant-a@bar.iam.gserviceaccount.com",
+			ManagerNamespace:     "tenant-a-supervisor",
+		},
+	}
+	if err := c.Create(ctx, cccA); err != nil {
+		t.Fatalf("error creating cccA: %v", err)
+	}
+	mA := testcontroller.ParseObjects(ctx, t, testcontroller.GetPerNamespaceManifest())
+	if err := handleLifecycles(ctx, t, r, cccA, mA); err != nil {
+		t.Fatalf("expected cccA lifecycle to succeed, got error: %v", err)
+	}
+
+	// Verify manager namespace was created with both ManagedByKCCLabel and owner namespace label.
+	mgrNS := &v1.Namespace{}
+	if err := c.Get(ctx, types.NamespacedName{Name: "tenant-a-supervisor"}, mgrNS); err != nil {
+		t.Fatalf("expected manager namespace tenant-a-supervisor to exist: %v", err)
+	}
+	if mgrNS.Labels[k8s.ManagedByKCCLabel] != "true" {
+		t.Fatalf("expected %s=true on manager namespace, got %v", k8s.ManagedByKCCLabel, mgrNS.Labels)
+	}
+	if mgrNS.Labels[corev1beta1.ConfigConnectorContextNamespaceLabel] != "tenant-a" {
+		t.Fatalf("expected %s=tenant-a on manager namespace, got %v", corev1beta1.ConfigConnectorContextNamespaceLabel, mgrNS.Labels)
+	}
+
+	// 2. Tenant B creates CCC-B pointing to Tenant A's managerNamespace "tenant-a-supervisor".
+	// Even if Tenant B attaches the operator finalizer, reconciliation must reject the collision.
+	cccB := &corev1beta1.ConfigConnectorContext{
+		ObjectMeta: metav1.ObjectMeta{
+			Name:       corev1beta1.ConfigConnectorContextAllowedName,
+			Namespace:  "tenant-b",
+			Finalizers: []string{k8s.OperatorFinalizer},
+		},
+		Spec: corev1beta1.ConfigConnectorContextSpec{
+			GoogleServiceAccount: "tenant-b@bar.iam.gserviceaccount.com",
+			ManagerNamespace:     "tenant-a-supervisor",
+		},
+	}
+	if err := c.Create(ctx, cccB); err != nil {
+		t.Fatalf("error creating cccB: %v", err)
+	}
+	mB := testcontroller.ParseObjects(ctx, t, testcontroller.GetPerNamespaceManifest())
+	if err := handleLifecycles(ctx, t, r, cccB, mB); err == nil {
+		t.Fatalf("expected cccB with colliding managerNamespace to fail, got nil")
+	}
+
+	// 3. Tenant A's CCC-A must still reconcile cleanly (Tenant B cannot DoS Tenant A).
+	mA2 := testcontroller.ParseObjects(ctx, t, testcontroller.GetPerNamespaceManifest())
+	if err := handleLifecycles(ctx, t, r, cccA, mA2); err != nil {
+		t.Fatalf("expected cccA lifecycle to remain healthy despite colliding cccB, got error: %v", err)
+	}
+
+	// 4. Deleting colliding CCC-B must NOT delete Tenant A's manager namespace.
+	if err := c.Delete(ctx, cccB); err != nil {
+		t.Fatalf("error deleting cccB: %v", err)
+	}
+	if err := c.Get(ctx, client.ObjectKeyFromObject(cccB), cccB); err != nil {
+		t.Fatalf("error getting deleting cccB: %v", err)
+	}
+	mBDel := testcontroller.ParseObjects(ctx, t, testcontroller.GetPerNamespaceManifest())
+	if err := handleLifecycles(ctx, t, r, cccB, mBDel); err != nil {
+		t.Fatalf("expected deleting colliding cccB to finalize cleanly without error, got: %v", err)
+	}
+	if err := c.Get(ctx, types.NamespacedName{Name: "tenant-a-supervisor"}, mgrNS); err != nil {
+		t.Fatalf("expected Tenant A's manager namespace tenant-a-supervisor to still exist after cccB delete, got: %v", err)
+	}
+	if !mgrNS.DeletionTimestamp.IsZero() {
+		t.Fatalf("expected Tenant A's manager namespace tenant-a-supervisor not to be terminating after cccB delete")
+	}
+
+	// 5. Legacy manager namespace without owner label must also not be deleted by a colliding CCC when Tenant A still references it.
+	legacyNS := &v1.Namespace{
+		ObjectMeta: metav1.ObjectMeta{
+			Name:   "legacy-supervisor",
+			Labels: map[string]string{k8s.ManagedByKCCLabel: "true"},
+		},
+	}
+	if err := c.Create(ctx, legacyNS); err != nil {
+		t.Fatalf("error creating legacy-supervisor namespace: %v", err)
+	}
+	testcontroller.EnsureNamespaceExists(c, "tenant-legacy-a")
+	testcontroller.EnsureNamespaceExists(c, "tenant-legacy-b")
+	cccLegacyA := &corev1beta1.ConfigConnectorContext{
+		ObjectMeta: metav1.ObjectMeta{
+			Name:       corev1beta1.ConfigConnectorContextAllowedName,
+			Namespace:  "tenant-legacy-a",
+			Finalizers: []string{k8s.OperatorFinalizer},
+		},
+		Spec: corev1beta1.ConfigConnectorContextSpec{
+			GoogleServiceAccount: "legacy-a@bar.iam.gserviceaccount.com",
+			ManagerNamespace:     "legacy-supervisor",
+		},
+	}
+	if err := c.Create(ctx, cccLegacyA); err != nil {
+		t.Fatalf("error creating cccLegacyA: %v", err)
+	}
+	cccLegacyB := &corev1beta1.ConfigConnectorContext{
+		ObjectMeta: metav1.ObjectMeta{
+			Name:       corev1beta1.ConfigConnectorContextAllowedName,
+			Namespace:  "tenant-legacy-b",
+			Finalizers: []string{k8s.OperatorFinalizer},
+		},
+		Spec: corev1beta1.ConfigConnectorContextSpec{
+			GoogleServiceAccount: "legacy-b@bar.iam.gserviceaccount.com",
+			ManagerNamespace:     "legacy-supervisor",
+		},
+	}
+	if err := c.Create(ctx, cccLegacyB); err != nil {
+		t.Fatalf("error creating cccLegacyB: %v", err)
+	}
+	if err := c.Delete(ctx, cccLegacyB); err != nil {
+		t.Fatalf("error deleting cccLegacyB: %v", err)
+	}
+	if err := c.Get(ctx, client.ObjectKeyFromObject(cccLegacyB), cccLegacyB); err != nil {
+		t.Fatalf("error getting deleting cccLegacyB: %v", err)
+	}
+	mLegacyBDel := testcontroller.ParseObjects(ctx, t, testcontroller.GetPerNamespaceManifest())
+	if err := handleLifecycles(ctx, t, r, cccLegacyB, mLegacyBDel); err != nil {
+		t.Fatalf("expected deleting cccLegacyB to finalize cleanly, got: %v", err)
+	}
+	if err := c.Get(ctx, types.NamespacedName{Name: "legacy-supervisor"}, legacyNS); err != nil {
+		t.Fatalf("expected legacy-supervisor to still exist after cccLegacyB delete, got: %v", err)
+	}
+	if !legacyNS.DeletionTimestamp.IsZero() {
+		t.Fatalf("expected legacy-supervisor not to be terminating after cccLegacyB delete")
+	}
+
+	// 6. Deleting the rightful owner CCC-A SHOULD delete its KCC-managed manager namespace.
+	if err := c.Delete(ctx, cccA); err != nil {
+		t.Fatalf("error deleting cccA: %v", err)
+	}
+	if err := c.Get(ctx, client.ObjectKeyFromObject(cccA), cccA); err != nil {
+		t.Fatalf("error getting deleting cccA: %v", err)
+	}
+	mADel := testcontroller.ParseObjects(ctx, t, testcontroller.GetPerNamespaceManifest())
+	if err := handleLifecycles(ctx, t, r, cccA, mADel); err != nil {
+		t.Fatalf("expected deleting owner cccA to succeed, got: %v", err)
+	}
+	err := c.Get(ctx, types.NamespacedName{Name: "tenant-a-supervisor"}, mgrNS)
+	if err == nil && mgrNS.DeletionTimestamp.IsZero() {
+		t.Fatalf("expected owner cccA deletion to delete tenant-a-supervisor namespace")
+	}
+
+	// 7. Reserved system namespace (e.g. cnrm-system) must be rejected as managerNamespace.
+	testcontroller.EnsureNamespaceExists(c, "tenant-reserved")
+	cccReserved := &corev1beta1.ConfigConnectorContext{
+		ObjectMeta: metav1.ObjectMeta{
+			Name:      corev1beta1.ConfigConnectorContextAllowedName,
+			Namespace: "tenant-reserved",
+		},
+		Spec: corev1beta1.ConfigConnectorContextSpec{
+			GoogleServiceAccount: "reserved@bar.iam.gserviceaccount.com",
+			ManagerNamespace:     k8s.CNRMSystemNamespace,
+		},
+	}
+	if err := c.Create(ctx, cccReserved); err != nil {
+		t.Fatalf("error creating cccReserved: %v", err)
+	}
+	mReserved := testcontroller.ParseObjects(ctx, t, testcontroller.GetPerNamespaceManifest())
+	if err := handleLifecycles(ctx, t, r, cccReserved, mReserved); err == nil {
+		t.Fatalf("expected cccReserved using %s to be rejected, got nil", k8s.CNRMSystemNamespace)
+	}
+}
