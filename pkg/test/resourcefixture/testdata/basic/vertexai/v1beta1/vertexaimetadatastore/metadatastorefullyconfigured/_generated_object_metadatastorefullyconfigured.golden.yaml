@@ -30,5 +30,4 @@ status:
   observedGeneration: 1
   observedState:
     name: projects/${projectNumber}/locations/us-central1/metadataStores/metadatastore${uniqueId}
-    state:
-      diskUtilizationBytes: 1
+    state: {}
