@@ -2280,23 +2280,102 @@ spec: {}
 
 	t.Run("invalid format, missing file, and invalid --project-number fail fast", func(t *testing.T) {
 		var out bytes.Buffer
-		if err := Run(ctx, &out, Options{File: manifestFile, Format: "xml"}); err == nil {
+		missingFile := filepath.Join(tempDir, "does-not-exist.yaml")
+
+		// Invalid --format must fail fast BEFORE file I/O and --resolve-gcp client initialization.
+		if err := Run(ctx, &out, Options{File: missingFile, Format: "xml", ResolveGCP: true}); err == nil {
 			t.Errorf("expected error for invalid --format xml, got nil")
+		} else if want := `unsupported format "xml", expected one of: yaml, json, text`; err.Error() != want {
+			t.Errorf("invalid --format error = %q, want %q", err.Error(), want)
 		}
 
-		if err := Run(ctx, &out, Options{File: filepath.Join(tempDir, "does-not-exist.yaml"), Format: "json"}); err == nil {
+		// Invalid --format must fail fast BEFORE parsing malformed YAML and preserve raw casing in error.
+		badYAMLFile := filepath.Join(tempDir, "bad.yaml")
+		if err := os.WriteFile(badYAMLFile, []byte(":\n  - [unclosed"), 0644); err != nil {
+			t.Fatalf("failed to write bad yaml file: %v", err)
+		}
+		if err := Run(ctx, &out, Options{File: badYAMLFile, Format: "CSV"}); err == nil {
+			t.Errorf("expected error for invalid --format CSV, got nil")
+		} else if want := `unsupported format "CSV", expected one of: yaml, json, text`; err.Error() != want {
+			t.Errorf("invalid --format CSV error = %q, want %q", err.Error(), want)
+		}
+
+		// Empty --format must fail fast BEFORE Live Cluster Mode kubecli.NewClient.
+		if err := Run(ctx, &out, Options{Format: ""}); err == nil {
+			t.Errorf("expected error for empty --format, got nil")
+		} else if want := `unsupported format "", expected one of: yaml, json, text`; err.Error() != want {
+			t.Errorf("empty --format error = %q, want %q", err.Error(), want)
+		}
+
+		// Case-insensitive valid formats succeed through Run().
+		for _, format := range []string{"JSON", "YAML", "YML", "TEXT"} {
+			out.Reset()
+			err := Run(ctx, &out, Options{
+				File:           manifestFile,
+				Format:         format,
+				ProjectNumbers: []string{"my-project=123456789012"},
+			})
+			if err != nil {
+				t.Errorf("Run(--format %s) unexpected error: %v", format, err)
+			}
+			if !strings.Contains(out.String(), "//storage.googleapis.com/my-bucket") {
+				t.Errorf("Run(--format %s) missing expected StorageBucket URL:\n%s", format, out.String())
+			}
+		}
+
+		// Missing file returns error when format and flags are valid.
+		if err := Run(ctx, &out, Options{File: missingFile, Format: "json"}); err == nil {
 			t.Errorf("expected error for missing file, got nil")
 		}
 
-		for _, badMapping := range []string{"badformat", "my-project=notanumber", "my-project=012345", "=123456789012"} {
+		// Invalid --project-number entries (including whitespace keys) fail fast BEFORE file I/O.
+		for _, badMapping := range []string{
+			"badformat",
+			"my-project=notanumber",
+			"my-project=012345",
+			"=123456789012",
+			"projects/ my-project=123456789012",
+			"my project=123456789012",
+			"my\tproject=123456789012",
+		} {
 			err := Run(ctx, &out, Options{
-				File:           manifestFile,
+				File:           missingFile,
 				Format:         "json",
 				ProjectNumbers: []string{badMapping},
 			})
 			if err == nil {
 				t.Errorf("expected error for invalid --project-number %q, got nil", badMapping)
+			} else if !strings.Contains(err.Error(), "invalid --project-number") || strings.Contains(err.Error(), "failed to open file") {
+				t.Errorf("invalid --project-number %q error = %q, want fail-fast 'invalid --project-number' error before file I/O", badMapping, err.Error())
 			}
+		}
+
+		// Conflicting duplicate --project-number entries fail fast BEFORE file I/O.
+		conflictCases := [][]string{
+			{"my-project=111111111111", "my-project=222222222222"},
+			{"my-project=111111111111", "projects/my-project=222222222222"},
+		}
+		for _, entries := range conflictCases {
+			err := Run(ctx, &out, Options{
+				File:           missingFile,
+				Format:         "json",
+				ProjectNumbers: entries,
+			})
+			if err == nil {
+				t.Errorf("expected conflict error for --project-number %v, got nil", entries)
+			} else if !strings.Contains(err.Error(), "conflicting") || !strings.Contains(err.Error(), "my-project") || strings.Contains(err.Error(), "failed to open file") {
+				t.Errorf("conflicting --project-number %v error = %q, want fail-fast conflict error before file I/O", entries, err.Error())
+			}
+		}
+
+		// Identical duplicate --project-number entries are idempotent and succeed.
+		out.Reset()
+		if err := Run(ctx, &out, Options{
+			File:           manifestFile,
+			Format:         "json",
+			ProjectNumbers: []string{"my-project=123456789012", "projects/my-project=123456789012"},
+		}); err != nil {
+			t.Errorf("expected identical duplicate --project-number entries to succeed, got %v", err)
 		}
 	})
 }

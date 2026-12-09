@@ -215,8 +215,8 @@ func (r *InMemoryReader) Get(ctx context.Context, key client.ObjectKey, obj clie
 
 func (r *InMemoryReader) List(_ context.Context, list client.ObjectList, opts ...client.ListOption) error {
 	uList, ok := list.(*unstructured.UnstructuredList)
-	if !ok {
-		return fmt.Errorf("InMemoryReader.List only supports *unstructured.UnstructuredList, got %T", list)
+	if !ok || uList == nil {
+		return fmt.Errorf("InMemoryReader.List requires a non-nil *unstructured.UnstructuredList, got %T", list)
 	}
 
 	listOpts := &client.ListOptions{}

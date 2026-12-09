@@ -87,6 +87,11 @@ func AddCommand(parent *cobra.Command) {
 func Run(ctx context.Context, out io.Writer, options Options) error {
 	log := klog.FromContext(ctx)
 
+	normalizedFormat, err := normalizeFormat(options.Format)
+	if err != nil {
+		return err
+	}
+
 	var staticResolver *cais.StaticProjectNumberResolver
 	if len(options.ProjectNumbers) > 0 {
 		mappings, err := cais.ParseProjectNumberMappings(options.ProjectNumbers)
@@ -125,10 +130,12 @@ func Run(ctx context.Context, out io.Writer, options Options) error {
 			filtered = append(filtered, obj)
 		}
 		objectsList = filtered
-		// Pass the full unfiltered manifest set to the in-memory reader and
-		// Project harvester so cross-resource references and Project status.number
-		// lookups work even when --match-* filters are set.
-		projectObjects = objs
+		// When --match-* filters drop manifests, pass the full unfiltered manifest
+		// set to KRMProjectNumberResolver so filtered-out Project resources still
+		// supply status.number; otherwise MapObjects indexes objectsList directly.
+		if len(filtered) != len(objs) {
+			projectObjects = objs
+		}
 		reader = cais.NewInMemoryReader(scheme, objs)
 	} else {
 		kubeClient, err := kubecli.NewClient(ctx, options.ClusterOptions)
@@ -210,7 +217,6 @@ func Run(ctx context.Context, out io.Writer, options Options) error {
 				}
 			}
 		}
-		projectObjects = objectsList
 	}
 
 	var resolvers []cais.ProjectNumberResolver
@@ -221,7 +227,6 @@ func Run(ctx context.Context, out io.Writer, options Options) error {
 
 	mapperOpts := []cais.Option{
 		cais.WithReader(reader),
-		cais.WithProjectObjects(projectObjects),
 	}
 
 	if options.ResolveGCP {
@@ -256,11 +261,29 @@ func Run(ctx context.Context, out io.Writer, options Options) error {
 		return err
 	}
 
-	return formatResults(out, results, options.Format)
+	return formatResults(out, results, normalizedFormat)
+}
+
+func normalizeFormat(format string) (string, error) {
+	switch strings.ToLower(format) {
+	case "json":
+		return "json", nil
+	case "yaml", "yml":
+		return "yaml", nil
+	case "text":
+		return "text", nil
+	default:
+		return "", fmt.Errorf("unsupported format %q, expected one of: yaml, json, text", format)
+	}
 }
 
 func formatResults(out io.Writer, results []cais.CAISIdentityResult, format string) error {
-	switch strings.ToLower(format) {
+	normalized, err := normalizeFormat(format)
+	if err != nil {
+		return err
+	}
+
+	switch normalized {
 	case "json":
 		data, err := json.MarshalIndent(results, "", "  ")
 		if err != nil {
@@ -269,7 +292,7 @@ func formatResults(out io.Writer, results []cais.CAISIdentityResult, format stri
 		_, err = out.Write(append(data, '\n'))
 		return err
 
-	case "yaml", "yml":
+	case "yaml":
 		data, err := sigsyaml.Marshal(results)
 		if err != nil {
 			return fmt.Errorf("marshaling results to YAML: %w", err)

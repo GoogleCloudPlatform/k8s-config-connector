@@ -53,10 +53,8 @@ func ExtractPubSubSchemaRevision(u *unstructured.Unstructured) string {
 	}
 	for _, p := range paths {
 		val, found, err := unstructured.NestedString(u.Object, p...)
-		if err == nil && found {
-			if trimmed := strings.TrimSpace(val); trimmed != "" {
-				return trimmed
-			}
+		if err == nil && found && val != "" {
+			return val
 		}
 	}
 	return ""
@@ -102,6 +100,15 @@ func (r *PubSubSchemaRevisionResolver) ResolveSchemaRevision(ctx context.Context
 	if r == nil || r.client == nil {
 		return "", nil
 	}
+	if err := ctx.Err(); err != nil {
+		return "", err
+	}
+	if !isValidSingleSegment(projectID) {
+		return "", fmt.Errorf("invalid Pub/Sub schema project ID %q", projectID)
+	}
+	if !isValidSingleSegment(schemaID) || strings.Contains(schemaID, "@") {
+		return "", fmt.Errorf("invalid Pub/Sub schema ID %q", schemaID)
+	}
 	name := fmt.Sprintf("projects/%s/schemas/%s", projectID, schemaID)
 
 	r.mu.RLock()
@@ -122,12 +129,16 @@ func (r *PubSubSchemaRevisionResolver) ResolveSchemaRevision(ctx context.Context
 	if err != nil {
 		return "", fmt.Errorf("getting Pub/Sub schema %q: %w", name, err)
 	}
-	rev := strings.TrimSpace(resp.GetRevisionId())
-	if rev != "" {
-		r.mu.Lock()
-		r.cache[name] = rev
-		r.mu.Unlock()
+	rev := resp.GetRevisionId()
+	if rev == "" {
+		return "", nil
 	}
+	if !isValidPubSubSchemaRevision(rev) {
+		return "", fmt.Errorf("Pub/Sub API returned invalid revision ID %q for schema %q", rev, name)
+	}
+	r.mu.Lock()
+	r.cache[name] = rev
+	r.mu.Unlock()
 	return rev, nil
 }
 

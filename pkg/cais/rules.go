@@ -18,6 +18,7 @@ import (
 	"context"
 	"fmt"
 	"strings"
+	"unicode"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/identity"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
@@ -134,32 +135,51 @@ func (m *Mapper) formatCAIURLFromIdentity(ctx context.Context, gk schema.GroupKi
 
 func formatStorageBucketCAIURL(idV2 identity.IdentityV2) (string, error) {
 	rel := idV2.String()
-	parts := strings.Split(rel, "/")
-	if len(parts) != 4 || parts[0] != "projects" || parts[2] != "buckets" || !isValidSingleSegment(parts[3]) {
+	parts := strings.SplitN(rel, "/", 4)
+	if len(parts) != 4 || parts[0] != "projects" || parts[1] == "" || parts[2] != "buckets" {
 		return "", fmt.Errorf("unexpected StorageBucket identity format %q", rel)
 	}
-	return fmt.Sprintf("//%s/%s", idV2.Host(), parts[3]), nil
+	bucket := parts[3]
+	if bucket == "" {
+		return "", fmt.Errorf("missing StorageBucket name in identity %q", rel)
+	}
+	if !isValidSingleSegment(bucket) {
+		return "", fmt.Errorf("invalid StorageBucket name %q", bucket)
+	}
+	return fmt.Sprintf("//%s/%s", idV2.Host(), bucket), nil
 }
 
-func formatStorageBucketFallbackCAIURL(u *unstructured.Unstructured) (string, bool) {
+func formatStorageBucketFallbackCAIURL(u *unstructured.Unstructured) (string, error) {
 	if u == nil {
-		return "", false
+		return "", fmt.Errorf("missing StorageBucket object")
 	}
 	bucket, _, err := unstructured.NestedString(u.Object, "spec", "resourceID")
 	if err != nil {
-		return "", false
+		return "", fmt.Errorf("reading spec.resourceID for StorageBucket: %w", err)
 	}
 	if bucket == "" {
 		bucket = u.GetName()
 	}
-	if !isValidSingleSegment(bucket) {
-		return "", false
+	if bucket == "" {
+		return "", fmt.Errorf("missing StorageBucket name: neither spec.resourceID nor metadata.name is set")
 	}
-	return fmt.Sprintf("//storage.googleapis.com/%s", bucket), true
+	if !isValidSingleSegment(bucket) {
+		return "", fmt.Errorf("invalid StorageBucket name %q", bucket)
+	}
+	return fmt.Sprintf("//storage.googleapis.com/%s", bucket), nil
 }
 
 func isValidSingleSegment(s string) bool {
-	return s != "" && strings.TrimSpace(s) == s && !strings.Contains(s, "/")
+	if s == "" || s == "." || s == ".." {
+		return false
+	}
+	return strings.IndexFunc(s, func(r rune) bool {
+		return unicode.IsSpace(r) || unicode.IsControl(r) || r == '/' || r == '?' || r == '#'
+	}) == -1
+}
+
+func isValidPubSubSchemaRevision(rev string) bool {
+	return isValidSingleSegment(rev) && !strings.Contains(rev, "@")
 }
 
 func (m *Mapper) formatProjectNumberPrefixedCAIURL(ctx context.Context, gk schema.GroupKind, u *unstructured.Unstructured, idV2 identity.IdentityV2) (string, error) {
@@ -196,27 +216,33 @@ func (m *Mapper) formatPubSubSchemaCAIURL(ctx context.Context, u *unstructured.U
 	host := idV2.Host()
 	rel := idV2.String()
 
-	parts := strings.Split(rel, "/")
-	if len(parts) != 4 || parts[0] != "projects" || parts[1] == "" || parts[2] != "schemas" || parts[3] == "" {
+	parts := strings.SplitN(rel, "/", 4)
+	if len(parts) != 4 || parts[0] != "projects" || !isValidSingleSegment(parts[1]) || parts[2] != "schemas" || parts[3] == "" {
 		return "", fmt.Errorf("unexpected PubSubSchema identity format %q", rel)
 	}
 	project := parts[1]
 	schemaPart := parts[3]
 
-	// 1. Already revision-qualified (for example, spec.resourceID includes @<revision>).
 	baseSchema, rev, hasAt := strings.Cut(schemaPart, "@")
-	if hasAt && baseSchema != "" && rev != "" {
-		if strings.Contains(rev, "@") || !isValidSingleSegment(rev) {
+	if !isValidSingleSegment(baseSchema) {
+		return "", fmt.Errorf("invalid PubSubSchema name %q in %q", baseSchema, rel)
+	}
+
+	// 1. Already revision-qualified (for example, spec.resourceID includes @<revision>).
+	// When '@' is present, never fall through to status or online resolution;
+	// reject empty or malformed revision suffixes explicitly.
+	if hasAt {
+		if !isValidPubSubSchemaRevision(rev) {
 			return "", fmt.Errorf("invalid PubSubSchema revision suffix %q in %q", rev, rel)
 		}
 		return fmt.Sprintf("//%s/projects/%s/schemas/%s@%s", host, project, baseSchema, rev), nil
 	}
-	if baseSchema == "" {
-		return "", fmt.Errorf("unexpected empty schema name in PubSubSchema identity %q", rel)
-	}
 
 	// 2. Defensively inspect unstructured status fields.
 	if statusRev := ExtractPubSubSchemaRevision(u); statusRev != "" {
+		if !isValidPubSubSchemaRevision(statusRev) {
+			return "", fmt.Errorf("invalid PubSubSchema status revision ID %q for %q", statusRev, rel)
+		}
 		return fmt.Sprintf("//%s/projects/%s/schemas/%s@%s", host, project, baseSchema, statusRev), nil
 	}
 
@@ -227,6 +253,9 @@ func (m *Mapper) formatPubSubSchemaCAIURL(ctx context.Context, u *unstructured.U
 			return "", fmt.Errorf("cannot build CAI URL for PubSubSchema %q: resolving revision ID: %w", rel, err)
 		}
 		if resolvedRev != "" {
+			if !isValidPubSubSchemaRevision(resolvedRev) {
+				return "", fmt.Errorf("cannot build CAI URL for PubSubSchema %q: invalid resolved revision ID %q", rel, resolvedRev)
+			}
 			return fmt.Sprintf("//%s/projects/%s/schemas/%s@%s", host, project, baseSchema, resolvedRev), nil
 		}
 	}

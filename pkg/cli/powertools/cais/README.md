@@ -42,8 +42,8 @@ config-connector powertools cais [flags]
 You can run the powertool against local YAML files, directory trees, or piped YAML manifests:
 
 ```bash
-# Read a single manifest file
-go run cmd/config-connector/main.go powertools cais -f config/samples/resources/project/project-in-folder/resourcemanager_v1beta1_project.yaml
+# Read a single manifest file (supplying a project number for Project)
+go run cmd/config-connector/main.go powertools cais -f config/samples/resources/project/project-in-folder/resourcemanager_v1beta1_project.yaml --project-number project-sample-in-folder=123456789012
 
 # Read a directory recursively
 go run cmd/config-connector/main.go powertools cais -d config/samples/resources/pubsubsubscription/bigquery-pubsub-subscription
@@ -136,7 +136,7 @@ The tool can output results in multiple formats using the `--format` flag:
 
 Example command requesting JSON output:
 ```bash
-go run cmd/config-connector/main.go powertools cais -f config/samples/resources/project/project-in-folder/resourcemanager_v1beta1_project.yaml --format json
+go run cmd/config-connector/main.go powertools cais -f config/samples/resources/project/project-in-folder/resourcemanager_v1beta1_project.yaml --project-number project-sample-in-folder=123456789012 --format json
 ```
 
 ---

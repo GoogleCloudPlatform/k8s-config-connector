@@ -39,6 +39,8 @@ func WithReader(reader client.Reader) Option {
 //
 // Precedence:
 //   - Numeric project IDs always pass through directly without calling resolvers.
+//   - A *KRMProjectNumberResolver is used directly without wrapping (with any
+//     WithProjectObjects manifests added to it).
 //   - A *StaticProjectNumberResolver takes precedence over KRM Project harvesting.
 //   - A *ChainProjectNumberResolver is evaluated in its explicit order (with KRM
 //     Project harvesting appended if the chain does not already include one).
@@ -76,8 +78,7 @@ type Mapper struct {
 	customProjectResolver  ProjectNumberResolver
 	schemaRevisionResolver SchemaRevisionResolver
 
-	krmProjectResolver *KRMProjectNumberResolver
-	effectiveResolver  ProjectNumberResolver
+	effectiveResolver ProjectNumberResolver
 
 	cacheMu        sync.RWMutex
 	projectCache   map[string]string
@@ -97,21 +98,36 @@ func NewMapper(opts ...Option) *Mapper {
 		}
 	}
 
-	m.krmProjectResolver = NewKRMProjectNumberResolver(m.reader, m.projectObjects)
 	switch r := m.customProjectResolver.(type) {
 	case nil:
-		m.effectiveResolver = m.krmProjectResolver
+		m.effectiveResolver = NewKRMProjectNumberResolver(m.reader, m.projectObjects)
+	case *KRMProjectNumberResolver:
+		if r == nil {
+			m.effectiveResolver = NewKRMProjectNumberResolver(m.reader, m.projectObjects)
+		} else {
+			r.AddObjects(m.projectObjects)
+			m.effectiveResolver = r
+		}
 	case *StaticProjectNumberResolver:
-		m.effectiveResolver = NewChainProjectNumberResolver(r, m.krmProjectResolver)
+		krmResolver := NewKRMProjectNumberResolver(m.reader, m.projectObjects)
+		if r == nil {
+			m.effectiveResolver = krmResolver
+		} else {
+			m.effectiveResolver = NewChainProjectNumberResolver(r, krmResolver)
+		}
 	case *ChainProjectNumberResolver:
-		if r.containsKRMResolver() {
+		if r == nil {
+			m.effectiveResolver = NewKRMProjectNumberResolver(m.reader, m.projectObjects)
+		} else if r.containsKRMResolver() {
 			r.addProjectObjects(m.projectObjects)
 			m.effectiveResolver = r
 		} else {
-			m.effectiveResolver = NewChainProjectNumberResolver(r, m.krmProjectResolver)
+			krmResolver := NewKRMProjectNumberResolver(m.reader, m.projectObjects)
+			m.effectiveResolver = NewChainProjectNumberResolver(r, krmResolver)
 		}
 	default:
-		m.effectiveResolver = NewChainProjectNumberResolver(m.krmProjectResolver, r)
+		krmResolver := NewKRMProjectNumberResolver(m.reader, m.projectObjects)
+		m.effectiveResolver = NewChainProjectNumberResolver(krmResolver, r)
 	}
 
 	return m
@@ -121,11 +137,11 @@ func NewMapper(opts ...Option) *Mapper {
 // Any Project resources present in objs are automatically indexed for offline
 // project-number resolution.
 func (m *Mapper) MapObjects(ctx context.Context, objs []*unstructured.Unstructured) ([]CAISIdentityResult, error) {
-	if m.krmProjectResolver != nil {
-		m.krmProjectResolver.AddObjects(objs)
-	}
-	if chain, ok := m.effectiveResolver.(*ChainProjectNumberResolver); ok {
-		chain.addProjectObjects(objs)
+	switch r := m.effectiveResolver.(type) {
+	case *KRMProjectNumberResolver:
+		r.AddObjects(objs)
+	case *ChainProjectNumberResolver:
+		r.addProjectObjects(objs)
 	}
 	results := make([]CAISIdentityResult, 0, len(objs))
 	for _, u := range objs {
@@ -175,10 +191,13 @@ func (m *Mapper) ResourceToCAISURL(ctx context.Context, u *unstructured.Unstruct
 		// so allow offline StorageBucket manifests that omit project annotation/ref
 		// to resolve from spec.resourceID / metadata.name.
 		if gk == storageBucketGK && strings.Contains(err.Error(), "cannot resolve project") {
-			if url, ok := formatStorageBucketFallbackCAIURL(u); ok {
-				res.CAISURL = url
+			url, fallbackErr := formatStorageBucketFallbackCAIURL(u)
+			if fallbackErr != nil {
+				res.Error = fallbackErr.Error()
 				return res
 			}
+			res.CAISURL = url
+			return res
 		}
 		res.Error = err.Error()
 		return res
@@ -251,11 +270,14 @@ func (m *Mapper) resolveSchemaRevision(ctx context.Context, projectID, schemaID 
 	if err != nil {
 		return "", err
 	}
-	rev = strings.TrimSpace(rev)
-	if rev != "" {
-		m.cacheMu.Lock()
-		m.schemaRevCache[cacheKey] = rev
-		m.cacheMu.Unlock()
+	if rev == "" {
+		return "", nil
 	}
+	if !isValidPubSubSchemaRevision(rev) {
+		return "", fmt.Errorf("invalid PubSubSchema revision ID %q", rev)
+	}
+	m.cacheMu.Lock()
+	m.schemaRevCache[cacheKey] = rev
+	m.cacheMu.Unlock()
 	return rev, nil
 }
