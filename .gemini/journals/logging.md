@@ -63,6 +63,17 @@
   6. Verified all checks, including 200-seed round-trip fuzz testing and `alpha-missingfields.txt` golden update.
 - **Impact**: Enables declarative management of Cloud Logging CMEK settings via KCC direct controller.
 
+### [2026-12-09] LoggingCMEKSetting MockGCP Implementation and Alignment
+- **Context**: Implementing MockGCP service handlers and aligning mock HTTP logs for `LoggingCMEKSetting` under Issue #17459.
+- **Implementation**:
+  1. Implemented `GetCmekSettings` and `UpdateCmekSettings` in `mockgcp/mocklogging/cmeksettings.go`.
+  2. Handled CMEK settings as a singleton resource that exists by default with parent name parsing (`projects/{project}`, `organizations/{organization}`, `folders/{folder}`, `billingAccounts/{billingAccount}`) and default service account IDs (`service-{projectNumber}@gcp-sa-logging.iam.gserviceaccount.com`).
+  3. Registered `LoggingCMEKSetting` in `config/tests/samples/create/harness.go` under MockGCP supported kinds.
+  4. Executed `./hack/compare-mock` to generate `_http_mock.log` files and verified zero diff against authentic real GCP golden logs.
+  5. Verified all logging fixtures with `./dev/ci/presubmits/tests-e2e-fixtures-suite logging`.
+- **Impact**: Enables MockGCP testing for `LoggingCMEKSetting` in CI and local hermetic environments.
+
+
 
 
 
