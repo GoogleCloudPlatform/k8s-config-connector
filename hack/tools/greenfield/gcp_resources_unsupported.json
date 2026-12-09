@@ -2,15 +2,15 @@
  "meta": {
   "schema_version": 3,
   "googleapis_sha": "9c0bfc06db6841da058b88c7054153ac22fc2465",
-  "kcc_ref": "a557c6663767425f181848cb37c06462d698bad2",
-  "count": 180,
+  "kcc_ref": "4bdedfe50e776696a21b8ce0e69d4837ddf3413f",
+  "count": 182,
   "by_kcc_status": {
-   "net-new": 82,
+   "net-new": 84,
    "in progress": 98
   },
   "by_decision": {
    "In-Scope (Tier 1)": 132,
-   "In-Scope (Tier 2)": 48
+   "In-Scope (Tier 2)": 50
   }
  },
  "resources": [
@@ -631,6 +631,13 @@
    "decision": "In-Scope (Tier 1)"
   },
   {
+   "resource_type": "firestore.googleapis.com/UserCreds",
+   "kind": "FirestoreUserCreds",
+   "service": "firestore",
+   "kcc_status": "net-new",
+   "decision": "In-Scope (Tier 2)"
+  },
+  {
    "resource_type": "gkebackup.googleapis.com/BackupChannel",
    "kind": "GKEBackupBackupChannel",
    "service": "gkebackup",
@@ -839,6 +846,13 @@
    "service": "networksecurity",
    "kcc_status": "in progress",
    "decision": "In-Scope (Tier 1)"
+  },
+  {
+   "resource_type": "networksecurity.googleapis.com/SACAttachment",
+   "kind": "NetworkSecuritySACAttachment",
+   "service": "networksecurity",
+   "kcc_status": "net-new",
+   "decision": "In-Scope (Tier 2)"
   },
   {
    "resource_type": "observability.googleapis.com/Bucket",
