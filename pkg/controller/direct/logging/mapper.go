@@ -20,6 +20,7 @@ import (
 
 	pb "cloud.google.com/go/logging/apiv2/loggingpb"
 	bigqueryv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/bigquery/v1beta1"
+	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	krmv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/logging/v1alpha1"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/logging/v1beta1"
 	pubsubv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/pubsub/v1beta1"
@@ -541,6 +542,28 @@ func LoggingLogScopeStatus_ToAPI(mapCtx *direct.MapContext, in *krmv1alpha1.Logg
 	if in.ObservedState != nil {
 		out.CreateTime = direct.ValueOf(in.ObservedState.CreateTime)
 		out.UpdateTime = direct.ValueOf(in.ObservedState.UpdateTime)
+	}
+	return out
+}
+
+func LoggingCMEKSettingSpec_FromProto(mapCtx *direct.MapContext, in *pb.CmekSettings) *krmv1alpha1.LoggingCMEKSettingSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmv1alpha1.LoggingCMEKSettingSpec{}
+	if in.GetKmsKeyName() != "" {
+		out.KMSKeyRef = &kmsv1beta1.KMSCryptoKeyRef{External: in.GetKmsKeyName()}
+	}
+	return out
+}
+
+func LoggingCMEKSettingSpec_ToProto(mapCtx *direct.MapContext, in *krmv1alpha1.LoggingCMEKSettingSpec) *pb.CmekSettings {
+	if in == nil {
+		return nil
+	}
+	out := &pb.CmekSettings{}
+	if in.KMSKeyRef != nil {
+		out.KmsKeyName = in.KMSKeyRef.External
 	}
 	return out
 }

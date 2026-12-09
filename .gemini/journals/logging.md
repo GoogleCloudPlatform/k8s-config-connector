@@ -47,5 +47,22 @@
   7. Resolved all 6 entries for `LoggingCMEKSetting` in `apis/logging/judgement_queue.yaml` and regenerated CRDs, deepcopy, and golden exception files.
 - **Impact**: Prepares `LoggingCMEKSetting` for direct controller implementation (Step 2).
 
+### [2026-12-09] LoggingCMEKSetting Direct Controller, Fuzzer, and Fixtures Implementation
+- **Context**: Implementing direct controller, round-trip KRM fuzzer, and E2E fixtures for `LoggingCMEKSetting` under Issue #17452.
+- **Problem**:
+  1. `GetCmekSettingsRequest` and `UpdateCmekSettingsRequest` in the GAPIC REST client expect `Name` to be the parent resource (`projects/{project}`, `organizations/{organization}`, `folders/{folder}`, or `billingAccounts/{billingAccount}`), formatting URL path `/v2/{name=*/*}/cmekSettings`. Passing full resource name `projects/{project}/cmekSettings` resulted in doubled path `/v2/projects/{project}/cmekSettings/cmekSettings` (HTTP 404).
+  2. `LoggingCMEKSetting` has no Delete RPC in the Google Cloud Logging API (deletion is not supported; singleton resource settings persist). The E2E HTTP log validator flagged V4 (Missing Delete RPC) unless registered in `IsNonDeletable()`.
+  3. `LoggingCMEKSettingSpec` models `KMSKeyRef` as a reference type (`*kmsv1beta1.KMSCryptoKeyRef`), which caused `controllerbuilder generate-mapper` to leave `// MISSING: KMSKeyName`.
+  4. GCP Cloud Logging restricts CMEK configuration (`kms_key_name`) to organization resources; projects can only adopt or query CMEK settings. Setting `kms_key_name` on a project returns HTTP 400 `Projects can only update the service_account_id field.`.
+- **Solution**:
+  1. Updated `GetCmekSettingsRequest` and `UpdateCmekSettingsRequest` to pass `a.id.ParentString()`.
+  2. Populated `UpdateMask` in `Create()` on `UpdateCmekSettingsRequest` when fields are set.
+  3. Implemented custom `LoggingCMEKSettingSpec_FromProto` and `LoggingCMEKSettingSpec_ToProto` in `mapper.go` mapping `kms_key_name` to/from `KMSKeyRef.External`, and updated the fuzzer with `f.SpecField(".kms_key_name")`.
+  4. Registered `LoggingCMEKSetting` in `IsNonDeletable()` in `pkg/test/httplogreport/fixture/loader.go`.
+  5. Added both `loggingcmeksetting-minimal` and `loggingcmeksetting-maximal` E2E fixtures and recorded authentic golden logs against real GCP (`RECORD_AUDIT_PROBE=1 ./hack/record-gcp`).
+  6. Verified all checks, including 200-seed round-trip fuzz testing and `alpha-missingfields.txt` golden update.
+- **Impact**: Enables declarative management of Cloud Logging CMEK settings via KCC direct controller.
+
+
 
 
