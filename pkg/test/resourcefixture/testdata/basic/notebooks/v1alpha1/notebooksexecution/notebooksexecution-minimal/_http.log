@@ -216,7 +216,7 @@ OK
     },
     "jobUri": "https://console.cloud.google.com/ai-platform/jobs/${jobID}",
     "name": "projects/${projectId}/locations/us-central1/executions/notebooksexecution-minimal-${uniqueId}",
-    "outputNotebookFile": "gs://${projectId}-bucket-${uniqueId}/output/notebook_at_2026_12_07_13_00_01.ipynb",
+    "outputNotebookFile": "gs://${projectId}-bucket-${uniqueId}/output/notebook_at_1970_01_01_00_00_00.ipynb",
     "state": "PREPARING",
     "updateTime": "2024-04-01T12:34:56.123456Z"
   }
@@ -247,7 +247,7 @@ OK
   },
   "jobUri": "https://console.cloud.google.com/ai-platform/jobs/${jobID}",
   "name": "projects/${projectId}/locations/us-central1/executions/notebooksexecution-minimal-${uniqueId}",
-  "outputNotebookFile": "gs://${projectId}-bucket-${uniqueId}/output/notebook_at_2026_12_07_13_00_01.ipynb",
+  "outputNotebookFile": "gs://${projectId}-bucket-${uniqueId}/output/notebook_at_1970_01_01_00_00_00.ipynb",
   "state": "PREPARING",
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }

@@ -435,9 +435,9 @@ func compareGroupedLogs(t *testing.T, realGrouped, mockGrouped pathMethodEvents)
 				if method == "POST" && strings.Contains(path, ":generateServiceIdentity") && len(mockEvs) < len(realEvs) {
 					allowed = true
 				}
-				// Allow CancelCustomJob, CancelHyperparameterTuningJob, and CreateModelMonitor to have fewer calls in mock because
+				// Allow CancelCustomJob, CancelHyperparameterTuningJob, CreateModelMonitor, and CreateExecution to have fewer calls in mock because
 				// in real GCP eventual consistency or asynchronous operations require variable polling/retry iterations.
-				if method == "GRPC" && (strings.HasSuffix(path, "/CancelCustomJob") || strings.HasSuffix(path, "/CancelHyperparameterTuningJob") || strings.HasSuffix(path, "/CreateModelMonitor") || strings.HasSuffix(path, "/CancelBatchPredictionJob") || strings.HasSuffix(path, "/CancelTrainingPipeline")) && len(mockEvs) < len(realEvs) {
+				if method == "GRPC" && (strings.HasSuffix(path, "/CancelCustomJob") || strings.HasSuffix(path, "/CancelHyperparameterTuningJob") || strings.HasSuffix(path, "/CreateModelMonitor") || strings.HasSuffix(path, "/CancelBatchPredictionJob") || strings.HasSuffix(path, "/CancelTrainingPipeline") || strings.HasSuffix(path, "/CreateExecution")) && len(mockEvs) < len(realEvs) {
 					allowed = true
 				}
 				if !allowed {

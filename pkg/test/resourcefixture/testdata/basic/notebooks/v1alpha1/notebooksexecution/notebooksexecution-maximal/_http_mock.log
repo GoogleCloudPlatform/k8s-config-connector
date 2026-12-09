@@ -279,7 +279,6 @@ OK
 {
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.notebooks.v1.OperationMetadata",
-    "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "endpoint": "CreateExecution",
     "target": "projects/${projectId}/locations/us-central1/executions/notebooksexecution-maximal-${uniqueId}",
@@ -302,7 +301,6 @@ OK
   "done": true,
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.notebooks.v1.OperationMetadata",
-    "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "endTime": "2024-04-01T12:34:56.123456Z",
     "endpoint": "CreateExecution",
@@ -341,7 +339,7 @@ OK
     },
     "jobUri": "https://console.cloud.google.com/ai-platform/jobs/${jobID}",
     "name": "projects/${projectId}/locations/us-central1/executions/notebooksexecution-maximal-${uniqueId}",
-    "outputNotebookFile": "gs://${projectId}-bucket-${uniqueId}/output/notebook_at_1970_01_01_00_00_00.ipynb",
+    "outputNotebookFile": "gs://${projectId}-bucket-${uniqueId}/output.ipynb",
     "state": "PREPARING",
     "updateTime": "2024-04-01T12:34:56.123456Z"
   }
@@ -388,7 +386,7 @@ OK
   },
   "jobUri": "https://console.cloud.google.com/ai-platform/jobs/${jobID}",
   "name": "projects/${projectId}/locations/us-central1/executions/notebooksexecution-maximal-${uniqueId}",
-  "outputNotebookFile": "gs://${projectId}-bucket-${uniqueId}/output/notebook_at_1970_01_01_00_00_00.ipynb",
+  "outputNotebookFile": "gs://${projectId}-bucket-${uniqueId}/output.ipynb",
   "state": "PREPARING",
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
@@ -406,7 +404,6 @@ OK
 {
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.notebooks.v1.OperationMetadata",
-    "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "endpoint": "DeleteExecution",
     "target": "projects/${projectId}/locations/us-central1/executions/notebooksexecution-maximal-${uniqueId}",
@@ -429,7 +426,6 @@ OK
   "done": true,
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.notebooks.v1.OperationMetadata",
-    "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "endTime": "2024-04-01T12:34:56.123456Z",
     "endpoint": "DeleteExecution",

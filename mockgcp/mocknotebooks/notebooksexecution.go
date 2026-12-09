@@ -74,7 +74,7 @@ func (s *NotebookServiceV1) CreateExecution(ctx context.Context, req *pb.CreateE
 	} else {
 		obj.State = pb.Execution_PREPARING
 	}
-	if obj.GetExecutionTemplate().GetDataprocParameters() == nil && obj.GetExecutionTemplate().GetOutputNotebookFolder() != "" {
+	if obj.OutputNotebookFile == "" && obj.GetExecutionTemplate().GetDataprocParameters() == nil && obj.GetExecutionTemplate().GetOutputNotebookFolder() != "" {
 		obj.OutputNotebookFile = fmt.Sprintf("%s/notebook_at_1970_01_01_00_00_00.ipynb", obj.GetExecutionTemplate().GetOutputNotebookFolder())
 	}
 
@@ -84,7 +84,6 @@ func (s *NotebookServiceV1) CreateExecution(ctx context.Context, req *pb.CreateE
 
 	prefix := fmt.Sprintf("projects/%s/locations/%s", name.Project.ID, name.Location)
 	metadata := &pb.OperationMetadata{
-		ApiVersion:            "v1",
 		CreateTime:            timestamppb.New(time.Now()),
 		RequestedCancellation: false,
 		Target:                name.String(),
@@ -111,7 +110,6 @@ func (s *NotebookServiceV1) DeleteExecution(ctx context.Context, req *pb.DeleteE
 
 	prefix := fmt.Sprintf("projects/%s/locations/%s", name.Project.ID, name.Location)
 	metadata := &pb.OperationMetadata{
-		ApiVersion:            "v1",
 		CreateTime:            timestamppb.Now(),
 		RequestedCancellation: false,
 		Target:                name.String(),

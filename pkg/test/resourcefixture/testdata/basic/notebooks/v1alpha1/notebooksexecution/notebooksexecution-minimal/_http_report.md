@@ -4,7 +4,7 @@
 - **Resource Name:** `notebooksexecution-minimal-${uniqueId}`
 - **Source Log:** `_http.log` (12 total HTTP entries, 6 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:05e1fc6dbd8bd3c5`
+- **Integrity Hash:** `sha256:79b65fca2301f4c7`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

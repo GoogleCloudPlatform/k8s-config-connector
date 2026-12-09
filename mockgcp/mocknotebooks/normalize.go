@@ -15,12 +15,15 @@
 package mocknotebooks
 
 import (
+	"regexp"
 	"strings"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockgcpregistry"
 )
 
 var _ mockgcpregistry.SupportsNormalization = &MockService{}
+
+var reNotebookOutput = regexp.MustCompile(`notebook_at_\d{4}_\d{2}_\d{2}_\d{2}_\d{2}_\d{2}\.ipynb`)
 
 func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.NormalizingVisitor) {
 	if !strings.Contains(url, "notebooks.googleapis.com") && !strings.Contains(url, "google.cloud.notebooks") {
@@ -79,5 +82,16 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {
 	if !strings.Contains(event.URL(), "notebooks.googleapis.com") && !strings.Contains(event.URL(), "google.cloud.notebooks") {
 		return
+	}
+	if strings.Contains(event.URL(), "executions") || strings.Contains(event.URL(), "Execution") {
+		normalizeNotebook := func(path string, value string) {
+			if strings.HasSuffix(path, "outputNotebookFile") {
+				if match := reNotebookOutput.FindString(value); match != "" {
+					replacements.ReplaceStringValue(match, "notebook_at_1970_01_01_00_00_00.ipynb")
+				}
+			}
+		}
+		event.VisitResponseStringValues(normalizeNotebook)
+		event.VisitRequestStringValues(normalizeNotebook)
 	}
 }
