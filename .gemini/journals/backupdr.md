@@ -1,3 +1,15 @@
+### [2026-12-09] Greenfield Step 3: Implement MockGCP and Alignment for BackupDRDataSource
+- **Context**: Greenfield Step 3 MockGCP implementation and alignment for `BackupDRDataSource` (Issue #17428).
+- **Details**:
+  1. Implemented `GetDataSource` and `UpdateDataSource` in `mockgcp/mockbackupdr/datasource.go`.
+  2. Handled upsert behavior on `UpdateDataSource`: verifies that the parent `BackupVault` exists in storage (returning `NotFound` if missing), and when `allowMissing: true` is provided and the resource does not exist, MockGCP creates the DataSource with initial status fields (`state: ACTIVE`, `backupCount: 0`, `totalStoredBytes: 0`, `etag`, `createTime`, `updateTime`).
+  3. Aligned LRO operation response behavior with real GCP: the `DataSource` object returned inside the LRO completion response omits `labels`, while subsequent `GetDataSource` calls return the full object including labels.
+  4. Handled update defaulting for oneof `source_resource`: updates defaulting to `dataSourceBackupApplianceApplication: {}` if unset, matching real GCP behavior observed in the maximal fixture.
+  5. Added `BackupDRDataSource` to supported MockGCP kinds in `config/tests/samples/create/harness.go`.
+  6. Verified MockGCP behavioral alignment across all fixtures: `TestGoldenLogAlignment` passed with 0 errors for both `backupdrdatasource-minimal` and `backupdrdatasource-maximal`, and generated `_http_mock.log` files with zero unintended discrepancies.
+  7. Ran parallel fixture presubmit `./dev/ci/presubmits/tests-e2e-fixtures-suite backupdr` (14/14 passed).
+- **Impact**: Delivers complete MockGCP service support and verified golden log alignment for `BackupDRDataSource`.
+
 ### [2026-12-08] Greenfield Step 2: Implement direct controller, E2E fixtures, and fuzzer for BackupDRDataSource
 - **Context**: Greenfield Step 2 implementation for `BackupDRDataSource` (Issue #17400).
 - **Details**:
