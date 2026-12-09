@@ -71,8 +71,20 @@ X-Xss-Protection: 0
 {
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.run.v2.Service",
+    "conditions": [
+      {
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
+        "state": "CONDITION_SUCCEEDED",
+        "type": "ConfigurationsReady"
+      },
+      {
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
+        "state": "CONDITION_SUCCEEDED",
+        "type": "RoutesReady"
+      }
+    ],
     "createTime": "2024-04-01T12:34:56.123456Z",
-    "creator": "test@google.com",
+    "creator": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
     "etag": "abcdef0123A=",
     "generation": "1",
     "ingress": "INGRESS_TRAFFIC_ALL",
@@ -80,7 +92,7 @@ X-Xss-Protection: 0
       "cnrm-test": "true",
       "managed-by-cnrm": "true"
     },
-    "lastModifier": "test@google.com",
+    "lastModifier": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
     "latestCreatedRevision": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}/revisions/runservice-${uniqueId}-00001-abc",
     "latestReadyRevision": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}/revisions/runservice-${uniqueId}-00001-abc",
     "launchStage": "GA",
@@ -96,15 +108,29 @@ X-Xss-Protection: 0
             }
           ],
           "image": "gcr.io/cloudrun/hello",
+          "ports": [
+            {
+              "containerPort": 8080,
+              "name": "http1"
+            }
+          ],
           "resources": {
+            "cpuIdle": true,
             "limits": {
               "cpu": "1000m",
               "memory": "512Mi"
             }
+          },
+          "startupProbe": {
+            "failureThreshold": 1,
+            "periodSeconds": 240,
+            "tcpSocket": {
+              "port": 8080
+            },
+            "timeoutSeconds": 240
           }
         }
       ],
-      "executionEnvironment": "EXECUTION_ENVIRONMENT_GEN2",
       "maxInstanceRequestConcurrency": 80,
       "scaling": {
         "maxInstanceCount": 2
@@ -160,8 +186,20 @@ X-Xss-Protection: 0
   "done": true,
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.run.v2.Service",
+    "conditions": [
+      {
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
+        "state": "CONDITION_SUCCEEDED",
+        "type": "ConfigurationsReady"
+      },
+      {
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
+        "state": "CONDITION_SUCCEEDED",
+        "type": "RoutesReady"
+      }
+    ],
     "createTime": "2024-04-01T12:34:56.123456Z",
-    "creator": "test@google.com",
+    "creator": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
     "etag": "abcdef0123A=",
     "generation": "1",
     "ingress": "INGRESS_TRAFFIC_ALL",
@@ -169,7 +207,7 @@ X-Xss-Protection: 0
       "cnrm-test": "true",
       "managed-by-cnrm": "true"
     },
-    "lastModifier": "test@google.com",
+    "lastModifier": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
     "latestCreatedRevision": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}/revisions/runservice-${uniqueId}-00001-abc",
     "latestReadyRevision": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}/revisions/runservice-${uniqueId}-00001-abc",
     "launchStage": "GA",
@@ -185,15 +223,29 @@ X-Xss-Protection: 0
             }
           ],
           "image": "gcr.io/cloudrun/hello",
+          "ports": [
+            {
+              "containerPort": 8080,
+              "name": "http1"
+            }
+          ],
           "resources": {
+            "cpuIdle": true,
             "limits": {
               "cpu": "1000m",
               "memory": "512Mi"
             }
+          },
+          "startupProbe": {
+            "failureThreshold": 1,
+            "periodSeconds": 240,
+            "tcpSocket": {
+              "port": 8080
+            },
+            "timeoutSeconds": 240
           }
         }
       ],
-      "executionEnvironment": "EXECUTION_ENVIRONMENT_GEN2",
       "maxInstanceRequestConcurrency": 80,
       "scaling": {
         "maxInstanceCount": 2
@@ -229,8 +281,20 @@ X-Xss-Protection: 0
   "name": "projects/${projectId}/locations/us-central1/operations/${operationID}",
   "response": {
     "@type": "type.googleapis.com/google.cloud.run.v2.Service",
+    "conditions": [
+      {
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
+        "state": "CONDITION_SUCCEEDED",
+        "type": "ConfigurationsReady"
+      },
+      {
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
+        "state": "CONDITION_SUCCEEDED",
+        "type": "RoutesReady"
+      }
+    ],
     "createTime": "2024-04-01T12:34:56.123456Z",
-    "creator": "test@google.com",
+    "creator": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
     "etag": "abcdef0123A=",
     "generation": "1",
     "ingress": "INGRESS_TRAFFIC_ALL",
@@ -238,7 +302,7 @@ X-Xss-Protection: 0
       "cnrm-test": "true",
       "managed-by-cnrm": "true"
     },
-    "lastModifier": "test@google.com",
+    "lastModifier": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
     "latestCreatedRevision": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}/revisions/runservice-${uniqueId}-00001-abc",
     "latestReadyRevision": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}/revisions/runservice-${uniqueId}-00001-abc",
     "launchStage": "GA",
@@ -254,15 +318,29 @@ X-Xss-Protection: 0
             }
           ],
           "image": "gcr.io/cloudrun/hello",
+          "ports": [
+            {
+              "containerPort": 8080,
+              "name": "http1"
+            }
+          ],
           "resources": {
+            "cpuIdle": true,
             "limits": {
               "cpu": "1000m",
               "memory": "512Mi"
             }
+          },
+          "startupProbe": {
+            "failureThreshold": 1,
+            "periodSeconds": 240,
+            "tcpSocket": {
+              "port": 8080
+            },
+            "timeoutSeconds": 240
           }
         }
       ],
-      "executionEnvironment": "EXECUTION_ENVIRONMENT_GEN2",
       "maxInstanceRequestConcurrency": 80,
       "scaling": {
         "maxInstanceCount": 2
@@ -315,6 +393,18 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "conditions": [
+    {
+      "lastTransitionTime": "2025-01-01T00:00:00Z",
+      "state": "CONDITION_SUCCEEDED",
+      "type": "ConfigurationsReady"
+    },
+    {
+      "lastTransitionTime": "2025-01-01T00:00:00Z",
+      "state": "CONDITION_SUCCEEDED",
+      "type": "RoutesReady"
+    }
+  ],
   "createTime": "2024-04-01T12:34:56.123456Z",
   "creator": "${creatorID}",
   "etag": "abcdef0123A=",
@@ -324,7 +414,7 @@ X-Xss-Protection: 0
     "cnrm-test": "true",
     "managed-by-cnrm": "true"
   },
-  "lastModifier": "test@google.com",
+  "lastModifier": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
   "latestCreatedRevision": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}/revisions/runservice-${uniqueId}-00001-abc",
   "latestReadyRevision": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}/revisions/runservice-${uniqueId}-00001-abc",
   "launchStage": "GA",
@@ -340,15 +430,29 @@ X-Xss-Protection: 0
           }
         ],
         "image": "gcr.io/cloudrun/hello",
+        "ports": [
+          {
+            "containerPort": 8080,
+            "name": "http1"
+          }
+        ],
         "resources": {
+          "cpuIdle": true,
           "limits": {
             "cpu": "1000m",
             "memory": "512Mi"
           }
+        },
+        "startupProbe": {
+          "failureThreshold": 1,
+          "periodSeconds": 240,
+          "tcpSocket": {
+            "port": 8080
+          },
+          "timeoutSeconds": 240
         }
       }
     ],
-    "executionEnvironment": "EXECUTION_ENVIRONMENT_GEN2",
     "maxInstanceRequestConcurrency": 80,
     "scaling": {
       "maxInstanceCount": 2
@@ -407,15 +511,31 @@ User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-confi
           }
         ],
         "image": "gcr.io/cloudrun/hello",
+        "ports": [
+          {
+            "containerPort": 8080,
+            "name": "http1"
+          }
+        ],
         "resources": {
+          "cpuIdle": true,
           "limits": {
             "cpu": "1000m",
             "memory": "512Mi"
           }
+        },
+        "startupProbe": {
+          "failureThreshold": 1,
+          "grpc": null,
+          "httpGet": null,
+          "periodSeconds": 240,
+          "tcpSocket": {
+            "port": 8080
+          },
+          "timeoutSeconds": 240
         }
       }
     ],
-    "executionEnvironment": "EXECUTION_ENVIRONMENT_GEN2",
     "maxInstanceRequestConcurrency": 80,
     "scaling": {
       "maxInstanceCount": 3
@@ -444,8 +564,20 @@ X-Xss-Protection: 0
 {
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.run.v2.Service",
+    "conditions": [
+      {
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
+        "state": "CONDITION_SUCCEEDED",
+        "type": "ConfigurationsReady"
+      },
+      {
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
+        "state": "CONDITION_SUCCEEDED",
+        "type": "RoutesReady"
+      }
+    ],
     "createTime": "2024-04-01T12:34:56.123456Z",
-    "creator": "test@google.com",
+    "creator": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
     "etag": "abcdef0123A=",
     "generation": "2",
     "ingress": "INGRESS_TRAFFIC_ALL",
@@ -453,7 +585,7 @@ X-Xss-Protection: 0
       "cnrm-test": "true",
       "managed-by-cnrm": "true"
     },
-    "lastModifier": "test@google.com",
+    "lastModifier": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
     "latestCreatedRevision": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}/revisions/runservice-${uniqueId}-00002-abc",
     "latestReadyRevision": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}/revisions/runservice-${uniqueId}-00002-abc",
     "launchStage": "GA",
@@ -469,15 +601,29 @@ X-Xss-Protection: 0
             }
           ],
           "image": "gcr.io/cloudrun/hello",
+          "ports": [
+            {
+              "containerPort": 8080,
+              "name": "http1"
+            }
+          ],
           "resources": {
+            "cpuIdle": true,
             "limits": {
               "cpu": "1000m",
               "memory": "512Mi"
             }
+          },
+          "startupProbe": {
+            "failureThreshold": 1,
+            "periodSeconds": 240,
+            "tcpSocket": {
+              "port": 8080
+            },
+            "timeoutSeconds": 240
           }
         }
       ],
-      "executionEnvironment": "EXECUTION_ENVIRONMENT_GEN2",
       "maxInstanceRequestConcurrency": 80,
       "scaling": {
         "maxInstanceCount": 3
@@ -533,8 +679,20 @@ X-Xss-Protection: 0
   "done": true,
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.run.v2.Service",
+    "conditions": [
+      {
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
+        "state": "CONDITION_SUCCEEDED",
+        "type": "ConfigurationsReady"
+      },
+      {
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
+        "state": "CONDITION_SUCCEEDED",
+        "type": "RoutesReady"
+      }
+    ],
     "createTime": "2024-04-01T12:34:56.123456Z",
-    "creator": "test@google.com",
+    "creator": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
     "etag": "abcdef0123A=",
     "generation": "2",
     "ingress": "INGRESS_TRAFFIC_ALL",
@@ -542,7 +700,7 @@ X-Xss-Protection: 0
       "cnrm-test": "true",
       "managed-by-cnrm": "true"
     },
-    "lastModifier": "test@google.com",
+    "lastModifier": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
     "latestCreatedRevision": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}/revisions/runservice-${uniqueId}-00002-abc",
     "latestReadyRevision": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}/revisions/runservice-${uniqueId}-00002-abc",
     "launchStage": "GA",
@@ -558,15 +716,29 @@ X-Xss-Protection: 0
             }
           ],
           "image": "gcr.io/cloudrun/hello",
+          "ports": [
+            {
+              "containerPort": 8080,
+              "name": "http1"
+            }
+          ],
           "resources": {
+            "cpuIdle": true,
             "limits": {
               "cpu": "1000m",
               "memory": "512Mi"
             }
+          },
+          "startupProbe": {
+            "failureThreshold": 1,
+            "periodSeconds": 240,
+            "tcpSocket": {
+              "port": 8080
+            },
+            "timeoutSeconds": 240
           }
         }
       ],
-      "executionEnvironment": "EXECUTION_ENVIRONMENT_GEN2",
       "maxInstanceRequestConcurrency": 80,
       "scaling": {
         "maxInstanceCount": 3
@@ -602,8 +774,20 @@ X-Xss-Protection: 0
   "name": "projects/${projectId}/locations/us-central1/operations/${operationID}",
   "response": {
     "@type": "type.googleapis.com/google.cloud.run.v2.Service",
+    "conditions": [
+      {
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
+        "state": "CONDITION_SUCCEEDED",
+        "type": "ConfigurationsReady"
+      },
+      {
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
+        "state": "CONDITION_SUCCEEDED",
+        "type": "RoutesReady"
+      }
+    ],
     "createTime": "2024-04-01T12:34:56.123456Z",
-    "creator": "test@google.com",
+    "creator": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
     "etag": "abcdef0123A=",
     "generation": "2",
     "ingress": "INGRESS_TRAFFIC_ALL",
@@ -611,7 +795,7 @@ X-Xss-Protection: 0
       "cnrm-test": "true",
       "managed-by-cnrm": "true"
     },
-    "lastModifier": "test@google.com",
+    "lastModifier": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
     "latestCreatedRevision": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}/revisions/runservice-${uniqueId}-00002-abc",
     "latestReadyRevision": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}/revisions/runservice-${uniqueId}-00002-abc",
     "launchStage": "GA",
@@ -627,15 +811,29 @@ X-Xss-Protection: 0
             }
           ],
           "image": "gcr.io/cloudrun/hello",
+          "ports": [
+            {
+              "containerPort": 8080,
+              "name": "http1"
+            }
+          ],
           "resources": {
+            "cpuIdle": true,
             "limits": {
               "cpu": "1000m",
               "memory": "512Mi"
             }
+          },
+          "startupProbe": {
+            "failureThreshold": 1,
+            "periodSeconds": 240,
+            "tcpSocket": {
+              "port": 8080
+            },
+            "timeoutSeconds": 240
           }
         }
       ],
-      "executionEnvironment": "EXECUTION_ENVIRONMENT_GEN2",
       "maxInstanceRequestConcurrency": 80,
       "scaling": {
         "maxInstanceCount": 3
@@ -688,6 +886,18 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "conditions": [
+    {
+      "lastTransitionTime": "2025-01-01T00:00:00Z",
+      "state": "CONDITION_SUCCEEDED",
+      "type": "ConfigurationsReady"
+    },
+    {
+      "lastTransitionTime": "2025-01-01T00:00:00Z",
+      "state": "CONDITION_SUCCEEDED",
+      "type": "RoutesReady"
+    }
+  ],
   "createTime": "2024-04-01T12:34:56.123456Z",
   "creator": "${creatorID}",
   "etag": "abcdef0123A=",
@@ -697,7 +907,7 @@ X-Xss-Protection: 0
     "cnrm-test": "true",
     "managed-by-cnrm": "true"
   },
-  "lastModifier": "test@google.com",
+  "lastModifier": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
   "latestCreatedRevision": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}/revisions/runservice-${uniqueId}-00002-abc",
   "latestReadyRevision": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}/revisions/runservice-${uniqueId}-00002-abc",
   "launchStage": "GA",
@@ -713,15 +923,29 @@ X-Xss-Protection: 0
           }
         ],
         "image": "gcr.io/cloudrun/hello",
+        "ports": [
+          {
+            "containerPort": 8080,
+            "name": "http1"
+          }
+        ],
         "resources": {
+          "cpuIdle": true,
           "limits": {
             "cpu": "1000m",
             "memory": "512Mi"
           }
+        },
+        "startupProbe": {
+          "failureThreshold": 1,
+          "periodSeconds": 240,
+          "tcpSocket": {
+            "port": 8080
+          },
+          "timeoutSeconds": 240
         }
       }
     ],
-    "executionEnvironment": "EXECUTION_ENVIRONMENT_GEN2",
     "maxInstanceRequestConcurrency": 80,
     "scaling": {
       "maxInstanceCount": 3
@@ -776,8 +1000,20 @@ X-Xss-Protection: 0
 {
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.run.v2.Service",
+    "conditions": [
+      {
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
+        "state": "CONDITION_SUCCEEDED",
+        "type": "ConfigurationsReady"
+      },
+      {
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
+        "state": "CONDITION_SUCCEEDED",
+        "type": "RoutesReady"
+      }
+    ],
     "createTime": "2024-04-01T12:34:56.123456Z",
-    "creator": "test@google.com",
+    "creator": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
     "etag": "abcdef0123A=",
     "generation": "2",
     "ingress": "INGRESS_TRAFFIC_ALL",
@@ -785,7 +1021,7 @@ X-Xss-Protection: 0
       "cnrm-test": "true",
       "managed-by-cnrm": "true"
     },
-    "lastModifier": "test@google.com",
+    "lastModifier": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
     "latestCreatedRevision": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}/revisions/runservice-${uniqueId}-00002-abc",
     "latestReadyRevision": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}/revisions/runservice-${uniqueId}-00002-abc",
     "launchStage": "GA",
@@ -801,15 +1037,29 @@ X-Xss-Protection: 0
             }
           ],
           "image": "gcr.io/cloudrun/hello",
+          "ports": [
+            {
+              "containerPort": 8080,
+              "name": "http1"
+            }
+          ],
           "resources": {
+            "cpuIdle": true,
             "limits": {
               "cpu": "1000m",
               "memory": "512Mi"
             }
+          },
+          "startupProbe": {
+            "failureThreshold": 1,
+            "periodSeconds": 240,
+            "tcpSocket": {
+              "port": 8080
+            },
+            "timeoutSeconds": 240
           }
         }
       ],
-      "executionEnvironment": "EXECUTION_ENVIRONMENT_GEN2",
       "maxInstanceRequestConcurrency": 80,
       "scaling": {
         "maxInstanceCount": 3
@@ -865,8 +1115,20 @@ X-Xss-Protection: 0
   "done": true,
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.run.v2.Service",
+    "conditions": [
+      {
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
+        "state": "CONDITION_SUCCEEDED",
+        "type": "ConfigurationsReady"
+      },
+      {
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
+        "state": "CONDITION_SUCCEEDED",
+        "type": "RoutesReady"
+      }
+    ],
     "createTime": "2024-04-01T12:34:56.123456Z",
-    "creator": "test@google.com",
+    "creator": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
     "etag": "abcdef0123A=",
     "generation": "2",
     "ingress": "INGRESS_TRAFFIC_ALL",
@@ -874,7 +1136,7 @@ X-Xss-Protection: 0
       "cnrm-test": "true",
       "managed-by-cnrm": "true"
     },
-    "lastModifier": "test@google.com",
+    "lastModifier": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
     "latestCreatedRevision": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}/revisions/runservice-${uniqueId}-00002-abc",
     "latestReadyRevision": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}/revisions/runservice-${uniqueId}-00002-abc",
     "launchStage": "GA",
@@ -890,15 +1152,29 @@ X-Xss-Protection: 0
             }
           ],
           "image": "gcr.io/cloudrun/hello",
+          "ports": [
+            {
+              "containerPort": 8080,
+              "name": "http1"
+            }
+          ],
           "resources": {
+            "cpuIdle": true,
             "limits": {
               "cpu": "1000m",
               "memory": "512Mi"
             }
+          },
+          "startupProbe": {
+            "failureThreshold": 1,
+            "periodSeconds": 240,
+            "tcpSocket": {
+              "port": 8080
+            },
+            "timeoutSeconds": 240
           }
         }
       ],
-      "executionEnvironment": "EXECUTION_ENVIRONMENT_GEN2",
       "maxInstanceRequestConcurrency": 80,
       "scaling": {
         "maxInstanceCount": 3
@@ -934,8 +1210,20 @@ X-Xss-Protection: 0
   "name": "projects/${projectId}/locations/us-central1/operations/${operationID}",
   "response": {
     "@type": "type.googleapis.com/google.cloud.run.v2.Service",
+    "conditions": [
+      {
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
+        "state": "CONDITION_SUCCEEDED",
+        "type": "ConfigurationsReady"
+      },
+      {
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
+        "state": "CONDITION_SUCCEEDED",
+        "type": "RoutesReady"
+      }
+    ],
     "createTime": "2024-04-01T12:34:56.123456Z",
-    "creator": "test@google.com",
+    "creator": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
     "etag": "abcdef0123A=",
     "generation": "2",
     "ingress": "INGRESS_TRAFFIC_ALL",
@@ -943,7 +1231,7 @@ X-Xss-Protection: 0
       "cnrm-test": "true",
       "managed-by-cnrm": "true"
     },
-    "lastModifier": "test@google.com",
+    "lastModifier": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
     "latestCreatedRevision": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}/revisions/runservice-${uniqueId}-00002-abc",
     "latestReadyRevision": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}/revisions/runservice-${uniqueId}-00002-abc",
     "launchStage": "GA",
@@ -959,15 +1247,29 @@ X-Xss-Protection: 0
             }
           ],
           "image": "gcr.io/cloudrun/hello",
+          "ports": [
+            {
+              "containerPort": 8080,
+              "name": "http1"
+            }
+          ],
           "resources": {
+            "cpuIdle": true,
             "limits": {
               "cpu": "1000m",
               "memory": "512Mi"
             }
+          },
+          "startupProbe": {
+            "failureThreshold": 1,
+            "periodSeconds": 240,
+            "tcpSocket": {
+              "port": 8080
+            },
+            "timeoutSeconds": 240
           }
         }
       ],
-      "executionEnvironment": "EXECUTION_ENVIRONMENT_GEN2",
       "maxInstanceRequestConcurrency": 80,
       "scaling": {
         "maxInstanceCount": 3

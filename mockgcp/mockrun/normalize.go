@@ -41,6 +41,10 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	replacements.ReplacePath(".response.expireTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".deleteTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".expireTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".lastRestartTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".metadata.lastRestartTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".response.lastRestartTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".response.metadata.lastRestartTime", mockgcpregistry.PlaceholderTimestamp)
 }
 
 var (

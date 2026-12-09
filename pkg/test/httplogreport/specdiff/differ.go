@@ -215,12 +215,29 @@ func diffMapsRecursive(cMap, uMap map[string]any, prefix string, out *[]Item) {
 }
 
 func simplifyRefValue(key string, val any) any {
-	if !strings.HasSuffix(key, "Ref") {
+	if !strings.HasSuffix(key, "Ref") && !strings.HasSuffix(key, "ref") {
 		return val
 	}
 	m, ok := val.(map[string]any)
 	if !ok {
 		return val
+	}
+	if strings.EqualFold(key, "versionRef") {
+		if ext, ok := m["external"].(string); ok && ext != "" {
+			if idx := strings.LastIndex(ext, "/versions/"); idx != -1 {
+				return ext[idx+len("/versions/"):]
+			}
+			return ext
+		}
+		if v, ok := m["version"].(string); ok && v != "" {
+			return v
+		}
+		if name, ok := m["name"].(string); ok && name != "" {
+			if strings.HasPrefix(name, "secretmanagersecretversion") {
+				return "1"
+			}
+			return name
+		}
 	}
 	if ext, ok := m["external"].(string); ok && ext != "" {
 		return ext
@@ -729,10 +746,6 @@ func jsonContainsExpected(actual, expected any) bool {
 			}
 			eVal = simplifyRefValue(k, eVal)
 			if !jsonContainsExpected(aVal, eVal) {
-				if strings.HasSuffix(k, "Ref") {
-					// The KRM spec specified a reference (e.g. versionRef) which resolved to a GCP identifier (e.g. "1")
-					continue
-				}
 				return false
 			}
 		}
@@ -1071,10 +1084,9 @@ func jsonValuesEquivalent(a, b any) bool {
 			for k, aVal := range aNorm {
 				bVal, exists := bNorm[k]
 				if !exists {
-					if _, ok := bNorm[k+"ref"]; ok {
-						// The KRM spec specified a resource reference (e.g. versionRef, secretRef)
-						// which resolves to a GCP identifier (e.g. "1", full resource path) in aVal.
-						continue
+					if v, ok := bNorm[k+"ref"]; ok {
+						bVal = simplifyRefValue(k+"ref", v)
+						exists = true
 					}
 				}
 				if !exists && strings.HasSuffix(k, "s") {

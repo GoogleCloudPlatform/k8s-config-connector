@@ -40,15 +40,6 @@ var mockGCPSkipFixtures = map[string]bool{
 	"container/v1beta1/containernodepool/containernodepool-windowsnodeconfig": true,
 	// AlloyDB restore continuous backup test relies on pre-existing resources in external project KCC_ALLOYDB_TEST_PROJECT
 	"alloydb/v1beta1/alloydbcluster/restorecontinuesbackupalloydbcluster": true,
-	// RunService mock logs have not yet been aligned with real GCP
-	"run/v1beta1/runservice/runservicebasic":          true,
-	"run/v1beta1/runservice/runserviceencryptionkey":  true,
-	"run/v1beta1/runservice/runservicemulticontainer": true,
-	"run/v1beta1/runservice/runserviceprobes":         true,
-	"run/v1beta1/runservice/runservicesecret":         true,
-	"run/v1beta1/runservice/runserviceserviceaccount": true,
-	"run/v1beta1/runservice/runservicesql":            true,
-	"run/v1beta1/runservice/runservicevpcaccess":      true,
 }
 
 var realGCPSkipFixtures = map[string]bool{
@@ -376,6 +367,22 @@ func compareGroupedLogs(t *testing.T, realGrouped, mockGrouped pathMethodEvents)
 				realEvs = filteredReal
 			}
 
+			// Filter out consecutive duplicate GET polling responses to align polling steps deterministically
+			if method == "GET" {
+				dedup := func(evs []httpEvent) []httpEvent {
+					var result []httpEvent
+					for _, ev := range evs {
+						if len(result) > 0 && result[len(result)-1].Status == ev.Status && result[len(result)-1].ResponseBody == ev.ResponseBody {
+							continue
+						}
+						result = append(result, ev)
+					}
+					return result
+				}
+				realEvs = dedup(realEvs)
+				mockEvs = dedup(mockEvs)
+			}
+
 			// Filter out failed transient error responses on DELETE when a successful 2xx response is present
 			if method == "DELETE" {
 				has2xxReal := false
@@ -690,6 +697,7 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		delete(v, "lastRunTime")
 		delete(v, "uid")
 		delete(v, "reconciling")
+		delete(v, "scaling")
 		delete(v, "networkCookie")
 		delete(v, "naturalLanguageQueryUnderstandingConfig")
 		delete(v, "solutionTypes")

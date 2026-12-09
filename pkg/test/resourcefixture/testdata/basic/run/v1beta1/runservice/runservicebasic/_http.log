@@ -165,12 +165,12 @@ X-Xss-Protection: 0
     "@type": "type.googleapis.com/google.cloud.run.v2.Service",
     "conditions": [
       {
-        "lastTransitionTime": "2026-12-04T19:28:30.928727Z",
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
         "state": "CONDITION_SUCCEEDED",
         "type": "RoutesReady"
       },
       {
-        "lastTransitionTime": "2026-12-04T19:28:27.825956Z",
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
         "state": "CONDITION_SUCCEEDED",
         "type": "ConfigurationsReady"
       }
@@ -263,12 +263,12 @@ X-Xss-Protection: 0
     "@type": "type.googleapis.com/google.cloud.run.v2.Service",
     "conditions": [
       {
-        "lastTransitionTime": "2026-12-04T19:28:30.928727Z",
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
         "state": "CONDITION_SUCCEEDED",
         "type": "RoutesReady"
       },
       {
-        "lastTransitionTime": "2026-12-04T19:28:27.825956Z",
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
         "state": "CONDITION_SUCCEEDED",
         "type": "ConfigurationsReady"
       }
@@ -378,12 +378,12 @@ X-Xss-Protection: 0
 {
   "conditions": [
     {
-      "lastTransitionTime": "2026-12-04T19:28:30.928727Z",
+      "lastTransitionTime": "2025-01-01T00:00:00Z",
       "state": "CONDITION_SUCCEEDED",
       "type": "RoutesReady"
     },
     {
-      "lastTransitionTime": "2026-12-04T19:28:27.825956Z",
+      "lastTransitionTime": "2025-01-01T00:00:00Z",
       "state": "CONDITION_SUCCEEDED",
       "type": "ConfigurationsReady"
     }
@@ -552,12 +552,12 @@ X-Xss-Protection: 0
     "@type": "type.googleapis.com/google.cloud.run.v2.Service",
     "conditions": [
       {
-        "lastTransitionTime": "2026-12-04T19:28:30.928727Z",
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
         "state": "CONDITION_SUCCEEDED",
         "type": "RoutesReady"
       },
       {
-        "lastTransitionTime": "2026-12-04T19:28:27.825956Z",
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
         "state": "CONDITION_SUCCEEDED",
         "type": "ConfigurationsReady"
       }
@@ -671,12 +671,12 @@ X-Xss-Protection: 0
     "@type": "type.googleapis.com/google.cloud.run.v2.Service",
     "conditions": [
       {
-        "lastTransitionTime": "2026-12-04T19:28:42.958508Z",
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
         "state": "CONDITION_SUCCEEDED",
         "type": "RoutesReady"
       },
       {
-        "lastTransitionTime": "2026-12-04T19:28:39.707354Z",
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
         "state": "CONDITION_SUCCEEDED",
         "type": "ConfigurationsReady"
       }
@@ -769,12 +769,12 @@ X-Xss-Protection: 0
     "@type": "type.googleapis.com/google.cloud.run.v2.Service",
     "conditions": [
       {
-        "lastTransitionTime": "2026-12-04T19:28:42.958508Z",
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
         "state": "CONDITION_SUCCEEDED",
         "type": "RoutesReady"
       },
       {
-        "lastTransitionTime": "2026-12-04T19:28:39.707354Z",
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
         "state": "CONDITION_SUCCEEDED",
         "type": "ConfigurationsReady"
       }
@@ -884,12 +884,12 @@ X-Xss-Protection: 0
 {
   "conditions": [
     {
-      "lastTransitionTime": "2026-12-04T19:28:42.958508Z",
+      "lastTransitionTime": "2025-01-01T00:00:00Z",
       "state": "CONDITION_SUCCEEDED",
       "type": "RoutesReady"
     },
     {
-      "lastTransitionTime": "2026-12-04T19:28:39.707354Z",
+      "lastTransitionTime": "2025-01-01T00:00:00Z",
       "state": "CONDITION_SUCCEEDED",
       "type": "ConfigurationsReady"
     }
@@ -1001,12 +1001,12 @@ X-Xss-Protection: 0
     "@type": "type.googleapis.com/google.cloud.run.v2.Service",
     "conditions": [
       {
-        "lastTransitionTime": "2026-12-04T19:28:42.958508Z",
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
         "state": "CONDITION_SUCCEEDED",
         "type": "RoutesReady"
       },
       {
-        "lastTransitionTime": "2026-12-04T19:28:39.707354Z",
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
         "state": "CONDITION_SUCCEEDED",
         "type": "ConfigurationsReady"
       }
@@ -1122,12 +1122,12 @@ X-Xss-Protection: 0
     "@type": "type.googleapis.com/google.cloud.run.v2.Service",
     "conditions": [
       {
-        "lastTransitionTime": "2026-12-04T19:28:42.958508Z",
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
         "state": "CONDITION_SUCCEEDED",
         "type": "RoutesReady"
       },
       {
-        "lastTransitionTime": "2026-12-04T19:28:39.707354Z",
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
         "state": "CONDITION_SUCCEEDED",
         "type": "ConfigurationsReady"
       }
@@ -1222,12 +1222,12 @@ X-Xss-Protection: 0
     "@type": "type.googleapis.com/google.cloud.run.v2.Service",
     "conditions": [
       {
-        "lastTransitionTime": "2026-12-04T19:28:42.958508Z",
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
         "state": "CONDITION_SUCCEEDED",
         "type": "RoutesReady"
       },
       {
-        "lastTransitionTime": "2026-12-04T19:28:39.707354Z",
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
         "state": "CONDITION_SUCCEEDED",
         "type": "ConfigurationsReady"
       }

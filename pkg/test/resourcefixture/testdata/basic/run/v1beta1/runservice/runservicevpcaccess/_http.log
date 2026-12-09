@@ -354,7 +354,7 @@ X-Xss-Protection: 0
     "@type": "type.googleapis.com/google.cloud.vpcaccess.v1beta1.Connector",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "ipCidrRange": "10.1.0.0/28",
-    "lastRestartTime": "2026-12-04T22:15:45.448787Z",
+    "lastRestartTime": "2024-04-01T12:34:56.123456Z",
     "machineType": "e2-micro",
     "maxInstances": 3,
     "maxThroughput": 300,
@@ -385,7 +385,7 @@ X-Xss-Protection: 0
 {
   "createTime": "2024-04-01T12:34:56.123456Z",
   "ipCidrRange": "10.1.0.0/28",
-  "lastRestartTime": "2026-12-04T22:15:45.448787Z",
+  "lastRestartTime": "2024-04-01T12:34:56.123456Z",
   "machineType": "e2-micro",
   "maxInstances": 3,
   "maxThroughput": 300,
@@ -485,7 +485,7 @@ X-Xss-Protection: 0
   "response": {
     "@type": "type.googleapis.com/google.cloud.vpcaccess.v1beta1.Connector",
     "createTime": "2024-04-01T12:34:56.123456Z",
-    "lastRestartTime": "2026-12-04T22:17:22.337784Z",
+    "lastRestartTime": "2024-04-01T12:34:56.123456Z",
     "machineType": "e2-micro",
     "maxInstances": 3,
     "maxThroughput": 300,
@@ -519,7 +519,7 @@ X-Xss-Protection: 0
 
 {
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "lastRestartTime": "2026-12-04T22:17:22.337784Z",
+  "lastRestartTime": "2024-04-01T12:34:56.123456Z",
   "machineType": "e2-micro",
   "maxInstances": 3,
   "maxThroughput": 300,
@@ -1807,7 +1807,7 @@ X-Xss-Protection: 0
     "${projectId}"
   ],
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "lastRestartTime": "2026-12-04T22:17:22.337784Z",
+  "lastRestartTime": "2024-04-01T12:34:56.123456Z",
   "machineType": "e2-micro",
   "maxInstances": 3,
   "maxThroughput": 300,
@@ -1901,7 +1901,7 @@ X-Xss-Protection: 0
   ],
   "createTime": "2024-04-01T12:34:56.123456Z",
   "ipCidrRange": "10.1.0.0/28",
-  "lastRestartTime": "2026-12-04T22:15:45.448787Z",
+  "lastRestartTime": "2024-04-01T12:34:56.123456Z",
   "machineType": "e2-micro",
   "maxInstances": 3,
   "maxThroughput": 300,

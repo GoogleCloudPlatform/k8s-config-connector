@@ -4,7 +4,7 @@
 - **Resource Name:** `runservice-${uniqueId}`
 - **Source Log:** `_http.log` (9 total HTTP entries, 0 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:f4cf20bd8b0fe36e`
+- **Integrity Hash:** `sha256:b80aefeef44288bb`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
