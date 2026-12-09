@@ -617,4 +617,27 @@
      - Re-ran `apis/aiplatform/generate.sh`, updated `alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`, and verified all identity conformance tests, `TestMissingRefs`, `TestJudgementQueueIsWellFormed`, and `tests/apichecks` pass cleanly.
 - **Impact**: `AIPlatformRAGFile` direct KRM types, identity, references, and CRD manifests are triaged and finalized according to KCC base KRM standards.
 
+### [2026-12-09] Greenfield Step 2: Implementing Direct Controller, E2E Fixtures, and Fuzzer for AIPlatformRAGFile
+- **Context**: Implementing direct controller, round-trip fuzzer, and recording authentic E2E fixtures against real GCP for `AIPlatformRAGFile` (`aiplatform.cnrm.cloud.google.com/v1alpha1`, Issue #17456).
+- **Implementation & Learnings**:
+  1. **One-Shot Autogeneration**:
+     - Generated `aiplatformragfile_controller.go` and `aiplatformragfile_fuzzer.generated.go` via one-shot `controllerbuilder generate-controller` and `generate-fuzzer` with `--prepopulate-resource`.
+     - Registered `AIPlatformRAGFile` in `pkg/controller/resourceconfig/static_config.go` via `dev/tasks/generate_static_config.py`.
+     - Confirmed round-trip fuzzer passes cleanly via `FOCUS=AIPlatformRAGFile go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers`.
+  2. **Custom Create via UploadRagFile**:
+     - Proto `RagFile` has no `CreateRagFile` or `UpdateRagFile` RPC. In Vertex AI RAG Engine, files are uploaded via `UploadRagFile`.
+     - Direct upload requires an HTTP multipart/form-data request to `https://{location}-aiplatform.googleapis.com/upload/v1/{parent}/ragFiles:upload` containing `metadata` (`rag_file` serialized with `protojson.Marshal`) and `file` parts.
+     - Implemented `Create` in `RagFileAdapter` using the authenticated HTTP client from `m.config.NewAuthenticatedHTTPClient(ctx)` followed by a `GetRagFile` read to capture full server state.
+  3. **Immutable Lifecycle**:
+     - `RagFile` has no Update RPC in GCP. `Update` verifies spec immutability via `common.CompareGreenfieldSpec` and `structuredreporting.ReportDiff`, refreshing status in place for no-op reconciliations.
+     - `update.yaml` omitted from fixtures as the resource has no mutable fields or Update RPC.
+  4. **Dependency gRPC Matching in HTTP Log Classifier**:
+     - In `pkg/test/httplogreport/classifier/infer.go`, updated gRPC method matching to compare kind names case-insensitively (`shortDep` vs `rpcMethod`, e.g. KRM `RAGCorpus` vs proto `CreateRagCorpus`), ensuring prerequisite parent calls are properly classified as `RoleDependency`.
+  5. **Validation & Real GCP Golden Output**:
+     - Created minimal and maximal fixtures in `pkg/test/resourcefixture/testdata/basic/aiplatform/v1alpha1/aiplatformragfile/` with `AIPlatformRAGCorpus` dependency.
+     - Recorded real GCP golden logs (`_http.log`), audit probe logs (`_audit_probe.log`), golden KRM objects (`_generated_object_*.golden.yaml`), and verified 7/7 lifecycle checks pass in `_http_report.md`.
+     - Synchronized `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+- **Impact**: `AIPlatformRAGFile` direct controller, round-trip fuzzer, and real GCP golden fixtures are complete and fully validated.
+
+
 

@@ -456,9 +456,11 @@ func matchesDepTokenInURLOrBody(e *logparser.Entry, uPath, depName string, dep, 
 				rpcMethod := parts[len(parts)-1]
 				shortDep := trimKindServicePrefix(depKind, depGroup)
 				shortPrim := trimKindServicePrefix(primaryKind, primaryGroup)
-				if strings.Contains(rpcMethod, shortDep) && !strings.Contains(rpcMethod, shortPrim) &&
-					(strings.Contains(e.Request.Body, depName) || strings.Contains(e.Response.Body, depName)) {
-					return true
+				if strings.Contains(strings.ToLower(rpcMethod), strings.ToLower(shortDep)) && !strings.Contains(strings.ToLower(rpcMethod), strings.ToLower(shortPrim)) {
+					if !strings.HasPrefix(strings.ToLower(rpcMethod), "list") ||
+						(strings.Contains(e.Request.Body, depName) || strings.Contains(e.Response.Body, depName)) {
+						return true
+					}
 				}
 			}
 		}

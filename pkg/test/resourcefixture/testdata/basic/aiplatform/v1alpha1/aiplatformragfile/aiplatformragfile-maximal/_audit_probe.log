@@ -1,0 +1,17 @@
+GET https://us-central1-aiplatform.googleapis.com/v1/projects/${projectId}/locations/us-central1/ragCorpora/3337048576625737728/ragFiles/5849489366342052662
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "Maximal test for AIPlatformRAGFile",
+  "directUploadSource": {},
+  "displayName": "ragfile-max-${uniqueId}",
+  "fileStatus": {
+    "state": "ACTIVE"
+  },
+  "name": "projects/${projectNumber}/locations/us-central1/ragCorpora/3337048576625737728/ragFiles/5849489366342052662",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}

@@ -1,0 +1,8 @@
+apiVersion: aiplatform.cnrm.cloud.google.com/v1alpha1
+kind: AIPlatformRAGFile
+metadata:
+  name: aiplatformragfile-min-${uniqueId}
+spec:
+  parentRef:
+    name: ragcorpus-min-${uniqueId}
+  displayName: ragfile-min-${uniqueId}
