@@ -7,9 +7,10 @@ description: Triage a general KCC issue (not a greenfield or brownfield workflow
 
 Look at one Config Connector (KCC) issue, work out what it is really asking
 for, and recommend what should happen to it next. This is the generic triage:
-greenfield issues (`workflow/greenfield`) and brownfield migration issues
-(`workflow/brownfield`, `workflow/migrate`, `direct-migration`) have their own
-skills (`kcc-greenfield-triage`, `kcc-brownfield-triage`).
+greenfield issues (`workflow/greenfield`), brownfield migration issues
+(`workflow/brownfield`, `workflow/migrate`, `direct-migration`), and Terraform
+field addition workflow issues (`workflow/tf-field`) have their own skills
+(`kcc-greenfield-triage`, `kcc-brownfield-triage`, `kcc-tf-field-triage`).
 
 Triage changes nothing: no files (but a result file you are asked to write),
 no git writes, nothing posted to GitHub, no cloud resources created, changed
@@ -92,19 +93,35 @@ resource) and the ask:
    does not or you cannot tell.
 4. **Field-level change** (add, change or remove a field, or change how one
    behaves):
-   1. **Still on a legacy controller?** If the kind (or a kind the change
-      touches) still defaults to Terraform or DCL in `static_config.go`, the
-      change belongs after a migration: recommend a **brownfield migration
-      first**, and say the field change follows it. When a migration issue
-      or graph for the kind already exists, the outcome is `blocked`
-      (`Blocked by #<n>`, that issue).
-   2. **Declarative?** If the change adds imperative or non-declarative side
+   1. **Declarative?** If the change adds imperative or non-declarative side
       effects (an action that runs once, a call outside the resource's own
       CRUD, behaviour that depends on order or on history rather than on the
       desired state), **hand to a person**.
-   3. **Alpha only?** Find the kind's versions: the CRD's `versions` in
-      `config/crds/resources/`, and `apis/<service>/v1alpha1/` vs
-      `apis/<service>/v1beta1/`.
+   2. **Which default controller?** Check `DefaultController` in
+      `pkg/controller/resourceconfig/static_config.go`:
+      - **`ReconcilerTypeTerraform` (TF default controller)**:
+        - For **adding new optional/non-breaking GCP API field(s)** on an
+          active (non-deprecated) TF-default resource, recommend the
+          **`field-change-graph`** outcome using the **`kcc-tf-field`**
+          grouped graph (start block below). The `tf-field-triage` workflow
+          validates the field, deprecation status, and critical-infra human
+          review flag before running implementation and backward-compatibility
+          tests in one PR.
+        - If the ask is a **breaking change** on a `v1beta1` resource (see
+          below) or modifies complex non-field behaviour: **hand to a person**.
+        - If a migration PR or issue that already changes the same kind to
+          direct is actively in progress and would conflict, check whether it
+          blocks this change (`blocked`, `Blocked by #<n>`).
+      - **`ReconcilerTypeDCL` (DCL default controller)**: the `kcc-tf-field`
+        workflow is Terraform-only; recommend a **brownfield migration first**
+        (`brownfield-graph`), and say the field change follows it. When a
+        migration issue or graph for the kind already exists, the outcome is
+        `blocked` (`Blocked by #<n>`, that issue).
+      - **`ReconcilerTypeDirect` (Direct default controller)**: continue to
+        the version check below.
+   3. **Alpha only? (Direct default controller)** Find the kind's versions:
+      the CRD's `versions` in `config/crds/resources/`, and
+      `apis/<service>/v1alpha1/` vs `apis/<service>/v1beta1/`.
       - **v1alpha1 only**: the change can go ahead, renames included in rare
         cases. Recommend **planning it**; the plan uses
         `.gemini/skills/add-missing-field/SKILL.md` and the other relevant
@@ -144,7 +161,7 @@ it reproduces from the issue's description.
 | `plan` | ready to be planned: a field change on an alpha resource, a non-breaking change on a beta resource, a clear bug fix, a qualifying promotion | `triaged/plan`, `overseer/plan` (starts planning) |
 | `greenfield-graph` | a new resource KCC does not have | `triaged/greenfield-graph` |
 | `brownfield-graph` | an existing kind to migrate to direct, or a field change or bug that must wait for one | `triaged/brownfield-graph` |
-| `field-change-graph` | a field change too large for one PR | `triaged/field-change-graph` |
+| `field-change-graph` | a new field addition on a Terraform-default resource (`kcc-tf-field`), or a field change too large for one PR | `triaged/field-change-graph` |
 | `blocked` | it cannot go ahead until another issue or PR lands (a migration the field change must follow, a parent kind not in KCC yet, a client library or proto bump, a design decision tracked elsewhere) | `triaged/blocked` (never `overseer/plan`) |
 | `human` | meta-level asks, non-declarative or breaking changes, unclear bugs, anything else | `triaged/human`, `overseer/needs-human` |
 | `close-obsolete` | already on master, already fixed, or no longer valid | `triaged/obsolete` |
@@ -175,7 +192,8 @@ someone.
   A blocker that is an open issue is recorded as a GitHub "blocked by"
   dependency.
 - A graph's start block, for a maintainer to put in the issue body with
-  `overseer/graph`:
+  `overseer/graph` (or with `workflow/tf-field` + `overseer/triage` for
+  `kcc-tf-field`):
 
   ````markdown
   ```factory-graph
@@ -184,6 +202,19 @@ someone.
   gates: [types-judgement]
   params:
     kind: "<Kind>"
+  ```
+  ````
+
+  For a new field on a Terraform-default resource (`field-change-graph`),
+  keep `grouped: true` with no `gates` so all steps land in one PR:
+
+  ````markdown
+  ```factory-graph
+  graph: kcc-tf-field
+  grouped: true
+  params:
+    kind: "<Kind>"
+    fields: "<field_path>"
   ```
   ````
 

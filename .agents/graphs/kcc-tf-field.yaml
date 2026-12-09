@@ -1,0 +1,145 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# Issue graph for adding new GCP API field(s) to an existing Terraform-default
+# KCC resource Kind.
+#
+# IMPORTANT: Always start this graph with `grouped: true` (and NO `gates`) so
+# all steps land in ONE single pull request. Keeping everything in one PR
+# guarantees KCC cannot cut a release between adding a field and verifying its
+# upgrade backward compatibility.
+#
+# Start a graph by filing a parent issue using the "New Field in Terraform
+# Controller Workflow" template (labelled `workflow/tf-field`, `overseer/triage`)
+# whose body contains:
+#
+#   ```factory-graph
+#   graph: kcc-tf-field
+#   grouped: true
+#   params:
+#     kind: ComputeBackendService
+#     fields: "strongSessionAffinityCookie"
+#   ```
+#
+# Triage (`.agents/watch/tf-field-triage.yaml`) checks that:
+#   1. DefaultController is Terraform (stops otherwise),
+#   2. the field is valid to add (stops otherwise),
+#   3. the resource is not deprecated (stops otherwise),
+#   4. critical data/infrastructure resources are flagged `overseer/needs-human`
+#      (and never given `overseer/auto-merge`),
+#   5. alpha-only non-critical resources receive `overseer/auto-merge` alongside
+#      `overseer/graph`; non-alpha resources receive `overseer/graph` only so a
+#      human reviews and merges the PR.
+#
+# Validate changes with: factory graph validate .agents/graphs/kcc-tf-field.yaml
+apiVersion: factory.gemini.google.com/v1alpha1
+kind: IssueGraph
+metadata:
+  name: kcc-tf-field
+  description: >-
+    Add new GCP API field(s) to an existing Terraform-default KCC resource
+    Kind in a single grouped PR: TF provider/CRD/types implementation with
+    real-GCP + MockGCP E2E tests and unset-behavior verification, followed by
+    upgrade backward-compatibility verification for non-alpha CRDs.
+spec:
+  params:
+    - name: kind
+      description: CamelCase KCC Kind (for example ComputeBackendService)
+      pattern: '^[A-Z][A-Za-z0-9]{1,62}$'
+      example: ComputeBackendService
+    - name: fields
+      description: Requested KRM / GCP API field path(s), comma-separated when multiple
+      pattern: '^[A-Za-z0-9_.\[\], /:-]{1,300}$'
+      example: strongSessionAffinityCookie
+
+  # One step at a time inside the same grouped PR.
+  maxActive: 1
+
+  # The deployment's trigger label (overseer) is always added by the
+  # reconciler; a step's `review` adds the review label (overseer/review).
+  defaults:
+    labels: [tf-field]
+
+  # Triage sets `overseer/auto-merge` on the parent ONLY for alpha-only
+  # non-critical CRDs, and `tf-field/critical-infra` + `overseer/needs-human`
+  # on critical data/infra resources. The graph propagates those labels to the
+  # open PR carrying its work (and removes them if taken off the parent).
+  pr-labels-from-parent: [overseer/auto-merge, overseer/needs-human, tf-field/critical-infra]
+
+  steps:
+    # Step 1: Implement field(s), update CRD/types/docs, record real-GCP + MockGCP
+    # fixtures, check unset behavior, and pass full group presubmit.
+    # No `group-gate`: continues straight into `backward-compat` in the same PR.
+    - id: implement
+      title: 'TF Field: Add {{ .Params.fields }} to {{ .Params.kind }}'
+      labels: [step/tf-field-implement]
+      review: |
+        Use .gemini/skills/reviewgen-tf-field/SKILL.md to conduct the review.
+      body: |
+        Add support for field(s) `{{ .Params.fields }}` on `{{ .Params.kind }}` (Terraform-default controller).
+
+        Read the parent issue (linked as this sub-issue's parent on GitHub) for full subfield details, GCP API reference links, and example YAML.
+
+        **First, confirm the controller mode**: inspect `pkg/controller/resourceconfig/static_config.go` for `{{ .Params.kind }}`. If `DefaultController` is not `k8s.ReconcilerTypeTerraform`, stop immediately, make no commit, and report it as blocked.
+
+        Otherwise, follow these skills end-to-end:
+        1. `.gemini/skills/update-terraform-fields/SKILL.md` (TPG Beta schema/expander/flattener patch, CRD / Go types / `config/servicemappings/`, `make resource-docs`, dual-controller alignment if `Direct` is also in `SupportedControllers`).
+        2. `.gemini/skills/test-terraform-fields/SKILL.md`:
+           - Cover the new field(s) in `create.yaml` (required) and modify mutable new field(s) in `update.yaml`.
+           - Remove `{{ .Params.kind }}` from `ShouldTestRereconiliation` exclusions in `tests/e2e/ratcheting.go` if still present.
+           - Record real-GCP golden traffic with **`RECORD_AUDIT_PROBE=1 hack/record-gcp ...`** (commit the real-GCP baseline including `_audit_probe.log` BEFORE running `hack/compare-mock`). Record the `GCP_PROJECT_ID` and UTC start/end timestamps in the PR description.
+           - Run `hack/compare-mock` and align MockGCP for the new field(s) (never mask diffs in `golden_alignment_test.go`).
+           - Run the full service group presubmit (`dev/ci/presubmits/tests-e2e-fixtures-suite <service>`), `dev/ci/presubmits/validate-generated-files`, `dev/ci/presubmits/validate-untested-fields`, `go test ./tests/apichecks/... -run TestCRDBackwardCompatibility`, and `scripts/validate-prereqs.sh`.
+        3. **Unset behavior check (MANDATORY)**: analyze whether removing the newly added field(s) from `spec` clears them in GCP, and include a `### Unset Behavior` section in the PR description flagging clearly if unsetting will not work (`Optional+Computed`, `ForceNew`, expander/`updateMask`, or GCP API limitation).
+
+        Don't edit any `SKILL.md` in this PR. Put general learnings in a "Workflow feedback" section of the PR description, and service-specific notes in `.gemini/journals/<service_name>.md` (Tier 2 of `.gemini/skills/kcc-agentic-journaler/SKILL.md`).
+
+        Include a `release-note` block in the PR description, one line per added field:
+        ```release-note
+        {{ .Params.kind }}: Added support for {{ .Params.fields }}.
+        ```
+
+    # Step 2: Upgrade backward-compatibility test for non-alpha CRDs (runs in the
+    # same grouped PR). For alpha-only CRDs, or when the upgrade test passes with
+    # zero code fixes needed, `no-change: ok` closes the step and marks the PR
+    # ready for review.
+    - id: backward-compat
+      after: [implement]
+      no-change: ok
+      title: 'TF Field: Verify upgrade backward compatibility for {{ .Params.kind }} ({{ .Params.fields }})'
+      labels: [step/tf-field-compat]
+      review: |
+        Use .gemini/skills/reviewgen-tf-field/SKILL.md to conduct the review.
+      body: |
+        Field(s) `{{ .Params.fields }}` were added to `{{ .Params.kind }}` in #{{ (step "implement").Issue }} (on this shared grouped PR).
+
+        **First, check whether `{{ .Params.kind }}` has a non-alpha CRD version**:
+        Inspect `spec.versions[].name` in the CRD file for `{{ .Params.kind }}` under `config/crds/resources/`.
+        - If `{{ .Params.kind }}` is **alpha-only** (`v1alpha1` only, no `v1beta1` or `v1`): make no commit and report that `{{ .Params.kind }}` is alpha-only so upgrade backward-compatibility testing is skipped; this closes the step and marks the PR ready for review.
+
+        **Otherwise (`v1beta1` or `v1` exists — MANDATORY)**:
+        Follow `.gemini/skills/test-tf-field-backward-compat/SKILL.md`:
+        1. Pick an existing pre-PR fixture for `{{ .Params.kind }}` whose `create.yaml` does NOT specify `{{ .Params.fields }}` (or strip only the newly added field(s) into a temp directory outside git).
+        2. Run the upgrade backward-compatibility test against real GCP:
+           ```bash
+           hack/tf-compat-test/run.sh \
+             --kind {{ .Params.kind }} \
+             --fixture <fixture-dir-without-new-field> \
+             --target real
+           ```
+           This boots the old controller with old CRDs, creates the resource, kills the old controller, applies the PR's new CRD, starts the new controller, triggers re-reconciliation, and verifies **zero** `Update` / `Patch` / `Put` / `Post` / `Delete` API requests (and emits the `COMPAT_UPGRADE_VERIFIED` Cloud Logging marker on pass).
+        3. **If the test fails**: diagnose and fix the backward-compatibility bug in this same PR (e.g., unintended TF `Default:`, empty nested block flattener returning `[{}]` instead of `nil`, or `managedFields` mismatch), regenerate manifests/docs, re-record real-GCP fixtures with `RECORD_AUDIT_PROBE=1 hack/record-gcp`, re-align MockGCP, re-run `hack/tf-compat-test/run.sh --target real` until it passes, and push the fix commit to this PR.
+        4. **If the test passes with no code changes needed**: make no commit (do not commit anything under `artifactz/`), and include the `### Backward Compatibility Verification` summary (fixture, target `real`, GCP project, base/head SHAs, Phase 2 UTC window, read/mutation counts, and `COMPAT_UPGRADE_VERIFIED` marker status) in your response; `no-change: ok` closes this step and marks the PR ready for review.
+
+        Don't edit any `SKILL.md` in this PR. Keep the `release-note` block from #{{ (step "implement").Issue }} intact.
