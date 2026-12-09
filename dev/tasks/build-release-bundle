@@ -89,6 +89,7 @@ BLOCKED_KINDS=(
     "AIPlatformModelDeploymentMonitoringJob"
     "AIPlatformNotebookRuntimeTemplate"
     "AIPlatformRAGCorpus"
+    "AIPlatformRAGFile"
     "AgentRegistrySkill"
     "AgentRegistrySkillEncryptionSpec"
     "ApigeeApiProduct"
