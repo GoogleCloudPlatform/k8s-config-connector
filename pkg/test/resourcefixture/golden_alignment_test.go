@@ -773,6 +773,37 @@ func normalizeRepresentation(obj interface{}) interface{} {
 			}
 		}
 
+		// BatchJob: instances in allocationPolicy contains server-defaulted machineType/bootDisk
+		if strings.Contains(fmt.Sprint(v["name"]), "/jobs/") {
+			if ap, ok := v["allocationPolicy"].(map[string]interface{}); ok {
+				delete(ap, "instances")
+				if loc, ok := ap["location"].(map[string]interface{}); ok {
+					if allowed, ok := loc["allowedLocations"].([]interface{}); ok {
+						var filtered []interface{}
+						for _, a := range allowed {
+							if !strings.HasPrefix(fmt.Sprint(a), "regions/") {
+								filtered = append(filtered, a)
+							}
+						}
+						loc["allowedLocations"] = filtered
+					}
+				}
+				if net, ok := ap["network"].(map[string]interface{}); ok {
+					if nis, ok := net["networkInterfaces"].([]interface{}); ok {
+						for _, ni := range nis {
+							if nim, ok := ni.(map[string]interface{}); ok {
+								if n, ok := nim["network"].(string); ok && strings.Contains(n, "/networks/") {
+									nim["network"] = "projects/${projectId}/global/networks/${networkID}"
+								}
+								if sn, ok := nim["subnetwork"].(string); ok && strings.Contains(sn, "/subnetworks/") {
+									nim["subnetwork"] = "projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}"
+								}
+							}
+						}
+					}
+				}
+			}
+		}
 		// AccessContextManagerServicePerimeter: real GCP returns output-only "etag"
 		// which is not yet present in the vendored accesscontextmanagerpb.ServicePerimeter proto.
 		if name, ok := v["name"].(string); ok && strings.HasPrefix(name, "accessPolicies/") && strings.Contains(name, "/servicePerimeters/") {

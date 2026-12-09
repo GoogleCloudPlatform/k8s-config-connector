@@ -40,7 +40,8 @@ X-Xss-Protection: 0
         "regions/us-central1",
         "zones/us-central1-a",
         "zones/us-central1-b",
-        "zones/us-central1-c"
+        "zones/us-central1-c",
+        "zones/us-central1-f"
       ]
     },
     "serviceAccount": {
@@ -55,7 +56,7 @@ X-Xss-Protection: 0
   },
   "taskGroups": [
     {
-      "name": "projects/${projectId}/locations/us-central1/jobs/${jobID}/taskGroups/group0",
+      "name": "projects/${projectNumber}/locations/us-central1/jobs/${jobID}/taskGroups/group0",
       "parallelism": "1",
       "taskCount": "1",
       "taskSpec": {
@@ -104,7 +105,8 @@ X-Xss-Protection: 0
         "regions/us-central1",
         "zones/us-central1-a",
         "zones/us-central1-b",
-        "zones/us-central1-c"
+        "zones/us-central1-c",
+        "zones/us-central1-f"
       ]
     },
     "serviceAccount": {
@@ -119,7 +121,7 @@ X-Xss-Protection: 0
   },
   "taskGroups": [
     {
-      "name": "projects/${projectId}/locations/us-central1/jobs/${jobID}/taskGroups/group0",
+      "name": "projects/${projectNumber}/locations/us-central1/jobs/${jobID}/taskGroups/group0",
       "parallelism": "1",
       "taskCount": "1",
       "taskSpec": {

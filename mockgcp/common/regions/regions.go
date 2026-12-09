@@ -18,6 +18,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"sort"
 	"strings"
 
 	_ "embed"
@@ -80,6 +81,18 @@ var regions = []Region{
 // GetAllRegions returns all accessible regions.
 func GetAllRegions(ctx context.Context) []Region {
 	return regions
+}
+
+// ZonesForRegion returns all zones in the specified region, sorted alphabetically.
+func ZonesForRegion(ctx context.Context, regionName string) []string {
+	for _, r := range regions {
+		if r.Name == regionName {
+			z := r.Zones(ctx)
+			sort.Strings(z)
+			return z
+		}
+	}
+	return nil
 }
 
 // Zones returns all zones in the region.

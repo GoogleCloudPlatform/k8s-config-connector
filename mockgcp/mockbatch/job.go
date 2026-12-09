@@ -33,6 +33,7 @@ import (
 
 	pb "cloud.google.com/go/batch/apiv1/batchpb"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common/projects"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common/regions"
 )
 
 func (s *BatchV1) GetJob(ctx context.Context, req *pb.GetJobRequest) (*pb.Job, error) {
@@ -45,7 +46,7 @@ func (s *BatchV1) GetJob(ctx context.Context, req *pb.GetJobRequest) (*pb.Job, e
 
 	obj := &pb.Job{}
 	if err := s.storage.Get(ctx, fqn, obj); err != nil {
-		return nil, err
+		return nil, status.Errorf(codes.NotFound, "Resource %q was not found", fqn)
 	}
 
 	obj.Status.State = pb.JobStatus_QUEUED
@@ -66,20 +67,50 @@ func (s *BatchV1) CreateJob(ctx context.Context, req *pb.CreateJobRequest) (*pb.
 	obj.Uid = "b9a676df-c595-4c81-9963-f44b8e44e50c"
 	obj.CreateTime = timestamppb.Now()
 	obj.UpdateTime = timestamppb.Now()
-	allocationPolicyLabels := make(map[string]string)
-	allocationPolicyLabels["batch-job-id"] = req.JobId
-	obj.AllocationPolicy = &pb.AllocationPolicy{
-		Labels: allocationPolicyLabels,
-		Location: &pb.AllocationPolicy_LocationPolicy{
-			AllowedLocations: []string{fmt.Sprintf("regions/%s", name.Location), fmt.Sprintf("zones/%s-a", name.Location), fmt.Sprintf("zones/%s-b", name.Location), fmt.Sprintf("zones/%s-c", name.Location)},
-		},
-		ServiceAccount: &pb.ServiceAccount{
-			Email: "${projectNumber}-compute@developer.gserviceaccount.com",
-		},
+	if obj.AllocationPolicy == nil {
+		obj.AllocationPolicy = &pb.AllocationPolicy{}
 	}
+	if obj.AllocationPolicy.Labels == nil {
+		obj.AllocationPolicy.Labels = make(map[string]string)
+	}
+	obj.AllocationPolicy.Labels["batch-job-id"] = req.JobId
+	if obj.AllocationPolicy.Location == nil {
+		allowedLocations := []string{fmt.Sprintf("regions/%s", name.Location)}
+		for _, z := range regions.ZonesForRegion(ctx, name.Location) {
+			allowedLocations = append(allowedLocations, fmt.Sprintf("zones/%s", z))
+		}
+		if len(allowedLocations) == 1 {
+			allowedLocations = append(allowedLocations,
+				fmt.Sprintf("zones/%s-a", name.Location),
+				fmt.Sprintf("zones/%s-b", name.Location),
+				fmt.Sprintf("zones/%s-c", name.Location),
+			)
+		}
+		obj.AllocationPolicy.Location = &pb.AllocationPolicy_LocationPolicy{
+			AllowedLocations: allowedLocations,
+		}
+	} else if len(obj.AllocationPolicy.Location.AllowedLocations) > 0 {
+		regionLoc := fmt.Sprintf("regions/%s", name.Location)
+		hasRegion := false
+		for _, loc := range obj.AllocationPolicy.Location.AllowedLocations {
+			if loc == regionLoc {
+				hasRegion = true
+				break
+			}
+		}
+		if !hasRegion {
+			obj.AllocationPolicy.Location.AllowedLocations = append([]string{regionLoc}, obj.AllocationPolicy.Location.AllowedLocations...)
+		}
+	}
+	if obj.AllocationPolicy.ServiceAccount == nil {
+		obj.AllocationPolicy.ServiceAccount = &pb.ServiceAccount{
+			Email: "${projectNumber}-compute@developer.gserviceaccount.com",
+		}
+	}
+	taskGroupName := fmt.Sprintf("projects/%d/locations/%s/jobs/%s/taskGroups/group0", name.Project.Number, name.Location, name.Job)
 	if obj.TaskGroups != nil {
 		if obj.TaskGroups[0] != nil {
-			obj.TaskGroups[0].Name = fmt.Sprintf("%s/taskGroups/group0", fqn)
+			obj.TaskGroups[0].Name = taskGroupName
 			obj.TaskGroups[0].Parallelism = 1
 			obj.TaskGroups[0].TaskCount = 1
 			if obj.TaskGroups[0].TaskSpec != nil && obj.TaskGroups[0].TaskSpec.ComputeResource == nil {
@@ -90,7 +121,7 @@ func (s *BatchV1) CreateJob(ctx context.Context, req *pb.CreateJobRequest) (*pb.
 			}
 		} else {
 			obj.TaskGroups[0] = &pb.TaskGroup{
-				Name:        fmt.Sprintf("%s/taskGroups/group0", fqn),
+				Name:        taskGroupName,
 				Parallelism: 1,
 				TaskCount:   1,
 				TaskSpec: &pb.TaskSpec{
