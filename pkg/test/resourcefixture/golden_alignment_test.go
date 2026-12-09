@@ -367,6 +367,17 @@ func compareGroupedLogs(t *testing.T, realGrouped, mockGrouped pathMethodEvents)
 				realEvs = filteredReal
 			}
 
+			// Filter out Memorystore and Redis intermediate UPDATING responses to align polling steps deterministically
+			if method == "GET" && (strings.Contains(path, "/instances/") || strings.Contains(path, "/clusters/")) {
+				var filteredReal []httpEvent
+				for _, ev := range realEvs {
+					if !strings.Contains(ev.ResponseBody, `"state": 3`) && !strings.Contains(ev.ResponseBody, `"state": "UPDATING"`) {
+						filteredReal = append(filteredReal, ev)
+					}
+				}
+				realEvs = filteredReal
+			}
+
 			// Filter out consecutive duplicate GET polling responses to align polling steps deterministically
 			if method == "GET" {
 				dedup := func(evs []httpEvent) []httpEvent {

@@ -56,6 +56,10 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 
 	replacements.ReplacePath(".status.observedState.pscConnections[].pscConnectionID", "${pscConnectionID}")
 	replacements.ReplacePath(".status.observedState.pscConnections[].address", "10.11.12.13")
+	replacements.ReplacePath(".status.observedState.clusterEndpoints[].connections[].pscAutoConnection.pscConnectionID", "${pscConnectionID}")
+	replacements.ReplacePath(".status.observedState.clusterEndpoints[].connections[].pscAutoConnection.address", "10.11.12.13")
+	replacements.ReplacePath(".status.observedState.clusterEndpoints[].connections[].pscConnection.pscConnectionID", "${pscConnectionID}")
+	replacements.ReplacePath(".status.observedState.clusterEndpoints[].connections[].pscConnection.address", "10.11.12.13")
 	replacements.ReplacePath(".status.observedState.discoveryEndpoints[].address", "10.11.12.13")
 	replacements.ReplacePath(".status.observedState.crossClusterReplicationConfig.updateTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".status.observedState.crossClusterReplicationConfig.membership.primaryCluster.uid", "0123456789abcdef")
@@ -76,6 +80,12 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	replacements.RemovePath(".response.availableMaintenanceVersions")
 	replacements.RemovePath(".maintenanceVersion")
 	replacements.RemovePath(".response.maintenanceVersion")
+	replacements.RemovePath(".effectiveMaintenanceVersion")
+	replacements.RemovePath(".response.effectiveMaintenanceVersion")
+	replacements.RemovePath(".status.observedState.effectiveMaintenanceVersion")
+	replacements.RemovePath(".satisfiesPzi")
+	replacements.RemovePath(".response.satisfiesPzi")
+	replacements.RemovePath(".status.observedState.satisfiesPzi")
 
 	// Sort connections slice to ensure deterministic comparison
 	replacements.SortSlice(".clusterEndpoints[].connections")
@@ -86,7 +96,7 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {
 	if strings.Contains(event.URL(), "https://redis.googleapis.com") || strings.Contains(event.URL(), "https://compute.googleapis.com") {
 		normalizeSA := func(path string, value string) {
-			re := regexp.MustCompile(`projects/[^/]+/regions/([^/]+)/serviceAttachments/gcp-memorystore-auto-([a-f0-9]+)-psc-sa(-2)?`)
+			re := regexp.MustCompile(`(?i)projects/[^/]+/regions/([^/]+)/serviceAttachments/gcp-memorystore-auto-([a-f0-9]+)-psc-sa(-2)?`)
 			if re.MatchString(value) {
 				match := re.FindStringSubmatch(value)
 				normalized := fmt.Sprintf("projects/${projectNumber}/regions/%s/serviceAttachments/gcp-memorystore-auto-abcdef0123456789-psc-sa%s", match[1], match[3])
@@ -101,9 +111,9 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 		event.VisitResponseStringValues(func(path string, value string) {
 			if strings.HasSuffix(path, ".forwardingRule") {
 				tokens := strings.Split(value, "/")
-				if len(tokens) == 11 && tokens[9] == "forwardingRules" {
+				if len(tokens) >= 2 && tokens[len(tokens)-2] == "forwardingRules" {
 					// e.g. https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/sca-auto-fr-bed6...
-					name := tokens[10]
+					name := tokens[len(tokens)-1]
 					if strings.HasPrefix(name, "sca-auto-fr-") || strings.HasPrefix(name, "ssc-auto-fr-") {
 						if strings.HasSuffix(name, "-2") {
 							replacements.ReplaceStringValue(name, "${forwardingRuleID}-2")

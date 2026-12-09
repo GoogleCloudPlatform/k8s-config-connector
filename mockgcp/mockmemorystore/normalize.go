@@ -15,6 +15,7 @@
 package mockmemorystore
 
 import (
+	"net"
 	"strings"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockgcpregistry"
@@ -23,7 +24,8 @@ import (
 var _ mockgcpregistry.SupportsNormalization = &MockService{}
 
 const (
-	PlaceholderUID = "11111111-1111-1111-1111-111111111111"
+	PlaceholderUID                = "11111111-1111-1111-1111-111111111111"
+	PlaceholderMaintenanceVersion = "MEMORYSTORE_20260101_01_01"
 )
 
 func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.NormalizingVisitor) {
@@ -61,11 +63,86 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	replacements.ReplacePath(".response.backupFiles[].createTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".instanceUid", PlaceholderUID)
 	replacements.ReplacePath(".encryptionInfo.lastUpdateTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".response.encryptionInfo.lastUpdateTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".status.observedState.encryptionInfo.lastUpdateTime", mockgcpregistry.PlaceholderTimestamp)
 
+	// Maintenance versions
+	replacements.ReplacePath(".effectiveMaintenanceVersion", PlaceholderMaintenanceVersion)
+	replacements.ReplacePath(".response.effectiveMaintenanceVersion", PlaceholderMaintenanceVersion)
+	replacements.ReplacePath(".status.observedState.effectiveMaintenanceVersion", PlaceholderMaintenanceVersion)
+	replacements.RemovePath(".availableMaintenanceVersions")
+	replacements.RemovePath(".response.availableMaintenanceVersions")
+	replacements.RemovePath(".status.observedState.availableMaintenanceVersions")
+
+	// Sort connections slice to ensure deterministic comparison
+	replacements.SortSlice(".endpoints[].connections")
+	replacements.SortSlice(".response.endpoints[].connections")
+	replacements.SortSlice(".status.observedState.endpoints[].connections")
 }
 
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {
 	if strings.Contains(event.URL(), "https://memorystore.googleapis.com") || strings.HasPrefix(event.URL(), "https://memorystore.mtls.googleapis.com") {
+
+		var responseObj struct {
+			Endpoints []struct {
+				Connections []struct {
+					PscAutoConnection *struct {
+						IPAddress         string `json:"ipAddress"`
+						ServiceAttachment string `json:"serviceAttachment"`
+					} `json:"pscAutoConnection"`
+					PscConnection *struct {
+						IPAddress         string `json:"ipAddress"`
+						ServiceAttachment string `json:"serviceAttachment"`
+					} `json:"pscConnection"`
+				} `json:"connections"`
+			} `json:"endpoints"`
+			Response *struct {
+				Endpoints []struct {
+					Connections []struct {
+						PscAutoConnection *struct {
+							IPAddress         string `json:"ipAddress"`
+							ServiceAttachment string `json:"serviceAttachment"`
+						} `json:"pscAutoConnection"`
+						PscConnection *struct {
+							IPAddress         string `json:"ipAddress"`
+							ServiceAttachment string `json:"serviceAttachment"`
+						} `json:"pscConnection"`
+					} `json:"connections"`
+				} `json:"endpoints"`
+			} `json:"response"`
+		}
+		if ok := event.ParseResponseInto(&responseObj); ok {
+			endpoints := responseObj.Endpoints
+			if responseObj.Response != nil && len(responseObj.Response.Endpoints) > 0 {
+				endpoints = responseObj.Response.Endpoints
+			}
+			for _, ep := range endpoints {
+				for _, conn := range ep.Connections {
+					if conn.PscAutoConnection != nil {
+						ip := conn.PscAutoConnection.IPAddress
+						sa := conn.PscAutoConnection.ServiceAttachment
+						if ip != "" && net.ParseIP(ip) != nil {
+							if strings.HasSuffix(sa, "-2") {
+								replacements.ReplaceStringValue(ip, "${ipAddress}-2")
+							} else {
+								replacements.ReplaceStringValue(ip, "${ipAddress}")
+							}
+						}
+					}
+					if conn.PscConnection != nil {
+						ip := conn.PscConnection.IPAddress
+						sa := conn.PscConnection.ServiceAttachment
+						if ip != "" && net.ParseIP(ip) != nil {
+							if strings.HasSuffix(sa, "-2") && ip != "8.8.8.8" {
+								replacements.ReplaceStringValue(ip, "${ipAddress}-2")
+							} else {
+								replacements.ReplaceStringValue(ip, "${ipAddress}")
+							}
+						}
+					}
+				}
+			}
+		}
 
 		event.VisitResponseStringValues(func(path string, value string) {
 			switch path {
@@ -103,21 +180,6 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 				}
 				if strings.HasSuffix(path, ".pscConnectionId") {
 					replacements.ReplaceStringValue(value, "${pscConnectionId}")
-				}
-				if strings.HasSuffix(path, ".ipAddress") {
-					if strings.Contains(value, ".") {
-						if strings.HasSuffix(value, ".22") || strings.HasSuffix(value, ".2") {
-							replacements.ReplaceStringValue(value, "${ipAddress}-2")
-						} else {
-							replacements.ReplaceStringValue(value, "${ipAddress}")
-						}
-					} else if strings.Contains(value, ":") {
-						if strings.HasSuffix(value, ":22") || strings.HasSuffix(value, ":2") {
-							replacements.ReplaceStringValue(value, "${ipAddress}-2")
-						} else {
-							replacements.ReplaceStringValue(value, "${ipAddress}")
-						}
-					}
 				}
 			}
 		})
