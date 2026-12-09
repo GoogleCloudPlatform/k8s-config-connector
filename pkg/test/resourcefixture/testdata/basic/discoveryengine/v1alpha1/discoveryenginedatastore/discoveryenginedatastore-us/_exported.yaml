@@ -9,5 +9,3 @@ spec:
   location: us
   projectRef:
     external: ${projectId}
-  solutionTypes:
-  - SOLUTION_TYPE_SEARCH

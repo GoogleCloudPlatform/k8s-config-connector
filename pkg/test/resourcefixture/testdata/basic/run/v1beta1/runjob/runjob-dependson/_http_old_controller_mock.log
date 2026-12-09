@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://run.googleapis.com/v2/projects/${projectId}/locations/us-central1/jobs/${jobID}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 
@@ -135,7 +136,8 @@ X-Xss-Protection: 0
             "startupProbe": {
               "failureThreshold": 3,
               "httpGet": {
-                "path": "/"
+                "path": "/",
+                "port": 8080
               },
               "periodSeconds": 10,
               "timeoutSeconds": 1
@@ -153,7 +155,8 @@ X-Xss-Protection: 0
             "startupProbe": {
               "failureThreshold": 3,
               "httpGet": {
-                "path": "/"
+                "path": "/",
+                "port": 8080
               },
               "periodSeconds": 10,
               "timeoutSeconds": 1
@@ -174,7 +177,8 @@ X-Xss-Protection: 0
             "startupProbe": {
               "failureThreshold": 3,
               "httpGet": {
-                "path": "/"
+                "path": "/",
+                "port": 8080
               },
               "periodSeconds": 10,
               "timeoutSeconds": 1
@@ -244,7 +248,8 @@ X-Xss-Protection: 0
             "startupProbe": {
               "failureThreshold": 3,
               "httpGet": {
-                "path": "/"
+                "path": "/",
+                "port": 8080
               },
               "periodSeconds": 10,
               "timeoutSeconds": 1
@@ -262,7 +267,8 @@ X-Xss-Protection: 0
             "startupProbe": {
               "failureThreshold": 3,
               "httpGet": {
-                "path": "/"
+                "path": "/",
+                "port": 8080
               },
               "periodSeconds": 10,
               "timeoutSeconds": 1
@@ -283,7 +289,8 @@ X-Xss-Protection: 0
             "startupProbe": {
               "failureThreshold": 3,
               "httpGet": {
-                "path": "/"
+                "path": "/",
+                "port": 8080
               },
               "periodSeconds": 10,
               "timeoutSeconds": 1
@@ -334,7 +341,8 @@ X-Xss-Protection: 0
             "startupProbe": {
               "failureThreshold": 3,
               "httpGet": {
-                "path": "/"
+                "path": "/",
+                "port": 8080
               },
               "periodSeconds": 10,
               "timeoutSeconds": 1
@@ -352,7 +360,8 @@ X-Xss-Protection: 0
             "startupProbe": {
               "failureThreshold": 3,
               "httpGet": {
-                "path": "/"
+                "path": "/",
+                "port": 8080
               },
               "periodSeconds": 10,
               "timeoutSeconds": 1
@@ -373,7 +382,8 @@ X-Xss-Protection: 0
             "startupProbe": {
               "failureThreshold": 3,
               "httpGet": {
-                "path": "/"
+                "path": "/",
+                "port": 8080
               },
               "periodSeconds": 10,
               "timeoutSeconds": 1
@@ -398,6 +408,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: UPDATE
 GET https://run.googleapis.com/v2/projects/${projectId}/locations/us-central1/jobs/${jobID}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 
@@ -440,7 +451,8 @@ X-Xss-Protection: 0
           "startupProbe": {
             "failureThreshold": 3,
             "httpGet": {
-              "path": "/"
+              "path": "/",
+              "port": 8080
             },
             "periodSeconds": 10,
             "timeoutSeconds": 1
@@ -458,7 +470,8 @@ X-Xss-Protection: 0
           "startupProbe": {
             "failureThreshold": 3,
             "httpGet": {
-              "path": "/"
+              "path": "/",
+              "port": 8080
             },
             "periodSeconds": 10,
             "timeoutSeconds": 1
@@ -479,7 +492,8 @@ X-Xss-Protection: 0
           "startupProbe": {
             "failureThreshold": 3,
             "httpGet": {
-              "path": "/"
+              "path": "/",
+              "port": 8080
             },
             "periodSeconds": 10,
             "timeoutSeconds": 1
@@ -619,7 +633,8 @@ X-Xss-Protection: 0
             "startupProbe": {
               "failureThreshold": 3,
               "httpGet": {
-                "path": "/"
+                "path": "/",
+                "port": 8080
               },
               "periodSeconds": 10,
               "timeoutSeconds": 1
@@ -637,7 +652,8 @@ X-Xss-Protection: 0
             "startupProbe": {
               "failureThreshold": 3,
               "httpGet": {
-                "path": "/"
+                "path": "/",
+                "port": 8080
               },
               "periodSeconds": 10,
               "timeoutSeconds": 1
@@ -659,7 +675,8 @@ X-Xss-Protection: 0
             "startupProbe": {
               "failureThreshold": 3,
               "httpGet": {
-                "path": "/"
+                "path": "/",
+                "port": 8080
               },
               "periodSeconds": 10,
               "timeoutSeconds": 1
@@ -729,7 +746,8 @@ X-Xss-Protection: 0
             "startupProbe": {
               "failureThreshold": 3,
               "httpGet": {
-                "path": "/"
+                "path": "/",
+                "port": 8080
               },
               "periodSeconds": 10,
               "timeoutSeconds": 1
@@ -747,7 +765,8 @@ X-Xss-Protection: 0
             "startupProbe": {
               "failureThreshold": 3,
               "httpGet": {
-                "path": "/"
+                "path": "/",
+                "port": 8080
               },
               "periodSeconds": 10,
               "timeoutSeconds": 1
@@ -769,7 +788,8 @@ X-Xss-Protection: 0
             "startupProbe": {
               "failureThreshold": 3,
               "httpGet": {
-                "path": "/"
+                "path": "/",
+                "port": 8080
               },
               "periodSeconds": 10,
               "timeoutSeconds": 1
@@ -820,7 +840,8 @@ X-Xss-Protection: 0
             "startupProbe": {
               "failureThreshold": 3,
               "httpGet": {
-                "path": "/"
+                "path": "/",
+                "port": 8080
               },
               "periodSeconds": 10,
               "timeoutSeconds": 1
@@ -838,7 +859,8 @@ X-Xss-Protection: 0
             "startupProbe": {
               "failureThreshold": 3,
               "httpGet": {
-                "path": "/"
+                "path": "/",
+                "port": 8080
               },
               "periodSeconds": 10,
               "timeoutSeconds": 1
@@ -860,7 +882,8 @@ X-Xss-Protection: 0
             "startupProbe": {
               "failureThreshold": 3,
               "httpGet": {
-                "path": "/"
+                "path": "/",
+                "port": 8080
               },
               "periodSeconds": 10,
               "timeoutSeconds": 1
@@ -885,6 +908,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 GET https://run.googleapis.com/v2/projects/${projectId}/locations/us-central1/jobs/${jobID}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 
@@ -927,7 +951,8 @@ X-Xss-Protection: 0
           "startupProbe": {
             "failureThreshold": 3,
             "httpGet": {
-              "path": "/"
+              "path": "/",
+              "port": 8080
             },
             "periodSeconds": 10,
             "timeoutSeconds": 1
@@ -945,7 +970,8 @@ X-Xss-Protection: 0
           "startupProbe": {
             "failureThreshold": 3,
             "httpGet": {
-              "path": "/"
+              "path": "/",
+              "port": 8080
             },
             "periodSeconds": 10,
             "timeoutSeconds": 1
@@ -967,7 +993,8 @@ X-Xss-Protection: 0
           "startupProbe": {
             "failureThreshold": 3,
             "httpGet": {
-              "path": "/"
+              "path": "/",
+              "port": 8080
             },
             "periodSeconds": 10,
             "timeoutSeconds": 1
@@ -1035,7 +1062,8 @@ X-Xss-Protection: 0
             "startupProbe": {
               "failureThreshold": 3,
               "httpGet": {
-                "path": "/"
+                "path": "/",
+                "port": 8080
               },
               "periodSeconds": 10,
               "timeoutSeconds": 1
@@ -1053,7 +1081,8 @@ X-Xss-Protection: 0
             "startupProbe": {
               "failureThreshold": 3,
               "httpGet": {
-                "path": "/"
+                "path": "/",
+                "port": 8080
               },
               "periodSeconds": 10,
               "timeoutSeconds": 1
@@ -1075,7 +1104,8 @@ X-Xss-Protection: 0
             "startupProbe": {
               "failureThreshold": 3,
               "httpGet": {
-                "path": "/"
+                "path": "/",
+                "port": 8080
               },
               "periodSeconds": 10,
               "timeoutSeconds": 1
@@ -1145,7 +1175,8 @@ X-Xss-Protection: 0
             "startupProbe": {
               "failureThreshold": 3,
               "httpGet": {
-                "path": "/"
+                "path": "/",
+                "port": 8080
               },
               "periodSeconds": 10,
               "timeoutSeconds": 1
@@ -1163,7 +1194,8 @@ X-Xss-Protection: 0
             "startupProbe": {
               "failureThreshold": 3,
               "httpGet": {
-                "path": "/"
+                "path": "/",
+                "port": 8080
               },
               "periodSeconds": 10,
               "timeoutSeconds": 1
@@ -1185,7 +1217,8 @@ X-Xss-Protection: 0
             "startupProbe": {
               "failureThreshold": 3,
               "httpGet": {
-                "path": "/"
+                "path": "/",
+                "port": 8080
               },
               "periodSeconds": 10,
               "timeoutSeconds": 1
@@ -1236,7 +1269,8 @@ X-Xss-Protection: 0
             "startupProbe": {
               "failureThreshold": 3,
               "httpGet": {
-                "path": "/"
+                "path": "/",
+                "port": 8080
               },
               "periodSeconds": 10,
               "timeoutSeconds": 1
@@ -1254,7 +1288,8 @@ X-Xss-Protection: 0
             "startupProbe": {
               "failureThreshold": 3,
               "httpGet": {
-                "path": "/"
+                "path": "/",
+                "port": 8080
               },
               "periodSeconds": 10,
               "timeoutSeconds": 1
@@ -1276,7 +1311,8 @@ X-Xss-Protection: 0
             "startupProbe": {
               "failureThreshold": 3,
               "httpGet": {
-                "path": "/"
+                "path": "/",
+                "port": 8080
               },
               "periodSeconds": 10,
               "timeoutSeconds": 1

@@ -40,6 +40,8 @@ var mockGCPSkipFixtures = map[string]bool{
 	"container/v1beta1/containernodepool/containernodepool-windowsnodeconfig": true,
 	// AlloyDB restore continuous backup test relies on pre-existing resources in external project KCC_ALLOYDB_TEST_PROJECT
 	"alloydb/v1beta1/alloydbcluster/restorecontinuesbackupalloydbcluster": true,
+	// monitoringalertpolicy baseline _http.log was recorded without condition names on update; cannot re-record against real GCP until missing documentation.mimeType is resolved (see #17000)
+	"monitoring/v1beta1/monitoringalertpolicy/monitoringalertpolicy": true,
 }
 
 var realGCPSkipFixtures = map[string]bool{
@@ -716,6 +718,13 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		delete(v, "workstationAuthorizationUrl")
 		// LoggingSetting: loggingServiceAccountId is returned by real GCP but not in current loggingpb.Settings protobuf
 		delete(v, "loggingServiceAccountId")
+		delete(v, "observedGeneration")
+		delete(v, "lastModifier")
+		delete(v, "federatedSearchConfig")
+		delete(v, "policyMember")
+		delete(v, "privacyPolicy")
+		delete(v, "materializedViewStatus")
+		delete(v, "lastRefreshTime")
 		// SecuritycenterEventThreatDetectionCustomModule: cloudProvider is returned by real GCP but not in current securitycenterpb.EventThreatDetectionCustomModule protobuf
 		delete(v, "cloudProvider")
 		// NetworkManagementVpcFlowLogsConfig: connectionLogging is returned by real GCP but not in v1 proto

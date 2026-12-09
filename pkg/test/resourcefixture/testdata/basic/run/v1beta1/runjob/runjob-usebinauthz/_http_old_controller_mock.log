@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://run.googleapis.com/v2/projects/${projectId}/locations/us-central1/jobs/${jobID}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 
@@ -57,9 +58,6 @@ X-Xss-Protection: 0
 {
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.run.v2.Job",
-    "binaryAuthorization": {
-      "useDefault": false
-    },
     "createTime": "2024-04-01T12:34:56.123456Z",
     "creator": "test@google.com",
     "etag": "abcdef0123A=",
@@ -121,9 +119,6 @@ X-Xss-Protection: 0
   "done": true,
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.run.v2.Job",
-    "binaryAuthorization": {
-      "useDefault": false
-    },
     "createTime": "2024-04-01T12:34:56.123456Z",
     "creator": "test@google.com",
     "etag": "abcdef0123A=",
@@ -166,9 +161,6 @@ X-Xss-Protection: 0
   "name": "projects/${projectId}/locations/us-central1/operations/${operationID}",
   "response": {
     "@type": "type.googleapis.com/google.cloud.run.v2.Job",
-    "binaryAuthorization": {
-      "useDefault": false
-    },
     "createTime": "2024-04-01T12:34:56.123456Z",
     "creator": "test@google.com",
     "etag": "abcdef0123A=",
@@ -213,6 +205,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: UPDATE
 GET https://run.googleapis.com/v2/projects/${projectId}/locations/us-central1/jobs/${jobID}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 
@@ -227,9 +220,6 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "binaryAuthorization": {
-    "useDefault": false
-  },
   "createTime": "2024-04-01T12:34:56.123456Z",
   "creator": "${creatorID}",
   "etag": "abcdef0123A=",
@@ -311,7 +301,7 @@ X-Xss-Protection: 0
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.run.v2.Job",
     "binaryAuthorization": {
-      "useDefault": false
+      "useDefault": true
     },
     "createTime": "2024-04-01T12:34:56.123456Z",
     "creator": "test@google.com",
@@ -375,7 +365,7 @@ X-Xss-Protection: 0
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.run.v2.Job",
     "binaryAuthorization": {
-      "useDefault": false
+      "useDefault": true
     },
     "createTime": "2024-04-01T12:34:56.123456Z",
     "creator": "test@google.com",
@@ -420,7 +410,7 @@ X-Xss-Protection: 0
   "response": {
     "@type": "type.googleapis.com/google.cloud.run.v2.Job",
     "binaryAuthorization": {
-      "useDefault": false
+      "useDefault": true
     },
     "createTime": "2024-04-01T12:34:56.123456Z",
     "creator": "test@google.com",
@@ -466,6 +456,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 GET https://run.googleapis.com/v2/projects/${projectId}/locations/us-central1/jobs/${jobID}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 
@@ -481,7 +472,7 @@ X-Xss-Protection: 0
 
 {
   "binaryAuthorization": {
-    "useDefault": false
+    "useDefault": true
   },
   "createTime": "2024-04-01T12:34:56.123456Z",
   "creator": "${creatorID}",
@@ -543,7 +534,7 @@ X-Xss-Protection: 0
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.run.v2.Job",
     "binaryAuthorization": {
-      "useDefault": false
+      "useDefault": true
     },
     "createTime": "2024-04-01T12:34:56.123456Z",
     "creator": "test@google.com",
@@ -607,7 +598,7 @@ X-Xss-Protection: 0
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.run.v2.Job",
     "binaryAuthorization": {
-      "useDefault": false
+      "useDefault": true
     },
     "createTime": "2024-04-01T12:34:56.123456Z",
     "creator": "test@google.com",
@@ -652,7 +643,7 @@ X-Xss-Protection: 0
   "response": {
     "@type": "type.googleapis.com/google.cloud.run.v2.Job",
     "binaryAuthorization": {
-      "useDefault": false
+      "useDefault": true
     },
     "createTime": "2024-04-01T12:34:56.123456Z",
     "creator": "test@google.com",

@@ -1,10 +1,25 @@
-169,170c169,200
+169,170c169
 < POST https://monitoring.googleapis.com/v3/projects/${projectId}/alertPolicies?alt=json
 < Content-Type: application/json
 ---
 > GRPC /google.monitoring.v3.AlertPolicyService/CreateAlertPolicy
-> 
-> {
+173,187c172,194
+<   "combiner": "OR",
+<   "conditions": [
+<     {
+<       "conditionSql": {
+<         "hourly": {
+<           "minuteOffset": 30,
+<           "periodicity": 1
+<         },
+<         "query": "SELECT\n  timestamp, log_name, severity\nFROM\n  `${projectId}.global.logginglogbucket-${uniqueId}._AllLogs`\nLIMIT 10",
+<         "rowCountTest": {
+<           "comparison": "COMPARISON_GT",
+<           "threshold": 10
+<         }
+<       },
+<       "displayName": "SQL Log Alert Condition Hourly"
+---
 >   "alertPolicy": {
 >     "combiner": "OR",
 >     "conditions": [
@@ -28,33 +43,18 @@
 >     "userLabels": {
 >       "cnrm-test": "true",
 >       "managed-by-cnrm": "true"
->     }
+189,195c196,197
+<   ],
+<   "displayName": "Test SQL Alert Policy Hourly",
+<   "enabled": true,
+<   "userLabels": {
+<     "cnrm-test": "true",
+<     "managed-by-cnrm": "true"
+<   }
+---
 >   },
 >   "name": "projects/${projectId}"
-> }
-> 
-> OK
-184c214
-<           "threshold": 10
----
->           "threshold": "10"
-187c217,218
-<       "displayName": "SQL Log Alert Condition Hourly"
----
->       "displayName": "SQL Log Alert Condition Hourly",
->       "name": "projects/${projectId}/alertPolicies/${alertPolicyID}/conditions/${conditionID}"
-189a221,224
->   "creationRecord": {
->     "mutateTime": "2024-04-01T12:34:56.123456Z",
->     "mutatedBy": "user@example.com"
->   },
-191a227,231
->   "mutationRecord": {
->     "mutateTime": "2024-04-01T12:34:56.123456Z",
->     "mutatedBy": "user@example.com"
->   },
->   "name": "projects/${projectId}/alertPolicies/${alertPolicyID}",
-198,206c238,246
+198,206c200
 < 200 OK
 < Content-Type: application/json; charset=UTF-8
 < Server: ESF
@@ -65,21 +65,18 @@
 < X-Frame-Options: SAMEORIGIN
 < X-Xss-Protection: 0
 ---
-> ---
-> 
+> OK
+246,247c240,245
+< GET https://monitoring.googleapis.com/v3/projects/${projectId}/alertPolicies/${alertPolicyID}?alt=json
+< Content-Type: application/json
+---
+> # Phase: UPDATE
 > GRPC /google.monitoring.v3.AlertPolicyService/GetAlertPolicy
 > 
 > {
 >   "name": "projects/${projectId}/alertPolicies/${alertPolicyID}"
 > }
-> 
-> OK
-246,247c286
-< GET https://monitoring.googleapis.com/v3/projects/${projectId}/alertPolicies/${alertPolicyID}?alt=json
-< Content-Type: application/json
----
-> GRPC /google.monitoring.v3.AlertPolicyService/UpdateAlertPolicy
-249,257c288,318
+249,257c247
 < 200 OK
 < Content-Type: application/json; charset=UTF-8
 < Server: ESF
@@ -90,7 +87,31 @@
 < X-Frame-Options: SAMEORIGIN
 < X-Xss-Protection: 0
 ---
-> {
+> OK
+297,299c287
+< # Phase: UPDATE
+< PATCH https://monitoring.googleapis.com/v3/projects/${projectId}/alertPolicies/${alertPolicyID}?alt=json&updateMask=conditions
+< Content-Type: application/json
+---
+> GRPC /google.monitoring.v3.AlertPolicyService/UpdateAlertPolicy
+302,317c290,313
+<   "combiner": "OR",
+<   "conditions": [
+<     {
+<       "conditionSql": {
+<         "hourly": {
+<           "minuteOffset": 45,
+<           "periodicity": 2
+<         },
+<         "query": "SELECT\n  timestamp, log_name, severity\nFROM\n  `${projectId}.global.logginglogbucket-${uniqueId}._AllLogs`\nLIMIT 20",
+<         "rowCountTest": {
+<           "comparison": "COMPARISON_GT",
+<           "threshold": 20
+<         }
+<       },
+<       "displayName": "SQL Log Alert Condition Hourly",
+<       "name": "projects/${projectId}/alertPolicies/${alertPolicyID}/conditions/${conditionID}"
+---
 >   "alertPolicy": {
 >     "combiner": "OR",
 >     "conditions": [
@@ -115,63 +136,18 @@
 >     "userLabels": {
 >       "cnrm-test": "true",
 >       "managed-by-cnrm": "true"
->     }
+319,325c315,316
+<   ],
+<   "displayName": "Test SQL Alert Policy Hourly",
+<   "enabled": true,
+<   "userLabels": {
+<     "cnrm-test": "true",
+<     "managed-by-cnrm": "true"
+<   }
+---
 >   },
 >   "updateMask": "conditions"
-> }
-> 
-> OK
-265,266c326,327
-<           "minuteOffset": 30,
-<           "periodicity": 1
----
->           "minuteOffset": 45,
->           "periodicity": 2
-268c329
-<         "query": "SELECT\n  timestamp, log_name, severity\nFROM\n  `${projectId}.global.logginglogbucket-${uniqueId}._AllLogs`\nLIMIT 10",
----
->         "query": "SELECT\n  timestamp, log_name, severity\nFROM\n  `${projectId}.global.logginglogbucket-${uniqueId}._AllLogs`\nLIMIT 20",
-271c332
-<           "threshold": "10"
----
->           "threshold": "20"
-274,275c335
-<       "displayName": "SQL Log Alert Condition Hourly",
-<       "name": "projects/${projectId}/alertPolicies/${alertPolicyID}/conditions/${conditionID}"
----
->       "displayName": "SQL Log Alert Condition Hourly"
-297,298c357,363
-< PATCH https://monitoring.googleapis.com/v3/projects/${projectId}/alertPolicies/${alertPolicyID}?alt=json&updateMask=conditions
-< Content-Type: application/json
----
-> GRPC /google.monitoring.v3.AlertPolicyService/GetAlertPolicy
-> 
-> {
->   "name": "projects/${projectId}/alertPolicies/${alertPolicyID}"
-> }
-> 
-> OK
-312c377
-<           "threshold": 20
----
->           "threshold": "20"
-315,316c380
-<       "displayName": "SQL Log Alert Condition Hourly",
-<       "name": "projects/${projectId}/alertPolicies/${alertPolicyID}/conditions/${conditionID}"
----
->       "displayName": "SQL Log Alert Condition Hourly"
-318a383,386
->   "creationRecord": {
->     "mutateTime": "2024-04-01T12:34:56.123456Z",
->     "mutatedBy": "user@example.com"
->   },
-320a389,393
->   "mutationRecord": {
->     "mutateTime": "2024-04-01T12:34:56.123456Z",
->     "mutatedBy": "user@example.com"
->   },
->   "name": "projects/${projectId}/alertPolicies/${alertPolicyID}",
-327,335c400,408
+328,336c319
 < 200 OK
 < Content-Type: application/json; charset=UTF-8
 < Server: ESF
@@ -182,26 +158,13 @@
 < X-Frame-Options: SAMEORIGIN
 < X-Xss-Protection: 0
 ---
-> ---
-> 
-> GRPC /google.monitoring.v3.AlertPolicyService/GetAlertPolicy
-> 
-> {
->   "name": "projects/${projectId}/alertPolicies/${alertPolicyID}"
-> }
-> 
 > OK
-352,353c425
-<       "displayName": "SQL Log Alert Condition Hourly",
-<       "name": "projects/${projectId}/alertPolicies/${alertPolicyID}/conditions/${conditionID}"
----
->       "displayName": "SQL Log Alert Condition Hourly"
-375,376c447
+376,377c359
 < GET https://monitoring.googleapis.com/v3/projects/${projectId}/alertPolicies/${alertPolicyID}?alt=json
 < Content-Type: application/json
 ---
 > GRPC /google.monitoring.v3.AlertPolicyService/GetAlertPolicy
-378,386c449,453
+379,387c361,365
 < 200 OK
 < Content-Type: application/json; charset=UTF-8
 < Server: ESF
@@ -217,12 +180,7 @@
 > }
 > 
 > OK
-403,404c470
-<       "displayName": "SQL Log Alert Condition Hourly",
-<       "name": "projects/${projectId}/alertPolicies/${alertPolicyID}/conditions/${conditionID}"
----
->       "displayName": "SQL Log Alert Condition Hourly"
-426,427c492,496
+428,429c406,410
 < DELETE https://monitoring.googleapis.com/v3/projects/${projectId}/alertPolicies/${alertPolicyID}?alt=json
 < Content-Type: application/json
 ---
@@ -231,7 +189,7 @@
 > {
 >   "name": "projects/${projectId}/alertPolicies/${alertPolicyID}"
 > }
-429,437c498
+431,439c412
 < 200 OK
 < Content-Type: application/json; charset=UTF-8
 < Server: ESF
