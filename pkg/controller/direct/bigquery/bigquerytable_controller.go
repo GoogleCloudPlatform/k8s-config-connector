@@ -174,6 +174,10 @@ func (a *Adapter) Create(ctx context.Context, createOp *directbase.CreateOperati
 		log.V(2).Info("successfully created Table", "name", res.Id)
 		table.Schema = schemaBack
 		log.V(2).Info("Updating BigQuery Table back with schema", "name", res.TableReference.TableId)
+		if (table.EncryptionConfiguration == nil || table.EncryptionConfiguration.KmsKeyName == "") &&
+			res.EncryptionConfiguration != nil && res.EncryptionConfiguration.KmsKeyName != "" {
+			table.EncryptionConfiguration = res.EncryptionConfiguration
+		}
 		res, err = a.gcpService.Update(parent.Project, parent.Dataset, res.TableReference.TableId, table).Do()
 		if err != nil {
 			return fmt.Errorf("error updating Table during CREATE table with both schema and view specified %s: %w", a.id.ID(), err)
@@ -231,6 +235,13 @@ func (a *Adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperati
 		for _, field := range table.Schema.Fields {
 			setEmptyPolicyTagsInSchema(field)
 		}
+	}
+	// BigQuery tables inherit default KMS encryption from their parent dataset if not explicitly specified.
+	// Changing encryption between Default and Cloud KMS via Update/Patch is disallowed by BigQuery API.
+	// Preserve actual EncryptionConfiguration on update when unset in spec.
+	if (table.EncryptionConfiguration == nil || table.EncryptionConfiguration.KmsKeyName == "") &&
+		a.actual != nil && a.actual.EncryptionConfiguration != nil && a.actual.EncryptionConfiguration.KmsKeyName != "" {
+		table.EncryptionConfiguration = a.actual.EncryptionConfiguration
 	}
 	// Make fields unmanaged before performing desired vs actual comparison.
 	if len(a.unmanagedFields) > 0 {
