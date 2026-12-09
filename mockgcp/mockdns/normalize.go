@@ -47,6 +47,28 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	{
 		replacements.ReplacePath(".startTime", mockgcpregistry.PlaceholderTimestamp)
 		replacements.ReplacePath(".changes[].startTime", mockgcpregistry.PlaceholderTimestamp)
+
+		replacements.TransformObject("", func(m map[string]any) {
+			if m["kind"] == "dns#change" {
+				if _, ok := m["id"]; ok {
+					m["id"] = "${changeId}"
+				}
+			}
+		})
+		replacements.TransformObject(".changes[]", func(m map[string]any) {
+			if m["kind"] == "dns#change" {
+				if _, ok := m["id"]; ok {
+					m["id"] = "${changeId}"
+				}
+			}
+		})
+		replacements.TransformString("{url}", func(s string) string {
+			if !isDNSAPI(s) {
+				return s
+			}
+			re := regexp.MustCompile(`/changes/([^/?:]+)`)
+			return re.ReplaceAllString(s, `/changes/$${changeId}`)
+		})
 	}
 }
 
@@ -77,9 +99,8 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 	if changeId != "" {
 		replacements.TransformString("{url}", func(s string) string {
 			re := regexp.MustCompile(`/changes/` + regexp.QuoteMeta(changeId) + `([/?:]|$)`)
-			return re.ReplaceAllString(s, `/changes/${changeId}$1`)
+			return re.ReplaceAllString(s, `/changes/$${changeId}$1`)
 		})
-		replacements.ReplaceStringValue(changeId, "${changeId}")
 	}
 
 	parentToKind := make(map[string]string)
@@ -91,7 +112,6 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 		}
 	})
 
-	var responseChangeId string
 	event.VisitResponseStringValues(func(path string, value string) {
 		if strings.HasSuffix(path, ".id") {
 			parent := strings.TrimSuffix(path, ".id")
@@ -105,14 +125,7 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 				if kind == "dns#responsePolicy" {
 					replacements.ReplaceStringValue(value, "${dnsResponsePolicyId}")
 				}
-				if kind == "dns#change" && value != "000000000000000000000" {
-					responseChangeId = value
-				}
 			}
 		}
 	})
-
-	if responseChangeId != "" {
-		replacements.ReplaceStringValue(responseChangeId, "${changeId}")
-	}
 }

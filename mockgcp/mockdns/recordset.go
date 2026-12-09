@@ -48,6 +48,7 @@ func (s *resourceRecordSetsService) GetResourceRecordSet(ctx context.Context, re
 		}
 		return nil, err
 	}
+	populateResourceRecordSet(obj)
 
 	return obj, nil
 }
@@ -61,11 +62,7 @@ func (s *resourceRecordSetsService) CreateResourceRecordSet(ctx context.Context,
 	fqn := name.String()
 
 	obj := proto.CloneOf(req.ResourceRecordSet)
-	obj.Kind = PtrTo("dns#resourceRecordSet")
-
-	if obj.SignatureRrdatas == nil {
-		obj.SignatureRrdatas = []string{}
-	}
+	populateResourceRecordSet(obj)
 
 	if err := s.storage.Create(ctx, fqn, obj); err != nil {
 		return nil, err
@@ -96,6 +93,7 @@ func (s *resourceRecordSetsService) PatchResourceRecordSet(ctx context.Context, 
 	if len(req.GetResourceRecordSet().GetRrdatas()) > 0 {
 		updated.Rrdatas = req.GetResourceRecordSet().GetRrdatas()
 	}
+	populateResourceRecordSet(updated)
 
 	if err := s.storage.Update(ctx, fqn, updated); err != nil {
 		return nil, err
@@ -147,6 +145,7 @@ func (s *resourceRecordSetsService) ListResourceRecordSets(ctx context.Context, 
 		if req.Type != nil && ValueOf(recordSet.Type) != req.GetType() {
 			return nil
 		}
+		populateResourceRecordSet(recordSet)
 		items = append(items, recordSet)
 		return nil
 	}); err != nil {

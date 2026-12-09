@@ -95,7 +95,7 @@ func goldenObjectRetainsValue(goldenObj *unstructured.Unstructured, diffPath str
 		return false
 	}
 	parts := strings.Split(diffPath, ".")
-	if last := parts[len(parts)-1]; strings.HasSuffix(last, "Ref") {
+	if last := parts[len(parts)-1]; isRefKey(last) {
 		val = simplifyRefValue(last, val)
 	}
 	return ValuesMatch(val, createVal)
@@ -176,7 +176,7 @@ func diffMapsRecursive(cMap, uMap map[string]any, prefix string, out *[]Item) {
 		uVal, uOk := uMap[k]
 
 		if !cOk && uOk {
-			if uSubMap, ok := uVal.(map[string]any); ok && !strings.HasSuffix(k, "Ref") {
+			if uSubMap, ok := uVal.(map[string]any); ok && !isRefKey(k) {
 				diffMapsRecursive(nil, uSubMap, path, out)
 			} else {
 				*out = append(*out, Item{Path: path, CreateVal: nil, UpdateVal: simplifyRefValue(k, uVal)})
@@ -184,7 +184,7 @@ func diffMapsRecursive(cMap, uMap map[string]any, prefix string, out *[]Item) {
 			continue
 		}
 		if cOk && !uOk {
-			if cSubMap, ok := cVal.(map[string]any); ok && !strings.HasSuffix(k, "Ref") {
+			if cSubMap, ok := cVal.(map[string]any); ok && !isRefKey(k) {
 				diffMapsRecursive(cSubMap, nil, path, out)
 			} else {
 				*out = append(*out, Item{Path: path, CreateVal: simplifyRefValue(k, cVal), UpdateVal: nil})
@@ -192,7 +192,7 @@ func diffMapsRecursive(cMap, uMap map[string]any, prefix string, out *[]Item) {
 			continue
 		}
 
-		if strings.HasSuffix(k, "Ref") {
+		if isRefKey(k) {
 			cRef := simplifyRefValue(k, cVal)
 			uRef := simplifyRefValue(k, uVal)
 			if !ValuesMatch(cRef, uRef) {
@@ -214,9 +214,21 @@ func diffMapsRecursive(cMap, uMap map[string]any, prefix string, out *[]Item) {
 	}
 }
 
+func isRefKey(key string) bool {
+	return strings.HasSuffix(key, "Ref") || strings.HasSuffix(key, "ref") ||
+		strings.HasSuffix(key, "Refs") || strings.HasSuffix(key, "refs")
+}
+
 func simplifyRefValue(key string, val any) any {
-	if !strings.HasSuffix(key, "Ref") && !strings.HasSuffix(key, "ref") {
+	if !isRefKey(key) {
 		return val
+	}
+	if slice, ok := val.([]any); ok {
+		simplified := make([]any, len(slice))
+		for i, item := range slice {
+			simplified[i] = simplifyRefValue(key, item)
+		}
+		return simplified
 	}
 	m, ok := val.(map[string]any)
 	if !ok {
@@ -511,6 +523,15 @@ func findValueForDiffPath(obj map[string]any, diffPath string) (any, bool) {
 					return val, true
 				}
 			}
+			if slice, ok := v.([]any); ok {
+				for _, elem := range slice {
+					if subMap, ok := elem.(map[string]any); ok {
+						if val, found := lookupNormalizedSegments(subMap, segs); found {
+							return val, true
+						}
+					}
+				}
+			}
 		}
 	}
 
@@ -535,12 +556,19 @@ func lookupNormalizedSegments(curr any, segments []string) (any, bool) {
 
 	for _, k := range keys {
 		if normalizeKey(k) == target {
+			if len(segments) == 1 {
+				if subM, ok := m[k].(map[string]any); ok {
+					if items, hasItems := subM["items"]; hasItems {
+						return items, true
+					}
+				}
+			}
 			if val, found := lookupNormalizedSegments(m[k], segments[1:]); found {
 				return val, true
 			}
 		}
 	}
-	if strings.HasSuffix(segments[0], "Ref") {
+	if isRefKey(segments[0]) {
 		for _, k := range keys {
 			if refKeysMatch(target, normalizeKey(k)) {
 				if val, found := lookupNormalizedSegments(m[k], segments[1:]); found {
@@ -633,7 +661,7 @@ func valuesCompatible(foundVal, expectedVal, createVal any, diffPath string) boo
 	if isNumericValue(expectedVal) && isEnumLikeString(foundVal) {
 		return true
 	}
-	if strings.HasSuffix(diffPath, "Ref") {
+	if isRefKey(diffPath) {
 		return true
 	}
 	fStr, fIsStr := foundVal.(string)
@@ -709,6 +737,9 @@ func jsonContainsExpected(actual, expected any) bool {
 	}
 	if aMap, aOk := actual.(map[string]any); aOk {
 		if eSlice, eIsSlice := expected.([]any); eIsSlice {
+			if items, hasItems := aMap["items"].([]any); hasItems {
+				return jsonContainsExpected(items, eSlice)
+			}
 			return mapContainsKeyedSlice(aMap, eSlice)
 		}
 		eMap, eOk := expected.(map[string]any)
@@ -990,7 +1021,10 @@ func updateMaskCoversPath(mask []string, diffPath string) bool {
 }
 
 func normalizeKey(k string) string {
+	k = strings.TrimSuffix(k, "Refs")
+	k = strings.TrimSuffix(k, "refs")
 	k = strings.TrimSuffix(k, "Ref")
+	k = strings.TrimSuffix(k, "ref")
 	k = strings.ReplaceAll(k, "_", "")
 	k = strings.ReplaceAll(k, "-", "")
 	return strings.ToLower(k)

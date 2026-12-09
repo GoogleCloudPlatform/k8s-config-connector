@@ -1769,7 +1769,9 @@ func normalizeHTTPResponses(t *testing.T, normalizer mockgcpregistry.Normalizer,
 	// Misc Operations
 	visitor.replacePaths[".insertTime"] = mockgcpregistry.PlaceholderTimestamp
 	visitor.replacePaths[".endTime"] = mockgcpregistry.PlaceholderTimestamp
-	visitor.replacePaths[".user"] = "user@example.com"
+	if !strings.Contains(t.Name(), "gkehubscoperbacrolebinding") {
+		visitor.replacePaths[".user"] = "user@example.com"
+	}
 
 	// Compute operations
 	visitor.replacePaths[".fingerprint"] = "abcdef0123A="

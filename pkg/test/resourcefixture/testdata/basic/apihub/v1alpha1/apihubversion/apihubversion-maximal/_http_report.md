@@ -10,7 +10,7 @@
 
 | Field | Change (`create` -> `update`) | Sent in Update? | Final GCP State |
 | :--- | :--- | :--- | :--- |
-| `spec.deploymentRefs` | **from:** `[{"name": "depl1-${uniqueId}"}]`<br>**to:** `[{"name": "depl1-${uniqueId}"}, {"name": "depl2-${uniqueId}"}]` | Yes (#10 `PATCH`) | Yes |
+| `spec.deploymentRefs` | **from:** `["depl1-${uniqueId}"]`<br>**to:** `["depl1-${uniqueId}", "depl2-${uniqueId}"]` | Yes (#10 `PATCH`) | Yes |
 | `spec.description` | **from:** `"A comprehensive APIHubVersion for E2E testing"`<br>**to:** `"A comprehensive APIHubVersion for E2E testing - Updated"` | Yes (#10 `PATCH`) | Yes |
 | `spec.displayName` | **from:** `"Maximal APIHubVersion"`<br>**to:** `"Maximal APIHubVersion Updated"` | Yes (#10 `PATCH`) | Yes |
 | `spec.documentation.externalURI` | **from:** `"https://example.com/docs/v1"`<br>**to:** `"https://example.com/docs/v2"` | Yes (#10 `PATCH`) | Yes |

@@ -387,6 +387,11 @@ func matchesPrimaryResourceDirectly(e *logparser.Entry, primary *fixture.KRMReso
 	if primary.ExternalRef != "" {
 		primaryTokens = append(primaryTokens, strings.TrimPrefix(primary.ExternalRef, "/"))
 	}
+	if primary.Obj != nil {
+		if sn, ok, _ := unstructured.NestedString(primary.Obj.Object, "spec", "name"); ok && len(sn) >= 3 {
+			primaryTokens = append(primaryTokens, sn, strings.TrimSuffix(sn, "."))
+		}
+	}
 
 	paths := []string{uPath}
 	if unescapedPath, err := url.PathUnescape(uPath); err == nil && unescapedPath != uPath {
@@ -566,6 +571,12 @@ func matchesDepCollection(uPath string, dep *fixture.KRMResource, primary *fixtu
 }
 
 func urlTargetsKindCollection(uPath string, kind string, group string) bool {
+	if kind == "DNSRecordSet" {
+		lastCol := extractLastCollectionSegment(uPath)
+		if strings.EqualFold(lastCol, "changes") || strings.EqualFold(lastCol, "rrsets") {
+			return true
+		}
+	}
 	col := kindToCollectionName(kind, group)
 	if col == "" {
 		return false

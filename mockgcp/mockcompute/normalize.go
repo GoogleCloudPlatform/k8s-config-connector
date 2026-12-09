@@ -338,6 +338,25 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 		}
 	}
 
+	if event.Method() == "POST" && strings.Contains(event.URL(), "/addresses") {
+		name := ""
+		hasExplicitAddress := false
+		event.VisitRequestStringValues(func(path string, value string) {
+			if path == ".name" {
+				name = value
+			}
+			if path == ".address" && value != "" {
+				hasExplicitAddress = true
+			}
+		})
+		if name != "" && !hasExplicitAddress {
+			if s.dynamicAddresses == nil {
+				s.dynamicAddresses = make(map[string]bool)
+			}
+			s.dynamicAddresses[name] = true
+		}
+	}
+
 	if kind == "compute#routeList" {
 		// Sort the items list, because otherwise the order is by name, and the name includes an unpredictable hash.
 		replacements.SortSliceBy(".items", "destRange")
@@ -357,6 +376,49 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 			}
 		}
 	})
+
+	// Normalize dynamically allocated compute#address IPs (e.g. VPC_PEERING / prefixLength or POST without address).
+	if kind == "compute#address" || kind == "compute#addressList" {
+		type addressInfo struct {
+			name      string
+			address   string
+			isDynamic bool
+		}
+		var addrs []addressInfo
+		current := &addressInfo{}
+		event.VisitResponseStringValues(func(path string, value string) {
+			if path == ".name" || strings.HasSuffix(path, ".name") {
+				current.name = value
+			}
+			if path == ".address" || strings.HasSuffix(path, ".address") {
+				current.address = value
+			}
+			if (path == ".purpose" || strings.HasSuffix(path, ".purpose")) && value == "VPC_PEERING" {
+				current.isDynamic = true
+			}
+			if (path == ".prefixLength" || strings.HasSuffix(path, ".prefixLength")) && value != "" {
+				current.isDynamic = true
+			}
+			if strings.HasSuffix(path, ".kind") && value == "compute#address" {
+				if current.address != "" {
+					addrs = append(addrs, *current)
+					current = &addressInfo{}
+				}
+			}
+		})
+		if current.address != "" {
+			addrs = append(addrs, *current)
+		}
+		for _, a := range addrs {
+			isDynamic := a.isDynamic
+			if a.name != "" && s.dynamicAddresses != nil && s.dynamicAddresses[a.name] {
+				isDynamic = true
+			}
+			if isDynamic && a.address != "" && a.address != "8.8.8.8" {
+				replacements.ReplaceStringValue(a.address, "8.8.8.8")
+			}
+		}
+	}
 
 }
 

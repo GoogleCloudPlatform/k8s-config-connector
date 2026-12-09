@@ -397,6 +397,17 @@ func compareGroupedLogs(t *testing.T, realGrouped, mockGrouped pathMethodEvents)
 				mockEvs = dedup(mockEvs)
 			}
 
+			// Filter out intermediate DNS change polling responses (status: "pending") to align polling steps deterministically
+			if method == "GET" && strings.Contains(path, "/changes/") {
+				var filteredReal []httpEvent
+				for _, ev := range realEvs {
+					if !strings.Contains(ev.ResponseBody, `"status": "pending"`) {
+						filteredReal = append(filteredReal, ev)
+					}
+				}
+				realEvs = filteredReal
+			}
+
 			// Filter out failed transient error responses on DELETE when a successful 2xx response is present
 			if method == "DELETE" {
 				has2xxReal := false
@@ -886,6 +897,13 @@ func normalizeRepresentation(obj interface{}) interface{} {
 			delete(v, "parent")
 			delete(v, "configuredCapabilities")
 			delete(v, "isManagementProject")
+		}
+
+		// DNS Change and RecordSet empty slices omitted by proto3 JSON serialization
+		for _, field := range []string{"signatureRrdatas", "rrdatas", "deletions", "additions", "internalLoadBalancers", "externalEndpoints"} {
+			if slice, ok := v[field].([]interface{}); ok && len(slice) == 0 {
+				delete(v, field)
+			}
 		}
 
 		// Cloud KMS ImportJob specific fields (HSM attestation and wrapping public key are dynamically generated per job)
