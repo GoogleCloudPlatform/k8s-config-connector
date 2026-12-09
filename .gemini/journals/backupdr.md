@@ -1,3 +1,15 @@
+### [2026-12-09] Greenfield Step 3: Implement MockGCP and Alignment for BackupDRRestoreTemplate
+- **Context**: Greenfield Step 3 MockGCP implementation and alignment for `BackupDRRestoreTemplate` (Issue #17489).
+- **Details**:
+  1. Implemented CRUD handlers (`GetRestoreTemplate`, `CreateRestoreTemplate`, `UpdateRestoreTemplate`, `DeleteRestoreTemplate`, and `ListRestoreTemplates`) in `mockgcp/mockbackupdr/restoretemplate.go`.
+  2. Implemented normalization of `backupSelectionConfig.dataSource` to resolve project IDs to project numbers (matching real GCP behavior observed in recorded golden logs).
+  3. Handled `updateMask` paths for mutable fields (`description`, `labels`, `restoreProperties`, hook configs, etc.) and weak etag computation.
+  4. Added `BackupDRRestoreTemplate` to supported MockGCP kinds in `config/tests/samples/create/harness.go`.
+  5. Generated aligned `_http_mock.log` files for both `backupdrrestoretemplate-minimal` and `backupdrrestoretemplate-maximal` fixtures.
+  6. Verified `TestGoldenLogAlignment` passed with 0 errors across all fixtures, and `hack/compare-mock` completed with 0 diff.
+  7. Ran fixture presubmit `./dev/ci/presubmits/tests-e2e-fixtures-suite backupdr` (16/16 passed).
+- **Impact**: Provides full MockGCP support and verified golden log alignment for `BackupDRRestoreTemplate`.
+
 ### [2026-12-09] Greenfield Step 3: Implement MockGCP and Alignment for BackupDRDataSource
 - **Context**: Greenfield Step 3 MockGCP implementation and alignment for `BackupDRDataSource` (Issue #17428).
 - **Details**:
