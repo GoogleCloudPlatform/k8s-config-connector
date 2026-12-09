@@ -1,0 +1,49 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# tf-field-triage: a workflow/tf-field issue labelled overseer/triage is checked
+# before its grouped kcc-tf-field graph starts:
+#   - DefaultController must be Terraform (STOP otherwise),
+#   - requested field(s) must be valid, declarative, non-breaking, and missing,
+#   - resource must not be deprecated or shut down,
+#   - critical data/infrastructure resources are flagged overseer/needs-human
+#     (and never given overseer/auto-merge),
+#   - alpha-only non-critical resources get overseer/auto-merge alongside
+#     overseer/graph; non-alpha resources get overseer/graph only so a human
+#     reviews and merges the PR.
+#
+# Once the triage is posted, overseer/triage and the trigger label (overseer)
+# come off, and overseer/triaged goes on. Adding overseer/triage again (after
+# removing overseer/stop if stopped) triages again.
+#
+# Order 4: beside brownfield-triage (4) and before factory's workflow-missing
+# (5) and generic issue-triage (6), so workflow/tf-field issues are always
+# triaged here first.
+name: tf-field-triage
+description: Check whether a Terraform-default field addition request is valid, active, and critical-infra flagged before starting kcc-tf-field
+on: issue
+order: 4
+when:
+  labels:
+    all: [overseer/triage, workflow/tf-field]
+run:
+  recipe: tf-field-triage
+  apply: [comment, label]
+  on-success:
+    unlabel: [overseer/triage, "{{trigger}}"]
+    label: [overseer/triaged]
+policy:
+  cooldown:
+    success: 1h
+    failure: 1h

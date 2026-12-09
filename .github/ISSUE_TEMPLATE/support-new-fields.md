@@ -10,7 +10,12 @@ type: Feature
 ---
 
 <!--
-Use this template to request missing fields on an EXISTING KCC resource.
+Use this template to request missing fields on an EXISTING Direct-controller KCC resource.
+For resources whose default controller is Terraform (`DefaultController: k8s.ReconcilerTypeTerraform`
+in `pkg/controller/resourceconfig/static_config.go`), prefer the **New Field in Terraform Controller Workflow**
+template (`tf-field-workflow.yaml`) so the issue runs through triage, grouped implementation,
+real-GCP audit verification, and backward-compatibility testing.
+
 Overseer picks up issues labeled `overseer` and implements the field by following
 the skill referenced at the bottom of this issue.
 
