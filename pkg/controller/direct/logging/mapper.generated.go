@@ -68,6 +68,8 @@ func LoggingCMEKSettingObservedState_ToProto(mapCtx *direct.MapContext, in *krml
 	out.ServiceAccountId = direct.ValueOf(in.ServiceAccountID)
 	return out
 }
+
+/* found existing non-generated mapping function "LoggingCMEKSettingSpec_FromProto", skipping
 func LoggingCMEKSettingSpec_FromProto(mapCtx *direct.MapContext, in *pb.CmekSettings) *krmloggingv1alpha1.LoggingCMEKSettingSpec {
 	if in == nil {
 		return nil
@@ -77,15 +79,21 @@ func LoggingCMEKSettingSpec_FromProto(mapCtx *direct.MapContext, in *pb.CmekSett
 	// MISSING: KMSKeyName
 	return out
 }
-func LoggingCMEKSettingSpec_ToProto(mapCtx *direct.MapContext, in *krmloggingv1alpha1.LoggingCMEKSettingSpec) *pb.CmekSettings {
-	if in == nil {
-		return nil
+*/
+
+/*
+found existing non-generated mapping function "LoggingCMEKSettingSpec_ToProto", skipping
+
+	func LoggingCMEKSettingSpec_ToProto(mapCtx *direct.MapContext, in *krmloggingv1alpha1.LoggingCMEKSettingSpec) *pb.CmekSettings {
+		if in == nil {
+			return nil
+		}
+		out := &pb.CmekSettings{}
+		// MISSING: Name
+		// MISSING: KMSKeyName
+		return out
 	}
-	out := &pb.CmekSettings{}
-	// MISSING: Name
-	// MISSING: KMSKeyName
-	return out
-}
+*/
 func LoggingLinkObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Link) *krm.LoggingLinkObservedState {
 	if in == nil {
 		return nil

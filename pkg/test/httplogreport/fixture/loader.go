@@ -294,6 +294,7 @@ func (d *Data) IsNonDeletable() bool {
 		"Service", "ServiceIdentity",
 		"KMSAutokeyConfig", "KMSKeyRing", "KMSCryptoKey", "KMSCryptoKeyVersion", "KMSKeyRingImportJob",
 		"FirebaseProject", "FirebaseWebApp", "FirebaseAndroidApp",
+		"LoggingCMEKSetting",
 		"LoggingLogBucket",
 		"MigrationCenterSetting",
 		"PrivateCACertificate",
