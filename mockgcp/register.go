@@ -131,4 +131,5 @@ import (
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockwebsecurityscanner"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockworkflowexecution"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockworkloadmanager"
+	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockworkstations"
 )
