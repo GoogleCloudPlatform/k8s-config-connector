@@ -17,6 +17,7 @@ package configconnectorcontext
 import (
 	"context"
 	"fmt"
+	"sort"
 	"strings"
 	"time"
 
@@ -41,6 +42,7 @@ import (
 	"k8s.io/apimachinery/pkg/util/wait"
 	"k8s.io/client-go/dynamic"
 	"k8s.io/client-go/tools/record"
+	"k8s.io/utils/ptr"
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/builder"
 	"sigs.k8s.io/controller-runtime/pkg/client"
@@ -80,6 +82,8 @@ type Reconciler struct {
 	customizationWatcher      *controllers.CustomizationWatcher
 	jitterGen                 jitter.Generator
 	managerNamespaceIsolation string
+	rolloutCoordinator        *RolloutCoordinator
+	rolloutRequeueInterval    time.Duration
 }
 
 func Add(mgr ctrl.Manager, opt *ReconcilerOptions) error {
@@ -87,13 +91,20 @@ func Add(mgr ctrl.Manager, opt *ReconcilerOptions) error {
 	if err != nil {
 		return err
 	}
+	return addReconciler(mgr, r, false)
+}
 
+func addReconciler(mgr ctrl.Manager, r *Reconciler, skipNameValidation bool) error {
 	// Create a new ConfigConnectorContext controller.
 	obj := &corev1beta1.ConfigConnectorContext{}
-	_, err = builder.
+	ctrlOpts := controller.Options{MaxConcurrentReconciles: 20}
+	if skipNameValidation {
+		ctrlOpts.SkipNameValidation = ptr.To(true)
+	}
+	_, err := builder.
 		ControllerManagedBy(mgr).
 		Named(controllerName).
-		WithOptions(controller.Options{MaxConcurrentReconciles: 20}).
+		WithOptions(ctrlOpts).
 		WatchesRawSource(source.TypedChannel(r.customizationWatcher.Events(), &handler.EnqueueRequestForObject{})).
 		Watches(
 			&corev1beta1.ConfigConnector{},
@@ -162,6 +173,12 @@ func (r *Reconciler) enqueueAllConfigConnectorContexts(ctx context.Context, obj 
 		r.log.Error(err, "failed to list ConfigConnectorContexts to trigger rolling update after retries")
 		return nil
 	}
+	sort.Slice(cccList.Items, func(i, j int) bool {
+		if cccList.Items[i].Namespace != cccList.Items[j].Namespace {
+			return cccList.Items[i].Namespace < cccList.Items[j].Namespace
+		}
+		return cccList.Items[i].Name < cccList.Items[j].Name
+	})
 	requests := make([]reconcile.Request, 0, len(cccList.Items))
 	for _, ccc := range cccList.Items {
 		requests = append(requests, reconcile.Request{
@@ -191,6 +208,8 @@ func newReconciler(mgr ctrl.Manager, opt *ReconcilerOptions) (*Reconciler, error
 		log:                       ctrl.Log.WithName(controllerName),
 		jitterGen:                 &jitter.SimpleJitterGenerator{},
 		managerNamespaceIsolation: opt.ManagerNamespaceIsolation,
+		rolloutCoordinator:        NewRolloutCoordinator(),
+		rolloutRequeueInterval:    defaultRolloutRequeueInterval,
 	}
 
 	r.customizationWatcher = controllers.NewWithDynamicClient(
@@ -203,39 +222,79 @@ func newReconciler(mgr ctrl.Manager, opt *ReconcilerOptions) (*Reconciler, error
 	options := []declarative.ReconcilerOption{
 		declarative.WithPreserveNamespace(),
 		declarative.WithManifestController(manifestLoader),
-		declarative.WithObjectTransform(r.checkResourceSettingsMode()),
-		declarative.WithObjectTransform(r.transformNamespacedComponents()),
-	}
-
-	if opt.ManagerNamespaceIsolation == k8s.ManagerNamespaceIsolationDedicated {
-		options = append(options, declarative.WithObjectTransform(r.transformPerNamespaceComponents()))
-	}
-
-	options = append(options,
-		declarative.WithObjectTransform(r.addLabels()),
-		declarative.WithObjectTransform(r.handleCCContextLifecycle()),
-		declarative.WithObjectTransform(r.applyNamespacedCustomizations()),
+		declarative.WithObjectTransform(r.objectTransforms(opt.ImageTransform)...),
 		declarative.WithStatus(&declarative.StatusBuilder{
 			PreflightImpl: preflight,
-		}))
-
-	if opt.ImageTransform != nil {
-		options = append(options, declarative.WithObjectTransform(opt.ImageTransform.RemapImages))
+		}),
 	}
 
 	err := r.reconciler.Init(mgr, &corev1beta1.ConfigConnectorContext{}, options...)
 	return r, err
 }
 
+func (r *Reconciler) objectTransforms(imageTransform *controllers.ImageTransform) []declarative.ObjectTransform {
+	transforms := []declarative.ObjectTransform{
+		r.checkResourceSettingsMode(),
+		r.transformNamespacedComponents(),
+	}
+	if r.managerNamespaceIsolation == k8s.ManagerNamespaceIsolationDedicated {
+		transforms = append(transforms, r.transformPerNamespaceComponents())
+	}
+	transforms = append(transforms,
+		r.addLabels(),
+		r.handleCCContextLifecycle(),
+		r.gateGlobalConfigRollout(),
+		r.applyNamespacedCustomizations(),
+	)
+	if imageTransform != nil {
+		transforms = append(transforms, imageTransform.RemapImages)
+	}
+	return transforms
+}
+
 func (r *Reconciler) Reconcile(ctx context.Context, req reconcile.Request) (reconcile.Result, error) {
 	r.log.Info("reconciling ConfigConnectorContext", "name", req.Name, "namespace", req.Namespace)
-	_, err := r.getConfigConnectorContext(ctx, req.NamespacedName)
+	ccc, err := r.getConfigConnectorContext(ctx, req.NamespacedName)
 	if err != nil {
 		if apierrors.IsNotFound(err) {
+			if r.rolloutCoordinator != nil {
+				r.rolloutCoordinator.ClearDeferredEvent(req.NamespacedName)
+			}
 			r.log.Info("ConfigConnectorContext not found in API server; skipping the reconciliation", "name", req.NamespacedName)
 			return reconcile.Result{}, nil
 		}
 	}
+
+	lease := &reconcileRolloutLease{}
+	defer func() {
+		if lease.claimed && r.rolloutCoordinator != nil {
+			r.rolloutCoordinator.Release(lease.stsKey, lease.claimID)
+		}
+	}()
+
+	if err == nil && ccc != nil {
+		if gateErr := r.evaluateGlobalConfigRollout(ctx, ccc, lease); gateErr != nil {
+			if statusErr := r.handleReconcileFailed(ctx, req.NamespacedName, gateErr); statusErr != nil {
+				return reconcile.Result{}, fmt.Errorf("error handling reconciled failed: %w, original reconciliation error: %w", statusErr, gateErr)
+			}
+			return reconcile.Result{}, gateErr
+		}
+	}
+	if lease.deferred {
+		requeueAfter := r.nextRolloutRequeueInterval()
+		// Fast-path: when this ConfigConnectorContext is already healthy at its current
+		// generation, skip redundant manifest applies while waiting for a rollout slot.
+		if ccc != nil && ccc.Status.Healthy && ccc.Status.ObservedGeneration == ccc.Generation {
+			if r.customizationWatcher != nil {
+				if watchErr := r.customizationWatcher.EnsureWatchStarted(ctx, req.NamespacedName); watchErr != nil {
+					r.log.Error(watchErr, "ensure watch start for customization CRDs failed")
+				}
+			}
+			return reconcile.Result{RequeueAfter: requeueAfter}, nil
+		}
+	}
+
+	ctx = withRolloutLease(ctx, lease)
 	_, reconciliationErr := r.reconciler.Reconcile(ctx, req)
 	if reconciliationErr != nil {
 		if err := r.handleReconcileFailed(ctx, req.NamespacedName, reconciliationErr); err != nil {
@@ -245,14 +304,271 @@ func (r *Reconciler) Reconcile(ctx context.Context, req reconcile.Request) (reco
 	}
 	// Setup watch for customization CRDs if not already done so in the previous reconciliations.
 	// When there is a change detected on a customization CR, raises an event on ConfigConnectorContext CR.
-	if err := r.customizationWatcher.EnsureWatchStarted(ctx, req.NamespacedName); err != nil {
-		r.log.Error(err, "ensure watch start for customization CRDs failed")
-		// Don't fail entire reconciliation if we cannot start watch for customization CRDs.
-		// return reconcile.Result{}, err
+	if r.customizationWatcher != nil {
+		if err := r.customizationWatcher.EnsureWatchStarted(ctx, req.NamespacedName); err != nil {
+			r.log.Error(err, "ensure watch start for customization CRDs failed")
+			// Don't fail entire reconciliation if we cannot start watch for customization CRDs.
+			// return reconcile.Result{}, err
+		}
+	}
+	if lease.deferred {
+		requeueAfter := r.nextRolloutRequeueInterval()
+		r.log.Info("reconciled non-StatefulSet components while deferring global config rollout", "ConfigConnectorContext", req.NamespacedName, "requeueAfter", requeueAfter)
+		return reconcile.Result{RequeueAfter: requeueAfter}, r.handleDeferredReconcileSucceeded(ctx, req.NamespacedName)
 	}
 	jitteredPeriod := r.jitterGen.WatchJitteredTimeout()
 	r.log.Info("successfully finished reconcile", "ConfigConnectorContext", req.NamespacedName, "time to next reconciliation", jitteredPeriod)
 	return reconcile.Result{RequeueAfter: jitteredPeriod}, r.handleReconcileSucceeded(ctx, req.NamespacedName)
+}
+
+func (r *Reconciler) evaluateGlobalConfigRollout(ctx context.Context, ccc *corev1beta1.ConfigConnectorContext, lease *reconcileRolloutLease) error {
+	if r.rolloutCoordinator == nil {
+		return nil
+	}
+	cccKey := client.ObjectKeyFromObject(ccc)
+	if !ccc.GetDeletionTimestamp().IsZero() {
+		r.rolloutCoordinator.ClearDeferredEvent(cccKey)
+		return nil
+	}
+	if ccc.Name != corev1beta1.ConfigConnectorContextAllowedName {
+		return nil
+	}
+	if r.managerNamespaceIsolation == k8s.ManagerNamespaceIsolationShared && ccc.Spec.ManagerNamespace != "" {
+		return nil
+	}
+
+	cc, err := controllers.GetConfigConnector(ctx, r.client, controllers.ValidConfigConnectorNamespacedName)
+	if err != nil {
+		if apierrors.IsNotFound(err) {
+			r.rolloutCoordinator.ClearDeferredEvent(cccKey)
+			return nil
+		}
+		return fmt.Errorf("error getting the ConfigConnector object %v: %w", controllers.ValidConfigConnectorNamespacedName, err)
+	}
+	if !cc.GetDeletionTimestamp().IsZero() || cc.GetMode() == k8s.ClusterMode {
+		r.rolloutCoordinator.ClearDeferredEvent(cccKey)
+		return nil
+	}
+	if err := preflight.ValidateResourceSettingsMode(cc, ccc); err != nil {
+		// Let normal reconciliation surface the mode conflict error immediately.
+		return nil
+	}
+
+	existingSts, listSeq, err := r.rolloutCoordinator.findActiveStatefulSetWithSeq(ctx, r.client, r.managerNamespaceIsolation, ccc)
+	if err != nil {
+		return err
+	}
+	if existingSts == nil {
+		// Brand-new (or stale multi-StatefulSet) namespace: do not gate creation/cleanup.
+		return nil
+	}
+
+	targetCCHash := controllers.ComputeCCConfigHash(cc)
+	existingCCHash := existingSts.Spec.Template.Annotations[k8s.CCConfigHashAnnotation]
+	if existingCCHash == targetCCHash {
+		r.rolloutCoordinator.ClearDeferredEvent(cccKey)
+		return nil
+	}
+
+	// Never trust a cached StatefulSet snapshot for budget-bypass fast paths
+	// (scaled-to-zero or already-unavailable). Re-fetch live from the API server
+	// before consulting TryAcquireSlot so recently-ready or scaled-up StatefulSets
+	// cannot bypass maxUnavailable.
+	if desiredStatefulSetReplicas(existingSts) <= 0 || !isStatefulSetRolloutComplete(existingSts) {
+		stsKey := client.ObjectKeyFromObject(existingSts)
+		liveSts := &appsv1.StatefulSet{}
+		if err := r.client.Get(ctx, stsKey, liveSts); err != nil {
+			if apierrors.IsNotFound(err) {
+				r.rolloutCoordinator.invalidateListCacheIfSeq(listSeq)
+				r.rolloutCoordinator.ClearDeferredEvent(cccKey)
+				return nil
+			}
+			return fmt.Errorf("error getting existing StatefulSet %v: %w", stsKey, err)
+		}
+		if !liveSts.DeletionTimestamp.IsZero() {
+			r.rolloutCoordinator.invalidateListCacheIfSeq(listSeq)
+			r.rolloutCoordinator.ClearDeferredEvent(cccKey)
+			return nil
+		}
+		cachedScaledToZero := desiredStatefulSetReplicas(existingSts) <= 0
+		liveScaledToZero := desiredStatefulSetReplicas(liveSts) <= 0
+		if cachedScaledToZero != liveScaledToZero || (!liveScaledToZero && isStatefulSetRolloutComplete(liveSts)) {
+			r.rolloutCoordinator.invalidateListCacheIfSeq(listSeq)
+		}
+		existingSts = liveSts
+		existingCCHash = existingSts.Spec.Template.Annotations[k8s.CCConfigHashAnnotation]
+		if existingCCHash == targetCCHash {
+			r.rolloutCoordinator.ClearDeferredEvent(cccKey)
+			return nil
+		}
+	}
+
+	return r.acquireOrDeferRolloutSlot(ctx, ccc, cc, existingSts, targetCCHash, lease)
+}
+
+func (r *Reconciler) acquireOrDeferRolloutSlot(
+	ctx context.Context,
+	ccc *corev1beta1.ConfigConnectorContext,
+	cc *corev1beta1.ConfigConnector,
+	existingSts *appsv1.StatefulSet,
+	targetCCHash string,
+	lease *reconcileRolloutLease,
+) error {
+	decision, err := r.rolloutCoordinator.TryAcquireSlot(ctx, r.client, cc, existingSts, targetCCHash, r.managerNamespaceIsolation)
+	if err != nil {
+		return err
+	}
+	stsKey := client.ObjectKeyFromObject(existingSts)
+	cccKey := client.ObjectKeyFromObject(ccc)
+	if decision.Allowed {
+		lease.allowed = true
+		lease.claimed = decision.Claimed
+		lease.claimID = decision.ClaimID
+		lease.stsKey = stsKey
+		lease.targetHash = targetCCHash
+		r.rolloutCoordinator.ClearDeferredEvent(cccKey)
+		logArgs := []any{
+			"namespace", ccc.Namespace,
+			"statefulSet", stsKey,
+			"reason", decision.Reason,
+		}
+		if decision.MaxUnavailable > 0 {
+			logArgs = append(logArgs, "inProgress", decision.InProgress, "maxUnavailable", decision.MaxUnavailable)
+		}
+		r.log.Info("starting gradual global config rollout for ConfigConnectorContext", logArgs...)
+		return nil
+	}
+
+	lease.deferred = true
+	lease.stsKey = stsKey
+	logArgs := []any{
+		"namespace", ccc.Namespace,
+		"statefulSet", stsKey,
+		"reason", decision.Reason,
+	}
+	if decision.MaxUnavailable > 0 {
+		logArgs = append(logArgs, "inProgress", decision.InProgress, "maxUnavailable", decision.MaxUnavailable)
+	}
+	r.log.Info("deferring global config rollout for ConfigConnectorContext", logArgs...)
+	if r.recorder != nil && r.rolloutCoordinator.ShouldEmitDeferredEvent(cccKey, targetCCHash) {
+		if decision.Reason == rolloutReasonAlreadyInFlight {
+			r.recorder.Event(ccc, corev1.EventTypeNormal, k8s.RolloutDeferred,
+				"Deferring global ConfigConnector config rollout (rollout already in flight for controller-manager StatefulSet)")
+		} else {
+			r.recorder.Eventf(ccc, corev1.EventTypeNormal, k8s.RolloutDeferred,
+				"Deferring global ConfigConnector config rollout (%d/%d controller-manager StatefulSets currently rolling out)",
+				decision.InProgress, decision.MaxUnavailable)
+		}
+	}
+	return nil
+}
+
+func (r *Reconciler) nextRolloutRequeueInterval() time.Duration {
+	base := r.rolloutRequeueInterval
+	if base <= 0 {
+		base = defaultRolloutRequeueInterval
+	}
+	return wait.Jitter(base, 1.0)
+}
+
+func (r *Reconciler) gateGlobalConfigRollout() declarative.ObjectTransform {
+	return func(ctx context.Context, o declarative.DeclarativeObject, m *manifest.Objects) error {
+		lease := getRolloutLease(ctx)
+		if lease == nil {
+			return nil
+		}
+		if lease.deferred {
+			removeControllerManagerStatefulSets(m)
+			return nil
+		}
+		if r.rolloutCoordinator == nil {
+			return nil
+		}
+		ccc, ok := o.(*corev1beta1.ConfigConnectorContext)
+		if !ok || !ccc.GetDeletionTimestamp().IsZero() || ccc.Name != corev1beta1.ConfigConnectorContextAllowedName {
+			return nil
+		}
+
+		var stsObj *manifest.Object
+		for _, item := range m.Items {
+			if controllers.IsControllerManagerStatefulSet(item) {
+				stsObj = item
+				break
+			}
+		}
+		if stsObj == nil {
+			return nil
+		}
+
+		annotations, _, err := unstructured.NestedStringMap(stsObj.UnstructuredObject().Object, "spec", "template", "metadata", "annotations")
+		if err != nil {
+			return fmt.Errorf("failed to read pod template annotations on %s: %w", stsObj.GetName(), err)
+		}
+		desiredCCHash := annotations[k8s.CCConfigHashAnnotation]
+		stsKey := types.NamespacedName{
+			Namespace: stsObj.GetNamespace(),
+			Name:      stsObj.GetName(),
+		}
+
+		if lease.allowed && lease.stsKey == stsKey && lease.targetHash == desiredCCHash {
+			return nil
+		}
+
+		// Authoritative TOCTOU guard: re-check against the live StatefulSet right before
+		// apply in case ConfigConnector changed while this reconcile was already in flight.
+		existingSts := &appsv1.StatefulSet{}
+		if err := r.client.Get(ctx, stsKey, existingSts); err != nil {
+			if apierrors.IsNotFound(err) {
+				return nil
+			}
+			return fmt.Errorf("error getting existing StatefulSet %v: %w", stsKey, err)
+		}
+		if !existingSts.DeletionTimestamp.IsZero() {
+			return nil
+		}
+		existingCCHash := existingSts.Spec.Template.Annotations[k8s.CCConfigHashAnnotation]
+		if existingCCHash == desiredCCHash {
+			r.rolloutCoordinator.ClearDeferredEvent(client.ObjectKeyFromObject(ccc))
+			return nil
+		}
+
+		cc, err := controllers.GetConfigConnector(ctx, r.client, controllers.ValidConfigConnectorNamespacedName)
+		if err != nil {
+			if apierrors.IsNotFound(err) {
+				return nil
+			}
+			return fmt.Errorf("error getting the ConfigConnector object %v: %w", controllers.ValidConfigConnectorNamespacedName, err)
+		}
+		if !cc.GetDeletionTimestamp().IsZero() || cc.GetMode() == k8s.ClusterMode {
+			return nil
+		}
+
+		if lease.claimed {
+			r.rolloutCoordinator.Release(lease.stsKey, lease.claimID)
+			lease.claimed = false
+			lease.claimID = 0
+		}
+		lease.allowed = false
+
+		if err := r.acquireOrDeferRolloutSlot(ctx, ccc, cc, existingSts, desiredCCHash, lease); err != nil {
+			return err
+		}
+		if lease.deferred {
+			removeControllerManagerStatefulSets(m)
+		}
+		return nil
+	}
+}
+
+func removeControllerManagerStatefulSets(m *manifest.Objects) {
+	filtered := make([]*manifest.Object, 0, len(m.Items))
+	for _, item := range m.Items {
+		if controllers.IsControllerManagerStatefulSet(item) {
+			continue
+		}
+		filtered = append(filtered, item)
+	}
+	m.Items = filtered
 }
 
 func (r *Reconciler) getConfigConnectorContext(ctx context.Context, nn types.NamespacedName) (*corev1beta1.ConfigConnectorContext, error) {
@@ -286,6 +602,14 @@ func (r *Reconciler) handleReconcileFailed(ctx context.Context, nn types.Namespa
 }
 
 func (r *Reconciler) handleReconcileSucceeded(ctx context.Context, nn types.NamespacedName) error {
+	return r.markReconcileSucceeded(ctx, nn, true)
+}
+
+func (r *Reconciler) handleDeferredReconcileSucceeded(ctx context.Context, nn types.NamespacedName) error {
+	return r.markReconcileSucceeded(ctx, nn, false)
+}
+
+func (r *Reconciler) markReconcileSucceeded(ctx context.Context, nn types.NamespacedName, emitUpToDate bool) error {
 	ccc, err := r.getConfigConnectorContext(ctx, nn)
 	if err != nil {
 		if apierrors.IsNotFound(err) {
@@ -295,7 +619,9 @@ func (r *Reconciler) handleReconcileSucceeded(ctx context.Context, nn types.Name
 		return fmt.Errorf("error getting ConfigConnectorContext object %v/%v: %w", nn.Namespace, nn.Name, err)
 	}
 
-	r.recorder.Event(ccc, corev1.EventTypeNormal, k8s.UpToDate, k8s.UpToDateMessage)
+	if emitUpToDate && r.recorder != nil {
+		r.recorder.Event(ccc, corev1.EventTypeNormal, k8s.UpToDate, k8s.UpToDateMessage)
+	}
 	status := ccc.GetCommonStatus()
 	status.Healthy = true
 	status.Errors = []string{}
@@ -587,6 +913,9 @@ func (r *Reconciler) deleteManagerNamepace(ctx context.Context, managerNamespace
 // applyNamespacedCustomizations fetches and applies all namespace-scoped customization CRDs.
 func (r *Reconciler) applyNamespacedCustomizations() declarative.ObjectTransform {
 	return func(ctx context.Context, o declarative.DeclarativeObject, m *manifest.Objects) error {
+		if lease := getRolloutLease(ctx); lease != nil && lease.deferred {
+			return nil
+		}
 		if err := r.fetchAndApplyAllNamespacedControllerResources(ctx, o, m); err != nil {
 			r.log.Error(err, "error applying all namespaced controller resource customization CRs")
 			// Don't fail entire reconciliation if we cannot apply customization CRs.
