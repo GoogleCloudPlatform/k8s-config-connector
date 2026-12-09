@@ -584,6 +584,62 @@ func BackupDRRestoreTemplateSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in 
 	out.RestoreProperties = direct.Struct_ToProto(mapCtx, &in.RestoreProperties)
 	return out
 }
+func BackupDRRestoreVerificationPlanAssociationObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.RestoreVerificationPlanAssociation) *krmbackupdrv1alpha1.BackupDRRestoreVerificationPlanAssociationObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmbackupdrv1alpha1.BackupDRRestoreVerificationPlanAssociationObservedState{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	out.TriggerSummary = TriggerSummaryObservedState_v1alpha1_FromProto(mapCtx, in.GetTriggerSummary())
+	return out
+}
+func BackupDRRestoreVerificationPlanAssociationObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.BackupDRRestoreVerificationPlanAssociationObservedState) *pb.RestoreVerificationPlanAssociation {
+	if in == nil {
+		return nil
+	}
+	out := &pb.RestoreVerificationPlanAssociation{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	out.State = direct.Enum_ToProto[pb.RestoreVerificationPlanAssociation_State](mapCtx, in.State)
+	out.TriggerSummary = TriggerSummaryObservedState_v1alpha1_ToProto(mapCtx, in.TriggerSummary)
+	return out
+}
+func BackupDRRestoreVerificationPlanAssociationSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.RestoreVerificationPlanAssociation) *krmbackupdrv1alpha1.BackupDRRestoreVerificationPlanAssociationSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmbackupdrv1alpha1.BackupDRRestoreVerificationPlanAssociationSpec{}
+	// MISSING: Name
+	out.Description = direct.LazyPtr(in.GetDescription())
+	out.ResourceType = direct.LazyPtr(in.GetResourceType())
+	out.RestoreTemplate = direct.LazyPtr(in.GetRestoreTemplate())
+	out.Labels = in.Labels
+	return out
+}
+func BackupDRRestoreVerificationPlanAssociationSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.BackupDRRestoreVerificationPlanAssociationSpec) *pb.RestoreVerificationPlanAssociation {
+	if in == nil {
+		return nil
+	}
+	out := &pb.RestoreVerificationPlanAssociation{}
+	// MISSING: Name
+	out.Description = direct.ValueOf(in.Description)
+	out.ResourceType = direct.ValueOf(in.ResourceType)
+	if oneof := BackupDRRestoreVerificationPlanAssociationSpec_RestoreTemplate_ToProto(mapCtx, in.RestoreTemplate); oneof != nil {
+		out.Association = oneof
+	}
+	out.Labels = in.Labels
+	return out
+}
+func BackupDRRestoreVerificationPlanAssociationSpec_RestoreTemplate_ToProto(mapCtx *direct.MapContext, in *string) *pb.RestoreVerificationPlanAssociation_RestoreTemplate {
+	if in == nil {
+		return nil
+	}
+	return &pb.RestoreVerificationPlanAssociation_RestoreTemplate{RestoreTemplate: *in}
+}
 func BackupDRRestoreVerificationPlanObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.RestoreVerificationPlan) *krmbackupdrv1alpha1.BackupDRRestoreVerificationPlanObservedState {
 	if in == nil {
 		return nil
@@ -1194,6 +1250,28 @@ func StandardSchedule_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbackupdr
 	out.Months = direct.EnumSlice_ToProto[monthpb.Month](mapCtx, in.Months)
 	out.BackupWindow = BackupWindow_v1beta1_ToProto(mapCtx, in.BackupWindow)
 	out.TimeZone = direct.ValueOf(in.TimeZone)
+	return out
+}
+func TriggerSummaryObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.TriggerSummary) *krmbackupdrv1alpha1.TriggerSummaryObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmbackupdrv1alpha1.TriggerSummaryObservedState{}
+	out.LastTriggerTime = direct.StringTimestamp_FromProto(mapCtx, in.GetLastTriggerTime())
+	out.NextTriggerTime = direct.StringTimestamp_FromProto(mapCtx, in.GetNextTriggerTime())
+	out.LastTriggerError = direct.Status_FromProto(mapCtx, in.GetLastTriggerError())
+	out.LastVerificationExecution = direct.LazyPtr(in.GetLastVerificationExecution())
+	return out
+}
+func TriggerSummaryObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.TriggerSummaryObservedState) *pb.TriggerSummary {
+	if in == nil {
+		return nil
+	}
+	out := &pb.TriggerSummary{}
+	out.LastTriggerTime = direct.StringTimestamp_ToProto(mapCtx, in.LastTriggerTime)
+	out.NextTriggerTime = direct.StringTimestamp_ToProto(mapCtx, in.NextTriggerTime)
+	out.LastTriggerError = direct.Status_ToProto(mapCtx, in.LastTriggerError)
+	out.LastVerificationExecution = direct.ValueOf(in.LastVerificationExecution)
 	return out
 }
 func VerificationConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.VerificationConfig) *krmbackupdrv1alpha1.VerificationConfig {
