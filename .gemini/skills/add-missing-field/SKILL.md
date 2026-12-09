@@ -74,7 +74,6 @@ This skill guides an automated agent through adding a missing field to a GCP res
    - **Resolve references in Controller**: Remember to call `refs.ResolveKMSCryptoKeyRef` inside the controller's `AdapterForObject` method (before mapping to proto) to fully resolve the reference to its external GCP URI.
 
 10. **Create the PR with a Release Note**
-    - Follow `.gemini/skills/send-pr/SKILL.md` to push and open the PR.
     - Include a `release-note` block in the PR description, one line per added field, using the KRM field path:
       ````
       ```release-note

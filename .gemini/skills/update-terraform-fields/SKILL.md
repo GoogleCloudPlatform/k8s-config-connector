@@ -181,7 +181,6 @@ Once definitions are updated, the agent must verify correctness of the field usi
 ## 5. Creating the PR
 
 1. **Create the PR with a Release Note**:
-   - Follow [.gemini/skills/send-pr/SKILL.md](https://github.com/GoogleCloudPlatform/k8s-config-connector/blob/master/.gemini/skills/send-pr/SKILL.md) to push and open the PR.
    - Include a `release-note` block in the PR description, one line per added field, using the KRM field path:
      ````
      ```release-note
