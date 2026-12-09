@@ -297,7 +297,8 @@ func (d *Data) IsNonDeletable() bool {
 		"Project", "Folder", "ResourceManagerPolicy",
 		"ReCAPTCHAEnterprisePolicy",
 		"RetailAttributesConfig", "RetailCatalog", "RetailCompletionConfig",
-		"StorageControlFolderIntelligenceConfig":
+		"StorageControlFolderIntelligenceConfig",
+		"TasksCMEKConfig":
 		return true
 	}
 	return false

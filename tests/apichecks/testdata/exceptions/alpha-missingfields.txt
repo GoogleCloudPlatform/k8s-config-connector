@@ -9065,9 +9065,6 @@
 [missing_field] crd=storagetransferagentpools.storagetransfer.cnrm.cloud.google.com version=v1alpha1: field ".spec.bandwidthLimit.limitMbps" is not set in unstructured objects
 [missing_field] crd=storagetransferagentpools.storagetransfer.cnrm.cloud.google.com version=v1alpha1: field ".spec.displayName" is not set in unstructured objects
 [missing_field] crd=storagetransferagentpools.storagetransfer.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=taskscmekconfigs.cloudtasks.cnrm.cloud.google.com version=v1alpha1: field ".spec.kmsKeyRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=taskscmekconfigs.cloudtasks.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
-[missing_field] crd=taskscmekconfigs.cloudtasks.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=telcoautomationblueprints.telcoautomation.cnrm.cloud.google.com version=v1alpha1: field ".spec.displayName" is not set in unstructured objects
 [missing_field] crd=telcoautomationblueprints.telcoautomation.cnrm.cloud.google.com version=v1alpha1: field ".spec.files[].content" is not set in unstructured objects
 [missing_field] crd=telcoautomationblueprints.telcoautomation.cnrm.cloud.google.com version=v1alpha1: field ".spec.files[].deleted" is not set in unstructured objects

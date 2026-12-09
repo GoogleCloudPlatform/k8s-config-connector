@@ -75,6 +75,9 @@ func (s *ServiceUsageV1Beta1) GenerateServiceIdentity(ctx context.Context, req *
 		identity.Email = "service-" + strconv.FormatInt(name.Project.Number, 10) + "@gcp-sa-managedkafka.iam.gserviceaccount.com"
 	case "workflows.googleapis.com":
 		identity.Email = "service-" + strconv.FormatInt(name.Project.Number, 10) + "@gcp-sa-worksflow.iam.gserviceaccount.com"
+	case "cloudtasks.googleapis.com":
+		identity.Email = "service-" + strconv.FormatInt(name.Project.Number, 10) + "@gcp-sa-cloudtasks.iam.gserviceaccount.com"
+		identity.UniqueId = "12345678"
 	case "spanner.googleapis.com":
 		identity.Email = "service-" + strconv.FormatInt(name.Project.Number, 10) + "@gcp-sa-spanner.iam.gserviceaccount.com"
 		identity.UniqueId = "123456789009"

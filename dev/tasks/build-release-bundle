@@ -240,7 +240,6 @@ BLOCKED_KINDS=(
     "SecurityposturePostureDeployment"
     "StorageBatchOperationsJob"
     "StorageRapidCache"
-    "TasksCMEKConfig"
     "TelcoAutomationBlueprint"
     "TelcoAutomationDeployment"
     "TelcoAutomationEdgeSLM"

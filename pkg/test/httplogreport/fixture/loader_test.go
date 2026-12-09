@@ -163,6 +163,7 @@ func TestData_IsNonDeletable(t *testing.T) {
 		{kind: "ReCAPTCHAEnterprisePolicy", want: true},
 		{kind: "RetailCatalog", want: true},
 		{kind: "StorageControlFolderIntelligenceConfig", want: true},
+		{kind: "TasksCMEKConfig", want: true},
 		{kind: "APIKeysKey", want: false},
 		{kind: "PrivateCACertificateAuthority", want: false},
 		{kind: "SecretManagerSecretVersion", want: false},
