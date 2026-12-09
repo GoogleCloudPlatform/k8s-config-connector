@@ -1,3 +1,4 @@
+# Phase: CREATE
 POST https://cloudresourcemanager.googleapis.com/v1/projects/${projectId}:getIamPolicy?alt=json&prettyPrint=false
 Content-Type: application/json
 
@@ -779,6 +780,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: UPDATE
 PATCH https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?alt=json&updateMask=cloudStorageConfig%2CackDeadlineSeconds%2CmessageRetentionDuration%2CretainAckedMessages%2CexpirationPolicy%2CdeadLetterPolicy%2CretryPolicy
 Content-Type: application/json
 
@@ -786,6 +788,9 @@ Content-Type: application/json
   "subscription": {
     "ackDeadlineSeconds": 300,
     "cloudStorageConfig": {
+      "avroConfig": {
+        "writeMetadata": false
+      },
       "bucket": "storagebucket-2-${uniqueId}",
       "filenamePrefix": "test-prefix-updated",
       "filenameSuffix": "test-suffix-updated",
@@ -825,13 +830,13 @@ X-Xss-Protection: 0
 {
   "ackDeadlineSeconds": 400,
   "cloudStorageConfig": {
+    "avroConfig": {},
     "bucket": "storagebucket-2-${uniqueId}",
     "filenamePrefix": "test-prefix-updated",
     "filenameSuffix": "test-suffix-updated",
     "maxBytes": "102400",
     "maxDuration": "400s",
-    "state": "ACTIVE",
-    "textConfig": {}
+    "state": "ACTIVE"
   },
   "deadLetterPolicy": {
     "deadLetterTopic": "projects/${projectId}/topics/pubsubtopic-${uniqueId}",
@@ -879,13 +884,13 @@ X-Xss-Protection: 0
 {
   "ackDeadlineSeconds": 400,
   "cloudStorageConfig": {
+    "avroConfig": {},
     "bucket": "storagebucket-2-${uniqueId}",
     "filenamePrefix": "test-prefix-updated",
     "filenameSuffix": "test-suffix-updated",
     "maxBytes": "102400",
     "maxDuration": "400s",
-    "state": "ACTIVE",
-    "textConfig": {}
+    "state": "ACTIVE"
   },
   "deadLetterPolicy": {
     "deadLetterTopic": "projects/${projectId}/topics/pubsubtopic-${uniqueId}",
@@ -913,6 +918,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 DELETE https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?alt=json
 Content-Type: application/json
 

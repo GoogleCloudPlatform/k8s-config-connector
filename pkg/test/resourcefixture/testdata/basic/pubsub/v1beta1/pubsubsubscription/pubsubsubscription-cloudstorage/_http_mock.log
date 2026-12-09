@@ -1,3 +1,4 @@
+# Phase: CREATE
 POST https://cloudresourcemanager.googleapis.com/v1/projects/${projectId}:getIamPolicy?alt=json&prettyPrint=false
 Content-Type: application/json
 
@@ -780,6 +781,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: UPDATE
 PATCH https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 
@@ -831,13 +833,13 @@ X-Xss-Protection: 0
 {
   "ackDeadlineSeconds": 400,
   "cloudStorageConfig": {
+    "avroConfig": {},
     "bucket": "projects/${projectId}/buckets/storagebucket-2-${uniqueId}",
     "filenamePrefix": "test-prefix-updated",
     "filenameSuffix": "test-suffix-updated",
     "maxBytes": "102400",
     "maxDuration": "400s",
-    "state": 1,
-    "textConfig": {}
+    "state": 1
   },
   "deadLetterPolicy": {
     "deadLetterTopic": "projects/${projectId}/topics/pubsubtopic-${uniqueId}",
@@ -869,6 +871,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 
@@ -885,13 +888,13 @@ X-Xss-Protection: 0
 {
   "ackDeadlineSeconds": 400,
   "cloudStorageConfig": {
+    "avroConfig": {},
     "bucket": "projects/${projectId}/buckets/storagebucket-2-${uniqueId}",
     "filenamePrefix": "test-prefix-updated",
     "filenameSuffix": "test-suffix-updated",
     "maxBytes": "102400",
     "maxDuration": "400s",
-    "state": 1,
-    "textConfig": {}
+    "state": 1
   },
   "deadLetterPolicy": {
     "deadLetterTopic": "projects/${projectId}/topics/pubsubtopic-${uniqueId}",

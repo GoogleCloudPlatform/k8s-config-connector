@@ -21,6 +21,7 @@ package mockpubsub
 import (
 	"context"
 	"fmt"
+	"math"
 	"strings"
 	"time"
 
@@ -91,6 +92,19 @@ func (s *subscriberService) populateDefaultsForSubscription(obj *pb.Subscription
 	}
 	if obj.CloudStorageConfig != nil {
 		obj.CloudStorageConfig.State = pb.CloudStorageConfig_ACTIVE
+		if obj.CloudStorageConfig.OutputFormat == nil {
+			obj.CloudStorageConfig.OutputFormat = &pb.CloudStorageConfig_TextConfig_{
+				TextConfig: &pb.CloudStorageConfig_TextConfig{},
+			}
+		}
+		if obj.CloudStorageConfig.MaxDuration == nil {
+			obj.CloudStorageConfig.MaxDuration = &durationpb.Duration{
+				Seconds: 300,
+			}
+		}
+		if secs := obj.CloudStorageConfig.MaxDuration.Seconds; secs > 0 && secs <= math.MaxInt32 && int64(obj.AckDeadlineSeconds) < secs {
+			obj.AckDeadlineSeconds = int32(secs)
+		}
 	}
 
 	if obj.ExpirationPolicy == nil {
@@ -131,7 +145,7 @@ func (s *subscriberService) UpdateSubscription(ctx context.Context, req *pb.Upda
 		updated.Labels = req.GetSubscription().Labels
 		updated.PushConfig = req.GetSubscription().PushConfig
 		updated.BigqueryConfig = req.GetSubscription().BigqueryConfig
-		updated.CloudStorageConfig = req.GetSubscription().CloudStorageConfig
+		updated.CloudStorageConfig = proto.CloneOf(req.GetSubscription().CloudStorageConfig)
 		updated.DeadLetterPolicy = req.GetSubscription().DeadLetterPolicy
 		updated.ExpirationPolicy = req.GetSubscription().ExpirationPolicy
 		updated.RetryPolicy = req.GetSubscription().RetryPolicy
@@ -152,7 +166,7 @@ func (s *subscriberService) UpdateSubscription(ctx context.Context, req *pb.Upda
 		case "bigqueryConfig", "bigquery_config":
 			updated.BigqueryConfig = req.GetSubscription().BigqueryConfig
 		case "cloudStorageConfig", "cloud_storage_config":
-			updated.CloudStorageConfig = req.GetSubscription().CloudStorageConfig
+			updated.CloudStorageConfig = proto.CloneOf(req.GetSubscription().CloudStorageConfig)
 		case "deadLetterPolicy", "dead_letter_policy":
 			updated.DeadLetterPolicy = req.GetSubscription().DeadLetterPolicy
 		case "expirationPolicy", "expiration_policy":
@@ -165,13 +179,6 @@ func (s *subscriberService) UpdateSubscription(ctx context.Context, req *pb.Upda
 			updated.MessageRetentionDuration = req.GetSubscription().MessageRetentionDuration
 		default:
 			return nil, status.Errorf(codes.InvalidArgument, "update_mask path %q not supported by mock", path)
-		}
-	}
-
-	if updated.CloudStorageConfig != nil {
-		updated.CloudStorageConfig.OutputFormat = &pb.CloudStorageConfig_TextConfig_{}
-		if updated.CloudStorageConfig.MaxDuration != nil && int64(updated.AckDeadlineSeconds) < updated.CloudStorageConfig.MaxDuration.Seconds {
-			updated.AckDeadlineSeconds = int32(updated.CloudStorageConfig.MaxDuration.Seconds)
 		}
 	}
 

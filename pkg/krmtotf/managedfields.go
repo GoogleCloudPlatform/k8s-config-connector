@@ -28,11 +28,14 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 	apiextensions "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
+	"sigs.k8s.io/structured-merge-diff/v4/fieldpath"
 )
 
-// resolveUnmanagedFields sets fields which no other server-side apply manager aside from
+var pubSubSubscriptionAvroConfigPath = fieldpath.MakePathOrDie("cloudStorageConfig", "avroConfig")
+
+// ResolveUnmanagedFields sets fields which no other server-side apply manager aside from
 // KCC has expressed an opinion on to their live state value.
-func resolveUnmanagedFields(spec map[string]interface{}, r *Resource, liveState *terraform.InstanceState,
+func ResolveUnmanagedFields(spec map[string]interface{}, r *Resource, liveState *terraform.InstanceState,
 	jsonSchema *apiextensions.JSONSchemaProps) (map[string]interface{}, error) {
 	if r.ManagedFields == nil {
 		// If this resource does not have SSA enabled, there is no way to distinguish
@@ -59,7 +62,61 @@ func resolveUnmanagedFields(spec map[string]interface{}, r *Resource, liveState 
 		}
 	}
 
-	return k8s.OverlayManagedFieldsOntoState(spec, stateAsKRM, r.ManagedFields, jsonSchema, r.ResourceConfig.HierarchicalReferences)
+	res, err := k8s.OverlayManagedFieldsOntoState(spec, stateAsKRM, r.ManagedFields, jsonSchema, r.ResourceConfig.HierarchicalReferences)
+	if err != nil {
+		return nil, err
+	}
+
+	if r.Kind == "PubSubSubscription" {
+		res, err = preservePubSubSubscriptionEmptyAvroConfig(spec, res, r.ManagedFields)
+		if err != nil {
+			return nil, err
+		}
+	}
+
+	return res, nil
+}
+
+// preservePubSubSubscriptionEmptyAvroConfig restores an explicitly k8s-managed
+// empty spec.cloudStorageConfig.avroConfig ({}) for PubSubSubscription.
+// structured-merge-diff's ExtractItems returns nil for empty maps, which causes
+// OverlayManagedFieldsOntoState to drop or null out avroConfig: {} even though
+// its presence selects Avro output format in Cloud Pub/Sub.
+func preservePubSubSubscriptionEmptyAvroConfig(spec, res map[string]interface{}, managedFields *fieldpath.Set) (map[string]interface{}, error) {
+	if spec == nil || managedFields == nil {
+		return res, nil
+	}
+	if !managedFields.Has(pubSubSubscriptionAvroConfigPath) {
+		return res, nil
+	}
+	specVal, found, err := unstructured.NestedFieldNoCopy(spec, "cloudStorageConfig", "avroConfig")
+	if err != nil {
+		return nil, fmt.Errorf("error checking spec.cloudStorageConfig.avroConfig: %w", err)
+	}
+	if !found {
+		return res, nil
+	}
+	specMap, ok := specVal.(map[string]interface{})
+	if !ok || len(specMap) != 0 {
+		return res, nil
+	}
+	if res == nil {
+		res = make(map[string]interface{})
+	}
+	if csc, exists := res["cloudStorageConfig"]; exists && csc == nil {
+		res["cloudStorageConfig"] = make(map[string]interface{})
+	}
+	resVal, resFound, err := unstructured.NestedFieldNoCopy(res, "cloudStorageConfig", "avroConfig")
+	if err != nil {
+		return nil, fmt.Errorf("error checking overlaid cloudStorageConfig.avroConfig: %w", err)
+	}
+	if resFound && resVal != nil {
+		return res, nil
+	}
+	if err := unstructured.SetNestedField(res, map[string]interface{}{}, "cloudStorageConfig", "avroConfig"); err != nil {
+		return nil, fmt.Errorf("error preserving empty cloudStorageConfig.avroConfig: %w", err)
+	}
+	return res, nil
 }
 
 // RemoveFieldsFromStateThatConflictWithSpec removes fields from 'state' that

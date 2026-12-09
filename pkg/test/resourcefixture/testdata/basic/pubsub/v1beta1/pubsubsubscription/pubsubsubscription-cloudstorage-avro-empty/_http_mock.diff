@@ -1,0 +1,124 @@
+465c465
+< GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?alt=json
+---
+> GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+488c488
+< PUT https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?alt=json
+---
+> PUT https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+494c494
+<     "bucket": "storagebucket-${uniqueId}",
+---
+>     "bucket": "projects/${projectId}/buckets/storagebucket-${uniqueId}",
+498,499d497
+<   "deadLetterPolicy": null,
+<   "expirationPolicy": null,
+504c502
+<   "messageRetentionDuration": "604800s",
+---
+>   "name": "projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}",
+522c520
+<     "bucket": "storagebucket-${uniqueId}",
+---
+>     "bucket": "projects/${projectId}/buckets/storagebucket-${uniqueId}",
+525c523
+<     "state": "ACTIVE"
+---
+>     "state": 1
+534d531
+<   "messageRetentionDuration": "604800s",
+537c534
+<   "state": "ACTIVE",
+---
+>   "state": 1,
+543c540
+< GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?alt=json
+---
+> GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+566c563
+< GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?alt=json
+---
+> GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+583c580
+<     "bucket": "storagebucket-${uniqueId}",
+---
+>     "bucket": "projects/${projectId}/buckets/storagebucket-${uniqueId}",
+586c583
+<     "state": "ACTIVE"
+---
+>     "state": 1
+595d591
+<   "messageRetentionDuration": "604800s",
+598c594
+<   "state": "ACTIVE",
+---
+>   "state": 1,
+605c601
+< PATCH https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?alt=json&updateMask=cloudStorageConfig
+---
+> PATCH https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+610d605
+<     "ackDeadlineSeconds": 300,
+612,615c607,608
+<       "avroConfig": {
+<         "writeMetadata": false
+<       },
+<       "bucket": "storagebucket-${uniqueId}",
+---
+>       "avroConfig": {},
+>       "bucket": "projects/${projectId}/buckets/storagebucket-${uniqueId}",
+617,622c610
+<       "maxDuration": "300s",
+<       "state": "ACTIVE"
+<     },
+<     "deadLetterPolicy": null,
+<     "expirationPolicy": {
+<       "ttl": "2678400s"
+---
+>       "maxDuration": "300s"
+628,629c616,619
+<     "messageRetentionDuration": "604800s"
+<   }
+---
+>     "name": "projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}",
+>     "topic": "projects/${projectId}/topics/pubsubtopic-${uniqueId}"
+>   },
+>   "updateMask": "cloudStorageConfig"
+646c636
+<     "bucket": "storagebucket-${uniqueId}",
+---
+>     "bucket": "projects/${projectId}/buckets/storagebucket-${uniqueId}",
+649c639
+<     "state": "ACTIVE"
+---
+>     "state": 1
+658d647
+<   "messageRetentionDuration": "604800s",
+665c654
+<   "state": "ACTIVE",
+---
+>   "state": 1,
+671c660,661
+< GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?alt=json
+---
+> # Phase: DELETE
+> GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+688c678
+<     "bucket": "storagebucket-${uniqueId}",
+---
+>     "bucket": "projects/${projectId}/buckets/storagebucket-${uniqueId}",
+691c681
+<     "state": "ACTIVE"
+---
+>     "state": 1
+700d689
+<   "messageRetentionDuration": "604800s",
+703c692
+<   "state": "ACTIVE",
+---
+>   "state": 1,
+709,710c698
+< # Phase: DELETE
+< DELETE https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?alt=json
+---
+> DELETE https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
