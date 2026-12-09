@@ -22,6 +22,7 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common/httpmux"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common/projects"
 	pb "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/generated/mockgcp/cloud/bigquery/v2"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/pkg/storage"
 	"github.com/golang/protobuf/ptypes/empty"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -59,6 +60,43 @@ func (s *routinesServer) GetRoutine(ctx context.Context, req *pb.GetRoutineReque
 	}
 
 	return obj, nil
+}
+
+func (s *routinesServer) ListRoutines(ctx context.Context, req *pb.ListRoutinesRequest) (*pb.ListRoutinesResponse, error) {
+	datasetName, err := s.buildDatasetName(req.GetProjectId(), req.GetDatasetId())
+	if err != nil {
+		return nil, err
+	}
+	if err := s.storage.Get(ctx, datasetName.String(), &pb.Dataset{}); err != nil {
+		if status.Code(err) == codes.NotFound {
+			return nil, status.Errorf(codes.NotFound, "Not found: Dataset %s:%s", datasetName.Project.ID, datasetName.DatasetID)
+		}
+		return nil, err
+	}
+
+	resp := &pb.ListRoutinesResponse{}
+	maxResults := req.GetMaxResults()
+	prefix := datasetName.String() + "/routines/"
+	if err := s.storage.List(ctx, (&pb.Routine{}).ProtoReflect().Descriptor(), storage.ListOptions{
+		Prefix: prefix,
+	}, func(obj proto.Message) error {
+		if maxResults > 0 && int32(len(resp.Routines)) >= maxResults {
+			return nil
+		}
+		routine := proto.CloneOf(obj.(*pb.Routine))
+		if routine.Language == nil {
+			routine.Language = &defaultLanguage
+		}
+		if routine.DeterminismLevel != nil && *routine.DeterminismLevel == DeterminismLevelUnspecified {
+			routine.DeterminismLevel = nil
+		}
+		resp.Routines = append(resp.Routines, routine)
+		return nil
+	}); err != nil {
+		return nil, err
+	}
+
+	return resp, nil
 }
 
 func (s *routinesServer) InsertRoutine(ctx context.Context, req *pb.InsertRoutineRequest) (*pb.Routine, error) {

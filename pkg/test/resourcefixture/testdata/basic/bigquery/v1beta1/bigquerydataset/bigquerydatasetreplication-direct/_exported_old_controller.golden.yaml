@@ -1,0 +1,29 @@
+apiVersion: bigquery.cnrm.cloud.google.com/v1beta1
+kind: BigQueryDataset
+metadata:
+  annotations:
+    cnrm.cloud.google.com/delete-contents-on-destroy: "false"
+  labels:
+    cnrm-test: "true"
+    managed-by-cnrm: "true"
+  name: bigquerydatasetcrr${uniqueId}
+spec:
+  access:
+  - role: OWNER
+    specialGroup: projectOwners
+  - role: OWNER
+    userByEmail: user@google.com
+  - role: READER
+    specialGroup: projectReaders
+  - role: WRITER
+    specialGroup: projectWriters
+  defaultEncryptionConfiguration:
+    kmsKeyRef:
+      external: projects/${projectId}/locations/us/keyRings/kmskeyring-us-${uniqueId}/cryptoKeys/kmscryptokey-us-${uniqueId}
+  description: Cross-region replicated BigQuery dataset updated
+  friendlyName: bigquerydataset-replicated-updated
+  location: US
+  maxTimeTravelHours: "168"
+  projectRef:
+    external: ${projectId}
+  resourceID: bigquerydatasetcrr${uniqueId}

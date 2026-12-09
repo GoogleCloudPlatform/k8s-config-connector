@@ -28,6 +28,7 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common/httpmux"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common/projects"
 	pb "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/generated/mockgcp/cloud/bigquery/v2"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/pkg/storage"
 	"github.com/golang/protobuf/ptypes/empty"
 )
 
@@ -97,6 +98,56 @@ func (s *tablesServer) GetTable(ctx context.Context, req *pb.GetTableRequest) (*
 	s.normalizeTable(obj)
 
 	return obj, nil
+}
+
+func (s *tablesServer) ListTables(ctx context.Context, req *pb.ListTablesRequest) (*pb.TableList, error) {
+	datasetName, err := s.buildDatasetName(req.GetProjectId(), req.GetDatasetId())
+	if err != nil {
+		return nil, err
+	}
+	if err := s.storage.Get(ctx, datasetName.String(), &pb.Dataset{}); err != nil {
+		if status.Code(err) == codes.NotFound {
+			return nil, status.Errorf(codes.NotFound, "Not found: Dataset %s:%s", datasetName.Project.ID, datasetName.DatasetID)
+		}
+		return nil, err
+	}
+
+	resp := &pb.TableList{
+		Kind: PtrTo("bigquery#tableList"),
+	}
+	var totalItems int32
+	maxResults := req.GetMaxResults()
+	prefix := datasetName.String() + "/tables/"
+	if err := s.storage.List(ctx, (&pb.Table{}).ProtoReflect().Descriptor(), storage.ListOptions{
+		Prefix: prefix,
+	}, func(obj proto.Message) error {
+		table := obj.(*pb.Table)
+		totalItems++
+		if maxResults > 0 && int32(len(resp.Tables)) >= maxResults {
+			return nil
+		}
+		resp.Tables = append(resp.Tables, &pb.TableListTables{
+			Clustering:             table.Clustering,
+			CreationTime:           table.CreationTime,
+			ExpirationTime:         table.ExpirationTime,
+			FriendlyName:           table.FriendlyName,
+			Id:                     table.Id,
+			Kind:                   PtrTo("bigquery#table"),
+			Labels:                 table.Labels,
+			RangePartitioning:      table.RangePartitioning,
+			RequirePartitionFilter: table.RequirePartitionFilter,
+			TableReference:         table.TableReference,
+			TimePartitioning:       table.TimePartitioning,
+			Type:                   table.Type,
+		})
+		return nil
+	}); err != nil {
+		return nil, err
+	}
+
+	resp.TotalItems = PtrTo(totalItems)
+	resp.Etag = PtrTo(computeEtag(resp))
+	return resp, nil
 }
 
 func (s *tablesServer) InsertTable(ctx context.Context, req *pb.InsertTableRequest) (*pb.Table, error) {

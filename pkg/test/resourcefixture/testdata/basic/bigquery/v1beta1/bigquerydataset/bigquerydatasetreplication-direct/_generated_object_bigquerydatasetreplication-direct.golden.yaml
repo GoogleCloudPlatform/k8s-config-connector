@@ -1,0 +1,77 @@
+apiVersion: bigquery.cnrm.cloud.google.com/v1beta1
+kind: BigQueryDataset
+metadata:
+  annotations:
+    alpha.cnrm.cloud.google.com/reconciler: direct
+    cnrm.cloud.google.com/management-conflict-prevention-policy: none
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 3
+  labels:
+    cnrm-test: "true"
+  name: bigquerydatasetcrr${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  defaultEncryptionConfiguration:
+    kmsKeyRef:
+      name: kmscryptokey-us-${uniqueId}
+  description: Cross-region replicated BigQuery dataset updated
+  failoverReservationID: ${projectId}.failover-res-v2-${uniqueId}
+  friendlyName: bigquerydataset-replicated-updated
+  location: US
+  projectRef:
+    external: ${projectId}
+  replicas:
+  - id: us-replica
+    location: US
+    replicaOptions:
+      defaultKMSKeyRef:
+        name: kmscryptokey-us-${uniqueId}
+  - id: eu-replica
+    location: EU
+    replicaOptions:
+      defaultKMSKeyRef:
+        name: kmscryptokey-eu-${uniqueId}
+  - id: east4-replica
+    location: us-east4
+    replicaOptions:
+      defaultKMSKeyRef:
+        name: kmscryptokey-east4-${uniqueId}
+  resourceID: bigquerydatasetcrr${uniqueId}
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  creationTime: "1970-01-01T00:00:00Z"
+  etag: abcdef123456
+  externalRef: projects/${projectId}/datasets/bigquerydatasetcrr${uniqueId}
+  lastModifiedTime: "1970-01-01T00:00:00Z"
+  observedGeneration: 3
+  observedState:
+    location: US
+    replicas:
+    - creationTime: "1970-01-01T00:00:00Z"
+      failoverReservationURI: projects/${projectId}/locations/US/reservations/failover-res-v2-${uniqueId}
+      id: us-replica
+      location: US
+      primaryAssignmentCompletionTime: "1970-01-01T00:00:00Z"
+      primaryAssignmentTime: "1970-01-01T00:00:00Z"
+      replicaState: PRIMARY
+    - backfillCompletionTime: "1970-01-01T00:00:00Z"
+      creationTime: "1970-01-01T00:00:00Z"
+      failoverReservationURI: projects/${projectId}/locations/us-east4/reservations/failover-res-v2-${uniqueId}
+      id: east4-replica
+      location: us-east4
+      replicaState: SECONDARY
+    - backfillCompletionTime: "1970-01-01T00:00:00Z"
+      creationTime: "1970-01-01T00:00:00Z"
+      failoverReservationURI: projects/${projectId}/locations/EU/reservations/failover-res-v2-${uniqueId}
+      id: eu-replica
+      location: EU
+      replicaState: SECONDARY
+  primaryLocation: US
+  selfLink: https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/bigquerydatasetcrr${uniqueId}

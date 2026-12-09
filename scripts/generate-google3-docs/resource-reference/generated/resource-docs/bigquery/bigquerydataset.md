@@ -113,6 +113,7 @@ defaultEncryptionConfiguration:
 defaultPartitionExpirationMs: integer
 defaultTableExpirationMs: integer
 description: string
+failoverReservationID: string
 friendlyName: string
 isCaseInsensitive: boolean
 location: string
@@ -122,6 +123,14 @@ projectRef:
   kind: string
   name: string
   namespace: string
+replicas:
+- id: string
+  location: string
+  replicaOptions:
+    defaultKMSKeyRef:
+      external: string
+      name: string
+      namespace: string
 resourceID: string
 storageBillingModel: string
 ```
@@ -481,6 +490,16 @@ storageBillingModel: string
     </tr>
     <tr>
         <td>
+            <p><code>failoverReservationID</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Optional. The failover reservation associated with the dataset, in regionless format (for example, `{admin_project}.{failover_reservation}`).</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
             <p><code>friendlyName</code></p>
             <p><i>Optional</i></p>
         </td>
@@ -571,6 +590,96 @@ storageBillingModel: string
     </tr>
     <tr>
         <td>
+            <p><code>replicas</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">list (object)</code></p>
+            <p>Optional. The list of replicas configured for cross-region dataset replication. When specified, the list must include the primary replica matching the dataset's location.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>replicas[]</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p></p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>replicas[].id</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Optional. The identifier of the replica. Must start with a letter and contain only alphanumeric characters, underscores, or dashes (max 256 characters). If omitted, defaults to the lowercase replica location.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>replicas[].location</code></p>
+            <p><i>Required*</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Required. The geographic location where the replica resides (for example, "US", "EU", or "us-east4").</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>replicas[].replicaOptions</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Optional. Additional options for creating the replica.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>replicas[].replicaOptions.defaultKMSKeyRef</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Optional. The Cloud KMS encryption key used to protect tables in this replica. Write-only and immutable after replica creation; required when defaultEncryptionConfiguration is configured on the dataset.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>replicas[].replicaOptions.defaultKMSKeyRef.external</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>A reference to an externally managed KMSCryptoKey resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/keyRings/{{keyring}}/cryptoKeys/{{cryptokey}}".</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>replicas[].replicaOptions.defaultKMSKeyRef.name</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The name of a KMSCryptoKey resource.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>replicas[].replicaOptions.defaultKMSKeyRef.namespace</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The namespace of a KMSCryptoKey resource.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
             <p><code>resourceID</code></p>
             <p><i>Optional</i></p>
         </td>
@@ -610,6 +719,16 @@ lastModifiedTime: integer
 observedGeneration: integer
 observedState:
   location: string
+  replicas:
+  - backfillCompletionTime: string
+    creationTime: string
+    failoverReservationURI: string
+    id: string
+    location: string
+    primaryAssignmentCompletionTime: string
+    primaryAssignmentTime: string
+    replicaState: string
+primaryLocation: string
 selfLink: string
 ```
 
@@ -716,6 +835,83 @@ selfLink: string
         <td>
             <p><code class="apitype">string</code></p>
             <p>Optional. If the location is not specified in the spec, the GCP server defaults to a location and will be captured here.</p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>observedState.replicas</code></td>
+        <td>
+            <p><code class="apitype">list (object)</code></p>
+            <p>Output only. The observed replication status for each configured replica. Omitted for non-replicated datasets.</p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>observedState.replicas[]</code></td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p></p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>observedState.replicas[].backfillCompletionTime</code></td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Output only. The time when initial data backfill completed, in RFC3339 format.</p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>observedState.replicas[].creationTime</code></td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Output only. The time when the replica was created, in RFC3339 format.</p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>observedState.replicas[].failoverReservationURI</code></td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Output only. The regional failover reservation resource name for this replica's location, if the dataset has a failover reservation.</p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>observedState.replicas[].id</code></td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Output only. The identifier of the replica.</p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>observedState.replicas[].location</code></td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Output only. The geographic location of the replica.</p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>observedState.replicas[].primaryAssignmentCompletionTime</code></td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Output only. The time when primary assignment completed, in RFC3339 format.</p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>observedState.replicas[].primaryAssignmentTime</code></td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Output only. The time when the replica was assigned as primary, in RFC3339 format.</p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>observedState.replicas[].replicaState</code></td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Output only. The current lifecycle state of the replica (for example, PRIMARY, SECONDARY, ASSIGNED_PRIMARY, PREVIOUSLY_ASSIGNED_PRIMARY, or BACKFILLING).</p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>primaryLocation</code></td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Output only. The geographic location of the active primary replica for a replicated dataset. Omitted for non-replicated datasets.</p>
         </td>
     </tr>
     <tr>

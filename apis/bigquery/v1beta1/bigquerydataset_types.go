@@ -83,6 +83,11 @@ type BigQueryDatasetSpec struct {
 	// Optional. A user-friendly description of the dataset.
 	Description *string `json:"description,omitempty"`
 
+	// Optional. The failover reservation associated with the dataset, in
+	// regionless format (for example, `{admin_project}.{failover_reservation}`).
+	// +kcc:proto:field=google.cloud.bigquery.v2.Dataset.failover_reservation_id
+	FailoverReservationID *string `json:"failoverReservationID,omitempty"`
+
 	// Optional. A descriptive name for the dataset.
 	FriendlyName *string `json:"friendlyName,omitempty"`
 
@@ -105,8 +110,42 @@ type BigQueryDatasetSpec struct {
 	//  Optional. The project that this resource belongs to.
 	ProjectRef *refs.ProjectRef `json:"projectRef,omitempty"`
 
+	// Optional. The list of replicas configured for cross-region dataset
+	// replication. When specified, the list must include the primary replica
+	// matching the dataset's location.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Dataset.replicas
+	Replicas []DatasetReplica `json:"replicas,omitempty"`
+
 	// Optional. Updates storage_billing_model for the dataset.
 	StorageBillingModel *string `json:"storageBillingModel,omitempty"`
+}
+
+// +kcc:proto=google.cloud.bigquery.v2.Replica
+type DatasetReplica struct {
+	// Optional. The identifier of the replica. Must start with a letter and
+	// contain only alphanumeric characters, underscores, or dashes (max 256
+	// characters). If omitted, defaults to the lowercase replica location.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Replica.id
+	ID *string `json:"id,omitempty"`
+
+	// Required. The geographic location where the replica resides (for example,
+	// "US", "EU", or "us-east4").
+	// +required
+	// +kcc:proto:field=google.cloud.bigquery.v2.Replica.location
+	Location *string `json:"location,omitempty"`
+
+	// Optional. Additional options for creating the replica.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Replica.replica_options
+	ReplicaOptions *DatasetReplicaOptions `json:"replicaOptions,omitempty"`
+}
+
+// +kcc:proto=google.cloud.bigquery.v2.ReplicaOptions
+type DatasetReplicaOptions struct {
+	// Optional. The Cloud KMS encryption key used to protect tables in this
+	// replica. Write-only and immutable after replica creation; required when
+	// defaultEncryptionConfiguration is configured on the dataset.
+	// +kcc:proto:field=google.cloud.bigquery.v2.ReplicaOptions.default_kms_key_name
+	DefaultKMSKeyRef *kmsv1beta1.KMSCryptoKeyRef `json:"defaultKMSKeyRef,omitempty"`
 }
 
 // +kcc:proto=google.cloud.bigquery.v2.EncryptionConfiguration
@@ -141,6 +180,10 @@ type BigQueryDatasetStatus struct {
 	// +optional
 	ObservedGeneration *int64 `json:"observedGeneration,omitempty"`
 
+	// Output only. The geographic location of the active primary replica for a
+	// replicated dataset. Omitted for non-replicated datasets.
+	PrimaryLocation *string `json:"primaryLocation,omitempty"`
+
 	// Output only. A URL that can be used to access the resource again. You can
 	//  use this URL in Get or Update requests to the resource.
 	SelfLink *string `json:"selfLink,omitempty"`
@@ -149,12 +192,54 @@ type BigQueryDatasetStatus struct {
 	ObservedState *BigQueryDatasetObservedState `json:"observedState,omitempty"`
 }
 
-// BigQueryDatasetObservedState defines the desired state of BigQueryDataset
-// +kcc:observedstate:proto=google.cloud.bigquery.v2.dataset
+// BigQueryDatasetObservedState defines the observed state of BigQueryDataset
+// +kcc:observedstate:proto=google.cloud.bigquery.v2.Dataset
 type BigQueryDatasetObservedState struct {
-
 	// Optional. If the location is not specified in the spec, the GCP server defaults to a location and will be captured here.
 	Location *string `json:"location,omitempty"`
+
+	// Output only. The observed replication status for each configured replica.
+	// Omitted for non-replicated datasets.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Dataset.replicas
+	Replicas []DatasetReplicaObservedState `json:"replicas,omitempty"`
+}
+
+// +kcc:proto=google.cloud.bigquery.v2.Replica
+type DatasetReplicaObservedState struct {
+	// Output only. The identifier of the replica.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Replica.id
+	ID *string `json:"id,omitempty"`
+
+	// Output only. The geographic location of the replica.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Replica.location
+	Location *string `json:"location,omitempty"`
+
+	// Output only. The current lifecycle state of the replica (for example,
+	// PRIMARY, SECONDARY, ASSIGNED_PRIMARY, PREVIOUSLY_ASSIGNED_PRIMARY,
+	// or BACKFILLING).
+	// +kcc:proto:field=google.cloud.bigquery.v2.Replica.replica_state
+	ReplicaState *string `json:"replicaState,omitempty"`
+
+	// Output only. The time when the replica was created, in RFC3339 format.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Replica.creation_time
+	CreationTime *string `json:"creationTime,omitempty"`
+
+	// Output only. The time when initial data backfill completed, in RFC3339 format.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Replica.backfill_completion_time
+	BackfillCompletionTime *string `json:"backfillCompletionTime,omitempty"`
+
+	// Output only. The time when the replica was assigned as primary, in RFC3339 format.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Replica.primary_assignment_time
+	PrimaryAssignmentTime *string `json:"primaryAssignmentTime,omitempty"`
+
+	// Output only. The time when primary assignment completed, in RFC3339 format.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Replica.primary_assignment_completion_time
+	PrimaryAssignmentCompletionTime *string `json:"primaryAssignmentCompletionTime,omitempty"`
+
+	// Output only. The regional failover reservation resource name for this
+	// replica's location, if the dataset has a failover reservation.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Replica.failover_reservation_uri
+	FailoverReservationURI *string `json:"failoverReservationURI,omitempty"`
 }
 
 // +genclient
