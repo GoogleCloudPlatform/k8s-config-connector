@@ -25,12 +25,11 @@ package pubsub
 
 import (
 	pb "cloud.google.com/go/pubsub/v2/apiv1/pubsubpb"
-	krmbigqueryv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/bigquery/v1beta1"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/pubsub/v1beta1"
-	krmstoragev1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/storage/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 )
 
+/* found existing non-generated mapping function "BigQueryConfig_FromProto", skipping
 func BigQueryConfig_FromProto(mapCtx *direct.MapContext, in *pb.BigQueryConfig) *krm.BigQueryConfig {
 	if in == nil {
 		return nil
@@ -47,6 +46,9 @@ func BigQueryConfig_FromProto(mapCtx *direct.MapContext, in *pb.BigQueryConfig) 
 	// MISSING: ServiceAccountEmail
 	return out
 }
+*/
+
+/* found existing non-generated mapping function "BigQueryConfig_ToProto", skipping
 func BigQueryConfig_ToProto(mapCtx *direct.MapContext, in *krm.BigQueryConfig) *pb.BigQueryConfig {
 	if in == nil {
 		return nil
@@ -63,6 +65,9 @@ func BigQueryConfig_ToProto(mapCtx *direct.MapContext, in *krm.BigQueryConfig) *
 	// MISSING: ServiceAccountEmail
 	return out
 }
+*/
+
+/* found existing non-generated mapping function "CloudStorageConfig_FromProto", skipping
 func CloudStorageConfig_FromProto(mapCtx *direct.MapContext, in *pb.CloudStorageConfig) *krm.CloudStorageConfig {
 	if in == nil {
 		return nil
@@ -83,28 +88,34 @@ func CloudStorageConfig_FromProto(mapCtx *direct.MapContext, in *pb.CloudStorage
 	// MISSING: ServiceAccountEmail
 	return out
 }
-func CloudStorageConfig_ToProto(mapCtx *direct.MapContext, in *krm.CloudStorageConfig) *pb.CloudStorageConfig {
-	if in == nil {
-		return nil
+*/
+
+/*
+found existing non-generated mapping function "CloudStorageConfig_ToProto", skipping
+
+	func CloudStorageConfig_ToProto(mapCtx *direct.MapContext, in *krm.CloudStorageConfig) *pb.CloudStorageConfig {
+		if in == nil {
+			return nil
+		}
+		out := &pb.CloudStorageConfig{}
+		if in.BucketRef != nil {
+			out.Bucket = in.BucketRef.External
+		}
+		out.FilenamePrefix = direct.ValueOf(in.FilenamePrefix)
+		out.FilenameSuffix = direct.ValueOf(in.FilenameSuffix)
+		// MISSING: FilenameDatetimeFormat
+		// MISSING: TextConfig
+		if oneof := CloudStorageConfigAvroConfig_ToProto(mapCtx, in.AvroConfig); oneof != nil {
+			out.OutputFormat = &pb.CloudStorageConfig_AvroConfig_{AvroConfig: oneof}
+		}
+		out.MaxDuration = direct.StringDuration_ToProto(mapCtx, in.MaxDuration)
+		out.MaxBytes = direct.ValueOf(in.MaxBytes)
+		// MISSING: MaxMessages
+		out.State = direct.Enum_ToProto[pb.CloudStorageConfig_State](mapCtx, in.State)
+		// MISSING: ServiceAccountEmail
+		return out
 	}
-	out := &pb.CloudStorageConfig{}
-	if in.BucketRef != nil {
-		out.Bucket = in.BucketRef.External
-	}
-	out.FilenamePrefix = direct.ValueOf(in.FilenamePrefix)
-	out.FilenameSuffix = direct.ValueOf(in.FilenameSuffix)
-	// MISSING: FilenameDatetimeFormat
-	// MISSING: TextConfig
-	if oneof := CloudStorageConfigAvroConfig_ToProto(mapCtx, in.AvroConfig); oneof != nil {
-		out.OutputFormat = &pb.CloudStorageConfig_AvroConfig_{AvroConfig: oneof}
-	}
-	out.MaxDuration = direct.StringDuration_ToProto(mapCtx, in.MaxDuration)
-	out.MaxBytes = direct.ValueOf(in.MaxBytes)
-	// MISSING: MaxMessages
-	out.State = direct.Enum_ToProto[pb.CloudStorageConfig_State](mapCtx, in.State)
-	// MISSING: ServiceAccountEmail
-	return out
-}
+*/
 func CloudStorageConfigAvroConfig_FromProto(mapCtx *direct.MapContext, in *pb.CloudStorageConfig_AvroConfig) *krm.CloudStorageConfigAvroConfig {
 	if in == nil {
 		return nil
