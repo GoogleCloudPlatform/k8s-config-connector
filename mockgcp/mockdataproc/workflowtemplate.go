@@ -67,6 +67,7 @@ func (s *workflowTemplateServer) CreateWorkflowTemplate(ctx context.Context, req
 
 	obj := proto.CloneOf(req.GetTemplate())
 	obj.Name = fqn
+	obj.Version = 1
 	obj.CreateTime = timestamppb.New(now)
 	obj.UpdateTime = timestamppb.New(now)
 
@@ -88,6 +89,11 @@ func (s *workflowTemplateServer) populateDefaultsForWorkflowTemplate(obj *pb.Wor
 			Placement: &pb.WorkflowTemplatePlacement_ManagedCluster{
 				ManagedCluster: &pb.ManagedCluster{},
 			},
+		}
+	}
+	if managedCluster := obj.Placement.GetManagedCluster(); managedCluster != nil {
+		if autoscaling := managedCluster.GetConfig().GetAutoscalingConfig(); autoscaling != nil {
+			autoscaling.PolicyUri = strings.Replace(autoscaling.PolicyUri, "/locations/", "/regions/", 1)
 		}
 	}
 }
@@ -143,11 +149,7 @@ type workflowTemplateName struct {
 }
 
 func (n *workflowTemplateName) String() string {
-	locationType := n.LocationType
-	if locationType == "" {
-		locationType = "regions"
-	}
-	return fmt.Sprintf("projects/%s/%s/%s/workflowTemplates/%s", n.Project.ID, locationType, n.Region, n.Name)
+	return fmt.Sprintf("projects/%s/regions/%s/workflowTemplates/%s", n.Project.ID, n.Region, n.Name)
 }
 
 // parseWorkflowTemplateName parses a string into an WorkflowTemplateName.

@@ -58,6 +58,8 @@ func buildOperationName(prefix string) string {
 	if prefix != "" {
 		if strings.Contains(prefix, "{{operationID}}") {
 			format = prefix
+		} else if strings.Contains(prefix, "/operations/") {
+			return prefix
 		} else {
 			format = prefix + "/" + format
 		}
@@ -67,6 +69,10 @@ func buildOperationName(prefix string) string {
 	name := strings.ReplaceAll(format, "{{operationID}}", operationID)
 
 	return name
+}
+
+func (s *Operations) GenerateOperationName(prefix string) string {
+	return buildOperationName(prefix)
 }
 
 func (s *Operations) NewLRO(ctx context.Context) (*pb.Operation, error) {

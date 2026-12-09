@@ -25,6 +25,7 @@ import (
 	"time"
 
 	pb "cloud.google.com/go/dataproc/v2/apiv1/dataprocpb"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common/projects"
 	longrunningpb "google.golang.org/genproto/googleapis/longrunning"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -49,7 +50,7 @@ func (s *batchControllerServer) GetBatch(ctx context.Context, req *pb.GetBatchRe
 
 	obj := &pb.Batch{}
 	if err := s.storage.Get(ctx, fqn, obj); err != nil {
-		return nil, err
+		return nil, status.Errorf(codes.NotFound, "Not found: Batch %s", fqn)
 	}
 
 	return obj, nil
@@ -68,10 +69,13 @@ func (s *batchControllerServer) CreateBatch(ctx context.Context, req *pb.CreateB
 	labels["managed-by-cnrm"] = "true"
 	labels["goog-dataproc-batch-id"] = req.BatchId
 	labels["goog-dataproc-location"] = name.Location
-	labels["goog-dataproc-batch-uuid"] = req.RequestId
-	labels["goog-dataproc-drz-resource-uuid"] = "batch-" + req.RequestId
+	labels["goog-dataproc-batch-uuid"] = "00000000-0000-0000-0000-000000000001"
+	labels["goog-dataproc-drz-resource-uuid"] = "batch-00000000-0000-0000-0000-000000000001"
 	properties := make(map[string]string)
 	properties["spark:spark.app.name"] = fqn
+	properties["spark:spark.dataproc.autotuning.cohortId"] = "00000000-0000-0000-0000-000000000001"
+	properties["spark:spark.dataproc.engine"] = "default"
+	properties["spark:spark.dataproc.lightningEngine.runtime"] = "default"
 	properties["spark:spark.dataproc.scaling.version"] = "2"
 	properties["spark:spark.driver.cores"] = "4"
 	properties["spark:spark.driver.memory"] = "9600m"
@@ -83,9 +87,11 @@ func (s *batchControllerServer) CreateBatch(ctx context.Context, req *pb.CreateB
 	obj := &pb.Batch{}
 	obj.Name = fqn
 	obj.CreateTime = timestamppb.New(now)
+	obj.Creator = "user@example.com"
 	obj.EnvironmentConfig = &pb.EnvironmentConfig{
 		ExecutionConfig: &pb.ExecutionConfig{
 			AuthenticationConfig: &pb.AuthenticationConfig{},
+			ServiceAccount:       fmt.Sprintf("%d-compute@developer.gserviceaccount.com", name.Project.Number),
 			Ttl:                  durationpb.New(14400 * time.Second),
 		},
 		PeripheralsConfig: &pb.PeripheralsConfig{
@@ -100,7 +106,7 @@ func (s *batchControllerServer) CreateBatch(ctx context.Context, req *pb.CreateB
 	obj.Labels = labels
 	obj.RuntimeConfig = &pb.RuntimeConfig{
 		Properties: properties,
-		Version:    "2.2.39",
+		Version:    "2.2.92",
 	}
 	obj.RuntimeInfo = &pb.RuntimeInfo{
 		ApproximateUsage: &pb.UsageMetrics{
@@ -108,11 +114,14 @@ func (s *batchControllerServer) CreateBatch(ctx context.Context, req *pb.CreateB
 			MilliDcuSeconds:         711000,
 			ShuffleStorageGbSeconds: 72000,
 		},
-		OutputUri: "gs://dataproc-staging-us-central1-${projectNumber}-hyktfe58/google-cloud-dataproc-metainfo/fffc30c2-/jobs/srvls-batch-27e5b2b4/driveroutput",
+		OutputUri: "gs://dataproc-staging-us-central1-${projectNumber}-12345678/google-cloud-dataproc-metainfo/00000000-0000-0000-0000-000000000001/jobs/srvls-batch-00000000-0000-0000-0000-000000000001/driveroutput",
 	}
 	obj.State = pb.Batch_SUCCEEDED
 	obj.StateTime = timestamppb.New(now)
-	obj.Uuid = req.RequestId
+	obj.Uuid = "00000000-0000-0000-0000-000000000001"
+	lroPrefix := fmt.Sprintf("projects/%s/regions/%s", name.Project.ID, name.Location)
+	opName := s.operations.GenerateOperationName(lroPrefix)
+	obj.Operation = opName
 	obj.StateHistory = []*pb.Batch_StateHistory{
 		{
 			State:          pb.Batch_PENDING,
@@ -123,12 +132,11 @@ func (s *batchControllerServer) CreateBatch(ctx context.Context, req *pb.CreateB
 		return nil, err
 	}
 
-	lroPrefix := fmt.Sprintf("projects/%s/regions/%s", name.Project, name.Location)
 	lroMetadata := &pb.BatchOperationMetadata{
 		Batch:         fqn,
 		OperationType: pb.BatchOperationMetadata_BATCH,
 		Description:   "Batch",
-		BatchUuid:     req.RequestId,
+		BatchUuid:     obj.Uuid,
 		CreateTime:    timestamppb.New(now),
 		DoneTime:      timestamppb.New(now),
 		Labels:        labels,
@@ -136,14 +144,16 @@ func (s *batchControllerServer) CreateBatch(ctx context.Context, req *pb.CreateB
 			"No runtime version specified. Using the default runtime version. It is recommended to select a specific major.minor runtime version in production, as the default runtime version may change at any time.",
 		},
 	}
-	return s.operations.StartLRO(ctx, lroPrefix, lroMetadata, func() (proto.Message, error) {
+	return s.operations.StartLRO(ctx, opName, lroMetadata, func() (proto.Message, error) {
 		obj.StateHistory = append(obj.StateHistory, &pb.Batch_StateHistory{
 			State:          pb.Batch_RUNNING,
 			StateStartTime: timestamppb.New(now),
 		})
+		if err := s.storage.Update(ctx, fqn, obj); err != nil {
+			return nil, err
+		}
 		return obj, nil
 	})
-
 }
 
 func (s *batchControllerServer) DeleteBatch(ctx context.Context, req *pb.DeleteBatchRequest) (*emptypb.Empty, error) {
@@ -163,13 +173,13 @@ func (s *batchControllerServer) DeleteBatch(ctx context.Context, req *pb.DeleteB
 }
 
 type batchName struct {
-	Project  string
+	Project  *projects.ProjectData
 	Batch    string
 	Location string
 }
 
 func (n *batchName) String() string {
-	return fmt.Sprintf("projects/%s/locations/%s/batches/%s", n.Project, n.Location, n.Batch)
+	return fmt.Sprintf("projects/%s/locations/%s/batches/%s", n.Project.ID, n.Location, n.Batch)
 }
 
 // parseBatchName parses a string into a batchName.
@@ -178,8 +188,12 @@ func (s *MockService) parseBatchName(name string) (*batchName, error) {
 	tokens := strings.Split(name, "/")
 
 	if len(tokens) == 6 && tokens[0] == "projects" && tokens[2] == "locations" && tokens[4] == "batches" {
+		project, err := s.Projects.GetProjectByID(tokens[1])
+		if err != nil {
+			return nil, err
+		}
 		name := &batchName{
-			Project:  tokens[1],
+			Project:  project,
 			Location: tokens[3],
 			Batch:    tokens[5],
 		}
