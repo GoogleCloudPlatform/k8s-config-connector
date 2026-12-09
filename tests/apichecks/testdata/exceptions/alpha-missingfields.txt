@@ -1445,8 +1445,6 @@
 [missing_field] crd=backupdrdatasources.backupdr.cnrm.cloud.google.com version=v1alpha1: field ".spec.dataSourceGcpResource.diskDatasourceProperties.type" is not set in unstructured objects
 [missing_field] crd=backupdrdatasources.backupdr.cnrm.cloud.google.com version=v1alpha1: field ".spec.dataSourceGcpResource.location" is not set in unstructured objects
 [missing_field] crd=backupdrdatasources.backupdr.cnrm.cloud.google.com version=v1alpha1: field ".spec.dataSourceGcpResource.type" is not set in unstructured objects
-[missing_field] crd=backupdrdatasources.backupdr.cnrm.cloud.google.com version=v1alpha1: field ".spec.labels" is not set in unstructured objects
-[missing_field] crd=backupdrdatasources.backupdr.cnrm.cloud.google.com version=v1alpha1: field ".spec.parentRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=backupdrdatasources.backupdr.cnrm.cloud.google.com version=v1alpha1: field ".spec.totalStoredBytes" is not set in unstructured objects
 [missing_field] crd=backupdrmanagementservers.backupdr.cnrm.cloud.google.com version=v1alpha1: field ".spec.description" is not set in unstructured objects
 [missing_field] crd=backupdrmanagementservers.backupdr.cnrm.cloud.google.com version=v1alpha1: field ".spec.labels" is not set in unstructured objects
