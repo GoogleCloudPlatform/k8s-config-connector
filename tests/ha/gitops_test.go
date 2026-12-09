@@ -34,6 +34,7 @@ func TestGitOps(t *testing.T) {
 	gitopsNamespaces := []string{"gitops-ns-1", "gitops-ns-2", "gitops-ns-3"}
 	e := harness.NewEnv(t,
 		harness.WithExtraAPIs("bigqueryconnection.googleapis.com"),
+		harness.WithExtraManagerRoles("roles/bigquery.connectionAdmin"),
 		harness.WithPrivateClusters(),
 		harness.WithNetworkTopology(harness.TopologySharedVPC),
 		harness.WithHubCluster(),
@@ -351,7 +352,11 @@ metadata:
   name: %s-direct-bqconn
   namespace: %s
 spec:
-  location: US
+  location: us
+  projectRef:
+    external: %s
+  friendlyName: "temporary: %s connection"
+  description: "temporary: %s connection"
   cloudResource: {}
 ---
 apiVersion: monitoring.cnrm.cloud.google.com/v1beta1
@@ -362,7 +367,7 @@ metadata:
 spec:
   displayName: "temporary: %s gitops group"
   filter: resource.metadata.name=has_substring("%s-nothing")
-`, e.Marker(), namespaces[0], e.Marker(), namespaces[0], e.Marker(), namespaces[0], e.Marker(), e.Marker(), e.Marker(), namespaces[0], e.Marker(), namespaces[0], e.Marker(), e.Marker())
+`, e.Marker(), namespaces[0], e.Marker(), namespaces[0], e.Marker(), namespaces[0], e.Marker(), e.Marker(), e.Marker(), namespaces[0], proj, e.Marker(), e.Marker(), e.Marker(), namespaces[0], e.Marker(), e.Marker())
 
 		e.AddResourceManifest(manifest)
 		for _, c := range e.Clusters() {
@@ -370,6 +375,7 @@ spec:
 				t.Fatalf("applying direct resources: %v", err)
 			}
 		}
+		expectReconciled(ctx, t, e, first)
 		expectSynced(ctx, t, e, first)
 	})
 
@@ -405,6 +411,7 @@ spec:
 		if err := pushGitOpsManifests(ctx, e, "feat: add initial gitops resources with sync-wave and depends-on", gitopsManifest); err != nil {
 			t.Fatalf("pushing gitops commit: %v", err)
 		}
+		expectReconciled(ctx, t, e, first)
 		expectSynced(ctx, t, e, first)
 	})
 
@@ -453,6 +460,7 @@ spec:
 			t.Fatalf("pushing gitops mutation: %v", err)
 		}
 		lastChange = time.Now()
+		expectReconciled(ctx, t, e, target)
 		expectSynced(ctx, t, e, target)
 	})
 
@@ -468,13 +476,25 @@ spec:
 		t.Logf("failback succeeded: %s", strings.TrimSpace(res.Stdout))
 		e.HandedOver(time.Now())
 		e.Leads(target, begin)
-		_, _ = e.WaitHealthy(ctx, t, target, healthyAfterCommand)
+		took, err := e.WaitHealthy(ctx, t, target, healthyAfterCommand)
+		if err != nil {
+			t.Fatalf("not healthy after failback: %v", err)
+		}
+		t.Logf("healthy %s after failback", took.Round(time.Second))
 	})
 
 	// Unplanned failover + rejoin: wait for automatic lease takeover
 	s.Run("unplanned/takeover-and-rejoin", []string{"failback/run"}, func(t *testing.T) {
 		leader := e.CurrentLeader()
 		standby := e.Other(leader)
+
+		t.Cleanup(func() {
+			for _, ns := range namespaces {
+				ss := "cnrm-controller-manager-" + ns
+				_, _ = e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "scale", "statefulset", ss, "--replicas=1")
+			}
+			_, _ = e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterFault)
+		})
 
 		for _, ns := range namespaces {
 			ss := "cnrm-controller-manager-" + ns
@@ -507,7 +527,7 @@ spec:
 				t.Fatalf("scaling up manager %s: %v", ss, err)
 			}
 		}
-		if _, err := e.WaitHealthy(ctx, t, standby, healthyAfterCommand); err != nil {
+		if _, err := e.WaitHealthy(ctx, t, standby, healthyAfterFault); err != nil {
 			t.Fatalf("not healthy after leader rejoined: %v", err)
 		}
 	})

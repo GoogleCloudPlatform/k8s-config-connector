@@ -22,6 +22,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"gopkg.in/yaml.v2"
 )
 
 // testResource is one kind of Config Connector object that the tests create.
@@ -357,6 +359,80 @@ func (e *Env) SecretSynced(ctx context.Context, leader *Cluster) (bool, error) {
 	return false, fmt.Errorf("channel %s status is %s", channelName, strings.TrimSpace(res.Stdout))
 }
 
+func splitYAMLDocuments(text string) []string {
+	var docs []string
+	raw := strings.Split(text, "\n---")
+	for _, d := range raw {
+		trimmed := strings.TrimSpace(d)
+		if trimmed != "" {
+			docs = append(docs, trimmed)
+		}
+	}
+	return docs
+}
+
+func documentKey(doc string) string {
+	var meta struct {
+		Kind     string `json:"kind"`
+		Metadata struct {
+			Name      string `json:"name"`
+			Namespace string `json:"namespace"`
+		} `json:"metadata"`
+	}
+	if err := yaml.Unmarshal([]byte(doc), &meta); err != nil || meta.Kind == "" || meta.Metadata.Name == "" {
+		return ""
+	}
+	if meta.Metadata.Namespace != "" {
+		return meta.Kind + "/" + meta.Metadata.Namespace + "/" + meta.Metadata.Name
+	}
+	return meta.Kind + "/" + meta.Metadata.Name
+}
+
+func mergeManifests(base, incoming string) string {
+	baseDocs := splitYAMLDocuments(base)
+	incDocs := splitYAMLDocuments(incoming)
+
+	order := []string{}
+	docMap := make(map[string]string)
+
+	for _, d := range baseDocs {
+		k := documentKey(d)
+		if k != "" {
+			if _, ok := docMap[k]; !ok {
+				order = append(order, k)
+			}
+			docMap[k] = d
+		}
+	}
+	for _, d := range incDocs {
+		k := documentKey(d)
+		if k != "" {
+			if _, ok := docMap[k]; !ok {
+				order = append(order, k)
+			}
+			docMap[k] = d
+		}
+	}
+
+	var result []string
+	for _, k := range order {
+		result = append(result, docMap[k])
+	}
+	return strings.Join(result, "\n---\n")
+}
+
+func (e *Env) expectedCustomObjectCount() int {
+	docs := splitYAMLDocuments(e.customManifest)
+	count := 0
+	for _, d := range docs {
+		key := documentKey(d)
+		if key != "" && !strings.HasPrefix(key, "Secret/") {
+			count++
+		}
+	}
+	return count
+}
+
 // NotReconciled returns the test objects that the leader has not brought up to date.
 func (e *Env) NotReconciled(ctx context.Context, leader *Cluster) ([]string, error) {
 	objects, err := e.objects(ctx, leader)
@@ -364,7 +440,9 @@ func (e *Env) NotReconciled(ctx context.Context, leader *Cluster) ([]string, err
 		return nil, err
 	}
 	expectedCount := len(testResources)
-	if len(e.cfg.namespaces) > 0 {
+	if e.customManifest != "" {
+		expectedCount = e.expectedCustomObjectCount()
+	} else if len(e.cfg.namespaces) > 0 {
 		expectedCount = 6 * len(e.cfg.namespaces)
 	}
 	var waiting []string

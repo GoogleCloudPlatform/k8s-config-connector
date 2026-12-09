@@ -19,6 +19,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -149,16 +150,26 @@ func (e *Env) deleteResourcesDirectly(ctx context.Context) error {
 			}
 		}
 
-		res, err = e.gcloud(ctx, "bigquery", "connections", "list", project, "--location=US", "--format=value(name)")
-		if err == nil {
-			for _, line := range nonEmptyLines(res.Stdout) {
-				if strings.Contains(line, e.marker()) {
-					connID := line
-					if idx := strings.LastIndex(line, "/connections/"); idx != -1 {
-						connID = line[idx+len("/connections/"):]
+		if slices.Contains(e.cfg.extraAPIs, "bigqueryconnection.googleapis.com") {
+			url := fmt.Sprintf("https://bigqueryconnection.googleapis.com/v1/projects/%s/locations/us/connections?pageSize=1000", proj)
+			var resp struct {
+				Connections []struct {
+					Name         string `json:"name"`
+					FriendlyName string `json:"friendlyName"`
+					Description  string `json:"description"`
+				} `json:"connections"`
+			}
+			status, err := e.api(ctx, "GET", url, nil, &resp)
+			if err != nil && status != 404 {
+				errs = append(errs, fmt.Errorf("listing BigQuery connections in %s: %w", proj, err))
+			} else {
+				for _, conn := range resp.Connections {
+					if strings.Contains(conn.FriendlyName, e.marker()) || strings.Contains(conn.Description, e.marker()) {
+						delURL := "https://bigqueryconnection.googleapis.com/v1/" + conn.Name
+						if _, err := e.api(ctx, "DELETE", delURL, nil, nil); err != nil {
+							errs = append(errs, fmt.Errorf("deleting BigQuery connection %s: %w", conn.Name, err))
+						}
 					}
-					_, delErr := e.gcloud(ctx, "bigquery", "connections", "delete", connID, project, "--location=US", "--quiet")
-					errs = append(errs, delErr)
 				}
 			}
 		}

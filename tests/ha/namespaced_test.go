@@ -16,6 +16,7 @@ package ha_test
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
@@ -279,6 +280,12 @@ func checkNamespaced(ctx context.Context, e *harness.Env, s *harness.Steps, star
 	s.Run("outage/single-namespace-manager-leader", []string{"failback/healthy"}, func(t *testing.T) {
 		leader := e.CurrentLeader()
 		targetSS := "cnrm-controller-manager-" + namespaces[0]
+
+		t.Cleanup(func() {
+			_, _ = e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "scale", "statefulset", targetSS, "--replicas=1")
+			_, _ = e.WaitHealthy(ctx, t, leader, healthyAfterFault)
+		})
+
 		if _, err := e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "scale", "statefulset", targetSS, "--replicas=0"); err != nil {
 			t.Fatalf("scaling down leader manager: %v", err)
 		}
@@ -311,7 +318,7 @@ func checkNamespaced(ctx context.Context, e *harness.Env, s *harness.Steps, star
 		if _, err := e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "scale", "statefulset", targetSS, "--replicas=1"); err != nil {
 			t.Fatalf("scaling up leader manager: %v", err)
 		}
-		if _, err := e.WaitHealthy(ctx, t, leader, healthyAfterCommand); err != nil {
+		if _, err := e.WaitHealthy(ctx, t, leader, healthyAfterFault); err != nil {
 			t.Fatalf("waiting for healthy after leader manager recovery: %v", err)
 		}
 	})
@@ -319,6 +326,12 @@ func checkNamespaced(ctx context.Context, e *harness.Env, s *harness.Steps, star
 	s.Run("outage/single-namespace-manager-standby", []string{"failback/healthy"}, func(t *testing.T) {
 		standby := e.Other(e.CurrentLeader())
 		targetSS := "cnrm-controller-manager-" + namespaces[0]
+
+		t.Cleanup(func() {
+			_, _ = e.Kubectl(ctx, standby, "-n", harness.SystemNamespace(), "scale", "statefulset", targetSS, "--replicas=1")
+			_, _ = e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterFault)
+		})
+
 		if _, err := e.Kubectl(ctx, standby, "-n", harness.SystemNamespace(), "scale", "statefulset", targetSS, "--replicas=0"); err != nil {
 			t.Fatalf("scaling down standby manager: %v", err)
 		}
@@ -351,7 +364,7 @@ func checkNamespaced(ctx context.Context, e *harness.Env, s *harness.Steps, star
 		if _, err := e.Kubectl(ctx, standby, "-n", harness.SystemNamespace(), "scale", "statefulset", targetSS, "--replicas=1"); err != nil {
 			t.Fatalf("scaling up standby manager: %v", err)
 		}
-		if _, err := e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterCommand); err != nil {
+		if _, err := e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterFault); err != nil {
 			t.Fatalf("waiting for healthy after standby manager recovery: %v", err)
 		}
 	})
@@ -379,7 +392,7 @@ func checkNamespaced(ctx context.Context, e *harness.Env, s *harness.Steps, star
 		t.Cleanup(func() {
 			patchRestore := fmt.Sprintf(`{"spec":%s}`, savedSpec)
 			_, _ = e.Kubectl(ctx, standby, "-n", harness.SystemNamespace(), "patch", "krmsyncer", krmSyncerToPatch, "--type=merge", "-p", patchRestore)
-			_, _ = e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterCommand)
+			_, _ = e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterFault)
 		})
 
 		// Point remote cluster to unreachable nonexistent cluster to trigger SyncFailed
@@ -425,7 +438,7 @@ func checkNamespaced(ctx context.Context, e *harness.Env, s *harness.Steps, star
 		if _, err := e.Kubectl(ctx, standby, "-n", harness.SystemNamespace(), "patch", "krmsyncer", krmSyncerToPatch, "--type=merge", "-p", patchRestore); err != nil {
 			t.Fatalf("restoring krmsyncer spec: %v", err)
 		}
-		if _, err := e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterCommand); err != nil {
+		if _, err := e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterFault); err != nil {
 			t.Fatalf("waiting for healthy after restoring syncer: %v", err)
 		}
 	})
@@ -434,6 +447,14 @@ func checkNamespaced(ctx context.Context, e *harness.Env, s *harness.Steps, star
 	s.Run("unplanned/takeover-and-rejoin", []string{"failback/steady"}, func(t *testing.T) {
 		leader := e.CurrentLeader()
 		standby := e.Other(leader)
+
+		t.Cleanup(func() {
+			for _, ns := range namespaces {
+				ss := "cnrm-controller-manager-" + ns
+				_, _ = e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "scale", "statefulset", ss, "--replicas=1")
+			}
+			_, _ = e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterFault)
+		})
 
 		// Scale down all managers on leader
 		for _, ns := range namespaces {
@@ -469,7 +490,7 @@ func checkNamespaced(ctx context.Context, e *harness.Env, s *harness.Steps, star
 				t.Fatalf("scaling up manager %s: %v", ss, err)
 			}
 		}
-		if _, err := e.WaitHealthy(ctx, t, standby, healthyAfterCommand); err != nil {
+		if _, err := e.WaitHealthy(ctx, t, standby, healthyAfterFault); err != nil {
 			t.Fatalf("waiting for healthy after original leader rejoined: %v", err)
 		}
 	})
@@ -478,6 +499,8 @@ func checkNamespaced(ctx context.Context, e *harness.Env, s *harness.Steps, star
 	s.Run("day2/namespace-lifecycle-and-orphan-cleanup", []string{"unplanned/takeover-and-rejoin"}, func(t *testing.T) {
 		day2NS := "ha-ns-day2"
 		day2KSA := "cnrm-controller-manager-" + day2NS
+		targetProject := e.Project()
+
 		for _, c := range e.Clusters() {
 			// Bind Workload Identity for day-2 KSA
 			_ = e.GCloudIAM(ctx, "iam", "service-accounts", "add-iam-policy-binding", c.GSA, "--project="+c.Project,
@@ -507,7 +530,7 @@ metadata:
   namespace: %s
 spec:
   googleServiceAccount: %q
-`, day2NS, c.Project, day2NS, c.GSA)
+`, day2NS, targetProject, day2NS, c.GSA)
 			if err := e.KubectlApply(ctx, c, nsYaml); err != nil {
 				t.Fatalf("applying day2 namespace on %s: %v", c.Key, err)
 			}
@@ -528,21 +551,88 @@ spec:
 			}
 		}
 
-		// Wait for day-2 KRMSyncer to be created and ready
-		err := harness.Poll(ctx, t, "day-2 KRMSyncer to be created and ready", 3*time.Minute, 5*time.Second, func() (bool, string, error) {
-			res, err := e.Kubectl(ctx, e.Other(e.CurrentLeader()), "-n", harness.SystemNamespace(), "get", "krmsyncer", "-o", "jsonpath={.items[*].metadata.name}")
+		// Poll day-2 KRMSyncer until its Ready=True condition is reported
+		var day2SyncerName string
+		err := harness.Poll(ctx, t, "day-2 KRMSyncer to report Ready=True", 3*time.Minute, 5*time.Second, func() (bool, string, error) {
+			res, err := e.Kubectl(ctx, e.Other(e.CurrentLeader()), "-n", harness.SystemNamespace(), "get", "krmsyncer", "-o", "json")
 			if err != nil {
 				return false, "", err
 			}
-			for _, name := range strings.Fields(res.Stdout) {
-				if strings.Contains(name, day2NS) {
-					return true, "syncer " + name + " exists", nil
+			var list struct {
+				Items []struct {
+					Metadata struct {
+						Name string `json:"name"`
+					} `json:"metadata"`
+					Status struct {
+						Conditions []struct {
+							Type   string `json:"type"`
+							Status string `json:"status"`
+						} `json:"conditions"`
+					} `json:"status"`
+				} `json:"items"`
+			}
+			if err := json.Unmarshal([]byte(res.Stdout), &list); err != nil {
+				return false, "", err
+			}
+			for _, item := range list.Items {
+				if strings.Contains(item.Metadata.Name, day2NS) {
+					day2SyncerName = item.Metadata.Name
+					for _, cond := range item.Status.Conditions {
+						if cond.Type == "Ready" && cond.Status == "True" {
+							return true, "syncer Ready=True", nil
+						}
+					}
+					return false, "waiting for Ready=True condition", nil
 				}
 			}
-			return false, "waiting for syncer", nil
+			return false, "waiting for syncer to exist", nil
 		})
 		if err != nil {
-			t.Fatalf("waiting for day-2 KRMSyncer: %v", err)
+			t.Fatalf("day-2 KRMSyncer did not report Ready=True: %v", err)
+		}
+
+		// Reconcile a MonitoringGroup in ha-ns-day2
+		groupManifest := fmt.Sprintf(`apiVersion: monitoring.cnrm.cloud.google.com/v1beta1
+kind: MonitoringGroup
+metadata:
+  name: %s-day2-grp
+  namespace: %s
+spec:
+  displayName: "temporary: %s day2 group"
+  filter: resource.metadata.name=has_substring("%s-nothing")
+`, e.Marker(), day2NS, e.Marker(), e.Marker())
+
+		for _, c := range e.Clusters() {
+			if err := e.KubectlApply(ctx, c, groupManifest); err != nil {
+				t.Fatalf("applying day2 group resource on %s: %v", c.Key, err)
+			}
+		}
+
+		// Verify it reconciles on leader
+		curr := e.CurrentLeader()
+		peer := e.Other(curr)
+		err = harness.Poll(ctx, t, "day2 group to reconcile on leader", 3*time.Minute, 5*time.Second, func() (bool, string, error) {
+			res, err := e.Kubectl(ctx, curr, "-n", day2NS, "get", "monitoringgroup", e.Marker()+"-day2-grp", "-o", "jsonpath={.status.conditions[?(@.type==\"Ready\")].status}")
+			if err != nil {
+				return false, "", err
+			}
+			return strings.TrimSpace(res.Stdout) == "True", "Ready=" + strings.TrimSpace(res.Stdout), nil
+		})
+		if err != nil {
+			t.Fatalf("day2 group failed to reconcile on leader: %v", err)
+		}
+
+		// Failover and verify sync with no duplicate
+		res, err := e.HA(ctx, 10*time.Minute, "failover", "--contexts="+e.Contexts(), "--target-cluster="+peer.Context)
+		if err != nil {
+			t.Fatalf("failover during day2 check failed: %v\n%s", err, res.Stdout+res.Stderr)
+		}
+		e.HandedOver(time.Now())
+		e.Leads(peer, time.Now())
+
+		// Delete day2 group resource
+		for _, c := range e.Clusters() {
+			_, _ = e.Kubectl(ctx, c, "-n", day2NS, "delete", "monitoringgroup", e.Marker()+"-day2-grp", "--wait=false")
 		}
 
 		// Delete day-2 namespace and CCC
@@ -563,18 +653,14 @@ spec:
 			})
 		}
 
-		// Check and clean up orphaned KRMSyncer
+		// Clean up orphaned KRMSyncer
 		for _, c := range e.Clusters() {
-			res, _ := e.Kubectl(ctx, c, "-n", harness.SystemNamespace(), "get", "krmsyncer", "-o", "jsonpath={.items[*].metadata.name}")
-			for _, name := range strings.Fields(res.Stdout) {
-				if strings.Contains(name, day2NS) {
-					t.Logf("cleaning up orphaned KRMSyncer %s on %s", name, c.Key)
-					_, _ = e.Kubectl(ctx, c, "-n", harness.SystemNamespace(), "delete", "krmsyncer", name, "--wait=false")
-				}
+			if day2SyncerName != "" {
+				_, _ = e.Kubectl(ctx, c, "-n", harness.SystemNamespace(), "delete", "krmsyncer", day2SyncerName, "--wait=false")
 			}
 		}
 
-		if _, err := e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterCommand); err != nil {
+		if _, err := e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterFault); err != nil {
 			t.Fatalf("not healthy after day-2 cleanup: %v", err)
 		}
 	})

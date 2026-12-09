@@ -117,6 +117,13 @@ func WithNamespaces(namespaces ...string) EnvOption {
 	}
 }
 
+// WithExtraManagerRoles specifies additional IAM roles to grant to Config Connector's service account.
+func WithExtraManagerRoles(roles ...string) EnvOption {
+	return func(c *config) {
+		c.extraManagerRoles = append(c.extraManagerRoles, roles...)
+	}
+}
+
 // config is one run's settings.
 type config struct {
 	project          string
@@ -134,12 +141,13 @@ type config struct {
 	version string
 
 	// Options configured by EnvOption
-	multiProject    bool
-	extraAPIs       []string
-	privateClusters bool
-	hubCluster      bool
-	networkTopology NetworkTopology
-	namespaces      []string
+	multiProject      bool
+	extraAPIs         []string
+	extraManagerRoles []string
+	privateClusters   bool
+	hubCluster        bool
+	networkTopology   NetworkTopology
+	namespaces        []string
 }
 
 func loadConfig(opts ...EnvOption) (*config, error) {

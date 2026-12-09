@@ -21,6 +21,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
@@ -725,5 +726,85 @@ HA Status: HEALTHY
 
 	if CheckGuardrail("all good", crossVPCWarning) {
 		t.Errorf("CheckGuardrail matched warning when not present")
+	}
+}
+
+func TestInterruptHAWithoutDeadlock(t *testing.T) {
+	tmpDir := t.TempDir()
+	scriptPath := filepath.Join(tmpDir, "dummy-cli")
+	// Subprocess script that writes >64 KiB of data to stdout, prints the target marker,
+	// and waits for SIGINT.
+	scriptContent := `#!/usr/bin/env bash
+trap 'exit 130' SIGINT
+python3 -c "print('X' * 80000)"
+echo "No cluster reconciles resources"
+python3 -c "print('Y' * 80000)"
+while true; do
+  sleep 0.1
+done
+`
+	if err := os.WriteFile(scriptPath, []byte(scriptContent), 0o755); err != nil {
+		t.Fatalf("writing script: %v", err)
+	}
+
+	e := &Env{
+		cfg:     &config{cli: scriptPath},
+		workDir: tmpDir,
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	start := time.Now()
+	res, err := e.InterruptHA(ctx, "No cluster reconciles resources", "failover")
+	duration := time.Since(start)
+
+	if duration >= 5*time.Second {
+		t.Errorf("InterruptHA took %v, expected prompt return under 5s", duration)
+	}
+	if !strings.Contains(res.Stdout, "No cluster reconciles resources") {
+		t.Errorf("expected stdout to contain marker, got length %d", len(res.Stdout))
+	}
+	if len(res.Stdout) < 80000 {
+		t.Errorf("expected stdout to have captured >64 KiB, got %d bytes", len(res.Stdout))
+	}
+	if res.ExitCode == 0 && err == nil {
+		t.Errorf("expected non-zero exit code from interrupted process, got exit %d", res.ExitCode)
+	}
+}
+
+func TestParseRouterBGPStatus(t *testing.T) {
+	sampleJSON := []byte(`{
+  "result": {
+    "bgpPeerStatus": [
+      {
+        "name": "kcc-ha-peer-a0",
+        "status": "Up"
+      },
+      {
+        "name": "kcc-ha-peer-a1",
+        "status": "Up"
+      }
+    ],
+    "bestRoutesForRouter": [
+      {
+        "destRange": "172.16.1.0/28"
+      },
+      {
+        "destRange": "10.20.0.0/20"
+      }
+    ]
+  }
+}`)
+
+	statuses, routes, err := parseRouterBGPStatus(sampleJSON)
+	if err != nil {
+		t.Fatalf("parseRouterBGPStatus() error: %v", err)
+	}
+	if len(statuses) != 2 || statuses[0] != "Up" || statuses[1] != "Up" {
+		t.Errorf("statuses = %v, want [Up Up]", statuses)
+	}
+	if len(routes) != 2 || routes[0] != "172.16.1.0/28" || routes[1] != "10.20.0.0/20" {
+		t.Errorf("routes = %v, want [172.16.1.0/28 10.20.0.0/20]", routes)
 	}
 }

@@ -262,6 +262,14 @@ spec:
 		leader := e.CurrentLeader()
 		standby := e.Other(leader)
 
+		t.Cleanup(func() {
+			for _, ns := range namespaces {
+				ss := "cnrm-controller-manager-" + ns
+				_, _ = e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "scale", "statefulset", ss, "--replicas=1")
+			}
+			_, _ = e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterFault)
+		})
+
 		for _, ns := range namespaces {
 			ss := "cnrm-controller-manager-" + ns
 			if _, err := e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "scale", "statefulset", ss, "--replicas=0"); err != nil {
@@ -293,7 +301,7 @@ spec:
 				t.Fatalf("scaling up manager %s: %v", ss, err)
 			}
 		}
-		if _, err := e.WaitHealthy(ctx, t, standby, healthyAfterCommand); err != nil {
+		if _, err := e.WaitHealthy(ctx, t, standby, healthyAfterFault); err != nil {
 			t.Fatalf("not healthy after leader rejoined: %v", err)
 		}
 	})

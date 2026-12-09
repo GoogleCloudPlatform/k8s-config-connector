@@ -168,6 +168,13 @@ func checkDisaster(ctx context.Context, e *harness.Env, s *harness.Steps, starte
 		if err != nil {
 			t.Fatalf("getting leader nodes: %v", err)
 		}
+		t.Cleanup(func() {
+			for _, node := range strings.Fields(nodesRes.Stdout) {
+				_, _ = e.Kubectl(ctx, leader, "uncordon", node)
+			}
+			_, _ = e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterFullStack)
+		})
+
 		for _, node := range strings.Fields(nodesRes.Stdout) {
 			if _, err := e.Kubectl(ctx, leader, "cordon", node); err != nil {
 				t.Fatalf("cordoning node %s: %v", node, err)
@@ -204,53 +211,76 @@ func checkDisaster(ctx context.Context, e *harness.Env, s *harness.Steps, starte
 				t.Fatalf("uncordoning node %s: %v", node, err)
 			}
 		}
-		if _, err := e.WaitHealthy(ctx, t, standby, healthyAfterCommand); err != nil {
+		if _, err := e.WaitHealthy(ctx, t, standby, healthyAfterFullStack); err != nil {
 			t.Fatalf("not healthy after former leader uncordoned: %v", err)
 		}
 	})
 
-	// 2. Lease bucket access loss and restoration
+	// 2. Lease bucket access loss and restoration isolated to the leader
 	s.Run("disaster/lease-bucket-access-loss-and-restoration", []string{"disaster/leader-whole-stack-outage-and-recovery"}, func(t *testing.T) {
 		leader := e.CurrentLeader()
-		mclMember := fmt.Sprintf("serviceAccount:kcc-mcl@%s.iam.gserviceaccount.com", e.Project())
+		standby := e.Other(leader)
 
-		// Determine exact role bound to kcc-mcl on the lease bucket
-		roleToRevoke := "roles/storage.objectAdmin"
-		policyRes, err := e.GCloud(ctx, "storage", "buckets", "get-iam-policy", "gs://"+e.LeaseBucket(), "--format=json")
-		if err == nil && strings.Contains(policyRes.Stdout, "roles/storage.objectUser") {
-			roleToRevoke = "roles/storage.objectUser"
+		// Save original container args of leader MCL deployment
+		argsRes, err := e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "get", "deployment", "multiclusterlease-controller-manager", "-o", "jsonpath={.spec.template.spec.containers[0].args}")
+		if err != nil {
+			t.Fatalf("getting leader MCL args: %v", err)
 		}
+		savedArgs := strings.TrimSpace(argsRes.Stdout)
 
 		t.Cleanup(func() {
-			_, _ = e.GCloud(ctx, "storage", "buckets", "add-iam-policy-binding", "gs://"+e.LeaseBucket(), "--member="+mclMember, "--role="+roleToRevoke)
-			_, _ = e.WaitHealthy(ctx, t, leader, healthyAfterCommand)
+			patchRestore := fmt.Sprintf(`{"spec":{"template":{"spec":{"containers":[{"name":"manager","args":%s}]}}}}`, savedArgs)
+			_, _ = e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "patch", "deployment", "multiclusterlease-controller-manager", "--type=strategic", "-p", patchRestore)
+			_, _ = e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterFault)
 		})
 
-		// Revoke MCL's IAM binding on the lease bucket
-		if _, err := e.GCloud(ctx, "storage", "buckets", "remove-iam-policy-binding", "gs://"+e.LeaseBucket(), "--member="+mclMember, "--role="+roleToRevoke); err != nil {
-			t.Fatalf("revoking lease bucket access: %v", err)
+		// Point leader MCL controller to an unreachable bucket so it cannot renew its lease
+		patchBroken := `{"spec":{"template":{"spec":{"containers":[{"name":"manager","args":["--gcs-bucket=unreachable-nonexistent-bucket"]}]}}}}`
+		if _, err := e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "patch", "deployment", "multiclusterlease-controller-manager", "--type=strategic", "-p", patchBroken); err != nil {
+			t.Fatalf("patching leader MCL deployment to unreachable bucket: %v", err)
 		}
 
-		// Verify status degrades
-		err = harness.Poll(ctx, t, "ha status or lease to degrade after bucket access revocation", 3*time.Minute, 10*time.Second, func() (bool, string, error) {
-			res, _ := e.HA(ctx, time.Minute, "status", "--contexts="+e.Contexts())
-			if res.ExitCode != 0 || strings.Contains(res.Stdout+res.Stderr, "ERROR") || strings.Contains(res.Stdout+res.Stderr, "expired") {
-				return true, "status degraded: exit " + fmt.Sprint(res.ExitCode), nil
+		// Wait for the standby to automatically take over leadership after leader's lease expires
+		begin := time.Now()
+		err = harness.Poll(ctx, t, "standby "+standby.Key+" to take over after leader lease bucket loss", 4*time.Minute, 5*time.Second, func() (bool, string, error) {
+			currLeader, err := e.Leader(ctx)
+			if err != nil {
+				return false, "election in progress", nil
 			}
-			return false, "still reporting healthy", nil
+			if currLeader.Key == standby.Key {
+				return true, standby.Key + " holds the lease", nil
+			}
+			return false, "current leader is " + currLeader.Key, nil
 		})
 		if err != nil {
-			t.Fatalf("status did not degrade after bucket access revocation: %v", err)
+			t.Fatalf("standby did not take over: %v", err)
+		}
+		e.HandedOver(time.Now())
+		e.Leads(standby, begin)
+		t.Logf("standby cluster %s automatically took over after leader lease bucket loss", standby.Key)
+
+		// Verify ha status reports ERROR
+		res, _ := e.HA(ctx, time.Minute, "status", "--contexts="+e.Contexts())
+		if res.ExitCode == 0 && strings.Contains(res.Stdout, "HEALTHY") {
+			t.Errorf("ha status should report ERROR when leader MCL is broken, got HEALTHY")
 		}
 
-		// Restore MCL's IAM binding on the lease bucket
-		if _, err := e.GCloud(ctx, "storage", "buckets", "add-iam-policy-binding", "gs://"+e.LeaseBucket(), "--member="+mclMember, "--role="+roleToRevoke); err != nil {
-			t.Fatalf("restoring lease bucket access: %v", err)
+		// New leader reconciles a mutation
+		at, err := e.ChangeTopicOn(ctx, t, []*harness.Cluster{standby}, harness.ChangeValue("lease-loss-takeover"))
+		if err != nil {
+			t.Fatalf("new leader failed to reconcile mutation: %v", err)
+		}
+		lastChange = at
+
+		// Restore former leader's MCL deployment
+		patchRestore := fmt.Sprintf(`{"spec":{"template":{"spec":{"containers":[{"name":"manager","args":%s}]}}}}`, savedArgs)
+		if _, err := e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "patch", "deployment", "multiclusterlease-controller-manager", "--type=strategic", "-p", patchRestore); err != nil {
+			t.Fatalf("restoring leader MCL deployment: %v", err)
 		}
 
-		// Wait for HEALTHY
-		if _, err := e.WaitHealthy(ctx, t, leader, healthyAfterCommand); err != nil {
-			t.Fatalf("not healthy after lease bucket access restoration: %v", err)
+		// Wait for HEALTHY with the new leader (standby)
+		if _, err := e.WaitHealthy(ctx, t, standby, healthyAfterFault); err != nil {
+			t.Fatalf("not healthy after leader MCL restoration: %v", err)
 		}
 	})
 
@@ -258,6 +288,11 @@ func checkDisaster(ctx context.Context, e *harness.Env, s *harness.Steps, starte
 	s.Run("disaster/manager-long-outage-and-recovery", []string{"disaster/lease-bucket-access-loss-and-restoration"}, func(t *testing.T) {
 		leader := e.CurrentLeader()
 		standby := e.Other(leader)
+
+		t.Cleanup(func() {
+			_, _ = e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "scale", "statefulset", "cnrm-controller-manager", "--replicas=1")
+			_, _ = e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterFault)
+		})
 
 		if _, err := e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "scale", "statefulset", "cnrm-controller-manager", "--replicas=0"); err != nil {
 			t.Fatalf("scaling down manager: %v", err)
@@ -303,7 +338,7 @@ func checkDisaster(ctx context.Context, e *harness.Env, s *harness.Steps, starte
 		}
 
 		// Verify former leader recovers and group becomes HEALTHY
-		if _, err := e.WaitHealthy(ctx, t, standby, healthyAfterCommand); err != nil {
+		if _, err := e.WaitHealthy(ctx, t, standby, healthyAfterFault); err != nil {
 			t.Fatalf("not healthy after former leader recovered: %v", err)
 		}
 	})

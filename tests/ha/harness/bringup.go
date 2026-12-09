@@ -16,6 +16,7 @@ package harness
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
@@ -50,7 +51,6 @@ var managerRoles = []string{
 	"roles/pubsub.admin",
 	"roles/storage.admin",
 	"roles/compute.networkAdmin",
-	"roles/bigquery.admin",
 }
 
 // componentImages are the Config Connector images that the operator deploys.
@@ -406,11 +406,14 @@ func (e *Env) CreateNetworking(ctx context.Context) error {
 				{rA, regionA},
 				{rB, regionB},
 			} {
-				res, err := e.gcloud(ctx, "compute", "routers", "get-status", r.name, "--region="+r.region, "--project="+e.cfg.project, "--format=value(result.bgpPeerStatus[].status)")
+				res, err := e.gcloud(ctx, "compute", "routers", "get-status", r.name, "--region="+r.region, "--project="+e.cfg.project, "--format=json")
 				if err != nil {
 					return false, "", err
 				}
-				statuses := strings.Fields(res.Stdout)
+				statuses, _, err := parseRouterBGPStatus([]byte(res.Stdout))
+				if err != nil {
+					return false, "", fmt.Errorf("parsing router status: %w", err)
+				}
 				if len(statuses) < 2 {
 					return false, fmt.Sprintf("router %s has %d BGP peers reported", r.name, len(statuses)), nil
 				}
@@ -424,6 +427,35 @@ func (e *Env) CreateNetworking(ctx context.Context) error {
 		})
 	}
 	return nil
+}
+
+type routerStatusJSON struct {
+	Result struct {
+		BgpPeerStatus []struct {
+			Name   string `json:"name"`
+			Status string `json:"status"`
+		} `json:"bgpPeerStatus"`
+		BestRoutesForRouter []struct {
+			DestRange string `json:"destRange"`
+		} `json:"bestRoutesForRouter"`
+	} `json:"result"`
+}
+
+// parseRouterBGPStatus extracts BGP peer statuses and best route destination ranges from gcloud compute routers get-status --format=json output.
+func parseRouterBGPStatus(data []byte) ([]string, []string, error) {
+	var parsed routerStatusJSON
+	if err := json.Unmarshal(data, &parsed); err != nil {
+		return nil, nil, err
+	}
+	var statuses []string
+	for _, p := range parsed.Result.BgpPeerStatus {
+		statuses = append(statuses, p.Status)
+	}
+	var routes []string
+	for _, r := range parsed.Result.BestRoutesForRouter {
+		routes = append(routes, r.DestRange)
+	}
+	return statuses, routes, nil
 }
 
 // StartClusters asks GKE to create the clusters and does not wait for them.
@@ -543,7 +575,7 @@ func (e *Env) getCredentials(ctx context.Context) error {
 			continue
 		}
 		getCredsArgs := []string{"container", "clusters", "get-credentials", c.Name, "--project=" + c.Project, "--location=" + c.Region}
-		if e.cfg.privateClusters {
+		if e.cfg.privateClusters && c.Key != "hub" {
 			getCredsArgs = append(getCredsArgs, "--dns-endpoint")
 		}
 		if _, err := e.gcloud(ctx, getCredsArgs...); err != nil {
@@ -578,6 +610,8 @@ func (e *Env) CreateIdentities(ctx context.Context) error {
 		projectsToGrant = append(projectsToGrant, e.cfg.secondaryProject)
 	}
 
+	rolesToGrant := append(append([]string{}, managerRoles...), e.cfg.extraManagerRoles...)
+
 	for _, c := range e.AllClusters() {
 		project := "--project=" + c.Project
 		existing, err := e.serviceAccounts(ctx, c.Project)
@@ -592,7 +626,7 @@ func (e *Env) CreateIdentities(ctx context.Context) error {
 			}
 		}
 		for _, proj := range projectsToGrant {
-			for _, role := range managerRoles {
+			for _, role := range rolesToGrant {
 				if err := e.gcloudIAM(ctx, "projects", "add-iam-policy-binding", proj,
 					"--member=serviceAccount:"+c.GSA, "--role="+role, "--condition=None"); err != nil {
 					return err

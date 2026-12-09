@@ -27,6 +27,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"syscall"
 	"testing"
 	"time"
 )
@@ -266,12 +267,12 @@ func (e *Env) SetResourceManifest(manifest string) {
 	e.customManifest = manifest
 }
 
-// AddResourceManifest appends manifests to the suite's custom resource manifest.
+// AddResourceManifest appends manifests to the suite's custom resource manifest, merging by kind/namespace/name.
 func (e *Env) AddResourceManifest(manifest string) {
 	if e.customManifest == "" {
 		e.customManifest = manifest
 	} else {
-		e.customManifest += "\n---\n" + manifest
+		e.customManifest = mergeManifests(e.customManifest, manifest)
 	}
 }
 
@@ -288,15 +289,55 @@ func (e *Env) GCloudIAM(ctx context.Context, args ...string) error {
 	return e.gcloudIAM(ctx, args...)
 }
 
+// markerInterruptWriter safely captures process output, and when the marker is observed,
+// fires onMarker in a goroutine without blocking the writer.
+type markerInterruptWriter struct {
+	mu       sync.Mutex
+	buf      bytes.Buffer
+	marker   string
+	signaled bool
+	onMarker func()
+}
+
+func (w *markerInterruptWriter) Write(p []byte) (int, error) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	n, err := w.buf.Write(p)
+	if !w.signaled {
+		if w.marker == "" || strings.Contains(w.buf.String(), w.marker) {
+			w.signaled = true
+			if w.onMarker != nil {
+				go w.onMarker()
+			}
+		}
+	}
+	return n, err
+}
+
+func (w *markerInterruptWriter) String() string {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return w.buf.String()
+}
+
 // InterruptHA starts a config-connector ha command with the environment of the run,
-// waits until output starts, sends SIGINT, and waits for it to exit.
-func (e *Env) InterruptHA(ctx context.Context, args ...string) (Result, error) {
+// captures output without pipe deadlock, sends SIGINT (syscall.SIGINT) once output
+// contains marker (or on the first write if marker is empty), and waits for it to exit under timeout.
+func (e *Env) InterruptHA(ctx context.Context, marker string, args ...string) (Result, error) {
 	fullArgs := append([]string{"ha"}, args...)
 	cmd := exec.CommandContext(ctx, e.cfg.cli, fullArgs...)
-	cmd.Env = append(os.Environ(), e.commandEnv()...)
-	var stdout, stderr bytes.Buffer
-	r, w := io.Pipe()
-	cmd.Stdout = io.MultiWriter(&stdout, w)
+	cmd.Env = e.commandEnv()
+
+	var stderr bytes.Buffer
+	writer := &markerInterruptWriter{
+		marker: marker,
+		onMarker: func() {
+			if cmd.Process != nil {
+				_ = cmd.Process.Signal(syscall.SIGINT)
+			}
+		},
+	}
+	cmd.Stdout = writer
 	cmd.Stderr = &stderr
 
 	start := time.Now()
@@ -304,16 +345,22 @@ func (e *Env) InterruptHA(ctx context.Context, args ...string) (Result, error) {
 		return Result{}, err
 	}
 
-	// Read until first output arrives
-	buf := make([]byte, 128)
-	_, _ = r.Read(buf)
+	done := make(chan error, 1)
+	go func() {
+		done <- cmd.Wait()
+	}()
 
-	if cmd.Process != nil {
-		_ = cmd.Process.Signal(os.Interrupt)
+	var waitErr error
+	select {
+	case <-time.After(2 * time.Minute):
+		if cmd.Process != nil {
+			_ = cmd.Process.Kill()
+		}
+		waitErr = fmt.Errorf("timed out waiting for process to exit after interrupt")
+	case waitErr = <-done:
 	}
-	waitErr := cmd.Wait()
-	duration := time.Since(start)
 
+	duration := time.Since(start)
 	exitCode := 0
 	if waitErr != nil {
 		var exitErr *exec.ExitError
@@ -324,7 +371,7 @@ func (e *Env) InterruptHA(ctx context.Context, args ...string) (Result, error) {
 		}
 	}
 	return Result{
-		Stdout:   stdout.String(),
+		Stdout:   writer.String(),
 		Stderr:   stderr.String(),
 		ExitCode: exitCode,
 		Duration: duration,

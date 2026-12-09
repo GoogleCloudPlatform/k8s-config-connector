@@ -146,10 +146,23 @@ func (e *Env) readProjectStateFor(ctx context.Context, project string) (*project
 		state.Resources[l.category] = nonEmptyLines(res.Stdout)
 	}
 	if slices.Contains(e.cfg.extraAPIs, "bigqueryconnection.googleapis.com") {
-		res, err := e.gcloud(ctx, "bigquery", "connections", "list", "--location=US", "--project="+project, "--format=value(name)")
-		if err == nil {
-			state.Resources["BigQuery connections"] = nonEmptyLines(res.Stdout)
+		url := fmt.Sprintf("https://bigqueryconnection.googleapis.com/v1/projects/%s/locations/us/connections?pageSize=1000", project)
+		var resp struct {
+			Connections []struct {
+				Name         string `json:"name"`
+				FriendlyName string `json:"friendlyName"`
+				Description  string `json:"description"`
+			} `json:"connections"`
 		}
+		status, err := e.api(ctx, "GET", url, nil, &resp)
+		if err != nil && status != 404 {
+			return nil, fmt.Errorf("listing BigQuery connections in %s: %w", project, err)
+		}
+		var names []string
+		for _, conn := range resp.Connections {
+			names = append(names, conn.Name+" "+conn.FriendlyName+" "+conn.Description)
+		}
+		state.Resources["BigQuery connections"] = names
 	}
 	for _, m := range monitoredKinds {
 		objects, err := e.listMonitoringFor(ctx, project, m.url, m.field)

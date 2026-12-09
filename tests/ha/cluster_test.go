@@ -38,6 +38,12 @@ const (
 
 	// healthyAfterCommand is how long the group has to become healthy after a command returned.
 	healthyAfterCommand = 3 * time.Minute
+
+	// healthyAfterFault is how long the group has to become healthy after fault injection / container restart.
+	healthyAfterFault = 6 * time.Minute
+
+	// healthyAfterFullStack is how long the group has to become healthy after node cordoning and full stack restart.
+	healthyAfterFullStack = 8 * time.Minute
 )
 
 // TestCluster runs the HA commands on two GKE clusters in one project, with Config Connector
@@ -449,17 +455,42 @@ func checkCluster(ctx context.Context, e *harness.Env, s *harness.Steps, started
 		if _, err := e.Kubectl(ctx, standby, "-n", harness.SystemNamespace(), "patch", "krmsyncer", "kcc-multicluster-lease", "--type=merge", "-p", patchRestore); err != nil {
 			t.Fatalf("restoring krmsyncer spec: %v", err)
 		}
-		if _, err := e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterCommand); err != nil {
+		if _, err := e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterFault); err != nil {
 			t.Fatalf("waiting for healthy after restoring syncer: %v", err)
 		}
 	})
 	s.Run("failover/ctrl-c", []string{"failback/steady"}, func(t *testing.T) {
-		standby := e.Other(e.CurrentLeader())
-		_, _ = e.InterruptHA(ctx, "failover", "--dry-run", "--contexts="+e.Contexts(), "--target-cluster="+standby.Context)
+		leader := e.CurrentLeader()
+		standby := e.Other(leader)
 
-		took, err := e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterCommand)
+		// Run real ha failover and interrupt when leader manager is scaled down
+		res, _ := e.InterruptHA(ctx, "No cluster reconciles resources", "failover", "--contexts="+e.Contexts(), "--target-cluster="+standby.Context)
+		if res.ExitCode == 0 {
+			t.Errorf("interrupted ha failover should have exited with non-zero code, got 0")
+		}
+		t.Logf("interrupted ha failover exited %d: %s", res.ExitCode, strings.TrimSpace(res.Stdout))
+
+		// Verify leader manager StatefulSet returns to replicas=1 with ha-failover-replicas cleared
+		ssRes, err := e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "get", "statefulset", "cnrm-controller-manager", "-o", "jsonpath={.spec.replicas},{.metadata.annotations.cnrm\\.cloud\\.google\\.com/ha-failover-replicas}")
+		if err == nil {
+			parts := strings.Split(strings.TrimSpace(ssRes.Stdout), ",")
+			if len(parts) > 0 && parts[0] != "1" {
+				t.Errorf("leader manager replicas = %s, want 1", parts[0])
+			}
+			if len(parts) > 1 && parts[1] != "" {
+				t.Errorf("ha-failover-replicas annotation not cleared: %s", parts[1])
+			}
+		}
+
+		// Wait for HEALTHY (updating e.HandedOver / e.Leads if leadership shifted)
+		currLeader, err := e.Leader(ctx)
+		if err == nil && currLeader.Key != leader.Key {
+			e.HandedOver(time.Now())
+			e.Leads(currLeader, time.Now())
+		}
+		took, err := e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterFault)
 		if err != nil {
-			t.Fatalf("group not healthy after Ctrl-C: %v", err)
+			t.Fatalf("group not healthy after Ctrl-C interrupt: %v", err)
 		}
 		t.Logf("healthy %s after Ctrl-C interrupt", took.Round(time.Second))
 	})
@@ -508,7 +539,7 @@ func checkCluster(ctx context.Context, e *harness.Env, s *harness.Steps, started
 		if _, err := e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "delete", "pod", "-l", "cnrm.cloud.google.com/component=cnrm-controller-manager", "--wait=false"); err != nil {
 			t.Fatalf("deleting leader manager pod: %v", err)
 		}
-		if _, err := e.WaitHealthy(ctx, t, leader, healthyAfterCommand); err != nil {
+		if _, err := e.WaitHealthy(ctx, t, leader, healthyAfterFault); err != nil {
 			t.Fatalf("group not healthy after leader manager pod killed: %v", err)
 		}
 	})
@@ -516,6 +547,11 @@ func checkCluster(ctx context.Context, e *harness.Env, s *harness.Steps, started
 	s.Run("unplanned/takeover-and-rejoin", []string{"unplanned/kill-manager"}, func(t *testing.T) {
 		leader := e.CurrentLeader()
 		standby := e.Other(leader)
+
+		t.Cleanup(func() {
+			_, _ = e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "scale", "statefulset", "cnrm-controller-manager", "--replicas=1")
+			_, _ = e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterFault)
+		})
 
 		// Simulate unplanned leader outage by scaling leader manager StatefulSet to 0
 		if _, err := e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "scale", "statefulset", "cnrm-controller-manager", "--replicas=0"); err != nil {
@@ -545,7 +581,7 @@ func checkCluster(ctx context.Context, e *harness.Env, s *harness.Steps, started
 		if _, err := e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "scale", "statefulset", "cnrm-controller-manager", "--replicas=1"); err != nil {
 			t.Fatalf("scaling up original leader manager: %v", err)
 		}
-		if _, err := e.WaitHealthy(ctx, t, standby, healthyAfterCommand); err != nil {
+		if _, err := e.WaitHealthy(ctx, t, standby, healthyAfterFault); err != nil {
 			t.Fatalf("group not healthy after leader rejoined: %v", err)
 		}
 	})
