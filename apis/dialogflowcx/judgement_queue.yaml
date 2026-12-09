@@ -60,40 +60,54 @@ entries:
     group: dialogflowcx.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: triaged ParentRef to DialogflowCXAgentRef, confirmed singleton resource (no resourceID), confirmed no output-only fields for ObservedState, confirmed knowledgeConnectorSettings.agent is not a reference, and updated resource docs link
   - kind: DialogflowCXGenerativeSetting
     group: dialogflowcx.cnrm.cloud.google.com
     reason: empty-observedstate
     detail: nothing was generated into status.observedState; the proto probably marks no field OUTPUT_ONLY, so output fields landed in the Spec. Decide what belongs in status
-    status: open
+    status: resolved
+    resolution: edited
+    note: No output-only fields in GenerativeSettings proto; ObservedState commented out in status
   - kind: DialogflowCXGenerativeSetting
     group: dialogflowcx.cnrm.cloud.google.com
     reason: identity-root-unknown
     detail: pattern "projects/{project}/locations/{location}/agents/{agent}/generativeSettings" contains ancestor segment(s) agents/{agent} with no matching reference or field on DialogflowCXGenerativeSettingSpec
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*DialogflowCXAgentRef); removed ProjectRef and Location
   - kind: DialogflowCXGenerativeSetting
     group: dialogflowcx.cnrm.cloud.google.com
     reason: verify-resource-docs-link
     detail: 'none of these loaded as a page ending in /v3/projects.locations.agents.generativeSettings: https://docs.cloud.google.com/dialogflow/docs/reference/rest/v3/projects.locations.agents.generativeSettings, https://docs.cloud.google.com/dialogflow/cx/docs/reference/rest/v3/projects.locations.agents.generativeSettings'
-    status: open
+    status: resolved
+    resolution: edited
+    note: updated resource-docs URL to valid projects.locations.agents/getGenerativeSettings REST reference URL
   - kind: DialogflowCXGenerativeSetting
     group: dialogflowcx.cnrm.cloud.google.com
     field: .spec.agentRef
     reason: parent-ref-guessed
     detail: emitted as a reference to DialogflowCXAgentRef, read from the agents segment of projects/{project}/locations/{location}/agents/{agent}/generativeSettings; the field name comes from the pattern rather than the proto, so confirm both the name and the target
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*DialogflowCXAgentRef); removed ProjectRef and Location
   - kind: DialogflowCXGenerativeSetting
     group: dialogflowcx.cnrm.cloud.google.com
     field: .spec.knowledgeConnectorSettings.agent
     reason: possible-reference-by-sibling
     detail: the name matches DialogflowCXAgent, a resource this service declares; confirm whether it should be a reference
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: agent is a persona name string used in LLM prompts (e.g. 'You are <agent>'), not a reference to a DialogflowCXAgent resource
   - kind: DialogflowCXGenerativeSetting
     group: dialogflowcx.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: the parent is projects/{project}/locations/{location}/agents/{agent}, which already names the location; a reference to it could replace location and the root reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*DialogflowCXAgentRef); removed ProjectRef and Location
   - kind: DialogflowCXGenerator
     group: dialogflowcx.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
