@@ -61,6 +61,7 @@ func (s *modelService) UploadModel(ctx context.Context, req *pb.UploadModelReque
 
 	obj.CreateTime = timestamppb.New(now)
 	obj.UpdateTime = timestamppb.New(now)
+	s.populateDefaults(obj)
 
 	if err := s.storage.Create(ctx, fqn, obj); err != nil {
 		return nil, err
@@ -73,12 +74,51 @@ func (s *modelService) UploadModel(ctx context.Context, req *pb.UploadModelReque
 	}
 	opPrefix := name.StringWithProjectNumber()
 	return s.operations.StartLRO(ctx, opPrefix, op, func() (proto.Message, error) {
-		// Many fields are not populated in the LRO result
-		result := proto.CloneOf(obj)
-		result.CreateTime = nil
-		result.UpdateTime = nil
-		return result, nil
+		return &pb.UploadModelResponse{
+			Model:          fqn,
+			ModelVersionId: "1",
+		}, nil
 	})
+}
+
+func (s *modelService) populateDefaults(obj *pb.Model) {
+	if obj.VersionId == "" {
+		obj.VersionId = "1"
+	}
+	if len(obj.VersionAliases) == 0 {
+		obj.VersionAliases = []string{"default"}
+	}
+	if obj.VersionCreateTime == nil {
+		obj.VersionCreateTime = obj.CreateTime
+	}
+	if obj.VersionUpdateTime == nil {
+		obj.VersionUpdateTime = obj.UpdateTime
+	}
+	if obj.ModelSourceInfo == nil {
+		obj.ModelSourceInfo = &pb.ModelSourceInfo{
+			SourceType: pb.ModelSourceInfo_CUSTOM,
+		}
+	}
+	if len(obj.SupportedDeploymentResourcesTypes) == 0 {
+		obj.SupportedDeploymentResourcesTypes = []pb.Model_DeploymentResourcesType{
+			pb.Model_DEDICATED_RESOURCES,
+		}
+	}
+	if len(obj.SupportedInputStorageFormats) == 0 {
+		obj.SupportedInputStorageFormats = []string{
+			"jsonl", "bigquery", "csv", "tf-record", "tf-record-gzip", "file-list",
+		}
+	}
+	if len(obj.SupportedOutputStorageFormats) == 0 {
+		obj.SupportedOutputStorageFormats = []string{
+			"jsonl", "bigquery",
+		}
+	}
+	if len(obj.SupportedExportFormats) == 0 {
+		obj.SupportedExportFormats = []*pb.Model_ExportFormat{
+			{},
+		}
+	}
 }
 
 type ModelName struct {
@@ -147,6 +187,7 @@ func (s *modelService) GetModel(ctx context.Context, req *pb.GetModelRequest) (*
 	if err := s.storage.Get(ctx, fqn, obj); err != nil {
 		return nil, err
 	}
+	s.populateDefaults(obj)
 
 	return obj, nil
 }
