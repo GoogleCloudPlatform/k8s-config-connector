@@ -78,13 +78,13 @@ Unlike the legacy analysis, it compiles all googleapis protos with `protoc` and 
 | Decision | Rule |
 |---|---|
 | `In-Scope (Released)` | Already released in KCC (`v1beta1`, or `v1alpha1` with a controller not listed in `BLOCKED_KINDS`) and passes all product/proto checks. |
-| `In-Scope (Tier 1)` | Unreleased (`net-new`, `in progress (types only)`, or `alpha` only in `BLOCKED_KINDS`), passes all product/proto checks, and needs no manual setup or brownfield blocker (`non_blocking_test_requirements.json` flags may still apply). |
-| `In-Scope (Tier 2)` | Unreleased, passes all product/proto checks, and listed in `manual_setup.json` (requires manual onboarding, allowlisting, hardware, billing association, or isolated org verification). |
+| `In-Scope (Tier 1)` | Unreleased (`net-new`, `in progress (types only)`, or `alpha` only in `BLOCKED_KINDS`), passes all product/proto checks, and needs no manual setup or `v1beta1` feature-gap dependency (`non_blocking_test_requirements.json` flags may still apply). |
+| `In-Scope (Tier 2)` | Unreleased, passes all product/proto checks, and listed in `manual_setup.json` or `blocked_on_v1beta1_feature_gap.json` (requires manual onboarding, allowlisting, hardware, billing association, isolated org verification, or prerequisite updates on an existing KCC `v1beta1` dependency). |
 | `In-Scope (Legacy Exception)` | Hit a drop rule (e.g., `non-ga-only`, `read-only`, `nondeclarative:*`), kept in scope because it is already released as `stable` (`v1beta1`). |
 | `In-Scope (Needs Review)` | Hit a drop rule or review flag, kept in scope because it is already released as `alpha` (`v1alpha1`, not in `BLOCKED_KINDS`). |
 | `Dropped` | Unreleased resource matching a drop rule (see below). |
 
-**Drop reasons** (and Tier 2 `manual-setup`), in precedence order. Every dropped row has `drop_reason`, `drop_detail` and a `drop_link` to the rule or data:
+**Drop reasons** (and Tier 2 `manual-setup` / `blocked-on-v1beta1-feature-gap`), in precedence order. Every dropped row has `drop_reason`, `drop_detail` and a `drop_link` to the rule or data:
 
 | Reason | Rule |
 |---|---|
@@ -98,13 +98,13 @@ Unlike the legacy analysis, it compiles all googleapis protos with `protoc` and 
 | `nondeclarative:data-plane` | Data-plane, version-snapshot, experiment/eval, or point-in-time backup/snapshot leaf collection (`nonDeclarativeLeafCollections`, excluding metadata-only resources in `_DATA_PLANE_PATTERN_EXEMPTIONS`), `*Object`/`*File`/`*Report`/`*Record` suffix (`_DATA_PLANE_NAME_SUFFIXES`, excluding `_DATA_PLANE_SUFFIX_EXEMPTIONS`), or explicit data-plane resource type (`nonDeclarativeDataPlaneResourceTypes`). See [DATA_PLANE_AND_EXEMPTIONS.md](./DATA_PLANE_AND_EXEMPTIONS.md). |
 | `nondeclarative:bulk-rpc` | Collection has bulk or purge RPCs without single-resource `Create`/`Update`/`Delete`. |
 | `nondeclarative:cross-resource-side-effects` | Resource mutates shared/external state across resources (`nonDeclarativeCrossResourceSideEffectTypes` in `nondeclarative.go`, e.g. `cloudkms/SingleTenantHsmInstance*`). |
-| `non-gcp-env` | API or resource targets non-GCP environments/deployments or dedicated bare-metal hardware outside GCP (`google.spanner.admin.omni.*`, `google.spanner.auth.*`, `google.devtools.resultstore.*`, `google.cloud.gsuiteaddons.*`, `google.cloud.channel.*`, `google.cloud.gdchardwaremanagement.*`, `google.cloud.baremetalsolution.*`, and external-env `vmmigration/{DatacenterConnector,MigratingVm,Source}`). See [MANUAL_SETUP_AND_NON_GCP_ENV.md](./MANUAL_SETUP_AND_NON_GCP_ENV.md). |
+| `non-gcp-env` | API or resource targets non-GCP environments/deployments or dedicated bare-metal hardware outside GCP (`google.spanner.admin.omni.*`, `google.spanner.auth.*`, `google.devtools.resultstore.*`, `google.cloud.gsuiteaddons.*`, `google.cloud.channel.*`, `google.cloud.baremetalsolution.*`, and external-env `vmmigration/{DatacenterConnector,MigratingVm,Source}`). See [MANUAL_SETUP_AND_NON_GCP_ENV.md](./MANUAL_SETUP_AND_NON_GCP_ENV.md). |
 | `saas` | Listed in `saas_exclusions.json` (**unreleased resources only**): vertical/application-layer SaaS product outside core GCP infrastructure scope, excluded unless customer-requested (e.g. `financialservices/*`). |
 | `manual-setup` | Listed in `manual_setup.json` (**unreleased resources only**): does **not** drop the row; classifies it as **`In-Scope (Tier 2)`** with `manual-setup: <reason>` in `flags` (service-team allowlisting/UI opt-in, partner/marketplace enrollment, external verification/colocation, dedicated bare-metal hardware quota, billing association/commitments, or org-level verification). See [MANUAL_SETUP_AND_NON_GCP_ENV.md](./MANUAL_SETUP_AND_NON_GCP_ENV.md). |
-| `blocked-on-brownfield` | Listed in `blocked_on_brownfield.json` (**unreleased resources only**): requires new fields or features on an existing KCC brownfield/parent resource (`#16072`). |
+| `blocked-on-v1beta1-feature-gap` | Listed in `blocked_on_v1beta1_feature_gap.json` (**unreleased resources only**): does **not** drop the row; classifies it as **`In-Scope (Tier 2)`** with `blocked-on-v1beta1-feature-gap: <reason>` in `flags` (requires new fields or features on an existing KCC `v1beta1` dependency, `#16072`). |
 | `parent-dropped` | All resource patterns sit under a `Dropped` ancestor resource (excluding platform roots like `projects/*`/`locations/*` and exempt auto-provisioned containers such as `discoveryengine` `Collection`/`SiteSearchEngine`). |
 
-Here "unreleased" means `net-new`, `in progress (types only)`, or `alpha` (`v1alpha1`-only) whose controller-backed kinds are all listed in `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`. Unreleased-only rules (`saas`, `manual-setup`, `blocked-on-brownfield`, and the flags in `non_blocking_test_requirements.json`) only apply to unreleased resources; other rules apply uniformly, and already-released drop-rule hits route via `_decision_for_drop()` to `In-Scope (Legacy Exception)` (`stable`) or `In-Scope (Needs Review)` (`alpha`).
+Here "unreleased" means `net-new`, `in progress (types only)`, or `alpha` (`v1alpha1`-only) whose controller-backed kinds are all listed in `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`. Unreleased-only rules (`saas`, `manual-setup`, `blocked-on-v1beta1-feature-gap`, and the flags in `non_blocking_test_requirements.json`) only apply to unreleased resources; other rules apply uniformly, and already-released drop-rule hits route via `_decision_for_drop()` to `In-Scope (Legacy Exception)` (`stable`) or `In-Scope (Needs Review)` (`alpha`).
 
 **KCC status** (`kcc_status`) records KCC's implementation state for the resource in `gcp_resources_all.*` (whether a resource is **released** vs **unreleased** is encoded in `decision`: `In-Scope (Released)`, `In-Scope (Legacy Exception)`, and `In-Scope (Needs Review)` are released, whereas `In-Scope (Tier 1)`, `In-Scope (Tier 2)`, and `Dropped` are unreleased):
 - `net-new`: no KCC kind yet.
@@ -130,12 +130,13 @@ Kinds are matched to protos through their `+kcc:proto` annotations. TF/DCL kinds
 
 The API's service prefix is found the way that test finds it, from the proto package in `protoPackages`. A package that no `generate.sh` uses yet is matched without its version, then by API name.
 
-**Flags** (`flags`) never change the drop vs. in-scope decision directly (Tier 2 sets `manual-setup: <reason>`). *(TODO: clean up overlapping flags such as `delete-via:*` vs `alias:*` and unused `suffix-exempt:*`.)*
+**Flags** (`flags`) never change the drop vs. in-scope decision directly (Tier 2 sets `manual-setup: <reason>` or `blocked-on-v1beta1-feature-gap: <reason>`). *(TODO: clean up overlapping flags such as `delete-via:*` vs `alias:*` and unused `suffix-exempt:*`.)*
 
 | Flag | Meaning |
 |---|---|
 | `nondeclarative:one-shot` | CREATE without UPDATE, and no DELETE or a `Cancel` RPC. `generate-types` needs `--allow-non-declarative` (`*Job` resources and `Cancel*` executions drop as `nondeclarative:ephemeral`; other one-shot resources stay in scope with this flag). |
 | `manual-setup: <reason>` | Set on `In-Scope (Tier 2)` rows from `manual_setup.json` (unreleased only). |
+| `blocked-on-v1beta1-feature-gap: <reason>` | Set on `In-Scope (Tier 2)` rows from `blocked_on_v1beta1_feature_gap.json` (unreleased only). |
 | `self-permission-setup` | Listed in `non_blocking_test_requirements.json` (unreleased only): requires granting self-service IAM role(s) on the test org/project. Not dropped. |
 | `new-folder-needed` | Listed in `non_blocking_test_requirements.json` (unreleased only): org/folder-only resource testable by creating a disposable `kind: Folder` in `dependencies.yaml`. Not dropped. |
 | `isolated-project-needed` | Listed in `non_blocking_test_requirements.json` (unreleased only): project singleton/settings resource testable without billing by creating a disposable `kind: Project` in `dependencies.yaml`. Not dropped. |
@@ -194,7 +195,7 @@ jq -r '.resources[] | select(.decision == "In-Scope (Legacy Exception)" and .kcc
 **Reproducibility.** The list depends only on the googleapis commit and on the KCC files it is built from. The same inputs give byte-for-byte identical files:
 - There are no timestamps or local paths.
 - Rows have a total order (API group, decision, KCC status, id) and every row uses the same fixed key order.
-- The rule data (`deprecated_services.json`, `cp_resources_list.json`, `saas_exclusions.json`, `manual_setup.json`, `blocked_on_brownfield.json`, `non_blocking_test_requirements.json`, the `serviceprefixes` files) and the controllerbuilder rules are read from the analyzed KCC tree, not from wherever the script runs.
+- The rule data (`deprecated_services.json`, `cp_resources_list.json`, `saas_exclusions.json`, `manual_setup.json`, `blocked_on_v1beta1_feature_gap.json`, `non_blocking_test_requirements.json`, the `serviceprefixes` files) and the controllerbuilder rules are read from the analyzed KCC tree, not from wherever the script runs.
 - `meta.kcc_ref` is not `HEAD`. It is the newest commit that changed one of the KCC files the list is built from: the CRDs, `static_config.go`, the direct controllers, `apis/`, the rule data and the controllerbuilder rules (`KCC_INPUT_PATHS` in the script). The GitHub links point at it. A commit that only touches other files doesn't move it, and that includes the commit that checks the list in. So running the script again on the commit that contains the list writes the same file.
 
 To get identical output on any machine:
