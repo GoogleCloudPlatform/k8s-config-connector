@@ -155,7 +155,18 @@ OK
     "executionSpec": {
       "serviceAccount": "${projectNumber}-compute@developer.gserviceaccount.com"
     },
-    "executionStatus": {},
+    "executionStatus": {
+      "latestJob": {
+        "labels": {
+          "cnrm-test": "true",
+          "managed-by-cnrm": "true"
+        },
+        "name": "projects/${projectNumber}/locations/us-central1/lakes/dataplexlake-${uniqueId}/tasks/dataplextask-minimal-${uniqueId}/jobs/0123456789abcdef",
+        "trigger": "TASK_CONFIG",
+        "uid": "0123456789abcdef"
+      },
+      "updateTime": "2024-04-01T12:34:56.123456Z"
+    },
     "labels": {
       "cnrm-test": "true",
       "managed-by-cnrm": "true"
@@ -192,6 +203,10 @@ OK
   },
   "executionStatus": {
     "latestJob": {
+      "labels": {
+        "cnrm-test": "true",
+        "managed-by-cnrm": "true"
+      },
       "name": "projects/${projectNumber}/locations/us-central1/lakes/dataplexlake-${uniqueId}/tasks/dataplextask-minimal-${uniqueId}/jobs/0123456789abcdef",
       "trigger": "TASK_CONFIG",
       "uid": "0123456789abcdef"
@@ -280,6 +295,10 @@ OK
     },
     "executionStatus": {
       "latestJob": {
+        "labels": {
+          "cnrm-test": "true",
+          "managed-by-cnrm": "true"
+        },
         "name": "projects/${projectNumber}/locations/us-central1/lakes/dataplexlake-${uniqueId}/tasks/dataplextask-minimal-${uniqueId}/jobs/0123456789abcdef",
         "trigger": "TASK_CONFIG",
         "uid": "0123456789abcdef"
@@ -322,6 +341,10 @@ OK
   },
   "executionStatus": {
     "latestJob": {
+      "labels": {
+        "cnrm-test": "true",
+        "managed-by-cnrm": "true"
+      },
       "name": "projects/${projectNumber}/locations/us-central1/lakes/dataplexlake-${uniqueId}/tasks/dataplextask-minimal-${uniqueId}/jobs/0123456789abcdef",
       "trigger": "TASK_CONFIG",
       "uid": "0123456789abcdef"
