@@ -797,7 +797,7 @@ APIS_REL = "apis"
 BUILD_RELEASE_BUNDLE_REL = "dev/tasks/build-release-bundle"
 # Rule data next to this script (GREENFIELD_REL) that the list is computed from.
 RULE_FILES = ("coverage_skip.json", "policy_exclusions.json", "deprecated_services.json", "cp_resources_list.json",
-              "saas_exclusions.json", "manual_setup.json", "blocked_on_brownfield.json",
+              "saas_exclusions.json", "manual_setup.json", "blocked_on_v1beta1_feature_gap.json",
               "non_blocking_test_requirements.json")
 # Every file of the KCC tree that the list is computed from. meta.kcc_ref is the newest commit that changed one
 # of them (see kcc_input_commit), so the list only changes when its inputs do. Read them through kcc_input_path.
@@ -854,7 +854,7 @@ DROP_ORDER = ["deprecated", "non-ga-only", "no-public-proto",
               "nondeclarative:data-plane", "nondeclarative:bulk-rpc",
               "nondeclarative:cross-resource-side-effects",
               "skip-list", "example-api", "non-gcp-env",
-              "saas", "manual-setup", "blocked-on-brownfield", "parent-dropped"]
+              "saas", "manual-setup", "blocked-on-v1beta1-feature-gap", "parent-dropped"]
 
 # Proto packages and physical-hardware resources targeting non-GCP deployments/environments.
 NON_GCP_ENV_PACKAGES = (
@@ -863,7 +863,6 @@ NON_GCP_ENV_PACKAGES = (
     ("google.devtools.resultstore.", "Bazel ResultStore (%s), non-GCP build tool service"),
     ("google.cloud.gsuiteaddons.", "Google Workspace add-ons (%s), non-GCP environment"),
     ("google.cloud.channel.", "Cloud Channel Partner Sales Console resale across GCP/Workspace/Maps/Chrome using apps.order DwD auth (%s), non-GCP environment"),
-    ("google.cloud.gdchardwaremanagement.", "Google Distributed Cloud physical rack/hardware ordering (%s), non-GCP environment"),
     ("google.cloud.baremetalsolution.", "Bare Metal Solution dedicated physical bare-metal hardware under specialized allowlist-only access (%s), non-GCP environment"),
 )
 NON_GCP_ENV_RESOURCE_TYPES = {
@@ -1439,7 +1438,7 @@ class ManageabilityClassifier:
         self.policy = self._load_patterns("policy_exclusions.json", "exclusions")
         self.saas_exclusions = self._load_patterns("saas_exclusions.json", "exclusions")
         self.manual_setup = self._load_patterns("manual_setup.json", "exclusions")
-        self.blocked_on_brownfield = self._load_patterns("blocked_on_brownfield.json", "exclusions")
+        self.blocked_on_v1beta1_feature_gap = self._load_patterns("blocked_on_v1beta1_feature_gap.json", "exclusions")
         self.non_blocking_test_reqs = self._load_patterns("non_blocking_test_requirements.json", "flags")
         self._load_blocked_kinds()
         self._load_deprecated_kinds()
@@ -2592,10 +2591,10 @@ class ManageabilityClassifier:
         """Selects decision and primary drop reason (preserved for Legacy Exception / Needs Review subsections)."""
         drops.sort(key=lambda d: DROP_ORDER.index(d[0]) if d[0] in DROP_ORDER else len(DROP_ORDER))
         if drops:
-            if is_unreleased and drops[0][0] == "manual-setup":
+            if is_unreleased and drops[0][0] in ("manual-setup", "blocked-on-v1beta1-feature-gap"):
                 rec["decision"] = DECISION_IN_SCOPE_TIER_2
                 rec["drop_reason"] = rec["drop_detail"] = rec["drop_link"] = rec["all_drop_reasons"] = ""
-                flags.append("manual-setup: %s" % drops[0][1].replace("; ", ", "))
+                flags.append("%s: %s" % (drops[0][0], drops[0][1].replace("; ", ", ")))
             else:
                 flags = [f for f in flags if not f.startswith(("pattern-exempt:", "suffix-exempt:"))]
                 rec["decision"] = self._decision_for_drop(rec, is_unreleased)
@@ -2660,11 +2659,11 @@ class ManageabilityClassifier:
             drops.append(("read-only", "neither CREATE nor UPDATE (nondeclarative.go Criterion 1.1)",
                           self.kcc_link(ND_REL, self.nd_rule_lines.get("1.1"))))
 
-        # Unreleased-only drops and legacy policy exclusions
+        # Unreleased-only Tier 2 / drops and legacy policy exclusions
         if is_unreleased:
             for pattern_list, reason in ((self.saas_exclusions, "saas"),
                                          (self.manual_setup, "manual-setup"),
-                                         (self.blocked_on_brownfield, "blocked-on-brownfield")):
+                                         (self.blocked_on_v1beta1_feature_gap, "blocked-on-v1beta1-feature-gap")):
                 hit = self._first_pattern_match(pattern_list, R["type"])
                 if hit:
                     drops.append((reason, hit[0], hit[1]))
