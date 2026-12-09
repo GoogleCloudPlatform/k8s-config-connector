@@ -768,22 +768,7 @@ func runScenario(ctx context.Context, t *testing.T, options ScenarioOptions, fix
 
 					for i := len(eventsBefore); i < len(eventsAfter); i++ {
 						event := eventsAfter[i]
-						isReadOnly := false
-						switch event.Request.Method {
-						case "GET":
-							isReadOnly = true
-						case "POST":
-							if strings.Contains(event.Request.URL, "/listNetworkEndpoints") ||
-								strings.Contains(event.Request.URL, "/listPerInstanceConfigs") ||
-								strings.Contains(event.Request.URL, ":getIamPolicy") {
-								isReadOnly = true
-							}
-						case "GRPC":
-							if strings.Contains(event.Request.URL, "/Get") || strings.Contains(event.Request.URL, "/List") {
-								isReadOnly = true
-							}
-						}
-						if !isReadOnly {
+						if !isReadOnlyRequest(event) {
 							t.Errorf("FAIL: unexpected event during re-reconciliation: %v", event)
 						}
 					}
@@ -961,6 +946,21 @@ func bytesToUnstructured(t *testing.T, bytes []byte, testID string, project test
 	t.Helper()
 	updatedBytes := testcontroller.ReplaceTestVars(t, bytes, testID, project)
 	return test.ToUnstructWithNamespace(t, updatedBytes, testID)
+}
+
+// isReadOnlyRequest reports whether a request to GCP only reads. Some reads are not GETs.
+func isReadOnlyRequest(event *test.LogEntry) bool {
+	switch event.Request.Method {
+	case "GET":
+		return true
+	case "POST":
+		return strings.Contains(event.Request.URL, "/listNetworkEndpoints") ||
+			strings.Contains(event.Request.URL, "/listPerInstanceConfigs") ||
+			strings.Contains(event.Request.URL, ":getIamPolicy")
+	case "GRPC":
+		return strings.Contains(event.Request.URL, "/Get") || strings.Contains(event.Request.URL, "/List")
+	}
+	return false
 }
 
 // verifyUserAgent verifies that the user agent is set to the expected KCC user agent for all requests
