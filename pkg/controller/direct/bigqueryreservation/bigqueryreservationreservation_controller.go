@@ -17,6 +17,7 @@ package bigqueryreservation
 import (
 	"context"
 	"fmt"
+	"maps"
 	"reflect"
 	"strings"
 
@@ -28,6 +29,8 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/directbase"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/registry"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/export"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/label"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/structuredreporting"
 	"google.golang.org/api/option"
 	"google.golang.org/protobuf/proto"
@@ -144,6 +147,7 @@ func (a *ReservationAdapter) Create(ctx context.Context, createOp *directbase.Cr
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
+	desiredPb.Labels = label.GCPLabels(desired)
 
 	req := &pb.CreateReservationRequest{
 		Parent:        a.id.Parent().String(),
@@ -183,6 +187,7 @@ func (a *ReservationAdapter) Update(ctx context.Context, updateOp *directbase.Up
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
+	desiredPb.Labels = label.GCPLabels(desired)
 
 	report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
 
@@ -241,6 +246,11 @@ func (a *ReservationAdapter) Update(ctx context.Context, updateOp *directbase.Up
 		paths = append(paths, "scheduling_policy")
 	}
 
+	if !maps.Equal(desiredPb.Labels, a.actual.Labels) {
+		report.AddField("labels", a.actual.Labels, desiredPb.Labels)
+		paths = append(paths, "labels")
+	}
+
 	if len(paths) == 0 {
 		log.V(2).Info("no field needs update", "name", a.id.String())
 		status := &krm.BigQueryReservationReservationStatus{}
@@ -270,6 +280,7 @@ func (a *ReservationAdapter) Update(ctx context.Context, updateOp *directbase.Up
 	log.V(2).Info("successfully updated Reservation", "name", updated.Name)
 
 	status := &krm.BigQueryReservationReservationStatus{}
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	status.ObservedState = BigQueryReservationReservationObservedState_FromProto(mapCtx, updated)
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
@@ -297,11 +308,15 @@ func (a *ReservationAdapter) Export(ctx context.Context) (*unstructured.Unstruct
 		return nil, err
 	}
 
-	tokens := strings.Split(a.actual.Name, "/")
-	u.SetName(tokens[5])
-	u.SetGroupVersionKind(krm.BigQueryReservationReservationGVK)
-
 	u.Object = uObj
+	tokens := strings.Split(a.actual.Name, "/")
+	if len(tokens) >= 6 {
+		u.SetName(tokens[5])
+	} else if a.id != nil {
+		u.SetName(a.id.ID())
+	}
+	u.SetGroupVersionKind(krm.BigQueryReservationReservationGVK)
+	export.SetLabels(u, a.actual.Labels)
 	return u, nil
 }
 
