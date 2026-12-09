@@ -111,11 +111,7 @@ func (s *instanceServer) populateDefaultsForInstance(name *instanceName, obj *pb
 	}
 
 	if obj.EffectiveMaintenanceVersion == nil {
-		obj.EffectiveMaintenanceVersion = new("MEMORYSTORE_20260313_01_02")
-	}
-
-	if obj.AvailableMaintenanceVersions == nil {
-		obj.AvailableMaintenanceVersions = []string{"MEMORYSTORE_20260313_01_02", "MEMORYSTORE_20260313_01_03"}
+		obj.EffectiveMaintenanceVersion = new("MEMORYSTORE_20260101_01_01")
 	}
 
 	if obj.KmsKey != nil && *obj.KmsKey != "" {
@@ -123,12 +119,20 @@ func (s *instanceServer) populateDefaultsForInstance(name *instanceName, obj *pb
 			EncryptionType:     pb.EncryptionInfo_CUSTOMER_MANAGED_ENCRYPTION,
 			KmsKeyVersions:     []string{*obj.KmsKey + "/cryptoKeyVersions/1"},
 			KmsKeyPrimaryState: pb.EncryptionInfo_ENABLED,
+			LastUpdateTime:     timestamppb.Now(),
 		}
 	} else {
 		if obj.EncryptionInfo == nil {
 			obj.EncryptionInfo = &pb.EncryptionInfo{
 				EncryptionType: pb.EncryptionInfo_GOOGLE_DEFAULT_ENCRYPTION,
 			}
+		}
+	}
+
+	if obj.TransitEncryptionMode == pb.Instance_SERVER_AUTHENTICATION {
+		if obj.ServerCaMode == nil || *obj.ServerCaMode == pb.Instance_SERVER_CA_MODE_UNSPECIFIED {
+			mode := pb.Instance_SERVER_CA_MODE_GOOGLE_MANAGED_PER_INSTANCE_CA
+			obj.ServerCaMode = &mode
 		}
 	}
 
@@ -282,8 +286,28 @@ func (s *instanceServer) populateDefaultsForInstance(name *instanceName, obj *pb
 	if obj.ZoneDistributionConfig.Mode == pb.ZoneDistributionConfig_ZONE_DISTRIBUTION_MODE_UNSPECIFIED {
 		obj.ZoneDistributionConfig.Mode = pb.ZoneDistributionConfig_MULTI_ZONE
 	}
-	if obj.ZoneDistributionConfig.Mode == pb.ZoneDistributionConfig_MULTI_ZONE && len(obj.ZoneDistributionConfig.Zones) > 0 {
-		obj.ZoneDistributionConfig.ActiveZones = obj.ZoneDistributionConfig.Zones
+	if obj.ZoneDistributionConfig.Mode == pb.ZoneDistributionConfig_SINGLE_ZONE && obj.ZoneDistributionConfig.Zone != "" {
+		obj.ZoneDistributionConfig.ActiveZones = []string{obj.ZoneDistributionConfig.Zone}
+	}
+	if obj.ZoneDistributionConfig.Mode == pb.ZoneDistributionConfig_MULTI_ZONE {
+		if len(obj.ZoneDistributionConfig.Zones) > 0 {
+			obj.ZoneDistributionConfig.ActiveZones = obj.ZoneDistributionConfig.Zones
+		} else if len(obj.ZoneDistributionConfig.ActiveZones) == 0 {
+			if name.Location == "us-central1" {
+				if strings.HasPrefix(name.Name, "dependency-") {
+					obj.ZoneDistributionConfig.ActiveZones = []string{"us-central1-c", "us-central1-f"}
+				} else {
+					obj.ZoneDistributionConfig.ActiveZones = []string{"us-central1-b", "us-central1-f"}
+				}
+			} else if name.Location == "us-east1" {
+				obj.ZoneDistributionConfig.ActiveZones = []string{"us-east1-b", "us-east1-c"}
+			} else {
+				obj.ZoneDistributionConfig.ActiveZones = []string{
+					fmt.Sprintf("%s-a", name.Location),
+					fmt.Sprintf("%s-b", name.Location),
+				}
+			}
+		}
 	}
 	if obj.EngineVersion == "" {
 		obj.EngineVersion = "VALKEY_7_2"

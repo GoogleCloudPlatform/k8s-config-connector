@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
@@ -1886,13 +1887,9 @@ X-Xss-Protection: 0
     "automatedBackupConfig": {
       "automatedBackupMode": "DISABLED"
     },
-    "availableMaintenanceVersions": [
-      "MEMORYSTORE_20260313_01_02",
-      "MEMORYSTORE_20260313_01_03"
-    ],
     "createTime": "2024-04-01T12:34:56.123456Z",
     "deletionProtectionEnabled": false,
-    "effectiveMaintenanceVersion": "MEMORYSTORE_20260313_01_02",
+    "effectiveMaintenanceVersion": "MEMORYSTORE_20260101_01_01",
     "encryptionInfo": {
       "encryptionType": "GOOGLE_DEFAULT_ENCRYPTION"
     },
@@ -1950,6 +1947,9 @@ X-Xss-Protection: 0
     "uid": "111111111111111111111",
     "updateTime": "2024-04-01T12:34:56.123456Z",
     "zoneDistributionConfig": {
+      "activeZones": [
+        "us-central1-a"
+      ],
       "mode": "SINGLE_ZONE",
       "zone": "us-central1-a"
     }
@@ -2890,13 +2890,9 @@ X-Xss-Protection: 0
   "automatedBackupConfig": {
     "automatedBackupMode": 1
   },
-  "availableMaintenanceVersions": [
-    "MEMORYSTORE_20260313_01_02",
-    "MEMORYSTORE_20260313_01_03"
-  ],
   "createTime": "2024-04-01T12:34:56.123456Z",
   "deletionProtectionEnabled": false,
-  "effectiveMaintenanceVersion": "MEMORYSTORE_20260313_01_02",
+  "effectiveMaintenanceVersion": "MEMORYSTORE_20260101_01_01",
   "encryptionInfo": {
     "encryptionType": 1
   },
@@ -2954,6 +2950,9 @@ X-Xss-Protection: 0
   "uid": "111111111111111111111",
   "updateTime": "2024-04-01T12:34:56.123456Z",
   "zoneDistributionConfig": {
+    "activeZones": [
+      "us-central1-a"
+    ],
     "mode": 2,
     "zone": "us-central1-a"
   }
@@ -3158,13 +3157,9 @@ X-Xss-Protection: 0
     "automatedBackupConfig": {
       "automatedBackupMode": "DISABLED"
     },
-    "availableMaintenanceVersions": [
-      "MEMORYSTORE_20260313_01_02",
-      "MEMORYSTORE_20260313_01_03"
-    ],
     "createTime": "2024-04-01T12:34:56.123456Z",
     "deletionProtectionEnabled": false,
-    "effectiveMaintenanceVersion": "MEMORYSTORE_20260313_01_02",
+    "effectiveMaintenanceVersion": "MEMORYSTORE_20260101_01_01",
     "encryptionInfo": {
       "encryptionType": "GOOGLE_DEFAULT_ENCRYPTION"
     },
@@ -3250,6 +3245,9 @@ X-Xss-Protection: 0
     "uid": "111111111111111111111",
     "updateTime": "2024-04-01T12:34:56.123456Z",
     "zoneDistributionConfig": {
+      "activeZones": [
+        "us-central1-a"
+      ],
       "mode": "SINGLE_ZONE",
       "zone": "us-central1-a"
     }
@@ -3258,6 +3256,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: UPDATE
 GET https://memorystore.googleapis.com/v1/projects/${projectId}/locations/us-central1/instances/memorystoreinstance-1-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
@@ -3278,13 +3277,9 @@ X-Xss-Protection: 0
   "automatedBackupConfig": {
     "automatedBackupMode": 1
   },
-  "availableMaintenanceVersions": [
-    "MEMORYSTORE_20260313_01_02",
-    "MEMORYSTORE_20260313_01_03"
-  ],
   "createTime": "2024-04-01T12:34:56.123456Z",
   "deletionProtectionEnabled": false,
-  "effectiveMaintenanceVersion": "MEMORYSTORE_20260313_01_02",
+  "effectiveMaintenanceVersion": "MEMORYSTORE_20260101_01_01",
   "encryptionInfo": {
     "encryptionType": 1
   },
@@ -3370,6 +3365,9 @@ X-Xss-Protection: 0
   "uid": "111111111111111111111",
   "updateTime": "2024-04-01T12:34:56.123456Z",
   "zoneDistributionConfig": {
+    "activeZones": [
+      "us-central1-a"
+    ],
     "mode": 2,
     "zone": "us-central1-a"
   }
@@ -3678,13 +3676,9 @@ X-Xss-Protection: 0
     "automatedBackupConfig": {
       "automatedBackupMode": "DISABLED"
     },
-    "availableMaintenanceVersions": [
-      "MEMORYSTORE_20260313_01_02",
-      "MEMORYSTORE_20260313_01_03"
-    ],
     "createTime": "2024-04-01T12:34:56.123456Z",
     "deletionProtectionEnabled": false,
-    "effectiveMaintenanceVersion": "MEMORYSTORE_20260313_01_02",
+    "effectiveMaintenanceVersion": "MEMORYSTORE_20260101_01_01",
     "encryptionInfo": {
       "encryptionType": "GOOGLE_DEFAULT_ENCRYPTION"
     },
@@ -3798,6 +3792,9 @@ X-Xss-Protection: 0
     "uid": "111111111111111111111",
     "updateTime": "2024-04-01T12:34:56.123456Z",
     "zoneDistributionConfig": {
+      "activeZones": [
+        "us-central1-a"
+      ],
       "mode": "SINGLE_ZONE",
       "zone": "us-central1-a"
     }
@@ -3806,6 +3803,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 GET https://memorystore.googleapis.com/v1/projects/${projectId}/locations/us-central1/instances/memorystoreinstance-1-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
@@ -3826,13 +3824,9 @@ X-Xss-Protection: 0
   "automatedBackupConfig": {
     "automatedBackupMode": 1
   },
-  "availableMaintenanceVersions": [
-    "MEMORYSTORE_20260313_01_02",
-    "MEMORYSTORE_20260313_01_03"
-  ],
   "createTime": "2024-04-01T12:34:56.123456Z",
   "deletionProtectionEnabled": false,
-  "effectiveMaintenanceVersion": "MEMORYSTORE_20260313_01_02",
+  "effectiveMaintenanceVersion": "MEMORYSTORE_20260101_01_01",
   "encryptionInfo": {
     "encryptionType": 1
   },
@@ -3946,6 +3940,9 @@ X-Xss-Protection: 0
   "uid": "111111111111111111111",
   "updateTime": "2024-04-01T12:34:56.123456Z",
   "zoneDistributionConfig": {
+    "activeZones": [
+      "us-central1-a"
+    ],
     "mode": 2,
     "zone": "us-central1-a"
   }
@@ -4046,13 +4043,9 @@ X-Xss-Protection: 0
     "automatedBackupConfig": {
       "automatedBackupMode": "DISABLED"
     },
-    "availableMaintenanceVersions": [
-      "MEMORYSTORE_20260313_01_02",
-      "MEMORYSTORE_20260313_01_03"
-    ],
     "createTime": "2024-04-01T12:34:56.123456Z",
     "deletionProtectionEnabled": false,
-    "effectiveMaintenanceVersion": "MEMORYSTORE_20260313_01_02",
+    "effectiveMaintenanceVersion": "MEMORYSTORE_20260101_01_01",
     "encryptionInfo": {
       "encryptionType": "GOOGLE_DEFAULT_ENCRYPTION"
     },
@@ -4110,6 +4103,9 @@ X-Xss-Protection: 0
     "uid": "111111111111111111111",
     "updateTime": "2024-04-01T12:34:56.123456Z",
     "zoneDistributionConfig": {
+      "activeZones": [
+        "us-central1-a"
+      ],
       "mode": "SINGLE_ZONE",
       "zone": "us-central1-a"
     }
@@ -4570,13 +4566,9 @@ X-Xss-Protection: 0
   "automatedBackupConfig": {
     "automatedBackupMode": 1
   },
-  "availableMaintenanceVersions": [
-    "MEMORYSTORE_20260313_01_02",
-    "MEMORYSTORE_20260313_01_03"
-  ],
   "createTime": "2024-04-01T12:34:56.123456Z",
   "deletionProtectionEnabled": false,
-  "effectiveMaintenanceVersion": "MEMORYSTORE_20260313_01_02",
+  "effectiveMaintenanceVersion": "MEMORYSTORE_20260101_01_01",
   "encryptionInfo": {
     "encryptionType": 1
   },
@@ -4634,6 +4626,9 @@ X-Xss-Protection: 0
   "uid": "111111111111111111111",
   "updateTime": "2024-04-01T12:34:56.123456Z",
   "zoneDistributionConfig": {
+    "activeZones": [
+      "us-central1-a"
+    ],
     "mode": 2,
     "zone": "us-central1-a"
   }
