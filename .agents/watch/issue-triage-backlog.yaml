@@ -26,6 +26,10 @@
 # overseer at it (a fix, a graph step, a release note), and issue-triage
 # takes that label off once it has triaged, which would stop the work. To
 # triage one anyway, label it overseer/triage by hand.
+# Only issues people opened (opened-by: human): a bot's issue - the
+# watcher's, the pool's, a GitHub App's, an account named -bot or -robot -
+# is the work of whatever filed it, and is left to it. A bot's issue can
+# still be triaged by labelling it overseer/triage by hand.
 # scan: on each full listing (every 10 minutes) the watcher lists open
 # issues oldest first and labels the first that hold - as many as the pace
 # allows.
@@ -33,7 +37,8 @@
 # overseer/triage by hand, so the backlog backs off while those wait), and
 # at most 50 handed on a day. Raise it here; per-day: 0 pauses it.
 # Order 7: after issue-triage (6). Needs a factory with scan and pace
-# (gke-labs/gemini-for-kubernetes-development#2290).
+# (gke-labs/gemini-for-kubernetes-development#2290) and opened-by: human in
+# a scan.
 name: issue-triage-backlog
 description: Hand the oldest untriaged issues to issue-triage, a few at a time
 on: issue
@@ -41,6 +46,7 @@ order: 7
 scan:
   order: oldest
 when:
+  opened-by: human
   labels:
     none:
       - overseer
