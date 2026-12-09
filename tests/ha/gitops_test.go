@@ -187,7 +187,7 @@ spec:
 		err = harness.Poll(ctx, t, "Gitea healthz", 2*time.Minute, 3*time.Second, func() (bool, string, error) {
 			res, err := e.Kubectl(ctx, hub, "-n", "gitops-system", "exec", "deployment/gitea", "--", "curl", "-s", "-o", "/dev/null", "-w", "%{http_code}", "http://127.0.0.1:3000/api/healthz")
 			if err != nil {
-				return false, "", err
+				return false, "gitea not ready: " + err.Error(), nil
 			}
 			code := strings.TrimSpace(res.Stdout)
 			return code == "200", "http_code=" + code, nil
@@ -401,9 +401,10 @@ spec:
 
 // gitOpsUpdate specifies files to write or remove in Gitea repository.
 type gitOpsUpdate struct {
-	message string
-	files   map[string]string // filepath relative to repo root -> content
-	remove  []string          // filepaths to delete
+	message      string
+	files        map[string]string  // filepath relative to repo root -> content
+	remove       []string           // filepaths to delete
+	waitClusters []*harness.Cluster // if set, wait only on these clusters
 }
 
 // pushGitOps commits manifest updates into Gitea on the hub cluster and waits for Argo CD and Config Sync to apply the exact commit SHA.
@@ -465,7 +466,12 @@ git rev-parse HEAD
 	pushedSHA := strings.TrimSpace(lines[len(lines)-1])
 	t.Logf("GitOps pushed commit %s: %s", pushedSHA[:7], update.message)
 
-	for _, c := range e.Clusters() {
+	clustersToWait := []*harness.Cluster{e.Clusters()[0], e.Clusters()[1]}
+	if len(update.waitClusters) > 0 {
+		clustersToWait = update.waitClusters
+	}
+
+	for _, c := range clustersToWait {
 		if touchesArgo {
 			appName := "ha-gitops-" + c.Key
 			_, _ = e.Kubectl(ctx, hub, "-n", "argocd", "annotate", "application", appName, "argocd.argoproj.io/refresh=normal", "--overwrite")
@@ -742,6 +748,10 @@ metadata:
 spec:
   resourceID: "%s-gitops-bkt"
   location: US
+  uniformBucketLevelAccess: true
+  publicAccessPrevention: enforced
+  softDeletePolicy:
+    retentionDurationSeconds: 0
 ---
 apiVersion: pubsub.cnrm.cloud.google.com/v1beta1
 kind: PubSubTopic
@@ -766,6 +776,10 @@ metadata:
 spec:
   resourceID: "%s-cs-bkt"
   location: US
+  uniformBucketLevelAccess: true
+  publicAccessPrevention: enforced
+  softDeletePolicy:
+    retentionDurationSeconds: 0
 ---
 apiVersion: pubsub.cnrm.cloud.google.com/v1beta1
 kind: PubSubTopic
@@ -888,16 +902,17 @@ spec:
 		}
 		expectSynced(ctx, t, e, e.CurrentLeader())
 
-		// Delete via Git commit (remove only configsync/temp-bucket.yaml, letting Config Sync prune it)
+		leader := e.CurrentLeader()
+		standby := e.Other(leader)
+
+		// Delete via Git commit (remove only configsync/temp-bucket.yaml, waiting on leader first before stripping standby finalizer)
 		if err := pushGitOps(ctx, t, e, gitOpsUpdate{
-			message: "delete: remove bucket for finalizer test",
-			remove:  []string{"configsync/temp-bucket.yaml"},
+			message:      "delete: remove bucket for finalizer test",
+			remove:       []string{"configsync/temp-bucket.yaml"},
+			waitClusters: []*harness.Cluster{leader},
 		}); err != nil {
 			t.Fatalf("pushing delete commit: %v", err)
 		}
-
-		leader := e.CurrentLeader()
-		standby := e.Other(leader)
 
 		// Wait until object is completely gone on leader
 		err := harness.Poll(ctx, t, "leader to delete bucket in GCP and Kubernetes", 5*time.Minute, 10*time.Second, func() (bool, string, error) {
@@ -943,6 +958,18 @@ spec:
 		})
 		if err != nil {
 			t.Fatalf("waiting for bucket deletion on standby: %v", err)
+		}
+
+		// Confirm standby Config Sync finishes syncing now that stuck finalizer was stripped
+		err = harness.Poll(ctx, t, "standby rootsync to finish syncing after finalizer strip", 3*time.Minute, 5*time.Second, func() (bool, string, error) {
+			res, err := e.Kubectl(ctx, standby, "-n", "config-management-system", "get", "rootsync", "root-sync", "-o", "jsonpath={.status.conditions[?(@.type==\"Syncing\")].status}")
+			if err != nil {
+				return false, "", err
+			}
+			return strings.TrimSpace(res.Stdout) == "False", "Syncing=" + strings.TrimSpace(res.Stdout), nil
+		})
+		if err != nil {
+			t.Fatalf("standby rootsync did not finish syncing: %v", err)
 		}
 
 		// Re-add via Git commit

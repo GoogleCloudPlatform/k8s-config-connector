@@ -67,8 +67,11 @@ func (e *Env) DeleteResources(ctx context.Context, t *testing.T) error {
 	// In GitOps runs, clean up Argo CD Applications, Config Sync RootSync/RepoSyncs, and Gitea ILB Service
 	if e.hubCluster != nil {
 		if status, err := e.clusterStatus(ctx, e.hubCluster); err == nil && status == "RUNNING" {
-			// Strip finalizers on Argo CD Applications and delete them
-			_, _ = e.kubectl(ctx, e.hubCluster, "-n", "argocd", "patch", "applications.argoproj.io", "--all", "--type=merge", "-p", `{"metadata":{"finalizers":[]}}`)
+			// List Argo CD Applications, strip finalizers by name, and delete them
+			appRes, _ := e.kubectl(ctx, e.hubCluster, "-n", "argocd", "get", "applications.argoproj.io", "-o", "jsonpath={.items[*].metadata.name}")
+			for _, appName := range strings.Fields(appRes.Stdout) {
+				_, _ = e.kubectl(ctx, e.hubCluster, "-n", "argocd", "patch", "applications.argoproj.io", appName, "--type=merge", "-p", `{"metadata":{"finalizers":[]}}`)
+			}
 			_, _ = e.kubectl(ctx, e.hubCluster, "delete", "applications.argoproj.io", "--all", "-n", "argocd", "--ignore-not-found", "--wait=false")
 
 			// Read ILB IP and annotations before deleting Service/gitea
@@ -424,9 +427,13 @@ func (e *Env) deleteNetworking(ctx context.Context, project string) error {
 func (e *Env) DeleteProjectResources(ctx context.Context) error {
 	var errs []error
 
-	for _, project := range e.Projects() {
-		pFlag := "--project=" + project
+	var allAccounts []string
+	for _, p := range e.Projects() {
+		allAccounts = append(allAccounts, e.ownAccountsFor(p)...)
+	}
 
+	// First pass: remove IAM bindings for all run accounts from all participating projects
+	for _, project := range e.Projects() {
 		res, err := e.gcloudCommand(ctx, command{
 			name:       "gcloud",
 			args:       []string{"projects", "get-iam-policy", project, "--format=json"},
@@ -442,10 +449,9 @@ func (e *Env) DeleteProjectResources(ctx context.Context) error {
 		if err == nil {
 			errs = append(errs, json.Unmarshal([]byte(res.Stdout), &policy))
 		}
-		accounts := e.ownAccountsFor(project)
 		for _, b := range policy.Bindings {
 			for _, member := range b.Members {
-				for _, account := range accounts {
+				for _, account := range allAccounts {
 					if member == "serviceAccount:"+account || strings.HasPrefix(member, "deleted:serviceAccount:"+account+"?") {
 						errs = append(errs, e.gcloudIAM(ctx, "projects", "remove-iam-policy-binding", project,
 							"--member="+member, "--role="+b.Role, "--condition=None"))
@@ -453,10 +459,14 @@ func (e *Env) DeleteProjectResources(ctx context.Context) error {
 				}
 			}
 		}
+	}
 
+	// Second pass: delete each project's service accounts and networking
+	for _, project := range e.Projects() {
+		pFlag := "--project=" + project
 		existing, err := e.serviceAccounts(ctx, project)
 		errs = append(errs, err)
-		for _, account := range accounts {
+		for _, account := range e.ownAccountsFor(project) {
 			if !existing[account] {
 				continue
 			}

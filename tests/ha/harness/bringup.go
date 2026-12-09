@@ -277,6 +277,13 @@ func (e *Env) CreateNetworking(ctx context.Context) error {
 				return err
 			}
 		}
+		// Dedicated subnet for hub in regions[0] to avoid concurrent secondary range races with cluster a
+		hubSub := fmt.Sprintf("%s-hub", subName)
+		if _, err := e.gcloud(ctx, "compute", "networks", "subnets", "create", hubSub,
+			"--project="+e.cfg.project, "--network="+netName, "--region="+e.cfg.regions[0], "--range=10.30.0.0/20",
+			"--enable-private-ip-google-access"); err != nil {
+			return err
+		}
 		fwName := fmt.Sprintf("kcc-ha-%s-allow-internal", e.cfg.runID)
 		if _, err := e.gcloud(ctx, "compute", "firewall-rules", "create", fwName,
 			"--project="+e.cfg.project, "--network="+netName, "--allow=tcp,udp,icmp", "--source-ranges=10.0.0.0/8"); err != nil {
@@ -494,6 +501,9 @@ func (e *Env) StartClusters(ctx context.Context) error {
 		case TopologySharedVPC:
 			net := fmt.Sprintf("kcc-ha-%s-net-shared", e.cfg.runID)
 			sub := fmt.Sprintf("kcc-ha-%s-sub-shared-%s", e.cfg.runID, c.Region)
+			if c.Key == "hub" {
+				sub = fmt.Sprintf("kcc-ha-%s-sub-shared-hub", e.cfg.runID)
+			}
 			args = append(args, "--network="+net, "--subnetwork="+sub, "--enable-ip-alias")
 		case TopologyCloudHAVPN:
 			net := fmt.Sprintf("kcc-ha-%s-net-%s", e.cfg.runID, c.Key)

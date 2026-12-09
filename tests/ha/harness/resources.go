@@ -477,6 +477,8 @@ func (e *Env) NotSynced(ctx context.Context, leader *Cluster) ([]string, error) 
 		"MonitoringNotificationChannel": true,
 		"MonitoringGroup":               true,
 		"MonitoringDashboard":           true,
+		"StorageNotification":           true,
+		"BigQueryConnectionConnection":  true,
 	}
 	for _, r := range testResources {
 		generated[r.kind] = r.generatedID
