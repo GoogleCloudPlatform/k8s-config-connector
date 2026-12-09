@@ -269,7 +269,7 @@ func checkCluster(ctx context.Context, e *harness.Env, s *harness.Steps, started
 		t.Cleanup(func() {
 			patchRestore := fmt.Sprintf(`{"spec":{"experiments":%s}}`, savedExperiments)
 			_, _ = e.Kubectl(ctx, standby, "patch", "configconnector", "configconnector.core.cnrm.cloud.google.com", "--type=merge", "-p", patchRestore)
-			_, _ = e.WaitHealthy(ctx, t, first, healthyAfterCommand)
+			_, _ = e.WaitHealthy(ctx, t, first, healthyAfterFault)
 		})
 
 		patchRemove := `[{"op": "remove", "path": "/spec/experiments"}]`
@@ -299,7 +299,7 @@ func checkCluster(ctx context.Context, e *harness.Env, s *harness.Steps, started
 			t.Fatalf("restoring experiments on standby: %v", err)
 		}
 
-		if _, err := e.WaitHealthy(ctx, t, first, healthyAfterCommand); err != nil {
+		if _, err := e.WaitHealthy(ctx, t, first, healthyAfterFault); err != nil {
 			t.Fatalf("waiting for healthy after restoring standby config: %v", err)
 		}
 	})
@@ -411,7 +411,7 @@ func checkCluster(ctx context.Context, e *harness.Env, s *harness.Steps, started
 		t.Cleanup(func() {
 			patchRestore := fmt.Sprintf(`{"spec":%s}`, savedSpec)
 			_, _ = e.Kubectl(ctx, standby, "-n", harness.SystemNamespace(), "patch", "krmsyncer", "kcc-multicluster-lease", "--type=merge", "-p", patchRestore)
-			_, _ = e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterCommand)
+			_, _ = e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterFault)
 		})
 
 		// Point remote cluster to unreachable nonexistent cluster to trigger SyncFailed
@@ -463,36 +463,40 @@ func checkCluster(ctx context.Context, e *harness.Env, s *harness.Steps, started
 		leader := e.CurrentLeader()
 		standby := e.Other(leader)
 
+		begin := time.Now()
 		// Run real ha failover and interrupt when leader manager is scaled down
 		res, _ := e.InterruptHA(ctx, "No cluster reconciles resources", "failover", "--contexts="+e.Contexts(), "--target-cluster="+standby.Context)
 		if res.ExitCode == 0 {
 			t.Errorf("interrupted ha failover should have exited with non-zero code, got 0")
 		}
+		if !strings.Contains(res.Stdout, "No cluster reconciles resources") {
+			t.Errorf("interrupted ha failover did not see expected handoff marker, stdout:\n%s", res.Stdout)
+		}
 		t.Logf("interrupted ha failover exited %d: %s", res.ExitCode, strings.TrimSpace(res.Stdout))
 
 		// Verify leader manager StatefulSet returns to replicas=1 with ha-failover-replicas cleared
 		ssRes, err := e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "get", "statefulset", "cnrm-controller-manager", "-o", "jsonpath={.spec.replicas},{.metadata.annotations.cnrm\\.cloud\\.google\\.com/ha-failover-replicas}")
-		if err == nil {
-			parts := strings.Split(strings.TrimSpace(ssRes.Stdout), ",")
-			if len(parts) > 0 && parts[0] != "1" {
-				t.Errorf("leader manager replicas = %s, want 1", parts[0])
-			}
-			if len(parts) > 1 && parts[1] != "" {
-				t.Errorf("ha-failover-replicas annotation not cleared: %s", parts[1])
-			}
+		if err != nil {
+			t.Fatalf("getting leader manager statefulset: %v", err)
+		}
+		parts := strings.Split(strings.TrimSpace(ssRes.Stdout), ",")
+		if len(parts) > 0 && parts[0] != "1" {
+			t.Errorf("leader manager replicas = %s, want 1", parts[0])
+		}
+		if len(parts) > 1 && parts[1] != "" {
+			t.Errorf("ha-failover-replicas annotation not cleared: %s", parts[1])
 		}
 
-		// Wait for HEALTHY (updating e.HandedOver / e.Leads if leadership shifted)
-		currLeader, err := e.Leader(ctx)
-		if err == nil && currLeader.Key != leader.Key {
-			e.HandedOver(time.Now())
-			e.Leads(currLeader, time.Now())
-		}
-		took, err := e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterFault)
+		// Wait for HEALTHY with any leader, updating e.HandedOver / e.Leads if leadership shifted
+		actual, took, err := e.WaitHealthyAnyLeader(ctx, t, healthyAfterFault)
 		if err != nil {
 			t.Fatalf("group not healthy after Ctrl-C interrupt: %v", err)
 		}
-		t.Logf("healthy %s after Ctrl-C interrupt", took.Round(time.Second))
+		if actual.Key != leader.Key {
+			e.HandedOver(time.Now())
+			e.Leads(actual, begin)
+		}
+		t.Logf("healthy with leader %s (%s) after Ctrl-C interrupt", actual.Key, took.Round(time.Second))
 	})
 
 	// A second setup of a group that is set up must change nothing.

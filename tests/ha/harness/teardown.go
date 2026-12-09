@@ -64,6 +64,36 @@ func (e *Env) Resume(ctx context.Context, t *testing.T) error {
 func (e *Env) DeleteResources(ctx context.Context, t *testing.T) error {
 	var problems []string
 
+	// In GitOps runs, clean up Argo CD Applications, Config Sync RootSync/RepoSyncs, and Gitea ILB Service
+	if e.hubCluster != nil {
+		if status, err := e.clusterStatus(ctx, e.hubCluster); err == nil && status == "RUNNING" {
+			// Delete Argo CD Applications first to stop self-heal
+			_, _ = e.kubectl(ctx, e.hubCluster, "delete", "applications.argoproj.io", "--all", "-n", "argocd", "--ignore-not-found", "--wait=true")
+			// Delete Gitea Service and PVC
+			_, _ = e.kubectl(ctx, e.hubCluster, "delete", "service", "-n", "gitops-system", "gitea", "--ignore-not-found")
+			_, _ = e.kubectl(ctx, e.hubCluster, "delete", "pvc", "--all", "-n", "gitops-system", "--ignore-not-found")
+		}
+		// Delete Config Sync RootSyncs on test clusters
+		for _, c := range e.clusters {
+			if status, err := e.clusterStatus(ctx, c); err == nil && status == "RUNNING" {
+				_, _ = e.kubectl(ctx, c, "delete", "rootsyncs.configsync.gke.io,reposyncs.configsync.gke.io", "--all", "-A", "--ignore-not-found", "--wait=true")
+			}
+		}
+		// Wait for GCP ILB forwarding rule, backend service, and firewall rule to vanish
+		_ = Poll(ctx, t, "Gitea ILB forwarding rules to vanish", 5*time.Minute, 10*time.Second, func() (bool, string, error) {
+			res, err := e.gcloud(ctx, "compute", "forwarding-rules", "list", "--project="+e.cfg.project, "--filter=loadBalancingScheme=INTERNAL", "--format=value(name)")
+			if err != nil {
+				return false, "", err
+			}
+			for _, name := range nonEmptyLines(res.Stdout) {
+				if strings.Contains(name, "gitea") || strings.Contains(name, e.marker()) {
+					return false, "forwarding rule still exists: " + name, nil
+				}
+			}
+			return true, "ILB forwarding rules vanished", nil
+		})
+	}
+
 	// Delete on all clusters: an object that stays on one of them is created again in GCP
 	// as soon as that cluster leads.
 	reachable := []*Cluster{}

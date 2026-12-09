@@ -359,7 +359,8 @@ func (e *Env) SecretSynced(ctx context.Context, leader *Cluster) (bool, error) {
 	return false, fmt.Errorf("channel %s status is %s", channelName, strings.TrimSpace(res.Stdout))
 }
 
-func splitYAMLDocuments(text string) []string {
+// SplitYAMLDocuments splits a multi-document YAML string into non-empty YAML string documents.
+func SplitYAMLDocuments(text string) []string {
 	var docs []string
 	raw := strings.Split(text, "\n---")
 	for _, d := range raw {
@@ -389,8 +390,8 @@ func documentKey(doc string) string {
 }
 
 func mergeManifests(base, incoming string) string {
-	baseDocs := splitYAMLDocuments(base)
-	incDocs := splitYAMLDocuments(incoming)
+	baseDocs := SplitYAMLDocuments(base)
+	incDocs := SplitYAMLDocuments(incoming)
 
 	order := []string{}
 	docMap := make(map[string]string)
@@ -422,7 +423,7 @@ func mergeManifests(base, incoming string) string {
 }
 
 func (e *Env) expectedCustomObjectCount() int {
-	docs := splitYAMLDocuments(e.customManifest)
+	docs := SplitYAMLDocuments(e.customManifest)
 	count := 0
 	for _, d := range docs {
 		key := documentKey(d)

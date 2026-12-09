@@ -688,3 +688,20 @@ func (e *Env) ProjectNumberFor(project string) string {
 	}
 	return e.projectNumber
 }
+
+// PrivateEndpoint returns the private IP endpoint of the cluster control plane.
+func (e *Env) PrivateEndpoint(ctx context.Context, c *Cluster) (string, error) {
+	res, err := e.gcloud(ctx, "container", "clusters", "describe", c.Name,
+		"--project="+c.Project, "--location="+c.Region,
+		"--format=value(privateClusterConfig.privateEndpoint)")
+	if err == nil && strings.TrimSpace(res.Stdout) != "" {
+		return strings.TrimSpace(res.Stdout), nil
+	}
+	res, err = e.gcloud(ctx, "container", "clusters", "describe", c.Name,
+		"--project="+c.Project, "--location="+c.Region,
+		"--format=value(endpoint)")
+	if err != nil {
+		return "", err
+	}
+	return strings.TrimSpace(res.Stdout), nil
+}

@@ -318,7 +318,7 @@ spec:
 			_, _ = e.GCloud(ctx, "compute", "routers", "add-bgp-peer", rA, "--project="+proj,
 				"--region="+regionA, "--interface-name="+ifA0, "--peer-name="+peerA0,
 				"--peer-ip-address=169.254.0.2", "--peer-asn=65002", "--advertisement-mode=DEFAULT")
-			_, _ = e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterCommand)
+			_, _ = e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterFault)
 		})
 
 		// Remove one BGP peer on router A to disable one tunnel
@@ -327,7 +327,7 @@ spec:
 		}
 
 		// Verify ECMP failover keeps ha status HEALTHY
-		if _, err := e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterCommand); err != nil {
+		if _, err := e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterFault); err != nil {
 			t.Fatalf("group not healthy during ECMP failover: %v", err)
 		}
 
@@ -345,7 +345,7 @@ spec:
 			"--peer-ip-address=169.254.0.2", "--peer-asn=65002", "--advertisement-mode=DEFAULT"); err != nil {
 			t.Fatalf("restoring BGP peer: %v", err)
 		}
-		if _, err := e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterCommand); err != nil {
+		if _, err := e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterFault); err != nil {
 			t.Fatalf("waiting for healthy after restoring BGP peer: %v", err)
 		}
 	})
@@ -359,7 +359,7 @@ spec:
 		t.Cleanup(func() {
 			_, _ = e.GCloud(ctx, "compute", "networks", "update", netA, "--project="+proj, "--bgp-routing-mode=GLOBAL")
 			_, _ = e.GCloud(ctx, "compute", "networks", "update", netB, "--project="+proj, "--bgp-routing-mode=GLOBAL")
-			_, _ = e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterCommand)
+			_, _ = e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterFault)
 		})
 
 		// Switch VPC dynamic routing mode to REGIONAL
@@ -382,7 +382,7 @@ spec:
 		if _, err := e.GCloud(ctx, "compute", "networks", "update", netB, "--project="+proj, "--bgp-routing-mode=GLOBAL"); err != nil {
 			t.Fatalf("restoring netB to GLOBAL routing: %v", err)
 		}
-		if _, err := e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterCommand); err != nil {
+		if _, err := e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterFault); err != nil {
 			t.Fatalf("waiting for healthy after restoring GLOBAL routing: %v", err)
 		}
 	})
@@ -406,7 +406,7 @@ spec:
 			_, _ = e.GCloud(ctx, "compute", "routers", "add-bgp-peer", rA, "--project="+proj,
 				"--region="+regionA, "--interface-name="+ifA1, "--peer-name="+peerA1,
 				"--peer-ip-address=169.254.1.2", "--peer-asn=65002", "--advertisement-mode=DEFAULT")
-			_, _ = e.WaitHealthy(ctx, t, leader, healthyAfterCommand)
+			_, _ = e.WaitHealthy(ctx, t, leader, healthyAfterFault)
 		})
 
 		// Disable all BGP sessions by removing both BGP peers on router A
@@ -462,7 +462,7 @@ spec:
 		}
 
 		// Wait for automatic recovery to HEALTHY
-		if _, err := e.WaitHealthy(ctx, t, leader, healthyAfterCommand); err != nil {
+		if _, err := e.WaitHealthy(ctx, t, leader, healthyAfterFault); err != nil {
 			t.Fatalf("not healthy after VPN restoration: %v", err)
 		}
 	})

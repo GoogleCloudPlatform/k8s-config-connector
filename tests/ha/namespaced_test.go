@@ -500,6 +500,8 @@ func checkNamespaced(ctx context.Context, e *harness.Env, s *harness.Steps, star
 		day2NS := "ha-ns-day2"
 		day2KSA := "cnrm-controller-manager-" + day2NS
 		targetProject := e.Project()
+		groupName := e.Marker() + "-day2-grp"
+		var day2SyncerName string
 
 		for _, c := range e.Clusters() {
 			// Bind Workload Identity for day-2 KSA
@@ -509,6 +511,15 @@ func checkNamespaced(ctx context.Context, e *harness.Env, s *harness.Steps, star
 		}
 		t.Cleanup(func() {
 			for _, c := range e.Clusters() {
+				// Strip finalizers and delete day2 MonitoringGroup
+				_, _ = e.Kubectl(ctx, c, "-n", day2NS, "patch", "monitoringgroup", groupName, "--type=merge", "-p", `{"metadata":{"finalizers":[]}}`)
+				_, _ = e.Kubectl(ctx, c, "-n", day2NS, "delete", "monitoringgroup", groupName, "--wait=false")
+				// Delete day2 namespace
+				_, _ = e.Kubectl(ctx, c, "delete", "namespace", day2NS, "--wait=false")
+				// Delete orphan day2Syncer
+				if day2SyncerName != "" {
+					_, _ = e.Kubectl(ctx, c, "-n", harness.SystemNamespace(), "delete", "krmsyncer", day2SyncerName, "--wait=false")
+				}
 				_ = e.GCloudIAM(ctx, "iam", "service-accounts", "remove-iam-policy-binding", c.GSA, "--project="+c.Project,
 					"--role=roles/iam.workloadIdentityUser",
 					fmt.Sprintf("--member=serviceAccount:%s.svc.id.goog[%s/%s]", c.Project, harness.SystemNamespace(), day2KSA))
@@ -552,7 +563,6 @@ spec:
 		}
 
 		// Poll day-2 KRMSyncer until its Ready=True condition is reported
-		var day2SyncerName string
 		err := harness.Poll(ctx, t, "day-2 KRMSyncer to report Ready=True", 3*time.Minute, 5*time.Second, func() (bool, string, error) {
 			res, err := e.Kubectl(ctx, e.Other(e.CurrentLeader()), "-n", harness.SystemNamespace(), "get", "krmsyncer", "-o", "json")
 			if err != nil {
@@ -591,16 +601,23 @@ spec:
 			t.Fatalf("day-2 KRMSyncer did not report Ready=True: %v", err)
 		}
 
+		// Baseline MonitoringGroup count in GCP before creating day-2 resource
+		baselineCounts, err := e.GCPCounts(ctx)
+		if err != nil {
+			t.Fatalf("getting baseline GCP counts: %v", err)
+		}
+		baselineGroups := baselineCounts["MonitoringGroup"]
+
 		// Reconcile a MonitoringGroup in ha-ns-day2
 		groupManifest := fmt.Sprintf(`apiVersion: monitoring.cnrm.cloud.google.com/v1beta1
 kind: MonitoringGroup
 metadata:
-  name: %s-day2-grp
+  name: %s
   namespace: %s
 spec:
   displayName: "temporary: %s day2 group"
   filter: resource.metadata.name=has_substring("%s-nothing")
-`, e.Marker(), day2NS, e.Marker(), e.Marker())
+`, groupName, day2NS, e.Marker(), e.Marker())
 
 		for _, c := range e.Clusters() {
 			if err := e.KubectlApply(ctx, c, groupManifest); err != nil {
@@ -608,31 +625,108 @@ spec:
 			}
 		}
 
-		// Verify it reconciles on leader
+		// Verify it reconciles on leader and get spec.resourceID
 		curr := e.CurrentLeader()
 		peer := e.Other(curr)
+		var leaderResourceID string
 		err = harness.Poll(ctx, t, "day2 group to reconcile on leader", 3*time.Minute, 5*time.Second, func() (bool, string, error) {
-			res, err := e.Kubectl(ctx, curr, "-n", day2NS, "get", "monitoringgroup", e.Marker()+"-day2-grp", "-o", "jsonpath={.status.conditions[?(@.type==\"Ready\")].status}")
+			res, err := e.Kubectl(ctx, curr, "-n", day2NS, "get", "monitoringgroup", groupName, "-o", "jsonpath={.status.conditions[?(@.type==\"Ready\")].status},{.spec.resourceID}")
 			if err != nil {
 				return false, "", err
 			}
-			return strings.TrimSpace(res.Stdout) == "True", "Ready=" + strings.TrimSpace(res.Stdout), nil
+			parts := strings.Split(strings.TrimSpace(res.Stdout), ",")
+			if len(parts) > 0 && parts[0] == "True" {
+				if len(parts) > 1 && parts[1] != "" {
+					leaderResourceID = parts[1]
+					return true, "Ready=True, resourceID=" + leaderResourceID, nil
+				}
+			}
+			return false, "waiting for Ready=True and spec.resourceID", nil
 		})
 		if err != nil {
 			t.Fatalf("day2 group failed to reconcile on leader: %v", err)
 		}
 
+		// Wait for MonitoringGroup to sync spec.resourceID to peer before failing over
+		err = harness.Poll(ctx, t, "day2 group to sync spec.resourceID to peer", 3*time.Minute, 5*time.Second, func() (bool, string, error) {
+			res, err := e.Kubectl(ctx, peer, "-n", day2NS, "get", "monitoringgroup", groupName, "-o", "jsonpath={.status.conditions[?(@.type==\"Ready\")].status},{.spec.resourceID}")
+			if err != nil {
+				return false, "", err
+			}
+			parts := strings.Split(strings.TrimSpace(res.Stdout), ",")
+			if len(parts) > 1 && parts[1] == leaderResourceID && parts[0] == "True" {
+				return true, "peer synced with resourceID=" + leaderResourceID, nil
+			}
+			return false, fmt.Sprintf("waiting for peer to have resourceID=%s, got %s", leaderResourceID, res.Stdout), nil
+		})
+		if err != nil {
+			t.Fatalf("day2 group did not sync spec.resourceID to peer: %v", err)
+		}
+
 		// Failover and verify sync with no duplicate
+		begin := time.Now()
 		res, err := e.HA(ctx, 10*time.Minute, "failover", "--contexts="+e.Contexts(), "--target-cluster="+peer.Context)
 		if err != nil {
 			t.Fatalf("failover during day2 check failed: %v\n%s", err, res.Stdout+res.Stderr)
 		}
 		e.HandedOver(time.Now())
-		e.Leads(peer, time.Now())
+		e.Leads(peer, begin)
+
+		// Verify e.GCPCounts reports no duplicate MonitoringGroup (exactly baseline + 1 while active)
+		activeCounts, err := e.GCPCounts(ctx)
+		if err != nil {
+			t.Fatalf("getting active GCP counts: %v", err)
+		}
+		if activeCounts["MonitoringGroup"] != baselineGroups+1 {
+			t.Errorf("expected %d MonitoringGroups (baseline+1), got %d (possible duplicate)", baselineGroups+1, activeCounts["MonitoringGroup"])
+		}
 
 		// Delete day2 group resource
-		for _, c := range e.Clusters() {
-			_, _ = e.Kubectl(ctx, c, "-n", day2NS, "delete", "monitoringgroup", e.Marker()+"-day2-grp", "--wait=false")
+		// On new leader (peer), delete and wait for it to disappear completely (confirming GCP deletion finished)
+		if _, err := e.Kubectl(ctx, peer, "-n", day2NS, "delete", "monitoringgroup", groupName, "--wait=false"); err != nil {
+			t.Fatalf("deleting day2 group on leader: %v", err)
+		}
+		err = harness.Poll(ctx, t, "day2 group to be gone on new leader", 4*time.Minute, 5*time.Second, func() (bool, string, error) {
+			res, err := e.Kubectl(ctx, peer, "-n", day2NS, "get", "monitoringgroup", groupName, "--ignore-not-found")
+			if err != nil {
+				return false, "", err
+			}
+			return strings.TrimSpace(res.Stdout) == "", "waiting for deletion on leader", nil
+		})
+		if err != nil {
+			t.Fatalf("waiting for day2 group deletion on leader: %v", err)
+		}
+
+		// On standby (curr), delete, wait for deletionTimestamp to be set, strip finalizer, confirm gone
+		if _, err := e.Kubectl(ctx, curr, "-n", day2NS, "delete", "monitoringgroup", groupName, "--wait=false"); err != nil {
+			t.Fatalf("deleting day2 group on standby: %v", err)
+		}
+		_ = harness.Poll(ctx, t, "deletionTimestamp to be set on standby", 2*time.Minute, 5*time.Second, func() (bool, string, error) {
+			res, err := e.Kubectl(ctx, curr, "-n", day2NS, "get", "monitoringgroup", groupName, "-o", "jsonpath={.metadata.deletionTimestamp}")
+			if err != nil {
+				return true, "already gone on standby", nil
+			}
+			return strings.TrimSpace(res.Stdout) != "", "waiting for deletionTimestamp", nil
+		})
+		_, _ = e.Kubectl(ctx, curr, "-n", day2NS, "patch", "monitoringgroup", groupName, "--type=merge", "-p", `{"metadata":{"finalizers":[]}}`)
+		err = harness.Poll(ctx, t, "day2 group to be gone on standby", 2*time.Minute, 5*time.Second, func() (bool, string, error) {
+			res, err := e.Kubectl(ctx, curr, "-n", day2NS, "get", "monitoringgroup", groupName, "--ignore-not-found")
+			if err != nil {
+				return false, "", err
+			}
+			return strings.TrimSpace(res.Stdout) == "", "waiting for standby cleanup", nil
+		})
+		if err != nil {
+			t.Fatalf("waiting for day2 group deletion on standby: %v", err)
+		}
+
+		// Verify GCP counts return back to baseline
+		afterCounts, err := e.GCPCounts(ctx)
+		if err != nil {
+			t.Fatalf("getting after GCP counts: %v", err)
+		}
+		if afterCounts["MonitoringGroup"] != baselineGroups {
+			t.Errorf("expected %d MonitoringGroups after deletion, got %d", baselineGroups, afterCounts["MonitoringGroup"])
 		}
 
 		// Delete day-2 namespace and CCC
@@ -642,15 +736,18 @@ spec:
 			}
 		}
 
-		// Wait for namespace/manager StatefulSet deletion to finish before checking/deleting orphaned KRMSyncer
+		// Wait for namespace/manager StatefulSet deletion to finish before checking/deleting orphaned KRMSyncer (do not ignore Poll error)
 		for _, c := range e.Clusters() {
-			_ = harness.Poll(ctx, t, "day-2 namespace to be deleted on "+c.Key, 3*time.Minute, 5*time.Second, func() (bool, string, error) {
+			err := harness.Poll(ctx, t, "day-2 namespace to be deleted on "+c.Key, 4*time.Minute, 5*time.Second, func() (bool, string, error) {
 				res, err := e.Kubectl(ctx, c, "get", "namespace", day2NS, "--ignore-not-found")
 				if err != nil {
 					return false, "", err
 				}
 				return strings.TrimSpace(res.Stdout) == "", "namespace still terminating", nil
 			})
+			if err != nil {
+				t.Fatalf("waiting for day2 namespace deletion on %s: %v", c.Key, err)
+			}
 		}
 
 		// Clean up orphaned KRMSyncer

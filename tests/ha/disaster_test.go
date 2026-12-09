@@ -235,7 +235,8 @@ func checkDisaster(ctx context.Context, e *harness.Env, s *harness.Steps, starte
 		})
 
 		// Point leader MCL controller to an unreachable bucket so it cannot renew its lease
-		patchBroken := `{"spec":{"template":{"spec":{"containers":[{"name":"manager","args":["--gcs-bucket=unreachable-nonexistent-bucket"]}]}}}}`
+		unreachableBkt := fmt.Sprintf("kcc-ha-unreachable-%s", e.RunID())
+		patchBroken := fmt.Sprintf(`{"spec":{"template":{"spec":{"containers":[{"name":"manager","args":["--gcs-bucket=%s"]}]}}}}`, unreachableBkt)
 		if _, err := e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "patch", "deployment", "multiclusterlease-controller-manager", "--type=strategic", "-p", patchBroken); err != nil {
 			t.Fatalf("patching leader MCL deployment to unreachable bucket: %v", err)
 		}
@@ -260,13 +261,19 @@ func checkDisaster(ctx context.Context, e *harness.Env, s *harness.Steps, starte
 		t.Logf("standby cluster %s automatically took over after leader lease bucket loss", standby.Key)
 
 		// Verify ha status reports ERROR
-		res, _ := e.HA(ctx, time.Minute, "status", "--contexts="+e.Contexts())
-		if res.ExitCode == 0 && strings.Contains(res.Stdout, "HEALTHY") {
-			t.Errorf("ha status should report ERROR when leader MCL is broken, got HEALTHY")
+		err = harness.Poll(ctx, t, "ha status to report ERROR", 2*time.Minute, 5*time.Second, func() (bool, string, error) {
+			res, _ := e.HA(ctx, time.Minute, "status", "--contexts="+e.Contexts())
+			if res.ExitCode != 0 || strings.Contains(res.Stdout+res.Stderr, "ERROR") {
+				return true, "reported ERROR", nil
+			}
+			return false, "waiting for ERROR", nil
+		})
+		if err != nil {
+			t.Errorf("ha status did not report ERROR when leader MCL was broken: %v", err)
 		}
 
 		// New leader reconciles a mutation
-		at, err := e.ChangeTopicOn(ctx, t, []*harness.Cluster{standby}, harness.ChangeValue("lease-loss-takeover"))
+		at, err := e.ChangeTopic(ctx, t, harness.ChangeValue("lease-loss-takeover"))
 		if err != nil {
 			t.Fatalf("new leader failed to reconcile mutation: %v", err)
 		}
