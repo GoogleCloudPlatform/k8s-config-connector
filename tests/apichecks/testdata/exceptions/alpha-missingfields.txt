@@ -4053,6 +4053,21 @@
 [missing_field] crd=dialogflowcxflows.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.transitionRoutes[].triggerFulfillment.setParameterActions[].value" is not set in unstructured objects
 [missing_field] crd=dialogflowcxflows.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.transitionRoutes[].triggerFulfillment.tag" is not set in unstructured objects
 [missing_field] crd=dialogflowcxflows.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.transitionRoutes[].triggerFulfillment.webhook" is not set in unstructured objects
+[missing_field] crd=dialogflowcxgenerativesettings.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.fallbackSettings.promptTemplates[].displayName" is not set in unstructured objects
+[missing_field] crd=dialogflowcxgenerativesettings.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.fallbackSettings.promptTemplates[].frozen" is not set in unstructured objects
+[missing_field] crd=dialogflowcxgenerativesettings.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.fallbackSettings.promptTemplates[].promptText" is not set in unstructured objects
+[missing_field] crd=dialogflowcxgenerativesettings.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.fallbackSettings.selectedPrompt" is not set in unstructured objects
+[missing_field] crd=dialogflowcxgenerativesettings.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.generativeSafetySettings.bannedPhrases[].languageCode" is not set in unstructured objects
+[missing_field] crd=dialogflowcxgenerativesettings.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.generativeSafetySettings.bannedPhrases[].text" is not set in unstructured objects
+[missing_field] crd=dialogflowcxgenerativesettings.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.knowledgeConnectorSettings.agent" is not set in unstructured objects
+[missing_field] crd=dialogflowcxgenerativesettings.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.knowledgeConnectorSettings.agentIdentity" is not set in unstructured objects
+[missing_field] crd=dialogflowcxgenerativesettings.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.knowledgeConnectorSettings.agentScope" is not set in unstructured objects
+[missing_field] crd=dialogflowcxgenerativesettings.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.knowledgeConnectorSettings.business" is not set in unstructured objects
+[missing_field] crd=dialogflowcxgenerativesettings.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.knowledgeConnectorSettings.businessDescription" is not set in unstructured objects
+[missing_field] crd=dialogflowcxgenerativesettings.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.knowledgeConnectorSettings.disableDataStoreFallback" is not set in unstructured objects
+[missing_field] crd=dialogflowcxgenerativesettings.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.languageCode" is not set in unstructured objects
+[missing_field] crd=dialogflowcxgenerativesettings.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
+[missing_field] crd=dialogflowcxgenerativesettings.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=dialogflowcxintents.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.description" is not set in unstructured objects
 [missing_field] crd=dialogflowcxintents.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.displayName" is not set in unstructured objects
 [missing_field] crd=dialogflowcxintents.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.isFallback" is not set in unstructured objects
