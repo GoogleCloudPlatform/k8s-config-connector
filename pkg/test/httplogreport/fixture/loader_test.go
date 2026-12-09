@@ -152,6 +152,7 @@ func TestData_IsNonDeletable(t *testing.T) {
 		{kind: "AIPlatformRAGEngineConfig", want: true},
 		{kind: "APIQuotaPreference", want: true},
 		{kind: "APIQuotaAdjusterSettings", want: true},
+		{kind: "AppHubBoundary", want: true},
 		{kind: "ArtifactRegistryProjectSettings", want: true},
 		{kind: "BigQueryReservationBIReservation", want: true},
 		{kind: "DataformConfig", want: true},
