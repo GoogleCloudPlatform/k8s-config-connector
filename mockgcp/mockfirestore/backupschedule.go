@@ -118,10 +118,8 @@ func (s *firestoreAdminServer) UpdateBackupSchedule(ctx context.Context, req *pb
 		switch path {
 		case "retention":
 			obj.Retention = req.BackupSchedule.Retention
-		case "recurrence":
-			obj.Recurrence = req.BackupSchedule.Recurrence
 		default:
-			return nil, status.Errorf(codes.InvalidArgument, "Update mask path %q not supported (by mockgcp)", path)
+			return nil, status.Errorf(codes.InvalidArgument, "Only the retention field can be updated.")
 		}
 	}
 

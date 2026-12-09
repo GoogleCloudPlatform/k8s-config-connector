@@ -855,6 +855,19 @@ func normalizeRepresentation(obj interface{}) interface{} {
 			delete(bs, "minor_version_id_ccfe")
 		}
 
+		// ServiceDirectoryEndpoint address is dynamically allocated by ComputeAddress on real GCP,
+		// and network format may include /locations/global/networks/ on real GCP vs /global/networks/ on mock
+		if _, ok := v["network"]; ok {
+			if netStr, ok := v["network"].(string); ok {
+				v["network"] = strings.Replace(netStr, "/locations/global/networks/", "/global/networks/", 1)
+			}
+		}
+		if _, ok := v["port"]; ok {
+			if _, hasAddr := v["address"]; hasAddr {
+				v["address"] = "8.8.8.8"
+			}
+		}
+
 		// Normalize AppEngine FlexibleAppVersion fields between TF and Direct controller mock/real logs
 		if ss, ok := v["servingStatus"]; ok {
 			if f, ok := ss.(float64); ok && f == 1 {

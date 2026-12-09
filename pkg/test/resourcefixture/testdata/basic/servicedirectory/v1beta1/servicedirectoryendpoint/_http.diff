@@ -1,4 +1,31 @@
-432c432,468
+442,467d441
+< 200 OK
+< Content-Type: application/json; charset=UTF-8
+< Server: ESF
+< Vary: Origin
+< Vary: X-Origin
+< Vary: Referer
+< X-Content-Type-Options: nosniff
+< X-Frame-Options: SAMEORIGIN
+< X-Xss-Protection: 0
+< 
+< {
+<   "createTime": "2024-04-01T12:34:56.123456Z",
+<   "labels": {
+<     "cnrm-test": "true",
+<     "managed-by-cnrm": "true"
+<   },
+<   "name": "projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}",
+<   "uid": "111111111111111111111",
+<   "updateTime": "2024-04-01T12:34:56.123456Z"
+< }
+< 
+< ---
+< 
+< GET https://servicedirectory.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}?alt=json
+< Content-Type: application/json
+< 
+596c570,607
 < GET https://servicedirectory.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}/services/servicedirectoryservice-${uniqueId}/endpoints/servicedirectoryendpoint-${uniqueId}?alt=json
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/addresses/${addressID}
@@ -32,33 +59,33 @@
 >   "purpose": "GCE_ENDPOINT",
 >   "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
 >   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/addresses/${addressID}",
->   "status": "RESERVED"
+>   "status": "RESERVED",
+>   "subnetwork": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${networkID}"
 > }
 > 
 > ---
 > 
 > GET https://servicedirectory.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}/services/servicedirectoryservice-${uniqueId}/endpoints/servicedirectoryendpoint-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-455c491
+619c630
 < POST https://servicedirectory.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}/services/servicedirectoryservice-${uniqueId}/endpoints?alt=json&endpointId=servicedirectoryendpoint-${uniqueId}
 ---
 > POST https://servicedirectory.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}/services/servicedirectoryservice-${uniqueId}/endpoints?%24alt=json%3Benum-encoding%3Dint&endpointId=servicedirectoryendpoint-${uniqueId}
-493c529,565
+623c634
+<   "address": "10.128.0.13",
+---
+>   "address": "10.128.0.111",
+644c655
+<   "address": "10.128.0.13",
+---
+>   "address": "10.128.0.111",
+660c671,672
 < GET https://servicedirectory.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}/services/servicedirectoryservice-${uniqueId}/endpoints/servicedirectoryendpoint-${uniqueId}?alt=json
 ---
+> # Phase: UPDATE
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/addresses/${addressID}
-> Content-Type: application/json
-> 
-> 200 OK
-> Content-Type: application/json; charset=UTF-8
-> Server: ESF
-> Vary: Origin
-> Vary: X-Origin
-> Vary: Referer
-> X-Content-Type-Options: nosniff
-> X-Frame-Options: SAMEORIGIN
-> X-Xss-Protection: 0
-> 
-> {
+674c686,723
+<   "address": "10.128.0.13",
+---
 >   "address": "8.8.8.8",
 >   "addressType": "INTERNAL",
 >   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
@@ -76,21 +103,92 @@
 >   "purpose": "GCE_ENDPOINT",
 >   "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
 >   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/addresses/${addressID}",
->   "status": "RESERVED"
+>   "status": "RESERVED",
+>   "subnetwork": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${networkID}"
 > }
 > 
 > ---
 > 
 > GET https://servicedirectory.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}/services/servicedirectoryservice-${uniqueId}/endpoints/servicedirectoryendpoint-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-520c592
+> Content-Type: application/json
+> 
+> 200 OK
+> Content-Type: application/json; charset=UTF-8
+> Server: ESF
+> Vary: Origin
+> Vary: X-Origin
+> Vary: Referer
+> X-Content-Type-Options: nosniff
+> X-Frame-Options: SAMEORIGIN
+> X-Xss-Protection: 0
+> 
+> {
+>   "address": "10.128.0.111",
+690,691c739
+< # Phase: UPDATE
 < PATCH https://servicedirectory.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}/services/servicedirectoryservice-${uniqueId}/endpoints/servicedirectoryendpoint-${uniqueId}?alt=json&updateMask=port%2Cmetadata
 ---
 > PATCH https://servicedirectory.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}/services/servicedirectoryservice-${uniqueId}/endpoints/servicedirectoryendpoint-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=metadata%2Cport
-530a603,604
+695c743
+<   "address": "10.128.0.13",
+---
+>   "address": "10.128.0.111",
+701a750,751
 >   "name": "projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}/services/servicedirectoryservice-${uniqueId}/endpoints/servicedirectoryendpoint-${uniqueId}",
 >   "network": "projects/${projectNumber}/global/networks/${networkID}",
-559c633,733
+716c766
+<   "address": "10.128.0.13",
+---
+>   "address": "10.128.0.111",
+733c783,784
 < GET https://servicedirectory.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}/services/servicedirectoryservice-${uniqueId}/endpoints/servicedirectoryendpoint-${uniqueId}?alt=json
+---
+> # Phase: DELETE
+> GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/addresses/${addressID}
+747c798,835
+<   "address": "10.128.0.13",
+---
+>   "address": "8.8.8.8",
+>   "addressType": "INTERNAL",
+>   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+>   "description": "",
+>   "id": "000000000000000000000",
+>   "kind": "compute#address",
+>   "labelFingerprint": "abcdef0123A=",
+>   "labels": {
+>     "cnrm-test": "true",
+>     "label-one": "value-one",
+>     "managed-by-cnrm": "true"
+>   },
+>   "name": "${addressID}",
+>   "networkTier": "PREMIUM",
+>   "purpose": "GCE_ENDPOINT",
+>   "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
+>   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/addresses/${addressID}",
+>   "status": "RESERVED",
+>   "subnetwork": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${networkID}"
+> }
+> 
+> ---
+> 
+> GET https://servicedirectory.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}/services/servicedirectoryservice-${uniqueId}/endpoints/servicedirectoryendpoint-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+> Content-Type: application/json
+> 
+> 200 OK
+> Content-Type: application/json; charset=UTF-8
+> Server: ESF
+> Vary: Origin
+> Vary: X-Origin
+> Vary: Referer
+> X-Content-Type-Options: nosniff
+> X-Frame-Options: SAMEORIGIN
+> X-Xss-Protection: 0
+> 
+> {
+>   "address": "10.128.0.111",
+764,765c852,920
+< # Phase: DELETE
+< DELETE https://servicedirectory.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}/services/servicedirectoryservice-${uniqueId}/endpoints/servicedirectoryendpoint-${uniqueId}?alt=json
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/addresses/${addressID}
 > Content-Type: application/json
@@ -123,7 +221,8 @@
 >   "purpose": "GCE_ENDPOINT",
 >   "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
 >   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/addresses/${addressID}",
->   "status": "RESERVED"
+>   "status": "RESERVED",
+>   "subnetwork": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${networkID}"
 > }
 > 
 > ---
@@ -142,7 +241,8 @@
 > X-Xss-Protection: 0
 > 
 > {
->   "address": "8.8.8.8",
+>   "address": "10.128.0.111",
+>   "createTime": "2024-04-01T12:34:56.123456Z",
 >   "metadata": {
 >     "cnrm-test": "true",
 >     "label-one": "value-one",
@@ -150,50 +250,12 @@
 >     "managed-by-cnrm": "true"
 >   },
 >   "name": "projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}/services/servicedirectoryservice-${uniqueId}/endpoints/servicedirectoryendpoint-${uniqueId}",
->   "network": "projects/${projectNumber}/global/networks/${networkID}",
->   "port": 80
+>   "network": "projects/${projectNumber}/locations/global/networks/${networkID}",
+>   "port": 80,
+>   "uid": "111111111111111111111",
+>   "updateTime": "2024-04-01T12:34:56.123456Z"
 > }
 > 
 > ---
 > 
-> GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/addresses/${addressID}
-> Content-Type: application/json
-> 
-> 200 OK
-> Content-Type: application/json; charset=UTF-8
-> Server: ESF
-> Vary: Origin
-> Vary: X-Origin
-> Vary: Referer
-> X-Content-Type-Options: nosniff
-> X-Frame-Options: SAMEORIGIN
-> X-Xss-Protection: 0
-> 
-> {
->   "address": "8.8.8.8",
->   "addressType": "INTERNAL",
->   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
->   "description": "",
->   "id": "000000000000000000000",
->   "kind": "compute#address",
->   "labelFingerprint": "abcdef0123A=",
->   "labels": {
->     "cnrm-test": "true",
->     "label-one": "value-one",
->     "managed-by-cnrm": "true"
->   },
->   "name": "${addressID}",
->   "networkTier": "PREMIUM",
->   "purpose": "GCE_ENDPOINT",
->   "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
->   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/addresses/${addressID}",
->   "status": "RESERVED"
-> }
-> 
-> ---
-> 
-> GET https://servicedirectory.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}/services/servicedirectoryservice-${uniqueId}/endpoints/servicedirectoryendpoint-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-587c761
-< DELETE https://servicedirectory.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}/services/servicedirectoryservice-${uniqueId}/endpoints/servicedirectoryendpoint-${uniqueId}?alt=json
----
 > DELETE https://servicedirectory.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}/services/servicedirectoryservice-${uniqueId}/endpoints/servicedirectoryendpoint-${uniqueId}?%24alt=json%3Benum-encoding%3Dint

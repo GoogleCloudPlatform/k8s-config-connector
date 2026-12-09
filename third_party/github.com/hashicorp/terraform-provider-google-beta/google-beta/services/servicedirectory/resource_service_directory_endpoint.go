@@ -32,6 +32,16 @@ import (
 	"github.com/hashicorp/terraform-provider-google-beta/google-beta/verify"
 )
 
+func serviceDirectoryEndpointNetworkDiffSuppress(k, old, new string, d *schema.ResourceData) bool {
+	normalize := func(s string) string {
+		return strings.Replace(s, "/locations/global/networks/", "/global/networks/", 1)
+	}
+	if normalize(old) == normalize(new) {
+		return true
+	}
+	return tpgresource.CompareSelfLinkOrResourceName(k, old, new, d)
+}
+
 func ResourceServiceDirectoryEndpoint() *schema.Resource {
 	return &schema.Resource{
 		Create: resourceServiceDirectoryEndpointCreate,
@@ -80,10 +90,11 @@ Metadata that goes beyond any these limits will be rejected.`,
 				Elem: &schema.Schema{Type: schema.TypeString},
 			},
 			"network": {
-				Type:        schema.TypeString,
-				Optional:    true,
-				ForceNew:    true,
-				Description: `The URL to the network, such as projects/PROJECT_NUMBER/locations/global/networks/NETWORK_NAME.`,
+				Type:             schema.TypeString,
+				Optional:         true,
+				ForceNew:         true,
+				DiffSuppressFunc: serviceDirectoryEndpointNetworkDiffSuppress,
+				Description:      `The URL to the network, such as projects/PROJECT_NUMBER/locations/global/networks/NETWORK_NAME.`,
 			},
 			"port": {
 				Type:         schema.TypeInt,

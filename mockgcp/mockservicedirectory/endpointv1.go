@@ -106,7 +106,7 @@ func (s *RegistrationServiceV1) UpdateEndpoint(ctx context.Context, req *pb.Upda
 		case "port":
 			obj.Port = req.GetEndpoint().GetPort()
 		case "network":
-			obj.Network = req.GetEndpoint().GetNetwork()
+			return nil, status.Errorf(codes.InvalidArgument, "Invalid update_mask. Cannot update the network of an endpoint.")
 		case "metadata":
 			obj.Metadata = req.GetEndpoint().GetMetadata()
 		default:
