@@ -37,13 +37,13 @@
 #   - Any PR graded `fair` or `poor` gets `overseer/needs-human` via
 #     `.agents/watch/needs-human-on-poor.yaml`.
 #
-# Order 74: after assess-types-judgement (70), assess-controller-step (71),
-# stale rules (72), assess-release-step (73), and before needs-human-on-poor
-# (75) and auto-merge (80).
+# Order 77: after assess-tf-field-stale (76) and before auto-merge (80), so
+# a stale grade is cleared first and the current head is graded before
+# auto-merge can consider the PR.
 name: assess-tf-field
 description: Grade a ready Terraform field-addition PR on real-GCP E2E and upgrade backward-compatibility evidence
 on: pr
-order: 74
+order: 77
 when:
   author: pool
   labels:
