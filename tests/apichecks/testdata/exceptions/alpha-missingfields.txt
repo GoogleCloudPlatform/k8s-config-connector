@@ -946,6 +946,26 @@
 [missing_field] crd=aiplatformragcorpuses.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.vectorDbConfig.vertexVectorSearch.indexEndpointRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=aiplatformragcorpuses.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.vectorDbConfig.vertexVectorSearch.indexRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=aiplatformragcorpuses.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.vertexAiSearchConfig.servingConfigRef" is not set; neither 'external' nor 'name' are set
+[missing_field] crd=aiplatformragfiles.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.description" is not set in unstructured objects
+[missing_field] crd=aiplatformragfiles.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.displayName" is not set in unstructured objects
+[missing_field] crd=aiplatformragfiles.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.jiraSource.jiraQueries[].apiKeyConfig.apiKeySecretVersionRef" is not set; neither 'external' nor 'name' are set
+[missing_field] crd=aiplatformragfiles.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.jiraSource.jiraQueries[].customQueries[]" is not set in unstructured objects
+[missing_field] crd=aiplatformragfiles.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.jiraSource.jiraQueries[].email" is not set in unstructured objects
+[missing_field] crd=aiplatformragfiles.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.jiraSource.jiraQueries[].projects[]" is not set in unstructured objects
+[missing_field] crd=aiplatformragfiles.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.jiraSource.jiraQueries[].serverURI" is not set in unstructured objects
+[missing_field] crd=aiplatformragfiles.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.parentRef" is not set; neither 'external' nor 'name' are set
+[missing_field] crd=aiplatformragfiles.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.sharePointSources.sharePointSources[].clientID" is not set in unstructured objects
+[missing_field] crd=aiplatformragfiles.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.sharePointSources.sharePointSources[].clientSecret.apiKeySecretVersionRef" is not set; neither 'external' nor 'name' are set
+[missing_field] crd=aiplatformragfiles.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.sharePointSources.sharePointSources[].driveID" is not set in unstructured objects
+[missing_field] crd=aiplatformragfiles.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.sharePointSources.sharePointSources[].driveName" is not set in unstructured objects
+[missing_field] crd=aiplatformragfiles.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.sharePointSources.sharePointSources[].sharepointFolderID" is not set in unstructured objects
+[missing_field] crd=aiplatformragfiles.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.sharePointSources.sharePointSources[].sharepointFolderPath" is not set in unstructured objects
+[missing_field] crd=aiplatformragfiles.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.sharePointSources.sharePointSources[].sharepointSiteName" is not set in unstructured objects
+[missing_field] crd=aiplatformragfiles.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.sharePointSources.sharePointSources[].tenantID" is not set in unstructured objects
+[missing_field] crd=aiplatformragfiles.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.slackSource.channels[].apiKeyConfig.apiKeySecretVersionRef" is not set; neither 'external' nor 'name' are set
+[missing_field] crd=aiplatformragfiles.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.slackSource.channels[].channels[].channelID" is not set in unstructured objects
+[missing_field] crd=aiplatformragfiles.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.slackSource.channels[].channels[].endTime" is not set in unstructured objects
+[missing_field] crd=aiplatformragfiles.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.slackSource.channels[].channels[].startTime" is not set in unstructured objects
 [missing_field] crd=aiplatformreasoningengines.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.encryptionSpec.kmsKeyRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=aiplatformreasoningengines.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.spec.deploymentSpec.containerConcurrency" is not set in unstructured objects
 [missing_field] crd=aiplatformreasoningengines.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.spec.deploymentSpec.env[].name" is not set in unstructured objects

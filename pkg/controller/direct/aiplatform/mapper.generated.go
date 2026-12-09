@@ -1433,6 +1433,80 @@ func AIPlatformRAGEngineConfigSpec_ToProto(mapCtx *direct.MapContext, in *krm.AI
 	return out
 }
 
+func AIPlatformRAGFileObservedState_FromProto(mapCtx *direct.MapContext, in *pb.RagFile) *krm.AIPlatformRAGFileObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AIPlatformRAGFileObservedState{}
+	out.GCSSource = GCSSourceObservedState_FromProto(mapCtx, in.GetGcsSource())
+	out.GoogleDriveSource = GoogleDriveSourceObservedState_FromProto(mapCtx, in.GetGoogleDriveSource())
+	out.DirectUploadSource = DirectUploadSource_FromProto(mapCtx, in.GetDirectUploadSource())
+	out.SharePointSources = SharePointSourcesObservedState_FromProto(mapCtx, in.GetSharePointSources())
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	out.FileStatus = FileStatusObservedState_FromProto(mapCtx, in.GetFileStatus())
+	return out
+}
+
+func AIPlatformRAGFileObservedState_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformRAGFileObservedState) *pb.RagFile {
+	if in == nil {
+		return nil
+	}
+	out := &pb.RagFile{}
+	if oneof := GCSSourceObservedState_ToProto(mapCtx, in.GCSSource); oneof != nil {
+		out.RagFileSource = &pb.RagFile_GcsSource{GcsSource: oneof}
+	}
+	if oneof := GoogleDriveSourceObservedState_ToProto(mapCtx, in.GoogleDriveSource); oneof != nil {
+		out.RagFileSource = &pb.RagFile_GoogleDriveSource{GoogleDriveSource: oneof}
+	}
+	if oneof := DirectUploadSource_ToProto(mapCtx, in.DirectUploadSource); oneof != nil {
+		out.RagFileSource = &pb.RagFile_DirectUploadSource{DirectUploadSource: oneof}
+	}
+	if oneof := SharePointSourcesObservedState_ToProto(mapCtx, in.SharePointSources); oneof != nil {
+		out.RagFileSource = &pb.RagFile_SharePointSources{SharePointSources: oneof}
+	}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	out.FileStatus = FileStatusObservedState_ToProto(mapCtx, in.FileStatus)
+	return out
+}
+
+func AIPlatformRAGFileSpec_FromProto(mapCtx *direct.MapContext, in *pb.RagFile) *krm.AIPlatformRAGFileSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AIPlatformRAGFileSpec{}
+	out.SlackSource = SlackSource_FromProto(mapCtx, in.GetSlackSource())
+	out.JiraSource = JiraSource_FromProto(mapCtx, in.GetJiraSource())
+	out.SharePointSources = SharePointSources_FromProto(mapCtx, in.GetSharePointSources())
+	// MISSING: Name
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	out.Description = direct.LazyPtr(in.GetDescription())
+	return out
+}
+
+func AIPlatformRAGFileSpec_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformRAGFileSpec) *pb.RagFile {
+	if in == nil {
+		return nil
+	}
+	out := &pb.RagFile{}
+	if oneof := SlackSource_ToProto(mapCtx, in.SlackSource); oneof != nil {
+		out.RagFileSource = &pb.RagFile_SlackSource{SlackSource: oneof}
+	}
+	if oneof := JiraSource_ToProto(mapCtx, in.JiraSource); oneof != nil {
+		out.RagFileSource = &pb.RagFile_JiraSource{JiraSource: oneof}
+	}
+	if oneof := SharePointSources_ToProto(mapCtx, in.SharePointSources); oneof != nil {
+		out.RagFileSource = &pb.RagFile_SharePointSources{SharePointSources: oneof}
+	}
+	// MISSING: Name
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	out.Description = direct.ValueOf(in.Description)
+	return out
+}
+
 func AIPlatformReasoningEngineObservedState_FromProto(mapCtx *direct.MapContext, in *pb.ReasoningEngine) *krm.AIPlatformReasoningEngineObservedState {
 	if in == nil {
 		return nil
@@ -2473,6 +2547,22 @@ func DeployedModelRef_ToProto(mapCtx *direct.MapContext, in *krm.DeployedModelRe
 	return out
 }
 
+func DirectUploadSource_FromProto(mapCtx *direct.MapContext, in *pb.DirectUploadSource) *krm.DirectUploadSource {
+	if in == nil {
+		return nil
+	}
+	out := &krm.DirectUploadSource{}
+	return out
+}
+
+func DirectUploadSource_ToProto(mapCtx *direct.MapContext, in *krm.DirectUploadSource) *pb.DirectUploadSource {
+	if in == nil {
+		return nil
+	}
+	out := &pb.DirectUploadSource{}
+	return out
+}
+
 func DiskSpec_FromProto(mapCtx *direct.MapContext, in *pb.DiskSpec) *krm.DiskSpec {
 	if in == nil {
 		return nil
@@ -3183,6 +3273,26 @@ func FileData_ToProto(mapCtx *direct.MapContext, in *krm.FileData) *pb.FileData 
 	return out
 }
 
+func FileStatusObservedState_FromProto(mapCtx *direct.MapContext, in *pb.FileStatus) *krm.FileStatusObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.FileStatusObservedState{}
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	out.ErrorStatus = direct.LazyPtr(in.GetErrorStatus())
+	return out
+}
+
+func FileStatusObservedState_ToProto(mapCtx *direct.MapContext, in *krm.FileStatusObservedState) *pb.FileStatus {
+	if in == nil {
+		return nil
+	}
+	out := &pb.FileStatus{}
+	out.State = direct.Enum_ToProto[pb.FileStatus_State](mapCtx, in.State)
+	out.ErrorStatus = direct.ValueOf(in.ErrorStatus)
+	return out
+}
+
 func FilterSplit_FromProto(mapCtx *direct.MapContext, in *pb.FilterSplit) *krm.FilterSplit {
 	if in == nil {
 		return nil
@@ -3399,6 +3509,24 @@ func GCSSource_ToProto(mapCtx *direct.MapContext, in *krm.GCSSource) *pb.GcsSour
 	return out
 }
 
+func GCSSourceObservedState_FromProto(mapCtx *direct.MapContext, in *pb.GcsSource) *krm.GCSSourceObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GCSSourceObservedState{}
+	out.URIs = in.Uris
+	return out
+}
+
+func GCSSourceObservedState_ToProto(mapCtx *direct.MapContext, in *krm.GCSSourceObservedState) *pb.GcsSource {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GcsSource{}
+	out.Uris = in.URIs
+	return out
+}
+
 func GCSSourceWithRequired_FromProto(mapCtx *direct.MapContext, in *pb.GcsSource) *krm.GCSSourceWithRequired {
 	if in == nil {
 		return nil
@@ -3560,6 +3688,44 @@ func GenieSource_ToProto(mapCtx *direct.MapContext, in *krm.GenieSource) *pb.Gen
 	}
 	out := &pb.GenieSource{}
 	out.BaseModelUri = direct.ValueOf(in.BaseModelURI)
+	return out
+}
+
+func GoogleDriveSourceObservedState_FromProto(mapCtx *direct.MapContext, in *pb.GoogleDriveSource) *krm.GoogleDriveSourceObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoogleDriveSourceObservedState{}
+	out.ResourceIDs = direct.Slice_FromProto(mapCtx, in.ResourceIds, GoogleDriveSource_ResourceIDObservedState_FromProto)
+	return out
+}
+
+func GoogleDriveSourceObservedState_ToProto(mapCtx *direct.MapContext, in *krm.GoogleDriveSourceObservedState) *pb.GoogleDriveSource {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoogleDriveSource{}
+	out.ResourceIds = direct.Slice_ToProto(mapCtx, in.ResourceIDs, GoogleDriveSource_ResourceIDObservedState_ToProto)
+	return out
+}
+
+func GoogleDriveSource_ResourceIDObservedState_FromProto(mapCtx *direct.MapContext, in *pb.GoogleDriveSource_ResourceId) *krm.GoogleDriveSource_ResourceIDObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoogleDriveSource_ResourceIDObservedState{}
+	out.ResourceType = direct.Enum_FromProto(mapCtx, in.GetResourceType())
+	out.ResourceID = direct.LazyPtr(in.GetResourceId())
+	return out
+}
+
+func GoogleDriveSource_ResourceIDObservedState_ToProto(mapCtx *direct.MapContext, in *krm.GoogleDriveSource_ResourceIDObservedState) *pb.GoogleDriveSource_ResourceId {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoogleDriveSource_ResourceId{}
+	out.ResourceType = direct.Enum_ToProto[pb.GoogleDriveSource_ResourceId_ResourceType](mapCtx, in.ResourceType)
+	out.ResourceId = direct.ValueOf(in.ResourceID)
 	return out
 }
 
@@ -3740,6 +3906,50 @@ func Interval_ToProto(mapCtx *direct.MapContext, in *krm.Interval) *intervalpb.I
 	return out
 }
 */
+
+func JiraSource_FromProto(mapCtx *direct.MapContext, in *pb.JiraSource) *krm.JiraSource {
+	if in == nil {
+		return nil
+	}
+	out := &krm.JiraSource{}
+	out.JiraQueries = direct.Slice_FromProto(mapCtx, in.JiraQueries, JiraSource_JiraQueries_FromProto)
+	return out
+}
+
+func JiraSource_ToProto(mapCtx *direct.MapContext, in *krm.JiraSource) *pb.JiraSource {
+	if in == nil {
+		return nil
+	}
+	out := &pb.JiraSource{}
+	out.JiraQueries = direct.Slice_ToProto(mapCtx, in.JiraQueries, JiraSource_JiraQueries_ToProto)
+	return out
+}
+
+func JiraSource_JiraQueries_FromProto(mapCtx *direct.MapContext, in *pb.JiraSource_JiraQueries) *krm.JiraSource_JiraQueries {
+	if in == nil {
+		return nil
+	}
+	out := &krm.JiraSource_JiraQueries{}
+	out.Projects = in.Projects
+	out.CustomQueries = in.CustomQueries
+	out.Email = direct.LazyPtr(in.GetEmail())
+	out.ServerURI = direct.LazyPtr(in.GetServerUri())
+	out.APIKeyConfig = APIAuth_APIKeyConfig_FromProto(mapCtx, in.GetApiKeyConfig())
+	return out
+}
+
+func JiraSource_JiraQueries_ToProto(mapCtx *direct.MapContext, in *krm.JiraSource_JiraQueries) *pb.JiraSource_JiraQueries {
+	if in == nil {
+		return nil
+	}
+	out := &pb.JiraSource_JiraQueries{}
+	out.Projects = in.Projects
+	out.CustomQueries = in.CustomQueries
+	out.Email = direct.ValueOf(in.Email)
+	out.ServerUri = direct.ValueOf(in.ServerURI)
+	out.ApiKeyConfig = APIAuth_APIKeyConfig_ToProto(mapCtx, in.APIKeyConfig)
+	return out
+}
 
 /* found existing non-generated mapping function "LatLng_FromProto", skipping
 func LatLng_FromProto(mapCtx *direct.MapContext, in *latlngpb.LatLng) *krm.LatLng {
@@ -7803,6 +8013,146 @@ func ServiceAccountSpec_ToProto(mapCtx *direct.MapContext, in *krm.ServiceAccoun
 	return out
 }
 
+func SharePointSources_FromProto(mapCtx *direct.MapContext, in *pb.SharePointSources) *krm.SharePointSources {
+	if in == nil {
+		return nil
+	}
+	out := &krm.SharePointSources{}
+	out.SharePointSources = direct.Slice_FromProto(mapCtx, in.SharePointSources, SharePointSources_SharePointSource_FromProto)
+	return out
+}
+
+func SharePointSources_ToProto(mapCtx *direct.MapContext, in *krm.SharePointSources) *pb.SharePointSources {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SharePointSources{}
+	out.SharePointSources = direct.Slice_ToProto(mapCtx, in.SharePointSources, SharePointSources_SharePointSource_ToProto)
+	return out
+}
+
+func SharePointSourcesObservedState_FromProto(mapCtx *direct.MapContext, in *pb.SharePointSources) *krm.SharePointSourcesObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.SharePointSourcesObservedState{}
+	out.SharePointSources = direct.Slice_FromProto(mapCtx, in.SharePointSources, SharePointSources_SharePointSourceObservedState_FromProto)
+	return out
+}
+
+func SharePointSourcesObservedState_ToProto(mapCtx *direct.MapContext, in *krm.SharePointSourcesObservedState) *pb.SharePointSources {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SharePointSources{}
+	out.SharePointSources = direct.Slice_ToProto(mapCtx, in.SharePointSources, SharePointSources_SharePointSourceObservedState_ToProto)
+	return out
+}
+
+func SharePointSources_SharePointSource_FromProto(mapCtx *direct.MapContext, in *pb.SharePointSources_SharePointSource) *krm.SharePointSources_SharePointSource {
+	if in == nil {
+		return nil
+	}
+	out := &krm.SharePointSources_SharePointSource{}
+	out.SharepointFolderPath = direct.LazyPtr(in.GetSharepointFolderPath())
+	out.SharepointFolderID = direct.LazyPtr(in.GetSharepointFolderId())
+	out.DriveName = direct.LazyPtr(in.GetDriveName())
+	out.DriveID = direct.LazyPtr(in.GetDriveId())
+	out.ClientID = direct.LazyPtr(in.GetClientId())
+	out.ClientSecret = APIAuth_APIKeyConfig_FromProto(mapCtx, in.GetClientSecret())
+	out.TenantID = direct.LazyPtr(in.GetTenantId())
+	out.SharepointSiteName = direct.LazyPtr(in.GetSharepointSiteName())
+	// MISSING: FileID
+	return out
+}
+
+func SharePointSources_SharePointSource_ToProto(mapCtx *direct.MapContext, in *krm.SharePointSources_SharePointSource) *pb.SharePointSources_SharePointSource {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SharePointSources_SharePointSource{}
+	if oneof := SharePointSources_SharePointSource_SharepointFolderPath_ToProto(mapCtx, in.SharepointFolderPath); oneof != nil {
+		out.FolderSource = oneof
+	}
+	if oneof := SharePointSources_SharePointSource_SharepointFolderId_ToProto(mapCtx, in.SharepointFolderID); oneof != nil {
+		out.FolderSource = oneof
+	}
+	if oneof := SharePointSources_SharePointSource_DriveName_ToProto(mapCtx, in.DriveName); oneof != nil {
+		out.DriveSource = oneof
+	}
+	if oneof := SharePointSources_SharePointSource_DriveId_ToProto(mapCtx, in.DriveID); oneof != nil {
+		out.DriveSource = oneof
+	}
+	out.ClientId = direct.ValueOf(in.ClientID)
+	out.ClientSecret = APIAuth_APIKeyConfig_ToProto(mapCtx, in.ClientSecret)
+	out.TenantId = direct.ValueOf(in.TenantID)
+	out.SharepointSiteName = direct.ValueOf(in.SharepointSiteName)
+	// MISSING: FileID
+	return out
+}
+
+func SharePointSources_SharePointSource_SharepointFolderPath_ToProto(mapCtx *direct.MapContext, in *string) *pb.SharePointSources_SharePointSource_SharepointFolderPath {
+	if in == nil {
+		return nil
+	}
+	return &pb.SharePointSources_SharePointSource_SharepointFolderPath{SharepointFolderPath: *in}
+}
+
+func SharePointSources_SharePointSource_SharepointFolderId_ToProto(mapCtx *direct.MapContext, in *string) *pb.SharePointSources_SharePointSource_SharepointFolderId {
+	if in == nil {
+		return nil
+	}
+	return &pb.SharePointSources_SharePointSource_SharepointFolderId{SharepointFolderId: *in}
+}
+
+func SharePointSources_SharePointSource_DriveName_ToProto(mapCtx *direct.MapContext, in *string) *pb.SharePointSources_SharePointSource_DriveName {
+	if in == nil {
+		return nil
+	}
+	return &pb.SharePointSources_SharePointSource_DriveName{DriveName: *in}
+}
+
+func SharePointSources_SharePointSource_DriveId_ToProto(mapCtx *direct.MapContext, in *string) *pb.SharePointSources_SharePointSource_DriveId {
+	if in == nil {
+		return nil
+	}
+	return &pb.SharePointSources_SharePointSource_DriveId{DriveId: *in}
+}
+
+func SharePointSources_SharePointSourceObservedState_FromProto(mapCtx *direct.MapContext, in *pb.SharePointSources_SharePointSource) *krm.SharePointSources_SharePointSourceObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.SharePointSources_SharePointSourceObservedState{}
+	// MISSING: SharepointFolderPath
+	// MISSING: SharepointFolderID
+	// MISSING: DriveName
+	// MISSING: DriveID
+	// MISSING: ClientID
+	// MISSING: ClientSecret
+	// MISSING: TenantID
+	// MISSING: SharepointSiteName
+	out.FileID = direct.LazyPtr(in.GetFileId())
+	return out
+}
+
+func SharePointSources_SharePointSourceObservedState_ToProto(mapCtx *direct.MapContext, in *krm.SharePointSources_SharePointSourceObservedState) *pb.SharePointSources_SharePointSource {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SharePointSources_SharePointSource{}
+	// MISSING: SharepointFolderPath
+	// MISSING: SharepointFolderID
+	// MISSING: DriveName
+	// MISSING: DriveID
+	// MISSING: ClientID
+	// MISSING: ClientSecret
+	// MISSING: TenantID
+	// MISSING: SharepointSiteName
+	out.FileId = direct.ValueOf(in.FileID)
+	return out
+}
+
 func ShieldedVMConfig_FromProto(mapCtx *direct.MapContext, in *pb.ShieldedVmConfig) *krm.ShieldedVMConfig {
 	if in == nil {
 		return nil
@@ -7818,6 +8168,66 @@ func ShieldedVMConfig_ToProto(mapCtx *direct.MapContext, in *krm.ShieldedVMConfi
 	}
 	out := &pb.ShieldedVmConfig{}
 	out.EnableSecureBoot = direct.ValueOf(in.EnableSecureBoot)
+	return out
+}
+
+func SlackSource_FromProto(mapCtx *direct.MapContext, in *pb.SlackSource) *krm.SlackSource {
+	if in == nil {
+		return nil
+	}
+	out := &krm.SlackSource{}
+	out.Channels = direct.Slice_FromProto(mapCtx, in.Channels, SlackSource_SlackChannels_FromProto)
+	return out
+}
+
+func SlackSource_ToProto(mapCtx *direct.MapContext, in *krm.SlackSource) *pb.SlackSource {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SlackSource{}
+	out.Channels = direct.Slice_ToProto(mapCtx, in.Channels, SlackSource_SlackChannels_ToProto)
+	return out
+}
+
+func SlackSource_SlackChannels_FromProto(mapCtx *direct.MapContext, in *pb.SlackSource_SlackChannels) *krm.SlackSource_SlackChannels {
+	if in == nil {
+		return nil
+	}
+	out := &krm.SlackSource_SlackChannels{}
+	out.Channels = direct.Slice_FromProto(mapCtx, in.Channels, SlackSource_SlackChannels_SlackChannel_FromProto)
+	out.APIKeyConfig = APIAuth_APIKeyConfig_FromProto(mapCtx, in.GetApiKeyConfig())
+	return out
+}
+
+func SlackSource_SlackChannels_ToProto(mapCtx *direct.MapContext, in *krm.SlackSource_SlackChannels) *pb.SlackSource_SlackChannels {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SlackSource_SlackChannels{}
+	out.Channels = direct.Slice_ToProto(mapCtx, in.Channels, SlackSource_SlackChannels_SlackChannel_ToProto)
+	out.ApiKeyConfig = APIAuth_APIKeyConfig_ToProto(mapCtx, in.APIKeyConfig)
+	return out
+}
+
+func SlackSource_SlackChannels_SlackChannel_FromProto(mapCtx *direct.MapContext, in *pb.SlackSource_SlackChannels_SlackChannel) *krm.SlackSource_SlackChannels_SlackChannel {
+	if in == nil {
+		return nil
+	}
+	out := &krm.SlackSource_SlackChannels_SlackChannel{}
+	out.ChannelID = direct.LazyPtr(in.GetChannelId())
+	out.StartTime = direct.StringTimestamp_FromProto(mapCtx, in.GetStartTime())
+	out.EndTime = direct.StringTimestamp_FromProto(mapCtx, in.GetEndTime())
+	return out
+}
+
+func SlackSource_SlackChannels_SlackChannel_ToProto(mapCtx *direct.MapContext, in *krm.SlackSource_SlackChannels_SlackChannel) *pb.SlackSource_SlackChannels_SlackChannel {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SlackSource_SlackChannels_SlackChannel{}
+	out.ChannelId = direct.ValueOf(in.ChannelID)
+	out.StartTime = direct.StringTimestamp_ToProto(mapCtx, in.StartTime)
+	out.EndTime = direct.StringTimestamp_ToProto(mapCtx, in.EndTime)
 	return out
 }
 

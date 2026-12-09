@@ -83,6 +83,7 @@ ${CONTROLLERBUILDER} generate-types \
   --resource AIPlatformNotebookExecutionJob:NotebookExecutionJob \
   --resource AIPlatformNotebookRuntimeTemplate:NotebookRuntimeTemplate \
   --resource AIPlatformRAGCorpus:RagCorpus \
+  --resource AIPlatformRAGFile:RagFile \
   --resource AIPlatformRAGEngineConfig:RagEngineConfig
 
 ${CONTROLLERBUILDER} generate-types \
@@ -107,6 +108,7 @@ ${CONTROLLERBUILDER} generate-identity \
   --resource AIPlatformNotebookRuntimeTemplate:NotebookRuntimeTemplate \
   --resource AIPlatformOnlineEvaluator:OnlineEvaluator \
   --resource AIPlatformRAGCorpus:RagCorpus \
+  --resource AIPlatformRAGFile:RagFile \
   --resource AIPlatformRAGEngineConfig:RagEngineConfig
 
 ${CONTROLLERBUILDER} generate-identity \

@@ -576,3 +576,45 @@
      - Updated golden exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test -v ./tests/apichecks/... -run TestCRDFieldPresenceInTestsForAlpha`. All 5 missing fields for `AIPlatformRAGEngineConfig` were removed.
 - **Impact**: `AIPlatformRAGEngineConfig` direct controller, fuzzer, and real GCP E2E fixtures are fully implemented and verified against real GCP APIs.
 
+### [2026-12-09] Greenfield Step 1a: Prepopulating KRM Types, Identity, and Judgement Queue for AIPlatformRAGFile
+- **Context**: Prepopulating direct KRM types, identity, reference, and `judgement_queue.yaml` entries for `AIPlatformRAGFile` under `aiplatform.cnrm.cloud.google.com/v1alpha1` (Issue #17424).
+- **Implementation & Learnings**:
+  1. **Proto Location & Identification**:
+     - `RagFile` is defined in `google/cloud/aiplatform/v1/vertex_rag_data.proto`.
+     - Resource pattern: `projects/{project}/locations/{location}/ragCorpora/{rag_corpus}/ragFiles/{rag_file}`.
+     - Note that `RagFile` was detected as non-declarative (service defines neither `CreateRagFile` nor `UpdateRagFile`, using `UploadRagFile` or `ImportRagFiles`), so `--allow-non-declarative` in `apis/aiplatform/generate.sh` was required.
+  2. **Scaffolding via Controllerbuilder**:
+     - Added `AIPlatformRAGFile:RagFile` to `generate-types` and `generate-identity` in `apis/aiplatform/generate.sh`.
+     - Generated `aiplatformragfile_types.go`, `aiplatformragfile_identity.generated.go`, `aiplatformragfile_reference.generated.go`, `aiplatformragfile_identity_generated_test.go`, and CRD `config/crds/resources/apiextensions.k8s.io_v1_customresourcedefinition_aiplatformragfiles.aiplatform.cnrm.cloud.google.com.yaml`.
+     - Populated entries in `apis/aiplatform/judgement_queue.yaml` with `status: open` for Step 1b triage.
+  3. **Release Bundle Blocklist**:
+     - Added `"AIPlatformRAGFile"` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle` in strict alphabetical order.
+  4. **Validation & Exceptions**:
+     - Added `aiplatformragfiles.aiplatform.cnrm.cloud.google.com` to `knownInvalidCRDs` in `tests/apichecks/crds_test.go` with comment `// GCP known pattern: Empty oneof option (status.observedState.directUploadSource)` due to empty message `message DirectUploadSource {}`.
+     - Updated golden exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`.
+     - Reverted formatting churn in `tests/apichecks/testdata/exceptions/multi_version_crd_diff/IAPSettings.diff`.
+     - Verified idempotency of `apis/aiplatform/generate.sh` (zero diff on rerun).
+     - All package unit tests, identity conformance test, apichecks, linters, and license checks pass cleanly.
+- **Impact**: `AIPlatformRAGFile` direct KRM types, identity, reference, and judgement queue are successfully prepopulated and ready for Step 1b (Judgement Queue Triage).
+
+### [2026-12-09] Greenfield Step 1b: Triaging Judgement Queue and Finalizing Direct KRM Types and Identity for AIPlatformRAGFile
+- **Context**: Triaging `apis/aiplatform/judgement_queue.yaml` and finalizing direct KRM types, identity, and references for `AIPlatformRAGFile` (`aiplatform.cnrm.cloud.google.com/v1alpha1`, Issue #17446).
+- **Implementation & Learnings**:
+  1. **Parent Hierarchy**:
+     - `RagFile` is a child of `RagCorpus`: `projects/{project}/locations/{location}/ragCorpora/{rag_corpus}/ragFiles/{rag_file}`.
+     - Following `judgement/references/PARENT_AND_IDENTITY.md` (Case B), replaced `ProjectRef`, `Location`, and guessed `RagCorporaRef` with a required, immutable `ParentRef *AIPlatformRAGCorpusRef` on `AIPlatformRAGFileSpec`.
+     - `controllerbuilder generate-identity` generated `AIPlatformRAGFileIdentity` resolving `parentRef` and setting `specIdentity.RagFile = resourceID` with status/spec cross-check.
+  2. **Server-Generated ID**:
+     - `RagFile.name` is output-only in the proto, and creation via `UploadRagFile` has no client ID field.
+     - Documented `ResourceID` as server-generated in `AIPlatformRAGFileSpec` comments, enabling `controllerbuilder generate-identity` to implement `identity.ServerGeneratedIdentity`.
+  3. **References & Exceptions**:
+     - In `JiraSource` and `SlackSource`, `apiKeyConfig` wraps `APIAuth_APIKeyConfig` which already points to `SecretManagerSecretVersionRef`.
+     - Because `io.proto` has the SecretVersion resource template in the doc comments of `api_key_config`, `TestMissingRefs` flagged `apiKeyConfig` as a reference. Added deliberate entries to `tests/apichecks/testdata/exceptions/refs_deferred.txt` noting the nested `SecretManagerSecretVersionRef`.
+     - Confirmed non-GCP external IDs (`channelID`, `clientID`, `driveID`, `sharepointFolderID`, `tenantID`) are `not-applicable`.
+  4. **Judgement Queue Triage**:
+     - Resolved all 16 open entries in `apis/aiplatform/judgement_queue.yaml` with appropriate `resolution` and `note`.
+  5. **Validation**:
+     - Re-ran `apis/aiplatform/generate.sh`, updated `alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`, and verified all identity conformance tests, `TestMissingRefs`, `TestJudgementQueueIsWellFormed`, and `tests/apichecks` pass cleanly.
+- **Impact**: `AIPlatformRAGFile` direct KRM types, identity, references, and CRD manifests are triaged and finalized according to KCC base KRM standards.
+
+
