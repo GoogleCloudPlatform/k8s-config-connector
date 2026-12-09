@@ -442,6 +442,7 @@ func isUnvendoredRealGCPTypeURL(typeURL string) bool {
 		"type.googleapis.com/google.cloud.dataplex.v1.OperationMetadataV1",
 		"type.googleapis.com/google.cloud.dataplex.v1.DataAsset",
 		"type.googleapis.com/google.cloud.dataplex.v1.DataProduct",
+		"type.googleapis.com/google.cloud.gkehub.v1beta.Scope",
 		"type.googleapis.com/google.cloud.networkconnectivity.v1.RegionalEndpoint",
 		"type.googleapis.com/google.cloud.redis.cluster.v1.AclPolicy":
 		return true
@@ -515,6 +516,12 @@ func unmarshalDynamicJSON(reg *descriptorRegistry, msgDesc protoreflect.MessageD
 	s = strings.ReplaceAll(s, `"${projectNumber}"`, `"123456789012"`)
 	s = strings.ReplaceAll(s, `"${organizationID}"`, `"123456789012"`)
 	s = strings.ReplaceAll(s, `"${folderID}"`, `"123456789012"`)
+	// Replace POSTGRES_17 and POSTGRES_18 returned in real GCP responses
+	// but absent in vendored googleapis proto schemas (which only define up to POSTGRES_16).
+	if strings.HasPrefix(string(msgDesc.FullName()), "google.cloud.alloydb.") {
+		s = strings.ReplaceAll(s, `"POSTGRES_17"`, `"POSTGRES_16"`)
+		s = strings.ReplaceAll(s, `"POSTGRES_18"`, `"POSTGRES_16"`)
+	}
 	dynMsg := dynamicpb.NewMessage(msgDesc)
 	switch msgDesc.FullName() {
 	case "google.cloud.orchestration.airflow.service.v1.Environment",
@@ -532,6 +539,7 @@ func unmarshalDynamicJSON(reg *descriptorRegistry, msgDesc protoreflect.MessageD
 		"google.cloud.storageinsights.v1.DatasetConfig",
 		"google.cloud.developerconnect.v1.InsightsConfig",
 		"google.cloud.ids.v1.Endpoint",
+		"google.cloud.compute.v1.InstanceGroupManager",
 		"google.cloud.securitycenter.v1.EventThreatDetectionCustomModule",
 		"google.cloud.workstations.v1.WorkstationCluster",
 		"google.cloud.workstations.v1.Workstation":

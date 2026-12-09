@@ -1,0 +1,309 @@
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}?alt=json
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "autoCreateSubnetworks": false,
+  "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+  "id": "000000000000000000000",
+  "kind": "compute#network",
+  "name": "computenetwork-${uniqueId}",
+  "networkFirewallPolicyEnforcementOrder": "AFTER_CLASSIC_FIREWALL",
+  "peerings": [
+    {
+      "autoCreateRoutes": true,
+      "connectionStatus": {
+        "trafficConfiguration": {
+          "exportCustomRoutesToPeer": false,
+          "exportSubnetRoutesWithPublicIpToPeer": false,
+          "importCustomRoutesFromPeer": false,
+          "importSubnetRoutesWithPublicIpFromPeer": false,
+          "stackType": "IPV4_ONLY"
+        },
+        "updateStrategy": "INDEPENDENT"
+      },
+      "exchangeSubnetRoutes": true,
+      "exportCustomRoutes": false,
+      "exportSubnetRoutesWithPublicIp": false,
+      "importCustomRoutes": false,
+      "importSubnetRoutesWithPublicIp": false,
+      "name": "servicenetworking-googleapis-com",
+      "network": "https://www.googleapis.com/compute/beta/projects/k89dfe18e6c3082c1p-tp/global/networks/servicenetworking",
+      "stackType": "IPV4_ONLY",
+      "state": "ACTIVE",
+      "stateDetails": "[2026-12-09T14:09:02.989-08:00]: Connected.",
+      "updateStrategy": "INDEPENDENT"
+    }
+  ],
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/computenetwork-${uniqueId}",
+  "selfLinkWithId": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}"
+}
+
+---
+
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}?alt=json
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "address": "8.8.8.8",
+  "addressType": "INTERNAL",
+  "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+  "description": "",
+  "id": "000000000000000000000",
+  "kind": "compute#address",
+  "labelFingerprint": "abcdef0123A=",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "computeaddress${uniqueId}",
+  "network": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/computenetwork-${uniqueId}",
+  "networkTier": "PREMIUM",
+  "prefixLength": 16,
+  "purpose": "VPC_PEERING",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/addresses/computeaddress${uniqueId}",
+  "status": "RESERVED"
+}
+
+---
+
+GET https://cloudresourcemanager.googleapis.com/v1/projects/${projectId}?alt=json&prettyPrint=false
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "configuredCapabilities": [
+    "projects/${projectNumber}/capabilities/app-management"
+  ],
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "isManagementProject": true,
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "lifecycleState": "ACTIVE",
+  "name": "Dependent Project",
+  "parent": {
+    "id": "${organizationID}",
+    "type": "organization"
+  },
+  "projectId": "${projectId}",
+  "projectNumber": "${projectNumber}"
+}
+
+---
+
+GET https://servicenetworking.googleapis.com/v1/services/servicenetworking.googleapis.com/connections?alt=json&network=projects%2F${projectNumber}%2Fglobal%2Fnetworks%2F${networkID}&prettyPrint=false
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "connections": [
+    {
+      "network": "projects/${projectNumber}/global/networks/computenetwork-${uniqueId}",
+      "peering": "servicenetworking-googleapis-com",
+      "reservedPeeringRanges": [
+        "computeaddress${uniqueId}"
+      ],
+      "service": "services/servicenetworking.googleapis.com"
+    }
+  ]
+}
+
+---
+
+GET https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/europe-west9/clusters/alloydbcluster${uniqueId}?alt=json
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "automatedBackupPolicy": {
+    "backupWindow": "3600s",
+    "enabled": false,
+    "location": "europe-west9",
+    "timeBasedRetention": {
+      "retentionPeriod": "1209600s"
+    },
+    "weeklySchedule": {
+      "daysOfWeek": [
+        "MONDAY",
+        "TUESDAY",
+        "WEDNESDAY",
+        "THURSDAY",
+        "FRIDAY",
+        "SATURDAY",
+        "SUNDAY"
+      ],
+      "startTimes": [
+        {
+          "hours": 23
+        }
+      ]
+    }
+  },
+  "certificateAuthorityInfo": {
+    "rootCaCert": "-----BEGIN CERTIFICATE-----\nMIICRzCCAeygAwIBAgITdULaoLeHc9L0p6GLiS1XirlT+zAKBggqhkjOPQQDAjBx\nMQswCQYDVQQGEwJVUzELMAkGA1UECBMCQ0ExEjAQBgNVBAcTCVN1bm55dmFsZTET\nMBEGA1UEChMKR29vZ2xlIExMQzEVMBMGA1UECxMMR29vZ2xlIENsb3VkMRUwEwYD\nVQQDEwxyb290LmFsbG95ZGIwHhcNMjYxMjA5MjIwODMxWhcNMzYxMjA5MjIwODMw\nWjBxMQswCQYDVQQGEwJVUzELMAkGA1UECBMCQ0ExEjAQBgNVBAcTCVN1bm55dmFs\nZTETMBEGA1UEChMKR29vZ2xlIExMQzEVMBMGA1UECxMMR29vZ2xlIENsb3VkMRUw\nEwYDVQQDEwxyb290LmFsbG95ZGIwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAASA\nSDRnZzSxXRDpQpauKOelFXini59wnGBp8mlyXBPRdoHgGhM7ml4MBEn2CtuqgRwS\nHTnr1ZLbSXn/mct5/Dgzo2MwYTAOBgNVHQ8BAf8EBAMCAQYwDwYDVR0TAQH/BAUw\nAwEB/zAdBgNVHQ4EFgQU4ZuNfR0OiikKb73LOeuz3Gcyxe8wHwYDVR0jBBgwFoAU\n4ZuNfR0OiikKb73LOeuz3Gcyxe8wCgYIKoZIzj0EAwIDSQAwRgIhANsUd4wl70IU\ndUAyWECy4HEgG4YcFwNAMXzUtmgUytRGAiEA9IKk6EP+aaPHwUUj3teoDnHkHAYA\nqBy4RUxkewCZ38M=\n-----END CERTIFICATE-----\n"
+  },
+  "clusterType": "PRIMARY",
+  "continuousBackupConfig": {
+    "enabled": true,
+    "recoveryWindowDays": 14
+  },
+  "continuousBackupInfo": {
+    "enabledTime": "2024-04-01T12:34:56.123456Z",
+    "encryptionInfo": {
+      "encryptionType": "GOOGLE_DEFAULT_ENCRYPTION"
+    },
+    "schedule": [
+      "MONDAY",
+      "TUESDAY",
+      "WEDNESDAY",
+      "THURSDAY",
+      "FRIDAY",
+      "SATURDAY",
+      "SUNDAY"
+    ]
+  },
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "databaseVersion": "POSTGRES_18",
+  "dataplexConfig": {
+    "enabled": true
+  },
+  "encryptionInfo": {
+    "encryptionType": "GOOGLE_DEFAULT_ENCRYPTION"
+  },
+  "geminiConfig": {},
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/locations/europe-west9/clusters/alloydbcluster${uniqueId}",
+  "network": "projects/${projectNumber}/global/networks/computenetwork-${uniqueId}",
+  "networkConfig": {
+    "network": "projects/${projectNumber}/global/networks/computenetwork-${uniqueId}"
+  },
+  "reconciling": false,
+  "serviceAccountEmail": "c-${projectNumber}-12345678@gcp-sa-alloydb.iam.gserviceaccount.com",
+  "state": "READY",
+  "subscriptionType": "STANDARD",
+  "uid": "111111111111111111111",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GET https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/europe-west9/clusters/alloydbcluster${uniqueId}/instances/alloydbinstance${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "activationPolicy": 1,
+  "availabilityType": 2,
+  "clientConnectionConfig": {
+    "sslConfig": {
+      "sslMode": 5
+    }
+  },
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "gcaConfig": {
+    "gcaEntitlement": 1
+  },
+  "geminiConfig": {},
+  "instanceType": 1,
+  "ipAddress": "10.1.2.3",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "machineConfig": {
+    "cpuCount": 2
+  },
+  "maintenanceVersionName": "POSTGRES_18.20261204.04_06",
+  "name": "projects/${projectId}/locations/europe-west9/clusters/alloydbcluster${uniqueId}/instances/alloydbinstance${uniqueId}",
+  "nodes": [
+    {
+      "isHotStandby": true,
+      "zoneId": "europe-west9-b"
+    }
+  ],
+  "observabilityConfig": {
+    "assistiveExperiencesEnabled": false,
+    "enabled": false,
+    "maxQueryStringLength": 10240,
+    "preserveComments": false,
+    "queryPlansPerMinute": 20,
+    "recordApplicationTags": false,
+    "trackActiveQueries": false,
+    "trackClientAddress": false,
+    "trackWaitEventTypes": true,
+    "trackWaitEvents": true
+  },
+  "observabilityInstanceInfo": {
+    "maxQueryStringLength": 10240,
+    "queryPlansPerMinute": 20,
+    "trackWaitEventTypes": true,
+    "trackWaitEvents": true
+  },
+  "queryInsightsConfig": {
+    "queryPlansPerMinute": 5,
+    "queryStringLength": 1024,
+    "recordApplicationTags": false,
+    "recordClientAddress": false
+  },
+  "queryInsightsInfo": {
+    "enabled": true,
+    "queryPlansPerMinute": 5,
+    "queryStringLength": 1024
+  },
+  "reconciling": true,
+  "state": 1,
+  "uid": "111111111111111111111",
+  "updateTime": "2024-04-01T12:34:56.123456Z",
+  "writableNode": {
+    "zoneId": "europe-west9-a"
+  }
+}
+
+---
+
+GET https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/europe-west9/backups/alloydbbackup${uniqueId}?alt=json
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "clusterName": "projects/${projectId}/locations/europe-west9/clusters/alloydbcluster${uniqueId}",
+  "clusterUid": "2720fb93-cc99-47ba-b12b-e2fb9b89be46",
+  "createCompletionTime": "2026-12-09T22:13:27.257365939Z",
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "databaseVersion": "POSTGRES_18",
+  "encryptionInfo": {
+    "encryptionType": "GOOGLE_DEFAULT_ENCRYPTION"
+  },
+  "expiryTime": "2027-12-09T22:13:04.654123Z",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/locations/europe-west9/backups/alloydbbackup${uniqueId}",
+  "reconciling": false,
+  "sizeBytes": "56907744",
+  "state": "READY",
+  "type": "ON_DEMAND",
+  "uid": "111111111111111111111",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
