@@ -63,7 +63,7 @@ case "${SERVICE}" in
   "containerattached") extra_services="gkemulticloud.googleapis.com" ;;
   "dialogflowcx") extra_services="dialogflow.googleapis.com" ;;
   "filestore") extra_services="file.googleapis.com" ;;
-  "iam") extra_services="iam.googleapis.com dataproc.googleapis.com gkehub.googleapis.com privateca.googleapis.com" ;;
+  "iam") extra_services="iam.googleapis.com dataproc.googleapis.com gkehub.googleapis.com privateca.googleapis.com geminidataanalytics.googleapis.com" ;;
   "identityplatform") extra_services="identitytoolkit.googleapis.com" ;;
   "kms") extra_services="cloudkms.googleapis.com" ;;
   "mlengine") extra_services="ml.googleapis.com" ;;
