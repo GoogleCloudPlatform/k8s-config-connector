@@ -17,6 +17,1059 @@
 // krm.group: testing.cnrm.cloud.google.com
 // krm.version: v1alpha1
 // proto.service: google.devtools.testing.v1
-// resource: TestingDeviceSession:DeviceSession
+// resource: TestingTestMatrix:TestMatrix
 
 package v1alpha1
+
+// +kcc:proto=google.devtools.testing.v1.Account
+type Account struct {
+	// An automatic google login account.
+	// +kcc:proto:field=google.devtools.testing.v1.Account.google_auto
+	GoogleAuto *GoogleAuto `json:"googleAuto,omitempty"`
+}
+
+/* found existing non-generated go type "AndroidDevice", skipping
+
+// +kcc:proto=google.devtools.testing.v1.AndroidDevice
+type AndroidDevice struct {
+	// Required. The id of the Android device to be used.
+	//  Use the TestEnvironmentDiscoveryService to get supported options.
+	// +kcc:proto:field=google.devtools.testing.v1.AndroidDevice.android_model_id
+	AndroidModelID *string `json:"androidModelID,omitempty"`
+
+	// Required. The id of the Android OS version to be used.
+	//  Use the TestEnvironmentDiscoveryService to get supported options.
+	// +kcc:proto:field=google.devtools.testing.v1.AndroidDevice.android_version_id
+	AndroidVersionID *string `json:"androidVersionID,omitempty"`
+
+	// Required. The locale the test device used for testing.
+	//  Use the TestEnvironmentDiscoveryService to get supported options.
+	// +kcc:proto:field=google.devtools.testing.v1.AndroidDevice.locale
+	Locale *string `json:"locale,omitempty"`
+
+	// Required. How the device is oriented during the test.
+	//  Use the TestEnvironmentDiscoveryService to get supported options.
+	// +kcc:proto:field=google.devtools.testing.v1.AndroidDevice.orientation
+	Orientation *string `json:"orientation,omitempty"`
+}
+*/
+
+// +kcc:proto=google.devtools.testing.v1.AndroidDeviceList
+type AndroidDeviceList struct {
+	// Required. A list of Android devices.
+	// +kcc:proto:field=google.devtools.testing.v1.AndroidDeviceList.android_devices
+	AndroidDevices []AndroidDevice `json:"androidDevices,omitempty"`
+}
+
+// +kcc:proto=google.devtools.testing.v1.AndroidInstrumentationTest
+type AndroidInstrumentationTest struct {
+	// The APK for the application under test.
+	// +kcc:proto:field=google.devtools.testing.v1.AndroidInstrumentationTest.app_apk
+	AppApk *FileReference `json:"appApk,omitempty"`
+
+	// A multi-apk app bundle for the application under test.
+	// +kcc:proto:field=google.devtools.testing.v1.AndroidInstrumentationTest.app_bundle
+	AppBundle *AppBundle `json:"appBundle,omitempty"`
+
+	// Required. The APK containing the test code to be executed.
+	// +kcc:proto:field=google.devtools.testing.v1.AndroidInstrumentationTest.test_apk
+	TestApk *FileReference `json:"testApk,omitempty"`
+
+	// The java package for the application under test.
+	//  The default value is determined by examining the application's manifest.
+	// +kcc:proto:field=google.devtools.testing.v1.AndroidInstrumentationTest.app_package_id
+	AppPackageID *string `json:"appPackageID,omitempty"`
+
+	// The java package for the test to be executed.
+	//  The default value is determined by examining the application's manifest.
+	// +kcc:proto:field=google.devtools.testing.v1.AndroidInstrumentationTest.test_package_id
+	TestPackageID *string `json:"testPackageID,omitempty"`
+
+	// The InstrumentationTestRunner class.
+	//  The default value is determined by examining the application's manifest.
+	// +kcc:proto:field=google.devtools.testing.v1.AndroidInstrumentationTest.test_runner_class
+	TestRunnerClass *string `json:"testRunnerClass,omitempty"`
+
+	// Each target must be fully qualified with the package name or class name,
+	//  in one of these formats:
+	//
+	//   - "package package_name"
+	//   - "class package_name.class_name"
+	//   - "class package_name.class_name#method_name"
+	//
+	//  If empty, all targets in the module will be run.
+	// +kcc:proto:field=google.devtools.testing.v1.AndroidInstrumentationTest.test_targets
+	TestTargets []string `json:"testTargets,omitempty"`
+
+	// The option of whether running each test within its own invocation of
+	//  instrumentation with Android Test Orchestrator or not.
+	//  ** Orchestrator is only compatible with AndroidJUnitRunner version 1.1 or
+	//  higher! **
+	//  Orchestrator offers the following benefits:
+	//
+	//   - No shared state
+	//   - Crashes are isolated
+	//   - Logs are scoped per test
+	//
+	//  See
+	//  <https://developer.android.com/training/testing/junit-runner.html#using-android-test-orchestrator>
+	//  for more information about Android Test Orchestrator.
+	//
+	//  If not set, the test will be run without the orchestrator.
+	// +kcc:proto:field=google.devtools.testing.v1.AndroidInstrumentationTest.orchestrator_option
+	OrchestratorOption *string `json:"orchestratorOption,omitempty"`
+
+	// The option to run tests in multiple shards in parallel.
+	// +kcc:proto:field=google.devtools.testing.v1.AndroidInstrumentationTest.sharding_option
+	ShardingOption *ShardingOption `json:"shardingOption,omitempty"`
+}
+
+// +kcc:proto=google.devtools.testing.v1.AndroidMatrix
+type AndroidMatrix struct {
+	// Required. The ids of the set of Android device to be used.
+	//  Use the TestEnvironmentDiscoveryService to get supported options.
+	// +kcc:proto:field=google.devtools.testing.v1.AndroidMatrix.android_model_ids
+	AndroidModelIDs []string `json:"androidModelIDs,omitempty"`
+
+	// Required. The ids of the set of Android OS version to be used.
+	//  Use the TestEnvironmentDiscoveryService to get supported options.
+	// +kcc:proto:field=google.devtools.testing.v1.AndroidMatrix.android_version_ids
+	AndroidVersionIDs []string `json:"androidVersionIDs,omitempty"`
+
+	// Required. The set of locales the test device will enable for testing.
+	//  Use the TestEnvironmentDiscoveryService to get supported options.
+	// +kcc:proto:field=google.devtools.testing.v1.AndroidMatrix.locales
+	Locales []string `json:"locales,omitempty"`
+
+	// Required. The set of orientations to test with.
+	//  Use the TestEnvironmentDiscoveryService to get supported options.
+	// +kcc:proto:field=google.devtools.testing.v1.AndroidMatrix.orientations
+	Orientations []string `json:"orientations,omitempty"`
+}
+
+// +kcc:proto=google.devtools.testing.v1.AndroidRoboTest
+type AndroidRoboTest struct {
+	// The APK for the application under test.
+	// +kcc:proto:field=google.devtools.testing.v1.AndroidRoboTest.app_apk
+	AppApk *FileReference `json:"appApk,omitempty"`
+
+	// A multi-apk app bundle for the application under test.
+	// +kcc:proto:field=google.devtools.testing.v1.AndroidRoboTest.app_bundle
+	AppBundle *AppBundle `json:"appBundle,omitempty"`
+
+	// The java package for the application under test.
+	//  The default value is determined by examining the application's manifest.
+	// +kcc:proto:field=google.devtools.testing.v1.AndroidRoboTest.app_package_id
+	AppPackageID *string `json:"appPackageID,omitempty"`
+
+	// The initial activity that should be used to start the app.
+	// +kcc:proto:field=google.devtools.testing.v1.AndroidRoboTest.app_initial_activity
+	AppInitialActivity *string `json:"appInitialActivity,omitempty"`
+
+	// The max depth of the traversal stack Robo can explore. Needs to be at least
+	//  2 to make Robo explore the app beyond the first activity.
+	//  Default is 50.
+	// +kcc:proto:field=google.devtools.testing.v1.AndroidRoboTest.max_depth
+	MaxDepth *int32 `json:"maxDepth,omitempty"`
+
+	// The max number of steps Robo can execute.
+	//  Default is no limit.
+	// +kcc:proto:field=google.devtools.testing.v1.AndroidRoboTest.max_steps
+	MaxSteps *int32 `json:"maxSteps,omitempty"`
+
+	// A set of directives Robo should apply during the crawl.
+	//  This allows users to customize the crawl. For example, the username and
+	//  password for a test account can be provided.
+	// +kcc:proto:field=google.devtools.testing.v1.AndroidRoboTest.robo_directives
+	RoboDirectives []RoboDirective `json:"roboDirectives,omitempty"`
+
+	// The mode in which Robo should run. Most clients should allow the server to
+	//  populate this field automatically.
+	// +kcc:proto:field=google.devtools.testing.v1.AndroidRoboTest.robo_mode
+	RoboMode *string `json:"roboMode,omitempty"`
+
+	// A JSON file with a sequence of actions Robo should perform as a prologue
+	//  for the crawl.
+	// +kcc:proto:field=google.devtools.testing.v1.AndroidRoboTest.robo_script
+	RoboScript *FileReference `json:"roboScript,omitempty"`
+
+	// The intents used to launch the app for the crawl.
+	//  If none are provided, then the main launcher activity is launched.
+	//  If some are provided, then only those provided are launched (the main
+	//  launcher activity must be provided explicitly).
+	// +kcc:proto:field=google.devtools.testing.v1.AndroidRoboTest.starting_intents
+	StartingIntents []RoboStartingIntent `json:"startingIntents,omitempty"`
+}
+
+// +kcc:proto=google.devtools.testing.v1.AndroidTestLoop
+type AndroidTestLoop struct {
+	// The APK for the application under test.
+	// +kcc:proto:field=google.devtools.testing.v1.AndroidTestLoop.app_apk
+	AppApk *FileReference `json:"appApk,omitempty"`
+
+	// A multi-apk app bundle for the application under test.
+	// +kcc:proto:field=google.devtools.testing.v1.AndroidTestLoop.app_bundle
+	AppBundle *AppBundle `json:"appBundle,omitempty"`
+
+	// The java package for the application under test.
+	//  The default is determined by examining the application's manifest.
+	// +kcc:proto:field=google.devtools.testing.v1.AndroidTestLoop.app_package_id
+	AppPackageID *string `json:"appPackageID,omitempty"`
+
+	// The list of scenarios that should be run during the test.
+	//  The default is all test loops, derived from the application's
+	//  manifest.
+	// +kcc:proto:field=google.devtools.testing.v1.AndroidTestLoop.scenarios
+	Scenarios []int32 `json:"scenarios,omitempty"`
+
+	// The list of scenario labels that should be run during the test.
+	//  The scenario labels should map to labels defined in the application's
+	//  manifest. For example, player_experience and
+	//  com.google.test.loops.player_experience add all of the loops labeled in the
+	//  manifest with the com.google.test.loops.player_experience name to the
+	//  execution.
+	//  Scenarios can also be specified in the scenarios field.
+	// +kcc:proto:field=google.devtools.testing.v1.AndroidTestLoop.scenario_labels
+	ScenarioLabels []string `json:"scenarioLabels,omitempty"`
+}
+
+// +kcc:proto=google.devtools.testing.v1.Apk
+type Apk struct {
+	// The path to an APK to be installed on the device before the test begins.
+	// +kcc:proto:field=google.devtools.testing.v1.Apk.location
+	Location *FileReference `json:"location,omitempty"`
+
+	// The java package for the APK to be installed.
+	//  Value is determined by examining the application's manifest.
+	// +kcc:proto:field=google.devtools.testing.v1.Apk.package_name
+	PackageName *string `json:"packageName,omitempty"`
+}
+
+// +kcc:proto=google.devtools.testing.v1.AppBundle
+type AppBundle struct {
+	// .aab file representing the app bundle under test.
+	// +kcc:proto:field=google.devtools.testing.v1.AppBundle.bundle_location
+	BundleLocation *FileReference `json:"bundleLocation,omitempty"`
+}
+
+// +kcc:proto=google.devtools.testing.v1.ClientInfo
+type ClientInfo struct {
+	// Required. Client name, such as gcloud.
+	// +kcc:proto:field=google.devtools.testing.v1.ClientInfo.name
+	Name *string `json:"name,omitempty"`
+
+	// The list of detailed information about client.
+	// +kcc:proto:field=google.devtools.testing.v1.ClientInfo.client_info_details
+	ClientInfoDetails []ClientInfoDetail `json:"clientInfoDetails,omitempty"`
+}
+
+// +kcc:proto=google.devtools.testing.v1.ClientInfoDetail
+type ClientInfoDetail struct {
+	// Required. The key of detailed client information.
+	// +kcc:proto:field=google.devtools.testing.v1.ClientInfoDetail.key
+	Key *string `json:"key,omitempty"`
+
+	// Required. The value of detailed client information.
+	// +kcc:proto:field=google.devtools.testing.v1.ClientInfoDetail.value
+	Value *string `json:"value,omitempty"`
+}
+
+// +kcc:proto=google.devtools.testing.v1.DeviceFile
+type DeviceFile struct {
+	// A reference to an opaque binary blob file.
+	// +kcc:proto:field=google.devtools.testing.v1.DeviceFile.obb_file
+	ObbFile *ObbFile `json:"obbFile,omitempty"`
+
+	// A reference to a regular file.
+	// +kcc:proto:field=google.devtools.testing.v1.DeviceFile.regular_file
+	RegularFile *RegularFile `json:"regularFile,omitempty"`
+}
+
+// +kcc:proto=google.devtools.testing.v1.Environment
+type Environment struct {
+	// An Android device which must be used with an Android test.
+	// +kcc:proto:field=google.devtools.testing.v1.Environment.android_device
+	AndroidDevice *AndroidDevice `json:"androidDevice,omitempty"`
+
+	// An iOS device which must be used with an iOS test.
+	// +kcc:proto:field=google.devtools.testing.v1.Environment.ios_device
+	IosDevice *IosDevice `json:"iosDevice,omitempty"`
+}
+
+// +kcc:proto=google.devtools.testing.v1.EnvironmentMatrix
+type EnvironmentMatrix struct {
+	// A matrix of Android devices.
+	// +kcc:proto:field=google.devtools.testing.v1.EnvironmentMatrix.android_matrix
+	AndroidMatrix *AndroidMatrix `json:"androidMatrix,omitempty"`
+
+	// A list of Android devices; the test will be run only on the specified
+	//  devices.
+	// +kcc:proto:field=google.devtools.testing.v1.EnvironmentMatrix.android_device_list
+	AndroidDeviceList *AndroidDeviceList `json:"androidDeviceList,omitempty"`
+
+	// A list of iOS devices.
+	// +kcc:proto:field=google.devtools.testing.v1.EnvironmentMatrix.ios_device_list
+	IosDeviceList *IosDeviceList `json:"iosDeviceList,omitempty"`
+}
+
+// +kcc:proto=google.devtools.testing.v1.EnvironmentVariable
+type EnvironmentVariable struct {
+	// Key for the environment variable.
+	// +kcc:proto:field=google.devtools.testing.v1.EnvironmentVariable.key
+	Key *string `json:"key,omitempty"`
+
+	// Value for the environment variable.
+	// +kcc:proto:field=google.devtools.testing.v1.EnvironmentVariable.value
+	Value *string `json:"value,omitempty"`
+}
+
+// +kcc:proto=google.devtools.testing.v1.FileReference
+type FileReference struct {
+	// A path to a file in Google Cloud Storage.
+	//  Example: gs://build-app-1414623860166/app%40debug-unaligned.apk
+	//  These paths are expected to be url encoded (percent encoding)
+	// +kcc:proto:field=google.devtools.testing.v1.FileReference.gcs_path
+	GCSPath *string `json:"gcsPath,omitempty"`
+}
+
+// +kcc:proto=google.devtools.testing.v1.GoogleAuto
+type GoogleAuto struct {
+}
+
+// +kcc:proto=google.devtools.testing.v1.GoogleCloudStorage
+type GoogleCloudStorage struct {
+	// Required. The path to a directory in GCS that will
+	//  eventually contain the results for this test.
+	//  The requesting user must have write access on the bucket in the supplied
+	//  path.
+	// +kcc:proto:field=google.devtools.testing.v1.GoogleCloudStorage.gcs_path
+	GCSPath *string `json:"gcsPath,omitempty"`
+}
+
+// +kcc:proto=google.devtools.testing.v1.IosDevice
+type IosDevice struct {
+	// Required. The id of the iOS device to be used.
+	//  Use the TestEnvironmentDiscoveryService to get supported options.
+	// +kcc:proto:field=google.devtools.testing.v1.IosDevice.ios_model_id
+	IosModelID *string `json:"iosModelID,omitempty"`
+
+	// Required. The id of the iOS major software version to be used.
+	//  Use the TestEnvironmentDiscoveryService to get supported options.
+	// +kcc:proto:field=google.devtools.testing.v1.IosDevice.ios_version_id
+	IosVersionID *string `json:"iosVersionID,omitempty"`
+
+	// Required. The locale the test device used for testing.
+	//  Use the TestEnvironmentDiscoveryService to get supported options.
+	// +kcc:proto:field=google.devtools.testing.v1.IosDevice.locale
+	Locale *string `json:"locale,omitempty"`
+
+	// Required. How the device is oriented during the test.
+	//  Use the TestEnvironmentDiscoveryService to get supported options.
+	// +kcc:proto:field=google.devtools.testing.v1.IosDevice.orientation
+	Orientation *string `json:"orientation,omitempty"`
+}
+
+// +kcc:proto=google.devtools.testing.v1.IosDeviceFile
+type IosDeviceFile struct {
+	// The source file
+	// +kcc:proto:field=google.devtools.testing.v1.IosDeviceFile.content
+	Content *FileReference `json:"content,omitempty"`
+
+	// The bundle id of the app where this file lives.
+	//
+	//  iOS apps sandbox their own filesystem, so app files must specify which app
+	//  installed on the device.
+	// +kcc:proto:field=google.devtools.testing.v1.IosDeviceFile.bundle_id
+	BundleID *string `json:"bundleID,omitempty"`
+
+	// Location of the file on the device, inside the app's sandboxed filesystem
+	// +kcc:proto:field=google.devtools.testing.v1.IosDeviceFile.device_path
+	DevicePath *string `json:"devicePath,omitempty"`
+}
+
+// +kcc:proto=google.devtools.testing.v1.IosDeviceList
+type IosDeviceList struct {
+	// Required. A list of iOS devices.
+	// +kcc:proto:field=google.devtools.testing.v1.IosDeviceList.ios_devices
+	IosDevices []IosDevice `json:"iosDevices,omitempty"`
+}
+
+// +kcc:proto=google.devtools.testing.v1.IosRoboTest
+type IosRoboTest struct {
+	// Required. The ipa stored at this file should be used to run the test.
+	// +kcc:proto:field=google.devtools.testing.v1.IosRoboTest.app_ipa
+	// +required
+	AppIpa *FileReference `json:"appIpa,omitempty"`
+
+	// The bundle ID for the app-under-test.
+	//  This is determined by examining the application's "Info.plist" file.
+	// +kcc:proto:field=google.devtools.testing.v1.IosRoboTest.app_bundle_id
+	AppBundleID *string `json:"appBundleID,omitempty"`
+
+	// An optional Roboscript to customize the crawl. See
+	//  https://firebase.google.com/docs/test-lab/android/robo-scripts-reference
+	//  for more information about Roboscripts.
+	//  The maximum allowed file size of the roboscript is 10MiB.
+	// +kcc:proto:field=google.devtools.testing.v1.IosRoboTest.robo_script
+	RoboScript *FileReference `json:"roboScript,omitempty"`
+}
+
+// +kcc:proto=google.devtools.testing.v1.IosTestLoop
+type IosTestLoop struct {
+	// Required. The .ipa of the application to test.
+	// +kcc:proto:field=google.devtools.testing.v1.IosTestLoop.app_ipa
+	AppIpa *FileReference `json:"appIpa,omitempty"`
+
+	// The list of scenarios that should be run during the test. Defaults to the
+	//  single scenario 0 if unspecified.
+	// +kcc:proto:field=google.devtools.testing.v1.IosTestLoop.scenarios
+	Scenarios []int32 `json:"scenarios,omitempty"`
+
+	// Output only. The bundle id for the application under test.
+	// +kcc:proto:field=google.devtools.testing.v1.IosTestLoop.app_bundle_id
+	AppBundleID *string `json:"appBundleID,omitempty"`
+}
+
+// +kcc:proto=google.devtools.testing.v1.IosTestSetup
+type IosTestSetup struct {
+	// The network traffic profile used for running the test.
+	//  Available network profiles can be queried by using the
+	//  NETWORK_CONFIGURATION environment type when calling
+	//  TestEnvironmentDiscoveryService.GetTestEnvironmentCatalog.
+	// +kcc:proto:field=google.devtools.testing.v1.IosTestSetup.network_profile
+	NetworkProfile *string `json:"networkProfile,omitempty"`
+
+	// iOS apps to install in addition to those being directly tested.
+	// +kcc:proto:field=google.devtools.testing.v1.IosTestSetup.additional_ipas
+	AdditionalIpas []FileReference `json:"additionalIpas,omitempty"`
+
+	// List of files to push to the device before starting the test.
+	// +kcc:proto:field=google.devtools.testing.v1.IosTestSetup.push_files
+	PushFiles []IosDeviceFile `json:"pushFiles,omitempty"`
+
+	// List of directories on the device to upload to Cloud Storage at the end of
+	//  the test.
+	//
+	//  Directories should either be in a shared directory (such as
+	//  /private/var/mobile/Media) or within an accessible directory inside the
+	//  app's filesystem (such as /Documents) by specifying the bundle ID.
+	// +kcc:proto:field=google.devtools.testing.v1.IosTestSetup.pull_directories
+	PullDirectories []IosDeviceFile `json:"pullDirectories,omitempty"`
+}
+
+// +kcc:proto=google.devtools.testing.v1.IosXcTest
+type IosXcTest struct {
+	// Required. The .zip containing the .xctestrun file and the contents of the
+	//  DerivedData/Build/Products directory.
+	//  The .xctestrun file in this zip is ignored if the xctestrun field is
+	//  specified.
+	// +kcc:proto:field=google.devtools.testing.v1.IosXcTest.tests_zip
+	TestsZip *FileReference `json:"testsZip,omitempty"`
+
+	// An .xctestrun file that will override the .xctestrun file in the
+	//  tests zip. Because the .xctestrun file contains environment variables along
+	//  with test methods to run and/or ignore, this can be useful for sharding
+	//  tests. Default is taken from the tests zip.
+	// +kcc:proto:field=google.devtools.testing.v1.IosXcTest.xctestrun
+	Xctestrun *FileReference `json:"xctestrun,omitempty"`
+
+	// The Xcode version that should be used for the test.
+	//  Use the TestEnvironmentDiscoveryService to get supported options.
+	//  Defaults to the latest Xcode version Firebase Test Lab supports.
+	// +kcc:proto:field=google.devtools.testing.v1.IosXcTest.xcode_version
+	XcodeVersion *string `json:"xcodeVersion,omitempty"`
+
+	// Output only. The bundle id for the application under test.
+	// +kcc:proto:field=google.devtools.testing.v1.IosXcTest.app_bundle_id
+	AppBundleID *string `json:"appBundleID,omitempty"`
+
+	// The option to test special app entitlements. Setting this would re-sign the
+	//  app having special entitlements with an explicit application-identifier.
+	//  Currently supports testing aps-environment entitlement.
+	// +kcc:proto:field=google.devtools.testing.v1.IosXcTest.test_special_entitlements
+	TestSpecialEntitlements *bool `json:"testSpecialEntitlements,omitempty"`
+}
+
+// +kcc:proto=google.devtools.testing.v1.LauncherActivityIntent
+type LauncherActivityIntent struct {
+}
+
+// +kcc:proto=google.devtools.testing.v1.ManualSharding
+type ManualSharding struct {
+	// Required. Group of packages, classes, and/or test methods to be run for
+	//  each manually-created shard. You must specify at least one shard if this
+	//  field is present. When you select one or more physical devices, the number
+	//  of repeated test_targets_for_shard must be <= 50. When you select one or
+	//  more ARM virtual devices, it must be <= 200. When you select only x86
+	//  virtual devices, it must be <= 500.
+	// +kcc:proto:field=google.devtools.testing.v1.ManualSharding.test_targets_for_shard
+	TestTargetsForShard []TestTargetsForShard `json:"testTargetsForShard,omitempty"`
+}
+
+/* unreachable type MatrixErrorDetail
+// +kcc:proto=google.devtools.testing.v1.MatrixErrorDetail
+type MatrixErrorDetail struct {
+}
+*/
+
+// +kcc:proto=google.devtools.testing.v1.NoActivityIntent
+type NoActivityIntent struct {
+}
+
+// +kcc:proto=google.devtools.testing.v1.ObbFile
+type ObbFile struct {
+	// Required. OBB file name which must conform to the format as specified by
+	//  Android
+	//  e.g. [main|patch].0300110.com.example.android.obb
+	//  which will be installed into
+	//    \<shared-storage\>/Android/obb/\<package-name\>/
+	//  on the device.
+	// +kcc:proto:field=google.devtools.testing.v1.ObbFile.obb_file_name
+	ObbFileName *string `json:"obbFileName,omitempty"`
+
+	// Required. Opaque Binary Blob (OBB) file(s) to install on the device.
+	// +kcc:proto:field=google.devtools.testing.v1.ObbFile.obb
+	Obb *FileReference `json:"obb,omitempty"`
+}
+
+// +kcc:proto=google.devtools.testing.v1.RegularFile
+type RegularFile struct {
+	// Required. The source file.
+	// +kcc:proto:field=google.devtools.testing.v1.RegularFile.content
+	Content *FileReference `json:"content,omitempty"`
+
+	// Required. Where to put the content on the device. Must be an absolute,
+	//  allowlisted path. If the file exists, it will be replaced.
+	//  The following device-side directories and any of their subdirectories are
+	//  allowlisted:
+	//  <p>${EXTERNAL_STORAGE}, /sdcard, or /storage</p>
+	//  <p>${ANDROID_DATA}/local/tmp, or /data/local/tmp</p>
+	//  <p>Specifying a path outside of these directory trees is invalid.
+	//
+	//  <p> The paths /sdcard and /data will be made available and treated as
+	//  implicit path substitutions. E.g. if /sdcard on a particular device does
+	//  not map to external storage, the system will replace it with the external
+	//  storage path prefix for that device and copy the file there.
+	//
+	//  <p> It is strongly advised to use the <a href=
+	//  "http://developer.android.com/reference/android/os/Environment.html">
+	//  Environment API</a> in app and test code to access files on the device in a
+	//  portable way.
+	// +kcc:proto:field=google.devtools.testing.v1.RegularFile.device_path
+	DevicePath *string `json:"devicePath,omitempty"`
+}
+
+// +kcc:proto=google.devtools.testing.v1.ResultStorage
+type ResultStorage struct {
+	// Required.
+	// +kcc:proto:field=google.devtools.testing.v1.ResultStorage.google_cloud_storage
+	GoogleCloudStorage *GoogleCloudStorage `json:"googleCloudStorage,omitempty"`
+
+	// The tool results history that contains the tool results execution that
+	//  results are written to.
+	//
+	//  If not provided, the service will choose an appropriate value.
+	// +kcc:proto:field=google.devtools.testing.v1.ResultStorage.tool_results_history
+	ToolResultsHistory *ToolResultsHistory `json:"toolResultsHistory,omitempty"`
+
+	// Output only. The tool results execution that results are written to.
+	// +kcc:proto:field=google.devtools.testing.v1.ResultStorage.tool_results_execution
+	ToolResultsExecution *ToolResultsExecution `json:"toolResultsExecution,omitempty"`
+
+	// Output only. URL to the results in the Firebase Web Console.
+	// +kcc:proto:field=google.devtools.testing.v1.ResultStorage.results_url
+	ResultsURL *string `json:"resultsURL,omitempty"`
+}
+
+// +kcc:proto=google.devtools.testing.v1.RoboDirective
+type RoboDirective struct {
+	// Required. The android resource name of the target UI element.
+	//  For example,
+	//     in Java: R.string.foo
+	//     in xml: @string/foo
+	//  Only the "foo" part is needed.
+	//  Reference doc:
+	//  https://developer.android.com/guide/topics/resources/accessing-resources.html
+	// +kcc:proto:field=google.devtools.testing.v1.RoboDirective.resource_name
+	ResourceName *string `json:"resourceName,omitempty"`
+
+	// The text that Robo is directed to set. If left empty, the directive will be
+	//  treated as a CLICK on the element matching the resource_name.
+	// +kcc:proto:field=google.devtools.testing.v1.RoboDirective.input_text
+	InputText *string `json:"inputText,omitempty"`
+
+	// Required. The type of action that Robo should perform on the specified
+	//  element.
+	// +kcc:proto:field=google.devtools.testing.v1.RoboDirective.action_type
+	ActionType *string `json:"actionType,omitempty"`
+}
+
+// +kcc:proto=google.devtools.testing.v1.RoboStartingIntent
+type RoboStartingIntent struct {
+	// An intent that starts the main launcher activity.
+	// +kcc:proto:field=google.devtools.testing.v1.RoboStartingIntent.launcher_activity
+	LauncherActivity *LauncherActivityIntent `json:"launcherActivity,omitempty"`
+
+	// An intent that starts an activity with specific details.
+	// +kcc:proto:field=google.devtools.testing.v1.RoboStartingIntent.start_activity
+	StartActivity *StartActivityIntent `json:"startActivity,omitempty"`
+
+	// Skips the starting activity
+	// +kcc:proto:field=google.devtools.testing.v1.RoboStartingIntent.no_activity
+	NoActivity *NoActivityIntent `json:"noActivity,omitempty"`
+
+	// Timeout in seconds for each intent.
+	// +kcc:proto:field=google.devtools.testing.v1.RoboStartingIntent.timeout
+	Timeout *string `json:"timeout,omitempty"`
+}
+
+/* unreachable type Shard
+// +kcc:proto=google.devtools.testing.v1.Shard
+type Shard struct {
+}
+*/
+
+// +kcc:proto=google.devtools.testing.v1.ShardingOption
+type ShardingOption struct {
+	// Uniformly shards test cases given a total number of shards.
+	// +kcc:proto:field=google.devtools.testing.v1.ShardingOption.uniform_sharding
+	UniformSharding *UniformSharding `json:"uniformSharding,omitempty"`
+
+	// Shards test cases into the specified groups of packages, classes, and/or
+	//  methods.
+	// +kcc:proto:field=google.devtools.testing.v1.ShardingOption.manual_sharding
+	ManualSharding *ManualSharding `json:"manualSharding,omitempty"`
+
+	// Shards test based on previous test case timing records.
+	// +kcc:proto:field=google.devtools.testing.v1.ShardingOption.smart_sharding
+	SmartSharding *SmartSharding `json:"smartSharding,omitempty"`
+}
+
+// +kcc:proto=google.devtools.testing.v1.SmartSharding
+type SmartSharding struct {
+	// The amount of time tests within a shard should take.
+	//
+	//  Default: 300 seconds (5 minutes).
+	//  The minimum allowed: 120 seconds (2 minutes).
+	//
+	//  The shard count is dynamically set based on time, up to the maximum shard
+	//  limit (described below). To guarantee at least one test case for each
+	//  shard, the number of shards will not exceed the number of test cases. Shard
+	//  duration will be exceeded if:
+	//
+	//  - The maximum shard limit is reached and there is more calculated test time
+	//  remaining to allocate into shards.
+	//  - Any individual test is estimated to be longer than the targeted shard
+	//  duration.
+	//
+	//  Shard duration is not guaranteed because smart sharding uses test case
+	//  history and default durations which may not be accurate. The rules for
+	//  finding the test case timing records are:
+	//
+	//  - If the service has processed a test case in the last 30 days, the record
+	//   of the latest successful test case will be used.
+	//  - For new test cases, the average duration of other known test cases will
+	//   be used.
+	//  - If there are no previous test case timing records available, the default
+	//   test case duration is 15 seconds.
+	//
+	//  Because the actual shard duration can exceed the targeted shard duration,
+	//  we recommend that you set the targeted value at least 5 minutes less than
+	//  the maximum allowed test timeout (45 minutes for physical devices and 60
+	//  minutes for virtual), or that you use the custom test timeout value that
+	//  you set. This approach avoids cancelling the shard before all tests can
+	//  finish.
+	//
+	//  Note that there is a limit for maximum number of shards. When you select
+	//  one or more physical devices, the number of shards must be <= 50. When you
+	//  select one or more ARM virtual devices, it must be <= 200. When you select
+	//  only x86 virtual devices, it must be <= 500. To guarantee at least one test
+	//  case for per shard, the number of shards will not exceed the number of test
+	//  cases. Each shard created counts toward daily test quota.
+	// +kcc:proto:field=google.devtools.testing.v1.SmartSharding.targeted_shard_duration
+	TargetedShardDuration *string `json:"targetedShardDuration,omitempty"`
+}
+
+// +kcc:proto=google.devtools.testing.v1.StartActivityIntent
+type StartActivityIntent struct {
+	// Action name.
+	//  Required for START_ACTIVITY.
+	// +kcc:proto:field=google.devtools.testing.v1.StartActivityIntent.action
+	Action *string `json:"action,omitempty"`
+
+	// URI for the action.
+	// +kcc:proto:field=google.devtools.testing.v1.StartActivityIntent.uri
+	URI *string `json:"uri,omitempty"`
+
+	// Intent categories to set on the intent.
+	// +kcc:proto:field=google.devtools.testing.v1.StartActivityIntent.categories
+	Categories []string `json:"categories,omitempty"`
+}
+
+// +kcc:proto=google.devtools.testing.v1.SystraceSetup
+type SystraceSetup struct {
+	// Systrace duration in seconds.
+	//  Should be between 1 and 30 seconds. 0 disables systrace.
+	// +kcc:proto:field=google.devtools.testing.v1.SystraceSetup.duration_seconds
+	DurationSeconds *int32 `json:"durationSeconds,omitempty"`
+}
+
+// +kcc:proto=google.devtools.testing.v1.TestDetails
+type TestDetails struct {
+	// Output only. Human-readable, detailed descriptions of the test's progress.
+	//  For example: "Provisioning a device", "Starting Test".
+	//
+	//  During the course of execution new data may be appended
+	//  to the end of progress_messages.
+	// +kcc:proto:field=google.devtools.testing.v1.TestDetails.progress_messages
+	ProgressMessages []string `json:"progressMessages,omitempty"`
+
+	// Output only. If the TestState is ERROR, then this string will contain
+	//  human-readable details about the error.
+	// +kcc:proto:field=google.devtools.testing.v1.TestDetails.error_message
+	ErrorMessage *string `json:"errorMessage,omitempty"`
+}
+
+// +kcc:proto=google.devtools.testing.v1.TestExecution
+type TestExecution struct {
+	// Output only. Unique id set by the service.
+	// +kcc:proto:field=google.devtools.testing.v1.TestExecution.id
+	ID *string `json:"id,omitempty"`
+
+	// Output only. Id of the containing TestMatrix.
+	// +kcc:proto:field=google.devtools.testing.v1.TestExecution.matrix_id
+	MatrixID *string `json:"matrixID,omitempty"`
+
+	// Output only. The cloud project that owns the test execution.
+	// +kcc:proto:field=google.devtools.testing.v1.TestExecution.project_id
+	ProjectID *string `json:"projectID,omitempty"`
+
+	// Output only. How to run the test.
+	// +kcc:proto:field=google.devtools.testing.v1.TestExecution.test_specification
+	TestSpecification *TestSpecification `json:"testSpecification,omitempty"`
+
+	// Output only. How the host machine(s) are configured.
+	// +kcc:proto:field=google.devtools.testing.v1.TestExecution.environment
+	Environment *Environment `json:"environment,omitempty"`
+
+	// Output only. Indicates the current progress of the test execution
+	//  (e.g., FINISHED).
+	// +kcc:proto:field=google.devtools.testing.v1.TestExecution.state
+	State *string `json:"state,omitempty"`
+
+	// Output only. Where the results for this execution are written.
+	// +kcc:proto:field=google.devtools.testing.v1.TestExecution.tool_results_step
+	ToolResultsStep *ToolResultsStep `json:"toolResultsStep,omitempty"`
+
+	// Output only. The time this test execution was initially created.
+	// +kcc:proto:field=google.devtools.testing.v1.TestExecution.timestamp
+	Timestamp *string `json:"timestamp,omitempty"`
+
+	// Output only. Additional details about the running test.
+	// +kcc:proto:field=google.devtools.testing.v1.TestExecution.test_details
+	TestDetails *TestDetails `json:"testDetails,omitempty"`
+}
+
+/* found existing non-generated go type with proto tag "google.devtools.testing.v1.TestMatrix", skipping
+
+// +kcc:proto=google.devtools.testing.v1.TestMatrix
+type TestMatrix struct {
+	// Output only. Unique id set by the service.
+	// +kcc:proto:field=google.devtools.testing.v1.TestMatrix.test_matrix_id
+	TestMatrixID *string `json:"testMatrixID,omitempty"`
+
+	// The cloud project that owns the test matrix.
+	// +kcc:proto:field=google.devtools.testing.v1.TestMatrix.project_id
+	ProjectID *string `json:"projectID,omitempty"`
+
+	// Information about the client which invoked the test.
+	// +kcc:proto:field=google.devtools.testing.v1.TestMatrix.client_info
+	ClientInfo *ClientInfo `json:"clientInfo,omitempty"`
+
+	// Required. How to run the test.
+	// +kcc:proto:field=google.devtools.testing.v1.TestMatrix.test_specification
+	TestSpecification *TestSpecification `json:"testSpecification,omitempty"`
+
+	// Required. The devices the tests are being executed on.
+	// +kcc:proto:field=google.devtools.testing.v1.TestMatrix.environment_matrix
+	EnvironmentMatrix *EnvironmentMatrix `json:"environmentMatrix,omitempty"`
+
+	// Output only. The list of test executions that the service creates for
+	//  this matrix.
+	// +kcc:proto:field=google.devtools.testing.v1.TestMatrix.test_executions
+	TestExecutions []TestExecution `json:"testExecutions,omitempty"`
+
+	// Required. Where the results for the matrix are written.
+	// +kcc:proto:field=google.devtools.testing.v1.TestMatrix.result_storage
+	ResultStorage *ResultStorage `json:"resultStorage,omitempty"`
+
+	// Output only. Indicates the current progress of the test matrix.
+	// +kcc:proto:field=google.devtools.testing.v1.TestMatrix.state
+	State *string `json:"state,omitempty"`
+
+	// Output only. The time this test matrix was initially created.
+	// +kcc:proto:field=google.devtools.testing.v1.TestMatrix.timestamp
+	Timestamp *string `json:"timestamp,omitempty"`
+
+	// Output only. Describes why the matrix is considered invalid.
+	//  Only useful for matrices in the INVALID state.
+	// +kcc:proto:field=google.devtools.testing.v1.TestMatrix.invalid_matrix_details
+	InvalidMatrixDetails *string `json:"invalidMatrixDetails,omitempty"`
+
+	// The number of times a TestExecution should be re-attempted if one or more
+	//  of its test cases fail for any reason.
+	//  The maximum number of reruns allowed is 10.
+	//
+	//  Default is 0, which implies no reruns.
+	// +kcc:proto:field=google.devtools.testing.v1.TestMatrix.flaky_test_attempts
+	FlakyTestAttempts *int32 `json:"flakyTestAttempts,omitempty"`
+
+	// Output Only. The overall outcome of the test.
+	//  Only set when the test matrix state is FINISHED.
+	// +kcc:proto:field=google.devtools.testing.v1.TestMatrix.outcome_summary
+	OutcomeSummary *string `json:"outcomeSummary,omitempty"`
+
+	// If true, only a single attempt at most will be made to run each
+	//  execution/shard in the matrix. Flaky test attempts are not affected.
+	//
+	//  Normally, 2 or more attempts are made if a potential infrastructure issue
+	//  is detected.
+	//
+	//  This feature is for latency sensitive workloads. The incidence of
+	//  execution failures may be significantly greater for fail-fast matrices
+	//  and support is more limited because of that expectation.
+	// +kcc:proto:field=google.devtools.testing.v1.TestMatrix.fail_fast
+	FailFast *bool `json:"failFast,omitempty"`
+}
+*/
+
+// +kcc:proto=google.devtools.testing.v1.TestSetup
+type TestSetup struct {
+	// List of files to push to the device before starting the test.
+	// +kcc:proto:field=google.devtools.testing.v1.TestSetup.files_to_push
+	FilesToPush []DeviceFile `json:"filesToPush,omitempty"`
+
+	// List of directories on the device to upload to GCS at the end of the test;
+	//  they must be absolute paths under /sdcard, /storage or /data/local/tmp.
+	//  Path names are restricted to characters a-z A-Z 0-9 _ - . + and /
+	//
+	//  Note: The paths /sdcard and /data will be made available and treated as
+	//  implicit path substitutions. E.g. if /sdcard on a particular device does
+	//  not map to external storage, the system will replace it with the external
+	//  storage path prefix for that device.
+	// +kcc:proto:field=google.devtools.testing.v1.TestSetup.directories_to_pull
+	DirectoriesToPull []string `json:"directoriesToPull,omitempty"`
+
+	// Optional. Initial setup APKs to install before the app under test is
+	//  installed. Currently capped at 100.
+	// +kcc:proto:field=google.devtools.testing.v1.TestSetup.initial_setup_apks
+	InitialSetupApks []Apk `json:"initialSetupApks,omitempty"`
+
+	// APKs to install in addition to those being directly tested. These will be
+	//  installed after the app under test.
+	//  Currently capped at 100.
+	// +kcc:proto:field=google.devtools.testing.v1.TestSetup.additional_apks
+	AdditionalApks []Apk `json:"additionalApks,omitempty"`
+
+	// The device will be logged in on this account for the duration of the test.
+	// +kcc:proto:field=google.devtools.testing.v1.TestSetup.account
+	Account *Account `json:"account,omitempty"`
+
+	// The network traffic profile used for running the test.
+	//  Available network profiles can be queried by using the
+	//  NETWORK_CONFIGURATION environment type when calling
+	//  TestEnvironmentDiscoveryService.GetTestEnvironmentCatalog.
+	// +kcc:proto:field=google.devtools.testing.v1.TestSetup.network_profile
+	NetworkProfile *string `json:"networkProfile,omitempty"`
+
+	// Environment variables to set for the test (only applicable for
+	//  instrumentation tests).
+	// +kcc:proto:field=google.devtools.testing.v1.TestSetup.environment_variables
+	EnvironmentVariables []EnvironmentVariable `json:"environmentVariables,omitempty"`
+
+	// Systrace configuration for the run.
+	//  Deprecated: Systrace used Python 2 which was sunsetted on 2020-01-01.
+	//  Systrace is no longer supported in the Cloud Testing API, and no Systrace
+	//  file will be provided in the results.
+	// +kcc:proto:field=google.devtools.testing.v1.TestSetup.systrace
+	Systrace *SystraceSetup `json:"systrace,omitempty"`
+
+	// Whether to prevent all runtime permissions to be granted at app install
+	// +kcc:proto:field=google.devtools.testing.v1.TestSetup.dont_autogrant_permissions
+	DontAutograntPermissions *bool `json:"dontAutograntPermissions,omitempty"`
+}
+
+// +kcc:proto=google.devtools.testing.v1.TestSpecification
+type TestSpecification struct {
+	// Max time a test execution is allowed to run before it is
+	//  automatically cancelled.
+	//  The default value is 5 min.
+	// +kcc:proto:field=google.devtools.testing.v1.TestSpecification.test_timeout
+	TestTimeout *string `json:"testTimeout,omitempty"`
+
+	// Test setup requirements for Android e.g. files to install, bootstrap
+	//  scripts.
+	// +kcc:proto:field=google.devtools.testing.v1.TestSpecification.test_setup
+	TestSetup *TestSetup `json:"testSetup,omitempty"`
+
+	// Test setup requirements for iOS.
+	// +kcc:proto:field=google.devtools.testing.v1.TestSpecification.ios_test_setup
+	IosTestSetup *IosTestSetup `json:"iosTestSetup,omitempty"`
+
+	// An Android instrumentation test.
+	// +kcc:proto:field=google.devtools.testing.v1.TestSpecification.android_instrumentation_test
+	AndroidInstrumentationTest *AndroidInstrumentationTest `json:"androidInstrumentationTest,omitempty"`
+
+	// An Android robo test.
+	// +kcc:proto:field=google.devtools.testing.v1.TestSpecification.android_robo_test
+	AndroidRoboTest *AndroidRoboTest `json:"androidRoboTest,omitempty"`
+
+	// An Android Application with a Test Loop.
+	// +kcc:proto:field=google.devtools.testing.v1.TestSpecification.android_test_loop
+	AndroidTestLoop *AndroidTestLoop `json:"androidTestLoop,omitempty"`
+
+	// An iOS XCTest, via an .xctestrun file.
+	// +kcc:proto:field=google.devtools.testing.v1.TestSpecification.ios_xc_test
+	IosXcTest *IosXcTest `json:"iosXcTest,omitempty"`
+
+	// An iOS application with a test loop.
+	// +kcc:proto:field=google.devtools.testing.v1.TestSpecification.ios_test_loop
+	IosTestLoop *IosTestLoop `json:"iosTestLoop,omitempty"`
+
+	// An iOS Robo test.
+	// +kcc:proto:field=google.devtools.testing.v1.TestSpecification.ios_robo_test
+	IosRoboTest *IosRoboTest `json:"iosRoboTest,omitempty"`
+
+	// Disables video recording. May reduce test latency.
+	// +kcc:proto:field=google.devtools.testing.v1.TestSpecification.disable_video_recording
+	DisableVideoRecording *bool `json:"disableVideoRecording,omitempty"`
+
+	// Disables performance metrics recording. May reduce test latency.
+	// +kcc:proto:field=google.devtools.testing.v1.TestSpecification.disable_performance_metrics
+	DisablePerformanceMetrics *bool `json:"disablePerformanceMetrics,omitempty"`
+}
+
+// +kcc:proto=google.devtools.testing.v1.TestTargetsForShard
+type TestTargetsForShard struct {
+	// Group of packages, classes, and/or test methods to be run for each shard.
+	//  The targets need to be specified in AndroidJUnitRunner argument format. For
+	//  example, "package com.my.packages" "class com.my.package.MyClass".
+	//
+	//  The number of test_targets must be greater than 0.
+	// +kcc:proto:field=google.devtools.testing.v1.TestTargetsForShard.test_targets
+	TestTargets []string `json:"testTargets,omitempty"`
+}
+
+// +kcc:proto=google.devtools.testing.v1.ToolResultsExecution
+type ToolResultsExecution struct {
+	// Output only. The cloud project that owns the tool results execution.
+	// +kcc:proto:field=google.devtools.testing.v1.ToolResultsExecution.project_id
+	ProjectID *string `json:"projectID,omitempty"`
+
+	// Output only. A tool results history ID.
+	// +kcc:proto:field=google.devtools.testing.v1.ToolResultsExecution.history_id
+	HistoryID *string `json:"historyID,omitempty"`
+
+	// Output only. A tool results execution ID.
+	// +kcc:proto:field=google.devtools.testing.v1.ToolResultsExecution.execution_id
+	ExecutionID *string `json:"executionID,omitempty"`
+}
+
+// +kcc:proto=google.devtools.testing.v1.ToolResultsHistory
+type ToolResultsHistory struct {
+	// Required. The cloud project that owns the tool results history.
+	// +kcc:proto:field=google.devtools.testing.v1.ToolResultsHistory.project_id
+	ProjectID *string `json:"projectID,omitempty"`
+
+	// Required. A tool results history ID.
+	// +kcc:proto:field=google.devtools.testing.v1.ToolResultsHistory.history_id
+	HistoryID *string `json:"historyID,omitempty"`
+}
+
+// +kcc:proto=google.devtools.testing.v1.ToolResultsStep
+type ToolResultsStep struct {
+	// Output only. The cloud project that owns the tool results step.
+	// +kcc:proto:field=google.devtools.testing.v1.ToolResultsStep.project_id
+	ProjectID *string `json:"projectID,omitempty"`
+
+	// Output only. A tool results history ID.
+	// +kcc:proto:field=google.devtools.testing.v1.ToolResultsStep.history_id
+	HistoryID *string `json:"historyID,omitempty"`
+
+	// Output only. A tool results execution ID.
+	// +kcc:proto:field=google.devtools.testing.v1.ToolResultsStep.execution_id
+	ExecutionID *string `json:"executionID,omitempty"`
+
+	// Output only. A tool results step ID.
+	// +kcc:proto:field=google.devtools.testing.v1.ToolResultsStep.step_id
+	StepID *string `json:"stepID,omitempty"`
+}
+
+// +kcc:proto=google.devtools.testing.v1.UniformSharding
+type UniformSharding struct {
+	// Required. The total number of shards to create. This must always be a
+	//  positive number that is no greater than the total number of test cases.
+	//  When you select one or more physical devices, the number of shards must be
+	//  <= 50. When you select one or more ARM virtual devices, it must be <= 200.
+	//  When you select only x86 virtual devices, it must be <= 500.
+	// +kcc:proto:field=google.devtools.testing.v1.UniformSharding.num_shards
+	NumShards *int32 `json:"numShards,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.devtools.testing.v1.MatrixErrorDetail
+type MatrixErrorDetailObservedState struct {
+	// Output only. The reason for the error. This is a constant value in
+	//  UPPER_SNAKE_CASE that identifies the cause of the error.
+	// +kcc:proto:field=google.devtools.testing.v1.MatrixErrorDetail.reason
+	Reason *string `json:"reason,omitempty"`
+
+	// Output only. A human-readable message about how the error in the
+	//  TestMatrix. Expands on the `reason` field with additional details and
+	//  possible options to fix the issue.
+	// +kcc:proto:field=google.devtools.testing.v1.MatrixErrorDetail.message
+	Message *string `json:"message,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.devtools.testing.v1.Shard
+type ShardObservedState struct {
+	// Output only. The index of the shard among all the shards.
+	// +kcc:proto:field=google.devtools.testing.v1.Shard.shard_index
+	ShardIndex *int32 `json:"shardIndex,omitempty"`
+
+	// Output only. The total number of shards.
+	// +kcc:proto:field=google.devtools.testing.v1.Shard.num_shards
+	NumShards *int32 `json:"numShards,omitempty"`
+
+	// Output only. Test targets for each shard. Only set for manual sharding.
+	// +kcc:proto:field=google.devtools.testing.v1.Shard.test_targets_for_shard
+	TestTargetsForShard *TestTargetsForShard `json:"testTargetsForShard,omitempty"`
+
+	// Output only. The estimated shard duration based on previous test case
+	//  timing records, if available.
+	// +kcc:proto:field=google.devtools.testing.v1.Shard.estimated_shard_duration
+	EstimatedShardDuration *string `json:"estimatedShardDuration,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.devtools.testing.v1.TestExecution
+type TestExecutionObservedState struct {
+	// Output only. Details about the shard.
+	// +kcc:proto:field=google.devtools.testing.v1.TestExecution.shard
+	Shard *ShardObservedState `json:"shard,omitempty"`
+}
+
+/* found existing non-generated go type with proto tag "google.devtools.testing.v1.TestMatrix", skipping
+
+// +kcc:observedstate:proto=google.devtools.testing.v1.TestMatrix
+type TestMatrixObservedState struct {
+	// Output only. The list of test executions that the service creates for
+	//  this matrix.
+	// +kcc:proto:field=google.devtools.testing.v1.TestMatrix.test_executions
+	TestExecutions []TestExecutionObservedState `json:"testExecutions,omitempty"`
+
+	// Output only. Details about why a matrix was deemed invalid.
+	//  If multiple checks can be safely performed, they will be reported but no
+	//  assumptions should be made about the length of this list.
+	// +kcc:proto:field=google.devtools.testing.v1.TestMatrix.extended_invalid_matrix_details
+	ExtendedInvalidMatrixDetails []MatrixErrorDetailObservedState `json:"extendedInvalidMatrixDetails,omitempty"`
+}
+*/
