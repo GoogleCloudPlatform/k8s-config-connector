@@ -17,9 +17,11 @@ package mockrun
 import (
 	"context"
 	"fmt"
+	"net/url"
 	"strings"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common/fields"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common/httpmux"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common/projects"
 	pb "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/generated/mockgcp/cloud/run/v2"
 	"github.com/golang/protobuf/ptypes/duration"
@@ -27,6 +29,7 @@ import (
 	api "google.golang.org/genproto/googleapis/api"
 	"google.golang.org/genproto/googleapis/longrunning"
 	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -245,42 +248,53 @@ func (s *ServicesV2) UpdateService(ctx context.Context, req *pb.UpdateServiceReq
 		return nil, err
 	}
 
-	oldTemplate := obj.Template
+	oldTemplate := proto.CloneOf(obj.Template)
 
 	// Update logic from request
 	updatedService := req.GetService()
-	if updatedService.Template != nil {
-		obj.Template = updatedService.Template
+	useFieldMask, err := hasExplicitUpdateMask(ctx, req)
+	if err != nil {
+		return nil, err
 	}
-	if updatedService.Labels != nil {
-		obj.Labels = updatedService.Labels
-	}
-	if updatedService.Annotations != nil {
-		obj.Annotations = updatedService.Annotations
-	}
-	if updatedService.Description != "" {
-		obj.Description = updatedService.Description
-	}
-	if updatedService.BinaryAuthorization != nil {
-		obj.BinaryAuthorization = updatedService.BinaryAuthorization
-	}
-	if updatedService.Client != "" {
-		obj.Client = updatedService.Client
-	}
-	if updatedService.ClientVersion != "" {
-		obj.ClientVersion = updatedService.ClientVersion
-	}
-	if updatedService.Ingress != 0 {
-		obj.Ingress = updatedService.Ingress
-	}
-	if updatedService.LaunchStage != 0 {
-		obj.LaunchStage = updatedService.LaunchStage
-	}
-	if updatedService.Traffic != nil {
-		obj.Traffic = updatedService.Traffic
-	}
-	if updatedService.Scaling != nil {
-		obj.Scaling = updatedService.Scaling
+	if !useFieldMask {
+		if updatedService.Template != nil {
+			obj.Template = updatedService.Template
+		}
+		if updatedService.Labels != nil {
+			obj.Labels = updatedService.Labels
+		}
+		if updatedService.Annotations != nil {
+			obj.Annotations = updatedService.Annotations
+		}
+		if updatedService.Description != "" {
+			obj.Description = updatedService.Description
+		}
+		if updatedService.BinaryAuthorization != nil {
+			obj.BinaryAuthorization = updatedService.BinaryAuthorization
+		}
+		if updatedService.Client != "" {
+			obj.Client = updatedService.Client
+		}
+		if updatedService.ClientVersion != "" {
+			obj.ClientVersion = updatedService.ClientVersion
+		}
+		if updatedService.Ingress != 0 {
+			obj.Ingress = updatedService.Ingress
+		}
+		if updatedService.LaunchStage != 0 {
+			obj.LaunchStage = updatedService.LaunchStage
+		}
+		if updatedService.Traffic != nil {
+			obj.Traffic = updatedService.Traffic
+		}
+		if updatedService.Scaling != nil {
+			obj.Scaling = updatedService.Scaling
+		}
+		obj.IapEnabled = updatedService.IapEnabled
+	} else {
+		if err := fields.UpdateByFieldMask(obj, updatedService, req.GetUpdateMask().GetPaths()); err != nil {
+			return nil, status.Errorf(codes.Internal, "updating by field mask: %v", err)
+		}
 	}
 
 	obj.LastModifier = fmt.Sprintf("overseer-kcc-tester@%s.iam.gserviceaccount.com", name.Project.ID)
@@ -488,4 +502,46 @@ func (s *MockService) parseServiceName(name string) (*serviceName, error) {
 		return n, nil
 	}
 	return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
+}
+
+func hasExplicitUpdateMask(ctx context.Context, req *pb.UpdateServiceRequest) (bool, error) {
+	if len(req.GetUpdateMask().GetPaths()) == 0 {
+		return false, nil
+	}
+	md, ok := metadata.FromIncomingContext(ctx)
+	if !ok {
+		return true, nil
+	}
+	rawQueries := md.Get(httpmux.MetadataKeyHttpRequestQuery)
+	if len(rawQueries) == 0 {
+		return true, nil
+	}
+
+	// grpc-gateway synthesizes UpdateMask from the request body when updateMask is omitted
+	// from the HTTP query string. Cloud Run v2 treats PATCH without updateMask as a full
+	// replacement, so only treat the mask as explicit when passed in the query string.
+	found := false
+	for _, rawQuery := range rawQueries {
+		q, err := url.ParseQuery(rawQuery)
+		if err != nil {
+			return false, status.Errorf(codes.InvalidArgument, "unable to parse query %q: %v", rawQuery, err)
+		}
+		if hasNonEmptyUpdateMaskParam(q) {
+			found = true
+		}
+	}
+	return found, nil
+}
+
+func hasNonEmptyUpdateMaskParam(q url.Values) bool {
+	for _, key := range [...]string{"updateMask", "update_mask", "updateMask.paths", "update_mask.paths"} {
+		for _, v := range q[key] {
+			for _, part := range strings.Split(v, ",") {
+				if strings.TrimSpace(part) != "" {
+					return true
+				}
+			}
+		}
+	}
+	return false
 }
