@@ -45,6 +45,9 @@ type Options struct {
 	MatchKind      string
 	MatchName      string
 	MatchNamespace string
+	ProjectNumbers []string
+	ResolveGCP     bool
+	OAuth2Token    string
 }
 
 func (o *Options) PopulateDefaults() {
@@ -74,15 +77,32 @@ func AddCommand(parent *cobra.Command) {
 	cmd.Flags().StringVar(&options.MatchKind, "match-kind", options.MatchKind, "Kind to match as a filter")
 	cmd.Flags().StringVar(&options.MatchName, "match-name", options.MatchName, "Name to match as a filter")
 	cmd.Flags().StringVar(&options.MatchNamespace, "match-namespace", options.MatchNamespace, "Namespace to match as a filter")
+	cmd.Flags().StringArrayVar(&options.ProjectNumbers, "project-number", options.ProjectNumbers, "map a GCP project ID to its numeric project number in <project-id>=<project-number> format (can be repeated)")
+	cmd.Flags().BoolVar(&options.ResolveGCP, "resolve-gcp", options.ResolveGCP, "enable online GCP API lookups for project numbers and Pub/Sub schema revisions (uses Application Default Credentials or --oauth2-token)")
+	cmd.Flags().StringVar(&options.OAuth2Token, "oauth2-token", options.OAuth2Token, "optional OAuth 2.0 access token used when --resolve-gcp is enabled (defaults to Application Default Credentials)")
 
 	parent.AddCommand(cmd)
 }
 
 func Run(ctx context.Context, out io.Writer, options Options) error {
-	scheme := cais.NewScheme()
 	log := klog.FromContext(ctx)
 
+	var staticResolver *cais.StaticProjectNumberResolver
+	if len(options.ProjectNumbers) > 0 {
+		mappings, err := cais.ParseProjectNumberMappings(options.ProjectNumbers)
+		if err != nil {
+			return err
+		}
+		staticResolver, err = cais.NewStaticProjectNumberResolver(mappings)
+		if err != nil {
+			return err
+		}
+	}
+
+	scheme := cais.NewScheme()
+
 	var objectsList []*unstructured.Unstructured
+	var projectObjects []*unstructured.Unstructured
 	var reader client.Reader
 
 	if options.Stdin || options.File != "" || options.Directory != "" {
@@ -105,7 +125,11 @@ func Run(ctx context.Context, out io.Writer, options Options) error {
 			filtered = append(filtered, obj)
 		}
 		objectsList = filtered
-		reader = cais.NewInMemoryReader(scheme, filtered)
+		// Pass the full unfiltered manifest set to the in-memory reader and
+		// Project harvester so cross-resource references and Project status.number
+		// lookups work even when --match-* filters are set.
+		projectObjects = objs
+		reader = cais.NewInMemoryReader(scheme, objs)
 	} else {
 		kubeClient, err := kubecli.NewClient(ctx, options.ClusterOptions)
 		if err != nil {
@@ -186,9 +210,48 @@ func Run(ctx context.Context, out io.Writer, options Options) error {
 				}
 			}
 		}
+		projectObjects = objectsList
 	}
 
-	results, err := cais.GetCAISIdentities(ctx, scheme, reader, objectsList)
+	var resolvers []cais.ProjectNumberResolver
+	if staticResolver != nil {
+		resolvers = append(resolvers, staticResolver)
+	}
+	resolvers = append(resolvers, cais.NewKRMProjectNumberResolver(reader, projectObjects))
+
+	mapperOpts := []cais.Option{
+		cais.WithReader(reader),
+		cais.WithProjectObjects(projectObjects),
+	}
+
+	if options.ResolveGCP {
+		crmResolver, err := cais.NewCRMProjectNumberResolver(ctx, options.OAuth2Token)
+		if err != nil {
+			return fmt.Errorf("creating Cloud Resource Manager resolver: %w", err)
+		}
+		defer func() {
+			if err := crmResolver.Close(); err != nil {
+				log.Error(err, "closing Cloud Resource Manager resolver")
+			}
+		}()
+		resolvers = append(resolvers, crmResolver)
+
+		schemaResolver, err := cais.NewPubSubSchemaRevisionResolver(ctx, options.OAuth2Token)
+		if err != nil {
+			return fmt.Errorf("creating Pub/Sub schema revision resolver: %w", err)
+		}
+		defer func() {
+			if err := schemaResolver.Close(); err != nil {
+				log.Error(err, "closing Pub/Sub schema revision resolver")
+			}
+		}()
+		mapperOpts = append(mapperOpts, cais.WithSchemaRevisionResolver(schemaResolver))
+	}
+
+	mapperOpts = append(mapperOpts, cais.WithProjectNumberResolver(cais.NewChainProjectNumberResolver(resolvers...)))
+
+	mapper := cais.NewMapper(mapperOpts...)
+	results, err := mapper.MapObjects(ctx, objectsList)
 	if err != nil {
 		return err
 	}
