@@ -133,3 +133,99 @@ func TestParentReconcilerSingleGet(t *testing.T) {
 		t.Errorf("expected exactly 1 GET call for target resource %v during ParentReconciler reconcile, got %d", nn, calls)
 	}
 }
+
+func TestDetermineControllerType_BigQueryTableBigtableOptions(t *testing.T) {
+	gvk := schema.GroupVersionKind{
+		Group:   "bigquery.cnrm.cloud.google.com",
+		Version: "v1beta1",
+		Kind:    "BigQueryTable",
+	}
+
+	scheme := runtime.NewScheme()
+	if err := corev1.AddToScheme(scheme); err != nil {
+		t.Fatalf("failed to add corev1 to scheme: %v", err)
+	}
+	if err := operatorv1beta1.AddToScheme(scheme); err != nil {
+		t.Fatalf("failed to add operatorv1beta1 to scheme: %v", err)
+	}
+
+	fakeClient := fake.NewClientBuilder().WithScheme(scheme).Build()
+	r := &ParentReconciler{
+		Client: fakeClient,
+		gvk:    gvk,
+	}
+
+	tests := []struct {
+		name string
+		spec map[string]any
+		want k8s.ReconcilerType
+	}{
+		{
+			name: "unannotated BigQueryTable with bigtableOptions routes to Direct",
+			spec: map[string]any{
+				"externalDataConfiguration": map[string]any{
+					"autodetect":   false,
+					"sourceFormat": "BIGTABLE",
+					"sourceUris":   []any{"https://googleapis.com/bigtable/projects/p/instances/i/tables/t"},
+					"bigtableOptions": map[string]any{
+						"readRowkeyAsString": true,
+					},
+				},
+			},
+			want: k8s.ReconcilerTypeDirect,
+		},
+		{
+			name: "unannotated BigQueryTable with empty bigtableOptions routes to Direct",
+			spec: map[string]any{
+				"externalDataConfiguration": map[string]any{
+					"autodetect":      false,
+					"sourceFormat":    "BIGTABLE",
+					"sourceUris":      []any{"https://googleapis.com/bigtable/projects/p/instances/i/tables/t"},
+					"bigtableOptions": map[string]any{},
+				},
+			},
+			want: k8s.ReconcilerTypeDirect,
+		},
+		{
+			name: "unannotated BigQueryTable with externalDataConfiguration without bigtableOptions routes to Terraform",
+			spec: map[string]any{
+				"externalDataConfiguration": map[string]any{
+					"autodetect":   true,
+					"sourceFormat": "AVRO",
+					"sourceUris":   []any{"gs://bucket/file.avro"},
+				},
+			},
+			want: k8s.ReconcilerTypeTerraform,
+		},
+		{
+			name: "unannotated BigQueryTable without externalDataConfiguration routes to Terraform",
+			spec: map[string]any{
+				"friendlyName": "Regular Table",
+			},
+			want: k8s.ReconcilerTypeTerraform,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			u := &unstructured.Unstructured{
+				Object: map[string]any{
+					"apiVersion": "bigquery.cnrm.cloud.google.com/v1beta1",
+					"kind":       "BigQueryTable",
+					"metadata": map[string]any{
+						"name":      "test-table",
+						"namespace": "default",
+					},
+					"spec": tt.spec,
+				},
+			}
+			got, err := r.determineControllerType(context.Background(), u)
+			if err != nil {
+				t.Fatalf("determineControllerType() unexpected error: %v", err)
+			}
+			if got != tt.want {
+				t.Errorf("determineControllerType() = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}

@@ -16,13 +16,20 @@ package bigquery
 
 import (
 	"context"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
 	"testing"
 
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/bigquery/v1beta1"
 	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/common"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/directbase"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/lifecyclehandler"
+	bigquery "google.golang.org/api/bigquery/v2"
 	"google.golang.org/api/googleapi"
+	"google.golang.org/api/option"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -211,6 +218,177 @@ func TestBigQueryTable_NormalizeReferences(t *testing.T) {
 		}
 		if protoObj != nil {
 			t.Errorf("protoObj = %v, want nil", protoObj)
+		}
+	})
+}
+
+func TestAdapter_Update_ExternalTableNilActualSchema(t *testing.T) {
+	ctx := context.Background()
+
+	var putCount int
+	var lastPutPayload map[string]any
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPut {
+			t.Errorf("unexpected HTTP method %s", r.Method)
+			w.WriteHeader(http.StatusMethodNotAllowed)
+			return
+		}
+		putCount++
+		var body map[string]any
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			t.Errorf("failed to decode PUT body: %v", err)
+			w.WriteHeader(http.StatusBadRequest)
+			return
+		}
+		lastPutPayload = body
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(body)
+	}))
+	defer srv.Close()
+
+	bqSvc, err := bigquery.NewService(ctx, option.WithEndpoint(srv.URL), option.WithoutAuthentication())
+	if err != nil {
+		t.Fatalf("bigquery.NewService failed: %v", err)
+	}
+
+	newUpdateOp := func(t *testing.T) *directbase.UpdateOperation {
+		t.Helper()
+		u := &unstructured.Unstructured{
+			Object: map[string]any{
+				"apiVersion": "bigquery.cnrm.cloud.google.com/v1beta1",
+				"kind":       "BigQueryTable",
+				"metadata": map[string]any{
+					"name":      "test-table",
+					"namespace": "test-ns",
+				},
+			},
+		}
+		fakeClient := fake.NewClientBuilder().WithObjects(u).WithStatusSubresource(u).Build()
+		return directbase.NewUpdateOperation(lifecyclehandler.LifecycleHandler{}, fakeClient, u)
+	}
+
+	t.Run("no diff does not panic when actual Schema is nil", func(t *testing.T) {
+		putCount = 0
+		a := &Adapter{
+			id: &krm.BigQueryTableIdentity{
+				Project: "test-project",
+				Dataset: "test-dataset",
+				Table:   "test-table",
+			},
+			gcpService: bqSvc.Tables,
+			desired: &krm.BigQueryTable{
+				Spec: krm.BigQueryTableSpec{
+					ExternalDataConfiguration: &krm.ExternalDataConfiguration{
+						Autodetect:   direct.PtrTo(false),
+						Compression:  direct.PtrTo("NONE"),
+						SourceFormat: direct.PtrTo("BIGTABLE"),
+						SourceUris:   []string{"https://googleapis.com/bigtable/projects/test-project/instances/inst/tables/tbl"},
+						BigtableOptions: &krm.BigtableOptions{
+							ReadRowkeyAsString: direct.PtrTo(true),
+						},
+					},
+				},
+			},
+			actual: &bigquery.Table{
+				Labels: map[string]string{"managed-by-cnrm": "true"},
+				Schema: nil,
+				ExternalDataConfiguration: &bigquery.ExternalDataConfiguration{
+					Autodetect:   false,
+					Compression:  "NONE",
+					SourceFormat: "BIGTABLE",
+					SourceUris:   []string{"https://googleapis.com/bigtable/projects/test-project/instances/inst/tables/tbl"},
+					BigtableOptions: &bigquery.BigtableOptions{
+						ReadRowkeyAsString: true,
+					},
+				},
+			},
+		}
+
+		if err := a.Update(ctx, newUpdateOp(t)); err != nil {
+			t.Fatalf("Adapter.Update() unexpected error: %v", err)
+		}
+		if putCount != 0 {
+			t.Errorf("expected 0 PUT calls when no diff, got %d", putCount)
+		}
+	})
+
+	t.Run("bigtableOptions diff sends PUT with explicit false and does not panic when actual Schema is nil", func(t *testing.T) {
+		putCount = 0
+		lastPutPayload = nil
+		a := &Adapter{
+			id: &krm.BigQueryTableIdentity{
+				Project: "test-project",
+				Dataset: "test-dataset",
+				Table:   "test-table",
+			},
+			gcpService: bqSvc.Tables,
+			desired: &krm.BigQueryTable{
+				Spec: krm.BigQueryTableSpec{
+					ExternalDataConfiguration: &krm.ExternalDataConfiguration{
+						Autodetect:   direct.PtrTo(false),
+						Compression:  direct.PtrTo("NONE"),
+						SourceFormat: direct.PtrTo("BIGTABLE"),
+						SourceUris:   []string{"https://googleapis.com/bigtable/projects/test-project/instances/inst/tables/tbl"},
+						BigtableOptions: &krm.BigtableOptions{
+							ReadRowkeyAsString: direct.PtrTo(false),
+							ColumnFamilies: []krm.BigtableColumnFamily{
+								{
+									FamilyID:       direct.PtrTo("cf1"),
+									OnlyReadLatest: direct.PtrTo(true),
+									Columns: []krm.BigtableColumn{
+										{
+											QualifierString: direct.PtrTo("col1"),
+											OnlyReadLatest:  direct.PtrTo(false),
+										},
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+			actual: &bigquery.Table{
+				Labels: map[string]string{"managed-by-cnrm": "true"},
+				Schema: nil,
+				ExternalDataConfiguration: &bigquery.ExternalDataConfiguration{
+					Autodetect:   false,
+					Compression:  "NONE",
+					SourceFormat: "BIGTABLE",
+					SourceUris:   []string{"https://googleapis.com/bigtable/projects/test-project/instances/inst/tables/tbl"},
+					BigtableOptions: &bigquery.BigtableOptions{
+						ReadRowkeyAsString: true,
+						ColumnFamilies: []*bigquery.BigtableColumnFamily{
+							{
+								FamilyId:       "cf1",
+								OnlyReadLatest: true,
+								Columns: []*bigquery.BigtableColumn{
+									{
+										QualifierString: "col1",
+										OnlyReadLatest:  true,
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+		}
+
+		if err := a.Update(ctx, newUpdateOp(t)); err != nil {
+			t.Fatalf("Adapter.Update() unexpected error: %v", err)
+		}
+		if putCount != 1 {
+			t.Fatalf("expected 1 PUT call when bigtableOptions changed, got %d", putCount)
+		}
+		edc := lastPutPayload["externalDataConfiguration"].(map[string]any)
+		btOpts := edc["bigtableOptions"].(map[string]any)
+		if val, ok := btOpts["readRowkeyAsString"]; !ok || val != false {
+			t.Errorf("PUT bigtableOptions.readRowkeyAsString = (%v, ok=%v), want (false, true)", val, ok)
+		}
+		fams := btOpts["columnFamilies"].([]any)
+		cols := fams[0].(map[string]any)["columns"].([]any)
+		if val, ok := cols[0].(map[string]any)["onlyReadLatest"]; !ok || val != false {
+			t.Errorf("PUT column[0].onlyReadLatest = (%v, ok=%v), want (false, true)", val, ok)
 		}
 	})
 }

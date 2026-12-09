@@ -169,6 +169,9 @@ func externalDataConfigurationEqual(actual, desired *bigquery.ExternalDataConfig
 		diff.AddField(prefix+".avro_options", actual.AvroOptions, desired.AvroOptions)
 		return false, nil
 	}
+	if !bigtableOptionsEq(actual.BigtableOptions, desired.BigtableOptions, prefix+".bigtable_options", diff) {
+		return false, nil
+	}
 	if !reflect.DeepEqual(actual.Compression, desired.Compression) {
 		diff.AddField(prefix+".compression", actual.Compression, desired.Compression)
 		return false, nil
@@ -223,6 +226,156 @@ func externalDataConfigurationEqual(actual, desired *bigquery.ExternalDataConfig
 		return false, err
 	}
 	return equal, nil
+}
+
+func bigtableProtoConfigEq(actual, desired *bigquery.BigtableProtoConfig, prefix string, diff *structuredreporting.Diff) bool {
+	if actual == nil && desired == nil {
+		return true
+	}
+	if actual == nil || desired == nil {
+		diff.AddField(prefix, actual, desired)
+		return false
+	}
+	if actual.SchemaBundleId != desired.SchemaBundleId {
+		diff.AddField(prefix+".schema_bundle_id", actual.SchemaBundleId, desired.SchemaBundleId)
+		return false
+	}
+	if actual.ProtoMessageName != desired.ProtoMessageName {
+		diff.AddField(prefix+".proto_message_name", actual.ProtoMessageName, desired.ProtoMessageName)
+		return false
+	}
+	return true
+}
+
+func bigtableColumnEq(actual, desired *bigquery.BigtableColumn, prefix string, diff *structuredreporting.Diff) bool {
+	if actual == nil && desired == nil {
+		return true
+	}
+	if actual == nil || desired == nil {
+		diff.AddField(prefix, actual, desired)
+		return false
+	}
+	if actual.QualifierEncoded != desired.QualifierEncoded {
+		diff.AddField(prefix+".qualifier_encoded", actual.QualifierEncoded, desired.QualifierEncoded)
+		return false
+	}
+	if actual.QualifierString != desired.QualifierString {
+		diff.AddField(prefix+".qualifier_string", actual.QualifierString, desired.QualifierString)
+		return false
+	}
+	if actual.FieldName != desired.FieldName {
+		diff.AddField(prefix+".field_name", actual.FieldName, desired.FieldName)
+		return false
+	}
+	if actual.Type != desired.Type {
+		diff.AddField(prefix+".type", actual.Type, desired.Type)
+		return false
+	}
+	if actual.Encoding != desired.Encoding {
+		diff.AddField(prefix+".encoding", actual.Encoding, desired.Encoding)
+		return false
+	}
+	if actual.OnlyReadLatest != desired.OnlyReadLatest {
+		diff.AddField(prefix+".only_read_latest", actual.OnlyReadLatest, desired.OnlyReadLatest)
+		return false
+	}
+	if !bigtableProtoConfigEq(actual.ProtoConfig, desired.ProtoConfig, prefix+".proto_config", diff) {
+		return false
+	}
+	return true
+}
+
+func bigtableColumnsEq(actual, desired []*bigquery.BigtableColumn, prefix string, diff *structuredreporting.Diff) bool {
+	if len(actual) == 0 && len(desired) == 0 {
+		return true
+	}
+	if len(actual) != len(desired) {
+		diff.AddField(prefix, actual, desired)
+		return false
+	}
+	for i := range actual {
+		colPrefix := fmt.Sprintf("%s[%d]", prefix, i)
+		if !bigtableColumnEq(actual[i], desired[i], colPrefix, diff) {
+			return false
+		}
+	}
+	return true
+}
+
+func bigtableColumnFamilyEq(actual, desired *bigquery.BigtableColumnFamily, prefix string, diff *structuredreporting.Diff) bool {
+	if actual == nil && desired == nil {
+		return true
+	}
+	if actual == nil || desired == nil {
+		diff.AddField(prefix, actual, desired)
+		return false
+	}
+	if actual.FamilyId != desired.FamilyId {
+		diff.AddField(prefix+".family_id", actual.FamilyId, desired.FamilyId)
+		return false
+	}
+	if actual.Type != desired.Type {
+		diff.AddField(prefix+".type", actual.Type, desired.Type)
+		return false
+	}
+	if actual.Encoding != desired.Encoding {
+		diff.AddField(prefix+".encoding", actual.Encoding, desired.Encoding)
+		return false
+	}
+	if actual.OnlyReadLatest != desired.OnlyReadLatest {
+		diff.AddField(prefix+".only_read_latest", actual.OnlyReadLatest, desired.OnlyReadLatest)
+		return false
+	}
+	if !bigtableProtoConfigEq(actual.ProtoConfig, desired.ProtoConfig, prefix+".proto_config", diff) {
+		return false
+	}
+	if !bigtableColumnsEq(actual.Columns, desired.Columns, prefix+".columns", diff) {
+		return false
+	}
+	return true
+}
+
+func bigtableColumnFamiliesEq(actual, desired []*bigquery.BigtableColumnFamily, prefix string, diff *structuredreporting.Diff) bool {
+	if len(actual) == 0 && len(desired) == 0 {
+		return true
+	}
+	if len(actual) != len(desired) {
+		diff.AddField(prefix, actual, desired)
+		return false
+	}
+	for i := range actual {
+		famPrefix := fmt.Sprintf("%s[%d]", prefix, i)
+		if !bigtableColumnFamilyEq(actual[i], desired[i], famPrefix, diff) {
+			return false
+		}
+	}
+	return true
+}
+
+func bigtableOptionsEq(actual, desired *bigquery.BigtableOptions, prefix string, diff *structuredreporting.Diff) bool {
+	if actual == nil && desired == nil {
+		return true
+	}
+	if actual == nil || desired == nil {
+		diff.AddField(prefix, actual, desired)
+		return false
+	}
+	if actual.IgnoreUnspecifiedColumnFamilies != desired.IgnoreUnspecifiedColumnFamilies {
+		diff.AddField(prefix+".ignore_unspecified_column_families", actual.IgnoreUnspecifiedColumnFamilies, desired.IgnoreUnspecifiedColumnFamilies)
+		return false
+	}
+	if actual.ReadRowkeyAsString != desired.ReadRowkeyAsString {
+		diff.AddField(prefix+".read_rowkey_as_string", actual.ReadRowkeyAsString, desired.ReadRowkeyAsString)
+		return false
+	}
+	if actual.OutputColumnFamiliesAsJson != desired.OutputColumnFamiliesAsJson {
+		diff.AddField(prefix+".output_column_families_as_json", actual.OutputColumnFamiliesAsJson, desired.OutputColumnFamiliesAsJson)
+		return false
+	}
+	if !bigtableColumnFamiliesEq(actual.ColumnFamilies, desired.ColumnFamilies, prefix+".column_families", diff) {
+		return false
+	}
+	return true
 }
 
 func materializedViewEq(actual, desired *bigquery.MaterializedViewDefinition, prefix string, diff *structuredreporting.Diff) bool {

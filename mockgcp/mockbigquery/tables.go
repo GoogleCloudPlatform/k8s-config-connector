@@ -57,6 +57,9 @@ func (s *tablesServer) PatchTable(ctx context.Context, req *pb.PatchTableRequest
 	updated.FriendlyName = req.GetTable().FriendlyName
 	updated.Description = req.GetTable().Description
 	updated.Schema = req.GetTable().Schema
+	if req.GetTable().GetExternalDataConfiguration() != nil {
+		updated.ExternalDataConfiguration = req.GetTable().ExternalDataConfiguration
+	}
 	if updated.GetExternalDataConfiguration() != nil {
 		updated.RequirePartitionFilter = PtrTo(req.GetTable().GetRequirePartitionFilter())
 	}

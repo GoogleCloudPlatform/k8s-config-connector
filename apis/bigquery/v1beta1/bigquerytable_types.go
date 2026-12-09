@@ -262,6 +262,150 @@ type ParquetOptions struct {
 	// MapTargetType *string `json:"mapTargetType,omitempty"`
 }
 
+// +kcc:proto=google.cloud.bigquery.v2.BigtableProtoConfig
+type BigtableProtoConfig struct {
+	// Optional. The short ID of the Bigtable SchemaBundle resource associated
+	// with this protobuf within the parent table (for example, "my-schema-bundle",
+	// rather than a full resource path).
+	// +optional
+	// +kcc:proto:field=google.cloud.bigquery.v2.BigtableProtoConfig.schema_bundle_id
+	SchemaBundleID *string `json:"schemaBundleID,omitempty"`
+
+	// Optional. The fully qualified proto message name of the protobuf, in the
+	// format "foo.bar.Message".
+	// +optional
+	// +kcc:proto:field=google.cloud.bigquery.v2.BigtableProtoConfig.proto_message_name
+	ProtoMessageName *string `json:"protoMessageName,omitempty"`
+}
+
+// +kcc:proto=google.cloud.bigquery.v2.BigtableColumn
+type BigtableColumn struct {
+	// Qualifier of the column, base64-encoded. Columns in the parent column
+	// family that have this exact qualifier are exposed as a separate field.
+	// If the qualifier is a valid UTF-8 string, it can be specified in
+	// qualifierString instead.
+	// +optional
+	// +kcc:proto:field=google.cloud.bigquery.v2.BigtableColumn.qualifier_encoded
+	QualifierEncoded *string `json:"qualifierEncoded,omitempty"`
+
+	// Qualifier string of the column.
+	// +optional
+	// +kcc:proto:field=google.cloud.bigquery.v2.BigtableColumn.qualifier_string
+	QualifierString *string `json:"qualifierString,omitempty"`
+
+	// Optional. If the qualifier is not a valid BigQuery field identifier
+	// (i.e. does not match [a-zA-Z][a-zA-Z0-9_]*), a valid identifier must be
+	// provided as the column field name and is used as the field name in queries.
+	// +optional
+	// +kcc:proto:field=google.cloud.bigquery.v2.BigtableColumn.field_name
+	FieldName *string `json:"fieldName,omitempty"`
+
+	// Optional. The type to convert the value in cells of this column. The values
+	// are expected to be encoded using HBase Bytes.toBytes function when using
+	// the BINARY encoding value. Supported BigQuery types are BYTES, STRING,
+	// INTEGER, FLOAT, BOOLEAN, and JSON. Default type is BYTES. Can also be set
+	// at the column family level, with the column-level setting taking precedence.
+	// +optional
+	// +kcc:proto:field=google.cloud.bigquery.v2.BigtableColumn.type
+	Type *string `json:"type,omitempty"`
+
+	// Optional. The encoding of the values when the type is not STRING.
+	// Supported values are TEXT, BINARY, and PROTO_BINARY (only with JSON type).
+	// Can also be set at the column family level, with the column-level setting
+	// taking precedence.
+	// +optional
+	// +kcc:proto:field=google.cloud.bigquery.v2.BigtableColumn.encoding
+	Encoding *string `json:"encoding,omitempty"`
+
+	// Optional. If true, only the latest version of values in this column are
+	// exposed. Can also be set at the column family level, with the column-level
+	// setting taking precedence.
+	// +optional
+	// +kcc:proto:field=google.cloud.bigquery.v2.BigtableColumn.only_read_latest
+	OnlyReadLatest *bool `json:"onlyReadLatest,omitempty"`
+
+	// Optional. Protobuf-specific configurations, which only take effect when
+	// encoding is PROTO_BINARY.
+	// +optional
+	// +kcc:proto:field=google.cloud.bigquery.v2.BigtableColumn.proto_config
+	ProtoConfig *BigtableProtoConfig `json:"protoConfig,omitempty"`
+}
+
+// +kcc:proto=google.cloud.bigquery.v2.BigtableColumnFamily
+type BigtableColumnFamily struct {
+	// Identifier of the column family.
+	// +optional
+	// +kcc:proto:field=google.cloud.bigquery.v2.BigtableColumnFamily.family_id
+	FamilyID *string `json:"familyID,omitempty"`
+
+	// Optional. The type to convert the value in cells of this column family.
+	// The values are expected to be encoded using HBase Bytes.toBytes function
+	// when using the BINARY encoding value. Supported BigQuery types are BYTES,
+	// STRING, INTEGER, FLOAT, BOOLEAN, and JSON. Default type is BYTES. Can be
+	// overridden for a specific column by listing that column in columns.
+	// +optional
+	// +kcc:proto:field=google.cloud.bigquery.v2.BigtableColumnFamily.type
+	Type *string `json:"type,omitempty"`
+
+	// Optional. The encoding of the values when the type is not STRING.
+	// Supported values are TEXT, BINARY, and PROTO_BINARY (only with JSON type).
+	// Can be overridden for a specific column by listing that column in columns.
+	// +optional
+	// +kcc:proto:field=google.cloud.bigquery.v2.BigtableColumnFamily.encoding
+	Encoding *string `json:"encoding,omitempty"`
+
+	// Optional. Lists of columns that should be exposed as individual fields as
+	// opposed to a list of (column name, value) pairs.
+	// +optional
+	// +kcc:proto:field=google.cloud.bigquery.v2.BigtableColumnFamily.columns
+	Columns []BigtableColumn `json:"columns,omitempty"`
+
+	// Optional. If true, only the latest version of values are exposed for all
+	// columns in this column family. Can be overridden for a specific column by
+	// listing that column in columns.
+	// +optional
+	// +kcc:proto:field=google.cloud.bigquery.v2.BigtableColumnFamily.only_read_latest
+	OnlyReadLatest *bool `json:"onlyReadLatest,omitempty"`
+
+	// Optional. Protobuf-specific configurations, which only take effect when
+	// encoding is PROTO_BINARY.
+	// +optional
+	// +kcc:proto:field=google.cloud.bigquery.v2.BigtableColumnFamily.proto_config
+	ProtoConfig *BigtableProtoConfig `json:"protoConfig,omitempty"`
+}
+
+// +kcc:proto=google.cloud.bigquery.v2.BigtableOptions
+type BigtableOptions struct {
+	// Optional. List of column families to expose in the table schema along with
+	// their types. If left empty, all column families are present in the table
+	// schema and their values are read as BYTES.
+	// +optional
+	// +kcc:proto:field=google.cloud.bigquery.v2.BigtableOptions.column_families
+	ColumnFamilies []BigtableColumnFamily `json:"columnFamilies,omitempty"`
+
+	// Optional. If true, then the column families that are not specified in
+	// columnFamilies are not exposed in the table schema. Otherwise, they are
+	// read with BYTES type values. Default value is false.
+	// +optional
+	// +kcc:proto:field=google.cloud.bigquery.v2.BigtableOptions.ignore_unspecified_column_families
+	IgnoreUnspecifiedColumnFamilies *bool `json:"ignoreUnspecifiedColumnFamilies,omitempty"`
+
+	// Optional. If true, then the rowkey column families will be read and
+	// converted to string. Otherwise they are read with BYTES type values and
+	// users need to manually cast them with CAST if necessary. Default value is
+	// false.
+	// +optional
+	// +kcc:proto:field=google.cloud.bigquery.v2.BigtableOptions.read_rowkey_as_string
+	ReadRowkeyAsString *bool `json:"readRowkeyAsString,omitempty"`
+
+	// Optional. If true, then each column family will be read as a single JSON
+	// column. Otherwise they are read as a repeated cell structure containing
+	// timestamp/value tuples. Default value is false.
+	// +optional
+	// +kcc:proto:field=google.cloud.bigquery.v2.BigtableOptions.output_column_families_as_json
+	OutputColumnFamiliesAsJson *bool `json:"outputColumnFamiliesAsJson,omitempty"`
+}
+
 // +kcc:proto=google.cloud.bigquery.v2.RangePartitioning.Range
 type RangePartitioning_Range struct {
 	// Immutable. The start of range partitioning, inclusive.
@@ -430,10 +574,10 @@ type ExternalDataConfiguration struct {
 	// +kcc:proto:field=google.cloud.bigquery.v2.ExternalDataConfiguration.source_uris
 	SourceUris []string `json:"sourceUris,omitempty"`
 
-	// NOT YET
 	// Optional. Additional options if sourceFormat is set to BIGTABLE.
+	// +optional
 	// +kcc:proto:field=google.cloud.bigquery.v2.ExternalDataConfiguration.bigtable_options
-	// BigtableOptions *BigtableOptions `json:"bigtableOptions,omitempty"`
+	BigtableOptions *BigtableOptions `json:"bigtableOptions,omitempty"`
 
 	// NOT YET
 	// Defines the list of possible SQL data types to which the source decimal

@@ -173,6 +173,145 @@ spec:
                     required:
                     - useAvroLogicalTypes
                     type: object
+                  bigtableOptions:
+                    description: Optional. Additional options if sourceFormat is set
+                      to BIGTABLE.
+                    properties:
+                      columnFamilies:
+                        description: Optional. List of column families to expose in
+                          the table schema along with their types. If left empty,
+                          all column families are present in the table schema and
+                          their values are read as BYTES.
+                        items:
+                          properties:
+                            columns:
+                              description: Optional. Lists of columns that should
+                                be exposed as individual fields as opposed to a list
+                                of (column name, value) pairs.
+                              items:
+                                properties:
+                                  encoding:
+                                    description: Optional. The encoding of the values
+                                      when the type is not STRING. Supported values
+                                      are TEXT, BINARY, and PROTO_BINARY (only with
+                                      JSON type). Can also be set at the column family
+                                      level, with the column-level setting taking
+                                      precedence.
+                                    type: string
+                                  fieldName:
+                                    description: Optional. If the qualifier is not
+                                      a valid BigQuery field identifier (i.e. does
+                                      not match [a-zA-Z][a-zA-Z0-9_]*), a valid identifier
+                                      must be provided as the column field name and
+                                      is used as the field name in queries.
+                                    type: string
+                                  onlyReadLatest:
+                                    description: Optional. If true, only the latest
+                                      version of values in this column are exposed.
+                                      Can also be set at the column family level,
+                                      with the column-level setting taking precedence.
+                                    type: boolean
+                                  protoConfig:
+                                    description: Optional. Protobuf-specific configurations,
+                                      which only take effect when encoding is PROTO_BINARY.
+                                    properties:
+                                      protoMessageName:
+                                        description: Optional. The fully qualified
+                                          proto message name of the protobuf, in the
+                                          format "foo.bar.Message".
+                                        type: string
+                                      schemaBundleID:
+                                        description: Optional. The short ID of the
+                                          Bigtable SchemaBundle resource associated
+                                          with this protobuf within the parent table
+                                          (for example, "my-schema-bundle", rather
+                                          than a full resource path).
+                                        type: string
+                                    type: object
+                                  qualifierEncoded:
+                                    description: Qualifier of the column, base64-encoded.
+                                      Columns in the parent column family that have
+                                      this exact qualifier are exposed as a separate
+                                      field. If the qualifier is a valid UTF-8 string,
+                                      it can be specified in qualifierString instead.
+                                    type: string
+                                  qualifierString:
+                                    description: Qualifier string of the column.
+                                    type: string
+                                  type:
+                                    description: Optional. The type to convert the
+                                      value in cells of this column. The values are
+                                      expected to be encoded using HBase Bytes.toBytes
+                                      function when using the BINARY encoding value.
+                                      Supported BigQuery types are BYTES, STRING,
+                                      INTEGER, FLOAT, BOOLEAN, and JSON. Default type
+                                      is BYTES. Can also be set at the column family
+                                      level, with the column-level setting taking
+                                      precedence.
+                                    type: string
+                                type: object
+                              type: array
+                            encoding:
+                              description: Optional. The encoding of the values when
+                                the type is not STRING. Supported values are TEXT,
+                                BINARY, and PROTO_BINARY (only with JSON type). Can
+                                be overridden for a specific column by listing that
+                                column in columns.
+                              type: string
+                            familyID:
+                              description: Identifier of the column family.
+                              type: string
+                            onlyReadLatest:
+                              description: Optional. If true, only the latest version
+                                of values are exposed for all columns in this column
+                                family. Can be overridden for a specific column by
+                                listing that column in columns.
+                              type: boolean
+                            protoConfig:
+                              description: Optional. Protobuf-specific configurations,
+                                which only take effect when encoding is PROTO_BINARY.
+                              properties:
+                                protoMessageName:
+                                  description: Optional. The fully qualified proto
+                                    message name of the protobuf, in the format "foo.bar.Message".
+                                  type: string
+                                schemaBundleID:
+                                  description: Optional. The short ID of the Bigtable
+                                    SchemaBundle resource associated with this protobuf
+                                    within the parent table (for example, "my-schema-bundle",
+                                    rather than a full resource path).
+                                  type: string
+                              type: object
+                            type:
+                              description: Optional. The type to convert the value
+                                in cells of this column family. The values are expected
+                                to be encoded using HBase Bytes.toBytes function when
+                                using the BINARY encoding value. Supported BigQuery
+                                types are BYTES, STRING, INTEGER, FLOAT, BOOLEAN,
+                                and JSON. Default type is BYTES. Can be overridden
+                                for a specific column by listing that column in columns.
+                              type: string
+                          type: object
+                        type: array
+                      ignoreUnspecifiedColumnFamilies:
+                        description: Optional. If true, then the column families that
+                          are not specified in columnFamilies are not exposed in the
+                          table schema. Otherwise, they are read with BYTES type values.
+                          Default value is false.
+                        type: boolean
+                      outputColumnFamiliesAsJson:
+                        description: Optional. If true, then each column family will
+                          be read as a single JSON column. Otherwise they are read
+                          as a repeated cell structure containing timestamp/value
+                          tuples. Default value is false.
+                        type: boolean
+                      readRowkeyAsString:
+                        description: Optional. If true, then the rowkey column families
+                          will be read and converted to string. Otherwise they are
+                          read with BYTES type values and users need to manually cast
+                          them with CAST if necessary. Default value is false.
+                        type: boolean
+                    type: object
                   compression:
                     description: The compression type of the data source. Possible
                       values include GZIP and NONE. The default value is NONE. This

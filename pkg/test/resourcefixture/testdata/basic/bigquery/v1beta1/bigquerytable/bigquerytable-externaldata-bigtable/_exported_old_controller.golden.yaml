@@ -1,0 +1,22 @@
+apiVersion: bigquery.cnrm.cloud.google.com/v1beta1
+kind: BigQueryTable
+metadata:
+  annotations:
+    cnrm.cloud.google.com/project-id: ${projectId}
+  labels:
+    cnrm-test: "true"
+    managed-by-cnrm: "true"
+  name: bigquerytable-${uniqueId}
+spec:
+  datasetRef:
+    external: bigquerydataset${uniqueId}
+  description: An updated BigQuery external table backed by Bigtable.
+  expirationTime: 2064441632000
+  externalDataConfiguration:
+    autodetect: false
+    compression: NONE
+    sourceFormat: BIGTABLE
+    sourceUris:
+    - https://googleapis.com/bigtable/projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}
+  friendlyName: BigQuery Bigtable External Table Updated
+  resourceID: bigquerytable-${uniqueId}

@@ -1,0 +1,72 @@
+apiVersion: bigquery.cnrm.cloud.google.com/v1beta1
+kind: BigQueryTable
+metadata:
+  annotations:
+    cnrm.cloud.google.com/management-conflict-prevention-policy: none
+    cnrm.cloud.google.com/project-id: ${projectId}
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: bigquerytable-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  datasetRef:
+    name: bigquerydataset-${uniqueId}
+  description: An updated BigQuery external table backed by Bigtable.
+  expirationTime: 2064441632000
+  externalDataConfiguration:
+    autodetect: false
+    bigtableOptions:
+      columnFamilies:
+      - columns:
+        - encoding: BINARY
+          fieldName: col_one
+          onlyReadLatest: true
+          qualifierEncoded: Y29sMQ==
+          type: INTEGER
+        - encoding: PROTO_BINARY
+          fieldName: col_two
+          onlyReadLatest: false
+          protoConfig:
+            protoMessageName: example.pkg.ColumnMessageV2
+            schemaBundleID: col-schema-bundle
+          qualifierString: col2
+          type: JSON
+        encoding: TEXT
+        familyID: family1
+        onlyReadLatest: false
+        type: STRING
+      - encoding: PROTO_BINARY
+        familyID: family2
+        onlyReadLatest: true
+        protoConfig:
+          protoMessageName: example.pkg.FamilyMessage
+          schemaBundleID: family-schema-bundle-v2
+        type: JSON
+      ignoreUnspecifiedColumnFamilies: false
+      outputColumnFamiliesAsJson: true
+      readRowkeyAsString: false
+    compression: NONE
+    sourceFormat: BIGTABLE
+    sourceUris:
+    - https://googleapis.com/bigtable/projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}
+  friendlyName: BigQuery Bigtable External Table Updated
+  resourceID: bigquerytable-${uniqueId}
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  creationTime: "1970-01-01T00:00:00Z"
+  etag: abcdef123456
+  externalRef: projects/${projectId}/datasets/bigquerydataset${uniqueId}/tables/bigquerytable-${uniqueId}
+  lastModifiedTime: "1970-01-01T00:00:00Z"
+  location: us-central1
+  observedGeneration: 2
+  selfLink: https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/bigquerydataset${uniqueId}/tables/bigquerytable-${uniqueId}
+  type: EXTERNAL
