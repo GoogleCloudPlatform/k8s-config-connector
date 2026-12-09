@@ -1,3 +1,29 @@
+### [2026-12-09] Greenfield Step 3: Implement MockGCP and Alignment for BackupDRDataSource
+- **Context**: Greenfield Step 3 MockGCP implementation and alignment for `BackupDRDataSource` (Issue #17428).
+- **Details**:
+  1. Implemented `GetDataSource` and `UpdateDataSource` in `mockgcp/mockbackupdr/datasource.go`.
+  2. Handled upsert behavior on `UpdateDataSource`: verifies that the parent `BackupVault` exists in storage (returning `NotFound` if missing), and when `allowMissing: true` is provided and the resource does not exist, MockGCP creates the DataSource with initial status fields (`state: ACTIVE`, `backupCount: 0`, `totalStoredBytes: 0`, `etag`, `createTime`, `updateTime`).
+  3. Aligned LRO operation response behavior with real GCP: the `DataSource` object returned inside the LRO completion response omits `labels`, while subsequent `GetDataSource` calls return the full object including labels.
+  4. Handled update defaulting for oneof `source_resource`: updates defaulting to `dataSourceBackupApplianceApplication: {}` if unset, matching real GCP behavior observed in the maximal fixture.
+  5. Added `BackupDRDataSource` to supported MockGCP kinds in `config/tests/samples/create/harness.go`.
+  6. Verified MockGCP behavioral alignment across all fixtures: `TestGoldenLogAlignment` passed with 0 errors for both `backupdrdatasource-minimal` and `backupdrdatasource-maximal`, and generated `_http_mock.log` files with zero unintended discrepancies.
+  7. Ran parallel fixture presubmit `./dev/ci/presubmits/tests-e2e-fixtures-suite backupdr` (14/14 passed).
+- **Impact**: Delivers complete MockGCP service support and verified golden log alignment for `BackupDRDataSource`.
+
+### [2026-12-08] Greenfield Step 2: Implement direct controller, E2E fixtures, and fuzzer for BackupDRDataSource
+- **Context**: Greenfield Step 2 implementation for `BackupDRDataSource` (Issue #17400).
+- **Details**:
+  1. Generated direct controller (`backupdrdatasource_controller.go`) and roundtrip fuzzer (`backupdrdatasource_fuzzer.generated.go`) using `controllerbuilder generate-controller` and `generate-fuzzer` with `--prepopulate-resource`.
+  2. Registered `BackupDRDataSource` in `pkg/controller/resourceconfig/static_config.go` via `dev/tasks/generate_static_config.py`.
+  3. Noted that GCP Backup and DR has no `CreateDataSource` or `DeleteDataSource` RPC: DataSources are created by the service or can be upserted via `UpdateDataSource` with `allow_missing=true` and `updateMask`.
+  4. Updated `Create` in `backupdrdatasource_controller.go` to send `UpdateMask` covering specified fields and `AllowMissing: true`.
+  5. Implemented `Delete` to remove the finalizer without deleting the GCP resource (`return true, nil`), as DataSource deletion in GCP is lifecycle-tied to the parent BackupVault/backups.
+  6. Registered `BackupDRDataSource` as non-deletable in `pkg/test/httplogreport/fixture/loader.go` and verified `loader_test.go`.
+  7. Marked untriaged fields in `backupdrdatasource_fuzzer.generated.go`: `.data_source_gcp_resource.alloy_db_cluster_datasource_properties` and `.backup_config_info.gcp_backup_config.auto_protection_policy_binding`. Verified roundtrip fuzzing passes across multiple seeds.
+  8. Created minimal (`backupdrdatasource-minimal`) and maximal (`backupdrdatasource-maximal`) E2E fixtures with dependency on `BackupDRBackupVault` (configured with `accessRestriction: UNRESTRICTED` and `ignoreInactiveDatasources: true`).
+  9. Recorded fixtures against real GCP (`cnrm-barni-4`) using `hack/record-gcp`. Verified 7/7 automated validation checks passed in `_http_report.md` for both minimal and maximal fixtures.
+- **Impact**: Provides full direct controller, fuzzer, and verified real GCP golden fixtures for `BackupDRDataSource`.
+
 ### [2026-12-08] Greenfield Step 1b: Triage judgement queue and finalize direct KRM types and identity for BackupDRDataSource
 - **Context**: Triaging `apis/backupdr/judgement_queue.yaml` and finalizing direct KRM types, identity, and CRDs for `BackupDRDataSource` under `backupdr.cnrm.cloud.google.com/v1alpha1` (Issue #17383).
 - **Details**:

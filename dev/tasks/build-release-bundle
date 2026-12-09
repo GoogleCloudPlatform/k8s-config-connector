@@ -114,7 +114,6 @@ BLOCKED_KINDS=(
     "ArtifactRegistryVPCSCConfig"
     "AutoMLDataset"
     "BackupdrBackup"
-    "BackupDRDataSource"
     "BackupDRRestoreTemplate"
     "BackupDRRestoreVerificationPlanAssociation"
     "BeyondCorpClientConnectorService"

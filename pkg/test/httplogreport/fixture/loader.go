@@ -282,6 +282,7 @@ func (d *Data) IsNonDeletable() bool {
 		"AppEngineServiceSplitTraffic",
 		"AppHubBoundary",
 		"ArtifactRegistryProjectSettings",
+		"BackupDRDataSource",
 		"BigQueryJob", "BigQueryReservationBIReservation", "BinaryAuthorizationPolicy",
 		"CloudBuildBuild", "CloudDeployRelease",
 		"ComputeProjectMetadata", "ComputeSharedVPCHostProject",
