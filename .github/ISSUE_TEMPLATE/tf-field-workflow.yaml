@@ -15,7 +15,7 @@
 name: 'New Field in Terraform Controller Workflow'
 description: 'Add missing GCP API field(s) to an existing Terraform-default KCC resource (kcc-tf-field issue graph)'
 title: 'ai:feat: Add field <field_path> to <Kind>'
-labels: ['enhancement', 'workflow/tf-field', 'overseer', 'overseer/triage']
+labels: ['enhancement', 'workflow/tf-field', 'overseer/triage']
 body:
 - type: 'markdown'
   attributes:
