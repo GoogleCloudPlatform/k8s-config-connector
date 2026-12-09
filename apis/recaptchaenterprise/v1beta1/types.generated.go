@@ -166,7 +166,8 @@ type TestingOptions struct {
 }
 */
 
-/* unreachable type UniversalKeySettings
+/* found existing non-generated go type with proto tag "google.cloud.recaptchaenterprise.v1.UniversalKeySettings", skipping
+
 // +kcc:proto=google.cloud.recaptchaenterprise.v1.UniversalKeySettings
 type UniversalKeySettings struct {
 }

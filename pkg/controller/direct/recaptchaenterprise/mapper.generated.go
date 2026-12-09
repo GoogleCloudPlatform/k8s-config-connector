@@ -303,17 +303,33 @@ func KeyTestingOptions_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Testi
 }
 */
 
-/* found existing non-generated mapping function "KeyTestingOptions_v1beta1_ToProto", skipping
-func KeyTestingOptions_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmrecaptchaenterprisev1beta1.KeyTestingOptions) *pb.TestingOptions {
+/*
+found existing non-generated mapping function "KeyTestingOptions_v1beta1_ToProto", skipping
+
+	func KeyTestingOptions_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmrecaptchaenterprisev1beta1.KeyTestingOptions) *pb.TestingOptions {
+		if in == nil {
+			return nil
+		}
+		out := &pb.TestingOptions{}
+		out.TestingScore = direct.ValueOf(in.TestingScore)
+		out.TestingChallenge = direct.Enum_ToProto[pb.TestingOptions_TestingChallenge](mapCtx, in.TestingChallenge)
+		return out
+	}
+*/
+func KeyUniversalSettings_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.UniversalKeySettings) *krmrecaptchaenterprisev1beta1.KeyUniversalSettings {
 	if in == nil {
 		return nil
 	}
-	out := &pb.TestingOptions{}
-	out.TestingScore = direct.ValueOf(in.TestingScore)
-	out.TestingChallenge = direct.Enum_ToProto[pb.TestingOptions_TestingChallenge](mapCtx, in.TestingChallenge)
+	out := &krmrecaptchaenterprisev1beta1.KeyUniversalSettings{}
 	return out
 }
-*/
+func KeyUniversalSettings_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmrecaptchaenterprisev1beta1.KeyUniversalSettings) *pb.UniversalKeySettings {
+	if in == nil {
+		return nil
+	}
+	out := &pb.UniversalKeySettings{}
+	return out
+}
 
 /* found existing non-generated mapping function "KeyWafSettings_v1beta1_FromProto", skipping
 func KeyWafSettings_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.WafSettings) *krmrecaptchaenterprisev1beta1.KeyWafSettings {
@@ -461,7 +477,7 @@ func RecaptchaEnterpriseKeySpec_v1beta1_FromProto(mapCtx *direct.MapContext, in 
 	out.AndroidSettings = KeyAndroidSettings_v1beta1_FromProto(mapCtx, in.GetAndroidSettings())
 	out.IosSettings = KeyIosSettings_v1beta1_FromProto(mapCtx, in.GetIosSettings())
 	// MISSING: ExpressSettings
-	// MISSING: UniversalSettings
+	out.UniversalSettings = KeyUniversalSettings_v1beta1_FromProto(mapCtx, in.GetUniversalSettings())
 	// MISSING: Labels
 	// MISSING: CreateTime
 	out.TestingOptions = KeyTestingOptions_v1beta1_FromProto(mapCtx, in.GetTestingOptions())
@@ -485,7 +501,9 @@ func RecaptchaEnterpriseKeySpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *k
 		out.PlatformSettings = &pb.Key_IosSettings{IosSettings: oneof}
 	}
 	// MISSING: ExpressSettings
-	// MISSING: UniversalSettings
+	if oneof := KeyUniversalSettings_v1beta1_ToProto(mapCtx, in.UniversalSettings); oneof != nil {
+		out.PlatformSettings = &pb.Key_UniversalSettings{UniversalSettings: oneof}
+	}
 	// MISSING: Labels
 	// MISSING: CreateTime
 	out.TestingOptions = KeyTestingOptions_v1beta1_ToProto(mapCtx, in.TestingOptions)

@@ -144,6 +144,9 @@ func (s *recaptchaEnterpriseService) DeleteKey(ctx context.Context, req *pb.Dele
 		return nil, err
 	}
 
+	policyFQN := fmt.Sprintf("%s/policy", fqn)
+	_ = s.storage.Delete(ctx, policyFQN, &pb.Policy{})
+
 	return &emptypb.Empty{}, nil
 }
 

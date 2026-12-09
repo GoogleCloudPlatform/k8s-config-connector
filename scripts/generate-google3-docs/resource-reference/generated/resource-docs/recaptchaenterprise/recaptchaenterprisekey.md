@@ -73,6 +73,7 @@ resourceID: string
 testingOptions:
   testingChallenge: string
   testingScore: float
+universalSettings: {}
 wafSettings:
   wafFeature: string
   wafService: string
@@ -260,6 +261,16 @@ webSettings:
         <td>
             <p><code class="apitype">float</code></p>
             <p>Immutable. All assessments for this Key will return this score. Must be between 0 (likely not legitimate) and 1 (likely legitimate) inclusive.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>universalSettings</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Settings for keys that are configured through their Policy.</p>
         </td>
     </tr>
     <tr>
