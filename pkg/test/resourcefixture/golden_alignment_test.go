@@ -697,7 +697,9 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		delete(v, "lastRunTime")
 		delete(v, "uid")
 		delete(v, "reconciling")
-		delete(v, "scaling")
+		if _, hasTemplate := v["template"]; hasTemplate {
+			delete(v, "scaling")
+		}
 		delete(v, "networkCookie")
 		delete(v, "naturalLanguageQueryUnderstandingConfig")
 		delete(v, "solutionTypes")
