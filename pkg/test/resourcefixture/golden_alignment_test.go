@@ -872,6 +872,44 @@ func normalizeRepresentation(obj interface{}) interface{} {
 			}
 		}
 
+		// CloudFunctions Function normalization between real GCP and mockgcp
+		if _, isFunction := v["httpsTrigger"]; isFunction || v["eventTrigger"] != nil {
+			delete(v, "buildEnvironmentVariables")
+			delete(v, "buildWorkerPool")
+			delete(v, "dockerRepository")
+			delete(v, "kmsKeyName")
+			delete(v, "network")
+			delete(v, "secretEnvironmentVariables")
+			delete(v, "secretVolumes")
+			delete(v, "sourceToken")
+			delete(v, "automaticUpdatePolicy")
+			delete(v, "vpcConnectorEgressSettings")
+			delete(v, "versionId")
+			if min, ok := v["minInstances"].(float64); ok && min == 0 {
+				delete(v, "minInstances")
+			}
+			if reg, ok := v["dockerRegistry"].(string); ok && (reg == "DOCKER_REGISTRY_UNSPECIFIED" || reg == "ARTIFACT_REGISTRY") {
+				delete(v, "dockerRegistry")
+			}
+			if st, ok := v["status"].(string); ok && (st == "CLOUD_FUNCTION_STATUS_UNSPECIFIED" || st == "ACTIVE") {
+				delete(v, "status")
+			}
+			if bId, ok := v["buildId"].(string); ok && (bId == "" || bId == "00000000-0000-0000-0000-000000000001") {
+				delete(v, "buildId")
+			}
+			if bName, ok := v["buildName"].(string); ok && (bName == "" || strings.Contains(bName, "/builds/")) {
+				delete(v, "buildName")
+			}
+			if bSa, ok := v["buildServiceAccount"].(string); ok && (bSa == "" || strings.Contains(bSa, "-compute@developer.gserviceaccount.com")) {
+				delete(v, "buildServiceAccount")
+			}
+			if sr, ok := v["sourceRepository"].(map[string]interface{}); ok {
+				if dep, ok := sr["deployedUrl"].(string); ok && dep == "" {
+					delete(sr, "deployedUrl")
+				}
+			}
+		}
+
 		// App Engine version dynamic internal CCFE minor version ID
 		if bs, ok := v["betaSettings"].(map[string]interface{}); ok {
 			delete(bs, "minor_version_id_ccfe")

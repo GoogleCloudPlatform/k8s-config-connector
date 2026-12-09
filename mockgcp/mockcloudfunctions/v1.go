@@ -17,9 +17,12 @@ package mockcloudfunctions
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"google.golang.org/genproto/googleapis/longrunning"
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/durationpb"
+	"google.golang.org/protobuf/types/known/timestamppb"
 	"k8s.io/klog/v2"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common/fields"
@@ -29,6 +32,52 @@ import (
 type CloudFunctionsV1 struct {
 	*MockService
 	pb.UnimplementedCloudFunctionsServiceServer
+}
+
+func (s *CloudFunctionsV1) populateDefaultsForFunction(name *functionName, obj *pb.CloudFunction) {
+	if obj.Status == pb.CloudFunctionStatus_CLOUD_FUNCTION_STATUS_UNSPECIFIED {
+		obj.Status = pb.CloudFunctionStatus_ACTIVE
+	}
+	if obj.VersionId == 0 {
+		obj.VersionId = 1
+	}
+	if obj.AvailableMemoryMb == 0 {
+		obj.AvailableMemoryMb = 256
+	}
+	if obj.Timeout == nil {
+		obj.Timeout = durationpb.New(60 * time.Second)
+	}
+	if obj.IngressSettings == pb.CloudFunction_INGRESS_SETTINGS_UNSPECIFIED {
+		obj.IngressSettings = pb.CloudFunction_ALLOW_ALL
+	}
+	if obj.DockerRegistry == pb.CloudFunction_DOCKER_REGISTRY_UNSPECIFIED {
+		obj.DockerRegistry = pb.CloudFunction_ARTIFACT_REGISTRY
+	}
+	if obj.ServiceAccountEmail == "" {
+		obj.ServiceAccountEmail = fmt.Sprintf("%s@appspot.gserviceaccount.com", name.Project.ID)
+	}
+	if obj.BuildId == "" {
+		obj.BuildId = "00000000-0000-0000-0000-000000000001"
+	}
+	if obj.BuildName == "" {
+		obj.BuildName = fmt.Sprintf("projects/%s/locations/%s/builds/%s", name.Project.ID, name.Location, obj.BuildId)
+	}
+	if obj.BuildServiceAccount == "" {
+		obj.BuildServiceAccount = fmt.Sprintf("projects/%s/serviceAccounts/%d-compute@developer.gserviceaccount.com", name.Project.ID, name.Project.Number)
+	}
+	if trigger := obj.GetHttpsTrigger(); trigger != nil {
+		if trigger.Url == "" {
+			trigger.Url = fmt.Sprintf("https://%s-%s.cloudfunctions.net/%s", name.Location, name.Project.ID, name.functionName)
+		}
+	}
+	if obj.RuntimeUpdatePolicy == nil {
+		obj.RuntimeUpdatePolicy = &pb.CloudFunction_AutomaticUpdatePolicy_{
+			AutomaticUpdatePolicy: &pb.CloudFunction_AutomaticUpdatePolicy{},
+		}
+	}
+	if obj.UpdateTime == nil {
+		obj.UpdateTime = timestamppb.New(time.Now())
+	}
 }
 
 func (s *CloudFunctionsV1) GetFunction(ctx context.Context, req *pb.GetFunctionRequest) (*pb.CloudFunction, error) {
@@ -57,6 +106,7 @@ func (s *CloudFunctionsV1) CreateFunction(ctx context.Context, req *pb.CreateFun
 
 	obj := proto.CloneOf(req.Function)
 	obj.Name = fqn
+	s.populateDefaultsForFunction(name, obj)
 
 	if err := s.storage.Create(ctx, fqn, obj); err != nil {
 		return nil, err
@@ -88,6 +138,9 @@ func (s *CloudFunctionsV1) UpdateFunction(ctx context.Context, req *pb.UpdateFun
 	if err := fields.UpdateByFieldMask(obj, req.GetFunction(), req.UpdateMask.GetPaths()); err != nil {
 		return nil, fmt.Errorf("applying updates: %w", err)
 	}
+	obj.VersionId++
+	obj.UpdateTime = timestamppb.New(time.Now())
+	s.populateDefaultsForFunction(name, obj)
 
 	if err := s.storage.Update(ctx, fqn, obj); err != nil {
 		return nil, err

@@ -1,8 +1,6 @@
-- caisURL: unknown
-  error: 'cannot parse projectRef in FirebaseAndroidApp ${uniqueId}/firebaseandroidapp-${uniqueId}:
-    referenced Project ${uniqueId}/project-${uniqueId} not found'
+- caisURL: //firebase.googleapis.com/projects/${projectId}
   group: firebase.cnrm.cloud.google.com
-  kind: FirebaseAndroidApp
-  name: firebaseandroidapp-${uniqueId}
+  kind: FirebaseProject
+  name: firebaseproject-${uniqueId}
   namespace: ${uniqueId}
   version: v1alpha1

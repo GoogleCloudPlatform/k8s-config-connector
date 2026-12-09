@@ -36,6 +36,11 @@ if [[ -z "${SERVICE}" ]]; then
   exit 1
 fi
 
+if [[ "${SERVICE}" == "cloudiot" ]]; then
+  echo "Google Cloud IoT Core was permanently shut down in August 2023; skipping e2e-service-cloudiot"
+  exit 0
+fi
+
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 cd "${REPO_ROOT}"
 

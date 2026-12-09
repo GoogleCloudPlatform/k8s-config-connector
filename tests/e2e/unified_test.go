@@ -276,6 +276,9 @@ func testFixturesInSeries(ctx context.Context, t *testing.T, scenarioOptions Sce
 				if os.Getenv("SKIP_ALL") != "" {
 					t.Skip("SKIP_ALL is set")
 				}
+				if targetGCP == "real" && fixture.GVK.Group == "cloudiot.cnrm.cloud.google.com" {
+					t.Skip("skipping test because Google Cloud IoT Core was permanently shut down in August 2023")
+				}
 				if os.Getenv("E2E_PARALLEL") == "true" {
 					t.Parallel()
 				}
