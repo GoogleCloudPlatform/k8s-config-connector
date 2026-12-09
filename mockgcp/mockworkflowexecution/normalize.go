@@ -15,16 +15,37 @@
 package mockworkflowexecution
 
 import (
+	"regexp"
+	"strings"
+
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockgcpregistry"
 )
 
 var _ mockgcpregistry.SupportsNormalization = &MockService{}
 
+var workflowExecutionUUIDRegex = regexp.MustCompile(`/executions/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}`)
+
+func normalizeExecutionName(s string) string {
+	return workflowExecutionUUIDRegex.ReplaceAllString(s, "/executions/123456789")
+}
+
 func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.NormalizingVisitor) {
 	// Execution
 	replacements.ReplacePath(".executions[].startTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".executions[].endTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.TransformString(".name", normalizeExecutionName)
+	replacements.TransformString(".executions[].name", normalizeExecutionName)
+	replacements.TransformString(".response.name", normalizeExecutionName)
 }
 
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {
+	event.VisitResponseStringValues(func(path string, value string) {
+		if strings.Contains(value, "/executions/") {
+			match := workflowExecutionUUIDRegex.FindString(value)
+			if match != "" {
+				uuid := strings.TrimPrefix(match, "/executions/")
+				replacements.ReplaceStringValue(uuid, "123456789")
+			}
+		}
+	})
 }
