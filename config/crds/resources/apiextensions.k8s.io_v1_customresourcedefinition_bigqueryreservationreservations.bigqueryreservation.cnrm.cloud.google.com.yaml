@@ -124,6 +124,20 @@ spec:
                 x-kubernetes-validations:
                 - message: Location field is immutable
                   rule: self == oldSelf
+              maxSlots:
+                description: |-
+                  Optional. The overall max slots for the reservation, covering slotCapacity
+                  (baseline), idle slots (if ignoreIdleSlots is false), and scaled slots.
+                  Capping a reservation's idle slot usage is best effort and its usage may
+                  exceed the maxSlots value; however, autoscale.currentSlots will never
+                  exceed maxSlots - slotCapacity.
+
+                  Must be set together with scalingMode, must be strictly greater than
+                  slotCapacity, and is mutually exclusive with autoscale.
+                  Setting maxSlots to 0 (or unsetting both maxSlots and scalingMode) disables
+                  the maxSlots feature.
+                format: int64
+                type: integer
               projectRef:
                 description: The Project that this resource belongs to.
                 oneOf:
@@ -196,6 +210,20 @@ spec:
                   ID. If not provided, a UUID will be generated and assigned as the
                   Reservation ID. For acquisition: This field must be provided to
                   identify the Reservation resource to acquire.'
+                type: string
+              scalingMode:
+                description: |-
+                  Optional. The scaling mode for the reservation, which determines how the
+                  reservation scales up and down. Must be set together with maxSlots.
+
+                  Valid values:
+                  - AUTOSCALE_ONLY: scales up only using autoscaling (requires ignoreIdleSlots: true).
+                  - IDLE_SLOTS_ONLY: scales up only using idle slots (requires ignoreIdleSlots: false).
+                  - ALL_SLOTS: scales up using idle slots first, then autoscaling (requires ignoreIdleSlots: false).
+                enum:
+                - AUTOSCALE_ONLY
+                - IDLE_SLOTS_ONLY
+                - ALL_SLOTS
                 type: string
               schedulingPolicy:
                 description: Optional. The scheduling policy to use for jobs and queries
@@ -413,6 +441,20 @@ spec:
                 x-kubernetes-validations:
                 - message: Location field is immutable
                   rule: self == oldSelf
+              maxSlots:
+                description: |-
+                  Optional. The overall max slots for the reservation, covering slotCapacity
+                  (baseline), idle slots (if ignoreIdleSlots is false), and scaled slots.
+                  Capping a reservation's idle slot usage is best effort and its usage may
+                  exceed the maxSlots value; however, autoscale.currentSlots will never
+                  exceed maxSlots - slotCapacity.
+
+                  Must be set together with scalingMode, must be strictly greater than
+                  slotCapacity, and is mutually exclusive with autoscale.
+                  Setting maxSlots to 0 (or unsetting both maxSlots and scalingMode) disables
+                  the maxSlots feature.
+                format: int64
+                type: integer
               projectRef:
                 description: The Project that this resource belongs to.
                 oneOf:
@@ -485,6 +527,20 @@ spec:
                   ID. If not provided, a UUID will be generated and assigned as the
                   Reservation ID. For acquisition: This field must be provided to
                   identify the Reservation resource to acquire.'
+                type: string
+              scalingMode:
+                description: |-
+                  Optional. The scaling mode for the reservation, which determines how the
+                  reservation scales up and down. Must be set together with maxSlots.
+
+                  Valid values:
+                  - AUTOSCALE_ONLY: scales up only using autoscaling (requires ignoreIdleSlots: true).
+                  - IDLE_SLOTS_ONLY: scales up only using idle slots (requires ignoreIdleSlots: false).
+                  - ALL_SLOTS: scales up using idle slots first, then autoscaling (requires ignoreIdleSlots: false).
+                enum:
+                - AUTOSCALE_ONLY
+                - IDLE_SLOTS_ONLY
+                - ALL_SLOTS
                 type: string
               schedulingPolicy:
                 description: Optional. The scheduling policy to use for jobs and queries
