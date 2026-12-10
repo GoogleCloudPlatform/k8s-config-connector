@@ -117,3 +117,30 @@ entries:
     status: resolved
     resolution: edited
     note: removed Location field in favor of spec.parentRef
+  - kind: LiveStreamPool
+    group: livestream.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: open
+  - kind: LiveStreamPool
+    group: livestream.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: found no docs root for this API; find the REST reference page by hand
+    status: open
+  - kind: LiveStreamPool
+    group: livestream.cnrm.cloud.google.com
+    reason: verify-service-docs-link
+    detail: neither the Discovery directory nor the service config names a docs page; add one
+    status: open
+  - kind: LiveStreamPool
+    group: livestream.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
+    status: open
+  - kind: LiveStreamPool
+    group: livestream.cnrm.cloud.google.com
+    field: .spec.networkConfig.peeredNetwork
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to compute.googleapis.com/Network (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open

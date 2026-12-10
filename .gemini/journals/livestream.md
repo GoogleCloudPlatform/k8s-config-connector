@@ -68,5 +68,14 @@
   5. Resolved `reference-not-representable` on `.spec.outputURI` as `accepted` because GCS paths cannot be decomposed into canonical references currently.
   6. Updated REST documentation links to `https://cloud.google.com/livestream/docs/reference/rest/v1/projects.locations.channels.clips` and service-docs to `https://cloud.google.com/livestream/docs/reference/rest`.
 
+### [2026-12-10] LiveStreamPool types and identity prepopulation
+- **Context**: Greenfield Step 1a prepopulation for `LiveStreamPool` (`livestream.cnrm.cloud.google.com/v1alpha1`).
+- **Findings**:
+  1. `LiveStreamPool` corresponds to proto `Pool` in `google.cloud.video.livestream.v1` with resource pattern `projects/{project}/locations/{location}/pools/{pool}`.
+  2. Configured `apis/livestream/generate.sh` with `LiveStreamPool:Pool` under `generate-types --prepopulate-resource`, `generate-identity`, and `generate-mapper --prepopulate-resource`.
+  3. Added `LiveStreamPool` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  4. Scaffolded direct KRM types, identity, reference, CRD, and `judgement_queue.yaml` entries (with `untriaged-bulk-generation` in `open` state).
+
+
 
 
