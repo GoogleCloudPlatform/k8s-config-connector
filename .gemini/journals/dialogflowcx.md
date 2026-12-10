@@ -61,4 +61,21 @@
 - **Non-Reference Field in KnowledgeConnectorSettings**: `spec.knowledgeConnectorSettings.agent` is a virtual agent persona name used inside LLM prompt templates (e.g. "You are <agent>..."), not a reference to a `DialogflowCXAgent` resource.
 - **Resource Documentation**: Updated `+kcc:source:resource-docs` to `https://cloud.google.com/dialogflow/cx/docs/reference/rest/v3/projects.locations.agents/getGenerativeSettings`.
 
+## DialogflowCXGenerativeSetting Direct Controller & E2E Fixtures
+
+- **Direct Controller Implementation**:
+  - `DialogflowCXGenerativeSetting` is a singleton child resource under `DialogflowCXAgent`. The controller implements `Find`, `Create` (which calls `UpdateGenerativeSettings` on GCP), `Update`, and `Delete` (no-op unblocking finalizer removal as GCP does not support deleting generative settings).
+  - `Find()` populates `req.LanguageCode` from `desired.Spec.LanguageCode` when present.
+  - REST client initialized with `gcp.NewAgentsRESTClient(ctx, opts...)`, formatting endpoints as `{location}-dialogflow.googleapis.com` without `:443` suffix.
+  - **Handling Server-Default Frozen Prompt Templates**: GCP Dialogflow CX automatically injects and retains immutable system-defined prompt templates (e.g. "Default" and "Example" with `frozen: true`) under `fallbackSettings.promptTemplates`. In `Update()`, a custom `normalize` callback passed to `common.CompareGreenfieldSpec` strips frozen prompt templates (`pt.GetFrozen() == true`) from `fallbackSettings.promptTemplates` during spec comparison, preventing infinite update loops during re-reconciliation.
+- **Round-Trip Fuzzer**:
+  - Proto field `.llm_model_settings` is unmapped in KRM and marked with `f.Unimplemented_NotYetTriaged(".llm_model_settings")`.
+  - Nested unmapped fields in `.generative_safety_settings` (`default_banned_phrase_match_strategy`, `rai_settings`, `default_rai_settings`, `prompt_security_settings`) are marked with `f.Unimplemented_NotYetTriaged`, while `.generative_safety_settings.banned_phrases` is registered as a mapped `f.SpecField`.
+- **E2E Test Harness & Non-Deletable Classification**:
+  - Registered `DialogflowCXGenerativeSetting` in `pkg/test/httplogreport/fixture/loader.go` under `IsNonDeletable()` so the test harness HTTP log validator recognizes it as non-deletable and passes the V4 DELETE check.
+- **E2E Golden Files & Real GCP Verification**:
+  - Minimal and maximal test fixtures recorded and verified against real GCP via `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`.
+  - All 7 validation checks passed with zero diffs on re-reconciliation.
+  - Cleared all 12 `[missing_field]` exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+
 
