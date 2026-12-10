@@ -783,6 +783,10 @@ func normalizeRepresentation(obj interface{}) interface{} {
 			}
 		}
 
+		// ComputeFutureReservation: existingMatchingUsageInfo is volatile matching usage from the project
+		delete(v, "existingMatchingUsageInfo")
+		// ComputeFutureReservation: specificReservationRequired is omitted when unspecified in newer compute API
+		delete(v, "specificReservationRequired")
 		// AccessContextManagerServicePerimeter: real GCP returns output-only "etag"
 		// which is not yet present in the vendored accesscontextmanagerpb.ServicePerimeter proto.
 		if name, ok := v["name"].(string); ok && strings.HasPrefix(name, "accessPolicies/") && strings.Contains(name, "/servicePerimeters/") {

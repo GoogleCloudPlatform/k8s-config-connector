@@ -92,7 +92,8 @@ X-Xss-Protection: 0
   },
   "stackdriverLoggingConfig": {
     "samplingRatio": 0.5
-  }
+  },
+  "state": 1
 }
 
 ---
@@ -202,7 +203,8 @@ X-Xss-Protection: 0
   },
   "stackdriverLoggingConfig": {
     "samplingRatio": 0.5
-  }
+  },
+  "state": 1
 }
 
 ---
