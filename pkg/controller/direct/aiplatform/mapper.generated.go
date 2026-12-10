@@ -607,6 +607,52 @@ func AIPlatformHyperparameterTuningJobSpec_ToProto(mapCtx *direct.MapContext, in
 	return out
 }
 
+func AIPlatformMetadataSchemaObservedState_FromProto(mapCtx *direct.MapContext, in *pb.MetadataSchema) *krm.AIPlatformMetadataSchemaObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AIPlatformMetadataSchemaObservedState{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	return out
+}
+
+func AIPlatformMetadataSchemaObservedState_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformMetadataSchemaObservedState) *pb.MetadataSchema {
+	if in == nil {
+		return nil
+	}
+	out := &pb.MetadataSchema{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	return out
+}
+
+func AIPlatformMetadataSchemaSpec_FromProto(mapCtx *direct.MapContext, in *pb.MetadataSchema) *krm.AIPlatformMetadataSchemaSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AIPlatformMetadataSchemaSpec{}
+	// MISSING: Name
+	out.SchemaVersion = direct.LazyPtr(in.GetSchemaVersion())
+	out.Schema = direct.LazyPtr(in.GetSchema())
+	out.SchemaType = direct.Enum_FromProto(mapCtx, in.GetSchemaType())
+	out.Description = direct.LazyPtr(in.GetDescription())
+	return out
+}
+
+func AIPlatformMetadataSchemaSpec_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformMetadataSchemaSpec) *pb.MetadataSchema {
+	if in == nil {
+		return nil
+	}
+	out := &pb.MetadataSchema{}
+	// MISSING: Name
+	out.SchemaVersion = direct.ValueOf(in.SchemaVersion)
+	out.Schema = direct.ValueOf(in.Schema)
+	out.SchemaType = direct.Enum_ToProto[pb.MetadataSchema_MetadataSchemaType](mapCtx, in.SchemaType)
+	out.Description = direct.ValueOf(in.Description)
+	return out
+}
+
 func AIPlatformModelDeploymentMonitoringJobObservedState_FromProto(mapCtx *direct.MapContext, in *pb.ModelDeploymentMonitoringJob) *krm.AIPlatformModelDeploymentMonitoringJobObservedState {
 	if in == nil {
 		return nil
