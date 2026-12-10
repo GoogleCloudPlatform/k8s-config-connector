@@ -54,4 +54,19 @@
   5. Created minimal and maximal test fixtures with `StorageBucket` dependency and sample AndroidRoboTest (`MediumPhone.arm` on Android 30 with public sample APK `gs://cloud-test-lab-sample-apps/android/notepad/app-debug.apk`), recorded authentic HTTP golden logs against real GCP, and verified `TestFocusedMappers`, `TestCRDFieldPresenceInTestsForAlpha`, and `pkg/crd/template`.
 - **Impact**: `TestingTestMatrix` direct controller, round-trip fuzzer, and E2E fixtures are fully implemented and verified against real GCP with clean validation (7/7 checks passed).
 
+### [2026-12-10] TestingTestMatrix Greenfield Step 3 MockGCP and Alignment
+- **Context**: Implementing MockGCP service and aligning logs with authentic real GCP golden logs for `TestingTestMatrix` (`testing.cnrm.cloud.google.com/v1alpha1`) (Issue #17644).
+- **Problem**:
+  1. No mock service existed for `testing.googleapis.com` or `google.devtools.testing.v1.TestExecutionService`.
+  2. `TestingTestMatrix` is gRPC-based and uses server-generated IDs (`matrix-<id>`), initial state `VALIDATING`, and in real GCP transitions to `INVALID` with details (`INVALID_INPUT_APK`) after creation.
+- **Solution**:
+  1. Implemented `mockgcp/mocktesting` with `TestExecutionServiceServer` handling `CreateTestMatrix`, `GetTestMatrix`, and `CancelTestMatrix`.
+  2. Handled defaulting on `Create`: `ClientInfo` defaults to `Unknown Client` when omitted, and `AndroidRoboTest.RoboMode` defaults to `ROBO_VERSION_1`.
+  3. Stored state transitions for subsequent `GetTestMatrix` to match authentic real GCP responses (`INVALID` state with `INVALID_INPUT_APK`).
+  4. Registered `mocktesting` in `mockgcp/register.go` and `config/tests/samples/create/harness.go`.
+  5. Scoped normalizer `Previsit` in `mocktesting/normalize.go` to `testing.googleapis.com` and `google.devtools.testing.v1`.
+  6. Generated `_http_mock.log` for both `testingtestmatrix-minimal` and `testingtestmatrix-maximal` fixtures.
+  7. Verified `TestGoldenLogAlignment` (0 errors) and `./dev/ci/presubmits/tests-e2e-fixtures-suite testing` (2/2 passed). Real GCP golden logs and objects remained 100% untouched.
+- **Impact**: `TestingTestMatrix` is fully supported in MockGCP with clean golden log alignment and verified CI presubmits.
+
 
