@@ -216,6 +216,7 @@ BLOCKED_KINDS=(
     "ModelArmorTemplate"
     "NetAppBackup"
     "NetAppSnapshot"
+    "NetworkConnectivityServiceClass"
     "NetworkSecurityInterceptDeploymentGroup"
     "NetworkSecurityInterceptEndpointGroupAssociation"
     "NetworkSecurityMirroringDeployment"
