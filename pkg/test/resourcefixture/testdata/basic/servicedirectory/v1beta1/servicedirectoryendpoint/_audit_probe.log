@@ -96,6 +96,30 @@ X-Gfe-Server: ESF
       "connectionStatus": {
         "trafficConfiguration": {
           "exportCustomRoutesToPeer": false,
+          "exportSubnetRoutesWithPublicIpToPeer": true,
+          "importCustomRoutesFromPeer": false,
+          "importSubnetRoutesWithPublicIpFromPeer": true,
+          "stackType": "IPV4_ONLY"
+        },
+        "updateStrategy": "INDEPENDENT"
+      },
+      "exchangeSubnetRoutes": true,
+      "exportCustomRoutes": false,
+      "exportSubnetRoutesWithPublicIp": true,
+      "importCustomRoutes": false,
+      "importSubnetRoutesWithPublicIp": true,
+      "name": "redis-peer-809399366765",
+      "network": "https://www.googleapis.com/compute/beta/projects/ba8637ef5294be3c3p-tp/global/networks/${networkID}-redis-e619463a-57d4-4053-a70d-b8c275ad4d49",
+      "stackType": "IPV4_ONLY",
+      "state": "ACTIVE",
+      "stateDetails": "[2026-12-09T17:16:34.985-08:00]: Connected.",
+      "updateStrategy": "INDEPENDENT"
+    },
+    {
+      "autoCreateRoutes": true,
+      "connectionStatus": {
+        "trafficConfiguration": {
+          "exportCustomRoutesToPeer": false,
           "exportSubnetRoutesWithPublicIpToPeer": false,
           "importCustomRoutesFromPeer": false,
           "importSubnetRoutesWithPublicIpFromPeer": false,
@@ -136,7 +160,7 @@ X-Gfe-Server: ESF
       "network": "https://www.googleapis.com/compute/beta/projects/c550fa0e3e3ab6a7e-tp/global/networks/netapp-prod-network",
       "stackType": "IPV4_ONLY",
       "state": "ACTIVE",
-      "stateDetails": "[2026-11-30T03:09:20.945-08:00]: Connected.",
+      "stateDetails": "[2026-12-10T03:16:07.950-08:00]: Connected.",
       "updateStrategy": "INDEPENDENT"
     }
   ],
@@ -235,7 +259,7 @@ X-Audit-Probe: true
 X-Gfe-Server: ESF
 
 {
-  "address": "10.128.0.13",
+  "address": "8.8.8.8",
   "createTime": "2024-04-01T12:34:56.123456Z",
   "metadata": {
     "cnrm-test": "true",

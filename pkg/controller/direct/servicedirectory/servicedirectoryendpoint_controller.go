@@ -17,7 +17,6 @@ package servicedirectory
 import (
 	"context"
 	"fmt"
-	"strings"
 
 	gcp "cloud.google.com/go/servicedirectory/apiv1beta1"
 	pb "cloud.google.com/go/servicedirectory/apiv1beta1/servicedirectorypb"
@@ -261,40 +260,15 @@ func (a *ServiceDirectoryEndpointAdapter) Delete(ctx context.Context, deleteOp *
 	return true, nil
 }
 
-func normalizeEndpointNetwork(network string) string {
-	return strings.Replace(network, "/locations/global/networks/", "/global/networks/", 1)
-}
-
 func compareEndpoint(ctx context.Context, actual, desired *pb.Endpoint) (*structuredreporting.Diff, *fieldmaskpb.FieldMask, error) {
 	maskedActual, err := mappers.OnlySpecFields(actual, ServiceDirectoryEndpointSpec_FromProto, ServiceDirectoryEndpointSpec_ToProto)
 	if err != nil {
 		return nil, nil, err
 	}
 	maskedActual.Metadata = actual.Metadata
-
-	if desired.Network != "" && maskedActual.Network != "" {
-		if normalizeEndpointNetwork(desired.Network) != normalizeEndpointNetwork(maskedActual.Network) {
-			return nil, nil, fmt.Errorf("network is immutable and cannot be updated")
-		}
-	}
-	if normalizeEndpointNetwork(desired.Network) == normalizeEndpointNetwork(maskedActual.Network) {
-		maskedActual.Network = desired.Network
-	}
-
 	diffs, updateMask, err := common.DiffForTopLevelFields(ctx, desired.ProtoReflect(), maskedActual.ProtoReflect())
 	if err != nil {
 		return nil, nil, err
 	}
-
-	if updateMask != nil && len(updateMask.Paths) > 0 {
-		var filteredPaths []string
-		for _, path := range updateMask.Paths {
-			if path != "network" {
-				filteredPaths = append(filteredPaths, path)
-			}
-		}
-		updateMask.Paths = filteredPaths
-	}
-
 	return diffs, updateMask, nil
 }

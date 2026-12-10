@@ -61,6 +61,9 @@ func (s *RegistrationServiceV1) CreateEndpoint(ctx context.Context, req *pb.Crea
 
 	obj := proto.CloneOf(req.Endpoint)
 	obj.Name = fqn
+	if obj.Network != "" && !strings.Contains(obj.Network, "/locations/global/networks/") {
+		obj.Network = strings.Replace(obj.Network, "/global/networks/", "/locations/global/networks/", 1)
+	}
 
 	if err := s.storage.Create(ctx, fqn, obj); err != nil {
 		return nil, err

@@ -27,6 +27,7 @@ var (
 )
 
 var ComputeNetworkIdentityFormat = gcpurls.Template[ComputeNetworkIdentity]("compute.googleapis.com", "projects/{project}/global/networks/{network}")
+var ComputeNetworkIdentityLocationFormat = gcpurls.Template[ComputeNetworkIdentity]("compute.googleapis.com", "projects/{project}/locations/global/networks/{network}")
 
 // ComputeNetworkIdentity is the identity of a GCP ComputeNetwork resource.
 // +k8s:deepcopy-gen=true
@@ -45,16 +46,16 @@ func (i *ComputeNetworkIdentity) String() string {
 // Raw short names (e.g. "my-vpc") are not valid external references until canonicalized via CanonicalizeExternal.
 func (i *ComputeNetworkIdentity) FromExternal(ref string) error {
 	trimmedRef := apirefs.TrimComputeURIPrefix(ref)
-	parsed, match, err := ComputeNetworkIdentityFormat.Parse(trimmedRef)
-	if err != nil {
-		return fmt.Errorf("format of ComputeNetwork external=%q was not known (use %s): %w", ref, ComputeNetworkIdentityFormat.CanonicalForm(), err)
+	if parsed, match, err := ComputeNetworkIdentityFormat.Parse(trimmedRef); err == nil && match {
+		*i = *parsed
+		return nil
 	}
-	if !match {
-		return fmt.Errorf("format of ComputeNetwork external=%q was not known (use %s)", ref, ComputeNetworkIdentityFormat.CanonicalForm())
+	if parsed, match, err := ComputeNetworkIdentityLocationFormat.Parse(trimmedRef); err == nil && match {
+		*i = *parsed
+		return nil
 	}
 
-	*i = *parsed
-	return nil
+	return fmt.Errorf("format of ComputeNetwork external=%q was not known (use %s)", ref, ComputeNetworkIdentityFormat.CanonicalForm())
 }
 
 func (i *ComputeNetworkIdentity) Host() string {

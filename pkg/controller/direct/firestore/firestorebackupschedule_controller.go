@@ -196,11 +196,11 @@ func (a *firestoreBackupScheduleAdapter) Update(ctx context.Context, updateOp *d
 			hasRecurrence = true
 		}
 	}
-	if hasRecurrence {
-		return fmt.Errorf("recurrence is immutable and cannot be updated")
-	}
 	if hasRetention {
 		updatePaths = append(updatePaths, "retention")
+	}
+	if hasRecurrence {
+		updatePaths = append(updatePaths, "recurrence")
 	}
 
 	if len(updatePaths) == 0 {

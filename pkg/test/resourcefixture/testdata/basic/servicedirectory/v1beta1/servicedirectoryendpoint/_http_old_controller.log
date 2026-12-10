@@ -286,6 +286,30 @@ X-Xss-Protection: 0
       "connectionStatus": {
         "trafficConfiguration": {
           "exportCustomRoutesToPeer": false,
+          "exportSubnetRoutesWithPublicIpToPeer": true,
+          "importCustomRoutesFromPeer": false,
+          "importSubnetRoutesWithPublicIpFromPeer": true,
+          "stackType": "IPV4_ONLY"
+        },
+        "updateStrategy": "INDEPENDENT"
+      },
+      "exchangeSubnetRoutes": true,
+      "exportCustomRoutes": false,
+      "exportSubnetRoutesWithPublicIp": true,
+      "importCustomRoutes": false,
+      "importSubnetRoutesWithPublicIp": true,
+      "name": "redis-peer-809399366765",
+      "network": "https://www.googleapis.com/compute/beta/projects/ba8637ef5294be3c3p-tp/global/networks/${networkID}-redis-e619463a-57d4-4053-a70d-b8c275ad4d49",
+      "stackType": "IPV4_ONLY",
+      "state": "ACTIVE",
+      "stateDetails": "[2026-12-09T17:16:34.985-08:00]: Connected.",
+      "updateStrategy": "INDEPENDENT"
+    },
+    {
+      "autoCreateRoutes": true,
+      "connectionStatus": {
+        "trafficConfiguration": {
+          "exportCustomRoutesToPeer": false,
           "exportSubnetRoutesWithPublicIpToPeer": false,
           "importCustomRoutesFromPeer": false,
           "importSubnetRoutesWithPublicIpFromPeer": false,
@@ -326,7 +350,7 @@ X-Xss-Protection: 0
       "network": "https://www.googleapis.com/compute/beta/projects/c550fa0e3e3ab6a7e-tp/global/networks/netapp-prod-network",
       "stackType": "IPV4_ONLY",
       "state": "ACTIVE",
-      "stateDetails": "[2026-11-30T03:09:20.945-08:00]: Connected.",
+      "stateDetails": "[2026-12-10T03:16:07.950-08:00]: Connected.",
       "updateStrategy": "INDEPENDENT"
     }
   ],
@@ -432,55 +456,6 @@ X-Xss-Protection: 0
   "name": "projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}",
   "uid": "111111111111111111111",
   "updateTime": "2024-04-01T12:34:56.123456Z"
-}
-
----
-
-GET https://servicedirectory.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}?alt=json
-Content-Type: application/json
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "labels": {
-    "cnrm-test": "true",
-    "managed-by-cnrm": "true"
-  },
-  "name": "projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}",
-  "uid": "111111111111111111111",
-  "updateTime": "2024-04-01T12:34:56.123456Z"
-}
-
----
-
-GET https://servicedirectory.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}?alt=json
-Content-Type: application/json
-
-403 Forbidden
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "error": {
-    "code": 403,
-    "message": "Service Directory API has not been used in project ${projectId} before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/servicedirectory.googleapis.com/overview?project=${projectId} then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry.",
-    "status": "PERMISSION_DENIED"
-  }
 }
 
 ---
@@ -620,13 +595,13 @@ POST https://servicedirectory.googleapis.com/v1beta1/projects/${projectId}/locat
 Content-Type: application/json
 
 {
-  "address": "10.128.0.13",
+  "address": "8.8.8.8",
   "metadata": {
     "cnrm-test": "true",
     "label-one": "value-one",
     "managed-by-cnrm": "true"
   },
-  "network": "projects/${projectNumber}/global/networks/${networkID}",
+  "network": "projects/${projectNumber}/locations/global/networks/${networkID}",
   "port": 443
 }
 
@@ -641,7 +616,7 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "address": "10.128.0.13",
+  "address": "8.8.8.8",
   "createTime": "2024-04-01T12:34:56.123456Z",
   "metadata": {
     "cnrm-test": "true",
@@ -671,7 +646,7 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "address": "10.128.0.13",
+  "address": "8.8.8.8",
   "createTime": "2024-04-01T12:34:56.123456Z",
   "metadata": {
     "cnrm-test": "true",
@@ -692,7 +667,7 @@ PATCH https://servicedirectory.googleapis.com/v1beta1/projects/${projectId}/loca
 Content-Type: application/json
 
 {
-  "address": "10.128.0.13",
+  "address": "8.8.8.8",
   "metadata": {
     "cnrm-test": "true",
     "label-one": "value-one",
@@ -713,7 +688,7 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "address": "10.128.0.13",
+  "address": "8.8.8.8",
   "createTime": "2024-04-01T12:34:56.123456Z",
   "metadata": {
     "cnrm-test": "true",
@@ -744,7 +719,7 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "address": "10.128.0.13",
+  "address": "8.8.8.8",
   "createTime": "2024-04-01T12:34:56.123456Z",
   "metadata": {
     "cnrm-test": "true",
