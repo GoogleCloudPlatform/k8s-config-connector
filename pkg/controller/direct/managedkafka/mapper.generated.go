@@ -568,6 +568,26 @@ found existing non-generated mapping function "ManagedKafkaConsumerGroupSpec_v1a
 		return out
 	}
 */
+func ManagedKafkaSchemaConfigSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *schemaregistrypb.SchemaConfig) *krmmanagedkafkav1alpha1.ManagedKafkaSchemaConfigSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmmanagedkafkav1alpha1.ManagedKafkaSchemaConfigSpec{}
+	out.Compatibility = direct.Enum_FromProto(mapCtx, in.GetCompatibility())
+	out.Normalize = in.Normalize
+	out.Alias = direct.LazyPtr(in.GetAlias())
+	return out
+}
+func ManagedKafkaSchemaConfigSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmmanagedkafkav1alpha1.ManagedKafkaSchemaConfigSpec) *schemaregistrypb.SchemaConfig {
+	if in == nil {
+		return nil
+	}
+	out := &schemaregistrypb.SchemaConfig{}
+	out.Compatibility = direct.EnumPtr_ToProto[schemaregistrypb.SchemaConfig_CompatibilityType](mapCtx, in.Compatibility)
+	out.Normalize = in.Normalize
+	out.Alias = direct.ValueOf(in.Alias)
+	return out
+}
 func ManagedKafkaSchemaRegistryObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *schemaregistrypb.SchemaRegistry) *krmmanagedkafkav1alpha1.ManagedKafkaSchemaRegistryObservedState {
 	if in == nil {
 		return nil
