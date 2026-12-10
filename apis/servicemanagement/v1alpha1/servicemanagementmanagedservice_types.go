@@ -31,21 +31,13 @@ var ServiceManagementManagedServiceGVK = GroupVersion.WithKind("ServiceManagemen
 // +kcc:spec:proto=google.api.servicemanagement.v1.ManagedService
 // +kcc:required-from-proto
 type ServiceManagementManagedServiceSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
 	// The ServiceManagementManagedService name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
 
-	// The name of the service. See the
-	//  [overview](https://cloud.google.com/service-infrastructure/docs/overview)
-	//  for naming requirements.
-	// +kcc:proto:field=google.api.servicemanagement.v1.ManagedService.service_name
-	ServiceName *string `json:"serviceName,omitempty"`
-
 	// ID of the project that produces and owns this service.
+	// +required
 	// +kcc:proto:field=google.api.servicemanagement.v1.ManagedService.producer_project_id
-	ProducerProjectIDRef *refsv1beta1.ProjectRef `json:"producerProjectIDRef,omitempty"`
+	ProducerProjectRef *refsv1beta1.ProjectRef `json:"producerProjectRef"`
 }
 
 // ServiceManagementManagedServiceStatus defines the config connector machine state of ServiceManagementManagedService

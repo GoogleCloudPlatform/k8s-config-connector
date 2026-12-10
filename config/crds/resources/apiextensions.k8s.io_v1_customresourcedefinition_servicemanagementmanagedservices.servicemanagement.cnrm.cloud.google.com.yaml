@@ -63,40 +63,8 @@ spec:
             description: ServiceManagementManagedServiceSpec defines the desired state
               of ServiceManagementManagedService
             properties:
-              producerProjectIDRef:
+              producerProjectRef:
                 description: ID of the project that produces and owns this service.
-                oneOf:
-                - not:
-                    required:
-                    - external
-                  required:
-                  - name
-                - not:
-                    anyOf:
-                    - required:
-                      - name
-                    - required:
-                      - namespace
-                  required:
-                  - external
-                properties:
-                  external:
-                    description: The `projectID` field of a project, when not managed
-                      by Config Connector.
-                    type: string
-                  kind:
-                    description: The kind of the Project resource; optional but must
-                      be `Project` if provided.
-                    type: string
-                  name:
-                    description: The `name` field of a `Project` resource.
-                    type: string
-                  namespace:
-                    description: The `namespace` field of a `Project` resource.
-                    type: string
-                type: object
-              projectRef:
-                description: The project that this resource belongs to.
                 oneOf:
                 - not:
                     required:
@@ -131,12 +99,8 @@ spec:
                 description: The ServiceManagementManagedService name. If not given,
                   the metadata.name will be used.
                 type: string
-              serviceName:
-                description: The name of the service. See the [overview](https://cloud.google.com/service-infrastructure/docs/overview)
-                  for naming requirements.
-                type: string
             required:
-            - projectRef
+            - producerProjectRef
             type: object
           status:
             description: ServiceManagementManagedServiceStatus defines the config

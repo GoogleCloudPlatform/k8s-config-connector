@@ -27,7 +27,7 @@ entries:
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
     status: resolved
     resolution: edited
-    note: "triaged all queue entries; updated resource documentation links, removed location for global resource, and converted producerProjectID to producerProjectIDRef"
+    note: "triaged all queue entries; updated resource documentation links, removed location and unmapped projectRef for global resource, omitted serviceName in favor of resourceID/metadata.name identity, and converted producerProjectID to required producerProjectRef"
   - kind: ServiceManagementManagedService
     group: servicemanagement.cnrm.cloud.google.com
     reason: empty-observedstate
@@ -64,4 +64,4 @@ entries:
     detail: ProjectRef
     status: resolved
     resolution: edited
-    note: "converted to producerProjectIDRef (*refsv1beta1.ProjectRef)"
+    note: "converted to producerProjectRef (*refsv1beta1.ProjectRef)"
