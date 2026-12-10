@@ -103,3 +103,14 @@
   - `netappreplication-minimal` and `netappreplication-maximal` fixtures recorded against real GCP (`RECORD_AUDIT_PROBE=1`).
   - Both fixtures passed all 7 automated checks (V1 through V7) in `_http_report.md` with complete and clean CREATE -> UPDATE -> DELETE lifecycles.
 
+### [2026-12-10] NetAppBackup Greenfield Types Prepopulation
+- **Context**: Prepopulating direct KRM types, identity, CRD, and judgement queue for Greenfield resource `NetAppBackup` (Step 1a: `prepopulate/SKILL.md`).
+- **Configuration & Flags**:
+  - `NetAppBackup` has pattern `projects/{project}/locations/{location}/backupVaults/{backupVault}/backups/{backup}`. Because the leaf collection is `backups`, `controllerbuilder generate-types` flagged it as a suspected point-in-time backup resource. Added `--allow-non-declarative` to `generate-types` in `apis/netapp/generate.sh`.
+- **Identity & References**:
+  - Replaced earlier handwritten external-only reference placeholders (`netappbackup_identity.go`, `netappbackup_reference.go`, and `netappbackup_identity_test.go` from commit 521b453) with standard deterministic generation via `generate-identity` (`netappbackup_identity.generated.go`, `netappbackup_reference.generated.go`, and `netappbackup_identity_generated_test.go`).
+  - NetAppVolume's `sourceBackupRef` schema automatically gained `name` and `namespace` fields in the generated CRD alongside `external`.
+- **Blocklist & Exceptions**:
+  - Added `NetAppBackup` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  - Re-recorded `alpha-missingfields.txt` and removed resolved `netappbackup` naming violations from `naming_violations.txt`.
+

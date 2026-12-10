@@ -26,6 +26,7 @@
 // resource: NetAppBackupVault:BackupVault
 // resource: NetAppHostGroup:HostGroup
 // resource: NetAppKMSConfig:KmsConfig
+// resource: NetAppBackup:Backup
 
 package v1alpha1
 
@@ -116,6 +117,41 @@ type ActiveDirectory struct {
 
 	// Labels for the active directory.
 	// +kcc:proto:field=google.cloud.netapp.v1.ActiveDirectory.labels
+	Labels map[string]string `json:"labels,omitempty"`
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.cloud.netapp.v1.Backup", skipping
+
+// +kcc:proto=google.cloud.netapp.v1.Backup
+type Backup struct {
+	// Identifier. The resource name of the backup.
+	//  Format:
+	//  `projects/{project_id}/locations/{location}/backupVaults/{backup_vault_id}/backups/{backup_id}`.
+	// +kcc:proto:field=google.cloud.netapp.v1.Backup.name
+	Name *string `json:"name,omitempty"`
+
+	// A description of the backup with 2048 characters or less.
+	//  Requests with longer descriptions will be rejected.
+	// +kcc:proto:field=google.cloud.netapp.v1.Backup.description
+	Description *string `json:"description,omitempty"`
+
+	// Volume full name of this backup belongs to.
+	//  Either source_volume or ontap_source should be provided.
+	//  Format:
+	//  `projects/{projects_id}/locations/{location}/volumes/{volume_id}`
+	// +kcc:proto:field=google.cloud.netapp.v1.Backup.source_volume
+	SourceVolume *string `json:"sourceVolume,omitempty"`
+
+	// If specified, backup will be created from the given snapshot.
+	//  If not specified, there will be a new snapshot taken to initiate the backup
+	//  creation. Format:
+	//  `projects/{project_id}/locations/{location}/volumes/{volume_id}/snapshots/{snapshot_id}`
+	// +kcc:proto:field=google.cloud.netapp.v1.Backup.source_snapshot
+	SourceSnapshot *string `json:"sourceSnapshot,omitempty"`
+
+	// Resource labels to represent user provided metadata.
+	// +kcc:proto:field=google.cloud.netapp.v1.Backup.labels
 	Labels map[string]string `json:"labels,omitempty"`
 }
 */
@@ -1121,6 +1157,58 @@ type ActiveDirectoryObservedState struct {
 	// Output only. The state details of the Active Directory.
 	// +kcc:proto:field=google.cloud.netapp.v1.ActiveDirectory.state_details
 	StateDetails *string `json:"stateDetails,omitempty"`
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.cloud.netapp.v1.Backup", skipping
+
+// +kcc:observedstate:proto=google.cloud.netapp.v1.Backup
+type BackupObservedState struct {
+	// Output only. The backup state.
+	// +kcc:proto:field=google.cloud.netapp.v1.Backup.state
+	State *string `json:"state,omitempty"`
+
+	// Output only. Size of the file system when the backup was created. When
+	//  creating a new volume from the backup, the volume capacity will have to be
+	//  at least as big.
+	// +kcc:proto:field=google.cloud.netapp.v1.Backup.volume_usage_bytes
+	VolumeUsageBytes *int64 `json:"volumeUsageBytes,omitempty"`
+
+	// Output only. Type of backup, manually created or created by a backup
+	//  policy.
+	// +kcc:proto:field=google.cloud.netapp.v1.Backup.backup_type
+	BackupType *string `json:"backupType,omitempty"`
+
+	// Output only. The time when the backup was created.
+	// +kcc:proto:field=google.cloud.netapp.v1.Backup.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// Output only. Total size of all backups in a chain in bytes = baseline
+	//  backup size + sum(incremental backup size)
+	// +kcc:proto:field=google.cloud.netapp.v1.Backup.chain_storage_bytes
+	ChainStorageBytes *int64 `json:"chainStorageBytes,omitempty"`
+
+	// Output only. Reserved for future use
+	// +kcc:proto:field=google.cloud.netapp.v1.Backup.satisfies_pzs
+	SatisfiesPzs *bool `json:"satisfiesPzs,omitempty"`
+
+	// Output only. Reserved for future use
+	// +kcc:proto:field=google.cloud.netapp.v1.Backup.satisfies_pzi
+	SatisfiesPzi *bool `json:"satisfiesPzi,omitempty"`
+
+	// Output only. Region of the volume from which the backup was created.
+	//  Format: `projects/{project_id}/locations/{location}`
+	// +kcc:proto:field=google.cloud.netapp.v1.Backup.volume_region
+	VolumeRegion *string `json:"volumeRegion,omitempty"`
+
+	// Output only. Region in which backup is stored.
+	//  Format: `projects/{project_id}/locations/{location}`
+	// +kcc:proto:field=google.cloud.netapp.v1.Backup.backup_region
+	BackupRegion *string `json:"backupRegion,omitempty"`
+
+	// Output only. The time until which the backup is not deletable.
+	// +kcc:proto:field=google.cloud.netapp.v1.Backup.enforced_retention_end_time
+	EnforcedRetentionEndTime *string `json:"enforcedRetentionEndTime,omitempty"`
 }
 */
 

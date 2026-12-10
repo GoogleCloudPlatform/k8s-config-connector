@@ -8071,6 +8071,12 @@
 [missing_field] crd=netappbackuppolicies.netapp.cnrm.cloud.google.com version=v1alpha1: field ".spec.enabled" is not set in unstructured objects
 [missing_field] crd=netappbackuppolicies.netapp.cnrm.cloud.google.com version=v1alpha1: field ".spec.monthlyBackupLimit" is not set in unstructured objects
 [missing_field] crd=netappbackuppolicies.netapp.cnrm.cloud.google.com version=v1alpha1: field ".spec.weeklyBackupLimit" is not set in unstructured objects
+[missing_field] crd=netappbackups.netapp.cnrm.cloud.google.com version=v1alpha1: field ".spec.description" is not set in unstructured objects
+[missing_field] crd=netappbackups.netapp.cnrm.cloud.google.com version=v1alpha1: field ".spec.labels" is not set in unstructured objects
+[missing_field] crd=netappbackups.netapp.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
+[missing_field] crd=netappbackups.netapp.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
+[missing_field] crd=netappbackups.netapp.cnrm.cloud.google.com version=v1alpha1: field ".spec.sourceSnapshot" is not set in unstructured objects
+[missing_field] crd=netappbackups.netapp.cnrm.cloud.google.com version=v1alpha1: field ".spec.sourceVolume" is not set in unstructured objects
 [missing_field] crd=netappreplications.netapp.cnrm.cloud.google.com version=v1alpha1: field ".spec.clusterLocation" is not set in unstructured objects
 [missing_field] crd=netappreplications.netapp.cnrm.cloud.google.com version=v1alpha1: field ".spec.destinationVolumeParameters.tieringPolicy.coolingThresholdDays" is not set in unstructured objects
 [missing_field] crd=netappreplications.netapp.cnrm.cloud.google.com version=v1alpha1: field ".spec.destinationVolumeParameters.tieringPolicy.hotTierBypassModeEnabled" is not set in unstructured objects
