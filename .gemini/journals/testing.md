@@ -39,4 +39,19 @@
   8. Regenerated code, CRDs, and golden exceptions via `./apis/testing/generate.sh` and `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`.
 - **Impact**: `TestingTestMatrix` direct KRM types, IdentityV2, and CRD are fully finalized and verified, ready for direct controller generation in Step 2.
 
+### [2026-12-10] TestingTestMatrix Greenfield Step 2 Direct Controller, Fuzzer, and E2E Fixtures
+- **Context**: Implementing direct controller, round-trip fuzzer, and recording authentic E2E golden HTTP logs against real GCP for `TestingTestMatrix` (`testing.cnrm.cloud.google.com/v1alpha1`) (Issue #17606).
+- **Problem**:
+  1. `google.devtools.testing.v1` has no GAPIC client in `cloud.google.com/go`, and `google.golang.org/genproto/googleapis/devtools/testing/v1` in `go.mod` lacks modern messages present in `googleapis.pb` (`IosRoboTest`, `MatrixErrorDetail`, `NoActivityIntent`, `SmartSharding`).
+  2. `TestMatrix` has no `Delete` or `Update` RPCs in GCP API (it is immutable and non-deletable once submitted).
+  3. `TestMatrix` uses service-generated IDs (`matrix-<id>`), with `GetTestMatrixRequest` taking `ProjectId` and `TestMatrixId`.
+  4. HTTP lifecycle report validator flagged `MISSING DELETE RPC` during teardown because `TestingTestMatrix` has no `DELETE` method in GCP.
+- **Solution**:
+  1. Compiled `.build/third_party/googleapis/google/devtools/testing/v1/*.proto` to local Go package `pkg/controller/direct/testing/pb` and configured `controllerbuilder`'s `GoPackageForProto` in `mappergenerator.go` to route `google.golang.org/genproto/googleapis/devtools/testing/v1` to the local `pb` package.
+  2. Implemented direct controller connecting via gRPC `pb.NewTestExecutionServiceClient(conn)` with `config.GRPCClientOptions()`.
+  3. Adhered to service-generated ID standards: `Find` returns `false, nil` if `Testmatrixid` is unset; `Create` updates `a.id.Testmatrixid = created.TestMatrixId` and assigns `status.externalRef`; `Update` compares specs with `common.CompareGreenfieldSpec` and rejects mutable updates while refreshing status.
+  4. Added `TestingTestMatrix` to `IsNonDeletable()` in `pkg/test/httplogreport/fixture/loader.go`.
+  5. Created minimal and maximal test fixtures with `StorageBucket` dependency and sample AndroidRoboTest (`MediumPhone.arm` on Android 30 with public sample APK `gs://cloud-test-lab-sample-apps/android/notepad/app-debug.apk`), recorded authentic HTTP golden logs against real GCP, and verified `TestFocusedMappers`, `TestCRDFieldPresenceInTestsForAlpha`, and `pkg/crd/template`.
+- **Impact**: `TestingTestMatrix` direct controller, round-trip fuzzer, and E2E fixtures are fully implemented and verified against real GCP with clean validation (7/7 checks passed).
+
 

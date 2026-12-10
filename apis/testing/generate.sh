@@ -49,6 +49,11 @@ ${CONTROLLERBUILDER} generate-identity \
   --api-version testing.cnrm.cloud.google.com/v1alpha1 \
   --resource TestingTestMatrix:TestMatrix
 
+${CONTROLLERBUILDER} generate-mapper \
+  --service google.devtools.testing.v1 \
+  --api-version testing.cnrm.cloud.google.com/v1alpha1 \
+  --prepopulate-resource
+
 cd ${REPO_ROOT}
 if [[ -z "${SKIP_GENERATE_CRDS:-}" ]]; then
   dev/tasks/generate-crds

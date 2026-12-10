@@ -1,0 +1,12 @@
+- caisURL: //storage.googleapis.com/projects/${projectId}/buckets/testingtestmatrix-max-${uniqueId}
+  group: storage.cnrm.cloud.google.com
+  kind: StorageBucket
+  name: testingtestmatrix-max-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1beta1
+- caisURL: //testing.googleapis.com/projects/${projectId}/testMatrices/matrix-1qhsdldi4wdz7
+  group: testing.cnrm.cloud.google.com
+  kind: TestingTestMatrix
+  name: testingtestmatrix-max-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1
