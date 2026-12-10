@@ -219,7 +219,6 @@ BLOCKED_KINDS=(
     "MarketingPlatformAdminAnalyticsAccountLink"
     "ModelArmorTemplate"
     "NetAppBackup"
-    "NetAppSnapshot"
     "NetworkConnectivityGroup"
     "NetworkConnectivityServiceClass"
     "NetworkSecurityInterceptDeploymentGroup"
