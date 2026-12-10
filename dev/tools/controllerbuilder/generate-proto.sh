@@ -162,6 +162,10 @@ cp ${REPO_ROOT}/mockgcp/apis/google/cloud/tasks/v2/* google/cloud/tasks/v2/
 mkdir -p google/cloud/apphub/v1
 cp ${REPO_ROOT}/mockgcp/apis/google/cloud/apphub/v1/* google/cloud/apphub/v1/
 
+# Overwrite secretmanager v1 protos with the updated version that has Backup
+mkdir -p google/cloud/secretmanager/v1
+cp ${REPO_ROOT}/mockgcp/apis/google/cloud/secretmanager/v1/* google/cloud/secretmanager/v1/
+
 # Patch monitoring dashboard metrics.proto to include OpsAnalyticsQuery
 sed -i '/string prometheus_query = 6;/a \ \ \ \ // A query used to fetch time series with SQL.\n    OpsAnalyticsQuery ops_analytics_query = 8;' google/monitoring/dashboard/v1/metrics.proto
 cat >> google/monitoring/dashboard/v1/metrics.proto <<EOF

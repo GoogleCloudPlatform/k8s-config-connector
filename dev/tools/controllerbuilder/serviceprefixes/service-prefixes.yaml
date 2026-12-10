@@ -750,6 +750,8 @@ services:
   - api: secretmanager
     title: Secret Manager API
     servicePrefix: SecretManager
+    protoPackages:
+      - google.cloud.secretmanager.v1
   - api: securesourcemanager
     title: Secure Source Manager API
     servicePrefix: SecureSourceManager
