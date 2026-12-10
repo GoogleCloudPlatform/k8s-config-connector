@@ -147,6 +147,8 @@ type AndroidMatrix struct {
 	Orientations []string `json:"orientations,omitempty"`
 }
 
+/* found existing non-generated go type "AndroidRoboTest", skipping
+
 // +kcc:proto=google.devtools.testing.v1.AndroidRoboTest
 type AndroidRoboTest struct {
 	// The APK for the application under test.
@@ -200,6 +202,7 @@ type AndroidRoboTest struct {
 	// +kcc:proto:field=google.devtools.testing.v1.AndroidRoboTest.starting_intents
 	StartingIntents []RoboStartingIntent `json:"startingIntents,omitempty"`
 }
+*/
 
 // +kcc:proto=google.devtools.testing.v1.AndroidTestLoop
 type AndroidTestLoop struct {
@@ -730,6 +733,7 @@ type StartActivityIntent struct {
 	Categories []string `json:"categories,omitempty"`
 }
 
+/* unreachable type SystraceSetup
 // +kcc:proto=google.devtools.testing.v1.SystraceSetup
 type SystraceSetup struct {
 	// Systrace duration in seconds.
@@ -737,6 +741,7 @@ type SystraceSetup struct {
 	// +kcc:proto:field=google.devtools.testing.v1.SystraceSetup.duration_seconds
 	DurationSeconds *int32 `json:"durationSeconds,omitempty"`
 }
+*/
 
 // +kcc:proto=google.devtools.testing.v1.TestDetails
 type TestDetails struct {
@@ -869,6 +874,8 @@ type TestMatrix struct {
 }
 */
 
+/* found existing non-generated go type "TestSetup", skipping
+
 // +kcc:proto=google.devtools.testing.v1.TestSetup
 type TestSetup struct {
 	// List of files to push to the device before starting the test.
@@ -924,6 +931,7 @@ type TestSetup struct {
 	// +kcc:proto:field=google.devtools.testing.v1.TestSetup.dont_autogrant_permissions
 	DontAutograntPermissions *bool `json:"dontAutograntPermissions,omitempty"`
 }
+*/
 
 // +kcc:proto=google.devtools.testing.v1.TestSpecification
 type TestSpecification struct {

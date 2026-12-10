@@ -78,6 +78,98 @@ type TestingTestMatrixSpec struct {
 	FailFast *bool `json:"failFast,omitempty"`
 }
 
+// +kcc:proto=google.devtools.testing.v1.AndroidRoboTest
+type AndroidRoboTest struct {
+	// The APK for the application under test.
+	// +kcc:proto:field=google.devtools.testing.v1.AndroidRoboTest.app_apk
+	AppApk *FileReference `json:"appApk,omitempty"`
+
+	// A multi-apk app bundle for the application under test.
+	// +kcc:proto:field=google.devtools.testing.v1.AndroidRoboTest.app_bundle
+	AppBundle *AppBundle `json:"appBundle,omitempty"`
+
+	// The java package for the application under test.
+	//  The default value is determined by examining the application's manifest.
+	// +kcc:proto:field=google.devtools.testing.v1.AndroidRoboTest.app_package_id
+	AppPackageID *string `json:"appPackageID,omitempty"`
+
+	// The initial activity that should be used to start the app.
+	// +kcc:proto:field=google.devtools.testing.v1.AndroidRoboTest.app_initial_activity
+	AppInitialActivity *string `json:"appInitialActivity,omitempty"`
+
+	// A set of directives Robo should apply during the crawl.
+	//  This allows users to customize the crawl. For example, the username and
+	//  password for a test account can be provided.
+	// +kcc:proto:field=google.devtools.testing.v1.AndroidRoboTest.robo_directives
+	RoboDirectives []RoboDirective `json:"roboDirectives,omitempty"`
+
+	// The mode in which Robo should run. Most clients should allow the server to
+	//  populate this field automatically.
+	// +kcc:proto:field=google.devtools.testing.v1.AndroidRoboTest.robo_mode
+	RoboMode *string `json:"roboMode,omitempty"`
+
+	// A JSON file with a sequence of actions Robo should perform as a prologue
+	//  for the crawl.
+	// +kcc:proto:field=google.devtools.testing.v1.AndroidRoboTest.robo_script
+	RoboScript *FileReference `json:"roboScript,omitempty"`
+
+	// The intents used to launch the app for the crawl.
+	//  If none are provided, then the main launcher activity is launched.
+	//  If some are provided, then only those provided are launched (the main
+	//  launcher activity must be provided explicitly).
+	// +kcc:proto:field=google.devtools.testing.v1.AndroidRoboTest.starting_intents
+	StartingIntents []RoboStartingIntent `json:"startingIntents,omitempty"`
+}
+
+// +kcc:proto=google.devtools.testing.v1.TestSetup
+type TestSetup struct {
+	// List of files to push to the device before starting the test.
+	// +kcc:proto:field=google.devtools.testing.v1.TestSetup.files_to_push
+	FilesToPush []DeviceFile `json:"filesToPush,omitempty"`
+
+	// List of directories on the device to upload to GCS at the end of the test;
+	//  they must be absolute paths under /sdcard, /storage or /data/local/tmp.
+	//  Path names are restricted to characters a-z A-Z 0-9 _ - . + and /
+	//
+	//  Note: The paths /sdcard and /data will be made available and treated as
+	//  implicit path substitutions. E.g. if /sdcard on a particular device does
+	//  not map to external storage, the system will replace it with the external
+	//  storage path prefix for that device.
+	// +kcc:proto:field=google.devtools.testing.v1.TestSetup.directories_to_pull
+	DirectoriesToPull []string `json:"directoriesToPull,omitempty"`
+
+	// Optional. Initial setup APKs to install before the app under test is
+	//  installed. Currently capped at 100.
+	// +kcc:proto:field=google.devtools.testing.v1.TestSetup.initial_setup_apks
+	InitialSetupApks []Apk `json:"initialSetupApks,omitempty"`
+
+	// APKs to install in addition to those being directly tested. These will be
+	//  installed after the app under test.
+	//  Currently capped at 100.
+	// +kcc:proto:field=google.devtools.testing.v1.TestSetup.additional_apks
+	AdditionalApks []Apk `json:"additionalApks,omitempty"`
+
+	// The device will be logged in on this account for the duration of the test.
+	// +kcc:proto:field=google.devtools.testing.v1.TestSetup.account
+	Account *Account `json:"account,omitempty"`
+
+	// The network traffic profile used for running the test.
+	//  Available network profiles can be queried by using the
+	//  NETWORK_CONFIGURATION environment type when calling
+	//  TestEnvironmentDiscoveryService.GetTestEnvironmentCatalog.
+	// +kcc:proto:field=google.devtools.testing.v1.TestSetup.network_profile
+	NetworkProfile *string `json:"networkProfile,omitempty"`
+
+	// Environment variables to set for the test (only applicable for
+	//  instrumentation tests).
+	// +kcc:proto:field=google.devtools.testing.v1.TestSetup.environment_variables
+	EnvironmentVariables []EnvironmentVariable `json:"environmentVariables,omitempty"`
+
+	// Whether to prevent all runtime permissions to be granted at app install
+	// +kcc:proto:field=google.devtools.testing.v1.TestSetup.dont_autogrant_permissions
+	DontAutograntPermissions *bool `json:"dontAutograntPermissions,omitempty"`
+}
+
 // +kcc:proto=google.devtools.testing.v1.ResultStorage
 type ResultStorage struct {
 	// Required.

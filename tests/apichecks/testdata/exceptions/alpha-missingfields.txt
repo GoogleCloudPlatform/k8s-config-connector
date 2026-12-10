@@ -9181,8 +9181,6 @@
 [missing_field] crd=testingtestmatrices.testing.cnrm.cloud.google.com version=v1alpha1: field ".spec.testSpecification.androidRoboTest.appBundle.bundleLocation.gcsPath" is not set in unstructured objects
 [missing_field] crd=testingtestmatrices.testing.cnrm.cloud.google.com version=v1alpha1: field ".spec.testSpecification.androidRoboTest.appInitialActivity" is not set in unstructured objects
 [missing_field] crd=testingtestmatrices.testing.cnrm.cloud.google.com version=v1alpha1: field ".spec.testSpecification.androidRoboTest.appPackageID" is not set in unstructured objects
-[missing_field] crd=testingtestmatrices.testing.cnrm.cloud.google.com version=v1alpha1: field ".spec.testSpecification.androidRoboTest.maxDepth" is not set in unstructured objects
-[missing_field] crd=testingtestmatrices.testing.cnrm.cloud.google.com version=v1alpha1: field ".spec.testSpecification.androidRoboTest.maxSteps" is not set in unstructured objects
 [missing_field] crd=testingtestmatrices.testing.cnrm.cloud.google.com version=v1alpha1: field ".spec.testSpecification.androidRoboTest.roboDirectives[].actionType" is not set in unstructured objects
 [missing_field] crd=testingtestmatrices.testing.cnrm.cloud.google.com version=v1alpha1: field ".spec.testSpecification.androidRoboTest.roboDirectives[].inputText" is not set in unstructured objects
 [missing_field] crd=testingtestmatrices.testing.cnrm.cloud.google.com version=v1alpha1: field ".spec.testSpecification.androidRoboTest.roboDirectives[].resourceName" is not set in unstructured objects
@@ -9234,7 +9232,6 @@
 [missing_field] crd=testingtestmatrices.testing.cnrm.cloud.google.com version=v1alpha1: field ".spec.testSpecification.testSetup.initialSetupApks[].location.gcsPath" is not set in unstructured objects
 [missing_field] crd=testingtestmatrices.testing.cnrm.cloud.google.com version=v1alpha1: field ".spec.testSpecification.testSetup.initialSetupApks[].packageName" is not set in unstructured objects
 [missing_field] crd=testingtestmatrices.testing.cnrm.cloud.google.com version=v1alpha1: field ".spec.testSpecification.testSetup.networkProfile" is not set in unstructured objects
-[missing_field] crd=testingtestmatrices.testing.cnrm.cloud.google.com version=v1alpha1: field ".spec.testSpecification.testSetup.systrace.durationSeconds" is not set in unstructured objects
 [missing_field] crd=testingtestmatrices.testing.cnrm.cloud.google.com version=v1alpha1: field ".spec.testSpecification.testTimeout" is not set in unstructured objects
 [missing_field] crd=tpunodes.tpu.cnrm.cloud.google.com version=v1alpha1: field ".spec.description" is not set in unstructured objects
 [missing_field] crd=tpunodes.tpu.cnrm.cloud.google.com version=v1alpha1: field ".spec.network" is not set in unstructured objects

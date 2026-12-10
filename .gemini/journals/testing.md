@@ -33,9 +33,10 @@
   2. Documented `ResourceID` in `TestingTestMatrixSpec` as server-generated, allowing `generate-identity` to generate `TestingTestMatrixIdentity` implementing `identity.ServerGeneratedIdentity`.
   3. Moved output-only fields (`testMatrixID`, `state`, `timestamp`, `invalidMatrixDetails`, `extendedInvalidMatrixDetails`, `outcomeSummary`, `testExecutions`) from `Spec` to `ObservedState`, explicitly defining `TestExecutionObservedState` in `testingtestmatrix_types.go` to retain all output-only execution fields.
   4. Moved `ResultStorage` to `testingtestmatrix_types.go` without output-only fields and added `ResultStorageObservedState` under `TestingTestMatrixObservedState`.
-  5. Added REST resource documentation link `https://firebase.google.com/docs/test-lab/reference/rest/v1/projects.testMatrices`.
-  6. Triaged and resolved all 126 entries for `TestingTestMatrix` in `apis/testing/judgement_queue.yaml`.
-  7. Regenerated code, CRDs, and golden exceptions via `./apis/testing/generate.sh` and `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`.
+  5. Moved `AndroidRoboTest` and `TestSetup` to `testingtestmatrix_types.go`, omitting deprecated proto fields (`AndroidRoboTest.maxDepth`, `maxSteps`, and `TestSetup.systrace`).
+  6. Added REST resource documentation link `https://firebase.google.com/docs/test-lab/reference/rest/v1/projects.testMatrices`.
+  7. Triaged and resolved all 126 entries for `TestingTestMatrix` in `apis/testing/judgement_queue.yaml`.
+  8. Regenerated code, CRDs, and golden exceptions via `./apis/testing/generate.sh` and `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`.
 - **Impact**: `TestingTestMatrix` direct KRM types, IdentityV2, and CRD are fully finalized and verified, ready for direct controller generation in Step 2.
 
 

@@ -583,16 +583,16 @@ entries:
     reason: deprecated-field
     detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
     status: resolved
-    resolution: accepted
-    note: field is marked deprecated in proto but kept in KRM for schema completeness
+    resolution: edited
+    note: omitted deprecated proto field from AndroidRoboTest in KRM
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testSpecification.androidRoboTest.maxSteps
     reason: deprecated-field
     detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
     status: resolved
-    resolution: accepted
-    note: field is marked deprecated in proto but kept in KRM for schema completeness
+    resolution: edited
+    note: omitted deprecated proto field from AndroidRoboTest in KRM
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testSpecification.androidRoboTest.roboDirectives[].resourceName
@@ -774,16 +774,16 @@ entries:
     reason: deprecated-field
     detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
     status: resolved
-    resolution: accepted
-    note: field is marked deprecated in proto but kept in KRM for schema completeness
+    resolution: edited
+    note: omitted deprecated proto field from TestSetup in KRM
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testSpecification.testSetup.systrace.durationSeconds
     reason: deprecated-field
     detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
     status: resolved
-    resolution: accepted
-    note: field is marked deprecated in proto but kept in KRM for schema completeness
+    resolution: edited
+    note: omitted deprecated proto field from TestSetup in KRM
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .status.observedState.invalidMatrixDetails
