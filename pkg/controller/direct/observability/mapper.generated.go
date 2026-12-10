@@ -201,6 +201,7 @@ func ObservabilitySettingObservedState_FromProto(mapCtx *direct.MapContext, in *
 	out := &krm.ObservabilitySettingObservedState{}
 	// MISSING: Name
 	out.ServiceAccountID = direct.LazyPtr(in.GetServiceAccountId())
+	// MISSING: KMSKeyName
 	return out
 }
 func ObservabilitySettingObservedState_ToProto(mapCtx *direct.MapContext, in *krm.ObservabilitySettingObservedState) *pb.Settings {
@@ -210,6 +211,7 @@ func ObservabilitySettingObservedState_ToProto(mapCtx *direct.MapContext, in *kr
 	out := &pb.Settings{}
 	// MISSING: Name
 	out.ServiceAccountId = direct.ValueOf(in.ServiceAccountID)
+	// MISSING: KMSKeyName
 	return out
 }
 func ObservabilitySettingSpec_FromProto(mapCtx *direct.MapContext, in *pb.Settings) *krm.ObservabilitySettingSpec {
@@ -219,7 +221,7 @@ func ObservabilitySettingSpec_FromProto(mapCtx *direct.MapContext, in *pb.Settin
 	out := &krm.ObservabilitySettingSpec{}
 	// MISSING: Name
 	out.DefaultStorageLocation = direct.LazyPtr(in.GetDefaultStorageLocation())
-	out.KMSKeyName = direct.LazyPtr(in.GetKmsKeyName())
+	// MISSING: KMSKeyName
 	return out
 }
 func ObservabilitySettingSpec_ToProto(mapCtx *direct.MapContext, in *krm.ObservabilitySettingSpec) *pb.Settings {
@@ -229,7 +231,7 @@ func ObservabilitySettingSpec_ToProto(mapCtx *direct.MapContext, in *krm.Observa
 	out := &pb.Settings{}
 	// MISSING: Name
 	out.DefaultStorageLocation = direct.ValueOf(in.DefaultStorageLocation)
-	out.KmsKeyName = direct.ValueOf(in.KMSKeyName)
+	// MISSING: KMSKeyName
 	return out
 }
 func ObservabilityTraceScopeObservedState_FromProto(mapCtx *direct.MapContext, in *pb.TraceScope) *krm.ObservabilityTraceScopeObservedState {

@@ -15,12 +15,11 @@
 // API sources for ObservabilitySetting, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/9f84face29bd2b2333f1927a24512b9ff2d195bc/google/cloud/observability/v1/observability.proto
 // +kcc:source:service-docs=https://cloud.google.com/stackdriver/docs/
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/stackdriver/docs/reference/rest/v1/projects.locations.settings
 
 package v1alpha1
 
 import (
+	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -31,15 +30,23 @@ var ObservabilitySettingGVK = GroupVersion.WithKind("ObservabilitySetting")
 // ObservabilitySettingSpec defines the desired state of ObservabilitySetting
 // +kcc:spec:proto=google.cloud.observability.v1.Settings
 // +kcc:required-from-proto
+// +kubebuilder:validation:XValidation:rule="(has(self.projectRef) ? 1 : 0) + (has(self.folderRef) ? 1 : 0) + (has(self.organizationRef) ? 1 : 0) <= 1",message="At most one of projectRef, folderRef, or organizationRef may be specified."
 type ObservabilitySettingSpec struct {
 	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
+	// +optional
+	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef,omitempty"`
+
+	// The folder that this resource belongs to.
+	// +optional
+	FolderRef *refsv1beta1.FolderRef `json:"folderRef,omitempty"`
+
+	// The organization that this resource belongs to.
+	// +optional
+	OrganizationRef *refsv1beta1.OrganizationRef `json:"organizationRef,omitempty"`
 
 	// The location of this resource.
 	Location *string `json:"location"`
 
-	// The ObservabilitySetting name. If not given, the metadata.name will be used.
-	ResourceID *string `json:"resourceID,omitempty"`
 	// Optional. The location which should be used when any regional resources are
 	//  provisioned by Google Cloud.
 	// +kcc:proto:field=google.cloud.observability.v1.Settings.default_storage_location
@@ -55,7 +62,7 @@ type ObservabilitySettingSpec struct {
 	//
 	//    `"projects/my-project/locations/us-central1/keyRings/my-ring/cryptoKeys/my-key"`
 	// +kcc:proto:field=google.cloud.observability.v1.Settings.kms_key_name
-	KMSKeyName *string `json:"kmsKeyName,omitempty"`
+	KMSKeyRef *kmsv1beta1.KMSCryptoKeyRef `json:"kmsKeyRef,omitempty"`
 }
 
 // ObservabilitySettingStatus defines the config connector machine state of ObservabilitySetting
