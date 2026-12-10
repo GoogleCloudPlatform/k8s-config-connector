@@ -30,6 +30,94 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 )
 
+func CmekSettings_FromProto(mapCtx *direct.MapContext, in *pb.CmekSettings) *krm.CmekSettings {
+	if in == nil {
+		return nil
+	}
+	out := &krm.CmekSettings{}
+	out.KMSKey = direct.LazyPtr(in.GetKmsKey())
+	// MISSING: KMSKeyVersion
+	// MISSING: ServiceAccountID
+	return out
+}
+func CmekSettings_ToProto(mapCtx *direct.MapContext, in *krm.CmekSettings) *pb.CmekSettings {
+	if in == nil {
+		return nil
+	}
+	out := &pb.CmekSettings{}
+	out.KmsKey = direct.ValueOf(in.KMSKey)
+	// MISSING: KMSKeyVersion
+	// MISSING: ServiceAccountID
+	return out
+}
+func CmekSettingsObservedState_FromProto(mapCtx *direct.MapContext, in *pb.CmekSettings) *krm.CmekSettingsObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.CmekSettingsObservedState{}
+	// MISSING: KMSKey
+	out.KMSKeyVersion = direct.LazyPtr(in.GetKmsKeyVersion())
+	out.ServiceAccountID = direct.LazyPtr(in.GetServiceAccountId())
+	return out
+}
+func CmekSettingsObservedState_ToProto(mapCtx *direct.MapContext, in *krm.CmekSettingsObservedState) *pb.CmekSettings {
+	if in == nil {
+		return nil
+	}
+	out := &pb.CmekSettings{}
+	// MISSING: KMSKey
+	out.KmsKeyVersion = direct.ValueOf(in.KMSKeyVersion)
+	out.ServiceAccountId = direct.ValueOf(in.ServiceAccountID)
+	return out
+}
+func ObservabilityBucketObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Bucket) *krm.ObservabilityBucketObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ObservabilityBucketObservedState{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	out.DeleteTime = direct.StringTimestamp_FromProto(mapCtx, in.GetDeleteTime())
+	out.PurgeTime = direct.StringTimestamp_FromProto(mapCtx, in.GetPurgeTime())
+	out.CmekSettings = CmekSettingsObservedState_FromProto(mapCtx, in.GetCmekSettings())
+	return out
+}
+func ObservabilityBucketObservedState_ToProto(mapCtx *direct.MapContext, in *krm.ObservabilityBucketObservedState) *pb.Bucket {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Bucket{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	out.DeleteTime = direct.StringTimestamp_ToProto(mapCtx, in.DeleteTime)
+	out.PurgeTime = direct.StringTimestamp_ToProto(mapCtx, in.PurgeTime)
+	out.CmekSettings = CmekSettingsObservedState_ToProto(mapCtx, in.CmekSettings)
+	return out
+}
+func ObservabilityBucketSpec_FromProto(mapCtx *direct.MapContext, in *pb.Bucket) *krm.ObservabilityBucketSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ObservabilityBucketSpec{}
+	// MISSING: Name
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	out.Description = direct.LazyPtr(in.GetDescription())
+	out.CmekSettings = CmekSettings_FromProto(mapCtx, in.GetCmekSettings())
+	return out
+}
+func ObservabilityBucketSpec_ToProto(mapCtx *direct.MapContext, in *krm.ObservabilityBucketSpec) *pb.Bucket {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Bucket{}
+	// MISSING: Name
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	out.Description = direct.ValueOf(in.Description)
+	out.CmekSettings = CmekSettings_ToProto(mapCtx, in.CmekSettings)
+	return out
+}
 func ObservabilityLinkObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Link) *krm.ObservabilityLinkObservedState {
 	if in == nil {
 		return nil
