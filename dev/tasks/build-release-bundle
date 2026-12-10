@@ -231,6 +231,7 @@ BLOCKED_KINDS=(
     "RetailModel"
     "RunInstance"
     "SaasServiceMgmtRelease"
+    "SecretManagerBackup"
     "SecretManagerRegionalSecret"
     "SecureSourceManagerHook"
     "SecurityCenterBigQueryExport"
