@@ -567,3 +567,29 @@ func LoggingCMEKSettingSpec_ToProto(mapCtx *direct.MapContext, in *krmv1alpha1.L
 	}
 	return out
 }
+
+func LoggingSettingSpec_FromProto(mapCtx *direct.MapContext, in *pb.Settings) *krmv1alpha1.LoggingSettingSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmv1alpha1.LoggingSettingSpec{}
+	if in.GetKmsKeyName() != "" {
+		out.KMSKeyRef = &kmsv1beta1.KMSCryptoKeyRef{External: in.GetKmsKeyName()}
+	}
+	out.StorageLocation = direct.LazyPtr(in.GetStorageLocation())
+	out.DisableDefaultSink = direct.LazyPtr(in.GetDisableDefaultSink())
+	return out
+}
+
+func LoggingSettingSpec_ToProto(mapCtx *direct.MapContext, in *krmv1alpha1.LoggingSettingSpec) *pb.Settings {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Settings{}
+	if in.KMSKeyRef != nil {
+		out.KmsKeyName = in.KMSKeyRef.External
+	}
+	out.StorageLocation = direct.ValueOf(in.StorageLocation)
+	out.DisableDefaultSink = direct.ValueOf(in.DisableDefaultSink)
+	return out
+}

@@ -297,6 +297,7 @@ func (d *Data) IsNonDeletable() bool {
 		"FirebaseProject", "FirebaseWebApp", "FirebaseAndroidApp",
 		"LoggingCMEKSetting",
 		"LoggingLogBucket",
+		"LoggingSetting",
 		"MigrationCenterSetting",
 		"PrivateCACertificate",
 		"Project", "Folder", "ResourceManagerPolicy",

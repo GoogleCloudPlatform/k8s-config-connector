@@ -416,6 +416,8 @@ func LoggingSettingObservedState_ToProto(mapCtx *direct.MapContext, in *krmloggi
 	out.KmsServiceAccountId = direct.ValueOf(in.KMSServiceAccountID)
 	return out
 }
+
+/* found existing non-generated mapping function "LoggingSettingSpec_FromProto", skipping
 func LoggingSettingSpec_FromProto(mapCtx *direct.MapContext, in *pb.Settings) *krmloggingv1alpha1.LoggingSettingSpec {
 	if in == nil {
 		return nil
@@ -427,6 +429,9 @@ func LoggingSettingSpec_FromProto(mapCtx *direct.MapContext, in *pb.Settings) *k
 	out.DisableDefaultSink = direct.LazyPtr(in.GetDisableDefaultSink())
 	return out
 }
+*/
+
+/* found existing non-generated mapping function "LoggingSettingSpec_ToProto", skipping
 func LoggingSettingSpec_ToProto(mapCtx *direct.MapContext, in *krmloggingv1alpha1.LoggingSettingSpec) *pb.Settings {
 	if in == nil {
 		return nil
@@ -438,3 +443,4 @@ func LoggingSettingSpec_ToProto(mapCtx *direct.MapContext, in *krmloggingv1alpha
 	out.DisableDefaultSink = direct.ValueOf(in.DisableDefaultSink)
 	return out
 }
+*/
