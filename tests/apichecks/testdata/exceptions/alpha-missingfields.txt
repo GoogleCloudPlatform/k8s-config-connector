@@ -2864,6 +2864,20 @@
 [missing_field] crd=computeregionsslpolicies.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.region" is not set in unstructured objects
 [missing_field] crd=computerolloutplans.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.waves[].selectors[].resourceHierarchySelector.includedFolderRefs[]" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=computerolloutplans.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.waves[].selectors[].resourceHierarchySelector.includedOrganizationRefs[]" is not set; neither 'external' nor 'name' are set
+[missing_field] crd=computeroutepolicies.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.description" is not set in unstructured objects
+[missing_field] crd=computeroutepolicies.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.fingerprint" is not set in unstructured objects
+[missing_field] crd=computeroutepolicies.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
+[missing_field] crd=computeroutepolicies.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
+[missing_field] crd=computeroutepolicies.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.terms[].actions[].description" is not set in unstructured objects
+[missing_field] crd=computeroutepolicies.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.terms[].actions[].expression" is not set in unstructured objects
+[missing_field] crd=computeroutepolicies.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.terms[].actions[].location" is not set in unstructured objects
+[missing_field] crd=computeroutepolicies.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.terms[].actions[].title" is not set in unstructured objects
+[missing_field] crd=computeroutepolicies.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.terms[].match.description" is not set in unstructured objects
+[missing_field] crd=computeroutepolicies.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.terms[].match.expression" is not set in unstructured objects
+[missing_field] crd=computeroutepolicies.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.terms[].match.location" is not set in unstructured objects
+[missing_field] crd=computeroutepolicies.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.terms[].match.title" is not set in unstructured objects
+[missing_field] crd=computeroutepolicies.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.terms[].priority" is not set in unstructured objects
+[missing_field] crd=computeroutepolicies.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.type" is not set in unstructured objects
 [missing_field] crd=configautomigrationconfigs.configdeployment.cnrm.cloud.google.com version=v1alpha1: field ".spec.autoMigrationEnabled" is not set in unstructured objects
 [missing_field] crd=configautomigrationconfigs.configdeployment.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
 [missing_field] crd=configautomigrationconfigs.configdeployment.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
