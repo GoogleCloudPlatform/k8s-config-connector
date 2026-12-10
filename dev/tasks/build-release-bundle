@@ -207,6 +207,7 @@ BLOCKED_KINDS=(
     "LiveStreamAsset"
     "LiveStreamClip"
     "LiveStreamDVRSession"
+    "LiveStreamPool"
     "LoggingSetting"
     "LustreDirectoryPolicy"
     "ManagedKafkaSchemaConfig"
