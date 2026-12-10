@@ -86,6 +86,15 @@
   5. Updated REST documentation links to `https://cloud.google.com/livestream/docs/reference/rest/v1/projects.locations.pools` and service-docs to `https://cloud.google.com/livestream/docs/reference/rest`.
   6. Resolved all `judgement_queue.yaml` entries for `LiveStreamPool`.
 
+### [2026-12-10] LiveStreamPool direct controller, fuzzer, and E2E fixtures
+- **Context**: Greenfield Step 2 implementation for `LiveStreamPool` (`livestream.cnrm.cloud.google.com/v1alpha1`).
+- **Findings**:
+  1. `LiveStreamPool` is a singleton per project/location resource with only `GetPool` and `UpdatePool` RPCs in GCP API (no CreatePool or DeletePool). It is auto-created as `projects/{project}/locations/{location}/pools/default` upon creation of the first input.
+  2. The resource is non-deletable in GCP, so `Delete` logs and removes the finalizer without error, and `LiveStreamPool` was added to `IsNonDeletable()` in `pkg/test/httplogreport/fixture/loader.go`.
+  3. LiveStream API's `UpdatePoolRequest` only permits `networkConfig` in `update_mask`. Sending `update_mask` containing `labels` results in `400: The request was invalid: labels can't be updated (field: update_mask)`. However, omitting `labels` from `update_mask` allows updating `labels` correctly. The controller filters out `labels` from `updateMask.Paths` before sending `UpdatePoolRequest`.
+  4. Tested and verified against real GCP in `us-east1` where `pools/default` operations complete in ~2-3 seconds, recording minimal and maximal golden HTTP logs and audit probes.
+
+
 
 
 

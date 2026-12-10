@@ -294,6 +294,7 @@ func (d *Data) IsNonDeletable() bool {
 		"DiscoveryEngineACLConfig", "DiscoveryEngineUserStore", "DiscoveryEngineLicenseConfig", "DiscoveryEngineWidgetConfig",
 		"FirestoreField",
 		"IAPSettings",
+		"LiveStreamPool",
 		"Service", "ServiceIdentity",
 		"KMSAutokeyConfig", "KMSKeyRing", "KMSCryptoKey", "KMSCryptoKeyVersion", "KMSKeyRingImportJob",
 		"FirebaseProject", "FirebaseWebApp", "FirebaseAndroidApp",
