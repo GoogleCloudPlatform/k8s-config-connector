@@ -231,6 +231,7 @@ BLOCKED_KINDS=(
     "NotebookRuntime"
     "NotebooksRuntime"
     "NotebooksSchedule"
+    "ObservabilityBucket"
     "ObservabilityScope"
     "ObservabilitySetting"
     "OracleDatabaseAutonomousDatabase"

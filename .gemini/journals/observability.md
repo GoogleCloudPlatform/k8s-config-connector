@@ -76,5 +76,14 @@
   4. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`.
   5. Kept all findings in `apis/observability/judgement_queue.yaml` with `status: open` for Step 1b triage.
 
+### [2026-12-10] ObservabilityBucket Prepopulation
+- **Context**: Prepopulating direct KRM types, identity, reference, and judgement queue for `ObservabilityBucket` under `apis/observability/v1alpha1`.
+- **Decisions**:
+  1. Configured `apis/observability/generate.sh` with `generate-types` and `generate-identity` for `ObservabilityBucket:Bucket` using `--prepopulate-resource`.
+  2. Generated `observabilitybucket_types.go`, `observabilitybucket_identity.generated.go`, `observabilitybucket_reference.generated.go`, `observabilitybucket_identity_generated_test.go`, CRD, and updated `mapper.generated.go`.
+  3. Added `ObservabilityBucket` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle` in strict alphabetical order.
+  4. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`.
+  5. Kept all findings in `apis/observability/judgement_queue.yaml` with `status: open` for Step 1b triage.
+
 
 
