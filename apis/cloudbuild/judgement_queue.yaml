@@ -237,32 +237,44 @@ entries:
     group: cloudbuild.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled spec.parentRef (*CloudBuildConnectionRef); moved etag to status.observedState; updated resource docs URL
   - kind: CloudBuildRepository
     group: cloudbuild.cnrm.cloud.google.com
     reason: identity-root-unknown
     detail: pattern "projects/{project}/locations/{location}/connections/{connection}/repositories/{repository}" contains ancestor segment(s) connections/{connection} with no matching reference or field on CloudBuildRepositorySpec
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*CloudBuildConnectionRef); removed ProjectRef and Location
   - kind: CloudBuildRepository
     group: cloudbuild.cnrm.cloud.google.com
     reason: verify-resource-docs-link
     detail: 'none of these loaded as a page ending in /v2/projects.locations.connections.repositories: https://docs.cloud.google.com/cloud-build/docs/reference/rest/v2/projects.locations.connections.repositories'
-    status: open
+    status: resolved
+    resolution: edited
+    note: updated resource docs link to valid Cloud Build v2 API documentation URL
   - kind: CloudBuildRepository
     group: cloudbuild.cnrm.cloud.google.com
     field: .spec.connectionRef
     reason: parent-ref-guessed
     detail: emitted as a reference to CloudBuildConnectionRef, read from the connections segment of projects/{project}/locations/{location}/connections/{connection}/repositories/{repository}; the field name comes from the pattern rather than the proto, so confirm both the name and the target
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*CloudBuildConnectionRef); removed ProjectRef and Location
   - kind: CloudBuildRepository
     group: cloudbuild.cnrm.cloud.google.com
     field: .spec.etag
     reason: etag-in-spec
     detail: etag was generated in the Spec because the proto does not mark it OUTPUT_ONLY; confirm whether it belongs in status.observedState
-    status: open
+    status: resolved
+    resolution: edited
+    note: moved etag to status.observedState
   - kind: CloudBuildRepository
     group: cloudbuild.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: the parent is projects/{project}/locations/{location}/connections/{connection}, which already names the location; a reference to it could replace location and the root reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*CloudBuildConnectionRef); removed ProjectRef and Location

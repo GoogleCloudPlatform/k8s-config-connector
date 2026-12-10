@@ -1019,6 +1019,7 @@ func CloudBuildRepositoryObservedState_v1alpha1_FromProto(mapCtx *direct.MapCont
 	// MISSING: Name
 	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
 	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	out.Etag = direct.LazyPtr(in.GetEtag())
 	out.WebhookID = direct.LazyPtr(in.GetWebhookId())
 	return out
 }
@@ -1031,6 +1032,7 @@ func CloudBuildRepositoryObservedState_v1alpha1_ToProto(mapCtx *direct.MapContex
 	// MISSING: Name
 	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
 	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	out.Etag = direct.ValueOf(in.Etag)
 	out.WebhookId = direct.ValueOf(in.WebhookID)
 	return out
 }
@@ -1043,7 +1045,6 @@ func CloudBuildRepositorySpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *
 	// MISSING: Name
 	out.RemoteURI = direct.LazyPtr(in.GetRemoteUri())
 	out.Annotations = in.Annotations
-	out.Etag = direct.LazyPtr(in.GetEtag())
 	return out
 }
 
@@ -1055,7 +1056,6 @@ func CloudBuildRepositorySpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *kr
 	// MISSING: Name
 	out.RemoteUri = direct.ValueOf(in.RemoteURI)
 	out.Annotations = in.Annotations
-	out.Etag = direct.ValueOf(in.Etag)
 	return out
 }
 

@@ -44,4 +44,14 @@
   4. Added `CloudBuildRepository` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
   5. Kept all generated files pure mechanical output with open triage entries in `apis/cloudbuild/judgement_queue.yaml` for Step 1b.
 
+### [2026-12-10] Triage Judgement Queue and Finalize Direct Types for CloudBuildRepository
+- **Context**: Greenfield Step 1b judgement queue triage and type finalization for `CloudBuildRepository:Repository` (`cloudbuild.cnrm.cloud.google.com/v1alpha1`).
+- **Learnings & Decisions**:
+  1. **Child Resource Hierarchy Modeling**: `CloudBuildRepository` is parented under `CloudBuildConnection` (`projects/{project}/locations/{location}/connections/{connection}/repositories/{repository}`). Following Case B in `PARENT_AND_IDENTITY.md`, modelled its parent as single required, immutable `spec.parentRef` (`*CloudBuildConnectionRef`), eliminating `projectRef`, `location`, and guessed `connectionRef`. Running `controllerbuilder generate-identity` generated the canonical identity resolution from `spec.parentRef` and `spec.resourceID`.
+  2. **Etag In Spec**: Removed `etag` from `CloudBuildRepositorySpec` and added it to `CloudBuildRepositoryObservedState`, updating `mapper.generated.go` and removing the exception from `spec_dislike_etag.txt`.
+  3. **Documentation URL**: Updated the resource doc link to valid REST reference `https://cloud.google.com/build/docs/api/reference/rest/v2/projects.locations.connections.repositories` and removed the `+kcc:guess=source-link` marker.
+  4. **Judgement Queue Triage**: Resolved all 6 open entries for `CloudBuildRepository` in `apis/cloudbuild/judgement_queue.yaml`.
+  5. **Golden Exceptions**: Re-recorded `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` and `spec_dislike_etag.txt` keeping only changes for `CloudBuildRepository`.
+
+
 

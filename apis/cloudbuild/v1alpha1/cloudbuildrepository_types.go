@@ -15,13 +15,11 @@
 // API sources for CloudBuildRepository, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/1765b559c42386788ff0c6412491277b4791107a/google/devtools/cloudbuild/v2/repositories.proto
 // +kcc:source:service-docs=https://cloud.google.com/cloud-build/docs/
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/cloud-build/docs/reference/rest/v2/projects.locations.connections.repositories
+// +kcc:source:resource-docs=https://cloud.google.com/build/docs/api/reference/rest/v2/projects.locations.connections.repositories
 
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -32,18 +30,14 @@ var CloudBuildRepositoryGVK = GroupVersion.WithKind("CloudBuildRepository")
 // +kcc:spec:proto=google.devtools.cloudbuild.v2.Repository
 // +kcc:required-from-proto
 type CloudBuildRepositorySpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
-
-	// A reference to the projects/{project}/locations/{location}/connections/{connection} this resource belongs to.
-	// +kcc:guess
-	// ConnectionRef *CloudBuildConnectionRef `json:"connectionRef,omitempty"`
+	// The CloudBuildConnection this CloudBuildRepository is created under.
+	// +required
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="parentRef is immutable"
+	ParentRef *CloudBuildConnectionRef `json:"parentRef"`
 
 	// The CloudBuildRepository name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
+
 	// Required. Git Clone HTTPS URI.
 	// +kcc:proto:field=google.devtools.cloudbuild.v2.Repository.remote_uri
 	// +required
@@ -52,12 +46,6 @@ type CloudBuildRepositorySpec struct {
 	// Allows clients to store small amounts of arbitrary data.
 	// +kcc:proto:field=google.devtools.cloudbuild.v2.Repository.annotations
 	Annotations map[string]string `json:"annotations,omitempty"`
-
-	// This checksum is computed by the server based on the value of other
-	//  fields, and may be sent on update and delete requests to ensure the
-	//  client has an up-to-date value before proceeding.
-	// +kcc:proto:field=google.devtools.cloudbuild.v2.Repository.etag
-	Etag *string `json:"etag,omitempty"`
 }
 
 // CloudBuildRepositoryStatus defines the config connector machine state of CloudBuildRepository
@@ -90,6 +78,12 @@ type CloudBuildRepositoryObservedState struct {
 	// Output only. External ID of the webhook created for the repository.
 	// +kcc:proto:field=google.devtools.cloudbuild.v2.Repository.webhook_id
 	WebhookID *string `json:"webhookID,omitempty"`
+
+	// This checksum is computed by the server based on the value of other
+	//  fields, and may be sent on update and delete requests to ensure the
+	//  client has an up-to-date value before proceeding.
+	// +kcc:proto:field=google.devtools.cloudbuild.v2.Repository.etag
+	Etag *string `json:"etag,omitempty"`
 }
 
 // +genclient
