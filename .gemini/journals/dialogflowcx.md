@@ -53,3 +53,12 @@
 - **Release Bundle**: Registered `DialogflowCXGenerativeSetting` in `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
 - **Golden Exceptions**: Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`. `kind_name_violations.txt` is untouched as `DialogflowCXGenerativeSetting` conforms to singularization rules.
 
+## DialogflowCXGenerativeSetting Types & Judgement Notes
+
+- **Child & Singleton Resource**: `DialogflowCXGenerativeSetting` is a singleton child resource under `DialogflowCXAgent` (`projects/{project}/locations/{location}/agents/{agent}/generativeSettings`). The resource pattern ends in the literal segment `/generativeSettings` without an ID variable.
+- **Parent Reference & Omission of ResourceID**: Per Case B and singleton guidelines, modeled with a single required, immutable `spec.parentRef` pointing to `*DialogflowCXAgentRef`. `ProjectRef`, `Location`, and `ResourceID` were removed from `DialogflowCXGenerativeSettingSpec`.
+- **ObservedState**: The `GenerativeSettings` proto defines no `OUTPUT_ONLY` fields; `ObservedState` is commented out in status.
+- **Non-Reference Field in KnowledgeConnectorSettings**: `spec.knowledgeConnectorSettings.agent` is a virtual agent persona name used inside LLM prompt templates (e.g. "You are <agent>..."), not a reference to a `DialogflowCXAgent` resource.
+- **Resource Documentation**: Updated `+kcc:source:resource-docs` to `https://cloud.google.com/dialogflow/cx/docs/reference/rest/v3/projects.locations.agents/getGenerativeSettings`.
+
+

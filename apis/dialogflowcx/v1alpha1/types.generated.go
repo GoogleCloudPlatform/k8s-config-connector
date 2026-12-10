@@ -740,7 +740,6 @@ type GenerativeSettings_KnowledgeConnectorSettings struct {
 	Business *string `json:"business,omitempty"`
 
 	// Name of the virtual agent. Used for LLM prompt. Can be left empty.
-	// +kcc:guess=possible-reference target=DialogflowCXAgent
 	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.GenerativeSettings.KnowledgeConnectorSettings.agent
 	Agent *string `json:"agent,omitempty"`
 

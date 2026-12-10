@@ -4066,8 +4066,7 @@
 [missing_field] crd=dialogflowcxgenerativesettings.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.knowledgeConnectorSettings.businessDescription" is not set in unstructured objects
 [missing_field] crd=dialogflowcxgenerativesettings.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.knowledgeConnectorSettings.disableDataStoreFallback" is not set in unstructured objects
 [missing_field] crd=dialogflowcxgenerativesettings.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.languageCode" is not set in unstructured objects
-[missing_field] crd=dialogflowcxgenerativesettings.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
-[missing_field] crd=dialogflowcxgenerativesettings.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
+[missing_field] crd=dialogflowcxgenerativesettings.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.parentRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=dialogflowcxintents.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.description" is not set in unstructured objects
 [missing_field] crd=dialogflowcxintents.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.displayName" is not set in unstructured objects
 [missing_field] crd=dialogflowcxintents.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.isFallback" is not set in unstructured objects
