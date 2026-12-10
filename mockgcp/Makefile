@@ -137,6 +137,7 @@ generate-grpc-for-google-protos:
 		./third_party/googleapis/google/cloud/dialogflow/v2beta1/*.proto \
 		./third_party/googleapis/google/cloud/securitycenter/v1/*.proto \
 		./third_party/googleapis/google/iam/v2/*.proto \
+		./third_party/googleapis/google/iam/v3/*.proto \
 		./third_party/googleapis/google/cloud/apihub/v1/*.proto \
 		./apis/google/cloud/dataform/v1/*.proto \
 		./third_party/googleapis/google/cloud/licensemanager/v1/*.proto \

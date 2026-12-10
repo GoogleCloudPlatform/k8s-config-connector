@@ -680,6 +680,7 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		delete(v, "revisionCreateTime")
 		delete(v, "lastRunTime")
 		delete(v, "uid")
+		delete(v, "policyUid")
 		delete(v, "reconciling")
 		delete(v, "networkCookie")
 		delete(v, "naturalLanguageQueryUnderstandingConfig")
