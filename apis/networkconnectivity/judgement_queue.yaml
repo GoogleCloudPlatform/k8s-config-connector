@@ -62,17 +62,23 @@ entries:
     group: networkconnectivity.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: finalized types, parentRef to NetworkConnectivityHub, preserved labels, removed projectRef from spec
   - kind: NetworkConnectivityGroup
     group: networkconnectivity.cnrm.cloud.google.com
     reason: identity-root-unknown
     detail: pattern "projects/{project}/locations/global/hubs/{hub}/groups/{group}" contains ancestor segment(s) hubs/{hub} with no matching reference or field on NetworkConnectivityGroupSpec
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*NetworkConnectivityHubRef) per Case B; removed projectRef
   - kind: NetworkConnectivityGroup
     group: networkconnectivity.cnrm.cloud.google.com
     reason: parent-ref-not-modelled
     detail: the parent is projects/{project}/locations/global/hubs/{hub}, and no HubRef type exists to point at; add the parent resource first, then model this as a reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*NetworkConnectivityHubRef) per Case B
   - kind: NetworkConnectivityPolicyBasedRoute
     group: networkconnectivity.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
