@@ -60,7 +60,7 @@ func (s *CloudFunctionsV1) populateDefaultsForFunction(name *functionName, obj *
 		obj.BuildId = "00000000-0000-0000-0000-000000000001"
 	}
 	if obj.BuildName == "" {
-		obj.BuildName = fmt.Sprintf("projects/%s/locations/%s/builds/%s", name.Project.ID, name.Location, obj.BuildId)
+		obj.BuildName = fmt.Sprintf("projects/%d/locations/%s/builds/%s", name.Project.Number, name.Location, obj.BuildId)
 	}
 	if obj.BuildServiceAccount == "" {
 		obj.BuildServiceAccount = fmt.Sprintf("projects/%s/serviceAccounts/%d-compute@developer.gserviceaccount.com", name.Project.ID, name.Project.Number)

@@ -874,17 +874,23 @@ func normalizeRepresentation(obj interface{}) interface{} {
 
 		// CloudFunctions Function normalization between real GCP and mockgcp
 		if _, isFunction := v["httpsTrigger"]; isFunction || v["eventTrigger"] != nil {
-			delete(v, "buildEnvironmentVariables")
-			delete(v, "buildWorkerPool")
-			delete(v, "dockerRepository")
-			delete(v, "kmsKeyName")
-			delete(v, "network")
-			delete(v, "secretEnvironmentVariables")
-			delete(v, "secretVolumes")
-			delete(v, "sourceToken")
 			delete(v, "automaticUpdatePolicy")
-			delete(v, "vpcConnectorEgressSettings")
 			delete(v, "versionId")
+			for _, k := range []string{"buildWorkerPool", "dockerRepository", "kmsKeyName", "network", "sourceToken"} {
+				if val, ok := v[k].(string); ok && val == "" {
+					delete(v, k)
+				}
+			}
+			if vpc, ok := v["vpcConnectorEgressSettings"].(string); ok && (vpc == "" || vpc == "VPC_CONNECTOR_EGRESS_SETTINGS_UNSPECIFIED") {
+				delete(v, "vpcConnectorEgressSettings")
+			}
+			for _, k := range []string{"buildEnvironmentVariables", "secretEnvironmentVariables", "secretVolumes"} {
+				if m, ok := v[k].(map[string]interface{}); ok && len(m) == 0 {
+					delete(v, k)
+				} else if s, ok := v[k].([]interface{}); ok && len(s) == 0 {
+					delete(v, k)
+				}
+			}
 			if min, ok := v["minInstances"].(float64); ok && min == 0 {
 				delete(v, "minInstances")
 			}

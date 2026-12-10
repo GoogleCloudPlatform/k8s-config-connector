@@ -61,13 +61,13 @@ case "${SERVICE}" in
   "clouddms") extra_services="datamigration.googleapis.com" ;;
   "cloudfunctions2") extra_services="cloudfunctions.googleapis.com" ;;
   "cloudids") extra_services="ids.googleapis.com" ;;
-  "cloudiot") extra_services="" ;;
   "cloudquota") extra_services="cloudquotas.googleapis.com" ;;
   "colab") extra_services="aiplatform.googleapis.com" ;;
   "configdelivery") extra_services="configdelivery.googleapis.com anthos.googleapis.com" ;;
   "containerattached") extra_services="gkemulticloud.googleapis.com" ;;
   "dialogflowcx") extra_services="dialogflow.googleapis.com" ;;
   "filestore") extra_services="file.googleapis.com" ;;
+  "firebasehosting") extra_services="firebasehosting.googleapis.com firebase.googleapis.com" ;;
   "iam") extra_services="iam.googleapis.com dataproc.googleapis.com gkehub.googleapis.com privateca.googleapis.com geminidataanalytics.googleapis.com" ;;
   "identityplatform") extra_services="identitytoolkit.googleapis.com" ;;
   "kms") extra_services="cloudkms.googleapis.com" ;;
