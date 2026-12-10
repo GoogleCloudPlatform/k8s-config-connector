@@ -33,7 +33,6 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockapikeys"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockapphub"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockbatch"
-	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockbigquery"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockbigqueryanalyticshub"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockbigqueryconnection"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockbigquerydatatransfer"
@@ -119,7 +118,6 @@ func NewMockRoundTripper(ctx context.Context, k8sClient client.Client, storage s
 
 	services = append(services, mockapikeys.New(env, storage))
 	services = append(services, mockmetastore.New(env, storage))
-	services = append(services, mockbigquery.New(env, storage))
 	services = append(services, mockcloudidentity.New(env, storage))
 	services = append(services, mockgkemulticloud.New(env, storage))
 	services = append(services, mockmodelarmor.New(env, storage))

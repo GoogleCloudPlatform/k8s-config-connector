@@ -29,6 +29,9 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	replacements.ReplacePath(".policyMember.iamPolicyUidPrincipal", "principal://bigquery.googleapis.com/projects/${projectNumber}/locations/us-central1/tables/${uniqueId}")
 	replacements.ReplacePath(".statistics.creationTime", "123456789")
 	replacements.ReplacePath(".statistics.startTime", "123456789")
+	replacements.ReplacePath(".statistics.endTime", "123456789")
+	replacements.ReplacePath(".user_email", "user@google.com")
+	replacements.ReplacePath(".principal_subject", "user:user@google.com")
 }
 
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {
