@@ -1,0 +1,6 @@
+- caisURL: //servicemanagement.googleapis.com/services/test-${uniqueId}.endpoints.${projectId}.cloud.goog
+  group: servicemanagement.cnrm.cloud.google.com
+  kind: ServiceManagementManagedService
+  name: test-${uniqueId}.endpoints.${projectId}.cloud.goog
+  namespace: ${uniqueId}
+  version: v1alpha1
