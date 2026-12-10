@@ -70,6 +70,50 @@ spec:
                   type: string
                 description: Resource labels to represent user provided metadata.
                 type: object
+              ontapSource:
+                description: Optional. Represents source details for ONTAP backups.
+                  Either source_volume or ontap_source should be provided.
+                properties:
+                  snapshotUuid:
+                    description: Optional. The UUID of the ONTAP source snapshot.
+                    type: string
+                  storagePoolRef:
+                    description: 'Required. Name of the storage pool. This must be
+                      specified for creating backups for ONTAP mode volumes. Format:
+                      `projects/{project_id}/locations/{location}/storagePools/{storage_pool_id}`'
+                    oneOf:
+                    - not:
+                        required:
+                        - external
+                      required:
+                      - name
+                    - not:
+                        anyOf:
+                        - required:
+                          - name
+                        - required:
+                          - namespace
+                      required:
+                      - external
+                    properties:
+                      external:
+                        description: A reference to an externally managed NetAppStoragePool
+                          resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/storagePools/{{storagePoolID}}".
+                        type: string
+                      name:
+                        description: The name of a NetAppStoragePool resource.
+                        type: string
+                      namespace:
+                        description: The namespace of a NetAppStoragePool resource.
+                        type: string
+                    type: object
+                  volumeUuid:
+                    description: Required. The UUID of the ONTAP source volume.
+                    type: string
+                required:
+                - storagePoolRef
+                - volumeUuid
+                type: object
               parentRef:
                 description: The NetAppBackupVault this NetAppBackup is created under.
                 oneOf:
@@ -137,7 +181,7 @@ spec:
                 type: object
               sourceVolumeRef:
                 description: 'Volume full name of this backup belongs to. Either source_volume
-                  or ontap_source should be provided. Format: `projects/{projects_id}/locations/{location}/volumes/{volume_id}`'
+                  or ontap_source should be provided. Format: `projects/{project_id}/locations/{location}/volumes/{volume_id}`'
                 oneOf:
                 - not:
                     required:

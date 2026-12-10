@@ -32,6 +32,9 @@ func NetAppBackupSpec_FromProto(mapCtx *direct.MapContext, in *pb.Backup) *krm.N
 	if in.GetSourceSnapshot() != "" {
 		out.SourceSnapshotRef = &krm.NetAppSnapshotRef{External: in.GetSourceSnapshot()}
 	}
+	if in.GetOntapSource() != nil {
+		out.OntapSource = OntapSource_FromProto(mapCtx, in.GetOntapSource())
+	}
 	out.Labels = in.Labels
 	return out
 }
@@ -48,6 +51,35 @@ func NetAppBackupSpec_ToProto(mapCtx *direct.MapContext, in *krm.NetAppBackupSpe
 	if in.SourceSnapshotRef != nil {
 		out.SourceSnapshot = direct.LazyPtr(in.SourceSnapshotRef.External)
 	}
+	if in.OntapSource != nil {
+		out.OntapSource = OntapSource_ToProto(mapCtx, in.OntapSource)
+	}
 	out.Labels = in.Labels
+	return out
+}
+
+func OntapSource_FromProto(mapCtx *direct.MapContext, in *pb.OntapSource) *krm.OntapSource {
+	if in == nil {
+		return nil
+	}
+	out := &krm.OntapSource{}
+	if in.GetStoragePool() != "" {
+		out.StoragePoolRef = &krm.NetAppStoragePoolRef{External: in.GetStoragePool()}
+	}
+	out.VolumeUuid = direct.LazyPtr(in.GetVolumeUuid())
+	out.SnapshotUuid = direct.LazyPtr(in.GetSnapshotUuid())
+	return out
+}
+
+func OntapSource_ToProto(mapCtx *direct.MapContext, in *krm.OntapSource) *pb.OntapSource {
+	if in == nil {
+		return nil
+	}
+	out := &pb.OntapSource{}
+	if in.StoragePoolRef != nil {
+		out.StoragePool = direct.LazyPtr(in.StoragePoolRef.External)
+	}
+	out.VolumeUuid = direct.ValueOf(in.VolumeUuid)
+	out.SnapshotUuid = direct.ValueOf(in.SnapshotUuid)
 	return out
 }

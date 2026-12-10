@@ -146,10 +146,14 @@
 - **References & Fields**:
   - Converted `sourceVolume` to `sourceVolumeRef` (`*NetAppVolumeRef`).
   - Converted `sourceSnapshot` to `sourceSnapshotRef` (`*NetAppSnapshotRef`).
+  - Added `spec.ontapSource` (`*OntapSource`) supporting `storagePoolRef` (`*NetAppStoragePoolRef`), `volumeUuid`, and `snapshotUuid` as an alternative to `sourceVolumeRef`.
+  - Fixed typo `projects_id` to `project_id` in documentation.
   - Preserved `spec.labels` on `NetAppBackupSpec` per Greenfield direct conventions.
 - **Mapper Implementation**:
   - Implemented custom `NetAppBackupSpec_FromProto` and `NetAppBackupSpec_ToProto` in `pkg/controller/direct/netapp/netappbackup_mapper.go` to handle `SourceSnapshotRef` pointer semantics (`*string`) cleanly via `direct.LazyPtr` without modifying shared generator tooling.
+  - Implemented `OntapSource_FromProto` and `OntapSource_ToProto` in `netappbackup_mapper.go` mapping `StoragePoolRef` via `direct.LazyPtr`, `VolumeUuid`, and `SnapshotUuid`.
 - **Verification**:
   - Re-recorded `alpha-missingfields.txt` for `NetAppBackup`.
+  - Added unit test coverage for `OntapSource` and `SourceSnapshotRef` in `pkg/controller/direct/netapp/netappbackup_mapper_test.go`.
   - Verified all apichecks, gcpurls, resourcefixture, and netapp unit tests pass cleanly.
 

@@ -75,6 +75,40 @@ func TestNetAppBackupSpec_ToProto(t *testing.T) {
 				SourceSnapshot: direct.LazyPtr("projects/p/locations/l/volumes/v/snapshots/s"),
 			},
 		},
+		{
+			name: "populated ontap source sets proto OntapSource",
+			in: &krm.NetAppBackupSpec{
+				Description: direct.LazyPtr("test description"),
+				OntapSource: &krm.OntapSource{
+					StoragePoolRef: &krm.NetAppStoragePoolRef{External: "projects/p/locations/l/storagePools/sp1"},
+					VolumeUuid:     direct.LazyPtr("vol-uuid-1"),
+					SnapshotUuid:   direct.LazyPtr("snap-uuid-1"),
+				},
+			},
+			expected: &pb.Backup{
+				Description: "test description",
+				OntapSource: &pb.OntapSource{
+					StoragePool:  direct.LazyPtr("projects/p/locations/l/storagePools/sp1"),
+					VolumeUuid:   "vol-uuid-1",
+					SnapshotUuid: "snap-uuid-1",
+				},
+			},
+		},
+		{
+			name: "ontap source with empty storage pool ref leaves proto StoragePool nil",
+			in: &krm.NetAppBackupSpec{
+				OntapSource: &krm.OntapSource{
+					StoragePoolRef: &krm.NetAppStoragePoolRef{External: ""},
+					VolumeUuid:     direct.LazyPtr("vol-uuid-1"),
+				},
+			},
+			expected: &pb.Backup{
+				OntapSource: &pb.OntapSource{
+					StoragePool: nil,
+					VolumeUuid:  "vol-uuid-1",
+				},
+			},
+		},
 	}
 
 	for _, tc := range tests {
@@ -126,6 +160,25 @@ func TestNetAppBackupSpec_FromProto(t *testing.T) {
 				SourceVolumeRef:   &krm.NetAppVolumeRef{External: "projects/p/locations/l/volumes/v"},
 				SourceSnapshotRef: &krm.NetAppSnapshotRef{External: "projects/p/locations/l/volumes/v/snapshots/s"},
 				Labels:            map[string]string{"env": "test"},
+			},
+		},
+		{
+			name: "populated ontap source",
+			in: &pb.Backup{
+				Description: "test description",
+				OntapSource: &pb.OntapSource{
+					StoragePool:  direct.LazyPtr("projects/p/locations/l/storagePools/sp1"),
+					VolumeUuid:   "vol-uuid-1",
+					SnapshotUuid: "snap-uuid-1",
+				},
+			},
+			expected: &krm.NetAppBackupSpec{
+				Description: direct.LazyPtr("test description"),
+				OntapSource: &krm.OntapSource{
+					StoragePoolRef: &krm.NetAppStoragePoolRef{External: "projects/p/locations/l/storagePools/sp1"},
+					VolumeUuid:     direct.LazyPtr("vol-uuid-1"),
+					SnapshotUuid:   direct.LazyPtr("snap-uuid-1"),
+				},
 			},
 		},
 	}

@@ -44,7 +44,7 @@ type NetAppBackupSpec struct {
 	// Volume full name of this backup belongs to.
 	//  Either source_volume or ontap_source should be provided.
 	//  Format:
-	//  `projects/{projects_id}/locations/{location}/volumes/{volume_id}`
+	//  `projects/{project_id}/locations/{location}/volumes/{volume_id}`
 	// +kcc:proto:field=google.cloud.netapp.v1.Backup.source_volume
 	SourceVolumeRef *NetAppVolumeRef `json:"sourceVolumeRef,omitempty"`
 
@@ -55,9 +55,33 @@ type NetAppBackupSpec struct {
 	// +kcc:proto:field=google.cloud.netapp.v1.Backup.source_snapshot
 	SourceSnapshotRef *NetAppSnapshotRef `json:"sourceSnapshotRef,omitempty"`
 
+	// Optional. Represents source details for ONTAP backups.
+	//  Either source_volume or ontap_source should be provided.
+	// +kcc:proto:field=google.cloud.netapp.v1.Backup.ontap_source
+	OntapSource *OntapSource `json:"ontapSource,omitempty"`
+
 	// Resource labels to represent user provided metadata.
 	// +kcc:proto:field=google.cloud.netapp.v1.Backup.labels
 	Labels map[string]string `json:"labels,omitempty"`
+}
+
+// +kcc:proto=google.cloud.netapp.v1.OntapSource
+type OntapSource struct {
+	// Required. Name of the storage pool. This must be specified for creating
+	//  backups for ONTAP mode volumes. Format:
+	//  `projects/{project_id}/locations/{location}/storagePools/{storage_pool_id}`
+	// +kcc:proto:field=google.cloud.netapp.v1.OntapSource.storage_pool
+	// +required
+	StoragePoolRef *NetAppStoragePoolRef `json:"storagePoolRef,omitempty"`
+
+	// Required. The UUID of the ONTAP source volume.
+	// +kcc:proto:field=google.cloud.netapp.v1.OntapSource.volume_uuid
+	// +required
+	VolumeUuid *string `json:"volumeUuid,omitempty"`
+
+	// Optional. The UUID of the ONTAP source snapshot.
+	// +kcc:proto:field=google.cloud.netapp.v1.OntapSource.snapshot_uuid
+	SnapshotUuid *string `json:"snapshotUuid,omitempty"`
 }
 
 // NetAppBackupStatus defines the config connector machine state of NetAppBackup

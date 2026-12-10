@@ -8124,6 +8124,9 @@
 [missing_field] crd=netappbackuppolicies.netapp.cnrm.cloud.google.com version=v1alpha1: field ".spec.weeklyBackupLimit" is not set in unstructured objects
 [missing_field] crd=netappbackups.netapp.cnrm.cloud.google.com version=v1alpha1: field ".spec.description" is not set in unstructured objects
 [missing_field] crd=netappbackups.netapp.cnrm.cloud.google.com version=v1alpha1: field ".spec.labels" is not set in unstructured objects
+[missing_field] crd=netappbackups.netapp.cnrm.cloud.google.com version=v1alpha1: field ".spec.ontapSource.snapshotUuid" is not set in unstructured objects
+[missing_field] crd=netappbackups.netapp.cnrm.cloud.google.com version=v1alpha1: field ".spec.ontapSource.storagePoolRef" is not set; neither 'external' nor 'name' are set
+[missing_field] crd=netappbackups.netapp.cnrm.cloud.google.com version=v1alpha1: field ".spec.ontapSource.volumeUuid" is not set in unstructured objects
 [missing_field] crd=netappbackups.netapp.cnrm.cloud.google.com version=v1alpha1: field ".spec.parentRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=netappbackups.netapp.cnrm.cloud.google.com version=v1alpha1: field ".spec.sourceSnapshotRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=netappbackups.netapp.cnrm.cloud.google.com version=v1alpha1: field ".spec.sourceVolumeRef" is not set; neither 'external' nor 'name' are set
