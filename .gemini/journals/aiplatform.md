@@ -661,5 +661,21 @@
      - Verified `scripts/validate-prereqs.sh` passes.
 - **Impact**: `AIPlatformRAGFile` is fully supported by MockGCP with hermetic E2E golden alignment.
 
+### [2026-12-10] Greenfield Step 1a: Prepopulate direct KRM types, identity, and judgement queue for AIPlatformMetadataSchema
+- **Context**: Prepopulating direct KRM types, IdentityV2, reference, mapper, CRD, and judgement queue for `AIPlatformMetadataSchema` (`aiplatform.cnrm.cloud.google.com/v1alpha1`, Issue #17598) using `--prepopulate-resource`.
+- **Implementation & Learnings**:
+  1. **Proto Message & GA Verification**:
+     - Proto message `google.cloud.aiplatform.v1.MetadataSchema` is GA in package `google.cloud.aiplatform.v1`.
+     - Resource path pattern is `projects/{project}/locations/{location}/metadataStores/{metadata_store}/metadataSchemas/{metadata_schema}`.
+  2. **Generation Configuration**:
+     - Added `AIPlatformMetadataSchema:MetadataSchema` to `generate-types` and `generate-identity` in `apis/aiplatform/generate.sh` in alphabetical order.
+     - Added `AIPlatformMetadataSchema` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+     - Executed `./apis/aiplatform/generate.sh`, which cleanly generated types, deepcopy, identity, reference, mapper, CRD, and open entries in `apis/aiplatform/judgement_queue.yaml` without compilation errors.
+  3. **Testing & Apichecks**:
+     - Ran unit tests in `apis/aiplatform/v1alpha1` (including `TestAIPlatformMetadataSchemaIdentity_Conformance`) and `pkg/controller/direct/aiplatform`.
+     - Synchronized `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+- **Impact**: `AIPlatformMetadataSchema` is successfully prepopulated and ready for Step 1b judgement queue triage.
+
+
 
 

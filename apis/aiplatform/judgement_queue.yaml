@@ -1359,6 +1359,32 @@ entries:
     status: resolved
     resolution: accepted
     note: generated wrapper Value is standard KRM representation in direct controllers
+  - kind: AIPlatformMetadataSchema
+    group: aiplatform.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: open
+  - kind: AIPlatformMetadataSchema
+    group: aiplatform.cnrm.cloud.google.com
+    reason: identity-root-unknown
+    detail: pattern "projects/{project}/locations/{location}/metadataStores/{metadata_store}/metadataSchemas/{metadata_schema}" contains ancestor segment(s) metadataStores/{metadata_store} with no matching reference or field on AIPlatformMetadataSchemaSpec
+    status: open
+  - kind: AIPlatformMetadataSchema
+    group: aiplatform.cnrm.cloud.google.com
+    reason: identity-server-generated-id
+    detail: proto marks the resource .name field OUTPUT_ONLY; confirm whether the resource ID is server-generated or client-specified via a Create request *_id parameter
+    status: open
+  - kind: AIPlatformMetadataSchema
+    group: aiplatform.cnrm.cloud.google.com
+    reason: parent-ref-not-modelled
+    detail: the parent is projects/{project}/locations/{location}/metadataStores/{metadata_store}, and no MetadataStoreRef type exists to point at; add the parent resource first, then model this as a reference
+    status: open
+  - kind: AIPlatformMetadataSchema
+    group: aiplatform.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: the parent is projects/{project}/locations/{location}/metadataStores/{metadata_store}, which already names the location; a reference to it could replace location and the root reference
+    status: open
   - kind: AIPlatformModelMonitor
     group: aiplatform.cnrm.cloud.google.com
     reason: untriaged-bulk-generation

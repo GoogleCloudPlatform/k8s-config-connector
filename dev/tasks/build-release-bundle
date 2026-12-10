@@ -86,6 +86,7 @@ kustomize create
 BLOCKED_KINDS=(
     "AIPlatformAgentAnomalyDetectionScope"
     "AIPlatformCachedContent"
+    "AIPlatformMetadataSchema"
     "AIPlatformModelDeploymentMonitoringJob"
     "AIPlatformNotebookRuntimeTemplate"
     "AIPlatformRAGCorpus"
