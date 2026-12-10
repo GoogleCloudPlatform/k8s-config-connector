@@ -1,0 +1,12 @@
+- caisURL: unknown
+  group: secretmanager.cnrm.cloud.google.com
+  kind: SecretManagerSecret
+  name: secret-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1beta1
+- caisURL: //secretmanager.googleapis.com/projects/${projectId}/locations/europe-west1/backups/secretmanagerbackup-minimal-${uniqueId}
+  group: secretmanager.cnrm.cloud.google.com
+  kind: SecretManagerBackup
+  name: secretmanagerbackup-minimal-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1

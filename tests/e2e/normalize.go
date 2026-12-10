@@ -107,6 +107,7 @@ func buildKRMNormalizer(t *testing.T, u *unstructured.Unstructured, project test
 	visitor.replacePaths[".status.observedState.lastModifiedTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.createTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.observedState.createTime"] = mockgcpregistry.PlaceholderTime
+	visitor.replacePaths[".status.observedState.sourceSecretCreateTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.observedState.completeTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.observedState.initialGenerator.createTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.observedState.initialGenerator.updateTime"] = mockgcpregistry.PlaceholderTime
@@ -1891,6 +1892,12 @@ func normalizeHTTPResponses(t *testing.T, normalizer mockgcpregistry.Normalizer,
 		visitor.ReplacePath(".cloudResource.serviceAccountId", "bqcx-${projectNumber}-abcd@gcp-sa-bigquery-condel.iam.gserviceaccount.com")
 		visitor.ReplacePath(".creationTime", "123456789")
 		visitor.ReplacePath(".lastModifiedTime", "123456789")
+	}
+
+	// Specific to SecretManager
+	{
+		visitor.ReplacePath(".sourceSecretCreateTime", mockgcpregistry.PlaceholderTimestamp)
+		visitor.ReplacePath(".response.sourceSecretCreateTime", mockgcpregistry.PlaceholderTimestamp)
 	}
 
 	// Workflows
