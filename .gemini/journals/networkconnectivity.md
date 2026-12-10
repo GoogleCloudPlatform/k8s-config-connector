@@ -108,3 +108,13 @@
   4. Added `NetworkConnectivityServiceConnectionToken` to `config/tests/samples/create/harness.go` under mock-supported GroupKinds.
   5. Verified zero discrepancies between `_http.log` and `_http_mock.log` across minimal and maximal test fixtures, passing all e2e fixtures tests with re-reconciliation enabled.
 - **Impact**: Full behavioral simulation and golden log alignment for `NetworkConnectivityServiceConnectionToken` in MockGCP.
+
+### [2026-12-10] NetworkConnectivityServiceClass prepopulate types and identity
+- **Context**: Prepopulating direct KRM types, identity, and judgement queue for Greenfield resource `NetworkConnectivityServiceClass`.
+- **Problem**: Prepopulating `NetworkConnectivityServiceClass` requires deterministic scaffolding via `controllerbuilder generate-types` and `generate-identity` with `--prepopulate-resource`, registering `NetworkConnectivityServiceClass` in `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`, and recording missing field / spec etag exceptions in `tests/apichecks`.
+- **Solution**:
+  1. Updated `apis/networkconnectivity/generate.sh` to include `NetworkConnectivityServiceClass:ServiceClass` in alphabetical order in `generate-types` and `generate-identity`.
+  2. Executed `apis/networkconnectivity/generate.sh` to generate `networkconnectivityserviceclass_types.go`, identity, reference, tests, CRD, and updated `judgement_queue.yaml` with open `untriaged-bulk-generation` entry.
+  3. Added `NetworkConnectivityServiceClass` in alphabetical order to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  4. Updated apichecks golden exceptions (`alpha-missingfields.txt` and `spec_dislike_etag.txt`).
+- **Impact**: Initial KRM types, identity, reference, and judgement queue are prepopulated for Step 1b triage.

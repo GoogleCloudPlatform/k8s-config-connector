@@ -54,6 +54,7 @@ ${CONTROLLERBUILDER} generate-types \
   --prepopulate-resource \
   --resource NetworkConnectivityDestination:Destination \
   --resource NetworkConnectivityPolicyBasedRoute:PolicyBasedRoute \
+  --resource NetworkConnectivityServiceClass:ServiceClass \
   --resource NetworkConnectivityServiceConnectionToken:ServiceConnectionToken
 
 ${CONTROLLERBUILDER} generate-identity \
@@ -62,6 +63,7 @@ ${CONTROLLERBUILDER} generate-identity \
   --api-version networkconnectivity.cnrm.cloud.google.com/v1alpha1 \
   --resource NetworkConnectivityDestination:Destination \
   --resource NetworkConnectivityPolicyBasedRoute:PolicyBasedRoute \
+  --resource NetworkConnectivityServiceClass:ServiceClass \
   --resource NetworkConnectivityServiceConnectionToken:ServiceConnectionToken
 
 ${CONTROLLERBUILDER} generate-mapper \
