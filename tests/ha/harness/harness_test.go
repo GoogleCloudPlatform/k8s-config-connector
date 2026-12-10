@@ -29,6 +29,8 @@ import (
 
 	syncerv1alpha1 "github.com/gke-labs/kube-etl/syncer/api/v1alpha1"
 	mclv1alpha1 "github.com/gke-labs/multicluster-leader-election/api/v1alpha1"
+	appsv1 "k8s.io/api/apps/v1"
+	corev1 "k8s.io/api/core/v1"
 )
 
 // The tests in this file need no cloud. They cover the parts of the harness that decide
@@ -806,5 +808,25 @@ func TestParseRouterBGPStatus(t *testing.T) {
 	}
 	if len(routes) != 2 || routes[0] != "172.16.1.0/28" || routes[1] != "10.20.0.0/20" {
 		t.Errorf("routes = %v, want [172.16.1.0/28 10.20.0.0/20]", routes)
+	}
+}
+
+func TestElectsAcrossClusters(t *testing.T) {
+	// Only the arguments of the manager container count.
+	manager := func(args ...string) appsv1.StatefulSet {
+		var m appsv1.StatefulSet
+		m.Spec.Template.Spec.Containers = []corev1.Container{
+			{Name: "prom-to-sd", Args: []string{"--leader-election-type=multicluster"}},
+			{Name: "manager", Args: args},
+		}
+		return m
+	}
+	if !electsAcrossClusters(manager("--prometheus-scrape-endpoint=:8888", "--leader-election-type=multicluster")) {
+		t.Errorf("a manager with --leader-election-type=multicluster: got false, want true")
+	}
+	for _, args := range [][]string{nil, {"--leader-election-type=disabled"}} {
+		if electsAcrossClusters(manager(args...)) {
+			t.Errorf("a manager with the arguments %v: got true, want false", args)
+		}
 	}
 }

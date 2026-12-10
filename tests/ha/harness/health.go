@@ -17,6 +17,7 @@ package harness
 import (
 	"context"
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -272,6 +273,64 @@ func (e *Env) WaitHealthyAnyLeader(ctx context.Context, t *testing.T, timeout ti
 		return actual, time.Since(start), fmt.Errorf("%w\n  %s", err, strings.Join(last, "\n  "))
 	}
 	return actual, time.Since(start), nil
+}
+
+// WaitOperatorReconciled waits until the operator on a cluster has acted on the ConfigConnector
+// object as it is now, and the cluster's managers run with multi-cluster leader election.
+//
+// `ha status` reads the ConfigConnector object, not what the operator has made of it. After a
+// change to spec.experiments the group looks healthy to it before the operator has restarted
+// the managers, so a step that changes spec.experiments waits here before the next step runs.
+func (e *Env) WaitOperatorReconciled(ctx context.Context, t *testing.T, c *Cluster, timeout time.Duration) error {
+	t.Helper()
+	return Poll(ctx, t, "the operator on cluster "+c.Key+" to reconcile ConfigConnector", timeout, 5*time.Second, func() (bool, string, error) {
+		var cc struct {
+			Metadata struct {
+				Generation int64 `json:"generation"`
+			} `json:"metadata"`
+			Status struct {
+				Healthy            bool  `json:"healthy"`
+				ObservedGeneration int64 `json:"observedGeneration"`
+			} `json:"status"`
+		}
+		if err := e.kubectlJSON(ctx, c, &cc, "get", "configconnector", configConnectorObj); err != nil {
+			return false, "", err
+		}
+		if !cc.Status.Healthy || cc.Status.ObservedGeneration < cc.Metadata.Generation {
+			return false, fmt.Sprintf("ConfigConnector is at generation %d, the operator has observed %d (healthy=%t)",
+				cc.Metadata.Generation, cc.Status.ObservedGeneration, cc.Status.Healthy), nil
+		}
+		managers, err := e.managers(ctx, c)
+		if err != nil {
+			return false, "", err
+		}
+		if len(managers) == 0 {
+			return false, "no manager StatefulSet", nil
+		}
+		for _, m := range managers {
+			if !electsAcrossClusters(m) {
+				return false, fmt.Sprintf("manager %s runs without multi-cluster leader election", m.Name), nil
+			}
+			want := int32(1)
+			if m.Spec.Replicas != nil {
+				want = *m.Spec.Replicas
+			}
+			if want < 1 || m.Status.ObservedGeneration < m.Generation || m.Status.CurrentRevision != m.Status.UpdateRevision || m.Status.ReadyReplicas != want {
+				return false, fmt.Sprintf("manager %s is rolling out: %d ready pods of %d", m.Name, m.Status.ReadyReplicas, want), nil
+			}
+		}
+		return true, "reconciled", nil
+	})
+}
+
+// electsAcrossClusters reports whether a manager runs with multi-cluster leader election.
+func electsAcrossClusters(m appsv1.StatefulSet) bool {
+	for _, container := range m.Spec.Template.Spec.Containers {
+		if container.Name == "manager" && slices.Contains(container.Args, "--leader-election-type=multicluster") {
+			return true
+		}
+	}
+	return false
 }
 
 // Pods maps every container of Config Connector on both clusters to its pod's UID and its

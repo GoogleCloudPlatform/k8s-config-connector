@@ -151,19 +151,18 @@ func (e *Env) DeleteResources(ctx context.Context, t *testing.T) error {
 		}
 	}
 
-	if len(reachable) == len(e.clusters) {
-		if leader, err := e.Leader(ctx); err == nil {
-			// Only the leader acts on a delete. On a standby the objects wait.
-			err := Poll(ctx, t, "the test objects to be gone on the leader", 5*time.Minute, 10*time.Second, func() (bool, string, error) {
-				objects, err := e.objects(ctx, leader)
-				if err != nil {
-					return false, "", err
-				}
-				return len(objects) == 0, fmt.Sprintf("%d objects left", len(objects)), nil
-			})
+	// Only the leader acts on a delete. On a standby the objects wait. The leader is waited
+	// for also when it is the only cluster left: a suite may have deleted the other one.
+	if leader, err := e.Leader(ctx); err == nil && slices.Contains(reachable, leader) {
+		err := Poll(ctx, t, "the test objects to be gone on the leader", 5*time.Minute, 10*time.Second, func() (bool, string, error) {
+			objects, err := e.objects(ctx, leader)
 			if err != nil {
-				problems = append(problems, err.Error())
+				return false, "", err
 			}
+			return len(objects) == 0, fmt.Sprintf("%d objects left", len(objects)), nil
+		})
+		if err != nil {
+			problems = append(problems, err.Error())
 		}
 	}
 
