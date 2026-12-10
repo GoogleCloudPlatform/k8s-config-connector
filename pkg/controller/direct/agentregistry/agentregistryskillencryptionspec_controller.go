@@ -254,7 +254,7 @@ func (a *SkillEncryptionSpecAdapter) Export(ctx context.Context) (*unstructured.
 	}
 
 	u.Object = uObj
-	u.SetName(a.id.String())
+	u.SetName(a.id.Location)
 	u.SetGroupVersionKind(krm.AgentRegistrySkillEncryptionSpecGVK)
 
 	return u, nil
