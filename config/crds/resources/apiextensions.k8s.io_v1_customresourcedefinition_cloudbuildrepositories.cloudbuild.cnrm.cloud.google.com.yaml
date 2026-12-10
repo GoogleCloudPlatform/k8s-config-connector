@@ -67,16 +67,9 @@ spec:
                   type: string
                 description: Allows clients to store small amounts of arbitrary data.
                 type: object
-              etag:
-                description: This checksum is computed by the server based on the
-                  value of other fields, and may be sent on update and delete requests
-                  to ensure the client has an up-to-date value before proceeding.
-                type: string
-              location:
-                description: The location of this resource.
-                type: string
-              projectRef:
-                description: The project that this resource belongs to.
+              parentRef:
+                description: The CloudBuildConnection this CloudBuildRepository is
+                  created under.
                 oneOf:
                 - not:
                     required:
@@ -93,20 +86,19 @@ spec:
                   - external
                 properties:
                   external:
-                    description: The `projectID` field of a project, when not managed
-                      by Config Connector.
-                    type: string
-                  kind:
-                    description: The kind of the Project resource; optional but must
-                      be `Project` if provided.
+                    description: A reference to an externally managed CloudBuildConnection
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/connections/{{connection}}"
                     type: string
                   name:
-                    description: The `name` field of a `Project` resource.
+                    description: The name of a CloudBuildConnection resource.
                     type: string
                   namespace:
-                    description: The `namespace` field of a `Project` resource.
+                    description: The namespace of a CloudBuildConnection resource.
                     type: string
                 type: object
+                x-kubernetes-validations:
+                - message: parentRef is immutable
+                  rule: self == oldSelf
               remoteURI:
                 description: Required. Git Clone HTTPS URI.
                 type: string
@@ -115,8 +107,7 @@ spec:
                   will be used.
                 type: string
             required:
-            - location
-            - projectRef
+            - parentRef
             - remoteURI
             type: object
           status:
@@ -168,6 +159,12 @@ spec:
                   createTime:
                     description: Output only. Server assigned timestamp for when the
                       connection was created.
+                    type: string
+                  etag:
+                    description: This checksum is computed by the server based on
+                      the value of other fields, and may be sent on update and delete
+                      requests to ensure the client has an up-to-date value before
+                      proceeding.
                     type: string
                   updateTime:
                     description: Output only. Server assigned timestamp for when the
