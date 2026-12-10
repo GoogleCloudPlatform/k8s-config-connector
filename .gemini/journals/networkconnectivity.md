@@ -118,3 +118,11 @@
   3. Added `NetworkConnectivityServiceClass` in alphabetical order to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
   4. Updated apichecks golden exceptions (`alpha-missingfields.txt` and `spec_dislike_etag.txt`).
 - **Impact**: Initial KRM types, identity, reference, and judgement queue are prepopulated for Step 1b triage.
+
+### [2026-12-10] NetworkConnectivityGroup prepopulation
+- **Context**: Prepopulating direct KRM types, identity, and judgement queue for `NetworkConnectivityGroup`.
+- **Details**:
+  1. Added `NetworkConnectivityGroup:Group` to `generate-types` and `generate-identity` in `apis/networkconnectivity/generate.sh`.
+  2. Generated `networkconnectivitygroup_types.go`, identity, reference, and CRD for `NetworkConnectivityGroup`.
+  3. Added `NetworkConnectivityGroup` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  4. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`.
