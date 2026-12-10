@@ -734,6 +734,32 @@ func TestGoldenIdentitiesYamlFiles(t *testing.T) {
 				}
 			}
 
+			// Inject status.externalRef for ManagedKafkaSchemaRegistry to simulate a reconciled schema registry in static unit tests.
+			if u.GetKind() == "ManagedKafkaSchemaRegistry" && u.GroupVersionKind().Group == "managedkafka.cnrm.cloud.google.com" {
+				if extRef, ok, _ := unstructured.NestedString(u.Object, "status", "externalRef"); !ok || extRef == "" {
+					projectID, _, _ := unstructured.NestedString(u.Object, "spec", "projectRef", "external")
+					projectID = strings.TrimPrefix(projectID, "projects/")
+					if projectID == "" {
+						projectID = annotations["cnrm.cloud.google.com/project-id"]
+					}
+					if projectID == "" {
+						projectID = "mock-project"
+					}
+					location, _, _ := unstructured.NestedString(u.Object, "spec", "location")
+					if location == "" {
+						location = "us-central1"
+					}
+					schemaRegistryID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+					if schemaRegistryID == "" {
+						schemaRegistryID = u.GetName()
+					}
+					extRef := fmt.Sprintf("projects/%s/locations/%s/schemaRegistries/%s", projectID, location, schemaRegistryID)
+					if err := unstructured.SetNestedField(u.Object, extRef, "status", "externalRef"); err != nil {
+						t.Fatalf("failed to inject status.externalRef for ManagedKafkaSchemaRegistry %s: %v", u.GetName(), err)
+					}
+				}
+			}
+
 			// Inject status.externalRef for DataplexGlossary to simulate a reconciled glossary in static unit tests.
 			if u.GetKind() == "DataplexGlossary" && u.GroupVersionKind().Group == "dataplex.cnrm.cloud.google.com" {
 				projectID, _, _ := unstructured.NestedString(u.Object, "spec", "projectRef", "external")
