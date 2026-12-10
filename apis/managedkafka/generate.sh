@@ -73,6 +73,7 @@ ${CONTROLLERBUILDER} generate-types \
 ${CONTROLLERBUILDER} generate-identity \
   --service google.cloud.managedkafka.schemaregistry.v1 \
   --api-version managedkafka.cnrm.cloud.google.com/v1alpha1 \
+  --pattern "ManagedKafkaSchemaConfig=projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/config/{subject}" \
   --resource ManagedKafkaSchemaRegistry:SchemaRegistry \
   --resource ManagedKafkaSchemaConfig:SchemaConfig
 
