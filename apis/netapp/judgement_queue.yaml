@@ -59,24 +59,32 @@ entries:
     group: netapp.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled parentRef (*NetAppVolumeRef), removed ProjectRef and Location, preserved Spec.Labels
   - kind: NetAppSnapshot
     group: netapp.cnrm.cloud.google.com
     reason: identity-root-unknown
     detail: pattern "projects/{project}/locations/{location}/volumes/{volume}/snapshots/{snapshot}" contains ancestor segment(s) volumes/{volume} with no matching reference or field on NetAppSnapshotSpec
-    status: open
+    status: resolved
+    resolution: edited
+    note: resolved by modelling spec.parentRef (*NetAppVolumeRef)
   - kind: NetAppSnapshot
     group: netapp.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: the parent is projects/{project}/locations/{location}/volumes/{volume}, which already names the location; a reference to it could replace location and the root reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: replaced with spec.parentRef (*NetAppVolumeRef)
   - kind: NetAppSnapshot
     group: netapp.cnrm.cloud.google.com
     field: .spec.volumeRef
     reason: parent-ref-guessed
     detail: emitted as a reference to NetAppVolumeRef, read from the volumes segment of projects/{project}/locations/{location}/volumes/{volume}/snapshots/{snapshot}; the field name comes from the pattern rather than the proto, so confirm both the name and the target
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*NetAppVolumeRef); removed ProjectRef and Location
   - kind: NetAppStoragePool
     group: netapp.cnrm.cloud.google.com
     reason: untriaged-bulk-generation

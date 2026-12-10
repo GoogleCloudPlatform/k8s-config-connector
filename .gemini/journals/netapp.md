@@ -123,3 +123,18 @@
   - Added `NetAppSnapshot` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
   - Updated `tests/apichecks` golden files (`alpha-missingfields.txt` and removed resolved entries from `naming_violations.txt`).
 
+### [2026-12-10] NetAppSnapshot Types Judgement Queue Triage
+- **Context**: Triaging `apis/netapp/judgement_queue.yaml` entries and finalizing direct KRM types, identity, and references for Greenfield resource `NetAppSnapshot` (`netapp.cnrm.cloud.google.com/v1alpha1`) following Step 1b (`judgement/SKILL.md`).
+- **Parent & Hierarchy**:
+  - `NetAppSnapshot` is a child resource under `NetAppVolume` with resource pattern `projects/{project}/locations/{location}/volumes/{volume}/snapshots/{snapshot}`.
+  - Replaced `projectRef` and `location` with a single required immutable `spec.parentRef` (`*NetAppVolumeRef`) following `go/kcc-oneparent` and Case B of `PARENT_AND_IDENTITY.md`.
+  - Re-ran `./apis/netapp/generate.sh`, updating `netappsnapshot_identity.generated.go` to parse and build the snapshot identity from `spec.parentRef`.
+- **Judgement Queue**:
+  - Resolved `identity-root-unknown`, `location-or-parent-ref`, and `parent-ref-guessed` with `resolution: edited`.
+  - Audited proto fields against KRM types: preserved `description`, `labels`, client-provided `resourceID`, and observed state fields (`state`, `stateDetails`, `usedBytes`, `createTime`).
+  - Resolved `untriaged-bulk-generation` with `resolution: edited`.
+- **Verification**:
+  - Re-recorded `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` for `spec.parentRef`.
+  - Verified `tests/apichecks/...`, `apis/netapp/...`, `pkg/controller/direct/netapp/...`, `pkg/gcpurls/...`, `pkg/test/resourcefixture/...`, and `pkg/cli/preview/...` pass.
+
+
