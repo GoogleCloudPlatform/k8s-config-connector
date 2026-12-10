@@ -298,6 +298,7 @@ func (d *Data) IsNonDeletable() bool {
 		"LoggingCMEKSetting",
 		"LoggingLogBucket",
 		"MigrationCenterSetting",
+		"ObservabilitySetting",
 		"PrivateCACertificate",
 		"Project", "Folder", "ResourceManagerPolicy",
 		"ReCAPTCHAEnterprisePolicy",
