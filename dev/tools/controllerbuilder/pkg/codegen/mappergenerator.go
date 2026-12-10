@@ -1558,6 +1558,8 @@ func GoPackageForProto(parentFile protoreflect.FileDescriptor) string {
 		return "google.golang.org/genproto/googleapis/cloud/contentwarehouse/v1"
 	case "cloud.google.com/go/connectors/apiv1/connectorspb":
 		return "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/connectors/pb"
+	case "google.golang.org/genproto/googleapis/devtools/testing/v1":
+		return "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/testing/pb"
 	}
 
 	return protoGoPackage

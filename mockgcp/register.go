@@ -121,6 +121,7 @@ import (
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mocksql"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockstorage"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockstorageinsights"
+	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mocktesting"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mocktpu"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mocktranscoder"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mocktranslate"

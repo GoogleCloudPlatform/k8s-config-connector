@@ -94,6 +94,8 @@ func testCreateAndUpdateUnstructShouldDiffer(t *testing.T, fixture resourcefixtu
 		"designcentershare-minimal":                     true,
 		"networkconnectivityregionalendpoint-maximal":   true,
 		"networkconnectivityregionalendpoint-minimal":   true,
+		"testingtestmatrix-maximal":                     true,
+		"testingtestmatrix-minimal":                     true,
 	}
 	if exemptedUpdateNoChange[fixture.Name] {
 		return
