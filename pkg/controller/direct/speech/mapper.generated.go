@@ -202,6 +202,42 @@ func SpeakerDiarizationConfig_v1beta1_ToProto(mapCtx *direct.MapContext, in *krm
 	// MISSING: MaxSpeakerCount
 	return out
 }
+func SpeechConfigObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Config) *krmspeechv1alpha1.SpeechConfigObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmspeechv1alpha1.SpeechConfigObservedState{}
+	// MISSING: Name
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	return out
+}
+func SpeechConfigObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmspeechv1alpha1.SpeechConfigObservedState) *pb.Config {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Config{}
+	// MISSING: Name
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	return out
+}
+func SpeechConfigSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Config) *krmspeechv1alpha1.SpeechConfigSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmspeechv1alpha1.SpeechConfigSpec{}
+	// MISSING: Name
+	out.KMSKeyName = direct.LazyPtr(in.GetKmsKeyName())
+	return out
+}
+func SpeechConfigSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmspeechv1alpha1.SpeechConfigSpec) *pb.Config {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Config{}
+	// MISSING: Name
+	out.KmsKeyName = direct.ValueOf(in.KMSKeyName)
+	return out
+}
 func SpeechCustomClassObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.CustomClass) *krmspeechv1alpha1.SpeechCustomClassObservedState {
 	if in == nil {
 		return nil
