@@ -1,5 +1,8 @@
+# Phase: CREATE
 GET https://appengine.googleapis.com/v1/apps/${projectId}/services/default/versions/v${uniqueId}?%24alt=json%3Benum-encoding%3Dint&view=FULL
 Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=apps%2F${projectId}%2Fservices%2Fdefault%2Fversions%2Fv${uniqueId}
 
 404 Not Found
 Content-Type: application/json; charset=UTF-8
@@ -23,6 +26,8 @@ X-Xss-Protection: 0
 
 POST https://appengine.googleapis.com/v1/apps/${projectId}/services/default/versions?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: parent=apps%2F${projectId}%2Fservices%2Fdefault
 
 {
   "automaticScaling": {
@@ -85,6 +90,8 @@ X-Xss-Protection: 0
 
 GET https://appengine.googleapis.com/v1/apps/${projectId}/services/default/versions/v${uniqueId}?%24alt=json%3Benum-encoding%3Dint&view=FULL
 Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=apps%2F${projectId}%2Fservices%2Fdefault%2Fversions%2Fv${uniqueId}
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -153,8 +160,11 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: UPDATE
 PATCH https://appengine.googleapis.com/v1/apps/${projectId}/services/default/versions/v${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=automaticScaling.maxIdleInstances%2CautomaticScaling.minIdleInstances%2CinstanceClass
 Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=apps%2F${projectId}%2Fservices%2Fdefault%2Fversions%2Fv${uniqueId}
 
 {
   "automaticScaling": {
@@ -179,6 +189,9 @@ Content-Type: application/json
         "sourceUrl": "https://storage.googleapis.com/staging.${projectId}.appspot.com/05e6871e9161335ea72fe540fb798803633b43ba"
       }
     }
+  },
+  "entrypoint": {
+    "shell": "gunicorn -b :$PORT main:app"
   },
   "envVariables": {
     "PORT": "8080"
@@ -225,6 +238,8 @@ X-Xss-Protection: 0
 
 GET https://appengine.googleapis.com/v1/apps/${projectId}/services/default/versions/v${uniqueId}?%24alt=json%3Benum-encoding%3Dint&view=FULL
 Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=apps%2F${projectId}%2Fservices%2Fdefault%2Fversions%2Fv${uniqueId}
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -293,8 +308,11 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 DELETE https://appengine.googleapis.com/v1/apps/${projectId}/services/default/versions/v${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=apps%2F${projectId}%2Fservices%2Fdefault%2Fversions%2Fv${uniqueId}
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -322,6 +340,8 @@ X-Xss-Protection: 0
 
 GET https://appengine.googleapis.com/v1/apps/${projectId}/services/default/versions/v${uniqueId}?%24alt=json%3Benum-encoding%3Dint&view=FULL
 Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=apps%2F${projectId}%2Fservices%2Fdefault%2Fversions%2Fv${uniqueId}
 
 404 Not Found
 Content-Type: application/json; charset=UTF-8

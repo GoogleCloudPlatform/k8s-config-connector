@@ -168,7 +168,7 @@ func (a *splitTrafficAdapter) Update(ctx context.Context, updateOp *directbase.U
 		AppEngineServiceSplitTrafficSpec_v1alpha1_FromProto,
 		AppEngineServiceSplitTrafficSpec_v1alpha1_ToProto,
 		nil,
-		false,
+		common.WithSortAllListFields(),
 	)
 	if err != nil {
 		return err
