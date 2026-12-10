@@ -11,5 +11,4 @@
 [spec_etag] crd=kmsekmconnections.kms.cnrm.cloud.google.com version=v1alpha1: field ".spec.etag" contains etag
 [spec_etag] crd=networkconnectivityserviceclasses.networkconnectivity.cnrm.cloud.google.com version=v1alpha1: field ".spec.etag" contains etag
 [spec_etag] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.etag" contains etag
-[spec_etag] crd=secretmanagerbackups.secretmanager.cnrm.cloud.google.com version=v1alpha1: field ".spec.etag" contains etag
 [spec_etag] crd=securitypostureposturedeployments.securityposture.cnrm.cloud.google.com version=v1alpha1: field ".spec.etag" contains etag

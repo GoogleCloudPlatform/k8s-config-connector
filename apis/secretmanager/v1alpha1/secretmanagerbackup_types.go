@@ -15,13 +15,13 @@
 // API sources for SecretManagerBackup, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/1765b559c42386788ff0c6412491277b4791107a/google/cloud/secretmanager/v1/operations_service.proto
 // +kcc:source:service-docs=https://cloud.google.com/secret-manager/
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/secret-manager/docs/reference/rest/v1/projects.locations.backups
+// +kcc:source:resource-docs=https://cloud.google.com/secret-manager/docs/create-secret-backup
 
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	parent "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/parent"
+	v1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/secretmanager/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -32,14 +32,11 @@ var SecretManagerBackupGVK = GroupVersion.WithKind("SecretManagerBackup")
 // +kcc:spec:proto=google.cloud.secretmanager.v1.Backup
 // +kcc:required-from-proto
 type SecretManagerBackupSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
+	*parent.ProjectAndLocationRef `json:",inline"`
 
 	// The SecretManagerBackup name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
+
 	// Required. Immutable. Resource name of the
 	//  [Secret][google.cloud.secretmanager.v1.Secret] that this backup is for. The
 	//  source [Secret][google.cloud.secretmanager.v1.Secret] can be in a different
@@ -50,16 +47,12 @@ type SecretManagerBackupSpec struct {
 	//  - `projects/{project}/secrets/{secret}` (for global secrets)
 	// +kcc:proto:field=google.cloud.secretmanager.v1.Backup.source_secret
 	// +required
-	SourceSecret *string `json:"sourceSecret,omitempty"`
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="sourceSecretRef is immutable"
+	SourceSecretRef *v1beta1.SecretManagerSecretRef `json:"sourceSecretRef"`
 
 	// Optional. Labels with user-defined metadata.
 	// +kcc:proto:field=google.cloud.secretmanager.v1.Backup.labels
 	Labels map[string]string `json:"labels,omitempty"`
-
-	// Optional. Used for optimistic concurrency control as a way to help prevent
-	//  simultaneous updates of a backup from overwriting each other.
-	// +kcc:proto:field=google.cloud.secretmanager.v1.Backup.etag
-	Etag *string `json:"etag,omitempty"`
 }
 
 // SecretManagerBackupStatus defines the config connector machine state of SecretManagerBackup
@@ -103,6 +96,11 @@ type SecretManagerBackupObservedState struct {
 	// Output only. Current state of the Backup.
 	// +kcc:proto:field=google.cloud.secretmanager.v1.Backup.state
 	State *string `json:"state,omitempty"`
+
+	// Optional. Used for optimistic concurrency control as a way to help prevent
+	//  simultaneous updates of a backup from overwriting each other.
+	// +kcc:proto:field=google.cloud.secretmanager.v1.Backup.etag
+	Etag *string `json:"etag,omitempty"`
 }
 
 // +genclient
