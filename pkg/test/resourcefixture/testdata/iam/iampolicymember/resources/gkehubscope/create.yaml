@@ -6,7 +6,7 @@ spec:
   memberFrom:
     serviceAccountRef:
       name: sa-${uniqueId}
-  role: roles/gkehub.viewer
+  role: roles/gkehub.scopeViewer
   resourceRef:
     apiVersion: gkehub.cnrm.cloud.google.com/v1alpha1
     kind: GKEHubScope

@@ -18,8 +18,8 @@
 //
 // The records describe what works end-to-end today, not what the admission
 // webhook accepts. Where the webhook is more permissive than the runtime (for
-// example IAMPolicy on a kind that only has direct IAM support), the record is
-// the stricter of the two.
+// example IAM conditions on IAMPolicy for ApigeeEnvironment), the record is the
+// stricter of the two.
 package iamsupport
 
 import (
@@ -273,13 +273,12 @@ func directSupport() ([]Support, error) {
 		out = append(out, Support{
 			GVK:  gvk,
 			Path: PathDirect,
-			// IAMPolicy and IAMPartialPolicy are routed to the Terraform/DCL
-			// IAM clients at runtime, which cannot handle direct-only kinds,
-			// so they do not work today (gap D1).
-			IAMPolicy:        Capability{Supported: false},
-			IAMPartialPolicy: Capability{Supported: false},
-			// The direct IAMPolicyMember path matches bindings on role only and
-			// the webhook rejects conditions (gap D2).
+			// IAMClient routes IAMPolicy, IAMPartialPolicy and IAMPolicyMember
+			// to the direct IAMAdapter. Direct IAM does not support IAM
+			// conditions or audit configs yet; the webhook and the direct IAM
+			// code reject them.
+			IAMPolicy:                Capability{Supported: true, SupportsConditions: false},
+			IAMPartialPolicy:         Capability{Supported: true, SupportsConditions: false},
 			IAMPolicyMember:          Capability{Supported: true, SupportsConditions: false},
 			IAMAuditConfig:           false,
 			ExternalReferenceFormats: formats,
