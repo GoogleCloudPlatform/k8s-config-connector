@@ -66,11 +66,9 @@ spec:
               description:
                 description: Description of the Metadata Schema
                 type: string
-              location:
-                description: The location of this resource.
-                type: string
-              projectRef:
-                description: The project that this resource belongs to.
+              parentRef:
+                description: The VertexAIMetadataStore this AIPlatformMetadataSchema
+                  is created under.
                 oneOf:
                 - not:
                     required:
@@ -87,20 +85,19 @@ spec:
                   - external
                 properties:
                   external:
-                    description: The `projectID` field of a project, when not managed
-                      by Config Connector.
-                    type: string
-                  kind:
-                    description: The kind of the Project resource; optional but must
-                      be `Project` if provided.
+                    description: A reference to an externally managed VertexAIMetadataStore
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/metadatastores/{{metadatastoreID}}".
                     type: string
                   name:
-                    description: The `name` field of a `Project` resource.
+                    description: The name of a VertexAIMetadataStore resource.
                     type: string
                   namespace:
-                    description: The `namespace` field of a `Project` resource.
+                    description: The namespace of a VertexAIMetadataStore resource.
                     type: string
                 type: object
+                x-kubernetes-validations:
+                - message: parentRef is immutable
+                  rule: self == oldSelf
               resourceID:
                 description: The AIPlatformMetadataSchema name. If not given, the
                   metadata.name will be used.
@@ -126,8 +123,7 @@ spec:
                   1.0.0, 1.0.1, etc.'
                 type: string
             required:
-            - location
-            - projectRef
+            - parentRef
             - schema
             type: object
           status:
