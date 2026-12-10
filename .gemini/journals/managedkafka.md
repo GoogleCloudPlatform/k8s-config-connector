@@ -67,6 +67,16 @@
   5. Added `ManagedKafkaSchemaRegistry` to supported GroupKinds in `config/tests/samples/create/harness.go`.
   6. Generated `_http_mock.log` files and confirmed zero discrepancies against real GCP golden logs in both minimal and maximal fixtures (`TestGoldenLogAlignment` passes with zero errors).
 
+### [2026-12-10] ManagedKafkaSchemaConfig Prepopulation
+- **Context**: Greenfield Step 1a mechanical prepopulation for `ManagedKafkaSchemaConfig`.
+- **Details**:
+  1. Proto package is `google.cloud.managedkafka.schemaregistry.v1` (`message SchemaConfig`).
+  2. Added `--resource ManagedKafkaSchemaConfig:SchemaConfig` to `generate-types` (with `--prepopulate-resource`) and `generate-identity` in `apis/managedkafka/generate.sh`.
+  3. Generated types (`managedkafkaschemaconfig_types.go`), identity, reference, conformance test, and CRD YAML.
+  4. Added `ManagedKafkaSchemaConfig` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle` in strict alphabetical order.
+  5. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` for untriaged fields. All judgement queue entries left open for Step 1b triage.
+
+
 
 
 
