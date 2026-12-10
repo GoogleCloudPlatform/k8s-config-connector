@@ -180,14 +180,16 @@
   - Recorded against real GCP project `cnrm-barni-4` using `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`. Both minimal and maximal fixtures pass all 7 automated HTTP validation checks (PASS 7/7).
   - Cleared 20 covered fields from `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
 
-
-
-
-
-
-
-
-
-
-
+### [2026-12-10] CCInsightsSetting MockGCP Implementation and Golden Log Alignment
+- **Context**: Implementing MockGCP support and golden log alignment for `CCInsightsSetting` (`google.cloud.contactcenterinsights.v1.Settings`, Issue #17689).
+- **Mock Service Implementation**:
+  - Implemented `GetSettings` and `UpdateSettings` on `ContactCenterInsightsServer` in `mockgcp/mockcontactcenterinsights/ccinsightssetting.go`.
+  - Implemented `settingsName` and `parseSettingsName` in `mockgcp/mockcontactcenterinsights/names.go` matching the pattern `projects/{project}/locations/{location}/settings`.
+  - Initialized default `Settings` on initial `GetSettings` retrieval matching real GCP default values: `languageCode: "en-GB"`, `conversationTtl: 86400s`, `pubsubNotificationSettings`, `redactionConfig`, `speechConfig`, and `analysisConfig` with `summarizationModel: BASELINE_MODEL`.
+  - Applied field updates via `fields.UpdateByFieldMask` in `UpdateSettings`, preserving server-assigned creation timestamp and formatting resource name with project number.
+  - Enabled `CCInsightsSetting` in `config/tests/samples/create/harness.go`.
+- **Golden Log Alignment & Verification**:
+  - Generated `_http_mock.log` files for both `ccinsightssetting-minimal` and `ccinsightssetting-maximal` fixtures matching real GCP authentic logs with zero discrepancies.
+  - Verified `TestGoldenLogAlignment` passes with zero errors.
+  - Verified full contactcenterinsights presubmit test suite `./dev/ci/presubmits/tests-e2e-fixtures-suite contactcenterinsights` passes (16/16 tests passing).
 
