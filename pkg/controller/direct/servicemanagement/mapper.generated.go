@@ -34,8 +34,8 @@ func ServiceManagementManagedServiceSpec_FromProto(mapCtx *direct.MapContext, in
 		return nil
 	}
 	out := &krm.ServiceManagementManagedServiceSpec{}
-	out.ServiceName = direct.LazyPtr(in.GetServiceName())
-	out.ProducerProjectID = direct.LazyPtr(in.GetProducerProjectId())
+	// MISSING: ServiceName
+	// MISSING: ProducerProjectID
 	return out
 }
 func ServiceManagementManagedServiceSpec_ToProto(mapCtx *direct.MapContext, in *krm.ServiceManagementManagedServiceSpec) *pb.ManagedService {
@@ -43,7 +43,7 @@ func ServiceManagementManagedServiceSpec_ToProto(mapCtx *direct.MapContext, in *
 		return nil
 	}
 	out := &pb.ManagedService{}
-	out.ServiceName = direct.ValueOf(in.ServiceName)
-	out.ProducerProjectId = direct.ValueOf(in.ProducerProjectID)
+	// MISSING: ServiceName
+	// MISSING: ProducerProjectID
 	return out
 }

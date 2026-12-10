@@ -63,14 +63,8 @@ spec:
             description: ServiceManagementManagedServiceSpec defines the desired state
               of ServiceManagementManagedService
             properties:
-              location:
-                description: The location of this resource.
-                type: string
-              producerProjectID:
+              producerProjectRef:
                 description: ID of the project that produces and owns this service.
-                type: string
-              projectRef:
-                description: The project that this resource belongs to.
                 oneOf:
                 - not:
                     required:
@@ -105,13 +99,8 @@ spec:
                 description: The ServiceManagementManagedService name. If not given,
                   the metadata.name will be used.
                 type: string
-              serviceName:
-                description: The name of the service. See the [overview](https://cloud.google.com/service-infrastructure/docs/overview)
-                  for naming requirements.
-                type: string
             required:
-            - location
-            - projectRef
+            - producerProjectRef
             type: object
           status:
             description: ServiceManagementManagedServiceStatus defines the config
