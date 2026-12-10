@@ -8,3 +8,12 @@
       req.UpdateMask.Paths[i] = "display_name"
   ```
 - **Impact**: Ensures that direct controllers sending snake_case update paths (as is standard in direct KCC controllers) are fully supported and correctly reconciled against MockGCP.
+
+### 2026-12-10 Prepopulate direct KRM types, identity, and judgement queue for SpeechConfig
+- **Context**: Prepopulating Step 1a direct KRM types, IdentityV2, references, and judgement queue for `SpeechConfig` backing proto `google.cloud.speech.v2.Config` (Issue #17590).
+- **Details**:
+  - `SpeechConfig` maps to GCP proto `google.cloud.speech.v2.Config` with resource URL format `projects/{project}/locations/{location}/config`.
+  - Added `generate-types` (with `--prepopulate-resource` and `--include-skipped-output`) and `generate-identity` for `SpeechConfig:Config` in `apis/speech/generate.sh`.
+  - Generated `speechconfig_types.go`, `speechconfig_identity.generated.go`, `speechconfig_reference.generated.go`, and conformance test `speechconfig_identity_generated_test.go` in `apis/speech/v1alpha1`.
+  - Added `SpeechConfig` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  - `untriaged-bulk-generation` entry initialized in `apis/speech/judgement_queue.yaml` with `status: open`.
