@@ -107,6 +107,13 @@ func findServiceName(client any) string {
 		method := goType.Method(i)
 		goTypeMethodNames[method.Name] = true
 
+		for j := 0; j < method.Type.NumIn(); j++ {
+			in := method.Type.In(j)
+			if in.AssignableTo(protoMessageType) {
+				discoveredProtobufTypes = append(discoveredProtobufTypes, in)
+			}
+		}
+
 		for j := 0; j < method.Type.NumOut(); j++ {
 			out := method.Type.Out(j)
 			if out.AssignableTo(protoMessageType) {

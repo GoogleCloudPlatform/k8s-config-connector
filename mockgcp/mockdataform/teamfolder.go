@@ -31,13 +31,7 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
-// TeamFolderV1 implements the mock service for TeamFolder.
-type TeamFolderV1 struct {
-	*MockService
-	gw_v1.UnimplementedDataformServer
-}
-
-func (r *TeamFolderV1) GetTeamFolder(ctx context.Context, request *gw_v1.GetTeamFolderRequest) (*gw_v1.TeamFolder, error) {
+func (r *DataformV1) GetTeamFolder(ctx context.Context, request *gw_v1.GetTeamFolderRequest) (*gw_v1.TeamFolder, error) {
 	name, err := r.parseDataformTeamFolder(request.Name)
 	if err != nil {
 		return nil, err
@@ -55,7 +49,7 @@ func (r *TeamFolderV1) GetTeamFolder(ctx context.Context, request *gw_v1.GetTeam
 	return obj, nil
 }
 
-func (r *TeamFolderV1) CreateTeamFolder(ctx context.Context, request *gw_v1.CreateTeamFolderRequest) (*gw_v1.TeamFolder, error) {
+func (r *DataformV1) CreateTeamFolder(ctx context.Context, request *gw_v1.CreateTeamFolderRequest) (*gw_v1.TeamFolder, error) {
 	name, err := r.parseDataformTeamFolder(request.TeamFolder.Name)
 	if err != nil {
 		return nil, err
@@ -68,8 +62,8 @@ func (r *TeamFolderV1) CreateTeamFolder(ctx context.Context, request *gw_v1.Crea
 
 	obj := proto.Clone(request.TeamFolder).(*gw_v1.TeamFolder)
 	obj.Name = fqn
-	obj.CreatorIamPrincipal = "user:overseer-kcc-tester@" + name.Project.ID + ".iam.gserviceaccount.com"
-	obj.InternalMetadata = `{"db_metadata_insert_time":"2026-07-23T06:37:50.505637Z","db_metadata_update_time":"2026-07-23T06:37:50.505637Z","last_modified_time":"2026-07-23T06:37:50.482804Z","path_to_root":"teamFolder_00000000-0000-0000-0000-000000000001","state":"STATE_ACTIVE"}`
+	obj.CreatorIamPrincipal = proto.String("user:overseer-kcc-tester@" + name.Project.ID + ".iam.gserviceaccount.com")
+	obj.InternalMetadata = proto.String(`{"db_metadata_insert_time":"2026-07-23T06:37:50.505637Z","db_metadata_update_time":"2026-07-23T06:37:50.505637Z","last_modified_time":"2026-07-23T06:37:50.482804Z","path_to_root":"teamFolder_00000000-0000-0000-0000-000000000001","state":"STATE_ACTIVE"}`)
 	now := time.Now()
 	obj.CreateTime = timestamppb.New(now)
 	obj.UpdateTime = timestamppb.New(now)
@@ -81,7 +75,7 @@ func (r *TeamFolderV1) CreateTeamFolder(ctx context.Context, request *gw_v1.Crea
 	return obj, nil
 }
 
-func (r *TeamFolderV1) UpdateTeamFolder(ctx context.Context, request *gw_v1.UpdateTeamFolderRequest) (*gw_v1.TeamFolder, error) {
+func (r *DataformV1) UpdateTeamFolder(ctx context.Context, request *gw_v1.UpdateTeamFolderRequest) (*gw_v1.TeamFolder, error) {
 	name, err := r.parseDataformTeamFolder(request.TeamFolder.Name)
 	if err != nil {
 		return nil, err
@@ -114,7 +108,7 @@ func (r *TeamFolderV1) UpdateTeamFolder(ctx context.Context, request *gw_v1.Upda
 	return obj, nil
 }
 
-func (r *TeamFolderV1) DeleteTeamFolder(ctx context.Context, request *gw_v1.DeleteTeamFolderRequest) (*empty.Empty, error) {
+func (r *DataformV1) DeleteTeamFolder(ctx context.Context, request *gw_v1.DeleteTeamFolderRequest) (*empty.Empty, error) {
 	name, err := r.parseDataformTeamFolder(request.Name)
 	if err != nil {
 		return nil, err

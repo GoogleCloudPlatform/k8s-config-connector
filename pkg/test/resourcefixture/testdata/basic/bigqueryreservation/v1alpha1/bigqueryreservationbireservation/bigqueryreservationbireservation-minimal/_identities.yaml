@@ -1,0 +1,6 @@
+- caisURL: //bigqueryreservation.googleapis.com/projects/${projectId}/locations/us-west1/biReservation
+  group: bigqueryreservation.cnrm.cloud.google.com
+  kind: BigQueryReservationBIReservation
+  name: bqbi-minimal-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1

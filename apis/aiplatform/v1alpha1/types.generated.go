@@ -17,20 +17,44 @@
 // krm.group: aiplatform.cnrm.cloud.google.com
 // krm.version: v1alpha1
 // proto.service: google.cloud.aiplatform.v1,google.cloud.aiplatform.v1beta1
+// proto.service: google.cloud.aiplatform.v1
+// proto.service: google.cloud.aiplatform.v1beta1
 // resource: AIPlatformPersistentResource:PersistentResource
-// resource: VertexAISpecialistPool:SpecialistPool
+// resource: AIPlatformSpecialistPool:SpecialistPool
 // resource: AIPlatformModel:Model
 // resource: VertexAIFeatureOnlineStore:FeatureOnlineStore
-// resource: VertexAIPipelineJob:PipelineJob
 // resource: VertexAITuningJob:TuningJob
 // resource: VertexAIStudy:Study
 // resource: VertexAITrainingPipeline:TrainingPipeline
-// resource: VertexAISchedule:Schedule
 // resource: AIPlatformReasoningEngine:ReasoningEngine
+// resource: AIPlatformFeatureView:FeatureView
+// resource: AIPlatformNotebookRuntimeTemplate:NotebookRuntimeTemplate
+// resource: AIPlatformOnlineEvaluator:google.cloud.aiplatform.v1beta1.OnlineEvaluator
+// resource: AIPlatformCustomJob:CustomJob
+// resource: AIPlatformHyperparameterTuningJob:HyperparameterTuningJob
+// resource: AIPlatformSchedule:Schedule
+// resource: AIPlatformModelMonitor:ModelMonitor
+// resource: AIPlatformOnlineEvaluator:OnlineEvaluator
+// resource: AIPlatformModelDeploymentMonitoringJob:ModelDeploymentMonitoringJob
+// resource: AIPlatformCachedContent:CachedContent
+// resource: AIPlatformPipelineJob:PipelineJob
+// resource: AIPlatformRAGCorpus:RagCorpus
+// resource: AIPlatformArtifact:Artifact
+// resource: AIPlatformContext:Context
+// resource: AIPlatformExecution:Execution
+// resource: AIPlatformNotebookExecutionJob:NotebookExecutionJob
+// resource: AIPlatformBatchPredictionJob:BatchPredictionJob
+// resource: AIPlatformNasJob:NasJob
+// resource: AIPlatformRAGEngineConfig:RagEngineConfig
+// resource: AIPlatformAgentAnomalyDetectionScope:AgentAnomalyDetectionScope
+// resource: AIPlatformRAGFile:RagFile
 
 package v1alpha1
 
-import apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
+import (
+	common "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common"
+	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
+)
 
 /* unreachable type Artifact
 // +kcc:proto=google.cloud.aiplatform.v1.Artifact
@@ -96,6 +120,226 @@ type Artifact struct {
 }
 */
 
+// +kcc:proto=google.cloud.aiplatform.v1.AutomaticResources
+type AutomaticResources struct {
+	// Immutable. The minimum number of replicas that will be always deployed on.
+	//  If traffic against it increases, it may dynamically be deployed onto more
+	//  replicas up to
+	//  [max_replica_count][google.cloud.aiplatform.v1.AutomaticResources.max_replica_count],
+	//  and as traffic decreases, some of these extra replicas may be freed. If the
+	//  requested value is too large, the deployment will error.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.AutomaticResources.min_replica_count
+	MinReplicaCount *int32 `json:"minReplicaCount,omitempty"`
+
+	// Immutable. The maximum number of replicas that may be deployed on when the
+	//  traffic against it increases. If the requested value is too large, the
+	//  deployment will error, but if deployment succeeds then the ability to scale
+	//  to that many replicas is guaranteed (barring service outages). If traffic
+	//  increases beyond what its replicas at maximum may handle, a portion of the
+	//  traffic will be dropped. If this value is not provided, a no upper bound
+	//  for scaling under heavy traffic will be assume, though Vertex AI may be
+	//  unable to scale beyond certain replica number.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.AutomaticResources.max_replica_count
+	MaxReplicaCount *int32 `json:"maxReplicaCount,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.BatchPredictionJob.InputConfig
+type BatchPredictionJob_InputConfig struct {
+	// The Cloud Storage location for the input instances.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.BatchPredictionJob.InputConfig.gcs_source
+	GCSSource *GCSSourceWithRequired `json:"gcsSource,omitempty"`
+
+	// The BigQuery location of the input table.
+	//  The schema of the table should be in the format described by the given
+	//  context OpenAPI Schema, if one is provided. The table may contain
+	//  additional columns that are not described by the schema, and they will
+	//  be ignored.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.BatchPredictionJob.InputConfig.bigquery_source
+	BigquerySource *BigQuerySourceWithRequired `json:"bigquerySource,omitempty"`
+
+	// A Vertex Managed Dataset. Currently, only datasets of type Multimodal
+	//  are supported.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.BatchPredictionJob.InputConfig.vertex_multimodal_dataset_source
+	VertexMultimodalDatasetSource *VertexMultimodalDatasetSource `json:"vertexMultimodalDatasetSource,omitempty"`
+
+	// Required. The format in which instances are given, must be one of the
+	//  [Model's][google.cloud.aiplatform.v1.BatchPredictionJob.model]
+	//  [supported_input_storage_formats][google.cloud.aiplatform.v1.Model.supported_input_storage_formats].
+	// +kcc:proto:field=google.cloud.aiplatform.v1.BatchPredictionJob.InputConfig.instances_format
+	// +required
+	InstancesFormat *string `json:"instancesFormat,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.BatchPredictionJob.InstanceConfig
+type BatchPredictionJob_InstanceConfig struct {
+	// The format of the instance that the Model accepts. Vertex AI will
+	//  convert compatible
+	//  [batch prediction input instance
+	//  formats][google.cloud.aiplatform.v1.BatchPredictionJob.InputConfig.instances_format]
+	//  to the specified format.
+	//
+	//  Supported values are:
+	//
+	//  * `object`: Each input is converted to JSON object format.
+	//      * For `bigquery`, each row is converted to an object.
+	//      * For `jsonl`, each line of the JSONL input must be an object.
+	//      * Does not apply to `csv`, `file-list`, `tf-record`, or
+	//        `tf-record-gzip`.
+	//
+	//  * `array`: Each input is converted to JSON array format.
+	//      * For `bigquery`, each row is converted to an array. The order
+	//        of columns is determined by the BigQuery column order, unless
+	//        [included_fields][google.cloud.aiplatform.v1.BatchPredictionJob.InstanceConfig.included_fields]
+	//        is populated.
+	//        [included_fields][google.cloud.aiplatform.v1.BatchPredictionJob.InstanceConfig.included_fields]
+	//        must be populated for specifying field orders.
+	//      * For `jsonl`, if each line of the JSONL input is an object,
+	//        [included_fields][google.cloud.aiplatform.v1.BatchPredictionJob.InstanceConfig.included_fields]
+	//        must be populated for specifying field orders.
+	//      * Does not apply to `csv`, `file-list`, `tf-record`, or
+	//        `tf-record-gzip`.
+	//
+	//  If not specified, Vertex AI converts the batch prediction input as
+	//  follows:
+	//
+	//   * For `bigquery` and `csv`, the behavior is the same as `array`. The
+	//     order of columns is the same as defined in the file or table, unless
+	//     [included_fields][google.cloud.aiplatform.v1.BatchPredictionJob.InstanceConfig.included_fields]
+	//     is populated.
+	//   * For `jsonl`, the prediction instance format is determined by
+	//     each line of the input.
+	//   * For `tf-record`/`tf-record-gzip`, each record will be converted to
+	//     an object in the format of `{"b64": <value>}`, where `<value>` is
+	//     the Base64-encoded string of the content of the record.
+	//   * For `file-list`, each file in the list will be converted to an
+	//     object in the format of `{"b64": <value>}`, where `<value>` is
+	//     the Base64-encoded string of the content of the file.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.BatchPredictionJob.InstanceConfig.instance_type
+	InstanceType *string `json:"instanceType,omitempty"`
+
+	// The name of the field that is considered as a key.
+	//
+	//  The values identified by the key field is not included in the transformed
+	//  instances that is sent to the Model. This is similar to
+	//  specifying this name of the field in
+	//  [excluded_fields][google.cloud.aiplatform.v1.BatchPredictionJob.InstanceConfig.excluded_fields].
+	//  In addition, the batch prediction output will not include the instances.
+	//  Instead the output will only include the value of the key field, in a
+	//  field named `key` in the output:
+	//
+	//   * For `jsonl` output format, the output will have a `key` field
+	//     instead of the `instance` field.
+	//   * For `csv`/`bigquery` output format, the output will have have a `key`
+	//     column instead of the instance feature columns.
+	//
+	//  The input must be JSONL with objects at each line, CSV, BigQuery
+	//  or TfRecord.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.BatchPredictionJob.InstanceConfig.key_field
+	KeyField *string `json:"keyField,omitempty"`
+
+	// Fields that will be included in the prediction instance that is
+	//  sent to the Model.
+	//
+	//  If
+	//  [instance_type][google.cloud.aiplatform.v1.BatchPredictionJob.InstanceConfig.instance_type]
+	//  is `array`, the order of field names in included_fields also determines
+	//  the order of the values in the array.
+	//
+	//  When included_fields is populated,
+	//  [excluded_fields][google.cloud.aiplatform.v1.BatchPredictionJob.InstanceConfig.excluded_fields]
+	//  must be empty.
+	//
+	//  The input must be JSONL with objects at each line, BigQuery
+	//  or TfRecord.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.BatchPredictionJob.InstanceConfig.included_fields
+	IncludedFields []string `json:"includedFields,omitempty"`
+
+	// Fields that will be excluded in the prediction instance that is
+	//  sent to the Model.
+	//
+	//  Excluded will be attached to the batch prediction output if
+	//  [key_field][google.cloud.aiplatform.v1.BatchPredictionJob.InstanceConfig.key_field]
+	//  is not specified.
+	//
+	//  When excluded_fields is populated,
+	//  [included_fields][google.cloud.aiplatform.v1.BatchPredictionJob.InstanceConfig.included_fields]
+	//  must be empty.
+	//
+	//  The input must be JSONL with objects at each line, BigQuery
+	//  or TfRecord.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.BatchPredictionJob.InstanceConfig.excluded_fields
+	ExcludedFields []string `json:"excludedFields,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.BatchPredictionJob.OutputConfig
+type BatchPredictionJob_OutputConfig struct {
+	// The Cloud Storage location of the directory where the output is
+	//  to be written to. In the given directory a new directory is created.
+	//  Its name is `prediction-<model-display-name>-<job-create-time>`,
+	//  where timestamp is in YYYY-MM-DDThh:mm:ss.sssZ ISO-8601 format.
+	//  Inside of it files `predictions_0001.<extension>`,
+	//  `predictions_0002.<extension>`, ..., `predictions_N.<extension>`
+	//  are created where `<extension>` depends on chosen
+	//  [predictions_format][google.cloud.aiplatform.v1.BatchPredictionJob.OutputConfig.predictions_format],
+	//  and N may equal 0001 and depends on the total number of successfully
+	//  predicted instances. If the Model has both
+	//  [instance][google.cloud.aiplatform.v1.PredictSchemata.instance_schema_uri]
+	//  and
+	//  [prediction][google.cloud.aiplatform.v1.PredictSchemata.parameters_schema_uri]
+	//  schemata defined then each such file contains predictions as per the
+	//  [predictions_format][google.cloud.aiplatform.v1.BatchPredictionJob.OutputConfig.predictions_format].
+	//  If prediction for any instance failed (partially or completely), then
+	//  an additional `errors_0001.<extension>`, `errors_0002.<extension>`,...,
+	//  `errors_N.<extension>` files are created (N depends on total number
+	//  of failed predictions). These files contain the failed instances,
+	//  as per their schema, followed by an additional `error` field which as
+	//  value has [google.rpc.Status][google.rpc.Status]
+	//  containing only `code` and `message` fields.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.BatchPredictionJob.OutputConfig.gcs_destination
+	GCSDestination *GCSDestinationWithRequired `json:"gcsDestination,omitempty"`
+
+	// The BigQuery project or dataset location where the output is to be
+	//  written to. If project is provided, a new dataset is created with name
+	//  `prediction_<model-display-name>_<job-create-time>`
+	//  where <model-display-name> is made
+	//  BigQuery-dataset-name compatible (for example, most special characters
+	//  become underscores), and timestamp is in
+	//  YYYY_MM_DDThh_mm_ss_sssZ "based on ISO-8601" format. In the dataset
+	//  two tables will be created, `predictions`, and `errors`.
+	//  If the Model has both
+	//  [instance][google.cloud.aiplatform.v1.PredictSchemata.instance_schema_uri]
+	//  and
+	//  [prediction][google.cloud.aiplatform.v1.PredictSchemata.parameters_schema_uri]
+	//  schemata defined then the tables have columns as follows: The
+	//  `predictions` table contains instances for which the prediction
+	//  succeeded, it has columns as per a concatenation of the Model's
+	//  instance and prediction schemata. The `errors` table contains rows for
+	//  which the prediction has failed, it has instance columns, as per the
+	//  instance schema, followed by a single "errors" column, which as values
+	//  has [google.rpc.Status][google.rpc.Status]
+	//  represented as a STRUCT, and containing only `code` and `message`.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.BatchPredictionJob.OutputConfig.bigquery_destination
+	BigqueryDestination *BigQueryDestination `json:"bigqueryDestination,omitempty"`
+
+	// The details for a Vertex Multimodal Dataset that will be created for
+	//  the output.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.BatchPredictionJob.OutputConfig.vertex_multimodal_dataset_destination
+	VertexMultimodalDatasetDestination *VertexMultimodalDatasetDestination `json:"vertexMultimodalDatasetDestination,omitempty"`
+
+	// Required. The format in which Vertex AI gives the predictions, must be
+	//  one of the [Model's][google.cloud.aiplatform.v1.BatchPredictionJob.model]
+	//  [supported_output_storage_formats][google.cloud.aiplatform.v1.Model.supported_output_storage_formats].
+	// +kcc:proto:field=google.cloud.aiplatform.v1.BatchPredictionJob.OutputConfig.predictions_format
+	// +required
+	PredictionsFormat *string `json:"predictionsFormat,omitempty"`
+}
+
+/* unreachable type BatchPredictionJob_OutputInfo
+// +kcc:proto=google.cloud.aiplatform.v1.BatchPredictionJob.OutputInfo
+type BatchPredictionJob_OutputInfo struct {
+}
+*/
+
 // +kcc:proto=google.cloud.aiplatform.v1.BigQueryDestination
 type BigQueryDestination struct {
 	// Required. BigQuery URI to a project or table, up to 2000 characters long.
@@ -111,6 +355,27 @@ type BigQueryDestination struct {
 	//  `bq://projectId.bqDatasetId.bqTableId`.
 	// +kcc:proto:field=google.cloud.aiplatform.v1.BigQueryDestination.output_uri
 	OutputURI *string `json:"outputURI,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.BigQuerySource
+type BigQuerySource struct {
+	// Required. BigQuery URI to a table, up to 2000 characters long.
+	//  Accepted forms:
+	//
+	//  *  BigQuery path. For example: `bq://projectId.bqDatasetId.bqTableId`.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.BigQuerySource.input_uri
+	InputURI *string `json:"inputURI,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.BigQuerySource
+type BigQuerySourceWithRequired struct {
+	// Required. BigQuery URI to a table, up to 2000 characters long.
+	//  Accepted forms:
+	//
+	//  *  BigQuery path. For example: `bq://projectId.bqDatasetId.bqTableId`.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.BigQuerySource.input_uri
+	// +required
+	InputURI *string `json:"inputURI,omitempty"`
 }
 
 // +kcc:proto=google.cloud.aiplatform.v1.Blob
@@ -132,6 +397,29 @@ type BlurBaselineConfig struct {
 	//  images) baseline.
 	// +kcc:proto:field=google.cloud.aiplatform.v1.BlurBaselineConfig.max_blur_sigma
 	MaxBlurSigma *float32 `json:"maxBlurSigma,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.CachedContent.UsageMetadata
+type CachedContent_UsageMetadata struct {
+	// Total number of tokens that the cached content consumes.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.CachedContent.UsageMetadata.total_token_count
+	TotalTokenCount *int32 `json:"totalTokenCount,omitempty"`
+
+	// Number of text characters.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.CachedContent.UsageMetadata.text_count
+	TextCount *int32 `json:"textCount,omitempty"`
+
+	// Number of images.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.CachedContent.UsageMetadata.image_count
+	ImageCount *int32 `json:"imageCount,omitempty"`
+
+	// Duration of video in seconds.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.CachedContent.UsageMetadata.video_duration_seconds
+	VideoDurationSeconds *int32 `json:"videoDurationSeconds,omitempty"`
+
+	// Duration of audio in seconds.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.CachedContent.UsageMetadata.audio_duration_seconds
+	AudioDurationSeconds *int32 `json:"audioDurationSeconds,omitempty"`
 }
 
 /* unreachable type Checkpoint
@@ -163,6 +451,65 @@ type CodeExecutionResult struct {
 	Output *string `json:"output,omitempty"`
 }
 
+// +kcc:proto=google.cloud.aiplatform.v1.ColabImage
+type ColabImage struct {
+	// Optional. The release name of the NotebookRuntime Colab image, e.g.
+	//  "py310". If not specified, detault to the latest release.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ColabImage.release_name
+	ReleaseName *string `json:"releaseName,omitempty"`
+}
+
+/* unreachable type CompletionStats
+// +kcc:proto=google.cloud.aiplatform.v1.CompletionStats
+type CompletionStats struct {
+}
+*/
+
+// +kcc:proto=google.cloud.aiplatform.v1.ContainerSpec
+type ContainerSpec struct {
+	// Required. The URI of a container image in the Container Registry that is to
+	//  be run on each worker replica.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ContainerSpec.image_uri
+	ImageURI *string `json:"imageURI,omitempty"`
+
+	// The command to be invoked when the container is started.
+	//  It overrides the entrypoint instruction in Dockerfile when provided.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ContainerSpec.command
+	Command []string `json:"command,omitempty"`
+
+	// The arguments to be passed when starting the container.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ContainerSpec.args
+	Args []string `json:"args,omitempty"`
+
+	// Environment variables to be passed to the container.
+	//  Maximum limit is 100.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ContainerSpec.env
+	Env []EnvVar `json:"env,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.ContainerSpec
+type ContainerSpecWithRequired struct {
+	// Required. The URI of a container image in the Container Registry that is to
+	//  be run on each worker replica.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ContainerSpec.image_uri
+	// +required
+	ImageURI *string `json:"imageURI,omitempty"`
+
+	// The command to be invoked when the container is started.
+	//  It overrides the entrypoint instruction in Dockerfile when provided.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ContainerSpec.command
+	Command []string `json:"command,omitempty"`
+
+	// The arguments to be passed when starting the container.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ContainerSpec.args
+	Args []string `json:"args,omitempty"`
+
+	// Environment variables to be passed to the container.
+	//  Maximum limit is 100.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ContainerSpec.env
+	Env []EnvVarWithRequired `json:"env,omitempty"`
+}
+
 // +kcc:proto=google.cloud.aiplatform.v1.Content
 type Content struct {
 	// Optional. The producer of the content. Must be either 'user' or 'model'.
@@ -178,6 +525,44 @@ type Content struct {
 	Parts []Part `json:"parts,omitempty"`
 }
 
+/* unreachable type CorpusStatus
+// +kcc:proto=google.cloud.aiplatform.v1.CorpusStatus
+type CorpusStatus struct {
+}
+*/
+
+/* unreachable type CustomJob
+// +kcc:proto=google.cloud.aiplatform.v1.CustomJob
+type CustomJob struct {
+
+	// Required. The display name of the CustomJob.
+	//  The name can be up to 128 characters long and can consist of any UTF-8
+	//  characters.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.CustomJob.display_name
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// Required. Job spec.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.CustomJob.job_spec
+	JobSpec *CustomJobSpec `json:"jobSpec,omitempty"`
+
+	// The labels with user-defined metadata to organize CustomJobs.
+	//
+	//  Label keys and values can be no longer than 64 characters
+	//  (Unicode codepoints), can only contain lowercase letters, numeric
+	//  characters, underscores and dashes. International characters are allowed.
+	//
+	//  See https://goo.gl/xmQnxf for more information and examples of labels.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.CustomJob.labels
+	Labels map[string]string `json:"labels,omitempty"`
+
+	// Customer-managed encryption key options for a CustomJob. If this is set,
+	//  then all resources created by the CustomJob will be encrypted with the
+	//  provided encryption key.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.CustomJob.encryption_spec
+	EncryptionSpec *EncryptionSpec `json:"encryptionSpec,omitempty"`
+}
+*/
+
 // +kcc:proto=google.cloud.aiplatform.v1.DeployedModelRef
 type DeployedModelRef struct {
 	// Immutable. A resource name of an Endpoint.
@@ -189,17 +574,47 @@ type DeployedModelRef struct {
 	DeployedModelID *string `json:"deployedModelID,omitempty"`
 }
 
+// +kcc:proto=google.cloud.aiplatform.v1.DirectUploadSource
+type DirectUploadSource struct {
+}
+
 // +kcc:proto=google.cloud.aiplatform.v1.DiskSpec
 type DiskSpec struct {
-	// Type of the boot disk (default is "pd-ssd").
-	//  Valid values: "pd-ssd" (Persistent Disk Solid State Drive) or
-	//  "pd-standard" (Persistent Disk Hard Disk Drive).
+	// Type of the boot disk. For non-A3U machines, the default value is
+	//  "pd-ssd", for A3U machines, the default value is "hyperdisk-balanced".
+	//  Valid values: "pd-ssd" (Persistent Disk Solid State Drive),
+	//  "pd-standard" (Persistent Disk Hard Disk Drive) or "hyperdisk-balanced".
 	// +kcc:proto:field=google.cloud.aiplatform.v1.DiskSpec.boot_disk_type
 	BootDiskType *string `json:"bootDiskType,omitempty"`
 
 	// Size in GB of the boot disk (default is 100GB).
 	// +kcc:proto:field=google.cloud.aiplatform.v1.DiskSpec.boot_disk_size_gb
 	BootDiskSizeGB *int32 `json:"bootDiskSizeGB,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.DynamicRetrievalConfig
+type DynamicRetrievalConfig struct {
+	// The mode of the predictor to be used in dynamic retrieval.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.DynamicRetrievalConfig.mode
+	Mode *string `json:"mode,omitempty"`
+
+	// Optional. The threshold to be used in dynamic retrieval.
+	//  If not set, a system default value is used.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.DynamicRetrievalConfig.dynamic_threshold
+	DynamicThreshold *float32 `json:"dynamicThreshold,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.EnterpriseWebSearch
+type EnterpriseWebSearch struct {
+	// Optional. List of domains to be excluded from the search results.
+	//  The default limit is 2000 domains.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.EnterpriseWebSearch.exclude_domains
+	ExcludeDomains []string `json:"excludeDomains,omitempty"`
+
+	// Optional. Sites with confidence level chosen & above this value will be
+	//  blocked from the search results.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.EnterpriseWebSearch.blocking_confidence
+	BlockingConfidence *string `json:"blockingConfidence,omitempty"`
 }
 
 // +kcc:proto=google.cloud.aiplatform.v1.EnvVar
@@ -216,6 +631,25 @@ type EnvVar struct {
 	//  references will never be expanded, regardless of whether the variable
 	//  exists or not.
 	// +kcc:proto:field=google.cloud.aiplatform.v1.EnvVar.value
+	Value *string `json:"value,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.EnvVar
+type EnvVarWithRequired struct {
+	// Required. Name of the environment variable. Must be a valid C identifier.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.EnvVar.name
+	// +required
+	Name *string `json:"name,omitempty"`
+
+	// Required. Variables that reference a $(VAR_NAME) are expanded
+	//  using the previous defined environment variables in the container and
+	//  any service environment variables. If a variable cannot be resolved,
+	//  the reference in the input string will be unchanged. The $(VAR_NAME)
+	//  syntax can be escaped with a double $$, ie: $$(VAR_NAME). Escaped
+	//  references will never be expanded, regardless of whether the variable
+	//  exists or not.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.EnvVar.value
+	// +required
 	Value *string `json:"value,omitempty"`
 }
 
@@ -242,6 +676,31 @@ type Examples struct {
 	NeighborCount *int32 `json:"neighborCount,omitempty"`
 }
 
+/* unreachable type ExamplesWithRequired
+// +kcc:proto=google.cloud.aiplatform.v1.Examples
+type ExamplesWithRequired struct {
+	// The Cloud Storage input instances.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Examples.example_gcs_source
+	ExampleGCSSource *Examples_ExampleGCSSourceWithRequired `json:"exampleGCSSource,omitempty"`
+
+	// The full configuration for the generated index, the semantics are the
+	//  same as [metadata][google.cloud.aiplatform.v1.Index.metadata] and should
+	//  match
+	//  [NearestNeighborSearchConfig](https://cloud.google.com/vertex-ai/docs/explainable-ai/configuring-explanations-example-based#nearest-neighbor-search-config).
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Examples.nearest_neighbor_search_config
+	NearestNeighborSearchConfig *Value `json:"nearestNeighborSearchConfig,omitempty"`
+
+	// Simplified preset configuration, which automatically sets configuration
+	//  values based on the desired query speed-precision trade-off and modality.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Examples.presets
+	Presets *Presets `json:"presets,omitempty"`
+
+	// The number of neighbors to return when querying for examples.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Examples.neighbor_count
+	NeighborCount *int32 `json:"neighborCount,omitempty"`
+}
+*/
+
 // +kcc:proto=google.cloud.aiplatform.v1.Examples.ExampleGcsSource
 type Examples_ExampleGCSSource struct {
 	// The format in which instances are given, if not specified, assume it's
@@ -253,6 +712,20 @@ type Examples_ExampleGCSSource struct {
 	// +kcc:proto:field=google.cloud.aiplatform.v1.Examples.ExampleGcsSource.gcs_source
 	GCSSource *GCSSource `json:"gcsSource,omitempty"`
 }
+
+/* unreachable type Examples_ExampleGCSSourceWithRequired
+// +kcc:proto=google.cloud.aiplatform.v1.Examples.ExampleGcsSource
+type Examples_ExampleGCSSourceWithRequired struct {
+	// The format in which instances are given, if not specified, assume it's
+	//  JSONL format. Currently only JSONL format is supported.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Examples.ExampleGcsSource.data_format
+	DataFormat *string `json:"dataFormat,omitempty"`
+
+	// The Cloud Storage location for the input instances.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Examples.ExampleGcsSource.gcs_source
+	GCSSource *GCSSourceWithRequired `json:"gcsSource,omitempty"`
+}
+*/
 
 // +kcc:proto=google.cloud.aiplatform.v1.ExecutableCode
 type ExecutableCode struct {
@@ -483,6 +956,18 @@ type ExplanationSpec struct {
 	Metadata *ExplanationMetadata `json:"metadata,omitempty"`
 }
 
+// +kcc:proto=google.cloud.aiplatform.v1.ExplanationSpec
+type ExplanationSpecWithRequired struct {
+	// Required. Parameters that configure explaining of the Model's predictions.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ExplanationSpec.parameters
+	// +required
+	Parameters *ExplanationParameters `json:"parameters,omitempty"`
+
+	// Optional. Metadata describing the Model's input and output for explanation.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ExplanationSpec.metadata
+	Metadata *ExplanationMetadata `json:"metadata,omitempty"`
+}
+
 // +kcc:proto=google.cloud.aiplatform.v1.FeatureNoiseSigma
 type FeatureNoiseSigma struct {
 	// Noise sigma per feature. No noise is added to features that are not set.
@@ -507,6 +992,159 @@ type FeatureNoiseSigma_NoiseSigmaForFeature struct {
 	Sigma *float32 `json:"sigma,omitempty"`
 }
 
+// +kcc:proto=google.cloud.aiplatform.v1.FeatureView.BigQuerySource
+type FeatureView_BigQuerySource struct {
+	// Required. The BigQuery view URI that will be materialized on each sync
+	//  trigger based on FeatureView.SyncConfig.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FeatureView.BigQuerySource.uri
+	// +required
+	URI *string `json:"uri,omitempty"`
+
+	// Required. Columns to construct entity_id / row keys.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FeatureView.BigQuerySource.entity_id_columns
+	// +required
+	EntityIDColumns []string `json:"entityIDColumns,omitempty"`
+}
+
+/* unreachable type FeatureView_BigtableMetadata
+// +kcc:proto=google.cloud.aiplatform.v1.FeatureView.BigtableMetadata
+type FeatureView_BigtableMetadata struct {
+}
+*/
+
+// +kcc:proto=google.cloud.aiplatform.v1.FeatureView.FeatureRegistrySource
+type FeatureView_FeatureRegistrySource struct {
+	// Required. List of features that need to be synced to Online Store.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FeatureView.FeatureRegistrySource.feature_groups
+	// +required
+	FeatureGroups []FeatureView_FeatureRegistrySource_FeatureGroup `json:"featureGroups,omitempty"`
+
+	// Optional. The project number of the parent project of the Feature Groups.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FeatureView.FeatureRegistrySource.project_number
+	ProjectNumber *int64 `json:"projectNumber,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.FeatureView.FeatureRegistrySource.FeatureGroup
+type FeatureView_FeatureRegistrySource_FeatureGroup struct {
+	// Required. Identifier of the feature group.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FeatureView.FeatureRegistrySource.FeatureGroup.feature_group_id
+	// +required
+	FeatureGroupID *string `json:"featureGroupID,omitempty"`
+
+	// Required. Identifiers of features under the feature group.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FeatureView.FeatureRegistrySource.FeatureGroup.feature_ids
+	// +required
+	FeatureIDs []string `json:"featureIDs,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.FeatureView.IndexConfig
+type FeatureView_IndexConfig struct {
+	// Optional. Configuration options for the tree-AH algorithm (Shallow tree
+	//  + Asymmetric Hashing). Please refer to this paper for more details:
+	//  https://arxiv.org/abs/1908.10396
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FeatureView.IndexConfig.tree_ah_config
+	TreeAhConfig *FeatureView_IndexConfig_TreeAhConfig `json:"treeAhConfig,omitempty"`
+
+	// Optional. Configuration options for using brute force search, which
+	//  simply implements the standard linear search in the database for each
+	//  query. It is primarily meant for benchmarking and to generate the
+	//  ground truth for approximate search.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FeatureView.IndexConfig.brute_force_config
+	BruteForceConfig *FeatureView_IndexConfig_BruteForceConfig `json:"bruteForceConfig,omitempty"`
+
+	// Optional. Column of embedding. This column contains the source data to
+	//  create index for vector search. embedding_column must be set when using
+	//  vector search.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FeatureView.IndexConfig.embedding_column
+	EmbeddingColumn *string `json:"embeddingColumn,omitempty"`
+
+	// Optional. Columns of features that're used to filter vector search
+	//  results.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FeatureView.IndexConfig.filter_columns
+	FilterColumns []string `json:"filterColumns,omitempty"`
+
+	// Optional. Column of crowding. This column contains crowding attribute
+	//  which is a constraint on a neighbor list produced by
+	//  [FeatureOnlineStoreService.SearchNearestEntities][google.cloud.aiplatform.v1.FeatureOnlineStoreService.SearchNearestEntities]
+	//  to diversify search results. If
+	//  [NearestNeighborQuery.per_crowding_attribute_neighbor_count][google.cloud.aiplatform.v1.NearestNeighborQuery.per_crowding_attribute_neighbor_count]
+	//  is set to K in
+	//  [SearchNearestEntitiesRequest][google.cloud.aiplatform.v1.SearchNearestEntitiesRequest],
+	//  it's guaranteed that no more than K entities of the same crowding
+	//  attribute are returned in the response.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FeatureView.IndexConfig.crowding_column
+	CrowdingColumn *string `json:"crowdingColumn,omitempty"`
+
+	// Optional. The number of dimensions of the input embedding.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FeatureView.IndexConfig.embedding_dimension
+	EmbeddingDimension *int32 `json:"embeddingDimension,omitempty"`
+
+	// Optional. The distance measure used in nearest neighbor search.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FeatureView.IndexConfig.distance_measure_type
+	DistanceMeasureType *string `json:"distanceMeasureType,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.FeatureView.IndexConfig.BruteForceConfig
+type FeatureView_IndexConfig_BruteForceConfig struct {
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.FeatureView.IndexConfig.TreeAHConfig
+type FeatureView_IndexConfig_TreeAhConfig struct {
+	// Optional. Number of embeddings on each leaf node. The default value is
+	//  1000 if not set.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FeatureView.IndexConfig.TreeAHConfig.leaf_node_embedding_count
+	LeafNodeEmbeddingCount *int64 `json:"leafNodeEmbeddingCount,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.FeatureView.OptimizedConfig
+type FeatureView_OptimizedConfig struct {
+	// Optional. A description of resources that the FeatureView uses, which to
+	//  large degree are decided by Vertex AI, and optionally allows only a
+	//  modest additional configuration. If min_replica_count is not set, the
+	//  default value is 2. If max_replica_count is not set, the default value
+	//  is 6. The max allowed replica count is 1000.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FeatureView.OptimizedConfig.automatic_resources
+	AutomaticResources *AutomaticResources `json:"automaticResources,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.FeatureView.SyncConfig
+type FeatureView_SyncConfig struct {
+	// Cron schedule (https://en.wikipedia.org/wiki/Cron) to launch scheduled
+	//  runs. To explicitly set a timezone to the cron tab, apply a prefix in
+	//  the cron tab: "CRON_TZ=${IANA_TIME_ZONE}" or "TZ=${IANA_TIME_ZONE}".
+	//  The ${IANA_TIME_ZONE} may only be a valid string from IANA time zone
+	//  database. For example, "CRON_TZ=America/New_York 1 * * * *", or
+	//  "TZ=America/New_York 1 * * * *".
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FeatureView.SyncConfig.cron
+	Cron *string `json:"cron,omitempty"`
+
+	// Optional. If true, syncs the FeatureView in a continuous manner to Online
+	//  Store.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FeatureView.SyncConfig.continuous
+	Continuous *bool `json:"continuous,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.FeatureView.VertexRagSource
+type FeatureView_VertexRagSource struct {
+	// Required. The BigQuery view/table URI that will be materialized on each
+	//  manual sync trigger. The table/view is expected to have the following
+	//  columns and types at least:
+	//   - `corpus_id` (STRING, NULLABLE/REQUIRED)
+	//   - `file_id` (STRING, NULLABLE/REQUIRED)
+	//   - `chunk_id` (STRING, NULLABLE/REQUIRED)
+	//   - `chunk_data_type` (STRING, NULLABLE/REQUIRED)
+	//   - `chunk_data` (STRING, NULLABLE/REQUIRED)
+	//   - `embeddings` (FLOAT, REPEATED)
+	//   - `file_original_uri` (STRING, NULLABLE/REQUIRED)
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FeatureView.VertexRagSource.uri
+	// +required
+	URI *string `json:"uri,omitempty"`
+
+	// Optional. The RAG corpus id corresponding to this FeatureView.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FeatureView.VertexRagSource.rag_corpus_id
+	RagCorpusID *int64 `json:"ragCorpusID,omitempty"`
+}
+
 // +kcc:proto=google.cloud.aiplatform.v1.FileData
 type FileData struct {
 	// Required. The IANA standard MIME type of the source data.
@@ -517,6 +1155,12 @@ type FileData struct {
 	// +kcc:proto:field=google.cloud.aiplatform.v1.FileData.file_uri
 	FileURI *string `json:"fileURI,omitempty"`
 }
+
+/* unreachable type FileStatus
+// +kcc:proto=google.cloud.aiplatform.v1.FileStatus
+type FileStatus struct {
+}
+*/
 
 // +kcc:proto=google.cloud.aiplatform.v1.FilterSplit
 type FilterSplit struct {
@@ -568,15 +1212,113 @@ type FractionSplit struct {
 
 // +kcc:proto=google.cloud.aiplatform.v1.FunctionCall
 type FunctionCall struct {
-	// Required. The name of the function to call.
+	// Optional. The name of the function to call.
 	//  Matches [FunctionDeclaration.name].
 	// +kcc:proto:field=google.cloud.aiplatform.v1.FunctionCall.name
 	Name *string `json:"name,omitempty"`
 
-	// Optional. Required. The function parameters and values in JSON object
-	//  format. See [FunctionDeclaration.parameters] for parameter details.
+	// Optional. The function parameters and values in JSON object format.
+	//  See [FunctionDeclaration.parameters] for parameter details.
 	// +kcc:proto:field=google.cloud.aiplatform.v1.FunctionCall.args
 	Args apiextensionsv1.JSON `json:"args,omitempty"`
+
+	// Optional. The partial argument value of the function call.
+	//  If provided, represents the arguments/fields that are streamed
+	//  incrementally.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FunctionCall.partial_args
+	PartialArgs []PartialArg `json:"partialArgs,omitempty"`
+
+	// Optional. Whether this is the last part of the FunctionCall.
+	//  If true, another partial message for the current FunctionCall is expected
+	//  to follow.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FunctionCall.will_continue
+	WillContinue *bool `json:"willContinue,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.FunctionCallingConfig
+type FunctionCallingConfig struct {
+	// Optional. Function calling mode.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FunctionCallingConfig.mode
+	Mode *string `json:"mode,omitempty"`
+
+	// Optional. Function names to call. Only set when the Mode is ANY. Function
+	//  names should match [FunctionDeclaration.name]. With mode set to ANY, model
+	//  will predict a function call from the set of function names provided.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FunctionCallingConfig.allowed_function_names
+	AllowedFunctionNames []string `json:"allowedFunctionNames,omitempty"`
+
+	// Optional. When set to true, arguments of a single function call will be
+	//  streamed out in multiple parts/contents/responses. Partial parameter
+	//  results will be returned in the [FunctionCall.partial_args] field.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FunctionCallingConfig.stream_function_call_arguments
+	StreamFunctionCallArguments *bool `json:"streamFunctionCallArguments,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.FunctionDeclaration
+type FunctionDeclaration struct {
+	// Required. The name of the function to call.
+	//  Must start with a letter or an underscore.
+	//  Must be a-z, A-Z, 0-9, or contain underscores, dots and dashes, with a
+	//  maximum length of 64.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FunctionDeclaration.name
+	// +required
+	Name *string `json:"name,omitempty"`
+
+	// Optional. Description and purpose of the function.
+	//  Model uses it to decide how and whether to call the function.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FunctionDeclaration.description
+	Description *string `json:"description,omitempty"`
+
+	// Optional. Describes the parameters to this function in JSON Schema Object
+	//  format. Reflects the Open API 3.03 Parameter Object. string Key: the name
+	//  of the parameter. Parameter names are case sensitive. Schema Value: the
+	//  Schema defining the type used for the parameter. For function with no
+	//  parameters, this can be left unset. Parameter names must start with a
+	//  letter or an underscore and must only contain chars a-z, A-Z, 0-9, or
+	//  underscores with a maximum length of 64. Example with 1 required and 1
+	//  optional parameter: type: OBJECT properties:
+	//   param1:
+	//     type: STRING
+	//   param2:
+	//     type: INTEGER
+	//  required:
+	//   - param1
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FunctionDeclaration.parameters
+	Parameters *Schema `json:"parameters,omitempty"`
+
+	// Optional. Describes the parameters to the function in JSON Schema format.
+	//  The schema must describe an object where the properties are the parameters
+	//  to the function. For example:
+	//
+	//  ```
+	//  {
+	//    "type": "object",
+	//    "properties": {
+	//      "name": { "type": "string" },
+	//      "age": { "type": "integer" }
+	//    },
+	//    "additionalProperties": false,
+	//    "required": ["name", "age"],
+	//    "propertyOrdering": ["name", "age"]
+	//  }
+	//  ```
+	//
+	//  This field is mutually exclusive with `parameters`.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FunctionDeclaration.parameters_json_schema
+	ParametersJsonSchema *Value `json:"parametersJsonSchema,omitempty"`
+
+	// Optional. Describes the output from this function in JSON Schema format.
+	//  Reflects the Open API 3.03 Response Object. The Schema defines the type
+	//  used for the response value of the function.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FunctionDeclaration.response
+	Response *Schema `json:"response,omitempty"`
+
+	// Optional. Describes the output from this function in JSON Schema format.
+	//  The value specified by the schema is the response value of the function.
+	//
+	//  This field is mutually exclusive with `response`.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FunctionDeclaration.response_json_schema
+	ResponseJsonSchema *Value `json:"responseJsonSchema,omitempty"`
 }
 
 // +kcc:proto=google.cloud.aiplatform.v1.FunctionResponse
@@ -594,6 +1336,69 @@ type FunctionResponse struct {
 	Response apiextensionsv1.JSON `json:"response,omitempty"`
 }
 
+/* unreachable type FunctionResponseBlob
+// +kcc:proto=google.cloud.aiplatform.v1.FunctionResponseBlob
+type FunctionResponseBlob struct {
+	// Required. The IANA standard MIME type of the source data.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FunctionResponseBlob.mime_type
+	// +required
+	MimeType *string `json:"mimeType,omitempty"`
+
+	// Required. Raw bytes.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FunctionResponseBlob.data
+	// +required
+	Data []byte `json:"data,omitempty"`
+
+	// Optional. Display name of the blob.
+	//
+	//  Used to provide a label or filename to distinguish blobs.
+	//
+	//  This field is only returned in PromptMessage for prompt management.
+	//  It is currently used in the Gemini GenerateContent calls only when server
+	//  side tools (code_execution, google_search, and url_context) are enabled.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FunctionResponseBlob.display_name
+	DisplayName *string `json:"displayName,omitempty"`
+}
+*/
+
+/* unreachable type FunctionResponseFileData
+// +kcc:proto=google.cloud.aiplatform.v1.FunctionResponseFileData
+type FunctionResponseFileData struct {
+	// Required. The IANA standard MIME type of the source data.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FunctionResponseFileData.mime_type
+	// +required
+	MimeType *string `json:"mimeType,omitempty"`
+
+	// Required. URI.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FunctionResponseFileData.file_uri
+	// +required
+	FileURI *string `json:"fileURI,omitempty"`
+
+	// Optional. Display name of the file data.
+	//
+	//  Used to provide a label or filename to distinguish file datas.
+	//
+	//  This field is only returned in PromptMessage for prompt management.
+	//  It is currently used in the Gemini GenerateContent calls only when server
+	//  side tools (code_execution, google_search, and url_context) are enabled.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FunctionResponseFileData.display_name
+	DisplayName *string `json:"displayName,omitempty"`
+}
+*/
+
+/* unreachable type FunctionResponsePart
+// +kcc:proto=google.cloud.aiplatform.v1.FunctionResponsePart
+type FunctionResponsePart struct {
+	// Inline media bytes.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FunctionResponsePart.inline_data
+	InlineData *FunctionResponseBlob `json:"inlineData,omitempty"`
+
+	// URI based data.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FunctionResponsePart.file_data
+	FileData *FunctionResponseFileData `json:"fileData,omitempty"`
+}
+*/
+
 // +kcc:proto=google.cloud.aiplatform.v1.GcsDestination
 type GCSDestination struct {
 	// Required. Google Cloud Storage URI to output directory. If the uri doesn't
@@ -604,13 +1409,34 @@ type GCSDestination struct {
 	OutputURIPrefix *string `json:"outputURIPrefix,omitempty"`
 }
 
+// +kcc:proto=google.cloud.aiplatform.v1.GcsDestination
+type GCSDestinationWithRequired struct {
+	// Required. Google Cloud Storage URI to output directory. If the uri doesn't
+	//  end with
+	//  '/', a '/' will be automatically appended. The directory is created if it
+	//  doesn't exist.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.GcsDestination.output_uri_prefix
+	// +required
+	OutputURIPrefix *string `json:"outputURIPrefix,omitempty"`
+}
+
 // +kcc:proto=google.cloud.aiplatform.v1.GcsSource
 type GCSSource struct {
 	// Required. Google Cloud Storage URI(-s) to the input file(s). May contain
 	//  wildcards. For more information on wildcards, see
 	//  https://cloud.google.com/storage/docs/wildcards.
 	// +kcc:proto:field=google.cloud.aiplatform.v1.GcsSource.uris
-	Uris []string `json:"uris,omitempty"`
+	URIs []string `json:"uris,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.GcsSource
+type GCSSourceWithRequired struct {
+	// Required. Google Cloud Storage URI(-s) to the input file(s). May contain
+	//  wildcards. For more information on wildcards, see
+	//  https://cloud.google.com/storage/docs/wildcards.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.GcsSource.uris
+	// +required
+	URIs []string `json:"uris,omitempty"`
 }
 
 // +kcc:proto=google.cloud.aiplatform.v1.GenieSource
@@ -618,6 +1444,53 @@ type GenieSource struct {
 	// Required. The public base model URI.
 	// +kcc:proto:field=google.cloud.aiplatform.v1.GenieSource.base_model_uri
 	BaseModelURI *string `json:"baseModelURI,omitempty"`
+}
+
+/* unreachable type GoogleDriveSource
+// +kcc:proto=google.cloud.aiplatform.v1.GoogleDriveSource
+type GoogleDriveSource struct {
+	// Required. Google Drive resource IDs.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.GoogleDriveSource.resource_ids
+	ResourceIDs []GoogleDriveSource_ResourceID `json:"resourceIDs,omitempty"`
+}
+*/
+
+/* unreachable type GoogleDriveSource_ResourceID
+// +kcc:proto=google.cloud.aiplatform.v1.GoogleDriveSource.ResourceId
+type GoogleDriveSource_ResourceID struct {
+	// Required. The type of the Google Drive resource.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.GoogleDriveSource.ResourceId.resource_type
+	ResourceType *string `json:"resourceType,omitempty"`
+
+	// Required. The ID of the Google Drive resource.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.GoogleDriveSource.ResourceId.resource_id
+	ResourceID *string `json:"resourceID,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.aiplatform.v1.GoogleMaps
+type GoogleMaps struct {
+	// If true, include the widget context token in the response.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.GoogleMaps.enable_widget
+	EnableWidget *bool `json:"enableWidget,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.GoogleSearchRetrieval
+type GoogleSearchRetrieval struct {
+	// Specifies the dynamic retrieval configuration for the given source.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.GoogleSearchRetrieval.dynamic_retrieval_config
+	DynamicRetrievalConfig *DynamicRetrievalConfig `json:"dynamicRetrievalConfig,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.ImageConfig.ImageOutputOptions
+type ImageConfig_ImageOutputOptions struct {
+	// Optional. The image format that the output should be saved as.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ImageConfig.ImageOutputOptions.mime_type
+	MimeType *string `json:"mimeType,omitempty"`
+
+	// Optional. The compression quality of the output image.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ImageConfig.ImageOutputOptions.compression_quality
+	CompressionQuality *int32 `json:"compressionQuality,omitempty"`
 }
 
 // +kcc:proto=google.cloud.aiplatform.v1.InputDataConfig
@@ -798,6 +1671,121 @@ type IntegratedGradientsAttribution struct {
 	BlurBaselineConfig *BlurBaselineConfig `json:"blurBaselineConfig,omitempty"`
 }
 
+/* unreachable type IntegratedGradientsAttributionWithRequired
+// +kcc:proto=google.cloud.aiplatform.v1.IntegratedGradientsAttribution
+type IntegratedGradientsAttributionWithRequired struct {
+	// Required. The number of steps for approximating the path integral.
+	//  A good value to start is 50 and gradually increase until the
+	//  sum to diff property is within the desired error range.
+	//
+	//  Valid range of its value is [1, 100], inclusively.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.IntegratedGradientsAttribution.step_count
+	// +required
+	StepCount *int32 `json:"stepCount,omitempty"`
+
+	// Config for SmoothGrad approximation of gradients.
+	//
+	//  When enabled, the gradients are approximated by averaging the gradients
+	//  from noisy samples in the vicinity of the inputs. Adding
+	//  noise can help improve the computed gradients. Refer to this paper for more
+	//  details: https://arxiv.org/pdf/1706.03825.pdf
+	// +kcc:proto:field=google.cloud.aiplatform.v1.IntegratedGradientsAttribution.smooth_grad_config
+	SmoothGradConfig *SmoothGradConfig `json:"smoothGradConfig,omitempty"`
+
+	// Config for IG with blur baseline.
+	//
+	//  When enabled, a linear path from the maximally blurred image to the input
+	//  image is created. Using a blurred baseline instead of zero (black image) is
+	//  motivated by the BlurIG approach explained here:
+	//  https://arxiv.org/abs/2004.03383
+	// +kcc:proto:field=google.cloud.aiplatform.v1.IntegratedGradientsAttribution.blur_baseline_config
+	BlurBaselineConfig *BlurBaselineConfig `json:"blurBaselineConfig,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.aiplatform.v1.JiraSource
+type JiraSource struct {
+	// Required. The Jira queries.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.JiraSource.jira_queries
+	// +required
+	JiraQueries []JiraSource_JiraQueries `json:"jiraQueries,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.JiraSource.JiraQueries
+type JiraSource_JiraQueries struct {
+	// A list of Jira projects to import in their entirety.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.JiraSource.JiraQueries.projects
+	Projects []string `json:"projects,omitempty"`
+
+	// A list of custom Jira queries to import. For information about JQL (Jira
+	//  Query Language), see
+	//  https://support.atlassian.com/jira-service-management-cloud/docs/use-advanced-search-with-jira-query-language-jql/
+	// +kcc:proto:field=google.cloud.aiplatform.v1.JiraSource.JiraQueries.custom_queries
+	CustomQueries []string `json:"customQueries,omitempty"`
+
+	// Required. The Jira email address.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.JiraSource.JiraQueries.email
+	// +required
+	Email *string `json:"email,omitempty"`
+
+	// Required. The Jira server URI.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.JiraSource.JiraQueries.server_uri
+	// +required
+	ServerURI *string `json:"serverURI,omitempty"`
+
+	// Required. The SecretManager secret version resource name (e.g.
+	//  projects/{project}/secrets/{secret}/versions/{version}) storing the
+	//  Jira API key. See [Manage API tokens for your Atlassian
+	//  account](https://support.atlassian.com/atlassian-account/docs/manage-api-tokens-for-your-atlassian-account/).
+	// +kcc:proto:field=google.cloud.aiplatform.v1.JiraSource.JiraQueries.api_key_config
+	// +required
+	APIKeyConfig *APIAuth_APIKeyConfig `json:"apiKeyConfig,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.LustreMount
+type LustreMount struct {
+	// Required. IP address of the Lustre instance.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.LustreMount.instance_ip
+	InstanceIP *string `json:"instanceIP,omitempty"`
+
+	// Required. The unique identifier of the Lustre volume.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.LustreMount.volume_handle
+	VolumeHandle *string `json:"volumeHandle,omitempty"`
+
+	// Required. The name of the Lustre filesystem.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.LustreMount.filesystem
+	Filesystem *string `json:"filesystem,omitempty"`
+
+	// Required. Destination mount path. The Lustre file system will be mounted
+	//  for the user under /mnt/lustre/<mount_point>
+	// +kcc:proto:field=google.cloud.aiplatform.v1.LustreMount.mount_point
+	MountPoint *string `json:"mountPoint,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.LustreMount
+type LustreMountWithRequired struct {
+	// Required. IP address of the Lustre instance.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.LustreMount.instance_ip
+	// +required
+	InstanceIP *string `json:"instanceIP,omitempty"`
+
+	// Required. The unique identifier of the Lustre volume.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.LustreMount.volume_handle
+	// +required
+	VolumeHandle *string `json:"volumeHandle,omitempty"`
+
+	// Required. The name of the Lustre filesystem.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.LustreMount.filesystem
+	// +required
+	Filesystem *string `json:"filesystem,omitempty"`
+
+	// Required. Destination mount path. The Lustre file system will be mounted
+	//  for the user under /mnt/lustre/<mount_point>
+	// +kcc:proto:field=google.cloud.aiplatform.v1.LustreMount.mount_point
+	// +required
+	MountPoint *string `json:"mountPoint,omitempty"`
+}
+
 // +kcc:proto=google.cloud.aiplatform.v1.MachineSpec
 type MachineSpec struct {
 	// Immutable. The type of the machine.
@@ -826,6 +1814,23 @@ type MachineSpec struct {
 	// +kcc:proto:field=google.cloud.aiplatform.v1.MachineSpec.accelerator_count
 	AcceleratorCount *int32 `json:"acceleratorCount,omitempty"`
 
+	// Optional. Immutable. The Nvidia GPU partition size.
+	//
+	//  When specified, the requested accelerators will be partitioned into
+	//  smaller GPU partitions. For example, if the request is for 8 units of
+	//  NVIDIA A100 GPUs, and gpu_partition_size="1g.10gb", the service will
+	//  create 8 * 7 = 56 partitioned MIG instances.
+	//
+	//  The partition size must be a value supported by the requested accelerator.
+	//  Refer to
+	//  [Nvidia GPU
+	//  Partitioning](https://cloud.google.com/kubernetes-engine/docs/how-to/gpus-multi#multi-instance_gpu_partitions)
+	//  for the available partition sizes.
+	//
+	//  If set, the accelerator_count should be set to 1.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.MachineSpec.gpu_partition_size
+	GpuPartitionSize *string `json:"gpuPartitionSize,omitempty"`
+
 	// Immutable. The topology of the TPUs. Corresponds to the TPU topologies
 	//  available from GKE. (Example: tpu_topology: "2x2x1").
 	// +kcc:proto:field=google.cloud.aiplatform.v1.MachineSpec.tpu_topology
@@ -836,6 +1841,87 @@ type MachineSpec struct {
 	// +kcc:proto:field=google.cloud.aiplatform.v1.MachineSpec.reservation_affinity
 	ReservationAffinity *ReservationAffinity `json:"reservationAffinity,omitempty"`
 }
+
+// +kcc:proto=google.cloud.aiplatform.v1.MachineSpec
+type MachineSpecWithRequired struct {
+	// Immutable. The type of the machine.
+	//
+	//  See the [list of machine types supported for
+	//  prediction](https://cloud.google.com/vertex-ai/docs/predictions/configure-compute#machine-types)
+	//
+	//  See the [list of machine types supported for custom
+	//  training](https://cloud.google.com/vertex-ai/docs/training/configure-compute#machine-types).
+	//
+	//  For [DeployedModel][google.cloud.aiplatform.v1.DeployedModel] this field is
+	//  optional, and the default value is `n1-standard-2`. For
+	//  [BatchPredictionJob][google.cloud.aiplatform.v1.BatchPredictionJob] or as
+	//  part of [WorkerPoolSpec][google.cloud.aiplatform.v1.WorkerPoolSpec] this
+	//  field is required.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.MachineSpec.machine_type
+	MachineType *string `json:"machineType,omitempty"`
+
+	// Immutable. The type of accelerator(s) that may be attached to the machine
+	//  as per
+	//  [accelerator_count][google.cloud.aiplatform.v1.MachineSpec.accelerator_count].
+	// +kcc:proto:field=google.cloud.aiplatform.v1.MachineSpec.accelerator_type
+	AcceleratorType *string `json:"acceleratorType,omitempty"`
+
+	// The number of accelerators to attach to the machine.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.MachineSpec.accelerator_count
+	AcceleratorCount *int32 `json:"acceleratorCount,omitempty"`
+
+	// Optional. Immutable. The Nvidia GPU partition size.
+	//
+	//  When specified, the requested accelerators will be partitioned into
+	//  smaller GPU partitions. For example, if the request is for 8 units of
+	//  NVIDIA A100 GPUs, and gpu_partition_size="1g.10gb", the service will
+	//  create 8 * 7 = 56 partitioned MIG instances.
+	//
+	//  The partition size must be a value supported by the requested accelerator.
+	//  Refer to
+	//  [Nvidia GPU
+	//  Partitioning](https://cloud.google.com/kubernetes-engine/docs/how-to/gpus-multi#multi-instance_gpu_partitions)
+	//  for the available partition sizes.
+	//
+	//  If set, the accelerator_count should be set to 1.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.MachineSpec.gpu_partition_size
+	GpuPartitionSize *string `json:"gpuPartitionSize,omitempty"`
+
+	// Immutable. The topology of the TPUs. Corresponds to the TPU topologies
+	//  available from GKE. (Example: tpu_topology: "2x2x1").
+	// +kcc:proto:field=google.cloud.aiplatform.v1.MachineSpec.tpu_topology
+	TpuTopology *string `json:"tpuTopology,omitempty"`
+
+	// Optional. Immutable. Configuration controlling how this resource pool
+	//  consumes reservation.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.MachineSpec.reservation_affinity
+	ReservationAffinity *ReservationAffinityWithRequired `json:"reservationAffinity,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.ManualBatchTuningParameters
+type ManualBatchTuningParameters struct {
+	// Immutable. The number of the records (e.g. instances) of the operation
+	//  given in each batch to a machine replica. Machine type, and size of a
+	//  single record should be considered when setting this parameter, higher
+	//  value speeds up the batch operation's execution, but too high value will
+	//  result in a whole batch not fitting in a machine's memory, and the whole
+	//  operation will fail.
+	//  The default value is 64.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ManualBatchTuningParameters.batch_size
+	BatchSize *int32 `json:"batchSize,omitempty"`
+}
+
+/* unreachable type Measurement
+// +kcc:proto=google.cloud.aiplatform.v1.Measurement
+type Measurement struct {
+}
+*/
+
+/* unreachable type Measurement_Metric
+// +kcc:proto=google.cloud.aiplatform.v1.Measurement.Metric
+type Measurement_Metric struct {
+}
+*/
 
 // +kcc:proto=google.cloud.aiplatform.v1.Model.BaseModelSource
 type Model_BaseModelSource struct {
@@ -1157,6 +2243,333 @@ type ModelContainerSpec struct {
 	LivenessProbe *Probe `json:"livenessProbe,omitempty"`
 }
 
+// +kcc:proto=google.cloud.aiplatform.v1.ModelContainerSpec
+type ModelContainerSpecWithRequired struct {
+	// Required. Immutable. URI of the Docker image to be used as the custom
+	//  container for serving predictions. This URI must identify an image in
+	//  Artifact Registry or Container Registry. Learn more about the [container
+	//  publishing
+	//  requirements](https://cloud.google.com/vertex-ai/docs/predictions/custom-container-requirements#publishing),
+	//  including permissions requirements for the Vertex AI Service Agent.
+	//
+	//  The container image is ingested upon
+	//  [ModelService.UploadModel][google.cloud.aiplatform.v1.ModelService.UploadModel],
+	//  stored internally, and this original path is afterwards not used.
+	//
+	//  To learn about the requirements for the Docker image itself, see
+	//  [Custom container
+	//  requirements](https://cloud.google.com/vertex-ai/docs/predictions/custom-container-requirements#).
+	//
+	//  You can use the URI to one of Vertex AI's [pre-built container images for
+	//  prediction](https://cloud.google.com/vertex-ai/docs/predictions/pre-built-containers)
+	//  in this field.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ModelContainerSpec.image_uri
+	// +required
+	ImageURI *string `json:"imageURI,omitempty"`
+
+	// Immutable. Specifies the command that runs when the container starts. This
+	//  overrides the container's
+	//  [ENTRYPOINT](https://docs.docker.com/engine/reference/builder/#entrypoint).
+	//  Specify this field as an array of executable and arguments, similar to a
+	//  Docker `ENTRYPOINT`'s "exec" form, not its "shell" form.
+	//
+	//  If you do not specify this field, then the container's `ENTRYPOINT` runs,
+	//  in conjunction with the
+	//  [args][google.cloud.aiplatform.v1.ModelContainerSpec.args] field or the
+	//  container's [`CMD`](https://docs.docker.com/engine/reference/builder/#cmd),
+	//  if either exists. If this field is not specified and the container does not
+	//  have an `ENTRYPOINT`, then refer to the Docker documentation about [how
+	//  `CMD` and `ENTRYPOINT`
+	//  interact](https://docs.docker.com/engine/reference/builder/#understand-how-cmd-and-entrypoint-interact).
+	//
+	//  If you specify this field, then you can also specify the `args` field to
+	//  provide additional arguments for this command. However, if you specify this
+	//  field, then the container's `CMD` is ignored. See the
+	//  [Kubernetes documentation about how the
+	//  `command` and `args` fields interact with a container's `ENTRYPOINT` and
+	//  `CMD`](https://kubernetes.io/docs/tasks/inject-data-application/define-command-argument-container/#notes).
+	//
+	//  In this field, you can reference [environment variables set by Vertex
+	//  AI](https://cloud.google.com/vertex-ai/docs/predictions/custom-container-requirements#aip-variables)
+	//  and environment variables set in the
+	//  [env][google.cloud.aiplatform.v1.ModelContainerSpec.env] field. You cannot
+	//  reference environment variables set in the Docker image. In order for
+	//  environment variables to be expanded, reference them by using the following
+	//  syntax: <code>$(<var>VARIABLE_NAME</var>)</code> Note that this differs
+	//  from Bash variable expansion, which does not use parentheses. If a variable
+	//  cannot be resolved, the reference in the input string is used unchanged. To
+	//  avoid variable expansion, you can escape this syntax with `$$`; for
+	//  example: <code>$$(<var>VARIABLE_NAME</var>)</code> This field corresponds
+	//  to the `command` field of the Kubernetes Containers [v1 core
+	//  API](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.23/#container-v1-core).
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ModelContainerSpec.command
+	Command []string `json:"command,omitempty"`
+
+	// Immutable. Specifies arguments for the command that runs when the container
+	//  starts. This overrides the container's
+	//  [`CMD`](https://docs.docker.com/engine/reference/builder/#cmd). Specify
+	//  this field as an array of executable and arguments, similar to a Docker
+	//  `CMD`'s "default parameters" form.
+	//
+	//  If you don't specify this field but do specify the
+	//  [command][google.cloud.aiplatform.v1.ModelContainerSpec.command] field,
+	//  then the command from the `command` field runs without any additional
+	//  arguments. See the [Kubernetes documentation about how the `command` and
+	//  `args` fields interact with a container's `ENTRYPOINT` and
+	//  `CMD`](https://kubernetes.io/docs/tasks/inject-data-application/define-command-argument-container/#notes).
+	//
+	//  If you don't specify this field and don't specify the `command` field,
+	//  then the container's
+	//  [`ENTRYPOINT`](https://docs.docker.com/engine/reference/builder/#cmd) and
+	//  `CMD` determine what runs based on their default behavior. See the Docker
+	//  documentation about [how `CMD` and `ENTRYPOINT`
+	//  interact](https://docs.docker.com/engine/reference/builder/#understand-how-cmd-and-entrypoint-interact).
+	//
+	//  In this field, you can reference [environment variables
+	//  set by Vertex
+	//  AI](https://cloud.google.com/vertex-ai/docs/predictions/custom-container-requirements#aip-variables)
+	//  and environment variables set in the
+	//  [env][google.cloud.aiplatform.v1.ModelContainerSpec.env] field. You cannot
+	//  reference environment variables set in the Docker image. In order for
+	//  environment variables to be expanded, reference them by using the following
+	//  syntax: <code>$(<var>VARIABLE_NAME</var>)</code> Note that this differs
+	//  from Bash variable expansion, which does not use parentheses. If a variable
+	//  cannot be resolved, the reference in the input string is used unchanged. To
+	//  avoid variable expansion, you can escape this syntax with `$$`; for
+	//  example: <code>$$(<var>VARIABLE_NAME</var>)</code> This field corresponds
+	//  to the `args` field of the Kubernetes Containers [v1 core
+	//  API](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.23/#container-v1-core).
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ModelContainerSpec.args
+	Args []string `json:"args,omitempty"`
+
+	// Immutable. List of environment variables to set in the container. After the
+	//  container starts running, code running in the container can read these
+	//  environment variables.
+	//
+	//  Additionally, the
+	//  [command][google.cloud.aiplatform.v1.ModelContainerSpec.command] and
+	//  [args][google.cloud.aiplatform.v1.ModelContainerSpec.args] fields can
+	//  reference these variables. Later entries in this list can also reference
+	//  earlier entries. For example, the following example sets the variable
+	//  `VAR_2` to have the value `foo bar`:
+	//
+	//  ```json
+	//  [
+	//    {
+	//      "name": "VAR_1",
+	//      "value": "foo"
+	//    },
+	//    {
+	//      "name": "VAR_2",
+	//      "value": "$(VAR_1) bar"
+	//    }
+	//  ]
+	//  ```
+	//
+	//  If you switch the order of the variables in the example, then the expansion
+	//  does not occur.
+	//
+	//  This field corresponds to the `env` field of the Kubernetes Containers
+	//  [v1 core
+	//  API](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.23/#container-v1-core).
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ModelContainerSpec.env
+	Env []EnvVarWithRequired `json:"env,omitempty"`
+
+	// Immutable. List of ports to expose from the container. Vertex AI sends any
+	//  prediction requests that it receives to the first port on this list. Vertex
+	//  AI also sends
+	//  [liveness and health
+	//  checks](https://cloud.google.com/vertex-ai/docs/predictions/custom-container-requirements#liveness)
+	//  to this port.
+	//
+	//  If you do not specify this field, it defaults to following value:
+	//
+	//  ```json
+	//  [
+	//    {
+	//      "containerPort": 8080
+	//    }
+	//  ]
+	//  ```
+	//
+	//  Vertex AI does not use ports other than the first one listed. This field
+	//  corresponds to the `ports` field of the Kubernetes Containers
+	//  [v1 core
+	//  API](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.23/#container-v1-core).
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ModelContainerSpec.ports
+	Ports []Port `json:"ports,omitempty"`
+
+	// Immutable. HTTP path on the container to send prediction requests to.
+	//  Vertex AI forwards requests sent using
+	//  [projects.locations.endpoints.predict][google.cloud.aiplatform.v1.PredictionService.Predict]
+	//  to this path on the container's IP address and port. Vertex AI then returns
+	//  the container's response in the API response.
+	//
+	//  For example, if you set this field to `/foo`, then when Vertex AI
+	//  receives a prediction request, it forwards the request body in a POST
+	//  request to the `/foo` path on the port of your container specified by the
+	//  first value of this `ModelContainerSpec`'s
+	//  [ports][google.cloud.aiplatform.v1.ModelContainerSpec.ports] field.
+	//
+	//  If you don't specify this field, it defaults to the following value when
+	//  you [deploy this Model to an
+	//  Endpoint][google.cloud.aiplatform.v1.EndpointService.DeployModel]:
+	//  <code>/v1/endpoints/<var>ENDPOINT</var>/deployedModels/<var>DEPLOYED_MODEL</var>:predict</code>
+	//  The placeholders in this value are replaced as follows:
+	//
+	//  * <var>ENDPOINT</var>: The last segment (following `endpoints/`)of the
+	//    Endpoint.name][] field of the Endpoint where this Model has been
+	//    deployed. (Vertex AI makes this value available to your container code
+	//    as the [`AIP_ENDPOINT_ID` environment
+	//   variable](https://cloud.google.com/vertex-ai/docs/predictions/custom-container-requirements#aip-variables).)
+	//
+	//  * <var>DEPLOYED_MODEL</var>:
+	//  [DeployedModel.id][google.cloud.aiplatform.v1.DeployedModel.id] of the
+	//  `DeployedModel`.
+	//    (Vertex AI makes this value available to your container code
+	//    as the [`AIP_DEPLOYED_MODEL_ID` environment
+	//    variable](https://cloud.google.com/vertex-ai/docs/predictions/custom-container-requirements#aip-variables).)
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ModelContainerSpec.predict_route
+	PredictRoute *string `json:"predictRoute,omitempty"`
+
+	// Immutable. HTTP path on the container to send health checks to. Vertex AI
+	//  intermittently sends GET requests to this path on the container's IP
+	//  address and port to check that the container is healthy. Read more about
+	//  [health
+	//  checks](https://cloud.google.com/vertex-ai/docs/predictions/custom-container-requirements#health).
+	//
+	//  For example, if you set this field to `/bar`, then Vertex AI
+	//  intermittently sends a GET request to the `/bar` path on the port of your
+	//  container specified by the first value of this `ModelContainerSpec`'s
+	//  [ports][google.cloud.aiplatform.v1.ModelContainerSpec.ports] field.
+	//
+	//  If you don't specify this field, it defaults to the following value when
+	//  you [deploy this Model to an
+	//  Endpoint][google.cloud.aiplatform.v1.EndpointService.DeployModel]:
+	//  <code>/v1/endpoints/<var>ENDPOINT</var>/deployedModels/<var>DEPLOYED_MODEL</var>:predict</code>
+	//  The placeholders in this value are replaced as follows:
+	//
+	//  * <var>ENDPOINT</var>: The last segment (following `endpoints/`)of the
+	//    Endpoint.name][] field of the Endpoint where this Model has been
+	//    deployed. (Vertex AI makes this value available to your container code
+	//    as the [`AIP_ENDPOINT_ID` environment
+	//    variable](https://cloud.google.com/vertex-ai/docs/predictions/custom-container-requirements#aip-variables).)
+	//
+	//  * <var>DEPLOYED_MODEL</var>:
+	//  [DeployedModel.id][google.cloud.aiplatform.v1.DeployedModel.id] of the
+	//  `DeployedModel`.
+	//    (Vertex AI makes this value available to your container code as the
+	//    [`AIP_DEPLOYED_MODEL_ID` environment
+	//    variable](https://cloud.google.com/vertex-ai/docs/predictions/custom-container-requirements#aip-variables).)
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ModelContainerSpec.health_route
+	HealthRoute *string `json:"healthRoute,omitempty"`
+
+	// Immutable. Invoke route prefix for the custom container. "/*" is the only
+	//  supported value right now. By setting this field, any non-root route on
+	//  this model will be accessible with invoke http call eg: "/invoke/foo/bar",
+	//  however the [PredictionService.Invoke] RPC is not supported yet.
+	//
+	//  Only one of `predict_route` or `invoke_route_prefix` can be set, and we
+	//  default to using `predict_route` if this field is not set. If this field
+	//  is set, the Model can only be deployed to dedicated endpoint.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ModelContainerSpec.invoke_route_prefix
+	InvokeRoutePrefix *string `json:"invokeRoutePrefix,omitempty"`
+
+	// Immutable. List of ports to expose from the container. Vertex AI sends gRPC
+	//  prediction requests that it receives to the first port on this list. Vertex
+	//  AI also sends liveness and health checks to this port.
+	//
+	//  If you do not specify this field, gRPC requests to the container will be
+	//  disabled.
+	//
+	//  Vertex AI does not use ports other than the first one listed. This field
+	//  corresponds to the `ports` field of the Kubernetes Containers v1 core API.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ModelContainerSpec.grpc_ports
+	GrpcPorts []Port `json:"grpcPorts,omitempty"`
+
+	// Immutable. Deployment timeout.
+	//  Limit for deployment timeout is 2 hours.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ModelContainerSpec.deployment_timeout
+	DeploymentTimeout *string `json:"deploymentTimeout,omitempty"`
+
+	// Immutable. The amount of the VM memory to reserve as the shared memory for
+	//  the model in megabytes.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ModelContainerSpec.shared_memory_size_mb
+	SharedMemorySizeMb *int64 `json:"sharedMemorySizeMb,omitempty"`
+
+	// Immutable. Specification for Kubernetes startup probe.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ModelContainerSpec.startup_probe
+	StartupProbe *Probe `json:"startupProbe,omitempty"`
+
+	// Immutable. Specification for Kubernetes readiness probe.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ModelContainerSpec.health_probe
+	HealthProbe *Probe `json:"healthProbe,omitempty"`
+
+	// Immutable. Specification for Kubernetes liveness probe.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ModelContainerSpec.liveness_probe
+	LivenessProbe *Probe `json:"livenessProbe,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.ModelDeploymentMonitoringBigQueryTable
+type ModelDeploymentMonitoringBigQueryTable struct {
+	// The source of log.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ModelDeploymentMonitoringBigQueryTable.log_source
+	LogSource *string `json:"logSource,omitempty"`
+
+	// The type of log.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ModelDeploymentMonitoringBigQueryTable.log_type
+	LogType *string `json:"logType,omitempty"`
+
+	// The created BigQuery table to store logs. Customer could do their own query
+	//  & analysis. Format:
+	//  `bq://<project_id>.model_deployment_monitoring_<endpoint_id>.<tolower(log_source)>_<tolower(log_type)>`
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ModelDeploymentMonitoringBigQueryTable.bigquery_table_path
+	BigqueryTablePath *string `json:"bigqueryTablePath,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.ModelDeploymentMonitoringJob.LatestMonitoringPipelineMetadata
+type ModelDeploymentMonitoringJob_LatestMonitoringPipelineMetadata struct {
+	// The time that most recent monitoring pipelines that is related to this
+	//  run.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ModelDeploymentMonitoringJob.LatestMonitoringPipelineMetadata.run_time
+	RunTime *string `json:"runTime,omitempty"`
+
+	// The status of the most recent monitoring pipeline.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ModelDeploymentMonitoringJob.LatestMonitoringPipelineMetadata.status
+	Status *common.Status `json:"status,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.ModelDeploymentMonitoringObjectiveConfig
+type ModelDeploymentMonitoringObjectiveConfig struct {
+	// The DeployedModel ID of the objective config.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ModelDeploymentMonitoringObjectiveConfig.deployed_model_id
+	DeployedModelID *string `json:"deployedModelID,omitempty"`
+
+	// The objective config of for the modelmonitoring job of this deployed model.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ModelDeploymentMonitoringObjectiveConfig.objective_config
+	ObjectiveConfig *ModelMonitoringObjectiveConfig `json:"objectiveConfig,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.ModelDeploymentMonitoringScheduleConfig
+type ModelDeploymentMonitoringScheduleConfig struct {
+	// Required. The model monitoring job scheduling interval. It will be rounded
+	//  up to next full hour. This defines how often the monitoring jobs are
+	//  triggered.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ModelDeploymentMonitoringScheduleConfig.monitor_interval
+	MonitorInterval *string `json:"monitorInterval,omitempty"`
+
+	// The time window of the prediction data being included in each prediction
+	//  dataset. This window specifies how long the data should be collected from
+	//  historical model results for each run. If not set,
+	//  [ModelDeploymentMonitoringScheduleConfig.monitor_interval][google.cloud.aiplatform.v1.ModelDeploymentMonitoringScheduleConfig.monitor_interval]
+	//  will be used. e.g. If currently the cutoff time is 2022-01-08 14:30:00 and
+	//  the monitor_window is set to be 3600, then data from 2022-01-08 13:30:00 to
+	//  2022-01-08 14:30:00 will be retrieved and aggregated to calculate the
+	//  monitoring statistics.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ModelDeploymentMonitoringScheduleConfig.monitor_window
+	MonitorWindow *string `json:"monitorWindow,omitempty"`
+}
+
 // +kcc:proto=google.cloud.aiplatform.v1.ModelGardenSource
 type ModelGardenSource struct {
 	// Required. The model garden source model resource name.
@@ -1172,6 +2585,89 @@ type ModelGardenSource struct {
 	SkipHfModelCache *bool `json:"skipHfModelCache,omitempty"`
 }
 
+// +kcc:proto=google.cloud.aiplatform.v1.ModelMonitoringAlertConfig.EmailAlertConfig
+type ModelMonitoringAlertConfig_EmailAlertConfig struct {
+	// The email addresses to send the alert.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ModelMonitoringAlertConfig.EmailAlertConfig.user_emails
+	UserEmails []string `json:"userEmails,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.ModelMonitoringObjectiveConfig
+type ModelMonitoringObjectiveConfig struct {
+	// Training dataset for models. This field has to be set only if
+	//  TrainingPredictionSkewDetectionConfig is specified.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ModelMonitoringObjectiveConfig.training_dataset
+	TrainingDataset *ModelMonitoringObjectiveConfig_TrainingDataset `json:"trainingDataset,omitempty"`
+
+	// The config for skew between training data and prediction data.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ModelMonitoringObjectiveConfig.training_prediction_skew_detection_config
+	TrainingPredictionSkewDetectionConfig *ModelMonitoringObjectiveConfig_TrainingPredictionSkewDetectionConfig `json:"trainingPredictionSkewDetectionConfig,omitempty"`
+
+	// The config for drift of prediction data.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ModelMonitoringObjectiveConfig.prediction_drift_detection_config
+	PredictionDriftDetectionConfig *ModelMonitoringObjectiveConfig_PredictionDriftDetectionConfig `json:"predictionDriftDetectionConfig,omitempty"`
+
+	// The config for integrating with Vertex Explainable AI.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ModelMonitoringObjectiveConfig.explanation_config
+	ExplanationConfig *ModelMonitoringObjectiveConfig_ExplanationConfig `json:"explanationConfig,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.ModelMonitoringObjectiveConfig.ExplanationConfig
+type ModelMonitoringObjectiveConfig_ExplanationConfig struct {
+	// If want to analyze the Vertex Explainable AI feature attribute scores or
+	//  not. If set to true, Vertex AI will log the feature attributions from
+	//  explain response and do the skew/drift detection for them.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ModelMonitoringObjectiveConfig.ExplanationConfig.enable_feature_attributes
+	EnableFeatureAttributes *bool `json:"enableFeatureAttributes,omitempty"`
+
+	// Predictions generated by the BatchPredictionJob using baseline dataset.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ModelMonitoringObjectiveConfig.ExplanationConfig.explanation_baseline
+	ExplanationBaseline *ModelMonitoringObjectiveConfig_ExplanationConfig_ExplanationBaseline `json:"explanationBaseline,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.ModelMonitoringObjectiveConfig.ExplanationConfig.ExplanationBaseline
+type ModelMonitoringObjectiveConfig_ExplanationConfig_ExplanationBaseline struct {
+	// Cloud Storage location for BatchExplain output.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ModelMonitoringObjectiveConfig.ExplanationConfig.ExplanationBaseline.gcs
+	GCS *GCSDestination `json:"gcs,omitempty"`
+
+	// BigQuery location for BatchExplain output.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ModelMonitoringObjectiveConfig.ExplanationConfig.ExplanationBaseline.bigquery
+	Bigquery *BigQueryDestination `json:"bigquery,omitempty"`
+
+	// The storage format of the predictions generated BatchPrediction job.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ModelMonitoringObjectiveConfig.ExplanationConfig.ExplanationBaseline.prediction_format
+	PredictionFormat *string `json:"predictionFormat,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.ModelMonitoringObjectiveConfig.PredictionDriftDetectionConfig
+type ModelMonitoringObjectiveConfig_PredictionDriftDetectionConfig struct {
+
+	// TODO: unsupported map type with key string and value message
+
+	// TODO: unsupported map type with key string and value message
+
+	// Drift anomaly detection threshold used by all features.
+	//  When the per-feature thresholds are not set, this field can be used to
+	//  specify a threshold for all features.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ModelMonitoringObjectiveConfig.PredictionDriftDetectionConfig.default_drift_threshold
+	DefaultDriftThreshold *ThresholdConfig `json:"defaultDriftThreshold,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.ModelMonitoringObjectiveConfig.TrainingPredictionSkewDetectionConfig
+type ModelMonitoringObjectiveConfig_TrainingPredictionSkewDetectionConfig struct {
+
+	// TODO: unsupported map type with key string and value message
+
+	// TODO: unsupported map type with key string and value message
+
+	// Skew anomaly detection threshold used by all features.
+	//  When the per-feature thresholds are not set, this field can be used to
+	//  specify a threshold for all features.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ModelMonitoringObjectiveConfig.TrainingPredictionSkewDetectionConfig.default_skew_threshold
+	DefaultSkewThreshold *ThresholdConfig `json:"defaultSkewThreshold,omitempty"`
+}
+
 // +kcc:proto=google.cloud.aiplatform.v1.ModelSourceInfo
 type ModelSourceInfo struct {
 	// Type of the model source.
@@ -1185,11 +2681,92 @@ type ModelSourceInfo struct {
 	Copy *bool `json:"copy,omitempty"`
 }
 
+/* unreachable type NasJobOutput
+// +kcc:proto=google.cloud.aiplatform.v1.NasJobOutput
+type NasJobOutput struct {
+}
+*/
+
+/* unreachable type NasJobOutput_MultiTrialJobOutput
+// +kcc:proto=google.cloud.aiplatform.v1.NasJobOutput.MultiTrialJobOutput
+type NasJobOutput_MultiTrialJobOutput struct {
+}
+*/
+
+/* unreachable type NasTrial
+// +kcc:proto=google.cloud.aiplatform.v1.NasTrial
+type NasTrial struct {
+}
+*/
+
+// +kcc:proto=google.cloud.aiplatform.v1.NfsMount
+type NfsMount struct {
+	// Required. IP address of the NFS server.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.NfsMount.server
+	Server *string `json:"server,omitempty"`
+
+	// Required. Source path exported from NFS server.
+	//  Has to start with '/', and combined with the ip address, it indicates
+	//  the source mount path in the form of `server:path`
+	// +kcc:proto:field=google.cloud.aiplatform.v1.NfsMount.path
+	Path *string `json:"path,omitempty"`
+
+	// Required. Destination mount path. The NFS will be mounted for the user
+	//  under /mnt/nfs/<mount_point>
+	// +kcc:proto:field=google.cloud.aiplatform.v1.NfsMount.mount_point
+	MountPoint *string `json:"mountPoint,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.NfsMount
+type NfsMountWithRequired struct {
+	// Required. IP address of the NFS server.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.NfsMount.server
+	// +required
+	Server *string `json:"server,omitempty"`
+
+	// Required. Source path exported from NFS server.
+	//  Has to start with '/', and combined with the ip address, it indicates
+	//  the source mount path in the form of `server:path`
+	// +kcc:proto:field=google.cloud.aiplatform.v1.NfsMount.path
+	// +required
+	Path *string `json:"path,omitempty"`
+
+	// Required. Destination mount path. The NFS will be mounted for the user
+	//  under /mnt/nfs/<mount_point>
+	// +kcc:proto:field=google.cloud.aiplatform.v1.NfsMount.mount_point
+	// +required
+	MountPoint *string `json:"mountPoint,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.NotebookEucConfig
+type NotebookEUCConfig struct {
+	// Input only. Whether EUC is disabled in this NotebookRuntimeTemplate.
+	//  In proto3, the default value of a boolean is false. In this way, by default
+	//  EUC will be enabled for NotebookRuntimeTemplate.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.NotebookEucConfig.euc_disabled
+	EUCDisabled *bool `json:"eucDisabled,omitempty"`
+}
+
 // +kcc:proto=google.cloud.aiplatform.v1.NotebookExecutionJob.CustomEnvironmentSpec
 type NotebookExecutionJob_CustomEnvironmentSpec struct {
 	// The specification of a single machine for the execution job.
 	// +kcc:proto:field=google.cloud.aiplatform.v1.NotebookExecutionJob.CustomEnvironmentSpec.machine_spec
 	MachineSpec *MachineSpec `json:"machineSpec,omitempty"`
+
+	// The specification of a persistent disk to attach for the execution job.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.NotebookExecutionJob.CustomEnvironmentSpec.persistent_disk_spec
+	PersistentDiskSpec *PersistentDiskSpec `json:"persistentDiskSpec,omitempty"`
+
+	// The network configuration to use for the execution job.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.NotebookExecutionJob.CustomEnvironmentSpec.network_spec
+	NetworkSpec *NetworkSpec `json:"networkSpec,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.NotebookExecutionJob.CustomEnvironmentSpec
+type NotebookExecutionJob_CustomEnvironmentSpecWithRequired struct {
+	// The specification of a single machine for the execution job.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.NotebookExecutionJob.CustomEnvironmentSpec.machine_spec
+	MachineSpec *MachineSpecWithRequired `json:"machineSpec,omitempty"`
 
 	// The specification of a persistent disk to attach for the execution job.
 	// +kcc:proto:field=google.cloud.aiplatform.v1.NotebookExecutionJob.CustomEnvironmentSpec.persistent_disk_spec
@@ -1209,6 +2786,36 @@ type NotebookExecutionJob_DirectNotebookSource struct {
 
 // +kcc:proto=google.cloud.aiplatform.v1.NotebookExecutionJob.WorkbenchRuntime
 type NotebookExecutionJob_WorkbenchRuntime struct {
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.NotebookIdleShutdownConfig
+type NotebookIdleShutdownConfig struct {
+	// Required. Duration is accurate to the second. In Notebook, Idle Timeout is
+	//  accurate to minute so the range of idle_timeout (second) is: 10 * 60 ~ 1440
+	//  * 60.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.NotebookIdleShutdownConfig.idle_timeout
+	// +required
+	IdleTimeout *string `json:"idleTimeout,omitempty"`
+
+	// Whether Idle Shutdown is disabled in this NotebookRuntimeTemplate.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.NotebookIdleShutdownConfig.idle_shutdown_disabled
+	IdleShutdownDisabled *bool `json:"idleShutdownDisabled,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.NotebookSoftwareConfig
+type NotebookSoftwareConfig struct {
+	// Optional. Google-managed NotebookRuntime colab image.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.NotebookSoftwareConfig.colab_image
+	ColabImage *ColabImage `json:"colabImage,omitempty"`
+
+	// Optional. Environment variables to be passed to the container.
+	//  Maximum limit is 100.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.NotebookSoftwareConfig.env
+	Env []EnvVarWithRequired `json:"env,omitempty"`
+
+	// Optional. Post startup script config.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.NotebookSoftwareConfig.post_startup_script_config
+	PostStartupScriptConfig *PostStartupScriptConfig `json:"postStartupScriptConfig,omitempty"`
 }
 
 // +kcc:proto=google.cloud.aiplatform.v1.Part
@@ -1259,6 +2866,49 @@ type Part struct {
 	//  video data is presented in inline_data or file_data.
 	// +kcc:proto:field=google.cloud.aiplatform.v1.Part.video_metadata
 	VideoMetadata *VideoMetadata `json:"videoMetadata,omitempty"`
+
+	// per part media resolution.
+	//  Media resolution for the input media.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Part.media_resolution
+	MediaResolution *Part_MediaResolution `json:"mediaResolution,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.Part.MediaResolution
+type Part_MediaResolution struct {
+	// The tokenization quality used for given media.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Part.MediaResolution.level
+	Level *string `json:"level,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.PartialArg
+type PartialArg struct {
+	// Optional. Represents a null value.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.PartialArg.null_value
+	NullValue *string `json:"nullValue,omitempty"`
+
+	// Optional. Represents a double value.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.PartialArg.number_value
+	NumberValue *float64 `json:"numberValue,omitempty"`
+
+	// Optional. Represents a string value.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.PartialArg.string_value
+	StringValue *string `json:"stringValue,omitempty"`
+
+	// Optional. Represents a boolean value.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.PartialArg.bool_value
+	BoolValue *bool `json:"boolValue,omitempty"`
+
+	// Required. A JSON Path (RFC 9535) to the argument being streamed.
+	//  https://datatracker.ietf.org/doc/html/rfc9535. e.g. "$.foo.bar[0].data".
+	// +kcc:proto:field=google.cloud.aiplatform.v1.PartialArg.json_path
+	// +required
+	JsonPath *string `json:"jsonPath,omitempty"`
+
+	// Optional. Whether this is not the last part of the same json_path.
+	//  If true, another PartialArg message for the current json_path is expected
+	//  to follow.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.PartialArg.will_continue
+	WillContinue *bool `json:"willContinue,omitempty"`
 }
 
 // +kcc:proto=google.cloud.aiplatform.v1.PersistentDiskSpec
@@ -1301,6 +2951,23 @@ type Port struct {
 	//  Must be a valid port number, between 1 and 65535 inclusive.
 	// +kcc:proto:field=google.cloud.aiplatform.v1.Port.container_port
 	ContainerPort *int32 `json:"containerPort,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.PostStartupScriptConfig
+type PostStartupScriptConfig struct {
+	// Optional. Post startup script to run after runtime is started.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.PostStartupScriptConfig.post_startup_script
+	PostStartupScript *string `json:"postStartupScript,omitempty"`
+
+	// Optional. Post startup script url to download. Example:
+	//  `gs://bucket/script.sh`
+	// +kcc:proto:field=google.cloud.aiplatform.v1.PostStartupScriptConfig.post_startup_script_url
+	PostStartupScriptURL *string `json:"postStartupScriptURL,omitempty"`
+
+	// Optional. Post startup script behavior that defines download and execution
+	//  behavior.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.PostStartupScriptConfig.post_startup_script_behavior
+	PostStartupScriptBehavior *string `json:"postStartupScriptBehavior,omitempty"`
 }
 
 // +kcc:proto=google.cloud.aiplatform.v1.PredefinedSplit
@@ -1515,6 +3182,174 @@ type Probe_TCPSocketAction struct {
 	Host *string `json:"host,omitempty"`
 }
 
+// +kcc:proto=google.cloud.aiplatform.v1.RagEmbeddingModelConfig
+type RagEmbeddingModelConfig struct {
+	// The Vertex AI Prediction Endpoint that either refers to a publisher model
+	//  or an endpoint that is hosting a 1P fine-tuned text embedding model.
+	//  Endpoints hosting non-1P fine-tuned text embedding models are
+	//  currently not supported.
+	//  This is used for dense vector search.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.RagEmbeddingModelConfig.vertex_prediction_endpoint
+	VertexPredictionEndpoint *RagEmbeddingModelConfig_VertexPredictionEndpoint `json:"vertexPredictionEndpoint,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.RagManagedDbConfig
+type RagManagedDbConfig struct {
+	// Sets the RagManagedDb to the Scaled tier.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.RagManagedDbConfig.scaled
+	Scaled *RagManagedDbConfig_Scaled `json:"scaled,omitempty"`
+
+	// Sets the RagManagedDb to the Basic tier.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.RagManagedDbConfig.basic
+	Basic *RagManagedDbConfig_Basic `json:"basic,omitempty"`
+
+	// Sets the RagManagedDb to the Unprovisioned tier.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.RagManagedDbConfig.unprovisioned
+	Unprovisioned *RagManagedDbConfig_Unprovisioned `json:"unprovisioned,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.RagManagedDbConfig.Basic
+type RagManagedDbConfig_Basic struct {
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.RagManagedDbConfig.Scaled
+type RagManagedDbConfig_Scaled struct {
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.RagManagedDbConfig.Unprovisioned
+type RagManagedDbConfig_Unprovisioned struct {
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.RagRetrievalConfig
+type RagRetrievalConfig struct {
+	// Optional. The number of contexts to retrieve.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.RagRetrievalConfig.top_k
+	TopK *int32 `json:"topK,omitempty"`
+
+	// Optional. Config for filters.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.RagRetrievalConfig.filter
+	Filter *RagRetrievalConfig_Filter `json:"filter,omitempty"`
+
+	// Optional. Config for ranking and reranking.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.RagRetrievalConfig.ranking
+	Ranking *RagRetrievalConfig_Ranking `json:"ranking,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.RagRetrievalConfig.Filter
+type RagRetrievalConfig_Filter struct {
+	// Optional. Only returns contexts with vector distance smaller than the
+	//  threshold.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.RagRetrievalConfig.Filter.vector_distance_threshold
+	VectorDistanceThreshold *float64 `json:"vectorDistanceThreshold,omitempty"`
+
+	// Optional. Only returns contexts with vector similarity larger than the
+	//  threshold.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.RagRetrievalConfig.Filter.vector_similarity_threshold
+	VectorSimilarityThreshold *float64 `json:"vectorSimilarityThreshold,omitempty"`
+
+	// Optional. String for metadata filtering.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.RagRetrievalConfig.Filter.metadata_filter
+	MetadataFilter *string `json:"metadataFilter,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.RagRetrievalConfig.Ranking
+type RagRetrievalConfig_Ranking struct {
+	// Optional. Config for Rank Service.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.RagRetrievalConfig.Ranking.rank_service
+	RankService *RagRetrievalConfig_Ranking_RankService `json:"rankService,omitempty"`
+
+	// Optional. Config for LlmRanker.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.RagRetrievalConfig.Ranking.llm_ranker
+	LlmRanker *RagRetrievalConfig_Ranking_LlmRanker `json:"llmRanker,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.RagRetrievalConfig.Ranking.LlmRanker
+type RagRetrievalConfig_Ranking_LlmRanker struct {
+	// Optional. The model name used for ranking.
+	//  Format: `gemini-1.5-pro`
+	// +kcc:proto:field=google.cloud.aiplatform.v1.RagRetrievalConfig.Ranking.LlmRanker.model_name
+	ModelName *string `json:"modelName,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.RagRetrievalConfig.Ranking.RankService
+type RagRetrievalConfig_Ranking_RankService struct {
+	// Optional. The model name of the rank service.
+	//  Format: `semantic-ranker-512@latest`
+	// +kcc:proto:field=google.cloud.aiplatform.v1.RagRetrievalConfig.Ranking.RankService.model_name
+	ModelName *string `json:"modelName,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.RagVectorDbConfig
+type RagVectorDbConfig struct {
+	// The config for the RAG-managed Vector DB.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.RagVectorDbConfig.rag_managed_db
+	RagManagedDb *RagVectorDbConfig_RagManagedDb `json:"ragManagedDb,omitempty"`
+
+	// The config for the Pinecone.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.RagVectorDbConfig.pinecone
+	Pinecone *RagVectorDbConfig_Pinecone `json:"pinecone,omitempty"`
+
+	// The config for the Vertex Vector Search.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.RagVectorDbConfig.vertex_vector_search
+	VertexVectorSearch *RagVectorDbConfig_VertexVectorSearch `json:"vertexVectorSearch,omitempty"`
+
+	// Authentication config for the chosen Vector DB.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.RagVectorDbConfig.api_auth
+	APIAuth *APIAuth `json:"apiAuth,omitempty"`
+
+	// Optional. Immutable. The embedding model config of the Vector DB.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.RagVectorDbConfig.rag_embedding_model_config
+	RagEmbeddingModelConfig *RagEmbeddingModelConfig `json:"ragEmbeddingModelConfig,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.RagVectorDbConfig.Pinecone
+type RagVectorDbConfig_Pinecone struct {
+	// Pinecone index name.
+	//  This value cannot be changed after it's set.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.RagVectorDbConfig.Pinecone.index_name
+	IndexName *string `json:"indexName,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.RagVectorDbConfig.RagManagedDb
+type RagVectorDbConfig_RagManagedDb struct {
+	// Performs a KNN search on RagCorpus.
+	//  Default choice if not specified.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.RagVectorDbConfig.RagManagedDb.knn
+	Knn *RagVectorDbConfig_RagManagedDb_Knn `json:"knn,omitempty"`
+
+	// Performs an ANN search on RagCorpus. Use this if you have a lot of
+	//  files (> 10K) in your RagCorpus and want to reduce the search latency.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.RagVectorDbConfig.RagManagedDb.ann
+	Ann *RagVectorDbConfig_RagManagedDb_Ann `json:"ann,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.RagVectorDbConfig.RagManagedDb.ANN
+type RagVectorDbConfig_RagManagedDb_Ann struct {
+	// The depth of the tree-based structure. Only depth values of 2 and 3 are
+	//  supported.
+	//
+	//  Recommended value is 2 if you have if you have O(10K) files in the
+	//  RagCorpus and set this to 3 if more than that.
+	//
+	//  Default value is 2.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.RagVectorDbConfig.RagManagedDb.ANN.tree_depth
+	TreeDepth *int32 `json:"treeDepth,omitempty"`
+
+	// Number of leaf nodes in the tree-based structure. Each leaf node
+	//  contains groups of closely related vectors along with their
+	//  corresponding centroid.
+	//
+	//  Recommended value is 10 * sqrt(num of RagFiles in your RagCorpus).
+	//
+	//  Default value is 500.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.RagVectorDbConfig.RagManagedDb.ANN.leaf_count
+	LeafCount *int32 `json:"leafCount,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.RagVectorDbConfig.RagManagedDb.KNN
+type RagVectorDbConfig_RagManagedDb_Knn struct {
+}
+
 // +kcc:proto=google.cloud.aiplatform.v1.RayLogsSpec
 type RayLogsSpec struct {
 	// Optional. Flag to disable the export of Ray OSS logs to Cloud Logging.
@@ -1587,6 +3422,26 @@ type ReservationAffinity struct {
 	Values []string `json:"values,omitempty"`
 }
 
+// +kcc:proto=google.cloud.aiplatform.v1.ReservationAffinity
+type ReservationAffinityWithRequired struct {
+	// Required. Specifies the reservation affinity type.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ReservationAffinity.reservation_affinity_type
+	// +required
+	ReservationAffinityType *string `json:"reservationAffinityType,omitempty"`
+
+	// Optional. Corresponds to the label key of a reservation resource. To target
+	//  a SPECIFIC_RESERVATION by name, use
+	//  `compute.googleapis.com/reservation-name` as the key and specify the name
+	//  of your reservation as its value.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ReservationAffinity.key
+	Key *string `json:"key,omitempty"`
+
+	// Optional. Corresponds to the label values of a reservation resource. This
+	//  must be the full resource name of the reservation.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ReservationAffinity.values
+	Values []string `json:"values,omitempty"`
+}
+
 // +kcc:proto=google.cloud.aiplatform.v1.ResourcePool
 type ResourcePool struct {
 	// Immutable. The unique ID in a PersistentResource for referring to this
@@ -1643,6 +3498,39 @@ type ResourceRuntimeSpec struct {
 	RaySpec *RaySpec `json:"raySpec,omitempty"`
 }
 
+/* unreachable type ResourcesConsumed
+// +kcc:proto=google.cloud.aiplatform.v1.ResourcesConsumed
+type ResourcesConsumed struct {
+}
+*/
+
+// +kcc:proto=google.cloud.aiplatform.v1.Retrieval
+type Retrieval struct {
+	// Set to use data source powered by Vertex AI Search.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Retrieval.vertex_ai_search
+	VertexAiSearch *VertexAiSearch `json:"vertexAiSearch,omitempty"`
+
+	// Set to use data source powered by Vertex RAG store.
+	//  User data is uploaded via the VertexRagDataService.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Retrieval.vertex_rag_store
+	VertexRagStore *VertexRagStore `json:"vertexRagStore,omitempty"`
+
+	// Optional. Deprecated. This option is no longer supported.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Retrieval.disable_attribution
+	DisableAttribution *bool `json:"disableAttribution,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.RetrievalConfig
+type RetrievalConfig struct {
+	// The location of the user.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.RetrievalConfig.lat_lng
+	LatLng *LatLng `json:"latLng,omitempty"`
+
+	// The language code of the user.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.RetrievalConfig.language_code
+	LanguageCode *string `json:"languageCode,omitempty"`
+}
+
 // +kcc:proto=google.cloud.aiplatform.v1.SampledShapleyAttribution
 type SampledShapleyAttribution struct {
 	// Required. The number of feature permutations to consider when approximating
@@ -1651,6 +3539,33 @@ type SampledShapleyAttribution struct {
 	//  Valid range of its value is [1, 50], inclusively.
 	// +kcc:proto:field=google.cloud.aiplatform.v1.SampledShapleyAttribution.path_count
 	PathCount *int32 `json:"pathCount,omitempty"`
+}
+
+/* unreachable type SampledShapleyAttributionWithRequired
+// +kcc:proto=google.cloud.aiplatform.v1.SampledShapleyAttribution
+type SampledShapleyAttributionWithRequired struct {
+	// Required. The number of feature permutations to consider when approximating
+	//  the Shapley values.
+	//
+	//  Valid range of its value is [1, 50], inclusively.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.SampledShapleyAttribution.path_count
+	// +required
+	PathCount *int32 `json:"pathCount,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.aiplatform.v1.SamplingStrategy
+type SamplingStrategy struct {
+	// Random sample config. Will support more sampling strategies later.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.SamplingStrategy.random_sample_config
+	RandomSampleConfig *SamplingStrategy_RandomSampleConfig `json:"randomSampleConfig,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.SamplingStrategy.RandomSampleConfig
+type SamplingStrategy_RandomSampleConfig struct {
+	// Sample rate (0, 1]
+	// +kcc:proto:field=google.cloud.aiplatform.v1.SamplingStrategy.RandomSampleConfig.sample_rate
+	SampleRate *float64 `json:"sampleRate,omitempty"`
 }
 
 // +kcc:proto=google.cloud.aiplatform.v1.Schedule.RunResponse
@@ -1664,6 +3579,36 @@ type Schedule_RunResponse struct {
 	RunResponse *string `json:"runResponse,omitempty"`
 }
 
+// +kcc:proto=google.cloud.aiplatform.v1.Scheduling
+type Scheduling struct {
+	// Optional. The maximum job running time. The default is 7 days.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Scheduling.timeout
+	Timeout *string `json:"timeout,omitempty"`
+
+	// Optional. Restarts the entire CustomJob if a worker gets restarted.
+	//  This feature can be used by distributed training jobs that are not
+	//  resilient to workers leaving and joining a job.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Scheduling.restart_job_on_worker_restart
+	RestartJobOnWorkerRestart *bool `json:"restartJobOnWorkerRestart,omitempty"`
+
+	// Optional. This determines which type of scheduling strategy to use.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Scheduling.strategy
+	Strategy *string `json:"strategy,omitempty"`
+
+	// Optional. Indicates if the job should retry for internal errors after the
+	//  job starts running. If true, overrides
+	//  `Scheduling.restart_job_on_worker_restart` to false.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Scheduling.disable_retries
+	DisableRetries *bool `json:"disableRetries,omitempty"`
+
+	// Optional. This is the maximum duration that a job will wait for the
+	//  requested resources to be provisioned if the scheduling strategy is set to
+	//  [Strategy.DWS_FLEX_START].
+	//  If set to 0, the job will wait indefinitely. The default is 24 hours.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Scheduling.max_wait_duration
+	MaxWaitDuration *string `json:"maxWaitDuration,omitempty"`
+}
+
 // +kcc:proto=google.cloud.aiplatform.v1.SecretEnvVar
 type SecretEnvVar struct {
 	// Required. Name of the secret environment variable.
@@ -1674,6 +3619,104 @@ type SecretEnvVar struct {
 	//  will provide the value for this environment variable.
 	// +kcc:proto:field=google.cloud.aiplatform.v1.SecretEnvVar.secret_ref
 	SecretRef *SecretRef `json:"secretRef,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.SharePointSources
+type SharePointSources struct {
+	// The SharePoint sources.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.SharePointSources.share_point_sources
+	SharePointSources []SharePointSources_SharePointSource `json:"sharePointSources,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.SharePointSources.SharePointSource
+type SharePointSources_SharePointSource struct {
+	// The path of the SharePoint folder to download from.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.SharePointSources.SharePointSource.sharepoint_folder_path
+	SharepointFolderPath *string `json:"sharepointFolderPath,omitempty"`
+
+	// The ID of the SharePoint folder to download from.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.SharePointSources.SharePointSource.sharepoint_folder_id
+	SharepointFolderID *string `json:"sharepointFolderID,omitempty"`
+
+	// The name of the drive to download from.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.SharePointSources.SharePointSource.drive_name
+	DriveName *string `json:"driveName,omitempty"`
+
+	// The ID of the drive to download from.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.SharePointSources.SharePointSource.drive_id
+	DriveID *string `json:"driveID,omitempty"`
+
+	// The Application ID for the app registered in Microsoft Azure Portal.
+	//  The application must also be configured with MS Graph permissions
+	//  "Files.ReadAll", "Sites.ReadAll" and BrowserSiteLists.Read.All.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.SharePointSources.SharePointSource.client_id
+	ClientID *string `json:"clientID,omitempty"`
+
+	// The application secret for the app registered in Azure.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.SharePointSources.SharePointSource.client_secret
+	ClientSecret *APIAuth_APIKeyConfig `json:"clientSecret,omitempty"`
+
+	// Unique identifier of the Azure Active Directory Instance.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.SharePointSources.SharePointSource.tenant_id
+	TenantID *string `json:"tenantID,omitempty"`
+
+	// The name of the SharePoint site to download from. This can be the site
+	//  name or the site id.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.SharePointSources.SharePointSource.sharepoint_site_name
+	SharepointSiteName *string `json:"sharepointSiteName,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.ShieldedVmConfig
+type ShieldedVMConfig struct {
+	// Defines whether the instance has [Secure
+	//  Boot](https://cloud.google.com/compute/shielded-vm/docs/shielded-vm#secure-boot)
+	//  enabled.
+	//
+	//  Secure Boot helps ensure that the system only runs authentic software by
+	//  verifying the digital signature of all boot components, and halting the
+	//  boot process if signature verification fails.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ShieldedVmConfig.enable_secure_boot
+	EnableSecureBoot *bool `json:"enableSecureBoot,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.SlackSource
+type SlackSource struct {
+	// Required. The Slack channels.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.SlackSource.channels
+	// +required
+	Channels []SlackSource_SlackChannels `json:"channels,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.SlackSource.SlackChannels
+type SlackSource_SlackChannels struct {
+	// Required. The Slack channel IDs.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.SlackSource.SlackChannels.channels
+	// +required
+	Channels []SlackSource_SlackChannels_SlackChannel `json:"channels,omitempty"`
+
+	// Required. The SecretManager secret version resource name (e.g.
+	//  projects/{project}/secrets/{secret}/versions/{version}) storing the
+	//  Slack channel access token that has access to the slack channel IDs.
+	//  See: https://api.slack.com/tutorials/tracks/getting-a-token.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.SlackSource.SlackChannels.api_key_config
+	// +required
+	APIKeyConfig *APIAuth_APIKeyConfig `json:"apiKeyConfig,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.SlackSource.SlackChannels.SlackChannel
+type SlackSource_SlackChannels_SlackChannel struct {
+	// Required. The Slack channel ID.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.SlackSource.SlackChannels.SlackChannel.channel_id
+	// +required
+	ChannelID *string `json:"channelID,omitempty"`
+
+	// Optional. The starting timestamp for messages to import.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.SlackSource.SlackChannels.SlackChannel.start_time
+	StartTime *string `json:"startTime,omitempty"`
+
+	// Optional. The ending timestamp for messages to import.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.SlackSource.SlackChannels.SlackChannel.end_time
+	EndTime *string `json:"endTime,omitempty"`
 }
 
 // +kcc:proto=google.cloud.aiplatform.v1.SmoothGradConfig
@@ -1754,6 +3797,50 @@ type StudySpec struct {
 	// Required. The set of parameters to tune.
 	// +kcc:proto:field=google.cloud.aiplatform.v1.StudySpec.parameters
 	Parameters []StudySpec_ParameterSpec `json:"parameters,omitempty"`
+
+	// The search algorithm specified for the Study.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.StudySpec.algorithm
+	Algorithm *string `json:"algorithm,omitempty"`
+
+	// The observation noise level of the study.
+	//  Currently only supported by the Vertex AI Vizier service. Not supported by
+	//  HyperparameterTuningJob or TrainingPipeline.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.StudySpec.observation_noise
+	ObservationNoise *string `json:"observationNoise,omitempty"`
+
+	// Describe which measurement selection type will be used
+	// +kcc:proto:field=google.cloud.aiplatform.v1.StudySpec.measurement_selection_type
+	MeasurementSelectionType *string `json:"measurementSelectionType,omitempty"`
+
+	// Conditions for automated stopping of a Study. Enable automated stopping by
+	//  configuring at least one condition.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.StudySpec.study_stopping_config
+	StudyStoppingConfig *StudySpec_StudyStoppingConfig `json:"studyStoppingConfig,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.StudySpec
+type StudySpecWithRequired struct {
+	// The automated early stopping spec using decay curve rule.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.StudySpec.decay_curve_stopping_spec
+	DecayCurveStoppingSpec *StudySpec_DecayCurveAutomatedStoppingSpec `json:"decayCurveStoppingSpec,omitempty"`
+
+	// The automated early stopping spec using median rule.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.StudySpec.median_automated_stopping_spec
+	MedianAutomatedStoppingSpec *StudySpec_MedianAutomatedStoppingSpec `json:"medianAutomatedStoppingSpec,omitempty"`
+
+	// The automated early stopping spec using convex stopping rule.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.StudySpec.convex_automated_stopping_spec
+	ConvexAutomatedStoppingSpec *StudySpec_ConvexAutomatedStoppingSpec `json:"convexAutomatedStoppingSpec,omitempty"`
+
+	// Required. Metric specs for the Study.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.StudySpec.metrics
+	// +required
+	Metrics []StudySpec_MetricSpecWithRequired `json:"metrics,omitempty"`
+
+	// Required. The set of parameters to tune.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.StudySpec.parameters
+	// +required
+	Parameters []StudySpec_ParameterSpecWithRequired `json:"parameters,omitempty"`
 
 	// The search algorithm specified for the Study.
 	// +kcc:proto:field=google.cloud.aiplatform.v1.StudySpec.algorithm
@@ -1868,6 +3955,25 @@ type StudySpec_MetricSpec struct {
 	SafetyConfig *StudySpec_MetricSpec_SafetyMetricConfig `json:"safetyConfig,omitempty"`
 }
 
+// +kcc:proto=google.cloud.aiplatform.v1.StudySpec.MetricSpec
+type StudySpec_MetricSpecWithRequired struct {
+	// Required. The ID of the metric. Must not contain whitespaces and must be
+	//  unique amongst all MetricSpecs.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.StudySpec.MetricSpec.metric_id
+	// +required
+	MetricID *string `json:"metricID,omitempty"`
+
+	// Required. The optimization goal of the metric.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.StudySpec.MetricSpec.goal
+	// +required
+	Goal *string `json:"goal,omitempty"`
+
+	// Used for safe search. In the case, the metric will be a safety
+	//  metric. You must provide a separate metric for objective metric.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.StudySpec.MetricSpec.safety_config
+	SafetyConfig *StudySpec_MetricSpec_SafetyMetricConfig `json:"safetyConfig,omitempty"`
+}
+
 // +kcc:proto=google.cloud.aiplatform.v1.StudySpec.MetricSpec.SafetyMetricConfig
 type StudySpec_MetricSpec_SafetyMetricConfig struct {
 	// Safety threshold (boundary value between safe and unsafe). NOTE that if
@@ -1922,10 +4028,65 @@ type StudySpec_ParameterSpec struct {
 	ConditionalParameterSpecs []StudySpec_ParameterSpec_ConditionalParameterSpec `json:"conditionalParameterSpecs,omitempty"`
 }
 
+// +kcc:proto=google.cloud.aiplatform.v1.StudySpec.ParameterSpec
+type StudySpec_ParameterSpecWithRequired struct {
+	// The value spec for a 'DOUBLE' parameter.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.StudySpec.ParameterSpec.double_value_spec
+	DoubleValueSpec *StudySpec_ParameterSpec_DoubleValueSpecWithRequired `json:"doubleValueSpec,omitempty"`
+
+	// The value spec for an 'INTEGER' parameter.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.StudySpec.ParameterSpec.integer_value_spec
+	IntegerValueSpec *StudySpec_ParameterSpec_IntegerValueSpecWithRequired `json:"integerValueSpec,omitempty"`
+
+	// The value spec for a 'CATEGORICAL' parameter.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.StudySpec.ParameterSpec.categorical_value_spec
+	CategoricalValueSpec *StudySpec_ParameterSpec_CategoricalValueSpecWithRequired `json:"categoricalValueSpec,omitempty"`
+
+	// The value spec for a 'DISCRETE' parameter.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.StudySpec.ParameterSpec.discrete_value_spec
+	DiscreteValueSpec *StudySpec_ParameterSpec_DiscreteValueSpecWithRequired `json:"discreteValueSpec,omitempty"`
+
+	// Required. The ID of the parameter. Must not contain whitespaces and must
+	//  be unique amongst all ParameterSpecs.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.StudySpec.ParameterSpec.parameter_id
+	// +required
+	ParameterID *string `json:"parameterID,omitempty"`
+
+	// How the parameter should be scaled.
+	//  Leave unset for `CATEGORICAL` parameters.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.StudySpec.ParameterSpec.scale_type
+	ScaleType *string `json:"scaleType,omitempty"`
+
+	// A conditional parameter node is active if the parameter's value matches
+	//  the conditional node's parent_value_condition.
+	//
+	//  If two items in conditional_parameter_specs have the same name, they
+	//  must have disjoint parent_value_condition.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.StudySpec.ParameterSpec.conditional_parameter_specs
+	ConditionalParameterSpecs []StudySpec_ParameterSpec_ConditionalParameterSpec `json:"conditionalParameterSpecs,omitempty"`
+}
+
 // +kcc:proto=google.cloud.aiplatform.v1.StudySpec.ParameterSpec.CategoricalValueSpec
 type StudySpec_ParameterSpec_CategoricalValueSpec struct {
 	// Required. The list of possible categories.
 	// +kcc:proto:field=google.cloud.aiplatform.v1.StudySpec.ParameterSpec.CategoricalValueSpec.values
+	Values []string `json:"values,omitempty"`
+
+	// A default value for a `CATEGORICAL` parameter that is assumed to be a
+	//  relatively good starting point.  Unset value signals that there is no
+	//  offered starting point.
+	//
+	//  Currently only supported by the Vertex AI Vizier service. Not supported
+	//  by HyperparameterTuningJob or TrainingPipeline.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.StudySpec.ParameterSpec.CategoricalValueSpec.default_value
+	DefaultValue *string `json:"defaultValue,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.StudySpec.ParameterSpec.CategoricalValueSpec
+type StudySpec_ParameterSpec_CategoricalValueSpecWithRequired struct {
+	// Required. The list of possible categories.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.StudySpec.ParameterSpec.CategoricalValueSpec.values
+	// +required
 	Values []string `json:"values,omitempty"`
 
 	// A default value for a `CATEGORICAL` parameter that is assumed to be a
@@ -1947,6 +4108,16 @@ type StudySpec_ParameterSpec_ConditionalParameterSpec_CategoricalValueCondition 
 	Values []string `json:"values,omitempty"`
 }
 
+// +kcc:proto=google.cloud.aiplatform.v1.StudySpec.ParameterSpec.ConditionalParameterSpec.CategoricalValueCondition
+type StudySpec_ParameterSpec_ConditionalParameterSpec_CategoricalValueConditionWithRequired struct {
+	// Required. Matches values of the parent parameter of 'CATEGORICAL'
+	//  type. All values must exist in `categorical_value_spec` of parent
+	//  parameter.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.StudySpec.ParameterSpec.ConditionalParameterSpec.CategoricalValueCondition.values
+	// +required
+	Values []string `json:"values,omitempty"`
+}
+
 // +kcc:proto=google.cloud.aiplatform.v1.StudySpec.ParameterSpec.ConditionalParameterSpec.DiscreteValueCondition
 type StudySpec_ParameterSpec_ConditionalParameterSpec_DiscreteValueCondition struct {
 	// Required. Matches values of the parent parameter of 'DISCRETE' type.
@@ -1954,6 +4125,17 @@ type StudySpec_ParameterSpec_ConditionalParameterSpec_DiscreteValueCondition str
 	//
 	//  The Epsilon of the value matching is 1e-10.
 	// +kcc:proto:field=google.cloud.aiplatform.v1.StudySpec.ParameterSpec.ConditionalParameterSpec.DiscreteValueCondition.values
+	Values []float64 `json:"values,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.StudySpec.ParameterSpec.ConditionalParameterSpec.DiscreteValueCondition
+type StudySpec_ParameterSpec_ConditionalParameterSpec_DiscreteValueConditionWithRequired struct {
+	// Required. Matches values of the parent parameter of 'DISCRETE' type.
+	//  All values must exist in `discrete_value_spec` of parent parameter.
+	//
+	//  The Epsilon of the value matching is 1e-10.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.StudySpec.ParameterSpec.ConditionalParameterSpec.DiscreteValueCondition.values
+	// +required
 	Values []float64 `json:"values,omitempty"`
 }
 
@@ -1965,6 +4147,15 @@ type StudySpec_ParameterSpec_ConditionalParameterSpec_IntValueCondition struct {
 	Values []int64 `json:"values,omitempty"`
 }
 
+// +kcc:proto=google.cloud.aiplatform.v1.StudySpec.ParameterSpec.ConditionalParameterSpec.IntValueCondition
+type StudySpec_ParameterSpec_ConditionalParameterSpec_IntValueConditionWithRequired struct {
+	// Required. Matches values of the parent parameter of 'INTEGER' type.
+	//  All values must lie in `integer_value_spec` of parent parameter.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.StudySpec.ParameterSpec.ConditionalParameterSpec.IntValueCondition.values
+	// +required
+	Values []int64 `json:"values,omitempty"`
+}
+
 // +kcc:proto=google.cloud.aiplatform.v1.StudySpec.ParameterSpec.DiscreteValueSpec
 type StudySpec_ParameterSpec_DiscreteValueSpec struct {
 	// Required. A list of possible values.
@@ -1972,6 +4163,27 @@ type StudySpec_ParameterSpec_DiscreteValueSpec struct {
 	//  For instance, this parameter might have possible settings of 1.5, 2.5,
 	//  and 4.0. This list should not contain more than 1,000 values.
 	// +kcc:proto:field=google.cloud.aiplatform.v1.StudySpec.ParameterSpec.DiscreteValueSpec.values
+	Values []float64 `json:"values,omitempty"`
+
+	// A default value for a `DISCRETE` parameter that is assumed to be a
+	//  relatively good starting point.  Unset value signals that there is no
+	//  offered starting point.  It automatically rounds to the
+	//  nearest feasible discrete point.
+	//
+	//  Currently only supported by the Vertex AI Vizier service. Not supported
+	//  by HyperparameterTuningJob or TrainingPipeline.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.StudySpec.ParameterSpec.DiscreteValueSpec.default_value
+	DefaultValue *float64 `json:"defaultValue,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.StudySpec.ParameterSpec.DiscreteValueSpec
+type StudySpec_ParameterSpec_DiscreteValueSpecWithRequired struct {
+	// Required. A list of possible values.
+	//  The list should be in increasing order and at least 1e-10 apart.
+	//  For instance, this parameter might have possible settings of 1.5, 2.5,
+	//  and 4.0. This list should not contain more than 1,000 values.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.StudySpec.ParameterSpec.DiscreteValueSpec.values
+	// +required
 	Values []float64 `json:"values,omitempty"`
 
 	// A default value for a `DISCRETE` parameter that is assumed to be a
@@ -2005,6 +4217,28 @@ type StudySpec_ParameterSpec_DoubleValueSpec struct {
 	DefaultValue *float64 `json:"defaultValue,omitempty"`
 }
 
+// +kcc:proto=google.cloud.aiplatform.v1.StudySpec.ParameterSpec.DoubleValueSpec
+type StudySpec_ParameterSpec_DoubleValueSpecWithRequired struct {
+	// Required. Inclusive minimum value of the parameter.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.StudySpec.ParameterSpec.DoubleValueSpec.min_value
+	// +required
+	MinValue *float64 `json:"minValue,omitempty"`
+
+	// Required. Inclusive maximum value of the parameter.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.StudySpec.ParameterSpec.DoubleValueSpec.max_value
+	// +required
+	MaxValue *float64 `json:"maxValue,omitempty"`
+
+	// A default value for a `DOUBLE` parameter that is assumed to be a
+	//  relatively good starting point.  Unset value signals that there is no
+	//  offered starting point.
+	//
+	//  Currently only supported by the Vertex AI Vizier service. Not supported
+	//  by HyperparameterTuningJob or TrainingPipeline.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.StudySpec.ParameterSpec.DoubleValueSpec.default_value
+	DefaultValue *float64 `json:"defaultValue,omitempty"`
+}
+
 // +kcc:proto=google.cloud.aiplatform.v1.StudySpec.ParameterSpec.IntegerValueSpec
 type StudySpec_ParameterSpec_IntegerValueSpec struct {
 	// Required. Inclusive minimum value of the parameter.
@@ -2013,6 +4247,28 @@ type StudySpec_ParameterSpec_IntegerValueSpec struct {
 
 	// Required. Inclusive maximum value of the parameter.
 	// +kcc:proto:field=google.cloud.aiplatform.v1.StudySpec.ParameterSpec.IntegerValueSpec.max_value
+	MaxValue *int64 `json:"maxValue,omitempty"`
+
+	// A default value for an `INTEGER` parameter that is assumed to be a
+	//  relatively good starting point.  Unset value signals that there is no
+	//  offered starting point.
+	//
+	//  Currently only supported by the Vertex AI Vizier service. Not supported
+	//  by HyperparameterTuningJob or TrainingPipeline.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.StudySpec.ParameterSpec.IntegerValueSpec.default_value
+	DefaultValue *int64 `json:"defaultValue,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.StudySpec.ParameterSpec.IntegerValueSpec
+type StudySpec_ParameterSpec_IntegerValueSpecWithRequired struct {
+	// Required. Inclusive minimum value of the parameter.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.StudySpec.ParameterSpec.IntegerValueSpec.min_value
+	// +required
+	MinValue *int64 `json:"minValue,omitempty"`
+
+	// Required. Inclusive maximum value of the parameter.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.StudySpec.ParameterSpec.IntegerValueSpec.max_value
+	// +required
 	MaxValue *int64 `json:"maxValue,omitempty"`
 
 	// A default value for an `INTEGER` parameter that is assumed to be a
@@ -2155,6 +4411,20 @@ type SupervisedTuningSpec struct {
 	ExportLastCheckpointOnly *bool `json:"exportLastCheckpointOnly,omitempty"`
 }
 
+// +kcc:proto=google.cloud.aiplatform.v1.ThresholdConfig
+type ThresholdConfig struct {
+	// Specify a threshold value that can trigger the alert.
+	//  If this threshold config is for feature distribution distance:
+	//    1. For categorical feature, the distribution distance is calculated by
+	//       L-inifinity norm.
+	//    2. For numerical feature, the distribution distance is calculated by
+	//       Jensen–Shannon divergence.
+	//  Each feature must have a non-zero threshold if they need to be monitored.
+	//  Otherwise no alert will be triggered for that feature.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ThresholdConfig.value
+	Value *float64 `json:"value,omitempty"`
+}
+
 // +kcc:proto=google.cloud.aiplatform.v1.TimestampSplit
 type TimestampSplit struct {
 	// The fraction of the input data that is to be used to train the Model.
@@ -2177,6 +4447,185 @@ type TimestampSplit struct {
 	// +kcc:proto:field=google.cloud.aiplatform.v1.TimestampSplit.key
 	Key *string `json:"key,omitempty"`
 }
+
+// +kcc:proto=google.cloud.aiplatform.v1.Tool
+type Tool struct {
+	// Optional. Function tool type.
+	//  One or more function declarations to be passed to the model along with the
+	//  current user query. Model may decide to call a subset of these functions
+	//  by populating [FunctionCall][google.cloud.aiplatform.v1.Part.function_call]
+	//  in the response. User should provide a
+	//  [FunctionResponse][google.cloud.aiplatform.v1.Part.function_response] for
+	//  each function call in the next turn. Based on the function responses, Model
+	//  will generate the final response back to the user. Maximum 128 function
+	//  declarations can be provided.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Tool.function_declarations
+	FunctionDeclarations []FunctionDeclaration `json:"functionDeclarations,omitempty"`
+
+	// Optional. Retrieval tool type.
+	//  System will always execute the provided retrieval tool(s) to get external
+	//  knowledge to answer the prompt. Retrieval results are presented to the
+	//  model for generation.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Tool.retrieval
+	Retrieval *Retrieval `json:"retrieval,omitempty"`
+
+	// Optional. GoogleSearch tool type.
+	//  Tool to support Google Search in Model. Powered by Google.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Tool.google_search
+	GoogleSearch *Tool_GoogleSearch `json:"googleSearch,omitempty"`
+
+	// Optional. GoogleSearchRetrieval tool type.
+	//  Specialized retrieval tool that is powered by Google search.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Tool.google_search_retrieval
+	GoogleSearchRetrieval *GoogleSearchRetrieval `json:"googleSearchRetrieval,omitempty"`
+
+	// Optional. GoogleMaps tool type.
+	//  Tool to support Google Maps in Model.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Tool.google_maps
+	GoogleMaps *GoogleMaps `json:"googleMaps,omitempty"`
+
+	// Optional. Tool to support searching public web data, powered by Vertex AI
+	//  Search and Sec4 compliance.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Tool.enterprise_web_search
+	EnterpriseWebSearch *EnterpriseWebSearch `json:"enterpriseWebSearch,omitempty"`
+
+	// Optional. If specified, Vertex AI will use Parallel.ai to search for
+	//  information to answer user queries. The search results will be grounded on
+	//  Parallel.ai and presented to the model for response generation
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Tool.parallel_ai_search
+	ParallelAiSearch *Tool_ParallelAiSearch `json:"parallelAiSearch,omitempty"`
+
+	// Optional. Uses Exa.ai to search for information to
+	//  answer user queries. The search results will be grounded on Exa.ai
+	//  and presented to the model for response generation
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Tool.exa_ai_search
+	ExaAiSearch *Tool_ExaAiSearch `json:"exaAiSearch,omitempty"`
+
+	// Optional. CodeExecution tool type.
+	//  Enables the model to execute code as part of generation.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Tool.code_execution
+	CodeExecution *Tool_CodeExecution `json:"codeExecution,omitempty"`
+
+	// Optional. Tool to support URL context retrieval.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Tool.url_context
+	URLContext *URLContext `json:"urlContext,omitempty"`
+
+	// Optional. Tool to support the model interacting directly with the computer.
+	//  If enabled, it automatically populates computer-use specific Function
+	//  Declarations.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Tool.computer_use
+	ComputerUse *Tool_ComputerUse `json:"computerUse,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.Tool.CodeExecution
+type Tool_CodeExecution struct {
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.Tool.ComputerUse
+type Tool_ComputerUse struct {
+	// Required. The environment being operated.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Tool.ComputerUse.environment
+	// +required
+	Environment *string `json:"environment,omitempty"`
+
+	// Optional. By default, [predefined
+	//  functions](https://cloud.google.com/vertex-ai/generative-ai/docs/computer-use#supported-actions)
+	//  are included in the final model call. Some of them can be explicitly
+	//  excluded from being automatically included. This can serve two purposes:
+	//  1. Using a more restricted / different action space.
+	//  2. Improving the definitions / instructions of predefined functions.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Tool.ComputerUse.excluded_predefined_functions
+	ExcludedPredefinedFunctions []string `json:"excludedPredefinedFunctions,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.Tool.ExaAiSearch
+type Tool_ExaAiSearch struct {
+	// Required. The API key for ExaAiSearch.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Tool.ExaAiSearch.api_key
+	// +required
+	APIKey *string `json:"apiKey,omitempty"`
+
+	// Optional. This field can be used to pass any parameter from the Exa.ai
+	//  Search API.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Tool.ExaAiSearch.custom_configs
+	CustomConfigs apiextensionsv1.JSON `json:"customConfigs,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.Tool.GoogleSearch
+type Tool_GoogleSearch struct {
+	// Optional. List of domains to be excluded from the search results.
+	//  The default limit is 2000 domains.
+	//  Example: ["amazon.com", "facebook.com"].
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Tool.GoogleSearch.exclude_domains
+	ExcludeDomains []string `json:"excludeDomains,omitempty"`
+
+	// Optional. Sites with confidence level chosen & above this value will be
+	//  blocked from the search results.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Tool.GoogleSearch.blocking_confidence
+	BlockingConfidence *string `json:"blockingConfidence,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.Tool.ParallelAiSearch
+type Tool_ParallelAiSearch struct {
+	// Optional. The API key for ParallelAiSearch.
+	//  If an API key is not provided, the system will attempt to verify access
+	//  by checking for an active Parallel.ai subscription through the Google
+	//  Cloud Marketplace.
+	//  See https://docs.parallel.ai/search/search-quickstart for more details.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Tool.ParallelAiSearch.api_key
+	APIKey *string `json:"apiKey,omitempty"`
+
+	// Optional. Instructs Vertex Grounding to use Parallel's Zero Data
+	//  Retention Marketplace product. If this value is "false" or omitted, the
+	//  Parallel Web Search for Grounding standard subscription will be used. If
+	//  this value is "true", the Parallel Web Search for Grounding - ZDR
+	//  subscription will be used.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Tool.ParallelAiSearch.enable_zero_data_retention
+	EnableZeroDataRetention *bool `json:"enableZeroDataRetention,omitempty"`
+
+	// Optional. Custom configs for ParallelAiSearch.
+	//  This field can be used to pass any parameter from the Parallel.ai
+	//  Search API.
+	//  See the Parallel.ai documentation for the full list of available
+	//  parameters and their usage:
+	//  https://docs.parallel.ai/api-reference/search-beta/search
+	//  Currently only `source_policy`, `excerpts`, `max_results`, `mode`,
+	//  `fetch_policy` can be set via this field. For example:
+	//  {
+	//    "source_policy": {
+	//      "include_domains": ["google.com", "wikipedia.org"],
+	//      "exclude_domains": ["example.com"]
+	//    },
+	//    "fetch_policy": {
+	//      "max_age_seconds": 3600
+	//    }
+	//  }
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Tool.ParallelAiSearch.custom_configs
+	CustomConfigs apiextensionsv1.JSON `json:"customConfigs,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.ToolConfig
+type ToolConfig struct {
+	// Optional. Function calling config.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ToolConfig.function_calling_config
+	FunctionCallingConfig *FunctionCallingConfig `json:"functionCallingConfig,omitempty"`
+
+	// Optional. Retrieval config.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ToolConfig.retrieval_config
+	RetrievalConfig *RetrievalConfig `json:"retrievalConfig,omitempty"`
+}
+
+/* unreachable type Trial
+// +kcc:proto=google.cloud.aiplatform.v1.Trial
+type Trial struct {
+}
+*/
+
+/* unreachable type Trial_Parameter
+// +kcc:proto=google.cloud.aiplatform.v1.Trial.Parameter
+type Trial_Parameter struct {
+}
+*/
 
 /* unreachable type TunedModel
 // +kcc:proto=google.cloud.aiplatform.v1.TunedModel
@@ -2213,6 +4662,63 @@ type TuningDataStats struct {
 }
 */
 
+// +kcc:proto=google.cloud.aiplatform.v1.UnmanagedContainerModel
+type UnmanagedContainerModel struct {
+	// The path to the directory containing the Model artifact and any of its
+	//  supporting files.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.UnmanagedContainerModel.artifact_uri
+	ArtifactURI *string `json:"artifactURI,omitempty"`
+
+	// Contains the schemata used in Model's predictions and explanations
+	// +kcc:proto:field=google.cloud.aiplatform.v1.UnmanagedContainerModel.predict_schemata
+	PredictSchemata *PredictSchemata `json:"predictSchemata,omitempty"`
+
+	// Input only. The specification of the container that is to be used when
+	//  deploying this Model.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.UnmanagedContainerModel.container_spec
+	ContainerSpec *ModelContainerSpecWithRequired `json:"containerSpec,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.UrlContext
+type URLContext struct {
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.VertexMultimodalDatasetDestination
+type VertexMultimodalDatasetDestination struct {
+	// Optional. The destination of the underlying BigQuery table that will be
+	//  created for the output Multimodal Dataset. If not specified, the BigQuery
+	//  table will be created in a default BigQuery dataset.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.VertexMultimodalDatasetDestination.bigquery_destination
+	BigqueryDestination *BigQueryDestination `json:"bigqueryDestination,omitempty"`
+
+	// Optional. Display name of the output dataset.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.VertexMultimodalDatasetDestination.display_name
+	DisplayName *string `json:"displayName,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.VertexRagStore
+type VertexRagStore struct {
+	// Optional. The representation of the rag source. It can be used to specify
+	//  corpus only or ragfiles. Currently only support one corpus or multiple
+	//  files from one corpus. In the future we may open up multiple corpora
+	//  support.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.VertexRagStore.rag_resources
+	RagResources []VertexRagStore_RagResource `json:"ragResources,omitempty"`
+
+	// Optional. Number of top k results to return from the selected corpora.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.VertexRagStore.similarity_top_k
+	SimilarityTopK *int32 `json:"similarityTopK,omitempty"`
+
+	// Optional. Only return results with vector distance smaller than the
+	//  threshold.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.VertexRagStore.vector_distance_threshold
+	VectorDistanceThreshold *float64 `json:"vectorDistanceThreshold,omitempty"`
+
+	// Optional. The retrieval config for the Rag query.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.VertexRagStore.rag_retrieval_config
+	RagRetrievalConfig *RagRetrievalConfig `json:"ragRetrievalConfig,omitempty"`
+}
+
 // +kcc:proto=google.cloud.aiplatform.v1.VideoMetadata
 type VideoMetadata struct {
 	// Optional. The start offset of the video.
@@ -2222,6 +4728,73 @@ type VideoMetadata struct {
 	// Optional. The end offset of the video.
 	// +kcc:proto:field=google.cloud.aiplatform.v1.VideoMetadata.end_offset
 	EndOffset *string `json:"endOffset,omitempty"`
+
+	// Optional. The frame rate of the video sent to the model. If not specified,
+	//  the default value is 1.0. The valid range is (0.0, 24.0].
+	// +kcc:proto:field=google.cloud.aiplatform.v1.VideoMetadata.fps
+	Fps *float64 `json:"fps,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.WorkerPoolSpec
+type WorkerPoolSpec struct {
+	// The custom container task.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.WorkerPoolSpec.container_spec
+	ContainerSpec *ContainerSpec `json:"containerSpec,omitempty"`
+
+	// The Python packaged task.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.WorkerPoolSpec.python_package_spec
+	PythonPackageSpec *PythonPackageSpec `json:"pythonPackageSpec,omitempty"`
+
+	// Optional. Immutable. The specification of a single machine.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.WorkerPoolSpec.machine_spec
+	MachineSpec *MachineSpec `json:"machineSpec,omitempty"`
+
+	// Optional. The number of worker replicas to use for this worker pool.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.WorkerPoolSpec.replica_count
+	ReplicaCount *int64 `json:"replicaCount,omitempty"`
+
+	// Optional. List of NFS mount spec.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.WorkerPoolSpec.nfs_mounts
+	NfsMounts []NfsMount `json:"nfsMounts,omitempty"`
+
+	// Optional. List of Lustre mounts.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.WorkerPoolSpec.lustre_mounts
+	LustreMounts []LustreMount `json:"lustreMounts,omitempty"`
+
+	// Disk spec.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.WorkerPoolSpec.disk_spec
+	DiskSpec *DiskSpec `json:"diskSpec,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.WorkerPoolSpec
+type WorkerPoolSpecWithRequired struct {
+	// The custom container task.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.WorkerPoolSpec.container_spec
+	ContainerSpec *ContainerSpecWithRequired `json:"containerSpec,omitempty"`
+
+	// The Python packaged task.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.WorkerPoolSpec.python_package_spec
+	PythonPackageSpec *PythonPackageSpec `json:"pythonPackageSpec,omitempty"`
+
+	// Optional. Immutable. The specification of a single machine.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.WorkerPoolSpec.machine_spec
+	MachineSpec *MachineSpecWithRequired `json:"machineSpec,omitempty"`
+
+	// Optional. The number of worker replicas to use for this worker pool.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.WorkerPoolSpec.replica_count
+	ReplicaCount *int64 `json:"replicaCount,omitempty"`
+
+	// Optional. List of NFS mount spec.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.WorkerPoolSpec.nfs_mounts
+	NfsMounts []NfsMountWithRequired `json:"nfsMounts,omitempty"`
+
+	// Optional. List of Lustre mounts.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.WorkerPoolSpec.lustre_mounts
+	LustreMounts []LustreMountWithRequired `json:"lustreMounts,omitempty"`
+
+	// Disk spec.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.WorkerPoolSpec.disk_spec
+	DiskSpec *DiskSpec `json:"diskSpec,omitempty"`
 }
 
 // +kcc:proto=google.cloud.aiplatform.v1.XraiAttribution
@@ -2253,11 +4826,883 @@ type XraiAttribution struct {
 	BlurBaselineConfig *BlurBaselineConfig `json:"blurBaselineConfig,omitempty"`
 }
 
+/* unreachable type XraiAttributionWithRequired
+// +kcc:proto=google.cloud.aiplatform.v1.XraiAttribution
+type XraiAttributionWithRequired struct {
+	// Required. The number of steps for approximating the path integral.
+	//  A good value to start is 50 and gradually increase until the
+	//  sum to diff property is met within the desired error range.
+	//
+	//  Valid range of its value is [1, 100], inclusively.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.XraiAttribution.step_count
+	// +required
+	StepCount *int32 `json:"stepCount,omitempty"`
+
+	// Config for SmoothGrad approximation of gradients.
+	//
+	//  When enabled, the gradients are approximated by averaging the gradients
+	//  from noisy samples in the vicinity of the inputs. Adding
+	//  noise can help improve the computed gradients. Refer to this paper for more
+	//  details: https://arxiv.org/pdf/1706.03825.pdf
+	// +kcc:proto:field=google.cloud.aiplatform.v1.XraiAttribution.smooth_grad_config
+	SmoothGradConfig *SmoothGradConfig `json:"smoothGradConfig,omitempty"`
+
+	// Config for XRAI with blur baseline.
+	//
+	//  When enabled, a linear path from the maximally blurred image to the input
+	//  image is created. Using a blurred baseline instead of zero (black image) is
+	//  motivated by the BlurIG approach explained here:
+	//  https://arxiv.org/abs/2004.03383
+	// +kcc:proto:field=google.cloud.aiplatform.v1.XraiAttribution.blur_baseline_config
+	BlurBaselineConfig *BlurBaselineConfig `json:"blurBaselineConfig,omitempty"`
+}
+*/
+
+/* unreachable type CustomCodeExecutionSpec
+// +kcc:proto=google.cloud.aiplatform.v1beta1.CustomCodeExecutionSpec
+type CustomCodeExecutionSpec struct {
+	// Required. Python function.
+	//  Expected user to define the following function, e.g.:
+	//    def evaluate(instance: dict[str, Any]) -> float:
+	//  Please include this function signature in the code snippet.
+	//  Instance is the evaluation instance, any fields populated in the instance
+	//  are available to the function as instance[field_name].
+	//
+	//  Example:
+	//   Example input:
+	//   ```
+	//   instance= EvaluationInstance(
+	//       response=EvaluationInstance.InstanceData(text="The answer is 4."),
+	//       reference=EvaluationInstance.InstanceData(text="4")
+	//   )
+	//   ```
+	//
+	//   Example converted input:
+	//   ```
+	//   {
+	//    'response': {'text': 'The answer is 4.'},
+	//    'reference': {'text': '4'}
+	//   }
+	//   ```
+	//
+	//   Example python function:
+	//   ```
+	//    def evaluate(instance: dict[str, Any]) -> float:
+	//      if instance['response']['text'] == instance['reference']['text']:
+	//        return 1.0
+	//      return 0.0
+	//   ```
+	//
+	//  CustomCodeExecutionSpec is also supported in Batch Evaluation (EvalDataset
+	//  RPC) and Tuning Evaluation. Each line in the input jsonl file will be
+	//  converted to dict[str, Any] and passed to the evaluation function.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.CustomCodeExecutionSpec.evaluation_function
+	EvaluationFunction *string `json:"evaluationFunction,omitempty"`
+}
+*/
+
+/* unreachable type EvaluationParserConfig
+// +kcc:proto=google.cloud.aiplatform.v1beta1.EvaluationParserConfig
+type EvaluationParserConfig struct {
+	// Optional. Use custom code to parse the LLM response.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.EvaluationParserConfig.custom_code_parser_config
+	CustomCodeParserConfig *EvaluationParserConfig_CustomCodeParserConfig `json:"customCodeParserConfig,omitempty"`
+}
+*/
+
+/* unreachable type EvaluationParserConfig_CustomCodeParserConfig
+// +kcc:proto=google.cloud.aiplatform.v1beta1.EvaluationParserConfig.CustomCodeParserConfig
+type EvaluationParserConfig_CustomCodeParserConfig struct {
+	// Required. Python function for parsing results. The function should be
+	//  defined within this string.
+	//
+	//  The function takes a list of strings (LLM responses) and should return
+	//  either a list of dictionaries (for rubrics) or a single dictionary
+	//  (for a metric result).
+	//
+	//  Example function signature:
+	//  def parse(responses: list[str]) -> list[dict[str, Any]] | dict[str, Any]:
+	//
+	//   When parsing rubrics, return a list of dictionaries, where each
+	//   dictionary represents a Rubric.
+	//   Example for rubrics:
+	//   [
+	//     {
+	//       "content": {"property": {"description": "The response is
+	//   factual."}},
+	//       "type": "FACTUALITY",
+	//       "importance": "HIGH"
+	//     },
+	//     {
+	//       "content": {"property": {"description": "The response is
+	//   fluent."}},
+	//       "type": "FLUENCY",
+	//       "importance": "MEDIUM"
+	//     }
+	//   ]
+	//
+	//   When parsing critique results, return a dictionary representing a
+	//   MetricResult.
+	//   Example for a metric result:
+	//   {
+	//     "score": 0.8,
+	//     "explanation": "The model followed most instructions.",
+	//     "rubric_verdicts": [...]
+	//   }
+	//
+	//   ... code for result extraction and aggregation
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.EvaluationParserConfig.CustomCodeParserConfig.parsing_function
+	ParsingFunction *string `json:"parsingFunction,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.aiplatform.v1beta1.FlexStart
+type FlexStart struct {
+	// The max duration of the deployment is max_runtime_duration. The
+	//  deployment will be terminated after the duration. The
+	//  max_runtime_duration can be set up to 7 days.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.FlexStart.max_runtime_duration
+	MaxRuntimeDuration *string `json:"maxRuntimeDuration,omitempty"`
+}
+
+/* unreachable type GenerationConfig_ModelConfig
+// +kcc:proto=google.cloud.aiplatform.v1beta1.GenerationConfig.ModelConfig
+type GenerationConfig_ModelConfig struct {
+	// Required. Feature selection preference.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.GenerationConfig.ModelConfig.feature_selection_preference
+	FeatureSelectionPreference *string `json:"featureSelectionPreference,omitempty"`
+}
+*/
+
+/* unreachable type MetricMetadata
+// +kcc:proto=google.cloud.aiplatform.v1beta1.MetricMetadata
+type MetricMetadata struct {
+	// Optional. The user-friendly name for the metric. If not set for a
+	//  registered metric, it will default to the metric's display name.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.MetricMetadata.title
+	Title *string `json:"title,omitempty"`
+
+	// Optional. The range of possible scores for this metric, used for plotting.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.MetricMetadata.score_range
+	ScoreRange *MetricMetadata_ScoreRange `json:"scoreRange,omitempty"`
+
+	// Optional. Flexible metadata for user-defined attributes.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.MetricMetadata.other_metadata
+	OtherMetadata apiextensionsv1.JSON `json:"otherMetadata,omitempty"`
+}
+*/
+
+/* unreachable type MetricMetadata_ScoreRange
+// +kcc:proto=google.cloud.aiplatform.v1beta1.MetricMetadata.ScoreRange
+type MetricMetadata_ScoreRange struct {
+	// Required. The minimum value of the score range (inclusive).
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.MetricMetadata.ScoreRange.min
+	Min *float64 `json:"min,omitempty"`
+
+	// Required. The maximum value of the score range (inclusive).
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.MetricMetadata.ScoreRange.max
+	Max *float64 `json:"max,omitempty"`
+
+	// Optional. The distance between discrete steps in the range.
+	//  If unset, the range is assumed to be continuous.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.MetricMetadata.ScoreRange.step
+	Step *float64 `json:"step,omitempty"`
+
+	// Optional. The description of the score explaining the directionality etc.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.MetricMetadata.ScoreRange.description
+	Description *string `json:"description,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.aiplatform.v1beta1.MetricSource
+type MetricSource struct {
+	// Inline metric config.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.MetricSource.metric
+	Metric *Metric `json:"metric,omitempty"`
+
+	// Resource name for registered metric.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.MetricSource.metric_resource_name
+	MetricResourceName *string `json:"metricResourceName,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1beta1.ModelMonitoringAlertCondition
+type ModelMonitoringAlertCondition struct {
+	// A condition that compares a stats value against a threshold. Alert will
+	//  be triggered if value above the threshold.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.ModelMonitoringAlertCondition.threshold
+	Threshold *float64 `json:"threshold,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1beta1.ModelMonitoringInput
+type ModelMonitoringInput struct {
+	// Columnized dataset.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.ModelMonitoringInput.columnized_dataset
+	ColumnizedDataset *ModelMonitoringInput_ModelMonitoringDataset `json:"columnizedDataset,omitempty"`
+
+	// Vertex AI Batch prediction Job.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.ModelMonitoringInput.batch_prediction_output
+	BatchPredictionOutput *ModelMonitoringInput_BatchPredictionOutput `json:"batchPredictionOutput,omitempty"`
+
+	// Vertex AI Endpoint request & response logging.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.ModelMonitoringInput.vertex_endpoint_logs
+	VertexEndpointLogs *ModelMonitoringInput_VertexEndpointLogs `json:"vertexEndpointLogs,omitempty"`
+
+	// The time interval (pair of start_time and end_time) for which results
+	//  should be returned.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.ModelMonitoringInput.time_interval
+	TimeInterval *Interval `json:"timeInterval,omitempty"`
+
+	// The time offset setting for which results should be returned.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.ModelMonitoringInput.time_offset
+	TimeOffset *ModelMonitoringInput_TimeOffset `json:"timeOffset,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1beta1.ModelMonitoringInput.ModelMonitoringDataset.ModelMonitoringBigQuerySource
+type ModelMonitoringInput_ModelMonitoringDataset_ModelMonitoringBigQuerySource struct {
+	// BigQuery URI to a table, up to 2000 characters long. All the columns
+	//  in the table will be selected. Accepted forms:
+	//
+	//  *  BigQuery path. For example:
+	//  `bq://projectId.bqDatasetId.bqTableId`.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.ModelMonitoringInput.ModelMonitoringDataset.ModelMonitoringBigQuerySource.table_uri
+	TableURI *string `json:"tableURI,omitempty"`
+
+	// Standard SQL to be used instead of the `table_uri`.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.ModelMonitoringInput.ModelMonitoringDataset.ModelMonitoringBigQuerySource.query
+	Query *string `json:"query,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1beta1.ModelMonitoringInput.ModelMonitoringDataset.ModelMonitoringGcsSource
+type ModelMonitoringInput_ModelMonitoringDataset_ModelMonitoringGCSSource struct {
+	// Google Cloud Storage URI to the input file(s). May contain
+	//  wildcards. For more information on wildcards, see
+	//  https://cloud.google.com/storage/docs/wildcards.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.ModelMonitoringInput.ModelMonitoringDataset.ModelMonitoringGcsSource.gcs_uri
+	GCSURI *string `json:"gcsURI,omitempty"`
+
+	// Data format of the dataset.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.ModelMonitoringInput.ModelMonitoringDataset.ModelMonitoringGcsSource.format
+	Format *string `json:"format,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1beta1.ModelMonitoringInput.TimeOffset
+type ModelMonitoringInput_TimeOffset struct {
+	// [offset] is the time difference from the cut-off time.
+	//  For scheduled jobs, the cut-off time is the scheduled time.
+	//  For non-scheduled jobs, it's the time when the job was created.
+	//  Currently we support the following format:
+	//  'w|W': Week, 'd|D': Day, 'h|H': Hour
+	//  E.g. '1h' stands for 1 hour, '2d' stands for 2 days.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.ModelMonitoringInput.TimeOffset.offset
+	Offset *string `json:"offset,omitempty"`
+
+	// [window] refers to the scope of data selected for analysis.
+	//  It allows you to specify the quantity of data you wish to examine.
+	//  Currently we support the following format:
+	//  'w|W': Week, 'd|D': Day, 'h|H': Hour
+	//  E.g. '1h' stands for 1 hour, '2d' stands for 2 days.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.ModelMonitoringInput.TimeOffset.window
+	Window *string `json:"window,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1beta1.ModelMonitoringObjectiveSpec.DataDriftSpec
+type ModelMonitoringObjectiveSpec_DataDriftSpec struct {
+	// Feature names / Prediction output names interested in monitoring.
+	//  These should be a subset of the input feature names or prediction output
+	//  names specified in the monitoring schema.
+	//  If the field is not specified all features / prediction outputs outlied
+	//  in the monitoring schema will be used.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.ModelMonitoringObjectiveSpec.DataDriftSpec.features
+	Features []string `json:"features,omitempty"`
+
+	// Supported metrics type:
+	//   * l_infinity
+	//   * jensen_shannon_divergence
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.ModelMonitoringObjectiveSpec.DataDriftSpec.categorical_metric_type
+	CategoricalMetricType *string `json:"categoricalMetricType,omitempty"`
+
+	// Supported metrics type:
+	//   * jensen_shannon_divergence
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.ModelMonitoringObjectiveSpec.DataDriftSpec.numeric_metric_type
+	NumericMetricType *string `json:"numericMetricType,omitempty"`
+
+	// Default alert condition for all the categorical features.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.ModelMonitoringObjectiveSpec.DataDriftSpec.default_categorical_alert_condition
+	DefaultCategoricalAlertCondition *ModelMonitoringAlertCondition `json:"defaultCategoricalAlertCondition,omitempty"`
+
+	// Default alert condition for all the numeric features.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.ModelMonitoringObjectiveSpec.DataDriftSpec.default_numeric_alert_condition
+	DefaultNumericAlertCondition *ModelMonitoringAlertCondition `json:"defaultNumericAlertCondition,omitempty"`
+
+	// Per feature alert condition will override default alert condition.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.ModelMonitoringObjectiveSpec.DataDriftSpec.feature_alert_conditions
+	FeatureAlertConditions map[string]ModelMonitoringAlertCondition `json:"featureAlertConditions,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1beta1.ModelMonitoringObjectiveSpec.FeatureAttributionSpec
+type ModelMonitoringObjectiveSpec_FeatureAttributionSpec struct {
+	// Feature names interested in monitoring.
+	//  These should be a subset of the input feature names specified in the
+	//  monitoring schema. If the field is not specified all features outlied in
+	//  the monitoring schema will be used.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.ModelMonitoringObjectiveSpec.FeatureAttributionSpec.features
+	Features []string `json:"features,omitempty"`
+
+	// Default alert condition for all the features.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.ModelMonitoringObjectiveSpec.FeatureAttributionSpec.default_alert_condition
+	DefaultAlertCondition *ModelMonitoringAlertCondition `json:"defaultAlertCondition,omitempty"`
+
+	// Per feature alert condition will override default alert condition.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.ModelMonitoringObjectiveSpec.FeatureAttributionSpec.feature_alert_conditions
+	FeatureAlertConditions map[string]ModelMonitoringAlertCondition `json:"featureAlertConditions,omitempty"`
+
+	// The config of resources used by the Model Monitoring during the batch
+	//  explanation for non-AutoML models. If not set, `n1-standard-2` machine
+	//  type will be used by default.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.ModelMonitoringObjectiveSpec.FeatureAttributionSpec.batch_explanation_dedicated_resources
+	BatchExplanationDedicatedResources *BatchDedicatedResources `json:"batchExplanationDedicatedResources,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1beta1.ModelMonitoringObjectiveSpec.TabularObjective
+type ModelMonitoringObjectiveSpec_TabularObjective struct {
+	// Input feature distribution drift monitoring spec.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.ModelMonitoringObjectiveSpec.TabularObjective.feature_drift_spec
+	FeatureDriftSpec *ModelMonitoringObjectiveSpec_DataDriftSpec `json:"featureDriftSpec,omitempty"`
+
+	// Prediction output distribution drift monitoring spec.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.ModelMonitoringObjectiveSpec.TabularObjective.prediction_output_drift_spec
+	PredictionOutputDriftSpec *ModelMonitoringObjectiveSpec_DataDriftSpec `json:"predictionOutputDriftSpec,omitempty"`
+
+	// Feature attribution monitoring spec.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.ModelMonitoringObjectiveSpec.TabularObjective.feature_attribution_spec
+	FeatureAttributionSpec *ModelMonitoringObjectiveSpec_FeatureAttributionSpec `json:"featureAttributionSpec,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1beta1.ModelMonitoringOutputSpec
+type ModelMonitoringOutputSpec struct {
+	// Google Cloud Storage base folder path for metrics, error logs, etc.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.ModelMonitoringOutputSpec.gcs_base_directory
+	GCSBaseDirectory *GCSDestinationWithRequired `json:"gcsBaseDirectory,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1beta1.ModelMonitoringSchema
+type ModelMonitoringSchema struct {
+	// Feature names of the model. Vertex AI will try to match the features from
+	//  your dataset as follows:
+	//   * For 'csv' files, the header names are required, and we will extract the
+	//     corresponding feature values when the header names align with the
+	//     feature names.
+	//   * For 'jsonl' files, we will extract the corresponding feature values if
+	//     the key names match the feature names.
+	//     Note: Nested features are not supported, so please ensure your features
+	//     are flattened. Ensure the feature values are scalar or an array of
+	//     scalars.
+	//   * For 'bigquery' dataset, we will extract the corresponding feature values
+	//     if the column names match the feature names.
+	//     Note: The column type can be a scalar or an array of scalars. STRUCT or
+	//     JSON types are not supported. You may use SQL queries to select or
+	//     aggregate the relevant features from your original table. However,
+	//     ensure that the 'schema' of the query results meets our requirements.
+	//   * For the Vertex AI Endpoint Request Response Logging table or Vertex AI
+	//     Batch Prediction Job results. If the
+	//     [instance_type][google.cloud.aiplatform.v1beta1.ModelMonitoringSchema.instance_type]
+	//     is an array, ensure that the sequence in
+	//     [feature_fields][google.cloud.aiplatform.v1beta1.ModelMonitoringSchema.feature_fields]
+	//     matches the order of features in the prediction instance. We will match
+	//     the feature with the array in the order specified in [feature_fields].
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.ModelMonitoringSchema.feature_fields
+	FeatureFields []ModelMonitoringSchema_FieldSchema `json:"featureFields,omitempty"`
+
+	// Prediction output names of the model. The requirements are the same as the
+	//  [feature_fields][google.cloud.aiplatform.v1beta1.ModelMonitoringSchema.feature_fields].
+	//  For AutoML Tables, the prediction output name presented in schema will be:
+	//  `predicted_{target_column}`, the `target_column` is the one you specified
+	//  when you train the model.
+	//  For Prediction output drift analysis:
+	//   * AutoML Classification, the distribution of the argmax label will be
+	//     analyzed.
+	//   * AutoML Regression, the distribution of the value will be analyzed.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.ModelMonitoringSchema.prediction_fields
+	PredictionFields []ModelMonitoringSchema_FieldSchema `json:"predictionFields,omitempty"`
+
+	// Target /ground truth names of the model.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.ModelMonitoringSchema.ground_truth_fields
+	GroundTruthFields []ModelMonitoringSchema_FieldSchema `json:"groundTruthFields,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1beta1.ModelMonitoringSchema.FieldSchema
+type ModelMonitoringSchema_FieldSchema struct {
+	// Field name.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.ModelMonitoringSchema.FieldSchema.name
+	Name *string `json:"name,omitempty"`
+
+	// Supported data types are:
+	//  `float`
+	//  `integer`
+	//  `boolean`
+	//  `string`
+	//  `categorical`
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.ModelMonitoringSchema.FieldSchema.data_type
+	DataType *string `json:"dataType,omitempty"`
+
+	// Describes if the schema field is an array of given data type.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.ModelMonitoringSchema.FieldSchema.repeated
+	Repeated *bool `json:"repeated,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1beta1.OnlineEvaluator.CloudObservability
+type OnlineEvaluatorCloudObservability struct {
+	// Scope online evaluation to single traces.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.OnlineEvaluator.CloudObservability.trace_scope
+	TraceScope *OnlineEvaluatorCloudObservabilityTraceScope `json:"traceScope,omitempty"`
+
+	// Data source follows OpenTelemetry convention.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.OnlineEvaluator.CloudObservability.open_telemetry
+	OpenTelemetry *OnlineEvaluatorCloudObservabilityOpenTelemetry `json:"openTelemetry,omitempty"`
+
+	// Optional. Optional log view that will be used to query logs.
+	//  If empty, the `_Default` view will be used.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.OnlineEvaluator.CloudObservability.log_view
+	LogView *string `json:"logView,omitempty"`
+
+	// Optional. Optional trace view that will be used to query traces.
+	//  If empty, the `_Default` view will be used.
+	//
+	//  NOTE: This field is not supported yet and will be ignored if set.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.OnlineEvaluator.CloudObservability.trace_view
+	TraceView *string `json:"traceView,omitempty"`
+}
+
+/* unreachable type OnlineEvaluator_CloudObservability
+// +kcc:proto=google.cloud.aiplatform.v1beta1.OnlineEvaluator.CloudObservability
+type OnlineEvaluator_CloudObservability struct {
+	// Scope online evaluation to single traces.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.OnlineEvaluator.CloudObservability.trace_scope
+	TraceScope *OnlineEvaluator_CloudObservability_TraceScope `json:"traceScope,omitempty"`
+
+	// Data source follows OpenTelemetry convention.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.OnlineEvaluator.CloudObservability.open_telemetry
+	OpenTelemetry *OnlineEvaluator_CloudObservability_OpenTelemetry `json:"openTelemetry,omitempty"`
+
+	// Optional. Optional log view that will be used to query logs.
+	//  If empty, the `_Default` view will be used.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.OnlineEvaluator.CloudObservability.log_view
+	LogView *string `json:"logView,omitempty"`
+
+	// Optional. Optional trace view that will be used to query traces.
+	//  If empty, the `_Default` view will be used.
+	//
+	//  NOTE: This field is not supported yet and will be ignored if set.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.OnlineEvaluator.CloudObservability.trace_view
+	TraceView *string `json:"traceView,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.aiplatform.v1beta1.OnlineEvaluator.CloudObservability.NumericPredicate
+type OnlineEvaluatorCloudObservabilityNumericPredicate struct {
+	// Required. The comparison operator to apply.
+	// +kubebuilder:validation:Enum=LESS;LESS_OR_EQUAL;EQUAL;NOT_EQUAL;GREATER_OR_EQUAL;GREATER
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.OnlineEvaluator.CloudObservability.NumericPredicate.comparison_operator
+	ComparisonOperator *string `json:"comparisonOperator,omitempty"`
+
+	// Required. The value to compare against.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.OnlineEvaluator.CloudObservability.NumericPredicate.value
+	Value *float32 `json:"value,omitempty"`
+}
+
+/* unreachable type OnlineEvaluator_CloudObservability_NumericPredicate
+// +kcc:proto=google.cloud.aiplatform.v1beta1.OnlineEvaluator.CloudObservability.NumericPredicate
+type OnlineEvaluator_CloudObservability_NumericPredicate struct {
+	// Required. The comparison operator to apply.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.OnlineEvaluator.CloudObservability.NumericPredicate.comparison_operator
+	ComparisonOperator *string `json:"comparisonOperator,omitempty"`
+
+	// Required. The value to compare against.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.OnlineEvaluator.CloudObservability.NumericPredicate.value
+	Value *float32 `json:"value,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.aiplatform.v1beta1.OnlineEvaluator.CloudObservability.OpenTelemetry
+type OnlineEvaluatorCloudObservabilityOpenTelemetry struct {
+	// Required. Defines which version OTel Semantic Convention the data
+	//  follows. Can be "1.39.0" or newer.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.OnlineEvaluator.CloudObservability.OpenTelemetry.semconv_version
+	SemconvVersion *string `json:"semconvVersion,omitempty"`
+}
+
+/* unreachable type OnlineEvaluator_CloudObservability_OpenTelemetry
+// +kcc:proto=google.cloud.aiplatform.v1beta1.OnlineEvaluator.CloudObservability.OpenTelemetry
+type OnlineEvaluator_CloudObservability_OpenTelemetry struct {
+	// Required. Defines which version OTel Semantic Convention the data
+	//  follows. Can be "1.39.0" or newer.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.OnlineEvaluator.CloudObservability.OpenTelemetry.semconv_version
+	SemconvVersion *string `json:"semconvVersion,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.aiplatform.v1beta1.OnlineEvaluator.CloudObservability.TraceScope
+type OnlineEvaluatorCloudObservabilityTraceScope struct {
+	// Optional. A list of predicates to filter traces. Multiple predicates
+	//  are combined using AND.
+	//
+	//  The maximum number of predicates is 10.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.OnlineEvaluator.CloudObservability.TraceScope.filter
+	Filter []OnlineEvaluatorCloudObservabilityTraceScopePredicate `json:"filter,omitempty"`
+}
+
+/* unreachable type OnlineEvaluator_CloudObservability_TraceScope
+// +kcc:proto=google.cloud.aiplatform.v1beta1.OnlineEvaluator.CloudObservability.TraceScope
+type OnlineEvaluator_CloudObservability_TraceScope struct {
+	// Optional. A list of predicates to filter traces. Multiple predicates
+	//  are combined using AND.
+	//
+	//  The maximum number of predicates is 10.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.OnlineEvaluator.CloudObservability.TraceScope.filter
+	Filter []OnlineEvaluator_CloudObservability_TraceScope_Predicate `json:"filter,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.aiplatform.v1beta1.OnlineEvaluator.CloudObservability.TraceScope.Predicate
+type OnlineEvaluatorCloudObservabilityTraceScopePredicate struct {
+	// Filter on the duration of a trace.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.OnlineEvaluator.CloudObservability.TraceScope.Predicate.duration
+	Duration *OnlineEvaluatorCloudObservabilityNumericPredicate `json:"duration,omitempty"`
+
+	// Filter on the total token usage within a trace.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.OnlineEvaluator.CloudObservability.TraceScope.Predicate.total_token_usage
+	TotalTokenUsage *OnlineEvaluatorCloudObservabilityNumericPredicate `json:"totalTokenUsage,omitempty"`
+}
+
+/* unreachable type OnlineEvaluator_CloudObservability_TraceScope_Predicate
+// +kcc:proto=google.cloud.aiplatform.v1beta1.OnlineEvaluator.CloudObservability.TraceScope.Predicate
+type OnlineEvaluator_CloudObservability_TraceScope_Predicate struct {
+	// Filter on the duration of a trace.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.OnlineEvaluator.CloudObservability.TraceScope.Predicate.duration
+	Duration *OnlineEvaluator_CloudObservability_NumericPredicate `json:"duration,omitempty"`
+
+	// Filter on the total token usage within a trace.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.OnlineEvaluator.CloudObservability.TraceScope.Predicate.total_token_usage
+	TotalTokenUsage *OnlineEvaluator_CloudObservability_NumericPredicate `json:"totalTokenUsage,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.aiplatform.v1beta1.OnlineEvaluator.Config
+type OnlineEvaluatorConfig struct {
+	// Random sampling method.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.OnlineEvaluator.Config.random_sampling
+	RandomSampling *OnlineEvaluatorConfigRandomSampling `json:"randomSampling,omitempty"`
+
+	// Optional. The maximum number of evaluations to perform per run.
+	//  If set to 0, the number is unbounded.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.OnlineEvaluator.Config.max_evaluated_samples_per_run
+	MaxEvaluatedSamplesPerRun *int64 `json:"maxEvaluatedSamplesPerRun,omitempty"`
+}
+
+/* unreachable type OnlineEvaluator_Config
+// +kcc:proto=google.cloud.aiplatform.v1beta1.OnlineEvaluator.Config
+type OnlineEvaluator_Config struct {
+	// Random sampling method.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.OnlineEvaluator.Config.random_sampling
+	RandomSampling *OnlineEvaluator_Config_RandomSampling `json:"randomSampling,omitempty"`
+
+	// Optional. The maximum number of evaluations to perform per run.
+	//  If set to 0, the number is unbounded.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.OnlineEvaluator.Config.max_evaluated_samples_per_run
+	MaxEvaluatedSamplesPerRun *int64 `json:"maxEvaluatedSamplesPerRun,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.aiplatform.v1beta1.OnlineEvaluator.Config.RandomSampling
+type OnlineEvaluatorConfigRandomSampling struct {
+	// Required. The percentage of traces to sample for evaluation.
+	//  Must be an integer between `1` and `100`.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.OnlineEvaluator.Config.RandomSampling.percentage
+	Percentage *int32 `json:"percentage,omitempty"`
+}
+
+/* unreachable type OnlineEvaluator_Config_RandomSampling
+// +kcc:proto=google.cloud.aiplatform.v1beta1.OnlineEvaluator.Config.RandomSampling
+type OnlineEvaluator_Config_RandomSampling struct {
+	// Required. The percentage of traces to sample for evaluation.
+	//  Must be an integer between `1` and `100`.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.OnlineEvaluator.Config.RandomSampling.percentage
+	Percentage *int32 `json:"percentage,omitempty"`
+}
+*/
+
+/* unreachable type OnlineEvaluator_StateDetails
+// +kcc:proto=google.cloud.aiplatform.v1beta1.OnlineEvaluator.StateDetails
+type OnlineEvaluator_StateDetails struct {
+}
+*/
+
+/* unreachable type RubricGenerationSpec
+// +kcc:proto=google.cloud.aiplatform.v1beta1.RubricGenerationSpec
+type RubricGenerationSpec struct {
+	// Template for the prompt used to generate rubrics.
+	//  The details should be updated based on the most-recent recipe requirements.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.RubricGenerationSpec.prompt_template
+	PromptTemplate *string `json:"promptTemplate,omitempty"`
+
+	// Configuration for the model used in rubric generation.
+	//  Configs including sampling count and base model can be specified here.
+	//  Flipping is not supported for rubric generation.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.RubricGenerationSpec.model_config
+	ModelConfig *AutoraterConfig `json:"modelConfig,omitempty"`
+
+	// The type of rubric content to be generated.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.RubricGenerationSpec.rubric_content_type
+	RubricContentType *string `json:"rubricContentType,omitempty"`
+
+	// Optional. An optional, pre-defined list of allowed types for generated
+	//  rubrics. If this field is provided, it implies `include_rubric_type` should
+	//  be true, and the generated rubric types should be chosen from this
+	//  ontology.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.RubricGenerationSpec.rubric_type_ontology
+	RubricTypeOntology []string `json:"rubricTypeOntology,omitempty"`
+}
+*/
+
 // +kcc:proto=google.protobuf.Int32Value
 type Int32Value struct {
 	// The int32 value.
 	// +kcc:proto:field=google.protobuf.Int32Value.value
 	Value *int32 `json:"value,omitempty"`
+}
+
+// +kcc:proto=google.type.Interval
+type Interval struct {
+	// Optional. Inclusive start of the interval.
+	//
+	//  If specified, a Timestamp matching this interval will have to be the same
+	//  or after the start.
+	// +kcc:proto:field=google.type.Interval.start_time
+	StartTime *string `json:"startTime,omitempty"`
+
+	// Optional. Exclusive end of the interval.
+	//
+	//  If specified, a Timestamp matching this interval will have to be before the
+	//  end.
+	// +kcc:proto:field=google.type.Interval.end_time
+	EndTime *string `json:"endTime,omitempty"`
+}
+
+// +kcc:proto=google.type.LatLng
+type LatLng struct {
+	// The latitude in degrees. It must be in the range [-90.0, +90.0].
+	// +kcc:proto:field=google.type.LatLng.latitude
+	Latitude *float64 `json:"latitude,omitempty"`
+
+	// The longitude in degrees. It must be in the range [-180.0, +180.0].
+	// +kcc:proto:field=google.type.LatLng.longitude
+	Longitude *float64 `json:"longitude,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.aiplatform.v1.BatchPredictionJob.OutputInfo
+type BatchPredictionJob_OutputInfoObservedState struct {
+	// Output only. The full path of the Cloud Storage directory created, into
+	//  which the prediction output is written.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.BatchPredictionJob.OutputInfo.gcs_output_directory
+	GCSOutputDirectory *string `json:"gcsOutputDirectory,omitempty"`
+
+	// Output only. The path of the BigQuery dataset created, in
+	//  `bq://projectId.bqDatasetId`
+	//  format, into which the prediction output is written.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.BatchPredictionJob.OutputInfo.bigquery_output_dataset
+	BigqueryOutputDataset *string `json:"bigqueryOutputDataset,omitempty"`
+
+	// Output only. The resource name of the Vertex Managed Dataset created,
+	//  into which the prediction output is written. Format:
+	//  `projects/{project}/locations/{location}/datasets/{dataset}`
+	// +kcc:proto:field=google.cloud.aiplatform.v1.BatchPredictionJob.OutputInfo.vertex_multimodal_dataset_name
+	VertexMultimodalDatasetName *string `json:"vertexMultimodalDatasetName,omitempty"`
+
+	// Output only. The name of the BigQuery table created, in
+	//  `predictions_<timestamp>`
+	//  format, into which the prediction output is written.
+	//  Can be used by UI to generate the BigQuery output path, for example.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.BatchPredictionJob.OutputInfo.bigquery_output_table
+	BigqueryOutputTable *string `json:"bigqueryOutputTable,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.aiplatform.v1.ColabImage
+type ColabImageObservedState struct {
+	// Output only. A human-readable description of the specified colab image
+	//  release, populated by the system. Example: "Python 3.10", "Latest - current
+	//  Python 3.11"
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ColabImage.description
+	Description *string `json:"description,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.aiplatform.v1.CompletionStats
+type CompletionStatsObservedState struct {
+	// Output only. The number of entities that had been processed successfully.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.CompletionStats.successful_count
+	SuccessfulCount *int64 `json:"successfulCount,omitempty"`
+
+	// Output only. The number of entities for which any error was encountered.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.CompletionStats.failed_count
+	FailedCount *int64 `json:"failedCount,omitempty"`
+
+	// Output only. In cases when enough errors are encountered a job, pipeline,
+	//  or operation may be failed as a whole. Below is the number of entities for
+	//  which the processing had not been finished (either in successful or failed
+	//  state). Set to -1 if the number is unknown (for example, the operation
+	//  failed before the total entity number could be collected).
+	// +kcc:proto:field=google.cloud.aiplatform.v1.CompletionStats.incomplete_count
+	IncompleteCount *int64 `json:"incompleteCount,omitempty"`
+
+	// Output only. The number of the successful forecast points that are
+	//  generated by the forecasting model. This is ONLY used by the forecasting
+	//  batch prediction.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.CompletionStats.successful_forecast_point_count
+	SuccessfulForecastPointCount *int64 `json:"successfulForecastPointCount,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.aiplatform.v1.CorpusStatus
+type CorpusStatusObservedState struct {
+	// Output only. RagCorpus life state.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.CorpusStatus.state
+	State *string `json:"state,omitempty"`
+
+	// Output only. Only when the `state` field is ERROR.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.CorpusStatus.error_status
+	ErrorStatus *string `json:"errorStatus,omitempty"`
+}
+
+/* unreachable type CustomJobObservedState
+// +kcc:observedstate:proto=google.cloud.aiplatform.v1.CustomJob
+type CustomJobObservedState struct {
+	// Output only. Resource name of a CustomJob.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.CustomJob.name
+	Name *string `json:"name,omitempty"`
+
+	// Output only. The detailed state of the job.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.CustomJob.state
+	State *string `json:"state,omitempty"`
+
+	// Output only. Time when the CustomJob was created.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.CustomJob.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// Output only. Time when the CustomJob for the first time entered the
+	//  `JOB_STATE_RUNNING` state.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.CustomJob.start_time
+	StartTime *string `json:"startTime,omitempty"`
+
+	// Output only. Time when the CustomJob entered any of the following states:
+	//  `JOB_STATE_SUCCEEDED`, `JOB_STATE_FAILED`, `JOB_STATE_CANCELLED`.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.CustomJob.end_time
+	EndTime *string `json:"endTime,omitempty"`
+
+	// Output only. Time when the CustomJob was most recently updated.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.CustomJob.update_time
+	UpdateTime *string `json:"updateTime,omitempty"`
+
+	// Output only. Only populated when job's state is `JOB_STATE_FAILED` or
+	//  `JOB_STATE_CANCELLED`.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.CustomJob.error
+	Error *common.Status `json:"error,omitempty"`
+
+	// Output only. URIs for accessing [interactive
+	//  shells](https://cloud.google.com/vertex-ai/docs/training/monitor-debug-interactive-shell)
+	//  (one URI for each training node). Only available if
+	//  [job_spec.enable_web_access][google.cloud.aiplatform.v1.CustomJobSpec.enable_web_access]
+	//  is `true`.
+	//
+	//  The keys are names of each node in the training job; for example,
+	//  `workerpool0-0` for the primary node, `workerpool1-0` for the first node in
+	//  the second worker pool, and `workerpool1-1` for the second node in the
+	//  second worker pool.
+	//
+	//  The values are the URIs for each node's interactive shell.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.CustomJob.web_access_uris
+	WebAccessUris map[string]string `json:"webAccessUris,omitempty"`
+
+	// Output only. Reserved for future use.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.CustomJob.satisfies_pzs
+	SatisfiesPzs *bool `json:"satisfiesPzs,omitempty"`
+
+	// Output only. Reserved for future use.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.CustomJob.satisfies_pzi
+	SatisfiesPzi *bool `json:"satisfiesPzi,omitempty"`
+}
+*/
+
+// +kcc:observedstate:proto=google.cloud.aiplatform.v1.FeatureView.BigtableMetadata
+type FeatureView_BigtableMetadataObservedState struct {
+	// The Bigtable App Profile to use for reading from Bigtable.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FeatureView.BigtableMetadata.read_app_profile
+	ReadAppProfile *string `json:"readAppProfile,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.aiplatform.v1.FileStatus
+type FileStatusObservedState struct {
+	// Output only. RagFile state.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FileStatus.state
+	State *string `json:"state,omitempty"`
+
+	// Output only. Only when the `state` field is ERROR.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FileStatus.error_status
+	ErrorStatus *string `json:"errorStatus,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.aiplatform.v1.GcsSource
+type GCSSourceObservedState struct {
+	// Required. Google Cloud Storage URI(-s) to the input file(s). May contain
+	//  wildcards. For more information on wildcards, see
+	//  https://cloud.google.com/storage/docs/wildcards.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.GcsSource.uris
+	URIs []string `json:"uris,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.aiplatform.v1.GoogleDriveSource
+type GoogleDriveSourceObservedState struct {
+	// Required. Google Drive resource IDs.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.GoogleDriveSource.resource_ids
+	ResourceIDs []GoogleDriveSource_ResourceIDObservedState `json:"resourceIDs,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.aiplatform.v1.GoogleDriveSource.ResourceId
+type GoogleDriveSource_ResourceIDObservedState struct {
+	// Required. The type of the Google Drive resource.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.GoogleDriveSource.ResourceId.resource_type
+	ResourceType *string `json:"resourceType,omitempty"`
+
+	// Required. The ID of the Google Drive resource.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.GoogleDriveSource.ResourceId.resource_id
+	ResourceID *string `json:"resourceID,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.aiplatform.v1.Measurement
+type MeasurementObservedState struct {
+	// Output only. Time that the Trial has been running at the point of this
+	//  Measurement.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Measurement.elapsed_duration
+	ElapsedDuration *string `json:"elapsedDuration,omitempty"`
+
+	// Output only. The number of steps the machine learning model has been
+	//  trained for. Must be non-negative.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Measurement.step_count
+	StepCount *int64 `json:"stepCount,omitempty"`
+
+	// Output only. A list of metrics got by evaluating the objective functions
+	//  using suggested Parameter values.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Measurement.metrics
+	Metrics []Measurement_MetricObservedState `json:"metrics,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.aiplatform.v1.Measurement.Metric
+type Measurement_MetricObservedState struct {
+	// Output only. The ID of the Metric. The Metric should be defined in
+	//  [StudySpec's Metrics][google.cloud.aiplatform.v1.StudySpec.metrics].
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Measurement.Metric.metric_id
+	MetricID *string `json:"metricID,omitempty"`
+
+	// Output only. The value for this metric.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Measurement.Metric.value
+	Value *float64 `json:"value,omitempty"`
 }
 
 /* unreachable type Model_ExportFormatObservedState
@@ -2304,12 +5749,140 @@ type Model_OriginalModelInfoObservedState struct {
 }
 */
 
+/* unreachable type ModelDeploymentMonitoringBigQueryTableObservedState
+// +kcc:observedstate:proto=google.cloud.aiplatform.v1.ModelDeploymentMonitoringBigQueryTable
+type ModelDeploymentMonitoringBigQueryTableObservedState struct {
+	// The source of log.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ModelDeploymentMonitoringBigQueryTable.log_source
+	LogSource *string `json:"logSource,omitempty"`
+
+	// The type of log.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ModelDeploymentMonitoringBigQueryTable.log_type
+	LogType *string `json:"logType,omitempty"`
+
+	// The created BigQuery table to store logs. Customer could do their own query
+	//  & analysis. Format:
+	//  `bq://<project_id>.model_deployment_monitoring_<endpoint_id>.<tolower(log_source)>_<tolower(log_type)>`
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ModelDeploymentMonitoringBigQueryTable.bigquery_table_path
+	BigqueryTablePath *string `json:"bigqueryTablePath,omitempty"`
+
+	// Output only. The schema version of the request/response logging BigQuery
+	//  table. Default to v1 if unset.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ModelDeploymentMonitoringBigQueryTable.request_response_logging_schema_version
+	RequestResponseLoggingSchemaVersion *string `json:"requestResponseLoggingSchemaVersion,omitempty"`
+}
+*/
+
+// +kcc:observedstate:proto=google.cloud.aiplatform.v1.NasJobOutput
+type NasJobOutputObservedState struct {
+	// Output only. The output of this multi-trial Neural Architecture Search
+	//  (NAS) job.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.NasJobOutput.multi_trial_job_output
+	MultiTrialJobOutput *NasJobOutput_MultiTrialJobOutputObservedState `json:"multiTrialJobOutput,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.aiplatform.v1.NasJobOutput.MultiTrialJobOutput
+type NasJobOutput_MultiTrialJobOutputObservedState struct {
+	// Output only. List of NasTrials that were started as part of search stage.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.NasJobOutput.MultiTrialJobOutput.search_trials
+	SearchTrials []NasTrialObservedState `json:"searchTrials,omitempty"`
+
+	// Output only. List of NasTrials that were started as part of train stage.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.NasJobOutput.MultiTrialJobOutput.train_trials
+	TrainTrials []NasTrialObservedState `json:"trainTrials,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.aiplatform.v1.NasTrial
+type NasTrialObservedState struct {
+	// Output only. The identifier of the NasTrial assigned by the service.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.NasTrial.id
+	ID *string `json:"id,omitempty"`
+
+	// Output only. The detailed state of the NasTrial.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.NasTrial.state
+	State *string `json:"state,omitempty"`
+
+	// Output only. The final measurement containing the objective value.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.NasTrial.final_measurement
+	FinalMeasurement *MeasurementObservedState `json:"finalMeasurement,omitempty"`
+
+	// Output only. Time when the NasTrial was started.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.NasTrial.start_time
+	StartTime *string `json:"startTime,omitempty"`
+
+	// Output only. Time when the NasTrial's status changed to `SUCCEEDED` or
+	//  `INFEASIBLE`.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.NasTrial.end_time
+	EndTime *string `json:"endTime,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.aiplatform.v1.NotebookEucConfig
+type NotebookEUCConfigObservedState struct {
+	// Output only. Whether ActAs check is bypassed for service account attached
+	//  to the VM. If false, we need ActAs check for the default Compute Engine
+	//  Service account. When a Runtime is created, a VM is allocated using Default
+	//  Compute Engine Service Account. Any user requesting to use this Runtime
+	//  requires Service Account User (ActAs) permission over this SA. If true,
+	//  Runtime owner is using EUC and does not require the above permission as VM
+	//  no longer use default Compute Engine SA, but a P4SA.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.NotebookEucConfig.bypass_actas_check
+	BypassActasCheck *bool `json:"bypassActasCheck,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.aiplatform.v1.NotebookSoftwareConfig
+type NotebookSoftwareConfigObservedState struct {
+	// Optional. Google-managed NotebookRuntime colab image.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.NotebookSoftwareConfig.colab_image
+	ColabImage *ColabImageObservedState `json:"colabImage,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.aiplatform.v1.RagEmbeddingModelConfig
+type RagEmbeddingModelConfigObservedState struct {
+	// The Vertex AI Prediction Endpoint that either refers to a publisher model
+	//  or an endpoint that is hosting a 1P fine-tuned text embedding model.
+	//  Endpoints hosting non-1P fine-tuned text embedding models are
+	//  currently not supported.
+	//  This is used for dense vector search.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.RagEmbeddingModelConfig.vertex_prediction_endpoint
+	VertexPredictionEndpoint *RagEmbeddingModelConfig_VertexPredictionEndpointObservedState `json:"vertexPredictionEndpoint,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.aiplatform.v1.RagVectorDbConfig
+type RagVectorDbConfigObservedState struct {
+	// Optional. Immutable. The embedding model config of the Vector DB.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.RagVectorDbConfig.rag_embedding_model_config
+	RagEmbeddingModelConfig *RagEmbeddingModelConfigObservedState `json:"ragEmbeddingModelConfig,omitempty"`
+}
+
 // +kcc:observedstate:proto=google.cloud.aiplatform.v1.ResourcePool
 type ResourcePoolObservedState struct {
 	// Output only. The number of machines currently in use by training jobs for
 	//  this resource pool. Will replace idle_replica_count.
 	// +kcc:proto:field=google.cloud.aiplatform.v1.ResourcePool.used_replica_count
 	UsedReplicaCount *int64 `json:"usedReplicaCount,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.aiplatform.v1.ResourcesConsumed
+type ResourcesConsumedObservedState struct {
+	// Output only. The number of replica hours used. Note that many replicas may
+	//  run in parallel, and additionally any given work may be queued for some
+	//  time. Therefore this value is not strictly related to wall time.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ResourcesConsumed.replica_hours
+	ReplicaHours *float64 `json:"replicaHours,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.aiplatform.v1.SharePointSources
+type SharePointSourcesObservedState struct {
+	// The SharePoint sources.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.SharePointSources.share_point_sources
+	SharePointSources []SharePointSources_SharePointSourceObservedState `json:"sharePointSources,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.aiplatform.v1.SharePointSources.SharePointSource
+type SharePointSources_SharePointSourceObservedState struct {
+	// Output only. The SharePoint file id. Output only.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.SharePointSources.SharePointSource.file_id
+	FileID *string `json:"fileID,omitempty"`
 }
 
 // +kcc:observedstate:proto=google.cloud.aiplatform.v1.SupervisedTuningDataStats
@@ -2421,6 +5994,100 @@ type SupervisedTuningDatasetDistribution_DatasetBucketObservedState struct {
 	Right *float64 `json:"right,omitempty"`
 }
 
+// +kcc:observedstate:proto=google.cloud.aiplatform.v1.Trial
+type TrialObservedState struct {
+	// Output only. Resource name of the Trial assigned by the service.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Trial.name
+	Name *string `json:"name,omitempty"`
+
+	// Output only. The identifier of the Trial assigned by the service.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Trial.id
+	ID *string `json:"id,omitempty"`
+
+	// Output only. The detailed state of the Trial.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Trial.state
+	State *string `json:"state,omitempty"`
+
+	// Output only. The parameters of the Trial.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Trial.parameters
+	Parameters []Trial_ParameterObservedState `json:"parameters,omitempty"`
+
+	// Output only. The final measurement containing the objective value.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Trial.final_measurement
+	FinalMeasurement *MeasurementObservedState `json:"finalMeasurement,omitempty"`
+
+	// Output only. A list of measurements that are strictly lexicographically
+	//  ordered by their induced tuples (steps, elapsed_duration).
+	//  These are used for early stopping computations.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Trial.measurements
+	Measurements []MeasurementObservedState `json:"measurements,omitempty"`
+
+	// Output only. Time when the Trial was started.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Trial.start_time
+	StartTime *string `json:"startTime,omitempty"`
+
+	// Output only. Time when the Trial's status changed to `SUCCEEDED` or
+	//  `INFEASIBLE`.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Trial.end_time
+	EndTime *string `json:"endTime,omitempty"`
+
+	// Output only. The identifier of the client that originally requested this
+	//  Trial. Each client is identified by a unique client_id. When a client asks
+	//  for a suggestion, Vertex AI Vizier will assign it a Trial. The client
+	//  should evaluate the Trial, complete it, and report back to Vertex AI
+	//  Vizier. If suggestion is asked again by same client_id before the Trial is
+	//  completed, the same Trial will be returned. Multiple clients with
+	//  different client_ids can ask for suggestions simultaneously, each of them
+	//  will get their own Trial.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Trial.client_id
+	ClientID *string `json:"clientID,omitempty"`
+
+	// Output only. A human readable string describing why the Trial is
+	//  infeasible. This is set only if Trial state is `INFEASIBLE`.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Trial.infeasible_reason
+	InfeasibleReason *string `json:"infeasibleReason,omitempty"`
+
+	// Output only. The CustomJob name linked to the Trial.
+	//  It's set for a HyperparameterTuningJob's Trial.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Trial.custom_job
+	CustomJob *string `json:"customJob,omitempty"`
+
+	// Output only. URIs for accessing [interactive
+	//  shells](https://cloud.google.com/vertex-ai/docs/training/monitor-debug-interactive-shell)
+	//  (one URI for each training node). Only available if this trial is part of
+	//  a
+	//  [HyperparameterTuningJob][google.cloud.aiplatform.v1.HyperparameterTuningJob]
+	//  and the job's
+	//  [trial_job_spec.enable_web_access][google.cloud.aiplatform.v1.CustomJobSpec.enable_web_access]
+	//  field is `true`.
+	//
+	//  The keys are names of each node used for the trial; for example,
+	//  `workerpool0-0` for the primary node, `workerpool1-0` for the first node in
+	//  the second worker pool, and `workerpool1-1` for the second node in the
+	//  second worker pool.
+	//
+	//  The values are the URIs for each node's interactive shell.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Trial.web_access_uris
+	WebAccessURIs map[string]string `json:"webAccessURIs,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.aiplatform.v1.Trial.Parameter
+type Trial_ParameterObservedState struct {
+	// Output only. The ID of the parameter. The parameter should be defined in
+	//  [StudySpec's
+	//  Parameters][google.cloud.aiplatform.v1.StudySpec.parameters].
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Trial.Parameter.parameter_id
+	ParameterID *string `json:"parameterID,omitempty"`
+
+	// Output only. The value of the parameter.
+	//  `number_value` will be set if a parameter defined in StudySpec is
+	//  in type 'INTEGER', 'DOUBLE' or 'DISCRETE'.
+	//  `string_value` will be set if a parameter defined in StudySpec is
+	//  in type 'CATEGORICAL'.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.Trial.Parameter.value
+	Value *Value `json:"value,omitempty"`
+}
+
 // +kcc:observedstate:proto=google.cloud.aiplatform.v1.TunedModel
 type TunedModelObservedState struct {
 	// Output only. The resource name of the TunedModel. Format:
@@ -2446,3 +6113,21 @@ type TuningDataStatsObservedState struct {
 	// +kcc:proto:field=google.cloud.aiplatform.v1.TuningDataStats.supervised_tuning_data_stats
 	SupervisedTuningDataStats *SupervisedTuningDataStatsObservedState `json:"supervisedTuningDataStats,omitempty"`
 }
+
+// +kcc:observedstate:proto=google.cloud.aiplatform.v1beta1.OnlineEvaluator.StateDetails
+type OnlineEvaluatorStateDetailsObservedState struct {
+	// Output only. Human-readable message describing the state of the
+	//  OnlineEvaluator.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.OnlineEvaluator.StateDetails.message
+	Message *string `json:"message,omitempty"`
+}
+
+/* unreachable type OnlineEvaluator_StateDetailsObservedState
+// +kcc:observedstate:proto=google.cloud.aiplatform.v1beta1.OnlineEvaluator.StateDetails
+type OnlineEvaluator_StateDetailsObservedState struct {
+	// Output only. Human-readable message describing the state of the
+	//  OnlineEvaluator.
+	// +kcc:proto:field=google.cloud.aiplatform.v1beta1.OnlineEvaluator.StateDetails.message
+	Message *string `json:"message,omitempty"`
+}
+*/

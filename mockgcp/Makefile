@@ -53,6 +53,9 @@ gen-proto-no-fixup:
 		./apis/google/cloud/numberregistry/v1alpha/*.proto \
 		./apis/mockgcp/cloud/apigee/v1/*.proto \
 		./apis/mockgcp/cloud/bigquery/v2/*.proto \
+		./apis/mockgcp/cloud/healthcare/v1/*.proto \
+		./apis/mockgcp/cloud/firebase/v1beta1/*.proto \
+		./apis/mockgcp/cloud/firebasehosting/v1beta1/*.proto \
 		./apis/mockgcp/cloud/ids/v1/*.proto \
 		./apis/mockgcp/cloud/networkconnectivity/v1/*.proto \
 		./apis/mockgcp/cloud/servicenetworking/v1/*.proto \
@@ -99,8 +102,7 @@ gen-proto-no-fixup:
 		./third_party/googleapis/mockgcp/cloud/metastore/v1/*.proto \
 		./third_party/googleapis/mockgcp/cloud/gkebackup/v1/*.proto \
 		./third_party/googleapis/mockgcp/cloud/run/v2/*.proto \
-		./third_party/googleapis/mockgcp/cloud/rapidmigrationassessment/v1/*.proto \
-		./third_party/googleapis/mockgcp/cloud/contentwarehouse/v1/*.proto \
+		./third_party/googleapis/mockgcp/cloud/connectors/v1/*.proto \
 		./third_party/googleapis/mockgcp/monitoring/dashboard/v1/*.proto \
 		./third_party/googleapis/mockgcp/devtools/sourcerepo/v1/*.proto
 
@@ -123,6 +125,7 @@ generate-grpc-for-google-protos:
 		--grpc-gateway_opt logtostderr=true \
 		--grpc-gateway_opt paths=source_relative \
 		--grpc-gateway_opt standalone=true \
+		./third_party/googleapis/google/cloud/advisorynotifications/v1/*.proto \
 		./third_party/googleapis/google/cloud/aiplatform/v1/model_garden_service.proto \
 		./third_party/googleapis/google/cloud/assuredworkloads/v1/*.proto \
 		./third_party/googleapis/google/storage/control/v2/*.proto \
@@ -130,20 +133,30 @@ generate-grpc-for-google-protos:
 		./third_party/googleapis/google/cloud/networkservices/v1/*.proto \
 		./third_party/googleapis/google/cloud/recaptchaenterprise/v1/*.proto \
 		./third_party/googleapis/google/cloud/video/stitcher/v1/*.proto \
+		./third_party/googleapis/google/cloud/video/transcoder/v1/*.proto \
 		./third_party/googleapis/google/cloud/dialogflow/v2beta1/*.proto \
 		./third_party/googleapis/google/cloud/securitycenter/v1/*.proto \
 		./third_party/googleapis/google/iam/v2/*.proto \
 		./third_party/googleapis/google/cloud/apihub/v1/*.proto \
-		./third_party/googleapis/google/cloud/dataform/v1/*.proto \
+		./apis/google/cloud/dataform/v1/*.proto \
 		./third_party/googleapis/google/cloud/licensemanager/v1/*.proto \
-		./third_party/googleapis/google/cloud/vision/v1/*.proto \
 		./third_party/googleapis/google/cloud/developerconnect/v1/*.proto \
 		./apis/google/cloud/vectorsearch/v1/*.proto \
+		./apis/google/cloud/observability/v1/*.proto \
+		./apis/google/cloud/ftp/v1/*.proto \
+		./apis/google/cloud/designcenter/v1/*.proto \
+		./apis/google/cloud/agentidentity/v1/*.proto \
+		./apis/google/cloud/sql/v1/cloud_sql_blue_green_deployments.proto \
+		./apis/google/cloud/biglake/v1/*.proto \
+		./apis/google/cloud/biglake/hive/v1/*.proto \
 		./third_party/googleapis/google/cloud/contactcenterinsights/v1/*.proto \
 		./third_party/googleapis/google/cloud/configdelivery/v1/*.proto \
 		./third_party/googleapis/google/cloud/saasplatform/saasservicemgmt/v1beta1/*.proto \
 		./third_party/googleapis/google/cloud/devicestreaming/v1/*.proto \
-		./third_party/googleapis/google/cloud/datacatalog/lineage/v1/*.proto
+		./third_party/googleapis/google/cloud/datacatalog/lineage/v1/*.proto \
+		./third_party/googleapis/google/cloud/securitycentermanagement/v1/security_center_management.proto \
+		./third_party/googleapis/google/cloud/websecurityscanner/v1/*.proto \
+		./third_party/googleapis/google/cloud/retail/v2/*.proto
 
 .PHONY: generate-protos-from-openapi
 generate-protos-from-openapi:
@@ -172,6 +185,14 @@ generate-protos-from-openapi:
 	wget -O temp/ids-api-v1.json https://raw.githubusercontent.com/googleapis/google-api-go-client/b49e3b908a8ed562e068736f1c42e992538ba6e0/ids/v1/ids-api.json
 	mkdir -p apis/mockgcp/cloud/ids/v1/
 	cd tools/gapic; go run . --proto-version=2 --proto-package mockgcp.cloud.ids.v1 ../../temp/ids-api-v1.json > ../../apis/mockgcp/cloud/ids/v1/service.proto
+
+	wget -O temp/healthcare-v1.json https://raw.githubusercontent.com/googleapis/google-api-go-client/main/healthcare/v1/healthcare-api.json
+	mkdir -p apis/mockgcp/cloud/healthcare/v1/
+	cd tools/gapic; go run . --proto-package mockgcp.cloud.healthcare.v1 ../../temp/healthcare-v1.json > ../../apis/mockgcp/cloud/healthcare/v1/service.proto
+
+	wget -O temp/firebasehosting-v1beta1.json https://raw.githubusercontent.com/googleapis/google-api-go-client/main/firebasehosting/v1beta1/firebasehosting-api.json
+	mkdir -p apis/mockgcp/cloud/firebasehosting/v1beta1/
+	cd tools/gapic; go run . --proto-version=2 --proto-package mockgcp.cloud.firebasehosting.v1beta1 ../../temp/firebasehosting-v1beta1.json > ../../apis/mockgcp/cloud/firebasehosting/v1beta1/service.proto
 
 
 	wget -O temp/apigee-v1.json https://raw.githubusercontent.com/googleapis/google-api-go-client/refs/heads/main/apigee/v1/apigee-api.json

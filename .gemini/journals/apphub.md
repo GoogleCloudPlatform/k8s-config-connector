@@ -11,3 +11,44 @@
   2. We implemented a robust project-comparison function `compareServiceProjectAttachment` that uses `refs.ResolveProject` to resolve both the desired and actual projects to their canonical metadata. This allows safely comparing the resolved project IDs, preventing any false positive diffs due to ID vs number representations.
   3. We resolved the identity in `AdapterForObject` by utilizing the Resource-level `GetIdentity` method (`obj.GetIdentity(ctx, reader)`), which gracefully defaults to constructing the identity from the spec if `status.externalRef` is empty.
 - **Impact**: Ensures that immutable service project attachments are reconciled seamlessly, handles project ID/number variations correctly without false diffs, and prevents creation failure for new resources.
+
+### 2026-12-08 AppHubBoundary Prepopulation & Proto Overlay
+- **Context**: Greenfield direct KRM types prepopulation for AppHubBoundary (GVK: `apphub.cnrm.cloud.google.com/v1alpha1`, Kind: `AppHubBoundary`, Issue #17317).
+- **Problem**:
+  1. `google.cloud.apphub.v1.Boundary` was published in newer `googleapis` versions than the pinned SHA in `apis/git.versions`.
+  2. Additionally, `go.mod` and `mockgcp/go.mod` contained an obsolete `replace cloud.google.com/go/apphub => cloud.google.com/go/apphub v0.4.0` directive which hid `Boundary` in `apphubpb` despite `require cloud.google.com/go/apphub v1.4.1` already being present.
+- **Solution**:
+  1. Added proto overlay for `boundary.proto` and the corresponding RPCs (`GetBoundary`, `UpdateBoundary`) in `mockgcp/apis/google/cloud/apphub/v1/` and hooked up the copy overlay in `dev/tools/controllerbuilder/generate-proto.sh`.
+  2. Removed the obsolete `replace` directive for `cloud.google.com/go/apphub` in `go.mod` and `mockgcp/go.mod`.
+  3. Prepopulated `AppHubBoundary` using `controllerbuilder generate-types` and `generate-identity` in `apis/apphub/generate.sh`, added to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`, and recorded open entries in `apis/apphub/judgement_queue.yaml`.
+  4. Marked new upstream proto fields added in `cloud.google.com/go/apphub v1.4.1` (such as `Application` properties/type, `ServiceProperties` functional type/identity/registration type/extended metadata, and `WorkloadProperties` equivalents) as `f.Unimplemented_NotYetTriaged` across AppHub fuzzers.
+- **Impact**: Enables `AppHubBoundary` direct KRM types generation and subsequent judgement triage in Step 1b, while keeping existing AppHub roundtrip fuzzers green.
+
+### 2026-12-08 AppHubBoundary Judgement Queue Triage & KRM Types Finalization
+- **Context**: Greenfield direct KRM types finalization and judgement queue triage for AppHubBoundary (GVK: `apphub.cnrm.cloud.google.com/v1alpha1`, Kind: `AppHubBoundary`, Issue #17355).
+- **Problem**:
+  1. `judgement_queue.yaml` flagged `location-or-parent-ref` for `.spec.location`, noting `parent.ProjectAndLocationRef` could replace separate `projectRef` and `location`.
+  2. `crm_node` was flagged as `possible-reference-by-description` with template `projects/{project-number}`. Leaving it as a plain string fails `TestMissingRefs`.
+  3. `verify-resource-docs-link` was open due to no standalone `projects.locations.boundary` doc page existing (the REST method is `projects.locations/getBoundary`).
+  4. Mapping `crmNodeRef` to proto `Boundary_CrmNode` failed standard generator compilation because `crm_node` is a `oneof scope` string field in protobuf, which requires custom mapping logic.
+- **Solution**:
+  1. Inlined `*parent.ProjectAndLocationRef` in `AppHubBoundarySpec`, replacing the separate `ProjectRef` and `Location` fields.
+  2. Replaced `CrmNode *string` with `CrmNodeRef *refsv1beta1.ProjectRef` with tag `json:"crmNodeRef,omitempty"` and kept the `// +kcc:proto:field=google.cloud.apphub.v1.Boundary.crm_node` marker.
+  3. Updated the resource documentation URL to `https://cloud.google.com/app-hub/docs/reference/rest/v1/projects.locations/getBoundary` and removed `// +kcc:guess=source-link`.
+  4. Implemented `AppHubBoundarySpec_v1alpha1_FromProto` and `AppHubBoundarySpec_v1alpha1_ToProto` in `pkg/controller/direct/apphub/apphubboundary_mapper.go` to handle the `oneof scope` `*pb.Boundary_CrmNode` mapping for `CrmNodeRef`.
+  5. Resolved all 4 open entries in `apis/apphub/judgement_queue.yaml` with `resolution: edited`.
+- **Impact**: AppHubBoundary types and schema conform to KCC direct standards with proper reference and parent representations; all apichecks and unit tests pass.
+
+### 2026-12-08 AppHubBoundary Greenfield Controller, Fuzzer, and E2E Fixtures Implementation
+- **Context**: Greenfield direct controller, fuzzer, and E2E fixture implementation for AppHubBoundary (GVK: `apphub.cnrm.cloud.google.com/v1alpha1`, Kind: `AppHubBoundary`, Issue #17376).
+- **Problem**:
+  1. `AppHubBoundary` is a singleton per project and location (`global`). The GCP API only exposes `GetBoundary` and `UpdateBoundary` (returning an LRO) with no `CreateBoundary` or `DeleteBoundary` RPCs.
+  2. Because there is no `DELETE` RPC on GCP for Boundary, the HTTP log lifecycle validator (`pkg/test/httplogreport`) flags a V4 failure (`MISSING DELETE RPC`) unless the kind is registered in `IsNonDeletable()`.
+  3. When `crmNode` is omitted on `UpdateBoundary` without field mask, GCP clears the CRM node attachment. However, with standard `CompareGreenfieldSpec` and `mergeUnsetFieldsGreenfield`, unspecified KRM fields are preserved from actual state during reconciliation.
+- **Solution**:
+  1. Generated direct controller and fuzzer using one-shot `controllerbuilder generate-controller` and `generate-fuzzer` with `--prepopulate-resource`. The generator correctly modeled singleton update-as-create and removal of finalizers on deletion without deleting the GCP resource.
+  2. Registered `AppHubBoundary` in `static_config.go` using `generate_static_config.py`.
+  3. Added `"AppHubBoundary"` to `IsNonDeletable()` in `pkg/test/httplogreport/fixture/loader.go` and added test coverage in `loader_test.go`.
+  4. Created minimal and maximal E2E fixtures targeting `location: global`. In `apphubboundary-maximal`, exercised in-place mutation of `.spec.crmNodeRef` between project number (`projects/${projectNumber}`) and project ID (`projects/${projectId}`), verifying `UpdateBoundary` and LRO wait logic with `updateMask: crmNode` against real GCP via `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`, passing all 7/7 lifecycle validation checks.
+- **Impact**: Direct reconciliation, round-trip fuzz testing, and golden lifecycle fixtures for AppHubBoundary are fully operational and validated against real GCP.
+

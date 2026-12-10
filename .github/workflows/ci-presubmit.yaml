@@ -19,37 +19,80 @@ name: ci-presubmit
 permissions:
   contents: read
 
+# pull_request and merge_group intentionally have no path filters: the
+# required presubmit-gatekeeper check must always be reported by this single
+# workflow. Which jobs run is decided by the plan-tests job (see
+# dev/tasks/plan-tests): nothing for no-op paths, only the affected services'
+# tests for service-local changes, everything otherwise. Skipped jobs are
+# treated as success by presubmit-gatekeeper.
 on:
   pull_request:
     types: [opened, synchronize, reopened]
-    paths:
-      - '**'
-      - '!experiments/**'
   push:
-    branches: ["master", "release-*"]
+    branches: ["release-*"]
     paths:
       - '**'
       - '!experiments/**'
+      - '!.gemini/**'
+      - '!.agents/**'
   merge_group:
-    types: [checks_requested]
+    types: [checks_requested, destroyed]
     branches: ["master", "release-*"]
-    paths:
-      - '**'
-      - '!experiments/**'
 
 
 jobs:
 
+  plan-tests:
+    runs-on: ubuntu-latest
+    if: ${{ github.event.action != 'destroyed' }}
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      scope: ${{ steps.plan.outputs.scope }}
+      run_ci: ${{ steps.plan.outputs.run_ci }}
+      run_global: ${{ steps.plan.outputs.run_global }}
+      needs_prebuild: ${{ steps.plan.outputs.needs_prebuild }}
+      has_fixtures: ${{ steps.plan.outputs.has_fixtures }}
+      has_priority_tests: ${{ steps.plan.outputs.has_priority_tests }}
+      priority_fixtures_json: ${{ steps.plan.outputs.priority_fixtures_json }}
+      has_remaining_tests: ${{ steps.plan.outputs.has_remaining_tests }}
+      remaining_fixtures_json: ${{ steps.plan.outputs.remaining_fixtures_json }}
+      has_samples: ${{ steps.plan.outputs.has_samples }}
+      samples_json: ${{ steps.plan.outputs.samples_json }}
+      has_scenarios: ${{ steps.plan.outputs.has_scenarios }}
+      scenarios_json: ${{ steps.plan.outputs.scenarios_json }}
+      run_direct_iam: ${{ steps.plan.outputs.run_direct_iam }}
+      has_fuzz: ${{ steps.plan.outputs.has_fuzz }}
+      fuzz_services: ${{ steps.plan.outputs.fuzz_services }}
+      fuzz_roundtrippers_json: ${{ steps.plan.outputs.fuzz_roundtrippers_json }}
+      has_unit: ${{ steps.plan.outputs.has_unit }}
+      unit_packages: ${{ steps.plan.outputs.unit_packages }}
+      unit_tests_json: ${{ steps.plan.outputs.unit_tests_json }}
+      run_mock: ${{ steps.plan.outputs.run_mock }}
+      mock_packages: ${{ steps.plan.outputs.mock_packages }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - name: Plan which tests to run
+        id: plan
+        run: ./dev/tasks/plan-tests
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          MG_BASE_SHA: ${{ github.event.merge_group.base_sha }}
+          MG_HEAD_SHA: ${{ github.event.merge_group.head_sha }}
+          GH_TOKEN: ${{ github.token }}
+
   prepare-test-matrix:
     runs-on: ubuntu-latest
-    outputs:
-      has_priority_tests: ${{ steps.split.outputs.has_priority_tests }}
-      priority_fixtures_json: ${{ steps.split.outputs.priority_fixtures_json }}
-      remaining_fixtures_json: ${{ steps.split.outputs.remaining_fixtures_json }}
-      samples_json: ${{ steps.split.outputs.samples_json }}
-      scenarios_json: ${{ steps.split.outputs.scenarios_json }}
-      unit_tests_json: ${{ steps.split.outputs.unit_tests_json }}
-      fuzz_roundtrippers_json: ${{ steps.split.outputs.fuzz_roundtrippers_json }}
+    needs: plan-tests
+    if: ${{ github.event.action != 'destroyed' && needs.plan-tests.outputs.needs_prebuild == 'true' }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -58,21 +101,22 @@ jobs:
       - uses: ./dev/actions/cache-go
       - name: Prebuild test binaries
         run: |
-          mkdir -p bin
+          mkdir -p bin/envtest
           go test -c -ldflags="-s -w" -buildvcs=false -o bin/tests-e2e ./tests/e2e
           go build -ldflags="-s -w" -buildvcs=false -o bin/paralleltestrunner ./dev/tools/paralleltestrunner
+          KUBEBUILDER_ASSETS=$(go run sigs.k8s.io/controller-runtime/tools/setup-envtest@release-0.22 use -p path)
+          cp -r "${KUBEBUILDER_ASSETS}/." bin/envtest/
       - name: Upload prebuilt test binaries
         uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1 # v4.6.1
         with:
           name: prebuilt-test-binaries
           path: bin/
           retention-days: 1
-      - name: Split test matrix between priority and non-priority
-        id: split
-        run: ./dev/tasks/split-test-matrix
 
   capture-pprof:
     runs-on: ubuntu-latest
+    needs: plan-tests
+    if: ${{ github.event.action != 'destroyed' && needs.plan-tests.outputs.run_global == 'true' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -94,11 +138,13 @@ jobs:
   fuzz-roundtrippers-matrix:
     name: "fuzz-roundtrippers-${{ matrix.shard }}"
     runs-on: ubuntu-latest
+    needs: plan-tests
+    if: ${{ github.event.action != 'destroyed' && needs.plan-tests.outputs.has_fuzz == 'true' }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        shard: ["1-of-8", "2-of-8", "3-of-8", "4-of-8", "5-of-8", "6-of-8", "7-of-8", "8-of-8"]
+        shard: ${{ fromJSON(needs.plan-tests.outputs.fuzz_roundtrippers_json) }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - name: Free up disk space
@@ -107,9 +153,11 @@ jobs:
       - uses: ./dev/actions/cache-go
       - name: "Run dev/ci/presubmits/fuzz-roundtrippers"
         run: |
-          ./dev/ci/presubmits/fuzz-roundtrippers "${{ matrix.shard }}"
+          ./dev/ci/presubmits/fuzz-roundtrippers "${SHARD_SPEC}"
         env:
+          SHARD_SPEC: ${{ matrix.shard }}
           ARTIFACTS: /tmp/artifacts
+          FUZZ_SERVICES: ${{ needs.plan-tests.outputs.fuzz_services }}
       - name: "Upload artifacts"
         uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1 # v4.6.1
         if: ${{ !cancelled() }}
@@ -121,33 +169,51 @@ jobs:
   fuzz-roundtrippers:
     name: "fuzz-roundtrippers"
     runs-on: ubuntu-latest
-    needs: fuzz-roundtrippers-matrix
-    if: ${{ !cancelled() && !contains(needs.fuzz-roundtrippers-matrix.result, 'failure') }}
+    needs: [plan-tests, fuzz-roundtrippers-matrix]
+    if: ${{ !cancelled() && github.event.action != 'destroyed' && needs.plan-tests.outputs.run_ci == 'true' }}
     steps:
       - name: "Verify fuzz-roundtrippers completion"
-        run: echo "All fuzz-roundtrippers matrix shards completed successfully."
+        run: |
+          if [[ "${MATRIX_RESULT}" != "success" && "${MATRIX_RESULT}" != "skipped" ]]; then
+            echo "ERROR: fuzz-roundtrippers-matrix ended with result: ${MATRIX_RESULT}"
+            exit 1
+          fi
+          echo "All fuzz-roundtrippers matrix shards completed successfully."
+        env:
+          MATRIX_RESULT: ${{ needs.fuzz-roundtrippers-matrix.result }}
 
   golangci-lint:
     runs-on: ubuntu-latest
+    needs: plan-tests
+    if: ${{ github.event.action != 'destroyed' && needs.plan-tests.outputs.run_ci == 'true' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-        with:
-          fetch-depth: 0
       - name: Free up disk space
         run: dev/tasks/free-disk-space-on-github-actions-runner
       - uses: actions/setup-go@f111f3307d8850f501ac008e886eec1fd1932a34 # v5.3.0
         with:
-          go-version-file: 'go.mod'
+          go-version-file: 'go.work'
           cache: false
+      - name: Pre-warm Go build cache in batches to bound /tmp usage
+        run: |
+          go mod download
+          rm -rf "$(go env GOMODCACHE)/cache/download"
+          go list -e -compiled=true -test=true -export=true -deps=true ./apis/... ./pkg/k8s/... ./pkg/clients/... ./pkg/gcpclients/... >/dev/null
+          go list -e -compiled=true -test=true -export=true -deps=true ./pkg/controller/direct/... >/dev/null
+          go list -e -compiled=true -test=true -export=true -deps=true ./pkg/... >/dev/null
+          go list -e -compiled=true -test=true -export=true -deps=true ./mockgcp/... ./dev/... ./experiments/... >/dev/null
       - name: golangci-lint
         uses: golangci/golangci-lint-action@a4f60bb28d35aeee14e6880718e0c85ff1882e64 # v6.0.1
         with:
           version: v2.9.0
           args: --timeout=20m
+          skip-cache: true
 
   license-lint:
     runs-on: ubuntu-latest
+    needs: plan-tests
+    if: ${{ github.event.action != 'destroyed' && needs.plan-tests.outputs.run_ci == 'true' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -170,6 +236,8 @@ jobs:
 
   run-linters:
     runs-on: ubuntu-latest
+    needs: plan-tests
+    if: ${{ github.event.action != 'destroyed' && needs.plan-tests.outputs.run_ci == 'true' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -190,6 +258,8 @@ jobs:
 
   smoketest-with-kind:
     runs-on: ubuntu-latest
+    needs: plan-tests
+    if: ${{ github.event.action != 'destroyed' && needs.plan-tests.outputs.run_global == 'true' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -214,6 +284,8 @@ jobs:
 
   test-fuzz-random-mappers:
     runs-on: ubuntu-latest
+    needs: plan-tests
+    if: ${{ github.event.action != 'destroyed' && needs.plan-tests.outputs.has_fuzz == 'true' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -224,6 +296,7 @@ jobs:
           ./dev/ci/presubmits/test-fuzz-random-mappers
         env:
           ARTIFACTS: /tmp/artifacts
+          FUZZ_SERVICES: ${{ needs.plan-tests.outputs.fuzz_services }}
       - name: "Upload artifacts"
         uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1 # v4.6.1
         if: ${{ !cancelled() }}
@@ -234,19 +307,19 @@ jobs:
 
   test-mockgcp:
     runs-on: ubuntu-latest
+    needs: plan-tests
+    if: ${{ github.event.action != 'destroyed' && needs.plan-tests.outputs.run_mock == 'true' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 # zizmor: ignore[unpinned-uses]
       - uses: ./dev/actions/cache-go
-      - uses: google-github-actions/setup-gcloud@77e7a554d41e2ee56fc945c52dfd3f33d12def9a # v2.1.4
-        with:
-          install_components: 'alpha,beta'
       - name: "Run dev/ci/presubmits/test-mockgcp"
         run: |
           ./dev/ci/presubmits/test-mockgcp
         env:
           ARTIFACTS: /tmp/artifacts
+          MOCKGCP_PACKAGES: ${{ needs.plan-tests.outputs.mock_packages }}
       - name: "Upload artifacts"
         uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1 # v4.6.1
         if: ${{ !cancelled() }}
@@ -257,6 +330,8 @@ jobs:
 
   test-pause:
     runs-on: ubuntu-latest
+    needs: plan-tests
+    if: ${{ github.event.action != 'destroyed' && needs.plan-tests.outputs.run_global == 'true' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -275,10 +350,32 @@ jobs:
           path: /tmp/artifacts/
 
 
+  test-plan-tests:
+    runs-on: ubuntu-latest
+    needs: plan-tests
+    if: ${{ github.event.action != 'destroyed' && needs.plan-tests.outputs.run_ci == 'true' }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+# zizmor: ignore[unpinned-uses]
+      - uses: ./dev/actions/cache-go
+      - name: "Run dev/ci/presubmits/test-plan-tests"
+        run: |
+          ./dev/ci/presubmits/test-plan-tests
+        env:
+          ARTIFACTS: /tmp/artifacts
+      - name: "Upload artifacts"
+        uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1 # v4.6.1
+        if: ${{ !cancelled() }}
+        with:
+          name: artifacts-test-plan-tests
+          path: /tmp/artifacts/
+
+
   tests-e2e-direct-iam:
     runs-on: ubuntu-latest
-    needs: prepare-test-matrix
-    if: ${{ !cancelled() }}
+    needs: [plan-tests, prepare-test-matrix]
+    if: ${{ !cancelled() && github.event.action != 'destroyed' && needs.plan-tests.outputs.run_direct_iam == 'true' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -290,10 +387,7 @@ jobs:
           name: prebuilt-test-binaries
           path: bin/
       - name: Make binaries executable
-        run: chmod +x bin/* || true
-      - uses: google-github-actions/setup-gcloud@77e7a554d41e2ee56fc945c52dfd3f33d12def9a # v2.1.4
-        with:
-          install_components: 'alpha,beta'
+        run: chmod -R +x bin/ || true
       - name: "Run direct IAM tests"
         run: |
           ./dev/ci/presubmits/tests-e2e-fixtures-suite iam
@@ -311,13 +405,13 @@ jobs:
   priority-e2e-fixtures:
     name: "tests-e2e-fixtures-${{ matrix.service }}"
     runs-on: ubuntu-latest
-    needs: prepare-test-matrix
-    if: needs.prepare-test-matrix.outputs.has_priority_tests == 'true'
+    needs: [plan-tests, prepare-test-matrix]
+    if: ${{ github.event.action != 'destroyed' && needs.plan-tests.outputs.has_priority_tests == 'true' }}
     timeout-minutes: 60
     strategy:
       fail-fast: true
       matrix:
-        service: ${{ fromJSON(needs.prepare-test-matrix.outputs.priority_fixtures_json) }}
+        service: ${{ fromJSON(needs.plan-tests.outputs.priority_fixtures_json) }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - uses: actions/setup-go@f111f3307d8850f501ac008e886eec1fd1932a34 # v5.3.0
@@ -330,10 +424,7 @@ jobs:
           name: prebuilt-test-binaries
           path: bin/
       - name: Make binaries executable
-        run: chmod +x bin/* || true
-      - uses: google-github-actions/setup-gcloud@77e7a554d41e2ee56fc945c52dfd3f33d12def9a # v2.1.4
-        with:
-          install_components: 'alpha,beta'
+        run: chmod -R +x bin/ || true
       - name: "Run priority E2E fixtures for ${{ matrix.service }}"
         run: |
           target="${TARGET_SERVICE}"
@@ -359,13 +450,13 @@ jobs:
   tests-e2e-fixtures-matrix:
     name: "tests-e2e-fixtures-${{ matrix.service }}"
     runs-on: ubuntu-latest
-    needs: prepare-test-matrix
-    if: ${{ !cancelled() }}
+    needs: [plan-tests, prepare-test-matrix]
+    if: ${{ !cancelled() && github.event.action != 'destroyed' && needs.plan-tests.outputs.has_remaining_tests == 'true' }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        service: ${{ fromJSON(needs.prepare-test-matrix.outputs.remaining_fixtures_json) }}
+        service: ${{ fromJSON(needs.plan-tests.outputs.remaining_fixtures_json) }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - uses: actions/setup-go@f111f3307d8850f501ac008e886eec1fd1932a34 # v5.3.0
@@ -378,10 +469,7 @@ jobs:
           name: prebuilt-test-binaries
           path: bin/
       - name: Make binaries executable
-        run: chmod +x bin/* || true
-      - uses: google-github-actions/setup-gcloud@77e7a554d41e2ee56fc945c52dfd3f33d12def9a # v2.1.4
-        with:
-          install_components: 'alpha,beta'
+        run: chmod -R +x bin/ || true
       - name: "Run fixture test for ${{ matrix.service }}"
         run: |
           target="${TARGET_SERVICE}"
@@ -408,52 +496,120 @@ jobs:
   tests-e2e-fixtures-compute:
     name: "tests-e2e-fixtures-compute"
     runs-on: ubuntu-latest
-    needs: [prepare-test-matrix, priority-e2e-fixtures, tests-e2e-fixtures-matrix]
-    if: ${{ !cancelled() && !contains(needs.priority-e2e-fixtures.result, 'failure') && !contains(needs.tests-e2e-fixtures-matrix.result, 'failure') }}
+    needs: [plan-tests, prepare-test-matrix, priority-e2e-fixtures, tests-e2e-fixtures-matrix]
+    if: ${{ !cancelled() && github.event.action != 'destroyed' && needs.plan-tests.outputs.has_fixtures == 'true' }}
     steps:
       - name: "Verify compute shards completion"
-        run: echo "All compute fixture shards completed successfully."
+        run: |
+          if [[ "${PREPARE_RESULT}" != "success" ]]; then
+            echo "ERROR: prepare-test-matrix ended with result: ${PREPARE_RESULT}"
+            exit 1
+          fi
+          if [[ "${PRIORITY_RESULT}" != "success" && "${PRIORITY_RESULT}" != "skipped" ]]; then
+            echo "ERROR: priority-e2e-fixtures ended with result: ${PRIORITY_RESULT}"
+            exit 1
+          fi
+          if [[ "${MATRIX_RESULT}" != "success" && "${MATRIX_RESULT}" != "skipped" ]]; then
+            echo "ERROR: tests-e2e-fixtures-matrix ended with result: ${MATRIX_RESULT}"
+            exit 1
+          fi
+          echo "All compute fixture shards completed successfully."
+        env:
+          PREPARE_RESULT: ${{ needs.prepare-test-matrix.result }}
+          PRIORITY_RESULT: ${{ needs.priority-e2e-fixtures.result }}
+          MATRIX_RESULT: ${{ needs.tests-e2e-fixtures-matrix.result }}
 
   # Note: Collector job added to satisfy GitHub Branch Protection required check name for tests-e2e-fixtures-sql (mostly a hack for branch protection)
   tests-e2e-fixtures-sql:
     name: "tests-e2e-fixtures-sql"
     runs-on: ubuntu-latest
-    needs: [prepare-test-matrix, priority-e2e-fixtures, tests-e2e-fixtures-matrix]
-    if: ${{ !cancelled() && !contains(needs.priority-e2e-fixtures.result, 'failure') && !contains(needs.tests-e2e-fixtures-matrix.result, 'failure') }}
+    needs: [plan-tests, prepare-test-matrix, priority-e2e-fixtures, tests-e2e-fixtures-matrix]
+    if: ${{ !cancelled() && github.event.action != 'destroyed' && needs.plan-tests.outputs.has_fixtures == 'true' }}
     steps:
       - name: "Verify sql shards completion"
-        run: echo "All sql fixture shards completed successfully."
+        run: |
+          if [[ "${PREPARE_RESULT}" != "success" ]]; then
+            echo "ERROR: prepare-test-matrix ended with result: ${PREPARE_RESULT}"
+            exit 1
+          fi
+          if [[ "${PRIORITY_RESULT}" != "success" && "${PRIORITY_RESULT}" != "skipped" ]]; then
+            echo "ERROR: priority-e2e-fixtures ended with result: ${PRIORITY_RESULT}"
+            exit 1
+          fi
+          if [[ "${MATRIX_RESULT}" != "success" && "${MATRIX_RESULT}" != "skipped" ]]; then
+            echo "ERROR: tests-e2e-fixtures-matrix ended with result: ${MATRIX_RESULT}"
+            exit 1
+          fi
+          echo "All sql fixture shards completed successfully."
+        env:
+          PREPARE_RESULT: ${{ needs.prepare-test-matrix.result }}
+          PRIORITY_RESULT: ${{ needs.priority-e2e-fixtures.result }}
+          MATRIX_RESULT: ${{ needs.tests-e2e-fixtures-matrix.result }}
 
   # Note: Collector job added to satisfy GitHub Branch Protection required check name for tests-e2e-fixtures-container (mostly a hack for branch protection)
   tests-e2e-fixtures-container:
     name: "tests-e2e-fixtures-container"
     runs-on: ubuntu-latest
-    needs: [prepare-test-matrix, priority-e2e-fixtures, tests-e2e-fixtures-matrix]
-    if: ${{ !cancelled() && !contains(needs.priority-e2e-fixtures.result, 'failure') && !contains(needs.tests-e2e-fixtures-matrix.result, 'failure') }}
+    needs: [plan-tests, prepare-test-matrix, priority-e2e-fixtures, tests-e2e-fixtures-matrix]
+    if: ${{ !cancelled() && github.event.action != 'destroyed' && needs.plan-tests.outputs.has_fixtures == 'true' }}
     steps:
       - name: "Verify container shards completion"
-        run: echo "All container fixture shards completed successfully."
+        run: |
+          if [[ "${PREPARE_RESULT}" != "success" ]]; then
+            echo "ERROR: prepare-test-matrix ended with result: ${PREPARE_RESULT}"
+            exit 1
+          fi
+          if [[ "${PRIORITY_RESULT}" != "success" && "${PRIORITY_RESULT}" != "skipped" ]]; then
+            echo "ERROR: priority-e2e-fixtures ended with result: ${PRIORITY_RESULT}"
+            exit 1
+          fi
+          if [[ "${MATRIX_RESULT}" != "success" && "${MATRIX_RESULT}" != "skipped" ]]; then
+            echo "ERROR: tests-e2e-fixtures-matrix ended with result: ${MATRIX_RESULT}"
+            exit 1
+          fi
+          echo "All container fixture shards completed successfully."
+        env:
+          PREPARE_RESULT: ${{ needs.prepare-test-matrix.result }}
+          PRIORITY_RESULT: ${{ needs.priority-e2e-fixtures.result }}
+          MATRIX_RESULT: ${{ needs.tests-e2e-fixtures-matrix.result }}
 
   # Note: Collector job added to satisfy GitHub Branch Protection required check name for tests-e2e-fixtures-bigquery (mostly a hack for branch protection)
   tests-e2e-fixtures-bigquery:
     name: "tests-e2e-fixtures-bigquery"
     runs-on: ubuntu-latest
-    needs: [prepare-test-matrix, priority-e2e-fixtures, tests-e2e-fixtures-matrix]
-    if: ${{ !cancelled() && !contains(needs.priority-e2e-fixtures.result, 'failure') && !contains(needs.tests-e2e-fixtures-matrix.result, 'failure') }}
+    needs: [plan-tests, prepare-test-matrix, priority-e2e-fixtures, tests-e2e-fixtures-matrix]
+    if: ${{ !cancelled() && github.event.action != 'destroyed' && needs.plan-tests.outputs.has_fixtures == 'true' }}
     steps:
       - name: "Verify bigquery shards completion"
-        run: echo "All bigquery fixture shards completed successfully."
+        run: |
+          if [[ "${PREPARE_RESULT}" != "success" ]]; then
+            echo "ERROR: prepare-test-matrix ended with result: ${PREPARE_RESULT}"
+            exit 1
+          fi
+          if [[ "${PRIORITY_RESULT}" != "success" && "${PRIORITY_RESULT}" != "skipped" ]]; then
+            echo "ERROR: priority-e2e-fixtures ended with result: ${PRIORITY_RESULT}"
+            exit 1
+          fi
+          if [[ "${MATRIX_RESULT}" != "success" && "${MATRIX_RESULT}" != "skipped" ]]; then
+            echo "ERROR: tests-e2e-fixtures-matrix ended with result: ${MATRIX_RESULT}"
+            exit 1
+          fi
+          echo "All bigquery fixture shards completed successfully."
+        env:
+          PREPARE_RESULT: ${{ needs.prepare-test-matrix.result }}
+          PRIORITY_RESULT: ${{ needs.priority-e2e-fixtures.result }}
+          MATRIX_RESULT: ${{ needs.tests-e2e-fixtures-matrix.result }}
 
   tests-e2e-samples-matrix:
     name: "tests-e2e-samples-${{ matrix.service }}"
     runs-on: ubuntu-latest
-    needs: prepare-test-matrix
-    if: ${{ !cancelled() }}
+    needs: [plan-tests, prepare-test-matrix]
+    if: ${{ !cancelled() && github.event.action != 'destroyed' && needs.plan-tests.outputs.has_samples == 'true' }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        service: ${{ fromJSON(needs.prepare-test-matrix.outputs.samples_json) }}
+        service: ${{ fromJSON(needs.plan-tests.outputs.samples_json) }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - uses: actions/setup-go@f111f3307d8850f501ac008e886eec1fd1932a34 # v5.3.0
@@ -466,10 +622,7 @@ jobs:
           name: prebuilt-test-binaries
           path: bin/
       - name: Make binaries executable
-        run: chmod +x bin/* || true
-      - uses: google-github-actions/setup-gcloud@77e7a554d41e2ee56fc945c52dfd3f33d12def9a # v2.1.4
-        with:
-          install_components: 'alpha,beta'
+        run: chmod -R +x bin/ || true
       - name: "Run sample test for ${{ matrix.service }}"
         run: |
           ./dev/ci/presubmits/tests-e2e-samples-suite "${TARGET_SERVICE}"
@@ -485,6 +638,8 @@ jobs:
 
   tests-gcptracker:
     runs-on: ubuntu-latest
+    needs: plan-tests
+    if: ${{ github.event.action != 'destroyed' && needs.plan-tests.outputs.run_global == 'true' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -505,6 +660,8 @@ jobs:
 
   tests-preview:
     runs-on: ubuntu-latest
+    needs: plan-tests
+    if: ${{ github.event.action != 'destroyed' && needs.plan-tests.outputs.run_global == 'true' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -526,13 +683,13 @@ jobs:
   tests-scenarios-matrix:
     name: "tests-scenarios-${{ matrix.suite }}"
     runs-on: ubuntu-latest
-    needs: prepare-test-matrix
-    if: ${{ !cancelled() }}
+    needs: [plan-tests, prepare-test-matrix]
+    if: ${{ !cancelled() && github.event.action != 'destroyed' && needs.plan-tests.outputs.has_scenarios == 'true' }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        suite: ${{ fromJSON(needs.prepare-test-matrix.outputs.scenarios_json) }}
+        suite: ${{ fromJSON(needs.plan-tests.outputs.scenarios_json) }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - uses: actions/setup-go@f111f3307d8850f501ac008e886eec1fd1932a34 # v5.3.0
@@ -545,10 +702,7 @@ jobs:
           name: prebuilt-test-binaries
           path: bin/
       - name: Make binaries executable
-        run: chmod +x bin/* || true
-      - uses: google-github-actions/setup-gcloud@77e7a554d41e2ee56fc945c52dfd3f33d12def9a # v2.1.4
-        with:
-          install_components: 'alpha,beta'
+        run: chmod -R +x bin/ || true
       - name: "Run scenario test for ${{ matrix.suite }}"
         run: |
           ./dev/ci/presubmits/tests-scenarios-suite "${TARGET_SUITE}"
@@ -565,25 +719,29 @@ jobs:
   unit-tests-matrix:
     name: "unit-tests-${{ matrix.shard }}"
     runs-on: ubuntu-latest
+    needs: plan-tests
+    if: ${{ github.event.action != 'destroyed' && needs.plan-tests.outputs.has_unit == 'true' }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        shard: ["1-of-4", "2-of-4", "3-of-4", "4-of-4"]
+        shard: ${{ fromJSON(needs.plan-tests.outputs.unit_tests_json) }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
       - name: Free up disk space
         run: dev/tasks/free-disk-space-on-github-actions-runner
 # zizmor: ignore[unpinned-uses]
       - uses: ./dev/actions/cache-go
-      - uses: google-github-actions/setup-gcloud@77e7a554d41e2ee56fc945c52dfd3f33d12def9a # v2.1.4
-        with:
-          install_components: 'alpha,beta'
       - name: "Run dev/ci/presubmits/unit-tests"
         run: |
-          ./dev/ci/presubmits/unit-tests "${{ matrix.shard }}"
+          ./dev/ci/presubmits/unit-tests "${SHARD_SPEC}"
         env:
+          SHARD_SPEC: ${{ matrix.shard }}
           ARTIFACTS: /tmp/artifacts
+          UNIT_TEST_PATTERNS: ${{ needs.plan-tests.outputs.unit_packages }}
+          BASE_COMMIT: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
       - name: "Upload artifacts"
         uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1 # v4.6.1
         if: ${{ !cancelled() }}
@@ -595,22 +753,28 @@ jobs:
   unit-tests:
     name: "unit-tests"
     runs-on: ubuntu-latest
-    needs: unit-tests-matrix
-    if: ${{ !cancelled() && !contains(needs.unit-tests-matrix.result, 'failure') }}
+    needs: [plan-tests, unit-tests-matrix]
+    if: ${{ !cancelled() && github.event.action != 'destroyed' && needs.plan-tests.outputs.run_ci == 'true' }}
     steps:
       - name: "Verify unit-tests completion"
-        run: echo "All unit-test matrix shards completed successfully."
+        run: |
+          if [[ "${MATRIX_RESULT}" != "success" && "${MATRIX_RESULT}" != "skipped" ]]; then
+            echo "ERROR: unit-tests-matrix ended with result: ${MATRIX_RESULT}"
+            exit 1
+          fi
+          echo "All unit-test matrix shards completed successfully."
+        env:
+          MATRIX_RESULT: ${{ needs.unit-tests-matrix.result }}
 
   unit-tests-operator:
     runs-on: ubuntu-latest
+    needs: plan-tests
+    if: ${{ github.event.action != 'destroyed' && needs.plan-tests.outputs.run_global == 'true' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 # zizmor: ignore[unpinned-uses]
       - uses: ./dev/actions/cache-go
-      - uses: google-github-actions/setup-gcloud@77e7a554d41e2ee56fc945c52dfd3f33d12def9a # v2.1.4
-        with:
-          install_components: 'alpha,beta'
       - name: "Run dev/ci/presubmits/unit-tests-operator"
         run: |
           ./dev/ci/presubmits/unit-tests-operator
@@ -626,6 +790,8 @@ jobs:
 
   validate-ensure:
     runs-on: ubuntu-latest
+    needs: plan-tests
+    if: ${{ github.event.action != 'destroyed' && needs.plan-tests.outputs.run_ci == 'true' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -646,6 +812,8 @@ jobs:
 
   validate-fmt:
     runs-on: ubuntu-latest
+    needs: plan-tests
+    if: ${{ github.event.action != 'destroyed' && needs.plan-tests.outputs.run_ci == 'true' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -668,6 +836,8 @@ jobs:
 
   validate-generated-files:
     runs-on: ubuntu-latest
+    needs: plan-tests
+    if: ${{ github.event.action != 'destroyed' && needs.plan-tests.outputs.run_ci == 'true' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -688,6 +858,8 @@ jobs:
 
   validate-github-actions:
     runs-on: ubuntu-latest
+    needs: plan-tests
+    if: ${{ github.event.action != 'destroyed' && needs.plan-tests.outputs.run_ci == 'true' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -710,6 +882,8 @@ jobs:
 
   validate-manifests:
     runs-on: ubuntu-latest
+    needs: plan-tests
+    if: ${{ github.event.action != 'destroyed' && needs.plan-tests.outputs.run_ci == 'true' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -730,6 +904,8 @@ jobs:
 
   validate-resource-docs:
     runs-on: ubuntu-latest
+    needs: plan-tests
+    if: ${{ github.event.action != 'destroyed' && needs.plan-tests.outputs.run_ci == 'true' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -752,6 +928,8 @@ jobs:
 
   validate-untested-fields:
     runs-on: ubuntu-latest
+    needs: plan-tests
+    if: ${{ github.event.action != 'destroyed' && needs.plan-tests.outputs.run_ci == 'true' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -779,6 +957,7 @@ jobs:
   presubmit-gatekeeper:
     name: presubmit-gatekeeper
     needs:
+      - plan-tests
       - prepare-test-matrix
       - capture-pprof
       - fuzz-roundtrippers-matrix
@@ -790,6 +969,7 @@ jobs:
       - test-fuzz-random-mappers
       - test-mockgcp
       - test-pause
+      - test-plan-tests
       - tests-e2e-direct-iam
       - priority-e2e-fixtures
       - tests-e2e-fixtures-matrix
@@ -812,7 +992,7 @@ jobs:
       - validate-resource-docs
       - validate-untested-fields
     runs-on: ubuntu-latest
-    if: ${{ !cancelled() }} # Ensure this runs even if some dependencies fail, but not if the workflow is cancelled
+    if: ${{ !cancelled() && github.event.action != 'destroyed' }} # Ensure this runs even if some dependencies fail, but not if the workflow is cancelled or merge_group is destroyed
     steps:
       - name: Verify all checks succeeded
         run: |

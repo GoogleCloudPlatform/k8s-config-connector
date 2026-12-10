@@ -23,11 +23,42 @@ import (
 var _ mockgcpregistry.SupportsNormalization = &MockService{}
 
 func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.NormalizingVisitor) {
+	replacements.ReplacePath(".createTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".expireTime", mockgcpregistry.PlaceholderTimestamp)
 }
 
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {
-	// Only apply normalization if the request is for this service
 	if !strings.Contains(event.URL(), "devicestreaming.googleapis.com") {
 		return
 	}
+
+	previsitValue := func(val string) {
+		if strings.Contains(val, "/deviceSessions/") {
+			tokens := strings.Split(val, "/")
+			for i := 0; i < len(tokens)-1; i++ {
+				if tokens[i] == "deviceSessions" {
+					id := tokens[i+1]
+					if idx := strings.Index(id, "?"); idx != -1 {
+						id = id[:idx]
+					}
+					if idx := strings.Index(id, ":"); idx != -1 {
+						id = id[:idx]
+					}
+					if strings.HasPrefix(id, "session-") {
+						replacements.ReplaceStringValue(id, "session-${uniqueId}")
+					}
+				}
+			}
+		}
+	}
+
+	previsitValue(event.URL())
+
+	event.VisitRequestStringValues(func(path string, value string) {
+		previsitValue(value)
+	})
+
+	event.VisitResponseStringValues(func(path string, value string) {
+		previsitValue(value)
+	})
 }

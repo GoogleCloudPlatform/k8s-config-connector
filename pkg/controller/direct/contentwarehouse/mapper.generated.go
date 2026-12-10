@@ -29,56 +29,149 @@ import (
 	pb "google.golang.org/genproto/googleapis/cloud/contentwarehouse/v1"
 )
 
-func ContentWarehouseSynonymSetObservedState_FromProto(mapCtx *direct.MapContext, in *pb.SynonymSet) *krm.ContentWarehouseSynonymSetObservedState {
+func ContentWarehouseDocumentSchemaObservedState_FromProto(mapCtx *direct.MapContext, in *pb.DocumentSchema) *krm.ContentWarehouseDocumentSchemaObservedState {
 	if in == nil {
 		return nil
 	}
-	out := &krm.ContentWarehouseSynonymSetObservedState{}
+	out := &krm.ContentWarehouseDocumentSchemaObservedState{}
+	// MISSING: Name
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
 	return out
 }
-
-func ContentWarehouseSynonymSetObservedState_ToProto(mapCtx *direct.MapContext, in *krm.ContentWarehouseSynonymSetObservedState) *pb.SynonymSet {
+func ContentWarehouseDocumentSchemaObservedState_ToProto(mapCtx *direct.MapContext, in *krm.ContentWarehouseDocumentSchemaObservedState) *pb.DocumentSchema {
 	if in == nil {
 		return nil
 	}
-	out := &pb.SynonymSet{}
+	out := &pb.DocumentSchema{}
+	// MISSING: Name
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
 	return out
 }
-
-func ContentWarehouseSynonymSetSpec_FromProto(mapCtx *direct.MapContext, in *pb.SynonymSet) *krm.ContentWarehouseSynonymSetSpec {
+func ContentWarehouseDocumentSchemaSpec_FromProto(mapCtx *direct.MapContext, in *pb.DocumentSchema) *krm.ContentWarehouseDocumentSchemaSpec {
 	if in == nil {
 		return nil
 	}
-	out := &krm.ContentWarehouseSynonymSetSpec{}
-	out.Context = direct.LazyPtr(in.GetContext())
-	out.Synonyms = direct.Slice_FromProto(mapCtx, in.Synonyms, SynonymSetSynonym_FromProto)
+	out := &krm.ContentWarehouseDocumentSchemaSpec{}
+	// MISSING: Name
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	out.PropertyDefinitions = direct.Slice_FromProto(mapCtx, in.PropertyDefinitions, PropertyDefinition_FromProto)
+	out.DocumentIsFolder = direct.LazyPtr(in.GetDocumentIsFolder())
+	out.Description = direct.LazyPtr(in.GetDescription())
 	return out
 }
-
-func ContentWarehouseSynonymSetSpec_ToProto(mapCtx *direct.MapContext, in *krm.ContentWarehouseSynonymSetSpec) *pb.SynonymSet {
+func ContentWarehouseDocumentSchemaSpec_ToProto(mapCtx *direct.MapContext, in *krm.ContentWarehouseDocumentSchemaSpec) *pb.DocumentSchema {
 	if in == nil {
 		return nil
 	}
-	out := &pb.SynonymSet{}
-	out.Context = direct.ValueOf(in.Context)
-	out.Synonyms = direct.Slice_ToProto(mapCtx, in.Synonyms, SynonymSetSynonym_ToProto)
+	out := &pb.DocumentSchema{}
+	// MISSING: Name
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	out.PropertyDefinitions = direct.Slice_ToProto(mapCtx, in.PropertyDefinitions, PropertyDefinition_ToProto)
+	out.DocumentIsFolder = direct.ValueOf(in.DocumentIsFolder)
+	out.Description = direct.ValueOf(in.Description)
 	return out
 }
-
-func SynonymSetSynonym_FromProto(mapCtx *direct.MapContext, in *pb.SynonymSet_Synonym) *krm.SynonymSetSynonym {
+func DateTimeTypeOptions_FromProto(mapCtx *direct.MapContext, in *pb.DateTimeTypeOptions) *krm.DateTimeTypeOptions {
 	if in == nil {
 		return nil
 	}
-	out := &krm.SynonymSetSynonym{}
-	out.Words = in.Words
+	out := &krm.DateTimeTypeOptions{}
 	return out
 }
-
-func SynonymSetSynonym_ToProto(mapCtx *direct.MapContext, in *krm.SynonymSetSynonym) *pb.SynonymSet_Synonym {
+func DateTimeTypeOptions_ToProto(mapCtx *direct.MapContext, in *krm.DateTimeTypeOptions) *pb.DateTimeTypeOptions {
 	if in == nil {
 		return nil
 	}
-	out := &pb.SynonymSet_Synonym{}
-	out.Words = in.Words
+	out := &pb.DateTimeTypeOptions{}
+	return out
+}
+func EnumTypeOptions_FromProto(mapCtx *direct.MapContext, in *pb.EnumTypeOptions) *krm.EnumTypeOptions {
+	if in == nil {
+		return nil
+	}
+	out := &krm.EnumTypeOptions{}
+	out.PossibleValues = in.PossibleValues
+	out.ValidationCheckDisabled = direct.LazyPtr(in.GetValidationCheckDisabled())
+	return out
+}
+func EnumTypeOptions_ToProto(mapCtx *direct.MapContext, in *krm.EnumTypeOptions) *pb.EnumTypeOptions {
+	if in == nil {
+		return nil
+	}
+	out := &pb.EnumTypeOptions{}
+	out.PossibleValues = in.PossibleValues
+	out.ValidationCheckDisabled = direct.ValueOf(in.ValidationCheckDisabled)
+	return out
+}
+func FloatTypeOptions_FromProto(mapCtx *direct.MapContext, in *pb.FloatTypeOptions) *krm.FloatTypeOptions {
+	if in == nil {
+		return nil
+	}
+	out := &krm.FloatTypeOptions{}
+	return out
+}
+func FloatTypeOptions_ToProto(mapCtx *direct.MapContext, in *krm.FloatTypeOptions) *pb.FloatTypeOptions {
+	if in == nil {
+		return nil
+	}
+	out := &pb.FloatTypeOptions{}
+	return out
+}
+func IntegerTypeOptions_FromProto(mapCtx *direct.MapContext, in *pb.IntegerTypeOptions) *krm.IntegerTypeOptions {
+	if in == nil {
+		return nil
+	}
+	out := &krm.IntegerTypeOptions{}
+	return out
+}
+func IntegerTypeOptions_ToProto(mapCtx *direct.MapContext, in *krm.IntegerTypeOptions) *pb.IntegerTypeOptions {
+	if in == nil {
+		return nil
+	}
+	out := &pb.IntegerTypeOptions{}
+	return out
+}
+func MapTypeOptions_FromProto(mapCtx *direct.MapContext, in *pb.MapTypeOptions) *krm.MapTypeOptions {
+	if in == nil {
+		return nil
+	}
+	out := &krm.MapTypeOptions{}
+	return out
+}
+func MapTypeOptions_ToProto(mapCtx *direct.MapContext, in *krm.MapTypeOptions) *pb.MapTypeOptions {
+	if in == nil {
+		return nil
+	}
+	out := &pb.MapTypeOptions{}
+	return out
+}
+func TextTypeOptions_FromProto(mapCtx *direct.MapContext, in *pb.TextTypeOptions) *krm.TextTypeOptions {
+	if in == nil {
+		return nil
+	}
+	out := &krm.TextTypeOptions{}
+	return out
+}
+func TextTypeOptions_ToProto(mapCtx *direct.MapContext, in *krm.TextTypeOptions) *pb.TextTypeOptions {
+	if in == nil {
+		return nil
+	}
+	out := &pb.TextTypeOptions{}
+	return out
+}
+func TimestampTypeOptions_FromProto(mapCtx *direct.MapContext, in *pb.TimestampTypeOptions) *krm.TimestampTypeOptions {
+	if in == nil {
+		return nil
+	}
+	out := &krm.TimestampTypeOptions{}
+	return out
+}
+func TimestampTypeOptions_ToProto(mapCtx *direct.MapContext, in *krm.TimestampTypeOptions) *pb.TimestampTypeOptions {
+	if in == nil {
+		return nil
+	}
+	out := &pb.TimestampTypeOptions{}
 	return out
 }

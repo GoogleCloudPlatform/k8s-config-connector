@@ -27,7 +27,6 @@ import (
 
 	gcp "cloud.google.com/go/discoveryengine/apiv1beta"
 	discoveryenginepb "cloud.google.com/go/discoveryengine/apiv1beta/discoveryenginepb"
-	"google.golang.org/api/option"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
@@ -59,17 +58,8 @@ type sampleQuerySetModel struct {
 	config config.ControllerConfig
 }
 
-func (m *sampleQuerySetModel) client(ctx context.Context, projectID string) (*gcp.SampleQuerySetClient, error) {
-	var opts []option.ClientOption
-
-	config := m.config
-
-	if !config.UserProjectOverride || config.BillingProject == "" {
-		config.UserProjectOverride = true
-		config.BillingProject = projectID
-	}
-
-	opts, err := config.RESTClientOptions()
+func (m *sampleQuerySetModel) client(ctx context.Context, projectID, location string) (*gcp.SampleQuerySetClient, error) {
+	opts, err := restClientOptions(m.config, projectID, location)
 	if err != nil {
 		return nil, err
 	}
@@ -106,7 +96,7 @@ func (m *sampleQuerySetModel) AdapterForObject(ctx context.Context, op *directba
 		return nil, mapCtx.Err()
 	}
 
-	gcpClient, err := m.client(ctx, id.Project)
+	gcpClient, err := m.client(ctx, id.Project, id.Location)
 	if err != nil {
 		return nil, err
 	}
@@ -127,7 +117,7 @@ func (m *sampleQuerySetModel) AdapterForURL(ctx context.Context, url string) (di
 			log.V(2).Error(err, "url did not match DiscoveryEngineSampleQuerySet format", "url", url)
 			return nil, nil
 		}
-		gcpClient, err := m.client(ctx, id.Project)
+		gcpClient, err := m.client(ctx, id.Project, id.Location)
 		if err != nil {
 			return nil, err
 		}

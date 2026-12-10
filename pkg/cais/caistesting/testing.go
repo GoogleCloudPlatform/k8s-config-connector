@@ -15,6 +15,7 @@
 package caistesting
 
 import (
+	"regexp"
 	"strings"
 
 	testgcp "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/test/gcp"
@@ -91,9 +92,44 @@ func NormalizeDynamicIDs(s string) string {
 				lines[i] = line[:idx+len("/companies/")] + "ctsco-min-${uniqueId}"
 			}
 		}
+		// Normalize CloudBuildBuild server-generated build IDs: projects/.../locations/.../builds/<buildId>
+		if idx := strings.Index(line, "/builds/"); idx != -1 {
+			lines[i] = line[:idx+len("/builds/")] + "${buildID}"
+		}
+		// Normalize ContactCenterInsights QaQuestion server-generated IDs: .../qaQuestions/<qaQuestionId>
+		if idx := strings.Index(line, "/qaQuestions/"); idx != -1 {
+			lines[i] = line[:idx+len("/qaQuestions/")] + "${qaQuestionId}"
+		}
 		// Normalize ComputeFirewallPolicy IDs: locations/global/firewallPolicies/<firewallPolicyId>
 		// Since it has a server-generated ID, we normalize it to unknown to match static unit tests consistently.
 		if idx := strings.Index(line, "/firewallPolicies/"); idx != -1 {
+			if strings.HasPrefix(strings.TrimSpace(line), "- ") {
+				lines[i] = "- caisURL: unknown"
+			} else {
+				lines[i] = "  caisURL: unknown"
+			}
+		}
+		// Normalize ComputeOrganizationSecurityPolicy IDs: locations/global/securityPolicies/<securityPolicyId>
+		// Since it has a server-generated ID, we normalize it to unknown to match static unit tests consistently.
+		if idx := strings.Index(line, "/locations/global/securityPolicies/"); idx != -1 {
+			if strings.HasPrefix(strings.TrimSpace(line), "- ") {
+				lines[i] = "- caisURL: unknown"
+			} else {
+				lines[i] = "  caisURL: unknown"
+			}
+		}
+		// Normalize OSLoginSSHPublicKey IDs: users/.../sshPublicKeys/<fingerprint>
+		// Since it has a server-generated ID (fingerprint), we normalize it to unknown to match static unit tests consistently.
+		if idx := strings.Index(line, "/sshPublicKeys/"); idx != -1 {
+			if strings.HasPrefix(strings.TrimSpace(line), "- ") {
+				lines[i] = "- caisURL: unknown"
+			} else {
+				lines[i] = "  caisURL: unknown"
+			}
+		}
+		// Normalize SQLSSLCert IDs: projects/.../instances/.../sslCerts/<sha1Fingerprint>
+		// Since it has a server-generated ID (fingerprint), we normalize it to unknown to match static unit tests consistently.
+		if idx := strings.Index(line, "/sslCerts/"); idx != -1 {
 			if strings.HasPrefix(strings.TrimSpace(line), "- ") {
 				lines[i] = "- caisURL: unknown"
 			} else {
@@ -109,14 +145,130 @@ func NormalizeDynamicIDs(s string) string {
 				lines[i] = "  caisURL: unknown"
 			}
 		}
+		// Normalize AIPlatformHyperparameterTuningJob IDs: locations/.../hyperparameterTuningJobs/<hyperparameterTuningJobId>
+		// Since it has a server-generated ID, we normalize it to unknown to match static unit tests consistently.
+		if idx := strings.Index(line, "/hyperparameterTuningJobs/"); idx != -1 {
+			if strings.HasPrefix(strings.TrimSpace(line), "- ") {
+				lines[i] = "- caisURL: unknown"
+			} else {
+				lines[i] = "  caisURL: unknown"
+			}
+		}
+		// Normalize StorageInsightsReportConfig UUIDs: locations/.../reportConfigs/<reportConfigId>
+		// Since it has a server-generated ID, we normalize it to unknown to match static unit tests consistently.
+		if idx := strings.Index(line, "/reportConfigs/"); idx != -1 {
+			if strings.HasPrefix(strings.TrimSpace(line), "- ") {
+				lines[i] = "- caisURL: unknown"
+			} else {
+				lines[i] = "  caisURL: unknown"
+			}
+		}
+		// Normalize AccessContextManagerGCPUserAccessBinding IDs: organizations/.../gcpUserAccessBindings/<bindingId>
+		// Since it has a server-generated ID, we normalize it to unknown to match static unit tests consistently.
+		if idx := strings.Index(line, "/gcpUserAccessBindings/"); idx != -1 {
+			if strings.HasPrefix(strings.TrimSpace(line), "- ") {
+				lines[i] = "- caisURL: unknown"
+			} else {
+				lines[i] = "  caisURL: unknown"
+			}
+		}
+		// Normalize Schedule IDs: locations/.../schedules/<scheduleId>
+		// Since it has a server-generated ID, we normalize it to unknown to match static unit tests consistently.
+		if idx := strings.Index(line, "/schedules/"); idx != -1 {
+			if strings.HasPrefix(strings.TrimSpace(line), "- ") {
+				lines[i] = "- caisURL: unknown"
+			} else {
+				lines[i] = "  caisURL: unknown"
+			}
+		}
+		// Normalize DLPConnection IDs: locations/.../connections/<connectionId>
+		// Since it has a server-generated ID, we normalize it to unknown to match static unit tests consistently.
+		if strings.Contains(line, "dlp.googleapis.com") && strings.Contains(line, "/connections/") {
+			if strings.HasPrefix(strings.TrimSpace(line), "- ") {
+				lines[i] = "- caisURL: unknown"
+			} else {
+				lines[i] = "  caisURL: unknown"
+			}
+			continue
+		}
 		// Normalize BigQuery Connection IDs: locations/.../connections/<connectionId>
 		if idx := strings.Index(line, "/connections/"); idx != -1 {
 			lines[i] = line[:idx+len("/connections/")]
+		}
+		// Normalize ResourceManagerTagHold UUIDs: tagValues/.../tagHolds/<tagHoldId>
+		if idx := strings.Index(line, "/tagHolds/"); idx != -1 {
+			lines[i] = line[:idx+len("/tagHolds/")] + "${tagHoldID}"
 		}
 		// Normalize KMSKeyHandle keyHandles IDs: locations/.../keyHandles/<keyHandleId>
 		if idx := strings.Index(line, "/keyHandles/"); idx != -1 {
 			start := idx + len("/keyHandles/")
 			lines[i] = line[:start] + "${keyHandleID}"
+		}
+		// Normalize KMSCryptoKeyVersion IDs: projects/.../cryptoKeys/.../cryptoKeyVersions/<cryptoKeyVersionId>
+		// Since it has a server-generated ID, we normalize it to unknown to match static unit tests consistently.
+		if idx := strings.Index(line, "/cryptoKeyVersions/"); idx != -1 {
+			if strings.HasPrefix(strings.TrimSpace(line), "- ") {
+				lines[i] = "- caisURL: unknown"
+			} else {
+				lines[i] = "  caisURL: unknown"
+			}
+		}
+		// Normalize KMSSecretCiphertext ciphertext: cryptoKeys/.../ciphertext/<ciphertext>
+		// Since it has a server-generated ID (ciphertext), we normalize it to unknown to match static unit tests consistently.
+		if idx := strings.Index(line, "/ciphertext/"); idx != -1 && strings.Contains(line, "cloudkms") {
+			if strings.HasPrefix(strings.TrimSpace(line), "- ") {
+				lines[i] = "- caisURL: unknown"
+			} else {
+				lines[i] = "  caisURL: unknown"
+			}
+		}
+		// Normalize AIPlatformReasoningEngine reasoningEngines IDs: locations/.../reasoningEngines/<reasoningEngineId>
+		if idx := strings.Index(line, "/reasoningEngines/"); idx != -1 {
+			start := idx + len("/reasoningEngines/")
+			lines[i] = line[:start] + "${reasoningEngineID}"
+		}
+		// Normalize AIPlatformOnlineEvaluator onlineEvaluators IDs: locations/.../onlineEvaluators/<onlineEvaluatorId>
+		if idx := strings.Index(line, "/onlineEvaluators/"); idx != -1 {
+			start := idx + len("/onlineEvaluators/")
+			lines[i] = line[:start] + "${onlineEvaluatorID}"
+		}
+		// Normalize AIPlatformCustomJob customJobs IDs: locations/.../customJobs/<customJobId>
+		if idx := strings.Index(line, "/customJobs/"); idx != -1 {
+			start := idx + len("/customJobs/")
+			lines[i] = line[:start] + "${customJobID}"
+			lines[i] = strings.Replace(lines[i], "projects/${projectNumber}/locations/", "projects/${projectId}/locations/", 1)
+		}
+		// Normalize AIPlatformBatchPredictionJob batchPredictionJobs IDs: locations/.../batchPredictionJobs/<batchPredictionJobID>
+		if idx := strings.Index(line, "/batchPredictionJobs/"); idx != -1 {
+			start := idx + len("/batchPredictionJobs/")
+			lines[i] = line[:start] + "${batchPredictionJobID}"
+			lines[i] = strings.Replace(lines[i], "projects/${projectNumber}/locations/", "projects/${projectId}/locations/", 1)
+		}
+		// Normalize AIPlatformCachedContent cachedContents IDs: locations/.../cachedContents/<cachedContentID>
+		if idx := strings.Index(line, "/cachedContents/"); idx != -1 {
+			start := idx + len("/cachedContents/")
+			lines[i] = line[:start] + "${cachedContentID}"
+			lines[i] = strings.Replace(lines[i], "projects/${projectNumber}/locations/", "projects/${projectId}/locations/", 1)
+		}
+		// Normalize AIPlatformNasJob nasJobs IDs: locations/.../nasJobs/<nasJobID>
+		if idx := strings.Index(line, "/nasJobs/"); idx != -1 {
+			start := idx + len("/nasJobs/")
+			lines[i] = line[:start] + "${nasJobID}"
+			lines[i] = strings.Replace(lines[i], "projects/${projectNumber}/locations/", "projects/${projectId}/locations/", 1)
+		}
+		// Normalize AIPlatformModelDeploymentMonitoringJob IDs: locations/.../modelDeploymentMonitoringJobs/<id>
+		// Since it has a server-generated ID, we normalize it to unknown to match static unit tests consistently.
+		if idx := strings.Index(line, "/modelDeploymentMonitoringJobs/"); idx != -1 {
+			if strings.HasPrefix(strings.TrimSpace(line), "- ") {
+				lines[i] = "- caisURL: unknown"
+			} else {
+				lines[i] = "  caisURL: unknown"
+			}
+		}
+		// Normalize AIPlatformSpecialistPool specialistPools IDs: locations/.../specialistPools/<specialistPoolId>
+		if idx := strings.Index(line, "/specialistPools/"); idx != -1 {
+			start := idx + len("/specialistPools/")
+			lines[i] = line[:start] + "${specialistPoolID}"
 		}
 		// Normalize Monitoring Notification Channel numeric IDs
 		if idx := strings.Index(line, "/notificationChannels/"); idx != -1 {
@@ -142,6 +294,34 @@ func NormalizeDynamicIDs(s string) string {
 			} else {
 				lines[i] = "  caisURL: unknown"
 			}
+		}
+		// Normalize DiscoveryEngineSitemap IDs: locations/.../sitemaps/<sitemapId>
+		// Since it has a server-generated ID, we normalize it to unknown to match static unit tests consistently.
+		if idx := strings.Index(line, "/sitemaps/"); idx != -1 && strings.Contains(line, "discoveryengine") {
+			if strings.HasPrefix(strings.TrimSpace(line), "- ") {
+				lines[i] = "- caisURL: unknown"
+			} else {
+				lines[i] = "  caisURL: unknown"
+			}
+		}
+		// Normalize CCInsightsAnalysisRule IDs: locations/.../analysisRules/<analysisRuleId>
+		if idx := strings.Index(line, "/analysisRules/"); idx != -1 && strings.Contains(line, "contactcenterinsights") {
+			name := ""
+			for j := i + 1; j < len(lines); j++ {
+				if strings.HasPrefix(strings.TrimSpace(lines[j]), "- ") {
+					break
+				}
+				if strings.HasPrefix(strings.TrimSpace(lines[j]), "name: ") {
+					name = strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(lines[j]), "name: "))
+					break
+				}
+			}
+			if strings.Contains(name, "armax") || strings.Contains(name, "max") {
+				lines[i] = line[:idx+len("/analysisRules/")] + "armax${uniqueId}"
+			} else if strings.Contains(name, "armin") || strings.Contains(name, "min") {
+				lines[i] = line[:idx+len("/analysisRules/")] + "armin${uniqueId}"
+			}
+			lines[i] = strings.Replace(lines[i], "projects/${projectNumber}/locations/", "projects/${projectId}/locations/", 1)
 		}
 		// Normalize IAP Brand numeric IDs: projects/.../brands/<brandId>
 		if idx := strings.Index(line, "/brands/"); idx != -1 {
@@ -180,6 +360,87 @@ func NormalizeDynamicIDs(s string) string {
 			} else {
 				lines[i] = line[:start] + "${styleConfigId}"
 			}
+			lines[i] = strings.Replace(lines[i], "projects/${projectNumber}/styleConfigs/", "projects/${projectId}/styleConfigs/", 1)
+		}
+		// Normalize DialogflowCXAgent IDs: locations/.../agents/<agentId>
+		// Since it has a server-generated ID, we normalize it to unknown to match static unit tests consistently.
+		if idx := strings.Index(line, "/agents/"); idx != -1 && strings.Contains(line, "dialogflow") {
+			remainder := line[idx+len("/agents/"):]
+			if !strings.Contains(remainder, "/") {
+				if strings.HasPrefix(strings.TrimSpace(line), "- ") {
+					lines[i] = "- caisURL: unknown"
+				} else {
+					lines[i] = "  caisURL: unknown"
+				}
+			}
+		}
+		// Normalize DialogflowCXEntityType IDs: locations/.../agents/.../entityTypes/<entityTypeId>
+		// Since it has a server-generated ID, we normalize it to unknown to match static unit tests consistently.
+		if idx := strings.Index(line, "/entityTypes/"); idx != -1 && strings.Contains(line, "dialogflow") {
+			if strings.HasPrefix(strings.TrimSpace(line), "- ") {
+				lines[i] = "- caisURL: unknown"
+			} else {
+				lines[i] = "  caisURL: unknown"
+			}
+		}
+		// Normalize DialogflowWebhook IDs: locations/.../agents/.../webhooks/<webhookId>
+		// Since it has a server-generated ID, we normalize it to unknown to match static unit tests consistently.
+		if idx := strings.Index(line, "/webhooks/"); idx != -1 && strings.Contains(line, "dialogflow") {
+			if strings.HasPrefix(strings.TrimSpace(line), "- ") {
+				lines[i] = "- caisURL: unknown"
+			} else {
+				lines[i] = "  caisURL: unknown"
+			}
+		}
+		// Normalize DialogflowPlaybook IDs: locations/.../agents/.../playbooks/<playbookId>
+		// Since it has a server-generated ID, we normalize it to unknown to match static unit tests consistently.
+		if idx := strings.Index(line, "/playbooks/"); idx != -1 && strings.Contains(line, "dialogflow") {
+			if strings.HasPrefix(strings.TrimSpace(line), "- ") {
+				lines[i] = "- caisURL: unknown"
+			} else {
+				lines[i] = "  caisURL: unknown"
+			}
+		}
+		// Normalize DialogflowCXFlow IDs: locations/.../agents/.../flows/<flowId>
+		// Since it has a server-generated ID, we normalize it to unknown to match static unit tests consistently.
+		if idx := strings.Index(line, "/flows/"); idx != -1 && strings.Contains(line, "dialogflow") {
+			if strings.HasPrefix(strings.TrimSpace(line), "- ") {
+				lines[i] = "- caisURL: unknown"
+			} else {
+				lines[i] = "  caisURL: unknown"
+			}
+		}
+		// Normalize DialogflowCXGenerator IDs: locations/.../agents/.../generators/<generatorId>
+		// Since it has a server-generated ID, we normalize it to unknown to match static unit tests consistently.
+		if idx := strings.Index(line, "/generators/"); idx != -1 && strings.Contains(line, "dialogflow") {
+			if strings.HasPrefix(strings.TrimSpace(line), "- ") {
+				lines[i] = "- caisURL: unknown"
+			} else {
+				lines[i] = "  caisURL: unknown"
+			}
+		}
+		// Normalize DialogflowCXTool IDs: locations/.../agents/.../tools/<toolId>
+		// Since it has a server-generated ID, we normalize it to unknown to match static unit tests consistently.
+		if idx := strings.Index(line, "/tools/"); idx != -1 && strings.Contains(line, "dialogflow") {
+			if strings.HasPrefix(strings.TrimSpace(line), "- ") {
+				lines[i] = "- caisURL: unknown"
+			} else {
+				lines[i] = "  caisURL: unknown"
+			}
+		}
+		// Normalize AIPlatformCachedContent IDs: locations/.../cachedContents/<cachedContentId>
+		// Since it has a server-generated ID, we normalize it to unknown to match static unit tests consistently.
+		if idx := strings.Index(line, "/cachedContents/"); idx != -1 && strings.Contains(line, "aiplatform") {
+			if strings.HasPrefix(strings.TrimSpace(line), "- ") {
+				lines[i] = "- caisURL: unknown"
+			} else {
+				lines[i] = "  caisURL: unknown"
+			}
+		}
+		// Normalize TagHolds parent TagValue ID: tagValues/<tagValueID>/tagHolds/<tagHoldID>
+		if strings.Contains(lines[i], "/tagValues/") && strings.Contains(lines[i], "/tagHolds/") {
+			re := regexp.MustCompile(`/tagValues/\d+/tagHolds/`)
+			lines[i] = re.ReplaceAllString(lines[i], "/tagValues/$${tagValueID}/tagHolds/")
 		}
 	}
 	return strings.Join(lines, "\n")

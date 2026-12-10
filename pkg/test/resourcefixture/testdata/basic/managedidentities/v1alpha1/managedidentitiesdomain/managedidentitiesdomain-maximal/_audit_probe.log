@@ -1,0 +1,71 @@
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}?alt=json
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "autoCreateSubnetworks": false,
+  "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+  "id": "000000000000000000000",
+  "kind": "compute#network",
+  "name": "computenetwork-${uniqueId}",
+  "networkFirewallPolicyEnforcementOrder": "AFTER_CLASSIC_FIREWALL",
+  "peerings": [
+    {
+      "autoCreateRoutes": true,
+      "connectionStatus": {
+        "trafficConfiguration": {
+          "exportCustomRoutesToPeer": true,
+          "exportSubnetRoutesWithPublicIpToPeer": false,
+          "importCustomRoutesFromPeer": true,
+          "importSubnetRoutesWithPublicIpFromPeer": false,
+          "stackType": "IPV4_ONLY"
+        },
+        "updateStrategy": "INDEPENDENT"
+      },
+      "exchangeSubnetRoutes": true,
+      "exportCustomRoutes": true,
+      "exportSubnetRoutesWithPublicIp": true,
+      "importCustomRoutes": true,
+      "importSubnetRoutesWithPublicIp": false,
+      "name": "peering-m04dc971c01af176fp-tp-computenetwork-${uniqueId}",
+      "network": "https://www.googleapis.com/compute/beta/projects/m04dc971c01af176fp-tp/global/networks/network",
+      "stackType": "IPV4_ONLY",
+      "state": "ACTIVE",
+      "stateDetails": "[2026-12-05T02:45:07.853-08:00]: Connected.",
+      "updateStrategy": "INDEPENDENT"
+    }
+  ],
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/computenetwork-${uniqueId}",
+  "selfLinkWithId": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}"
+}
+
+---
+
+GET https://managedidentities.googleapis.com/v1/projects/${projectId}/locations/global/domains/ad.max-${uniqueId}.com
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "admin": "setupadmin",
+  "authorizedNetworks": [
+    "projects/${projectId}/global/networks/computenetwork-${uniqueId}"
+  ],
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "fqdn": "ad.max-${uniqueId}.com",
+  "labels": {
+    "env": "updated",
+    "extra": "label",
+    "managed-by": "kcc"
+  },
+  "locations": [
+    "us-central1"
+  ],
+  "name": "projects/${projectId}/locations/global/domains/ad.max-${uniqueId}.com",
+  "reservedIpRange": "10.1.2.0/24",
+  "state": "READY",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}

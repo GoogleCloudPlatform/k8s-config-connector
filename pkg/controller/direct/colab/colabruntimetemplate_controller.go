@@ -42,6 +42,7 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/directbase"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/registry"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/gcpurls"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/structuredreporting"
 )
 
@@ -60,6 +61,10 @@ type runtimeTemplateModel struct {
 }
 
 func (m *runtimeTemplateModel) client(ctx context.Context, projectID, location string) (*gcp.NotebookClient, error) {
+	if err := gcpurls.ValidateLocation(location); err != nil {
+		return nil, err
+	}
+
 	var opts []option.ClientOption
 	config := m.config
 	opts, err := config.RESTClientOptions()
@@ -83,6 +88,10 @@ func (m *runtimeTemplateModel) AdapterForObject(ctx context.Context, op *directb
 	obj := &krm.ColabRuntimeTemplate{}
 	if err := runtime.DefaultUnstructuredConverter.FromUnstructured(u.Object, &obj); err != nil {
 		return nil, fmt.Errorf("error converting to %T: %w", obj, err)
+	}
+
+	if err := common.NormalizeReferences(ctx, reader, obj, nil); err != nil {
+		return nil, fmt.Errorf("normalizing references: %w", err)
 	}
 
 	id, err := krm.NewNotebookRuntimeTemplateIdentity(ctx, reader, obj)
@@ -169,13 +178,6 @@ func (a *runtimeTemplateAdapter) normalizeReferences(ctx context.Context) error 
 		if err := obj.Spec.ServiceAccountRef.Resolve(ctx, a.reader, obj); err != nil {
 			return err
 		}
-	}
-	if obj.Spec.EncryptionSpec != nil && obj.Spec.EncryptionSpec.KMSKeyRef != nil {
-		kmsKeyRef, err := refs.ResolveKMSCryptoKeyRef(ctx, a.reader, obj, obj.Spec.EncryptionSpec.KMSKeyRef)
-		if err != nil {
-			return err
-		}
-		obj.Spec.EncryptionSpec.KMSKeyRef = kmsKeyRef
 	}
 	return nil
 }

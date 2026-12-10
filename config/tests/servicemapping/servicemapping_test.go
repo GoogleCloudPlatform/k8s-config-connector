@@ -18,6 +18,7 @@ import (
 	"fmt"
 	"reflect"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/core/v1alpha1"
@@ -41,6 +42,13 @@ import (
 var (
 	emptyTypeConfig = v1alpha1.TypeConfig{}
 	emptyIAMConfig  = v1alpha1.IAMConfig{}
+
+	// loadCRDs reads the CRDs from disk once for the whole test binary.
+	// crdloader.GetCRD reads and parses every CRD file (about 900) on each
+	// call, and TestResourceReferencesAreValid looks one up for every
+	// resource reference: that made it take about 500s, close to go test's
+	// 10m timeout, which it exceeded on slower runners.
+	loadCRDs = sync.OnceValues(crdloader.LoadCRDs)
 )
 
 func TestIDTemplateCanBeUsedToMatchResourceNameShouldHaveValue(t *testing.T) {
@@ -312,6 +320,10 @@ func TestTerraformFieldsAreInResourceSchema(t *testing.T) {
 						continue
 					}
 					if !tfresource.TFResourceHasField(tfResource, f) {
+						// sqlinstance_advanced_dr is a KCC direct controller annotation directive, not a TF schema field.
+						if rc.Name == "google_sql_database_instance" && f == "sqlinstance_advanced_dr" {
+							continue
+						}
 						// TODO(b/278948939): Remove once the unknown fields are cleaned up in google_apigee_addons_config.
 						if rc.Name == "google_apigee_addons_config" {
 							t.Logf("field '%v' mentioned in ServiceMapping for the auto-generated v1alpha1 resource '%v' but is not found in resource schema", f, rc.Name)
@@ -527,7 +539,11 @@ func validateTypeConfigGVK(t *testing.T, rc v1alpha1.ResourceConfig, ref v1alpha
 		}
 	}
 
-	crd, err := crdloader.GetCRD(gvk.Group, gvk.Version, gvk.Kind)
+	crds, err := loadCRDs()
+	if err != nil {
+		t.Fatalf("error loading CRDs: %v", err)
+	}
+	crd, err := crdloader.MatchCRD(gvk.Group, gvk.Version, gvk.Kind, crds)
 	if err != nil {
 		t.Fatalf("bad resource reference '%v' on resource '%v': error getting crd: %v", ref.TFField, rc.Kind, err)
 	}

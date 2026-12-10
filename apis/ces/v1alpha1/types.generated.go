@@ -16,930 +16,1025 @@
 // +generated:types
 // krm.group: ces.cnrm.cloud.google.com
 // krm.version: v1alpha1
-// proto.service: google.cloud.ces.v1beta
+// proto.service: google.cloud.ces.v1
 // resource: CESApp:App
+// resource: CesAgent:Agent
+// resource: CESDeployment:Deployment
+// resource: CESTool:Tool
+// resource: CESGuardrail:Guardrail
+// resource: CESToolset:Toolset
 
 package v1alpha1
 
-// +kcc:proto=google.cloud.ces.v1beta.AmbientSoundConfig
-type AmbientSoundConfig struct {
-	// Optional. Deprecated: `prebuilt_ambient_noise` is deprecated in favor of
-	//  `prebuilt_ambient_sound`.
-	// +kcc:proto:field=google.cloud.ces.v1beta.AmbientSoundConfig.prebuilt_ambient_noise
-	PrebuiltAmbientNoise *string `json:"prebuiltAmbientNoise,omitempty"`
+import (
+	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
+)
 
-	// Optional. Ambient noise as a mono-channel, 16kHz WAV file stored in
-	//  [Cloud Storage](https://cloud.google.com/storage).
-	//
-	//  Note: Please make sure the CES service agent
-	//  `service-<PROJECT-NUMBER>@gcp-sa-ces.iam.gserviceaccount.com` has
-	//  `storage.objects.get` permission to the Cloud Storage object.
-	// +kcc:proto:field=google.cloud.ces.v1beta.AmbientSoundConfig.gcs_uri
-	GCSURI *string `json:"gcsURI,omitempty"`
+// +kcc:proto=google.cloud.ces.v1.Action
+type Action struct {
+	// ID of a Connection action for the tool to use.
+	// +kcc:proto:field=google.cloud.ces.v1.Action.connection_action_id
+	ConnectionActionID *string `json:"connectionActionID,omitempty"`
 
-	// Optional. Name of the prebuilt ambient sound.
-	//  Valid values are:
-	//  - "coffee_shop"
-	//  - "keyboard"
-	//  - "keypad"
-	//  - "hum"
-	//  - "office_1"
-	//  - "office_2"
-	//  - "office_3"
-	//  - "room_1"
-	//  - "room_2"
-	//  - "room_3"
-	//  - "room_4"
-	//  - "room_5"
-	//  - "air_conditioner"
-	// +kcc:proto:field=google.cloud.ces.v1beta.AmbientSoundConfig.prebuilt_ambient_sound
-	PrebuiltAmbientSound *string `json:"prebuiltAmbientSound,omitempty"`
+	// Entity operation configuration for the tool to use.
+	// +kcc:proto:field=google.cloud.ces.v1.Action.entity_operation
+	EntityOperation *Action_EntityOperation `json:"entityOperation,omitempty"`
 
-	// Optional. Volume gain (in dB) of the normal native volume supported by
-	//  ambient noise, in the range [-96.0, 16.0]. If unset, or set to a value of
-	//  0.0 (dB), will play at normal native signal amplitude. A value of -6.0 (dB)
-	//  will play at approximately half the amplitude of the normal native signal
-	//  amplitude. A value of +6.0 (dB) will play at approximately twice the
-	//  amplitude of the normal native signal amplitude. We strongly recommend not
-	//  to exceed +10 (dB) as there's usually no effective increase in loudness for
-	//  any value greater than that.
-	// +kcc:proto:field=google.cloud.ces.v1beta.AmbientSoundConfig.volume_gain_db
-	VolumeGainDb *float64 `json:"volumeGainDb,omitempty"`
+	// Optional. Entity fields to use as inputs for the operation.
+	//  If no fields are specified, all fields of the Entity will be used.
+	// +kcc:proto:field=google.cloud.ces.v1.Action.input_fields
+	InputFields []string `json:"inputFields,omitempty"`
+
+	// Optional. Entity fields to return from the operation.
+	//  If no fields are specified, all fields of the Entity will be returned.
+	// +kcc:proto:field=google.cloud.ces.v1.Action.output_fields
+	OutputFields []string `json:"outputFields,omitempty"`
 }
 
-/* found existing non-generated go type with proto tag "google.cloud.ces.v1beta.App", skipping
+// +kcc:proto=google.cloud.ces.v1.Action.EntityOperation
+type Action_EntityOperation struct {
+	// Required. ID of the entity.
+	// +kcc:proto:field=google.cloud.ces.v1.Action.EntityOperation.entity_id
+	// +required
+	EntityID *string `json:"entityID,omitempty"`
 
-// +kcc:proto=google.cloud.ces.v1beta.App
-type App struct {
-	// Identifier. The unique identifier of the app.
-	//  Format: `projects/{project}/locations/{location}/apps/{app}`
-	// +kcc:proto:field=google.cloud.ces.v1beta.App.name
-	Name *string `json:"name,omitempty"`
-
-	// Required. Display name of the app.
-	// +kcc:proto:field=google.cloud.ces.v1beta.App.display_name
-	DisplayName *string `json:"displayName,omitempty"`
-
-	// Optional. Human-readable description of the app.
-	// +kcc:proto:field=google.cloud.ces.v1beta.App.description
-	Description *string `json:"description,omitempty"`
-
-	// Optional. Whether the app is pinned in the app list.
-	// +kcc:proto:field=google.cloud.ces.v1beta.App.pinned
-	Pinned *bool `json:"pinned,omitempty"`
-
-	// Optional. The root agent is the entry point of the app.
-	//  Format: `projects/{project}/locations/{location}/apps/{app}/agents/{agent}`
-	// +kcc:proto:field=google.cloud.ces.v1beta.App.root_agent
-	RootAgent *string `json:"rootAgent,omitempty"`
-
-	// Optional. Language settings of the app.
-	// +kcc:proto:field=google.cloud.ces.v1beta.App.language_settings
-	LanguageSettings *LanguageSettings `json:"languageSettings,omitempty"`
-
-	// Optional. TimeZone settings of the app.
-	// +kcc:proto:field=google.cloud.ces.v1beta.App.time_zone_settings
-	TimeZoneSettings *TimeZoneSettings `json:"timeZoneSettings,omitempty"`
-
-	// Optional. Audio processing configuration of the app.
-	// +kcc:proto:field=google.cloud.ces.v1beta.App.audio_processing_config
-	AudioProcessingConfig *AudioProcessingConfig `json:"audioProcessingConfig,omitempty"`
-
-	// Optional. Logging settings of the app.
-	// +kcc:proto:field=google.cloud.ces.v1beta.App.logging_settings
-	LoggingSettings *LoggingSettings `json:"loggingSettings,omitempty"`
-
-	// Optional. Error handling settings of the app.
-	// +kcc:proto:field=google.cloud.ces.v1beta.App.error_handling_settings
-	ErrorHandlingSettings *ErrorHandlingSettings `json:"errorHandlingSettings,omitempty"`
-
-	// Optional. The default LLM model settings for the app.
-	//  Individual resources (e.g. agents, guardrails) can override these
-	//  configurations as needed.
-	// +kcc:proto:field=google.cloud.ces.v1beta.App.model_settings
-	ModelSettings *ModelSettings `json:"modelSettings,omitempty"`
-
-	// Optional. The tool execution mode for the app. If not provided, will
-	//  default to PARALLEL.
-	// +kcc:proto:field=google.cloud.ces.v1beta.App.tool_execution_mode
-	ToolExecutionMode *string `json:"toolExecutionMode,omitempty"`
-
-	// Optional. The evaluation thresholds for the app.
-	// +kcc:proto:field=google.cloud.ces.v1beta.App.evaluation_metrics_thresholds
-	EvaluationMetricsThresholds *EvaluationMetricsThresholds `json:"evaluationMetricsThresholds,omitempty"`
-
-	// Optional. The declarations of the variables.
-	// +kcc:proto:field=google.cloud.ces.v1beta.App.variable_declarations
-	VariableDeclarations []App_VariableDeclaration `json:"variableDeclarations,omitempty"`
-
-	// Optional. Instructions for all the agents in the app.
-	//  You can use this instruction to set up a stable identity or personality
-	//  across all the agents.
-	// +kcc:proto:field=google.cloud.ces.v1beta.App.global_instruction
-	GlobalInstruction *string `json:"globalInstruction,omitempty"`
-
-	// Optional. List of guardrails for the app.
-	//  Format:
-	//  `projects/{project}/locations/{location}/apps/{app}/guardrails/{guardrail}`
-	// +kcc:proto:field=google.cloud.ces.v1beta.App.guardrails
-	Guardrails []string `json:"guardrails,omitempty"`
-
-	// Optional. The data store settings for the app.
-	// +kcc:proto:field=google.cloud.ces.v1beta.App.data_store_settings
-	DataStoreSettings *DataStoreSettings `json:"dataStoreSettings,omitempty"`
-
-	// Optional. The default channel profile used by the app.
-	// +kcc:proto:field=google.cloud.ces.v1beta.App.default_channel_profile
-	DefaultChannelProfile *ChannelProfile `json:"defaultChannelProfile,omitempty"`
-
-	// Optional. Metadata about the app. This field can be used to store
-	//  additional information relevant to the app's details or intended usages.
-	// +kcc:proto:field=google.cloud.ces.v1beta.App.metadata
-	Metadata map[string]string `json:"metadata,omitempty"`
-
-	// Optional. The default client certificate settings for the app.
-	// +kcc:proto:field=google.cloud.ces.v1beta.App.client_certificate_settings
-	ClientCertificateSettings *ClientCertificateSettings `json:"clientCertificateSettings,omitempty"`
-
-	// Optional. VPC-SC settings for the app.
-	// +kcc:proto:field=google.cloud.ces.v1beta.App.vpc_sc_settings
-	VPCScSettings *VPCScSettings `json:"vpcScSettings,omitempty"`
-
-	// Optional. Indicates whether the app is locked for changes. If the app is
-	//  locked, modifications to the app resources will be rejected.
-	// +kcc:proto:field=google.cloud.ces.v1beta.App.locked
-	Locked *bool `json:"locked,omitempty"`
-
-	// Optional. The evaluation personas for the app. This field is used to define
-	//  the personas that can be used for evaluation. Maximum of 30 personas can be
-	//  defined.
-	// +kcc:proto:field=google.cloud.ces.v1beta.App.evaluation_personas
-	EvaluationPersonas []EvaluationPersona `json:"evaluationPersonas,omitempty"`
-
-	// Optional. The evaluation settings for the app.
-	// +kcc:proto:field=google.cloud.ces.v1beta.App.evaluation_settings
-	EvaluationSettings *EvaluationSettings `json:"evaluationSettings,omitempty"`
+	// Required. Operation to perform on the entity.
+	// +kcc:proto:field=google.cloud.ces.v1.Action.EntityOperation.operation
+	// +required
+	Operation *string `json:"operation,omitempty"`
 }
-*/
 
-/* found existing non-generated go type "App_VariableDeclaration", skipping
-
-// +kcc:proto=google.cloud.ces.v1beta.App.VariableDeclaration
-type App_VariableDeclaration struct {
-	// Required. The name of the variable. The name must start with a letter or
-	//  underscore and contain only letters, numbers, or underscores.
-	// +kcc:proto:field=google.cloud.ces.v1beta.App.VariableDeclaration.name
-	Name *string `json:"name,omitempty"`
-
-	// Required. The description of the variable.
-	// +kcc:proto:field=google.cloud.ces.v1beta.App.VariableDeclaration.description
-	Description *string `json:"description,omitempty"`
-
-	// Required. The schema of the variable.
-	// +kcc:proto:field=google.cloud.ces.v1beta.App.VariableDeclaration.schema
-	Schema *Schema `json:"schema,omitempty"`
+// +kcc:proto=google.cloud.ces.v1.Agent.LlmAgent
+type Agent_LlmAgent struct {
 }
-*/
 
-// +kcc:proto=google.cloud.ces.v1beta.AudioProcessingConfig
+// +kcc:proto=google.cloud.ces.v1.ApiAuthentication
+type APIAuthentication struct {
+	// Optional. Config for API key auth.
+	// +kcc:proto:field=google.cloud.ces.v1.ApiAuthentication.api_key_config
+	APIKeyConfig *APIKeyConfig `json:"apiKeyConfig,omitempty"`
+
+	// Optional. Config for OAuth.
+	// +kcc:proto:field=google.cloud.ces.v1.ApiAuthentication.oauth_config
+	OauthConfig *OAuthConfig `json:"oauthConfig,omitempty"`
+
+	// Optional. Config for ID token auth generated from CES service agent.
+	// +kcc:proto:field=google.cloud.ces.v1.ApiAuthentication.service_agent_id_token_auth_config
+	ServiceAgentIDTokenAuthConfig *ServiceAgentIDTokenAuthConfig `json:"serviceAgentIDTokenAuthConfig,omitempty"`
+
+	// Optional. Config for service account authentication.
+	// +kcc:proto:field=google.cloud.ces.v1.ApiAuthentication.service_account_auth_config
+	ServiceAccountAuthConfig *ServiceAccountAuthConfig `json:"serviceAccountAuthConfig,omitempty"`
+
+	// Optional. Config for bearer token auth.
+	// +kcc:proto:field=google.cloud.ces.v1.ApiAuthentication.bearer_token_config
+	BearerTokenConfig *BearerTokenConfig `json:"bearerTokenConfig,omitempty"`
+}
+
+// +kcc:proto=google.cloud.ces.v1.AudioProcessingConfig
 type AudioProcessingConfig struct {
-
-	// TODO: unsupported map type with key string and value message
+	// Optional. Configuration of how the agent response should be synthesized,
+	//  mapping from the language code to
+	//  [SynthesizeSpeechConfig][google.cloud.ces.v1.SynthesizeSpeechConfig].
+	//
+	//  If the configuration for the specified language code is not found, the
+	//  configuration for the root language code will be used. For example, if the
+	//  map contains "en-us" and "en", and the specified language code is "en-gb",
+	//  then "en" configuration will be used.
+	//
+	//  Note: Language code is case-insensitive.
+	// +kcc:proto:field=google.cloud.ces.v1.AudioProcessingConfig.synthesize_speech_configs
+	SynthesizeSpeechConfigs map[string]SynthesizeSpeechConfig `json:"synthesizeSpeechConfigs,omitempty"`
 
 	// Optional. Configures the agent behavior for the user barge-in activities.
-	// +kcc:proto:field=google.cloud.ces.v1beta.AudioProcessingConfig.barge_in_config
+	// +kcc:proto:field=google.cloud.ces.v1.AudioProcessingConfig.barge_in_config
 	BargeInConfig *BargeInConfig `json:"bargeInConfig,omitempty"`
 
 	// Optional. The duration of user inactivity (no speech or interaction) before
 	//  the agent prompts the user for reengagement. If not set, the agent will not
 	//  prompt the user for reengagement.
-	// +kcc:proto:field=google.cloud.ces.v1beta.AudioProcessingConfig.inactivity_timeout
+	// +kcc:proto:field=google.cloud.ces.v1.AudioProcessingConfig.inactivity_timeout
 	InactivityTimeout *string `json:"inactivityTimeout,omitempty"`
 
 	// Optional. Configuration for the ambient sound to be played with the
 	//  synthesized agent response, to enhance the naturalness of the conversation.
-	// +kcc:proto:field=google.cloud.ces.v1beta.AudioProcessingConfig.ambient_sound_config
+	// +kcc:proto:field=google.cloud.ces.v1.AudioProcessingConfig.ambient_sound_config
 	AmbientSoundConfig *AmbientSoundConfig `json:"ambientSoundConfig,omitempty"`
 }
 
-// +kcc:proto=google.cloud.ces.v1beta.AudioRecordingConfig
-type AudioRecordingConfig struct {
-	// Optional. The [Cloud Storage](https://cloud.google.com/storage) bucket to
-	//  store the session audio recordings. The URI must start with "gs://".
-	//
-	//  Please choose a bucket location that meets your data residency
-	//  requirements.
-	//
-	//  Note: If the Cloud Storage bucket is in a different project from the app,
-	//  you should grant `storage.objects.create` permission to the CES service
-	//  agent `service-<PROJECT-NUMBER>@gcp-sa-ces.iam.gserviceaccount.com`.
-	// +kcc:proto:field=google.cloud.ces.v1beta.AudioRecordingConfig.gcs_bucket
-	GCSBucket *string `json:"gcsBucket,omitempty"`
-
-	// Optional. The Cloud Storage path prefix for audio recordings.
-	//
-	//  This prefix can include the following placeholders, which will be
-	//  dynamically substituted at serving time:
-	//    - $project:   project ID
-	//    - $location:  app location
-	//    - $app:       app ID
-	//    - $date:      session date in YYYY-MM-DD format
-	//    - $session:   session ID
-	//
-	//  If the path prefix is not specified, the default prefix
-	//  `$project/$location/$app/$date/$session/` will be used.
-	// +kcc:proto:field=google.cloud.ces.v1beta.AudioRecordingConfig.gcs_path_prefix
-	GCSPathPrefix *string `json:"gcsPathPrefix,omitempty"`
+// +kcc:proto=google.cloud.ces.v1.BearerTokenConfig
+type BearerTokenConfig struct {
+	// Required. The bearer token.
+	//  Must be in the format `$context.variables.<name_of_variable>`.
+	// +kcc:proto:field=google.cloud.ces.v1.BearerTokenConfig.token
+	// +required
+	Token *string `json:"token,omitempty"`
 }
 
-// +kcc:proto=google.cloud.ces.v1beta.BargeInConfig
-type BargeInConfig struct {
-	// Optional. Disables user barge-in while the agent is speaking. If true, user
-	//  input during agent response playback will be ignored.
-	//
-	//  Deprecated: `disable_barge_in` is deprecated in favor of
-	//  [`disable_barge_in_control`][google.cloud.ces.v1beta.ChannelProfile.disable_barge_in_control]
-	//  in ChannelProfile.
-	// +kcc:proto:field=google.cloud.ces.v1beta.BargeInConfig.disable_barge_in
-	DisableBargeIn *bool `json:"disableBargeIn,omitempty"`
+// +kcc:proto=google.cloud.ces.v1.Callback
+type Callback struct {
+	// Required. The python code to execute for the callback.
+	// +kcc:proto:field=google.cloud.ces.v1.Callback.python_code
+	// +required
+	PythonCode *string `json:"pythonCode,omitempty"`
 
-	// Optional. If enabled, the agent will adapt its next response based on the
-	//  assumption that the user hasn't heard the full preceding agent message.
-	//  This should not be used in scenarios where agent responses are displayed
-	//  visually.
-	// +kcc:proto:field=google.cloud.ces.v1beta.BargeInConfig.barge_in_awareness
-	BargeInAwareness *bool `json:"bargeInAwareness,omitempty"`
+	// Optional. Human-readable description of the callback.
+	// +kcc:proto:field=google.cloud.ces.v1.Callback.description
+	Description *string `json:"description,omitempty"`
+
+	// Optional. Whether the callback is disabled. Disabled callbacks are ignored
+	//  by the agent.
+	// +kcc:proto:field=google.cloud.ces.v1.Callback.disabled
+	Disabled *bool `json:"disabled,omitempty"`
+
+	// Optional. If enabled, the callback will also be executed on intermediate
+	//  model outputs. This setting only affects after model callback.
+	//  **ENABLE WITH CAUTION**. Typically after model callback only needs to be
+	//  executed after receiving all model responses. Enabling proactive execution
+	//  may have negative implication on the execution cost and latency, and
+	//  should only be enabled in rare situations.
+	// +kcc:proto:field=google.cloud.ces.v1.Callback.proactive_execution_enabled
+	ProactiveExecutionEnabled *bool `json:"proactiveExecutionEnabled,omitempty"`
 }
 
-// +kcc:proto=google.cloud.ces.v1beta.BigQueryExportSettings
-type BigQueryExportSettings struct {
-	// Optional. Indicates whether the BigQuery export is enabled.
-	// +kcc:proto:field=google.cloud.ces.v1beta.BigQueryExportSettings.enabled
-	Enabled *bool `json:"enabled,omitempty"`
-
-	// Optional. The **project ID** of the BigQuery dataset to export the data to.
-	//
-	//  Note: If the BigQuery dataset is in a different project from the app,
-	//  you should grant `roles/bigquery.admin` role to the CES service agent
-	//  `service-<PROJECT-NUMBER>@gcp-sa-ces.iam.gserviceaccount.com`.
-	// +kcc:proto:field=google.cloud.ces.v1beta.BigQueryExportSettings.project
-	Project *string `json:"project,omitempty"`
-
-	// Optional. The BigQuery **dataset ID** to export the data to.
-	// +kcc:proto:field=google.cloud.ces.v1beta.BigQueryExportSettings.dataset
-	Dataset *string `json:"dataset,omitempty"`
-}
-
-// +kcc:proto=google.cloud.ces.v1beta.ChannelProfile
+// +kcc:proto=google.cloud.ces.v1.ChannelProfile
 type ChannelProfile struct {
 	// Optional. The unique identifier of the channel profile.
-	// +kcc:proto:field=google.cloud.ces.v1beta.ChannelProfile.profile_id
+	// +kcc:proto:field=google.cloud.ces.v1.ChannelProfile.profile_id
 	ProfileID *string `json:"profileID,omitempty"`
 
 	// Optional. The type of the channel profile.
-	// +kcc:proto:field=google.cloud.ces.v1beta.ChannelProfile.channel_type
+	// +kcc:proto:field=google.cloud.ces.v1.ChannelProfile.channel_type
 	ChannelType *string `json:"channelType,omitempty"`
 
 	// Optional. The persona property of the channel profile.
-	// +kcc:proto:field=google.cloud.ces.v1beta.ChannelProfile.persona_property
+	// +kcc:proto:field=google.cloud.ces.v1.ChannelProfile.persona_property
 	PersonaProperty *ChannelProfile_PersonaProperty `json:"personaProperty,omitempty"`
 
 	// Optional. Whether to disable DTMF (dual-tone multi-frequency).
-	// +kcc:proto:field=google.cloud.ces.v1beta.ChannelProfile.disable_dtmf
+	// +kcc:proto:field=google.cloud.ces.v1.ChannelProfile.disable_dtmf
 	DisableDtmf *bool `json:"disableDtmf,omitempty"`
 
 	// Optional. Whether to disable user barge-in control in the conversation.
 	//  - **true**: User interruptions are disabled while the agent is speaking.
 	//  - **false**: The agent retains automatic control over when the user can
 	//  interrupt.
-	// +kcc:proto:field=google.cloud.ces.v1beta.ChannelProfile.disable_barge_in_control
+	// +kcc:proto:field=google.cloud.ces.v1.ChannelProfile.disable_barge_in_control
 	DisableBargeInControl *bool `json:"disableBargeInControl,omitempty"`
 
 	// Optional. The configuration for the web widget.
-	// +kcc:proto:field=google.cloud.ces.v1beta.ChannelProfile.web_widget_config
+	// +kcc:proto:field=google.cloud.ces.v1.ChannelProfile.web_widget_config
 	WebWidgetConfig *ChannelProfile_WebWidgetConfig `json:"webWidgetConfig,omitempty"`
 
 	// Optional. The noise suppression level of the channel profile.
 	//  Available values are "low", "moderate", "high", "very_high".
-	// +kcc:proto:field=google.cloud.ces.v1beta.ChannelProfile.noise_suppression_level
+	// +kcc:proto:field=google.cloud.ces.v1.ChannelProfile.noise_suppression_level
 	NoiseSuppressionLevel *string `json:"noiseSuppressionLevel,omitempty"`
 }
 
-// +kcc:proto=google.cloud.ces.v1beta.ChannelProfile.PersonaProperty
+// +kcc:proto=google.cloud.ces.v1.ChannelProfile.PersonaProperty
 type ChannelProfile_PersonaProperty struct {
 	// Optional. The persona of the channel.
-	// +kcc:proto:field=google.cloud.ces.v1beta.ChannelProfile.PersonaProperty.persona
+	// +kcc:proto:field=google.cloud.ces.v1.ChannelProfile.PersonaProperty.persona
 	Persona *string `json:"persona,omitempty"`
 }
 
-// +kcc:proto=google.cloud.ces.v1beta.ChannelProfile.WebWidgetConfig
+// +kcc:proto=google.cloud.ces.v1.ChannelProfile.WebWidgetConfig
 type ChannelProfile_WebWidgetConfig struct {
 	// Optional. The modality of the web widget.
-	// +kcc:proto:field=google.cloud.ces.v1beta.ChannelProfile.WebWidgetConfig.modality
+	// +kcc:proto:field=google.cloud.ces.v1.ChannelProfile.WebWidgetConfig.modality
 	Modality *string `json:"modality,omitempty"`
 
 	// Optional. The theme of the web widget.
-	// +kcc:proto:field=google.cloud.ces.v1beta.ChannelProfile.WebWidgetConfig.theme
+	// +kcc:proto:field=google.cloud.ces.v1.ChannelProfile.WebWidgetConfig.theme
 	Theme *string `json:"theme,omitempty"`
 
 	// Optional. The title of the web widget.
-	// +kcc:proto:field=google.cloud.ces.v1beta.ChannelProfile.WebWidgetConfig.web_widget_title
+	// +kcc:proto:field=google.cloud.ces.v1.ChannelProfile.WebWidgetConfig.web_widget_title
 	WebWidgetTitle *string `json:"webWidgetTitle,omitempty"`
 
 	// Optional. The security settings of the web widget.
-	// +kcc:proto:field=google.cloud.ces.v1beta.ChannelProfile.WebWidgetConfig.security_settings
+	// +kcc:proto:field=google.cloud.ces.v1.ChannelProfile.WebWidgetConfig.security_settings
 	SecuritySettings *ChannelProfile_WebWidgetConfig_SecuritySettings `json:"securitySettings,omitempty"`
 }
 
-// +kcc:proto=google.cloud.ces.v1beta.ChannelProfile.WebWidgetConfig.SecuritySettings
+// +kcc:proto=google.cloud.ces.v1.ChannelProfile.WebWidgetConfig.SecuritySettings
 type ChannelProfile_WebWidgetConfig_SecuritySettings struct {
 	// Optional. Indicates whether public access to the web widget is enabled.
 	//  If `true`, the web widget will be publicly accessible.
 	//  If `false`, the web widget must be integrated with your own
 	//  authentication and authorization system to return valid credentials for
 	//  accessing the CES agent.
-	// +kcc:proto:field=google.cloud.ces.v1beta.ChannelProfile.WebWidgetConfig.SecuritySettings.enable_public_access
+	// +kcc:proto:field=google.cloud.ces.v1.ChannelProfile.WebWidgetConfig.SecuritySettings.enable_public_access
 	EnablePublicAccess *bool `json:"enablePublicAccess,omitempty"`
 
 	// Optional. Indicates whether origin check for the web widget is enabled.
 	//  If `true`, the web widget will check the origin of the website that
 	//  loads the web widget and only allow it to be loaded in the same origin
 	//  or any of the allowed origins.
-	// +kcc:proto:field=google.cloud.ces.v1beta.ChannelProfile.WebWidgetConfig.SecuritySettings.enable_origin_check
+	// +kcc:proto:field=google.cloud.ces.v1.ChannelProfile.WebWidgetConfig.SecuritySettings.enable_origin_check
 	EnableOriginCheck *bool `json:"enableOriginCheck,omitempty"`
 
 	// Optional. The origins that are allowed to host the web widget. An
 	//  origin is defined by RFC 6454. If empty, all origins are allowed. A
 	//  maximum of 100 origins is allowed. Example: "https://example.com"
-	// +kcc:proto:field=google.cloud.ces.v1beta.ChannelProfile.WebWidgetConfig.SecuritySettings.allowed_origins
+	// +kcc:proto:field=google.cloud.ces.v1.ChannelProfile.WebWidgetConfig.SecuritySettings.allowed_origins
 	AllowedOrigins []string `json:"allowedOrigins,omitempty"`
 
 	// Optional. Indicates whether reCAPTCHA verification for the web widget
 	//  is enabled.
-	// +kcc:proto:field=google.cloud.ces.v1beta.ChannelProfile.WebWidgetConfig.SecuritySettings.enable_recaptcha
+	// +kcc:proto:field=google.cloud.ces.v1.ChannelProfile.WebWidgetConfig.SecuritySettings.enable_recaptcha
 	EnableRecaptcha *bool `json:"enableRecaptcha,omitempty"`
 }
 
-/* found existing non-generated go type "ClientCertificateSettings", skipping
+// +kcc:proto=google.cloud.ces.v1.ClientFunction
+type ClientFunction struct {
+	// Required. The function name.
+	// +kcc:proto:field=google.cloud.ces.v1.ClientFunction.name
+	// +required
+	Name *string `json:"name,omitempty"`
 
-// +kcc:proto=google.cloud.ces.v1beta.ClientCertificateSettings
-type ClientCertificateSettings struct {
-	// Required. The TLS certificate encoded in PEM format. This string must
-	//  include the begin header and end footer lines.
-	// +kcc:proto:field=google.cloud.ces.v1beta.ClientCertificateSettings.tls_certificate
-	TLSCertificate *string `json:"tlsCertificate,omitempty"`
+	// Optional. The function description.
+	// +kcc:proto:field=google.cloud.ces.v1.ClientFunction.description
+	Description *string `json:"description,omitempty"`
 
-	// Required. The name of the SecretManager secret version resource storing the
-	//  private key encoded in PEM format.
-	//  Format: `projects/{project}/secrets/{secret}/versions/{version}`
-	// +kcc:proto:field=google.cloud.ces.v1beta.ClientCertificateSettings.private_key
-	PrivateKey *string `json:"privateKey,omitempty"`
+	// Optional. The schema of the function parameters.
+	// +kcc:proto:field=google.cloud.ces.v1.ClientFunction.parameters
+	Parameters *Schema `json:"parameters,omitempty"`
 
-	// Optional. The name of the SecretManager secret version resource storing the
-	//  passphrase to decrypt the private key. Should be left unset if the private
-	//  key is not encrypted.
-	//  Format: `projects/{project}/secrets/{secret}/versions/{version}`
-	// +kcc:proto:field=google.cloud.ces.v1beta.ClientCertificateSettings.passphrase
-	Passphrase *string `json:"passphrase,omitempty"`
+	// Optional. The schema of the function response.
+	// +kcc:proto:field=google.cloud.ces.v1.ClientFunction.response
+	Response *Schema `json:"response,omitempty"`
 }
-*/
 
-// +kcc:proto=google.cloud.ces.v1beta.CloudLoggingSettings
+// +kcc:proto=google.cloud.ces.v1.CloudLoggingSettings
 type CloudLoggingSettings struct {
 	// Optional. Whether to enable Cloud Logging for the sessions.
-	// +kcc:proto:field=google.cloud.ces.v1beta.CloudLoggingSettings.enable_cloud_logging
+	// +kcc:proto:field=google.cloud.ces.v1.CloudLoggingSettings.enable_cloud_logging
 	EnableCloudLogging *bool `json:"enableCloudLogging,omitempty"`
 }
 
-// +kcc:proto=google.cloud.ces.v1beta.ConversationLoggingSettings
-type ConversationLoggingSettings struct {
-	// Optional. Whether to disable conversation logging for the sessions.
-	// +kcc:proto:field=google.cloud.ces.v1beta.ConversationLoggingSettings.disable_conversation_logging
-	DisableConversationLogging *bool `json:"disableConversationLogging,omitempty"`
-
-	// Optional. Controls the retention window for the conversation.
-	//  If not set, the conversation will be retained for 365 days.
-	// +kcc:proto:field=google.cloud.ces.v1beta.ConversationLoggingSettings.retention_window
-	RetentionWindow *string `json:"retentionWindow,omitempty"`
+// +kcc:proto=google.cloud.ces.v1.CodeBlock
+type CodeBlock struct {
+	// Required. Python code which will be invoked in tool fake mode.
+	//  Expected Python function signature -
+	//  To catch all tool calls:
+	//    def fake_tool_call(tool: Tool, input: dict[str, Any],
+	//      callback_context: CallbackContext) -> Optional[dict[str, Any]]:
+	//  To catch a specific tool call:
+	//    def fake_{tool_id}(tool: Tool, input: dict[str, Any],
+	//      callback_context: CallbackContext) -> Optional[dict[str, Any]]:
+	//  If the function returns None, the real tool will be invoked instead.
+	// +kcc:proto:field=google.cloud.ces.v1.CodeBlock.python_code
+	// +required
+	PythonCode *string `json:"pythonCode,omitempty"`
 }
 
-/* found existing non-generated go type "DataStoreSettings", skipping
+// +kcc:proto=google.cloud.ces.v1.DataStore.ConnectorConfig
+type DataStore_ConnectorConfig struct {
+	// Resource name of the collection the data store belongs to.
+	// +kcc:proto:field=google.cloud.ces.v1.DataStore.ConnectorConfig.collection
+	Collection *string `json:"collection,omitempty"`
 
-// +kcc:proto=google.cloud.ces.v1beta.DataStoreSettings
-type DataStoreSettings struct {
+	// Display name of the collection the data store belongs to.
+	// +kcc:proto:field=google.cloud.ces.v1.DataStore.ConnectorConfig.collection_display_name
+	CollectionDisplayName *string `json:"collectionDisplayName,omitempty"`
+
+	// The name of the data source.
+	//  Example: `salesforce`, `jira`, `confluence`, `bigquery`.
+	// +kcc:proto:field=google.cloud.ces.v1.DataStore.ConnectorConfig.data_source
+	DataSource *string `json:"dataSource,omitempty"`
 }
-*/
 
-/* found existing non-generated go type with proto tag "google.cloud.ces.v1beta.DataStoreSettings.Engine", skipping
-
-// +kcc:proto=google.cloud.ces.v1beta.DataStoreSettings.Engine
+/* unreachable type DataStoreSettings_Engine
+// +kcc:proto=google.cloud.ces.v1.DataStoreSettings.Engine
 type DataStoreSettings_Engine struct {
 }
 */
 
-// +kcc:proto=google.cloud.ces.v1beta.ErrorHandlingSettings
-type ErrorHandlingSettings struct {
-	// Optional. The strategy to use for error handling.
-	// +kcc:proto:field=google.cloud.ces.v1beta.ErrorHandlingSettings.error_handling_strategy
-	ErrorHandlingStrategy *string `json:"errorHandlingStrategy,omitempty"`
+// +kcc:proto=google.cloud.ces.v1.DataStoreTool
+type DataStoreTool struct {
+	// Optional. Search within a single specific DataStore.
+	// +kcc:proto:field=google.cloud.ces.v1.DataStoreTool.data_store_source
+	DataStoreSource *DataStoreTool_DataStoreSource `json:"dataStoreSource,omitempty"`
 
-	// Optional. Configuration for handling fallback responses.
-	// +kcc:proto:field=google.cloud.ces.v1beta.ErrorHandlingSettings.fallback_response_config
-	FallbackResponseConfig *ErrorHandlingSettings_FallbackResponseConfig `json:"fallbackResponseConfig,omitempty"`
+	// Optional. Search within an Engine (potentially across multiple
+	//  DataStores).
+	// +kcc:proto:field=google.cloud.ces.v1.DataStoreTool.engine_source
+	EngineSource *DataStoreTool_EngineSource `json:"engineSource,omitempty"`
 
-	// Optional. Configuration for ending the session in case of system errors
-	//  (e.g. LLM errors).
-	// +kcc:proto:field=google.cloud.ces.v1beta.ErrorHandlingSettings.end_session_config
-	EndSessionConfig *ErrorHandlingSettings_EndSessionConfig `json:"endSessionConfig,omitempty"`
+	// Required. The data store tool name.
+	// +kcc:proto:field=google.cloud.ces.v1.DataStoreTool.name
+	// +required
+	Name *string `json:"name,omitempty"`
+
+	// Optional. The tool description.
+	// +kcc:proto:field=google.cloud.ces.v1.DataStoreTool.description
+	Description *string `json:"description,omitempty"`
+
+	// Optional. Boost specification to boost certain documents.
+	// +kcc:proto:field=google.cloud.ces.v1.DataStoreTool.boost_specs
+	BoostSpecs []DataStoreTool_BoostSpecs `json:"boostSpecs,omitempty"`
+
+	// Optional. The modality configs for the data store.
+	// +kcc:proto:field=google.cloud.ces.v1.DataStoreTool.modality_configs
+	ModalityConfigs []DataStoreTool_ModalityConfig `json:"modalityConfigs,omitempty"`
+
+	// Optional. The filter parameter behavior.
+	// +kcc:proto:field=google.cloud.ces.v1.DataStoreTool.filter_parameter_behavior
+	FilterParameterBehavior *string `json:"filterParameterBehavior,omitempty"`
 }
 
-// +kcc:proto=google.cloud.ces.v1beta.ErrorHandlingSettings.EndSessionConfig
-type ErrorHandlingSettings_EndSessionConfig struct {
-	// Optional. Whether to escalate the session in
-	//  [EndSession][google.cloud.ces.v1beta.EndSession]. If session is
-	//  escalated, [metadata in
-	//  EndSession][google.cloud.ces.v1beta.EndSession.metadata] will contain
-	//  `session_escalated = true`. See
-	//  https://docs.cloud.google.com/customer-engagement-ai/conversational-agents/ps/deploy/google-telephony-platform#transfer_a_call_to_a_human_agent
-	//  for details.
-	// +kcc:proto:field=google.cloud.ces.v1beta.ErrorHandlingSettings.EndSessionConfig.escalate_session
-	EscalateSession *bool `json:"escalateSession,omitempty"`
+// +kcc:proto=google.cloud.ces.v1.DataStoreTool.BoostSpec
+type DataStoreTool_BoostSpec struct {
+	// Required. A list of boosting specifications.
+	// +kcc:proto:field=google.cloud.ces.v1.DataStoreTool.BoostSpec.condition_boost_specs
+	// +required
+	ConditionBoostSpecs []DataStoreTool_BoostSpec_ConditionBoostSpec `json:"conditionBoostSpecs,omitempty"`
 }
 
-// +kcc:proto=google.cloud.ces.v1beta.ErrorHandlingSettings.FallbackResponseConfig
-type ErrorHandlingSettings_FallbackResponseConfig struct {
-	// Optional. The fallback messages in case of system errors (e.g. LLM
-	//  errors), mapped by [supported language
-	//  code](https://docs.cloud.google.com/customer-engagement-ai/conversational-agents/ps/reference/language).
-	// +kcc:proto:field=google.cloud.ces.v1beta.ErrorHandlingSettings.FallbackResponseConfig.custom_fallback_messages
-	CustomFallbackMessages map[string]string `json:"customFallbackMessages,omitempty"`
+// +kcc:proto=google.cloud.ces.v1.DataStoreTool.BoostSpec.ConditionBoostSpec
+type DataStoreTool_BoostSpec_ConditionBoostSpec struct {
+	// Required. An expression which specifies a boost condition. The syntax
+	//  is the same as filter expression syntax. Currently, the only supported
+	//  condition is a list of BCP-47 lang codes. Example: To boost suggestions
+	//  in languages en or fr: (lang_code: ANY("en", "fr"))
+	// +kcc:proto:field=google.cloud.ces.v1.DataStoreTool.BoostSpec.ConditionBoostSpec.condition
+	// +required
+	Condition *string `json:"condition,omitempty"`
 
-	// Optional. The maximum number of fallback attempts to make before the
-	//  agent emitting [EndSession][google.cloud.ces.v1beta.EndSession] Signal.
-	// +kcc:proto:field=google.cloud.ces.v1beta.ErrorHandlingSettings.FallbackResponseConfig.max_fallback_attempts
-	MaxFallbackAttempts *int32 `json:"maxFallbackAttempts,omitempty"`
+	// Optional. Strength of the boost, which should be in [-1, 1]. Negative
+	//  boost means demotion. Default is 0.0.
+	//
+	//  Setting to 1.0 gives the suggestions a big promotion. However, it does
+	//  not necessarily mean that the top result will be a boosted suggestion.
+	//
+	//  Setting to -1.0 gives the suggestions a big demotion. However, other
+	//  suggestions that are relevant might still be shown.
+	//
+	//  Setting to 0.0 means no boost applied. The boosting condition is
+	//  ignored.
+	// +kcc:proto:field=google.cloud.ces.v1.DataStoreTool.BoostSpec.ConditionBoostSpec.boost
+	Boost *float32 `json:"boost,omitempty"`
+
+	// Optional. Complex specification for custom ranking based on customer
+	//  defined attribute value.
+	// +kcc:proto:field=google.cloud.ces.v1.DataStoreTool.BoostSpec.ConditionBoostSpec.boost_control_spec
+	BoostControlSpec *DataStoreTool_BoostSpec_ConditionBoostSpec_BoostControlSpec `json:"boostControlSpec,omitempty"`
 }
 
-// +kcc:proto=google.cloud.ces.v1beta.EvaluationMetricsConfig
-type EvaluationMetricsConfig struct {
-	// Optional. Configuration for the golden metrics for the evaluation.
-	// +kcc:proto:field=google.cloud.ces.v1beta.EvaluationMetricsConfig.golden_metrics_config
-	GoldenMetricsConfig *EvaluationMetricsConfig_GoldenMetricsConfig `json:"goldenMetricsConfig,omitempty"`
+// +kcc:proto=google.cloud.ces.v1.DataStoreTool.BoostSpec.ConditionBoostSpec.BoostControlSpec
+type DataStoreTool_BoostSpec_ConditionBoostSpec_BoostControlSpec struct {
+	// Optional. The name of the field whose value will be used to determine
+	//  the boost amount.
+	// +kcc:proto:field=google.cloud.ces.v1.DataStoreTool.BoostSpec.ConditionBoostSpec.BoostControlSpec.field_name
+	FieldName *string `json:"fieldName,omitempty"`
 
-	// Optional. Configuration for the scenario metrics for the evaluation.
-	// +kcc:proto:field=google.cloud.ces.v1beta.EvaluationMetricsConfig.scenario_metrics_config
-	ScenarioMetricsConfig *EvaluationMetricsConfig_ScenarioMetricsConfig `json:"scenarioMetricsConfig,omitempty"`
+	// Optional. The attribute type to be used to determine the boost
+	//  amount. The attribute value can be derived from the field value of
+	//  the specified field_name. In the case of numerical it is
+	//  straightforward i.e. attribute_value = numerical_field_value. In the
+	//  case of freshness however, attribute_value = (time.now() -
+	//  datetime_field_value).
+	// +kcc:proto:field=google.cloud.ces.v1.DataStoreTool.BoostSpec.ConditionBoostSpec.BoostControlSpec.attribute_type
+	AttributeType *string `json:"attributeType,omitempty"`
+
+	// Optional. The interpolation type to be applied to connect the control
+	//  points listed below.
+	// +kcc:proto:field=google.cloud.ces.v1.DataStoreTool.BoostSpec.ConditionBoostSpec.BoostControlSpec.interpolation_type
+	InterpolationType *string `json:"interpolationType,omitempty"`
+
+	// Optional. The control points used to define the curve. The monotonic
+	//  function (defined through the interpolation_type above) passes
+	//  through the control points listed here.
+	// +kcc:proto:field=google.cloud.ces.v1.DataStoreTool.BoostSpec.ConditionBoostSpec.BoostControlSpec.control_points
+	ControlPoints []DataStoreTool_BoostSpec_ConditionBoostSpec_BoostControlSpec_ControlPoint `json:"controlPoints,omitempty"`
 }
 
-// +kcc:proto=google.cloud.ces.v1beta.EvaluationMetricsConfig.ExpectationsMetMetricsConfig
-type EvaluationMetricsConfig_ExpectationsMetMetricsConfig struct {
-	// Optional. Whether to calculate the expectation level metrics for the
-	//  evaluation.
-	// +kcc:proto:field=google.cloud.ces.v1beta.EvaluationMetricsConfig.ExpectationsMetMetricsConfig.enable_expectations_met_metrics
-	EnableExpectationsMetMetrics *bool `json:"enableExpectationsMetMetrics,omitempty"`
+// +kcc:proto=google.cloud.ces.v1.DataStoreTool.BoostSpec.ConditionBoostSpec.BoostControlSpec.ControlPoint
+type DataStoreTool_BoostSpec_ConditionBoostSpec_BoostControlSpec_ControlPoint struct {
+	// Optional. Can be one of:
+	//  1. The numerical field value.
+	//  2. The duration spec for freshness:
+	//  The value must be formatted as an XSD `dayTimeDuration` value (a
+	//  restricted subset of an ISO 8601 duration value). The pattern for
+	//  this is: `[nD][T[nH][nM][nS]]`.
+	// +kcc:proto:field=google.cloud.ces.v1.DataStoreTool.BoostSpec.ConditionBoostSpec.BoostControlSpec.ControlPoint.attribute_value
+	AttributeValue *string `json:"attributeValue,omitempty"`
+
+	// Optional. The value between -1 to 1 by which to boost the score if
+	//  the attribute_value evaluates to the value specified above.
+	// +kcc:proto:field=google.cloud.ces.v1.DataStoreTool.BoostSpec.ConditionBoostSpec.BoostControlSpec.ControlPoint.boost_amount
+	BoostAmount *float32 `json:"boostAmount,omitempty"`
 }
 
-// +kcc:proto=google.cloud.ces.v1beta.EvaluationMetricsConfig.GoldenMetricsConfig
-type EvaluationMetricsConfig_GoldenMetricsConfig struct {
-	// Optional. Global configuration for semantic similarity metrics.
-	// +kcc:proto:field=google.cloud.ces.v1beta.EvaluationMetricsConfig.GoldenMetricsConfig.semantic_similarity_metrics_config
-	SemanticSimilarityMetricsConfig *EvaluationMetricsConfig_SemanticSimilarityMetricsConfig `json:"semanticSimilarityMetricsConfig,omitempty"`
+// +kcc:proto=google.cloud.ces.v1.DataStoreTool.DataStoreSource
+type DataStoreTool_DataStoreSource struct {
+	// Optional. Filter specification for the DataStore.
+	//  See:
+	//  https://cloud.google.com/generative-ai-app-builder/docs/filter-search-metadata
+	// +kcc:proto:field=google.cloud.ces.v1.DataStoreTool.DataStoreSource.filter
+	Filter *string `json:"filter,omitempty"`
 
-	// Optional. Configuration for turn level tool correctness metrics.
-	// +kcc:proto:field=google.cloud.ces.v1beta.EvaluationMetricsConfig.GoldenMetricsConfig.tool_correctness_metrics_config
-	ToolCorrectnessMetricsConfig *EvaluationMetricsConfig_ToolCorrectnessMetricsConfig `json:"toolCorrectnessMetricsConfig,omitempty"`
-
-	// Optional. Configuration for step level tool correctness metrics.
-	// +kcc:proto:field=google.cloud.ces.v1beta.EvaluationMetricsConfig.GoldenMetricsConfig.step_tool_correctness_metrics_config
-	StepToolCorrectnessMetricsConfig *EvaluationMetricsConfig_ToolCorrectnessMetricsConfig `json:"stepToolCorrectnessMetricsConfig,omitempty"`
+	// Optional. The data store.
+	// +kcc:proto:field=google.cloud.ces.v1.DataStoreTool.DataStoreSource.data_store
+	DataStore *DataStore `json:"dataStore,omitempty"`
 }
 
-// +kcc:proto=google.cloud.ces.v1beta.EvaluationMetricsConfig.ScenarioMetricsConfig
-type EvaluationMetricsConfig_ScenarioMetricsConfig struct {
-	// Optional. Configuration for user goal met metrics.
-	// +kcc:proto:field=google.cloud.ces.v1beta.EvaluationMetricsConfig.ScenarioMetricsConfig.user_goal_met_metrics_config
-	UserGoalMetMetricsConfig *EvaluationMetricsConfig_UserGoalMetMetricsConfig `json:"userGoalMetMetricsConfig,omitempty"`
+// +kcc:proto=google.cloud.ces.v1.DataStoreTool.GroundingConfig
+type DataStoreTool_GroundingConfig struct {
+	// Optional. The groundedness threshold of the answer based on the retrieved
+	//  sources. The value has a configurable range of [1, 5]. The level is used
+	//  to threshold the groundedness of the answer, meaning that all responses
+	//  with a groundedness score below the threshold will fall back to returning
+	//  relevant snippets only.
+	//
+	//  For example, a level of 3 means that the groundedness score must be
+	//  3 or higher for the response to be returned.
+	// +kcc:proto:field=google.cloud.ces.v1.DataStoreTool.GroundingConfig.grounding_level
+	GroundingLevel *float32 `json:"groundingLevel,omitempty"`
 
-	// Optional. Configuration for expectation level metrics.
-	// +kcc:proto:field=google.cloud.ces.v1beta.EvaluationMetricsConfig.ScenarioMetricsConfig.expectations_met_metrics_config
-	ExpectationsMetMetricsConfig *EvaluationMetricsConfig_ExpectationsMetMetricsConfig `json:"expectationsMetMetricsConfig,omitempty"`
+	// Optional. Whether grounding is disabled.
+	// +kcc:proto:field=google.cloud.ces.v1.DataStoreTool.GroundingConfig.disabled
+	Disabled *bool `json:"disabled,omitempty"`
 }
 
-// +kcc:proto=google.cloud.ces.v1beta.EvaluationMetricsConfig.SemanticSimilarityMetricsConfig
-type EvaluationMetricsConfig_SemanticSimilarityMetricsConfig struct {
-	// Optional. Whether to calculate semantic similarity metrics for the
-	//  evaluation.
-	// +kcc:proto:field=google.cloud.ces.v1beta.EvaluationMetricsConfig.SemanticSimilarityMetricsConfig.enable_semantic_similarity_metrics
-	EnableSemanticSimilarityMetrics *bool `json:"enableSemanticSimilarityMetrics,omitempty"`
+// +kcc:proto=google.cloud.ces.v1.DataStoreTool.ModalityConfig
+type DataStoreTool_ModalityConfig struct {
+	// Required. The modality type.
+	// +kcc:proto:field=google.cloud.ces.v1.DataStoreTool.ModalityConfig.modality_type
+	// +required
+	ModalityType *string `json:"modalityType,omitempty"`
+
+	// Optional. The rewriter config.
+	// +kcc:proto:field=google.cloud.ces.v1.DataStoreTool.ModalityConfig.rewriter_config
+	RewriterConfig *DataStoreTool_RewriterConfig `json:"rewriterConfig,omitempty"`
+
+	// Optional. The summarization config.
+	// +kcc:proto:field=google.cloud.ces.v1.DataStoreTool.ModalityConfig.summarization_config
+	SummarizationConfig *DataStoreTool_SummarizationConfig `json:"summarizationConfig,omitempty"`
+
+	// Optional. The grounding configuration.
+	// +kcc:proto:field=google.cloud.ces.v1.DataStoreTool.ModalityConfig.grounding_config
+	GroundingConfig *DataStoreTool_GroundingConfig `json:"groundingConfig,omitempty"`
 }
 
-// +kcc:proto=google.cloud.ces.v1beta.EvaluationMetricsConfig.ToolCorrectnessMetricsConfig
-type EvaluationMetricsConfig_ToolCorrectnessMetricsConfig struct {
-	// Optional. Whether to calculate tool correctness metrics for the
-	//  evaluation.
-	// +kcc:proto:field=google.cloud.ces.v1beta.EvaluationMetricsConfig.ToolCorrectnessMetricsConfig.enable_tool_correctness_metrics
-	EnableToolCorrectnessMetrics *bool `json:"enableToolCorrectnessMetrics,omitempty"`
+// +kcc:proto=google.cloud.ces.v1.DataStoreTool.RewriterConfig
+type DataStoreTool_RewriterConfig struct {
+	// Required. Configurations for the LLM model.
+	// +kcc:proto:field=google.cloud.ces.v1.DataStoreTool.RewriterConfig.model_settings
+	// +required
+	ModelSettings *ModelSettings `json:"modelSettings,omitempty"`
+
+	// Optional. The prompt definition. If not set, default prompt will be used.
+	// +kcc:proto:field=google.cloud.ces.v1.DataStoreTool.RewriterConfig.prompt
+	Prompt *string `json:"prompt,omitempty"`
+
+	// Optional. Whether the rewriter is disabled.
+	// +kcc:proto:field=google.cloud.ces.v1.DataStoreTool.RewriterConfig.disabled
+	Disabled *bool `json:"disabled,omitempty"`
 }
 
-// +kcc:proto=google.cloud.ces.v1beta.EvaluationMetricsConfig.UserGoalMetMetricsConfig
-type EvaluationMetricsConfig_UserGoalMetMetricsConfig struct {
-	// Optional. Whether to calculate the user goal met metrics for the
-	//  evaluation.
-	// +kcc:proto:field=google.cloud.ces.v1beta.EvaluationMetricsConfig.UserGoalMetMetricsConfig.enable_user_goal_met_metrics
-	EnableUserGoalMetMetrics *bool `json:"enableUserGoalMetMetrics,omitempty"`
+// +kcc:proto=google.cloud.ces.v1.DataStoreTool.SummarizationConfig
+type DataStoreTool_SummarizationConfig struct {
+	// Optional. Configurations for the LLM model.
+	// +kcc:proto:field=google.cloud.ces.v1.DataStoreTool.SummarizationConfig.model_settings
+	ModelSettings *ModelSettings `json:"modelSettings,omitempty"`
+
+	// Optional. The prompt definition. If not set, default prompt will be used.
+	// +kcc:proto:field=google.cloud.ces.v1.DataStoreTool.SummarizationConfig.prompt
+	Prompt *string `json:"prompt,omitempty"`
+
+	// Optional. Whether summarization is disabled.
+	// +kcc:proto:field=google.cloud.ces.v1.DataStoreTool.SummarizationConfig.disabled
+	Disabled *bool `json:"disabled,omitempty"`
 }
 
-// +kcc:proto=google.cloud.ces.v1beta.EvaluationMetricsThresholds
-type EvaluationMetricsThresholds struct {
-	// Optional. The golden evaluation metrics thresholds.
-	// +kcc:proto:field=google.cloud.ces.v1beta.EvaluationMetricsThresholds.golden_evaluation_metrics_thresholds
-	GoldenEvaluationMetricsThresholds *EvaluationMetricsThresholds_GoldenEvaluationMetricsThresholds `json:"goldenEvaluationMetricsThresholds,omitempty"`
+// +kcc:proto=google.cloud.ces.v1.EndUserAuthConfig
+type EndUserAuthConfig struct {
+	// Oauth 2.0 Authorization Code authentication.
+	// +kcc:proto:field=google.cloud.ces.v1.EndUserAuthConfig.oauth2_auth_code_config
+	OAUTH2AuthCodeConfig *EndUserAuthConfig_OAUTH2AuthCodeConfig `json:"oauth2AuthCodeConfig,omitempty"`
 
-	// Optional. Deprecated: Use `golden_hallucination_metric_behavior` instead.
-	//  The hallucination metric behavior is currently used for golden evaluations.
-	// +kcc:proto:field=google.cloud.ces.v1beta.EvaluationMetricsThresholds.hallucination_metric_behavior
-	HallucinationMetricBehavior *string `json:"hallucinationMetricBehavior,omitempty"`
-
-	// Optional. The hallucination metric behavior for golden evaluations.
-	// +kcc:proto:field=google.cloud.ces.v1beta.EvaluationMetricsThresholds.golden_hallucination_metric_behavior
-	GoldenHallucinationMetricBehavior *string `json:"goldenHallucinationMetricBehavior,omitempty"`
-
-	// Optional. The hallucination metric behavior for scenario evaluations.
-	// +kcc:proto:field=google.cloud.ces.v1beta.EvaluationMetricsThresholds.scenario_hallucination_metric_behavior
-	ScenarioHallucinationMetricBehavior *string `json:"scenarioHallucinationMetricBehavior,omitempty"`
+	// JWT Profile Oauth 2.0 Authorization Grant authentication.
+	// +kcc:proto:field=google.cloud.ces.v1.EndUserAuthConfig.oauth2_jwt_bearer_config
+	OAUTH2JwtBearerConfig *EndUserAuthConfig_OAUTH2JwtBearerConfig `json:"oauth2JwtBearerConfig,omitempty"`
 }
 
-// +kcc:proto=google.cloud.ces.v1beta.EvaluationMetricsThresholds.GoldenEvaluationMetricsThresholds
+// +kcc:proto=google.cloud.ces.v1.EndUserAuthConfig.Oauth2AuthCodeConfig
+type EndUserAuthConfig_OAUTH2AuthCodeConfig struct {
+	// Required. Oauth token parameter name to pass through.
+	//  Must be in the format `$context.variables.<name_of_variable>`.
+	// +kcc:proto:field=google.cloud.ces.v1.EndUserAuthConfig.Oauth2AuthCodeConfig.oauth_token
+	// +required
+	OauthToken *string `json:"oauthToken,omitempty"`
+}
+
+// +kcc:proto=google.cloud.ces.v1.EndUserAuthConfig.Oauth2JwtBearerConfig
+type EndUserAuthConfig_OAUTH2JwtBearerConfig struct {
+	// Required. Issuer parameter name to pass through.
+	//  Must be in the format `$context.variables.<name_of_variable>`.
+	// +kcc:proto:field=google.cloud.ces.v1.EndUserAuthConfig.Oauth2JwtBearerConfig.issuer
+	// +required
+	Issuer *string `json:"issuer,omitempty"`
+
+	// Required. Subject parameter name to pass through.
+	//  Must be in the format `$context.variables.<name_of_variable>`.
+	// +kcc:proto:field=google.cloud.ces.v1.EndUserAuthConfig.Oauth2JwtBearerConfig.subject
+	// +required
+	Subject *string `json:"subject,omitempty"`
+
+	// Required. Client parameter name to pass through.
+	//  Must be in the format `$context.variables.<name_of_variable>`.
+	// +kcc:proto:field=google.cloud.ces.v1.EndUserAuthConfig.Oauth2JwtBearerConfig.client_key
+	// +required
+	ClientKey *string `json:"clientKey,omitempty"`
+}
+
+// +kcc:proto=google.cloud.ces.v1.EvaluationMetricsThresholds.GoldenEvaluationMetricsThresholds
 type EvaluationMetricsThresholds_GoldenEvaluationMetricsThresholds struct {
 	// Optional. The turn level metrics thresholds.
-	// +kcc:proto:field=google.cloud.ces.v1beta.EvaluationMetricsThresholds.GoldenEvaluationMetricsThresholds.turn_level_metrics_thresholds
+	// +kcc:proto:field=google.cloud.ces.v1.EvaluationMetricsThresholds.GoldenEvaluationMetricsThresholds.turn_level_metrics_thresholds
 	TurnLevelMetricsThresholds *EvaluationMetricsThresholds_GoldenEvaluationMetricsThresholds_TurnLevelMetricsThresholds `json:"turnLevelMetricsThresholds,omitempty"`
 
 	// Optional. The expectation level metrics thresholds.
-	// +kcc:proto:field=google.cloud.ces.v1beta.EvaluationMetricsThresholds.GoldenEvaluationMetricsThresholds.expectation_level_metrics_thresholds
+	// +kcc:proto:field=google.cloud.ces.v1.EvaluationMetricsThresholds.GoldenEvaluationMetricsThresholds.expectation_level_metrics_thresholds
 	ExpectationLevelMetricsThresholds *EvaluationMetricsThresholds_GoldenEvaluationMetricsThresholds_ExpectationLevelMetricsThresholds `json:"expectationLevelMetricsThresholds,omitempty"`
 
 	// Optional. The tool matching settings. An
 	//  extra tool call is a tool call that is present in the execution but does
 	//  not match any tool call in the golden expectation.
-	// +kcc:proto:field=google.cloud.ces.v1beta.EvaluationMetricsThresholds.GoldenEvaluationMetricsThresholds.tool_matching_settings
+	// +kcc:proto:field=google.cloud.ces.v1.EvaluationMetricsThresholds.GoldenEvaluationMetricsThresholds.tool_matching_settings
 	ToolMatchingSettings *EvaluationMetricsThresholds_ToolMatchingSettings `json:"toolMatchingSettings,omitempty"`
 }
 
-// +kcc:proto=google.cloud.ces.v1beta.EvaluationMetricsThresholds.GoldenEvaluationMetricsThresholds.ExpectationLevelMetricsThresholds
+// +kcc:proto=google.cloud.ces.v1.EvaluationMetricsThresholds.GoldenEvaluationMetricsThresholds.ExpectationLevelMetricsThresholds
 type EvaluationMetricsThresholds_GoldenEvaluationMetricsThresholds_ExpectationLevelMetricsThresholds struct {
 	// Optional. The success threshold for individual tool invocation
 	//  parameter correctness. Must be a float between 0 and 1. Default is 1.0.
-	// +kcc:proto:field=google.cloud.ces.v1beta.EvaluationMetricsThresholds.GoldenEvaluationMetricsThresholds.ExpectationLevelMetricsThresholds.tool_invocation_parameter_correctness_threshold
+	// +kcc:proto:field=google.cloud.ces.v1.EvaluationMetricsThresholds.GoldenEvaluationMetricsThresholds.ExpectationLevelMetricsThresholds.tool_invocation_parameter_correctness_threshold
 	ToolInvocationParameterCorrectnessThreshold *float32 `json:"toolInvocationParameterCorrectnessThreshold,omitempty"`
 }
 
-// +kcc:proto=google.cloud.ces.v1beta.EvaluationMetricsThresholds.GoldenEvaluationMetricsThresholds.TurnLevelMetricsThresholds
+// +kcc:proto=google.cloud.ces.v1.EvaluationMetricsThresholds.GoldenEvaluationMetricsThresholds.TurnLevelMetricsThresholds
 type EvaluationMetricsThresholds_GoldenEvaluationMetricsThresholds_TurnLevelMetricsThresholds struct {
 	// Optional. The success threshold for semantic similarity. Must be an
 	//  integer between 0 and 4. Default is >= 3.
-	// +kcc:proto:field=google.cloud.ces.v1beta.EvaluationMetricsThresholds.GoldenEvaluationMetricsThresholds.TurnLevelMetricsThresholds.semantic_similarity_success_threshold
+	// +kcc:proto:field=google.cloud.ces.v1.EvaluationMetricsThresholds.GoldenEvaluationMetricsThresholds.TurnLevelMetricsThresholds.semantic_similarity_success_threshold
 	SemanticSimilaritySuccessThreshold *int32 `json:"semanticSimilaritySuccessThreshold,omitempty"`
 
 	// Optional. The success threshold for overall tool invocation
 	//  correctness. Must be a float between 0 and 1. Default is 1.0.
-	// +kcc:proto:field=google.cloud.ces.v1beta.EvaluationMetricsThresholds.GoldenEvaluationMetricsThresholds.TurnLevelMetricsThresholds.overall_tool_invocation_correctness_threshold
+	// +kcc:proto:field=google.cloud.ces.v1.EvaluationMetricsThresholds.GoldenEvaluationMetricsThresholds.TurnLevelMetricsThresholds.overall_tool_invocation_correctness_threshold
 	OverallToolInvocationCorrectnessThreshold *float32 `json:"overallToolInvocationCorrectnessThreshold,omitempty"`
 
 	// Optional. The semantic similarity channel to use for evaluation.
-	// +kcc:proto:field=google.cloud.ces.v1beta.EvaluationMetricsThresholds.GoldenEvaluationMetricsThresholds.TurnLevelMetricsThresholds.semantic_similarity_channel
+	// +kcc:proto:field=google.cloud.ces.v1.EvaluationMetricsThresholds.GoldenEvaluationMetricsThresholds.TurnLevelMetricsThresholds.semantic_similarity_channel
 	SemanticSimilarityChannel *string `json:"semanticSimilarityChannel,omitempty"`
 }
 
-// +kcc:proto=google.cloud.ces.v1beta.EvaluationMetricsThresholds.ToolMatchingSettings
+// +kcc:proto=google.cloud.ces.v1.EvaluationMetricsThresholds.ToolMatchingSettings
 type EvaluationMetricsThresholds_ToolMatchingSettings struct {
 	// Optional. Behavior for extra tool calls.
 	//  Defaults to FAIL.
-	// +kcc:proto:field=google.cloud.ces.v1beta.EvaluationMetricsThresholds.ToolMatchingSettings.extra_tool_call_behavior
+	// +kcc:proto:field=google.cloud.ces.v1.EvaluationMetricsThresholds.ToolMatchingSettings.extra_tool_call_behavior
 	ExtraToolCallBehavior *string `json:"extraToolCallBehavior,omitempty"`
 }
 
-/* found existing non-generated go type "EvaluationPersona", skipping
+// +kcc:proto=google.cloud.ces.v1.ExpressionCondition
+type ExpressionCondition struct {
+	// Required. The string representation of cloud.api.Expression condition.
+	// +kcc:proto:field=google.cloud.ces.v1.ExpressionCondition.expression
+	// +required
+	Expression *string `json:"expression,omitempty"`
+}
 
-// +kcc:proto=google.cloud.ces.v1beta.EvaluationPersona
-type EvaluationPersona struct {
-	// Required. The unique identifier of the persona.
-	//  Format:
-	//  `projects/{project}/locations/{location}/apps/{app}/evaluationPersonas/{evaluationPersona}`
-	// +kcc:proto:field=google.cloud.ces.v1beta.EvaluationPersona.name
+// +kcc:proto=google.cloud.ces.v1.GoogleSearchTool
+type GoogleSearchTool struct {
+	// Required. The name of the tool.
+	// +kcc:proto:field=google.cloud.ces.v1.GoogleSearchTool.name
+	// +required
 	Name *string `json:"name,omitempty"`
 
-	// Optional. The description of the persona.
-	// +kcc:proto:field=google.cloud.ces.v1beta.EvaluationPersona.description
+	// Optional. Description of the tool's purpose.
+	// +kcc:proto:field=google.cloud.ces.v1.GoogleSearchTool.description
 	Description *string `json:"description,omitempty"`
 
-	// Required. The display name of the persona. Unique within an app.
-	// +kcc:proto:field=google.cloud.ces.v1beta.EvaluationPersona.display_name
-	DisplayName *string `json:"displayName,omitempty"`
+	// Optional. Content will be fetched directly from these URLs for context and
+	//  grounding. Example: "https://example.com/path.html". A maximum of 20 URLs
+	//  are allowed.
+	// +kcc:proto:field=google.cloud.ces.v1.GoogleSearchTool.context_urls
+	ContextURLs []string `json:"contextURLs,omitempty"`
 
-	// Required. An instruction for the agent on how to behave in the evaluation.
-	// +kcc:proto:field=google.cloud.ces.v1beta.EvaluationPersona.personality
-	Personality *string `json:"personality,omitempty"`
+	// Optional. Specifies domains to restrict search results to.
+	//  Example: "example.com", "another.site". A maximum of 20 domains can be
+	//  specified.
+	// +kcc:proto:field=google.cloud.ces.v1.GoogleSearchTool.preferred_domains
+	PreferredDomains []string `json:"preferredDomains,omitempty"`
 
-	// Optional. Configuration for how the persona sounds (TTS settings).
-	// +kcc:proto:field=google.cloud.ces.v1beta.EvaluationPersona.speech_config
-	SpeechConfig *EvaluationPersona_SpeechConfig `json:"speechConfig,omitempty"`
-}
-*/
+	// Optional. List of domains to be excluded from the search results.
+	//  Example: "example.com".
+	//  A maximum of 2000 domains can be excluded.
+	// +kcc:proto:field=google.cloud.ces.v1.GoogleSearchTool.exclude_domains
+	ExcludeDomains []string `json:"excludeDomains,omitempty"`
 
-/* unreachable type EvaluationPersona_SpeechConfig
-// +kcc:proto=google.cloud.ces.v1beta.EvaluationPersona.SpeechConfig
-type EvaluationPersona_SpeechConfig struct {
-	// Optional. The speaking rate. 1.0 is normal.
-	//  Lower is slower (e.g., 0.8), higher is faster (e.g., 1.5).
-	//  Useful for testing how the agent handles fast talkers.
-	// +kcc:proto:field=google.cloud.ces.v1beta.EvaluationPersona.SpeechConfig.speaking_rate
-	SpeakingRate *float64 `json:"speakingRate,omitempty"`
-
-	// Optional. The simulated audio environment.
-	// +kcc:proto:field=google.cloud.ces.v1beta.EvaluationPersona.SpeechConfig.environment
-	Environment *string `json:"environment,omitempty"`
-
-	// Optional. The specific voice identifier/accent to use.
-	//  Example: "en-US-Wavenet-D" or "en-GB-Standard-A"
-	// +kcc:proto:field=google.cloud.ces.v1beta.EvaluationPersona.SpeechConfig.voice_id
-	VoiceID *string `json:"voiceID,omitempty"`
-}
-*/
-
-// +kcc:proto=google.cloud.ces.v1beta.EvaluationSettings
-type EvaluationSettings struct {
-	// Optional. Who starts the conversation in a scenario evaluation.
-	// +kcc:proto:field=google.cloud.ces.v1beta.EvaluationSettings.scenario_conversation_initiator
-	ScenarioConversationInitiator *string `json:"scenarioConversationInitiator,omitempty"`
-
-	// Optional. The default method used to run golden evaluations. This will be
-	//  used if no golden_run_method is specified in the RunEvaluationRequest.
-	// +kcc:proto:field=google.cloud.ces.v1beta.EvaluationSettings.golden_run_method
-	GoldenRunMethod *string `json:"goldenRunMethod,omitempty"`
-
-	// Optional. Configures the default tool call behaviour for golden
-	//  evaluations.
-	// +kcc:proto:field=google.cloud.ces.v1beta.EvaluationSettings.golden_evaluation_tool_call_behaviour
-	GoldenEvaluationToolCallBehaviour *string `json:"goldenEvaluationToolCallBehaviour,omitempty"`
-
-	// Optional. Configures the default tool call behaviour for scenario
-	//  evaluations.
-	// +kcc:proto:field=google.cloud.ces.v1beta.EvaluationSettings.scenario_evaluation_tool_call_behaviour
-	ScenarioEvaluationToolCallBehaviour *string `json:"scenarioEvaluationToolCallBehaviour,omitempty"`
-
-	// Optional. Configures the default metrics for evaluations.
-	// +kcc:proto:field=google.cloud.ces.v1beta.EvaluationSettings.metrics_config
-	MetricsConfig *EvaluationMetricsConfig `json:"metricsConfig,omitempty"`
-
-	// Optional. The execution mode for scenario evaluations. If not provided,
-	//  will default to QUALITY_OPTIMIZED.
-	// +kcc:proto:field=google.cloud.ces.v1beta.EvaluationSettings.scenario_execution_mode
-	ScenarioExecutionMode *string `json:"scenarioExecutionMode,omitempty"`
+	// Optional. Prompt instructions passed to planner on how the search results
+	//  should be processed for text and voice.
+	// +kcc:proto:field=google.cloud.ces.v1.GoogleSearchTool.prompt_config
+	PromptConfig *GoogleSearchTool_PromptConfig `json:"promptConfig,omitempty"`
 }
 
-// +kcc:proto=google.cloud.ces.v1beta.LanguageSettings
-type LanguageSettings struct {
-	// Optional. The default language code of the app.
-	// +kcc:proto:field=google.cloud.ces.v1beta.LanguageSettings.default_language_code
-	DefaultLanguageCode *string `json:"defaultLanguageCode,omitempty"`
+// +kcc:proto=google.cloud.ces.v1.GoogleSearchTool.PromptConfig
+type GoogleSearchTool_PromptConfig struct {
+	// Optional. Defines the prompt used for the system instructions when
+	//  interacting with the agent in chat conversations. If not set, default
+	//  prompt will be used.
+	// +kcc:proto:field=google.cloud.ces.v1.GoogleSearchTool.PromptConfig.text_prompt
+	TextPrompt *string `json:"textPrompt,omitempty"`
 
-	// Optional. List of languages codes supported by the app, in addition to the
-	//  `default_language_code`.
-	// +kcc:proto:field=google.cloud.ces.v1beta.LanguageSettings.supported_language_codes
-	SupportedLanguageCodes []string `json:"supportedLanguageCodes,omitempty"`
+	// Optional. Defines the prompt used for the system instructions when
+	//  interacting with the agent in voice conversations. If not set, default
+	//  prompt will be used.
+	// +kcc:proto:field=google.cloud.ces.v1.GoogleSearchTool.PromptConfig.voice_prompt
+	VoicePrompt *string `json:"voicePrompt,omitempty"`
+}
 
-	// Optional. Enables multilingual support. If true, agents in the app will use
-	//  pre-built instructions to improve handling of multilingual input.
-	// +kcc:proto:field=google.cloud.ces.v1beta.LanguageSettings.enable_multilingual_support
-	EnableMultilingualSupport *bool `json:"enableMultilingualSupport,omitempty"`
+// +kcc:proto=google.cloud.ces.v1.Guardrail.CodeCallback
+type Guardrail_CodeCallback struct {
+	// Optional. The callback to execute before the agent is called.
+	//  Each callback function is expected to return a structure (e.g., a dict or
+	//  object) containing at least:
+	//    - 'decision': Either 'OK' or 'TRIGGER'.
+	//    - 'reason': A string explaining the decision.
+	//  A 'TRIGGER' decision may halt further processing.
+	// +kcc:proto:field=google.cloud.ces.v1.Guardrail.CodeCallback.before_agent_callback
+	BeforeAgentCallback *Callback `json:"beforeAgentCallback,omitempty"`
 
-	// Optional. Deprecated: This feature is no longer supported. Use
-	//  `enable_multilingual_support` instead to improve handling of multilingual
-	//  input.
-	//  The action to perform when an agent receives input in an unsupported
-	//  language.
+	// Optional. The callback to execute after the agent is called.
+	//  Each callback function is expected to return a structure (e.g., a dict or
+	//  object) containing at least:
+	//    - 'decision': Either 'OK' or 'TRIGGER'.
+	//    - 'reason': A string explaining the decision.
+	//  A 'TRIGGER' decision may halt further processing.
+	// +kcc:proto:field=google.cloud.ces.v1.Guardrail.CodeCallback.after_agent_callback
+	AfterAgentCallback *Callback `json:"afterAgentCallback,omitempty"`
+
+	// Optional. The callback to execute before the model is called. If there
+	//  are multiple calls to the model, the callback will be executed multiple
+	//  times. Each callback function is expected to return a structure (e.g., a
+	//  dict or object) containing at least:
+	//    - 'decision': Either 'OK' or 'TRIGGER'.
+	//    - 'reason': A string explaining the decision.
+	//  A 'TRIGGER' decision may halt further processing.
+	// +kcc:proto:field=google.cloud.ces.v1.Guardrail.CodeCallback.before_model_callback
+	BeforeModelCallback *Callback `json:"beforeModelCallback,omitempty"`
+
+	// Optional. The callback to execute after the model is called. If there are
+	//  multiple calls to the model, the callback will be executed multiple
+	//  times. Each callback function is expected to return a structure (e.g., a
+	//  dict or object) containing at least:
+	//    - 'decision': Either 'OK' or 'TRIGGER'.
+	//    - 'reason': A string explaining the decision.
+	//  A 'TRIGGER' decision may halt further processing.
+	// +kcc:proto:field=google.cloud.ces.v1.Guardrail.CodeCallback.after_model_callback
+	AfterModelCallback *Callback `json:"afterModelCallback,omitempty"`
+}
+
+// +kcc:proto=google.cloud.ces.v1.Guardrail.ContentFilter
+type Guardrail_ContentFilter struct {
+	// Optional. List of banned phrases. Applies to both user inputs and agent
+	//  responses.
+	// +kcc:proto:field=google.cloud.ces.v1.Guardrail.ContentFilter.banned_contents
+	BannedContents []string `json:"bannedContents,omitempty"`
+
+	// Optional. List of banned phrases. Applies only to user inputs.
+	// +kcc:proto:field=google.cloud.ces.v1.Guardrail.ContentFilter.banned_contents_in_user_input
+	BannedContentsInUserInput []string `json:"bannedContentsInUserInput,omitempty"`
+
+	// Optional. List of banned phrases. Applies only to agent responses.
+	// +kcc:proto:field=google.cloud.ces.v1.Guardrail.ContentFilter.banned_contents_in_agent_response
+	BannedContentsInAgentResponse []string `json:"bannedContentsInAgentResponse,omitempty"`
+
+	// Required. Match type for the content filter.
+	// +kcc:proto:field=google.cloud.ces.v1.Guardrail.ContentFilter.match_type
+	// +required
+	MatchType *string `json:"matchType,omitempty"`
+
+	// Optional. If true, diacritics are ignored during matching.
+	// +kcc:proto:field=google.cloud.ces.v1.Guardrail.ContentFilter.disregard_diacritics
+	DisregardDiacritics *bool `json:"disregardDiacritics,omitempty"`
+}
+
+// +kcc:proto=google.cloud.ces.v1.Guardrail.LlmPolicy
+type Guardrail_LlmPolicy struct {
+	// Optional. When checking this policy, consider the last 'n' messages in
+	//  the conversation. When not set a default value of 10 will be used.
+	// +kcc:proto:field=google.cloud.ces.v1.Guardrail.LlmPolicy.max_conversation_messages
+	MaxConversationMessages *int32 `json:"maxConversationMessages,omitempty"`
+
+	// Optional. Model settings.
+	// +kcc:proto:field=google.cloud.ces.v1.Guardrail.LlmPolicy.model_settings
+	ModelSettings *ModelSettings `json:"modelSettings,omitempty"`
+
+	// Required. Policy prompt.
+	// +kcc:proto:field=google.cloud.ces.v1.Guardrail.LlmPolicy.prompt
+	// +required
+	Prompt *string `json:"prompt,omitempty"`
+
+	// Required. Defines when to apply the policy check during the conversation.
+	//  If set to `POLICY_SCOPE_UNSPECIFIED`, the policy will be applied to the
+	//  user input. When applying the policy to the agent response, additional
+	//  latency will be introduced before the agent can respond.
+	// +kcc:proto:field=google.cloud.ces.v1.Guardrail.LlmPolicy.policy_scope
+	// +required
+	PolicyScope *string `json:"policyScope,omitempty"`
+
+	// Optional. If an error occurs during the policy check, fail open and do
+	//  not trigger the guardrail.
+	// +kcc:proto:field=google.cloud.ces.v1.Guardrail.LlmPolicy.fail_open
+	FailOpen *bool `json:"failOpen,omitempty"`
+
+	// Optional. By default, the LLM policy check is bypassed for short
+	//  utterances. Enabling this setting applies the policy check to all
+	//  utterances, including those that would normally be skipped.
+	// +kcc:proto:field=google.cloud.ces.v1.Guardrail.LlmPolicy.allow_short_utterance
+	AllowShortUtterance *bool `json:"allowShortUtterance,omitempty"`
+}
+
+// +kcc:proto=google.cloud.ces.v1.Guardrail.LlmPromptSecurity
+type Guardrail_LlmPromptSecurity struct {
+	// Optional. Use the system's predefined default security settings.
+	//  To select this mode, include an empty 'default_settings' message
+	//  in the request. The 'default_prompt_template' field within
+	//  will be populated by the server in the response.
+	// +kcc:proto:field=google.cloud.ces.v1.Guardrail.LlmPromptSecurity.default_settings
+	DefaultSettings *Guardrail_LlmPromptSecurity_DefaultSecuritySettings `json:"defaultSettings,omitempty"`
+
+	// Optional. Use a user-defined LlmPolicy to configure the security
+	//  guardrail.
+	// +kcc:proto:field=google.cloud.ces.v1.Guardrail.LlmPromptSecurity.custom_policy
+	CustomPolicy *Guardrail_LlmPolicy `json:"customPolicy,omitempty"`
+
+	// Optional. Determines the behavior when the guardrail encounters an LLM
+	//  error.
+	//  - If true: the guardrail is bypassed.
+	//  - If false (default): the guardrail triggers/blocks.
 	//
-	//  This can be a predefined action or a custom tool call.
-	//  Valid values are:
-	//  - A tool's full resource name, which triggers a specific tool execution.
-	//  - A predefined system action, such as "escalate" or "exit", which triggers
-	//  an [EndSession][google.cloud.ces.v1beta.EndSession] signal with
-	//  corresponding [metadata][google.cloud.ces.v1beta.EndSession.metadata] to
-	//  terminate the conversation.
-	// +kcc:proto:field=google.cloud.ces.v1beta.LanguageSettings.fallback_action
-	FallbackAction *string `json:"fallbackAction,omitempty"`
+	//  Note: If a custom policy is provided, this field is ignored in favor
+	//  of the policy's 'fail_open' configuration.
+	// +kcc:proto:field=google.cloud.ces.v1.Guardrail.LlmPromptSecurity.fail_open
+	FailOpen *bool `json:"failOpen,omitempty"`
 }
 
-// +kcc:proto=google.cloud.ces.v1beta.LoggingSettings
-type LoggingSettings struct {
-	// Optional. Configuration for how sensitive data should be redacted.
-	// +kcc:proto:field=google.cloud.ces.v1beta.LoggingSettings.redaction_config
-	RedactionConfig *RedactionConfig `json:"redactionConfig,omitempty"`
-
-	// Optional. Configuration for how audio interactions should be recorded. The
-	//  audio is subject to redaction as configured in
-	//  [RedactionConfig][google.cloud.ces.v1beta.LoggingSettings.redaction_config].
-	// +kcc:proto:field=google.cloud.ces.v1beta.LoggingSettings.audio_recording_config
-	AudioRecordingConfig *AudioRecordingConfig `json:"audioRecordingConfig,omitempty"`
-
-	// Optional. Configures an additional recording of unredacted audio. This can
-	//  be used to maintain a raw audio copy when audio redaction is
-	//  [enabled][google.cloud.ces.v1beta.RedactionConfig.enable_redaction],
-	//  typically for auditing or monitoring purposes.
-	// +kcc:proto:field=google.cloud.ces.v1beta.LoggingSettings.unredacted_audio_recording_config
-	UnredactedAudioRecordingConfig *AudioRecordingConfig `json:"unredactedAudioRecordingConfig,omitempty"`
-
-	// Optional. Configures the BigQuery export behaviors for the app. The
-	//  conversation data is subject to redaction as configured in
-	//  [RedactionConfig][google.cloud.ces.v1beta.LoggingSettings.redaction_config].
-	// +kcc:proto:field=google.cloud.ces.v1beta.LoggingSettings.bigquery_export_settings
-	BigqueryExportSettings *BigQueryExportSettings `json:"bigqueryExportSettings,omitempty"`
-
-	// Optional. Settings to describe the Cloud Logging behaviors for the app.
-	// +kcc:proto:field=google.cloud.ces.v1beta.LoggingSettings.cloud_logging_settings
-	CloudLoggingSettings *CloudLoggingSettings `json:"cloudLoggingSettings,omitempty"`
-
-	// Optional. Settings to describe the conversation logging behaviors for the
-	//  app.
-	// +kcc:proto:field=google.cloud.ces.v1beta.LoggingSettings.conversation_logging_settings
-	ConversationLoggingSettings *ConversationLoggingSettings `json:"conversationLoggingSettings,omitempty"`
-
-	// Optional. Configuration for how audio interactions should be recorded for
-	//  the evaluation. By default, audio recording is not enabled for evaluation
-	//  sessions.
-	// +kcc:proto:field=google.cloud.ces.v1beta.LoggingSettings.evaluation_audio_recording_config
-	EvaluationAudioRecordingConfig *AudioRecordingConfig `json:"evaluationAudioRecordingConfig,omitempty"`
-
-	// Optional. Settings to describe the conversation data collection behaviors
-	//  for the LLM analysis pipeline for the app.
-	// +kcc:proto:field=google.cloud.ces.v1beta.LoggingSettings.metric_analysis_settings
-	MetricAnalysisSettings *MetricAnalysisSettings `json:"metricAnalysisSettings,omitempty"`
+// +kcc:proto=google.cloud.ces.v1.Guardrail.LlmPromptSecurity.DefaultSecuritySettings
+type Guardrail_LlmPromptSecurity_DefaultSecuritySettings struct {
 }
 
-// +kcc:proto=google.cloud.ces.v1beta.MetricAnalysisSettings
+// +kcc:proto=google.cloud.ces.v1.Guardrail.ModelSafety
+type Guardrail_ModelSafety struct {
+	// Required. List of safety settings.
+	// +kcc:proto:field=google.cloud.ces.v1.Guardrail.ModelSafety.safety_settings
+	// +required
+	SafetySettings []Guardrail_ModelSafety_SafetySetting `json:"safetySettings,omitempty"`
+}
+
+// +kcc:proto=google.cloud.ces.v1.Guardrail.ModelSafety.SafetySetting
+type Guardrail_ModelSafety_SafetySetting struct {
+	// Required. The harm category.
+	// +kcc:proto:field=google.cloud.ces.v1.Guardrail.ModelSafety.SafetySetting.category
+	// +required
+	Category *string `json:"category,omitempty"`
+
+	// Required. The harm block threshold.
+	// +kcc:proto:field=google.cloud.ces.v1.Guardrail.ModelSafety.SafetySetting.threshold
+	// +required
+	Threshold *string `json:"threshold,omitempty"`
+}
+
+// +kcc:proto=google.cloud.ces.v1.McpTool
+type McpTool struct {
+	// Required. The name of the MCP tool.
+	// +kcc:proto:field=google.cloud.ces.v1.McpTool.name
+	// +required
+	Name *string `json:"name,omitempty"`
+
+	// Optional. The description of the MCP tool.
+	// +kcc:proto:field=google.cloud.ces.v1.McpTool.description
+	Description *string `json:"description,omitempty"`
+
+	// Optional. The schema of the input arguments of the MCP tool.
+	// +kcc:proto:field=google.cloud.ces.v1.McpTool.input_schema
+	InputSchema *Schema `json:"inputSchema,omitempty"`
+
+	// Optional. The schema of the output arguments of the MCP tool.
+	// +kcc:proto:field=google.cloud.ces.v1.McpTool.output_schema
+	OutputSchema *Schema `json:"outputSchema,omitempty"`
+
+	// Required. The server address of the MCP server, e.g.,
+	//  "https://example.com/mcp/". If the server is built with the MCP SDK, the
+	//  url should be suffixed with
+	//  "/mcp/". Only Streamable HTTP transport based servers are supported. This
+	//  is the same as the server_address in the McpToolset. See
+	//  https://modelcontextprotocol.io/specification/2025-03-26/basic/transports#streamable-http
+	//  for more details.
+	// +kcc:proto:field=google.cloud.ces.v1.McpTool.server_address
+	// +required
+	ServerAddress *string `json:"serverAddress,omitempty"`
+
+	// Optional. Authentication information required to execute the tool against
+	//  the MCP server. For bearer token authentication, the token applies only to
+	//  tool execution, not to listing tools. This requires that tools can be
+	//  listed without authentication.
+	// +kcc:proto:field=google.cloud.ces.v1.McpTool.api_authentication
+	APIAuthentication *APIAuthentication `json:"apiAuthentication,omitempty"`
+
+	// Optional. The TLS configuration. Includes the custom server certificates
+	//  that the client should trust.
+	// +kcc:proto:field=google.cloud.ces.v1.McpTool.tls_config
+	TLSConfig *TLSConfig `json:"tlsConfig,omitempty"`
+
+	// Optional. Service Directory configuration for VPC-SC, used to resolve
+	//  service names within a perimeter.
+	// +kcc:proto:field=google.cloud.ces.v1.McpTool.service_directory_config
+	ServiceDirectoryConfig *ServiceDirectoryConfig `json:"serviceDirectoryConfig,omitempty"`
+
+	// Optional. The custom headers to send in the request to the MCP server. The
+	//  values must be in the format `$context.variables.<name_of_variable>` and
+	//  can be set in the session variables. See
+	//  https://docs.cloud.google.com/customer-engagement-ai/conversational-agents/ps/tool/open-api#openapi-injection
+	//  for more details.
+	// +kcc:proto:field=google.cloud.ces.v1.McpTool.custom_headers
+	CustomHeaders map[string]string `json:"customHeaders,omitempty"`
+}
+
+// +kcc:proto=google.cloud.ces.v1.McpToolset
+type McpToolset struct {
+	// Required. The address of the MCP server, for example,
+	//  "https://example.com/mcp/". If the server is built with the MCP SDK, the
+	//  url should be suffixed with
+	//  "/mcp/". Only Streamable HTTP transport based servers are supported. See
+	//  https://modelcontextprotocol.io/specification/2025-03-26/basic/transports#streamable-http
+	//  for more details.
+	// +kcc:proto:field=google.cloud.ces.v1.McpToolset.server_address
+	// +required
+	ServerAddress *string `json:"serverAddress,omitempty"`
+
+	// Optional. Authentication information required to access tools and execute a
+	//  tool against the MCP server. For bearer token authentication, the token
+	//  applies only to tool execution, not to listing tools. This requires that
+	//  tools can be listed without authentication.
+	// +kcc:proto:field=google.cloud.ces.v1.McpToolset.api_authentication
+	APIAuthentication *APIAuthentication `json:"apiAuthentication,omitempty"`
+
+	// Optional. Service Directory configuration for VPC-SC, used to resolve
+	//  service names within a perimeter.
+	// +kcc:proto:field=google.cloud.ces.v1.McpToolset.service_directory_config
+	ServiceDirectoryConfig *ServiceDirectoryConfig `json:"serviceDirectoryConfig,omitempty"`
+
+	// Optional. The TLS configuration. Includes the custom server certificates
+	//  that the client should trust.
+	// +kcc:proto:field=google.cloud.ces.v1.McpToolset.tls_config
+	TLSConfig *TLSConfig `json:"tlsConfig,omitempty"`
+
+	// Optional. The custom headers to send in the request to the MCP server. The
+	//  values must be in the format `$context.variables.<name_of_variable>` and
+	//  can be set in the session variables. See
+	//  https://docs.cloud.google.com/customer-engagement-ai/conversational-agents/ps/tool/open-api#openapi-injection
+	//  for more details.
+	// +kcc:proto:field=google.cloud.ces.v1.McpToolset.custom_headers
+	CustomHeaders map[string]string `json:"customHeaders,omitempty"`
+}
+
+// +kcc:proto=google.cloud.ces.v1.MetricAnalysisSettings
 type MetricAnalysisSettings struct {
 	// Optional. Whether to collect conversation data for llm analysis metrics. If
 	//  true, conversation data will not be collected for llm analysis metrics;
 	//  otherwise, conversation data will be collected.
-	// +kcc:proto:field=google.cloud.ces.v1beta.MetricAnalysisSettings.llm_metrics_opted_out
+	// +kcc:proto:field=google.cloud.ces.v1.MetricAnalysisSettings.llm_metrics_opted_out
 	LlmMetricsOptedOut *bool `json:"llmMetricsOptedOut,omitempty"`
 }
 
-// +kcc:proto=google.cloud.ces.v1beta.ModelSettings
+// +kcc:proto=google.cloud.ces.v1.ModelSettings
 type ModelSettings struct {
 	// Optional. The LLM model that the agent should use.
 	//  If not set, the agent will inherit the model from its parent agent.
-	// +kcc:proto:field=google.cloud.ces.v1beta.ModelSettings.model
+	// +kcc:proto:field=google.cloud.ces.v1.ModelSettings.model
 	Model *string `json:"model,omitempty"`
 
 	// Optional. If set, this temperature will be used for the LLM model.
 	//  Temperature controls the randomness of the model's responses. Lower
 	//  temperatures produce responses that are more predictable. Higher
 	//  temperatures produce responses that are more creative.
-	// +kcc:proto:field=google.cloud.ces.v1beta.ModelSettings.temperature
+	// +kcc:proto:field=google.cloud.ces.v1.ModelSettings.temperature
 	Temperature *float64 `json:"temperature,omitempty"`
 }
 
-/* found existing non-generated go type "RedactionConfig", skipping
+// +kcc:proto=google.cloud.ces.v1.OpenApiTool
+type OpenAPITool struct {
+	// Required. The OpenAPI schema in JSON or YAML format.
+	// +kcc:proto:field=google.cloud.ces.v1.OpenApiTool.open_api_schema
+	// +required
+	OpenAPISchema *string `json:"openAPISchema,omitempty"`
 
-// +kcc:proto=google.cloud.ces.v1beta.RedactionConfig
-type RedactionConfig struct {
-	// Optional. If true, redaction will be applied in various logging scenarios,
-	//  including conversation history, Cloud Logging and audio recording.
-	// +kcc:proto:field=google.cloud.ces.v1beta.RedactionConfig.enable_redaction
-	EnableRedaction *bool `json:"enableRedaction,omitempty"`
+	// Optional. The name of the tool. If not provided, the name of the tool will
+	//  be derived from the OpenAPI schema, from `operation.operationId`.
+	// +kcc:proto:field=google.cloud.ces.v1.OpenApiTool.name
+	Name *string `json:"name,omitempty"`
 
-	// Optional. [DLP](https://cloud.google.com/dlp/docs) inspect template name to
-	//  configure detection of sensitive data types.
-	//
-	//  Format:
-	//  `projects/{project}/locations/{location}/inspectTemplates/{inspect_template}`
-	// +kcc:proto:field=google.cloud.ces.v1beta.RedactionConfig.inspect_template
-	InspectTemplate *string `json:"inspectTemplate,omitempty"`
-
-	// Optional. [DLP](https://cloud.google.com/dlp/docs) deidentify template name
-	//  to instruct on how to de-identify content.
-	//
-	//  Format:
-	//  `projects/{project}/locations/{location}/deidentifyTemplates/{deidentify_template}`
-	// +kcc:proto:field=google.cloud.ces.v1beta.RedactionConfig.deidentify_template
-	DeidentifyTemplate *string `json:"deidentifyTemplate,omitempty"`
-}
-*/
-
-/* found existing non-generated go type "Schema", skipping
-
-// +kcc:proto=google.cloud.ces.v1beta.Schema
-type Schema struct {
-	// Required. The type of the data.
-	// +kcc:proto:field=google.cloud.ces.v1beta.Schema.type
-	Type *string `json:"type,omitempty"`
-
-	// TODO: unsupported map type with key string and value message
-
-
-	// Optional. Required properties of Type.OBJECT.
-	// +kcc:proto:field=google.cloud.ces.v1beta.Schema.required
-	Required []string `json:"required,omitempty"`
-
-	// Optional. The description of the data.
-	// +kcc:proto:field=google.cloud.ces.v1beta.Schema.description
+	// Optional. The description of the tool. If not provided, the description of
+	//  the tool will be derived from the OpenAPI schema, from
+	//  `operation.description` or `operation.summary`.
+	// +kcc:proto:field=google.cloud.ces.v1.OpenApiTool.description
 	Description *string `json:"description,omitempty"`
 
-	// Optional. Schema of the elements of Type.ARRAY.
-	// +kcc:proto:field=google.cloud.ces.v1beta.Schema.items
-	Items *Schema `json:"items,omitempty"`
+	// Optional. Authentication information required by the API.
+	// +kcc:proto:field=google.cloud.ces.v1.OpenApiTool.api_authentication
+	APIAuthentication *APIAuthentication `json:"apiAuthentication,omitempty"`
 
-	// Optional. Indicates if the value may be null.
-	// +kcc:proto:field=google.cloud.ces.v1beta.Schema.nullable
-	Nullable *bool `json:"nullable,omitempty"`
+	// Optional. The TLS configuration. Includes the custom server certificates
+	//  that the client will trust.
+	// +kcc:proto:field=google.cloud.ces.v1.OpenApiTool.tls_config
+	TLSConfig *TLSConfig `json:"tlsConfig,omitempty"`
 
-	// Optional. Indicate the items in the array must be unique. Only applies to
-	//  TYPE.ARRAY.
-	// +kcc:proto:field=google.cloud.ces.v1beta.Schema.unique_items
-	UniqueItems *bool `json:"uniqueItems,omitempty"`
+	// Optional. Service Directory configuration.
+	// +kcc:proto:field=google.cloud.ces.v1.OpenApiTool.service_directory_config
+	ServiceDirectoryConfig *ServiceDirectoryConfig `json:"serviceDirectoryConfig,omitempty"`
 
-	// Optional. Schemas of initial elements of Type.ARRAY.
-	// +kcc:proto:field=google.cloud.ces.v1beta.Schema.prefix_items
-	PrefixItems []Schema `json:"prefixItems,omitempty"`
+	// Optional. If true, the agent will ignore unknown fields in the API
+	//  response.
+	// +kcc:proto:field=google.cloud.ces.v1.OpenApiTool.ignore_unknown_fields
+	IgnoreUnknownFields *bool `json:"ignoreUnknownFields,omitempty"`
 
-	// Optional. Can either be a boolean or an object, controls the presence of
-	//  additional properties.
-	// +kcc:proto:field=google.cloud.ces.v1beta.Schema.additional_properties
-	AdditionalProperties *Schema `json:"additionalProperties,omitempty"`
-
-	// Optional. The value should be validated against any (one or more) of the
-	//  subschemas in the list.
-	// +kcc:proto:field=google.cloud.ces.v1beta.Schema.any_of
-	AnyOf []Schema `json:"anyOf,omitempty"`
-
-	// Optional. Possible values of the element of primitive type with enum
-	//  format. Examples:
-	//  1. We can define direction as :
-	//  {type:STRING, format:enum, enum:["EAST", NORTH", "SOUTH", "WEST"]}
-	//  2. We can define apartment number as :
-	//  {type:INTEGER, format:enum, enum:["101", "201", "301"]}
-	// +kcc:proto:field=google.cloud.ces.v1beta.Schema.enum
-	Enum []string `json:"enum,omitempty"`
-
-	// Optional. Default value of the data.
-	// +kcc:proto:field=google.cloud.ces.v1beta.Schema.default
-	Default *Value `json:"default,omitempty"`
-
-	// Optional. Allows indirect references between schema nodes. The value should
-	//  be a valid reference to a child of the root `defs`.
-	//
-	//  For example, the following schema defines a reference to a schema node
-	//  named "Pet":
-	//
-	//  ```
-	//  type: object
-	//  properties:
-	//    pet:
-	//      ref: #/defs/Pet
-	//  defs:
-	//    Pet:
-	//      type: object
-	//      properties:
-	//        name:
-	//          type: string
-	//  ```
-	//
-	//  The value of the "pet" property is a reference to the schema node
-	//  named "Pet".
-	//  See details in
-	//  https://json-schema.org/understanding-json-schema/structuring.
-	// +kcc:proto:field=google.cloud.ces.v1beta.Schema.ref
-	Ref *string `json:"ref,omitempty"`
-
-	// TODO: unsupported map type with key string and value message
-
-
-	// Optional. The title of the schema.
-	// +kcc:proto:field=google.cloud.ces.v1beta.Schema.title
-	Title *string `json:"title,omitempty"`
-
-	// Optional. Minimum number of the elements for Type.ARRAY.
-	// +kcc:proto:field=google.cloud.ces.v1beta.Schema.min_items
-	MinItems *int64 `json:"minItems,omitempty"`
-
-	// Optional. Maximum number of the elements for Type.ARRAY.
-	// +kcc:proto:field=google.cloud.ces.v1beta.Schema.max_items
-	MaxItems *int64 `json:"maxItems,omitempty"`
-
-	// Optional. Minimum value for Type.INTEGER and Type.NUMBER.
-	// +kcc:proto:field=google.cloud.ces.v1beta.Schema.minimum
-	Minimum *float64 `json:"minimum,omitempty"`
-
-	// Optional. Maximum value for Type.INTEGER and Type.NUMBER.
-	// +kcc:proto:field=google.cloud.ces.v1beta.Schema.maximum
-	Maximum *float64 `json:"maximum,omitempty"`
+	// Optional. The server URL of the Open API schema.
+	//  This field is only set in tools in the environment dependencies during the
+	//  export process if the schema contains a server url. During the import
+	//  process, if this url is present in the environment dependencies and the
+	//  schema has the $env_var placeholder, it will replace the placeholder in the
+	//  schema.
+	// +kcc:proto:field=google.cloud.ces.v1.OpenApiTool.url
+	URL *string `json:"url,omitempty"`
 }
-*/
 
-/* unreachable type SynthesizeSpeechConfig
-// +kcc:proto=google.cloud.ces.v1beta.SynthesizeSpeechConfig
+// +kcc:proto=google.cloud.ces.v1.OpenApiToolset
+type OpenAPIToolset struct {
+	// Required. The OpenAPI schema of the toolset.
+	// +kcc:proto:field=google.cloud.ces.v1.OpenApiToolset.open_api_schema
+	// +required
+	OpenAPISchema *string `json:"openAPISchema,omitempty"`
+
+	// Optional. Authentication information required by the API.
+	// +kcc:proto:field=google.cloud.ces.v1.OpenApiToolset.api_authentication
+	APIAuthentication *APIAuthentication `json:"apiAuthentication,omitempty"`
+
+	// Optional. The TLS configuration. Includes the custom server certificates
+	// +kcc:proto:field=google.cloud.ces.v1.OpenApiToolset.tls_config
+	TLSConfig *TLSConfig `json:"tlsConfig,omitempty"`
+
+	// Optional. Service Directory configuration.
+	// +kcc:proto:field=google.cloud.ces.v1.OpenApiToolset.service_directory_config
+	ServiceDirectoryConfig *ServiceDirectoryConfig `json:"serviceDirectoryConfig,omitempty"`
+
+	// Optional. If true, the agent will ignore unknown fields in the API response
+	//  for all operations defined in the OpenAPI schema.
+	// +kcc:proto:field=google.cloud.ces.v1.OpenApiToolset.ignore_unknown_fields
+	IgnoreUnknownFields *bool `json:"ignoreUnknownFields,omitempty"`
+
+	// Optional. The server URL of the Open API schema.
+	//  This field is only set in toolsets in the environment dependencies during
+	//  the export process if the schema contains a server url. During the import
+	//  process, if this url is present in the environment dependencies and the
+	//  schema has the $env_var placeholder, it will replace the placeholder in the
+	//  schema.
+	// +kcc:proto:field=google.cloud.ces.v1.OpenApiToolset.url
+	URL *string `json:"url,omitempty"`
+}
+
+// +kcc:proto=google.cloud.ces.v1.PythonCodeCondition
+type PythonCodeCondition struct {
+	// Required. The python code to execute.
+	// +kcc:proto:field=google.cloud.ces.v1.PythonCodeCondition.python_code
+	// +required
+	PythonCode *string `json:"pythonCode,omitempty"`
+}
+
+// +kcc:proto=google.cloud.ces.v1.PythonFunction
+type PythonFunction struct {
+	// Optional. The name of the Python function to execute. Must match a Python
+	//  function name defined in the python code. Case sensitive. If the name is
+	//  not provided, the first function defined in the python code will be used.
+	// +kcc:proto:field=google.cloud.ces.v1.PythonFunction.name
+	Name *string `json:"name,omitempty"`
+
+	// Optional. The Python code to execute for the tool.
+	// +kcc:proto:field=google.cloud.ces.v1.PythonFunction.python_code
+	PythonCode *string `json:"pythonCode,omitempty"`
+}
+
+// +kcc:proto=google.cloud.ces.v1.ServiceAgentIdTokenAuthConfig
+type ServiceAgentIDTokenAuthConfig struct {
+}
+
+// +kcc:proto=google.cloud.ces.v1.SynthesizeSpeechConfig
 type SynthesizeSpeechConfig struct {
 	// Optional. The name of the voice. If not set, the service will choose a
 	//  voice based on the other parameters such as language_code.
@@ -947,39 +1042,176 @@ type SynthesizeSpeechConfig struct {
 	//  For the list of available voices, please refer to [Supported voices and
 	//  languages](https://cloud.google.com/text-to-speech/docs/voices) from Cloud
 	//  Text-to-Speech.
-	// +kcc:proto:field=google.cloud.ces.v1beta.SynthesizeSpeechConfig.voice
+	// +kcc:proto:field=google.cloud.ces.v1.SynthesizeSpeechConfig.voice
 	Voice *string `json:"voice,omitempty"`
 
 	// Optional. The speaking rate/speed in the range [0.25, 2.0]. 1.0 is the
 	//  normal native speed supported by the specific voice. 2.0 is twice as fast,
 	//  and 0.5 is half as fast. Values outside of the range [0.25, 2.0] will
 	//  return an error.
-	// +kcc:proto:field=google.cloud.ces.v1beta.SynthesizeSpeechConfig.speaking_rate
+	// +kcc:proto:field=google.cloud.ces.v1.SynthesizeSpeechConfig.speaking_rate
 	SpeakingRate *float64 `json:"speakingRate,omitempty"`
 }
-*/
 
-// +kcc:proto=google.cloud.ces.v1beta.TimeZoneSettings
+// +kcc:proto=google.cloud.ces.v1.SystemTool
+type SystemTool struct {
+	// Required. The name of the system tool.
+	// +kcc:proto:field=google.cloud.ces.v1.SystemTool.name
+	// +required
+	Name *string `json:"name,omitempty"`
+}
+
+// +kcc:proto=google.cloud.ces.v1.TimeZoneSettings
 type TimeZoneSettings struct {
 	// Optional. The time zone of the app from the [time zone
 	//  database](https://www.iana.org/time-zones), e.g., America/Los_Angeles,
 	//  Europe/Paris.
-	// +kcc:proto:field=google.cloud.ces.v1beta.TimeZoneSettings.time_zone
+	// +kcc:proto:field=google.cloud.ces.v1.TimeZoneSettings.time_zone
 	TimeZone *string `json:"timeZone,omitempty"`
 }
 
-/* unreachable type VPCScSettings
-// +kcc:proto=google.cloud.ces.v1beta.VpcScSettings
-type VPCScSettings struct {
-	// Optional. The allowed HTTP(s) origins that OpenAPI tools in the App are
-	//  able to directly call when VPC Service Controls are enabled. These strings
-	//  must match the origin exactly, including the port if specified. For
-	//  example, "https://example.com" or "https://example.com:443". This list does
-	//  not yet apply to Python tools that may make direct HTTP calls.
-	// +kcc:proto:field=google.cloud.ces.v1beta.VpcScSettings.allowed_origins
-	AllowedOrigins []string `json:"allowedOrigins,omitempty"`
+// +kcc:proto=google.cloud.ces.v1.TlsConfig
+type TLSConfig struct {
+	// Required. Specifies a list of allowed custom CA certificates for HTTPS
+	//  verification.
+	// +kcc:proto:field=google.cloud.ces.v1.TlsConfig.ca_certs
+	// +required
+	CACerts []TLSConfig_CACert `json:"caCerts,omitempty"`
 }
-*/
+
+// +kcc:proto=google.cloud.ces.v1.TlsConfig.CaCert
+type TLSConfig_CACert struct {
+	// Required. The name of the allowed custom CA certificates. This
+	//  can be used to disambiguate the custom CA certificates.
+	// +kcc:proto:field=google.cloud.ces.v1.TlsConfig.CaCert.display_name
+	// +required
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// Required. The allowed custom CA certificates (in DER format) for
+	//  HTTPS verification. This overrides the default SSL trust store. If this
+	//  is empty or unspecified, CES will use Google's default trust
+	//  store to verify certificates. N.B. Make sure the HTTPS server
+	//  certificates are signed with "subject alt name". For instance a
+	//  certificate can be self-signed using the following command:
+	//
+	//  ```
+	//     openssl x509 -req -days 200 -in example.com.csr \
+	//       -signkey example.com.key \
+	//       -out example.com.crt \
+	//       -extfile <(printf "\nsubjectAltName='DNS:www.example.com'")
+	//  ```
+	// +kcc:proto:field=google.cloud.ces.v1.TlsConfig.CaCert.cert
+	// +required
+	Cert []byte `json:"cert,omitempty"`
+}
+
+// +kcc:proto=google.cloud.ces.v1.ToolFakeConfig
+type ToolFakeConfig struct {
+	// Optional. Code block which will be executed instead of a real tool call.
+	// +kcc:proto:field=google.cloud.ces.v1.ToolFakeConfig.code_block
+	CodeBlock *CodeBlock `json:"codeBlock,omitempty"`
+
+	// Optional. Whether the tool is using fake mode.
+	// +kcc:proto:field=google.cloud.ces.v1.ToolFakeConfig.enable_fake_mode
+	EnableFakeMode *bool `json:"enableFakeMode,omitempty"`
+}
+
+// +kcc:proto=google.cloud.ces.v1.TransferRule.DeterministicTransfer
+type TransferRule_DeterministicTransfer struct {
+	// Optional. A rule that evaluates a session state condition.
+	//  If the condition evaluates to true, the transfer occurs.
+	// +kcc:proto:field=google.cloud.ces.v1.TransferRule.DeterministicTransfer.expression_condition
+	ExpressionCondition *ExpressionCondition `json:"expressionCondition,omitempty"`
+
+	// Optional. A rule that uses Python code block to evaluate the
+	//  conditions. If the condition evaluates to true, the transfer occurs.
+	// +kcc:proto:field=google.cloud.ces.v1.TransferRule.DeterministicTransfer.python_code_condition
+	PythonCodeCondition *PythonCodeCondition `json:"pythonCodeCondition,omitempty"`
+}
+
+// +kcc:proto=google.cloud.ces.v1.TransferRule.DisablePlannerTransfer
+type TransferRule_DisablePlannerTransfer struct {
+	// Required. If the condition evaluates to true, planner will not be allowed
+	//  to transfer to the target agent.
+	// +kcc:proto:field=google.cloud.ces.v1.TransferRule.DisablePlannerTransfer.expression_condition
+	// +required
+	ExpressionCondition *ExpressionCondition `json:"expressionCondition,omitempty"`
+}
+
+// +kcc:proto=google.cloud.ces.v1.TriggerAction
+type TriggerAction struct {
+	// Optional. Immediately respond with a preconfigured response.
+	// +kcc:proto:field=google.cloud.ces.v1.TriggerAction.respond_immediately
+	RespondImmediately *TriggerAction_RespondImmediately `json:"respondImmediately,omitempty"`
+
+	// Optional. Transfer the conversation to a different agent.
+	// +kcc:proto:field=google.cloud.ces.v1.TriggerAction.transfer_agent
+	TransferAgent *TriggerAction_TransferAgent `json:"transferAgent,omitempty"`
+
+	// Optional. Respond with a generative answer.
+	// +kcc:proto:field=google.cloud.ces.v1.TriggerAction.generative_answer
+	GenerativeAnswer *TriggerAction_GenerativeAnswer `json:"generativeAnswer,omitempty"`
+}
+
+// +kcc:proto=google.cloud.ces.v1.TriggerAction.GenerativeAnswer
+type TriggerAction_GenerativeAnswer struct {
+	// Required. The prompt to use for the generative answer.
+	// +kcc:proto:field=google.cloud.ces.v1.TriggerAction.GenerativeAnswer.prompt
+	// +required
+	Prompt *string `json:"prompt,omitempty"`
+}
+
+// +kcc:proto=google.cloud.ces.v1.TriggerAction.RespondImmediately
+type TriggerAction_RespondImmediately struct {
+	// Required. The canned responses for the agent to choose from. The response
+	//  is chosen randomly.
+	// +kcc:proto:field=google.cloud.ces.v1.TriggerAction.RespondImmediately.responses
+	// +required
+	Responses []TriggerAction_Response `json:"responses,omitempty"`
+}
+
+// +kcc:proto=google.cloud.ces.v1.TriggerAction.Response
+type TriggerAction_Response struct {
+	// Required. Text for the agent to respond with.
+	// +kcc:proto:field=google.cloud.ces.v1.TriggerAction.Response.text
+	// +required
+	Text *string `json:"text,omitempty"`
+
+	// Optional. Whether the response is disabled. Disabled responses are not
+	//  used by the agent.
+	// +kcc:proto:field=google.cloud.ces.v1.TriggerAction.Response.disabled
+	Disabled *bool `json:"disabled,omitempty"`
+}
+
+// +kcc:proto=google.cloud.ces.v1.WidgetTool
+type WidgetTool struct {
+	// Optional. The input parameters of the widget tool.
+	// +kcc:proto:field=google.cloud.ces.v1.WidgetTool.parameters
+	Parameters *Schema `json:"parameters,omitempty"`
+
+	// Required. The display name of the widget tool.
+	// +kcc:proto:field=google.cloud.ces.v1.WidgetTool.name
+	// +required
+	Name *string `json:"name,omitempty"`
+
+	// Optional. The description of the widget tool.
+	// +kcc:proto:field=google.cloud.ces.v1.WidgetTool.description
+	Description *string `json:"description,omitempty"`
+
+	// Optional. The type of the widget tool. If not specified, the default type
+	//  will be CUSTOMIZED.
+	// +kcc:proto:field=google.cloud.ces.v1.WidgetTool.widget_type
+	WidgetType *string `json:"widgetType,omitempty"`
+
+	// Optional. Configuration for rendering the widget.
+	// +kcc:proto:field=google.cloud.ces.v1.WidgetTool.ui_config
+	UiConfig apiextensionsv1.JSON `json:"uiConfig,omitempty"`
+
+	// Optional. The mapping that defines how data from a source tool is mapped to
+	//  the widget's input parameters.
+	// +kcc:proto:field=google.cloud.ces.v1.WidgetTool.data_mapping
+	DataMapping *WidgetTool_DataMapping `json:"dataMapping,omitempty"`
+}
 
 /* unreachable type ListValue
 // +kcc:proto=google.protobuf.ListValue
@@ -1019,64 +1251,125 @@ type Value struct {
 }
 */
 
-/* found existing non-generated go type with proto tag "google.cloud.ces.v1beta.App", skipping
+// +kcc:observedstate:proto=google.cloud.ces.v1.DataStore
+type DataStoreObservedState struct {
+	// Output only. The type of the data store. This field is readonly and
+	//  populated by the server.
+	// +kcc:proto:field=google.cloud.ces.v1.DataStore.type
+	Type *string `json:"type,omitempty"`
 
-// +kcc:observedstate:proto=google.cloud.ces.v1beta.App
-type AppObservedState struct {
-	// Output only. The declarations of predefined variables for the app.
-	// +kcc:proto:field=google.cloud.ces.v1beta.App.predefined_variable_declarations
-	PredefinedVariableDeclarations []App_VariableDeclaration `json:"predefinedVariableDeclarations,omitempty"`
+	// Output only. The document processing mode for the data store connection.
+	//  Only set for PUBLIC_WEB and UNSTRUCTURED data stores.
+	// +kcc:proto:field=google.cloud.ces.v1.DataStore.document_processing_mode
+	DocumentProcessingMode *string `json:"documentProcessingMode,omitempty"`
 
-	// Optional. The data store settings for the app.
-	// +kcc:proto:field=google.cloud.ces.v1beta.App.data_store_settings
-	DataStoreSettings *DataStoreSettingsObservedState `json:"dataStoreSettings,omitempty"`
+	// Output only. The display name of the data store.
+	// +kcc:proto:field=google.cloud.ces.v1.DataStore.display_name
+	DisplayName *string `json:"displayName,omitempty"`
 
-	// Output only. Timestamp when the app was created.
-	// +kcc:proto:field=google.cloud.ces.v1beta.App.create_time
+	// Output only. Timestamp when the data store was created.
+	// +kcc:proto:field=google.cloud.ces.v1.DataStore.create_time
 	CreateTime *string `json:"createTime,omitempty"`
 
-	// Output only. Timestamp when the app was last updated.
-	// +kcc:proto:field=google.cloud.ces.v1beta.App.update_time
-	UpdateTime *string `json:"updateTime,omitempty"`
-
-	// Output only. Etag used to ensure the object hasn't changed during a
-	//  read-modify-write operation. If the etag is empty, the update will
-	//  overwrite any concurrent changes.
-	// +kcc:proto:field=google.cloud.ces.v1beta.App.etag
-	Etag *string `json:"etag,omitempty"`
-
-	// Output only. Number of deployments in the app.
-	// +kcc:proto:field=google.cloud.ces.v1beta.App.deployment_count
-	DeploymentCount *int32 `json:"deploymentCount,omitempty"`
-
-	// Output only. Misconfigurations or warnings in the app.
-	// +kcc:proto:field=google.cloud.ces.v1beta.App.validation_errors
-	ValidationErrors []string `json:"validationErrors,omitempty"`
+	// Output only. The connector config for the data store connection.
+	// +kcc:proto:field=google.cloud.ces.v1.DataStore.connector_config
+	ConnectorConfig *DataStore_ConnectorConfig `json:"connectorConfig,omitempty"`
 }
-*/
 
-/* found existing non-generated go type "DataStoreSettingsObservedState", skipping
-
-// +kcc:observedstate:proto=google.cloud.ces.v1beta.DataStoreSettings
+// +kcc:observedstate:proto=google.cloud.ces.v1.DataStoreSettings
 type DataStoreSettingsObservedState struct {
 	// Output only. The engines for the app.
-	// +kcc:proto:field=google.cloud.ces.v1beta.DataStoreSettings.engines
+	// +kcc:proto:field=google.cloud.ces.v1.DataStoreSettings.engines
 	Engines []DataStoreSettings_EngineObservedState `json:"engines,omitempty"`
 }
-*/
 
-/* found existing non-generated go type "DataStoreSettings_EngineObservedState", skipping
-
-// +kcc:observedstate:proto=google.cloud.ces.v1beta.DataStoreSettings.Engine
+// +kcc:observedstate:proto=google.cloud.ces.v1.DataStoreSettings.Engine
 type DataStoreSettings_EngineObservedState struct {
 	// Output only. The resource name of the engine.
 	//  Format:
 	//  `projects/{project}/locations/{location}/collections/{collection}/engines/{engine}`
-	// +kcc:proto:field=google.cloud.ces.v1beta.DataStoreSettings.Engine.name
+	// +kcc:proto:field=google.cloud.ces.v1.DataStoreSettings.Engine.name
 	Name *string `json:"name,omitempty"`
 
 	// Output only. The type of the engine.
-	// +kcc:proto:field=google.cloud.ces.v1beta.DataStoreSettings.Engine.type
+	// +kcc:proto:field=google.cloud.ces.v1.DataStoreSettings.Engine.type
 	Type *string `json:"type,omitempty"`
 }
-*/
+
+// +kcc:observedstate:proto=google.cloud.ces.v1.DataStoreTool
+type DataStoreToolObservedState struct {
+	// Optional. Search within a single specific DataStore.
+	// +kcc:proto:field=google.cloud.ces.v1.DataStoreTool.data_store_source
+	DataStoreSource *DataStoreTool_DataStoreSourceObservedState `json:"dataStoreSource,omitempty"`
+
+	// Optional. Search within an Engine (potentially across multiple
+	//  DataStores).
+	// +kcc:proto:field=google.cloud.ces.v1.DataStoreTool.engine_source
+	EngineSource *DataStoreTool_EngineSourceObservedState `json:"engineSource,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.ces.v1.DataStoreTool.DataStoreSource
+type DataStoreTool_DataStoreSourceObservedState struct {
+	// Optional. The data store.
+	// +kcc:proto:field=google.cloud.ces.v1.DataStoreTool.DataStoreSource.data_store
+	DataStore *DataStoreObservedState `json:"dataStore,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.ces.v1.DataStoreTool.EngineSource
+type DataStoreTool_EngineSourceObservedState struct {
+	// Optional. Use to target specific DataStores within the Engine.
+	//  If empty, the search applies to all DataStores associated with the
+	//  Engine.
+	// +kcc:proto:field=google.cloud.ces.v1.DataStoreTool.EngineSource.data_store_sources
+	DataStoreSources []DataStoreTool_DataStoreSourceObservedState `json:"dataStoreSources,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.ces.v1.Guardrail.LlmPromptSecurity
+type Guardrail_LlmPromptSecurityObservedState struct {
+	// Optional. Use the system's predefined default security settings.
+	//  To select this mode, include an empty 'default_settings' message
+	//  in the request. The 'default_prompt_template' field within
+	//  will be populated by the server in the response.
+	// +kcc:proto:field=google.cloud.ces.v1.Guardrail.LlmPromptSecurity.default_settings
+	DefaultSettings *Guardrail_LlmPromptSecurity_DefaultSecuritySettingsObservedState `json:"defaultSettings,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.ces.v1.Guardrail.LlmPromptSecurity.DefaultSecuritySettings
+type Guardrail_LlmPromptSecurity_DefaultSecuritySettingsObservedState struct {
+	// Output only. The default prompt template used by the system.
+	//  This field is for display purposes to show the user what prompt
+	//  the system uses by default. It is OUTPUT_ONLY.
+	// +kcc:proto:field=google.cloud.ces.v1.Guardrail.LlmPromptSecurity.DefaultSecuritySettings.default_prompt_template
+	DefaultPromptTemplate *string `json:"defaultPromptTemplate,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.ces.v1.PythonFunction
+type PythonFunctionObservedState struct {
+	// Output only. The description of the Python function, parsed from the python
+	//  code's docstring.
+	// +kcc:proto:field=google.cloud.ces.v1.PythonFunction.description
+	Description *string `json:"description,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.ces.v1.SystemTool
+type SystemToolObservedState struct {
+	// Output only. The description of the system tool.
+	// +kcc:proto:field=google.cloud.ces.v1.SystemTool.description
+	Description *string `json:"description,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.ces.v1.WidgetTool
+type WidgetToolObservedState struct {
+	// Optional. The mapping that defines how data from a source tool is mapped to
+	//  the widget's input parameters.
+	// +kcc:proto:field=google.cloud.ces.v1.WidgetTool.data_mapping
+	DataMapping *WidgetTool_DataMappingObservedState `json:"dataMapping,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.ces.v1.WidgetTool.DataMapping
+type WidgetTool_DataMappingObservedState struct {
+	// Optional. Configuration for a Python function used to transform the
+	//  source tool's output into the widget's input format.
+	// +kcc:proto:field=google.cloud.ces.v1.WidgetTool.DataMapping.python_function
+	PythonFunction *PythonFunctionObservedState `json:"pythonFunction,omitempty"`
+}

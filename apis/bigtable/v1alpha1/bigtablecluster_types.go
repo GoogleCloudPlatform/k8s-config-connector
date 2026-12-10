@@ -15,7 +15,7 @@
 package v1alpha1
 
 import (
-	refs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
@@ -25,6 +25,7 @@ import (
 var BigtableClusterGVK = GroupVersion.WithKind("BigtableCluster")
 
 type BigtableClusterParent struct {
+	// The BigtableInstance this BigtableCluster is created under.
 	// +required
 	InstanceRef bigtablev1beta1.InstanceRef `json:"instanceRef"`
 }
@@ -61,11 +62,12 @@ type Cluster_EncryptionConfig struct {
 	//  Values are of the form
 	//  `projects/{project}/locations/{location}/keyRings/{keyring}/cryptoKeys/{key}`
 	// +kcc:proto:field=google.bigtable.admin.v2.Cluster.EncryptionConfig.kms_key_name
-	KMSKeyNameRef *refs.KMSCryptoKeyRef `json:"kmsKeyRef,omitempty"`
+	KMSKeyNameRef *kmsv1beta1.KMSCryptoKeyRef `json:"kmsKeyRef,omitempty"`
 }
 
 // BigtableClusterSpec defines the desired state of BigtableCluster
 // +kcc:spec:proto=google.bigtable.admin.v2.Cluster
+// +kcc:required-from-proto
 type BigtableClusterSpec struct {
 	BigtableClusterParent `json:",inline"`
 
@@ -90,7 +92,7 @@ type BigtableClusterSpec struct {
 
 	// Configuration for this cluster.
 	// +kcc:proto:field=google.bigtable.admin.v2.Cluster.cluster_config
-	ClusterConfig *Cluster_ClusterConfig `json:"clusterConfig,omitempty"`
+	ClusterConfig *Cluster_ClusterConfigWithRequired `json:"clusterConfig,omitempty"`
 
 	// Immutable. The type of storage used by this cluster to serve its
 	//  parent instance's tables, unless explicitly overridden.

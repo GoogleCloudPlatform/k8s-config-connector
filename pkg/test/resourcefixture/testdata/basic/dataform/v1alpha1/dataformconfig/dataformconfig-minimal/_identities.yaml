@@ -1,0 +1,6 @@
+- caisURL: //dataform.googleapis.com/projects/${projectId}/locations/us-central1/config
+  group: dataform.cnrm.cloud.google.com
+  kind: DataformConfig
+  name: dataformconfig-minimal-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1

@@ -90,15 +90,48 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 			delete(obj, "satisfiesPzi")
 			delete(obj, "sizeGb")
 			delete(obj, "recommendedSize")
+			delete(obj, "resourceMetadata")
+			delete(obj, "loadBalancer")
+			delete(obj, "cpuPlatform")
+			delete(obj, "lastStartTimestamp")
+			delete(obj, "lastAttachTimestamp")
+
+			if disks, ok := obj["disks"].([]any); ok {
+				for _, d := range disks {
+					if dMap, ok := d.(map[string]any); ok {
+						delete(dMap, "lastAttachTimestamp")
+					}
+				}
+			}
+			if nics, ok := obj["networkInterfaces"].([]any); ok {
+				for _, nic := range nics {
+					if nicMap, ok := nic.(map[string]any); ok {
+						if nicMap["fingerprint"] != nil {
+							nicMap["fingerprint"] = PlaceholderFingerprint
+						}
+					}
+				}
+			}
 
 			if obj["creationTimestamp"] != nil {
 				obj["creationTimestamp"] = mockgcpregistry.PlaceholderTimestamp
 			}
+			if obj["updateTimestamp"] != nil {
+				obj["updateTimestamp"] = mockgcpregistry.PlaceholderTimestamp
+			}
 			if obj["expireTime"] != nil {
 				obj["expireTime"] = mockgcpregistry.PlaceholderTimestamp
 			}
+			if rs, ok := obj["resourceStatus"].(map[string]any); ok {
+				if rs["consistencyMembershipResolutionTime"] != nil {
+					rs["consistencyMembershipResolutionTime"] = mockgcpregistry.PlaceholderTimestamp
+				}
+			}
 			if obj["labelFingerprint"] != nil {
 				obj["labelFingerprint"] = PlaceholderFingerprint
+			}
+			if obj["etag"] != nil {
+				obj["etag"] = PlaceholderFingerprint
 			}
 			if obj["address"] != nil {
 				obj["address"] = "8.8.8.8"
@@ -160,6 +193,10 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	// FutureReservation
 	replacements.ReplacePath(".status.existingMatchingUsageInfo.timestamp", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".status.observedState.status.existingMatchingUsageInfo.timestamp", mockgcpregistry.PlaceholderTimestamp)
+
+	// License
+	replacements.ReplacePath(".licenseCode", 1234567890)
+	replacements.ReplacePath(".status.observedState.licenseCode", 1234567890)
 
 	transformComputeResources := func(m map[string]any) {
 		if m["kind"] == "compute#urlMap" {
@@ -270,12 +307,16 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 				switch kind {
 				case "addresses":
 					placeholder = "${addressID}"
+				case "projects":
+					placeholder = "${projectNumber}"
 				}
 
 				namePlaceholder := placeholder
 				switch kind {
 				case "routes":
 					namePlaceholder = "${routeName}"
+				case "projects":
+					namePlaceholder = "${projectId}"
 				}
 
 				// We _should_ differentiate between ID and number.

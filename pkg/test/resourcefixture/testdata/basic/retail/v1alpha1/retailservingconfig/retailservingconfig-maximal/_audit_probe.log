@@ -1,0 +1,335 @@
+GET https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "catalogs": [
+    {
+      "displayName": "Product Catalog",
+      "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog",
+      "productLevelConfig": {
+        "ingestionProductType": "primary",
+        "merchantCenterProductIdField": "offerId"
+      }
+    }
+  ]
+}
+
+---
+
+GET https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/controls/retailcontrol-synonyms-dep-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "associatedServingConfigIds": [
+    "retailservingconfig-maximal-${uniqueId}"
+  ],
+  "displayName": "Synonyms Control",
+  "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog/controls/retailcontrol-synonyms-dep-${uniqueId}",
+  "rule": {
+    "condition": {},
+    "twowaySynonymsAction": {
+      "synonyms": [
+        "shoe",
+        "footwear"
+      ]
+    }
+  },
+  "searchSolutionUseCase": [
+    1
+  ],
+  "solutionTypes": [
+    2
+  ]
+}
+
+---
+
+GET https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/controls/retailcontrol-boost-dep-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "associatedServingConfigIds": [
+    "retailservingconfig-maximal-${uniqueId}"
+  ],
+  "displayName": "Boost Control",
+  "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog/controls/retailcontrol-boost-dep-${uniqueId}",
+  "rule": {
+    "boostAction": {
+      "boost": 0.5,
+      "productsFilter": "(id: ANY(\"product_1\", \"product_2\"))"
+    },
+    "condition": {
+      "queryTerms": [
+        {
+          "fullMatch": true,
+          "value": "running shoes"
+        }
+      ]
+    }
+  },
+  "searchSolutionUseCase": [
+    1
+  ],
+  "solutionTypes": [
+    2
+  ]
+}
+
+---
+
+GET https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/controls/retailcontrol-filter-dep-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "associatedServingConfigIds": [
+    "retailservingconfig-maximal-${uniqueId}"
+  ],
+  "displayName": "Filter Control",
+  "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog/controls/retailcontrol-filter-dep-${uniqueId}",
+  "rule": {
+    "condition": {
+      "queryTerms": [
+        {
+          "fullMatch": true,
+          "value": "running shoes"
+        }
+      ]
+    },
+    "filterAction": {
+      "filter": "(colorFamilies: ANY(\"Red\", \"Blue\"))"
+    }
+  },
+  "searchSolutionUseCase": [
+    1
+  ],
+  "solutionTypes": [
+    2
+  ]
+}
+
+---
+
+GET https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/controls/retailcontrol-donotassociate-dep-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "associatedServingConfigIds": [
+    "retailservingconfig-maximal-${uniqueId}"
+  ],
+  "displayName": "Do Not Associate Control",
+  "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog/controls/retailcontrol-donotassociate-dep-${uniqueId}",
+  "rule": {
+    "condition": {},
+    "doNotAssociateAction": {
+      "doNotAssociateTerms": [
+        "socks"
+      ],
+      "queryTerms": [
+        "shoes"
+      ],
+      "terms": [
+        "socks"
+      ]
+    }
+  },
+  "searchSolutionUseCase": [
+    1
+  ],
+  "solutionTypes": [
+    2
+  ]
+}
+
+---
+
+GET https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/controls/retailcontrol-ignore-dep-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "associatedServingConfigIds": [
+    "retailservingconfig-maximal-${uniqueId}"
+  ],
+  "displayName": "Ignore Control",
+  "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog/controls/retailcontrol-ignore-dep-${uniqueId}",
+  "rule": {
+    "condition": {},
+    "ignoreAction": {
+      "ignoreTerms": [
+        "the"
+      ]
+    }
+  },
+  "searchSolutionUseCase": [
+    1
+  ],
+  "solutionTypes": [
+    2
+  ]
+}
+
+---
+
+GET https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/controls/retailcontrol-onewaysynonyms-dep-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "associatedServingConfigIds": [
+    "retailservingconfig-maximal-${uniqueId}"
+  ],
+  "displayName": "Oneway Synonyms Control",
+  "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog/controls/retailcontrol-onewaysynonyms-dep-${uniqueId}",
+  "rule": {
+    "condition": {},
+    "onewaySynonymsAction": {
+      "onewayTerms": [
+        "shoes"
+      ],
+      "queryTerms": [
+        "sneakers"
+      ],
+      "synonyms": [
+        "shoes"
+      ]
+    }
+  },
+  "searchSolutionUseCase": [
+    1
+  ],
+  "solutionTypes": [
+    2
+  ]
+}
+
+---
+
+GET https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/controls/retailcontrol-replacement-dep-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "associatedServingConfigIds": [
+    "retailservingconfig-maximal-${uniqueId}"
+  ],
+  "displayName": "Replacement Control",
+  "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog/controls/retailcontrol-replacement-dep-${uniqueId}",
+  "rule": {
+    "condition": {},
+    "replacementAction": {
+      "queryTerms": [
+        "costume"
+      ],
+      "replacementTerm": "outfit",
+      "term": "outfit"
+    }
+  },
+  "searchSolutionUseCase": [
+    1
+  ],
+  "solutionTypes": [
+    2
+  ]
+}
+
+---
+
+GET https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/controls/retailcontrol-redirect-dep-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "associatedServingConfigIds": [
+    "retailservingconfig-maximal-${uniqueId}"
+  ],
+  "displayName": "Redirect Control",
+  "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog/controls/retailcontrol-redirect-dep-${uniqueId}",
+  "rule": {
+    "condition": {
+      "queryTerms": [
+        {
+          "fullMatch": true,
+          "value": "help"
+        }
+      ]
+    },
+    "redirectAction": {
+      "redirectUri": "https://example.com/help"
+    }
+  },
+  "searchSolutionUseCase": [
+    1
+  ],
+  "solutionTypes": [
+    2
+  ]
+}
+
+---
+
+GET https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/servingConfigs/retailservingconfig-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "boostControlIds": [
+    "retailcontrol-boost-dep-${uniqueId}"
+  ],
+  "displayName": "Updated Maximal Serving Config",
+  "doNotAssociateControlIds": [
+    "retailcontrol-donotassociate-dep-${uniqueId}"
+  ],
+  "dynamicFacetSpec": {
+    "mode": 1
+  },
+  "filterControlIds": [
+    "retailcontrol-filter-dep-${uniqueId}"
+  ],
+  "ignoreControlIds": [
+    "retailcontrol-ignore-dep-${uniqueId}"
+  ],
+  "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog/servingConfigs/retailservingconfig-maximal-${uniqueId}",
+  "onewaySynonymsControlIds": [
+    "retailcontrol-onewaysynonyms-dep-${uniqueId}"
+  ],
+  "personalizationSpec": {
+    "mode": 2
+  },
+  "redirectControlIds": [
+    "retailcontrol-redirect-dep-${uniqueId}"
+  ],
+  "replacementControlIds": [
+    "retailcontrol-replacement-dep-${uniqueId}"
+  ],
+  "solutionTypes": [
+    2
+  ],
+  "twowaySynonymsControlIds": [
+    "retailcontrol-synonyms-dep-${uniqueId}"
+  ]
+}

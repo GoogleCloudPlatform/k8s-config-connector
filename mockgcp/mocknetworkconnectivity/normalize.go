@@ -15,6 +15,7 @@
 package mocknetworkconnectivity
 
 import (
+	"regexp"
 	"strings"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockgcpregistry"
@@ -34,15 +35,34 @@ func isNetworkConnectivityOperation(m map[string]any) bool {
 }
 
 func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.NormalizingVisitor) {
-	if !strings.Contains(url, "networkconnectivity.googleapis.com") {
+	if !strings.Contains(url, "networkconnectivity.googleapis.com") &&
+		!strings.Contains(url, "google.cloud.networkconnectivity") {
 		return
 	}
 
+	if strings.Contains(url, "/regionalEndpoints") {
+		replacements.ReplacePath(".address", "10.128.0.2")
+		replacements.ReplacePath(".response.address", "10.128.0.2")
+	}
 	replacements.ReplacePath(".createTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".updateTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".response.createTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".response.updateTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".endpoints[].updateTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".response.endpoints[].updateTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".effectiveTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".response.effectiveTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".stateTimeline.states[].effectiveTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".response.stateTimeline.states[].effectiveTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".expireTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".response.expireTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".metadata.createTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".metadata.endTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".uniqueId", "111111111111111111111")
+	replacements.ReplacePath(".generatedActivationKey", "eyJ2ZXJzaW9uIjoxLCJkZXN0aW5hdGlvbkVudmlyb25tZW50VXJpIjoiaHR0cHM6Ly9wYXJ0bmVyLWludGVyY29ubmVjdC51cy1lYXN0LTEuYXBpLmF3cy9wcm92aWRlcnMvZ2NwL2Vudmlyb25tZW50cy9pYWQtcHVibGljIiwic2hhcmVkQ29ubmVjdGlvblV1aWQiOiJiZjBiYWM5NS0wYmYyLTQ1N2QtYmU0NS1iM2ZiY2I0NmY4ZjkiLCJjb25uZWN0aW9uU2l6ZU1icHMiOjEwMDAsImRlc3RpbmF0aW9uQWNjb3VudElkIjoiMTIzNDU2Nzg5MDEyIn0=")
+	replacements.ReplacePath(".response.generatedActivationKey", "eyJ2ZXJzaW9uIjoxLCJkZXN0aW5hdGlvbkVudmlyb25tZW50VXJpIjoiaHR0cHM6Ly9wYXJ0bmVyLWludGVyY29ubmVjdC51cy1lYXN0LTEuYXBpLmF3cy9wcm92aWRlcnMvZ2NwL2Vudmlyb25tZW50cy9pYWQtcHVibGljIiwic2hhcmVkQ29ubmVjdGlvblV1aWQiOiJiZjBiYWM5NS0wYmYyLTQ1N2QtYmU0NS1iM2ZiY2I0NmY4ZjkiLCJjb25uZWN0aW9uU2l6ZU1icHMiOjEwMDAsImRlc3RpbmF0aW9uQWNjb3VudElkIjoiMTIzNDU2Nzg5MDEyIn0=")
+	replacements.ReplacePath(".peeringNetwork", "projects/123456789012/global/networks/transport-1234567890abcdef-vpc")
+	replacements.ReplacePath(".response.peeringNetwork", "projects/123456789012/global/networks/transport-1234567890abcdef-vpc")
 
 	replacements.TransformObject("", func(m map[string]any) {
 		if linked, ok := m["linkedRouterApplianceInstances"].(map[string]any); ok {
@@ -91,5 +111,17 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	})
 }
 
+var reAutogenFR = regexp.MustCompile(`autogen-fr-[a-z0-9-]+`)
+
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {
+	if !strings.Contains(event.URL(), "networkconnectivity.googleapis.com") {
+		return
+	}
+	event.VisitResponseStringValues(func(path string, value string) {
+		if strings.HasSuffix(path, ".pscForwardingRule") {
+			if match := reAutogenFR.FindString(value); match != "" {
+				replacements.ReplaceStringValue(match, "autogen-fr-00000000")
+			}
+		}
+	})
 }

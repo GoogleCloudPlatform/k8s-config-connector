@@ -33,11 +33,15 @@ cd ${REPO_ROOT}/dev/tools/controllerbuilder
 PROTO_SHA="665784f816da130b27edb566694b2441d0cfddf2"
 PROTO_OUT="${REPO_ROOT}/.build/googleapis-${PROTO_SHA}.pb"
 
+NEW_PROTO_SHA="6a1db32dc52fd9421c1743dc8f5faa7a15e518d1"
+NEW_PROTO_OUT="${REPO_ROOT}/.build/googleapis-${NEW_PROTO_SHA}.pb"
+
 # Unset SKIP_GENERATE_PROTOS so this specific script fetches the proto
 OLD_SKIP_GENERATE_PROTOS="${SKIP_GENERATE_PROTOS:-}"
 unset SKIP_GENERATE_PROTOS
 
 ./generate-proto.sh ${PROTO_SHA} ${PROTO_OUT}
+./generate-proto.sh ${NEW_PROTO_SHA} ${NEW_PROTO_OUT}
 
 # Restore SKIP_GENERATE_PROTOS
 if [[ -n "${OLD_SKIP_GENERATE_PROTOS}" ]]; then
@@ -55,7 +59,8 @@ ${CONTROLLERBUILDER} generate-types \
   --resource DiscoveryEngineDataStoreTargetSite:TargetSite \
   --resource DiscoveryEngineConversation:Conversation \
   --resource DiscoveryEngineSession:Session \
-  --resource DiscoveryEngineSitemap:Sitemap
+  --resource DiscoveryEngineSitemap:Sitemap \
+  --resource DiscoveryEngineSchema:Schema
 mv ../../../apis/discoveryengine/v1alpha1/types.generated.go ../../../apis/discoveryengine/v1alpha1/v1_types.generated.go
 
 ${CONTROLLERBUILDER} generate-types \
@@ -68,11 +73,45 @@ ${CONTROLLERBUILDER} generate-types \
   --resource DiscoveryEngineUserStore:UserStore
 mv ../../../apis/discoveryengine/v1alpha1/types.generated.go ../../../apis/discoveryengine/v1alpha1/v1beta_types.generated.go
 
+${CONTROLLERBUILDER} generate-types \
+  --proto-source-path ${NEW_PROTO_OUT} \
+  --service google.cloud.discoveryengine.v1 \
+  --api-version discoveryengine.cnrm.cloud.google.com/v1alpha1 \
+  --allow-non-declarative \
+  --prepopulate-resource \
+  --resource DiscoveryEngineCollection:Collection \
+  --resource DiscoveryEngineWidgetConfig:WidgetConfig \
+  --resource DiscoveryEngineACLConfig:AclConfig \
+  --resource DiscoveryEngineAssistant:Assistant \
+  --resource DiscoveryEngineCMEKConfig:CmekConfig \
+  --resource DiscoveryEngineDataConnector:DataConnector
+
+${CONTROLLERBUILDER} generate-identity \
+  --proto-source-path ${NEW_PROTO_OUT} \
+  --service google.cloud.discoveryengine.v1 \
+  --api-version discoveryengine.cnrm.cloud.google.com/v1alpha1 \
+  --resource DiscoveryEngineCollection:Collection \
+  --resource DiscoveryEngineWidgetConfig:WidgetConfig \
+  --resource DiscoveryEngineACLConfig:AclConfig \
+  --resource DiscoveryEngineAssistant:Assistant \
+  --resource DiscoveryEngineCMEKConfig:CmekConfig \
+  --resource DiscoveryEngineDataConnector:DataConnector \
+  --pattern DiscoveryEngineWidgetConfig="projects/{project}/locations/{location}/collections/{collection}/dataStores/{dataStore}/widgetConfigs/{widgetConfig}" \
+  --pattern DiscoveryEngineCMEKConfig="projects/{project}/locations/{location}/cmekConfigs/{cmek_config}"
+
 ${CONTROLLERBUILDER} generate-mapper \
   --proto-source-path ${PROTO_OUT} \
   --service google.cloud.discoveryengine.v1,google.cloud.discoveryengine.v1beta \
   --api-version "discoveryengine.cnrm.cloud.google.com/v1alpha1" \
-  --multiversion
+  --multiversion \
+  --prepopulate-resource
+
+${CONTROLLERBUILDER} generate-mapper \
+  --proto-source-path ${NEW_PROTO_OUT} \
+  --service google.cloud.discoveryengine.v1,google.cloud.discoveryengine.v1beta \
+  --api-version "discoveryengine.cnrm.cloud.google.com/v1alpha1" \
+  --multiversion \
+  --prepopulate-resource
 
 cd ${REPO_ROOT}
 dev/tasks/generate-crds

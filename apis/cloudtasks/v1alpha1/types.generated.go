@@ -18,6 +18,7 @@
 // krm.version: v1alpha1
 // proto.service: google.cloud.tasks.v2
 // resource: TasksQueue:Queue
+// resource: TasksCMEKConfig:CmekConfig
 
 package v1alpha1
 
@@ -95,6 +96,186 @@ type AppEngineRouting struct {
 	Host *string `json:"host,omitempty"`
 }
 
+/* found existing non-generated go type with proto tag "google.cloud.tasks.v2.CmekConfig", skipping
+
+// +kcc:proto=google.cloud.tasks.v2.CmekConfig
+type CmekConfig struct {
+
+	// Resource name of the Cloud KMS key, of the form
+	//  `projects/PROJECT_ID/locations/LOCATION_ID/keyRings/KEY_RING_ID/cryptoKeys/KEY_ID`,
+	//  that will be used to encrypt the Queues & Tasks in the region. Setting
+	//  this as blank will turn off CMEK encryption.
+	// +kcc:proto:field=google.cloud.tasks.v2.CmekConfig.kms_key
+	KMSKey *string `json:"kmsKey,omitempty"`
+}
+*/
+
+/* unreachable type HTTPTarget
+// +kcc:proto=google.cloud.tasks.v2.HttpTarget
+type HTTPTarget struct {
+	// URI override.
+	//
+	//  When specified, overrides the execution URI for all the tasks in the queue.
+	// +kcc:proto:field=google.cloud.tasks.v2.HttpTarget.uri_override
+	URIOverride *URIOverride `json:"uriOverride,omitempty"`
+
+	// The HTTP method to use for the request.
+	//
+	//  When specified, it overrides
+	//  [HttpRequest][google.cloud.tasks.v2.HttpTarget.http_method] for the task.
+	//  Note that if the value is set to [HttpMethod][GET] the [HttpRequest][body]
+	//  of the task will be ignored at execution time.
+	// +kcc:proto:field=google.cloud.tasks.v2.HttpTarget.http_method
+	HTTPMethod *string `json:"httpMethod,omitempty"`
+
+	// HTTP target headers.
+	//
+	//  This map contains the header field names and values.
+	//  Headers will be set when running the
+	//  [CreateTask][google.cloud.tasks.v2.CloudTasks.CreateTask] and/or
+	//  [BufferTask][google.cloud.tasks.v2.CloudTasks.BufferTask].
+	//
+	//  These headers represent a subset of the headers that will be configured for
+	//  the task's HTTP request. Some HTTP request headers will be ignored or
+	//  replaced.
+	//
+	//  A partial list of headers that will be ignored or replaced is:
+	//  * Several predefined headers, prefixed with "X-CloudTasks-", can
+	//  be used to define properties of the task.
+	//  * Host: This will be computed by Cloud Tasks and derived from
+	//  [HttpRequest.url][google.cloud.tasks.v2.Target.HttpRequest.url].
+	//  * Content-Length: This will be computed by Cloud Tasks.
+	//
+	//  `Content-Type` won't be set by Cloud Tasks. You can explicitly set
+	//  `Content-Type` to a media type when the
+	//   [task is created][google.cloud.tasks.v2.CloudTasks.CreateTask].
+	//   For example, `Content-Type` can be set to `"application/octet-stream"` or
+	//   `"application/json"`. The default value is set to `"application/json"`.
+	//
+	//  * User-Agent: This will be set to `"Google-Cloud-Tasks"`.
+	//
+	//  Headers which can have multiple values (according to RFC2616) can be
+	//  specified using comma-separated values.
+	//
+	//  The size of the headers must be less than 80KB.
+	//  Queue-level headers to override headers of all the tasks in the queue.
+	//
+	//  Do not put business sensitive or personally identifying data in the HTTP
+	//  Header Override Configuration or other similar fields in accordance with
+	//  Section 12 (Resource Fields) of the
+	//  [Service Specific Terms](https://cloud.google.com/terms/service-terms).
+	// +kcc:proto:field=google.cloud.tasks.v2.HttpTarget.header_overrides
+	HeaderOverrides []HTTPTarget_HeaderOverride `json:"headerOverrides,omitempty"`
+
+	// If specified, an
+	//  [OAuth token](https://developers.google.com/identity/protocols/OAuth2)
+	//  is generated and attached as the `Authorization` header in the HTTP
+	//  request.
+	//
+	//  This type of authorization should generally be used only when calling
+	//  Google APIs hosted on *.googleapis.com. Note that both the service
+	//  account email and the scope MUST be specified when using the queue-level
+	//  authorization override.
+	// +kcc:proto:field=google.cloud.tasks.v2.HttpTarget.oauth_token
+	OauthToken *OAuthToken `json:"oauthToken,omitempty"`
+
+	// If specified, an
+	//  [OIDC](https://developers.google.com/identity/protocols/OpenIDConnect)
+	//  token is generated and attached as an `Authorization` header in the
+	//  HTTP request.
+	//
+	//  This type of authorization can be used for many scenarios, including
+	//  calling Cloud Run, or endpoints where you intend to validate the token
+	//  yourself. Note that both the service account email and the audience MUST
+	//  be specified when using the queue-level authorization override.
+	// +kcc:proto:field=google.cloud.tasks.v2.HttpTarget.oidc_token
+	OIDCToken *OIDCToken `json:"oidcToken,omitempty"`
+}
+*/
+
+/* unreachable type HTTPTarget_Header
+// +kcc:proto=google.cloud.tasks.v2.HttpTarget.Header
+type HTTPTarget_Header struct {
+	// The Key of the header.
+	// +kcc:proto:field=google.cloud.tasks.v2.HttpTarget.Header.key
+	Key *string `json:"key,omitempty"`
+
+	// The Value of the header.
+	// +kcc:proto:field=google.cloud.tasks.v2.HttpTarget.Header.value
+	Value *string `json:"value,omitempty"`
+}
+*/
+
+/* unreachable type HTTPTarget_HeaderOverride
+// +kcc:proto=google.cloud.tasks.v2.HttpTarget.HeaderOverride
+type HTTPTarget_HeaderOverride struct {
+	// Header embodying a key and a value.
+	//
+	//  Do not put business sensitive or personally identifying data in the HTTP
+	//  Header Override Configuration or other similar fields in accordance with
+	//  Section 12 (Resource Fields) of the
+	//  [Service Specific Terms](https://cloud.google.com/terms/service-terms).
+	// +kcc:proto:field=google.cloud.tasks.v2.HttpTarget.HeaderOverride.header
+	Header *HTTPTarget_Header `json:"header,omitempty"`
+}
+*/
+
+/* unreachable type OAuthToken
+// +kcc:proto=google.cloud.tasks.v2.OAuthToken
+type OAuthToken struct {
+	// [Service account email](https://cloud.google.com/iam/docs/service-accounts)
+	//  to be used for generating OAuth token.
+	//  The service account must be within the same project as the queue. The
+	//  caller must have iam.serviceAccounts.actAs permission for the service
+	//  account.
+	// +kcc:proto:field=google.cloud.tasks.v2.OAuthToken.service_account_email
+	ServiceAccountEmail *string `json:"serviceAccountEmail,omitempty"`
+
+	// OAuth scope to be used for generating OAuth access token.
+	//  If not specified, "https://www.googleapis.com/auth/cloud-platform"
+	//  will be used.
+	// +kcc:proto:field=google.cloud.tasks.v2.OAuthToken.scope
+	Scope *string `json:"scope,omitempty"`
+}
+*/
+
+/* unreachable type OIDCToken
+// +kcc:proto=google.cloud.tasks.v2.OidcToken
+type OIDCToken struct {
+	// [Service account email](https://cloud.google.com/iam/docs/service-accounts)
+	//  to be used for generating OIDC token.
+	//  The service account must be within the same project as the queue. The
+	//  caller must have iam.serviceAccounts.actAs permission for the service
+	//  account.
+	// +kcc:proto:field=google.cloud.tasks.v2.OidcToken.service_account_email
+	ServiceAccountEmail *string `json:"serviceAccountEmail,omitempty"`
+
+	// Audience to be used when generating OIDC token. If not specified, the URI
+	//  specified in target will be used.
+	// +kcc:proto:field=google.cloud.tasks.v2.OidcToken.audience
+	Audience *string `json:"audience,omitempty"`
+}
+*/
+
+/* unreachable type PathOverride
+// +kcc:proto=google.cloud.tasks.v2.PathOverride
+type PathOverride struct {
+	// The URI path (e.g., /users/1234). Default is an empty string.
+	// +kcc:proto:field=google.cloud.tasks.v2.PathOverride.path
+	Path *string `json:"path,omitempty"`
+}
+*/
+
+/* unreachable type QueryOverride
+// +kcc:proto=google.cloud.tasks.v2.QueryOverride
+type QueryOverride struct {
+	// The query parameters (e.g., qparam1=123&qparam2=456). Default is an empty
+	//  string.
+	// +kcc:proto:field=google.cloud.tasks.v2.QueryOverride.query_params
+	QueryParams *string `json:"queryParams,omitempty"`
+}
+*/
+
 /* found existing non-generated go type with proto tag "google.cloud.tasks.v2.Queue", skipping
 
 // +kcc:proto=google.cloud.tasks.v2.Queue
@@ -136,6 +317,10 @@ type Queue struct {
 	// +kcc:proto:field=google.cloud.tasks.v2.Queue.app_engine_routing_override
 	AppEngineRoutingOverride *AppEngineRouting `json:"appEngineRoutingOverride,omitempty"`
 
+	// Modifies HTTP target for HTTP tasks.
+	// +kcc:proto:field=google.cloud.tasks.v2.Queue.http_target
+	HTTPTarget *HTTPTarget `json:"httpTarget,omitempty"`
+
 	// Rate limits for task dispatches.
 	//
 	//  [rate_limits][google.cloud.tasks.v2.Queue.rate_limits] and
@@ -149,8 +334,8 @@ type Queue struct {
 	//    queue, regardless of whether the dispatch is from a first
 	//    attempt or a retry).
 	//  * [retry_config][google.cloud.tasks.v2.Queue.retry_config] controls what
-	//  happens to
-	//    particular a task after its first attempt fails. That is,
+	//  happens to a
+	//    particular task after its first attempt fails. That is,
 	//    [retry_config][google.cloud.tasks.v2.Queue.retry_config] controls task
 	//    retries (the second attempt, third attempt, etc).
 	//
@@ -221,7 +406,7 @@ type RateLimits struct {
 	//  If unspecified when the queue is created, Cloud Tasks will pick the
 	//  default.
 	//
-	//  * The maximum allowed value is 500.
+	//  The maximum allowed value is 500.
 	//
 	//
 	//  This field has the same meaning as
@@ -245,11 +430,13 @@ type RateLimits struct {
 	//  token is removed from the bucket. Tasks will be dispatched until
 	//  the queue's bucket runs out of tokens. The bucket will be
 	//  continuously refilled with new tokens based on
-	//  [max_dispatches_per_second][google.cloud.tasks.v2.RateLimits.max_dispatches_per_second].
+	//  `max_dispatches_per_second`.
 	//
-	//  Cloud Tasks will pick the value of `max_burst_size` based on the
-	//  value of
-	//  [max_dispatches_per_second][google.cloud.tasks.v2.RateLimits.max_dispatches_per_second].
+	//  Cloud Tasks automatically sets an appropriate `max_burst_size` based
+	//  on the value of `max_dispatches_per_second`. The value is dynamically
+	//  optimized to ensure queue stability and throughput. It is generally at
+	//  least equal to `max_dispatches_per_second` but might be higher to
+	//  accommodate bursts of traffic.
 	//
 	//  For queues that were created or updated using
 	//  `queue.yaml/xml`, `max_burst_size` is equal to
@@ -257,11 +444,8 @@ type RateLimits struct {
 	//  Since `max_burst_size` is output only, if
 	//  [UpdateQueue][google.cloud.tasks.v2.CloudTasks.UpdateQueue] is called on a
 	//  queue created by `queue.yaml/xml`, `max_burst_size` will be reset based on
-	//  the value of
-	//  [max_dispatches_per_second][google.cloud.tasks.v2.RateLimits.max_dispatches_per_second],
-	//  regardless of whether
-	//  [max_dispatches_per_second][google.cloud.tasks.v2.RateLimits.max_dispatches_per_second]
-	//  is updated.
+	//  the value of `max_dispatches_per_second`, regardless of whether
+	//  `max_dispatches_per_second` is updated.
 	// +kcc:proto:field=google.cloud.tasks.v2.RateLimits.max_burst_size
 	MaxBurstSize *int32 `json:"maxBurstSize,omitempty"`
 
@@ -286,16 +470,24 @@ type RateLimits struct {
 
 // +kcc:proto=google.cloud.tasks.v2.RetryConfig
 type RetryConfig struct {
-	// Number of attempts per task.
+	// Number of attempts per task, including the first attempt. (If the
+	//  first attempt fails, there will be `max_attempts - 1` retries.)
 	//
-	//  Cloud Tasks will attempt the task `max_attempts` times (that is, if the
-	//  first attempt fails, then there will be `max_attempts - 1` retries). Must
-	//  be >= -1.
+	//  Must be greater than or equal to -1, which indicates unlimited attempts.
+	//
+	//
+	//  Cloud Tasks stops retrying only when `max_attempts` and
+	//  `max_retry_duration` are both satisfied, or when the task is successfully
+	//  executed. When the task has been attempted
+	//  `max_attempts` times and when the `max_retry_duration` time has passed, no
+	//  further attempts are made, and the task is deleted. If `max_attempts` is
+	//  set to -1 and `max_retry_duration` is set to 0, the task is retried
+	//  until the [maximum task
+	//  retention](https://docs.cloud.google.com/tasks/docs/quotas#limits) limit is
+	//  reached.
 	//
 	//  If unspecified when the queue is created, Cloud Tasks will pick the
 	//  default.
-	//
-	//  -1 indicates unlimited attempts.
 	//
 	//  This field has the same meaning as
 	//  [task_retry_limit in
@@ -308,15 +500,21 @@ type RetryConfig struct {
 	//  attempted. Once `max_retry_duration` time has passed *and* the
 	//  task has been attempted
 	//  [max_attempts][google.cloud.tasks.v2.RetryConfig.max_attempts] times, no
-	//  further attempts will be made and the task will be deleted.
+	//  further attempts are made and the task is deleted.
 	//
-	//  If zero, then the task age is unlimited.
+	//  A zero (0) indicates an unlimited duration, up to the
+	//  [maximum task
+	//  retention](https://docs.cloud.google.com/tasks/docs/quotas#limits) limit.
+	//
+	//
+	//  The value must be given as a string that indicates the length of time
+	//  (in seconds) followed by `s` (for "seconds"). For the maximum possible
+	//  value or the format, see the documentation for
+	//  [Duration](https://protobuf.dev/reference/protobuf/google.protobuf/#duration).
+	//  `max_retry_duration` will be truncated to the nearest second.
 	//
 	//  If unspecified when the queue is created, Cloud Tasks will pick the
 	//  default.
-	//
-	//
-	//  `max_retry_duration` will be truncated to the nearest second.
 	//
 	//  This field has the same meaning as
 	//  [task_age_limit in
@@ -331,11 +529,15 @@ type RetryConfig struct {
 	//  [RetryConfig][google.cloud.tasks.v2.RetryConfig] specifies that the task
 	//  should be retried.
 	//
+	//
+	//  The value must be given as a string that indicates the length of time
+	//  (in seconds) followed by `s` (for "seconds"). For more information on the
+	//  format, see the documentation for
+	//  [Duration](https://protobuf.dev/reference/protobuf/google.protobuf/#duration).
+	//  `min_backoff` will be truncated to the nearest second.
+	//
 	//  If unspecified when the queue is created, Cloud Tasks will pick the
 	//  default.
-	//
-	//
-	//  `min_backoff` will be truncated to the nearest second.
 	//
 	//  This field has the same meaning as
 	//  [min_backoff_seconds in
@@ -350,11 +552,15 @@ type RetryConfig struct {
 	//  [RetryConfig][google.cloud.tasks.v2.RetryConfig] specifies that the task
 	//  should be retried.
 	//
+	//
+	//  The value must be given as a string that indicates the length of time
+	//  (in seconds) followed by `s` (for "seconds"). For more information on the
+	//  format, see the documentation for
+	//  [Duration](https://protobuf.dev/reference/protobuf/google.protobuf/#duration).
+	//  `max_backoff` will be truncated to the nearest second.
+	//
 	//  If unspecified when the queue is created, Cloud Tasks will pick the
 	//  default.
-	//
-	//
-	//  `max_backoff` will be truncated to the nearest second.
 	//
 	//  This field has the same meaning as
 	//  [max_backoff_seconds in
@@ -402,3 +608,67 @@ type StackdriverLoggingConfig struct {
 	// +kcc:proto:field=google.cloud.tasks.v2.StackdriverLoggingConfig.sampling_ratio
 	SamplingRatio *float64 `json:"samplingRatio,omitempty"`
 }
+
+/* unreachable type URIOverride
+// +kcc:proto=google.cloud.tasks.v2.UriOverride
+type URIOverride struct {
+	// Scheme override.
+	//
+	//  When specified, the task URI scheme is replaced by the provided value (HTTP
+	//  or HTTPS).
+	// +kcc:proto:field=google.cloud.tasks.v2.UriOverride.scheme
+	Scheme *string `json:"scheme,omitempty"`
+
+	// Host override.
+	//
+	//  When specified, replaces the host part of the task URL. For example,
+	//  if the task URL is "https://www.google.com," and host value is set to
+	//  "example.net", the overridden URI will be changed to "https://example.net."
+	//  Host value cannot be an empty string (INVALID_ARGUMENT).
+	// +kcc:proto:field=google.cloud.tasks.v2.UriOverride.host
+	Host *string `json:"host,omitempty"`
+
+	// Port override.
+	//
+	//  When specified, replaces the port part of the task URI. For instance,
+	//  for a URI "https://www.example.com/example" and port=123, the overridden
+	//  URI becomes "https://www.example.com:123/example". Note that the port value
+	//  must be a positive integer. Setting the port to 0 (Zero) clears the URI
+	//  port.
+	// +kcc:proto:field=google.cloud.tasks.v2.UriOverride.port
+	Port *int64 `json:"port,omitempty"`
+
+	// URI path.
+	//
+	//  When specified, replaces the existing path of the task URL. Setting the
+	//  path value to an empty string clears the URI path segment.
+	// +kcc:proto:field=google.cloud.tasks.v2.UriOverride.path_override
+	PathOverride *PathOverride `json:"pathOverride,omitempty"`
+
+	// URI query.
+	//
+	//  When specified, replaces the query part of the task URI. Setting the
+	//  query value to an empty string clears the URI query segment.
+	// +kcc:proto:field=google.cloud.tasks.v2.UriOverride.query_override
+	QueryOverride *QueryOverride `json:"queryOverride,omitempty"`
+
+	// URI Override Enforce Mode
+	//
+	//  When specified, determines the Target UriOverride mode. If not specified,
+	//  it defaults to ALWAYS.
+	// +kcc:proto:field=google.cloud.tasks.v2.UriOverride.uri_override_enforce_mode
+	URIOverrideEnforceMode *string `json:"uriOverrideEnforceMode,omitempty"`
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.cloud.tasks.v2.CmekConfig", skipping
+
+// +kcc:observedstate:proto=google.cloud.tasks.v2.CmekConfig
+type CmekConfigObservedState struct {
+	// Output only. The config resource name which includes the project and
+	//  location and must end in 'cmekConfig', in the format
+	//  `projects/PROJECT_ID/locations/LOCATION_ID/cmekConfig`
+	// +kcc:proto:field=google.cloud.tasks.v2.CmekConfig.name
+	Name *string `json:"name,omitempty"`
+}
+*/

@@ -41,15 +41,22 @@ type MockService struct {
 	operations *operations.Operations
 
 	// Store the underlying GRPC servers
-	dataplexService     *DataplexService
-	catalogService      *CatalogService
-	dataTaxonomyService *DataTaxonomyService
-	dataProductService  *DataProductService
+	dataplexService         *DataplexService
+	catalogService          *CatalogService
+	dataProductService      *DataProductService
+	dataScanService         *DataScanService
+	businessGlossaryService *BusinessGlossaryService
+	metadataService         *MetadataService
 }
 
 type DataplexService struct {
 	*MockService
 	pb.UnimplementedDataplexServiceServer
+}
+
+type MetadataService struct {
+	*MockService
+	pb.UnimplementedMetadataServiceServer
 }
 
 // New creates a MockService.
@@ -61,8 +68,10 @@ func New(env *common.MockEnvironment, storage storage.Storage) *MockService {
 	}
 	s.dataplexService = &DataplexService{MockService: s}
 	s.catalogService = &CatalogService{MockService: s}
-	s.dataTaxonomyService = &DataTaxonomyService{MockService: s}
 	s.dataProductService = &DataProductService{MockService: s}
+	s.dataScanService = &DataScanService{MockService: s}
+	s.businessGlossaryService = &BusinessGlossaryService{MockService: s}
+	s.metadataService = &MetadataService{MockService: s}
 	return s
 }
 
@@ -77,8 +86,10 @@ func (s *MockService) ExpectedHosts() []string {
 func (s *MockService) Register(grpcServer *grpc.Server) {
 	pb.RegisterDataplexServiceServer(grpcServer, s.dataplexService)
 	pb.RegisterCatalogServiceServer(grpcServer, s.catalogService)
-	pb.RegisterDataTaxonomyServiceServer(grpcServer, s.dataTaxonomyService)
 	pb.RegisterDataProductServiceServer(grpcServer, s.dataProductService)
+	pb.RegisterDataScanServiceServer(grpcServer, s.dataScanService)
+	pb.RegisterBusinessGlossaryServiceServer(grpcServer, s.businessGlossaryService)
+	pb.RegisterMetadataServiceServer(grpcServer, s.metadataService)
 }
 
 func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (http.Handler, error) {
@@ -89,8 +100,10 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 
 	grpcMux.AddService(pb.NewDataplexServiceClient(conn))
 	grpcMux.AddService(pb.NewCatalogServiceClient(conn))
-	grpcMux.AddService(pb.NewDataTaxonomyServiceClient(conn))
 	grpcMux.AddService(pb.NewDataProductServiceClient(conn))
+	grpcMux.AddService(pb.NewDataScanServiceClient(conn))
+	grpcMux.AddService(pb.NewBusinessGlossaryServiceClient(conn))
+	grpcMux.AddService(pb.NewMetadataServiceClient(conn))
 	grpcMux.AddOperationsPath("/v1/{prefix=**}/operations/{name}", conn)
 
 	return grpcMux, nil

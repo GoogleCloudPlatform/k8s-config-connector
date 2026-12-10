@@ -24,6 +24,7 @@
 tmp/_output
 tmp/_test
 .tmp
+.jetskicli/
 
 # build output
 bin/
@@ -102,6 +103,10 @@ anaconda-mode/
 
 # pycache
 scripts/dclsampleconverter/__pycache__
+hack/tools/**/__pycache__/
+
+# calculate_coverage.py --manageability: only the JSON snapshot is checked in
+hack/tools/greenfield/manageability_list.csv
 
 # temporary YAMLs
 config/installbundle/components/manager/base/manager_image_patch.yaml
@@ -160,6 +165,7 @@ go.work.sum
 e2e.log
 testlogs/
 log
+!experiments/tools/licensescan/modules/**/log
 run-*-failed.log
 requests.log
 artifacts-*
@@ -170,7 +176,6 @@ pkg/fuzztesting/fuzztests/testdata/fuzz/FuzzAllMappers
 # Experimental MCP
 # Let Gemini CLI to ignore env to avoid sensitive data
 .gemini/.env
-.gemini/settings.json
 
 # Ignore pycache
 experiments/mcp/**/__pycache__

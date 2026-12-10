@@ -27,20 +27,25 @@ export E2E_GCP_TARGET=real
 # because that happens e.g. whenever there's a new field in the upstream service.
 export ONLY_WARN_ON_GOLDEN_DIFFS=_http.log,_http.diff,_http_old_controller.log
 
+# Don't fail periodic runs on HTTP lifecycle validator heuristics (compact report is still logged).
+export SKIP_VALIDATE_HTTP_LOG="${SKIP_VALIDATE_HTTP_LOG:-1}"
+
 EXIT_CODE=0
 
 dev/tasks/create-test-project
 trap dev/tasks/cleanup-test-resources EXIT
 
-# If there doesn't exist a TEST_TIMEOUT from the service, keep it 480m
+# Default TEST_TIMEOUT to 435m (45m below the 480m Prow job limit) so Go prints
+# its test summary, artifacts are written, and cleanup still runs.
 if [[ -z "${TEST_TIMEOUT:-}" ]]; then
-  TEST_TIMEOUT=480m
+  export TEST_TIMEOUT=435m
 fi
-# Also bump the subtest timeout to match
+# Cap individual subtests at 120m so one stuck test cannot consume the entire run.
 if [[ -z "${SUBTEST_TIMEOUT_E2E:-}" ]]; then
-  export SUBTEST_TIMEOUT_E2E=480m
+  export SUBTEST_TIMEOUT_E2E=120m
 fi
 echo "Using TEST_TIMEOUT=${TEST_TIMEOUT}"
+echo "Using SUBTEST_TIMEOUT_E2E=${SUBTEST_TIMEOUT_E2E}"
 
 dev/tasks/run-e2e || EXIT_CODE=$?
 

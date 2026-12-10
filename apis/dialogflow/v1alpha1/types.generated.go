@@ -17,11 +17,1310 @@
 // krm.group: dialogflow.cnrm.cloud.google.com
 // krm.version: v1alpha1
 // proto.service: google.cloud.dialogflow.v2
+// proto.service: google.cloud.dialogflow.cx.v3
 // resource: DialogflowKnowledgeBase:KnowledgeBase
 // resource: DialogflowGenerator:Generator
 // resource: DialogflowConversationDataset:ConversationDataset
+// resource: DialogflowAgent:Agent
+// resource: DialogflowEntityType:EntityType
+// resource: DialogflowFulfillment:Fulfillment
+// resource: DialogflowConversationModel:ConversationModel
+// resource: DialogflowConversationProfile:ConversationProfile
+// resource: DialogflowCompanionAgent:CompanionAgent
+// resource: DialogflowGeneratorEvaluation:GeneratorEvaluation
+// resource: DialogflowEnvironment:Environment
+// resource: DialogflowPlaybook:Playbook
+// resource: DialogflowTransitionRouteGroup:TransitionRouteGroup
+// resource: DialogflowFlow:Flow
+// resource: DialogflowPage:Page
 
 package v1alpha1
+
+import (
+	common "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common"
+	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
+)
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.AdvancedSettings
+type AdvancedSettings struct {
+	// If present, incoming audio is exported by Dialogflow to the configured
+	//  Google Cloud Storage destination.
+	//  Exposed at the following levels:
+	//  - Agent level
+	//  - Flow level
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.AdvancedSettings.audio_export_gcs_destination
+	AudioExportGCSDestination *GCSDestination `json:"audioExportGCSDestination,omitempty"`
+
+	// Settings for speech to text detection.
+	//  Exposed at the following levels:
+	//  - Agent level
+	//  - Flow level
+	//  - Page level
+	//  - Parameter level
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.AdvancedSettings.speech_settings
+	SpeechSettings *AdvancedSettings_SpeechSettings `json:"speechSettings,omitempty"`
+
+	// Settings for DTMF.
+	//  Exposed at the following levels:
+	//  - Agent level
+	//  - Flow level
+	//  - Page level
+	//  - Parameter level.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.AdvancedSettings.dtmf_settings
+	DtmfSettings *AdvancedSettings_DtmfSettings `json:"dtmfSettings,omitempty"`
+
+	// Settings for logging.
+	//  Settings for Dialogflow History, Contact Center messages, StackDriver logs,
+	//  and speech logging.
+	//  Exposed at the following levels:
+	//  - Agent level.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.AdvancedSettings.logging_settings
+	LoggingSettings *AdvancedSettings_LoggingSettings `json:"loggingSettings,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.AdvancedSettings.DtmfSettings
+type AdvancedSettings_DtmfSettings struct {
+	// If true, incoming audio is processed for DTMF (dual tone multi frequency)
+	//  events. For example, if the caller presses a button on their telephone
+	//  keypad and DTMF processing is enabled, Dialogflow will detect the
+	//  event (e.g. a "3" was pressed) in the incoming audio and pass the event
+	//  to the bot to drive business logic (e.g. when 3 is pressed, return the
+	//  account balance).
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.AdvancedSettings.DtmfSettings.enabled
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// Max length of DTMF digits.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.AdvancedSettings.DtmfSettings.max_digits
+	MaxDigits *int32 `json:"maxDigits,omitempty"`
+
+	// The digit that terminates a DTMF digit sequence.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.AdvancedSettings.DtmfSettings.finish_digit
+	FinishDigit *string `json:"finishDigit,omitempty"`
+
+	// Interdigit timeout setting for matching dtmf input to regex.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.AdvancedSettings.DtmfSettings.interdigit_timeout_duration
+	InterdigitTimeoutDuration *string `json:"interdigitTimeoutDuration,omitempty"`
+
+	// Endpoint timeout setting for matching dtmf input to regex.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.AdvancedSettings.DtmfSettings.endpointing_timeout_duration
+	EndpointingTimeoutDuration *string `json:"endpointingTimeoutDuration,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.AdvancedSettings.LoggingSettings
+type AdvancedSettings_LoggingSettings struct {
+	// Enables Google Cloud Logging.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.AdvancedSettings.LoggingSettings.enable_stackdriver_logging
+	EnableStackdriverLogging *bool `json:"enableStackdriverLogging,omitempty"`
+
+	// Enables DF Interaction logging.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.AdvancedSettings.LoggingSettings.enable_interaction_logging
+	EnableInteractionLogging *bool `json:"enableInteractionLogging,omitempty"`
+
+	// Enables consent-based end-user input redaction, if true, a pre-defined
+	//  session parameter `$session.params.conversation-redaction` will be
+	//  used to determine if the utterance should be redacted.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.AdvancedSettings.LoggingSettings.enable_consent_based_redaction
+	EnableConsentBasedRedaction *bool `json:"enableConsentBasedRedaction,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.AdvancedSettings.SpeechSettings
+type AdvancedSettings_SpeechSettings struct {
+	// Sensitivity of the speech model that detects the end of speech.
+	//  Scale from 0 to 100.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.AdvancedSettings.SpeechSettings.endpointer_sensitivity
+	EndpointerSensitivity *int32 `json:"endpointerSensitivity,omitempty"`
+
+	// Timeout before detecting no speech.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.AdvancedSettings.SpeechSettings.no_speech_timeout
+	NoSpeechTimeout *string `json:"noSpeechTimeout,omitempty"`
+
+	// Use timeout based endpointing, interpreting endpointer sensitivity as
+	//  seconds of timeout value.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.AdvancedSettings.SpeechSettings.use_timeout_based_endpointing
+	UseTimeoutBasedEndpointing *bool `json:"useTimeoutBasedEndpointing,omitempty"`
+
+	// Mapping from language to Speech-to-Text model. The mapped Speech-to-Text
+	//  model will be selected for requests from its corresponding language.
+	//  For more information, see
+	//  [Speech
+	//  models](https://cloud.google.com/dialogflow/cx/docs/concept/speech-models).
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.AdvancedSettings.SpeechSettings.models
+	Models map[string]string `json:"models,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.CodeBlock
+type CodeBlock struct {
+	// Optional. Source code of the block in Python.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.CodeBlock.code
+	Code *string `json:"code,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.DataStoreConnection
+type DataStoreConnection struct {
+	// The type of the connected data store.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.DataStoreConnection.data_store_type
+	DataStoreType *string `json:"dataStoreType,omitempty"`
+
+	// The full name of the referenced data store.
+	//  Formats:
+	//  `projects/{project}/locations/{location}/collections/{collection}/dataStores/{data_store}`
+	//  `projects/{project}/locations/{location}/dataStores/{data_store}`
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.DataStoreConnection.data_store
+	DataStore *string `json:"dataStore,omitempty"`
+
+	// The document processing mode for the data store connection. Should only be
+	//  set for PUBLIC_WEB and UNSTRUCTURED data stores. If not set it is
+	//  considered as DOCUMENTS, as this is the legacy mode.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.DataStoreConnection.document_processing_mode
+	DocumentProcessingMode *string `json:"documentProcessingMode,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Environment.TestCasesConfig
+type Environment_TestCasesConfig struct {
+	// A list of test case names to run. They should be under the same agent.
+	//  Format of each test case name:
+	//  `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/testCases/<TestCaseID>`
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Environment.TestCasesConfig.test_cases
+	TestCases []string `json:"testCases,omitempty"`
+
+	// Whether to run test cases in
+	//  [TestCasesConfig.test_cases][google.cloud.dialogflow.cx.v3.Environment.TestCasesConfig.test_cases]
+	//  periodically. Default false. If set to true, run once a day.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Environment.TestCasesConfig.enable_continuous_run
+	EnableContinuousRun *bool `json:"enableContinuousRun,omitempty"`
+
+	// Whether to run test cases in
+	//  [TestCasesConfig.test_cases][google.cloud.dialogflow.cx.v3.Environment.TestCasesConfig.test_cases]
+	//  before deploying a flow version to the environment. Default false.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Environment.TestCasesConfig.enable_predeployment_run
+	EnablePredeploymentRun *bool `json:"enablePredeploymentRun,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Environment.VersionConfig
+type Environment_VersionConfig struct {
+	// Required. Flow, playbook and tool versions are supported.
+	//  Format for flow version:
+	//  projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/flows/<FlowID>/versions/<VersionID>.
+	//  Format for playbook version:
+	//  projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/playbooks/<PlaybookID>/versions/<VersionID>.
+	//  Format for tool version:
+	//  projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/tools/<ToolID>/versions/<VersionID>.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Environment.VersionConfig.version
+	// +required
+	Version *string `json:"version,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Environment.WebhookConfig
+type Environment_WebhookConfig struct {
+	// The list of webhooks to override for the agent environment. The webhook
+	//  must exist in the agent. You can override fields in
+	//  [`generic_web_service`][google.cloud.dialogflow.cx.v3.Webhook.generic_web_service]
+	//  and
+	//  [`service_directory`][google.cloud.dialogflow.cx.v3.Webhook.service_directory].
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Environment.WebhookConfig.webhook_overrides
+	WebhookOverrides []Webhook `json:"webhookOverrides,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.EventHandler
+type EventHandler struct {
+
+	// Required. The name of the event to handle.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.EventHandler.event
+	// +required
+	Event *string `json:"event,omitempty"`
+
+	// The fulfillment to call when the event occurs.
+	//  Handling webhook errors with a fulfillment enabled with webhook could
+	//  cause infinite loop. It is invalid to specify such fulfillment for a
+	//  handler handling webhooks.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.EventHandler.trigger_fulfillment
+	TriggerFulfillment *Fulfillment `json:"triggerFulfillment,omitempty"`
+
+	// The target page to transition to.
+	//  Format:
+	//  `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/flows/<FlowID>/pages/<PageID>`.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.EventHandler.target_page
+	TargetPage *string `json:"targetPage,omitempty"`
+
+	// The target flow to transition to.
+	//  Format:
+	//  `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/flows/<FlowID>`.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.EventHandler.target_flow
+	TargetFlow *string `json:"targetFlow,omitempty"`
+
+	// The target playbook to transition to.
+	//  Format:
+	//  `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/playbooks/<PlaybookID>`.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.EventHandler.target_playbook
+	TargetPlaybook *string `json:"targetPlaybook,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Flow.MultiLanguageSettings
+type Flow_MultiLanguageSettings struct {
+	// Optional. Enable multi-language detection for this flow. This can be set
+	//  only if [agent level multi language
+	//  setting][Agent.enable_multi_language_training] is enabled.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Flow.MultiLanguageSettings.enable_multi_language_detection
+	EnableMultiLanguageDetection *bool `json:"enableMultiLanguageDetection,omitempty"`
+
+	// Optional. Agent will respond in the detected language if the detected
+	//  language code is in the supported resolved languages for this flow. This
+	//  will be used only if multi-language training is enabled in the
+	//  [agent][google.cloud.dialogflow.cx.v3.Agent.enable_multi_language_training]
+	//  and multi-language detection is enabled in the
+	//  [flow][google.cloud.dialogflow.cx.v3.Flow.MultiLanguageSettings.enable_multi_language_detection].
+	//  The supported languages must be a subset of the languages supported by
+	//  the agent.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Flow.MultiLanguageSettings.supported_response_language_codes
+	SupportedResponseLanguageCodes []string `json:"supportedResponseLanguageCodes,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Form
+type Form struct {
+	// Parameters to collect from the user.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Form.parameters
+	Parameters []Form_Parameter `json:"parameters,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Form.Parameter
+type Form_Parameter struct {
+	// Required. The human-readable name of the parameter, unique within the
+	//  form.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Form.Parameter.display_name
+	// +required
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// Indicates whether the parameter is required. Optional parameters will not
+	//  trigger prompts; however, they are filled if the user specifies them.
+	//  Required parameters must be filled before form filling concludes.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Form.Parameter.required
+	Required *bool `json:"required,omitempty"`
+
+	// Required. The entity type of the parameter.
+	//  Format:
+	//  `projects/-/locations/-/agents/-/entityTypes/<SystemEntityTypeID>` for
+	//  system entity types (for example,
+	//  `projects/-/locations/-/agents/-/entityTypes/sys.date`), or
+	//  `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/entityTypes/<EntityTypeID>`
+	//  for developer entity types.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Form.Parameter.entity_type
+	// +required
+	EntityType *string `json:"entityType,omitempty"`
+
+	// Indicates whether the parameter represents a list of values.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Form.Parameter.is_list
+	IsList *bool `json:"isList,omitempty"`
+
+	// Required. Defines fill behavior for the parameter.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Form.Parameter.fill_behavior
+	// +required
+	FillBehavior *Form_Parameter_FillBehavior `json:"fillBehavior,omitempty"`
+
+	// The default value of an optional parameter. If the parameter is required,
+	//  the default value will be ignored.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Form.Parameter.default_value
+	DefaultValue *Value `json:"defaultValue,omitempty"`
+
+	// Indicates whether the parameter content should be redacted in log.  If
+	//  redaction is enabled, the parameter content will be replaced by parameter
+	//  name during logging.
+	//  Note: the parameter content is subject to redaction if either parameter
+	//  level redaction or [entity type level
+	//  redaction][google.cloud.dialogflow.cx.v3.EntityType.redact] is enabled.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Form.Parameter.redact
+	Redact *bool `json:"redact,omitempty"`
+
+	// Hierarchical advanced settings for this parameter. The settings exposed
+	//  at the lower level overrides the settings exposed at the higher level.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Form.Parameter.advanced_settings
+	AdvancedSettings *AdvancedSettings `json:"advancedSettings,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Form.Parameter.FillBehavior
+type Form_Parameter_FillBehavior struct {
+	// Required. The fulfillment to provide the initial prompt that the agent
+	//  can present to the user in order to fill the parameter.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Form.Parameter.FillBehavior.initial_prompt_fulfillment
+	// +required
+	InitialPromptFulfillment *Fulfillment `json:"initialPromptFulfillment,omitempty"`
+
+	// The handlers for parameter-level events, used to provide reprompt for
+	//  the parameter or transition to a different page/flow. The supported
+	//  events are:
+	//  *   `sys.no-match-<N>`, where N can be from 1 to 6
+	//  *   `sys.no-match-default`
+	//  *   `sys.no-input-<N>`, where N can be from 1 to 6
+	//  *   `sys.no-input-default`
+	//  *   `sys.invalid-parameter`
+	//
+	//  `initial_prompt_fulfillment` provides the first prompt for the
+	//  parameter.
+	//
+	//  If the user's response does not fill the parameter, a
+	//  no-match/no-input event will be triggered, and the fulfillment
+	//  associated with the `sys.no-match-1`/`sys.no-input-1` handler (if
+	//  defined) will be called to provide a prompt. The
+	//  `sys.no-match-2`/`sys.no-input-2` handler (if defined) will respond to
+	//  the next no-match/no-input event, and so on.
+	//
+	//  A `sys.no-match-default` or `sys.no-input-default` handler will be used
+	//  to handle all following no-match/no-input events after all numbered
+	//  no-match/no-input handlers for the parameter are consumed.
+	//
+	//  A `sys.invalid-parameter` handler can be defined to handle the case
+	//  where the parameter values have been `invalidated` by webhook. For
+	//  example, if the user's response fill the parameter, however the
+	//  parameter was invalidated by webhook, the fulfillment associated with
+	//  the `sys.invalid-parameter` handler (if defined) will be called to
+	//  provide a prompt.
+	//
+	//  If the event handler for the corresponding event can't be found on the
+	//  parameter, `initial_prompt_fulfillment` will be re-prompted.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Form.Parameter.FillBehavior.reprompt_event_handlers
+	RepromptEventHandlers []EventHandler `json:"repromptEventHandlers,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Fulfillment
+type Fulfillment struct {
+	// The list of rich message responses to present to the user.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Fulfillment.messages
+	Messages []ResponseMessage `json:"messages,omitempty"`
+
+	// The webhook to call.
+	//  Format:
+	//  `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/webhooks/<WebhookID>`.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Fulfillment.webhook
+	Webhook *string `json:"webhook,omitempty"`
+
+	// Whether Dialogflow should return currently queued fulfillment response
+	//  messages in streaming APIs. If a webhook is specified, it happens before
+	//  Dialogflow invokes webhook.
+	//  Warning:
+	//  1) This flag only affects streaming API. Responses are still queued
+	//  and returned once in non-streaming API.
+	//  2) The flag can be enabled in any fulfillment but only the first 3 partial
+	//  responses will be returned. You may only want to apply it to fulfillments
+	//  that have slow webhooks.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Fulfillment.return_partial_responses
+	ReturnPartialResponses *bool `json:"returnPartialResponses,omitempty"`
+
+	// The value of this field will be populated in the
+	//  [WebhookRequest][google.cloud.dialogflow.cx.v3.WebhookRequest]
+	//  `fulfillmentInfo.tag` field by Dialogflow when the associated webhook is
+	//  called.
+	//  The tag is typically used by the webhook service to identify which
+	//  fulfillment is being called, but it could be used for other purposes.
+	//  This field is required if `webhook` is specified.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Fulfillment.tag
+	Tag *string `json:"tag,omitempty"`
+
+	// Optional. The name of the code block function to execute, if this is a code
+	//  block fulfillment. The code block itself is implied by the fulfillment's
+	//  parent, e.g. a playbook.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Fulfillment.code_block_function
+	CodeBlockFunction *string `json:"codeBlockFunction,omitempty"`
+
+	// Set parameter values before executing the webhook.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Fulfillment.set_parameter_actions
+	SetParameterActions []Fulfillment_SetParameterAction `json:"setParameterActions,omitempty"`
+
+	// Conditional cases for this fulfillment.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Fulfillment.conditional_cases
+	ConditionalCases []Fulfillment_ConditionalCases `json:"conditionalCases,omitempty"`
+
+	// Hierarchical advanced settings for this fulfillment. The settings exposed
+	//  at the lower level overrides the settings exposed at the higher level.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Fulfillment.advanced_settings
+	AdvancedSettings *AdvancedSettings `json:"advancedSettings,omitempty"`
+
+	// If the flag is true, the agent will utilize LLM to generate a text
+	//  response. If LLM generation fails, the defined
+	//  [responses][google.cloud.dialogflow.cx.v3.Fulfillment.messages] in the
+	//  fulfillment will be respected. This flag is only useful for fulfillments
+	//  associated with no-match event handlers.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Fulfillment.enable_generative_fallback
+	EnableGenerativeFallback *bool `json:"enableGenerativeFallback,omitempty"`
+
+	// A list of Generators to be called during this fulfillment.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Fulfillment.generators
+	Generators []Fulfillment_GeneratorSettings `json:"generators,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Fulfillment.ConditionalCases
+type Fulfillment_ConditionalCases struct {
+	// A list of cascading if-else conditions.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Fulfillment.ConditionalCases.cases
+	Cases []Fulfillment_ConditionalCases_Case `json:"cases,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Fulfillment.ConditionalCases.Case
+type Fulfillment_ConditionalCases_Case struct {
+	// The condition to activate and select this case. Empty means the
+	//  condition is always true. The condition is evaluated against [form
+	//  parameters][Form.parameters] or [session
+	//  parameters][SessionInfo.parameters].
+	//
+	//  See the [conditions
+	//  reference](https://cloud.google.com/dialogflow/cx/docs/reference/condition).
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Fulfillment.ConditionalCases.Case.condition
+	Condition *string `json:"condition,omitempty"`
+
+	// A list of case content.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Fulfillment.ConditionalCases.Case.case_content
+	CaseContent []Fulfillment_ConditionalCases_Case_CaseContent `json:"caseContent,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Fulfillment.GeneratorSettings
+type Fulfillment_GeneratorSettings struct {
+	// Required. The generator to call.
+	//  Format:
+	//  `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/generators/<GeneratorID>`.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Fulfillment.GeneratorSettings.generator
+	// +required
+	Generator *string `json:"generator,omitempty"`
+
+	// Map from [placeholder parameter][Generator.Parameter.id] in the
+	//  [Generator][google.cloud.dialogflow.cx.v3.Generator] to corresponding
+	//  session parameters. By default, Dialogflow uses the session parameter
+	//  with the same name to fill in the generator template. e.g. If there is a
+	//  placeholder parameter `city` in the Generator, Dialogflow default to fill
+	//  in the `$city` with
+	//  `$session.params.city`. However, you may choose to fill `$city` with
+	//  `$session.params.desination-city`.
+	//  - Map key: [parameter ID][Genrator.Parameter.id]
+	//  - Map value: session parameter name
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Fulfillment.GeneratorSettings.input_parameters
+	InputParameters map[string]string `json:"inputParameters,omitempty"`
+
+	// Required. Output parameter which should contain the generator response.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Fulfillment.GeneratorSettings.output_parameter
+	// +required
+	OutputParameter *string `json:"outputParameter,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Fulfillment.SetParameterAction
+type Fulfillment_SetParameterAction struct {
+	// Display name of the parameter.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Fulfillment.SetParameterAction.parameter
+	Parameter *string `json:"parameter,omitempty"`
+
+	// The new value of the parameter. A null value clears the parameter.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Fulfillment.SetParameterAction.value
+	Value *Value `json:"value,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.GcsDestination
+type GCSDestination struct {
+	// Required. The Google Cloud Storage URI for the exported objects. A URI is
+	//  of the form: `gs://bucket/object-name-or-prefix` Whether a full object
+	//  name, or just a prefix, its usage depends on the Dialogflow operation.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.GcsDestination.uri
+	// +required
+	URI *string `json:"uri,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Handler
+type Handler struct {
+	// A handler triggered by event.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Handler.event_handler
+	EventHandler *Handler_EventHandler `json:"eventHandler,omitempty"`
+
+	// A handler triggered during specific lifecycle of the playbook execution.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Handler.lifecycle_handler
+	LifecycleHandler *Handler_LifecycleHandler `json:"lifecycleHandler,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Handler.EventHandler
+type Handler_EventHandler struct {
+	// Required. The name of the event that triggers this handler.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Handler.EventHandler.event
+	// +required
+	Event *string `json:"event,omitempty"`
+
+	// Optional. The condition that must be satisfied to trigger this handler.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Handler.EventHandler.condition
+	Condition *string `json:"condition,omitempty"`
+
+	// Required. The fulfillment to call when the event occurs.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Handler.EventHandler.fulfillment
+	// +required
+	Fulfillment *Fulfillment `json:"fulfillment,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Handler.LifecycleHandler
+type Handler_LifecycleHandler struct {
+	// Required. The name of the lifecycle stage that triggers this handler.
+	//  Supported values:
+	//  * `playbook-start`
+	//  * `pre-action-selection`
+	//  * `pre-action-execution`
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Handler.LifecycleHandler.lifecycle_stage
+	// +required
+	LifecycleStage *string `json:"lifecycleStage,omitempty"`
+
+	// Optional. The condition that must be satisfied to trigger this handler.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Handler.LifecycleHandler.condition
+	Condition *string `json:"condition,omitempty"`
+
+	// Required. The fulfillment to call when this handler is triggered.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Handler.LifecycleHandler.fulfillment
+	// +required
+	Fulfillment *Fulfillment `json:"fulfillment,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.KnowledgeConnectorSettings
+type KnowledgeConnectorSettings struct {
+	// Whether Knowledge Connector is enabled or not.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.KnowledgeConnectorSettings.enabled
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// The fulfillment to be triggered.
+	//
+	//  When the answers from the Knowledge Connector are selected by Dialogflow,
+	//  you can utitlize the request scoped parameter `$request.knowledge.answers`
+	//  (contains up to the 5 highest confidence answers) and
+	//  `$request.knowledge.questions` (contains the corresponding questions) to
+	//  construct the fulfillment.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.KnowledgeConnectorSettings.trigger_fulfillment
+	TriggerFulfillment *Fulfillment `json:"triggerFulfillment,omitempty"`
+
+	// The target page to transition to.
+	//  Format:
+	//  `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/flows/<FlowID>/pages/<PageID>`.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.KnowledgeConnectorSettings.target_page
+	TargetPage *string `json:"targetPage,omitempty"`
+
+	// The target flow to transition to.
+	//  Format:
+	//  `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/flows/<FlowID>`.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.KnowledgeConnectorSettings.target_flow
+	TargetFlow *string `json:"targetFlow,omitempty"`
+
+	// Optional. List of related data store connections.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.KnowledgeConnectorSettings.data_store_connections
+	DataStoreConnections []DataStoreConnection `json:"dataStoreConnections,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.LlmModelSettings
+type LlmModelSettings struct {
+	// The selected LLM model.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.LlmModelSettings.model
+	Model *string `json:"model,omitempty"`
+
+	// The custom prompt to use.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.LlmModelSettings.prompt_text
+	PromptText *string `json:"promptText,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.NluSettings
+type NluSettings struct {
+	// Indicates the type of NLU model.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.NluSettings.model_type
+	ModelType *string `json:"modelType,omitempty"`
+
+	// To filter out false positive results and still get variety in matched
+	//  natural language inputs for your agent, you can tune the machine learning
+	//  classification threshold. If the returned score value is less than the
+	//  threshold value, then a no-match event will be triggered. The score values
+	//  range from 0.0 (completely uncertain) to 1.0 (completely certain). If set
+	//  to 0.0, the default of 0.3 is used. You can set a separate classification
+	//  threshold for the flow in each language enabled for the agent.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.NluSettings.classification_threshold
+	ClassificationThreshold *float32 `json:"classificationThreshold,omitempty"`
+
+	// Indicates NLU model training mode.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.NluSettings.model_training_mode
+	ModelTrainingMode *string `json:"modelTrainingMode,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.ParameterDefinition
+type ParameterDefinition struct {
+	// Required. Name of parameter.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ParameterDefinition.name
+	// +required
+	Name *string `json:"name,omitempty"`
+
+	// Type of parameter.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ParameterDefinition.type
+	Type *string `json:"type,omitempty"`
+
+	// Optional. Type schema of parameter.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ParameterDefinition.type_schema
+	TypeSchema *TypeSchema `json:"typeSchema,omitempty"`
+
+	// Human-readable description of the parameter. Limited to 300 characters.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ParameterDefinition.description
+	Description *string `json:"description,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Playbook.Instruction
+type Playbook_Instruction struct {
+	// General guidelines for the playbook. These are unstructured instructions
+	//  that are not directly part of the goal, e.g. "Always be polite". It's
+	//  valid for this text to be long and used instead of steps altogether.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Playbook.Instruction.guidelines
+	Guidelines *string `json:"guidelines,omitempty"`
+
+	// Ordered list of step by step execution instructions to accomplish
+	//  target goal.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Playbook.Instruction.steps
+	Steps []Playbook_Step `json:"steps,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.ResponseMessage
+type ResponseMessage struct {
+	// Returns a text response.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ResponseMessage.text
+	Text *ResponseMessage_Text `json:"text,omitempty"`
+
+	// Returns a response containing a custom, platform-specific payload.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ResponseMessage.payload
+	Payload apiextensionsv1.JSON `json:"payload,omitempty"`
+
+	// Indicates that the conversation succeeded.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ResponseMessage.conversation_success
+	ConversationSuccess *ResponseMessage_ConversationSuccess `json:"conversationSuccess,omitempty"`
+
+	// A text or ssml response that is preferentially used for TTS output audio
+	//  synthesis, as described in the comment on the ResponseMessage message.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ResponseMessage.output_audio_text
+	OutputAudioText *ResponseMessage_OutputAudioText `json:"outputAudioText,omitempty"`
+
+	// Hands off conversation to a human agent.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ResponseMessage.live_agent_handoff
+	LiveAgentHandoff *ResponseMessage_LiveAgentHandoff `json:"liveAgentHandoff,omitempty"`
+
+	// Signal that the client should play an audio clip hosted at a
+	//  client-specific URI. Dialogflow uses this to construct
+	//  [mixed_audio][google.cloud.dialogflow.cx.v3.ResponseMessage.mixed_audio].
+	//  However, Dialogflow itself does not try to read or process the URI in any
+	//  way.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ResponseMessage.play_audio
+	PlayAudio *ResponseMessage_PlayAudio `json:"playAudio,omitempty"`
+
+	// A signal that the client should transfer the phone call connected to
+	//  this agent to a third-party endpoint.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ResponseMessage.telephony_transfer_call
+	TelephonyTransferCall *ResponseMessage_TelephonyTransferCall `json:"telephonyTransferCall,omitempty"`
+
+	// Represents info card for knowledge answers, to be better rendered in
+	//  Dialogflow Messenger.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ResponseMessage.knowledge_info_card
+	KnowledgeInfoCard *ResponseMessage_KnowledgeInfoCard `json:"knowledgeInfoCard,omitempty"`
+
+	// Returns the definition of a tool call that should be executed by the
+	//  client.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ResponseMessage.tool_call
+	ToolCall *ToolCall `json:"toolCall,omitempty"`
+
+	// Response type.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ResponseMessage.response_type
+	ResponseType *string `json:"responseType,omitempty"`
+
+	// The channel which the response is associated with. Clients can specify the
+	//  channel via
+	//  [QueryParameters.channel][google.cloud.dialogflow.cx.v3.QueryParameters.channel],
+	//  and only associated channel response will be returned.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ResponseMessage.channel
+	Channel *string `json:"channel,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.ResponseMessage.ConversationSuccess
+type ResponseMessage_ConversationSuccess struct {
+	// Custom metadata. Dialogflow doesn't impose any structure on this.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ResponseMessage.ConversationSuccess.metadata
+	Metadata apiextensionsv1.JSON `json:"metadata,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.ResponseMessage.EndInteraction
+type ResponseMessage_EndInteraction struct {
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.ResponseMessage.KnowledgeInfoCard
+type ResponseMessage_KnowledgeInfoCard struct {
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.ResponseMessage.LiveAgentHandoff
+type ResponseMessage_LiveAgentHandoff struct {
+	// Custom metadata for your handoff procedure. Dialogflow doesn't impose
+	//  any structure on this.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ResponseMessage.LiveAgentHandoff.metadata
+	Metadata apiextensionsv1.JSON `json:"metadata,omitempty"`
+}
+
+/* unreachable type ResponseMessage_MixedAudio
+// +kcc:proto=google.cloud.dialogflow.cx.v3.ResponseMessage.MixedAudio
+type ResponseMessage_MixedAudio struct {
+	// Segments this audio response is composed of.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ResponseMessage.MixedAudio.segments
+	Segments []ResponseMessage_MixedAudio_Segment `json:"segments,omitempty"`
+}
+*/
+
+/* unreachable type ResponseMessage_MixedAudio_Segment
+// +kcc:proto=google.cloud.dialogflow.cx.v3.ResponseMessage.MixedAudio.Segment
+type ResponseMessage_MixedAudio_Segment struct {
+	// Raw audio synthesized from the Dialogflow agent's response using
+	//  the output config specified in the request.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ResponseMessage.MixedAudio.Segment.audio
+	Audio []byte `json:"audio,omitempty"`
+
+	// Client-specific URI that points to an audio clip accessible to the
+	//  client. Dialogflow does not impose any validation on it.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ResponseMessage.MixedAudio.Segment.uri
+	URI *string `json:"uri,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.ResponseMessage.OutputAudioText
+type ResponseMessage_OutputAudioText struct {
+	// The raw text to be synthesized.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ResponseMessage.OutputAudioText.text
+	Text *string `json:"text,omitempty"`
+
+	// The SSML text to be synthesized. For more information, see
+	//  [SSML](/speech/text-to-speech/docs/ssml).
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ResponseMessage.OutputAudioText.ssml
+	Ssml *string `json:"ssml,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.ResponseMessage.PlayAudio
+type ResponseMessage_PlayAudio struct {
+	// Required. URI of the audio clip. Dialogflow does not impose any
+	//  validation on this value. It is specific to the client that reads it.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ResponseMessage.PlayAudio.audio_uri
+	// +required
+	AudioURI *string `json:"audioURI,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.ResponseMessage.TelephonyTransferCall
+type ResponseMessage_TelephonyTransferCall struct {
+	// Transfer the call to a phone number
+	//  in [E.164 format](https://en.wikipedia.org/wiki/E.164).
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ResponseMessage.TelephonyTransferCall.phone_number
+	PhoneNumber *string `json:"phoneNumber,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.ResponseMessage.Text
+type ResponseMessage_Text struct {
+	// Required. A collection of text response variants. If multiple variants
+	//  are defined, only one text response variant is returned at runtime.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ResponseMessage.Text.text
+	// +required
+	Text []string `json:"text,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.TransitionRoute
+type TransitionRoute struct {
+
+	// Optional. The description of the transition route. The maximum length is
+	//  500 characters.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.TransitionRoute.description
+	Description *string `json:"description,omitempty"`
+
+	// The unique identifier of an [Intent][google.cloud.dialogflow.cx.v3.Intent].
+	//  Format:
+	//  `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/intents/<IntentID>`.
+	//  Indicates that the transition can only happen when the given intent is
+	//  matched.
+	//  At least one of `intent` or `condition` must be specified. When both
+	//  `intent` and `condition` are specified, the transition can only happen
+	//  when both are fulfilled.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.TransitionRoute.intent
+	Intent *string `json:"intent,omitempty"`
+
+	// The condition to evaluate against [form
+	//  parameters][google.cloud.dialogflow.cx.v3.Form.parameters] or [session
+	//  parameters][google.cloud.dialogflow.cx.v3.SessionInfo.parameters].
+	//
+	//  See the [conditions
+	//  reference](https://cloud.google.com/dialogflow/cx/docs/reference/condition).
+	//  At least one of `intent` or `condition` must be specified. When both
+	//  `intent` and `condition` are specified, the transition can only happen
+	//  when both are fulfilled.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.TransitionRoute.condition
+	Condition *string `json:"condition,omitempty"`
+
+	// The fulfillment to call when the condition is satisfied. At least one of
+	//  `trigger_fulfillment` and `target` must be specified. When both are
+	//  defined, `trigger_fulfillment` is executed first.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.TransitionRoute.trigger_fulfillment
+	TriggerFulfillment *Fulfillment `json:"triggerFulfillment,omitempty"`
+
+	// The target page to transition to.
+	//  Format:
+	//  `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/flows/<FlowID>/pages/<PageID>`.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.TransitionRoute.target_page
+	TargetPage *string `json:"targetPage,omitempty"`
+
+	// The target flow to transition to.
+	//  Format:
+	//  `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/flows/<FlowID>`.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.TransitionRoute.target_flow
+	TargetFlow *string `json:"targetFlow,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.TypeSchema
+type TypeSchema struct {
+	// Set if this is an inline schema definition.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.TypeSchema.inline_schema
+	InlineSchema *InlineSchema `json:"inlineSchema,omitempty"`
+
+	// Set if this is a schema reference.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.TypeSchema.schema_reference
+	SchemaReference *TypeSchema_SchemaReference `json:"schemaReference,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.TypeSchema.SchemaReference
+type TypeSchema_SchemaReference struct {
+	// The tool that contains this schema definition.
+	//  Format:
+	//  `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/tools/<ToolID>`.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.TypeSchema.SchemaReference.tool
+	Tool *string `json:"tool,omitempty"`
+
+	// The name of the schema.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.TypeSchema.SchemaReference.schema
+	Schema *string `json:"schema,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Webhook
+type Webhook struct {
+	// The unique identifier of the webhook.
+	//  Required for the
+	//  [Webhooks.UpdateWebhook][google.cloud.dialogflow.cx.v3.Webhooks.UpdateWebhook]
+	//  method.
+	//  [Webhooks.CreateWebhook][google.cloud.dialogflow.cx.v3.Webhooks.CreateWebhook]
+	//  populates the name automatically. Format:
+	//  `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/webhooks/<WebhookID>`.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Webhook.name
+	Name *string `json:"name,omitempty"`
+
+	// Required. The human-readable name of the webhook, unique within the agent.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Webhook.display_name
+	// +required
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// Configuration for a generic web service.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Webhook.generic_web_service
+	GenericWebService *Webhook_GenericWebService `json:"genericWebService,omitempty"`
+
+	// Configuration for a [Service
+	//  Directory](https://cloud.google.com/service-directory) service.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Webhook.service_directory
+	ServiceDirectory *Webhook_ServiceDirectoryConfig `json:"serviceDirectory,omitempty"`
+
+	// Webhook execution timeout. Execution is considered failed if Dialogflow
+	//  doesn't receive a response from webhook at the end of the timeout period.
+	//  Defaults to 5 seconds, maximum allowed timeout is 30 seconds.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Webhook.timeout
+	Timeout *string `json:"timeout,omitempty"`
+
+	// Indicates whether the webhook is disabled.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Webhook.disabled
+	Disabled *bool `json:"disabled,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Webhook.GenericWebService
+type Webhook_GenericWebService struct {
+	// Required. The webhook URI for receiving POST requests. It must use https
+	//  protocol.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Webhook.GenericWebService.uri
+	// +required
+	URI *string `json:"uri,omitempty"`
+
+	// The user name for HTTP Basic authentication.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Webhook.GenericWebService.username
+	Username *string `json:"username,omitempty"`
+
+	// The password for HTTP Basic authentication.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Webhook.GenericWebService.password
+	Password *string `json:"password,omitempty"`
+
+	// Optional. The SecretManager secret version resource storing the
+	//  username:password pair for HTTP Basic authentication. Format:
+	//  `projects/{project}/secrets/{secret}/versions/{version}`
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Webhook.GenericWebService.secret_version_for_username_password
+	SecretVersionForUsernamePassword *string `json:"secretVersionForUsernamePassword,omitempty"`
+
+	// The HTTP request headers to send together with webhook requests.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Webhook.GenericWebService.request_headers
+	RequestHeaders map[string]string `json:"requestHeaders,omitempty"`
+
+	// Optional. The HTTP request headers to send together with webhook
+	//  requests. Header values are stored in SecretManager secret versions.
+	//
+	//  When the same header name is specified in both `request_headers` and
+	//  `secret_versions_for_request_headers`, the value in
+	//  `secret_versions_for_request_headers` will be used.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Webhook.GenericWebService.secret_versions_for_request_headers
+	SecretVersionsForRequestHeaders map[string]Webhook_GenericWebService_SecretVersionHeaderValue `json:"secretVersionsForRequestHeaders,omitempty"`
+
+	// Optional. Specifies a list of allowed custom CA certificates (in DER
+	//  format) for HTTPS verification. This overrides the default SSL trust
+	//  store. If this is empty or unspecified, Dialogflow will use Google's
+	//  default trust store to verify certificates. N.B. Make sure the HTTPS
+	//  server certificates are signed with "subject alt name". For instance a
+	//  certificate can be self-signed using the following command,
+	//  ```
+	//     openssl x509 -req -days 200 -in example.com.csr \
+	//       -signkey example.com.key \
+	//       -out example.com.crt \
+	//       -extfile <(printf "\nsubjectAltName='DNS:www.example.com'")
+	//  ```
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Webhook.GenericWebService.allowed_ca_certs
+	AllowedCACerts [][]byte `json:"allowedCACerts,omitempty"`
+
+	// Optional. The OAuth configuration of the webhook. If specified,
+	//  Dialogflow will initiate the OAuth client credential flow to exchange an
+	//  access token from the 3rd party platform and put it in the auth header.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Webhook.GenericWebService.oauth_config
+	OauthConfig *Webhook_GenericWebService_OAuthConfig `json:"oauthConfig,omitempty"`
+
+	// Optional. Indicate the auth token type generated from the [Diglogflow
+	//  service
+	//  agent](https://cloud.google.com/iam/docs/service-agents#dialogflow-service-agent).
+	//  The generated token is sent in the Authorization header.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Webhook.GenericWebService.service_agent_auth
+	ServiceAgentAuth *string `json:"serviceAgentAuth,omitempty"`
+
+	// Optional. Configuration for service account authentication.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Webhook.GenericWebService.service_account_auth_config
+	ServiceAccountAuthConfig *Webhook_GenericWebService_ServiceAccountAuthConfig `json:"serviceAccountAuthConfig,omitempty"`
+
+	// Optional. Type of the webhook.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Webhook.GenericWebService.webhook_type
+	WebhookType *string `json:"webhookType,omitempty"`
+
+	// Optional. HTTP method for the flexible webhook calls. Standard webhook
+	//  always uses POST.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Webhook.GenericWebService.http_method
+	HTTPMethod *string `json:"httpMethod,omitempty"`
+
+	// Optional. Defines a custom JSON object as request body to send to
+	//  flexible webhook.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Webhook.GenericWebService.request_body
+	RequestBody *string `json:"requestBody,omitempty"`
+
+	// Optional. Maps the values extracted from specific fields of the flexible
+	//  webhook response into session parameters.
+	//  - Key: session parameter name
+	//  - Value: field path in the webhook response
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Webhook.GenericWebService.parameter_mapping
+	ParameterMapping map[string]string `json:"parameterMapping,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Webhook.GenericWebService.OAuthConfig
+type Webhook_GenericWebService_OAuthConfig struct {
+	// Required. The client ID provided by the 3rd party platform.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Webhook.GenericWebService.OAuthConfig.client_id
+	// +required
+	ClientID *string `json:"clientID,omitempty"`
+
+	// Optional. The client secret provided by the 3rd party platform.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Webhook.GenericWebService.OAuthConfig.client_secret
+	ClientSecret *string `json:"clientSecret,omitempty"`
+
+	// Optional. The name of the SecretManager secret version resource storing
+	//  the client secret. If this field is set, the `client_secret` field will
+	//  be ignored. Format:
+	//  `projects/{project}/secrets/{secret}/versions/{version}`
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Webhook.GenericWebService.OAuthConfig.secret_version_for_client_secret
+	SecretVersionForClientSecret *string `json:"secretVersionForClientSecret,omitempty"`
+
+	// Required. The token endpoint provided by the 3rd party platform to
+	//  exchange an access token.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Webhook.GenericWebService.OAuthConfig.token_endpoint
+	// +required
+	TokenEndpoint *string `json:"tokenEndpoint,omitempty"`
+
+	// Optional. The OAuth scopes to grant.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Webhook.GenericWebService.OAuthConfig.scopes
+	Scopes []string `json:"scopes,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Webhook.GenericWebService.SecretVersionHeaderValue
+type Webhook_GenericWebService_SecretVersionHeaderValue struct {
+	// Required. The SecretManager secret version resource storing the header
+	//  value. Format: `projects/{project}/secrets/{secret}/versions/{version}`
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Webhook.GenericWebService.SecretVersionHeaderValue.secret_version
+	// +required
+	SecretVersion *string `json:"secretVersion,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Webhook.GenericWebService.ServiceAccountAuthConfig
+type Webhook_GenericWebService_ServiceAccountAuthConfig struct {
+	// Required. The email address of the service account used to authenticate
+	//  the webhook call. Dialogflow uses this service account to exchange an
+	//  access token and the access token is then sent in the `Authorization`
+	//  header of the webhook request.
+	//
+	//  The service account must have the
+	//  `roles/iam.serviceAccountTokenCreator` role granted to the
+	//  [Dialogflow service
+	//  agent](https://cloud.google.com/iam/docs/service-agents#dialogflow-service-agent).
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Webhook.GenericWebService.ServiceAccountAuthConfig.service_account
+	// +required
+	ServiceAccount *string `json:"serviceAccount,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Webhook.ServiceDirectoryConfig
+type Webhook_ServiceDirectoryConfig struct {
+	// Required. The name of [Service
+	//  Directory](https://cloud.google.com/service-directory) service.
+	//  Format:
+	//  `projects/<ProjectID>/locations/<LocationID>/namespaces/<NamespaceID>/services/<ServiceID>`.
+	//  `Location ID` of the service directory must be the same as the location
+	//  of the agent.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Webhook.ServiceDirectoryConfig.service
+	// +required
+	Service *string `json:"service,omitempty"`
+
+	// Generic Service configuration of this webhook.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Webhook.ServiceDirectoryConfig.generic_web_service
+	GenericWebService *Webhook_GenericWebService `json:"genericWebService,omitempty"`
+}
+
+/* unreachable type AgentCoachingContext
+// +kcc:proto=google.cloud.dialogflow.v2.AgentCoachingContext
+type AgentCoachingContext struct {
+	// Optional. The overarching guidance for the agent coaching. This should be
+	//  set only for v1.5 and later versions.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.AgentCoachingContext.overarching_guidance
+	OverarchingGuidance *string `json:"overarchingGuidance,omitempty"`
+
+	// Optional. Customized instructions for agent coaching.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.AgentCoachingContext.instructions
+	Instructions []AgentCoachingInstruction `json:"instructions,omitempty"`
+
+	// Optional. Version of the feature. If not set, default to latest version.
+	//  Current candidates are ["1.2"].
+	// +kcc:proto:field=google.cloud.dialogflow.v2.AgentCoachingContext.version
+	Version *string `json:"version,omitempty"`
+
+	// Optional. Output language code.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.AgentCoachingContext.output_language_code
+	OutputLanguageCode *string `json:"outputLanguageCode,omitempty"`
+}
+*/
+
+/* unreachable type AgentCoachingInstruction
+// +kcc:proto=google.cloud.dialogflow.v2.AgentCoachingInstruction
+type AgentCoachingInstruction struct {
+	// Optional. Display name for the instruction.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.AgentCoachingInstruction.display_name
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// Optional. The detailed description of this instruction.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.AgentCoachingInstruction.display_details
+	DisplayDetails *string `json:"displayDetails,omitempty"`
+
+	// Optional. The condition of the instruction. For example, "the customer
+	//  wants to cancel an order".  If the users want the instruction to be
+	//  triggered unconditionally, the condition can be empty.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.AgentCoachingInstruction.condition
+	Condition *string `json:"condition,omitempty"`
+
+	// Optional. The action that human agent should take. For example, "apologize
+	//  for the slow shipping". If the users only want to use agent coaching for
+	//  intent detection, agent_action can be empty
+	// +kcc:proto:field=google.cloud.dialogflow.v2.AgentCoachingInstruction.agent_action
+	AgentAction *string `json:"agentAction,omitempty"`
+
+	// Optional. The action that system should take. For example,
+	//  "call GetOrderTime with order_number={order number provided by the
+	//  customer}". If the users don't have plugins or don't want to trigger
+	//  plugins, the system_action can be empty
+	// +kcc:proto:field=google.cloud.dialogflow.v2.AgentCoachingInstruction.system_action
+	SystemAction *string `json:"systemAction,omitempty"`
+
+	// Optional. The event that should trigger this instruction.
+	//  If UNSPECIFIED, the instruction triggering will be same as the generator's
+	//  trigger_event.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.AgentCoachingInstruction.triggering_event
+	TriggeringEvent *string `json:"triggeringEvent,omitempty"`
+}
+*/
+
+/* unreachable type AgentCoachingInstruction_DuplicateCheckResult
+// +kcc:proto=google.cloud.dialogflow.v2.AgentCoachingInstruction.DuplicateCheckResult
+type AgentCoachingInstruction_DuplicateCheckResult struct {
+}
+*/
+
+/* unreachable type AgentCoachingInstruction_DuplicateCheckResult_DuplicateSuggestion
+// +kcc:proto=google.cloud.dialogflow.v2.AgentCoachingInstruction.DuplicateCheckResult.DuplicateSuggestion
+type AgentCoachingInstruction_DuplicateCheckResult_DuplicateSuggestion struct {
+}
+*/
+
+/* unreachable type AgentCoachingSuggestion
+// +kcc:proto=google.cloud.dialogflow.v2.AgentCoachingSuggestion
+type AgentCoachingSuggestion struct {
+	// Optional. Instructions applicable based on the current context.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.AgentCoachingSuggestion.applicable_instructions
+	ApplicableInstructions []AgentCoachingInstruction `json:"applicableInstructions,omitempty"`
+
+	// Optional. Suggested actions for the agent to take.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.AgentCoachingSuggestion.agent_action_suggestions
+	AgentActionSuggestions []AgentCoachingSuggestion_AgentActionSuggestion `json:"agentActionSuggestions,omitempty"`
+
+	// Optional. Sample response for the Agent.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.AgentCoachingSuggestion.sample_responses
+	SampleResponses []AgentCoachingSuggestion_SampleResponse `json:"sampleResponses,omitempty"`
+}
+*/
+
+/* unreachable type AgentCoachingSuggestion_AgentActionSuggestion
+// +kcc:proto=google.cloud.dialogflow.v2.AgentCoachingSuggestion.AgentActionSuggestion
+type AgentCoachingSuggestion_AgentActionSuggestion struct {
+	// Optional. The suggested action for the agent.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.AgentCoachingSuggestion.AgentActionSuggestion.agent_action
+	AgentAction *string `json:"agentAction,omitempty"`
+}
+*/
+
+/* unreachable type AgentCoachingSuggestion_DuplicateCheckResult
+// +kcc:proto=google.cloud.dialogflow.v2.AgentCoachingSuggestion.DuplicateCheckResult
+type AgentCoachingSuggestion_DuplicateCheckResult struct {
+}
+*/
+
+/* unreachable type AgentCoachingSuggestion_DuplicateCheckResult_DuplicateSuggestion
+// +kcc:proto=google.cloud.dialogflow.v2.AgentCoachingSuggestion.DuplicateCheckResult.DuplicateSuggestion
+type AgentCoachingSuggestion_DuplicateCheckResult_DuplicateSuggestion struct {
+}
+*/
+
+/* unreachable type AgentCoachingSuggestion_SampleResponse
+// +kcc:proto=google.cloud.dialogflow.v2.AgentCoachingSuggestion.SampleResponse
+type AgentCoachingSuggestion_SampleResponse struct {
+	// Optional. Sample response for Agent in text.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.AgentCoachingSuggestion.SampleResponse.response_text
+	ResponseText *string `json:"responseText,omitempty"`
+}
+*/
+
+/* unreachable type AgentCoachingSuggestion_Sources
+// +kcc:proto=google.cloud.dialogflow.v2.AgentCoachingSuggestion.Sources
+type AgentCoachingSuggestion_Sources struct {
+}
+*/
+
+// +kcc:proto=google.cloud.dialogflow.v2.ArticleSuggestionModelMetadata
+type ArticleSuggestionModelMetadata struct {
+	// Optional. Type of the article suggestion model. If not provided, model_type
+	//  is used.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.ArticleSuggestionModelMetadata.training_model_type
+	TrainingModelType *string `json:"trainingModelType,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.v2.AutomatedAgentConfig
+type AutomatedAgentConfig struct {
+	// Required. ID of the Dialogflow agent environment to use.
+	//
+	//  This project needs to either be the same project as the conversation or you
+	//  need to grant `service-<Conversation Project
+	//  Number>@gcp-sa-dialogflow.iam.gserviceaccount.com` the `Dialogflow API
+	//  Service Agent` role in this project.
+	//
+	//  - For ES agents, use format: `projects/<Project ID>/locations/<Location
+	//  ID>/agent/environments/<Environment ID or '-'>`. If environment is not
+	//  specified, the default `draft` environment is used. Refer to
+	//  [DetectIntentRequest](/dialogflow/docs/reference/rpc/google.cloud.dialogflow.v2#google.cloud.dialogflow.v2.DetectIntentRequest)
+	//  for more details.
+	//
+	//  - For CX agents, use format `projects/<Project ID>/locations/<Location
+	//  ID>/agents/<Agent ID>/environments/<Environment ID
+	//  or '-'>`. If environment is not specified, the default `draft` environment
+	//  is used.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.AutomatedAgentConfig.agent
+	// +required
+	Agent *string `json:"agent,omitempty"`
+
+	// Optional. Configure lifetime of the Dialogflow session.
+	//  By default, a Dialogflow CX session remains active and its data is stored
+	//  for 30 minutes after the last request is sent for the session.
+	//  This value should be no longer than 1 day.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.AutomatedAgentConfig.session_ttl
+	SessionTTL *string `json:"sessionTTL,omitempty"`
+}
+
+/* unreachable type CesAppSpec
+// +kcc:proto=google.cloud.dialogflow.v2.CesAppSpec
+type CesAppSpec struct {
+	// Optional. Format: `projects/<Project ID>/locations/<Location ID>/apps/<app
+	//  ID>`.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.CesAppSpec.ces_app
+	CesApp *string `json:"cesApp,omitempty"`
+
+	// Optional. Indicates whether the app requires human confirmation.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.CesAppSpec.confirmation_requirement
+	ConfirmationRequirement *string `json:"confirmationRequirement,omitempty"`
+
+	// Optional. Only applicable for CompanionAgent.
+	//  Indicates whether the ces app is enabled in proactive mode.
+	//  At least one of `proactive_enabled` or `reactive_enabled` should be
+	//  true; otherwise, the ces app will be ignored.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.CesAppSpec.proactive_enabled
+	ProactiveEnabled *bool `json:"proactiveEnabled,omitempty"`
+
+	// Optional. Only applicable for CompanionAgent.
+	//  Indicates whether the ces app is enabled in reactive mode.
+	//  At least one of `proactive_enabled` or `reactive_enabled` should be
+	//  true; otherwise, the ces app will be ignored.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.CesAppSpec.reactive_enabled
+	ReactiveEnabled *bool `json:"reactiveEnabled,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.dialogflow.v2.CompanionAgent.GuidanceSkillConfig
+type CompanionAgent_GuidanceSkillConfig struct {
+	// Optional. Customized instructions for guidance.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.CompanionAgent.GuidanceSkillConfig.guidance_instructions
+	GuidanceInstructions []GuidanceInstruction `json:"guidanceInstructions,omitempty"`
+
+	// Optional. This is specific additional guidance that can configured by the
+	//  user.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.CompanionAgent.GuidanceSkillConfig.overarching_guidance
+	OverarchingGuidance *string `json:"overarchingGuidance,omitempty"`
+
+	// Optional. Knowledge source configuration for guidance.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.CompanionAgent.GuidanceSkillConfig.knowledge_source
+	KnowledgeSource *CompanionAgent_KnowledgeSource `json:"knowledgeSource,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.v2.CompanionAgent.KnowledgeSource
+type CompanionAgent_KnowledgeSource struct {
+}
+
+// +kcc:proto=google.cloud.dialogflow.v2.CompanionAgent.SkillConfig
+type CompanionAgent_SkillConfig struct {
+	// Optional. Guidance skill configuration.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.CompanionAgent.SkillConfig.guidance_skill_config
+	GuidanceSkillConfig *CompanionAgent_GuidanceSkillConfig `json:"guidanceSkillConfig,omitempty"`
+
+	// Optional. Translation skill configuration.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.CompanionAgent.SkillConfig.translation_skill_config
+	TranslationSkillConfig *CompanionAgent_TranslationSkillConfig `json:"translationSkillConfig,omitempty"`
+
+	// Optional. The event that should trigger the skill.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.CompanionAgent.SkillConfig.skill_triggering_event
+	SkillTriggeringEvent *string `json:"skillTriggeringEvent,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.v2.CompanionAgent.TranslationSkillConfig
+type CompanionAgent_TranslationSkillConfig struct {
+	// Optional. Target language code for the agent, in IETF BCP-47 format
+	//  (e.g., "en-US").
+	// +kcc:proto:field=google.cloud.dialogflow.v2.CompanionAgent.TranslationSkillConfig.agent_language_code
+	AgentLanguageCode *string `json:"agentLanguageCode,omitempty"`
+
+	// Optional. Target language code for the customer, in IETF BCP-47 format
+	//  (e.g., "es").
+	// +kcc:proto:field=google.cloud.dialogflow.v2.CompanionAgent.TranslationSkillConfig.customer_language_code
+	CustomerLanguageCode *string `json:"customerLanguageCode,omitempty"`
+}
 
 // +kcc:proto=google.cloud.dialogflow.v2.ConversationContext
 type ConversationContext struct {
@@ -38,6 +1337,12 @@ type ConversationInfo struct {
 	// +kcc:proto:field=google.cloud.dialogflow.v2.ConversationInfo.language_code
 	LanguageCode *string `json:"languageCode,omitempty"`
 }
+
+/* unreachable type EvaluationStatus
+// +kcc:proto=google.cloud.dialogflow.v2.EvaluationStatus
+type EvaluationStatus struct {
+}
+*/
 
 // +kcc:proto=google.cloud.dialogflow.v2.FewShotExample
 type FewShotExample struct {
@@ -83,15 +1388,459 @@ type GCSSources struct {
 	Uris []string `json:"uris,omitempty"`
 }
 
-// +kcc:proto=google.cloud.dialogflow.v2.GeneratorSuggestion
-type GeneratorSuggestion struct {
-	// Optional. Free form suggestion.
-	// +kcc:proto:field=google.cloud.dialogflow.v2.GeneratorSuggestion.free_form_suggestion
-	FreeFormSuggestion *FreeFormSuggestion `json:"freeFormSuggestion,omitempty"`
+/* unreachable type Generator
+// +kcc:proto=google.cloud.dialogflow.v2.Generator
+type Generator struct {
 
-	// Optional. Suggested summary.
-	// +kcc:proto:field=google.cloud.dialogflow.v2.GeneratorSuggestion.summary_suggestion
-	SummarySuggestion *SummarySuggestion `json:"summarySuggestion,omitempty"`
+	// Optional. Human readable description of the generator.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Generator.description
+	Description *string `json:"description,omitempty"`
+
+	// Input of free from generator to LLM.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Generator.free_form_context
+	FreeFormContext *FreeFormContext `json:"freeFormContext,omitempty"`
+
+	// Input of prebuilt Agent Coaching feature.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Generator.agent_coaching_context
+	AgentCoachingContext *AgentCoachingContext `json:"agentCoachingContext,omitempty"`
+
+	// Input of prebuilt Summarization feature.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Generator.summarization_context
+	SummarizationContext *SummarizationContext `json:"summarizationContext,omitempty"`
+
+	// Optional. Inference parameters for this generator.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Generator.inference_parameter
+	InferenceParameter *InferenceParameter `json:"inferenceParameter,omitempty"`
+
+	// Optional. The trigger event of the generator. It defines when the generator
+	//  is triggered in a conversation.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Generator.trigger_event
+	TriggerEvent *string `json:"triggerEvent,omitempty"`
+
+	// Optional. The published Large Language Model name.
+	//  * To use the latest model version, specify the model name without version
+	//    number. Example: `text-bison`
+	//  * To use a stable model version, specify the version number as well.
+	//    Example: `text-bison@002`.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Generator.published_model
+	PublishedModel *string `json:"publishedModel,omitempty"`
+
+	// Optional. Resource names of the tools that the generator can choose from.
+	//  Format: `projects/<Project ID>/locations/<Location ID>/tools/<tool ID>`.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Generator.tools
+	Tools []string `json:"tools,omitempty"`
+
+	// Optional. Configuration for suggestion deduping. This is only applicable to
+	//  AI Coach feature.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Generator.suggestion_deduping_config
+	SuggestionDedupingConfig *SuggestionDedupingConfig `json:"suggestionDedupingConfig,omitempty"`
+
+	// Optional. List of CES toolset specs that the generator can choose from.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Generator.toolset_tools
+	ToolsetTools []ToolsetTool `json:"toolsetTools,omitempty"`
+
+	// Optional. List of CES tool specs that the generator can choose from.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Generator.ces_tool_specs
+	CesToolSpecs []CesToolSpec `json:"cesToolSpecs,omitempty"`
+
+	// Optional. Deprecated: Use `ces_tool_specs` instead.
+	//  List of CES app specs that the generator can choose from.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Generator.ces_app_specs
+	CesAppSpecs []CesAppSpec `json:"cesAppSpecs,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.dialogflow.v2.GeneratorEvaluationConfig
+type GeneratorEvaluationConfig struct {
+	// Required. The config/source of input data.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.GeneratorEvaluationConfig.input_data_config
+	// +required
+	InputDataConfig *GeneratorEvaluationConfig_InputDataConfig `json:"inputDataConfig,omitempty"`
+
+	// Required. The output Cloud Storage bucket path to store eval files, e.g.
+	//  per_summary_accuracy_score report. This path is provided by customer and
+	//  files stored in it are visible to customer, no internal data should be
+	//  stored in this path.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.GeneratorEvaluationConfig.output_gcs_bucket_path
+	// +required
+	OutputGCSBucketPath *string `json:"outputGCSBucketPath,omitempty"`
+
+	// Evaluation configs for summarization generator.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.GeneratorEvaluationConfig.summarization_config
+	SummarizationConfig *GeneratorEvaluationConfig_SummarizationConfig `json:"summarizationConfig,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.v2.GeneratorEvaluationConfig.AgentAssistInputDataConfig
+type GeneratorEvaluationConfig_AgentAssistInputDataConfig struct {
+	// Required. The start of the time range for conversations to be evaluated.
+	//  Only conversations created at or after this timestamp will be sampled.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.GeneratorEvaluationConfig.AgentAssistInputDataConfig.start_time
+	// +required
+	StartTime *string `json:"startTime,omitempty"`
+
+	// Required. The end of the time range for conversations to be evaluated.
+	//  Only conversations ended at or before this timestamp will be sampled.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.GeneratorEvaluationConfig.AgentAssistInputDataConfig.end_time
+	// +required
+	EndTime *string `json:"endTime,omitempty"`
+}
+
+/* unreachable type GeneratorSuggestion_ToolCallInfo
+// +kcc:proto=google.cloud.dialogflow.v2.GeneratorSuggestion.ToolCallInfo
+type GeneratorSuggestion_ToolCallInfo struct {
+	// Required. Request for a tool call.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.GeneratorSuggestion.ToolCallInfo.tool_call
+	ToolCall *ToolCall `json:"toolCall,omitempty"`
+
+	// Required. Response for a tool call.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.GeneratorSuggestion.ToolCallInfo.tool_call_result
+	ToolCallResult *ToolCallResult `json:"toolCallResult,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.dialogflow.v2.GuidanceInstruction
+type GuidanceInstruction struct {
+	// Optional. Display name for the instruction. This name should be unique
+	//  within the companion agent.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.GuidanceInstruction.display_name
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// Optional. The detailed description of this instruction.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.GuidanceInstruction.display_details
+	DisplayDetails *string `json:"displayDetails,omitempty"`
+
+	// Optional. The condition of the instruction. For example, "the customer
+	//  wants to cancel an order".  If the users want the instruction to be
+	//  triggered unconditionally, the condition can be empty.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.GuidanceInstruction.condition
+	Condition *string `json:"condition,omitempty"`
+
+	// Optional. The action items that can be processed.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.GuidanceInstruction.actions
+	Actions []GuidanceInstruction_Action `json:"actions,omitempty"`
+
+	// Optional. Event that triggers the guidance instruction.
+	//  If UNSPECIFIED, the instruction triggering will be the same as the skill's
+	//  skill_triggering_event.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.GuidanceInstruction.trigger_event
+	TriggerEvent *string `json:"triggerEvent,omitempty"`
+
+	// Optional. Whether to disable suggested reply generation for this
+	//  instruction. When set to `true`, guidance generated from this instruction
+	//  will not include a suggested reply. Default is `false` (suggested reply
+	//  enabled).
+	// +kcc:proto:field=google.cloud.dialogflow.v2.GuidanceInstruction.disable_suggested_reply
+	DisableSuggestedReply *bool `json:"disableSuggestedReply,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.v2.GuidanceInstruction.Action
+type GuidanceInstruction_Action struct {
+	// Required. Description of action item. It can be a agent action (e.g.
+	//  "Send a message to the customer", "greet the customer") or system action
+	//  (e.g. "Update the ticket", "Create a task", "cancel the order").
+	// +kcc:proto:field=google.cloud.dialogflow.v2.GuidanceInstruction.Action.description
+	// +required
+	Description *string `json:"description,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.v2.HumanAgentAssistantConfig
+type HumanAgentAssistantConfig struct {
+	// Pub/Sub topic on which to publish new agent assistant events.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.HumanAgentAssistantConfig.notification_config
+	NotificationConfig *NotificationConfig `json:"notificationConfig,omitempty"`
+
+	// Configuration for agent assistance of human agent participant.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.HumanAgentAssistantConfig.human_agent_suggestion_config
+	HumanAgentSuggestionConfig *HumanAgentAssistantConfig_SuggestionConfig `json:"humanAgentSuggestionConfig,omitempty"`
+
+	// Configuration for agent assistance of end user participant.
+	//
+	//  Currently, this feature is not general available, please contact Google
+	//  to get access.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.HumanAgentAssistantConfig.end_user_suggestion_config
+	EndUserSuggestionConfig *HumanAgentAssistantConfig_SuggestionConfig `json:"endUserSuggestionConfig,omitempty"`
+
+	// Configuration for message analysis.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.HumanAgentAssistantConfig.message_analysis_config
+	MessageAnalysisConfig *HumanAgentAssistantConfig_MessageAnalysisConfig `json:"messageAnalysisConfig,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.v2.HumanAgentAssistantConfig.ConversationProcessConfig
+type HumanAgentAssistantConfig_ConversationProcessConfig struct {
+	// Number of recent non-small-talk sentences to use as context for article
+	//  and FAQ suggestion
+	// +kcc:proto:field=google.cloud.dialogflow.v2.HumanAgentAssistantConfig.ConversationProcessConfig.recent_sentences_count
+	RecentSentencesCount *int32 `json:"recentSentencesCount,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.v2.HumanAgentAssistantConfig.MessageAnalysisConfig
+type HumanAgentAssistantConfig_MessageAnalysisConfig struct {
+	// Enable entity extraction in conversation messages on [agent assist
+	//  stage](https://cloud.google.com/dialogflow/priv/docs/contact-center/basics#stages).
+	//  If unspecified, defaults to false.
+	//
+	//  Currently, this feature is not general available, please contact Google
+	//  to get access.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.HumanAgentAssistantConfig.MessageAnalysisConfig.enable_entity_extraction
+	EnableEntityExtraction *bool `json:"enableEntityExtraction,omitempty"`
+
+	// Enable sentiment analysis in conversation messages on [agent assist
+	//  stage](https://cloud.google.com/dialogflow/priv/docs/contact-center/basics#stages).
+	//  If unspecified, defaults to false. Sentiment analysis inspects user input
+	//  and identifies the prevailing subjective opinion, especially to determine
+	//  a user's attitude as positive, negative, or neutral:
+	//  https://cloud.google.com/natural-language/docs/basics#sentiment_analysis
+	//  For
+	//  [Participants.StreamingAnalyzeContent][google.cloud.dialogflow.v2.Participants.StreamingAnalyzeContent]
+	//  method, result will be in
+	//  [StreamingAnalyzeContentResponse.message.SentimentAnalysisResult][google.cloud.dialogflow.v2.StreamingAnalyzeContentResponse.message].
+	//  For
+	//  [Participants.AnalyzeContent][google.cloud.dialogflow.v2.Participants.AnalyzeContent]
+	//  method, result will be in
+	//  [AnalyzeContentResponse.message.SentimentAnalysisResult][google.cloud.dialogflow.v2.AnalyzeContentResponse.message]
+	//  For
+	//  [Conversations.ListMessages][google.cloud.dialogflow.v2.Conversations.ListMessages]
+	//  method, result will be in
+	//  [ListMessagesResponse.messages.SentimentAnalysisResult][google.cloud.dialogflow.v2.ListMessagesResponse.messages]
+	//  If Pub/Sub notification is configured, result will be in
+	//  [ConversationEvent.new_message_payload.SentimentAnalysisResult][google.cloud.dialogflow.v2.ConversationEvent.new_message_payload].
+	// +kcc:proto:field=google.cloud.dialogflow.v2.HumanAgentAssistantConfig.MessageAnalysisConfig.enable_sentiment_analysis
+	EnableSentimentAnalysis *bool `json:"enableSentimentAnalysis,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.v2.HumanAgentAssistantConfig.SuggestionFeatureConfig
+type HumanAgentAssistantConfig_SuggestionFeatureConfig struct {
+	// The suggestion feature.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.HumanAgentAssistantConfig.SuggestionFeatureConfig.suggestion_feature
+	SuggestionFeature *SuggestionFeature `json:"suggestionFeature,omitempty"`
+
+	// Automatically iterates all participants and tries to compile
+	//  suggestions.
+	//
+	//  Supported features: ARTICLE_SUGGESTION, FAQ, DIALOGFLOW_ASSIST,
+	//  KNOWLEDGE_ASSIST.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.HumanAgentAssistantConfig.SuggestionFeatureConfig.enable_event_based_suggestion
+	EnableEventBasedSuggestion *bool `json:"enableEventBasedSuggestion,omitempty"`
+
+	// Optional. Disable the logging of search queries sent by human agents. It
+	//  can prevent those queries from being stored at answer records.
+	//
+	//  Supported features: KNOWLEDGE_SEARCH.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.HumanAgentAssistantConfig.SuggestionFeatureConfig.disable_agent_query_logging
+	DisableAgentQueryLogging *bool `json:"disableAgentQueryLogging,omitempty"`
+
+	// Optional. Enable query suggestion even if we can't find its answer.
+	//  By default, queries are suggested only if we find its answer.
+	//  Supported features: KNOWLEDGE_ASSIST
+	// +kcc:proto:field=google.cloud.dialogflow.v2.HumanAgentAssistantConfig.SuggestionFeatureConfig.enable_query_suggestion_when_no_answer
+	EnableQuerySuggestionWhenNoAnswer *bool `json:"enableQuerySuggestionWhenNoAnswer,omitempty"`
+
+	// Optional. Enable including conversation context during query answer
+	//  generation. Supported features: KNOWLEDGE_SEARCH.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.HumanAgentAssistantConfig.SuggestionFeatureConfig.enable_conversation_augmented_query
+	EnableConversationAugmentedQuery *bool `json:"enableConversationAugmentedQuery,omitempty"`
+
+	// Optional. Enable query suggestion only.
+	//  Supported features: KNOWLEDGE_ASSIST
+	// +kcc:proto:field=google.cloud.dialogflow.v2.HumanAgentAssistantConfig.SuggestionFeatureConfig.enable_query_suggestion_only
+	EnableQuerySuggestionOnly *bool `json:"enableQuerySuggestionOnly,omitempty"`
+
+	// Settings of suggestion trigger.
+	//
+	//  Currently, only ARTICLE_SUGGESTION and FAQ will use this field.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.HumanAgentAssistantConfig.SuggestionFeatureConfig.suggestion_trigger_settings
+	SuggestionTriggerSettings *HumanAgentAssistantConfig_SuggestionTriggerSettings `json:"suggestionTriggerSettings,omitempty"`
+
+	// Configs of query.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.HumanAgentAssistantConfig.SuggestionFeatureConfig.query_config
+	QueryConfig *HumanAgentAssistantConfig_SuggestionQueryConfig `json:"queryConfig,omitempty"`
+
+	// Configs of custom conversation model.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.HumanAgentAssistantConfig.SuggestionFeatureConfig.conversation_model_config
+	ConversationModelConfig *HumanAgentAssistantConfig_ConversationModelConfig `json:"conversationModelConfig,omitempty"`
+
+	// Configs for processing conversation.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.HumanAgentAssistantConfig.SuggestionFeatureConfig.conversation_process_config
+	ConversationProcessConfig *HumanAgentAssistantConfig_ConversationProcessConfig `json:"conversationProcessConfig,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.v2.HumanAgentAssistantConfig.SuggestionQueryConfig
+type HumanAgentAssistantConfig_SuggestionQueryConfig struct {
+	// Query from knowledgebase. It is used by:
+	//  ARTICLE_SUGGESTION, FAQ.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.HumanAgentAssistantConfig.SuggestionQueryConfig.knowledge_base_query_source
+	KnowledgeBaseQuerySource *HumanAgentAssistantConfig_SuggestionQueryConfig_KnowledgeBaseQuerySource `json:"knowledgeBaseQuerySource,omitempty"`
+
+	// Query from knowledge base document. It is used by:
+	//  SMART_REPLY, SMART_COMPOSE.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.HumanAgentAssistantConfig.SuggestionQueryConfig.document_query_source
+	DocumentQuerySource *HumanAgentAssistantConfig_SuggestionQueryConfig_DocumentQuerySource `json:"documentQuerySource,omitempty"`
+
+	// Query from Dialogflow agent. It is used by DIALOGFLOW_ASSIST.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.HumanAgentAssistantConfig.SuggestionQueryConfig.dialogflow_query_source
+	DialogflowQuerySource *HumanAgentAssistantConfig_SuggestionQueryConfig_DialogflowQuerySource `json:"dialogflowQuerySource,omitempty"`
+
+	// Maximum number of results to return. Currently, if unset, defaults to 10.
+	//  And the max number is 20.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.HumanAgentAssistantConfig.SuggestionQueryConfig.max_results
+	MaxResults *int32 `json:"maxResults,omitempty"`
+
+	// Confidence threshold of query result.
+	//
+	//  Agent Assist gives each suggestion a score in the range [0.0, 1.0], based
+	//  on the relevance between the suggestion and the current conversation
+	//  context. A score of 0.0 has no relevance, while a score of 1.0 has high
+	//  relevance. Only suggestions with a score greater than or equal to the
+	//  value of this field are included in the results.
+	//
+	//  For a baseline model (the default), the recommended value is in the range
+	//  [0.05, 0.1].
+	//
+	//  For a custom model, there is no recommended value. Tune this value by
+	//  starting from a very low value and slowly increasing until you have
+	//  desired results.
+	//
+	//  If this field is not set, it defaults to 0.0, which means that all
+	//  suggestions are returned.
+	//
+	//  Supported features: ARTICLE_SUGGESTION, FAQ, SMART_REPLY, SMART_COMPOSE,
+	//  KNOWLEDGE_SEARCH, KNOWLEDGE_ASSIST, ENTITY_EXTRACTION.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.HumanAgentAssistantConfig.SuggestionQueryConfig.confidence_threshold
+	ConfidenceThreshold *float32 `json:"confidenceThreshold,omitempty"`
+
+	// Determines how recent conversation context is filtered when generating
+	//  suggestions. If unspecified, no messages will be dropped.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.HumanAgentAssistantConfig.SuggestionQueryConfig.context_filter_settings
+	ContextFilterSettings *HumanAgentAssistantConfig_SuggestionQueryConfig_ContextFilterSettings `json:"contextFilterSettings,omitempty"`
+
+	// Optional. The customized sections chosen to return when requesting a
+	//  summary of a conversation.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.HumanAgentAssistantConfig.SuggestionQueryConfig.sections
+	Sections *HumanAgentAssistantConfig_SuggestionQueryConfig_Sections `json:"sections,omitempty"`
+
+	// Optional. The number of recent messages to include in the context.
+	//  Supported features: KNOWLEDGE_ASSIST.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.HumanAgentAssistantConfig.SuggestionQueryConfig.context_size
+	ContextSize *int32 `json:"contextSize,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.v2.HumanAgentAssistantConfig.SuggestionQueryConfig.ContextFilterSettings
+type HumanAgentAssistantConfig_SuggestionQueryConfig_ContextFilterSettings struct {
+	// If set to true, the last message from virtual agent (hand off message)
+	//  and the message before it (trigger message of hand off) are dropped.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.HumanAgentAssistantConfig.SuggestionQueryConfig.ContextFilterSettings.drop_handoff_messages
+	DropHandoffMessages *bool `json:"dropHandoffMessages,omitempty"`
+
+	// If set to true, all messages from virtual agent are dropped.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.HumanAgentAssistantConfig.SuggestionQueryConfig.ContextFilterSettings.drop_virtual_agent_messages
+	DropVirtualAgentMessages *bool `json:"dropVirtualAgentMessages,omitempty"`
+
+	// If set to true, all messages from ivr stage are dropped.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.HumanAgentAssistantConfig.SuggestionQueryConfig.ContextFilterSettings.drop_ivr_messages
+	DropIvrMessages *bool `json:"dropIvrMessages,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.v2.HumanAgentAssistantConfig.SuggestionQueryConfig.DialogflowQuerySource
+type HumanAgentAssistantConfig_SuggestionQueryConfig_DialogflowQuerySource struct {
+	// Required. The name of a Dialogflow virtual agent used for end user side
+	//  intent detection and suggestion. Format: `projects/<Project
+	//  ID>/locations/<Location ID>/agent`. When multiple agents are allowed in
+	//  the same Dialogflow project.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.HumanAgentAssistantConfig.SuggestionQueryConfig.DialogflowQuerySource.agent
+	// +required
+	Agent *string `json:"agent,omitempty"`
+
+	// Optional. The Dialogflow assist configuration for human agent.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.HumanAgentAssistantConfig.SuggestionQueryConfig.DialogflowQuerySource.human_agent_side_config
+	HumanAgentSideConfig *HumanAgentAssistantConfig_SuggestionQueryConfig_DialogflowQuerySource_HumanAgentSideConfig `json:"humanAgentSideConfig,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.v2.HumanAgentAssistantConfig.SuggestionQueryConfig.DialogflowQuerySource.HumanAgentSideConfig
+type HumanAgentAssistantConfig_SuggestionQueryConfig_DialogflowQuerySource_HumanAgentSideConfig struct {
+	// Optional. The name of a dialogflow virtual agent used for intent
+	//  detection and suggestion triggered by human agent.
+	//  Format: `projects/<Project ID>/locations/<Location ID>/agent`.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.HumanAgentAssistantConfig.SuggestionQueryConfig.DialogflowQuerySource.HumanAgentSideConfig.agent
+	Agent *string `json:"agent,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.v2.HumanAgentAssistantConfig.SuggestionQueryConfig.DocumentQuerySource
+type HumanAgentAssistantConfig_SuggestionQueryConfig_DocumentQuerySource struct {
+	// Required. Knowledge documents to query from. Format:
+	//  `projects/<Project ID>/locations/<Location
+	//  ID>/knowledgeBases/<KnowledgeBase ID>/documents/<Document ID>`.
+	//  Currently, at most 5 documents are supported.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.HumanAgentAssistantConfig.SuggestionQueryConfig.DocumentQuerySource.documents
+	// +required
+	Documents []string `json:"documents,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.v2.HumanAgentAssistantConfig.SuggestionQueryConfig.Sections
+type HumanAgentAssistantConfig_SuggestionQueryConfig_Sections struct {
+	// The selected sections chosen to return when requesting a summary of a
+	//  conversation. A duplicate selected section will be treated as a single
+	//  selected section. If section types are not provided, the default will
+	//  be {SITUATION, ACTION, RESULT}.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.HumanAgentAssistantConfig.SuggestionQueryConfig.Sections.section_types
+	SectionTypes []string `json:"sectionTypes,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.v2.HumanAgentAssistantConfig.SuggestionTriggerSettings
+type HumanAgentAssistantConfig_SuggestionTriggerSettings struct {
+	// Do not trigger if last utterance is small talk.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.HumanAgentAssistantConfig.SuggestionTriggerSettings.no_smalltalk
+	NoSmalltalk *bool `json:"noSmalltalk,omitempty"`
+
+	// Only trigger suggestion if participant role of last utterance is
+	//  END_USER.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.HumanAgentAssistantConfig.SuggestionTriggerSettings.only_end_user
+	OnlyEndUser *bool `json:"onlyEndUser,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.v2.HumanAgentHandoffConfig
+type HumanAgentHandoffConfig struct {
+	// Uses [LivePerson](https://www.liveperson.com).
+	// +kcc:proto:field=google.cloud.dialogflow.v2.HumanAgentHandoffConfig.live_person_config
+	LivePersonConfig *HumanAgentHandoffConfig_LivePersonConfig `json:"livePersonConfig,omitempty"`
+
+	// Uses Salesforce Live Agent.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.HumanAgentHandoffConfig.salesforce_live_agent_config
+	SalesforceLiveAgentConfig *HumanAgentHandoffConfig_SalesforceLiveAgentConfig `json:"salesforceLiveAgentConfig,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.v2.HumanAgentHandoffConfig.LivePersonConfig
+type HumanAgentHandoffConfig_LivePersonConfig struct {
+	// Required. Account number of the LivePerson account to connect. This is
+	//  the account number you input at the login page.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.HumanAgentHandoffConfig.LivePersonConfig.account_number
+	// +required
+	AccountNumber *string `json:"accountNumber,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.v2.HumanAgentHandoffConfig.SalesforceLiveAgentConfig
+type HumanAgentHandoffConfig_SalesforceLiveAgentConfig struct {
+	// Required. The organization ID of the Salesforce account.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.HumanAgentHandoffConfig.SalesforceLiveAgentConfig.organization_id
+	// +required
+	OrganizationID *string `json:"organizationID,omitempty"`
+
+	// Required. Live Agent deployment ID.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.HumanAgentHandoffConfig.SalesforceLiveAgentConfig.deployment_id
+	// +required
+	DeploymentID *string `json:"deploymentID,omitempty"`
+
+	// Required. Live Agent chat button ID.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.HumanAgentHandoffConfig.SalesforceLiveAgentConfig.button_id
+	// +required
+	ButtonID *string `json:"buttonID,omitempty"`
+
+	// Required. Domain of the Live Agent endpoint for this agent. You can find
+	//  the endpoint URL in the `Live Agent settings` page. For example if URL
+	//  has the form https://d.la4-c2-phx.salesforceliveagent.com/...,
+	//  you should fill in d.la4-c2-phx.salesforceliveagent.com.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.HumanAgentHandoffConfig.SalesforceLiveAgentConfig.endpoint_domain
+	// +required
+	EndpointDomain *string `json:"endpointDomain,omitempty"`
 }
 
 // +kcc:proto=google.cloud.dialogflow.v2.InferenceParameter
@@ -139,6 +1888,26 @@ type InputConfig struct {
 	GCSSource *GCSSources `json:"gcsSource,omitempty"`
 }
 
+// +kcc:proto=google.cloud.dialogflow.v2.InputDataset
+type InputDataset struct {
+	// Required. ConversationDataset resource name. Format:
+	//  `projects/<Project ID>/locations/<Location
+	//  ID>/conversationDatasets/<Conversation Dataset ID>`
+	// +kcc:proto:field=google.cloud.dialogflow.v2.InputDataset.dataset
+	// +required
+	Dataset *string `json:"dataset,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.v2.LoggingConfig
+type LoggingConfig struct {
+	// Whether to log conversation events like
+	//  [CONVERSATION_STARTED][google.cloud.dialogflow.v2.ConversationEvent.Type.CONVERSATION_STARTED]
+	//  to Stackdriver in the conversation project as JSON format
+	//  [ConversationEvent][google.cloud.dialogflow.v2.ConversationEvent] protos.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.LoggingConfig.enable_stackdriver_logging
+	EnableStackdriverLogging *bool `json:"enableStackdriverLogging,omitempty"`
+}
+
 // +kcc:proto=google.cloud.dialogflow.v2.MessageEntry
 type MessageEntry struct {
 	// Optional. Participant role of the message.
@@ -158,6 +1927,35 @@ type MessageEntry struct {
 	// Optional. Create time of the message entry.
 	// +kcc:proto:field=google.cloud.dialogflow.v2.MessageEntry.create_time
 	CreateTime *string `json:"createTime,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.v2.SmartReplyModelMetadata
+type SmartReplyModelMetadata struct {
+	// Optional. Type of the smart reply model. If not provided, model_type is
+	//  used.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SmartReplyModelMetadata.training_model_type
+	TrainingModelType *string `json:"trainingModelType,omitempty"`
+}
+
+/* unreachable type SuggestionDedupingConfig
+// +kcc:proto=google.cloud.dialogflow.v2.SuggestionDedupingConfig
+type SuggestionDedupingConfig struct {
+	// Optional. Whether to enable suggestion deduping.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SuggestionDedupingConfig.enable_deduping
+	EnableDeduping *bool `json:"enableDeduping,omitempty"`
+
+	// Optional. The threshold for similarity between two suggestions.
+	//  Acceptable value is [0.0, 1.0], default to 0.8
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SuggestionDedupingConfig.similarity_threshold
+	SimilarityThreshold *float32 `json:"similarityThreshold,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.dialogflow.v2.SuggestionFeature
+type SuggestionFeature struct {
+	// Type of Human Agent Assistant API feature to request.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SuggestionFeature.type
+	Type *string `json:"type,omitempty"`
 }
 
 // +kcc:proto=google.cloud.dialogflow.v2.SummarizationContext
@@ -182,6 +1980,84 @@ type SummarizationContext struct {
 	// +kcc:proto:field=google.cloud.dialogflow.v2.SummarizationContext.output_language_code
 	OutputLanguageCode *string `json:"outputLanguageCode,omitempty"`
 }
+
+/* unreachable type SummarizationEvaluationMetrics
+// +kcc:proto=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics
+type SummarizationEvaluationMetrics struct {
+}
+*/
+
+/* unreachable type SummarizationEvaluationMetrics_AccuracyDecomposition
+// +kcc:proto=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.AccuracyDecomposition
+type SummarizationEvaluationMetrics_AccuracyDecomposition struct {
+}
+*/
+
+/* unreachable type SummarizationEvaluationMetrics_AdherenceDecomposition
+// +kcc:proto=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.AdherenceDecomposition
+type SummarizationEvaluationMetrics_AdherenceDecomposition struct {
+}
+*/
+
+/* unreachable type SummarizationEvaluationMetrics_AdherenceRubric
+// +kcc:proto=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.AdherenceRubric
+type SummarizationEvaluationMetrics_AdherenceRubric struct {
+}
+*/
+
+/* unreachable type SummarizationEvaluationMetrics_CompletenessRubric
+// +kcc:proto=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.CompletenessRubric
+type SummarizationEvaluationMetrics_CompletenessRubric struct {
+}
+*/
+
+/* unreachable type SummarizationEvaluationMetrics_ConversationDetail
+// +kcc:proto=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.ConversationDetail
+type SummarizationEvaluationMetrics_ConversationDetail struct {
+}
+*/
+
+/* unreachable type SummarizationEvaluationMetrics_ConversationDetail_MetricDetail
+// +kcc:proto=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.ConversationDetail.MetricDetail
+type SummarizationEvaluationMetrics_ConversationDetail_MetricDetail struct {
+}
+*/
+
+/* unreachable type SummarizationEvaluationMetrics_ConversationDetail_MetricDetail_SectionDetail
+// +kcc:proto=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.ConversationDetail.MetricDetail.SectionDetail
+type SummarizationEvaluationMetrics_ConversationDetail_MetricDetail_SectionDetail struct {
+}
+*/
+
+/* unreachable type SummarizationEvaluationMetrics_Decomposition
+// +kcc:proto=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.Decomposition
+type SummarizationEvaluationMetrics_Decomposition struct {
+}
+*/
+
+/* unreachable type SummarizationEvaluationMetrics_EvaluationResult
+// +kcc:proto=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.EvaluationResult
+type SummarizationEvaluationMetrics_EvaluationResult struct {
+}
+*/
+
+/* unreachable type SummarizationEvaluationMetrics_OverallScoresByMetric
+// +kcc:proto=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.OverallScoresByMetric
+type SummarizationEvaluationMetrics_OverallScoresByMetric struct {
+}
+*/
+
+/* unreachable type SummarizationEvaluationMetrics_SectionToken
+// +kcc:proto=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.SectionToken
+type SummarizationEvaluationMetrics_SectionToken struct {
+}
+*/
+
+/* unreachable type SummarizationEvaluationMetrics_SummarizationEvaluationResult
+// +kcc:proto=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.SummarizationEvaluationResult
+type SummarizationEvaluationMetrics_SummarizationEvaluationResult struct {
+}
+*/
 
 // +kcc:proto=google.cloud.dialogflow.v2.SummarizationSection
 type SummarizationSection struct {
@@ -223,3 +2099,855 @@ type SummarySuggestion_SummarySection struct {
 	// +kcc:proto:field=google.cloud.dialogflow.v2.SummarySuggestion.SummarySection.summary
 	Summary *string `json:"summary,omitempty"`
 }
+
+// +kcc:proto=google.cloud.dialogflow.v2.SynthesizeSpeechConfig
+type SynthesizeSpeechConfig struct {
+	// Optional. Speaking rate/speed, in the range [0.25, 4.0]. 1.0 is the normal
+	//  native speed supported by the specific voice. 2.0 is twice as fast, and 0.5
+	//  is half as fast. If unset(0.0), defaults to the native 1.0 speed. Any other
+	//  values < 0.25 or > 4.0 will return an error.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SynthesizeSpeechConfig.speaking_rate
+	SpeakingRate *float64 `json:"speakingRate,omitempty"`
+
+	// Optional. Speaking pitch, in the range [-20.0, 20.0]. 20 means increase 20
+	//  semitones from the original pitch. -20 means decrease 20 semitones from the
+	//  original pitch.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SynthesizeSpeechConfig.pitch
+	Pitch *float64 `json:"pitch,omitempty"`
+
+	// Optional. Volume gain (in dB) of the normal native volume supported by the
+	//  specific voice, in the range [-96.0, 16.0]. If unset, or set to a value of
+	//  0.0 (dB), will play at normal native signal amplitude. A value of -6.0 (dB)
+	//  will play at approximately half the amplitude of the normal native signal
+	//  amplitude. A value of +6.0 (dB) will play at approximately twice the
+	//  amplitude of the normal native signal amplitude. We strongly recommend not
+	//  to exceed +10 (dB) as there's usually no effective increase in loudness for
+	//  any value greater than that.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SynthesizeSpeechConfig.volume_gain_db
+	VolumeGainDb *float64 `json:"volumeGainDb,omitempty"`
+
+	// Optional. An identifier which selects 'audio effects' profiles that are
+	//  applied on (post synthesized) text to speech. Effects are applied on top of
+	//  each other in the order they are given.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SynthesizeSpeechConfig.effects_profile_id
+	EffectsProfileID []string `json:"effectsProfileID,omitempty"`
+
+	// Optional. The desired voice of the synthesized audio.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SynthesizeSpeechConfig.voice
+	Voice *VoiceSelectionParams `json:"voice,omitempty"`
+}
+
+/* unreachable type ToolCallResult
+// +kcc:proto=google.cloud.dialogflow.v2.ToolCallResult
+type ToolCallResult struct {
+	// Optional. The [tool][google.cloud.dialogflow.v2.Tool] associated with
+	//  this call. Format:
+	//  `projects/<ProjectID>/locations/<LocationID>/tools/<ToolID>`.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.ToolCallResult.tool
+	Tool *string `json:"tool,omitempty"`
+
+	// Optional. CES toolset name for this call.
+	//  Format:
+	//  `projects/<ProjectID>/locations/<LocationID>/apps/<AppID>/toolsets/ToolsetID>`.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.ToolCallResult.ces_toolset
+	CesToolset *string `json:"cesToolset,omitempty"`
+
+	// Optional. CES tool name for this call.
+	//  Format:
+	//  `projects/<ProjectID>/locations/<LocationID>/apps/<AppID>/tools/<ToolID>`.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.ToolCallResult.ces_tool
+	CesTool *string `json:"cesTool,omitempty"`
+
+	// Optional. CES app name for this call.
+	//  Format:
+	//  `projects/<ProjectID>/locations/<LocationID>/apps/<AppID>`.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.ToolCallResult.ces_app
+	CesApp *string `json:"cesApp,omitempty"`
+
+	// Optional. The name of the tool's action associated with this call.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.ToolCallResult.action
+	Action *string `json:"action,omitempty"`
+
+	// Optional. The tool call's error.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.ToolCallResult.error
+	Error *ToolCallResult_Error `json:"error,omitempty"`
+
+	// Optional. Only populated if the response content is not utf-8 encoded.
+	//  (by definition byte fields are base64 encoded).
+	// +kcc:proto:field=google.cloud.dialogflow.v2.ToolCallResult.raw_content
+	RawContent []byte `json:"rawContent,omitempty"`
+
+	// Optional. Only populated if the response content is utf-8 encoded.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.ToolCallResult.content
+	Content *string `json:"content,omitempty"`
+
+	// Optional. The answer record associated with this tool call result.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.ToolCallResult.answer_record
+	AnswerRecord *string `json:"answerRecord,omitempty"`
+}
+*/
+
+/* unreachable type ToolCallResult_Error
+// +kcc:proto=google.cloud.dialogflow.v2.ToolCallResult.Error
+type ToolCallResult_Error struct {
+	// Optional. The error message of the function.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.ToolCallResult.Error.message
+	Message *string `json:"message,omitempty"`
+
+	// Optional. Specifies whether the tool call is retryable.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.ToolCallResult.Error.retryable
+	Retryable *bool `json:"retryable,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.dialogflow.v2.VoiceSelectionParams
+type VoiceSelectionParams struct {
+	// Optional. The name of the voice. If not set, the service will choose a
+	//  voice based on the other parameters such as language_code and
+	//  [ssml_gender][google.cloud.dialogflow.v2.VoiceSelectionParams.ssml_gender].
+	// +kcc:proto:field=google.cloud.dialogflow.v2.VoiceSelectionParams.name
+	Name *string `json:"name,omitempty"`
+
+	// Optional. The preferred gender of the voice. If not set, the service will
+	//  choose a voice based on the other parameters such as language_code and
+	//  [name][google.cloud.dialogflow.v2.VoiceSelectionParams.name]. Note that
+	//  this is only a preference, not requirement. If a voice of the appropriate
+	//  gender is not available, the synthesizer should substitute a voice with a
+	//  different gender rather than failing the request.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.VoiceSelectionParams.ssml_gender
+	SsmlGender *string `json:"ssmlGender,omitempty"`
+}
+
+// +kcc:proto=google.protobuf.Value
+type Value struct {
+	// Represents a null value.
+	// +kcc:proto:field=google.protobuf.Value.null_value
+	NullValue *string `json:"nullValue,omitempty"`
+
+	// Represents a double value.
+	// +kcc:proto:field=google.protobuf.Value.number_value
+	NumberValue *float64 `json:"numberValue,omitempty"`
+
+	// Represents a string value.
+	// +kcc:proto:field=google.protobuf.Value.string_value
+	StringValue *string `json:"stringValue,omitempty"`
+
+	// Represents a boolean value.
+	// +kcc:proto:field=google.protobuf.Value.bool_value
+	BoolValue *bool `json:"boolValue,omitempty"`
+
+	// Represents a structured value.
+	// +kcc:proto:field=google.protobuf.Value.struct_value
+	StructValue apiextensionsv1.JSON `json:"structValue,omitempty"`
+
+	// Represents a repeated `Value`.
+	// +kcc:proto:field=google.protobuf.Value.list_value
+	ListValue *ListValue `json:"listValue,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.dialogflow.cx.v3.EventHandler
+type EventHandlerObservedState struct {
+	// Output only. The unique identifier of this event handler.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.EventHandler.name
+	Name *string `json:"name,omitempty"`
+
+	// The fulfillment to call when the event occurs.
+	//  Handling webhook errors with a fulfillment enabled with webhook could
+	//  cause infinite loop. It is invalid to specify such fulfillment for a
+	//  handler handling webhooks.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.EventHandler.trigger_fulfillment
+	TriggerFulfillment *FulfillmentObservedState `json:"triggerFulfillment,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.dialogflow.cx.v3.Form
+type FormObservedState struct {
+	// Parameters to collect from the user.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Form.parameters
+	Parameters []Form_ParameterObservedState `json:"parameters,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.dialogflow.cx.v3.Form.Parameter
+type Form_ParameterObservedState struct {
+	// Required. Defines fill behavior for the parameter.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Form.Parameter.fill_behavior
+	FillBehavior *Form_Parameter_FillBehaviorObservedState `json:"fillBehavior,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.dialogflow.cx.v3.Form.Parameter.FillBehavior
+type Form_Parameter_FillBehaviorObservedState struct {
+	// Required. The fulfillment to provide the initial prompt that the agent
+	//  can present to the user in order to fill the parameter.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Form.Parameter.FillBehavior.initial_prompt_fulfillment
+	InitialPromptFulfillment *FulfillmentObservedState `json:"initialPromptFulfillment,omitempty"`
+
+	// The handlers for parameter-level events, used to provide reprompt for
+	//  the parameter or transition to a different page/flow. The supported
+	//  events are:
+	//  *   `sys.no-match-<N>`, where N can be from 1 to 6
+	//  *   `sys.no-match-default`
+	//  *   `sys.no-input-<N>`, where N can be from 1 to 6
+	//  *   `sys.no-input-default`
+	//  *   `sys.invalid-parameter`
+	//
+	//  `initial_prompt_fulfillment` provides the first prompt for the
+	//  parameter.
+	//
+	//  If the user's response does not fill the parameter, a
+	//  no-match/no-input event will be triggered, and the fulfillment
+	//  associated with the `sys.no-match-1`/`sys.no-input-1` handler (if
+	//  defined) will be called to provide a prompt. The
+	//  `sys.no-match-2`/`sys.no-input-2` handler (if defined) will respond to
+	//  the next no-match/no-input event, and so on.
+	//
+	//  A `sys.no-match-default` or `sys.no-input-default` handler will be used
+	//  to handle all following no-match/no-input events after all numbered
+	//  no-match/no-input handlers for the parameter are consumed.
+	//
+	//  A `sys.invalid-parameter` handler can be defined to handle the case
+	//  where the parameter values have been `invalidated` by webhook. For
+	//  example, if the user's response fill the parameter, however the
+	//  parameter was invalidated by webhook, the fulfillment associated with
+	//  the `sys.invalid-parameter` handler (if defined) will be called to
+	//  provide a prompt.
+	//
+	//  If the event handler for the corresponding event can't be found on the
+	//  parameter, `initial_prompt_fulfillment` will be re-prompted.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Form.Parameter.FillBehavior.reprompt_event_handlers
+	RepromptEventHandlers []EventHandlerObservedState `json:"repromptEventHandlers,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.dialogflow.cx.v3.Fulfillment
+type FulfillmentObservedState struct {
+	// The list of rich message responses to present to the user.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Fulfillment.messages
+	Messages []ResponseMessageObservedState `json:"messages,omitempty"`
+
+	// Conditional cases for this fulfillment.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Fulfillment.conditional_cases
+	ConditionalCases []Fulfillment_ConditionalCasesObservedState `json:"conditionalCases,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.dialogflow.cx.v3.Fulfillment.ConditionalCases
+type Fulfillment_ConditionalCasesObservedState struct {
+	// A list of cascading if-else conditions.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Fulfillment.ConditionalCases.cases
+	Cases []Fulfillment_ConditionalCases_CaseObservedState `json:"cases,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.dialogflow.cx.v3.Fulfillment.ConditionalCases.Case
+type Fulfillment_ConditionalCases_CaseObservedState struct {
+	// A list of case content.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Fulfillment.ConditionalCases.Case.case_content
+	CaseContent []Fulfillment_ConditionalCases_Case_CaseContentObservedState `json:"caseContent,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.dialogflow.cx.v3.Handler
+type HandlerObservedState struct {
+	// A handler triggered by event.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Handler.event_handler
+	EventHandler *Handler_EventHandlerObservedState `json:"eventHandler,omitempty"`
+
+	// A handler triggered during specific lifecycle of the playbook execution.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Handler.lifecycle_handler
+	LifecycleHandler *Handler_LifecycleHandlerObservedState `json:"lifecycleHandler,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.dialogflow.cx.v3.Handler.EventHandler
+type Handler_EventHandlerObservedState struct {
+	// Required. The fulfillment to call when the event occurs.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Handler.EventHandler.fulfillment
+	Fulfillment *FulfillmentObservedState `json:"fulfillment,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.dialogflow.cx.v3.Handler.LifecycleHandler
+type Handler_LifecycleHandlerObservedState struct {
+	// Required. The fulfillment to call when this handler is triggered.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Handler.LifecycleHandler.fulfillment
+	Fulfillment *FulfillmentObservedState `json:"fulfillment,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.dialogflow.cx.v3.KnowledgeConnectorSettings
+type KnowledgeConnectorSettingsObservedState struct {
+	// The fulfillment to be triggered.
+	//
+	//  When the answers from the Knowledge Connector are selected by Dialogflow,
+	//  you can utitlize the request scoped parameter `$request.knowledge.answers`
+	//  (contains up to the 5 highest confidence answers) and
+	//  `$request.knowledge.questions` (contains the corresponding questions) to
+	//  construct the fulfillment.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.KnowledgeConnectorSettings.trigger_fulfillment
+	TriggerFulfillment *FulfillmentObservedState `json:"triggerFulfillment,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.dialogflow.cx.v3.ResponseMessage
+type ResponseMessageObservedState struct {
+	// Returns a text response.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ResponseMessage.text
+	Text *ResponseMessage_TextObservedState `json:"text,omitempty"`
+
+	// A text or ssml response that is preferentially used for TTS output audio
+	//  synthesis, as described in the comment on the ResponseMessage message.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ResponseMessage.output_audio_text
+	OutputAudioText *ResponseMessage_OutputAudioTextObservedState `json:"outputAudioText,omitempty"`
+
+	// Output only. A signal that indicates the interaction with the Dialogflow
+	//  agent has ended. This message is generated by Dialogflow only when the
+	//  conversation reaches `END_SESSION` page. It is not supposed to be defined
+	//  by the user.
+	//
+	//  It's guaranteed that there is at most one such message in each response.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ResponseMessage.end_interaction
+	EndInteraction *ResponseMessage_EndInteraction `json:"endInteraction,omitempty"`
+
+	// Signal that the client should play an audio clip hosted at a
+	//  client-specific URI. Dialogflow uses this to construct
+	//  [mixed_audio][google.cloud.dialogflow.cx.v3.ResponseMessage.mixed_audio].
+	//  However, Dialogflow itself does not try to read or process the URI in any
+	//  way.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ResponseMessage.play_audio
+	PlayAudio *ResponseMessage_PlayAudioObservedState `json:"playAudio,omitempty"`
+
+	// Output only. An audio response message composed of both the synthesized
+	//  Dialogflow agent responses and responses defined via
+	//  [play_audio][google.cloud.dialogflow.cx.v3.ResponseMessage.play_audio].
+	//  This message is generated by Dialogflow only and not supposed to be
+	//  defined by the user.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ResponseMessage.mixed_audio
+	MixedAudio *ResponseMessage_MixedAudioObservedState `json:"mixedAudio,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.dialogflow.cx.v3.ResponseMessage.MixedAudio
+type ResponseMessage_MixedAudioObservedState struct {
+	// Segments this audio response is composed of.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ResponseMessage.MixedAudio.segments
+	Segments []ResponseMessage_MixedAudio_SegmentObservedState `json:"segments,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.dialogflow.cx.v3.ResponseMessage.MixedAudio.Segment
+type ResponseMessage_MixedAudio_SegmentObservedState struct {
+	// Raw audio synthesized from the Dialogflow agent's response using
+	//  the output config specified in the request.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ResponseMessage.MixedAudio.Segment.audio
+	Audio []byte `json:"audio,omitempty"`
+
+	// Client-specific URI that points to an audio clip accessible to the
+	//  client. Dialogflow does not impose any validation on it.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ResponseMessage.MixedAudio.Segment.uri
+	URI *string `json:"uri,omitempty"`
+
+	// Output only. Whether the playback of this segment can be interrupted by
+	//  the end user's speech and the client should then start the next
+	//  Dialogflow request.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ResponseMessage.MixedAudio.Segment.allow_playback_interruption
+	AllowPlaybackInterruption *bool `json:"allowPlaybackInterruption,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.dialogflow.cx.v3.ResponseMessage.OutputAudioText
+type ResponseMessage_OutputAudioTextObservedState struct {
+	// Output only. Whether the playback of this message can be interrupted by
+	//  the end user's speech and the client can then starts the next Dialogflow
+	//  request.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ResponseMessage.OutputAudioText.allow_playback_interruption
+	AllowPlaybackInterruption *bool `json:"allowPlaybackInterruption,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.dialogflow.cx.v3.ResponseMessage.PlayAudio
+type ResponseMessage_PlayAudioObservedState struct {
+	// Output only. Whether the playback of this message can be interrupted by
+	//  the end user's speech and the client can then starts the next Dialogflow
+	//  request.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ResponseMessage.PlayAudio.allow_playback_interruption
+	AllowPlaybackInterruption *bool `json:"allowPlaybackInterruption,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.dialogflow.cx.v3.ResponseMessage.Text
+type ResponseMessage_TextObservedState struct {
+	// Output only. Whether the playback of this message can be interrupted by
+	//  the end user's speech and the client can then starts the next Dialogflow
+	//  request.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ResponseMessage.Text.allow_playback_interruption
+	AllowPlaybackInterruption *bool `json:"allowPlaybackInterruption,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.dialogflow.cx.v3.TransitionRoute
+type TransitionRouteObservedState struct {
+	// Output only. The unique identifier of this transition route.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.TransitionRoute.name
+	Name *string `json:"name,omitempty"`
+
+	// The fulfillment to call when the condition is satisfied. At least one of
+	//  `trigger_fulfillment` and `target` must be specified. When both are
+	//  defined, `trigger_fulfillment` is executed first.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.TransitionRoute.trigger_fulfillment
+	TriggerFulfillment *FulfillmentObservedState `json:"triggerFulfillment,omitempty"`
+}
+
+/* unreachable type AgentCoachingContextObservedState
+// +kcc:observedstate:proto=google.cloud.dialogflow.v2.AgentCoachingContext
+type AgentCoachingContextObservedState struct {
+	// Optional. Customized instructions for agent coaching.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.AgentCoachingContext.instructions
+	Instructions []AgentCoachingInstructionObservedState `json:"instructions,omitempty"`
+}
+*/
+
+/* unreachable type AgentCoachingInstructionObservedState
+// +kcc:observedstate:proto=google.cloud.dialogflow.v2.AgentCoachingInstruction
+type AgentCoachingInstructionObservedState struct {
+	// Output only. Duplication check for the AgentCoachingInstruction.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.AgentCoachingInstruction.duplicate_check_result
+	DuplicateCheckResult *AgentCoachingInstruction_DuplicateCheckResultObservedState `json:"duplicateCheckResult,omitempty"`
+}
+*/
+
+/* unreachable type AgentCoachingInstruction_DuplicateCheckResultObservedState
+// +kcc:observedstate:proto=google.cloud.dialogflow.v2.AgentCoachingInstruction.DuplicateCheckResult
+type AgentCoachingInstruction_DuplicateCheckResultObservedState struct {
+	// Output only. The duplicate suggestions.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.AgentCoachingInstruction.DuplicateCheckResult.duplicate_suggestions
+	DuplicateSuggestions []AgentCoachingInstruction_DuplicateCheckResult_DuplicateSuggestionObservedState `json:"duplicateSuggestions,omitempty"`
+}
+*/
+
+/* unreachable type AgentCoachingInstruction_DuplicateCheckResult_DuplicateSuggestionObservedState
+// +kcc:observedstate:proto=google.cloud.dialogflow.v2.AgentCoachingInstruction.DuplicateCheckResult.DuplicateSuggestion
+type AgentCoachingInstruction_DuplicateCheckResult_DuplicateSuggestionObservedState struct {
+	// Output only. The answer record id of the past duplicate suggestion.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.AgentCoachingInstruction.DuplicateCheckResult.DuplicateSuggestion.answer_record
+	AnswerRecord *string `json:"answerRecord,omitempty"`
+
+	// Output only. The index of the duplicate suggestion in the past
+	//  suggestion list.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.AgentCoachingInstruction.DuplicateCheckResult.DuplicateSuggestion.suggestion_index
+	SuggestionIndex *int32 `json:"suggestionIndex,omitempty"`
+
+	// Output only. The similarity score of between the past and current
+	//  suggestion.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.AgentCoachingInstruction.DuplicateCheckResult.DuplicateSuggestion.similarity_score
+	SimilarityScore *float32 `json:"similarityScore,omitempty"`
+}
+*/
+
+/* unreachable type AgentCoachingSuggestionObservedState
+// +kcc:observedstate:proto=google.cloud.dialogflow.v2.AgentCoachingSuggestion
+type AgentCoachingSuggestionObservedState struct {
+	// Optional. Instructions applicable based on the current context.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.AgentCoachingSuggestion.applicable_instructions
+	ApplicableInstructions []AgentCoachingInstructionObservedState `json:"applicableInstructions,omitempty"`
+
+	// Optional. Suggested actions for the agent to take.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.AgentCoachingSuggestion.agent_action_suggestions
+	AgentActionSuggestions []AgentCoachingSuggestion_AgentActionSuggestionObservedState `json:"agentActionSuggestions,omitempty"`
+
+	// Optional. Sample response for the Agent.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.AgentCoachingSuggestion.sample_responses
+	SampleResponses []AgentCoachingSuggestion_SampleResponseObservedState `json:"sampleResponses,omitempty"`
+}
+*/
+
+/* unreachable type AgentCoachingSuggestion_AgentActionSuggestionObservedState
+// +kcc:observedstate:proto=google.cloud.dialogflow.v2.AgentCoachingSuggestion.AgentActionSuggestion
+type AgentCoachingSuggestion_AgentActionSuggestionObservedState struct {
+	// Output only. Sources for the agent action suggestion.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.AgentCoachingSuggestion.AgentActionSuggestion.sources
+	Sources *AgentCoachingSuggestion_SourcesObservedState `json:"sources,omitempty"`
+
+	// Output only. Duplicate check result for the agent action suggestion.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.AgentCoachingSuggestion.AgentActionSuggestion.duplicate_check_result
+	DuplicateCheckResult *AgentCoachingSuggestion_DuplicateCheckResultObservedState `json:"duplicateCheckResult,omitempty"`
+}
+*/
+
+/* unreachable type AgentCoachingSuggestion_DuplicateCheckResultObservedState
+// +kcc:observedstate:proto=google.cloud.dialogflow.v2.AgentCoachingSuggestion.DuplicateCheckResult
+type AgentCoachingSuggestion_DuplicateCheckResultObservedState struct {
+	// Output only. The duplicate suggestions.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.AgentCoachingSuggestion.DuplicateCheckResult.duplicate_suggestions
+	DuplicateSuggestions []AgentCoachingSuggestion_DuplicateCheckResult_DuplicateSuggestionObservedState `json:"duplicateSuggestions,omitempty"`
+}
+*/
+
+/* unreachable type AgentCoachingSuggestion_DuplicateCheckResult_DuplicateSuggestionObservedState
+// +kcc:observedstate:proto=google.cloud.dialogflow.v2.AgentCoachingSuggestion.DuplicateCheckResult.DuplicateSuggestion
+type AgentCoachingSuggestion_DuplicateCheckResult_DuplicateSuggestionObservedState struct {
+	// Output only. The answer record id of the past duplicate suggestion.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.AgentCoachingSuggestion.DuplicateCheckResult.DuplicateSuggestion.answer_record
+	AnswerRecord *string `json:"answerRecord,omitempty"`
+
+	// Output only. Sources for the suggestion.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.AgentCoachingSuggestion.DuplicateCheckResult.DuplicateSuggestion.sources
+	Sources *AgentCoachingSuggestion_SourcesObservedState `json:"sources,omitempty"`
+
+	// Output only. The index of the duplicate suggestion in the past
+	//  suggestion list.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.AgentCoachingSuggestion.DuplicateCheckResult.DuplicateSuggestion.suggestion_index
+	SuggestionIndex *int32 `json:"suggestionIndex,omitempty"`
+
+	// Output only. The similarity score of between the past and current
+	//  suggestion.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.AgentCoachingSuggestion.DuplicateCheckResult.DuplicateSuggestion.similarity_score
+	SimilarityScore *float32 `json:"similarityScore,omitempty"`
+}
+*/
+
+/* unreachable type AgentCoachingSuggestion_SampleResponseObservedState
+// +kcc:observedstate:proto=google.cloud.dialogflow.v2.AgentCoachingSuggestion.SampleResponse
+type AgentCoachingSuggestion_SampleResponseObservedState struct {
+	// Output only. Sources for the Sample Response.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.AgentCoachingSuggestion.SampleResponse.sources
+	Sources *AgentCoachingSuggestion_SourcesObservedState `json:"sources,omitempty"`
+
+	// Output only. Duplicate check result for the sample response.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.AgentCoachingSuggestion.SampleResponse.duplicate_check_result
+	DuplicateCheckResult *AgentCoachingSuggestion_DuplicateCheckResultObservedState `json:"duplicateCheckResult,omitempty"`
+}
+*/
+
+/* unreachable type AgentCoachingSuggestion_SourcesObservedState
+// +kcc:observedstate:proto=google.cloud.dialogflow.v2.AgentCoachingSuggestion.Sources
+type AgentCoachingSuggestion_SourcesObservedState struct {
+	// Output only. Source instruction indexes for the suggestion. This is the
+	//  index of the applicable_instructions field.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.AgentCoachingSuggestion.Sources.instruction_indexes
+	InstructionIndexes []int32 `json:"instructionIndexes,omitempty"`
+}
+*/
+
+// +kcc:observedstate:proto=google.cloud.dialogflow.v2.EvaluationStatus
+type EvaluationStatusObservedState struct {
+	// Output only. If the value is `false`, it means the evaluation is still in
+	//  progress. If `true`, the operation is completed, and either `error` or
+	//  `response` is available.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.EvaluationStatus.done
+	Done *bool `json:"done,omitempty"`
+
+	// Output only. The error result of the evaluation in case of failure in
+	//  evaluation pipeline.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.EvaluationStatus.pipeline_status
+	PipelineStatus *common.Status `json:"pipelineStatus,omitempty"`
+}
+
+/* unreachable type FewShotExampleObservedState
+// +kcc:observedstate:proto=google.cloud.dialogflow.v2.FewShotExample
+type FewShotExampleObservedState struct {
+	// Required. Example output of the model.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.FewShotExample.output
+	Output *GeneratorSuggestionObservedState `json:"output,omitempty"`
+}
+*/
+
+/* unreachable type GeneratorObservedState
+// +kcc:observedstate:proto=google.cloud.dialogflow.v2.Generator
+type GeneratorObservedState struct {
+	// Output only. Identifier. The resource name of the generator. Format:
+	//  `projects/<Project ID>/locations/<Location ID>/generators/<Generator ID>`
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Generator.name
+	Name *string `json:"name,omitempty"`
+
+	// Input of prebuilt Agent Coaching feature.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Generator.agent_coaching_context
+	AgentCoachingContext *AgentCoachingContextObservedState `json:"agentCoachingContext,omitempty"`
+
+	// Input of prebuilt Summarization feature.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Generator.summarization_context
+	SummarizationContext *SummarizationContextObservedState `json:"summarizationContext,omitempty"`
+
+	// Output only. Creation time of this generator.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Generator.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// Output only. Update time of this generator.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Generator.update_time
+	UpdateTime *string `json:"updateTime,omitempty"`
+}
+*/
+
+/* unreachable type GeneratorSuggestionObservedState
+// +kcc:observedstate:proto=google.cloud.dialogflow.v2.GeneratorSuggestion
+type GeneratorSuggestionObservedState struct {
+	// Optional. Suggestion to coach the agent.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.GeneratorSuggestion.agent_coaching_suggestion
+	AgentCoachingSuggestion *AgentCoachingSuggestionObservedState `json:"agentCoachingSuggestion,omitempty"`
+
+	// Optional. List of request and response for tool calls executed.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.GeneratorSuggestion.tool_call_info
+	ToolCallInfo []GeneratorSuggestion_ToolCallInfoObservedState `json:"toolCallInfo,omitempty"`
+}
+*/
+
+/* unreachable type GeneratorSuggestion_ToolCallInfoObservedState
+// +kcc:observedstate:proto=google.cloud.dialogflow.v2.GeneratorSuggestion.ToolCallInfo
+type GeneratorSuggestion_ToolCallInfoObservedState struct {
+	// Required. Request for a tool call.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.GeneratorSuggestion.ToolCallInfo.tool_call
+	ToolCall *ToolCallObservedState `json:"toolCall,omitempty"`
+
+	// Required. Response for a tool call.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.GeneratorSuggestion.ToolCallInfo.tool_call_result
+	ToolCallResult *ToolCallResultObservedState `json:"toolCallResult,omitempty"`
+}
+*/
+
+/* unreachable type SummarizationContextObservedState
+// +kcc:observedstate:proto=google.cloud.dialogflow.v2.SummarizationContext
+type SummarizationContextObservedState struct {
+	// Optional. List of few shot examples.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SummarizationContext.few_shot_examples
+	FewShotExamples []FewShotExampleObservedState `json:"fewShotExamples,omitempty"`
+}
+*/
+
+// +kcc:observedstate:proto=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics
+type SummarizationEvaluationMetricsObservedState struct {
+	// Output only. A list of evaluation results per conversation(&summary),
+	//  metric and section.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.summarization_evaluation_results
+	SummarizationEvaluationResults []SummarizationEvaluationMetrics_SummarizationEvaluationResultObservedState `json:"summarizationEvaluationResults,omitempty"`
+
+	// Output only. User bucket uri for merged evaluation score and aggregation
+	//  score csv.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.summarization_evaluation_merged_results_uri
+	SummarizationEvaluationMergedResultsURI *string `json:"summarizationEvaluationMergedResultsURI,omitempty"`
+
+	// Output only. A list of aggregated(average) scores per metric section.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.overall_metrics
+	OverallMetrics []SummarizationEvaluationMetrics_OverallScoresByMetricObservedState `json:"overallMetrics,omitempty"`
+
+	// Output only. Overall token per section. This is an aggregated(sum) result
+	//  of input token of summary acorss all conversations that are selected for
+	//  summarization evaluation.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.overall_section_tokens
+	OverallSectionTokens []SummarizationEvaluationMetrics_SectionTokenObservedState `json:"overallSectionTokens,omitempty"`
+
+	// Output only. List of conversation details.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.conversation_details
+	ConversationDetails []SummarizationEvaluationMetrics_ConversationDetailObservedState `json:"conversationDetails,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.AccuracyDecomposition
+type SummarizationEvaluationMetrics_AccuracyDecompositionObservedState struct {
+	// Output only. The breakdown point of the summary.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.AccuracyDecomposition.point
+	Point *string `json:"point,omitempty"`
+
+	// Output only. The accuracy reasoning of the breakdown point.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.AccuracyDecomposition.accuracy_reasoning
+	AccuracyReasoning *string `json:"accuracyReasoning,omitempty"`
+
+	// Output only. Whether the breakdown point is accurate or not.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.AccuracyDecomposition.is_accurate
+	IsAccurate *bool `json:"isAccurate,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.AdherenceDecomposition
+type SummarizationEvaluationMetrics_AdherenceDecompositionObservedState struct {
+	// Output only. The breakdown point of the given instructions.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.AdherenceDecomposition.point
+	Point *string `json:"point,omitempty"`
+
+	// Output only. The adherence reasoning of the breakdown point.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.AdherenceDecomposition.adherence_reasoning
+	AdherenceReasoning *string `json:"adherenceReasoning,omitempty"`
+
+	// Output only. Whether the breakdown point is adherent or not.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.AdherenceDecomposition.is_adherent
+	IsAdherent *bool `json:"isAdherent,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.AdherenceRubric
+type SummarizationEvaluationMetrics_AdherenceRubricObservedState struct {
+	// Output only. The question generated from instruction that used to
+	//  evaluate summary.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.AdherenceRubric.question
+	Question *string `json:"question,omitempty"`
+
+	// Output only. The reasoning of the rubric question is addressed or not.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.AdherenceRubric.reasoning
+	Reasoning *string `json:"reasoning,omitempty"`
+
+	// Output only. A boolean that indicates whether the rubric question is
+	//  addressed or not.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.AdherenceRubric.is_addressed
+	IsAddressed *bool `json:"isAddressed,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.CompletenessRubric
+type SummarizationEvaluationMetrics_CompletenessRubricObservedState struct {
+	// Output only. The question generated from instruction that used to
+	//  evaluate summary.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.CompletenessRubric.question
+	Question *string `json:"question,omitempty"`
+
+	// Output only. A boolean that indicates whether the rubric question is
+	//  addressed or not.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.CompletenessRubric.is_addressed
+	IsAddressed *bool `json:"isAddressed,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.ConversationDetail
+type SummarizationEvaluationMetrics_ConversationDetailObservedState struct {
+	// Output only. Conversation transcript that used for summarization
+	//  evaluation as a reference.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.ConversationDetail.message_entries
+	MessageEntries []MessageEntry `json:"messageEntries,omitempty"`
+
+	// Output only. Summary sections that used for summarization evaluation as a
+	//  reference.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.ConversationDetail.summary_sections
+	SummarySections []SummarySuggestion_SummarySectionObservedState `json:"summarySections,omitempty"`
+
+	// Output only. List of metric details.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.ConversationDetail.metric_details
+	MetricDetails []SummarizationEvaluationMetrics_ConversationDetail_MetricDetailObservedState `json:"metricDetails,omitempty"`
+
+	// Output only. Conversation level token count per section. This is an
+	//  aggregated(sum) result of input token of summary acorss all metrics for a
+	//  single conversation.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.ConversationDetail.section_tokens
+	SectionTokens []SummarizationEvaluationMetrics_SectionTokenObservedState `json:"sectionTokens,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.ConversationDetail.MetricDetail
+type SummarizationEvaluationMetrics_ConversationDetail_MetricDetailObservedState struct {
+	// Output only. Metrics name. e.g. accuracy, adherence, completeness.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.ConversationDetail.MetricDetail.metric
+	Metric *string `json:"metric,omitempty"`
+
+	// Output only. Aggregated(average) score on this metric across all
+	//  sections.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.ConversationDetail.MetricDetail.score
+	Score *float32 `json:"score,omitempty"`
+
+	// Output only. List of section details.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.ConversationDetail.MetricDetail.section_details
+	SectionDetails []SummarizationEvaluationMetrics_ConversationDetail_MetricDetail_SectionDetailObservedState `json:"sectionDetails,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.ConversationDetail.MetricDetail.SectionDetail
+type SummarizationEvaluationMetrics_ConversationDetail_MetricDetail_SectionDetailObservedState struct {
+	// Output only. The name of the summary instruction.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.ConversationDetail.MetricDetail.SectionDetail.section
+	Section *string `json:"section,omitempty"`
+
+	// Output only. Aggregated(average) score on this section across all
+	//  evaluation results. Either decompositions or rubrics.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.ConversationDetail.MetricDetail.SectionDetail.score
+	Score *float32 `json:"score,omitempty"`
+
+	// Output only. Summary for this section
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.ConversationDetail.MetricDetail.SectionDetail.section_summary
+	SectionSummary *string `json:"sectionSummary,omitempty"`
+
+	// Output only. List of evaluation result. The list only contains one
+	//  kind of the evaluation result.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.ConversationDetail.MetricDetail.SectionDetail.evaluation_results
+	EvaluationResults []SummarizationEvaluationMetrics_EvaluationResultObservedState `json:"evaluationResults,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.Decomposition
+type SummarizationEvaluationMetrics_DecompositionObservedState struct {
+	// only available for accuracy metric.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.Decomposition.accuracy_decomposition
+	AccuracyDecomposition *SummarizationEvaluationMetrics_AccuracyDecompositionObservedState `json:"accuracyDecomposition,omitempty"`
+
+	// only available for adherence metric.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.Decomposition.adherence_decomposition
+	AdherenceDecomposition *SummarizationEvaluationMetrics_AdherenceDecompositionObservedState `json:"adherenceDecomposition,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.EvaluationResult
+type SummarizationEvaluationMetrics_EvaluationResultObservedState struct {
+	// Only available for accuracy metric.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.EvaluationResult.accuracy_decomposition
+	AccuracyDecomposition *SummarizationEvaluationMetrics_AccuracyDecompositionObservedState `json:"accuracyDecomposition,omitempty"`
+
+	// Only available for adherence metric.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.EvaluationResult.adherence_rubric
+	AdherenceRubric *SummarizationEvaluationMetrics_AdherenceRubricObservedState `json:"adherenceRubric,omitempty"`
+
+	// Only available for completeness metric.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.EvaluationResult.completeness_rubric
+	CompletenessRubric *SummarizationEvaluationMetrics_CompletenessRubricObservedState `json:"completenessRubric,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.OverallScoresByMetric
+type SummarizationEvaluationMetrics_OverallScoresByMetricObservedState struct {
+	// Output only. Metric name. e.g. accuracy, adherence, completeness.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.OverallScoresByMetric.metric
+	Metric *string `json:"metric,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.SectionToken
+type SummarizationEvaluationMetrics_SectionTokenObservedState struct {
+	// Output only. The name of the summary instruction.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.SectionToken.section
+	Section *string `json:"section,omitempty"`
+
+	// Output only. Token count.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.SectionToken.token_count
+	TokenCount *int64 `json:"tokenCount,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.SummarizationEvaluationResult
+type SummarizationEvaluationMetrics_SummarizationEvaluationResultObservedState struct {
+	// Output only. conversation session id
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.SummarizationEvaluationResult.session_id
+	SessionID *string `json:"sessionID,omitempty"`
+
+	// Output only. metric name, e.g. accuracy, completeness, adherence, etc.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.SummarizationEvaluationResult.metric
+	Metric *string `json:"metric,omitempty"`
+
+	// Output only. section/task name, e.g. action, situation, etc
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.SummarizationEvaluationResult.section
+	Section *string `json:"section,omitempty"`
+
+	// Output only. score calculated from decompositions
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.SummarizationEvaluationResult.score
+	Score *float32 `json:"score,omitempty"`
+
+	// Output only. Summary of this section
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.SummarizationEvaluationResult.section_summary
+	SectionSummary *string `json:"sectionSummary,omitempty"`
+
+	// Output only. List of decompostion details
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.SummarizationEvaluationResult.decompositions
+	Decompositions []SummarizationEvaluationMetrics_DecompositionObservedState `json:"decompositions,omitempty"`
+
+	// Output only. List of evaluation results.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SummarizationEvaluationMetrics.SummarizationEvaluationResult.evaluation_results
+	EvaluationResults []SummarizationEvaluationMetrics_EvaluationResultObservedState `json:"evaluationResults,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.dialogflow.v2.SummarySuggestion.SummarySection
+type SummarySuggestion_SummarySectionObservedState struct {
+	// Required. Name of the section.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SummarySuggestion.SummarySection.section
+	Section *string `json:"section,omitempty"`
+
+	// Required. Summary text for the section.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SummarySuggestion.SummarySection.summary
+	Summary *string `json:"summary,omitempty"`
+}
+
+/* unreachable type ToolCallObservedState
+// +kcc:observedstate:proto=google.cloud.dialogflow.v2.ToolCall
+type ToolCallObservedState struct {
+	// Output only. Create time of the tool call.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.ToolCall.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// Output only. State of the tool call.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.ToolCall.state
+	State *string `json:"state,omitempty"`
+}
+*/
+
+/* unreachable type ToolCallResultObservedState
+// +kcc:observedstate:proto=google.cloud.dialogflow.v2.ToolCallResult
+type ToolCallResultObservedState struct {
+	// Output only. Create time of the tool call result.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.ToolCallResult.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+}
+*/

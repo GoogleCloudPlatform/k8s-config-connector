@@ -59,8 +59,8 @@ func (c *FakeDialogflowV1alpha1) DialogflowKnowledgeBases(namespace string) v1al
 	return newFakeDialogflowKnowledgeBases(c, namespace)
 }
 
-func (c *FakeDialogflowV1alpha1) DialogflowSecuritySettingses(namespace string) v1alpha1.DialogflowSecuritySettingsInterface {
-	return newFakeDialogflowSecuritySettingses(c, namespace)
+func (c *FakeDialogflowV1alpha1) DialogflowCXSecuritySettings(namespace string) v1alpha1.DialogflowCXSecuritySettingInterface {
+	return newFakeDialogflowCXSecuritySettings(c, namespace)
 }
 
 func (c *FakeDialogflowV1alpha1) DialogflowSipTrunks(namespace string) v1alpha1.DialogflowSipTrunkInterface {

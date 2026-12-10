@@ -7,3 +7,23 @@
   - Replaced `ProjectRef` with `refs.OrganizationRef` in `securitycentermanagementeventthreatdetectioncustommodule_types.go`.
   - Converted `Location` from `string` to `*string` and updated `securitycentermanagementeventthreatdetectioncustommodule_identity.go` to handle nil checks/dereferencing for the `Location` field.
 - **Impact**: Enables support for the organization-level `SecurityCenterManagementEventThreatDetectionCustomModule` resource while adhering to strict KCC KRM guidelines regarding pointers for scalar primitive types.
+
+### [2026-11-30] SecurityCenterManagementSecurityHealthAnalyticsCustomModule Types Judgement Triage
+- **Context**: Triaging judgement queue and finalizing direct KRM types and identity for `SecurityCenterManagementSecurityHealthAnalyticsCustomModule`.
+- **Learnings & Decisions**:
+  - The resource is organization-scoped with location: `organizations/{organization}/locations/{location}/securityHealthAnalyticsCustomModules/{custom_module}`. Retained `OrganizationRef` and `Location` in spec as no shared reference type covers `organizations/{organization}/locations/{location}`.
+  - The resource ID is server-generated: `CreateSecurityHealthAnalyticsCustomModuleRequest` does not accept a custom module ID parameter, and `name` is marked `IDENTIFIER`. The identity correctly implements `identity.ServerGeneratedIdentity`.
+  - The REST documentation URL was updated to `https://cloud.google.com/security-command-center/docs/reference/security-center-management/rest/v1/organizations.locations.securityHealthAnalyticsCustomModules`.
+
+### [2026-11-30] SecurityCenterManagementSecurityHealthAnalyticsCustomModule Controller, Fuzzer, and E2E Fixtures
+- **Context**: Implementing Greenfield Step 2 direct controller, round-trip fuzzer, and minimal/maximal E2E fixtures for `SecurityCenterManagementSecurityHealthAnalyticsCustomModule`.
+- **Learnings & Decisions**:
+  - `UpdateSecurityHealthAnalyticsCustomModuleRequest` only supports `custom_config` and `enablement_state` in `updateMask`; `displayName` is immutable and must not be mutated in `update.yaml`.
+  - Added `common.NormalizeGreenfieldReferences` in `AdapterForObject` and mapped `OrganizationRef` and `Location` in `Export`.
+  - Round-trip fuzzer verified via `FOCUS=SecurityCenterManagementSecurityHealthAnalyticsCustomModule go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers`.
+  - Minimal and maximal E2E fixtures created under `pkg/test/resourcefixture/testdata/basic/securitycentermanagement/v1alpha1/securitycentermanagementsecurityhealthanalyticscustommodule/`, exercising all CRD spec fields and clearing missing field exceptions from `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+  - Granted `roles/securitycenter.settingsEditor` on `organizations/${TEST_ORG_ID}` to the test runner service account, unblocking live GCP testing.
+  - Successfully recorded both minimal and maximal fixtures against real GCP using `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`.
+  - In `Update`, fetched the fully-populated resource via `GetSecurityHealthAnalyticsCustomModule` after PATCH to ensure status `ObservedState` is complete and the HTTP log captures the updated end-state (`customConfig`), as GCP's `UpdateSecurityHealthAnalyticsCustomModule` PATCH response returns a partial message omitting `customConfig`.
+
+

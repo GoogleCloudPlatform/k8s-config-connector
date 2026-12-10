@@ -549,6 +549,52 @@ func CCInsightsQAScorecardObservedState_ToProto(mapCtx *direct.MapContext, in *k
 	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
 	return out
 }
+func CCInsightsQAScorecardRevisionObservedState_FromProto(mapCtx *direct.MapContext, in *pb.QaScorecardRevision) *krm.CCInsightsQAScorecardRevisionObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.CCInsightsQAScorecardRevisionObservedState{}
+	// MISSING: Name
+	out.Snapshot = QaScorecardObservedState_FromProto(mapCtx, in.GetSnapshot())
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	// MISSING: AlternateIds
+	// (near miss): "AlternateIds" vs "AlternateIDs"
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	return out
+}
+func CCInsightsQAScorecardRevisionObservedState_ToProto(mapCtx *direct.MapContext, in *krm.CCInsightsQAScorecardRevisionObservedState) *pb.QaScorecardRevision {
+	if in == nil {
+		return nil
+	}
+	out := &pb.QaScorecardRevision{}
+	// MISSING: Name
+	out.Snapshot = QaScorecardObservedState_ToProto(mapCtx, in.Snapshot)
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	// MISSING: AlternateIds
+	// (near miss): "AlternateIds" vs "AlternateIDs"
+	out.State = direct.Enum_ToProto[pb.QaScorecardRevision_State](mapCtx, in.State)
+	return out
+}
+func CCInsightsQAScorecardRevisionSpec_FromProto(mapCtx *direct.MapContext, in *pb.QaScorecardRevision) *krm.CCInsightsQAScorecardRevisionSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.CCInsightsQAScorecardRevisionSpec{}
+	// MISSING: Name
+	out.Snapshot = QaScorecard_FromProto(mapCtx, in.GetSnapshot())
+	// MISSING: AlternateIds
+	return out
+}
+func CCInsightsQAScorecardRevisionSpec_ToProto(mapCtx *direct.MapContext, in *krm.CCInsightsQAScorecardRevisionSpec) *pb.QaScorecardRevision {
+	if in == nil {
+		return nil
+	}
+	out := &pb.QaScorecardRevision{}
+	// MISSING: Name
+	out.Snapshot = QaScorecard_ToProto(mapCtx, in.Snapshot)
+	// MISSING: AlternateIds
+	return out
+}
 func CCInsightsQAScorecardSpec_FromProto(mapCtx *direct.MapContext, in *pb.QaScorecard) *krm.CCInsightsQAScorecardSpec {
 	if in == nil {
 		return nil
@@ -567,6 +613,58 @@ func CCInsightsQAScorecardSpec_ToProto(mapCtx *direct.MapContext, in *krm.CCInsi
 	// MISSING: Name
 	out.DisplayName = direct.ValueOf(in.DisplayName)
 	out.Description = direct.ValueOf(in.Description)
+	return out
+}
+func CCInsightsQaQuestionObservedState_FromProto(mapCtx *direct.MapContext, in *pb.QaQuestion) *krm.CCInsightsQaQuestionObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.CCInsightsQaQuestionObservedState{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	out.Metrics = QaQuestion_MetricsObservedState_FromProto(mapCtx, in.GetMetrics())
+	return out
+}
+func CCInsightsQaQuestionObservedState_ToProto(mapCtx *direct.MapContext, in *krm.CCInsightsQaQuestionObservedState) *pb.QaQuestion {
+	if in == nil {
+		return nil
+	}
+	out := &pb.QaQuestion{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	out.Metrics = QaQuestion_MetricsObservedState_ToProto(mapCtx, in.Metrics)
+	return out
+}
+func CCInsightsQaQuestionSpec_FromProto(mapCtx *direct.MapContext, in *pb.QaQuestion) *krm.CCInsightsQaQuestionSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.CCInsightsQaQuestionSpec{}
+	// MISSING: Name
+	out.Abbreviation = direct.LazyPtr(in.GetAbbreviation())
+	out.QuestionBody = direct.LazyPtr(in.GetQuestionBody())
+	out.AnswerInstructions = direct.LazyPtr(in.GetAnswerInstructions())
+	out.AnswerChoices = direct.Slice_FromProto(mapCtx, in.AnswerChoices, QaQuestion_AnswerChoice_FromProto)
+	out.Tags = in.Tags
+	out.Order = direct.LazyPtr(in.GetOrder())
+	out.TuningMetadata = QaQuestion_TuningMetadata_FromProto(mapCtx, in.GetTuningMetadata())
+	return out
+}
+func CCInsightsQaQuestionSpec_ToProto(mapCtx *direct.MapContext, in *krm.CCInsightsQaQuestionSpec) *pb.QaQuestion {
+	if in == nil {
+		return nil
+	}
+	out := &pb.QaQuestion{}
+	// MISSING: Name
+	out.Abbreviation = direct.ValueOf(in.Abbreviation)
+	out.QuestionBody = direct.ValueOf(in.QuestionBody)
+	out.AnswerInstructions = direct.ValueOf(in.AnswerInstructions)
+	out.AnswerChoices = direct.Slice_ToProto(mapCtx, in.AnswerChoices, QaQuestion_AnswerChoice_ToProto)
+	out.Tags = in.Tags
+	out.Order = direct.ValueOf(in.Order)
+	out.TuningMetadata = QaQuestion_TuningMetadata_ToProto(mapCtx, in.TuningMetadata)
 	return out
 }
 func CCInsightsViewObservedState_FromProto(mapCtx *direct.MapContext, in *pb.View) *krm.CCInsightsViewObservedState {
@@ -1530,6 +1628,110 @@ func QaAnswer_AnswerValueObservedState_NaValue_ToProto(mapCtx *direct.MapContext
 		return nil
 	}
 	return &pb.QaAnswer_AnswerValue_NaValue{NaValue: *in}
+}
+func QaQuestion_AnswerChoice_StrValue_ToProto(mapCtx *direct.MapContext, in *string) *pb.QaQuestion_AnswerChoice_StrValue {
+	if in == nil {
+		return nil
+	}
+	return &pb.QaQuestion_AnswerChoice_StrValue{StrValue: *in}
+}
+func QaQuestion_AnswerChoice_NumValue_ToProto(mapCtx *direct.MapContext, in *float64) *pb.QaQuestion_AnswerChoice_NumValue {
+	if in == nil {
+		return nil
+	}
+	return &pb.QaQuestion_AnswerChoice_NumValue{NumValue: *in}
+}
+func QaQuestion_AnswerChoice_BoolValue_ToProto(mapCtx *direct.MapContext, in *bool) *pb.QaQuestion_AnswerChoice_BoolValue {
+	if in == nil {
+		return nil
+	}
+	return &pb.QaQuestion_AnswerChoice_BoolValue{BoolValue: *in}
+}
+func QaQuestion_AnswerChoice_NaValue_ToProto(mapCtx *direct.MapContext, in *bool) *pb.QaQuestion_AnswerChoice_NaValue {
+	if in == nil {
+		return nil
+	}
+	return &pb.QaQuestion_AnswerChoice_NaValue{NaValue: *in}
+}
+func QaQuestion_Metrics_FromProto(mapCtx *direct.MapContext, in *pb.QaQuestion_Metrics) *krm.QaQuestion_Metrics {
+	if in == nil {
+		return nil
+	}
+	out := &krm.QaQuestion_Metrics{}
+	// MISSING: Accuracy
+	return out
+}
+func QaQuestion_Metrics_ToProto(mapCtx *direct.MapContext, in *krm.QaQuestion_Metrics) *pb.QaQuestion_Metrics {
+	if in == nil {
+		return nil
+	}
+	out := &pb.QaQuestion_Metrics{}
+	// MISSING: Accuracy
+	return out
+}
+func QaQuestion_MetricsObservedState_FromProto(mapCtx *direct.MapContext, in *pb.QaQuestion_Metrics) *krm.QaQuestion_MetricsObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.QaQuestion_MetricsObservedState{}
+	out.Accuracy = direct.LazyPtr(in.GetAccuracy())
+	return out
+}
+func QaQuestion_MetricsObservedState_ToProto(mapCtx *direct.MapContext, in *krm.QaQuestion_MetricsObservedState) *pb.QaQuestion_Metrics {
+	if in == nil {
+		return nil
+	}
+	out := &pb.QaQuestion_Metrics{}
+	out.Accuracy = direct.ValueOf(in.Accuracy)
+	return out
+}
+func QaScorecard_FromProto(mapCtx *direct.MapContext, in *pb.QaScorecard) *krm.QaScorecard {
+	if in == nil {
+		return nil
+	}
+	out := &krm.QaScorecard{}
+	// MISSING: Name
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	out.Description = direct.LazyPtr(in.GetDescription())
+	// MISSING: CreateTime
+	// MISSING: UpdateTime
+	return out
+}
+func QaScorecard_ToProto(mapCtx *direct.MapContext, in *krm.QaScorecard) *pb.QaScorecard {
+	if in == nil {
+		return nil
+	}
+	out := &pb.QaScorecard{}
+	// MISSING: Name
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	out.Description = direct.ValueOf(in.Description)
+	// MISSING: CreateTime
+	// MISSING: UpdateTime
+	return out
+}
+func QaScorecardObservedState_FromProto(mapCtx *direct.MapContext, in *pb.QaScorecard) *krm.QaScorecardObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.QaScorecardObservedState{}
+	out.Name = direct.LazyPtr(in.GetName())
+	// MISSING: DisplayName
+	// MISSING: Description
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	return out
+}
+func QaScorecardObservedState_ToProto(mapCtx *direct.MapContext, in *krm.QaScorecardObservedState) *pb.QaScorecard {
+	if in == nil {
+		return nil
+	}
+	out := &pb.QaScorecard{}
+	out.Name = direct.ValueOf(in.Name)
+	// MISSING: DisplayName
+	// MISSING: Description
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	return out
 }
 func QaScorecardResult_FromProto(mapCtx *direct.MapContext, in *pb.QaScorecardResult) *krm.QaScorecardResult {
 	if in == nil {

@@ -20,6 +20,7 @@
 // krm.group: migrationcenter.cnrm.cloud.google.com
 // krm.version: v1alpha1
 // proto.service: google.cloud.migrationcenter.v1
+// proto.service: google.type
 
 package migrationcenter
 
@@ -27,6 +28,7 @@ import (
 	pb "cloud.google.com/go/migrationcenter/apiv1/migrationcenterpb"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/migrationcenter/v1alpha1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
+	moneypb "google.golang.org/genproto/googleapis/type/money"
 )
 
 func ComputeEnginePreferences_FromProto(mapCtx *direct.MapContext, in *pb.ComputeEnginePreferences) *krm.ComputeEnginePreferences {
@@ -45,6 +47,88 @@ func ComputeEnginePreferences_ToProto(mapCtx *direct.MapContext, in *krm.Compute
 	out := &pb.ComputeEnginePreferences{}
 	out.MachinePreferences = MachinePreferences_ToProto(mapCtx, in.MachinePreferences)
 	out.LicenseType = direct.Enum_ToProto[pb.LicenseType](mapCtx, in.LicenseType)
+	return out
+}
+func ExecutionReportObservedState_FromProto(mapCtx *direct.MapContext, in *pb.ExecutionReport) *krm.ExecutionReportObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ExecutionReportObservedState{}
+	out.FramesReported = direct.LazyPtr(in.GetFramesReported())
+	out.ExecutionErrors = ValidationReport_FromProto(mapCtx, in.GetExecutionErrors())
+	out.TotalRowsCount = direct.LazyPtr(in.GetTotalRowsCount())
+	return out
+}
+func ExecutionReportObservedState_ToProto(mapCtx *direct.MapContext, in *krm.ExecutionReportObservedState) *pb.ExecutionReport {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ExecutionReport{}
+	out.FramesReported = direct.ValueOf(in.FramesReported)
+	out.ExecutionErrors = ValidationReport_ToProto(mapCtx, in.ExecutionErrors)
+	out.TotalRowsCount = direct.ValueOf(in.TotalRowsCount)
+	return out
+}
+func FileValidationReport_FromProto(mapCtx *direct.MapContext, in *pb.FileValidationReport) *krm.FileValidationReport {
+	if in == nil {
+		return nil
+	}
+	out := &krm.FileValidationReport{}
+	out.FileName = direct.LazyPtr(in.GetFileName())
+	out.RowErrors = direct.Slice_FromProto(mapCtx, in.RowErrors, ImportRowError_FromProto)
+	out.PartialReport = direct.LazyPtr(in.GetPartialReport())
+	out.FileErrors = direct.Slice_FromProto(mapCtx, in.FileErrors, ImportError_FromProto)
+	return out
+}
+func FileValidationReport_ToProto(mapCtx *direct.MapContext, in *krm.FileValidationReport) *pb.FileValidationReport {
+	if in == nil {
+		return nil
+	}
+	out := &pb.FileValidationReport{}
+	out.FileName = direct.ValueOf(in.FileName)
+	out.RowErrors = direct.Slice_ToProto(mapCtx, in.RowErrors, ImportRowError_ToProto)
+	out.PartialReport = direct.ValueOf(in.PartialReport)
+	out.FileErrors = direct.Slice_ToProto(mapCtx, in.FileErrors, ImportError_ToProto)
+	return out
+}
+func ImportError_FromProto(mapCtx *direct.MapContext, in *pb.ImportError) *krm.ImportError {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ImportError{}
+	out.ErrorDetails = direct.LazyPtr(in.GetErrorDetails())
+	out.Severity = direct.Enum_FromProto(mapCtx, in.GetSeverity())
+	return out
+}
+func ImportError_ToProto(mapCtx *direct.MapContext, in *krm.ImportError) *pb.ImportError {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ImportError{}
+	out.ErrorDetails = direct.ValueOf(in.ErrorDetails)
+	out.Severity = direct.Enum_ToProto[pb.ImportError_Severity](mapCtx, in.Severity)
+	return out
+}
+func ImportRowError_FromProto(mapCtx *direct.MapContext, in *pb.ImportRowError) *krm.ImportRowError {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ImportRowError{}
+	out.RowNumber = direct.LazyPtr(in.GetRowNumber())
+	out.VMName = direct.LazyPtr(in.GetVmName())
+	out.VMUuid = direct.LazyPtr(in.GetVmUuid())
+	out.Errors = direct.Slice_FromProto(mapCtx, in.Errors, ImportError_FromProto)
+	return out
+}
+func ImportRowError_ToProto(mapCtx *direct.MapContext, in *krm.ImportRowError) *pb.ImportRowError {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ImportRowError{}
+	out.RowNumber = direct.ValueOf(in.RowNumber)
+	out.VmName = direct.ValueOf(in.VMName)
+	out.VmUuid = direct.ValueOf(in.VMUuid)
+	out.Errors = direct.Slice_ToProto(mapCtx, in.Errors, ImportError_ToProto)
 	return out
 }
 func MachinePreferences_FromProto(mapCtx *direct.MapContext, in *pb.MachinePreferences) *krm.MachinePreferences {
@@ -121,6 +205,110 @@ func MigrationCenterGroupSpec_ToProto(mapCtx *direct.MapContext, in *krm.Migrati
 	out.Description = direct.ValueOf(in.Description)
 	return out
 }
+func MigrationCenterImportDataFileObservedState_FromProto(mapCtx *direct.MapContext, in *pb.ImportDataFile) *krm.MigrationCenterImportDataFileObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.MigrationCenterImportDataFileObservedState{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	out.UploadFileInfo = UploadFileInfoObservedState_FromProto(mapCtx, in.GetUploadFileInfo())
+	return out
+}
+func MigrationCenterImportDataFileObservedState_ToProto(mapCtx *direct.MapContext, in *krm.MigrationCenterImportDataFileObservedState) *pb.ImportDataFile {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ImportDataFile{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.State = direct.Enum_ToProto[pb.ImportDataFile_State](mapCtx, in.State)
+	if oneof := UploadFileInfoObservedState_ToProto(mapCtx, in.UploadFileInfo); oneof != nil {
+		out.FileInfo = &pb.ImportDataFile_UploadFileInfo{UploadFileInfo: oneof}
+	}
+	return out
+}
+func MigrationCenterImportDataFileSpec_FromProto(mapCtx *direct.MapContext, in *pb.ImportDataFile) *krm.MigrationCenterImportDataFileSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.MigrationCenterImportDataFileSpec{}
+	// MISSING: Name
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	out.Format = direct.Enum_FromProto(mapCtx, in.GetFormat())
+	return out
+}
+func MigrationCenterImportDataFileSpec_ToProto(mapCtx *direct.MapContext, in *krm.MigrationCenterImportDataFileSpec) *pb.ImportDataFile {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ImportDataFile{}
+	// MISSING: Name
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	out.Format = direct.Enum_ToProto[pb.ImportJobFormat](mapCtx, in.Format)
+	return out
+}
+func MigrationCenterImportJobObservedState_FromProto(mapCtx *direct.MapContext, in *pb.ImportJob) *krm.MigrationCenterImportJobObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.MigrationCenterImportJobObservedState{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	out.CompleteTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCompleteTime())
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	// MISSING: Labels
+	out.ValidationReport = ValidationReport_FromProto(mapCtx, in.GetValidationReport())
+	out.ExecutionReport = ExecutionReportObservedState_FromProto(mapCtx, in.GetExecutionReport())
+	return out
+}
+func MigrationCenterImportJobObservedState_ToProto(mapCtx *direct.MapContext, in *krm.MigrationCenterImportJobObservedState) *pb.ImportJob {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ImportJob{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	out.CompleteTime = direct.StringTimestamp_ToProto(mapCtx, in.CompleteTime)
+	out.State = direct.Enum_ToProto[pb.ImportJob_ImportJobState](mapCtx, in.State)
+	// MISSING: Labels
+	if oneof := ValidationReport_ToProto(mapCtx, in.ValidationReport); oneof != nil {
+		out.Report = &pb.ImportJob_ValidationReport{ValidationReport: oneof}
+	}
+	if oneof := ExecutionReportObservedState_ToProto(mapCtx, in.ExecutionReport); oneof != nil {
+		out.Report = &pb.ImportJob_ExecutionReport{ExecutionReport: oneof}
+	}
+	return out
+}
+func MigrationCenterImportJobSpec_FromProto(mapCtx *direct.MapContext, in *pb.ImportJob) *krm.MigrationCenterImportJobSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.MigrationCenterImportJobSpec{}
+	// MISSING: Name
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	// MISSING: Labels
+	if in.GetAssetSource() != "" {
+		out.AssetSourceRef = &krm.MigrationCenterSourceRef{External: in.GetAssetSource()}
+	}
+	return out
+}
+func MigrationCenterImportJobSpec_ToProto(mapCtx *direct.MapContext, in *krm.MigrationCenterImportJobSpec) *pb.ImportJob {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ImportJob{}
+	// MISSING: Name
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	// MISSING: Labels
+	if in.AssetSourceRef != nil {
+		out.AssetSource = in.AssetSourceRef.External
+	}
+	return out
+}
 func MigrationCenterPreferenceSetObservedState_FromProto(mapCtx *direct.MapContext, in *pb.PreferenceSet) *krm.MigrationCenterPreferenceSetObservedState {
 	if in == nil {
 		return nil
@@ -163,6 +351,188 @@ func MigrationCenterPreferenceSetSpec_ToProto(mapCtx *direct.MapContext, in *krm
 	out.VirtualMachinePreferences = VirtualMachinePreferences_ToProto(mapCtx, in.VirtualMachinePreferences)
 	return out
 }
+func MigrationCenterReportConfigObservedState_FromProto(mapCtx *direct.MapContext, in *pb.ReportConfig) *krm.MigrationCenterReportConfigObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.MigrationCenterReportConfigObservedState{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	return out
+}
+func MigrationCenterReportConfigObservedState_ToProto(mapCtx *direct.MapContext, in *krm.MigrationCenterReportConfigObservedState) *pb.ReportConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ReportConfig{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	return out
+}
+func MigrationCenterReportConfigSpec_FromProto(mapCtx *direct.MapContext, in *pb.ReportConfig) *krm.MigrationCenterReportConfigSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.MigrationCenterReportConfigSpec{}
+	// MISSING: Name
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	out.Description = direct.LazyPtr(in.GetDescription())
+	out.GroupPreferencesetAssignments = direct.Slice_FromProto(mapCtx, in.GroupPreferencesetAssignments, ReportConfig_GroupPreferenceSetAssignment_FromProto)
+	return out
+}
+func MigrationCenterReportConfigSpec_ToProto(mapCtx *direct.MapContext, in *krm.MigrationCenterReportConfigSpec) *pb.ReportConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ReportConfig{}
+	// MISSING: Name
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	out.Description = direct.ValueOf(in.Description)
+	out.GroupPreferencesetAssignments = direct.Slice_ToProto(mapCtx, in.GroupPreferencesetAssignments, ReportConfig_GroupPreferenceSetAssignment_ToProto)
+	return out
+}
+func MigrationCenterReportObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Report) *krm.MigrationCenterReportObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.MigrationCenterReportObservedState{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	out.Summary = ReportSummary_FromProto(mapCtx, in.GetSummary())
+	return out
+}
+func MigrationCenterReportObservedState_ToProto(mapCtx *direct.MapContext, in *krm.MigrationCenterReportObservedState) *pb.Report {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Report{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	out.State = direct.Enum_ToProto[pb.Report_State](mapCtx, in.State)
+	out.Summary = ReportSummary_ToProto(mapCtx, in.Summary)
+	return out
+}
+func MigrationCenterReportSpec_FromProto(mapCtx *direct.MapContext, in *pb.Report) *krm.MigrationCenterReportSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.MigrationCenterReportSpec{}
+	// MISSING: Name
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	out.Description = direct.LazyPtr(in.GetDescription())
+	out.Type = direct.Enum_FromProto(mapCtx, in.GetType())
+	return out
+}
+func MigrationCenterReportSpec_ToProto(mapCtx *direct.MapContext, in *krm.MigrationCenterReportSpec) *pb.Report {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Report{}
+	// MISSING: Name
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	out.Description = direct.ValueOf(in.Description)
+	out.Type = direct.Enum_ToProto[pb.Report_Type](mapCtx, in.Type)
+	return out
+}
+func MigrationCenterSettingSpec_FromProto(mapCtx *direct.MapContext, in *pb.Settings) *krm.MigrationCenterSettingSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.MigrationCenterSettingSpec{}
+	// MISSING: Name
+	if in.GetPreferenceSet() != "" {
+		out.PreferenceSetRef = &krm.MigrationCenterPreferenceSetRef{External: in.GetPreferenceSet()}
+	}
+	return out
+}
+func MigrationCenterSettingSpec_ToProto(mapCtx *direct.MapContext, in *krm.MigrationCenterSettingSpec) *pb.Settings {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Settings{}
+	// MISSING: Name
+	if in.PreferenceSetRef != nil {
+		out.PreferenceSet = in.PreferenceSetRef.External
+	}
+	return out
+}
+func MigrationCenterSourceObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Source) *krm.MigrationCenterSourceObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.MigrationCenterSourceObservedState{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	out.PendingFrameCount = direct.LazyPtr(in.GetPendingFrameCount())
+	out.ErrorFrameCount = direct.LazyPtr(in.GetErrorFrameCount())
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	return out
+}
+func MigrationCenterSourceObservedState_ToProto(mapCtx *direct.MapContext, in *krm.MigrationCenterSourceObservedState) *pb.Source {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Source{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	out.PendingFrameCount = direct.ValueOf(in.PendingFrameCount)
+	out.ErrorFrameCount = direct.ValueOf(in.ErrorFrameCount)
+	out.State = direct.Enum_ToProto[pb.Source_State](mapCtx, in.State)
+	return out
+}
+func MigrationCenterSourceSpec_FromProto(mapCtx *direct.MapContext, in *pb.Source) *krm.MigrationCenterSourceSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.MigrationCenterSourceSpec{}
+	// MISSING: Name
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	out.Description = direct.LazyPtr(in.GetDescription())
+	out.Type = direct.Enum_FromProto(mapCtx, in.GetType())
+	out.Priority = direct.LazyPtr(in.GetPriority())
+	out.Managed = direct.LazyPtr(in.GetManaged())
+	return out
+}
+func MigrationCenterSourceSpec_ToProto(mapCtx *direct.MapContext, in *krm.MigrationCenterSourceSpec) *pb.Source {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Source{}
+	// MISSING: Name
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	out.Description = direct.ValueOf(in.Description)
+	out.Type = direct.Enum_ToProto[pb.Source_SourceType](mapCtx, in.Type)
+	out.Priority = direct.ValueOf(in.Priority)
+	out.Managed = direct.ValueOf(in.Managed)
+	return out
+}
+func Money_FromProto(mapCtx *direct.MapContext, in *moneypb.Money) *krm.Money {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Money{}
+	out.CurrencyCode = direct.LazyPtr(in.GetCurrencyCode())
+	out.Units = direct.LazyPtr(in.GetUnits())
+	out.Nanos = direct.LazyPtr(in.GetNanos())
+	return out
+}
+func Money_ToProto(mapCtx *direct.MapContext, in *krm.Money) *moneypb.Money {
+	if in == nil {
+		return nil
+	}
+	out := &moneypb.Money{}
+	out.CurrencyCode = direct.ValueOf(in.CurrencyCode)
+	out.Units = direct.ValueOf(in.Units)
+	out.Nanos = direct.ValueOf(in.Nanos)
+	return out
+}
 func RegionPreferences_FromProto(mapCtx *direct.MapContext, in *pb.RegionPreferences) *krm.RegionPreferences {
 	if in == nil {
 		return nil
@@ -177,6 +547,378 @@ func RegionPreferences_ToProto(mapCtx *direct.MapContext, in *krm.RegionPreferen
 	}
 	out := &pb.RegionPreferences{}
 	out.PreferredRegions = in.PreferredRegions
+	return out
+}
+func ReportConfig_GroupPreferenceSetAssignment_FromProto(mapCtx *direct.MapContext, in *pb.ReportConfig_GroupPreferenceSetAssignment) *krm.ReportConfig_GroupPreferenceSetAssignment {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ReportConfig_GroupPreferenceSetAssignment{}
+	if in.GetGroup() != "" {
+		out.GroupRef = &krm.MigrationCenterGroupRef{External: in.GetGroup()}
+	}
+	if in.GetPreferenceSet() != "" {
+		out.PreferenceSetRef = &krm.MigrationCenterPreferenceSetRef{External: in.GetPreferenceSet()}
+	}
+	return out
+}
+func ReportConfig_GroupPreferenceSetAssignment_ToProto(mapCtx *direct.MapContext, in *krm.ReportConfig_GroupPreferenceSetAssignment) *pb.ReportConfig_GroupPreferenceSetAssignment {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ReportConfig_GroupPreferenceSetAssignment{}
+	if in.GroupRef != nil {
+		out.Group = in.GroupRef.External
+	}
+	if in.PreferenceSetRef != nil {
+		out.PreferenceSet = in.PreferenceSetRef.External
+	}
+	return out
+}
+func ReportSummary_FromProto(mapCtx *direct.MapContext, in *pb.ReportSummary) *krm.ReportSummary {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ReportSummary{}
+	out.AllAssetsStats = ReportSummary_AssetAggregateStats_FromProto(mapCtx, in.GetAllAssetsStats())
+	out.GroupFindings = direct.Slice_FromProto(mapCtx, in.GroupFindings, ReportSummary_GroupFinding_FromProto)
+	return out
+}
+func ReportSummary_ToProto(mapCtx *direct.MapContext, in *krm.ReportSummary) *pb.ReportSummary {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ReportSummary{}
+	out.AllAssetsStats = ReportSummary_AssetAggregateStats_ToProto(mapCtx, in.AllAssetsStats)
+	out.GroupFindings = direct.Slice_ToProto(mapCtx, in.GroupFindings, ReportSummary_GroupFinding_ToProto)
+	return out
+}
+func ReportSummary_AssetAggregateStats_FromProto(mapCtx *direct.MapContext, in *pb.ReportSummary_AssetAggregateStats) *krm.ReportSummary_AssetAggregateStats {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ReportSummary_AssetAggregateStats{}
+	out.TotalMemoryBytes = direct.LazyPtr(in.GetTotalMemoryBytes())
+	out.TotalStorageBytes = direct.LazyPtr(in.GetTotalStorageBytes())
+	out.TotalCores = direct.LazyPtr(in.GetTotalCores())
+	out.TotalAssets = direct.LazyPtr(in.GetTotalAssets())
+	out.MemoryUtilizationChart = ReportSummary_UtilizationChartData_FromProto(mapCtx, in.GetMemoryUtilizationChart())
+	out.StorageUtilizationChart = ReportSummary_UtilizationChartData_FromProto(mapCtx, in.GetStorageUtilizationChart())
+	out.OperatingSystem = ReportSummary_ChartData_FromProto(mapCtx, in.GetOperatingSystem())
+	out.CoreCountHistogram = ReportSummary_HistogramChartData_FromProto(mapCtx, in.GetCoreCountHistogram())
+	out.MemoryBytesHistogram = ReportSummary_HistogramChartData_FromProto(mapCtx, in.GetMemoryBytesHistogram())
+	out.StorageBytesHistogram = ReportSummary_HistogramChartData_FromProto(mapCtx, in.GetStorageBytesHistogram())
+	return out
+}
+func ReportSummary_AssetAggregateStats_ToProto(mapCtx *direct.MapContext, in *krm.ReportSummary_AssetAggregateStats) *pb.ReportSummary_AssetAggregateStats {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ReportSummary_AssetAggregateStats{}
+	out.TotalMemoryBytes = direct.ValueOf(in.TotalMemoryBytes)
+	out.TotalStorageBytes = direct.ValueOf(in.TotalStorageBytes)
+	out.TotalCores = direct.ValueOf(in.TotalCores)
+	out.TotalAssets = direct.ValueOf(in.TotalAssets)
+	out.MemoryUtilizationChart = ReportSummary_UtilizationChartData_ToProto(mapCtx, in.MemoryUtilizationChart)
+	out.StorageUtilizationChart = ReportSummary_UtilizationChartData_ToProto(mapCtx, in.StorageUtilizationChart)
+	out.OperatingSystem = ReportSummary_ChartData_ToProto(mapCtx, in.OperatingSystem)
+	out.CoreCountHistogram = ReportSummary_HistogramChartData_ToProto(mapCtx, in.CoreCountHistogram)
+	out.MemoryBytesHistogram = ReportSummary_HistogramChartData_ToProto(mapCtx, in.MemoryBytesHistogram)
+	out.StorageBytesHistogram = ReportSummary_HistogramChartData_ToProto(mapCtx, in.StorageBytesHistogram)
+	return out
+}
+func ReportSummary_ChartData_FromProto(mapCtx *direct.MapContext, in *pb.ReportSummary_ChartData) *krm.ReportSummary_ChartData {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ReportSummary_ChartData{}
+	out.DataPoints = direct.Slice_FromProto(mapCtx, in.DataPoints, ReportSummary_ChartData_DataPoint_FromProto)
+	return out
+}
+func ReportSummary_ChartData_ToProto(mapCtx *direct.MapContext, in *krm.ReportSummary_ChartData) *pb.ReportSummary_ChartData {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ReportSummary_ChartData{}
+	out.DataPoints = direct.Slice_ToProto(mapCtx, in.DataPoints, ReportSummary_ChartData_DataPoint_ToProto)
+	return out
+}
+func ReportSummary_ChartData_DataPoint_FromProto(mapCtx *direct.MapContext, in *pb.ReportSummary_ChartData_DataPoint) *krm.ReportSummary_ChartData_DataPoint {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ReportSummary_ChartData_DataPoint{}
+	out.Label = direct.LazyPtr(in.GetLabel())
+	out.Value = direct.LazyPtr(in.GetValue())
+	return out
+}
+func ReportSummary_ChartData_DataPoint_ToProto(mapCtx *direct.MapContext, in *krm.ReportSummary_ChartData_DataPoint) *pb.ReportSummary_ChartData_DataPoint {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ReportSummary_ChartData_DataPoint{}
+	out.Label = direct.ValueOf(in.Label)
+	out.Value = direct.ValueOf(in.Value)
+	return out
+}
+func ReportSummary_ComputeEngineFinding_FromProto(mapCtx *direct.MapContext, in *pb.ReportSummary_ComputeEngineFinding) *krm.ReportSummary_ComputeEngineFinding {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ReportSummary_ComputeEngineFinding{}
+	out.AllocatedRegions = in.AllocatedRegions
+	out.AllocatedAssetCount = direct.LazyPtr(in.GetAllocatedAssetCount())
+	out.MachineSeriesAllocations = direct.Slice_FromProto(mapCtx, in.MachineSeriesAllocations, ReportSummary_MachineSeriesAllocation_FromProto)
+	out.AllocatedDiskTypes = direct.EnumSlice_FromProto(mapCtx, in.AllocatedDiskTypes)
+	return out
+}
+func ReportSummary_ComputeEngineFinding_ToProto(mapCtx *direct.MapContext, in *krm.ReportSummary_ComputeEngineFinding) *pb.ReportSummary_ComputeEngineFinding {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ReportSummary_ComputeEngineFinding{}
+	out.AllocatedRegions = in.AllocatedRegions
+	out.AllocatedAssetCount = direct.ValueOf(in.AllocatedAssetCount)
+	out.MachineSeriesAllocations = direct.Slice_ToProto(mapCtx, in.MachineSeriesAllocations, ReportSummary_MachineSeriesAllocation_ToProto)
+	out.AllocatedDiskTypes = direct.EnumSlice_ToProto[pb.PersistentDiskType](mapCtx, in.AllocatedDiskTypes)
+	return out
+}
+func ReportSummary_GroupFinding_FromProto(mapCtx *direct.MapContext, in *pb.ReportSummary_GroupFinding) *krm.ReportSummary_GroupFinding {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ReportSummary_GroupFinding{}
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	out.Description = direct.LazyPtr(in.GetDescription())
+	out.AssetAggregateStats = ReportSummary_AssetAggregateStats_FromProto(mapCtx, in.GetAssetAggregateStats())
+	out.OverlappingAssetCount = direct.LazyPtr(in.GetOverlappingAssetCount())
+	out.PreferenceSetFindings = direct.Slice_FromProto(mapCtx, in.PreferenceSetFindings, ReportSummary_GroupPreferenceSetFinding_FromProto)
+	return out
+}
+func ReportSummary_GroupFinding_ToProto(mapCtx *direct.MapContext, in *krm.ReportSummary_GroupFinding) *pb.ReportSummary_GroupFinding {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ReportSummary_GroupFinding{}
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	out.Description = direct.ValueOf(in.Description)
+	out.AssetAggregateStats = ReportSummary_AssetAggregateStats_ToProto(mapCtx, in.AssetAggregateStats)
+	out.OverlappingAssetCount = direct.ValueOf(in.OverlappingAssetCount)
+	out.PreferenceSetFindings = direct.Slice_ToProto(mapCtx, in.PreferenceSetFindings, ReportSummary_GroupPreferenceSetFinding_ToProto)
+	return out
+}
+func ReportSummary_GroupPreferenceSetFinding_FromProto(mapCtx *direct.MapContext, in *pb.ReportSummary_GroupPreferenceSetFinding) *krm.ReportSummary_GroupPreferenceSetFinding {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ReportSummary_GroupPreferenceSetFinding{}
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	out.Description = direct.LazyPtr(in.GetDescription())
+	out.MachinePreferences = VirtualMachinePreferences_FromProto(mapCtx, in.GetMachinePreferences())
+	out.MonthlyCostTotal = Money_FromProto(mapCtx, in.GetMonthlyCostTotal())
+	out.MonthlyCostCompute = Money_FromProto(mapCtx, in.GetMonthlyCostCompute())
+	out.MonthlyCostOSLicense = Money_FromProto(mapCtx, in.GetMonthlyCostOsLicense())
+	out.MonthlyCostNetworkEgress = Money_FromProto(mapCtx, in.GetMonthlyCostNetworkEgress())
+	out.MonthlyCostStorage = Money_FromProto(mapCtx, in.GetMonthlyCostStorage())
+	out.MonthlyCostOther = Money_FromProto(mapCtx, in.GetMonthlyCostOther())
+	out.ComputeEngineFinding = ReportSummary_ComputeEngineFinding_FromProto(mapCtx, in.GetComputeEngineFinding())
+	out.VmwareEngineFinding = ReportSummary_VmwareEngineFinding_FromProto(mapCtx, in.GetVmwareEngineFinding())
+	out.SoleTenantFinding = ReportSummary_SoleTenantFinding_FromProto(mapCtx, in.GetSoleTenantFinding())
+	return out
+}
+func ReportSummary_GroupPreferenceSetFinding_ToProto(mapCtx *direct.MapContext, in *krm.ReportSummary_GroupPreferenceSetFinding) *pb.ReportSummary_GroupPreferenceSetFinding {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ReportSummary_GroupPreferenceSetFinding{}
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	out.Description = direct.ValueOf(in.Description)
+	out.MachinePreferences = VirtualMachinePreferences_ToProto(mapCtx, in.MachinePreferences)
+	out.MonthlyCostTotal = Money_ToProto(mapCtx, in.MonthlyCostTotal)
+	out.MonthlyCostCompute = Money_ToProto(mapCtx, in.MonthlyCostCompute)
+	out.MonthlyCostOsLicense = Money_ToProto(mapCtx, in.MonthlyCostOSLicense)
+	out.MonthlyCostNetworkEgress = Money_ToProto(mapCtx, in.MonthlyCostNetworkEgress)
+	out.MonthlyCostStorage = Money_ToProto(mapCtx, in.MonthlyCostStorage)
+	out.MonthlyCostOther = Money_ToProto(mapCtx, in.MonthlyCostOther)
+	out.ComputeEngineFinding = ReportSummary_ComputeEngineFinding_ToProto(mapCtx, in.ComputeEngineFinding)
+	out.VmwareEngineFinding = ReportSummary_VmwareEngineFinding_ToProto(mapCtx, in.VmwareEngineFinding)
+	out.SoleTenantFinding = ReportSummary_SoleTenantFinding_ToProto(mapCtx, in.SoleTenantFinding)
+	return out
+}
+func ReportSummary_HistogramChartData_FromProto(mapCtx *direct.MapContext, in *pb.ReportSummary_HistogramChartData) *krm.ReportSummary_HistogramChartData {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ReportSummary_HistogramChartData{}
+	out.Buckets = direct.Slice_FromProto(mapCtx, in.Buckets, ReportSummary_HistogramChartData_Bucket_FromProto)
+	return out
+}
+func ReportSummary_HistogramChartData_ToProto(mapCtx *direct.MapContext, in *krm.ReportSummary_HistogramChartData) *pb.ReportSummary_HistogramChartData {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ReportSummary_HistogramChartData{}
+	out.Buckets = direct.Slice_ToProto(mapCtx, in.Buckets, ReportSummary_HistogramChartData_Bucket_ToProto)
+	return out
+}
+
+/* found existing non-generated mapping function "ReportSummary_HistogramChartData_Bucket_FromProto", skipping
+func ReportSummary_HistogramChartData_Bucket_FromProto(mapCtx *direct.MapContext, in *pb.ReportSummary_HistogramChartData_Bucket) *krm.ReportSummary_HistogramChartData_Bucket {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ReportSummary_HistogramChartData_Bucket{}
+	out.LowerBound = direct.LazyPtr(in.GetLowerBound())
+	out.UpperBound = direct.LazyPtr(in.GetUpperBound())
+	out.Count = direct.LazyPtr(in.GetCount())
+	return out
+}
+*/
+
+/*
+found existing non-generated mapping function "ReportSummary_HistogramChartData_Bucket_ToProto", skipping
+
+	func ReportSummary_HistogramChartData_Bucket_ToProto(mapCtx *direct.MapContext, in *krm.ReportSummary_HistogramChartData_Bucket) *pb.ReportSummary_HistogramChartData_Bucket {
+		if in == nil {
+			return nil
+		}
+		out := &pb.ReportSummary_HistogramChartData_Bucket{}
+		out.LowerBound = direct.ValueOf(in.LowerBound)
+		out.UpperBound = direct.ValueOf(in.UpperBound)
+		out.Count = direct.ValueOf(in.Count)
+		return out
+	}
+*/
+func ReportSummary_MachineSeriesAllocation_FromProto(mapCtx *direct.MapContext, in *pb.ReportSummary_MachineSeriesAllocation) *krm.ReportSummary_MachineSeriesAllocation {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ReportSummary_MachineSeriesAllocation{}
+	out.MachineSeries = MachineSeries_FromProto(mapCtx, in.GetMachineSeries())
+	out.AllocatedAssetCount = direct.LazyPtr(in.GetAllocatedAssetCount())
+	return out
+}
+func ReportSummary_MachineSeriesAllocation_ToProto(mapCtx *direct.MapContext, in *krm.ReportSummary_MachineSeriesAllocation) *pb.ReportSummary_MachineSeriesAllocation {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ReportSummary_MachineSeriesAllocation{}
+	out.MachineSeries = MachineSeries_ToProto(mapCtx, in.MachineSeries)
+	out.AllocatedAssetCount = direct.ValueOf(in.AllocatedAssetCount)
+	return out
+}
+func ReportSummary_SoleTenantFinding_FromProto(mapCtx *direct.MapContext, in *pb.ReportSummary_SoleTenantFinding) *krm.ReportSummary_SoleTenantFinding {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ReportSummary_SoleTenantFinding{}
+	out.AllocatedRegions = in.AllocatedRegions
+	out.AllocatedAssetCount = direct.LazyPtr(in.GetAllocatedAssetCount())
+	out.NodeAllocations = direct.Slice_FromProto(mapCtx, in.NodeAllocations, ReportSummary_SoleTenantNodeAllocation_FromProto)
+	return out
+}
+func ReportSummary_SoleTenantFinding_ToProto(mapCtx *direct.MapContext, in *krm.ReportSummary_SoleTenantFinding) *pb.ReportSummary_SoleTenantFinding {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ReportSummary_SoleTenantFinding{}
+	out.AllocatedRegions = in.AllocatedRegions
+	out.AllocatedAssetCount = direct.ValueOf(in.AllocatedAssetCount)
+	out.NodeAllocations = direct.Slice_ToProto(mapCtx, in.NodeAllocations, ReportSummary_SoleTenantNodeAllocation_ToProto)
+	return out
+}
+func ReportSummary_SoleTenantNodeAllocation_FromProto(mapCtx *direct.MapContext, in *pb.ReportSummary_SoleTenantNodeAllocation) *krm.ReportSummary_SoleTenantNodeAllocation {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ReportSummary_SoleTenantNodeAllocation{}
+	out.Node = SoleTenantNodeType_FromProto(mapCtx, in.GetNode())
+	out.NodeCount = direct.LazyPtr(in.GetNodeCount())
+	out.AllocatedAssetCount = direct.LazyPtr(in.GetAllocatedAssetCount())
+	return out
+}
+func ReportSummary_SoleTenantNodeAllocation_ToProto(mapCtx *direct.MapContext, in *krm.ReportSummary_SoleTenantNodeAllocation) *pb.ReportSummary_SoleTenantNodeAllocation {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ReportSummary_SoleTenantNodeAllocation{}
+	out.Node = SoleTenantNodeType_ToProto(mapCtx, in.Node)
+	out.NodeCount = direct.ValueOf(in.NodeCount)
+	out.AllocatedAssetCount = direct.ValueOf(in.AllocatedAssetCount)
+	return out
+}
+func ReportSummary_UtilizationChartData_FromProto(mapCtx *direct.MapContext, in *pb.ReportSummary_UtilizationChartData) *krm.ReportSummary_UtilizationChartData {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ReportSummary_UtilizationChartData{}
+	out.Used = direct.LazyPtr(in.GetUsed())
+	out.Free = direct.LazyPtr(in.GetFree())
+	return out
+}
+func ReportSummary_UtilizationChartData_ToProto(mapCtx *direct.MapContext, in *krm.ReportSummary_UtilizationChartData) *pb.ReportSummary_UtilizationChartData {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ReportSummary_UtilizationChartData{}
+	out.Used = direct.ValueOf(in.Used)
+	out.Free = direct.ValueOf(in.Free)
+	return out
+}
+func ReportSummary_VmwareEngineFinding_FromProto(mapCtx *direct.MapContext, in *pb.ReportSummary_VmwareEngineFinding) *krm.ReportSummary_VmwareEngineFinding {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ReportSummary_VmwareEngineFinding{}
+	out.AllocatedRegions = in.AllocatedRegions
+	out.AllocatedAssetCount = direct.LazyPtr(in.GetAllocatedAssetCount())
+	out.NodeAllocations = direct.Slice_FromProto(mapCtx, in.NodeAllocations, ReportSummary_VmwareNodeAllocation_FromProto)
+	return out
+}
+func ReportSummary_VmwareEngineFinding_ToProto(mapCtx *direct.MapContext, in *krm.ReportSummary_VmwareEngineFinding) *pb.ReportSummary_VmwareEngineFinding {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ReportSummary_VmwareEngineFinding{}
+	out.AllocatedRegions = in.AllocatedRegions
+	out.AllocatedAssetCount = direct.ValueOf(in.AllocatedAssetCount)
+	out.NodeAllocations = direct.Slice_ToProto(mapCtx, in.NodeAllocations, ReportSummary_VmwareNodeAllocation_ToProto)
+	return out
+}
+func ReportSummary_VmwareNode_FromProto(mapCtx *direct.MapContext, in *pb.ReportSummary_VmwareNode) *krm.ReportSummary_VmwareNode {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ReportSummary_VmwareNode{}
+	out.Code = direct.LazyPtr(in.GetCode())
+	return out
+}
+func ReportSummary_VmwareNode_ToProto(mapCtx *direct.MapContext, in *krm.ReportSummary_VmwareNode) *pb.ReportSummary_VmwareNode {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ReportSummary_VmwareNode{}
+	out.Code = direct.ValueOf(in.Code)
+	return out
+}
+func ReportSummary_VmwareNodeAllocation_FromProto(mapCtx *direct.MapContext, in *pb.ReportSummary_VmwareNodeAllocation) *krm.ReportSummary_VmwareNodeAllocation {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ReportSummary_VmwareNodeAllocation{}
+	out.VmwareNode = ReportSummary_VmwareNode_FromProto(mapCtx, in.GetVmwareNode())
+	out.NodeCount = direct.LazyPtr(in.GetNodeCount())
+	out.AllocatedAssetCount = direct.LazyPtr(in.GetAllocatedAssetCount())
+	return out
+}
+func ReportSummary_VmwareNodeAllocation_ToProto(mapCtx *direct.MapContext, in *krm.ReportSummary_VmwareNodeAllocation) *pb.ReportSummary_VmwareNodeAllocation {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ReportSummary_VmwareNodeAllocation{}
+	out.VmwareNode = ReportSummary_VmwareNode_ToProto(mapCtx, in.VmwareNode)
+	out.NodeCount = direct.ValueOf(in.NodeCount)
+	out.AllocatedAssetCount = direct.ValueOf(in.AllocatedAssetCount)
 	return out
 }
 func SoleTenancyPreferences_FromProto(mapCtx *direct.MapContext, in *pb.SoleTenancyPreferences) *krm.SoleTenancyPreferences {
@@ -215,6 +957,44 @@ func SoleTenantNodeType_ToProto(mapCtx *direct.MapContext, in *krm.SoleTenantNod
 	}
 	out := &pb.SoleTenantNodeType{}
 	out.NodeName = direct.ValueOf(in.NodeName)
+	return out
+}
+func UploadFileInfoObservedState_FromProto(mapCtx *direct.MapContext, in *pb.UploadFileInfo) *krm.UploadFileInfoObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.UploadFileInfoObservedState{}
+	out.SignedURI = direct.LazyPtr(in.GetSignedUri())
+	out.Headers = in.Headers
+	out.URIExpirationTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUriExpirationTime())
+	return out
+}
+func UploadFileInfoObservedState_ToProto(mapCtx *direct.MapContext, in *krm.UploadFileInfoObservedState) *pb.UploadFileInfo {
+	if in == nil {
+		return nil
+	}
+	out := &pb.UploadFileInfo{}
+	out.SignedUri = direct.ValueOf(in.SignedURI)
+	out.Headers = in.Headers
+	out.UriExpirationTime = direct.StringTimestamp_ToProto(mapCtx, in.URIExpirationTime)
+	return out
+}
+func ValidationReport_FromProto(mapCtx *direct.MapContext, in *pb.ValidationReport) *krm.ValidationReport {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ValidationReport{}
+	out.FileValidations = direct.Slice_FromProto(mapCtx, in.FileValidations, FileValidationReport_FromProto)
+	out.JobErrors = direct.Slice_FromProto(mapCtx, in.JobErrors, ImportError_FromProto)
+	return out
+}
+func ValidationReport_ToProto(mapCtx *direct.MapContext, in *krm.ValidationReport) *pb.ValidationReport {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ValidationReport{}
+	out.FileValidations = direct.Slice_ToProto(mapCtx, in.FileValidations, FileValidationReport_ToProto)
+	out.JobErrors = direct.Slice_ToProto(mapCtx, in.JobErrors, ImportError_ToProto)
 	return out
 }
 func VirtualMachinePreferences_FromProto(mapCtx *direct.MapContext, in *pb.VirtualMachinePreferences) *krm.VirtualMachinePreferences {

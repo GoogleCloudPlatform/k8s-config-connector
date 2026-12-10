@@ -114,6 +114,12 @@ addonsConfig:
     disabled: boolean
   parallelstoreCsiDriverConfig:
     enabled: boolean
+  rayOperatorConfig:
+    enabled: boolean
+    rayClusterLoggingConfig:
+      enabled: boolean
+    rayClusterMonitoringConfig:
+      enabled: boolean
 allowNetAdmin: boolean
 authenticatorGroupsConfig:
   securityGroup: string
@@ -478,6 +484,9 @@ privateClusterConfig:
     namespace: string
   publicEndpoint: string
 privateIpv6GoogleAccess: string
+privilegedAdmissionConfig:
+  allowlistPaths:
+  - string
 protectConfig:
   workloadConfig:
     auditMode: string
@@ -805,6 +814,66 @@ workloadIdentityConfig:
     </tr>
     <tr>
         <td>
+            <p><code>addonsConfig.rayOperatorConfig</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>The status of the Ray Operator addon, which enables management of Ray AI/ML jobs on GKE. Defaults to disabled; set enabled = true to enable.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>addonsConfig.rayOperatorConfig.enabled</code></p>
+            <p><i>Required*</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">boolean</code></p>
+            <p>Whether the Ray Operator addon is enabled for this cluster.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>addonsConfig.rayOperatorConfig.rayClusterLoggingConfig</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Logging configuration for Ray clusters.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>addonsConfig.rayOperatorConfig.rayClusterLoggingConfig.enabled</code></p>
+            <p><i>Required*</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">boolean</code></p>
+            <p>Enable log collection for Ray clusters.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>addonsConfig.rayOperatorConfig.rayClusterMonitoringConfig</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Monitoring configuration for Ray clusters.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>addonsConfig.rayOperatorConfig.rayClusterMonitoringConfig.enabled</code></p>
+            <p><i>Required*</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">boolean</code></p>
+            <p>Enable metrics collection for Ray clusters.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
             <p><code>allowNetAdmin</code></p>
             <p><i>Optional</i></p>
         </td>
@@ -900,7 +969,7 @@ workloadIdentityConfig:
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>A reference to an externally managed KMSCryptoKey. Should be in the format `projects/[kms_project_id]/locations/[region]/keyRings/[key_ring_id]/cryptoKeys/[key]`.</p>
+            <p>A reference to an externally managed KMSCryptoKey resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/keyRings/{{keyring}}/cryptoKeys/{{cryptokey}}".</p>
         </td>
     </tr>
     <tr>
@@ -910,7 +979,7 @@ workloadIdentityConfig:
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>The `name` of a `KMSCryptoKey` resource.</p>
+            <p>The name of a KMSCryptoKey resource.</p>
         </td>
     </tr>
     <tr>
@@ -920,7 +989,7 @@ workloadIdentityConfig:
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>The `namespace` of a `KMSCryptoKey` resource.</p>
+            <p>The namespace of a KMSCryptoKey resource.</p>
         </td>
     </tr>
     <tr>
@@ -2622,7 +2691,7 @@ A duration in seconds with up to nine fractional digits, ending with 's'. Exampl
         </td>
         <td>
             <p><code class="apitype">object</code></p>
-            <p></p>
+            <p>KMSCryptoKeyRef is a reference to a KMSCryptoKey.</p>
         </td>
     </tr>
     <tr>
@@ -2632,7 +2701,7 @@ A duration in seconds with up to nine fractional digits, ending with 's'. Exampl
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>A reference to an externally managed KMSCryptoKey. Should be in the format `projects/[kms_project_id]/locations/[region]/keyRings/[key_ring_id]/cryptoKeys/[key]`.</p>
+            <p>A reference to an externally managed KMSCryptoKey resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/keyRings/{{keyring}}/cryptoKeys/{{cryptokey}}".</p>
         </td>
     </tr>
     <tr>
@@ -2642,7 +2711,7 @@ A duration in seconds with up to nine fractional digits, ending with 's'. Exampl
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>The `name` of a `KMSCryptoKey` resource.</p>
+            <p>The name of a KMSCryptoKey resource.</p>
         </td>
     </tr>
     <tr>
@@ -2652,7 +2721,7 @@ A duration in seconds with up to nine fractional digits, ending with 's'. Exampl
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>The `namespace` of a `KMSCryptoKey` resource.</p>
+            <p>The namespace of a KMSCryptoKey resource.</p>
         </td>
     </tr>
     <tr>
@@ -2772,7 +2841,7 @@ A duration in seconds with up to nine fractional digits, ending with 's'. Exampl
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p> If provided must be in the format `projects/*/secrets/*/versions/*`.</p>
+            <p>A reference to an externally managed SecretManagerSecretVersion resource. Should be in the format "projects/{{projectID}}/secrets/{{secretID}}/versions/{{versionID}}".</p>
         </td>
     </tr>
     <tr>
@@ -2782,7 +2851,7 @@ A duration in seconds with up to nine fractional digits, ending with 's'. Exampl
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>The `name` field of a `SecretManagerSecretVersion` resource.</p>
+            <p>The name of a SecretManagerSecretVersion resource.</p>
         </td>
     </tr>
     <tr>
@@ -2792,7 +2861,7 @@ A duration in seconds with up to nine fractional digits, ending with 's'. Exampl
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>The `metadata.namespace` field of a `SecretManagerSecretVersion` resource.</p>
+            <p>The namespace of a SecretManagerSecretVersion resource.</p>
         </td>
     </tr>
     <tr>
@@ -2882,7 +2951,7 @@ A duration in seconds with up to nine fractional digits, ending with 's'. Exampl
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p> If provided must be in the format `projects/*/secrets/*/versions/*`.</p>
+            <p>A reference to an externally managed SecretManagerSecretVersion resource. Should be in the format "projects/{{projectID}}/secrets/{{secretID}}/versions/{{versionID}}".</p>
         </td>
     </tr>
     <tr>
@@ -2892,7 +2961,7 @@ A duration in seconds with up to nine fractional digits, ending with 's'. Exampl
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>The `name` field of a `SecretManagerSecretVersion` resource.</p>
+            <p>The name of a SecretManagerSecretVersion resource.</p>
         </td>
     </tr>
     <tr>
@@ -2902,7 +2971,7 @@ A duration in seconds with up to nine fractional digits, ending with 's'. Exampl
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>The `metadata.namespace` field of a `SecretManagerSecretVersion` resource.</p>
+            <p>The namespace of a SecretManagerSecretVersion resource.</p>
         </td>
     </tr>
     <tr>
@@ -2972,7 +3041,7 @@ A duration in seconds with up to nine fractional digits, ending with 's'. Exampl
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p> If provided must be in the format `projects/*/secrets/*/versions/*`.</p>
+            <p>A reference to an externally managed SecretManagerSecretVersion resource. Should be in the format "projects/{{projectID}}/secrets/{{secretID}}/versions/{{versionID}}".</p>
         </td>
     </tr>
     <tr>
@@ -2982,7 +3051,7 @@ A duration in seconds with up to nine fractional digits, ending with 's'. Exampl
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>The `name` field of a `SecretManagerSecretVersion` resource.</p>
+            <p>The name of a SecretManagerSecretVersion resource.</p>
         </td>
     </tr>
     <tr>
@@ -2992,7 +3061,7 @@ A duration in seconds with up to nine fractional digits, ending with 's'. Exampl
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>The `metadata.namespace` field of a `SecretManagerSecretVersion` resource.</p>
+            <p>The namespace of a SecretManagerSecretVersion resource.</p>
         </td>
     </tr>
     <tr>
@@ -3022,7 +3091,7 @@ A duration in seconds with up to nine fractional digits, ending with 's'. Exampl
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p> If provided must be in the format `projects/*/secrets/*/versions/*`.</p>
+            <p>A reference to an externally managed SecretManagerSecretVersion resource. Should be in the format "projects/{{projectID}}/secrets/{{secretID}}/versions/{{versionID}}".</p>
         </td>
     </tr>
     <tr>
@@ -3032,7 +3101,7 @@ A duration in seconds with up to nine fractional digits, ending with 's'. Exampl
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>The `name` field of a `SecretManagerSecretVersion` resource.</p>
+            <p>The name of a SecretManagerSecretVersion resource.</p>
         </td>
     </tr>
     <tr>
@@ -3042,7 +3111,7 @@ A duration in seconds with up to nine fractional digits, ending with 's'. Exampl
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>The `metadata.namespace` field of a `SecretManagerSecretVersion` resource.</p>
+            <p>The namespace of a SecretManagerSecretVersion resource.</p>
         </td>
     </tr>
     <tr>
@@ -4533,6 +4602,36 @@ A duration in seconds with up to nine fractional digits, ending with 's'. Exampl
         <td>
             <p><code class="apitype">string</code></p>
             <p>The desired state of IPv6 connectivity to Google Services. By default, no private IPv6 access to or from Google Services (all access will be via IPv4).</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>privilegedAdmissionConfig</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Policy for privileged workloads admission.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>privilegedAdmissionConfig.allowlistPaths</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">list (string)</code></p>
+            <p>The customer allowlist Cloud Storage paths for the cluster. These paths are used with the `--autopilot-privileged-admission` flag to authorize privileged workloads in Autopilot clusters.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>privilegedAdmissionConfig.allowlistPaths[]</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p></p>
         </td>
     </tr>
     <tr>

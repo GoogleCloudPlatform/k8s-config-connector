@@ -1,0 +1,16 @@
+apiVersion: securitycenter.cnrm.cloud.google.com/v1alpha1
+kind: SecuritycenterEventThreatDetectionCustomModule
+metadata:
+  name: scetdcm-min-${uniqueId}
+spec:
+  projectRef:
+    external: projects/${projectId}
+  displayName: "Updated Minimal Event Threat Detection Custom Module"
+  enablementState: ENABLED
+  type: CONFIGURABLE_BAD_IP
+  config:
+    metadata:
+      severity: LOW
+      description: "Minimal custom configurable bad IP module"
+    ips:
+      - 1.2.3.4

@@ -29,29 +29,49 @@ if [[ -z "${CONTROLLERBUILDER}" ]]; then
 fi
 source "${REPO_ROOT}/dev/tools/goimports.sh"
 cd ${REPO_ROOT}/dev/tools/controllerbuilder
-./generate-proto.sh
+
+PROTO_SHA="28ba5d15234eff44241492ca72b135e1171fc537"
+PROTO_OUT="${REPO_ROOT}/.build/googleapis-${PROTO_SHA}.pb"
+
+./generate-proto.sh ${PROTO_SHA} ${PROTO_OUT}
 
 # --- v1alpha1 ---
 ${CONTROLLERBUILDER} generate-types \
+  --proto-source-path ${PROTO_OUT} \
   --service google.cloud.recaptchaenterprise.v1 \
   --api-version recaptchaenterprise.cnrm.cloud.google.com/v1alpha1 \
   --include-skipped-output \
   --resource ReCAPTCHAEnterpriseFirewallPolicy:FirewallPolicy
 
+${CONTROLLERBUILDER} generate-types \
+  --proto-source-path ${PROTO_OUT} \
+  --service google.cloud.recaptchaenterprise.v1 \
+  --api-version recaptchaenterprise.cnrm.cloud.google.com/v1alpha1 \
+  --include-skipped-output \
+  --resource ReCAPTCHAEnterprisePolicy:Policy \
+  --prepopulate-resource
 
+${CONTROLLERBUILDER} generate-identity \
+  --proto-source-path ${PROTO_OUT} \
+  --service google.cloud.recaptchaenterprise.v1 \
+  --api-version recaptchaenterprise.cnrm.cloud.google.com/v1alpha1 \
+  --resource ReCAPTCHAEnterprisePolicy:Policy
 
 # --- v1beta1 ---
 ${CONTROLLERBUILDER} generate-types \
+  --proto-source-path ${PROTO_OUT} \
   --service google.cloud.recaptchaenterprise.v1 \
   --api-version recaptchaenterprise.cnrm.cloud.google.com/v1beta1 \
   --include-skipped-output \
   --resource RecaptchaEnterpriseKey:Key
 
 ${CONTROLLERBUILDER} generate-mapper \
+  --proto-source-path ${PROTO_OUT} \
   --service google.cloud.recaptchaenterprise.v1 \
   --api-version "recaptchaenterprise.cnrm.cloud.google.com/v1beta1" \
   --include-skipped-output \
-  --multiversion
+  --multiversion \
+  --prepopulate-resource
 
 cd ${REPO_ROOT}
 dev/tasks/generate-crds

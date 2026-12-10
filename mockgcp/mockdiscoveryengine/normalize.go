@@ -15,6 +15,7 @@
 package mockdiscoveryengine
 
 import (
+	"encoding/json"
 	"strings"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockgcpregistry"
@@ -23,34 +24,81 @@ import (
 var _ mockgcpregistry.SupportsNormalization = &MockService{}
 
 func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.NormalizingVisitor) {
-	if !strings.Contains(url, "discoveryengine.googleapis.com") {
+	if !strings.Contains(url, "discoveryengine") {
 		return
 	}
 	replacements.ReplacePath(".startTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".endTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".metadata.createTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".metadata.updateTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.RemovePath(".servingConfigDataStore")
 	replacements.RemovePath(".response.servingConfigDataStore")
-
-	replacements.TransformLRO(func(m map[string]any) {
-		if resp, ok := m["response"].(map[string]any); ok {
-			if len(resp) == 0 || (len(resp) == 1 && resp["@type"] == "type.googleapis.com/google.protobuf.Empty") {
-				delete(m, "response")
-			}
-		}
-	})
+	replacements.ReplaceStringValue("type.googleapis.com/google.cloud.discoveryengine.v1.DataConnector", "type.googleapis.com/google.cloud.discoveryengine.v1main.DataConnector")
+	replacements.ReplacePath(".configId", "${configID}")
+	replacements.ReplacePath(".response.configId", "${configID}")
+	replacements.ReplacePath(".status.observedState.configID", "${configID}")
 
 	transformFunc := func(m map[string]any) {
 		name, _ := m["name"].(string)
-		if strings.Contains(name, "/engines/") {
-			// For Engines, the real log does not have createTime, updateTime, marketplaceAgentVisibility, observabilityConfig
+		if strings.Contains(name, "/operations/") || m["done"] == true {
+			if meta, ok := m["metadata"].(map[string]any); ok {
+				if meta["@type"] == "type.googleapis.com/google.cloud.discoveryengine.v1.DeleteCmekConfigMetadata" {
+					return
+				}
+				if meta["@type"] == "type.googleapis.com/google.cloud.discoveryengine.v1.UpdateCmekConfigMetadata" {
+					if resp, ok := m["response"].(map[string]any); ok {
+						delete(resp, "kmsKeyVersion")
+						delete(resp, "notebooklmState")
+						delete(resp, "state")
+					}
+				}
+			}
+			if resp, ok := m["response"].(map[string]any); ok {
+				if len(resp) == 0 || (len(resp) == 1 && resp["@type"] == "type.googleapis.com/google.protobuf.Empty") {
+					delete(m, "response")
+				}
+			}
+		} else if strings.Contains(name, "/widgetConfigs/") {
+			// For WidgetConfigs responses, real GCP returns top-level deprecated fields
+			if m["configId"] != nil {
+				if m["enableQualityFeedback"] == nil {
+					m["enableQualityFeedback"] = true
+				}
+				if m["fieldsUiComponentsMap"] == nil {
+					m["fieldsUiComponentsMap"] = map[string]any{
+						"thumbnail": map[string]any{"deviceVisibility": []any{float64(1), float64(2)}},
+						"title":     map[string]any{"deviceVisibility": []any{float64(1), float64(2)}},
+						"url":       map[string]any{"deviceVisibility": []any{float64(1), float64(2)}},
+					}
+				}
+			}
+		} else if strings.Contains(name, "/engines/") {
+			// For Engines, the real log does not have createTime, updateTime, marketplaceAgentVisibility, observabilityConfig, sessionConfig
 			delete(m, "createTime")
 			delete(m, "updateTime")
 			delete(m, "marketplaceAgentVisibility")
 			delete(m, "observabilityConfig")
+			delete(m, "sessionConfig")
 		} else if strings.Contains(name, "/dataStores/") {
 			// For DataStores, the real log has createTime, naturalLanguageQueryUnderstandingConfig, solutionTypes
 			if m["createTime"] != nil {
 				m["createTime"] = mockgcpregistry.PlaceholderTimestamp
+			}
+		} else if strings.Contains(name, "/collections/") && strings.HasSuffix(name, "/dataConnector") {
+			if m["createTime"] != nil {
+				m["createTime"] = mockgcpregistry.PlaceholderTimestamp
+			}
+			if m["updateTime"] != nil {
+				m["updateTime"] = mockgcpregistry.PlaceholderTimestamp
+			}
+		}
+
+		if js, ok := m["jsonSchema"].(string); ok && js != "" {
+			var parsed any
+			if err := json.Unmarshal([]byte(js), &parsed); err == nil {
+				if b, err := json.Marshal(parsed); err == nil {
+					m["jsonSchema"] = string(b)
+				}
 			}
 		}
 	}
@@ -60,7 +108,7 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 }
 
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {
-	if !strings.Contains(event.URL(), "discoveryengine.googleapis.com") {
+	if !strings.Contains(event.URL(), "discoveryengine") {
 		return
 	}
 

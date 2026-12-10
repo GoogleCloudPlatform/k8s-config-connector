@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
@@ -388,7 +389,7 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "address": "8.8.8.8",
+  "address": "10.128.0.2",
   "addressType": "INTERNAL",
   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
   "description": "Test address for regionalendpoint",
@@ -460,7 +461,7 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "address": "8.8.8.8",
+  "address": "10.128.0.2",
   "addressType": "INTERNAL",
   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
   "description": "Test address for regionalendpoint",
@@ -511,7 +512,7 @@ User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-confi
 
 {
   "accessType": "GLOBAL",
-  "address": "projects/${projectId}/regions/us-central1/addresses/${addressID}",
+  "address": "10.128.0.2",
   "description": "Maximal Test description",
   "network": "projects/${projectId}/global/networks/${networkID}",
   "subnetwork": "projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}",
@@ -568,13 +569,12 @@ X-Xss-Protection: 0
   "response": {
     "@type": "type.googleapis.com/google.cloud.networkconnectivity.v1.RegionalEndpoint",
     "accessType": "GLOBAL",
-    "address": "projects/${projectId}/regions/us-central1/addresses/${addressID}",
+    "address": "10.128.0.2",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "description": "Maximal Test description",
-    "ipAddress": "10.1.2.3",
     "name": "projects/${projectId}/locations/us-central1/regionalEndpoints/regionalendpoint-${uniqueId}",
     "network": "projects/${projectId}/global/networks/${networkID}",
-    "pscForwardingRule": "//compute.googleapis.com/projects/${projectId}/regions/us-central1/forwardingRules/rep-regionalendpoint-${uniqueId}",
+    "pscForwardingRule": "//compute.googleapis.com/projects/${projectId}/regions/us-central1/forwardingRules/rep-autogen-fr-00000000",
     "subnetwork": "projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}",
     "targetGoogleApi": "cloudkms.us-central1.p.rep.googleapis.com",
     "updateTime": "2024-04-01T12:34:56.123456Z"
@@ -598,13 +598,12 @@ X-Xss-Protection: 0
 
 {
   "accessType": "GLOBAL",
-  "address": "projects/${projectId}/regions/us-central1/addresses/${addressID}",
+  "address": "10.128.0.2",
   "createTime": "2024-04-01T12:34:56.123456Z",
   "description": "Maximal Test description",
-  "ipAddress": "10.1.2.3",
   "name": "projects/${projectId}/locations/us-central1/regionalEndpoints/regionalendpoint-${uniqueId}",
   "network": "projects/${projectId}/global/networks/${networkID}",
-  "pscForwardingRule": "//compute.googleapis.com/projects/${projectId}/regions/us-central1/forwardingRules/rep-regionalendpoint-${uniqueId}",
+  "pscForwardingRule": "//compute.googleapis.com/projects/${projectId}/regions/us-central1/forwardingRules/rep-autogen-fr-00000000",
   "subnetwork": "projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}",
   "targetGoogleApi": "cloudkms.us-central1.p.rep.googleapis.com",
   "updateTime": "2024-04-01T12:34:56.123456Z"
@@ -612,6 +611,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 DELETE https://networkconnectivity.googleapis.com/v1/projects/${projectId}/locations/us-central1/regionalEndpoints/regionalendpoint-${uniqueId}?alt=json&prettyPrint=false
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
@@ -684,7 +684,7 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "address": "8.8.8.8",
+  "address": "10.128.0.2",
   "addressType": "INTERNAL",
   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
   "description": "Test address for regionalendpoint",

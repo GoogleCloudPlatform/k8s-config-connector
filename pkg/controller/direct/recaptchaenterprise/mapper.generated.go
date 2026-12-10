@@ -30,6 +30,98 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 )
 
+func ChallengeRule_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ChallengeRule) *krmrecaptchaenterprisev1alpha1.ChallengeRule {
+	if in == nil {
+		return nil
+	}
+	out := &krmrecaptchaenterprisev1alpha1.ChallengeRule{}
+	out.Condition = direct.LazyPtr(in.GetCondition())
+	out.NoChallenge = ChallengeRule_NoChallengeOutcome_v1alpha1_FromProto(mapCtx, in.GetNoChallenge())
+	out.Challenge = ChallengeRule_ChallengeOutcome_v1alpha1_FromProto(mapCtx, in.GetChallenge())
+	return out
+}
+func ChallengeRule_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrecaptchaenterprisev1alpha1.ChallengeRule) *pb.ChallengeRule {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ChallengeRule{}
+	out.Condition = direct.ValueOf(in.Condition)
+	if oneof := ChallengeRule_NoChallengeOutcome_v1alpha1_ToProto(mapCtx, in.NoChallenge); oneof != nil {
+		out.Outcome = &pb.ChallengeRule_NoChallenge{NoChallenge: oneof}
+	}
+	if oneof := ChallengeRule_ChallengeOutcome_v1alpha1_ToProto(mapCtx, in.Challenge); oneof != nil {
+		out.Outcome = &pb.ChallengeRule_Challenge{Challenge: oneof}
+	}
+	return out
+}
+func ChallengeRuleGroup_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ChallengeRuleGroup) *krmrecaptchaenterprisev1alpha1.ChallengeRuleGroup {
+	if in == nil {
+		return nil
+	}
+	out := &krmrecaptchaenterprisev1alpha1.ChallengeRuleGroup{}
+	out.Actions = in.Actions
+	out.ChallengeRules = direct.Slice_FromProto(mapCtx, in.ChallengeRules, ChallengeRule_v1alpha1_FromProto)
+	return out
+}
+func ChallengeRuleGroup_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrecaptchaenterprisev1alpha1.ChallengeRuleGroup) *pb.ChallengeRuleGroup {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ChallengeRuleGroup{}
+	out.Actions = in.Actions
+	out.ChallengeRules = direct.Slice_ToProto(mapCtx, in.ChallengeRules, ChallengeRule_v1alpha1_ToProto)
+	return out
+}
+func ChallengeRule_ChallengeOutcome_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ChallengeRule_ChallengeOutcome) *krmrecaptchaenterprisev1alpha1.ChallengeRule_ChallengeOutcome {
+	if in == nil {
+		return nil
+	}
+	out := &krmrecaptchaenterprisev1alpha1.ChallengeRule_ChallengeOutcome{}
+	out.Difficulty = direct.Enum_FromProto(mapCtx, in.GetDifficulty())
+	return out
+}
+func ChallengeRule_ChallengeOutcome_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrecaptchaenterprisev1alpha1.ChallengeRule_ChallengeOutcome) *pb.ChallengeRule_ChallengeOutcome {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ChallengeRule_ChallengeOutcome{}
+	out.Difficulty = direct.Enum_ToProto[pb.WebKeySettings_ChallengeSecurityPreference](mapCtx, in.Difficulty)
+	return out
+}
+func ChallengeRule_NoChallengeOutcome_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ChallengeRule_NoChallengeOutcome) *krmrecaptchaenterprisev1alpha1.ChallengeRule_NoChallengeOutcome {
+	if in == nil {
+		return nil
+	}
+	out := &krmrecaptchaenterprisev1alpha1.ChallengeRule_NoChallengeOutcome{}
+	return out
+}
+func ChallengeRule_NoChallengeOutcome_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrecaptchaenterprisev1alpha1.ChallengeRule_NoChallengeOutcome) *pb.ChallengeRule_NoChallengeOutcome {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ChallengeRule_NoChallengeOutcome{}
+	return out
+}
+func ClientSettings_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ClientSettings) *krmrecaptchaenterprisev1alpha1.ClientSettings {
+	if in == nil {
+		return nil
+	}
+	out := &krmrecaptchaenterprisev1alpha1.ClientSettings{}
+	out.AllowedDomains = in.AllowedDomains
+	out.AllowAllDomains = direct.LazyPtr(in.GetAllowAllDomains())
+	out.ProtectedEndpointGroup = ProtectedEndpointGroup_v1alpha1_FromProto(mapCtx, in.GetProtectedEndpointGroup())
+	return out
+}
+func ClientSettings_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrecaptchaenterprisev1alpha1.ClientSettings) *pb.ClientSettings {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ClientSettings{}
+	out.AllowedDomains = in.AllowedDomains
+	out.AllowAllDomains = direct.ValueOf(in.AllowAllDomains)
+	out.ProtectedEndpointGroup = ProtectedEndpointGroup_v1alpha1_ToProto(mapCtx, in.ProtectedEndpointGroup)
+	return out
+}
 func FirewallAction_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.FirewallAction) *krmrecaptchaenterprisev1alpha1.FirewallAction {
 	if in == nil {
 		return nil
@@ -211,17 +303,33 @@ func KeyTestingOptions_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Testi
 }
 */
 
-/* found existing non-generated mapping function "KeyTestingOptions_v1beta1_ToProto", skipping
-func KeyTestingOptions_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmrecaptchaenterprisev1beta1.KeyTestingOptions) *pb.TestingOptions {
+/*
+found existing non-generated mapping function "KeyTestingOptions_v1beta1_ToProto", skipping
+
+	func KeyTestingOptions_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmrecaptchaenterprisev1beta1.KeyTestingOptions) *pb.TestingOptions {
+		if in == nil {
+			return nil
+		}
+		out := &pb.TestingOptions{}
+		out.TestingScore = direct.ValueOf(in.TestingScore)
+		out.TestingChallenge = direct.Enum_ToProto[pb.TestingOptions_TestingChallenge](mapCtx, in.TestingChallenge)
+		return out
+	}
+*/
+func KeyUniversalSettings_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.UniversalKeySettings) *krmrecaptchaenterprisev1beta1.KeyUniversalSettings {
 	if in == nil {
 		return nil
 	}
-	out := &pb.TestingOptions{}
-	out.TestingScore = direct.ValueOf(in.TestingScore)
-	out.TestingChallenge = direct.Enum_ToProto[pb.TestingOptions_TestingChallenge](mapCtx, in.TestingChallenge)
+	out := &krmrecaptchaenterprisev1beta1.KeyUniversalSettings{}
 	return out
 }
-*/
+func KeyUniversalSettings_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmrecaptchaenterprisev1beta1.KeyUniversalSettings) *pb.UniversalKeySettings {
+	if in == nil {
+		return nil
+	}
+	out := &pb.UniversalKeySettings{}
+	return out
+}
 
 /* found existing non-generated mapping function "KeyWafSettings_v1beta1_FromProto", skipping
 func KeyWafSettings_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.WafSettings) *krmrecaptchaenterprisev1beta1.KeyWafSettings {
@@ -258,6 +366,7 @@ func KeyWebSettings_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.WebKeySe
 	out.AllowAmpTraffic = direct.LazyPtr(in.GetAllowAmpTraffic())
 	out.IntegrationType = direct.Enum_FromProto(mapCtx, in.GetIntegrationType())
 	out.ChallengeSecurityPreference = direct.Enum_FromProto(mapCtx, in.GetChallengeSecurityPreference())
+	// MISSING: ChallengeSettings
 	return out
 }
 */
@@ -275,9 +384,44 @@ found existing non-generated mapping function "KeyWebSettings_v1beta1_ToProto", 
 		out.AllowAmpTraffic = direct.ValueOf(in.AllowAmpTraffic)
 		out.IntegrationType = direct.Enum_ToProto[pb.WebKeySettings_IntegrationType](mapCtx, in.IntegrationType)
 		out.ChallengeSecurityPreference = direct.Enum_ToProto[pb.WebKeySettings_ChallengeSecurityPreference](mapCtx, in.ChallengeSecurityPreference)
+		// MISSING: ChallengeSettings
 		return out
 	}
 */
+func ProtectedEndpoint_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ProtectedEndpoint) *krmrecaptchaenterprisev1alpha1.ProtectedEndpoint {
+	if in == nil {
+		return nil
+	}
+	out := &krmrecaptchaenterprisev1alpha1.ProtectedEndpoint{}
+	out.Path = direct.LazyPtr(in.GetPath())
+	out.Action = direct.LazyPtr(in.GetAction())
+	return out
+}
+func ProtectedEndpoint_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrecaptchaenterprisev1alpha1.ProtectedEndpoint) *pb.ProtectedEndpoint {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ProtectedEndpoint{}
+	out.Path = direct.ValueOf(in.Path)
+	out.Action = direct.ValueOf(in.Action)
+	return out
+}
+func ProtectedEndpointGroup_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ProtectedEndpointGroup) *krmrecaptchaenterprisev1alpha1.ProtectedEndpointGroup {
+	if in == nil {
+		return nil
+	}
+	out := &krmrecaptchaenterprisev1alpha1.ProtectedEndpointGroup{}
+	out.ProtectedEndpoints = direct.Slice_FromProto(mapCtx, in.ProtectedEndpoints, ProtectedEndpoint_v1alpha1_FromProto)
+	return out
+}
+func ProtectedEndpointGroup_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrecaptchaenterprisev1alpha1.ProtectedEndpointGroup) *pb.ProtectedEndpointGroup {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ProtectedEndpointGroup{}
+	out.ProtectedEndpoints = direct.Slice_ToProto(mapCtx, in.ProtectedEndpoints, ProtectedEndpoint_v1alpha1_ToProto)
+	return out
+}
 func ReCAPTCHAEnterpriseFirewallPolicySpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.FirewallPolicy) *krmrecaptchaenterprisev1alpha1.ReCAPTCHAEnterpriseFirewallPolicySpec {
 	if in == nil {
 		return nil
@@ -302,6 +446,26 @@ func ReCAPTCHAEnterpriseFirewallPolicySpec_v1alpha1_ToProto(mapCtx *direct.MapCo
 	out.Actions = direct.Slice_ToProto(mapCtx, in.Actions, FirewallAction_v1alpha1_ToProto)
 	return out
 }
+func ReCAPTCHAEnterprisePolicySpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Policy) *krmrecaptchaenterprisev1alpha1.ReCAPTCHAEnterprisePolicySpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmrecaptchaenterprisev1alpha1.ReCAPTCHAEnterprisePolicySpec{}
+	// MISSING: Name
+	out.ClientSettings = ClientSettings_v1alpha1_FromProto(mapCtx, in.GetClientSettings())
+	out.ChallengeRuleGroups = direct.Slice_FromProto(mapCtx, in.ChallengeRuleGroups, ChallengeRuleGroup_v1alpha1_FromProto)
+	return out
+}
+func ReCAPTCHAEnterprisePolicySpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrecaptchaenterprisev1alpha1.ReCAPTCHAEnterprisePolicySpec) *pb.Policy {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Policy{}
+	// MISSING: Name
+	out.ClientSettings = ClientSettings_v1alpha1_ToProto(mapCtx, in.ClientSettings)
+	out.ChallengeRuleGroups = direct.Slice_ToProto(mapCtx, in.ChallengeRuleGroups, ChallengeRuleGroup_v1alpha1_ToProto)
+	return out
+}
 func RecaptchaEnterpriseKeySpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Key) *krmrecaptchaenterprisev1beta1.RecaptchaEnterpriseKeySpec {
 	if in == nil {
 		return nil
@@ -313,6 +477,7 @@ func RecaptchaEnterpriseKeySpec_v1beta1_FromProto(mapCtx *direct.MapContext, in 
 	out.AndroidSettings = KeyAndroidSettings_v1beta1_FromProto(mapCtx, in.GetAndroidSettings())
 	out.IosSettings = KeyIosSettings_v1beta1_FromProto(mapCtx, in.GetIosSettings())
 	// MISSING: ExpressSettings
+	out.UniversalSettings = KeyUniversalSettings_v1beta1_FromProto(mapCtx, in.GetUniversalSettings())
 	// MISSING: Labels
 	// MISSING: CreateTime
 	out.TestingOptions = KeyTestingOptions_v1beta1_FromProto(mapCtx, in.GetTestingOptions())
@@ -336,6 +501,9 @@ func RecaptchaEnterpriseKeySpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *k
 		out.PlatformSettings = &pb.Key_IosSettings{IosSettings: oneof}
 	}
 	// MISSING: ExpressSettings
+	if oneof := KeyUniversalSettings_v1beta1_ToProto(mapCtx, in.UniversalSettings); oneof != nil {
+		out.PlatformSettings = &pb.Key_UniversalSettings{UniversalSettings: oneof}
+	}
 	// MISSING: Labels
 	// MISSING: CreateTime
 	out.TestingOptions = KeyTestingOptions_v1beta1_ToProto(mapCtx, in.TestingOptions)

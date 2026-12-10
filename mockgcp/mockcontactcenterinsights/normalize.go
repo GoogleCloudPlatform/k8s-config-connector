@@ -32,6 +32,7 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	replacements.ReplacePath("activationUpdateTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath("revisionCreateTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath("startTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath("endTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath("messageTime", "1970-01-01T00:00:01Z")
 
 	replacements.ReplacePath(".createTime", mockgcpregistry.PlaceholderTimestamp)
@@ -39,7 +40,22 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	replacements.ReplacePath(".activationUpdateTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".revisionCreateTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".startTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".endTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".metadata.createTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".metadata.endTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".messageTime", "1970-01-01T00:00:01Z")
+
+	replacements.ReplacePath(".snapshot.createTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".snapshot.updateTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".status.observedState.snapshot.createTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".status.observedState.snapshot.updateTime", mockgcpregistry.PlaceholderTimestamp)
+
+	replacements.ReplacePath(".qaScorecardRevisions[].createTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".qaScorecardRevisions[].snapshot.createTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".qaScorecardRevisions[].snapshot.updateTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".response.qaScorecardRevisions[].createTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".response.qaScorecardRevisions[].snapshot.createTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".response.qaScorecardRevisions[].snapshot.updateTime", mockgcpregistry.PlaceholderTimestamp)
 
 	replacements.RemovePath("source")
 	replacements.RemovePath(".source")
@@ -66,6 +82,34 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 					}
 					if isNumeric(id) {
 						replacements.ReplaceStringValue(id, "${phraseMatcherID}")
+					}
+				}
+			}
+		}
+		if strings.Contains(val, "/analysisRules/") {
+			tokens := strings.Split(val, "/")
+			for i := 0; i < len(tokens)-1; i++ {
+				if tokens[i] == "analysisRules" {
+					id := tokens[i+1]
+					if idx := strings.Index(id, "?"); idx != -1 {
+						id = id[:idx]
+					}
+					if isNumeric(id) {
+						replacements.ReplaceStringValue(id, "${analysisRuleId}")
+					}
+				}
+			}
+		}
+		if strings.Contains(val, "/qaQuestions/") {
+			tokens := strings.Split(val, "/")
+			for i := 0; i < len(tokens)-1; i++ {
+				if tokens[i] == "qaQuestions" {
+					id := tokens[i+1]
+					if idx := strings.Index(id, "?"); idx != -1 {
+						id = id[:idx]
+					}
+					if isNumeric(id) {
+						replacements.ReplaceStringValue(id, "${qaQuestionId}")
 					}
 				}
 			}

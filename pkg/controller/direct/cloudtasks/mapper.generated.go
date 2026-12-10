@@ -26,6 +26,7 @@ package cloudtasks
 import (
 	pb "cloud.google.com/go/cloudtasks/apiv2/cloudtaskspb"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/cloudtasks/v1alpha1"
+	krmkmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 )
 
@@ -111,12 +112,35 @@ func StackdriverLoggingConfig_ToProto(mapCtx *direct.MapContext, in *krm.Stackdr
 	out.SamplingRatio = direct.ValueOf(in.SamplingRatio)
 	return out
 }
+func TasksCMEKConfigSpec_FromProto(mapCtx *direct.MapContext, in *pb.CmekConfig) *krm.TasksCMEKConfigSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.TasksCMEKConfigSpec{}
+	// MISSING: Name
+	if in.GetKmsKey() != "" {
+		out.KMSKeyRef = &krmkmsv1beta1.KMSCryptoKeyRef{External: in.GetKmsKey()}
+	}
+	return out
+}
+func TasksCMEKConfigSpec_ToProto(mapCtx *direct.MapContext, in *krm.TasksCMEKConfigSpec) *pb.CmekConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.CmekConfig{}
+	// MISSING: Name
+	if in.KMSKeyRef != nil {
+		out.KmsKey = in.KMSKeyRef.External
+	}
+	return out
+}
 func TasksQueueObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Queue) *krm.TasksQueueObservedState {
 	if in == nil {
 		return nil
 	}
 	out := &krm.TasksQueueObservedState{}
 	// MISSING: Name
+	// MISSING: HTTPTarget
 	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
 	out.PurgeTime = direct.StringTimestamp_FromProto(mapCtx, in.GetPurgeTime())
 	return out
@@ -127,6 +151,7 @@ func TasksQueueObservedState_ToProto(mapCtx *direct.MapContext, in *krm.TasksQue
 	}
 	out := &pb.Queue{}
 	// MISSING: Name
+	// MISSING: HTTPTarget
 	out.State = direct.Enum_ToProto[pb.Queue_State](mapCtx, in.State)
 	out.PurgeTime = direct.StringTimestamp_ToProto(mapCtx, in.PurgeTime)
 	return out
@@ -138,6 +163,7 @@ func TasksQueueSpec_FromProto(mapCtx *direct.MapContext, in *pb.Queue) *krm.Task
 	out := &krm.TasksQueueSpec{}
 	// MISSING: Name
 	out.AppEngineRoutingOverride = AppEngineRouting_FromProto(mapCtx, in.GetAppEngineRoutingOverride())
+	// MISSING: HTTPTarget
 	out.RateLimits = RateLimits_FromProto(mapCtx, in.GetRateLimits())
 	out.RetryConfig = RetryConfig_FromProto(mapCtx, in.GetRetryConfig())
 	out.StackdriverLoggingConfig = StackdriverLoggingConfig_FromProto(mapCtx, in.GetStackdriverLoggingConfig())
@@ -150,6 +176,7 @@ func TasksQueueSpec_ToProto(mapCtx *direct.MapContext, in *krm.TasksQueueSpec) *
 	out := &pb.Queue{}
 	// MISSING: Name
 	out.AppEngineRoutingOverride = AppEngineRouting_ToProto(mapCtx, in.AppEngineRoutingOverride)
+	// MISSING: HTTPTarget
 	out.RateLimits = RateLimits_ToProto(mapCtx, in.RateLimits)
 	out.RetryConfig = RetryConfig_ToProto(mapCtx, in.RetryConfig)
 	out.StackdriverLoggingConfig = StackdriverLoggingConfig_ToProto(mapCtx, in.StackdriverLoggingConfig)

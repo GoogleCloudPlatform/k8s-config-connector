@@ -1,0 +1,119 @@
+# Phase: CREATE
+GRPC /google.cloud.aiplatform.v1.VertexRagDataService/GetRagEngineConfig
+
+{
+  "name": "projects/${projectId}/locations/us-central1/ragEngineConfig"
+}
+
+OK
+
+{
+  "name": "projects/${projectId}/locations/us-central1/ragEngineConfig",
+  "ragManagedDbConfig": {
+    "unprovisioned": {}
+  }
+}
+
+---
+
+GRPC /google.cloud.aiplatform.v1.VertexRagDataService/UpdateRagEngineConfig
+
+{
+  "ragEngineConfig": {
+    "name": "projects/${projectId}/locations/us-central1/ragEngineConfig",
+    "ragManagedDbConfig": {
+      "basic": {}
+    }
+  }
+}
+
+OK
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.aiplatform.v1.UpdateRagEngineConfigOperationMetadata",
+    "genericMetadata": {
+      "createTime": "2024-04-01T12:34:56.123456Z",
+      "updateTime": "2024-04-01T12:34:56.123456Z"
+    }
+  },
+  "name": "projects/${projectNumber}/locations/us-central1/ragEngineConfig/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.aiplatform.v1.RagEngineConfig",
+    "name": "projects/${projectNumber}/locations/us-central1/ragEngineConfig",
+    "ragManagedDbConfig": {
+      "basic": {}
+    }
+  }
+}
+
+---
+
+# Phase: UPDATE
+GRPC /google.cloud.aiplatform.v1.VertexRagDataService/GetRagEngineConfig
+
+{
+  "name": "projects/${projectId}/locations/us-central1/ragEngineConfig"
+}
+
+OK
+
+{
+  "name": "projects/${projectId}/locations/us-central1/ragEngineConfig",
+  "ragManagedDbConfig": {
+    "basic": {}
+  }
+}
+
+---
+
+GRPC /google.cloud.aiplatform.v1.VertexRagDataService/UpdateRagEngineConfig
+
+{
+  "ragEngineConfig": {
+    "name": "projects/${projectId}/locations/us-central1/ragEngineConfig",
+    "ragManagedDbConfig": {
+      "unprovisioned": {}
+    }
+  }
+}
+
+OK
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.aiplatform.v1.UpdateRagEngineConfigOperationMetadata",
+    "genericMetadata": {
+      "createTime": "2024-04-01T12:34:56.123456Z",
+      "updateTime": "2024-04-01T12:34:56.123456Z"
+    }
+  },
+  "name": "projects/${projectNumber}/locations/us-central1/ragEngineConfig/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.aiplatform.v1.RagEngineConfig",
+    "name": "projects/${projectNumber}/locations/us-central1/ragEngineConfig",
+    "ragManagedDbConfig": {
+      "unprovisioned": {}
+    }
+  }
+}
+
+---
+
+# Phase: DELETE
+GRPC /google.cloud.aiplatform.v1.VertexRagDataService/GetRagEngineConfig
+
+{
+  "name": "projects/${projectId}/locations/us-central1/ragEngineConfig"
+}
+
+OK
+
+{
+  "name": "projects/${projectId}/locations/us-central1/ragEngineConfig",
+  "ragManagedDbConfig": {
+    "unprovisioned": {}
+  }
+}

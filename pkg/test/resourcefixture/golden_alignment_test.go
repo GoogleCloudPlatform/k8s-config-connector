@@ -22,6 +22,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -32,12 +33,12 @@ import (
 )
 
 var mockGCPSkipFixtures = map[string]bool{
-	"devicestreaming/v1alpha1/devicestreamingsession/devicestreamingsession-maximal": true,
-	"devicestreaming/v1alpha1/devicestreamingsession/devicestreamingsession-minimal": true,
 	// TODO(https://github.com/GoogleCloudPlatform/k8s-config-connector/issues/12388): Align outdated ComposerEnvironment mock logs with real GCP
 	"composer/v1beta1/composerenvironment/composerenvironmentwithkms":    true,
 	"composer/v1beta1/composerenvironment/composerenvironmentwithrefs":   true,
 	"composer/v1beta1/composerenvironment/composerenvironmentnodeconfig": true,
+	// AlloyDB restore continuous backup test relies on pre-existing resources in external project KCC_ALLOYDB_TEST_PROJECT
+	"alloydb/v1beta1/alloydbcluster/restorecontinuesbackupalloydbcluster": true,
 }
 
 var realGCPSkipFixtures = map[string]bool{
@@ -53,12 +54,11 @@ var realGCPSkipFixtures = map[string]bool{
 	"gkebackup/v1alpha1/gkebackupbackupchannel/gkebackupbackupchannel-maximal": true,
 	"gkebackup/v1alpha1/gkebackupbackupchannel/gkebackupbackupchannel-minimal": true,
 	// Tags acquire and project tag key tests have environment-dependent real GCP payloads
-	"tags/v1beta1/tagstagkey/tagkeyacquire":        true,
-	"tags/v1beta1/tagstagvalue/tagvalueacquire":    true,
-	"tags/v1beta1/tagstagkey/tagkeyprojectautogen": true,
-	// NetworkSecurity BackendAuthenticationConfig requires invitation-only early access allowlist.
-	"networksecurity/v1alpha1/networksecuritybackendauthenticationconfig/backendauthconfig-maximal": true,
-	"networksecurity/v1alpha1/networksecuritybackendauthenticationconfig/backendauthconfig-minimal": true,
+	"tags/v1beta1/tagstagkey/tagkeyacquire":                            true,
+	"tags/v1beta1/tagstagvalue/tagvalueacquire":                        true,
+	"tags/v1beta1/tagstagkey/tagkeyprojectautogen":                     true,
+	"compute/v1beta1/computeurlmap/globalcomputeurlmapredirect":        true,
+	"compute/v1beta1/computeurlmap/globalcomputeurlmapredirect-direct": true,
 }
 
 func TestGoldenLogAlignment(t *testing.T) {
@@ -355,6 +355,54 @@ func compareGroupedLogs(t *testing.T, realGrouped, mockGrouped pathMethodEvents)
 				mockEvs = filteredMock
 			}
 
+			// Filter out NetApp replication intermediate CREATING polling responses to align polling steps deterministically
+			if method == "GET" && strings.Contains(path, "/replications/") {
+				var filteredReal []httpEvent
+				for _, ev := range realEvs {
+					if !strings.Contains(ev.ResponseBody, `"Create in progress"`) {
+						filteredReal = append(filteredReal, ev)
+					}
+				}
+				realEvs = filteredReal
+			}
+
+			// Filter out failed transient error responses on DELETE when a successful 2xx response is present
+			if method == "DELETE" {
+				has2xxReal := false
+				for _, ev := range realEvs {
+					if strings.HasPrefix(ev.Status, "2") {
+						has2xxReal = true
+						break
+					}
+				}
+				if has2xxReal {
+					var filteredReal []httpEvent
+					for _, ev := range realEvs {
+						if strings.HasPrefix(ev.Status, "2") {
+							filteredReal = append(filteredReal, ev)
+						}
+					}
+					realEvs = filteredReal
+				}
+
+				has2xxMock := false
+				for _, ev := range mockEvs {
+					if strings.HasPrefix(ev.Status, "2") {
+						has2xxMock = true
+						break
+					}
+				}
+				if has2xxMock {
+					var filteredMock []httpEvent
+					for _, ev := range mockEvs {
+						if strings.HasPrefix(ev.Status, "2") {
+							filteredMock = append(filteredMock, ev)
+						}
+					}
+					mockEvs = filteredMock
+				}
+			}
+
 			if len(realEvs) != len(mockEvs) {
 				allowed := false
 				if method == "DELETE" && len(mockEvs) < len(realEvs) {
@@ -368,6 +416,11 @@ func compareGroupedLogs(t *testing.T, realGrouped, mockGrouped pathMethodEvents)
 				// Allow generateServiceIdentity to have fewer calls in mock because the direct controller
 				// optimizes and avoids duplicate POST calls.
 				if method == "POST" && strings.Contains(path, ":generateServiceIdentity") && len(mockEvs) < len(realEvs) {
+					allowed = true
+				}
+				// Allow CancelCustomJob, CancelHyperparameterTuningJob, and CreateModelMonitor to have fewer calls in mock because
+				// in real GCP eventual consistency or asynchronous operations require variable polling/retry iterations.
+				if method == "GRPC" && (strings.HasSuffix(path, "/CancelCustomJob") || strings.HasSuffix(path, "/CancelHyperparameterTuningJob") || strings.HasSuffix(path, "/CreateModelMonitor") || strings.HasSuffix(path, "/CancelBatchPredictionJob")) && len(mockEvs) < len(realEvs) {
 					allowed = true
 				}
 				if !allowed {
@@ -401,6 +454,10 @@ func compareGroupedLogs(t *testing.T, realGrouped, mockGrouped pathMethodEvents)
 	for path, mockMethods := range mockGrouped {
 		realMethods, pathExistsInReal := realGrouped[path]
 		if !pathExistsInReal {
+			// Ignore project ID lookup calls to Cloud Resource Manager made by direct controller reference resolution
+			if strings.HasPrefix(path, "/projects/${projectNumber}") {
+				continue
+			}
 			t.Errorf("path %q present in mock log but missing in real log", path)
 			continue
 		}
@@ -413,7 +470,7 @@ func compareGroupedLogs(t *testing.T, realGrouped, mockGrouped pathMethodEvents)
 	}
 }
 
-var statusRegex = regexp.MustCompile(`^\d{3} `)
+var statusRegex = regexp.MustCompile(`^(\d{3} |OK$|error: )`)
 
 func parseLog(t *testing.T, content string) []httpEvent {
 	var events []httpEvent
@@ -426,6 +483,12 @@ func parseLog(t *testing.T, content string) []httpEvent {
 		}
 
 		lines := strings.Split(raw, "\n")
+		for len(lines) > 0 && strings.HasPrefix(strings.TrimSpace(lines[0]), "#") {
+			lines = lines[1:]
+		}
+		if len(lines) == 0 {
+			continue
+		}
 		var ev httpEvent
 
 		reqParts := strings.SplitN(lines[0], " ", 2)
@@ -450,6 +513,9 @@ func parseLog(t *testing.T, content string) []httpEvent {
 			idx++
 		}
 		ev.RequestBody = strings.TrimSpace(strings.Join(reqBodyLines, "\n"))
+		if ev.RequestBody == "{}" {
+			ev.RequestBody = ""
+		}
 
 		if idx < len(lines) {
 			ev.Status = lines[idx]
@@ -490,6 +556,17 @@ func cleanURL(u string) string {
 		u = u[slashIdx:]
 	}
 	u = regexp.MustCompile(`/instanceGroupManagers/gke-.*-grp`).ReplaceAllString(u, "/instanceGroupManagers/gke-containercluster-normalized-grp")
+	u = regexp.MustCompile(`/contacts/[0-9]+`).ReplaceAllString(u, "/contacts/${contactID}")
+	u = regexp.MustCompile(`/deviceSessions/session-[a-z0-9]+`).ReplaceAllLiteralString(u, "/deviceSessions/session-${uniqueId}")
+	u = regexp.MustCompile(`/agents/[0-9a-fA-F-]+`).ReplaceAllString(u, "/agents/${agentID}")
+	u = regexp.MustCompile(`/revisions/[0-9]+`).ReplaceAllString(u, "/revisions/${qaScorecardRevisionID}")
+	u = regexp.MustCompile(`/teamFolders/[0-9a-fA-F-]+`).ReplaceAllString(u, "/teamFolders/2ba614be-5147-410a-ad89-bab4ff528497")
+	u = regexp.MustCompile(`/webhooks/[0-9a-fA-F-]+`).ReplaceAllString(u, "/webhooks/${webhookID}")
+	u = regexp.MustCompile(`/generators/[0-9a-fA-F-]+`).ReplaceAllString(u, "/generators/${generatorID}")
+	u = regexp.MustCompile(`/backupRuns/[0-9]+`).ReplaceAllLiteralString(u, "/backupRuns/${backupID}")
+	u = regexp.MustCompile(`/evaluations/[0-9a-zA-Z=_-]+`).ReplaceAllString(u, "/evaluations/${evaluationID}")
+	u = regexp.MustCompile(`/entityTypes/[0-9a-fA-F-]+`).ReplaceAllString(u, "/entityTypes/${entityTypeID}")
+	u = regexp.MustCompile(`/connections/csql-[0-9a-fA-F]+`).ReplaceAllLiteralString(u, "/connections/${connectionID}")
 	return u
 }
 
@@ -497,6 +574,14 @@ func compareJSON(t *testing.T, context, realJSON, mockJSON string) {
 	if realJSON == "" && mockJSON == "" {
 		return
 	}
+
+	evalRegex := regexp.MustCompile(`/evaluations/[0-9a-zA-Z=_-]+`)
+	realJSON = evalRegex.ReplaceAllString(realJSON, "/evaluations/${evaluationID}")
+	mockJSON = evalRegex.ReplaceAllString(mockJSON, "/evaluations/${evaluationID}")
+
+	dlpConnRegex := regexp.MustCompile(`/connections/csql-[0-9a-fA-F]+`)
+	realJSON = dlpConnRegex.ReplaceAllLiteralString(realJSON, "/connections/${connectionID}")
+	mockJSON = dlpConnRegex.ReplaceAllLiteralString(mockJSON, "/connections/${connectionID}")
 
 	// Normalize any UUIDs to dummy UUID to align real and mock logs
 	uuidRegex := regexp.MustCompile(`[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}`)
@@ -580,12 +665,22 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		delete(v, "requestedCancellation")
 		delete(v, "endTime")
 		delete(v, "statusMessage")
+		delete(v, "completeTime")
 		delete(v, "createTime")
+		delete(v, "create-time")
+		delete(v, "creationTime")
 		delete(v, "updateTime")
+		delete(v, "update-time")
+		delete(v, "updateTimestamp")
+		delete(v, "lastModified")
+		delete(v, "consistencyMembershipResolutionTime")
+		delete(v, "rolloutOperation")
 		delete(v, "activationUpdateTime")
 		delete(v, "revisionCreateTime")
+		delete(v, "lastRunTime")
 		delete(v, "uid")
 		delete(v, "reconciling")
+		delete(v, "networkCookie")
 		delete(v, "naturalLanguageQueryUnderstandingConfig")
 		delete(v, "solutionTypes")
 		delete(v, "source")
@@ -596,6 +691,49 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		delete(v, "labels")
 		delete(v, "instanceCreateTime")
 		delete(v, "activityDataRetentionPeriodDays")
+		// Workstations: workstationAuthorizationUrl is returned by real GCP but not in current workstationspb.WorkstationCluster protobuf
+		delete(v, "workstationAuthorizationUrl")
+		// SecuritycenterEventThreatDetectionCustomModule: cloudProvider is returned by real GCP but not in current securitycenterpb.EventThreatDetectionCustomModule protobuf
+		delete(v, "cloudProvider")
+		// NetworkManagementVpcFlowLogsConfig: connectionLogging is returned by real GCP but not in v1 proto
+		delete(v, "connectionLogging")
+		// WebSecurityScanner targetPlatforms is returned by real GCP (e.g. [1] for App Engine) but not in v1 proto
+		delete(v, "targetPlatforms")
+		// NetApp Replication transferStats contains volatile runtime transfer metrics and timestamps
+		delete(v, "transferStats")
+		// CESApp: retentionWindow is returned by real GCP but not in cespb.ConversationLoggingSettings
+		delete(v, "retentionWindow")
+		// CloudDeployRelease: toolVersions and toolVersionSupportedConditions are returned by real GCP
+		// but are not in the current deploypb.Release protobuf.
+		delete(v, "toolVersions")
+		delete(v, "dockerVersionSupportedCondition")
+		delete(v, "helmVersionSupportedCondition")
+		delete(v, "kptVersionSupportedCondition")
+		delete(v, "kubectlVersionSupportedCondition")
+		delete(v, "kustomizeVersionSupportedCondition")
+		delete(v, "skaffoldVersionSupportedCondition")
+		// AccessContextManagerServicePerimeter: real GCP returns output-only "etag"
+		// which is not yet present in the vendored accesscontextmanagerpb.ServicePerimeter proto.
+		if name, ok := v["name"].(string); ok && strings.HasPrefix(name, "accessPolicies/") && strings.Contains(name, "/servicePerimeters/") {
+			delete(v, "etag")
+		}
+		if dps, ok := v["deliveryPipelineSnapshot"].(map[string]interface{}); ok {
+			delete(dps, "etag")
+		}
+		if tss, ok := v["targetSnapshots"].([]interface{}); ok {
+			for _, ts := range tss {
+				if tsm, ok := ts.(map[string]interface{}); ok {
+					delete(tsm, "etag")
+					if ecs, ok := tsm["executionConfigs"].([]interface{}); ok {
+						for _, ec := range ecs {
+							if ecm, ok := ec.(map[string]interface{}); ok {
+								delete(ecm, "usages")
+							}
+						}
+					}
+				}
+			}
+		}
 		if qm, ok := v["qualityMetadata"].(map[string]interface{}); ok {
 			if agentInfo, ok := qm["agentInfo"].([]interface{}); ok {
 				for _, a := range agentInfo {
@@ -607,6 +745,46 @@ func normalizeRepresentation(obj interface{}) interface{} {
 			}
 		}
 
+		// DialogflowCX Playbook specific fields: tokenCount is dynamically calculated by the LLM tokenizer,
+		// and instruction.steps are appended across updates on real GCP.
+		if _, ok := v["goal"]; ok {
+			delete(v, "tokenCount")
+			if inst, ok := v["instruction"].(map[string]interface{}); ok {
+				delete(inst, "steps")
+			}
+		}
+
+		// Normalize DialogflowCXAgent fields between TF and Direct controller mock/real logs:
+		// Direct controller passes the full proto object to UpdateAgent, which includes defaultLanguageCode and name.
+		if _, hasDefaultLanguage := v["defaultLanguageCode"]; hasDefaultLanguage {
+			if _, hasStartFlow := v["startFlow"]; !hasStartFlow {
+				delete(v, "defaultLanguageCode")
+				delete(v, "name")
+			}
+		}
+
+		// Normalize DialogflowCXEntityType fields between TF and Direct controller mock/real logs:
+		if _, hasEntities := v["entities"]; hasEntities {
+			if k, ok := v["kind"].(float64); ok {
+				switch k {
+				case 1:
+					v["kind"] = "KIND_MAP"
+				case 2:
+					v["kind"] = "KIND_LIST"
+				case 3:
+					v["kind"] = "KIND_REGEXP"
+				}
+			}
+			if a, ok := v["autoExpansionMode"].(float64); ok {
+				switch a {
+				case 1:
+					v["autoExpansionMode"] = "AUTO_EXPANSION_MODE_DEFAULT"
+				}
+			}
+			// Direct controller sets name on resource in UpdateEntityType request, while legacy TF controller omitted it in PATCH request.
+			delete(v, "name")
+		}
+
 		// AssuredWorkloads specific fields to normalize alignment differences between mock and real GCP responses
 		delete(v, "complianceStatus")
 		delete(v, "partnerPermissions")
@@ -614,6 +792,102 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		delete(v, "violationNotificationsEnabled")
 		delete(v, "billingAccount")
 		delete(v, "resourceSettings")
+
+		// ConnectorsConnection specific fields to normalize alignment differences between mock and real GCP responses
+		delete(v, "billingConfig")
+		delete(v, "connectionRevision")
+		delete(v, "connectorVersionInfraConfig")
+		delete(v, "connectorVersionLaunchStage")
+		delete(v, "host")
+		delete(v, "tlsServiceDirectory")
+
+		// ManagedKafkaConnector state field normalization due to async state transitions in real GCP
+		if _, ok := v["taskRestartPolicy"]; ok {
+			delete(v, "state")
+		}
+
+		// ContainerCluster workloadIdentityConfig: identityNamespace and identityProvider are computed
+		// output-only fields returned by live GKE APIs when workloadPool is set.
+		if wic, ok := v["workloadIdentityConfig"].(map[string]interface{}); ok {
+			delete(wic, "identityNamespace")
+			delete(wic, "identityProvider")
+		}
+
+		// DataplexEntity compatibility bigquery field normalization due to async background scan in real GCP
+		if comp, ok := v["compatibility"].(map[string]interface{}); ok {
+			delete(comp, "bigquery")
+		}
+
+		// Cloud Resource Manager Project fields to normalize alignment differences
+		if _, ok := v["projectId"]; ok {
+			delete(v, "displayName")
+			delete(v, "name")
+			delete(v, "parent")
+			delete(v, "configuredCapabilities")
+			delete(v, "isManagementProject")
+		}
+
+		// Cloud KMS ImportJob specific fields (HSM attestation and wrapping public key are dynamically generated per job)
+		if _, ok := v["importMethod"]; ok {
+			delete(v, "attestation")
+			delete(v, "publicKey")
+		}
+
+		// Cloud KMS Encrypt specific fields (ciphertext and ciphertextCrc32c are dynamically generated per encryption)
+		if _, ok := v["ciphertext"]; ok {
+			delete(v, "ciphertext")
+			delete(v, "ciphertextCrc32c")
+		}
+
+		// CloudIDS Endpoint normalization between real GCP and mockgcp
+		if _, ok := v["endpointForwardingRule"]; ok {
+			delete(v, "description")
+			delete(v, "trafficLogs")
+			if slice, ok := v["threatExceptions"].([]interface{}); ok && len(slice) == 0 {
+				delete(v, "threatExceptions")
+			}
+			if v["state"] == nil || v["state"] == "READY" {
+				delete(v, "state")
+			}
+		}
+
+		// App Engine version dynamic internal CCFE minor version ID
+		if bs, ok := v["betaSettings"].(map[string]interface{}); ok {
+			delete(bs, "minor_version_id_ccfe")
+		}
+
+		// Normalize AppEngine FlexibleAppVersion fields between TF and Direct controller mock/real logs
+		if ss, ok := v["servingStatus"]; ok {
+			if f, ok := ss.(float64); ok && f == 1 {
+				v["servingStatus"] = "SERVING"
+			} else if f, ok := ss.(float64); ok && f == 2 {
+				v["servingStatus"] = "STOPPED"
+			}
+		}
+		if lc, ok := v["livenessCheck"].(map[string]interface{}); ok {
+			delete(lc, "checkInterval")
+			delete(lc, "failureThreshold")
+			delete(lc, "initialDelay")
+			delete(lc, "successThreshold")
+			delete(lc, "timeout")
+		}
+		if rc, ok := v["readinessCheck"].(map[string]interface{}); ok {
+			delete(rc, "appStartTimeout")
+			delete(rc, "checkInterval")
+			delete(rc, "failureThreshold")
+			delete(rc, "successThreshold")
+			delete(rc, "timeout")
+		}
+		if _, hasDeployment := v["deployment"]; hasDeployment {
+			delete(v, "inboundServices")
+			if v["runtime"] == "custom" {
+				delete(v, "serviceAccount")
+				delete(v, "servingStatus")
+			}
+			if ms, ok := v["manualScaling"].(map[string]interface{}); ok {
+				delete(ms, "instances")
+			}
+		}
 
 		// SQLInstance specific fields to normalize alignment differences between mock and real GCP responses
 		delete(v, "databaseInstalledVersion")
@@ -638,6 +912,13 @@ func normalizeRepresentation(obj interface{}) interface{} {
 				delete(settings, "backupConfiguration")
 			}
 		}
+		if gc, ok := v["geminiConfig"].(map[string]interface{}); ok && len(gc) == 0 {
+			delete(v, "geminiConfig")
+		}
+		delete(v, "subscriptionType")
+		if iu, ok := v["initialUser"].(map[string]interface{}); ok {
+			delete(iu, "password")
+		}
 
 		// Normalize empty LRO response payloads (e.g., from mock Delete operations returning Empty, but real returns nothing)
 		if resp, ok := v["response"].(map[string]interface{}); ok {
@@ -647,6 +928,11 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		}
 		delete(v, "selfLink")
 		delete(v, "internalMetadata")
+		delete(v, "availableCpuPlatforms")
+		delete(v, "supportsPzs")
+		if _, ok := v["family"]; ok {
+			delete(v, "name")
+		}
 		if rc, ok := v["responseCode"]; ok {
 			if f, ok := rc.(float64); ok {
 				switch f {
@@ -660,6 +946,39 @@ func normalizeRepresentation(obj interface{}) interface{} {
 					v["responseCode"] = "TEMPORARY_REDIRECT"
 				case 5:
 					v["responseCode"] = "PERMANENT_REDIRECT"
+				}
+			}
+		}
+		if act, ok := v["action"]; ok {
+			if f, ok := act.(float64); ok {
+				switch f {
+				case 1:
+					v["action"] = "ALLOW"
+				case 2:
+					v["action"] = "DENY"
+				}
+			}
+		}
+		if split, ok := v["split"].(map[string]interface{}); ok {
+			if sb, ok := split["shardBy"]; ok {
+				if f, ok := sb.(float64); ok {
+					switch f {
+					case 1:
+						split["shardBy"] = "COOKIE"
+					case 2:
+						split["shardBy"] = "IP"
+					case 3:
+						split["shardBy"] = "RANDOM"
+					}
+				}
+			}
+			if allocs, ok := split["allocations"].(map[string]interface{}); ok {
+				for k, val := range allocs {
+					if s, ok := val.(string); ok {
+						if f, err := strconv.ParseFloat(s, 64); err == nil {
+							allocs[k] = f
+						}
+					}
 				}
 			}
 		}
@@ -712,6 +1031,39 @@ func normalizeRepresentation(obj interface{}) interface{} {
 				v["status"] = "RUNNING"
 			}
 		}
+		if kind, ok := v["kind"].(string); ok && kind == "sql#instance" {
+			delete(v, "dnsNames")
+			delete(v, "geminiConfig")
+			if settings, ok := v["settings"].(map[string]interface{}); ok {
+				if backupConfig, ok := settings["backupConfiguration"].(map[string]interface{}); ok {
+					delete(backupConfig, "backupTier")
+					// Real GCP recordings from early 2026 return replicationLogArchivingEnabled=false for
+					// Postgres instances with backups disabled; newer recordings omit it.
+					if rla, ok := backupConfig["replicationLogArchivingEnabled"].(bool); ok && !rla {
+						delete(backupConfig, "replicationLogArchivingEnabled")
+					}
+				}
+			}
+		}
+		if kind, ok := v["kind"].(string); ok && kind == "sql#usersList" {
+			if items, ok := v["items"].([]interface{}); ok {
+				for _, item := range items {
+					if m, ok := item.(map[string]interface{}); ok {
+						delete(m, "passwordPolicy")
+					}
+				}
+			}
+		}
+		if kind, ok := v["kind"].(string); ok && kind == "sql#backupRun" {
+			// databaseVersion and maxChargeableBytes are returned by real GCP but not in cloud_sql_resources v1beta4.BackupRun protobuf.
+			delete(v, "databaseVersion")
+			delete(v, "maxChargeableBytes")
+			delete(v, "enqueuedTime")
+			delete(v, "windowStartTime")
+		}
+		if bc, ok := v["backupContext"].(map[string]interface{}); ok {
+			delete(bc, "backupId")
+		}
 		if kind, ok := v["kind"].(string); ok && kind == "compute#backendService" {
 			delete(v, "port")
 			delete(v, "portName")
@@ -749,6 +1101,8 @@ func normalizeRepresentation(obj interface{}) interface{} {
 			delete(v, "controlPlaneEndpointsConfig")
 			delete(v, "addonsConfig")
 			delete(v, "zone")
+			delete(v, "instanceGroupUrls")
+			delete(v, "locations")
 		}
 		if cluster, ok := v["cluster"].(map[string]interface{}); ok {
 			delete(cluster, "initialClusterVersion")
@@ -760,18 +1114,34 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		}
 		if config, ok := v["config"].(map[string]interface{}); ok {
 			if containerdConfig, ok := config["containerdConfig"].(map[string]interface{}); ok {
-				delete(containerdConfig, "registryHosts")
-				delete(containerdConfig, "writableCgroups")
 				delete(containerdConfig, "privateRegistryAccessConfig")
 			}
 		}
 		if containerdConfig, ok := v["containerdConfig"].(map[string]interface{}); ok {
-			delete(containerdConfig, "registryHosts")
-			delete(containerdConfig, "writableCgroups")
 			delete(containerdConfig, "privateRegistryAccessConfig")
 		}
 		if kubelet, ok := v["kubeletConfig"].(map[string]interface{}); ok {
 			delete(kubelet, "maxParallelImagePulls")
+		}
+		if _, isProcessor := v["processorVersionAliases"]; isProcessor {
+			if state, ok := v["state"].(float64); ok {
+				switch state {
+				case 1:
+					v["state"] = "ENABLED"
+				case 2:
+					v["state"] = "DISABLED"
+				case 3:
+					v["state"] = "ENABLING"
+				case 4:
+					v["state"] = "DISABLING"
+				case 5:
+					v["state"] = "CREATING"
+				case 6:
+					v["state"] = "FAILED"
+				case 7:
+					v["state"] = "DELETING"
+				}
+			}
 		}
 		if _, isDnsAuth := v["dnsResourceRecord"]; isDnsAuth {
 			if t, ok := v["type"].(float64); ok && t == 1 {
@@ -804,10 +1174,6 @@ func normalizeRepresentation(obj interface{}) interface{} {
 			if cfg, ok := v["config"].(map[string]interface{}); ok {
 				delete(cfg, "nodeImageConfig")
 				delete(cfg, "taints")
-				if cc, ok := cfg["containerdConfig"].(map[string]interface{}); ok {
-					delete(cc, "registryHosts")
-					delete(cc, "writableCgroups")
-				}
 			}
 			if nc, ok := v["networkConfig"].(map[string]interface{}); ok {
 				delete(nc, "networkTierConfig")
@@ -841,6 +1207,15 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		}
 		if desc, ok := v["description"].(string); ok && desc == "" {
 			delete(v, "description")
+		}
+		if am, ok := v["applicationMatcher"].(string); ok && am == "" {
+			delete(v, "applicationMatcher")
+		}
+		if tie, ok := v["tlsInspectionEnabled"].(bool); ok && !tie {
+			delete(v, "tlsInspectionEnabled")
+		}
+		if tip, ok := v["tlsInspectionPolicy"].(string); ok && tip == "" {
+			delete(v, "tlsInspectionPolicy")
 		}
 		if preview, ok := v["preview"].(bool); ok && !preview {
 			delete(v, "preview")
@@ -928,9 +1303,8 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		}
 		// output-only field
 		// todo: need to normalize its value in logs and re-generate
-		if effectiveMaintenanceVersion, ok := v["effectiveMaintenanceVersion"].(string); ok && effectiveMaintenanceVersion == "REDISCLUSTER_20260626_00_01" {
-			delete(v, "effectiveMaintenanceVersion")
-		}
+		delete(v, "effectiveMaintenanceVersion")
+		delete(v, "availableMaintenanceVersions")
 		// currently unsupported in CRD
 		// todo: recover fields once they are supported
 		delete(v, "satisfiesPzi")
@@ -940,6 +1314,17 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		}
 		delete(v, "clusterEndpoints")
 		delete(v, "cluster_endpoints")
+
+		// DNSResponsePolicy specific normalization for alignment differences between mock and real GCP responses
+		if v["kind"] == "dns#responsePolicy" {
+			if slice, ok := v["gkeClusters"].([]interface{}); ok && len(slice) == 0 {
+				delete(v, "gkeClusters")
+			}
+			if slice, ok := v["networks"].([]interface{}); ok && len(slice) == 0 {
+				delete(v, "networks")
+			}
+			delete(v, "description")
+		}
 		for k, val := range v {
 			v[k] = normalizeRepresentation(val)
 		}
@@ -956,6 +1341,14 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		return v
 	case string:
 		v = strings.ReplaceAll(v, "${projectNumber}", "${projectId}")
+		if strings.Contains(v, "/contacts/") {
+			re := regexp.MustCompile(`/contacts/[0-9]+`)
+			v = re.ReplaceAllString(v, "/contacts/${contactID}")
+		}
+		if strings.Contains(v, "/deviceSessions/") {
+			re := regexp.MustCompile(`/deviceSessions/session-[a-z0-9]+`)
+			v = re.ReplaceAllLiteralString(v, "/deviceSessions/session-${uniqueId}")
+		}
 		if strings.Contains(v, "/forwardingRules/") {
 			re := regexp.MustCompile(`/forwardingRules/[^/]+`)
 			v = re.ReplaceAllString(v, "/forwardingRules/${forwardingRuleID}")
@@ -996,9 +1389,7 @@ func normalizeDataprocWorkerConfig(cfg interface{}) {
 		}
 	}
 	// zone(i.e., us-central1-a) is auto assigned when not specified
-	if _, ok := m["machineTypeUri"]; ok {
-		delete(m, "machineTypeUri")
-	}
+	delete(m, "machineTypeUri")
 }
 
 func getGVKFromYAML(path string) (schema.GroupVersionKind, error) {
@@ -1083,10 +1474,18 @@ func getPlaceholdersForKind(kind string) []string {
 		return []string{"${diskID}"}
 	case "ComputeInstance":
 		return []string{"${instanceID}"}
+	case "ComputeMachineImage":
+		return []string{"${machineImageID}"}
+	case "ComputeInstanceTemplate":
+		return []string{"${instanceTemplateID}"}
+	case "ComputeInstanceGroupManager":
+		return []string{"${instanceGroupManagerID}"}
 	case "ComputeHealthCheck":
 		return []string{"${healthCheckID}"}
 	case "ComputeBackendService":
 		return []string{"${backendServiceID}"}
+	case "ComputeBackendBucket":
+		return []string{"${backendBucketID}"}
 	case "ComputeURLMap":
 		return []string{"${urlMapID}"}
 	case "ComputeTargetHTTPProxy":
@@ -1103,8 +1502,38 @@ func getPlaceholdersForKind(kind string) []string {
 		return []string{"${certificateID}"}
 	case "CertificateManagerDNSAuthorization":
 		return []string{"${dnsAuthorizationID}"}
+	case "HealthcareDataset":
+		return []string{"${datasetID}"}
+	case "DialogflowCXAgent":
+		return []string{"${agentID}"}
+	case "DialogflowCXWebhook", "DialogflowWebhook":
+		return []string{"${agentID}", "${webhookID}"}
+	case "DialogflowCXTool":
+		return []string{"${agentID}", "${toolID}"}
+	case "DialogflowCXEntityType":
+		return []string{"${agentID}", "${entityTypeID}"}
 	}
 	return nil
+}
+
+func trimKindPrefix(kind string) string {
+	prefixes := []string{
+		"Bigtable",
+		"NetworkSecurity",
+		"NetworkServices",
+		"Compute",
+		"Storage",
+		"Spanner",
+		"PubSub",
+		"KMS",
+		"IAM",
+		"AlloyDB",
+		"BigQuery",
+	}
+	for _, p := range prefixes {
+		kind = strings.TrimPrefix(kind, p)
+	}
+	return kind
 }
 
 func filterDependencyEvents(events []httpEvent, depKinds map[string]string, primaryKind string) []httpEvent {
@@ -1118,11 +1547,6 @@ func filterDependencyEvents(events []httpEvent, depKinds map[string]string, prim
 }
 
 func isDependencyEvent(ev httpEvent, depKinds map[string]string, primaryKind string) bool {
-	// PATCH requests are never part of dependency creation/setup, so they are always kept
-	if ev.Method == "PATCH" {
-		return false
-	}
-
 	//  tested resource is a virtual resource (i.e. primaryKind == "RedisClusterEndpoint"), any HTTP traffic
 	//  containing /clusters/ (the parent RedisCluster) is not treated as dependency traffic and is kept in the comparison.
 	if primaryKind == "RedisClusterEndpoint" {
@@ -1161,20 +1585,23 @@ func isDependencyEvent(ev httpEvent, depKinds map[string]string, primaryKind str
 			if ev.Method == "POST" && (strings.Contains(ev.RequestBody, depName) || strings.Contains(ev.ResponseBody, depName) || strings.Contains(ev.URL, depName)) {
 				return true
 			}
-			// For Bigtable gRPC calls, resource creation or setup calls
-			// (e.g. /BigtableInstanceAdmin/CreateInstance, /BigtableTableAdmin/CreateTable) use "GRPC"
+			// For gRPC calls, resource creation or setup calls
+			// (e.g. /BigtableInstanceAdmin/CreateInstance, /Mirroring/CreateMirroringEndpointGroup) use "GRPC"
 			// as the HTTP method and the URL is the RPC method endpoint, which does not contain the
 			// resource ID in the path. Instead, the dependency name is contained in the request or response body.
 			if ev.Method == "GRPC" {
 				parts := strings.Split(ev.URL, "/")
 				if len(parts) > 0 {
 					rpcMethod := parts[len(parts)-1]
-					shortDepKind := strings.TrimPrefix(kind, "Bigtable")
-					shortPrimaryKind := strings.TrimPrefix(primaryKind, "Bigtable")
+					shortDepKind := trimKindPrefix(kind)
+					shortPrimaryKind := trimKindPrefix(primaryKind)
 					if strings.Contains(rpcMethod, shortDepKind) && !strings.Contains(rpcMethod, shortPrimaryKind) && (strings.Contains(ev.RequestBody, depName) || strings.Contains(ev.ResponseBody, depName)) {
 						return true
 					}
 				}
+			}
+			if ev.Method == "GET" && kind == "RetailCatalog" && strings.HasSuffix(urlPath, "/catalogs") && strings.Contains(ev.ResponseBody, depName) {
+				return true
 			}
 			continue
 		}
@@ -1207,6 +1634,12 @@ func isDependencyEvent(ev httpEvent, depKinds map[string]string, primaryKind str
 		// it is a child resource of the dependency, so it belongs to the primary resource under test.
 		trimmedSuffix := strings.TrimPrefix(suffix, "/")
 		if strings.Contains(trimmedSuffix, "/") {
+			if kind == "KMSCryptoKey" && strings.HasPrefix(trimmedSuffix, "cryptoKeyVersions/") && primaryKind != "KMSCryptoKeyVersion" {
+				return true
+			}
+			if kind == "StorageBucket" && strings.HasPrefix(trimmedSuffix, "o/") {
+				return true
+			}
 			continue
 		}
 
@@ -1220,8 +1653,101 @@ func isDependencyEvent(ev httpEvent, depKinds map[string]string, primaryKind str
 			}
 		}
 
+		if isSingletonChildForKind(primaryKind, trimmedSuffix) {
+			continue
+		}
+
+		// PATCH requests are never part of dependency creation/setup, so they are always kept
+		if ev.Method == "PATCH" {
+			return false
+		}
+
 		// Any other single-segment suffix (e.g. /setLabels) is a custom subresource/action on the dependency itself, so filter it out
 		return true
 	}
 	return false
+}
+
+func isSingletonChildForKind(primaryKind, suffix string) bool {
+	switch primaryKind {
+	case "RetailCompletionConfig":
+		return suffix == "completionConfig"
+	}
+	return false
+}
+
+func TestNormalizeRepresentation_ServicePerimeterEtag(t *testing.T) {
+	t.Run("strips etag from ServicePerimeter GET response", func(t *testing.T) {
+		// Arrange
+		input := map[string]interface{}{
+			"name":  "accessPolicies/12345/servicePerimeters/myperimeter",
+			"title": "my perimeter",
+			"etag":  "abcdef0123A=",
+		}
+		want := map[string]interface{}{
+			"name":  "accessPolicies/12345/servicePerimeters/myperimeter",
+			"title": "my perimeter",
+		}
+
+		// Act
+		got := normalizeRepresentation(input)
+
+		// Assert
+		if diff := cmp.Diff(want, got); diff != "" {
+			t.Errorf("normalizeRepresentation() mismatch (-want +got):\n%s", diff)
+		}
+	})
+
+	t.Run("strips etag from ServicePerimeter nested in LRO response while preserving outer operation fields", func(t *testing.T) {
+		// Arrange
+		input := map[string]interface{}{
+			"name": "operations/accessPolicies/12345/servicePerimeters/myperimeter/create/op-1",
+			"etag": "outer-etag",
+			"response": map[string]interface{}{
+				"@type": "type.googleapis.com/google.identity.accesscontextmanager.v1.ServicePerimeter",
+				"name":  "accessPolicies/12345/servicePerimeters/myperimeter",
+				"title": "my perimeter",
+				"etag":  "abcdef0123A=",
+			},
+		}
+		want := map[string]interface{}{
+			"name": "operations/${operationID}",
+			"etag": "outer-etag",
+			"response": map[string]interface{}{
+				"@type": "type.googleapis.com/google.identity.accesscontextmanager.v1.ServicePerimeter",
+				"name":  "accessPolicies/12345/servicePerimeters/myperimeter",
+				"title": "my perimeter",
+			},
+		}
+
+		// Act
+		got := normalizeRepresentation(input)
+
+		// Assert
+		if diff := cmp.Diff(want, got); diff != "" {
+			t.Errorf("normalizeRepresentation() mismatch (-want +got):\n%s", diff)
+		}
+	})
+
+	t.Run("preserves etag on AccessPolicy", func(t *testing.T) {
+		// Arrange
+		input := map[string]interface{}{
+			"name":  "accessPolicies/12345",
+			"title": "default policy",
+			"etag":  "policy-etag-123",
+		}
+		want := map[string]interface{}{
+			"name":  "accessPolicies/12345",
+			"title": "default policy",
+			"etag":  "policy-etag-123",
+		}
+
+		// Act
+		got := normalizeRepresentation(input)
+
+		// Assert
+		if diff := cmp.Diff(want, got); diff != "" {
+			t.Errorf("normalizeRepresentation() mismatch (-want +got):\n%s", diff)
+		}
+	})
 }

@@ -31,17 +31,36 @@ source "${REPO_ROOT}/dev/tools/goimports.sh"
 cd ${REPO_ROOT}/dev/tools/controllerbuilder
 ./generate-proto.sh
 
-
 ${CONTROLLERBUILDER} generate-types \
   --service google.cloud.video.livestream.v1 \
   --api-version livestream.cnrm.cloud.google.com/v1alpha1 \
   --resource LiveStreamAsset:Asset \
-  --resource LiveStreamInput:Input
+  --resource LiveStreamChannel:Channel \
+  --resource LiveStreamInput:Input \
+  --resource LiveStreamDVRSession:DvrSession
 
-${CONTROLLERBUILDER} generate-mapper --service google.cloud.video.livestream.v1 --api-version livestream.cnrm.cloud.google.com/v1alpha1
+${CONTROLLERBUILDER} generate-types \
+  --service google.cloud.video.livestream.v1 \
+  --api-version livestream.cnrm.cloud.google.com/v1alpha1 \
+  --resource LiveStreamClip:Clip \
+  --prepopulate-resource
+
+${CONTROLLERBUILDER} generate-identity \
+  --service google.cloud.video.livestream.v1 \
+  --api-version livestream.cnrm.cloud.google.com/v1alpha1 \
+  --resource LiveStreamDVRSession:DvrSession \
+  --resource LiveStreamClip:Clip
+
+${CONTROLLERBUILDER} generate-mapper \
+  --service google.cloud.video.livestream.v1 \
+  --api-version livestream.cnrm.cloud.google.com/v1alpha1 \
+  --prepopulate-resource
+
 
 cd ${REPO_ROOT}
-dev/tasks/generate-crds
+if [[ -z "${SKIP_GENERATE_CRDS:-}" ]]; then
+  dev/tasks/generate-crds
+fi
 
 if [ -d "${REPO_ROOT}/pkg/controller/direct/livestream" ]; then
   go run -mod=readonly golang.org/x/tools/cmd/goimports@${GOLANG_X_TOOLS_VERSION} -w pkg/controller/direct/livestream/

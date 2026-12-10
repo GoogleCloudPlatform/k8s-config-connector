@@ -17,85 +17,51 @@
 // krm.group: bigqueryreservation.cnrm.cloud.google.com
 // krm.version: v1alpha1
 // proto.service: google.cloud.bigquery.reservation.v1
-// resource: BigQueryReservationCapacityCommitment:CapacityCommitment
+// resource: BigQueryReservationBIReservation:BiReservation
 
 package v1alpha1
 
-/* found existing non-generated go type with proto tag "google.cloud.bigquery.reservation.v1.CapacityCommitment", skipping
+/* found existing non-generated go type with proto tag "google.cloud.bigquery.reservation.v1.BiReservation", skipping
 
-// +kcc:proto=google.cloud.bigquery.reservation.v1.CapacityCommitment
-type CapacityCommitment struct {
+// +kcc:proto=google.cloud.bigquery.reservation.v1.BiReservation
+type BiReservation struct {
+	// Identifier. The resource name of the singleton BI reservation.
+	//  Reservation names have the form
+	//  `projects/{project_id}/locations/{location_id}/biReservation`.
+	// +kcc:proto:field=google.cloud.bigquery.reservation.v1.BiReservation.name
+	Name *string `json:"name,omitempty"`
 
-	// Number of slots in this commitment.
-	// +kcc:proto:field=google.cloud.bigquery.reservation.v1.CapacityCommitment.slot_count
-	SlotCount *int64 `json:"slotCount,omitempty"`
+	// Optional. Size of a reservation, in bytes.
+	// +kcc:proto:field=google.cloud.bigquery.reservation.v1.BiReservation.size
+	Size *int64 `json:"size,omitempty"`
 
-	// Capacity commitment commitment plan.
-	// +kcc:proto:field=google.cloud.bigquery.reservation.v1.CapacityCommitment.plan
-	Plan *string `json:"plan,omitempty"`
-
-	// The plan this capacity commitment is converted to after commitment_end_time
-	//  passes. Once the plan is changed, committed period is extended according to
-	//  commitment plan. Only applicable for ANNUAL and TRIAL commitments.
-	// +kcc:proto:field=google.cloud.bigquery.reservation.v1.CapacityCommitment.renewal_plan
-	RenewalPlan *string `json:"renewalPlan,omitempty"`
-
-	// Applicable only for commitments located within one of the BigQuery
-	//  multi-regions (US or EU).
-	//
-	//  If set to true, this commitment is placed in the organization's
-	//  secondary region which is designated for disaster recovery purposes.
-	//  If false, this commitment is placed in the organization's default region.
-	//
-	//  NOTE: this is a preview feature. Project must be allow-listed in order to
-	//  set this field.
-	// +kcc:proto:field=google.cloud.bigquery.reservation.v1.CapacityCommitment.multi_region_auxiliary
-	MultiRegionAuxiliary *bool `json:"multiRegionAuxiliary,omitempty"`
-
-	// Edition of the capacity commitment.
-	// +kcc:proto:field=google.cloud.bigquery.reservation.v1.CapacityCommitment.edition
-	Edition *string `json:"edition,omitempty"`
+	// Optional. Preferred tables to use BI capacity for.
+	// +kcc:proto:field=google.cloud.bigquery.reservation.v1.BiReservation.preferred_tables
+	PreferredTables []TableReference `json:"preferredTables,omitempty"`
 }
 */
 
-/* found existing non-generated go type with proto tag "google.cloud.bigquery.reservation.v1.CapacityCommitment", skipping
+// +kcc:proto=google.cloud.bigquery.reservation.v1.TableReference
+type TableReference struct {
+	// Optional. The assigned project ID of the project.
+	// +kcc:proto:field=google.cloud.bigquery.reservation.v1.TableReference.project_id
+	ProjectID *string `json:"projectID,omitempty"`
 
-// +kcc:observedstate:proto=google.cloud.bigquery.reservation.v1.CapacityCommitment
-type CapacityCommitmentObservedState struct {
-	// Output only. The resource name of the capacity commitment, e.g.,
-	//  `projects/myproject/locations/US/capacityCommitments/123`
-	//  The commitment_id must only contain lower case alphanumeric characters or
-	//  dashes. It must start with a letter and must not end
-	//  with a dash. Its maximum length is 64 characters.
-	// +kcc:proto:field=google.cloud.bigquery.reservation.v1.CapacityCommitment.name
-	Name *string `json:"name,omitempty"`
+	// Optional. The ID of the dataset in the above project.
+	// +kcc:proto:field=google.cloud.bigquery.reservation.v1.TableReference.dataset_id
+	DatasetID *string `json:"datasetID,omitempty"`
 
-	// Output only. State of the commitment.
-	// +kcc:proto:field=google.cloud.bigquery.reservation.v1.CapacityCommitment.state
-	State *string `json:"state,omitempty"`
+	// Optional. The ID of the table in the above dataset.
+	// +kcc:proto:field=google.cloud.bigquery.reservation.v1.TableReference.table_id
+	TableID *string `json:"tableID,omitempty"`
+}
 
-	// Output only. The start of the current commitment period. It is applicable
-	//  only for ACTIVE capacity commitments. Note after the commitment is renewed,
-	//  commitment_start_time won't be changed. It refers to the start time of the
-	//  original commitment.
-	// +kcc:proto:field=google.cloud.bigquery.reservation.v1.CapacityCommitment.commitment_start_time
-	CommitmentStartTime *string `json:"commitmentStartTime,omitempty"`
+/* found existing non-generated go type with proto tag "google.cloud.bigquery.reservation.v1.BiReservation", skipping
 
-	// Output only. The end of the current commitment period. It is applicable
-	//  only for ACTIVE capacity commitments. Note after renewal,
-	//  commitment_end_time is the time the renewed commitment expires. So it would
-	//  be at a time after commitment_start_time + committed period, because we
-	//  don't change commitment_start_time ,
-	// +kcc:proto:field=google.cloud.bigquery.reservation.v1.CapacityCommitment.commitment_end_time
-	CommitmentEndTime *string `json:"commitmentEndTime,omitempty"`
-
-	// Output only. For FAILED commitment plan, provides the reason of failure.
-	// +kcc:proto:field=google.cloud.bigquery.reservation.v1.CapacityCommitment.failure_status
-	FailureStatus *common.Status `json:"failureStatus,omitempty"`
-
-	// Output only. If true, the commitment is a flat-rate commitment, otherwise,
-	//  it's an edition commitment.
-	// +kcc:proto:field=google.cloud.bigquery.reservation.v1.CapacityCommitment.is_flat_rate
-	IsFlatRate *bool `json:"isFlatRate,omitempty"`
+// +kcc:observedstate:proto=google.cloud.bigquery.reservation.v1.BiReservation
+type BiReservationObservedState struct {
+	// Output only. The last update timestamp of a reservation.
+	// +kcc:proto:field=google.cloud.bigquery.reservation.v1.BiReservation.update_time
+	UpdateTime *string `json:"updateTime,omitempty"`
 }
 */

@@ -44,15 +44,13 @@ func memorystoreInstanceFuzzer() fuzztesting.KRMFuzzer {
 	f.UnimplementedFields.Insert(".endpoints[].connections[].psc_auto_connection.port")
 	// The `state_info` struct in KRM is empty, meaning its subfields are not propagated.
 	f.UnimplementedFields.Insert(".state_info.update_info")
-	f.UnimplementedFields.Insert(".gcs_source")
-
 	f.UnimplementedFields.Insert(".backup_collection")
 
 	f.UnimplementedFields.Insert(".managed_backup_source")
 	f.UnimplementedFields.Insert(".async_instance_endpoints_deletion_enabled")
 	f.UnimplementedFields.Insert(".ondemand_maintenance")
-	f.UnimplementedFields.Insert(".gcs_source")
 
+	f.SpecField(".gcs_source")
 	f.SpecField(".cross_instance_replication_config")
 	f.SpecFields.Insert(".automated_backup_config")
 	f.StatusField(".cross_instance_replication_config.primary_instance.uid")
@@ -68,7 +66,10 @@ func memorystoreInstanceFuzzer() fuzztesting.KRMFuzzer {
 	f.SpecFields.Insert(".persistence_config")
 	f.SpecFields.Insert(".engine_version")
 	f.SpecFields.Insert(".engine_configs")
-	f.SpecFields.Insert(".zone_distribution_config")
+	f.SpecField(".zone_distribution_config.zone")
+	f.SpecField(".zone_distribution_config.mode")
+	f.SpecField(".zone_distribution_config.zones")
+	f.StatusField(".zone_distribution_config.active_zones")
 	f.SpecFields.Insert(".deletion_protection_enabled")
 	f.SpecFields.Insert(".endpoints")
 	f.SpecFields.Insert(".mode")
@@ -97,5 +98,8 @@ func memorystoreInstanceFuzzer() fuzztesting.KRMFuzzer {
 	f.Unimplemented_NotYetTriaged(".server_ca_pool")
 	f.Unimplemented_NotYetTriaged(".rotate_server_certificate")
 	f.Unimplemented_NotYetTriaged(".server_ca_mode")
+	f.Unimplemented_NotYetTriaged(".migration_config")
+	f.Unimplemented_NotYetTriaged(".acl_policy")
+	f.Unimplemented_NotYetTriaged(".acl_policy_info")
 	return f
 }

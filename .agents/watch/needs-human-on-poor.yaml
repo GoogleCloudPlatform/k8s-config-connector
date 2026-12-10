@@ -1,0 +1,37 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# needs-human-on-poor: a PR its assessment graded poor or fair waits on a person.
+# assess-controller (controller and release steps) and assess-types-judgement
+# grade PRs. A poor grade holds the graph (mockgcp requires good or fair) and
+# is usually something the agent cannot fix - the test project not allowlisted
+# for the API, or needing setup; a fair grade lets the graph go on but keeps
+# the PR from merging itself (the merge rules require good). Either way a
+# person has to look, so this labels the PR overseer/needs-human. The assess
+# rules take the label off with the old grade, so it goes away when the PR is
+# graded again or moves to a new head.
+# validate-kind PRs are left out: file-validate-bug already acts on their poor
+# grade. overseer/stop is not added, so the care rules can still fix CI or
+# answer review.
+name: needs-human-on-poor
+description: Label a bot PR graded poor or fair overseer/needs-human, so a person looks at it
+on: pr
+order: 75
+when:
+  author: pool
+  labels:
+    any: [overseer/assessment/poor, overseer/assessment/fair]
+    none: [overseer/needs-human, overseer/validate-kind]
+run:
+  label: [overseer/needs-human]

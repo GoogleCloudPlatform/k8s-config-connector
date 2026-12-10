@@ -21,9 +21,11 @@ import (
 	"path/filepath"
 	stdruntime "runtime"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
+	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/runtime"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/util/repo"
@@ -33,6 +35,7 @@ import (
 	"k8s.io/apimachinery/pkg/util/wait"
 	"k8s.io/client-go/rest"
 	"k8s.io/client-go/tools/leaderelection/resourcelock"
+	"k8s.io/client-go/util/flowcontrol"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/envtest"
 	"sigs.k8s.io/controller-runtime/pkg/manager"
@@ -200,8 +203,8 @@ func TestMultiClusterLeaderElection_TwoManagers(t *testing.T) {
 		}
 
 		// Wait for both lease specs to be updated with identities
-		// We expect mgr1 to set identity="mgr1" in lease1, and mgr2 to set identity="mgr2" in lease2
-		// (Assuming the identity passed to New is what mcleclient uses as candidate ID, which we assume is true after fix)
+		// We expect mgr1 and mgr2 to write their identities (the resource names of their GKE
+		// clusters) to lease1 and lease2.
 
 		if err := waitForCandidate(ctx, kubeClient, leaseNN1); err != nil {
 			t.Fatalf("timed out waiting for lease1 candidate update")
@@ -214,7 +217,7 @@ func TestMultiClusterLeaderElection_TwoManagers(t *testing.T) {
 
 		// Elect mgr1 as the winner (Global Lock Winner)
 		// The mock controller updates ALL leases (in all participating clusters/namespaces) with the winner.
-		winner := "mgr1"
+		winner := testGKECluster("mgr1").ResourceName()
 		if err := leaseController.elect(ctx, winner, testNamespace1, testNamespace2); err != nil {
 			t.Fatalf("error electing candidate: %v", err)
 		}
@@ -259,13 +262,13 @@ func waitForObject(ctx context.Context, c client.Client, nn types.NamespacedName
 	})
 }
 
-func newTestManagerWithConfig(t *testing.T, cfg *rest.Config, identity string, namespace string) (manager.Manager, *startSignal) {
+func newTestManagerWithConfig(t *testing.T, cfg *rest.Config, clusterName string, namespace string) (manager.Manager, *startSignal) {
 	t.Helper()
 
 	mclConfig := &operatorv1beta1.MultiClusterLeaseSpec{
-		LeaseName:                testLeaseName,
-		Namespace:                namespace,
-		ClusterCandidateIdentity: identity,
+		LeaseName:  testLeaseName,
+		Namespace:  namespace,
+		GKECluster: testGKECluster(clusterName),
 	}
 
 	kccCfg := Config{
@@ -276,7 +279,7 @@ func newTestManagerWithConfig(t *testing.T, cfg *rest.Config, identity string, n
 			},
 			HealthProbeBindAddress: "0",
 			LeaderElection:         false,
-			LeaderElectionID:       identity,
+			LeaderElectionID:       clusterName,
 		},
 		MultiClusterLease: true,
 		testConfig: testConfig{
@@ -288,15 +291,21 @@ func newTestManagerWithConfig(t *testing.T, cfg *rest.Config, identity string, n
 
 	mgr, err := New(context.Background(), cfg, kccCfg)
 	if err != nil {
-		t.Fatalf("error creating new manager for %s: %v", identity, err)
+		t.Fatalf("error creating new manager for %s: %v", clusterName, err)
 	}
 
 	signal := &startSignal{started: make(chan struct{})}
 	if err := mgr.Add(signal); err != nil {
-		t.Fatalf("error adding start signal to manager %s: %v", identity, err)
+		t.Fatalf("error adding start signal to manager %s: %v", clusterName, err)
 	}
 
 	return mgr, signal
+}
+
+// testGKECluster returns the GKE cluster of a test candidate. Its resource name is the
+// candidate's identity in the election.
+func testGKECluster(name string) *operatorv1beta1.GKECluster {
+	return &operatorv1beta1.GKECluster{Project: "test-project", Location: "us-central1", Name: name}
 }
 
 // MockLock implements resourcelock.Interface
@@ -399,7 +408,8 @@ func TestSplitBrainProtection(t *testing.T) {
 			// Use a unique namespace for each test case
 			ns := strings.ReplaceAll(strings.ToLower(tc.name), " ", "-")
 			leaseName := "test-lease"
-			localIdentity := "my-manager"
+			localCluster := testGKECluster("my-manager")
+			localIdentity := localCluster.ResourceName()
 
 			// Create namespace
 			namespaceObj := &corev1.Namespace{
@@ -452,15 +462,15 @@ func TestSplitBrainProtection(t *testing.T) {
 						BindAddress: "0",
 					},
 					LeaderElection:   false,
-					LeaderElectionID: localIdentity,
+					LeaderElectionID: localCluster.Name,
 				},
 				MultiClusterLease: true,
 				testConfig: testConfig{
 					skipControllerRegistration: true,
 					multiClusterLeaseConfig: &operatorv1beta1.MultiClusterLeaseSpec{
-						LeaseName:                leaseName,
-						Namespace:                ns,
-						ClusterCandidateIdentity: localIdentity,
+						LeaseName:  leaseName,
+						Namespace:  ns,
+						GKECluster: localCluster,
 					},
 					suppressExitOnLeadershipLoss: true,
 				},
@@ -505,5 +515,207 @@ func TestSplitBrainProtection(t *testing.T) {
 				t.Fatal("Timed out waiting for split-brain protection to trigger")
 			}
 		})
+	}
+}
+
+// With multi-cluster leader election enabled, the manager follows the ConfigConnector object:
+// it takes part in the election if the object configures a lease, and runs without leader
+// election if it doesn't. If the object is missing, the manager isn't created: it can't tell
+// whether another cluster leads, so it must not run without leader election.
+func TestMultiClusterLeaseFromConfigConnector(t *testing.T) {
+	ctx := context.Background()
+	cfg, kubeClient := startSyncerEnvtest(t)
+
+	newManager := func() (manager.Manager, error) {
+		return New(ctx, cfg, Config{
+			ManagerOptions: manager.Options{
+				Metrics:                metricsserver.Options{BindAddress: "0"},
+				HealthProbeBindAddress: "0",
+			},
+			MultiClusterLease: true,
+			testConfig:        testConfig{skipControllerRegistration: true},
+		})
+	}
+	wantNoElection := func() {
+		t.Helper()
+		mgr, err := newManager()
+		if err != nil {
+			t.Errorf("New: %v", err)
+			return
+		}
+		if _, ok := mgr.(*leaderElectionManager); ok {
+			t.Errorf("the manager takes part in an election, want it to run without leader election")
+		}
+	}
+
+	// There is no ConfigConnector object.
+	want := `ConfigConnector "configconnector.core.cnrm.cloud.google.com" not found; refusing to run without leader election`
+	if _, err := newManager(); err == nil || !strings.Contains(err.Error(), want) {
+		t.Errorf("New: got error %v, want an error containing %q", err, want)
+	}
+
+	// The ConfigConnector object doesn't configure a lease, without and with other experiments.
+	cc := &operatorv1beta1.ConfigConnector{
+		ObjectMeta: metav1.ObjectMeta{Name: operatorv1beta1.ConfigConnectorAllowedName},
+		Spec:       operatorv1beta1.ConfigConnectorSpec{Mode: "cluster"},
+	}
+	if err := kubeClient.Create(ctx, cc); err != nil {
+		t.Fatalf("creating ConfigConnector: %v", err)
+	}
+	wantNoElection()
+
+	cc.Spec.Experiments = &operatorv1beta1.CCExperiments{
+		MaxConcurrentReconcilesOverrides: map[string]int{"BigQueryDataset.bigquery.cnrm.cloud.google.com": 50},
+	}
+	if err := kubeClient.Update(ctx, cc); err != nil {
+		t.Fatalf("updating ConfigConnector: %v", err)
+	}
+	wantNoElection()
+
+	// The ConfigConnector object configures a lease: the manager takes part in the election.
+	cluster := testGKECluster("cluster-a")
+	cc.Spec.Experiments.MultiClusterLease = &operatorv1beta1.MultiClusterLeaseSpec{
+		LeaseName:  testLeaseName,
+		Namespace:  "cnrm-system",
+		GKECluster: cluster,
+	}
+	if err := kubeClient.Update(ctx, cc); err != nil {
+		t.Fatalf("updating ConfigConnector: %v", err)
+	}
+	mgr, err := newManager()
+	if err != nil {
+		t.Fatalf("New: %v", err)
+	}
+	lem, ok := mgr.(*leaderElectionManager)
+	if !ok {
+		t.Fatalf("manager is not *leaderElectionManager, it is %T", mgr)
+	}
+	if got, want := lem.leConfig.Lock.Identity(), cluster.ResourceName(); got != want {
+		t.Errorf("identity in the election is %q, want %q", got, want)
+	}
+}
+
+type countingRateLimiter struct {
+	flowcontrol.RateLimiter
+	count atomic.Int64
+}
+
+func (c *countingRateLimiter) TryAccept() bool {
+	c.count.Add(1)
+	return c.RateLimiter.TryAccept()
+}
+
+func (c *countingRateLimiter) Accept() {
+	c.count.Add(1)
+	c.RateLimiter.Accept()
+}
+
+func (c *countingRateLimiter) Wait(ctx context.Context) error {
+	c.count.Add(1)
+	return c.RateLimiter.Wait(ctx)
+}
+
+func TestMultiClusterLeaseLockHasItsOwnRateLimiter(t *testing.T) {
+	ctx := context.Background()
+	cfg, kubeClient := startSyncerEnvtest(t)
+
+	ns := "cnrm-system"
+	namespaceObj := &corev1.Namespace{ObjectMeta: metav1.ObjectMeta{Name: ns}}
+	if err := kubeClient.Create(ctx, namespaceObj); err != nil && !apierrors.IsAlreadyExists(err) {
+		t.Fatalf("creating namespace %s: %v", ns, err)
+	}
+
+	limiter := &countingRateLimiter{RateLimiter: flowcontrol.NewFakeAlwaysRateLimiter()}
+	cfg.RateLimiter = limiter
+
+	cluster := testGKECluster("cluster-a")
+	kccCfg := Config{
+		ManagerOptions: manager.Options{
+			Metrics:                metricsserver.Options{BindAddress: "0"},
+			HealthProbeBindAddress: "0",
+		},
+		MultiClusterLease: true,
+		testConfig: testConfig{
+			skipControllerRegistration: true,
+			multiClusterLeaseConfig: &operatorv1beta1.MultiClusterLeaseSpec{
+				LeaseName:  testLeaseName,
+				Namespace:  ns,
+				GKECluster: cluster,
+			},
+			suppressExitOnLeadershipLoss: true,
+		},
+	}
+	mgr, err := New(ctx, cfg, kccCfg)
+	if err != nil {
+		t.Fatalf("New: %v", err)
+	}
+	lem, ok := mgr.(*leaderElectionManager)
+	if !ok {
+		t.Fatalf("manager is not *leaderElectionManager, it is %T", mgr)
+	}
+
+	record := resourcelock.LeaderElectionRecord{
+		HolderIdentity:       cluster.ResourceName(),
+		LeaseDurationSeconds: 1,
+	}
+	_ = lem.leConfig.Lock.Create(ctx, record)
+	if _, _, err := lem.leConfig.Lock.Get(ctx); err != nil {
+		t.Fatalf("Lock.Get: %v", err)
+	}
+
+	lease := &mclv1alpha1.MultiClusterLease{}
+	if err := kubeClient.Get(ctx, types.NamespacedName{Namespace: ns, Name: testLeaseName}, lease); err != nil {
+		t.Fatalf("lease was not created: %v", err)
+	}
+
+	if count := limiter.count.Load(); count != 0 {
+		t.Errorf("%d requests of the lock went through the rate limiter that the manager's clients share, want 0", count)
+	}
+
+	// Verify that the manager's own client still uses the shared rate limiter.
+	if err := mgr.GetAPIReader().Get(ctx, types.NamespacedName{Namespace: ns, Name: testLeaseName}, lease); err != nil {
+		t.Fatalf("reading lease through manager: %v", err)
+	}
+	if count := limiter.count.Load(); count == 0 {
+		t.Errorf("requests of the manager did not go through the shared rate limiter, want > 0")
+	}
+}
+
+func TestLockRESTConfig(t *testing.T) {
+	if got := lockRESTConfig(nil); got != nil {
+		t.Fatalf("lockRESTConfig(nil) = %v, want nil", got)
+	}
+
+	origLimiter := flowcontrol.NewFakeAlwaysRateLimiter()
+	cfg := &rest.Config{
+		Host:        "https://example.com",
+		RateLimiter: origLimiter,
+	}
+	got := lockRESTConfig(cfg)
+	if got == nil {
+		t.Fatal("lockRESTConfig returned nil")
+	}
+	if got == cfg {
+		t.Fatal("lockRESTConfig returned the original rest.Config pointer, want a copy")
+	}
+	if cfg.RateLimiter != origLimiter {
+		t.Errorf("original restConfig.RateLimiter was mutated")
+	}
+	if got.RateLimiter == nil {
+		t.Fatal("lockRESTConfig RateLimiter is nil")
+	}
+	if got.RateLimiter == origLimiter {
+		t.Errorf("lockRESTConfig RateLimiter shares the same rate limiter as restConfig")
+	}
+	if qps := got.RateLimiter.QPS(); qps != lockClientQPS {
+		t.Errorf("got RateLimiter.QPS() = %v, want %v", qps, float32(lockClientQPS))
+	}
+	for i := 0; i < lockClientBurst; i++ {
+		if !got.RateLimiter.TryAccept() {
+			t.Fatalf("TryAccept() returned false on call %d, want true (burst = %d)", i+1, lockClientBurst)
+		}
+	}
+	if got.RateLimiter.TryAccept() {
+		t.Errorf("TryAccept() returned true after %d burst calls, want false", lockClientBurst)
 	}
 }

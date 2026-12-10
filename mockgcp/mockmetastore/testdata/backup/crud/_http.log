@@ -65,7 +65,7 @@ X-Xss-Protection: 0
       "createTime": "2024-04-01T12:34:56.123456Z",
       "databaseType": "MYSQL",
       "encryptionConfig": {},
-      "endpointUri": "thrift://mock-endpoint:9083",
+      "endpointUri": "thrift://10.0.0.1:9083",
       "hiveMetastoreConfig": {
         "configOverrides": {
           "hive.metastore.warehouse.dir": "gs://gcs-bucket-test-service-${uniqueId}/hive-warehouse"
@@ -82,7 +82,7 @@ X-Xss-Protection: 0
         "logFormat": "JSON"
       },
       "tier": "DEVELOPER",
-      "uid": "test-service-${uniqueId}",
+      "uid": "111111111111111111111",
       "updateTime": "2024-04-01T12:34:56.123456Z"
     },
     "state": "ACTIVE"
@@ -115,7 +115,7 @@ X-Xss-Protection: 0
     "createTime": "2024-04-01T12:34:56.123456Z",
     "databaseType": "MYSQL",
     "encryptionConfig": {},
-    "endpointUri": "thrift://mock-endpoint:9083",
+    "endpointUri": "thrift://10.0.0.1:9083",
     "hiveMetastoreConfig": {
       "configOverrides": {
         "hive.metastore.warehouse.dir": "gs://gcs-bucket-test-service-${uniqueId}/hive-warehouse"
@@ -132,7 +132,7 @@ X-Xss-Protection: 0
       "logFormat": "JSON"
     },
     "tier": "DEVELOPER",
-    "uid": "test-service-${uniqueId}",
+    "uid": "111111111111111111111",
     "updateTime": "2024-04-01T12:34:56.123456Z"
   },
   "state": "ACTIVE"

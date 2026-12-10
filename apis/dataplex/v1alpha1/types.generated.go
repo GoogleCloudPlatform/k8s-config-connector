@@ -22,13 +22,59 @@
 // resource: DataplexTask:Task
 // resource: DataplexEntryGroup:EntryGroup
 // resource: DataplexEntryType:EntryType
-// resource: DataplexDataTaxonomy:DataTaxonomy
 // resource: DataplexAspectType:AspectType
 // resource: DataplexDataScan:DataScan
 // resource: DataplexMetadataJob:MetadataJob
 // resource: DataplexMetadataFeed:MetadataFeed
+// resource: DataplexAsset:Asset
+// resource: DataplexDataAsset:DataAsset
+// resource: DataplexEncryptionConfig:EncryptionConfig
+// resource: DataplexEntity:Entity
+// resource: DataplexEntry:Entry
+// resource: DataplexEntryLink:EntryLink
+// resource: DataplexGlossaryCategory:GlossaryCategory
+// resource: DataplexGlossaryTerm:GlossaryTerm
+// resource: DataplexContent:Content
+// resource: DataplexEnvironment:Environment
+// resource: DataplexGlossary:Glossary
+// resource: DataplexPartition:Partition
 
 package v1alpha1
+
+import (
+	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
+)
+
+// +kcc:proto=google.cloud.dataplex.v1.Aspect
+type Aspect struct {
+
+	// Required. The content of the aspect, according to its aspect type schema.
+	//  The maximum size of the field is 120KB (encoded as UTF-8).
+	// +kcc:proto:field=google.cloud.dataplex.v1.Aspect.data
+	// +required
+	Data apiextensionsv1.JSON `json:"data,omitempty"`
+
+	// Optional. Information related to the source system of the aspect.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Aspect.aspect_source
+	AspectSource *AspectSource `json:"aspectSource,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dataplex.v1.AspectSource
+type AspectSource struct {
+	// The time the aspect was created in the source system.
+	// +kcc:proto:field=google.cloud.dataplex.v1.AspectSource.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// The time the aspect was last updated in the source system.
+	// +kcc:proto:field=google.cloud.dataplex.v1.AspectSource.update_time
+	UpdateTime *string `json:"updateTime,omitempty"`
+
+	// The version of the data format used to produce this data. This field is
+	//  used to indicated when the underlying data format changes (e.g., schema
+	//  modifications, changes to the source URL format definition, etc).
+	// +kcc:proto:field=google.cloud.dataplex.v1.AspectSource.data_version
+	DataVersion *string `json:"dataVersion,omitempty"`
+}
 
 // +kcc:proto=google.cloud.dataplex.v1.AspectType.Authorization
 type AspectType_Authorization struct {
@@ -98,6 +144,163 @@ type AspectType_MetadataTemplate_EnumValue struct {
 	Deprecated *string `json:"deprecated,omitempty"`
 }
 
+// +kcc:proto=google.cloud.dataplex.v1.Asset.DiscoverySpec
+type Asset_DiscoverySpec struct {
+	// Optional. Whether discovery is enabled.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Asset.DiscoverySpec.enabled
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// Optional. The list of patterns to apply for selecting data to include
+	//  during discovery if only a subset of the data should considered.  For
+	//  Cloud Storage bucket assets, these are interpreted as glob patterns used
+	//  to match object names. For BigQuery dataset assets, these are interpreted
+	//  as patterns to match table names.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Asset.DiscoverySpec.include_patterns
+	IncludePatterns []string `json:"includePatterns,omitempty"`
+
+	// Optional. The list of patterns to apply for selecting data to exclude
+	//  during discovery.  For Cloud Storage bucket assets, these are interpreted
+	//  as glob patterns used to match object names. For BigQuery dataset assets,
+	//  these are interpreted as patterns to match table names.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Asset.DiscoverySpec.exclude_patterns
+	ExcludePatterns []string `json:"excludePatterns,omitempty"`
+
+	// Optional. Configuration for CSV data.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Asset.DiscoverySpec.csv_options
+	CsvOptions *Asset_DiscoverySpec_CsvOptions `json:"csvOptions,omitempty"`
+
+	// Optional. Configuration for Json data.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Asset.DiscoverySpec.json_options
+	JsonOptions *Asset_DiscoverySpec_JsonOptions `json:"jsonOptions,omitempty"`
+
+	// Optional. Cron schedule (https://en.wikipedia.org/wiki/Cron) for
+	//  running discovery periodically. Successive discovery runs must be
+	//  scheduled at least 60 minutes apart. The default value is to run
+	//  discovery every 60 minutes.
+	//
+	//  To explicitly set a timezone to the cron tab, apply a prefix in the
+	//  cron tab: "CRON_TZ=${IANA_TIME_ZONE}" or TZ=${IANA_TIME_ZONE}".
+	//  The ${IANA_TIME_ZONE} may only be a valid string from IANA time zone
+	//  database. For example, `CRON_TZ=America/New_York 1 * * * *`, or
+	//  `TZ=America/New_York 1 * * * *`.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Asset.DiscoverySpec.schedule
+	Schedule *string `json:"schedule,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dataplex.v1.Asset.DiscoverySpec.CsvOptions
+type Asset_DiscoverySpec_CsvOptions struct {
+	// Optional. The number of rows to interpret as header rows that should be
+	//  skipped when reading data rows.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Asset.DiscoverySpec.CsvOptions.header_rows
+	HeaderRows *int32 `json:"headerRows,omitempty"`
+
+	// Optional. The delimiter being used to separate values. This defaults to
+	//  ','.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Asset.DiscoverySpec.CsvOptions.delimiter
+	Delimiter *string `json:"delimiter,omitempty"`
+
+	// Optional. The character encoding of the data. The default is UTF-8.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Asset.DiscoverySpec.CsvOptions.encoding
+	Encoding *string `json:"encoding,omitempty"`
+
+	// Optional. Whether to disable the inference of data type for CSV data.
+	//  If true, all columns will be registered as strings.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Asset.DiscoverySpec.CsvOptions.disable_type_inference
+	DisableTypeInference *bool `json:"disableTypeInference,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dataplex.v1.Asset.DiscoverySpec.JsonOptions
+type Asset_DiscoverySpec_JsonOptions struct {
+	// Optional. The character encoding of the data. The default is UTF-8.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Asset.DiscoverySpec.JsonOptions.encoding
+	Encoding *string `json:"encoding,omitempty"`
+
+	// Optional. Whether to disable the inference of data type for Json data.
+	//  If true, all columns will be registered as their primitive types
+	//  (strings, number or boolean).
+	// +kcc:proto:field=google.cloud.dataplex.v1.Asset.DiscoverySpec.JsonOptions.disable_type_inference
+	DisableTypeInference *bool `json:"disableTypeInference,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dataplex.v1.Asset.DiscoveryStatus
+type Asset_DiscoveryStatus struct {
+	// The current status of the discovery feature.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Asset.DiscoveryStatus.state
+	State *string `json:"state,omitempty"`
+
+	// Additional information about the current state.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Asset.DiscoveryStatus.message
+	Message *string `json:"message,omitempty"`
+
+	// Last update time of the status.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Asset.DiscoveryStatus.update_time
+	UpdateTime *string `json:"updateTime,omitempty"`
+
+	// The start time of the last discovery run.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Asset.DiscoveryStatus.last_run_time
+	LastRunTime *string `json:"lastRunTime,omitempty"`
+
+	// Data Stats of the asset reported by discovery.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Asset.DiscoveryStatus.stats
+	Stats *Asset_DiscoveryStatus_Stats `json:"stats,omitempty"`
+
+	// The duration of the last discovery run.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Asset.DiscoveryStatus.last_run_duration
+	LastRunDuration *string `json:"lastRunDuration,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dataplex.v1.Asset.DiscoveryStatus.Stats
+type Asset_DiscoveryStatus_Stats struct {
+	// The count of data items within the referenced resource.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Asset.DiscoveryStatus.Stats.data_items
+	DataItems *int64 `json:"dataItems,omitempty"`
+
+	// The number of stored data bytes within the referenced resource.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Asset.DiscoveryStatus.Stats.data_size
+	DataSize *int64 `json:"dataSize,omitempty"`
+
+	// The count of table entities within the referenced resource.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Asset.DiscoveryStatus.Stats.tables
+	Tables *int64 `json:"tables,omitempty"`
+
+	// The count of fileset entities within the referenced resource.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Asset.DiscoveryStatus.Stats.filesets
+	Filesets *int64 `json:"filesets,omitempty"`
+}
+
+/* unreachable type Asset_ResourceStatus
+// +kcc:proto=google.cloud.dataplex.v1.Asset.ResourceStatus
+type Asset_ResourceStatus struct {
+	// The current state of the managed resource.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Asset.ResourceStatus.state
+	State *string `json:"state,omitempty"`
+
+	// Additional information about the current state.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Asset.ResourceStatus.message
+	Message *string `json:"message,omitempty"`
+
+	// Last update time of the status.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Asset.ResourceStatus.update_time
+	UpdateTime *string `json:"updateTime,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.dataplex.v1.Asset.SecurityStatus
+type Asset_SecurityStatus struct {
+	// The current state of the security policy applied to the attached
+	//  resource.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Asset.SecurityStatus.state
+	State *string `json:"state,omitempty"`
+
+	// Additional information about the current state.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Asset.SecurityStatus.message
+	Message *string `json:"message,omitempty"`
+
+	// Last update time of the status.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Asset.SecurityStatus.update_time
+	UpdateTime *string `json:"updateTime,omitempty"`
+}
+
 // +kcc:proto=google.cloud.dataplex.v1.AssetStatus
 type AssetStatus struct {
 	// Last update time of the status.
@@ -112,6 +315,44 @@ type AssetStatus struct {
 	//  attached resources.
 	// +kcc:proto:field=google.cloud.dataplex.v1.AssetStatus.security_policy_applying_assets
 	SecurityPolicyApplyingAssets *int32 `json:"securityPolicyApplyingAssets,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dataplex.v1.Content.Notebook
+type Content_Notebook struct {
+	// Required. Kernel Type of the notebook.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Content.Notebook.kernel_type
+	// +required
+	KernelType *string `json:"kernelType,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dataplex.v1.Content.SqlScript
+type Content_SQLScript struct {
+	// Required. Query Engine to be used for the Sql Query.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Content.SqlScript.engine
+	// +required
+	Engine *string `json:"engine,omitempty"`
+}
+
+/* unreachable type DataAccessSpec
+// +kcc:proto=google.cloud.dataplex.v1.DataAccessSpec
+type DataAccessSpec struct {
+	// Optional. The format of strings follows the pattern followed by IAM in the
+	//  bindings. user:{email}, serviceAccount:{email} group:{email}.
+	//  The set of principals to be granted reader role on data
+	//  stored within resources.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataAccessSpec.readers
+	Readers []string `json:"readers,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.dataplex.v1.DataAsset.AccessGroupConfig
+type DataAsset_AccessGroupConfig struct {
+	// Optional. IAM roles granted on the resource to this access group. Role
+	//  name follows https://cloud.google.com/iam/docs/reference/rest/v1/roles.
+	//
+	//  Example: `[ "roles/bigquery.dataViewer" ]`
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataAsset.AccessGroupConfig.iam_roles
+	IAMRoles []string `json:"iamRoles,omitempty"`
 }
 
 /* unreachable type DataDiscoveryResult
@@ -238,6 +479,80 @@ type DataDiscoverySpec_StorageConfig_JsonOptions struct {
 	// +kcc:proto:field=google.cloud.dataplex.v1.DataDiscoverySpec.StorageConfig.JsonOptions.type_inference_disabled
 	TypeInferenceDisabled *bool `json:"typeInferenceDisabled,omitempty"`
 }
+
+/* unreachable type DataDiscoverySpec_StorageConfig_UnstructuredDataOptions
+// +kcc:proto=google.cloud.dataplex.v1.DataDiscoverySpec.StorageConfig.UnstructuredDataOptions
+type DataDiscoverySpec_StorageConfig_UnstructuredDataOptions struct {
+	// Optional. Specifies whether deeper semantic inference over the objects'
+	//  contents using GenAI is enabled.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataDiscoverySpec.StorageConfig.UnstructuredDataOptions.semantic_inference_enabled
+	SemanticInferenceEnabled *bool `json:"semanticInferenceEnabled,omitempty"`
+}
+*/
+
+/* unreachable type DataDocumentationResult
+// +kcc:proto=google.cloud.dataplex.v1.DataDocumentationResult
+type DataDocumentationResult struct {
+}
+*/
+
+/* unreachable type DataDocumentationResult_DatasetResult
+// +kcc:proto=google.cloud.dataplex.v1.DataDocumentationResult.DatasetResult
+type DataDocumentationResult_DatasetResult struct {
+}
+*/
+
+/* unreachable type DataDocumentationResult_Field
+// +kcc:proto=google.cloud.dataplex.v1.DataDocumentationResult.Field
+type DataDocumentationResult_Field struct {
+}
+*/
+
+/* unreachable type DataDocumentationResult_Query
+// +kcc:proto=google.cloud.dataplex.v1.DataDocumentationResult.Query
+type DataDocumentationResult_Query struct {
+}
+*/
+
+/* unreachable type DataDocumentationResult_Schema
+// +kcc:proto=google.cloud.dataplex.v1.DataDocumentationResult.Schema
+type DataDocumentationResult_Schema struct {
+}
+*/
+
+/* unreachable type DataDocumentationResult_SchemaRelationship
+// +kcc:proto=google.cloud.dataplex.v1.DataDocumentationResult.SchemaRelationship
+type DataDocumentationResult_SchemaRelationship struct {
+}
+*/
+
+/* unreachable type DataDocumentationResult_SchemaRelationship_SchemaPaths
+// +kcc:proto=google.cloud.dataplex.v1.DataDocumentationResult.SchemaRelationship.SchemaPaths
+type DataDocumentationResult_SchemaRelationship_SchemaPaths struct {
+}
+*/
+
+/* unreachable type DataDocumentationResult_TableResult
+// +kcc:proto=google.cloud.dataplex.v1.DataDocumentationResult.TableResult
+type DataDocumentationResult_TableResult struct {
+}
+*/
+
+/* unreachable type DataDocumentationSpec
+// +kcc:proto=google.cloud.dataplex.v1.DataDocumentationSpec
+type DataDocumentationSpec struct {
+	// Optional. Whether to publish result to Dataplex Catalog.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataDocumentationSpec.catalog_publishing_enabled
+	CatalogPublishingEnabled *bool `json:"catalogPublishingEnabled,omitempty"`
+
+	// Optional. Specifies which components of the data documentation to generate.
+	//  Any component that is required to generate the specified components will
+	//  also be generated. If no generation scope is specified, all available
+	//  documentation components will be generated.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataDocumentationSpec.generation_scopes
+	GenerationScopes []string `json:"generationScopes,omitempty"`
+}
+*/
 
 /* unreachable type DataProfileResult
 // +kcc:proto=google.cloud.dataplex.v1.DataProfileResult
@@ -512,6 +827,12 @@ type DataQualityResult struct {
 }
 */
 
+/* unreachable type DataQualityResult_AnomalyDetectionGeneratedAssets
+// +kcc:proto=google.cloud.dataplex.v1.DataQualityResult.AnomalyDetectionGeneratedAssets
+type DataQualityResult_AnomalyDetectionGeneratedAssets struct {
+}
+*/
+
 /* unreachable type DataQualityResult_PostScanActionsResult_BigQueryExportResult
 // +kcc:proto=google.cloud.dataplex.v1.DataQualityResult.PostScanActionsResult.BigQueryExportResult
 type DataQualityResult_PostScanActionsResult_BigQueryExportResult struct {
@@ -618,6 +939,21 @@ type DataQualityRule struct {
 	Suspended *bool `json:"suspended,omitempty"`
 }
 
+/* unreachable type DataQualityRule_DebugQuery
+// +kcc:proto=google.cloud.dataplex.v1.DataQualityRule.DebugQuery
+type DataQualityRule_DebugQuery struct {
+	// Optional. Specifies the description of the debug query.
+	//
+	//  * The maximum length is 1,024 characters.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityRule.DebugQuery.description
+	Description *string `json:"description,omitempty"`
+
+	// Required. Specifies the SQL statement to be executed.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityRule.DebugQuery.sql_statement
+	SQLStatement *string `json:"sqlStatement,omitempty"`
+}
+*/
+
 // +kcc:proto=google.cloud.dataplex.v1.DataQualityRule.RangeExpectation
 type DataQualityRule_RangeExpectation struct {
 	// Optional. The minimum column value allowed for a row to pass this
@@ -660,6 +996,30 @@ type DataQualityRule_RowConditionExpectation struct {
 	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityRule.RowConditionExpectation.sql_expression
 	SQLExpression *string `json:"sqlExpression,omitempty"`
 }
+
+/* unreachable type DataQualityRule_RuleSource
+// +kcc:proto=google.cloud.dataplex.v1.DataQualityRule.RuleSource
+type DataQualityRule_RuleSource struct {
+}
+*/
+
+/* unreachable type DataQualityRule_RuleSource_RulePathElement
+// +kcc:proto=google.cloud.dataplex.v1.DataQualityRule.RuleSource.RulePathElement
+type DataQualityRule_RuleSource_RulePathElement struct {
+}
+*/
+
+/* unreachable type DataQualityRule_RuleSource_RulePathElement_EntryLinkSource
+// +kcc:proto=google.cloud.dataplex.v1.DataQualityRule.RuleSource.RulePathElement.EntryLinkSource
+type DataQualityRule_RuleSource_RulePathElement_EntryLinkSource struct {
+}
+*/
+
+/* unreachable type DataQualityRule_RuleSource_RulePathElement_EntrySource
+// +kcc:proto=google.cloud.dataplex.v1.DataQualityRule.RuleSource.RulePathElement.EntrySource
+type DataQualityRule_RuleSource_RulePathElement_EntrySource struct {
+}
+*/
 
 // +kcc:proto=google.cloud.dataplex.v1.DataQualityRule.SetExpectation
 type DataQualityRule_SetExpectation struct {
@@ -716,6 +1076,76 @@ type DataQualityRule_TableConditionExpectation struct {
 	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityRule.TableConditionExpectation.sql_expression
 	SQLExpression *string `json:"sqlExpression,omitempty"`
 }
+
+/* unreachable type DataQualityRule_TemplateReference
+// +kcc:proto=google.cloud.dataplex.v1.DataQualityRule.TemplateReference
+type DataQualityRule_TemplateReference struct {
+	// Required. The template entry name. Entry must be of EntryType
+	//  `projects/dataplex-types/locations/global/entryTypes/data-quality-rule-template`
+	//  and contains top-level aspect of AspectType
+	//  `projects/dataplex-types/locations/global/aspectTypes/data-quality-rule-template`.
+	//  The format is:
+	//  `projects/{project_id_or_number}/locations/{location_id}/entryGroups/{entry_group_id}/entries/{entry_id}`
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityRule.TemplateReference.name
+	Name *string `json:"name,omitempty"`
+
+	// TODO: unsupported map type with key string and value message
+
+}
+*/
+
+/* unreachable type DataQualityRule_TemplateReference_ParameterValue
+// +kcc:proto=google.cloud.dataplex.v1.DataQualityRule.TemplateReference.ParameterValue
+type DataQualityRule_TemplateReference_ParameterValue struct {
+	// Required. Represents the string value of the parameter.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityRule.TemplateReference.ParameterValue.value
+	Value *string `json:"value,omitempty"`
+}
+*/
+
+/* unreachable type DataQualityRuleResult_DebugQueryResult
+// +kcc:proto=google.cloud.dataplex.v1.DataQualityRuleResult.DebugQueryResult
+type DataQualityRuleResult_DebugQueryResult struct {
+	// Specifies the name of the result. Available if provided with an explicit
+	//  alias using `[AS] alias`.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityRuleResult.DebugQueryResult.name
+	Name *string `json:"name,omitempty"`
+
+	// Indicates the data type of the result. For more information, see
+	//  [BigQuery data
+	//  types](https://cloud.google.com/bigquery/docs/reference/standard-sql/data-types).
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityRuleResult.DebugQueryResult.type
+	Type *string `json:"type,omitempty"`
+
+	// Represents the value of the result as a string.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityRuleResult.DebugQueryResult.value
+	Value *string `json:"value,omitempty"`
+}
+*/
+
+/* unreachable type DataQualityRuleResult_DebugQueryResultSet
+// +kcc:proto=google.cloud.dataplex.v1.DataQualityRuleResult.DebugQueryResultSet
+type DataQualityRuleResult_DebugQueryResultSet struct {
+}
+*/
+
+/* unreachable type DataQualityRuleTemplate
+// +kcc:proto=google.cloud.dataplex.v1.DataQualityRuleTemplate
+type DataQualityRuleTemplate struct {
+}
+*/
+
+/* unreachable type DataQualityRuleTemplate_ParameterDescription
+// +kcc:proto=google.cloud.dataplex.v1.DataQualityRuleTemplate.ParameterDescription
+type DataQualityRuleTemplate_ParameterDescription struct {
+}
+*/
+
+/* unreachable type DataQualityRuleTemplate_SQL
+// +kcc:proto=google.cloud.dataplex.v1.DataQualityRuleTemplate.Sql
+type DataQualityRuleTemplate_SQL struct {
+}
+*/
 
 // +kcc:proto=google.cloud.dataplex.v1.DataQualitySpec
 type DataQualitySpec struct {
@@ -827,6 +1257,90 @@ type DataScan_ExecutionStatus struct {
 	LatestJobCreateTime *string `json:"latestJobCreateTime,omitempty"`
 }
 
+/* unreachable type DataScanCatalogPublishingStatus
+// +kcc:proto=google.cloud.dataplex.v1.DataScanCatalogPublishingStatus
+type DataScanCatalogPublishingStatus struct {
+}
+*/
+
+/* unreachable type EncryptionConfig_FailureDetails
+// +kcc:proto=google.cloud.dataplex.v1.EncryptionConfig.FailureDetails
+type EncryptionConfig_FailureDetails struct {
+}
+*/
+
+/* unreachable type Entity_CompatibilityStatus
+// +kcc:proto=google.cloud.dataplex.v1.Entity.CompatibilityStatus
+type Entity_CompatibilityStatus struct {
+}
+*/
+
+/* unreachable type Entity_CompatibilityStatus_Compatibility
+// +kcc:proto=google.cloud.dataplex.v1.Entity.CompatibilityStatus.Compatibility
+type Entity_CompatibilityStatus_Compatibility struct {
+}
+*/
+
+// +kcc:proto=google.cloud.dataplex.v1.EntrySource
+type EntrySource struct {
+	// The name of the resource in the source system.
+	//  Maximum length is 4,000 characters.
+	// +kcc:proto:field=google.cloud.dataplex.v1.EntrySource.resource
+	Resource *string `json:"resource,omitempty"`
+
+	// The name of the source system.
+	//  Maximum length is 64 characters.
+	// +kcc:proto:field=google.cloud.dataplex.v1.EntrySource.system
+	System *string `json:"system,omitempty"`
+
+	// The platform containing the source system.
+	//  Maximum length is 64 characters.
+	// +kcc:proto:field=google.cloud.dataplex.v1.EntrySource.platform
+	Platform *string `json:"platform,omitempty"`
+
+	// A user-friendly display name.
+	//  Maximum length is 500 characters.
+	// +kcc:proto:field=google.cloud.dataplex.v1.EntrySource.display_name
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// A description of the data resource.
+	//  Maximum length is 2,000 characters.
+	// +kcc:proto:field=google.cloud.dataplex.v1.EntrySource.description
+	Description *string `json:"description,omitempty"`
+
+	// User-defined labels.
+	//  The maximum size of keys and values is 128 characters each.
+	// +kcc:proto:field=google.cloud.dataplex.v1.EntrySource.labels
+	Labels map[string]string `json:"labels,omitempty"`
+
+	// Immutable. The entries representing the ancestors of the data resource in
+	//  the source system.
+	// +kcc:proto:field=google.cloud.dataplex.v1.EntrySource.ancestors
+	Ancestors []EntrySource_Ancestor `json:"ancestors,omitempty"`
+
+	// The time when the resource was created in the source system.
+	// +kcc:proto:field=google.cloud.dataplex.v1.EntrySource.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// The time when the resource was last updated in the source system. If the
+	//  entry exists in the system and its `EntrySource` has `update_time`
+	//  populated, further updates to the `EntrySource` of the entry must provide
+	//  incremental updates to its `update_time`.
+	// +kcc:proto:field=google.cloud.dataplex.v1.EntrySource.update_time
+	UpdateTime *string `json:"updateTime,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dataplex.v1.EntrySource.Ancestor
+type EntrySource_Ancestor struct {
+	// Optional. The name of the ancestor resource.
+	// +kcc:proto:field=google.cloud.dataplex.v1.EntrySource.Ancestor.name
+	Name *string `json:"name,omitempty"`
+
+	// Optional. The type of the ancestor resource.
+	// +kcc:proto:field=google.cloud.dataplex.v1.EntrySource.Ancestor.type
+	Type *string `json:"type,omitempty"`
+}
+
 // +kcc:proto=google.cloud.dataplex.v1.EntryType.Authorization
 type EntryType_Authorization struct {
 	// Immutable. The IAM permission grantable on the Entry Group to allow
@@ -835,6 +1349,134 @@ type EntryType_Authorization struct {
 	// +kcc:proto:field=google.cloud.dataplex.v1.EntryType.Authorization.alternate_use_permission
 	AlternateUsePermission *string `json:"alternateUsePermission,omitempty"`
 }
+
+/* unreachable type Environment_Endpoints
+// +kcc:proto=google.cloud.dataplex.v1.Environment.Endpoints
+type Environment_Endpoints struct {
+}
+*/
+
+// +kcc:proto=google.cloud.dataplex.v1.Environment.InfrastructureSpec
+type Environment_InfrastructureSpec struct {
+	// Optional. Compute resources needed for analyze interactive workloads.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Environment.InfrastructureSpec.compute
+	Compute *Environment_InfrastructureSpec_ComputeResources `json:"compute,omitempty"`
+
+	// Required. Software Runtime Configuration for analyze interactive
+	//  workloads.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Environment.InfrastructureSpec.os_image
+	// +required
+	OSImage *Environment_InfrastructureSpec_OSImageRuntime `json:"osImage,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dataplex.v1.Environment.InfrastructureSpec.ComputeResources
+type Environment_InfrastructureSpec_ComputeResources struct {
+	// Optional. Size in GB of the disk. Default is 100 GB.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Environment.InfrastructureSpec.ComputeResources.disk_size_gb
+	DiskSizeGB *int32 `json:"diskSizeGB,omitempty"`
+
+	// Optional. Total number of nodes in the sessions created for this
+	//  environment.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Environment.InfrastructureSpec.ComputeResources.node_count
+	NodeCount *int32 `json:"nodeCount,omitempty"`
+
+	// Optional. Max configurable nodes.
+	//  If max_node_count > node_count, then auto-scaling is enabled.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Environment.InfrastructureSpec.ComputeResources.max_node_count
+	MaxNodeCount *int32 `json:"maxNodeCount,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dataplex.v1.Environment.InfrastructureSpec.OsImageRuntime
+type Environment_InfrastructureSpec_OSImageRuntime struct {
+	// Required. Dataplex Universal Catalog Image version.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Environment.InfrastructureSpec.OsImageRuntime.image_version
+	// +required
+	ImageVersion *string `json:"imageVersion,omitempty"`
+
+	// Optional. List of Java jars to be included in the runtime environment.
+	//  Valid input includes Cloud Storage URIs to Jar binaries.
+	//  For example, gs://bucket-name/my/path/to/file.jar
+	// +kcc:proto:field=google.cloud.dataplex.v1.Environment.InfrastructureSpec.OsImageRuntime.java_libraries
+	JavaLibraries []string `json:"javaLibraries,omitempty"`
+
+	// Optional. A list of python packages to be installed.
+	//  Valid formats include Cloud Storage URI to a PIP installable library.
+	//  For example, gs://bucket-name/my/path/to/lib.tar.gz
+	// +kcc:proto:field=google.cloud.dataplex.v1.Environment.InfrastructureSpec.OsImageRuntime.python_packages
+	PythonPackages []string `json:"pythonPackages,omitempty"`
+
+	// Optional. Spark properties to provide configuration for use in sessions
+	//  created for this environment. The properties to set on daemon config
+	//  files. Property keys are specified in `prefix:property` format. The
+	//  prefix must be "spark".
+	// +kcc:proto:field=google.cloud.dataplex.v1.Environment.InfrastructureSpec.OsImageRuntime.properties
+	Properties map[string]string `json:"properties,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dataplex.v1.Environment.SessionSpec
+type Environment_SessionSpec struct {
+	// Optional. The idle time configuration of the session. The session will be
+	//  auto-terminated at the end of this period.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Environment.SessionSpec.max_idle_duration
+	MaxIdleDuration *string `json:"maxIdleDuration,omitempty"`
+
+	// Optional. If True, this causes sessions to be pre-created and available
+	//  for faster startup to enable interactive exploration use-cases. This
+	//  defaults to False to avoid additional billed charges. These can only be
+	//  set to True for the environment with name set to "default", and with
+	//  default configuration.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Environment.SessionSpec.enable_fast_startup
+	EnableFastStartup *bool `json:"enableFastStartup,omitempty"`
+}
+
+/* unreachable type Environment_SessionStatus
+// +kcc:proto=google.cloud.dataplex.v1.Environment.SessionStatus
+type Environment_SessionStatus struct {
+}
+*/
+
+/* unreachable type ExecutionIdentity
+// +kcc:proto=google.cloud.dataplex.v1.ExecutionIdentity
+type ExecutionIdentity struct {
+	// Optional. The Dataplex service agent associated with the user's project.
+	// +kcc:proto:field=google.cloud.dataplex.v1.ExecutionIdentity.dataplex_service_agent
+	DataplexServiceAgent *ExecutionIdentity_DataplexServiceAgent `json:"dataplexServiceAgent,omitempty"`
+
+	// Optional. The credential of the calling user. Supports only ONE_TIME
+	//  trigger type.
+	// +kcc:proto:field=google.cloud.dataplex.v1.ExecutionIdentity.user_credential
+	UserCredential *ExecutionIdentity_UserCredential `json:"userCredential,omitempty"`
+
+	// Optional. The provided service account.
+	// +kcc:proto:field=google.cloud.dataplex.v1.ExecutionIdentity.service_account
+	ServiceAccount *ExecutionIdentity_ServiceAccount `json:"serviceAccount,omitempty"`
+}
+*/
+
+/* unreachable type ExecutionIdentity_DataplexServiceAgent
+// +kcc:proto=google.cloud.dataplex.v1.ExecutionIdentity.DataplexServiceAgent
+type ExecutionIdentity_DataplexServiceAgent struct {
+}
+*/
+
+/* unreachable type ExecutionIdentity_ServiceAccount
+// +kcc:proto=google.cloud.dataplex.v1.ExecutionIdentity.ServiceAccount
+type ExecutionIdentity_ServiceAccount struct {
+	// Required. Service account email. The datascan will execute with this
+	//  service account's credentials. The user calling this API must have
+	//  permissions to act as this service account. Dataplex service agent must
+	//  be granted iam.serviceAccounts.getAccessToken permission on this service
+	//  account, for example, through the iam.serviceAccountTokenCreator role .
+	// +kcc:proto:field=google.cloud.dataplex.v1.ExecutionIdentity.ServiceAccount.email
+	Email *string `json:"email,omitempty"`
+}
+*/
+
+/* unreachable type ExecutionIdentity_UserCredential
+// +kcc:proto=google.cloud.dataplex.v1.ExecutionIdentity.UserCredential
+type ExecutionIdentity_UserCredential struct {
+}
+*/
 
 // +kcc:proto=google.cloud.dataplex.v1.Lake.MetastoreStatus
 type Lake_MetastoreStatus struct {
@@ -854,6 +1496,25 @@ type Lake_MetastoreStatus struct {
 	// +kcc:proto:field=google.cloud.dataplex.v1.Lake.MetastoreStatus.endpoint
 	Endpoint *string `json:"endpoint,omitempty"`
 }
+
+/* unreachable type ResourceAccessSpec
+// +kcc:proto=google.cloud.dataplex.v1.ResourceAccessSpec
+type ResourceAccessSpec struct {
+	// Optional. The format of strings follows the pattern followed by IAM in the
+	//  bindings. user:{email}, serviceAccount:{email} group:{email}.
+	//  The set of principals to be granted reader role on the resource.
+	// +kcc:proto:field=google.cloud.dataplex.v1.ResourceAccessSpec.readers
+	Readers []string `json:"readers,omitempty"`
+
+	// Optional. The set of principals to be granted writer role on the resource.
+	// +kcc:proto:field=google.cloud.dataplex.v1.ResourceAccessSpec.writers
+	Writers []string `json:"writers,omitempty"`
+
+	// Optional. The set of principals to be granted owner role on the resource.
+	// +kcc:proto:field=google.cloud.dataplex.v1.ResourceAccessSpec.owners
+	Owners []string `json:"owners,omitempty"`
+}
+*/
 
 // +kcc:proto=google.cloud.dataplex.v1.ScannedData
 type ScannedData struct {
@@ -876,6 +1537,145 @@ type ScannedData_IncrementalField struct {
 	// Value that marks the end of the range.
 	// +kcc:proto:field=google.cloud.dataplex.v1.ScannedData.IncrementalField.end
 	End *string `json:"end,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dataplex.v1.Schema
+type Schema struct {
+	// Required. Set to `true` if user-managed or `false` if managed by Dataplex
+	//  Universal Catalog. The default is `false` (managed by Dataplex Universal
+	//  Catalog).
+	//
+	//  - Set to `false`to enable Dataplex Universal Catalog discovery to update
+	//  the schema.
+	//    including new data discovery, schema inference, and schema evolution.
+	//    Users retain the ability to input and edit the schema. Dataplex Universal
+	//    Catalog treats schema input by the user as though produced by a previous
+	//    Dataplex Universal Catalog discovery operation, and it will evolve the
+	//    schema and take action based on that treatment.
+	//
+	//  - Set to `true` to fully manage the entity
+	//    schema. This setting guarantees that Dataplex Universal Catalog will not
+	//    change schema fields.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Schema.user_managed
+	// +required
+	UserManaged *bool `json:"userManaged,omitempty"`
+
+	// Optional. The sequence of fields describing data in table entities.
+	//  **Note:** BigQuery SchemaFields are immutable.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Schema.fields
+	Fields []Schema_SchemaField `json:"fields,omitempty"`
+
+	// Optional. The sequence of fields describing the partition structure in
+	//  entities. If this field is empty, there are no partitions within the data.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Schema.partition_fields
+	PartitionFields []Schema_PartitionField `json:"partitionFields,omitempty"`
+
+	// Optional. The structure of paths containing partition data within the
+	//  entity.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Schema.partition_style
+	PartitionStyle *string `json:"partitionStyle,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dataplex.v1.Schema.PartitionField
+type Schema_PartitionField struct {
+	// Required. Partition field name must consist of letters, numbers, and
+	//  underscores only, with a maximum of length of 256 characters, and must
+	//  begin with a letter or underscore..
+	// +kcc:proto:field=google.cloud.dataplex.v1.Schema.PartitionField.name
+	// +required
+	Name *string `json:"name,omitempty"`
+
+	// Required. Immutable. The type of field.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Schema.PartitionField.type
+	// +required
+	Type *string `json:"type,omitempty"`
+}
+
+/* unreachable type StorageAccess
+// +kcc:proto=google.cloud.dataplex.v1.StorageAccess
+type StorageAccess struct {
+}
+*/
+
+// +kcc:proto=google.cloud.dataplex.v1.StorageFormat
+type StorageFormat struct {
+
+	// Optional. The compression type associated with the stored data.
+	//  If unspecified, the data is uncompressed.
+	// +kcc:proto:field=google.cloud.dataplex.v1.StorageFormat.compression_format
+	CompressionFormat *string `json:"compressionFormat,omitempty"`
+
+	// Required. The mime type descriptor for the data. Must match the pattern
+	//  {type}/{subtype}. Supported values:
+	//
+	//  - application/x-parquet
+	//  - application/x-avro
+	//  - application/x-orc
+	//  - application/x-tfrecord
+	//  - application/x-parquet+iceberg
+	//  - application/x-avro+iceberg
+	//  - application/x-orc+iceberg
+	//  - application/json
+	//  - application/{subtypes}
+	//  - text/csv
+	//  - text/<subtypes>
+	//  - image/{image subtype}
+	//  - video/{video subtype}
+	//  - audio/{audio subtype}
+	// +kcc:proto:field=google.cloud.dataplex.v1.StorageFormat.mime_type
+	// +required
+	MimeType *string `json:"mimeType,omitempty"`
+
+	// Optional. Additional information about CSV formatted data.
+	// +kcc:proto:field=google.cloud.dataplex.v1.StorageFormat.csv
+	Csv *StorageFormat_CsvOptions `json:"csv,omitempty"`
+
+	// Optional. Additional information about CSV formatted data.
+	// +kcc:proto:field=google.cloud.dataplex.v1.StorageFormat.json
+	Json *StorageFormat_JsonOptions `json:"json,omitempty"`
+
+	// Optional. Additional information about iceberg tables.
+	// +kcc:proto:field=google.cloud.dataplex.v1.StorageFormat.iceberg
+	Iceberg *StorageFormat_IcebergOptions `json:"iceberg,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dataplex.v1.StorageFormat.CsvOptions
+type StorageFormat_CsvOptions struct {
+	// Optional. The character encoding of the data. Accepts "US-ASCII",
+	//  "UTF-8", and "ISO-8859-1". Defaults to UTF-8 if unspecified.
+	// +kcc:proto:field=google.cloud.dataplex.v1.StorageFormat.CsvOptions.encoding
+	Encoding *string `json:"encoding,omitempty"`
+
+	// Optional. The number of rows to interpret as header rows that should be
+	//  skipped when reading data rows. Defaults to 0.
+	// +kcc:proto:field=google.cloud.dataplex.v1.StorageFormat.CsvOptions.header_rows
+	HeaderRows *int32 `json:"headerRows,omitempty"`
+
+	// Optional. The delimiter used to separate values. Defaults to ','.
+	// +kcc:proto:field=google.cloud.dataplex.v1.StorageFormat.CsvOptions.delimiter
+	Delimiter *string `json:"delimiter,omitempty"`
+
+	// Optional. The character used to quote column values. Accepts '"'
+	//  (double quotation mark) or ''' (single quotation mark). Defaults to
+	//  '"' (double quotation mark) if unspecified.
+	// +kcc:proto:field=google.cloud.dataplex.v1.StorageFormat.CsvOptions.quote
+	Quote *string `json:"quote,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dataplex.v1.StorageFormat.IcebergOptions
+type StorageFormat_IcebergOptions struct {
+	// Optional. The location of where the iceberg metadata is present, must be
+	//  within the table path
+	// +kcc:proto:field=google.cloud.dataplex.v1.StorageFormat.IcebergOptions.metadata_location
+	MetadataLocation *string `json:"metadataLocation,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dataplex.v1.StorageFormat.JsonOptions
+type StorageFormat_JsonOptions struct {
+	// Optional. The character encoding of the data. Accepts "US-ASCII", "UTF-8"
+	//  and "ISO-8859-1". Defaults to UTF-8 if not specified.
+	// +kcc:proto:field=google.cloud.dataplex.v1.StorageFormat.JsonOptions.encoding
+	Encoding *string `json:"encoding,omitempty"`
 }
 
 // +kcc:proto=google.cloud.dataplex.v1.Task.InfrastructureSpec
@@ -995,6 +1795,19 @@ type Trigger struct {
 	Schedule *Trigger_Schedule `json:"schedule,omitempty"`
 }
 
+/* unreachable type Trigger_OneTime
+// +kcc:proto=google.cloud.dataplex.v1.Trigger.OneTime
+type Trigger_OneTime struct {
+	// Optional. Time to live for OneTime scans.
+	//  default value is 24 hours, minimum value is 0 seconds, and maximum value
+	//  is 365 days. The time is calculated from the data scan job completion
+	//  time. If value is set as 0 seconds, the scan will be immediately deleted
+	//  upon job completion, regardless of whether the job succeeded or failed.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Trigger.OneTime.ttl_after_scan_completion
+	TTLAfterScanCompletion *string `json:"ttlAfterScanCompletion,omitempty"`
+}
+*/
+
 // +kcc:proto=google.cloud.dataplex.v1.Trigger.Schedule
 type Trigger_Schedule struct {
 	// Required. [Cron](https://en.wikipedia.org/wiki/Cron) schedule for running
@@ -1099,6 +1912,25 @@ type Zone_ResourceSpec struct {
 	LocationType *string `json:"locationType,omitempty"`
 }
 
+// +kcc:observedstate:proto=google.cloud.dataplex.v1.Asset.ResourceStatus
+type Asset_ResourceStatusObservedState struct {
+	// The current state of the managed resource.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Asset.ResourceStatus.state
+	State *string `json:"state,omitempty"`
+
+	// Additional information about the current state.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Asset.ResourceStatus.message
+	Message *string `json:"message,omitempty"`
+
+	// Last update time of the status.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Asset.ResourceStatus.update_time
+	UpdateTime *string `json:"updateTime,omitempty"`
+
+	// Output only. Service account associated with the BigQuery Connection.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Asset.ResourceStatus.managed_access_identity
+	ManagedAccessIdentity *string `json:"managedAccessIdentity,omitempty"`
+}
+
 // +kcc:observedstate:proto=google.cloud.dataplex.v1.DataDiscoveryResult
 type DataDiscoveryResultObservedState struct {
 	// Output only. Configuration for metadata publishing.
@@ -1109,6 +1941,145 @@ type DataDiscoveryResultObservedState struct {
 	// +kcc:proto:field=google.cloud.dataplex.v1.DataDiscoveryResult.scan_statistics
 	ScanStatistics *DataDiscoveryResult_ScanStatistics `json:"scanStatistics,omitempty"`
 }
+
+/* unreachable type DataDocumentationResultObservedState
+// +kcc:observedstate:proto=google.cloud.dataplex.v1.DataDocumentationResult
+type DataDocumentationResultObservedState struct {
+	// Output only. Insights for a Dataset resource.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataDocumentationResult.dataset_result
+	DatasetResult *DataDocumentationResult_DatasetResultObservedState `json:"datasetResult,omitempty"`
+
+	// Output only. Insights for a Table resource.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataDocumentationResult.table_result
+	TableResult *DataDocumentationResult_TableResultObservedState `json:"tableResult,omitempty"`
+}
+*/
+
+/* unreachable type DataDocumentationResult_DatasetResultObservedState
+// +kcc:observedstate:proto=google.cloud.dataplex.v1.DataDocumentationResult.DatasetResult
+type DataDocumentationResult_DatasetResultObservedState struct {
+	// Output only. Generated Dataset description.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataDocumentationResult.DatasetResult.overview
+	Overview *string `json:"overview,omitempty"`
+
+	// Output only. Relationships suggesting how tables in the dataset are
+	//  related to each other, based on their schema.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataDocumentationResult.DatasetResult.schema_relationships
+	SchemaRelationships []DataDocumentationResult_SchemaRelationshipObservedState `json:"schemaRelationships,omitempty"`
+
+	// Output only. Sample SQL queries for the dataset.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataDocumentationResult.DatasetResult.queries
+	Queries []DataDocumentationResult_QueryObservedState `json:"queries,omitempty"`
+}
+*/
+
+/* unreachable type DataDocumentationResult_FieldObservedState
+// +kcc:observedstate:proto=google.cloud.dataplex.v1.DataDocumentationResult.Field
+type DataDocumentationResult_FieldObservedState struct {
+	// Output only. The name of the column.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataDocumentationResult.Field.name
+	Name *string `json:"name,omitempty"`
+
+	// Output only. Generated description for columns and fields.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataDocumentationResult.Field.description
+	Description *string `json:"description,omitempty"`
+
+	// Output only. Nested fields.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataDocumentationResult.Field.fields
+	Fields []DataDocumentationResult_FieldObservedState `json:"fields,omitempty"`
+}
+*/
+
+/* unreachable type DataDocumentationResult_QueryObservedState
+// +kcc:observedstate:proto=google.cloud.dataplex.v1.DataDocumentationResult.Query
+type DataDocumentationResult_QueryObservedState struct {
+	// Output only. The SQL query string which can be executed.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataDocumentationResult.Query.sql
+	SQL *string `json:"sql,omitempty"`
+
+	// Output only. The description for the query.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataDocumentationResult.Query.description
+	Description *string `json:"description,omitempty"`
+}
+*/
+
+/* unreachable type DataDocumentationResult_SchemaObservedState
+// +kcc:observedstate:proto=google.cloud.dataplex.v1.DataDocumentationResult.Schema
+type DataDocumentationResult_SchemaObservedState struct {
+	// Output only. The list of columns.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataDocumentationResult.Schema.fields
+	Fields []DataDocumentationResult_FieldObservedState `json:"fields,omitempty"`
+}
+*/
+
+/* unreachable type DataDocumentationResult_SchemaRelationshipObservedState
+// +kcc:observedstate:proto=google.cloud.dataplex.v1.DataDocumentationResult.SchemaRelationship
+type DataDocumentationResult_SchemaRelationshipObservedState struct {
+	// Output only. An ordered list of fields for the join from the first table.
+	//  The size of this list must be the same as `right_schema_paths`.
+	//  Each field at index i in this list must correspond to a field at the same
+	//  index in the `right_schema_paths` list.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataDocumentationResult.SchemaRelationship.left_schema_paths
+	LeftSchemaPaths *DataDocumentationResult_SchemaRelationship_SchemaPathsObservedState `json:"leftSchemaPaths,omitempty"`
+
+	// Output only. An ordered list of fields for the join from the second
+	//  table. The size of this list must be the same as `left_schema_paths`.
+	//  Each field at index i in this list must correspond to a field at the same
+	//  index in the `left_schema_paths` list.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataDocumentationResult.SchemaRelationship.right_schema_paths
+	RightSchemaPaths *DataDocumentationResult_SchemaRelationship_SchemaPathsObservedState `json:"rightSchemaPaths,omitempty"`
+
+	// Output only. Sources which generated the schema relation edge.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataDocumentationResult.SchemaRelationship.sources
+	Sources []string `json:"sources,omitempty"`
+
+	// Output only. The type of relationship between the schema paths.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataDocumentationResult.SchemaRelationship.type
+	Type *string `json:"type,omitempty"`
+}
+*/
+
+/* unreachable type DataDocumentationResult_SchemaRelationship_SchemaPathsObservedState
+// +kcc:observedstate:proto=google.cloud.dataplex.v1.DataDocumentationResult.SchemaRelationship.SchemaPaths
+type DataDocumentationResult_SchemaRelationship_SchemaPathsObservedState struct {
+	// Output only. The service-qualified full resource name of the table
+	//  Ex:
+	//  //bigquery.googleapis.com/projects/PROJECT_ID/datasets/DATASET_ID/tables/TABLE_ID
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataDocumentationResult.SchemaRelationship.SchemaPaths.table_fqn
+	TableFqn *string `json:"tableFqn,omitempty"`
+
+	// Output only. An ordered set of Paths to fields within the schema of the
+	//  table. For fields nested within a top level field of type record, use
+	//  '.' to separate field names. Examples: Top level field - `top_level`
+	//  Nested field - `top_level.child.sub_field`
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataDocumentationResult.SchemaRelationship.SchemaPaths.paths
+	Paths []string `json:"paths,omitempty"`
+}
+*/
+
+/* unreachable type DataDocumentationResult_TableResultObservedState
+// +kcc:observedstate:proto=google.cloud.dataplex.v1.DataDocumentationResult.TableResult
+type DataDocumentationResult_TableResultObservedState struct {
+	// Output only. The service-qualified full resource name of the cloud
+	//  resource. Ex:
+	//  //bigquery.googleapis.com/projects/PROJECT_ID/datasets/DATASET_ID/tables/TABLE_ID
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataDocumentationResult.TableResult.name
+	Name *string `json:"name,omitempty"`
+
+	// Output only. Generated description of the table.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataDocumentationResult.TableResult.overview
+	Overview *string `json:"overview,omitempty"`
+
+	// Output only. Schema of the table with generated metadata of the columns
+	//  in the schema.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataDocumentationResult.TableResult.schema
+	Schema *DataDocumentationResult_SchemaObservedState `json:"schema,omitempty"`
+
+	// Output only. Sample SQL queries for the table.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataDocumentationResult.TableResult.queries
+	Queries []DataDocumentationResult_QueryObservedState `json:"queries,omitempty"`
+}
+*/
 
 // +kcc:observedstate:proto=google.cloud.dataplex.v1.DataProfileResult
 type DataProfileResultObservedState struct {
@@ -1139,6 +2110,208 @@ type DataProfileResult_PostScanActionsResult_BigQueryExportResultObservedState s
 	// Output only. Additional information about the BigQuery exporting.
 	// +kcc:proto:field=google.cloud.dataplex.v1.DataProfileResult.PostScanActionsResult.BigQueryExportResult.message
 	Message *string `json:"message,omitempty"`
+}
+*/
+
+/* unreachable type DataProfileResult_ProfileObservedState
+// +kcc:observedstate:proto=google.cloud.dataplex.v1.DataProfileResult.Profile
+type DataProfileResult_ProfileObservedState struct {
+	// Output only. List of fields with structural and profile information for
+	//  each field.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataProfileResult.Profile.fields
+	Fields []DataProfileResult_Profile_FieldObservedState `json:"fields,omitempty"`
+}
+*/
+
+/* unreachable type DataProfileResult_Profile_FieldObservedState
+// +kcc:observedstate:proto=google.cloud.dataplex.v1.DataProfileResult.Profile.Field
+type DataProfileResult_Profile_FieldObservedState struct {
+	// Output only. The name of the field.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataProfileResult.Profile.Field.name
+	Name *string `json:"name,omitempty"`
+
+	// Output only. The data type retrieved from the schema of the data
+	//  source. For instance, for a BigQuery native table, it is the [BigQuery
+	//  Table
+	//  Schema](https://cloud.google.com/bigquery/docs/reference/rest/v2/tables#tablefieldschema).
+	//  For a Dataplex Universal Catalog Entity, it is the [Entity
+	//  Schema](https://cloud.google.com/dataplex/docs/reference/rpc/google.cloud.dataplex.v1#type_3).
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataProfileResult.Profile.Field.type
+	Type *string `json:"type,omitempty"`
+
+	// Output only. The mode of the field. Possible values include:
+	//
+	//  * REQUIRED, if it is a required field.
+	//  * NULLABLE, if it is an optional field.
+	//  * REPEATED, if it is a repeated field.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataProfileResult.Profile.Field.mode
+	Mode *string `json:"mode,omitempty"`
+
+	// Output only. Profile information for the corresponding field.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataProfileResult.Profile.Field.profile
+	Profile *DataProfileResult_Profile_Field_ProfileInfoObservedState `json:"profile,omitempty"`
+}
+*/
+
+/* unreachable type DataProfileResult_Profile_Field_ProfileInfoObservedState
+// +kcc:observedstate:proto=google.cloud.dataplex.v1.DataProfileResult.Profile.Field.ProfileInfo
+type DataProfileResult_Profile_Field_ProfileInfoObservedState struct {
+	// Output only. Ratio of rows with null value against total scanned
+	//  rows.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataProfileResult.Profile.Field.ProfileInfo.null_ratio
+	NullRatio *float64 `json:"nullRatio,omitempty"`
+
+	// Output only. Ratio of rows with distinct values against total scanned
+	//  rows. Not available for complex non-groupable field type, including
+	//  RECORD, ARRAY, GEOGRAPHY, and JSON, as well as fields with REPEATABLE
+	//  mode.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataProfileResult.Profile.Field.ProfileInfo.distinct_ratio
+	DistinctRatio *float64 `json:"distinctRatio,omitempty"`
+
+	// Output only. The list of top N non-null values, frequency and ratio
+	//  with which they occur in the scanned data. N is 10 or equal to the
+	//  number of distinct values in the field, whichever is smaller. Not
+	//  available for complex non-groupable field type, including RECORD,
+	//  ARRAY, GEOGRAPHY, and JSON, as well as fields with REPEATABLE mode.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataProfileResult.Profile.Field.ProfileInfo.top_n_values
+	TopNValues []DataProfileResult_Profile_Field_ProfileInfo_TopNValueObservedState `json:"topNValues,omitempty"`
+
+	// String type field information.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataProfileResult.Profile.Field.ProfileInfo.string_profile
+	StringProfile *DataProfileResult_Profile_Field_ProfileInfo_StringFieldInfoObservedState `json:"stringProfile,omitempty"`
+
+	// Integer type field information.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataProfileResult.Profile.Field.ProfileInfo.integer_profile
+	IntegerProfile *DataProfileResult_Profile_Field_ProfileInfo_IntegerFieldInfoObservedState `json:"integerProfile,omitempty"`
+
+	// Double type field information.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataProfileResult.Profile.Field.ProfileInfo.double_profile
+	DoubleProfile *DataProfileResult_Profile_Field_ProfileInfo_DoubleFieldInfoObservedState `json:"doubleProfile,omitempty"`
+}
+*/
+
+/* unreachable type DataProfileResult_Profile_Field_ProfileInfo_DoubleFieldInfoObservedState
+// +kcc:observedstate:proto=google.cloud.dataplex.v1.DataProfileResult.Profile.Field.ProfileInfo.DoubleFieldInfo
+type DataProfileResult_Profile_Field_ProfileInfo_DoubleFieldInfoObservedState struct {
+	// Output only. Average of non-null values in the scanned data. NaN,
+	//  if the field has a NaN.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataProfileResult.Profile.Field.ProfileInfo.DoubleFieldInfo.average
+	Average *float64 `json:"average,omitempty"`
+
+	// Output only. Standard deviation of non-null values in the scanned
+	//  data. NaN, if the field has a NaN.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataProfileResult.Profile.Field.ProfileInfo.DoubleFieldInfo.standard_deviation
+	StandardDeviation *float64 `json:"standardDeviation,omitempty"`
+
+	// Output only. Minimum of non-null values in the scanned data. NaN,
+	//  if the field has a NaN.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataProfileResult.Profile.Field.ProfileInfo.DoubleFieldInfo.min
+	Min *float64 `json:"min,omitempty"`
+
+	// Output only. A quartile divides the number of data points into four
+	//  parts, or quarters, of more-or-less equal size. Three main
+	//  quartiles used are: The first quartile (Q1) splits off the lowest
+	//  25% of data from the highest 75%. It is also known as the lower or
+	//  25th empirical quartile, as 25% of the data is below this point.
+	//  The second quartile (Q2) is the median of a data set. So, 50% of
+	//  the data lies below this point. The third quartile (Q3) splits off
+	//  the highest 25% of data from the lowest 75%. It is known as the
+	//  upper or 75th empirical quartile, as 75% of the data lies below
+	//  this point. Here, the quartiles is provided as an ordered list of
+	//  quartile values for the scanned data, occurring in order Q1,
+	//  median, Q3.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataProfileResult.Profile.Field.ProfileInfo.DoubleFieldInfo.quartiles
+	Quartiles []float64 `json:"quartiles,omitempty"`
+
+	// Output only. Maximum of non-null values in the scanned data. NaN,
+	//  if the field has a NaN.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataProfileResult.Profile.Field.ProfileInfo.DoubleFieldInfo.max
+	Max *float64 `json:"max,omitempty"`
+}
+*/
+
+/* unreachable type DataProfileResult_Profile_Field_ProfileInfo_IntegerFieldInfoObservedState
+// +kcc:observedstate:proto=google.cloud.dataplex.v1.DataProfileResult.Profile.Field.ProfileInfo.IntegerFieldInfo
+type DataProfileResult_Profile_Field_ProfileInfo_IntegerFieldInfoObservedState struct {
+	// Output only. Average of non-null values in the scanned data. NaN,
+	//  if the field has a NaN.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataProfileResult.Profile.Field.ProfileInfo.IntegerFieldInfo.average
+	Average *float64 `json:"average,omitempty"`
+
+	// Output only. Standard deviation of non-null values in the scanned
+	//  data. NaN, if the field has a NaN.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataProfileResult.Profile.Field.ProfileInfo.IntegerFieldInfo.standard_deviation
+	StandardDeviation *float64 `json:"standardDeviation,omitempty"`
+
+	// Output only. Minimum of non-null values in the scanned data. NaN,
+	//  if the field has a NaN.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataProfileResult.Profile.Field.ProfileInfo.IntegerFieldInfo.min
+	Min *int64 `json:"min,omitempty"`
+
+	// Output only. A quartile divides the number of data points into four
+	//  parts, or quarters, of more-or-less equal size. Three main
+	//  quartiles used are: The first quartile (Q1) splits off the lowest
+	//  25% of data from the highest 75%. It is also known as the lower or
+	//  25th empirical quartile, as 25% of the data is below this point.
+	//  The second quartile (Q2) is the median of a data set. So, 50% of
+	//  the data lies below this point. The third quartile (Q3) splits off
+	//  the highest 25% of data from the lowest 75%. It is known as the
+	//  upper or 75th empirical quartile, as 75% of the data lies below
+	//  this point. Here, the quartiles is provided as an ordered list of
+	//  approximate quartile values for the scanned data, occurring in
+	//  order Q1, median, Q3.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataProfileResult.Profile.Field.ProfileInfo.IntegerFieldInfo.quartiles
+	Quartiles []int64 `json:"quartiles,omitempty"`
+
+	// Output only. Maximum of non-null values in the scanned data. NaN,
+	//  if the field has a NaN.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataProfileResult.Profile.Field.ProfileInfo.IntegerFieldInfo.max
+	Max *int64 `json:"max,omitempty"`
+}
+*/
+
+/* unreachable type DataProfileResult_Profile_Field_ProfileInfo_StringFieldInfoObservedState
+// +kcc:observedstate:proto=google.cloud.dataplex.v1.DataProfileResult.Profile.Field.ProfileInfo.StringFieldInfo
+type DataProfileResult_Profile_Field_ProfileInfo_StringFieldInfoObservedState struct {
+	// Output only. Minimum length of non-null values in the scanned data.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataProfileResult.Profile.Field.ProfileInfo.StringFieldInfo.min_length
+	MinLength *int64 `json:"minLength,omitempty"`
+
+	// Output only. Maximum length of non-null values in the scanned data.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataProfileResult.Profile.Field.ProfileInfo.StringFieldInfo.max_length
+	MaxLength *int64 `json:"maxLength,omitempty"`
+
+	// Output only. Average length of non-null values in the scanned data.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataProfileResult.Profile.Field.ProfileInfo.StringFieldInfo.average_length
+	AverageLength *float64 `json:"averageLength,omitempty"`
+}
+*/
+
+/* unreachable type DataProfileResult_Profile_Field_ProfileInfo_TopNValueObservedState
+// +kcc:observedstate:proto=google.cloud.dataplex.v1.DataProfileResult.Profile.Field.ProfileInfo.TopNValue
+type DataProfileResult_Profile_Field_ProfileInfo_TopNValueObservedState struct {
+	// Output only. String value of a top N non-null value.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataProfileResult.Profile.Field.ProfileInfo.TopNValue.value
+	Value *string `json:"value,omitempty"`
+
+	// Output only. Count of the corresponding value in the scanned data.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataProfileResult.Profile.Field.ProfileInfo.TopNValue.count
+	Count *int64 `json:"count,omitempty"`
+
+	// Output only. Ratio of the corresponding value in the field against
+	//  the total number of rows in the scanned data.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataProfileResult.Profile.Field.ProfileInfo.TopNValue.ratio
+	Ratio *float64 `json:"ratio,omitempty"`
+}
+*/
+
+/* unreachable type DataQualityDimensionObservedState
+// +kcc:observedstate:proto=google.cloud.dataplex.v1.DataQualityDimension
+type DataQualityDimensionObservedState struct {
+	// Output only. The dimension name a rule belongs to. Custom dimension name is
+	//  supported with all uppercase letters and maximum length of 30 characters.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityDimension.name
+	Name *string `json:"name,omitempty"`
 }
 */
 
@@ -1185,6 +2358,38 @@ type DataQualityResultObservedState struct {
 	PostScanActionsResult *DataQualityResult_PostScanActionsResultObservedState `json:"postScanActionsResult,omitempty"`
 }
 
+/* unreachable type DataQualityResult_AnomalyDetectionGeneratedAssetsObservedState
+// +kcc:observedstate:proto=google.cloud.dataplex.v1.DataQualityResult.AnomalyDetectionGeneratedAssets
+type DataQualityResult_AnomalyDetectionGeneratedAssetsObservedState struct {
+	// Output only. The result table for anomaly detection.
+	//  Format:
+	//  PROJECT_ID.DATASET_ID.TABLE_ID
+	//  If the result table is set at AnomalyDetectionAssets, the result table
+	//  here would be the same as the one set in the
+	//  AnomalyDetectionAssets.result_table.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityResult.AnomalyDetectionGeneratedAssets.result_table
+	ResultTable *string `json:"resultTable,omitempty"`
+
+	// Output only. The intermediate table for data anomaly detection.
+	//  Format:
+	//  PROJECT_ID.DATASET_ID.TABLE_ID
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityResult.AnomalyDetectionGeneratedAssets.data_intermediate_table
+	DataIntermediateTable *string `json:"dataIntermediateTable,omitempty"`
+
+	// Output only. The intermediate table for freshness anomaly detection.
+	//  Format:
+	//  PROJECT_ID.DATASET_ID.TABLE_ID
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityResult.AnomalyDetectionGeneratedAssets.freshness_intermediate_table
+	FreshnessIntermediateTable *string `json:"freshnessIntermediateTable,omitempty"`
+
+	// Output only. The intermediate table for volume anomaly detection.
+	//  Format:
+	//  PROJECT_ID.DATASET_ID.TABLE_ID
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityResult.AnomalyDetectionGeneratedAssets.volume_intermediate_table
+	VolumeIntermediateTable *string `json:"volumeIntermediateTable,omitempty"`
+}
+*/
+
 /* unreachable type DataQualityResult_PostScanActionsResult_BigQueryExportResultObservedState
 // +kcc:observedstate:proto=google.cloud.dataplex.v1.DataQualityResult.PostScanActionsResult.BigQueryExportResult
 type DataQualityResult_PostScanActionsResult_BigQueryExportResultObservedState struct {
@@ -1197,3 +2402,388 @@ type DataQualityResult_PostScanActionsResult_BigQueryExportResultObservedState s
 	Message *string `json:"message,omitempty"`
 }
 */
+
+/* unreachable type DataQualityRuleObservedState
+// +kcc:observedstate:proto=google.cloud.dataplex.v1.DataQualityRule
+type DataQualityRuleObservedState struct {
+	// Row-level rule which evaluates whether each column value lies between a
+	//  specified range.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityRule.range_expectation
+	RangeExpectation *DataQualityRule_RangeExpectation `json:"rangeExpectation,omitempty"`
+
+	// Row-level rule which evaluates whether each column value is null.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityRule.non_null_expectation
+	NonNullExpectation *DataQualityRule_NonNullExpectation `json:"nonNullExpectation,omitempty"`
+
+	// Row-level rule which evaluates whether each column value is contained by
+	//  a specified set.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityRule.set_expectation
+	SetExpectation *DataQualityRule_SetExpectation `json:"setExpectation,omitempty"`
+
+	// Row-level rule which evaluates whether each column value matches a
+	//  specified regex.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityRule.regex_expectation
+	RegexExpectation *DataQualityRule_RegexExpectation `json:"regexExpectation,omitempty"`
+
+	// Row-level rule which evaluates whether each column value is unique.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityRule.uniqueness_expectation
+	UniquenessExpectation *DataQualityRule_UniquenessExpectation `json:"uniquenessExpectation,omitempty"`
+
+	// Aggregate rule which evaluates whether the column aggregate
+	//  statistic lies between a specified range.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityRule.statistic_range_expectation
+	StatisticRangeExpectation *DataQualityRule_StatisticRangeExpectation `json:"statisticRangeExpectation,omitempty"`
+
+	// Row-level rule which evaluates whether each row in a table passes the
+	//  specified condition.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityRule.row_condition_expectation
+	RowConditionExpectation *DataQualityRule_RowConditionExpectation `json:"rowConditionExpectation,omitempty"`
+
+	// Aggregate rule which evaluates whether the provided expression is true
+	//  for a table.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityRule.table_condition_expectation
+	TableConditionExpectation *DataQualityRule_TableConditionExpectation `json:"tableConditionExpectation,omitempty"`
+
+	// Aggregate rule which evaluates the number of rows returned for the
+	//  provided statement. If any rows are returned, this rule fails.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityRule.sql_assertion
+	SQLAssertion *DataQualityRule_SQLAssertion `json:"sqlAssertion,omitempty"`
+
+	// Aggregate rule which references a rule template and provides the
+	//  parameters to be substituted in the template. If any rows are returned,
+	//  this rule fails.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityRule.template_reference
+	TemplateReference *DataQualityRule_TemplateReferenceObservedState `json:"templateReference,omitempty"`
+
+	// Optional. The unnested column which this rule is evaluated against.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityRule.column
+	Column *string `json:"column,omitempty"`
+
+	// Optional. Rows with `null` values will automatically fail a rule, unless
+	//  `ignore_null` is `true`. In that case, such `null` rows are trivially
+	//  considered passing.
+	//
+	//  This field is only valid for the following type of rules:
+	//
+	//  * RangeExpectation
+	//  * RegexExpectation
+	//  * SetExpectation
+	//  * UniquenessExpectation
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityRule.ignore_null
+	IgnoreNull *bool `json:"ignoreNull,omitempty"`
+
+	// Optional. The dimension a rule belongs to. Results are also aggregated at
+	//  the dimension level. Custom dimension name is supported with all uppercase
+	//  letters and maximum length of 30 characters.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityRule.dimension
+	Dimension *string `json:"dimension,omitempty"`
+
+	// Optional. The minimum ratio of **passing_rows / total_rows** required to
+	//  pass this rule, with a range of [0.0, 1.0].
+	//
+	//  0 indicates default value (i.e. 1.0).
+	//
+	//  This field is only valid for row-level type rules.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityRule.threshold
+	Threshold *float64 `json:"threshold,omitempty"`
+
+	// Optional. A mutable name for the rule.
+	//
+	//  * The name must contain only letters (a-z, A-Z), numbers (0-9), or
+	//  hyphens (-).
+	//  * The maximum length is 63 characters.
+	//  * Must start with a letter.
+	//  * Must end with a number or a letter.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityRule.name
+	Name *string `json:"name,omitempty"`
+
+	// Optional. Description of the rule.
+	//
+	//  * The maximum length is 1,024 characters.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityRule.description
+	Description *string `json:"description,omitempty"`
+
+	// Optional. Whether the Rule is active or suspended.
+	//  Default is false.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityRule.suspended
+	Suspended *bool `json:"suspended,omitempty"`
+
+	// Optional. Map of attribute name and value linked to the rule. The rules to
+	//  evaluate can be filtered based on attributes provided here and a filter
+	//  expression provided in the DataQualitySpec.filter field.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityRule.attributes
+	Attributes map[string]string `json:"attributes,omitempty"`
+
+	// Output only. Contains information about the source of the rule and its
+	//  relationship with the BigQuery table, where applicable.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityRule.rule_source
+	RuleSource *DataQualityRule_RuleSourceObservedState `json:"ruleSource,omitempty"`
+
+	// Optional. Specifies the debug queries for this rule.
+	//  Currently, only one query is supported, but this may be expanded in the
+	//  future.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityRule.debug_queries
+	DebugQueries []DataQualityRule_DebugQuery `json:"debugQueries,omitempty"`
+}
+*/
+
+/* unreachable type DataQualityRule_RuleSourceObservedState
+// +kcc:observedstate:proto=google.cloud.dataplex.v1.DataQualityRule.RuleSource
+type DataQualityRule_RuleSourceObservedState struct {
+	// Output only. Rule path elements represent information about the
+	//  individual items in the relationship path between the scan resource and
+	//  rule origin in that order.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityRule.RuleSource.rule_path_elements
+	RulePathElements []DataQualityRule_RuleSource_RulePathElementObservedState `json:"rulePathElements,omitempty"`
+}
+*/
+
+/* unreachable type DataQualityRule_RuleSource_RulePathElementObservedState
+// +kcc:observedstate:proto=google.cloud.dataplex.v1.DataQualityRule.RuleSource.RulePathElement
+type DataQualityRule_RuleSource_RulePathElementObservedState struct {
+	// Output only. Entry source represents information about the related
+	//  source entry.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityRule.RuleSource.RulePathElement.entry_source
+	EntrySource *DataQualityRule_RuleSource_RulePathElement_EntrySourceObservedState `json:"entrySource,omitempty"`
+
+	// Output only. Entry link source represents information about the entry
+	//  link.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityRule.RuleSource.RulePathElement.entry_link_source
+	EntryLinkSource *DataQualityRule_RuleSource_RulePathElement_EntryLinkSourceObservedState `json:"entryLinkSource,omitempty"`
+}
+*/
+
+/* unreachable type DataQualityRule_RuleSource_RulePathElement_EntryLinkSourceObservedState
+// +kcc:observedstate:proto=google.cloud.dataplex.v1.DataQualityRule.RuleSource.RulePathElement.EntryLinkSource
+type DataQualityRule_RuleSource_RulePathElement_EntryLinkSourceObservedState struct {
+	// Output only. The entry link type to represent the current
+	//  relationship between the entry and the next entry in the path.
+	//  In the form of:
+	//  `projects/{project_id_or_number}/locations/{location_id}/entryLinkTypes/{entry_link_type_id}`
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityRule.RuleSource.RulePathElement.EntryLinkSource.entry_link_type
+	EntryLinkType *string `json:"entryLinkType,omitempty"`
+
+	// Output only. The entry link name in the form of:
+	//  `projects/{project_id_or_number}/locations/{location_id}/entryGroups/{entry_group_id}/entryLinks/{entry_link_id}`
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityRule.RuleSource.RulePathElement.EntryLinkSource.entry_link
+	EntryLink *string `json:"entryLink,omitempty"`
+}
+*/
+
+/* unreachable type DataQualityRule_RuleSource_RulePathElement_EntrySourceObservedState
+// +kcc:observedstate:proto=google.cloud.dataplex.v1.DataQualityRule.RuleSource.RulePathElement.EntrySource
+type DataQualityRule_RuleSource_RulePathElement_EntrySourceObservedState struct {
+	// Output only. The entry type to represent the current characteristics
+	//  of the entry in the form of:
+	//  `projects/{project_id_or_number}/locations/{location_id}/entryTypes/{entry-type-id}`.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityRule.RuleSource.RulePathElement.EntrySource.entry_type
+	EntryType *string `json:"entryType,omitempty"`
+
+	// Output only. The entry name in the form of:
+	//  `projects/{project_id_or_number}/locations/{location_id}/entryGroups/{entry_group_id}/entries/{entry_id}`
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityRule.RuleSource.RulePathElement.EntrySource.entry
+	Entry *string `json:"entry,omitempty"`
+
+	// Output only. The display name of the entry.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityRule.RuleSource.RulePathElement.EntrySource.display_name
+	DisplayName *string `json:"displayName,omitempty"`
+}
+*/
+
+/* unreachable type DataQualityRule_TemplateReferenceObservedState
+// +kcc:observedstate:proto=google.cloud.dataplex.v1.DataQualityRule.TemplateReference
+type DataQualityRule_TemplateReferenceObservedState struct {
+	// Required. The template entry name. Entry must be of EntryType
+	//  `projects/dataplex-types/locations/global/entryTypes/data-quality-rule-template`
+	//  and contains top-level aspect of AspectType
+	//  `projects/dataplex-types/locations/global/aspectTypes/data-quality-rule-template`.
+	//  The format is:
+	//  `projects/{project_id_or_number}/locations/{location_id}/entryGroups/{entry_group_id}/entries/{entry_id}`
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityRule.TemplateReference.name
+	Name *string `json:"name,omitempty"`
+
+	// TODO: unsupported map type with key string and value message
+
+	// Output only. The resolved SQL statement generated from the template with
+	//  parameters substituted. It is only populated in the result.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityRule.TemplateReference.resolved_sql
+	ResolvedSQL *string `json:"resolvedSQL,omitempty"`
+
+	// Output only. The rule template used to resolve the rule. It is only
+	//  populated in the result.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityRule.TemplateReference.rule_template
+	RuleTemplate *DataQualityRuleTemplateObservedState `json:"ruleTemplate,omitempty"`
+}
+*/
+
+/* unreachable type DataQualityRuleResult_DebugQueryResultSetObservedState
+// +kcc:observedstate:proto=google.cloud.dataplex.v1.DataQualityRuleResult.DebugQueryResultSet
+type DataQualityRuleResult_DebugQueryResultSetObservedState struct {
+	// Output only. Contains all results. Up to 10 results can be returned.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityRuleResult.DebugQueryResultSet.results
+	Results []DataQualityRuleResult_DebugQueryResult `json:"results,omitempty"`
+}
+*/
+
+/* unreachable type DataQualityRuleTemplateObservedState
+// +kcc:observedstate:proto=google.cloud.dataplex.v1.DataQualityRuleTemplate
+type DataQualityRuleTemplateObservedState struct {
+	// Output only. The name of the rule template in the format:
+	//  `projects/{project_id_or_number}/locations/{location_id}/entryGroups/{entry_group_id}/entries/{entry_id}`
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityRuleTemplate.name
+	Name *string `json:"name,omitempty"`
+
+	// Output only. The dimension a rule template belongs to. Rule level results
+	//  are also aggregated at the dimension level.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityRuleTemplate.dimension
+	Dimension *string `json:"dimension,omitempty"`
+
+	// Output only. Collection of SQLs for data quality rules. Currently only one
+	//  SQL is supported.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityRuleTemplate.sql_collection
+	SQLCollection []DataQualityRuleTemplate_SQLObservedState `json:"sqlCollection,omitempty"`
+
+	// TODO: unsupported map type with key string and value message
+
+	// Output only. A list of features or properties supported by this rule
+	//  template.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityRuleTemplate.capabilities
+	Capabilities []string `json:"capabilities,omitempty"`
+}
+*/
+
+/* unreachable type DataQualityRuleTemplate_SQLObservedState
+// +kcc:observedstate:proto=google.cloud.dataplex.v1.DataQualityRuleTemplate.Sql
+type DataQualityRuleTemplate_SQLObservedState struct {
+	// Output only. Templatized SQL query for data quality rules.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualityRuleTemplate.Sql.query
+	Query *string `json:"query,omitempty"`
+}
+*/
+
+/* unreachable type DataQualitySpecObservedState
+// +kcc:observedstate:proto=google.cloud.dataplex.v1.DataQualitySpec
+type DataQualitySpecObservedState struct {
+	// Required. The list of rules to evaluate against a data source. At least one
+	//  rule is required.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataQualitySpec.rules
+	Rules []DataQualityRuleObservedState `json:"rules,omitempty"`
+}
+*/
+
+/* unreachable type DataScanCatalogPublishingStatusObservedState
+// +kcc:observedstate:proto=google.cloud.dataplex.v1.DataScanCatalogPublishingStatus
+type DataScanCatalogPublishingStatusObservedState struct {
+	// Output only. Execution state for publishing.
+	// +kcc:proto:field=google.cloud.dataplex.v1.DataScanCatalogPublishingStatus.state
+	State *string `json:"state,omitempty"`
+}
+*/
+
+// +kcc:observedstate:proto=google.cloud.dataplex.v1.EncryptionConfig.FailureDetails
+type EncryptionConfig_FailureDetailsObservedState struct {
+	// Output only. The error code for the failure.
+	// +kcc:proto:field=google.cloud.dataplex.v1.EncryptionConfig.FailureDetails.error_code
+	ErrorCode *string `json:"errorCode,omitempty"`
+
+	// Output only. The error message will be shown to the user. Set only if the
+	//  error code is REQUIRE_USER_ACTION.
+	// +kcc:proto:field=google.cloud.dataplex.v1.EncryptionConfig.FailureDetails.error_message
+	ErrorMessage *string `json:"errorMessage,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.dataplex.v1.Entity.CompatibilityStatus
+type Entity_CompatibilityStatusObservedState struct {
+	// Output only. Whether this entity is compatible with Hive Metastore.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Entity.CompatibilityStatus.hive_metastore
+	HiveMetastore *Entity_CompatibilityStatus_CompatibilityObservedState `json:"hiveMetastore,omitempty"`
+
+	// Output only. Whether this entity is compatible with BigQuery.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Entity.CompatibilityStatus.bigquery
+	Bigquery *Entity_CompatibilityStatus_CompatibilityObservedState `json:"bigquery,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.dataplex.v1.Entity.CompatibilityStatus.Compatibility
+type Entity_CompatibilityStatus_CompatibilityObservedState struct {
+	// Output only. Whether the entity is compatible and can be represented in
+	//  the metadata store.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Entity.CompatibilityStatus.Compatibility.compatible
+	Compatible *bool `json:"compatible,omitempty"`
+
+	// Output only. Provides additional detail if the entity is incompatible
+	//  with the metadata store.
+	// +kcc:proto:field=google.cloud.dataplex.v1.Entity.CompatibilityStatus.Compatibility.reason
+	Reason *string `json:"reason,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.dataplex.v1.EntrySource
+type EntrySourceObservedState struct {
+	// Output only. Location of the resource in the source system. You can search
+	//  the entry by this location. By default, this should match the location of
+	//  the entry group containing this entry. A different value allows capturing
+	//  the source location for data external to Google Cloud.
+	// +kcc:proto:field=google.cloud.dataplex.v1.EntrySource.location
+	Location *string `json:"location,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.dataplex.v1.Environment.Endpoints
+type Environment_EndpointsObservedState struct {
+	// Output only. URI to serve notebook APIs
+	// +kcc:proto:field=google.cloud.dataplex.v1.Environment.Endpoints.notebooks
+	Notebooks *string `json:"notebooks,omitempty"`
+
+	// Output only. URI to serve SQL APIs
+	// +kcc:proto:field=google.cloud.dataplex.v1.Environment.Endpoints.sql
+	SQL *string `json:"sql,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.dataplex.v1.Environment.SessionStatus
+type Environment_SessionStatusObservedState struct {
+	// Output only. Queries over sessions to mark whether the environment is
+	//  currently active or not
+	// +kcc:proto:field=google.cloud.dataplex.v1.Environment.SessionStatus.active
+	Active *bool `json:"active,omitempty"`
+}
+
+/* unreachable type ScannedDataObservedState
+// +kcc:observedstate:proto=google.cloud.dataplex.v1.ScannedData
+type ScannedDataObservedState struct {
+	// The range denoted by values of an incremental field
+	// +kcc:proto:field=google.cloud.dataplex.v1.ScannedData.incremental_field
+	IncrementalField *ScannedData_IncrementalFieldObservedState `json:"incrementalField,omitempty"`
+}
+*/
+
+/* unreachable type ScannedData_IncrementalFieldObservedState
+// +kcc:observedstate:proto=google.cloud.dataplex.v1.ScannedData.IncrementalField
+type ScannedData_IncrementalFieldObservedState struct {
+	// Output only. The field that contains values which monotonically increases
+	//  over time (e.g. a timestamp column).
+	// +kcc:proto:field=google.cloud.dataplex.v1.ScannedData.IncrementalField.field
+	Field *string `json:"field,omitempty"`
+
+	// Output only. Value that marks the start of the range.
+	// +kcc:proto:field=google.cloud.dataplex.v1.ScannedData.IncrementalField.start
+	Start *string `json:"start,omitempty"`
+
+	// Output only. Value that marks the end of the range.
+	// +kcc:proto:field=google.cloud.dataplex.v1.ScannedData.IncrementalField.end
+	End *string `json:"end,omitempty"`
+}
+*/
+
+// +kcc:observedstate:proto=google.cloud.dataplex.v1.StorageAccess
+type StorageAccessObservedState struct {
+	// Output only. Describes the read access mechanism of the data. Not user
+	//  settable.
+	// +kcc:proto:field=google.cloud.dataplex.v1.StorageAccess.read
+	Read *string `json:"read,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.dataplex.v1.StorageFormat
+type StorageFormatObservedState struct {
+	// Output only. The data format associated with the stored data, which
+	//  represents content type values. The value is inferred from mime type.
+	// +kcc:proto:field=google.cloud.dataplex.v1.StorageFormat.format
+	Format *string `json:"format,omitempty"`
+}

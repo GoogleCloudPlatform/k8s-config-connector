@@ -20,6 +20,30 @@ rules:
   - patch
   - delete
 - apiGroups:
+  - advisorynotifications.cnrm.cloud.google.com
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - watch
+  - create
+  - update
+  - patch
+  - delete
+- apiGroups:
+  - agentidentity.cnrm.cloud.google.com
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - watch
+  - create
+  - update
+  - patch
+  - delete
+- apiGroups:
   - agentregistry.cnrm.cloud.google.com
   resources:
   - '*'
@@ -392,6 +416,18 @@ rules:
   - patch
   - delete
 - apiGroups:
+  - blockchainnodeengine.cnrm.cloud.google.com
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - watch
+  - create
+  - update
+  - patch
+  - delete
+- apiGroups:
   - certificatemanager.cnrm.cloud.google.com
   resources:
   - '*'
@@ -416,6 +452,18 @@ rules:
   - patch
   - delete
 - apiGroups:
+  - chronicle.cnrm.cloud.google.com
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - watch
+  - create
+  - update
+  - patch
+  - delete
+- apiGroups:
   - cloudasset.cnrm.cloud.google.com
   resources:
   - '*'
@@ -429,6 +477,30 @@ rules:
   - delete
 - apiGroups:
   - cloudbuild.cnrm.cloud.google.com
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - watch
+  - create
+  - update
+  - patch
+  - delete
+- apiGroups:
+  - cloudchannel.cnrm.cloud.google.com
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - watch
+  - create
+  - update
+  - patch
+  - delete
+- apiGroups:
+  - cloudcontrolspartner.cnrm.cloud.google.com
   resources:
   - '*'
   verbs:
@@ -609,6 +681,18 @@ rules:
   - delete
 - apiGroups:
   - colab.cnrm.cloud.google.com
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - watch
+  - create
+  - update
+  - patch
+  - delete
+- apiGroups:
+  - commerceproducer.cnrm.cloud.google.com
   resources:
   - '*'
   verbs:
@@ -896,6 +980,18 @@ rules:
   - patch
   - delete
 - apiGroups:
+  - designcenter.cnrm.cloud.google.com
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - watch
+  - create
+  - update
+  - patch
+  - delete
+- apiGroups:
   - developerconnect.cnrm.cloud.google.com
   resources:
   - '*'
@@ -1052,6 +1148,18 @@ rules:
   - patch
   - delete
 - apiGroups:
+  - financialservices.cnrm.cloud.google.com
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - watch
+  - create
+  - update
+  - patch
+  - delete
+- apiGroups:
   - firebase.cnrm.cloud.google.com
   resources:
   - '*'
@@ -1112,6 +1220,18 @@ rules:
   - patch
   - delete
 - apiGroups:
+  - ftp.cnrm.cloud.google.com
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - watch
+  - create
+  - update
+  - patch
+  - delete
+- apiGroups:
   - geminidataanalytics.cnrm.cloud.google.com
   resources:
   - '*'
@@ -1161,6 +1281,18 @@ rules:
   - delete
 - apiGroups:
   - grafeas.cnrm.cloud.google.com
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - watch
+  - create
+  - update
+  - patch
+  - delete
+- apiGroups:
+  - gsuiteaddons.cnrm.cloud.google.com
   resources:
   - '*'
   verbs:
@@ -1269,6 +1401,30 @@ rules:
   - delete
 - apiGroups:
   - logging.cnrm.cloud.google.com
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - watch
+  - create
+  - update
+  - patch
+  - delete
+- apiGroups:
+  - lustre.cnrm.cloud.google.com
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - watch
+  - create
+  - update
+  - patch
+  - delete
+- apiGroups:
+  - managedidentities.cnrm.cloud.google.com
   resources:
   - '*'
   verbs:
@@ -1460,6 +1616,18 @@ rules:
   - patch
   - delete
 - apiGroups:
+  - observability.cnrm.cloud.google.com
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - watch
+  - create
+  - update
+  - patch
+  - delete
+- apiGroups:
   - oracledatabase.cnrm.cloud.google.com
   resources:
   - '*'
@@ -1497,6 +1665,18 @@ rules:
   - delete
 - apiGroups:
   - oslogin.cnrm.cloud.google.com
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - watch
+  - create
+  - update
+  - patch
+  - delete
+- apiGroups:
+  - parallelstore.cnrm.cloud.google.com
   resources:
   - '*'
   verbs:
@@ -1568,18 +1748,6 @@ rules:
   - patch
   - delete
 - apiGroups:
-  - rapidmigrationassessment.cnrm.cloud.google.com
-  resources:
-  - '*'
-  verbs:
-  - get
-  - list
-  - watch
-  - create
-  - update
-  - patch
-  - delete
-- apiGroups:
   - recaptchaenterprise.cnrm.cloud.google.com
   resources:
   - '*'
@@ -1605,6 +1773,18 @@ rules:
   - delete
 - apiGroups:
   - resourcemanager.cnrm.cloud.google.com
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - watch
+  - create
+  - update
+  - patch
+  - delete
+- apiGroups:
+  - retail.cnrm.cloud.google.com
   resources:
   - '*'
   verbs:
@@ -1677,6 +1857,18 @@ rules:
   - delete
 - apiGroups:
   - securitycentermanagement.cnrm.cloud.google.com
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - watch
+  - create
+  - update
+  - patch
+  - delete
+- apiGroups:
+  - securityposture.cnrm.cloud.google.com
   resources:
   - '*'
   verbs:
@@ -1832,6 +2024,18 @@ rules:
   - patch
   - delete
 - apiGroups:
+  - telcoautomation.cnrm.cloud.google.com
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - watch
+  - create
+  - update
+  - patch
+  - delete
+- apiGroups:
   - testing.cnrm.cloud.google.com
   resources:
   - '*'
@@ -1916,18 +2120,6 @@ rules:
   - patch
   - delete
 - apiGroups:
-  - vision.cnrm.cloud.google.com
-  resources:
-  - '*'
-  verbs:
-  - get
-  - list
-  - watch
-  - create
-  - update
-  - patch
-  - delete
-- apiGroups:
   - visionai.cnrm.cloud.google.com
   resources:
   - '*'
@@ -1965,6 +2157,18 @@ rules:
   - delete
 - apiGroups:
   - vpcaccess.cnrm.cloud.google.com
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - watch
+  - create
+  - update
+  - patch
+  - delete
+- apiGroups:
+  - websecurityscanner.cnrm.cloud.google.com
   resources:
   - '*'
   verbs:

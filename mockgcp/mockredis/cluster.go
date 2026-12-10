@@ -455,6 +455,7 @@ func (s *clusterServer) populateDefaultsForCluster(ctx context.Context, name *cl
 	if obj.ZoneDistributionConfig.Mode == pb.ZoneDistributionConfig_ZONE_DISTRIBUTION_MODE_UNSPECIFIED {
 		obj.ZoneDistributionConfig.Mode = pb.ZoneDistributionConfig_MULTI_ZONE
 	}
+	obj.ZoneDistributionConfig.ActiveZones = obj.ZoneDistributionConfig.Zones
 
 	if obj.CrossClusterReplicationConfig != nil {
 		config := obj.CrossClusterReplicationConfig

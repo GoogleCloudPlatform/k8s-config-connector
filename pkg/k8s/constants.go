@@ -28,6 +28,7 @@ const (
 	APIDomainSuffix                      = ".cnrm.cloud.google.com"
 	SystemNamespace                      = "cnrm-system"
 	ControllerManagerNamePrefix          = "cnrm-controller-manager"
+	SyncerServiceAccountName             = "kcc-syncer"
 	ControllerMaxConcurrentReconciles    = 20
 	ReconcileDeadline                    = 59 * time.Minute
 	TimeToLeaseExpiration                = 40 * time.Minute
@@ -100,6 +101,12 @@ const (
 	ManagerNamespaceIsolationDedicated = "dedicated"
 
 	ReconcilerTypeAnnotation = "cnrm.cloud.google.com/reconciler"
+
+	// BackoffMaxDelayInSecondsAnnotation specifies the maximum exponential backoff retry delay ceiling in seconds,
+	// or "0" to halt automated error retries. Currently supported exclusively for direct controllers.
+	BackoffMaxDelayInSecondsAnnotation = "cnrm.cloud.google.com/backoff-max-delay-in-seconds"
+	DefaultBackoffMaxDelay             = 120 * time.Second
+	DefaultBackoffBaseDelay            = 250 * time.Millisecond
 )
 
 var (
@@ -129,8 +136,9 @@ var (
 	KCCStabilityLabel    = FormatAnnotation("stability-level")
 	UnmanagedFieldsList  = FormatAnnotation("unmanaged")
 
-	MutableButUnreadableFieldsAnnotation = FormatAnnotation("mutable-but-unreadable-fields")
-	ObservedSecretVersionsAnnotation     = FormatAnnotation("observed-secret-versions")
+	MutableButUnreadableFieldsAnnotation     = FormatAnnotation("mutable-but-unreadable-fields")
+	MutableButUnreadableFieldsHashAnnotation = FormatAnnotation("mutable-but-unreadable-fields-hash")
+	ObservedSecretVersionsAnnotation         = FormatAnnotation("observed-secret-versions")
 
 	SupportsSSAAnnotation = FormatAnnotation("supports-ssa")
 
@@ -138,6 +146,7 @@ var (
 
 	LastChangedCookieAnnotation = FormatAnnotation("last-changed-cookie")
 
+	ReconcilerAnnotation      = FormatAnnotation("reconciler")
 	AlphaReconcilerAnnotation = "alpha.cnrm.cloud.google.com/reconciler"
 
 	// TODO(kcc-eng): Adjust the timeout back down after b/237398742 is fixed.

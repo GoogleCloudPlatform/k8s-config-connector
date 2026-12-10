@@ -1,0 +1,29 @@
+GET https://discoveryengine.googleapis.com/v1/projects/${projectId}/locations/global/collections/dataconnector-max-${uniqueId}/dataConnector?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "actionConfig": {},
+  "autoRunDisabled": true,
+  "connectorModes": [
+    3
+  ],
+  "connectorType": 9,
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "dataSource": "onedrive_federated_search",
+  "identityScheduleConfig": {
+    "refreshInterval": "86400s"
+  },
+  "incrementalRefreshInterval": "21600s",
+  "incrementalSyncDisabled": true,
+  "name": "projects/${projectNumber}/locations/global/collections/dataconnector-max-${uniqueId}/dataConnector",
+  "params": {
+    "tenant_id": "tenant_id_1"
+  },
+  "refreshInterval": "172800s",
+  "state": 2,
+  "tag": "dataconnector-max-${uniqueId}",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}

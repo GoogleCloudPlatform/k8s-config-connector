@@ -1,0 +1,57 @@
+GET https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "catalogs": [
+    {
+      "displayName": "Product Catalog",
+      "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog",
+      "productLevelConfig": {
+        "ingestionProductType": "primary",
+        "merchantCenterProductIdField": "offerId"
+      }
+    }
+  ]
+}
+
+---
+
+GET https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/controls/retailcontrol-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "displayName": "Updated Maximal Control",
+  "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog/controls/retailcontrol-maximal-${uniqueId}",
+  "rule": {
+    "boostAction": {
+      "boost": 0.8,
+      "productsFilter": "(id: ANY(\"product_1\", \"product_3\"))"
+    },
+    "condition": {
+      "activeTimeRange": [
+        {
+          "endTime": "2030-12-31T23:59:59Z",
+          "startTime": "2027-02-01T00:00:00Z"
+        }
+      ],
+      "queryTerms": [
+        {
+          "fullMatch": true,
+          "value": "athletic shoes"
+        }
+      ]
+    }
+  },
+  "searchSolutionUseCase": [
+    1
+  ],
+  "solutionTypes": [
+    2
+  ]
+}

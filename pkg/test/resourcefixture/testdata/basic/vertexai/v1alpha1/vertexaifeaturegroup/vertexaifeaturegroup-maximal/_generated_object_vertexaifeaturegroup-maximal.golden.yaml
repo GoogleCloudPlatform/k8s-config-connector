@@ -1,0 +1,43 @@
+apiVersion: vertexai.cnrm.cloud.google.com/v1alpha1
+kind: VertexAIFeatureGroup
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: vertexaifeaturegroupmaximal${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  bigQuery:
+    bigQuerySource:
+      inputURI: bq://${projectId}.vertexaifeaturegroupmaximal_${uniqueId}.vertexaifeaturegroupmaximal_${uniqueId}
+    dense: true
+    entityIDColumns:
+    - entity_id
+    staticDataSource: true
+    timeSeries:
+      timestampColumn: my_timestamp
+  description: An updated maximal Vertex AI Feature Group
+  labels:
+    environment: staging
+    label-one: value-two
+    label-three: value-three
+  location: us-central1
+  projectRef:
+    external: projects/${projectId}
+  serviceAgentType: SERVICE_AGENT_TYPE_PROJECT
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/us-central1/featureGroups/vertexaifeaturegroupmaximal${uniqueId}
+  observedGeneration: 2
+  observedState:
+    createTime: "1970-01-01T00:00:00Z"
+    etag: abcdef123456
+    updateTime: "1970-01-01T00:00:00Z"

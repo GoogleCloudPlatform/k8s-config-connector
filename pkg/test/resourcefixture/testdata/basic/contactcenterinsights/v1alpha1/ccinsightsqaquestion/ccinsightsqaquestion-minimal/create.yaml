@@ -1,0 +1,15 @@
+apiVersion: contactcenterinsights.cnrm.cloud.google.com/v1alpha1
+kind: CCInsightsQaQuestion
+metadata:
+  name: qaquestion-min-${uniqueId}
+spec:
+  parentRef:
+    name: rev-min-${uniqueId}
+  questionBody: "Did the agent greet the customer?"
+  answerChoices:
+  - key: "yes"
+    boolValue: true
+    score: 1
+  - key: "no"
+    boolValue: false
+    score: 0

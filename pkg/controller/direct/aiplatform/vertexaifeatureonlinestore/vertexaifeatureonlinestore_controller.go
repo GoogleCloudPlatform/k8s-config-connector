@@ -50,11 +50,14 @@ type model struct {
 	config *config.ControllerConfig
 }
 
-func (m *model) client(ctx context.Context) (*gcp.FeatureOnlineStoreAdminClient, error) {
+func (m *model) client(ctx context.Context, location string) (*gcp.FeatureOnlineStoreAdminClient, error) {
 	var opts []option.ClientOption
 	opts, err := m.config.GRPCClientOptions()
 	if err != nil {
 		return nil, err
+	}
+	if location != "" && location != "global" {
+		opts = append(opts, option.WithEndpoint(fmt.Sprintf("%s-aiplatform.googleapis.com:443", location)))
 	}
 	gcpClient, err := gcp.NewFeatureOnlineStoreAdminClient(ctx, opts...)
 	if err != nil {
@@ -74,15 +77,15 @@ func (m *model) AdapterForObject(ctx context.Context, reader *directbase.Adapter
 		return nil, err
 	}
 
-	// Get featureOnlineStoreAdmin client
-	gcpClient, err := m.client(ctx)
-	if err != nil {
-		return nil, err
-	}
-
 	typedID, ok := id.(*krm.FeatureOnlineStoreIdentity)
 	if !ok {
 		return nil, fmt.Errorf("expected FeatureOnlineStoreIdentity, got %T", id)
+	}
+
+	// Get featureOnlineStoreAdmin client
+	gcpClient, err := m.client(ctx, typedID.Location)
+	if err != nil {
+		return nil, err
 	}
 
 	return &Adapter{
@@ -161,6 +164,15 @@ func (a *Adapter) Create(ctx context.Context, createOp *directbase.CreateOperati
 	}
 	log.V(2).Info("successfully created VertexAIFeatureOnlineStore", "name", a.id.String())
 
+	// Build status from a GET because CreateFeatureOnlineStore LRO returns only the resource name.
+	getReq := &pb.GetFeatureOnlineStoreRequest{
+		Name: a.id.String(),
+	}
+	created, err = a.gcpClient.GetFeatureOnlineStore(ctx, getReq)
+	if err != nil {
+		return fmt.Errorf("getting VertexAIFeatureOnlineStore %q after creation: %w", a.id.String(), err)
+	}
+
 	status := &krm.VertexAIFeatureOnlineStoreStatus{}
 	status.ObservedState = aiplatform.VertexAIFeatureOnlineStoreObservedState_FromProto(mapCtx, created)
 	if mapCtx.Err() != nil {
@@ -230,6 +242,15 @@ func (a *Adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperati
 		return fmt.Errorf("waiting for update VertexAIFeatureOnlineStore %q: %w", a.id.String(), err)
 	}
 	log.V(2).Info("successfully updated VertexAIFeatureOnlineStore", "name", a.id.String())
+
+	// Build status from a GET because UpdateFeatureOnlineStore LRO returns only the resource name.
+	getReq := &pb.GetFeatureOnlineStoreRequest{
+		Name: a.id.String(),
+	}
+	updated, err = a.gcpClient.GetFeatureOnlineStore(ctx, getReq)
+	if err != nil {
+		return fmt.Errorf("getting VertexAIFeatureOnlineStore %q after update: %w", a.id.String(), err)
+	}
 
 	status := &krm.VertexAIFeatureOnlineStoreStatus{}
 	status.ObservedState = aiplatform.VertexAIFeatureOnlineStoreObservedState_FromProto(mapCtx, updated)

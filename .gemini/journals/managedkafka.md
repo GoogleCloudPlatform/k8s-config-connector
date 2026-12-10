@@ -5,3 +5,68 @@
 - **Problem**: The GCP URL path contains the placeholder `{connect_cluster}`, which `gcpurls.Template` parses. It then attempts to find a matching field in the identity struct by converting both the template placeholder and Go struct fields to lower case and matching them. A Go field named `ConnectCluster` is lower-cased to `"connectcluster"`, which does not match the lower-cased template placeholder `"connect_cluster"`, leading to a runtime panic during initialization.
 - **Solution**: Named the struct field exactly `Connect_cluster string`. The lower-cased field name is `"connect_cluster"`, which matches the placeholder `"connect_cluster"` perfectly, resolving the initialization panic.
 - **Impact**: When implementing IdentityV2 for other resources with underscores in their URL template path parameters, ensure that the Go struct field retains the underscore (e.g. `Field_name`) to match the placeholder.
+
+### [2026-10-29] ManagedKafkaACL ParentRef and Etag
+- **Context**: Triaging judgement queue and finalizing types for `ManagedKafkaACL`.
+- **Problem**: `ManagedKafkaACL` is a child resource of `ManagedKafkaCluster` (`.../clusters/{cluster}/acls/{acl}`). The generator guessed `.spec.clusterRef`, and placed `etag` in Spec because the proto lacked `OUTPUT_ONLY`.
+- **Solution**: Replaced `projectRef`, `location`, and guessed `clusterRef` with `ParentRef *ClusterRef` per the single-parent rule (using the existing `ClusterRef` type from `v1alpha1`). Moved `etag` from `Spec` to `ObservedState`, regenerated types, identity, mapper, controller, and fuzzer.
+- **Impact**: Child resources under `ManagedKafkaCluster` must use `spec.parentRef *ClusterRef`. All ancestor segments are resolved from `parentRef`.
+
+### [2026-11-02] ManagedKafkaACL Direct Controller, Concurrency Control, and E2E Testing
+- **Context**: Implementing Greenfield direct controller, fuzzer, and recording E2E fixtures for `ManagedKafkaACL`.
+- **Problem**:
+  1. `UpdateAcl` requires `etag` for concurrency control. Because `etag` is modelled in `ObservedState`, `CompareGreenfieldSpec` constructs `resource` from desired spec without `etag`.
+  2. GCP Managed Kafka enforces specific ACL resource pattern IDs: `cluster`, `allTopics`, `allConsumerGroups`, `allTransactionalIds`, or path patterns (`topic/{name}`). Arbitrary resource IDs are rejected by GCP.
+  3. E2E tests for `ManagedKafkaACL` require a `ManagedKafkaCluster` dependency. Cluster provisioning and deletion take ~5-10 minutes each.
+- **Solution**:
+  1. In `Update`, explicitly set `resource.Etag = a.actual.Etag` before calling `UpdateAcl`.
+  2. Configured test fixtures using canonical valid ACL IDs: `resourceID: cluster` for minimal fixture and `resourceID: allTopics` for maximal fixture.
+- **Impact**: Greenfield direct controller reconciliation, roundtrip fuzzer, and real-GCP recorded fixtures verified for `ManagedKafkaACL`.
+
+### [2026-11-05] ManagedKafkaConnector ParentRef and ConnectClusterRef
+- **Context**: Triaging judgement queue and finalizing types for `ManagedKafkaConnector`.
+- **Problem**: `ManagedKafkaConnector` is a child resource under `ManagedKafkaConnectCluster` (`projects/{project}/locations/{location}/connectClusters/{connect_cluster}/connectors/{connector}`). Initially, `judgement_queue.yaml` flagged `parent-ref-not-modelled`, `identity-root-unknown`, and `location-or-parent-ref` because `ConnectClusterRef` was not yet generated/registered for `ManagedKafkaConnectCluster`.
+- **Solution**: Added `ManagedKafkaConnectCluster:ConnectCluster` to `generate-identity` in `apis/managedkafka/generate.sh`, generating `managedkafkaconnectcluster_reference.generated.go` (`ManagedKafkaConnectClusterRef`). Modelled `spec.parentRef *ManagedKafkaConnectClusterRef` in `ManagedKafkaConnectorSpec` and resolved all judgement queue entries for `ManagedKafkaConnector` as edited. Regenerated types, identity, CRD, and deepcopy.
+- **Impact**: Child resources under `ManagedKafkaConnectCluster` reference `spec.parentRef *ManagedKafkaConnectClusterRef`, deriving project, location, and connect cluster identity from `parentRef`.
+
+### [2026-11-06] ManagedKafkaConnector Direct Controller, Re-reconciliation, and Kafka Connect Config Normalization
+- **Context**: Implementing Greenfield direct controller, fuzzer, and recording E2E fixtures for `ManagedKafkaConnector`.
+- **Problem**:
+  1. The Apache Kafka Connect framework automatically injects `"name": "<connector-name>"` into the connector's configuration key-value map (`configs`).
+  2. In `Update`, `common.CompareGreenfieldSpec` compared the desired spec configs (which omitted `"name"`) against actual configs returned by GCP (which contained `"name": "<connector-name>"`), triggering a false diff and sending an unnecessary `PATCH` update on every reconciliation cycle.
+  3. Re-reconciliation failed due to this recurring diff.
+- **Solution**:
+  1. Implemented a `normalize` function in `Update` passed to `common.CompareGreenfieldSpec` that deletes `"name"` from proto configs if not explicitly specified in `desired.Spec.Configs`.
+  2. In `AdapterForObject`, ensured `common.NormalizeGreenfieldReferences` is called prior to `GetIdentity`.
+  3. In `Export`, explicitly populated `obj.Spec.ParentRef` and `obj.Spec.ResourceID` from the resource identity.
+- **Impact**: Clean re-reconciliation with zero false diffs, and real-GCP golden logs recorded and verified for both minimal and maximal fixtures.
+
+### [2026-11-28] ManagedKafkaSchemaRegistry Parent and Location Modelling
+- **Context**: Triaging judgement queue and finalizing types for `ManagedKafkaSchemaRegistry`.
+- **Details**: `ManagedKafkaSchemaRegistry` is a regional project-parented resource (`projects/{project}/locations/{location}/schemaRegistries/{schema_registry}`).
+- **Resolution**: Modelled parent hierarchy by inlining `*parent.ProjectAndLocationRef` in `ManagedKafkaSchemaRegistrySpec` following `references/PARENT_AND_IDENTITY.md` (Case A). Replaced separate `ProjectRef` and `Location` fields. Resolved all `judgement_queue.yaml` entries (`untriaged-bulk-generation` and `location-or-parent-ref`) as edited. Controller and round-trip fuzzer verified.
+
+### [2026-11-28] ManagedKafkaSchemaRegistry Direct Controller, E2E Fixtures, and Resource ID Format
+- **Context**: Greenfield Step 2 implementation of direct controller, fuzzer, and E2E fixtures recorded against real GCP for `ManagedKafkaSchemaRegistry`.
+- **Problem**:
+  1. GCP SchemaRegistry instance ID does not allow hyphens `-`; only letters, numbers, and underscores `_` are permitted (`googleapi: Error 400: ... not in valid format, must be composed of letters, numbers, or underscores`). Using `${uniqueId}` with a hyphen separator in `metadata.name` caused creation to fail with 400.
+  2. `SchemaRegistry` does not have an Update RPC or mutable fields; it is immutable once created.
+- **Solution**:
+  1. Configured fixture names without hyphens: `metadata.name: managedkafkaschemaregistry${uniqueId}` for minimal and `spec.resourceID: schemaregistry_${uniqueId}` for maximal.
+  2. In `AdapterForObject`, ensured `common.NormalizeGreenfieldReferences(ctx, reader, obj, nil)` is called.
+  3. Omitted `update.yaml` as the resource has no mutable fields and no Update RPC. Recorded golden HTTP logs, identities, golden objects, and audit probe markers against real GCP.
+- **Impact**: Clean creation, re-reconciliation, and deletion with 7/7 HTTP Lifecycle checks passing.
+
+### [2026-11-29] ManagedKafkaSchemaRegistry MockGCP Implementation and Alignment
+- **Context**: Greenfield Step 3 implementation of MockGCP and alignment for `ManagedKafkaSchemaRegistry`.
+- **Details**:
+  1. Implemented `managedKafkaSchemaRegistry` in `mockgcp/mockmanagedkafka/schemaregistry.go` embedding `schemaregistrypb.UnimplementedManagedSchemaRegistryServer` from `cloud.google.com/go/managedkafka/schemaregistry/apiv1/schemaregistrypb`.
+  2. Implemented CRUD handlers: `GetSchemaRegistry`, `CreateSchemaRegistry`, `ListSchemaRegistries`, and `DeleteSchemaRegistry`.
+  3. Populated output-only `contexts` (`["projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/contexts/."]`) on write and read paths.
+  4. Registered gRPC server and HTTP client via `schemaregistrypb.RegisterManagedSchemaRegistryServer` and `schemaregistrypb.NewManagedSchemaRegistryClient` in `mockgcp/mockmanagedkafka/service.go`.
+  5. Added `ManagedKafkaSchemaRegistry` to supported GroupKinds in `config/tests/samples/create/harness.go`.
+  6. Generated `_http_mock.log` files and confirmed zero discrepancies against real GCP golden logs in both minimal and maximal fixtures (`TestGoldenLogAlignment` passes with zero errors).
+
+
+
+

@@ -81,6 +81,11 @@ func buildKRMNormalizer(t *testing.T, u *unstructured.Unstructured, project test
 		return replacements.ApplyReplacements(s)
 	})
 
+	revisionIDRegex := regexp.MustCompile(`\brunworkerpool-([a-zA-Z0-9_\-${}]+)-(\d+)-([a-z0-9]+)\b`)
+	visitor.stringTransforms = append(visitor.stringTransforms, func(path string, s string) string {
+		return revisionIDRegex.ReplaceAllString(s, "runworkerpool-${uniqueId}-$2-abc")
+	})
+
 	visitor.removePaths.Insert(".metadata.creationTimestamp")
 	visitor.removePaths.Insert(".metadata.managedFields")
 	visitor.removePaths.Insert(".metadata.resourceVersion")
@@ -90,31 +95,68 @@ func buildKRMNormalizer(t *testing.T, u *unstructured.Unstructured, project test
 	visitor.replacePaths[".status.lastModifiedCookie"] = "normalized-cookie"
 	visitor.replacePaths[".status.creationTimestamp"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.conditions[].lastTransitionTime"] = mockgcpregistry.PlaceholderTime
+	visitor.replacePaths[".status.observedState.conditions[].lastTransitionTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.uniqueId"] = "12345678"
 	visitor.replacePaths[".status.uid"] = "12345678"
 	visitor.replacePaths[".status.observedState.uid"] = "0123456789abcdef"
 	visitor.replacePaths[".status.observedState.gcpID"] = "000000000000000000000"
 	visitor.replacePaths[".status.managedZoneId"] = "1234567890"
 	visitor.replacePaths[".status.creationTime"] = mockgcpregistry.PlaceholderTime
+	visitor.replacePaths[".status.observedState.creationTime"] = mockgcpregistry.PlaceholderTime
+	visitor.replacePaths[".status.lastModifiedTime"] = mockgcpregistry.PlaceholderTime
+	visitor.replacePaths[".status.observedState.lastModifiedTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.createTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.observedState.createTime"] = mockgcpregistry.PlaceholderTime
+	visitor.replacePaths[".status.observedState.completeTime"] = mockgcpregistry.PlaceholderTime
+	visitor.replacePaths[".status.observedState.initialGenerator.createTime"] = mockgcpregistry.PlaceholderTime
+	visitor.replacePaths[".status.observedState.initialGenerator.updateTime"] = mockgcpregistry.PlaceholderTime
+	visitor.replacePaths[".status.observedState.dataConnector.createTime"] = mockgcpregistry.PlaceholderTime
+	visitor.replacePaths[".status.observedState.dataConnector.updateTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.observedState.lastUsedTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.observedState.endTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.observedState.updateTime"] = mockgcpregistry.PlaceholderTime
+	visitor.replacePaths[".status.observedState.nextRunTime"] = mockgcpregistry.PlaceholderTime
+	visitor.replacePaths[".status.observedState.nextScheduleTime"] = mockgcpregistry.PlaceholderTime
+	visitor.replacePaths[".status.observedState.enqueuedTime"] = mockgcpregistry.PlaceholderTimestamp
+	visitor.replacePaths[".status.observedState.windowStartTime"] = mockgcpregistry.PlaceholderTimestamp
 	visitor.replacePaths[".status.observedState.pairingKey.expireTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.updateTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.expireTime"] = mockgcpregistry.PlaceholderTimestamp
 	visitor.replacePaths[".status.lastModifiedTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.etag"] = "abcdef123456"
 	visitor.replacePaths[".status.observedState.etag"] = "abcdef123456"
+	visitor.replacePaths[".status.observedState.terminalCondition.lastTransitionTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.observedState.creationTimestamp"] = mockgcpregistry.PlaceholderTime
+	visitor.replacePaths[".status.observedState.updateTimestamp"] = mockgcpregistry.PlaceholderTime
+	visitor.replacePaths[".status.observedState.resourceStatus.consistencyMembershipResolutionTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.observedState.oauth2ClientID"] = "888888888888888888888"
 	visitor.replacePaths[".status.observedState.deleteLockExpireTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.observedState.resources[].resourceID"] = int64(12345678)
+	visitor.replacePaths[".status.observedState.networkCookie"] = 12345678
+	visitor.replacePaths[".status.observedState.latestCommitTime"] = mockgcpregistry.PlaceholderTime
+
+	// CloudDeployRelease snapshots
+	visitor.replacePaths[".status.observedState.deliveryPipelineSnapshot.createTime"] = mockgcpregistry.PlaceholderTime
+	visitor.replacePaths[".status.observedState.deliveryPipelineSnapshot.updateTime"] = mockgcpregistry.PlaceholderTime
+	visitor.replacePaths[".status.observedState.deliveryPipelineSnapshot.uid"] = "0123456789abcdef"
+	visitor.replacePaths[".status.observedState.deliveryPipelineSnapshot.etag"] = "abcdef123456"
+	visitor.replacePaths[".status.observedState.targetSnapshots[].createTime"] = mockgcpregistry.PlaceholderTime
+	visitor.replacePaths[".status.observedState.targetSnapshots[].updateTime"] = mockgcpregistry.PlaceholderTime
+	visitor.replacePaths[".status.observedState.targetSnapshots[].uid"] = "0123456789abcdef"
+	visitor.replacePaths[".status.observedState.targetSnapshots[].etag"] = "abcdef123456"
+
+	// NetworkConnectivity
+	visitor.replacePaths[".status.observedState.generatedActivationKey"] = "eyJ2ZXJzaW9uIjoxLCJkZXN0aW5hdGlvbkVudmlyb25tZW50VXJpIjoiaHR0cHM6Ly9wYXJ0bmVyLWludGVyY29ubmVjdC51cy1lYXN0LTEuYXBpLmF3cy9wcm92aWRlcnMvZ2NwL2Vudmlyb25tZW50cy9pYWQtcHVibGljIiwic2hhcmVkQ29ubmVjdGlvblV1aWQiOiJiZjBiYWM5NS0wYmYyLTQ1N2QtYmU0NS1iM2ZiY2I0NmY4ZjkiLCJjb25uZWN0aW9uU2l6ZU1icHMiOjEwMDAsImRlc3RpbmF0aW9uQWNjb3VudElkIjoiMTIzNDU2Nzg5MDEyIn0="
+	visitor.replacePaths[".status.observedState.peeringNetwork"] = "projects/123456789012/global/networks/transport-1234567890abcdef-vpc"
+	visitor.replacePaths[".status.observedState.endpoints[].updateTime"] = mockgcpregistry.PlaceholderTime
+	visitor.replacePaths[".status.observedState.stateTimeline.states[].effectiveTime"] = mockgcpregistry.PlaceholderTime
 
 	// LicenseManager
 	visitor.replacePaths[".status.observedState.currentBillingInfo.startTime"] = mockgcpregistry.PlaceholderTimestamp
 	visitor.replacePaths[".status.observedState.nextBillingInfo.startTime"] = mockgcpregistry.PlaceholderTimestamp
+
+	// Connectors
+	visitor.replacePaths[".status.observedState.connectionRevision"] = int64(1234567890)
 
 	// Apigee
 	visitor.replacePaths[".status.expiresAt"] = strconv.FormatInt(time.Date(2024, 4, 1, 12, 34, 56, 123456, time.UTC).Unix(), 10)
@@ -134,6 +176,20 @@ func buildKRMNormalizer(t *testing.T, u *unstructured.Unstructured, project test
 	visitor.replacePaths[".nextRotationTime"] = mockgcpregistry.PlaceholderTimestamp
 	visitor.replacePaths[".status.observedState.nextRotationTime"] = mockgcpregistry.PlaceholderTimestamp
 	visitor.replacePaths[".status.observedState.expireTime"] = mockgcpregistry.PlaceholderTimestamp
+	if u.GroupVersionKind().Group == "kms.cnrm.cloud.google.com" && u.GroupVersionKind().Kind == "KMSCryptoKeyVersion" {
+		visitor.replacePaths[".status.generateTime"] = mockgcpregistry.PlaceholderTimestamp
+	}
+
+	// Specific to ArtifactRegistry
+	if u.GroupVersionKind().Group == "artifactregistry.cnrm.cloud.google.com" {
+		visitor.SortSliceBy(".spec.cleanupPolicies", "id")
+	}
+
+	// Specific to Design Center
+	if u.GroupVersionKind().Group == "designcenter.cnrm.cloud.google.com" {
+		visitor.sortSlices.Insert(".status.observedState.projectParameters[].roles")
+		visitor.sortSlices.Insert(".status.observedState.rolesAPIsConfig[].roles")
+	}
 
 	// Specific to BigQuery
 	visitor.replacePaths[".spec.access[].userByEmail"] = "user@google.com"
@@ -183,6 +239,7 @@ func buildKRMNormalizer(t *testing.T, u *unstructured.Unstructured, project test
 	visitor.replacePaths[".status.observedState.versionCreateTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.observedState.versionUpdateTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.blobStoragePathPrefix"] = "cloud-ai-platform-00000000-1111-2222-3333-444444444444"
+	visitor.replacePaths[".status.observedState.blobStoragePathPrefix"] = "cloud-ai-platform-00000000-1111-2222-3333-444444444444"
 	visitor.replacePaths[".status.state[].diskUtilizationBytes"] = "1"
 	visitor.replacePaths[".creator"] = "${creatorID}"
 	visitor.replacePaths[".status.observedState.state[].diskUtilizationBytes"] = "1"
@@ -332,6 +389,10 @@ func buildKRMNormalizer(t *testing.T, u *unstructured.Unstructured, project test
 	visitor.replacePaths[".status.observedState.importResult.updateTime"] = mockgcpregistry.PlaceholderTimestamp
 	visitor.replacePaths[".status.observedState.metastoreStatus.updateTime"] = mockgcpregistry.PlaceholderTimestamp
 	visitor.replacePaths[".status.observedState.assetStatus.updateTime"] = mockgcpregistry.PlaceholderTimestamp
+	visitor.replacePaths[".status.observedState.resourceStatus.updateTime"] = mockgcpregistry.PlaceholderTimestamp
+	visitor.replacePaths[".status.observedState.securityStatus.updateTime"] = mockgcpregistry.PlaceholderTimestamp
+	visitor.replacePaths[".status.observedState.discoveryStatus.updateTime"] = mockgcpregistry.PlaceholderTimestamp
+	visitor.replacePaths[".status.observedState.discoveryStatus.lastRunTime"] = mockgcpregistry.PlaceholderTimestamp
 	visitor.replacePaths[".status.observedState.executionStatus.updateTime"] = mockgcpregistry.PlaceholderTimestamp
 	visitor.replacePaths[".status.observedState.executionStatus.latestJob.uid"] = "0123456789abcdef"
 	visitor.stringTransforms = append(visitor.stringTransforms, func(path string, s string) string {
@@ -365,6 +426,25 @@ func buildKRMNormalizer(t *testing.T, u *unstructured.Unstructured, project test
 	visitor.replacePaths[".status.observedState.lastUpdateTime"] = "2025-04-14T20:19:35.325343Z"
 	visitor.replacePaths[".lastUpdateTime"] = "2025-04-14T20:19:35.325343Z"
 
+	// Specific to NetappReplication
+	if u.GetKind() == "NetappReplication" {
+		visitor.objectTransforms = append(visitor.objectTransforms, func(path string, m map[string]any) {
+			if path == ".status.observedState.transferStats" {
+				if strings.Contains(t.Name(), "netappreplication-minimal") {
+					m["lagDuration"] = "5m49s"
+					m["lastTransferEndTime"] = "2026-11-29T21:54:34Z"
+					m["totalTransferDuration"] = "2s"
+					m["transferBytes"] = int64(20336)
+				} else if strings.Contains(t.Name(), "netappreplication-maximal") {
+					m["lagDuration"] = "4m38s"
+					m["lastTransferEndTime"] = "2026-11-29T22:07:33Z"
+					m["totalTransferDuration"] = "3s"
+					m["transferBytes"] = int64(20336)
+				}
+			}
+		})
+	}
+
 	// Specific to RedisCluster
 	visitor.replacePaths[".status.observedState.encryptionInfo.lastUpdateTime"] = mockgcpregistry.PlaceholderTimestamp
 
@@ -375,8 +455,63 @@ func buildKRMNormalizer(t *testing.T, u *unstructured.Unstructured, project test
 		visitor.replacePaths[".status.observedState.userID"] = "0000000000000000000"
 		visitor.removePaths.Insert(".status.observedState.state") // data transfer run state, which depends on timing
 	}
+	if u.GetKind() == "DataformFolder" || u.GetKind() == "DataformTeamFolder" {
+		visitor.removePaths.Insert(".status.observedState.internalMetadata")
+	}
+	// Specific to AIPlatformSchedule
+	if u.GetKind() == "AIPlatformSchedule" {
+		visitor.replacePaths[".spec.startTime"] = mockgcpregistry.PlaceholderTime
+		visitor.replacePaths[".spec.endTime"] = mockgcpregistry.PlaceholderTime
+	}
 	if u.GetKind() == "DocumentAIProcessorVersion" {
 		visitor.replacePaths[".status.observedState.create_time"] = mockgcpregistry.PlaceholderTime
+	}
+	if u.GetKind() == "ComputeGlobalVMExtensionPolicy" {
+		// rolloutOperation contains dynamic rollout timestamps and timing-dependent async zone rollout states in real GCP.
+		visitor.removePaths.Insert(".status.observedState.rolloutOperation")
+	}
+	if u.GetKind() == "CloudBuildBuild" {
+		visitor.replacePaths[".status.observedState.startTime"] = mockgcpregistry.PlaceholderTimestamp
+		visitor.replacePaths[".status.observedState.finishTime"] = mockgcpregistry.PlaceholderTimestamp
+		visitor.replacePaths[".status.observedState.createTime"] = mockgcpregistry.PlaceholderTimestamp
+		visitor.replacePaths[".status.observedState.steps[].pullTiming.startTime"] = mockgcpregistry.PlaceholderTimestamp
+		visitor.replacePaths[".status.observedState.steps[].pullTiming.endTime"] = mockgcpregistry.PlaceholderTimestamp
+		visitor.replacePaths[".status.observedState.steps[].timing.startTime"] = mockgcpregistry.PlaceholderTimestamp
+		visitor.replacePaths[".status.observedState.steps[].timing.endTime"] = mockgcpregistry.PlaceholderTimestamp
+		visitor.replacePaths[".status.observedState.timing.BUILD.startTime"] = mockgcpregistry.PlaceholderTimestamp
+		visitor.replacePaths[".status.observedState.timing.BUILD.endTime"] = mockgcpregistry.PlaceholderTimestamp
+		visitor.replacePaths[".status.observedState.timing.FETCHSOURCE.startTime"] = mockgcpregistry.PlaceholderTimestamp
+		visitor.replacePaths[".status.observedState.timing.FETCHSOURCE.endTime"] = mockgcpregistry.PlaceholderTimestamp
+		visitor.replacePaths[".status.observedState.timing.PUSH.startTime"] = mockgcpregistry.PlaceholderTimestamp
+		visitor.replacePaths[".status.observedState.timing.PUSH.endTime"] = mockgcpregistry.PlaceholderTimestamp
+	}
+
+	// Specific to Metastore
+	switch u.GetKind() {
+	case "MetastoreBackup":
+		visitor.stringTransforms = append(visitor.stringTransforms, func(path string, s string) string {
+			if strings.HasSuffix(path, ".hiveMetastoreConfig.configOverrides.hive.metastore.warehouse.dir") {
+				return normalizeMetastoreBucketURI(s)
+			}
+			return s
+		})
+	case "MetastoreFederation":
+		visitor.stringTransforms = append(visitor.stringTransforms, func(path string, s string) string {
+			if path == ".status.observedState.endpointURI" {
+				return normalizeMetastoreEndpointURI(s)
+			}
+			return s
+		})
+	case "MetastoreService":
+		visitor.stringTransforms = append(visitor.stringTransforms, func(path string, s string) string {
+			if path == ".status.observedState.endpointURI" {
+				return normalizeMetastoreEndpointURI(s)
+			}
+			if path == ".status.observedState.artifactGCSURI" {
+				return normalizeMetastoreBucketURI(s)
+			}
+			return s
+		})
 	}
 
 	// Specific to Datacatalog
@@ -466,6 +601,12 @@ func buildKRMNormalizer(t *testing.T, u *unstructured.Unstructured, project test
 	// Specific to RunService
 	visitor.replacePaths[".status.terminalCondition.lastTransitionTime"] = mockgcpregistry.PlaceholderTime
 
+	// Specific to RunWorkerPool
+	if u.GetKind() == "RunWorkerPool" {
+		visitor.replacePaths[".status.observedState.deleteTime"] = mockgcpregistry.PlaceholderTimestamp
+		visitor.replacePaths[".status.observedState.expireTime"] = mockgcpregistry.PlaceholderTimestamp
+	}
+
 	// Specific to Workflows
 	visitor.replacePaths[".status.observedState.validateTime"] = mockgcpregistry.PlaceholderTime
 
@@ -534,13 +675,28 @@ func buildKRMNormalizer(t *testing.T, u *unstructured.Unstructured, project test
 			}
 			if typeName == "tensorboards" {
 				visitor.stringTransforms = append(visitor.stringTransforms, func(path string, s string) string {
-					return strings.ReplaceAll(s, id, "${tensorboardId}")
+					return strings.ReplaceAll(s, id, "${tensorboardID}")
+				})
+			}
+			if typeName == "batchPredictionJobs" {
+				visitor.stringTransforms = append(visitor.stringTransforms, func(path string, s string) string {
+					return strings.ReplaceAll(s, id, "${batchPredictionJobID}")
+				})
+			}
+			if typeName == "cachedContents" {
+				visitor.stringTransforms = append(visitor.stringTransforms, func(path string, s string) string {
+					return strings.ReplaceAll(s, id, "${cachedContentID}")
+				})
+			}
+			if typeName == "nasJobs" {
+				visitor.stringTransforms = append(visitor.stringTransforms, func(path string, s string) string {
+					return strings.ReplaceAll(s, id, "${nasJobID}")
 				})
 			}
 			if typeName == "experiments" && len(tokens) >= 4 && tokens[len(tokens)-4] == "tensorboards" {
 				tensorboardID := tokens[len(tokens)-3]
 				visitor.stringTransforms = append(visitor.stringTransforms, func(path string, s string) string {
-					return strings.ReplaceAll(s, tensorboardID, "${tensorboardId}")
+					return strings.ReplaceAll(s, tensorboardID, "${tensorboardID}")
 				})
 			}
 			if typeName == "notificationChannels" {
@@ -561,6 +717,11 @@ func buildKRMNormalizer(t *testing.T, u *unstructured.Unstructured, project test
 			if typeName == "indexes" {
 				visitor.stringTransforms = append(visitor.stringTransforms, func(path string, s string) string {
 					return strings.ReplaceAll(s, id, "${indexID}")
+				})
+			}
+			if typeName == "schedules" {
+				visitor.stringTransforms = append(visitor.stringTransforms, func(path string, s string) string {
+					return strings.ReplaceAll(s, id, "${scheduleID}")
 				})
 			}
 		}
@@ -730,13 +891,6 @@ func buildKRMNormalizer(t *testing.T, u *unstructured.Unstructured, project test
 		})
 	}
 
-	// Specific to RapidMigrationAssessment
-	if u.GroupVersionKind().Group == "rapidmigrationassessment.cnrm.cloud.google.com" {
-		visitor.ReplacePath(".status.observedState.bucket", "normalized-bucket")
-		visitor.ReplacePath(".status.observedState.guestOSScan.coreSource", "projects/${projectNumber}/locations/us-central1/sources/normalized-guest-os-scan-source")
-		visitor.ReplacePath(".status.observedState.vsphereScan.coreSource", "projects/${projectNumber}/locations/us-central1/sources/normalized-vsphere-scan-source")
-	}
-
 	return visitor
 }
 
@@ -778,8 +932,15 @@ type sortSliceBy struct {
 
 func (o *sortSliceBy) sortSlice(s []any) ([]any, error) {
 	sort.Slice(s, func(i, j int) bool {
-		v1 := s[i].(map[string]any)[o.sortBy]
-		v2 := s[j].(map[string]any)[o.sortBy]
+		m1, _ := s[i].(map[string]any)
+		m2, _ := s[j].(map[string]any)
+		var v1, v2 any
+		if m1 != nil {
+			v1 = m1[o.sortBy]
+		}
+		if m2 != nil {
+			v2 = m2[o.sortBy]
+		}
 
 		s1 := fmt.Sprintf("%v", v1)
 		s2 := fmt.Sprintf("%v", v2)
@@ -1086,6 +1247,8 @@ func findLinksInEvent(t *testing.T, replacement *Replacements, event *test.LogEn
 	}
 }
 
+var connectionUUIDRegex = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
+
 // findLinksInKRMObject looks for link paths and feeds the values into replacement.ExtractIDsFromLinks
 func findLinksInKRMObject(t *testing.T, replacement *Replacements, u *unstructured.Unstructured) {
 	linkPaths := sets.New(
@@ -1125,11 +1288,41 @@ func findLinksInKRMObject(t *testing.T, replacement *Replacements, u *unstructur
 				replacement.PathIDs[s] = "${keyID}"
 			}
 		case ".status.externalRef":
+			if u.GetKind() == "DLPConnection" {
+				parts := strings.Split(s, "/")
+				if len(parts) > 0 {
+					connectionID := parts[len(parts)-1]
+					replacement.PathIDs[connectionID] = "${connectionID}"
+				}
+			}
+			if u.GetKind() == "BigQueryConnectionConnection" {
+				parts := strings.Split(s, "/")
+				if len(parts) >= 6 && parts[len(parts)-2] == "connections" {
+					connectionID := parts[len(parts)-1]
+					if connectionUUIDRegex.MatchString(connectionID) {
+						replacement.PathIDs[connectionID] = "${connectionID}"
+					}
+				}
+			}
+			if u.GetKind() == "ReCAPTCHAEnterprisePolicy" {
+				parts := strings.Split(s, "/")
+				if len(parts) == 5 && parts[2] == "keys" {
+					keyID := parts[3]
+					replacement.PathIDs[keyID] = "${keyID}"
+				}
+			}
 			if u.GetKind() == "CCInsightsView" {
 				parts := strings.Split(s, "/")
 				if len(parts) > 0 {
 					viewID := parts[len(parts)-1]
 					replacement.PathIDs[viewID] = "${viewId}"
+				}
+			}
+			if u.GetKind() == "CCInsightsAnalysisRule" {
+				parts := strings.Split(s, "/")
+				if len(parts) > 0 {
+					analysisRuleID := parts[len(parts)-1]
+					replacement.PathIDs[analysisRuleID] = "${analysisRuleId}"
 				}
 			}
 			if u.GetKind() == "CCInsightsPhraseMatcher" {
@@ -1153,6 +1346,27 @@ func findLinksInKRMObject(t *testing.T, replacement *Replacements, u *unstructur
 					replacement.PathIDs[styleConfigID] = "${styleConfigId}"
 				}
 			}
+			if u.GetKind() == "DataformTeamFolder" {
+				parts := strings.Split(s, "/")
+				if len(parts) > 0 {
+					teamFolderID := parts[len(parts)-1]
+					replacement.PathIDs[teamFolderID] = "2ba614be-5147-410a-ad89-bab4ff528497"
+				}
+			}
+			if u.GetKind() == "CloudBuildBuild" {
+				parts := strings.Split(s, "/")
+				if len(parts) > 0 {
+					buildID := parts[len(parts)-1]
+					replacement.PathIDs[buildID] = "${buildID}"
+				}
+			}
+			if u.GetKind() == "AIPlatformSchedule" {
+				parts := strings.Split(s, "/")
+				if len(parts) > 0 {
+					scheduleID := parts[len(parts)-1]
+					replacement.PathIDs[scheduleID] = "${scheduleID}"
+				}
+			}
 		}
 		return s
 	})
@@ -1167,6 +1381,14 @@ func NormalizeHTTPLog(t *testing.T, events test.LogEntries, services mockgcpregi
 	for _, event := range events {
 		if event.Request.Method == "GRPC" && strings.HasSuffix(event.Request.URL, "/google.cloud.aiplatform.v1.ModelService/UpdateModel") {
 			event.Response.Body = ""
+		}
+		if event.Request.Method == "GRPC" && strings.Contains(event.Request.URL, "OnlineEvaluatorService") {
+			switch {
+			case strings.HasSuffix(event.Request.URL, "/CreateOnlineEvaluator"),
+				strings.HasSuffix(event.Request.URL, "/UpdateOnlineEvaluator"),
+				strings.HasSuffix(event.Request.URL, "/DeleteOnlineEvaluator"):
+				event.Response.Body = ""
+			}
 		}
 	}
 
@@ -1232,6 +1454,48 @@ func NormalizeHTTPLog(t *testing.T, events test.LogEntries, services mockgcpregi
 		}
 	}
 
+	if strings.Contains(t.Name(), "/ccinsightsqaquestion") {
+		// Find contactcenterinsights scorecard revision IDs in URL or Body and add to PathIDs
+		scorecardRevisionIDRegex := regexp.MustCompile(`/revisions/(\d+)`)
+		for _, event := range events {
+			if !strings.Contains(event.Request.URL, "contactcenterinsights") {
+				continue
+			}
+			if matches := scorecardRevisionIDRegex.FindStringSubmatch(event.Request.URL); len(matches) > 1 {
+				normalizer.Replacements.PathIDs[matches[1]] = "${scorecardRevisionId}"
+			}
+			if event.Response.Body != "" {
+				if matches := scorecardRevisionIDRegex.FindAllStringSubmatch(event.Response.Body, -1); len(matches) > 0 {
+					for _, match := range matches {
+						if len(match) > 1 {
+							normalizer.Replacements.PathIDs[match[1]] = "${scorecardRevisionId}"
+						}
+					}
+				}
+			}
+		}
+
+		// Find contactcenterinsights qaQuestion IDs in URL or Body and add to PathIDs
+		qaQuestionIDRegex := regexp.MustCompile(`/qaQuestions/(\d+)`)
+		for _, event := range events {
+			if !strings.Contains(event.Request.URL, "contactcenterinsights") {
+				continue
+			}
+			if matches := qaQuestionIDRegex.FindStringSubmatch(event.Request.URL); len(matches) > 1 {
+				normalizer.Replacements.PathIDs[matches[1]] = "${qaQuestionId}"
+			}
+			if event.Response.Body != "" {
+				if matches := qaQuestionIDRegex.FindAllStringSubmatch(event.Response.Body, -1); len(matches) > 0 {
+					for _, match := range matches {
+						if len(match) > 1 {
+							normalizer.Replacements.PathIDs[match[1]] = "${qaQuestionId}"
+						}
+					}
+				}
+			}
+		}
+	}
+
 	// Find AssuredWorkloads workload IDs in URL or Body and add to PathIDs
 	workloadIDRegex := regexp.MustCompile(`/workloads/([a-zA-Z0-9_-]+)`)
 	for _, event := range events {
@@ -1280,6 +1544,62 @@ func NormalizeHTTPLog(t *testing.T, events test.LogEntries, services mockgcpregi
 		}
 	}
 
+	// Find CloudBuild build IDs in URL or Body and add to PathIDs
+	buildIDRegex := regexp.MustCompile(`/builds/([a-zA-Z0-9_-]+)`)
+	for _, event := range events {
+		if !strings.Contains(event.Request.URL, "cloudbuild") {
+			continue
+		}
+		if matches := buildIDRegex.FindStringSubmatch(event.Request.URL); len(matches) > 1 {
+			normalizer.Replacements.PathIDs[matches[1]] = "${buildID}"
+		}
+		if event.Response.Body != "" {
+			if matches := buildIDRegex.FindAllStringSubmatch(event.Response.Body, -1); len(matches) > 0 {
+				for _, match := range matches {
+					if len(match) > 1 {
+						normalizer.Replacements.PathIDs[match[1]] = "${buildID}"
+					}
+				}
+			}
+		}
+	}
+
+	// Find Cloud Run revision IDs in URL or Body and add to PathIDs
+	revisionIDRegexHttp := regexp.MustCompile(`\brunworkerpool-([a-zA-Z0-9_\-${}]+)-(\d+)-([a-z0-9]+)\b`)
+	for _, event := range events {
+		if !strings.Contains(event.Request.URL, "run.googleapis.com") {
+			continue
+		}
+		for _, matches := range revisionIDRegexHttp.FindAllStringSubmatch(event.Request.URL, -1) {
+			normalizer.Replacements.PathIDs[matches[0]] = "runworkerpool-${uniqueId}-" + matches[2] + "-abc"
+		}
+		if event.Response.Body != "" {
+			for _, matches := range revisionIDRegexHttp.FindAllStringSubmatch(event.Response.Body, -1) {
+				normalizer.Replacements.PathIDs[matches[0]] = "runworkerpool-${uniqueId}-" + matches[2] + "-abc"
+			}
+		}
+	}
+
+	// Find BigQueryConnection connection IDs in URL or Body and add to PathIDs
+	connectionIDRegex := regexp.MustCompile(`/connections/([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})`)
+	for _, event := range events {
+		if !strings.Contains(event.Request.URL, "bigqueryconnection.googleapis.com") {
+			continue
+		}
+		if matches := connectionIDRegex.FindStringSubmatch(event.Request.URL); len(matches) > 1 {
+			normalizer.Replacements.PathIDs[matches[1]] = "${connectionID}"
+		}
+		if event.Response.Body != "" {
+			if matches := connectionIDRegex.FindAllStringSubmatch(event.Response.Body, -1); len(matches) > 0 {
+				for _, match := range matches {
+					if len(match) > 1 {
+						normalizer.Replacements.PathIDs[match[1]] = "${connectionID}"
+					}
+				}
+			}
+		}
+	}
+
 	// Remove idempotency tokens
 	events.ReplaceRequestQueryParameter("requestId", "123456")
 
@@ -1305,6 +1625,7 @@ func NormalizeHTTPLog(t *testing.T, events test.LogEntries, services mockgcpregi
 	events.RemoveHTTPResponseHeader("Content-Length") // an artifact of encoding
 	events.RemoveHTTPResponseHeader("Cache-Control")  // not really relevant to us
 	events.RemoveHTTPResponseHeader("Expires")        // not behavioural
+	events.RemoveHTTPResponseHeader("X-Goog-Gcs-Base-Ts")
 
 	normalizeHTTPResponses(t, services, events)
 
@@ -1324,6 +1645,9 @@ func normalizeHTTPResponses(t *testing.T, normalizer mockgcpregistry.Normalizer,
 
 	// If we get detailed info, don't record it - it's not part of the API contract
 	visitor.removePaths.Insert(".error.errors[].debugInfo")
+	if strings.Contains(t.Name(), "/ccinsightsqaquestion") {
+		visitor.removePaths.Insert(".questionType")
+	}
 	if strings.Contains(t.Name(), "/dnsauthorization") {
 		visitor.removePaths.Insert(".metadata.requestedCancellation")
 		visitor.removePaths.Insert(".metadata.endTime")
@@ -1381,9 +1705,20 @@ func normalizeHTTPResponses(t *testing.T, normalizer mockgcpregistry.Normalizer,
 		})
 	}
 
+	visitor.objectTransforms = append(visitor.objectTransforms, func(path string, m map[string]any) {
+		if df, ok := m["dashboardFilters"].([]any); ok {
+			for _, item := range df {
+				if filterMap, ok := item.(map[string]any); ok {
+					delete(filterMap, "valueType")
+				}
+			}
+		}
+	})
+
 	// Common variables
 	visitor.replacePaths[".uid"] = "111111111111111111111"
 	visitor.replacePaths[".etag"] = "abcdef0123A="
+	visitor.replacePaths[".dashboard.etag"] = "abcdef0123A="
 	visitor.replacePaths[".response.etag"] = "abcdef0123A="
 	visitor.replacePaths[".serviceAccount.etag"] = "abcdef0123A="
 	visitor.replacePaths[".response.uniqueId"] = "12345678"
@@ -1394,6 +1729,8 @@ func normalizeHTTPResponses(t *testing.T, normalizer mockgcpregistry.Normalizer,
 	visitor.replacePaths[".items[].labelFingerprint"] = "abcdef0123A="
 	visitor.replacePaths[".gatewayAddress"] = "10.0.0.1"
 	visitor.replacePaths[".items[].gatewayAddress"] = "10.0.0.1"
+	visitor.replacePaths[".networkCookie"] = 12345678
+	visitor.replacePaths[".response.networkCookie"] = 12345678
 
 	// Misc Operations
 	visitor.replacePaths[".insertTime"] = mockgcpregistry.PlaceholderTimestamp
@@ -1414,6 +1751,14 @@ func normalizeHTTPResponses(t *testing.T, normalizer mockgcpregistry.Normalizer,
 		visitor.replacePaths[".expiresAt"] = strconv.FormatInt(time.Date(2024, 4, 1, 12, 34, 56, 123456, time.UTC).Unix(), 10)
 		visitor.replacePaths[".createdAt"] = strconv.FormatInt(time.Date(2024, 4, 1, 12, 34, 56, 123456, time.UTC).Unix(), 10)
 		visitor.replacePaths[".lastModifiedAt"] = strconv.FormatInt(time.Date(2024, 4, 1, 12, 34, 56, 123456, time.UTC).Unix(), 10)
+	}
+
+	// Specific to Design Center
+	{
+		visitor.sortSlices.Insert(".projectParameters[].roles")
+		visitor.sortSlices.Insert(".response.projectParameters[].roles")
+		visitor.sortSlices.Insert(".rolesApisConfig[].roles")
+		visitor.sortSlices.Insert(".response.rolesApisConfig[].roles")
 	}
 
 	for _, event := range events {
@@ -1560,6 +1905,16 @@ func normalizeHTTPResponses(t *testing.T, normalizer mockgcpregistry.Normalizer,
 		visitor.ReplacePath(".response.revisionId", "revision-id-placeholder")
 	}
 
+	// Dialogflow
+	{
+		visitor.ReplacePath(".completeTime", mockgcpregistry.PlaceholderTimestamp)
+		visitor.ReplacePath(".response.completeTime", mockgcpregistry.PlaceholderTimestamp)
+		visitor.ReplacePath(".initialGenerator.createTime", mockgcpregistry.PlaceholderTimestamp)
+		visitor.ReplacePath(".initialGenerator.updateTime", mockgcpregistry.PlaceholderTimestamp)
+		visitor.ReplacePath(".response.initialGenerator.createTime", mockgcpregistry.PlaceholderTimestamp)
+		visitor.ReplacePath(".response.initialGenerator.updateTime", mockgcpregistry.PlaceholderTimestamp)
+	}
+
 	// DocumentAI
 	{
 		visitor.ReplacePath(".metadata.commonMetadata.createTime", "2025-01-01T12:34:56.123456Z")
@@ -1570,6 +1925,9 @@ func normalizeHTTPResponses(t *testing.T, normalizer mockgcpregistry.Normalizer,
 	{
 		visitor.ReplacePath(".updateTime", mockgcpregistry.PlaceholderTimestamp)
 		visitor.ReplacePath(".nextRunTime", mockgcpregistry.PlaceholderTimestamp)
+		visitor.ReplacePath(".nextScheduleTime", mockgcpregistry.PlaceholderTimestamp)
+		visitor.ReplacePath(".response.nextScheduleTime", mockgcpregistry.PlaceholderTimestamp)
+		visitor.ReplacePath(".response.response.nextScheduleTime", mockgcpregistry.PlaceholderTimestamp)
 		visitor.ReplacePath(".expirationTime", "2024-09-01T12:34:56.123456Z")
 		visitor.ReplacePath(".schedules[].createTime", mockgcpregistry.PlaceholderTimestamp)
 		visitor.ReplacePath(".schedules[].nextRunTime", mockgcpregistry.PlaceholderTimestamp)
@@ -1583,6 +1941,8 @@ func normalizeHTTPResponses(t *testing.T, normalizer mockgcpregistry.Normalizer,
 		visitor.ReplacePath(".importJobs[].createTime", mockgcpregistry.PlaceholderTimestamp)
 		visitor.ReplacePath(".importJobs[].expireTime", mockgcpregistry.PlaceholderTimestamp)
 		visitor.ReplacePath(".importJobs[].generateTime", mockgcpregistry.PlaceholderTimestamp)
+		visitor.removePaths.Insert(".publicKey.data")
+		visitor.removePaths.Insert(".importJobs[].publicKey.data")
 	}
 
 	// Network Management
@@ -1600,6 +1960,10 @@ func normalizeHTTPResponses(t *testing.T, normalizer mockgcpregistry.Normalizer,
 	visitor.replacePaths[".response.currentBillingInfo.startTime"] = mockgcpregistry.PlaceholderTimestamp
 	visitor.replacePaths[".response.nextBillingInfo.startTime"] = mockgcpregistry.PlaceholderTimestamp
 
+	// Connectors
+	visitor.replacePaths[".connectionRevision"] = "1234567890"
+	visitor.replacePaths[".response.connectionRevision"] = "1234567890"
+
 	// Dataplex
 	visitor.replacePaths[".response.status.updateTime"] = mockgcpregistry.PlaceholderTimestamp
 	visitor.replacePaths[".status.updateTime"] = mockgcpregistry.PlaceholderTimestamp
@@ -1613,6 +1977,14 @@ func normalizeHTTPResponses(t *testing.T, normalizer mockgcpregistry.Normalizer,
 	visitor.replacePaths[".metastoreStatus.updateTime"] = mockgcpregistry.PlaceholderTimestamp
 	visitor.replacePaths[".response.assetStatus.updateTime"] = mockgcpregistry.PlaceholderTimestamp
 	visitor.replacePaths[".assetStatus.updateTime"] = mockgcpregistry.PlaceholderTimestamp
+	visitor.replacePaths[".response.resourceStatus.updateTime"] = mockgcpregistry.PlaceholderTimestamp
+	visitor.replacePaths[".resourceStatus.updateTime"] = mockgcpregistry.PlaceholderTimestamp
+	visitor.replacePaths[".response.securityStatus.updateTime"] = mockgcpregistry.PlaceholderTimestamp
+	visitor.replacePaths[".securityStatus.updateTime"] = mockgcpregistry.PlaceholderTimestamp
+	visitor.replacePaths[".response.discoveryStatus.updateTime"] = mockgcpregistry.PlaceholderTimestamp
+	visitor.replacePaths[".discoveryStatus.updateTime"] = mockgcpregistry.PlaceholderTimestamp
+	visitor.replacePaths[".response.discoveryStatus.lastRunTime"] = mockgcpregistry.PlaceholderTimestamp
+	visitor.replacePaths[".discoveryStatus.lastRunTime"] = mockgcpregistry.PlaceholderTimestamp
 	visitor.replacePaths[".lakes[].updateTime"] = mockgcpregistry.PlaceholderTimestamp
 	visitor.replacePaths[".lakes[].createTime"] = mockgcpregistry.PlaceholderTimestamp
 	visitor.replacePaths[".lakes[].metastoreStatus.updateTime"] = mockgcpregistry.PlaceholderTimestamp
@@ -1630,6 +2002,8 @@ func normalizeHTTPResponses(t *testing.T, normalizer mockgcpregistry.Normalizer,
 	visitor.replacePaths[".metadata.progress.startTime"] = mockgcpregistry.PlaceholderTimestamp
 	visitor.replacePaths[".metadata.progress.endTime"] = "2024-04-02T12:34:56.123456Z"
 	visitor.replacePaths[".metadata.instanceConfig.etag"] = "abcdef0123A"
+	visitor.replacePaths[".metadata.instancePartition.createTime"] = mockgcpregistry.PlaceholderTimestamp
+	visitor.replacePaths[".metadata.instancePartition.updateTime"] = mockgcpregistry.PlaceholderTimestamp
 
 	// vertexai
 	visitor.replacePaths[".versionCreateTime"] = mockgcpregistry.PlaceholderTimestamp
@@ -1637,8 +2011,37 @@ func normalizeHTTPResponses(t *testing.T, normalizer mockgcpregistry.Normalizer,
 	visitor.replacePaths[".response.versionCreateTime"] = mockgcpregistry.PlaceholderTimestamp
 	visitor.replacePaths[".response.versionUpdateTime"] = mockgcpregistry.PlaceholderTimestamp
 
+	// clouddms / datamigration
+	visitor.replacePaths[".latestCommitTime"] = mockgcpregistry.PlaceholderTimestamp
+	visitor.replacePaths[".response.latestCommitTime"] = mockgcpregistry.PlaceholderTimestamp
+
+	// metastore
+	visitor.replacePaths[".serviceRevision.uid"] = "111111111111111111111"
+	visitor.replacePaths[".response.serviceRevision.uid"] = "111111111111111111111"
+	visitor.stringTransforms = append(visitor.stringTransforms, func(path string, s string) string {
+		switch {
+		case strings.HasSuffix(path, ".endpointUri"):
+			return normalizeMetastoreEndpointURI(s)
+		case strings.HasSuffix(path, ".artifactGcsUri"):
+			return normalizeMetastoreBucketURI(s)
+		case strings.HasSuffix(path, ".hiveMetastoreConfig.configOverrides.hive.metastore.warehouse.dir"):
+			return normalizeMetastoreBucketURI(s)
+		}
+		return s
+	})
+
 	// Run visitors
 	events.PrettifyJSON(func(requestURL string, obj map[string]any) {
+		if strings.Contains(requestURL, "metastore.googleapis.com") {
+			if val, found := obj["done"]; found && val == false {
+				delete(obj, "done")
+			}
+			if metadata, ok := obj["metadata"].(map[string]any); ok {
+				if val, found := metadata["requestedCancellation"]; found && val == false {
+					delete(metadata, "requestedCancellation")
+				}
+			}
+		}
 		if strings.Contains(requestURL, "/fleetPackages") {
 			removeKeysFromMap(obj, []string{"info"})
 		}
@@ -1647,6 +2050,12 @@ func normalizeHTTPResponses(t *testing.T, normalizer mockgcpregistry.Normalizer,
 		}
 		if strings.Contains(requestURL, "/networks/") && (strings.Contains(requestURL, "/networks/computenetwork-") || strings.Contains(t.Name(), "computerouterinterface")) {
 			removeKeysFromMap(obj, []string{"subnetworks"})
+		}
+		if strings.Contains(requestURL, "securesourcemanager.googleapis.com") && strings.Contains(requestURL, "/repositories") {
+			removeKeysFromMap(obj, []string{"scanConfig"})
+		}
+		if strings.Contains(requestURL, "ftp.googleapis.com") {
+			removeKeysFromMap(obj, []string{"satisfiesPzi", "satisfiesPzs"})
 		}
 		// Deprecated: try to move these into mockgcp normalizers
 		if err := visitor.visitMap(obj, ""); err != nil {
@@ -1877,4 +2286,31 @@ func testHasField(t *testing.T, fieldName string) bool {
 		}
 	}
 	return false
+}
+
+var (
+	metastoreBucketUUIDRegex             = regexp.MustCompile(`^(gs://gcs-bucket-[a-zA-Z0-9_\-${}]+)-[0-9a-f]{8}(-[0-9a-f]+)+(.*)$`)
+	metastoreThriftEndpointRegex         = regexp.MustCompile(`^thrift://.+:9083$`)
+	metastoreFederationEndpointRegex     = regexp.MustCompile(`^https://standalone-federation-([a-zA-Z0-9_\-${}]+)-[a-z0-9]+-[a-z0-9]+-([a-z0-9]+)\.a\.run\.app:443$`)
+	metastoreMockFederationEndpointRegex = regexp.MustCompile(`^federation-endpoint-([a-zA-Z0-9_\-${}]+)$`)
+)
+
+func normalizeMetastoreBucketURI(s string) string {
+	if matches := metastoreBucketUUIDRegex.FindStringSubmatch(s); len(matches) > 0 {
+		return matches[1] + matches[3]
+	}
+	return s
+}
+
+func normalizeMetastoreEndpointURI(s string) string {
+	if metastoreThriftEndpointRegex.MatchString(s) {
+		return "thrift://10.0.0.1:9083"
+	}
+	if matches := metastoreFederationEndpointRegex.FindStringSubmatch(s); len(matches) > 2 {
+		return fmt.Sprintf("https://standalone-federation-%s-00000-0000000000-%s.a.run.app:443", matches[1], matches[2])
+	}
+	if matches := metastoreMockFederationEndpointRegex.FindStringSubmatch(s); len(matches) > 1 {
+		return fmt.Sprintf("https://standalone-federation-%s-00000-0000000000-uc.a.run.app:443", matches[1])
+	}
+	return s
 }

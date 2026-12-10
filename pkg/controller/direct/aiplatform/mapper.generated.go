@@ -21,18 +21,745 @@
 // krm.version: v1alpha1
 // proto.service: google.cloud.aiplatform.v1
 // proto.service: google.cloud.aiplatform.v1beta1
+// proto.service: google.type
 
 package aiplatform
 
 import (
 	pb "cloud.google.com/go/aiplatform/apiv1/aiplatformpb"
+	aiplatformpb "cloud.google.com/go/aiplatform/apiv1beta1/aiplatformpb"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/aiplatform/v1alpha1"
 	krmcomputerefs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/refs"
 	krmcomputev1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/v1alpha1"
 	krmcomputev1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/v1beta1"
+	krmdiscoveryenginev1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/discoveryengine/v1alpha1"
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	krmvertexaiv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/vertexai/v1alpha1"
+	krmvertexaiv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/vertexai/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
+	aiplatformdirectpb "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/aiplatform/pb"
+	structpb "google.golang.org/protobuf/types/known/structpb"
 )
+
+func AIPlatformArtifactObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Artifact) *krm.AIPlatformArtifactObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AIPlatformArtifactObservedState{}
+	// MISSING: Name
+	out.Etag = direct.LazyPtr(in.GetEtag())
+	// MISSING: Labels
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	return out
+}
+
+func AIPlatformArtifactObservedState_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformArtifactObservedState) *pb.Artifact {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Artifact{}
+	// MISSING: Name
+	out.Etag = direct.ValueOf(in.Etag)
+	// MISSING: Labels
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	return out
+}
+
+func AIPlatformArtifactSpec_FromProto(mapCtx *direct.MapContext, in *pb.Artifact) *krm.AIPlatformArtifactSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AIPlatformArtifactSpec{}
+	// MISSING: Name
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	out.URI = direct.LazyPtr(in.GetUri())
+	// MISSING: Labels
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	out.SchemaTitle = direct.LazyPtr(in.GetSchemaTitle())
+	out.SchemaVersion = direct.LazyPtr(in.GetSchemaVersion())
+	if v := direct.Struct_FromProto(mapCtx, in.GetMetadata()); v != nil {
+		out.Metadata = *v
+	}
+	out.Description = direct.LazyPtr(in.GetDescription())
+	return out
+}
+
+func AIPlatformArtifactSpec_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformArtifactSpec) *pb.Artifact {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Artifact{}
+	// MISSING: Name
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	out.Uri = direct.ValueOf(in.URI)
+	// MISSING: Labels
+	out.State = direct.Enum_ToProto[pb.Artifact_State](mapCtx, in.State)
+	out.SchemaTitle = direct.ValueOf(in.SchemaTitle)
+	out.SchemaVersion = direct.ValueOf(in.SchemaVersion)
+	out.Metadata = direct.Struct_ToProto(mapCtx, &in.Metadata)
+	out.Description = direct.ValueOf(in.Description)
+	return out
+}
+
+/* found existing non-generated mapping function "AIPlatformBatchPredictionJobObservedState_FromProto", skipping
+func AIPlatformBatchPredictionJobObservedState_FromProto(mapCtx *direct.MapContext, in *pb.BatchPredictionJob) *krm.AIPlatformBatchPredictionJobObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AIPlatformBatchPredictionJobObservedState{}
+	// MISSING: Name
+	out.ModelVersionID = direct.LazyPtr(in.GetModelVersionId())
+	out.OutputInfo = BatchPredictionJob_OutputInfoObservedState_FromProto(mapCtx, in.GetOutputInfo())
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	out.Error = direct.Status_FromProto(mapCtx, in.GetError())
+	out.PartialFailures = direct.Slice_FromProto(mapCtx, in.PartialFailures, common.Status_FromProto)
+	out.ResourcesConsumed = ResourcesConsumedObservedState_FromProto(mapCtx, in.GetResourcesConsumed())
+	out.CompletionStats = CompletionStatsObservedState_FromProto(mapCtx, in.GetCompletionStats())
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.StartTime = direct.StringTimestamp_FromProto(mapCtx, in.GetStartTime())
+	out.EndTime = direct.StringTimestamp_FromProto(mapCtx, in.GetEndTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	// MISSING: Labels
+	out.SatisfiesPzs = direct.LazyPtr(in.GetSatisfiesPzs())
+	out.SatisfiesPzi = direct.LazyPtr(in.GetSatisfiesPzi())
+	return out
+}
+*/
+
+/* found existing non-generated mapping function "AIPlatformBatchPredictionJobObservedState_ToProto", skipping
+func AIPlatformBatchPredictionJobObservedState_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformBatchPredictionJobObservedState) *pb.BatchPredictionJob {
+	if in == nil {
+		return nil
+	}
+	out := &pb.BatchPredictionJob{}
+	// MISSING: Name
+	out.ModelVersionId = direct.ValueOf(in.ModelVersionID)
+	out.OutputInfo = BatchPredictionJob_OutputInfoObservedState_ToProto(mapCtx, in.OutputInfo)
+	out.State = direct.Enum_ToProto[pb.JobState](mapCtx, in.State)
+	out.Error = direct.Status_ToProto(mapCtx, in.Error)
+	out.PartialFailures = direct.Slice_ToProto(mapCtx, in.PartialFailures, common.Status_ToProto)
+	out.ResourcesConsumed = ResourcesConsumedObservedState_ToProto(mapCtx, in.ResourcesConsumed)
+	out.CompletionStats = CompletionStatsObservedState_ToProto(mapCtx, in.CompletionStats)
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.StartTime = direct.StringTimestamp_ToProto(mapCtx, in.StartTime)
+	out.EndTime = direct.StringTimestamp_ToProto(mapCtx, in.EndTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	// MISSING: Labels
+	out.SatisfiesPzs = direct.ValueOf(in.SatisfiesPzs)
+	out.SatisfiesPzi = direct.ValueOf(in.SatisfiesPzi)
+	return out
+}
+*/
+
+/* found existing non-generated mapping function "AIPlatformBatchPredictionJobSpec_FromProto", skipping
+func AIPlatformBatchPredictionJobSpec_FromProto(mapCtx *direct.MapContext, in *pb.BatchPredictionJob) *krm.AIPlatformBatchPredictionJobSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AIPlatformBatchPredictionJobSpec{}
+	// MISSING: Name
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	if in.GetModel() != "" {
+		out.ModelRef = &krm.AIPlatformModelRef{External: in.GetModel()}
+	}
+	out.UnmanagedContainerModel = UnmanagedContainerModel_FromProto(mapCtx, in.GetUnmanagedContainerModel())
+	out.InputConfig = BatchPredictionJob_InputConfig_FromProto(mapCtx, in.GetInputConfig())
+	out.InstanceConfig = BatchPredictionJob_InstanceConfig_FromProto(mapCtx, in.GetInstanceConfig())
+	out.ModelParameters = Value_FromProto(mapCtx, in.GetModelParameters())
+	out.OutputConfig = BatchPredictionJob_OutputConfig_FromProto(mapCtx, in.GetOutputConfig())
+	out.DedicatedResources = BatchDedicatedResources_FromProto(mapCtx, in.GetDedicatedResources())
+	if in.GetServiceAccount() != "" {
+		out.ServiceAccountRef = &refsv1beta1.IAMServiceAccountRef{External: in.GetServiceAccount()}
+	}
+	out.ManualBatchTuningParameters = ManualBatchTuningParameters_FromProto(mapCtx, in.GetManualBatchTuningParameters())
+	out.GenerateExplanation = direct.LazyPtr(in.GetGenerateExplanation())
+	out.ExplanationSpec = ExplanationSpecWithRequired_FromProto(mapCtx, in.GetExplanationSpec())
+	// MISSING: Labels
+	out.EncryptionSpec = EncryptionSpec_FromProto(mapCtx, in.GetEncryptionSpec())
+	out.DisableContainerLogging = direct.LazyPtr(in.GetDisableContainerLogging())
+	return out
+}
+*/
+
+/* found existing non-generated mapping function "AIPlatformBatchPredictionJobSpec_ToProto", skipping
+func AIPlatformBatchPredictionJobSpec_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformBatchPredictionJobSpec) *pb.BatchPredictionJob {
+	if in == nil {
+		return nil
+	}
+	out := &pb.BatchPredictionJob{}
+	// MISSING: Name
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	if in.ModelRef != nil {
+		out.Model = in.ModelRef.External
+	}
+	out.UnmanagedContainerModel = UnmanagedContainerModel_ToProto(mapCtx, in.UnmanagedContainerModel)
+	out.InputConfig = BatchPredictionJob_InputConfig_ToProto(mapCtx, in.InputConfig)
+	out.InstanceConfig = BatchPredictionJob_InstanceConfig_ToProto(mapCtx, in.InstanceConfig)
+	out.ModelParameters = Value_ToProto(mapCtx, in.ModelParameters)
+	out.OutputConfig = BatchPredictionJob_OutputConfig_ToProto(mapCtx, in.OutputConfig)
+	out.DedicatedResources = BatchDedicatedResources_ToProto(mapCtx, in.DedicatedResources)
+	if in.ServiceAccountRef != nil {
+		out.ServiceAccount = in.ServiceAccountRef.External
+	}
+	out.ManualBatchTuningParameters = ManualBatchTuningParameters_ToProto(mapCtx, in.ManualBatchTuningParameters)
+	out.GenerateExplanation = direct.ValueOf(in.GenerateExplanation)
+	out.ExplanationSpec = ExplanationSpecWithRequired_ToProto(mapCtx, in.ExplanationSpec)
+	// MISSING: Labels
+	out.EncryptionSpec = EncryptionSpec_ToProto(mapCtx, in.EncryptionSpec)
+	out.DisableContainerLogging = direct.ValueOf(in.DisableContainerLogging)
+	return out
+}
+*/
+
+func AIPlatformCachedContentObservedState_FromProto(mapCtx *direct.MapContext, in *pb.CachedContent) *krm.AIPlatformCachedContentObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AIPlatformCachedContentObservedState{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	out.UsageMetadata = CachedContent_UsageMetadata_FromProto(mapCtx, in.GetUsageMetadata())
+	return out
+}
+
+func AIPlatformCachedContentObservedState_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformCachedContentObservedState) *pb.CachedContent {
+	if in == nil {
+		return nil
+	}
+	out := &pb.CachedContent{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	out.UsageMetadata = CachedContent_UsageMetadata_ToProto(mapCtx, in.UsageMetadata)
+	return out
+}
+
+func AIPlatformCachedContentSpec_FromProto(mapCtx *direct.MapContext, in *pb.CachedContent) *krm.AIPlatformCachedContentSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AIPlatformCachedContentSpec{}
+	out.ExpireTime = direct.StringTimestamp_FromProto(mapCtx, in.GetExpireTime())
+	out.TTL = direct.StringDuration_FromProto(mapCtx, in.GetTtl())
+	// MISSING: Name
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	if in.GetModel() != "" {
+		out.ModelRef = &krm.AIPlatformModelRef{External: in.GetModel()}
+	}
+	out.SystemInstruction = Content_FromProto(mapCtx, in.GetSystemInstruction())
+	out.Contents = direct.Slice_FromProto(mapCtx, in.Contents, Content_FromProto)
+	out.Tools = direct.Slice_FromProto(mapCtx, in.Tools, Tool_FromProto)
+	out.ToolConfig = ToolConfig_FromProto(mapCtx, in.GetToolConfig())
+	out.EncryptionSpec = EncryptionSpec_FromProto(mapCtx, in.GetEncryptionSpec())
+	return out
+}
+
+func AIPlatformCachedContentSpec_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformCachedContentSpec) *pb.CachedContent {
+	if in == nil {
+		return nil
+	}
+	out := &pb.CachedContent{}
+	if oneof := direct.StringTimestamp_ToProto(mapCtx, in.ExpireTime); oneof != nil {
+		out.Expiration = &pb.CachedContent_ExpireTime{ExpireTime: oneof}
+	}
+	if oneof := direct.StringDuration_ToProto(mapCtx, in.TTL); oneof != nil {
+		out.Expiration = &pb.CachedContent_Ttl{Ttl: oneof}
+	}
+	// MISSING: Name
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	if in.ModelRef != nil {
+		out.Model = in.ModelRef.External
+	}
+	out.SystemInstruction = Content_ToProto(mapCtx, in.SystemInstruction)
+	out.Contents = direct.Slice_ToProto(mapCtx, in.Contents, Content_ToProto)
+	out.Tools = direct.Slice_ToProto(mapCtx, in.Tools, Tool_ToProto)
+	out.ToolConfig = ToolConfig_ToProto(mapCtx, in.ToolConfig)
+	out.EncryptionSpec = EncryptionSpec_ToProto(mapCtx, in.EncryptionSpec)
+	return out
+}
+
+func AIPlatformContextObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Context) *krm.AIPlatformContextObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AIPlatformContextObservedState{}
+	// MISSING: Name
+	out.Etag = direct.LazyPtr(in.GetEtag())
+	// MISSING: Labels
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	out.ParentContexts = in.ParentContexts
+	return out
+}
+
+func AIPlatformContextObservedState_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformContextObservedState) *pb.Context {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Context{}
+	// MISSING: Name
+	out.Etag = direct.ValueOf(in.Etag)
+	// MISSING: Labels
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	out.ParentContexts = in.ParentContexts
+	return out
+}
+
+func AIPlatformContextSpec_FromProto(mapCtx *direct.MapContext, in *pb.Context) *krm.AIPlatformContextSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AIPlatformContextSpec{}
+	// MISSING: Name
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	// MISSING: Labels
+	out.SchemaTitle = direct.LazyPtr(in.GetSchemaTitle())
+	out.SchemaVersion = direct.LazyPtr(in.GetSchemaVersion())
+	if v := direct.Struct_FromProto(mapCtx, in.GetMetadata()); v != nil {
+		out.Metadata = *v
+	}
+	out.Description = direct.LazyPtr(in.GetDescription())
+	return out
+}
+
+func AIPlatformContextSpec_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformContextSpec) *pb.Context {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Context{}
+	// MISSING: Name
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	// MISSING: Labels
+	out.SchemaTitle = direct.ValueOf(in.SchemaTitle)
+	out.SchemaVersion = direct.ValueOf(in.SchemaVersion)
+	out.Metadata = direct.Struct_ToProto(mapCtx, &in.Metadata)
+	out.Description = direct.ValueOf(in.Description)
+	return out
+}
+
+func AIPlatformCustomJobObservedState_FromProto(mapCtx *direct.MapContext, in *pb.CustomJob) *krm.AIPlatformCustomJobObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AIPlatformCustomJobObservedState{}
+	// MISSING: Name
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.StartTime = direct.StringTimestamp_FromProto(mapCtx, in.GetStartTime())
+	out.EndTime = direct.StringTimestamp_FromProto(mapCtx, in.GetEndTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	out.Error = direct.Status_FromProto(mapCtx, in.GetError())
+	out.WebAccessURIs = in.WebAccessUris
+	out.SatisfiesPzs = direct.LazyPtr(in.GetSatisfiesPzs())
+	out.SatisfiesPzi = direct.LazyPtr(in.GetSatisfiesPzi())
+	return out
+}
+
+func AIPlatformCustomJobObservedState_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformCustomJobObservedState) *pb.CustomJob {
+	if in == nil {
+		return nil
+	}
+	out := &pb.CustomJob{}
+	// MISSING: Name
+	out.State = direct.Enum_ToProto[pb.JobState](mapCtx, in.State)
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.StartTime = direct.StringTimestamp_ToProto(mapCtx, in.StartTime)
+	out.EndTime = direct.StringTimestamp_ToProto(mapCtx, in.EndTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	out.Error = direct.Status_ToProto(mapCtx, in.Error)
+	out.WebAccessUris = in.WebAccessURIs
+	out.SatisfiesPzs = direct.ValueOf(in.SatisfiesPzs)
+	out.SatisfiesPzi = direct.ValueOf(in.SatisfiesPzi)
+	return out
+}
+
+func AIPlatformCustomJobSpec_FromProto(mapCtx *direct.MapContext, in *pb.CustomJob) *krm.AIPlatformCustomJobSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AIPlatformCustomJobSpec{}
+	// MISSING: Name
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	out.JobSpec = CustomJobSpec_FromProto(mapCtx, in.GetJobSpec())
+	out.Labels = in.Labels
+	out.EncryptionSpec = EncryptionSpec_FromProto(mapCtx, in.GetEncryptionSpec())
+	// MISSING: WebAccessUris
+	return out
+}
+
+func AIPlatformCustomJobSpec_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformCustomJobSpec) *pb.CustomJob {
+	if in == nil {
+		return nil
+	}
+	out := &pb.CustomJob{}
+	// MISSING: Name
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	out.JobSpec = CustomJobSpec_ToProto(mapCtx, in.JobSpec)
+	out.Labels = in.Labels
+	out.EncryptionSpec = EncryptionSpec_ToProto(mapCtx, in.EncryptionSpec)
+	// MISSING: WebAccessUris
+	return out
+}
+
+func AIPlatformExecutionObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Execution) *krm.AIPlatformExecutionObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AIPlatformExecutionObservedState{}
+	// MISSING: Name
+	out.Etag = direct.LazyPtr(in.GetEtag())
+	// MISSING: Labels
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	return out
+}
+
+func AIPlatformExecutionObservedState_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformExecutionObservedState) *pb.Execution {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Execution{}
+	// MISSING: Name
+	out.Etag = direct.ValueOf(in.Etag)
+	// MISSING: Labels
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	return out
+}
+
+func AIPlatformExecutionSpec_FromProto(mapCtx *direct.MapContext, in *pb.Execution) *krm.AIPlatformExecutionSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AIPlatformExecutionSpec{}
+	// MISSING: Name
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	// MISSING: Labels
+	out.SchemaTitle = direct.LazyPtr(in.GetSchemaTitle())
+	out.SchemaVersion = direct.LazyPtr(in.GetSchemaVersion())
+	if v := direct.Struct_FromProto(mapCtx, in.GetMetadata()); v != nil {
+		out.Metadata = *v
+	}
+	out.Description = direct.LazyPtr(in.GetDescription())
+	return out
+}
+
+func AIPlatformExecutionSpec_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformExecutionSpec) *pb.Execution {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Execution{}
+	// MISSING: Name
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	out.State = direct.Enum_ToProto[pb.Execution_State](mapCtx, in.State)
+	// MISSING: Labels
+	out.SchemaTitle = direct.ValueOf(in.SchemaTitle)
+	out.SchemaVersion = direct.ValueOf(in.SchemaVersion)
+	out.Metadata = direct.Struct_ToProto(mapCtx, &in.Metadata)
+	out.Description = direct.ValueOf(in.Description)
+	return out
+}
+
+func AIPlatformFeatureViewObservedState_FromProto(mapCtx *direct.MapContext, in *pb.FeatureView) *krm.AIPlatformFeatureViewObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AIPlatformFeatureViewObservedState{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	out.Etag = direct.LazyPtr(in.GetEtag())
+	// MISSING: Labels
+	out.ServiceAccountEmail = direct.LazyPtr(in.GetServiceAccountEmail())
+	out.SatisfiesPzs = direct.LazyPtr(in.GetSatisfiesPzs())
+	out.SatisfiesPzi = direct.LazyPtr(in.GetSatisfiesPzi())
+	return out
+}
+
+func AIPlatformFeatureViewObservedState_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformFeatureViewObservedState) *pb.FeatureView {
+	if in == nil {
+		return nil
+	}
+	out := &pb.FeatureView{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	out.Etag = direct.ValueOf(in.Etag)
+	// MISSING: Labels
+	out.ServiceAccountEmail = direct.ValueOf(in.ServiceAccountEmail)
+	out.SatisfiesPzs = direct.ValueOf(in.SatisfiesPzs)
+	out.SatisfiesPzi = direct.ValueOf(in.SatisfiesPzi)
+	return out
+}
+
+func AIPlatformFeatureViewSpec_FromProto(mapCtx *direct.MapContext, in *pb.FeatureView) *krm.AIPlatformFeatureViewSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AIPlatformFeatureViewSpec{}
+	out.BigQuerySource = FeatureView_BigQuerySource_FromProto(mapCtx, in.GetBigQuerySource())
+	out.FeatureRegistrySource = FeatureView_FeatureRegistrySource_FromProto(mapCtx, in.GetFeatureRegistrySource())
+	out.VertexRagSource = FeatureView_VertexRagSource_FromProto(mapCtx, in.GetVertexRagSource())
+	// MISSING: Name
+	// MISSING: Labels
+	out.SyncConfig = FeatureView_SyncConfig_FromProto(mapCtx, in.GetSyncConfig())
+	out.IndexConfig = FeatureView_IndexConfig_FromProto(mapCtx, in.GetIndexConfig())
+	out.OptimizedConfig = FeatureView_OptimizedConfig_FromProto(mapCtx, in.GetOptimizedConfig())
+	out.ServiceAgentType = direct.Enum_FromProto(mapCtx, in.GetServiceAgentType())
+	return out
+}
+
+func AIPlatformFeatureViewSpec_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformFeatureViewSpec) *pb.FeatureView {
+	if in == nil {
+		return nil
+	}
+	out := &pb.FeatureView{}
+	if oneof := FeatureView_BigQuerySource_ToProto(mapCtx, in.BigQuerySource); oneof != nil {
+		out.Source = &pb.FeatureView_BigQuerySource_{BigQuerySource: oneof}
+	}
+	if oneof := FeatureView_FeatureRegistrySource_ToProto(mapCtx, in.FeatureRegistrySource); oneof != nil {
+		out.Source = &pb.FeatureView_FeatureRegistrySource_{FeatureRegistrySource: oneof}
+	}
+	if oneof := FeatureView_VertexRagSource_ToProto(mapCtx, in.VertexRagSource); oneof != nil {
+		out.Source = &pb.FeatureView_VertexRagSource_{VertexRagSource: oneof}
+	}
+	// MISSING: Name
+	// MISSING: Labels
+	out.SyncConfig = FeatureView_SyncConfig_ToProto(mapCtx, in.SyncConfig)
+	out.IndexConfig = FeatureView_IndexConfig_ToProto(mapCtx, in.IndexConfig)
+	out.OptimizedConfig = FeatureView_OptimizedConfig_ToProto(mapCtx, in.OptimizedConfig)
+	out.ServiceAgentType = direct.Enum_ToProto[pb.FeatureView_ServiceAgentType](mapCtx, in.ServiceAgentType)
+	return out
+}
+
+func AIPlatformHyperparameterTuningJobObservedState_FromProto(mapCtx *direct.MapContext, in *pb.HyperparameterTuningJob) *krm.AIPlatformHyperparameterTuningJobObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AIPlatformHyperparameterTuningJobObservedState{}
+	// MISSING: Name
+	out.Trials = direct.Slice_FromProto(mapCtx, in.Trials, TrialObservedState_FromProto)
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.StartTime = direct.StringTimestamp_FromProto(mapCtx, in.GetStartTime())
+	out.EndTime = direct.StringTimestamp_FromProto(mapCtx, in.GetEndTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	out.Error = direct.Status_FromProto(mapCtx, in.GetError())
+	out.SatisfiesPzs = direct.LazyPtr(in.GetSatisfiesPzs())
+	out.SatisfiesPzi = direct.LazyPtr(in.GetSatisfiesPzi())
+	return out
+}
+
+func AIPlatformHyperparameterTuningJobObservedState_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformHyperparameterTuningJobObservedState) *pb.HyperparameterTuningJob {
+	if in == nil {
+		return nil
+	}
+	out := &pb.HyperparameterTuningJob{}
+	// MISSING: Name
+	out.Trials = direct.Slice_ToProto(mapCtx, in.Trials, TrialObservedState_ToProto)
+	out.State = direct.Enum_ToProto[pb.JobState](mapCtx, in.State)
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.StartTime = direct.StringTimestamp_ToProto(mapCtx, in.StartTime)
+	out.EndTime = direct.StringTimestamp_ToProto(mapCtx, in.EndTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	out.Error = direct.Status_ToProto(mapCtx, in.Error)
+	out.SatisfiesPzs = direct.ValueOf(in.SatisfiesPzs)
+	out.SatisfiesPzi = direct.ValueOf(in.SatisfiesPzi)
+	return out
+}
+
+func AIPlatformHyperparameterTuningJobSpec_FromProto(mapCtx *direct.MapContext, in *pb.HyperparameterTuningJob) *krm.AIPlatformHyperparameterTuningJobSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AIPlatformHyperparameterTuningJobSpec{}
+	// MISSING: Name
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	out.StudySpec = StudySpecWithRequired_FromProto(mapCtx, in.GetStudySpec())
+	out.MaxTrialCount = direct.LazyPtr(in.GetMaxTrialCount())
+	out.ParallelTrialCount = direct.LazyPtr(in.GetParallelTrialCount())
+	out.MaxFailedTrialCount = direct.LazyPtr(in.GetMaxFailedTrialCount())
+	out.TrialJobSpec = CustomJobSpecWithRequired_FromProto(mapCtx, in.GetTrialJobSpec())
+	out.Labels = in.Labels
+	out.EncryptionSpec = EncryptionSpec_FromProto(mapCtx, in.GetEncryptionSpec())
+	return out
+}
+
+func AIPlatformHyperparameterTuningJobSpec_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformHyperparameterTuningJobSpec) *pb.HyperparameterTuningJob {
+	if in == nil {
+		return nil
+	}
+	out := &pb.HyperparameterTuningJob{}
+	// MISSING: Name
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	out.StudySpec = StudySpecWithRequired_ToProto(mapCtx, in.StudySpec)
+	out.MaxTrialCount = direct.ValueOf(in.MaxTrialCount)
+	out.ParallelTrialCount = direct.ValueOf(in.ParallelTrialCount)
+	out.MaxFailedTrialCount = direct.ValueOf(in.MaxFailedTrialCount)
+	out.TrialJobSpec = CustomJobSpecWithRequired_ToProto(mapCtx, in.TrialJobSpec)
+	out.Labels = in.Labels
+	out.EncryptionSpec = EncryptionSpec_ToProto(mapCtx, in.EncryptionSpec)
+	return out
+}
+
+func AIPlatformModelDeploymentMonitoringJobObservedState_FromProto(mapCtx *direct.MapContext, in *pb.ModelDeploymentMonitoringJob) *krm.AIPlatformModelDeploymentMonitoringJobObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AIPlatformModelDeploymentMonitoringJobObservedState{}
+	out.Name = direct.LazyPtr(in.GetName())
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	out.ScheduleState = direct.Enum_FromProto(mapCtx, in.GetScheduleState())
+	out.LatestMonitoringPipelineMetadata = ModelDeploymentMonitoringJob_LatestMonitoringPipelineMetadata_FromProto(mapCtx, in.GetLatestMonitoringPipelineMetadata())
+	out.BigqueryTables = direct.Slice_FromProto(mapCtx, in.BigqueryTables, ModelDeploymentMonitoringBigQueryTable_FromProto)
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	out.NextScheduleTime = direct.StringTimestamp_FromProto(mapCtx, in.GetNextScheduleTime())
+	out.Error = direct.Status_FromProto(mapCtx, in.GetError())
+	out.SatisfiesPzs = direct.LazyPtr(in.GetSatisfiesPzs())
+	out.SatisfiesPzi = direct.LazyPtr(in.GetSatisfiesPzi())
+	return out
+}
+
+func AIPlatformModelDeploymentMonitoringJobObservedState_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformModelDeploymentMonitoringJobObservedState) *pb.ModelDeploymentMonitoringJob {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ModelDeploymentMonitoringJob{}
+	out.Name = direct.ValueOf(in.Name)
+	out.State = direct.Enum_ToProto[pb.JobState](mapCtx, in.State)
+	out.ScheduleState = direct.Enum_ToProto[pb.ModelDeploymentMonitoringJob_MonitoringScheduleState](mapCtx, in.ScheduleState)
+	out.LatestMonitoringPipelineMetadata = ModelDeploymentMonitoringJob_LatestMonitoringPipelineMetadata_ToProto(mapCtx, in.LatestMonitoringPipelineMetadata)
+	out.BigqueryTables = direct.Slice_ToProto(mapCtx, in.BigqueryTables, ModelDeploymentMonitoringBigQueryTable_ToProto)
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	out.NextScheduleTime = direct.StringTimestamp_ToProto(mapCtx, in.NextScheduleTime)
+	out.Error = direct.Status_ToProto(mapCtx, in.Error)
+	out.SatisfiesPzs = direct.ValueOf(in.SatisfiesPzs)
+	out.SatisfiesPzi = direct.ValueOf(in.SatisfiesPzi)
+	return out
+}
+
+func AIPlatformModelDeploymentMonitoringJobSpec_FromProto(mapCtx *direct.MapContext, in *pb.ModelDeploymentMonitoringJob) *krm.AIPlatformModelDeploymentMonitoringJobSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AIPlatformModelDeploymentMonitoringJobSpec{}
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	if in.GetEndpoint() != "" {
+		out.EndpointRef = &krmvertexaiv1beta1.VertexAIEndpointRef{External: in.GetEndpoint()}
+	}
+	out.ModelDeploymentMonitoringObjectiveConfigs = direct.Slice_FromProto(mapCtx, in.ModelDeploymentMonitoringObjectiveConfigs, ModelDeploymentMonitoringObjectiveConfig_FromProto)
+	out.ModelDeploymentMonitoringScheduleConfig = ModelDeploymentMonitoringScheduleConfig_FromProto(mapCtx, in.GetModelDeploymentMonitoringScheduleConfig())
+	out.LoggingSamplingStrategy = SamplingStrategy_FromProto(mapCtx, in.GetLoggingSamplingStrategy())
+	out.ModelMonitoringAlertConfig = ModelMonitoringAlertConfig_FromProto(mapCtx, in.GetModelMonitoringAlertConfig())
+	out.PredictInstanceSchemaURI = direct.LazyPtr(in.GetPredictInstanceSchemaUri())
+	out.SamplePredictInstance = Value_FromProto(mapCtx, in.GetSamplePredictInstance())
+	out.AnalysisInstanceSchemaURI = direct.LazyPtr(in.GetAnalysisInstanceSchemaUri())
+	out.LogTTL = direct.StringDuration_FromProto(mapCtx, in.GetLogTtl())
+	out.Labels = in.Labels
+	out.StatsAnomaliesBaseDirectory = GCSDestination_FromProto(mapCtx, in.GetStatsAnomaliesBaseDirectory())
+	out.EncryptionSpec = EncryptionSpec_FromProto(mapCtx, in.GetEncryptionSpec())
+	out.EnableMonitoringPipelineLogs = direct.LazyPtr(in.GetEnableMonitoringPipelineLogs())
+	return out
+}
+
+func AIPlatformModelDeploymentMonitoringJobSpec_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformModelDeploymentMonitoringJobSpec) *pb.ModelDeploymentMonitoringJob {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ModelDeploymentMonitoringJob{}
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	if in.EndpointRef != nil {
+		out.Endpoint = in.EndpointRef.External
+	}
+	out.ModelDeploymentMonitoringObjectiveConfigs = direct.Slice_ToProto(mapCtx, in.ModelDeploymentMonitoringObjectiveConfigs, ModelDeploymentMonitoringObjectiveConfig_ToProto)
+	out.ModelDeploymentMonitoringScheduleConfig = ModelDeploymentMonitoringScheduleConfig_ToProto(mapCtx, in.ModelDeploymentMonitoringScheduleConfig)
+	out.LoggingSamplingStrategy = SamplingStrategy_ToProto(mapCtx, in.LoggingSamplingStrategy)
+	out.ModelMonitoringAlertConfig = ModelMonitoringAlertConfig_ToProto(mapCtx, in.ModelMonitoringAlertConfig)
+	out.PredictInstanceSchemaUri = direct.ValueOf(in.PredictInstanceSchemaURI)
+	out.SamplePredictInstance = Value_ToProto(mapCtx, in.SamplePredictInstance)
+	out.AnalysisInstanceSchemaUri = direct.ValueOf(in.AnalysisInstanceSchemaURI)
+	out.LogTtl = direct.StringDuration_ToProto(mapCtx, in.LogTTL)
+	out.Labels = in.Labels
+	out.StatsAnomaliesBaseDirectory = GCSDestination_ToProto(mapCtx, in.StatsAnomaliesBaseDirectory)
+	out.EncryptionSpec = EncryptionSpec_ToProto(mapCtx, in.EncryptionSpec)
+	out.EnableMonitoringPipelineLogs = direct.ValueOf(in.EnableMonitoringPipelineLogs)
+	return out
+}
+
+func AIPlatformModelMonitorObservedState_FromProto(mapCtx *direct.MapContext, in *aiplatformpb.ModelMonitor) *krm.AIPlatformModelMonitorObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AIPlatformModelMonitorObservedState{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	out.SatisfiesPzs = direct.LazyPtr(in.GetSatisfiesPzs())
+	out.SatisfiesPzi = direct.LazyPtr(in.GetSatisfiesPzi())
+	return out
+}
+
+func AIPlatformModelMonitorObservedState_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformModelMonitorObservedState) *aiplatformpb.ModelMonitor {
+	if in == nil {
+		return nil
+	}
+	out := &aiplatformpb.ModelMonitor{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	out.SatisfiesPzs = direct.ValueOf(in.SatisfiesPzs)
+	out.SatisfiesPzi = direct.ValueOf(in.SatisfiesPzi)
+	return out
+}
+
+/* found existing non-generated mapping function "AIPlatformModelMonitorSpec_FromProto", skipping
+func AIPlatformModelMonitorSpec_FromProto(mapCtx *direct.MapContext, in *aiplatformpb.ModelMonitor) *krm.AIPlatformModelMonitorSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AIPlatformModelMonitorSpec{}
+	out.TabularObjective = ModelMonitoringObjectiveSpec_TabularObjective_FromProto(mapCtx, in.GetTabularObjective())
+	// MISSING: Name
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	out.ModelMonitoringTarget = ModelMonitor_ModelMonitoringTarget_FromProto(mapCtx, in.GetModelMonitoringTarget())
+	out.TrainingDataset = ModelMonitoringInput_FromProto(mapCtx, in.GetTrainingDataset())
+	out.NotificationSpec = ModelMonitoringNotificationSpec_FromProto(mapCtx, in.GetNotificationSpec())
+	out.OutputSpec = ModelMonitoringOutputSpec_FromProto(mapCtx, in.GetOutputSpec())
+	out.ExplanationSpec = ExplanationSpecWithRequired_FromProto(mapCtx, in.GetExplanationSpec())
+	out.ModelMonitoringSchema = ModelMonitoringSchema_FromProto(mapCtx, in.GetModelMonitoringSchema())
+	out.EncryptionSpec = EncryptionSpec_FromProto(mapCtx, in.GetEncryptionSpec())
+	return out
+}
+*/
+
+/* found existing non-generated mapping function "AIPlatformModelMonitorSpec_ToProto", skipping
+func AIPlatformModelMonitorSpec_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformModelMonitorSpec) *aiplatformpb.ModelMonitor {
+	if in == nil {
+		return nil
+	}
+	out := &aiplatformpb.ModelMonitor{}
+	if oneof := ModelMonitoringObjectiveSpec_TabularObjective_ToProto(mapCtx, in.TabularObjective); oneof != nil {
+		out.DefaultObjective = &aiplatformpb.ModelMonitor_TabularObjective{TabularObjective: oneof}
+	}
+	// MISSING: Name
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	out.ModelMonitoringTarget = ModelMonitor_ModelMonitoringTarget_ToProto(mapCtx, in.ModelMonitoringTarget)
+	out.TrainingDataset = ModelMonitoringInput_ToProto(mapCtx, in.TrainingDataset)
+	out.NotificationSpec = ModelMonitoringNotificationSpec_ToProto(mapCtx, in.NotificationSpec)
+	out.OutputSpec = ModelMonitoringOutputSpec_ToProto(mapCtx, in.OutputSpec)
+	out.ExplanationSpec = ExplanationSpecWithRequired_ToProto(mapCtx, in.ExplanationSpec)
+	out.ModelMonitoringSchema = ModelMonitoringSchema_ToProto(mapCtx, in.ModelMonitoringSchema)
+	out.EncryptionSpec = EncryptionSpec_ToProto(mapCtx, in.EncryptionSpec)
+	return out
+}
+*/
 
 /* found existing non-generated mapping function "AIPlatformModelObservedState_FromProto", skipping
 func AIPlatformModelObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Model) *krm.AIPlatformModelObservedState {
@@ -123,36 +850,357 @@ func AIPlatformModelSpec_FromProto(mapCtx *direct.MapContext, in *pb.Model) *krm
 }
 */
 
-/*
-found existing non-generated mapping function "AIPlatformModelSpec_ToProto", skipping
-
-	func AIPlatformModelSpec_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformModelSpec) *pb.Model {
-		if in == nil {
-			return nil
-		}
-		out := &pb.Model{}
-		// MISSING: Name
-		out.VersionAliases = in.VersionAliases
-		out.DisplayName = direct.ValueOf(in.DisplayName)
-		out.Description = direct.ValueOf(in.Description)
-		out.VersionDescription = direct.ValueOf(in.VersionDescription)
-		// MISSING: DefaultCheckpointID
-		out.PredictSchemata = PredictSchemata_ToProto(mapCtx, in.PredictSchemata)
-		out.MetadataSchemaUri = direct.ValueOf(in.MetadataSchemaURI)
-		out.Metadata = Value_ToProto(mapCtx, in.Metadata)
-		out.PipelineJob = direct.ValueOf(in.PipelineJob)
-		out.ContainerSpec = ModelContainerSpec_ToProto(mapCtx, in.ContainerSpec)
-		out.ArtifactUri = direct.ValueOf(in.ArtifactURI)
-		out.ExplanationSpec = ExplanationSpec_ToProto(mapCtx, in.ExplanationSpec)
-		// MISSING: Etag
-		out.Labels = in.Labels
-		out.DataStats = Model_DataStats_ToProto(mapCtx, in.DataStats)
-		out.EncryptionSpec = EncryptionSpec_ToProto(mapCtx, in.EncryptionSpec)
-		out.BaseModelSource = Model_BaseModelSource_ToProto(mapCtx, in.BaseModelSource)
-		// MISSING: Checkpoints
-		return out
+/* found existing non-generated mapping function "AIPlatformModelSpec_ToProto", skipping
+func AIPlatformModelSpec_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformModelSpec) *pb.Model {
+	if in == nil {
+		return nil
 	}
+	out := &pb.Model{}
+	// MISSING: Name
+	out.VersionAliases = in.VersionAliases
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	out.Description = direct.ValueOf(in.Description)
+	out.VersionDescription = direct.ValueOf(in.VersionDescription)
+	// MISSING: DefaultCheckpointID
+	out.PredictSchemata = PredictSchemata_ToProto(mapCtx, in.PredictSchemata)
+	out.MetadataSchemaUri = direct.ValueOf(in.MetadataSchemaURI)
+	out.Metadata = Value_ToProto(mapCtx, in.Metadata)
+	out.PipelineJob = direct.ValueOf(in.PipelineJob)
+	out.ContainerSpec = ModelContainerSpec_ToProto(mapCtx, in.ContainerSpec)
+	out.ArtifactUri = direct.ValueOf(in.ArtifactURI)
+	out.ExplanationSpec = ExplanationSpec_ToProto(mapCtx, in.ExplanationSpec)
+	// MISSING: Etag
+	out.Labels = in.Labels
+	out.DataStats = Model_DataStats_ToProto(mapCtx, in.DataStats)
+	out.EncryptionSpec = EncryptionSpec_ToProto(mapCtx, in.EncryptionSpec)
+	out.BaseModelSource = Model_BaseModelSource_ToProto(mapCtx, in.BaseModelSource)
+	// MISSING: Checkpoints
+	return out
+}
 */
+
+func AIPlatformNasJobObservedState_FromProto(mapCtx *direct.MapContext, in *pb.NasJob) *krm.AIPlatformNasJobObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AIPlatformNasJobObservedState{}
+	// MISSING: Name
+	out.NasJobOutput = NasJobOutputObservedState_FromProto(mapCtx, in.GetNasJobOutput())
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.StartTime = direct.StringTimestamp_FromProto(mapCtx, in.GetStartTime())
+	out.EndTime = direct.StringTimestamp_FromProto(mapCtx, in.GetEndTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	out.Error = direct.Status_FromProto(mapCtx, in.GetError())
+	// MISSING: Labels
+	// MISSING: EnableRestrictedImageTraining
+	out.SatisfiesPzs = direct.LazyPtr(in.GetSatisfiesPzs())
+	out.SatisfiesPzi = direct.LazyPtr(in.GetSatisfiesPzi())
+	return out
+}
+
+func AIPlatformNasJobObservedState_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformNasJobObservedState) *pb.NasJob {
+	if in == nil {
+		return nil
+	}
+	out := &pb.NasJob{}
+	// MISSING: Name
+	out.NasJobOutput = NasJobOutputObservedState_ToProto(mapCtx, in.NasJobOutput)
+	out.State = direct.Enum_ToProto[pb.JobState](mapCtx, in.State)
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.StartTime = direct.StringTimestamp_ToProto(mapCtx, in.StartTime)
+	out.EndTime = direct.StringTimestamp_ToProto(mapCtx, in.EndTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	out.Error = direct.Status_ToProto(mapCtx, in.Error)
+	// MISSING: Labels
+	// MISSING: EnableRestrictedImageTraining
+	out.SatisfiesPzs = direct.ValueOf(in.SatisfiesPzs)
+	out.SatisfiesPzi = direct.ValueOf(in.SatisfiesPzi)
+	return out
+}
+
+func AIPlatformNasJobSpec_FromProto(mapCtx *direct.MapContext, in *pb.NasJob) *krm.AIPlatformNasJobSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AIPlatformNasJobSpec{}
+	// MISSING: Name
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	out.NasJobSpec = NasJobSpec_FromProto(mapCtx, in.GetNasJobSpec())
+	// MISSING: Labels
+	out.EncryptionSpec = EncryptionSpec_FromProto(mapCtx, in.GetEncryptionSpec())
+	// MISSING: EnableRestrictedImageTraining
+	return out
+}
+
+func AIPlatformNasJobSpec_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformNasJobSpec) *pb.NasJob {
+	if in == nil {
+		return nil
+	}
+	out := &pb.NasJob{}
+	// MISSING: Name
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	out.NasJobSpec = NasJobSpec_ToProto(mapCtx, in.NasJobSpec)
+	// MISSING: Labels
+	out.EncryptionSpec = EncryptionSpec_ToProto(mapCtx, in.EncryptionSpec)
+	// MISSING: EnableRestrictedImageTraining
+	return out
+}
+
+func AIPlatformNotebookExecutionJobObservedState_FromProto(mapCtx *direct.MapContext, in *pb.NotebookExecutionJob) *krm.AIPlatformNotebookExecutionJobObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AIPlatformNotebookExecutionJobObservedState{}
+	// MISSING: NotebookRuntimeTemplateResourceName
+	// MISSING: Name
+	// MISSING: ScheduleResourceName
+	out.JobState = direct.Enum_FromProto(mapCtx, in.GetJobState())
+	out.Status = direct.Status_FromProto(mapCtx, in.GetStatus())
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	// MISSING: Labels
+	return out
+}
+
+func AIPlatformNotebookExecutionJobObservedState_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformNotebookExecutionJobObservedState) *pb.NotebookExecutionJob {
+	if in == nil {
+		return nil
+	}
+	out := &pb.NotebookExecutionJob{}
+	// MISSING: NotebookRuntimeTemplateResourceName
+	// MISSING: Name
+	// MISSING: ScheduleResourceName
+	out.JobState = direct.Enum_ToProto[pb.JobState](mapCtx, in.JobState)
+	out.Status = direct.Status_ToProto(mapCtx, in.Status)
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	// MISSING: Labels
+	return out
+}
+
+/* found existing non-generated mapping function "AIPlatformNotebookExecutionJobSpec_FromProto", skipping
+func AIPlatformNotebookExecutionJobSpec_FromProto(mapCtx *direct.MapContext, in *pb.NotebookExecutionJob) *krm.AIPlatformNotebookExecutionJobSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AIPlatformNotebookExecutionJobSpec{}
+	out.DataformRepositorySource = NotebookExecutionJob_DataformRepositorySource_FromProto(mapCtx, in.GetDataformRepositorySource())
+	out.GCSNotebookSource = NotebookExecutionJob_GCSNotebookSource_FromProto(mapCtx, in.GetGcsNotebookSource())
+	out.DirectNotebookSource = NotebookExecutionJob_DirectNotebookSource_FromProto(mapCtx, in.GetDirectNotebookSource())
+	// MISSING: NotebookRuntimeTemplateResourceName
+	out.CustomEnvironmentSpec = NotebookExecutionJob_CustomEnvironmentSpecWithRequired_FromProto(mapCtx, in.GetCustomEnvironmentSpec())
+	out.GCSOutputURI = direct.LazyPtr(in.GetGcsOutputUri())
+	out.ExecutionUser = direct.LazyPtr(in.GetExecutionUser())
+	if in.GetServiceAccount() != "" {
+		out.ServiceAccountRef = &refsv1beta1.IAMServiceAccountRef{External: in.GetServiceAccount()}
+	}
+	out.WorkbenchRuntime = NotebookExecutionJob_WorkbenchRuntime_FromProto(mapCtx, in.GetWorkbenchRuntime())
+	// MISSING: Name
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	out.ExecutionTimeout = direct.StringDuration_FromProto(mapCtx, in.GetExecutionTimeout())
+	// MISSING: ScheduleResourceName
+	// MISSING: Labels
+	out.KernelName = direct.LazyPtr(in.GetKernelName())
+	out.EncryptionSpec = EncryptionSpec_FromProto(mapCtx, in.GetEncryptionSpec())
+	return out
+}
+*/
+
+/* found existing non-generated mapping function "AIPlatformNotebookExecutionJobSpec_ToProto", skipping
+func AIPlatformNotebookExecutionJobSpec_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformNotebookExecutionJobSpec) *pb.NotebookExecutionJob {
+	if in == nil {
+		return nil
+	}
+	out := &pb.NotebookExecutionJob{}
+	if oneof := NotebookExecutionJob_DataformRepositorySource_ToProto(mapCtx, in.DataformRepositorySource); oneof != nil {
+		out.NotebookSource = &pb.NotebookExecutionJob_DataformRepositorySource_{DataformRepositorySource: oneof}
+	}
+	if oneof := NotebookExecutionJob_GCSNotebookSource_ToProto(mapCtx, in.GCSNotebookSource); oneof != nil {
+		out.NotebookSource = &pb.NotebookExecutionJob_GcsNotebookSource_{GcsNotebookSource: oneof}
+	}
+	if oneof := NotebookExecutionJob_DirectNotebookSource_ToProto(mapCtx, in.DirectNotebookSource); oneof != nil {
+		out.NotebookSource = &pb.NotebookExecutionJob_DirectNotebookSource_{DirectNotebookSource: oneof}
+	}
+	// MISSING: NotebookRuntimeTemplateResourceName
+	if oneof := NotebookExecutionJob_CustomEnvironmentSpecWithRequired_ToProto(mapCtx, in.CustomEnvironmentSpec); oneof != nil {
+		out.EnvironmentSpec = &pb.NotebookExecutionJob_CustomEnvironmentSpec_{CustomEnvironmentSpec: oneof}
+	}
+	if oneof := AIPlatformNotebookExecutionJobSpec_GcsOutputUri_ToProto(mapCtx, in.GCSOutputURI); oneof != nil {
+		out.ExecutionSink = oneof
+	}
+	if oneof := AIPlatformNotebookExecutionJobSpec_ExecutionUser_ToProto(mapCtx, in.ExecutionUser); oneof != nil {
+		out.ExecutionIdentity = oneof
+	}
+	if in.ServiceAccountRef != nil {
+		out.ServiceAccount = in.ServiceAccountRef.External
+	}
+	if oneof := NotebookExecutionJob_WorkbenchRuntime_ToProto(mapCtx, in.WorkbenchRuntime); oneof != nil {
+		out.RuntimeEnvironment = &pb.NotebookExecutionJob_WorkbenchRuntime_{WorkbenchRuntime: oneof}
+	}
+	// MISSING: Name
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	out.ExecutionTimeout = direct.StringDuration_ToProto(mapCtx, in.ExecutionTimeout)
+	// MISSING: ScheduleResourceName
+	// MISSING: Labels
+	out.KernelName = direct.ValueOf(in.KernelName)
+	out.EncryptionSpec = EncryptionSpec_ToProto(mapCtx, in.EncryptionSpec)
+	return out
+}
+*/
+
+func AIPlatformNotebookExecutionJobSpec_GcsOutputUri_ToProto(mapCtx *direct.MapContext, in *string) *pb.NotebookExecutionJob_GcsOutputUri {
+	if in == nil {
+		return nil
+	}
+	return &pb.NotebookExecutionJob_GcsOutputUri{GcsOutputUri: *in}
+}
+
+func AIPlatformNotebookExecutionJobSpec_ExecutionUser_ToProto(mapCtx *direct.MapContext, in *string) *pb.NotebookExecutionJob_ExecutionUser {
+	if in == nil {
+		return nil
+	}
+	return &pb.NotebookExecutionJob_ExecutionUser{ExecutionUser: *in}
+}
+
+func AIPlatformNotebookRuntimeTemplateObservedState_FromProto(mapCtx *direct.MapContext, in *pb.NotebookRuntimeTemplate) *krm.AIPlatformNotebookRuntimeTemplateObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AIPlatformNotebookRuntimeTemplateObservedState{}
+	// MISSING: Name
+	out.IsDefault = direct.LazyPtr(in.GetIsDefault())
+	// MISSING: ServiceAccount
+	out.EUCConfig = NotebookEUCConfigObservedState_FromProto(mapCtx, in.GetEucConfig())
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	out.SoftwareConfig = NotebookSoftwareConfigObservedState_FromProto(mapCtx, in.GetSoftwareConfig())
+	return out
+}
+
+func AIPlatformNotebookRuntimeTemplateObservedState_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformNotebookRuntimeTemplateObservedState) *pb.NotebookRuntimeTemplate {
+	if in == nil {
+		return nil
+	}
+	out := &pb.NotebookRuntimeTemplate{}
+	// MISSING: Name
+	out.IsDefault = direct.ValueOf(in.IsDefault)
+	// MISSING: ServiceAccount
+	out.EucConfig = NotebookEUCConfigObservedState_ToProto(mapCtx, in.EUCConfig)
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	out.SoftwareConfig = NotebookSoftwareConfigObservedState_ToProto(mapCtx, in.SoftwareConfig)
+	return out
+}
+
+func AIPlatformNotebookRuntimeTemplateSpec_FromProto(mapCtx *direct.MapContext, in *pb.NotebookRuntimeTemplate) *krm.AIPlatformNotebookRuntimeTemplateSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AIPlatformNotebookRuntimeTemplateSpec{}
+	// MISSING: Name
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	out.Description = direct.LazyPtr(in.GetDescription())
+	out.MachineSpec = MachineSpec_FromProto(mapCtx, in.GetMachineSpec())
+	out.DataPersistentDiskSpec = PersistentDiskSpec_FromProto(mapCtx, in.GetDataPersistentDiskSpec())
+	out.NetworkSpec = NetworkSpec_FromProto(mapCtx, in.GetNetworkSpec())
+	// MISSING: ServiceAccount
+	out.Etag = direct.LazyPtr(in.GetEtag())
+	out.Labels = in.Labels
+	out.IdleShutdownConfig = NotebookIdleShutdownConfig_FromProto(mapCtx, in.GetIdleShutdownConfig())
+	out.EUCConfig = NotebookEUCConfig_FromProto(mapCtx, in.GetEucConfig())
+	out.NotebookRuntimeType = direct.Enum_FromProto(mapCtx, in.GetNotebookRuntimeType())
+	out.ShieldedVMConfig = ShieldedVMConfig_FromProto(mapCtx, in.GetShieldedVmConfig())
+	out.NetworkTags = in.NetworkTags
+	out.EncryptionSpec = EncryptionSpec_FromProto(mapCtx, in.GetEncryptionSpec())
+	out.SoftwareConfig = NotebookSoftwareConfig_FromProto(mapCtx, in.GetSoftwareConfig())
+	return out
+}
+
+func AIPlatformNotebookRuntimeTemplateSpec_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformNotebookRuntimeTemplateSpec) *pb.NotebookRuntimeTemplate {
+	if in == nil {
+		return nil
+	}
+	out := &pb.NotebookRuntimeTemplate{}
+	// MISSING: Name
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	out.Description = direct.ValueOf(in.Description)
+	out.MachineSpec = MachineSpec_ToProto(mapCtx, in.MachineSpec)
+	out.DataPersistentDiskSpec = PersistentDiskSpec_ToProto(mapCtx, in.DataPersistentDiskSpec)
+	out.NetworkSpec = NetworkSpec_ToProto(mapCtx, in.NetworkSpec)
+	// MISSING: ServiceAccount
+	out.Etag = direct.ValueOf(in.Etag)
+	out.Labels = in.Labels
+	out.IdleShutdownConfig = NotebookIdleShutdownConfig_ToProto(mapCtx, in.IdleShutdownConfig)
+	out.EucConfig = NotebookEUCConfig_ToProto(mapCtx, in.EUCConfig)
+	out.NotebookRuntimeType = direct.Enum_ToProto[pb.NotebookRuntimeType](mapCtx, in.NotebookRuntimeType)
+	out.ShieldedVmConfig = ShieldedVMConfig_ToProto(mapCtx, in.ShieldedVMConfig)
+	out.NetworkTags = in.NetworkTags
+	out.EncryptionSpec = EncryptionSpec_ToProto(mapCtx, in.EncryptionSpec)
+	out.SoftwareConfig = NotebookSoftwareConfig_ToProto(mapCtx, in.SoftwareConfig)
+	return out
+}
+
+func AIPlatformOnlineEvaluatorObservedState_FromProto(mapCtx *direct.MapContext, in *aiplatformdirectpb.OnlineEvaluator) *krm.AIPlatformOnlineEvaluatorObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AIPlatformOnlineEvaluatorObservedState{}
+	// MISSING: Name
+	// MISSING: AgentResource
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	out.StateDetails = direct.Slice_FromProto(mapCtx, in.StateDetails, OnlineEvaluatorStateDetailsObservedState_FromProto)
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	return out
+}
+
+func AIPlatformOnlineEvaluatorObservedState_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformOnlineEvaluatorObservedState) *aiplatformdirectpb.OnlineEvaluator {
+	if in == nil {
+		return nil
+	}
+	out := &aiplatformdirectpb.OnlineEvaluator{}
+	// MISSING: Name
+	// MISSING: AgentResource
+	out.State = direct.Enum_ToProto[aiplatformdirectpb.OnlineEvaluator_State](mapCtx, in.State)
+	out.StateDetails = direct.Slice_ToProto(mapCtx, in.StateDetails, OnlineEvaluatorStateDetailsObservedState_ToProto)
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	return out
+}
+
+func AIPlatformOnlineEvaluatorSpec_FromProto(mapCtx *direct.MapContext, in *aiplatformdirectpb.OnlineEvaluator) *krm.AIPlatformOnlineEvaluatorSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AIPlatformOnlineEvaluatorSpec{}
+	out.CloudObservability = OnlineEvaluatorCloudObservability_FromProto(mapCtx, in.GetCloudObservability())
+	if in.GetAgentResource() != "" {
+		out.AgentRef = &krm.AIPlatformReasoningEngineRef{External: in.GetAgentResource()}
+	}
+	out.MetricSources = direct.Slice_FromProto(mapCtx, in.MetricSources, MetricSource_FromProto)
+	out.Config = OnlineEvaluatorConfig_FromProto(mapCtx, in.GetConfig())
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	return out
+}
+
+func AIPlatformOnlineEvaluatorSpec_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformOnlineEvaluatorSpec) *aiplatformdirectpb.OnlineEvaluator {
+	if in == nil {
+		return nil
+	}
+	out := &aiplatformdirectpb.OnlineEvaluator{}
+	if in.AgentRef != nil {
+		out.AgentResource = in.AgentRef.External
+	}
+	if oneof := OnlineEvaluatorCloudObservability_ToProto(mapCtx, in.CloudObservability); oneof != nil {
+		out.DataSource = &aiplatformdirectpb.OnlineEvaluator_CloudObservability_{CloudObservability: oneof}
+	}
+	out.MetricSources = direct.Slice_ToProto(mapCtx, in.MetricSources, MetricSource_ToProto)
+	out.Config = OnlineEvaluatorConfig_ToProto(mapCtx, in.Config)
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	return out
+}
+
 func AIPlatformPersistentResourceObservedState_FromProto(mapCtx *direct.MapContext, in *pb.PersistentResource) *krm.AIPlatformPersistentResourceObservedState {
 	if in == nil {
 		return nil
@@ -168,6 +1216,7 @@ func AIPlatformPersistentResourceObservedState_FromProto(mapCtx *direct.MapConte
 	out.ResourceRuntime = ResourceRuntimeObservedState_FromProto(mapCtx, in.GetResourceRuntime())
 	return out
 }
+
 func AIPlatformPersistentResourceObservedState_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformPersistentResourceObservedState) *pb.PersistentResource {
 	if in == nil {
 		return nil
@@ -183,6 +1232,7 @@ func AIPlatformPersistentResourceObservedState_ToProto(mapCtx *direct.MapContext
 	out.ResourceRuntime = ResourceRuntimeObservedState_ToProto(mapCtx, in.ResourceRuntime)
 	return out
 }
+
 func AIPlatformPersistentResourceSpec_FromProto(mapCtx *direct.MapContext, in *pb.PersistentResource) *krm.AIPlatformPersistentResourceSpec {
 	if in == nil {
 		return nil
@@ -201,6 +1251,7 @@ func AIPlatformPersistentResourceSpec_FromProto(mapCtx *direct.MapContext, in *p
 	out.ReservedIPRanges = in.ReservedIpRanges
 	return out
 }
+
 func AIPlatformPersistentResourceSpec_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformPersistentResourceSpec) *pb.PersistentResource {
 	if in == nil {
 		return nil
@@ -219,6 +1270,243 @@ func AIPlatformPersistentResourceSpec_ToProto(mapCtx *direct.MapContext, in *krm
 	out.ReservedIpRanges = in.ReservedIPRanges
 	return out
 }
+
+func AIPlatformPipelineJobObservedState_FromProto(mapCtx *direct.MapContext, in *pb.PipelineJob) *krm.AIPlatformPipelineJobObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AIPlatformPipelineJobObservedState{}
+	out.Name = direct.LazyPtr(in.GetName())
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.StartTime = direct.StringTimestamp_FromProto(mapCtx, in.GetStartTime())
+	out.EndTime = direct.StringTimestamp_FromProto(mapCtx, in.GetEndTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	out.JobDetail = PipelineJobDetailObservedState_FromProto(mapCtx, in.GetJobDetail())
+	out.Error = direct.Status_FromProto(mapCtx, in.GetError())
+	out.TemplateMetadata = PipelineTemplateMetadata_FromProto(mapCtx, in.GetTemplateMetadata())
+	out.ScheduleName = direct.LazyPtr(in.GetScheduleName())
+	return out
+}
+
+func AIPlatformPipelineJobObservedState_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformPipelineJobObservedState) *pb.PipelineJob {
+	if in == nil {
+		return nil
+	}
+	out := &pb.PipelineJob{}
+	out.Name = direct.ValueOf(in.Name)
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.StartTime = direct.StringTimestamp_ToProto(mapCtx, in.StartTime)
+	out.EndTime = direct.StringTimestamp_ToProto(mapCtx, in.EndTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	out.State = direct.Enum_ToProto[pb.PipelineState](mapCtx, in.State)
+	out.JobDetail = PipelineJobDetailObservedState_ToProto(mapCtx, in.JobDetail)
+	out.Error = direct.Status_ToProto(mapCtx, in.Error)
+	out.TemplateMetadata = PipelineTemplateMetadata_ToProto(mapCtx, in.TemplateMetadata)
+	out.ScheduleName = direct.ValueOf(in.ScheduleName)
+	return out
+}
+
+func AIPlatformPipelineJobSpec_FromProto(mapCtx *direct.MapContext, in *pb.PipelineJob) *krm.AIPlatformPipelineJobSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AIPlatformPipelineJobSpec{}
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	out.PipelineSpec = direct.Struct_FromProto(mapCtx, in.GetPipelineSpec())
+	out.Labels = in.Labels
+	out.RuntimeConfig = PipelineJobRuntimeConfig_FromProto(mapCtx, in.GetRuntimeConfig())
+	out.EncryptionSpec = EncryptionSpec_FromProto(mapCtx, in.GetEncryptionSpec())
+	if in.GetServiceAccount() != "" {
+		out.ServiceAccountRef = &refsv1beta1.IAMServiceAccountRef{External: in.GetServiceAccount()}
+	}
+	if in.GetNetwork() != "" {
+		out.NetworkRef = &krmcomputev1beta1.ComputeNetworkRef{External: in.GetNetwork()}
+	}
+	out.ReservedIPRanges = in.ReservedIpRanges
+	out.PSCInterfaceConfig = PSCInterfaceConfig_FromProto(mapCtx, in.GetPscInterfaceConfig())
+	out.TemplateURI = direct.LazyPtr(in.GetTemplateUri())
+	out.PreflightValidations = direct.LazyPtr(in.GetPreflightValidations())
+	return out
+}
+
+func AIPlatformPipelineJobSpec_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformPipelineJobSpec) *pb.PipelineJob {
+	if in == nil {
+		return nil
+	}
+	out := &pb.PipelineJob{}
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	out.PipelineSpec = direct.Struct_ToProto(mapCtx, in.PipelineSpec)
+	out.Labels = in.Labels
+	out.RuntimeConfig = PipelineJobRuntimeConfig_ToProto(mapCtx, in.RuntimeConfig)
+	out.EncryptionSpec = EncryptionSpec_ToProto(mapCtx, in.EncryptionSpec)
+	if in.ServiceAccountRef != nil {
+		out.ServiceAccount = in.ServiceAccountRef.External
+	}
+	if in.NetworkRef != nil {
+		out.Network = in.NetworkRef.External
+	}
+	out.ReservedIpRanges = in.ReservedIPRanges
+	out.PscInterfaceConfig = PSCInterfaceConfig_ToProto(mapCtx, in.PSCInterfaceConfig)
+	out.TemplateUri = direct.ValueOf(in.TemplateURI)
+	out.PreflightValidations = direct.ValueOf(in.PreflightValidations)
+	return out
+}
+
+func AIPlatformRAGCorpusObservedState_FromProto(mapCtx *direct.MapContext, in *pb.RagCorpus) *krm.AIPlatformRAGCorpusObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AIPlatformRAGCorpusObservedState{}
+	out.VectorDbConfig = RagVectorDbConfigObservedState_FromProto(mapCtx, in.GetVectorDbConfig())
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	out.CorpusStatus = CorpusStatusObservedState_FromProto(mapCtx, in.GetCorpusStatus())
+	return out
+}
+
+func AIPlatformRAGCorpusObservedState_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformRAGCorpusObservedState) *pb.RagCorpus {
+	if in == nil {
+		return nil
+	}
+	out := &pb.RagCorpus{}
+	if oneof := RagVectorDbConfigObservedState_ToProto(mapCtx, in.VectorDbConfig); oneof != nil {
+		out.BackendConfig = &pb.RagCorpus_VectorDbConfig{VectorDbConfig: oneof}
+	}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	out.CorpusStatus = CorpusStatusObservedState_ToProto(mapCtx, in.CorpusStatus)
+	return out
+}
+
+func AIPlatformRAGCorpusSpec_FromProto(mapCtx *direct.MapContext, in *pb.RagCorpus) *krm.AIPlatformRAGCorpusSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AIPlatformRAGCorpusSpec{}
+	out.VectorDbConfig = RagVectorDbConfig_FromProto(mapCtx, in.GetVectorDbConfig())
+	out.VertexAiSearchConfig = VertexAiSearchConfig_FromProto(mapCtx, in.GetVertexAiSearchConfig())
+	// MISSING: Name
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	out.Description = direct.LazyPtr(in.GetDescription())
+	out.EncryptionSpec = EncryptionSpec_FromProto(mapCtx, in.GetEncryptionSpec())
+	return out
+}
+
+func AIPlatformRAGCorpusSpec_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformRAGCorpusSpec) *pb.RagCorpus {
+	if in == nil {
+		return nil
+	}
+	out := &pb.RagCorpus{}
+	if oneof := RagVectorDbConfig_ToProto(mapCtx, in.VectorDbConfig); oneof != nil {
+		out.BackendConfig = &pb.RagCorpus_VectorDbConfig{VectorDbConfig: oneof}
+	}
+	if oneof := VertexAiSearchConfig_ToProto(mapCtx, in.VertexAiSearchConfig); oneof != nil {
+		out.BackendConfig = &pb.RagCorpus_VertexAiSearchConfig{VertexAiSearchConfig: oneof}
+	}
+	// MISSING: Name
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	out.Description = direct.ValueOf(in.Description)
+	out.EncryptionSpec = EncryptionSpec_ToProto(mapCtx, in.EncryptionSpec)
+	return out
+}
+
+func AIPlatformRAGEngineConfigSpec_FromProto(mapCtx *direct.MapContext, in *pb.RagEngineConfig) *krm.AIPlatformRAGEngineConfigSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AIPlatformRAGEngineConfigSpec{}
+	// MISSING: Name
+	out.RagManagedDbConfig = RagManagedDbConfig_FromProto(mapCtx, in.GetRagManagedDbConfig())
+	return out
+}
+
+func AIPlatformRAGEngineConfigSpec_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformRAGEngineConfigSpec) *pb.RagEngineConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.RagEngineConfig{}
+	// MISSING: Name
+	out.RagManagedDbConfig = RagManagedDbConfig_ToProto(mapCtx, in.RagManagedDbConfig)
+	return out
+}
+
+func AIPlatformRAGFileObservedState_FromProto(mapCtx *direct.MapContext, in *pb.RagFile) *krm.AIPlatformRAGFileObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AIPlatformRAGFileObservedState{}
+	out.GCSSource = GCSSourceObservedState_FromProto(mapCtx, in.GetGcsSource())
+	out.GoogleDriveSource = GoogleDriveSourceObservedState_FromProto(mapCtx, in.GetGoogleDriveSource())
+	out.DirectUploadSource = DirectUploadSource_FromProto(mapCtx, in.GetDirectUploadSource())
+	out.SharePointSources = SharePointSourcesObservedState_FromProto(mapCtx, in.GetSharePointSources())
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	out.FileStatus = FileStatusObservedState_FromProto(mapCtx, in.GetFileStatus())
+	return out
+}
+
+func AIPlatformRAGFileObservedState_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformRAGFileObservedState) *pb.RagFile {
+	if in == nil {
+		return nil
+	}
+	out := &pb.RagFile{}
+	if oneof := GCSSourceObservedState_ToProto(mapCtx, in.GCSSource); oneof != nil {
+		out.RagFileSource = &pb.RagFile_GcsSource{GcsSource: oneof}
+	}
+	if oneof := GoogleDriveSourceObservedState_ToProto(mapCtx, in.GoogleDriveSource); oneof != nil {
+		out.RagFileSource = &pb.RagFile_GoogleDriveSource{GoogleDriveSource: oneof}
+	}
+	if oneof := DirectUploadSource_ToProto(mapCtx, in.DirectUploadSource); oneof != nil {
+		out.RagFileSource = &pb.RagFile_DirectUploadSource{DirectUploadSource: oneof}
+	}
+	if oneof := SharePointSourcesObservedState_ToProto(mapCtx, in.SharePointSources); oneof != nil {
+		out.RagFileSource = &pb.RagFile_SharePointSources{SharePointSources: oneof}
+	}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	out.FileStatus = FileStatusObservedState_ToProto(mapCtx, in.FileStatus)
+	return out
+}
+
+func AIPlatformRAGFileSpec_FromProto(mapCtx *direct.MapContext, in *pb.RagFile) *krm.AIPlatformRAGFileSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AIPlatformRAGFileSpec{}
+	out.SlackSource = SlackSource_FromProto(mapCtx, in.GetSlackSource())
+	out.JiraSource = JiraSource_FromProto(mapCtx, in.GetJiraSource())
+	out.SharePointSources = SharePointSources_FromProto(mapCtx, in.GetSharePointSources())
+	// MISSING: Name
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	out.Description = direct.LazyPtr(in.GetDescription())
+	return out
+}
+
+func AIPlatformRAGFileSpec_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformRAGFileSpec) *pb.RagFile {
+	if in == nil {
+		return nil
+	}
+	out := &pb.RagFile{}
+	if oneof := SlackSource_ToProto(mapCtx, in.SlackSource); oneof != nil {
+		out.RagFileSource = &pb.RagFile_SlackSource{SlackSource: oneof}
+	}
+	if oneof := JiraSource_ToProto(mapCtx, in.JiraSource); oneof != nil {
+		out.RagFileSource = &pb.RagFile_JiraSource{JiraSource: oneof}
+	}
+	if oneof := SharePointSources_ToProto(mapCtx, in.SharePointSources); oneof != nil {
+		out.RagFileSource = &pb.RagFile_SharePointSources{SharePointSources: oneof}
+	}
+	// MISSING: Name
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	out.Description = direct.ValueOf(in.Description)
+	return out
+}
+
 func AIPlatformReasoningEngineObservedState_FromProto(mapCtx *direct.MapContext, in *pb.ReasoningEngine) *krm.AIPlatformReasoningEngineObservedState {
 	if in == nil {
 		return nil
@@ -230,6 +1518,7 @@ func AIPlatformReasoningEngineObservedState_FromProto(mapCtx *direct.MapContext,
 	// MISSING: Etag
 	return out
 }
+
 func AIPlatformReasoningEngineObservedState_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformReasoningEngineObservedState) *pb.ReasoningEngine {
 	if in == nil {
 		return nil
@@ -258,23 +1547,397 @@ func AIPlatformReasoningEngineSpec_FromProto(mapCtx *direct.MapContext, in *pb.R
 }
 */
 
-/*
-found existing non-generated mapping function "AIPlatformReasoningEngineSpec_ToProto", skipping
-
-	func AIPlatformReasoningEngineSpec_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformReasoningEngineSpec) *pb.ReasoningEngine {
-		if in == nil {
-			return nil
-		}
-		out := &pb.ReasoningEngine{}
-		// MISSING: Name
-		out.DisplayName = direct.ValueOf(in.DisplayName)
-		out.Description = direct.ValueOf(in.Description)
-		out.Spec = ReasoningEngineSpec_ToProto(mapCtx, in.Spec)
-		// MISSING: Etag
-		out.EncryptionSpec = EncryptionSpec_ToProto(mapCtx, in.EncryptionSpec)
-		return out
+/* found existing non-generated mapping function "AIPlatformReasoningEngineSpec_ToProto", skipping
+func AIPlatformReasoningEngineSpec_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformReasoningEngineSpec) *pb.ReasoningEngine {
+	if in == nil {
+		return nil
 	}
+	out := &pb.ReasoningEngine{}
+	// MISSING: Name
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	out.Description = direct.ValueOf(in.Description)
+	out.Spec = ReasoningEngineSpec_ToProto(mapCtx, in.Spec)
+	// MISSING: Etag
+	out.EncryptionSpec = EncryptionSpec_ToProto(mapCtx, in.EncryptionSpec)
+	return out
+}
 */
+
+func AIPlatformScheduleObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Schedule) *krm.AIPlatformScheduleObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AIPlatformScheduleObservedState{}
+	out.CreatePipelineJobRequest = CreatePipelineJobRequestObservedState_FromProto(mapCtx, in.GetCreatePipelineJobRequest())
+	out.CreateNotebookExecutionJobRequest = CreateNotebookExecutionJobRequestObservedState_FromProto(mapCtx, in.GetCreateNotebookExecutionJobRequest())
+	// MISSING: Name
+	out.StartedRunCount = direct.LazyPtr(in.GetStartedRunCount())
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	out.NextRunTime = direct.StringTimestamp_FromProto(mapCtx, in.GetNextRunTime())
+	out.LastPauseTime = direct.StringTimestamp_FromProto(mapCtx, in.GetLastPauseTime())
+	out.LastResumeTime = direct.StringTimestamp_FromProto(mapCtx, in.GetLastResumeTime())
+	out.CatchUp = direct.LazyPtr(in.GetCatchUp())
+	out.LastScheduledRunResponse = Schedule_RunResponse_FromProto(mapCtx, in.GetLastScheduledRunResponse())
+	return out
+}
+
+func AIPlatformScheduleObservedState_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformScheduleObservedState) *pb.Schedule {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Schedule{}
+	if oneof := CreatePipelineJobRequestObservedState_ToProto(mapCtx, in.CreatePipelineJobRequest); oneof != nil {
+		out.Request = &pb.Schedule_CreatePipelineJobRequest{CreatePipelineJobRequest: oneof}
+	}
+	if oneof := CreateNotebookExecutionJobRequestObservedState_ToProto(mapCtx, in.CreateNotebookExecutionJobRequest); oneof != nil {
+		out.Request = &pb.Schedule_CreateNotebookExecutionJobRequest{CreateNotebookExecutionJobRequest: oneof}
+	}
+	// MISSING: Name
+	out.StartedRunCount = direct.ValueOf(in.StartedRunCount)
+	out.State = direct.Enum_ToProto[pb.Schedule_State](mapCtx, in.State)
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	out.NextRunTime = direct.StringTimestamp_ToProto(mapCtx, in.NextRunTime)
+	out.LastPauseTime = direct.StringTimestamp_ToProto(mapCtx, in.LastPauseTime)
+	out.LastResumeTime = direct.StringTimestamp_ToProto(mapCtx, in.LastResumeTime)
+	out.CatchUp = direct.ValueOf(in.CatchUp)
+	out.LastScheduledRunResponse = Schedule_RunResponse_ToProto(mapCtx, in.LastScheduledRunResponse)
+	return out
+}
+
+func AIPlatformScheduleSpec_FromProto(mapCtx *direct.MapContext, in *pb.Schedule) *krm.AIPlatformScheduleSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AIPlatformScheduleSpec{}
+	out.Cron = direct.LazyPtr(in.GetCron())
+	out.CreatePipelineJobRequest = CreatePipelineJobRequest_FromProto(mapCtx, in.GetCreatePipelineJobRequest())
+	out.CreateNotebookExecutionJobRequest = CreateNotebookExecutionJobRequest_FromProto(mapCtx, in.GetCreateNotebookExecutionJobRequest())
+	// MISSING: Name
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	out.StartTime = direct.StringTimestamp_FromProto(mapCtx, in.GetStartTime())
+	out.EndTime = direct.StringTimestamp_FromProto(mapCtx, in.GetEndTime())
+	out.MaxRunCount = direct.LazyPtr(in.GetMaxRunCount())
+	out.MaxConcurrentRunCount = direct.LazyPtr(in.GetMaxConcurrentRunCount())
+	out.AllowQueueing = direct.LazyPtr(in.GetAllowQueueing())
+	return out
+}
+
+func AIPlatformScheduleSpec_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformScheduleSpec) *pb.Schedule {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Schedule{}
+	if oneof := AIPlatformScheduleSpec_Cron_ToProto(mapCtx, in.Cron); oneof != nil {
+		out.TimeSpecification = oneof
+	}
+	if oneof := CreatePipelineJobRequest_ToProto(mapCtx, in.CreatePipelineJobRequest); oneof != nil {
+		out.Request = &pb.Schedule_CreatePipelineJobRequest{CreatePipelineJobRequest: oneof}
+	}
+	if oneof := CreateNotebookExecutionJobRequest_ToProto(mapCtx, in.CreateNotebookExecutionJobRequest); oneof != nil {
+		out.Request = &pb.Schedule_CreateNotebookExecutionJobRequest{CreateNotebookExecutionJobRequest: oneof}
+	}
+	// MISSING: Name
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	out.StartTime = direct.StringTimestamp_ToProto(mapCtx, in.StartTime)
+	out.EndTime = direct.StringTimestamp_ToProto(mapCtx, in.EndTime)
+	out.MaxRunCount = direct.ValueOf(in.MaxRunCount)
+	out.MaxConcurrentRunCount = direct.ValueOf(in.MaxConcurrentRunCount)
+	out.AllowQueueing = direct.ValueOf(in.AllowQueueing)
+	return out
+}
+
+func AIPlatformScheduleSpec_Cron_ToProto(mapCtx *direct.MapContext, in *string) *pb.Schedule_Cron {
+	if in == nil {
+		return nil
+	}
+	return &pb.Schedule_Cron{Cron: *in}
+}
+
+func AIPlatformSpecialistPoolObservedState_FromProto(mapCtx *direct.MapContext, in *pb.SpecialistPool) *krm.AIPlatformSpecialistPoolObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AIPlatformSpecialistPoolObservedState{}
+	// MISSING: Name
+	out.SpecialistManagersCount = direct.LazyPtr(in.GetSpecialistManagersCount())
+	out.PendingDataLabelingJobs = in.PendingDataLabelingJobs
+	return out
+}
+
+func AIPlatformSpecialistPoolObservedState_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformSpecialistPoolObservedState) *pb.SpecialistPool {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SpecialistPool{}
+	// MISSING: Name
+	out.SpecialistManagersCount = direct.ValueOf(in.SpecialistManagersCount)
+	out.PendingDataLabelingJobs = in.PendingDataLabelingJobs
+	return out
+}
+
+func AIPlatformSpecialistPoolSpec_FromProto(mapCtx *direct.MapContext, in *pb.SpecialistPool) *krm.AIPlatformSpecialistPoolSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AIPlatformSpecialistPoolSpec{}
+	// MISSING: Name
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	out.SpecialistManagerEmails = in.SpecialistManagerEmails
+	out.SpecialistWorkerEmails = in.SpecialistWorkerEmails
+	return out
+}
+
+func AIPlatformSpecialistPoolSpec_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformSpecialistPoolSpec) *pb.SpecialistPool {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SpecialistPool{}
+	// MISSING: Name
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	out.SpecialistManagerEmails = in.SpecialistManagerEmails
+	out.SpecialistWorkerEmails = in.SpecialistWorkerEmails
+	return out
+}
+
+func APIAuth_FromProto(mapCtx *direct.MapContext, in *pb.ApiAuth) *krm.APIAuth {
+	if in == nil {
+		return nil
+	}
+	out := &krm.APIAuth{}
+	out.APIKeyConfig = APIAuth_APIKeyConfig_FromProto(mapCtx, in.GetApiKeyConfig())
+	return out
+}
+
+func APIAuth_ToProto(mapCtx *direct.MapContext, in *krm.APIAuth) *pb.ApiAuth {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ApiAuth{}
+	if oneof := APIAuth_APIKeyConfig_ToProto(mapCtx, in.APIKeyConfig); oneof != nil {
+		out.AuthConfig = &pb.ApiAuth_ApiKeyConfig_{ApiKeyConfig: oneof}
+	}
+	return out
+}
+
+func APIAuth_APIKeyConfig_FromProto(mapCtx *direct.MapContext, in *pb.ApiAuth_ApiKeyConfig) *krm.APIAuth_APIKeyConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.APIAuth_APIKeyConfig{}
+	if in.GetApiKeySecretVersion() != "" {
+		out.APIKeySecretVersionRef = &refsv1beta1.SecretManagerSecretVersionRef{External: in.GetApiKeySecretVersion()}
+	}
+	return out
+}
+
+func APIAuth_APIKeyConfig_ToProto(mapCtx *direct.MapContext, in *krm.APIAuth_APIKeyConfig) *pb.ApiAuth_ApiKeyConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ApiAuth_ApiKeyConfig{}
+	if in.APIKeySecretVersionRef != nil {
+		out.ApiKeySecretVersion = in.APIKeySecretVersionRef.External
+	}
+	return out
+}
+
+func AutomaticResources_FromProto(mapCtx *direct.MapContext, in *pb.AutomaticResources) *krm.AutomaticResources {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AutomaticResources{}
+	out.MinReplicaCount = direct.LazyPtr(in.GetMinReplicaCount())
+	out.MaxReplicaCount = direct.LazyPtr(in.GetMaxReplicaCount())
+	return out
+}
+
+func AutomaticResources_ToProto(mapCtx *direct.MapContext, in *krm.AutomaticResources) *pb.AutomaticResources {
+	if in == nil {
+		return nil
+	}
+	out := &pb.AutomaticResources{}
+	out.MinReplicaCount = direct.ValueOf(in.MinReplicaCount)
+	out.MaxReplicaCount = direct.ValueOf(in.MaxReplicaCount)
+	return out
+}
+
+func AutoraterConfig_FromProto(mapCtx *direct.MapContext, in *pb.AutoraterConfig) *krm.AutoraterConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AutoraterConfig{}
+	out.SamplingCount = in.SamplingCount
+	out.FlipEnabled = in.FlipEnabled
+	out.AutoraterModel = direct.LazyPtr(in.GetAutoraterModel())
+	out.GenerationConfig = GenerationConfig_FromProto(mapCtx, in.GetGenerationConfig())
+	return out
+}
+
+func AutoraterConfig_ToProto(mapCtx *direct.MapContext, in *krm.AutoraterConfig) *pb.AutoraterConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.AutoraterConfig{}
+	out.SamplingCount = in.SamplingCount
+	out.FlipEnabled = in.FlipEnabled
+	out.AutoraterModel = direct.ValueOf(in.AutoraterModel)
+	out.GenerationConfig = GenerationConfig_ToProto(mapCtx, in.GenerationConfig)
+	return out
+}
+
+/* found existing non-generated mapping function "BatchDedicatedResources_FromProto", skipping
+func BatchDedicatedResources_FromProto(mapCtx *direct.MapContext, in *aiplatformpb.BatchDedicatedResources) *krm.BatchDedicatedResources {
+	if in == nil {
+		return nil
+	}
+	out := &krm.BatchDedicatedResources{}
+	out.MachineSpec = MachineSpec_FromProto(mapCtx, in.GetMachineSpec())
+	out.StartingReplicaCount = direct.LazyPtr(in.GetStartingReplicaCount())
+	out.MaxReplicaCount = direct.LazyPtr(in.GetMaxReplicaCount())
+	out.FlexStart = FlexStart_FromProto(mapCtx, in.GetFlexStart())
+	out.Spot = direct.LazyPtr(in.GetSpot())
+	return out
+}
+*/
+
+/* found existing non-generated mapping function "BatchDedicatedResources_ToProto", skipping
+func BatchDedicatedResources_ToProto(mapCtx *direct.MapContext, in *krm.BatchDedicatedResources) *aiplatformpb.BatchDedicatedResources {
+	if in == nil {
+		return nil
+	}
+	out := &aiplatformpb.BatchDedicatedResources{}
+	out.MachineSpec = MachineSpec_ToProto(mapCtx, in.MachineSpec)
+	out.StartingReplicaCount = direct.ValueOf(in.StartingReplicaCount)
+	out.MaxReplicaCount = direct.ValueOf(in.MaxReplicaCount)
+	out.FlexStart = FlexStart_ToProto(mapCtx, in.FlexStart)
+	out.Spot = direct.ValueOf(in.Spot)
+	return out
+}
+*/
+
+/* found existing non-generated mapping function "BatchPredictionJob_InputConfig_FromProto", skipping
+func BatchPredictionJob_InputConfig_FromProto(mapCtx *direct.MapContext, in *pb.BatchPredictionJob_InputConfig) *krm.BatchPredictionJob_InputConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.BatchPredictionJob_InputConfig{}
+	out.GCSSource = GCSSourceWithRequired_FromProto(mapCtx, in.GetGcsSource())
+	out.BigquerySource = BigQuerySourceWithRequired_FromProto(mapCtx, in.GetBigquerySource())
+	out.InstancesFormat = direct.LazyPtr(in.GetInstancesFormat())
+	return out
+}
+*/
+
+/* found existing non-generated mapping function "BatchPredictionJob_InputConfig_ToProto", skipping
+func BatchPredictionJob_InputConfig_ToProto(mapCtx *direct.MapContext, in *krm.BatchPredictionJob_InputConfig) *pb.BatchPredictionJob_InputConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.BatchPredictionJob_InputConfig{}
+	if oneof := GCSSourceWithRequired_ToProto(mapCtx, in.GCSSource); oneof != nil {
+		out.Source = &pb.BatchPredictionJob_InputConfig_GcsSource{GcsSource: oneof}
+	}
+	if oneof := BigQuerySourceWithRequired_ToProto(mapCtx, in.BigquerySource); oneof != nil {
+		out.Source = &pb.BatchPredictionJob_InputConfig_BigquerySource{BigquerySource: oneof}
+	}
+	out.InstancesFormat = direct.ValueOf(in.InstancesFormat)
+	return out
+}
+*/
+
+func BatchPredictionJob_InstanceConfig_FromProto(mapCtx *direct.MapContext, in *pb.BatchPredictionJob_InstanceConfig) *krm.BatchPredictionJob_InstanceConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.BatchPredictionJob_InstanceConfig{}
+	out.InstanceType = direct.LazyPtr(in.GetInstanceType())
+	out.KeyField = direct.LazyPtr(in.GetKeyField())
+	out.IncludedFields = in.IncludedFields
+	out.ExcludedFields = in.ExcludedFields
+	return out
+}
+
+func BatchPredictionJob_InstanceConfig_ToProto(mapCtx *direct.MapContext, in *krm.BatchPredictionJob_InstanceConfig) *pb.BatchPredictionJob_InstanceConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.BatchPredictionJob_InstanceConfig{}
+	out.InstanceType = direct.ValueOf(in.InstanceType)
+	out.KeyField = direct.ValueOf(in.KeyField)
+	out.IncludedFields = in.IncludedFields
+	out.ExcludedFields = in.ExcludedFields
+	return out
+}
+
+func BatchPredictionJob_OutputConfig_FromProto(mapCtx *direct.MapContext, in *pb.BatchPredictionJob_OutputConfig) *krm.BatchPredictionJob_OutputConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.BatchPredictionJob_OutputConfig{}
+	out.GCSDestination = GCSDestinationWithRequired_FromProto(mapCtx, in.GetGcsDestination())
+	out.BigqueryDestination = BigQueryDestination_FromProto(mapCtx, in.GetBigqueryDestination())
+	out.PredictionsFormat = direct.LazyPtr(in.GetPredictionsFormat())
+	return out
+}
+
+func BatchPredictionJob_OutputConfig_ToProto(mapCtx *direct.MapContext, in *krm.BatchPredictionJob_OutputConfig) *pb.BatchPredictionJob_OutputConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.BatchPredictionJob_OutputConfig{}
+	if oneof := GCSDestinationWithRequired_ToProto(mapCtx, in.GCSDestination); oneof != nil {
+		out.Destination = &pb.BatchPredictionJob_OutputConfig_GcsDestination{GcsDestination: oneof}
+	}
+	if oneof := BigQueryDestination_ToProto(mapCtx, in.BigqueryDestination); oneof != nil {
+		out.Destination = &pb.BatchPredictionJob_OutputConfig_BigqueryDestination{BigqueryDestination: oneof}
+	}
+	out.PredictionsFormat = direct.ValueOf(in.PredictionsFormat)
+	return out
+}
+
+func BatchPredictionJob_OutputInfoObservedState_FromProto(mapCtx *direct.MapContext, in *pb.BatchPredictionJob_OutputInfo) *krm.BatchPredictionJob_OutputInfoObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.BatchPredictionJob_OutputInfoObservedState{}
+	out.GCSOutputDirectory = direct.LazyPtr(in.GetGcsOutputDirectory())
+	out.BigqueryOutputDataset = direct.LazyPtr(in.GetBigqueryOutputDataset())
+	out.BigqueryOutputTable = direct.LazyPtr(in.GetBigqueryOutputTable())
+	return out
+}
+
+func BatchPredictionJob_OutputInfoObservedState_ToProto(mapCtx *direct.MapContext, in *krm.BatchPredictionJob_OutputInfoObservedState) *pb.BatchPredictionJob_OutputInfo {
+	if in == nil {
+		return nil
+	}
+	out := &pb.BatchPredictionJob_OutputInfo{}
+	if oneof := BatchPredictionJob_OutputInfoObservedState_GcsOutputDirectory_ToProto(mapCtx, in.GCSOutputDirectory); oneof != nil {
+		out.OutputLocation = oneof
+	}
+	if oneof := BatchPredictionJob_OutputInfoObservedState_BigqueryOutputDataset_ToProto(mapCtx, in.BigqueryOutputDataset); oneof != nil {
+		out.OutputLocation = oneof
+	}
+	out.BigqueryOutputTable = direct.ValueOf(in.BigqueryOutputTable)
+	return out
+}
+
+func BatchPredictionJob_OutputInfoObservedState_GcsOutputDirectory_ToProto(mapCtx *direct.MapContext, in *string) *pb.BatchPredictionJob_OutputInfo_GcsOutputDirectory {
+	if in == nil {
+		return nil
+	}
+	return &pb.BatchPredictionJob_OutputInfo_GcsOutputDirectory{GcsOutputDirectory: *in}
+}
+
+func BatchPredictionJob_OutputInfoObservedState_BigqueryOutputDataset_ToProto(mapCtx *direct.MapContext, in *string) *pb.BatchPredictionJob_OutputInfo_BigqueryOutputDataset {
+	if in == nil {
+		return nil
+	}
+	return &pb.BatchPredictionJob_OutputInfo_BigqueryOutputDataset{BigqueryOutputDataset: *in}
+}
+
 func BigQueryDestination_FromProto(mapCtx *direct.MapContext, in *pb.BigQueryDestination) *krm.BigQueryDestination {
 	if in == nil {
 		return nil
@@ -283,6 +1946,7 @@ func BigQueryDestination_FromProto(mapCtx *direct.MapContext, in *pb.BigQueryDes
 	out.OutputURI = direct.LazyPtr(in.GetOutputUri())
 	return out
 }
+
 func BigQueryDestination_ToProto(mapCtx *direct.MapContext, in *krm.BigQueryDestination) *pb.BigQueryDestination {
 	if in == nil {
 		return nil
@@ -291,6 +1955,61 @@ func BigQueryDestination_ToProto(mapCtx *direct.MapContext, in *krm.BigQueryDest
 	out.OutputUri = direct.ValueOf(in.OutputURI)
 	return out
 }
+
+func BigQuerySource_FromProto(mapCtx *direct.MapContext, in *pb.BigQuerySource) *krm.BigQuerySource {
+	if in == nil {
+		return nil
+	}
+	out := &krm.BigQuerySource{}
+	out.InputURI = direct.LazyPtr(in.GetInputUri())
+	return out
+}
+
+func BigQuerySource_ToProto(mapCtx *direct.MapContext, in *krm.BigQuerySource) *pb.BigQuerySource {
+	if in == nil {
+		return nil
+	}
+	out := &pb.BigQuerySource{}
+	out.InputUri = direct.ValueOf(in.InputURI)
+	return out
+}
+
+func BigQuerySourceWithRequired_FromProto(mapCtx *direct.MapContext, in *pb.BigQuerySource) *krm.BigQuerySourceWithRequired {
+	if in == nil {
+		return nil
+	}
+	out := &krm.BigQuerySourceWithRequired{}
+	out.InputURI = direct.LazyPtr(in.GetInputUri())
+	return out
+}
+
+func BigQuerySourceWithRequired_ToProto(mapCtx *direct.MapContext, in *krm.BigQuerySourceWithRequired) *pb.BigQuerySource {
+	if in == nil {
+		return nil
+	}
+	out := &pb.BigQuerySource{}
+	out.InputUri = direct.ValueOf(in.InputURI)
+	return out
+}
+
+func BleuSpec_FromProto(mapCtx *direct.MapContext, in *pb.BleuSpec) *krm.BleuSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.BleuSpec{}
+	out.UseEffectiveOrder = direct.LazyPtr(in.GetUseEffectiveOrder())
+	return out
+}
+
+func BleuSpec_ToProto(mapCtx *direct.MapContext, in *krm.BleuSpec) *pb.BleuSpec {
+	if in == nil {
+		return nil
+	}
+	out := &pb.BleuSpec{}
+	out.UseEffectiveOrder = direct.ValueOf(in.UseEffectiveOrder)
+	return out
+}
+
 func Blob_FromProto(mapCtx *direct.MapContext, in *pb.Blob) *krm.Blob {
 	if in == nil {
 		return nil
@@ -300,6 +2019,7 @@ func Blob_FromProto(mapCtx *direct.MapContext, in *pb.Blob) *krm.Blob {
 	out.Data = in.GetData()
 	return out
 }
+
 func Blob_ToProto(mapCtx *direct.MapContext, in *krm.Blob) *pb.Blob {
 	if in == nil {
 		return nil
@@ -309,6 +2029,7 @@ func Blob_ToProto(mapCtx *direct.MapContext, in *krm.Blob) *pb.Blob {
 	out.Data = in.Data
 	return out
 }
+
 func BlurBaselineConfig_FromProto(mapCtx *direct.MapContext, in *pb.BlurBaselineConfig) *krm.BlurBaselineConfig {
 	if in == nil {
 		return nil
@@ -317,6 +2038,7 @@ func BlurBaselineConfig_FromProto(mapCtx *direct.MapContext, in *pb.BlurBaseline
 	out.MaxBlurSigma = direct.LazyPtr(in.GetMaxBlurSigma())
 	return out
 }
+
 func BlurBaselineConfig_ToProto(mapCtx *direct.MapContext, in *krm.BlurBaselineConfig) *pb.BlurBaselineConfig {
 	if in == nil {
 		return nil
@@ -325,6 +2047,7 @@ func BlurBaselineConfig_ToProto(mapCtx *direct.MapContext, in *krm.BlurBaselineC
 	out.MaxBlurSigma = direct.ValueOf(in.MaxBlurSigma)
 	return out
 }
+
 func CodeExecutionResult_FromProto(mapCtx *direct.MapContext, in *pb.CodeExecutionResult) *krm.CodeExecutionResult {
 	if in == nil {
 		return nil
@@ -334,6 +2057,7 @@ func CodeExecutionResult_FromProto(mapCtx *direct.MapContext, in *pb.CodeExecuti
 	out.Output = direct.LazyPtr(in.GetOutput())
 	return out
 }
+
 func CodeExecutionResult_ToProto(mapCtx *direct.MapContext, in *krm.CodeExecutionResult) *pb.CodeExecutionResult {
 	if in == nil {
 		return nil
@@ -343,6 +2067,141 @@ func CodeExecutionResult_ToProto(mapCtx *direct.MapContext, in *krm.CodeExecutio
 	out.Output = direct.ValueOf(in.Output)
 	return out
 }
+
+func ColabImage_FromProto(mapCtx *direct.MapContext, in *pb.ColabImage) *krm.ColabImage {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ColabImage{}
+	out.ReleaseName = direct.LazyPtr(in.GetReleaseName())
+	// MISSING: Description
+	return out
+}
+
+func ColabImage_ToProto(mapCtx *direct.MapContext, in *krm.ColabImage) *pb.ColabImage {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ColabImage{}
+	out.ReleaseName = direct.ValueOf(in.ReleaseName)
+	// MISSING: Description
+	return out
+}
+
+func ColabImageObservedState_FromProto(mapCtx *direct.MapContext, in *pb.ColabImage) *krm.ColabImageObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ColabImageObservedState{}
+	// MISSING: ReleaseName
+	out.Description = direct.LazyPtr(in.GetDescription())
+	return out
+}
+
+func ColabImageObservedState_ToProto(mapCtx *direct.MapContext, in *krm.ColabImageObservedState) *pb.ColabImage {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ColabImage{}
+	// MISSING: ReleaseName
+	out.Description = direct.ValueOf(in.Description)
+	return out
+}
+
+func CompletionStatsObservedState_FromProto(mapCtx *direct.MapContext, in *pb.CompletionStats) *krm.CompletionStatsObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.CompletionStatsObservedState{}
+	out.SuccessfulCount = direct.LazyPtr(in.GetSuccessfulCount())
+	out.FailedCount = direct.LazyPtr(in.GetFailedCount())
+	out.IncompleteCount = direct.LazyPtr(in.GetIncompleteCount())
+	out.SuccessfulForecastPointCount = direct.LazyPtr(in.GetSuccessfulForecastPointCount())
+	return out
+}
+
+func CompletionStatsObservedState_ToProto(mapCtx *direct.MapContext, in *krm.CompletionStatsObservedState) *pb.CompletionStats {
+	if in == nil {
+		return nil
+	}
+	out := &pb.CompletionStats{}
+	out.SuccessfulCount = direct.ValueOf(in.SuccessfulCount)
+	out.FailedCount = direct.ValueOf(in.FailedCount)
+	out.IncompleteCount = direct.ValueOf(in.IncompleteCount)
+	out.SuccessfulForecastPointCount = direct.ValueOf(in.SuccessfulForecastPointCount)
+	return out
+}
+
+func ComputationBasedMetricSpec_FromProto(mapCtx *direct.MapContext, in *pb.ComputationBasedMetricSpec) *krm.ComputationBasedMetricSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ComputationBasedMetricSpec{}
+	out.Type = direct.Enum_FromProto(mapCtx, in.GetType())
+	if v := direct.Struct_FromProto(mapCtx, in.GetParameters()); v != nil {
+		out.Parameters = *v
+	}
+	return out
+}
+
+func ComputationBasedMetricSpec_ToProto(mapCtx *direct.MapContext, in *krm.ComputationBasedMetricSpec) *pb.ComputationBasedMetricSpec {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ComputationBasedMetricSpec{}
+	out.Type = direct.EnumPtr_ToProto[pb.ComputationBasedMetricSpec_ComputationBasedMetricType](mapCtx, in.Type)
+	out.Parameters = direct.Struct_ToProto(mapCtx, &in.Parameters)
+	return out
+}
+
+func ContainerSpec_FromProto(mapCtx *direct.MapContext, in *pb.ContainerSpec) *krm.ContainerSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ContainerSpec{}
+	out.ImageURI = direct.LazyPtr(in.GetImageUri())
+	out.Command = in.Command
+	out.Args = in.Args
+	out.Env = direct.Slice_FromProto(mapCtx, in.Env, EnvVar_FromProto)
+	return out
+}
+
+func ContainerSpec_ToProto(mapCtx *direct.MapContext, in *krm.ContainerSpec) *pb.ContainerSpec {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ContainerSpec{}
+	out.ImageUri = direct.ValueOf(in.ImageURI)
+	out.Command = in.Command
+	out.Args = in.Args
+	out.Env = direct.Slice_ToProto(mapCtx, in.Env, EnvVar_ToProto)
+	return out
+}
+
+func ContainerSpecWithRequired_FromProto(mapCtx *direct.MapContext, in *pb.ContainerSpec) *krm.ContainerSpecWithRequired {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ContainerSpecWithRequired{}
+	out.ImageURI = direct.LazyPtr(in.GetImageUri())
+	out.Command = in.Command
+	out.Args = in.Args
+	out.Env = direct.Slice_FromProto(mapCtx, in.Env, EnvVarWithRequired_FromProto)
+	return out
+}
+
+func ContainerSpecWithRequired_ToProto(mapCtx *direct.MapContext, in *krm.ContainerSpecWithRequired) *pb.ContainerSpec {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ContainerSpec{}
+	out.ImageUri = direct.ValueOf(in.ImageURI)
+	out.Command = in.Command
+	out.Args = in.Args
+	out.Env = direct.Slice_ToProto(mapCtx, in.Env, EnvVarWithRequired_ToProto)
+	return out
+}
+
 func Content_FromProto(mapCtx *direct.MapContext, in *pb.Content) *krm.Content {
 	if in == nil {
 		return nil
@@ -352,6 +2211,7 @@ func Content_FromProto(mapCtx *direct.MapContext, in *pb.Content) *krm.Content {
 	out.Parts = direct.Slice_FromProto(mapCtx, in.Parts, Part_FromProto)
 	return out
 }
+
 func Content_ToProto(mapCtx *direct.MapContext, in *krm.Content) *pb.Content {
 	if in == nil {
 		return nil
@@ -383,28 +2243,230 @@ func ContextObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Context) *
 }
 */
 
-/*
-found existing non-generated mapping function "ContextObservedState_ToProto", skipping
-
-	func ContextObservedState_ToProto(mapCtx *direct.MapContext, in *krm.ContextObservedState) *pb.Context {
-		if in == nil {
-			return nil
-		}
-		out := &pb.Context{}
-		out.Name = direct.ValueOf(in.Name)
-		out.DisplayName = direct.ValueOf(in.DisplayName)
-		out.Etag = direct.ValueOf(in.Etag)
-		out.Labels = in.Labels
-		out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
-		out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
-		out.ParentContexts = in.ParentContexts
-		out.SchemaTitle = direct.ValueOf(in.SchemaTitle)
-		out.SchemaVersion = direct.ValueOf(in.SchemaVersion)
-		out.Metadata = direct.Struct_ToProto(mapCtx, in.Metadata)
-		out.Description = direct.ValueOf(in.Description)
-		return out
+/* found existing non-generated mapping function "ContextObservedState_ToProto", skipping
+func ContextObservedState_ToProto(mapCtx *direct.MapContext, in *krm.ContextObservedState) *pb.Context {
+	if in == nil {
+		return nil
 	}
+	out := &pb.Context{}
+	out.Name = direct.ValueOf(in.Name)
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	out.Etag = direct.ValueOf(in.Etag)
+	out.Labels = in.Labels
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	out.ParentContexts = in.ParentContexts
+	out.SchemaTitle = direct.ValueOf(in.SchemaTitle)
+	out.SchemaVersion = direct.ValueOf(in.SchemaVersion)
+	out.Metadata = direct.Struct_ToProto(mapCtx, in.Metadata)
+	out.Description = direct.ValueOf(in.Description)
+	return out
+}
 */
+
+func CorpusStatusObservedState_FromProto(mapCtx *direct.MapContext, in *pb.CorpusStatus) *krm.CorpusStatusObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.CorpusStatusObservedState{}
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	out.ErrorStatus = direct.LazyPtr(in.GetErrorStatus())
+	return out
+}
+
+func CorpusStatusObservedState_ToProto(mapCtx *direct.MapContext, in *krm.CorpusStatusObservedState) *pb.CorpusStatus {
+	if in == nil {
+		return nil
+	}
+	out := &pb.CorpusStatus{}
+	out.State = direct.Enum_ToProto[pb.CorpusStatus_State](mapCtx, in.State)
+	out.ErrorStatus = direct.ValueOf(in.ErrorStatus)
+	return out
+}
+
+func CustomJobSpec_FromProto(mapCtx *direct.MapContext, in *pb.CustomJobSpec) *krm.CustomJobSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.CustomJobSpec{}
+	out.PersistentResourceID = direct.LazyPtr(in.GetPersistentResourceId())
+	out.WorkerPoolSpecs = direct.Slice_FromProto(mapCtx, in.WorkerPoolSpecs, WorkerPoolSpec_FromProto)
+	out.Scheduling = Scheduling_FromProto(mapCtx, in.GetScheduling())
+	if in.GetServiceAccount() != "" {
+		out.ServiceAccountRef = &refsv1beta1.IAMServiceAccountRef{External: in.GetServiceAccount()}
+	}
+	if in.GetNetwork() != "" {
+		out.NetworkRef = &krmcomputerefs.ComputeNetworkRef{External: in.GetNetwork()}
+	}
+	out.ReservedIPRanges = in.ReservedIpRanges
+	out.PSCInterfaceConfig = PSCInterfaceConfig_FromProto(mapCtx, in.GetPscInterfaceConfig())
+	out.BaseOutputDirectory = GCSDestination_FromProto(mapCtx, in.GetBaseOutputDirectory())
+	out.ProtectedArtifactLocationID = direct.LazyPtr(in.GetProtectedArtifactLocationId())
+	if in.GetTensorboard() != "" {
+		out.TensorboardRef = &krmvertexaiv1alpha1.VertexAITensorboardRef{External: in.GetTensorboard()}
+	}
+	out.EnableWebAccess = direct.LazyPtr(in.GetEnableWebAccess())
+	out.EnableDashboardAccess = direct.LazyPtr(in.GetEnableDashboardAccess())
+	if in.GetExperiment() != "" {
+		out.ExperimentRef = &krm.VertexAIExperimentRef{External: in.GetExperiment()}
+	}
+	if in.GetExperimentRun() != "" {
+		out.ExperimentRunRef = &krm.VertexAIExperimentRunRef{External: in.GetExperimentRun()}
+	}
+
+	if v := in.GetModels(); len(v) != 0 {
+		for i := range v {
+			out.ModelRefs = append(out.ModelRefs, krm.AIPlatformModelRef{External: v[i]})
+		}
+	}
+
+	return out
+}
+
+func CustomJobSpec_ToProto(mapCtx *direct.MapContext, in *krm.CustomJobSpec) *pb.CustomJobSpec {
+	if in == nil {
+		return nil
+	}
+	out := &pb.CustomJobSpec{}
+	out.PersistentResourceId = direct.ValueOf(in.PersistentResourceID)
+	out.WorkerPoolSpecs = direct.Slice_ToProto(mapCtx, in.WorkerPoolSpecs, WorkerPoolSpec_ToProto)
+	out.Scheduling = Scheduling_ToProto(mapCtx, in.Scheduling)
+	if in.ServiceAccountRef != nil {
+		out.ServiceAccount = in.ServiceAccountRef.External
+	}
+	if in.NetworkRef != nil {
+		out.Network = in.NetworkRef.External
+	}
+	out.ReservedIpRanges = in.ReservedIPRanges
+	out.PscInterfaceConfig = PSCInterfaceConfig_ToProto(mapCtx, in.PSCInterfaceConfig)
+	out.BaseOutputDirectory = GCSDestination_ToProto(mapCtx, in.BaseOutputDirectory)
+	out.ProtectedArtifactLocationId = direct.ValueOf(in.ProtectedArtifactLocationID)
+	if in.TensorboardRef != nil {
+		out.Tensorboard = in.TensorboardRef.External
+	}
+	out.EnableWebAccess = direct.ValueOf(in.EnableWebAccess)
+	out.EnableDashboardAccess = direct.ValueOf(in.EnableDashboardAccess)
+	if in.ExperimentRef != nil {
+		out.Experiment = in.ExperimentRef.External
+	}
+	if in.ExperimentRunRef != nil {
+		out.ExperimentRun = in.ExperimentRunRef.External
+	}
+
+	if v := in.ModelRefs; len(v) != 0 {
+		for i := range v {
+			out.Models = append(out.Models, v[i].External)
+		}
+	}
+
+	return out
+}
+
+func CustomJobSpecWithRequired_FromProto(mapCtx *direct.MapContext, in *pb.CustomJobSpec) *krm.CustomJobSpecWithRequired {
+	if in == nil {
+		return nil
+	}
+	out := &krm.CustomJobSpecWithRequired{}
+	// MISSING: PersistentResourceID
+	out.WorkerPoolSpecs = direct.Slice_FromProto(mapCtx, in.WorkerPoolSpecs, WorkerPoolSpecWithRequired_FromProto)
+	out.Scheduling = Scheduling_FromProto(mapCtx, in.GetScheduling())
+	if in.GetServiceAccount() != "" {
+		out.ServiceAccountRef = &refsv1beta1.IAMServiceAccountRef{External: in.GetServiceAccount()}
+	}
+	if in.GetNetwork() != "" {
+		out.NetworkRef = &krmcomputerefs.ComputeNetworkRef{External: in.GetNetwork()}
+	}
+	out.ReservedIPRanges = in.ReservedIpRanges
+	out.PSCInterfaceConfig = PSCInterfaceConfigWithRequired_FromProto(mapCtx, in.GetPscInterfaceConfig())
+	out.BaseOutputDirectory = GCSDestinationWithRequired_FromProto(mapCtx, in.GetBaseOutputDirectory())
+	out.ProtectedArtifactLocationID = direct.LazyPtr(in.GetProtectedArtifactLocationId())
+	if in.GetTensorboard() != "" {
+		out.TensorboardRef = &krmvertexaiv1alpha1.VertexAITensorboardRef{External: in.GetTensorboard()}
+	}
+	out.EnableWebAccess = direct.LazyPtr(in.GetEnableWebAccess())
+	out.EnableDashboardAccess = direct.LazyPtr(in.GetEnableDashboardAccess())
+	if in.GetExperiment() != "" {
+		out.ExperimentRef = &krm.VertexAIExperimentRef{External: in.GetExperiment()}
+	}
+	if in.GetExperimentRun() != "" {
+		out.ExperimentRunRef = &krm.VertexAIExperimentRunRef{External: in.GetExperimentRun()}
+	}
+
+	if v := in.GetModels(); len(v) != 0 {
+		for i := range v {
+			out.ModelRefs = append(out.ModelRefs, krm.AIPlatformModelRef{External: v[i]})
+		}
+	}
+
+	return out
+}
+
+func CustomJobSpecWithRequired_ToProto(mapCtx *direct.MapContext, in *krm.CustomJobSpecWithRequired) *pb.CustomJobSpec {
+	if in == nil {
+		return nil
+	}
+	out := &pb.CustomJobSpec{}
+	// MISSING: PersistentResourceID
+	out.WorkerPoolSpecs = direct.Slice_ToProto(mapCtx, in.WorkerPoolSpecs, WorkerPoolSpecWithRequired_ToProto)
+	out.Scheduling = Scheduling_ToProto(mapCtx, in.Scheduling)
+	if in.ServiceAccountRef != nil {
+		out.ServiceAccount = in.ServiceAccountRef.External
+	}
+	if in.NetworkRef != nil {
+		out.Network = in.NetworkRef.External
+	}
+	out.ReservedIpRanges = in.ReservedIPRanges
+	out.PscInterfaceConfig = PSCInterfaceConfigWithRequired_ToProto(mapCtx, in.PSCInterfaceConfig)
+	out.BaseOutputDirectory = GCSDestinationWithRequired_ToProto(mapCtx, in.BaseOutputDirectory)
+	out.ProtectedArtifactLocationId = direct.ValueOf(in.ProtectedArtifactLocationID)
+	if in.TensorboardRef != nil {
+		out.Tensorboard = in.TensorboardRef.External
+	}
+	out.EnableWebAccess = direct.ValueOf(in.EnableWebAccess)
+	out.EnableDashboardAccess = direct.ValueOf(in.EnableDashboardAccess)
+	if in.ExperimentRef != nil {
+		out.Experiment = in.ExperimentRef.External
+	}
+	if in.ExperimentRunRef != nil {
+		out.ExperimentRun = in.ExperimentRunRef.External
+	}
+
+	if v := in.ModelRefs; len(v) != 0 {
+		for i := range v {
+			out.Models = append(out.Models, v[i].External)
+		}
+	}
+
+	return out
+}
+
+func CustomOutputFormatConfig_FromProto(mapCtx *direct.MapContext, in *pb.CustomOutputFormatConfig) *krm.CustomOutputFormatConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.CustomOutputFormatConfig{}
+	out.ReturnRawOutput = direct.LazyPtr(in.GetReturnRawOutput())
+	return out
+}
+
+func CustomOutputFormatConfig_ToProto(mapCtx *direct.MapContext, in *krm.CustomOutputFormatConfig) *pb.CustomOutputFormatConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.CustomOutputFormatConfig{}
+	if oneof := CustomOutputFormatConfig_ReturnRawOutput_ToProto(mapCtx, in.ReturnRawOutput); oneof != nil {
+		out.CustomOutputFormatConfig = oneof
+	}
+	return out
+}
+
+func CustomOutputFormatConfig_ReturnRawOutput_ToProto(mapCtx *direct.MapContext, in *bool) *pb.CustomOutputFormatConfig_ReturnRawOutput {
+	if in == nil {
+		return nil
+	}
+	return &pb.CustomOutputFormatConfig_ReturnRawOutput{ReturnRawOutput: *in}
+}
+
 func DNSPeeringConfig_FromProto(mapCtx *direct.MapContext, in *pb.DnsPeeringConfig) *krm.DNSPeeringConfig {
 	if in == nil {
 		return nil
@@ -419,6 +2481,7 @@ func DNSPeeringConfig_FromProto(mapCtx *direct.MapContext, in *pb.DnsPeeringConf
 	}
 	return out
 }
+
 func DNSPeeringConfig_ToProto(mapCtx *direct.MapContext, in *krm.DNSPeeringConfig) *pb.DnsPeeringConfig {
 	if in == nil {
 		return nil
@@ -433,6 +2496,37 @@ func DNSPeeringConfig_ToProto(mapCtx *direct.MapContext, in *krm.DNSPeeringConfi
 	}
 	return out
 }
+
+func DNSPeeringConfigWithRequired_FromProto(mapCtx *direct.MapContext, in *pb.DnsPeeringConfig) *krm.DNSPeeringConfigWithRequired {
+	if in == nil {
+		return nil
+	}
+	out := &krm.DNSPeeringConfigWithRequired{}
+	out.Domain = direct.LazyPtr(in.GetDomain())
+	if in.GetTargetProject() != "" {
+		out.TargetProjectRef = &refsv1beta1.ProjectRef{External: in.GetTargetProject()}
+	}
+	if in.GetTargetNetwork() != "" {
+		out.TargetNetworkRef = &krmcomputerefs.ComputeNetworkRef{External: in.GetTargetNetwork()}
+	}
+	return out
+}
+
+func DNSPeeringConfigWithRequired_ToProto(mapCtx *direct.MapContext, in *krm.DNSPeeringConfigWithRequired) *pb.DnsPeeringConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.DnsPeeringConfig{}
+	out.Domain = direct.ValueOf(in.Domain)
+	if in.TargetProjectRef != nil {
+		out.TargetProject = in.TargetProjectRef.External
+	}
+	if in.TargetNetworkRef != nil {
+		out.TargetNetwork = in.TargetNetworkRef.External
+	}
+	return out
+}
+
 func DeployedModelRef_FromProto(mapCtx *direct.MapContext, in *pb.DeployedModelRef) *krm.DeployedModelRef {
 	if in == nil {
 		return nil
@@ -442,6 +2536,7 @@ func DeployedModelRef_FromProto(mapCtx *direct.MapContext, in *pb.DeployedModelR
 	out.DeployedModelID = direct.LazyPtr(in.GetDeployedModelId())
 	return out
 }
+
 func DeployedModelRef_ToProto(mapCtx *direct.MapContext, in *krm.DeployedModelRef) *pb.DeployedModelRef {
 	if in == nil {
 		return nil
@@ -451,6 +2546,23 @@ func DeployedModelRef_ToProto(mapCtx *direct.MapContext, in *krm.DeployedModelRe
 	out.DeployedModelId = direct.ValueOf(in.DeployedModelID)
 	return out
 }
+
+func DirectUploadSource_FromProto(mapCtx *direct.MapContext, in *pb.DirectUploadSource) *krm.DirectUploadSource {
+	if in == nil {
+		return nil
+	}
+	out := &krm.DirectUploadSource{}
+	return out
+}
+
+func DirectUploadSource_ToProto(mapCtx *direct.MapContext, in *krm.DirectUploadSource) *pb.DirectUploadSource {
+	if in == nil {
+		return nil
+	}
+	out := &pb.DirectUploadSource{}
+	return out
+}
+
 func DiskSpec_FromProto(mapCtx *direct.MapContext, in *pb.DiskSpec) *krm.DiskSpec {
 	if in == nil {
 		return nil
@@ -460,6 +2572,7 @@ func DiskSpec_FromProto(mapCtx *direct.MapContext, in *pb.DiskSpec) *krm.DiskSpe
 	out.BootDiskSizeGB = direct.LazyPtr(in.GetBootDiskSizeGb())
 	return out
 }
+
 func DiskSpec_ToProto(mapCtx *direct.MapContext, in *krm.DiskSpec) *pb.DiskSpec {
 	if in == nil {
 		return nil
@@ -467,6 +2580,26 @@ func DiskSpec_ToProto(mapCtx *direct.MapContext, in *krm.DiskSpec) *pb.DiskSpec 
 	out := &pb.DiskSpec{}
 	out.BootDiskType = direct.ValueOf(in.BootDiskType)
 	out.BootDiskSizeGb = direct.ValueOf(in.BootDiskSizeGB)
+	return out
+}
+
+func DynamicRetrievalConfig_FromProto(mapCtx *direct.MapContext, in *pb.DynamicRetrievalConfig) *krm.DynamicRetrievalConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.DynamicRetrievalConfig{}
+	out.Mode = direct.Enum_FromProto(mapCtx, in.GetMode())
+	out.DynamicThreshold = in.DynamicThreshold
+	return out
+}
+
+func DynamicRetrievalConfig_ToProto(mapCtx *direct.MapContext, in *krm.DynamicRetrievalConfig) *pb.DynamicRetrievalConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.DynamicRetrievalConfig{}
+	out.Mode = direct.Enum_ToProto[pb.DynamicRetrievalConfig_Mode](mapCtx, in.Mode)
+	out.DynamicThreshold = in.DynamicThreshold
 	return out
 }
 
@@ -481,18 +2614,35 @@ func EncryptionSpec_FromProto(mapCtx *direct.MapContext, in *pb.EncryptionSpec) 
 }
 */
 
-/*
-found existing non-generated mapping function "EncryptionSpec_ToProto", skipping
-
-	func EncryptionSpec_ToProto(mapCtx *direct.MapContext, in *krm.EncryptionSpec) *pb.EncryptionSpec {
-		if in == nil {
-			return nil
-		}
-		out := &pb.EncryptionSpec{}
-		// MISSING: KMSKeyName
-		return out
+/* found existing non-generated mapping function "EncryptionSpec_ToProto", skipping
+func EncryptionSpec_ToProto(mapCtx *direct.MapContext, in *krm.EncryptionSpec) *pb.EncryptionSpec {
+	if in == nil {
+		return nil
 	}
+	out := &pb.EncryptionSpec{}
+	// MISSING: KMSKeyName
+	return out
+}
 */
+
+func EnterpriseWebSearch_FromProto(mapCtx *direct.MapContext, in *pb.EnterpriseWebSearch) *krm.EnterpriseWebSearch {
+	if in == nil {
+		return nil
+	}
+	out := &krm.EnterpriseWebSearch{}
+	out.ExcludeDomains = in.ExcludeDomains
+	return out
+}
+
+func EnterpriseWebSearch_ToProto(mapCtx *direct.MapContext, in *krm.EnterpriseWebSearch) *pb.EnterpriseWebSearch {
+	if in == nil {
+		return nil
+	}
+	out := &pb.EnterpriseWebSearch{}
+	out.ExcludeDomains = in.ExcludeDomains
+	return out
+}
+
 func EnvVar_FromProto(mapCtx *direct.MapContext, in *pb.EnvVar) *krm.EnvVar {
 	if in == nil {
 		return nil
@@ -502,6 +2652,7 @@ func EnvVar_FromProto(mapCtx *direct.MapContext, in *pb.EnvVar) *krm.EnvVar {
 	out.Value = direct.LazyPtr(in.GetValue())
 	return out
 }
+
 func EnvVar_ToProto(mapCtx *direct.MapContext, in *krm.EnvVar) *pb.EnvVar {
 	if in == nil {
 		return nil
@@ -511,6 +2662,43 @@ func EnvVar_ToProto(mapCtx *direct.MapContext, in *krm.EnvVar) *pb.EnvVar {
 	out.Value = direct.ValueOf(in.Value)
 	return out
 }
+
+func EnvVarWithRequired_FromProto(mapCtx *direct.MapContext, in *pb.EnvVar) *krm.EnvVarWithRequired {
+	if in == nil {
+		return nil
+	}
+	out := &krm.EnvVarWithRequired{}
+	out.Name = direct.LazyPtr(in.GetName())
+	out.Value = direct.LazyPtr(in.GetValue())
+	return out
+}
+
+func EnvVarWithRequired_ToProto(mapCtx *direct.MapContext, in *krm.EnvVarWithRequired) *pb.EnvVar {
+	if in == nil {
+		return nil
+	}
+	out := &pb.EnvVar{}
+	out.Name = direct.ValueOf(in.Name)
+	out.Value = direct.ValueOf(in.Value)
+	return out
+}
+
+func ExactMatchSpec_FromProto(mapCtx *direct.MapContext, in *pb.ExactMatchSpec) *krm.ExactMatchSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ExactMatchSpec{}
+	return out
+}
+
+func ExactMatchSpec_ToProto(mapCtx *direct.MapContext, in *krm.ExactMatchSpec) *pb.ExactMatchSpec {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ExactMatchSpec{}
+	return out
+}
+
 func Examples_FromProto(mapCtx *direct.MapContext, in *pb.Examples) *krm.Examples {
 	if in == nil {
 		return nil
@@ -522,6 +2710,7 @@ func Examples_FromProto(mapCtx *direct.MapContext, in *pb.Examples) *krm.Example
 	out.NeighborCount = direct.LazyPtr(in.GetNeighborCount())
 	return out
 }
+
 func Examples_ToProto(mapCtx *direct.MapContext, in *krm.Examples) *pb.Examples {
 	if in == nil {
 		return nil
@@ -539,6 +2728,7 @@ func Examples_ToProto(mapCtx *direct.MapContext, in *krm.Examples) *pb.Examples 
 	out.NeighborCount = direct.ValueOf(in.NeighborCount)
 	return out
 }
+
 func Examples_ExampleGCSSource_FromProto(mapCtx *direct.MapContext, in *pb.Examples_ExampleGcsSource) *krm.Examples_ExampleGCSSource {
 	if in == nil {
 		return nil
@@ -548,6 +2738,7 @@ func Examples_ExampleGCSSource_FromProto(mapCtx *direct.MapContext, in *pb.Examp
 	out.GCSSource = GCSSource_FromProto(mapCtx, in.GetGcsSource())
 	return out
 }
+
 func Examples_ExampleGCSSource_ToProto(mapCtx *direct.MapContext, in *krm.Examples_ExampleGCSSource) *pb.Examples_ExampleGcsSource {
 	if in == nil {
 		return nil
@@ -557,6 +2748,7 @@ func Examples_ExampleGCSSource_ToProto(mapCtx *direct.MapContext, in *krm.Exampl
 	out.GcsSource = GCSSource_ToProto(mapCtx, in.GCSSource)
 	return out
 }
+
 func ExecutableCode_FromProto(mapCtx *direct.MapContext, in *pb.ExecutableCode) *krm.ExecutableCode {
 	if in == nil {
 		return nil
@@ -566,6 +2758,7 @@ func ExecutableCode_FromProto(mapCtx *direct.MapContext, in *pb.ExecutableCode) 
 	out.Code = direct.LazyPtr(in.GetCode())
 	return out
 }
+
 func ExecutableCode_ToProto(mapCtx *direct.MapContext, in *krm.ExecutableCode) *pb.ExecutableCode {
 	if in == nil {
 		return nil
@@ -597,28 +2790,87 @@ func ExecutionObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Executio
 }
 */
 
-/*
-found existing non-generated mapping function "ExecutionObservedState_ToProto", skipping
-
-	func ExecutionObservedState_ToProto(mapCtx *direct.MapContext, in *krm.ExecutionObservedState) *pb.Execution {
-		if in == nil {
-			return nil
-		}
-		out := &pb.Execution{}
-		out.Name = direct.ValueOf(in.Name)
-		out.DisplayName = direct.ValueOf(in.DisplayName)
-		out.State = direct.Enum_ToProto[pb.Execution_State](mapCtx, in.State)
-		out.Etag = direct.ValueOf(in.Etag)
-		out.Labels = in.Labels
-		out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
-		out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
-		out.SchemaTitle = direct.ValueOf(in.SchemaTitle)
-		out.SchemaVersion = direct.ValueOf(in.SchemaVersion)
-		out.Metadata = direct.Struct_ToProto(mapCtx, in.Metadata)
-		out.Description = direct.ValueOf(in.Description)
-		return out
+/* found existing non-generated mapping function "ExecutionObservedState_ToProto", skipping
+func ExecutionObservedState_ToProto(mapCtx *direct.MapContext, in *krm.ExecutionObservedState) *pb.Execution {
+	if in == nil {
+		return nil
 	}
+	out := &pb.Execution{}
+	out.Name = direct.ValueOf(in.Name)
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	out.State = direct.Enum_ToProto[pb.Execution_State](mapCtx, in.State)
+	out.Etag = direct.ValueOf(in.Etag)
+	out.Labels = in.Labels
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	out.SchemaTitle = direct.ValueOf(in.SchemaTitle)
+	out.SchemaVersion = direct.ValueOf(in.SchemaVersion)
+	out.Metadata = direct.Struct_ToProto(mapCtx, in.Metadata)
+	out.Description = direct.ValueOf(in.Description)
+	return out
+}
 */
+
+/* found existing non-generated mapping function "ExplanationMetadata_InputMetadata_FeatureValueDomain_FromProto", skipping
+func ExplanationMetadata_InputMetadata_FeatureValueDomain_FromProto(mapCtx *direct.MapContext, in *pb.ExplanationMetadata_InputMetadata_FeatureValueDomain) *krm.ExplanationMetadata_InputMetadata_FeatureValueDomain {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ExplanationMetadata_InputMetadata_FeatureValueDomain{}
+	out.MinValue = direct.LazyPtr(in.GetMinValue())
+	out.MaxValue = direct.LazyPtr(in.GetMaxValue())
+	out.OriginalMean = direct.LazyPtr(in.GetOriginalMean())
+	out.OriginalStddev = direct.LazyPtr(in.GetOriginalStddev())
+	return out
+}
+*/
+
+/* found existing non-generated mapping function "ExplanationMetadata_InputMetadata_FeatureValueDomain_ToProto", skipping
+func ExplanationMetadata_InputMetadata_FeatureValueDomain_ToProto(mapCtx *direct.MapContext, in *krm.ExplanationMetadata_InputMetadata_FeatureValueDomain) *pb.ExplanationMetadata_InputMetadata_FeatureValueDomain {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ExplanationMetadata_InputMetadata_FeatureValueDomain{}
+	out.MinValue = direct.ValueOf(in.MinValue)
+	out.MaxValue = direct.ValueOf(in.MaxValue)
+	out.OriginalMean = direct.ValueOf(in.OriginalMean)
+	out.OriginalStddev = direct.ValueOf(in.OriginalStddev)
+	return out
+}
+*/
+
+/* found existing non-generated mapping function "ExplanationMetadata_InputMetadata_Visualization_FromProto", skipping
+func ExplanationMetadata_InputMetadata_Visualization_FromProto(mapCtx *direct.MapContext, in *pb.ExplanationMetadata_InputMetadata_Visualization) *krm.ExplanationMetadata_InputMetadata_Visualization {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ExplanationMetadata_InputMetadata_Visualization{}
+	out.Type = direct.Enum_FromProto(mapCtx, in.GetType())
+	out.Polarity = direct.Enum_FromProto(mapCtx, in.GetPolarity())
+	out.ColorMap = direct.Enum_FromProto(mapCtx, in.GetColorMap())
+	out.ClipPercentUpperbound = direct.LazyPtr(in.GetClipPercentUpperbound())
+	out.ClipPercentLowerbound = direct.LazyPtr(in.GetClipPercentLowerbound())
+	out.OverlayType = direct.Enum_FromProto(mapCtx, in.GetOverlayType())
+	return out
+}
+*/
+
+/* found existing non-generated mapping function "ExplanationMetadata_InputMetadata_Visualization_ToProto", skipping
+func ExplanationMetadata_InputMetadata_Visualization_ToProto(mapCtx *direct.MapContext, in *krm.ExplanationMetadata_InputMetadata_Visualization) *pb.ExplanationMetadata_InputMetadata_Visualization {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ExplanationMetadata_InputMetadata_Visualization{}
+	out.Type = direct.Enum_ToProto[pb.ExplanationMetadata_InputMetadata_Visualization_Type](mapCtx, in.Type)
+	out.Polarity = direct.Enum_ToProto[pb.ExplanationMetadata_InputMetadata_Visualization_Polarity](mapCtx, in.Polarity)
+	out.ColorMap = direct.Enum_ToProto[pb.ExplanationMetadata_InputMetadata_Visualization_ColorMap](mapCtx, in.ColorMap)
+	out.ClipPercentUpperbound = direct.ValueOf(in.ClipPercentUpperbound)
+	out.ClipPercentLowerbound = direct.ValueOf(in.ClipPercentLowerbound)
+	out.OverlayType = direct.Enum_ToProto[pb.ExplanationMetadata_InputMetadata_Visualization_OverlayType](mapCtx, in.OverlayType)
+	return out
+}
+*/
+
 func ExplanationParameters_FromProto(mapCtx *direct.MapContext, in *pb.ExplanationParameters) *krm.ExplanationParameters {
 	if in == nil {
 		return nil
@@ -632,6 +2884,7 @@ func ExplanationParameters_FromProto(mapCtx *direct.MapContext, in *pb.Explanati
 	// MISSING: OutputIndices
 	return out
 }
+
 func ExplanationParameters_ToProto(mapCtx *direct.MapContext, in *krm.ExplanationParameters) *pb.ExplanationParameters {
 	if in == nil {
 		return nil
@@ -653,6 +2906,7 @@ func ExplanationParameters_ToProto(mapCtx *direct.MapContext, in *krm.Explanatio
 	// MISSING: OutputIndices
 	return out
 }
+
 func ExplanationSpec_FromProto(mapCtx *direct.MapContext, in *pb.ExplanationSpec) *krm.ExplanationSpec {
 	if in == nil {
 		return nil
@@ -662,6 +2916,7 @@ func ExplanationSpec_FromProto(mapCtx *direct.MapContext, in *pb.ExplanationSpec
 	out.Metadata = ExplanationMetadata_FromProto(mapCtx, in.GetMetadata())
 	return out
 }
+
 func ExplanationSpec_ToProto(mapCtx *direct.MapContext, in *krm.ExplanationSpec) *pb.ExplanationSpec {
 	if in == nil {
 		return nil
@@ -671,6 +2926,31 @@ func ExplanationSpec_ToProto(mapCtx *direct.MapContext, in *krm.ExplanationSpec)
 	out.Metadata = ExplanationMetadata_ToProto(mapCtx, in.Metadata)
 	return out
 }
+
+/* found existing non-generated mapping function "ExplanationSpecWithRequired_FromProto", skipping
+func ExplanationSpecWithRequired_FromProto(mapCtx *direct.MapContext, in *pb.ExplanationSpec) *krm.ExplanationSpecWithRequired {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ExplanationSpecWithRequired{}
+	out.Parameters = ExplanationParameters_FromProto(mapCtx, in.GetParameters())
+	out.Metadata = ExplanationMetadata_FromProto(mapCtx, in.GetMetadata())
+	return out
+}
+*/
+
+/* found existing non-generated mapping function "ExplanationSpecWithRequired_ToProto", skipping
+func ExplanationSpecWithRequired_ToProto(mapCtx *direct.MapContext, in *krm.ExplanationSpecWithRequired) *pb.ExplanationSpec {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ExplanationSpec{}
+	out.Parameters = ExplanationParameters_ToProto(mapCtx, in.Parameters)
+	out.Metadata = ExplanationMetadata_ToProto(mapCtx, in.Metadata)
+	return out
+}
+*/
+
 func FeatureNoiseSigma_FromProto(mapCtx *direct.MapContext, in *pb.FeatureNoiseSigma) *krm.FeatureNoiseSigma {
 	if in == nil {
 		return nil
@@ -679,6 +2959,7 @@ func FeatureNoiseSigma_FromProto(mapCtx *direct.MapContext, in *pb.FeatureNoiseS
 	out.NoiseSigma = direct.Slice_FromProto(mapCtx, in.NoiseSigma, FeatureNoiseSigma_NoiseSigmaForFeature_FromProto)
 	return out
 }
+
 func FeatureNoiseSigma_ToProto(mapCtx *direct.MapContext, in *krm.FeatureNoiseSigma) *pb.FeatureNoiseSigma {
 	if in == nil {
 		return nil
@@ -687,6 +2968,7 @@ func FeatureNoiseSigma_ToProto(mapCtx *direct.MapContext, in *krm.FeatureNoiseSi
 	out.NoiseSigma = direct.Slice_ToProto(mapCtx, in.NoiseSigma, FeatureNoiseSigma_NoiseSigmaForFeature_ToProto)
 	return out
 }
+
 func FeatureNoiseSigma_NoiseSigmaForFeature_FromProto(mapCtx *direct.MapContext, in *pb.FeatureNoiseSigma_NoiseSigmaForFeature) *krm.FeatureNoiseSigma_NoiseSigmaForFeature {
 	if in == nil {
 		return nil
@@ -696,6 +2978,7 @@ func FeatureNoiseSigma_NoiseSigmaForFeature_FromProto(mapCtx *direct.MapContext,
 	out.Sigma = direct.LazyPtr(in.GetSigma())
 	return out
 }
+
 func FeatureNoiseSigma_NoiseSigmaForFeature_ToProto(mapCtx *direct.MapContext, in *krm.FeatureNoiseSigma_NoiseSigmaForFeature) *pb.FeatureNoiseSigma_NoiseSigmaForFeature {
 	if in == nil {
 		return nil
@@ -705,6 +2988,7 @@ func FeatureNoiseSigma_NoiseSigmaForFeature_ToProto(mapCtx *direct.MapContext, i
 	out.Sigma = direct.ValueOf(in.Sigma)
 	return out
 }
+
 func FeatureOnlineStore_Bigtable_FromProto(mapCtx *direct.MapContext, in *pb.FeatureOnlineStore_Bigtable) *krm.FeatureOnlineStore_Bigtable {
 	if in == nil {
 		return nil
@@ -713,6 +2997,7 @@ func FeatureOnlineStore_Bigtable_FromProto(mapCtx *direct.MapContext, in *pb.Fea
 	out.AutoScaling = FeatureOnlineStore_Bigtable_AutoScaling_FromProto(mapCtx, in.GetAutoScaling())
 	return out
 }
+
 func FeatureOnlineStore_Bigtable_ToProto(mapCtx *direct.MapContext, in *krm.FeatureOnlineStore_Bigtable) *pb.FeatureOnlineStore_Bigtable {
 	if in == nil {
 		return nil
@@ -721,6 +3006,7 @@ func FeatureOnlineStore_Bigtable_ToProto(mapCtx *direct.MapContext, in *krm.Feat
 	out.AutoScaling = FeatureOnlineStore_Bigtable_AutoScaling_ToProto(mapCtx, in.AutoScaling)
 	return out
 }
+
 func FeatureOnlineStore_Bigtable_AutoScaling_FromProto(mapCtx *direct.MapContext, in *pb.FeatureOnlineStore_Bigtable_AutoScaling) *krm.FeatureOnlineStore_Bigtable_AutoScaling {
 	if in == nil {
 		return nil
@@ -731,6 +3017,7 @@ func FeatureOnlineStore_Bigtable_AutoScaling_FromProto(mapCtx *direct.MapContext
 	out.CPUUtilizationTarget = direct.LazyPtr(in.GetCpuUtilizationTarget())
 	return out
 }
+
 func FeatureOnlineStore_Bigtable_AutoScaling_ToProto(mapCtx *direct.MapContext, in *krm.FeatureOnlineStore_Bigtable_AutoScaling) *pb.FeatureOnlineStore_Bigtable_AutoScaling {
 	if in == nil {
 		return nil
@@ -741,6 +3028,7 @@ func FeatureOnlineStore_Bigtable_AutoScaling_ToProto(mapCtx *direct.MapContext, 
 	out.CpuUtilizationTarget = direct.ValueOf(in.CPUUtilizationTarget)
 	return out
 }
+
 func FeatureOnlineStore_DedicatedServingEndpoint_FromProto(mapCtx *direct.MapContext, in *pb.FeatureOnlineStore_DedicatedServingEndpoint) *krm.FeatureOnlineStore_DedicatedServingEndpoint {
 	if in == nil {
 		return nil
@@ -751,6 +3039,7 @@ func FeatureOnlineStore_DedicatedServingEndpoint_FromProto(mapCtx *direct.MapCon
 	// MISSING: ServiceAttachment
 	return out
 }
+
 func FeatureOnlineStore_DedicatedServingEndpoint_ToProto(mapCtx *direct.MapContext, in *krm.FeatureOnlineStore_DedicatedServingEndpoint) *pb.FeatureOnlineStore_DedicatedServingEndpoint {
 	if in == nil {
 		return nil
@@ -761,6 +3050,7 @@ func FeatureOnlineStore_DedicatedServingEndpoint_ToProto(mapCtx *direct.MapConte
 	// MISSING: ServiceAttachment
 	return out
 }
+
 func FeatureOnlineStore_Optimized_FromProto(mapCtx *direct.MapContext, in *pb.FeatureOnlineStore_Optimized) *krm.FeatureOnlineStore_Optimized {
 	if in == nil {
 		return nil
@@ -768,6 +3058,7 @@ func FeatureOnlineStore_Optimized_FromProto(mapCtx *direct.MapContext, in *pb.Fe
 	out := &krm.FeatureOnlineStore_Optimized{}
 	return out
 }
+
 func FeatureOnlineStore_Optimized_ToProto(mapCtx *direct.MapContext, in *krm.FeatureOnlineStore_Optimized) *pb.FeatureOnlineStore_Optimized {
 	if in == nil {
 		return nil
@@ -775,6 +3066,193 @@ func FeatureOnlineStore_Optimized_ToProto(mapCtx *direct.MapContext, in *krm.Fea
 	out := &pb.FeatureOnlineStore_Optimized{}
 	return out
 }
+
+func FeatureView_BigQuerySource_FromProto(mapCtx *direct.MapContext, in *pb.FeatureView_BigQuerySource) *krm.FeatureView_BigQuerySource {
+	if in == nil {
+		return nil
+	}
+	out := &krm.FeatureView_BigQuerySource{}
+	out.URI = direct.LazyPtr(in.GetUri())
+	out.EntityIDColumns = in.EntityIdColumns
+	return out
+}
+
+func FeatureView_BigQuerySource_ToProto(mapCtx *direct.MapContext, in *krm.FeatureView_BigQuerySource) *pb.FeatureView_BigQuerySource {
+	if in == nil {
+		return nil
+	}
+	out := &pb.FeatureView_BigQuerySource{}
+	out.Uri = direct.ValueOf(in.URI)
+	out.EntityIdColumns = in.EntityIDColumns
+	return out
+}
+
+func FeatureView_FeatureRegistrySource_FromProto(mapCtx *direct.MapContext, in *pb.FeatureView_FeatureRegistrySource) *krm.FeatureView_FeatureRegistrySource {
+	if in == nil {
+		return nil
+	}
+	out := &krm.FeatureView_FeatureRegistrySource{}
+	out.FeatureGroups = direct.Slice_FromProto(mapCtx, in.FeatureGroups, FeatureView_FeatureRegistrySource_FeatureGroup_FromProto)
+	out.ProjectNumber = in.ProjectNumber
+	return out
+}
+
+func FeatureView_FeatureRegistrySource_ToProto(mapCtx *direct.MapContext, in *krm.FeatureView_FeatureRegistrySource) *pb.FeatureView_FeatureRegistrySource {
+	if in == nil {
+		return nil
+	}
+	out := &pb.FeatureView_FeatureRegistrySource{}
+	out.FeatureGroups = direct.Slice_ToProto(mapCtx, in.FeatureGroups, FeatureView_FeatureRegistrySource_FeatureGroup_ToProto)
+	out.ProjectNumber = in.ProjectNumber
+	return out
+}
+
+func FeatureView_FeatureRegistrySource_FeatureGroup_FromProto(mapCtx *direct.MapContext, in *pb.FeatureView_FeatureRegistrySource_FeatureGroup) *krm.FeatureView_FeatureRegistrySource_FeatureGroup {
+	if in == nil {
+		return nil
+	}
+	out := &krm.FeatureView_FeatureRegistrySource_FeatureGroup{}
+	out.FeatureGroupID = direct.LazyPtr(in.GetFeatureGroupId())
+	out.FeatureIDs = in.FeatureIds
+	return out
+}
+
+func FeatureView_FeatureRegistrySource_FeatureGroup_ToProto(mapCtx *direct.MapContext, in *krm.FeatureView_FeatureRegistrySource_FeatureGroup) *pb.FeatureView_FeatureRegistrySource_FeatureGroup {
+	if in == nil {
+		return nil
+	}
+	out := &pb.FeatureView_FeatureRegistrySource_FeatureGroup{}
+	out.FeatureGroupId = direct.ValueOf(in.FeatureGroupID)
+	out.FeatureIds = in.FeatureIDs
+	return out
+}
+
+func FeatureView_IndexConfig_FromProto(mapCtx *direct.MapContext, in *pb.FeatureView_IndexConfig) *krm.FeatureView_IndexConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.FeatureView_IndexConfig{}
+	out.TreeAhConfig = FeatureView_IndexConfig_TreeAhConfig_FromProto(mapCtx, in.GetTreeAhConfig())
+	out.BruteForceConfig = FeatureView_IndexConfig_BruteForceConfig_FromProto(mapCtx, in.GetBruteForceConfig())
+	out.EmbeddingColumn = direct.LazyPtr(in.GetEmbeddingColumn())
+	out.FilterColumns = in.FilterColumns
+	out.CrowdingColumn = direct.LazyPtr(in.GetCrowdingColumn())
+	out.EmbeddingDimension = in.EmbeddingDimension
+	out.DistanceMeasureType = direct.Enum_FromProto(mapCtx, in.GetDistanceMeasureType())
+	return out
+}
+
+func FeatureView_IndexConfig_ToProto(mapCtx *direct.MapContext, in *krm.FeatureView_IndexConfig) *pb.FeatureView_IndexConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.FeatureView_IndexConfig{}
+	if oneof := FeatureView_IndexConfig_TreeAhConfig_ToProto(mapCtx, in.TreeAhConfig); oneof != nil {
+		out.AlgorithmConfig = &pb.FeatureView_IndexConfig_TreeAhConfig{TreeAhConfig: oneof}
+	}
+	if oneof := FeatureView_IndexConfig_BruteForceConfig_ToProto(mapCtx, in.BruteForceConfig); oneof != nil {
+		out.AlgorithmConfig = &pb.FeatureView_IndexConfig_BruteForceConfig_{BruteForceConfig: oneof}
+	}
+	out.EmbeddingColumn = direct.ValueOf(in.EmbeddingColumn)
+	out.FilterColumns = in.FilterColumns
+	out.CrowdingColumn = direct.ValueOf(in.CrowdingColumn)
+	out.EmbeddingDimension = in.EmbeddingDimension
+	out.DistanceMeasureType = direct.Enum_ToProto[pb.FeatureView_IndexConfig_DistanceMeasureType](mapCtx, in.DistanceMeasureType)
+	return out
+}
+
+func FeatureView_IndexConfig_BruteForceConfig_FromProto(mapCtx *direct.MapContext, in *pb.FeatureView_IndexConfig_BruteForceConfig) *krm.FeatureView_IndexConfig_BruteForceConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.FeatureView_IndexConfig_BruteForceConfig{}
+	return out
+}
+
+func FeatureView_IndexConfig_BruteForceConfig_ToProto(mapCtx *direct.MapContext, in *krm.FeatureView_IndexConfig_BruteForceConfig) *pb.FeatureView_IndexConfig_BruteForceConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.FeatureView_IndexConfig_BruteForceConfig{}
+	return out
+}
+
+func FeatureView_IndexConfig_TreeAhConfig_FromProto(mapCtx *direct.MapContext, in *pb.FeatureView_IndexConfig_TreeAHConfig) *krm.FeatureView_IndexConfig_TreeAhConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.FeatureView_IndexConfig_TreeAhConfig{}
+	out.LeafNodeEmbeddingCount = in.LeafNodeEmbeddingCount
+	return out
+}
+
+func FeatureView_IndexConfig_TreeAhConfig_ToProto(mapCtx *direct.MapContext, in *krm.FeatureView_IndexConfig_TreeAhConfig) *pb.FeatureView_IndexConfig_TreeAHConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.FeatureView_IndexConfig_TreeAHConfig{}
+	out.LeafNodeEmbeddingCount = in.LeafNodeEmbeddingCount
+	return out
+}
+
+func FeatureView_OptimizedConfig_FromProto(mapCtx *direct.MapContext, in *pb.FeatureView_OptimizedConfig) *krm.FeatureView_OptimizedConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.FeatureView_OptimizedConfig{}
+	out.AutomaticResources = AutomaticResources_FromProto(mapCtx, in.GetAutomaticResources())
+	return out
+}
+
+func FeatureView_OptimizedConfig_ToProto(mapCtx *direct.MapContext, in *krm.FeatureView_OptimizedConfig) *pb.FeatureView_OptimizedConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.FeatureView_OptimizedConfig{}
+	out.AutomaticResources = AutomaticResources_ToProto(mapCtx, in.AutomaticResources)
+	return out
+}
+
+func FeatureView_SyncConfig_FromProto(mapCtx *direct.MapContext, in *pb.FeatureView_SyncConfig) *krm.FeatureView_SyncConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.FeatureView_SyncConfig{}
+	out.Cron = direct.LazyPtr(in.GetCron())
+	out.Continuous = direct.LazyPtr(in.GetContinuous())
+	return out
+}
+
+func FeatureView_SyncConfig_ToProto(mapCtx *direct.MapContext, in *krm.FeatureView_SyncConfig) *pb.FeatureView_SyncConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.FeatureView_SyncConfig{}
+	out.Cron = direct.ValueOf(in.Cron)
+	out.Continuous = direct.ValueOf(in.Continuous)
+	return out
+}
+
+func FeatureView_VertexRagSource_FromProto(mapCtx *direct.MapContext, in *pb.FeatureView_VertexRagSource) *krm.FeatureView_VertexRagSource {
+	if in == nil {
+		return nil
+	}
+	out := &krm.FeatureView_VertexRagSource{}
+	out.URI = direct.LazyPtr(in.GetUri())
+	out.RagCorpusID = direct.LazyPtr(in.GetRagCorpusId())
+	return out
+}
+
+func FeatureView_VertexRagSource_ToProto(mapCtx *direct.MapContext, in *krm.FeatureView_VertexRagSource) *pb.FeatureView_VertexRagSource {
+	if in == nil {
+		return nil
+	}
+	out := &pb.FeatureView_VertexRagSource{}
+	out.Uri = direct.ValueOf(in.URI)
+	out.RagCorpusId = direct.ValueOf(in.RagCorpusID)
+	return out
+}
+
 func FileData_FromProto(mapCtx *direct.MapContext, in *pb.FileData) *krm.FileData {
 	if in == nil {
 		return nil
@@ -784,6 +3262,7 @@ func FileData_FromProto(mapCtx *direct.MapContext, in *pb.FileData) *krm.FileDat
 	out.FileURI = direct.LazyPtr(in.GetFileUri())
 	return out
 }
+
 func FileData_ToProto(mapCtx *direct.MapContext, in *krm.FileData) *pb.FileData {
 	if in == nil {
 		return nil
@@ -793,6 +3272,27 @@ func FileData_ToProto(mapCtx *direct.MapContext, in *krm.FileData) *pb.FileData 
 	out.FileUri = direct.ValueOf(in.FileURI)
 	return out
 }
+
+func FileStatusObservedState_FromProto(mapCtx *direct.MapContext, in *pb.FileStatus) *krm.FileStatusObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.FileStatusObservedState{}
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	out.ErrorStatus = direct.LazyPtr(in.GetErrorStatus())
+	return out
+}
+
+func FileStatusObservedState_ToProto(mapCtx *direct.MapContext, in *krm.FileStatusObservedState) *pb.FileStatus {
+	if in == nil {
+		return nil
+	}
+	out := &pb.FileStatus{}
+	out.State = direct.Enum_ToProto[pb.FileStatus_State](mapCtx, in.State)
+	out.ErrorStatus = direct.ValueOf(in.ErrorStatus)
+	return out
+}
+
 func FilterSplit_FromProto(mapCtx *direct.MapContext, in *pb.FilterSplit) *krm.FilterSplit {
 	if in == nil {
 		return nil
@@ -803,6 +3303,7 @@ func FilterSplit_FromProto(mapCtx *direct.MapContext, in *pb.FilterSplit) *krm.F
 	out.TestFilter = direct.LazyPtr(in.GetTestFilter())
 	return out
 }
+
 func FilterSplit_ToProto(mapCtx *direct.MapContext, in *krm.FilterSplit) *pb.FilterSplit {
 	if in == nil {
 		return nil
@@ -813,6 +3314,25 @@ func FilterSplit_ToProto(mapCtx *direct.MapContext, in *krm.FilterSplit) *pb.Fil
 	out.TestFilter = direct.ValueOf(in.TestFilter)
 	return out
 }
+
+func FlexStart_FromProto(mapCtx *direct.MapContext, in *aiplatformpb.FlexStart) *krm.FlexStart {
+	if in == nil {
+		return nil
+	}
+	out := &krm.FlexStart{}
+	out.MaxRuntimeDuration = direct.StringDuration_FromProto(mapCtx, in.GetMaxRuntimeDuration())
+	return out
+}
+
+func FlexStart_ToProto(mapCtx *direct.MapContext, in *krm.FlexStart) *aiplatformpb.FlexStart {
+	if in == nil {
+		return nil
+	}
+	out := &aiplatformpb.FlexStart{}
+	out.MaxRuntimeDuration = direct.StringDuration_ToProto(mapCtx, in.MaxRuntimeDuration)
+	return out
+}
+
 func FractionSplit_FromProto(mapCtx *direct.MapContext, in *pb.FractionSplit) *krm.FractionSplit {
 	if in == nil {
 		return nil
@@ -823,6 +3343,7 @@ func FractionSplit_FromProto(mapCtx *direct.MapContext, in *pb.FractionSplit) *k
 	out.TestFraction = direct.LazyPtr(in.GetTestFraction())
 	return out
 }
+
 func FractionSplit_ToProto(mapCtx *direct.MapContext, in *krm.FractionSplit) *pb.FractionSplit {
 	if in == nil {
 		return nil
@@ -860,6 +3381,54 @@ func FunctionCall_ToProto(mapCtx *direct.MapContext, in *krm.FunctionCall) *pb.F
 }
 */
 
+func FunctionCallingConfig_FromProto(mapCtx *direct.MapContext, in *pb.FunctionCallingConfig) *krm.FunctionCallingConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.FunctionCallingConfig{}
+	out.Mode = direct.Enum_FromProto(mapCtx, in.GetMode())
+	out.AllowedFunctionNames = in.AllowedFunctionNames
+	return out
+}
+
+func FunctionCallingConfig_ToProto(mapCtx *direct.MapContext, in *krm.FunctionCallingConfig) *pb.FunctionCallingConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.FunctionCallingConfig{}
+	out.Mode = direct.Enum_ToProto[pb.FunctionCallingConfig_Mode](mapCtx, in.Mode)
+	out.AllowedFunctionNames = in.AllowedFunctionNames
+	return out
+}
+
+func FunctionDeclaration_FromProto(mapCtx *direct.MapContext, in *pb.FunctionDeclaration) *krm.FunctionDeclaration {
+	if in == nil {
+		return nil
+	}
+	out := &krm.FunctionDeclaration{}
+	out.Name = direct.LazyPtr(in.GetName())
+	out.Description = direct.LazyPtr(in.GetDescription())
+	out.Parameters = Schema_FromProto(mapCtx, in.GetParameters())
+	out.ParametersJsonSchema = Value_FromProto(mapCtx, in.GetParametersJsonSchema())
+	out.Response = Schema_FromProto(mapCtx, in.GetResponse())
+	out.ResponseJsonSchema = Value_FromProto(mapCtx, in.GetResponseJsonSchema())
+	return out
+}
+
+func FunctionDeclaration_ToProto(mapCtx *direct.MapContext, in *krm.FunctionDeclaration) *pb.FunctionDeclaration {
+	if in == nil {
+		return nil
+	}
+	out := &pb.FunctionDeclaration{}
+	out.Name = direct.ValueOf(in.Name)
+	out.Description = direct.ValueOf(in.Description)
+	out.Parameters = Schema_ToProto(mapCtx, in.Parameters)
+	out.ParametersJsonSchema = Value_ToProto(mapCtx, in.ParametersJsonSchema)
+	out.Response = Schema_ToProto(mapCtx, in.Response)
+	out.ResponseJsonSchema = Value_ToProto(mapCtx, in.ResponseJsonSchema)
+	return out
+}
+
 /* found existing non-generated mapping function "FunctionResponse_FromProto", skipping
 func FunctionResponse_FromProto(mapCtx *direct.MapContext, in *pb.FunctionResponse) *krm.FunctionResponse {
 	if in == nil {
@@ -874,19 +3443,18 @@ func FunctionResponse_FromProto(mapCtx *direct.MapContext, in *pb.FunctionRespon
 }
 */
 
-/*
-found existing non-generated mapping function "FunctionResponse_ToProto", skipping
-
-	func FunctionResponse_ToProto(mapCtx *direct.MapContext, in *krm.FunctionResponse) *pb.FunctionResponse {
-		if in == nil {
-			return nil
-		}
-		out := &pb.FunctionResponse{}
-		out.Name = direct.ValueOf(in.Name)
-		out.Response = direct.Struct_ToProto(mapCtx, &in.Response)
-		return out
+/* found existing non-generated mapping function "FunctionResponse_ToProto", skipping
+func FunctionResponse_ToProto(mapCtx *direct.MapContext, in *krm.FunctionResponse) *pb.FunctionResponse {
+	if in == nil {
+		return nil
 	}
+	out := &pb.FunctionResponse{}
+	out.Name = direct.ValueOf(in.Name)
+	out.Response = direct.Struct_ToProto(mapCtx, &in.Response)
+	return out
+}
 */
+
 func GCSDestination_FromProto(mapCtx *direct.MapContext, in *pb.GcsDestination) *krm.GCSDestination {
 	if in == nil {
 		return nil
@@ -895,6 +3463,7 @@ func GCSDestination_FromProto(mapCtx *direct.MapContext, in *pb.GcsDestination) 
 	out.OutputURIPrefix = direct.LazyPtr(in.GetOutputUriPrefix())
 	return out
 }
+
 func GCSDestination_ToProto(mapCtx *direct.MapContext, in *krm.GCSDestination) *pb.GcsDestination {
 	if in == nil {
 		return nil
@@ -903,22 +3472,207 @@ func GCSDestination_ToProto(mapCtx *direct.MapContext, in *krm.GCSDestination) *
 	out.OutputUriPrefix = direct.ValueOf(in.OutputURIPrefix)
 	return out
 }
+
+func GCSDestinationWithRequired_FromProto(mapCtx *direct.MapContext, in *pb.GcsDestination) *krm.GCSDestinationWithRequired {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GCSDestinationWithRequired{}
+	out.OutputURIPrefix = direct.LazyPtr(in.GetOutputUriPrefix())
+	return out
+}
+
+func GCSDestinationWithRequired_ToProto(mapCtx *direct.MapContext, in *krm.GCSDestinationWithRequired) *pb.GcsDestination {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GcsDestination{}
+	out.OutputUriPrefix = direct.ValueOf(in.OutputURIPrefix)
+	return out
+}
+
 func GCSSource_FromProto(mapCtx *direct.MapContext, in *pb.GcsSource) *krm.GCSSource {
 	if in == nil {
 		return nil
 	}
 	out := &krm.GCSSource{}
-	out.Uris = in.Uris
+	out.URIs = in.Uris
 	return out
 }
+
 func GCSSource_ToProto(mapCtx *direct.MapContext, in *krm.GCSSource) *pb.GcsSource {
 	if in == nil {
 		return nil
 	}
 	out := &pb.GcsSource{}
-	out.Uris = in.Uris
+	out.Uris = in.URIs
 	return out
 }
+
+func GCSSourceObservedState_FromProto(mapCtx *direct.MapContext, in *pb.GcsSource) *krm.GCSSourceObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GCSSourceObservedState{}
+	out.URIs = in.Uris
+	return out
+}
+
+func GCSSourceObservedState_ToProto(mapCtx *direct.MapContext, in *krm.GCSSourceObservedState) *pb.GcsSource {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GcsSource{}
+	out.Uris = in.URIs
+	return out
+}
+
+func GCSSourceWithRequired_FromProto(mapCtx *direct.MapContext, in *pb.GcsSource) *krm.GCSSourceWithRequired {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GCSSourceWithRequired{}
+	out.URIs = in.Uris
+	return out
+}
+
+func GCSSourceWithRequired_ToProto(mapCtx *direct.MapContext, in *krm.GCSSourceWithRequired) *pb.GcsSource {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GcsSource{}
+	out.Uris = in.URIs
+	return out
+}
+
+func GenerationConfig_FromProto(mapCtx *direct.MapContext, in *pb.GenerationConfig) *krm.GenerationConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GenerationConfig{}
+	out.Temperature = in.Temperature
+	out.TopP = in.TopP
+	out.TopK = in.TopK
+	out.CandidateCount = in.CandidateCount
+	out.MaxOutputTokens = in.MaxOutputTokens
+	out.StopSequences = in.StopSequences
+	out.ResponseLogprobs = in.ResponseLogprobs
+	out.Logprobs = in.Logprobs
+	out.PresencePenalty = in.PresencePenalty
+	out.FrequencyPenalty = in.FrequencyPenalty
+	out.Seed = in.Seed
+	out.ResponseMimeType = direct.LazyPtr(in.GetResponseMimeType())
+	out.ResponseSchema = Schema_FromProto(mapCtx, in.GetResponseSchema())
+	out.ResponseJsonSchema = Value_FromProto(mapCtx, in.GetResponseJsonSchema())
+	out.RoutingConfig = GenerationConfig_RoutingConfig_FromProto(mapCtx, in.GetRoutingConfig())
+	out.ThinkingConfig = GenerationConfig_ThinkingConfig_FromProto(mapCtx, in.GetThinkingConfig())
+	return out
+}
+
+func GenerationConfig_ToProto(mapCtx *direct.MapContext, in *krm.GenerationConfig) *pb.GenerationConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GenerationConfig{}
+	out.Temperature = in.Temperature
+	out.TopP = in.TopP
+	out.TopK = in.TopK
+	out.CandidateCount = in.CandidateCount
+	out.MaxOutputTokens = in.MaxOutputTokens
+	out.StopSequences = in.StopSequences
+	out.ResponseLogprobs = in.ResponseLogprobs
+	out.Logprobs = in.Logprobs
+	out.PresencePenalty = in.PresencePenalty
+	out.FrequencyPenalty = in.FrequencyPenalty
+	out.Seed = in.Seed
+	out.ResponseMimeType = direct.ValueOf(in.ResponseMimeType)
+	out.ResponseSchema = Schema_ToProto(mapCtx, in.ResponseSchema)
+	out.ResponseJsonSchema = Value_ToProto(mapCtx, in.ResponseJsonSchema)
+	out.RoutingConfig = GenerationConfig_RoutingConfig_ToProto(mapCtx, in.RoutingConfig)
+	out.ThinkingConfig = GenerationConfig_ThinkingConfig_ToProto(mapCtx, in.ThinkingConfig)
+	return out
+}
+
+func GenerationConfig_RoutingConfig_FromProto(mapCtx *direct.MapContext, in *pb.GenerationConfig_RoutingConfig) *krm.GenerationConfig_RoutingConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GenerationConfig_RoutingConfig{}
+	out.AutoMode = GenerationConfig_RoutingConfig_AutoRoutingMode_FromProto(mapCtx, in.GetAutoMode())
+	out.ManualMode = GenerationConfig_RoutingConfig_ManualRoutingMode_FromProto(mapCtx, in.GetManualMode())
+	return out
+}
+
+func GenerationConfig_RoutingConfig_ToProto(mapCtx *direct.MapContext, in *krm.GenerationConfig_RoutingConfig) *pb.GenerationConfig_RoutingConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GenerationConfig_RoutingConfig{}
+	if oneof := GenerationConfig_RoutingConfig_AutoRoutingMode_ToProto(mapCtx, in.AutoMode); oneof != nil {
+		out.RoutingConfig = &pb.GenerationConfig_RoutingConfig_AutoMode{AutoMode: oneof}
+	}
+	if oneof := GenerationConfig_RoutingConfig_ManualRoutingMode_ToProto(mapCtx, in.ManualMode); oneof != nil {
+		out.RoutingConfig = &pb.GenerationConfig_RoutingConfig_ManualMode{ManualMode: oneof}
+	}
+	return out
+}
+
+func GenerationConfig_RoutingConfig_AutoRoutingMode_FromProto(mapCtx *direct.MapContext, in *pb.GenerationConfig_RoutingConfig_AutoRoutingMode) *krm.GenerationConfig_RoutingConfig_AutoRoutingMode {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GenerationConfig_RoutingConfig_AutoRoutingMode{}
+	out.ModelRoutingPreference = direct.Enum_FromProto(mapCtx, in.GetModelRoutingPreference())
+	return out
+}
+
+func GenerationConfig_RoutingConfig_AutoRoutingMode_ToProto(mapCtx *direct.MapContext, in *krm.GenerationConfig_RoutingConfig_AutoRoutingMode) *pb.GenerationConfig_RoutingConfig_AutoRoutingMode {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GenerationConfig_RoutingConfig_AutoRoutingMode{}
+	out.ModelRoutingPreference = direct.EnumPtr_ToProto[pb.GenerationConfig_RoutingConfig_AutoRoutingMode_ModelRoutingPreference](mapCtx, in.ModelRoutingPreference)
+	return out
+}
+
+func GenerationConfig_RoutingConfig_ManualRoutingMode_FromProto(mapCtx *direct.MapContext, in *pb.GenerationConfig_RoutingConfig_ManualRoutingMode) *krm.GenerationConfig_RoutingConfig_ManualRoutingMode {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GenerationConfig_RoutingConfig_ManualRoutingMode{}
+	out.ModelName = in.ModelName
+	return out
+}
+
+func GenerationConfig_RoutingConfig_ManualRoutingMode_ToProto(mapCtx *direct.MapContext, in *krm.GenerationConfig_RoutingConfig_ManualRoutingMode) *pb.GenerationConfig_RoutingConfig_ManualRoutingMode {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GenerationConfig_RoutingConfig_ManualRoutingMode{}
+	out.ModelName = in.ModelName
+	return out
+}
+
+func GenerationConfig_ThinkingConfig_FromProto(mapCtx *direct.MapContext, in *pb.GenerationConfig_ThinkingConfig) *krm.GenerationConfig_ThinkingConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GenerationConfig_ThinkingConfig{}
+	out.IncludeThoughts = in.IncludeThoughts
+	out.ThinkingBudget = in.ThinkingBudget
+	return out
+}
+
+func GenerationConfig_ThinkingConfig_ToProto(mapCtx *direct.MapContext, in *krm.GenerationConfig_ThinkingConfig) *pb.GenerationConfig_ThinkingConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GenerationConfig_ThinkingConfig{}
+	out.IncludeThoughts = in.IncludeThoughts
+	out.ThinkingBudget = in.ThinkingBudget
+	return out
+}
+
 func GenieSource_FromProto(mapCtx *direct.MapContext, in *pb.GenieSource) *krm.GenieSource {
 	if in == nil {
 		return nil
@@ -927,6 +3681,7 @@ func GenieSource_FromProto(mapCtx *direct.MapContext, in *pb.GenieSource) *krm.G
 	out.BaseModelURI = direct.LazyPtr(in.GetBaseModelUri())
 	return out
 }
+
 func GenieSource_ToProto(mapCtx *direct.MapContext, in *krm.GenieSource) *pb.GenieSource {
 	if in == nil {
 		return nil
@@ -935,6 +3690,123 @@ func GenieSource_ToProto(mapCtx *direct.MapContext, in *krm.GenieSource) *pb.Gen
 	out.BaseModelUri = direct.ValueOf(in.BaseModelURI)
 	return out
 }
+
+func GoogleDriveSourceObservedState_FromProto(mapCtx *direct.MapContext, in *pb.GoogleDriveSource) *krm.GoogleDriveSourceObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoogleDriveSourceObservedState{}
+	out.ResourceIDs = direct.Slice_FromProto(mapCtx, in.ResourceIds, GoogleDriveSource_ResourceIDObservedState_FromProto)
+	return out
+}
+
+func GoogleDriveSourceObservedState_ToProto(mapCtx *direct.MapContext, in *krm.GoogleDriveSourceObservedState) *pb.GoogleDriveSource {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoogleDriveSource{}
+	out.ResourceIds = direct.Slice_ToProto(mapCtx, in.ResourceIDs, GoogleDriveSource_ResourceIDObservedState_ToProto)
+	return out
+}
+
+func GoogleDriveSource_ResourceIDObservedState_FromProto(mapCtx *direct.MapContext, in *pb.GoogleDriveSource_ResourceId) *krm.GoogleDriveSource_ResourceIDObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoogleDriveSource_ResourceIDObservedState{}
+	out.ResourceType = direct.Enum_FromProto(mapCtx, in.GetResourceType())
+	out.ResourceID = direct.LazyPtr(in.GetResourceId())
+	return out
+}
+
+func GoogleDriveSource_ResourceIDObservedState_ToProto(mapCtx *direct.MapContext, in *krm.GoogleDriveSource_ResourceIDObservedState) *pb.GoogleDriveSource_ResourceId {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoogleDriveSource_ResourceId{}
+	out.ResourceType = direct.Enum_ToProto[pb.GoogleDriveSource_ResourceId_ResourceType](mapCtx, in.ResourceType)
+	out.ResourceId = direct.ValueOf(in.ResourceID)
+	return out
+}
+
+func GoogleMaps_FromProto(mapCtx *direct.MapContext, in *pb.GoogleMaps) *krm.GoogleMaps {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoogleMaps{}
+	return out
+}
+
+func GoogleMaps_ToProto(mapCtx *direct.MapContext, in *krm.GoogleMaps) *pb.GoogleMaps {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoogleMaps{}
+	return out
+}
+
+func GoogleSearchRetrieval_FromProto(mapCtx *direct.MapContext, in *pb.GoogleSearchRetrieval) *krm.GoogleSearchRetrieval {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoogleSearchRetrieval{}
+	out.DynamicRetrievalConfig = DynamicRetrievalConfig_FromProto(mapCtx, in.GetDynamicRetrievalConfig())
+	return out
+}
+
+func GoogleSearchRetrieval_ToProto(mapCtx *direct.MapContext, in *krm.GoogleSearchRetrieval) *pb.GoogleSearchRetrieval {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoogleSearchRetrieval{}
+	out.DynamicRetrievalConfig = DynamicRetrievalConfig_ToProto(mapCtx, in.DynamicRetrievalConfig)
+	return out
+}
+
+func ImageConfig_FromProto(mapCtx *direct.MapContext, in *pb.ImageConfig) *krm.ImageConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ImageConfig{}
+	out.ImageOutputOptions = ImageConfig_ImageOutputOptions_FromProto(mapCtx, in.GetImageOutputOptions())
+	out.AspectRatio = in.AspectRatio
+	out.PersonGeneration = direct.Enum_FromProto(mapCtx, in.GetPersonGeneration())
+	out.ImageSize = in.ImageSize
+	return out
+}
+
+func ImageConfig_ToProto(mapCtx *direct.MapContext, in *krm.ImageConfig) *pb.ImageConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ImageConfig{}
+	out.ImageOutputOptions = ImageConfig_ImageOutputOptions_ToProto(mapCtx, in.ImageOutputOptions)
+	out.AspectRatio = in.AspectRatio
+	out.PersonGeneration = direct.EnumPtr_ToProto[pb.ImageConfig_PersonGeneration](mapCtx, in.PersonGeneration)
+	out.ImageSize = in.ImageSize
+	return out
+}
+
+func ImageConfig_ImageOutputOptions_FromProto(mapCtx *direct.MapContext, in *pb.ImageConfig_ImageOutputOptions) *krm.ImageConfig_ImageOutputOptions {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ImageConfig_ImageOutputOptions{}
+	out.MimeType = in.MimeType
+	out.CompressionQuality = in.CompressionQuality
+	return out
+}
+
+func ImageConfig_ImageOutputOptions_ToProto(mapCtx *direct.MapContext, in *krm.ImageConfig_ImageOutputOptions) *pb.ImageConfig_ImageOutputOptions {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ImageConfig_ImageOutputOptions{}
+	out.MimeType = in.MimeType
+	out.CompressionQuality = in.CompressionQuality
+	return out
+}
+
 func InputDataConfig_FromProto(mapCtx *direct.MapContext, in *pb.InputDataConfig) *krm.InputDataConfig {
 	if in == nil {
 		return nil
@@ -954,6 +3826,7 @@ func InputDataConfig_FromProto(mapCtx *direct.MapContext, in *pb.InputDataConfig
 	out.PersistMlUseAssignment = direct.LazyPtr(in.GetPersistMlUseAssignment())
 	return out
 }
+
 func InputDataConfig_ToProto(mapCtx *direct.MapContext, in *krm.InputDataConfig) *pb.InputDataConfig {
 	if in == nil {
 		return nil
@@ -987,6 +3860,7 @@ func InputDataConfig_ToProto(mapCtx *direct.MapContext, in *krm.InputDataConfig)
 	out.PersistMlUseAssignment = direct.ValueOf(in.PersistMlUseAssignment)
 	return out
 }
+
 func IntegratedGradientsAttribution_FromProto(mapCtx *direct.MapContext, in *pb.IntegratedGradientsAttribution) *krm.IntegratedGradientsAttribution {
 	if in == nil {
 		return nil
@@ -997,6 +3871,7 @@ func IntegratedGradientsAttribution_FromProto(mapCtx *direct.MapContext, in *pb.
 	out.BlurBaselineConfig = BlurBaselineConfig_FromProto(mapCtx, in.GetBlurBaselineConfig())
 	return out
 }
+
 func IntegratedGradientsAttribution_ToProto(mapCtx *direct.MapContext, in *krm.IntegratedGradientsAttribution) *pb.IntegratedGradientsAttribution {
 	if in == nil {
 		return nil
@@ -1007,6 +3882,164 @@ func IntegratedGradientsAttribution_ToProto(mapCtx *direct.MapContext, in *krm.I
 	out.BlurBaselineConfig = BlurBaselineConfig_ToProto(mapCtx, in.BlurBaselineConfig)
 	return out
 }
+
+/* found existing non-generated mapping function "Interval_FromProto", skipping
+func Interval_FromProto(mapCtx *direct.MapContext, in *intervalpb.Interval) *krm.Interval {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Interval{}
+	out.StartTime = direct.StringTimestamp_FromProto(mapCtx, in.GetStartTime())
+	out.EndTime = direct.StringTimestamp_FromProto(mapCtx, in.GetEndTime())
+	return out
+}
+*/
+
+/* found existing non-generated mapping function "Interval_ToProto", skipping
+func Interval_ToProto(mapCtx *direct.MapContext, in *krm.Interval) *intervalpb.Interval {
+	if in == nil {
+		return nil
+	}
+	out := &intervalpb.Interval{}
+	out.StartTime = direct.StringTimestamp_ToProto(mapCtx, in.StartTime)
+	out.EndTime = direct.StringTimestamp_ToProto(mapCtx, in.EndTime)
+	return out
+}
+*/
+
+func JiraSource_FromProto(mapCtx *direct.MapContext, in *pb.JiraSource) *krm.JiraSource {
+	if in == nil {
+		return nil
+	}
+	out := &krm.JiraSource{}
+	out.JiraQueries = direct.Slice_FromProto(mapCtx, in.JiraQueries, JiraSource_JiraQueries_FromProto)
+	return out
+}
+
+func JiraSource_ToProto(mapCtx *direct.MapContext, in *krm.JiraSource) *pb.JiraSource {
+	if in == nil {
+		return nil
+	}
+	out := &pb.JiraSource{}
+	out.JiraQueries = direct.Slice_ToProto(mapCtx, in.JiraQueries, JiraSource_JiraQueries_ToProto)
+	return out
+}
+
+func JiraSource_JiraQueries_FromProto(mapCtx *direct.MapContext, in *pb.JiraSource_JiraQueries) *krm.JiraSource_JiraQueries {
+	if in == nil {
+		return nil
+	}
+	out := &krm.JiraSource_JiraQueries{}
+	out.Projects = in.Projects
+	out.CustomQueries = in.CustomQueries
+	out.Email = direct.LazyPtr(in.GetEmail())
+	out.ServerURI = direct.LazyPtr(in.GetServerUri())
+	out.APIKeyConfig = APIAuth_APIKeyConfig_FromProto(mapCtx, in.GetApiKeyConfig())
+	return out
+}
+
+func JiraSource_JiraQueries_ToProto(mapCtx *direct.MapContext, in *krm.JiraSource_JiraQueries) *pb.JiraSource_JiraQueries {
+	if in == nil {
+		return nil
+	}
+	out := &pb.JiraSource_JiraQueries{}
+	out.Projects = in.Projects
+	out.CustomQueries = in.CustomQueries
+	out.Email = direct.ValueOf(in.Email)
+	out.ServerUri = direct.ValueOf(in.ServerURI)
+	out.ApiKeyConfig = APIAuth_APIKeyConfig_ToProto(mapCtx, in.APIKeyConfig)
+	return out
+}
+
+/* found existing non-generated mapping function "LatLng_FromProto", skipping
+func LatLng_FromProto(mapCtx *direct.MapContext, in *latlngpb.LatLng) *krm.LatLng {
+	if in == nil {
+		return nil
+	}
+	out := &krm.LatLng{}
+	out.Latitude = direct.LazyPtr(in.GetLatitude())
+	out.Longitude = direct.LazyPtr(in.GetLongitude())
+	return out
+}
+*/
+
+/* found existing non-generated mapping function "LatLng_ToProto", skipping
+func LatLng_ToProto(mapCtx *direct.MapContext, in *krm.LatLng) *latlngpb.LatLng {
+	if in == nil {
+		return nil
+	}
+	out := &latlngpb.LatLng{}
+	out.Latitude = direct.ValueOf(in.Latitude)
+	out.Longitude = direct.ValueOf(in.Longitude)
+	return out
+}
+*/
+
+func LlmBasedMetricSpec_FromProto(mapCtx *direct.MapContext, in *pb.LLMBasedMetricSpec) *krm.LlmBasedMetricSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.LlmBasedMetricSpec{}
+	out.RubricGroupKey = direct.LazyPtr(in.GetRubricGroupKey())
+	out.PredefinedRubricGenerationSpec = PredefinedMetricSpec_FromProto(mapCtx, in.GetPredefinedRubricGenerationSpec())
+	out.MetricPromptTemplate = in.MetricPromptTemplate
+	out.SystemInstruction = in.SystemInstruction
+	out.JudgeAutoraterConfig = AutoraterConfig_FromProto(mapCtx, in.GetJudgeAutoraterConfig())
+	if v := direct.Struct_FromProto(mapCtx, in.GetAdditionalConfig()); v != nil {
+		out.AdditionalConfig = *v
+	}
+	return out
+}
+
+func LlmBasedMetricSpec_ToProto(mapCtx *direct.MapContext, in *krm.LlmBasedMetricSpec) *pb.LLMBasedMetricSpec {
+	if in == nil {
+		return nil
+	}
+	out := &pb.LLMBasedMetricSpec{}
+	if oneof := LlmBasedMetricSpec_RubricGroupKey_ToProto(mapCtx, in.RubricGroupKey); oneof != nil {
+		out.RubricsSource = oneof
+	}
+	if oneof := PredefinedMetricSpec_ToProto(mapCtx, in.PredefinedRubricGenerationSpec); oneof != nil {
+		out.RubricsSource = &pb.LLMBasedMetricSpec_PredefinedRubricGenerationSpec{PredefinedRubricGenerationSpec: oneof}
+	}
+	out.MetricPromptTemplate = in.MetricPromptTemplate
+	out.SystemInstruction = in.SystemInstruction
+	out.JudgeAutoraterConfig = AutoraterConfig_ToProto(mapCtx, in.JudgeAutoraterConfig)
+	out.AdditionalConfig = direct.Struct_ToProto(mapCtx, &in.AdditionalConfig)
+	return out
+}
+
+func LlmBasedMetricSpec_RubricGroupKey_ToProto(mapCtx *direct.MapContext, in *string) *pb.LLMBasedMetricSpec_RubricGroupKey {
+	if in == nil {
+		return nil
+	}
+	return &pb.LLMBasedMetricSpec_RubricGroupKey{RubricGroupKey: *in}
+}
+
+func LustreMount_FromProto(mapCtx *direct.MapContext, in *pb.LustreMount) *krm.LustreMount {
+	if in == nil {
+		return nil
+	}
+	out := &krm.LustreMount{}
+	out.InstanceIP = direct.LazyPtr(in.GetInstanceIp())
+	out.VolumeHandle = direct.LazyPtr(in.GetVolumeHandle())
+	out.Filesystem = direct.LazyPtr(in.GetFilesystem())
+	out.MountPoint = direct.LazyPtr(in.GetMountPoint())
+	return out
+}
+
+func LustreMount_ToProto(mapCtx *direct.MapContext, in *krm.LustreMount) *pb.LustreMount {
+	if in == nil {
+		return nil
+	}
+	out := &pb.LustreMount{}
+	out.InstanceIp = direct.ValueOf(in.InstanceIP)
+	out.VolumeHandle = direct.ValueOf(in.VolumeHandle)
+	out.Filesystem = direct.ValueOf(in.Filesystem)
+	out.MountPoint = direct.ValueOf(in.MountPoint)
+	return out
+}
+
 func MachineSpec_FromProto(mapCtx *direct.MapContext, in *pb.MachineSpec) *krm.MachineSpec {
 	if in == nil {
 		return nil
@@ -1019,6 +4052,7 @@ func MachineSpec_FromProto(mapCtx *direct.MapContext, in *pb.MachineSpec) *krm.M
 	out.ReservationAffinity = ReservationAffinity_FromProto(mapCtx, in.GetReservationAffinity())
 	return out
 }
+
 func MachineSpec_ToProto(mapCtx *direct.MapContext, in *krm.MachineSpec) *pb.MachineSpec {
 	if in == nil {
 		return nil
@@ -1031,6 +4065,184 @@ func MachineSpec_ToProto(mapCtx *direct.MapContext, in *krm.MachineSpec) *pb.Mac
 	out.ReservationAffinity = ReservationAffinity_ToProto(mapCtx, in.ReservationAffinity)
 	return out
 }
+
+func MachineSpecWithRequired_FromProto(mapCtx *direct.MapContext, in *pb.MachineSpec) *krm.MachineSpecWithRequired {
+	if in == nil {
+		return nil
+	}
+	out := &krm.MachineSpecWithRequired{}
+	out.MachineType = direct.LazyPtr(in.GetMachineType())
+	out.AcceleratorType = direct.Enum_FromProto(mapCtx, in.GetAcceleratorType())
+	out.AcceleratorCount = direct.LazyPtr(in.GetAcceleratorCount())
+	out.TpuTopology = direct.LazyPtr(in.GetTpuTopology())
+	out.ReservationAffinity = ReservationAffinityWithRequired_FromProto(mapCtx, in.GetReservationAffinity())
+	return out
+}
+
+func MachineSpecWithRequired_ToProto(mapCtx *direct.MapContext, in *krm.MachineSpecWithRequired) *pb.MachineSpec {
+	if in == nil {
+		return nil
+	}
+	out := &pb.MachineSpec{}
+	out.MachineType = direct.ValueOf(in.MachineType)
+	out.AcceleratorType = direct.Enum_ToProto[pb.AcceleratorType](mapCtx, in.AcceleratorType)
+	out.AcceleratorCount = direct.ValueOf(in.AcceleratorCount)
+	out.TpuTopology = direct.ValueOf(in.TpuTopology)
+	out.ReservationAffinity = ReservationAffinityWithRequired_ToProto(mapCtx, in.ReservationAffinity)
+	return out
+}
+
+func ManualBatchTuningParameters_FromProto(mapCtx *direct.MapContext, in *pb.ManualBatchTuningParameters) *krm.ManualBatchTuningParameters {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ManualBatchTuningParameters{}
+	out.BatchSize = direct.LazyPtr(in.GetBatchSize())
+	return out
+}
+
+func ManualBatchTuningParameters_ToProto(mapCtx *direct.MapContext, in *krm.ManualBatchTuningParameters) *pb.ManualBatchTuningParameters {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ManualBatchTuningParameters{}
+	out.BatchSize = direct.ValueOf(in.BatchSize)
+	return out
+}
+
+func MeasurementObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Measurement) *krm.MeasurementObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.MeasurementObservedState{}
+	out.ElapsedDuration = direct.StringDuration_FromProto(mapCtx, in.GetElapsedDuration())
+	out.StepCount = direct.LazyPtr(in.GetStepCount())
+	out.Metrics = direct.Slice_FromProto(mapCtx, in.Metrics, Measurement_MetricObservedState_FromProto)
+	return out
+}
+
+func MeasurementObservedState_ToProto(mapCtx *direct.MapContext, in *krm.MeasurementObservedState) *pb.Measurement {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Measurement{}
+	out.ElapsedDuration = direct.StringDuration_ToProto(mapCtx, in.ElapsedDuration)
+	out.StepCount = direct.ValueOf(in.StepCount)
+	out.Metrics = direct.Slice_ToProto(mapCtx, in.Metrics, Measurement_MetricObservedState_ToProto)
+	return out
+}
+
+func Measurement_MetricObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Measurement_Metric) *krm.Measurement_MetricObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Measurement_MetricObservedState{}
+	out.MetricID = direct.LazyPtr(in.GetMetricId())
+	out.Value = direct.LazyPtr(in.GetValue())
+	return out
+}
+
+func Measurement_MetricObservedState_ToProto(mapCtx *direct.MapContext, in *krm.Measurement_MetricObservedState) *pb.Measurement_Metric {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Measurement_Metric{}
+	out.MetricId = direct.ValueOf(in.MetricID)
+	out.Value = direct.ValueOf(in.Value)
+	return out
+}
+
+/* found existing non-generated mapping function "Metric_FromProto", skipping
+func Metric_FromProto(mapCtx *direct.MapContext, in *pb.Metric) *krm.Metric {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Metric{}
+	out.PredefinedMetricSpec = PredefinedMetricSpec_FromProto(mapCtx, in.GetPredefinedMetricSpec())
+	out.ComputationBasedMetricSpec = ComputationBasedMetricSpec_FromProto(mapCtx, in.GetComputationBasedMetricSpec())
+	out.LlmBasedMetricSpec = LlmBasedMetricSpec_FromProto(mapCtx, in.GetLlmBasedMetricSpec())
+	out.PointwiseMetricSpec = PointwiseMetricSpec_FromProto(mapCtx, in.GetPointwiseMetricSpec())
+	out.PairwiseMetricSpec = PairwiseMetricSpec_FromProto(mapCtx, in.GetPairwiseMetricSpec())
+	out.ExactMatchSpec = ExactMatchSpec_FromProto(mapCtx, in.GetExactMatchSpec())
+	out.BleuSpec = BleuSpec_FromProto(mapCtx, in.GetBleuSpec())
+	out.RougeSpec = RougeSpec_FromProto(mapCtx, in.GetRougeSpec())
+	out.AggregationMetrics = direct.EnumSlice_FromProto(mapCtx, in.AggregationMetrics)
+	return out
+}
+*/
+
+/* found existing non-generated mapping function "Metric_ToProto", skipping
+func Metric_ToProto(mapCtx *direct.MapContext, in *krm.Metric) *pb.Metric {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Metric{}
+	if oneof := PredefinedMetricSpec_ToProto(mapCtx, in.PredefinedMetricSpec); oneof != nil {
+		out.MetricSpec = &pb.Metric_PredefinedMetricSpec{PredefinedMetricSpec: oneof}
+	}
+	if oneof := ComputationBasedMetricSpec_ToProto(mapCtx, in.ComputationBasedMetricSpec); oneof != nil {
+		out.MetricSpec = &pb.Metric_ComputationBasedMetricSpec{ComputationBasedMetricSpec: oneof}
+	}
+	if oneof := LlmBasedMetricSpec_ToProto(mapCtx, in.LlmBasedMetricSpec); oneof != nil {
+		out.MetricSpec = &pb.Metric_LlmBasedMetricSpec{LlmBasedMetricSpec: oneof}
+	}
+	if oneof := PointwiseMetricSpec_ToProto(mapCtx, in.PointwiseMetricSpec); oneof != nil {
+		out.MetricSpec = &pb.Metric_PointwiseMetricSpec{PointwiseMetricSpec: oneof}
+	}
+	if oneof := PairwiseMetricSpec_ToProto(mapCtx, in.PairwiseMetricSpec); oneof != nil {
+		out.MetricSpec = &pb.Metric_PairwiseMetricSpec{PairwiseMetricSpec: oneof}
+	}
+	if oneof := ExactMatchSpec_ToProto(mapCtx, in.ExactMatchSpec); oneof != nil {
+		out.MetricSpec = &pb.Metric_ExactMatchSpec{ExactMatchSpec: oneof}
+	}
+	if oneof := BleuSpec_ToProto(mapCtx, in.BleuSpec); oneof != nil {
+		out.MetricSpec = &pb.Metric_BleuSpec{BleuSpec: oneof}
+	}
+	if oneof := RougeSpec_ToProto(mapCtx, in.RougeSpec); oneof != nil {
+		out.MetricSpec = &pb.Metric_RougeSpec{RougeSpec: oneof}
+	}
+	out.AggregationMetrics = direct.EnumSlice_ToProto[pb.Metric_AggregationMetric](mapCtx, in.AggregationMetrics)
+	return out
+}
+*/
+
+/* found existing non-generated mapping function "MetricSource_FromProto", skipping
+func MetricSource_FromProto(mapCtx *direct.MapContext, in *aiplatformdirectpb.MetricSource) *krm.MetricSource {
+	if in == nil {
+		return nil
+	}
+	out := &krm.MetricSource{}
+	out.Metric = Metric_FromProto(mapCtx, in.GetMetric())
+	out.MetricResourceName = direct.LazyPtr(in.GetMetricResourceName())
+	return out
+}
+*/
+
+/*
+found existing non-generated mapping function "MetricSource_ToProto", skipping
+
+	func MetricSource_ToProto(mapCtx *direct.MapContext, in *krm.MetricSource) *aiplatformdirectpb.MetricSource {
+		if in == nil {
+			return nil
+		}
+		out := &aiplatformdirectpb.MetricSource{}
+		if oneof := Metric_ToProto(mapCtx, in.Metric); oneof != nil {
+			out.MetricSource = &aiplatformdirectpb.MetricSource_Metric{Metric: oneof}
+		}
+		if oneof := MetricSource_MetricResourceName_ToProto(mapCtx, in.MetricResourceName); oneof != nil {
+			out.MetricSource = oneof
+		}
+		return out
+	}
+*/
+
+func MetricSource_MetricResourceName_ToProto(mapCtx *direct.MapContext, in *string) *aiplatformdirectpb.MetricSource_MetricResourceName {
+	if in == nil {
+		return nil
+	}
+	return &aiplatformdirectpb.MetricSource_MetricResourceName{MetricResourceName: *in}
+}
+
 func ModelContainerSpec_FromProto(mapCtx *direct.MapContext, in *pb.ModelContainerSpec) *krm.ModelContainerSpec {
 	if in == nil {
 		return nil
@@ -1052,6 +4264,7 @@ func ModelContainerSpec_FromProto(mapCtx *direct.MapContext, in *pb.ModelContain
 	out.LivenessProbe = Probe_FromProto(mapCtx, in.GetLivenessProbe())
 	return out
 }
+
 func ModelContainerSpec_ToProto(mapCtx *direct.MapContext, in *krm.ModelContainerSpec) *pb.ModelContainerSpec {
 	if in == nil {
 		return nil
@@ -1073,6 +4286,115 @@ func ModelContainerSpec_ToProto(mapCtx *direct.MapContext, in *krm.ModelContaine
 	out.LivenessProbe = Probe_ToProto(mapCtx, in.LivenessProbe)
 	return out
 }
+
+func ModelContainerSpecWithRequired_FromProto(mapCtx *direct.MapContext, in *pb.ModelContainerSpec) *krm.ModelContainerSpecWithRequired {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ModelContainerSpecWithRequired{}
+	out.ImageURI = direct.LazyPtr(in.GetImageUri())
+	out.Command = in.Command
+	out.Args = in.Args
+	out.Env = direct.Slice_FromProto(mapCtx, in.Env, EnvVarWithRequired_FromProto)
+	out.Ports = direct.Slice_FromProto(mapCtx, in.Ports, Port_FromProto)
+	out.PredictRoute = direct.LazyPtr(in.GetPredictRoute())
+	out.HealthRoute = direct.LazyPtr(in.GetHealthRoute())
+	out.InvokeRoutePrefix = direct.LazyPtr(in.GetInvokeRoutePrefix())
+	out.GrpcPorts = direct.Slice_FromProto(mapCtx, in.GrpcPorts, Port_FromProto)
+	out.DeploymentTimeout = direct.StringDuration_FromProto(mapCtx, in.GetDeploymentTimeout())
+	out.SharedMemorySizeMb = direct.LazyPtr(in.GetSharedMemorySizeMb())
+	out.StartupProbe = Probe_FromProto(mapCtx, in.GetStartupProbe())
+	out.HealthProbe = Probe_FromProto(mapCtx, in.GetHealthProbe())
+	out.LivenessProbe = Probe_FromProto(mapCtx, in.GetLivenessProbe())
+	return out
+}
+
+func ModelContainerSpecWithRequired_ToProto(mapCtx *direct.MapContext, in *krm.ModelContainerSpecWithRequired) *pb.ModelContainerSpec {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ModelContainerSpec{}
+	out.ImageUri = direct.ValueOf(in.ImageURI)
+	out.Command = in.Command
+	out.Args = in.Args
+	out.Env = direct.Slice_ToProto(mapCtx, in.Env, EnvVarWithRequired_ToProto)
+	out.Ports = direct.Slice_ToProto(mapCtx, in.Ports, Port_ToProto)
+	out.PredictRoute = direct.ValueOf(in.PredictRoute)
+	out.HealthRoute = direct.ValueOf(in.HealthRoute)
+	out.InvokeRoutePrefix = direct.ValueOf(in.InvokeRoutePrefix)
+	out.GrpcPorts = direct.Slice_ToProto(mapCtx, in.GrpcPorts, Port_ToProto)
+	out.DeploymentTimeout = direct.StringDuration_ToProto(mapCtx, in.DeploymentTimeout)
+	out.SharedMemorySizeMb = direct.ValueOf(in.SharedMemorySizeMb)
+	out.StartupProbe = Probe_ToProto(mapCtx, in.StartupProbe)
+	out.HealthProbe = Probe_ToProto(mapCtx, in.HealthProbe)
+	out.LivenessProbe = Probe_ToProto(mapCtx, in.LivenessProbe)
+	return out
+}
+
+func ModelDeploymentMonitoringBigQueryTable_FromProto(mapCtx *direct.MapContext, in *pb.ModelDeploymentMonitoringBigQueryTable) *krm.ModelDeploymentMonitoringBigQueryTable {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ModelDeploymentMonitoringBigQueryTable{}
+	out.LogSource = direct.Enum_FromProto(mapCtx, in.GetLogSource())
+	out.LogType = direct.Enum_FromProto(mapCtx, in.GetLogType())
+	out.BigqueryTablePath = direct.LazyPtr(in.GetBigqueryTablePath())
+	// MISSING: RequestResponseLoggingSchemaVersion
+	return out
+}
+
+func ModelDeploymentMonitoringBigQueryTable_ToProto(mapCtx *direct.MapContext, in *krm.ModelDeploymentMonitoringBigQueryTable) *pb.ModelDeploymentMonitoringBigQueryTable {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ModelDeploymentMonitoringBigQueryTable{}
+	out.LogSource = direct.Enum_ToProto[pb.ModelDeploymentMonitoringBigQueryTable_LogSource](mapCtx, in.LogSource)
+	out.LogType = direct.Enum_ToProto[pb.ModelDeploymentMonitoringBigQueryTable_LogType](mapCtx, in.LogType)
+	out.BigqueryTablePath = direct.ValueOf(in.BigqueryTablePath)
+	// MISSING: RequestResponseLoggingSchemaVersion
+	return out
+}
+
+func ModelDeploymentMonitoringObjectiveConfig_FromProto(mapCtx *direct.MapContext, in *pb.ModelDeploymentMonitoringObjectiveConfig) *krm.ModelDeploymentMonitoringObjectiveConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ModelDeploymentMonitoringObjectiveConfig{}
+	out.DeployedModelID = direct.LazyPtr(in.GetDeployedModelId())
+	out.ObjectiveConfig = ModelMonitoringObjectiveConfig_FromProto(mapCtx, in.GetObjectiveConfig())
+	return out
+}
+
+func ModelDeploymentMonitoringObjectiveConfig_ToProto(mapCtx *direct.MapContext, in *krm.ModelDeploymentMonitoringObjectiveConfig) *pb.ModelDeploymentMonitoringObjectiveConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ModelDeploymentMonitoringObjectiveConfig{}
+	out.DeployedModelId = direct.ValueOf(in.DeployedModelID)
+	out.ObjectiveConfig = ModelMonitoringObjectiveConfig_ToProto(mapCtx, in.ObjectiveConfig)
+	return out
+}
+
+func ModelDeploymentMonitoringScheduleConfig_FromProto(mapCtx *direct.MapContext, in *pb.ModelDeploymentMonitoringScheduleConfig) *krm.ModelDeploymentMonitoringScheduleConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ModelDeploymentMonitoringScheduleConfig{}
+	out.MonitorInterval = direct.StringDuration_FromProto(mapCtx, in.GetMonitorInterval())
+	out.MonitorWindow = direct.StringDuration_FromProto(mapCtx, in.GetMonitorWindow())
+	return out
+}
+
+func ModelDeploymentMonitoringScheduleConfig_ToProto(mapCtx *direct.MapContext, in *krm.ModelDeploymentMonitoringScheduleConfig) *pb.ModelDeploymentMonitoringScheduleConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ModelDeploymentMonitoringScheduleConfig{}
+	out.MonitorInterval = direct.StringDuration_ToProto(mapCtx, in.MonitorInterval)
+	out.MonitorWindow = direct.StringDuration_ToProto(mapCtx, in.MonitorWindow)
+	return out
+}
+
 func ModelGardenSource_FromProto(mapCtx *direct.MapContext, in *pb.ModelGardenSource) *krm.ModelGardenSource {
 	if in == nil {
 		return nil
@@ -1083,6 +4405,7 @@ func ModelGardenSource_FromProto(mapCtx *direct.MapContext, in *pb.ModelGardenSo
 	out.SkipHfModelCache = direct.LazyPtr(in.GetSkipHfModelCache())
 	return out
 }
+
 func ModelGardenSource_ToProto(mapCtx *direct.MapContext, in *krm.ModelGardenSource) *pb.ModelGardenSource {
 	if in == nil {
 		return nil
@@ -1093,6 +4416,745 @@ func ModelGardenSource_ToProto(mapCtx *direct.MapContext, in *krm.ModelGardenSou
 	out.SkipHfModelCache = direct.ValueOf(in.SkipHfModelCache)
 	return out
 }
+
+func ModelMonitor_ModelMonitoringTarget_FromProto(mapCtx *direct.MapContext, in *aiplatformpb.ModelMonitor_ModelMonitoringTarget) *krm.ModelMonitor_ModelMonitoringTarget {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ModelMonitor_ModelMonitoringTarget{}
+	out.VertexModel = ModelMonitor_ModelMonitoringTarget_VertexModelSource_FromProto(mapCtx, in.GetVertexModel())
+	return out
+}
+
+func ModelMonitor_ModelMonitoringTarget_ToProto(mapCtx *direct.MapContext, in *krm.ModelMonitor_ModelMonitoringTarget) *aiplatformpb.ModelMonitor_ModelMonitoringTarget {
+	if in == nil {
+		return nil
+	}
+	out := &aiplatformpb.ModelMonitor_ModelMonitoringTarget{}
+	if oneof := ModelMonitor_ModelMonitoringTarget_VertexModelSource_ToProto(mapCtx, in.VertexModel); oneof != nil {
+		out.Source = &aiplatformpb.ModelMonitor_ModelMonitoringTarget_VertexModel{VertexModel: oneof}
+	}
+	return out
+}
+
+/* found existing non-generated mapping function "ModelMonitor_ModelMonitoringTarget_VertexModelSource_FromProto", skipping
+func ModelMonitor_ModelMonitoringTarget_VertexModelSource_FromProto(mapCtx *direct.MapContext, in *aiplatformpb.ModelMonitor_ModelMonitoringTarget_VertexModelSource) *krm.ModelMonitor_ModelMonitoringTarget_VertexModelSource {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ModelMonitor_ModelMonitoringTarget_VertexModelSource{}
+	if in.GetModel() != "" {
+		out.ModelRef = &krm.AIPlatformModelRef{External: in.GetModel()}
+	}
+	out.ModelVersionID = direct.LazyPtr(in.GetModelVersionId())
+	return out
+}
+*/
+
+/* found existing non-generated mapping function "ModelMonitor_ModelMonitoringTarget_VertexModelSource_ToProto", skipping
+func ModelMonitor_ModelMonitoringTarget_VertexModelSource_ToProto(mapCtx *direct.MapContext, in *krm.ModelMonitor_ModelMonitoringTarget_VertexModelSource) *aiplatformpb.ModelMonitor_ModelMonitoringTarget_VertexModelSource {
+	if in == nil {
+		return nil
+	}
+	out := &aiplatformpb.ModelMonitor_ModelMonitoringTarget_VertexModelSource{}
+	if in.ModelRef != nil {
+		out.Model = in.ModelRef.External
+	}
+	out.ModelVersionId = direct.ValueOf(in.ModelVersionID)
+	return out
+}
+*/
+
+func ModelMonitoringAlertCondition_FromProto(mapCtx *direct.MapContext, in *aiplatformpb.ModelMonitoringAlertCondition) *krm.ModelMonitoringAlertCondition {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ModelMonitoringAlertCondition{}
+	out.Threshold = direct.LazyPtr(in.GetThreshold())
+	return out
+}
+
+func ModelMonitoringAlertCondition_ToProto(mapCtx *direct.MapContext, in *krm.ModelMonitoringAlertCondition) *aiplatformpb.ModelMonitoringAlertCondition {
+	if in == nil {
+		return nil
+	}
+	out := &aiplatformpb.ModelMonitoringAlertCondition{}
+	if oneof := ModelMonitoringAlertCondition_Threshold_ToProto(mapCtx, in.Threshold); oneof != nil {
+		out.Condition = oneof
+	}
+	return out
+}
+
+func ModelMonitoringAlertCondition_Threshold_ToProto(mapCtx *direct.MapContext, in *float64) *aiplatformpb.ModelMonitoringAlertCondition_Threshold {
+	if in == nil {
+		return nil
+	}
+	return &aiplatformpb.ModelMonitoringAlertCondition_Threshold{Threshold: *in}
+}
+
+/* found existing non-generated mapping function "ModelMonitoringAlertConfig_FromProto", skipping
+func ModelMonitoringAlertConfig_FromProto(mapCtx *direct.MapContext, in *pb.ModelMonitoringAlertConfig) *krm.ModelMonitoringAlertConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ModelMonitoringAlertConfig{}
+	out.EmailAlertConfig = ModelMonitoringAlertConfig_EmailAlertConfig_FromProto(mapCtx, in.GetEmailAlertConfig())
+	out.EnableLogging = direct.LazyPtr(in.GetEnableLogging())
+
+						if v := in.GetNotificationChannels(); len(v) != 0 {
+							for i := range v {
+								out.NotificationChannelRefs = append(out.NotificationChannelRefs, krmmonitoringv1beta1.MonitoringNotificationChannelRef{External: v[i]})
+							}
+						}
+
+	return out
+}
+*/
+
+/* found existing non-generated mapping function "ModelMonitoringAlertConfig_ToProto", skipping
+func ModelMonitoringAlertConfig_ToProto(mapCtx *direct.MapContext, in *krm.ModelMonitoringAlertConfig) *pb.ModelMonitoringAlertConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ModelMonitoringAlertConfig{}
+	if oneof := ModelMonitoringAlertConfig_EmailAlertConfig_ToProto(mapCtx, in.EmailAlertConfig); oneof != nil {
+		out.Alert = &pb.ModelMonitoringAlertConfig_EmailAlertConfig_{EmailAlertConfig: oneof}
+	}
+	out.EnableLogging = direct.ValueOf(in.EnableLogging)
+
+						if v := in.NotificationChannelRefs; len(v) != 0 {
+							for i := range v {
+								out.NotificationChannels = append(out.NotificationChannels, v[i].External)
+							}
+						}
+
+	return out
+}
+*/
+
+func ModelMonitoringAlertConfig_EmailAlertConfig_FromProto(mapCtx *direct.MapContext, in *pb.ModelMonitoringAlertConfig_EmailAlertConfig) *krm.ModelMonitoringAlertConfig_EmailAlertConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ModelMonitoringAlertConfig_EmailAlertConfig{}
+	out.UserEmails = in.UserEmails
+	return out
+}
+
+func ModelMonitoringAlertConfig_EmailAlertConfig_ToProto(mapCtx *direct.MapContext, in *krm.ModelMonitoringAlertConfig_EmailAlertConfig) *pb.ModelMonitoringAlertConfig_EmailAlertConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ModelMonitoringAlertConfig_EmailAlertConfig{}
+	out.UserEmails = in.UserEmails
+	return out
+}
+
+func ModelMonitoringInput_FromProto(mapCtx *direct.MapContext, in *aiplatformpb.ModelMonitoringInput) *krm.ModelMonitoringInput {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ModelMonitoringInput{}
+	out.ColumnizedDataset = ModelMonitoringInput_ModelMonitoringDataset_FromProto(mapCtx, in.GetColumnizedDataset())
+	out.BatchPredictionOutput = ModelMonitoringInput_BatchPredictionOutput_FromProto(mapCtx, in.GetBatchPredictionOutput())
+	out.VertexEndpointLogs = ModelMonitoringInput_VertexEndpointLogs_FromProto(mapCtx, in.GetVertexEndpointLogs())
+	out.TimeInterval = Interval_FromProto(mapCtx, in.GetTimeInterval())
+	out.TimeOffset = ModelMonitoringInput_TimeOffset_FromProto(mapCtx, in.GetTimeOffset())
+	return out
+}
+
+func ModelMonitoringInput_ToProto(mapCtx *direct.MapContext, in *krm.ModelMonitoringInput) *aiplatformpb.ModelMonitoringInput {
+	if in == nil {
+		return nil
+	}
+	out := &aiplatformpb.ModelMonitoringInput{}
+	if oneof := ModelMonitoringInput_ModelMonitoringDataset_ToProto(mapCtx, in.ColumnizedDataset); oneof != nil {
+		out.Dataset = &aiplatformpb.ModelMonitoringInput_ColumnizedDataset{ColumnizedDataset: oneof}
+	}
+	if oneof := ModelMonitoringInput_BatchPredictionOutput_ToProto(mapCtx, in.BatchPredictionOutput); oneof != nil {
+		out.Dataset = &aiplatformpb.ModelMonitoringInput_BatchPredictionOutput_{BatchPredictionOutput: oneof}
+	}
+	if oneof := ModelMonitoringInput_VertexEndpointLogs_ToProto(mapCtx, in.VertexEndpointLogs); oneof != nil {
+		out.Dataset = &aiplatformpb.ModelMonitoringInput_VertexEndpointLogs_{VertexEndpointLogs: oneof}
+	}
+	if oneof := Interval_ToProto(mapCtx, in.TimeInterval); oneof != nil {
+		out.TimeSpec = &aiplatformpb.ModelMonitoringInput_TimeInterval{TimeInterval: oneof}
+	}
+	if oneof := ModelMonitoringInput_TimeOffset_ToProto(mapCtx, in.TimeOffset); oneof != nil {
+		out.TimeSpec = &aiplatformpb.ModelMonitoringInput_TimeOffset_{TimeOffset: oneof}
+	}
+	return out
+}
+
+/* found existing non-generated mapping function "ModelMonitoringInput_BatchPredictionOutput_FromProto", skipping
+func ModelMonitoringInput_BatchPredictionOutput_FromProto(mapCtx *direct.MapContext, in *aiplatformpb.ModelMonitoringInput_BatchPredictionOutput) *krm.ModelMonitoringInput_BatchPredictionOutput {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ModelMonitoringInput_BatchPredictionOutput{}
+	if in.GetBatchPredictionJob() != "" {
+		out.BatchPredictionJobRef = &krm.AIPlatformBatchPredictionJobRef{External: in.GetBatchPredictionJob()}
+	}
+	return out
+}
+*/
+
+/* found existing non-generated mapping function "ModelMonitoringInput_BatchPredictionOutput_ToProto", skipping
+func ModelMonitoringInput_BatchPredictionOutput_ToProto(mapCtx *direct.MapContext, in *krm.ModelMonitoringInput_BatchPredictionOutput) *aiplatformpb.ModelMonitoringInput_BatchPredictionOutput {
+	if in == nil {
+		return nil
+	}
+	out := &aiplatformpb.ModelMonitoringInput_BatchPredictionOutput{}
+	if in.BatchPredictionJobRef != nil {
+		out.BatchPredictionJob = in.BatchPredictionJobRef.External
+	}
+	return out
+}
+*/
+
+/* found existing non-generated mapping function "ModelMonitoringInput_ModelMonitoringDataset_FromProto", skipping
+func ModelMonitoringInput_ModelMonitoringDataset_FromProto(mapCtx *direct.MapContext, in *aiplatformpb.ModelMonitoringInput_ModelMonitoringDataset) *krm.ModelMonitoringInput_ModelMonitoringDataset {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ModelMonitoringInput_ModelMonitoringDataset{}
+	if in.GetVertexDataset() != "" {
+		out.VertexDatasetRef = &krmvertexaiv1beta1.VertexAIDatasetRef{External: in.GetVertexDataset()}
+	}
+	out.GCSSource = ModelMonitoringInput_ModelMonitoringDataset_ModelMonitoringGCSSource_FromProto(mapCtx, in.GetGcsSource())
+	out.BigquerySource = ModelMonitoringInput_ModelMonitoringDataset_ModelMonitoringBigQuerySource_FromProto(mapCtx, in.GetBigquerySource())
+	out.TimestampField = direct.LazyPtr(in.GetTimestampField())
+	return out
+}
+*/
+
+/* found existing non-generated mapping function "ModelMonitoringInput_ModelMonitoringDataset_ToProto", skipping
+func ModelMonitoringInput_ModelMonitoringDataset_ToProto(mapCtx *direct.MapContext, in *krm.ModelMonitoringInput_ModelMonitoringDataset) *aiplatformpb.ModelMonitoringInput_ModelMonitoringDataset {
+	if in == nil {
+		return nil
+	}
+	out := &aiplatformpb.ModelMonitoringInput_ModelMonitoringDataset{}
+	if in.VertexDatasetRef != nil {
+		out.VertexDataset = in.VertexDatasetRef.External
+	}
+	if oneof := ModelMonitoringInput_ModelMonitoringDataset_ModelMonitoringGCSSource_ToProto(mapCtx, in.GCSSource); oneof != nil {
+		out.DataLocation = &aiplatformpb.ModelMonitoringInput_ModelMonitoringDataset_GcsSource{GcsSource: oneof}
+	}
+	if oneof := ModelMonitoringInput_ModelMonitoringDataset_ModelMonitoringBigQuerySource_ToProto(mapCtx, in.BigquerySource); oneof != nil {
+		out.DataLocation = &aiplatformpb.ModelMonitoringInput_ModelMonitoringDataset_BigquerySource{BigquerySource: oneof}
+	}
+	out.TimestampField = direct.ValueOf(in.TimestampField)
+	return out
+}
+*/
+
+func ModelMonitoringInput_ModelMonitoringDataset_VertexDataset_ToProto(mapCtx *direct.MapContext, in *string) *aiplatformpb.ModelMonitoringInput_ModelMonitoringDataset_VertexDataset {
+	if in == nil {
+		return nil
+	}
+	return &aiplatformpb.ModelMonitoringInput_ModelMonitoringDataset_VertexDataset{VertexDataset: *in}
+}
+
+func ModelMonitoringInput_ModelMonitoringDataset_ModelMonitoringBigQuerySource_FromProto(mapCtx *direct.MapContext, in *aiplatformpb.ModelMonitoringInput_ModelMonitoringDataset_ModelMonitoringBigQuerySource) *krm.ModelMonitoringInput_ModelMonitoringDataset_ModelMonitoringBigQuerySource {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ModelMonitoringInput_ModelMonitoringDataset_ModelMonitoringBigQuerySource{}
+	out.TableURI = direct.LazyPtr(in.GetTableUri())
+	out.Query = direct.LazyPtr(in.GetQuery())
+	return out
+}
+
+func ModelMonitoringInput_ModelMonitoringDataset_ModelMonitoringBigQuerySource_ToProto(mapCtx *direct.MapContext, in *krm.ModelMonitoringInput_ModelMonitoringDataset_ModelMonitoringBigQuerySource) *aiplatformpb.ModelMonitoringInput_ModelMonitoringDataset_ModelMonitoringBigQuerySource {
+	if in == nil {
+		return nil
+	}
+	out := &aiplatformpb.ModelMonitoringInput_ModelMonitoringDataset_ModelMonitoringBigQuerySource{}
+	if oneof := ModelMonitoringInput_ModelMonitoringDataset_ModelMonitoringBigQuerySource_TableUri_ToProto(mapCtx, in.TableURI); oneof != nil {
+		out.Connection = oneof
+	}
+	if oneof := ModelMonitoringInput_ModelMonitoringDataset_ModelMonitoringBigQuerySource_Query_ToProto(mapCtx, in.Query); oneof != nil {
+		out.Connection = oneof
+	}
+	return out
+}
+
+func ModelMonitoringInput_ModelMonitoringDataset_ModelMonitoringBigQuerySource_TableUri_ToProto(mapCtx *direct.MapContext, in *string) *aiplatformpb.ModelMonitoringInput_ModelMonitoringDataset_ModelMonitoringBigQuerySource_TableUri {
+	if in == nil {
+		return nil
+	}
+	return &aiplatformpb.ModelMonitoringInput_ModelMonitoringDataset_ModelMonitoringBigQuerySource_TableUri{TableUri: *in}
+}
+
+func ModelMonitoringInput_ModelMonitoringDataset_ModelMonitoringBigQuerySource_Query_ToProto(mapCtx *direct.MapContext, in *string) *aiplatformpb.ModelMonitoringInput_ModelMonitoringDataset_ModelMonitoringBigQuerySource_Query {
+	if in == nil {
+		return nil
+	}
+	return &aiplatformpb.ModelMonitoringInput_ModelMonitoringDataset_ModelMonitoringBigQuerySource_Query{Query: *in}
+}
+
+func ModelMonitoringInput_ModelMonitoringDataset_ModelMonitoringGCSSource_FromProto(mapCtx *direct.MapContext, in *aiplatformpb.ModelMonitoringInput_ModelMonitoringDataset_ModelMonitoringGcsSource) *krm.ModelMonitoringInput_ModelMonitoringDataset_ModelMonitoringGCSSource {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ModelMonitoringInput_ModelMonitoringDataset_ModelMonitoringGCSSource{}
+	out.GCSURI = direct.LazyPtr(in.GetGcsUri())
+	out.Format = direct.Enum_FromProto(mapCtx, in.GetFormat())
+	return out
+}
+
+func ModelMonitoringInput_ModelMonitoringDataset_ModelMonitoringGCSSource_ToProto(mapCtx *direct.MapContext, in *krm.ModelMonitoringInput_ModelMonitoringDataset_ModelMonitoringGCSSource) *aiplatformpb.ModelMonitoringInput_ModelMonitoringDataset_ModelMonitoringGcsSource {
+	if in == nil {
+		return nil
+	}
+	out := &aiplatformpb.ModelMonitoringInput_ModelMonitoringDataset_ModelMonitoringGcsSource{}
+	out.GcsUri = direct.ValueOf(in.GCSURI)
+	out.Format = direct.Enum_ToProto[aiplatformpb.ModelMonitoringInput_ModelMonitoringDataset_ModelMonitoringGcsSource_DataFormat](mapCtx, in.Format)
+	return out
+}
+
+func ModelMonitoringInput_TimeOffset_FromProto(mapCtx *direct.MapContext, in *aiplatformpb.ModelMonitoringInput_TimeOffset) *krm.ModelMonitoringInput_TimeOffset {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ModelMonitoringInput_TimeOffset{}
+	out.Offset = direct.LazyPtr(in.GetOffset())
+	out.Window = direct.LazyPtr(in.GetWindow())
+	return out
+}
+
+func ModelMonitoringInput_TimeOffset_ToProto(mapCtx *direct.MapContext, in *krm.ModelMonitoringInput_TimeOffset) *aiplatformpb.ModelMonitoringInput_TimeOffset {
+	if in == nil {
+		return nil
+	}
+	out := &aiplatformpb.ModelMonitoringInput_TimeOffset{}
+	out.Offset = direct.ValueOf(in.Offset)
+	out.Window = direct.ValueOf(in.Window)
+	return out
+}
+
+/* found existing non-generated mapping function "ModelMonitoringInput_VertexEndpointLogs_FromProto", skipping
+func ModelMonitoringInput_VertexEndpointLogs_FromProto(mapCtx *direct.MapContext, in *aiplatformpb.ModelMonitoringInput_VertexEndpointLogs) *krm.ModelMonitoringInput_VertexEndpointLogs {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ModelMonitoringInput_VertexEndpointLogs{}
+
+						if v := in.GetEndpoints(); len(v) != 0 {
+							for i := range v {
+								out.EndpointRefs = append(out.EndpointRefs, krmvertexaiv1beta1.VertexAIEndpointRef{External: v[i]})
+							}
+						}
+
+	return out
+}
+*/
+
+/* found existing non-generated mapping function "ModelMonitoringInput_VertexEndpointLogs_ToProto", skipping
+func ModelMonitoringInput_VertexEndpointLogs_ToProto(mapCtx *direct.MapContext, in *krm.ModelMonitoringInput_VertexEndpointLogs) *aiplatformpb.ModelMonitoringInput_VertexEndpointLogs {
+	if in == nil {
+		return nil
+	}
+	out := &aiplatformpb.ModelMonitoringInput_VertexEndpointLogs{}
+
+						if v := in.EndpointRefs; len(v) != 0 {
+							for i := range v {
+								out.Endpoints = append(out.Endpoints, v[i].External)
+							}
+						}
+
+	return out
+}
+*/
+
+func ModelMonitoringNotificationSpec_FromProto(mapCtx *direct.MapContext, in *aiplatformpb.ModelMonitoringNotificationSpec) *krm.ModelMonitoringNotificationSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ModelMonitoringNotificationSpec{}
+	out.EmailConfig = ModelMonitoringNotificationSpec_EmailConfig_FromProto(mapCtx, in.GetEmailConfig())
+	out.EnableCloudLogging = direct.LazyPtr(in.GetEnableCloudLogging())
+	out.NotificationChannelConfigs = direct.Slice_FromProto(mapCtx, in.NotificationChannelConfigs, ModelMonitoringNotificationSpec_NotificationChannelConfig_FromProto)
+	return out
+}
+
+func ModelMonitoringNotificationSpec_ToProto(mapCtx *direct.MapContext, in *krm.ModelMonitoringNotificationSpec) *aiplatformpb.ModelMonitoringNotificationSpec {
+	if in == nil {
+		return nil
+	}
+	out := &aiplatformpb.ModelMonitoringNotificationSpec{}
+	out.EmailConfig = ModelMonitoringNotificationSpec_EmailConfig_ToProto(mapCtx, in.EmailConfig)
+	out.EnableCloudLogging = direct.ValueOf(in.EnableCloudLogging)
+	out.NotificationChannelConfigs = direct.Slice_ToProto(mapCtx, in.NotificationChannelConfigs, ModelMonitoringNotificationSpec_NotificationChannelConfig_ToProto)
+	return out
+}
+
+func ModelMonitoringNotificationSpec_EmailConfig_FromProto(mapCtx *direct.MapContext, in *aiplatformpb.ModelMonitoringNotificationSpec_EmailConfig) *krm.ModelMonitoringNotificationSpec_EmailConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ModelMonitoringNotificationSpec_EmailConfig{}
+	out.UserEmails = in.UserEmails
+	return out
+}
+
+func ModelMonitoringNotificationSpec_EmailConfig_ToProto(mapCtx *direct.MapContext, in *krm.ModelMonitoringNotificationSpec_EmailConfig) *aiplatformpb.ModelMonitoringNotificationSpec_EmailConfig {
+	if in == nil {
+		return nil
+	}
+	out := &aiplatformpb.ModelMonitoringNotificationSpec_EmailConfig{}
+	out.UserEmails = in.UserEmails
+	return out
+}
+
+/* found existing non-generated mapping function "ModelMonitoringNotificationSpec_NotificationChannelConfig_FromProto", skipping
+func ModelMonitoringNotificationSpec_NotificationChannelConfig_FromProto(mapCtx *direct.MapContext, in *aiplatformpb.ModelMonitoringNotificationSpec_NotificationChannelConfig) *krm.ModelMonitoringNotificationSpec_NotificationChannelConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ModelMonitoringNotificationSpec_NotificationChannelConfig{}
+	if in.GetNotificationChannel() != "" {
+		out.NotificationChannelRef = &krmmonitoringv1beta1.MonitoringNotificationChannelRef{External: in.GetNotificationChannel()}
+	}
+	return out
+}
+*/
+
+/* found existing non-generated mapping function "ModelMonitoringNotificationSpec_NotificationChannelConfig_ToProto", skipping
+func ModelMonitoringNotificationSpec_NotificationChannelConfig_ToProto(mapCtx *direct.MapContext, in *krm.ModelMonitoringNotificationSpec_NotificationChannelConfig) *aiplatformpb.ModelMonitoringNotificationSpec_NotificationChannelConfig {
+	if in == nil {
+		return nil
+	}
+	out := &aiplatformpb.ModelMonitoringNotificationSpec_NotificationChannelConfig{}
+	if in.NotificationChannelRef != nil {
+		out.NotificationChannel = in.NotificationChannelRef.External
+	}
+	return out
+}
+*/
+
+func ModelMonitoringObjectiveConfig_FromProto(mapCtx *direct.MapContext, in *pb.ModelMonitoringObjectiveConfig) *krm.ModelMonitoringObjectiveConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ModelMonitoringObjectiveConfig{}
+	out.TrainingDataset = ModelMonitoringObjectiveConfig_TrainingDataset_FromProto(mapCtx, in.GetTrainingDataset())
+	out.TrainingPredictionSkewDetectionConfig = ModelMonitoringObjectiveConfig_TrainingPredictionSkewDetectionConfig_FromProto(mapCtx, in.GetTrainingPredictionSkewDetectionConfig())
+	out.PredictionDriftDetectionConfig = ModelMonitoringObjectiveConfig_PredictionDriftDetectionConfig_FromProto(mapCtx, in.GetPredictionDriftDetectionConfig())
+	out.ExplanationConfig = ModelMonitoringObjectiveConfig_ExplanationConfig_FromProto(mapCtx, in.GetExplanationConfig())
+	return out
+}
+
+func ModelMonitoringObjectiveConfig_ToProto(mapCtx *direct.MapContext, in *krm.ModelMonitoringObjectiveConfig) *pb.ModelMonitoringObjectiveConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ModelMonitoringObjectiveConfig{}
+	out.TrainingDataset = ModelMonitoringObjectiveConfig_TrainingDataset_ToProto(mapCtx, in.TrainingDataset)
+	out.TrainingPredictionSkewDetectionConfig = ModelMonitoringObjectiveConfig_TrainingPredictionSkewDetectionConfig_ToProto(mapCtx, in.TrainingPredictionSkewDetectionConfig)
+	out.PredictionDriftDetectionConfig = ModelMonitoringObjectiveConfig_PredictionDriftDetectionConfig_ToProto(mapCtx, in.PredictionDriftDetectionConfig)
+	out.ExplanationConfig = ModelMonitoringObjectiveConfig_ExplanationConfig_ToProto(mapCtx, in.ExplanationConfig)
+	return out
+}
+
+func ModelMonitoringObjectiveConfig_ExplanationConfig_FromProto(mapCtx *direct.MapContext, in *pb.ModelMonitoringObjectiveConfig_ExplanationConfig) *krm.ModelMonitoringObjectiveConfig_ExplanationConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ModelMonitoringObjectiveConfig_ExplanationConfig{}
+	out.EnableFeatureAttributes = direct.LazyPtr(in.GetEnableFeatureAttributes())
+	out.ExplanationBaseline = ModelMonitoringObjectiveConfig_ExplanationConfig_ExplanationBaseline_FromProto(mapCtx, in.GetExplanationBaseline())
+	return out
+}
+
+func ModelMonitoringObjectiveConfig_ExplanationConfig_ToProto(mapCtx *direct.MapContext, in *krm.ModelMonitoringObjectiveConfig_ExplanationConfig) *pb.ModelMonitoringObjectiveConfig_ExplanationConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ModelMonitoringObjectiveConfig_ExplanationConfig{}
+	out.EnableFeatureAttributes = direct.ValueOf(in.EnableFeatureAttributes)
+	out.ExplanationBaseline = ModelMonitoringObjectiveConfig_ExplanationConfig_ExplanationBaseline_ToProto(mapCtx, in.ExplanationBaseline)
+	return out
+}
+
+func ModelMonitoringObjectiveConfig_ExplanationConfig_ExplanationBaseline_FromProto(mapCtx *direct.MapContext, in *pb.ModelMonitoringObjectiveConfig_ExplanationConfig_ExplanationBaseline) *krm.ModelMonitoringObjectiveConfig_ExplanationConfig_ExplanationBaseline {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ModelMonitoringObjectiveConfig_ExplanationConfig_ExplanationBaseline{}
+	out.GCS = GCSDestination_FromProto(mapCtx, in.GetGcs())
+	out.Bigquery = BigQueryDestination_FromProto(mapCtx, in.GetBigquery())
+	out.PredictionFormat = direct.Enum_FromProto(mapCtx, in.GetPredictionFormat())
+	return out
+}
+
+func ModelMonitoringObjectiveConfig_ExplanationConfig_ExplanationBaseline_ToProto(mapCtx *direct.MapContext, in *krm.ModelMonitoringObjectiveConfig_ExplanationConfig_ExplanationBaseline) *pb.ModelMonitoringObjectiveConfig_ExplanationConfig_ExplanationBaseline {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ModelMonitoringObjectiveConfig_ExplanationConfig_ExplanationBaseline{}
+	if oneof := GCSDestination_ToProto(mapCtx, in.GCS); oneof != nil {
+		out.Destination = &pb.ModelMonitoringObjectiveConfig_ExplanationConfig_ExplanationBaseline_Gcs{Gcs: oneof}
+	}
+	if oneof := BigQueryDestination_ToProto(mapCtx, in.Bigquery); oneof != nil {
+		out.Destination = &pb.ModelMonitoringObjectiveConfig_ExplanationConfig_ExplanationBaseline_Bigquery{Bigquery: oneof}
+	}
+	out.PredictionFormat = direct.Enum_ToProto[pb.ModelMonitoringObjectiveConfig_ExplanationConfig_ExplanationBaseline_PredictionFormat](mapCtx, in.PredictionFormat)
+	return out
+}
+
+func ModelMonitoringObjectiveConfig_PredictionDriftDetectionConfig_FromProto(mapCtx *direct.MapContext, in *pb.ModelMonitoringObjectiveConfig_PredictionDriftDetectionConfig) *krm.ModelMonitoringObjectiveConfig_PredictionDriftDetectionConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ModelMonitoringObjectiveConfig_PredictionDriftDetectionConfig{}
+	// MISSING: DriftThresholds
+	// MISSING: AttributionScoreDriftThresholds
+	out.DefaultDriftThreshold = ThresholdConfig_FromProto(mapCtx, in.GetDefaultDriftThreshold())
+	return out
+}
+
+func ModelMonitoringObjectiveConfig_PredictionDriftDetectionConfig_ToProto(mapCtx *direct.MapContext, in *krm.ModelMonitoringObjectiveConfig_PredictionDriftDetectionConfig) *pb.ModelMonitoringObjectiveConfig_PredictionDriftDetectionConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ModelMonitoringObjectiveConfig_PredictionDriftDetectionConfig{}
+	// MISSING: DriftThresholds
+	// MISSING: AttributionScoreDriftThresholds
+	out.DefaultDriftThreshold = ThresholdConfig_ToProto(mapCtx, in.DefaultDriftThreshold)
+	return out
+}
+
+/* found existing non-generated mapping function "ModelMonitoringObjectiveConfig_TrainingDataset_FromProto", skipping
+func ModelMonitoringObjectiveConfig_TrainingDataset_FromProto(mapCtx *direct.MapContext, in *pb.ModelMonitoringObjectiveConfig_TrainingDataset) *krm.ModelMonitoringObjectiveConfig_TrainingDataset {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ModelMonitoringObjectiveConfig_TrainingDataset{}
+	if in.GetDataset() != "" {
+		out.DatasetRef = &krmvertexaiv1beta1.VertexAIDatasetRef{External: in.GetDataset()}
+	}
+	out.GCSSource = GCSSource_FromProto(mapCtx, in.GetGcsSource())
+	out.BigquerySource = BigQuerySource_FromProto(mapCtx, in.GetBigquerySource())
+	out.DataFormat = direct.LazyPtr(in.GetDataFormat())
+	out.TargetField = direct.LazyPtr(in.GetTargetField())
+	out.LoggingSamplingStrategy = SamplingStrategy_FromProto(mapCtx, in.GetLoggingSamplingStrategy())
+	return out
+}
+*/
+
+/* found existing non-generated mapping function "ModelMonitoringObjectiveConfig_TrainingDataset_ToProto", skipping
+func ModelMonitoringObjectiveConfig_TrainingDataset_ToProto(mapCtx *direct.MapContext, in *krm.ModelMonitoringObjectiveConfig_TrainingDataset) *pb.ModelMonitoringObjectiveConfig_TrainingDataset {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ModelMonitoringObjectiveConfig_TrainingDataset{}
+	if in.DatasetRef != nil {
+		out.Dataset = in.DatasetRef.External
+	}
+	if oneof := GCSSource_ToProto(mapCtx, in.GCSSource); oneof != nil {
+		out.DataSource = &pb.ModelMonitoringObjectiveConfig_TrainingDataset_GcsSource{GcsSource: oneof}
+	}
+	if oneof := BigQuerySource_ToProto(mapCtx, in.BigquerySource); oneof != nil {
+		out.DataSource = &pb.ModelMonitoringObjectiveConfig_TrainingDataset_BigquerySource{BigquerySource: oneof}
+	}
+	out.DataFormat = direct.ValueOf(in.DataFormat)
+	out.TargetField = direct.ValueOf(in.TargetField)
+	out.LoggingSamplingStrategy = SamplingStrategy_ToProto(mapCtx, in.LoggingSamplingStrategy)
+	return out
+}
+*/
+
+func ModelMonitoringObjectiveConfig_TrainingPredictionSkewDetectionConfig_FromProto(mapCtx *direct.MapContext, in *pb.ModelMonitoringObjectiveConfig_TrainingPredictionSkewDetectionConfig) *krm.ModelMonitoringObjectiveConfig_TrainingPredictionSkewDetectionConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ModelMonitoringObjectiveConfig_TrainingPredictionSkewDetectionConfig{}
+	// MISSING: SkewThresholds
+	// MISSING: AttributionScoreSkewThresholds
+	out.DefaultSkewThreshold = ThresholdConfig_FromProto(mapCtx, in.GetDefaultSkewThreshold())
+	return out
+}
+
+func ModelMonitoringObjectiveConfig_TrainingPredictionSkewDetectionConfig_ToProto(mapCtx *direct.MapContext, in *krm.ModelMonitoringObjectiveConfig_TrainingPredictionSkewDetectionConfig) *pb.ModelMonitoringObjectiveConfig_TrainingPredictionSkewDetectionConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ModelMonitoringObjectiveConfig_TrainingPredictionSkewDetectionConfig{}
+	// MISSING: SkewThresholds
+	// MISSING: AttributionScoreSkewThresholds
+	out.DefaultSkewThreshold = ThresholdConfig_ToProto(mapCtx, in.DefaultSkewThreshold)
+	return out
+}
+
+func ModelMonitoringObjectiveSpec_DataDriftSpec_FromProto(mapCtx *direct.MapContext, in *aiplatformpb.ModelMonitoringObjectiveSpec_DataDriftSpec) *krm.ModelMonitoringObjectiveSpec_DataDriftSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ModelMonitoringObjectiveSpec_DataDriftSpec{}
+	out.Features = in.Features
+	out.CategoricalMetricType = direct.LazyPtr(in.GetCategoricalMetricType())
+	out.NumericMetricType = direct.LazyPtr(in.GetNumericMetricType())
+	out.DefaultCategoricalAlertCondition = ModelMonitoringAlertCondition_FromProto(mapCtx, in.GetDefaultCategoricalAlertCondition())
+	out.DefaultNumericAlertCondition = ModelMonitoringAlertCondition_FromProto(mapCtx, in.GetDefaultNumericAlertCondition())
+	if in.FeatureAlertConditions != nil {
+		out.FeatureAlertConditions = make(map[string]krm.ModelMonitoringAlertCondition, len(in.FeatureAlertConditions))
+		for k, v := range in.FeatureAlertConditions {
+			if c := ModelMonitoringAlertCondition_FromProto(mapCtx, v); c != nil {
+				out.FeatureAlertConditions[k] = *c
+			}
+		}
+	}
+	return out
+}
+
+/* found existing non-generated mapping function "ModelMonitoringObjectiveSpec_DataDriftSpec_ToProto", skipping
+func ModelMonitoringObjectiveSpec_DataDriftSpec_ToProto(mapCtx *direct.MapContext, in *krm.ModelMonitoringObjectiveSpec_DataDriftSpec) *aiplatformpb.ModelMonitoringObjectiveSpec_DataDriftSpec {
+	if in == nil {
+		return nil
+	}
+	out := &aiplatformpb.ModelMonitoringObjectiveSpec_DataDriftSpec{}
+	out.Features = in.Features
+	out.CategoricalMetricType = direct.ValueOf(in.CategoricalMetricType)
+	out.NumericMetricType = direct.ValueOf(in.NumericMetricType)
+	out.DefaultCategoricalAlertCondition = ModelMonitoringAlertCondition_ToProto(mapCtx, in.DefaultCategoricalAlertCondition)
+	out.DefaultNumericAlertCondition = ModelMonitoringAlertCondition_ToProto(mapCtx, in.DefaultNumericAlertCondition)
+	if in.FeatureAlertConditions != nil {
+		out.FeatureAlertConditions = make(map[string]*pb.ModelMonitoringAlertCondition, len(in.FeatureAlertConditions))
+		for k, v := range in.FeatureAlertConditions {
+			out.FeatureAlertConditions[k] = ModelMonitoringAlertCondition_ToProto(mapCtx, &v)
+		}
+	}
+	return out
+}
+*/
+
+func ModelMonitoringObjectiveSpec_FeatureAttributionSpec_FromProto(mapCtx *direct.MapContext, in *aiplatformpb.ModelMonitoringObjectiveSpec_FeatureAttributionSpec) *krm.ModelMonitoringObjectiveSpec_FeatureAttributionSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ModelMonitoringObjectiveSpec_FeatureAttributionSpec{}
+	out.Features = in.Features
+	out.DefaultAlertCondition = ModelMonitoringAlertCondition_FromProto(mapCtx, in.GetDefaultAlertCondition())
+	if in.FeatureAlertConditions != nil {
+		out.FeatureAlertConditions = make(map[string]krm.ModelMonitoringAlertCondition, len(in.FeatureAlertConditions))
+		for k, v := range in.FeatureAlertConditions {
+			if c := ModelMonitoringAlertCondition_FromProto(mapCtx, v); c != nil {
+				out.FeatureAlertConditions[k] = *c
+			}
+		}
+	}
+	out.BatchExplanationDedicatedResources = BatchDedicatedResources_FromProto(mapCtx, in.GetBatchExplanationDedicatedResources())
+	return out
+}
+
+/* found existing non-generated mapping function "ModelMonitoringObjectiveSpec_FeatureAttributionSpec_ToProto", skipping
+func ModelMonitoringObjectiveSpec_FeatureAttributionSpec_ToProto(mapCtx *direct.MapContext, in *krm.ModelMonitoringObjectiveSpec_FeatureAttributionSpec) *aiplatformpb.ModelMonitoringObjectiveSpec_FeatureAttributionSpec {
+	if in == nil {
+		return nil
+	}
+	out := &aiplatformpb.ModelMonitoringObjectiveSpec_FeatureAttributionSpec{}
+	out.Features = in.Features
+	out.DefaultAlertCondition = ModelMonitoringAlertCondition_ToProto(mapCtx, in.DefaultAlertCondition)
+	if in.FeatureAlertConditions != nil {
+		out.FeatureAlertConditions = make(map[string]*pb.ModelMonitoringAlertCondition, len(in.FeatureAlertConditions))
+		for k, v := range in.FeatureAlertConditions {
+			out.FeatureAlertConditions[k] = ModelMonitoringAlertCondition_ToProto(mapCtx, &v)
+		}
+	}
+	out.BatchExplanationDedicatedResources = BatchDedicatedResources_ToProto(mapCtx, in.BatchExplanationDedicatedResources)
+	return out
+}
+*/
+
+func ModelMonitoringObjectiveSpec_TabularObjective_FromProto(mapCtx *direct.MapContext, in *aiplatformpb.ModelMonitoringObjectiveSpec_TabularObjective) *krm.ModelMonitoringObjectiveSpec_TabularObjective {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ModelMonitoringObjectiveSpec_TabularObjective{}
+	out.FeatureDriftSpec = ModelMonitoringObjectiveSpec_DataDriftSpec_FromProto(mapCtx, in.GetFeatureDriftSpec())
+	out.PredictionOutputDriftSpec = ModelMonitoringObjectiveSpec_DataDriftSpec_FromProto(mapCtx, in.GetPredictionOutputDriftSpec())
+	out.FeatureAttributionSpec = ModelMonitoringObjectiveSpec_FeatureAttributionSpec_FromProto(mapCtx, in.GetFeatureAttributionSpec())
+	return out
+}
+
+func ModelMonitoringObjectiveSpec_TabularObjective_ToProto(mapCtx *direct.MapContext, in *krm.ModelMonitoringObjectiveSpec_TabularObjective) *aiplatformpb.ModelMonitoringObjectiveSpec_TabularObjective {
+	if in == nil {
+		return nil
+	}
+	out := &aiplatformpb.ModelMonitoringObjectiveSpec_TabularObjective{}
+	out.FeatureDriftSpec = ModelMonitoringObjectiveSpec_DataDriftSpec_ToProto(mapCtx, in.FeatureDriftSpec)
+	out.PredictionOutputDriftSpec = ModelMonitoringObjectiveSpec_DataDriftSpec_ToProto(mapCtx, in.PredictionOutputDriftSpec)
+	out.FeatureAttributionSpec = ModelMonitoringObjectiveSpec_FeatureAttributionSpec_ToProto(mapCtx, in.FeatureAttributionSpec)
+	return out
+}
+
+/* found existing non-generated mapping function "ModelMonitoringOutputSpec_FromProto", skipping
+func ModelMonitoringOutputSpec_FromProto(mapCtx *direct.MapContext, in *aiplatformpb.ModelMonitoringOutputSpec) *krm.ModelMonitoringOutputSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ModelMonitoringOutputSpec{}
+	out.GCSBaseDirectory = GCSDestinationWithRequired_FromProto(mapCtx, in.GetGcsBaseDirectory())
+	return out
+}
+*/
+
+/* found existing non-generated mapping function "ModelMonitoringOutputSpec_ToProto", skipping
+func ModelMonitoringOutputSpec_ToProto(mapCtx *direct.MapContext, in *krm.ModelMonitoringOutputSpec) *aiplatformpb.ModelMonitoringOutputSpec {
+	if in == nil {
+		return nil
+	}
+	out := &aiplatformpb.ModelMonitoringOutputSpec{}
+	out.GcsBaseDirectory = GCSDestinationWithRequired_ToProto(mapCtx, in.GCSBaseDirectory)
+	return out
+}
+*/
+
+func ModelMonitoringSchema_FromProto(mapCtx *direct.MapContext, in *aiplatformpb.ModelMonitoringSchema) *krm.ModelMonitoringSchema {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ModelMonitoringSchema{}
+	out.FeatureFields = direct.Slice_FromProto(mapCtx, in.FeatureFields, ModelMonitoringSchema_FieldSchema_FromProto)
+	out.PredictionFields = direct.Slice_FromProto(mapCtx, in.PredictionFields, ModelMonitoringSchema_FieldSchema_FromProto)
+	out.GroundTruthFields = direct.Slice_FromProto(mapCtx, in.GroundTruthFields, ModelMonitoringSchema_FieldSchema_FromProto)
+	return out
+}
+
+func ModelMonitoringSchema_ToProto(mapCtx *direct.MapContext, in *krm.ModelMonitoringSchema) *aiplatformpb.ModelMonitoringSchema {
+	if in == nil {
+		return nil
+	}
+	out := &aiplatformpb.ModelMonitoringSchema{}
+	out.FeatureFields = direct.Slice_ToProto(mapCtx, in.FeatureFields, ModelMonitoringSchema_FieldSchema_ToProto)
+	out.PredictionFields = direct.Slice_ToProto(mapCtx, in.PredictionFields, ModelMonitoringSchema_FieldSchema_ToProto)
+	out.GroundTruthFields = direct.Slice_ToProto(mapCtx, in.GroundTruthFields, ModelMonitoringSchema_FieldSchema_ToProto)
+	return out
+}
+
+func ModelMonitoringSchema_FieldSchema_FromProto(mapCtx *direct.MapContext, in *aiplatformpb.ModelMonitoringSchema_FieldSchema) *krm.ModelMonitoringSchema_FieldSchema {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ModelMonitoringSchema_FieldSchema{}
+	out.Name = direct.LazyPtr(in.GetName())
+	out.DataType = direct.LazyPtr(in.GetDataType())
+	out.Repeated = direct.LazyPtr(in.GetRepeated())
+	return out
+}
+
+func ModelMonitoringSchema_FieldSchema_ToProto(mapCtx *direct.MapContext, in *krm.ModelMonitoringSchema_FieldSchema) *aiplatformpb.ModelMonitoringSchema_FieldSchema {
+	if in == nil {
+		return nil
+	}
+	out := &aiplatformpb.ModelMonitoringSchema_FieldSchema{}
+	out.Name = direct.ValueOf(in.Name)
+	out.DataType = direct.ValueOf(in.DataType)
+	out.Repeated = direct.ValueOf(in.Repeated)
+	return out
+}
+
 func ModelSourceInfo_FromProto(mapCtx *direct.MapContext, in *pb.ModelSourceInfo) *krm.ModelSourceInfo {
 	if in == nil {
 		return nil
@@ -1102,6 +5164,7 @@ func ModelSourceInfo_FromProto(mapCtx *direct.MapContext, in *pb.ModelSourceInfo
 	out.Copy = direct.LazyPtr(in.GetCopy())
 	return out
 }
+
 func ModelSourceInfo_ToProto(mapCtx *direct.MapContext, in *krm.ModelSourceInfo) *pb.ModelSourceInfo {
 	if in == nil {
 		return nil
@@ -1111,6 +5174,7 @@ func ModelSourceInfo_ToProto(mapCtx *direct.MapContext, in *krm.ModelSourceInfo)
 	out.Copy = direct.ValueOf(in.Copy)
 	return out
 }
+
 func Model_BaseModelSource_FromProto(mapCtx *direct.MapContext, in *pb.Model_BaseModelSource) *krm.Model_BaseModelSource {
 	if in == nil {
 		return nil
@@ -1120,6 +5184,7 @@ func Model_BaseModelSource_FromProto(mapCtx *direct.MapContext, in *pb.Model_Bas
 	out.GenieSource = GenieSource_FromProto(mapCtx, in.GetGenieSource())
 	return out
 }
+
 func Model_BaseModelSource_ToProto(mapCtx *direct.MapContext, in *krm.Model_BaseModelSource) *pb.Model_BaseModelSource {
 	if in == nil {
 		return nil
@@ -1133,6 +5198,7 @@ func Model_BaseModelSource_ToProto(mapCtx *direct.MapContext, in *krm.Model_Base
 	}
 	return out
 }
+
 func Model_DataStats_FromProto(mapCtx *direct.MapContext, in *pb.Model_DataStats) *krm.Model_DataStats {
 	if in == nil {
 		return nil
@@ -1146,6 +5212,7 @@ func Model_DataStats_FromProto(mapCtx *direct.MapContext, in *pb.Model_DataStats
 	out.TestAnnotationsCount = direct.LazyPtr(in.GetTestAnnotationsCount())
 	return out
 }
+
 func Model_DataStats_ToProto(mapCtx *direct.MapContext, in *krm.Model_DataStats) *pb.Model_DataStats {
 	if in == nil {
 		return nil
@@ -1159,6 +5226,7 @@ func Model_DataStats_ToProto(mapCtx *direct.MapContext, in *krm.Model_DataStats)
 	out.TestAnnotationsCount = direct.ValueOf(in.TestAnnotationsCount)
 	return out
 }
+
 func Model_ExportFormat_FromProto(mapCtx *direct.MapContext, in *pb.Model_ExportFormat) *krm.Model_ExportFormat {
 	if in == nil {
 		return nil
@@ -1168,6 +5236,7 @@ func Model_ExportFormat_FromProto(mapCtx *direct.MapContext, in *pb.Model_Export
 	// MISSING: ExportableContents
 	return out
 }
+
 func Model_ExportFormat_ToProto(mapCtx *direct.MapContext, in *krm.Model_ExportFormat) *pb.Model_ExportFormat {
 	if in == nil {
 		return nil
@@ -1177,6 +5246,7 @@ func Model_ExportFormat_ToProto(mapCtx *direct.MapContext, in *krm.Model_ExportF
 	// MISSING: ExportableContents
 	return out
 }
+
 func Model_OriginalModelInfo_FromProto(mapCtx *direct.MapContext, in *pb.Model_OriginalModelInfo) *krm.Model_OriginalModelInfo {
 	if in == nil {
 		return nil
@@ -1185,12 +5255,211 @@ func Model_OriginalModelInfo_FromProto(mapCtx *direct.MapContext, in *pb.Model_O
 	// MISSING: Model
 	return out
 }
+
 func Model_OriginalModelInfo_ToProto(mapCtx *direct.MapContext, in *krm.Model_OriginalModelInfo) *pb.Model_OriginalModelInfo {
 	if in == nil {
 		return nil
 	}
 	out := &pb.Model_OriginalModelInfo{}
 	// MISSING: Model
+	return out
+}
+
+func MultiSpeakerVoiceConfig_FromProto(mapCtx *direct.MapContext, in *pb.MultiSpeakerVoiceConfig) *krm.MultiSpeakerVoiceConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.MultiSpeakerVoiceConfig{}
+	out.SpeakerVoiceConfigs = direct.Slice_FromProto(mapCtx, in.SpeakerVoiceConfigs, SpeakerVoiceConfig_FromProto)
+	return out
+}
+
+func MultiSpeakerVoiceConfig_ToProto(mapCtx *direct.MapContext, in *krm.MultiSpeakerVoiceConfig) *pb.MultiSpeakerVoiceConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.MultiSpeakerVoiceConfig{}
+	out.SpeakerVoiceConfigs = direct.Slice_ToProto(mapCtx, in.SpeakerVoiceConfigs, SpeakerVoiceConfig_ToProto)
+	return out
+}
+
+func NasJobOutputObservedState_FromProto(mapCtx *direct.MapContext, in *pb.NasJobOutput) *krm.NasJobOutputObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.NasJobOutputObservedState{}
+	out.MultiTrialJobOutput = NasJobOutput_MultiTrialJobOutputObservedState_FromProto(mapCtx, in.GetMultiTrialJobOutput())
+	return out
+}
+
+func NasJobOutputObservedState_ToProto(mapCtx *direct.MapContext, in *krm.NasJobOutputObservedState) *pb.NasJobOutput {
+	if in == nil {
+		return nil
+	}
+	out := &pb.NasJobOutput{}
+	if oneof := NasJobOutput_MultiTrialJobOutputObservedState_ToProto(mapCtx, in.MultiTrialJobOutput); oneof != nil {
+		out.Output = &pb.NasJobOutput_MultiTrialJobOutput_{MultiTrialJobOutput: oneof}
+	}
+	return out
+}
+
+func NasJobOutput_MultiTrialJobOutputObservedState_FromProto(mapCtx *direct.MapContext, in *pb.NasJobOutput_MultiTrialJobOutput) *krm.NasJobOutput_MultiTrialJobOutputObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.NasJobOutput_MultiTrialJobOutputObservedState{}
+	out.SearchTrials = direct.Slice_FromProto(mapCtx, in.SearchTrials, NasTrialObservedState_FromProto)
+	out.TrainTrials = direct.Slice_FromProto(mapCtx, in.TrainTrials, NasTrialObservedState_FromProto)
+	return out
+}
+
+func NasJobOutput_MultiTrialJobOutputObservedState_ToProto(mapCtx *direct.MapContext, in *krm.NasJobOutput_MultiTrialJobOutputObservedState) *pb.NasJobOutput_MultiTrialJobOutput {
+	if in == nil {
+		return nil
+	}
+	out := &pb.NasJobOutput_MultiTrialJobOutput{}
+	out.SearchTrials = direct.Slice_ToProto(mapCtx, in.SearchTrials, NasTrialObservedState_ToProto)
+	out.TrainTrials = direct.Slice_ToProto(mapCtx, in.TrainTrials, NasTrialObservedState_ToProto)
+	return out
+}
+
+func NasJobSpec_FromProto(mapCtx *direct.MapContext, in *pb.NasJobSpec) *krm.NasJobSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.NasJobSpec{}
+	out.MultiTrialAlgorithmSpec = NasJobSpec_MultiTrialAlgorithmSpec_FromProto(mapCtx, in.GetMultiTrialAlgorithmSpec())
+	// MISSING: ResumeNasJobID
+	out.SearchSpaceSpec = direct.LazyPtr(in.GetSearchSpaceSpec())
+	return out
+}
+
+func NasJobSpec_ToProto(mapCtx *direct.MapContext, in *krm.NasJobSpec) *pb.NasJobSpec {
+	if in == nil {
+		return nil
+	}
+	out := &pb.NasJobSpec{}
+	if oneof := NasJobSpec_MultiTrialAlgorithmSpec_ToProto(mapCtx, in.MultiTrialAlgorithmSpec); oneof != nil {
+		out.NasAlgorithmSpec = &pb.NasJobSpec_MultiTrialAlgorithmSpec_{MultiTrialAlgorithmSpec: oneof}
+	}
+	// MISSING: ResumeNasJobID
+	out.SearchSpaceSpec = direct.ValueOf(in.SearchSpaceSpec)
+	return out
+}
+
+func NasJobSpec_MultiTrialAlgorithmSpec_FromProto(mapCtx *direct.MapContext, in *pb.NasJobSpec_MultiTrialAlgorithmSpec) *krm.NasJobSpec_MultiTrialAlgorithmSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.NasJobSpec_MultiTrialAlgorithmSpec{}
+	out.MultiTrialAlgorithm = direct.Enum_FromProto(mapCtx, in.GetMultiTrialAlgorithm())
+	out.Metric = NasJobSpec_MultiTrialAlgorithmSpec_MetricSpec_FromProto(mapCtx, in.GetMetric())
+	out.SearchTrialSpec = NasJobSpec_MultiTrialAlgorithmSpec_SearchTrialSpec_FromProto(mapCtx, in.GetSearchTrialSpec())
+	out.TrainTrialSpec = NasJobSpec_MultiTrialAlgorithmSpec_TrainTrialSpec_FromProto(mapCtx, in.GetTrainTrialSpec())
+	return out
+}
+
+func NasJobSpec_MultiTrialAlgorithmSpec_ToProto(mapCtx *direct.MapContext, in *krm.NasJobSpec_MultiTrialAlgorithmSpec) *pb.NasJobSpec_MultiTrialAlgorithmSpec {
+	if in == nil {
+		return nil
+	}
+	out := &pb.NasJobSpec_MultiTrialAlgorithmSpec{}
+	out.MultiTrialAlgorithm = direct.Enum_ToProto[pb.NasJobSpec_MultiTrialAlgorithmSpec_MultiTrialAlgorithm](mapCtx, in.MultiTrialAlgorithm)
+	out.Metric = NasJobSpec_MultiTrialAlgorithmSpec_MetricSpec_ToProto(mapCtx, in.Metric)
+	out.SearchTrialSpec = NasJobSpec_MultiTrialAlgorithmSpec_SearchTrialSpec_ToProto(mapCtx, in.SearchTrialSpec)
+	out.TrainTrialSpec = NasJobSpec_MultiTrialAlgorithmSpec_TrainTrialSpec_ToProto(mapCtx, in.TrainTrialSpec)
+	return out
+}
+
+func NasJobSpec_MultiTrialAlgorithmSpec_MetricSpec_FromProto(mapCtx *direct.MapContext, in *pb.NasJobSpec_MultiTrialAlgorithmSpec_MetricSpec) *krm.NasJobSpec_MultiTrialAlgorithmSpec_MetricSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.NasJobSpec_MultiTrialAlgorithmSpec_MetricSpec{}
+	out.MetricID = direct.LazyPtr(in.GetMetricId())
+	out.Goal = direct.Enum_FromProto(mapCtx, in.GetGoal())
+	return out
+}
+
+func NasJobSpec_MultiTrialAlgorithmSpec_MetricSpec_ToProto(mapCtx *direct.MapContext, in *krm.NasJobSpec_MultiTrialAlgorithmSpec_MetricSpec) *pb.NasJobSpec_MultiTrialAlgorithmSpec_MetricSpec {
+	if in == nil {
+		return nil
+	}
+	out := &pb.NasJobSpec_MultiTrialAlgorithmSpec_MetricSpec{}
+	out.MetricId = direct.ValueOf(in.MetricID)
+	out.Goal = direct.Enum_ToProto[pb.NasJobSpec_MultiTrialAlgorithmSpec_MetricSpec_GoalType](mapCtx, in.Goal)
+	return out
+}
+
+func NasJobSpec_MultiTrialAlgorithmSpec_SearchTrialSpec_FromProto(mapCtx *direct.MapContext, in *pb.NasJobSpec_MultiTrialAlgorithmSpec_SearchTrialSpec) *krm.NasJobSpec_MultiTrialAlgorithmSpec_SearchTrialSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.NasJobSpec_MultiTrialAlgorithmSpec_SearchTrialSpec{}
+	out.SearchTrialJobSpec = CustomJobSpecWithRequired_FromProto(mapCtx, in.GetSearchTrialJobSpec())
+	out.MaxTrialCount = direct.LazyPtr(in.GetMaxTrialCount())
+	out.MaxParallelTrialCount = direct.LazyPtr(in.GetMaxParallelTrialCount())
+	out.MaxFailedTrialCount = direct.LazyPtr(in.GetMaxFailedTrialCount())
+	return out
+}
+
+func NasJobSpec_MultiTrialAlgorithmSpec_SearchTrialSpec_ToProto(mapCtx *direct.MapContext, in *krm.NasJobSpec_MultiTrialAlgorithmSpec_SearchTrialSpec) *pb.NasJobSpec_MultiTrialAlgorithmSpec_SearchTrialSpec {
+	if in == nil {
+		return nil
+	}
+	out := &pb.NasJobSpec_MultiTrialAlgorithmSpec_SearchTrialSpec{}
+	out.SearchTrialJobSpec = CustomJobSpecWithRequired_ToProto(mapCtx, in.SearchTrialJobSpec)
+	out.MaxTrialCount = direct.ValueOf(in.MaxTrialCount)
+	out.MaxParallelTrialCount = direct.ValueOf(in.MaxParallelTrialCount)
+	out.MaxFailedTrialCount = direct.ValueOf(in.MaxFailedTrialCount)
+	return out
+}
+
+func NasJobSpec_MultiTrialAlgorithmSpec_TrainTrialSpec_FromProto(mapCtx *direct.MapContext, in *pb.NasJobSpec_MultiTrialAlgorithmSpec_TrainTrialSpec) *krm.NasJobSpec_MultiTrialAlgorithmSpec_TrainTrialSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.NasJobSpec_MultiTrialAlgorithmSpec_TrainTrialSpec{}
+	out.TrainTrialJobSpec = CustomJobSpecWithRequired_FromProto(mapCtx, in.GetTrainTrialJobSpec())
+	out.MaxParallelTrialCount = direct.LazyPtr(in.GetMaxParallelTrialCount())
+	out.Frequency = direct.LazyPtr(in.GetFrequency())
+	return out
+}
+
+func NasJobSpec_MultiTrialAlgorithmSpec_TrainTrialSpec_ToProto(mapCtx *direct.MapContext, in *krm.NasJobSpec_MultiTrialAlgorithmSpec_TrainTrialSpec) *pb.NasJobSpec_MultiTrialAlgorithmSpec_TrainTrialSpec {
+	if in == nil {
+		return nil
+	}
+	out := &pb.NasJobSpec_MultiTrialAlgorithmSpec_TrainTrialSpec{}
+	out.TrainTrialJobSpec = CustomJobSpecWithRequired_ToProto(mapCtx, in.TrainTrialJobSpec)
+	out.MaxParallelTrialCount = direct.ValueOf(in.MaxParallelTrialCount)
+	out.Frequency = direct.ValueOf(in.Frequency)
+	return out
+}
+
+func NasTrialObservedState_FromProto(mapCtx *direct.MapContext, in *pb.NasTrial) *krm.NasTrialObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.NasTrialObservedState{}
+	out.ID = direct.LazyPtr(in.GetId())
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	out.FinalMeasurement = MeasurementObservedState_FromProto(mapCtx, in.GetFinalMeasurement())
+	out.StartTime = direct.StringTimestamp_FromProto(mapCtx, in.GetStartTime())
+	out.EndTime = direct.StringTimestamp_FromProto(mapCtx, in.GetEndTime())
+	return out
+}
+
+func NasTrialObservedState_ToProto(mapCtx *direct.MapContext, in *krm.NasTrialObservedState) *pb.NasTrial {
+	if in == nil {
+		return nil
+	}
+	out := &pb.NasTrial{}
+	out.Id = direct.ValueOf(in.ID)
+	out.State = direct.Enum_ToProto[pb.NasTrial_State](mapCtx, in.State)
+	out.FinalMeasurement = MeasurementObservedState_ToProto(mapCtx, in.FinalMeasurement)
+	out.StartTime = direct.StringTimestamp_ToProto(mapCtx, in.StartTime)
+	out.EndTime = direct.StringTimestamp_ToProto(mapCtx, in.EndTime)
 	return out
 }
 
@@ -1228,6 +5497,90 @@ func NetworkSpec_ToProto(mapCtx *direct.MapContext, in *krm.NetworkSpec) *pb.Net
 }
 */
 
+func NfsMount_FromProto(mapCtx *direct.MapContext, in *pb.NfsMount) *krm.NfsMount {
+	if in == nil {
+		return nil
+	}
+	out := &krm.NfsMount{}
+	out.Server = direct.LazyPtr(in.GetServer())
+	out.Path = direct.LazyPtr(in.GetPath())
+	out.MountPoint = direct.LazyPtr(in.GetMountPoint())
+	return out
+}
+
+func NfsMount_ToProto(mapCtx *direct.MapContext, in *krm.NfsMount) *pb.NfsMount {
+	if in == nil {
+		return nil
+	}
+	out := &pb.NfsMount{}
+	out.Server = direct.ValueOf(in.Server)
+	out.Path = direct.ValueOf(in.Path)
+	out.MountPoint = direct.ValueOf(in.MountPoint)
+	return out
+}
+
+func NfsMountWithRequired_FromProto(mapCtx *direct.MapContext, in *pb.NfsMount) *krm.NfsMountWithRequired {
+	if in == nil {
+		return nil
+	}
+	out := &krm.NfsMountWithRequired{}
+	out.Server = direct.LazyPtr(in.GetServer())
+	out.Path = direct.LazyPtr(in.GetPath())
+	out.MountPoint = direct.LazyPtr(in.GetMountPoint())
+	return out
+}
+
+func NfsMountWithRequired_ToProto(mapCtx *direct.MapContext, in *krm.NfsMountWithRequired) *pb.NfsMount {
+	if in == nil {
+		return nil
+	}
+	out := &pb.NfsMount{}
+	out.Server = direct.ValueOf(in.Server)
+	out.Path = direct.ValueOf(in.Path)
+	out.MountPoint = direct.ValueOf(in.MountPoint)
+	return out
+}
+
+func NotebookEUCConfig_FromProto(mapCtx *direct.MapContext, in *pb.NotebookEucConfig) *krm.NotebookEUCConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.NotebookEUCConfig{}
+	out.EUCDisabled = direct.LazyPtr(in.GetEucDisabled())
+	// MISSING: BypassActasCheck
+	return out
+}
+
+func NotebookEUCConfig_ToProto(mapCtx *direct.MapContext, in *krm.NotebookEUCConfig) *pb.NotebookEucConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.NotebookEucConfig{}
+	out.EucDisabled = direct.ValueOf(in.EUCDisabled)
+	// MISSING: BypassActasCheck
+	return out
+}
+
+func NotebookEUCConfigObservedState_FromProto(mapCtx *direct.MapContext, in *pb.NotebookEucConfig) *krm.NotebookEUCConfigObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.NotebookEUCConfigObservedState{}
+	// MISSING: EUCDisabled
+	out.BypassActasCheck = direct.LazyPtr(in.GetBypassActasCheck())
+	return out
+}
+
+func NotebookEUCConfigObservedState_ToProto(mapCtx *direct.MapContext, in *krm.NotebookEUCConfigObservedState) *pb.NotebookEucConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.NotebookEucConfig{}
+	// MISSING: EUCDisabled
+	out.BypassActasCheck = direct.ValueOf(in.BypassActasCheck)
+	return out
+}
+
 /* found existing non-generated mapping function "NotebookExecutionJob_FromProto", skipping
 func NotebookExecutionJob_FromProto(mapCtx *direct.MapContext, in *pb.NotebookExecutionJob) *krm.NotebookExecutionJob {
 	if in == nil {
@@ -1262,67 +5615,68 @@ func NotebookExecutionJob_FromProto(mapCtx *direct.MapContext, in *pb.NotebookEx
 }
 */
 
-/*
-found existing non-generated mapping function "NotebookExecutionJob_ToProto", skipping
-
-	func NotebookExecutionJob_ToProto(mapCtx *direct.MapContext, in *krm.NotebookExecutionJob) *pb.NotebookExecutionJob {
-		if in == nil {
-			return nil
-		}
-		out := &pb.NotebookExecutionJob{}
-		if oneof := NotebookExecutionJob_DataformRepositorySource_ToProto(mapCtx, in.DataformRepositorySource); oneof != nil {
-			out.NotebookSource = &pb.NotebookExecutionJob_DataformRepositorySource_{DataformRepositorySource: oneof}
-		}
-		if oneof := NotebookExecutionJob_GCSNotebookSource_ToProto(mapCtx, in.GCSNotebookSource); oneof != nil {
-			out.NotebookSource = &pb.NotebookExecutionJob_GcsNotebookSource_{GcsNotebookSource: oneof}
-		}
-		if oneof := NotebookExecutionJob_DirectNotebookSource_ToProto(mapCtx, in.DirectNotebookSource); oneof != nil {
-			out.NotebookSource = &pb.NotebookExecutionJob_DirectNotebookSource_{DirectNotebookSource: oneof}
-		}
-		if oneof := NotebookExecutionJob_NotebookRuntimeTemplateResourceName_ToProto(mapCtx, in.NotebookRuntimeTemplateResourceName); oneof != nil {
-			out.EnvironmentSpec = oneof
-		}
-		if oneof := NotebookExecutionJob_CustomEnvironmentSpec_ToProto(mapCtx, in.CustomEnvironmentSpec); oneof != nil {
-			out.EnvironmentSpec = &pb.NotebookExecutionJob_CustomEnvironmentSpec_{CustomEnvironmentSpec: oneof}
-		}
-		if in.GCSOutputURIRef != nil {
-			out.GcsOutputUri = in.GCSOutputURIRef.External
-		}
-		if oneof := NotebookExecutionJob_ExecutionUser_ToProto(mapCtx, in.ExecutionUser); oneof != nil {
-			out.ExecutionIdentity = oneof
-		}
-		if in.ServiceAccountRef != nil {
-			out.ServiceAccount = in.ServiceAccountRef.External
-		}
-		if oneof := NotebookExecutionJob_WorkbenchRuntime_ToProto(mapCtx, in.WorkbenchRuntime); oneof != nil {
-			out.RuntimeEnvironment = &pb.NotebookExecutionJob_WorkbenchRuntime_{WorkbenchRuntime: oneof}
-		}
-		// MISSING: Name
-		out.DisplayName = direct.ValueOf(in.DisplayName)
-		out.ExecutionTimeout = direct.StringDuration_ToProto(mapCtx, in.ExecutionTimeout)
-		// MISSING: ScheduleResourceName
-		// MISSING: JobState
-		// MISSING: Status
-		// MISSING: CreateTime
-		// MISSING: UpdateTime
-		out.Labels = in.Labels
-		out.KernelName = direct.ValueOf(in.KernelName)
-		out.EncryptionSpec = EncryptionSpec_ToProto(mapCtx, in.EncryptionSpec)
-		return out
+/* found existing non-generated mapping function "NotebookExecutionJob_ToProto", skipping
+func NotebookExecutionJob_ToProto(mapCtx *direct.MapContext, in *krm.NotebookExecutionJob) *pb.NotebookExecutionJob {
+	if in == nil {
+		return nil
 	}
+	out := &pb.NotebookExecutionJob{}
+	if oneof := NotebookExecutionJob_DataformRepositorySource_ToProto(mapCtx, in.DataformRepositorySource); oneof != nil {
+		out.NotebookSource = &pb.NotebookExecutionJob_DataformRepositorySource_{DataformRepositorySource: oneof}
+	}
+	if oneof := NotebookExecutionJob_GCSNotebookSource_ToProto(mapCtx, in.GCSNotebookSource); oneof != nil {
+		out.NotebookSource = &pb.NotebookExecutionJob_GcsNotebookSource_{GcsNotebookSource: oneof}
+	}
+	if oneof := NotebookExecutionJob_DirectNotebookSource_ToProto(mapCtx, in.DirectNotebookSource); oneof != nil {
+		out.NotebookSource = &pb.NotebookExecutionJob_DirectNotebookSource_{DirectNotebookSource: oneof}
+	}
+	if oneof := NotebookExecutionJob_NotebookRuntimeTemplateResourceName_ToProto(mapCtx, in.NotebookRuntimeTemplateResourceName); oneof != nil {
+		out.EnvironmentSpec = oneof
+	}
+	if oneof := NotebookExecutionJob_CustomEnvironmentSpec_ToProto(mapCtx, in.CustomEnvironmentSpec); oneof != nil {
+		out.EnvironmentSpec = &pb.NotebookExecutionJob_CustomEnvironmentSpec_{CustomEnvironmentSpec: oneof}
+	}
+	if in.GCSOutputURIRef != nil {
+		out.GcsOutputUri = in.GCSOutputURIRef.External
+	}
+	if oneof := NotebookExecutionJob_ExecutionUser_ToProto(mapCtx, in.ExecutionUser); oneof != nil {
+		out.ExecutionIdentity = oneof
+	}
+	if in.ServiceAccountRef != nil {
+		out.ServiceAccount = in.ServiceAccountRef.External
+	}
+	if oneof := NotebookExecutionJob_WorkbenchRuntime_ToProto(mapCtx, in.WorkbenchRuntime); oneof != nil {
+		out.RuntimeEnvironment = &pb.NotebookExecutionJob_WorkbenchRuntime_{WorkbenchRuntime: oneof}
+	}
+	// MISSING: Name
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	out.ExecutionTimeout = direct.StringDuration_ToProto(mapCtx, in.ExecutionTimeout)
+	// MISSING: ScheduleResourceName
+	// MISSING: JobState
+	// MISSING: Status
+	// MISSING: CreateTime
+	// MISSING: UpdateTime
+	out.Labels = in.Labels
+	out.KernelName = direct.ValueOf(in.KernelName)
+	out.EncryptionSpec = EncryptionSpec_ToProto(mapCtx, in.EncryptionSpec)
+	return out
+}
 */
+
 func NotebookExecutionJob_NotebookRuntimeTemplateResourceName_ToProto(mapCtx *direct.MapContext, in *string) *pb.NotebookExecutionJob_NotebookRuntimeTemplateResourceName {
 	if in == nil {
 		return nil
 	}
 	return &pb.NotebookExecutionJob_NotebookRuntimeTemplateResourceName{NotebookRuntimeTemplateResourceName: *in}
 }
+
 func NotebookExecutionJob_ExecutionUser_ToProto(mapCtx *direct.MapContext, in *string) *pb.NotebookExecutionJob_ExecutionUser {
 	if in == nil {
 		return nil
 	}
 	return &pb.NotebookExecutionJob_ExecutionUser{ExecutionUser: *in}
 }
+
 func NotebookExecutionJobObservedState_FromProto(mapCtx *direct.MapContext, in *pb.NotebookExecutionJob) *krm.NotebookExecutionJobObservedState {
 	if in == nil {
 		return nil
@@ -1350,6 +5704,7 @@ func NotebookExecutionJobObservedState_FromProto(mapCtx *direct.MapContext, in *
 	// MISSING: EncryptionSpec
 	return out
 }
+
 func NotebookExecutionJobObservedState_ToProto(mapCtx *direct.MapContext, in *krm.NotebookExecutionJobObservedState) *pb.NotebookExecutionJob {
 	if in == nil {
 		return nil
@@ -1377,6 +5732,7 @@ func NotebookExecutionJobObservedState_ToProto(mapCtx *direct.MapContext, in *kr
 	// MISSING: EncryptionSpec
 	return out
 }
+
 func NotebookExecutionJob_CustomEnvironmentSpec_FromProto(mapCtx *direct.MapContext, in *pb.NotebookExecutionJob_CustomEnvironmentSpec) *krm.NotebookExecutionJob_CustomEnvironmentSpec {
 	if in == nil {
 		return nil
@@ -1387,12 +5743,35 @@ func NotebookExecutionJob_CustomEnvironmentSpec_FromProto(mapCtx *direct.MapCont
 	out.NetworkSpec = NetworkSpec_FromProto(mapCtx, in.GetNetworkSpec())
 	return out
 }
+
 func NotebookExecutionJob_CustomEnvironmentSpec_ToProto(mapCtx *direct.MapContext, in *krm.NotebookExecutionJob_CustomEnvironmentSpec) *pb.NotebookExecutionJob_CustomEnvironmentSpec {
 	if in == nil {
 		return nil
 	}
 	out := &pb.NotebookExecutionJob_CustomEnvironmentSpec{}
 	out.MachineSpec = MachineSpec_ToProto(mapCtx, in.MachineSpec)
+	out.PersistentDiskSpec = PersistentDiskSpec_ToProto(mapCtx, in.PersistentDiskSpec)
+	out.NetworkSpec = NetworkSpec_ToProto(mapCtx, in.NetworkSpec)
+	return out
+}
+
+func NotebookExecutionJob_CustomEnvironmentSpecWithRequired_FromProto(mapCtx *direct.MapContext, in *pb.NotebookExecutionJob_CustomEnvironmentSpec) *krm.NotebookExecutionJob_CustomEnvironmentSpecWithRequired {
+	if in == nil {
+		return nil
+	}
+	out := &krm.NotebookExecutionJob_CustomEnvironmentSpecWithRequired{}
+	out.MachineSpec = MachineSpecWithRequired_FromProto(mapCtx, in.GetMachineSpec())
+	out.PersistentDiskSpec = PersistentDiskSpec_FromProto(mapCtx, in.GetPersistentDiskSpec())
+	out.NetworkSpec = NetworkSpec_FromProto(mapCtx, in.GetNetworkSpec())
+	return out
+}
+
+func NotebookExecutionJob_CustomEnvironmentSpecWithRequired_ToProto(mapCtx *direct.MapContext, in *krm.NotebookExecutionJob_CustomEnvironmentSpecWithRequired) *pb.NotebookExecutionJob_CustomEnvironmentSpec {
+	if in == nil {
+		return nil
+	}
+	out := &pb.NotebookExecutionJob_CustomEnvironmentSpec{}
+	out.MachineSpec = MachineSpecWithRequired_ToProto(mapCtx, in.MachineSpec)
 	out.PersistentDiskSpec = PersistentDiskSpec_ToProto(mapCtx, in.PersistentDiskSpec)
 	out.NetworkSpec = NetworkSpec_ToProto(mapCtx, in.NetworkSpec)
 	return out
@@ -1410,19 +5789,18 @@ func NotebookExecutionJob_DataformRepositorySource_FromProto(mapCtx *direct.MapC
 }
 */
 
-/*
-found existing non-generated mapping function "NotebookExecutionJob_DataformRepositorySource_ToProto", skipping
-
-	func NotebookExecutionJob_DataformRepositorySource_ToProto(mapCtx *direct.MapContext, in *krm.NotebookExecutionJob_DataformRepositorySource) *pb.NotebookExecutionJob_DataformRepositorySource {
-		if in == nil {
-			return nil
-		}
-		out := &pb.NotebookExecutionJob_DataformRepositorySource{}
-		// MISSING: DataformRepositoryResourceName
-		out.CommitSha = direct.ValueOf(in.CommitSha)
-		return out
+/* found existing non-generated mapping function "NotebookExecutionJob_DataformRepositorySource_ToProto", skipping
+func NotebookExecutionJob_DataformRepositorySource_ToProto(mapCtx *direct.MapContext, in *krm.NotebookExecutionJob_DataformRepositorySource) *pb.NotebookExecutionJob_DataformRepositorySource {
+	if in == nil {
+		return nil
 	}
+	out := &pb.NotebookExecutionJob_DataformRepositorySource{}
+	// MISSING: DataformRepositoryResourceName
+	out.CommitSha = direct.ValueOf(in.CommitSha)
+	return out
+}
 */
+
 func NotebookExecutionJob_DirectNotebookSource_FromProto(mapCtx *direct.MapContext, in *pb.NotebookExecutionJob_DirectNotebookSource) *krm.NotebookExecutionJob_DirectNotebookSource {
 	if in == nil {
 		return nil
@@ -1431,6 +5809,7 @@ func NotebookExecutionJob_DirectNotebookSource_FromProto(mapCtx *direct.MapConte
 	out.Content = in.GetContent()
 	return out
 }
+
 func NotebookExecutionJob_DirectNotebookSource_ToProto(mapCtx *direct.MapContext, in *krm.NotebookExecutionJob_DirectNotebookSource) *pb.NotebookExecutionJob_DirectNotebookSource {
 	if in == nil {
 		return nil
@@ -1439,6 +5818,7 @@ func NotebookExecutionJob_DirectNotebookSource_ToProto(mapCtx *direct.MapContext
 	out.Content = in.Content
 	return out
 }
+
 func NotebookExecutionJob_GCSNotebookSource_FromProto(mapCtx *direct.MapContext, in *pb.NotebookExecutionJob_GcsNotebookSource) *krm.NotebookExecutionJob_GCSNotebookSource {
 	if in == nil {
 		return nil
@@ -1448,6 +5828,7 @@ func NotebookExecutionJob_GCSNotebookSource_FromProto(mapCtx *direct.MapContext,
 	out.Generation = direct.LazyPtr(in.GetGeneration())
 	return out
 }
+
 func NotebookExecutionJob_GCSNotebookSource_ToProto(mapCtx *direct.MapContext, in *krm.NotebookExecutionJob_GCSNotebookSource) *pb.NotebookExecutionJob_GcsNotebookSource {
 	if in == nil {
 		return nil
@@ -1457,6 +5838,7 @@ func NotebookExecutionJob_GCSNotebookSource_ToProto(mapCtx *direct.MapContext, i
 	out.Generation = direct.ValueOf(in.Generation)
 	return out
 }
+
 func NotebookExecutionJob_WorkbenchRuntime_FromProto(mapCtx *direct.MapContext, in *pb.NotebookExecutionJob_WorkbenchRuntime) *krm.NotebookExecutionJob_WorkbenchRuntime {
 	if in == nil {
 		return nil
@@ -1464,6 +5846,7 @@ func NotebookExecutionJob_WorkbenchRuntime_FromProto(mapCtx *direct.MapContext, 
 	out := &krm.NotebookExecutionJob_WorkbenchRuntime{}
 	return out
 }
+
 func NotebookExecutionJob_WorkbenchRuntime_ToProto(mapCtx *direct.MapContext, in *krm.NotebookExecutionJob_WorkbenchRuntime) *pb.NotebookExecutionJob_WorkbenchRuntime {
 	if in == nil {
 		return nil
@@ -1471,6 +5854,241 @@ func NotebookExecutionJob_WorkbenchRuntime_ToProto(mapCtx *direct.MapContext, in
 	out := &pb.NotebookExecutionJob_WorkbenchRuntime{}
 	return out
 }
+
+func NotebookIdleShutdownConfig_FromProto(mapCtx *direct.MapContext, in *pb.NotebookIdleShutdownConfig) *krm.NotebookIdleShutdownConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.NotebookIdleShutdownConfig{}
+	out.IdleTimeout = direct.StringDuration_FromProto(mapCtx, in.GetIdleTimeout())
+	out.IdleShutdownDisabled = direct.LazyPtr(in.GetIdleShutdownDisabled())
+	return out
+}
+
+func NotebookIdleShutdownConfig_ToProto(mapCtx *direct.MapContext, in *krm.NotebookIdleShutdownConfig) *pb.NotebookIdleShutdownConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.NotebookIdleShutdownConfig{}
+	out.IdleTimeout = direct.StringDuration_ToProto(mapCtx, in.IdleTimeout)
+	out.IdleShutdownDisabled = direct.ValueOf(in.IdleShutdownDisabled)
+	return out
+}
+
+func NotebookSoftwareConfig_FromProto(mapCtx *direct.MapContext, in *pb.NotebookSoftwareConfig) *krm.NotebookSoftwareConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.NotebookSoftwareConfig{}
+	out.ColabImage = ColabImage_FromProto(mapCtx, in.GetColabImage())
+	out.Env = direct.Slice_FromProto(mapCtx, in.Env, EnvVarWithRequired_FromProto)
+	out.PostStartupScriptConfig = PostStartupScriptConfig_FromProto(mapCtx, in.GetPostStartupScriptConfig())
+	return out
+}
+
+func NotebookSoftwareConfig_ToProto(mapCtx *direct.MapContext, in *krm.NotebookSoftwareConfig) *pb.NotebookSoftwareConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.NotebookSoftwareConfig{}
+	if oneof := ColabImage_ToProto(mapCtx, in.ColabImage); oneof != nil {
+		out.RuntimeImage = &pb.NotebookSoftwareConfig_ColabImage{ColabImage: oneof}
+	}
+	out.Env = direct.Slice_ToProto(mapCtx, in.Env, EnvVarWithRequired_ToProto)
+	out.PostStartupScriptConfig = PostStartupScriptConfig_ToProto(mapCtx, in.PostStartupScriptConfig)
+	return out
+}
+
+func NotebookSoftwareConfigObservedState_FromProto(mapCtx *direct.MapContext, in *pb.NotebookSoftwareConfig) *krm.NotebookSoftwareConfigObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.NotebookSoftwareConfigObservedState{}
+	out.ColabImage = ColabImageObservedState_FromProto(mapCtx, in.GetColabImage())
+	// MISSING: Env
+	// MISSING: PostStartupScriptConfig
+	return out
+}
+
+func NotebookSoftwareConfigObservedState_ToProto(mapCtx *direct.MapContext, in *krm.NotebookSoftwareConfigObservedState) *pb.NotebookSoftwareConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.NotebookSoftwareConfig{}
+	if oneof := ColabImageObservedState_ToProto(mapCtx, in.ColabImage); oneof != nil {
+		out.RuntimeImage = &pb.NotebookSoftwareConfig_ColabImage{ColabImage: oneof}
+	}
+	// MISSING: Env
+	// MISSING: PostStartupScriptConfig
+	return out
+}
+
+func OnlineEvaluatorCloudObservability_FromProto(mapCtx *direct.MapContext, in *aiplatformdirectpb.OnlineEvaluator_CloudObservability) *krm.OnlineEvaluatorCloudObservability {
+	if in == nil {
+		return nil
+	}
+	out := &krm.OnlineEvaluatorCloudObservability{}
+	out.TraceScope = OnlineEvaluatorCloudObservabilityTraceScope_FromProto(mapCtx, in.GetTraceScope())
+	out.OpenTelemetry = OnlineEvaluatorCloudObservabilityOpenTelemetry_FromProto(mapCtx, in.GetOpenTelemetry())
+	out.LogView = direct.LazyPtr(in.GetLogView())
+	out.TraceView = direct.LazyPtr(in.GetTraceView())
+	return out
+}
+
+func OnlineEvaluatorCloudObservability_ToProto(mapCtx *direct.MapContext, in *krm.OnlineEvaluatorCloudObservability) *aiplatformdirectpb.OnlineEvaluator_CloudObservability {
+	if in == nil {
+		return nil
+	}
+	out := &aiplatformdirectpb.OnlineEvaluator_CloudObservability{}
+	if oneof := OnlineEvaluatorCloudObservabilityTraceScope_ToProto(mapCtx, in.TraceScope); oneof != nil {
+		out.EvalScope = &aiplatformdirectpb.OnlineEvaluator_CloudObservability_TraceScope_{TraceScope: oneof}
+	}
+	if oneof := OnlineEvaluatorCloudObservabilityOpenTelemetry_ToProto(mapCtx, in.OpenTelemetry); oneof != nil {
+		out.Convention = &aiplatformdirectpb.OnlineEvaluator_CloudObservability_OpenTelemetry_{OpenTelemetry: oneof}
+	}
+	out.LogView = direct.ValueOf(in.LogView)
+	out.TraceView = direct.ValueOf(in.TraceView)
+	return out
+}
+
+func OnlineEvaluatorCloudObservabilityNumericPredicate_FromProto(mapCtx *direct.MapContext, in *aiplatformdirectpb.OnlineEvaluator_CloudObservability_NumericPredicate) *krm.OnlineEvaluatorCloudObservabilityNumericPredicate {
+	if in == nil {
+		return nil
+	}
+	out := &krm.OnlineEvaluatorCloudObservabilityNumericPredicate{}
+	out.ComparisonOperator = direct.Enum_FromProto(mapCtx, in.GetComparisonOperator())
+	out.Value = direct.LazyPtr(in.GetValue())
+	return out
+}
+
+func OnlineEvaluatorCloudObservabilityNumericPredicate_ToProto(mapCtx *direct.MapContext, in *krm.OnlineEvaluatorCloudObservabilityNumericPredicate) *aiplatformdirectpb.OnlineEvaluator_CloudObservability_NumericPredicate {
+	if in == nil {
+		return nil
+	}
+	out := &aiplatformdirectpb.OnlineEvaluator_CloudObservability_NumericPredicate{}
+	out.ComparisonOperator = direct.Enum_ToProto[aiplatformdirectpb.OnlineEvaluator_CloudObservability_NumericPredicate_ComparisonOperator](mapCtx, in.ComparisonOperator)
+	out.Value = direct.ValueOf(in.Value)
+	return out
+}
+
+func OnlineEvaluatorCloudObservabilityOpenTelemetry_FromProto(mapCtx *direct.MapContext, in *aiplatformdirectpb.OnlineEvaluator_CloudObservability_OpenTelemetry) *krm.OnlineEvaluatorCloudObservabilityOpenTelemetry {
+	if in == nil {
+		return nil
+	}
+	out := &krm.OnlineEvaluatorCloudObservabilityOpenTelemetry{}
+	out.SemconvVersion = direct.LazyPtr(in.GetSemconvVersion())
+	return out
+}
+
+func OnlineEvaluatorCloudObservabilityOpenTelemetry_ToProto(mapCtx *direct.MapContext, in *krm.OnlineEvaluatorCloudObservabilityOpenTelemetry) *aiplatformdirectpb.OnlineEvaluator_CloudObservability_OpenTelemetry {
+	if in == nil {
+		return nil
+	}
+	out := &aiplatformdirectpb.OnlineEvaluator_CloudObservability_OpenTelemetry{}
+	out.SemconvVersion = direct.ValueOf(in.SemconvVersion)
+	return out
+}
+
+func OnlineEvaluatorCloudObservabilityTraceScope_FromProto(mapCtx *direct.MapContext, in *aiplatformdirectpb.OnlineEvaluator_CloudObservability_TraceScope) *krm.OnlineEvaluatorCloudObservabilityTraceScope {
+	if in == nil {
+		return nil
+	}
+	out := &krm.OnlineEvaluatorCloudObservabilityTraceScope{}
+	out.Filter = direct.Slice_FromProto(mapCtx, in.Filter, OnlineEvaluatorCloudObservabilityTraceScopePredicate_FromProto)
+	return out
+}
+
+func OnlineEvaluatorCloudObservabilityTraceScope_ToProto(mapCtx *direct.MapContext, in *krm.OnlineEvaluatorCloudObservabilityTraceScope) *aiplatformdirectpb.OnlineEvaluator_CloudObservability_TraceScope {
+	if in == nil {
+		return nil
+	}
+	out := &aiplatformdirectpb.OnlineEvaluator_CloudObservability_TraceScope{}
+	out.Filter = direct.Slice_ToProto(mapCtx, in.Filter, OnlineEvaluatorCloudObservabilityTraceScopePredicate_ToProto)
+	return out
+}
+
+func OnlineEvaluatorCloudObservabilityTraceScopePredicate_FromProto(mapCtx *direct.MapContext, in *aiplatformdirectpb.OnlineEvaluator_CloudObservability_TraceScope_Predicate) *krm.OnlineEvaluatorCloudObservabilityTraceScopePredicate {
+	if in == nil {
+		return nil
+	}
+	out := &krm.OnlineEvaluatorCloudObservabilityTraceScopePredicate{}
+	out.Duration = OnlineEvaluatorCloudObservabilityNumericPredicate_FromProto(mapCtx, in.GetDuration())
+	out.TotalTokenUsage = OnlineEvaluatorCloudObservabilityNumericPredicate_FromProto(mapCtx, in.GetTotalTokenUsage())
+	return out
+}
+
+func OnlineEvaluatorCloudObservabilityTraceScopePredicate_ToProto(mapCtx *direct.MapContext, in *krm.OnlineEvaluatorCloudObservabilityTraceScopePredicate) *aiplatformdirectpb.OnlineEvaluator_CloudObservability_TraceScope_Predicate {
+	if in == nil {
+		return nil
+	}
+	out := &aiplatformdirectpb.OnlineEvaluator_CloudObservability_TraceScope_Predicate{}
+	if oneof := OnlineEvaluatorCloudObservabilityNumericPredicate_ToProto(mapCtx, in.Duration); oneof != nil {
+		out.Predicate = &aiplatformdirectpb.OnlineEvaluator_CloudObservability_TraceScope_Predicate_Duration{Duration: oneof}
+	}
+	if oneof := OnlineEvaluatorCloudObservabilityNumericPredicate_ToProto(mapCtx, in.TotalTokenUsage); oneof != nil {
+		out.Predicate = &aiplatformdirectpb.OnlineEvaluator_CloudObservability_TraceScope_Predicate_TotalTokenUsage{TotalTokenUsage: oneof}
+	}
+	return out
+}
+
+func OnlineEvaluatorConfig_FromProto(mapCtx *direct.MapContext, in *aiplatformdirectpb.OnlineEvaluator_Config) *krm.OnlineEvaluatorConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.OnlineEvaluatorConfig{}
+	out.RandomSampling = OnlineEvaluatorConfigRandomSampling_FromProto(mapCtx, in.GetRandomSampling())
+	out.MaxEvaluatedSamplesPerRun = direct.LazyPtr(in.GetMaxEvaluatedSamplesPerRun())
+	return out
+}
+
+func OnlineEvaluatorConfig_ToProto(mapCtx *direct.MapContext, in *krm.OnlineEvaluatorConfig) *aiplatformdirectpb.OnlineEvaluator_Config {
+	if in == nil {
+		return nil
+	}
+	out := &aiplatformdirectpb.OnlineEvaluator_Config{}
+	if oneof := OnlineEvaluatorConfigRandomSampling_ToProto(mapCtx, in.RandomSampling); oneof != nil {
+		out.SamplingMethod = &aiplatformdirectpb.OnlineEvaluator_Config_RandomSampling_{RandomSampling: oneof}
+	}
+	out.MaxEvaluatedSamplesPerRun = direct.ValueOf(in.MaxEvaluatedSamplesPerRun)
+	return out
+}
+
+func OnlineEvaluatorConfigRandomSampling_FromProto(mapCtx *direct.MapContext, in *aiplatformdirectpb.OnlineEvaluator_Config_RandomSampling) *krm.OnlineEvaluatorConfigRandomSampling {
+	if in == nil {
+		return nil
+	}
+	out := &krm.OnlineEvaluatorConfigRandomSampling{}
+	out.Percentage = direct.LazyPtr(in.GetPercentage())
+	return out
+}
+
+func OnlineEvaluatorConfigRandomSampling_ToProto(mapCtx *direct.MapContext, in *krm.OnlineEvaluatorConfigRandomSampling) *aiplatformdirectpb.OnlineEvaluator_Config_RandomSampling {
+	if in == nil {
+		return nil
+	}
+	out := &aiplatformdirectpb.OnlineEvaluator_Config_RandomSampling{}
+	out.Percentage = direct.ValueOf(in.Percentage)
+	return out
+}
+
+func OnlineEvaluatorStateDetailsObservedState_FromProto(mapCtx *direct.MapContext, in *aiplatformdirectpb.OnlineEvaluator_StateDetails) *krm.OnlineEvaluatorStateDetailsObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.OnlineEvaluatorStateDetailsObservedState{}
+	out.Message = direct.LazyPtr(in.GetMessage())
+	return out
+}
+
+func OnlineEvaluatorStateDetailsObservedState_ToProto(mapCtx *direct.MapContext, in *krm.OnlineEvaluatorStateDetailsObservedState) *aiplatformdirectpb.OnlineEvaluator_StateDetails {
+	if in == nil {
+		return nil
+	}
+	out := &aiplatformdirectpb.OnlineEvaluator_StateDetails{}
+	out.Message = direct.ValueOf(in.Message)
+	return out
+}
+
 func PSCAutomationConfig_FromProto(mapCtx *direct.MapContext, in *pb.PSCAutomationConfig) *krm.PSCAutomationConfig {
 	if in == nil {
 		return nil
@@ -1486,6 +6104,7 @@ func PSCAutomationConfig_FromProto(mapCtx *direct.MapContext, in *pb.PSCAutomati
 	// MISSING: ErrorMessage
 	return out
 }
+
 func PSCAutomationConfig_ToProto(mapCtx *direct.MapContext, in *krm.PSCAutomationConfig) *pb.PSCAutomationConfig {
 	if in == nil {
 		return nil
@@ -1501,6 +6120,7 @@ func PSCAutomationConfig_ToProto(mapCtx *direct.MapContext, in *krm.PSCAutomatio
 	// MISSING: ErrorMessage
 	return out
 }
+
 func PSCInterfaceConfig_FromProto(mapCtx *direct.MapContext, in *pb.PscInterfaceConfig) *krm.PSCInterfaceConfig {
 	if in == nil {
 		return nil
@@ -1512,6 +6132,7 @@ func PSCInterfaceConfig_FromProto(mapCtx *direct.MapContext, in *pb.PscInterface
 	out.DNSPeeringConfigs = direct.Slice_FromProto(mapCtx, in.DnsPeeringConfigs, DNSPeeringConfig_FromProto)
 	return out
 }
+
 func PSCInterfaceConfig_ToProto(mapCtx *direct.MapContext, in *krm.PSCInterfaceConfig) *pb.PscInterfaceConfig {
 	if in == nil {
 		return nil
@@ -1523,6 +6144,49 @@ func PSCInterfaceConfig_ToProto(mapCtx *direct.MapContext, in *krm.PSCInterfaceC
 	out.DnsPeeringConfigs = direct.Slice_ToProto(mapCtx, in.DNSPeeringConfigs, DNSPeeringConfig_ToProto)
 	return out
 }
+
+func PSCInterfaceConfigWithRequired_FromProto(mapCtx *direct.MapContext, in *pb.PscInterfaceConfig) *krm.PSCInterfaceConfigWithRequired {
+	if in == nil {
+		return nil
+	}
+	out := &krm.PSCInterfaceConfigWithRequired{}
+	if in.GetNetworkAttachment() != "" {
+		out.NetworkAttachmentRef = &krmcomputev1alpha1.ComputeNetworkAttachmentRef{External: in.GetNetworkAttachment()}
+	}
+	out.DNSPeeringConfigs = direct.Slice_FromProto(mapCtx, in.DnsPeeringConfigs, DNSPeeringConfigWithRequired_FromProto)
+	return out
+}
+
+func PSCInterfaceConfigWithRequired_ToProto(mapCtx *direct.MapContext, in *krm.PSCInterfaceConfigWithRequired) *pb.PscInterfaceConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.PscInterfaceConfig{}
+	if in.NetworkAttachmentRef != nil {
+		out.NetworkAttachment = in.NetworkAttachmentRef.External
+	}
+	out.DnsPeeringConfigs = direct.Slice_ToProto(mapCtx, in.DNSPeeringConfigs, DNSPeeringConfigWithRequired_ToProto)
+	return out
+}
+
+func PairwiseMetricSpec_FromProto(mapCtx *direct.MapContext, in *pb.PairwiseMetricSpec) *krm.PairwiseMetricSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.PairwiseMetricSpec{}
+	out.MetricPromptTemplate = in.MetricPromptTemplate
+	return out
+}
+
+func PairwiseMetricSpec_ToProto(mapCtx *direct.MapContext, in *krm.PairwiseMetricSpec) *pb.PairwiseMetricSpec {
+	if in == nil {
+		return nil
+	}
+	out := &pb.PairwiseMetricSpec{}
+	out.MetricPromptTemplate = in.MetricPromptTemplate
+	return out
+}
+
 func Part_FromProto(mapCtx *direct.MapContext, in *pb.Part) *krm.Part {
 	if in == nil {
 		return nil
@@ -1540,6 +6204,7 @@ func Part_FromProto(mapCtx *direct.MapContext, in *pb.Part) *krm.Part {
 	out.VideoMetadata = VideoMetadata_FromProto(mapCtx, in.GetVideoMetadata())
 	return out
 }
+
 func Part_ToProto(mapCtx *direct.MapContext, in *krm.Part) *pb.Part {
 	if in == nil {
 		return nil
@@ -1573,12 +6238,105 @@ func Part_ToProto(mapCtx *direct.MapContext, in *krm.Part) *pb.Part {
 	}
 	return out
 }
+
 func Part_Text_ToProto(mapCtx *direct.MapContext, in *string) *pb.Part_Text {
 	if in == nil {
 		return nil
 	}
 	return &pb.Part_Text{Text: *in}
 }
+
+func Part_MediaResolution_FromProto(mapCtx *direct.MapContext, in *pb.Part_MediaResolution) *krm.Part_MediaResolution {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Part_MediaResolution{}
+	out.Level = direct.Enum_FromProto(mapCtx, in.GetLevel())
+	return out
+}
+
+func Part_MediaResolution_ToProto(mapCtx *direct.MapContext, in *krm.Part_MediaResolution) *pb.Part_MediaResolution {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Part_MediaResolution{}
+	if oneof := Part_MediaResolution_Level_ToProto(mapCtx, in.Level); oneof != nil {
+		out.Value = oneof
+	}
+	return out
+}
+
+func Part_MediaResolution_Level_ToProto(mapCtx *direct.MapContext, in *string) *pb.Part_MediaResolution_Level_ {
+	if in == nil {
+		return nil
+	}
+	return &pb.Part_MediaResolution_Level_{Level: direct.Enum_ToProto[pb.Part_MediaResolution_Level](mapCtx, in)}
+}
+
+func PartialArg_FromProto(mapCtx *direct.MapContext, in *pb.PartialArg) *krm.PartialArg {
+	if in == nil {
+		return nil
+	}
+	out := &krm.PartialArg{}
+	out.NullValue = direct.Enum_FromProto(mapCtx, in.GetNullValue())
+	out.NumberValue = direct.LazyPtr(in.GetNumberValue())
+	out.StringValue = direct.LazyPtr(in.GetStringValue())
+	out.BoolValue = direct.LazyPtr(in.GetBoolValue())
+	out.JsonPath = direct.LazyPtr(in.GetJsonPath())
+	out.WillContinue = direct.LazyPtr(in.GetWillContinue())
+	return out
+}
+
+func PartialArg_ToProto(mapCtx *direct.MapContext, in *krm.PartialArg) *pb.PartialArg {
+	if in == nil {
+		return nil
+	}
+	out := &pb.PartialArg{}
+	if oneof := PartialArg_NullValue_ToProto(mapCtx, in.NullValue); oneof != nil {
+		out.Delta = oneof
+	}
+	if oneof := PartialArg_NumberValue_ToProto(mapCtx, in.NumberValue); oneof != nil {
+		out.Delta = oneof
+	}
+	if oneof := PartialArg_StringValue_ToProto(mapCtx, in.StringValue); oneof != nil {
+		out.Delta = oneof
+	}
+	if oneof := PartialArg_BoolValue_ToProto(mapCtx, in.BoolValue); oneof != nil {
+		out.Delta = oneof
+	}
+	out.JsonPath = direct.ValueOf(in.JsonPath)
+	out.WillContinue = direct.ValueOf(in.WillContinue)
+	return out
+}
+
+func PartialArg_NullValue_ToProto(mapCtx *direct.MapContext, in *string) *pb.PartialArg_NullValue {
+	if in == nil {
+		return nil
+	}
+	return &pb.PartialArg_NullValue{NullValue: direct.Enum_ToProto[structpb.NullValue](mapCtx, in)}
+}
+
+func PartialArg_NumberValue_ToProto(mapCtx *direct.MapContext, in *float64) *pb.PartialArg_NumberValue {
+	if in == nil {
+		return nil
+	}
+	return &pb.PartialArg_NumberValue{NumberValue: *in}
+}
+
+func PartialArg_StringValue_ToProto(mapCtx *direct.MapContext, in *string) *pb.PartialArg_StringValue {
+	if in == nil {
+		return nil
+	}
+	return &pb.PartialArg_StringValue{StringValue: *in}
+}
+
+func PartialArg_BoolValue_ToProto(mapCtx *direct.MapContext, in *bool) *pb.PartialArg_BoolValue {
+	if in == nil {
+		return nil
+	}
+	return &pb.PartialArg_BoolValue{BoolValue: *in}
+}
+
 func PersistentDiskSpec_FromProto(mapCtx *direct.MapContext, in *pb.PersistentDiskSpec) *krm.PersistentDiskSpec {
 	if in == nil {
 		return nil
@@ -1588,6 +6346,7 @@ func PersistentDiskSpec_FromProto(mapCtx *direct.MapContext, in *pb.PersistentDi
 	out.DiskSizeGB = direct.LazyPtr(in.GetDiskSizeGb())
 	return out
 }
+
 func PersistentDiskSpec_ToProto(mapCtx *direct.MapContext, in *krm.PersistentDiskSpec) *pb.PersistentDiskSpec {
 	if in == nil {
 		return nil
@@ -1597,6 +6356,7 @@ func PersistentDiskSpec_ToProto(mapCtx *direct.MapContext, in *krm.PersistentDis
 	out.DiskSizeGb = direct.ValueOf(in.DiskSizeGB)
 	return out
 }
+
 func PipelineJobDetailObservedState_FromProto(mapCtx *direct.MapContext, in *pb.PipelineJobDetail) *krm.PipelineJobDetailObservedState {
 	if in == nil {
 		return nil
@@ -1607,6 +6367,7 @@ func PipelineJobDetailObservedState_FromProto(mapCtx *direct.MapContext, in *pb.
 	out.TaskDetails = direct.Slice_FromProto(mapCtx, in.TaskDetails, PipelineTaskDetailObservedState_FromProto)
 	return out
 }
+
 func PipelineJobDetailObservedState_ToProto(mapCtx *direct.MapContext, in *krm.PipelineJobDetailObservedState) *pb.PipelineJobDetail {
 	if in == nil {
 		return nil
@@ -1617,6 +6378,8 @@ func PipelineJobDetailObservedState_ToProto(mapCtx *direct.MapContext, in *krm.P
 	out.TaskDetails = direct.Slice_ToProto(mapCtx, in.TaskDetails, PipelineTaskDetailObservedState_ToProto)
 	return out
 }
+
+/* found existing non-generated mapping function "PipelineJobRuntimeConfig_FromProto", skipping
 func PipelineJobRuntimeConfig_FromProto(mapCtx *direct.MapContext, in *pb.PipelineJob_RuntimeConfig) *krm.PipelineJobRuntimeConfig {
 	if in == nil {
 		return nil
@@ -1629,6 +6392,9 @@ func PipelineJobRuntimeConfig_FromProto(mapCtx *direct.MapContext, in *pb.Pipeli
 	// MISSING: InputArtifacts
 	return out
 }
+*/
+
+/* found existing non-generated mapping function "PipelineJobRuntimeConfig_ToProto", skipping
 func PipelineJobRuntimeConfig_ToProto(mapCtx *direct.MapContext, in *krm.PipelineJobRuntimeConfig) *pb.PipelineJob_RuntimeConfig {
 	if in == nil {
 		return nil
@@ -1641,6 +6407,8 @@ func PipelineJobRuntimeConfig_ToProto(mapCtx *direct.MapContext, in *krm.Pipelin
 	// MISSING: InputArtifacts
 	return out
 }
+*/
+
 func PipelineTaskDetailObservedState_FromProto(mapCtx *direct.MapContext, in *pb.PipelineTaskDetail) *krm.PipelineTaskDetailObservedState {
 	if in == nil {
 		return nil
@@ -1662,6 +6430,7 @@ func PipelineTaskDetailObservedState_FromProto(mapCtx *direct.MapContext, in *pb
 	out.TaskUniqueName = direct.LazyPtr(in.GetTaskUniqueName())
 	return out
 }
+
 func PipelineTaskDetailObservedState_ToProto(mapCtx *direct.MapContext, in *krm.PipelineTaskDetailObservedState) *pb.PipelineTaskDetail {
 	if in == nil {
 		return nil
@@ -1683,6 +6452,7 @@ func PipelineTaskDetailObservedState_ToProto(mapCtx *direct.MapContext, in *krm.
 	out.TaskUniqueName = direct.ValueOf(in.TaskUniqueName)
 	return out
 }
+
 func PipelineTaskDetail_PipelineTaskStatusObservedState_FromProto(mapCtx *direct.MapContext, in *pb.PipelineTaskDetail_PipelineTaskStatus) *krm.PipelineTaskDetail_PipelineTaskStatusObservedState {
 	if in == nil {
 		return nil
@@ -1693,6 +6463,7 @@ func PipelineTaskDetail_PipelineTaskStatusObservedState_FromProto(mapCtx *direct
 	out.Error = direct.Status_FromProto(mapCtx, in.GetError())
 	return out
 }
+
 func PipelineTaskDetail_PipelineTaskStatusObservedState_ToProto(mapCtx *direct.MapContext, in *krm.PipelineTaskDetail_PipelineTaskStatusObservedState) *pb.PipelineTaskDetail_PipelineTaskStatus {
 	if in == nil {
 		return nil
@@ -1703,6 +6474,7 @@ func PipelineTaskDetail_PipelineTaskStatusObservedState_ToProto(mapCtx *direct.M
 	out.Error = direct.Status_ToProto(mapCtx, in.Error)
 	return out
 }
+
 func PipelineTaskExecutorDetailObservedState_FromProto(mapCtx *direct.MapContext, in *pb.PipelineTaskExecutorDetail) *krm.PipelineTaskExecutorDetailObservedState {
 	if in == nil {
 		return nil
@@ -1712,6 +6484,7 @@ func PipelineTaskExecutorDetailObservedState_FromProto(mapCtx *direct.MapContext
 	out.CustomJobDetail = PipelineTaskExecutorDetail_CustomJobDetailObservedState_FromProto(mapCtx, in.GetCustomJobDetail())
 	return out
 }
+
 func PipelineTaskExecutorDetailObservedState_ToProto(mapCtx *direct.MapContext, in *krm.PipelineTaskExecutorDetailObservedState) *pb.PipelineTaskExecutorDetail {
 	if in == nil {
 		return nil
@@ -1725,6 +6498,7 @@ func PipelineTaskExecutorDetailObservedState_ToProto(mapCtx *direct.MapContext, 
 	}
 	return out
 }
+
 func PipelineTaskExecutorDetail_ContainerDetailObservedState_FromProto(mapCtx *direct.MapContext, in *pb.PipelineTaskExecutorDetail_ContainerDetail) *krm.PipelineTaskExecutorDetail_ContainerDetailObservedState {
 	if in == nil {
 		return nil
@@ -1736,6 +6510,7 @@ func PipelineTaskExecutorDetail_ContainerDetailObservedState_FromProto(mapCtx *d
 	out.FailedPreCachingCheckJobs = in.FailedPreCachingCheckJobs
 	return out
 }
+
 func PipelineTaskExecutorDetail_ContainerDetailObservedState_ToProto(mapCtx *direct.MapContext, in *krm.PipelineTaskExecutorDetail_ContainerDetailObservedState) *pb.PipelineTaskExecutorDetail_ContainerDetail {
 	if in == nil {
 		return nil
@@ -1747,6 +6522,7 @@ func PipelineTaskExecutorDetail_ContainerDetailObservedState_ToProto(mapCtx *dir
 	out.FailedPreCachingCheckJobs = in.FailedPreCachingCheckJobs
 	return out
 }
+
 func PipelineTaskExecutorDetail_CustomJobDetailObservedState_FromProto(mapCtx *direct.MapContext, in *pb.PipelineTaskExecutorDetail_CustomJobDetail) *krm.PipelineTaskExecutorDetail_CustomJobDetailObservedState {
 	if in == nil {
 		return nil
@@ -1756,6 +6532,7 @@ func PipelineTaskExecutorDetail_CustomJobDetailObservedState_FromProto(mapCtx *d
 	out.FailedJobs = in.FailedJobs
 	return out
 }
+
 func PipelineTaskExecutorDetail_CustomJobDetailObservedState_ToProto(mapCtx *direct.MapContext, in *krm.PipelineTaskExecutorDetail_CustomJobDetailObservedState) *pb.PipelineTaskExecutorDetail_CustomJobDetail {
 	if in == nil {
 		return nil
@@ -1765,6 +6542,25 @@ func PipelineTaskExecutorDetail_CustomJobDetailObservedState_ToProto(mapCtx *dir
 	out.FailedJobs = in.FailedJobs
 	return out
 }
+
+func PointwiseMetricSpec_FromProto(mapCtx *direct.MapContext, in *pb.PointwiseMetricSpec) *krm.PointwiseMetricSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.PointwiseMetricSpec{}
+	out.MetricPromptTemplate = in.MetricPromptTemplate
+	return out
+}
+
+func PointwiseMetricSpec_ToProto(mapCtx *direct.MapContext, in *krm.PointwiseMetricSpec) *pb.PointwiseMetricSpec {
+	if in == nil {
+		return nil
+	}
+	out := &pb.PointwiseMetricSpec{}
+	out.MetricPromptTemplate = in.MetricPromptTemplate
+	return out
+}
+
 func Port_FromProto(mapCtx *direct.MapContext, in *pb.Port) *krm.Port {
 	if in == nil {
 		return nil
@@ -1773,6 +6569,7 @@ func Port_FromProto(mapCtx *direct.MapContext, in *pb.Port) *krm.Port {
 	out.ContainerPort = direct.LazyPtr(in.GetContainerPort())
 	return out
 }
+
 func Port_ToProto(mapCtx *direct.MapContext, in *krm.Port) *pb.Port {
 	if in == nil {
 		return nil
@@ -1781,6 +6578,69 @@ func Port_ToProto(mapCtx *direct.MapContext, in *krm.Port) *pb.Port {
 	out.ContainerPort = direct.ValueOf(in.ContainerPort)
 	return out
 }
+
+func PostStartupScriptConfig_FromProto(mapCtx *direct.MapContext, in *pb.PostStartupScriptConfig) *krm.PostStartupScriptConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.PostStartupScriptConfig{}
+	out.PostStartupScript = direct.LazyPtr(in.GetPostStartupScript())
+	out.PostStartupScriptURL = direct.LazyPtr(in.GetPostStartupScriptUrl())
+	out.PostStartupScriptBehavior = direct.Enum_FromProto(mapCtx, in.GetPostStartupScriptBehavior())
+	return out
+}
+
+func PostStartupScriptConfig_ToProto(mapCtx *direct.MapContext, in *krm.PostStartupScriptConfig) *pb.PostStartupScriptConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.PostStartupScriptConfig{}
+	out.PostStartupScript = direct.ValueOf(in.PostStartupScript)
+	out.PostStartupScriptUrl = direct.ValueOf(in.PostStartupScriptURL)
+	out.PostStartupScriptBehavior = direct.Enum_ToProto[pb.PostStartupScriptConfig_PostStartupScriptBehavior](mapCtx, in.PostStartupScriptBehavior)
+	return out
+}
+
+func PrebuiltVoiceConfig_FromProto(mapCtx *direct.MapContext, in *pb.PrebuiltVoiceConfig) *krm.PrebuiltVoiceConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.PrebuiltVoiceConfig{}
+	out.VoiceName = in.VoiceName
+	return out
+}
+
+func PrebuiltVoiceConfig_ToProto(mapCtx *direct.MapContext, in *krm.PrebuiltVoiceConfig) *pb.PrebuiltVoiceConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.PrebuiltVoiceConfig{}
+	out.VoiceName = in.VoiceName
+	return out
+}
+
+func PredefinedMetricSpec_FromProto(mapCtx *direct.MapContext, in *pb.PredefinedMetricSpec) *krm.PredefinedMetricSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.PredefinedMetricSpec{}
+	out.MetricSpecName = direct.LazyPtr(in.GetMetricSpecName())
+	if v := direct.Struct_FromProto(mapCtx, in.GetMetricSpecParameters()); v != nil {
+		out.MetricSpecParameters = *v
+	}
+	return out
+}
+
+func PredefinedMetricSpec_ToProto(mapCtx *direct.MapContext, in *krm.PredefinedMetricSpec) *pb.PredefinedMetricSpec {
+	if in == nil {
+		return nil
+	}
+	out := &pb.PredefinedMetricSpec{}
+	out.MetricSpecName = direct.ValueOf(in.MetricSpecName)
+	out.MetricSpecParameters = direct.Struct_ToProto(mapCtx, &in.MetricSpecParameters)
+	return out
+}
+
 func PredefinedSplit_FromProto(mapCtx *direct.MapContext, in *pb.PredefinedSplit) *krm.PredefinedSplit {
 	if in == nil {
 		return nil
@@ -1789,6 +6649,7 @@ func PredefinedSplit_FromProto(mapCtx *direct.MapContext, in *pb.PredefinedSplit
 	out.Key = direct.LazyPtr(in.GetKey())
 	return out
 }
+
 func PredefinedSplit_ToProto(mapCtx *direct.MapContext, in *krm.PredefinedSplit) *pb.PredefinedSplit {
 	if in == nil {
 		return nil
@@ -1797,6 +6658,7 @@ func PredefinedSplit_ToProto(mapCtx *direct.MapContext, in *krm.PredefinedSplit)
 	out.Key = direct.ValueOf(in.Key)
 	return out
 }
+
 func PredictSchemata_FromProto(mapCtx *direct.MapContext, in *pb.PredictSchemata) *krm.PredictSchemata {
 	if in == nil {
 		return nil
@@ -1807,6 +6669,7 @@ func PredictSchemata_FromProto(mapCtx *direct.MapContext, in *pb.PredictSchemata
 	out.PredictionSchemaURI = direct.LazyPtr(in.GetPredictionSchemaUri())
 	return out
 }
+
 func PredictSchemata_ToProto(mapCtx *direct.MapContext, in *krm.PredictSchemata) *pb.PredictSchemata {
 	if in == nil {
 		return nil
@@ -1817,6 +6680,7 @@ func PredictSchemata_ToProto(mapCtx *direct.MapContext, in *krm.PredictSchemata)
 	out.PredictionSchemaUri = direct.ValueOf(in.PredictionSchemaURI)
 	return out
 }
+
 func Presets_FromProto(mapCtx *direct.MapContext, in *pb.Presets) *krm.Presets {
 	if in == nil {
 		return nil
@@ -1826,17 +6690,17 @@ func Presets_FromProto(mapCtx *direct.MapContext, in *pb.Presets) *krm.Presets {
 	out.Modality = direct.Enum_FromProto(mapCtx, in.GetModality())
 	return out
 }
+
 func Presets_ToProto(mapCtx *direct.MapContext, in *krm.Presets) *pb.Presets {
 	if in == nil {
 		return nil
 	}
 	out := &pb.Presets{}
-	if oneof := Presets_Query_ToProto(mapCtx, in.Query); oneof != nil {
-		out.Query = oneof
-	}
+	out.Query = direct.EnumPtr_ToProto[pb.Presets_Query](mapCtx, in.Query)
 	out.Modality = direct.Enum_ToProto[pb.Presets_Modality](mapCtx, in.Modality)
 	return out
 }
+
 func PrivateServiceConnectConfig_FromProto(mapCtx *direct.MapContext, in *pb.PrivateServiceConnectConfig) *krm.PrivateServiceConnectConfig {
 	if in == nil {
 		return nil
@@ -1848,6 +6712,7 @@ func PrivateServiceConnectConfig_FromProto(mapCtx *direct.MapContext, in *pb.Pri
 	// MISSING: ServiceAttachment
 	return out
 }
+
 func PrivateServiceConnectConfig_ToProto(mapCtx *direct.MapContext, in *krm.PrivateServiceConnectConfig) *pb.PrivateServiceConnectConfig {
 	if in == nil {
 		return nil
@@ -1859,6 +6724,7 @@ func PrivateServiceConnectConfig_ToProto(mapCtx *direct.MapContext, in *krm.Priv
 	// MISSING: ServiceAttachment
 	return out
 }
+
 func Probe_FromProto(mapCtx *direct.MapContext, in *pb.Probe) *krm.Probe {
 	if in == nil {
 		return nil
@@ -1875,6 +6741,7 @@ func Probe_FromProto(mapCtx *direct.MapContext, in *pb.Probe) *krm.Probe {
 	out.InitialDelaySeconds = direct.LazyPtr(in.GetInitialDelaySeconds())
 	return out
 }
+
 func Probe_ToProto(mapCtx *direct.MapContext, in *krm.Probe) *pb.Probe {
 	if in == nil {
 		return nil
@@ -1899,6 +6766,7 @@ func Probe_ToProto(mapCtx *direct.MapContext, in *krm.Probe) *pb.Probe {
 	out.InitialDelaySeconds = direct.ValueOf(in.InitialDelaySeconds)
 	return out
 }
+
 func Probe_ExecAction_FromProto(mapCtx *direct.MapContext, in *pb.Probe_ExecAction) *krm.Probe_ExecAction {
 	if in == nil {
 		return nil
@@ -1907,6 +6775,7 @@ func Probe_ExecAction_FromProto(mapCtx *direct.MapContext, in *pb.Probe_ExecActi
 	out.Command = in.Command
 	return out
 }
+
 func Probe_ExecAction_ToProto(mapCtx *direct.MapContext, in *krm.Probe_ExecAction) *pb.Probe_ExecAction {
 	if in == nil {
 		return nil
@@ -1915,6 +6784,7 @@ func Probe_ExecAction_ToProto(mapCtx *direct.MapContext, in *krm.Probe_ExecActio
 	out.Command = in.Command
 	return out
 }
+
 func Probe_GrpcAction_FromProto(mapCtx *direct.MapContext, in *pb.Probe_GrpcAction) *krm.Probe_GrpcAction {
 	if in == nil {
 		return nil
@@ -1924,6 +6794,7 @@ func Probe_GrpcAction_FromProto(mapCtx *direct.MapContext, in *pb.Probe_GrpcActi
 	out.Service = direct.LazyPtr(in.GetService())
 	return out
 }
+
 func Probe_GrpcAction_ToProto(mapCtx *direct.MapContext, in *krm.Probe_GrpcAction) *pb.Probe_GrpcAction {
 	if in == nil {
 		return nil
@@ -1933,6 +6804,7 @@ func Probe_GrpcAction_ToProto(mapCtx *direct.MapContext, in *krm.Probe_GrpcActio
 	out.Service = direct.ValueOf(in.Service)
 	return out
 }
+
 func Probe_HTTPGetAction_FromProto(mapCtx *direct.MapContext, in *pb.Probe_HttpGetAction) *krm.Probe_HTTPGetAction {
 	if in == nil {
 		return nil
@@ -1945,6 +6817,7 @@ func Probe_HTTPGetAction_FromProto(mapCtx *direct.MapContext, in *pb.Probe_HttpG
 	out.HTTPHeaders = direct.Slice_FromProto(mapCtx, in.HttpHeaders, Probe_HTTPHeader_FromProto)
 	return out
 }
+
 func Probe_HTTPGetAction_ToProto(mapCtx *direct.MapContext, in *krm.Probe_HTTPGetAction) *pb.Probe_HttpGetAction {
 	if in == nil {
 		return nil
@@ -1957,6 +6830,7 @@ func Probe_HTTPGetAction_ToProto(mapCtx *direct.MapContext, in *krm.Probe_HTTPGe
 	out.HttpHeaders = direct.Slice_ToProto(mapCtx, in.HTTPHeaders, Probe_HTTPHeader_ToProto)
 	return out
 }
+
 func Probe_HTTPHeader_FromProto(mapCtx *direct.MapContext, in *pb.Probe_HttpHeader) *krm.Probe_HTTPHeader {
 	if in == nil {
 		return nil
@@ -1966,6 +6840,7 @@ func Probe_HTTPHeader_FromProto(mapCtx *direct.MapContext, in *pb.Probe_HttpHead
 	out.Value = direct.LazyPtr(in.GetValue())
 	return out
 }
+
 func Probe_HTTPHeader_ToProto(mapCtx *direct.MapContext, in *krm.Probe_HTTPHeader) *pb.Probe_HttpHeader {
 	if in == nil {
 		return nil
@@ -1975,6 +6850,7 @@ func Probe_HTTPHeader_ToProto(mapCtx *direct.MapContext, in *krm.Probe_HTTPHeade
 	out.Value = direct.ValueOf(in.Value)
 	return out
 }
+
 func Probe_TCPSocketAction_FromProto(mapCtx *direct.MapContext, in *pb.Probe_TcpSocketAction) *krm.Probe_TCPSocketAction {
 	if in == nil {
 		return nil
@@ -1984,6 +6860,7 @@ func Probe_TCPSocketAction_FromProto(mapCtx *direct.MapContext, in *pb.Probe_Tcp
 	out.Host = direct.LazyPtr(in.GetHost())
 	return out
 }
+
 func Probe_TCPSocketAction_ToProto(mapCtx *direct.MapContext, in *krm.Probe_TCPSocketAction) *pb.Probe_TcpSocketAction {
 	if in == nil {
 		return nil
@@ -1993,6 +6870,509 @@ func Probe_TCPSocketAction_ToProto(mapCtx *direct.MapContext, in *krm.Probe_TCPS
 	out.Host = direct.ValueOf(in.Host)
 	return out
 }
+
+func PythonPackageSpec_FromProto(mapCtx *direct.MapContext, in *pb.PythonPackageSpec) *krm.PythonPackageSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.PythonPackageSpec{}
+	out.ExecutorImageURI = direct.LazyPtr(in.GetExecutorImageUri())
+	out.PackageURIs = in.PackageUris
+	out.PythonModule = direct.LazyPtr(in.GetPythonModule())
+	out.Args = in.Args
+	// MISSING: Env
+	return out
+}
+
+func PythonPackageSpec_ToProto(mapCtx *direct.MapContext, in *krm.PythonPackageSpec) *pb.PythonPackageSpec {
+	if in == nil {
+		return nil
+	}
+	out := &pb.PythonPackageSpec{}
+	out.ExecutorImageUri = direct.ValueOf(in.ExecutorImageURI)
+	out.PackageUris = in.PackageURIs
+	out.PythonModule = direct.ValueOf(in.PythonModule)
+	out.Args = in.Args
+	// MISSING: Env
+	return out
+}
+
+func PythonPackageSpecWithRequired_FromProto(mapCtx *direct.MapContext, in *pb.PythonPackageSpec) *krm.PythonPackageSpecWithRequired {
+	if in == nil {
+		return nil
+	}
+	out := &krm.PythonPackageSpecWithRequired{}
+	out.ExecutorImageURI = direct.LazyPtr(in.GetExecutorImageUri())
+	out.PackageURIs = in.PackageUris
+	out.PythonModule = direct.LazyPtr(in.GetPythonModule())
+	out.Args = in.Args
+	out.Env = direct.Slice_FromProto(mapCtx, in.Env, EnvVarWithRequired_FromProto)
+	return out
+}
+
+func PythonPackageSpecWithRequired_ToProto(mapCtx *direct.MapContext, in *krm.PythonPackageSpecWithRequired) *pb.PythonPackageSpec {
+	if in == nil {
+		return nil
+	}
+	out := &pb.PythonPackageSpec{}
+	out.ExecutorImageUri = direct.ValueOf(in.ExecutorImageURI)
+	out.PackageUris = in.PackageURIs
+	out.PythonModule = direct.ValueOf(in.PythonModule)
+	out.Args = in.Args
+	out.Env = direct.Slice_ToProto(mapCtx, in.Env, EnvVarWithRequired_ToProto)
+	return out
+}
+
+func RagEmbeddingModelConfig_FromProto(mapCtx *direct.MapContext, in *pb.RagEmbeddingModelConfig) *krm.RagEmbeddingModelConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.RagEmbeddingModelConfig{}
+	out.VertexPredictionEndpoint = RagEmbeddingModelConfig_VertexPredictionEndpoint_FromProto(mapCtx, in.GetVertexPredictionEndpoint())
+	return out
+}
+
+func RagEmbeddingModelConfig_ToProto(mapCtx *direct.MapContext, in *krm.RagEmbeddingModelConfig) *pb.RagEmbeddingModelConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.RagEmbeddingModelConfig{}
+	if oneof := RagEmbeddingModelConfig_VertexPredictionEndpoint_ToProto(mapCtx, in.VertexPredictionEndpoint); oneof != nil {
+		out.ModelConfig = &pb.RagEmbeddingModelConfig_VertexPredictionEndpoint_{VertexPredictionEndpoint: oneof}
+	}
+	return out
+}
+
+func RagEmbeddingModelConfigObservedState_FromProto(mapCtx *direct.MapContext, in *pb.RagEmbeddingModelConfig) *krm.RagEmbeddingModelConfigObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.RagEmbeddingModelConfigObservedState{}
+	out.VertexPredictionEndpoint = RagEmbeddingModelConfig_VertexPredictionEndpointObservedState_FromProto(mapCtx, in.GetVertexPredictionEndpoint())
+	return out
+}
+
+func RagEmbeddingModelConfigObservedState_ToProto(mapCtx *direct.MapContext, in *krm.RagEmbeddingModelConfigObservedState) *pb.RagEmbeddingModelConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.RagEmbeddingModelConfig{}
+	if oneof := RagEmbeddingModelConfig_VertexPredictionEndpointObservedState_ToProto(mapCtx, in.VertexPredictionEndpoint); oneof != nil {
+		out.ModelConfig = &pb.RagEmbeddingModelConfig_VertexPredictionEndpoint_{VertexPredictionEndpoint: oneof}
+	}
+	return out
+}
+
+func RagEmbeddingModelConfig_VertexPredictionEndpoint_FromProto(mapCtx *direct.MapContext, in *pb.RagEmbeddingModelConfig_VertexPredictionEndpoint) *krm.RagEmbeddingModelConfig_VertexPredictionEndpoint {
+	if in == nil {
+		return nil
+	}
+	out := &krm.RagEmbeddingModelConfig_VertexPredictionEndpoint{}
+	if in.GetEndpoint() != "" {
+		out.EndpointRef = &krmvertexaiv1beta1.VertexAIEndpointRef{External: in.GetEndpoint()}
+	}
+	// MISSING: Model
+	// MISSING: ModelVersionID
+	return out
+}
+
+func RagEmbeddingModelConfig_VertexPredictionEndpoint_ToProto(mapCtx *direct.MapContext, in *krm.RagEmbeddingModelConfig_VertexPredictionEndpoint) *pb.RagEmbeddingModelConfig_VertexPredictionEndpoint {
+	if in == nil {
+		return nil
+	}
+	out := &pb.RagEmbeddingModelConfig_VertexPredictionEndpoint{}
+	if in.EndpointRef != nil {
+		out.Endpoint = in.EndpointRef.External
+	}
+	// MISSING: Model
+	// MISSING: ModelVersionID
+	return out
+}
+
+func RagEmbeddingModelConfig_VertexPredictionEndpointObservedState_FromProto(mapCtx *direct.MapContext, in *pb.RagEmbeddingModelConfig_VertexPredictionEndpoint) *krm.RagEmbeddingModelConfig_VertexPredictionEndpointObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.RagEmbeddingModelConfig_VertexPredictionEndpointObservedState{}
+	// MISSING: Endpoint
+	out.Model = direct.LazyPtr(in.GetModel())
+	out.ModelVersionID = direct.LazyPtr(in.GetModelVersionId())
+	return out
+}
+
+func RagEmbeddingModelConfig_VertexPredictionEndpointObservedState_ToProto(mapCtx *direct.MapContext, in *krm.RagEmbeddingModelConfig_VertexPredictionEndpointObservedState) *pb.RagEmbeddingModelConfig_VertexPredictionEndpoint {
+	if in == nil {
+		return nil
+	}
+	out := &pb.RagEmbeddingModelConfig_VertexPredictionEndpoint{}
+	// MISSING: Endpoint
+	out.Model = direct.ValueOf(in.Model)
+	out.ModelVersionId = direct.ValueOf(in.ModelVersionID)
+	return out
+}
+
+func RagManagedDbConfig_FromProto(mapCtx *direct.MapContext, in *pb.RagManagedDbConfig) *krm.RagManagedDbConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.RagManagedDbConfig{}
+	out.Scaled = RagManagedDbConfig_Scaled_FromProto(mapCtx, in.GetScaled())
+	out.Basic = RagManagedDbConfig_Basic_FromProto(mapCtx, in.GetBasic())
+	out.Unprovisioned = RagManagedDbConfig_Unprovisioned_FromProto(mapCtx, in.GetUnprovisioned())
+	return out
+}
+
+func RagManagedDbConfig_ToProto(mapCtx *direct.MapContext, in *krm.RagManagedDbConfig) *pb.RagManagedDbConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.RagManagedDbConfig{}
+	if oneof := RagManagedDbConfig_Scaled_ToProto(mapCtx, in.Scaled); oneof != nil {
+		out.Tier = &pb.RagManagedDbConfig_Scaled_{Scaled: oneof}
+	}
+	if oneof := RagManagedDbConfig_Basic_ToProto(mapCtx, in.Basic); oneof != nil {
+		out.Tier = &pb.RagManagedDbConfig_Basic_{Basic: oneof}
+	}
+	if oneof := RagManagedDbConfig_Unprovisioned_ToProto(mapCtx, in.Unprovisioned); oneof != nil {
+		out.Tier = &pb.RagManagedDbConfig_Unprovisioned_{Unprovisioned: oneof}
+	}
+	return out
+}
+
+func RagManagedDbConfig_Basic_FromProto(mapCtx *direct.MapContext, in *pb.RagManagedDbConfig_Basic) *krm.RagManagedDbConfig_Basic {
+	if in == nil {
+		return nil
+	}
+	out := &krm.RagManagedDbConfig_Basic{}
+	return out
+}
+
+func RagManagedDbConfig_Basic_ToProto(mapCtx *direct.MapContext, in *krm.RagManagedDbConfig_Basic) *pb.RagManagedDbConfig_Basic {
+	if in == nil {
+		return nil
+	}
+	out := &pb.RagManagedDbConfig_Basic{}
+	return out
+}
+
+func RagManagedDbConfig_Scaled_FromProto(mapCtx *direct.MapContext, in *pb.RagManagedDbConfig_Scaled) *krm.RagManagedDbConfig_Scaled {
+	if in == nil {
+		return nil
+	}
+	out := &krm.RagManagedDbConfig_Scaled{}
+	return out
+}
+
+func RagManagedDbConfig_Scaled_ToProto(mapCtx *direct.MapContext, in *krm.RagManagedDbConfig_Scaled) *pb.RagManagedDbConfig_Scaled {
+	if in == nil {
+		return nil
+	}
+	out := &pb.RagManagedDbConfig_Scaled{}
+	return out
+}
+
+func RagManagedDbConfig_Unprovisioned_FromProto(mapCtx *direct.MapContext, in *pb.RagManagedDbConfig_Unprovisioned) *krm.RagManagedDbConfig_Unprovisioned {
+	if in == nil {
+		return nil
+	}
+	out := &krm.RagManagedDbConfig_Unprovisioned{}
+	return out
+}
+
+func RagManagedDbConfig_Unprovisioned_ToProto(mapCtx *direct.MapContext, in *krm.RagManagedDbConfig_Unprovisioned) *pb.RagManagedDbConfig_Unprovisioned {
+	if in == nil {
+		return nil
+	}
+	out := &pb.RagManagedDbConfig_Unprovisioned{}
+	return out
+}
+
+func RagRetrievalConfig_FromProto(mapCtx *direct.MapContext, in *pb.RagRetrievalConfig) *krm.RagRetrievalConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.RagRetrievalConfig{}
+	out.TopK = direct.LazyPtr(in.GetTopK())
+	out.Filter = RagRetrievalConfig_Filter_FromProto(mapCtx, in.GetFilter())
+	out.Ranking = RagRetrievalConfig_Ranking_FromProto(mapCtx, in.GetRanking())
+	return out
+}
+
+func RagRetrievalConfig_ToProto(mapCtx *direct.MapContext, in *krm.RagRetrievalConfig) *pb.RagRetrievalConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.RagRetrievalConfig{}
+	out.TopK = direct.ValueOf(in.TopK)
+	out.Filter = RagRetrievalConfig_Filter_ToProto(mapCtx, in.Filter)
+	out.Ranking = RagRetrievalConfig_Ranking_ToProto(mapCtx, in.Ranking)
+	return out
+}
+
+func RagRetrievalConfig_Filter_FromProto(mapCtx *direct.MapContext, in *pb.RagRetrievalConfig_Filter) *krm.RagRetrievalConfig_Filter {
+	if in == nil {
+		return nil
+	}
+	out := &krm.RagRetrievalConfig_Filter{}
+	out.VectorDistanceThreshold = direct.LazyPtr(in.GetVectorDistanceThreshold())
+	out.VectorSimilarityThreshold = direct.LazyPtr(in.GetVectorSimilarityThreshold())
+	out.MetadataFilter = direct.LazyPtr(in.GetMetadataFilter())
+	return out
+}
+
+func RagRetrievalConfig_Filter_ToProto(mapCtx *direct.MapContext, in *krm.RagRetrievalConfig_Filter) *pb.RagRetrievalConfig_Filter {
+	if in == nil {
+		return nil
+	}
+	out := &pb.RagRetrievalConfig_Filter{}
+	if oneof := RagRetrievalConfig_Filter_VectorDistanceThreshold_ToProto(mapCtx, in.VectorDistanceThreshold); oneof != nil {
+		out.VectorDbThreshold = oneof
+	}
+	if oneof := RagRetrievalConfig_Filter_VectorSimilarityThreshold_ToProto(mapCtx, in.VectorSimilarityThreshold); oneof != nil {
+		out.VectorDbThreshold = oneof
+	}
+	out.MetadataFilter = direct.ValueOf(in.MetadataFilter)
+	return out
+}
+
+func RagRetrievalConfig_Filter_VectorDistanceThreshold_ToProto(mapCtx *direct.MapContext, in *float64) *pb.RagRetrievalConfig_Filter_VectorDistanceThreshold {
+	if in == nil {
+		return nil
+	}
+	return &pb.RagRetrievalConfig_Filter_VectorDistanceThreshold{VectorDistanceThreshold: *in}
+}
+
+func RagRetrievalConfig_Filter_VectorSimilarityThreshold_ToProto(mapCtx *direct.MapContext, in *float64) *pb.RagRetrievalConfig_Filter_VectorSimilarityThreshold {
+	if in == nil {
+		return nil
+	}
+	return &pb.RagRetrievalConfig_Filter_VectorSimilarityThreshold{VectorSimilarityThreshold: *in}
+}
+
+func RagRetrievalConfig_Ranking_FromProto(mapCtx *direct.MapContext, in *pb.RagRetrievalConfig_Ranking) *krm.RagRetrievalConfig_Ranking {
+	if in == nil {
+		return nil
+	}
+	out := &krm.RagRetrievalConfig_Ranking{}
+	out.RankService = RagRetrievalConfig_Ranking_RankService_FromProto(mapCtx, in.GetRankService())
+	out.LlmRanker = RagRetrievalConfig_Ranking_LlmRanker_FromProto(mapCtx, in.GetLlmRanker())
+	return out
+}
+
+func RagRetrievalConfig_Ranking_ToProto(mapCtx *direct.MapContext, in *krm.RagRetrievalConfig_Ranking) *pb.RagRetrievalConfig_Ranking {
+	if in == nil {
+		return nil
+	}
+	out := &pb.RagRetrievalConfig_Ranking{}
+	if oneof := RagRetrievalConfig_Ranking_RankService_ToProto(mapCtx, in.RankService); oneof != nil {
+		out.RankingConfig = &pb.RagRetrievalConfig_Ranking_RankService_{RankService: oneof}
+	}
+	if oneof := RagRetrievalConfig_Ranking_LlmRanker_ToProto(mapCtx, in.LlmRanker); oneof != nil {
+		out.RankingConfig = &pb.RagRetrievalConfig_Ranking_LlmRanker_{LlmRanker: oneof}
+	}
+	return out
+}
+
+func RagRetrievalConfig_Ranking_LlmRanker_FromProto(mapCtx *direct.MapContext, in *pb.RagRetrievalConfig_Ranking_LlmRanker) *krm.RagRetrievalConfig_Ranking_LlmRanker {
+	if in == nil {
+		return nil
+	}
+	out := &krm.RagRetrievalConfig_Ranking_LlmRanker{}
+	out.ModelName = in.ModelName
+	return out
+}
+
+func RagRetrievalConfig_Ranking_LlmRanker_ToProto(mapCtx *direct.MapContext, in *krm.RagRetrievalConfig_Ranking_LlmRanker) *pb.RagRetrievalConfig_Ranking_LlmRanker {
+	if in == nil {
+		return nil
+	}
+	out := &pb.RagRetrievalConfig_Ranking_LlmRanker{}
+	out.ModelName = in.ModelName
+	return out
+}
+
+func RagRetrievalConfig_Ranking_RankService_FromProto(mapCtx *direct.MapContext, in *pb.RagRetrievalConfig_Ranking_RankService) *krm.RagRetrievalConfig_Ranking_RankService {
+	if in == nil {
+		return nil
+	}
+	out := &krm.RagRetrievalConfig_Ranking_RankService{}
+	out.ModelName = in.ModelName
+	return out
+}
+
+func RagRetrievalConfig_Ranking_RankService_ToProto(mapCtx *direct.MapContext, in *krm.RagRetrievalConfig_Ranking_RankService) *pb.RagRetrievalConfig_Ranking_RankService {
+	if in == nil {
+		return nil
+	}
+	out := &pb.RagRetrievalConfig_Ranking_RankService{}
+	out.ModelName = in.ModelName
+	return out
+}
+
+func RagVectorDbConfig_FromProto(mapCtx *direct.MapContext, in *pb.RagVectorDbConfig) *krm.RagVectorDbConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.RagVectorDbConfig{}
+	out.RagManagedDb = RagVectorDbConfig_RagManagedDb_FromProto(mapCtx, in.GetRagManagedDb())
+	out.Pinecone = RagVectorDbConfig_Pinecone_FromProto(mapCtx, in.GetPinecone())
+	out.VertexVectorSearch = RagVectorDbConfig_VertexVectorSearch_FromProto(mapCtx, in.GetVertexVectorSearch())
+	out.APIAuth = APIAuth_FromProto(mapCtx, in.GetApiAuth())
+	out.RagEmbeddingModelConfig = RagEmbeddingModelConfig_FromProto(mapCtx, in.GetRagEmbeddingModelConfig())
+	return out
+}
+
+func RagVectorDbConfig_ToProto(mapCtx *direct.MapContext, in *krm.RagVectorDbConfig) *pb.RagVectorDbConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.RagVectorDbConfig{}
+	if oneof := RagVectorDbConfig_RagManagedDb_ToProto(mapCtx, in.RagManagedDb); oneof != nil {
+		out.VectorDb = &pb.RagVectorDbConfig_RagManagedDb_{RagManagedDb: oneof}
+	}
+	if oneof := RagVectorDbConfig_Pinecone_ToProto(mapCtx, in.Pinecone); oneof != nil {
+		out.VectorDb = &pb.RagVectorDbConfig_Pinecone_{Pinecone: oneof}
+	}
+	if oneof := RagVectorDbConfig_VertexVectorSearch_ToProto(mapCtx, in.VertexVectorSearch); oneof != nil {
+		out.VectorDb = &pb.RagVectorDbConfig_VertexVectorSearch_{VertexVectorSearch: oneof}
+	}
+	out.ApiAuth = APIAuth_ToProto(mapCtx, in.APIAuth)
+	out.RagEmbeddingModelConfig = RagEmbeddingModelConfig_ToProto(mapCtx, in.RagEmbeddingModelConfig)
+	return out
+}
+
+func RagVectorDbConfigObservedState_FromProto(mapCtx *direct.MapContext, in *pb.RagVectorDbConfig) *krm.RagVectorDbConfigObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.RagVectorDbConfigObservedState{}
+	// MISSING: RagManagedDb
+	// MISSING: Pinecone
+	// MISSING: VertexVectorSearch
+	// MISSING: APIAuth
+	out.RagEmbeddingModelConfig = RagEmbeddingModelConfigObservedState_FromProto(mapCtx, in.GetRagEmbeddingModelConfig())
+	return out
+}
+
+func RagVectorDbConfigObservedState_ToProto(mapCtx *direct.MapContext, in *krm.RagVectorDbConfigObservedState) *pb.RagVectorDbConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.RagVectorDbConfig{}
+	// MISSING: RagManagedDb
+	// MISSING: Pinecone
+	// MISSING: VertexVectorSearch
+	// MISSING: APIAuth
+	out.RagEmbeddingModelConfig = RagEmbeddingModelConfigObservedState_ToProto(mapCtx, in.RagEmbeddingModelConfig)
+	return out
+}
+
+func RagVectorDbConfig_Pinecone_FromProto(mapCtx *direct.MapContext, in *pb.RagVectorDbConfig_Pinecone) *krm.RagVectorDbConfig_Pinecone {
+	if in == nil {
+		return nil
+	}
+	out := &krm.RagVectorDbConfig_Pinecone{}
+	out.IndexName = direct.LazyPtr(in.GetIndexName())
+	return out
+}
+
+func RagVectorDbConfig_Pinecone_ToProto(mapCtx *direct.MapContext, in *krm.RagVectorDbConfig_Pinecone) *pb.RagVectorDbConfig_Pinecone {
+	if in == nil {
+		return nil
+	}
+	out := &pb.RagVectorDbConfig_Pinecone{}
+	out.IndexName = direct.ValueOf(in.IndexName)
+	return out
+}
+
+func RagVectorDbConfig_RagManagedDb_FromProto(mapCtx *direct.MapContext, in *pb.RagVectorDbConfig_RagManagedDb) *krm.RagVectorDbConfig_RagManagedDb {
+	if in == nil {
+		return nil
+	}
+	out := &krm.RagVectorDbConfig_RagManagedDb{}
+	out.Knn = RagVectorDbConfig_RagManagedDb_Knn_FromProto(mapCtx, in.GetKnn())
+	out.Ann = RagVectorDbConfig_RagManagedDb_Ann_FromProto(mapCtx, in.GetAnn())
+	return out
+}
+
+func RagVectorDbConfig_RagManagedDb_ToProto(mapCtx *direct.MapContext, in *krm.RagVectorDbConfig_RagManagedDb) *pb.RagVectorDbConfig_RagManagedDb {
+	if in == nil {
+		return nil
+	}
+	out := &pb.RagVectorDbConfig_RagManagedDb{}
+	if oneof := RagVectorDbConfig_RagManagedDb_Knn_ToProto(mapCtx, in.Knn); oneof != nil {
+		out.RetrievalStrategy = &pb.RagVectorDbConfig_RagManagedDb_Knn{Knn: oneof}
+	}
+	if oneof := RagVectorDbConfig_RagManagedDb_Ann_ToProto(mapCtx, in.Ann); oneof != nil {
+		out.RetrievalStrategy = &pb.RagVectorDbConfig_RagManagedDb_Ann{Ann: oneof}
+	}
+	return out
+}
+
+func RagVectorDbConfig_RagManagedDb_Ann_FromProto(mapCtx *direct.MapContext, in *pb.RagVectorDbConfig_RagManagedDb_ANN) *krm.RagVectorDbConfig_RagManagedDb_Ann {
+	if in == nil {
+		return nil
+	}
+	out := &krm.RagVectorDbConfig_RagManagedDb_Ann{}
+	out.TreeDepth = direct.LazyPtr(in.GetTreeDepth())
+	out.LeafCount = direct.LazyPtr(in.GetLeafCount())
+	return out
+}
+
+func RagVectorDbConfig_RagManagedDb_Ann_ToProto(mapCtx *direct.MapContext, in *krm.RagVectorDbConfig_RagManagedDb_Ann) *pb.RagVectorDbConfig_RagManagedDb_ANN {
+	if in == nil {
+		return nil
+	}
+	out := &pb.RagVectorDbConfig_RagManagedDb_ANN{}
+	out.TreeDepth = direct.ValueOf(in.TreeDepth)
+	out.LeafCount = direct.ValueOf(in.LeafCount)
+	return out
+}
+
+func RagVectorDbConfig_RagManagedDb_Knn_FromProto(mapCtx *direct.MapContext, in *pb.RagVectorDbConfig_RagManagedDb_KNN) *krm.RagVectorDbConfig_RagManagedDb_Knn {
+	if in == nil {
+		return nil
+	}
+	out := &krm.RagVectorDbConfig_RagManagedDb_Knn{}
+	return out
+}
+
+func RagVectorDbConfig_RagManagedDb_Knn_ToProto(mapCtx *direct.MapContext, in *krm.RagVectorDbConfig_RagManagedDb_Knn) *pb.RagVectorDbConfig_RagManagedDb_KNN {
+	if in == nil {
+		return nil
+	}
+	out := &pb.RagVectorDbConfig_RagManagedDb_KNN{}
+	return out
+}
+
+func RagVectorDbConfig_VertexVectorSearch_FromProto(mapCtx *direct.MapContext, in *pb.RagVectorDbConfig_VertexVectorSearch) *krm.RagVectorDbConfig_VertexVectorSearch {
+	if in == nil {
+		return nil
+	}
+	out := &krm.RagVectorDbConfig_VertexVectorSearch{}
+	if in.GetIndexEndpoint() != "" {
+		out.IndexEndpointRef = &krm.AIPlatformIndexEndpointRef{External: in.GetIndexEndpoint()}
+	}
+	if in.GetIndex() != "" {
+		out.IndexRef = &krmvertexaiv1beta1.VertexAIIndexRef{External: in.GetIndex()}
+	}
+	return out
+}
+
+func RagVectorDbConfig_VertexVectorSearch_ToProto(mapCtx *direct.MapContext, in *krm.RagVectorDbConfig_VertexVectorSearch) *pb.RagVectorDbConfig_VertexVectorSearch {
+	if in == nil {
+		return nil
+	}
+	out := &pb.RagVectorDbConfig_VertexVectorSearch{}
+	if in.IndexEndpointRef != nil {
+		out.IndexEndpoint = in.IndexEndpointRef.External
+	}
+	if in.IndexRef != nil {
+		out.Index = in.IndexRef.External
+	}
+	return out
+}
+
 func RayLogsSpec_FromProto(mapCtx *direct.MapContext, in *pb.RayLogsSpec) *krm.RayLogsSpec {
 	if in == nil {
 		return nil
@@ -2001,6 +7381,7 @@ func RayLogsSpec_FromProto(mapCtx *direct.MapContext, in *pb.RayLogsSpec) *krm.R
 	out.Disabled = direct.LazyPtr(in.GetDisabled())
 	return out
 }
+
 func RayLogsSpec_ToProto(mapCtx *direct.MapContext, in *krm.RayLogsSpec) *pb.RayLogsSpec {
 	if in == nil {
 		return nil
@@ -2009,6 +7390,7 @@ func RayLogsSpec_ToProto(mapCtx *direct.MapContext, in *krm.RayLogsSpec) *pb.Ray
 	out.Disabled = direct.ValueOf(in.Disabled)
 	return out
 }
+
 func RayMetricSpec_FromProto(mapCtx *direct.MapContext, in *pb.RayMetricSpec) *krm.RayMetricSpec {
 	if in == nil {
 		return nil
@@ -2017,6 +7399,7 @@ func RayMetricSpec_FromProto(mapCtx *direct.MapContext, in *pb.RayMetricSpec) *k
 	out.Disabled = direct.LazyPtr(in.GetDisabled())
 	return out
 }
+
 func RayMetricSpec_ToProto(mapCtx *direct.MapContext, in *krm.RayMetricSpec) *pb.RayMetricSpec {
 	if in == nil {
 		return nil
@@ -2025,6 +7408,7 @@ func RayMetricSpec_ToProto(mapCtx *direct.MapContext, in *krm.RayMetricSpec) *pb
 	out.Disabled = direct.ValueOf(in.Disabled)
 	return out
 }
+
 func RaySpec_FromProto(mapCtx *direct.MapContext, in *pb.RaySpec) *krm.RaySpec {
 	if in == nil {
 		return nil
@@ -2037,6 +7421,7 @@ func RaySpec_FromProto(mapCtx *direct.MapContext, in *pb.RaySpec) *krm.RaySpec {
 	out.RayLogsSpec = RayLogsSpec_FromProto(mapCtx, in.GetRayLogsSpec())
 	return out
 }
+
 func RaySpec_ToProto(mapCtx *direct.MapContext, in *krm.RaySpec) *pb.RaySpec {
 	if in == nil {
 		return nil
@@ -2067,24 +7452,23 @@ func ReasoningEngineSpec_FromProto(mapCtx *direct.MapContext, in *pb.ReasoningEn
 }
 */
 
-/*
-found existing non-generated mapping function "ReasoningEngineSpec_ToProto", skipping
-
-	func ReasoningEngineSpec_ToProto(mapCtx *direct.MapContext, in *krm.ReasoningEngineSpec) *pb.ReasoningEngineSpec {
-		if in == nil {
-			return nil
-		}
-		out := &pb.ReasoningEngineSpec{}
-		if in.ServiceAccountRef != nil {
-			out.ServiceAccount = in.ServiceAccountRef.External
-		}
-		out.PackageSpec = ReasoningEngineSpec_PackageSpec_ToProto(mapCtx, in.PackageSpec)
-		out.DeploymentSpec = ReasoningEngineSpec_DeploymentSpec_ToProto(mapCtx, in.DeploymentSpec)
-		// MISSING: ClassMethods
-		out.AgentFramework = direct.ValueOf(in.AgentFramework)
-		return out
+/* found existing non-generated mapping function "ReasoningEngineSpec_ToProto", skipping
+func ReasoningEngineSpec_ToProto(mapCtx *direct.MapContext, in *krm.ReasoningEngineSpec) *pb.ReasoningEngineSpec {
+	if in == nil {
+		return nil
 	}
+	out := &pb.ReasoningEngineSpec{}
+	if in.ServiceAccountRef != nil {
+		out.ServiceAccount = in.ServiceAccountRef.External
+	}
+	out.PackageSpec = ReasoningEngineSpec_PackageSpec_ToProto(mapCtx, in.PackageSpec)
+	out.DeploymentSpec = ReasoningEngineSpec_DeploymentSpec_ToProto(mapCtx, in.DeploymentSpec)
+	// MISSING: ClassMethods
+	out.AgentFramework = direct.ValueOf(in.AgentFramework)
+	return out
+}
 */
+
 func ReasoningEngineSpec_DeploymentSpec_FromProto(mapCtx *direct.MapContext, in *pb.ReasoningEngineSpec_DeploymentSpec) *krm.ReasoningEngineSpec_DeploymentSpec {
 	if in == nil {
 		return nil
@@ -2099,6 +7483,7 @@ func ReasoningEngineSpec_DeploymentSpec_FromProto(mapCtx *direct.MapContext, in 
 	out.ContainerConcurrency = in.ContainerConcurrency
 	return out
 }
+
 func ReasoningEngineSpec_DeploymentSpec_ToProto(mapCtx *direct.MapContext, in *krm.ReasoningEngineSpec_DeploymentSpec) *pb.ReasoningEngineSpec_DeploymentSpec {
 	if in == nil {
 		return nil
@@ -2113,6 +7498,7 @@ func ReasoningEngineSpec_DeploymentSpec_ToProto(mapCtx *direct.MapContext, in *k
 	out.ContainerConcurrency = in.ContainerConcurrency
 	return out
 }
+
 func ReasoningEngineSpec_PackageSpec_FromProto(mapCtx *direct.MapContext, in *pb.ReasoningEngineSpec_PackageSpec) *krm.ReasoningEngineSpec_PackageSpec {
 	if in == nil {
 		return nil
@@ -2124,6 +7510,7 @@ func ReasoningEngineSpec_PackageSpec_FromProto(mapCtx *direct.MapContext, in *pb
 	out.PythonVersion = direct.LazyPtr(in.GetPythonVersion())
 	return out
 }
+
 func ReasoningEngineSpec_PackageSpec_ToProto(mapCtx *direct.MapContext, in *krm.ReasoningEngineSpec_PackageSpec) *pb.ReasoningEngineSpec_PackageSpec {
 	if in == nil {
 		return nil
@@ -2135,6 +7522,27 @@ func ReasoningEngineSpec_PackageSpec_ToProto(mapCtx *direct.MapContext, in *krm.
 	out.PythonVersion = direct.ValueOf(in.PythonVersion)
 	return out
 }
+
+func ReplicatedVoiceConfig_FromProto(mapCtx *direct.MapContext, in *pb.ReplicatedVoiceConfig) *krm.ReplicatedVoiceConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ReplicatedVoiceConfig{}
+	out.MimeType = direct.LazyPtr(in.GetMimeType())
+	out.VoiceSampleAudio = in.GetVoiceSampleAudio()
+	return out
+}
+
+func ReplicatedVoiceConfig_ToProto(mapCtx *direct.MapContext, in *krm.ReplicatedVoiceConfig) *pb.ReplicatedVoiceConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ReplicatedVoiceConfig{}
+	out.MimeType = direct.ValueOf(in.MimeType)
+	out.VoiceSampleAudio = in.VoiceSampleAudio
+	return out
+}
+
 func ReservationAffinity_FromProto(mapCtx *direct.MapContext, in *pb.ReservationAffinity) *krm.ReservationAffinity {
 	if in == nil {
 		return nil
@@ -2145,6 +7553,7 @@ func ReservationAffinity_FromProto(mapCtx *direct.MapContext, in *pb.Reservation
 	out.Values = in.Values
 	return out
 }
+
 func ReservationAffinity_ToProto(mapCtx *direct.MapContext, in *krm.ReservationAffinity) *pb.ReservationAffinity {
 	if in == nil {
 		return nil
@@ -2155,6 +7564,29 @@ func ReservationAffinity_ToProto(mapCtx *direct.MapContext, in *krm.ReservationA
 	out.Values = in.Values
 	return out
 }
+
+func ReservationAffinityWithRequired_FromProto(mapCtx *direct.MapContext, in *pb.ReservationAffinity) *krm.ReservationAffinityWithRequired {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ReservationAffinityWithRequired{}
+	out.ReservationAffinityType = direct.Enum_FromProto(mapCtx, in.GetReservationAffinityType())
+	out.Key = direct.LazyPtr(in.GetKey())
+	out.Values = in.Values
+	return out
+}
+
+func ReservationAffinityWithRequired_ToProto(mapCtx *direct.MapContext, in *krm.ReservationAffinityWithRequired) *pb.ReservationAffinity {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ReservationAffinity{}
+	out.ReservationAffinityType = direct.Enum_ToProto[pb.ReservationAffinity_Type](mapCtx, in.ReservationAffinityType)
+	out.Key = direct.ValueOf(in.Key)
+	out.Values = in.Values
+	return out
+}
+
 func ResourcePool_FromProto(mapCtx *direct.MapContext, in *pb.ResourcePool) *krm.ResourcePool {
 	if in == nil {
 		return nil
@@ -2168,6 +7600,7 @@ func ResourcePool_FromProto(mapCtx *direct.MapContext, in *pb.ResourcePool) *krm
 	out.AutoscalingSpec = ResourcePool_AutoscalingSpec_FromProto(mapCtx, in.GetAutoscalingSpec())
 	return out
 }
+
 func ResourcePool_ToProto(mapCtx *direct.MapContext, in *krm.ResourcePool) *pb.ResourcePool {
 	if in == nil {
 		return nil
@@ -2181,6 +7614,7 @@ func ResourcePool_ToProto(mapCtx *direct.MapContext, in *krm.ResourcePool) *pb.R
 	out.AutoscalingSpec = ResourcePool_AutoscalingSpec_ToProto(mapCtx, in.AutoscalingSpec)
 	return out
 }
+
 func ResourcePoolObservedState_FromProto(mapCtx *direct.MapContext, in *pb.ResourcePool) *krm.ResourcePoolObservedState {
 	if in == nil {
 		return nil
@@ -2194,6 +7628,7 @@ func ResourcePoolObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Resou
 	// MISSING: AutoscalingSpec
 	return out
 }
+
 func ResourcePoolObservedState_ToProto(mapCtx *direct.MapContext, in *krm.ResourcePoolObservedState) *pb.ResourcePool {
 	if in == nil {
 		return nil
@@ -2207,6 +7642,7 @@ func ResourcePoolObservedState_ToProto(mapCtx *direct.MapContext, in *krm.Resour
 	// MISSING: AutoscalingSpec
 	return out
 }
+
 func ResourcePool_AutoscalingSpec_FromProto(mapCtx *direct.MapContext, in *pb.ResourcePool_AutoscalingSpec) *krm.ResourcePool_AutoscalingSpec {
 	if in == nil {
 		return nil
@@ -2216,6 +7652,7 @@ func ResourcePool_AutoscalingSpec_FromProto(mapCtx *direct.MapContext, in *pb.Re
 	out.MaxReplicaCount = in.MaxReplicaCount
 	return out
 }
+
 func ResourcePool_AutoscalingSpec_ToProto(mapCtx *direct.MapContext, in *krm.ResourcePool_AutoscalingSpec) *pb.ResourcePool_AutoscalingSpec {
 	if in == nil {
 		return nil
@@ -2225,24 +7662,25 @@ func ResourcePool_AutoscalingSpec_ToProto(mapCtx *direct.MapContext, in *krm.Res
 	out.MaxReplicaCount = in.MaxReplicaCount
 	return out
 }
+
 func ResourceRuntimeObservedState_FromProto(mapCtx *direct.MapContext, in *pb.ResourceRuntime) *krm.ResourceRuntimeObservedState {
 	if in == nil {
 		return nil
 	}
 	out := &krm.ResourceRuntimeObservedState{}
-	// MISSING: AccessUris
-	// (near miss): "AccessUris" vs "AccessURIs"
+	out.AccessURIs = in.AccessUris
 	return out
 }
+
 func ResourceRuntimeObservedState_ToProto(mapCtx *direct.MapContext, in *krm.ResourceRuntimeObservedState) *pb.ResourceRuntime {
 	if in == nil {
 		return nil
 	}
 	out := &pb.ResourceRuntime{}
-	// MISSING: AccessUris
-	// (near miss): "AccessUris" vs "AccessURIs"
+	out.AccessUris = in.AccessURIs
 	return out
 }
+
 func ResourceRuntimeSpec_FromProto(mapCtx *direct.MapContext, in *pb.ResourceRuntimeSpec) *krm.ResourceRuntimeSpec {
 	if in == nil {
 		return nil
@@ -2252,6 +7690,7 @@ func ResourceRuntimeSpec_FromProto(mapCtx *direct.MapContext, in *pb.ResourceRun
 	out.RaySpec = RaySpec_FromProto(mapCtx, in.GetRaySpec())
 	return out
 }
+
 func ResourceRuntimeSpec_ToProto(mapCtx *direct.MapContext, in *krm.ResourceRuntimeSpec) *pb.ResourceRuntimeSpec {
 	if in == nil {
 		return nil
@@ -2261,6 +7700,93 @@ func ResourceRuntimeSpec_ToProto(mapCtx *direct.MapContext, in *krm.ResourceRunt
 	out.RaySpec = RaySpec_ToProto(mapCtx, in.RaySpec)
 	return out
 }
+
+func ResourcesConsumedObservedState_FromProto(mapCtx *direct.MapContext, in *pb.ResourcesConsumed) *krm.ResourcesConsumedObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ResourcesConsumedObservedState{}
+	out.ReplicaHours = direct.LazyPtr(in.GetReplicaHours())
+	return out
+}
+
+func ResourcesConsumedObservedState_ToProto(mapCtx *direct.MapContext, in *krm.ResourcesConsumedObservedState) *pb.ResourcesConsumed {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ResourcesConsumed{}
+	out.ReplicaHours = direct.ValueOf(in.ReplicaHours)
+	return out
+}
+
+func Retrieval_FromProto(mapCtx *direct.MapContext, in *pb.Retrieval) *krm.Retrieval {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Retrieval{}
+	out.VertexAiSearch = VertexAiSearch_FromProto(mapCtx, in.GetVertexAiSearch())
+	out.VertexRagStore = VertexRagStore_FromProto(mapCtx, in.GetVertexRagStore())
+	out.DisableAttribution = direct.LazyPtr(in.GetDisableAttribution())
+	return out
+}
+
+func Retrieval_ToProto(mapCtx *direct.MapContext, in *krm.Retrieval) *pb.Retrieval {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Retrieval{}
+	if oneof := VertexAiSearch_ToProto(mapCtx, in.VertexAiSearch); oneof != nil {
+		out.Source = &pb.Retrieval_VertexAiSearch{VertexAiSearch: oneof}
+	}
+	if oneof := VertexRagStore_ToProto(mapCtx, in.VertexRagStore); oneof != nil {
+		out.Source = &pb.Retrieval_VertexRagStore{VertexRagStore: oneof}
+	}
+	out.DisableAttribution = direct.ValueOf(in.DisableAttribution)
+	return out
+}
+
+func RetrievalConfig_FromProto(mapCtx *direct.MapContext, in *pb.RetrievalConfig) *krm.RetrievalConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.RetrievalConfig{}
+	out.LatLng = LatLng_FromProto(mapCtx, in.GetLatLng())
+	out.LanguageCode = in.LanguageCode
+	return out
+}
+
+func RetrievalConfig_ToProto(mapCtx *direct.MapContext, in *krm.RetrievalConfig) *pb.RetrievalConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.RetrievalConfig{}
+	out.LatLng = LatLng_ToProto(mapCtx, in.LatLng)
+	out.LanguageCode = in.LanguageCode
+	return out
+}
+
+func RougeSpec_FromProto(mapCtx *direct.MapContext, in *pb.RougeSpec) *krm.RougeSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.RougeSpec{}
+	out.RougeType = direct.LazyPtr(in.GetRougeType())
+	out.UseStemmer = direct.LazyPtr(in.GetUseStemmer())
+	out.SplitSummaries = direct.LazyPtr(in.GetSplitSummaries())
+	return out
+}
+
+func RougeSpec_ToProto(mapCtx *direct.MapContext, in *krm.RougeSpec) *pb.RougeSpec {
+	if in == nil {
+		return nil
+	}
+	out := &pb.RougeSpec{}
+	out.RougeType = direct.ValueOf(in.RougeType)
+	out.UseStemmer = direct.ValueOf(in.UseStemmer)
+	out.SplitSummaries = direct.ValueOf(in.SplitSummaries)
+	return out
+}
+
 func SampledShapleyAttribution_FromProto(mapCtx *direct.MapContext, in *pb.SampledShapleyAttribution) *krm.SampledShapleyAttribution {
 	if in == nil {
 		return nil
@@ -2269,12 +7795,75 @@ func SampledShapleyAttribution_FromProto(mapCtx *direct.MapContext, in *pb.Sampl
 	out.PathCount = direct.LazyPtr(in.GetPathCount())
 	return out
 }
+
 func SampledShapleyAttribution_ToProto(mapCtx *direct.MapContext, in *krm.SampledShapleyAttribution) *pb.SampledShapleyAttribution {
 	if in == nil {
 		return nil
 	}
 	out := &pb.SampledShapleyAttribution{}
 	out.PathCount = direct.ValueOf(in.PathCount)
+	return out
+}
+
+func SamplingStrategy_FromProto(mapCtx *direct.MapContext, in *pb.SamplingStrategy) *krm.SamplingStrategy {
+	if in == nil {
+		return nil
+	}
+	out := &krm.SamplingStrategy{}
+	out.RandomSampleConfig = SamplingStrategy_RandomSampleConfig_FromProto(mapCtx, in.GetRandomSampleConfig())
+	return out
+}
+
+func SamplingStrategy_ToProto(mapCtx *direct.MapContext, in *krm.SamplingStrategy) *pb.SamplingStrategy {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SamplingStrategy{}
+	out.RandomSampleConfig = SamplingStrategy_RandomSampleConfig_ToProto(mapCtx, in.RandomSampleConfig)
+	return out
+}
+
+func SamplingStrategy_RandomSampleConfig_FromProto(mapCtx *direct.MapContext, in *pb.SamplingStrategy_RandomSampleConfig) *krm.SamplingStrategy_RandomSampleConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.SamplingStrategy_RandomSampleConfig{}
+	out.SampleRate = direct.LazyPtr(in.GetSampleRate())
+	return out
+}
+
+func SamplingStrategy_RandomSampleConfig_ToProto(mapCtx *direct.MapContext, in *krm.SamplingStrategy_RandomSampleConfig) *pb.SamplingStrategy_RandomSampleConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SamplingStrategy_RandomSampleConfig{}
+	out.SampleRate = direct.ValueOf(in.SampleRate)
+	return out
+}
+
+func Scheduling_FromProto(mapCtx *direct.MapContext, in *pb.Scheduling) *krm.Scheduling {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Scheduling{}
+	out.Timeout = direct.StringDuration_FromProto(mapCtx, in.GetTimeout())
+	out.RestartJobOnWorkerRestart = direct.LazyPtr(in.GetRestartJobOnWorkerRestart())
+	out.Strategy = direct.Enum_FromProto(mapCtx, in.GetStrategy())
+	out.DisableRetries = direct.LazyPtr(in.GetDisableRetries())
+	out.MaxWaitDuration = direct.StringDuration_FromProto(mapCtx, in.GetMaxWaitDuration())
+	return out
+}
+
+func Scheduling_ToProto(mapCtx *direct.MapContext, in *krm.Scheduling) *pb.Scheduling {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Scheduling{}
+	out.Timeout = direct.StringDuration_ToProto(mapCtx, in.Timeout)
+	out.RestartJobOnWorkerRestart = direct.ValueOf(in.RestartJobOnWorkerRestart)
+	out.Strategy = direct.Enum_ToProto[pb.Scheduling_Strategy](mapCtx, in.Strategy)
+	out.DisableRetries = direct.ValueOf(in.DisableRetries)
+	out.MaxWaitDuration = direct.StringDuration_ToProto(mapCtx, in.MaxWaitDuration)
 	return out
 }
 
@@ -2313,42 +7902,41 @@ func Schema_FromProto(mapCtx *direct.MapContext, in *aiplatformpb.Schema) *krm.S
 }
 */
 
-/*
-found existing non-generated mapping function "Schema_ToProto", skipping
-
-	func Schema_ToProto(mapCtx *direct.MapContext, in *krm.Schema) *aiplatformpb.Schema {
-		if in == nil {
-			return nil
-		}
-		out := &aiplatformpb.Schema{}
-		out.Type = direct.Enum_ToProto[aiplatformpb.Type](mapCtx, in.Type)
-		out.Format = direct.ValueOf(in.Format)
-		out.Title = direct.ValueOf(in.Title)
-		out.Description = direct.ValueOf(in.Description)
-		out.Nullable = direct.ValueOf(in.Nullable)
-		out.Default = Value_ToProto(mapCtx, in.Default)
-		out.Items = apiextensionsv1.JSON_ToProto(mapCtx, in.Items)
-		out.MinItems = direct.ValueOf(in.MinItems)
-		out.MaxItems = direct.ValueOf(in.MaxItems)
-		out.Enum = in.Enum
-		// MISSING: Properties
-		out.PropertyOrdering = in.PropertyOrdering
-		out.Required = in.Required
-		out.MinProperties = direct.ValueOf(in.MinProperties)
-		out.MaxProperties = direct.ValueOf(in.MaxProperties)
-		out.Minimum = direct.ValueOf(in.Minimum)
-		out.Maximum = direct.ValueOf(in.Maximum)
-		out.MinLength = direct.ValueOf(in.MinLength)
-		out.MaxLength = direct.ValueOf(in.MaxLength)
-		out.Pattern = direct.ValueOf(in.Pattern)
-		out.Example = Value_ToProto(mapCtx, in.Example)
-		out.AnyOf = direct.Slice_ToProto(mapCtx, in.AnyOf, apiextensionsv1.JSON_ToProto)
-		out.AdditionalProperties = Value_ToProto(mapCtx, in.AdditionalProperties)
-		out.Ref = direct.ValueOf(in.Ref)
-		// MISSING: Defs
-		return out
+/* found existing non-generated mapping function "Schema_ToProto", skipping
+func Schema_ToProto(mapCtx *direct.MapContext, in *krm.Schema) *aiplatformpb.Schema {
+	if in == nil {
+		return nil
 	}
+	out := &aiplatformpb.Schema{}
+	out.Type = direct.Enum_ToProto[aiplatformpb.Type](mapCtx, in.Type)
+	out.Format = direct.ValueOf(in.Format)
+	out.Title = direct.ValueOf(in.Title)
+	out.Description = direct.ValueOf(in.Description)
+	out.Nullable = direct.ValueOf(in.Nullable)
+	out.Default = Value_ToProto(mapCtx, in.Default)
+	out.Items = apiextensionsv1.JSON_ToProto(mapCtx, in.Items)
+	out.MinItems = direct.ValueOf(in.MinItems)
+	out.MaxItems = direct.ValueOf(in.MaxItems)
+	out.Enum = in.Enum
+	// MISSING: Properties
+	out.PropertyOrdering = in.PropertyOrdering
+	out.Required = in.Required
+	out.MinProperties = direct.ValueOf(in.MinProperties)
+	out.MaxProperties = direct.ValueOf(in.MaxProperties)
+	out.Minimum = direct.ValueOf(in.Minimum)
+	out.Maximum = direct.ValueOf(in.Maximum)
+	out.MinLength = direct.ValueOf(in.MinLength)
+	out.MaxLength = direct.ValueOf(in.MaxLength)
+	out.Pattern = direct.ValueOf(in.Pattern)
+	out.Example = Value_ToProto(mapCtx, in.Example)
+	out.AnyOf = direct.Slice_ToProto(mapCtx, in.AnyOf, apiextensionsv1.JSON_ToProto)
+	out.AdditionalProperties = Value_ToProto(mapCtx, in.AdditionalProperties)
+	out.Ref = direct.ValueOf(in.Ref)
+	// MISSING: Defs
+	return out
+}
 */
+
 func SecretEnvVar_FromProto(mapCtx *direct.MapContext, in *pb.SecretEnvVar) *krm.SecretEnvVar {
 	if in == nil {
 		return nil
@@ -2358,6 +7946,7 @@ func SecretEnvVar_FromProto(mapCtx *direct.MapContext, in *pb.SecretEnvVar) *krm
 	out.SecretRef = SecretRef_FromProto(mapCtx, in.GetSecretRef())
 	return out
 }
+
 func SecretEnvVar_ToProto(mapCtx *direct.MapContext, in *krm.SecretEnvVar) *pb.SecretEnvVar {
 	if in == nil {
 		return nil
@@ -2384,23 +7973,22 @@ func SecretRef_FromProto(mapCtx *direct.MapContext, in *pb.SecretRef) *krm.Secre
 }
 */
 
-/*
-found existing non-generated mapping function "SecretRef_ToProto", skipping
-
-	func SecretRef_ToProto(mapCtx *direct.MapContext, in *krm.SecretRef) *pb.SecretRef {
-		if in == nil {
-			return nil
-		}
-		out := &pb.SecretRef{}
-		if in.SecretRef != nil {
-			out.Secret = in.SecretRef.External
-		}
-		if in.VersionRef != nil {
-			out.Version = in.VersionRef.External
-		}
-		return out
+/* found existing non-generated mapping function "SecretRef_ToProto", skipping
+func SecretRef_ToProto(mapCtx *direct.MapContext, in *krm.SecretRef) *pb.SecretRef {
+	if in == nil {
+		return nil
 	}
+	out := &pb.SecretRef{}
+	if in.SecretRef != nil {
+		out.Secret = in.SecretRef.External
+	}
+	if in.VersionRef != nil {
+		out.Version = in.VersionRef.External
+	}
+	return out
+}
 */
+
 func ServiceAccountSpec_FromProto(mapCtx *direct.MapContext, in *pb.ServiceAccountSpec) *krm.ServiceAccountSpec {
 	if in == nil {
 		return nil
@@ -2412,6 +8000,7 @@ func ServiceAccountSpec_FromProto(mapCtx *direct.MapContext, in *pb.ServiceAccou
 	}
 	return out
 }
+
 func ServiceAccountSpec_ToProto(mapCtx *direct.MapContext, in *krm.ServiceAccountSpec) *pb.ServiceAccountSpec {
 	if in == nil {
 		return nil
@@ -2423,6 +8012,225 @@ func ServiceAccountSpec_ToProto(mapCtx *direct.MapContext, in *krm.ServiceAccoun
 	}
 	return out
 }
+
+func SharePointSources_FromProto(mapCtx *direct.MapContext, in *pb.SharePointSources) *krm.SharePointSources {
+	if in == nil {
+		return nil
+	}
+	out := &krm.SharePointSources{}
+	out.SharePointSources = direct.Slice_FromProto(mapCtx, in.SharePointSources, SharePointSources_SharePointSource_FromProto)
+	return out
+}
+
+func SharePointSources_ToProto(mapCtx *direct.MapContext, in *krm.SharePointSources) *pb.SharePointSources {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SharePointSources{}
+	out.SharePointSources = direct.Slice_ToProto(mapCtx, in.SharePointSources, SharePointSources_SharePointSource_ToProto)
+	return out
+}
+
+func SharePointSourcesObservedState_FromProto(mapCtx *direct.MapContext, in *pb.SharePointSources) *krm.SharePointSourcesObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.SharePointSourcesObservedState{}
+	out.SharePointSources = direct.Slice_FromProto(mapCtx, in.SharePointSources, SharePointSources_SharePointSourceObservedState_FromProto)
+	return out
+}
+
+func SharePointSourcesObservedState_ToProto(mapCtx *direct.MapContext, in *krm.SharePointSourcesObservedState) *pb.SharePointSources {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SharePointSources{}
+	out.SharePointSources = direct.Slice_ToProto(mapCtx, in.SharePointSources, SharePointSources_SharePointSourceObservedState_ToProto)
+	return out
+}
+
+func SharePointSources_SharePointSource_FromProto(mapCtx *direct.MapContext, in *pb.SharePointSources_SharePointSource) *krm.SharePointSources_SharePointSource {
+	if in == nil {
+		return nil
+	}
+	out := &krm.SharePointSources_SharePointSource{}
+	out.SharepointFolderPath = direct.LazyPtr(in.GetSharepointFolderPath())
+	out.SharepointFolderID = direct.LazyPtr(in.GetSharepointFolderId())
+	out.DriveName = direct.LazyPtr(in.GetDriveName())
+	out.DriveID = direct.LazyPtr(in.GetDriveId())
+	out.ClientID = direct.LazyPtr(in.GetClientId())
+	out.ClientSecret = APIAuth_APIKeyConfig_FromProto(mapCtx, in.GetClientSecret())
+	out.TenantID = direct.LazyPtr(in.GetTenantId())
+	out.SharepointSiteName = direct.LazyPtr(in.GetSharepointSiteName())
+	// MISSING: FileID
+	return out
+}
+
+func SharePointSources_SharePointSource_ToProto(mapCtx *direct.MapContext, in *krm.SharePointSources_SharePointSource) *pb.SharePointSources_SharePointSource {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SharePointSources_SharePointSource{}
+	if oneof := SharePointSources_SharePointSource_SharepointFolderPath_ToProto(mapCtx, in.SharepointFolderPath); oneof != nil {
+		out.FolderSource = oneof
+	}
+	if oneof := SharePointSources_SharePointSource_SharepointFolderId_ToProto(mapCtx, in.SharepointFolderID); oneof != nil {
+		out.FolderSource = oneof
+	}
+	if oneof := SharePointSources_SharePointSource_DriveName_ToProto(mapCtx, in.DriveName); oneof != nil {
+		out.DriveSource = oneof
+	}
+	if oneof := SharePointSources_SharePointSource_DriveId_ToProto(mapCtx, in.DriveID); oneof != nil {
+		out.DriveSource = oneof
+	}
+	out.ClientId = direct.ValueOf(in.ClientID)
+	out.ClientSecret = APIAuth_APIKeyConfig_ToProto(mapCtx, in.ClientSecret)
+	out.TenantId = direct.ValueOf(in.TenantID)
+	out.SharepointSiteName = direct.ValueOf(in.SharepointSiteName)
+	// MISSING: FileID
+	return out
+}
+
+func SharePointSources_SharePointSource_SharepointFolderPath_ToProto(mapCtx *direct.MapContext, in *string) *pb.SharePointSources_SharePointSource_SharepointFolderPath {
+	if in == nil {
+		return nil
+	}
+	return &pb.SharePointSources_SharePointSource_SharepointFolderPath{SharepointFolderPath: *in}
+}
+
+func SharePointSources_SharePointSource_SharepointFolderId_ToProto(mapCtx *direct.MapContext, in *string) *pb.SharePointSources_SharePointSource_SharepointFolderId {
+	if in == nil {
+		return nil
+	}
+	return &pb.SharePointSources_SharePointSource_SharepointFolderId{SharepointFolderId: *in}
+}
+
+func SharePointSources_SharePointSource_DriveName_ToProto(mapCtx *direct.MapContext, in *string) *pb.SharePointSources_SharePointSource_DriveName {
+	if in == nil {
+		return nil
+	}
+	return &pb.SharePointSources_SharePointSource_DriveName{DriveName: *in}
+}
+
+func SharePointSources_SharePointSource_DriveId_ToProto(mapCtx *direct.MapContext, in *string) *pb.SharePointSources_SharePointSource_DriveId {
+	if in == nil {
+		return nil
+	}
+	return &pb.SharePointSources_SharePointSource_DriveId{DriveId: *in}
+}
+
+func SharePointSources_SharePointSourceObservedState_FromProto(mapCtx *direct.MapContext, in *pb.SharePointSources_SharePointSource) *krm.SharePointSources_SharePointSourceObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.SharePointSources_SharePointSourceObservedState{}
+	// MISSING: SharepointFolderPath
+	// MISSING: SharepointFolderID
+	// MISSING: DriveName
+	// MISSING: DriveID
+	// MISSING: ClientID
+	// MISSING: ClientSecret
+	// MISSING: TenantID
+	// MISSING: SharepointSiteName
+	out.FileID = direct.LazyPtr(in.GetFileId())
+	return out
+}
+
+func SharePointSources_SharePointSourceObservedState_ToProto(mapCtx *direct.MapContext, in *krm.SharePointSources_SharePointSourceObservedState) *pb.SharePointSources_SharePointSource {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SharePointSources_SharePointSource{}
+	// MISSING: SharepointFolderPath
+	// MISSING: SharepointFolderID
+	// MISSING: DriveName
+	// MISSING: DriveID
+	// MISSING: ClientID
+	// MISSING: ClientSecret
+	// MISSING: TenantID
+	// MISSING: SharepointSiteName
+	out.FileId = direct.ValueOf(in.FileID)
+	return out
+}
+
+func ShieldedVMConfig_FromProto(mapCtx *direct.MapContext, in *pb.ShieldedVmConfig) *krm.ShieldedVMConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ShieldedVMConfig{}
+	out.EnableSecureBoot = direct.LazyPtr(in.GetEnableSecureBoot())
+	return out
+}
+
+func ShieldedVMConfig_ToProto(mapCtx *direct.MapContext, in *krm.ShieldedVMConfig) *pb.ShieldedVmConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ShieldedVmConfig{}
+	out.EnableSecureBoot = direct.ValueOf(in.EnableSecureBoot)
+	return out
+}
+
+func SlackSource_FromProto(mapCtx *direct.MapContext, in *pb.SlackSource) *krm.SlackSource {
+	if in == nil {
+		return nil
+	}
+	out := &krm.SlackSource{}
+	out.Channels = direct.Slice_FromProto(mapCtx, in.Channels, SlackSource_SlackChannels_FromProto)
+	return out
+}
+
+func SlackSource_ToProto(mapCtx *direct.MapContext, in *krm.SlackSource) *pb.SlackSource {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SlackSource{}
+	out.Channels = direct.Slice_ToProto(mapCtx, in.Channels, SlackSource_SlackChannels_ToProto)
+	return out
+}
+
+func SlackSource_SlackChannels_FromProto(mapCtx *direct.MapContext, in *pb.SlackSource_SlackChannels) *krm.SlackSource_SlackChannels {
+	if in == nil {
+		return nil
+	}
+	out := &krm.SlackSource_SlackChannels{}
+	out.Channels = direct.Slice_FromProto(mapCtx, in.Channels, SlackSource_SlackChannels_SlackChannel_FromProto)
+	out.APIKeyConfig = APIAuth_APIKeyConfig_FromProto(mapCtx, in.GetApiKeyConfig())
+	return out
+}
+
+func SlackSource_SlackChannels_ToProto(mapCtx *direct.MapContext, in *krm.SlackSource_SlackChannels) *pb.SlackSource_SlackChannels {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SlackSource_SlackChannels{}
+	out.Channels = direct.Slice_ToProto(mapCtx, in.Channels, SlackSource_SlackChannels_SlackChannel_ToProto)
+	out.ApiKeyConfig = APIAuth_APIKeyConfig_ToProto(mapCtx, in.APIKeyConfig)
+	return out
+}
+
+func SlackSource_SlackChannels_SlackChannel_FromProto(mapCtx *direct.MapContext, in *pb.SlackSource_SlackChannels_SlackChannel) *krm.SlackSource_SlackChannels_SlackChannel {
+	if in == nil {
+		return nil
+	}
+	out := &krm.SlackSource_SlackChannels_SlackChannel{}
+	out.ChannelID = direct.LazyPtr(in.GetChannelId())
+	out.StartTime = direct.StringTimestamp_FromProto(mapCtx, in.GetStartTime())
+	out.EndTime = direct.StringTimestamp_FromProto(mapCtx, in.GetEndTime())
+	return out
+}
+
+func SlackSource_SlackChannels_SlackChannel_ToProto(mapCtx *direct.MapContext, in *krm.SlackSource_SlackChannels_SlackChannel) *pb.SlackSource_SlackChannels_SlackChannel {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SlackSource_SlackChannels_SlackChannel{}
+	out.ChannelId = direct.ValueOf(in.ChannelID)
+	out.StartTime = direct.StringTimestamp_ToProto(mapCtx, in.StartTime)
+	out.EndTime = direct.StringTimestamp_ToProto(mapCtx, in.EndTime)
+	return out
+}
+
 func SmoothGradConfig_FromProto(mapCtx *direct.MapContext, in *pb.SmoothGradConfig) *krm.SmoothGradConfig {
 	if in == nil {
 		return nil
@@ -2433,6 +8241,7 @@ func SmoothGradConfig_FromProto(mapCtx *direct.MapContext, in *pb.SmoothGradConf
 	out.NoisySampleCount = direct.LazyPtr(in.GetNoisySampleCount())
 	return out
 }
+
 func SmoothGradConfig_ToProto(mapCtx *direct.MapContext, in *krm.SmoothGradConfig) *pb.SmoothGradConfig {
 	if in == nil {
 		return nil
@@ -2448,16 +8257,57 @@ func SmoothGradConfig_ToProto(mapCtx *direct.MapContext, in *krm.SmoothGradConfi
 	return out
 }
 
-/*
-found existing non-generated mapping function "SmoothGradConfig_NoiseSigma_ToProto", skipping
-
-	func SmoothGradConfig_NoiseSigma_ToProto(mapCtx *direct.MapContext, in *float32) *pb.SmoothGradConfig_NoiseSigma {
-		if in == nil {
-			return nil
-		}
-		return &pb.SmoothGradConfig_NoiseSigma{NoiseSigma: *in}
+/* found existing non-generated mapping function "SmoothGradConfig_NoiseSigma_ToProto", skipping
+func SmoothGradConfig_NoiseSigma_ToProto(mapCtx *direct.MapContext, in *float32) *pb.SmoothGradConfig_NoiseSigma {
+	if in == nil {
+		return nil
 	}
+	return &pb.SmoothGradConfig_NoiseSigma{NoiseSigma: *in}
+}
 */
+
+func SpeakerVoiceConfig_FromProto(mapCtx *direct.MapContext, in *pb.SpeakerVoiceConfig) *krm.SpeakerVoiceConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.SpeakerVoiceConfig{}
+	out.Speaker = direct.LazyPtr(in.GetSpeaker())
+	out.VoiceConfig = VoiceConfig_FromProto(mapCtx, in.GetVoiceConfig())
+	return out
+}
+
+func SpeakerVoiceConfig_ToProto(mapCtx *direct.MapContext, in *krm.SpeakerVoiceConfig) *pb.SpeakerVoiceConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SpeakerVoiceConfig{}
+	out.Speaker = direct.ValueOf(in.Speaker)
+	out.VoiceConfig = VoiceConfig_ToProto(mapCtx, in.VoiceConfig)
+	return out
+}
+
+func SpeechConfig_FromProto(mapCtx *direct.MapContext, in *pb.SpeechConfig) *krm.SpeechConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.SpeechConfig{}
+	out.VoiceConfig = VoiceConfig_FromProto(mapCtx, in.GetVoiceConfig())
+	out.LanguageCode = direct.LazyPtr(in.GetLanguageCode())
+	out.MultiSpeakerVoiceConfig = MultiSpeakerVoiceConfig_FromProto(mapCtx, in.GetMultiSpeakerVoiceConfig())
+	return out
+}
+
+func SpeechConfig_ToProto(mapCtx *direct.MapContext, in *krm.SpeechConfig) *pb.SpeechConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SpeechConfig{}
+	out.VoiceConfig = VoiceConfig_ToProto(mapCtx, in.VoiceConfig)
+	out.LanguageCode = direct.ValueOf(in.LanguageCode)
+	out.MultiSpeakerVoiceConfig = MultiSpeakerVoiceConfig_ToProto(mapCtx, in.MultiSpeakerVoiceConfig)
+	return out
+}
+
 func StratifiedSplit_FromProto(mapCtx *direct.MapContext, in *pb.StratifiedSplit) *krm.StratifiedSplit {
 	if in == nil {
 		return nil
@@ -2469,6 +8319,7 @@ func StratifiedSplit_FromProto(mapCtx *direct.MapContext, in *pb.StratifiedSplit
 	out.Key = direct.LazyPtr(in.GetKey())
 	return out
 }
+
 func StratifiedSplit_ToProto(mapCtx *direct.MapContext, in *krm.StratifiedSplit) *pb.StratifiedSplit {
 	if in == nil {
 		return nil
@@ -2480,6 +8331,7 @@ func StratifiedSplit_ToProto(mapCtx *direct.MapContext, in *krm.StratifiedSplit)
 	out.Key = direct.ValueOf(in.Key)
 	return out
 }
+
 func StudySpec_FromProto(mapCtx *direct.MapContext, in *pb.StudySpec) *krm.StudySpec {
 	if in == nil {
 		return nil
@@ -2496,6 +8348,7 @@ func StudySpec_FromProto(mapCtx *direct.MapContext, in *pb.StudySpec) *krm.Study
 	out.StudyStoppingConfig = StudySpec_StudyStoppingConfig_FromProto(mapCtx, in.GetStudyStoppingConfig())
 	return out
 }
+
 func StudySpec_ToProto(mapCtx *direct.MapContext, in *krm.StudySpec) *pb.StudySpec {
 	if in == nil {
 		return nil
@@ -2518,6 +8371,47 @@ func StudySpec_ToProto(mapCtx *direct.MapContext, in *krm.StudySpec) *pb.StudySp
 	out.StudyStoppingConfig = StudySpec_StudyStoppingConfig_ToProto(mapCtx, in.StudyStoppingConfig)
 	return out
 }
+
+func StudySpecWithRequired_FromProto(mapCtx *direct.MapContext, in *pb.StudySpec) *krm.StudySpecWithRequired {
+	if in == nil {
+		return nil
+	}
+	out := &krm.StudySpecWithRequired{}
+	out.DecayCurveStoppingSpec = StudySpec_DecayCurveAutomatedStoppingSpec_FromProto(mapCtx, in.GetDecayCurveStoppingSpec())
+	out.MedianAutomatedStoppingSpec = StudySpec_MedianAutomatedStoppingSpec_FromProto(mapCtx, in.GetMedianAutomatedStoppingSpec())
+	out.ConvexAutomatedStoppingSpec = StudySpec_ConvexAutomatedStoppingSpec_FromProto(mapCtx, in.GetConvexAutomatedStoppingSpec())
+	out.Metrics = direct.Slice_FromProto(mapCtx, in.Metrics, StudySpec_MetricSpecWithRequired_FromProto)
+	out.Parameters = direct.Slice_FromProto(mapCtx, in.Parameters, StudySpec_ParameterSpecWithRequired_FromProto)
+	out.Algorithm = direct.Enum_FromProto(mapCtx, in.GetAlgorithm())
+	out.ObservationNoise = direct.Enum_FromProto(mapCtx, in.GetObservationNoise())
+	out.MeasurementSelectionType = direct.Enum_FromProto(mapCtx, in.GetMeasurementSelectionType())
+	out.StudyStoppingConfig = StudySpec_StudyStoppingConfig_FromProto(mapCtx, in.GetStudyStoppingConfig())
+	return out
+}
+
+func StudySpecWithRequired_ToProto(mapCtx *direct.MapContext, in *krm.StudySpecWithRequired) *pb.StudySpec {
+	if in == nil {
+		return nil
+	}
+	out := &pb.StudySpec{}
+	if oneof := StudySpec_DecayCurveAutomatedStoppingSpec_ToProto(mapCtx, in.DecayCurveStoppingSpec); oneof != nil {
+		out.AutomatedStoppingSpec = &pb.StudySpec_DecayCurveStoppingSpec{DecayCurveStoppingSpec: oneof}
+	}
+	if oneof := StudySpec_MedianAutomatedStoppingSpec_ToProto(mapCtx, in.MedianAutomatedStoppingSpec); oneof != nil {
+		out.AutomatedStoppingSpec = &pb.StudySpec_MedianAutomatedStoppingSpec_{MedianAutomatedStoppingSpec: oneof}
+	}
+	if oneof := StudySpec_ConvexAutomatedStoppingSpec_ToProto(mapCtx, in.ConvexAutomatedStoppingSpec); oneof != nil {
+		out.AutomatedStoppingSpec = &pb.StudySpec_ConvexAutomatedStoppingSpec_{ConvexAutomatedStoppingSpec: oneof}
+	}
+	out.Metrics = direct.Slice_ToProto(mapCtx, in.Metrics, StudySpec_MetricSpecWithRequired_ToProto)
+	out.Parameters = direct.Slice_ToProto(mapCtx, in.Parameters, StudySpec_ParameterSpecWithRequired_ToProto)
+	out.Algorithm = direct.Enum_ToProto[pb.StudySpec_Algorithm](mapCtx, in.Algorithm)
+	out.ObservationNoise = direct.Enum_ToProto[pb.StudySpec_ObservationNoise](mapCtx, in.ObservationNoise)
+	out.MeasurementSelectionType = direct.Enum_ToProto[pb.StudySpec_MeasurementSelectionType](mapCtx, in.MeasurementSelectionType)
+	out.StudyStoppingConfig = StudySpec_StudyStoppingConfig_ToProto(mapCtx, in.StudyStoppingConfig)
+	return out
+}
+
 func StudySpec_ConvexAutomatedStoppingSpec_FromProto(mapCtx *direct.MapContext, in *pb.StudySpec_ConvexAutomatedStoppingSpec) *krm.StudySpec_ConvexAutomatedStoppingSpec {
 	if in == nil {
 		return nil
@@ -2531,6 +8425,7 @@ func StudySpec_ConvexAutomatedStoppingSpec_FromProto(mapCtx *direct.MapContext, 
 	out.UpdateAllStoppedTrials = in.UpdateAllStoppedTrials
 	return out
 }
+
 func StudySpec_ConvexAutomatedStoppingSpec_ToProto(mapCtx *direct.MapContext, in *krm.StudySpec_ConvexAutomatedStoppingSpec) *pb.StudySpec_ConvexAutomatedStoppingSpec {
 	if in == nil {
 		return nil
@@ -2544,6 +8439,7 @@ func StudySpec_ConvexAutomatedStoppingSpec_ToProto(mapCtx *direct.MapContext, in
 	out.UpdateAllStoppedTrials = in.UpdateAllStoppedTrials
 	return out
 }
+
 func StudySpec_DecayCurveAutomatedStoppingSpec_FromProto(mapCtx *direct.MapContext, in *pb.StudySpec_DecayCurveAutomatedStoppingSpec) *krm.StudySpec_DecayCurveAutomatedStoppingSpec {
 	if in == nil {
 		return nil
@@ -2552,6 +8448,7 @@ func StudySpec_DecayCurveAutomatedStoppingSpec_FromProto(mapCtx *direct.MapConte
 	out.UseElapsedDuration = direct.LazyPtr(in.GetUseElapsedDuration())
 	return out
 }
+
 func StudySpec_DecayCurveAutomatedStoppingSpec_ToProto(mapCtx *direct.MapContext, in *krm.StudySpec_DecayCurveAutomatedStoppingSpec) *pb.StudySpec_DecayCurveAutomatedStoppingSpec {
 	if in == nil {
 		return nil
@@ -2560,6 +8457,7 @@ func StudySpec_DecayCurveAutomatedStoppingSpec_ToProto(mapCtx *direct.MapContext
 	out.UseElapsedDuration = direct.ValueOf(in.UseElapsedDuration)
 	return out
 }
+
 func StudySpec_MedianAutomatedStoppingSpec_FromProto(mapCtx *direct.MapContext, in *pb.StudySpec_MedianAutomatedStoppingSpec) *krm.StudySpec_MedianAutomatedStoppingSpec {
 	if in == nil {
 		return nil
@@ -2568,6 +8466,7 @@ func StudySpec_MedianAutomatedStoppingSpec_FromProto(mapCtx *direct.MapContext, 
 	out.UseElapsedDuration = direct.LazyPtr(in.GetUseElapsedDuration())
 	return out
 }
+
 func StudySpec_MedianAutomatedStoppingSpec_ToProto(mapCtx *direct.MapContext, in *krm.StudySpec_MedianAutomatedStoppingSpec) *pb.StudySpec_MedianAutomatedStoppingSpec {
 	if in == nil {
 		return nil
@@ -2576,6 +8475,7 @@ func StudySpec_MedianAutomatedStoppingSpec_ToProto(mapCtx *direct.MapContext, in
 	out.UseElapsedDuration = direct.ValueOf(in.UseElapsedDuration)
 	return out
 }
+
 func StudySpec_MetricSpec_FromProto(mapCtx *direct.MapContext, in *pb.StudySpec_MetricSpec) *krm.StudySpec_MetricSpec {
 	if in == nil {
 		return nil
@@ -2586,6 +8486,7 @@ func StudySpec_MetricSpec_FromProto(mapCtx *direct.MapContext, in *pb.StudySpec_
 	out.SafetyConfig = StudySpec_MetricSpec_SafetyMetricConfig_FromProto(mapCtx, in.GetSafetyConfig())
 	return out
 }
+
 func StudySpec_MetricSpec_ToProto(mapCtx *direct.MapContext, in *krm.StudySpec_MetricSpec) *pb.StudySpec_MetricSpec {
 	if in == nil {
 		return nil
@@ -2596,6 +8497,29 @@ func StudySpec_MetricSpec_ToProto(mapCtx *direct.MapContext, in *krm.StudySpec_M
 	out.SafetyConfig = StudySpec_MetricSpec_SafetyMetricConfig_ToProto(mapCtx, in.SafetyConfig)
 	return out
 }
+
+func StudySpec_MetricSpecWithRequired_FromProto(mapCtx *direct.MapContext, in *pb.StudySpec_MetricSpec) *krm.StudySpec_MetricSpecWithRequired {
+	if in == nil {
+		return nil
+	}
+	out := &krm.StudySpec_MetricSpecWithRequired{}
+	out.MetricID = direct.LazyPtr(in.GetMetricId())
+	out.Goal = direct.Enum_FromProto(mapCtx, in.GetGoal())
+	out.SafetyConfig = StudySpec_MetricSpec_SafetyMetricConfig_FromProto(mapCtx, in.GetSafetyConfig())
+	return out
+}
+
+func StudySpec_MetricSpecWithRequired_ToProto(mapCtx *direct.MapContext, in *krm.StudySpec_MetricSpecWithRequired) *pb.StudySpec_MetricSpec {
+	if in == nil {
+		return nil
+	}
+	out := &pb.StudySpec_MetricSpec{}
+	out.MetricId = direct.ValueOf(in.MetricID)
+	out.Goal = direct.Enum_ToProto[pb.StudySpec_MetricSpec_GoalType](mapCtx, in.Goal)
+	out.SafetyConfig = StudySpec_MetricSpec_SafetyMetricConfig_ToProto(mapCtx, in.SafetyConfig)
+	return out
+}
+
 func StudySpec_MetricSpec_SafetyMetricConfig_FromProto(mapCtx *direct.MapContext, in *pb.StudySpec_MetricSpec_SafetyMetricConfig) *krm.StudySpec_MetricSpec_SafetyMetricConfig {
 	if in == nil {
 		return nil
@@ -2605,6 +8529,7 @@ func StudySpec_MetricSpec_SafetyMetricConfig_FromProto(mapCtx *direct.MapContext
 	out.DesiredMinSafeTrialsFraction = in.DesiredMinSafeTrialsFraction
 	return out
 }
+
 func StudySpec_MetricSpec_SafetyMetricConfig_ToProto(mapCtx *direct.MapContext, in *krm.StudySpec_MetricSpec_SafetyMetricConfig) *pb.StudySpec_MetricSpec_SafetyMetricConfig {
 	if in == nil {
 		return nil
@@ -2614,6 +8539,7 @@ func StudySpec_MetricSpec_SafetyMetricConfig_ToProto(mapCtx *direct.MapContext, 
 	out.DesiredMinSafeTrialsFraction = in.DesiredMinSafeTrialsFraction
 	return out
 }
+
 func StudySpec_ParameterSpec_FromProto(mapCtx *direct.MapContext, in *pb.StudySpec_ParameterSpec) *krm.StudySpec_ParameterSpec {
 	if in == nil {
 		return nil
@@ -2628,6 +8554,7 @@ func StudySpec_ParameterSpec_FromProto(mapCtx *direct.MapContext, in *pb.StudySp
 	out.ConditionalParameterSpecs = direct.Slice_FromProto(mapCtx, in.ConditionalParameterSpecs, StudySpec_ParameterSpec_ConditionalParameterSpec_FromProto)
 	return out
 }
+
 func StudySpec_ParameterSpec_ToProto(mapCtx *direct.MapContext, in *krm.StudySpec_ParameterSpec) *pb.StudySpec_ParameterSpec {
 	if in == nil {
 		return nil
@@ -2650,6 +8577,45 @@ func StudySpec_ParameterSpec_ToProto(mapCtx *direct.MapContext, in *krm.StudySpe
 	out.ConditionalParameterSpecs = direct.Slice_ToProto(mapCtx, in.ConditionalParameterSpecs, StudySpec_ParameterSpec_ConditionalParameterSpec_ToProto)
 	return out
 }
+
+func StudySpec_ParameterSpecWithRequired_FromProto(mapCtx *direct.MapContext, in *pb.StudySpec_ParameterSpec) *krm.StudySpec_ParameterSpecWithRequired {
+	if in == nil {
+		return nil
+	}
+	out := &krm.StudySpec_ParameterSpecWithRequired{}
+	out.DoubleValueSpec = StudySpec_ParameterSpec_DoubleValueSpecWithRequired_FromProto(mapCtx, in.GetDoubleValueSpec())
+	out.IntegerValueSpec = StudySpec_ParameterSpec_IntegerValueSpecWithRequired_FromProto(mapCtx, in.GetIntegerValueSpec())
+	out.CategoricalValueSpec = StudySpec_ParameterSpec_CategoricalValueSpecWithRequired_FromProto(mapCtx, in.GetCategoricalValueSpec())
+	out.DiscreteValueSpec = StudySpec_ParameterSpec_DiscreteValueSpecWithRequired_FromProto(mapCtx, in.GetDiscreteValueSpec())
+	out.ParameterID = direct.LazyPtr(in.GetParameterId())
+	out.ScaleType = direct.Enum_FromProto(mapCtx, in.GetScaleType())
+	out.ConditionalParameterSpecs = direct.Slice_FromProto(mapCtx, in.ConditionalParameterSpecs, StudySpec_ParameterSpec_ConditionalParameterSpec_FromProto)
+	return out
+}
+
+func StudySpec_ParameterSpecWithRequired_ToProto(mapCtx *direct.MapContext, in *krm.StudySpec_ParameterSpecWithRequired) *pb.StudySpec_ParameterSpec {
+	if in == nil {
+		return nil
+	}
+	out := &pb.StudySpec_ParameterSpec{}
+	if oneof := StudySpec_ParameterSpec_DoubleValueSpecWithRequired_ToProto(mapCtx, in.DoubleValueSpec); oneof != nil {
+		out.ParameterValueSpec = &pb.StudySpec_ParameterSpec_DoubleValueSpec_{DoubleValueSpec: oneof}
+	}
+	if oneof := StudySpec_ParameterSpec_IntegerValueSpecWithRequired_ToProto(mapCtx, in.IntegerValueSpec); oneof != nil {
+		out.ParameterValueSpec = &pb.StudySpec_ParameterSpec_IntegerValueSpec_{IntegerValueSpec: oneof}
+	}
+	if oneof := StudySpec_ParameterSpec_CategoricalValueSpecWithRequired_ToProto(mapCtx, in.CategoricalValueSpec); oneof != nil {
+		out.ParameterValueSpec = &pb.StudySpec_ParameterSpec_CategoricalValueSpec_{CategoricalValueSpec: oneof}
+	}
+	if oneof := StudySpec_ParameterSpec_DiscreteValueSpecWithRequired_ToProto(mapCtx, in.DiscreteValueSpec); oneof != nil {
+		out.ParameterValueSpec = &pb.StudySpec_ParameterSpec_DiscreteValueSpec_{DiscreteValueSpec: oneof}
+	}
+	out.ParameterId = direct.ValueOf(in.ParameterID)
+	out.ScaleType = direct.Enum_ToProto[pb.StudySpec_ParameterSpec_ScaleType](mapCtx, in.ScaleType)
+	out.ConditionalParameterSpecs = direct.Slice_ToProto(mapCtx, in.ConditionalParameterSpecs, StudySpec_ParameterSpec_ConditionalParameterSpec_ToProto)
+	return out
+}
+
 func StudySpec_ParameterSpec_CategoricalValueSpec_FromProto(mapCtx *direct.MapContext, in *pb.StudySpec_ParameterSpec_CategoricalValueSpec) *krm.StudySpec_ParameterSpec_CategoricalValueSpec {
 	if in == nil {
 		return nil
@@ -2659,6 +8625,7 @@ func StudySpec_ParameterSpec_CategoricalValueSpec_FromProto(mapCtx *direct.MapCo
 	out.DefaultValue = in.DefaultValue
 	return out
 }
+
 func StudySpec_ParameterSpec_CategoricalValueSpec_ToProto(mapCtx *direct.MapContext, in *krm.StudySpec_ParameterSpec_CategoricalValueSpec) *pb.StudySpec_ParameterSpec_CategoricalValueSpec {
 	if in == nil {
 		return nil
@@ -2668,6 +8635,27 @@ func StudySpec_ParameterSpec_CategoricalValueSpec_ToProto(mapCtx *direct.MapCont
 	out.DefaultValue = in.DefaultValue
 	return out
 }
+
+func StudySpec_ParameterSpec_CategoricalValueSpecWithRequired_FromProto(mapCtx *direct.MapContext, in *pb.StudySpec_ParameterSpec_CategoricalValueSpec) *krm.StudySpec_ParameterSpec_CategoricalValueSpecWithRequired {
+	if in == nil {
+		return nil
+	}
+	out := &krm.StudySpec_ParameterSpec_CategoricalValueSpecWithRequired{}
+	out.Values = in.Values
+	out.DefaultValue = in.DefaultValue
+	return out
+}
+
+func StudySpec_ParameterSpec_CategoricalValueSpecWithRequired_ToProto(mapCtx *direct.MapContext, in *krm.StudySpec_ParameterSpec_CategoricalValueSpecWithRequired) *pb.StudySpec_ParameterSpec_CategoricalValueSpec {
+	if in == nil {
+		return nil
+	}
+	out := &pb.StudySpec_ParameterSpec_CategoricalValueSpec{}
+	out.Values = in.Values
+	out.DefaultValue = in.DefaultValue
+	return out
+}
+
 func StudySpec_ParameterSpec_ConditionalParameterSpec_FromProto(mapCtx *direct.MapContext, in *pb.StudySpec_ParameterSpec_ConditionalParameterSpec) *krm.StudySpec_ParameterSpec_ConditionalParameterSpec {
 	if in == nil {
 		return nil
@@ -2679,6 +8667,7 @@ func StudySpec_ParameterSpec_ConditionalParameterSpec_FromProto(mapCtx *direct.M
 	// MISSING: ParameterSpec
 	return out
 }
+
 func StudySpec_ParameterSpec_ConditionalParameterSpec_ToProto(mapCtx *direct.MapContext, in *krm.StudySpec_ParameterSpec_ConditionalParameterSpec) *pb.StudySpec_ParameterSpec_ConditionalParameterSpec {
 	if in == nil {
 		return nil
@@ -2696,6 +8685,37 @@ func StudySpec_ParameterSpec_ConditionalParameterSpec_ToProto(mapCtx *direct.Map
 	// MISSING: ParameterSpec
 	return out
 }
+
+func StudySpec_ParameterSpec_ConditionalParameterSpecWithRequired_FromProto(mapCtx *direct.MapContext, in *pb.StudySpec_ParameterSpec_ConditionalParameterSpec) *krm.StudySpec_ParameterSpec_ConditionalParameterSpecWithRequired {
+	if in == nil {
+		return nil
+	}
+	out := &krm.StudySpec_ParameterSpec_ConditionalParameterSpecWithRequired{}
+	out.ParentDiscreteValues = StudySpec_ParameterSpec_ConditionalParameterSpec_DiscreteValueConditionWithRequired_FromProto(mapCtx, in.GetParentDiscreteValues())
+	out.ParentIntValues = StudySpec_ParameterSpec_ConditionalParameterSpec_IntValueConditionWithRequired_FromProto(mapCtx, in.GetParentIntValues())
+	out.ParentCategoricalValues = StudySpec_ParameterSpec_ConditionalParameterSpec_CategoricalValueConditionWithRequired_FromProto(mapCtx, in.GetParentCategoricalValues())
+	// MISSING: ParameterSpec
+	return out
+}
+
+func StudySpec_ParameterSpec_ConditionalParameterSpecWithRequired_ToProto(mapCtx *direct.MapContext, in *krm.StudySpec_ParameterSpec_ConditionalParameterSpecWithRequired) *pb.StudySpec_ParameterSpec_ConditionalParameterSpec {
+	if in == nil {
+		return nil
+	}
+	out := &pb.StudySpec_ParameterSpec_ConditionalParameterSpec{}
+	if oneof := StudySpec_ParameterSpec_ConditionalParameterSpec_DiscreteValueConditionWithRequired_ToProto(mapCtx, in.ParentDiscreteValues); oneof != nil {
+		out.ParentValueCondition = &pb.StudySpec_ParameterSpec_ConditionalParameterSpec_ParentDiscreteValues{ParentDiscreteValues: oneof}
+	}
+	if oneof := StudySpec_ParameterSpec_ConditionalParameterSpec_IntValueConditionWithRequired_ToProto(mapCtx, in.ParentIntValues); oneof != nil {
+		out.ParentValueCondition = &pb.StudySpec_ParameterSpec_ConditionalParameterSpec_ParentIntValues{ParentIntValues: oneof}
+	}
+	if oneof := StudySpec_ParameterSpec_ConditionalParameterSpec_CategoricalValueConditionWithRequired_ToProto(mapCtx, in.ParentCategoricalValues); oneof != nil {
+		out.ParentValueCondition = &pb.StudySpec_ParameterSpec_ConditionalParameterSpec_ParentCategoricalValues{ParentCategoricalValues: oneof}
+	}
+	// MISSING: ParameterSpec
+	return out
+}
+
 func StudySpec_ParameterSpec_ConditionalParameterSpec_CategoricalValueCondition_FromProto(mapCtx *direct.MapContext, in *pb.StudySpec_ParameterSpec_ConditionalParameterSpec_CategoricalValueCondition) *krm.StudySpec_ParameterSpec_ConditionalParameterSpec_CategoricalValueCondition {
 	if in == nil {
 		return nil
@@ -2704,6 +8724,7 @@ func StudySpec_ParameterSpec_ConditionalParameterSpec_CategoricalValueCondition_
 	out.Values = in.Values
 	return out
 }
+
 func StudySpec_ParameterSpec_ConditionalParameterSpec_CategoricalValueCondition_ToProto(mapCtx *direct.MapContext, in *krm.StudySpec_ParameterSpec_ConditionalParameterSpec_CategoricalValueCondition) *pb.StudySpec_ParameterSpec_ConditionalParameterSpec_CategoricalValueCondition {
 	if in == nil {
 		return nil
@@ -2712,6 +8733,25 @@ func StudySpec_ParameterSpec_ConditionalParameterSpec_CategoricalValueCondition_
 	out.Values = in.Values
 	return out
 }
+
+func StudySpec_ParameterSpec_ConditionalParameterSpec_CategoricalValueConditionWithRequired_FromProto(mapCtx *direct.MapContext, in *pb.StudySpec_ParameterSpec_ConditionalParameterSpec_CategoricalValueCondition) *krm.StudySpec_ParameterSpec_ConditionalParameterSpec_CategoricalValueConditionWithRequired {
+	if in == nil {
+		return nil
+	}
+	out := &krm.StudySpec_ParameterSpec_ConditionalParameterSpec_CategoricalValueConditionWithRequired{}
+	out.Values = in.Values
+	return out
+}
+
+func StudySpec_ParameterSpec_ConditionalParameterSpec_CategoricalValueConditionWithRequired_ToProto(mapCtx *direct.MapContext, in *krm.StudySpec_ParameterSpec_ConditionalParameterSpec_CategoricalValueConditionWithRequired) *pb.StudySpec_ParameterSpec_ConditionalParameterSpec_CategoricalValueCondition {
+	if in == nil {
+		return nil
+	}
+	out := &pb.StudySpec_ParameterSpec_ConditionalParameterSpec_CategoricalValueCondition{}
+	out.Values = in.Values
+	return out
+}
+
 func StudySpec_ParameterSpec_ConditionalParameterSpec_DiscreteValueCondition_FromProto(mapCtx *direct.MapContext, in *pb.StudySpec_ParameterSpec_ConditionalParameterSpec_DiscreteValueCondition) *krm.StudySpec_ParameterSpec_ConditionalParameterSpec_DiscreteValueCondition {
 	if in == nil {
 		return nil
@@ -2720,6 +8760,7 @@ func StudySpec_ParameterSpec_ConditionalParameterSpec_DiscreteValueCondition_Fro
 	out.Values = in.Values
 	return out
 }
+
 func StudySpec_ParameterSpec_ConditionalParameterSpec_DiscreteValueCondition_ToProto(mapCtx *direct.MapContext, in *krm.StudySpec_ParameterSpec_ConditionalParameterSpec_DiscreteValueCondition) *pb.StudySpec_ParameterSpec_ConditionalParameterSpec_DiscreteValueCondition {
 	if in == nil {
 		return nil
@@ -2728,6 +8769,25 @@ func StudySpec_ParameterSpec_ConditionalParameterSpec_DiscreteValueCondition_ToP
 	out.Values = in.Values
 	return out
 }
+
+func StudySpec_ParameterSpec_ConditionalParameterSpec_DiscreteValueConditionWithRequired_FromProto(mapCtx *direct.MapContext, in *pb.StudySpec_ParameterSpec_ConditionalParameterSpec_DiscreteValueCondition) *krm.StudySpec_ParameterSpec_ConditionalParameterSpec_DiscreteValueConditionWithRequired {
+	if in == nil {
+		return nil
+	}
+	out := &krm.StudySpec_ParameterSpec_ConditionalParameterSpec_DiscreteValueConditionWithRequired{}
+	out.Values = in.Values
+	return out
+}
+
+func StudySpec_ParameterSpec_ConditionalParameterSpec_DiscreteValueConditionWithRequired_ToProto(mapCtx *direct.MapContext, in *krm.StudySpec_ParameterSpec_ConditionalParameterSpec_DiscreteValueConditionWithRequired) *pb.StudySpec_ParameterSpec_ConditionalParameterSpec_DiscreteValueCondition {
+	if in == nil {
+		return nil
+	}
+	out := &pb.StudySpec_ParameterSpec_ConditionalParameterSpec_DiscreteValueCondition{}
+	out.Values = in.Values
+	return out
+}
+
 func StudySpec_ParameterSpec_ConditionalParameterSpec_IntValueCondition_FromProto(mapCtx *direct.MapContext, in *pb.StudySpec_ParameterSpec_ConditionalParameterSpec_IntValueCondition) *krm.StudySpec_ParameterSpec_ConditionalParameterSpec_IntValueCondition {
 	if in == nil {
 		return nil
@@ -2736,6 +8796,7 @@ func StudySpec_ParameterSpec_ConditionalParameterSpec_IntValueCondition_FromProt
 	out.Values = in.Values
 	return out
 }
+
 func StudySpec_ParameterSpec_ConditionalParameterSpec_IntValueCondition_ToProto(mapCtx *direct.MapContext, in *krm.StudySpec_ParameterSpec_ConditionalParameterSpec_IntValueCondition) *pb.StudySpec_ParameterSpec_ConditionalParameterSpec_IntValueCondition {
 	if in == nil {
 		return nil
@@ -2744,6 +8805,25 @@ func StudySpec_ParameterSpec_ConditionalParameterSpec_IntValueCondition_ToProto(
 	out.Values = in.Values
 	return out
 }
+
+func StudySpec_ParameterSpec_ConditionalParameterSpec_IntValueConditionWithRequired_FromProto(mapCtx *direct.MapContext, in *pb.StudySpec_ParameterSpec_ConditionalParameterSpec_IntValueCondition) *krm.StudySpec_ParameterSpec_ConditionalParameterSpec_IntValueConditionWithRequired {
+	if in == nil {
+		return nil
+	}
+	out := &krm.StudySpec_ParameterSpec_ConditionalParameterSpec_IntValueConditionWithRequired{}
+	out.Values = in.Values
+	return out
+}
+
+func StudySpec_ParameterSpec_ConditionalParameterSpec_IntValueConditionWithRequired_ToProto(mapCtx *direct.MapContext, in *krm.StudySpec_ParameterSpec_ConditionalParameterSpec_IntValueConditionWithRequired) *pb.StudySpec_ParameterSpec_ConditionalParameterSpec_IntValueCondition {
+	if in == nil {
+		return nil
+	}
+	out := &pb.StudySpec_ParameterSpec_ConditionalParameterSpec_IntValueCondition{}
+	out.Values = in.Values
+	return out
+}
+
 func StudySpec_ParameterSpec_DiscreteValueSpec_FromProto(mapCtx *direct.MapContext, in *pb.StudySpec_ParameterSpec_DiscreteValueSpec) *krm.StudySpec_ParameterSpec_DiscreteValueSpec {
 	if in == nil {
 		return nil
@@ -2753,6 +8833,7 @@ func StudySpec_ParameterSpec_DiscreteValueSpec_FromProto(mapCtx *direct.MapConte
 	out.DefaultValue = in.DefaultValue
 	return out
 }
+
 func StudySpec_ParameterSpec_DiscreteValueSpec_ToProto(mapCtx *direct.MapContext, in *krm.StudySpec_ParameterSpec_DiscreteValueSpec) *pb.StudySpec_ParameterSpec_DiscreteValueSpec {
 	if in == nil {
 		return nil
@@ -2762,6 +8843,27 @@ func StudySpec_ParameterSpec_DiscreteValueSpec_ToProto(mapCtx *direct.MapContext
 	out.DefaultValue = in.DefaultValue
 	return out
 }
+
+func StudySpec_ParameterSpec_DiscreteValueSpecWithRequired_FromProto(mapCtx *direct.MapContext, in *pb.StudySpec_ParameterSpec_DiscreteValueSpec) *krm.StudySpec_ParameterSpec_DiscreteValueSpecWithRequired {
+	if in == nil {
+		return nil
+	}
+	out := &krm.StudySpec_ParameterSpec_DiscreteValueSpecWithRequired{}
+	out.Values = in.Values
+	out.DefaultValue = in.DefaultValue
+	return out
+}
+
+func StudySpec_ParameterSpec_DiscreteValueSpecWithRequired_ToProto(mapCtx *direct.MapContext, in *krm.StudySpec_ParameterSpec_DiscreteValueSpecWithRequired) *pb.StudySpec_ParameterSpec_DiscreteValueSpec {
+	if in == nil {
+		return nil
+	}
+	out := &pb.StudySpec_ParameterSpec_DiscreteValueSpec{}
+	out.Values = in.Values
+	out.DefaultValue = in.DefaultValue
+	return out
+}
+
 func StudySpec_ParameterSpec_DoubleValueSpec_FromProto(mapCtx *direct.MapContext, in *pb.StudySpec_ParameterSpec_DoubleValueSpec) *krm.StudySpec_ParameterSpec_DoubleValueSpec {
 	if in == nil {
 		return nil
@@ -2772,6 +8874,7 @@ func StudySpec_ParameterSpec_DoubleValueSpec_FromProto(mapCtx *direct.MapContext
 	out.DefaultValue = in.DefaultValue
 	return out
 }
+
 func StudySpec_ParameterSpec_DoubleValueSpec_ToProto(mapCtx *direct.MapContext, in *krm.StudySpec_ParameterSpec_DoubleValueSpec) *pb.StudySpec_ParameterSpec_DoubleValueSpec {
 	if in == nil {
 		return nil
@@ -2782,6 +8885,29 @@ func StudySpec_ParameterSpec_DoubleValueSpec_ToProto(mapCtx *direct.MapContext, 
 	out.DefaultValue = in.DefaultValue
 	return out
 }
+
+func StudySpec_ParameterSpec_DoubleValueSpecWithRequired_FromProto(mapCtx *direct.MapContext, in *pb.StudySpec_ParameterSpec_DoubleValueSpec) *krm.StudySpec_ParameterSpec_DoubleValueSpecWithRequired {
+	if in == nil {
+		return nil
+	}
+	out := &krm.StudySpec_ParameterSpec_DoubleValueSpecWithRequired{}
+	out.MinValue = direct.LazyPtr(in.GetMinValue())
+	out.MaxValue = direct.LazyPtr(in.GetMaxValue())
+	out.DefaultValue = in.DefaultValue
+	return out
+}
+
+func StudySpec_ParameterSpec_DoubleValueSpecWithRequired_ToProto(mapCtx *direct.MapContext, in *krm.StudySpec_ParameterSpec_DoubleValueSpecWithRequired) *pb.StudySpec_ParameterSpec_DoubleValueSpec {
+	if in == nil {
+		return nil
+	}
+	out := &pb.StudySpec_ParameterSpec_DoubleValueSpec{}
+	out.MinValue = direct.ValueOf(in.MinValue)
+	out.MaxValue = direct.ValueOf(in.MaxValue)
+	out.DefaultValue = in.DefaultValue
+	return out
+}
+
 func StudySpec_ParameterSpec_IntegerValueSpec_FromProto(mapCtx *direct.MapContext, in *pb.StudySpec_ParameterSpec_IntegerValueSpec) *krm.StudySpec_ParameterSpec_IntegerValueSpec {
 	if in == nil {
 		return nil
@@ -2792,6 +8918,7 @@ func StudySpec_ParameterSpec_IntegerValueSpec_FromProto(mapCtx *direct.MapContex
 	out.DefaultValue = in.DefaultValue
 	return out
 }
+
 func StudySpec_ParameterSpec_IntegerValueSpec_ToProto(mapCtx *direct.MapContext, in *krm.StudySpec_ParameterSpec_IntegerValueSpec) *pb.StudySpec_ParameterSpec_IntegerValueSpec {
 	if in == nil {
 		return nil
@@ -2802,6 +8929,29 @@ func StudySpec_ParameterSpec_IntegerValueSpec_ToProto(mapCtx *direct.MapContext,
 	out.DefaultValue = in.DefaultValue
 	return out
 }
+
+func StudySpec_ParameterSpec_IntegerValueSpecWithRequired_FromProto(mapCtx *direct.MapContext, in *pb.StudySpec_ParameterSpec_IntegerValueSpec) *krm.StudySpec_ParameterSpec_IntegerValueSpecWithRequired {
+	if in == nil {
+		return nil
+	}
+	out := &krm.StudySpec_ParameterSpec_IntegerValueSpecWithRequired{}
+	out.MinValue = direct.LazyPtr(in.GetMinValue())
+	out.MaxValue = direct.LazyPtr(in.GetMaxValue())
+	out.DefaultValue = in.DefaultValue
+	return out
+}
+
+func StudySpec_ParameterSpec_IntegerValueSpecWithRequired_ToProto(mapCtx *direct.MapContext, in *krm.StudySpec_ParameterSpec_IntegerValueSpecWithRequired) *pb.StudySpec_ParameterSpec_IntegerValueSpec {
+	if in == nil {
+		return nil
+	}
+	out := &pb.StudySpec_ParameterSpec_IntegerValueSpec{}
+	out.MinValue = direct.ValueOf(in.MinValue)
+	out.MaxValue = direct.ValueOf(in.MaxValue)
+	out.DefaultValue = in.DefaultValue
+	return out
+}
+
 func StudySpec_StudyStoppingConfig_FromProto(mapCtx *direct.MapContext, in *pb.StudySpec_StudyStoppingConfig) *krm.StudySpec_StudyStoppingConfig {
 	if in == nil {
 		return nil
@@ -2816,6 +8966,7 @@ func StudySpec_StudyStoppingConfig_FromProto(mapCtx *direct.MapContext, in *pb.S
 	out.MaxDurationNoProgress = direct.StringDuration_FromProto(mapCtx, in.GetMaxDurationNoProgress())
 	return out
 }
+
 func StudySpec_StudyStoppingConfig_ToProto(mapCtx *direct.MapContext, in *krm.StudySpec_StudyStoppingConfig) *pb.StudySpec_StudyStoppingConfig {
 	if in == nil {
 		return nil
@@ -2830,6 +8981,7 @@ func StudySpec_StudyStoppingConfig_ToProto(mapCtx *direct.MapContext, in *krm.St
 	out.MaxDurationNoProgress = direct.StringDuration_ToProto(mapCtx, in.MaxDurationNoProgress)
 	return out
 }
+
 func StudyTimeConstraint_FromProto(mapCtx *direct.MapContext, in *pb.StudyTimeConstraint) *krm.StudyTimeConstraint {
 	if in == nil {
 		return nil
@@ -2839,6 +8991,7 @@ func StudyTimeConstraint_FromProto(mapCtx *direct.MapContext, in *pb.StudyTimeCo
 	out.EndTime = direct.StringTimestamp_FromProto(mapCtx, in.GetEndTime())
 	return out
 }
+
 func StudyTimeConstraint_ToProto(mapCtx *direct.MapContext, in *krm.StudyTimeConstraint) *pb.StudyTimeConstraint {
 	if in == nil {
 		return nil
@@ -2852,6 +9005,7 @@ func StudyTimeConstraint_ToProto(mapCtx *direct.MapContext, in *krm.StudyTimeCon
 	}
 	return out
 }
+
 func SupervisedHyperParameters_FromProto(mapCtx *direct.MapContext, in *pb.SupervisedHyperParameters) *krm.SupervisedHyperParameters {
 	if in == nil {
 		return nil
@@ -2862,6 +9016,7 @@ func SupervisedHyperParameters_FromProto(mapCtx *direct.MapContext, in *pb.Super
 	out.AdapterSize = direct.Enum_FromProto(mapCtx, in.GetAdapterSize())
 	return out
 }
+
 func SupervisedHyperParameters_ToProto(mapCtx *direct.MapContext, in *krm.SupervisedHyperParameters) *pb.SupervisedHyperParameters {
 	if in == nil {
 		return nil
@@ -2872,6 +9027,7 @@ func SupervisedHyperParameters_ToProto(mapCtx *direct.MapContext, in *krm.Superv
 	out.AdapterSize = direct.Enum_ToProto[pb.SupervisedHyperParameters_AdapterSize](mapCtx, in.AdapterSize)
 	return out
 }
+
 func SupervisedTuningDataStatsObservedState_FromProto(mapCtx *direct.MapContext, in *pb.SupervisedTuningDataStats) *krm.SupervisedTuningDataStatsObservedState {
 	if in == nil {
 		return nil
@@ -2891,6 +9047,7 @@ func SupervisedTuningDataStatsObservedState_FromProto(mapCtx *direct.MapContext,
 	out.DroppedExampleReasons = in.DroppedExampleReasons
 	return out
 }
+
 func SupervisedTuningDataStatsObservedState_ToProto(mapCtx *direct.MapContext, in *krm.SupervisedTuningDataStatsObservedState) *pb.SupervisedTuningDataStats {
 	if in == nil {
 		return nil
@@ -2910,6 +9067,7 @@ func SupervisedTuningDataStatsObservedState_ToProto(mapCtx *direct.MapContext, i
 	out.DroppedExampleReasons = in.DroppedExampleReasons
 	return out
 }
+
 func SupervisedTuningDatasetDistributionObservedState_FromProto(mapCtx *direct.MapContext, in *pb.SupervisedTuningDatasetDistribution) *krm.SupervisedTuningDatasetDistributionObservedState {
 	if in == nil {
 		return nil
@@ -2926,6 +9084,7 @@ func SupervisedTuningDatasetDistributionObservedState_FromProto(mapCtx *direct.M
 	out.Buckets = direct.Slice_FromProto(mapCtx, in.Buckets, SupervisedTuningDatasetDistribution_DatasetBucketObservedState_FromProto)
 	return out
 }
+
 func SupervisedTuningDatasetDistributionObservedState_ToProto(mapCtx *direct.MapContext, in *krm.SupervisedTuningDatasetDistributionObservedState) *pb.SupervisedTuningDatasetDistribution {
 	if in == nil {
 		return nil
@@ -2942,6 +9101,7 @@ func SupervisedTuningDatasetDistributionObservedState_ToProto(mapCtx *direct.Map
 	out.Buckets = direct.Slice_ToProto(mapCtx, in.Buckets, SupervisedTuningDatasetDistribution_DatasetBucketObservedState_ToProto)
 	return out
 }
+
 func SupervisedTuningDatasetDistribution_DatasetBucketObservedState_FromProto(mapCtx *direct.MapContext, in *pb.SupervisedTuningDatasetDistribution_DatasetBucket) *krm.SupervisedTuningDatasetDistribution_DatasetBucketObservedState {
 	if in == nil {
 		return nil
@@ -2952,6 +9112,7 @@ func SupervisedTuningDatasetDistribution_DatasetBucketObservedState_FromProto(ma
 	out.Right = direct.LazyPtr(in.GetRight())
 	return out
 }
+
 func SupervisedTuningDatasetDistribution_DatasetBucketObservedState_ToProto(mapCtx *direct.MapContext, in *krm.SupervisedTuningDatasetDistribution_DatasetBucketObservedState) *pb.SupervisedTuningDatasetDistribution_DatasetBucket {
 	if in == nil {
 		return nil
@@ -2962,6 +9123,7 @@ func SupervisedTuningDatasetDistribution_DatasetBucketObservedState_ToProto(mapC
 	out.Right = direct.ValueOf(in.Right)
 	return out
 }
+
 func SupervisedTuningSpec_FromProto(mapCtx *direct.MapContext, in *pb.SupervisedTuningSpec) *krm.SupervisedTuningSpec {
 	if in == nil {
 		return nil
@@ -2973,6 +9135,7 @@ func SupervisedTuningSpec_FromProto(mapCtx *direct.MapContext, in *pb.Supervised
 	out.ExportLastCheckpointOnly = direct.LazyPtr(in.GetExportLastCheckpointOnly())
 	return out
 }
+
 func SupervisedTuningSpec_ToProto(mapCtx *direct.MapContext, in *krm.SupervisedTuningSpec) *pb.SupervisedTuningSpec {
 	if in == nil {
 		return nil
@@ -2984,6 +9147,34 @@ func SupervisedTuningSpec_ToProto(mapCtx *direct.MapContext, in *krm.SupervisedT
 	out.ExportLastCheckpointOnly = direct.ValueOf(in.ExportLastCheckpointOnly)
 	return out
 }
+
+func ThresholdConfig_FromProto(mapCtx *direct.MapContext, in *pb.ThresholdConfig) *krm.ThresholdConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ThresholdConfig{}
+	out.Value = direct.LazyPtr(in.GetValue())
+	return out
+}
+
+func ThresholdConfig_ToProto(mapCtx *direct.MapContext, in *krm.ThresholdConfig) *pb.ThresholdConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ThresholdConfig{}
+	if oneof := ThresholdConfig_Value_ToProto(mapCtx, in.Value); oneof != nil {
+		out.Threshold = oneof
+	}
+	return out
+}
+
+func ThresholdConfig_Value_ToProto(mapCtx *direct.MapContext, in *float64) *pb.ThresholdConfig_Value {
+	if in == nil {
+		return nil
+	}
+	return &pb.ThresholdConfig_Value{Value: *in}
+}
+
 func TimestampSplit_FromProto(mapCtx *direct.MapContext, in *pb.TimestampSplit) *krm.TimestampSplit {
 	if in == nil {
 		return nil
@@ -2995,6 +9186,7 @@ func TimestampSplit_FromProto(mapCtx *direct.MapContext, in *pb.TimestampSplit) 
 	out.Key = direct.LazyPtr(in.GetKey())
 	return out
 }
+
 func TimestampSplit_ToProto(mapCtx *direct.MapContext, in *krm.TimestampSplit) *pb.TimestampSplit {
 	if in == nil {
 		return nil
@@ -3006,6 +9198,223 @@ func TimestampSplit_ToProto(mapCtx *direct.MapContext, in *krm.TimestampSplit) *
 	out.Key = direct.ValueOf(in.Key)
 	return out
 }
+
+func Tool_FromProto(mapCtx *direct.MapContext, in *pb.Tool) *krm.Tool {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Tool{}
+	out.FunctionDeclarations = direct.Slice_FromProto(mapCtx, in.FunctionDeclarations, FunctionDeclaration_FromProto)
+	out.Retrieval = Retrieval_FromProto(mapCtx, in.GetRetrieval())
+	out.GoogleSearch = Tool_GoogleSearch_FromProto(mapCtx, in.GetGoogleSearch())
+	out.GoogleSearchRetrieval = GoogleSearchRetrieval_FromProto(mapCtx, in.GetGoogleSearchRetrieval())
+	out.GoogleMaps = GoogleMaps_FromProto(mapCtx, in.GetGoogleMaps())
+	out.EnterpriseWebSearch = EnterpriseWebSearch_FromProto(mapCtx, in.GetEnterpriseWebSearch())
+	out.CodeExecution = Tool_CodeExecution_FromProto(mapCtx, in.GetCodeExecution())
+	out.URLContext = URLContext_FromProto(mapCtx, in.GetUrlContext())
+	out.ComputerUse = Tool_ComputerUse_FromProto(mapCtx, in.GetComputerUse())
+	return out
+}
+
+func Tool_ToProto(mapCtx *direct.MapContext, in *krm.Tool) *pb.Tool {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Tool{}
+	out.FunctionDeclarations = direct.Slice_ToProto(mapCtx, in.FunctionDeclarations, FunctionDeclaration_ToProto)
+	out.Retrieval = Retrieval_ToProto(mapCtx, in.Retrieval)
+	out.GoogleSearch = Tool_GoogleSearch_ToProto(mapCtx, in.GoogleSearch)
+	out.GoogleSearchRetrieval = GoogleSearchRetrieval_ToProto(mapCtx, in.GoogleSearchRetrieval)
+	out.GoogleMaps = GoogleMaps_ToProto(mapCtx, in.GoogleMaps)
+	out.EnterpriseWebSearch = EnterpriseWebSearch_ToProto(mapCtx, in.EnterpriseWebSearch)
+	out.CodeExecution = Tool_CodeExecution_ToProto(mapCtx, in.CodeExecution)
+	out.UrlContext = URLContext_ToProto(mapCtx, in.URLContext)
+	out.ComputerUse = Tool_ComputerUse_ToProto(mapCtx, in.ComputerUse)
+	return out
+}
+
+func ToolConfig_FromProto(mapCtx *direct.MapContext, in *pb.ToolConfig) *krm.ToolConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ToolConfig{}
+	out.FunctionCallingConfig = FunctionCallingConfig_FromProto(mapCtx, in.GetFunctionCallingConfig())
+	out.RetrievalConfig = RetrievalConfig_FromProto(mapCtx, in.GetRetrievalConfig())
+	return out
+}
+
+func ToolConfig_ToProto(mapCtx *direct.MapContext, in *krm.ToolConfig) *pb.ToolConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ToolConfig{}
+	out.FunctionCallingConfig = FunctionCallingConfig_ToProto(mapCtx, in.FunctionCallingConfig)
+	out.RetrievalConfig = RetrievalConfig_ToProto(mapCtx, in.RetrievalConfig)
+	return out
+}
+
+func Tool_CodeExecution_FromProto(mapCtx *direct.MapContext, in *pb.Tool_CodeExecution) *krm.Tool_CodeExecution {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Tool_CodeExecution{}
+	return out
+}
+
+func Tool_CodeExecution_ToProto(mapCtx *direct.MapContext, in *krm.Tool_CodeExecution) *pb.Tool_CodeExecution {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Tool_CodeExecution{}
+	return out
+}
+
+func Tool_ComputerUse_FromProto(mapCtx *direct.MapContext, in *pb.Tool_ComputerUse) *krm.Tool_ComputerUse {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Tool_ComputerUse{}
+	out.Environment = direct.Enum_FromProto(mapCtx, in.GetEnvironment())
+	return out
+}
+
+func Tool_ComputerUse_ToProto(mapCtx *direct.MapContext, in *krm.Tool_ComputerUse) *pb.Tool_ComputerUse {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Tool_ComputerUse{}
+	out.Environment = direct.Enum_ToProto[pb.Tool_ComputerUse_Environment](mapCtx, in.Environment)
+	return out
+}
+
+/*
+func Tool_ExaAiSearch_FromProto(mapCtx *direct.MapContext, in *pb.Tool_ExaAiSearch) *krm.Tool_ExaAiSearch {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Tool_ExaAiSearch{}
+	out.APIKey = direct.LazyPtr(in.GetApiKey())
+	if v := direct.Struct_FromProto(mapCtx, in.GetCustomConfigs()); v != nil {
+		out.CustomConfigs = *v
+	}
+	return out
+}
+
+func Tool_ExaAiSearch_ToProto(mapCtx *direct.MapContext, in *krm.Tool_ExaAiSearch) *pb.Tool_ExaAiSearch {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Tool_ExaAiSearch{}
+	out.ApiKey = direct.ValueOf(in.APIKey)
+	out.CustomConfigs = direct.Struct_ToProto(mapCtx, &in.CustomConfigs)
+	return out
+}
+*/
+
+func Tool_GoogleSearch_FromProto(mapCtx *direct.MapContext, in *pb.Tool_GoogleSearch) *krm.Tool_GoogleSearch {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Tool_GoogleSearch{}
+	out.ExcludeDomains = in.ExcludeDomains
+	return out
+}
+
+func Tool_GoogleSearch_ToProto(mapCtx *direct.MapContext, in *krm.Tool_GoogleSearch) *pb.Tool_GoogleSearch {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Tool_GoogleSearch{}
+	out.ExcludeDomains = in.ExcludeDomains
+	return out
+}
+
+/*
+func Tool_ParallelAiSearch_FromProto(mapCtx *direct.MapContext, in *pb.Tool_ParallelAiSearch) *krm.Tool_ParallelAiSearch {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Tool_ParallelAiSearch{}
+	out.APIKey = direct.LazyPtr(in.GetApiKey())
+	out.EnableZeroDataRetention = direct.LazyPtr(in.GetEnableZeroDataRetention())
+	if v := direct.Struct_FromProto(mapCtx, in.GetCustomConfigs()); v != nil {
+		out.CustomConfigs = *v
+	}
+	return out
+}
+
+func Tool_ParallelAiSearch_ToProto(mapCtx *direct.MapContext, in *krm.Tool_ParallelAiSearch) *pb.Tool_ParallelAiSearch {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Tool_ParallelAiSearch{}
+	out.ApiKey = direct.ValueOf(in.APIKey)
+	out.EnableZeroDataRetention = direct.ValueOf(in.EnableZeroDataRetention)
+	out.CustomConfigs = direct.Struct_ToProto(mapCtx, &in.CustomConfigs)
+	return out
+}
+*/
+
+func TrialObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Trial) *krm.TrialObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.TrialObservedState{}
+	out.Name = direct.LazyPtr(in.GetName())
+	out.ID = direct.LazyPtr(in.GetId())
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	out.Parameters = direct.Slice_FromProto(mapCtx, in.Parameters, Trial_ParameterObservedState_FromProto)
+	out.FinalMeasurement = MeasurementObservedState_FromProto(mapCtx, in.GetFinalMeasurement())
+	out.Measurements = direct.Slice_FromProto(mapCtx, in.Measurements, MeasurementObservedState_FromProto)
+	out.StartTime = direct.StringTimestamp_FromProto(mapCtx, in.GetStartTime())
+	out.EndTime = direct.StringTimestamp_FromProto(mapCtx, in.GetEndTime())
+	out.ClientID = direct.LazyPtr(in.GetClientId())
+	out.InfeasibleReason = direct.LazyPtr(in.GetInfeasibleReason())
+	out.CustomJob = direct.LazyPtr(in.GetCustomJob())
+	out.WebAccessURIs = in.WebAccessUris
+	return out
+}
+
+func TrialObservedState_ToProto(mapCtx *direct.MapContext, in *krm.TrialObservedState) *pb.Trial {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Trial{}
+	out.Name = direct.ValueOf(in.Name)
+	out.Id = direct.ValueOf(in.ID)
+	out.State = direct.Enum_ToProto[pb.Trial_State](mapCtx, in.State)
+	out.Parameters = direct.Slice_ToProto(mapCtx, in.Parameters, Trial_ParameterObservedState_ToProto)
+	out.FinalMeasurement = MeasurementObservedState_ToProto(mapCtx, in.FinalMeasurement)
+	out.Measurements = direct.Slice_ToProto(mapCtx, in.Measurements, MeasurementObservedState_ToProto)
+	out.StartTime = direct.StringTimestamp_ToProto(mapCtx, in.StartTime)
+	out.EndTime = direct.StringTimestamp_ToProto(mapCtx, in.EndTime)
+	out.ClientId = direct.ValueOf(in.ClientID)
+	out.InfeasibleReason = direct.ValueOf(in.InfeasibleReason)
+	out.CustomJob = direct.ValueOf(in.CustomJob)
+	out.WebAccessUris = in.WebAccessURIs
+	return out
+}
+
+func Trial_ParameterObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Trial_Parameter) *krm.Trial_ParameterObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Trial_ParameterObservedState{}
+	out.ParameterID = direct.LazyPtr(in.GetParameterId())
+	out.Value = Value_FromProto(mapCtx, in.GetValue())
+	return out
+}
+
+func Trial_ParameterObservedState_ToProto(mapCtx *direct.MapContext, in *krm.Trial_ParameterObservedState) *pb.Trial_Parameter {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Trial_Parameter{}
+	out.ParameterId = direct.ValueOf(in.ParameterID)
+	out.Value = Value_ToProto(mapCtx, in.Value)
+	return out
+}
+
 func TunedModelCheckpoint_FromProto(mapCtx *direct.MapContext, in *pb.TunedModelCheckpoint) *krm.TunedModelCheckpoint {
 	if in == nil {
 		return nil
@@ -3017,6 +9426,7 @@ func TunedModelCheckpoint_FromProto(mapCtx *direct.MapContext, in *pb.TunedModel
 	out.Endpoint = direct.LazyPtr(in.GetEndpoint())
 	return out
 }
+
 func TunedModelCheckpoint_ToProto(mapCtx *direct.MapContext, in *krm.TunedModelCheckpoint) *pb.TunedModelCheckpoint {
 	if in == nil {
 		return nil
@@ -3028,6 +9438,7 @@ func TunedModelCheckpoint_ToProto(mapCtx *direct.MapContext, in *krm.TunedModelC
 	out.Endpoint = direct.ValueOf(in.Endpoint)
 	return out
 }
+
 func TunedModelObservedState_FromProto(mapCtx *direct.MapContext, in *pb.TunedModel) *krm.TunedModelObservedState {
 	if in == nil {
 		return nil
@@ -3038,6 +9449,7 @@ func TunedModelObservedState_FromProto(mapCtx *direct.MapContext, in *pb.TunedMo
 	out.Checkpoints = direct.Slice_FromProto(mapCtx, in.Checkpoints, TunedModelCheckpoint_FromProto)
 	return out
 }
+
 func TunedModelObservedState_ToProto(mapCtx *direct.MapContext, in *krm.TunedModelObservedState) *pb.TunedModel {
 	if in == nil {
 		return nil
@@ -3048,6 +9460,7 @@ func TunedModelObservedState_ToProto(mapCtx *direct.MapContext, in *krm.TunedMod
 	out.Checkpoints = direct.Slice_ToProto(mapCtx, in.Checkpoints, TunedModelCheckpoint_ToProto)
 	return out
 }
+
 func TuningDataStatsObservedState_FromProto(mapCtx *direct.MapContext, in *pb.TuningDataStats) *krm.TuningDataStatsObservedState {
 	if in == nil {
 		return nil
@@ -3056,6 +9469,7 @@ func TuningDataStatsObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Tu
 	out.SupervisedTuningDataStats = SupervisedTuningDataStatsObservedState_FromProto(mapCtx, in.GetSupervisedTuningDataStats())
 	return out
 }
+
 func TuningDataStatsObservedState_ToProto(mapCtx *direct.MapContext, in *krm.TuningDataStatsObservedState) *pb.TuningDataStats {
 	if in == nil {
 		return nil
@@ -3066,6 +9480,45 @@ func TuningDataStatsObservedState_ToProto(mapCtx *direct.MapContext, in *krm.Tun
 	}
 	return out
 }
+
+func URLContext_FromProto(mapCtx *direct.MapContext, in *pb.UrlContext) *krm.URLContext {
+	if in == nil {
+		return nil
+	}
+	out := &krm.URLContext{}
+	return out
+}
+
+func URLContext_ToProto(mapCtx *direct.MapContext, in *krm.URLContext) *pb.UrlContext {
+	if in == nil {
+		return nil
+	}
+	out := &pb.UrlContext{}
+	return out
+}
+
+func UnmanagedContainerModel_FromProto(mapCtx *direct.MapContext, in *pb.UnmanagedContainerModel) *krm.UnmanagedContainerModel {
+	if in == nil {
+		return nil
+	}
+	out := &krm.UnmanagedContainerModel{}
+	out.ArtifactURI = direct.LazyPtr(in.GetArtifactUri())
+	out.PredictSchemata = PredictSchemata_FromProto(mapCtx, in.GetPredictSchemata())
+	out.ContainerSpec = ModelContainerSpecWithRequired_FromProto(mapCtx, in.GetContainerSpec())
+	return out
+}
+
+func UnmanagedContainerModel_ToProto(mapCtx *direct.MapContext, in *krm.UnmanagedContainerModel) *pb.UnmanagedContainerModel {
+	if in == nil {
+		return nil
+	}
+	out := &pb.UnmanagedContainerModel{}
+	out.ArtifactUri = direct.ValueOf(in.ArtifactURI)
+	out.PredictSchemata = PredictSchemata_ToProto(mapCtx, in.PredictSchemata)
+	out.ContainerSpec = ModelContainerSpecWithRequired_ToProto(mapCtx, in.ContainerSpec)
+	return out
+}
+
 func VertexAIFeatureOnlineStoreObservedState_FromProto(mapCtx *direct.MapContext, in *pb.FeatureOnlineStore) *krm.VertexAIFeatureOnlineStoreObservedState {
 	if in == nil {
 		return nil
@@ -3080,6 +9533,7 @@ func VertexAIFeatureOnlineStoreObservedState_FromProto(mapCtx *direct.MapContext
 	out.SatisfiesPzi = direct.LazyPtr(in.GetSatisfiesPzi())
 	return out
 }
+
 func VertexAIFeatureOnlineStoreObservedState_ToProto(mapCtx *direct.MapContext, in *krm.VertexAIFeatureOnlineStoreObservedState) *pb.FeatureOnlineStore {
 	if in == nil {
 		return nil
@@ -3094,6 +9548,7 @@ func VertexAIFeatureOnlineStoreObservedState_ToProto(mapCtx *direct.MapContext, 
 	out.SatisfiesPzi = direct.ValueOf(in.SatisfiesPzi)
 	return out
 }
+
 func VertexAIFeatureOnlineStoreSpec_FromProto(mapCtx *direct.MapContext, in *pb.FeatureOnlineStore) *krm.VertexAIFeatureOnlineStoreSpec {
 	if in == nil {
 		return nil
@@ -3107,6 +9562,7 @@ func VertexAIFeatureOnlineStoreSpec_FromProto(mapCtx *direct.MapContext, in *pb.
 	out.EncryptionSpec = EncryptionSpec_FromProto(mapCtx, in.GetEncryptionSpec())
 	return out
 }
+
 func VertexAIFeatureOnlineStoreSpec_ToProto(mapCtx *direct.MapContext, in *krm.VertexAIFeatureOnlineStoreSpec) *pb.FeatureOnlineStore {
 	if in == nil {
 		return nil
@@ -3124,212 +9580,7 @@ func VertexAIFeatureOnlineStoreSpec_ToProto(mapCtx *direct.MapContext, in *krm.V
 	out.EncryptionSpec = EncryptionSpec_ToProto(mapCtx, in.EncryptionSpec)
 	return out
 }
-func VertexAIPipelineJobObservedState_FromProto(mapCtx *direct.MapContext, in *pb.PipelineJob) *krm.VertexAIPipelineJobObservedState {
-	if in == nil {
-		return nil
-	}
-	out := &krm.VertexAIPipelineJobObservedState{}
-	out.Name = direct.LazyPtr(in.GetName())
-	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
-	out.StartTime = direct.StringTimestamp_FromProto(mapCtx, in.GetStartTime())
-	out.EndTime = direct.StringTimestamp_FromProto(mapCtx, in.GetEndTime())
-	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
-	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
-	out.JobDetail = PipelineJobDetailObservedState_FromProto(mapCtx, in.GetJobDetail())
-	out.Error = direct.Status_FromProto(mapCtx, in.GetError())
-	out.TemplateMetadata = PipelineTemplateMetadata_FromProto(mapCtx, in.GetTemplateMetadata())
-	out.ScheduleName = direct.LazyPtr(in.GetScheduleName())
-	return out
-}
-func VertexAIPipelineJobObservedState_ToProto(mapCtx *direct.MapContext, in *krm.VertexAIPipelineJobObservedState) *pb.PipelineJob {
-	if in == nil {
-		return nil
-	}
-	out := &pb.PipelineJob{}
-	out.Name = direct.ValueOf(in.Name)
-	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
-	out.StartTime = direct.StringTimestamp_ToProto(mapCtx, in.StartTime)
-	out.EndTime = direct.StringTimestamp_ToProto(mapCtx, in.EndTime)
-	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
-	out.State = direct.Enum_ToProto[pb.PipelineState](mapCtx, in.State)
-	out.JobDetail = PipelineJobDetailObservedState_ToProto(mapCtx, in.JobDetail)
-	out.Error = direct.Status_ToProto(mapCtx, in.Error)
-	out.TemplateMetadata = PipelineTemplateMetadata_ToProto(mapCtx, in.TemplateMetadata)
-	out.ScheduleName = direct.ValueOf(in.ScheduleName)
-	return out
-}
-func VertexAIPipelineJobSpec_FromProto(mapCtx *direct.MapContext, in *pb.PipelineJob) *krm.VertexAIPipelineJobSpec {
-	if in == nil {
-		return nil
-	}
-	out := &krm.VertexAIPipelineJobSpec{}
-	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
-	out.PipelineSpec = direct.Struct_FromProto(mapCtx, in.GetPipelineSpec())
-	out.Labels = in.Labels
-	out.RuntimeConfig = PipelineJobRuntimeConfig_FromProto(mapCtx, in.GetRuntimeConfig())
-	out.EncryptionSpec = EncryptionSpec_FromProto(mapCtx, in.GetEncryptionSpec())
-	if in.GetServiceAccount() != "" {
-		out.ServiceAccountRef = &refsv1beta1.IAMServiceAccountRef{External: in.GetServiceAccount()}
-	}
-	if in.GetNetwork() != "" {
-		out.NetworkRef = &krmcomputev1beta1.ComputeNetworkRef{External: in.GetNetwork()}
-	}
-	out.ReservedIPRanges = in.ReservedIpRanges
-	out.PSCInterfaceConfig = PSCInterfaceConfig_FromProto(mapCtx, in.GetPscInterfaceConfig())
-	out.TemplateURI = direct.LazyPtr(in.GetTemplateUri())
-	out.PreflightValidations = direct.LazyPtr(in.GetPreflightValidations())
-	return out
-}
-func VertexAIPipelineJobSpec_ToProto(mapCtx *direct.MapContext, in *krm.VertexAIPipelineJobSpec) *pb.PipelineJob {
-	if in == nil {
-		return nil
-	}
-	out := &pb.PipelineJob{}
-	out.DisplayName = direct.ValueOf(in.DisplayName)
-	out.PipelineSpec = direct.Struct_ToProto(mapCtx, in.PipelineSpec)
-	out.Labels = in.Labels
-	out.RuntimeConfig = PipelineJobRuntimeConfig_ToProto(mapCtx, in.RuntimeConfig)
-	out.EncryptionSpec = EncryptionSpec_ToProto(mapCtx, in.EncryptionSpec)
-	if in.ServiceAccountRef != nil {
-		out.ServiceAccount = in.ServiceAccountRef.External
-	}
-	if in.NetworkRef != nil {
-		out.Network = in.NetworkRef.External
-	}
-	out.ReservedIpRanges = in.ReservedIPRanges
-	out.PscInterfaceConfig = PSCInterfaceConfig_ToProto(mapCtx, in.PSCInterfaceConfig)
-	out.TemplateUri = direct.ValueOf(in.TemplateURI)
-	out.PreflightValidations = direct.ValueOf(in.PreflightValidations)
-	return out
-}
-func VertexAIScheduleObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Schedule) *krm.VertexAIScheduleObservedState {
-	if in == nil {
-		return nil
-	}
-	out := &krm.VertexAIScheduleObservedState{}
-	out.CreatePipelineJobRequest = CreatePipelineJobRequestObservedState_FromProto(mapCtx, in.GetCreatePipelineJobRequest())
-	out.CreateNotebookExecutionJobRequest = CreateNotebookExecutionJobRequestObservedState_FromProto(mapCtx, in.GetCreateNotebookExecutionJobRequest())
-	out.Name = direct.LazyPtr(in.GetName())
-	out.StartedRunCount = direct.LazyPtr(in.GetStartedRunCount())
-	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
-	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
-	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
-	out.NextRunTime = direct.StringTimestamp_FromProto(mapCtx, in.GetNextRunTime())
-	out.LastPauseTime = direct.StringTimestamp_FromProto(mapCtx, in.GetLastPauseTime())
-	out.LastResumeTime = direct.StringTimestamp_FromProto(mapCtx, in.GetLastResumeTime())
-	out.CatchUp = direct.LazyPtr(in.GetCatchUp())
-	out.LastScheduledRunResponse = Schedule_RunResponse_FromProto(mapCtx, in.GetLastScheduledRunResponse())
-	return out
-}
-func VertexAIScheduleObservedState_ToProto(mapCtx *direct.MapContext, in *krm.VertexAIScheduleObservedState) *pb.Schedule {
-	if in == nil {
-		return nil
-	}
-	out := &pb.Schedule{}
-	if oneof := CreatePipelineJobRequestObservedState_ToProto(mapCtx, in.CreatePipelineJobRequest); oneof != nil {
-		out.Request = &pb.Schedule_CreatePipelineJobRequest{CreatePipelineJobRequest: oneof}
-	}
-	if oneof := CreateNotebookExecutionJobRequestObservedState_ToProto(mapCtx, in.CreateNotebookExecutionJobRequest); oneof != nil {
-		out.Request = &pb.Schedule_CreateNotebookExecutionJobRequest{CreateNotebookExecutionJobRequest: oneof}
-	}
-	out.Name = direct.ValueOf(in.Name)
-	out.StartedRunCount = direct.ValueOf(in.StartedRunCount)
-	out.State = direct.Enum_ToProto[pb.Schedule_State](mapCtx, in.State)
-	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
-	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
-	out.NextRunTime = direct.StringTimestamp_ToProto(mapCtx, in.NextRunTime)
-	out.LastPauseTime = direct.StringTimestamp_ToProto(mapCtx, in.LastPauseTime)
-	out.LastResumeTime = direct.StringTimestamp_ToProto(mapCtx, in.LastResumeTime)
-	out.CatchUp = direct.ValueOf(in.CatchUp)
-	out.LastScheduledRunResponse = Schedule_RunResponse_ToProto(mapCtx, in.LastScheduledRunResponse)
-	return out
-}
-func VertexAIScheduleSpec_FromProto(mapCtx *direct.MapContext, in *pb.Schedule) *krm.VertexAIScheduleSpec {
-	if in == nil {
-		return nil
-	}
-	out := &krm.VertexAIScheduleSpec{}
-	out.Cron = direct.LazyPtr(in.GetCron())
-	out.CreatePipelineJobRequest = CreatePipelineJobRequest_FromProto(mapCtx, in.GetCreatePipelineJobRequest())
-	out.CreateNotebookExecutionJobRequest = CreateNotebookExecutionJobRequest_FromProto(mapCtx, in.GetCreateNotebookExecutionJobRequest())
-	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
-	out.StartTime = direct.StringTimestamp_FromProto(mapCtx, in.GetStartTime())
-	out.EndTime = direct.StringTimestamp_FromProto(mapCtx, in.GetEndTime())
-	out.MaxRunCount = direct.LazyPtr(in.GetMaxRunCount())
-	out.MaxConcurrentRunCount = direct.LazyPtr(in.GetMaxConcurrentRunCount())
-	out.AllowQueueing = direct.LazyPtr(in.GetAllowQueueing())
-	return out
-}
-func VertexAIScheduleSpec_ToProto(mapCtx *direct.MapContext, in *krm.VertexAIScheduleSpec) *pb.Schedule {
-	if in == nil {
-		return nil
-	}
-	out := &pb.Schedule{}
-	if oneof := VertexAIScheduleSpec_Cron_ToProto(mapCtx, in.Cron); oneof != nil {
-		out.TimeSpecification = oneof
-	}
-	if oneof := CreatePipelineJobRequest_ToProto(mapCtx, in.CreatePipelineJobRequest); oneof != nil {
-		out.Request = &pb.Schedule_CreatePipelineJobRequest{CreatePipelineJobRequest: oneof}
-	}
-	if oneof := CreateNotebookExecutionJobRequest_ToProto(mapCtx, in.CreateNotebookExecutionJobRequest); oneof != nil {
-		out.Request = &pb.Schedule_CreateNotebookExecutionJobRequest{CreateNotebookExecutionJobRequest: oneof}
-	}
-	out.DisplayName = direct.ValueOf(in.DisplayName)
-	out.StartTime = direct.StringTimestamp_ToProto(mapCtx, in.StartTime)
-	out.EndTime = direct.StringTimestamp_ToProto(mapCtx, in.EndTime)
-	out.MaxRunCount = direct.ValueOf(in.MaxRunCount)
-	out.MaxConcurrentRunCount = direct.ValueOf(in.MaxConcurrentRunCount)
-	out.AllowQueueing = direct.ValueOf(in.AllowQueueing)
-	return out
-}
-func VertexAIScheduleSpec_Cron_ToProto(mapCtx *direct.MapContext, in *string) *pb.Schedule_Cron {
-	if in == nil {
-		return nil
-	}
-	return &pb.Schedule_Cron{Cron: *in}
-}
-func VertexAISpecialistPoolObservedState_FromProto(mapCtx *direct.MapContext, in *pb.SpecialistPool) *krm.VertexAISpecialistPoolObservedState {
-	if in == nil {
-		return nil
-	}
-	out := &krm.VertexAISpecialistPoolObservedState{}
-	// MISSING: Name
-	out.SpecialistManagersCount = direct.LazyPtr(in.GetSpecialistManagersCount())
-	out.PendingDataLabelingJobs = in.PendingDataLabelingJobs
-	return out
-}
-func VertexAISpecialistPoolObservedState_ToProto(mapCtx *direct.MapContext, in *krm.VertexAISpecialistPoolObservedState) *pb.SpecialistPool {
-	if in == nil {
-		return nil
-	}
-	out := &pb.SpecialistPool{}
-	// MISSING: Name
-	out.SpecialistManagersCount = direct.ValueOf(in.SpecialistManagersCount)
-	out.PendingDataLabelingJobs = in.PendingDataLabelingJobs
-	return out
-}
-func VertexAISpecialistPoolSpec_FromProto(mapCtx *direct.MapContext, in *pb.SpecialistPool) *krm.VertexAISpecialistPoolSpec {
-	if in == nil {
-		return nil
-	}
-	out := &krm.VertexAISpecialistPoolSpec{}
-	// MISSING: Name
-	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
-	out.SpecialistManagerEmails = in.SpecialistManagerEmails
-	out.SpecialistWorkerEmails = in.SpecialistWorkerEmails
-	return out
-}
-func VertexAISpecialistPoolSpec_ToProto(mapCtx *direct.MapContext, in *krm.VertexAISpecialistPoolSpec) *pb.SpecialistPool {
-	if in == nil {
-		return nil
-	}
-	out := &pb.SpecialistPool{}
-	// MISSING: Name
-	out.DisplayName = direct.ValueOf(in.DisplayName)
-	out.SpecialistManagerEmails = in.SpecialistManagerEmails
-	out.SpecialistWorkerEmails = in.SpecialistWorkerEmails
-	return out
-}
+
 func VertexAIStudyObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Study) *krm.VertexAIStudyObservedState {
 	if in == nil {
 		return nil
@@ -3341,6 +9592,7 @@ func VertexAIStudyObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Stud
 	// MISSING: InactiveReason
 	return out
 }
+
 func VertexAIStudyObservedState_ToProto(mapCtx *direct.MapContext, in *krm.VertexAIStudyObservedState) *pb.Study {
 	if in == nil {
 		return nil
@@ -3352,6 +9604,7 @@ func VertexAIStudyObservedState_ToProto(mapCtx *direct.MapContext, in *krm.Verte
 	// MISSING: InactiveReason
 	return out
 }
+
 func VertexAIStudySpec_FromProto(mapCtx *direct.MapContext, in *pb.Study) *krm.VertexAIStudySpec {
 	if in == nil {
 		return nil
@@ -3362,6 +9615,7 @@ func VertexAIStudySpec_FromProto(mapCtx *direct.MapContext, in *pb.Study) *krm.V
 	// MISSING: InactiveReason
 	return out
 }
+
 func VertexAIStudySpec_ToProto(mapCtx *direct.MapContext, in *krm.VertexAIStudySpec) *pb.Study {
 	if in == nil {
 		return nil
@@ -3372,6 +9626,7 @@ func VertexAIStudySpec_ToProto(mapCtx *direct.MapContext, in *krm.VertexAIStudyS
 	// MISSING: InactiveReason
 	return out
 }
+
 func VertexAITrainingPipelineObservedState_FromProto(mapCtx *direct.MapContext, in *pb.TrainingPipeline) *krm.VertexAITrainingPipelineObservedState {
 	if in == nil {
 		return nil
@@ -3389,6 +9644,7 @@ func VertexAITrainingPipelineObservedState_FromProto(mapCtx *direct.MapContext, 
 	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
 	return out
 }
+
 func VertexAITrainingPipelineObservedState_ToProto(mapCtx *direct.MapContext, in *krm.VertexAITrainingPipelineObservedState) *pb.TrainingPipeline {
 	if in == nil {
 		return nil
@@ -3406,6 +9662,7 @@ func VertexAITrainingPipelineObservedState_ToProto(mapCtx *direct.MapContext, in
 	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
 	return out
 }
+
 func VertexAITrainingPipelineSpec_FromProto(mapCtx *direct.MapContext, in *pb.TrainingPipeline) *krm.VertexAITrainingPipelineSpec {
 	if in == nil {
 		return nil
@@ -3422,6 +9679,7 @@ func VertexAITrainingPipelineSpec_FromProto(mapCtx *direct.MapContext, in *pb.Tr
 	out.EncryptionSpec = EncryptionSpec_FromProto(mapCtx, in.GetEncryptionSpec())
 	return out
 }
+
 func VertexAITrainingPipelineSpec_ToProto(mapCtx *direct.MapContext, in *krm.VertexAITrainingPipelineSpec) *pb.TrainingPipeline {
 	if in == nil {
 		return nil
@@ -3438,6 +9696,7 @@ func VertexAITrainingPipelineSpec_ToProto(mapCtx *direct.MapContext, in *krm.Ver
 	out.EncryptionSpec = EncryptionSpec_ToProto(mapCtx, in.EncryptionSpec)
 	return out
 }
+
 func VertexAITuningJobObservedState_FromProto(mapCtx *direct.MapContext, in *pb.TuningJob) *krm.VertexAITuningJobObservedState {
 	if in == nil {
 		return nil
@@ -3455,6 +9714,7 @@ func VertexAITuningJobObservedState_FromProto(mapCtx *direct.MapContext, in *pb.
 	out.TuningDataStats = TuningDataStatsObservedState_FromProto(mapCtx, in.GetTuningDataStats())
 	return out
 }
+
 func VertexAITuningJobObservedState_ToProto(mapCtx *direct.MapContext, in *krm.VertexAITuningJobObservedState) *pb.TuningJob {
 	if in == nil {
 		return nil
@@ -3492,36 +9752,164 @@ func VertexAITuningJobSpec_FromProto(mapCtx *direct.MapContext, in *pb.TuningJob
 }
 */
 
-/*
-found existing non-generated mapping function "VertexAITuningJobSpec_ToProto", skipping
-
-	func VertexAITuningJobSpec_ToProto(mapCtx *direct.MapContext, in *krm.VertexAITuningJobSpec) *pb.TuningJob {
-		if in == nil {
-			return nil
-		}
-		out := &pb.TuningJob{}
-		if oneof := VertexAITuningJobSpec_BaseModel_ToProto(mapCtx, in.BaseModel); oneof != nil {
-			out.SourceModel = oneof
-		}
-		if oneof := SupervisedTuningSpec_ToProto(mapCtx, in.SupervisedTuningSpec); oneof != nil {
-			out.TuningSpec = &pb.TuningJob_SupervisedTuningSpec{SupervisedTuningSpec: oneof}
-		}
-		out.TunedModelDisplayName = direct.ValueOf(in.TunedModelDisplayName)
-		out.Description = direct.ValueOf(in.Description)
-		out.Labels = in.Labels
-		out.EncryptionSpec = EncryptionSpec_ToProto(mapCtx, in.EncryptionSpec)
-		if in.ServiceAccountRef != nil {
-			out.ServiceAccount = in.ServiceAccountRef.External
-		}
-		return out
+/* found existing non-generated mapping function "VertexAITuningJobSpec_ToProto", skipping
+func VertexAITuningJobSpec_ToProto(mapCtx *direct.MapContext, in *krm.VertexAITuningJobSpec) *pb.TuningJob {
+	if in == nil {
+		return nil
 	}
+	out := &pb.TuningJob{}
+	if oneof := VertexAITuningJobSpec_BaseModel_ToProto(mapCtx, in.BaseModel); oneof != nil {
+		out.SourceModel = oneof
+	}
+	if oneof := SupervisedTuningSpec_ToProto(mapCtx, in.SupervisedTuningSpec); oneof != nil {
+		out.TuningSpec = &pb.TuningJob_SupervisedTuningSpec{SupervisedTuningSpec: oneof}
+	}
+	out.TunedModelDisplayName = direct.ValueOf(in.TunedModelDisplayName)
+	out.Description = direct.ValueOf(in.Description)
+	out.Labels = in.Labels
+	out.EncryptionSpec = EncryptionSpec_ToProto(mapCtx, in.EncryptionSpec)
+	if in.ServiceAccountRef != nil {
+		out.ServiceAccount = in.ServiceAccountRef.External
+	}
+	return out
+}
 */
+
 func VertexAITuningJobSpec_BaseModel_ToProto(mapCtx *direct.MapContext, in *string) *pb.TuningJob_BaseModel {
 	if in == nil {
 		return nil
 	}
 	return &pb.TuningJob_BaseModel{BaseModel: *in}
 }
+
+func VertexAiSearch_FromProto(mapCtx *direct.MapContext, in *pb.VertexAISearch) *krm.VertexAiSearch {
+	if in == nil {
+		return nil
+	}
+	out := &krm.VertexAiSearch{}
+	if in.GetDatastore() != "" {
+		out.DatastoreRef = &krmdiscoveryenginev1alpha1.DiscoveryEngineDataStoreRef{External: in.GetDatastore()}
+	}
+	if in.GetEngine() != "" {
+		out.EngineRef = &krmdiscoveryenginev1alpha1.DiscoveryEngineEngineRef{External: in.GetEngine()}
+	}
+	out.MaxResults = direct.LazyPtr(in.GetMaxResults())
+	out.Filter = direct.LazyPtr(in.GetFilter())
+	out.DataStoreSpecs = direct.Slice_FromProto(mapCtx, in.DataStoreSpecs, VertexAiSearch_DataStoreSpec_FromProto)
+	return out
+}
+
+func VertexAiSearch_ToProto(mapCtx *direct.MapContext, in *krm.VertexAiSearch) *pb.VertexAISearch {
+	if in == nil {
+		return nil
+	}
+	out := &pb.VertexAISearch{}
+	if in.DatastoreRef != nil {
+		out.Datastore = in.DatastoreRef.External
+	}
+	if in.EngineRef != nil {
+		out.Engine = in.EngineRef.External
+	}
+	out.MaxResults = direct.ValueOf(in.MaxResults)
+	out.Filter = direct.ValueOf(in.Filter)
+	out.DataStoreSpecs = direct.Slice_ToProto(mapCtx, in.DataStoreSpecs, VertexAiSearch_DataStoreSpec_ToProto)
+	return out
+}
+
+func VertexAiSearchConfig_FromProto(mapCtx *direct.MapContext, in *pb.VertexAiSearchConfig) *krm.VertexAiSearchConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.VertexAiSearchConfig{}
+	if in.GetServingConfig() != "" {
+		out.ServingConfigRef = &krmdiscoveryenginev1alpha1.DiscoveryEngineServingConfigRef{External: in.GetServingConfig()}
+	}
+	return out
+}
+
+func VertexAiSearchConfig_ToProto(mapCtx *direct.MapContext, in *krm.VertexAiSearchConfig) *pb.VertexAiSearchConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.VertexAiSearchConfig{}
+	if in.ServingConfigRef != nil {
+		out.ServingConfig = in.ServingConfigRef.External
+	}
+	return out
+}
+
+func VertexAiSearch_DataStoreSpec_FromProto(mapCtx *direct.MapContext, in *pb.VertexAISearch_DataStoreSpec) *krm.VertexAiSearch_DataStoreSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.VertexAiSearch_DataStoreSpec{}
+	if in.GetDataStore() != "" {
+		out.DataStoreRef = &krmdiscoveryenginev1alpha1.DiscoveryEngineDataStoreRef{External: in.GetDataStore()}
+	}
+	out.Filter = direct.LazyPtr(in.GetFilter())
+	return out
+}
+
+func VertexAiSearch_DataStoreSpec_ToProto(mapCtx *direct.MapContext, in *krm.VertexAiSearch_DataStoreSpec) *pb.VertexAISearch_DataStoreSpec {
+	if in == nil {
+		return nil
+	}
+	out := &pb.VertexAISearch_DataStoreSpec{}
+	if in.DataStoreRef != nil {
+		out.DataStore = in.DataStoreRef.External
+	}
+	out.Filter = direct.ValueOf(in.Filter)
+	return out
+}
+
+func VertexRagStore_FromProto(mapCtx *direct.MapContext, in *pb.VertexRagStore) *krm.VertexRagStore {
+	if in == nil {
+		return nil
+	}
+	out := &krm.VertexRagStore{}
+	out.RagResources = direct.Slice_FromProto(mapCtx, in.RagResources, VertexRagStore_RagResource_FromProto)
+	out.SimilarityTopK = in.SimilarityTopK
+	out.VectorDistanceThreshold = in.VectorDistanceThreshold
+	out.RagRetrievalConfig = RagRetrievalConfig_FromProto(mapCtx, in.GetRagRetrievalConfig())
+	return out
+}
+
+func VertexRagStore_ToProto(mapCtx *direct.MapContext, in *krm.VertexRagStore) *pb.VertexRagStore {
+	if in == nil {
+		return nil
+	}
+	out := &pb.VertexRagStore{}
+	out.RagResources = direct.Slice_ToProto(mapCtx, in.RagResources, VertexRagStore_RagResource_ToProto)
+	out.SimilarityTopK = in.SimilarityTopK
+	out.VectorDistanceThreshold = in.VectorDistanceThreshold
+	out.RagRetrievalConfig = RagRetrievalConfig_ToProto(mapCtx, in.RagRetrievalConfig)
+	return out
+}
+
+func VertexRagStore_RagResource_FromProto(mapCtx *direct.MapContext, in *pb.VertexRagStore_RagResource) *krm.VertexRagStore_RagResource {
+	if in == nil {
+		return nil
+	}
+	out := &krm.VertexRagStore_RagResource{}
+	if in.GetRagCorpus() != "" {
+		out.RagCorpusRef = &krm.AIPlatformRAGCorpusRef{External: in.GetRagCorpus()}
+	}
+	out.RagFileIDs = in.RagFileIds
+	return out
+}
+
+func VertexRagStore_RagResource_ToProto(mapCtx *direct.MapContext, in *krm.VertexRagStore_RagResource) *pb.VertexRagStore_RagResource {
+	if in == nil {
+		return nil
+	}
+	out := &pb.VertexRagStore_RagResource{}
+	if in.RagCorpusRef != nil {
+		out.RagCorpus = in.RagCorpusRef.External
+	}
+	out.RagFileIds = in.RagFileIDs
+	return out
+}
+
 func VideoMetadata_FromProto(mapCtx *direct.MapContext, in *pb.VideoMetadata) *krm.VideoMetadata {
 	if in == nil {
 		return nil
@@ -3531,6 +9919,7 @@ func VideoMetadata_FromProto(mapCtx *direct.MapContext, in *pb.VideoMetadata) *k
 	out.EndOffset = direct.StringDuration_FromProto(mapCtx, in.GetEndOffset())
 	return out
 }
+
 func VideoMetadata_ToProto(mapCtx *direct.MapContext, in *krm.VideoMetadata) *pb.VideoMetadata {
 	if in == nil {
 		return nil
@@ -3540,6 +9929,95 @@ func VideoMetadata_ToProto(mapCtx *direct.MapContext, in *krm.VideoMetadata) *pb
 	out.EndOffset = direct.StringDuration_ToProto(mapCtx, in.EndOffset)
 	return out
 }
+
+func VoiceConfig_FromProto(mapCtx *direct.MapContext, in *pb.VoiceConfig) *krm.VoiceConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.VoiceConfig{}
+	out.PrebuiltVoiceConfig = PrebuiltVoiceConfig_FromProto(mapCtx, in.GetPrebuiltVoiceConfig())
+	out.ReplicatedVoiceConfig = ReplicatedVoiceConfig_FromProto(mapCtx, in.GetReplicatedVoiceConfig())
+	return out
+}
+
+func VoiceConfig_ToProto(mapCtx *direct.MapContext, in *krm.VoiceConfig) *pb.VoiceConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.VoiceConfig{}
+	if oneof := PrebuiltVoiceConfig_ToProto(mapCtx, in.PrebuiltVoiceConfig); oneof != nil {
+		out.VoiceConfig = &pb.VoiceConfig_PrebuiltVoiceConfig{PrebuiltVoiceConfig: oneof}
+	}
+	if oneof := ReplicatedVoiceConfig_ToProto(mapCtx, in.ReplicatedVoiceConfig); oneof != nil {
+		out.VoiceConfig = &pb.VoiceConfig_ReplicatedVoiceConfig{ReplicatedVoiceConfig: oneof}
+	}
+	return out
+}
+
+func WorkerPoolSpec_FromProto(mapCtx *direct.MapContext, in *pb.WorkerPoolSpec) *krm.WorkerPoolSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.WorkerPoolSpec{}
+	out.ContainerSpec = ContainerSpec_FromProto(mapCtx, in.GetContainerSpec())
+	out.PythonPackageSpec = PythonPackageSpec_FromProto(mapCtx, in.GetPythonPackageSpec())
+	out.MachineSpec = MachineSpec_FromProto(mapCtx, in.GetMachineSpec())
+	out.ReplicaCount = direct.LazyPtr(in.GetReplicaCount())
+	out.NfsMounts = direct.Slice_FromProto(mapCtx, in.NfsMounts, NfsMount_FromProto)
+	out.DiskSpec = DiskSpec_FromProto(mapCtx, in.GetDiskSpec())
+	return out
+}
+
+func WorkerPoolSpec_ToProto(mapCtx *direct.MapContext, in *krm.WorkerPoolSpec) *pb.WorkerPoolSpec {
+	if in == nil {
+		return nil
+	}
+	out := &pb.WorkerPoolSpec{}
+	if oneof := ContainerSpec_ToProto(mapCtx, in.ContainerSpec); oneof != nil {
+		out.Task = &pb.WorkerPoolSpec_ContainerSpec{ContainerSpec: oneof}
+	}
+	if oneof := PythonPackageSpec_ToProto(mapCtx, in.PythonPackageSpec); oneof != nil {
+		out.Task = &pb.WorkerPoolSpec_PythonPackageSpec{PythonPackageSpec: oneof}
+	}
+	out.MachineSpec = MachineSpec_ToProto(mapCtx, in.MachineSpec)
+	out.ReplicaCount = direct.ValueOf(in.ReplicaCount)
+	out.NfsMounts = direct.Slice_ToProto(mapCtx, in.NfsMounts, NfsMount_ToProto)
+	out.DiskSpec = DiskSpec_ToProto(mapCtx, in.DiskSpec)
+	return out
+}
+
+func WorkerPoolSpecWithRequired_FromProto(mapCtx *direct.MapContext, in *pb.WorkerPoolSpec) *krm.WorkerPoolSpecWithRequired {
+	if in == nil {
+		return nil
+	}
+	out := &krm.WorkerPoolSpecWithRequired{}
+	out.ContainerSpec = ContainerSpecWithRequired_FromProto(mapCtx, in.GetContainerSpec())
+	out.PythonPackageSpec = PythonPackageSpec_FromProto(mapCtx, in.GetPythonPackageSpec())
+	out.MachineSpec = MachineSpecWithRequired_FromProto(mapCtx, in.GetMachineSpec())
+	out.ReplicaCount = direct.LazyPtr(in.GetReplicaCount())
+	out.NfsMounts = direct.Slice_FromProto(mapCtx, in.NfsMounts, NfsMountWithRequired_FromProto)
+	out.DiskSpec = DiskSpec_FromProto(mapCtx, in.GetDiskSpec())
+	return out
+}
+
+func WorkerPoolSpecWithRequired_ToProto(mapCtx *direct.MapContext, in *krm.WorkerPoolSpecWithRequired) *pb.WorkerPoolSpec {
+	if in == nil {
+		return nil
+	}
+	out := &pb.WorkerPoolSpec{}
+	if oneof := ContainerSpecWithRequired_ToProto(mapCtx, in.ContainerSpec); oneof != nil {
+		out.Task = &pb.WorkerPoolSpec_ContainerSpec{ContainerSpec: oneof}
+	}
+	if oneof := PythonPackageSpec_ToProto(mapCtx, in.PythonPackageSpec); oneof != nil {
+		out.Task = &pb.WorkerPoolSpec_PythonPackageSpec{PythonPackageSpec: oneof}
+	}
+	out.MachineSpec = MachineSpecWithRequired_ToProto(mapCtx, in.MachineSpec)
+	out.ReplicaCount = direct.ValueOf(in.ReplicaCount)
+	out.NfsMounts = direct.Slice_ToProto(mapCtx, in.NfsMounts, NfsMountWithRequired_ToProto)
+	out.DiskSpec = DiskSpec_ToProto(mapCtx, in.DiskSpec)
+	return out
+}
+
 func XraiAttribution_FromProto(mapCtx *direct.MapContext, in *pb.XraiAttribution) *krm.XraiAttribution {
 	if in == nil {
 		return nil
@@ -3550,6 +10028,7 @@ func XraiAttribution_FromProto(mapCtx *direct.MapContext, in *pb.XraiAttribution
 	out.BlurBaselineConfig = BlurBaselineConfig_FromProto(mapCtx, in.GetBlurBaselineConfig())
 	return out
 }
+
 func XraiAttribution_ToProto(mapCtx *direct.MapContext, in *krm.XraiAttribution) *pb.XraiAttribution {
 	if in == nil {
 		return nil

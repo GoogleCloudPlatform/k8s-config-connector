@@ -1,0 +1,19 @@
+apiVersion: securitycentermanagement.cnrm.cloud.google.com/v1alpha1
+kind: SecurityCenterManagementSecurityHealthAnalyticsCustomModule
+metadata:
+  name: sccshacm-min-${uniqueId}
+spec:
+  organizationRef:
+    external: organizations/${TEST_ORG_ID}
+  location: global
+  displayName: "shacm_min_${uniqueId}"
+  enablementState: ENABLED
+  customConfig:
+    predicate:
+      expression: "resource.rotationPeriod > duration('2592000s')"
+    resourceSelector:
+      resourceTypes:
+        - "cloudkms.googleapis.com/CryptoKey"
+    severity: MEDIUM
+    description: "The KMS key rotation period is greater than 30 days."
+    recommendation: "Set the rotation period to 30 days or less."

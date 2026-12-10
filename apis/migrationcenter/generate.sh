@@ -31,21 +31,45 @@ source "${REPO_ROOT}/dev/tools/goimports.sh"
 cd ${REPO_ROOT}/dev/tools/controllerbuilder
 ./generate-proto.sh
 
-
 ${CONTROLLERBUILDER} generate-types \
   --service google.cloud.migrationcenter.v1 \
   --api-version migrationcenter.cnrm.cloud.google.com/v1alpha1 \
   --include-skipped-output \
   --resource MigrationCenterGroup:Group \
-  --resource MigrationCenterPreferenceSet:PreferenceSet
+  --resource MigrationCenterPreferenceSet:PreferenceSet \
+  --resource MigrationCenterSource:Source
 
-${CONTROLLERBUILDER} generate-mapper \
+${CONTROLLERBUILDER} generate-types \
   --service google.cloud.migrationcenter.v1 \
   --api-version migrationcenter.cnrm.cloud.google.com/v1alpha1 \
-  --include-skipped-output
+  --include-skipped-output \
+  --prepopulate-resource \
+  --resource MigrationCenterImportDataFile:ImportDataFile \
+  --resource MigrationCenterImportJob:ImportJob \
+  --resource MigrationCenterReport:Report \
+  --resource MigrationCenterReportConfig:ReportConfig \
+  --resource MigrationCenterSetting:Settings
+
+${CONTROLLERBUILDER} generate-identity \
+  --service google.cloud.migrationcenter.v1 \
+  --api-version migrationcenter.cnrm.cloud.google.com/v1alpha1 \
+  --resource MigrationCenterImportDataFile:ImportDataFile \
+  --resource MigrationCenterImportJob:ImportJob \
+  --resource MigrationCenterReport:Report \
+  --resource MigrationCenterReportConfig:ReportConfig \
+  --resource MigrationCenterSetting:Settings
+
+${CONTROLLERBUILDER} generate-mapper \
+  --service google.cloud.migrationcenter.v1,google.type \
+  --api-version migrationcenter.cnrm.cloud.google.com/v1alpha1 \
+  --include-skipped-output \
+  --prepopulate-resource
+
 
 cd ${REPO_ROOT}
-dev/tasks/generate-crds
+if [[ -z "${SKIP_GENERATE_CRDS:-}" ]]; then
+  dev/tasks/generate-crds
+fi
 
 if [ -d "${REPO_ROOT}/pkg/controller/direct/migrationcenter" ]; then
   go run -mod=readonly golang.org/x/tools/cmd/goimports@${GOLANG_X_TOOLS_VERSION} -w pkg/controller/direct/migrationcenter/

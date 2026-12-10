@@ -134,6 +134,12 @@ type AccessContextManagerServicePerimeterConfig struct {
 }
 
 type AccessContextManagerServicePerimeterEgressPolicy struct {
+	/* Optional. Human-readable title for the egress rule. The title must be unique
+	within the perimeter and cannot exceed 100 characters. */
+	// +kubebuilder:validation:MaxLength=100
+	// +optional
+	Title *string `json:"title,omitempty"`
+
 	/* Defines conditions on the source of a request causing this 'EgressPolicy' to apply. */
 	// +optional
 	EgressFrom *AccessContextManagerServicePerimeterEgressFrom `json:"egressFrom,omitempty"`
@@ -147,7 +153,7 @@ type AccessContextManagerServicePerimeterEgressPolicy struct {
 type AccessContextManagerServicePerimeterEgressFrom struct {
 	/* (Optional) A list of identities that are allowed access through this
 	EgressPolicy. Should be in the format of email address. The email
-	address should represent individual user or service account only. */
+	address should represent an individual user, service account, or Google group. */
 	// +optional
 	Identities []AccessContextManagerServicePerimeterIdentity `json:"identities,omitempty"`
 
@@ -162,6 +168,11 @@ type AccessContextManagerServicePerimeterIdentity struct {
 	/* A reference to an IAMServiceAccount resource. */
 	// +optional
 	ServiceAccountRef *refsv1beta1.IAMServiceAccountRef `json:"serviceAccountRef,omitempty"`
+
+	/* A Google group identity, in the format of a Google Groups email address
+	without the "group:" prefix (for example, "eng@example.com"). */
+	// +optional
+	Group *string `json:"group,omitempty"`
 
 	/* A user identity, should represent individual user or service account only. */
 	// +optional
@@ -224,6 +235,12 @@ type AccessContextManagerServicePerimeterMethodSelector struct {
 }
 
 type AccessContextManagerServicePerimeterIngressPolicy struct {
+	/* Optional. Human-readable title for the ingress rule. The title must be unique
+	within the perimeter and cannot exceed 100 characters. */
+	// +kubebuilder:validation:MaxLength=100
+	// +optional
+	Title *string `json:"title,omitempty"`
+
 	/* Defines the conditions on the source of a request causing this 'IngressPolicy'
 	to apply. */
 	// +optional
@@ -238,7 +255,7 @@ type AccessContextManagerServicePerimeterIngressPolicy struct {
 type AccessContextManagerServicePerimeterIngressFrom struct {
 	/* (Optional) A list of identities that are allowed access through this
 	ingress policy. Should be in the format of email address. The email
-	address should represent individual user or service account only. */
+	address should represent an individual user, service account, or Google group. */
 	// +optional
 	Identities []AccessContextManagerServicePerimeterIdentity `json:"identities,omitempty"`
 

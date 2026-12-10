@@ -207,6 +207,36 @@ spec:
                     required:
                     - enabled
                     type: object
+                  rayOperatorConfig:
+                    description: The status of the Ray Operator addon, which enables
+                      management of Ray AI/ML jobs on GKE. Defaults to disabled; set
+                      enabled = true to enable.
+                    properties:
+                      enabled:
+                        description: Whether the Ray Operator addon is enabled for
+                          this cluster.
+                        type: boolean
+                      rayClusterLoggingConfig:
+                        description: Logging configuration for Ray clusters.
+                        properties:
+                          enabled:
+                            description: Enable log collection for Ray clusters.
+                            type: boolean
+                        required:
+                        - enabled
+                        type: object
+                      rayClusterMonitoringConfig:
+                        description: Monitoring configuration for Ray clusters.
+                        properties:
+                          enabled:
+                            description: Enable metrics collection for Ray clusters.
+                            type: boolean
+                        required:
+                        - enabled
+                        type: object
+                    required:
+                    - enabled
+                    type: object
                 type: object
               allowNetAdmin:
                 description: Enable NET_ADMIN for this cluster.
@@ -264,14 +294,14 @@ spec:
                           - external
                         properties:
                           external:
-                            description: A reference to an externally managed KMSCryptoKey.
-                              Should be in the format `projects/[kms_project_id]/locations/[region]/keyRings/[key_ring_id]/cryptoKeys/[key]`.
+                            description: A reference to an externally managed KMSCryptoKey
+                              resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/keyRings/{{keyring}}/cryptoKeys/{{cryptokey}}".
                             type: string
                           name:
-                            description: The `name` of a `KMSCryptoKey` resource.
+                            description: The name of a KMSCryptoKey resource.
                             type: string
                           namespace:
-                            description: The `namespace` of a `KMSCryptoKey` resource.
+                            description: The namespace of a KMSCryptoKey resource.
                             type: string
                         type: object
                       diskSize:
@@ -1110,6 +1140,7 @@ spec:
                         type: integer
                     type: object
                   bootDiskKMSCryptoKeyRef:
+                    description: KMSCryptoKeyRef is a reference to a KMSCryptoKey.
                     oneOf:
                     - not:
                         required:
@@ -1126,14 +1157,14 @@ spec:
                       - external
                     properties:
                       external:
-                        description: A reference to an externally managed KMSCryptoKey.
-                          Should be in the format `projects/[kms_project_id]/locations/[region]/keyRings/[key_ring_id]/cryptoKeys/[key]`.
+                        description: A reference to an externally managed KMSCryptoKey
+                          resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/keyRings/{{keyring}}/cryptoKeys/{{cryptokey}}".
                         type: string
                       name:
-                        description: The `name` of a `KMSCryptoKey` resource.
+                        description: The name of a KMSCryptoKey resource.
                         type: string
                       namespace:
-                        description: The `namespace` of a `KMSCryptoKey` resource.
+                        description: The namespace of a KMSCryptoKey resource.
                         type: string
                     type: object
                   confidentialNodes:
@@ -1193,16 +1224,17 @@ spec:
                                         - external
                                       properties:
                                         external:
-                                          description: ' If provided must be in the
-                                            format `projects/*/secrets/*/versions/*`.'
+                                          description: A reference to an externally
+                                            managed SecretManagerSecretVersion resource.
+                                            Should be in the format "projects/{{projectID}}/secrets/{{secretID}}/versions/{{versionID}}".
                                           type: string
                                         name:
-                                          description: The `name` field of a `SecretManagerSecretVersion`
+                                          description: The name of a SecretManagerSecretVersion
                                             resource.
                                           type: string
                                         namespace:
-                                          description: The `metadata.namespace` field
-                                            of a `SecretManagerSecretVersion` resource.
+                                          description: The namespace of a SecretManagerSecretVersion
+                                            resource.
                                           type: string
                                       type: object
                                   type: object
@@ -1245,16 +1277,17 @@ spec:
                                             - external
                                           properties:
                                             external:
-                                              description: ' If provided must be in
-                                                the format `projects/*/secrets/*/versions/*`.'
+                                              description: A reference to an externally
+                                                managed SecretManagerSecretVersion
+                                                resource. Should be in the format
+                                                "projects/{{projectID}}/secrets/{{secretID}}/versions/{{versionID}}".
                                               type: string
                                             name:
-                                              description: The `name` field of a `SecretManagerSecretVersion`
+                                              description: The name of a SecretManagerSecretVersion
                                                 resource.
                                               type: string
                                             namespace:
-                                              description: The `metadata.namespace`
-                                                field of a `SecretManagerSecretVersion`
+                                              description: The namespace of a SecretManagerSecretVersion
                                                 resource.
                                               type: string
                                           type: object
@@ -1294,18 +1327,18 @@ spec:
                                                 - external
                                               properties:
                                                 external:
-                                                  description: ' If provided must
-                                                    be in the format `projects/*/secrets/*/versions/*`.'
+                                                  description: A reference to an externally
+                                                    managed SecretManagerSecretVersion
+                                                    resource. Should be in the format
+                                                    "projects/{{projectID}}/secrets/{{secretID}}/versions/{{versionID}}".
                                                   type: string
                                                 name:
-                                                  description: The `name` field of
-                                                    a `SecretManagerSecretVersion`
+                                                  description: The name of a SecretManagerSecretVersion
                                                     resource.
                                                   type: string
                                                 namespace:
-                                                  description: The `metadata.namespace`
-                                                    field of a `SecretManagerSecretVersion`
-                                                    resource.
+                                                  description: The namespace of a
+                                                    SecretManagerSecretVersion resource.
                                                   type: string
                                               type: object
                                           type: object
@@ -1332,18 +1365,18 @@ spec:
                                                 - external
                                               properties:
                                                 external:
-                                                  description: ' If provided must
-                                                    be in the format `projects/*/secrets/*/versions/*`.'
+                                                  description: A reference to an externally
+                                                    managed SecretManagerSecretVersion
+                                                    resource. Should be in the format
+                                                    "projects/{{projectID}}/secrets/{{secretID}}/versions/{{versionID}}".
                                                   type: string
                                                 name:
-                                                  description: The `name` field of
-                                                    a `SecretManagerSecretVersion`
+                                                  description: The name of a SecretManagerSecretVersion
                                                     resource.
                                                   type: string
                                                 namespace:
-                                                  description: The `metadata.namespace`
-                                                    field of a `SecretManagerSecretVersion`
-                                                    resource.
+                                                  description: The namespace of a
+                                                    SecretManagerSecretVersion resource.
                                                   type: string
                                               type: object
                                           type: object
@@ -2063,6 +2096,17 @@ spec:
                   By default, no private IPv6 access to or from Google Services (all
                   access will be via IPv4).
                 type: string
+              privilegedAdmissionConfig:
+                description: Policy for privileged workloads admission.
+                properties:
+                  allowlistPaths:
+                    description: The customer allowlist Cloud Storage paths for the
+                      cluster. These paths are used with the `--autopilot-privileged-admission`
+                      flag to authorize privileged workloads in Autopilot clusters.
+                    items:
+                      type: string
+                    type: array
+                type: object
               protectConfig:
                 description: Enable/Disable Protect API features for the cluster.
                 properties:

@@ -1,0 +1,548 @@
+# Phase: CREATE
+GET https://spanner.googleapis.com/v1/projects/${projectId}/instances/spannerinstance-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Finstances%2Fspannerinstance-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Instance not found: projects/${projectId}/instances/spannerinstance-${uniqueId}",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://spanner.googleapis.com/v1/projects/${projectId}/instances?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: parent=projects%2F${projectId}
+
+{
+  "instance": {
+    "config": "projects/${projectId}/instanceConfigs/nam3",
+    "displayName": "Spanner Instance Dependency",
+    "edition": 3,
+    "labels": {
+      "cnrm-test": "true",
+      "managed-by-cnrm": "true"
+    },
+    "name": "projects/${projectId}/instances/spannerinstance-${uniqueId}",
+    "nodeCount": 1
+  },
+  "instanceId": "spannerinstance-${uniqueId}",
+  "parent": "projects/${projectId}"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.spanner.admin.instance.v1.CreateInstanceMetadata",
+    "instance": {
+      "config": "projects/${projectId}/instanceConfigs/nam3",
+      "defaultBackupScheduleType": 2,
+      "displayName": "Spanner Instance Dependency",
+      "edition": 3,
+      "instanceType": 1,
+      "labels": {
+        "cnrm-test": "true",
+        "managed-by-cnrm": "true"
+      },
+      "name": "projects/${projectId}/instances/spannerinstance-${uniqueId}",
+      "nodeCount": 1,
+      "processingUnits": 1000,
+      "replicaComputeCapacity": [
+        {
+          "nodeCount": 1,
+          "replicaSelection": {
+            "location": "us-central1",
+            "replicaType": 3
+          }
+        },
+        {
+          "nodeCount": 1,
+          "replicaSelection": {
+            "location": "us-east4",
+            "replicaType": 1
+          }
+        },
+        {
+          "nodeCount": 1,
+          "replicaSelection": {
+            "location": "us-east1",
+            "replicaType": 1
+          }
+        }
+      ],
+      "resourceLocation": "us",
+      "state": 2
+    },
+    "startTime": "2024-04-01T12:34:56.123456Z"
+  },
+  "name": "projects/${projectId}/instances/spannerinstance-${uniqueId}/operations/${operationID}"
+}
+
+---
+
+GET https://spanner.googleapis.com/v1/projects/${projectId}/instances/spannerinstance-${uniqueId}/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Finstances%2Fspannerinstance-${uniqueId}%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.spanner.admin.instance.v1.CreateInstanceMetadata",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "expectedFulfillmentPeriod": "FULFILLMENT_PERIOD_NORMAL",
+    "instance": {
+      "config": "projects/${projectId}/instanceConfigs/nam3",
+      "createTime": "2024-04-01T12:34:56.123456Z",
+      "defaultBackupScheduleType": "AUTOMATIC",
+      "displayName": "Spanner Instance Dependency",
+      "edition": "ENTERPRISE_PLUS",
+      "instanceType": "PROVISIONED",
+      "labels": {
+        "cnrm-test": "true",
+        "managed-by-cnrm": "true"
+      },
+      "name": "projects/${projectId}/instances/spannerinstance-${uniqueId}",
+      "nodeCount": 1,
+      "processingUnits": 1000,
+      "replicaComputeCapacity": [
+        {
+          "nodeCount": 1,
+          "replicaSelection": {
+            "location": "us-central1"
+          }
+        },
+        {
+          "nodeCount": 1,
+          "replicaSelection": {
+            "location": "us-east4"
+          }
+        },
+        {
+          "nodeCount": 1,
+          "replicaSelection": {
+            "location": "us-east1"
+          }
+        }
+      ],
+      "resourceLocation": "us",
+      "state": "READY",
+      "updateTime": "2024-04-01T12:34:56.123456Z"
+    },
+    "startTime": "2024-04-01T12:34:56.123456Z"
+  },
+  "name": "projects/${projectId}/instances/spannerinstance-${uniqueId}/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.spanner.admin.instance.v1.Instance",
+    "config": "projects/${projectId}/instanceConfigs/nam3",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "defaultBackupScheduleType": "AUTOMATIC",
+    "displayName": "Spanner Instance Dependency",
+    "edition": "ENTERPRISE_PLUS",
+    "instanceType": "PROVISIONED",
+    "labels": {
+      "cnrm-test": "true",
+      "managed-by-cnrm": "true"
+    },
+    "name": "projects/${projectId}/instances/spannerinstance-${uniqueId}",
+    "nodeCount": 1,
+    "processingUnits": 1000,
+    "replicaComputeCapacity": [
+      {
+        "nodeCount": 1,
+        "replicaSelection": {
+          "location": "us-central1"
+        }
+      },
+      {
+        "nodeCount": 1,
+        "replicaSelection": {
+          "location": "us-east4"
+        }
+      },
+      {
+        "nodeCount": 1,
+        "replicaSelection": {
+          "location": "us-east1"
+        }
+      }
+    ],
+    "resourceLocation": "us",
+    "state": "READY",
+    "updateTime": "2024-04-01T12:34:56.123456Z"
+  }
+}
+
+---
+
+GET https://spanner.googleapis.com/v1/projects/${projectId}/instances/spannerinstance-${uniqueId}/instancePartitions/spannerinstancepartition-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Finstances%2Fspannerinstance-${uniqueId}%2FinstancePartitions%2Fspannerinstancepartition-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Instance partition not found: projects/${projectId}/instances/spannerinstance-${uniqueId}/instancePartitions/spannerinstancepartition-${uniqueId}",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://spanner.googleapis.com/v1/projects/${projectId}/instances/spannerinstance-${uniqueId}/instancePartitions?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Finstances%2Fspannerinstance-${uniqueId}
+
+{
+  "instancePartition": {
+    "config": "projects/${projectId}/instanceConfigs/nam6",
+    "displayName": "Instance Partition Min",
+    "nodeCount": 1
+  },
+  "instancePartitionId": "spannerinstancepartition-${uniqueId}",
+  "parent": "projects/${projectId}/instances/spannerinstance-${uniqueId}"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.spanner.admin.instance.v1.CreateInstancePartitionMetadata",
+    "instancePartition": {
+      "config": "projects/${projectId}/instanceConfigs/nam6",
+      "displayName": "Instance Partition Min",
+      "name": "projects/${projectId}/instances/spannerinstance-${uniqueId}/instancePartitions/spannerinstancepartition-${uniqueId}",
+      "nodeCount": 1,
+      "state": 2
+    },
+    "startTime": "2024-04-01T12:34:56.123456Z"
+  },
+  "name": "projects/${projectId}/instances/spannerinstance-${uniqueId}/instancePartitions/spannerinstancepartition-${uniqueId}/operations/${operationID}"
+}
+
+---
+
+GET https://spanner.googleapis.com/v1/projects/${projectId}/instances/spannerinstance-${uniqueId}/instancePartitions/spannerinstancepartition-${uniqueId}/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Finstances%2Fspannerinstance-${uniqueId}%2FinstancePartitions%2Fspannerinstancepartition-${uniqueId}%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.spanner.admin.instance.v1.CreateInstancePartitionMetadata",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "instancePartition": {
+      "config": "projects/${projectId}/instanceConfigs/nam6",
+      "createTime": "2026-11-29T12:37:37.735053Z",
+      "displayName": "Instance Partition Min",
+      "name": "projects/${projectId}/instances/spannerinstance-${uniqueId}/instancePartitions/spannerinstancepartition-${uniqueId}",
+      "nodeCount": 1,
+      "state": "READY",
+      "updateTime": "2026-11-29T12:37:37.735053Z"
+    },
+    "startTime": "2024-04-01T12:34:56.123456Z"
+  },
+  "name": "projects/${projectId}/instances/spannerinstance-${uniqueId}/instancePartitions/spannerinstancepartition-${uniqueId}/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.spanner.admin.instance.v1.InstancePartition",
+    "config": "projects/${projectId}/instanceConfigs/nam6",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "displayName": "Instance Partition Min",
+    "name": "projects/${projectId}/instances/spannerinstance-${uniqueId}/instancePartitions/spannerinstancepartition-${uniqueId}",
+    "nodeCount": 1,
+    "state": "READY",
+    "updateTime": "2024-04-01T12:34:56.123456Z"
+  }
+}
+
+---
+
+# Phase: UPDATE
+GET https://spanner.googleapis.com/v1/projects/${projectId}/instances/spannerinstance-${uniqueId}/instancePartitions/spannerinstancepartition-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Finstances%2Fspannerinstance-${uniqueId}%2FinstancePartitions%2Fspannerinstancepartition-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "config": "projects/${projectId}/instanceConfigs/nam6",
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Instance Partition Min",
+  "name": "projects/${projectId}/instances/spannerinstance-${uniqueId}/instancePartitions/spannerinstancepartition-${uniqueId}",
+  "nodeCount": 1,
+  "state": 2,
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+PATCH https://spanner.googleapis.com/v1/projects/${projectId}/instances/spannerinstance-${uniqueId}/instancePartitions/spannerinstancepartition-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: instance_partition.name=projects%2F${projectId}%2Finstances%2Fspannerinstance-${uniqueId}%2FinstancePartitions%2Fspannerinstancepartition-${uniqueId}
+
+{
+  "fieldMask": "displayName,nodeCount",
+  "instancePartition": {
+    "config": "projects/${projectId}/instanceConfigs/nam6",
+    "displayName": "Instance Partition Min Upd",
+    "name": "projects/${projectId}/instances/spannerinstance-${uniqueId}/instancePartitions/spannerinstancepartition-${uniqueId}",
+    "nodeCount": 2
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.spanner.admin.instance.v1.UpdateInstancePartitionMetadata",
+    "instancePartition": {
+      "config": "projects/${projectId}/instanceConfigs/nam6",
+      "createTime": "2026-11-29T12:37:37.735053Z",
+      "displayName": "Instance Partition Min Upd",
+      "name": "projects/${projectId}/instances/spannerinstance-${uniqueId}/instancePartitions/spannerinstancepartition-${uniqueId}",
+      "nodeCount": 2,
+      "state": 2,
+      "updateTime": "2026-11-29T12:37:37.735053Z"
+    },
+    "startTime": "2024-04-01T12:34:56.123456Z"
+  },
+  "name": "projects/${projectId}/instances/spannerinstance-${uniqueId}/instancePartitions/spannerinstancepartition-${uniqueId}/operations/${operationID}"
+}
+
+---
+
+GET https://spanner.googleapis.com/v1/projects/${projectId}/instances/spannerinstance-${uniqueId}/instancePartitions/spannerinstancepartition-${uniqueId}/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Finstances%2Fspannerinstance-${uniqueId}%2FinstancePartitions%2Fspannerinstancepartition-${uniqueId}%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.spanner.admin.instance.v1.UpdateInstancePartitionMetadata",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "instancePartition": {
+      "config": "projects/${projectId}/instanceConfigs/nam6",
+      "createTime": "2026-11-29T12:37:37.735053Z",
+      "displayName": "Instance Partition Min Upd",
+      "name": "projects/${projectId}/instances/spannerinstance-${uniqueId}/instancePartitions/spannerinstancepartition-${uniqueId}",
+      "nodeCount": 2,
+      "state": "READY",
+      "updateTime": "2026-11-29T12:39:52.973518Z"
+    },
+    "startTime": "2024-04-01T12:34:56.123456Z"
+  },
+  "name": "projects/${projectId}/instances/spannerinstance-${uniqueId}/instancePartitions/spannerinstancepartition-${uniqueId}/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.spanner.admin.instance.v1.InstancePartition",
+    "config": "projects/${projectId}/instanceConfigs/nam6",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "displayName": "Instance Partition Min Upd",
+    "name": "projects/${projectId}/instances/spannerinstance-${uniqueId}/instancePartitions/spannerinstancepartition-${uniqueId}",
+    "nodeCount": 2,
+    "state": "READY",
+    "updateTime": "2024-04-01T12:34:56.123456Z"
+  }
+}
+
+---
+
+# Phase: DELETE
+GET https://spanner.googleapis.com/v1/projects/${projectId}/instances/spannerinstance-${uniqueId}/instancePartitions/spannerinstancepartition-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Finstances%2Fspannerinstance-${uniqueId}%2FinstancePartitions%2Fspannerinstancepartition-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "config": "projects/${projectId}/instanceConfigs/nam6",
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Instance Partition Min Upd",
+  "name": "projects/${projectId}/instances/spannerinstance-${uniqueId}/instancePartitions/spannerinstancepartition-${uniqueId}",
+  "nodeCount": 2,
+  "state": 2,
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+DELETE https://spanner.googleapis.com/v1/projects/${projectId}/instances/spannerinstance-${uniqueId}/instancePartitions/spannerinstancepartition-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Finstances%2Fspannerinstance-${uniqueId}%2FinstancePartitions%2Fspannerinstancepartition-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}
+
+---
+
+GET https://spanner.googleapis.com/v1/projects/${projectId}/instances/spannerinstance-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Finstances%2Fspannerinstance-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "config": "projects/${projectId}/instanceConfigs/nam3",
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "defaultBackupScheduleType": 2,
+  "displayName": "Spanner Instance Dependency",
+  "edition": 3,
+  "instanceType": 1,
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/instances/spannerinstance-${uniqueId}",
+  "nodeCount": 1,
+  "processingUnits": 1000,
+  "replicaComputeCapacity": [
+    {
+      "nodeCount": 1,
+      "replicaSelection": {
+        "location": "us-central1"
+      }
+    },
+    {
+      "nodeCount": 1,
+      "replicaSelection": {
+        "location": "us-east4"
+      }
+    },
+    {
+      "nodeCount": 1,
+      "replicaSelection": {
+        "location": "us-east1"
+      }
+    }
+  ],
+  "resourceLocation": "us",
+  "state": 2,
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+DELETE https://spanner.googleapis.com/v1/projects/${projectId}/instances/spannerinstance-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Finstances%2Fspannerinstance-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}

@@ -17,6 +17,146 @@
 // krm.group: artifactregistry.cnrm.cloud.google.com
 // krm.version: v1alpha1
 // proto.service: google.devtools.artifactregistry.v1
-// resource: ArtifactRegistryVPCSCConfig:VPCSCConfig
+// resource: ArtifactRegistryAttachment:Attachment
+// resource: ArtifactRegistryProjectSettings:ProjectSettings
+// resource: ArtifactRegistryRule:Rule
 
 package v1alpha1
+
+/* found existing non-generated go type with proto tag "google.devtools.artifactregistry.v1.Attachment", skipping
+
+// +kcc:proto=google.devtools.artifactregistry.v1.Attachment
+type Attachment struct {
+	// The name of the attachment. E.g.
+	//  `projects/p1/locations/us/repositories/repo/attachments/sbom`.
+	// +kcc:proto:field=google.devtools.artifactregistry.v1.Attachment.name
+	Name *string `json:"name,omitempty"`
+
+	// Required. The target the attachment is for, can be a Version, Package or
+	//  Repository. E.g.
+	//  `projects/p1/locations/us-central1/repositories/repo1/packages/p1/versions/v1`.
+	// +kcc:proto:field=google.devtools.artifactregistry.v1.Attachment.target
+	Target *string `json:"target,omitempty"`
+
+	// Type of attachment.
+	//  E.g. `application/vnd.spdx+json`
+	// +kcc:proto:field=google.devtools.artifactregistry.v1.Attachment.type
+	Type *string `json:"type,omitempty"`
+
+	// The namespace this attachment belongs to.
+	//  E.g. If an attachment is created by artifact analysis, namespace is set
+	//  to `artifactanalysis.googleapis.com`.
+	// +kcc:proto:field=google.devtools.artifactregistry.v1.Attachment.attachment_namespace
+	AttachmentNamespace *string `json:"attachmentNamespace,omitempty"`
+
+	// Optional. User annotations. These attributes can only be set and used by
+	//  the user, and not by Artifact Registry. See
+	//  https://google.aip.dev/128#annotations for more details such as format and
+	//  size limitations.
+	// +kcc:proto:field=google.devtools.artifactregistry.v1.Attachment.annotations
+	Annotations map[string]string `json:"annotations,omitempty"`
+
+	// Required. The files that belong to this attachment.
+	//  If the file ID part contains slashes, they are escaped. E.g.
+	//  `projects/p1/locations/us-central1/repositories/repo1/files/sha:<sha-of-file>`.
+	// +kcc:proto:field=google.devtools.artifactregistry.v1.Attachment.files
+	Files []string `json:"files,omitempty"`
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.devtools.artifactregistry.v1.ProjectSettings", skipping
+
+// +kcc:proto=google.devtools.artifactregistry.v1.ProjectSettings
+type ProjectSettings struct {
+	// The name of the project's settings.
+	//
+	//  Always of the form:
+	//  projects/{project-id}/projectSettings
+	//
+	//  In update request: never set
+	//  In response: always set
+	// +kcc:proto:field=google.devtools.artifactregistry.v1.ProjectSettings.name
+	Name *string `json:"name,omitempty"`
+
+	// The redirection state of the legacy repositories in this project.
+	// +kcc:proto:field=google.devtools.artifactregistry.v1.ProjectSettings.legacy_redirection_state
+	LegacyRedirectionState *string `json:"legacyRedirectionState,omitempty"`
+
+	// The percentage of pull traffic to redirect from GCR to AR when using
+	//  partial redirection.
+	// +kcc:proto:field=google.devtools.artifactregistry.v1.ProjectSettings.pull_percent
+	PullPercent *int32 `json:"pullPercent,omitempty"`
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.devtools.artifactregistry.v1.Rule", skipping
+
+// +kcc:proto=google.devtools.artifactregistry.v1.Rule
+type Rule struct {
+	// The name of the rule, for example:
+	//  `projects/p1/locations/us-central1/repositories/repo1/rules/rule1`.
+	// +kcc:proto:field=google.devtools.artifactregistry.v1.Rule.name
+	Name *string `json:"name,omitempty"`
+
+	// The action this rule takes.
+	// +kcc:proto:field=google.devtools.artifactregistry.v1.Rule.action
+	Action *string `json:"action,omitempty"`
+
+	// +kcc:proto:field=google.devtools.artifactregistry.v1.Rule.operation
+	Operation *string `json:"operation,omitempty"`
+
+	// Optional. A CEL expression for conditions that must be met in order for the
+	//  rule to apply. If not provided, the rule matches all objects.
+	// +kcc:proto:field=google.devtools.artifactregistry.v1.Rule.condition
+	Condition *Expr `json:"condition,omitempty"`
+
+	// The package ID the rule applies to.
+	//  If empty, this rule applies to all packages inside the repository.
+	// +kcc:proto:field=google.devtools.artifactregistry.v1.Rule.package_id
+	PackageID *string `json:"packageID,omitempty"`
+}
+*/
+
+// +kcc:proto=google.type.Expr
+type Expr struct {
+	// Textual representation of an expression in Common Expression Language
+	//  syntax.
+	// +kcc:proto:field=google.type.Expr.expression
+	Expression *string `json:"expression,omitempty"`
+
+	// Optional. Title for the expression, i.e. a short string describing
+	//  its purpose. This can be used e.g. in UIs which allow to enter the
+	//  expression.
+	// +kcc:proto:field=google.type.Expr.title
+	Title *string `json:"title,omitempty"`
+
+	// Optional. Description of the expression. This is a longer text which
+	//  describes the expression, e.g. when hovered over it in a UI.
+	// +kcc:proto:field=google.type.Expr.description
+	Description *string `json:"description,omitempty"`
+
+	// Optional. String indicating the location of the expression for error
+	//  reporting, e.g. a file name and a position in the file.
+	// +kcc:proto:field=google.type.Expr.location
+	Location *string `json:"location,omitempty"`
+}
+
+/* found existing non-generated go type with proto tag "google.devtools.artifactregistry.v1.Attachment", skipping
+
+// +kcc:observedstate:proto=google.devtools.artifactregistry.v1.Attachment
+type AttachmentObservedState struct {
+	// Output only. The time when the attachment was created.
+	// +kcc:proto:field=google.devtools.artifactregistry.v1.Attachment.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// Output only. The time when the attachment was last updated.
+	// +kcc:proto:field=google.devtools.artifactregistry.v1.Attachment.update_time
+	UpdateTime *string `json:"updateTime,omitempty"`
+
+	// Output only. The name of the OCI version that this attachment created. Only
+	//  populated for Docker attachments. E.g.
+	//  `projects/p1/locations/us-central1/repositories/repo1/packages/p1/versions/v1`.
+	// +kcc:proto:field=google.devtools.artifactregistry.v1.Attachment.oci_version_name
+	OciVersionName *string `json:"ociVersionName,omitempty"`
+}
+*/

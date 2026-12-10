@@ -1,0 +1,12 @@
+apiVersion: e2e.gkelabs.io/v1alpha1
+kind: TestCRD
+metadata:
+  name: integration-test
+  namespace: default
+spec:
+  # Not in syncFields: the destination value is kept.
+  foo: "dest-value"
+  # In syncFields: synced from the source.
+  resourceID: "generated-id"
+status:
+  bar: "initial-status"

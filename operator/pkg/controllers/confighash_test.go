@@ -24,13 +24,69 @@ import (
 )
 
 func TestComputeCCConfigHash(t *testing.T) {
-	t.Run("nil or unset ResourceSettings returns empty string", func(t *testing.T) {
+	t.Run("nil or unset config returns empty string", func(t *testing.T) {
 		if got := ComputeCCConfigHash(nil); got != "" {
 			t.Errorf("expected empty hash for nil CC, got %q", got)
 		}
 		cc := &corev1beta1.ConfigConnector{}
 		if got := ComputeCCConfigHash(cc); got != "" {
 			t.Errorf("expected empty hash for CC without experiments, got %q", got)
+		}
+		ccNonRestartExp := &corev1beta1.ConfigConnector{
+			Spec: corev1beta1.ConfigConnectorSpec{
+				Experiments: &corev1beta1.CCExperiments{
+					MaxConcurrentReconcilesOverrides: map[string]int{"BigQueryDataset.bigquery.cnrm.cloud.google.com": 0},
+				},
+			},
+		}
+		if got := ComputeCCConfigHash(ccNonRestartExp); got != "" {
+			t.Errorf("expected empty hash for CC with non-positive concurrency override, got %q", got)
+		}
+	})
+
+	t.Run("maxConcurrentReconcilesOverrides produce deterministic hash", func(t *testing.T) {
+		cc1 := &corev1beta1.ConfigConnector{
+			Spec: corev1beta1.ConfigConnectorSpec{
+				Experiments: &corev1beta1.CCExperiments{
+					MaxConcurrentReconcilesOverrides: map[string]int{
+						"BigQueryDataset.bigquery.cnrm.cloud.google.com": 50,
+						"StorageBucket.storage.cnrm.cloud.google.com":    10,
+					},
+				},
+			},
+		}
+		cc2 := &corev1beta1.ConfigConnector{
+			Spec: corev1beta1.ConfigConnectorSpec{
+				Experiments: &corev1beta1.CCExperiments{
+					MaxConcurrentReconcilesOverrides: map[string]int{
+						"StorageBucket.storage.cnrm.cloud.google.com":    10,
+						"BigQueryDataset.bigquery.cnrm.cloud.google.com": 50,
+						"IgnoredZero.storage.cnrm.cloud.google.com":      0,
+					},
+				},
+			},
+		}
+		cc3 := &corev1beta1.ConfigConnector{
+			Spec: corev1beta1.ConfigConnectorSpec{
+				Experiments: &corev1beta1.CCExperiments{
+					MaxConcurrentReconcilesOverrides: map[string]int{
+						"BigQueryDataset.bigquery.cnrm.cloud.google.com": 25,
+						"StorageBucket.storage.cnrm.cloud.google.com":    10,
+					},
+				},
+			},
+		}
+		h1 := ComputeCCConfigHash(cc1)
+		h2 := ComputeCCConfigHash(cc2)
+		h3 := ComputeCCConfigHash(cc3)
+		if h1 == "" {
+			t.Fatal("expected non-empty hash for maxConcurrentReconcilesOverrides")
+		}
+		if h1 != h2 {
+			t.Errorf("expected identical hashes, got %q vs %q", h1, h2)
+		}
+		if h1 == h3 {
+			t.Errorf("expected distinct hash when concurrency value changes")
 		}
 	})
 
@@ -131,38 +187,256 @@ func TestComputeCCConfigHash(t *testing.T) {
 			t.Errorf("expected exclude and include modes to produce different hashes")
 		}
 	})
+
+	t.Run("pinned digest for resourceSettings without multiClusterLease", func(t *testing.T) {
+		cc := &corev1beta1.ConfigConnector{
+			Spec: corev1beta1.ConfigConnectorSpec{
+				Experiments: &corev1beta1.CCExperiments{
+					ResourceSettings: &corev1beta1.ResourceSettings{
+						Mode: corev1beta1.ResourceSettingsModeInclude,
+						Resources: []corev1beta1.ResourceFilter{
+							{Group: ptr.To("storage.cnrm.cloud.google.com"), Kind: ptr.To("StorageBucket")},
+						},
+					},
+				},
+			},
+		}
+		const expectedPinnedDigest = "843995b909ba9ac4f191261fc309a65f1b92d8de23fb013ac2e133e5d40a254c"
+		if got := ComputeCCConfigHash(cc); got != expectedPinnedDigest {
+			t.Errorf("expected pinned digest %q, got %q", expectedPinnedDigest, got)
+		}
+	})
+
+	t.Run("only multiClusterLease returns non-empty digest", func(t *testing.T) {
+		cc := &corev1beta1.ConfigConnector{
+			Spec: corev1beta1.ConfigConnectorSpec{
+				Experiments: &corev1beta1.CCExperiments{
+					MultiClusterLease: &corev1beta1.MultiClusterLeaseSpec{
+						LeaseName: "test-lease",
+						Namespace: "test-ns",
+						GKECluster: &corev1beta1.GKECluster{
+							Project:  "test-project",
+							Location: "us-central1",
+							Name:     "test-cluster",
+						},
+					},
+				},
+			},
+		}
+		if got := ComputeCCConfigHash(cc); got == "" {
+			t.Errorf("expected non-empty digest when only multiClusterLease is set, got %q", got)
+		}
+	})
+
+	t.Run("multiClusterLease digest changes when any hashed field changes", func(t *testing.T) {
+		baseLeaseCC := func() *corev1beta1.ConfigConnector {
+			return &corev1beta1.ConfigConnector{
+				Spec: corev1beta1.ConfigConnectorSpec{
+					Experiments: &corev1beta1.CCExperiments{
+						MultiClusterLease: &corev1beta1.MultiClusterLeaseSpec{
+							LeaseName: "test-lease",
+							Namespace: "test-ns",
+							GKECluster: &corev1beta1.GKECluster{
+								Project:  "test-project",
+								Location: "us-central1",
+								Name:     "test-cluster",
+							},
+							LeaderEndpointType:      corev1beta1.LeaderEndpointTypeDefault,
+							ResourceReplicationMode: "Status",
+						},
+					},
+				},
+			}
+		}
+		baseHash := ComputeCCConfigHash(baseLeaseCC())
+		if baseHash == "" {
+			t.Fatal("expected non-empty base hash")
+		}
+
+		tests := []struct {
+			name   string
+			mutate func(cc *corev1beta1.ConfigConnector)
+		}{
+			{
+				name: "leaseName changed",
+				mutate: func(cc *corev1beta1.ConfigConnector) {
+					cc.Spec.Experiments.MultiClusterLease.LeaseName = "other-lease"
+				},
+			},
+			{
+				name: "namespace changed",
+				mutate: func(cc *corev1beta1.ConfigConnector) {
+					cc.Spec.Experiments.MultiClusterLease.Namespace = "other-ns"
+				},
+			},
+			{
+				name: "gkeCluster project changed",
+				mutate: func(cc *corev1beta1.ConfigConnector) {
+					cc.Spec.Experiments.MultiClusterLease.GKECluster.Project = "other-project"
+				},
+			},
+			{
+				name: "gkeCluster location changed",
+				mutate: func(cc *corev1beta1.ConfigConnector) {
+					cc.Spec.Experiments.MultiClusterLease.GKECluster.Location = "us-east1"
+				},
+			},
+			{
+				name: "gkeCluster name changed",
+				mutate: func(cc *corev1beta1.ConfigConnector) {
+					cc.Spec.Experiments.MultiClusterLease.GKECluster.Name = "other-cluster"
+				},
+			},
+			{
+				name: "gkeCluster set to nil",
+				mutate: func(cc *corev1beta1.ConfigConnector) {
+					cc.Spec.Experiments.MultiClusterLease.GKECluster = nil
+				},
+			},
+			{
+				name: "leaderEndpointType changed",
+				mutate: func(cc *corev1beta1.ConfigConnector) {
+					cc.Spec.Experiments.MultiClusterLease.LeaderEndpointType = corev1beta1.LeaderEndpointTypePrivateIP
+				},
+			},
+			{
+				name: "resourceReplicationMode changed",
+				mutate: func(cc *corev1beta1.ConfigConnector) {
+					cc.Spec.Experiments.MultiClusterLease.ResourceReplicationMode = "Full"
+				},
+			},
+		}
+
+		for _, tc := range tests {
+			t.Run(tc.name, func(t *testing.T) {
+				cc := baseLeaseCC()
+				tc.mutate(cc)
+				gotHash := ComputeCCConfigHash(cc)
+				if gotHash == baseHash {
+					t.Errorf("expected hash to change for %s, but got identical hash %q", tc.name, gotHash)
+				}
+			})
+		}
+	})
+
+	t.Run("default and unset leaderEndpointType and resourceReplicationMode produce identical hash", func(t *testing.T) {
+		ccExplicitDefaults := &corev1beta1.ConfigConnector{
+			Spec: corev1beta1.ConfigConnectorSpec{
+				Experiments: &corev1beta1.CCExperiments{
+					MultiClusterLease: &corev1beta1.MultiClusterLeaseSpec{
+						LeaseName: "test-lease",
+						Namespace: "test-ns",
+						GKECluster: &corev1beta1.GKECluster{
+							Project:  "test-project",
+							Location: "us-central1",
+							Name:     "test-cluster",
+						},
+						LeaderEndpointType:      corev1beta1.LeaderEndpointTypeDefault,
+						ResourceReplicationMode: "Status",
+					},
+				},
+			},
+		}
+		ccUnsetDefaults := &corev1beta1.ConfigConnector{
+			Spec: corev1beta1.ConfigConnectorSpec{
+				Experiments: &corev1beta1.CCExperiments{
+					MultiClusterLease: &corev1beta1.MultiClusterLeaseSpec{
+						LeaseName: "test-lease",
+						Namespace: "test-ns",
+						GKECluster: &corev1beta1.GKECluster{
+							Project:  "test-project",
+							Location: "us-central1",
+							Name:     "test-cluster",
+						},
+						LeaderEndpointType:      "",
+						ResourceReplicationMode: "",
+					},
+				},
+			},
+		}
+		ccUnsetLeaderEndpoint := ccExplicitDefaults.DeepCopy()
+		ccUnsetLeaderEndpoint.Spec.Experiments.MultiClusterLease.LeaderEndpointType = ""
+
+		ccUnsetReplicationMode := ccExplicitDefaults.DeepCopy()
+		ccUnsetReplicationMode.Spec.Experiments.MultiClusterLease.ResourceReplicationMode = ""
+
+		explicitHash := ComputeCCConfigHash(ccExplicitDefaults)
+		if explicitHash == "" {
+			t.Fatal("expected non-empty hash")
+		}
+		if got := ComputeCCConfigHash(ccUnsetDefaults); got != explicitHash {
+			t.Errorf("expected unset defaults hash to equal explicit defaults hash, got %q vs %q", got, explicitHash)
+		}
+		if got := ComputeCCConfigHash(ccUnsetLeaderEndpoint); got != explicitHash {
+			t.Errorf("expected unset leaderEndpointType hash to equal explicit defaults hash, got %q vs %q", got, explicitHash)
+		}
+		if got := ComputeCCConfigHash(ccUnsetReplicationMode); got != explicitHash {
+			t.Errorf("expected unset resourceReplicationMode hash to equal explicit defaults hash, got %q vs %q", got, explicitHash)
+		}
+	})
 }
 
 func TestComputeCCCConfigHash(t *testing.T) {
-	ccc1 := &corev1beta1.ConfigConnectorContext{
-		Spec: corev1beta1.ConfigConnectorContextSpec{
-			Experiments: &corev1beta1.Experiments{
-				ResourceSettings: &corev1beta1.ResourceSettings{
-					Mode: corev1beta1.ResourceSettingsModeExclude,
-					Resources: []corev1beta1.ResourceFilter{
-						{Group: ptr.To("storage.cnrm.cloud.google.com"), Kind: ptr.To("StorageBucket")},
-						{Group: ptr.To("bigquery.cnrm.cloud.google.com"), Kind: ptr.To("BigQueryDataset")},
+	t.Run("reordered resources produce identical hash", func(t *testing.T) {
+		ccc1 := &corev1beta1.ConfigConnectorContext{
+			Spec: corev1beta1.ConfigConnectorContextSpec{
+				Experiments: &corev1beta1.Experiments{
+					ResourceSettings: &corev1beta1.ResourceSettings{
+						Mode: corev1beta1.ResourceSettingsModeExclude,
+						Resources: []corev1beta1.ResourceFilter{
+							{Group: ptr.To("storage.cnrm.cloud.google.com"), Kind: ptr.To("StorageBucket")},
+							{Group: ptr.To("bigquery.cnrm.cloud.google.com"), Kind: ptr.To("BigQueryDataset")},
+						},
 					},
 				},
 			},
-		},
-	}
-	ccc2 := &corev1beta1.ConfigConnectorContext{
-		Spec: corev1beta1.ConfigConnectorContextSpec{
-			Experiments: &corev1beta1.Experiments{
-				ResourceSettings: &corev1beta1.ResourceSettings{
-					Mode: corev1beta1.ResourceSettingsModeExclude,
-					Resources: []corev1beta1.ResourceFilter{
-						{Group: ptr.To("bigquery.cnrm.cloud.google.com"), Kind: ptr.To("BigQueryDataset")},
-						{Group: ptr.To("storage.cnrm.cloud.google.com"), Kind: ptr.To("StorageBucket")},
+		}
+		ccc2 := &corev1beta1.ConfigConnectorContext{
+			Spec: corev1beta1.ConfigConnectorContextSpec{
+				Experiments: &corev1beta1.Experiments{
+					ResourceSettings: &corev1beta1.ResourceSettings{
+						Mode: corev1beta1.ResourceSettingsModeExclude,
+						Resources: []corev1beta1.ResourceFilter{
+							{Group: ptr.To("bigquery.cnrm.cloud.google.com"), Kind: ptr.To("BigQueryDataset")},
+							{Group: ptr.To("storage.cnrm.cloud.google.com"), Kind: ptr.To("StorageBucket")},
+						},
 					},
 				},
 			},
-		},
-	}
-	if ComputeCCCConfigHash(ccc1) != ComputeCCCConfigHash(ccc2) {
-		t.Errorf("expected identical CCC hashes for reordered resources")
-	}
+		}
+		if ComputeCCCConfigHash(ccc1) != ComputeCCCConfigHash(ccc2) {
+			t.Errorf("expected identical CCC hashes for reordered resources")
+		}
+	})
+
+	t.Run("maxConcurrentReconcilesOverrides produce deterministic hash", func(t *testing.T) {
+		ccc1 := &corev1beta1.ConfigConnectorContext{
+			Spec: corev1beta1.ConfigConnectorContextSpec{
+				Experiments: &corev1beta1.Experiments{
+					MaxConcurrentReconcilesOverrides: map[string]int{
+						"BigQueryDataset.bigquery.cnrm.cloud.google.com": 50,
+					},
+				},
+			},
+		}
+		ccc2 := &corev1beta1.ConfigConnectorContext{
+			Spec: corev1beta1.ConfigConnectorContextSpec{
+				Experiments: &corev1beta1.Experiments{
+					MaxConcurrentReconcilesOverrides: map[string]int{
+						"BigQueryDataset.bigquery.cnrm.cloud.google.com": 100,
+					},
+				},
+			},
+		}
+		h1 := ComputeCCCConfigHash(ccc1)
+		h2 := ComputeCCCConfigHash(ccc2)
+		if h1 == "" {
+			t.Fatal("expected non-empty hash")
+		}
+		if h1 == h2 {
+			t.Errorf("expected distinct hash when maxConcurrentReconcilesOverrides changes")
+		}
+	})
 }
 
 func TestSetPodTemplateAnnotation(t *testing.T) {

@@ -1,0 +1,163 @@
+// Copyright 2026 Google LLC
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//      http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+package networkconnectivity
+
+import (
+	networkconnectivitypb "cloud.google.com/go/networkconnectivity/apiv1/networkconnectivitypb"
+	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/networkconnectivity/v1alpha1"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
+)
+
+func Destination_DestinationEndpointObservedState_FromProto(mapCtx *direct.MapContext, in *networkconnectivitypb.Destination_DestinationEndpoint) *krm.Destination_DestinationEndpointObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Destination_DestinationEndpointObservedState{}
+	// MISSING: Asn
+	// MISSING: Csp
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	return out
+}
+
+func Destination_DestinationEndpointObservedState_ToProto(mapCtx *direct.MapContext, in *krm.Destination_DestinationEndpointObservedState) *networkconnectivitypb.Destination_DestinationEndpoint {
+	if in == nil {
+		return nil
+	}
+	out := &networkconnectivitypb.Destination_DestinationEndpoint{}
+	// MISSING: Asn
+	// MISSING: Csp
+	out.State = direct.Enum_ToProto[networkconnectivitypb.Destination_DestinationEndpoint_State](mapCtx, in.State)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	return out
+}
+
+func Destination_DestinationEndpoint_FromProto(mapCtx *direct.MapContext, in *networkconnectivitypb.Destination_DestinationEndpoint) *krm.Destination_DestinationEndpoint {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Destination_DestinationEndpoint{}
+	out.Asn = direct.LazyPtr(in.GetAsn())
+	out.Csp = direct.LazyPtr(in.GetCsp())
+	// MISSING: State
+	// MISSING: UpdateTime
+	return out
+}
+
+func Destination_DestinationEndpoint_ToProto(mapCtx *direct.MapContext, in *krm.Destination_DestinationEndpoint) *networkconnectivitypb.Destination_DestinationEndpoint {
+	if in == nil {
+		return nil
+	}
+	out := &networkconnectivitypb.Destination_DestinationEndpoint{}
+	out.Asn = direct.ValueOf(in.Asn)
+	out.Csp = direct.ValueOf(in.Csp)
+	// MISSING: State
+	// MISSING: UpdateTime
+	return out
+}
+
+func NetworkConnectivityDestinationObservedState_FromProto(mapCtx *direct.MapContext, in *networkconnectivitypb.Destination) *krm.NetworkConnectivityDestinationObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.NetworkConnectivityDestinationObservedState{}
+	// MISSING: Name
+	out.Etag = direct.LazyPtr(in.GetEtag())
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	out.Endpoints = direct.Slice_FromProto(mapCtx, in.Endpoints, Destination_DestinationEndpointObservedState_FromProto)
+	out.StateTimeline = StateTimelineObservedState_FromProto(mapCtx, in.GetStateTimeline())
+	out.Uid = direct.LazyPtr(in.GetUid())
+	return out
+}
+
+func NetworkConnectivityDestinationObservedState_ToProto(mapCtx *direct.MapContext, in *krm.NetworkConnectivityDestinationObservedState) *networkconnectivitypb.Destination {
+	if in == nil {
+		return nil
+	}
+	out := &networkconnectivitypb.Destination{}
+	// MISSING: Name
+	out.Etag = direct.ValueOf(in.Etag)
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	out.Endpoints = direct.Slice_ToProto(mapCtx, in.Endpoints, Destination_DestinationEndpointObservedState_ToProto)
+	out.StateTimeline = StateTimelineObservedState_ToProto(mapCtx, in.StateTimeline)
+	out.Uid = direct.ValueOf(in.Uid)
+	return out
+}
+
+func NetworkConnectivityDestinationSpec_FromProto(mapCtx *direct.MapContext, in *networkconnectivitypb.Destination) *krm.NetworkConnectivityDestinationSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.NetworkConnectivityDestinationSpec{}
+	// MISSING: Name
+	// MISSING: ParentRef
+	out.Description = direct.LazyPtr(in.GetDescription())
+	out.IPPrefix = direct.LazyPtr(in.GetIpPrefix())
+	out.Endpoints = direct.Slice_FromProto(mapCtx, in.Endpoints, Destination_DestinationEndpoint_FromProto)
+	return out
+}
+
+func NetworkConnectivityDestinationSpec_ToProto(mapCtx *direct.MapContext, in *krm.NetworkConnectivityDestinationSpec) *networkconnectivitypb.Destination {
+	if in == nil {
+		return nil
+	}
+	out := &networkconnectivitypb.Destination{}
+	// MISSING: Name
+	// MISSING: ParentRef
+	out.Description = direct.ValueOf(in.Description)
+	out.IpPrefix = direct.ValueOf(in.IPPrefix)
+	out.Endpoints = direct.Slice_ToProto(mapCtx, in.Endpoints, Destination_DestinationEndpoint_ToProto)
+	return out
+}
+
+func StateTimelineObservedState_FromProto(mapCtx *direct.MapContext, in *networkconnectivitypb.StateTimeline) *krm.StateTimelineObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.StateTimelineObservedState{}
+	out.States = direct.Slice_FromProto(mapCtx, in.States, StateTimeline_StateMetadataObservedState_FromProto)
+	return out
+}
+
+func StateTimelineObservedState_ToProto(mapCtx *direct.MapContext, in *krm.StateTimelineObservedState) *networkconnectivitypb.StateTimeline {
+	if in == nil {
+		return nil
+	}
+	out := &networkconnectivitypb.StateTimeline{}
+	out.States = direct.Slice_ToProto(mapCtx, in.States, StateTimeline_StateMetadataObservedState_ToProto)
+	return out
+}
+
+func StateTimeline_StateMetadataObservedState_FromProto(mapCtx *direct.MapContext, in *networkconnectivitypb.StateTimeline_StateMetadata) *krm.StateTimeline_StateMetadataObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.StateTimeline_StateMetadataObservedState{}
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	out.EffectiveTime = direct.StringTimestamp_FromProto(mapCtx, in.GetEffectiveTime())
+	return out
+}
+
+func StateTimeline_StateMetadataObservedState_ToProto(mapCtx *direct.MapContext, in *krm.StateTimeline_StateMetadataObservedState) *networkconnectivitypb.StateTimeline_StateMetadata {
+	if in == nil {
+		return nil
+	}
+	out := &networkconnectivitypb.StateTimeline_StateMetadata{}
+	out.State = direct.Enum_ToProto[networkconnectivitypb.StateTimeline_StateMetadata_State](mapCtx, in.State)
+	out.EffectiveTime = direct.StringTimestamp_ToProto(mapCtx, in.EffectiveTime)
+	return out
+}

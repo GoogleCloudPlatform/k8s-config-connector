@@ -1,3 +1,4 @@
+# Phase: CREATE
 GRPC /google.cloud.clouddms.v1.DataMigrationService/GetMigrationJob
 
 {
@@ -48,7 +49,6 @@ OK
 {
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.clouddms.v1.OperationMetadata",
-    "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "target": "projects/${projectId}/locations/us-central1/migrationJobs/db-mj-max-${uniqueId}",
     "verb": "create"
@@ -70,7 +70,6 @@ OK
   "done": true,
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.clouddms.v1.OperationMetadata",
-    "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "endTime": "2024-04-01T12:34:56.123456Z",
     "target": "projects/${projectId}/locations/us-central1/migrationJobs/db-mj-max-${uniqueId}",
@@ -153,47 +152,7 @@ OK
 
 ---
 
-GRPC /google.cloud.clouddms.v1.DataMigrationService/GetMigrationJob
-
-{
-  "name": "projects/${projectId}/locations/us-central1/migrationJobs/db-mj-max-${uniqueId}"
-}
-
-OK
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "destination": "projects/${projectId}/locations/us-central1/connectionProfiles/dest-profile-${uniqueId}",
-  "destinationDatabase": {
-    "engine": "POSTGRESQL",
-    "provider": "CLOUDSQL"
-  },
-  "displayName": "Maximal Migration Job",
-  "labels": {
-    "test-label": "test-value"
-  },
-  "name": "projects/${projectId}/locations/us-central1/migrationJobs/db-mj-max-${uniqueId}",
-  "performanceConfig": {
-    "dumpParallelLevel": "OPTIMAL"
-  },
-  "reverseSshConnectivity": {
-    "vm": "projects/${projectId}/zones/us-central1-a/instances/bastion-vm",
-    "vmIp": "1.2.3.4",
-    "vmPort": 22,
-    "vpc": "projects/${projectId}/global/networks/default"
-  },
-  "source": "projects/${projectId}/locations/us-central1/connectionProfiles/src-profile-${uniqueId}",
-  "sourceDatabase": {
-    "engine": "MYSQL",
-    "provider": "CLOUDSQL"
-  },
-  "state": "NOT_STARTED",
-  "type": "ONE_TIME",
-  "updateTime": "2024-04-01T12:34:56.123456Z"
-}
-
----
-
+# Phase: UPDATE
 GRPC /google.cloud.clouddms.v1.DataMigrationService/UpdateMigrationJob
 
 {
@@ -232,7 +191,6 @@ OK
 {
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.clouddms.v1.OperationMetadata",
-    "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "target": "projects/${projectId}/locations/us-central1/migrationJobs/db-mj-max-${uniqueId}",
     "verb": "update"
@@ -254,7 +212,6 @@ OK
   "done": true,
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.clouddms.v1.OperationMetadata",
-    "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "endTime": "2024-04-01T12:34:56.123456Z",
     "target": "projects/${projectId}/locations/us-central1/migrationJobs/db-mj-max-${uniqueId}",
@@ -337,88 +294,7 @@ OK
 
 ---
 
-GRPC /google.cloud.clouddms.v1.DataMigrationService/GetMigrationJob
-
-{
-  "name": "projects/${projectId}/locations/us-central1/migrationJobs/db-mj-max-${uniqueId}"
-}
-
-OK
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "destination": "projects/${projectId}/locations/us-central1/connectionProfiles/dest-profile-${uniqueId}",
-  "destinationDatabase": {
-    "engine": "POSTGRESQL",
-    "provider": "CLOUDSQL"
-  },
-  "displayName": "Maximal Migration Job Updated",
-  "labels": {
-    "test-label": "test-value-updated"
-  },
-  "name": "projects/${projectId}/locations/us-central1/migrationJobs/db-mj-max-${uniqueId}",
-  "performanceConfig": {
-    "dumpParallelLevel": "MIN"
-  },
-  "reverseSshConnectivity": {
-    "vm": "projects/${projectId}/zones/us-central1-a/instances/bastion-vm",
-    "vmIp": "1.2.3.4",
-    "vmPort": 22,
-    "vpc": "projects/${projectId}/global/networks/default"
-  },
-  "source": "projects/${projectId}/locations/us-central1/connectionProfiles/src-profile-${uniqueId}",
-  "sourceDatabase": {
-    "engine": "MYSQL",
-    "provider": "CLOUDSQL"
-  },
-  "state": "NOT_STARTED",
-  "type": "ONE_TIME",
-  "updateTime": "2024-04-01T12:34:56.123456Z"
-}
-
----
-
-GRPC /google.cloud.clouddms.v1.DataMigrationService/GetMigrationJob
-
-{
-  "name": "projects/${projectId}/locations/us-central1/migrationJobs/db-mj-max-${uniqueId}"
-}
-
-OK
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "destination": "projects/${projectId}/locations/us-central1/connectionProfiles/dest-profile-${uniqueId}",
-  "destinationDatabase": {
-    "engine": "POSTGRESQL",
-    "provider": "CLOUDSQL"
-  },
-  "displayName": "Maximal Migration Job Updated",
-  "labels": {
-    "test-label": "test-value-updated"
-  },
-  "name": "projects/${projectId}/locations/us-central1/migrationJobs/db-mj-max-${uniqueId}",
-  "performanceConfig": {
-    "dumpParallelLevel": "MIN"
-  },
-  "reverseSshConnectivity": {
-    "vm": "projects/${projectId}/zones/us-central1-a/instances/bastion-vm",
-    "vmIp": "1.2.3.4",
-    "vmPort": 22,
-    "vpc": "projects/${projectId}/global/networks/default"
-  },
-  "source": "projects/${projectId}/locations/us-central1/connectionProfiles/src-profile-${uniqueId}",
-  "sourceDatabase": {
-    "engine": "MYSQL",
-    "provider": "CLOUDSQL"
-  },
-  "state": "NOT_STARTED",
-  "type": "ONE_TIME",
-  "updateTime": "2024-04-01T12:34:56.123456Z"
-}
-
----
-
+# Phase: DELETE
 GRPC /google.cloud.clouddms.v1.DataMigrationService/DeleteMigrationJob
 
 {
@@ -430,7 +306,6 @@ OK
 {
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.clouddms.v1.OperationMetadata",
-    "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "target": "projects/${projectId}/locations/us-central1/migrationJobs/db-mj-max-${uniqueId}",
     "verb": "delete"
@@ -452,7 +327,6 @@ OK
   "done": true,
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.clouddms.v1.OperationMetadata",
-    "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "endTime": "2024-04-01T12:34:56.123456Z",
     "target": "projects/${projectId}/locations/us-central1/migrationJobs/db-mj-max-${uniqueId}",

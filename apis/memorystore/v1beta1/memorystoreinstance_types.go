@@ -19,6 +19,7 @@ import (
 	"fmt"
 
 	computerefs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/refs"
+	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/identity"
@@ -112,7 +113,14 @@ type MemorystoreInstanceSpec struct {
 
 	// Optional. The KMS key reference for the instance.
 	// +kcc:proto:field=google.cloud.memorystore.v1.Instance.kms_key
-	KmsKeyRef *refsv1beta1.KMSCryptoKeyRef `json:"kmsKeyRef,omitempty"`
+	KmsKeyRef *kmsv1beta1.KMSCryptoKeyRef `json:"kmsKeyRef,omitempty"`
+
+	// Optional. Immutable. Backups that stored in Cloud Storage buckets.
+	//  The Cloud Storage buckets need to be the same region as the instances.
+	//  Read permission is required to import from the provided Cloud Storage
+	//  Objects.
+	// +kcc:proto:field=google.cloud.memorystore.v1.Instance.gcs_source
+	GCSSource *Instance_GCSBackupSource `json:"gcsSource,omitempty"`
 }
 
 var _ identity.Resource = &MemorystoreInstance{}
@@ -224,6 +232,10 @@ type MemorystoreInstanceObservedState struct {
 	// Output only. Encryption information for the instance.
 	// +kcc:proto:field=google.cloud.memorystore.v1.Instance.encryption_info
 	EncryptionInfo *EncryptionInfoObservedState `json:"encryptionInfo,omitempty"`
+
+	// Output only. Zone distribution configuration for allocation of instance resources.
+	// +kcc:proto:field=google.cloud.memorystore.v1.Instance.zone_distribution_config
+	ZoneDistributionConfig *ZoneDistributionConfigObservedState `json:"zoneDistributionConfig,omitempty"`
 }
 
 // +kcc:proto=google.cloud.memorystore.v1.Instance.ConnectionDetail
@@ -291,6 +303,11 @@ type PscAutoConnection struct {
 	// +kcc:proto:field=google.cloud.memorystore.v1.PscAutoConnection.network
 	// +required
 	NetworkRef *computerefs.ComputeNetworkRef `json:"networkRef,omitempty"`
+
+	// Optional. Immutable. The IP version used for the PSC auto-created
+	//  endpoint. If not specified, defaults to IPV4.
+	// +kcc:proto:field=google.cloud.memorystore.v1.PscAutoConnection.ip_version
+	IPVersion *string `json:"ipVersion,omitempty"`
 }
 
 // +kcc:proto=google.cloud.memorystore.v1.ZoneDistributionConfig
@@ -303,6 +320,20 @@ type ZoneDistributionConfig struct {
 	// Optional. Current zone distribution mode. Defaults to MULTI_ZONE.
 	// +kcc:proto:field=google.cloud.memorystore.v1.ZoneDistributionConfig.mode
 	Mode *string `json:"mode,omitempty"`
+
+	// Optional. Immutable. Specify the zones of a multi-zone instance where Memorystore
+	//  instance allocates resources. This flag isn't applicable for single-zone
+	//  instances.
+	// +kcc:proto:field=google.cloud.memorystore.v1.ZoneDistributionConfig.zones
+	Zones []string `json:"zones,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.memorystore.v1.ZoneDistributionConfig
+type ZoneDistributionConfigObservedState struct {
+	// Output only. The exact list of zones where the instance currently has
+	//  active VMs.
+	// +kcc:proto:field=google.cloud.memorystore.v1.ZoneDistributionConfig.active_zones
+	ActiveZones []string `json:"activeZones,omitempty"`
 }
 
 // +kcc:observedstate:proto=google.cloud.memorystore.v1.DiscoveryEndpoint
@@ -412,6 +443,10 @@ type PscAutoConnectionObservedState struct {
 	// Output only. Type of the PSC connection.
 	// +kcc:proto:field=google.cloud.memorystore.v1.PscAutoConnection.connection_type
 	ConnectionType *string `json:"connectionType,omitempty"`
+
+	// Output only. The IP version used for the PSC connection.
+	// +kcc:proto:field=google.cloud.memorystore.v1.PscAutoConnection.ip_version
+	IPVersion *string `json:"ipVersion,omitempty"`
 }
 
 // +genclient
@@ -557,4 +592,11 @@ type EncryptionInfoObservedState struct {
 	// Output only. Latest update timestamp of the encryption info.
 	// +kcc:proto:field=google.cloud.memorystore.v1.EncryptionInfo.last_update_time
 	LastUpdateTime *string `json:"lastUpdateTime,omitempty"`
+}
+
+// +kcc:proto=google.cloud.memorystore.v1.Instance.GcsBackupSource
+type Instance_GCSBackupSource struct {
+	// Optional. Example: gs://bucket1/object1, gs://bucket2/folder2/object2
+	// +kcc:proto:field=google.cloud.memorystore.v1.Instance.GcsBackupSource.uris
+	Uris []string `json:"uris,omitempty"`
 }

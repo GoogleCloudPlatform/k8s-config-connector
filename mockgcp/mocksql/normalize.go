@@ -16,6 +16,7 @@ package mocksql
 
 import (
 	"net/url"
+	"strings"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockgcpregistry"
 	"k8s.io/klog/v2"
@@ -24,12 +25,34 @@ import (
 var _ mockgcpregistry.SupportsNormalization = &MockService{}
 
 func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.NormalizingVisitor) {
+	if !strings.Contains(url, "sqladmin.googleapis.com") {
+		return
+	}
+
 	// SQLUser
 	replacements.ReplacePath(".items[].passwordPolicy.status.passwordExpirationTime", "2025-06-19T01:02:03Z")
 
 	// replicaNames is not consistently returned by real GCP in the v1beta4 API under various circumstances, so we remove it.
 	replacements.RemovePath(".replicaNames")
 	replacements.RemovePath(".response.replicaNames")
+
+	// SQLSSLCert
+	replacements.ReplacePath(".clientCert.certPrivateKey", dummyPrivateKey)
+	replacements.ReplacePath(".operation.insertTime", "2026-10-14T00:45:02.805Z")
+	replacements.ReplacePath(".operation.user", "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com")
+	replacements.ReplacePath(".clientCert.certInfo.createTime", "2026-10-14T00:44:02.750Z")
+	replacements.ReplacePath(".clientCert.certInfo.expirationTime", "2036-10-11T00:45:02.750Z")
+
+	// SQLInstance
+	replacements.ReplacePath(".serverCaCert.certSerialNumber", "0")
+	replacements.ReplacePath(".serverCaCerts[].certSerialNumber", "0")
+	replacements.ReplacePath(".items[].certSerialNumber", "0")
+
+	// SQLAdminBackup timestamps
+	replacements.ReplacePath(".startTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".endTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".enqueuedTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".windowStartTime", mockgcpregistry.PlaceholderTimestamp)
 }
 
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {
@@ -37,13 +60,51 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 		return
 	}
 
+	// SQLAdminBackup normalization for dynamic backup IDs and timestamps
+	previsitBackup := func(val string) {
+		if strings.Contains(val, "/backupRuns/") {
+			tokens := strings.Split(val, "/")
+			for i := 0; i < len(tokens)-1; i++ {
+				if tokens[i] == "backupRuns" {
+					id := tokens[i+1]
+					if idx := strings.Index(id, "?"); idx != -1 {
+						id = id[:idx]
+					}
+					if isNumeric(id) {
+						replacements.ReplaceStringValue(id, "${backupID}")
+					}
+				}
+			}
+		}
+	}
+
+	previsitBackup(event.URL())
+
+	event.VisitResponseStringValues(func(path string, value string) {
+		previsitBackup(value)
+		if strings.HasSuffix(path, "backupId") && isNumeric(value) {
+			replacements.ReplaceStringValue(value, "${backupID}")
+		}
+		if strings.HasSuffix(path, "enqueuedTime") || strings.HasSuffix(path, "windowStartTime") {
+			replacements.ReplaceStringValue(value, mockgcpregistry.PlaceholderTimestamp)
+		}
+	})
+
+	event.VisitRequestStringValues(func(path string, value string) {
+		previsitBackup(value)
+	})
+
 	var sqlInstance struct {
+		DNSName     string `json:"dnsName"`
 		IPAddresses []struct {
 			IPAddress string `json:"ipAddress"`
 			Type      string `json:"type"`
 		} `json:"ipAddresses"`
 	}
 	if ok := event.ParseResponseInto(&sqlInstance); ok {
+		if sqlInstance.DNSName != "" {
+			replacements.ReplaceStringValue(sqlInstance.DNSName, "${dnsName}")
+		}
 		for _, ipAddress := range sqlInstance.IPAddresses {
 			switch ipAddress.Type {
 			case "PRIVATE":
@@ -71,4 +132,13 @@ func isSQLAPI(event mockgcpregistry.Event) bool {
 		return true
 	}
 	return false
+}
+
+func isNumeric(s string) bool {
+	for _, c := range s {
+		if c < '0' || c > '9' {
+			return false
+		}
+	}
+	return len(s) > 0
 }

@@ -1,0 +1,69 @@
+# Judgement queue for this service, written by controllerbuilder generate-types.
+#
+# Each entry is a call the generator could not make with confidence. Review it,
+# then set status: resolved and a resolution:
+#   accepted        the generated output is right as it is
+#   edited          you changed the type; the note says how
+#   deferred        right, but handled elsewhere; the note says where
+#   not-applicable  wrong for this resource; the note says why
+#
+# Do not delete entries. The file is also the record of what was decided, and
+# regenerating keeps the status of every entry it already has.
+#
+# While a possible-reference entry is open, TestMissingRefs does not fail on
+# that field. Once it is resolved, the field is checked like any other. A field
+# can have several of these entries, one per signal. Give them all the same
+# status, or tests/apichecks fails.
+#
+# Until a Kind's untriaged-bulk-generation entry is resolved, every run checks
+# the Kind again and adds new findings here. The Kind's <kind>_types.go is
+# never rewritten, so after a generator change a finding can name a field that
+# file does not have.
+
+entries:
+  - kind: BigQueryReservationBIReservation
+    group: bigqueryreservation.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: resolved
+    resolution: edited
+    note: triaged BigQueryReservationBIReservation; inlined *parent.ProjectAndLocationRef, retained resourceID, removed unverified resource-docs link, and confirmed preferredTables fields are BigQuery table component identifiers
+  - kind: BigQueryReservationBIReservation
+    group: bigqueryreservation.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: 'none of these loaded as a page ending in /v1/projects.locations.biReservation: https://docs.cloud.google.com/bigquery/docs/reference/rest/v1/projects.locations.biReservation'
+    status: resolved
+    resolution: edited
+    note: removed unverified resource-docs link and guess marker as no dedicated public REST reference page exists
+  - kind: BigQueryReservationBIReservation
+    group: bigqueryreservation.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
+    status: resolved
+    resolution: edited
+    note: replaced ProjectRef and Location with inlined *parent.ProjectAndLocationRef
+  - kind: BigQueryReservationBIReservation
+    group: bigqueryreservation.cnrm.cloud.google.com
+    field: .spec.preferredTables[].datasetID
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: resolved
+    resolution: not-applicable
+    note: BigQuery dataset ID string within TableReference
+  - kind: BigQueryReservationBIReservation
+    group: bigqueryreservation.cnrm.cloud.google.com
+    field: .spec.preferredTables[].projectID
+    reason: possible-reference-by-name
+    detail: ProjectRef
+    status: resolved
+    resolution: not-applicable
+    note: BigQuery project ID string within TableReference
+  - kind: BigQueryReservationBIReservation
+    group: bigqueryreservation.cnrm.cloud.google.com
+    field: .spec.preferredTables[].tableID
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: resolved
+    resolution: not-applicable
+    note: BigQuery table ID string within TableReference

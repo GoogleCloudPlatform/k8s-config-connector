@@ -1,3 +1,4 @@
+# Phase: CREATE
 GRPC /google.bigtable.admin.v2.BigtableInstanceAdmin/ListInstances
 
 {
@@ -265,7 +266,19 @@ GRPC /google.bigtable.admin.v2.BigtableTableAdmin/CreateTable
   "table": {
     "columnFamilies": {
       "family1": {
-        "gcRule": {}
+        "gcRule": {},
+        "valueType": {
+          "aggregateType": {
+            "inputType": {
+              "int64Type": {
+                "encoding": {
+                  "bigEndianBytes": {}
+                }
+              }
+            },
+            "sum": {}
+          }
+        }
       },
       "family2": {
         "gcRule": {}
@@ -279,8 +292,31 @@ OK
 
 {
   "columnFamilies": {
-    "family1": {},
-    "family2": {}
+    "family1": {
+      "gcRule": {},
+      "valueType": {
+        "aggregateType": {
+          "inputType": {
+            "int64Type": {
+              "encoding": {
+                "bigEndianBytes": {}
+              }
+            }
+          },
+          "stateType": {
+            "int64Type": {
+              "encoding": {
+                "bigEndianBytes": {}
+              }
+            }
+          },
+          "sum": {}
+        }
+      }
+    },
+    "family2": {
+      "gcRule": {}
+    }
   },
   "granularity": "MILLIS",
   "name": "projects/${projectId}/instances/bigtable-dep-${uniqueId}/tables/bigtabletable-${uniqueId}"
@@ -299,7 +335,27 @@ OK
 
 {
   "columnFamilies": {
-    "family1": {},
+    "family1": {
+      "valueType": {
+        "aggregateType": {
+          "inputType": {
+            "int64Type": {
+              "encoding": {
+                "bigEndianBytes": {}
+              }
+            }
+          },
+          "stateType": {
+            "int64Type": {
+              "encoding": {
+                "bigEndianBytes": {}
+              }
+            }
+          },
+          "sum": {}
+        }
+      }
+    },
     "family2": {}
   },
   "granularity": "MILLIS",
@@ -308,72 +364,26 @@ OK
 
 ---
 
-GRPC /google.bigtable.admin.v2.BigtableTableAdmin/GetTable
-
-{
-  "name": "projects/${projectId}/instances/bigtable-dep-${uniqueId}/tables/bigtabletable-${uniqueId}",
-  "view": "SCHEMA_VIEW"
-}
-
-OK
-
-{
-  "columnFamilies": {
-    "family1": {},
-    "family2": {}
-  },
-  "granularity": "MILLIS",
-  "name": "projects/${projectId}/instances/bigtable-dep-${uniqueId}/tables/bigtabletable-${uniqueId}"
-}
-
----
-
-GRPC /google.bigtable.admin.v2.BigtableTableAdmin/GetTable
-
-{
-  "name": "projects/${projectId}/instances/bigtable-dep-${uniqueId}/tables/bigtabletable-${uniqueId}",
-  "view": "SCHEMA_VIEW"
-}
-
-OK
-
-{
-  "columnFamilies": {
-    "family1": {},
-    "family2": {}
-  },
-  "granularity": "MILLIS",
-  "name": "projects/${projectId}/instances/bigtable-dep-${uniqueId}/tables/bigtabletable-${uniqueId}"
-}
-
----
-
-GRPC /google.bigtable.admin.v2.BigtableTableAdmin/GetTable
-
-{
-  "name": "projects/${projectId}/instances/bigtable-dep-${uniqueId}/tables/bigtabletable-${uniqueId}",
-  "view": "SCHEMA_VIEW"
-}
-
-OK
-
-{
-  "columnFamilies": {
-    "family1": {},
-    "family2": {}
-  },
-  "granularity": "MILLIS",
-  "name": "projects/${projectId}/instances/bigtable-dep-${uniqueId}/tables/bigtabletable-${uniqueId}"
-}
-
----
-
+# Phase: UPDATE
 GRPC /google.bigtable.admin.v2.BigtableTableAdmin/ModifyColumnFamilies
 
 {
   "modifications": [
     {
-      "create": {},
+      "create": {
+        "valueType": {
+          "aggregateType": {
+            "inputType": {
+              "int64Type": {
+                "encoding": {
+                  "bigEndianBytes": {}
+                }
+              }
+            },
+            "max": {}
+          }
+        }
+      },
       "id": "family3"
     }
   ],
@@ -384,9 +394,49 @@ OK
 
 {
   "columnFamilies": {
-    "family1": {},
+    "family1": {
+      "valueType": {
+        "aggregateType": {
+          "inputType": {
+            "int64Type": {
+              "encoding": {
+                "bigEndianBytes": {}
+              }
+            }
+          },
+          "stateType": {
+            "int64Type": {
+              "encoding": {
+                "bigEndianBytes": {}
+              }
+            }
+          },
+          "sum": {}
+        }
+      }
+    },
     "family2": {},
-    "family3": {}
+    "family3": {
+      "valueType": {
+        "aggregateType": {
+          "inputType": {
+            "int64Type": {
+              "encoding": {
+                "bigEndianBytes": {}
+              }
+            }
+          },
+          "max": {},
+          "stateType": {
+            "int64Type": {
+              "encoding": {
+                "bigEndianBytes": {}
+              }
+            }
+          }
+        }
+      }
+    }
   },
   "granularity": "MILLIS",
   "name": "projects/${projectId}/instances/bigtable-dep-${uniqueId}/tables/bigtabletable-${uniqueId}"
@@ -411,7 +461,27 @@ OK
 {
   "columnFamilies": {
     "family2": {},
-    "family3": {}
+    "family3": {
+      "valueType": {
+        "aggregateType": {
+          "inputType": {
+            "int64Type": {
+              "encoding": {
+                "bigEndianBytes": {}
+              }
+            }
+          },
+          "max": {},
+          "stateType": {
+            "int64Type": {
+              "encoding": {
+                "bigEndianBytes": {}
+              }
+            }
+          }
+        }
+      }
+    }
   },
   "granularity": "MILLIS",
   "name": "projects/${projectId}/instances/bigtable-dep-${uniqueId}/tables/bigtabletable-${uniqueId}"
@@ -435,6 +505,25 @@ GRPC /google.bigtable.admin.v2.BigtableTableAdmin/UpdateTable
 OK
 
 {
+  "metadata": {
+    "@type": "type.googleapis.com/google.bigtable.admin.v2.UpdateTableMetadata",
+    "name": "projects/${projectId}/instances/bigtable-dep-${uniqueId}/tables/bigtabletable-${uniqueId}",
+    "startTime": "2024-04-01T12:34:56.123456Z"
+  },
+  "name": "operations/projects/${projectId}/instances/bigtable-dep-${uniqueId}/tables/bigtabletable-${uniqueId}/locations/us-west1-a/operations/${operationID}"
+}
+
+---
+
+GRPC /google.longrunning.Operations/GetOperation
+
+{
+  "name": "operations/projects/${projectId}/instances/bigtable-dep-${uniqueId}/tables/bigtabletable-${uniqueId}/locations/us-west1-a/operations/${operationID}"
+}
+
+OK
+
+{
   "done": true,
   "metadata": {
     "@type": "type.googleapis.com/google.bigtable.admin.v2.UpdateTableMetadata",
@@ -442,7 +531,7 @@ OK
     "name": "projects/${projectId}/instances/bigtable-dep-${uniqueId}/tables/bigtabletable-${uniqueId}",
     "startTime": "2024-04-01T12:34:56.123456Z"
   },
-  "name": "operations/projects/${projectId}/instances/bigtable-dep-${uniqueId}/tables/bigtabletable-${uniqueId}/locations/us-east1-c/operations/${operationID}",
+  "name": "operations/projects/${projectId}/instances/bigtable-dep-${uniqueId}/tables/bigtabletable-${uniqueId}/locations/us-west1-a/operations/${operationID}",
   "response": {
     "@type": "type.googleapis.com/google.bigtable.admin.v2.Table",
     "automatedBackupPolicy": {
@@ -450,10 +539,28 @@ OK
       "retentionPeriod": "259200s"
     },
     "columnFamilies": {
-      "family2": {
-        "gcRule": {}
-      },
-      "family3": {}
+      "family2": {},
+      "family3": {
+        "valueType": {
+          "aggregateType": {
+            "inputType": {
+              "int64Type": {
+                "encoding": {
+                  "bigEndianBytes": {}
+                }
+              }
+            },
+            "max": {},
+            "stateType": {
+              "int64Type": {
+                "encoding": {
+                  "bigEndianBytes": {}
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "granularity": "MILLIS",
     "name": "projects/${projectId}/instances/bigtable-dep-${uniqueId}/tables/bigtabletable-${uniqueId}"
@@ -478,11 +585,44 @@ OK
   },
   "columnFamilies": {
     "family2": {},
-    "family3": {}
+    "family3": {
+      "valueType": {
+        "aggregateType": {
+          "inputType": {
+            "int64Type": {
+              "encoding": {
+                "bigEndianBytes": {}
+              }
+            }
+          },
+          "max": {},
+          "stateType": {
+            "int64Type": {
+              "encoding": {
+                "bigEndianBytes": {}
+              }
+            }
+          }
+        }
+      }
+    }
   },
   "granularity": "MILLIS",
   "name": "projects/${projectId}/instances/bigtable-dep-${uniqueId}/tables/bigtabletable-${uniqueId}"
 }
+
+---
+
+# Phase: DELETE
+GRPC /google.bigtable.admin.v2.BigtableTableAdmin/DeleteTable
+
+{
+  "name": "projects/${projectId}/instances/bigtable-dep-${uniqueId}/tables/bigtabletable-${uniqueId}"
+}
+
+OK
+
+{}
 
 ---
 
@@ -541,46 +681,10 @@ OK
 
 ---
 
-GRPC /google.bigtable.admin.v2.BigtableTableAdmin/GetTable
-
-{
-  "name": "projects/${projectId}/instances/bigtable-dep-${uniqueId}/tables/bigtabletable-${uniqueId}",
-  "view": "SCHEMA_VIEW"
-}
-
-OK
-
-{
-  "automatedBackupPolicy": {
-    "frequency": "86400s",
-    "retentionPeriod": "259200s"
-  },
-  "columnFamilies": {
-    "family2": {},
-    "family3": {}
-  },
-  "granularity": "MILLIS",
-  "name": "projects/${projectId}/instances/bigtable-dep-${uniqueId}/tables/bigtabletable-${uniqueId}"
-}
-
----
-
 GRPC /google.bigtable.admin.v2.BigtableInstanceAdmin/DeleteInstance
 
 {
   "name": "projects/${projectId}/instances/bigtable-dep-${uniqueId}"
-}
-
-OK
-
-{}
-
----
-
-GRPC /google.bigtable.admin.v2.BigtableTableAdmin/DeleteTable
-
-{
-  "name": "projects/${projectId}/instances/bigtable-dep-${uniqueId}/tables/bigtabletable-${uniqueId}"
 }
 
 OK

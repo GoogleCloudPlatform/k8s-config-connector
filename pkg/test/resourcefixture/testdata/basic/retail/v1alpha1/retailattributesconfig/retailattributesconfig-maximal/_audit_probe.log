@@ -1,0 +1,373 @@
+GET https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "catalogs": [
+    {
+      "displayName": "Product Catalog",
+      "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog",
+      "productLevelConfig": {
+        "ingestionProductType": "primary",
+        "merchantCenterProductIdField": "offerId"
+      }
+    }
+  ]
+}
+
+---
+
+GET https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/attributesConfig?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "attributeConfigLevel": 2,
+  "catalogAttributes": {
+    "ageGroups": {
+      "dynamicFacetableOption": 1,
+      "exactSearchableOption": 2,
+      "indexableOption": 1,
+      "key": "ageGroups",
+      "retrievableOption": 2,
+      "searchableOption": 1,
+      "type": 1
+    },
+    "attributes.custom_color": {
+      "dynamicFacetableOption": 2,
+      "exactSearchableOption": 2,
+      "indexableOption": 1,
+      "key": "attributes.custom_color",
+      "retrievableOption": 2,
+      "searchableOption": 1
+    },
+    "attributes.custom_size": {
+      "dynamicFacetableOption": 1,
+      "exactSearchableOption": 1,
+      "indexableOption": 1,
+      "key": "attributes.custom_size",
+      "retrievableOption": 1,
+      "searchableOption": 1
+    },
+    "availability": {
+      "dynamicFacetableOption": 1,
+      "exactSearchableOption": 2,
+      "indexableOption": 1,
+      "key": "availability",
+      "retrievableOption": 2,
+      "searchableOption": 2,
+      "type": 1
+    },
+    "brands": {
+      "dynamicFacetableOption": 2,
+      "exactSearchableOption": 2,
+      "indexableOption": 1,
+      "key": "brands",
+      "retrievableOption": 2,
+      "searchableOption": 1,
+      "type": 1
+    },
+    "categories": {
+      "dynamicFacetableOption": 1,
+      "exactSearchableOption": 2,
+      "indexableOption": 1,
+      "key": "categories",
+      "retrievableOption": 2,
+      "searchableOption": 1,
+      "type": 1
+    },
+    "colorFamilies": {
+      "dynamicFacetableOption": 1,
+      "exactSearchableOption": 2,
+      "indexableOption": 1,
+      "key": "colorFamilies",
+      "retrievableOption": 2,
+      "searchableOption": 1,
+      "type": 1
+    },
+    "colors": {
+      "dynamicFacetableOption": 1,
+      "exactSearchableOption": 2,
+      "indexableOption": 1,
+      "key": "colors",
+      "retrievableOption": 2,
+      "searchableOption": 1,
+      "type": 1
+    },
+    "conditions": {
+      "dynamicFacetableOption": 1,
+      "exactSearchableOption": 2,
+      "indexableOption": 1,
+      "key": "conditions",
+      "retrievableOption": 2,
+      "searchableOption": 1,
+      "type": 1
+    },
+    "cost": {
+      "dynamicFacetableOption": 2,
+      "exactSearchableOption": 2,
+      "indexableOption": 2,
+      "key": "cost",
+      "retrievableOption": 2,
+      "searchableOption": 2,
+      "type": 2
+    },
+    "currencyCode": {
+      "dynamicFacetableOption": 2,
+      "exactSearchableOption": 2,
+      "indexableOption": 2,
+      "key": "currencyCode",
+      "retrievableOption": 2,
+      "searchableOption": 2,
+      "type": 1
+    },
+    "customFulfillment1": {
+      "dynamicFacetableOption": 1,
+      "exactSearchableOption": 2,
+      "indexableOption": 1,
+      "key": "customFulfillment1",
+      "retrievableOption": 2,
+      "searchableOption": 2,
+      "type": 1
+    },
+    "customFulfillment2": {
+      "dynamicFacetableOption": 1,
+      "exactSearchableOption": 2,
+      "indexableOption": 1,
+      "key": "customFulfillment2",
+      "retrievableOption": 2,
+      "searchableOption": 2,
+      "type": 1
+    },
+    "customFulfillment3": {
+      "dynamicFacetableOption": 1,
+      "exactSearchableOption": 2,
+      "indexableOption": 1,
+      "key": "customFulfillment3",
+      "retrievableOption": 2,
+      "searchableOption": 2,
+      "type": 1
+    },
+    "customFulfillment4": {
+      "dynamicFacetableOption": 1,
+      "exactSearchableOption": 2,
+      "indexableOption": 1,
+      "key": "customFulfillment4",
+      "retrievableOption": 2,
+      "searchableOption": 2,
+      "type": 1
+    },
+    "customFulfillment5": {
+      "dynamicFacetableOption": 1,
+      "exactSearchableOption": 2,
+      "indexableOption": 1,
+      "key": "customFulfillment5",
+      "retrievableOption": 2,
+      "searchableOption": 2,
+      "type": 1
+    },
+    "description": {
+      "dynamicFacetableOption": 1,
+      "exactSearchableOption": 2,
+      "indexableOption": 1,
+      "key": "description",
+      "retrievableOption": 2,
+      "searchableOption": 1,
+      "type": 1
+    },
+    "discount": {
+      "dynamicFacetableOption": 1,
+      "exactSearchableOption": 2,
+      "indexableOption": 1,
+      "key": "discount",
+      "retrievableOption": 2,
+      "searchableOption": 2,
+      "type": 2
+    },
+    "genders": {
+      "dynamicFacetableOption": 1,
+      "exactSearchableOption": 2,
+      "indexableOption": 1,
+      "key": "genders",
+      "retrievableOption": 2,
+      "searchableOption": 1,
+      "type": 1
+    },
+    "gtin": {
+      "dynamicFacetableOption": 2,
+      "exactSearchableOption": 2,
+      "indexableOption": 2,
+      "key": "gtin",
+      "retrievableOption": 2,
+      "searchableOption": 2,
+      "type": 1
+    },
+    "images": {
+      "dynamicFacetableOption": 2,
+      "exactSearchableOption": 2,
+      "indexableOption": 2,
+      "key": "images",
+      "retrievableOption": 2,
+      "searchableOption": 2,
+      "type": 1
+    },
+    "inventories.original_price": {
+      "dynamicFacetableOption": 2,
+      "exactSearchableOption": 2,
+      "indexableOption": 1,
+      "key": "inventories.original_price",
+      "retrievableOption": 2,
+      "searchableOption": 2,
+      "type": 2
+    },
+    "inventories.price": {
+      "dynamicFacetableOption": 2,
+      "exactSearchableOption": 2,
+      "indexableOption": 1,
+      "key": "inventories.price",
+      "retrievableOption": 2,
+      "searchableOption": 2,
+      "type": 2
+    },
+    "materials": {
+      "dynamicFacetableOption": 1,
+      "exactSearchableOption": 2,
+      "indexableOption": 1,
+      "key": "materials",
+      "retrievableOption": 2,
+      "searchableOption": 1,
+      "type": 1
+    },
+    "nextDayDelivery": {
+      "dynamicFacetableOption": 1,
+      "exactSearchableOption": 2,
+      "indexableOption": 1,
+      "key": "nextDayDelivery",
+      "retrievableOption": 2,
+      "searchableOption": 2,
+      "type": 1
+    },
+    "originalPrice": {
+      "dynamicFacetableOption": 1,
+      "exactSearchableOption": 2,
+      "indexableOption": 1,
+      "key": "originalPrice",
+      "retrievableOption": 2,
+      "searchableOption": 2,
+      "type": 2
+    },
+    "patterns": {
+      "dynamicFacetableOption": 1,
+      "exactSearchableOption": 2,
+      "indexableOption": 1,
+      "key": "patterns",
+      "retrievableOption": 2,
+      "searchableOption": 1,
+      "type": 1
+    },
+    "pickupInStore": {
+      "dynamicFacetableOption": 1,
+      "exactSearchableOption": 2,
+      "indexableOption": 1,
+      "key": "pickupInStore",
+      "retrievableOption": 2,
+      "searchableOption": 2,
+      "type": 1
+    },
+    "price": {
+      "dynamicFacetableOption": 1,
+      "exactSearchableOption": 2,
+      "indexableOption": 1,
+      "key": "price",
+      "retrievableOption": 2,
+      "searchableOption": 2,
+      "type": 2
+    },
+    "productId": {
+      "dynamicFacetableOption": 1,
+      "exactSearchableOption": 2,
+      "indexableOption": 1,
+      "key": "productId",
+      "retrievableOption": 2,
+      "searchableOption": 2,
+      "type": 1
+    },
+    "rating": {
+      "dynamicFacetableOption": 1,
+      "exactSearchableOption": 2,
+      "indexableOption": 1,
+      "key": "rating",
+      "retrievableOption": 2,
+      "searchableOption": 2,
+      "type": 2
+    },
+    "ratingCount": {
+      "dynamicFacetableOption": 1,
+      "exactSearchableOption": 2,
+      "indexableOption": 1,
+      "key": "ratingCount",
+      "retrievableOption": 2,
+      "searchableOption": 2,
+      "type": 2
+    },
+    "ratingHistogram": {
+      "dynamicFacetableOption": 2,
+      "exactSearchableOption": 2,
+      "indexableOption": 2,
+      "key": "ratingHistogram",
+      "retrievableOption": 2,
+      "searchableOption": 2,
+      "type": 2
+    },
+    "sameDayDelivery": {
+      "dynamicFacetableOption": 1,
+      "exactSearchableOption": 2,
+      "indexableOption": 1,
+      "key": "sameDayDelivery",
+      "retrievableOption": 2,
+      "searchableOption": 2,
+      "type": 1
+    },
+    "shipToStore": {
+      "dynamicFacetableOption": 1,
+      "exactSearchableOption": 2,
+      "indexableOption": 1,
+      "key": "shipToStore",
+      "retrievableOption": 2,
+      "searchableOption": 2,
+      "type": 1
+    },
+    "sizes": {
+      "dynamicFacetableOption": 1,
+      "exactSearchableOption": 2,
+      "indexableOption": 1,
+      "key": "sizes",
+      "retrievableOption": 2,
+      "searchableOption": 1,
+      "type": 1
+    },
+    "title": {
+      "dynamicFacetableOption": 1,
+      "exactSearchableOption": 2,
+      "indexableOption": 1,
+      "key": "title",
+      "retrievableOption": 2,
+      "searchableOption": 1,
+      "type": 1
+    },
+    "uri": {
+      "dynamicFacetableOption": 2,
+      "exactSearchableOption": 2,
+      "indexableOption": 2,
+      "key": "uri",
+      "retrievableOption": 2,
+      "searchableOption": 2,
+      "type": 1
+    }
+  },
+  "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog/attributesConfig"
+}

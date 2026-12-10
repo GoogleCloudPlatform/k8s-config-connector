@@ -15,6 +15,7 @@
 // +tool:mockgcp-service
 // http.host: networkconnectivity.googleapis.com
 // proto.service: google.cloud.networkconnectivity.v1.HubService
+// proto.service: google.cloud.networkconnectivity.v1.PolicyBasedRoutingService
 
 package mocknetworkconnectivity
 
@@ -22,6 +23,7 @@ import (
 	"context"
 	"net/http"
 
+	networkconnectivitypb "cloud.google.com/go/networkconnectivity/apiv1/networkconnectivitypb"
 	"google.golang.org/grpc"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common"
@@ -64,6 +66,17 @@ func (s *MockService) Register(grpcServer *grpc.Server) {
 	pb.RegisterProjectsLocationsGlobalHubsServerServer(grpcServer, &hubsServer{MockService: s})
 	pb.RegisterProjectsLocationsSpokesServerServer(grpcServer, &spokesServer{MockService: s})
 	pb.RegisterProjectsLocationsMulticloudDataTransferConfigsServerServer(grpcServer, &multicloudDataTransferConfigsServer{MockService: s})
+
+	destServer := &destinationsServer{MockService: s}
+	pb.RegisterProjectsLocationsMulticloudDataTransferConfigsDestinationsServerServer(grpcServer, destServer)
+	networkconnectivitypb.RegisterDataTransferServiceServer(grpcServer, destServer)
+
+	pb.RegisterProjectsLocationsTransportsServerServer(grpcServer, &transportsServer{MockService: s})
+	networkconnectivitypb.RegisterPolicyBasedRoutingServiceServer(grpcServer, &policyBasedRoutesServer{MockService: s})
+
+	tokensServer := &serviceConnectionTokensServer{MockService: s}
+	pb.RegisterProjectsLocationsServiceConnectionTokensServerServer(grpcServer, tokensServer)
+	networkconnectivitypb.RegisterCrossNetworkAutomationServiceServer(grpcServer, tokensServer)
 }
 
 func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (http.Handler, error) {
@@ -74,6 +87,9 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 		pb.RegisterProjectsLocationsGlobalHubsServerHandler,
 		pb.RegisterProjectsLocationsSpokesServerHandler,
 		pb.RegisterProjectsLocationsMulticloudDataTransferConfigsServerHandler,
+		pb.RegisterProjectsLocationsMulticloudDataTransferConfigsDestinationsServerHandler,
+		pb.RegisterProjectsLocationsTransportsServerHandler,
+		pb.RegisterProjectsLocationsServiceConnectionTokensServerHandler,
 		s.operations.RegisterOperationsPath("/v1/{prefix=**}/operations/{name}"),
 	)
 	if err != nil {

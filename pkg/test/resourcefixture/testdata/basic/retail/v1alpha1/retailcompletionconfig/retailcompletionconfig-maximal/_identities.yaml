@@ -1,0 +1,12 @@
+- caisURL: //retail.googleapis.com/projects/${projectId}/locations/global/catalogs/default_catalog
+  group: retail.cnrm.cloud.google.com
+  kind: RetailCatalog
+  name: retailcatalog-dep-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1
+- caisURL: //retail.googleapis.com/projects/${projectId}/locations/global/catalogs/default_catalog/completionConfig
+  group: retail.cnrm.cloud.google.com
+  kind: RetailCompletionConfig
+  name: retailcompletionconfig-maximal-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1

@@ -22,6 +22,7 @@ package memorystore
 import (
 	pb "cloud.google.com/go/memorystore/apiv1/memorystorepb"
 	computerefs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/refs"
+	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	krmv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/memorystore/v1beta1"
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
@@ -139,6 +140,22 @@ func Instance_StateInfo_UpdateInfoObservedState_ToProto(mapCtx *direct.MapContex
 	out.TargetReplicaCount = in.TargetReplicaCount
 	return out
 }
+func Instance_GCSBackupSource_FromProto(mapCtx *direct.MapContext, in *pb.Instance_GcsBackupSource) *krmv1beta1.Instance_GCSBackupSource {
+	if in == nil {
+		return nil
+	}
+	out := &krmv1beta1.Instance_GCSBackupSource{}
+	out.Uris = in.Uris
+	return out
+}
+func Instance_GCSBackupSource_ToProto(mapCtx *direct.MapContext, in *krmv1beta1.Instance_GCSBackupSource) *pb.Instance_GcsBackupSource {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Instance_GcsBackupSource{}
+	out.Uris = in.Uris
+	return out
+}
 func MemorystoreInstanceObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Instance) *krmv1beta1.MemorystoreInstanceObservedState {
 	if in == nil {
 		return nil
@@ -158,6 +175,7 @@ func MemorystoreInstanceObservedState_FromProto(mapCtx *direct.MapContext, in *p
 	out.MaintenancePolicy = MaintenancePolicyObservedState_FromProto(mapCtx, in.GetMaintenancePolicy())
 	out.EncryptionInfo = EncryptionInfoObservedState_FromProto(mapCtx, in.GetEncryptionInfo())
 	out.CrossInstanceReplicationConfig = CrossInstanceReplicationConfigObservedState_FromProto(mapCtx, in.GetCrossInstanceReplicationConfig())
+	out.ZoneDistributionConfig = ZoneDistributionConfigObservedState_FromProto(mapCtx, in.GetZoneDistributionConfig())
 	return out
 }
 func MemorystoreInstanceObservedState_ToProto(mapCtx *direct.MapContext, in *krmv1beta1.MemorystoreInstanceObservedState) *pb.Instance {
@@ -179,6 +197,7 @@ func MemorystoreInstanceObservedState_ToProto(mapCtx *direct.MapContext, in *krm
 	out.MaintenancePolicy = MaintenancePolicyObservedState_ToProto(mapCtx, in.MaintenancePolicy)
 	out.EncryptionInfo = EncryptionInfoObservedState_ToProto(mapCtx, in.EncryptionInfo)
 	out.CrossInstanceReplicationConfig = CrossInstanceReplicationConfigObservedState_ToProto(mapCtx, in.CrossInstanceReplicationConfig)
+	out.ZoneDistributionConfig = ZoneDistributionConfigObservedState_ToProto(mapCtx, in.ZoneDistributionConfig)
 	return out
 }
 func MemorystoreInstanceSpec_FromProto(mapCtx *direct.MapContext, in *pb.Instance) *krmv1beta1.MemorystoreInstanceSpec {
@@ -204,8 +223,9 @@ func MemorystoreInstanceSpec_FromProto(mapCtx *direct.MapContext, in *pb.Instanc
 	out.MaintenanceVersion = in.MaintenanceVersion
 	out.MaintenancePolicy = MaintenancePolicy_FromProto(mapCtx, in.GetMaintenancePolicy())
 	if in.GetKmsKey() != "" {
-		out.KmsKeyRef = &refsv1beta1.KMSCryptoKeyRef{External: in.GetKmsKey()}
+		out.KmsKeyRef = &kmsv1beta1.KMSCryptoKeyRef{External: in.GetKmsKey()}
 	}
+	out.GCSSource = Instance_GCSBackupSource_FromProto(mapCtx, in.GetGcsSource())
 
 	return out
 }
@@ -234,6 +254,9 @@ func MemorystoreInstanceSpec_ToProto(mapCtx *direct.MapContext, in *krmv1beta1.M
 	out.MaintenancePolicy = MaintenancePolicy_ToProto(mapCtx, in.MaintenancePolicy)
 	if in.KmsKeyRef != nil {
 		out.KmsKey = direct.LazyPtr(in.KmsKeyRef.External)
+	}
+	if oneof := Instance_GCSBackupSource_ToProto(mapCtx, in.GCSSource); oneof != nil {
+		out.ImportSources = &pb.Instance_GcsSource{GcsSource: oneof}
 	}
 	return out
 }
@@ -318,6 +341,7 @@ func PscAutoConnection_FromProto(mapCtx *direct.MapContext, in *pb.PscAutoConnec
 	if in.GetProjectId() != "" {
 		out.ProjectRef = &refsv1beta1.ProjectRef{External: in.GetProjectId()}
 	}
+	out.IPVersion = direct.Enum_FromProto(mapCtx, in.GetIpVersion())
 	return out
 }
 func PscAutoConnection_ToProto(mapCtx *direct.MapContext, in *krmv1beta1.PscAutoConnection) *pb.PscAutoConnection {
@@ -335,6 +359,7 @@ func PscAutoConnection_ToProto(mapCtx *direct.MapContext, in *krmv1beta1.PscAuto
 		}
 		out.ProjectId = project.ProjectID
 	}
+	out.IpVersion = direct.Enum_ToProto[pb.IpVersion](mapCtx, in.IPVersion)
 	return out
 }
 func PscAutoConnectionObservedState_FromProto(mapCtx *direct.MapContext, in *pb.PscAutoConnection) *krmv1beta1.PscAutoConnectionObservedState {
@@ -349,6 +374,7 @@ func PscAutoConnectionObservedState_FromProto(mapCtx *direct.MapContext, in *pb.
 	out.ServiceAttachment = direct.LazyPtr(in.GetServiceAttachment())
 	out.PscConnectionStatus = direct.Enum_FromProto(mapCtx, in.GetPscConnectionStatus())
 	out.ConnectionType = direct.Enum_FromProto(mapCtx, in.GetConnectionType())
+	out.IPVersion = direct.Enum_FromProto(mapCtx, in.GetIpVersion())
 	return out
 }
 func PscAutoConnectionObservedState_ToProto(mapCtx *direct.MapContext, in *krmv1beta1.PscAutoConnectionObservedState) *pb.PscAutoConnection {
@@ -365,6 +391,7 @@ func PscAutoConnectionObservedState_ToProto(mapCtx *direct.MapContext, in *krmv1
 	out.ServiceAttachment = direct.ValueOf(in.ServiceAttachment)
 	out.PscConnectionStatus = direct.Enum_ToProto[pb.PscConnectionStatus](mapCtx, in.PscConnectionStatus)
 	out.ConnectionType = direct.Enum_ToProto[pb.ConnectionType](mapCtx, in.ConnectionType)
+	out.IpVersion = direct.Enum_ToProto[pb.IpVersion](mapCtx, in.IPVersion)
 	return out
 }
 
@@ -380,6 +407,7 @@ func ZoneDistributionConfig_FromProto(mapCtx *direct.MapContext, in *pb.ZoneDist
 	out := &krmv1beta1.ZoneDistributionConfig{}
 	out.Zone = direct.LazyPtr(in.GetZone())
 	out.Mode = direct.Enum_FromProto(mapCtx, in.GetMode())
+	out.Zones = in.Zones
 	return out
 }
 func ZoneDistributionConfig_ToProto(mapCtx *direct.MapContext, in *krmv1beta1.ZoneDistributionConfig) *pb.ZoneDistributionConfig {
@@ -389,6 +417,25 @@ func ZoneDistributionConfig_ToProto(mapCtx *direct.MapContext, in *krmv1beta1.Zo
 	out := &pb.ZoneDistributionConfig{}
 	out.Zone = direct.ValueOf(in.Zone)
 	out.Mode = direct.Enum_ToProto[pb.ZoneDistributionConfig_ZoneDistributionMode](mapCtx, in.Mode)
+	out.Zones = in.Zones
+	return out
+}
+
+func ZoneDistributionConfigObservedState_FromProto(mapCtx *direct.MapContext, in *pb.ZoneDistributionConfig) *krmv1beta1.ZoneDistributionConfigObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmv1beta1.ZoneDistributionConfigObservedState{}
+	out.ActiveZones = in.ActiveZones
+	return out
+}
+
+func ZoneDistributionConfigObservedState_ToProto(mapCtx *direct.MapContext, in *krmv1beta1.ZoneDistributionConfigObservedState) *pb.ZoneDistributionConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ZoneDistributionConfig{}
+	out.ActiveZones = in.ActiveZones
 	return out
 }
 

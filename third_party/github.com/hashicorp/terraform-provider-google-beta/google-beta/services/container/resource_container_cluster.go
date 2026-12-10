@@ -78,6 +78,7 @@ var (
 		"addons_config.0.config_connector_config",
 		"addons_config.0.gcs_fuse_csi_driver_config",
 		"addons_config.0.parallelstore_csi_driver_config",
+		"addons_config.0.ray_operator_config",
 		"addons_config.0.istio_config",
 		"addons_config.0.kalm_config",
 	}
@@ -436,6 +437,52 @@ func ResourceContainerCluster() *schema.Resource {
 									"enabled": {
 										Type:     schema.TypeBool,
 										Required: true,
+									},
+								},
+							},
+						},
+						"ray_operator_config": {
+							Type:         schema.TypeList,
+							Optional:     true,
+							Computed:     true,
+							AtLeastOneOf: addonsConfigKeys,
+							MaxItems:     1,
+							Description:  `The status of the Ray Operator addon, which enables management of Ray AI/ML jobs on GKE. Defaults to disabled; set enabled = true to enable.`,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"enabled": {
+										Type:     schema.TypeBool,
+										Required: true,
+									},
+									"ray_cluster_logging_config": {
+										Type:        schema.TypeList,
+										Optional:    true,
+										Computed:    true,
+										MaxItems:    1,
+										Description: `The status of Ray Logging, which scrapes Ray cluster logs to Cloud Logging. Defaults to disabled; set enabled = true to enable.`,
+										Elem: &schema.Resource{
+											Schema: map[string]*schema.Schema{
+												"enabled": {
+													Type:     schema.TypeBool,
+													Required: true,
+												},
+											},
+										},
+									},
+									"ray_cluster_monitoring_config": {
+										Type:        schema.TypeList,
+										Optional:    true,
+										Computed:    true,
+										MaxItems:    1,
+										Description: `The status of Ray Cluster monitoring, which shows Ray cluster metrics in Cloud Console. Defaults to disabled; set enabled = true to enable.`,
+										Elem: &schema.Resource{
+											Schema: map[string]*schema.Schema{
+												"enabled": {
+													Type:     schema.TypeBool,
+													Required: true,
+												},
+											},
+										},
 									},
 								},
 							},
@@ -896,6 +943,25 @@ func ResourceContainerCluster() *schema.Resource {
 				ForceNew:    true,
 				Description: `Enable Autopilot for this cluster.`,
 				// ConflictsWith: many fields, see https://cloud.google.com/kubernetes-engine/docs/concepts/autopilot-overview#comparison. The conflict is only set one-way, on other fields w/ this field.
+			},
+
+			"privileged_admission_config": {
+				Type:        schema.TypeList,
+				Optional:    true,
+				MaxItems:    1,
+				Description: `Policy for privileged workloads admission.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"allowlist_paths": {
+							Type:        schema.TypeList,
+							Optional:    true,
+							Description: `The customer allowlist Cloud Storage paths for the cluster. These paths are used with the --autopilot-privileged-admission flag to authorize privileged workloads in Autopilot clusters.`,
+							Elem: &schema.Schema{
+								Type: schema.TypeString,
+							},
+						},
+					},
+				},
 			},
 
 			"allow_net_admin": {
@@ -2233,6 +2299,11 @@ func resourceContainerClusterCreate(d *schema.ResourceData, meta interface{}) er
 		}
 	}
 
+	var privilegedAdmissionConfig *container.PrivilegedAdmissionConfig
+	if v, ok := d.GetOk("privileged_admission_config"); ok {
+		privilegedAdmissionConfig = expandPrivilegedAdmissionConfig(v)
+	}
+
 	cluster := &container.Cluster{
 		Name:                        clusterName,
 		InitialNodeCount:            int64(d.Get("initial_node_count").(int)),
@@ -2255,9 +2326,10 @@ func resourceContainerClusterCreate(d *schema.ResourceData, meta interface{}) er
 		Autoscaling:             expandClusterAutoscaling(d.Get("cluster_autoscaling"), d),
 		BinaryAuthorization:     expandBinaryAuthorization(d.Get("binary_authorization"), d.Get("enable_binary_authorization").(bool)),
 		Autopilot: &container.Autopilot{
-			Enabled:              d.Get("enable_autopilot").(bool),
-			WorkloadPolicyConfig: workloadPolicyConfig,
-			ForceSendFields:      []string{"Enabled"},
+			Enabled:                   d.Get("enable_autopilot").(bool),
+			WorkloadPolicyConfig:      workloadPolicyConfig,
+			PrivilegedAdmissionConfig: privilegedAdmissionConfig,
+			ForceSendFields:           []string{"Enabled"},
 		},
 		ReleaseChannel:   expandReleaseChannel(d.Get("release_channel")),
 		ClusterTelemetry: expandClusterTelemetry(d.Get("cluster_telemetry")),
@@ -2776,6 +2848,11 @@ func resourceContainerClusterRead(d *schema.ResourceData, meta interface{}) erro
 				return fmt.Errorf("Error setting allow_net_admin: %s", err)
 			}
 		}
+		if autopilot.PrivilegedAdmissionConfig != nil {
+			if err := d.Set("privileged_admission_config", flattenPrivilegedAdmissionConfig(autopilot.PrivilegedAdmissionConfig)); err != nil {
+				return fmt.Errorf("Error setting privileged_admission_config: %s", err)
+			}
+		}
 	}
 	if cluster.ShieldedNodes != nil {
 		if err := d.Set("enable_shielded_nodes", cluster.ShieldedNodes.Enabled); err != nil {
@@ -3080,6 +3157,22 @@ func resourceContainerClusterUpdate(d *schema.ResourceData, meta interface{}) er
 		}
 
 		log.Printf("[INFO] GKE cluster %s's autopilot workload policy config allow_net_admin has been set to %v", d.Id(), allowed)
+	}
+
+	if d.HasChange("privileged_admission_config") {
+		req := &container.UpdateClusterRequest{
+			Update: &container.ClusterUpdate{
+				DesiredPrivilegedAdmissionConfig: expandPrivilegedAdmissionConfig(d.Get("privileged_admission_config")),
+			},
+		}
+
+		updateF := updateFunc(req, "updating GKE autopilot privileged admission config")
+		// Call update serially.
+		if err := transport_tpg.LockedCall(lockKey, updateF); err != nil {
+			return err
+		}
+
+		log.Printf("[INFO] GKE cluster %s's autopilot privileged admission config has been updated to %#v", d.Id(), req.Update.DesiredPrivilegedAdmissionConfig)
 	}
 
 	if d.HasChange("enable_binary_authorization") {
@@ -4654,6 +4747,27 @@ func expandClusterAddonsConfig(configured interface{}) *container.AddonsConfig {
 			ForceSendFields: []string{"Enabled"},
 		}
 	}
+	if v, ok := config["ray_operator_config"]; ok && len(v.([]interface{})) > 0 {
+		addon := v.([]interface{})[0].(map[string]interface{})
+		ac.RayOperatorConfig = &container.RayOperatorConfig{
+			Enabled:         addon["enabled"].(bool),
+			ForceSendFields: []string{"Enabled"},
+		}
+		if v, ok := addon["ray_cluster_logging_config"]; ok && len(v.([]interface{})) > 0 {
+			loggingConfig := v.([]interface{})[0].(map[string]interface{})
+			ac.RayOperatorConfig.RayClusterLoggingConfig = &container.RayClusterLoggingConfig{
+				Enabled:         loggingConfig["enabled"].(bool),
+				ForceSendFields: []string{"Enabled"},
+			}
+		}
+		if v, ok := addon["ray_cluster_monitoring_config"]; ok && len(v.([]interface{})) > 0 {
+			monitoringConfig := v.([]interface{})[0].(map[string]interface{})
+			ac.RayOperatorConfig.RayClusterMonitoringConfig = &container.RayClusterMonitoringConfig{
+				Enabled:         monitoringConfig["enabled"].(bool),
+				ForceSendFields: []string{"Enabled"},
+			}
+		}
+	}
 
 	if v, ok := config["istio_config"]; ok && len(v.([]interface{})) > 0 {
 		addon := v.([]interface{})[0].(map[string]interface{})
@@ -5101,6 +5215,38 @@ func flattenProtectConfigWorkloadConfig(wc *container.WorkloadConfig) []map[stri
 	result["audit_mode"] = wc.AuditMode
 
 	return []map[string]interface{}{result}
+}
+
+func expandPrivilegedAdmissionConfig(configured interface{}) *container.PrivilegedAdmissionConfig {
+	l := configured.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil
+	}
+
+	pac := &container.PrivilegedAdmissionConfig{}
+	cfg := l[0].(map[string]interface{})
+	if v, ok := cfg["allowlist_paths"]; ok && v != nil {
+		rawList := v.([]interface{})
+		paths := make([]string, 0, len(rawList))
+		for _, item := range rawList {
+			if item != nil {
+				paths = append(paths, item.(string))
+			}
+		}
+		pac.AllowlistPaths = paths
+	}
+	return pac
+}
+
+func flattenPrivilegedAdmissionConfig(pac *container.PrivilegedAdmissionConfig) []map[string]interface{} {
+	if pac == nil {
+		return nil
+	}
+	return []map[string]interface{}{
+		{
+			"allowlist_paths": pac.AllowlistPaths,
+		},
+	}
 }
 
 func expandSecurityPostureConfig(configured interface{}) *container.SecurityPostureConfig {
@@ -5888,6 +6034,27 @@ func flattenClusterAddonsConfig(c *container.AddonsConfig) []map[string]interfac
 				"enabled": c.ParallelstoreCsiDriverConfig.Enabled,
 			},
 		}
+	}
+	if c.RayOperatorConfig != nil {
+		rayConfig := c.RayOperatorConfig
+		rayMap := map[string]interface{}{
+			"enabled": rayConfig.Enabled,
+		}
+		if rayConfig.RayClusterLoggingConfig != nil {
+			rayMap["ray_cluster_logging_config"] = []map[string]interface{}{
+				{
+					"enabled": rayConfig.RayClusterLoggingConfig.Enabled,
+				},
+			}
+		}
+		if rayConfig.RayClusterMonitoringConfig != nil {
+			rayMap["ray_cluster_monitoring_config"] = []map[string]interface{}{
+				{
+					"enabled": rayConfig.RayClusterMonitoringConfig.Enabled,
+				},
+			}
+		}
+		result["ray_operator_config"] = []map[string]interface{}{rayMap}
 	}
 
 	if c.IstioConfig != nil {

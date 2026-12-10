@@ -45,6 +45,14 @@ func (m *gcpClient) options() ([]option.ClientOption, error) {
 	return opts, nil
 }
 
+func (m *gcpClient) restOptions() ([]option.ClientOption, error) {
+	opts, err := m.config.RESTClientOptions()
+	if err != nil {
+		return nil, err
+	}
+	return opts, nil
+}
+
 func (m *gcpClient) client(ctx context.Context) (*api.Client, error) {
 	opts, err := m.options()
 	if err != nil {
@@ -73,23 +81,18 @@ func (m *gcpClient) catalogClient(ctx context.Context) (*api.CatalogClient, erro
 	return grpcClient, err
 }
 
-func (m *gcpClient) dataTaxonomyClient(ctx context.Context, location string) (*api.DataTaxonomyClient, error) {
-	opts, err := m.options()
+func (m *gcpClient) catalogRESTClient(ctx context.Context) (*api.CatalogClient, error) {
+	opts, err := m.config.RESTClientOptions()
 	if err != nil {
 		return nil, err
 	}
 
-	if location != "" {
-		endpoint := fmt.Sprintf("dataplex.%s.rep.googleapis.com:443", location)
-		opts = append(opts, option.WithEndpoint(endpoint))
-	}
-
-	grpcClient, err := api.NewDataTaxonomyClient(ctx, opts...)
+	restClient, err := api.NewCatalogRESTClient(ctx, opts...)
 	if err != nil {
-		return nil, fmt.Errorf("building dataplex data taxonomy client: %w", err)
+		return nil, fmt.Errorf("building dataplex catalog client: %w", err)
 	}
 
-	return grpcClient, err
+	return restClient, nil
 }
 
 func (m *gcpClient) dataProductClient(ctx context.Context) (*api.DataProductClient, error) {
@@ -101,6 +104,34 @@ func (m *gcpClient) dataProductClient(ctx context.Context) (*api.DataProductClie
 	restClient, err := api.NewDataProductRESTClient(ctx, opts...)
 	if err != nil {
 		return nil, fmt.Errorf("building dataplex data product client: %w", err)
+	}
+
+	return restClient, nil
+}
+
+func (m *gcpClient) dataScanRESTClient(ctx context.Context) (*api.DataScanClient, error) {
+	opts, err := m.restOptions()
+	if err != nil {
+		return nil, err
+	}
+
+	restClient, err := api.NewDataScanRESTClient(ctx, opts...)
+	if err != nil {
+		return nil, fmt.Errorf("building dataplex data scan REST client: %w", err)
+	}
+
+	return restClient, err
+}
+
+func (m *gcpClient) businessGlossaryClient(ctx context.Context) (*api.BusinessGlossaryClient, error) {
+	opts, err := m.restOptions()
+	if err != nil {
+		return nil, err
+	}
+
+	restClient, err := api.NewBusinessGlossaryRESTClient(ctx, opts...)
+	if err != nil {
+		return nil, fmt.Errorf("building dataplex business glossary REST client: %w", err)
 	}
 
 	return restClient, nil

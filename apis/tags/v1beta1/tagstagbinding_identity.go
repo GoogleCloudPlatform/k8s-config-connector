@@ -50,6 +50,8 @@ func (i *TagsTagBindingIdentity) FromExternal(ref string) error {
 
 	ref = strings.TrimPrefix(ref, "//cloudresourcemanager.googleapis.com/")
 
+	// The Tags API percent-encodes the full parent resource name into one path
+	// segment. Preserve that encoding so the identity can be sent back unchanged.
 	tokens := strings.Split(ref, "/")
 	if len(tokens) == 4 && tokens[0] == "tagBindings" && tokens[2] == "tagValues" {
 		i.Parent = tokens[1]

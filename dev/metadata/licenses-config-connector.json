@@ -13,12 +13,12 @@
   },
   {
     "name": "cel.dev/expr",
-    "sum": "h1:1KrZg61W6TWSxuNZ37Xy49ps13NUovb66QLprthtwi4=",
-    "version": "v0.25.1",
+    "sum": "h1:A2jO8jwOugrrovveCWfj0KEZOfqiLgAcwjpHPhzIGw0=",
+    "version": "v0.25.3",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cel.dev/expr@v0.25.1?tab=licenses"
+        "https://pkg.go.dev/cel.dev/expr@v0.25.3?tab=licenses"
       ],
       "mustShipCode": false
     }
@@ -37,48 +37,96 @@
   },
   {
     "name": "cloud.google.com/go/accesscontextmanager",
-    "sum": "h1:aKIfg7Jyc73pe8bzx0zypNdS5gfFdSvFvB8YNA9k2kA=",
-    "version": "v1.9.7",
+    "sum": "h1:50ofyZiGo2yL3Wt1gZ0j0QnD9y3YrhhcwX0N08uS6KY=",
+    "version": "v1.14.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/accesscontextmanager@v1.9.7?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/accesscontextmanager@v1.14.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/agentidentity",
+    "sum": "h1:RTNCl8dWJ7Qq/4OnEtylJW7WL3lm52UVOvhQdLdNIuA=",
+    "version": "v0.1.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/agentidentity@v0.1.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/agentregistry",
+    "sum": "h1:TojVrdZWDwezkyYgYYUaCcXtrNHiJXancjMjEMb5774=",
+    "version": "v0.2.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/agentregistry@v0.2.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/aiplatform",
-    "sum": "h1:Qc8tv4DD6IbQfDKDd1Hu2qeGeYxTKTeZ7GH0vQrLAm8=",
-    "version": "v1.116.0",
+    "sum": "h1:3Uqc0p/Kalpm8KeFEzNd06wXFvgGonZUFbVZ+6mhyVY=",
+    "version": "v1.127.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/aiplatform@v1.116.0?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/aiplatform@v1.127.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/alloydb",
-    "sum": "h1:p9SbcJhdi6s39SAIpz4lpJJTkfboSQUCwDd7go0bJ6o=",
-    "version": "v1.20.0",
+    "sum": "h1:0dEO3f77cOnzyMOv7pfPJzRoK9aFEfWGeL7rABnYDUE=",
+    "version": "v1.31.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/alloydb@v1.20.0?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/alloydb@v1.31.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/apigateway",
-    "sum": "h1:ehKUTy+QFsb3n07fEi18S2dpDDjCV4UlRyrbwfZV3Zk=",
-    "version": "v1.7.7",
+    "sum": "h1:fpSMzMpRFOS3OAQBdiX3LIKNEGYe0ley2EI+lGaCK2s=",
+    "version": "v1.12.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/apigateway@v1.7.7?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/apigateway@v1.12.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/apigeeregistry",
+    "sum": "h1:S0DHrbgpO8/b+YJY/Af2rEQ5d7dkiO1LB59UdvkS6Aw=",
+    "version": "v1.0.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/apigeeregistry@v1.0.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/apihub",
+    "sum": "h1:h1OKaMeHyrosjfRBCKJqNUSQzPRFYwBbstRGCGcWNyA=",
+    "version": "v1.0.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/apihub@v1.0.0?tab=licenses"
       ],
       "mustShipCode": false
     }
@@ -96,8 +144,20 @@
     }
   },
   {
+    "name": "cloud.google.com/go/appengine",
+    "sum": "h1:K7U9ZmXApr0kFoPRIUSyURncoctlBjttZArjixWqt1E=",
+    "version": "v1.17.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/appengine@v1.17.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
     "name": "cloud.google.com/go/apphub",
-    "sum": "h1:RJ38Qn1lIQH2YOQUboeVX9zUcPpG00NuzRrbowFeup0=",
+    "sum": "",
     "version": "v0.4.0",
     "licenseInfo": {
       "license": "Apache-2.0",
@@ -108,397 +168,769 @@
     }
   },
   {
-    "name": "cloud.google.com/go/asset",
-    "sum": "h1:81Ru5hjHfiGtk+u/Ix69eaWieKpvm7Ce7UHtcZhOLbk=",
-    "version": "v1.22.0",
+    "name": "cloud.google.com/go/artifactregistry",
+    "sum": "h1:CWAoXkJBX02h68W7Z2ZNBqvH1wxET3s+fnKZcn2gM3c=",
+    "version": "v1.25.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/asset@v1.22.0?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/artifactregistry@v1.25.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/asset",
+    "sum": "h1:Lj2lg/FB7VIBAkvUTVVx7Z9HRSPyVw7WN9butFJSONg=",
+    "version": "v1.27.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/asset@v1.27.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/assuredworkloads",
+    "sum": "h1:jk+W89a1UsdIzybt/UbRMRlJTXCqQaGuKCoFNz7nUb4=",
+    "version": "v1.18.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/assuredworkloads@v1.18.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/auth",
-    "sum": "h1:+Nbt5Ev0xEqxlNjd6c+yYUeosQ5TtEUaNcN/3FozlaM=",
-    "version": "v0.18.2",
+    "sum": "h1:jW1ZLFy9oa5ai8LOI40z6s+DL1cO/L1KSm9hVGnibn8=",
+    "version": "v0.24.1-0.20261001053825-dbc26066f70a",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/auth@v0.18.2?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/auth@v0.24.1-0.20261001053825-dbc26066f70a?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/auth/oauth2adapt",
-    "sum": "h1:keo8NaayQZ6wimpNSmW5OPc283g65QNIiLpZnkHRbnc=",
-    "version": "v0.2.8",
+    "sum": "h1:FY8oSZpCYoUNv6QxVODuMjQz4IlSOVeiQtZ08vLPz88=",
+    "version": "v0.3.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/auth/oauth2adapt@v0.2.8?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/auth/oauth2adapt@v0.3.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/backupdr",
-    "sum": "h1:Li555lIgwiURa9RjqZi1ry1pPOGzpE5pmI98szXyGAc=",
-    "version": "v1.6.0",
+    "sum": "h1:DarV1vWZje5mhYxqhvURsBJF5fJ5esDF0uAz5asWbgQ=",
+    "version": "v1.20.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/backupdr@v1.6.0?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/backupdr@v1.20.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/batch",
-    "sum": "h1:r5DEMPNXZk1as36Le3DaNQTRhhnR+E95a99SFxwF52o=",
-    "version": "v1.14.0",
+    "sum": "h1:i4xCFKCvzfkSldUPYWL+DgBpKVTC3N8DSK6E9rFSbqQ=",
+    "version": "v1.19.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/batch@v1.14.0?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/batch@v1.19.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/beyondcorp",
+    "sum": "h1:SHAZlC51z6ZO/OZZABnrI/Yk/z3GkhBREQC7qtgTo2I=",
+    "version": "v1.7.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/beyondcorp@v1.7.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/biglake",
+    "sum": "h1:kSbVNs0zdRw8Yh/jjQaK7tgYejBsp5e4FAXhQJvrKhk=",
+    "version": "v1.6.1",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/biglake@v1.6.1?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/bigquery",
-    "sum": "h1:v//GZwdhtmCbZ87rOnxz7pectOGFS1GNRvrGTvLzka4=",
-    "version": "v1.73.1",
+    "sum": "h1:WeHJtrSOCd6FRzp5TgQWBmUuJvudHsD4o01S0ApzlyU=",
+    "version": "v1.86.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/bigquery@v1.73.1?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/bigquery@v1.86.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/bigtable",
-    "sum": "h1:SREvT4jLhJQZXUjsLmFs/1SMQJ+rKEj1cJuPE9liQs8=",
-    "version": "v1.42.0",
+    "sum": "h1:fkf7bI0DBkKN85uRrfEEpkbufSc48b4PVIZCRud3xRk=",
+    "version": "v1.58.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/bigtable@v1.42.0?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/bigtable@v1.58.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/billing",
-    "sum": "h1:nbQjTXkpgB/E4XnYZQwcZnR63QFsbFwJ9DGsNg61Ghg=",
-    "version": "v1.21.0",
+    "sum": "h1:6RRjbRd6iZKZFb7/MgRvmXKq/Ism02ckkZLJazj4CQ0=",
+    "version": "v1.26.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/billing@v1.21.0?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/billing@v1.26.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/certificatemanager",
-    "sum": "h1:v5X8X+THKrS9OFZb6k0GRDP1WQxLXTdMko7OInBliw4=",
-    "version": "v1.9.6",
+    "sum": "h1:31fCXgMFDLSXh9HeF2M6hLE+dPF/1UFyIJXLmqpr41g=",
+    "version": "v1.14.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/certificatemanager@v1.9.6?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/certificatemanager@v1.14.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/ces",
+    "sum": "h1:jmwyCu/L58us5q4s9Ay19Pw2YE4MtmZiBynC5v4XdpI=",
+    "version": "v1.0.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/ces@v1.0.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/channel",
+    "sum": "h1:lvEuQo7hmVsgedO9aLaIBvXRVg5EoK3jskKdYJl+Vyg=",
+    "version": "v1.26.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/channel@v1.26.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/chronicle",
+    "sum": "h1:JgtODif0kiGjBH72OuDsWQ77tDbC44CpcEwCIM1Uj2Q=",
+    "version": "v1.5.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/chronicle@v1.5.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/cloudbuild",
-    "sum": "h1:Fkg+iJdN7bfICZJzLr/XV+k9aVxXS/hakIlhjDIRIDw=",
-    "version": "v1.25.0",
+    "sum": "h1:iOvtaQAcMmdLJaseR6qV76RgFHAAwZlwbpHwWMTqIdo=",
+    "version": "v1.30.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/cloudbuild@v1.25.0?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/cloudbuild@v1.30.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/cloudcontrolspartner",
+    "sum": "h1:Y9juxFwDctW0bNRc6Vx3khcugfMVNR6ZSnW0CVVEqz8=",
+    "version": "v1.4.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/cloudcontrolspartner@v1.4.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/clouddms",
+    "sum": "h1:/oIzRKf/FgUYqSBwSnwrrtJPkSQ2EMzY8UHQwhGXoJk=",
+    "version": "v1.13.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/clouddms@v1.13.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/cloudquotas",
-    "sum": "h1:BvAxucMeKH+yuvpHzK8Aw/YlNg4ud8vEMpEe57SkLXU=",
-    "version": "v1.4.0",
+    "sum": "h1:/V18B5MjitIfA1Ggb3p0nLFjdZutlaUeiEnx53JVxeQ=",
+    "version": "v1.11.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/cloudquotas@v1.4.0?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/cloudquotas@v1.11.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/cloudsecuritycompliance",
+    "sum": "h1:CB/BJL7Ye+8EG7T1pKUZQ5/vcbJFFdNWtn2kVDPMSr4=",
+    "version": "v1.0.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/cloudsecuritycompliance@v1.0.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/cloudtasks",
-    "sum": "h1:H2v8GEolNtMFfYzUpZBaZbydqU7drpyo99GtAgA+m4I=",
-    "version": "v1.13.7",
+    "sum": "h1:9/hJzEQwxHO3LAnRQZq4CoBgLRunU58jSIgYA0JM2ww=",
+    "version": "v1.21.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/cloudtasks@v1.13.7?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/cloudtasks@v1.21.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/compute",
-    "sum": "h1:4CKmnpO+40z44bKG5bdcKxQ7ocNpRtOc9SCLLUzze1w=",
-    "version": "v1.54.0",
+    "sum": "h1:7MmuzeAxlG5MOG5PQD2NLtyYR6bWjkvGljRu7pByoRU=",
+    "version": "v1.64.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/compute@v1.54.0?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/compute@v1.64.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/compute/metadata",
-    "sum": "h1:pDUj4QMoPejqq20dK0Pg2N4yG9zIkYGdBtwLoEkH9Zs=",
-    "version": "v0.9.0",
+    "sum": "h1:pyKMUQSwchgkIBBJGdILqQbs/BNJXqwSA7Ej6LAvvtY=",
+    "version": "v0.10.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/compute/metadata@v0.9.0?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/compute/metadata@v0.10.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/config",
+    "sum": "h1:4JWrezSQJFjg42XPG74m3Gs50E2kIXvhV8aiCodSKQA=",
+    "version": "v1.15.1",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/config@v1.15.1?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/configdelivery",
+    "sum": "h1:Wy9ZzeOmPhEPE96IC3CQWluQoa6rH52JG3/8duj/Qk4=",
+    "version": "v0.1.1",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/configdelivery@v0.1.1?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/contactcenterinsights",
+    "sum": "h1:VzNZG5RxHhRWlhmPg3GHUmPDqsZXbHq1GJ9yw6ISJbY=",
+    "version": "v1.22.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/contactcenterinsights@v1.22.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/container",
+    "sum": "h1:ySw+ybbeCaoEoYunWQjpcA96n+NG9echRil1/BMirIQ=",
+    "version": "v1.56.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/container@v1.56.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/datacatalog",
-    "sum": "h1:bCRKA8uSQN8wGW3Tw0gwko4E9a64GRmbW1nCblhgC2k=",
-    "version": "v1.26.1",
+    "sum": "h1:8V80PpoAGdOOr2QhBrp4wZ66MDCbATdAB/fmVmo5rlU=",
+    "version": "v1.33.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/datacatalog@v1.26.1?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/datacatalog@v1.33.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/dataflow",
-    "sum": "h1:Z+UYlGrE+IoB+5IAN4/qWdPKO0IpIK9bs2Dy40HK6lg=",
-    "version": "v0.11.1",
+    "sum": "h1:KGe5mDorMqY9+lSrXECswFliFY9pfJqs6hpGI/ZR2XE=",
+    "version": "v0.18.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/dataflow@v0.11.1?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/dataflow@v0.18.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/dataform",
-    "sum": "h1:yf6Up6m1FUt+YB5CBgNtIZfz2OzjuNBdzZWV3SLSVNE=",
-    "version": "v0.12.1",
+    "sum": "h1:EExrLoU1kh8wYxjeRW/LUIlC4yk4QW5ikoZMbI0mgtE=",
+    "version": "v1.0.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/dataform@v0.12.1?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/dataform@v1.0.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/datalabeling",
+    "sum": "h1:hlmO3GBCfiU23UovEKnJoKDKzr+7Du5x1UxXm+4U5AY=",
+    "version": "v0.14.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/datalabeling@v0.14.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/dataplex",
-    "sum": "h1:rROI3iqMVI9nXT701ULoFRETQVAOAPC3mPSWFDxXFl0=",
-    "version": "v1.28.0",
+    "sum": "h1:r4O6RHEkwHr41ItsTUym0ZgH1iDf48R+W8fI7KoMNl8=",
+    "version": "v1.36.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/dataplex@v1.28.0?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/dataplex@v1.36.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/dataproc/v2",
-    "sum": "h1:I/Yux/d8uaxf3W+d59kolGTOc52+VZaL6RzJw7oDOeg=",
-    "version": "v2.15.0",
+    "sum": "h1:N4KUKCot4GBEe/ncmbJAMiS3qhZ/+YukpsTF0HHh+ys=",
+    "version": "v2.28.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/dataproc/v2@v2.15.0?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/dataproc/v2@v2.28.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/datastream",
-    "sum": "h1:7PKeDpksi8nbOR4gspmNokzsr0q/uRzDIt20bR3BtRs=",
-    "version": "v1.15.1",
+    "sum": "h1:/Xv8hdolIN5SpMgxiiuDc8AncfEuXU9TWRhvQkngCq8=",
+    "version": "v1.20.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/datastream@v1.15.1?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/datastream@v1.20.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/deploy",
-    "sum": "h1:QU8gLXsXDRqLyEWNrI6zJiVzuuOBX/WpMi4p0oexV+c=",
-    "version": "v1.27.3",
+    "sum": "h1:vA9yH8EEXOsq1caJpvkJl9wJYA9VU8xuU45V7iC9XHk=",
+    "version": "v1.32.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/deploy@v1.27.3?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/deploy@v1.32.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/designcenter",
+    "sum": "h1:4N/M0gtGpvj9G+BXgc7fousfwlDG8EX5hjmigp8XyuM=",
+    "version": "v0.1.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/designcenter@v0.1.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/developerconnect",
+    "sum": "h1:R+IbcxBslrVx1aka0r7fQ8UhO7oZ3JvYwg3Mk6tFnXU=",
+    "version": "v1.1.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/developerconnect@v1.1.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/devicestreaming",
+    "sum": "h1:+yVSFN0uTmhUFd5U8nu6MSLpkNd4DFGHDVIQLmTTx1I=",
+    "version": "v1.0.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/devicestreaming@v1.0.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/dialogflow",
+    "sum": "h1:4+CUAxOpYDn9Dam3UEoN86nHNkGpDDwvqjUl/U9dmzQ=",
+    "version": "v1.87.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/dialogflow@v1.87.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/discoveryengine",
-    "sum": "h1:NQFGHmvIPHwZW/IT8zfMFPjJDwaJAlrMBL/FTi2toLU=",
-    "version": "v1.22.0",
+    "sum": "h1:Ju67CH/5+Sw4UINh8CBWmc62cmR322Q8/yMH5H/Id9E=",
+    "version": "v1.38.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/discoveryengine@v1.22.0?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/discoveryengine@v1.38.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/dlp",
+    "sum": "h1:/prU5AN590nNArmU6qERiSkRNsixwPaOKYnnmriBGGg=",
+    "version": "v1.38.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/dlp@v1.38.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/documentai",
-    "sum": "h1:cAhuqgmk0KkhQmlpWp+/Vo/V9sTaFarKof663urdGps=",
-    "version": "v1.41.0",
+    "sum": "h1:eG5YyPWLKxQHio5fkpNw6tS0i4/GCs7Uzp2GBebvPUY=",
+    "version": "v1.51.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/documentai@v1.41.0?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/documentai@v1.51.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/edgecontainer",
-    "sum": "h1:6KTQo6Qf0iEtfPVotlG7orazEO1I93Ham0PMlkHYpdQ=",
-    "version": "v1.4.4",
+    "sum": "h1:9S7YGenFNDVMoh5tulCbSniETQ+XxgjDDie/sEhdkw8=",
+    "version": "v1.9.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/edgecontainer@v1.4.4?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/edgecontainer@v1.9.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/edgenetwork",
+    "sum": "h1:NqbeFQF9jB6Mwf1bGyZhAn4QrgVk+dhhciA4sj6md8I=",
+    "version": "v1.8.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/edgenetwork@v1.8.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/essentialcontacts",
-    "sum": "h1:v9sO4IHFuwplaOuDnEXZFtfOrjw2bi11TSIVp5PnAU4=",
-    "version": "v1.7.7",
+    "sum": "h1:+AtGn+hYLdr62sMqP0ZGMRzp9A4t+MSWe8eZoD/ho+M=",
+    "version": "v1.12.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/essentialcontacts@v1.7.7?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/essentialcontacts@v1.12.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/eventarc",
-    "sum": "h1:8WWG1/ogInYur1NQjML6EMHQ0ZBzAdMDGlUVpLD56cI=",
-    "version": "v1.18.0",
+    "sum": "h1:/EUAdoBWSlqQRbpQYTV2Msmg4esw3Mum3tEU7zkhLi4=",
+    "version": "v1.23.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/eventarc@v1.18.0?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/eventarc@v1.23.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/filestore",
+    "sum": "h1:ZYFAnP4elMogIQAXFwPx4nKpcvY0dJOZV+zl2l50MGQ=",
+    "version": "v1.15.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/filestore@v1.15.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/financialservices",
+    "sum": "h1:tGTgQMValhZHvSA71gU11jxZyfigVeRj3SWFzJZpyec=",
+    "version": "v1.2.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/financialservices@v1.2.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/firestore",
-    "sum": "h1:BhopUsx7kh6NFx77ccRsHhrtkbJUmDAxNY3uapWdjcM=",
-    "version": "v1.21.0",
+    "sum": "h1:avooeboIq37vKXobrbPUFhFBxS/c3FqmWoX0xs8dO6E=",
+    "version": "v1.22.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/firestore@v1.21.0?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/firestore@v1.22.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/ftp",
+    "sum": "h1:Wjiw9KBu1fmsG66Eq823ZYC8F8UpB+B+ttmZno5Wdgk=",
+    "version": "v0.3.1",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/ftp@v0.3.1?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/geminidataanalytics",
+    "sum": "h1:uIN4auPsApA5yuSddAjTUtPySf73BwIeoScSol7JMco=",
+    "version": "v1.6.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/geminidataanalytics@v1.6.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/gkebackup",
-    "sum": "h1:gUgI3lZJYALZsHXE7YJOKI8bMpoAX/tF6jnNugvzT1g=",
-    "version": "v1.8.1",
+    "sum": "h1:QyeJc4XPqV0hzoAcAQIi8YMveT8eRI21oOK16qKItJo=",
+    "version": "v1.13.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/gkebackup@v1.8.1?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/gkebackup@v1.13.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/gkemulticloud",
+    "sum": "h1:MTqEPjiNVY9bcliSfQR23HHaTPlfFinDh+4ARB5Gn14=",
+    "version": "v1.11.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/gkemulticloud@v1.11.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/grafeas",
+    "sum": "h1:biP1LzYdhY7/TqfqS6x0tSAKHxCj+brNmQECMFL9WFY=",
+    "version": "v0.5.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/grafeas@v0.5.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/gsuiteaddons",
+    "sum": "h1:kz9DyBk84wZCda2Rdha1MOIf7/9x6R+N+LuH9B3zYFs=",
+    "version": "v1.12.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/gsuiteaddons@v1.12.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/hypercomputecluster",
+    "sum": "h1:IHWk/MfToCxdht2poItU8Bb7FgEJapd6bQbWTJqOl/Y=",
+    "version": "v1.1.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/hypercomputecluster@v1.1.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/iam",
-    "sum": "h1:+vMINPiDF2ognBJ97ABAYYwRgsaqxPbQDlMnbHMjolc=",
-    "version": "v1.5.3",
+    "sum": "h1:i6EXLKyIi0Sh72p+5+Fz0PfnzB63bkneVpaBCGrjlWs=",
+    "version": "v1.15.1",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/iam@v1.5.3?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/iam@v1.15.1?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/iap",
-    "sum": "h1:Ff/R+UvFYrJ4YkqdHX4gGB2wLhqO3fHjp32D60kTe7c=",
-    "version": "v1.12.0",
+    "sum": "h1:BDAVJy+juq7cMRumIx9toc4pt1K7zXoZdAI3lDD6D3g=",
+    "version": "v1.17.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/iap@v1.12.0?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/iap@v1.17.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/kms",
-    "sum": "h1:gVqvGGUmz0nYCmtoxWmdc1wli2L1apgP8U4fghPGSbQ=",
-    "version": "v1.25.0",
+    "sum": "h1:LS8N92OxFDgOLg5NCo3OmbvjtQAIVT5gUHVLKIDHaFE=",
+    "version": "v1.31.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/kms@v1.25.0?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/kms@v1.31.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/licensemanager",
+    "sum": "h1:qbp9bikJRHgvO3gixNT8ul1cIhs7dVk+TNcm6v2XZow=",
+    "version": "v1.1.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/licensemanager@v1.1.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/logging",
-    "sum": "h1:qqlHCBvieJT9Cdq4QqYx1KPadCQ2noD4FK02eNqHAjA=",
-    "version": "v1.13.2",
+    "sum": "h1:Grn9NZsh87BO5+CEtZFFdj5mXEAnrlPFEdHDMVo9p8Y=",
+    "version": "v1.21.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/logging@v1.13.2?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/logging@v1.21.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/longrunning",
-    "sum": "h1:LiKK77J3bx5gDLi4SMViHixjD2ohlkwBi+mKA7EhfW8=",
-    "version": "v0.8.0",
+    "sum": "h1:aGonu6LHQl38DyozLs2jxGieI4Ixk+7GTnmHVcHt8zA=",
+    "version": "v1.5.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/longrunning@v0.8.0?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/longrunning@v1.5.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/lustre",
+    "sum": "h1:yDbUqEp//0MZYT51xpxUrLNrAtxUNtP6u8hV/oINMtM=",
+    "version": "v1.3.1",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/lustre@v1.3.1?tab=licenses"
       ],
       "mustShipCode": false
     }
@@ -516,145 +948,241 @@
     }
   },
   {
-    "name": "cloud.google.com/go/memorystore",
-    "sum": "h1:5xzg54mT4PrgXF0uQH8mig0AJNQIR8urzYAchI2zZOQ=",
-    "version": "v0.4.0",
+    "name": "cloud.google.com/go/maps",
+    "sum": "h1:wnaL0IgoQKzKYhCTzGjpKdNI9h5FRoPF8hjfilXiAlE=",
+    "version": "v1.43.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/memorystore@v0.4.0?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/maps@v1.43.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/memorystore",
+    "sum": "h1:zgOYis9m7IGAY9TqtYIDS6NgCptYhPQcfRL8rQKag3I=",
+    "version": "v1.9.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/memorystore@v1.9.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/metastore",
-    "sum": "h1:nfyUDD9AeKIs6btY5buQ1No0OVco20WpX9wIruL8UOA=",
-    "version": "v1.14.8",
+    "sum": "h1:oAFi3AkO9YZHoDYXo3cbLXlBS4PUUxe5/9kR+q4ta1g=",
+    "version": "v1.19.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/metastore@v1.14.8?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/metastore@v1.19.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/migrationcenter",
+    "sum": "h1:7+BzWJbfj+E+VRfi2dYfNK8qHvonWMwaJpUloxl+V9s=",
+    "version": "v1.6.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/migrationcenter@v1.6.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/modelarmor",
+    "sum": "h1:vGRxxlBHRDKH9D66vfFeC2nTG4eRMNJ1DMPxa6NG3bE=",
+    "version": "v1.0.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/modelarmor@v1.0.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/monitoring",
-    "sum": "h1:dde+gMNc0UhPZD1Azu6at2e79bfdztVDS5lvhOdsgaE=",
-    "version": "v1.24.3",
+    "sum": "h1:r/d+JUbyKmJ8b07iznuKfzVzrIXTWxHQ3lBRm3x2LlY=",
+    "version": "v1.30.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/monitoring@v1.24.3?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/monitoring@v1.30.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/netapp",
-    "sum": "h1:xzzDJuCZvP2FKXIzsM70ghTT+VcCg+nN/PgfRQKvT9M=",
-    "version": "v1.12.0",
+    "sum": "h1:wJkaYGu6oblmHa+AIV/MdDY1cg/2BlN0webnI/0Xy2Y=",
+    "version": "v1.21.1",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/netapp@v1.12.0?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/netapp@v1.21.1?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/networkconnectivity",
+    "sum": "h1:ieYJjbUn2L9ZSzEB9+qKgtoD3/l1/qAnId/Z6KE4ZBo=",
+    "version": "v1.27.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/networkconnectivity@v1.27.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/networkmanagement",
-    "sum": "h1:ibvtNUXQj07zlSbfwmS11YWan4+W8tQ/2L7zXOZ4V7U=",
-    "version": "v1.22.0",
+    "sum": "h1:x4U4osf+1qmq7/FRIfjM781mJSeXhmjoDWrbhB4f3Mo=",
+    "version": "v1.28.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/networkmanagement@v1.22.0?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/networkmanagement@v1.28.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/networksecurity",
-    "sum": "h1:+ahtCqEqwHw3a3UIeG21vT817xt9kkDDAO6k9+LCc18=",
-    "version": "v0.11.0",
+    "sum": "h1:6rH2+St9F9n6r49bZ0u7X0Bp7tmWkE0ZguYCWU69xKc=",
+    "version": "v0.17.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/networksecurity@v0.11.0?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/networksecurity@v0.17.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/networkservices",
-    "sum": "h1:aCKiXdS8I4AWg8OoX7paBo5uqHmVEPwJvBZUDePpklE=",
-    "version": "v0.6.0",
+    "sum": "h1:mKB4B+5WjQjftUSzeq7OylfWArz4xTyNxchrNCPiJ60=",
+    "version": "v1.4.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/networkservices@v0.6.0?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/networkservices@v1.4.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/notebooks",
-    "sum": "h1:g5LTI1LHa/86abDTWd8nrq7/4qq8oFhVx1SmnNpZLVg=",
-    "version": "v1.12.7",
+    "sum": "h1:fiezRHPH/H4HatBxbzEQljlmDV8MBv2ffWs1Z6TyHhw=",
+    "version": "v1.17.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/notebooks@v1.12.7?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/notebooks@v1.17.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/observability",
+    "sum": "h1:re04sRki2fw5eLHmDHrCyaQlzv7hfPm30jC1bbmWZFg=",
+    "version": "v0.1.1",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/observability@v0.1.1?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/oracledatabase",
+    "sum": "h1:18v7ELW3Wmq5BlWTns6IBQ3oDi/OmA58kKKb4/5B/e4=",
+    "version": "v1.5.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/oracledatabase@v1.5.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/orchestration",
-    "sum": "h1:TVWDiZyvcflLFeTQH2GexHmtJ6iUSjzr0zsSiT338dA=",
-    "version": "v1.11.10",
+    "sum": "h1:aVakYx6wLQV8I8ZDydplEKzQ2+hTJ3Qh/lU5/mwijQA=",
+    "version": "v1.16.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/orchestration@v1.11.10?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/orchestration@v1.16.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/orgpolicy",
-    "sum": "h1:0hq12wxNwcfUMojr5j3EjWECSInIuyYDhkAWXTomRhc=",
-    "version": "v1.15.1",
+    "sum": "h1:kpVcE/OsC5aAzHCsAiuQSg3+s6ILzgPTuPZyS7n7ejA=",
+    "version": "v1.20.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/orgpolicy@v1.15.1?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/orgpolicy@v1.20.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/osconfig",
-    "sum": "h1:0L635e0OSdWylzE/v40Riko6p142PVmWL8Rt+9fbPO4=",
-    "version": "v1.16.0",
+    "sum": "h1:jpq0DNmjS4FkTbNILFdp03uZUQt8D2izpUtgtmSDieQ=",
+    "version": "v1.21.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/osconfig@v1.16.0?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/osconfig@v1.21.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/oslogin",
+    "sum": "h1:OkccORMcY2XEHwN5+AP0XH/SCUNBl39GGjaQuSCVcIw=",
+    "version": "v1.18.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/oslogin@v1.18.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/parallelstore",
+    "sum": "h1:VXi9dggRgjugOoSC2iCsdwSmfqwqoSj1H6Tn9ALjl2E=",
+    "version": "v1.2.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/parallelstore@v1.2.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/parametermanager",
-    "sum": "h1:hmT52JUztk7pTLbTdAlXavZaiR6FfArH4CPTtmy635g=",
-    "version": "v0.3.1",
+    "sum": "h1:4v/Ra8K5GR8TtK+JCIx6xVDZX9nH9ZEtG1MGNsHUU98=",
+    "version": "v1.1.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/parametermanager@v0.3.1?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/parametermanager@v1.1.0?tab=licenses"
       ],
       "mustShipCode": false
     }
@@ -673,72 +1201,96 @@
   },
   {
     "name": "cloud.google.com/go/pubsub/v2",
-    "sum": "h1:DgAN907x+sP0nScYfBzneRiIhWoXcpCD8ZAut8WX9vs=",
-    "version": "v2.3.0",
+    "sum": "h1:+TwXJr78P9RrMV3S8lKHIhJo2E99jI7ta65e+ujJjts=",
+    "version": "v2.5.1",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/pubsub/v2@v2.3.0?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/pubsub/v2@v2.5.1?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/recaptchaenterprise/v2",
-    "sum": "h1:zHaPdgmV3LmzaUfn9Xiiqp5zE1Y16f0O8XCwERrAs2E=",
-    "version": "v2.21.0",
+    "sum": "h1:9qDHoQtUIZ8FDN5uFAfnNz8jyyXdpAJf6rMN4ZMmMcU=",
+    "version": "v2.26.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/recaptchaenterprise/v2@v2.21.0?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/recaptchaenterprise/v2@v2.26.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/redis",
-    "sum": "h1:6LI8zSt+vmE3WQ7hE5GsJ13CbJBLV1qUw6B7CY31Wcw=",
-    "version": "v1.18.3",
+    "sum": "h1:AoJGdFMQob09WpEzDl+k+RTsbe9Nnq3jkNBnXBBRV2I=",
+    "version": "v1.29.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/redis@v1.18.3?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/redis@v1.29.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/resourcemanager",
-    "sum": "h1:oPZKIdjyVTuag+D4HF7HO0mnSqcqgjcuA18xblwA0V0=",
-    "version": "v1.10.7",
+    "sum": "h1:OwcTLrKaly0SMPoYHssPG4FBzRF0tyimeySOFD/YPJ0=",
+    "version": "v1.15.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/resourcemanager@v1.10.7?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/resourcemanager@v1.15.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/retail",
+    "sum": "h1:nJnfVzX+GOIe+PwDNSYG080ydirDzoD53z+c3y7ZzpU=",
+    "version": "v1.31.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/retail@v1.31.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/run",
-    "sum": "h1:4cwyNv9SUQEsQOf5/DfPKyMWYSA52p38/o119BgMhO4=",
-    "version": "v1.15.0",
+    "sum": "h1:gQJUy0//XNXXpiZs42KlbLPhbycxbpS2QymGRFlPXv4=",
+    "version": "v1.21.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/run@v1.15.0?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/run@v1.21.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/saasplatform",
+    "sum": "h1:FktrN10p0Dum0ZbNjLXg+JE9ktoistj+tFuJEABkDK4=",
+    "version": "v0.9.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/saasplatform@v0.9.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/secretmanager",
-    "sum": "h1:19QT7ZsLJ8FSP1k+4esQvuCD7npMJml6hYzilxVyT+k=",
-    "version": "v1.16.0",
+    "sum": "h1:GjE3NoyFXo7ipRPy26PMmg4oRX1Ra8fswH45r16rWV0=",
+    "version": "v1.20.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/secretmanager@v1.16.0?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/secretmanager@v1.20.0?tab=licenses"
       ],
       "mustShipCode": false
     }
@@ -757,72 +1309,252 @@
   },
   {
     "name": "cloud.google.com/go/security",
-    "sum": "h1:cF3FkCRRbRC1oXuaGZFl3qU2sdu2gP3iOAHKzL5y04Y=",
-    "version": "v1.19.2",
+    "sum": "h1:0xkc4JbFF6xCzMRpr5J5U/0mojdRQ6N0Uk0feGctViI=",
+    "version": "v1.24.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/security@v1.19.2?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/security@v1.24.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/securitycenter",
+    "sum": "h1:gSzE226LEdEcchRYY1gFCF1C99qGtuFy+jSR/VwPGn4=",
+    "version": "v1.49.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/securitycenter@v1.49.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/securitycentermanagement",
+    "sum": "h1:1oH0hTRrwS0Er8QVhrUR2ScQNSmupUAMorFHt45QN24=",
+    "version": "v1.6.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/securitycentermanagement@v1.6.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/securityposture",
+    "sum": "h1:B7F0GfoLWYNm60nB2BL2hfFuRJSTA0+f2IB9NDcFBD4=",
+    "version": "v1.2.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/securityposture@v1.2.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/servicedirectory",
+    "sum": "h1:+Hc+L4/b0S33b9vVqvjWyJGPzvMLhu0V3/sDv1PFSBY=",
+    "version": "v1.19.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/servicedirectory@v1.19.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/spanner",
-    "sum": "h1:HS+5TuEYZOVOXj9K+0EtrbTw7bKBLrMe3vgGsbnehmU=",
-    "version": "v1.88.0",
+    "sum": "h1:pLmq5/Fj+Yu6YGRBz9oMPm3ZRQIeG14FYBWFwhZZaIA=",
+    "version": "v1.96.1",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/spanner@v1.88.0?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/spanner@v1.96.1?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/speech",
-    "sum": "h1:ehOzN/IsAhjjAtWg4fI8A3iNtonb1N8yWjofVhSTv+c=",
-    "version": "v1.29.0",
+    "sum": "h1:jxWycO5+PfhBWxqnuJNDjNMi85zRK2Jcb4CVhOz6JcA=",
+    "version": "v1.35.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/speech@v1.29.0?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/speech@v1.35.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/sql",
+    "sum": "h1:r/Kvhb5kLzuPPFiDk0jCqP4mNA0dzDsYuO07fb15Wj8=",
+    "version": "v0.7.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/sql@v0.7.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/storage",
-    "sum": "h1:9p3yDzEN9Vet4JnbN90FECIw6n4FCXcKBK1scxtQnw8=",
-    "version": "v1.59.0",
+    "sum": "h1:SZq1t23NCI+e96dH77Dg3PEfsNNEjqO8zE5AnD8gVD0=",
+    "version": "v1.62.3",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/storage@v1.59.0?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/storage@v1.62.3?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/storageinsights",
+    "sum": "h1:cCr/DLk+kdBPG8/c9PY58HkhXCT5jJsJG6akvw44Xnc=",
+    "version": "v1.8.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/storageinsights@v1.8.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/talent",
+    "sum": "h1:/nZYKG20ZHfZDr7ikRuDnssxk8fuaDxGR+KH3iB4gak=",
+    "version": "v1.13.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/talent@v1.13.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/telcoautomation",
+    "sum": "h1:mDKfl4eR7QxggTIWCSRU3Z5CHHeLfrNl17/CsdgSc04=",
+    "version": "v1.8.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/telcoautomation@v1.8.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/translate",
+    "sum": "h1:6ecjspRHAOHU+x+e4HOK/2o+bzw7KHwu//eyLVf4TuM=",
+    "version": "v1.17.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/translate@v1.17.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/vectorsearch",
+    "sum": "h1:kiVZo/QPrd4GHHm1w39AWkTlHM9GvNa5wbC/hFrUfus=",
+    "version": "v1.3.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/vectorsearch@v1.3.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/video",
+    "sum": "h1:5vHBF0dAPmcW8dJ7lTRDI7I15p3x726G3pNIctnt7i8=",
+    "version": "v1.35.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/video@v1.35.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/visionai",
+    "sum": "h1:oOaxs0bzw6wNuBC+chOITg5SiN6EfEyI2ezmj4mawRw=",
+    "version": "v1.3.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/visionai@v1.3.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/vmmigration",
+    "sum": "h1:F2uqT8+JXvSywV381YoQ4To3RnJETRtPkvcbdWXGmgM=",
+    "version": "v1.15.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/vmmigration@v1.15.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/vmwareengine",
-    "sum": "h1:TKvULKbk44QrIx674cnoVjcZueXhyCAm2sNAJu/S1ds=",
-    "version": "v1.3.6",
+    "sum": "h1:TmHKgTRH+mjq2VaaxrNcXqWyeleX7YaJPvrfWFCn0eE=",
+    "version": "v1.8.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/vmwareengine@v1.3.6?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/vmwareengine@v1.8.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/websecurityscanner",
+    "sum": "h1:iV+hAXeEo8kKtFWDZWPp9Z0fsziZnuOt4nCCYp68RP0=",
+    "version": "v1.12.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/websecurityscanner@v1.12.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "cloud.google.com/go/workflows",
-    "sum": "h1:FGF6QEl3rtOSIHPOMZofWRVy3KNx26jDdgoYzJZ6ZhY=",
-    "version": "v1.14.3",
+    "sum": "h1:O5LlH7x1QovbDssany0TBe+hcSOcK5gPgIeaoByy0ZU=",
+    "version": "v1.19.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/cloud.google.com/go/workflows@v1.14.3?tab=licenses"
+        "https://pkg.go.dev/cloud.google.com/go/workflows@v1.19.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "cloud.google.com/go/workloadmanager",
+    "sum": "h1:vVVo72inuspd/NFsAJ8oL6/ckelx5NnMZVq6lNaYxo4=",
+    "version": "v1.1.0",
+    "licenseInfo": {
+      "license": "Apache-2.0",
+      "licenseURLs": [
+        "https://pkg.go.dev/cloud.google.com/go/workloadmanager@v1.1.0?tab=licenses"
       ],
       "mustShipCode": false
     }
@@ -877,36 +1609,36 @@
   },
   {
     "name": "github.com/GoogleCloudPlatform/opentelemetry-operations-go/detectors/gcp",
-    "sum": "h1:DHa2U07rk8syqvCge0QIGMCE1WxGj9njT44GH7zNJLQ=",
-    "version": "v1.31.0",
+    "sum": "h1:bN1gA3of5bXtbnLsRPrwfmbbe7A5UWFlcTHseujLnpc=",
+    "version": "v1.35.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/github.com/GoogleCloudPlatform/opentelemetry-operations-go/detectors/gcp@v1.31.0?tab=licenses"
+        "https://pkg.go.dev/github.com/GoogleCloudPlatform/opentelemetry-operations-go/detectors/gcp@v1.35.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "github.com/GoogleCloudPlatform/opentelemetry-operations-go/exporter/metric",
-    "sum": "h1:lhhYARPUu3LmHysQ/igznQphfzynnqI3D75oUyw1HXk=",
-    "version": "v0.54.0",
+    "sum": "h1:jLdiS1vO+XJFyDSWRHBx56r4s/NNtcl5J6KyCcWUX/w=",
+    "version": "v0.57.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/github.com/GoogleCloudPlatform/opentelemetry-operations-go/exporter/metric@v0.54.0?tab=licenses"
+        "https://pkg.go.dev/github.com/GoogleCloudPlatform/opentelemetry-operations-go/exporter/metric@v0.57.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "github.com/GoogleCloudPlatform/opentelemetry-operations-go/internal/resourcemapping",
-    "sum": "h1:s0WlVbf9qpvkh1c/uDAPElam0WrL7fHRIidgZJ7UqZI=",
-    "version": "v0.54.0",
+    "sum": "h1:RoO5+d7uCmDqovLrHCr2/BuViUXvdcrNxyNM1pN9dDQ=",
+    "version": "v0.57.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/github.com/GoogleCloudPlatform/opentelemetry-operations-go/internal/resourcemapping@v0.54.0?tab=licenses"
+        "https://pkg.go.dev/github.com/GoogleCloudPlatform/opentelemetry-operations-go/internal/resourcemapping@v0.57.0?tab=licenses"
       ],
       "mustShipCode": false
     }
@@ -997,12 +1729,12 @@
   },
   {
     "name": "github.com/cncf/xds/go",
-    "sum": "h1:6xNmx7iTtyBRev0+D/Tv1FZd4SCg8axKApyNyRsAt/w=",
-    "version": "v0.0.0-20251210132809-ee656c7534f5",
+    "sum": "h1:aBangftG7EVZoUb69Os8IaYg++6uMOdKK83QtkkvJik=",
+    "version": "v0.0.0-20260202195803-dba9d589def2",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/github.com/cncf/xds/go@v0.0.0-20251210132809-ee656c7534f5?tab=licenses"
+        "https://pkg.go.dev/github.com/cncf/xds/go@v0.0.0-20260202195803-dba9d589def2?tab=licenses"
       ],
       "mustShipCode": false
     }
@@ -1033,24 +1765,24 @@
   },
   {
     "name": "github.com/envoyproxy/go-control-plane/envoy",
-    "sum": "h1:yg/JjO5E7ubRyKX3m07GF3reDNEnfOboJ0QySbH736g=",
-    "version": "v1.36.0",
+    "sum": "h1:SWe0x6yfglnxuvOiYgTTnNq7QD/yvqthOh1RBI8Bj8w=",
+    "version": "v1.39.1-0.20260819172001-e6e3fd93e4be",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/github.com/envoyproxy/go-control-plane/envoy@v1.36.0?tab=licenses"
+        "https://pkg.go.dev/github.com/envoyproxy/go-control-plane/envoy@v1.39.1-0.20260819172001-e6e3fd93e4be?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "github.com/envoyproxy/protoc-gen-validate",
-    "sum": "h1:TvGH1wof4H33rezVKWSpqKz5NXWg5VPuZ0uONDT6eb4=",
-    "version": "v1.3.0",
+    "sum": "h1:MVQghNeW+LZcmXe7SY1V36Z+WFMDjpqGAGacLe2T0ds=",
+    "version": "v1.3.3",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/github.com/envoyproxy/protoc-gen-validate@v1.3.0?tab=licenses"
+        "https://pkg.go.dev/github.com/envoyproxy/protoc-gen-validate@v1.3.3?tab=licenses"
       ],
       "mustShipCode": false
     }
@@ -1081,12 +1813,12 @@
   },
   {
     "name": "github.com/felixge/httpsnoop",
-    "sum": "h1:NFTV2Zj1bL4mc9sqWACXbQFVBBg2W3GPvqp8/ESS2Wg=",
-    "version": "v1.0.4",
+    "sum": "h1:3YtUj32ZZkqZtt3sZZsClsymw/QDuVfpNhoA31zeORc=",
+    "version": "v1.1.0",
     "licenseInfo": {
       "license": "MIT",
       "licenseURLs": [
-        "https://pkg.go.dev/github.com/felixge/httpsnoop@v1.0.4?tab=licenses"
+        "https://pkg.go.dev/github.com/felixge/httpsnoop@v1.1.0?tab=licenses"
       ],
       "mustShipCode": false
     }
@@ -1153,48 +1885,48 @@
   },
   {
     "name": "github.com/gke-labs/kube-etl/syncer",
-    "sum": "h1:6bqiJVHNOX+xogMELhERGdZ/wYKQddbntw9nAKuiP0o=",
-    "version": "v0.0.0-20260318164412-11816ec1e858",
+    "sum": "",
+    "version": "(devel)",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/github.com/gke-labs/kube-etl/syncer@v0.0.0-20260318164412-11816ec1e858?tab=licenses"
+        "https://raw.githubusercontent.com/gke-labs/kube-etl/main/LICENSE"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "github.com/gke-labs/multicluster-leader-election",
-    "sum": "h1:EQpiKF8SC+vtHHBVRfZPOxGQVbFlVx/hu76WbIHktS0=",
-    "version": "v0.0.0-20260219060047-1ae5cb16f27e",
+    "sum": "",
+    "version": "(devel)",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/github.com/gke-labs/multicluster-leader-election@v0.0.0-20260219060047-1ae5cb16f27e?tab=licenses"
+        "https://raw.githubusercontent.com/gke-labs/multicluster-leader-election/main/LICENSE"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "github.com/go-jose/go-jose/v4",
-    "sum": "h1:moDMcTHmvE6Groj34emNPLs/qtYXRVcd6S7NHbHz3kA=",
-    "version": "v4.1.4",
+    "sum": "h1:pKfeQkig1NmgK4hJrZYXLEYURXfoJB61Larw0uIW4gY=",
+    "version": "v4.1.9",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/github.com/go-jose/go-jose/v4@v4.1.4?tab=licenses"
+        "https://pkg.go.dev/github.com/go-jose/go-jose/v4@v4.1.9?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "github.com/go-logr/logr",
-    "sum": "h1:CjnDlHq8ikf6E492q6eKboGOC0T8CDaOvkHCIg8idEI=",
-    "version": "v1.4.3",
+    "sum": "h1:tG4xh9yMsRCAiodLVTxyrkzSZ9+o0L1Kg/+cPVcbP/8=",
+    "version": "v1.4.4",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/github.com/go-logr/logr@v1.4.3?tab=licenses"
+        "https://pkg.go.dev/github.com/go-logr/logr@v1.4.4?tab=licenses"
       ],
       "mustShipCode": false
     }
@@ -1381,12 +2113,12 @@
   },
   {
     "name": "github.com/google/s2a-go",
-    "sum": "h1:LGD7gtMgezd8a/Xak7mEWL0PjoTQFvpRudN895yqKW0=",
-    "version": "v0.1.9",
+    "sum": "h1:7v1V1TraNGP63WptsAkNqr2w8jgm4vM6A6qx6Lsw9iM=",
+    "version": "v0.1.11",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/github.com/google/s2a-go@v0.1.9?tab=licenses"
+        "https://pkg.go.dev/github.com/google/s2a-go@v0.1.11?tab=licenses"
       ],
       "mustShipCode": false
     }
@@ -1405,24 +2137,24 @@
   },
   {
     "name": "github.com/googleapis/enterprise-certificate-proxy",
-    "sum": "h1:yh8ncqsbUY4shRD5dA6RlzjJaT4hi3kII+zYw8wmLb8=",
-    "version": "v0.3.14",
+    "sum": "h1:G9iCJIY+AYVmUskKdjX8FVy7sG+nbzjOQ41cvlmhcvg=",
+    "version": "v0.3.24",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/github.com/googleapis/enterprise-certificate-proxy@v0.3.14?tab=licenses"
+        "https://pkg.go.dev/github.com/googleapis/enterprise-certificate-proxy@v0.3.24?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "github.com/googleapis/gax-go/v2",
-    "sum": "h1:jxP5Uuo3bxm3M6gGtV94P4lliVetoCB4Wk2x8QA86LI=",
-    "version": "v2.18.0",
+    "sum": "h1:qe2iQOUzxb3fd6x6ewpIEixPQhJ+0Ihc/RRZhKA/2g0=",
+    "version": "v2.27.0",
     "licenseInfo": {
       "license": "BSD-3-Clause",
       "licenseURLs": [
-        "https://pkg.go.dev/github.com/googleapis/gax-go/v2@v2.18.0?tab=licenses"
+        "https://pkg.go.dev/github.com/googleapis/gax-go/v2@v2.27.0?tab=licenses"
       ],
       "mustShipCode": false
     }
@@ -1453,12 +2185,12 @@
   },
   {
     "name": "github.com/grpc-ecosystem/grpc-gateway/v2",
-    "sum": "h1:X5VWvz21y3gzm9Nw/kaUeku/1+uBhcekkmy4IkffJww=",
-    "version": "v2.27.1",
+    "sum": "h1:5VipnvEpbqr2gA2VbM+nYVbkIF28c5ZQfqCBQ5g2xfk=",
+    "version": "v2.29.0",
     "licenseInfo": {
       "license": "BSD-3-Clause",
       "licenseURLs": [
-        "https://pkg.go.dev/github.com/grpc-ecosystem/grpc-gateway/v2@v2.27.1?tab=licenses"
+        "https://pkg.go.dev/github.com/grpc-ecosystem/grpc-gateway/v2@v2.29.0?tab=licenses"
       ],
       "mustShipCode": false
     }
@@ -1765,12 +2497,12 @@
   },
   {
     "name": "github.com/klauspost/compress",
-    "sum": "h1:c/Cqfb0r+Yi+JtIEq73FWXVkRonBlf0CRNYc8Zttxdo=",
-    "version": "v1.18.0",
+    "sum": "h1:dD0v/bvxtjCBqQu6sx1TNWkalEY5lNTIe+HY9w8TeNI=",
+    "version": "v1.20.4",
     "licenseInfo": {
       "license": "Apache-2.0, BSD-3-Clause, MIT",
       "licenseURLs": [
-        "https://pkg.go.dev/github.com/klauspost/compress@v1.18.0?tab=licenses"
+        "https://pkg.go.dev/github.com/klauspost/compress@v1.20.4?tab=licenses"
       ],
       "mustShipCode": false
     }
@@ -1837,12 +2569,12 @@
   },
   {
     "name": "github.com/mattn/go-runewidth",
-    "sum": "h1:E5ScNMtiwvlvB5paMFdw9p4kSQzbXFikJ5SQO6TULQc=",
-    "version": "v0.0.16",
+    "sum": "h1:UNAjwbU9l54TA3KzvqLGxwWjHmMgBUVhBiTjelZgg3U=",
+    "version": "v0.0.15",
     "licenseInfo": {
       "license": "MIT",
       "licenseURLs": [
-        "https://pkg.go.dev/github.com/mattn/go-runewidth@v0.0.16?tab=licenses"
+        "https://pkg.go.dev/github.com/mattn/go-runewidth@v0.0.15?tab=licenses"
       ],
       "mustShipCode": false
     }
@@ -2137,12 +2869,12 @@
   },
   {
     "name": "github.com/spiffe/go-spiffe/v2",
-    "sum": "h1:l+DolpxNWYgruGQVV0xsfeya3CsC7m8iBzDnMpsbLuo=",
-    "version": "v2.6.0",
+    "sum": "h1:eXZMLsu+3MLEPJyGJkolqtVrteZfQdUpOWj6LTiDl/E=",
+    "version": "v2.8.1",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/github.com/spiffe/go-spiffe/v2@v2.6.0?tab=licenses"
+        "https://pkg.go.dev/github.com/spiffe/go-spiffe/v2@v2.8.1?tab=licenses"
       ],
       "mustShipCode": false
     }
@@ -2245,108 +2977,120 @@
   },
   {
     "name": "go.opentelemetry.io/contrib/detectors/gcp",
-    "sum": "h1:Awaf8gmW99tZTOWqkLCOl6aw1/rxAWVlHsHIZ3fT2sA=",
-    "version": "v1.40.0",
+    "sum": "h1:9jR0ZPRok9ryaOQ2Wx8rg5F7Aon59mxrqbVI60/vlBk=",
+    "version": "v1.45.0",
     "licenseInfo": {
       "license": "Apache-2.0, BSD-3-Clause",
       "licenseURLs": [
-        "https://pkg.go.dev/go.opentelemetry.io/contrib/detectors/gcp@v1.40.0?tab=licenses"
+        "https://pkg.go.dev/go.opentelemetry.io/contrib/detectors/gcp@v1.45.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc",
-    "sum": "h1:YH4g8lQroajqUwWbq/tr2QX1JFmEXaDLgG+ew9bLMWo=",
-    "version": "v0.63.0",
+    "sum": "h1:0Qx7VGBacMm9ZENQ7TnNObTYI4ShC+lHI16seduaxZo=",
+    "version": "v0.68.0",
     "licenseInfo": {
-      "license": "Apache-2.0",
+      "license": "Apache-2.0, BSD-3-Clause",
       "licenseURLs": [
-        "https://pkg.go.dev/go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc@v0.63.0?tab=licenses"
+        "https://pkg.go.dev/go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc@v0.68.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp",
-    "sum": "h1:F7Jx+6hwnZ41NSFTO5q4LYDtJRXBf2PD0rNBkeB/lus=",
-    "version": "v0.61.0",
+    "sum": "h1:8tvICD4vSTOOsNrsI4Ljf6C+6UKvpTEH5XY3JMoyPoo=",
+    "version": "v0.69.0",
     "licenseInfo": {
-      "license": "Apache-2.0",
+      "license": "Apache-2.0, BSD-3-Clause",
       "licenseURLs": [
-        "https://pkg.go.dev/go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp@v0.61.0?tab=licenses"
+        "https://pkg.go.dev/go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp@v0.69.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "go.opentelemetry.io/otel",
-    "sum": "h1:mYIM03dnh5zfN7HautFE4ieIig9amkNANT+xcVxAj9I=",
-    "version": "v1.43.0",
+    "sum": "h1:j7ALJ/zgkS7Z6aeJW09p8VC9804bC+PpeTfCD4XPnOM=",
+    "version": "v1.47.0",
     "licenseInfo": {
       "license": "Apache-2.0, BSD-3-Clause",
       "licenseURLs": [
-        "https://pkg.go.dev/go.opentelemetry.io/otel@v1.43.0?tab=licenses"
+        "https://pkg.go.dev/go.opentelemetry.io/otel@v1.47.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "go.opentelemetry.io/otel/log",
+    "sum": "h1:cOTS1CcLbSQeZKanGJ+0JpF/+t4PELi3O3bbl2lqCcI=",
+    "version": "v1.47.0",
+    "licenseInfo": {
+      "license": "Apache-2.0, BSD-3-Clause",
+      "licenseURLs": [
+        "https://pkg.go.dev/go.opentelemetry.io/otel/log@v1.47.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "go.opentelemetry.io/otel/metric",
-    "sum": "h1:d7638QeInOnuwOONPp4JAOGfbCEpYb+K6DVWvdxGzgM=",
-    "version": "v1.43.0",
+    "sum": "h1:4PptaldXx3Eat1XjMZ68pPJEs5wrhlemctZE9a3UdWY=",
+    "version": "v1.47.0",
     "licenseInfo": {
       "license": "Apache-2.0, BSD-3-Clause",
       "licenseURLs": [
-        "https://pkg.go.dev/go.opentelemetry.io/otel/metric@v1.43.0?tab=licenses"
+        "https://pkg.go.dev/go.opentelemetry.io/otel/metric@v1.47.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "go.opentelemetry.io/otel/sdk",
-    "sum": "h1:pi5mE86i5rTeLXqoF/hhiBtUNcrAGHLKQdhg4h4V9Dg=",
-    "version": "v1.43.0",
+    "sum": "h1:zWXEr4j2lFefG87TU6Yg8a7ngfohIKFZHKp0Hf5hC6I=",
+    "version": "v1.47.0",
     "licenseInfo": {
       "license": "Apache-2.0, BSD-3-Clause",
       "licenseURLs": [
-        "https://pkg.go.dev/go.opentelemetry.io/otel/sdk@v1.43.0?tab=licenses"
+        "https://pkg.go.dev/go.opentelemetry.io/otel/sdk@v1.47.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "go.opentelemetry.io/otel/sdk/metric",
-    "sum": "h1:S88dyqXjJkuBNLeMcVPRFXpRw2fuwdvfCGLEo89fDkw=",
-    "version": "v1.43.0",
+    "sum": "h1:lfISg2j93VT6yqdk9OfUaZmw/GfcZqCCV3jdXtsPnKw=",
+    "version": "v1.47.0",
     "licenseInfo": {
       "license": "Apache-2.0, BSD-3-Clause",
       "licenseURLs": [
-        "https://pkg.go.dev/go.opentelemetry.io/otel/sdk/metric@v1.43.0?tab=licenses"
+        "https://pkg.go.dev/go.opentelemetry.io/otel/sdk/metric@v1.47.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "go.opentelemetry.io/otel/trace",
-    "sum": "h1:BkNrHpup+4k4w+ZZ86CZoHHEkohws8AY+WTX09nk+3A=",
-    "version": "v1.43.0",
+    "sum": "h1:JOjX/Oci8K94QHddo+bbfya/Ai/nf6/dt9ZfrFNWSrM=",
+    "version": "v1.47.0",
     "licenseInfo": {
       "license": "Apache-2.0, BSD-3-Clause",
       "licenseURLs": [
-        "https://pkg.go.dev/go.opentelemetry.io/otel/trace@v1.43.0?tab=licenses"
+        "https://pkg.go.dev/go.opentelemetry.io/otel/trace@v1.47.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "go.uber.org/mock",
-    "sum": "h1:hyF9dfmbgIX5EfOdasqLsWD6xqpNZlXblLB/Dbnwv3Y=",
-    "version": "v0.6.0",
+    "sum": "h1:LbtPTcP8A5k9WPXj54PPPbjcI4Y6lhyOZXn+VS7wNko=",
+    "version": "v0.5.2",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/go.uber.org/mock@v0.6.0?tab=licenses"
+        "https://pkg.go.dev/go.uber.org/mock@v0.5.2?tab=licenses"
       ],
       "mustShipCode": false
     }
@@ -2377,108 +3121,120 @@
   },
   {
     "name": "golang.org/x/crypto",
-    "sum": "h1:+Ng2ULVvLHnJ/ZFEq4KdcDd/cfjrrjjNSXNzxg0Y4U4=",
-    "version": "v0.49.0",
+    "sum": "h1:xS2jhqYbzNrpvkWP2YTDf4TJwBy3ykR03i8vFDxEc7c=",
+    "version": "v0.59.0",
     "licenseInfo": {
       "license": "BSD-3-Clause",
       "licenseURLs": [
-        "https://pkg.go.dev/golang.org/x/crypto@v0.49.0?tab=licenses"
+        "https://pkg.go.dev/golang.org/x/crypto@v0.59.0?tab=licenses"
+      ],
+      "mustShipCode": false
+    }
+  },
+  {
+    "name": "golang.org/x/crypto/openpgp",
+    "sum": "h1:T+duersHJVuH6qLtQk22qtGKH5vZhxGSlL5SMFHclaQ=",
+    "version": "v0.1.0-deprecated",
+    "licenseInfo": {
+      "license": "BSD-3-Clause",
+      "licenseURLs": [
+        "https://pkg.go.dev/golang.org/x/crypto/openpgp@v0.1.0-deprecated?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "golang.org/x/exp",
-    "sum": "h1:DHNhtq3sNNzrvduZZIiFyXWOL9IWaDPHqTnLJp+rCBY=",
-    "version": "v0.0.0-20251125195548-87e1e737ad39",
+    "sum": "h1:W3F4c+6OLc6H2lb//N1q4WpJkhzJCK5J6kUi1NTVXfM=",
+    "version": "v0.0.0-20260410095643-746e56fc9e2f",
     "licenseInfo": {
       "license": "BSD-3-Clause",
       "licenseURLs": [
-        "https://pkg.go.dev/golang.org/x/exp@v0.0.0-20251125195548-87e1e737ad39?tab=licenses"
+        "https://pkg.go.dev/golang.org/x/exp@v0.0.0-20260410095643-746e56fc9e2f?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "golang.org/x/net",
-    "sum": "h1:He/TN1l0e4mmR3QqHMT2Xab3Aj3L9qjbhRm78/6jrW0=",
-    "version": "v0.52.0",
+    "sum": "h1:18ELalfM5+XNRwzM2nYqXsZQ9ByS1uhj2O/U7+5jqRY=",
+    "version": "v0.62.0",
     "licenseInfo": {
       "license": "BSD-3-Clause",
       "licenseURLs": [
-        "https://pkg.go.dev/golang.org/x/net@v0.52.0?tab=licenses"
+        "https://pkg.go.dev/golang.org/x/net@v0.62.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "golang.org/x/oauth2",
-    "sum": "h1:peZ/1z27fi9hUOFCAZaHyrpWG5lwe0RJEEEeH0ThlIs=",
-    "version": "v0.36.0",
+    "sum": "h1:JUlcxA8oAtauLfiH8FX2/FkAWHAdi0QtGCGc+hofE98=",
+    "version": "v0.37.0",
     "licenseInfo": {
       "license": "BSD-3-Clause",
       "licenseURLs": [
-        "https://pkg.go.dev/golang.org/x/oauth2@v0.36.0?tab=licenses"
+        "https://pkg.go.dev/golang.org/x/oauth2@v0.37.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "golang.org/x/sync",
-    "sum": "h1:e0PTpb7pjO8GAtTs2dQ6jYa5BWYlMuX047Dco/pItO4=",
-    "version": "v0.20.0",
+    "sum": "h1:dJnifr0nMV8/SBnBvdo4eSGGnrc3O4FFx6IqvtLcmRs=",
+    "version": "v0.25.0",
     "licenseInfo": {
       "license": "BSD-3-Clause",
       "licenseURLs": [
-        "https://pkg.go.dev/golang.org/x/sync@v0.20.0?tab=licenses"
+        "https://pkg.go.dev/golang.org/x/sync@v0.25.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "golang.org/x/sys",
-    "sum": "h1:omrd2nAlyT5ESRdCLYdm3+fMfNFE/+Rf4bDIQImRJeo=",
-    "version": "v0.42.0",
+    "sum": "h1:dkKZEFTEKaLr1sjhs0WiKqoi8Jj5nHbS3Njmx1UoMJs=",
+    "version": "v0.50.0",
     "licenseInfo": {
       "license": "BSD-3-Clause",
       "licenseURLs": [
-        "https://pkg.go.dev/golang.org/x/sys@v0.42.0?tab=licenses"
+        "https://pkg.go.dev/golang.org/x/sys@v0.50.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "golang.org/x/term",
-    "sum": "h1:QCgPso/Q3RTJx2Th4bDLqML4W6iJiaXFq2/ftQF13YU=",
-    "version": "v0.41.0",
+    "sum": "h1:G6UU1eiSB8nl3DzeUGt7Mg+2SctI8tPS6Z5/mBt6cOk=",
+    "version": "v0.48.0",
     "licenseInfo": {
       "license": "BSD-3-Clause",
       "licenseURLs": [
-        "https://pkg.go.dev/golang.org/x/term@v0.41.0?tab=licenses"
+        "https://pkg.go.dev/golang.org/x/term@v0.48.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "golang.org/x/text",
-    "sum": "h1:JOVx6vVDFokkpaq1AEptVzLTpDe9KGpj5tR4/X+ybL8=",
-    "version": "v0.35.0",
+    "sum": "h1:YItdp/mQNGnsmrgpcdA5yQ3bnRxCfo/Tj/iByGW9GGo=",
+    "version": "v0.44.0",
     "licenseInfo": {
       "license": "BSD-3-Clause",
       "licenseURLs": [
-        "https://pkg.go.dev/golang.org/x/text@v0.35.0?tab=licenses"
+        "https://pkg.go.dev/golang.org/x/text@v0.44.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "golang.org/x/time",
-    "sum": "h1:bbrp8t3bGUeFOx08pvsMYRTCVSMk89u4tKbNOZbp88U=",
-    "version": "v0.15.0",
+    "sum": "h1:vMb6ptszcQMkcwiRTAuNNU50gom6++Q/6gY2hDM6VDE=",
+    "version": "v0.16.0",
     "licenseInfo": {
       "license": "BSD-3-Clause",
       "licenseURLs": [
-        "https://pkg.go.dev/golang.org/x/time@v0.15.0?tab=licenses"
+        "https://pkg.go.dev/golang.org/x/time@v0.16.0?tab=licenses"
       ],
       "mustShipCode": false
     }
@@ -2509,36 +3265,36 @@
   },
   {
     "name": "google.golang.org/api",
-    "sum": "h1:eLUQZGnAS3OHn31URRf9sAmRk3w2JjMx37d2k8AjJmA=",
-    "version": "v0.272.0",
+    "sum": "h1:537ccDDmbwuwX1iof3Vtdz9vow6uJCgrSZJWedAWM0I=",
+    "version": "v0.310.0",
     "licenseInfo": {
       "license": "BSD-3-Clause",
       "licenseURLs": [
-        "https://pkg.go.dev/google.golang.org/api@v0.272.0?tab=licenses"
+        "https://pkg.go.dev/google.golang.org/api@v0.310.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "google.golang.org/genproto",
-    "sum": "h1:vsOm753cOAMkt76efriTCDKjpCbK18XGHMJHo0JUKhc=",
-    "version": "v0.0.0-20260217215200-42d3e9bedb6d",
+    "sum": "h1:zuDtZCGOny/OoQTOrQuC4MP9IeL/fMEfA8/6pZfW7T4=",
+    "version": "v0.0.0-20261026165753-2ffab32bce7e",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/google.golang.org/genproto@v0.0.0-20260217215200-42d3e9bedb6d?tab=licenses"
+        "https://pkg.go.dev/google.golang.org/genproto@v0.0.0-20261026165753-2ffab32bce7e?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "google.golang.org/genproto/googleapis/api",
-    "sum": "h1:CogIeEXn4qWYzzQU0QqvYBM8yDF9cFYzDq9ojSpv0Js=",
-    "version": "v0.0.0-20260316180232-0b37fe3546d5",
+    "sum": "h1:e789sLZjeTdc02ZCQGTSzHOu0fR73+dwPQVKUp67Z88=",
+    "version": "v0.0.0-20261026165753-2ffab32bce7e",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/google.golang.org/genproto/googleapis/api@v0.0.0-20260316180232-0b37fe3546d5?tab=licenses"
+        "https://pkg.go.dev/google.golang.org/genproto/googleapis/api@v0.0.0-20261026165753-2ffab32bce7e?tab=licenses"
       ],
       "mustShipCode": false
     }
@@ -2557,36 +3313,36 @@
   },
   {
     "name": "google.golang.org/genproto/googleapis/rpc",
-    "sum": "h1:xgCzyF2LFIO/0X2UAoVRiXKU5Xg6VjToG4i2/ecSswk=",
-    "version": "v0.0.0-20260311181403-84a4fc48630c",
+    "sum": "h1:6WNWHZk91dp4gZ25642OALkuG1UVNZbwENJD19DnB8k=",
+    "version": "v0.0.0-20261019180522-ce908d29299b",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/google.golang.org/genproto/googleapis/rpc@v0.0.0-20260311181403-84a4fc48630c?tab=licenses"
+        "https://pkg.go.dev/google.golang.org/genproto/googleapis/rpc@v0.0.0-20261019180522-ce908d29299b?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "google.golang.org/grpc",
-    "sum": "h1:sybAEdRIEtvcD68Gx7dmnwjZKlyfuc61Dyo9pGXXkKE=",
-    "version": "v1.79.3",
+    "sum": "h1:BPBCfuVRQ1qvBhKDOq9uvQllMvO59rKsYhXpp7Dd8vw=",
+    "version": "v1.85.0",
     "licenseInfo": {
       "license": "Apache-2.0",
       "licenseURLs": [
-        "https://pkg.go.dev/google.golang.org/grpc@v1.79.3?tab=licenses"
+        "https://pkg.go.dev/google.golang.org/grpc@v1.85.0?tab=licenses"
       ],
       "mustShipCode": false
     }
   },
   {
     "name": "google.golang.org/protobuf",
-    "sum": "h1:fV6ZwhNocDyBLK0dj+fg8ektcVegBBuEolpbTQyBNVE=",
-    "version": "v1.36.11",
+    "sum": "h1:pJOKDDOyeXErUroCihFAd5LQuwXBSpVnKGrj5o/fwxc=",
+    "version": "v1.36.12",
     "licenseInfo": {
       "license": "BSD-3-Clause",
       "licenseURLs": [
-        "https://pkg.go.dev/google.golang.org/protobuf@v1.36.11?tab=licenses"
+        "https://pkg.go.dev/google.golang.org/protobuf@v1.36.12?tab=licenses"
       ],
       "mustShipCode": false
     }

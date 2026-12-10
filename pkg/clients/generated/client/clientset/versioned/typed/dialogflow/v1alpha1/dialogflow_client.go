@@ -38,7 +38,7 @@ type DialogflowV1alpha1Interface interface {
 	DialogflowGeneratorsGetter
 	DialogflowIntentsGetter
 	DialogflowKnowledgeBasesGetter
-	DialogflowSecuritySettingsesGetter
+	DialogflowCXSecuritySettingsGetter
 	DialogflowSipTrunksGetter
 }
 
@@ -75,8 +75,8 @@ func (c *DialogflowV1alpha1Client) DialogflowKnowledgeBases(namespace string) Di
 	return newDialogflowKnowledgeBases(c, namespace)
 }
 
-func (c *DialogflowV1alpha1Client) DialogflowSecuritySettingses(namespace string) DialogflowSecuritySettingsInterface {
-	return newDialogflowSecuritySettingses(c, namespace)
+func (c *DialogflowV1alpha1Client) DialogflowCXSecuritySettings(namespace string) DialogflowCXSecuritySettingInterface {
+	return newDialogflowCXSecuritySettings(c, namespace)
 }
 
 func (c *DialogflowV1alpha1Client) DialogflowSipTrunks(namespace string) DialogflowSipTrunkInterface {

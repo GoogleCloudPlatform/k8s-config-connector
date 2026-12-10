@@ -1,0 +1,131 @@
+GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}?alt=json
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "access": [
+    {
+      "role": "OWNER",
+      "specialGroup": "projectOwners"
+    },
+    {
+      "role": "OWNER",
+      "userByEmail": "user@google.com"
+    },
+    {
+      "role": "READER",
+      "specialGroup": "projectReaders"
+    },
+    {
+      "role": "WRITER",
+      "specialGroup": "projectWriters"
+    }
+  ],
+  "creationTime": "123456789",
+  "datasetReference": {
+    "datasetId": "vertexaifeaturegroupmaximal_${uniqueId}",
+    "projectId": "${projectId}"
+  },
+  "etag": "abcdef0123A=",
+  "id": "000000000000000000000",
+  "kind": "bigquery#dataset",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "lastModifiedTime": "123456789",
+  "location": "us-central1",
+  "maxTimeTravelHours": "168",
+  "selfLink": "https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/vertexaifeaturegroupmaximal_${uniqueId}",
+  "type": "DEFAULT"
+}
+
+---
+
+GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}/tables/${datasetID}?alt=json&prettyPrint=false
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "creationTime": "123456789",
+  "etag": "abcdef0123A=",
+  "id": "000000000000000000000",
+  "kind": "bigquery#table",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "lastModifiedTime": "123456789",
+  "location": "us-central1",
+  "numActiveLogicalBytes": "0",
+  "numBytes": "0",
+  "numLongTermBytes": "0",
+  "numLongTermLogicalBytes": "0",
+  "numRows": "0",
+  "numTotalLogicalBytes": "0",
+  "schema": {
+    "fields": [
+      {
+        "mode": "REQUIRED",
+        "name": "entity_id",
+        "type": "STRING"
+      },
+      {
+        "mode": "REQUIRED",
+        "name": "my_timestamp",
+        "type": "TIMESTAMP"
+      },
+      {
+        "mode": "NULLABLE",
+        "name": "feature1",
+        "type": "STRING"
+      }
+    ]
+  },
+  "selfLink": "https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/vertexaifeaturegroupmaximal_${uniqueId}/tables/vertexaifeaturegroupmaximal_${uniqueId}",
+  "tableReference": {
+    "datasetId": "vertexaifeaturegroupmaximal_${uniqueId}",
+    "projectId": "${projectId}",
+    "tableId": "vertexaifeaturegroupmaximal_${uniqueId}"
+  },
+  "type": "TABLE"
+}
+
+---
+
+GET https://us-central1-aiplatform.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/featureGroups/vertexaifeaturegroupmaximal${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "bigQuery": {
+    "bigQuerySource": {
+      "inputUri": "bq://${projectId}.vertexaifeaturegroupmaximal_${uniqueId}.vertexaifeaturegroupmaximal_${uniqueId}"
+    },
+    "dense": true,
+    "entityIdColumns": [
+      "entity_id"
+    ],
+    "staticDataSource": true,
+    "timeSeries": {
+      "timestampColumn": "my_timestamp"
+    }
+  },
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "An updated maximal Vertex AI Feature Group",
+  "etag": "abcdef0123A=",
+  "labels": {
+    "environment": "staging",
+    "label-one": "value-two",
+    "label-three": "value-three"
+  },
+  "name": "projects/${projectNumber}/locations/us-central1/featureGroups/vertexaifeaturegroupmaximal${uniqueId}",
+  "serviceAgentType": 1,
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}

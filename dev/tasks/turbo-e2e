@@ -29,6 +29,7 @@ export PREBUILT_TEST_BINARY=${REPO_ROOT}/.build/tests-e2e
 go test -c -o ${PREBUILT_TEST_BINARY} ./tests/e2e
 
 echo "Running tests"
+export SKIP_JUNIT_REPORT=1
 EXIT_CODE=0
 if [[ $(uname) == "Darwin" ]]; then
   (dev/tasks/list-tests | sort | uniq | xargs -P 40 -S 1024 -I {} /bin/bash -c "echo {}; RUN_TESTS={} dev/tasks/run-e2e > testlogs/{}/log 2>&1") || EXIT_CODE=$?

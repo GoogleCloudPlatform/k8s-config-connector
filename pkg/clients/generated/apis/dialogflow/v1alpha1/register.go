@@ -95,10 +95,10 @@ var (
 		Kind:    reflect.TypeOf(DialogflowKnowledgeBase{}).Name(),
 	}
 
-	DialogflowSecuritySettingsGVK = schema.GroupVersionKind{
+	DialogflowCXSecuritySettingGVK = schema.GroupVersionKind{
 		Group:   SchemeGroupVersion.Group,
 		Version: SchemeGroupVersion.Version,
-		Kind:    reflect.TypeOf(DialogflowSecuritySettings{}).Name(),
+		Kind:    reflect.TypeOf(DialogflowCXSecuritySetting{}).Name(),
 	}
 
 	DialogflowSipTrunkGVK = schema.GroupVersionKind{

@@ -1,0 +1,31 @@
+GET https://connectors.googleapis.com/v1/projects/${projectId}/locations/us-central1/connections/connectorsconnection-${uniqueId}?alt=json&prettyPrint=false&view=FULL
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "configVariables": [
+    {
+      "key": "project_id",
+      "stringValue": "${projectId}"
+    }
+  ],
+  "connectorVersion": "projects/${projectId}/locations/global/providers/gcp/connectors/gcs/versions/1",
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "Minimal ConnectorsConnection update",
+  "envoyImageLocation": "us.gcr.io/apigee-saas-prod-repo/thirdparty/connectors-envoy/master:1.0.12",
+  "imageLocation": "us-docker.pkg.dev/connectors-producer-prod/connectors-platform/connectors-service-gcp-gcs@sha256:65be052f7049a25dfc0e9e137b1d13533212a50c6e61b5d0c6d9e12334783f0b",
+  "name": "projects/${projectId}/locations/us-central1/connections/connectorsconnection-${uniqueId}",
+  "nodeConfig": {
+    "maxNodeCount": 50,
+    "minNodeCount": 2
+  },
+  "serviceAccount": "${projectNumber}-compute@developer.gserviceaccount.com",
+  "serviceDirectory": "projects/p47055cd3e3e1c55d-tp/locations/us-central1/namespaces/cloudrun/services/runtime",
+  "status": {
+    "description": "Unable to create a connector instance.",
+    "state": "ERROR"
+  },
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}

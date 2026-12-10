@@ -20,10 +20,14 @@
 // krm.group: bigquerybiglake.cnrm.cloud.google.com
 // krm.version: v1beta1
 // proto.service: google.cloud.bigquery.biglake.v1
+// proto.service: google.cloud.biglake.v1
+// proto.service: google.cloud.biglake.hive.v1
 
 package bigquerybiglake
 
 import (
+	biglakepb "cloud.google.com/go/biglake/apiv1/biglakepb"
+	hivepb "cloud.google.com/go/biglake/hive/apiv1/hivepb"
 	pb "cloud.google.com/go/bigquery/biglake/apiv1/biglakepb"
 	krmbigquerybiglakev1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/bigquerybiglake/v1alpha1"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/bigquerybiglake/v1beta1"
@@ -120,6 +124,216 @@ func BigLakeDatabaseSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigq
 	out.Type = direct.Enum_ToProto[pb.Database_Type](mapCtx, in.Type)
 	return out
 }
+func BigLakeHiveCatalogObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *hivepb.HiveCatalog) *krmbigquerybiglakev1alpha1.BigLakeHiveCatalogObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigquerybiglakev1alpha1.BigLakeHiveCatalogObservedState{}
+	// MISSING: Name
+	out.Replicas = direct.Slice_FromProto(mapCtx, in.Replicas, HiveCatalog_ReplicaObservedState_v1alpha1_FromProto)
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	return out
+}
+func BigLakeHiveCatalogObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigquerybiglakev1alpha1.BigLakeHiveCatalogObservedState) *hivepb.HiveCatalog {
+	if in == nil {
+		return nil
+	}
+	out := &hivepb.HiveCatalog{}
+	// MISSING: Name
+	out.Replicas = direct.Slice_ToProto(mapCtx, in.Replicas, HiveCatalog_ReplicaObservedState_v1alpha1_ToProto)
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	return out
+}
+func BigLakeHiveCatalogSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *hivepb.HiveCatalog) *krmbigquerybiglakev1alpha1.BigLakeHiveCatalogSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigquerybiglakev1alpha1.BigLakeHiveCatalogSpec{}
+	// MISSING: Name
+	out.Description = direct.LazyPtr(in.GetDescription())
+	out.LocationURI = direct.LazyPtr(in.GetLocationUri())
+	return out
+}
+func BigLakeHiveCatalogSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigquerybiglakev1alpha1.BigLakeHiveCatalogSpec) *hivepb.HiveCatalog {
+	if in == nil {
+		return nil
+	}
+	out := &hivepb.HiveCatalog{}
+	// MISSING: Name
+	out.Description = direct.ValueOf(in.Description)
+	out.LocationUri = direct.ValueOf(in.LocationURI)
+	return out
+}
+func BigLakeHiveDatabaseObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *hivepb.HiveDatabase) *krmbigquerybiglakev1alpha1.BigLakeHiveDatabaseObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigquerybiglakev1alpha1.BigLakeHiveDatabaseObservedState{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	return out
+}
+func BigLakeHiveDatabaseObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigquerybiglakev1alpha1.BigLakeHiveDatabaseObservedState) *hivepb.HiveDatabase {
+	if in == nil {
+		return nil
+	}
+	out := &hivepb.HiveDatabase{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	return out
+}
+func BigLakeHiveDatabaseSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *hivepb.HiveDatabase) *krmbigquerybiglakev1alpha1.BigLakeHiveDatabaseSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigquerybiglakev1alpha1.BigLakeHiveDatabaseSpec{}
+	// MISSING: Name
+	out.Description = direct.LazyPtr(in.GetDescription())
+	out.LocationURI = direct.LazyPtr(in.GetLocationUri())
+	out.Parameters = in.Parameters
+	return out
+}
+func BigLakeHiveDatabaseSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigquerybiglakev1alpha1.BigLakeHiveDatabaseSpec) *hivepb.HiveDatabase {
+	if in == nil {
+		return nil
+	}
+	out := &hivepb.HiveDatabase{}
+	// MISSING: Name
+	out.Description = direct.ValueOf(in.Description)
+	out.LocationUri = direct.ValueOf(in.LocationURI)
+	out.Parameters = in.Parameters
+	return out
+}
+func BigLakeHiveTableObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *hivepb.HiveTable) *krmbigquerybiglakev1alpha1.BigLakeHiveTableObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigquerybiglakev1alpha1.BigLakeHiveTableObservedState{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.TableType = direct.LazyPtr(in.GetTableType())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	return out
+}
+func BigLakeHiveTableObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigquerybiglakev1alpha1.BigLakeHiveTableObservedState) *hivepb.HiveTable {
+	if in == nil {
+		return nil
+	}
+	out := &hivepb.HiveTable{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.TableType = direct.ValueOf(in.TableType)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	return out
+}
+func BigLakeHiveTableSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *hivepb.HiveTable) *krmbigquerybiglakev1alpha1.BigLakeHiveTableSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigquerybiglakev1alpha1.BigLakeHiveTableSpec{}
+	// MISSING: Name
+	out.Description = direct.LazyPtr(in.GetDescription())
+	out.StorageDescriptor = StorageDescriptor_v1alpha1_FromProto(mapCtx, in.GetStorageDescriptor())
+	out.PartitionKeys = direct.Slice_FromProto(mapCtx, in.PartitionKeys, FieldSchema_v1alpha1_FromProto)
+	out.Parameters = in.Parameters
+	out.ViewOriginalText = direct.LazyPtr(in.GetViewOriginalText())
+	out.ViewExpandedText = direct.LazyPtr(in.GetViewExpandedText())
+	return out
+}
+func BigLakeHiveTableSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigquerybiglakev1alpha1.BigLakeHiveTableSpec) *hivepb.HiveTable {
+	if in == nil {
+		return nil
+	}
+	out := &hivepb.HiveTable{}
+	// MISSING: Name
+	out.Description = direct.ValueOf(in.Description)
+	out.StorageDescriptor = StorageDescriptor_v1alpha1_ToProto(mapCtx, in.StorageDescriptor)
+	out.PartitionKeys = direct.Slice_ToProto(mapCtx, in.PartitionKeys, FieldSchema_v1alpha1_ToProto)
+	out.Parameters = in.Parameters
+	out.ViewOriginalText = direct.ValueOf(in.ViewOriginalText)
+	out.ViewExpandedText = direct.ValueOf(in.ViewExpandedText)
+	return out
+}
+func BigLakeIcebergCatalogObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *biglakepb.IcebergCatalog) *krmbigquerybiglakev1alpha1.BigLakeIcebergCatalogObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigquerybiglakev1alpha1.BigLakeIcebergCatalogObservedState{}
+	// MISSING: Name
+	out.BiglakeServiceAccount = direct.LazyPtr(in.GetBiglakeServiceAccount())
+	out.BiglakeServiceAccountUniqueID = direct.LazyPtr(in.GetBiglakeServiceAccountUniqueId())
+	out.StorageRegions = in.StorageRegions
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	out.Replicas = direct.Slice_FromProto(mapCtx, in.Replicas, IcebergCatalog_ReplicaObservedState_v1alpha1_FromProto)
+	out.FederatedCatalogOptions = IcebergCatalog_FederatedCatalogOptionsObservedState_v1alpha1_FromProto(mapCtx, in.GetFederatedCatalogOptions())
+	return out
+}
+func BigLakeIcebergCatalogObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigquerybiglakev1alpha1.BigLakeIcebergCatalogObservedState) *biglakepb.IcebergCatalog {
+	if in == nil {
+		return nil
+	}
+	out := &biglakepb.IcebergCatalog{}
+	// MISSING: Name
+	out.BiglakeServiceAccount = direct.ValueOf(in.BiglakeServiceAccount)
+	out.BiglakeServiceAccountUniqueId = direct.ValueOf(in.BiglakeServiceAccountUniqueID)
+	out.StorageRegions = in.StorageRegions
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	out.Replicas = direct.Slice_ToProto(mapCtx, in.Replicas, IcebergCatalog_ReplicaObservedState_v1alpha1_ToProto)
+	out.FederatedCatalogOptions = IcebergCatalog_FederatedCatalogOptionsObservedState_v1alpha1_ToProto(mapCtx, in.FederatedCatalogOptions)
+	return out
+}
+func BigLakeIcebergCatalogSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *biglakepb.IcebergCatalog) *krmbigquerybiglakev1alpha1.BigLakeIcebergCatalogSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigquerybiglakev1alpha1.BigLakeIcebergCatalogSpec{}
+	// MISSING: Name
+	out.CredentialMode = direct.Enum_FromProto(mapCtx, in.GetCredentialMode())
+	out.CatalogType = direct.Enum_FromProto(mapCtx, in.GetCatalogType())
+	out.DefaultLocation = direct.LazyPtr(in.GetDefaultLocation())
+	out.Description = direct.LazyPtr(in.GetDescription())
+	out.RestrictedLocationsConfig = IcebergCatalog_RestrictedLocationsConfig_v1alpha1_FromProto(mapCtx, in.GetRestrictedLocationsConfig())
+	out.FederatedCatalogOptions = IcebergCatalog_FederatedCatalogOptions_v1alpha1_FromProto(mapCtx, in.GetFederatedCatalogOptions())
+	return out
+}
+func BigLakeIcebergCatalogSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigquerybiglakev1alpha1.BigLakeIcebergCatalogSpec) *biglakepb.IcebergCatalog {
+	if in == nil {
+		return nil
+	}
+	out := &biglakepb.IcebergCatalog{}
+	// MISSING: Name
+	out.CredentialMode = direct.Enum_ToProto[biglakepb.IcebergCatalog_CredentialMode](mapCtx, in.CredentialMode)
+	out.CatalogType = direct.Enum_ToProto[biglakepb.IcebergCatalog_CatalogType](mapCtx, in.CatalogType)
+	out.DefaultLocation = direct.ValueOf(in.DefaultLocation)
+	out.Description = direct.ValueOf(in.Description)
+	out.RestrictedLocationsConfig = IcebergCatalog_RestrictedLocationsConfig_v1alpha1_ToProto(mapCtx, in.RestrictedLocationsConfig)
+	out.FederatedCatalogOptions = IcebergCatalog_FederatedCatalogOptions_v1alpha1_ToProto(mapCtx, in.FederatedCatalogOptions)
+	return out
+}
+func BigLakeIcebergNamespaceSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *biglakepb.IcebergNamespace) *krmbigquerybiglakev1alpha1.BigLakeIcebergNamespaceSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigquerybiglakev1alpha1.BigLakeIcebergNamespaceSpec{}
+	out.Namespace = in.Namespace
+	out.Properties = in.Properties
+	return out
+}
+func BigLakeIcebergNamespaceSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigquerybiglakev1alpha1.BigLakeIcebergNamespaceSpec) *biglakepb.IcebergNamespace {
+	if in == nil {
+		return nil
+	}
+	out := &biglakepb.IcebergNamespace{}
+	out.Namespace = in.Namespace
+	out.Properties = in.Properties
+	return out
+}
 func BigLakeTableObservedState_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Table) *krm.BigLakeTableObservedState {
 	if in == nil {
 		return nil
@@ -168,6 +382,44 @@ func BigLakeTableSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krm.BigLake
 	// MISSING: Name
 	out.Type = direct.Enum_ToProto[pb.Table_Type](mapCtx, in.Type)
 	// MISSING: Etag
+	return out
+}
+func FieldSchema_v1alpha1_FromProto(mapCtx *direct.MapContext, in *hivepb.FieldSchema) *krmbigquerybiglakev1alpha1.FieldSchema {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigquerybiglakev1alpha1.FieldSchema{}
+	out.Name = direct.LazyPtr(in.GetName())
+	out.Type = direct.LazyPtr(in.GetType())
+	out.Comment = direct.LazyPtr(in.GetComment())
+	return out
+}
+func FieldSchema_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigquerybiglakev1alpha1.FieldSchema) *hivepb.FieldSchema {
+	if in == nil {
+		return nil
+	}
+	out := &hivepb.FieldSchema{}
+	out.Name = direct.ValueOf(in.Name)
+	out.Type = direct.ValueOf(in.Type)
+	out.Comment = direct.ValueOf(in.Comment)
+	return out
+}
+func HiveCatalog_ReplicaObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *hivepb.HiveCatalog_Replica) *krmbigquerybiglakev1alpha1.HiveCatalog_ReplicaObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigquerybiglakev1alpha1.HiveCatalog_ReplicaObservedState{}
+	out.Region = direct.LazyPtr(in.GetRegion())
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	return out
+}
+func HiveCatalog_ReplicaObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigquerybiglakev1alpha1.HiveCatalog_ReplicaObservedState) *hivepb.HiveCatalog_Replica {
+	if in == nil {
+		return nil
+	}
+	out := &hivepb.HiveCatalog_Replica{}
+	out.Region = direct.ValueOf(in.Region)
+	out.State = direct.Enum_ToProto[hivepb.HiveCatalog_Replica_State](mapCtx, in.State)
 	return out
 }
 func HiveDatabaseOptions_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.HiveDatabaseOptions) *krmbigquerybiglakev1alpha1.HiveDatabaseOptions {
@@ -244,5 +496,335 @@ func HiveTableOptions_StorageDescriptor_v1beta1_ToProto(mapCtx *direct.MapContex
 	out.InputFormat = direct.ValueOf(in.InputFormat)
 	out.OutputFormat = direct.ValueOf(in.OutputFormat)
 	out.SerdeInfo = HiveTableOptions_SerDeInfo_v1beta1_ToProto(mapCtx, in.SerdeInfo)
+	return out
+}
+func IcebergCatalog_FederatedCatalogOptionsObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *biglakepb.IcebergCatalog_FederatedCatalogOptions) *krmbigquerybiglakev1alpha1.IcebergCatalog_FederatedCatalogOptionsObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigquerybiglakev1alpha1.IcebergCatalog_FederatedCatalogOptionsObservedState{}
+	// MISSING: UnityCatalogInfo
+	// MISSING: GlueCatalogInfo
+	// MISSING: SnowflakeCatalogInfo
+	// MISSING: SecretName
+	// MISSING: ServiceDirectoryName
+	// MISSING: RefreshOptions
+	out.RefreshStatus = IcebergCatalog_FederatedCatalogOptions_RefreshStatusObservedState_v1alpha1_FromProto(mapCtx, in.GetRefreshStatus())
+	return out
+}
+func IcebergCatalog_FederatedCatalogOptionsObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigquerybiglakev1alpha1.IcebergCatalog_FederatedCatalogOptionsObservedState) *biglakepb.IcebergCatalog_FederatedCatalogOptions {
+	if in == nil {
+		return nil
+	}
+	out := &biglakepb.IcebergCatalog_FederatedCatalogOptions{}
+	// MISSING: UnityCatalogInfo
+	// MISSING: GlueCatalogInfo
+	// MISSING: SnowflakeCatalogInfo
+	// MISSING: SecretName
+	// MISSING: ServiceDirectoryName
+	// MISSING: RefreshOptions
+	out.RefreshStatus = IcebergCatalog_FederatedCatalogOptions_RefreshStatusObservedState_v1alpha1_ToProto(mapCtx, in.RefreshStatus)
+	return out
+}
+func IcebergCatalog_FederatedCatalogOptions_GlueCatalogInfo_v1alpha1_FromProto(mapCtx *direct.MapContext, in *biglakepb.IcebergCatalog_FederatedCatalogOptions_GlueCatalogInfo) *krmbigquerybiglakev1alpha1.IcebergCatalog_FederatedCatalogOptions_GlueCatalogInfo {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigquerybiglakev1alpha1.IcebergCatalog_FederatedCatalogOptions_GlueCatalogInfo{}
+	out.Warehouse = in.Warehouse
+	out.AwsRegion = in.AwsRegion
+	out.AwsRoleArn = in.AwsRoleArn
+	return out
+}
+func IcebergCatalog_FederatedCatalogOptions_GlueCatalogInfo_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigquerybiglakev1alpha1.IcebergCatalog_FederatedCatalogOptions_GlueCatalogInfo) *biglakepb.IcebergCatalog_FederatedCatalogOptions_GlueCatalogInfo {
+	if in == nil {
+		return nil
+	}
+	out := &biglakepb.IcebergCatalog_FederatedCatalogOptions_GlueCatalogInfo{}
+	out.Warehouse = in.Warehouse
+	out.AwsRegion = in.AwsRegion
+	out.AwsRoleArn = in.AwsRoleArn
+	return out
+}
+func IcebergCatalog_FederatedCatalogOptions_RefreshOptions_v1alpha1_FromProto(mapCtx *direct.MapContext, in *biglakepb.IcebergCatalog_FederatedCatalogOptions_RefreshOptions) *krmbigquerybiglakev1alpha1.IcebergCatalog_FederatedCatalogOptions_RefreshOptions {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigquerybiglakev1alpha1.IcebergCatalog_FederatedCatalogOptions_RefreshOptions{}
+	out.RefreshSchedule = IcebergCatalog_FederatedCatalogOptions_RefreshSchedule_v1alpha1_FromProto(mapCtx, in.GetRefreshSchedule())
+	out.RefreshScope = IcebergCatalog_FederatedCatalogOptions_RefreshScope_v1alpha1_FromProto(mapCtx, in.GetRefreshScope())
+	return out
+}
+func IcebergCatalog_FederatedCatalogOptions_RefreshOptions_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigquerybiglakev1alpha1.IcebergCatalog_FederatedCatalogOptions_RefreshOptions) *biglakepb.IcebergCatalog_FederatedCatalogOptions_RefreshOptions {
+	if in == nil {
+		return nil
+	}
+	out := &biglakepb.IcebergCatalog_FederatedCatalogOptions_RefreshOptions{}
+	out.RefreshSchedule = IcebergCatalog_FederatedCatalogOptions_RefreshSchedule_v1alpha1_ToProto(mapCtx, in.RefreshSchedule)
+	out.RefreshScope = IcebergCatalog_FederatedCatalogOptions_RefreshScope_v1alpha1_ToProto(mapCtx, in.RefreshScope)
+	return out
+}
+func IcebergCatalog_FederatedCatalogOptions_RefreshSchedule_v1alpha1_FromProto(mapCtx *direct.MapContext, in *biglakepb.IcebergCatalog_FederatedCatalogOptions_RefreshSchedule) *krmbigquerybiglakev1alpha1.IcebergCatalog_FederatedCatalogOptions_RefreshSchedule {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigquerybiglakev1alpha1.IcebergCatalog_FederatedCatalogOptions_RefreshSchedule{}
+	out.RefreshInterval = direct.StringDuration_FromProto(mapCtx, in.GetRefreshInterval())
+	return out
+}
+func IcebergCatalog_FederatedCatalogOptions_RefreshSchedule_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigquerybiglakev1alpha1.IcebergCatalog_FederatedCatalogOptions_RefreshSchedule) *biglakepb.IcebergCatalog_FederatedCatalogOptions_RefreshSchedule {
+	if in == nil {
+		return nil
+	}
+	out := &biglakepb.IcebergCatalog_FederatedCatalogOptions_RefreshSchedule{}
+	out.RefreshInterval = direct.StringDuration_ToProto(mapCtx, in.RefreshInterval)
+	return out
+}
+func IcebergCatalog_FederatedCatalogOptions_RefreshScope_v1alpha1_FromProto(mapCtx *direct.MapContext, in *biglakepb.IcebergCatalog_FederatedCatalogOptions_RefreshScope) *krmbigquerybiglakev1alpha1.IcebergCatalog_FederatedCatalogOptions_RefreshScope {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigquerybiglakev1alpha1.IcebergCatalog_FederatedCatalogOptions_RefreshScope{}
+	out.NamespaceFilters = in.NamespaceFilters
+	return out
+}
+func IcebergCatalog_FederatedCatalogOptions_RefreshScope_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigquerybiglakev1alpha1.IcebergCatalog_FederatedCatalogOptions_RefreshScope) *biglakepb.IcebergCatalog_FederatedCatalogOptions_RefreshScope {
+	if in == nil {
+		return nil
+	}
+	out := &biglakepb.IcebergCatalog_FederatedCatalogOptions_RefreshScope{}
+	out.NamespaceFilters = in.NamespaceFilters
+	return out
+}
+func IcebergCatalog_FederatedCatalogOptions_RefreshStatusObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *biglakepb.IcebergCatalog_FederatedCatalogOptions_RefreshStatus) *krmbigquerybiglakev1alpha1.IcebergCatalog_FederatedCatalogOptions_RefreshStatusObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigquerybiglakev1alpha1.IcebergCatalog_FederatedCatalogOptions_RefreshStatusObservedState{}
+	out.StartTime = direct.StringTimestamp_FromProto(mapCtx, in.GetStartTime())
+	out.EndTime = direct.StringTimestamp_FromProto(mapCtx, in.GetEndTime())
+	out.Status = direct.Status_FromProto(mapCtx, in.GetStatus())
+	return out
+}
+func IcebergCatalog_FederatedCatalogOptions_RefreshStatusObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigquerybiglakev1alpha1.IcebergCatalog_FederatedCatalogOptions_RefreshStatusObservedState) *biglakepb.IcebergCatalog_FederatedCatalogOptions_RefreshStatus {
+	if in == nil {
+		return nil
+	}
+	out := &biglakepb.IcebergCatalog_FederatedCatalogOptions_RefreshStatus{}
+	out.StartTime = direct.StringTimestamp_ToProto(mapCtx, in.StartTime)
+	out.EndTime = direct.StringTimestamp_ToProto(mapCtx, in.EndTime)
+	out.Status = direct.Status_ToProto(mapCtx, in.Status)
+	return out
+}
+func IcebergCatalog_FederatedCatalogOptions_SnowflakeCatalogInfo_v1alpha1_FromProto(mapCtx *direct.MapContext, in *biglakepb.IcebergCatalog_FederatedCatalogOptions_SnowflakeCatalogInfo) *krmbigquerybiglakev1alpha1.IcebergCatalog_FederatedCatalogOptions_SnowflakeCatalogInfo {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigquerybiglakev1alpha1.IcebergCatalog_FederatedCatalogOptions_SnowflakeCatalogInfo{}
+	out.AccountIdentifier = in.AccountIdentifier
+	out.Warehouse = in.Warehouse
+	out.SnowflakeRole = in.SnowflakeRole
+	return out
+}
+func IcebergCatalog_FederatedCatalogOptions_SnowflakeCatalogInfo_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigquerybiglakev1alpha1.IcebergCatalog_FederatedCatalogOptions_SnowflakeCatalogInfo) *biglakepb.IcebergCatalog_FederatedCatalogOptions_SnowflakeCatalogInfo {
+	if in == nil {
+		return nil
+	}
+	out := &biglakepb.IcebergCatalog_FederatedCatalogOptions_SnowflakeCatalogInfo{}
+	out.AccountIdentifier = in.AccountIdentifier
+	out.Warehouse = in.Warehouse
+	out.SnowflakeRole = in.SnowflakeRole
+	return out
+}
+func IcebergCatalog_FederatedCatalogOptions_UnityCatalogInfo_v1alpha1_FromProto(mapCtx *direct.MapContext, in *biglakepb.IcebergCatalog_FederatedCatalogOptions_UnityCatalogInfo) *krmbigquerybiglakev1alpha1.IcebergCatalog_FederatedCatalogOptions_UnityCatalogInfo {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigquerybiglakev1alpha1.IcebergCatalog_FederatedCatalogOptions_UnityCatalogInfo{}
+	out.InstanceName = in.InstanceName
+	out.CatalogName = in.CatalogName
+	out.ServicePrincipalApplicationID = in.ServicePrincipalApplicationId
+	return out
+}
+func IcebergCatalog_FederatedCatalogOptions_UnityCatalogInfo_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigquerybiglakev1alpha1.IcebergCatalog_FederatedCatalogOptions_UnityCatalogInfo) *biglakepb.IcebergCatalog_FederatedCatalogOptions_UnityCatalogInfo {
+	if in == nil {
+		return nil
+	}
+	out := &biglakepb.IcebergCatalog_FederatedCatalogOptions_UnityCatalogInfo{}
+	out.InstanceName = in.InstanceName
+	out.CatalogName = in.CatalogName
+	out.ServicePrincipalApplicationId = in.ServicePrincipalApplicationID
+	return out
+}
+func IcebergCatalog_ReplicaObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *biglakepb.IcebergCatalog_Replica) *krmbigquerybiglakev1alpha1.IcebergCatalog_ReplicaObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigquerybiglakev1alpha1.IcebergCatalog_ReplicaObservedState{}
+	out.Region = direct.LazyPtr(in.GetRegion())
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	return out
+}
+func IcebergCatalog_ReplicaObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigquerybiglakev1alpha1.IcebergCatalog_ReplicaObservedState) *biglakepb.IcebergCatalog_Replica {
+	if in == nil {
+		return nil
+	}
+	out := &biglakepb.IcebergCatalog_Replica{}
+	out.Region = direct.ValueOf(in.Region)
+	out.State = direct.Enum_ToProto[biglakepb.IcebergCatalog_Replica_State](mapCtx, in.State)
+	return out
+}
+func IcebergCatalog_RestrictedLocationsConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *biglakepb.IcebergCatalog_RestrictedLocationsConfig) *krmbigquerybiglakev1alpha1.IcebergCatalog_RestrictedLocationsConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigquerybiglakev1alpha1.IcebergCatalog_RestrictedLocationsConfig{}
+	out.RestrictedLocations = in.RestrictedLocations
+	return out
+}
+func IcebergCatalog_RestrictedLocationsConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigquerybiglakev1alpha1.IcebergCatalog_RestrictedLocationsConfig) *biglakepb.IcebergCatalog_RestrictedLocationsConfig {
+	if in == nil {
+		return nil
+	}
+	out := &biglakepb.IcebergCatalog_RestrictedLocationsConfig{}
+	out.RestrictedLocations = in.RestrictedLocations
+	return out
+}
+func SerdeInfo_v1alpha1_FromProto(mapCtx *direct.MapContext, in *hivepb.SerdeInfo) *krmbigquerybiglakev1alpha1.SerdeInfo {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigquerybiglakev1alpha1.SerdeInfo{}
+	out.Name = direct.LazyPtr(in.GetName())
+	out.SerializationLib = direct.LazyPtr(in.GetSerializationLib())
+	out.Description = direct.LazyPtr(in.GetDescription())
+	out.Parameters = in.Parameters
+	out.SerializerClass = direct.LazyPtr(in.GetSerializerClass())
+	out.DeserializerClass = direct.LazyPtr(in.GetDeserializerClass())
+	out.SerdeType = direct.Enum_FromProto(mapCtx, in.GetSerdeType())
+	return out
+}
+func SerdeInfo_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigquerybiglakev1alpha1.SerdeInfo) *hivepb.SerdeInfo {
+	if in == nil {
+		return nil
+	}
+	out := &hivepb.SerdeInfo{}
+	out.Name = direct.ValueOf(in.Name)
+	out.SerializationLib = direct.ValueOf(in.SerializationLib)
+	out.Description = direct.ValueOf(in.Description)
+	out.Parameters = in.Parameters
+	out.SerializerClass = direct.ValueOf(in.SerializerClass)
+	out.DeserializerClass = direct.ValueOf(in.DeserializerClass)
+	out.SerdeType = direct.Enum_ToProto[hivepb.SerdeInfo_SerdeType](mapCtx, in.SerdeType)
+	return out
+}
+func StorageDescriptor_v1alpha1_FromProto(mapCtx *direct.MapContext, in *hivepb.StorageDescriptor) *krmbigquerybiglakev1alpha1.StorageDescriptor {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigquerybiglakev1alpha1.StorageDescriptor{}
+	out.Columns = direct.Slice_FromProto(mapCtx, in.Columns, FieldSchema_v1alpha1_FromProto)
+	out.LocationURI = direct.LazyPtr(in.GetLocationUri())
+	out.InputFormat = direct.LazyPtr(in.GetInputFormat())
+	out.OutputFormat = direct.LazyPtr(in.GetOutputFormat())
+	out.Compressed = in.Compressed
+	out.NumBuckets = in.NumBuckets
+	out.SerdeInfo = SerdeInfo_v1alpha1_FromProto(mapCtx, in.GetSerdeInfo())
+	out.BucketCols = in.BucketCols
+	out.SortCols = direct.Slice_FromProto(mapCtx, in.SortCols, StorageDescriptor_Order_v1alpha1_FromProto)
+	out.Parameters = in.Parameters
+	out.SkewedInfo = StorageDescriptor_SkewedInfo_v1alpha1_FromProto(mapCtx, in.GetSkewedInfo())
+	out.StoredAsSubDirs = in.StoredAsSubDirs
+	return out
+}
+func StorageDescriptor_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigquerybiglakev1alpha1.StorageDescriptor) *hivepb.StorageDescriptor {
+	if in == nil {
+		return nil
+	}
+	out := &hivepb.StorageDescriptor{}
+	out.Columns = direct.Slice_ToProto(mapCtx, in.Columns, FieldSchema_v1alpha1_ToProto)
+	out.LocationUri = direct.ValueOf(in.LocationURI)
+	out.InputFormat = direct.ValueOf(in.InputFormat)
+	out.OutputFormat = direct.ValueOf(in.OutputFormat)
+	out.Compressed = in.Compressed
+	out.NumBuckets = in.NumBuckets
+	out.SerdeInfo = SerdeInfo_v1alpha1_ToProto(mapCtx, in.SerdeInfo)
+	out.BucketCols = in.BucketCols
+	out.SortCols = direct.Slice_ToProto(mapCtx, in.SortCols, StorageDescriptor_Order_v1alpha1_ToProto)
+	out.Parameters = in.Parameters
+	out.SkewedInfo = StorageDescriptor_SkewedInfo_v1alpha1_ToProto(mapCtx, in.SkewedInfo)
+	out.StoredAsSubDirs = in.StoredAsSubDirs
+	return out
+}
+func StorageDescriptor_Order_v1alpha1_FromProto(mapCtx *direct.MapContext, in *hivepb.StorageDescriptor_Order) *krmbigquerybiglakev1alpha1.StorageDescriptor_Order {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigquerybiglakev1alpha1.StorageDescriptor_Order{}
+	out.Col = direct.LazyPtr(in.GetCol())
+	out.Order = direct.LazyPtr(in.GetOrder())
+	return out
+}
+func StorageDescriptor_Order_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigquerybiglakev1alpha1.StorageDescriptor_Order) *hivepb.StorageDescriptor_Order {
+	if in == nil {
+		return nil
+	}
+	out := &hivepb.StorageDescriptor_Order{}
+	out.Col = direct.ValueOf(in.Col)
+	out.Order = direct.ValueOf(in.Order)
+	return out
+}
+func StorageDescriptor_SkewedInfo_v1alpha1_FromProto(mapCtx *direct.MapContext, in *hivepb.StorageDescriptor_SkewedInfo) *krmbigquerybiglakev1alpha1.StorageDescriptor_SkewedInfo {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigquerybiglakev1alpha1.StorageDescriptor_SkewedInfo{}
+	out.SkewedColNames = in.SkewedColNames
+	out.SkewedColValues = direct.Slice_FromProto(mapCtx, in.SkewedColValues, StorageDescriptor_SkewedInfo_SkewedColumnValue_v1alpha1_FromProto)
+	out.SkewedKeyValuesLocations = direct.Slice_FromProto(mapCtx, in.SkewedKeyValuesLocations, StorageDescriptor_SkewedInfo_SkewedKeyValuesLocation_v1alpha1_FromProto)
+	return out
+}
+func StorageDescriptor_SkewedInfo_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigquerybiglakev1alpha1.StorageDescriptor_SkewedInfo) *hivepb.StorageDescriptor_SkewedInfo {
+	if in == nil {
+		return nil
+	}
+	out := &hivepb.StorageDescriptor_SkewedInfo{}
+	out.SkewedColNames = in.SkewedColNames
+	out.SkewedColValues = direct.Slice_ToProto(mapCtx, in.SkewedColValues, StorageDescriptor_SkewedInfo_SkewedColumnValue_v1alpha1_ToProto)
+	out.SkewedKeyValuesLocations = direct.Slice_ToProto(mapCtx, in.SkewedKeyValuesLocations, StorageDescriptor_SkewedInfo_SkewedKeyValuesLocation_v1alpha1_ToProto)
+	return out
+}
+func StorageDescriptor_SkewedInfo_SkewedColumnValue_v1alpha1_FromProto(mapCtx *direct.MapContext, in *hivepb.StorageDescriptor_SkewedInfo_SkewedColumnValue) *krmbigquerybiglakev1alpha1.StorageDescriptor_SkewedInfo_SkewedColumnValue {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigquerybiglakev1alpha1.StorageDescriptor_SkewedInfo_SkewedColumnValue{}
+	out.Values = in.Values
+	return out
+}
+func StorageDescriptor_SkewedInfo_SkewedColumnValue_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigquerybiglakev1alpha1.StorageDescriptor_SkewedInfo_SkewedColumnValue) *hivepb.StorageDescriptor_SkewedInfo_SkewedColumnValue {
+	if in == nil {
+		return nil
+	}
+	out := &hivepb.StorageDescriptor_SkewedInfo_SkewedColumnValue{}
+	out.Values = in.Values
+	return out
+}
+func StorageDescriptor_SkewedInfo_SkewedKeyValuesLocation_v1alpha1_FromProto(mapCtx *direct.MapContext, in *hivepb.StorageDescriptor_SkewedInfo_SkewedKeyValuesLocation) *krmbigquerybiglakev1alpha1.StorageDescriptor_SkewedInfo_SkewedKeyValuesLocation {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigquerybiglakev1alpha1.StorageDescriptor_SkewedInfo_SkewedKeyValuesLocation{}
+	out.Values = in.Values
+	out.Location = direct.LazyPtr(in.GetLocation())
+	return out
+}
+func StorageDescriptor_SkewedInfo_SkewedKeyValuesLocation_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigquerybiglakev1alpha1.StorageDescriptor_SkewedInfo_SkewedKeyValuesLocation) *hivepb.StorageDescriptor_SkewedInfo_SkewedKeyValuesLocation {
+	if in == nil {
+		return nil
+	}
+	out := &hivepb.StorageDescriptor_SkewedInfo_SkewedKeyValuesLocation{}
+	out.Values = in.Values
+	out.Location = direct.ValueOf(in.Location)
 	return out
 }

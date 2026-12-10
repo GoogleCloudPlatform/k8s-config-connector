@@ -36,6 +36,10 @@ func appHubDiscoveredWorkloadFuzzer() fuzztesting.KRMFuzzer {
 	f.StatusFields.Insert(".workload_reference")
 	f.StatusFields.Insert(".workload_properties")
 
+	f.Unimplemented_NotYetTriaged(".workload_properties.functional_type")
+	f.Unimplemented_NotYetTriaged(".workload_properties.extended_metadata")
+	f.Unimplemented_NotYetTriaged(".workload_properties.identity")
+
 	f.UnimplementedFields.Insert(".name") // special field
 	return f
 }

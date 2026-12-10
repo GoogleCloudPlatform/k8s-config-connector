@@ -16,7 +16,9 @@ package directbase
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
+	"reflect"
 	"time"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
@@ -28,6 +30,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
+	"k8s.io/apimachinery/pkg/types"
 	"k8s.io/klog/v2"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
@@ -59,6 +62,12 @@ type Operation interface {
 
 	// CompareLastModifiedCookie compares the last-changed-cookie annotation on the object with the hashes of the desired and actual state.
 	CompareLastModifiedCookie(desired, actual proto.Message) (bool, error)
+
+	// SetMBUR computes the MBUR hash value using the provided compute function and updates the mutable-but-unreadable-fields-hash annotation on the object.
+	SetMBUR(ctx context.Context, computeMBUR func() (string, error)) error
+
+	// CompareMBUR compares the mutable-but-unreadable-fields-hash annotation on the object with the computed MBUR hash from the compute function.
+	CompareMBUR(computeMBUR func() (string, error)) (bool, error)
 }
 
 // GetUnstructured returns the object being reconciled, in unstructured format.
@@ -111,7 +120,7 @@ func (o *CreateOperation) RecordUpdatingEvent() {
 // This was the previous behaviour for resources where the resource ID is server-generated.
 // We now consider status.externalRef the canonical source of truth for resource identity, but we keep this
 // function for backwards compatibility for server-generated-id resources that were previously managed by Terraform/DCL.
-// More info in docs/ai/server-generated-id.md
+// More info in .gemini/skills/kcc-direct-service-generated-id/SKILL.md
 func (o *CreateOperation) SetSpecResourceID(ctx context.Context, resourceID string) error {
 	log := klog.FromContext(ctx)
 
@@ -166,11 +175,11 @@ func (o *operationBase) UpdateStatus(ctx context.Context, typedStatus any, ready
 
 	old, _, _ := unstructured.NestedMap(o.object.Object, "status")
 	if old != nil {
-		if status["conditions"] == nil {
+		if status["conditions"] == nil && old["conditions"] != nil {
 			status["conditions"] = old["conditions"]
 		}
 		// status["observedGeneration"] = old["observedGeneration"]
-		if status["externalRef"] == nil {
+		if status["externalRef"] == nil && old["externalRef"] != nil {
 			status["externalRef"] = old["externalRef"]
 		}
 	}
@@ -201,11 +210,102 @@ func (o *operationBase) UpdateStatus(ctx context.Context, typedStatus any, ready
 	u := o.object
 	u.Object["status"] = status
 
+	if !isStatusUpdateRequired(old, status) {
+		return nil
+	}
+
 	if err := o.client.Status().Update(ctx, u); err != nil {
 		return fmt.Errorf("updating object status: %w", err)
 	}
 
 	return nil
+}
+
+func isStatusUpdateRequired(oldStatus, newStatus map[string]any) bool {
+	if oldStatus == nil {
+		return newStatus != nil
+	}
+	if newStatus == nil {
+		return true
+	}
+
+	// Compare conditions ignoring LastTransitionTime
+	oldCondRaw, oldHasCond := oldStatus["conditions"]
+	newCondRaw, newHasCond := newStatus["conditions"]
+	if oldHasCond != newHasCond {
+		return true
+	}
+	if oldHasCond {
+		var oldConditions []v1alpha1.Condition
+		var newConditions []v1alpha1.Condition
+
+		// Unmarshal old conditions
+		if oldSlice, ok := oldCondRaw.([]any); ok {
+			var err error
+			oldConditions, err = k8s.MarshalAsConditionsSlice(oldSlice)
+			if err != nil {
+				return true
+			}
+		} else if oldTypedSlice, ok := oldCondRaw.([]v1alpha1.Condition); ok {
+			oldConditions = oldTypedSlice
+		} else {
+			return true
+		}
+
+		// Unmarshal new conditions
+		if newSlice, ok := newCondRaw.([]any); ok {
+			var err error
+			newConditions, err = k8s.MarshalAsConditionsSlice(newSlice)
+			if err != nil {
+				return true
+			}
+		} else if newTypedSlice, ok := newCondRaw.([]v1alpha1.Condition); ok {
+			newConditions = newTypedSlice
+		} else {
+			return true
+		}
+
+		if !k8s.ConditionSlicesEqual(oldConditions, newConditions) {
+			return true
+		}
+	}
+
+	// Compare remaining status fields excluding "conditions"
+	oldCopy := make(map[string]any, len(oldStatus))
+	for k, v := range oldStatus {
+		if k == "conditions" {
+			continue
+		}
+		oldCopy[k] = v
+	}
+
+	newCopy := make(map[string]any, len(newStatus))
+	for k, v := range newStatus {
+		if k == "conditions" {
+			continue
+		}
+		newCopy[k] = v
+	}
+
+	// Convert ints / int64s through JSON or deep equal to avoid numeric type mismatch from JSON vs Unstructured
+	oldJSON, err := json.Marshal(oldCopy)
+	if err != nil {
+		return true
+	}
+	newJSON, err := json.Marshal(newCopy)
+	if err != nil {
+		return true
+	}
+
+	var oldNormalized, newNormalized any
+	if err := json.Unmarshal(oldJSON, &oldNormalized); err != nil {
+		return true
+	}
+	if err := json.Unmarshal(newJSON, &newNormalized); err != nil {
+		return true
+	}
+
+	return !reflect.DeepEqual(oldNormalized, newNormalized)
 }
 
 // RequestRequeue requests a requeue of the operation, by returning Requeue = true from the reconcile loop.
@@ -243,6 +343,58 @@ func (o *operationBase) CompareLastModifiedCookie(desired, actual proto.Message)
 	}
 	u := o.GetUnstructured()
 	return u.GetAnnotations()[k8s.LastChangedCookieAnnotation] == cookie, nil
+}
+
+func (o *operationBase) SetMBUR(ctx context.Context, computeMBUR func() (string, error)) error {
+	if computeMBUR == nil {
+		return nil
+	}
+	hash, err := computeMBUR()
+	if err != nil {
+		return err
+	}
+	u := o.GetUnstructured()
+	existingHash, exists := u.GetAnnotations()[k8s.MutableButUnreadableFieldsHashAnnotation]
+	if existingHash == hash && (hash != "" || !exists) {
+		return nil
+	}
+	var val any = hash
+	if hash == "" {
+		val = nil
+	}
+	patchBytes, err := json.Marshal(map[string]any{
+		"metadata": map[string]any{
+			"annotations": map[string]any{
+				k8s.MutableButUnreadableFieldsHashAnnotation: val,
+			},
+		},
+	})
+	if err != nil {
+		return err
+	}
+	// Use client.RawPatch with MergePatchType to update or clear only the MBUR hash annotation,
+	// preventing 409 Conflict errors or overwriting concurrent annotation changes during long-running LROs.
+	if err := o.client.Patch(ctx, u, client.RawPatch(types.MergePatchType, patchBytes)); err != nil {
+		return fmt.Errorf("patching object to set %s: %w", k8s.MutableButUnreadableFieldsHashAnnotation, err)
+	}
+	return nil
+}
+
+func (o *operationBase) CompareMBUR(computeMBUR func() (string, error)) (bool, error) {
+	if computeMBUR == nil {
+		return false, nil
+	}
+	hash, err := computeMBUR()
+	if err != nil {
+		return false, err
+	}
+	u := o.GetUnstructured()
+	annotations := u.GetAnnotations()
+	storedHash := annotations[k8s.MutableButUnreadableFieldsHashAnnotation]
+	if hash == "" {
+		return storedHash == "", nil
+	}
+	return storedHash == hash, nil
 }
 
 type statusWithConditions struct {

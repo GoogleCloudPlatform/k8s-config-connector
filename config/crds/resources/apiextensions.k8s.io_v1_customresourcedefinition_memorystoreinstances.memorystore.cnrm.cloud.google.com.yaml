@@ -81,25 +81,28 @@ spec:
                           is required.
                         properties:
                           hours:
-                            description: Hours of day in 24 hour format. Should be
-                              from 0 to 23. An API may choose to allow the value "24:00:00"
-                              for scenarios like business closing time.
+                            description: Hours of a day in 24 hour format. Must be
+                              greater than or equal to 0 and typically must be less
+                              than or equal to 23. An API may choose to allow the
+                              value "24:00:00" for scenarios like business closing
+                              time.
                             format: int32
                             type: integer
                           minutes:
-                            description: Minutes of hour of day. Must be from 0 to
-                              59.
+                            description: Minutes of an hour. Must be greater than
+                              or equal to 0 and less than or equal to 59.
                             format: int32
                             type: integer
                           nanos:
-                            description: Fractions of seconds in nanoseconds. Must
-                              be from 0 to 999,999,999.
+                            description: Fractions of seconds, in nanoseconds. Must
+                              be greater than or equal to 0 and less than or equal
+                              to 999,999,999.
                             format: int32
                             type: integer
                           seconds:
-                            description: Seconds of minutes of the time. Must normally
-                              be from 0 to 59. An API may allow the value 60 if it
-                              allows leap-seconds.
+                            description: Seconds of a minute. Must be greater than
+                              or equal to 0 and typically must be less than or equal
+                              to 59. An API may allow the value 60 if it allows leap-seconds.
                             format: int32
                             type: integer
                         type: object
@@ -214,6 +217,11 @@ spec:
                             description: Detailed information of a PSC connection
                               that is created through service connectivity automation.
                             properties:
+                              ipVersion:
+                                description: Optional. Immutable. The IP version used
+                                  for the PSC auto-created endpoint. If not specified,
+                                  defaults to IPV4.
+                                type: string
                               networkRef:
                                 description: Required. The network where the PSC endpoints
                                   are created, in the form of projects/{project_id}/global/networks/{network_id}.
@@ -298,6 +306,18 @@ spec:
               engineVersion:
                 description: Optional. Immutable. Engine version of the instance.
                 type: string
+              gcsSource:
+                description: Optional. Immutable. Backups that stored in Cloud Storage
+                  buckets. The Cloud Storage buckets need to be the same region as
+                  the instances. Read permission is required to import from the provided
+                  Cloud Storage Objects.
+                properties:
+                  uris:
+                    description: 'Optional. Example: gs://bucket1/object1, gs://bucket2/folder2/object2'
+                    items:
+                      type: string
+                    type: array
+                type: object
               kmsKeyRef:
                 description: Optional. The KMS key reference for the instance.
                 oneOf:
@@ -316,14 +336,14 @@ spec:
                   - external
                 properties:
                   external:
-                    description: A reference to an externally managed KMSCryptoKey.
-                      Should be in the format `projects/[kms_project_id]/locations/[region]/keyRings/[key_ring_id]/cryptoKeys/[key]`.
+                    description: A reference to an externally managed KMSCryptoKey
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/keyRings/{{keyring}}/cryptoKeys/{{cryptokey}}".
                     type: string
                   name:
-                    description: The `name` of a `KMSCryptoKey` resource.
+                    description: The name of a KMSCryptoKey resource.
                     type: string
                   namespace:
-                    description: The `namespace` of a `KMSCryptoKey` resource.
+                    description: The namespace of a KMSCryptoKey resource.
                     type: string
                 type: object
               labels:
@@ -354,25 +374,29 @@ spec:
                           description: Optional. Start time of the window in UTC.
                           properties:
                             hours:
-                              description: Hours of day in 24 hour format. Should
-                                be from 0 to 23. An API may choose to allow the value
-                                "24:00:00" for scenarios like business closing time.
+                              description: Hours of a day in 24 hour format. Must
+                                be greater than or equal to 0 and typically must be
+                                less than or equal to 23. An API may choose to allow
+                                the value "24:00:00" for scenarios like business closing
+                                time.
                               format: int32
                               type: integer
                             minutes:
-                              description: Minutes of hour of day. Must be from 0
-                                to 59.
+                              description: Minutes of an hour. Must be greater than
+                                or equal to 0 and less than or equal to 59.
                               format: int32
                               type: integer
                             nanos:
-                              description: Fractions of seconds in nanoseconds. Must
-                                be from 0 to 999,999,999.
+                              description: Fractions of seconds, in nanoseconds. Must
+                                be greater than or equal to 0 and less than or equal
+                                to 999,999,999.
                               format: int32
                               type: integer
                             seconds:
-                              description: Seconds of minutes of the time. Must normally
-                                be from 0 to 59. An API may allow the value 60 if
-                                it allows leap-seconds.
+                              description: Seconds of a minute. Must be greater than
+                                or equal to 0 and typically must be less than or equal
+                                to 59. An API may allow the value 60 if it allows
+                                leap-seconds.
                               format: int32
                               type: integer
                           type: object
@@ -478,6 +502,13 @@ spec:
                     description: Optional. Defines zone where all resources will be
                       allocated with SINGLE_ZONE mode. Ignored for MULTI_ZONE mode.
                     type: string
+                  zones:
+                    description: Optional. Immutable. Specify the zones of a multi-zone
+                      instance where Memorystore instance allocates resources. This
+                      flag isn't applicable for single-zone instances.
+                    items:
+                      type: string
+                    type: array
                 type: object
             required:
             - location
@@ -666,6 +697,10 @@ spec:
                                       the consumer network for the PSC forwarding
                                       rule.
                                     type: string
+                                  ipVersion:
+                                    description: Output only. The IP version used
+                                      for the PSC connection.
+                                    type: string
                                   port:
                                     description: Optional. Output only. port will
                                       only be set for Primary/Reader or Discovery
@@ -769,6 +804,17 @@ spec:
                   updateTime:
                     description: Output only. Latest update timestamp of the instance.
                     type: string
+                  zoneDistributionConfig:
+                    description: Output only. Zone distribution configuration for
+                      allocation of instance resources.
+                    properties:
+                      activeZones:
+                        description: Output only. The exact list of zones where the
+                          instance currently has active VMs.
+                        items:
+                          type: string
+                        type: array
+                    type: object
                 type: object
             type: object
         required:
@@ -834,25 +880,28 @@ spec:
                           is required.
                         properties:
                           hours:
-                            description: Hours of day in 24 hour format. Should be
-                              from 0 to 23. An API may choose to allow the value "24:00:00"
-                              for scenarios like business closing time.
+                            description: Hours of a day in 24 hour format. Must be
+                              greater than or equal to 0 and typically must be less
+                              than or equal to 23. An API may choose to allow the
+                              value "24:00:00" for scenarios like business closing
+                              time.
                             format: int32
                             type: integer
                           minutes:
-                            description: Minutes of hour of day. Must be from 0 to
-                              59.
+                            description: Minutes of an hour. Must be greater than
+                              or equal to 0 and less than or equal to 59.
                             format: int32
                             type: integer
                           nanos:
-                            description: Fractions of seconds in nanoseconds. Must
-                              be from 0 to 999,999,999.
+                            description: Fractions of seconds, in nanoseconds. Must
+                              be greater than or equal to 0 and less than or equal
+                              to 999,999,999.
                             format: int32
                             type: integer
                           seconds:
-                            description: Seconds of minutes of the time. Must normally
-                              be from 0 to 59. An API may allow the value 60 if it
-                              allows leap-seconds.
+                            description: Seconds of a minute. Must be greater than
+                              or equal to 0 and typically must be less than or equal
+                              to 59. An API may allow the value 60 if it allows leap-seconds.
                             format: int32
                             type: integer
                         type: object
@@ -967,6 +1016,11 @@ spec:
                             description: Detailed information of a PSC connection
                               that is created through service connectivity automation.
                             properties:
+                              ipVersion:
+                                description: Optional. Immutable. The IP version used
+                                  for the PSC auto-created endpoint. If not specified,
+                                  defaults to IPV4.
+                                type: string
                               networkRef:
                                 description: Required. The network where the PSC endpoints
                                   are created, in the form of projects/{project_id}/global/networks/{network_id}.
@@ -1051,6 +1105,18 @@ spec:
               engineVersion:
                 description: Optional. Immutable. Engine version of the instance.
                 type: string
+              gcsSource:
+                description: Optional. Immutable. Backups that stored in Cloud Storage
+                  buckets. The Cloud Storage buckets need to be the same region as
+                  the instances. Read permission is required to import from the provided
+                  Cloud Storage Objects.
+                properties:
+                  uris:
+                    description: 'Optional. Example: gs://bucket1/object1, gs://bucket2/folder2/object2'
+                    items:
+                      type: string
+                    type: array
+                type: object
               kmsKeyRef:
                 description: Optional. The KMS key reference for the instance.
                 oneOf:
@@ -1069,14 +1135,14 @@ spec:
                   - external
                 properties:
                   external:
-                    description: A reference to an externally managed KMSCryptoKey.
-                      Should be in the format `projects/[kms_project_id]/locations/[region]/keyRings/[key_ring_id]/cryptoKeys/[key]`.
+                    description: A reference to an externally managed KMSCryptoKey
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/keyRings/{{keyring}}/cryptoKeys/{{cryptokey}}".
                     type: string
                   name:
-                    description: The `name` of a `KMSCryptoKey` resource.
+                    description: The name of a KMSCryptoKey resource.
                     type: string
                   namespace:
-                    description: The `namespace` of a `KMSCryptoKey` resource.
+                    description: The namespace of a KMSCryptoKey resource.
                     type: string
                 type: object
               labels:
@@ -1107,25 +1173,29 @@ spec:
                           description: Optional. Start time of the window in UTC.
                           properties:
                             hours:
-                              description: Hours of day in 24 hour format. Should
-                                be from 0 to 23. An API may choose to allow the value
-                                "24:00:00" for scenarios like business closing time.
+                              description: Hours of a day in 24 hour format. Must
+                                be greater than or equal to 0 and typically must be
+                                less than or equal to 23. An API may choose to allow
+                                the value "24:00:00" for scenarios like business closing
+                                time.
                               format: int32
                               type: integer
                             minutes:
-                              description: Minutes of hour of day. Must be from 0
-                                to 59.
+                              description: Minutes of an hour. Must be greater than
+                                or equal to 0 and less than or equal to 59.
                               format: int32
                               type: integer
                             nanos:
-                              description: Fractions of seconds in nanoseconds. Must
-                                be from 0 to 999,999,999.
+                              description: Fractions of seconds, in nanoseconds. Must
+                                be greater than or equal to 0 and less than or equal
+                                to 999,999,999.
                               format: int32
                               type: integer
                             seconds:
-                              description: Seconds of minutes of the time. Must normally
-                                be from 0 to 59. An API may allow the value 60 if
-                                it allows leap-seconds.
+                              description: Seconds of a minute. Must be greater than
+                                or equal to 0 and typically must be less than or equal
+                                to 59. An API may allow the value 60 if it allows
+                                leap-seconds.
                               format: int32
                               type: integer
                           type: object
@@ -1231,6 +1301,13 @@ spec:
                     description: Optional. Defines zone where all resources will be
                       allocated with SINGLE_ZONE mode. Ignored for MULTI_ZONE mode.
                     type: string
+                  zones:
+                    description: Optional. Immutable. Specify the zones of a multi-zone
+                      instance where Memorystore instance allocates resources. This
+                      flag isn't applicable for single-zone instances.
+                    items:
+                      type: string
+                    type: array
                 type: object
             required:
             - location
@@ -1419,6 +1496,10 @@ spec:
                                       the consumer network for the PSC forwarding
                                       rule.
                                     type: string
+                                  ipVersion:
+                                    description: Output only. The IP version used
+                                      for the PSC connection.
+                                    type: string
                                   port:
                                     description: Optional. Output only. port will
                                       only be set for Primary/Reader or Discovery
@@ -1522,6 +1603,17 @@ spec:
                   updateTime:
                     description: Output only. Latest update timestamp of the instance.
                     type: string
+                  zoneDistributionConfig:
+                    description: Output only. Zone distribution configuration for
+                      allocation of instance resources.
+                    properties:
+                      activeZones:
+                        description: Output only. The exact list of zones where the
+                          instance currently has active VMs.
+                        items:
+                          type: string
+                        type: array
+                    type: object
                 type: object
             type: object
         required:

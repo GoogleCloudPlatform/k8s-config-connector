@@ -1,0 +1,1552 @@
+# Phase: CREATE
+GET https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "catalogs": [
+    {
+      "displayName": "Product Catalog",
+      "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog",
+      "productLevelConfig": {
+        "ingestionProductType": "primary",
+        "merchantCenterProductIdField": "offerId"
+      }
+    }
+  ]
+}
+
+---
+
+GET https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/controls/retailcontrol-synonyms-dep-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog%2Fcontrols%2Fretailcontrol-synonyms-dep-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "control 'projects/${projectNumber}/locations/global/catalogs/default_catalog/controls/retailcontrol-synonyms-dep-${uniqueId}' not found for catalog projects/${projectNumber}/locations/global/catalogs/default_catalog and project ${projectNumber}.",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/controls?%24alt=json%3Benum-encoding%3Dint&controlId=retailcontrol-synonyms-dep-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog
+
+{
+  "displayName": "Synonyms Control",
+  "rule": {
+    "condition": {},
+    "twowaySynonymsAction": {
+      "synonyms": [
+        "shoe",
+        "footwear"
+      ]
+    }
+  },
+  "solutionTypes": [
+    2
+  ]
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "Synonyms Control",
+  "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog/controls/retailcontrol-synonyms-dep-${uniqueId}",
+  "rule": {
+    "condition": {},
+    "twowaySynonymsAction": {
+      "synonyms": [
+        "shoe",
+        "footwear"
+      ]
+    }
+  },
+  "searchSolutionUseCase": [
+    1
+  ],
+  "solutionTypes": [
+    2
+  ]
+}
+
+---
+
+GET https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/controls/retailcontrol-boost-dep-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog%2Fcontrols%2Fretailcontrol-boost-dep-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "control 'projects/${projectNumber}/locations/global/catalogs/default_catalog/controls/retailcontrol-boost-dep-${uniqueId}' not found for catalog projects/${projectNumber}/locations/global/catalogs/default_catalog and project ${projectNumber}.",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/controls?%24alt=json%3Benum-encoding%3Dint&controlId=retailcontrol-boost-dep-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog
+
+{
+  "displayName": "Boost Control",
+  "rule": {
+    "boostAction": {
+      "boost": 0.5,
+      "productsFilter": "(id: ANY(\"product_1\", \"product_2\"))"
+    },
+    "condition": {
+      "queryTerms": [
+        {
+          "fullMatch": true,
+          "value": "running shoes"
+        }
+      ]
+    }
+  },
+  "searchSolutionUseCase": [
+    1
+  ],
+  "solutionTypes": [
+    2
+  ]
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "Boost Control",
+  "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog/controls/retailcontrol-boost-dep-${uniqueId}",
+  "rule": {
+    "boostAction": {
+      "boost": 0.5,
+      "productsFilter": "(id: ANY(\"product_1\", \"product_2\"))"
+    },
+    "condition": {
+      "queryTerms": [
+        {
+          "fullMatch": true,
+          "value": "running shoes"
+        }
+      ]
+    }
+  },
+  "searchSolutionUseCase": [
+    1
+  ],
+  "solutionTypes": [
+    2
+  ]
+}
+
+---
+
+GET https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/controls/retailcontrol-filter-dep-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog%2Fcontrols%2Fretailcontrol-filter-dep-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "control 'projects/${projectNumber}/locations/global/catalogs/default_catalog/controls/retailcontrol-filter-dep-${uniqueId}' not found for catalog projects/${projectNumber}/locations/global/catalogs/default_catalog and project ${projectNumber}.",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/controls?%24alt=json%3Benum-encoding%3Dint&controlId=retailcontrol-filter-dep-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog
+
+{
+  "displayName": "Filter Control",
+  "rule": {
+    "condition": {
+      "queryTerms": [
+        {
+          "fullMatch": true,
+          "value": "running shoes"
+        }
+      ]
+    },
+    "filterAction": {
+      "filter": "(colorFamilies: ANY(\"Red\", \"Blue\"))"
+    }
+  },
+  "searchSolutionUseCase": [
+    1
+  ],
+  "solutionTypes": [
+    2
+  ]
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "Filter Control",
+  "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog/controls/retailcontrol-filter-dep-${uniqueId}",
+  "rule": {
+    "condition": {
+      "queryTerms": [
+        {
+          "fullMatch": true,
+          "value": "running shoes"
+        }
+      ]
+    },
+    "filterAction": {
+      "filter": "(colorFamilies: ANY(\"Red\", \"Blue\"))"
+    }
+  },
+  "searchSolutionUseCase": [
+    1
+  ],
+  "solutionTypes": [
+    2
+  ]
+}
+
+---
+
+GET https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/controls/retailcontrol-donotassociate-dep-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog%2Fcontrols%2Fretailcontrol-donotassociate-dep-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "control 'projects/${projectNumber}/locations/global/catalogs/default_catalog/controls/retailcontrol-donotassociate-dep-${uniqueId}' not found for catalog projects/${projectNumber}/locations/global/catalogs/default_catalog and project ${projectNumber}.",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/controls?%24alt=json%3Benum-encoding%3Dint&controlId=retailcontrol-donotassociate-dep-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog
+
+{
+  "displayName": "Do Not Associate Control",
+  "rule": {
+    "condition": {},
+    "doNotAssociateAction": {
+      "doNotAssociateTerms": [
+        "socks"
+      ],
+      "queryTerms": [
+        "shoes"
+      ]
+    }
+  },
+  "searchSolutionUseCase": [
+    1
+  ],
+  "solutionTypes": [
+    2
+  ]
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "Do Not Associate Control",
+  "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog/controls/retailcontrol-donotassociate-dep-${uniqueId}",
+  "rule": {
+    "condition": {},
+    "doNotAssociateAction": {
+      "doNotAssociateTerms": [
+        "socks"
+      ],
+      "queryTerms": [
+        "shoes"
+      ],
+      "terms": [
+        "socks"
+      ]
+    }
+  },
+  "searchSolutionUseCase": [
+    1
+  ],
+  "solutionTypes": [
+    2
+  ]
+}
+
+---
+
+GET https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/controls/retailcontrol-ignore-dep-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog%2Fcontrols%2Fretailcontrol-ignore-dep-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "control 'projects/${projectNumber}/locations/global/catalogs/default_catalog/controls/retailcontrol-ignore-dep-${uniqueId}' not found for catalog projects/${projectNumber}/locations/global/catalogs/default_catalog and project ${projectNumber}.",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/controls?%24alt=json%3Benum-encoding%3Dint&controlId=retailcontrol-ignore-dep-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog
+
+{
+  "displayName": "Ignore Control",
+  "rule": {
+    "condition": {},
+    "ignoreAction": {
+      "ignoreTerms": [
+        "the"
+      ]
+    }
+  },
+  "searchSolutionUseCase": [
+    1
+  ],
+  "solutionTypes": [
+    2
+  ]
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "Ignore Control",
+  "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog/controls/retailcontrol-ignore-dep-${uniqueId}",
+  "rule": {
+    "condition": {},
+    "ignoreAction": {
+      "ignoreTerms": [
+        "the"
+      ]
+    }
+  },
+  "searchSolutionUseCase": [
+    1
+  ],
+  "solutionTypes": [
+    2
+  ]
+}
+
+---
+
+GET https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/controls/retailcontrol-onewaysynonyms-dep-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog%2Fcontrols%2Fretailcontrol-onewaysynonyms-dep-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "control 'projects/${projectNumber}/locations/global/catalogs/default_catalog/controls/retailcontrol-onewaysynonyms-dep-${uniqueId}' not found for catalog projects/${projectNumber}/locations/global/catalogs/default_catalog and project ${projectNumber}.",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/controls?%24alt=json%3Benum-encoding%3Dint&controlId=retailcontrol-onewaysynonyms-dep-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog
+
+{
+  "displayName": "Oneway Synonyms Control",
+  "rule": {
+    "condition": {},
+    "onewaySynonymsAction": {
+      "queryTerms": [
+        "sneakers"
+      ],
+      "synonyms": [
+        "shoes"
+      ]
+    }
+  },
+  "searchSolutionUseCase": [
+    1
+  ],
+  "solutionTypes": [
+    2
+  ]
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "Oneway Synonyms Control",
+  "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog/controls/retailcontrol-onewaysynonyms-dep-${uniqueId}",
+  "rule": {
+    "condition": {},
+    "onewaySynonymsAction": {
+      "onewayTerms": [
+        "shoes"
+      ],
+      "queryTerms": [
+        "sneakers"
+      ],
+      "synonyms": [
+        "shoes"
+      ]
+    }
+  },
+  "searchSolutionUseCase": [
+    1
+  ],
+  "solutionTypes": [
+    2
+  ]
+}
+
+---
+
+GET https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/controls/retailcontrol-replacement-dep-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog%2Fcontrols%2Fretailcontrol-replacement-dep-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "control 'projects/${projectNumber}/locations/global/catalogs/default_catalog/controls/retailcontrol-replacement-dep-${uniqueId}' not found for catalog projects/${projectNumber}/locations/global/catalogs/default_catalog and project ${projectNumber}.",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/controls?%24alt=json%3Benum-encoding%3Dint&controlId=retailcontrol-replacement-dep-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog
+
+{
+  "displayName": "Replacement Control",
+  "rule": {
+    "condition": {},
+    "replacementAction": {
+      "queryTerms": [
+        "costume"
+      ],
+      "replacementTerm": "outfit"
+    }
+  },
+  "searchSolutionUseCase": [
+    1
+  ],
+  "solutionTypes": [
+    2
+  ]
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "Replacement Control",
+  "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog/controls/retailcontrol-replacement-dep-${uniqueId}",
+  "rule": {
+    "condition": {},
+    "replacementAction": {
+      "queryTerms": [
+        "costume"
+      ],
+      "replacementTerm": "outfit",
+      "term": "outfit"
+    }
+  },
+  "searchSolutionUseCase": [
+    1
+  ],
+  "solutionTypes": [
+    2
+  ]
+}
+
+---
+
+GET https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/controls/retailcontrol-redirect-dep-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog%2Fcontrols%2Fretailcontrol-redirect-dep-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "control 'projects/${projectNumber}/locations/global/catalogs/default_catalog/controls/retailcontrol-redirect-dep-${uniqueId}' not found for catalog projects/${projectNumber}/locations/global/catalogs/default_catalog and project ${projectNumber}.",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/controls?%24alt=json%3Benum-encoding%3Dint&controlId=retailcontrol-redirect-dep-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog
+
+{
+  "displayName": "Redirect Control",
+  "rule": {
+    "condition": {
+      "queryTerms": [
+        {
+          "fullMatch": true,
+          "value": "help"
+        }
+      ]
+    },
+    "redirectAction": {
+      "redirectUri": "https://example.com/help"
+    }
+  },
+  "searchSolutionUseCase": [
+    1
+  ],
+  "solutionTypes": [
+    2
+  ]
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "Redirect Control",
+  "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog/controls/retailcontrol-redirect-dep-${uniqueId}",
+  "rule": {
+    "condition": {
+      "queryTerms": [
+        {
+          "fullMatch": true,
+          "value": "help"
+        }
+      ]
+    },
+    "redirectAction": {
+      "redirectUri": "https://example.com/help"
+    }
+  },
+  "searchSolutionUseCase": [
+    1
+  ],
+  "solutionTypes": [
+    2
+  ]
+}
+
+---
+
+GET https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/servingConfigs/retailservingconfig-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog%2FservingConfigs%2Fretailservingconfig-maximal-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "servingConfig 'projects/${projectNumber}/locations/global/catalogs/default_catalog/servingConfigs/retailservingconfig-maximal-${uniqueId}' not found for catalog projects/${projectNumber}/locations/global/catalogs/default_catalog and project ${projectNumber}.",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/servingConfigs?%24alt=json%3Benum-encoding%3Dint&servingConfigId=retailservingconfig-maximal-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog
+
+{
+  "boostControlIds": [
+    "retailcontrol-boost-dep-${uniqueId}"
+  ],
+  "displayName": "Maximal Serving Config",
+  "doNotAssociateControlIds": [
+    "retailcontrol-donotassociate-dep-${uniqueId}"
+  ],
+  "dynamicFacetSpec": {
+    "mode": 2
+  },
+  "filterControlIds": [
+    "retailcontrol-filter-dep-${uniqueId}"
+  ],
+  "ignoreControlIds": [
+    "retailcontrol-ignore-dep-${uniqueId}"
+  ],
+  "onewaySynonymsControlIds": [
+    "retailcontrol-onewaysynonyms-dep-${uniqueId}"
+  ],
+  "personalizationSpec": {
+    "mode": 1
+  },
+  "redirectControlIds": [
+    "retailcontrol-redirect-dep-${uniqueId}"
+  ],
+  "replacementControlIds": [
+    "retailcontrol-replacement-dep-${uniqueId}"
+  ],
+  "solutionTypes": [
+    2
+  ],
+  "twowaySynonymsControlIds": [
+    "retailcontrol-synonyms-dep-${uniqueId}"
+  ]
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "boostControlIds": [
+    "retailcontrol-boost-dep-${uniqueId}"
+  ],
+  "displayName": "Maximal Serving Config",
+  "doNotAssociateControlIds": [
+    "retailcontrol-donotassociate-dep-${uniqueId}"
+  ],
+  "dynamicFacetSpec": {
+    "mode": 2
+  },
+  "filterControlIds": [
+    "retailcontrol-filter-dep-${uniqueId}"
+  ],
+  "ignoreControlIds": [
+    "retailcontrol-ignore-dep-${uniqueId}"
+  ],
+  "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog/servingConfigs/retailservingconfig-maximal-${uniqueId}",
+  "onewaySynonymsControlIds": [
+    "retailcontrol-onewaysynonyms-dep-${uniqueId}"
+  ],
+  "personalizationSpec": {
+    "mode": 1
+  },
+  "redirectControlIds": [
+    "retailcontrol-redirect-dep-${uniqueId}"
+  ],
+  "replacementControlIds": [
+    "retailcontrol-replacement-dep-${uniqueId}"
+  ],
+  "solutionTypes": [
+    2
+  ],
+  "twowaySynonymsControlIds": [
+    "retailcontrol-synonyms-dep-${uniqueId}"
+  ]
+}
+
+---
+
+# Phase: UPDATE
+GET https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/servingConfigs/retailservingconfig-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog%2FservingConfigs%2Fretailservingconfig-maximal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "boostControlIds": [
+    "retailcontrol-boost-dep-${uniqueId}"
+  ],
+  "displayName": "Maximal Serving Config",
+  "doNotAssociateControlIds": [
+    "retailcontrol-donotassociate-dep-${uniqueId}"
+  ],
+  "dynamicFacetSpec": {
+    "mode": 2
+  },
+  "filterControlIds": [
+    "retailcontrol-filter-dep-${uniqueId}"
+  ],
+  "ignoreControlIds": [
+    "retailcontrol-ignore-dep-${uniqueId}"
+  ],
+  "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog/servingConfigs/retailservingconfig-maximal-${uniqueId}",
+  "onewaySynonymsControlIds": [
+    "retailcontrol-onewaysynonyms-dep-${uniqueId}"
+  ],
+  "personalizationSpec": {
+    "mode": 1
+  },
+  "redirectControlIds": [
+    "retailcontrol-redirect-dep-${uniqueId}"
+  ],
+  "replacementControlIds": [
+    "retailcontrol-replacement-dep-${uniqueId}"
+  ],
+  "solutionTypes": [
+    2
+  ],
+  "twowaySynonymsControlIds": [
+    "retailcontrol-synonyms-dep-${uniqueId}"
+  ]
+}
+
+---
+
+PATCH https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/servingConfigs/retailservingconfig-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=displayName%2CdynamicFacetSpec%2CpersonalizationSpec
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: serving_config.name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog%2FservingConfigs%2Fretailservingconfig-maximal-${uniqueId}
+
+{
+  "boostControlIds": [
+    "retailcontrol-boost-dep-${uniqueId}"
+  ],
+  "displayName": "Updated Maximal Serving Config",
+  "doNotAssociateControlIds": [
+    "retailcontrol-donotassociate-dep-${uniqueId}"
+  ],
+  "dynamicFacetSpec": {
+    "mode": 1
+  },
+  "filterControlIds": [
+    "retailcontrol-filter-dep-${uniqueId}"
+  ],
+  "ignoreControlIds": [
+    "retailcontrol-ignore-dep-${uniqueId}"
+  ],
+  "name": "projects/${projectId}/locations/global/catalogs/default_catalog/servingConfigs/retailservingconfig-maximal-${uniqueId}",
+  "onewaySynonymsControlIds": [
+    "retailcontrol-onewaysynonyms-dep-${uniqueId}"
+  ],
+  "personalizationSpec": {
+    "mode": 2
+  },
+  "redirectControlIds": [
+    "retailcontrol-redirect-dep-${uniqueId}"
+  ],
+  "replacementControlIds": [
+    "retailcontrol-replacement-dep-${uniqueId}"
+  ],
+  "solutionTypes": [
+    2
+  ],
+  "twowaySynonymsControlIds": [
+    "retailcontrol-synonyms-dep-${uniqueId}"
+  ]
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "boostControlIds": [
+    "retailcontrol-boost-dep-${uniqueId}"
+  ],
+  "displayName": "Updated Maximal Serving Config",
+  "doNotAssociateControlIds": [
+    "retailcontrol-donotassociate-dep-${uniqueId}"
+  ],
+  "dynamicFacetSpec": {
+    "mode": 1
+  },
+  "filterControlIds": [
+    "retailcontrol-filter-dep-${uniqueId}"
+  ],
+  "ignoreControlIds": [
+    "retailcontrol-ignore-dep-${uniqueId}"
+  ],
+  "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog/servingConfigs/retailservingconfig-maximal-${uniqueId}",
+  "onewaySynonymsControlIds": [
+    "retailcontrol-onewaysynonyms-dep-${uniqueId}"
+  ],
+  "personalizationSpec": {
+    "mode": 2
+  },
+  "redirectControlIds": [
+    "retailcontrol-redirect-dep-${uniqueId}"
+  ],
+  "replacementControlIds": [
+    "retailcontrol-replacement-dep-${uniqueId}"
+  ],
+  "solutionTypes": [
+    2
+  ],
+  "twowaySynonymsControlIds": [
+    "retailcontrol-synonyms-dep-${uniqueId}"
+  ]
+}
+
+---
+
+# Phase: DELETE
+GET https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/servingConfigs/retailservingconfig-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog%2FservingConfigs%2Fretailservingconfig-maximal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "boostControlIds": [
+    "retailcontrol-boost-dep-${uniqueId}"
+  ],
+  "displayName": "Updated Maximal Serving Config",
+  "doNotAssociateControlIds": [
+    "retailcontrol-donotassociate-dep-${uniqueId}"
+  ],
+  "dynamicFacetSpec": {
+    "mode": 1
+  },
+  "filterControlIds": [
+    "retailcontrol-filter-dep-${uniqueId}"
+  ],
+  "ignoreControlIds": [
+    "retailcontrol-ignore-dep-${uniqueId}"
+  ],
+  "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog/servingConfigs/retailservingconfig-maximal-${uniqueId}",
+  "onewaySynonymsControlIds": [
+    "retailcontrol-onewaysynonyms-dep-${uniqueId}"
+  ],
+  "personalizationSpec": {
+    "mode": 2
+  },
+  "redirectControlIds": [
+    "retailcontrol-redirect-dep-${uniqueId}"
+  ],
+  "replacementControlIds": [
+    "retailcontrol-replacement-dep-${uniqueId}"
+  ],
+  "solutionTypes": [
+    2
+  ],
+  "twowaySynonymsControlIds": [
+    "retailcontrol-synonyms-dep-${uniqueId}"
+  ]
+}
+
+---
+
+DELETE https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/servingConfigs/retailservingconfig-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog%2FservingConfigs%2Fretailservingconfig-maximal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}
+
+---
+
+GET https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/controls/retailcontrol-redirect-dep-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog%2Fcontrols%2Fretailcontrol-redirect-dep-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "Redirect Control",
+  "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog/controls/retailcontrol-redirect-dep-${uniqueId}",
+  "rule": {
+    "condition": {
+      "queryTerms": [
+        {
+          "fullMatch": true,
+          "value": "help"
+        }
+      ]
+    },
+    "redirectAction": {
+      "redirectUri": "https://example.com/help"
+    }
+  },
+  "searchSolutionUseCase": [
+    1
+  ],
+  "solutionTypes": [
+    2
+  ]
+}
+
+---
+
+DELETE https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/controls/retailcontrol-redirect-dep-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog%2Fcontrols%2Fretailcontrol-redirect-dep-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}
+
+---
+
+GET https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/controls/retailcontrol-replacement-dep-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog%2Fcontrols%2Fretailcontrol-replacement-dep-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "Replacement Control",
+  "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog/controls/retailcontrol-replacement-dep-${uniqueId}",
+  "rule": {
+    "condition": {},
+    "replacementAction": {
+      "queryTerms": [
+        "costume"
+      ],
+      "replacementTerm": "outfit",
+      "term": "outfit"
+    }
+  },
+  "searchSolutionUseCase": [
+    1
+  ],
+  "solutionTypes": [
+    2
+  ]
+}
+
+---
+
+DELETE https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/controls/retailcontrol-replacement-dep-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog%2Fcontrols%2Fretailcontrol-replacement-dep-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}
+
+---
+
+GET https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/controls/retailcontrol-onewaysynonyms-dep-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog%2Fcontrols%2Fretailcontrol-onewaysynonyms-dep-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "Oneway Synonyms Control",
+  "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog/controls/retailcontrol-onewaysynonyms-dep-${uniqueId}",
+  "rule": {
+    "condition": {},
+    "onewaySynonymsAction": {
+      "onewayTerms": [
+        "shoes"
+      ],
+      "queryTerms": [
+        "sneakers"
+      ],
+      "synonyms": [
+        "shoes"
+      ]
+    }
+  },
+  "searchSolutionUseCase": [
+    1
+  ],
+  "solutionTypes": [
+    2
+  ]
+}
+
+---
+
+DELETE https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/controls/retailcontrol-onewaysynonyms-dep-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog%2Fcontrols%2Fretailcontrol-onewaysynonyms-dep-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}
+
+---
+
+GET https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/controls/retailcontrol-ignore-dep-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog%2Fcontrols%2Fretailcontrol-ignore-dep-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "Ignore Control",
+  "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog/controls/retailcontrol-ignore-dep-${uniqueId}",
+  "rule": {
+    "condition": {},
+    "ignoreAction": {
+      "ignoreTerms": [
+        "the"
+      ]
+    }
+  },
+  "searchSolutionUseCase": [
+    1
+  ],
+  "solutionTypes": [
+    2
+  ]
+}
+
+---
+
+DELETE https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/controls/retailcontrol-ignore-dep-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog%2Fcontrols%2Fretailcontrol-ignore-dep-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}
+
+---
+
+GET https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/controls/retailcontrol-donotassociate-dep-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog%2Fcontrols%2Fretailcontrol-donotassociate-dep-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "Do Not Associate Control",
+  "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog/controls/retailcontrol-donotassociate-dep-${uniqueId}",
+  "rule": {
+    "condition": {},
+    "doNotAssociateAction": {
+      "doNotAssociateTerms": [
+        "socks"
+      ],
+      "queryTerms": [
+        "shoes"
+      ],
+      "terms": [
+        "socks"
+      ]
+    }
+  },
+  "searchSolutionUseCase": [
+    1
+  ],
+  "solutionTypes": [
+    2
+  ]
+}
+
+---
+
+DELETE https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/controls/retailcontrol-donotassociate-dep-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog%2Fcontrols%2Fretailcontrol-donotassociate-dep-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}
+
+---
+
+GET https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/controls/retailcontrol-filter-dep-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog%2Fcontrols%2Fretailcontrol-filter-dep-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "Filter Control",
+  "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog/controls/retailcontrol-filter-dep-${uniqueId}",
+  "rule": {
+    "condition": {
+      "queryTerms": [
+        {
+          "fullMatch": true,
+          "value": "running shoes"
+        }
+      ]
+    },
+    "filterAction": {
+      "filter": "(colorFamilies: ANY(\"Red\", \"Blue\"))"
+    }
+  },
+  "searchSolutionUseCase": [
+    1
+  ],
+  "solutionTypes": [
+    2
+  ]
+}
+
+---
+
+DELETE https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/controls/retailcontrol-filter-dep-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog%2Fcontrols%2Fretailcontrol-filter-dep-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}
+
+---
+
+GET https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/controls/retailcontrol-boost-dep-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog%2Fcontrols%2Fretailcontrol-boost-dep-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "Boost Control",
+  "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog/controls/retailcontrol-boost-dep-${uniqueId}",
+  "rule": {
+    "boostAction": {
+      "boost": 0.5,
+      "productsFilter": "(id: ANY(\"product_1\", \"product_2\"))"
+    },
+    "condition": {
+      "queryTerms": [
+        {
+          "fullMatch": true,
+          "value": "running shoes"
+        }
+      ]
+    }
+  },
+  "searchSolutionUseCase": [
+    1
+  ],
+  "solutionTypes": [
+    2
+  ]
+}
+
+---
+
+DELETE https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/controls/retailcontrol-boost-dep-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog%2Fcontrols%2Fretailcontrol-boost-dep-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}
+
+---
+
+GET https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/controls/retailcontrol-synonyms-dep-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog%2Fcontrols%2Fretailcontrol-synonyms-dep-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "Synonyms Control",
+  "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog/controls/retailcontrol-synonyms-dep-${uniqueId}",
+  "rule": {
+    "condition": {},
+    "twowaySynonymsAction": {
+      "synonyms": [
+        "shoe",
+        "footwear"
+      ]
+    }
+  },
+  "searchSolutionUseCase": [
+    1
+  ],
+  "solutionTypes": [
+    2
+  ]
+}
+
+---
+
+DELETE https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/controls/retailcontrol-synonyms-dep-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog%2Fcontrols%2Fretailcontrol-synonyms-dep-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}
+
+---
+
+GET https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "catalogs": [
+    {
+      "displayName": "Product Catalog",
+      "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog",
+      "productLevelConfig": {
+        "ingestionProductType": "primary",
+        "merchantCenterProductIdField": "offerId"
+      }
+    }
+  ]
+}

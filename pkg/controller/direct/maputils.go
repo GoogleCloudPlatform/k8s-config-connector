@@ -25,6 +25,7 @@ import (
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common"
 	"github.com/googleapis/gax-go/v2/apierror"
+	"google.golang.org/api/googleapi"
 	statuspb "google.golang.org/genproto/googleapis/rpc/status"
 	grpcCode "google.golang.org/grpc/codes"
 	grpcStatus "google.golang.org/grpc/status"
@@ -34,7 +35,6 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 	"google.golang.org/protobuf/types/known/wrapperspb"
 	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
-	"k8s.io/klog/v2"
 )
 
 type MapContext struct {
@@ -119,6 +119,13 @@ func Enum_ToProto[U ProtoEnum](mapCtx *MapContext, in *string) U {
 
 	mapCtx.Errorf("unknown enum value %q for %v (valid values are %v)", inValue, descriptor.FullName(), strings.Join(validValues, ", "))
 	return 0
+}
+
+func EnumPtr_ToProto[U ProtoEnum](mapCtx *MapContext, in *string) *U {
+	if in == nil {
+		return nil
+	}
+	return LazyPtr(Enum_ToProto[U](mapCtx, in))
 }
 
 func EnumSlice_ToProto[U ProtoEnum](mapCtx *MapContext, in []string) []U {
@@ -295,6 +302,11 @@ func IsAlreadyExists(err error) bool {
 		return false
 	}
 
+	var googleAPIErr *googleapi.Error
+	if errors.As(err, &googleAPIErr) && googleAPIErr.Code == 409 {
+		return true
+	}
+
 	apiError := &apierror.APIError{}
 	return errors.As(err, &apiError) && apiError.HTTPCode() == 409 ||
 		grpcStatus.Code(err) == grpcCode.AlreadyExists
@@ -302,9 +314,14 @@ func IsAlreadyExists(err error) bool {
 
 // HasHTTPCode returns true if the given error is an HTTP response with the given code.
 func HasHTTPCode(err error, code int) bool {
-
 	if err == nil {
 		return false
+	}
+	var googleAPIErr *googleapi.Error
+	if errors.As(err, &googleAPIErr) {
+		if googleAPIErr.Code == code {
+			return true
+		}
 	}
 	apiError := &apierror.APIError{}
 	if errors.As(err, &apiError) {
@@ -313,18 +330,21 @@ func HasHTTPCode(err error, code int) bool {
 		}
 		// Check for GRPC error code
 		if apiError.HTTPCode() == -1 {
-			if grpcStatus.Code(err) == grpcCode.NotFound {
+			if grpcStatus.Code(err) == grpcCode.NotFound && code == 404 {
+				return true
+			}
+			if grpcStatus.Code(err) == grpcCode.PermissionDenied && code == 403 {
 				return true
 			}
 		}
-	} else {
-		if s, ok := grpcStatus.FromError(err); ok {
-			if s.Code() == grpcCode.NotFound && code == 404 {
-				return true
-			}
-			return false
+	} else if s, ok := grpcStatus.FromError(err); ok {
+		if s.Code() == grpcCode.NotFound && code == 404 {
+			return true
 		}
-		klog.Warningf("unexpected error type %T", err)
+		if s.Code() == grpcCode.PermissionDenied && code == 403 {
+			return true
+		}
+		return false
 	}
 	return false
 }
@@ -599,7 +619,7 @@ func Struct_FromProto(mapCtx *MapContext, in *structpb.Struct) *apiextensionsv1.
 }
 
 func Struct_ToProto(mapCtx *MapContext, in *apiextensionsv1.JSON) *structpb.Struct {
-	if in == nil {
+	if in == nil || len(in.Raw) == 0 || string(in.Raw) == "null" {
 		return nil
 	}
 	var m map[string]interface{}

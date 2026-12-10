@@ -1,0 +1,42 @@
+# HTTP Lifecycle Report: `aiplatformmodelmonitor-minimal`
+
+- **Primary Resource:** `AIPlatformModelMonitor` (`aiplatform.cnrm.cloud.google.com/v1alpha1`)
+- **Resource Name:** `modelmonitor-min-${uniqueId}`
+- **Source Log:** `_http.log` (14 total HTTP entries, 6 dependency entries)
+- **Validation Status:** PASS (7/7 checks passed)
+- **Integrity Hash:** `sha256:65e2ecd8b9b4b5fd`
+
+## 1. Spec Diff (`create.yaml` -> `update.yaml`)
+
+| Field | Change (`create` -> `update`) | Sent in Update? | Final GCP State |
+| :--- | :--- | :--- | :--- |
+| `spec.displayName` | **from:** `"modelmonitor-min-${uniqueId}"`<br>**to:** `"modelmonitor-min-${uniqueId}-updated"` | Yes (#10 `GRPC`) | Yes |
+
+## Dependency Traffic Summary
+
+| Dependency Kind | Total RPCs | Phases |
+| :--- | :--- | :--- |
+| `AIPlatformModel` | 6 | `CREATE`, `DELETE` |
+
+## 2. Primary Resource RPC Summary
+
+| # | Phase | Method / Status | Endpoint | Details / LRO / Mask |
+| :--- | :--- | :--- | :--- | :--- |
+| 5 | `CREATE` | `GRPC` `404` | `/google.cloud.aiplatform.v1beta1.ModelMonitoringService/`<br>`GetModelMonitor` | Pre-create existence check |
+| 6 | `CREATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1beta1.ModelMonitoringService/`<br>`CreateModelMonitor` | LRO: create -> pending (sync)<br>Created resource |
+| 7 | `CREATE` | `GRPC` `404` | `/google.cloud.aiplatform.v1beta1.ModelMonitoringService/`<br>`GetModelMonitor` | Post-create eventual-consistency poll |
+| 8 | `CREATE` | `GRPC` `400` | `/google.cloud.aiplatform.v1beta1.ModelMonitoringService/`<br>`CreateModelMonitor` | Composite create follow-up (`GRPC`) |
+| 9 | `CREATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1beta1.ModelMonitoringService/`<br>`GetModelMonitor` | Post-create read (matches `create.yaml`) |
+| 10 | `UPDATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1beta1.ModelMonitoringService/`<br>`UpdateModelMonitor` | LRO: update -> done (sync)<br>updateMask: displayName |
+| 11 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1beta1.ModelMonitoringService/`<br>`GetModelMonitor` | Pre-delete read |
+| 12 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1beta1.ModelMonitoringService/`<br>`DeleteModelMonitor` | LRO: delete -> done (sync)<br>Deleted resource |
+
+## 3. Automated Validation Checks
+
+- [x] **V1 (Create):** Primary resource created and post-create state matches `create.yaml`.
+- [x] **V2 (Update):** 1/1 mutated fields from `update.yaml` sent in `UPDATE` phase (`GRPC` with `updateMask`).
+- [x] **V3 (End-State):** Final GCP response and `_generated_object_aiplatformmodelmonitor-minimal.golden.yaml` match `update.yaml`.
+- [x] **V4 (Delete):** Primary resource deleted cleanly (`OK`, LRO `done: true`).
+- [x] **V5 (Idempotency):** No unexpected `4xx`/`5xx` errors or duplicate mutation loops.
+- [x] **V6 (Normalization):** No unnormalized project IDs, numbers, or timestamps detected.
+- [x] **V7 (Authenticity & Hand-Edit Integrity):** Canonical JSON formatting, LRO-to-GET state continuity, and `X-Goog-Request-Params` verified.

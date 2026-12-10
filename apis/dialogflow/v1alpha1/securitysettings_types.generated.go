@@ -17,7 +17,7 @@
 // krm.group: dialogflow.cnrm.cloud.google.com
 // krm.version: v1alpha1
 // proto.service: google.cloud.dialogflow.cx.v3
-// resource: DialogflowSecuritySettings:SecuritySettings
+// resource: DialogflowCXSecuritySetting:SecuritySettings
 
 package v1alpha1
 

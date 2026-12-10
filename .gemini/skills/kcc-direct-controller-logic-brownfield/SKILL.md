@@ -19,8 +19,10 @@ This skill guides the implementation of the `Adapter` interface
     - Implement `Find`, `Create`, `Update`, and `Delete`.
     - Use the generated mappers and manual mappers as needed.
     - Ensure correct error handling (e.g., handling 404s in `Find`).
+    - **Desired Object in Adapter (`desired`)**: The `Adapter` struct MUST store the KRM object (`desired *krm.<Kind>`) rather than the GCP API/Proto object. Do NOT convert `spec` to GCP API/Proto types in `AdapterForObject`. Do NOT store both `desired` and `desiredpb`. Instead, perform mappings on-demand inside `Create` and `Update` methods as needed.
     - **Service-Generated Resource IDs**: If the brownfield resource has a service-generated resource ID, see the `kcc-direct-service-generated-id` skill for mandatory identity and reconciler rules (including `Find()` pre-check guards, `Create()` request handling, and `GetIdentity()` comparison rules).
     - **Labels in Brownfield Direct Controllers**: If the brownfield resource supports GCP labels, see the `kcc-direct-brownfield-labels` skill to properly map and reconcile labels using `metadata.labels` instead of `spec.labels`, preventing empty payloads, update mask issues, and untested fixtures.
+    - **Proto Comparison & Output-Only Fields in `Update()`**: Never compare raw `a.actual` or its sub-messages directly against `desiredPb` using `proto.Equal` or `reflect.DeepEqual` when `a.actual` contains output-only or unmapped (`// MISSING:` in `*_ToProto`) fields (such as `etag`, `update_time`, `granted_value`, `next_scheduled_backup_time`, `endpoint_uri`, etc.). Always use `common.CompareBrownfieldSpec` / `common.CompareBrownfieldSpecAndLabels`, or mask `actual` by round-tripping through `<SubMsg>_ToProto(mapCtx, <SubMsg>_FromProto(mapCtx, actualSub))` / clearing output-only fields on a `proto.Clone` before calling `proto.Equal`. See the `kcc-direct-proto-comparison` skill for full rules.
 
 2.  **Record Real GCP Baseline**:
     You **MUST strictly follow** the [`record-real-gcp`](.gemini/skills/record-real-gcp/SKILL.md) skill to remove ratcheting exclusions, discover affected test fixtures, and record authentic GCP golden logs (`_http.log`).
@@ -42,7 +44,9 @@ This skill guides the implementation of the `Adapter` interface
 
     > [!WARNING]
     > **WHENEVER A TEST CASE IS UPDATED, WE MUST RECORD REAL GCP LOGS AGAIN.**
-    > If you make any modifications to a test case configuration, manifest files (such as `create.yaml`, `update.yaml`, or `dependencies.yaml`), or the controller's runtime mapping configuration, you **MUST** run the test case against real GCP (`hack/record-gcp` or with `E2E_GCP_TARGET=real`) to regenerate the authentic `_http.log` baseline before comparing or committing any mock log changes. Do not attempt to manually edit the logs or bypass recording live traffic.
+    > If you make any modifications to a test case configuration or manifest files (such as `create.yaml`, `update.yaml`, or `dependencies.yaml`), or modify the controller's live GCP API request structures, you **MUST** run the test case against real GCP (`hack/record-gcp` or with `E2E_GCP_TARGET=real`) to regenerate the authentic `_http.log` baseline before comparing or committing any mock log changes. Do not attempt to manually edit the logs or bypass recording live traffic.
+    >
+    > **Do NOT re-run real GCP for log normalization or mock alignment**: Run-to-run variations (e.g. LRO polling counts, dynamic timestamps, tokens, or cookies) should be normalized in `tests/e2e/normalize.go` or MockGCP normalizers without re-recording against live GCP. Mock alignment is done exclusively with `hack/compare-mock`.
 
     - **Iterative Adapter Fixes**: If there are discrepancies between legacy and direct controller behavior, iteratively refine `Adapter` methods (`Find`, `Create`, `Update`, `Delete`) and re-verify using the [`match-mockgcp-with-realgcp`](.gemini/skills/match-mockgcp-with-realgcp/SKILL.md) skill.
 
@@ -81,8 +85,9 @@ This skill guides the implementation of the `Adapter` interface
           *   Missing status attributes previously consumed by downstream controllers or end users.
 
       Focus on the **Adapter** implementation:
+      - `desired`: The Adapter MUST store the KRM object (`*krm.<Kind>`) in its `desired` field, not the GCP API/Proto representation. Avoid premature mapping in `AdapterForObject`.
       - `Find`: Check if fields are correctly read, populated, and mapped from the GCP SDK response.
-      - `Create` / `Update`: Ensure fields are correctly mapped to the GCP SDK request and correct APIs are called. Pay attention to differences in Patch/Put calls due to incorrect diffing logic in the Update method.
+      - `Create` / `Update`: Ensure fields are correctly mapped from the KRM `desired` object to the GCP SDK request and correct APIs are called. Pay attention to differences in Patch/Put calls due to incorrect diffing logic in the Update method.
       - `Delete`: Check that deletion logic works and returns correct status/error code.
       
       If a fix is needed in any place other than the Adapter in the controller code, please carefully asses it and make a well scoped change.

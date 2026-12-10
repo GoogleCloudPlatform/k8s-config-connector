@@ -82,6 +82,7 @@ deletionProtectionEnabled: boolean
 endpoints:
 - connections:
   - pscAutoConnection:
+      ipVersion: string
       networkRef:
         external: string
         name: string
@@ -94,6 +95,9 @@ endpoints:
 engineConfigs:
   string: string
 engineVersion: string
+gcsSource:
+  uris:
+  - string
 kmsKeyRef:
   external: string
   name: string
@@ -131,6 +135,8 @@ transitEncryptionMode: string
 zoneDistributionConfig:
   mode: string
   zone: string
+  zones:
+  - string
 ```
 
 <table class="properties responsive">
@@ -197,7 +203,7 @@ zoneDistributionConfig:
         </td>
         <td>
             <p><code class="apitype">integer</code></p>
-            <p>Hours of day in 24 hour format. Should be from 0 to 23. An API may choose to allow the value "24:00:00" for scenarios like business closing time.</p>
+            <p>Hours of a day in 24 hour format. Must be greater than or equal to 0 and typically must be less than or equal to 23. An API may choose to allow the value "24:00:00" for scenarios like business closing time.</p>
         </td>
     </tr>
     <tr>
@@ -207,7 +213,7 @@ zoneDistributionConfig:
         </td>
         <td>
             <p><code class="apitype">integer</code></p>
-            <p>Minutes of hour of day. Must be from 0 to 59.</p>
+            <p>Minutes of an hour. Must be greater than or equal to 0 and less than or equal to 59.</p>
         </td>
     </tr>
     <tr>
@@ -217,7 +223,7 @@ zoneDistributionConfig:
         </td>
         <td>
             <p><code class="apitype">integer</code></p>
-            <p>Fractions of seconds in nanoseconds. Must be from 0 to 999,999,999.</p>
+            <p>Fractions of seconds, in nanoseconds. Must be greater than or equal to 0 and less than or equal to 999,999,999.</p>
         </td>
     </tr>
     <tr>
@@ -227,7 +233,7 @@ zoneDistributionConfig:
         </td>
         <td>
             <p><code class="apitype">integer</code></p>
-            <p>Seconds of minutes of the time. Must normally be from 0 to 59. An API may allow the value 60 if it allows leap-seconds.</p>
+            <p>Seconds of a minute. Must be greater than or equal to 0 and typically must be less than or equal to 59. An API may allow the value 60 if it allows leap-seconds.</p>
         </td>
     </tr>
     <tr>
@@ -438,6 +444,16 @@ zoneDistributionConfig:
     </tr>
     <tr>
         <td>
+            <p><code>endpoints[].connections[].pscAutoConnection.ipVersion</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Optional. Immutable. The IP version used for the PSC auto-created endpoint. If not specified, defaults to IPV4.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
             <p><code>endpoints[].connections[].pscAutoConnection.networkRef</code></p>
             <p><i>Required*</i></p>
         </td>
@@ -548,6 +564,36 @@ zoneDistributionConfig:
     </tr>
     <tr>
         <td>
+            <p><code>gcsSource</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Optional. Immutable. Backups that stored in Cloud Storage buckets. The Cloud Storage buckets need to be the same region as the instances. Read permission is required to import from the provided Cloud Storage Objects.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>gcsSource.uris</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">list (string)</code></p>
+            <p>Optional. Example: gs://bucket1/object1, gs://bucket2/folder2/object2</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>gcsSource.uris[]</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p></p>
+        </td>
+    </tr>
+    <tr>
+        <td>
             <p><code>kmsKeyRef</code></p>
             <p><i>Optional</i></p>
         </td>
@@ -563,7 +609,7 @@ zoneDistributionConfig:
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>A reference to an externally managed KMSCryptoKey. Should be in the format `projects/[kms_project_id]/locations/[region]/keyRings/[key_ring_id]/cryptoKeys/[key]`.</p>
+            <p>A reference to an externally managed KMSCryptoKey resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/keyRings/{{keyring}}/cryptoKeys/{{cryptokey}}".</p>
         </td>
     </tr>
     <tr>
@@ -573,7 +619,7 @@ zoneDistributionConfig:
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>The `name` of a `KMSCryptoKey` resource.</p>
+            <p>The name of a KMSCryptoKey resource.</p>
         </td>
     </tr>
     <tr>
@@ -583,7 +629,7 @@ zoneDistributionConfig:
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>The `namespace` of a `KMSCryptoKey` resource.</p>
+            <p>The namespace of a KMSCryptoKey resource.</p>
         </td>
     </tr>
     <tr>
@@ -663,7 +709,7 @@ zoneDistributionConfig:
         </td>
         <td>
             <p><code class="apitype">integer</code></p>
-            <p>Hours of day in 24 hour format. Should be from 0 to 23. An API may choose to allow the value "24:00:00" for scenarios like business closing time.</p>
+            <p>Hours of a day in 24 hour format. Must be greater than or equal to 0 and typically must be less than or equal to 23. An API may choose to allow the value "24:00:00" for scenarios like business closing time.</p>
         </td>
     </tr>
     <tr>
@@ -673,7 +719,7 @@ zoneDistributionConfig:
         </td>
         <td>
             <p><code class="apitype">integer</code></p>
-            <p>Minutes of hour of day. Must be from 0 to 59.</p>
+            <p>Minutes of an hour. Must be greater than or equal to 0 and less than or equal to 59.</p>
         </td>
     </tr>
     <tr>
@@ -683,7 +729,7 @@ zoneDistributionConfig:
         </td>
         <td>
             <p><code class="apitype">integer</code></p>
-            <p>Fractions of seconds in nanoseconds. Must be from 0 to 999,999,999.</p>
+            <p>Fractions of seconds, in nanoseconds. Must be greater than or equal to 0 and less than or equal to 999,999,999.</p>
         </td>
     </tr>
     <tr>
@@ -693,7 +739,7 @@ zoneDistributionConfig:
         </td>
         <td>
             <p><code class="apitype">integer</code></p>
-            <p>Seconds of minutes of the time. Must normally be from 0 to 59. An API may allow the value 60 if it allows leap-seconds.</p>
+            <p>Seconds of a minute. Must be greater than or equal to 0 and typically must be less than or equal to 59. An API may allow the value 60 if it allows leap-seconds.</p>
         </td>
     </tr>
     <tr>
@@ -916,6 +962,26 @@ zoneDistributionConfig:
             <p>Optional. Defines zone where all resources will be allocated with SINGLE_ZONE mode. Ignored for MULTI_ZONE mode.</p>
         </td>
     </tr>
+    <tr>
+        <td>
+            <p><code>zoneDistributionConfig.zones</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">list (string)</code></p>
+            <p>Optional. Immutable. Specify the zones of a multi-zone instance where Memorystore instance allocates resources. This flag isn't applicable for single-zone instances.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>zoneDistributionConfig.zones[]</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p></p>
+        </td>
+    </tr>
 </tbody>
 </table>
 
@@ -964,6 +1030,7 @@ observedState:
         connectionType: string
         forwardingRule: string
         ipAddress: string
+        ipVersion: string
         port: integer
         pscConnectionID: string
         pscConnectionStatus: string
@@ -986,6 +1053,9 @@ observedState:
       targetShardCount: integer
   uid: string
   updateTime: string
+  zoneDistributionConfig:
+    activeZones:
+    - string
 ```
 
 <table class="properties responsive">
@@ -1317,6 +1387,13 @@ observedState:
         </td>
     </tr>
     <tr>
+        <td><code>observedState.endpoints[].connections[].pscAutoConnection.ipVersion</code></td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Output only. The IP version used for the PSC connection.</p>
+        </td>
+    </tr>
+    <tr>
         <td><code>observedState.endpoints[].connections[].pscAutoConnection.port</code></td>
         <td>
             <p><code class="apitype">integer</code></p>
@@ -1475,6 +1552,27 @@ observedState:
         <td>
             <p><code class="apitype">string</code></p>
             <p>Output only. Latest update timestamp of the instance.</p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>observedState.zoneDistributionConfig</code></td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Output only. Zone distribution configuration for allocation of instance resources.</p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>observedState.zoneDistributionConfig.activeZones</code></td>
+        <td>
+            <p><code class="apitype">list (string)</code></p>
+            <p>Output only. The exact list of zones where the instance currently has active VMs.</p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>observedState.zoneDistributionConfig.activeZones[]</code></td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p></p>
         </td>
     </tr>
 </tbody>

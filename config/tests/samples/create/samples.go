@@ -17,7 +17,9 @@ package create
 import (
 	"context"
 	"fmt"
+	"io"
 	"io/fs"
+	"net/http"
 	"path/filepath"
 	"regexp"
 	"sort"
@@ -152,6 +154,9 @@ func RunCreateDeleteTest(t *Harness, opt CreateDeleteTestOptions) {
 	// If we mix-and-match, we get surprising behaviours e.g. we can't clear a field
 
 	// Create and reconcile all resources & dependencies
+	if t.Events != nil {
+		t.Events.SetPhase("CREATE")
+	}
 	for _, u := range opt.Create {
 		if opt.DoNotUseServerSideApplyForCreate {
 			t.Log("using legacy create to create object (should ideally use server-side apply)", "GVK", u.GroupVersionKind().String(), "name", u.GetName())
@@ -166,6 +171,17 @@ func RunCreateDeleteTest(t *Harness, opt CreateDeleteTestOptions) {
 		}
 		if opt.CreateInOrder && !opt.SkipWaitForReady {
 			waitForReadySingleResource(t, u, DefaultWaitForReadyTimeout)
+			if t.GCPTarget == GCPTargetModeReal && u.GetKind() == "TagsTagValue" && opt.PrimaryResource != nil && opt.PrimaryResource.GetKind() == "ResourceManagerTagHold" {
+				tagValueParent := getTagValueParent(ctx, t, u)
+				if tagValueParent != "" {
+					if err := waitForTagValuePropagation(ctx, t, tagValueParent); err != nil {
+						t.Fatalf("FAIL: tagValue %s failed to propagate to TagHold service: %v", tagValueParent, err)
+					}
+				} else {
+					t.Log("warning: could not determine TagValue parent; sleeping 65s for TagValue to propagate to TagHold service...")
+					time.Sleep(65 * time.Second)
+				}
+			}
 		}
 	}
 
@@ -174,6 +190,9 @@ func RunCreateDeleteTest(t *Harness, opt CreateDeleteTestOptions) {
 	}
 
 	if len(opt.Updates) != 0 {
+		if t.Events != nil {
+			t.Events.SetPhase("UPDATE")
+		}
 		// Record the generation of all resources before patching to detect metadata-only updates
 		for _, updateUnstruct := range opt.Updates {
 			name := k8s.GetNamespacedName(updateUnstruct)
@@ -230,8 +249,8 @@ func waitForReadySingleResource(t *Harness, u *unstructured.Unstructured, timeou
 		return
 	}
 
-	if u.GetKind() == "StorageAnywhereCache" {
-		timeout = 4 * time.Hour
+	if u.GetKind() == "StorageAnywhereCache" || u.GetKind() == "ManagedIdentitiesDomain" {
+		timeout = 2 * time.Hour
 	}
 
 	name := k8s.GetNamespacedName(u)
@@ -307,6 +326,82 @@ func waitForReadySingleResource(t *Harness, u *unstructured.Unstructured, timeou
 	t.Errorf("%v, final status: %+v", baseMsg, objectStatus)
 }
 
+func getTagValueParent(ctx context.Context, t *Harness, u *unstructured.Unstructured) string {
+	getParent := func(obj *unstructured.Unstructured) string {
+		if extRef, ok, _ := unstructured.NestedString(obj.Object, "status", "externalRef"); ok && extRef != "" {
+			return strings.TrimPrefix(extRef, "//cloudresourcemanager.googleapis.com/")
+		}
+		if name, ok, _ := unstructured.NestedString(obj.Object, "status", "name"); ok && name != "" {
+			if strings.HasPrefix(name, "tagValues/") {
+				return name
+			}
+			return "tagValues/" + name
+		}
+		if resID, ok, _ := unstructured.NestedString(obj.Object, "spec", "resourceID"); ok && resID != "" {
+			if strings.HasPrefix(resID, "tagValues/") {
+				return resID
+			}
+			return "tagValues/" + resID
+		}
+		return ""
+	}
+
+	if parent := getParent(u); parent != "" {
+		return parent
+	}
+	current := u.DeepCopy()
+	if err := t.Manager.GetAPIReader().Get(ctx, k8s.GetNamespacedName(u), current); err == nil {
+		return getParent(current)
+	}
+	return ""
+}
+
+func waitForTagValuePropagation(ctx context.Context, t *Harness, tagValueParent string) error {
+	t.Logf("polling until %s propagates to TagHold service...", tagValueParent)
+
+	// Pause event recorder so polling probe requests do not pollute _http.log
+	if t.Events != nil {
+		t.Events.Pause()
+		defer t.Events.Resume()
+	}
+
+	client := t.GCPHTTPClient()
+	var rt http.RoundTripper = http.DefaultTransport
+	if client != nil && client.Transport != nil {
+		rt = client.Transport
+	}
+	if rec, ok := rt.(*test.HTTPRecorder); ok {
+		rt = rec.Inner()
+	}
+	pollClient := &http.Client{Transport: rt}
+
+	url := fmt.Sprintf("https://cloudresourcemanager.googleapis.com/v3/%s/tagHolds", strings.TrimPrefix(tagValueParent, "/"))
+
+	return wait.PollUntilContextTimeout(ctx, 2*time.Second, 2*time.Minute, true, func(ctx context.Context) (bool, error) {
+		req, err := http.NewRequestWithContext(ctx, "GET", url, nil)
+		if err != nil {
+			return false, err
+		}
+		if t.Project.ProjectID != "" {
+			req.Header.Set("X-Goog-User-Project", t.Project.ProjectID)
+		}
+		resp, err := pollClient.Do(req)
+		if err != nil {
+			t.Logf("error probing TagHold service for %s: %v, retrying...", tagValueParent, err)
+			return false, nil
+		}
+		defer resp.Body.Close()
+		_, _ = io.Copy(io.Discard, resp.Body)
+
+		if resp.StatusCode == http.StatusOK {
+			t.Logf("TagValue %s is ready in TagHold service", tagValueParent)
+			return true, nil
+		}
+		t.Logf("TagValue %s not yet ready in TagHold service (HTTP %d), retrying...", tagValueParent, resp.StatusCode)
+		return false, nil
+	})
+}
+
 func preflightCheckAPIs(ctx context.Context, h *Harness, resources []*unstructured.Unstructured) error {
 	var services []string
 	for _, u := range resources {
@@ -321,12 +416,16 @@ func preflightCheckAPIs(ctx context.Context, h *Harness, resources []*unstructur
 	}
 
 	h.Logf("[Pre-flight] Checking if required services can be enabled: %v", services)
-	httpClient := h.GCPHTTPClient()
-	if httpClient == nil {
-		return fmt.Errorf("GCP HTTP client is nil")
+	// Use a dedicated client instead of h.GCPHTTPClient() so pre-flight requests
+	// are not captured by the harness HTTP recorder (which would pollute _http.log
+	// and fail verifyUserAgent, since option.WithHTTPClient ignores option.WithUserAgent).
+	opts := []option.ClientOption{
+		option.WithUserAgent("kcc-e2e-preflight"),
 	}
-
-	su, err := serviceusage.NewService(ctx, option.WithHTTPClient(httpClient), option.WithUserAgent("kcc-e2e-preflight"))
+	if h.Project.ProjectID != "" {
+		opts = append(opts, option.WithQuotaProject(h.Project.ProjectID))
+	}
+	su, err := serviceusage.NewService(ctx, opts...)
 	if err != nil {
 		return fmt.Errorf("failed to create serviceusage client: %w", err)
 	}
@@ -360,6 +459,9 @@ func isTerminalError(reason, message string) (bool, string) {
 
 func DeleteResources(t *Harness, opts CreateDeleteTestOptions) {
 	logger := log.FromContext(t.Ctx)
+	if t.Events != nil {
+		t.Events.SetPhase("DELETE")
+	}
 
 	unstructs := opts.Create
 	for i := len(unstructs) - 1; i >= 0; i-- {
@@ -403,7 +505,7 @@ func waitForDeleteToComplete(t *Harness, u *unstructured.Unstructured) {
 	// Do a best-faith cleanup of the resources. Gives a 30 minute buffer for cleanup, though
 	// resources that can be cleaned up quicker exit earlier.
 	timeout := 30 * time.Minute
-	if u.GetKind() == "StorageBucket" {
+	if u.GetKind() == "StorageBucket" || u.GetKind() == "ManagedIdentitiesDomain" {
 		timeout = 100 * time.Minute
 	}
 

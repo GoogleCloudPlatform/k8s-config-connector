@@ -16,6 +16,10 @@ package e2e
 
 import (
 	"fmt"
+	"net/url"
+	"os"
+	"regexp"
+	"sort"
 	"strings"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/test"
@@ -46,25 +50,25 @@ func NewNormalizer(uniqueID string, project testgcp.GCPProject) *Normalizer {
 func RemoveExtraEvents(events test.LogEntries) test.LogEntries {
 	// Remove repeated GET requests (after normalization)
 	var previous *test.LogEntry
+	// grpcGetMethodRegex matches GRPC methods that are the equivalent of an HTTP GET,
+	// e.g. /google.cloud.dataplex.v1.CatalogService/GetEntryGroup or /google.longrunning.Operations/GetOperation
+	var grpcGetMethodRegex = regexp.MustCompile(`^/[\w.]+/Get[A-Z]\w*$`)
 	events = events.KeepIf(func(e *test.LogEntry) bool {
-
 		// isGet checks if this is a GET request, or a GRPC equivalent
 		isGet := func(r test.Request) bool {
 			if r.Method == "GET" {
 				return true
 			}
-			if r.Method == "GRPC" {
-				url := r.URL
-				switch url {
-				case "/google.bigtable.admin.v2.BigtableInstanceAdmin/GetAppProfile", "/google.cloud.notebooks.v2.NotebookService/GetInstance", "/google.longrunning.Operations/GetOperation":
-					return true
-				}
+			if r.Method == "GRPC" && grpcGetMethodRegex.MatchString(r.URL) {
+				return true
 			}
 			return false
 		}
 		keep := true
 		if isGet(e.Request) && previous != nil {
-			if isGet(previous.Request) && previous.Request.URL == e.Request.URL {
+			// For GRPC, the URL is only the method name, so we also compare the request body
+			// (which identifies the resource being fetched).
+			if isGet(previous.Request) && previous.Request.URL == e.Request.URL && previous.Request.Body == e.Request.Body {
 				if previous.Response.Status == e.Response.Status {
 					if previous.Response.Body == e.Response.Body {
 						keep = false
@@ -224,6 +228,8 @@ func (x *Normalizer) Render(events test.LogEntries) string {
 	addReplacement("metadata.endTime", "2024-04-01T12:34:56.123456Z")
 	addReplacement("metadata.instance.createTime", "2024-04-01T12:34:56.123456Z")
 	addReplacement("metadata.instance.updateTime", "2024-04-01T12:34:56.123456Z")
+	addReplacement("metadata.instancePartition.createTime", "2024-04-01T12:34:56.123456Z")
+	addReplacement("metadata.instancePartition.updateTime", "2024-04-01T12:34:56.123456Z")
 
 	// Specific to vertexai
 	addReplacement("blobStoragePathPrefix", "cloud-ai-platform-00000000-1111-2222-3333-444444444444")
@@ -236,6 +242,14 @@ func (x *Normalizer) Render(events test.LogEntries) string {
 	addSetStringReplacement(".versionUpdateTime", "2024-04-01T12:34:56.123456Z")
 	addSetStringReplacement(".response.versionCreateTime", "2024-04-01T12:34:56.123456Z")
 	addSetStringReplacement(".response.versionUpdateTime", "2024-04-01T12:34:56.123456Z")
+
+	// Specific to Dialogflow
+	addReplacement("completeTime", "2024-04-01T12:34:56.123456Z")
+	addReplacement("response.completeTime", "2024-04-01T12:34:56.123456Z")
+	addReplacement("initialGenerator.createTime", "2024-04-01T12:34:56.123456Z")
+	addReplacement("initialGenerator.updateTime", "2024-04-01T12:34:56.123456Z")
+	addReplacement("response.initialGenerator.createTime", "2024-04-01T12:34:56.123456Z")
+	addReplacement("response.initialGenerator.updateTime", "2024-04-01T12:34:56.123456Z")
 
 	// Specific to Sql
 	addReplacement("serverCaCert.cert", "-----BEGIN CERTIFICATE-----\n-----END CERTIFICATE-----\n")
@@ -272,12 +286,12 @@ func (x *Normalizer) Render(events test.LogEntries) string {
 	// 	+    "value": {}
 	// 	   }
 	jsonMutators = append(jsonMutators, func(requestURL string, obj map[string]any) {
-		response := obj["response"]
-		if responseMap, ok := response.(map[string]any); ok {
-			if responseMap["@type"] == "type.googleapis.com/google.protobuf.Empty" {
-				value := responseMap["value"]
-				if valueMap, ok := value.(map[string]any); ok && len(valueMap) == 0 {
-					delete(responseMap, "value")
+		for _, field := range []string{"response", "metadata"} {
+			if m, ok := obj[field].(map[string]any); ok {
+				if m["@type"] == "type.googleapis.com/google.protobuf.Empty" {
+					if valueMap, ok := m["value"].(map[string]any); ok && len(valueMap) == 0 {
+						delete(m, "value")
+					}
 				}
 			}
 		}
@@ -343,23 +357,100 @@ func (x *Normalizer) Render(events test.LogEntries) string {
 	events.RemoveHTTPResponseHeader("Alt-Svc")
 	events.RemoveHTTPResponseHeader("Server-Timing")
 	events.RemoveHTTPResponseHeader("Expires")
+	events.RemoveHTTPResponseHeader("X-Goog-Gcs-Base-Ts")
+
+	// Pre-normalize headers using ApplyReplacements
+	for _, event := range events {
+		for k, values := range event.Request.Header {
+			for i, v := range values {
+				values[i] = x.ApplyReplacements(v)
+			}
+			event.Request.Header[k] = values
+		}
+	}
 
 	got := events.FormatHTTP()
-	normalizers := []func(string) string{}
-	normalizers = append(normalizers, ReplaceString(x.uniqueID, "${uniqueId}"))
-	normalizers = append(normalizers, ReplaceString(x.project.ProjectID, "${projectId}"))
-	normalizers = append(normalizers, ReplaceString(fmt.Sprintf("%d", x.project.ProjectNumber), "${projectNumber}"))
-	for k, v := range x.PathIDs {
-		normalizers = append(normalizers, ReplaceString(k, v))
-	}
-	for k := range x.OperationIDs {
-		normalizers = append(normalizers, ReplaceString(k, "${operationID}"))
+
+	var replacements []replacement
+	var addRepl func(string, string)
+	addRepl = func(find string, replace string) {
+		if find == "" {
+			return
+		}
+		var qEscaped string
+		var pEscaped string
+		replacements = append(replacements, replacement{find: find, replace: replace})
+		qEscaped = url.QueryEscape(find)
+		if qEscaped != find {
+			replacements = append(replacements, replacement{find: qEscaped, replace: replace})
+		}
+		pEscaped = url.PathEscape(find)
+		if pEscaped != find {
+			replacements = append(replacements, replacement{find: pEscaped, replace: replace})
+		}
 	}
 
-	for _, normalizer := range normalizers {
-		got = normalizer(got)
+	addRepl(x.uniqueID, "${uniqueId}")
+	addRepl(x.project.ProjectID, "${projectId}")
+	addRepl(fmt.Sprintf("%d", x.project.ProjectNumber), "${projectNumber}")
+	for k, v := range x.PathIDs {
+		addRepl(k, v)
 	}
+	for k := range x.OperationIDs {
+		addRepl(k, "${operationID}")
+	}
+
+	// Apply longest replacements first
+	sort.Slice(replacements, func(i, j int) bool {
+		if len(replacements[i].find) != len(replacements[j].find) {
+			return len(replacements[i].find) > len(replacements[j].find)
+		}
+		return replacements[i].find < replacements[j].find
+	})
+
+	for _, r := range replacements {
+		got = strings.ReplaceAll(got, r.find, r.replace)
+	}
+
 	return got
+}
+
+func (x *Normalizer) ApplyReplacements(s string) string {
+	var replacements []replacement
+	var addRepl = func(find string, replace string) {
+		if find == "" {
+			return
+		}
+		replacements = append(replacements, replacement{find: find, replace: replace})
+		if qEscaped := url.QueryEscape(find); qEscaped != find {
+			replacements = append(replacements, replacement{find: qEscaped, replace: replace})
+		}
+		if pEscaped := url.PathEscape(find); pEscaped != find {
+			replacements = append(replacements, replacement{find: pEscaped, replace: replace})
+		}
+	}
+	addRepl(x.uniqueID, "${uniqueId}")
+	addRepl(x.project.ProjectID, "${projectId}")
+	addRepl(fmt.Sprintf("%d", x.project.ProjectNumber), "${projectNumber}")
+	for k, v := range x.PathIDs {
+		addRepl(k, v)
+	}
+	for k := range x.OperationIDs {
+		addRepl(k, "${operationID}")
+	}
+
+	// Apply longest replacements first
+	sort.Slice(replacements, func(i, j int) bool {
+		if len(replacements[i].find) != len(replacements[j].find) {
+			return len(replacements[i].find) > len(replacements[j].find)
+		}
+		return replacements[i].find < replacements[j].find
+	})
+
+	for _, r := range replacements {
+		s = strings.ReplaceAll(s, r.find, r.replace)
+	}
+	return s
 }
 
 func (x *Normalizer) Preprocess(events []*test.LogEntry) {
@@ -391,6 +482,10 @@ func (x *Normalizer) Preprocess(events []*test.LogEntry) {
 			if len(tokens) == 2 && tokens[0] == "operations" {
 				id = strings.TrimPrefix(s, "operations/")
 			}
+			// operation name format: operations/build/{projectId}/{operationId}
+			if len(tokens) == 4 && tokens[0] == "operations" && tokens[1] == "build" {
+				id = tokens[3]
+			}
 			// operation name format: {prefix}/operations/{operationId}
 			if len(tokens) > 2 && tokens[len(tokens)-2] == "operations" {
 				id = tokens[len(tokens)-1]
@@ -407,6 +502,8 @@ func (x *Normalizer) Preprocess(events []*test.LogEntry) {
 				// Bigtable uses an unusual operation path: "operations/projects/${projectId}/instances/test-instance-${uniqueId}/locations/us-central1-b/operations/${operationID}"
 			case "accessPolicies":
 				// Access Context Manager uses an unusual operation path: "operations/accessPolicies/${accessPolicyId}/delete/${operationID}"
+			case "build":
+				// Cloud Build uses "operations/build/{project}/{id}"
 			default:
 				x.OperationIDs[id] = true
 			}
@@ -479,13 +576,19 @@ func ReplaceString(from, to string) func(string) string {
 
 // IgnoreComments is a normalization function that strips comments.
 func IgnoreComments(s string) string {
+	preservePhase := os.Getenv("WRITE_GOLDEN_OUTPUT") != ""
 	lines := strings.Split(s, "\n")
-	for i, line := range lines {
+	kept := make([]string, 0, len(lines))
+	for _, line := range lines {
 		if strings.HasPrefix(line, "#") {
-			lines[i] = ""
+			if preservePhase && strings.HasPrefix(line, "# Phase:") {
+				kept = append(kept, line)
+			}
+			continue
 		}
+		kept = append(kept, line)
 	}
-	s = strings.Join(lines, "\n")
+	s = strings.Join(kept, "\n")
 	return strings.TrimSpace(s)
 }
 

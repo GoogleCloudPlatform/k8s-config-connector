@@ -76,6 +76,7 @@ if [[ "${TOTAL_SHARDS}" -gt 1 ]]; then
 fi
 
 echo "Running ${SERVICE} fixtures tests in parallel..."
+export SKIP_JUNIT_REPORT=1
 ${PARALLEL_TEST_RUNNER} \
     -list-file="${REPO_ROOT}/tests/e2e/testdata/fixtures-${SERVICE}-list.txt" \
     -base-test="${BASE_TEST}" \

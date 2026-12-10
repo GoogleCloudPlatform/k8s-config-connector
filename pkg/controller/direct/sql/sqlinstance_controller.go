@@ -33,6 +33,7 @@ import (
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/sql/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/config"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/directbase"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/registry"
 	pb "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/gcpclients/generated/google/cloud/sql/v1beta4"
@@ -533,6 +534,10 @@ func (m *sqlInstanceModel) AdapterForObject(ctx context.Context, op *directbase.
 		return nil, fmt.Errorf("converting to %T failed: %w", obj, err)
 	}
 
+	if err := common.NormalizeReferences(ctx, kube, obj, nil); err != nil {
+		return nil, fmt.Errorf("normalizing references: %w", err)
+	}
+
 	resourceID, err := refs.GetResourceID(u)
 	if err != nil {
 		return nil, err
@@ -781,13 +786,19 @@ func (a *sqlInstanceAdapter) Update(ctx context.Context, updateOp *directbase.Up
 		return setStatus(u, status)
 	}
 
-	if upToDate, err := a.CompareLastModifiedCookie(ctx, updateOp, a.actual); err == nil && upToDate {
-		log.V(2).Info("resource is up to date (cookie match)", "name", a.resourceID)
-		status, err := SQLInstanceStatusGCPToKRM(a.actual)
-		if err != nil {
-			return fmt.Errorf("updating SQLInstance status failed: %w", err)
+	// Database version updates must be handled before checking the last modified cookie,
+	// because version strings not yet modeled in the protobuf definition (e.g. newer PostgreSQL/MySQL versions)
+	// unmarshal to SQL_DATABASE_VERSION_UNSPECIFIED (0) in toProto, causing cookie comparisons to falsely match.
+	hasVersionChange := a.desired.Spec.DatabaseVersion != nil && *a.desired.Spec.DatabaseVersion != a.actual.DatabaseVersion
+	if !hasVersionChange {
+		if upToDate, err := a.CompareLastModifiedCookie(ctx, updateOp, a.actual); err == nil && upToDate {
+			log.V(2).Info("resource is up to date (cookie match)", "name", a.resourceID)
+			status, err := SQLInstanceStatusGCPToKRM(a.actual)
+			if err != nil {
+				return fmt.Errorf("updating SQLInstance status failed: %w", err)
+			}
+			return setStatus(u, status)
 		}
-		return setStatus(u, status)
 	}
 
 	// First, handle database version updates
@@ -976,6 +987,9 @@ func (a *sqlInstanceAdapter) SetLastModifiedCookie(ctx context.Context, op direc
 }
 
 func (a *sqlInstanceAdapter) CompareLastModifiedCookie(ctx context.Context, op directbase.Operation, actual *api.DatabaseInstance) (bool, error) {
+	if a.desired.Spec.DatabaseVersion != nil && *a.desired.Spec.DatabaseVersion != actual.DatabaseVersion {
+		return false, nil
+	}
 	desiredGCP, err := SQLInstanceKRMToGCP(a.desired, actual, a.fieldMeta)
 	if err != nil {
 		return false, err
@@ -1041,6 +1055,7 @@ func (a *sqlInstanceAdapter) Export(ctx context.Context) (*unstructured.Unstruct
 func (a *sqlInstanceAdapter) pollForLROCompletion(ctx context.Context, op *api.Operation, verb string) error {
 	log := klog.FromContext(ctx)
 	var err error
+	opName := op.Name
 
 	pollingBackoff := gax.Backoff{
 		Initial:    time.Second,
@@ -1056,9 +1071,9 @@ func (a *sqlInstanceAdapter) pollForLROCompletion(ctx context.Context, op *api.O
 		if err := gax.Sleep(ctx, pollingBackoff.Pause()); err != nil {
 			return fmt.Errorf("waiting for SQLInstance %s %s failed: %w", a.resourceID, verb, err)
 		}
-		op, err = a.sqlOperationsClient.Get(a.projectID, op.Name).Do()
+		op, err = a.sqlOperationsClient.Get(a.projectID, opName).Do()
 		if err != nil {
-			return fmt.Errorf("getting SQLInstance %s %s operation %s failed: %w", a.resourceID, verb, op.Name, err)
+			return fmt.Errorf("getting SQLInstance %s %s operation %s failed: %w", a.resourceID, verb, opName, err)
 		}
 	}
 

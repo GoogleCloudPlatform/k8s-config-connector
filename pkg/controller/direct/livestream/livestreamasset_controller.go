@@ -38,20 +38,20 @@ import (
 )
 
 func init() {
-	registry.RegisterModel(krm.LiveStreamAssetGVK, NewModel)
+	registry.RegisterModel(krm.LiveStreamAssetGVK, NewAssetModel)
 }
 
-func NewModel(ctx context.Context, config *config.ControllerConfig) (directbase.Model, error) {
-	return &model{config: *config}, nil
+func NewAssetModel(ctx context.Context, config *config.ControllerConfig) (directbase.Model, error) {
+	return &assetModel{config: *config}, nil
 }
 
-var _ directbase.Model = &model{}
+var _ directbase.Model = &assetModel{}
 
-type model struct {
+type assetModel struct {
 	config config.ControllerConfig
 }
 
-func (m *model) client(ctx context.Context) (*gcp.Client, error) {
+func (m *assetModel) client(ctx context.Context) (*gcp.Client, error) {
 	var opts []option.ClientOption
 	opts, err := m.config.RESTClientOptions()
 	if err != nil {
@@ -64,7 +64,7 @@ func (m *model) client(ctx context.Context) (*gcp.Client, error) {
 	return gcpClient, nil
 }
 
-func (m *model) AdapterForObject(ctx context.Context, op *directbase.AdapterForObjectOperation) (directbase.Adapter, error) {
+func (m *assetModel) AdapterForObject(ctx context.Context, op *directbase.AdapterForObjectOperation) (directbase.Adapter, error) {
 	u := op.GetUnstructured()
 	reader := op.Reader
 	obj := &krm.LiveStreamAsset{}
@@ -93,7 +93,7 @@ func (m *model) AdapterForObject(ctx context.Context, op *directbase.AdapterForO
 		return nil, mapCtx.Err()
 	}
 
-	return &Adapter{
+	return &assetAdapter{
 		id:        id,
 		gcpClient: gcpClient,
 		desired:   desired,
@@ -101,21 +101,21 @@ func (m *model) AdapterForObject(ctx context.Context, op *directbase.AdapterForO
 	}, nil
 }
 
-func (m *model) AdapterForURL(ctx context.Context, url string) (directbase.Adapter, error) {
+func (m *assetModel) AdapterForURL(ctx context.Context, url string) (directbase.Adapter, error) {
 	return nil, nil
 }
 
-type Adapter struct {
+type assetAdapter struct {
 	id        *krm.LiveStreamAssetIdentity
 	gcpClient *gcp.Client
 	desired   *pb.Asset
 	actual    *pb.Asset
-	model     *model
+	model     *assetModel
 }
 
-var _ directbase.Adapter = &Adapter{}
+var _ directbase.Adapter = &assetAdapter{}
 
-func (a *Adapter) Find(ctx context.Context) (bool, error) {
+func (a *assetAdapter) Find(ctx context.Context) (bool, error) {
 	log := klog.FromContext(ctx)
 	log.V(2).Info("finding LiveStreamAsset", "id", a.id)
 
@@ -134,7 +134,7 @@ func (a *Adapter) Find(ctx context.Context) (bool, error) {
 	return true, nil
 }
 
-func (a *Adapter) Create(ctx context.Context, createOp *directbase.CreateOperation) error {
+func (a *assetAdapter) Create(ctx context.Context, createOp *directbase.CreateOperation) error {
 	log := klog.FromContext(ctx)
 	log.V(2).Info("creating LiveStreamAsset", "id", a.id)
 
@@ -163,7 +163,7 @@ func (a *Adapter) Create(ctx context.Context, createOp *directbase.CreateOperati
 	return a.updateStatus(ctx, createOp, refetched)
 }
 
-func (a *Adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperation) error {
+func (a *assetAdapter) Update(ctx context.Context, updateOp *directbase.UpdateOperation) error {
 	log := klog.FromContext(ctx)
 	log.V(2).Info("updating LiveStreamAsset", "id", a.id)
 
@@ -181,7 +181,7 @@ func (a *Adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperati
 	return a.updateStatus(ctx, updateOp, a.actual)
 }
 
-func (a *Adapter) compareAsset(ctx context.Context, actual, desired *pb.Asset) (*structuredreporting.Diff, *fieldmaskpb.FieldMask, error) {
+func (a *assetAdapter) compareAsset(ctx context.Context, actual, desired *pb.Asset) (*structuredreporting.Diff, *fieldmaskpb.FieldMask, error) {
 	maskedActual, err := mappers.OnlySpecFields(actual, LiveStreamAssetSpec_FromProto, LiveStreamAssetSpec_ToProto)
 	if err != nil {
 		return nil, nil, err
@@ -200,7 +200,7 @@ func (a *Adapter) compareAsset(ctx context.Context, actual, desired *pb.Asset) (
 	return diffs, updateMask, nil
 }
 
-func (a *Adapter) updateStatus(ctx context.Context, op directbase.Operation, latest *pb.Asset) error {
+func (a *assetAdapter) updateStatus(ctx context.Context, op directbase.Operation, latest *pb.Asset) error {
 	mapCtx := &direct.MapContext{}
 	status := krm.LiveStreamAssetStatus{}
 	status.ObservedState = LiveStreamAssetObservedState_FromProto(mapCtx, latest)
@@ -213,7 +213,7 @@ func (a *Adapter) updateStatus(ctx context.Context, op directbase.Operation, lat
 	return op.UpdateStatus(ctx, &status, nil)
 }
 
-func (a *Adapter) Export(ctx context.Context) (*unstructured.Unstructured, error) {
+func (a *assetAdapter) Export(ctx context.Context) (*unstructured.Unstructured, error) {
 	if a.actual == nil {
 		return nil, fmt.Errorf("Find() not called")
 	}
@@ -242,7 +242,7 @@ func (a *Adapter) Export(ctx context.Context) (*unstructured.Unstructured, error
 	return u, nil
 }
 
-func (a *Adapter) Delete(ctx context.Context, deleteOp *directbase.DeleteOperation) (bool, error) {
+func (a *assetAdapter) Delete(ctx context.Context, deleteOp *directbase.DeleteOperation) (bool, error) {
 	log := klog.FromContext(ctx)
 	log.V(2).Info("deleting LiveStreamAsset", "id", a.id)
 

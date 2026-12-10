@@ -52,4 +52,101 @@
   - Added comprehensive identity unit tests with `cmp.Diff`.
 - **Impact**: Provides valid direct KRM types, CRD, and IdentityV2 for CCInsightsAnalysisRule.
 
+### [2026-09-30] CCInsightsAnalysisRule Direct Controller and E2E Fixtures
+- **Context**: Implementing Greenfield direct controller, fuzzer, and recording/verifying E2E fixtures for `CCInsightsAnalysisRule`.
+- **Problem**:
+  1. `CreateAnalysisRuleRequest` takes parent and `AnalysisRule` proto with server-generated ID returned on `created.Name`.
+  2. GCP API requires `display_name` to be non-empty upon creation, and if `active: true`, at least one annotator must be enabled in `annotatorSelector`.
+  3. Server-assigned numeric ID required normalization in `tests/e2e/normalize.go`, `tests/e2e/replacements.go`, and `pkg/cais/caistesting/testing.go`.
+- **Solution**:
+  1. Implemented isolated controller under `pkg/controller/direct/contactcenterinsights/ccinsightsanalysisrule/` using official GAPIC REST client (`contactcenterinsights.NewRESTClient`).
+  2. Defaulted `DisplayName` to resource name in `AdapterForObject` if unspecified, and populated default in `compare`.
+  3. Implemented round-trip fuzzer registered via `fuzztesting.RegisterKRMFuzzer`.
+  4. Added `CCInsightsAnalysisRule` to `tests/e2e/normalize.go` (`${analysisRuleId}`), `replacements.go`, and `caistesting/testing.go`.
+  5. Recorded minimal and maximal fixtures against real GCP (`RECORD_AUDIT_PROBE=1 ./hack/record-gcp`), and verified re-reconciliation and audit log generation.
+- **Impact**: Fully functional direct controller and E2E test coverage for `CCInsightsAnalysisRule`.
+
+### [2026-10-04] CCInsightsAnalysisRule MockGCP and Alignment verification
+- **Context**: Aligning MockGCP logs with RealGCP output for `CCInsightsAnalysisRule` (`contactcenterinsights.cnrm.cloud.google.com/v1alpha1`).
+- **Findings & Verification**:
+  1. Verified MockGCP implementation for `CCInsightsAnalysisRule` in `mockgcp/mockcontactcenterinsights/ccinsightsanalysisrule.go` handling `CreateAnalysisRule`, `GetAnalysisRule`, `UpdateAnalysisRule`, `DeleteAnalysisRule`, and `ListAnalysisRules`.
+  2. Verified 404 error message formatting matching real GCP (`"No AnalysisRule found for project: \`%d\` and AnalysisRule Id: \`%s\`."`).
+  3. Verified ID generation, timestamp updates, field mask updates, and URL normalizations for `${analysisRuleId}` in `mockgcp/mockcontactcenterinsights/normalize.go`.
+  4. Verified both `ccinsightsanalysisrule-minimal` and `ccinsightsanalysisrule-maximal` test fixtures pass `hack/compare-mock "fixtures/ccinsightsanalysisrule"` and `TestGoldenLogAlignment` with 0 diffs.
+
+### [2026-11-14] CCInsightsQAScorecardRevision Greenfield Prepopulate (Step 1a)
+- **Context**: Mechanically prepopulating direct KRM types, IdentityV2, reference, CRD, and `judgement_queue.yaml` for `CCInsightsQAScorecardRevision` (`google.cloud.contactcenterinsights.v1.QaScorecardRevision`).
+- **Implementation**:
+  1. Configured `apis/contactcenterinsights/generate.sh` with `--prepopulate-resource` for `CCInsightsQAScorecardRevision:QaScorecardRevision` in `generate-types` and `generate-identity`.
+  2. Generated `apis/contactcenterinsights/v1alpha1/ccinsightsqascorecardrevision_types.go`, identity, reference, deepcopy, mapper, and CRD.
+  3. Added `CCInsightsQAScorecardRevision` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  4. Added untriaged findings for `CCInsightsQAScorecardRevision` into `apis/contactcenterinsights/judgement_queue.yaml`.
+  5. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via golden test recording.
+- **Verification**: Verified `apis/contactcenterinsights/...`, `pkg/controller/direct/contactcenterinsights/...`, and `tests/apichecks/...` all pass with zero errors.
+
+### [2026-11-14] CCInsightsQAScorecardRevision Greenfield Types Judgement Triage (Step 1b)
+- **Context**: Triaging `judgement_queue.yaml` entries and finalizing direct KRM types and identity for `CCInsightsQAScorecardRevision` (`google.cloud.contactcenterinsights.v1.QaScorecardRevision`).
+- **Parent & Identity Resolution**:
+  - `CCInsightsQAScorecardRevision` is a child resource under `qaScorecards/{qa_scorecard}`.
+  - Replaced `projectRef` and `location` with `spec.parentRef *CCInsightsQAScorecardRef`, marked `// +required` and immutable via `+kubebuilder:validation:XValidation:rule="self == oldSelf"`.
+  - Re-generated identity via `generate-identity`, which resolves `ParentRef` and builds identity from the parent's external reference and `resourceID`.
+- **Nested Snapshot Struct Customization**:
+  - `snapshot` represents a `QaScorecard`. Moved `QaScorecard` and `QaScorecardObservedState` into `ccinsightsqascorecardrevision_types.go` with `+kcc:proto=` annotations.
+  - Removed `name` (resource identifier) from `spec.snapshot` as it is output-only/server-set from the parent scorecard, and preserved it under `status.observedState.snapshot.name`.
+- **Queue Triage & Verification**:
+  - Resolved all 5 `judgement_queue.yaml` entries (`untriaged-bulk-generation`, `identity-root-unknown`, `location-or-parent-ref`, `parent-ref-guessed`, and `possible-reference-by-description`).
+  - Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via golden recording.
+  - Verified `generate.sh` produces zero diff, and all tests in `apis/contactcenterinsights/...`, `pkg/controller/direct/contactcenterinsights/...`, and `tests/apichecks/...` pass cleanly.
+
+### [2026-11-14] CCInsightsQAScorecardRevision Greenfield Direct Controller & E2E Fixtures (Step 2)
+- **Context**: Implementing Phase 2 (direct controller, fuzzer, and E2E fixtures recorded against RealGCP) for `CCInsightsQAScorecardRevision`.
+- **GCP API Nuances & Architecture**:
+  1. **Scorecard Lifecycle & Revision Mutability**: `QaScorecardRevision` is completely immutable in GCP (there is no `UpdateQaScorecardRevision` RPC). When a `QaScorecard` is created, GCP automatically creates an initial revision in state `EDITABLE`.
+  2. **Precondition for Creating Revisions**: A scorecard can only have one `EDITABLE` revision at a time. Attempting to call `CreateQaScorecardRevision` while another revision is in state `EDITABLE` returns `400 FAILED_PRECONDITION: Precondition check failed.`. To create a new revision, any in-flight `EDITABLE` revision on the parent scorecard must first be tuned (`TuneQaScorecardRevision`) until `State == READY` and deployed (`DeployQaScorecardRevision`). The controller's `Create` method proactively checks for and prepares (`prepareParentScorecard`) any in-flight initial `EDITABLE` revision.
+  3. **ID Length Limit (Discrepancy with Proto)**: While the protobuf documentation for `CreateQaScorecardRevisionRequest` states `qaScorecardRevisionId` allows 4-64 characters matching `^[a-z0-9-]{4,64}$`, real GCP rejects IDs longer than 32 characters with `400 INVALID_ARGUMENT: Request contains an invalid argument.`. The fixture metadata names use `rev-minimal-${uniqueId}` and `rev-maximal-${uniqueId}` (<= 32 characters).
+  4. **Required Snapshot Field**: GCP requires `snapshot.displayName` to be populated when creating a revision; omitting it returns `400 INVALID_ARGUMENT: Request contains an invalid argument.`.
+  5. **Protobuf Validation (`protovalidate.go`)**:
+     - Custom verbs (e.g. `:tuneQaScorecardRevision`, `:deploy`) were previously stripped in `expandHTTPPathTemplate`, causing different RPCs sharing the same path template to collide. `matchHTTPRule` and `httpBindingRule` now preserve and match `customVerb`.
+     - Real GCP returns `source` on `QaScorecard` snapshots which is absent in the pinned `.build/googleapis.pb` descriptor; `QaScorecardRevision` and `ListQaScorecardRevisionsResponse` were added to `discardUnknown = true`.
+- **Verification**:
+  - `FOCUS=CCInsightsQAScorecardRevision go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers` passes 200-seed round-trip.
+  - Both `ccinsightsqascorecardrevision-minimal` and `ccinsightsqascorecardrevision-maximal` passed all 7/7 automated validation checks in `unified_test.go` (`hack/record-gcp`) against real GCP (`cnrm-barni-4`) with genuine `_http.log` and `_audit_probe.log` recorded.
+
+### [2026-11-29] CCInsightsQaQuestion Greenfield Types Judgement Triage (Step 1b)
+- **Context**: Triaging `apis/contactcenterinsights/judgement_queue.yaml` entries and finalizing direct KRM types, identity, and controller/fuzzer for `CCInsightsQaQuestion` (`google.cloud.contactcenterinsights.v1.QaQuestion`).
+- **Parent & Identity Resolution**:
+  - `CCInsightsQaQuestion` is a child resource under `qaScorecards/{qa_scorecard}/revisions/{revision}` with pattern `projects/{project}/locations/{location}/qaScorecards/{qa_scorecard}/revisions/{revision}/qaQuestions/{qa_question}`.
+  - Replaced `projectRef` and `location` with `spec.parentRef *CCInsightsQAScorecardRevisionRef`, marked `// +required` and immutable via `+kubebuilder:validation:XValidation:rule="self == oldSelf"`.
+  - Re-generated identity via `generate-identity`, which resolves `ParentRef` and builds identity from the parent's external reference and `resourceID`.
+- **Queue Triage & Verification**:
+  - Resolved all 4 `judgement_queue.yaml` entries (`untriaged-bulk-generation`, `identity-root-unknown`, `parent-ref-not-modelled`, `location-or-parent-ref`).
+  - Regenerated controller (`generate-controller`) and fuzzer (`generate-fuzzer`) in lockstep against finalized types.
+  - Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via golden recording (`.spec.location` and `.spec.projectRef` removed, `.spec.parentRef` added).
+  - Verified zero diff on `generate.sh`, fuzz testing passes (`TestFocusedMappers/CCInsightsQaQuestion`), and all test suites pass.
+
+### [2026-11-30] CCInsightsQaQuestion Direct Controller, Fuzzer, and E2E Fixtures (Step 2)
+- **Context**: Implementing Greenfield direct controller logic, round-trip fuzzer, and recording/verifying E2E fixtures for `CCInsightsQaQuestion` (`google.cloud.contactcenterinsights.v1.QaQuestion`).
+- **Findings & GCP API Behaviors**:
+  1. **Server-Generated ID**: Real GCP ignores client-provided `qa_question_id` query parameters on `CreateQaQuestion` and unconditionally assigns an internal 64-bit integer ID (`projects/{project}/locations/{location}/qaScorecards/{scorecard}/revisions/{revision}/qaQuestions/{numericId}`).
+     - Documented `ResourceID` comment as `server-generated` in `ccinsightsqaquestion_types.go`, prompting `generate-identity` to generate `identity.ServerGeneratedIdentity`.
+     - Implemented `kcc-direct-service-generated-id` rules in `ccinsightsqaquestion_controller.go`: guard `Find()` with `!a.id.HasIdentitySpecified()`, populate `status.ExternalRef` with the server-assigned ID using the spec's project ID, and guard `Delete()`.
+  2. **AnswerChoices Validation Rules in Real GCP**:
+     - At least two answer choices are required.
+     - `score` must be specified on all non-NA answer choices.
+     - All non-NA answer choices within a question must share the same value type (`boolValue`, `strValue`, or `numValue`).
+     - On NA answer choices (`naValue: true`), GCP discards any provided `score`, returning it unset. To prevent re-reconciliation drift, omit `score` on `naValue` choices.
+  3. **Tags**: Tags must be standard names (e.g. `"BUSINESS"`, `"COMPLIANCE"`, `"CUSTOMER"`) or fully-qualified resource names (`projects/.../qaQuestionTags/...`).
+  4. **AnswerChoice Oneof Mapping & Fuzzing**: Custom `QaQuestion_AnswerChoice_FromProto` and `QaQuestion_AnswerChoice_ToProto` in `ccinsightsqaquestion_mapper.go` handle the protobuf `value` oneof variants without losing zero values (`boolValue: false`), enabling all oneof fields to be fuzzed in `ccinsightsqaquestion_fuzzer.generated.go`.
+  5. **Normalizers**: Added normalization for numeric `scorecardRevisionId` and `qaQuestionId` in `tests/e2e/normalize.go`, `mockgcp/mockcontactcenterinsights/normalize.go`, and `pkg/cais/caistesting/testing.go`. Stripped `.questionType` in `tests/e2e/normalize.go` as it is returned by real GCP but not present in the pinned proto.
+- **Verification**:
+  - `FOCUS=CCInsightsQaQuestion go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers -count=1` PASSED.
+  - Minimal and maximal E2E fixtures passed against real GCP with all 7/7 automated validation checks satisfied.
+
+
+
+
+
+
+
+
 

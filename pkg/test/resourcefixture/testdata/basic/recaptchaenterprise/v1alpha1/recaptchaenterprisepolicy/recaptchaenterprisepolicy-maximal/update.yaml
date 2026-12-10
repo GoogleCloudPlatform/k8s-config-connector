@@ -1,0 +1,25 @@
+apiVersion: recaptchaenterprise.cnrm.cloud.google.com/v1alpha1
+kind: ReCAPTCHAEnterprisePolicy
+metadata:
+  name: recaptchaenterprisepolicy-${uniqueId}
+spec:
+  parentRef:
+    name: recaptchaenterprisekey-${uniqueId}
+  clientSettings:
+    allowAllDomains: false
+    allowedDomains:
+      - example.org
+      - test.example.org
+    protectedEndpointGroup:
+      protectedEndpoints:
+        - path: "/api/checkout"
+          action: "checkout"
+  challengeRuleGroups:
+    - actions:
+        - "*"
+      challengeRules:
+        - condition: "score < 0.2"
+          challenge:
+            difficulty: SECURITY
+        - condition: "score >= 0.2"
+          noChallenge: {}

@@ -54,6 +54,43 @@ func (s *MockService) parseQaScorecardName(name string) (*qaScorecardName, error
 	}
 }
 
+type qaScorecardRevisionName struct {
+	Project     *projects.ProjectData
+	Location    string
+	QaScorecard string
+	Revision    string
+}
+
+func (n *qaScorecardRevisionName) String() string {
+	return "projects/" + strconv.FormatInt(n.Project.Number, 10) + "/locations/" + n.Location + "/qaScorecards/" + n.QaScorecard + "/revisions/" + n.Revision
+}
+
+func (n *qaScorecardRevisionName) ParentString() string {
+	return "projects/" + strconv.FormatInt(n.Project.Number, 10) + "/locations/" + n.Location + "/qaScorecards/" + n.QaScorecard
+}
+
+// parseQaScorecardRevisionName parses a string into a qaScorecardRevisionName.
+// The expected form is projects/<projectID>/locations/<location>/qaScorecards/<qaScorecard>/revisions/<revision>
+func (s *MockService) parseQaScorecardRevisionName(name string) (*qaScorecardRevisionName, error) {
+	tokens := strings.Split(name, "/")
+
+	if len(tokens) == 8 && tokens[0] == "projects" && tokens[2] == "locations" && tokens[4] == "qaScorecards" && tokens[6] == "revisions" {
+		project, err := s.Projects.GetProjectByIDOrNumber(tokens[1])
+		if err != nil {
+			return nil, err
+		}
+
+		return &qaScorecardRevisionName{
+			Project:     project,
+			Location:    tokens[3],
+			QaScorecard: tokens[5],
+			Revision:    tokens[7],
+		}, nil
+	} else {
+		return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
+	}
+}
+
 type phraseMatcherName struct {
 	Project       *projects.ProjectData
 	Location      string
@@ -130,6 +167,37 @@ func (s *MockService) parseViewName(name string) (*viewName, error) {
 	}
 }
 
+type analysisRuleName struct {
+	Project      *projects.ProjectData
+	Location     string
+	AnalysisRule string
+}
+
+func (n *analysisRuleName) String() string {
+	return "projects/" + strconv.FormatInt(n.Project.Number, 10) + "/locations/" + n.Location + "/analysisRules/" + n.AnalysisRule
+}
+
+// parseAnalysisRuleName parses a string into an analysisRuleName.
+// The expected form is projects/<projectID>/locations/<location>/analysisRules/<analysisRule>
+func (s *MockService) parseAnalysisRuleName(name string) (*analysisRuleName, error) {
+	tokens := strings.Split(name, "/")
+
+	if len(tokens) == 6 && tokens[0] == "projects" && tokens[2] == "locations" && tokens[4] == "analysisRules" {
+		project, err := s.Projects.GetProjectByIDOrNumber(tokens[1])
+		if err != nil {
+			return nil, err
+		}
+
+		return &analysisRuleName{
+			Project:      project,
+			Location:     tokens[3],
+			AnalysisRule: tokens[5],
+		}, nil
+	} else {
+		return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
+	}
+}
+
 type conversationName struct {
 	Project      *projects.ProjectData
 	Location     string
@@ -155,6 +223,41 @@ func (s *MockService) parseConversationName(name string) (*conversationName, err
 			Project:      project,
 			Location:     tokens[3],
 			Conversation: tokens[5],
+		}, nil
+	} else {
+		return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
+	}
+}
+
+type qaQuestionName struct {
+	Project     *projects.ProjectData
+	Location    string
+	QaScorecard string
+	Revision    string
+	QaQuestion  string
+}
+
+func (n *qaQuestionName) String() string {
+	return "projects/" + strconv.FormatInt(n.Project.Number, 10) + "/locations/" + n.Location + "/qaScorecards/" + n.QaScorecard + "/revisions/" + n.Revision + "/qaQuestions/" + n.QaQuestion
+}
+
+// parseQaQuestionName parses a string into a qaQuestionName.
+// The expected form is projects/<projectID>/locations/<location>/qaScorecards/<qaScorecard>/revisions/<revision>/qaQuestions/<qaQuestion>
+func (s *MockService) parseQaQuestionName(name string) (*qaQuestionName, error) {
+	tokens := strings.Split(name, "/")
+
+	if len(tokens) == 10 && tokens[0] == "projects" && tokens[2] == "locations" && tokens[4] == "qaScorecards" && tokens[6] == "revisions" && tokens[8] == "qaQuestions" {
+		project, err := s.Projects.GetProjectByIDOrNumber(tokens[1])
+		if err != nil {
+			return nil, err
+		}
+
+		return &qaQuestionName{
+			Project:     project,
+			Location:    tokens[3],
+			QaScorecard: tokens[5],
+			Revision:    tokens[7],
+			QaQuestion:  tokens[9],
 		}, nil
 	} else {
 		return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)

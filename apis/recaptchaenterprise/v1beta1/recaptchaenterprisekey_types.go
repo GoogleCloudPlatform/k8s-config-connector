@@ -100,6 +100,12 @@ type KeyWebSettings struct {
 	IntegrationType string `json:"integrationType"`
 }
 
+// +kcc:proto=google.cloud.recaptchaenterprise.v1.UniversalKeySettings
+// +kubebuilder:pruning:PreserveUnknownFields
+// +kubebuilder:validation:XPreserveUnknownFields
+type KeyUniversalSettings struct {
+}
+
 // RecaptchaEnterpriseKeySpec defines the desired state of RecaptchaEnterpriseKey
 // +kcc:spec:proto=google.cloud.recaptchaenterprise.v1.Key
 type RecaptchaEnterpriseKeySpec struct {
@@ -128,6 +134,11 @@ type RecaptchaEnterpriseKeySpec struct {
 	// +optional
 	// +kcc:proto:field=google.cloud.recaptchaenterprise.v1.Key.testing_options
 	TestingOptions *KeyTestingOptions `json:"testingOptions,omitempty"`
+
+	// Settings for keys that are configured through their Policy.
+	// +optional
+	// +kcc:proto:field=google.cloud.recaptchaenterprise.v1.Key.universal_settings
+	UniversalSettings *KeyUniversalSettings `json:"universalSettings,omitempty"`
 
 	// Immutable. Settings specific to keys that can be used for WAF (Web Application Firewall).
 	// +optional

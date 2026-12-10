@@ -192,7 +192,7 @@ func (r *Reconciler) Reconcile(ctx context.Context, req reconcile.Request) (res 
 	u := &unstructured.Unstructured{}
 	u.SetGroupVersionKind(r.schemaRef.GVK)
 
-	if err := r.Get(ctx, req.NamespacedName, u); err != nil {
+	if err := k8s.FetchUnstructured(ctx, r.Client, req.NamespacedName, u); err != nil {
 		if apierrors.IsNotFound(err) {
 			r.logger.V(2).Info("resource not found in API server; finishing reconcile", "resource", req.NamespacedName)
 			return reconcile.Result{}, nil
@@ -200,7 +200,9 @@ func (r *Reconciler) Reconcile(ctx context.Context, req reconcile.Request) (res 
 		return reconcile.Result{}, err
 	}
 	structuredreporting.ReportReconcileStart(ctx, u, k8s.ReconcilerTypeDCL)
-	defer structuredreporting.ReportReconcileEnd(ctx, u, res, err, k8s.ReconcilerTypeDCL)
+	defer func() {
+		structuredreporting.ReportReconcileEnd(ctx, u, res, err, k8s.ReconcilerTypeDCL)
+	}()
 	skip, err := resourceactuation.ShouldSkip(u)
 	if err != nil {
 		return reconcile.Result{}, err

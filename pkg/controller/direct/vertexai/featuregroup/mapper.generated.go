@@ -83,6 +83,7 @@ func VertexAIFeatureGroupObservedState_FromProto(mapCtx *direct.MapContext, in *
 	out := &krm.VertexAIFeatureGroupObservedState{}
 	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
 	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	out.Etag = direct.LazyPtr(in.GetEtag())
 	out.ServiceAccountEmail = direct.LazyPtr(in.GetServiceAccountEmail())
 	return out
 }
@@ -93,6 +94,7 @@ func VertexAIFeatureGroupObservedState_ToProto(mapCtx *direct.MapContext, in *kr
 	out := &pb.FeatureGroup{}
 	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
 	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	out.Etag = direct.ValueOf(in.Etag)
 	out.ServiceAccountEmail = direct.ValueOf(in.ServiceAccountEmail)
 	return out
 }

@@ -17,6 +17,7 @@ package v1beta1
 import (
 	computerefs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/refs"
 	computev1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/v1beta1"
+	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	pubsubv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/pubsub/v1beta1"
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	secretv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1/secret"
@@ -95,6 +96,10 @@ type AddonsConfig struct {
 	/* The status of the Parallelstore CSI driver addon, which allows the usage of Parallelstore instance as volumes. Defaults to disabled; set enabled = true to enable. */
 	// +kcc:proto:field=google.container.v1.AddonsConfig.parallelstore_csi_driver_config
 	ParallelstoreCSIDriverConfig *ParallelstoreCSIDriverConfig `json:"parallelstoreCsiDriverConfig,omitempty"`
+
+	/* The status of the Ray Operator addon, which enables management of Ray AI/ML jobs on GKE. Defaults to disabled; set enabled = true to enable. */
+	// +kcc:proto:field=google.container.v1.AddonsConfig.ray_operator_config
+	RayOperatorConfig *RayOperatorConfig `json:"rayOperatorConfig,omitempty"`
 }
 
 // +kcc:proto=google.container.v1.AdvancedDatapathObservabilityConfig
@@ -133,7 +138,7 @@ type ClusterAutoscaling_AutoProvisioningDefaults struct {
 	/* Immutable. The Customer Managed Encryption Key used to encrypt the
 	boot disk attached to each node in the node pool. */
 	// +kcc:proto:field=google.container.v1.AutoprovisioningNodePoolDefaults.boot_disk_kms_key
-	BootDiskKMSKeyRef *refsv1beta1.KMSCryptoKeyRef `json:"bootDiskKMSKeyRef,omitempty"`
+	BootDiskKMSKeyRef *kmsv1beta1.KMSCryptoKeyRef `json:"bootDiskKMSKeyRef,omitempty"`
 
 	/* Size of the disk attached to each node, specified in GB. The smallest allowed disk size is 10GB. */
 	// +kcc:proto:field=google.container.v1.AutoprovisioningNodePoolDefaults.disk_size_gb
@@ -933,7 +938,7 @@ type NodeConfig struct {
 	NodeConfig_AdvancedMachineFeatures *NodeConfig_AdvancedMachineFeatures `json:"advancedMachineFeatures,omitempty"`
 
 	// +kcc:proto:field=google.container.v1.NodeConfig.boot_disk_kms_key
-	BootDiskKMSCryptoKeyRef *refsv1beta1.KMSCryptoKeyRef `json:"bootDiskKMSCryptoKeyRef,omitempty"`
+	BootDiskKMSCryptoKeyRef *kmsv1beta1.KMSCryptoKeyRef `json:"bootDiskKMSCryptoKeyRef,omitempty"`
 
 	/* Immutable. Configuration for the confidential nodes feature, which makes nodes run on confidential VMs. Warning: This configuration can't be changed (or added/removed) after pool creation without deleting and recreating the entire pool. */
 	// +kcc:proto:field=google.container.v1.NodeConfig.confidential_nodes
@@ -969,7 +974,7 @@ type NodeConfig struct {
 
 	/* Immutable. Enable or disable gvnic in the node pool. */
 	// +kcc:proto:field=google.container.v1.NodeConfig.gvnic
-	VirtualNic *VirtualNic `json:"gvnic,omitempty"`
+	GVNIC *VirtualNic `json:"gvnic,omitempty"`
 
 	/* Immutable. The maintenance policy for the hosts on which the GKE VMs run on. */
 	// +kcc:proto:field=google.container.v1.NodeConfig.host_maintenance_policy
@@ -1187,6 +1192,38 @@ type NotificationConfig_PubSub struct {
 	/* The PubSubTopic to send the notification to. */
 	// +kcc:proto:field=google.container.v1.NotificationConfig.NotificationConfig_PubSub.topic
 	TopicRef *pubsubv1beta1.PubSubTopicRef `json:"topicRef,omitempty"`
+}
+
+// +kcc:proto=google.container.v1.RayClusterLoggingConfig
+type RayClusterLoggingConfig struct {
+	/* Enable log collection for Ray clusters. */
+	// +required
+	// +kcc:proto:field=google.container.v1.RayClusterLoggingConfig.enabled
+	Enabled *bool `json:"enabled,omitempty"`
+}
+
+// +kcc:proto=google.container.v1.RayClusterMonitoringConfig
+type RayClusterMonitoringConfig struct {
+	/* Enable metrics collection for Ray clusters. */
+	// +required
+	// +kcc:proto:field=google.container.v1.RayClusterMonitoringConfig.enabled
+	Enabled *bool `json:"enabled,omitempty"`
+}
+
+// +kcc:proto=google.container.v1.RayOperatorConfig
+type RayOperatorConfig struct {
+	/* Whether the Ray Operator addon is enabled for this cluster. */
+	// +required
+	// +kcc:proto:field=google.container.v1.RayOperatorConfig.enabled
+	Enabled *bool `json:"enabled,omitempty"`
+
+	/* Logging configuration for Ray clusters. */
+	// +kcc:proto:field=google.container.v1.RayOperatorConfig.ray_cluster_logging_config
+	RayClusterLoggingConfig *RayClusterLoggingConfig `json:"rayClusterLoggingConfig,omitempty"`
+
+	/* Monitoring configuration for Ray clusters. */
+	// +kcc:proto:field=google.container.v1.RayOperatorConfig.ray_cluster_monitoring_config
+	RayClusterMonitoringConfig *RayClusterMonitoringConfig `json:"rayClusterMonitoringConfig,omitempty"`
 }
 
 // +kcc:proto=google.container.v1.RecurringTimeWindow.window
@@ -1412,6 +1449,14 @@ type NodeConfig_WorkloadMetadataConfig struct {
 	NodeMetadata *string `json:"nodeMetadata,omitempty"`
 }
 
+// +kcc:proto=google.container.v1.PrivilegedAdmissionConfig
+type PrivilegedAdmissionConfig struct {
+	/* The customer allowlist Cloud Storage paths for the cluster. These paths are used with the `--autopilot-privileged-admission` flag to authorize privileged workloads in Autopilot clusters. */
+	// +kcc:proto:field=google.container.v1.PrivilegedAdmissionConfig.allowlist_paths
+	// +optional
+	AllowlistPaths []string `json:"allowlistPaths,omitempty"`
+}
+
 // +kcc:spec:proto=google.container.v1.Cluster
 type ContainerClusterSpec struct {
 	/* The configuration for addons supported by GKE. */
@@ -1485,6 +1530,10 @@ type ContainerClusterSpec struct {
 	/* Immutable. Enable Autopilot for this cluster. */
 	// +kcc:proto:field=google.container.v1.Cluster.autopilot.enabled
 	EnableAutopilot *bool `json:"enableAutopilot,omitempty"`
+
+	/* Policy for privileged workloads admission. */
+	// +kcc:proto:field=google.container.v1.Cluster.autopilot.privileged_admission_config
+	PrivilegedAdmissionConfig *PrivilegedAdmissionConfig `json:"privilegedAdmissionConfig,omitempty"`
 
 	/* DEPRECATED. Deprecated in favor of binary_authorization. Enable Binary Authorization for this cluster. If enabled, all container images will be validated by Google Binary Authorization. */
 	// +kcc:proto:field=google.container.v1.Cluster.enable_binary_authorization

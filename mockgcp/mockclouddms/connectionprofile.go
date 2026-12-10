@@ -32,6 +32,7 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	pb "cloud.google.com/go/clouddms/apiv1/clouddmspb"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common/fields"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common/projects"
 )
 
@@ -46,7 +47,7 @@ func (s *DataMigrationServiceV1) GetConnectionProfile(ctx context.Context, req *
 	obj := &pb.ConnectionProfile{}
 	if err := s.storage.Get(ctx, fqn, obj); err != nil {
 		if status.Code(err) == codes.NotFound {
-			return nil, status.Errorf(codes.NotFound, "ConnectionProfile %q not found", fqn)
+			return nil, status.Errorf(codes.NotFound, "Resource '%s' was not found", fqn)
 		}
 		return nil, err
 	}
@@ -65,7 +66,7 @@ func (s *DataMigrationServiceV1) CreateConnectionProfile(ctx context.Context, re
 
 	now := time.Now()
 
-	obj := proto.CloneOf(req.GetConnectionProfile())
+	obj := proto.Clone(req.GetConnectionProfile()).(*pb.ConnectionProfile)
 	obj.Name = fqn
 	obj.CreateTime = timestamppb.New(now)
 	obj.UpdateTime = timestamppb.New(now)
@@ -83,7 +84,6 @@ func (s *DataMigrationServiceV1) CreateConnectionProfile(ctx context.Context, re
 		RequestedCancellation: false,
 		Target:                name.String(),
 		Verb:                  "create",
-		ApiVersion:            "v1",
 	}
 	return s.operations.StartLRO(ctx, lroPrefix, lroMetadata, func() (proto.Message, error) {
 		lroMetadata.EndTime = timestamppb.Now()
@@ -103,10 +103,18 @@ func (s *DataMigrationServiceV1) UpdateConnectionProfile(ctx context.Context, re
 		return nil, err
 	}
 	now := time.Now()
-	updated := proto.CloneOf(existing)
+	updated := proto.Clone(existing).(*pb.ConnectionProfile)
 
 	updated.UpdateTime = timestamppb.New(now)
-	updated.DisplayName = req.GetConnectionProfile().GetDisplayName()
+
+	if req.GetUpdateMask() != nil && len(req.GetUpdateMask().GetPaths()) > 0 {
+		if err := fields.UpdateByFieldMask(updated, req.GetConnectionProfile(), req.GetUpdateMask().GetPaths()); err != nil {
+			return nil, err
+		}
+	} else {
+		updated.DisplayName = req.GetConnectionProfile().GetDisplayName()
+		updated.Labels = req.GetConnectionProfile().GetLabels()
+	}
 
 	if err := s.storage.Update(ctx, fqn, updated); err != nil {
 		return nil, err
@@ -118,7 +126,6 @@ func (s *DataMigrationServiceV1) UpdateConnectionProfile(ctx context.Context, re
 		RequestedCancellation: false,
 		Target:                name.String(),
 		Verb:                  "update",
-		ApiVersion:            "v1",
 	}
 	return s.operations.StartLRO(ctx, lroPrefix, lroMetadata, func() (proto.Message, error) {
 		lroMetadata.EndTime = timestamppb.Now()
@@ -145,7 +152,6 @@ func (s *DataMigrationServiceV1) DeleteConnectionProfile(ctx context.Context, re
 		RequestedCancellation: false,
 		Target:                name.String(),
 		Verb:                  "delete",
-		ApiVersion:            "v1",
 	}
 	return s.operations.StartLRO(ctx, lroPrefix, lroMetadata, func() (proto.Message, error) {
 		lroMetadata.EndTime = timestamppb.Now()

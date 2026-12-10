@@ -1,0 +1,34 @@
+apiVersion: datamigration.cnrm.cloud.google.com/v1alpha1
+kind: DataMigrationMappingRule
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 1
+  labels:
+    cnrm-test: "true"
+  name: datamigrationmappingrule-minimal-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  filter:
+    entities:
+    - test_schema
+  parentRef:
+    name: datamigrationmappingrule-minimal-dep-${uniqueId}
+  ruleOrder: 1
+  ruleScope: DATABASE_ENTITY_TYPE_SCHEMA
+  singleEntityRename:
+    newName: renamed_schema
+  state: ENABLED
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/us-central1/conversionWorkspaces/datamigrationmappingrule-minimal-dep-${uniqueId}/mappingRules/datamigrationmappingrule-minimal-${uniqueId}
+  observedGeneration: 1
+  observedState:
+    revisionCreateTime: "2024-04-01T12:34:56.123456Z"
+    revisionID: revision-id-placeholder

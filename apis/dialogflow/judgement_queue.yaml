@@ -1,0 +1,1617 @@
+# Judgement queue for this service, written by controllerbuilder generate-types.
+#
+# Each entry is a call the generator could not make with confidence. Review it,
+# then set status: resolved and a resolution:
+#   accepted        the generated output is right as it is
+#   edited          you changed the type; the note says how
+#   deferred        right, but handled elsewhere; the note says where
+#   not-applicable  wrong for this resource; the note says why
+#
+# Do not delete entries. The file is also the record of what was decided, and
+# regenerating keeps the status of every entry it already has.
+#
+# While a possible-reference entry is open, TestMissingRefs does not fail on
+# that field. Once it is resolved, the field is checked like any other. A field
+# can have several of these entries, one per signal. Give them all the same
+# status, or tests/apichecks fails.
+#
+# Until a Kind's untriaged-bulk-generation entry is resolved, every run checks
+# the Kind again and adds new findings here. The Kind's <kind>_types.go is
+# never rewritten, so after a generator change a finding can name a field that
+# file does not have.
+
+entries:
+  - kind: DialogflowCompanionAgent
+    group: dialogflow.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: resolved
+    resolution: edited
+    note: 'triaged all findings: modelled parent as inlined *parent.ProjectAndLocationRef, converted tool and toolset to typed external references, verified KRM types and identity'
+  - kind: DialogflowCompanionAgent
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.cesToolSpecs[].cesTool
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to ces.googleapis.com/Tool (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: edited
+    note: converted to cesToolRef (*CesToolRef)
+  - kind: DialogflowCompanionAgent
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
+    status: resolved
+    resolution: edited
+    note: replaced ProjectRef and Location with inlined *parent.ProjectAndLocationRef
+  - kind: DialogflowCompanionAgent
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.toolsetTools[].operationID
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: resolved
+    resolution: not-applicable
+    note: OpenAPI endpoint operationId string defined in the toolset schema, not a GCP resource reference
+  - kind: DialogflowCompanionAgent
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.toolsetTools[].toolset
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to ces.googleapis.com/Toolset (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: edited
+    note: converted to toolsetRef (*CesToolsetRef)
+  - kind: DialogflowConversationModel
+    group: dialogflow.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: open
+  - kind: DialogflowConversationModel
+    group: dialogflow.cnrm.cloud.google.com
+    reason: identity-multi-pattern
+    detail: proto message google.cloud.dialogflow.v2.ConversationModel declares 2 resource name patterns (projects/{project}/locations/{location}/conversationModels/{conversation_model}, projects/{project}/conversationModels/{conversation_model}); generated identity uses "projects/{project}/locations/{location}/conversationModels/{conversation_model}" (pass --pattern DialogflowConversationModel=<pattern> to override)
+    status: open
+  - kind: DialogflowConversationModel
+    group: dialogflow.cnrm.cloud.google.com
+    reason: identity-server-generated-id
+    detail: generated DialogflowConversationModelIdentity implements identity.ServerGeneratedIdentity because the Create RPC has no *_id parameter; confirm whether the resource ID is truly server-generated or client-specified in .name
+    status: open
+  - kind: DialogflowConversationModel
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.datasets[].dataset
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/ConversationDataset (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowConversationModel
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
+    status: open
+  - kind: DialogflowConversationProfile
+    group: dialogflow.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: resolved
+    resolution: accepted
+    note: triaged all findings; modelled parent as inlined *parent.ProjectAndLocationRef, converted references, resolved non-reference fields
+  - kind: DialogflowConversationProfile
+    group: dialogflow.cnrm.cloud.google.com
+    reason: identity-multi-pattern
+    detail: proto message google.cloud.dialogflow.v2.ConversationProfile declares 2 resource name patterns (projects/{project}/conversationProfiles/{conversation_profile}, projects/{project}/locations/{location}/conversationProfiles/{conversation_profile}); generated identity uses "projects/{project}/conversationProfiles/{conversation_profile}" (pass --pattern DialogflowConversationProfile=<pattern> to override)
+    status: resolved
+    resolution: edited
+    note: configured --pattern override in generate.sh matching CAIS resource pattern projects/{project}/locations/{location}/conversationProfiles/{conversationProfile}
+  - kind: DialogflowConversationProfile
+    group: dialogflow.cnrm.cloud.google.com
+    reason: identity-server-generated-id
+    detail: generated DialogflowConversationProfileIdentity implements identity.ServerGeneratedIdentity because the Create RPC has no *_id parameter; confirm whether the resource ID is truly server-generated or client-specified in .name
+    status: resolved
+    resolution: accepted
+    note: confirmed CreateConversationProfileRequest has no *_id parameter and resource ID is assigned by the server
+  - kind: DialogflowConversationProfile
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.automatedAgentConfig.agent
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Agent (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: not-applicable
+    note: polymorphic target accepts ES or CX agent or environment path; DialogflowEnvironmentRef only models CX environments and cannot represent ES environments or direct agent paths
+  - kind: DialogflowConversationProfile
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.humanAgentAssistantConfig.endUserSuggestionConfig.featureConfigs[].conversationModelConfig.model
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/ConversationModel (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: edited
+    note: converted to modelRef (*DialogflowConversationModelRef)
+  - kind: DialogflowConversationProfile
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.humanAgentAssistantConfig.endUserSuggestionConfig.featureConfigs[].queryConfig.dialogflowQuerySource.agent
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Agent (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: not-applicable
+    note: target requires regional Dialogflow ES agent (projects/*/locations/*/agent); DialogflowAgentRef is global only (projects/*/agent) and DialogflowCXAgent has distinct format (.../agents/*)
+  - kind: DialogflowConversationProfile
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.humanAgentAssistantConfig.endUserSuggestionConfig.featureConfigs[].queryConfig.dialogflowQuerySource.humanAgentSideConfig.agent
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Agent (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: not-applicable
+    note: target requires regional Dialogflow ES agent (projects/*/locations/*/agent); DialogflowAgentRef is global only (projects/*/agent) and DialogflowCXAgent has distinct format (.../agents/*)
+  - kind: DialogflowConversationProfile
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.humanAgentAssistantConfig.endUserSuggestionConfig.featureConfigs[].queryConfig.documentQuerySource.documents
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Document (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: not-applicable
+    note: DialogflowDocument is a non-declarative data-plane document (excluded in nondeclarative.go) with no KCC resource or Ref type
+  - kind: DialogflowConversationProfile
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.humanAgentAssistantConfig.endUserSuggestionConfig.featureConfigs[].queryConfig.knowledgeBaseQuerySource.knowledgeBases
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/KnowledgeBase (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: edited
+    note: converted to knowledgeBaseRefs ([]DialogflowKnowledgeBaseRef)
+  - kind: DialogflowConversationProfile
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.humanAgentAssistantConfig.endUserSuggestionConfig.generators
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Generator (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: edited
+    note: converted to generatorRefs ([]DialogflowGeneratorRef)
+  - kind: DialogflowConversationProfile
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.humanAgentAssistantConfig.humanAgentSuggestionConfig.featureConfigs[].conversationModelConfig.model
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/ConversationModel (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: edited
+    note: converted to modelRef (*DialogflowConversationModelRef)
+  - kind: DialogflowConversationProfile
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.humanAgentAssistantConfig.humanAgentSuggestionConfig.featureConfigs[].queryConfig.dialogflowQuerySource.agent
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Agent (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: not-applicable
+    note: target requires regional Dialogflow ES agent (projects/*/locations/*/agent); DialogflowAgentRef is global only (projects/*/agent) and DialogflowCXAgent has distinct format (.../agents/*)
+  - kind: DialogflowConversationProfile
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.humanAgentAssistantConfig.humanAgentSuggestionConfig.featureConfigs[].queryConfig.dialogflowQuerySource.humanAgentSideConfig.agent
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Agent (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: not-applicable
+    note: target requires regional Dialogflow ES agent (projects/*/locations/*/agent); DialogflowAgentRef is global only (projects/*/agent) and DialogflowCXAgent has distinct format (.../agents/*)
+  - kind: DialogflowConversationProfile
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.humanAgentAssistantConfig.humanAgentSuggestionConfig.featureConfigs[].queryConfig.documentQuerySource.documents
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Document (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: not-applicable
+    note: DialogflowDocument is a non-declarative data-plane document (excluded in nondeclarative.go) with no KCC resource or Ref type
+  - kind: DialogflowConversationProfile
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.humanAgentAssistantConfig.humanAgentSuggestionConfig.featureConfigs[].queryConfig.knowledgeBaseQuerySource.knowledgeBases
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/KnowledgeBase (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: edited
+    note: converted to knowledgeBaseRefs ([]DialogflowKnowledgeBaseRef)
+  - kind: DialogflowConversationProfile
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.humanAgentAssistantConfig.humanAgentSuggestionConfig.generators
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Generator (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: edited
+    note: converted to generatorRefs ([]DialogflowGeneratorRef)
+  - kind: DialogflowConversationProfile
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.humanAgentAssistantConfig.notificationConfig.topic
+    reason: possible-reference-by-description
+    detail: the description has the resource-name template "projects/<Project"
+    status: resolved
+    resolution: edited
+    note: converted to topicRef (*pubsubv1beta1.PubSubTopicRef)
+  - kind: DialogflowConversationProfile
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.humanAgentHandoffConfig.salesforceLiveAgentConfig.buttonID
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: resolved
+    resolution: not-applicable
+    note: Salesforce third-party identifier, not a GCP resource reference
+  - kind: DialogflowConversationProfile
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.humanAgentHandoffConfig.salesforceLiveAgentConfig.deploymentID
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: resolved
+    resolution: not-applicable
+    note: Salesforce third-party identifier, not a GCP resource reference
+  - kind: DialogflowConversationProfile
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.humanAgentHandoffConfig.salesforceLiveAgentConfig.organizationID
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: resolved
+    resolution: not-applicable
+    note: Salesforce third-party identifier, not a GCP resource reference
+  - kind: DialogflowConversationProfile
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.newMessageEventNotificationConfig.topic
+    reason: possible-reference-by-description
+    detail: the description has the resource-name template "projects/<Project"
+    status: resolved
+    resolution: edited
+    note: converted to topicRef (*pubsubv1beta1.PubSubTopicRef)
+  - kind: DialogflowConversationProfile
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.newRecognitionResultNotificationConfig.topic
+    reason: possible-reference-by-description
+    detail: the description has the resource-name template "projects/<Project"
+    status: resolved
+    resolution: edited
+    note: converted to topicRef (*pubsubv1beta1.PubSubTopicRef)
+  - kind: DialogflowConversationProfile
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.notificationConfig.topic
+    reason: possible-reference-by-description
+    detail: the description has the resource-name template "projects/<Project"
+    status: resolved
+    resolution: edited
+    note: converted to topicRef (*pubsubv1beta1.PubSubTopicRef)
+  - kind: DialogflowConversationProfile
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.securitySettings
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/CXSecuritySettings (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: edited
+    note: converted to securitySettingsRef (*DialogflowSecuritySettingsRef)
+  - kind: DialogflowConversationProfile
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.sttConfig.phraseSets
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to speech.googleapis.com/PhraseSet (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: edited
+    note: converted to phraseSetRefs ([]speechv1beta1.PhraseSetRef)
+  - kind: DialogflowConversationProfile
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.ttsConfig.effectsProfileID
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: resolved
+    resolution: not-applicable
+    note: audio effects profile identifiers (e.g. telephony-class-application), not GCP resource references
+  - kind: DialogflowEntityType
+    group: dialogflow.cnrm.cloud.google.com
+    reason: identity-multi-pattern
+    detail: proto message google.cloud.dialogflow.v2.EntityType declares 2 resource name patterns (projects/{project}/agent/entityTypes/{entity_type}, projects/{project}/locations/{location}/agent/entityTypes/{entity_type}); generated identity uses "projects/{project}/agent/entityTypes/{entity_type}" (pass --pattern DialogflowEntityType=<pattern> to override)
+    status: open
+  - kind: DialogflowEntityType
+    group: dialogflow.cnrm.cloud.google.com
+    reason: identity-server-generated-id
+    detail: generated DialogflowEntityTypeIdentity implements identity.ServerGeneratedIdentity because the Create RPC has no *_id parameter; confirm whether the resource ID is truly server-generated or client-specified in .name
+    status: open
+  - kind: DialogflowEnvironment
+    group: dialogflow.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: open
+  - kind: DialogflowEnvironment
+    group: dialogflow.cnrm.cloud.google.com
+    reason: identity-root-unknown
+    detail: pattern "projects/{project}/locations/{location}/agents/{agent}/environments/{environment}" contains ancestor segment(s) agents/{agent} with no matching reference or field on DialogflowEnvironmentSpec
+    status: open
+  - kind: DialogflowEnvironment
+    group: dialogflow.cnrm.cloud.google.com
+    reason: identity-server-generated-id
+    detail: generated DialogflowEnvironmentIdentity implements identity.ServerGeneratedIdentity because the Create RPC has no *_id parameter; confirm whether the resource ID is truly server-generated or client-specified in .name
+    status: open
+  - kind: DialogflowEnvironment
+    group: dialogflow.cnrm.cloud.google.com
+    reason: parent-ref-not-modelled
+    detail: the parent is projects/{project}/locations/{location}/agents/{agent}, and no AgentRef type exists to point at; add the parent resource first, then model this as a reference
+    status: open
+  - kind: DialogflowEnvironment
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: the parent is projects/{project}/locations/{location}/agents/{agent}, which already names the location; a reference to it could replace location and the root reference
+    status: open
+  - kind: DialogflowEnvironment
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.testCasesConfig.testCases
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/TestCase (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowEnvironment
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.versionConfigs[].version
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Version (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowEnvironment
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.webhookConfig.webhookOverrides[].genericWebService.oauthConfig.clientID
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: open
+  - kind: DialogflowEnvironment
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.webhookConfig.webhookOverrides[].genericWebService.oauthConfig.clientSecret
+    reason: possible-reference-by-name
+    detail: SecretManagerSecretVersionRef
+    status: open
+  - kind: DialogflowEnvironment
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.webhookConfig.webhookOverrides[].genericWebService.oauthConfig.secretVersionForClientSecret
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowEnvironment
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.webhookConfig.webhookOverrides[].genericWebService.password
+    reason: deprecated-field
+    detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
+    status: open
+  - kind: DialogflowEnvironment
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.webhookConfig.webhookOverrides[].genericWebService.password
+    reason: sensitive-field
+    detail: the name says this holds a password, and it is generated as a plain value. Leave this open until we settle how new Kinds take secrets
+    status: open
+  - kind: DialogflowEnvironment
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.webhookConfig.webhookOverrides[].genericWebService.secretVersionForUsernamePassword
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowEnvironment
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.webhookConfig.webhookOverrides[].genericWebService.secretVersionForUsernamePassword
+    reason: sensitive-field
+    detail: the name says this holds a password, and it is generated as a plain value. Leave this open until we settle how new Kinds take secrets
+    status: open
+  - kind: DialogflowEnvironment
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.webhookConfig.webhookOverrides[].genericWebService.secretVersionsForRequestHeaders
+    reason: message-map-derived
+    detail: derived as map[string]Webhook_GenericWebService_SecretVersionHeaderValue from proto google.cloud.dialogflow.cx.v3.Webhook.GenericWebService.SecretVersionHeaderValue; verify Go type and mapping
+    status: open
+  - kind: DialogflowEnvironment
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.webhookConfig.webhookOverrides[].genericWebService.secretVersionsForRequestHeaders
+    reason: possible-reference-by-name
+    detail: SecretManagerSecretVersionRef
+    status: open
+  - kind: DialogflowEnvironment
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.webhookConfig.webhookOverrides[].genericWebService.secretVersionsForRequestHeaders.KEY.secretVersion
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowEnvironment
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.webhookConfig.webhookOverrides[].genericWebService.serviceAccountAuthConfig.serviceAccount
+    reason: possible-reference-by-description
+    detail: the field name ends in serviceAccount
+    status: open
+  - kind: DialogflowEnvironment
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.webhookConfig.webhookOverrides[].genericWebService.username
+    reason: deprecated-field
+    detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
+    status: open
+  - kind: DialogflowEnvironment
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.webhookConfig.webhookOverrides[].name
+    reason: possible-reference-by-description
+    detail: the description has the resource-name template "projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/webhooks/<WebhookID>"
+    status: open
+  - kind: DialogflowEnvironment
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.webhookConfig.webhookOverrides[].serviceDirectory.genericWebService.oauthConfig.clientID
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: open
+  - kind: DialogflowEnvironment
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.webhookConfig.webhookOverrides[].serviceDirectory.genericWebService.oauthConfig.clientSecret
+    reason: possible-reference-by-name
+    detail: SecretManagerSecretVersionRef
+    status: open
+  - kind: DialogflowEnvironment
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.webhookConfig.webhookOverrides[].serviceDirectory.genericWebService.oauthConfig.secretVersionForClientSecret
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowEnvironment
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.webhookConfig.webhookOverrides[].serviceDirectory.genericWebService.password
+    reason: deprecated-field
+    detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
+    status: open
+  - kind: DialogflowEnvironment
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.webhookConfig.webhookOverrides[].serviceDirectory.genericWebService.password
+    reason: sensitive-field
+    detail: the name says this holds a password, and it is generated as a plain value. Leave this open until we settle how new Kinds take secrets
+    status: open
+  - kind: DialogflowEnvironment
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.webhookConfig.webhookOverrides[].serviceDirectory.genericWebService.secretVersionForUsernamePassword
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowEnvironment
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.webhookConfig.webhookOverrides[].serviceDirectory.genericWebService.secretVersionForUsernamePassword
+    reason: sensitive-field
+    detail: the name says this holds a password, and it is generated as a plain value. Leave this open until we settle how new Kinds take secrets
+    status: open
+  - kind: DialogflowEnvironment
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.webhookConfig.webhookOverrides[].serviceDirectory.genericWebService.secretVersionsForRequestHeaders
+    reason: message-map-derived
+    detail: derived as map[string]Webhook_GenericWebService_SecretVersionHeaderValue from proto google.cloud.dialogflow.cx.v3.Webhook.GenericWebService.SecretVersionHeaderValue; verify Go type and mapping
+    status: open
+  - kind: DialogflowEnvironment
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.webhookConfig.webhookOverrides[].serviceDirectory.genericWebService.secretVersionsForRequestHeaders
+    reason: possible-reference-by-name
+    detail: SecretManagerSecretVersionRef
+    status: open
+  - kind: DialogflowEnvironment
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.webhookConfig.webhookOverrides[].serviceDirectory.genericWebService.secretVersionsForRequestHeaders.KEY.secretVersion
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowEnvironment
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.webhookConfig.webhookOverrides[].serviceDirectory.genericWebService.serviceAccountAuthConfig.serviceAccount
+    reason: possible-reference-by-description
+    detail: the field name ends in serviceAccount
+    status: open
+  - kind: DialogflowEnvironment
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.webhookConfig.webhookOverrides[].serviceDirectory.genericWebService.username
+    reason: deprecated-field
+    detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
+    status: open
+  - kind: DialogflowEnvironment
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.webhookConfig.webhookOverrides[].serviceDirectory.service
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to servicedirectory.googleapis.com/Service (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowFlow
+    group: dialogflow.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: open
+  - kind: DialogflowFlow
+    group: dialogflow.cnrm.cloud.google.com
+    reason: identity-root-unknown
+    detail: pattern "projects/{project}/locations/{location}/agents/{agent}/flows/{flow}" contains ancestor segment(s) agents/{agent} with no matching reference or field on DialogflowFlowSpec
+    status: open
+  - kind: DialogflowFlow
+    group: dialogflow.cnrm.cloud.google.com
+    reason: identity-server-generated-id
+    detail: generated DialogflowFlowIdentity implements identity.ServerGeneratedIdentity because the Create RPC has no *_id parameter; confirm whether the resource ID is truly server-generated or client-specified in .name
+    status: open
+  - kind: DialogflowFlow
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.advancedSettings.audioExportGCSDestination.uri
+    reason: reference-not-representable
+    detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
+    status: open
+  - kind: DialogflowFlow
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.agentRef
+    reason: parent-ref-guessed
+    detail: emitted as a reference to DialogflowCXAgentRef, read from the agents segment of projects/{project}/locations/{location}/agents/{agent}/flows/{flow}; the field name comes from the pattern rather than the proto, so confirm both the name and the target
+    status: open
+  - kind: DialogflowFlow
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.eventHandlers[].targetFlow
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Flow (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowFlow
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.eventHandlers[].targetPage
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Page (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowFlow
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.eventHandlers[].targetPlaybook
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Playbook (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowFlow
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.eventHandlers[].triggerFulfillment.advancedSettings.audioExportGCSDestination.uri
+    reason: reference-not-representable
+    detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
+    status: open
+  - kind: DialogflowFlow
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.eventHandlers[].triggerFulfillment.conditionalCases[].cases[].caseContent[].message.toolCall.tool
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Tool (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowFlow
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.eventHandlers[].triggerFulfillment.generators[].generator
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Generator (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowFlow
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.eventHandlers[].triggerFulfillment.messages[].toolCall.tool
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Tool (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowFlow
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.eventHandlers[].triggerFulfillment.setParameterActions[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: open
+  - kind: DialogflowFlow
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.eventHandlers[].triggerFulfillment.webhook
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Webhook (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowFlow
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.inputParameterDefinitions[].type
+    reason: deprecated-field
+    detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
+    status: open
+  - kind: DialogflowFlow
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.inputParameterDefinitions[].typeSchema.schemaReference.tool
+    reason: possible-reference-by-description
+    detail: the description has the resource-name template "projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/tools/<ToolID>"
+    status: open
+  - kind: DialogflowFlow
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.knowledgeConnectorSettings.dataStoreConnections[].dataStore
+    reason: possible-reference-by-description
+    detail: the description has the resource-name template "projects/{project}/locations/{location}/collections/{collection}/dataStores/{data_store}"
+    status: open
+  - kind: DialogflowFlow
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.knowledgeConnectorSettings.targetFlow
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Flow (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowFlow
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.knowledgeConnectorSettings.targetPage
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Page (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowFlow
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.knowledgeConnectorSettings.triggerFulfillment.advancedSettings.audioExportGCSDestination.uri
+    reason: reference-not-representable
+    detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
+    status: open
+  - kind: DialogflowFlow
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.knowledgeConnectorSettings.triggerFulfillment.conditionalCases[].cases[].caseContent[].message.toolCall.tool
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Tool (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowFlow
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.knowledgeConnectorSettings.triggerFulfillment.generators[].generator
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Generator (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowFlow
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.knowledgeConnectorSettings.triggerFulfillment.messages[].toolCall.tool
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Tool (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowFlow
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.knowledgeConnectorSettings.triggerFulfillment.setParameterActions[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: open
+  - kind: DialogflowFlow
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.knowledgeConnectorSettings.triggerFulfillment.webhook
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Webhook (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowFlow
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: the parent is projects/{project}/locations/{location}/agents/{agent}, which already names the location; a reference to it could replace location and the root reference
+    status: open
+  - kind: DialogflowFlow
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.outputParameterDefinitions[].type
+    reason: deprecated-field
+    detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
+    status: open
+  - kind: DialogflowFlow
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.outputParameterDefinitions[].typeSchema.schemaReference.tool
+    reason: possible-reference-by-description
+    detail: the description has the resource-name template "projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/tools/<ToolID>"
+    status: open
+  - kind: DialogflowFlow
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.transitionRouteGroups
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/TransitionRouteGroup (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowFlow
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.transitionRoutes[].intent
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Intent (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowFlow
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.transitionRoutes[].targetFlow
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Flow (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowFlow
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.transitionRoutes[].targetPage
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Page (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowFlow
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.transitionRoutes[].triggerFulfillment.advancedSettings.audioExportGCSDestination.uri
+    reason: reference-not-representable
+    detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
+    status: open
+  - kind: DialogflowFlow
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.transitionRoutes[].triggerFulfillment.conditionalCases[].cases[].caseContent[].message.toolCall.tool
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Tool (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowFlow
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.transitionRoutes[].triggerFulfillment.generators[].generator
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Generator (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowFlow
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.transitionRoutes[].triggerFulfillment.messages[].toolCall.tool
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Tool (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowFlow
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.transitionRoutes[].triggerFulfillment.setParameterActions[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: open
+  - kind: DialogflowFlow
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.transitionRoutes[].triggerFulfillment.webhook
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Webhook (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowGeneratorEvaluation
+    group: dialogflow.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: resolved
+    resolution: edited
+    note: triaged all fields; configured spec.parentRef to DialogflowGeneratorRef, converted dataset to datasetRef (VertexAIDatasetRef), removed deprecated fields, modeled spec.initialGenerator via DialogflowGeneratorEvaluation_Generator and enforced proto-required fields with WithRequired structs
+  - kind: DialogflowGeneratorEvaluation
+    group: dialogflow.cnrm.cloud.google.com
+    reason: identity-root-unknown
+    detail: pattern "projects/{project}/locations/{location}/generators/{generator}/evaluations/{evaluation}" contains ancestor segment(s) generators/{generator} with no matching reference or field on DialogflowGeneratorEvaluationSpec
+    status: resolved
+    resolution: edited
+    note: modelled parent as spec.parentRef (*DialogflowGeneratorRef), replacing projectRef and location
+  - kind: DialogflowGeneratorEvaluation
+    group: dialogflow.cnrm.cloud.google.com
+    reason: identity-server-generated-id
+    detail: generated DialogflowGeneratorEvaluationIdentity implements identity.ServerGeneratedIdentity because the Create RPC has no *_id parameter; confirm whether the resource ID is truly server-generated or client-specified in .name
+    status: resolved
+    resolution: accepted
+    note: confirmed server-generated ID; CreateGeneratorEvaluationRequest has no evaluation_id field
+  - kind: DialogflowGeneratorEvaluation
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.generatorEvaluationConfig.inputDataConfig.datasetInputDataConfig.dataset
+    reason: possible-reference-by-description
+    detail: the description has the resource-name template "projects/<ProjectId>/locations/<LocationID>/datasets/<DatasetID>"
+    status: resolved
+    resolution: edited
+    note: converted to datasetRef (*vertexaiv1beta1.VertexAIDatasetRef)
+  - kind: DialogflowGeneratorEvaluation
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.generatorEvaluationConfig.inputDataConfig.endTime
+    reason: deprecated-field
+    detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
+    status: resolved
+    resolution: edited
+    note: removed deprecated field from GeneratorEvaluationConfig_InputDataConfig
+  - kind: DialogflowGeneratorEvaluation
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.generatorEvaluationConfig.inputDataConfig.inputDataSourceType
+    reason: deprecated-field
+    detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
+    status: resolved
+    resolution: edited
+    note: removed deprecated field from GeneratorEvaluationConfig_InputDataConfig
+  - kind: DialogflowGeneratorEvaluation
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.generatorEvaluationConfig.inputDataConfig.isSummaryGenerationAllowed
+    reason: deprecated-field
+    detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
+    status: resolved
+    resolution: edited
+    note: removed deprecated field from GeneratorEvaluationConfig_InputDataConfig
+  - kind: DialogflowGeneratorEvaluation
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.generatorEvaluationConfig.inputDataConfig.startTime
+    reason: deprecated-field
+    detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
+    status: resolved
+    resolution: edited
+    note: removed deprecated field from GeneratorEvaluationConfig_InputDataConfig
+  - kind: DialogflowGeneratorEvaluation
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.generatorEvaluationConfig.outputGCSBucketPath
+    reason: possible-reference-by-description
+    detail: the field name has bucket and the description mentions Cloud Storage
+    status: resolved
+    resolution: not-applicable
+    note: Cloud Storage path (gs://<bucket>/<path>), not a control-plane resource reference
+  - kind: DialogflowGeneratorEvaluation
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.generatorEvaluationConfig.summarizationConfig.accuracyEvaluationVersion
+    reason: deprecated-field
+    detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
+    status: resolved
+    resolution: edited
+    note: removed deprecated field from GeneratorEvaluationConfig_SummarizationConfig
+  - kind: DialogflowGeneratorEvaluation
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.generatorEvaluationConfig.summarizationConfig.completenessEvaluationVersion
+    reason: deprecated-field
+    detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
+    status: resolved
+    resolution: edited
+    note: removed deprecated field from GeneratorEvaluationConfig_SummarizationConfig
+  - kind: DialogflowGeneratorEvaluation
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.generatorEvaluationConfig.summarizationConfig.enableAccuracyEvaluation
+    reason: deprecated-field
+    detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
+    status: resolved
+    resolution: edited
+    note: removed deprecated field from GeneratorEvaluationConfig_SummarizationConfig
+  - kind: DialogflowGeneratorEvaluation
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.generatorEvaluationConfig.summarizationConfig.enableCompletenessEvaluation
+    reason: deprecated-field
+    detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
+    status: resolved
+    resolution: edited
+    note: removed deprecated field from GeneratorEvaluationConfig_SummarizationConfig
+  - kind: DialogflowGeneratorEvaluation
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.generatorRef
+    reason: parent-ref-guessed
+    detail: emitted as a reference to DialogflowGeneratorRef, read from the generators segment of projects/{project}/locations/{location}/generators/{generator}/evaluations/{evaluation}; the field name comes from the pattern rather than the proto, so confirm both the name and the target
+    status: resolved
+    resolution: edited
+    note: configured as spec.parentRef (*DialogflowGeneratorRef) per one-parent rule
+  - kind: DialogflowGeneratorEvaluation
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.initialGenerator.cesAppSpecs
+    reason: deprecated-field
+    detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
+    status: resolved
+    resolution: accepted
+    note: field is deprecated in proto and omitted from DialogflowGeneratorSpec
+  - kind: DialogflowGeneratorEvaluation
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.initialGenerator.cesAppSpecs
+    reason: deprecated-message
+    detail: the proto marks message google.cloud.dialogflow.v2.CesAppSpec deprecated (option deprecated = true); confirm whether this field should be kept
+    status: resolved
+    resolution: accepted
+    note: field is deprecated in proto and omitted from DialogflowGeneratorSpec
+  - kind: DialogflowGeneratorEvaluation
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.initialGenerator.cesAppSpecs[].cesApp
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to ces.googleapis.com/App (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: accepted
+    note: field is omitted from DialogflowGeneratorSpec
+  - kind: DialogflowGeneratorEvaluation
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.initialGenerator.cesToolSpecs[].cesTool
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to ces.googleapis.com/Tool (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: accepted
+    note: field is omitted from DialogflowGeneratorSpec
+  - kind: DialogflowGeneratorEvaluation
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.initialGenerator.summarizationContext.fewShotExamples[].output
+    reason: required-not-enforced
+    detail: The proto marks this field REQUIRED, but the CRD leaves it optional. DialogflowGeneratorSpec in dialogflowgenerator_types.go is also used by DialogflowGenerator. To enforce it for DialogflowGeneratorEvaluation only, give DialogflowGeneratorEvaluation its own copy of DialogflowGeneratorSpec whose SummarizationContext field holds SummarizationContextWithRequired, and run generate.sh again. DialogflowGeneratorEvaluation is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
+    status: resolved
+    resolution: edited
+    note: enforced REQUIRED on output via FewShotExampleWithRequired in SummarizationContextWithRequired
+  - kind: DialogflowGeneratorEvaluation
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.initialGenerator.summarizationContext.fewShotExamples[].output.freeFormSuggestion.response
+    reason: required-not-enforced
+    detail: The proto marks this field REQUIRED, but the CRD leaves it optional. DialogflowGeneratorSpec in dialogflowgenerator_types.go is also used by DialogflowGenerator. To enforce it for DialogflowGeneratorEvaluation only, give DialogflowGeneratorEvaluation its own copy of DialogflowGeneratorSpec whose SummarizationContext field holds SummarizationContextWithRequired, and run generate.sh again. DialogflowGeneratorEvaluation is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
+    status: resolved
+    resolution: edited
+    note: enforced REQUIRED on response via FreeFormSuggestionWithRequired in GeneratorSuggestionWithRequired
+  - kind: DialogflowGeneratorEvaluation
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.initialGenerator.summarizationContext.fewShotExamples[].output.summarySuggestion.summarySections
+    reason: required-not-enforced
+    detail: The proto marks this field REQUIRED, but the CRD leaves it optional. DialogflowGeneratorSpec in dialogflowgenerator_types.go is also used by DialogflowGenerator. To enforce it for DialogflowGeneratorEvaluation only, give DialogflowGeneratorEvaluation its own copy of DialogflowGeneratorSpec whose SummarizationContext field holds SummarizationContextWithRequired, and run generate.sh again. DialogflowGeneratorEvaluation is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
+    status: resolved
+    resolution: edited
+    note: enforced REQUIRED on summarySections via SummarySuggestionWithRequired in GeneratorSuggestionWithRequired
+  - kind: DialogflowGeneratorEvaluation
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.initialGenerator.summarizationContext.fewShotExamples[].output.summarySuggestion.summarySections[].section
+    reason: required-not-enforced
+    detail: The proto marks this field REQUIRED, but the CRD leaves it optional. DialogflowGeneratorSpec in dialogflowgenerator_types.go is also used by DialogflowGenerator. To enforce it for DialogflowGeneratorEvaluation only, give DialogflowGeneratorEvaluation its own copy of DialogflowGeneratorSpec whose SummarizationContext field holds SummarizationContextWithRequired, and run generate.sh again. DialogflowGeneratorEvaluation is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
+    status: resolved
+    resolution: edited
+    note: enforced REQUIRED on section via SummarySuggestion_SummarySectionWithRequired in SummarySuggestionWithRequired
+  - kind: DialogflowGeneratorEvaluation
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.initialGenerator.summarizationContext.fewShotExamples[].output.summarySuggestion.summarySections[].summary
+    reason: required-not-enforced
+    detail: The proto marks this field REQUIRED, but the CRD leaves it optional. DialogflowGeneratorSpec in dialogflowgenerator_types.go is also used by DialogflowGenerator. To enforce it for DialogflowGeneratorEvaluation only, give DialogflowGeneratorEvaluation its own copy of DialogflowGeneratorSpec whose SummarizationContext field holds SummarizationContextWithRequired, and run generate.sh again. DialogflowGeneratorEvaluation is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
+    status: resolved
+    resolution: edited
+    note: enforced REQUIRED on summary via SummarySuggestion_SummarySectionWithRequired in SummarySuggestionWithRequired
+  - kind: DialogflowGeneratorEvaluation
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.initialGenerator.summarizationContext.fewShotExamples[].output.toolCallInfo[].toolCall
+    reason: required-not-enforced
+    detail: The proto marks this field REQUIRED, but the CRD leaves it optional. DialogflowGeneratorSpec in dialogflowgenerator_types.go is also used by DialogflowGenerator. To enforce it for DialogflowGeneratorEvaluation only, give DialogflowGeneratorEvaluation its own copy of DialogflowGeneratorSpec whose SummarizationContext field holds SummarizationContextWithRequired, and run generate.sh again. DialogflowGeneratorEvaluation is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
+    status: resolved
+    resolution: accepted
+    note: toolCallInfo is omitted from GeneratorSuggestion and GeneratorSuggestionWithRequired
+  - kind: DialogflowGeneratorEvaluation
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.initialGenerator.summarizationContext.fewShotExamples[].output.toolCallInfo[].toolCall.cesApp
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to ces.googleapis.com/App (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: accepted
+    note: field is omitted from DialogflowGeneratorSpec
+  - kind: DialogflowGeneratorEvaluation
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.initialGenerator.summarizationContext.fewShotExamples[].output.toolCallInfo[].toolCall.cesTool
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to ces.googleapis.com/Tool (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: accepted
+    note: field is omitted from DialogflowGeneratorSpec
+  - kind: DialogflowGeneratorEvaluation
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.initialGenerator.summarizationContext.fewShotExamples[].output.toolCallInfo[].toolCall.cesToolset
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to ces.googleapis.com/Toolset (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: accepted
+    note: field is omitted from DialogflowGeneratorSpec
+  - kind: DialogflowGeneratorEvaluation
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.initialGenerator.summarizationContext.fewShotExamples[].output.toolCallInfo[].toolCall.tool
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Tool (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: accepted
+    note: field is omitted from DialogflowGeneratorSpec
+  - kind: DialogflowGeneratorEvaluation
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.initialGenerator.summarizationContext.fewShotExamples[].output.toolCallInfo[].toolCallResult
+    reason: required-not-enforced
+    detail: The proto marks this field REQUIRED, but the CRD leaves it optional. DialogflowGeneratorSpec in dialogflowgenerator_types.go is also used by DialogflowGenerator. To enforce it for DialogflowGeneratorEvaluation only, give DialogflowGeneratorEvaluation its own copy of DialogflowGeneratorSpec whose SummarizationContext field holds SummarizationContextWithRequired, and run generate.sh again. DialogflowGeneratorEvaluation is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
+    status: resolved
+    resolution: accepted
+    note: toolCallInfo is omitted from GeneratorSuggestion and GeneratorSuggestionWithRequired
+  - kind: DialogflowGeneratorEvaluation
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.initialGenerator.summarizationContext.fewShotExamples[].output.toolCallInfo[].toolCallResult.cesApp
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to ces.googleapis.com/App (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: accepted
+    note: field is omitted from DialogflowGeneratorSpec
+  - kind: DialogflowGeneratorEvaluation
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.initialGenerator.summarizationContext.fewShotExamples[].output.toolCallInfo[].toolCallResult.cesTool
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to ces.googleapis.com/Tool (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: accepted
+    note: field is omitted from DialogflowGeneratorSpec
+  - kind: DialogflowGeneratorEvaluation
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.initialGenerator.summarizationContext.fewShotExamples[].output.toolCallInfo[].toolCallResult.cesToolset
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to ces.googleapis.com/Toolset (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: accepted
+    note: field is omitted from DialogflowGeneratorSpec
+  - kind: DialogflowGeneratorEvaluation
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.initialGenerator.summarizationContext.fewShotExamples[].output.toolCallInfo[].toolCallResult.tool
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Tool (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: accepted
+    note: field is omitted from DialogflowGeneratorSpec
+  - kind: DialogflowGeneratorEvaluation
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.initialGenerator.tools
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Tool (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: accepted
+    note: field is omitted from DialogflowGeneratorSpec
+  - kind: DialogflowGeneratorEvaluation
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.initialGenerator.toolsetTools[].operationID
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: resolved
+    resolution: accepted
+    note: field is omitted from DialogflowGeneratorSpec
+  - kind: DialogflowGeneratorEvaluation
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.initialGenerator.toolsetTools[].toolset
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to ces.googleapis.com/Toolset (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: accepted
+    note: field is omitted from DialogflowGeneratorSpec
+  - kind: DialogflowGeneratorEvaluation
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: the parent is projects/{project}/locations/{location}/generators/{generator}, which already names the location; a reference to it could replace location and the root reference
+    status: resolved
+    resolution: edited
+    note: removed location and root reference; parent is modelled as spec.parentRef (*DialogflowGeneratorRef)
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    reason: identity-root-unknown
+    detail: pattern "projects/{project}/locations/{location}/agents/{agent}/flows/{flow}/pages/{page}" contains ancestor segment(s) agents/{agent}, flows/{flow} with no matching reference or field on DialogflowPageSpec
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    reason: identity-server-generated-id
+    detail: generated DialogflowPageIdentity implements identity.ServerGeneratedIdentity because the Create RPC has no *_id parameter; confirm whether the resource ID is truly server-generated or client-specified in .name
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    reason: parent-ref-not-modelled
+    detail: the parent is projects/{project}/locations/{location}/agents/{agent}/flows/{flow}, and no FlowRef type exists to point at; add the parent resource first, then model this as a reference
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.advancedSettings.audioExportGCSDestination.uri
+    reason: reference-not-representable
+    detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.entryFulfillment.advancedSettings.audioExportGCSDestination.uri
+    reason: reference-not-representable
+    detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.entryFulfillment.conditionalCases[].cases[].caseContent[].message.toolCall.tool
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Tool (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.entryFulfillment.generators[].generator
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Generator (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.entryFulfillment.messages[].toolCall.tool
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Tool (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.entryFulfillment.setParameterActions[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.entryFulfillment.webhook
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Webhook (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.eventHandlers[].targetFlow
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Flow (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.eventHandlers[].targetPage
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Page (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.eventHandlers[].targetPlaybook
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Playbook (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.eventHandlers[].triggerFulfillment.advancedSettings.audioExportGCSDestination.uri
+    reason: reference-not-representable
+    detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.eventHandlers[].triggerFulfillment.conditionalCases[].cases[].caseContent[].message.toolCall.tool
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Tool (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.eventHandlers[].triggerFulfillment.generators[].generator
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Generator (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.eventHandlers[].triggerFulfillment.messages[].toolCall.tool
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Tool (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.eventHandlers[].triggerFulfillment.setParameterActions[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.eventHandlers[].triggerFulfillment.webhook
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Webhook (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.form.parameters[].advancedSettings.audioExportGCSDestination.uri
+    reason: reference-not-representable
+    detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.form.parameters[].defaultValue
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.form.parameters[].entityType
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/EntityType (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.form.parameters[].fillBehavior.initialPromptFulfillment.advancedSettings.audioExportGCSDestination.uri
+    reason: reference-not-representable
+    detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.form.parameters[].fillBehavior.initialPromptFulfillment.conditionalCases[].cases[].caseContent[].message.toolCall.tool
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Tool (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.form.parameters[].fillBehavior.initialPromptFulfillment.generators[].generator
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Generator (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.form.parameters[].fillBehavior.initialPromptFulfillment.messages[].toolCall.tool
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Tool (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.form.parameters[].fillBehavior.initialPromptFulfillment.setParameterActions[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.form.parameters[].fillBehavior.initialPromptFulfillment.webhook
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Webhook (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.form.parameters[].fillBehavior.repromptEventHandlers[].targetFlow
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Flow (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.form.parameters[].fillBehavior.repromptEventHandlers[].targetPage
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Page (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.form.parameters[].fillBehavior.repromptEventHandlers[].targetPlaybook
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Playbook (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.form.parameters[].fillBehavior.repromptEventHandlers[].triggerFulfillment.advancedSettings.audioExportGCSDestination.uri
+    reason: reference-not-representable
+    detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.form.parameters[].fillBehavior.repromptEventHandlers[].triggerFulfillment.conditionalCases[].cases[].caseContent[].message.toolCall.tool
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Tool (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.form.parameters[].fillBehavior.repromptEventHandlers[].triggerFulfillment.generators[].generator
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Generator (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.form.parameters[].fillBehavior.repromptEventHandlers[].triggerFulfillment.messages[].toolCall.tool
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Tool (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.form.parameters[].fillBehavior.repromptEventHandlers[].triggerFulfillment.setParameterActions[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.form.parameters[].fillBehavior.repromptEventHandlers[].triggerFulfillment.webhook
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Webhook (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.knowledgeConnectorSettings.dataStoreConnections[].dataStore
+    reason: possible-reference-by-description
+    detail: the description has the resource-name template "projects/{project}/locations/{location}/collections/{collection}/dataStores/{data_store}"
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.knowledgeConnectorSettings.targetFlow
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Flow (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.knowledgeConnectorSettings.targetPage
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Page (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.knowledgeConnectorSettings.triggerFulfillment.advancedSettings.audioExportGCSDestination.uri
+    reason: reference-not-representable
+    detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.knowledgeConnectorSettings.triggerFulfillment.conditionalCases[].cases[].caseContent[].message.toolCall.tool
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Tool (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.knowledgeConnectorSettings.triggerFulfillment.generators[].generator
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Generator (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.knowledgeConnectorSettings.triggerFulfillment.messages[].toolCall.tool
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Tool (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.knowledgeConnectorSettings.triggerFulfillment.setParameterActions[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.knowledgeConnectorSettings.triggerFulfillment.webhook
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Webhook (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: the parent is projects/{project}/locations/{location}/agents/{agent}/flows/{flow}, which already names the location; a reference to it could replace location and the root reference
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.transitionRouteGroups
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/TransitionRouteGroup (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.transitionRoutes[].intent
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Intent (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.transitionRoutes[].targetFlow
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Flow (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.transitionRoutes[].targetPage
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Page (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.transitionRoutes[].triggerFulfillment.advancedSettings.audioExportGCSDestination.uri
+    reason: reference-not-representable
+    detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.transitionRoutes[].triggerFulfillment.conditionalCases[].cases[].caseContent[].message.toolCall.tool
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Tool (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.transitionRoutes[].triggerFulfillment.generators[].generator
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Generator (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.transitionRoutes[].triggerFulfillment.messages[].toolCall.tool
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Tool (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.transitionRoutes[].triggerFulfillment.setParameterActions[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: open
+  - kind: DialogflowPage
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.transitionRoutes[].triggerFulfillment.webhook
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Webhook (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowPlaybook
+    group: dialogflow.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: resolved
+    resolution: edited
+    note: triaged DialogflowPlaybook; modelled spec.parentRef (*DialogflowCXAgentRef), confirmed server-generated identity, deferred unmodelled/shared refs, isolated mappers in dialogflowplaybook_mapper.go
+  - kind: DialogflowPlaybook
+    group: dialogflow.cnrm.cloud.google.com
+    reason: identity-root-unknown
+    detail: pattern "projects/{project}/locations/{location}/agents/{agent}/playbooks/{playbook}" contains ancestor segment(s) agents/{agent} with no matching reference or field on DialogflowPlaybookSpec
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*DialogflowCXAgentRef) per the single-parent rule; removed projectRef and location
+  - kind: DialogflowPlaybook
+    group: dialogflow.cnrm.cloud.google.com
+    reason: identity-server-generated-id
+    detail: generated DialogflowPlaybookIdentity implements identity.ServerGeneratedIdentity because the Create RPC has no *_id parameter; confirm whether the resource ID is truly server-generated or client-specified in .name
+    status: resolved
+    resolution: edited
+    note: confirmed resource ID is server-generated as CreatePlaybook has no playbook_id parameter; updated ResourceID comment in spec
+  - kind: DialogflowPlaybook
+    group: dialogflow.cnrm.cloud.google.com
+    reason: parent-ref-not-modelled
+    detail: the parent is projects/{project}/locations/{location}/agents/{agent}, and no AgentRef type exists to point at; add the parent resource first, then model this as a reference
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*DialogflowCXAgentRef) per the single-parent rule; removed projectRef and location
+  - kind: DialogflowPlaybook
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.handlers[].eventHandler.fulfillment.advancedSettings.audioExportGCSDestination.uri
+    reason: reference-not-representable
+    detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
+    status: resolved
+    resolution: accepted
+    note: kept as string; GCS object URI is not representable as a reference today
+  - kind: DialogflowPlaybook
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.handlers[].eventHandler.fulfillment.conditionalCases[].cases[].caseContent[].message.toolCall.tool
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Tool (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: deferred
+    note: deferred to refs_deferred.txt; target DialogflowCXTool has no KCC resource or Ref type yet; Fulfillment is a shared struct
+  - kind: DialogflowPlaybook
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.handlers[].eventHandler.fulfillment.generators[].generator
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Generator (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: deferred
+    note: deferred to refs_deferred.txt; target DialogflowCXGenerator has no KCC resource or Ref type yet; Fulfillment is a shared struct
+  - kind: DialogflowPlaybook
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.handlers[].eventHandler.fulfillment.messages[].toolCall.tool
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Tool (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: deferred
+    note: deferred to refs_deferred.txt; target DialogflowCXTool has no KCC resource or Ref type yet; Fulfillment is a shared struct
+  - kind: DialogflowPlaybook
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.handlers[].eventHandler.fulfillment.setParameterActions[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: deferred
+    note: team-policy item for google.protobuf.Value; deferred
+  - kind: DialogflowPlaybook
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.handlers[].eventHandler.fulfillment.webhook
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Webhook (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: deferred
+    note: deferred to refs_deferred.txt; nested in shared Fulfillment struct used by untriaged kinds
+  - kind: DialogflowPlaybook
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.handlers[].lifecycleHandler.fulfillment.advancedSettings.audioExportGCSDestination.uri
+    reason: reference-not-representable
+    detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
+    status: resolved
+    resolution: accepted
+    note: kept as string; GCS object URI is not representable as a reference today
+  - kind: DialogflowPlaybook
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.handlers[].lifecycleHandler.fulfillment.conditionalCases[].cases[].caseContent[].message.toolCall.tool
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Tool (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: deferred
+    note: deferred to refs_deferred.txt; target DialogflowCXTool has no KCC resource or Ref type yet; Fulfillment is a shared struct
+  - kind: DialogflowPlaybook
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.handlers[].lifecycleHandler.fulfillment.generators[].generator
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Generator (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: deferred
+    note: deferred to refs_deferred.txt; target DialogflowCXGenerator has no KCC resource or Ref type yet; Fulfillment is a shared struct
+  - kind: DialogflowPlaybook
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.handlers[].lifecycleHandler.fulfillment.messages[].toolCall.tool
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Tool (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: deferred
+    note: deferred to refs_deferred.txt; target DialogflowCXTool has no KCC resource or Ref type yet; Fulfillment is a shared struct
+  - kind: DialogflowPlaybook
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.handlers[].lifecycleHandler.fulfillment.setParameterActions[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: deferred
+    note: team-policy item for google.protobuf.Value; deferred
+  - kind: DialogflowPlaybook
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.handlers[].lifecycleHandler.fulfillment.webhook
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Webhook (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: deferred
+    note: deferred to refs_deferred.txt; nested in shared Fulfillment struct used by untriaged kinds
+  - kind: DialogflowPlaybook
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.inputParameterDefinitions[].type
+    reason: deprecated-field
+    detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
+    status: resolved
+    resolution: accepted
+    note: field is deprecated in proto but kept because ParameterDefinition is shared with other kinds
+  - kind: DialogflowPlaybook
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.inputParameterDefinitions[].typeSchema.schemaReference.tool
+    reason: possible-reference-by-description
+    detail: the description has the resource-name template "projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/tools/<ToolID>"
+    status: resolved
+    resolution: deferred
+    note: deferred to refs_deferred.txt; target DialogflowCXTool has no KCC resource or Ref type yet; ParameterDefinition is a shared struct
+  - kind: DialogflowPlaybook
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: the parent is projects/{project}/locations/{location}/agents/{agent}, which already names the location; a reference to it could replace location and the root reference
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*DialogflowCXAgentRef) per the single-parent rule; removed projectRef and location
+  - kind: DialogflowPlaybook
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.outputParameterDefinitions[].type
+    reason: deprecated-field
+    detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
+    status: resolved
+    resolution: accepted
+    note: field is deprecated in proto but kept because ParameterDefinition is shared with other kinds
+  - kind: DialogflowPlaybook
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.outputParameterDefinitions[].typeSchema.schemaReference.tool
+    reason: possible-reference-by-description
+    detail: the description has the resource-name template "projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/tools/<ToolID>"
+    status: resolved
+    resolution: deferred
+    note: deferred to refs_deferred.txt; target DialogflowCXTool has no KCC resource or Ref type yet; ParameterDefinition is a shared struct
+  - kind: DialogflowPlaybook
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.referencedTools
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Tool (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: deferred
+    note: target DialogflowCXTool has no KCC resource or Ref type yet; kept as []string
+  - kind: DialogflowTransitionRouteGroup
+    group: dialogflow.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: open
+  - kind: DialogflowTransitionRouteGroup
+    group: dialogflow.cnrm.cloud.google.com
+    reason: identity-multi-pattern
+    detail: proto message google.cloud.dialogflow.cx.v3.TransitionRouteGroup declares 2 resource name patterns (projects/{project}/locations/{location}/agents/{agent}/flows/{flow}/transitionRouteGroups/{transition_route_group}, projects/{project}/locations/{location}/agents/{agent}/transitionRouteGroups/{transition_route_group}) that tied on DialogflowTransitionRouteGroupSpec; generated identity defaulted to "projects/{project}/locations/{location}/agents/{agent}/flows/{flow}/transitionRouteGroups/{transition_route_group}" (pass --pattern DialogflowTransitionRouteGroup=<pattern> to override)
+    status: open
+  - kind: DialogflowTransitionRouteGroup
+    group: dialogflow.cnrm.cloud.google.com
+    reason: identity-root-unknown
+    detail: pattern "projects/{project}/locations/{location}/agents/{agent}/flows/{flow}/transitionRouteGroups/{transition_route_group}" contains ancestor segment(s) agents/{agent}, flows/{flow} with no matching reference or field on DialogflowTransitionRouteGroupSpec
+    status: open
+  - kind: DialogflowTransitionRouteGroup
+    group: dialogflow.cnrm.cloud.google.com
+    reason: identity-server-generated-id
+    detail: generated DialogflowTransitionRouteGroupIdentity implements identity.ServerGeneratedIdentity because the Create RPC has no *_id parameter; confirm whether the resource ID is truly server-generated or client-specified in .name
+    status: open
+  - kind: DialogflowTransitionRouteGroup
+    group: dialogflow.cnrm.cloud.google.com
+    reason: parent-ref-not-modelled
+    detail: the parent is projects/{project}/locations/{location}/agents/{agent}/flows/{flow}, and no FlowRef type exists to point at; add the parent resource first, then model this as a reference
+    status: open
+  - kind: DialogflowTransitionRouteGroup
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: the parent is projects/{project}/locations/{location}/agents/{agent}/flows/{flow}, which already names the location; a reference to it could replace location and the root reference
+    status: open
+  - kind: DialogflowTransitionRouteGroup
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.transitionRoutes[].intent
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Intent (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowTransitionRouteGroup
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.transitionRoutes[].targetFlow
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Flow (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowTransitionRouteGroup
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.transitionRoutes[].targetPage
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Page (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowTransitionRouteGroup
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.transitionRoutes[].triggerFulfillment.advancedSettings.audioExportGCSDestination.uri
+    reason: reference-not-representable
+    detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
+    status: open
+  - kind: DialogflowTransitionRouteGroup
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.transitionRoutes[].triggerFulfillment.conditionalCases[].cases[].caseContent[].message.toolCall.tool
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Tool (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowTransitionRouteGroup
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.transitionRoutes[].triggerFulfillment.generators[].generator
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Generator (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowTransitionRouteGroup
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.transitionRoutes[].triggerFulfillment.messages[].toolCall.tool
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Tool (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowTransitionRouteGroup
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.transitionRoutes[].triggerFulfillment.setParameterActions[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: open
+  - kind: DialogflowTransitionRouteGroup
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.transitionRoutes[].triggerFulfillment.webhook
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Webhook (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open

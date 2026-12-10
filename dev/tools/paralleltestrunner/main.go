@@ -93,6 +93,7 @@ func main() {
 				cmd := exec.CommandContext(ctx, flag.Args()[0], flag.Args()[1:]...)
 				cmd.Env = os.Environ()
 				cmd.Env = append(cmd.Env, "RUN_TESTS="+exactRun)
+				cmd.Env = append(cmd.Env, "SKIP_JUNIT_REPORT=1")
 
 				// Configure process group setup to ensure that any orphaned subprocesses
 				// started by the subtest execution (like shell scripts or test binaries)
@@ -151,6 +152,7 @@ func main() {
 	cmd.Env = os.Environ()
 	cmd.Env = append(cmd.Env, "RUN_TESTS="+*baseTest)
 	cmd.Env = append(cmd.Env, "SKIP_ALL=1")
+	cmd.Env = append(cmd.Env, "SKIP_JUNIT_REPORT=1")
 
 	catchAllStart := time.Now()
 	output, err := cmd.CombinedOutput()
@@ -326,6 +328,7 @@ func discoverTestsDynamically(listFile string, baseTest string, args []string) [
 	cmd.Env = os.Environ()
 	cmd.Env = append(cmd.Env, "RUN_TESTS="+baseTest)
 	cmd.Env = append(cmd.Env, "SKIP_ALL=1")
+	cmd.Env = append(cmd.Env, "SKIP_JUNIT_REPORT=1")
 	output, _ := cmd.CombinedOutput()
 	tests := parseNewTests(output, baseTest, nil)
 	log.Printf("paralleltestrunner: dynamically discovered %d tests", len(tests))

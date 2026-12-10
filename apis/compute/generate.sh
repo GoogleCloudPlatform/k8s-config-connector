@@ -29,9 +29,19 @@ if [[ -z "${CONTROLLERBUILDER}" ]]; then
 fi
 source "${REPO_ROOT}/dev/tools/goimports.sh"
 cd ${REPO_ROOT}/dev/tools/controllerbuilder
-./generate-proto.sh
+./generate-proto.sh "$@"
 
 # --- v1alpha1 ---
+${CONTROLLERBUILDER} generate-types \
+  --service google.cloud.compute.v1 \
+  --api-version compute.cnrm.cloud.google.com/v1alpha1 \
+  --prepopulate-resource \
+  --resource ComputeCrossSiteNetwork:CrossSiteNetwork \
+  --resource ComputeInstantSnapshotGroup:InstantSnapshotGroup \
+  --resource ComputeInterconnectAttachmentGroup:InterconnectAttachmentGroup \
+  --resource ComputeInterconnectGroup:InterconnectGroup \
+  --include-skipped-output
+
 ${CONTROLLERBUILDER} generate-types \
   --service google.cloud.compute.v1 \
   --api-version compute.cnrm.cloud.google.com/v1alpha1 \
@@ -44,17 +54,145 @@ ${CONTROLLERBUILDER} generate-types \
   --resource ComputeBackendServiceSignedURLKey:SignedUrlKey \
   --resource ComputeRegionAutoscaler:Autoscaler \
   --resource ComputeOrganizationSecurityPolicy:SecurityPolicy \
+  --resource ComputeOrganizationSecurityPolicyAssociation:SecurityPolicyAssociation \
+  --resource ComputeOrganizationSecurityPolicyRule:FirewallPolicyRule \
   --resource ComputeNetworkEndpoint:NetworkEndpoint \
   --resource ComputeMachineImage:MachineImage \
   --resource ComputeRegionSSLPolicy:SslPolicy \
+  --resource ComputeInstantSnapshot:InstantSnapshot \
+  --resource ComputeHealthCheckService:HealthCheckService \
+  --resource ComputeVMExtensionPolicy:VmExtensionPolicy \
+  --resource ComputeNotificationEndpoint:NotificationEndpoint \
+  --resource ComputeHealthAggregationPolicy:HealthAggregationPolicy \
+  --resource ComputeGlobalVMExtensionPolicy:GlobalVmExtensionPolicy \
   --include-skipped-output
+
+${CONTROLLERBUILDER} generate-identity \
+  --service google.cloud.compute.v1 \
+  --api-version compute.cnrm.cloud.google.com/v1alpha1 \
+  --resource ComputeHealthCheckService:HealthCheckService \
+  --resource ComputeHealthAggregationPolicy:HealthAggregationPolicy \
+  --resource ComputeInterconnectAttachmentGroup:InterconnectAttachmentGroup \
+  --resource ComputeInterconnectGroup:InterconnectGroup
+
+${CONTROLLERBUILDER} generate-identity \
+  --service google.cloud.compute.v1 \
+  --api-version compute.cnrm.cloud.google.com/v1alpha1 \
+  --resource ComputeCrossSiteNetwork:CrossSiteNetwork \
+  --pattern ComputeCrossSiteNetwork="projects/{project}/global/crossSiteNetworks/{crossSiteNetwork}"
 
 rm -f ${REPO_ROOT}/apis/compute/v1alpha1/computeregionautoscaler_types.go
 
+${CONTROLLERBUILDER} generate-identity \
+  --service google.cloud.compute.v1 \
+  --api-version compute.cnrm.cloud.google.com/v1alpha1 \
+  --resource ComputeVMExtensionPolicy:VmExtensionPolicy \
+  --pattern ComputeVMExtensionPolicy=projects/{project}/zones/{zone}/vmExtensionPolicies/{vmextensionpolicy}
+
+${CONTROLLERBUILDER} generate-identity \
+  --service google.cloud.compute.v1 \
+  --api-version compute.cnrm.cloud.google.com/v1alpha1 \
+  --resource ComputeNotificationEndpoint:NotificationEndpoint
+
+${CONTROLLERBUILDER} generate-identity \
+  --service google.cloud.compute.v1 \
+  --api-version compute.cnrm.cloud.google.com/v1alpha1 \
+  --resource ComputeGlobalVMExtensionPolicy:GlobalVmExtensionPolicy \
+  --pattern ComputeGlobalVMExtensionPolicy=projects/{project}/global/vmExtensionPolicies/{globalvmextensionpolicy}
+
+${CONTROLLERBUILDER} generate-types \
+  --service google.cloud.compute.v1 \
+  --api-version compute.cnrm.cloud.google.com/v1alpha1 \
+  --include-skipped-output \
+  --prepopulate-resource \
+  --resource ComputeStoragePool:StoragePool
+
+${CONTROLLERBUILDER} generate-identity \
+  --service google.cloud.compute.v1 \
+  --api-version compute.cnrm.cloud.google.com/v1alpha1 \
+  --resource ComputeStoragePool:StoragePool \
+  --pattern ComputeStoragePool=projects/{project}/zones/{zone}/storagePools/{storagePool}
+
+${CONTROLLERBUILDER} generate-types \
+  --service google.cloud.compute.v1 \
+  --api-version compute.cnrm.cloud.google.com/v1alpha1 \
+  --include-skipped-output \
+  --prepopulate-resource \
+  --resource ComputeHealthSource:HealthSource
+
+${CONTROLLERBUILDER} generate-identity \
+  --service google.cloud.compute.v1 \
+  --api-version compute.cnrm.cloud.google.com/v1alpha1 \
+  --resource ComputeHealthSource:HealthSource
+
+${CONTROLLERBUILDER} generate-types \
+  --service google.cloud.compute.v1 \
+  --api-version compute.cnrm.cloud.google.com/v1alpha1 \
+  --resource ComputeRolloutPlan:RolloutPlan \
+  --include-skipped-output \
+  --prepopulate-resource
+
+${CONTROLLERBUILDER} generate-identity \
+  --service google.cloud.compute.v1 \
+  --api-version compute.cnrm.cloud.google.com/v1alpha1 \
+  --resource ComputeRolloutPlan:RolloutPlan \
+  --pattern ComputeRolloutPlan="projects/{project}/global/rolloutPlans/{rolloutPlan}"
+
+${CONTROLLERBUILDER} generate-types \
+  --service google.cloud.compute.v1 \
+  --api-version compute.cnrm.cloud.google.com/v1alpha1 \
+  --resource ComputeInstanceGroupManagerResizeRequest:InstanceGroupManagerResizeRequest \
+  --include-skipped-output \
+  --prepopulate-resource
+
+${CONTROLLERBUILDER} generate-identity \
+  --service google.cloud.compute.v1 \
+  --api-version compute.cnrm.cloud.google.com/v1alpha1 \
+  --resource ComputeInstanceGroupManagerResizeRequest:InstanceGroupManagerResizeRequest \
+  --pattern ComputeInstanceGroupManagerResizeRequest="projects/{project}/zones/{zone}/instanceGroupManagers/{instanceGroupManager}/resizeRequests/{resizeRequest}"
+
+${CONTROLLERBUILDER} generate-types \
+  --service google.cloud.compute.v1 \
+  --api-version compute.cnrm.cloud.google.com/v1alpha1 \
+  --include-skipped-output \
+  --prepopulate-resource \
+  --resource ComputeCompositeHealthCheck:CompositeHealthCheck
+
+${CONTROLLERBUILDER} generate-identity \
+  --service google.cloud.compute.v1 \
+  --api-version compute.cnrm.cloud.google.com/v1alpha1 \
+  --resource ComputeCompositeHealthCheck:CompositeHealthCheck
+
+${CONTROLLERBUILDER} generate-types \
+  --service google.cloud.compute.v1 \
+  --api-version compute.cnrm.cloud.google.com/v1alpha1 \
+  --resource ComputeLicense:License \
+  --include-skipped-output \
+  --prepopulate-resource
+
+${CONTROLLERBUILDER} generate-identity \
+  --service google.cloud.compute.v1 \
+  --api-version compute.cnrm.cloud.google.com/v1alpha1 \
+  --resource ComputeLicense:License \
+  --pattern ComputeLicense="projects/{project}/global/licenses/{license}"
+
+${CONTROLLERBUILDER} generate-types \
+  --service google.cloud.compute.v1 \
+  --api-version compute.cnrm.cloud.google.com/v1alpha1 \
+  --resource ComputePublicAdvertisedPrefix:PublicAdvertisedPrefix \
+  --include-skipped-output \
+  --prepopulate-resource
+
+${CONTROLLERBUILDER} generate-identity \
+  --service google.cloud.compute.v1 \
+  --api-version compute.cnrm.cloud.google.com/v1alpha1 \
+  --resource ComputePublicAdvertisedPrefix:PublicAdvertisedPrefix \
+  --pattern ComputePublicAdvertisedPrefix="projects/{project}/global/publicAdvertisedPrefixes/{publicAdvertisedPrefix}"
 # --- v1beta1 ---
 ${CONTROLLERBUILDER} generate-types \
   --service google.cloud.compute.v1 \
   --api-version compute.cnrm.cloud.google.com/v1beta1 \
+  --resource ComputeAddress:Address \
   --resource ComputeBackendService:BackendService \
   --resource ComputeBackendBucket:BackendBucket \
   --resource ComputeExternalVPNGateway:ExternalVpnGateway \
@@ -87,6 +225,7 @@ ${CONTROLLERBUILDER} generate-types \
   --resource ComputeSnapshot:Snapshot \
   --resource ComputeSSLPolicy:SslPolicy \
   --resource ComputeSSLCertificate:SslCertificate \
+  --resource ComputeManagedSSLCertificate:SslCertificate \
   --resource ComputeSubnetwork:Subnetwork \
   --resource ComputeTargetGRPCProxy:TargetGrpcProxy \
   --resource ComputeTargetHTTPSProxy:TargetHttpsProxy \
@@ -94,7 +233,7 @@ ${CONTROLLERBUILDER} generate-types \
   --resource ComputeTargetInstance:TargetInstance \
   --resource ComputeTargetPool:TargetPool \
   --resource ComputeTargetSSLProxy:TargetSslProxy \
-  --resource ComputeTargetTcpProxy:TargetTcpProxy \
+  --resource ComputeTargetTCPProxy:TargetTcpProxy \
   --resource ComputeTargetVPNGateway:TargetVpnGateway \
   --resource ComputeURLMap:UrlMap \
   --resource ComputeVPNGateway:VpnGateway \
@@ -108,7 +247,18 @@ ${CONTROLLERBUILDER} generate-mapper \
   --multiversion \
   --service google.cloud.compute.v1 \
   --api-version compute.cnrm.cloud.google.com/v1beta1 \
-  --include-skipped-output
+  --include-skipped-output \
+  --prepopulate-resource \
+  --skip-proto GlobalVmExtensionPolicy \
+  --skip-proto GlobalVmExtensionPolicyExtensionPolicy \
+  --skip-proto GlobalVmExtensionPolicyInstanceSelector \
+  --skip-proto GlobalVmExtensionPolicyLabelSelector \
+  --skip-proto GlobalVmExtensionPolicyList \
+  --skip-proto GlobalVmExtensionPolicyRolloutOperation \
+  --skip-proto GlobalVmExtensionPolicyRolloutOperationRolloutInput \
+  --skip-proto GlobalVmExtensionPolicyRolloutOperationRolloutStatus \
+  --skip-proto GlobalVmExtensionPolicyRolloutOperationRolloutStatusRolloutMetadata \
+  --skip-proto GlobalVmExtensionPolicyRolloutOperationRolloutStatusRolloutMetadataLocationRolloutStatus
 
 cd ${REPO_ROOT}
 dev/tasks/generate-crds

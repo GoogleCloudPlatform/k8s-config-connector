@@ -16,8 +16,8 @@ spec:
   names:
     categories:
     - gcp
-    kind: TranslateAdaptiveMtDataset
-    listKind: TranslateAdaptiveMtDatasetList
+    kind: TranslateAdaptiveMTDataset
+    listKind: TranslateAdaptiveMTDatasetList
     plural: translateadaptivemtdatasets
     shortNames:
     - gcptranslateadaptivemtdataset
@@ -45,7 +45,7 @@ spec:
     name: v1alpha1
     schema:
       openAPIV3Schema:
-        description: TranslateAdaptiveMtDataset is the Schema for the TranslateAdaptiveMtDataset
+        description: TranslateAdaptiveMTDataset is the Schema for the TranslateAdaptiveMTDataset
           API
         properties:
           apiVersion:
@@ -61,8 +61,8 @@ spec:
           metadata:
             type: object
           spec:
-            description: TranslateAdaptiveMtDatasetSpec defines the desired state
-              of TranslateAdaptiveMtDataset
+            description: TranslateAdaptiveMTDatasetSpec defines the desired state
+              of TranslateAdaptiveMTDataset
             properties:
               displayName:
                 description: The name of the dataset to show in the interface. The
@@ -109,7 +109,7 @@ spec:
                     type: string
                 type: object
               resourceID:
-                description: The TranslateAdaptiveMtDataset name. If not given, the
+                description: The TranslateAdaptiveMTDataset name. If not given, the
                   metadata.name will be used.
                 type: string
               sourceLanguageCode:
@@ -125,8 +125,8 @@ spec:
             - targetLanguageCode
             type: object
           status:
-            description: TranslateAdaptiveMtDatasetStatus defines the config connector
-              machine state of TranslateAdaptiveMtDataset
+            description: TranslateAdaptiveMTDatasetStatus defines the config connector
+              machine state of TranslateAdaptiveMTDataset
             properties:
               conditions:
                 description: Conditions represent the latest available observations
@@ -155,7 +155,7 @@ spec:
                   type: object
                 type: array
               externalRef:
-                description: A unique specifier for the TranslateAdaptiveMtDataset
+                description: A unique specifier for the TranslateAdaptiveMTDataset
                   resource in GCP.
                 type: string
               observedGeneration:

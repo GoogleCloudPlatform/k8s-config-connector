@@ -1,0 +1,6 @@
+- caisURL: //logging.googleapis.com/projects/${projectId}/cmekSettings
+  group: logging.cnrm.cloud.google.com
+  kind: LoggingCMEKSetting
+  name: loggingcmeksetting-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1

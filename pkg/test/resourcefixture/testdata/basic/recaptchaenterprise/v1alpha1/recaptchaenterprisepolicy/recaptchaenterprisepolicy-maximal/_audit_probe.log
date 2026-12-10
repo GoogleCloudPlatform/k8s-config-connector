@@ -1,0 +1,59 @@
+GET https://recaptchaenterprise.googleapis.com/v1/projects/${projectId}/keys/${keyID}
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: scaffolding on HTTPServer2
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "display-name-${uniqueId}",
+  "labels": {},
+  "name": "projects/${projectNumber}/keys/${keyID}",
+  "universalSettings": {}
+}
+
+---
+
+GET https://recaptchaenterprise.googleapis.com/v1/projects/${projectId}/keys/${keyID}/policy
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: scaffolding on HTTPServer2
+
+{
+  "challengeRuleGroups": [
+    {
+      "actions": [
+        "*"
+      ],
+      "challengeRules": [
+        {
+          "challenge": {
+            "difficulty": "SECURITY"
+          },
+          "condition": "score \u003c 0.2"
+        },
+        {
+          "condition": "score \u003e= 0.2",
+          "noChallenge": {}
+        }
+      ]
+    }
+  ],
+  "clientSettings": {
+    "allowAllDomains": false,
+    "allowedDomains": [
+      "example.org",
+      "test.example.org"
+    ],
+    "protectedEndpointGroup": {
+      "protectedEndpoints": [
+        {
+          "action": "checkout",
+          "path": "/api/checkout"
+        }
+      ]
+    }
+  },
+  "name": "projects/${projectId}/keys/${keyID}/policy"
+}

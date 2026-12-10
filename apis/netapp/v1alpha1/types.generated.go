@@ -17,10 +17,130 @@
 // krm.group: netapp.cnrm.cloud.google.com
 // krm.version: v1alpha1
 // proto.service: google.cloud.netapp.v1
+// resource: NetAppStoragePool:StoragePool
+// resource: NetappQuotaRule:QuotaRule
+// resource: NetappReplication:Replication
+// resource: NetAppVolume:Volume
+// resource: NetAppActiveDirectory:ActiveDirectory
 // resource: NetAppBackupPolicy:BackupPolicy
 // resource: NetAppBackupVault:BackupVault
+// resource: NetAppHostGroup:HostGroup
+// resource: NetAppKMSConfig:KmsConfig
 
 package v1alpha1
+
+/* found existing non-generated go type with proto tag "google.cloud.netapp.v1.ActiveDirectory", skipping
+
+// +kcc:proto=google.cloud.netapp.v1.ActiveDirectory
+type ActiveDirectory struct {
+	// Identifier. The resource name of the active directory.
+	//  Format:
+	//  `projects/{project_number}/locations/{location_id}/activeDirectories/{active_directory_id}`.
+	// +kcc:proto:field=google.cloud.netapp.v1.ActiveDirectory.name
+	Name *string `json:"name,omitempty"`
+
+	// Required. Name of the Active Directory domain
+	// +kcc:proto:field=google.cloud.netapp.v1.ActiveDirectory.domain
+	Domain *string `json:"domain,omitempty"`
+
+	// The Active Directory site the service will limit Domain Controller
+	//  discovery too.
+	// +kcc:proto:field=google.cloud.netapp.v1.ActiveDirectory.site
+	Site *string `json:"site,omitempty"`
+
+	// Required. Comma separated list of DNS server IP addresses for the Active
+	//  Directory domain.
+	// +kcc:proto:field=google.cloud.netapp.v1.ActiveDirectory.dns
+	DNS *string `json:"dns,omitempty"`
+
+	// Required. NetBIOSPrefix is used as a prefix for SMB server name.
+	// +kcc:proto:field=google.cloud.netapp.v1.ActiveDirectory.net_bios_prefix
+	NetBiosPrefix *string `json:"netBiosPrefix,omitempty"`
+
+	// The Organizational Unit (OU) within the Windows Active Directory the user
+	//  belongs to.
+	// +kcc:proto:field=google.cloud.netapp.v1.ActiveDirectory.organizational_unit
+	OrganizationalUnit *string `json:"organizationalUnit,omitempty"`
+
+	// If enabled, AES encryption will be enabled for SMB communication.
+	// +kcc:proto:field=google.cloud.netapp.v1.ActiveDirectory.aes_encryption
+	AesEncryption *bool `json:"aesEncryption,omitempty"`
+
+	// Required. Username of the Active Directory domain administrator.
+	// +kcc:proto:field=google.cloud.netapp.v1.ActiveDirectory.username
+	Username *string `json:"username,omitempty"`
+
+	// Required. Password of the Active Directory domain administrator.
+	// +kcc:proto:field=google.cloud.netapp.v1.ActiveDirectory.password
+	Password *string `json:"password,omitempty"`
+
+	// Optional. Users to be added to the Built-in Backup Operator active
+	//  directory group.
+	// +kcc:proto:field=google.cloud.netapp.v1.ActiveDirectory.backup_operators
+	BackupOperators []string `json:"backupOperators,omitempty"`
+
+	// Optional. Users to be added to the Built-in Admininstrators group.
+	// +kcc:proto:field=google.cloud.netapp.v1.ActiveDirectory.administrators
+	Administrators []string `json:"administrators,omitempty"`
+
+	// Optional. Domain users to be given the SeSecurityPrivilege.
+	// +kcc:proto:field=google.cloud.netapp.v1.ActiveDirectory.security_operators
+	SecurityOperators []string `json:"securityOperators,omitempty"`
+
+	// Name of the active directory machine. This optional parameter is used only
+	//  while creating kerberos volume
+	// +kcc:proto:field=google.cloud.netapp.v1.ActiveDirectory.kdc_hostname
+	KdcHostname *string `json:"kdcHostname,omitempty"`
+
+	// KDC server IP address for the active directory machine.
+	// +kcc:proto:field=google.cloud.netapp.v1.ActiveDirectory.kdc_ip
+	KdcIP *string `json:"kdcIP,omitempty"`
+
+	// If enabled, will allow access to local users and LDAP users. If access is
+	//  needed for only LDAP users, it has to be disabled.
+	// +kcc:proto:field=google.cloud.netapp.v1.ActiveDirectory.nfs_users_with_ldap
+	NfsUsersWithLdap *bool `json:"nfsUsersWithLdap,omitempty"`
+
+	// Description of the active directory.
+	// +kcc:proto:field=google.cloud.netapp.v1.ActiveDirectory.description
+	Description *string `json:"description,omitempty"`
+
+	// Specifies whether or not the LDAP traffic needs to be signed.
+	// +kcc:proto:field=google.cloud.netapp.v1.ActiveDirectory.ldap_signing
+	LdapSigning *bool `json:"ldapSigning,omitempty"`
+
+	// If enabled, traffic between the SMB server to Domain Controller (DC) will
+	//  be encrypted.
+	// +kcc:proto:field=google.cloud.netapp.v1.ActiveDirectory.encrypt_dc_connections
+	EncryptDcConnections *bool `json:"encryptDcConnections,omitempty"`
+
+	// Labels for the active directory.
+	// +kcc:proto:field=google.cloud.netapp.v1.ActiveDirectory.labels
+	Labels map[string]string `json:"labels,omitempty"`
+}
+*/
+
+/* found existing non-generated go type "BackupConfig", skipping
+
+// +kcc:proto=google.cloud.netapp.v1.BackupConfig
+type BackupConfig struct {
+	// Optional. When specified, schedule backups will be created based on the
+	//  policy configuration.
+	// +kcc:proto:field=google.cloud.netapp.v1.BackupConfig.backup_policies
+	BackupPolicies []string `json:"backupPolicies,omitempty"`
+
+	// Optional. Name of backup vault.
+	//  Format:
+	//  projects/{project_id}/locations/{location}/backupVaults/{backup_vault_id}
+	// +kcc:proto:field=google.cloud.netapp.v1.BackupConfig.backup_vault
+	BackupVault *string `json:"backupVault,omitempty"`
+
+	// Optional. When set to true, scheduled backup is enabled on the volume.
+	//  This field should be nil when there's no backup policy attached.
+	// +kcc:proto:field=google.cloud.netapp.v1.BackupConfig.scheduled_backup_enabled
+	ScheduledBackupEnabled *bool `json:"scheduledBackupEnabled,omitempty"`
+}
+*/
 
 /* found existing non-generated go type with proto tag "google.cloud.netapp.v1.BackupPolicy", skipping
 
@@ -91,9 +211,15 @@ type BackupVault struct {
 	// +kcc:proto:field=google.cloud.netapp.v1.BackupVault.backup_region
 	BackupRegion *string `json:"backupRegion,omitempty"`
 
-	// Optional. Backup retention policy defining the retenton of backups.
+	// Optional. Backup retention policy defining the retention of backups.
 	// +kcc:proto:field=google.cloud.netapp.v1.BackupVault.backup_retention_policy
 	BackupRetentionPolicy *BackupVault_BackupRetentionPolicy `json:"backupRetentionPolicy,omitempty"`
+
+	// Optional. Specifies the Key Management System (KMS) configuration to be
+	//  used for backup encryption. Format:
+	//  `projects/{project}/locations/{location}/kmsConfigs/{kms_config}`
+	// +kcc:proto:field=google.cloud.netapp.v1.BackupVault.kms_config
+	KMSConfig *string `json:"kmsConfig,omitempty"`
 }
 */
 
@@ -106,28 +232,906 @@ type BackupVault_BackupRetentionPolicy struct {
 	BackupMinimumEnforcedRetentionDays *int32 `json:"backupMinimumEnforcedRetentionDays,omitempty"`
 
 	// Optional. Indicates if the daily backups are immutable.
-	//  Atleast one of daily_backup_immutable, weekly_backup_immutable,
+	//  At least one of daily_backup_immutable, weekly_backup_immutable,
 	//  monthly_backup_immutable and manual_backup_immutable must be true.
 	// +kcc:proto:field=google.cloud.netapp.v1.BackupVault.BackupRetentionPolicy.daily_backup_immutable
 	DailyBackupImmutable *bool `json:"dailyBackupImmutable,omitempty"`
 
 	// Optional. Indicates if the weekly backups are immutable.
-	//  Atleast one of daily_backup_immutable, weekly_backup_immutable,
+	//  At least one of daily_backup_immutable, weekly_backup_immutable,
 	//  monthly_backup_immutable and manual_backup_immutable must be true.
 	// +kcc:proto:field=google.cloud.netapp.v1.BackupVault.BackupRetentionPolicy.weekly_backup_immutable
 	WeeklyBackupImmutable *bool `json:"weeklyBackupImmutable,omitempty"`
 
 	// Optional. Indicates if the monthly backups are immutable.
-	//  Atleast one of daily_backup_immutable, weekly_backup_immutable,
+	//  At least one of daily_backup_immutable, weekly_backup_immutable,
 	//  monthly_backup_immutable and manual_backup_immutable must be true.
 	// +kcc:proto:field=google.cloud.netapp.v1.BackupVault.BackupRetentionPolicy.monthly_backup_immutable
 	MonthlyBackupImmutable *bool `json:"monthlyBackupImmutable,omitempty"`
 
 	// Optional. Indicates if the manual backups are immutable.
-	//  Atleast one of daily_backup_immutable, weekly_backup_immutable,
+	//  At least one of daily_backup_immutable, weekly_backup_immutable,
 	//  monthly_backup_immutable and manual_backup_immutable must be true.
 	// +kcc:proto:field=google.cloud.netapp.v1.BackupVault.BackupRetentionPolicy.manual_backup_immutable
 	ManualBackupImmutable *bool `json:"manualBackupImmutable,omitempty"`
+}
+*/
+
+/* found existing non-generated go type "BlockDevice", skipping
+
+// +kcc:proto=google.cloud.netapp.v1.BlockDevice
+type BlockDevice struct {
+	// Optional. User-defined name for the block device, unique within the volume.
+	//  In case no user input is provided, name will be auto-generated in the
+	//  backend. The name must meet the following requirements:
+	//  *   Be between 1 and 255 characters long.
+	//  *   Contain only uppercase or lowercase letters (A-Z, a-z), numbers (0-9),
+	//      and the following special characters: "-", "_", "}", "{", ".".
+	//  *   Spaces are not allowed.
+	// +kcc:proto:field=google.cloud.netapp.v1.BlockDevice.name
+	Name *string `json:"name,omitempty"`
+
+	// Optional. A list of host groups that identify hosts that can mount the
+	//  block volume. Format:
+	//  `projects/{project_id}/locations/{location}/hostGroups/{host_group_id}`
+	//  This field can be updated after the block device is created.
+	// +kcc:proto:field=google.cloud.netapp.v1.BlockDevice.host_groups
+	HostGroups []string `json:"hostGroups,omitempty"`
+
+	// Optional. The size of the block device in GiB.
+	//  Any value provided for the `size_gib` field during volume creation is
+	//  ignored. The block device's size is system-managed and will be set to match
+	//  the parent Volume's `capacity_gib`.
+	// +kcc:proto:field=google.cloud.netapp.v1.BlockDevice.size_gib
+	SizeGib *int64 `json:"sizeGib,omitempty"`
+
+	// Required. Immutable. The OS type of the volume.
+	//  This field can't be changed after the block device is created.
+	// +kcc:proto:field=google.cloud.netapp.v1.BlockDevice.os_type
+	OSType *string `json:"osType,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.netapp.v1.CacheConfig
+type CacheConfig struct {
+	// Optional. Pre-populate cache volume with data from the origin volume.
+	// +kcc:proto:field=google.cloud.netapp.v1.CacheConfig.cache_pre_populate
+	CachePrePopulate *CachePrePopulate `json:"cachePrePopulate,omitempty"`
+
+	// Optional. Flag indicating whether writeback is enabled for the FlexCache
+	//  volume.
+	// +kcc:proto:field=google.cloud.netapp.v1.CacheConfig.writeback_enabled
+	WritebackEnabled *bool `json:"writebackEnabled,omitempty"`
+
+	// Optional. Flag indicating whether a CIFS change notification is enabled for
+	//  the FlexCache volume.
+	// +kcc:proto:field=google.cloud.netapp.v1.CacheConfig.cifs_change_notify_enabled
+	CifsChangeNotifyEnabled *bool `json:"cifsChangeNotifyEnabled,omitempty"`
+}
+
+// +kcc:proto=google.cloud.netapp.v1.CacheParameters
+type CacheParameters struct {
+	// Required. Name of the origin volume for the cache volume.
+	// +kcc:proto:field=google.cloud.netapp.v1.CacheParameters.peer_volume_name
+	PeerVolumeName *string `json:"peerVolumeName,omitempty"`
+
+	// Required. Name of the origin volume's ONTAP cluster.
+	// +kcc:proto:field=google.cloud.netapp.v1.CacheParameters.peer_cluster_name
+	PeerClusterName *string `json:"peerClusterName,omitempty"`
+
+	// Required. Name of the origin volume's SVM.
+	// +kcc:proto:field=google.cloud.netapp.v1.CacheParameters.peer_svm_name
+	PeerSvmName *string `json:"peerSvmName,omitempty"`
+
+	// Required. List of IC LIF addresses of the origin volume's ONTAP cluster.
+	// +kcc:proto:field=google.cloud.netapp.v1.CacheParameters.peer_ip_addresses
+	PeerIPAddresses []string `json:"peerIPAddresses,omitempty"`
+
+	// Optional. Indicates whether the cache volume has global file lock enabled.
+	// +kcc:proto:field=google.cloud.netapp.v1.CacheParameters.enable_global_file_lock
+	EnableGlobalFileLock *bool `json:"enableGlobalFileLock,omitempty"`
+
+	// Optional. Configuration of the cache volume.
+	// +kcc:proto:field=google.cloud.netapp.v1.CacheParameters.cache_config
+	CacheConfig *CacheConfig `json:"cacheConfig,omitempty"`
+
+	// Optional. Expiration time for the peering command to be executed on user's
+	//  ONTAP.
+	// +kcc:proto:field=google.cloud.netapp.v1.CacheParameters.peering_command_expiry_time
+	PeeringCommandExpiryTime *string `json:"peeringCommandExpiryTime,omitempty"`
+}
+
+// +kcc:proto=google.cloud.netapp.v1.CachePrePopulate
+type CachePrePopulate struct {
+	// Optional. List of directory-paths to be pre-populated for the FlexCache
+	//  volume.
+	// +kcc:proto:field=google.cloud.netapp.v1.CachePrePopulate.path_list
+	PathList []string `json:"pathList,omitempty"`
+
+	// Optional. List of directory-paths to be excluded for pre-population for the
+	//  FlexCache volume.
+	// +kcc:proto:field=google.cloud.netapp.v1.CachePrePopulate.exclude_path_list
+	ExcludePathList []string `json:"excludePathList,omitempty"`
+
+	// Optional. Flag indicating whether the directories listed with the
+	//  `path_list` need to be recursively pre-populated.
+	// +kcc:proto:field=google.cloud.netapp.v1.CachePrePopulate.recursion
+	Recursion *bool `json:"recursion,omitempty"`
+}
+
+// +kcc:proto=google.cloud.netapp.v1.DailySchedule
+type DailySchedule struct {
+	// The maximum number of Snapshots to keep for the hourly schedule
+	// +kcc:proto:field=google.cloud.netapp.v1.DailySchedule.snapshots_to_keep
+	SnapshotsToKeep *float64 `json:"snapshotsToKeep,omitempty"`
+
+	// Set the minute of the hour to start the snapshot (0-59), defaults to the
+	//  top of the hour (0).
+	// +kcc:proto:field=google.cloud.netapp.v1.DailySchedule.minute
+	Minute *float64 `json:"minute,omitempty"`
+
+	// Set the hour to start the snapshot (0-23), defaults to midnight (0).
+	// +kcc:proto:field=google.cloud.netapp.v1.DailySchedule.hour
+	Hour *float64 `json:"hour,omitempty"`
+}
+
+/* found existing non-generated go type "DestinationVolumeParameters", skipping
+
+// +kcc:proto=google.cloud.netapp.v1.DestinationVolumeParameters
+type DestinationVolumeParameters struct {
+	// Required. Existing destination StoragePool name.
+	// +kcc:proto:field=google.cloud.netapp.v1.DestinationVolumeParameters.storage_pool
+	StoragePool *string `json:"storagePool,omitempty"`
+
+	// Desired destination volume resource id. If not specified, source volume's
+	//  resource id will be used.
+	//  This value must start with a lowercase letter followed by up to 62
+	//  lowercase letters, numbers, or hyphens, and cannot end with a hyphen.
+	// +kcc:proto:field=google.cloud.netapp.v1.DestinationVolumeParameters.volume_id
+	VolumeID *string `json:"volumeID,omitempty"`
+
+	// Destination volume's share name. If not specified, source volume's share
+	//  name will be used.
+	// +kcc:proto:field=google.cloud.netapp.v1.DestinationVolumeParameters.share_name
+	ShareName *string `json:"shareName,omitempty"`
+
+	// Description for the destination volume.
+	// +kcc:proto:field=google.cloud.netapp.v1.DestinationVolumeParameters.description
+	Description *string `json:"description,omitempty"`
+
+	// Optional. Tiering policy for the volume.
+	// +kcc:proto:field=google.cloud.netapp.v1.DestinationVolumeParameters.tiering_policy
+	TieringPolicy *TieringPolicy `json:"tieringPolicy,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.netapp.v1.ExportPolicy
+type ExportPolicy struct {
+	// Required. List of export policy rules
+	// +kcc:proto:field=google.cloud.netapp.v1.ExportPolicy.rules
+	Rules []SimpleExportPolicyRule `json:"rules,omitempty"`
+}
+
+/* found existing non-generated go type with proto tag "google.cloud.netapp.v1.HostGroup", skipping
+
+// +kcc:proto=google.cloud.netapp.v1.HostGroup
+type HostGroup struct {
+	// Identifier. The resource name of the host group.
+	//  Format:
+	//  `projects/{project_number}/locations/{location_id}/hostGroups/{host_group_id}`.
+	// +kcc:proto:field=google.cloud.netapp.v1.HostGroup.name
+	Name *string `json:"name,omitempty"`
+
+	// Required. Type of the host group.
+	// +kcc:proto:field=google.cloud.netapp.v1.HostGroup.type
+	Type *string `json:"type,omitempty"`
+
+	// Required. The list of hosts associated with the host group.
+	// +kcc:proto:field=google.cloud.netapp.v1.HostGroup.hosts
+	Hosts []string `json:"hosts,omitempty"`
+
+	// Required. The OS type of the host group. It indicates the type of operating
+	//  system used by all of the hosts in the HostGroup. All hosts in a HostGroup
+	//  must be of the same OS type. This can be set only when creating a
+	//  HostGroup.
+	// +kcc:proto:field=google.cloud.netapp.v1.HostGroup.os_type
+	OSType *string `json:"osType,omitempty"`
+
+	// Optional. Description of the host group.
+	// +kcc:proto:field=google.cloud.netapp.v1.HostGroup.description
+	Description *string `json:"description,omitempty"`
+
+	// Optional. Labels of the host group.
+	// +kcc:proto:field=google.cloud.netapp.v1.HostGroup.labels
+	Labels map[string]string `json:"labels,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.netapp.v1.HourlySchedule
+type HourlySchedule struct {
+	// The maximum number of Snapshots to keep for the hourly schedule
+	// +kcc:proto:field=google.cloud.netapp.v1.HourlySchedule.snapshots_to_keep
+	SnapshotsToKeep *float64 `json:"snapshotsToKeep,omitempty"`
+
+	// Set the minute of the hour to start the snapshot (0-59), defaults to the
+	//  top of the hour (0).
+	// +kcc:proto:field=google.cloud.netapp.v1.HourlySchedule.minute
+	Minute *float64 `json:"minute,omitempty"`
+}
+
+/* unreachable type HybridPeeringDetails
+// +kcc:proto=google.cloud.netapp.v1.HybridPeeringDetails
+type HybridPeeringDetails struct {
+}
+*/
+
+/* found existing non-generated go type "HybridReplicationParameters", skipping
+
+// +kcc:proto=google.cloud.netapp.v1.HybridReplicationParameters
+type HybridReplicationParameters struct {
+	// Required. Desired name for the replication of this volume.
+	// +kcc:proto:field=google.cloud.netapp.v1.HybridReplicationParameters.replication
+	Replication *string `json:"replication,omitempty"`
+
+	// Required. Name of the user's local source volume to be peered with the
+	//  destination volume.
+	// +kcc:proto:field=google.cloud.netapp.v1.HybridReplicationParameters.peer_volume_name
+	PeerVolumeName *string `json:"peerVolumeName,omitempty"`
+
+	// Required. Name of the user's local source cluster to be peered with the
+	//  destination cluster.
+	// +kcc:proto:field=google.cloud.netapp.v1.HybridReplicationParameters.peer_cluster_name
+	PeerClusterName *string `json:"peerClusterName,omitempty"`
+
+	// Required. Name of the user's local source vserver svm to be peered with the
+	//  destination vserver svm.
+	// +kcc:proto:field=google.cloud.netapp.v1.HybridReplicationParameters.peer_svm_name
+	PeerSvmName *string `json:"peerSvmName,omitempty"`
+
+	// Required. List of node ip addresses to be peered with.
+	// +kcc:proto:field=google.cloud.netapp.v1.HybridReplicationParameters.peer_ip_addresses
+	PeerIPAddresses []string `json:"peerIPAddresses,omitempty"`
+
+	// Optional. Name of source cluster location associated with the Hybrid
+	//  replication. This is a free-form field for the display purpose only.
+	// +kcc:proto:field=google.cloud.netapp.v1.HybridReplicationParameters.cluster_location
+	ClusterLocation *string `json:"clusterLocation,omitempty"`
+
+	// Optional. Description of the replication.
+	// +kcc:proto:field=google.cloud.netapp.v1.HybridReplicationParameters.description
+	Description *string `json:"description,omitempty"`
+
+	// Optional. Labels to be added to the replication as the key value pairs.
+	// +kcc:proto:field=google.cloud.netapp.v1.HybridReplicationParameters.labels
+	Labels map[string]string `json:"labels,omitempty"`
+
+	// Optional. Replication Schedule for the replication created.
+	// +kcc:proto:field=google.cloud.netapp.v1.HybridReplicationParameters.replication_schedule
+	ReplicationSchedule *string `json:"replicationSchedule,omitempty"`
+
+	// Optional. Type of the hybrid replication.
+	// +kcc:proto:field=google.cloud.netapp.v1.HybridReplicationParameters.hybrid_replication_type
+	HybridReplicationType *string `json:"hybridReplicationType,omitempty"`
+
+	// Optional. Constituent volume count for large volume.
+	// +kcc:proto:field=google.cloud.netapp.v1.HybridReplicationParameters.large_volume_constituent_count
+	LargeVolumeConstituentCount *int32 `json:"largeVolumeConstituentCount,omitempty"`
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.cloud.netapp.v1.KmsConfig", skipping
+
+// +kcc:proto=google.cloud.netapp.v1.KmsConfig
+type KMSConfig struct {
+	// Identifier. Name of the KmsConfig.
+	//  Format: `projects/{project}/locations/{location}/kmsConfigs/{kms_config}`
+	// +kcc:proto:field=google.cloud.netapp.v1.KmsConfig.name
+	Name *string `json:"name,omitempty"`
+
+	// Required. Customer-managed crypto key resource full name. Format:
+	//  `projects/{project}/locations/{location}/keyRings/{key_ring}/cryptoKeys/{crypto_key}`
+	// +kcc:proto:field=google.cloud.netapp.v1.KmsConfig.crypto_key_name
+	CryptoKeyName *string `json:"cryptoKeyName,omitempty"`
+
+	// Description of the KmsConfig.
+	// +kcc:proto:field=google.cloud.netapp.v1.KmsConfig.description
+	Description *string `json:"description,omitempty"`
+
+	// Labels as key value pairs
+	// +kcc:proto:field=google.cloud.netapp.v1.KmsConfig.labels
+	Labels map[string]string `json:"labels,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.netapp.v1.LargeCapacityConfig
+type LargeCapacityConfig struct {
+	// Optional. The number of internal constituents (e.g., FlexVols) for this
+	//  large volume. The minimum number of constituents is 2.
+	// +kcc:proto:field=google.cloud.netapp.v1.LargeCapacityConfig.constituent_count
+	ConstituentCount *int32 `json:"constituentCount,omitempty"`
+}
+
+// +kcc:proto=google.cloud.netapp.v1.MonthlySchedule
+type MonthlySchedule struct {
+	// The maximum number of Snapshots to keep for the hourly schedule
+	// +kcc:proto:field=google.cloud.netapp.v1.MonthlySchedule.snapshots_to_keep
+	SnapshotsToKeep *float64 `json:"snapshotsToKeep,omitempty"`
+
+	// Set the minute of the hour to start the snapshot (0-59), defaults to the
+	//  top of the hour (0).
+	// +kcc:proto:field=google.cloud.netapp.v1.MonthlySchedule.minute
+	Minute *float64 `json:"minute,omitempty"`
+
+	// Set the hour to start the snapshot (0-23), defaults to midnight (0).
+	// +kcc:proto:field=google.cloud.netapp.v1.MonthlySchedule.hour
+	Hour *float64 `json:"hour,omitempty"`
+
+	// Set the day or days of the month to make a snapshot (1-31). Accepts a
+	//  comma separated number of days. Defaults to '1'.
+	// +kcc:proto:field=google.cloud.netapp.v1.MonthlySchedule.days_of_month
+	DaysOfMonth *string `json:"daysOfMonth,omitempty"`
+}
+
+/* unreachable type MountOption
+// +kcc:proto=google.cloud.netapp.v1.MountOption
+type MountOption struct {
+	// Export string
+	// +kcc:proto:field=google.cloud.netapp.v1.MountOption.export
+	Export *string `json:"export,omitempty"`
+
+	// Full export string
+	// +kcc:proto:field=google.cloud.netapp.v1.MountOption.export_full
+	ExportFull *string `json:"exportFull,omitempty"`
+
+	// Protocol to mount with.
+	// +kcc:proto:field=google.cloud.netapp.v1.MountOption.protocol
+	Protocol *string `json:"protocol,omitempty"`
+
+	// Instructions for mounting
+	// +kcc:proto:field=google.cloud.netapp.v1.MountOption.instructions
+	Instructions *string `json:"instructions,omitempty"`
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.cloud.netapp.v1.QuotaRule", skipping
+
+// +kcc:proto=google.cloud.netapp.v1.QuotaRule
+type QuotaRule struct {
+	// Identifier. The resource name of the quota rule.
+	//  Format:
+	//  `projects/{project_number}/locations/{location_id}/volumes/volumes/{volume_id}/quotaRules/{quota_rule_id}`.
+	// +kcc:proto:field=google.cloud.netapp.v1.QuotaRule.name
+	Name *string `json:"name,omitempty"`
+
+	// Optional. The quota rule applies to the specified user or group, identified
+	//  by a Unix UID/GID, Windows SID, or null for default.
+	// +kcc:proto:field=google.cloud.netapp.v1.QuotaRule.target
+	Target *string `json:"target,omitempty"`
+
+	// Required. The type of quota rule.
+	// +kcc:proto:field=google.cloud.netapp.v1.QuotaRule.type
+	Type *string `json:"type,omitempty"`
+
+	// Required. The maximum allowed disk space in MiB.
+	// +kcc:proto:field=google.cloud.netapp.v1.QuotaRule.disk_limit_mib
+	DiskLimitMIB *int32 `json:"diskLimitMIB,omitempty"`
+
+	// Optional. Description of the quota rule
+	// +kcc:proto:field=google.cloud.netapp.v1.QuotaRule.description
+	Description *string `json:"description,omitempty"`
+
+	// Optional. Labels of the quota rule
+	// +kcc:proto:field=google.cloud.netapp.v1.QuotaRule.labels
+	Labels map[string]string `json:"labels,omitempty"`
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.cloud.netapp.v1.Replication", skipping
+
+// +kcc:proto=google.cloud.netapp.v1.Replication
+type Replication struct {
+	// Identifier. The resource name of the Replication.
+	//  Format:
+	//  `projects/{project_id}/locations/{location}/volumes/{volume_id}/replications/{replication_id}`.
+	// +kcc:proto:field=google.cloud.netapp.v1.Replication.name
+	Name *string `json:"name,omitempty"`
+
+	// Required. Indicates the schedule for replication.
+	// +kcc:proto:field=google.cloud.netapp.v1.Replication.replication_schedule
+	ReplicationSchedule *string `json:"replicationSchedule,omitempty"`
+
+	// Resource labels to represent user provided metadata.
+	// +kcc:proto:field=google.cloud.netapp.v1.Replication.labels
+	Labels map[string]string `json:"labels,omitempty"`
+
+	// A description about this replication relationship.
+	// +kcc:proto:field=google.cloud.netapp.v1.Replication.description
+	Description *string `json:"description,omitempty"`
+
+	// Required. Input only. Destination volume parameters
+	// +kcc:proto:field=google.cloud.netapp.v1.Replication.destination_volume_parameters
+	DestinationVolumeParameters *DestinationVolumeParameters `json:"destinationVolumeParameters,omitempty"`
+
+	// Optional. Location of the user cluster.
+	// +kcc:proto:field=google.cloud.netapp.v1.Replication.cluster_location
+	ClusterLocation *string `json:"clusterLocation,omitempty"`
+}
+*/
+
+/* found existing non-generated go type "RestoreParameters", skipping
+
+// +kcc:proto=google.cloud.netapp.v1.RestoreParameters
+type RestoreParameters struct {
+	// Full name of the snapshot resource.
+	//  Format:
+	//  projects/{project}/locations/{location}/volumes/{volume}/snapshots/{snapshot}
+	// +kcc:proto:field=google.cloud.netapp.v1.RestoreParameters.source_snapshot
+	SourceSnapshot *string `json:"sourceSnapshot,omitempty"`
+
+	// Full name of the backup resource.
+	//  Format for standard backup:
+	//  projects/{project}/locations/{location}/backupVaults/{backup_vault_id}/backups/{backup_id}
+	//  Format for BackupDR backup:
+	//  projects/{project}/locations/{location}/backupVaults/{backup_vault}/dataSources/{data_source}/backups/{backup}
+	// +kcc:proto:field=google.cloud.netapp.v1.RestoreParameters.source_backup
+	SourceBackup *string `json:"sourceBackup,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.netapp.v1.SimpleExportPolicyRule
+type SimpleExportPolicyRule struct {
+	// Comma separated list of allowed clients IP addresses
+	// +kcc:proto:field=google.cloud.netapp.v1.SimpleExportPolicyRule.allowed_clients
+	AllowedClients *string `json:"allowedClients,omitempty"`
+
+	// Whether Unix root access will be granted.
+	// +kcc:proto:field=google.cloud.netapp.v1.SimpleExportPolicyRule.has_root_access
+	HasRootAccess *string `json:"hasRootAccess,omitempty"`
+
+	// Access type (ReadWrite, ReadOnly, None)
+	// +kcc:proto:field=google.cloud.netapp.v1.SimpleExportPolicyRule.access_type
+	AccessType *string `json:"accessType,omitempty"`
+
+	// NFS V3 protocol.
+	// +kcc:proto:field=google.cloud.netapp.v1.SimpleExportPolicyRule.nfsv3
+	Nfsv3 *bool `json:"nfsv3,omitempty"`
+
+	// NFS V4 protocol.
+	// +kcc:proto:field=google.cloud.netapp.v1.SimpleExportPolicyRule.nfsv4
+	Nfsv4 *bool `json:"nfsv4,omitempty"`
+
+	// If enabled (true) the rule defines a read only access for clients matching
+	//  the 'allowedClients' specification. It enables nfs clients to mount using
+	//  'authentication' kerberos security mode.
+	// +kcc:proto:field=google.cloud.netapp.v1.SimpleExportPolicyRule.kerberos_5_read_only
+	Kerberos5ReadOnly *bool `json:"kerberos5ReadOnly,omitempty"`
+
+	// If enabled (true) the rule defines read and write access for clients
+	//  matching the 'allowedClients' specification. It enables nfs clients to
+	//  mount using 'authentication' kerberos security mode. The
+	//  'kerberos5ReadOnly' value be ignored if this is enabled.
+	// +kcc:proto:field=google.cloud.netapp.v1.SimpleExportPolicyRule.kerberos_5_read_write
+	Kerberos5ReadWrite *bool `json:"kerberos5ReadWrite,omitempty"`
+
+	// If enabled (true) the rule defines a read only access for clients matching
+	//  the 'allowedClients' specification. It enables nfs clients to mount using
+	//  'integrity' kerberos security mode.
+	// +kcc:proto:field=google.cloud.netapp.v1.SimpleExportPolicyRule.kerberos_5i_read_only
+	Kerberos5iReadOnly *bool `json:"kerberos5iReadOnly,omitempty"`
+
+	// If enabled (true) the rule defines read and write access for clients
+	//  matching the 'allowedClients' specification. It enables nfs clients to
+	//  mount using 'integrity' kerberos security mode. The 'kerberos5iReadOnly'
+	//  value be ignored if this is enabled.
+	// +kcc:proto:field=google.cloud.netapp.v1.SimpleExportPolicyRule.kerberos_5i_read_write
+	Kerberos5iReadWrite *bool `json:"kerberos5iReadWrite,omitempty"`
+
+	// If enabled (true) the rule defines a read only access for clients matching
+	//  the 'allowedClients' specification. It enables nfs clients to mount using
+	//  'privacy' kerberos security mode.
+	// +kcc:proto:field=google.cloud.netapp.v1.SimpleExportPolicyRule.kerberos_5p_read_only
+	Kerberos5pReadOnly *bool `json:"kerberos5pReadOnly,omitempty"`
+
+	// If enabled (true) the rule defines read and write access for clients
+	//  matching the 'allowedClients' specification. It enables nfs clients to
+	//  mount using 'privacy' kerberos security mode. The 'kerberos5pReadOnly'
+	//  value be ignored if this is enabled.
+	// +kcc:proto:field=google.cloud.netapp.v1.SimpleExportPolicyRule.kerberos_5p_read_write
+	Kerberos5pReadWrite *bool `json:"kerberos5pReadWrite,omitempty"`
+
+	// Optional. Defines how user identity squashing is applied for this export
+	//  rule. This field is the preferred way to configure squashing behavior and
+	//  takes precedence over `has_root_access` if both are provided.
+	// +kcc:proto:field=google.cloud.netapp.v1.SimpleExportPolicyRule.squash_mode
+	SquashMode *string `json:"squashMode,omitempty"`
+
+	// Optional. An integer representing the anonymous user ID. Range is 0 to
+	//  `4294967295`. Required when `squash_mode` is `ROOT_SQUASH` or `ALL_SQUASH`.
+	// +kcc:proto:field=google.cloud.netapp.v1.SimpleExportPolicyRule.anon_uid
+	AnonUid *int64 `json:"anonUid,omitempty"`
+}
+
+// +kcc:proto=google.cloud.netapp.v1.SnapshotPolicy
+type SnapshotPolicy struct {
+	// If enabled, make snapshots automatically according to the schedules.
+	//  Default is false.
+	// +kcc:proto:field=google.cloud.netapp.v1.SnapshotPolicy.enabled
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// Hourly schedule policy.
+	// +kcc:proto:field=google.cloud.netapp.v1.SnapshotPolicy.hourly_schedule
+	HourlySchedule *HourlySchedule `json:"hourlySchedule,omitempty"`
+
+	// Daily schedule policy.
+	// +kcc:proto:field=google.cloud.netapp.v1.SnapshotPolicy.daily_schedule
+	DailySchedule *DailySchedule `json:"dailySchedule,omitempty"`
+
+	// Weekly schedule policy.
+	// +kcc:proto:field=google.cloud.netapp.v1.SnapshotPolicy.weekly_schedule
+	WeeklySchedule *WeeklySchedule `json:"weeklySchedule,omitempty"`
+
+	// Monthly schedule policy.
+	// +kcc:proto:field=google.cloud.netapp.v1.SnapshotPolicy.monthly_schedule
+	MonthlySchedule *MonthlySchedule `json:"monthlySchedule,omitempty"`
+}
+
+/* found existing non-generated go type with proto tag "google.cloud.netapp.v1.StoragePool", skipping
+
+// +kcc:proto=google.cloud.netapp.v1.StoragePool
+type StoragePool struct {
+	// Identifier. Name of the storage pool
+	// +kcc:proto:field=google.cloud.netapp.v1.StoragePool.name
+	Name *string `json:"name,omitempty"`
+
+	// Required. Service level of the storage pool
+	// +kcc:proto:field=google.cloud.netapp.v1.StoragePool.service_level
+	ServiceLevel *string `json:"serviceLevel,omitempty"`
+
+	// Required. Capacity in GIB of the pool
+	// +kcc:proto:field=google.cloud.netapp.v1.StoragePool.capacity_gib
+	CapacityGib *int64 `json:"capacityGib,omitempty"`
+
+	// Optional. Description of the storage pool
+	// +kcc:proto:field=google.cloud.netapp.v1.StoragePool.description
+	Description *string `json:"description,omitempty"`
+
+	// Optional. Labels as key value pairs
+	// +kcc:proto:field=google.cloud.netapp.v1.StoragePool.labels
+	Labels map[string]string `json:"labels,omitempty"`
+
+	// Required. VPC Network name.
+	//  Format: projects/{project}/global/networks/{network}
+	// +kcc:proto:field=google.cloud.netapp.v1.StoragePool.network
+	Network *string `json:"network,omitempty"`
+
+	// Optional. Specifies the Active Directory to be used for creating a SMB
+	//  volume.
+	// +kcc:proto:field=google.cloud.netapp.v1.StoragePool.active_directory
+	ActiveDirectory *string `json:"activeDirectory,omitempty"`
+
+	// Optional. Specifies the KMS config to be used for volume encryption.
+	// +kcc:proto:field=google.cloud.netapp.v1.StoragePool.kms_config
+	KMSConfig *string `json:"kmsConfig,omitempty"`
+
+	// Optional. Flag indicating if the pool is NFS LDAP enabled or not.
+	// +kcc:proto:field=google.cloud.netapp.v1.StoragePool.ldap_enabled
+	LdapEnabled *bool `json:"ldapEnabled,omitempty"`
+
+	// Optional. This field is not implemented. The values provided in this field
+	//  are ignored.
+	// +kcc:proto:field=google.cloud.netapp.v1.StoragePool.psa_range
+	PsaRange *string `json:"psaRange,omitempty"`
+
+	// Deprecated. Used to allow SO pool to access AD or DNS server from other
+	//  regions.
+	// +kcc:proto:field=google.cloud.netapp.v1.StoragePool.global_access_allowed
+	GlobalAccessAllowed *bool `json:"globalAccessAllowed,omitempty"`
+
+	// Optional. True if the storage pool supports Auto Tiering enabled volumes.
+	//  Default is false. Auto-tiering can be enabled after storage pool creation
+	//  but it can't be disabled once enabled.
+	// +kcc:proto:field=google.cloud.netapp.v1.StoragePool.allow_auto_tiering
+	AllowAutoTiering *bool `json:"allowAutoTiering,omitempty"`
+
+	// Optional. Specifies the replica zone for regional storagePool.
+	// +kcc:proto:field=google.cloud.netapp.v1.StoragePool.replica_zone
+	ReplicaZone *string `json:"replicaZone,omitempty"`
+
+	// Optional. Specifies the active zone for regional storagePool.
+	// +kcc:proto:field=google.cloud.netapp.v1.StoragePool.zone
+	Zone *string `json:"zone,omitempty"`
+
+	// Optional. True if using Independent Scaling of capacity and performance
+	//  (Hyperdisk) By default set to false
+	// +kcc:proto:field=google.cloud.netapp.v1.StoragePool.custom_performance_enabled
+	CustomPerformanceEnabled *bool `json:"customPerformanceEnabled,omitempty"`
+
+	// Optional. Custom Performance Total Throughput of the pool (in MiBps)
+	// +kcc:proto:field=google.cloud.netapp.v1.StoragePool.total_throughput_mibps
+	TotalThroughputMibps *int64 `json:"totalThroughputMibps,omitempty"`
+
+	// Optional. Custom Performance Total IOPS of the pool
+	//  if not provided, it will be calculated based on the total_throughput_mibps
+	// +kcc:proto:field=google.cloud.netapp.v1.StoragePool.total_iops
+	TotalIops *int64 `json:"totalIops,omitempty"`
+
+	// Optional. Total hot tier capacity for the Storage Pool. It is applicable
+	//  only to Flex service level. It should be less than the minimum storage pool
+	//  size and cannot be more than the current storage pool size. It cannot be
+	//  decreased once set.
+	// +kcc:proto:field=google.cloud.netapp.v1.StoragePool.hot_tier_size_gib
+	HotTierSizeGib *int64 `json:"hotTierSizeGib,omitempty"`
+
+	// Optional. Flag indicating that the hot-tier threshold will be
+	//  auto-increased by 10% of the hot-tier when it hits 100%. Default is true.
+	//  The increment will kick in only if the new size after increment is
+	//  still less than or equal to storage pool size.
+	// +kcc:proto:field=google.cloud.netapp.v1.StoragePool.enable_hot_tier_auto_resize
+	EnableHotTierAutoResize *bool `json:"enableHotTierAutoResize,omitempty"`
+
+	// Optional. QoS (Quality of Service) Type of the storage pool
+	// +kcc:proto:field=google.cloud.netapp.v1.StoragePool.qos_type
+	QosType *string `json:"qosType,omitempty"`
+
+	// Optional. Type of the storage pool. This field is used to control whether
+	//  the pool supports `FILE` based volumes only or `UNIFIED` (both `FILE` and
+	//  `BLOCK`) volumes. If not specified during creation, it defaults to `FILE`.
+	// +kcc:proto:field=google.cloud.netapp.v1.StoragePool.type
+	Type *string `json:"type,omitempty"`
+
+	// Optional. Mode of the storage pool. This field is used to control whether
+	//  the user can perform the ONTAP operations on the storage pool using the
+	//  GCNV ONTAP Mode APIs. If not specified during creation, it defaults to
+	//  `DEFAULT`.
+	// +kcc:proto:field=google.cloud.netapp.v1.StoragePool.mode
+	Mode *string `json:"mode,omitempty"`
+
+	// Optional. The scale type of the storage pool. Defaults to
+	//  `SCALE_TYPE_DEFAULT` if not specified.
+	// +kcc:proto:field=google.cloud.netapp.v1.StoragePool.scale_type
+	ScaleType *string `json:"scaleType,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.netapp.v1.TieringPolicy
+type TieringPolicy struct {
+	// Optional. Flag indicating if the volume has tiering policy enable/pause.
+	//  Default is PAUSED.
+	// +kcc:proto:field=google.cloud.netapp.v1.TieringPolicy.tier_action
+	TierAction *string `json:"tierAction,omitempty"`
+
+	// Optional. Time in days to mark the volume's data block as cold and make it
+	//  eligible for tiering, can be range from 2-183. Default is 31.
+	// +kcc:proto:field=google.cloud.netapp.v1.TieringPolicy.cooling_threshold_days
+	CoolingThresholdDays *int32 `json:"coolingThresholdDays,omitempty"`
+
+	// Optional. Flag indicating that the hot tier bypass mode is enabled. Default
+	//  is false. This is only applicable to Flex service level.
+	// +kcc:proto:field=google.cloud.netapp.v1.TieringPolicy.hot_tier_bypass_mode_enabled
+	HotTierBypassModeEnabled *bool `json:"hotTierBypassModeEnabled,omitempty"`
+}
+
+// +kcc:proto=google.cloud.netapp.v1.TransferStats
+type TransferStats struct {
+	// Cumulative bytes transferred so far for the replication relationship.
+	// +kcc:proto:field=google.cloud.netapp.v1.TransferStats.transfer_bytes
+	TransferBytes *int64 `json:"transferBytes,omitempty"`
+
+	// Cumulative time taken across all transfers for the replication
+	//  relationship.
+	// +kcc:proto:field=google.cloud.netapp.v1.TransferStats.total_transfer_duration
+	TotalTransferDuration *string `json:"totalTransferDuration,omitempty"`
+
+	// Last transfer size in bytes.
+	// +kcc:proto:field=google.cloud.netapp.v1.TransferStats.last_transfer_bytes
+	LastTransferBytes *int64 `json:"lastTransferBytes,omitempty"`
+
+	// Time taken during last transfer.
+	// +kcc:proto:field=google.cloud.netapp.v1.TransferStats.last_transfer_duration
+	LastTransferDuration *string `json:"lastTransferDuration,omitempty"`
+
+	// Lag duration indicates the duration by which Destination region volume
+	//  content lags behind the primary region volume content.
+	// +kcc:proto:field=google.cloud.netapp.v1.TransferStats.lag_duration
+	LagDuration *string `json:"lagDuration,omitempty"`
+
+	// Time when progress was updated last.
+	// +kcc:proto:field=google.cloud.netapp.v1.TransferStats.update_time
+	UpdateTime *string `json:"updateTime,omitempty"`
+
+	// Time when last transfer completed.
+	// +kcc:proto:field=google.cloud.netapp.v1.TransferStats.last_transfer_end_time
+	LastTransferEndTime *string `json:"lastTransferEndTime,omitempty"`
+
+	// A message describing the cause of the last transfer failure.
+	// +kcc:proto:field=google.cloud.netapp.v1.TransferStats.last_transfer_error
+	LastTransferError *string `json:"lastTransferError,omitempty"`
+}
+
+/* unreachable type UserCommands
+// +kcc:proto=google.cloud.netapp.v1.UserCommands
+type UserCommands struct {
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.cloud.netapp.v1.Volume", skipping
+
+// +kcc:proto=google.cloud.netapp.v1.Volume
+type Volume struct {
+	// Identifier. Name of the volume
+	// +kcc:proto:field=google.cloud.netapp.v1.Volume.name
+	Name *string `json:"name,omitempty"`
+
+	// Required. Share name of the volume
+	// +kcc:proto:field=google.cloud.netapp.v1.Volume.share_name
+	ShareName *string `json:"shareName,omitempty"`
+
+	// Required. StoragePool name of the volume
+	// +kcc:proto:field=google.cloud.netapp.v1.Volume.storage_pool
+	StoragePool *string `json:"storagePool,omitempty"`
+
+	// Required. Capacity in GIB of the volume
+	// +kcc:proto:field=google.cloud.netapp.v1.Volume.capacity_gib
+	CapacityGib *int64 `json:"capacityGib,omitempty"`
+
+	// Optional. Export policy of the volume
+	// +kcc:proto:field=google.cloud.netapp.v1.Volume.export_policy
+	ExportPolicy *ExportPolicy `json:"exportPolicy,omitempty"`
+
+	// Required. Protocols required for the volume
+	// +kcc:proto:field=google.cloud.netapp.v1.Volume.protocols
+	Protocols []string `json:"protocols,omitempty"`
+
+	// Optional. SMB share settings for the volume.
+	// +kcc:proto:field=google.cloud.netapp.v1.Volume.smb_settings
+	SmbSettings []string `json:"smbSettings,omitempty"`
+
+	// Optional. Default unix style permission (e.g. 777) the mount point will be
+	//  created with. Applicable for NFS protocol types only.
+	// +kcc:proto:field=google.cloud.netapp.v1.Volume.unix_permissions
+	UnixPermissions *string `json:"unixPermissions,omitempty"`
+
+	// Optional. Labels as key value pairs
+	// +kcc:proto:field=google.cloud.netapp.v1.Volume.labels
+	Labels map[string]string `json:"labels,omitempty"`
+
+	// Optional. Description of the volume
+	// +kcc:proto:field=google.cloud.netapp.v1.Volume.description
+	Description *string `json:"description,omitempty"`
+
+	// Optional. SnapshotPolicy for a volume.
+	// +kcc:proto:field=google.cloud.netapp.v1.Volume.snapshot_policy
+	SnapshotPolicy *SnapshotPolicy `json:"snapshotPolicy,omitempty"`
+
+	// Optional. Snap_reserve specifies percentage of volume storage reserved for
+	//  snapshot storage. Default is 0 percent.
+	// +kcc:proto:field=google.cloud.netapp.v1.Volume.snap_reserve
+	SnapReserve *float64 `json:"snapReserve,omitempty"`
+
+	// Optional. Snapshot_directory if enabled (true) the volume will contain a
+	//  read-only .snapshot directory which provides access to each of the volume's
+	//  snapshots.
+	// +kcc:proto:field=google.cloud.netapp.v1.Volume.snapshot_directory
+	SnapshotDirectory *bool `json:"snapshotDirectory,omitempty"`
+
+	// Optional. Security Style of the Volume
+	// +kcc:proto:field=google.cloud.netapp.v1.Volume.security_style
+	SecurityStyle *string `json:"securityStyle,omitempty"`
+
+	// Optional. Flag indicating if the volume is a kerberos volume or not, export
+	//  policy rules control kerberos security modes (krb5, krb5i, krb5p).
+	// +kcc:proto:field=google.cloud.netapp.v1.Volume.kerberos_enabled
+	KerberosEnabled *bool `json:"kerberosEnabled,omitempty"`
+
+	// Optional. Specifies the source of the volume to be created from.
+	// +kcc:proto:field=google.cloud.netapp.v1.Volume.restore_parameters
+	RestoreParameters *RestoreParameters `json:"restoreParameters,omitempty"`
+
+	// BackupConfig of the volume.
+	// +kcc:proto:field=google.cloud.netapp.v1.Volume.backup_config
+	BackupConfig *BackupConfig `json:"backupConfig,omitempty"`
+
+	// Optional. List of actions that are restricted on this volume.
+	// +kcc:proto:field=google.cloud.netapp.v1.Volume.restricted_actions
+	RestrictedActions []string `json:"restrictedActions,omitempty"`
+
+	// Optional. Flag indicating if the volume will be a large capacity volume or
+	//  a regular volume. This field is used for legacy FILE pools. For Unified
+	//  pools, use the `large_capacity_config` field instead. This field and
+	//  `large_capacity_config` are mutually exclusive.
+	// +kcc:proto:field=google.cloud.netapp.v1.Volume.large_capacity
+	LargeCapacity *bool `json:"largeCapacity,omitempty"`
+
+	// Optional. Flag indicating if the volume will have an IP address per node
+	//  for volumes supporting multiple IP endpoints. Only the volume with
+	//  large_capacity will be allowed to have multiple endpoints.
+	// +kcc:proto:field=google.cloud.netapp.v1.Volume.multiple_endpoints
+	MultipleEndpoints *bool `json:"multipleEndpoints,omitempty"`
+
+	// Tiering policy for the volume.
+	// +kcc:proto:field=google.cloud.netapp.v1.Volume.tiering_policy
+	TieringPolicy *TieringPolicy `json:"tieringPolicy,omitempty"`
+
+	// Optional. The Hybrid Replication parameters for the volume.
+	// +kcc:proto:field=google.cloud.netapp.v1.Volume.hybrid_replication_parameters
+	HybridReplicationParameters *HybridReplicationParameters `json:"hybridReplicationParameters,omitempty"`
+
+	// Optional. Throughput of the volume (in MiB/s)
+	// +kcc:proto:field=google.cloud.netapp.v1.Volume.throughput_mibps
+	ThroughputMibps *float64 `json:"throughputMibps,omitempty"`
+
+	// Optional. Cache parameters for the volume.
+	// +kcc:proto:field=google.cloud.netapp.v1.Volume.cache_parameters
+	CacheParameters *CacheParameters `json:"cacheParameters,omitempty"`
+
+	// Optional. Block devices for the volume.
+	//  Currently, only one block device is permitted per Volume.
+	// +kcc:proto:field=google.cloud.netapp.v1.Volume.block_devices
+	BlockDevices []BlockDevice `json:"blockDevices,omitempty"`
+
+	// Optional. Large capacity config for the volume.
+	//  Enables and configures large capacity for volumes in Unified pools with
+	//  File protocols. Not applicable for Block protocols in Unified pools.
+	//  This field and the legacy `large_capacity` boolean field
+	//  are mutually exclusive.
+	// +kcc:proto:field=google.cloud.netapp.v1.Volume.large_capacity_config
+	LargeCapacityConfig *LargeCapacityConfig `json:"largeCapacityConfig,omitempty"`
+}
+*/
+
+/* unreachable type Volume_CloneDetails
+// +kcc:proto=google.cloud.netapp.v1.Volume.CloneDetails
+type Volume_CloneDetails struct {
+}
+*/
+
+// +kcc:proto=google.cloud.netapp.v1.WeeklySchedule
+type WeeklySchedule struct {
+	// The maximum number of Snapshots to keep for the hourly schedule
+	// +kcc:proto:field=google.cloud.netapp.v1.WeeklySchedule.snapshots_to_keep
+	SnapshotsToKeep *float64 `json:"snapshotsToKeep,omitempty"`
+
+	// Set the minute of the hour to start the snapshot (0-59), defaults to the
+	//  top of the hour (0).
+	// +kcc:proto:field=google.cloud.netapp.v1.WeeklySchedule.minute
+	Minute *float64 `json:"minute,omitempty"`
+
+	// Set the hour to start the snapshot (0-23), defaults to midnight (0).
+	// +kcc:proto:field=google.cloud.netapp.v1.WeeklySchedule.hour
+	Hour *float64 `json:"hour,omitempty"`
+
+	// Set the day or days of the week to make a snapshot. Accepts a comma
+	//  separated days of the week. Defaults to 'Sunday'.
+	// +kcc:proto:field=google.cloud.netapp.v1.WeeklySchedule.day
+	Day *string `json:"day,omitempty"`
+}
+
+/* found existing non-generated go type with proto tag "google.cloud.netapp.v1.ActiveDirectory", skipping
+
+// +kcc:observedstate:proto=google.cloud.netapp.v1.ActiveDirectory
+type ActiveDirectoryObservedState struct {
+	// Output only. Create time of the active directory.
+	// +kcc:proto:field=google.cloud.netapp.v1.ActiveDirectory.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// Output only. The state of the AD.
+	// +kcc:proto:field=google.cloud.netapp.v1.ActiveDirectory.state
+	State *string `json:"state,omitempty"`
+
+	// Output only. The state details of the Active Directory.
+	// +kcc:proto:field=google.cloud.netapp.v1.ActiveDirectory.state_details
+	StateDetails *string `json:"stateDetails,omitempty"`
+}
+*/
+
+/* found existing non-generated go type "BackupConfigObservedState", skipping
+
+// +kcc:observedstate:proto=google.cloud.netapp.v1.BackupConfig
+type BackupConfigObservedState struct {
+	// Output only. Total size of all backups in a chain in bytes = baseline
+	//  backup size + sum(incremental backup size).
+	// +kcc:proto:field=google.cloud.netapp.v1.BackupConfig.backup_chain_bytes
+	BackupChainBytes *int64 `json:"backupChainBytes,omitempty"`
 }
 */
 
@@ -177,5 +1181,417 @@ type BackupVaultObservedState struct {
 	//  `projects/{project_id}/locations/{location}/backupVaults/{backup_vault_id}`
 	// +kcc:proto:field=google.cloud.netapp.v1.BackupVault.destination_backup_vault
 	DestinationBackupVault *string `json:"destinationBackupVault,omitempty"`
+
+	// Output only. Field indicating encryption state of CMEK backups.
+	// +kcc:proto:field=google.cloud.netapp.v1.BackupVault.encryption_state
+	EncryptionState *string `json:"encryptionState,omitempty"`
+
+	// Output only. The crypto key version used to encrypt the backup vault.
+	//  Format:
+	//  `projects/{project}/locations/{location}/keyRings/{key_ring}/cryptoKeys/{crypto_key}/cryptoKeyVersions/{crypto_key_version}`
+	// +kcc:proto:field=google.cloud.netapp.v1.BackupVault.backups_crypto_key_version
+	BackupsCryptoKeyVersion *string `json:"backupsCryptoKeyVersion,omitempty"`
 }
 */
+
+/* found existing non-generated go type "BlockDeviceObservedState", skipping
+
+// +kcc:observedstate:proto=google.cloud.netapp.v1.BlockDevice
+type BlockDeviceObservedState struct {
+	// Output only. Device identifier of the block volume. This represents
+	//  `lun_serial_number` for iSCSI volumes.
+	// +kcc:proto:field=google.cloud.netapp.v1.BlockDevice.identifier
+	Identifier *string `json:"identifier,omitempty"`
+}
+*/
+
+// +kcc:observedstate:proto=google.cloud.netapp.v1.CacheConfig
+type CacheConfigObservedState struct {
+	// Output only. State of the prepopulation job indicating how the
+	//  prepopulation is progressing.
+	// +kcc:proto:field=google.cloud.netapp.v1.CacheConfig.cache_pre_populate_state
+	CachePrePopulateState *string `json:"cachePrePopulateState,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.netapp.v1.CacheParameters
+type CacheParametersObservedState struct {
+	// Optional. Configuration of the cache volume.
+	// +kcc:proto:field=google.cloud.netapp.v1.CacheParameters.cache_config
+	CacheConfig *CacheConfigObservedState `json:"cacheConfig,omitempty"`
+
+	// Output only. State of the cache volume indicating the peering status.
+	// +kcc:proto:field=google.cloud.netapp.v1.CacheParameters.cache_state
+	CacheState *string `json:"cacheState,omitempty"`
+
+	// Output only. Copy-paste-able commands to be used on user's ONTAP to accept
+	//  peering requests.
+	// +kcc:proto:field=google.cloud.netapp.v1.CacheParameters.command
+	Command *string `json:"command,omitempty"`
+
+	// Output only. Temporary passphrase generated to accept cluster peering
+	//  command.
+	// +kcc:proto:field=google.cloud.netapp.v1.CacheParameters.passphrase
+	Passphrase *string `json:"passphrase,omitempty"`
+
+	// Output only. Detailed description of the current cache state.
+	// +kcc:proto:field=google.cloud.netapp.v1.CacheParameters.state_details
+	StateDetails *string `json:"stateDetails,omitempty"`
+}
+
+/* found existing non-generated go type with proto tag "google.cloud.netapp.v1.HostGroup", skipping
+
+// +kcc:observedstate:proto=google.cloud.netapp.v1.HostGroup
+type HostGroupObservedState struct {
+	// Output only. State of the host group.
+	// +kcc:proto:field=google.cloud.netapp.v1.HostGroup.state
+	State *string `json:"state,omitempty"`
+
+	// Output only. Create time of the host group.
+	// +kcc:proto:field=google.cloud.netapp.v1.HostGroup.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+}
+*/
+
+// +kcc:observedstate:proto=google.cloud.netapp.v1.HybridPeeringDetails
+type HybridPeeringDetailsObservedState struct {
+	// Output only. IP address of the subnet.
+	// +kcc:proto:field=google.cloud.netapp.v1.HybridPeeringDetails.subnet_ip
+	SubnetIP *string `json:"subnetIP,omitempty"`
+
+	// Output only. Copy-paste-able commands to be used on user's ONTAP to accept
+	//  peering requests.
+	// +kcc:proto:field=google.cloud.netapp.v1.HybridPeeringDetails.command
+	Command *string `json:"command,omitempty"`
+
+	// Output only. Expiration time for the peering command to be executed on
+	//  user's ONTAP.
+	// +kcc:proto:field=google.cloud.netapp.v1.HybridPeeringDetails.command_expiry_time
+	CommandExpiryTime *string `json:"commandExpiryTime,omitempty"`
+
+	// Output only. Temporary passphrase generated to accept cluster peering
+	//  command.
+	// +kcc:proto:field=google.cloud.netapp.v1.HybridPeeringDetails.passphrase
+	Passphrase *string `json:"passphrase,omitempty"`
+
+	// Output only. Name of the user's local source volume to be peered with the
+	//  destination volume.
+	// +kcc:proto:field=google.cloud.netapp.v1.HybridPeeringDetails.peer_volume_name
+	PeerVolumeName *string `json:"peerVolumeName,omitempty"`
+
+	// Output only. Name of the user's local source cluster to be peered with the
+	//  destination cluster.
+	// +kcc:proto:field=google.cloud.netapp.v1.HybridPeeringDetails.peer_cluster_name
+	PeerClusterName *string `json:"peerClusterName,omitempty"`
+
+	// Output only. Name of the user's local source vserver svm to be peered with
+	//  the destination vserver svm.
+	// +kcc:proto:field=google.cloud.netapp.v1.HybridPeeringDetails.peer_svm_name
+	PeerSvmName *string `json:"peerSvmName,omitempty"`
+}
+
+/* found existing non-generated go type with proto tag "google.cloud.netapp.v1.KmsConfig", skipping
+
+// +kcc:observedstate:proto=google.cloud.netapp.v1.KmsConfig
+type KMSConfigObservedState struct {
+	// Output only. State of the KmsConfig.
+	// +kcc:proto:field=google.cloud.netapp.v1.KmsConfig.state
+	State *string `json:"state,omitempty"`
+
+	// Output only. State details of the KmsConfig.
+	// +kcc:proto:field=google.cloud.netapp.v1.KmsConfig.state_details
+	StateDetails *string `json:"stateDetails,omitempty"`
+
+	// Output only. Create time of the KmsConfig.
+	// +kcc:proto:field=google.cloud.netapp.v1.KmsConfig.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// Output only. Instructions to provide the access to the customer provided
+	//  encryption key.
+	// +kcc:proto:field=google.cloud.netapp.v1.KmsConfig.instructions
+	Instructions *string `json:"instructions,omitempty"`
+
+	// Output only. The Service account which will have access to the customer
+	//  provided encryption key.
+	// +kcc:proto:field=google.cloud.netapp.v1.KmsConfig.service_account
+	ServiceAccount *string `json:"serviceAccount,omitempty"`
+}
+*/
+
+// +kcc:observedstate:proto=google.cloud.netapp.v1.MountOption
+type MountOptionObservedState struct {
+	// Export string
+	// +kcc:proto:field=google.cloud.netapp.v1.MountOption.export
+	Export *string `json:"export,omitempty"`
+
+	// Full export string
+	// +kcc:proto:field=google.cloud.netapp.v1.MountOption.export_full
+	ExportFull *string `json:"exportFull,omitempty"`
+
+	// Protocol to mount with.
+	// +kcc:proto:field=google.cloud.netapp.v1.MountOption.protocol
+	Protocol *string `json:"protocol,omitempty"`
+
+	// Instructions for mounting
+	// +kcc:proto:field=google.cloud.netapp.v1.MountOption.instructions
+	Instructions *string `json:"instructions,omitempty"`
+
+	// Output only. IP Address.
+	// +kcc:proto:field=google.cloud.netapp.v1.MountOption.ip_address
+	IPAddress *string `json:"ipAddress,omitempty"`
+}
+
+/* found existing non-generated go type with proto tag "google.cloud.netapp.v1.QuotaRule", skipping
+
+// +kcc:observedstate:proto=google.cloud.netapp.v1.QuotaRule
+type QuotaRuleObservedState struct {
+	// Output only. State of the quota rule
+	// +kcc:proto:field=google.cloud.netapp.v1.QuotaRule.state
+	State *string `json:"state,omitempty"`
+
+	// Output only. State details of the quota rule
+	// +kcc:proto:field=google.cloud.netapp.v1.QuotaRule.state_details
+	StateDetails *string `json:"stateDetails,omitempty"`
+
+	// Output only. Create time of the quota rule
+	// +kcc:proto:field=google.cloud.netapp.v1.QuotaRule.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.cloud.netapp.v1.Replication", skipping
+
+// +kcc:observedstate:proto=google.cloud.netapp.v1.Replication
+type ReplicationObservedState struct {
+	// Output only. State of the replication.
+	// +kcc:proto:field=google.cloud.netapp.v1.Replication.state
+	State *string `json:"state,omitempty"`
+
+	// Output only. State details of the replication.
+	// +kcc:proto:field=google.cloud.netapp.v1.Replication.state_details
+	StateDetails *string `json:"stateDetails,omitempty"`
+
+	// Output only. Indicates whether this points to source or destination.
+	// +kcc:proto:field=google.cloud.netapp.v1.Replication.role
+	Role *string `json:"role,omitempty"`
+
+	// Output only. Indicates the state of mirroring.
+	// +kcc:proto:field=google.cloud.netapp.v1.Replication.mirror_state
+	MirrorState *string `json:"mirrorState,omitempty"`
+
+	// Output only. Condition of the relationship. Can be one of the following:
+	//  - true: The replication relationship is healthy. It has not missed the most
+	//  recent scheduled transfer.
+	//  - false: The replication relationship is not healthy. It has missed the
+	//  most recent scheduled transfer.
+	// +kcc:proto:field=google.cloud.netapp.v1.Replication.healthy
+	Healthy *bool `json:"healthy,omitempty"`
+
+	// Output only. Replication create time.
+	// +kcc:proto:field=google.cloud.netapp.v1.Replication.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// Output only. Full name of destination volume resource.
+	//  Example : "projects/{project}/locations/{location}/volumes/{volume_id}"
+	// +kcc:proto:field=google.cloud.netapp.v1.Replication.destination_volume
+	DestinationVolume *string `json:"destinationVolume,omitempty"`
+
+	// Output only. Replication transfer statistics.
+	// +kcc:proto:field=google.cloud.netapp.v1.Replication.transfer_stats
+	TransferStats *TransferStats `json:"transferStats,omitempty"`
+
+	// Output only. Full name of source volume resource.
+	//  Example : "projects/{project}/locations/{location}/volumes/{volume_id}"
+	// +kcc:proto:field=google.cloud.netapp.v1.Replication.source_volume
+	SourceVolume *string `json:"sourceVolume,omitempty"`
+
+	// Output only. Hybrid peering details.
+	// +kcc:proto:field=google.cloud.netapp.v1.Replication.hybrid_peering_details
+	HybridPeeringDetails *HybridPeeringDetailsObservedState `json:"hybridPeeringDetails,omitempty"`
+
+	// Output only. Type of the hybrid replication.
+	// +kcc:proto:field=google.cloud.netapp.v1.Replication.hybrid_replication_type
+	HybridReplicationType *string `json:"hybridReplicationType,omitempty"`
+
+	// Output only. Copy pastable snapmirror commands to be executed on onprem
+	//  cluster by the customer.
+	// +kcc:proto:field=google.cloud.netapp.v1.Replication.hybrid_replication_user_commands
+	HybridReplicationUserCommands *UserCommandsObservedState `json:"hybridReplicationUserCommands,omitempty"`
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.cloud.netapp.v1.StoragePool", skipping
+
+// +kcc:observedstate:proto=google.cloud.netapp.v1.StoragePool
+type StoragePoolObservedState struct {
+	// Output only. Allocated size of all volumes in GIB in the storage pool
+	// +kcc:proto:field=google.cloud.netapp.v1.StoragePool.volume_capacity_gib
+	VolumeCapacityGib *int64 `json:"volumeCapacityGib,omitempty"`
+
+	// Output only. Volume count of the storage pool
+	// +kcc:proto:field=google.cloud.netapp.v1.StoragePool.volume_count
+	VolumeCount *int32 `json:"volumeCount,omitempty"`
+
+	// Output only. State of the storage pool
+	// +kcc:proto:field=google.cloud.netapp.v1.StoragePool.state
+	State *string `json:"state,omitempty"`
+
+	// Output only. State details of the storage pool
+	// +kcc:proto:field=google.cloud.netapp.v1.StoragePool.state_details
+	StateDetails *string `json:"stateDetails,omitempty"`
+
+	// Output only. Create time of the storage pool
+	// +kcc:proto:field=google.cloud.netapp.v1.StoragePool.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// Output only. Specifies the current pool encryption key source.
+	// +kcc:proto:field=google.cloud.netapp.v1.StoragePool.encryption_type
+	EncryptionType *string `json:"encryptionType,omitempty"`
+
+	// Output only. Reserved for future use
+	// +kcc:proto:field=google.cloud.netapp.v1.StoragePool.satisfies_pzs
+	SatisfiesPzs *bool `json:"satisfiesPzs,omitempty"`
+
+	// Output only. Reserved for future use
+	// +kcc:proto:field=google.cloud.netapp.v1.StoragePool.satisfies_pzi
+	SatisfiesPzi *bool `json:"satisfiesPzi,omitempty"`
+
+	// Output only. Available throughput of the storage pool (in MiB/s).
+	// +kcc:proto:field=google.cloud.netapp.v1.StoragePool.available_throughput_mibps
+	AvailableThroughputMibps *float64 `json:"availableThroughputMibps,omitempty"`
+
+	// Output only. Total cold tier data rounded down to the nearest GiB used by
+	//  the storage pool.
+	// +kcc:proto:field=google.cloud.netapp.v1.StoragePool.cold_tier_size_used_gib
+	ColdTierSizeUsedGib *int64 `json:"coldTierSizeUsedGib,omitempty"`
+
+	// Output only. Total hot tier data rounded down to the nearest GiB used by
+	//  the storage pool.
+	// +kcc:proto:field=google.cloud.netapp.v1.StoragePool.hot_tier_size_used_gib
+	HotTierSizeUsedGib *int64 `json:"hotTierSizeUsedGib,omitempty"`
+}
+*/
+
+// +kcc:observedstate:proto=google.cloud.netapp.v1.UserCommands
+type UserCommandsObservedState struct {
+	// Output only. List of commands to be executed by the customer.
+	// +kcc:proto:field=google.cloud.netapp.v1.UserCommands.commands
+	Commands []string `json:"commands,omitempty"`
+}
+
+/* found existing non-generated go type with proto tag "google.cloud.netapp.v1.Volume", skipping
+
+// +kcc:observedstate:proto=google.cloud.netapp.v1.Volume
+type VolumeObservedState struct {
+	// Output only. State of the volume
+	// +kcc:proto:field=google.cloud.netapp.v1.Volume.state
+	State *string `json:"state,omitempty"`
+
+	// Output only. State details of the volume
+	// +kcc:proto:field=google.cloud.netapp.v1.Volume.state_details
+	StateDetails *string `json:"stateDetails,omitempty"`
+
+	// Output only. Create time of the volume
+	// +kcc:proto:field=google.cloud.netapp.v1.Volume.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// Output only. This field is not implemented. The values provided in this
+	//  field are ignored.
+	// +kcc:proto:field=google.cloud.netapp.v1.Volume.psa_range
+	PsaRange *string `json:"psaRange,omitempty"`
+
+	// Output only. VPC Network name.
+	//  Format: projects/{project}/global/networks/{network}
+	// +kcc:proto:field=google.cloud.netapp.v1.Volume.network
+	Network *string `json:"network,omitempty"`
+
+	// Output only. Service level of the volume
+	// +kcc:proto:field=google.cloud.netapp.v1.Volume.service_level
+	ServiceLevel *string `json:"serviceLevel,omitempty"`
+
+	// Output only. Mount options of this volume
+	// +kcc:proto:field=google.cloud.netapp.v1.Volume.mount_options
+	MountOptions []MountOptionObservedState `json:"mountOptions,omitempty"`
+
+	// Output only. Used capacity in GIB of the volume. This is computed
+	//  periodically and it does not represent the realtime usage.
+	// +kcc:proto:field=google.cloud.netapp.v1.Volume.used_gib
+	UsedGib *int64 `json:"usedGib,omitempty"`
+
+	// Output only. Flag indicating if the volume is NFS LDAP enabled or not.
+	// +kcc:proto:field=google.cloud.netapp.v1.Volume.ldap_enabled
+	LdapEnabled *bool `json:"ldapEnabled,omitempty"`
+
+	// Output only. Specifies the ActiveDirectory name of a SMB volume.
+	// +kcc:proto:field=google.cloud.netapp.v1.Volume.active_directory
+	ActiveDirectory *string `json:"activeDirectory,omitempty"`
+
+	// Output only. Specifies the KMS config to be used for volume encryption.
+	// +kcc:proto:field=google.cloud.netapp.v1.Volume.kms_config
+	KMSConfig *string `json:"kmsConfig,omitempty"`
+
+	// Output only. Specified the current volume encryption key source.
+	// +kcc:proto:field=google.cloud.netapp.v1.Volume.encryption_type
+	EncryptionType *string `json:"encryptionType,omitempty"`
+
+	// Output only. Indicates whether the volume is part of a replication
+	//  relationship.
+	// +kcc:proto:field=google.cloud.netapp.v1.Volume.has_replication
+	HasReplication *bool `json:"hasReplication,omitempty"`
+
+	// BackupConfig of the volume.
+	// +kcc:proto:field=google.cloud.netapp.v1.Volume.backup_config
+	BackupConfig *BackupConfigObservedState `json:"backupConfig,omitempty"`
+
+	// Output only. Specifies the replica zone for regional volume.
+	// +kcc:proto:field=google.cloud.netapp.v1.Volume.replica_zone
+	ReplicaZone *string `json:"replicaZone,omitempty"`
+
+	// Output only. Specifies the active zone for regional volume.
+	// +kcc:proto:field=google.cloud.netapp.v1.Volume.zone
+	Zone *string `json:"zone,omitempty"`
+
+	// Output only. Size of the volume cold tier data rounded down to the nearest
+	//  GiB.
+	// +kcc:proto:field=google.cloud.netapp.v1.Volume.cold_tier_size_gib
+	ColdTierSizeGib *int64 `json:"coldTierSizeGib,omitempty"`
+
+	// Optional. Cache parameters for the volume.
+	// +kcc:proto:field=google.cloud.netapp.v1.Volume.cache_parameters
+	CacheParameters *CacheParametersObservedState `json:"cacheParameters,omitempty"`
+
+	// Output only. Total hot tier data rounded down to the nearest GiB used by
+	//  the Volume. This field is only used for flex Service Level
+	// +kcc:proto:field=google.cloud.netapp.v1.Volume.hot_tier_size_used_gib
+	HotTierSizeUsedGib *int64 `json:"hotTierSizeUsedGib,omitempty"`
+
+	// Optional. Block devices for the volume.
+	//  Currently, only one block device is permitted per Volume.
+	// +kcc:proto:field=google.cloud.netapp.v1.Volume.block_devices
+	BlockDevices []BlockDeviceObservedState `json:"blockDevices,omitempty"`
+
+	// Output only. If this volume is a clone, this field contains details about
+	//  the clone.
+	// +kcc:proto:field=google.cloud.netapp.v1.Volume.clone_details
+	CloneDetails *Volume_CloneDetailsObservedState `json:"cloneDetails,omitempty"`
+}
+*/
+
+// +kcc:observedstate:proto=google.cloud.netapp.v1.Volume.CloneDetails
+type Volume_CloneDetailsObservedState struct {
+	// Output only. Specifies the full resource name of the source snapshot from
+	//  which this volume was cloned. Format:
+	//  projects/{project}/locations/{location}/volumes/{volume}/snapshots/{snapshot}
+	// +kcc:proto:field=google.cloud.netapp.v1.Volume.CloneDetails.source_snapshot
+	SourceSnapshot *string `json:"sourceSnapshot,omitempty"`
+
+	// Output only. Full name of the source volume resource.
+	//  Format:
+	//  projects/{project}/locations/{location}/volumes/{volume}
+	// +kcc:proto:field=google.cloud.netapp.v1.Volume.CloneDetails.source_volume
+	SourceVolume *string `json:"sourceVolume,omitempty"`
+
+	// Output only. Shared space in GiB. Determined at volume creation time
+	//  based on size of source snapshot.
+	// +kcc:proto:field=google.cloud.netapp.v1.Volume.CloneDetails.shared_space_gib
+	SharedSpaceGib *int64 `json:"sharedSpaceGib,omitempty"`
+}
