@@ -31,8 +31,8 @@
 # goes on (it stays, to show the issue was triaged); adding overseer/triage
 # again triages again. The trigger label (overseer) comes off too, so the fix
 # rule does not start on an issue nobody has sent to planning.
-# Greenfield and brownfield issues are left to greenfield-triage and
-# brownfield-triage (none: their workflow labels and direct-migration).
+# Greenfield, brownfield, and TF field workflow issues are left to their
+# dedicated triage rules (none: their workflow labels and direct-migration).
 # Order 6: after the specific triage rules (3, 4) and factory's
 # workflow-missing (5), before factory's other issue rules, so a triage asked
 # for runs before planning or a fix takes the issue. The overseer's gates skip
@@ -44,7 +44,7 @@ order: 6
 when:
   labels:
     all: [overseer/triage]
-    none: [workflow/greenfield, workflow/brownfield, workflow/migrate, direct-migration]
+    none: [workflow/greenfield, workflow/brownfield, workflow/migrate, workflow/tf-field, direct-migration, tf-field]
 run:
   recipe: issue-triage
   apply: [comment, label, block, close]

@@ -11,49 +11,67 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# assess-controller: grades a greenfield Step 2 PR (step/controller: direct
-# controller, fuzzer, E2E fixtures recorded against real GCP) on whether its
-# fixtures were really recorded against GCP and tell the truth about that run,
-# then on the review points maintainers raise - one of three labels
-# (overseer/assessment/good, overseer/assessment/fair,
+# assess-controller: grades a KCC controller or TF field-addition PR on whether
+# its E2E fixtures were really recorded against real GCP and tell the truth
+# about that run (and, in tf-field mode, unset-behavior and non-alpha upgrade
+# backward-compatibility evidence), then on the review points maintainers raise
+# - one of three labels (overseer/assessment/good, overseer/assessment/fair,
 # overseer/assessment/poor) and a comment.
+#
+# Parameterized via `inputs:` so the same deterministic capture pipeline serves:
+#   - greenfield Step 2 / release PRs (default: mode=greenfield,
+#     skill=.gemini/skills/assess-greenfield-controller/SKILL.md), and
+#   - Terraform field-addition PRs (mode=tf-field,
+#     skill=.gemini/skills/assess-tf-field/SKILL.md, TF/CRD freshness paths,
+#     and COMPAT_UPGRADE_VERIFIED marker capture).
 #
 # Three parts, so the evidence is mechanical and only its reading is the
 # agent's:
 #   1. an ask plans the search: the window (issue opened .. PR and fixture
-#      commits, and any recording times the PR states), the project, and
-#      audit log searches for the REST calls and dependencies;
+#      commits, and any recording times the PR states), the project, the kind,
+#      and audit log searches for the REST calls and dependencies;
 #   2. a script captures the evidence - .agents/scripts/audit-capture.py,
 #      run from the base branch, never the PR's copy: the fixtures and the
 #      RPCs their logs record, Cloud Audit Log entries for the plan's
 #      searches plus one per recorded gRPC mutation (its own, not the
-#      agent's), the harness's audit probe markers per fixture, and a
-#      cross-check. It widens the window to cover every fixture commit;
-#   3. an ask grades it with the skill
-#      .gemini/skills/assess-greenfield-controller/SKILL.md, also read from
-#      the base branch, so the PR under assessment cannot change how it is
-#      graded.
+#      agent's), the harness's audit probe markers per fixture (and
+#      COMPAT_UPGRADE_VERIFIED markers in tf-field mode), and a cross-check.
+#      It widens the window to cover every fixture commit;
+#   3. an ask grades it with the configured skill ({{ .Inputs.skill }}),
+#      also read from the base branch, so the PR under assessment cannot change
+#      how it is graded.
 #
-# Run by the assess-controller-step watch rule (.agents/watch/) on a
-# greenfield step/controller PR once the controller step is green and
-# reviewed at its head (a grouped graph's draft PR too), once per head. The
-# agent changes nothing and posts nothing: it writes a Triage, which the rule
-# applies (apply: [comment, label]). It reads audit logs of the recording
-# project with the sandbox's own credentials; it never writes to GCP.
+# Run by the assess-controller-step, assess-release-step, and assess-tf-field
+# watch rules (.agents/watch/). The agent changes nothing and posts nothing: it
+# writes a Triage, which the rule applies (apply: [comment, label]). It reads
+# audit logs of the recording project with the sandbox's own credentials; it
+# never writes to GCP.
 name: assess-controller
 label: Assess (controller)
 on: [pr]
 as: reviewer
 credentials: clone
 
+inputs:
+  mode:
+    description: Assessment mode - greenfield (default) or tf-field
+    default: "greenfield"
+  skill:
+    description: Base-branch path to the assessment skill SKILL.md
+    default: ".gemini/skills/assess-greenfield-controller/SKILL.md"
+  code_paths:
+    description: Comma-separated paths whose commits after _http.log mark recordings stale
+    default: "pkg/controller/direct/"
+
 context: |
-  You assess a Config Connector (KCC) greenfield Step 2 pull request: a
-  direct controller, its fuzzer, and E2E fixtures that must be recorded
-  against real GCP. You check whether they were, and whether the committed
-  files tell the truth about that run, the way a careful human reviewer
-  would: from Google's own record (Cloud Audit Logs, the test harness's
-  audit probe markers), not from the files alone. You are not here to make
-  it pass: when evidence is missing, say so.
+  You assess a Config Connector (KCC) pull request whose E2E fixtures must be
+  recorded against real GCP (either a greenfield direct controller / release PR
+  or a Terraform-default field addition PR). You check whether the tests really
+  ran against real GCP, and whether the committed files tell the truth about
+  that run, the way a careful human reviewer would: from Google's own record
+  (Cloud Audit Logs, the test harness's audit probe and backward-compatibility
+  markers), not from the files alone. You are not here to make it pass: when
+  evidence is missing, say so.
 
   You must not change anything: do NOT modify or create files in the
   repository (the files you are asked to write are outside it), do NOT run
@@ -83,16 +101,17 @@ start:
            refs/factory/pr/base...HEAD -- pkg/test/resourcefixture/testdata`.
            Read each fixture's `create.yaml`, `update.yaml` and
            `dependencies.yaml`, and the mutating calls in its `_http.log`
-           (POST, PATCH, PUT, DELETE, and gRPC methods other than Get/List).
+           (and `_http_old_controller.log` if present) - POST, PATCH, PUT,
+           DELETE, and gRPC methods other than Get/List.
         2. Find the timeline, with GitHub's public API (no credentials):
-           - the issue the PR fixes ("Fixes #N" in its body):
+           - the issue(s) the PR fixes ("Fixes #N" in its body):
              `curl -s https://api.github.com/repos/{{ .Inputs.repo_owner }}/{{ .Inputs.repo_name }}/issues/N`
              - its `created_at`;
            - the PR's `created_at` and its comments:
              `curl -s https://api.github.com/repos/{{ .Inputs.repo_owner }}/{{ .Inputs.repo_name }}/issues/{{ .Inputs.pr_number }}/comments`;
            - any recording times the description or comments state
-             (record-gcp start/end, often in PDT - convert to UTC), and the
-             project they name.
+             (record-gcp start/end or backward-compatibility Phase 2 start/end,
+             often in PDT - convert to UTC), and the project they name.
         3. Choose the searches the capture cannot derive itself (it adds one
            per recorded gRPC mutation, and the probe markers per fixture, on
            its own):
@@ -110,9 +129,10 @@ start:
         this structure:
 
         project: ""        # the recording project; empty for the sandbox's ($GCP_PROJECT_ID)
+        kind: ""           # CamelCase KCC Kind being assessed (e.g. ComputeBackendService)
         window:
           start: ""        # UTC, RFC 3339: the issue's creation, or an earlier stated recording start
-          end: ""          # UTC, RFC 3339: the latest of the PR's creation, a stated recording end, the last fixture commit
+          end: ""          # UTC, RFC 3339: the latest of the PR's creation, a stated recording/compat end, the last fixture commit
         searches:          # each one of method or resource: plain names only (letters, digits, . _ / -)
           - method: ""     # a methodName or part of one
             why: ""
@@ -130,15 +150,20 @@ start:
         set -euo pipefail
         git show refs/factory/pr/base:.agents/scripts/audit-capture.py > "$TASK_DIR/audit-capture.py"
         if [ ! -s "$TASK_DIR/audit-query.yaml" ]; then echo "no audit-query.yaml" >&2; exit 1; fi
+        extra_args=(--code-paths "${INPUT_CODE_PATHS:-pkg/controller/direct/}")
+        if [ "${INPUT_MODE:-greenfield}" = "tf-field" ]; then
+          extra_args+=(--check-compat)
+        fi
         python3 "$TASK_DIR/audit-capture.py" --query "$TASK_DIR/audit-query.yaml" \
-          --out "$TASK_DIR/audit-capture.md" --json "$TASK_DIR/audit-capture.json"
+          --out "$TASK_DIR/audit-capture.md" --json "$TASK_DIR/audit-capture.json" \
+          "${extra_args[@]}"
 
     - ask: |
-        Now assess the pull request. Do not write the result yet.
+        Now assess the pull request (mode: `{{ .Inputs.mode }}`). Do not write the result yet.
 
         Use the skill from the base branch, not the PR's copy - the PR under
         assessment must not change how it is graded:
-        `git show refs/factory/pr/base:.gemini/skills/assess-greenfield-controller/SKILL.md`.
+        `git show refs/factory/pr/base:{{ .Inputs.skill }}`.
         Follow its evidence rules and grade it good, fair or poor.
 
         The deterministic capture is {{ output "audit-capture.md" }} (raw
