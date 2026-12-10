@@ -17,3 +17,14 @@
   - Generated `speechconfig_types.go`, `speechconfig_identity.generated.go`, `speechconfig_reference.generated.go`, and conformance test `speechconfig_identity_generated_test.go` in `apis/speech/v1alpha1`.
   - Added `SpeechConfig` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
   - `untriaged-bulk-generation` entry initialized in `apis/speech/judgement_queue.yaml` with `status: open`.
+
+### 2026-12-10 Triage judgement queue and finalize direct KRM types for SpeechConfig
+- **Context**: Greenfield Step 1b judgement queue triage and type finalization for `SpeechConfig` (Issue #17631).
+- **Details**:
+  - Inlined `parent.ProjectAndLocationRef` in `SpeechConfigSpec` replacing separate `ProjectRef` and `Location` fields.
+  - Converted `kmsKeyName` from `*string` to `KMSKeyNameRef *kmsv1beta1.KMSCryptoKeyRef` (`json:"kmsKeyNameRef,omitempty"`).
+  - Updated resource-docs URL in `speechconfig_types.go` to `https://cloud.google.com/speech-to-text/docs/reference/rest/v2/projects.locations.config`.
+  - Confirmed singleton identity semantics: `projects/{project}/locations/{location}/config` with `GetConfig`/`UpdateConfig` operations implements `identity.IdentityV2`.
+  - Resolved all entries in `apis/speech/judgement_queue.yaml` and marked `untriaged-bulk-generation` resolved (`edited`).
+  - Regenerated mappers and CRDs via `./apis/speech/generate.sh` and updated golden exception `alpha-missingfields.txt`.
+

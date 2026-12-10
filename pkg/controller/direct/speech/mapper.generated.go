@@ -25,6 +25,7 @@ package speech
 
 import (
 	pb "cloud.google.com/go/speech/apiv2/speechpb"
+	krmkmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	krmspeechv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/speech/v1alpha1"
 	krmspeechv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/speech/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
@@ -226,7 +227,9 @@ func SpeechConfigSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Confi
 	}
 	out := &krmspeechv1alpha1.SpeechConfigSpec{}
 	// MISSING: Name
-	out.KMSKeyName = direct.LazyPtr(in.GetKmsKeyName())
+	if in.GetKmsKeyName() != "" {
+		out.KMSKeyNameRef = &krmkmsv1beta1.KMSCryptoKeyRef{External: in.GetKmsKeyName()}
+	}
 	return out
 }
 func SpeechConfigSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmspeechv1alpha1.SpeechConfigSpec) *pb.Config {
@@ -235,7 +238,9 @@ func SpeechConfigSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmspeechv
 	}
 	out := &pb.Config{}
 	// MISSING: Name
-	out.KmsKeyName = direct.ValueOf(in.KMSKeyName)
+	if in.KMSKeyNameRef != nil {
+		out.KmsKeyName = in.KMSKeyNameRef.External
+	}
 	return out
 }
 func SpeechCustomClassObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.CustomClass) *krmspeechv1alpha1.SpeechCustomClassObservedState {

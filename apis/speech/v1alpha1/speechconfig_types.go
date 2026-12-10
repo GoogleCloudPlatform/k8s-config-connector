@@ -14,14 +14,14 @@
 
 // API sources for SpeechConfig, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/1765b559c42386788ff0c6412491277b4791107a/google/cloud/speech/v2/cloud_speech.proto
-// +kcc:source:service-docs=https://cloud.google.com/speech-to-text/docs/quickstart-protocol
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/speech-to-text/docs/quickstart-protocol/reference/rest/v2/projects.locations.config
+// +kcc:source:service-docs=https://cloud.google.com/speech-to-text/docs
+// +kcc:source:resource-docs=https://cloud.google.com/speech-to-text/docs/reference/rest/v2/projects.locations.config
 
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	parent "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/parent"
+	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -32,14 +32,11 @@ var SpeechConfigGVK = GroupVersion.WithKind("SpeechConfig")
 // +kcc:spec:proto=google.cloud.speech.v2.Config
 // +kcc:required-from-proto
 type SpeechConfigSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
+	*parent.ProjectAndLocationRef `json:",inline"`
 
 	// The SpeechConfig name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
+
 	// Optional. An optional [KMS key
 	//  name](https://cloud.google.com/kms/docs/resource-hierarchy#keys) that if
 	//  present, will be used to encrypt Speech-to-Text resources at-rest. Updating
@@ -47,7 +44,7 @@ type SpeechConfigSpec struct {
 	//  resources will be encrypted using this key. The expected format is
 	//  `projects/{project}/locations/{location}/keyRings/{key_ring}/cryptoKeys/{crypto_key}`.
 	// +kcc:proto:field=google.cloud.speech.v2.Config.kms_key_name
-	KMSKeyName *string `json:"kmsKeyName,omitempty"`
+	KMSKeyNameRef *kmsv1beta1.KMSCryptoKeyRef `json:"kmsKeyNameRef,omitempty"`
 }
 
 // SpeechConfigStatus defines the config connector machine state of SpeechConfig
