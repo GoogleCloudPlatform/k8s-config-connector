@@ -1,0 +1,12 @@
+- caisURL: //compute.googleapis.com/projects/${projectId}/global/crossSiteNetworks/computewiregroup-maximal-dep-${uniqueId}
+  group: compute.cnrm.cloud.google.com
+  kind: ComputeCrossSiteNetwork
+  name: computewiregroup-maximal-dep-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1
+- caisURL: //compute.googleapis.com/projects/${projectId}/global/crossSiteNetworks/computewiregroup-maximal-dep-${uniqueId}/wireGroups/computewiregroup-maximal-${uniqueId}
+  group: compute.cnrm.cloud.google.com
+  kind: ComputeWireGroup
+  name: computewiregroup-maximal-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1

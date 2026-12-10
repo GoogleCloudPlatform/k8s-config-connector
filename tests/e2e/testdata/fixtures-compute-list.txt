@@ -57,6 +57,8 @@ pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computestoragepool/comp
 pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computestoragepool/computestoragepool-minimal
 pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computevmextensionpolicy/computevmextensionpolicy-maximal
 pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computevmextensionpolicy/computevmextensionpolicy-minimal
+pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computewiregroup/computewiregroup-maximal
+pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computewiregroup/computewiregroup-minimal
 pkg/test/resourcefixture/testdata/basic/compute/v1beta1/computeaddress/computeaddressipcollection
 pkg/test/resourcefixture/testdata/basic/compute/v1beta1/computeaddress/computeaddressipcollection-direct
 pkg/test/resourcefixture/testdata/basic/compute/v1beta1/computeaddress/globalcomputeaddress
