@@ -114,24 +114,32 @@ entries:
     group: networkconnectivity.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: inlined *parent.ProjectAndLocationRef, preserved labels in spec, moved etag to observedState
   - kind: NetworkConnectivityServiceClass
     group: networkconnectivity.cnrm.cloud.google.com
     reason: identity-root-unknown
     detail: pattern "projects/{project}/locations/{location}/serviceClasses/{service_class}" contains ancestor segment(s) projects/{project}, locations/{location} with no matching reference or field on NetworkConnectivityServiceClassSpec
-    status: open
+    status: resolved
+    resolution: edited
+    note: inlined *parent.ProjectAndLocationRef resolves project and location in identity
   - kind: NetworkConnectivityServiceClass
     group: networkconnectivity.cnrm.cloud.google.com
     field: .spec.etag
     reason: etag-in-spec
     detail: etag was generated in the Spec because the proto does not mark it OUTPUT_ONLY; confirm whether it belongs in status.observedState
-    status: open
+    status: resolved
+    resolution: edited
+    note: moved etag from spec to observedState
   - kind: NetworkConnectivityServiceClass
     group: networkconnectivity.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
-    status: open
+    status: resolved
+    resolution: edited
+    note: replaced ProjectRef and Location with inlined *parent.ProjectAndLocationRef
   - kind: NetworkConnectivityServiceConnectionToken
     group: networkconnectivity.cnrm.cloud.google.com
     reason: untriaged-bulk-generation

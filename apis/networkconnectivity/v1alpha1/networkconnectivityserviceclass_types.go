@@ -20,7 +20,7 @@
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	parent "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/parent"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -29,11 +29,7 @@ import (
 // +kcc:spec:proto=google.cloud.networkconnectivity.v1.ServiceClass
 // +kcc:required-from-proto
 type NetworkConnectivityServiceClassSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
+	*parent.ProjectAndLocationRef `json:",inline"`
 
 	// The NetworkConnectivityServiceClass name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
@@ -44,12 +40,6 @@ type NetworkConnectivityServiceClassSpec struct {
 	// A description of this resource.
 	// +kcc:proto:field=google.cloud.networkconnectivity.v1.ServiceClass.description
 	Description *string `json:"description,omitempty"`
-
-	// Optional. The etag is computed by the server, and may be sent on update and
-	//  delete requests to ensure the client has an up-to-date value before
-	//  proceeding.
-	// +kcc:proto:field=google.cloud.networkconnectivity.v1.ServiceClass.etag
-	Etag *string `json:"etag,omitempty"`
 }
 
 // NetworkConnectivityServiceClassStatus defines the config connector machine state of NetworkConnectivityServiceClass
@@ -84,6 +74,12 @@ type NetworkConnectivityServiceClassObservedState struct {
 	// Output only. Time when the ServiceClass was updated.
 	// +kcc:proto:field=google.cloud.networkconnectivity.v1.ServiceClass.update_time
 	UpdateTime *string `json:"updateTime,omitempty"`
+
+	// Optional. The etag is computed by the server, and may be sent on update and
+	//  delete requests to ensure the client has an up-to-date value before
+	//  proceeding.
+	// +kcc:proto:field=google.cloud.networkconnectivity.v1.ServiceClass.etag
+	Etag *string `json:"etag,omitempty"`
 }
 
 // +genclient

@@ -126,3 +126,17 @@
   2. Generated `networkconnectivitygroup_types.go`, identity, reference, and CRD for `NetworkConnectivityGroup`.
   3. Added `NetworkConnectivityGroup` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
   4. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`.
+
+### [2026-12-10] NetworkConnectivityServiceClass types, identity, and judgement queue triage
+- **Context**: Triaging judgement queue and finalizing KRM types and identity for Greenfield resource `NetworkConnectivityServiceClass`.
+- **Problem**:
+  1. `NetworkConnectivityServiceClass` had open judgement entries: `untriaged-bulk-generation`, `identity-root-unknown`, `etag-in-spec`, and `location-or-parent-ref`.
+  2. `NetworkConnectivityServiceClass` is a regional project-parented resource with pattern `projects/{project}/locations/{location}/serviceClasses/{service_class}`.
+- **Solution**:
+  1. Replaced separate `ProjectRef` and `Location` with inlined `*parent.ProjectAndLocationRef`.
+  2. Moved `etag` from `spec` to `status.observedState`.
+  3. Preserved `spec.labels` as required for greenfield direct resources.
+  4. Ran `apis/networkconnectivity/generate.sh` to regenerate identity, CRDs, and deepcopy implementations.
+  5. Resolved all judgement queue entries in `apis/networkconnectivity/judgement_queue.yaml`.
+  6. Re-recorded apichecks golden exceptions (`alpha-missingfields.txt` and `spec_dislike_etag.txt`), removing `spec.etag` entries.
+- **Impact**: Clean direct KRM types, identity, reference, and triaged judgement queue for `NetworkConnectivityServiceClass`, ready for Step 2 controller implementation.
