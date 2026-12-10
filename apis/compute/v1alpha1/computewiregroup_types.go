@@ -15,13 +15,11 @@
 // API sources for ComputeWireGroup, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/1765b559c42386788ff0c6412491277b4791107a/google/cloud/compute/v1/compute.proto
 // +kcc:source:service-docs=https://developers.google.com/compute/docs/reference/latest/
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/compute/docs/reference/rest
+// +kcc:source:resource-docs=https://cloud.google.com/compute/docs/reference/rest/v1/wireGroups
 
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -32,14 +30,14 @@ var ComputeWireGroupGVK = GroupVersion.WithKind("ComputeWireGroup")
 // +kcc:spec:proto=google.cloud.compute.v1.WireGroup
 // +kcc:required-from-proto
 type ComputeWireGroupSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
+	// The ComputeCrossSiteNetwork that this resource belongs to.
+	// +required
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="parentRef is immutable"
+	ParentRef *ComputeCrossSiteNetworkRef `json:"parentRef"`
 
 	// The ComputeWireGroup name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
+
 	// Indicates whether the wires in the wire group are enabled. When false, the
 	//  wires in the wire group are disabled. When true and when
 	//  there is simultaneously no wire-specific override of `adminEnabled` to
@@ -59,21 +57,47 @@ type ComputeWireGroupSpec struct {
 	// +kcc:proto:field=google.cloud.compute.v1.WireGroup.endpoints
 	Endpoints map[string]WireGroupEndpoint `json:"endpoints,omitempty"`
 
-	// Output only. [Output Only] Indicates whether there are wire changes yet to be processed.
-	// +kcc:proto:field=google.cloud.compute.v1.WireGroup.reconciling
-	Reconciling *bool `json:"reconciling,omitempty"`
-
-	// Output only. Topology details for the wire group configuration.
-	// +kcc:proto:field=google.cloud.compute.v1.WireGroup.topology
-	Topology *WireGroupTopology `json:"topology,omitempty"`
-
 	// Properties for all wires in the wire group.
 	// +kcc:proto:field=google.cloud.compute.v1.WireGroup.wire_properties
 	WireProperties *WireProperties `json:"wireProperties,omitempty"`
+}
 
-	// Output only. The single/redundant wire(s) managed by the wire group.
-	// +kcc:proto:field=google.cloud.compute.v1.WireGroup.wires
-	Wires []Wire `json:"wires,omitempty"`
+// +kcc:proto=google.cloud.compute.v1.WireGroupEndpointInterconnect
+type WireGroupEndpointInterconnect struct {
+	// Required. An Interconnect connection. You can specify the connection as
+	//  a partial or full URL. If the connection is in a different project from
+	//  the cross-site network, use a format that specifies the project. See
+	//  the following examples of partial and full URLs:
+	//
+	//
+	//
+	//        global/interconnects/NAME
+	//
+	//
+	//         projects/PROJECT_ID/global/interconnects/NAME
+	//
+	//      -
+	//        https://compute.googleapis.com/compute/projects/PROJECT_ID/global/interconnects/NAME
+	// +kcc:proto:field=google.cloud.compute.v1.WireGroupEndpointInterconnect.interconnect
+	InterconnectRef *ComputeInterconnectRef `json:"interconnectRef,omitempty"`
+
+	// Required. To configure the wire group for VLAN mode, enter a VLAN tag,
+	//  which is a number from `2` to `4093`. You can autoallocate a tag by
+	//  entering `0`. To configure the wire group for port mode, enter `-1`.
+	//  Review the following guidelines:
+	//
+	//     - A VLAN tag must be unique for an Interconnect connection across all
+	//     attachments and wire groups.
+	//     - Both endpoints of a wire must use the same VLAN tag value.
+	//     - Single wire and redundant type wire groups must have only one
+	//     VLAN tag.
+	//     - Port mode pseudowires must have a single VLAN tag with a value of
+	//     `-1` for both endpoints.
+	//     - Box and cross type wire groups must have two VLAN tags. The first
+	//     is for the same-zone pseudowire, and the second is for the cross-zone
+	//     pseudowire.
+	// +kcc:proto:field=google.cloud.compute.v1.WireGroupEndpointInterconnect.vlan_tags
+	VlanTags []int32 `json:"vlanTags,omitempty"`
 }
 
 // ComputeWireGroupStatus defines the config connector machine state of ComputeWireGroup
@@ -97,25 +121,33 @@ type ComputeWireGroupStatus struct {
 type ComputeWireGroupObservedState struct {
 	// Output only. [Output Only] Creation timestamp inRFC3339
 	//  text format.
-	// +kcc:guess=placement reason=no-field-behavior-on-message
 	// +kcc:proto:field=google.cloud.compute.v1.WireGroup.creation_timestamp
 	CreationTimestamp *string `json:"creationTimestamp,omitempty"`
 
 	// Output only. [Output Only] The unique identifier for the resource type. The server
 	//  generates this identifier.
-	// +kcc:guess=placement reason=no-field-behavior-on-message
 	// +kcc:proto:field=google.cloud.compute.v1.WireGroup.id
 	ID *uint64 `json:"id,omitempty"`
 
 	// Output only. [Output Only] Type of the resource. Alwayscompute#wireGroups for wire groups.
-	// +kcc:guess=placement reason=no-field-behavior-on-message
 	// +kcc:proto:field=google.cloud.compute.v1.WireGroup.kind
 	Kind *string `json:"kind,omitempty"`
 
+	// Output only. [Output Only] Indicates whether there are wire changes yet to be processed.
+	// +kcc:proto:field=google.cloud.compute.v1.WireGroup.reconciling
+	Reconciling *bool `json:"reconciling,omitempty"`
+
 	// Output only. [Output Only] Server-defined URL for the resource.
-	// +kcc:guess=placement reason=no-field-behavior-on-message
 	// +kcc:proto:field=google.cloud.compute.v1.WireGroup.self_link
 	SelfLink *string `json:"selfLink,omitempty"`
+
+	// Output only. Topology details for the wire group configuration.
+	// +kcc:proto:field=google.cloud.compute.v1.WireGroup.topology
+	Topology *WireGroupTopology `json:"topology,omitempty"`
+
+	// Output only. The single/redundant wire(s) managed by the wire group.
+	// +kcc:proto:field=google.cloud.compute.v1.WireGroup.wires
+	Wires []Wire `json:"wires,omitempty"`
 }
 
 // +genclient

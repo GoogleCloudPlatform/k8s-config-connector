@@ -4468,7 +4468,6 @@ type Wire struct {
 
 // +kcc:proto=google.cloud.compute.v1.WireEndpoint
 type WireEndpoint struct {
-	// +kcc:guess=possible-reference target=ComputeInterconnect
 	// +kcc:proto:field=google.cloud.compute.v1.WireEndpoint.interconnect
 	Interconnect *string `json:"interconnect,omitempty"`
 
@@ -4556,6 +4555,8 @@ type WireGroupEndpoint struct {
 	Interconnects map[string]WireGroupEndpointInterconnect `json:"interconnects,omitempty"`
 }
 
+/* found existing non-generated go type "WireGroupEndpointInterconnect", skipping
+
 // +kcc:proto=google.cloud.compute.v1.WireGroupEndpointInterconnect
 type WireGroupEndpointInterconnect struct {
 	// Required. An Interconnect connection. You can specify the connection as
@@ -4572,7 +4573,6 @@ type WireGroupEndpointInterconnect struct {
 	//
 	//      -
 	//        https://compute.googleapis.com/compute/projects/PROJECT_ID/global/interconnects/NAME
-	// +kcc:guess=possible-reference target=ComputeInterconnect
 	// +kcc:proto:field=google.cloud.compute.v1.WireGroupEndpointInterconnect.interconnect
 	Interconnect *string `json:"interconnect,omitempty"`
 
@@ -4594,6 +4594,7 @@ type WireGroupEndpointInterconnect struct {
 	// +kcc:proto:field=google.cloud.compute.v1.WireGroupEndpointInterconnect.vlan_tags
 	VlanTags []int32 `json:"vlanTags,omitempty"`
 }
+*/
 
 // +kcc:proto=google.cloud.compute.v1.WireGroupTopology
 type WireGroupTopology struct {
