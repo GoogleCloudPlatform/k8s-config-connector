@@ -58,4 +58,14 @@
   6. Recorded golden HTTP logs against real GCP (`cnrm-barni-4`) using `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`. Both minimal and maximal fixtures passed all 7/7 lifecycle validation checks.
   7. Removed `ObservabilityLink` from `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` as all spec fields are now covered by test fixtures.
 
+### [2026-12-10] ObservabilitySetting Prepopulation
+- **Context**: Prepopulating direct KRM types, identity, and judgement queue for `ObservabilitySetting` under `apis/observability/v1alpha1`.
+- **Decisions**:
+  1. Configured `apis/observability/generate.sh` with `generate-types` and `generate-identity` for `ObservabilitySetting:Settings` using `--prepopulate-resource`. The singular kind name `ObservabilitySetting` conforms to KCC conventions and prevents kind name violation errors.
+  2. Generated `observabilitysetting_types.go`, `observabilitysetting_identity.generated.go`, `observabilitysetting_reference.generated.go`, `observabilitysetting_identity_generated_test.go`, CRD, and updated `mapper.generated.go` and `types.generated.go`.
+  3. Added `ObservabilitySetting` in strict alphabetical order to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  4. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`.
+  5. Kept all findings in `apis/observability/judgement_queue.yaml` with `status: open` for Step 1b triage.
+
+
 

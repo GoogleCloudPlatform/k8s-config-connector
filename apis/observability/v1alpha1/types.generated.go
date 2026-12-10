@@ -17,36 +17,47 @@
 // krm.group: observability.cnrm.cloud.google.com
 // krm.version: v1alpha1
 // proto.service: google.cloud.observability.v1
-// resource: ObservabilityLink:Link
+// resource: ObservabilitySetting:Settings
 
 package v1alpha1
 
-/* found existing non-generated go type with proto tag "google.cloud.observability.v1.Link", skipping
+/* found existing non-generated go type with proto tag "google.cloud.observability.v1.Settings", skipping
 
-// +kcc:proto=google.cloud.observability.v1.Link
-type Link struct {
-	// Identifier. Name of the link. The format is:
-	//
-	//      projects/[PROJECT_ID]/locations/[LOCATION]/buckets/[BUCKET_ID]/datasets/[DATASET_ID]/links/[LINK_ID]
-	// +kcc:proto:field=google.cloud.observability.v1.Link.name
+// +kcc:proto=google.cloud.observability.v1.Settings
+type Settings struct {
+	// Identifier. The resource name of the settings.
+	// +kcc:proto:field=google.cloud.observability.v1.Settings.name
 	Name *string `json:"name,omitempty"`
 
-	// Optional. A user friendly display name.
-	// +kcc:proto:field=google.cloud.observability.v1.Link.display_name
-	DisplayName *string `json:"displayName,omitempty"`
+	// Optional. The location which should be used when any regional resources are
+	//  provisioned by Google Cloud.
+	// +kcc:proto:field=google.cloud.observability.v1.Settings.default_storage_location
+	DefaultStorageLocation *string `json:"defaultStorageLocation,omitempty"`
 
-	// Optional. Description of the link.
-	// +kcc:proto:field=google.cloud.observability.v1.Link.description
-	Description *string `json:"description,omitempty"`
+	// Optional. The resource name for the configured Cloud KMS key.
+	//
+	//  KMS key name format:
+	//
+	//      "projects/[PROJECT_ID]/locations/[LOCATION]/keyRings/[KEYRING]/cryptoKeys/[KEY]"
+	//
+	//  For example:
+	//
+	//    `"projects/my-project/locations/us-central1/keyRings/my-ring/cryptoKeys/my-key"`
+	// +kcc:proto:field=google.cloud.observability.v1.Settings.kms_key_name
+	KMSKeyName *string `json:"kmsKeyName,omitempty"`
 }
 */
 
-/* found existing non-generated go type with proto tag "google.cloud.observability.v1.Link", skipping
+/* found existing non-generated go type with proto tag "google.cloud.observability.v1.Settings", skipping
 
-// +kcc:observedstate:proto=google.cloud.observability.v1.Link
-type LinkObservedState struct {
-	// Output only. Create timestamp.
-	// +kcc:proto:field=google.cloud.observability.v1.Link.create_time
-	CreateTime *string `json:"createTime,omitempty"`
+// +kcc:observedstate:proto=google.cloud.observability.v1.Settings
+type SettingsObservedState struct {
+	// Output only. The service account for the given resource container, such as
+	//  project or folder. This will be used by Cloud Observability to perform
+	//  actions in the container's project like access KMS keys or create Links.
+	//  Always the same service account per resource container regardless of
+	//  region.
+	// +kcc:proto:field=google.cloud.observability.v1.Settings.service_account_id
+	ServiceAccountID *string `json:"serviceAccountID,omitempty"`
 }
 */
