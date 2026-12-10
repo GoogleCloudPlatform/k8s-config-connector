@@ -171,3 +171,17 @@
   - Both fixtures passed all 7 automated checks (V1 through V7) in `_http_report.md` with complete and clean CREATE -> UPDATE -> RE-RECONCILE -> DELETE lifecycles.
   - Re-recorded `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` verifying complete coverage for `description`, `labels`, and `parentRef`.
 
+### [2026-12-10] NetAppBackup Greenfield Direct Controller
+- **Context**: Greenfield Step 2 implementation (direct controller, fuzzer, and E2E fixtures recorded against real GCP) for `NetAppBackup` (`netapp.cnrm.cloud.google.com/v1alpha1`).
+- **Generation & Fuzzer**:
+  - Generated deterministic controller and fuzzer via `controllerbuilder generate-controller` and `generate-fuzzer --prepopulate-resource`.
+  - Configured `f.SpecField(".ontap_source")` in `netappbackup_fuzzer.generated.go` to handle the spec field `ontapSource` during round-trip fuzzing. Verified 200-seed round-trip tests pass.
+  - Registered `NetAppBackup` in `pkg/controller/resourceconfig/static_config.go` using `dev/tasks/generate_static_config.py`.
+- **GCP NetApp Volumes API Behaviors & Normalization**:
+  - `source_volume` / `source_snapshot` Project Number vs Project ID: GCP returns `source_volume` and `source_snapshot` populated with the GCP project number (`projects/<number>/...`) instead of the project ID. In addition, `source_volume` and `source_snapshot` are create-only immutable fields in GCP NetApp Backup API; including `source_volume` in `updateMask` causes GCP to fail with `400: invalid update_mask path "source_volume"`.
+  - Added a `normalize` callback to `common.CompareGreenfieldSpec` in `BackupAdapter.Update` that checks whether the location and volume name (or snapshot name) match between desired and actual. When they match, `normalize` aligns the desired proto field to the actual value, avoiding false diffs and invalid `updateMask` paths.
+- **Fixtures & Real GCP Verification**:
+  - Created `netappbackup-minimal` and `netappbackup-maximal` fixtures under `pkg/test/resourcefixture/testdata/basic/netapp/v1alpha1/netappbackup/` with dependencies (`NetAppBackupVault`, `NetAppStoragePool`, and `NetAppVolume` with `backupConfig.backupVaultRef`).
+  - Recorded golden HTTP logs and KRM objects against real GCP (`RECORD_AUDIT_PROBE=1 ./hack/record-gcp`).
+  - Both minimal and maximal fixtures passed all 7 automated checks (V1 through V7) in `_http_report.md` with complete and clean CREATE -> UPDATE (mutating description and labels) -> RE-RECONCILE -> DELETE lifecycles.
+
