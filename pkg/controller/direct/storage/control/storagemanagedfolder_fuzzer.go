@@ -38,7 +38,6 @@ func storageManagedFolderFuzzer() fuzztesting.KRMFuzzer {
 	f.StatusFields.Insert(".update_time")
 
 	f.UnimplementedFields.Insert(".name") // special field
-	f.UnimplementedFields.Insert(".rapid_cache_config")
 
 	f.Unimplemented_NotYetTriaged(".rapid_cache_config")
 

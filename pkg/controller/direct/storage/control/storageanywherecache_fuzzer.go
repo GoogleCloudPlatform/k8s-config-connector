@@ -44,7 +44,6 @@ func StorageAnywhereCacheFuzzer() fuzztesting.KRMFuzzer {
 	f.StatusFields.Insert(".pending_update")
 
 	f.UnimplementedFields.Insert(".name") // special field
-	f.UnimplementedFields.Insert(".ingest_on_write")
 
 	f.Unimplemented_NotYetTriaged(".ingest_on_write")
 
