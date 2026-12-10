@@ -68,6 +68,44 @@ func ObservabilityLinkSpec_ToProto(mapCtx *direct.MapContext, in *krm.Observabil
 	out.Description = direct.ValueOf(in.Description)
 	return out
 }
+func ObservabilityScopeObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Scope) *krm.ObservabilityScopeObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ObservabilityScopeObservedState{}
+	// MISSING: Name
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	return out
+}
+func ObservabilityScopeObservedState_ToProto(mapCtx *direct.MapContext, in *krm.ObservabilityScopeObservedState) *pb.Scope {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Scope{}
+	// MISSING: Name
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	return out
+}
+func ObservabilityScopeSpec_FromProto(mapCtx *direct.MapContext, in *pb.Scope) *krm.ObservabilityScopeSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ObservabilityScopeSpec{}
+	// MISSING: Name
+	out.LogScope = direct.LazyPtr(in.GetLogScope())
+	out.TraceScope = direct.LazyPtr(in.GetTraceScope())
+	return out
+}
+func ObservabilityScopeSpec_ToProto(mapCtx *direct.MapContext, in *krm.ObservabilityScopeSpec) *pb.Scope {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Scope{}
+	// MISSING: Name
+	out.LogScope = direct.ValueOf(in.LogScope)
+	out.TraceScope = direct.ValueOf(in.TraceScope)
+	return out
+}
 func ObservabilitySettingObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Settings) *krm.ObservabilitySettingObservedState {
 	if in == nil {
 		return nil
