@@ -834,4 +834,18 @@
   - Verified `apis/compute/generate.sh` idempotency.
   - All tests in `apis/compute/...`, `pkg/controller/direct/compute/...`, `pkg/gcpurls/...`, and `tests/apichecks/...` passed cleanly.
 
+### [2026-12-10] Greenfield: Prepopulate direct KRM types, identity, and judgement queue for ComputeWireGroup
+- **Context**: Prepopulating direct KRM types, identity, and judgement queue for `ComputeWireGroup` (issue #17548) following Greenfield Step 1a (`prepopulate/SKILL.md`).
+- **Proto & Client Support**:
+  - `WireGroup` is defined in Google Cloud Compute Engine v1 (`google.cloud.compute.v1`) and managed via the `WireGroups` service (`cloud.google.com/go/compute/apiv1.WireGroupsClient`) with URL pattern `projects/{project}/global/crossSiteNetworks/{crossSiteNetwork}/wireGroups/{wireGroup}`.
+  - Appended `WireGroup`, `WireGroups`, and associated request/helper messages to `dev/tools/controllerbuilder/generate-proto.sh`, following the established Compute v1 pattern (`CrossSiteNetwork`, `InstantSnapshotGroup`, `RolloutPlan`, `CompositeHealthCheck`).
+- **Scaffolding & Identity**:
+  - Configured `apis/compute/generate.sh` with `generate-types --prepopulate-resource` and `generate-identity --pattern ComputeWireGroup="projects/{project}/global/crossSiteNetworks/{crossSiteNetwork}/wireGroups/{wireGroup}"`.
+  - Added `ComputeWireGroup` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  - Generated `ComputeWireGroup` types, deepcopy, CRD, identity, references, mapper, and judgement queue entries.
+- **Verification**:
+  - Added golden entries for `computewiregroups` to `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+  - Verified `apis/compute/generate.sh` idempotency.
+  - All tests in `apis/compute/...`, `pkg/controller/direct/compute/...`, `pkg/gcpurls/...`, and `tests/apichecks/...` passed cleanly.
+
 

@@ -152,6 +152,7 @@ BLOCKED_KINDS=(
     "ComputeNotificationEndpoint"
     "ComputePublicAdvertisedPrefix"
     "ComputeRoutePolicy"
+    "ComputeWireGroup"
     "ConfigAutoMigrationConfig"
     "ContactCenterInsightsConversation"
     "DatabaseMigrationConnectionProfile"

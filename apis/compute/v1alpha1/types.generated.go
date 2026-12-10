@@ -49,6 +49,7 @@
 // resource: ComputeLicense:License
 // resource: ComputePublicAdvertisedPrefix:PublicAdvertisedPrefix
 // resource: ComputeRoutePolicy:RoutePolicy
+// resource: ComputeWireGroup:WireGroup
 
 package v1alpha1
 
@@ -4434,6 +4435,216 @@ type Warnings struct {
 }
 */
 
+// +kcc:proto=google.cloud.compute.v1.Wire
+type Wire struct {
+	// Output only. [Output Only] Indicates whether the wire is enabled.
+	//  When false, the wire is disabled. When true and when the wire group of
+	//  the wire is also enabled, the wire is enabled. Defaults to true.
+	// +kcc:proto:field=google.cloud.compute.v1.Wire.admin_enabled
+	AdminEnabled *bool `json:"adminEnabled,omitempty"`
+
+	// Output only. Wire endpoints are specific Interconnect connections.
+	// +kcc:proto:field=google.cloud.compute.v1.Wire.endpoints
+	Endpoints []WireEndpoint `json:"endpoints,omitempty"`
+
+	// Output only. [Output Only] A label that identifies the wire. The format of this label
+	//  combines the existing labels of the wire group endpoints and Interconnect
+	//  connections used by this wire in alphabetical order as follows:
+	//  `ENDPOINT_A+CONNECTION_A1,ENDPOINT_B+CONNECTION_B1`, where:
+	//
+	//     - ENDPOINT_A and ENDPOINT_B: are the labels
+	//     that you entered as map keys when you specified the wire group endpoint
+	//     objects.
+	//     - CONNECTION_A1 and CONNECTION_B1: are the
+	//     labels that you entered as map keys when you specified the wire group
+	//     Interconnect objects.
+	// +kcc:proto:field=google.cloud.compute.v1.Wire.label
+	Label *string `json:"label,omitempty"`
+
+	// Output only. [Output Only] Properties of the wire.
+	// +kcc:proto:field=google.cloud.compute.v1.Wire.wire_properties
+	WireProperties *WireProperties `json:"wireProperties,omitempty"`
+}
+
+// +kcc:proto=google.cloud.compute.v1.WireEndpoint
+type WireEndpoint struct {
+	// +kcc:guess=possible-reference target=ComputeInterconnect
+	// +kcc:proto:field=google.cloud.compute.v1.WireEndpoint.interconnect
+	Interconnect *string `json:"interconnect,omitempty"`
+
+	// +kcc:proto:field=google.cloud.compute.v1.WireEndpoint.vlan_tag
+	VlanTag *int32 `json:"vlanTag,omitempty"`
+}
+
+/* found existing non-generated go type with proto tag "google.cloud.compute.v1.WireGroup", skipping
+
+// +kcc:proto=google.cloud.compute.v1.WireGroup
+type WireGroup struct {
+	// Indicates whether the wires in the wire group are enabled. When false, the
+	//  wires in the wire group are disabled. When true and when
+	//  there is simultaneously no wire-specific override of `adminEnabled` to
+	//  false, a given wire is enabled. Defaults to true.
+	// +kcc:proto:field=google.cloud.compute.v1.WireGroup.admin_enabled
+	AdminEnabled *bool `json:"adminEnabled,omitempty"`
+
+	// Output only. [Output Only] Creation timestamp inRFC3339
+	//  text format.
+	// +kcc:proto:field=google.cloud.compute.v1.WireGroup.creation_timestamp
+	CreationTimestamp *string `json:"creationTimestamp,omitempty"`
+
+	// An optional description of the wire group.
+	// +kcc:proto:field=google.cloud.compute.v1.WireGroup.description
+	Description *string `json:"description,omitempty"`
+
+	// A map that contains the logical endpoints of the wire group. Specify
+	//  key-value pairs for the map as follows:
+	//
+	//     - Key: an RFC1035 user-specified label.
+	//     - Value: an Endpoint object.
+	// +kcc:proto:field=google.cloud.compute.v1.WireGroup.endpoints
+	Endpoints map[string]WireGroupEndpoint `json:"endpoints,omitempty"`
+
+	// Output only. [Output Only] The unique identifier for the resource type. The server
+	//  generates this identifier.
+	// +kcc:proto:field=google.cloud.compute.v1.WireGroup.id
+	ID *uint64 `json:"id,omitempty"`
+
+	// Output only. [Output Only] Type of the resource. Alwayscompute#wireGroups for wire groups.
+	// +kcc:proto:field=google.cloud.compute.v1.WireGroup.kind
+	Kind *string `json:"kind,omitempty"`
+
+	// Name of the resource. Provided by the client when the resource is created.
+	//  The name must be 1-63 characters long, and comply withRFC1035.
+	//  Specifically, the name must be 1-63 characters long and match the regular
+	//  expression `[a-z]([-a-z0-9]*[a-z0-9])?` which means the first
+	//  character must be a lowercase letter, and all following characters must
+	//  be a dash, lowercase letter, or digit, except the last character, which
+	//  cannot be a dash.
+	// +kcc:proto:field=google.cloud.compute.v1.WireGroup.name
+	Name *string `json:"name,omitempty"`
+
+	// Output only. [Output Only] Indicates whether there are wire changes yet to be processed.
+	// +kcc:proto:field=google.cloud.compute.v1.WireGroup.reconciling
+	Reconciling *bool `json:"reconciling,omitempty"`
+
+	// Output only. [Output Only] Server-defined URL for the resource.
+	// +kcc:proto:field=google.cloud.compute.v1.WireGroup.self_link
+	SelfLink *string `json:"selfLink,omitempty"`
+
+	// Output only. Topology details for the wire group configuration.
+	// +kcc:proto:field=google.cloud.compute.v1.WireGroup.topology
+	Topology *WireGroupTopology `json:"topology,omitempty"`
+
+	// Properties for all wires in the wire group.
+	// +kcc:proto:field=google.cloud.compute.v1.WireGroup.wire_properties
+	WireProperties *WireProperties `json:"wireProperties,omitempty"`
+
+	// Output only. The single/redundant wire(s) managed by the wire group.
+	// +kcc:proto:field=google.cloud.compute.v1.WireGroup.wires
+	Wires []Wire `json:"wires,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.compute.v1.WireGroupEndpoint
+type WireGroupEndpoint struct {
+	// A map that contains the redundant Interconnect connections. Specify
+	//  key-value pairs for the map as follows:
+	//
+	//     - Key: an RFC1035 user-specified label.
+	//     - Value: an Interconnect object.
+	// +kcc:proto:field=google.cloud.compute.v1.WireGroupEndpoint.interconnects
+	Interconnects map[string]WireGroupEndpointInterconnect `json:"interconnects,omitempty"`
+}
+
+// +kcc:proto=google.cloud.compute.v1.WireGroupEndpointInterconnect
+type WireGroupEndpointInterconnect struct {
+	// Required. An Interconnect connection. You can specify the connection as
+	//  a partial or full URL. If the connection is in a different project from
+	//  the cross-site network, use a format that specifies the project. See
+	//  the following examples of partial and full URLs:
+	//
+	//
+	//
+	//        global/interconnects/NAME
+	//
+	//
+	//         projects/PROJECT_ID/global/interconnects/NAME
+	//
+	//      -
+	//        https://compute.googleapis.com/compute/projects/PROJECT_ID/global/interconnects/NAME
+	// +kcc:guess=possible-reference target=ComputeInterconnect
+	// +kcc:proto:field=google.cloud.compute.v1.WireGroupEndpointInterconnect.interconnect
+	Interconnect *string `json:"interconnect,omitempty"`
+
+	// Required. To configure the wire group for VLAN mode, enter a VLAN tag,
+	//  which is a number from `2` to `4093`. You can autoallocate a tag by
+	//  entering `0`. To configure the wire group for port mode, enter `-1`.
+	//  Review the following guidelines:
+	//
+	//     - A VLAN tag must be unique for an Interconnect connection across all
+	//     attachments and wire groups.
+	//     - Both endpoints of a wire must use the same VLAN tag value.
+	//     - Single wire and redundant type wire groups must have only one
+	//     VLAN tag.
+	//     - Port mode pseudowires must have a single VLAN tag with a value of
+	//     `-1` for both endpoints.
+	//     - Box and cross type wire groups must have two VLAN tags. The first
+	//     is for the same-zone pseudowire, and the second is for the cross-zone
+	//     pseudowire.
+	// +kcc:proto:field=google.cloud.compute.v1.WireGroupEndpointInterconnect.vlan_tags
+	VlanTags []int32 `json:"vlanTags,omitempty"`
+}
+
+// +kcc:proto=google.cloud.compute.v1.WireGroupTopology
+type WireGroupTopology struct {
+	// Output only. Topology details for all endpoints in the wire group.
+	// +kcc:proto:field=google.cloud.compute.v1.WireGroupTopology.endpoints
+	Endpoints []WireGroupTopologyEndpoint `json:"endpoints,omitempty"`
+}
+
+// +kcc:proto=google.cloud.compute.v1.WireGroupTopologyEndpoint
+type WireGroupTopologyEndpoint struct {
+	// Output only. The InterconnectLocation.city (metropolitan area designator) that all
+	//  interconnects are located in.
+	// +kcc:proto:field=google.cloud.compute.v1.WireGroupTopologyEndpoint.city
+	City *string `json:"city,omitempty"`
+
+	// Output only. Endpoint label from the wire group.
+	// +kcc:proto:field=google.cloud.compute.v1.WireGroupTopologyEndpoint.label
+	Label *string `json:"label,omitempty"`
+}
+
+// +kcc:proto=google.cloud.compute.v1.WireProperties
+type WireProperties struct {
+	// The configuration of the bandwidth allocation, one of the following:
+	//
+	//     - ALLOCATE_PER_WIRE: configures a separate unmetered bandwidth allocation
+	//     (and associated charges) for each wire in the group.
+	//     - SHARED_WITH_WIRE_GROUP: this is the default behavior, which configures
+	//     one unmetered bandwidth allocation for the wire group. The unmetered
+	//     bandwidth is divided equally across each wire in the group, but dynamic
+	//     throttling reallocates unused unmetered bandwidth from unused or underused
+	//     wires to other wires in the group.
+	//  Check the BandwidthAllocation enum for the list of possible values.
+	// +kcc:proto:field=google.cloud.compute.v1.WireProperties.bandwidth_allocation
+	BandwidthAllocation *string `json:"bandwidthAllocation,omitempty"`
+
+	// The unmetered bandwidth in Gigabits per second, using decimal units. `10`
+	//  is 10 Gbps, `100` is 100 Gbps. The bandwidth must be greater than 0.
+	// +kcc:proto:field=google.cloud.compute.v1.WireProperties.bandwidth_unmetered
+	BandwidthUnmetered *int64 `json:"bandwidthUnmetered,omitempty"`
+
+	// Response when a fault is detected in a pseudowire:
+	//
+	//     - NONE: default.
+	//     - DISABLE_PORT: set the port line protocol down when inline probes
+	//     detect a fault. This setting is only permitted on port mode
+	//     pseudowires.
+	//  Check the FaultResponse enum for the list of possible values.
+	// +kcc:proto:field=google.cloud.compute.v1.WireProperties.fault_response
+	FaultResponse *string `json:"faultResponse,omitempty"`
+}
+
 /* found existing non-generated go type "AcceleratorConfig", skipping
 
 // +kcc:proto=google.cloud.compute.v1beta.AcceleratorConfig
@@ -5125,5 +5336,29 @@ type StoragePoolObservedState struct {
 	// [Output Only] Server-defined URL for this resource's resource id.
 	// +kcc:proto:field=google.cloud.compute.v1.StoragePool.self_link_with_id
 	SelfLinkWithID *string `json:"selfLinkWithID,omitempty"`
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.cloud.compute.v1.WireGroup", skipping
+
+// +kcc:observedstate:proto=google.cloud.compute.v1.WireGroup
+type WireGroupObservedState struct {
+	// Output only. [Output Only] Creation timestamp inRFC3339
+	//  text format.
+	// +kcc:proto:field=google.cloud.compute.v1.WireGroup.creation_timestamp
+	CreationTimestamp *string `json:"creationTimestamp,omitempty"`
+
+	// Output only. [Output Only] The unique identifier for the resource type. The server
+	//  generates this identifier.
+	// +kcc:proto:field=google.cloud.compute.v1.WireGroup.id
+	ID *uint64 `json:"id,omitempty"`
+
+	// Output only. [Output Only] Type of the resource. Alwayscompute#wireGroups for wire groups.
+	// +kcc:proto:field=google.cloud.compute.v1.WireGroup.kind
+	Kind *string `json:"kind,omitempty"`
+
+	// Output only. [Output Only] Server-defined URL for the resource.
+	// +kcc:proto:field=google.cloud.compute.v1.WireGroup.self_link
+	SelfLink *string `json:"selfLink,omitempty"`
 }
 */

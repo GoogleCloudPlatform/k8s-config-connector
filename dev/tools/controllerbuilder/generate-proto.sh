@@ -2252,6 +2252,551 @@ service RegionCompositeHealthChecks {
 EOF
 fi
 
+# Patch compute v1 compute.proto to include WireGroup and WireGroups (which exists in apiv1/computepb) if missing
+if ! grep -q "message WireGroup " google/cloud/compute/v1/compute.proto; then
+cat >> google/cloud/compute/v1/compute.proto <<'EOF'
+
+// A pseudowire that connects two Interconnect connections.
+message Wire {
+  // Output only. [Output Only] Indicates whether the wire is enabled.
+  // When false, the wire is disabled. When true and when the wire group of
+  // the wire is also enabled, the wire is enabled. Defaults to true.
+  optional bool admin_enabled = 445675089;
+
+  // Output only. Wire endpoints are specific Interconnect connections.
+  repeated WireEndpoint endpoints = 287085950;
+
+  // Output only. [Output Only] A label that identifies the wire. The format of this label
+  // combines the existing labels of the wire group endpoints and Interconnect
+  // connections used by this wire in alphabetical order as follows:
+  // `ENDPOINT_A+CONNECTION_A1,ENDPOINT_B+CONNECTION_B1`, where:
+  //
+  //    - ENDPOINT_A and ENDPOINT_B: are the labels
+  //    that you entered as map keys when you specified the wire group endpoint
+  //    objects.
+  //    - CONNECTION_A1 and CONNECTION_B1: are the
+  //    labels that you entered as map keys when you specified the wire group
+  //    Interconnect objects.
+  optional string label = 102727412;
+
+  // Output only. [Output Only] Properties of the wire.
+  optional WireProperties wire_properties = 303111469;
+
+}
+
+// Wire endpoints are specific Interconnect connections.
+message WireEndpoint {
+  optional string interconnect = 224601230;
+
+  optional int32 vlan_tag = 514640574;
+
+}
+
+
+message WireGroup {
+  // Indicates whether the wires in the wire group are enabled. When false, the
+  // wires in the wire group are disabled. When true and when
+  // there is simultaneously no wire-specific override of `adminEnabled` to
+  // false, a given wire is enabled. Defaults to true.
+  optional bool admin_enabled = 445675089;
+
+  // Output only. [Output Only] Creation timestamp inRFC3339
+  // text format.
+  optional string creation_timestamp = 30525366;
+
+  // An optional description of the wire group.
+  optional string description = 422937596;
+
+  // A map that contains the logical endpoints of the wire group. Specify
+  // key-value pairs for the map as follows:
+  //
+  //    - Key: an RFC1035 user-specified label.
+  //    - Value: an Endpoint object.
+  map<string, WireGroupEndpoint> endpoints = 287085950;
+
+  // Output only. [Output Only] The unique identifier for the resource type. The server
+  // generates this identifier.
+  optional uint64 id = 3355;
+
+  // Output only. [Output Only] Type of the resource. Alwayscompute#wireGroups for wire groups.
+  optional string kind = 3292052;
+
+  // Name of the resource. Provided by the client when the resource is created.
+  // The name must be 1-63 characters long, and comply withRFC1035.
+  // Specifically, the name must be 1-63 characters long and match the regular
+  // expression `[a-z]([-a-z0-9]*[a-z0-9])?` which means the first
+  // character must be a lowercase letter, and all following characters must
+  // be a dash, lowercase letter, or digit, except the last character, which
+  // cannot be a dash.
+  optional string name = 3373707;
+
+  // Output only. [Output Only] Indicates whether there are wire changes yet to be processed.
+  optional bool reconciling = 432155787;
+
+  // Output only. [Output Only] Server-defined URL for the resource.
+  optional string self_link = 456214797;
+
+  // Output only. Topology details for the wire group configuration.
+  optional WireGroupTopology topology = 122274415;
+
+  // Properties for all wires in the wire group.
+  optional WireProperties wire_properties = 303111469;
+
+  // Output only. The single/redundant wire(s) managed by the wire group.
+  repeated Wire wires = 113139854;
+
+}
+
+// A logical endpoint for the wire group. An endpoint represents a metro that
+// contains redundant Interconnect connections. A wire group is created
+// between two endpoints.
+message WireGroupEndpoint {
+  // A map that contains the redundant Interconnect connections. Specify
+  // key-value pairs for the map as follows:
+  //
+  //    - Key: an RFC1035 user-specified label.
+  //    - Value: an Interconnect object.
+  map<string, WireGroupEndpointInterconnect> interconnects = 520187301;
+
+}
+
+// The redundant Interconnect connections for this endpoint.
+message WireGroupEndpointInterconnect {
+  // Required. An Interconnect connection. You can specify the connection as
+  // a partial or full URL. If the connection is in a different project from
+  // the cross-site network, use a format that specifies the project. See
+  // the following examples of partial and full URLs:
+  //
+  //
+  //
+  //       global/interconnects/NAME
+  //
+  //
+  //        projects/PROJECT_ID/global/interconnects/NAME
+  //
+  //     -
+  //       https://compute.googleapis.com/compute/projects/PROJECT_ID/global/interconnects/NAME
+  optional string interconnect = 224601230;
+
+  // Required. To configure the wire group for VLAN mode, enter a VLAN tag,
+  // which is a number from `2` to `4093`. You can autoallocate a tag by
+  // entering `0`. To configure the wire group for port mode, enter `-1`.
+  // Review the following guidelines:
+  //
+  //    - A VLAN tag must be unique for an Interconnect connection across all
+  //    attachments and wire groups.
+  //    - Both endpoints of a wire must use the same VLAN tag value.
+  //    - Single wire and redundant type wire groups must have only one
+  //    VLAN tag.
+  //    - Port mode pseudowires must have a single VLAN tag with a value of
+  //    `-1` for both endpoints.
+  //    - Box and cross type wire groups must have two VLAN tags. The first
+  //    is for the same-zone pseudowire, and the second is for the cross-zone
+  //    pseudowire.
+  repeated int32 vlan_tags = 384601461;
+
+}
+
+// Response for the list request.
+message WireGroupList {
+  optional string etag = 3123477;
+
+  // [Output Only] Unique identifier for the resource; defined by the server.
+  optional string id = 3355;
+
+  // A list of wire group resources.
+  repeated WireGroup items = 100526016;
+
+  // Output only. [Output Only] Type of the resource. Alwayscompute#wireGroups for wire groups.
+  optional string kind = 3292052;
+
+  // [Output Only] This token allows you to get the next page of results for
+  // list requests. If the number of results is larger thanmaxResults, use the nextPageToken as a value for
+  // the query parameter pageToken in the next list request.
+  // Subsequent list requests will have their own nextPageToken to
+  // continue paging through the results.
+  optional string next_page_token = 79797525;
+
+  // [Output Only] Server-defined URL for this resource.
+  optional string self_link = 456214797;
+
+  // Output only. [Output Only] Unreachable resources.
+  // end_interface: MixerListResponseWithEtagBuilder
+  repeated string unreachables = 243372063;
+
+  // [Output Only] Informational warning message.
+  optional Warning warning = 50704284;
+
+}
+
+// Topology details for the wire group.
+message WireGroupTopology {
+  // Output only. Topology details for all endpoints in the wire group.
+  repeated WireGroupTopologyEndpoint endpoints = 287085950;
+
+}
+
+// Topology details for a single wire group endpoint.
+message WireGroupTopologyEndpoint {
+  // Output only. The InterconnectLocation.city (metropolitan area designator) that all
+  // interconnects are located in.
+  optional string city = 3053931;
+
+  // Output only. Endpoint label from the wire group.
+  optional string label = 102727412;
+
+}
+
+// The properties of a wire.
+message WireProperties {
+
+  // The configuration of the bandwidth allocation, one of the following:
+  //
+  //    - ALLOCATE_PER_WIRE: configures a separate unmetered bandwidth allocation
+  //    (and associated charges) for each wire in the group.
+  //    - SHARED_WITH_WIRE_GROUP: this is the default behavior, which configures
+  //    one unmetered bandwidth allocation for the wire group. The unmetered
+  //    bandwidth is divided equally across each wire in the group, but dynamic
+  //    throttling reallocates unused unmetered bandwidth from unused or underused
+  //    wires to other wires in the group.
+  enum BandwidthAllocation {
+    // A value indicating that the enum field is not set.
+    UNDEFINED_BANDWIDTH_ALLOCATION = 0;
+
+    // Configures a separate unmetered bandwidth allocation (and associated
+    // charges) for each wire in the group.
+    ALLOCATE_PER_WIRE = 358730057;
+
+    // This is the default behavior. Configures one unmetered bandwidth
+    // allocation for the wire group. The unmetered bandwidth is divided equally
+    // across each wire in the group, but dynamic throttling reallocates unused
+    // unmetered bandwidth from unused or underused wires to other wires in the
+    // group.
+    SHARED_WITH_WIRE_GROUP = 286454628;
+
+  }
+
+  // Response when a fault is detected in a pseudowire:
+  //
+  //    - NONE: default.
+  //    - DISABLE_PORT: set the port line protocol down when inline probes
+  //    detect a fault. This setting is only permitted on port mode
+  //    pseudowires.
+  enum FaultResponse {
+    // A value indicating that the enum field is not set.
+    UNDEFINED_FAULT_RESPONSE = 0;
+
+    // Set the port line protocol down when inline probes detect a fault. This
+    // setting is only permitted on port mode pseudowires.
+    DISABLE_PORT = 287086488;
+
+    // Default.
+    NONE = 2402104;
+
+  }
+
+  // The configuration of the bandwidth allocation, one of the following:
+  //
+  //    - ALLOCATE_PER_WIRE: configures a separate unmetered bandwidth allocation
+  //    (and associated charges) for each wire in the group.
+  //    - SHARED_WITH_WIRE_GROUP: this is the default behavior, which configures
+  //    one unmetered bandwidth allocation for the wire group. The unmetered
+  //    bandwidth is divided equally across each wire in the group, but dynamic
+  //    throttling reallocates unused unmetered bandwidth from unused or underused
+  //    wires to other wires in the group.
+  // Check the BandwidthAllocation enum for the list of possible values.
+  optional string bandwidth_allocation = 90651950;
+
+  // The unmetered bandwidth in Gigabits per second, using decimal units. `10`
+  // is 10 Gbps, `100` is 100 Gbps. The bandwidth must be greater than 0.
+  optional int64 bandwidth_unmetered = 272650017;
+
+  // Response when a fault is detected in a pseudowire:
+  //
+  //    - NONE: default.
+  //    - DISABLE_PORT: set the port line protocol down when inline probes
+  //    detect a fault. This setting is only permitted on port mode
+  //    pseudowires.
+  // Check the FaultResponse enum for the list of possible values.
+  optional string fault_response = 353587646;
+
+}
+
+message DeleteWireGroupRequest {
+  string cross_site_network = 108192469 [(google.api.field_behavior) = REQUIRED];
+
+  // Project ID for this request.
+  string project = 227560217 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.cloud.operation_request_field) = "project"
+  ];
+
+  // An optional request ID to identify requests. Specify a unique request ID so
+  // that if you must retry your request, the server will know to ignore the
+  // request if it has already been completed.
+  //
+  // For example, consider a situation where you make an initial request and
+  // the request times out. If you make the request again with the same
+  // request ID, the server can check if original operation with the same
+  // request ID was received, and if so, will ignore the second request. This
+  // prevents clients from accidentally creating duplicate commitments.
+  //
+  // The request ID must be
+  // a valid UUID with the exception that zero UUID is not supported
+  // (00000000-0000-0000-0000-000000000000).
+  // end_interface: MixerMutationRequestBuilder
+  optional string request_id = 37109963;
+
+  // Name of the wire group resource to delete.
+  string wire_group = 122540613 [(google.api.field_behavior) = REQUIRED];
+
+}
+
+message GetWireGroupRequest {
+  string cross_site_network = 108192469 [(google.api.field_behavior) = REQUIRED];
+
+  // Project ID for this request.
+  string project = 227560217 [(google.api.field_behavior) = REQUIRED];
+
+  // Name of the wire group resource to return.
+  string wire_group = 122540613 [(google.api.field_behavior) = REQUIRED];
+
+}
+
+message InsertWireGroupRequest {
+  string cross_site_network = 108192469 [(google.api.field_behavior) = REQUIRED];
+
+  // Project ID for this request.
+  string project = 227560217 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.cloud.operation_request_field) = "project"
+  ];
+
+  // An optional request ID to identify requests. Specify a unique request ID so
+  // that if you must retry your request, the server will know to ignore the
+  // request if it has already been completed.
+  //
+  // For example, consider a situation where you make an initial request and
+  // the request times out. If you make the request again with the same
+  // request ID, the server can check if original operation with the same
+  // request ID was received, and if so, will ignore the second request. This
+  // prevents clients from accidentally creating duplicate commitments.
+  //
+  // The request ID must be
+  // a valid UUID with the exception that zero UUID is not supported
+  // (00000000-0000-0000-0000-000000000000).
+  // end_interface: MixerMutationRequestBuilder
+  optional string request_id = 37109963;
+
+  // [Input Only] Validate the new configuration, but don't create it.
+  optional bool validate_only = 242744629;
+
+  // The body resource for this request
+  WireGroup wire_group_resource = 117104840 [(google.api.field_behavior) = REQUIRED];
+
+}
+
+message ListWireGroupsRequest {
+  string cross_site_network = 108192469 [(google.api.field_behavior) = REQUIRED];
+
+  // A filter expression that filters resources listed in the response. Most
+  // Compute resources support two types of filter expressions:
+  // expressions that support regular expressions and expressions that follow
+  // API improvement proposal AIP-160.
+  // These two types of filter expressions cannot be mixed in one request.
+  //
+  // If you want to use AIP-160, your expression must specify the field name, an
+  // operator, and the value that you want to use for filtering. The value
+  // must be a string, a number, or a boolean. The operator
+  // must be either `=`, `!=`, `>`, `<`, `<=`, `>=` or `:`.
+  //
+  // For example, if you are filtering Compute Engine instances, you can
+  // exclude instances named `example-instance` by specifying
+  // `name != example-instance`.
+  //
+  // The `:*` comparison can be used to test whether a key has been defined.
+  // For example, to find all objects with `owner` label use:
+  // ```
+  // labels.owner:*
+  // ```
+  //
+  // You can also filter nested fields. For example, you could specify
+  // `scheduling.automaticRestart = false` to include instances only
+  // if they are not scheduled for automatic restarts. You can use filtering
+  // on nested fields to filter based onresource labels.
+  //
+  // To filter on multiple expressions, provide each separate expression within
+  // parentheses. For example:
+  // ```
+  // (scheduling.automaticRestart = true)
+  // (cpuPlatform = "Intel Skylake")
+  // ```
+  // By default, each expression is an `AND` expression. However, you
+  // can include `AND` and `OR` expressions explicitly.
+  // For example:
+  // ```
+  // (cpuPlatform = "Intel Skylake") OR
+  // (cpuPlatform = "Intel Broadwell") AND
+  // (scheduling.automaticRestart = true)
+  // ```
+  //
+  // If you want to use a regular expression, use the `eq` (equal) or `ne`
+  // (not equal) operator against a single un-parenthesized expression with or
+  // without quotes or against multiple parenthesized expressions. Examples:
+  //
+  // `fieldname eq unquoted literal`
+  // `fieldname eq 'single quoted literal'`
+  // `fieldname eq "double quoted literal"`
+  // `(fieldname1 eq literal) (fieldname2 ne "literal")`
+  //
+  // The literal value is interpreted as a regular expression using GoogleRE2 library syntax.
+  // The literal value must match the entire field.
+  //
+  // For example, to filter for instances that do not end with name "instance",
+  // you would use `name ne .*instance`.
+  //
+  // You cannot combine constraints on multiple fields using regular
+  // expressions.
+  optional string filter = 336120696;
+
+  // The maximum number of results per page that should be returned.
+  // If the number of available results is larger than `maxResults`,
+  // Compute Engine returns a `nextPageToken` that can be used to get
+  // the next page of results in subsequent list requests. Acceptable values are
+  // `0` to `500`, inclusive. (Default: `500`)
+  optional uint32 max_results = 54715419;
+
+  // Sorts list results by a certain order. By default, results
+  // are returned in alphanumerical order based on the resource name.
+  //
+  // You can also sort results in descending order based on the creation
+  // timestamp using `orderBy="creationTimestamp desc"`. This sorts
+  // results based on the `creationTimestamp` field in
+  // reverse chronological order (newest result first). Use this to sort
+  // resources like operations so that the newest operation is returned first.
+  //
+  // Currently, only sorting by `name` or
+  // `creationTimestamp desc` is supported.
+  optional string order_by = 160562920;
+
+  // Specifies a page token to use. Set `pageToken` to the
+  // `nextPageToken` returned by a previous list request to get
+  // the next page of results.
+  optional string page_token = 19994697;
+
+  // Project ID for this request.
+  string project = 227560217 [(google.api.field_behavior) = REQUIRED];
+
+  // Opt-in for partial success behavior which provides partial results in case
+  // of failure. The default value is false.
+  //
+  // For example, when partial success behavior is enabled, aggregatedList for a
+  // single zone scope either returns all resources in the zone or no resources,
+  // with an error code.
+  optional bool return_partial_success = 517198390;
+
+}
+
+message PatchWireGroupRequest {
+  string cross_site_network = 108192469 [(google.api.field_behavior) = REQUIRED];
+
+  // Project ID for this request.
+  string project = 227560217 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.cloud.operation_request_field) = "project"
+  ];
+
+  // An optional request ID to identify requests. Specify a unique request ID so
+  // that if you must retry your request, the server will know to ignore the
+  // request if it has already been completed.
+  //
+  // For example, consider a situation where you make an initial request and
+  // the request times out. If you make the request again with the same
+  // request ID, the server can check if original operation with the same
+  // request ID was received, and if so, will ignore the second request. This
+  // prevents clients from accidentally creating duplicate commitments.
+  //
+  // The request ID must be
+  // a valid UUID with the exception that zero UUID is not supported
+  // (00000000-0000-0000-0000-000000000000).
+  // end_interface: MixerMutationRequestBuilder
+  optional string request_id = 37109963;
+
+  // update_mask indicates fields to be updated as part of this request.
+  optional string update_mask = 500079778;
+
+  // [Input Only] Validate the new configuration, but don't update it.
+  optional bool validate_only = 242744629;
+
+  // Name of the WireGroups resource to patch.
+  string wire_group = 122540613 [(google.api.field_behavior) = REQUIRED];
+
+  // The body resource for this request
+  WireGroup wire_group_resource = 117104840 [(google.api.field_behavior) = REQUIRED];
+
+}
+
+service WireGroups {
+  option (google.api.default_host) =
+    "compute.googleapis.com";
+
+  option (google.api.oauth_scopes) =
+    "https://www.googleapis.com/auth/compute,"
+    "https://www.googleapis.com/auth/cloud-platform";
+
+  // Deletes the specified wire group in the given scope.
+  rpc Delete(DeleteWireGroupRequest) returns (Operation) {
+    option (google.api.http) = {
+      delete: "/compute/v1/projects/{project}/global/crossSiteNetworks/{cross_site_network}/wireGroups/{wire_group}"
+    };
+    option (google.api.method_signature) = "project,cross_site_network,wire_group";
+    option (google.cloud.operation_service) = "GlobalOperations";
+  }
+
+  // Gets the specified wire group resource in the given scope.
+  rpc Get(GetWireGroupRequest) returns (WireGroup) {
+    option (google.api.http) = {
+      get: "/compute/v1/projects/{project}/global/crossSiteNetworks/{cross_site_network}/wireGroups/{wire_group}"
+    };
+    option (google.api.method_signature) = "project,cross_site_network,wire_group";
+  }
+
+  // Creates a wire group in the specified project in the given scope
+  // using the parameters that are included in the request.
+  rpc Insert(InsertWireGroupRequest) returns (Operation) {
+    option (google.api.http) = {
+      body: "wire_group_resource"
+      post: "/compute/v1/projects/{project}/global/crossSiteNetworks/{cross_site_network}/wireGroups"
+    };
+    option (google.api.method_signature) = "project,cross_site_network,wire_group_resource";
+    option (google.cloud.operation_service) = "GlobalOperations";
+  }
+
+  // Lists the wire groups for a project in the given scope.
+  rpc List(ListWireGroupsRequest) returns (WireGroupList) {
+    option (google.api.http) = {
+      get: "/compute/v1/projects/{project}/global/crossSiteNetworks/{cross_site_network}/wireGroups"
+    };
+    option (google.api.method_signature) = "project,cross_site_network";
+  }
+
+  // Updates the specified wire group resource with the data included in the
+  // request. This method supportsPATCH
+  // semantics and usesJSON merge
+  // patch format and processing rules.
+  rpc Patch(PatchWireGroupRequest) returns (Operation) {
+    option (google.api.http) = {
+      body: "wire_group_resource"
+      patch: "/compute/v1/projects/{project}/global/crossSiteNetworks/{cross_site_network}/wireGroups/{wire_group}"
+    };
+    option (google.api.method_signature) = "project,cross_site_network,wire_group,wire_group_resource";
+    option (google.cloud.operation_service) = "GlobalOperations";
+  }
+
+}
+EOF
+fi
+
 
 if (which protoc); then
     echo "Found protoc version $(protoc --version)"
