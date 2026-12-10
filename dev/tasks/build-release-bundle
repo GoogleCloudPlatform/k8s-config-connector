@@ -132,6 +132,7 @@ BLOCKED_KINDS=(
     "ChronicleReferenceList"
     "ChronicleRule"
     "CloudBatchResourceAllowance"
+    "CloudBuildRepository"
     "CloudchannelChannelPartnerLink"
     "CloudchannelChannelPartnerRepricingConfig"
     "CloudchannelCustomer"
