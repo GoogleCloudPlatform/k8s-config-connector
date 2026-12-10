@@ -1,5 +1,23 @@
 # Compute Service Journals
 
+### [2026-12-10] Greenfield Step 1b: Triage judgement queue and finalize direct KRM types and identity for ComputeWireGroup
+- **Context**: Triaged and finalized direct KRM types, identity, and references for `ComputeWireGroup` (issue #17643) under `compute.cnrm.cloud.google.com/v1alpha1` following Greenfield Step 1b (`judgement/SKILL.md`).
+- **Hierarchy & Parent Resolution**:
+  - `WireGroup` is a child resource of Cross-Site Network (`crossSiteNetworks/{crossSiteNetwork}`) under `projects/{project}/global/crossSiteNetworks/{crossSiteNetwork}/wireGroups/{wireGroup}`.
+  - Per `go/kcc-oneparent` and Case B of `PARENT_AND_IDENTITY.md`, modeled parent hierarchy as a single required, immutable `spec.parentRef *ComputeCrossSiteNetworkRef`, removing `spec.projectRef` and `spec.location`.
+  - Re-running `generate.sh` updated `computewiregroup_identity.generated.go` to construct the identity and parse `spec.parentRef`, resolving `identity-root-unknown` and `location-parent-unknown`.
+- **References & Structs**:
+  - Moved `WireGroupEndpointInterconnect` to `computewiregroup_types.go`, replacing string field `interconnect` with `interconnectRef *ComputeInterconnectRef`.
+  - Moved output-only fields `reconciling`, `topology`, and `wires` (and their nested structs) from `ComputeWireGroupSpec` to `ComputeWireGroupObservedState` per proto comments.
+  - Marked `.spec.wires[].endpoints[].interconnect` as `not-applicable` in `judgement_queue.yaml` because `wires` is output-only and retained as raw string in `ObservedState`.
+- **Judgement Queue Resolutions**:
+  - Resolved all 24 entries in `apis/compute/judgement_queue.yaml` (untriaged-bulk-generation, identity-root-unknown, verify-resource-docs-link, message-map-derived, possible references, output-only fields, and server-set fields).
+  - Updated resource docs link to `https://cloud.google.com/compute/docs/reference/rest/v1/wireGroups`.
+- **Verification**:
+  - Re-ran `./apis/compute/generate.sh` and `dev/tasks/generate-crds`.
+  - Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+  - Passed `TestComputeWireGroupIdentity_Conformance`, `TestJudgementQueueIsWellFormed`, and all tests in `apis/compute/...`, `pkg/controller/direct/compute/...`, and `tests/apichecks/...`.
+
 ### [2026-12-10] Greenfield Step 1b: Triage judgement queue and finalize direct KRM types and identity for ComputeRoutePolicy
 - **Context**: Triaged and finalized direct KRM types, identity, and references for `ComputeRoutePolicy` (issue #17580) under `compute.cnrm.cloud.google.com/v1alpha1` following Greenfield Step 1b (`judgement/SKILL.md`).
 - **Hierarchy & Parent Resolution**:

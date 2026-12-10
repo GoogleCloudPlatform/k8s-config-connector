@@ -7528,7 +7528,10 @@ func ComputeWireGroupObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext,
 	out.ID = in.Id
 	out.Kind = in.Kind
 	// MISSING: Name
+	out.Reconciling = in.Reconciling
 	out.SelfLink = in.SelfLink
+	out.Topology = WireGroupTopology_v1alpha1_FromProto(mapCtx, in.GetTopology())
+	out.Wires = direct.Slice_FromProto(mapCtx, in.Wires, Wire_v1alpha1_FromProto)
 	return out
 }
 func ComputeWireGroupObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeWireGroupObservedState) *pb.WireGroup {
@@ -7540,7 +7543,10 @@ func ComputeWireGroupObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, i
 	out.Id = in.ID
 	out.Kind = in.Kind
 	// MISSING: Name
+	out.Reconciling = in.Reconciling
 	out.SelfLink = in.SelfLink
+	out.Topology = WireGroupTopology_v1alpha1_ToProto(mapCtx, in.Topology)
+	out.Wires = direct.Slice_ToProto(mapCtx, in.Wires, Wire_v1alpha1_ToProto)
 	return out
 }
 func ComputeWireGroupSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.WireGroup) *krmcomputev1alpha1.ComputeWireGroupSpec {
@@ -7559,10 +7565,7 @@ func ComputeWireGroupSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.W
 		}
 	}
 	// MISSING: Name
-	out.Reconciling = in.Reconciling
-	out.Topology = WireGroupTopology_v1alpha1_FromProto(mapCtx, in.GetTopology())
 	out.WireProperties = WireProperties_v1alpha1_FromProto(mapCtx, in.GetWireProperties())
-	out.Wires = direct.Slice_FromProto(mapCtx, in.Wires, Wire_v1alpha1_FromProto)
 	return out
 }
 func ComputeWireGroupSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeWireGroupSpec) *pb.WireGroup {
@@ -7579,10 +7582,7 @@ func ComputeWireGroupSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcom
 		}
 	}
 	// MISSING: Name
-	out.Reconciling = in.Reconciling
-	out.Topology = WireGroupTopology_v1alpha1_ToProto(mapCtx, in.Topology)
 	out.WireProperties = WireProperties_v1alpha1_ToProto(mapCtx, in.WireProperties)
-	out.Wires = direct.Slice_ToProto(mapCtx, in.Wires, Wire_v1alpha1_ToProto)
 	return out
 }
 
@@ -11826,7 +11826,9 @@ func WireGroupEndpointInterconnect_v1alpha1_FromProto(mapCtx *direct.MapContext,
 		return nil
 	}
 	out := &krmcomputev1alpha1.WireGroupEndpointInterconnect{}
-	out.Interconnect = in.Interconnect
+	if in.GetInterconnect() != "" {
+		out.InterconnectRef = &krmcomputev1alpha1.ComputeInterconnectRef{External: in.GetInterconnect()}
+	}
 	out.VlanTags = in.VlanTags
 	return out
 }
@@ -11835,7 +11837,9 @@ func WireGroupEndpointInterconnect_v1alpha1_ToProto(mapCtx *direct.MapContext, i
 		return nil
 	}
 	out := &pb.WireGroupEndpointInterconnect{}
-	out.Interconnect = in.Interconnect
+	if in.InterconnectRef != nil {
+		out.Interconnect = &in.InterconnectRef.External
+	}
 	out.VlanTags = in.VlanTags
 	return out
 }

@@ -2903,21 +2903,10 @@
 [missing_field] crd=computewiregroups.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.adminEnabled" is not set in unstructured objects
 [missing_field] crd=computewiregroups.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.description" is not set in unstructured objects
 [missing_field] crd=computewiregroups.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.endpoints" is not set in unstructured objects
-[missing_field] crd=computewiregroups.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
-[missing_field] crd=computewiregroups.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=computewiregroups.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.reconciling" is not set in unstructured objects
-[missing_field] crd=computewiregroups.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.topology.endpoints[].city" is not set in unstructured objects
-[missing_field] crd=computewiregroups.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.topology.endpoints[].label" is not set in unstructured objects
+[missing_field] crd=computewiregroups.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.parentRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=computewiregroups.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.wireProperties.bandwidthAllocation" is not set in unstructured objects
 [missing_field] crd=computewiregroups.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.wireProperties.bandwidthUnmetered" is not set in unstructured objects
 [missing_field] crd=computewiregroups.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.wireProperties.faultResponse" is not set in unstructured objects
-[missing_field] crd=computewiregroups.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.wires[].adminEnabled" is not set in unstructured objects
-[missing_field] crd=computewiregroups.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.wires[].endpoints[].interconnect" is not set in unstructured objects
-[missing_field] crd=computewiregroups.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.wires[].endpoints[].vlanTag" is not set in unstructured objects
-[missing_field] crd=computewiregroups.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.wires[].label" is not set in unstructured objects
-[missing_field] crd=computewiregroups.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.wires[].wireProperties.bandwidthAllocation" is not set in unstructured objects
-[missing_field] crd=computewiregroups.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.wires[].wireProperties.bandwidthUnmetered" is not set in unstructured objects
-[missing_field] crd=computewiregroups.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.wires[].wireProperties.faultResponse" is not set in unstructured objects
 [missing_field] crd=configautomigrationconfigs.configdeployment.cnrm.cloud.google.com version=v1alpha1: field ".spec.autoMigrationEnabled" is not set in unstructured objects
 [missing_field] crd=configautomigrationconfigs.configdeployment.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
 [missing_field] crd=configautomigrationconfigs.configdeployment.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
