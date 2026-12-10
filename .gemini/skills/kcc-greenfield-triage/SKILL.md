@@ -23,9 +23,11 @@ test project (skip the project checks when there is none).
 Greenfield graphs got stuck, or built the wrong thing, for reasons a
 check up front finds: the API needs quota (#15037) or project
 allowlisting (#14955), the parent or a dependent resource is not in KCC
-yet (#13259, #15221), the resource does not follow standard CRUD
-(#15221), or real GCP rejects the create although the API is GA - a
-feature turned off for every model (#12690).
+yet (#13259, #15221), or real GCP rejects the create although the API is
+GA - a feature turned off for every model (#12690). A resource without
+full CRUD - a singleton, no Create, no Delete - is not one of them: KCC
+implements those (#17114, #17117, #17129, and many started by #16464's
+fan-out).
 
 ## Checks
 
@@ -83,10 +85,20 @@ feature turned off for every model (#12690).
      fixtures can create them in `dependencies.yaml`. Search
      `apis/`, `config/crds/` and `pkg/controller/` for each. Name
      any that is missing, or that has types but no controller.
-   - **Lifecycle**: does the resource follow standard
-     Create/Get/Update/Delete (and List) RPCs? A singleton, a
-     "SetUp"/"Provision" RPC instead of Create, no Delete, or
-     deletion through another resource needs a maintainer's design.
+   - **Lifecycle**: which of Create/Get/Update/Delete (and List) does
+     the resource have? Say which, and how the controller handles what
+     is missing - this does not block it:
+     - a singleton, or no Create (Get and Update only): the
+       controller's Create gets the resource and updates it to the
+       spec, adopting it (AdvisoryNotificationsSetting #17114,
+       LoggingCMEKSetting #17129);
+     - no Delete: the controller's Delete removes the finalizer and
+       leaves the GCP resource (AppHubBoundary #17117);
+     - a "SetUp"/"Provision" RPC instead of Create, or deletion through
+       another resource: name the RPC the controller calls instead.
+     It blocks only when there is nothing to reconcile: no Get (KCC
+     cannot read the resource's state), or neither Create nor Update
+     (it cannot set it).
    - **State on master**: are its types, identity and judgement
      queue there already (and resolved)? Is it implemented already,
      or blocked in `dev/tasks/build-release-bundle`'s BLOCKED_KINDS?

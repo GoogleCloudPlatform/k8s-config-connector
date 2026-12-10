@@ -67,7 +67,6 @@ git push --force-with-lease origin <HEAD_BRANCH>
    git commit -m "chore: address CI failures and approver feedback"
    git push --force-with-lease origin <HEAD_BRANCH>
    ```
-   *(Alternatively, you can use the `send-pr` skill if appropriate).*
 
 ## Resources
 
