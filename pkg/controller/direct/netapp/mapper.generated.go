@@ -784,6 +784,7 @@ func NetAppBackupPolicySpec_ToProto(mapCtx *direct.MapContext, in *krm.NetAppBac
 	return out
 }
 
+/* found existing non-generated mapping function "NetAppBackupSpec_FromProto", skipping
 func NetAppBackupSpec_FromProto(mapCtx *direct.MapContext, in *pb.Backup) *krm.NetAppBackupSpec {
 	if in == nil {
 		return nil
@@ -791,12 +792,18 @@ func NetAppBackupSpec_FromProto(mapCtx *direct.MapContext, in *pb.Backup) *krm.N
 	out := &krm.NetAppBackupSpec{}
 	// MISSING: Name
 	out.Description = direct.LazyPtr(in.GetDescription())
-	out.SourceVolume = direct.LazyPtr(in.GetSourceVolume())
-	out.SourceSnapshot = in.SourceSnapshot
+	if in.GetSourceVolume() != "" {
+		out.SourceVolumeRef = &krm.NetAppVolumeRef{External: in.GetSourceVolume()}
+	}
+	if in.GetSourceSnapshot() != "" {
+		out.SourceSnapshotRef = &krm.NetAppSnapshotRef{External: in.GetSourceSnapshot()}
+	}
 	out.Labels = in.Labels
 	return out
 }
+*/
 
+/* found existing non-generated mapping function "NetAppBackupSpec_ToProto", skipping
 func NetAppBackupSpec_ToProto(mapCtx *direct.MapContext, in *krm.NetAppBackupSpec) *pb.Backup {
 	if in == nil {
 		return nil
@@ -804,11 +811,16 @@ func NetAppBackupSpec_ToProto(mapCtx *direct.MapContext, in *krm.NetAppBackupSpe
 	out := &pb.Backup{}
 	// MISSING: Name
 	out.Description = direct.ValueOf(in.Description)
-	out.SourceVolume = direct.ValueOf(in.SourceVolume)
-	out.SourceSnapshot = in.SourceSnapshot
+	if in.SourceVolumeRef != nil {
+		out.SourceVolume = in.SourceVolumeRef.External
+	}
+	if in.SourceSnapshotRef != nil {
+		out.SourceSnapshot = in.SourceSnapshotRef.External
+	}
 	out.Labels = in.Labels
 	return out
 }
+*/
 
 func NetAppHostGroupObservedState_FromProto(mapCtx *direct.MapContext, in *pb.HostGroup) *krm.NetAppHostGroupObservedState {
 	if in == nil {
