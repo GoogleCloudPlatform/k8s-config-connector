@@ -9001,11 +9001,10 @@
 [missing_field] crd=saasservicemgmtunitkinds.saasservicemgmt.cnrm.cloud.google.com version=v1alpha1: field ".spec.outputVariableMappings[].to.ignoreForLookup" is not set in unstructured objects
 [missing_field] crd=saasservicemgmtunitkinds.saasservicemgmt.cnrm.cloud.google.com version=v1alpha1: field ".spec.outputVariableMappings[].to.inputVariable" is not set in unstructured objects
 [missing_field] crd=saasservicemgmtunits.saasservicemgmt.cnrm.cloud.google.com version=v1alpha1: field ".spec.tenantRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=secretmanagerbackups.secretmanager.cnrm.cloud.google.com version=v1alpha1: field ".spec.etag" is not set in unstructured objects
 [missing_field] crd=secretmanagerbackups.secretmanager.cnrm.cloud.google.com version=v1alpha1: field ".spec.labels" is not set in unstructured objects
 [missing_field] crd=secretmanagerbackups.secretmanager.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
 [missing_field] crd=secretmanagerbackups.secretmanager.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=secretmanagerbackups.secretmanager.cnrm.cloud.google.com version=v1alpha1: field ".spec.sourceSecret" is not set in unstructured objects
+[missing_field] crd=secretmanagerbackups.secretmanager.cnrm.cloud.google.com version=v1alpha1: field ".spec.sourceSecretRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=securesourcemanagerbranchrules.securesourcemanager.cnrm.cloud.google.com version=v1alpha1: field ".spec.annotations" is not set in unstructured objects
 [missing_field] crd=securesourcemanagerhooks.securesourcemanager.cnrm.cloud.google.com version=v1alpha1: field ".spec.sensitiveQueryString" is not set in unstructured objects
 [missing_field] crd=securitycentereventthreatdetectioncustommodules.securitycenter.cnrm.cloud.google.com version=v1alpha1: field ".spec.folderRef" is not set; neither 'external' nor 'name' are set

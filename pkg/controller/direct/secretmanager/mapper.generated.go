@@ -304,6 +304,7 @@ func SecretManagerBackupObservedState_v1alpha1_FromProto(mapCtx *direct.MapConte
 	out.SourceSecretCreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetSourceSecretCreateTime())
 	out.VersionCount = direct.LazyPtr(in.GetVersionCount())
 	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	out.Etag = direct.LazyPtr(in.GetEtag())
 	return out
 }
 func SecretManagerBackupObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmsecretmanagerv1alpha1.SecretManagerBackupObservedState) *pb.Backup {
@@ -317,6 +318,7 @@ func SecretManagerBackupObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext
 	out.SourceSecretCreateTime = direct.StringTimestamp_ToProto(mapCtx, in.SourceSecretCreateTime)
 	out.VersionCount = direct.ValueOf(in.VersionCount)
 	out.State = direct.Enum_ToProto[pb.Backup_State](mapCtx, in.State)
+	out.Etag = direct.ValueOf(in.Etag)
 	return out
 }
 func SecretManagerBackupSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Backup) *krmsecretmanagerv1alpha1.SecretManagerBackupSpec {
@@ -325,9 +327,10 @@ func SecretManagerBackupSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *p
 	}
 	out := &krmsecretmanagerv1alpha1.SecretManagerBackupSpec{}
 	// MISSING: Name
-	out.SourceSecret = direct.LazyPtr(in.GetSourceSecret())
+	if in.GetSourceSecret() != "" {
+		out.SourceSecretRef = &krmsecretmanagerv1beta1.SecretManagerSecretRef{External: in.GetSourceSecret()}
+	}
 	out.Labels = in.Labels
-	out.Etag = direct.LazyPtr(in.GetEtag())
 	return out
 }
 func SecretManagerBackupSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmsecretmanagerv1alpha1.SecretManagerBackupSpec) *pb.Backup {
@@ -336,9 +339,10 @@ func SecretManagerBackupSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krm
 	}
 	out := &pb.Backup{}
 	// MISSING: Name
-	out.SourceSecret = direct.ValueOf(in.SourceSecret)
+	if in.SourceSecretRef != nil {
+		out.SourceSecret = in.SourceSecretRef.External
+	}
 	out.Labels = in.Labels
-	out.Etag = direct.ValueOf(in.Etag)
 	return out
 }
 
