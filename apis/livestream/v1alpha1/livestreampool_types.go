@@ -14,15 +14,14 @@
 
 // API sources for LiveStreamPool, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/1765b559c42386788ff0c6412491277b4791107a/google/cloud/video/livestream/v1/resources.proto
-// +kcc:guess=source-link reason=verify-service-docs-link
-// +kcc:source:service-docs=
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=
+// +kcc:source:service-docs=https://cloud.google.com/livestream/docs/reference/rest
+// +kcc:source:resource-docs=https://cloud.google.com/livestream/docs/reference/rest/v1/projects.locations.pools
 
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	parent "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/parent"
+	computerefs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/refs"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -33,14 +32,11 @@ var LiveStreamPoolGVK = GroupVersion.WithKind("LiveStreamPool")
 // +kcc:spec:proto=google.cloud.video.livestream.v1.Pool
 // +kcc:required-from-proto
 type LiveStreamPoolSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
+	*parent.ProjectAndLocationRef `json:",inline"`
 
 	// The LiveStreamPool name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
+
 	// User-defined key/value metadata.
 	// +kcc:proto:field=google.cloud.video.livestream.v1.Pool.labels
 	Labels map[string]string `json:"labels,omitempty"`
@@ -48,6 +44,19 @@ type LiveStreamPoolSpec struct {
 	// Network configuration for the pool.
 	// +kcc:proto:field=google.cloud.video.livestream.v1.Pool.network_config
 	NetworkConfig *Pool_NetworkConfig `json:"networkConfig,omitempty"`
+}
+
+// +kcc:proto=google.cloud.video.livestream.v1.Pool.NetworkConfig
+type Pool_NetworkConfig struct {
+	// peered_network is the network resource URL of the network that is peered
+	// to the service provider network. Must be of the format
+	// projects/NETWORK_PROJECT_NUMBER/global/networks/NETWORK_NAME, where
+	// NETWORK_PROJECT_NUMBER is the project number of the Cloud project that
+	// holds your VPC network and NETWORK_NAME is the name of your VPC network.
+	// If peered_network is omitted or empty, the pool will use endpoints that
+	// are publicly available.
+	// +kcc:proto:field=google.cloud.video.livestream.v1.Pool.NetworkConfig.peered_network
+	PeeredNetworkRef *computerefs.ComputeNetworkRef `json:"peeredNetworkRef,omitempty"`
 }
 
 // LiveStreamPoolStatus defines the config connector machine state of LiveStreamPool

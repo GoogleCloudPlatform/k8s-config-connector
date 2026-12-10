@@ -25,6 +25,7 @@ package livestream
 
 import (
 	pb "cloud.google.com/go/video/livestream/apiv1/livestreampb"
+	krmcomputerefs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/refs"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/livestream/v1alpha1"
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
@@ -985,7 +986,9 @@ func Pool_NetworkConfig_FromProto(mapCtx *direct.MapContext, in *pb.Pool_Network
 		return nil
 	}
 	out := &krm.Pool_NetworkConfig{}
-	out.PeeredNetwork = direct.LazyPtr(in.GetPeeredNetwork())
+	if in.GetPeeredNetwork() != "" {
+		out.PeeredNetworkRef = &krmcomputerefs.ComputeNetworkRef{External: in.GetPeeredNetwork()}
+	}
 	return out
 }
 func Pool_NetworkConfig_ToProto(mapCtx *direct.MapContext, in *krm.Pool_NetworkConfig) *pb.Pool_NetworkConfig {
@@ -993,7 +996,9 @@ func Pool_NetworkConfig_ToProto(mapCtx *direct.MapContext, in *krm.Pool_NetworkC
 		return nil
 	}
 	out := &pb.Pool_NetworkConfig{}
-	out.PeeredNetwork = direct.ValueOf(in.PeeredNetwork)
+	if in.PeeredNetworkRef != nil {
+		out.PeeredNetwork = in.PeeredNetworkRef.External
+	}
 	return out
 }
 func PreprocessingConfig_FromProto(mapCtx *direct.MapContext, in *pb.PreprocessingConfig) *krm.PreprocessingConfig {

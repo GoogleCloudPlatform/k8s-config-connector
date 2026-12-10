@@ -121,26 +121,36 @@ entries:
     group: livestream.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: triaged judgement queue and finalized direct KRM types and identity for LiveStreamPool
   - kind: LiveStreamPool
     group: livestream.cnrm.cloud.google.com
     reason: verify-resource-docs-link
     detail: found no docs root for this API; find the REST reference page by hand
-    status: open
+    status: resolved
+    resolution: edited
+    note: updated resource-docs to https://cloud.google.com/livestream/docs/reference/rest/v1/projects.locations.pools
   - kind: LiveStreamPool
     group: livestream.cnrm.cloud.google.com
     reason: verify-service-docs-link
     detail: neither the Discovery directory nor the service config names a docs page; add one
-    status: open
+    status: resolved
+    resolution: edited
+    note: updated service-docs to https://cloud.google.com/livestream/docs/reference/rest
   - kind: LiveStreamPool
     group: livestream.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
-    status: open
+    status: resolved
+    resolution: edited
+    note: replaced ProjectRef and Location with inlined *parent.ProjectAndLocationRef
   - kind: LiveStreamPool
     group: livestream.cnrm.cloud.google.com
     field: .spec.networkConfig.peeredNetwork
     reason: authoritative-proto-reference
     detail: the proto marks this field as a reference to compute.googleapis.com/Network (google.api.resource_reference); confirm whether it should be a KCC reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: converted to peeredNetworkRef (*computerefs.ComputeNetworkRef)
