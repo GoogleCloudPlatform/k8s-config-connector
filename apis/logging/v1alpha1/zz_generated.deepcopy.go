@@ -519,14 +519,24 @@ func (in *LoggingSettingSpec) DeepCopyInto(out *LoggingSettingSpec) {
 		*out = new(v1beta1.ProjectRef)
 		**out = **in
 	}
-	if in.ResourceID != nil {
-		in, out := &in.ResourceID, &out.ResourceID
-		*out = new(string)
+	if in.FolderRef != nil {
+		in, out := &in.FolderRef, &out.FolderRef
+		*out = new(v1beta1.FolderRefDeprecated)
 		**out = **in
 	}
-	if in.KMSKeyName != nil {
-		in, out := &in.KMSKeyName, &out.KMSKeyName
-		*out = new(string)
+	if in.OrganizationRef != nil {
+		in, out := &in.OrganizationRef, &out.OrganizationRef
+		*out = new(v1beta1.OrganizationRef)
+		**out = **in
+	}
+	if in.BillingAccountRef != nil {
+		in, out := &in.BillingAccountRef, &out.BillingAccountRef
+		*out = new(billingv1alpha1.BillingAccountRef)
+		**out = **in
+	}
+	if in.KMSKeyRef != nil {
+		in, out := &in.KMSKeyRef, &out.KMSKeyRef
+		*out = new(kmsv1beta1.KMSCryptoKeyRef)
 		**out = **in
 	}
 	if in.StorageLocation != nil {

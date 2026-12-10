@@ -402,6 +402,7 @@ func LoggingSettingObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Set
 	}
 	out := &krmloggingv1alpha1.LoggingSettingObservedState{}
 	// MISSING: Name
+	// MISSING: KMSKeyName
 	out.KMSServiceAccountID = direct.LazyPtr(in.GetKmsServiceAccountId())
 	return out
 }
@@ -411,6 +412,7 @@ func LoggingSettingObservedState_ToProto(mapCtx *direct.MapContext, in *krmloggi
 	}
 	out := &pb.Settings{}
 	// MISSING: Name
+	// MISSING: KMSKeyName
 	out.KmsServiceAccountId = direct.ValueOf(in.KMSServiceAccountID)
 	return out
 }
@@ -420,7 +422,7 @@ func LoggingSettingSpec_FromProto(mapCtx *direct.MapContext, in *pb.Settings) *k
 	}
 	out := &krmloggingv1alpha1.LoggingSettingSpec{}
 	// MISSING: Name
-	out.KMSKeyName = direct.LazyPtr(in.GetKmsKeyName())
+	// MISSING: KMSKeyName
 	out.StorageLocation = direct.LazyPtr(in.GetStorageLocation())
 	out.DisableDefaultSink = direct.LazyPtr(in.GetDisableDefaultSink())
 	return out
@@ -431,7 +433,7 @@ func LoggingSettingSpec_ToProto(mapCtx *direct.MapContext, in *krmloggingv1alpha
 	}
 	out := &pb.Settings{}
 	// MISSING: Name
-	out.KmsKeyName = direct.ValueOf(in.KMSKeyName)
+	// MISSING: KMSKeyName
 	out.StorageLocation = direct.ValueOf(in.StorageLocation)
 	out.DisableDefaultSink = direct.ValueOf(in.DisableDefaultSink)
 	return out

@@ -79,6 +79,23 @@
 - **Solution**: Added `LoggingSetting:Settings` to `generate-types` and `generate-identity` targeting `v1alpha1` with `--prepopulate-resource` in `apis/logging/generate.sh`. Used singular kind `LoggingSetting` to adhere to KRM conventions and eliminate kind naming violations. Added `LoggingSetting` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`. Recorded missing fields in `alpha-missingfields.txt`.
 - **Impact**: Successfully prepares `LoggingSetting` for Greenfield Step 1b (judgement queue triage).
 
+### [2026-12-10] LoggingSetting Step 1b Judgement Queue Triage and Types Finalization
+- **Context**: Triaging `apis/logging/judgement_queue.yaml` and finalizing direct KRM types and identity for `LoggingSetting` (`logging.cnrm.cloud.google.com/v1alpha1`) under Issue #17629.
+- **Problem**:
+  1. `Settings` in Google Cloud Logging is a singleton resource across 4 root scopes (`projects/{project}/settings`, `folders/{folder}/settings`, `organizations/{organization}/settings`, `billingAccounts/{billing_account}/settings`).
+  2. The prepopulated spec had `ProjectRef` (required), `ResourceID` (inapplicable for a singleton), and `kmsKeyName` as a raw string in `Spec`.
+  3. `controllerbuilder generate-identity` hardcodes root prefixes (`projects`, `folders`, `organizations`) but omits `billingAccounts`, necessitating a handwritten multi-parent identity file identical to `LoggingCMEKSetting` and `LoggingLogScope`.
+  4. The documentation link `https://docs.cloud.google.com/logging/docs/reference/rest/v2/projects.settings` had failed verification.
+- **Solution**:
+  1. Modeled optional `ProjectRef`, `FolderRef`, `OrganizationRef`, and `BillingAccountRef` on `LoggingSettingSpec` with CEL validation ensuring exactly one parent is specified.
+  2. Converted `kmsKeyName` to `kmsKeyRef *kmsv1beta1.KMSCryptoKeyRef`.
+  3. Removed inapplicable `ResourceID` from singleton `Spec`.
+  4. Updated resource docs URL to `https://cloud.google.com/logging/docs/reference/rest/v2/projects/getSettings` and removed the guess annotation.
+  5. Implemented handwritten `LoggingSettingIdentity` supporting all four scopes with status cross-checking, and comprehensive unit tests in `loggingsetting_identity_test.go`.
+  6. Resolved all 5 entries for `LoggingSetting` in `apis/logging/judgement_queue.yaml` and regenerated CRDs, deepcopy, and golden exception files.
+- **Impact**: Prepares `LoggingSetting` for direct controller implementation (Step 2).
+
+
 
 
 
