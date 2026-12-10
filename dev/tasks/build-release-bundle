@@ -238,6 +238,7 @@ BLOCKED_KINDS=(
     "SecurityCenterMuteConfig"
     "SecurityposturePosture"
     "SecurityposturePostureDeployment"
+    "ServiceManagementManagedService"
     "StorageBatchOperationsJob"
     "StorageRapidCache"
     "TelcoAutomationBlueprint"

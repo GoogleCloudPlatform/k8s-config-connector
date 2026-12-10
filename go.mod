@@ -117,6 +117,7 @@ require (
 	cloud.google.com/go/securitycenter v1.49.0
 	cloud.google.com/go/securitycentermanagement v1.6.0
 	cloud.google.com/go/servicedirectory v1.19.0
+	cloud.google.com/go/servicemanagement v1.8.0
 	cloud.google.com/go/spanner v1.96.1
 	cloud.google.com/go/speech v1.35.0
 	cloud.google.com/go/sql v0.7.0
