@@ -17,6 +17,7 @@ package mockaiplatform
 import (
 	"context"
 	"net/http"
+	"strings"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common/httptogrpc"
@@ -147,5 +148,21 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 	mux.AddOperationsPath("/v1beta1/{prefix=**}/operations/{name}", conn)
 	mux.AddOperationsPath("/ui/{prefix=**}/operations/{name}", conn)
 
-	return mux, nil
+	return &aiplatformHandler{
+		mux: mux,
+		s:   s,
+	}, nil
+}
+
+type aiplatformHandler struct {
+	mux http.Handler
+	s   *MockService
+}
+
+func (h *aiplatformHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if strings.HasPrefix(r.URL.Path, "/upload/v1/") && strings.HasSuffix(r.URL.Path, "/ragFiles:upload") && r.Method == http.MethodPost {
+		h.s.handleUploadRagFile(w, r)
+		return
+	}
+	h.mux.ServeHTTP(w, r)
 }

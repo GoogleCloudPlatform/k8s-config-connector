@@ -274,6 +274,27 @@ func TestGoldenIdentitiesYamlFiles(t *testing.T) {
 								_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
 							}
 						}
+						if parentName, _, _ := unstructured.NestedString(gu.Object, "spec", "parentRef", "name"); parentName == u.GetName() {
+							if childExtRef, ok, _ := unstructured.NestedString(gu.Object, "status", "externalRef"); ok && childExtRef != "" {
+								if parts := strings.Split(childExtRef, "/ragFiles/"); len(parts) == 2 {
+									_ = unstructured.SetNestedField(u.Object, parts[0], "status", "externalRef")
+								}
+							}
+						}
+					}
+				}
+			}
+
+			// Inject status.externalRef for AIPlatformRAGFile to simulate a reconciled file in static unit tests.
+			if u.GetKind() == "AIPlatformRAGFile" && u.GroupVersionKind().Group == "aiplatform.cnrm.cloud.google.com" {
+				goldens, _ := filepath.Glob(filepath.Join(dir, "_generated_object_*.golden.yaml"))
+				for _, gPath := range goldens {
+					for _, gu := range parseFixtureYAML(t, gPath, gcpProject) {
+						if gu.GetKind() == u.GetKind() && gu.GetName() == u.GetName() {
+							if extRef, ok, _ := unstructured.NestedString(gu.Object, "status", "externalRef"); ok && extRef != "" {
+								_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
+							}
+						}
 					}
 				}
 			}

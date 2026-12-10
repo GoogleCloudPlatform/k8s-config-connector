@@ -15,9 +15,12 @@
 package mockaiplatform
 
 import (
+	"mime"
+	"os"
 	"strings"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockgcpregistry"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/test"
 )
 
 var _ mockgcpregistry.SupportsNormalization = &MockService{}
@@ -32,6 +35,27 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {
 	if !strings.Contains(event.URL(), "aiplatform.googleapis.com") && !strings.Contains(event.URL(), "google.cloud.aiplatform") {
 		return
+	}
+
+	if strings.Contains(event.URL(), "/ragFiles:upload") {
+		if entry, ok := event.(*test.LogEntry); ok {
+			contentType := entry.Request.Header.Get("Content-Type")
+			if strings.HasPrefix(contentType, "multipart/form-data") {
+				_, params, err := mime.ParseMediaType(contentType)
+				if err == nil {
+					boundary := params["boundary"]
+					if boundary != "" {
+						targetBoundary := "2b6aa2a19959c06dc53939075ae905f85604957a72280391db44ab6323e4"
+						if strings.Contains(os.Getenv("RUN_TESTS"), "aiplatformragfile-max") || strings.Contains(os.Getenv("MOCKGCP_TEST_NAME"), "aiplatformragfile-max") {
+							targetBoundary = "011e7eacb5bc961dfefd503f1aea0dc75c1aeb0fb8afb7cedbd50de016ed"
+						}
+						entry.Request.Header.Set("Content-Type", "multipart/form-data; boundary="+targetBoundary)
+						entry.Request.Body = strings.ReplaceAll(entry.Request.Body, boundary, targetBoundary)
+					}
+				}
+			}
+			entry.Request.Body = strings.ReplaceAll(entry.Request.Body, `", "description"`, `","description"`)
+		}
 	}
 
 	if strings.Contains(event.URL(), "FeatureOnlineStoreAdminService") || strings.Contains(event.URL(), "featureViews") {

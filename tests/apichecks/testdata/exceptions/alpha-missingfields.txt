@@ -946,14 +946,11 @@
 [missing_field] crd=aiplatformragcorpuses.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.vectorDbConfig.vertexVectorSearch.indexEndpointRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=aiplatformragcorpuses.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.vectorDbConfig.vertexVectorSearch.indexRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=aiplatformragcorpuses.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.vertexAiSearchConfig.servingConfigRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=aiplatformragfiles.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.description" is not set in unstructured objects
-[missing_field] crd=aiplatformragfiles.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.displayName" is not set in unstructured objects
 [missing_field] crd=aiplatformragfiles.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.jiraSource.jiraQueries[].apiKeyConfig.apiKeySecretVersionRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=aiplatformragfiles.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.jiraSource.jiraQueries[].customQueries[]" is not set in unstructured objects
 [missing_field] crd=aiplatformragfiles.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.jiraSource.jiraQueries[].email" is not set in unstructured objects
 [missing_field] crd=aiplatformragfiles.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.jiraSource.jiraQueries[].projects[]" is not set in unstructured objects
 [missing_field] crd=aiplatformragfiles.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.jiraSource.jiraQueries[].serverURI" is not set in unstructured objects
-[missing_field] crd=aiplatformragfiles.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.parentRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=aiplatformragfiles.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.sharePointSources.sharePointSources[].clientID" is not set in unstructured objects
 [missing_field] crd=aiplatformragfiles.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.sharePointSources.sharePointSources[].clientSecret.apiKeySecretVersionRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=aiplatformragfiles.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.sharePointSources.sharePointSources[].driveID" is not set in unstructured objects
