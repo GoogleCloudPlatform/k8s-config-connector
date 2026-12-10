@@ -246,7 +246,8 @@ func testFixturesInSeries(ctx context.Context, t *testing.T, scenarioOptions Sce
 				!strings.Contains(name, "iam-sqlinstanceref")
 		}
 		pathFilter := func(path string) bool {
-			return !strings.Contains(path, "testdata/iam/iampartialpolicy") &&
+			// IAM fixtures under testdata/iam/ run in TestIAM_AllInSeries.
+			return !strings.Contains(path, "testdata/iam/") &&
 				!strings.Contains(path, "testdata/reconcileintervalannotations") &&
 				!strings.Contains(path, "testdata/stateabsentinspec")
 		}
@@ -1313,8 +1314,9 @@ func TestIAM_AllInSeries(t *testing.T) {
 
 	t.Run("iam-fixtures", func(t *testing.T) {
 		fixtures := resourcefixture.LoadWithPathFilter(t, func(path string) bool {
-			// Only run fixtures under iam/iampartialpolicy
-			return strings.Contains(path, "testdata/iam/iampartialpolicy") &&
+			// Only run fixtures under iam/ (iampolicy, iampartialpolicy and
+			// iampolicymember).
+			return strings.Contains(path, "testdata/iam/") &&
 				// todo kcc team: need to implement GetIAM/ SetIAM for mock
 				!strings.Contains(path, "computeimage") &&
 				// todo kcc team: "Failed to get server metadata from context" for some reason
@@ -1348,7 +1350,14 @@ func TestIAM_AllInSeries(t *testing.T) {
 					skipTestReason = fmt.Sprintf("skipping test %s because group %q did not match ONLY_TEST_APIGROUPS=%s", fixture.TestKey, group, s)
 				}
 			}
-			t.Run(fixture.Name, func(t *testing.T) {
+			// The same resource can appear under several IAM kinds (e.g.
+			// iampolicy/resources/privatecacapool and
+			// iampartialpolicy/resources/privatecacapool), so allow unique names.
+			testName := fixture.Name
+			if os.Getenv("USE_FULL_TEST_NAMES") == "true" {
+				testName = "pkg/test/resourcefixture/testdata/" + fixture.TestKey
+			}
+			t.Run(testName, func(t *testing.T) {
 				if skipTestReason != "" {
 					t.Skip(skipTestReason)
 				}
