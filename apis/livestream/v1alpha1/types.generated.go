@@ -423,19 +423,6 @@ type NormalizedResolution struct {
 	H *float64 `json:"h,omitempty"`
 }
 
-// +kcc:proto=google.cloud.video.livestream.v1.Pool.NetworkConfig
-type Pool_NetworkConfig struct {
-	// peered_network is the network resource URL of the network that is peered
-	//  to the service provider network. Must be of the format
-	//  projects/NETWORK_PROJECT_NUMBER/global/networks/NETWORK_NAME, where
-	//  NETWORK_PROJECT_NUMBER is the project number of the Cloud project that
-	//  holds your VPC network and NETWORK_NAME is the name of your VPC network.
-	//  If peered_network is omitted or empty, the pool will use endpoints that
-	//  are publicly available.
-	// +kcc:proto:field=google.cloud.video.livestream.v1.Pool.NetworkConfig.peered_network
-	PeeredNetwork *string `json:"peeredNetwork,omitempty"`
-}
-
 // +kcc:proto=google.cloud.video.livestream.v1.RetentionConfig
 type RetentionConfig struct {
 	// The minimum duration for which the output files from the channel will

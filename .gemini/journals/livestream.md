@@ -76,6 +76,17 @@
   3. Added `LiveStreamPool` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
   4. Scaffolded direct KRM types, identity, reference, CRD, and `judgement_queue.yaml` entries (with `untriaged-bulk-generation` in `open` state).
 
+### [2026-12-10] LiveStreamPool types judgement triage
+- **Context**: Triaging judgement queue and finalizing KRM types, identity, and reference types for `LiveStreamPool` (`livestream.cnrm.cloud.google.com/v1alpha1`).
+- **Findings**:
+  1. `LiveStreamPool` is a regional project-parented resource with resource pattern `projects/{project}/locations/{location}/pools/{pool}`.
+  2. Modeled its parent by replacing separate `ProjectRef` and `Location` with inlined `*parent.ProjectAndLocationRef`.
+  3. Preserved `spec.labels` in `LiveStreamPoolSpec` as greenfield direct resources manage proto labels in Spec.
+  4. Converted `spec.networkConfig.peeredNetwork` from `*string` to `peeredNetworkRef *computerefs.ComputeNetworkRef` in `Pool_NetworkConfig` (moved to `livestreampool_types.go`), which automatically mapped cleanly in `mapper.generated.go`.
+  5. Updated REST documentation links to `https://cloud.google.com/livestream/docs/reference/rest/v1/projects.locations.pools` and service-docs to `https://cloud.google.com/livestream/docs/reference/rest`.
+  6. Resolved all `judgement_queue.yaml` entries for `LiveStreamPool`.
+
+
 
 
 

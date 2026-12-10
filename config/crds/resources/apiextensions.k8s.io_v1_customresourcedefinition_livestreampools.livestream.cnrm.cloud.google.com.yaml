@@ -67,12 +67,15 @@ spec:
                 description: User-defined key/value metadata.
                 type: object
               location:
-                description: The location of this resource.
+                description: The location that this resource belongs to.
                 type: string
+                x-kubernetes-validations:
+                - message: Location is immutable.
+                  rule: self == oldSelf
               networkConfig:
                 description: Network configuration for the pool.
                 properties:
-                  peeredNetwork:
+                  peeredNetworkRef:
                     description: peered_network is the network resource URL of the
                       network that is peered to the service provider network. Must
                       be of the format projects/NETWORK_PROJECT_NUMBER/global/networks/NETWORK_NAME,
@@ -80,10 +83,35 @@ spec:
                       project that holds your VPC network and NETWORK_NAME is the
                       name of your VPC network. If peered_network is omitted or empty,
                       the pool will use endpoints that are publicly available.
-                    type: string
+                    oneOf:
+                    - not:
+                        required:
+                        - external
+                      required:
+                      - name
+                    - not:
+                        anyOf:
+                        - required:
+                          - name
+                        - required:
+                          - namespace
+                      required:
+                      - external
+                    properties:
+                      external:
+                        description: A reference to an externally managed ComputeNetwork
+                          resource. Should be in the format "projects/{{projectID}}/global/networks/{{networkID}}".
+                        type: string
+                      name:
+                        description: The name of a ComputeNetwork resource.
+                        type: string
+                      namespace:
+                        description: The namespace of a ComputeNetwork resource.
+                        type: string
+                    type: object
                 type: object
               projectRef:
-                description: The project that this resource belongs to.
+                description: The Project that this resource belongs to.
                 oneOf:
                 - not:
                     required:
