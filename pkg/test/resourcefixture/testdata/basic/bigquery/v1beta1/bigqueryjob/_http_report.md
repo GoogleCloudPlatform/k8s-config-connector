@@ -4,7 +4,7 @@
 - **Resource Name:** `bigqueryjob-${uniqueId}`
 - **Source Log:** `_http.log` (18 total HTTP entries, 15 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:e90e147cc0b1752c`
+- **Integrity Hash:** `sha256:5907d708168c1bc4`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

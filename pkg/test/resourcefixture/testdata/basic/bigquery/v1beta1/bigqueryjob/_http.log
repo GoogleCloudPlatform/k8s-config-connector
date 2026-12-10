@@ -561,13 +561,13 @@ X-Xss-Protection: 0
     "projectId": "${projectId}"
   },
   "kind": "bigquery#job",
-  "principal_subject": "serviceAccount:overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+  "principal_subject": "user:user@google.com",
   "selfLink": "https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/jobs/bigqueryjob-${uniqueId}?location=us-central1",
   "statistics": {
-    "creationTime": "1796851221016",
-    "endTime": "1796851221250",
+    "creationTime": "123456789",
+    "endTime": "123456789",
     "query": {},
-    "startTime": "1796851221250"
+    "startTime": "123456789"
   },
   "status": {
     "errorResult": {
@@ -582,7 +582,7 @@ X-Xss-Protection: 0
     ],
     "state": "DONE"
   },
-  "user_email": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com"
+  "user_email": "user@google.com"
 }
 
 ---
@@ -649,13 +649,13 @@ X-Xss-Protection: 0
     "projectId": "${projectId}"
   },
   "kind": "bigquery#job",
-  "principal_subject": "serviceAccount:overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+  "principal_subject": "user:user@google.com",
   "selfLink": "https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/jobs/bigqueryjob-${uniqueId}?location=us-central1",
   "statistics": {
-    "creationTime": "1796851221016",
-    "endTime": "1796851221250",
+    "creationTime": "123456789",
+    "endTime": "123456789",
     "query": {},
-    "startTime": "1796851221250"
+    "startTime": "123456789"
   },
   "status": {
     "errorResult": {
@@ -670,7 +670,7 @@ X-Xss-Protection: 0
     ],
     "state": "DONE"
   },
-  "user_email": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com"
+  "user_email": "user@google.com"
 }
 
 ---
