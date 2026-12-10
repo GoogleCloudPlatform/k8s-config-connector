@@ -25,7 +25,6 @@ package observability
 
 import (
 	pb "cloud.google.com/go/observability/apiv1/observabilitypb"
-	krmloggingv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/logging/v1alpha1"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/observability/v1alpha1"
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
@@ -175,6 +174,8 @@ func ObservabilityScopeObservedState_ToProto(mapCtx *direct.MapContext, in *krm.
 	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
 	return out
 }
+
+/* found existing non-generated mapping function "ObservabilityScopeSpec_FromProto", skipping
 func ObservabilityScopeSpec_FromProto(mapCtx *direct.MapContext, in *pb.Scope) *krm.ObservabilityScopeSpec {
 	if in == nil {
 		return nil
@@ -189,20 +190,26 @@ func ObservabilityScopeSpec_FromProto(mapCtx *direct.MapContext, in *pb.Scope) *
 	}
 	return out
 }
-func ObservabilityScopeSpec_ToProto(mapCtx *direct.MapContext, in *krm.ObservabilityScopeSpec) *pb.Scope {
-	if in == nil {
-		return nil
+*/
+
+/*
+found existing non-generated mapping function "ObservabilityScopeSpec_ToProto", skipping
+
+	func ObservabilityScopeSpec_ToProto(mapCtx *direct.MapContext, in *krm.ObservabilityScopeSpec) *pb.Scope {
+		if in == nil {
+			return nil
+		}
+		out := &pb.Scope{}
+		// MISSING: Name
+		if in.LogScopeRef != nil {
+			out.LogScope = in.LogScopeRef.External
+		}
+		if in.TraceScopeRef != nil {
+			out.TraceScope = in.TraceScopeRef.External
+		}
+		return out
 	}
-	out := &pb.Scope{}
-	// MISSING: Name
-	if in.LogScopeRef != nil {
-		out.LogScope = in.LogScopeRef.External
-	}
-	if in.TraceScopeRef != nil {
-		out.TraceScope = in.TraceScopeRef.External
-	}
-	return out
-}
+*/
 func ObservabilitySettingObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Settings) *krm.ObservabilitySettingObservedState {
 	if in == nil {
 		return nil
