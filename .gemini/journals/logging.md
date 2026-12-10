@@ -73,6 +73,13 @@
   5. Verified all logging fixtures with `./dev/ci/presubmits/tests-e2e-fixtures-suite logging`.
 - **Impact**: Enables MockGCP testing for `LoggingCMEKSetting` in CI and local hermetic environments.
 
+### [2026-12-10] LoggingSetting Step 1a Prepopulate
+- **Context**: Prepopulating direct KRM types, identity, and judgement queue for LoggingSetting under Issue #17600.
+- **Problem**: `logging` has existing direct controllers in `v1beta1`. Also, KRM naming conventions require singular kind name `LoggingSetting` rather than plural `LoggingSettings`.
+- **Solution**: Added `LoggingSetting:Settings` to `generate-types` and `generate-identity` targeting `v1alpha1` with `--prepopulate-resource` in `apis/logging/generate.sh`. Used singular kind `LoggingSetting` to adhere to KRM conventions and eliminate kind naming violations. Added `LoggingSetting` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`. Recorded missing fields in `alpha-missingfields.txt`.
+- **Impact**: Successfully prepares `LoggingSetting` for Greenfield Step 1b (judgement queue triage).
+
+
 
 
 

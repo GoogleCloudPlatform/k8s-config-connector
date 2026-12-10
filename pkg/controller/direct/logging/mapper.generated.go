@@ -396,3 +396,43 @@ func LoggingLogViewSpec_ToProto(mapCtx *direct.MapContext, in *krm.LoggingLogVie
 	out.Filter = direct.ValueOf(in.Filter)
 	return out
 }
+func LoggingSettingObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Settings) *krmloggingv1alpha1.LoggingSettingObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmloggingv1alpha1.LoggingSettingObservedState{}
+	// MISSING: Name
+	out.KMSServiceAccountID = direct.LazyPtr(in.GetKmsServiceAccountId())
+	return out
+}
+func LoggingSettingObservedState_ToProto(mapCtx *direct.MapContext, in *krmloggingv1alpha1.LoggingSettingObservedState) *pb.Settings {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Settings{}
+	// MISSING: Name
+	out.KmsServiceAccountId = direct.ValueOf(in.KMSServiceAccountID)
+	return out
+}
+func LoggingSettingSpec_FromProto(mapCtx *direct.MapContext, in *pb.Settings) *krmloggingv1alpha1.LoggingSettingSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmloggingv1alpha1.LoggingSettingSpec{}
+	// MISSING: Name
+	out.KMSKeyName = direct.LazyPtr(in.GetKmsKeyName())
+	out.StorageLocation = direct.LazyPtr(in.GetStorageLocation())
+	out.DisableDefaultSink = direct.LazyPtr(in.GetDisableDefaultSink())
+	return out
+}
+func LoggingSettingSpec_ToProto(mapCtx *direct.MapContext, in *krmloggingv1alpha1.LoggingSettingSpec) *pb.Settings {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Settings{}
+	// MISSING: Name
+	out.KmsKeyName = direct.ValueOf(in.KMSKeyName)
+	out.StorageLocation = direct.ValueOf(in.StorageLocation)
+	out.DisableDefaultSink = direct.ValueOf(in.DisableDefaultSink)
+	return out
+}
