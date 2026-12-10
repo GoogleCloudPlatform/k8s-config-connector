@@ -676,6 +676,25 @@
      - Synchronized `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
 - **Impact**: `AIPlatformMetadataSchema` is successfully prepopulated and ready for Step 1b judgement queue triage.
 
+### [2026-12-10] Greenfield Step 1b: Triaging Judgement Queue and Finalizing Direct KRM Types and Identity for AIPlatformMetadataSchema
+- **Context**: Triaging judgement queue and finalizing direct KRM types, identity, parent reference, and CRD for `AIPlatformMetadataSchema` under `apis/aiplatform/v1alpha1/` (Issue #17630).
+- **Implementation & Learnings**:
+  1. **Single Parent Resolution (`spec.parentRef`)**:
+     - `AIPlatformMetadataSchema` is a child resource under `projects/{project}/locations/{location}/metadataStores/{metadata_store}/metadataSchemas/{metadata_schema}`.
+     - Following `PARENT_AND_IDENTITY.md` Case B, replaced `projectRef` and `location` with required, immutable `spec.parentRef *vertexaiv1beta1.MetadataStoreRef`. Reused the existing `MetadataStoreRef` from `apis/vertexai/v1beta1/` (which already implements `refs.Ref` interface methods).
+     - Running `./apis/aiplatform/generate.sh` deterministically regenerated `aiplatformmetadataschema_identity.generated.go`, utilizing `spec.parentRef.Normalize()` and deriving the full external resource URI, resolving `identity-root-unknown`.
+  2. **Identity & ResourceID Triage**:
+     - `CreateMetadataSchemaRequest` in `google/cloud/aiplatform/v1/metadata_service.proto` defines `metadata_schema_id = 3` which allows client-specified IDs.
+     - Retained `IdentityV2` and `spec.resourceID` as accepted.
+  3. **Judgement Queue Resolution**:
+     - Triaged and marked all 5 entries for `AIPlatformMetadataSchema` in `apis/aiplatform/judgement_queue.yaml` as `resolved`.
+     - Closed `untriaged-bulk-generation` last with summary note.
+  4. **Golden Exceptions & Verification**:
+     - Added comprehensive unit tests in `aiplatformmetadataschema_identity_test.go` covering `GetIdentity` resolution from `parentRef` and error cases.
+     - Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`.
+     - Verified all package tests, conformance tests, and apichecks pass cleanly.
+
+
 
 
 
