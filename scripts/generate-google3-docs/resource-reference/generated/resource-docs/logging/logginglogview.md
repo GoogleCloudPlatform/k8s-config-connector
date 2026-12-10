@@ -56,7 +56,7 @@ title: "LoggingLogView"
 
 <tr>
     <td>Supports IAM Conditions</td>
-    <td>Yes</td>
+    <td>No</td>
 </tr>
 
 <tr>
