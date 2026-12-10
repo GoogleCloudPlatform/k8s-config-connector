@@ -20,6 +20,7 @@
 // proto.service: google.devtools.cloudbuild.v1
 // resource: CloudBuildConnection:Connection
 // resource: CloudBuildBuild:Build
+// resource: CloudBuildRepository:Repository
 
 package v1alpha1
 
@@ -1305,6 +1306,31 @@ type OAuthCredential struct {
 }
 */
 
+/* found existing non-generated go type with proto tag "google.devtools.cloudbuild.v2.Repository", skipping
+
+// +kcc:proto=google.devtools.cloudbuild.v2.Repository
+type Repository struct {
+	// Immutable. Resource name of the repository, in the format
+	//  `projects/* /locations/* /connections/* /repositories/*`.
+	// +kcc:proto:field=google.devtools.cloudbuild.v2.Repository.name
+	Name *string `json:"name,omitempty"`
+
+	// Required. Git Clone HTTPS URI.
+	// +kcc:proto:field=google.devtools.cloudbuild.v2.Repository.remote_uri
+	RemoteURI *string `json:"remoteURI,omitempty"`
+
+	// Allows clients to store small amounts of arbitrary data.
+	// +kcc:proto:field=google.devtools.cloudbuild.v2.Repository.annotations
+	Annotations map[string]string `json:"annotations,omitempty"`
+
+	// This checksum is computed by the server based on the value of other
+	//  fields, and may be sent on update and delete requests to ensure the
+	//  client has an up-to-date value before proceeding.
+	// +kcc:proto:field=google.devtools.cloudbuild.v2.Repository.etag
+	Etag *string `json:"etag,omitempty"`
+}
+*/
+
 /* found existing non-generated go type "ServiceDirectoryConfig", skipping
 
 // +kcc:proto=google.devtools.cloudbuild.v2.ServiceDirectoryConfig
@@ -1820,6 +1846,24 @@ type OAuthCredentialObservedState struct {
 	// Output only. The username associated to this token.
 	// +kcc:proto:field=google.devtools.cloudbuild.v2.OAuthCredential.username
 	Username *string `json:"username,omitempty"`
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.devtools.cloudbuild.v2.Repository", skipping
+
+// +kcc:observedstate:proto=google.devtools.cloudbuild.v2.Repository
+type RepositoryObservedState struct {
+	// Output only. Server assigned timestamp for when the connection was created.
+	// +kcc:proto:field=google.devtools.cloudbuild.v2.Repository.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// Output only. Server assigned timestamp for when the connection was updated.
+	// +kcc:proto:field=google.devtools.cloudbuild.v2.Repository.update_time
+	UpdateTime *string `json:"updateTime,omitempty"`
+
+	// Output only. External ID of the webhook created for the repository.
+	// +kcc:proto:field=google.devtools.cloudbuild.v2.Repository.webhook_id
+	WebhookID *string `json:"webhookID,omitempty"`
 }
 */
 
