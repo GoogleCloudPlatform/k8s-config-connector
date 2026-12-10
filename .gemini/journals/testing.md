@@ -7,3 +7,36 @@
   3. Created `testingdevicesession_identity.go` using the `projects/{project}/deviceSessions/{session}` template with standard `gcpurls.Template`.
   4. Regenerated CRDs and clients, which successfully generated GVK resources and Go clients for the new `testing.cnrm.cloud.google.com` group.
 - **Impact**: TestingDeviceSession types and Identity are now completely scaffolded and verified, with full presubmits and periodic workflows integrated into KCC.
+
+### [2026-12-09] TestingTestMatrix Greenfield Step 1a Prepopulation
+- **Context**: Prepopulating direct KRM types, identity, and judgement queue for `TestingTestMatrix` (`testing.cnrm.cloud.google.com/v1alpha1`) backing proto `google.devtools.testing.v1.TestMatrix` (Issue #17425).
+- **Problem**:
+  1. `generate-identity` initially emitted an unused `"testing"` standard library import in `testingtestmatrix_identity.generated.go` because the host `"testing.googleapis.com"` matched the import token `"testing."`.
+  2. `TestMatrix` contains empty oneof option `RoboStartingIntent.launcher_activity` (`LauncherActivityIntent`), triggering `TestCRDObjectTypes` failure for missing properties.
+  3. The `google.golang.org/genproto/googleapis/devtools/testing/v1` Go package in `go.mod` is frozen/historical and lacks modern protobuf messages/fields present in `.build/googleapis.pb`, and there is no direct controller for `testing` yet, so `generate-mapper` is omitted from `generate.sh` as done for other proto-only/legacy services (`blockchainnodeengine`, `bigqueryanalyticshub`).
+- **Solution**:
+  1. Configured `apis/testing/generate.sh` to run `go run -mod=readonly golang.org/x/tools/cmd/goimports@${GOLANG_X_TOOLS_VERSION} -w apis/testing/v1alpha1/` to automatically prune the unused `"testing"` import from `testingtestmatrix_identity.generated.go`.
+  2. Added `"testingtestmatrices.testing.cnrm.cloud.google.com"` to `knownInvalidCRDs` in `tests/apichecks/crds_test.go` with comment `// GCP known pattern: Empty oneof option (spec.testExecutions[].testSpecification.androidRoboTest.startingIntents[].launcherActivity)`.
+  3. Added `TestingTestMatrix` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  4. Updated `tests/apichecks` golden exceptions via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`.
+- **Impact**: Step 1a prepopulation succeeds idempotently and passes all presubmits and apichecks, ready for Step 1b types-judgement triage.
+
+### [2026-12-10] TestingTestMatrix Greenfield Step 1b Types Judgement & Identity Finalization
+- **Context**: Triaging `apis/testing/judgement_queue.yaml` and finalizing direct KRM types, identity, and reference fields for `TestingTestMatrix` (`testing.cnrm.cloud.google.com/v1alpha1`) (Issue #17558).
+- **Problem**:
+  1. `TestMatrix` has no `google.api.resource` annotation, resulting in an initial unknown parent guess with `Location` and `ProjectRef`. The REST/RPC methods (`/v1/projects/{projectId}/testMatrices/{testMatrixId}`) show it is global and project-parented.
+  2. `CreateTestMatrixRequest` takes only `project_id`, `test_matrix`, and `request_id`; the service generates `test_matrix_id` on creation.
+  3. Prepopulation included server-populated output-only fields (`testMatrixID`, `state`, `timestamp`, `invalidMatrixDetails`, `extendedInvalidMatrixDetails`, `outcomeSummary`, `testExecutions`) in `Spec`. Moreover, `TestExecution` fields lacked protobuf field_behavior annotations, causing `generate-types` to omit them from `TestExecutionObservedState` unless explicitly defined.
+  4. Nested struct `ResultStorage` contained output-only fields (`toolResultsExecution`, `resultsURL`), and was shared only with `TestingTestMatrix`.
+- **Solution**:
+  1. Removed `Location` and `ProjectID` from `TestingTestMatrixSpec`, leaving `spec.projectRef` as the single parent reference.
+  2. Documented `ResourceID` in `TestingTestMatrixSpec` as server-generated, allowing `generate-identity` to generate `TestingTestMatrixIdentity` implementing `identity.ServerGeneratedIdentity`.
+  3. Moved output-only fields (`testMatrixID`, `state`, `timestamp`, `invalidMatrixDetails`, `extendedInvalidMatrixDetails`, `outcomeSummary`, `testExecutions`) from `Spec` to `ObservedState`, explicitly defining `TestExecutionObservedState` in `testingtestmatrix_types.go` to retain all output-only execution fields.
+  4. Moved `ResultStorage` to `testingtestmatrix_types.go` without output-only fields and added `ResultStorageObservedState` under `TestingTestMatrixObservedState`.
+  5. Moved `AndroidRoboTest` and `TestSetup` to `testingtestmatrix_types.go`, omitting deprecated proto fields (`AndroidRoboTest.maxDepth`, `maxSteps`, and `TestSetup.systrace`).
+  6. Added REST resource documentation link `https://firebase.google.com/docs/test-lab/reference/rest/v1/projects.testMatrices`.
+  7. Triaged and resolved all 126 entries for `TestingTestMatrix` in `apis/testing/judgement_queue.yaml`.
+  8. Regenerated code, CRDs, and golden exceptions via `./apis/testing/generate.sh` and `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`.
+- **Impact**: `TestingTestMatrix` direct KRM types, IdentityV2, and CRD are fully finalized and verified, ready for direct controller generation in Step 2.
+
+

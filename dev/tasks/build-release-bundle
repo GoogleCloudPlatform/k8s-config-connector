@@ -246,6 +246,7 @@ BLOCKED_KINDS=(
     "TelcoAutomationEdgeSLM"
     "TelcoAutomationOrchestrationCluster"
     "TestingDeviceSession"
+    "TestingTestMatrix"
     "TPUQueuedResource"
     "TranscoderJob"
     "TranslateAdaptiveMTDataset"
