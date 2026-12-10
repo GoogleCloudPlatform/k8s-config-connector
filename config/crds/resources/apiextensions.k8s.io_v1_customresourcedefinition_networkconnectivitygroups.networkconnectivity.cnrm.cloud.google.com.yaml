@@ -83,8 +83,9 @@ spec:
                 description: Optional. Labels in key-value pair format. For more information
                   about labels, see [Requirements for labels](https://cloud.google.com/resource-manager/docs/creating-managing-labels#requirements).
                 type: object
-              projectRef:
-                description: The project that this resource belongs to.
+              parentRef:
+                description: The NetworkConnectivityHub this NetworkConnectivityGroup
+                  is created under.
                 oneOf:
                 - not:
                     required:
@@ -101,26 +102,25 @@ spec:
                   - external
                 properties:
                   external:
-                    description: The `projectID` field of a project, when not managed
-                      by Config Connector.
-                    type: string
-                  kind:
-                    description: The kind of the Project resource; optional but must
-                      be `Project` if provided.
+                    description: A reference to an externally managed NetworkConnectivityHub
+                      resource. Should be in the format "projects/{{projectID}}/locations/global/hubs/{{hubID}}".
                     type: string
                   name:
-                    description: The `name` field of a `Project` resource.
+                    description: The name of a NetworkConnectivityHub resource.
                     type: string
                   namespace:
-                    description: The `namespace` field of a `Project` resource.
+                    description: The namespace of a NetworkConnectivityHub resource.
                     type: string
                 type: object
+                x-kubernetes-validations:
+                - message: parentRef is immutable
+                  rule: self == oldSelf
               resourceID:
                 description: The NetworkConnectivityGroup name. If not given, the
                   metadata.name will be used.
                 type: string
             required:
-            - projectRef
+            - parentRef
             type: object
           status:
             description: NetworkConnectivityGroupStatus defines the config connector

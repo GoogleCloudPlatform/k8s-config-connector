@@ -140,3 +140,18 @@
   5. Resolved all judgement queue entries in `apis/networkconnectivity/judgement_queue.yaml`.
   6. Re-recorded apichecks golden exceptions (`alpha-missingfields.txt` and `spec_dislike_etag.txt`), removing `spec.etag` entries.
 - **Impact**: Clean direct KRM types, identity, reference, and triaged judgement queue for `NetworkConnectivityServiceClass`, ready for Step 2 controller implementation.
+
+### [2026-12-10] NetworkConnectivityGroup judgement queue triage and identity finalization
+- **Context**: Triaging judgement queue and finalizing direct KRM types, identity, and reference for `NetworkConnectivityGroup`.
+- **Problem**:
+  1. `NetworkConnectivityGroup` is a child resource of `NetworkConnectivityHub` (`projects/{project}/locations/global/hubs/{hub}/groups/{group}`).
+  2. `NetworkConnectivityHub` is an existing DCL resource (`pkg/clients/generated/apis/networkconnectivity/v1beta1`) and had no identity or reference types in `apis/networkconnectivity/v1alpha1`.
+  3. `NetworkConnectivityGroup` had open entries in `judgement_queue.yaml` for `untriaged-bulk-generation`, `identity-root-unknown`, and `parent-ref-not-modelled`.
+- **Solution**:
+  1. Created handwritten `NetworkConnectivityHubIdentity` and `NetworkConnectivityHubRef` in `apis/networkconnectivity/v1alpha1/networkconnectivityhub_{identity,reference}.go` with conformance tests in `networkconnectivityhub_identity_test.go`.
+  2. Modelled `spec.parentRef *NetworkConnectivityHubRef` with CEL immutability (`self == oldSelf`) and `+required`, removing `projectRef` per the single-parent rule.
+  3. Preserved `spec.labels` as required for greenfield direct resources matching the underlying proto `labels` field.
+  4. Ran `apis/networkconnectivity/generate.sh` to regenerate `networkconnectivitygroup_identity.generated.go`, deepcopy functions, and CRD.
+  5. Marked all `NetworkConnectivityGroup` entries in `judgement_queue.yaml` as resolved (`resolution: edited`).
+  6. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+- **Impact**: Clean single-parent hierarchy modeling for `NetworkConnectivityGroup` under `NetworkConnectivityHub`, with all identity, reference, and CRD validations passing.
