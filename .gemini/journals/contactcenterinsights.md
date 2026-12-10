@@ -148,6 +148,25 @@
 - **Solution**: Configured `apis/contactcenterinsights/generate.sh` mapping `CCInsightsSetting:Settings` with `--prepopulate-resource` for `generate-types` and `generate-identity`. Added `CCInsightsSetting` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`. Kept all judgement queue items with `status: open`. Updated missing field exceptions for alpha CRD tests.
 - **Impact**: Successfully completes Greenfield Step 1a scaffolding for `CCInsightsSetting`.
 
+### [2026-12-10] CCInsightsSetting Greenfield Types Judgement Triage (Step 1b)
+- **Context**: Triaging `judgement_queue.yaml` entries and finalizing direct KRM types and identity for `CCInsightsSetting` (proto `google.cloud.contactcenterinsights.v1.Settings`, Issue #17634).
+- **Parent & Identity Resolution**:
+  - `CCInsightsSetting` is a regional singleton resource with pattern `projects/{project}/locations/{location}/settings`.
+  - Replaced separate `ProjectRef` and `Location` fields on `CCInsightsSettingSpec` with inlined `*parent.ProjectAndLocationRef json:",inline"`. Removed unneeded `ResourceID` since it is a fixed singleton resource.
+- **Shared Struct Isolation & Reference Conversion**:
+  - `AnnotatorSelector` is shared with released CRD `CCInsightsAnalysisRule`. To avoid breaking backward compatibility with existing CRDs, forked the customized `AnnotatorSelector` and its sub-structs in `ccinsightssetting_types.go` under `CCInsightsSetting_AnnotatorSelector` and sub-types with `// +kcc:proto=` annotations.
+  - Converted `issue_models` to `IssueModelRefs []CCInsightsIssueModelRef`, `phrase_matchers` to `PhraseMatcherRefs []CCInsightsPhraseMatcherRef`, `qa_scorecard_revisions` to `QaScorecardRevisionRefs []CCInsightsQAScorecardRevisionRef`, and `conversation_profile` to `ConversationProfileRef *dialogflowv1alpha1.DialogflowConversationProfileRef`.
+  - Added `CCInsightsPhraseMatcher:PhraseMatcher` to `generate-identity` in `generate.sh` to generate `CCInsightsPhraseMatcherRef`.
+  - Converted `redactionConfig.deidentifyTemplate` to `DeidentifyTemplateRef *dlpv1alpha1.DLPDeidentifyTemplateRef` and `inspectTemplate` to `InspectTemplateRef *dlpv1alpha1.DLPInspectTemplateRef`.
+  - Converted `speechConfig.speechRecognizer` to `SpeechRecognizerRef *speechv1beta1.RecognizerRef`.
+  - Resolved `pubsubNotificationSettings` as `deferred` (`map[string]string` mapping trigger keys to Pub/Sub topic string values; not representable as a KCC reference) and recorded in `refs_deferred.txt`.
+- **Mapper Helpers**:
+  - Implemented custom oneof mapping function `CCInsightsSetting_AnnotatorSelector_SummarizationConfig_ToProto` in `pkg/controller/direct/contactcenterinsights/mapper_helpers.go` to wrap `conversationProfileRef` into `out.ModelSource = &pb.AnnotatorSelector_SummarizationConfig_ConversationProfile{...}`. `generate-mapper` detects this existing function and skips generating it in `mapper.generated.go`.
+- **Verification**:
+  - `generate.sh` and `dev/tasks/generate-crds` produce clean output.
+  - Unit tests in `apis/contactcenterinsights/...`, `pkg/controller/direct/contactcenterinsights/...`, and `tests/apichecks/...` pass cleanly.
+
+
 
 
 

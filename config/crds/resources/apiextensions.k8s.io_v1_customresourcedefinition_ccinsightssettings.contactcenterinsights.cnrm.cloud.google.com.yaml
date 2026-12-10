@@ -68,7 +68,7 @@ spec:
                     description: To select the annotators to run and the phrase matchers
                       to use (if any). If not specified, all annotators will be run.
                     properties:
-                      issueModels:
+                      issueModelRefs:
                         description: The issue model to run. If not provided, the
                           most recently deployed topic model will be used. The provided
                           issue model will only be used for inference if the issue
@@ -76,16 +76,72 @@ spec:
                           to true. If more than one issue model is provided, only
                           the first provided issue model will be used for inference.
                         items:
-                          type: string
+                          description: CCInsightsIssueModelRef is a reference to a
+                            CCInsightsIssueModel.
+                          oneOf:
+                          - not:
+                              required:
+                              - external
+                            required:
+                            - name
+                          - not:
+                              anyOf:
+                              - required:
+                                - name
+                              - required:
+                                - namespace
+                            required:
+                            - external
+                          properties:
+                            external:
+                              description: A reference to an externally managed CCInsightsIssueModel
+                                resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/issueModels/{{issueModelID}}".
+                              type: string
+                            name:
+                              description: The name of a CCInsightsIssueModel resource.
+                              type: string
+                            namespace:
+                              description: The namespace of a CCInsightsIssueModel
+                                resource.
+                              type: string
+                          type: object
                         type: array
-                      phraseMatchers:
-                        description: 'The list of phrase matchers to run. If not provided,
+                      phraseMatcherRefs:
+                        description: The list of phrase matchers to run. If not provided,
                           all active phrase matchers will be used. If inactive phrase
                           matchers are provided, they will not be used. Phrase matchers
                           will be run only if run_phrase_matcher_annotator is set
-                          to true. Format: projects/{project}/locations/{location}/phraseMatchers/{phrase_matcher}'
+                          to true.
                         items:
-                          type: string
+                          description: CCInsightsPhraseMatcherRef is a reference to
+                            a GCP CCInsightsPhraseMatcher resource.
+                          oneOf:
+                          - not:
+                              required:
+                              - external
+                            required:
+                            - name
+                          - not:
+                              anyOf:
+                              - required:
+                                - name
+                              - required:
+                                - namespace
+                            required:
+                            - external
+                          properties:
+                            external:
+                              description: A reference to an externally managed CCInsightsPhraseMatcher
+                                resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/phraseMatchers/{{phraseMatcherID}}".
+                              type: string
+                            name:
+                              description: The name of a CCInsightsPhraseMatcher resource.
+                              type: string
+                            namespace:
+                              description: The namespace of a CCInsightsPhraseMatcher
+                                resource.
+                              type: string
+                          type: object
                         type: array
                       qaConfig:
                         description: Configuration for the QA annotator.
@@ -93,10 +149,41 @@ spec:
                           scorecardList:
                             description: A manual list of scorecards to score.
                             properties:
-                              qaScorecardRevisions:
+                              qaScorecardRevisionRefs:
                                 description: List of QaScorecardRevisions.
                                 items:
-                                  type: string
+                                  description: CCInsightsQAScorecardRevisionRef is
+                                    a reference to a GCP CCInsightsQAScorecardRevision
+                                    resource.
+                                  oneOf:
+                                  - not:
+                                      required:
+                                      - external
+                                    required:
+                                    - name
+                                  - not:
+                                      anyOf:
+                                      - required:
+                                        - name
+                                      - required:
+                                        - namespace
+                                    required:
+                                    - external
+                                  properties:
+                                    external:
+                                      description: A reference to an externally managed
+                                        CCInsightsQAScorecardRevision resource. Should
+                                        be in the format "projects/{{projectID}}/locations/{{location}}/qaScorecards/{{qaScorecardID}}/revisions/{{revisionID}}".
+                                      type: string
+                                    name:
+                                      description: The name of a CCInsightsQAScorecardRevision
+                                        resource.
+                                      type: string
+                                    namespace:
+                                      description: The namespace of a CCInsightsQAScorecardRevision
+                                        resource.
+                                      type: string
+                                  type: object
                                 type: array
                             type: object
                         type: object
@@ -131,10 +218,37 @@ spec:
                       summarizationConfig:
                         description: Configuration for the summarization annotator.
                         properties:
-                          conversationProfile:
-                            description: 'Resource name of the Dialogflow conversation
-                              profile. Format: projects/{project}/locations/{location}/conversationProfiles/{conversation_profile}'
-                            type: string
+                          conversationProfileRef:
+                            description: Resource of the Dialogflow conversation profile.
+                            oneOf:
+                            - not:
+                                required:
+                                - external
+                              required:
+                              - name
+                            - not:
+                                anyOf:
+                                - required:
+                                  - name
+                                - required:
+                                  - namespace
+                              required:
+                              - external
+                            properties:
+                              external:
+                                description: A reference to an externally managed
+                                  DialogflowConversationProfile resource. Should be
+                                  in the format "projects/{{projectID}}/locations/{{location}}/conversationProfiles/{{conversationProfileID}}".
+                                type: string
+                              name:
+                                description: The name of a DialogflowConversationProfile
+                                  resource.
+                                type: string
+                              namespace:
+                                description: The namespace of a DialogflowConversationProfile
+                                  resource.
+                                type: string
+                            type: object
                           summarizationModel:
                             description: Default summarization model to be used.
                             type: string
@@ -163,10 +277,13 @@ spec:
                   here.
                 type: string
               location:
-                description: The location of this resource.
+                description: The location that this resource belongs to.
                 type: string
+                x-kubernetes-validations:
+                - message: Location is immutable.
+                  rule: self == oldSelf
               projectRef:
-                description: The project that this resource belongs to.
+                description: The Project that this resource belongs to.
                 oneOf:
                 - not:
                     required:
@@ -226,19 +343,66 @@ spec:
                   and `IngestConversations` endpoints, including conversations coming
                   from CCAI Platform.
                 properties:
-                  deidentifyTemplate:
+                  deidentifyTemplateRef:
                     description: 'The fully-qualified DLP deidentify template resource
                       name. Format: `projects/{project}/deidentifyTemplates/{template}`'
-                    type: string
-                  inspectTemplate:
+                    oneOf:
+                    - not:
+                        required:
+                        - external
+                      required:
+                      - name
+                    - not:
+                        anyOf:
+                        - required:
+                          - name
+                        - required:
+                          - namespace
+                      required:
+                      - external
+                    properties:
+                      external:
+                        description: A reference to an externally managed DLP Deidentify
+                          Template. Should be in the format `projects/[project_id]/locations/[location]/deidentifyTemplates/[deidentify_template]`.
+                        type: string
+                      name:
+                        description: The `name` of a `DLPDeidentifyTemplate` resource.
+                        type: string
+                      namespace:
+                        description: The `namespace` of a `DLPDeidentifyTemplate`
+                          resource.
+                        type: string
+                    type: object
+                  inspectTemplateRef:
                     description: 'The fully-qualified DLP inspect template resource
                       name. Format: `projects/{project}/locations/{location}/inspectTemplates/{template}`'
-                    type: string
+                    oneOf:
+                    - not:
+                        required:
+                        - external
+                      required:
+                      - name
+                    - not:
+                        anyOf:
+                        - required:
+                          - name
+                        - required:
+                          - namespace
+                      required:
+                      - external
+                    properties:
+                      external:
+                        description: A reference to an externally managed DLP Inspect
+                          Template. Should be in the format `projects/[project_id]/locations/[location]/inspectTemplates/[inspect_template]`.
+                        type: string
+                      name:
+                        description: The `name` of a `DLPInspectTemplate` resource.
+                        type: string
+                      namespace:
+                        description: The `namespace` of a `DLPInspectTemplate` resource.
+                        type: string
+                    type: object
                 type: object
-              resourceID:
-                description: The CCInsightsSetting name. If not given, the metadata.name
-                  will be used.
-                type: string
               speechConfig:
                 description: Optional. Default Speech-to-Text resources to use while
                   ingesting audio files. Optional, CCAI Insights will create a default
@@ -246,10 +410,34 @@ spec:
                   `UploadConversation` and `IngestConversations` endpoints, including
                   conversations coming from CCAI Platform.
                 properties:
-                  speechRecognizer:
-                    description: 'The fully-qualified Speech Recognizer resource name.
-                      Format: `projects/{project_id}/locations/{location}/recognizer/{recognizer}`'
-                    type: string
+                  speechRecognizerRef:
+                    description: 'The Speech Recognizer resource. Format: `projects/{project_id}/locations/{location}/recognizer/{recognizer}`'
+                    oneOf:
+                    - not:
+                        required:
+                        - external
+                      required:
+                      - name
+                    - not:
+                        anyOf:
+                        - required:
+                          - name
+                        - required:
+                          - namespace
+                      required:
+                      - external
+                    properties:
+                      external:
+                        description: A reference to an externally managed SpeechRecognizer
+                          resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/recognizers/{{recognizerID}}".
+                        type: string
+                      name:
+                        description: The name of a SpeechRecognizer resource.
+                        type: string
+                      namespace:
+                        description: The namespace of a SpeechRecognizer resource.
+                        type: string
+                    type: object
                 type: object
             required:
             - location

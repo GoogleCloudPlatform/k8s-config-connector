@@ -173,3 +173,17 @@ func QaQuestion_TuningMetadata_ToProto(mapCtx *direct.MapContext, in *krm.QaQues
 		TuningError:               direct.ValueOf(in.TuningError),
 	}
 }
+
+func CCInsightsSetting_AnnotatorSelector_SummarizationConfig_ToProto(mapCtx *direct.MapContext, in *krm.CCInsightsSetting_AnnotatorSelector_SummarizationConfig) *pb.AnnotatorSelector_SummarizationConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.AnnotatorSelector_SummarizationConfig{}
+	if in.ConversationProfileRef != nil {
+		out.ModelSource = &pb.AnnotatorSelector_SummarizationConfig_ConversationProfile{ConversationProfile: in.ConversationProfileRef.External}
+	}
+	if oneof := CCInsightsSetting_AnnotatorSelector_SummarizationConfig_SummarizationModel_ToProto(mapCtx, in.SummarizationModel); oneof != nil {
+		out.ModelSource = oneof
+	}
+	return out
+}
