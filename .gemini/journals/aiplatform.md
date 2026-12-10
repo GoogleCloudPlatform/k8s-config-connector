@@ -711,6 +711,20 @@
      - Recorded golden files against real GCP for both minimal and maximal fixtures (`RECORD_AUDIT_PROBE=1 ./hack/record-gcp`), passing 7/7 automated checks.
      - Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks -run TestCRDFieldPresenceInTestsForAlpha`.
 
+### 2026-12-10 Implementing MockGCP and Alignment for AIPlatformMetadataSchema
+- **Context**: Implementing MockGCP service and aligning logs with real GCP for `AIPlatformMetadataSchema` (Issue #17678).
+- **Implementation & Learnings**:
+  1. **Mock Service Extension**:
+     - `mockaiplatform` already implements `MetadataServiceServer` for `MetadataStore`, `Artifact`, `Context`, and `Execution`.
+     - Implemented `CreateMetadataSchema`, `GetMetadataSchema`, and `ListMetadataSchemas` in `mockgcp/mockaiplatform/aiplatformmetadataschema.go` on `*metadataStoreService`.
+     - Handled parent resolution by validating that the parent `MetadataStore` exists, rejecting non-existent parents with `NotFound`.
+     - Observed that real GCP's `GetMetadataSchema` does not return the `description` field even if specified during `CreateMetadataSchema`; matched this in `GetMetadataSchema` and `ListMetadataSchemas` by clearing `description`.
+  2. **Test Harness & Alignment**:
+     - Added `AIPlatformMetadataSchema` to the mock allowlist in `config/tests/samples/create/harness.go`.
+     - Ran `hack/compare-mock "fixtures/aiplatformmetadataschema"` and verified that both minimal and maximal fixtures match authentic `_http.log` with 0 diff on target resource requests.
+     - Confirmed `TestGoldenLogAlignment` and presubmit `./dev/ci/presubmits/tests-e2e-fixtures-suite aiplatform` pass cleanly.
+
+
 
 
 
