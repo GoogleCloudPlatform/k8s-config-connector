@@ -538,10 +538,30 @@ spec:
                     type: object
                   sourceSnapshotRef:
                     description: 'Full name of the snapshot resource. Format: projects/{project}/locations/{location}/volumes/{volume}/snapshots/{snapshot}'
+                    oneOf:
+                    - not:
+                        required:
+                        - external
+                      required:
+                      - name
+                    - not:
+                        anyOf:
+                        - required:
+                          - name
+                        - required:
+                          - namespace
+                      required:
+                      - external
                     properties:
                       external:
                         description: A reference to an externally managed NetAppSnapshot
                           resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/volumes/{{volumeID}}/snapshots/{{snapshotID}}".
+                        type: string
+                      name:
+                        description: The name of a NetAppSnapshot resource.
+                        type: string
+                      namespace:
+                        description: The namespace of a NetAppSnapshot resource.
                         type: string
                     type: object
                 type: object

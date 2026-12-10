@@ -114,3 +114,12 @@
   - Added `NetAppBackup` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
   - Re-recorded `alpha-missingfields.txt` and removed resolved `netappbackup` naming violations from `naming_violations.txt`.
 
+### [2026-12-10] NetAppSnapshot Types Prepopulation
+- **Context**: Greenfield Step 1a prepopulation for `NetAppSnapshot` (`netapp.cnrm.cloud.google.com/v1alpha1`) backing proto `google.cloud.netapp.v1.Snapshot`.
+- **Prepopulation & Identity**:
+  - Replaced earlier stub reference and identity files (`netappsnapshot_identity.go`, `netappsnapshot_reference.go`, and `netappsnapshot_identity_test.go`, which were external-only reference placeholders for `NetAppVolume`) with standard deterministic generated files (`netappsnapshot_identity.generated.go`, `netappsnapshot_reference.generated.go`, and `netappsnapshot_identity_generated_test.go`).
+  - Added `--allow-non-declarative` to `generate-types` in `apis/netapp/generate.sh` because `NetAppSnapshot` represents a point-in-time snapshot resource.
+  - Emitted `netappsnapshot_types.go`, CRD, mappers, and open entries in `apis/netapp/judgement_queue.yaml`.
+  - Added `NetAppSnapshot` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  - Updated `tests/apichecks` golden files (`alpha-missingfields.txt` and removed resolved entries from `naming_violations.txt`).
+

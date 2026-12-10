@@ -215,6 +215,7 @@ BLOCKED_KINDS=(
     "MarketingPlatformAdminAnalyticsAccountLink"
     "ModelArmorTemplate"
     "NetAppBackup"
+    "NetAppSnapshot"
     "NetworkSecurityInterceptDeploymentGroup"
     "NetworkSecurityInterceptEndpointGroupAssociation"
     "NetworkSecurityMirroringDeployment"
