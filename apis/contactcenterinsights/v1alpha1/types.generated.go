@@ -25,6 +25,7 @@
 // resource: CCInsightsAnalysisRule:AnalysisRule
 // resource: CCInsightsQaQuestion:QaQuestion
 // resource: CCInsightsQAScorecardRevision:QaScorecardRevision
+// resource: CCInsightsSetting:Settings
 
 package v1alpha1
 
@@ -1272,6 +1273,21 @@ type QaScorecardRevision struct {
 }
 */
 
+// +kcc:proto=google.cloud.contactcenterinsights.v1.RedactionConfig
+type RedactionConfig struct {
+	// The fully-qualified DLP deidentify template resource name.
+	//  Format:
+	//  `projects/{project}/deidentifyTemplates/{template}`
+	// +kcc:proto:field=google.cloud.contactcenterinsights.v1.RedactionConfig.deidentify_template
+	DeidentifyTemplate *string `json:"deidentifyTemplate,omitempty"`
+
+	// The fully-qualified DLP inspect template resource name.
+	//  Format:
+	//  `projects/{project}/locations/{location}/inspectTemplates/{template}`
+	// +kcc:proto:field=google.cloud.contactcenterinsights.v1.RedactionConfig.inspect_template
+	InspectTemplate *string `json:"inspectTemplate,omitempty"`
+}
+
 // +kcc:proto=google.cloud.contactcenterinsights.v1.RuntimeAnnotation
 type RuntimeAnnotation struct {
 	// Agent Assist Article Suggestion data.
@@ -1354,6 +1370,89 @@ type SentimentData struct {
 	Score *float32 `json:"score,omitempty"`
 }
 
+/* found existing non-generated go type with proto tag "google.cloud.contactcenterinsights.v1.Settings", skipping
+
+// +kcc:proto=google.cloud.contactcenterinsights.v1.Settings
+type Settings struct {
+	// Immutable. The resource name of the settings resource.
+	//  Format:
+	//  projects/{project}/locations/{location}/settings
+	// +kcc:proto:field=google.cloud.contactcenterinsights.v1.Settings.name
+	Name *string `json:"name,omitempty"`
+
+	// A language code to be applied to each transcript segment unless the segment
+	//  already specifies a language code. Language code defaults to "en-US" if it
+	//  is neither specified on the segment nor here.
+	// +kcc:proto:field=google.cloud.contactcenterinsights.v1.Settings.language_code
+	LanguageCode *string `json:"languageCode,omitempty"`
+
+	// The default TTL for newly-created conversations. If a conversation has a
+	//  specified expiration, that value will be used instead. Changing this
+	//  value will not change the expiration of existing conversations.
+	//  Conversations with no expire time persist until they are deleted.
+	// +kcc:proto:field=google.cloud.contactcenterinsights.v1.Settings.conversation_ttl
+	ConversationTTL *string `json:"conversationTTL,omitempty"`
+
+	// A map that maps a notification trigger to a Pub/Sub topic. Each time a
+	//  specified trigger occurs, Insights will notify the corresponding Pub/Sub
+	//  topic.
+	//
+	//  Keys are notification triggers. Supported keys are:
+	//
+	//  * "all-triggers": Notify each time any of the supported triggers occurs.
+	//  * "create-analysis": Notify each time an analysis is created.
+	//  * "create-conversation": Notify each time a conversation is created.
+	//  * "export-insights-data": Notify each time an export is complete.
+	//  * "ingest-conversations": Notify each time an IngestConversations LRO is
+	//  complete.
+	//  * "update-conversation": Notify each time a conversation is updated via
+	//  UpdateConversation.
+	//  * "upload-conversation": Notify when an UploadConversation LRO is complete.
+	//
+	//  Values are Pub/Sub topics. The format of each Pub/Sub topic is:
+	//  projects/{project}/topics/{topic}
+	// +kcc:proto:field=google.cloud.contactcenterinsights.v1.Settings.pubsub_notification_settings
+	PubsubNotificationSettings map[string]string `json:"pubsubNotificationSettings,omitempty"`
+
+	// Default analysis settings.
+	// +kcc:proto:field=google.cloud.contactcenterinsights.v1.Settings.analysis_config
+	AnalysisConfig *Settings_AnalysisConfig `json:"analysisConfig,omitempty"`
+
+	// Default DLP redaction resources to be applied while ingesting
+	//  conversations. This applies to conversations ingested from the
+	//  `UploadConversation` and `IngestConversations` endpoints, including
+	//  conversations coming from CCAI Platform.
+	// +kcc:proto:field=google.cloud.contactcenterinsights.v1.Settings.redaction_config
+	RedactionConfig *RedactionConfig `json:"redactionConfig,omitempty"`
+
+	// Optional. Default Speech-to-Text resources to use while ingesting audio
+	//  files. Optional, CCAI Insights will create a default if not provided. This
+	//  applies to conversations ingested from the `UploadConversation` and
+	//  `IngestConversations` endpoints, including conversations coming from CCAI
+	//  Platform.
+	// +kcc:proto:field=google.cloud.contactcenterinsights.v1.Settings.speech_config
+	SpeechConfig *SpeechConfig `json:"speechConfig,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.contactcenterinsights.v1.Settings.AnalysisConfig
+type Settings_AnalysisConfig struct {
+	// Percentage of conversations created using Dialogflow runtime integration
+	//  to analyze automatically, between [0, 100].
+	// +kcc:proto:field=google.cloud.contactcenterinsights.v1.Settings.AnalysisConfig.runtime_integration_analysis_percentage
+	RuntimeIntegrationAnalysisPercentage *float64 `json:"runtimeIntegrationAnalysisPercentage,omitempty"`
+
+	// Percentage of conversations created using the UploadConversation endpoint
+	//  to analyze automatically, between [0, 100].
+	// +kcc:proto:field=google.cloud.contactcenterinsights.v1.Settings.AnalysisConfig.upload_conversation_analysis_percentage
+	UploadConversationAnalysisPercentage *float64 `json:"uploadConversationAnalysisPercentage,omitempty"`
+
+	// To select the annotators to run and the phrase matchers to use
+	//  (if any). If not specified, all annotators will be run.
+	// +kcc:proto:field=google.cloud.contactcenterinsights.v1.Settings.AnalysisConfig.annotator_selector
+	AnnotatorSelector *AnnotatorSelector `json:"annotatorSelector,omitempty"`
+}
+
 // +kcc:proto=google.cloud.contactcenterinsights.v1.SilenceData
 type SilenceData struct {
 }
@@ -1404,6 +1503,15 @@ type SmartReplyData struct {
 	//  projects/{project}/locations/{location}/answerRecords/{answer_record}
 	// +kcc:proto:field=google.cloud.contactcenterinsights.v1.SmartReplyData.query_record
 	QueryRecord *string `json:"queryRecord,omitempty"`
+}
+
+// +kcc:proto=google.cloud.contactcenterinsights.v1.SpeechConfig
+type SpeechConfig struct {
+	// The fully-qualified Speech Recognizer resource name.
+	//  Format:
+	//  `projects/{project_id}/locations/{location}/recognizer/{recognizer}`
+	// +kcc:proto:field=google.cloud.contactcenterinsights.v1.SpeechConfig.speech_recognizer
+	SpeechRecognizer *string `json:"speechRecognizer,omitempty"`
 }
 
 /* found existing non-generated go type with proto tag "google.cloud.contactcenterinsights.v1.View", skipping
@@ -1828,6 +1936,20 @@ type QaScorecardRevisionObservedState struct {
 	//  to be used in analysis.
 	// +kcc:proto:field=google.cloud.contactcenterinsights.v1.QaScorecardRevision.state
 	State *string `json:"state,omitempty"`
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.cloud.contactcenterinsights.v1.Settings", skipping
+
+// +kcc:observedstate:proto=google.cloud.contactcenterinsights.v1.Settings
+type SettingsObservedState struct {
+	// Output only. The time at which the settings was created.
+	// +kcc:proto:field=google.cloud.contactcenterinsights.v1.Settings.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// Output only. The time at which the settings were last updated.
+	// +kcc:proto:field=google.cloud.contactcenterinsights.v1.Settings.update_time
+	UpdateTime *string `json:"updateTime,omitempty"`
 }
 */
 

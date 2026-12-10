@@ -667,6 +667,54 @@ func CCInsightsQaQuestionSpec_ToProto(mapCtx *direct.MapContext, in *krm.CCInsig
 	out.TuningMetadata = QaQuestion_TuningMetadata_ToProto(mapCtx, in.TuningMetadata)
 	return out
 }
+func CCInsightsSettingObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Settings) *krm.CCInsightsSettingObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.CCInsightsSettingObservedState{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	return out
+}
+func CCInsightsSettingObservedState_ToProto(mapCtx *direct.MapContext, in *krm.CCInsightsSettingObservedState) *pb.Settings {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Settings{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	return out
+}
+func CCInsightsSettingSpec_FromProto(mapCtx *direct.MapContext, in *pb.Settings) *krm.CCInsightsSettingSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.CCInsightsSettingSpec{}
+	// MISSING: Name
+	out.LanguageCode = direct.LazyPtr(in.GetLanguageCode())
+	out.ConversationTTL = direct.StringDuration_FromProto(mapCtx, in.GetConversationTtl())
+	out.PubsubNotificationSettings = in.PubsubNotificationSettings
+	out.AnalysisConfig = Settings_AnalysisConfig_FromProto(mapCtx, in.GetAnalysisConfig())
+	out.RedactionConfig = RedactionConfig_FromProto(mapCtx, in.GetRedactionConfig())
+	out.SpeechConfig = SpeechConfig_FromProto(mapCtx, in.GetSpeechConfig())
+	return out
+}
+func CCInsightsSettingSpec_ToProto(mapCtx *direct.MapContext, in *krm.CCInsightsSettingSpec) *pb.Settings {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Settings{}
+	// MISSING: Name
+	out.LanguageCode = direct.ValueOf(in.LanguageCode)
+	out.ConversationTtl = direct.StringDuration_ToProto(mapCtx, in.ConversationTTL)
+	out.PubsubNotificationSettings = in.PubsubNotificationSettings
+	out.AnalysisConfig = Settings_AnalysisConfig_ToProto(mapCtx, in.AnalysisConfig)
+	out.RedactionConfig = RedactionConfig_ToProto(mapCtx, in.RedactionConfig)
+	out.SpeechConfig = SpeechConfig_ToProto(mapCtx, in.SpeechConfig)
+	return out
+}
 func CCInsightsViewObservedState_FromProto(mapCtx *direct.MapContext, in *pb.View) *krm.CCInsightsViewObservedState {
 	if in == nil {
 		return nil
@@ -1851,6 +1899,24 @@ func QaScorecardResult_ScoreSource_ToProto(mapCtx *direct.MapContext, in *krm.Qa
 	out.QaTagResults = direct.Slice_ToProto(mapCtx, in.QaTagResults, QaScorecardResult_QaTagResult_ToProto)
 	return out
 }
+func RedactionConfig_FromProto(mapCtx *direct.MapContext, in *pb.RedactionConfig) *krm.RedactionConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.RedactionConfig{}
+	out.DeidentifyTemplate = direct.LazyPtr(in.GetDeidentifyTemplate())
+	out.InspectTemplate = direct.LazyPtr(in.GetInspectTemplate())
+	return out
+}
+func RedactionConfig_ToProto(mapCtx *direct.MapContext, in *krm.RedactionConfig) *pb.RedactionConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.RedactionConfig{}
+	out.DeidentifyTemplate = direct.ValueOf(in.DeidentifyTemplate)
+	out.InspectTemplate = direct.ValueOf(in.InspectTemplate)
+	return out
+}
 func RuntimeAnnotation_FromProto(mapCtx *direct.MapContext, in *pb.RuntimeAnnotation) *krm.RuntimeAnnotation {
 	if in == nil {
 		return nil
@@ -1939,6 +2005,26 @@ func SentimentData_ToProto(mapCtx *direct.MapContext, in *krm.SentimentData) *pb
 	out.Score = direct.ValueOf(in.Score)
 	return out
 }
+func Settings_AnalysisConfig_FromProto(mapCtx *direct.MapContext, in *pb.Settings_AnalysisConfig) *krm.Settings_AnalysisConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Settings_AnalysisConfig{}
+	out.RuntimeIntegrationAnalysisPercentage = direct.LazyPtr(in.GetRuntimeIntegrationAnalysisPercentage())
+	out.UploadConversationAnalysisPercentage = direct.LazyPtr(in.GetUploadConversationAnalysisPercentage())
+	out.AnnotatorSelector = AnnotatorSelector_FromProto(mapCtx, in.GetAnnotatorSelector())
+	return out
+}
+func Settings_AnalysisConfig_ToProto(mapCtx *direct.MapContext, in *krm.Settings_AnalysisConfig) *pb.Settings_AnalysisConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Settings_AnalysisConfig{}
+	out.RuntimeIntegrationAnalysisPercentage = direct.ValueOf(in.RuntimeIntegrationAnalysisPercentage)
+	out.UploadConversationAnalysisPercentage = direct.ValueOf(in.UploadConversationAnalysisPercentage)
+	out.AnnotatorSelector = AnnotatorSelector_ToProto(mapCtx, in.AnnotatorSelector)
+	return out
+}
 func SilenceData_FromProto(mapCtx *direct.MapContext, in *pb.SilenceData) *krm.SilenceData {
 	if in == nil {
 		return nil
@@ -1995,5 +2081,21 @@ func SmartReplyData_ToProto(mapCtx *direct.MapContext, in *krm.SmartReplyData) *
 	out.ConfidenceScore = direct.ValueOf(in.ConfidenceScore)
 	out.Metadata = in.Metadata
 	out.QueryRecord = direct.ValueOf(in.QueryRecord)
+	return out
+}
+func SpeechConfig_FromProto(mapCtx *direct.MapContext, in *pb.SpeechConfig) *krm.SpeechConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.SpeechConfig{}
+	out.SpeechRecognizer = direct.LazyPtr(in.GetSpeechRecognizer())
+	return out
+}
+func SpeechConfig_ToProto(mapCtx *direct.MapContext, in *krm.SpeechConfig) *pb.SpeechConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SpeechConfig{}
+	out.SpeechRecognizer = direct.ValueOf(in.SpeechRecognizer)
 	return out
 }

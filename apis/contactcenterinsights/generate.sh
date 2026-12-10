@@ -51,13 +51,15 @@ ${CONTROLLERBUILDER} generate-types \
   --prepopulate-resource \
   --resource CCInsightsQaQuestion:QaQuestion \
   --resource CCInsightsQAScorecardRevision:QaScorecardRevision \
+  --resource CCInsightsSetting:Settings \
   --prune-unused-types=false
 
 ${CONTROLLERBUILDER} generate-identity \
   --service google.cloud.contactcenterinsights.v1 \
   --api-version contactcenterinsights.cnrm.cloud.google.com/v1alpha1 \
   --resource CCInsightsQaQuestion:QaQuestion \
-  --resource CCInsightsQAScorecardRevision:QaScorecardRevision
+  --resource CCInsightsQAScorecardRevision:QaScorecardRevision \
+  --resource CCInsightsSetting:Settings
 
 ${CONTROLLERBUILDER} generate-mapper \
   --service google.cloud.contactcenterinsights.v1 \

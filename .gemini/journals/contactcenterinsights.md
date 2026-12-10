@@ -142,6 +142,13 @@
   - `FOCUS=CCInsightsQaQuestion go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers -count=1` PASSED.
   - Minimal and maximal E2E fixtures passed against real GCP with all 7/7 automated validation checks satisfied.
 
+### [2026-12-10] CCInsightsSetting Step 1a Prepopulate
+- **Context**: Prepopulating direct KRM types, identity, reference, and `judgement_queue.yaml` for `CCInsightsSetting` (proto `google.cloud.contactcenterinsights.v1.Settings`) under Issue #17595.
+- **Problem**: KRM singularization conventions require trailing `*Settings` proto resources to have a singular Kind name `CCInsightsSetting` (similar to `LoggingCMEKSetting` and `MigrationCenterSetting`), otherwise `TestKindNamesFollowServicePrefixes` rejects `CCInsightsSettings`.
+- **Solution**: Configured `apis/contactcenterinsights/generate.sh` mapping `CCInsightsSetting:Settings` with `--prepopulate-resource` for `generate-types` and `generate-identity`. Added `CCInsightsSetting` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`. Kept all judgement queue items with `status: open`. Updated missing field exceptions for alpha CRD tests.
+- **Impact**: Successfully completes Greenfield Step 1a scaffolding for `CCInsightsSetting`.
+
+
 
 
 
