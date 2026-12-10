@@ -288,6 +288,7 @@ func (d *Data) IsNonDeletable() bool {
 		"ComputeProjectMetadata", "ComputeSharedVPCHostProject",
 		"DataflowFlexTemplateJob", "DataflowJob",
 		"DataformConfig",
+		"DialogflowCXGenerativeSetting",
 		"DiscoveryEngineACLConfig", "DiscoveryEngineUserStore", "DiscoveryEngineLicenseConfig", "DiscoveryEngineWidgetConfig",
 		"FirestoreField",
 		"IAPSettings",
