@@ -74,7 +74,7 @@ Implement the field(s) listed in this issue on the given Kind by following `.gem
 
 ## Review Instructions
 
-Verify the PR follows `.gemini/skills/add-missing-field/SKILL.md`.
+Use `.gemini/skills/reviewgen-direct-new-field/SKILL.md` to conduct the review.
 
 <!-- ===== End of Direct controller block ===== -->
 
