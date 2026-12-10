@@ -5509,6 +5509,30 @@ func ComputeRolloutPlanSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmc
 	out.Waves = direct.Slice_ToProto(mapCtx, in.Waves, RolloutPlanWave_v1alpha1_ToProto)
 	return out
 }
+func ComputeRoutePolicySpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.RoutePolicy) *krmcomputev1alpha1.ComputeRoutePolicySpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.ComputeRoutePolicySpec{}
+	out.Description = in.Description
+	out.Fingerprint = in.Fingerprint
+	// MISSING: Name
+	out.Terms = direct.Slice_FromProto(mapCtx, in.Terms, RoutePolicyPolicyTerm_v1alpha1_FromProto)
+	out.Type = in.Type
+	return out
+}
+func ComputeRoutePolicySpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeRoutePolicySpec) *pb.RoutePolicy {
+	if in == nil {
+		return nil
+	}
+	out := &pb.RoutePolicy{}
+	out.Description = in.Description
+	out.Fingerprint = in.Fingerprint
+	// MISSING: Name
+	out.Terms = direct.Slice_ToProto(mapCtx, in.Terms, RoutePolicyPolicyTerm_v1alpha1_ToProto)
+	out.Type = in.Type
+	return out
+}
 
 /* found existing non-generated mapping function "ComputeRouteSpec_v1beta1_FromProto", skipping
 func ComputeRouteSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Route) *krmcomputev1beta1.ComputeRouteSpec {
@@ -7621,6 +7645,28 @@ func Errors_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.E
 	out.ErrorDetails = direct.Slice_ToProto(mapCtx, in.ErrorDetails, ErrorDetails_v1alpha1_ToProto)
 	out.Location = in.Location
 	out.Message = in.Message
+	return out
+}
+func Expr_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Expr) *krmcomputev1alpha1.Expr {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.Expr{}
+	out.Description = in.Description
+	out.Expression = in.Expression
+	out.Location = in.Location
+	out.Title = in.Title
+	return out
+}
+func Expr_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.Expr) *pb.Expr {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Expr{}
+	out.Description = in.Description
+	out.Expression = in.Expression
+	out.Location = in.Location
+	out.Title = in.Title
 	return out
 }
 
@@ -9943,6 +9989,26 @@ func RolloutPlanWaveValidation_v1alpha1_ToProto(mapCtx *direct.MapContext, in *k
 	out := &pb.RolloutPlanWaveValidation{}
 	out.TimeBasedValidationMetadata = RolloutPlanWaveValidationTimeBasedValidationMetadata_v1alpha1_ToProto(mapCtx, in.TimeBasedValidationMetadata)
 	out.Type = in.Type
+	return out
+}
+func RoutePolicyPolicyTerm_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.RoutePolicyPolicyTerm) *krmcomputev1alpha1.RoutePolicyPolicyTerm {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.RoutePolicyPolicyTerm{}
+	out.Actions = direct.Slice_FromProto(mapCtx, in.Actions, Expr_v1alpha1_FromProto)
+	out.Match = Expr_v1alpha1_FromProto(mapCtx, in.GetMatch())
+	out.Priority = in.Priority
+	return out
+}
+func RoutePolicyPolicyTerm_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.RoutePolicyPolicyTerm) *pb.RoutePolicyPolicyTerm {
+	if in == nil {
+		return nil
+	}
+	out := &pb.RoutePolicyPolicyTerm{}
+	out.Actions = direct.Slice_ToProto(mapCtx, in.Actions, Expr_v1alpha1_ToProto)
+	out.Match = Expr_v1alpha1_ToProto(mapCtx, in.Match)
+	out.Priority = in.Priority
 	return out
 }
 

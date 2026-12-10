@@ -1,5 +1,17 @@
 # Compute Service Journals
 
+### [2026-12-10] Greenfield Step 1a: Prepopulate direct KRM types, identity, and judgement queue for ComputeRoutePolicy
+- **Context**: Prepopulating direct KRM types, identity, reference, and `judgement_queue.yaml` for Greenfield resource `ComputeRoutePolicy` under `apis/compute/v1alpha1/` (issue #17540) following Greenfield Step 1a (`prepopulate/SKILL.md`).
+- **Proto & Pattern**:
+  - `RoutePolicy` is defined in Google Cloud Compute API v1 (`google/cloud/compute/v1/compute.proto`), and managed via the `Routers` service under `projects/{project}/regions/{region}/routers/{router}/routePolicies/{routePolicy}`.
+  - Added dedicated `generate-types` with `--prepopulate-resource` and `--include-skipped-output`, and `generate-identity` with pattern `projects/{project}/regions/{region}/routers/{router}/routePolicies/{routePolicy}` to `apis/compute/generate.sh`.
+- **Implementation & Verification**:
+  1. Added `ComputeRoutePolicy` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  2. Executed `./apis/compute/generate.sh`, automatically generating `computeroutepolicy_types.go`, `computeroutepolicy_identity.generated.go`, `computeroutepolicy_reference.generated.go`, `computeroutepolicy_identity_generated_test.go`, CRD, and open triage entries in `apis/compute/judgement_queue.yaml`.
+  3. Re-running `./apis/compute/generate.sh` confirmed zero diffs (idempotent).
+  4. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+  5. Tested package compilation (`go build ./apis/compute/... ./pkg/controller/direct/compute/...`), identity conformance tests (`TestComputeRoutePolicyIdentity_Conformance`), and API checks (`tests/apichecks/...`) with all checks passing cleanly.
+
 ### [2026-11-19] Greenfield Step 3: Implement MockGCP and Alignment for ComputeCompositeHealthCheck
 - **Context**: Implemented MockGCP support and verified golden log alignment for `ComputeCompositeHealthCheck` (issue #16124) under `compute.cnrm.cloud.google.com/v1alpha1` following Greenfield Step 3 (`kcc-direct-mockgcp-implementer/SKILL.md`).
 - **Mock Implementation & Alignment**:
