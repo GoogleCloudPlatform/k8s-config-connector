@@ -15,13 +15,13 @@
 // API sources for ObservabilityScope, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/9f84face29bd2b2333f1927a24512b9ff2d195bc/google/cloud/observability/v1/observability.proto
 // +kcc:source:service-docs=https://cloud.google.com/stackdriver/docs/
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/stackdriver/docs/reference/rest/v1/projects.locations.scopes
+// +kcc:source:resource-docs=https://docs.cloud.google.com/stackdriver/docs/reference/observability/api/rest/v1/projects.locations.scopes
 
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	parent "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/parent"
+	loggingv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/logging/v1alpha1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -32,29 +32,20 @@ var ObservabilityScopeGVK = GroupVersion.WithKind("ObservabilityScope")
 // +kcc:spec:proto=google.cloud.observability.v1.Scope
 // +kcc:required-from-proto
 type ObservabilityScopeSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
+	*parent.ProjectAndLocationRef `json:",inline"`
 
 	// The ObservabilityScope name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
-	// Required. The full resource name of the `logging.googleapis.com/LogScope`.
-	//  For example:
-	//
-	//      //logging.googleapis.com/projects/myproject/locations/global/logScopes/my-log-scope
+
+	// Required. The LogScope this ObservabilityScope links to.
 	// +kcc:proto:field=google.cloud.observability.v1.Scope.log_scope
 	// +required
-	LogScope *string `json:"logScope,omitempty"`
+	LogScopeRef *loggingv1alpha1.LoggingLogScopeRef `json:"logScopeRef,omitempty"`
 
-	// Required. The unqualified resource name of the
-	//  `cloudtrace.googleapis.com/TraceScope`. For example:
-	//
-	//      projects/myproject/locations/global/traceScopes/my-trace-scope
+	// Required. The TraceScope this ObservabilityScope links to.
 	// +kcc:proto:field=google.cloud.observability.v1.Scope.trace_scope
 	// +required
-	TraceScope *string `json:"traceScope,omitempty"`
+	TraceScopeRef *ObservabilityTraceScopeRef `json:"traceScopeRef,omitempty"`
 }
 
 // ObservabilityScopeStatus defines the config connector machine state of ObservabilityScope

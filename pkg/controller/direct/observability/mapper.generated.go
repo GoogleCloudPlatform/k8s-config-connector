@@ -25,6 +25,7 @@ package observability
 
 import (
 	pb "cloud.google.com/go/observability/apiv1/observabilitypb"
+	krmloggingv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/logging/v1alpha1"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/observability/v1alpha1"
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
@@ -180,8 +181,12 @@ func ObservabilityScopeSpec_FromProto(mapCtx *direct.MapContext, in *pb.Scope) *
 	}
 	out := &krm.ObservabilityScopeSpec{}
 	// MISSING: Name
-	out.LogScope = direct.LazyPtr(in.GetLogScope())
-	out.TraceScope = direct.LazyPtr(in.GetTraceScope())
+	if in.GetLogScope() != "" {
+		out.LogScopeRef = &krmloggingv1alpha1.LoggingLogScopeRef{External: in.GetLogScope()}
+	}
+	if in.GetTraceScope() != "" {
+		out.TraceScopeRef = &krm.ObservabilityTraceScopeRef{External: in.GetTraceScope()}
+	}
 	return out
 }
 func ObservabilityScopeSpec_ToProto(mapCtx *direct.MapContext, in *krm.ObservabilityScopeSpec) *pb.Scope {
@@ -190,8 +195,12 @@ func ObservabilityScopeSpec_ToProto(mapCtx *direct.MapContext, in *krm.Observabi
 	}
 	out := &pb.Scope{}
 	// MISSING: Name
-	out.LogScope = direct.ValueOf(in.LogScope)
-	out.TraceScope = direct.ValueOf(in.TraceScope)
+	if in.LogScopeRef != nil {
+		out.LogScope = in.LogScopeRef.External
+	}
+	if in.TraceScopeRef != nil {
+		out.TraceScope = in.TraceScopeRef.External
+	}
 	return out
 }
 func ObservabilitySettingObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Settings) *krm.ObservabilitySettingObservedState {

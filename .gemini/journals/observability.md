@@ -97,5 +97,16 @@
   7. Added comprehensive unit tests in `apis/observability/v1alpha1/observabilitysetting_identity_test.go` covering project, folder, organization parents, namespace default fallback, drift checking, and format/parent string helpers.
   8. Resolved all open entries in `apis/observability/judgement_queue.yaml`.
 
+### [2026-12-10] ObservabilityScope Judgement Queue Triage and Types Finalization
+- **Context**: Triaged `apis/observability/judgement_queue.yaml` and finalized direct KRM types and identity for `ObservabilityScope`.
+- **Learnings & Decisions**:
+  1. Removed an accidental duplicate `generate-types` invocation in `apis/observability/generate.sh`.
+  2. Replaced separate `ProjectRef` and `Location` in `ObservabilityScopeSpec` with inlined `*parent.ProjectAndLocationRef` (Case A: regional project-parented resource with pattern `projects/{project}/locations/{location}/scopes/{scope}`).
+  3. Replaced `logScope *string` with `LogScopeRef *loggingv1alpha1.LoggingLogScopeRef` (`json:"logScopeRef,omitempty"`) and `traceScope *string` with `TraceScopeRef *ObservabilityTraceScopeRef` (`json:"traceScopeRef,omitempty"`), both required and annotated with their respective proto fields.
+  4. Corrected resource documentation URL to `https://docs.cloud.google.com/stackdriver/docs/reference/observability/api/rest/v1/projects.locations.scopes` and removed `+kcc:guess=source-link`.
+  5. Regenerated deepcopy, CRD, and mapper code via `./apis/observability/generate.sh`, verifying that mapper generator correctly maps `LogScopeRef` and `TraceScopeRef` to proto `log_scope` and `trace_scope`.
+  6. Added comprehensive unit tests in `observabilityscope_identity_test.go` covering `GetIdentity()`.
+  7. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...` and verified all apichecks pass cleanly.
+
 
 
