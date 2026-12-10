@@ -81,8 +81,6 @@ const (
 	haCheckFinalizers = "finalizers"
 	// A cluster sends nothing to GCP while it does not hold the lease.
 	haCheckFencing = "fencing"
-	// A delete requested on a cluster while it did not lead is not carried out when it leads again.
-	haCheckNoReplayedDelete = "no-replayed-delete"
 )
 
 // haKnownIssue is an open bug that the test reaches.
@@ -111,13 +109,6 @@ var haKnownIssues = []haKnownIssue{
 		matches: func(v haViolation) bool {
 			return v.check == haCheckFinalizers && v.object != nil &&
 				v.object.GetAnnotations()[k8s.ReconcileIntervalInSecondsAnnotation] == "0"
-		},
-	},
-	{
-		id:   "replayed-delete",
-		what: "a delete requested on a former leader is carried out against GCP when that cluster leads again",
-		matches: func(v haViolation) bool {
-			return v.check == haCheckNoReplayedDelete
 		},
 	},
 }
@@ -287,16 +278,6 @@ func describeRequest(e *test.LogEntry) string {
 	return e.Request.Method + " " + e.Request.URL
 }
 
-func isDeleteRequest(e *test.LogEntry) bool {
-	switch e.Request.Method {
-	case "DELETE":
-		return true
-	case "GRPC":
-		return strings.Contains(e.Request.URL, "/Delete")
-	}
-	return false
-}
-
 // waitUntilQuiet waits until the cluster's KCC manager runs no reconcile and has sent nothing
 // to GCP for two seconds.
 func (e *haEnvironment) waitUntilQuiet(c *haCluster) {
@@ -337,8 +318,9 @@ func (e *haEnvironment) waitUntilLeads(c *haCluster) {
 //  1. Cluster a leads. The same manifests are applied to both clusters, as GitOps does.
 //  2. Cluster a creates the resources. The syncer copies status and generated IDs to cluster b.
 //  3. Cluster a's manager stops. Cluster b takes the lease and reconciles every object.
-//  4. An object is deleted on cluster a, which no longer leads. Then the lease moves back to
-//     cluster a.
+//  4. Objects are deleted on both clusters, as GitOps does (no sync). Cluster b deletes the
+//     resources from GCP and locally. The lease moves back to cluster a, which finalizes
+//     deletion locally with no re-creation after failover.
 func TestHAFailover(t *testing.T) {
 	if os.Getenv("RUN_E2E") == "" {
 		t.Skip("RUN_E2E not set; skipping")
@@ -507,9 +489,6 @@ func TestHAFailover(t *testing.T) {
 				continue
 			}
 			v := haViolation{check: haCheckNoWrites, detail: fmt.Sprintf("cluster %s sent %s", leader.name, describeRequest(e))}
-			if isDeleteRequest(e) && len(deleted) > 0 {
-				v.check = haCheckNoReplayedDelete
-			}
 			violations = append(violations, v)
 		}
 		t.Logf("cluster %s sent %d requests to GCP after it took the lease: %d reads and %d writes", leader.name, len(requests), len(requests)-writes, writes)
@@ -587,15 +566,27 @@ func TestHAFailover(t *testing.T) {
 	waitUntilReconciled(b, nil, nil)
 	checkTakeover(b, a, b.gcpRequests(), b.reconciles.diffsSince(0), requestsFromAAtTakeover, nil)
 
-	// An object is deleted on cluster a while it does not lead. Cluster b, the leader, still
-	// has the object, so the GCP resource has to stay.
+	// Objects are deleted on both clusters, as GitOps does. Cluster b, the current leader,
+	// deletes them from GCP and its own API server. The standby cluster a marks them for
+	// deletion locally; KRMSyncer does not sync or recreate them.
 	deleted := make(map[string]bool)
 	for _, f := range fixtures {
-		if err := a.h.GetClient().Delete(ctx, f.primary.DeepCopy()); err != nil {
-			t.Fatalf("FAIL: cluster a: error deleting %s: %v", keyOf(f.primary), err)
+		for _, c := range []*haCluster{a, b} {
+			if err := c.h.GetClient().Delete(ctx, f.primary.DeepCopy()); err != nil {
+				t.Fatalf("FAIL: cluster %s: error deleting %s: %v", c.name, keyOf(f.primary), err)
+			}
 		}
 		deleted[keyOf(f.primary)] = true
 	}
+
+	// Wait for the leader (cluster b) to delete the primary objects from GCP and its API server.
+	for _, f := range fixtures {
+		env.waitUntil(2*time.Minute, fmt.Sprintf("%s is deleted on leader cluster b", keyOf(f.primary)), func() bool {
+			_, err := b.get(ctx, f.primary)
+			return apierrors.IsNotFound(err)
+		})
+	}
+	env.waitUntilQuiet(b)
 
 	// The lease moves back to cluster a. Its new manager first runs as a standby.
 	reconciledByA := a.reconciles.successes()
@@ -611,6 +602,14 @@ func TestHAFailover(t *testing.T) {
 	requestsFromBAtTakeover := len(b.gcpRequests())
 	waitUntilReconciled(a, reconciledByA, deleted)
 	checkTakeover(a, b, a.gcpRequests()[requestsFromA:], a.reconciles.diffsSince(diffsOfA), requestsFromBAtTakeover, deleted)
+
+	// Ensure that after failover, every deleted object is also gone on cluster a (no re-creation).
+	for _, f := range fixtures {
+		env.waitUntil(2*time.Minute, fmt.Sprintf("%s is deleted on cluster a after takeover", keyOf(f.primary)), func() bool {
+			_, err := a.get(ctx, f.primary)
+			return apierrors.IsNotFound(err)
+		})
+	}
 
 	// The run itself went as planned.
 	if got, want := env.leases.history(), []string{a.identity(), b.identity(), a.identity()}; !reflect.DeepEqual(got, want) {
