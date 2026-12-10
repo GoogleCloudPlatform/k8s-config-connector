@@ -15,13 +15,15 @@ This skill provides a structured workflow for running end-to-end tests against r
 *   **Run find-test-targets Before Committing**: Always run `go run ./hack/find-test-targets` before committing code/manifest updates (or before pushing to the PR branch) to ensure all working tree changes and local modifications are analyzed for affected test fixtures.
 *   **Provide Timestamps in PDT**: When starting and finishing running `hack/record-gcp`, capture and provide the exact timestamps in PDT in your summary comment so reviewers can cross-verify against GCP server logs.
 *   **Record All Affected Test Fixtures**: Never record only a subset of affected fixtures. Ensure all test folder names identified for the affected Kinds are executed and recorded.
+*   **No Unnormalized PII or Volatile Data in Golden Files**: Never commit `_http.log` or `_generated_object_*.golden.yaml` containing unnormalized PII/sensitive data (e.g., Googler emails like `<user>@google.com` or `<user>@corp.google.com`, personal emails, real GCP project IDs/numbers, folder/org/billing IDs, tokens/keys) or unnormalized volatile fields (e.g., real recording-date timestamps, UUIDs, server-generated IDs/UIDs, ETags, fingerprints, ephemeral IPs). Always inspect recorded golden files (Step 4), add missing rules to the normalizers, and do a single clean re-record rather than hand-editing golden files.
 *   **When Recording is Done (DO NOT RE-RUN for Log Variations)**:
-    Once a test fixture successfully creates, reconciles to `Ready`, deletes on live GCP, and writes `_http.log` to disk, **recording for that fixture is complete**.
-    - **NEVER re-run `hack/record-gcp` for run-to-run HTTP variations or golden log diffs**: Differences like LRO polling counts (e.g., 20 vs 21 calls), list query counts, dynamic cookies/tokens/ETags/URIs, or timestamps are **normalization issues**. Normalize the variation in `tests/e2e/normalize.go`, `tests/e2e/normalize_legacy.go`, or per-service `normalize.go` instead of re-recording against real GCP.
+    Once a test fixture successfully creates, reconciles to `Ready`, deletes on live GCP, writes `_http.log` to disk, and passes the Step 4 sensitive/volatile field audit, **recording for that fixture is complete**.
+    - **NEVER re-run `hack/record-gcp` for run-to-run HTTP variations or golden log diffs**: Differences like LRO polling counts (e.g., 20 vs 21 calls), list query counts, or minor response ordering are **normalization issues**. Normalize the variation in `tests/e2e/normalize.go`, `tests/e2e/normalize_legacy.go`, or per-service `normalize.go` instead of re-recording against real GCP.
     - **NEVER re-run `hack/record-gcp` during MockGCP alignment or unit/presubmit testing**: Mock alignment is performed exclusively using `hack/compare-mock`.
     - **ONLY re-run `hack/record-gcp` if**:
       * You explicitly modified test manifest YAMLs (`create.yaml`, `update.yaml`, `dependencies.yaml`).
       * You modified the controller's GCP API request payloads or endpoints to send different requests to live GCP.
+      * You added normalization rules in Step 4 to scrub leaked PII/sensitive data or unnormalized volatile fields that were written into `_http.log` or `_generated_object_*.golden.yaml` (batch all normalizer fixes first so you only do a single clean re-record).
 *   **Fixture Manifest Standards (`update.yaml`, `dependencies.yaml`, `spec.resourceID`)**:
     - **`update.yaml`**: Mandatory if the resource defines any mutable spec fields and an Update RPC. Omitting `update.yaml` on mutable resources blocks PR approval.
     - **`dependencies.yaml`**: Mandatory if the test fixture references any other KCC resources via `*Ref`.
@@ -131,4 +133,72 @@ Do NOT rely solely on top-level exit codes or `git status`. Verify that each tes
 4. `wrote updated golden output to .../_http.log` and `wrote HTTP lifecycle report to .../_http_report.md` were logged (and both `_http.log` and `_http_report.md` exist on disk and pass checks `V1`–`V7`). Always stage and commit `_http_report.md` alongside `_http.log`.
 5. No fatal panics, timeouts, or permission aborts.
 
-> **Important**: Once all 5 criteria above are satisfied, the recording against real GCP is **successful and complete**. Any minor discrepancies or run-to-run variations in subsequent test passes are normalization concerns that must be addressed in test normalizers (`tests/e2e/normalize.go`, etc.), NOT by re-running `hack/record-gcp`.
+> **Important**: Once all 5 criteria above are satisfied, proceed immediately to Step 4 to audit the recorded golden files before committing.
+
+---
+
+### Step 4: Audit & Normalize Sensitive (PII) and Volatile Fields (Mandatory)
+
+Before staging or committing recorded golden files, you **MUST** inspect every newly generated or modified `_http.log` and `_generated_object_*.golden.yaml` for unnormalized PII/sensitive data and volatile fields. **Never hand-edit golden files to redact them**—always fix the normalizer and re-record cleanly.
+
+#### 1. Automated Scan
+
+Run pattern checks over each recorded fixture directory (`<fixture_dir>`) to catch unnormalized emails, timestamps, UUIDs, and environment identifiers (including migration logs and golden YAMLs):
+
+```bash
+# 1. Check for emails (especially Googler / personal emails or service accounts with real project IDs/numbers)
+grep -En '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' \
+  <fixture_dir>/_http*.log <fixture_dir>/*.golden.yaml 2>/dev/null \
+  | grep -Ev '(user@google\.com|user@example\.com|test@google\.com|\$\{project(Id|Number)\})' || true
+
+# 2. Check for real RFC3339 timestamps (excluding standard placeholders 1970-01-01T00:00:00Z and 2024-04-01T12:34:56.123456Z)
+grep -En '[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}' \
+  <fixture_dir>/_http*.log <fixture_dir>/*.golden.yaml 2>/dev/null \
+  | grep -Ev '(1970-01-01T00:00:00Z|2024-04-01T12:34:56\.123456Z)' || true
+
+# 3. Check for unnormalized RFC 4122 UUIDs (excluding zeroed/placeholder UUIDs)
+grep -Ein '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' \
+  <fixture_dir>/_http*.log <fixture_dir>/*.golden.yaml 2>/dev/null \
+  | grep -Ev '(00000000-0000-0000-0000-00000000000[01]|00000000-1111-2222-3333-444444444444|11111111-1111-1111-1111-111111111111)' || true
+
+# 4. Check for leaked environment IDs and active gcloud identity (falls back to gcloud when env vars are unset)
+PROJ_ID="${GCP_PROJECT_ID:-$(gcloud config get-value project 2>/dev/null || true)}"
+PROJ_NUM="$([[ -n "$PROJ_ID" ]] && gcloud projects describe "$PROJ_ID" --format='value(projectNumber)' 2>/dev/null || true)"
+ACCT="$(gcloud config get-value account 2>/dev/null || true)"
+for val in "$PROJ_ID" "$PROJ_NUM" "$ACCT" "${TEST_ORG_ID:-}" "${TEST_FOLDER_ID:-}" "${TEST_BILLING_ACCOUNT_ID:-}"; do
+  if [[ -n "$val" ]]; then
+    grep -Fn "$val" <fixture_dir>/_http*.log <fixture_dir>/*.golden.yaml 2>/dev/null || true
+  fi
+done
+```
+
+Also briefly inspect the target resource's JSON payloads in `_http.log` and `status` in `_generated_object_*.golden.yaml` for fields that regexes can miss:
+*   **PII / Identity**: `creator`, `lastModifier`, `mutatedBy`, `email`, `userByEmail`, `owner`, `author`, `user`, `principal`, `member`, or real usernames/kerberos IDs. Also verify that service account emails use `${projectId}` / `${projectNumber}` rather than real project IDs/numbers.
+*   **Credentials / Secrets**: bearer tokens, API keys, private keys, certificates, cookies, activation keys.
+*   **Volatile Values**: Unix epoch timestamps (10- or 13-digit numbers in `*Time`, `*At`, `*Timestamp` fields), server-generated numeric IDs/UIDs, operation IDs, random suffixes in URLs/selfLinks, `etag` / `fingerprint` / `labelFingerprint` / `sha1Fingerprint`, and dynamic/ephemeral IP addresses.
+
+#### 2. Add Missing Normalization Rules (Batch All Fixes Together)
+
+If the audit finds any unnormalized sensitive or volatile fields, add normalization rules for **all** of them before re-recording:
+
+*   **For HTTP logs (`_http.log`)**:
+    - Prefer adding service-specific rules in `mockgcp/mock<service>/normalize.go`:
+      * Use `ConfigureVisitor` (`ReplacePath`, `RemovePath`, `TransformString`) for field-path replacements (don't forget `.response.<field>` when wrapped in an LRO response).
+      * Use `Previsit` (`ReplaceStringValue`) for dynamic IDs/tokens that appear across URLs, headers, and multiple request/response bodies.
+      * **Critical**: Always scope `ConfigureVisitor` and `Previsit` to the service URL (`if !strings.Contains(url, "<service>.googleapis.com") { return }` in `ConfigureVisitor`, and `if !strings.Contains(event.URL(), "<service>.googleapis.com") { return }` in `Previsit`) and verify the service is registered in `mockgcp/register.go` (`mockgcpregistry.Register(New)`) so its normalizer runs.
+    - If no `mockgcp/mock<service>` package exists yet or the field is truly cross-service, add the rule in `tests/e2e/normalize.go` (`normalizeHTTPResponses`).
+*   **For KRM golden objects (`_generated_object_*.golden.yaml`)**:
+    - Add the path replacement in `tests/e2e/normalize.go` (`buildKRMNormalizer`), scoped to the resource's `GroupVersionKind()` when service-specific.
+*   **Use Standard KCC Placeholders**:
+    - **Emails / User PII**: `"user@google.com"` or `"user@example.com"` (or `"${creatorID}"` for non-email creator identifiers).
+    - **Timestamps**: `mockgcpregistry.PlaceholderTimestamp` (`"2024-04-01T12:34:56.123456Z"`) for HTTP API timestamps; `mockgcpregistry.PlaceholderTime` (`"1970-01-01T00:00:00Z"`) for KRM status timestamps.
+    - **UUIDs**: `"00000000-0000-0000-0000-000000000001"` or `"${<resource>UUID}"`.
+    - **UIDs / Server-Generated IDs**: `"111111111111111111111"` (HTTP) / `"12345678"` or `"0123456789abcdef"` (KRM), or `"${<resource>ID}"` for path segments via `Previsit`.
+    - **ETags / Fingerprints**: `"abcdef0123A="` (HTTP) / `"abcdef123456"` (KRM).
+    - **Ephemeral IPs**: `"10.1.2.3"` or `"10.0.0.1"`.
+
+#### 3. Re-record Once & Re-verify
+
+After adding all missing normalization rules in one batch, re-run `hack/record-gcp` **once** for the affected fixture(s) so `_http.log`, `_http_report.md`, and `_generated_object_*.golden.yaml` are regenerated cleanly through the normalizer, then re-run the Step 4 scan to confirm zero unnormalized PII or volatile fields remain.
+
+> **Important**: Once Steps 3 and 4 are satisfied, the recording against real GCP is **successful and complete**. Any minor run-to-run variations in subsequent test passes are normalization concerns that must be addressed in test normalizers (`tests/e2e/normalize.go`, etc.), NOT by re-running `hack/record-gcp`.
