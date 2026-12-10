@@ -46,19 +46,19 @@ X-Xss-Protection: 0
 
 {
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "creatorIamPrincipal": "user:overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+  "creatorIamPrincipal": "user:user@example.com",
   "displayName": "Maximal Team Folder",
-  "name": "projects/${projectId}/locations/us-central1/teamFolders/a1a90710-58a1-4e23-8a88-d61a9e2c482f",
+  "name": "projects/${projectId}/locations/us-central1/teamFolders/4269fbc1-a9c8-4756-a798-4d0e39ce4250",
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
 
 ---
 
 # Phase: UPDATE
-GET https://dataform.googleapis.com/v1/projects/${projectId}/locations/us-central1/teamFolders/a1a90710-58a1-4e23-8a88-d61a9e2c482f?%24alt=json%3Benum-encoding%3Dint
+GET https://dataform.googleapis.com/v1/projects/${projectId}/locations/us-central1/teamFolders/4269fbc1-a9c8-4756-a798-4d0e39ce4250?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
-X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FteamFolders%2Fa1a90710-58a1-4e23-8a88-d61a9e2c482f
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FteamFolders%2F4269fbc1-a9c8-4756-a798-4d0e39ce4250
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -72,22 +72,22 @@ X-Xss-Protection: 0
 
 {
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "creatorIamPrincipal": "user:overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+  "creatorIamPrincipal": "user:user@example.com",
   "displayName": "Maximal Team Folder",
-  "name": "projects/${projectId}/locations/us-central1/teamFolders/a1a90710-58a1-4e23-8a88-d61a9e2c482f",
+  "name": "projects/${projectId}/locations/us-central1/teamFolders/4269fbc1-a9c8-4756-a798-4d0e39ce4250",
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
 
 ---
 
-PATCH https://dataform.googleapis.com/v1/projects/${projectId}/locations/us-central1/teamFolders/a1a90710-58a1-4e23-8a88-d61a9e2c482f?%24alt=json%3Benum-encoding%3Dint&updateMask=displayName
+PATCH https://dataform.googleapis.com/v1/projects/${projectId}/locations/us-central1/teamFolders/4269fbc1-a9c8-4756-a798-4d0e39ce4250?%24alt=json%3Benum-encoding%3Dint&updateMask=displayName
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
-X-Goog-Request-Params: team_folder.name=projects%2F${projectId}%2Flocations%2Fus-central1%2FteamFolders%2Fa1a90710-58a1-4e23-8a88-d61a9e2c482f
+X-Goog-Request-Params: team_folder.name=projects%2F${projectId}%2Flocations%2Fus-central1%2FteamFolders%2F4269fbc1-a9c8-4756-a798-4d0e39ce4250
 
 {
   "displayName": "Maximal Team Folder Updated",
-  "name": "projects/${projectId}/locations/us-central1/teamFolders/a1a90710-58a1-4e23-8a88-d61a9e2c482f"
+  "name": "projects/${projectId}/locations/us-central1/teamFolders/4269fbc1-a9c8-4756-a798-4d0e39ce4250"
 }
 
 200 OK
@@ -102,19 +102,19 @@ X-Xss-Protection: 0
 
 {
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "creatorIamPrincipal": "user:overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+  "creatorIamPrincipal": "user:user@example.com",
   "displayName": "Maximal Team Folder Updated",
-  "name": "projects/${projectId}/locations/us-central1/teamFolders/a1a90710-58a1-4e23-8a88-d61a9e2c482f",
+  "name": "projects/${projectId}/locations/us-central1/teamFolders/4269fbc1-a9c8-4756-a798-4d0e39ce4250",
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
 
 ---
 
 # Phase: DELETE
-GET https://dataform.googleapis.com/v1/projects/${projectId}/locations/us-central1/teamFolders/a1a90710-58a1-4e23-8a88-d61a9e2c482f?%24alt=json%3Benum-encoding%3Dint
+GET https://dataform.googleapis.com/v1/projects/${projectId}/locations/us-central1/teamFolders/4269fbc1-a9c8-4756-a798-4d0e39ce4250?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
-X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FteamFolders%2Fa1a90710-58a1-4e23-8a88-d61a9e2c482f
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FteamFolders%2F4269fbc1-a9c8-4756-a798-4d0e39ce4250
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -128,18 +128,18 @@ X-Xss-Protection: 0
 
 {
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "creatorIamPrincipal": "user:overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+  "creatorIamPrincipal": "user:user@example.com",
   "displayName": "Maximal Team Folder Updated",
-  "name": "projects/${projectId}/locations/us-central1/teamFolders/a1a90710-58a1-4e23-8a88-d61a9e2c482f",
+  "name": "projects/${projectId}/locations/us-central1/teamFolders/4269fbc1-a9c8-4756-a798-4d0e39ce4250",
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
 
 ---
 
-DELETE https://dataform.googleapis.com/v1/projects/${projectId}/locations/us-central1/teamFolders/a1a90710-58a1-4e23-8a88-d61a9e2c482f?%24alt=json%3Benum-encoding%3Dint
+DELETE https://dataform.googleapis.com/v1/projects/${projectId}/locations/us-central1/teamFolders/4269fbc1-a9c8-4756-a798-4d0e39ce4250?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
-X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FteamFolders%2Fa1a90710-58a1-4e23-8a88-d61a9e2c482f
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FteamFolders%2F4269fbc1-a9c8-4756-a798-4d0e39ce4250
 
 200 OK
 Content-Type: application/json; charset=UTF-8
