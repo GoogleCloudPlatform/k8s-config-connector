@@ -167,7 +167,6 @@ BLOCKED_KINDS=(
     "DevConnectConnection"
     "DeveloperConnectGitRepositoryLink"
     "DialogflowConversationModel"
-    "DialogflowCXGenerativeSetting"
     "DialogflowEnvironment"
     "DialogflowFlow"
     "DialogflowPage"
