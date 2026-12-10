@@ -27,9 +27,19 @@
 // resource: NetworkConnectivityDestination:Destination
 // resource: NetworkConnectivityPolicyBasedRoute:PolicyBasedRoute
 // resource: NetworkConnectivityServiceConnectionToken:ServiceConnectionToken
+// resource: NetworkConnectivityGroup:Group
 // resource: NetworkConnectivityServiceClass:ServiceClass
 
 package v1alpha1
+
+// +kcc:proto=google.cloud.networkconnectivity.v1.AutoAccept
+type AutoAccept struct {
+	// Optional. A list of project ids or project numbers for which you want
+	//  to enable auto-accept. The auto-accept setting is applied to
+	//  spokes being created or updated in these projects.
+	// +kcc:proto:field=google.cloud.networkconnectivity.v1.AutoAccept.auto_accept_projects
+	AutoAcceptProjects []string `json:"autoAcceptProjects,omitempty"`
+}
 
 // +kcc:proto=google.cloud.networkconnectivity.v1.Destination.DestinationEndpoint
 type Destination_DestinationEndpoint struct {

@@ -58,6 +58,21 @@ entries:
     status: resolved
     resolution: edited
     note: modelled as spec.parentRef (*NetworkConnectivityMulticloudDataTransferConfigRef) per the single-parent rule; removed projectRef and location
+  - kind: NetworkConnectivityGroup
+    group: networkconnectivity.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: open
+  - kind: NetworkConnectivityGroup
+    group: networkconnectivity.cnrm.cloud.google.com
+    reason: identity-root-unknown
+    detail: pattern "projects/{project}/locations/global/hubs/{hub}/groups/{group}" contains ancestor segment(s) hubs/{hub} with no matching reference or field on NetworkConnectivityGroupSpec
+    status: open
+  - kind: NetworkConnectivityGroup
+    group: networkconnectivity.cnrm.cloud.google.com
+    reason: parent-ref-not-modelled
+    detail: the parent is projects/{project}/locations/global/hubs/{hub}, and no HubRef type exists to point at; add the parent resource first, then model this as a reference
+    status: open
   - kind: NetworkConnectivityPolicyBasedRoute
     group: networkconnectivity.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
