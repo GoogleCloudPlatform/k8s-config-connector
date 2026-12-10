@@ -24,15 +24,18 @@ import (
 	pb "cloud.google.com/go/secretmanager/apiv1/secretmanagerpb"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common/httptogrpc"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common/operations"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/pkg/storage"
 )
 
 // MockService represents a mocked secret manager service.
 type MockService struct {
 	*common.MockEnvironment
-	storage storage.Storage
+	storage    storage.Storage
+	operations *operations.Operations
 
-	v1 *SecretsV1
+	v1               *SecretsV1
+	secretOperations *SecretOperationsV1
 }
 
 // New creates a mockSecretManager
@@ -40,18 +43,26 @@ func New(env *common.MockEnvironment, storage storage.Storage) *MockService {
 	s := &MockService{
 		MockEnvironment: env,
 		storage:         storage,
+		operations:      operations.NewOperationsService(storage),
 	}
 	s.v1 = &SecretsV1{MockService: s}
+	s.secretOperations = &SecretOperationsV1{MockService: s}
 	return s
 }
 
 func (s *MockService) ExpectedHosts() []string {
-	return []string{"secretmanager.googleapis.com"}
+	return []string{
+		"secretmanager.googleapis.com",
+		"secretmanager.{location}.rep.googleapis.com",
+		"secretmanager.{location}.rep.googleapis.com:443",
+		"secretmanager.{location}.googleapis.com",
+		"secretmanager.{location}.googleapis.com:443",
+	}
 }
 
 func (s *MockService) Register(grpcServer *grpc.Server) {
 	pb.RegisterSecretManagerServiceServer(grpcServer, s.v1)
-	// longrunning.RegisterOperationsServer(grpcServer, s)
+	pb.RegisterSecretOperationsServiceServer(grpcServer, s.secretOperations)
 }
 
 func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (http.Handler, error) {
@@ -61,6 +72,8 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 	}
 
 	mux.AddService(pb.NewSecretManagerServiceClient(conn))
+	mux.AddService(pb.NewSecretOperationsServiceClient(conn))
+	mux.AddOperationsPath("/v1/{prefix=**}/operations/{name}", conn)
 
 	return mux, nil
 }
