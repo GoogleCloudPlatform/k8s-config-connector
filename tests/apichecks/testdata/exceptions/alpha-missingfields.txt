@@ -1662,9 +1662,9 @@
 [missing_field] crd=ccinsightsqaquestions.contactcenterinsights.cnrm.cloud.google.com version=v1alpha1: field ".spec.tuningMetadata.datasetValidationWarnings[]" is not set in unstructured objects
 [missing_field] crd=ccinsightsqaquestions.contactcenterinsights.cnrm.cloud.google.com version=v1alpha1: field ".spec.tuningMetadata.totalValidLabelCount" is not set in unstructured objects
 [missing_field] crd=ccinsightsqaquestions.contactcenterinsights.cnrm.cloud.google.com version=v1alpha1: field ".spec.tuningMetadata.tuningError" is not set in unstructured objects
-[missing_field] crd=ccinsightssettings.contactcenterinsights.cnrm.cloud.google.com version=v1alpha1: field ".spec.analysisConfig.annotatorSelector.issueModels[]" is not set in unstructured objects
-[missing_field] crd=ccinsightssettings.contactcenterinsights.cnrm.cloud.google.com version=v1alpha1: field ".spec.analysisConfig.annotatorSelector.phraseMatchers[]" is not set in unstructured objects
-[missing_field] crd=ccinsightssettings.contactcenterinsights.cnrm.cloud.google.com version=v1alpha1: field ".spec.analysisConfig.annotatorSelector.qaConfig.scorecardList.qaScorecardRevisions[]" is not set in unstructured objects
+[missing_field] crd=ccinsightssettings.contactcenterinsights.cnrm.cloud.google.com version=v1alpha1: field ".spec.analysisConfig.annotatorSelector.issueModelRefs[]" is not set; neither 'external' nor 'name' are set
+[missing_field] crd=ccinsightssettings.contactcenterinsights.cnrm.cloud.google.com version=v1alpha1: field ".spec.analysisConfig.annotatorSelector.phraseMatcherRefs[]" is not set; neither 'external' nor 'name' are set
+[missing_field] crd=ccinsightssettings.contactcenterinsights.cnrm.cloud.google.com version=v1alpha1: field ".spec.analysisConfig.annotatorSelector.qaConfig.scorecardList.qaScorecardRevisionRefs[]" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=ccinsightssettings.contactcenterinsights.cnrm.cloud.google.com version=v1alpha1: field ".spec.analysisConfig.annotatorSelector.runEntityAnnotator" is not set in unstructured objects
 [missing_field] crd=ccinsightssettings.contactcenterinsights.cnrm.cloud.google.com version=v1alpha1: field ".spec.analysisConfig.annotatorSelector.runIntentAnnotator" is not set in unstructured objects
 [missing_field] crd=ccinsightssettings.contactcenterinsights.cnrm.cloud.google.com version=v1alpha1: field ".spec.analysisConfig.annotatorSelector.runInterruptionAnnotator" is not set in unstructured objects
@@ -1674,7 +1674,7 @@
 [missing_field] crd=ccinsightssettings.contactcenterinsights.cnrm.cloud.google.com version=v1alpha1: field ".spec.analysisConfig.annotatorSelector.runSentimentAnnotator" is not set in unstructured objects
 [missing_field] crd=ccinsightssettings.contactcenterinsights.cnrm.cloud.google.com version=v1alpha1: field ".spec.analysisConfig.annotatorSelector.runSilenceAnnotator" is not set in unstructured objects
 [missing_field] crd=ccinsightssettings.contactcenterinsights.cnrm.cloud.google.com version=v1alpha1: field ".spec.analysisConfig.annotatorSelector.runSummarizationAnnotator" is not set in unstructured objects
-[missing_field] crd=ccinsightssettings.contactcenterinsights.cnrm.cloud.google.com version=v1alpha1: field ".spec.analysisConfig.annotatorSelector.summarizationConfig.conversationProfile" is not set in unstructured objects
+[missing_field] crd=ccinsightssettings.contactcenterinsights.cnrm.cloud.google.com version=v1alpha1: field ".spec.analysisConfig.annotatorSelector.summarizationConfig.conversationProfileRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=ccinsightssettings.contactcenterinsights.cnrm.cloud.google.com version=v1alpha1: field ".spec.analysisConfig.annotatorSelector.summarizationConfig.summarizationModel" is not set in unstructured objects
 [missing_field] crd=ccinsightssettings.contactcenterinsights.cnrm.cloud.google.com version=v1alpha1: field ".spec.analysisConfig.runtimeIntegrationAnalysisPercentage" is not set in unstructured objects
 [missing_field] crd=ccinsightssettings.contactcenterinsights.cnrm.cloud.google.com version=v1alpha1: field ".spec.analysisConfig.uploadConversationAnalysisPercentage" is not set in unstructured objects
@@ -1683,9 +1683,9 @@
 [missing_field] crd=ccinsightssettings.contactcenterinsights.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
 [missing_field] crd=ccinsightssettings.contactcenterinsights.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=ccinsightssettings.contactcenterinsights.cnrm.cloud.google.com version=v1alpha1: field ".spec.pubsubNotificationSettings" is not set in unstructured objects
-[missing_field] crd=ccinsightssettings.contactcenterinsights.cnrm.cloud.google.com version=v1alpha1: field ".spec.redactionConfig.deidentifyTemplate" is not set in unstructured objects
-[missing_field] crd=ccinsightssettings.contactcenterinsights.cnrm.cloud.google.com version=v1alpha1: field ".spec.redactionConfig.inspectTemplate" is not set in unstructured objects
-[missing_field] crd=ccinsightssettings.contactcenterinsights.cnrm.cloud.google.com version=v1alpha1: field ".spec.speechConfig.speechRecognizer" is not set in unstructured objects
+[missing_field] crd=ccinsightssettings.contactcenterinsights.cnrm.cloud.google.com version=v1alpha1: field ".spec.redactionConfig.deidentifyTemplateRef" is not set; neither 'external' nor 'name' are set
+[missing_field] crd=ccinsightssettings.contactcenterinsights.cnrm.cloud.google.com version=v1alpha1: field ".spec.redactionConfig.inspectTemplateRef" is not set; neither 'external' nor 'name' are set
+[missing_field] crd=ccinsightssettings.contactcenterinsights.cnrm.cloud.google.com version=v1alpha1: field ".spec.speechConfig.speechRecognizerRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=cesagents.ces.cnrm.cloud.google.com version=v1alpha1: field ".spec.afterAgentCallbacks[].proactiveExecutionEnabled" is not set in unstructured objects
 [missing_field] crd=cesagents.ces.cnrm.cloud.google.com version=v1alpha1: field ".spec.afterToolCallbacks[].proactiveExecutionEnabled" is not set in unstructured objects
 [missing_field] crd=cesagents.ces.cnrm.cloud.google.com version=v1alpha1: field ".spec.beforeAgentCallbacks[].proactiveExecutionEnabled" is not set in unstructured objects

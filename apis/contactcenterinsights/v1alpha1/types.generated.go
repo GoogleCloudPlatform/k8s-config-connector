@@ -1273,6 +1273,8 @@ type QaScorecardRevision struct {
 }
 */
 
+/* found existing non-generated go type "RedactionConfig", skipping
+
 // +kcc:proto=google.cloud.contactcenterinsights.v1.RedactionConfig
 type RedactionConfig struct {
 	// The fully-qualified DLP deidentify template resource name.
@@ -1287,6 +1289,7 @@ type RedactionConfig struct {
 	// +kcc:proto:field=google.cloud.contactcenterinsights.v1.RedactionConfig.inspect_template
 	InspectTemplate *string `json:"inspectTemplate,omitempty"`
 }
+*/
 
 // +kcc:proto=google.cloud.contactcenterinsights.v1.RuntimeAnnotation
 type RuntimeAnnotation struct {
@@ -1435,6 +1438,8 @@ type Settings struct {
 }
 */
 
+/* found existing non-generated go type "Settings_AnalysisConfig", skipping
+
 // +kcc:proto=google.cloud.contactcenterinsights.v1.Settings.AnalysisConfig
 type Settings_AnalysisConfig struct {
 	// Percentage of conversations created using Dialogflow runtime integration
@@ -1452,6 +1457,7 @@ type Settings_AnalysisConfig struct {
 	// +kcc:proto:field=google.cloud.contactcenterinsights.v1.Settings.AnalysisConfig.annotator_selector
 	AnnotatorSelector *AnnotatorSelector `json:"annotatorSelector,omitempty"`
 }
+*/
 
 // +kcc:proto=google.cloud.contactcenterinsights.v1.SilenceData
 type SilenceData struct {
@@ -1505,6 +1511,8 @@ type SmartReplyData struct {
 	QueryRecord *string `json:"queryRecord,omitempty"`
 }
 
+/* found existing non-generated go type "SpeechConfig", skipping
+
 // +kcc:proto=google.cloud.contactcenterinsights.v1.SpeechConfig
 type SpeechConfig struct {
 	// The fully-qualified Speech Recognizer resource name.
@@ -1513,6 +1521,7 @@ type SpeechConfig struct {
 	// +kcc:proto:field=google.cloud.contactcenterinsights.v1.SpeechConfig.speech_recognizer
 	SpeechRecognizer *string `json:"speechRecognizer,omitempty"`
 }
+*/
 
 /* found existing non-generated go type with proto tag "google.cloud.contactcenterinsights.v1.View", skipping
 
