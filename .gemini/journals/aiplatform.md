@@ -694,6 +694,24 @@
      - Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`.
      - Verified all package tests, conformance tests, and apichecks pass cleanly.
 
+### 2026-12-10 Implementing Greenfield Direct Controller, Fuzzer, and E2E Fixtures for AIPlatformMetadataSchema
+- **Context**: Implementing direct controller, fuzzer, and E2E basic test fixtures for `AIPlatformMetadataSchema` under `pkg/controller/direct/aiplatform/` (Issue #17657).
+- **Implementation & Learnings**:
+  1. **Direct Controller and Fuzzer Generation**:
+     - Ran one-shot `controllerbuilder generate-controller` and `generate-fuzzer` with `--prepopulate-resource`.
+     - Updated static controller mapping with `python3 dev/tasks/generate_static_config.py`.
+     - 200-seed round-trip fuzzer passed immediately for both Spec and Status without manual overrides.
+  2. **Immutability and Non-Deletability**:
+     - In GCP Vertex AI, `MetadataSchema` has only `CreateMetadataSchema`, `GetMetadataSchema`, and `ListMetadataSchemas` RPCs; there are no `UpdateMetadataSchema` or `DeleteMetadataSchema` RPCs in `MetadataService`.
+     - Deletion is unsupported by the GCP API; the controller removes finalizers without GCP resource deletion.
+     - Added `AIPlatformMetadataSchema` to `IsNonDeletable()` in `pkg/test/httplogreport/fixture/loader.go` and its unit test in `loader_test.go` so the HTTP lifecycle report validator recognizes non-deletable resources (V4 check).
+  3. **GCP API Validation Rules for E2E Fixtures**:
+     - Vertex AI requires the OpenAPI `schema.title` in YAML to match regex `^[a-z][a-z0-9-_]{2,20}[.][A-Z][a-zA-Z0-9-_]{2,49}$` (e.g., `kcc.Minimal${uniqueId}`).
+     - GCP also requires `schema_type` (`ARTIFACT_TYPE`, `EXECUTION_TYPE`, `CONTEXT_TYPE`) and `schema_version` (`^[0-9]+[.][0-9]+[.][0-9]+$`, e.g., `1.0.0`) on creation.
+     - Recorded golden files against real GCP for both minimal and maximal fixtures (`RECORD_AUDIT_PROBE=1 ./hack/record-gcp`), passing 7/7 automated checks.
+     - Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks -run TestCRDFieldPresenceInTestsForAlpha`.
+
+
 
 
 
