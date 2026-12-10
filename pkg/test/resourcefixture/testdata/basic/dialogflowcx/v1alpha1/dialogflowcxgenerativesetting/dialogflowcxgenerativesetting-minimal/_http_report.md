@@ -4,7 +4,7 @@
 - **Resource Name:** `dialogflowcxgenerativesetting-${uniqueId}`
 - **Source Log:** `_http.log` (6 total HTTP entries, 3 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:8a1fcf4ad17660ba`
+- **Integrity Hash:** `sha256:960c5099ca14a964`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

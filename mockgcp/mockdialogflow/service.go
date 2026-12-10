@@ -98,6 +98,7 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 		RegisterCXGeneratorsHandler,
 		RegisterCXToolsHandler,
 		RegisterCXEntityTypesHandler,
+		RegisterCXGenerativeSettingsHandler,
 		s.operations.RegisterOperationsPath("/v2/{prefix=**}/operations/{name}"),
 		s.operations.RegisterOperationsPath("/v2beta1/{prefix=**}/operations/{name}"),
 		s.operations.RegisterOperationsPath("/v2/operations/{name}"),

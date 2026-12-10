@@ -22,5 +22,5 @@ status:
     reason: UpToDate
     status: "True"
     type: Ready
-  externalRef: projects/${projectId}/locations/global/agents/0fde8833-fa15-4746-ac44-5a632248c90f/generativeSettings
+  externalRef: projects/${projectId}/locations/global/agents/9ff582e4-9e01-416e-b373-418b2e4f4e75/generativeSettings
   observedGeneration: 2

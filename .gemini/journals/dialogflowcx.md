@@ -78,4 +78,18 @@
   - All 7 validation checks passed with zero diffs on re-reconciliation.
   - Cleared all 12 `[missing_field]` exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
 
+## DialogflowCXGenerativeSetting MockGCP Implementation & Golden Alignment
+
+- **Mock Service Implementation**:
+  - `GetGenerativeSettings` and `UpdateGenerativeSettings` RPCs belong to `AgentsServer` (`cxpb.AgentsServer`).
+  - Implemented `cxAgentsServer` methods in `mockgcp/mockdialogflow/cxgenerativesettings.go` and registered HTTP routes `/v3/{name=projects/*/locations/*/agents/*/generativeSettings}` (GET) and `/v3/{generative_settings.name=projects/*/locations/*/agents/*/generativeSettings}` (PATCH) via `RegisterCXGenerativeSettingsHandler` in `NewHTTPMux`.
+  - Initial `GetGenerativeSettings` before any update returns system defaults (frozen prompt templates `Default` and `Example`, default RAI category filters for dangerous content, sexual content, harassment, and hate speech, and default model `gemini-3.5-flash-lite`).
+  - Subsequent GET returns merged state with user custom prompt templates preserved alongside the default frozen templates, and user-specified banned phrases merged with default RAI filters.
+  - `UpdateGenerativeSettings` persists changes and returns the updated representation conforming to GCP responses.
+  - Enabled `DialogflowCXGenerativeSetting` in `config/tests/samples/create/harness.go`.
+- **Golden Log Alignment & Test Verification**:
+  - `_http_mock.log` files generated and matched with `_http.log` for both `minimal` and `maximal` test fixtures.
+  - Golden objects updated to align with MockGCP's standard agent ID `9ff582e4-9e01-416e-b373-418b2e4f4e75`.
+  - `TestGoldenLogAlignment` and `./dev/ci/presubmits/tests-e2e-fixtures-suite dialogflowcx` pass with zero discrepancies.
+
 
