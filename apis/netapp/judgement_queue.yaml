@@ -55,6 +55,28 @@ entries:
     reason: authoritative-proto-reference
     detail: the proto marks this field as a reference to netapp.googleapis.com/Volume (google.api.resource_reference); confirm whether it should be a KCC reference
     status: open
+  - kind: NetAppSnapshot
+    group: netapp.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: open
+  - kind: NetAppSnapshot
+    group: netapp.cnrm.cloud.google.com
+    reason: identity-root-unknown
+    detail: pattern "projects/{project}/locations/{location}/volumes/{volume}/snapshots/{snapshot}" contains ancestor segment(s) volumes/{volume} with no matching reference or field on NetAppSnapshotSpec
+    status: open
+  - kind: NetAppSnapshot
+    group: netapp.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: the parent is projects/{project}/locations/{location}/volumes/{volume}, which already names the location; a reference to it could replace location and the root reference
+    status: open
+  - kind: NetAppSnapshot
+    group: netapp.cnrm.cloud.google.com
+    field: .spec.volumeRef
+    reason: parent-ref-guessed
+    detail: emitted as a reference to NetAppVolumeRef, read from the volumes segment of projects/{project}/locations/{location}/volumes/{volume}/snapshots/{snapshot}; the field name comes from the pattern rather than the proto, so confirm both the name and the target
+    status: open
   - kind: NetAppStoragePool
     group: netapp.cnrm.cloud.google.com
     reason: untriaged-bulk-generation

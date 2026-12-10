@@ -27,6 +27,7 @@
 // resource: NetAppHostGroup:HostGroup
 // resource: NetAppKMSConfig:KmsConfig
 // resource: NetAppBackup:Backup
+// resource: NetAppSnapshot:Snapshot
 
 package v1alpha1
 
@@ -787,6 +788,27 @@ type SimpleExportPolicyRule struct {
 	AnonUid *int64 `json:"anonUid,omitempty"`
 }
 
+/* found existing non-generated go type with proto tag "google.cloud.netapp.v1.Snapshot", skipping
+
+// +kcc:proto=google.cloud.netapp.v1.Snapshot
+type Snapshot struct {
+	// Identifier. The resource name of the snapshot.
+	//  Format:
+	//  `projects/{project_id}/locations/{location}/volumes/{volume_id}/snapshots/{snapshot_id}`.
+	// +kcc:proto:field=google.cloud.netapp.v1.Snapshot.name
+	Name *string `json:"name,omitempty"`
+
+	// A description of the snapshot with 2048 characters or less.
+	//  Requests with longer descriptions will be rejected.
+	// +kcc:proto:field=google.cloud.netapp.v1.Snapshot.description
+	Description *string `json:"description,omitempty"`
+
+	// Resource labels to represent user provided metadata.
+	// +kcc:proto:field=google.cloud.netapp.v1.Snapshot.labels
+	Labels map[string]string `json:"labels,omitempty"`
+}
+*/
+
 // +kcc:proto=google.cloud.netapp.v1.SnapshotPolicy
 type SnapshotPolicy struct {
 	// If enabled, make snapshots automatically according to the schedules.
@@ -1504,6 +1526,28 @@ type ReplicationObservedState struct {
 	//  cluster by the customer.
 	// +kcc:proto:field=google.cloud.netapp.v1.Replication.hybrid_replication_user_commands
 	HybridReplicationUserCommands *UserCommandsObservedState `json:"hybridReplicationUserCommands,omitempty"`
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.cloud.netapp.v1.Snapshot", skipping
+
+// +kcc:observedstate:proto=google.cloud.netapp.v1.Snapshot
+type SnapshotObservedState struct {
+	// Output only. The snapshot state.
+	// +kcc:proto:field=google.cloud.netapp.v1.Snapshot.state
+	State *string `json:"state,omitempty"`
+
+	// Output only. State details of the storage pool
+	// +kcc:proto:field=google.cloud.netapp.v1.Snapshot.state_details
+	StateDetails *string `json:"stateDetails,omitempty"`
+
+	// Output only. Current storage usage for the snapshot in bytes.
+	// +kcc:proto:field=google.cloud.netapp.v1.Snapshot.used_bytes
+	UsedBytes *float64 `json:"usedBytes,omitempty"`
+
+	// Output only. The time when the snapshot was created.
+	// +kcc:proto:field=google.cloud.netapp.v1.Snapshot.create_time
+	CreateTime *string `json:"createTime,omitempty"`
 }
 */
 

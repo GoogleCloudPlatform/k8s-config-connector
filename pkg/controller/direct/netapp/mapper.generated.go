@@ -920,6 +920,54 @@ func NetAppKMSConfigSpec_ToProto(mapCtx *direct.MapContext, in *krm.NetAppKMSCon
 }
 */
 
+func NetAppSnapshotObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Snapshot) *krm.NetAppSnapshotObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.NetAppSnapshotObservedState{}
+	// MISSING: Name
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	out.StateDetails = direct.LazyPtr(in.GetStateDetails())
+	out.UsedBytes = direct.LazyPtr(in.GetUsedBytes())
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	return out
+}
+
+func NetAppSnapshotObservedState_ToProto(mapCtx *direct.MapContext, in *krm.NetAppSnapshotObservedState) *pb.Snapshot {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Snapshot{}
+	// MISSING: Name
+	out.State = direct.Enum_ToProto[pb.Snapshot_State](mapCtx, in.State)
+	out.StateDetails = direct.ValueOf(in.StateDetails)
+	out.UsedBytes = direct.ValueOf(in.UsedBytes)
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	return out
+}
+
+func NetAppSnapshotSpec_FromProto(mapCtx *direct.MapContext, in *pb.Snapshot) *krm.NetAppSnapshotSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.NetAppSnapshotSpec{}
+	// MISSING: Name
+	out.Description = direct.LazyPtr(in.GetDescription())
+	out.Labels = in.Labels
+	return out
+}
+
+func NetAppSnapshotSpec_ToProto(mapCtx *direct.MapContext, in *krm.NetAppSnapshotSpec) *pb.Snapshot {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Snapshot{}
+	// MISSING: Name
+	out.Description = direct.ValueOf(in.Description)
+	out.Labels = in.Labels
+	return out
+}
+
 func NetAppStoragePoolObservedState_FromProto(mapCtx *direct.MapContext, in *pb.StoragePool) *krm.NetAppStoragePoolObservedState {
 	if in == nil {
 		return nil
