@@ -67,11 +67,6 @@ ${CONTROLLERBUILDER} generate-types \
   --service google.cloud.observability.v1 \
   --api-version observability.cnrm.cloud.google.com/v1alpha1 \
   --include-skipped-output \
-${CONTROLLERBUILDER} generate-types \
-  --proto-source-path ${PROTO_OUT} \
-  --service google.cloud.observability.v1 \
-  --api-version observability.cnrm.cloud.google.com/v1alpha1 \
-  --include-skipped-output \
   --resource ObservabilityScope:Scope \
   --prepopulate-resource
 

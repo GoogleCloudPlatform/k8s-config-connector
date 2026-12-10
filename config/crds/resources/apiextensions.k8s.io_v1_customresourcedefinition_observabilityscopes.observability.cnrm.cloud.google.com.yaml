@@ -62,17 +62,42 @@ spec:
             description: ObservabilityScopeSpec defines the desired state of ObservabilityScope
             properties:
               location:
-                description: The location of this resource.
+                description: The location that this resource belongs to.
                 type: string
-              logScope:
-                description: |-
-                  Required. The full resource name of the `logging.googleapis.com/LogScope`.
-                   For example:
-
-                       //logging.googleapis.com/projects/myproject/locations/global/logScopes/my-log-scope
-                type: string
+                x-kubernetes-validations:
+                - message: Location is immutable.
+                  rule: self == oldSelf
+              logScopeRef:
+                description: Required. The LogScope this ObservabilityScope links
+                  to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: A reference to an externally managed LoggingLogScope
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/logScopes/{{logScopeID}}".
+                    type: string
+                  name:
+                    description: The name of a LoggingLogScope resource.
+                    type: string
+                  namespace:
+                    description: The namespace of a LoggingLogScope resource.
+                    type: string
+                type: object
               projectRef:
-                description: The project that this resource belongs to.
+                description: The Project that this resource belongs to.
                 oneOf:
                 - not:
                     required:
@@ -107,18 +132,40 @@ spec:
                 description: The ObservabilityScope name. If not given, the metadata.name
                   will be used.
                 type: string
-              traceScope:
-                description: |-
-                  Required. The unqualified resource name of the
-                   `cloudtrace.googleapis.com/TraceScope`. For example:
-
-                       projects/myproject/locations/global/traceScopes/my-trace-scope
-                type: string
+              traceScopeRef:
+                description: Required. The TraceScope this ObservabilityScope links
+                  to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: A reference to an externally managed ObservabilityTraceScope
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/traceScopes/{{traceScopeID}}".
+                    type: string
+                  name:
+                    description: The name of a ObservabilityTraceScope resource.
+                    type: string
+                  namespace:
+                    description: The namespace of a ObservabilityTraceScope resource.
+                    type: string
+                type: object
             required:
             - location
-            - logScope
+            - logScopeRef
             - projectRef
-            - traceScope
+            - traceScopeRef
             type: object
           status:
             description: ObservabilityScopeStatus defines the config connector machine

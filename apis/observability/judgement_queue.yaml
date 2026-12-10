@@ -83,30 +83,40 @@ entries:
     group: observability.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: triaged fields; replaced ProjectRef and Location with inlined parent.ProjectAndLocationRef; converted logScope and traceScope to typed references
   - kind: ObservabilityScope
     group: observability.cnrm.cloud.google.com
     reason: verify-resource-docs-link
     detail: 'none of these loaded as a page ending in /v1/projects.locations.scopes: https://docs.cloud.google.com/stackdriver/docs/reference/rest/v1/projects.locations.scopes'
-    status: open
+    status: resolved
+    resolution: edited
+    note: updated resource docs URL to https://docs.cloud.google.com/stackdriver/docs/reference/observability/api/rest/v1/projects.locations.scopes
   - kind: ObservabilityScope
     group: observability.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
-    status: open
+    status: resolved
+    resolution: edited
+    note: replaced ProjectRef and Location with inlined *parent.ProjectAndLocationRef
   - kind: ObservabilityScope
     group: observability.cnrm.cloud.google.com
     field: .spec.logScope
     reason: authoritative-proto-reference
     detail: the proto marks this field as a reference to * (google.api.resource_reference); confirm whether it should be a KCC reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: converted to logScopeRef (*loggingv1alpha1.LoggingLogScopeRef)
   - kind: ObservabilityScope
     group: observability.cnrm.cloud.google.com
     field: .spec.traceScope
     reason: authoritative-proto-reference
     detail: the proto marks this field as a reference to * (google.api.resource_reference); confirm whether it should be a KCC reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: converted to traceScopeRef (*ObservabilityTraceScopeRef)
   - kind: ObservabilitySetting
     group: observability.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
