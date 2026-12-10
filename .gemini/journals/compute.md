@@ -1,5 +1,23 @@
 # Compute Service Journals
 
+### [2026-12-10] Greenfield Step 1b: Triage judgement queue and finalize direct KRM types and identity for ComputeRoutePolicy
+- **Context**: Triaged and finalized direct KRM types, identity, and references for `ComputeRoutePolicy` (issue #17580) under `compute.cnrm.cloud.google.com/v1alpha1` following Greenfield Step 1b (`judgement/SKILL.md`).
+- **Hierarchy & Parent Resolution**:
+  - `RoutePolicy` is a child resource of Cloud Router (`routers/{router}`) under `projects/{project}/regions/{region}/routers/{router}/routePolicies/{routePolicy}`.
+  - Per `go/kcc-oneparent` and Case B of `PARENT_AND_IDENTITY.md`, modeled parent hierarchy as a single required, immutable `spec.parentRef *computev1beta1.ComputeRouterRef`, removing `spec.projectRef` and `spec.location`.
+  - Re-running `generate.sh` updated `computeroutepolicy_identity.generated.go` to construct the identity and parse `spec.parentRef`, resolving `identity-root-unknown` and `location-parent-unknown`.
+- **Judgement Queue Resolutions**:
+  1. `untriaged-bulk-generation`: Resolved after triaging all findings; finalized parentRef, resource docs link, and verified empty observed state.
+  2. `empty-observedstate`: Verified that `RoutePolicy` proto contains only user-configurable fields (`description`, `fingerprint`, `name`, `terms`, `type`) and no server-populated output-only fields; commented out `ObservedState` in Status.
+  3. `identity-not-in-cai`: Verified template `//compute.googleapis.com/projects/{project}/regions/{region}/routers/{router}/routePolicies/{routePolicy}` against Compute Engine routers route policies REST URL path.
+  4. `identity-root-unknown`: Modelled as `spec.parentRef (*computev1beta1.ComputeRouterRef)`.
+  5. `verify-resource-docs-link`: Corrected resource documentation link to `https://cloud.google.com/compute/docs/reference/rest/v1/routers/getRoutePolicy`.
+  6. `location-parent-unknown`: Removed `spec.location`; parent `ComputeRouter` names the region and project.
+- **Verification**:
+  - Re-ran `./apis/compute/generate.sh` and `dev/tasks/generate-crds`.
+  - Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+  - Ran `tests/apichecks/...`, `pkg/gcpurls/...`, and `apis/compute/...` tests; all passed cleanly.
+
 ### [2026-12-10] Greenfield Step 1a: Prepopulate direct KRM types, identity, and judgement queue for ComputeRoutePolicy
 - **Context**: Prepopulating direct KRM types, identity, reference, and `judgement_queue.yaml` for Greenfield resource `ComputeRoutePolicy` under `apis/compute/v1alpha1/` (issue #17540) following Greenfield Step 1a (`prepopulate/SKILL.md`).
 - **Proto & Pattern**:
