@@ -372,7 +372,7 @@ X-Xss-Protection: 0
   "numRows": "0",
   "numTotalLogicalBytes": "0",
   "policyMember": {
-    "iamPolicyUidPrincipal": "principal://parametermanager.googleapis.com/projects/${projectNumber}/uid/locations/global/parameters/${uniqueId}"
+    "iamPolicyUidPrincipal": "principal://bigquery.googleapis.com/projects/${projectNumber}/locations/us-central1/tables/${uniqueId}"
   },
   "schema": {
     "fields": [
@@ -470,7 +470,7 @@ X-Xss-Protection: 0
   "numRows": "0",
   "numTotalLogicalBytes": "0",
   "policyMember": {
-    "iamPolicyUidPrincipal": "principal://parametermanager.googleapis.com/projects/${projectNumber}/uid/locations/global/parameters/${uniqueId}"
+    "iamPolicyUidPrincipal": "principal://bigquery.googleapis.com/projects/${projectNumber}/locations/us-central1/tables/${uniqueId}"
   },
   "schema": {
     "fields": [
@@ -537,7 +537,7 @@ X-Xss-Protection: 0
   "numRows": "0",
   "numTotalLogicalBytes": "0",
   "policyMember": {
-    "iamPolicyUidPrincipal": "principal://parametermanager.googleapis.com/projects/${projectNumber}/uid/locations/global/parameters/${uniqueId}"
+    "iamPolicyUidPrincipal": "principal://bigquery.googleapis.com/projects/${projectNumber}/locations/us-central1/tables/${uniqueId}"
   },
   "schema": {
     "fields": [
@@ -638,7 +638,7 @@ X-Xss-Protection: 0
   "numRows": "0",
   "numTotalLogicalBytes": "0",
   "policyMember": {
-    "iamPolicyUidPrincipal": "principal://parametermanager.googleapis.com/projects/${projectNumber}/uid/locations/global/parameters/${uniqueId}"
+    "iamPolicyUidPrincipal": "principal://bigquery.googleapis.com/projects/${projectNumber}/locations/us-central1/tables/${uniqueId}"
   },
   "schema": {
     "fields": [
@@ -707,7 +707,7 @@ X-Xss-Protection: 0
   "numRows": "0",
   "numTotalLogicalBytes": "0",
   "policyMember": {
-    "iamPolicyUidPrincipal": "principal://parametermanager.googleapis.com/projects/${projectNumber}/uid/locations/global/parameters/${uniqueId}"
+    "iamPolicyUidPrincipal": "principal://bigquery.googleapis.com/projects/${projectNumber}/locations/us-central1/tables/${uniqueId}"
   },
   "schema": {
     "fields": [

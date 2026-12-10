@@ -4,7 +4,7 @@
 - **Resource Name:** `runjob-binauthz-${uniqueId}`
 - **Source Log:** `_http.log` (9 total HTTP entries, 0 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:b26b67f2a0180cb7`
+- **Integrity Hash:** `sha256:4295138defb7e7ad`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

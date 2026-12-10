@@ -4,7 +4,7 @@
 - **Resource Name:** `bigquerytablesample${uniqueId}`
 - **Source Log:** `_http.log` (16 total HTTP entries, 5 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:2994ab2ad6161728`
+- **Integrity Hash:** `sha256:33988e18d895c437`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

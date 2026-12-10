@@ -23,10 +23,66 @@ import (
 
 var _ mockgcpregistry.SupportsNormalization = &MockService{}
 
+func isJob(m map[string]any) bool {
+	if m == nil {
+		return false
+	}
+	if name, ok := m["name"].(string); ok && strings.Contains(name, "/jobs/") {
+		return true
+	}
+	if t, ok := m["@type"].(string); ok && strings.Contains(t, "Job") {
+		return true
+	}
+	if meta, ok := m["metadata"].(map[string]any); ok {
+		if name, ok := meta["name"].(string); ok && strings.Contains(name, "/jobs/") {
+			return true
+		}
+		if t, ok := meta["@type"].(string); ok && strings.Contains(t, "Job") {
+			return true
+		}
+	}
+	if resp, ok := m["response"].(map[string]any); ok {
+		if name, ok := resp["name"].(string); ok && strings.Contains(name, "/jobs/") {
+			return true
+		}
+		if t, ok := resp["@type"].(string); ok && strings.Contains(t, "Job") {
+			return true
+		}
+	}
+	return false
+}
+
 func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.NormalizingVisitor) {
 	if !strings.Contains(url, "run.googleapis.com") {
 		return
 	}
+	replacements.TransformObject("", func(m map[string]any) {
+		if !isJob(m) {
+			return
+		}
+		if _, ok := m["creator"]; ok {
+			m["creator"] = "test@google.com"
+		}
+		if _, ok := m["lastModifier"]; ok {
+			m["lastModifier"] = "test@google.com"
+		}
+		if meta, ok := m["metadata"].(map[string]any); ok {
+			if _, ok := meta["creator"]; ok {
+				meta["creator"] = "test@google.com"
+			}
+			if _, ok := meta["lastModifier"]; ok {
+				meta["lastModifier"] = "test@google.com"
+			}
+		}
+		if resp, ok := m["response"].(map[string]any); ok {
+			if _, ok := resp["creator"]; ok {
+				resp["creator"] = "test@google.com"
+			}
+			if _, ok := resp["lastModifier"]; ok {
+				resp["lastModifier"] = "test@google.com"
+			}
+		}
+	})
 	replacements.ReplacePath(".metadata.terminalCondition.lastTransitionTime", "2025-01-01T00:00:00Z")
 	replacements.ReplacePath(".terminalCondition.lastTransitionTime", "2025-01-01T00:00:00Z")
 	replacements.ReplacePath(".response.terminalCondition.lastTransitionTime", "2025-01-01T00:00:00Z")

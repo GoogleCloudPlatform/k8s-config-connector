@@ -42,6 +42,18 @@ var mockGCPSkipFixtures = map[string]bool{
 	"alloydb/v1beta1/alloydbcluster/restorecontinuesbackupalloydbcluster": true,
 	// monitoringalertpolicy baseline _http.log was recorded without condition names on update; cannot re-record against real GCP until missing documentation.mimeType is resolved (see #17000)
 	"monitoring/v1beta1/monitoringalertpolicy/monitoringalertpolicy": true,
+	// RunJob baseline _http.log was recorded prior to GCP API returning observedGeneration; cannot re-record without real GCP credentials (see #17000)
+	"run/v1beta1/runjob/runjob-gcsvolume":                               true,
+	"run/v1beta1/runjob/runjob-iamserviceaccount":                       true,
+	"run/v1beta1/runjob/runjob-kmscryptokey":                            true,
+	"run/v1beta1/runjob/runjob-labels":                                  true,
+	"run/v1beta1/runjob/runjob-minimal":                                 true,
+	"run/v1beta1/runjob/runjob-nfsvolume":                               true,
+	"run/v1beta1/runjob/runjob-secretmanagersecret":                     true,
+	"run/v1beta1/runjob/runjob-sql":                                     true,
+	"run/v1beta1/runjob/runjob-vpcaccess":                               true,
+	"run/v1beta1/runjob/runjob-with-port":                               true,
+	"tags/v1beta1/tagslocationtagbinding/tagslocationtagbinding_runjob": true,
 }
 
 var realGCPSkipFixtures = map[string]bool{
@@ -718,13 +730,19 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		delete(v, "workstationAuthorizationUrl")
 		// LoggingSetting: loggingServiceAccountId is returned by real GCP but not in current loggingpb.Settings protobuf
 		delete(v, "loggingServiceAccountId")
-		delete(v, "observedGeneration")
-		delete(v, "lastModifier")
+		// DiscoveryEngine DataStore: federatedSearchConfig is returned by real GCP but not in current discoveryenginepb.DataStore protobuf
 		delete(v, "federatedSearchConfig")
-		delete(v, "policyMember")
+		// BigQuery Table: privacyPolicy is returned by real GCP on views but not in current bigquerypb.Table protobuf
 		delete(v, "privacyPolicy")
-		delete(v, "materializedViewStatus")
-		delete(v, "lastRefreshTime")
+		// BigQuery Table: materializedViewStatus and lastRefreshTime are timing-dependent fields updated asynchronously by BigQuery background refresh
+		if v["kind"] == "bigquery#table" {
+			delete(v, "materializedViewStatus")
+			if mv, ok := v["materializedView"].(map[string]interface{}); ok {
+				delete(mv, "lastRefreshTime")
+			}
+			// BigQuery Table: policyMember is returned by real GCP but not in current bigquerypb.Table protobuf
+			delete(v, "policyMember")
+		}
 		// SecuritycenterEventThreatDetectionCustomModule: cloudProvider is returned by real GCP but not in current securitycenterpb.EventThreatDetectionCustomModule protobuf
 		delete(v, "cloudProvider")
 		// NetworkManagementVpcFlowLogsConfig: connectionLogging is returned by real GCP but not in v1 proto

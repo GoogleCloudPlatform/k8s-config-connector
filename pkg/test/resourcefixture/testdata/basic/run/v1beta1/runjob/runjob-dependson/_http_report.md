@@ -4,7 +4,7 @@
 - **Resource Name:** `runjob-dependson-${uniqueId}`
 - **Source Log:** `_http.log` (9 total HTTP entries, 0 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:7fe3b1e8b79fb206`
+- **Integrity Hash:** `sha256:aa1e2cd248a4219c`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
