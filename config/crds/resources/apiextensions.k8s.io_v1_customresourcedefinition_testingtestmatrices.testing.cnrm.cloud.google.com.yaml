@@ -203,20 +203,6 @@ spec:
                    Default is 0, which implies no reruns.
                 format: int32
                 type: integer
-              invalidMatrixDetails:
-                description: Output only. Describes why the matrix is considered invalid.
-                  Only useful for matrices in the INVALID state.
-                type: string
-              location:
-                description: The location of this resource.
-                type: string
-              outcomeSummary:
-                description: Output Only. The overall outcome of the test. Only set
-                  when the test matrix state is FINISHED.
-                type: string
-              projectID:
-                description: The cloud project that owns the test matrix.
-                type: string
               projectRef:
                 description: The project that this resource belongs to.
                 oneOf:
@@ -250,8 +236,8 @@ spec:
                     type: string
                 type: object
               resourceID:
-                description: The TestingTestMatrix name. If not given, the metadata.name
-                  will be used.
+                description: The TestingTestMatrix name. If not given, the server-generated
+                  id will be used.
                 type: string
               resultStorage:
                 description: Required. Where the results for the matrix are written.
@@ -264,25 +250,6 @@ spec:
                           will eventually contain the results for this test. The requesting
                           user must have write access on the bucket in the supplied
                           path.
-                        type: string
-                    type: object
-                  resultsURL:
-                    description: Output only. URL to the results in the Firebase Web
-                      Console.
-                    type: string
-                  toolResultsExecution:
-                    description: Output only. The tool results execution that results
-                      are written to.
-                    properties:
-                      executionID:
-                        description: Output only. A tool results execution ID.
-                        type: string
-                      historyID:
-                        description: Output only. A tool results history ID.
-                        type: string
-                      projectID:
-                        description: Output only. The cloud project that owns the
-                          tool results execution.
                         type: string
                     type: object
                   toolResultsHistory:
@@ -300,886 +267,9 @@ spec:
                           results history.
                         type: string
                     type: object
+                required:
+                - googleCloudStorage
                 type: object
-              state:
-                description: Output only. Indicates the current progress of the test
-                  matrix.
-                type: string
-              testExecutions:
-                description: Output only. The list of test executions that the service
-                  creates for this matrix.
-                items:
-                  properties:
-                    environment:
-                      description: Output only. How the host machine(s) are configured.
-                      properties:
-                        androidDevice:
-                          description: An Android device which must be used with an
-                            Android test.
-                          properties:
-                            androidModelID:
-                              description: Required. The id of the Android device
-                                to be used. Use the TestEnvironmentDiscoveryService
-                                to get supported options.
-                              type: string
-                            androidVersionID:
-                              description: Required. The id of the Android OS version
-                                to be used. Use the TestEnvironmentDiscoveryService
-                                to get supported options.
-                              type: string
-                            locale:
-                              description: Required. The locale the test device used
-                                for testing. Use the TestEnvironmentDiscoveryService
-                                to get supported options.
-                              type: string
-                            orientation:
-                              description: Required. How the device is oriented during
-                                the test. Use the TestEnvironmentDiscoveryService
-                                to get supported options.
-                              type: string
-                          required:
-                          - androidModelID
-                          - androidVersionID
-                          - locale
-                          - orientation
-                          type: object
-                        iosDevice:
-                          description: An iOS device which must be used with an iOS
-                            test.
-                          properties:
-                            iosModelID:
-                              description: Required. The id of the iOS device to be
-                                used. Use the TestEnvironmentDiscoveryService to get
-                                supported options.
-                              type: string
-                            iosVersionID:
-                              description: Required. The id of the iOS major software
-                                version to be used. Use the TestEnvironmentDiscoveryService
-                                to get supported options.
-                              type: string
-                            locale:
-                              description: Required. The locale the test device used
-                                for testing. Use the TestEnvironmentDiscoveryService
-                                to get supported options.
-                              type: string
-                            orientation:
-                              description: Required. How the device is oriented during
-                                the test. Use the TestEnvironmentDiscoveryService
-                                to get supported options.
-                              type: string
-                          type: object
-                      type: object
-                    id:
-                      description: Output only. Unique id set by the service.
-                      type: string
-                    matrixID:
-                      description: Output only. Id of the containing TestMatrix.
-                      type: string
-                    projectID:
-                      description: Output only. The cloud project that owns the test
-                        execution.
-                      type: string
-                    state:
-                      description: Output only. Indicates the current progress of
-                        the test execution (e.g., FINISHED).
-                      type: string
-                    testDetails:
-                      description: Output only. Additional details about the running
-                        test.
-                      properties:
-                        errorMessage:
-                          description: Output only. If the TestState is ERROR, then
-                            this string will contain human-readable details about
-                            the error.
-                          type: string
-                        progressMessages:
-                          description: |-
-                            Output only. Human-readable, detailed descriptions of the test's progress.
-                             For example: "Provisioning a device", "Starting Test".
-
-                             During the course of execution new data may be appended
-                             to the end of progress_messages.
-                          items:
-                            type: string
-                          type: array
-                      type: object
-                    testSpecification:
-                      description: Output only. How to run the test.
-                      properties:
-                        androidInstrumentationTest:
-                          description: An Android instrumentation test.
-                          properties:
-                            appApk:
-                              description: The APK for the application under test.
-                              properties:
-                                gcsPath:
-                                  description: 'A path to a file in Google Cloud Storage.
-                                    Example: gs://build-app-1414623860166/app%40debug-unaligned.apk
-                                    These paths are expected to be url encoded (percent
-                                    encoding)'
-                                  type: string
-                              type: object
-                            appBundle:
-                              description: A multi-apk app bundle for the application
-                                under test.
-                              properties:
-                                bundleLocation:
-                                  description: .aab file representing the app bundle
-                                    under test.
-                                  properties:
-                                    gcsPath:
-                                      description: 'A path to a file in Google Cloud
-                                        Storage. Example: gs://build-app-1414623860166/app%40debug-unaligned.apk
-                                        These paths are expected to be url encoded
-                                        (percent encoding)'
-                                      type: string
-                                  type: object
-                              type: object
-                            appPackageID:
-                              description: The java package for the application under
-                                test. The default value is determined by examining
-                                the application's manifest.
-                              type: string
-                            orchestratorOption:
-                              description: |-
-                                The option of whether running each test within its own invocation of
-                                 instrumentation with Android Test Orchestrator or not.
-                                 ** Orchestrator is only compatible with AndroidJUnitRunner version 1.1 or
-                                 higher! **
-                                 Orchestrator offers the following benefits:
-
-                                  - No shared state
-                                  - Crashes are isolated
-                                  - Logs are scoped per test
-
-                                 See
-                                 <https://developer.android.com/training/testing/junit-runner.html#using-android-test-orchestrator>
-                                 for more information about Android Test Orchestrator.
-
-                                 If not set, the test will be run without the orchestrator.
-                              type: string
-                            shardingOption:
-                              description: The option to run tests in multiple shards
-                                in parallel.
-                              properties:
-                                manualSharding:
-                                  description: Shards test cases into the specified
-                                    groups of packages, classes, and/or methods.
-                                  properties:
-                                    testTargetsForShard:
-                                      description: Required. Group of packages, classes,
-                                        and/or test methods to be run for each manually-created
-                                        shard. You must specify at least one shard
-                                        if this field is present. When you select
-                                        one or more physical devices, the number of
-                                        repeated test_targets_for_shard must be <=
-                                        50. When you select one or more ARM virtual
-                                        devices, it must be <= 200. When you select
-                                        only x86 virtual devices, it must be <= 500.
-                                      items:
-                                        properties:
-                                          testTargets:
-                                            description: |-
-                                              Group of packages, classes, and/or test methods to be run for each shard.
-                                               The targets need to be specified in AndroidJUnitRunner argument format. For
-                                               example, "package com.my.packages" "class com.my.package.MyClass".
-
-                                               The number of test_targets must be greater than 0.
-                                            items:
-                                              type: string
-                                            type: array
-                                        type: object
-                                      type: array
-                                  type: object
-                                smartSharding:
-                                  description: Shards test based on previous test
-                                    case timing records.
-                                  properties:
-                                    targetedShardDuration:
-                                      description: |-
-                                        The amount of time tests within a shard should take.
-
-                                         Default: 300 seconds (5 minutes).
-                                         The minimum allowed: 120 seconds (2 minutes).
-
-                                         The shard count is dynamically set based on time, up to the maximum shard
-                                         limit (described below). To guarantee at least one test case for each
-                                         shard, the number of shards will not exceed the number of test cases. Shard
-                                         duration will be exceeded if:
-
-                                         - The maximum shard limit is reached and there is more calculated test time
-                                         remaining to allocate into shards.
-                                         - Any individual test is estimated to be longer than the targeted shard
-                                         duration.
-
-                                         Shard duration is not guaranteed because smart sharding uses test case
-                                         history and default durations which may not be accurate. The rules for
-                                         finding the test case timing records are:
-
-                                         - If the service has processed a test case in the last 30 days, the record
-                                          of the latest successful test case will be used.
-                                         - For new test cases, the average duration of other known test cases will
-                                          be used.
-                                         - If there are no previous test case timing records available, the default
-                                          test case duration is 15 seconds.
-
-                                         Because the actual shard duration can exceed the targeted shard duration,
-                                         we recommend that you set the targeted value at least 5 minutes less than
-                                         the maximum allowed test timeout (45 minutes for physical devices and 60
-                                         minutes for virtual), or that you use the custom test timeout value that
-                                         you set. This approach avoids cancelling the shard before all tests can
-                                         finish.
-
-                                         Note that there is a limit for maximum number of shards. When you select
-                                         one or more physical devices, the number of shards must be <= 50. When you
-                                         select one or more ARM virtual devices, it must be <= 200. When you select
-                                         only x86 virtual devices, it must be <= 500. To guarantee at least one test
-                                         case for per shard, the number of shards will not exceed the number of test
-                                         cases. Each shard created counts toward daily test quota.
-                                      type: string
-                                  type: object
-                                uniformSharding:
-                                  description: Uniformly shards test cases given a
-                                    total number of shards.
-                                  properties:
-                                    numShards:
-                                      description: Required. The total number of shards
-                                        to create. This must always be a positive
-                                        number that is no greater than the total number
-                                        of test cases. When you select one or more
-                                        physical devices, the number of shards must
-                                        be <= 50. When you select one or more ARM
-                                        virtual devices, it must be <= 200. When you
-                                        select only x86 virtual devices, it must be
-                                        <= 500.
-                                      format: int32
-                                      type: integer
-                                  type: object
-                              type: object
-                            testApk:
-                              description: Required. The APK containing the test code
-                                to be executed.
-                              properties:
-                                gcsPath:
-                                  description: 'A path to a file in Google Cloud Storage.
-                                    Example: gs://build-app-1414623860166/app%40debug-unaligned.apk
-                                    These paths are expected to be url encoded (percent
-                                    encoding)'
-                                  type: string
-                              type: object
-                            testPackageID:
-                              description: The java package for the test to be executed.
-                                The default value is determined by examining the application's
-                                manifest.
-                              type: string
-                            testRunnerClass:
-                              description: The InstrumentationTestRunner class. The
-                                default value is determined by examining the application's
-                                manifest.
-                              type: string
-                            testTargets:
-                              description: |-
-                                Each target must be fully qualified with the package name or class name,
-                                 in one of these formats:
-
-                                  - "package package_name"
-                                  - "class package_name.class_name"
-                                  - "class package_name.class_name#method_name"
-
-                                 If empty, all targets in the module will be run.
-                              items:
-                                type: string
-                              type: array
-                          type: object
-                        androidRoboTest:
-                          description: An Android robo test.
-                          properties:
-                            appApk:
-                              description: The APK for the application under test.
-                              properties:
-                                gcsPath:
-                                  description: 'A path to a file in Google Cloud Storage.
-                                    Example: gs://build-app-1414623860166/app%40debug-unaligned.apk
-                                    These paths are expected to be url encoded (percent
-                                    encoding)'
-                                  type: string
-                              type: object
-                            appBundle:
-                              description: A multi-apk app bundle for the application
-                                under test.
-                              properties:
-                                bundleLocation:
-                                  description: .aab file representing the app bundle
-                                    under test.
-                                  properties:
-                                    gcsPath:
-                                      description: 'A path to a file in Google Cloud
-                                        Storage. Example: gs://build-app-1414623860166/app%40debug-unaligned.apk
-                                        These paths are expected to be url encoded
-                                        (percent encoding)'
-                                      type: string
-                                  type: object
-                              type: object
-                            appInitialActivity:
-                              description: The initial activity that should be used
-                                to start the app.
-                              type: string
-                            appPackageID:
-                              description: The java package for the application under
-                                test. The default value is determined by examining
-                                the application's manifest.
-                              type: string
-                            maxDepth:
-                              description: The max depth of the traversal stack Robo
-                                can explore. Needs to be at least 2 to make Robo explore
-                                the app beyond the first activity. Default is 50.
-                              format: int32
-                              type: integer
-                            maxSteps:
-                              description: The max number of steps Robo can execute.
-                                Default is no limit.
-                              format: int32
-                              type: integer
-                            roboDirectives:
-                              description: A set of directives Robo should apply during
-                                the crawl. This allows users to customize the crawl.
-                                For example, the username and password for a test
-                                account can be provided.
-                              items:
-                                properties:
-                                  actionType:
-                                    description: Required. The type of action that
-                                      Robo should perform on the specified element.
-                                    type: string
-                                  inputText:
-                                    description: The text that Robo is directed to
-                                      set. If left empty, the directive will be treated
-                                      as a CLICK on the element matching the resource_name.
-                                    type: string
-                                  resourceName:
-                                    description: 'Required. The android resource name
-                                      of the target UI element. For example, in Java:
-                                      R.string.foo in xml: @string/foo Only the "foo"
-                                      part is needed. Reference doc: https://developer.android.com/guide/topics/resources/accessing-resources.html'
-                                    type: string
-                                type: object
-                              type: array
-                            roboMode:
-                              description: The mode in which Robo should run. Most
-                                clients should allow the server to populate this field
-                                automatically.
-                              type: string
-                            roboScript:
-                              description: A JSON file with a sequence of actions
-                                Robo should perform as a prologue for the crawl.
-                              properties:
-                                gcsPath:
-                                  description: 'A path to a file in Google Cloud Storage.
-                                    Example: gs://build-app-1414623860166/app%40debug-unaligned.apk
-                                    These paths are expected to be url encoded (percent
-                                    encoding)'
-                                  type: string
-                              type: object
-                            startingIntents:
-                              description: The intents used to launch the app for
-                                the crawl. If none are provided, then the main launcher
-                                activity is launched. If some are provided, then only
-                                those provided are launched (the main launcher activity
-                                must be provided explicitly).
-                              items:
-                                properties:
-                                  launcherActivity:
-                                    description: An intent that starts the main launcher
-                                      activity.
-                                    type: object
-                                  noActivity:
-                                    description: Skips the starting activity
-                                    type: object
-                                  startActivity:
-                                    description: An intent that starts an activity
-                                      with specific details.
-                                    properties:
-                                      action:
-                                        description: Action name. Required for START_ACTIVITY.
-                                        type: string
-                                      categories:
-                                        description: Intent categories to set on the
-                                          intent.
-                                        items:
-                                          type: string
-                                        type: array
-                                      uri:
-                                        description: URI for the action.
-                                        type: string
-                                    type: object
-                                  timeout:
-                                    description: Timeout in seconds for each intent.
-                                    type: string
-                                type: object
-                              type: array
-                          type: object
-                        androidTestLoop:
-                          description: An Android Application with a Test Loop.
-                          properties:
-                            appApk:
-                              description: The APK for the application under test.
-                              properties:
-                                gcsPath:
-                                  description: 'A path to a file in Google Cloud Storage.
-                                    Example: gs://build-app-1414623860166/app%40debug-unaligned.apk
-                                    These paths are expected to be url encoded (percent
-                                    encoding)'
-                                  type: string
-                              type: object
-                            appBundle:
-                              description: A multi-apk app bundle for the application
-                                under test.
-                              properties:
-                                bundleLocation:
-                                  description: .aab file representing the app bundle
-                                    under test.
-                                  properties:
-                                    gcsPath:
-                                      description: 'A path to a file in Google Cloud
-                                        Storage. Example: gs://build-app-1414623860166/app%40debug-unaligned.apk
-                                        These paths are expected to be url encoded
-                                        (percent encoding)'
-                                      type: string
-                                  type: object
-                              type: object
-                            appPackageID:
-                              description: The java package for the application under
-                                test. The default is determined by examining the application's
-                                manifest.
-                              type: string
-                            scenarioLabels:
-                              description: The list of scenario labels that should
-                                be run during the test. The scenario labels should
-                                map to labels defined in the application's manifest.
-                                For example, player_experience and com.google.test.loops.player_experience
-                                add all of the loops labeled in the manifest with
-                                the com.google.test.loops.player_experience name to
-                                the execution. Scenarios can also be specified in
-                                the scenarios field.
-                              items:
-                                type: string
-                              type: array
-                            scenarios:
-                              description: The list of scenarios that should be run
-                                during the test. The default is all test loops, derived
-                                from the application's manifest.
-                              items:
-                                format: int32
-                                type: integer
-                              type: array
-                          type: object
-                        disablePerformanceMetrics:
-                          description: Disables performance metrics recording. May
-                            reduce test latency.
-                          type: boolean
-                        disableVideoRecording:
-                          description: Disables video recording. May reduce test latency.
-                          type: boolean
-                        iosRoboTest:
-                          description: An iOS Robo test.
-                          properties:
-                            appBundleID:
-                              description: The bundle ID for the app-under-test. This
-                                is determined by examining the application's "Info.plist"
-                                file.
-                              type: string
-                            appIpa:
-                              description: Required. The ipa stored at this file should
-                                be used to run the test.
-                              properties:
-                                gcsPath:
-                                  description: 'A path to a file in Google Cloud Storage.
-                                    Example: gs://build-app-1414623860166/app%40debug-unaligned.apk
-                                    These paths are expected to be url encoded (percent
-                                    encoding)'
-                                  type: string
-                              type: object
-                            roboScript:
-                              description: An optional Roboscript to customize the
-                                crawl. See https://firebase.google.com/docs/test-lab/android/robo-scripts-reference
-                                for more information about Roboscripts. The maximum
-                                allowed file size of the roboscript is 10MiB.
-                              properties:
-                                gcsPath:
-                                  description: 'A path to a file in Google Cloud Storage.
-                                    Example: gs://build-app-1414623860166/app%40debug-unaligned.apk
-                                    These paths are expected to be url encoded (percent
-                                    encoding)'
-                                  type: string
-                              type: object
-                          required:
-                          - appIpa
-                          type: object
-                        iosTestLoop:
-                          description: An iOS application with a test loop.
-                          properties:
-                            appBundleID:
-                              description: Output only. The bundle id for the application
-                                under test.
-                              type: string
-                            appIpa:
-                              description: Required. The .ipa of the application to
-                                test.
-                              properties:
-                                gcsPath:
-                                  description: 'A path to a file in Google Cloud Storage.
-                                    Example: gs://build-app-1414623860166/app%40debug-unaligned.apk
-                                    These paths are expected to be url encoded (percent
-                                    encoding)'
-                                  type: string
-                              type: object
-                            scenarios:
-                              description: The list of scenarios that should be run
-                                during the test. Defaults to the single scenario 0
-                                if unspecified.
-                              items:
-                                format: int32
-                                type: integer
-                              type: array
-                          type: object
-                        iosTestSetup:
-                          description: Test setup requirements for iOS.
-                          properties:
-                            additionalIpas:
-                              description: iOS apps to install in addition to those
-                                being directly tested.
-                              items:
-                                properties:
-                                  gcsPath:
-                                    description: 'A path to a file in Google Cloud
-                                      Storage. Example: gs://build-app-1414623860166/app%40debug-unaligned.apk
-                                      These paths are expected to be url encoded (percent
-                                      encoding)'
-                                    type: string
-                                type: object
-                              type: array
-                            networkProfile:
-                              description: The network traffic profile used for running
-                                the test. Available network profiles can be queried
-                                by using the NETWORK_CONFIGURATION environment type
-                                when calling TestEnvironmentDiscoveryService.GetTestEnvironmentCatalog.
-                              type: string
-                            pullDirectories:
-                              description: |-
-                                List of directories on the device to upload to Cloud Storage at the end of
-                                 the test.
-
-                                 Directories should either be in a shared directory (such as
-                                 /private/var/mobile/Media) or within an accessible directory inside the
-                                 app's filesystem (such as /Documents) by specifying the bundle ID.
-                              items:
-                                properties:
-                                  bundleID:
-                                    description: |-
-                                      The bundle id of the app where this file lives.
-
-                                       iOS apps sandbox their own filesystem, so app files must specify which app
-                                       installed on the device.
-                                    type: string
-                                  content:
-                                    description: The source file
-                                    properties:
-                                      gcsPath:
-                                        description: 'A path to a file in Google Cloud
-                                          Storage. Example: gs://build-app-1414623860166/app%40debug-unaligned.apk
-                                          These paths are expected to be url encoded
-                                          (percent encoding)'
-                                        type: string
-                                    type: object
-                                  devicePath:
-                                    description: Location of the file on the device,
-                                      inside the app's sandboxed filesystem
-                                    type: string
-                                type: object
-                              type: array
-                            pushFiles:
-                              description: List of files to push to the device before
-                                starting the test.
-                              items:
-                                properties:
-                                  bundleID:
-                                    description: |-
-                                      The bundle id of the app where this file lives.
-
-                                       iOS apps sandbox their own filesystem, so app files must specify which app
-                                       installed on the device.
-                                    type: string
-                                  content:
-                                    description: The source file
-                                    properties:
-                                      gcsPath:
-                                        description: 'A path to a file in Google Cloud
-                                          Storage. Example: gs://build-app-1414623860166/app%40debug-unaligned.apk
-                                          These paths are expected to be url encoded
-                                          (percent encoding)'
-                                        type: string
-                                    type: object
-                                  devicePath:
-                                    description: Location of the file on the device,
-                                      inside the app's sandboxed filesystem
-                                    type: string
-                                type: object
-                              type: array
-                          type: object
-                        iosXcTest:
-                          description: An iOS XCTest, via an .xctestrun file.
-                          properties:
-                            appBundleID:
-                              description: Output only. The bundle id for the application
-                                under test.
-                              type: string
-                            testSpecialEntitlements:
-                              description: The option to test special app entitlements.
-                                Setting this would re-sign the app having special
-                                entitlements with an explicit application-identifier.
-                                Currently supports testing aps-environment entitlement.
-                              type: boolean
-                            testsZip:
-                              description: Required. The .zip containing the .xctestrun
-                                file and the contents of the DerivedData/Build/Products
-                                directory. The .xctestrun file in this zip is ignored
-                                if the xctestrun field is specified.
-                              properties:
-                                gcsPath:
-                                  description: 'A path to a file in Google Cloud Storage.
-                                    Example: gs://build-app-1414623860166/app%40debug-unaligned.apk
-                                    These paths are expected to be url encoded (percent
-                                    encoding)'
-                                  type: string
-                              type: object
-                            xcodeVersion:
-                              description: The Xcode version that should be used for
-                                the test. Use the TestEnvironmentDiscoveryService
-                                to get supported options. Defaults to the latest Xcode
-                                version Firebase Test Lab supports.
-                              type: string
-                            xctestrun:
-                              description: An .xctestrun file that will override the
-                                .xctestrun file in the tests zip. Because the .xctestrun
-                                file contains environment variables along with test
-                                methods to run and/or ignore, this can be useful for
-                                sharding tests. Default is taken from the tests zip.
-                              properties:
-                                gcsPath:
-                                  description: 'A path to a file in Google Cloud Storage.
-                                    Example: gs://build-app-1414623860166/app%40debug-unaligned.apk
-                                    These paths are expected to be url encoded (percent
-                                    encoding)'
-                                  type: string
-                              type: object
-                          type: object
-                        testSetup:
-                          description: Test setup requirements for Android e.g. files
-                            to install, bootstrap scripts.
-                          properties:
-                            account:
-                              description: The device will be logged in on this account
-                                for the duration of the test.
-                              properties:
-                                googleAuto:
-                                  description: An automatic google login account.
-                                  type: object
-                              type: object
-                            additionalApks:
-                              description: APKs to install in addition to those being
-                                directly tested. These will be installed after the
-                                app under test. Currently capped at 100.
-                              items:
-                                properties:
-                                  location:
-                                    description: The path to an APK to be installed
-                                      on the device before the test begins.
-                                    properties:
-                                      gcsPath:
-                                        description: 'A path to a file in Google Cloud
-                                          Storage. Example: gs://build-app-1414623860166/app%40debug-unaligned.apk
-                                          These paths are expected to be url encoded
-                                          (percent encoding)'
-                                        type: string
-                                    type: object
-                                  packageName:
-                                    description: The java package for the APK to be
-                                      installed. Value is determined by examining
-                                      the application's manifest.
-                                    type: string
-                                type: object
-                              type: array
-                            directoriesToPull:
-                              description: |-
-                                List of directories on the device to upload to GCS at the end of the test;
-                                 they must be absolute paths under /sdcard, /storage or /data/local/tmp.
-                                 Path names are restricted to characters a-z A-Z 0-9 _ - . + and /
-
-                                 Note: The paths /sdcard and /data will be made available and treated as
-                                 implicit path substitutions. E.g. if /sdcard on a particular device does
-                                 not map to external storage, the system will replace it with the external
-                                 storage path prefix for that device.
-                              items:
-                                type: string
-                              type: array
-                            dontAutograntPermissions:
-                              description: Whether to prevent all runtime permissions
-                                to be granted at app install
-                              type: boolean
-                            environmentVariables:
-                              description: Environment variables to set for the test
-                                (only applicable for instrumentation tests).
-                              items:
-                                properties:
-                                  key:
-                                    description: Key for the environment variable.
-                                    type: string
-                                  value:
-                                    description: Value for the environment variable.
-                                    type: string
-                                type: object
-                              type: array
-                            filesToPush:
-                              description: List of files to push to the device before
-                                starting the test.
-                              items:
-                                properties:
-                                  obbFile:
-                                    description: A reference to an opaque binary blob
-                                      file.
-                                    properties:
-                                      obb:
-                                        description: Required. Opaque Binary Blob
-                                          (OBB) file(s) to install on the device.
-                                        properties:
-                                          gcsPath:
-                                            description: 'A path to a file in Google
-                                              Cloud Storage. Example: gs://build-app-1414623860166/app%40debug-unaligned.apk
-                                              These paths are expected to be url encoded
-                                              (percent encoding)'
-                                            type: string
-                                        type: object
-                                      obbFileName:
-                                        description: Required. OBB file name which
-                                          must conform to the format as specified
-                                          by Android e.g. [main|patch].0300110.com.example.android.obb
-                                          which will be installed into \<shared-storage\>/Android/obb/\<package-name\>/
-                                          on the device.
-                                        type: string
-                                    type: object
-                                  regularFile:
-                                    description: A reference to a regular file.
-                                    properties:
-                                      content:
-                                        description: Required. The source file.
-                                        properties:
-                                          gcsPath:
-                                            description: 'A path to a file in Google
-                                              Cloud Storage. Example: gs://build-app-1414623860166/app%40debug-unaligned.apk
-                                              These paths are expected to be url encoded
-                                              (percent encoding)'
-                                            type: string
-                                        type: object
-                                      devicePath:
-                                        description: |-
-                                          Required. Where to put the content on the device. Must be an absolute,
-                                           allowlisted path. If the file exists, it will be replaced.
-                                           The following device-side directories and any of their subdirectories are
-                                           allowlisted:
-                                           <p>${EXTERNAL_STORAGE}, /sdcard, or /storage</p>
-                                           <p>${ANDROID_DATA}/local/tmp, or /data/local/tmp</p>
-                                           <p>Specifying a path outside of these directory trees is invalid.
-
-                                           <p> The paths /sdcard and /data will be made available and treated as
-                                           implicit path substitutions. E.g. if /sdcard on a particular device does
-                                           not map to external storage, the system will replace it with the external
-                                           storage path prefix for that device and copy the file there.
-
-                                           <p> It is strongly advised to use the <a href=
-                                           "http://developer.android.com/reference/android/os/Environment.html">
-                                           Environment API</a> in app and test code to access files on the device in a
-                                           portable way.
-                                        type: string
-                                    type: object
-                                type: object
-                              type: array
-                            initialSetupApks:
-                              description: Optional. Initial setup APKs to install
-                                before the app under test is installed. Currently
-                                capped at 100.
-                              items:
-                                properties:
-                                  location:
-                                    description: The path to an APK to be installed
-                                      on the device before the test begins.
-                                    properties:
-                                      gcsPath:
-                                        description: 'A path to a file in Google Cloud
-                                          Storage. Example: gs://build-app-1414623860166/app%40debug-unaligned.apk
-                                          These paths are expected to be url encoded
-                                          (percent encoding)'
-                                        type: string
-                                    type: object
-                                  packageName:
-                                    description: The java package for the APK to be
-                                      installed. Value is determined by examining
-                                      the application's manifest.
-                                    type: string
-                                type: object
-                              type: array
-                            networkProfile:
-                              description: The network traffic profile used for running
-                                the test. Available network profiles can be queried
-                                by using the NETWORK_CONFIGURATION environment type
-                                when calling TestEnvironmentDiscoveryService.GetTestEnvironmentCatalog.
-                              type: string
-                            systrace:
-                              description: 'Systrace configuration for the run. Deprecated:
-                                Systrace used Python 2 which was sunsetted on 2020-01-01.
-                                Systrace is no longer supported in the Cloud Testing
-                                API, and no Systrace file will be provided in the
-                                results.'
-                              properties:
-                                durationSeconds:
-                                  description: Systrace duration in seconds. Should
-                                    be between 1 and 30 seconds. 0 disables systrace.
-                                  format: int32
-                                  type: integer
-                              type: object
-                          type: object
-                        testTimeout:
-                          description: Max time a test execution is allowed to run
-                            before it is automatically cancelled. The default value
-                            is 5 min.
-                          type: string
-                      type: object
-                    timestamp:
-                      description: Output only. The time this test execution was initially
-                        created.
-                      type: string
-                    toolResultsStep:
-                      description: Output only. Where the results for this execution
-                        are written.
-                      properties:
-                        executionID:
-                          description: Output only. A tool results execution ID.
-                          type: string
-                        historyID:
-                          description: Output only. A tool results history ID.
-                          type: string
-                        projectID:
-                          description: Output only. The cloud project that owns the
-                            tool results step.
-                          type: string
-                        stepID:
-                          description: Output only. A tool results step ID.
-                          type: string
-                      type: object
-                  type: object
-                type: array
-              testMatrixID:
-                description: Output only. Unique id set by the service.
-                type: string
               testSpecification:
                 description: Required. How to run the test.
                 properties:
@@ -1582,8 +672,6 @@ spec:
                               encoding)'
                             type: string
                         type: object
-                    required:
-                    - appIpa
                     type: object
                   iosTestLoop:
                     description: An iOS application with a test loop.
@@ -1917,13 +1005,11 @@ spec:
                       it is automatically cancelled. The default value is 5 min.
                     type: string
                 type: object
-              timestamp:
-                description: Output only. The time this test matrix was initially
-                  created.
-                type: string
             required:
-            - location
+            - environmentMatrix
             - projectRef
+            - resultStorage
+            - testSpecification
             type: object
           status:
             description: TestingTestMatrixStatus defines the config connector machine
@@ -1991,11 +1077,116 @@ spec:
                           type: string
                       type: object
                     type: array
+                  invalidMatrixDetails:
+                    description: Output only. Describes why the matrix is considered
+                      invalid. Only useful for matrices in the INVALID state.
+                    type: string
+                  outcomeSummary:
+                    description: Output Only. The overall outcome of the test. Only
+                      set when the test matrix state is FINISHED.
+                    type: string
+                  resultStorage:
+                    description: Output only. Where the results for the matrix are
+                      written.
+                    properties:
+                      resultsURL:
+                        description: Output only. URL to the results in the Firebase
+                          Web Console.
+                        type: string
+                      toolResultsExecution:
+                        description: Output only. The tool results execution that
+                          results are written to.
+                        properties:
+                          executionID:
+                            description: Output only. A tool results execution ID.
+                            type: string
+                          historyID:
+                            description: Output only. A tool results history ID.
+                            type: string
+                          projectID:
+                            description: Output only. The cloud project that owns
+                              the tool results execution.
+                            type: string
+                        type: object
+                    type: object
+                  state:
+                    description: Output only. Indicates the current progress of the
+                      test matrix.
+                    type: string
                   testExecutions:
                     description: Output only. The list of test executions that the
                       service creates for this matrix.
                     items:
                       properties:
+                        environment:
+                          description: Output only. How the host machine(s) are configured.
+                          properties:
+                            androidDevice:
+                              description: An Android device which must be used with
+                                an Android test.
+                              properties:
+                                androidModelID:
+                                  description: Required. The id of the Android device
+                                    to be used. Use the TestEnvironmentDiscoveryService
+                                    to get supported options.
+                                  type: string
+                                androidVersionID:
+                                  description: Required. The id of the Android OS
+                                    version to be used. Use the TestEnvironmentDiscoveryService
+                                    to get supported options.
+                                  type: string
+                                locale:
+                                  description: Required. The locale the test device
+                                    used for testing. Use the TestEnvironmentDiscoveryService
+                                    to get supported options.
+                                  type: string
+                                orientation:
+                                  description: Required. How the device is oriented
+                                    during the test. Use the TestEnvironmentDiscoveryService
+                                    to get supported options.
+                                  type: string
+                              required:
+                              - androidModelID
+                              - androidVersionID
+                              - locale
+                              - orientation
+                              type: object
+                            iosDevice:
+                              description: An iOS device which must be used with an
+                                iOS test.
+                              properties:
+                                iosModelID:
+                                  description: Required. The id of the iOS device
+                                    to be used. Use the TestEnvironmentDiscoveryService
+                                    to get supported options.
+                                  type: string
+                                iosVersionID:
+                                  description: Required. The id of the iOS major software
+                                    version to be used. Use the TestEnvironmentDiscoveryService
+                                    to get supported options.
+                                  type: string
+                                locale:
+                                  description: Required. The locale the test device
+                                    used for testing. Use the TestEnvironmentDiscoveryService
+                                    to get supported options.
+                                  type: string
+                                orientation:
+                                  description: Required. How the device is oriented
+                                    during the test. Use the TestEnvironmentDiscoveryService
+                                    to get supported options.
+                                  type: string
+                              type: object
+                          type: object
+                        id:
+                          description: Output only. Unique id set by the service.
+                          type: string
+                        matrixID:
+                          description: Output only. Id of the containing TestMatrix.
+                          type: string
+                        projectID:
+                          description: Output only. The cloud project that owns the
+                            test execution.
+                          type: string
                         shard:
                           description: Output only. Details about the shard.
                           properties:
@@ -2028,8 +1219,819 @@ spec:
                                   type: array
                               type: object
                           type: object
+                        state:
+                          description: Output only. Indicates the current progress
+                            of the test execution (e.g., FINISHED).
+                          type: string
+                        testDetails:
+                          description: Output only. Additional details about the running
+                            test.
+                          properties:
+                            errorMessage:
+                              description: Output only. If the TestState is ERROR,
+                                then this string will contain human-readable details
+                                about the error.
+                              type: string
+                            progressMessages:
+                              description: |-
+                                Output only. Human-readable, detailed descriptions of the test's progress.
+                                 For example: "Provisioning a device", "Starting Test".
+
+                                 During the course of execution new data may be appended
+                                 to the end of progress_messages.
+                              items:
+                                type: string
+                              type: array
+                          type: object
+                        testSpecification:
+                          description: Output only. How to run the test.
+                          properties:
+                            androidInstrumentationTest:
+                              description: An Android instrumentation test.
+                              properties:
+                                appApk:
+                                  description: The APK for the application under test.
+                                  properties:
+                                    gcsPath:
+                                      description: 'A path to a file in Google Cloud
+                                        Storage. Example: gs://build-app-1414623860166/app%40debug-unaligned.apk
+                                        These paths are expected to be url encoded
+                                        (percent encoding)'
+                                      type: string
+                                  type: object
+                                appBundle:
+                                  description: A multi-apk app bundle for the application
+                                    under test.
+                                  properties:
+                                    bundleLocation:
+                                      description: .aab file representing the app
+                                        bundle under test.
+                                      properties:
+                                        gcsPath:
+                                          description: 'A path to a file in Google
+                                            Cloud Storage. Example: gs://build-app-1414623860166/app%40debug-unaligned.apk
+                                            These paths are expected to be url encoded
+                                            (percent encoding)'
+                                          type: string
+                                      type: object
+                                  type: object
+                                appPackageID:
+                                  description: The java package for the application
+                                    under test. The default value is determined by
+                                    examining the application's manifest.
+                                  type: string
+                                orchestratorOption:
+                                  description: |-
+                                    The option of whether running each test within its own invocation of
+                                     instrumentation with Android Test Orchestrator or not.
+                                     ** Orchestrator is only compatible with AndroidJUnitRunner version 1.1 or
+                                     higher! **
+                                     Orchestrator offers the following benefits:
+
+                                      - No shared state
+                                      - Crashes are isolated
+                                      - Logs are scoped per test
+
+                                     See
+                                     <https://developer.android.com/training/testing/junit-runner.html#using-android-test-orchestrator>
+                                     for more information about Android Test Orchestrator.
+
+                                     If not set, the test will be run without the orchestrator.
+                                  type: string
+                                shardingOption:
+                                  description: The option to run tests in multiple
+                                    shards in parallel.
+                                  properties:
+                                    manualSharding:
+                                      description: Shards test cases into the specified
+                                        groups of packages, classes, and/or methods.
+                                      properties:
+                                        testTargetsForShard:
+                                          description: Required. Group of packages,
+                                            classes, and/or test methods to be run
+                                            for each manually-created shard. You must
+                                            specify at least one shard if this field
+                                            is present. When you select one or more
+                                            physical devices, the number of repeated
+                                            test_targets_for_shard must be <= 50.
+                                            When you select one or more ARM virtual
+                                            devices, it must be <= 200. When you select
+                                            only x86 virtual devices, it must be <=
+                                            500.
+                                          items:
+                                            properties:
+                                              testTargets:
+                                                description: |-
+                                                  Group of packages, classes, and/or test methods to be run for each shard.
+                                                   The targets need to be specified in AndroidJUnitRunner argument format. For
+                                                   example, "package com.my.packages" "class com.my.package.MyClass".
+
+                                                   The number of test_targets must be greater than 0.
+                                                items:
+                                                  type: string
+                                                type: array
+                                            type: object
+                                          type: array
+                                      type: object
+                                    smartSharding:
+                                      description: Shards test based on previous test
+                                        case timing records.
+                                      properties:
+                                        targetedShardDuration:
+                                          description: |-
+                                            The amount of time tests within a shard should take.
+
+                                             Default: 300 seconds (5 minutes).
+                                             The minimum allowed: 120 seconds (2 minutes).
+
+                                             The shard count is dynamically set based on time, up to the maximum shard
+                                             limit (described below). To guarantee at least one test case for each
+                                             shard, the number of shards will not exceed the number of test cases. Shard
+                                             duration will be exceeded if:
+
+                                             - The maximum shard limit is reached and there is more calculated test time
+                                             remaining to allocate into shards.
+                                             - Any individual test is estimated to be longer than the targeted shard
+                                             duration.
+
+                                             Shard duration is not guaranteed because smart sharding uses test case
+                                             history and default durations which may not be accurate. The rules for
+                                             finding the test case timing records are:
+
+                                             - If the service has processed a test case in the last 30 days, the record
+                                              of the latest successful test case will be used.
+                                             - For new test cases, the average duration of other known test cases will
+                                              be used.
+                                             - If there are no previous test case timing records available, the default
+                                              test case duration is 15 seconds.
+
+                                             Because the actual shard duration can exceed the targeted shard duration,
+                                             we recommend that you set the targeted value at least 5 minutes less than
+                                             the maximum allowed test timeout (45 minutes for physical devices and 60
+                                             minutes for virtual), or that you use the custom test timeout value that
+                                             you set. This approach avoids cancelling the shard before all tests can
+                                             finish.
+
+                                             Note that there is a limit for maximum number of shards. When you select
+                                             one or more physical devices, the number of shards must be <= 50. When you
+                                             select one or more ARM virtual devices, it must be <= 200. When you select
+                                             only x86 virtual devices, it must be <= 500. To guarantee at least one test
+                                             case for per shard, the number of shards will not exceed the number of test
+                                             cases. Each shard created counts toward daily test quota.
+                                          type: string
+                                      type: object
+                                    uniformSharding:
+                                      description: Uniformly shards test cases given
+                                        a total number of shards.
+                                      properties:
+                                        numShards:
+                                          description: Required. The total number
+                                            of shards to create. This must always
+                                            be a positive number that is no greater
+                                            than the total number of test cases. When
+                                            you select one or more physical devices,
+                                            the number of shards must be <= 50. When
+                                            you select one or more ARM virtual devices,
+                                            it must be <= 200. When you select only
+                                            x86 virtual devices, it must be <= 500.
+                                          format: int32
+                                          type: integer
+                                      type: object
+                                  type: object
+                                testApk:
+                                  description: Required. The APK containing the test
+                                    code to be executed.
+                                  properties:
+                                    gcsPath:
+                                      description: 'A path to a file in Google Cloud
+                                        Storage. Example: gs://build-app-1414623860166/app%40debug-unaligned.apk
+                                        These paths are expected to be url encoded
+                                        (percent encoding)'
+                                      type: string
+                                  type: object
+                                testPackageID:
+                                  description: The java package for the test to be
+                                    executed. The default value is determined by examining
+                                    the application's manifest.
+                                  type: string
+                                testRunnerClass:
+                                  description: The InstrumentationTestRunner class.
+                                    The default value is determined by examining the
+                                    application's manifest.
+                                  type: string
+                                testTargets:
+                                  description: |-
+                                    Each target must be fully qualified with the package name or class name,
+                                     in one of these formats:
+
+                                      - "package package_name"
+                                      - "class package_name.class_name"
+                                      - "class package_name.class_name#method_name"
+
+                                     If empty, all targets in the module will be run.
+                                  items:
+                                    type: string
+                                  type: array
+                              type: object
+                            androidRoboTest:
+                              description: An Android robo test.
+                              properties:
+                                appApk:
+                                  description: The APK for the application under test.
+                                  properties:
+                                    gcsPath:
+                                      description: 'A path to a file in Google Cloud
+                                        Storage. Example: gs://build-app-1414623860166/app%40debug-unaligned.apk
+                                        These paths are expected to be url encoded
+                                        (percent encoding)'
+                                      type: string
+                                  type: object
+                                appBundle:
+                                  description: A multi-apk app bundle for the application
+                                    under test.
+                                  properties:
+                                    bundleLocation:
+                                      description: .aab file representing the app
+                                        bundle under test.
+                                      properties:
+                                        gcsPath:
+                                          description: 'A path to a file in Google
+                                            Cloud Storage. Example: gs://build-app-1414623860166/app%40debug-unaligned.apk
+                                            These paths are expected to be url encoded
+                                            (percent encoding)'
+                                          type: string
+                                      type: object
+                                  type: object
+                                appInitialActivity:
+                                  description: The initial activity that should be
+                                    used to start the app.
+                                  type: string
+                                appPackageID:
+                                  description: The java package for the application
+                                    under test. The default value is determined by
+                                    examining the application's manifest.
+                                  type: string
+                                maxDepth:
+                                  description: The max depth of the traversal stack
+                                    Robo can explore. Needs to be at least 2 to make
+                                    Robo explore the app beyond the first activity.
+                                    Default is 50.
+                                  format: int32
+                                  type: integer
+                                maxSteps:
+                                  description: The max number of steps Robo can execute.
+                                    Default is no limit.
+                                  format: int32
+                                  type: integer
+                                roboDirectives:
+                                  description: A set of directives Robo should apply
+                                    during the crawl. This allows users to customize
+                                    the crawl. For example, the username and password
+                                    for a test account can be provided.
+                                  items:
+                                    properties:
+                                      actionType:
+                                        description: Required. The type of action
+                                          that Robo should perform on the specified
+                                          element.
+                                        type: string
+                                      inputText:
+                                        description: The text that Robo is directed
+                                          to set. If left empty, the directive will
+                                          be treated as a CLICK on the element matching
+                                          the resource_name.
+                                        type: string
+                                      resourceName:
+                                        description: 'Required. The android resource
+                                          name of the target UI element. For example,
+                                          in Java: R.string.foo in xml: @string/foo
+                                          Only the "foo" part is needed. Reference
+                                          doc: https://developer.android.com/guide/topics/resources/accessing-resources.html'
+                                        type: string
+                                    type: object
+                                  type: array
+                                roboMode:
+                                  description: The mode in which Robo should run.
+                                    Most clients should allow the server to populate
+                                    this field automatically.
+                                  type: string
+                                roboScript:
+                                  description: A JSON file with a sequence of actions
+                                    Robo should perform as a prologue for the crawl.
+                                  properties:
+                                    gcsPath:
+                                      description: 'A path to a file in Google Cloud
+                                        Storage. Example: gs://build-app-1414623860166/app%40debug-unaligned.apk
+                                        These paths are expected to be url encoded
+                                        (percent encoding)'
+                                      type: string
+                                  type: object
+                                startingIntents:
+                                  description: The intents used to launch the app
+                                    for the crawl. If none are provided, then the
+                                    main launcher activity is launched. If some are
+                                    provided, then only those provided are launched
+                                    (the main launcher activity must be provided explicitly).
+                                  items:
+                                    properties:
+                                      launcherActivity:
+                                        description: An intent that starts the main
+                                          launcher activity.
+                                        type: object
+                                      noActivity:
+                                        description: Skips the starting activity
+                                        type: object
+                                      startActivity:
+                                        description: An intent that starts an activity
+                                          with specific details.
+                                        properties:
+                                          action:
+                                            description: Action name. Required for
+                                              START_ACTIVITY.
+                                            type: string
+                                          categories:
+                                            description: Intent categories to set
+                                              on the intent.
+                                            items:
+                                              type: string
+                                            type: array
+                                          uri:
+                                            description: URI for the action.
+                                            type: string
+                                        type: object
+                                      timeout:
+                                        description: Timeout in seconds for each intent.
+                                        type: string
+                                    type: object
+                                  type: array
+                              type: object
+                            androidTestLoop:
+                              description: An Android Application with a Test Loop.
+                              properties:
+                                appApk:
+                                  description: The APK for the application under test.
+                                  properties:
+                                    gcsPath:
+                                      description: 'A path to a file in Google Cloud
+                                        Storage. Example: gs://build-app-1414623860166/app%40debug-unaligned.apk
+                                        These paths are expected to be url encoded
+                                        (percent encoding)'
+                                      type: string
+                                  type: object
+                                appBundle:
+                                  description: A multi-apk app bundle for the application
+                                    under test.
+                                  properties:
+                                    bundleLocation:
+                                      description: .aab file representing the app
+                                        bundle under test.
+                                      properties:
+                                        gcsPath:
+                                          description: 'A path to a file in Google
+                                            Cloud Storage. Example: gs://build-app-1414623860166/app%40debug-unaligned.apk
+                                            These paths are expected to be url encoded
+                                            (percent encoding)'
+                                          type: string
+                                      type: object
+                                  type: object
+                                appPackageID:
+                                  description: The java package for the application
+                                    under test. The default is determined by examining
+                                    the application's manifest.
+                                  type: string
+                                scenarioLabels:
+                                  description: The list of scenario labels that should
+                                    be run during the test. The scenario labels should
+                                    map to labels defined in the application's manifest.
+                                    For example, player_experience and com.google.test.loops.player_experience
+                                    add all of the loops labeled in the manifest with
+                                    the com.google.test.loops.player_experience name
+                                    to the execution. Scenarios can also be specified
+                                    in the scenarios field.
+                                  items:
+                                    type: string
+                                  type: array
+                                scenarios:
+                                  description: The list of scenarios that should be
+                                    run during the test. The default is all test loops,
+                                    derived from the application's manifest.
+                                  items:
+                                    format: int32
+                                    type: integer
+                                  type: array
+                              type: object
+                            disablePerformanceMetrics:
+                              description: Disables performance metrics recording.
+                                May reduce test latency.
+                              type: boolean
+                            disableVideoRecording:
+                              description: Disables video recording. May reduce test
+                                latency.
+                              type: boolean
+                            iosRoboTest:
+                              description: An iOS Robo test.
+                              properties:
+                                appBundleID:
+                                  description: The bundle ID for the app-under-test.
+                                    This is determined by examining the application's
+                                    "Info.plist" file.
+                                  type: string
+                                appIpa:
+                                  description: Required. The ipa stored at this file
+                                    should be used to run the test.
+                                  properties:
+                                    gcsPath:
+                                      description: 'A path to a file in Google Cloud
+                                        Storage. Example: gs://build-app-1414623860166/app%40debug-unaligned.apk
+                                        These paths are expected to be url encoded
+                                        (percent encoding)'
+                                      type: string
+                                  type: object
+                                roboScript:
+                                  description: An optional Roboscript to customize
+                                    the crawl. See https://firebase.google.com/docs/test-lab/android/robo-scripts-reference
+                                    for more information about Roboscripts. The maximum
+                                    allowed file size of the roboscript is 10MiB.
+                                  properties:
+                                    gcsPath:
+                                      description: 'A path to a file in Google Cloud
+                                        Storage. Example: gs://build-app-1414623860166/app%40debug-unaligned.apk
+                                        These paths are expected to be url encoded
+                                        (percent encoding)'
+                                      type: string
+                                  type: object
+                              type: object
+                            iosTestLoop:
+                              description: An iOS application with a test loop.
+                              properties:
+                                appBundleID:
+                                  description: Output only. The bundle id for the
+                                    application under test.
+                                  type: string
+                                appIpa:
+                                  description: Required. The .ipa of the application
+                                    to test.
+                                  properties:
+                                    gcsPath:
+                                      description: 'A path to a file in Google Cloud
+                                        Storage. Example: gs://build-app-1414623860166/app%40debug-unaligned.apk
+                                        These paths are expected to be url encoded
+                                        (percent encoding)'
+                                      type: string
+                                  type: object
+                                scenarios:
+                                  description: The list of scenarios that should be
+                                    run during the test. Defaults to the single scenario
+                                    0 if unspecified.
+                                  items:
+                                    format: int32
+                                    type: integer
+                                  type: array
+                              type: object
+                            iosTestSetup:
+                              description: Test setup requirements for iOS.
+                              properties:
+                                additionalIpas:
+                                  description: iOS apps to install in addition to
+                                    those being directly tested.
+                                  items:
+                                    properties:
+                                      gcsPath:
+                                        description: 'A path to a file in Google Cloud
+                                          Storage. Example: gs://build-app-1414623860166/app%40debug-unaligned.apk
+                                          These paths are expected to be url encoded
+                                          (percent encoding)'
+                                        type: string
+                                    type: object
+                                  type: array
+                                networkProfile:
+                                  description: The network traffic profile used for
+                                    running the test. Available network profiles can
+                                    be queried by using the NETWORK_CONFIGURATION
+                                    environment type when calling TestEnvironmentDiscoveryService.GetTestEnvironmentCatalog.
+                                  type: string
+                                pullDirectories:
+                                  description: |-
+                                    List of directories on the device to upload to Cloud Storage at the end of
+                                     the test.
+
+                                     Directories should either be in a shared directory (such as
+                                     /private/var/mobile/Media) or within an accessible directory inside the
+                                     app's filesystem (such as /Documents) by specifying the bundle ID.
+                                  items:
+                                    properties:
+                                      bundleID:
+                                        description: |-
+                                          The bundle id of the app where this file lives.
+
+                                           iOS apps sandbox their own filesystem, so app files must specify which app
+                                           installed on the device.
+                                        type: string
+                                      content:
+                                        description: The source file
+                                        properties:
+                                          gcsPath:
+                                            description: 'A path to a file in Google
+                                              Cloud Storage. Example: gs://build-app-1414623860166/app%40debug-unaligned.apk
+                                              These paths are expected to be url encoded
+                                              (percent encoding)'
+                                            type: string
+                                        type: object
+                                      devicePath:
+                                        description: Location of the file on the device,
+                                          inside the app's sandboxed filesystem
+                                        type: string
+                                    type: object
+                                  type: array
+                                pushFiles:
+                                  description: List of files to push to the device
+                                    before starting the test.
+                                  items:
+                                    properties:
+                                      bundleID:
+                                        description: |-
+                                          The bundle id of the app where this file lives.
+
+                                           iOS apps sandbox their own filesystem, so app files must specify which app
+                                           installed on the device.
+                                        type: string
+                                      content:
+                                        description: The source file
+                                        properties:
+                                          gcsPath:
+                                            description: 'A path to a file in Google
+                                              Cloud Storage. Example: gs://build-app-1414623860166/app%40debug-unaligned.apk
+                                              These paths are expected to be url encoded
+                                              (percent encoding)'
+                                            type: string
+                                        type: object
+                                      devicePath:
+                                        description: Location of the file on the device,
+                                          inside the app's sandboxed filesystem
+                                        type: string
+                                    type: object
+                                  type: array
+                              type: object
+                            iosXcTest:
+                              description: An iOS XCTest, via an .xctestrun file.
+                              properties:
+                                appBundleID:
+                                  description: Output only. The bundle id for the
+                                    application under test.
+                                  type: string
+                                testSpecialEntitlements:
+                                  description: The option to test special app entitlements.
+                                    Setting this would re-sign the app having special
+                                    entitlements with an explicit application-identifier.
+                                    Currently supports testing aps-environment entitlement.
+                                  type: boolean
+                                testsZip:
+                                  description: Required. The .zip containing the .xctestrun
+                                    file and the contents of the DerivedData/Build/Products
+                                    directory. The .xctestrun file in this zip is
+                                    ignored if the xctestrun field is specified.
+                                  properties:
+                                    gcsPath:
+                                      description: 'A path to a file in Google Cloud
+                                        Storage. Example: gs://build-app-1414623860166/app%40debug-unaligned.apk
+                                        These paths are expected to be url encoded
+                                        (percent encoding)'
+                                      type: string
+                                  type: object
+                                xcodeVersion:
+                                  description: The Xcode version that should be used
+                                    for the test. Use the TestEnvironmentDiscoveryService
+                                    to get supported options. Defaults to the latest
+                                    Xcode version Firebase Test Lab supports.
+                                  type: string
+                                xctestrun:
+                                  description: An .xctestrun file that will override
+                                    the .xctestrun file in the tests zip. Because
+                                    the .xctestrun file contains environment variables
+                                    along with test methods to run and/or ignore,
+                                    this can be useful for sharding tests. Default
+                                    is taken from the tests zip.
+                                  properties:
+                                    gcsPath:
+                                      description: 'A path to a file in Google Cloud
+                                        Storage. Example: gs://build-app-1414623860166/app%40debug-unaligned.apk
+                                        These paths are expected to be url encoded
+                                        (percent encoding)'
+                                      type: string
+                                  type: object
+                              type: object
+                            testSetup:
+                              description: Test setup requirements for Android e.g.
+                                files to install, bootstrap scripts.
+                              properties:
+                                account:
+                                  description: The device will be logged in on this
+                                    account for the duration of the test.
+                                  properties:
+                                    googleAuto:
+                                      description: An automatic google login account.
+                                      type: object
+                                  type: object
+                                additionalApks:
+                                  description: APKs to install in addition to those
+                                    being directly tested. These will be installed
+                                    after the app under test. Currently capped at
+                                    100.
+                                  items:
+                                    properties:
+                                      location:
+                                        description: The path to an APK to be installed
+                                          on the device before the test begins.
+                                        properties:
+                                          gcsPath:
+                                            description: 'A path to a file in Google
+                                              Cloud Storage. Example: gs://build-app-1414623860166/app%40debug-unaligned.apk
+                                              These paths are expected to be url encoded
+                                              (percent encoding)'
+                                            type: string
+                                        type: object
+                                      packageName:
+                                        description: The java package for the APK
+                                          to be installed. Value is determined by
+                                          examining the application's manifest.
+                                        type: string
+                                    type: object
+                                  type: array
+                                directoriesToPull:
+                                  description: |-
+                                    List of directories on the device to upload to GCS at the end of the test;
+                                     they must be absolute paths under /sdcard, /storage or /data/local/tmp.
+                                     Path names are restricted to characters a-z A-Z 0-9 _ - . + and /
+
+                                     Note: The paths /sdcard and /data will be made available and treated as
+                                     implicit path substitutions. E.g. if /sdcard on a particular device does
+                                     not map to external storage, the system will replace it with the external
+                                     storage path prefix for that device.
+                                  items:
+                                    type: string
+                                  type: array
+                                dontAutograntPermissions:
+                                  description: Whether to prevent all runtime permissions
+                                    to be granted at app install
+                                  type: boolean
+                                environmentVariables:
+                                  description: Environment variables to set for the
+                                    test (only applicable for instrumentation tests).
+                                  items:
+                                    properties:
+                                      key:
+                                        description: Key for the environment variable.
+                                        type: string
+                                      value:
+                                        description: Value for the environment variable.
+                                        type: string
+                                    type: object
+                                  type: array
+                                filesToPush:
+                                  description: List of files to push to the device
+                                    before starting the test.
+                                  items:
+                                    properties:
+                                      obbFile:
+                                        description: A reference to an opaque binary
+                                          blob file.
+                                        properties:
+                                          obb:
+                                            description: Required. Opaque Binary Blob
+                                              (OBB) file(s) to install on the device.
+                                            properties:
+                                              gcsPath:
+                                                description: 'A path to a file in
+                                                  Google Cloud Storage. Example: gs://build-app-1414623860166/app%40debug-unaligned.apk
+                                                  These paths are expected to be url
+                                                  encoded (percent encoding)'
+                                                type: string
+                                            type: object
+                                          obbFileName:
+                                            description: Required. OBB file name which
+                                              must conform to the format as specified
+                                              by Android e.g. [main|patch].0300110.com.example.android.obb
+                                              which will be installed into \<shared-storage\>/Android/obb/\<package-name\>/
+                                              on the device.
+                                            type: string
+                                        type: object
+                                      regularFile:
+                                        description: A reference to a regular file.
+                                        properties:
+                                          content:
+                                            description: Required. The source file.
+                                            properties:
+                                              gcsPath:
+                                                description: 'A path to a file in
+                                                  Google Cloud Storage. Example: gs://build-app-1414623860166/app%40debug-unaligned.apk
+                                                  These paths are expected to be url
+                                                  encoded (percent encoding)'
+                                                type: string
+                                            type: object
+                                          devicePath:
+                                            description: |-
+                                              Required. Where to put the content on the device. Must be an absolute,
+                                               allowlisted path. If the file exists, it will be replaced.
+                                               The following device-side directories and any of their subdirectories are
+                                               allowlisted:
+                                               <p>${EXTERNAL_STORAGE}, /sdcard, or /storage</p>
+                                               <p>${ANDROID_DATA}/local/tmp, or /data/local/tmp</p>
+                                               <p>Specifying a path outside of these directory trees is invalid.
+
+                                               <p> The paths /sdcard and /data will be made available and treated as
+                                               implicit path substitutions. E.g. if /sdcard on a particular device does
+                                               not map to external storage, the system will replace it with the external
+                                               storage path prefix for that device and copy the file there.
+
+                                               <p> It is strongly advised to use the <a href=
+                                               "http://developer.android.com/reference/android/os/Environment.html">
+                                               Environment API</a> in app and test code to access files on the device in a
+                                               portable way.
+                                            type: string
+                                        type: object
+                                    type: object
+                                  type: array
+                                initialSetupApks:
+                                  description: Optional. Initial setup APKs to install
+                                    before the app under test is installed. Currently
+                                    capped at 100.
+                                  items:
+                                    properties:
+                                      location:
+                                        description: The path to an APK to be installed
+                                          on the device before the test begins.
+                                        properties:
+                                          gcsPath:
+                                            description: 'A path to a file in Google
+                                              Cloud Storage. Example: gs://build-app-1414623860166/app%40debug-unaligned.apk
+                                              These paths are expected to be url encoded
+                                              (percent encoding)'
+                                            type: string
+                                        type: object
+                                      packageName:
+                                        description: The java package for the APK
+                                          to be installed. Value is determined by
+                                          examining the application's manifest.
+                                        type: string
+                                    type: object
+                                  type: array
+                                networkProfile:
+                                  description: The network traffic profile used for
+                                    running the test. Available network profiles can
+                                    be queried by using the NETWORK_CONFIGURATION
+                                    environment type when calling TestEnvironmentDiscoveryService.GetTestEnvironmentCatalog.
+                                  type: string
+                                systrace:
+                                  description: 'Systrace configuration for the run.
+                                    Deprecated: Systrace used Python 2 which was sunsetted
+                                    on 2020-01-01. Systrace is no longer supported
+                                    in the Cloud Testing API, and no Systrace file
+                                    will be provided in the results.'
+                                  properties:
+                                    durationSeconds:
+                                      description: Systrace duration in seconds. Should
+                                        be between 1 and 30 seconds. 0 disables systrace.
+                                      format: int32
+                                      type: integer
+                                  type: object
+                              type: object
+                            testTimeout:
+                              description: Max time a test execution is allowed to
+                                run before it is automatically cancelled. The default
+                                value is 5 min.
+                              type: string
+                          type: object
+                        timestamp:
+                          description: Output only. The time this test execution was
+                            initially created.
+                          type: string
+                        toolResultsStep:
+                          description: Output only. Where the results for this execution
+                            are written.
+                          properties:
+                            executionID:
+                              description: Output only. A tool results execution ID.
+                              type: string
+                            historyID:
+                              description: Output only. A tool results history ID.
+                              type: string
+                            projectID:
+                              description: Output only. The cloud project that owns
+                                the tool results step.
+                              type: string
+                            stepID:
+                              description: Output only. A tool results step ID.
+                              type: string
+                          type: object
                       type: object
                     type: array
+                  testMatrixID:
+                    description: Output only. Unique id set by the service.
+                    type: string
+                  timestamp:
+                    description: Output only. The time this test matrix was initially
+                      created.
+                    type: string
                 type: object
             type: object
         required:

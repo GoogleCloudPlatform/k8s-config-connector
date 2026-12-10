@@ -398,6 +398,26 @@ type IosDeviceList struct {
 type IosRoboTest struct {
 	// Required. The ipa stored at this file should be used to run the test.
 	// +kcc:proto:field=google.devtools.testing.v1.IosRoboTest.app_ipa
+	AppIpa *FileReference `json:"appIpa,omitempty"`
+
+	// The bundle ID for the app-under-test.
+	//  This is determined by examining the application's "Info.plist" file.
+	// +kcc:proto:field=google.devtools.testing.v1.IosRoboTest.app_bundle_id
+	AppBundleID *string `json:"appBundleID,omitempty"`
+
+	// An optional Roboscript to customize the crawl. See
+	//  https://firebase.google.com/docs/test-lab/android/robo-scripts-reference
+	//  for more information about Roboscripts.
+	//  The maximum allowed file size of the roboscript is 10MiB.
+	// +kcc:proto:field=google.devtools.testing.v1.IosRoboTest.robo_script
+	RoboScript *FileReference `json:"roboScript,omitempty"`
+}
+
+/* unreachable type IosRoboTestWithRequired
+// +kcc:proto=google.devtools.testing.v1.IosRoboTest
+type IosRoboTestWithRequired struct {
+	// Required. The ipa stored at this file should be used to run the test.
+	// +kcc:proto:field=google.devtools.testing.v1.IosRoboTest.app_ipa
 	// +required
 	AppIpa *FileReference `json:"appIpa,omitempty"`
 
@@ -413,6 +433,7 @@ type IosRoboTest struct {
 	// +kcc:proto:field=google.devtools.testing.v1.IosRoboTest.robo_script
 	RoboScript *FileReference `json:"roboScript,omitempty"`
 }
+*/
 
 // +kcc:proto=google.devtools.testing.v1.IosTestLoop
 type IosTestLoop struct {
@@ -559,6 +580,8 @@ type RegularFile struct {
 	DevicePath *string `json:"devicePath,omitempty"`
 }
 
+/* found existing non-generated go type "ResultStorage", skipping
+
 // +kcc:proto=google.devtools.testing.v1.ResultStorage
 type ResultStorage struct {
 	// Required.
@@ -580,6 +603,7 @@ type ResultStorage struct {
 	// +kcc:proto:field=google.devtools.testing.v1.ResultStorage.results_url
 	ResultsURL *string `json:"resultsURL,omitempty"`
 }
+*/
 
 // +kcc:proto=google.devtools.testing.v1.RoboDirective
 type RoboDirective struct {
@@ -730,6 +754,7 @@ type TestDetails struct {
 	ErrorMessage *string `json:"errorMessage,omitempty"`
 }
 
+/* unreachable type TestExecution
 // +kcc:proto=google.devtools.testing.v1.TestExecution
 type TestExecution struct {
 	// Output only. Unique id set by the service.
@@ -769,6 +794,7 @@ type TestExecution struct {
 	// +kcc:proto:field=google.devtools.testing.v1.TestExecution.test_details
 	TestDetails *TestDetails `json:"testDetails,omitempty"`
 }
+*/
 
 /* found existing non-generated go type with proto tag "google.devtools.testing.v1.TestMatrix", skipping
 
@@ -949,6 +975,58 @@ type TestSpecification struct {
 	DisablePerformanceMetrics *bool `json:"disablePerformanceMetrics,omitempty"`
 }
 
+/* unreachable type TestSpecificationWithRequired
+// +kcc:proto=google.devtools.testing.v1.TestSpecification
+type TestSpecificationWithRequired struct {
+	// Max time a test execution is allowed to run before it is
+	//  automatically cancelled.
+	//  The default value is 5 min.
+	// +kcc:proto:field=google.devtools.testing.v1.TestSpecification.test_timeout
+	TestTimeout *string `json:"testTimeout,omitempty"`
+
+	// Test setup requirements for Android e.g. files to install, bootstrap
+	//  scripts.
+	// +kcc:proto:field=google.devtools.testing.v1.TestSpecification.test_setup
+	TestSetup *TestSetup `json:"testSetup,omitempty"`
+
+	// Test setup requirements for iOS.
+	// +kcc:proto:field=google.devtools.testing.v1.TestSpecification.ios_test_setup
+	IosTestSetup *IosTestSetup `json:"iosTestSetup,omitempty"`
+
+	// An Android instrumentation test.
+	// +kcc:proto:field=google.devtools.testing.v1.TestSpecification.android_instrumentation_test
+	AndroidInstrumentationTest *AndroidInstrumentationTest `json:"androidInstrumentationTest,omitempty"`
+
+	// An Android robo test.
+	// +kcc:proto:field=google.devtools.testing.v1.TestSpecification.android_robo_test
+	AndroidRoboTest *AndroidRoboTest `json:"androidRoboTest,omitempty"`
+
+	// An Android Application with a Test Loop.
+	// +kcc:proto:field=google.devtools.testing.v1.TestSpecification.android_test_loop
+	AndroidTestLoop *AndroidTestLoop `json:"androidTestLoop,omitempty"`
+
+	// An iOS XCTest, via an .xctestrun file.
+	// +kcc:proto:field=google.devtools.testing.v1.TestSpecification.ios_xc_test
+	IosXcTest *IosXcTest `json:"iosXcTest,omitempty"`
+
+	// An iOS application with a test loop.
+	// +kcc:proto:field=google.devtools.testing.v1.TestSpecification.ios_test_loop
+	IosTestLoop *IosTestLoop `json:"iosTestLoop,omitempty"`
+
+	// An iOS Robo test.
+	// +kcc:proto:field=google.devtools.testing.v1.TestSpecification.ios_robo_test
+	IosRoboTest *IosRoboTestWithRequired `json:"iosRoboTest,omitempty"`
+
+	// Disables video recording. May reduce test latency.
+	// +kcc:proto:field=google.devtools.testing.v1.TestSpecification.disable_video_recording
+	DisableVideoRecording *bool `json:"disableVideoRecording,omitempty"`
+
+	// Disables performance metrics recording. May reduce test latency.
+	// +kcc:proto:field=google.devtools.testing.v1.TestSpecification.disable_performance_metrics
+	DisablePerformanceMetrics *bool `json:"disablePerformanceMetrics,omitempty"`
+}
+*/
+
 // +kcc:proto=google.devtools.testing.v1.TestTargetsForShard
 type TestTargetsForShard struct {
 	// Group of packages, classes, and/or test methods to be run for each shard.
@@ -1050,12 +1128,15 @@ type ShardObservedState struct {
 	EstimatedShardDuration *string `json:"estimatedShardDuration,omitempty"`
 }
 
+/* found existing non-generated go type "TestExecutionObservedState", skipping
+
 // +kcc:observedstate:proto=google.devtools.testing.v1.TestExecution
 type TestExecutionObservedState struct {
 	// Output only. Details about the shard.
 	// +kcc:proto:field=google.devtools.testing.v1.TestExecution.shard
 	Shard *ShardObservedState `json:"shard,omitempty"`
 }
+*/
 
 /* found existing non-generated go type with proto tag "google.devtools.testing.v1.TestMatrix", skipping
 

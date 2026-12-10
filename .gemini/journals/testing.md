@@ -21,3 +21,21 @@
   4. Updated `tests/apichecks` golden exceptions via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`.
 - **Impact**: Step 1a prepopulation succeeds idempotently and passes all presubmits and apichecks, ready for Step 1b types-judgement triage.
 
+### [2026-12-10] TestingTestMatrix Greenfield Step 1b Types Judgement & Identity Finalization
+- **Context**: Triaging `apis/testing/judgement_queue.yaml` and finalizing direct KRM types, identity, and reference fields for `TestingTestMatrix` (`testing.cnrm.cloud.google.com/v1alpha1`) (Issue #17558).
+- **Problem**:
+  1. `TestMatrix` has no `google.api.resource` annotation, resulting in an initial unknown parent guess with `Location` and `ProjectRef`. The REST/RPC methods (`/v1/projects/{projectId}/testMatrices/{testMatrixId}`) show it is global and project-parented.
+  2. `CreateTestMatrixRequest` takes only `project_id`, `test_matrix`, and `request_id`; the service generates `test_matrix_id` on creation.
+  3. Prepopulation included server-populated output-only fields (`testMatrixID`, `state`, `timestamp`, `invalidMatrixDetails`, `extendedInvalidMatrixDetails`, `outcomeSummary`, `testExecutions`) in `Spec`. Moreover, `TestExecution` fields lacked protobuf field_behavior annotations, causing `generate-types` to omit them from `TestExecutionObservedState` unless explicitly defined.
+  4. Nested struct `ResultStorage` contained output-only fields (`toolResultsExecution`, `resultsURL`), and was shared only with `TestingTestMatrix`.
+- **Solution**:
+  1. Removed `Location` and `ProjectID` from `TestingTestMatrixSpec`, leaving `spec.projectRef` as the single parent reference.
+  2. Documented `ResourceID` in `TestingTestMatrixSpec` as server-generated, allowing `generate-identity` to generate `TestingTestMatrixIdentity` implementing `identity.ServerGeneratedIdentity`.
+  3. Moved output-only fields (`testMatrixID`, `state`, `timestamp`, `invalidMatrixDetails`, `extendedInvalidMatrixDetails`, `outcomeSummary`, `testExecutions`) from `Spec` to `ObservedState`, explicitly defining `TestExecutionObservedState` in `testingtestmatrix_types.go` to retain all output-only execution fields.
+  4. Moved `ResultStorage` to `testingtestmatrix_types.go` without output-only fields and added `ResultStorageObservedState` under `TestingTestMatrixObservedState`.
+  5. Added REST resource documentation link `https://firebase.google.com/docs/test-lab/reference/rest/v1/projects.testMatrices`.
+  6. Triaged and resolved all 126 entries for `TestingTestMatrix` in `apis/testing/judgement_queue.yaml`.
+  7. Regenerated code, CRDs, and golden exceptions via `./apis/testing/generate.sh` and `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`.
+- **Impact**: `TestingTestMatrix` direct KRM types, IdentityV2, and CRD are fully finalized and verified, ready for direct controller generation in Step 2.
+
+

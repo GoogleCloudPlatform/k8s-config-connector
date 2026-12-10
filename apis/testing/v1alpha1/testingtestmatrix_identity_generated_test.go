@@ -29,9 +29,10 @@ import (
 
 func TestTestingTestMatrixIdentity_Conformance(t *testing.T) {
 	identity.AssertConformance(t, identity.ConformanceCase[TestingTestMatrixIdentity]{
-		SampleExternal: "projects/my-projectid/testMatrices/my-testmatrixid",
-		WantHost:       "testing.googleapis.com",
-		WantParent:     "projects/my-projectid",
+		SampleExternal:        "projects/my-projectid/testMatrices/my-testmatrixid",
+		WantHost:              "testing.googleapis.com",
+		WantParent:            "projects/my-projectid",
+		ExpectServerGenerated: true,
 		WantIdentity: &TestingTestMatrixIdentity{
 			Projectid:    "my-projectid",
 			Testmatrixid: "my-testmatrixid",

@@ -33,8 +33,8 @@ import (
 )
 
 var (
-	_ identity.IdentityV2 = &TestingTestMatrixIdentity{}
-	_ identity.Resource   = &TestingTestMatrix{}
+	_ identity.ServerGeneratedIdentity = &TestingTestMatrixIdentity{}
+	_ identity.Resource                = &TestingTestMatrix{}
 )
 
 var TestingTestMatrixIdentityFormat = gcpurls.Template[TestingTestMatrixIdentity]("testing.googleapis.com", "projects/{projectid}/testMatrices/{testmatrixid}")
@@ -44,6 +44,10 @@ var TestingTestMatrixIdentityFormat = gcpurls.Template[TestingTestMatrixIdentity
 type TestingTestMatrixIdentity struct {
 	Projectid    string
 	Testmatrixid string
+}
+
+func (i *TestingTestMatrixIdentity) HasIdentitySpecified() bool {
+	return i.Testmatrixid != ""
 }
 
 func (i *TestingTestMatrixIdentity) String() string {
@@ -72,10 +76,7 @@ func (i *TestingTestMatrixIdentity) ParentString() string {
 }
 
 func getIdentityFromTestingTestMatrixSpec(ctx context.Context, reader client.Reader, obj *TestingTestMatrix) (*TestingTestMatrixIdentity, error) {
-	resourceID, err := refs.GetResourceID(obj)
-	if err != nil {
-		return nil, fmt.Errorf("cannot resolve resource ID: %w", err)
-	}
+	resourceID := common.ValueOf(obj.Spec.ResourceID)
 
 	projectID, err := refs.ResolveProjectID(ctx, reader, obj)
 	if err != nil {
@@ -100,6 +101,10 @@ func (obj *TestingTestMatrix) GetIdentity(ctx context.Context, reader client.Rea
 		statusIdentity := &TestingTestMatrixIdentity{}
 		if err := statusIdentity.FromExternal(externalRef); err != nil {
 			return nil, err
+		}
+
+		if specIdentity.Testmatrixid == "" {
+			specIdentity.Testmatrixid = statusIdentity.Testmatrixid
 		}
 
 		if statusIdentity.String() != specIdentity.String() {

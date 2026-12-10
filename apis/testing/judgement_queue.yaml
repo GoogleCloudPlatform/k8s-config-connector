@@ -25,745 +25,1002 @@ entries:
     group: testing.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: triaged all fields, removed location and output-only fields from spec, generated ServerGeneratedIdentity, finalized KRM types
+  - kind: TestingTestMatrix
+    group: testing.cnrm.cloud.google.com
+    reason: identity-server-generated-id
+    detail: generated TestingTestMatrixIdentity implements identity.ServerGeneratedIdentity because the Create RPC has no *_id parameter; confirm whether the resource ID is truly server-generated or client-specified in .name
+    status: resolved
+    resolution: accepted
+    note: confirmed CreateTestMatrix has no test_matrix_id and server generates the matrix ID; TestingTestMatrixIdentity implements identity.ServerGeneratedIdentity
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     reason: verify-resource-docs-link
     detail: found no docs root for this API; find the REST reference page by hand
-    status: open
+    status: resolved
+    resolution: edited
+    note: added REST documentation URL for projects.testMatrices
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.environmentMatrix.androidDeviceList.androidDevices[].androidModelID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: catalog device or OS version identifier string from TestEnvironmentDiscoveryService, not a KCC resource reference
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.environmentMatrix.androidDeviceList.androidDevices[].androidVersionID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: catalog device or OS version identifier string from TestEnvironmentDiscoveryService, not a KCC resource reference
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.environmentMatrix.androidMatrix.androidModelIDs
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: catalog device or OS version identifier string from TestEnvironmentDiscoveryService, not a KCC resource reference
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.environmentMatrix.androidMatrix.androidVersionIDs
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: catalog device or OS version identifier string from TestEnvironmentDiscoveryService, not a KCC resource reference
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.environmentMatrix.iosDeviceList.iosDevices[].iosModelID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: catalog device or OS version identifier string from TestEnvironmentDiscoveryService, not a KCC resource reference
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.environmentMatrix.iosDeviceList.iosDevices[].iosVersionID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: catalog device or OS version identifier string from TestEnvironmentDiscoveryService, not a KCC resource reference
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.location
     reason: location-parent-unknown
     detail: the proto declares no google.api.resource, so the parent shape is unknown; drop location if the resource is not regional
-    status: open
+    status: resolved
+    resolution: edited
+    note: resource is global/project-scoped; removed location from spec
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.projectID
     reason: possible-reference-by-name
     detail: ProjectRef
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: project parent is specified via spec.projectRef; removed projectID from spec
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.resultStorage.toolResultsExecution.executionID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: toolResultsExecution is output-only and removed from spec
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.resultStorage.toolResultsExecution.historyID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: toolResultsExecution is output-only and removed from spec
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.resultStorage.toolResultsExecution.projectID
     reason: possible-reference-by-name
     detail: ProjectRef
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: toolResultsExecution is output-only and removed from spec
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.resultStorage.toolResultsHistory.historyID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: history ID is an opaque external identifier in Tool Results, not a KCC resource reference
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.resultStorage.toolResultsHistory.projectID
     reason: possible-reference-by-name
     detail: ProjectRef
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: Google Cloud project ID string for external Tool Results history, kept as string
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.state
     reason: possible-status-field-in-spec
     detail: state was generated in the Spec because the proto does not mark it OUTPUT_ONLY; confirm whether it is user-configurable desired state, a duplicate of spec.resourceID, or belongs in status.observedState
-    status: open
+    status: resolved
+    resolution: edited
+    note: state is server-populated progress state; moved from spec to status.observedState
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testExecutions[].environment.androidDevice.androidModelID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: field is part of output-only testExecutions, which was moved from spec to status.observedState
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testExecutions[].environment.androidDevice.androidVersionID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: field is part of output-only testExecutions, which was moved from spec to status.observedState
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testExecutions[].environment.iosDevice.iosModelID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: field is part of output-only testExecutions, which was moved from spec to status.observedState
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testExecutions[].environment.iosDevice.iosVersionID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: field is part of output-only testExecutions, which was moved from spec to status.observedState
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testExecutions[].matrixID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: field is part of output-only testExecutions, which was moved from spec to status.observedState
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testExecutions[].projectID
     reason: possible-reference-by-name
     detail: ProjectRef
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: field is part of output-only testExecutions, which was moved from spec to status.observedState
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testExecutions[].testSpecification.androidInstrumentationTest.appApk.gcsPath
     reason: reference-not-representable
     detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: field is part of output-only testExecutions, which was moved from spec to status.observedState
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testExecutions[].testSpecification.androidInstrumentationTest.appBundle.bundleLocation.gcsPath
     reason: reference-not-representable
     detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: field is part of output-only testExecutions, which was moved from spec to status.observedState
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testExecutions[].testSpecification.androidInstrumentationTest.appPackageID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: field is part of output-only testExecutions, which was moved from spec to status.observedState
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testExecutions[].testSpecification.androidInstrumentationTest.testApk.gcsPath
     reason: reference-not-representable
     detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: field is part of output-only testExecutions, which was moved from spec to status.observedState
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testExecutions[].testSpecification.androidInstrumentationTest.testPackageID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: field is part of output-only testExecutions, which was moved from spec to status.observedState
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testExecutions[].testSpecification.androidRoboTest.appApk.gcsPath
     reason: reference-not-representable
     detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: field is part of output-only testExecutions, which was moved from spec to status.observedState
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testExecutions[].testSpecification.androidRoboTest.appBundle.bundleLocation.gcsPath
     reason: reference-not-representable
     detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: field is part of output-only testExecutions, which was moved from spec to status.observedState
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testExecutions[].testSpecification.androidRoboTest.appPackageID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: field is part of output-only testExecutions, which was moved from spec to status.observedState
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testExecutions[].testSpecification.androidRoboTest.maxDepth
     reason: deprecated-field
     detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: field is part of output-only testExecutions, which was moved from spec to status.observedState
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testExecutions[].testSpecification.androidRoboTest.maxSteps
     reason: deprecated-field
     detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: field is part of output-only testExecutions, which was moved from spec to status.observedState
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testExecutions[].testSpecification.androidRoboTest.roboDirectives[].resourceName
     reason: possible-reference-by-description-loose
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: field is part of output-only testExecutions, which was moved from spec to status.observedState
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testExecutions[].testSpecification.androidRoboTest.roboScript.gcsPath
     reason: reference-not-representable
     detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: field is part of output-only testExecutions, which was moved from spec to status.observedState
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testExecutions[].testSpecification.androidTestLoop.appApk.gcsPath
     reason: reference-not-representable
     detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: field is part of output-only testExecutions, which was moved from spec to status.observedState
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testExecutions[].testSpecification.androidTestLoop.appBundle.bundleLocation.gcsPath
     reason: reference-not-representable
     detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: field is part of output-only testExecutions, which was moved from spec to status.observedState
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testExecutions[].testSpecification.androidTestLoop.appPackageID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: field is part of output-only testExecutions, which was moved from spec to status.observedState
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testExecutions[].testSpecification.iosRoboTest.appBundleID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: field is part of output-only testExecutions, which was moved from spec to status.observedState
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testExecutions[].testSpecification.iosRoboTest.appIpa.gcsPath
     reason: reference-not-representable
     detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: field is part of output-only testExecutions, which was moved from spec to status.observedState
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testExecutions[].testSpecification.iosRoboTest.roboScript.gcsPath
     reason: reference-not-representable
     detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: field is part of output-only testExecutions, which was moved from spec to status.observedState
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testExecutions[].testSpecification.iosTestLoop.appBundleID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: field is part of output-only testExecutions, which was moved from spec to status.observedState
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testExecutions[].testSpecification.iosTestLoop.appIpa.gcsPath
     reason: reference-not-representable
     detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: field is part of output-only testExecutions, which was moved from spec to status.observedState
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testExecutions[].testSpecification.iosTestSetup.additionalIpas[].gcsPath
     reason: reference-not-representable
     detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: field is part of output-only testExecutions, which was moved from spec to status.observedState
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testExecutions[].testSpecification.iosTestSetup.pullDirectories[].bundleID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: field is part of output-only testExecutions, which was moved from spec to status.observedState
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testExecutions[].testSpecification.iosTestSetup.pullDirectories[].content.gcsPath
     reason: reference-not-representable
     detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: field is part of output-only testExecutions, which was moved from spec to status.observedState
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testExecutions[].testSpecification.iosTestSetup.pushFiles[].bundleID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: field is part of output-only testExecutions, which was moved from spec to status.observedState
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testExecutions[].testSpecification.iosTestSetup.pushFiles[].content.gcsPath
     reason: reference-not-representable
     detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: field is part of output-only testExecutions, which was moved from spec to status.observedState
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testExecutions[].testSpecification.iosXcTest.appBundleID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: field is part of output-only testExecutions, which was moved from spec to status.observedState
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testExecutions[].testSpecification.iosXcTest.testsZip.gcsPath
     reason: reference-not-representable
     detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: field is part of output-only testExecutions, which was moved from spec to status.observedState
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testExecutions[].testSpecification.iosXcTest.xctestrun.gcsPath
     reason: reference-not-representable
     detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: field is part of output-only testExecutions, which was moved from spec to status.observedState
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testExecutions[].testSpecification.testSetup.additionalApks[].location.gcsPath
     reason: reference-not-representable
     detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: field is part of output-only testExecutions, which was moved from spec to status.observedState
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testExecutions[].testSpecification.testSetup.filesToPush[].obbFile.obb.gcsPath
     reason: reference-not-representable
     detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: field is part of output-only testExecutions, which was moved from spec to status.observedState
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testExecutions[].testSpecification.testSetup.filesToPush[].regularFile.content.gcsPath
     reason: reference-not-representable
     detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: field is part of output-only testExecutions, which was moved from spec to status.observedState
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testExecutions[].testSpecification.testSetup.initialSetupApks[].location.gcsPath
     reason: reference-not-representable
     detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: field is part of output-only testExecutions, which was moved from spec to status.observedState
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testExecutions[].testSpecification.testSetup.systrace
     reason: deprecated-field
     detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: field is part of output-only testExecutions, which was moved from spec to status.observedState
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testExecutions[].testSpecification.testSetup.systrace.durationSeconds
     reason: deprecated-field
     detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: field is part of output-only testExecutions, which was moved from spec to status.observedState
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testExecutions[].toolResultsStep.executionID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: field is part of output-only testExecutions, which was moved from spec to status.observedState
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testExecutions[].toolResultsStep.historyID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: field is part of output-only testExecutions, which was moved from spec to status.observedState
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testExecutions[].toolResultsStep.projectID
     reason: possible-reference-by-name
     detail: ProjectRef
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: field is part of output-only testExecutions, which was moved from spec to status.observedState
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testExecutions[].toolResultsStep.stepID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: field is part of output-only testExecutions, which was moved from spec to status.observedState
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testMatrixID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: edited
+    note: testMatrixID is output-only server-assigned identifier; moved from spec to status.observedState
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testSpecification.androidInstrumentationTest.appApk.gcsPath
     reason: reference-not-representable
     detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept as string because GCS object URIs are not representable as KCC resource references
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testSpecification.androidInstrumentationTest.appBundle.bundleLocation.gcsPath
     reason: reference-not-representable
     detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept as string because GCS object URIs are not representable as KCC resource references
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testSpecification.androidInstrumentationTest.appPackageID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: Android package name or iOS bundle identifier string, not a GCP resource reference
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testSpecification.androidInstrumentationTest.testApk.gcsPath
     reason: reference-not-representable
     detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept as string because GCS object URIs are not representable as KCC resource references
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testSpecification.androidInstrumentationTest.testPackageID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: Android package name or iOS bundle identifier string, not a GCP resource reference
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testSpecification.androidRoboTest.appApk.gcsPath
     reason: reference-not-representable
     detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept as string because GCS object URIs are not representable as KCC resource references
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testSpecification.androidRoboTest.appBundle.bundleLocation.gcsPath
     reason: reference-not-representable
     detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept as string because GCS object URIs are not representable as KCC resource references
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testSpecification.androidRoboTest.appPackageID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: Android package name or iOS bundle identifier string, not a GCP resource reference
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testSpecification.androidRoboTest.maxDepth
     reason: deprecated-field
     detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
-    status: open
+    status: resolved
+    resolution: accepted
+    note: field is marked deprecated in proto but kept in KRM for schema completeness
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testSpecification.androidRoboTest.maxSteps
     reason: deprecated-field
     detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
-    status: open
+    status: resolved
+    resolution: accepted
+    note: field is marked deprecated in proto but kept in KRM for schema completeness
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testSpecification.androidRoboTest.roboDirectives[].resourceName
     reason: possible-reference-by-description-loose
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: Android UI element resource name string (e.g. R.string.foo), not a GCP resource reference
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testSpecification.androidRoboTest.roboScript.gcsPath
     reason: reference-not-representable
     detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept as string because GCS object URIs are not representable as KCC resource references
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testSpecification.androidTestLoop.appApk.gcsPath
     reason: reference-not-representable
     detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept as string because GCS object URIs are not representable as KCC resource references
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testSpecification.androidTestLoop.appBundle.bundleLocation.gcsPath
     reason: reference-not-representable
     detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept as string because GCS object URIs are not representable as KCC resource references
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testSpecification.androidTestLoop.appPackageID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: Android package name or iOS bundle identifier string, not a GCP resource reference
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testSpecification.iosRoboTest.appBundleID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: Android package name or iOS bundle identifier string, not a GCP resource reference
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testSpecification.iosRoboTest.appIpa.gcsPath
     reason: reference-not-representable
     detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept as string because GCS object URIs are not representable as KCC resource references
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testSpecification.iosRoboTest.roboScript.gcsPath
     reason: reference-not-representable
     detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept as string because GCS object URIs are not representable as KCC resource references
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testSpecification.iosTestLoop.appBundleID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: Android package name or iOS bundle identifier string, not a GCP resource reference
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testSpecification.iosTestLoop.appIpa.gcsPath
     reason: reference-not-representable
     detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept as string because GCS object URIs are not representable as KCC resource references
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testSpecification.iosTestSetup.additionalIpas[].gcsPath
     reason: reference-not-representable
     detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept as string because GCS object URIs are not representable as KCC resource references
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testSpecification.iosTestSetup.pullDirectories[].bundleID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: Android package name or iOS bundle identifier string, not a GCP resource reference
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testSpecification.iosTestSetup.pullDirectories[].content.gcsPath
     reason: reference-not-representable
     detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept as string because GCS object URIs are not representable as KCC resource references
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testSpecification.iosTestSetup.pushFiles[].bundleID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: Android package name or iOS bundle identifier string, not a GCP resource reference
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testSpecification.iosTestSetup.pushFiles[].content.gcsPath
     reason: reference-not-representable
     detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept as string because GCS object URIs are not representable as KCC resource references
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testSpecification.iosXcTest.appBundleID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: Android package name or iOS bundle identifier string, not a GCP resource reference
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testSpecification.iosXcTest.testsZip.gcsPath
     reason: reference-not-representable
     detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept as string because GCS object URIs are not representable as KCC resource references
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testSpecification.iosXcTest.xctestrun.gcsPath
     reason: reference-not-representable
     detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept as string because GCS object URIs are not representable as KCC resource references
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testSpecification.testSetup.additionalApks[].location.gcsPath
     reason: reference-not-representable
     detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept as string because GCS object URIs are not representable as KCC resource references
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testSpecification.testSetup.filesToPush[].obbFile.obb.gcsPath
     reason: reference-not-representable
     detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept as string because GCS object URIs are not representable as KCC resource references
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testSpecification.testSetup.filesToPush[].regularFile.content.gcsPath
     reason: reference-not-representable
     detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept as string because GCS object URIs are not representable as KCC resource references
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testSpecification.testSetup.initialSetupApks[].location.gcsPath
     reason: reference-not-representable
     detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept as string because GCS object URIs are not representable as KCC resource references
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testSpecification.testSetup.systrace
     reason: deprecated-field
     detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
-    status: open
+    status: resolved
+    resolution: accepted
+    note: field is marked deprecated in proto but kept in KRM for schema completeness
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .spec.testSpecification.testSetup.systrace.durationSeconds
     reason: deprecated-field
     detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
-    status: open
+    status: resolved
+    resolution: accepted
+    note: field is marked deprecated in proto but kept in KRM for schema completeness
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .status.observedState.invalidMatrixDetails
     reason: well-known-output-only-pattern-in-comment
     detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.invalidMatrixDetails. Move the field to .status.observedState.invalidMatrixDetails if it is confirmed output only. Proto comment: Output only. Describes why the matrix is considered invalid. Only useful for matrices in the INVALID state.'
-    status: open
+    status: resolved
+    resolution: edited
+    note: confirmed output-only per proto comment and moved to .status.observedState.invalidMatrixDetails
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .status.observedState.outcomeSummary
     reason: well-known-output-only-pattern-in-comment
     detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.outcomeSummary. Move the field to .status.observedState.outcomeSummary if it is confirmed output only. Proto comment: Output Only. The overall outcome of the test. Only set when the test matrix state is FINISHED.'
-    status: open
+    status: resolved
+    resolution: edited
+    note: confirmed output-only per proto comment and moved to .status.observedState.outcomeSummary
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .status.observedState.resultStorage.resultsURL
     reason: well-known-output-only-pattern-in-comment
     detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.resultStorage.resultsURL. Move the field to .status.observedState.resultStorage.resultsURL if it is confirmed output only. Proto comment: Output only. URL to the results in the Firebase Web Console.'
-    status: open
+    status: resolved
+    resolution: edited
+    note: confirmed output-only per proto comment and moved to .status.observedState.resultStorage.resultsURL
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .status.observedState.resultStorage.toolResultsExecution
     reason: well-known-output-only-pattern-in-comment
     detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.resultStorage.toolResultsExecution. Move the field to .status.observedState.resultStorage.toolResultsExecution if it is confirmed output only. Proto comment: Output only. The tool results execution that results are written to.'
-    status: open
+    status: resolved
+    resolution: edited
+    note: confirmed output-only per proto comment and moved to .status.observedState.resultStorage.toolResultsExecution
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .status.observedState.resultStorage.toolResultsExecution.executionID
     reason: well-known-output-only-pattern-in-comment
     detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.resultStorage.toolResultsExecution.executionID. Move the field to .status.observedState.resultStorage.toolResultsExecution.executionID if it is confirmed output only. Proto comment: Output only. A tool results execution ID.'
-    status: open
+    status: resolved
+    resolution: accepted
+    note: contained in parent observedState struct (.status.observedState.resultStorage.toolResultsExecution.executionID)
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .status.observedState.resultStorage.toolResultsExecution.historyID
     reason: well-known-output-only-pattern-in-comment
     detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.resultStorage.toolResultsExecution.historyID. Move the field to .status.observedState.resultStorage.toolResultsExecution.historyID if it is confirmed output only. Proto comment: Output only. A tool results history ID.'
-    status: open
+    status: resolved
+    resolution: accepted
+    note: contained in parent observedState struct (.status.observedState.resultStorage.toolResultsExecution.historyID)
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .status.observedState.resultStorage.toolResultsExecution.projectID
     reason: well-known-output-only-pattern-in-comment
     detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.resultStorage.toolResultsExecution.projectID. Move the field to .status.observedState.resultStorage.toolResultsExecution.projectID if it is confirmed output only. Proto comment: Output only. The cloud project that owns the tool results execution.'
-    status: open
+    status: resolved
+    resolution: accepted
+    note: contained in parent observedState struct (.status.observedState.resultStorage.toolResultsExecution.projectID)
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .status.observedState.state
     reason: well-known-output-only-pattern-in-comment
     detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.state. Move the field to .status.observedState.state if it is confirmed output only. Proto comment: Output only. Indicates the current progress of the test matrix.'
-    status: open
+    status: resolved
+    resolution: edited
+    note: confirmed output-only per proto comment and moved to .status.observedState.state
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .status.observedState.testExecutions
     reason: well-known-output-only-pattern-in-comment
     detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.testExecutions. Move the field to .status.observedState.testExecutions if it is confirmed output only. Proto comment: Output only. The list of test executions that the service creates for this matrix.'
-    status: open
+    status: resolved
+    resolution: edited
+    note: confirmed output-only per proto comment and moved to .status.observedState.testExecutions
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .status.observedState.testExecutions[].environment
     reason: well-known-output-only-pattern-in-comment
     detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.testExecutions[].environment. Move the field to .status.observedState.testExecutions[].environment if it is confirmed output only. Proto comment: Output only. How the host machine(s) are configured.'
-    status: open
+    status: resolved
+    resolution: edited
+    note: moved output-only field from spec to TestExecutionObservedState (.status.observedState.testExecutions[].environment)
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .status.observedState.testExecutions[].id
     reason: well-known-output-only-pattern-in-comment
     detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.testExecutions[].id. Move the field to .status.observedState.testExecutions[].id if it is confirmed output only. Proto comment: Output only. Unique id set by the service.'
-    status: open
+    status: resolved
+    resolution: edited
+    note: moved output-only field from spec to TestExecutionObservedState (.status.observedState.testExecutions[].id)
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .status.observedState.testExecutions[].matrixID
     reason: well-known-output-only-pattern-in-comment
     detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.testExecutions[].matrixID. Move the field to .status.observedState.testExecutions[].matrixID if it is confirmed output only. Proto comment: Output only. Id of the containing TestMatrix.'
-    status: open
+    status: resolved
+    resolution: edited
+    note: moved output-only field from spec to TestExecutionObservedState (.status.observedState.testExecutions[].matrixID)
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .status.observedState.testExecutions[].projectID
     reason: well-known-output-only-pattern-in-comment
     detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.testExecutions[].projectID. Move the field to .status.observedState.testExecutions[].projectID if it is confirmed output only. Proto comment: Output only. The cloud project that owns the test execution.'
-    status: open
+    status: resolved
+    resolution: edited
+    note: moved output-only field from spec to TestExecutionObservedState (.status.observedState.testExecutions[].projectID)
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .status.observedState.testExecutions[].state
     reason: well-known-output-only-pattern-in-comment
     detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.testExecutions[].state. Move the field to .status.observedState.testExecutions[].state if it is confirmed output only. Proto comment: Output only. Indicates the current progress of the test execution (e.g., FINISHED).'
-    status: open
+    status: resolved
+    resolution: edited
+    note: moved output-only field from spec to TestExecutionObservedState (.status.observedState.testExecutions[].state)
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .status.observedState.testExecutions[].testDetails
     reason: well-known-output-only-pattern-in-comment
     detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.testExecutions[].testDetails. Move the field to .status.observedState.testExecutions[].testDetails if it is confirmed output only. Proto comment: Output only. Additional details about the running test.'
-    status: open
+    status: resolved
+    resolution: edited
+    note: moved output-only field from spec to TestExecutionObservedState (.status.observedState.testExecutions[].testDetails)
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .status.observedState.testExecutions[].testDetails.errorMessage
     reason: well-known-output-only-pattern-in-comment
     detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.testExecutions[].testDetails.errorMessage. Move the field to .status.observedState.testExecutions[].testDetails.errorMessage if it is confirmed output only. Proto comment: Output only. If the TestState is ERROR, then this string will contain human-readable details about the error.'
-    status: open
+    status: resolved
+    resolution: accepted
+    note: contained in TestExecutionObservedState.testDetails
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .status.observedState.testExecutions[].testDetails.progressMessages
     reason: well-known-output-only-pattern-in-comment
     detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.testExecutions[].testDetails.progressMessages. Move the field to .status.observedState.testExecutions[].testDetails.progressMessages if it is confirmed output only. Proto comment: Output only. Human-readable, detailed descriptions of the test''s progress. For example: "Provisioning a device", "Starting Test". During the course of execution new data may be appended to the end of progress_messages.'
-    status: open
+    status: resolved
+    resolution: accepted
+    note: contained in TestExecutionObservedState.testDetails
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .status.observedState.testExecutions[].testSpecification
     reason: well-known-output-only-pattern-in-comment
     detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.testExecutions[].testSpecification. Move the field to .status.observedState.testExecutions[].testSpecification if it is confirmed output only. Proto comment: Output only. How to run the test.'
-    status: open
+    status: resolved
+    resolution: edited
+    note: moved output-only field from spec to TestExecutionObservedState (.status.observedState.testExecutions[].testSpecification)
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .status.observedState.testExecutions[].testSpecification.iosTestLoop.appBundleID
     reason: well-known-output-only-pattern-in-comment
     detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.testExecutions[].testSpecification.iosTestLoop.appBundleID. Move the field to .status.observedState.testExecutions[].testSpecification.iosTestLoop.appBundleID if it is confirmed output only. Proto comment: Output only. The bundle id for the application under test.'
-    status: open
+    status: resolved
+    resolution: accepted
+    note: contained in TestExecutionObservedState.testSpecification
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .status.observedState.testExecutions[].testSpecification.iosXcTest.appBundleID
     reason: well-known-output-only-pattern-in-comment
     detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.testExecutions[].testSpecification.iosXcTest.appBundleID. Move the field to .status.observedState.testExecutions[].testSpecification.iosXcTest.appBundleID if it is confirmed output only. Proto comment: Output only. The bundle id for the application under test.'
-    status: open
+    status: resolved
+    resolution: accepted
+    note: contained in TestExecutionObservedState.testSpecification
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .status.observedState.testExecutions[].timestamp
     reason: well-known-output-only-pattern-in-comment
     detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.testExecutions[].timestamp. Move the field to .status.observedState.testExecutions[].timestamp if it is confirmed output only. Proto comment: Output only. The time this test execution was initially created.'
-    status: open
+    status: resolved
+    resolution: edited
+    note: moved output-only field from spec to TestExecutionObservedState (.status.observedState.testExecutions[].timestamp)
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .status.observedState.testExecutions[].toolResultsStep
     reason: well-known-output-only-pattern-in-comment
     detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.testExecutions[].toolResultsStep. Move the field to .status.observedState.testExecutions[].toolResultsStep if it is confirmed output only. Proto comment: Output only. Where the results for this execution are written.'
-    status: open
+    status: resolved
+    resolution: edited
+    note: moved output-only field from spec to TestExecutionObservedState (.status.observedState.testExecutions[].toolResultsStep)
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .status.observedState.testExecutions[].toolResultsStep.executionID
     reason: well-known-output-only-pattern-in-comment
     detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.testExecutions[].toolResultsStep.executionID. Move the field to .status.observedState.testExecutions[].toolResultsStep.executionID if it is confirmed output only. Proto comment: Output only. A tool results execution ID.'
-    status: open
+    status: resolved
+    resolution: accepted
+    note: contained in TestExecutionObservedState.toolResultsStep
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .status.observedState.testExecutions[].toolResultsStep.historyID
     reason: well-known-output-only-pattern-in-comment
     detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.testExecutions[].toolResultsStep.historyID. Move the field to .status.observedState.testExecutions[].toolResultsStep.historyID if it is confirmed output only. Proto comment: Output only. A tool results history ID.'
-    status: open
+    status: resolved
+    resolution: accepted
+    note: contained in TestExecutionObservedState.toolResultsStep
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .status.observedState.testExecutions[].toolResultsStep.projectID
     reason: well-known-output-only-pattern-in-comment
     detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.testExecutions[].toolResultsStep.projectID. Move the field to .status.observedState.testExecutions[].toolResultsStep.projectID if it is confirmed output only. Proto comment: Output only. The cloud project that owns the tool results step.'
-    status: open
+    status: resolved
+    resolution: accepted
+    note: contained in TestExecutionObservedState.toolResultsStep
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .status.observedState.testExecutions[].toolResultsStep.stepID
     reason: well-known-output-only-pattern-in-comment
     detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.testExecutions[].toolResultsStep.stepID. Move the field to .status.observedState.testExecutions[].toolResultsStep.stepID if it is confirmed output only. Proto comment: Output only. A tool results step ID.'
-    status: open
+    status: resolved
+    resolution: accepted
+    note: contained in TestExecutionObservedState.toolResultsStep
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .status.observedState.testMatrixID
     reason: well-known-output-only-pattern-in-comment
     detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.testMatrixID. Move the field to .status.observedState.testMatrixID if it is confirmed output only. Proto comment: Output only. Unique id set by the service.'
-    status: open
+    status: resolved
+    resolution: edited
+    note: confirmed output-only per proto comment and moved to .status.observedState.testMatrixID
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .status.observedState.testSpecification.iosTestLoop.appBundleID
     reason: well-known-output-only-pattern-in-comment
     detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.testSpecification.iosTestLoop.appBundleID. Move the field to .status.observedState.testSpecification.iosTestLoop.appBundleID if it is confirmed output only. Proto comment: Output only. The bundle id for the application under test.'
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept in testSpecification struct for schema compatibility with proto message
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .status.observedState.testSpecification.iosXcTest.appBundleID
     reason: well-known-output-only-pattern-in-comment
     detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.testSpecification.iosXcTest.appBundleID. Move the field to .status.observedState.testSpecification.iosXcTest.appBundleID if it is confirmed output only. Proto comment: Output only. The bundle id for the application under test.'
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept in testSpecification struct for schema compatibility with proto message
   - kind: TestingTestMatrix
     group: testing.cnrm.cloud.google.com
     field: .status.observedState.timestamp
     reason: well-known-output-only-pattern-in-comment
     detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.timestamp. Move the field to .status.observedState.timestamp if it is confirmed output only. Proto comment: Output only. The time this test matrix was initially created.'
-    status: open
+    status: resolved
+    resolution: edited
+    note: confirmed output-only per proto comment and moved to .status.observedState.timestamp
