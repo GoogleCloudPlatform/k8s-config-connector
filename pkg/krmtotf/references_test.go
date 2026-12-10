@@ -2079,9 +2079,11 @@ func TestResolveComputeForwardingRulePSCAddressReference(t *testing.T) {
 				"addressType": "INTERNAL",
 			},
 			"status": map[string]interface{}{
+				"selfLink":    "",
 				"externalRef": addressExternalRef,
 				"observedState": map[string]interface{}{
-					"address": addressIP,
+					"selfLink": "",
+					"address":  addressIP,
 				},
 				"conditions": []interface{}{
 					map[string]interface{}{
@@ -2150,7 +2152,7 @@ func TestResolveComputeForwardingRulePSCAddressReference(t *testing.T) {
 		t.Fatalf("PSC ComputeForwardingRule ipAddress = %v, want %v", got, addressSelfLink)
 	}
 
-	// Case 2: PSC ComputeForwardingRule falls back to externalRef when selfLink is omitted
+	// Case 2: PSC ComputeForwardingRule falls back to externalRef when selfLink is empty
 	pscExtResource := &Resource{}
 	pscExtResource.SetGroupVersionKind(schema.GroupVersionKind{
 		Group:   "compute.cnrm.cloud.google.com",
