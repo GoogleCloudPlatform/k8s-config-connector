@@ -358,7 +358,7 @@ func compareRedisCluster(ctx context.Context, desired *krm.RedisClusterSpec, act
 			populateDefaults(cluster)
 			return nil
 		},
-		false, // fineGrained: update masks are per top-level field
+		common.WithSortAllListFields(),
 	)
 }
 

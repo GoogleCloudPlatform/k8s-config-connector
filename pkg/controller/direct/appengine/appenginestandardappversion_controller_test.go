@@ -92,7 +92,8 @@ func TestStandardAppVersion_CompareSpecifiedSpec(t *testing.T) {
 		AppEngineStandardAppVersionSpec_v1alpha1_FromProto,
 		AppEngineStandardAppVersionSpec_v1alpha1_ToProto,
 		normalizeStandardAppVersionForDiff,
-		true, // fineGrained
+		common.WithFineGrained(),
+		common.WithSortAllListFields(),
 	)
 	if err != nil {
 		t.Fatalf("unexpected error from CompareSpecifiedSpec: %v", err)
