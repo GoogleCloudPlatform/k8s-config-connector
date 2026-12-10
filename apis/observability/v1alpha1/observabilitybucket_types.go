@@ -15,13 +15,13 @@
 // API sources for ObservabilityBucket, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/9f84face29bd2b2333f1927a24512b9ff2d195bc/google/cloud/observability/v1/observability.proto
 // +kcc:source:service-docs=https://cloud.google.com/stackdriver/docs/
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/stackdriver/docs/reference/rest/v1/projects.locations.buckets
+// +kcc:source:resource-docs=https://docs.cloud.google.com/stackdriver/docs/reference/observability/api/rest/v1/projects.locations.buckets
 
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	parent "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/parent"
+	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -32,14 +32,11 @@ var ObservabilityBucketGVK = GroupVersion.WithKind("ObservabilityBucket")
 // +kcc:spec:proto=google.cloud.observability.v1.Bucket
 // +kcc:required-from-proto
 type ObservabilityBucketSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
+	*parent.ProjectAndLocationRef `json:",inline"`
 
 	// The ObservabilityBucket name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
+
 	// Optional. User friendly display name.
 	// +kcc:proto:field=google.cloud.observability.v1.Bucket.display_name
 	DisplayName *string `json:"displayName,omitempty"`
@@ -51,6 +48,20 @@ type ObservabilityBucketSpec struct {
 	// Optional. Settings for configuring CMEK on a bucket.
 	// +kcc:proto:field=google.cloud.observability.v1.Bucket.cmek_settings
 	CmekSettings *CmekSettings `json:"cmekSettings,omitempty"`
+}
+
+// +kcc:proto=google.cloud.observability.v1.CmekSettings
+type CmekSettings struct {
+	// Optional. The resource name for the configured Cloud KMS key. The format
+	//  is:
+	//
+	//      projects/[PROJECT_ID]/locations/[LOCATION]/keyRings/[KEYRING]/cryptoKeys/[KEY]
+	//
+	//  For example:
+	//
+	//      projects/my-project/locations/us-central1/keyRings/my-ring/cryptoKeys/my-key
+	// +kcc:proto:field=google.cloud.observability.v1.CmekSettings.kms_key
+	KMSKeyRef *kmsv1beta1.KMSCryptoKeyRef `json:"kmsKeyRef,omitempty"`
 }
 
 // ObservabilityBucketStatus defines the config connector machine state of ObservabilityBucket

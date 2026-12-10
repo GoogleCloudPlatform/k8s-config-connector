@@ -124,6 +124,15 @@
   8. Recorded authentic golden logs (`_http.log`, `_http_report.md`, golden objects, and CAIS identities) against real GCP project `cnrm-barni-4`, passing all 7/7 HTTP log validation checks and re-reconciliation tests.
   9. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...` clearing covered fields.
 
+### [2026-12-10] ObservabilityBucket Judgement Queue Triage and Types Finalization
+- **Context**: Triaged `apis/observability/judgement_queue.yaml` and finalized KRM types and identity for `ObservabilityBucket`.
+- **Decisions**:
+  1. Replaced separate `ProjectRef` and `Location` in `ObservabilityBucketSpec` with inlined `*parent.ProjectAndLocationRef` (Case A: regional project-parented resource with pattern `projects/{project}/locations/{location}/buckets/{bucket}`).
+  2. Moved `type CmekSettings struct` from `types.generated.go` into `observabilitybucket_types.go`, converting `kmsKey` string to `kmsKeyRef` (*kmsv1beta1.KMSCryptoKeyRef) to reference Cloud KMS crypto keys.
+  3. Corrected resource-docs URL to `https://docs.cloud.google.com/stackdriver/docs/reference/observability/api/rest/v1/projects.locations.buckets` and removed `+kcc:guess=source-link`.
+  4. Regenerated CRD and mappers via `./apis/observability/generate.sh`, verifying that mapper generator correctly pairs `KMSKeyRef` with proto `kms_key`.
+  5. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` for `observabilitybuckets` and verified all apichecks pass cleanly.
+
 ### [2026-12-10] ObservabilityScope Direct Controller, Fuzzer, and E2E Fixtures
 - **Context**: Generated direct controller, round-trip fuzzer, custom mappers, and recorded minimal/maximal E2E fixtures against real GCP for `ObservabilityScope`.
 - **Learnings & Decisions**:
