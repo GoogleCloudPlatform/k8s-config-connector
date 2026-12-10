@@ -111,28 +111,38 @@ entries:
     group: observability.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: triaged all queue entries; modeled multi-parent references (projectRef, folderRef, organizationRef) with CEL validation, retained location, converted kmsKeyName to kmsKeyRef (*kmsv1beta1.KMSCryptoKeyRef), removed inapplicable ResourceID, and removed unverified docs link
   - kind: ObservabilitySetting
     group: observability.cnrm.cloud.google.com
     reason: identity-multi-pattern
     detail: proto message google.cloud.observability.v1.Settings declares 3 resource name patterns (projects/{project}/locations/{location}/settings, organizations/{organization}/locations/{location}/settings, folders/{folder}/locations/{location}/settings); generated identity uses "projects/{project}/locations/{location}/settings" (pass --pattern ObservabilitySetting=<pattern> to override)
-    status: open
+    status: resolved
+    resolution: edited
+    note: modeled optional projectRef, folderRef, and organizationRef on Spec with CEL validation and generated multi-parent identity supporting project, folder, and organization scopes
   - kind: ObservabilitySetting
     group: observability.cnrm.cloud.google.com
     reason: verify-resource-docs-link
     detail: 'none of these loaded as a page ending in /v1/projects.locations.settings: https://docs.cloud.google.com/stackdriver/docs/reference/rest/v1/projects.locations.settings'
-    status: open
+    status: resolved
+    resolution: edited
+    note: removed unverified resource docs link since no public REST documentation page exists for Observability settings
   - kind: ObservabilitySetting
     group: observability.cnrm.cloud.google.com
     field: .spec.kmsKeyName
     reason: possible-reference-by-description-loose
-    status: open
+    status: resolved
+    resolution: edited
+    note: converted to kmsKeyRef (*kmsv1beta1.KMSCryptoKeyRef)
   - kind: ObservabilitySetting
     group: observability.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept separate location and parent references (projectRef, folderRef, organizationRef) because ObservabilitySetting supports multiple root parent scopes and cannot embed ProjectAndLocationRef
   - kind: ObservabilityTraceScope
     group: observability.cnrm.cloud.google.com
     reason: untriaged-bulk-generation

@@ -37,55 +37,118 @@ var (
 	_ identity.Resource   = &ObservabilitySetting{}
 )
 
-var ObservabilitySettingIdentityFormat = gcpurls.Template[ObservabilitySettingIdentity]("observability.googleapis.com", "projects/{project}/locations/{location}/settings")
+var (
+	ProjectObservabilitySettingIdentityFormat      = gcpurls.Template[ObservabilitySettingIdentity]("observability.googleapis.com", "projects/{project}/locations/{location}/settings")
+	FolderObservabilitySettingIdentityFormat       = gcpurls.Template[ObservabilitySettingIdentity]("observability.googleapis.com", "folders/{folder}/locations/{location}/settings")
+	OrganizationObservabilitySettingIdentityFormat = gcpurls.Template[ObservabilitySettingIdentity]("observability.googleapis.com", "organizations/{organization}/locations/{location}/settings")
+)
 
 // ObservabilitySettingIdentity is the identity of a GCP ObservabilitySetting resource.
 // +k8s:deepcopy-gen=false
 type ObservabilitySettingIdentity struct {
-	Project  string
-	Location string
+	Project      string
+	Folder       string
+	Organization string
+	Location     string
 }
 
 func (i *ObservabilitySettingIdentity) String() string {
-	return ObservabilitySettingIdentityFormat.ToString(*i)
+	if i.Project != "" {
+		return ProjectObservabilitySettingIdentityFormat.ToString(*i)
+	}
+	if i.Folder != "" {
+		return FolderObservabilitySettingIdentityFormat.ToString(*i)
+	}
+	if i.Organization != "" {
+		return OrganizationObservabilitySettingIdentityFormat.ToString(*i)
+	}
+	return ""
 }
 
 func (i *ObservabilitySettingIdentity) FromExternal(ref string) error {
-	parsed, match, err := ObservabilitySettingIdentityFormat.Parse(ref)
-	if err != nil {
-		return fmt.Errorf("format of ObservabilitySetting external=%q was not known (use %s): %w", ref, ObservabilitySettingIdentityFormat.CanonicalForm(), err)
+	if parsed, match, _ := ProjectObservabilitySettingIdentityFormat.Parse(ref); match {
+		*i = *parsed
+		return nil
 	}
-	if !match {
-		return fmt.Errorf("format of ObservabilitySetting external=%q was not known (use %s)", ref, ObservabilitySettingIdentityFormat.CanonicalForm())
+	if parsed, match, _ := FolderObservabilitySettingIdentityFormat.Parse(ref); match {
+		*i = *parsed
+		return nil
 	}
-
-	*i = *parsed
-	return nil
+	if parsed, match, _ := OrganizationObservabilitySettingIdentityFormat.Parse(ref); match {
+		*i = *parsed
+		return nil
+	}
+	return fmt.Errorf("format of ObservabilitySetting external=%q was not known (use %s)", ref, ProjectObservabilitySettingIdentityFormat.CanonicalForm())
 }
 
 func (i *ObservabilitySettingIdentity) Host() string {
-	return ObservabilitySettingIdentityFormat.Host()
+	return ProjectObservabilitySettingIdentityFormat.Host()
 }
 
 func (i *ObservabilitySettingIdentity) ParentString() string {
-	return "projects/" + i.Project + "/locations/" + i.Location
+	if i.Project != "" {
+		return "projects/" + i.Project + "/locations/" + i.Location
+	}
+	if i.Folder != "" {
+		return "folders/" + i.Folder + "/locations/" + i.Location
+	}
+	if i.Organization != "" {
+		return "organizations/" + i.Organization + "/locations/" + i.Location
+	}
+	return ""
 }
 
 func getIdentityFromObservabilitySettingSpec(ctx context.Context, reader client.Reader, obj *ObservabilitySetting) (*ObservabilitySettingIdentity, error) {
-	projectID, err := refs.ResolveProjectID(ctx, reader, obj)
-	if err != nil {
-		return nil, fmt.Errorf("cannot resolve project: %w", err)
-	}
-
 	location, err := refs.GetLocation(obj)
 	if err != nil {
 		return nil, fmt.Errorf("cannot resolve location: %w", err)
 	}
 
-	return &ObservabilitySettingIdentity{
-		Project:  projectID,
+	specIdentity := &ObservabilitySettingIdentity{
 		Location: location,
-	}, nil
+	}
+
+	parentCount := 0
+	if obj.Spec.ProjectRef != nil {
+		parentCount++
+	}
+	if obj.Spec.FolderRef != nil {
+		parentCount++
+	}
+	if obj.Spec.OrganizationRef != nil {
+		parentCount++
+	}
+	if parentCount > 1 {
+		return nil, fmt.Errorf("at most one of spec.projectRef, spec.folderRef, spec.organizationRef can be set")
+	}
+
+	if obj.Spec.ProjectRef != nil {
+		projectID, err := refs.ResolveProjectID(ctx, reader, obj)
+		if err != nil {
+			return nil, fmt.Errorf("cannot resolve project: %w", err)
+		}
+		specIdentity.Project = projectID
+	} else if obj.Spec.FolderRef != nil {
+		folder, err := refs.ResolveFolder(ctx, reader, obj, obj.Spec.FolderRef)
+		if err != nil {
+			return nil, fmt.Errorf("cannot resolve folder: %w", err)
+		}
+		specIdentity.Folder = folder.FolderID
+	} else if obj.Spec.OrganizationRef != nil {
+		org, err := refs.ResolveOrganization(ctx, reader, obj, obj.Spec.OrganizationRef)
+		if err != nil {
+			return nil, fmt.Errorf("cannot resolve organization: %w", err)
+		}
+		specIdentity.Organization = org.OrganizationID
+	} else {
+		projectID, err := refs.ResolveProjectID(ctx, reader, obj)
+		if err != nil {
+			return nil, fmt.Errorf("cannot resolve project: %w", err)
+		}
+		specIdentity.Project = projectID
+	}
+
+	return specIdentity, nil
 }
 
 func (obj *ObservabilitySetting) GetIdentity(ctx context.Context, reader client.Reader) (identity.Identity, error) {

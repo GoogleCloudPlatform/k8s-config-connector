@@ -85,5 +85,17 @@
   4. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`.
   5. Kept all findings in `apis/observability/judgement_queue.yaml` with `status: open` for Step 1b triage.
 
+### [2026-12-10] ObservabilitySetting Judgement Queue Triage and Types Finalization
+- **Context**: Triaged `apis/observability/judgement_queue.yaml` and finalized direct KRM types and identity for `ObservabilitySetting`.
+- **Learnings & Decisions**:
+  1. Multi-parent support: The proto message `google.cloud.observability.v1.Settings` declares three resource name patterns (`projects/{project}/locations/{location}/settings`, `folders/{folder}/locations/{location}/settings`, `organizations/{organization}/locations/{location}/settings`). Modeled optional `ProjectRef`, `FolderRef`, and `OrganizationRef` on `ObservabilitySettingSpec` with CEL validation `(has(self.projectRef) ? 1 : 0) + (has(self.folderRef) ? 1 : 0) + (has(self.organizationRef) ? 1 : 0) <= 1`.
+  2. Retained `Location *string` on `ObservabilitySettingSpec` for location segment resolution across all three parent scopes.
+  3. Removed inapplicable `ResourceID *string` since `Settings` is a singleton resource with fixed path `/settings`.
+  4. Converted `KMSKeyName *string` to `KMSKeyRef *kmsv1beta1.KMSCryptoKeyRef` with `json:"kmsKeyRef,omitempty"`.
+  5. Removed unverified resource docs link since no public REST documentation page exists for Observability settings.
+  6. Re-ran `./apis/observability/generate.sh` to generate multi-parent identity supporting project, folder, and organization scopes, updated CRD, and updated mappers.
+  7. Added comprehensive unit tests in `apis/observability/v1alpha1/observabilitysetting_identity_test.go` covering project, folder, organization parents, namespace default fallback, drift checking, and format/parent string helpers.
+  8. Resolved all open entries in `apis/observability/judgement_queue.yaml`.
+
 
 
