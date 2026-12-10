@@ -137,4 +137,19 @@
   - Re-recorded `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` for `spec.parentRef`.
   - Verified `tests/apichecks/...`, `apis/netapp/...`, `pkg/controller/direct/netapp/...`, `pkg/gcpurls/...`, `pkg/test/resourcefixture/...`, and `pkg/cli/preview/...` pass.
 
+### [2026-12-10] NetAppBackup Types Finalization
+- **Context**: Greenfield Step 1b types finalization and judgement queue triage for `NetAppBackup`.
+- **Hierarchy & Parent**:
+  - `NetAppBackup` is a child resource under `NetAppBackupVault` (`projects/{project}/locations/{location}/backupVaults/{backupVault}/backups/{backup}`).
+  - Modeled parent as required immutable `spec.parentRef` (`*BackupVaultRef`), removing `ProjectRef` and `Location`.
+  - Identity implements `IdentityV2` using `spec.parentRef` and `ResourceID`.
+- **References & Fields**:
+  - Converted `sourceVolume` to `sourceVolumeRef` (`*NetAppVolumeRef`).
+  - Converted `sourceSnapshot` to `sourceSnapshotRef` (`*NetAppSnapshotRef`).
+  - Preserved `spec.labels` on `NetAppBackupSpec` per Greenfield direct conventions.
+- **Mapper Implementation**:
+  - Implemented custom `NetAppBackupSpec_FromProto` and `NetAppBackupSpec_ToProto` in `pkg/controller/direct/netapp/netappbackup_mapper.go` to handle `SourceSnapshotRef` pointer semantics (`*string`) cleanly without modifying shared generator tooling.
+- **Verification**:
+  - Re-recorded `alpha-missingfields.txt` for `NetAppBackup`.
+  - Verified all apichecks, gcpurls, resourcefixture, and netapp unit tests pass cleanly.
 

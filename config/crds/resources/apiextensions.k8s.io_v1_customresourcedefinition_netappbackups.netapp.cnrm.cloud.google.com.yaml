@@ -70,11 +70,8 @@ spec:
                   type: string
                 description: Resource labels to represent user provided metadata.
                 type: object
-              location:
-                description: The location of this resource.
-                type: string
-              projectRef:
-                description: The project that this resource belongs to.
+              parentRef:
+                description: The NetAppBackupVault this NetAppBackup is created under.
                 oneOf:
                 - not:
                     required:
@@ -91,36 +88,84 @@ spec:
                   - external
                 properties:
                   external:
-                    description: The `projectID` field of a project, when not managed
-                      by Config Connector.
-                    type: string
-                  kind:
-                    description: The kind of the Project resource; optional but must
-                      be `Project` if provided.
+                    description: A reference to an externally managed NetAppBackupVault
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/backupVaults/{{backupvaultID}}".
                     type: string
                   name:
-                    description: The `name` field of a `Project` resource.
+                    description: The name of a NetAppBackupVault resource.
                     type: string
                   namespace:
-                    description: The `namespace` field of a `Project` resource.
+                    description: The namespace of a NetAppBackupVault resource.
                     type: string
                 type: object
+                x-kubernetes-validations:
+                - message: parentRef is immutable
+                  rule: self == oldSelf
               resourceID:
                 description: The NetAppBackup name. If not given, the metadata.name
                   will be used.
                 type: string
-              sourceSnapshot:
+              sourceSnapshotRef:
                 description: 'If specified, backup will be created from the given
                   snapshot. If not specified, there will be a new snapshot taken to
                   initiate the backup creation. Format: `projects/{project_id}/locations/{location}/volumes/{volume_id}/snapshots/{snapshot_id}`'
-                type: string
-              sourceVolume:
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: A reference to an externally managed NetAppSnapshot
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/volumes/{{volumeID}}/snapshots/{{snapshotID}}".
+                    type: string
+                  name:
+                    description: The name of a NetAppSnapshot resource.
+                    type: string
+                  namespace:
+                    description: The namespace of a NetAppSnapshot resource.
+                    type: string
+                type: object
+              sourceVolumeRef:
                 description: 'Volume full name of this backup belongs to. Either source_volume
                   or ontap_source should be provided. Format: `projects/{projects_id}/locations/{location}/volumes/{volume_id}`'
-                type: string
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: A reference to an externally managed NetAppVolume
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/volumes/{{volumeID}}".
+                    type: string
+                  name:
+                    description: The name of a NetAppVolume resource.
+                    type: string
+                  namespace:
+                    description: The namespace of a NetAppVolume resource.
+                    type: string
+                type: object
             required:
-            - location
-            - projectRef
+            - parentRef
             type: object
           status:
             description: NetAppBackupStatus defines the config connector machine state
