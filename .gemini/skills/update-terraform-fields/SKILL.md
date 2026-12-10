@@ -41,8 +41,10 @@ If the field or bug fix is not yet present in the vendored copy of TPG Beta unde
    - Add/update the field in the schema map (`Schema: map[string]*schema.Schema`).
    - Ensure the field type (`TypeSchema`), description, optional/required attributes, and `ForceNew` properties match the GCP API behavior.
    - Update the corresponding **expander** (which maps KRM/Terraform values to GCP SDK structures) and **flattener** (which maps GCP responses back to Terraform schema maps).
-3. **Handle Optional/ForceNew Block Flattening (Critical Pitfall)**:
-   - For optional blocks/structs that are immutable (`ForceNew: true`), the flattener MUST explicitly return an empty slice or `nil` if all attributes inside the block are empty. Otherwise, Terraform calculates a diff (from 0 blocks to 1 block containing default values) and fails the update.
+3. **Handle Optional/ForceNew Block Flattening & Defaults (Critical Backward-Compatibility Pitfalls)**:
+   - **Empty optional blocks**: For optional blocks/structs (especially when `ForceNew: true`), the flattener MUST explicitly return an empty slice or `nil` if all attributes inside the block are empty/unset. Otherwise, Terraform calculates a diff on existing resources (from 0 blocks in spec to 1 empty block in live state) and either sends a spurious `PATCH`/`PUT` or fails with `ImmutableFieldsMutationError`.
+   - **No unintended `Default:` values**: Avoid setting a non-empty `Default:` in the Terraform schema on newly added optional fields unless every existing GCP resource is guaranteed to return that exact value. Otherwise, existing KRM objects that omit the new field will suddenly show a diff on upgrade and trigger unwanted GCP updates!
+   - **Sibling resources (Global vs Regional)**: Check if the KCC Kind maps to multiple Terraform resources in `config/servicemappings/<service>.yaml` (for example `google_compute_backend_service` and `google_compute_region_backend_service`) and patch all applicable resources.
    - Example:
      ```go
      func flattenMyConfig(c *service.MyConfig) []map[string]interface{} {
@@ -158,16 +160,25 @@ Once definitions are updated, the agent must verify correctness of the field usi
    - > [!IMPORTANT]
      > When running E2E verification, do NOT just test your newly created test case. Modifying a resource schema will often affect other existing tests of that resource type (e.g. by adding new fields to their `observedState` or status). You **MUST** run the full group presubmit test suite under `dev/ci/presubmits/` (e.g., `dev/ci/presubmits/tests-e2e-fixtures-suite <service_name>`) to capture and commit these golden file updates.
 
-3. **Field Ownership Conflicts with `oneOf`**:
+3. **Check & Flag Unset Behavior (MANDATORY)**:
+   - For every newly added mutable `spec` field, evaluate whether **unsetting** (removing) the field from `spec` after it has been set will actually clear/reset it in GCP. Check these four common Terraform/KCC causes of broken unset behavior:
+     1. **TF `Optional: true, Computed: true`**: Terraform SDKv2 treats an omitted value as "preserve the live GCP value", so removing the field from `spec` is a silent no-op.
+     2. **`ForceNew: true` (Immutable)**: Removing the field triggers `ImmutableFieldsMutationError` rather than clearing it in-place.
+     3. **Expander / `Update` drops empty/zero values**: Clearing a field (to `""`, `false`, `0`, empty list, or removed block) is omitted from `updateMask` / `ForceSendFields` / `NullFields`, leaving the old value in GCP.
+     4. **GCP API limitation**: The underlying GCP API ignores omitted fields on PATCH or rejects clearing the field once enabled.
+   - You **MUST** include a `### Unset Behavior` section in the PR description stating for each added field whether unsetting works cleanly or **explicitly flagging** (`⚠️ Unset not supported / no-op: <reason>`) when unsetting will not work!
+
+4. **Field Ownership Conflicts with `oneOf`**:
    - **Gotcha**: Some legacy resources are exempted from Server-Side Apply (SSA) for object creation in [ratcheting.go](https://github.com/GoogleCloudPlatform/k8s-config-connector/blob/master/tests/e2e/ratcheting.go). During fixture tests, the object is created using a legacy `Create` call, but updates are always applied via `Apply` (SSA). If your update switches between choices in a `oneOf` field (e.g., from `rrdatas` to `rrdatasRefs`), the legacy field is not owned by the SSA field manager and remains in the live object. This triggers a validation failure: `"spec" must validate one and only one schema (oneOf). Found 2 valid alternatives`.
    - **Solution**: Enable Server-Side Apply for the resource by removing it from the exempted list in [ratcheting.go](https://github.com/GoogleCloudPlatform/k8s-config-connector/blob/master/tests/e2e/ratcheting.go). This ensures both creation and updates use SSA, and unreferenced fields under a `oneOf` choice are correctly cleaned up.
 
-4. **Local CI/CD Presubmit Verification (CRITICAL)**:
+5. **Local CI/CD Presubmit Verification (CRITICAL)**:
    - To ensure that generated PRs do not fail CI/CD validation pipelines (`validate-generated-files`, `validations`, and field coverage), you **MUST** run the resource docs generation and the local presubmit verifications before submitting:
      ```bash
      make resource-docs
      dev/ci/presubmits/validate-generated-files
      dev/ci/presubmits/validate-untested-fields
+     go test ./tests/apichecks/... -run TestCRDBackwardCompatibility
      scripts/validate-prereqs.sh
      ```
    - If these scripts or commands generate any updates to auto-generated mappers, CRDs, static configs, documentation, or GitHub Actions workflows, verify with `git status` and stage and commit them:
@@ -176,12 +187,18 @@ Once definitions are updated, the agent must verify correctness of the field usi
      git commit -m "chore: ensure clean generated state for CI/CD presubmits"
      ```
 
+6. **Backward Compatibility Testing (Non-Alpha CRDs)**:
+   - If the CRD has a non-alpha version (`v1beta1` or `v1`), verify upgrade backward compatibility against existing resources (old CRD + old controller -> kill -> new CRD + new controller -> zero Update/Patch API requests) by following `.gemini/skills/test-tf-field-backward-compat/SKILL.md`. In the `kcc-tf-field` graph, this is executed in the dedicated `backward-compat` step inside the same grouped PR.
+
 ---
 
 ## 5. Creating the PR
 
-1. **Create the PR with a Release Note**:
+1. **Create the PR with Release Note, Recording Window, and Unset Behavior**:
    - Follow [.gemini/skills/send-pr/SKILL.md](https://github.com/GoogleCloudPlatform/k8s-config-connector/blob/master/.gemini/skills/send-pr/SKILL.md) to push and open the PR.
+   - Include in the PR description:
+     - **Real GCP Recording Details**: the `GCP_PROJECT_ID` used, the UTC start/end timestamps of the `RECORD_AUDIT_PROBE=1 hack/record-gcp` run(s), and confirmation that `_audit_probe.log` was generated.
+     - **`### Unset Behavior`**: for each newly added `spec` field, state whether unsetting/removing it clears the value in GCP, or prominently flag `⚠️ Unset behavior will not work: <reason>` (e.g. `Optional+Computed`, `ForceNew`, `updateMask`/`ForceSendFields`, or GCP API limitation).
    - Include a `release-note` block in the PR description, one line per added field, using the KRM field path:
      ````
      ```release-note
