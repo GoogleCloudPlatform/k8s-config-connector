@@ -106,11 +106,6 @@ func (in *ServiceManagementManagedServiceSpec) DeepCopyInto(out *ServiceManageme
 		*out = new(v1beta1.ProjectRef)
 		**out = **in
 	}
-	if in.Location != nil {
-		in, out := &in.Location, &out.Location
-		*out = new(string)
-		**out = **in
-	}
 	if in.ResourceID != nil {
 		in, out := &in.ResourceID, &out.ResourceID
 		*out = new(string)
@@ -121,9 +116,9 @@ func (in *ServiceManagementManagedServiceSpec) DeepCopyInto(out *ServiceManageme
 		*out = new(string)
 		**out = **in
 	}
-	if in.ProducerProjectID != nil {
-		in, out := &in.ProducerProjectID, &out.ProducerProjectID
-		*out = new(string)
+	if in.ProducerProjectIDRef != nil {
+		in, out := &in.ProducerProjectIDRef, &out.ProducerProjectIDRef
+		*out = new(v1beta1.ProjectRef)
 		**out = **in
 	}
 }

@@ -63,12 +63,38 @@ spec:
             description: ServiceManagementManagedServiceSpec defines the desired state
               of ServiceManagementManagedService
             properties:
-              location:
-                description: The location of this resource.
-                type: string
-              producerProjectID:
+              producerProjectIDRef:
                 description: ID of the project that produces and owns this service.
-                type: string
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
               projectRef:
                 description: The project that this resource belongs to.
                 oneOf:
@@ -110,7 +136,6 @@ spec:
                   for naming requirements.
                 type: string
             required:
-            - location
             - projectRef
             type: object
           status:

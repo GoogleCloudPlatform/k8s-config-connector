@@ -17,3 +17,10 @@
   - Synchronized operator golden manifests `0-cnrm-system.yaml` and `operator/pkg/controllers/configconnector/testdata/golden/simple/_expected.yaml`.
   - Recorded open review items in `apis/servicemanagement/judgement_queue.yaml` for Step 1b triage.
   - Recorded missing test fields in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+- **Judgement Queue Triage and Finalization (Step 1b)**:
+  - Locked in `--pattern ServiceManagementManagedService=services/{service}` in `apis/servicemanagement/generate.sh` for `generate-identity`, resolving `identity-multi-pattern` matching CAIS and REST API resource format.
+  - Dropped `.spec.location` as `ServiceManagementManagedService` is a global, non-regional resource (`services/{service}`), resolving `location-parent-unknown`.
+  - Converted `.spec.producerProjectID` (`*string`) to `ProducerProjectIDRef` (`*refsv1beta1.ProjectRef`) to model the producer project reference, resolving `possible-reference-by-name` and generating clean round-trip mapping in `mapper.generated.go`.
+  - Updated REST documentation links to `https://cloud.google.com/service-infrastructure/docs/service-management/reference/rest/v1/services`, resolving `verify-resource-docs-link`.
+  - Resolved `empty-observedstate` noting that `ManagedService` proto message has no output-only fields and `ObservedState` is omitted.
+  - Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` replacing `.spec.location` and `.spec.producerProjectID` with `.spec.producerProjectIDRef`.

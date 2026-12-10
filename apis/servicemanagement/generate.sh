@@ -41,7 +41,8 @@ ${CONTROLLERBUILDER} generate-types \
 ${CONTROLLERBUILDER} generate-identity \
   --service google.api.servicemanagement.v1 \
   --api-version servicemanagement.cnrm.cloud.google.com/v1alpha1 \
-  --resource ServiceManagementManagedService:ManagedService
+  --resource ServiceManagementManagedService:ManagedService \
+  --pattern ServiceManagementManagedService=services/{service}
 
 ${CONTROLLERBUILDER} generate-mapper \
   --service google.api.servicemanagement.v1 \

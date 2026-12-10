@@ -25,6 +25,7 @@ package servicemanagement
 
 import (
 	pb "cloud.google.com/go/servicemanagement/apiv1/servicemanagementpb"
+	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/servicemanagement/v1alpha1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 )
@@ -35,7 +36,9 @@ func ServiceManagementManagedServiceSpec_FromProto(mapCtx *direct.MapContext, in
 	}
 	out := &krm.ServiceManagementManagedServiceSpec{}
 	out.ServiceName = direct.LazyPtr(in.GetServiceName())
-	out.ProducerProjectID = direct.LazyPtr(in.GetProducerProjectId())
+	if in.GetProducerProjectId() != "" {
+		out.ProducerProjectIDRef = &refsv1beta1.ProjectRef{External: in.GetProducerProjectId()}
+	}
 	return out
 }
 func ServiceManagementManagedServiceSpec_ToProto(mapCtx *direct.MapContext, in *krm.ServiceManagementManagedServiceSpec) *pb.ManagedService {
@@ -44,6 +47,8 @@ func ServiceManagementManagedServiceSpec_ToProto(mapCtx *direct.MapContext, in *
 	}
 	out := &pb.ManagedService{}
 	out.ServiceName = direct.ValueOf(in.ServiceName)
-	out.ProducerProjectId = direct.ValueOf(in.ProducerProjectID)
+	if in.ProducerProjectIDRef != nil {
+		out.ProducerProjectId = in.ProducerProjectIDRef.External
+	}
 	return out
 }

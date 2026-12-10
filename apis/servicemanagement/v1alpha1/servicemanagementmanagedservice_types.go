@@ -14,9 +14,8 @@
 
 // API sources for ServiceManagementManagedService, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/1765b559c42386788ff0c6412491277b4791107a/google/api/servicemanagement/v1/resources.proto
-// +kcc:source:service-docs=https://cloud.google.com/service-management/
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/service-management/docs/reference/rest
+// +kcc:source:service-docs=https://cloud.google.com/service-infrastructure/docs/service-management/reference/rest
+// +kcc:source:resource-docs=https://cloud.google.com/service-infrastructure/docs/service-management/reference/rest/v1/services
 
 package v1alpha1
 
@@ -35,11 +34,9 @@ type ServiceManagementManagedServiceSpec struct {
 	// The project that this resource belongs to.
 	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
 
-	// The location of this resource.
-	Location *string `json:"location"`
-
 	// The ServiceManagementManagedService name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
+
 	// The name of the service. See the
 	//  [overview](https://cloud.google.com/service-infrastructure/docs/overview)
 	//  for naming requirements.
@@ -48,7 +45,7 @@ type ServiceManagementManagedServiceSpec struct {
 
 	// ID of the project that produces and owns this service.
 	// +kcc:proto:field=google.api.servicemanagement.v1.ManagedService.producer_project_id
-	ProducerProjectID *string `json:"producerProjectID,omitempty"`
+	ProducerProjectIDRef *refsv1beta1.ProjectRef `json:"producerProjectIDRef,omitempty"`
 }
 
 // ServiceManagementManagedServiceStatus defines the config connector machine state of ServiceManagementManagedService
