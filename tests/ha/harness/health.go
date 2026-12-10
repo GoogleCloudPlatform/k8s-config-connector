@@ -249,6 +249,31 @@ func (e *Env) WaitHealthy(ctx context.Context, t *testing.T, leader *Cluster, ti
 	return time.Since(start), nil
 }
 
+// WaitHealthyAnyLeader waits until one of the clusters holds the lease and the group has no problems with that cluster leading.
+// It returns the leader and how long that took.
+func (e *Env) WaitHealthyAnyLeader(ctx context.Context, t *testing.T, timeout time.Duration) (*Cluster, time.Duration, error) {
+	t.Helper()
+	start := time.Now()
+	var actual *Cluster
+	var last []string
+	err := Poll(ctx, t, "healthy with any cluster leading", timeout, 10*time.Second, func() (bool, string, error) {
+		leader, err := e.Leader(ctx)
+		if err != nil {
+			return false, "election in progress: " + err.Error(), nil
+		}
+		actual = leader
+		last = e.problems(ctx, actual)
+		if len(last) == 0 {
+			return true, "healthy with " + actual.Key + " leading", nil
+		}
+		return false, fmt.Sprintf("%s leading with %d problems; first: %s", actual.Key, len(last), last[0]), nil
+	})
+	if err != nil {
+		return actual, time.Since(start), fmt.Errorf("%w\n  %s", err, strings.Join(last, "\n  "))
+	}
+	return actual, time.Since(start), nil
+}
+
 // Pods maps every container of Config Connector on both clusters to its pod's UID and its
 // restart count.
 type Pods map[string]string
