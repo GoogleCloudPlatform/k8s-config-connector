@@ -148,7 +148,7 @@
   - Converted `sourceSnapshot` to `sourceSnapshotRef` (`*NetAppSnapshotRef`).
   - Preserved `spec.labels` on `NetAppBackupSpec` per Greenfield direct conventions.
 - **Mapper Implementation**:
-  - Implemented custom `NetAppBackupSpec_FromProto` and `NetAppBackupSpec_ToProto` in `pkg/controller/direct/netapp/netappbackup_mapper.go` to handle `SourceSnapshotRef` pointer semantics (`*string`) cleanly without modifying shared generator tooling.
+  - Implemented custom `NetAppBackupSpec_FromProto` and `NetAppBackupSpec_ToProto` in `pkg/controller/direct/netapp/netappbackup_mapper.go` to handle `SourceSnapshotRef` pointer semantics (`*string`) cleanly via `direct.LazyPtr` without modifying shared generator tooling.
 - **Verification**:
   - Re-recorded `alpha-missingfields.txt` for `NetAppBackup`.
   - Verified all apichecks, gcpurls, resourcefixture, and netapp unit tests pass cleanly.

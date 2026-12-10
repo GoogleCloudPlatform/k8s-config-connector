@@ -46,7 +46,7 @@ func NetAppBackupSpec_ToProto(mapCtx *direct.MapContext, in *krm.NetAppBackupSpe
 		out.SourceVolume = in.SourceVolumeRef.External
 	}
 	if in.SourceSnapshotRef != nil {
-		out.SourceSnapshot = &in.SourceSnapshotRef.External
+		out.SourceSnapshot = direct.LazyPtr(in.SourceSnapshotRef.External)
 	}
 	out.Labels = in.Labels
 	return out
