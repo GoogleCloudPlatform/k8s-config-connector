@@ -502,7 +502,7 @@ func TestHAFailover(t *testing.T) {
 			key := keyOf(obj)
 			onLeader, err := leader.get(ctx, obj)
 			if apierrors.IsNotFound(err) && deleted[key] {
-				// Reported through the DELETE that the cluster sent.
+				// Expected: deleted on both clusters before takeover and finalized after.
 				continue
 			}
 			if err != nil {
@@ -593,7 +593,13 @@ func TestHAFailover(t *testing.T) {
 	requestsFromA := len(a.gcpRequests())
 	diffsOfA := a.reconciles.diffCount()
 	a.startKCCManager()
-	env.waitUntil(2*time.Minute, "cluster a's KRMSyncer pulls from cluster b", func() bool { return a.pullsFrom(ctx, b) })
+	env.waitUntil(2*time.Minute, "cluster a's KRMSyncer is ready", func() bool {
+		_, ready, err := a.kindsWithSyncedResourceID(ctx)
+		return err == nil && ready && a.pullsFrom(ctx, b)
+	})
+	for _, e := range a.gcpRequests()[requestsFromA:] {
+		report(haCheckFencing, nil, "cluster a sent a request while cluster b led: %s", describeRequest(e))
+	}
 	t.Logf("stopping the KCC manager of cluster b")
 	stopped = time.Now()
 	b.kcc.stop()
@@ -603,12 +609,20 @@ func TestHAFailover(t *testing.T) {
 	waitUntilReconciled(a, reconciledByA, deleted)
 	checkTakeover(a, b, a.gcpRequests()[requestsFromA:], a.reconciles.diffsSince(diffsOfA), requestsFromBAtTakeover, deleted)
 
-	// Ensure that after failover, every deleted object is also gone on cluster a (no re-creation).
+	// Ensure that after failover, every deleted object is also gone on cluster a (no re-creation)
+	// and remains deleted on cluster b (no sync back).
 	for _, f := range fixtures {
 		env.waitUntil(2*time.Minute, fmt.Sprintf("%s is deleted on cluster a after takeover", keyOf(f.primary)), func() bool {
 			_, err := a.get(ctx, f.primary)
 			return apierrors.IsNotFound(err)
 		})
+		if _, err := b.get(ctx, f.primary); !apierrors.IsNotFound(err) {
+			if err == nil {
+				t.Errorf("FAIL: cluster b: %s was recreated or synced back", keyOf(f.primary))
+			} else {
+				t.Errorf("FAIL: cluster b: error reading %s: %v", keyOf(f.primary), err)
+			}
+		}
 	}
 
 	// The run itself went as planned.
