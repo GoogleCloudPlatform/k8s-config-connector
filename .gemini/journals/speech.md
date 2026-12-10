@@ -38,4 +38,15 @@
   - CMEK permissions: Speech service agent `service-<projectNumber>@gcp-sa-speech.iam.gserviceaccount.com` created via `ServiceIdentity` for `speech.googleapis.com`, granted `roles/cloudkms.cryptoKeyEncrypterDecrypter` on `KMSCryptoKey` resources in `dependencies.yaml`.
   - Successfully recorded golden logs against real GCP for `speechconfig-minimal` and `speechconfig-maximal` with 7/7 validation checks passing.
 
+### 2026-12-10 Implement MockGCP and Alignment for SpeechConfig
+- **Context**: Greenfield Step 3 MockGCP and alignment for `SpeechConfig` (Issue #17679).
+- **Details**:
+  - Implemented `GetConfig` and `UpdateConfig` in `mockgcp/mockspeech/config.go` handling singleton Config storage under `projects/{projectNumber}/locations/{location}/config`.
+  - Enforced `location == "global"` validation in MockGCP matching real GCP Speech v2 behavior.
+  - Handled `kmsKeyName` / `kms_key_name` in update mask.
+  - Added `speech.googleapis.com` service agent generation (`service-<projectNumber>@gcp-sa-speech.iam.gserviceaccount.com`) in `mockgcp/mockserviceusage/serviceusagev1beta1.go`.
+  - Registered `SpeechConfig` as a supported mock GCP resource in `config/tests/samples/create/harness.go`.
+  - Aligned mock HTTP logs (`_http_mock.log`) with real GCP golden logs for both `speechconfig-minimal` and `speechconfig-maximal`, passing `TestGoldenLogAlignment` and `./dev/ci/presubmits/tests-e2e-fixtures-suite speech`.
+
+
 
