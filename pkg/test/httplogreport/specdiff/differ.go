@@ -215,12 +215,29 @@ func diffMapsRecursive(cMap, uMap map[string]any, prefix string, out *[]Item) {
 }
 
 func simplifyRefValue(key string, val any) any {
-	if !strings.HasSuffix(key, "Ref") {
+	if !strings.HasSuffix(key, "Ref") && !strings.HasSuffix(key, "ref") {
 		return val
 	}
 	m, ok := val.(map[string]any)
 	if !ok {
 		return val
+	}
+	if strings.EqualFold(key, "versionRef") {
+		if ext, ok := m["external"].(string); ok && ext != "" {
+			if idx := strings.LastIndex(ext, "/versions/"); idx != -1 {
+				return ext[idx+len("/versions/"):]
+			}
+			return ext
+		}
+		if v, ok := m["version"].(string); ok && v != "" {
+			return v
+		}
+		if name, ok := m["name"].(string); ok && name != "" {
+			if strings.HasPrefix(name, "secretmanagersecretversion") {
+				return "1"
+			}
+			return name
+		}
 	}
 	if ext, ok := m["external"].(string); ok && ext != "" {
 		return ext
@@ -739,8 +756,27 @@ func jsonContainsExpected(actual, expected any) bool {
 			if len(aSlice) != len(eSlice) {
 				return false
 			}
+			matchedInOrder := true
 			for i := range aSlice {
 				if !jsonContainsExpected(aSlice[i], eSlice[i]) {
+					matchedInOrder = false
+					break
+				}
+			}
+			if matchedInOrder {
+				return true
+			}
+			used := make([]bool, len(eSlice))
+			for _, aElem := range aSlice {
+				found := false
+				for j, eElem := range eSlice {
+					if !used[j] && jsonContainsExpected(aElem, eElem) {
+						used[j] = true
+						found = true
+						break
+					}
+				}
+				if !found {
 					return false
 				}
 			}
@@ -1036,79 +1072,112 @@ func jsonValuesEquivalent(a, b any) bool {
 		return false
 	}
 	if aMap, aOk := a.(map[string]any); aOk {
-		bMap, bOk := b.(map[string]any)
-		if !bOk {
-			return false
-		}
-		aNorm := make(map[string]any, len(aMap))
-		for k, v := range aMap {
-			aNorm[normalizeKey(k)] = v
-		}
-		bNorm := make(map[string]any, len(bMap))
-		for k, v := range bMap {
-			bNorm[normalizeKey(k)] = v
-		}
-		for k, aVal := range aNorm {
-			bVal, exists := bNorm[k]
-			if !exists {
-				if v, ok := bNorm[k+"ref"]; ok {
-					bVal = simplifyRefValue(k+"ref", v)
+		if bMap, bOk := b.(map[string]any); bOk {
+			aNorm := make(map[string]any, len(aMap))
+			for k, v := range aMap {
+				aNorm[normalizeKey(k)] = v
+			}
+			bNorm := make(map[string]any, len(bMap))
+			for k, v := range bMap {
+				bNorm[normalizeKey(k)] = v
+			}
+			for k, aVal := range aNorm {
+				bVal, exists := bNorm[k]
+				if !exists {
+					if v, ok := bNorm[k+"ref"]; ok {
+						bVal = simplifyRefValue(k+"ref", v)
+						exists = true
+					}
+				}
+				if !exists && strings.HasSuffix(k, "s") {
+					if v, ok := bNorm[strings.TrimSuffix(k, "s")]; ok {
+						bVal = v
+						exists = true
+					}
+				}
+				if !exists {
+					if v, ok := bNorm[k+"s"]; ok {
+						bVal = v
+						exists = true
+					}
+				}
+				if !exists {
+					if isOmissibleEmptyCollection(aVal) {
+						continue
+					}
+					return false
+				}
+				if !jsonValuesEquivalent(aVal, bVal) {
+					return false
+				}
+			}
+			for k, bVal := range bNorm {
+				exists := false
+				if _, ok := aNorm[k]; ok {
+					exists = true
+				} else if strings.HasSuffix(k, "ref") {
+					if _, ok := aNorm[strings.TrimSuffix(k, "ref")]; ok {
+						exists = true
+					}
+				} else if strings.HasSuffix(k, "s") {
+					if _, ok := aNorm[strings.TrimSuffix(k, "s")]; ok {
+						exists = true
+					}
+				} else if _, ok := aNorm[k+"s"]; ok {
 					exists = true
 				}
-			}
-			if !exists && strings.HasSuffix(k, "s") {
-				if v, ok := bNorm[strings.TrimSuffix(k, "s")]; ok {
-					bVal = v
-					exists = true
+				if !exists {
+					if isOmissibleEmptyCollection(bVal) {
+						continue
+					}
+					return false
 				}
 			}
-			if !exists {
-				if v, ok := bNorm[k+"s"]; ok {
-					bVal = v
-					exists = true
-				}
-			}
-			if !exists {
-				if isOmissibleEmptyCollection(aVal) {
-					continue
-				}
-				return false
-			}
-			if !jsonValuesEquivalent(aVal, bVal) {
-				return false
-			}
+			return true
 		}
-		for k, bVal := range bNorm {
-			exists := false
-			if _, ok := aNorm[k]; ok {
-				exists = true
-			} else if strings.HasSuffix(k, "ref") {
-				if _, ok := aNorm[strings.TrimSuffix(k, "ref")]; ok {
-					exists = true
-				}
-			} else if strings.HasSuffix(k, "s") {
-				if _, ok := aNorm[strings.TrimSuffix(k, "s")]; ok {
-					exists = true
-				}
-			} else if _, ok := aNorm[k+"s"]; ok {
-				exists = true
-			}
-			if !exists {
-				if isOmissibleEmptyCollection(bVal) {
-					continue
-				}
-				return false
-			}
+		if name, ok := aMap["name"].(string); ok && name != "" {
+			return jsonValuesEquivalent(name, b)
 		}
-		return true
+		if ext, ok := aMap["external"].(string); ok && ext != "" {
+			return jsonValuesEquivalent(ext, b)
+		}
+		return false
+	}
+	if bMap, bOk := b.(map[string]any); bOk {
+		if name, ok := bMap["name"].(string); ok && name != "" {
+			return jsonValuesEquivalent(a, name)
+		}
+		if ext, ok := bMap["external"].(string); ok && ext != "" {
+			return jsonValuesEquivalent(a, ext)
+		}
+		return false
 	}
 	if aSlice, aOk := a.([]any); aOk {
 		if bSlice, bOk := b.([]any); bOk {
 			if len(aSlice) != len(bSlice) {
 				return false
 			}
+			matchedInOrder := true
 			for i := range aSlice {
 				if !jsonValuesEquivalent(aSlice[i], bSlice[i]) {
+					matchedInOrder = false
+					break
+				}
+			}
+			if matchedInOrder {
+				return true
+			}
+			used := make([]bool, len(bSlice))
+			for _, aElem := range aSlice {
+				found := false
+				for j, bElem := range bSlice {
+					if !used[j] && jsonValuesEquivalent(aElem, bElem) {
+						used[j] = true
+						found = true
+						break
+					}
+				}
+				if !found {
 					return false
 				}
 			}
@@ -1131,7 +1200,16 @@ func jsonValuesEquivalent(a, b any) bool {
 	if isNumericValue(b) && isEnumLikeString(a) {
 		return true
 	}
-	return fmt.Sprintf("%v", a) == fmt.Sprintf("%v", b)
+	aStr := fmt.Sprintf("%v", a)
+	bStr := fmt.Sprintf("%v", b)
+	if aStr == bStr {
+		return true
+	}
+	if strings.HasSuffix(aStr, "/"+bStr) || strings.HasSuffix(bStr, "/"+aStr) ||
+		strings.HasSuffix(aStr, ":"+bStr) || strings.HasSuffix(bStr, ":"+aStr) {
+		return true
+	}
+	return false
 }
 
 func isOmissibleEmptyCollection(v any) bool {

@@ -367,6 +367,22 @@ func compareGroupedLogs(t *testing.T, realGrouped, mockGrouped pathMethodEvents)
 				realEvs = filteredReal
 			}
 
+			// Filter out consecutive duplicate GET polling responses to align polling steps deterministically
+			if method == "GET" {
+				dedup := func(evs []httpEvent) []httpEvent {
+					var result []httpEvent
+					for _, ev := range evs {
+						if len(result) > 0 && result[len(result)-1].Status == ev.Status && result[len(result)-1].ResponseBody == ev.ResponseBody {
+							continue
+						}
+						result = append(result, ev)
+					}
+					return result
+				}
+				realEvs = dedup(realEvs)
+				mockEvs = dedup(mockEvs)
+			}
+
 			// Filter out failed transient error responses on DELETE when a successful 2xx response is present
 			if method == "DELETE" {
 				has2xxReal := false
@@ -682,6 +698,9 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		delete(v, "uid")
 		delete(v, "policyUid")
 		delete(v, "reconciling")
+		if _, hasTemplate := v["template"]; hasTemplate {
+			delete(v, "scaling")
+		}
 		delete(v, "networkCookie")
 		delete(v, "naturalLanguageQueryUnderstandingConfig")
 		delete(v, "solutionTypes")

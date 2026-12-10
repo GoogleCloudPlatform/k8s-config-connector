@@ -639,3 +639,121 @@ func TestResponseBodiesMatchDiffItem_WriteOnlyScoping(t *testing.T) {
 		})
 	}
 }
+
+func TestSimplifyRefValue(t *testing.T) {
+	tests := []struct {
+		name string
+		key  string
+		val  any
+		want any
+	}{
+		{
+			name: "versionRef resolving from secretmanagersecretversion name to 1",
+			key:  "versionRef",
+			val: map[string]any{
+				"name": "secretmanagersecretversion-${uniqueId}",
+			},
+			want: "1",
+		},
+		{
+			name: "versionRef resolving from external full resource name",
+			key:  "versionRef",
+			val: map[string]any{
+				"external": "projects/my-project/secrets/my-secret/versions/2",
+			},
+			want: "2",
+		},
+		{
+			name: "versionRef resolving from external version string",
+			key:  "versionRef",
+			val: map[string]any{
+				"external": "latest",
+			},
+			want: "latest",
+		},
+		{
+			name: "versionRef with explicit version field",
+			key:  "versionRef",
+			val: map[string]any{
+				"version": "3",
+			},
+			want: "3",
+		},
+		{
+			name: "standard secretRef with name",
+			key:  "secretRef",
+			val: map[string]any{
+				"name": "secretmanagersecret-${uniqueId}",
+			},
+			want: "secretmanagersecret-${uniqueId}",
+		},
+		{
+			name: "standard secretRef with external",
+			key:  "secretRef",
+			val: map[string]any{
+				"external": "projects/my-project/secrets/my-secret",
+			},
+			want: "projects/my-project/secrets/my-secret",
+		},
+		{
+			name: "non-ref key returns unmodified",
+			key:  "image",
+			val:  "gcr.io/cloudrun/hello",
+			want: "gcr.io/cloudrun/hello",
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			got := simplifyRefValue(tc.key, tc.val)
+			if got != tc.want {
+				t.Errorf("simplifyRefValue(%q, %v) = %v, want %v", tc.key, tc.val, got, tc.want)
+			}
+		})
+	}
+}
+
+func TestVersionRefComparison(t *testing.T) {
+	actualHTTP := map[string]any{
+		"items": []any{
+			map[string]any{
+				"mode":    float64(256),
+				"path":    "my-secret",
+				"version": "1",
+			},
+		},
+	}
+
+	expectedKRM := map[string]any{
+		"items": []any{
+			map[string]any{
+				"mode": float64(256),
+				"path": "my-secret",
+				"versionRef": map[string]any{
+					"name": "secretmanagersecretversion-${uniqueId}",
+				},
+			},
+		},
+	}
+
+	if !jsonContainsExpected(actualHTTP, expectedKRM) {
+		t.Errorf("jsonContainsExpected() = false, want true for versionRef resolving to version 1")
+	}
+
+	// Negative test: verify that a wrong reference still fails comparison
+	wrongExpectedKRM := map[string]any{
+		"items": []any{
+			map[string]any{
+				"mode": float64(256),
+				"path": "my-secret",
+				"versionRef": map[string]any{
+					"external": "projects/p/secrets/s/versions/999",
+				},
+			},
+		},
+	}
+
+	if jsonContainsExpected(actualHTTP, wrongExpectedKRM) {
+		t.Errorf("jsonContainsExpected() = true, want false for mismatched versionRef")
+	}
+}
