@@ -33,6 +33,11 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	replacements.ReplacePath(".updateTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".logScopes[].createTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".logScopes[].updateTime", mockgcpregistry.PlaceholderTimestamp)
+
+	// Settings
+	// loggingServiceAccountId is returned by real GCP in JSON but not in the google.logging.v2.Settings protobuf
+	replacements.RemovePath(".loggingServiceAccountId")
+	replacements.RemovePath(".response.loggingServiceAccountId")
 }
 
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {

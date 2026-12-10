@@ -112,6 +112,18 @@
   7. Verified 200-seed round-trip fuzz testing and updated `alpha-missingfields.txt`.
 - **Impact**: Enables declarative management of Cloud Logging Settings via KCC direct controller.
 
+### [2026-12-10] LoggingSetting MockGCP Implementation and Alignment
+- **Context**: Implementing MockGCP service handlers and aligning mock HTTP logs for `LoggingSetting` under Issue #17676.
+- **Implementation**:
+  1. Implemented `GetSettings` and `UpdateSettings` in `mockgcp/mocklogging/settings.go`.
+  2. Handled settings as a singleton resource that exists by default with parent name parsing (`projects/{project}`, `organizations/{organization}`, `folders/{folder}`, `billingAccounts/{billingAccount}`) and default KMS service account IDs (`service-{projectNumber}@gcp-sa-logging.iam.gserviceaccount.com`).
+  3. Registered `LoggingSetting` in `config/tests/samples/create/harness.go` under MockGCP supported kinds.
+  4. Real GCP returns `loggingServiceAccountId` in JSON which is absent in protobuf `google.logging.v2.Settings`. Removed `.loggingServiceAccountId` in `mockgcp/mocklogging/normalize.go` and ignored it in `normalizeRepresentation` in `pkg/test/resourcefixture/golden_alignment_test.go`.
+  5. Executed `./hack/compare-mock` to generate `_http_mock.log` files and verified zero diff against authentic real GCP golden logs.
+  6. Verified all logging fixtures with `./dev/ci/presubmits/tests-e2e-fixtures-suite logging`.
+- **Impact**: Enables MockGCP testing for `LoggingSetting` in CI and local hermetic environments.
+
+
 
 
 
