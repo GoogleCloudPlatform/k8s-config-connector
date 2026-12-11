@@ -148,6 +148,7 @@ BLOCKED_KINDS=(
     "CloudTalentSolutionCompany"
     "CloudTalentSolutionTenant"
     "CloudTasksQueue"
+    "ComputeGlobalFrontendSetting"
     "ComputeHealthCheckService"
     "ComputeInstanceGroupManagerResizeRequest"
     "ComputeInstanceSetting"

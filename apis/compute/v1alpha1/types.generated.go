@@ -53,6 +53,7 @@
 // resource: ComputePreviewFeature:PreviewFeature
 // resource: ComputeInstanceSetting:InstanceSettings
 // resource: ComputeSnapshotSetting:SnapshotSettings
+// resource: ComputeGlobalFrontendSetting:GlobalFrontendSettings
 
 package v1alpha1
 
@@ -969,6 +970,45 @@ type FixedOrPercent struct {
 	// Specifies a percentage of instances between 0 to 100%, inclusive. For example, specify 80 for 80%.
 	// +kcc:proto:field=google.cloud.compute.v1.FixedOrPercent.percent
 	Percent *int32 `json:"percent,omitempty"`
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.cloud.compute.v1.GlobalFrontendSettings", skipping
+
+// +kcc:proto=google.cloud.compute.v1.GlobalFrontendSettings
+type GlobalFrontendSettings struct {
+	// Customer-settable bundle type.
+	//  Check the BundleType enum for the list of possible values.
+	// +kcc:proto:field=google.cloud.compute.v1.GlobalFrontendSettings.bundle_type
+	BundleType *string `json:"bundleType,omitempty"`
+
+	// Output only. [Output Only] Creation timestamp in RFC3339 text format.
+	// +kcc:proto:field=google.cloud.compute.v1.GlobalFrontendSettings.creation_timestamp
+	CreationTimestamp *string `json:"creationTimestamp,omitempty"`
+
+	// Output only. [Output Only] An optional description of this resource.
+	// +kcc:proto:field=google.cloud.compute.v1.GlobalFrontendSettings.description
+	Description *string `json:"description,omitempty"`
+
+	// Output only. For optimistic locking.
+	// +kcc:proto:field=google.cloud.compute.v1.GlobalFrontendSettings.etag
+	Etag *string `json:"etag,omitempty"`
+
+	// Output only. [Output Only] The unique identifier for the resource. This identifier is defined by the server.
+	// +kcc:proto:field=google.cloud.compute.v1.GlobalFrontendSettings.id
+	ID *uint64 `json:"id,omitempty"`
+
+	// Output only. [Output Only] Type of the resource. Always compute#globalFrontendSettings for global frontend settings.
+	// +kcc:proto:field=google.cloud.compute.v1.GlobalFrontendSettings.kind
+	Kind *string `json:"kind,omitempty"`
+
+	// Output only. [Output Only] Name of the resource.
+	// +kcc:proto:field=google.cloud.compute.v1.GlobalFrontendSettings.name
+	Name *string `json:"name,omitempty"`
+
+	// Output only. [Output Only] Server-defined URL for the resource.
+	// +kcc:proto:field=google.cloud.compute.v1.GlobalFrontendSettings.self_link
+	SelfLink *string `json:"selfLink,omitempty"`
 }
 */
 
@@ -5282,6 +5322,32 @@ type CrossSiteNetworkObservedState struct {
 
 	// Output only. [Output Only] Server-defined URL for the resource.
 	// +kcc:proto:field=google.cloud.compute.v1.CrossSiteNetwork.self_link
+	SelfLink *string `json:"selfLink,omitempty"`
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.cloud.compute.v1.GlobalFrontendSettings", skipping
+
+// +kcc:observedstate:proto=google.cloud.compute.v1.GlobalFrontendSettings
+type GlobalFrontendSettingsObservedState struct {
+	// Output only. [Output Only] Creation timestamp in RFC3339 text format.
+	// +kcc:proto:field=google.cloud.compute.v1.GlobalFrontendSettings.creation_timestamp
+	CreationTimestamp *string `json:"creationTimestamp,omitempty"`
+
+	// Output only. For optimistic locking.
+	// +kcc:proto:field=google.cloud.compute.v1.GlobalFrontendSettings.etag
+	Etag *string `json:"etag,omitempty"`
+
+	// Output only. [Output Only] The unique identifier for the resource. This identifier is defined by the server.
+	// +kcc:proto:field=google.cloud.compute.v1.GlobalFrontendSettings.id
+	ID *uint64 `json:"id,omitempty"`
+
+	// Output only. [Output Only] Type of the resource. Always compute#globalFrontendSettings for global frontend settings.
+	// +kcc:proto:field=google.cloud.compute.v1.GlobalFrontendSettings.kind
+	Kind *string `json:"kind,omitempty"`
+
+	// Output only. [Output Only] Server-defined URL for the resource.
+	// +kcc:proto:field=google.cloud.compute.v1.GlobalFrontendSettings.self_link
 	SelfLink *string `json:"selfLink,omitempty"`
 }
 */

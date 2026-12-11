@@ -1,5 +1,21 @@
 # Compute Service Journals
 
+### [2026-12-11] Greenfield Step 1a: Prepopulate direct KRM types, identity, and judgement queue for ComputeGlobalFrontendSetting
+- **Context**: Prepopulating direct KRM types, IdentityV2, reference, CRD, and `judgement_queue.yaml` for `ComputeGlobalFrontendSetting` under `compute.cnrm.cloud.google.com/v1alpha1` (issue #17811) following Greenfield Step 1a (`prepopulate/SKILL.md`).
+- **Proto & Services**:
+  - `GlobalFrontendSettings` represents project-level Global Frontend billing bundle settings in Compute Engine API v1 (`compute.googleapis.com`), accessed via `projects/{project}/global/globalFrontendSettings`.
+  - Appended `GlobalFrontendSettings`, request messages (`GetGlobalFrontendSettingRequest`, `PatchGlobalFrontendSettingRequest`), and `GlobalFrontendSettingsService` to `dev/tools/controllerbuilder/generate-proto.sh`, following the established Compute v1 pattern (`WireGroup`, `CrossSiteNetwork`, `InstantSnapshotGroup`, `RolloutPlan`).
+- **Prepopulation & Identity**:
+  - Added dedicated `generate-types` with `--prepopulate-resource` and `--include-skipped-output`, and `generate-identity` with `--pattern ComputeGlobalFrontendSetting="projects/{project}/global/globalFrontendSettings"` to `apis/compute/generate.sh`.
+  - Added `--skip-proto GlobalFrontendSettings` to `generate-mapper` in `apis/compute/generate.sh` as proto is managed via discovery/REST.
+  - Generated `computeglobalfrontendsetting_types.go`, `computeglobalfrontendsetting_identity.generated.go`, `computeglobalfrontendsetting_reference.generated.go`, `computeglobalfrontendsetting_identity_generated_test.go`, and CRD manifest.
+  - Added `ComputeGlobalFrontendSetting` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  - Kept review items in `apis/compute/judgement_queue.yaml` with status `open` for Step 1b triage.
+- **Verification**:
+  - Synchronized `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via golden test runner.
+  - Verified `apis/compute/generate.sh` idempotency.
+  - Passed `TestComputeGlobalFrontendSettingIdentity_Conformance`, `TestRegisteredTemplatesMatchCAI`, all tests in `apis/compute/...`, `pkg/controller/direct/compute/...`, and `tests/apichecks/...`.
+
 ### [2026-12-10] Greenfield Step 2: Implement direct controller, E2E fixtures, and fuzzer for ComputeWireGroup
 - **Context**: Implemented direct controller, round-trip fuzzer, and real-GCP recorded E2E fixtures for `ComputeWireGroup` (issue #17672) under `apis/compute/v1alpha1/` following Greenfield Step 2 (`generated/SKILL.md`).
 - **Implementation & Controller Design**:

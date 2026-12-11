@@ -253,6 +253,19 @@ ${CONTROLLERBUILDER} generate-identity \
   --api-version compute.cnrm.cloud.google.com/v1alpha1 \
   --resource ComputeSnapshotSetting:SnapshotSettings \
   --pattern ComputeSnapshotSetting="projects/{project}/global/snapshotSettings"
+
+${CONTROLLERBUILDER} generate-types \
+  --service google.cloud.compute.v1 \
+  --api-version compute.cnrm.cloud.google.com/v1alpha1 \
+  --resource ComputeGlobalFrontendSetting:GlobalFrontendSettings \
+  --include-skipped-output \
+  --prepopulate-resource
+
+${CONTROLLERBUILDER} generate-identity \
+  --service google.cloud.compute.v1 \
+  --api-version compute.cnrm.cloud.google.com/v1alpha1 \
+  --resource ComputeGlobalFrontendSetting:GlobalFrontendSettings \
+  --pattern ComputeGlobalFrontendSetting="projects/{project}/global/globalFrontendSettings"
 # --- v1beta1 ---
 ${CONTROLLERBUILDER} generate-types \
   --service google.cloud.compute.v1 \
@@ -314,6 +327,7 @@ ${CONTROLLERBUILDER} generate-mapper \
   --api-version compute.cnrm.cloud.google.com/v1beta1 \
   --include-skipped-output \
   --prepopulate-resource \
+  --skip-proto GlobalFrontendSettings \
   --skip-proto GlobalVmExtensionPolicy \
   --skip-proto GlobalVmExtensionPolicyExtensionPolicy \
   --skip-proto GlobalVmExtensionPolicyInstanceSelector \
