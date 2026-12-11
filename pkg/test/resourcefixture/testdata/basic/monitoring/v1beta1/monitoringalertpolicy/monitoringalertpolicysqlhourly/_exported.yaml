@@ -24,6 +24,7 @@ spec:
         comparison: COMPARISON_GT
         threshold: 20
     displayName: SQL Log Alert Condition Hourly
+    name: projects/${projectId}/alertPolicies/${alertPolicyId}/conditions/${conditionId}
   displayName: Test SQL Alert Policy Hourly
   enabled: true
   resourceID: ${alertPolicyId}

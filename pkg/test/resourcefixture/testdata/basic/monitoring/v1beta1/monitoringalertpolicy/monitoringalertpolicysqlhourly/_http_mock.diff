@@ -160,17 +160,12 @@
 < X-Xss-Protection: 0
 ---
 > OK
-352,353c337
-<       "displayName": "SQL Log Alert Condition Hourly",
-<       "name": "projects/${projectId}/alertPolicies/${alertPolicyID}/conditions/${conditionID}"
----
->       "displayName": "SQL Log Alert Condition Hourly"
-375,376c359
+375,376c360
 < GET https://monitoring.googleapis.com/v3/projects/${projectId}/alertPolicies/${alertPolicyID}?alt=json
 < Content-Type: application/json
 ---
 > GRPC /google.monitoring.v3.AlertPolicyService/GetAlertPolicy
-378,386c361,365
+378,386c362,366
 < 200 OK
 < Content-Type: application/json; charset=UTF-8
 < Server: ESF
@@ -186,18 +181,13 @@
 > }
 > 
 > OK
-403,404c382
-<       "displayName": "SQL Log Alert Condition Hourly",
-<       "name": "projects/${projectId}/alertPolicies/${alertPolicyID}/conditions/${conditionID}"
----
->       "displayName": "SQL Log Alert Condition Hourly"
-426,427c404,405
+426,427c406,407
 < DELETE https://monitoring.googleapis.com/v3/projects/${projectId}/alertPolicies/${alertPolicyID}?alt=json
 < Content-Type: application/json
 ---
 > # Phase: DELETE
 > GRPC /google.monitoring.v3.AlertPolicyService/DeleteAlertPolicy
-429,437c407,411
+429,437c409,413
 < 200 OK
 < Content-Type: application/json; charset=UTF-8
 < Server: ESF

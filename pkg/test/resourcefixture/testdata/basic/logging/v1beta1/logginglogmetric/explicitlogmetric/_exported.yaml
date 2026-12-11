@@ -15,7 +15,7 @@ spec:
     displayName: ""
     launchStage: ""
     metricKind: DELTA
-    unit: "1"
+    unit: ""
     valueType: DISTRIBUTION
   projectRef:
     external: ${projectId}

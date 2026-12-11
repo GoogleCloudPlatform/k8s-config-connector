@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://run.googleapis.com/v2/projects/${projectId}/locations/us-central1/jobs/${jobID}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
@@ -70,6 +71,7 @@ X-Xss-Protection: 0
     "latestCreatedExecution": {},
     "launchStage": 4,
     "name": "projects/${projectId}/locations/us-central1/jobs/runjob-${uniqueId}",
+    "observedGeneration": "1",
     "template": {
       "taskCount": 1,
       "template": {
@@ -133,6 +135,7 @@ X-Xss-Protection: 0
     "latestCreatedExecution": {},
     "launchStage": "GA",
     "name": "projects/${projectId}/locations/us-central1/jobs/runjob-${uniqueId}",
+    "observedGeneration": "1",
     "template": {
       "taskCount": 1,
       "template": {
@@ -175,6 +178,7 @@ X-Xss-Protection: 0
     "latestCreatedExecution": {},
     "launchStage": "GA",
     "name": "projects/${projectId}/locations/us-central1/jobs/runjob-${uniqueId}",
+    "observedGeneration": "1",
     "template": {
       "taskCount": 1,
       "template": {
@@ -473,6 +477,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 GET https://us-central1-cloudresourcemanager.googleapis.com/v3/tagBindings?%24alt=json%3Benum-encoding%3Dint&parent=%2F%2Frun.googleapis.com%2Fprojects%2F${projectId}%2Flocations%2Fus-central1%2Fjobs%2F${jobID}
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
@@ -722,6 +727,7 @@ X-Xss-Protection: 0
   "latestCreatedExecution": {},
   "launchStage": 4,
   "name": "projects/${projectId}/locations/us-central1/jobs/runjob-${uniqueId}",
+  "observedGeneration": "1",
   "template": {
     "taskCount": 1,
     "template": {
@@ -783,6 +789,7 @@ X-Xss-Protection: 0
     "latestCreatedExecution": {},
     "launchStage": 4,
     "name": "projects/${projectId}/locations/us-central1/jobs/runjob-${uniqueId}",
+    "observedGeneration": "1",
     "template": {
       "taskCount": 1,
       "template": {
@@ -846,6 +853,7 @@ X-Xss-Protection: 0
     "latestCreatedExecution": {},
     "launchStage": "GA",
     "name": "projects/${projectId}/locations/us-central1/jobs/runjob-${uniqueId}",
+    "observedGeneration": "1",
     "template": {
       "taskCount": 1,
       "template": {
@@ -888,6 +896,7 @@ X-Xss-Protection: 0
     "latestCreatedExecution": {},
     "launchStage": "GA",
     "name": "projects/${projectId}/locations/us-central1/jobs/runjob-${uniqueId}",
+    "observedGeneration": "1",
     "template": {
       "taskCount": 1,
       "template": {

@@ -54,7 +54,7 @@ func (s *dataStoreService) CreateDataStore(ctx context.Context, req *pb.CreateDa
 	obj.NaturalLanguageQueryUnderstandingConfig = &pb.NaturalLanguageQueryUnderstandingConfig{
 		Mode: pb.NaturalLanguageQueryUnderstandingConfig_Mode(2),
 	}
-	obj.SolutionTypes = []pb.SolutionType{pb.SolutionType(2)}
+	obj.SolutionTypes = req.GetDataStore().GetSolutionTypes()
 
 	if err := s.storage.Create(ctx, fqn, obj); err != nil {
 		return nil, err

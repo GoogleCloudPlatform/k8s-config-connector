@@ -508,7 +508,7 @@ func unmarshalDynamicJSON(reg *descriptorRegistry, msgDesc protoreflect.MessageD
 	s = strings.ReplaceAll(s, `"111111111111111111111"`, `"1"`)
 	// Replace KCC's epoch millisecond timestamp placeholder ("123456789") with RFC3339
 	// when validating against protobuf schema expecting google.protobuf.Timestamp.
-	if msgDesc.FullName() != "google.cloud.bigquery.connection.v1.Connection" {
+	if !strings.HasPrefix(string(msgDesc.FullName()), "google.cloud.bigquery.") {
 		s = strings.ReplaceAll(s, `"123456789"`, `"1973-11-29T21:33:09Z"`)
 	}
 	// Replace KCC's normalized numeric placeholders ("${projectNumber}", "${organizationID}",
@@ -525,6 +525,8 @@ func unmarshalDynamicJSON(reg *descriptorRegistry, msgDesc protoreflect.MessageD
 	dynMsg := dynamicpb.NewMessage(msgDesc)
 	switch msgDesc.FullName() {
 	case "google.cloud.orchestration.airflow.service.v1.Environment",
+		"google.cloud.bigquery.v2.Table",
+		"google.cloud.discoveryengine.v1.DataStore",
 		"google.cloud.dataform.v1.WorkflowConfig",
 		"google.cloud.contactcenterinsights.v1.Conversation",
 		"google.cloud.contactcenterinsights.v1.QaScorecardRevision",

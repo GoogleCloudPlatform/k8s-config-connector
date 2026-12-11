@@ -391,12 +391,13 @@ func (s *tablesServer) UpdateTable(ctx context.Context, req *pb.UpdateTableReque
 	updated.LastModifiedTime = PtrTo(uint64(now.UnixMilli()))
 	updated.Description = req.GetTable().Description
 	updated.FriendlyName = req.GetTable().FriendlyName
-	updated.Schema = req.GetTable().GetSchema()
+	if req.GetTable().GetSchema() != nil && len(req.GetTable().GetSchema().GetFields()) > 0 {
+		updated.Schema = req.GetTable().GetSchema()
+	}
 	if updated.GetExternalDataConfiguration() != nil {
 		updated.RequirePartitionFilter = PtrTo(req.GetTable().GetRequirePartitionFilter())
 		updated.ExternalDataConfiguration = req.GetTable().ExternalDataConfiguration
 	}
-	updated.Schema = req.GetTable().Schema
 	updated.ExpirationTime = req.GetTable().ExpirationTime
 
 	updated.Etag = PtrTo(computeEtag(updated))
@@ -408,26 +409,25 @@ func (s *tablesServer) UpdateTable(ctx context.Context, req *pb.UpdateTableReque
 
 	if req.GetTable().View != nil {
 		if strings.HasPrefix(ValueOf(req.GetTable().View.Query), "SELECT distinct dt, user_id, guid FROM") {
-			updated.Schema = &pb.TableSchema{}
-			updated.Schema.Fields = []*pb.TableFieldSchema{
-				{
-					Mode:        PtrTo("NULLABLE"),
-					Name:        PtrTo("dt"),
-					Type:        PtrTo("DATE"),
-					Description: PtrTo("dt"),
-				},
-				{
-					Mode:        PtrTo("NULLABLE"),
-					Name:        PtrTo("user_id"),
-					Type:        PtrTo("STRING"),
-					Description: PtrTo("user_id"),
-				},
-				{
-					Mode:        PtrTo("NULLABLE"),
-					Name:        PtrTo("guid"),
-					Type:        PtrTo("STRING"),
-					Description: PtrTo("guid"),
-				},
+			if len(req.GetTable().GetSchema().GetFields()) < 3 {
+				updated.Schema = &pb.TableSchema{}
+				updated.Schema.Fields = []*pb.TableFieldSchema{
+					{
+						Mode: PtrTo("NULLABLE"),
+						Name: PtrTo("dt"),
+						Type: PtrTo("DATE"),
+					},
+					{
+						Mode: PtrTo("NULLABLE"),
+						Name: PtrTo("user_id"),
+						Type: PtrTo("STRING"),
+					},
+					{
+						Mode: PtrTo("NULLABLE"),
+						Name: PtrTo("guid"),
+						Type: PtrTo("STRING"),
+					},
+				}
 			}
 		}
 	}
