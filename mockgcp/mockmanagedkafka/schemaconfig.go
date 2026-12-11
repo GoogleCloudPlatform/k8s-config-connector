@@ -44,6 +44,10 @@ func (n *schemaConfigName) String() string {
 	return fmt.Sprintf("projects/%s/locations/%s/schemaRegistries/%s/config", n.Project.ID, n.Location, n.SchemaRegistry)
 }
 
+func (n *schemaConfigName) Parent() string {
+	return fmt.Sprintf("projects/%s/locations/%s/schemaRegistries/%s", n.Project.ID, n.Location, n.SchemaRegistry)
+}
+
 func (s *MockService) parseSchemaConfigName(name string) (*schemaConfigName, error) {
 	tokens := strings.Split(name, "/")
 	if (len(tokens) == 7 || len(tokens) == 8) && tokens[0] == "projects" && tokens[2] == "locations" && tokens[4] == "schemaRegistries" && tokens[6] == "config" {
@@ -72,6 +76,15 @@ func (s *managedKafkaSchemaRegistry) GetSchemaConfig(ctx context.Context, req *s
 		return nil, err
 	}
 
+	parentRegistry := &schemaregistrypb.SchemaRegistry{}
+	parentFQN := name.Parent()
+	if err := s.storage.Get(ctx, parentFQN, parentRegistry); err != nil {
+		if status.Code(err) == codes.NotFound {
+			return nil, status.Errorf(codes.NotFound, "Resource not found (resource=%s).", parentFQN)
+		}
+		return nil, err
+	}
+
 	fqn := name.String()
 
 	obj := &schemaregistrypb.SchemaConfig{}
@@ -88,6 +101,15 @@ func (s *managedKafkaSchemaRegistry) GetSchemaConfig(ctx context.Context, req *s
 func (s *managedKafkaSchemaRegistry) UpdateSchemaConfig(ctx context.Context, req *schemaregistrypb.UpdateSchemaConfigRequest) (*schemaregistrypb.SchemaConfig, error) {
 	name, err := s.parseSchemaConfigName(req.GetName())
 	if err != nil {
+		return nil, err
+	}
+
+	parentRegistry := &schemaregistrypb.SchemaRegistry{}
+	parentFQN := name.Parent()
+	if err := s.storage.Get(ctx, parentFQN, parentRegistry); err != nil {
+		if status.Code(err) == codes.NotFound {
+			return nil, status.Errorf(codes.NotFound, "Resource not found (resource=%s).", parentFQN)
+		}
 		return nil, err
 	}
 
@@ -123,6 +145,15 @@ func (s *managedKafkaSchemaRegistry) UpdateSchemaConfig(ctx context.Context, req
 func (s *managedKafkaSchemaRegistry) DeleteSchemaConfig(ctx context.Context, req *schemaregistrypb.DeleteSchemaConfigRequest) (*schemaregistrypb.SchemaConfig, error) {
 	name, err := s.parseSchemaConfigName(req.GetName())
 	if err != nil {
+		return nil, err
+	}
+
+	parentRegistry := &schemaregistrypb.SchemaRegistry{}
+	parentFQN := name.Parent()
+	if err := s.storage.Get(ctx, parentFQN, parentRegistry); err != nil {
+		if status.Code(err) == codes.NotFound {
+			return nil, status.Errorf(codes.NotFound, "Resource not found (resource=%s).", parentFQN)
+		}
 		return nil, err
 	}
 
