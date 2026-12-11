@@ -63,25 +63,19 @@ spec:
             description: RetailGenerativeQuestionsFeatureConfigSpec defines the desired
               state of RetailGenerativeQuestionsFeatureConfig
             properties:
-              catalog:
-                description: 'Required. Resource name of the affected catalog. Format:
-                  projects/{project}/locations/{location}/catalogs/{catalog}'
-                type: string
               featureEnabled:
                 description: 'Optional. Determines whether questions will be used
                   at serving time. Note: This feature cannot be enabled until initial
                   data requirements are satisfied.'
                 type: boolean
-              location:
-                description: The location of this resource.
-                type: string
               minimumProducts:
                 description: Optional. Minimum number of products in the response
                   to trigger follow-up questions. Value must be 0 or positive.
                 format: int32
                 type: integer
-              projectRef:
-                description: The project that this resource belongs to.
+              parentRef:
+                description: The RetailCatalog this RetailGenerativeQuestionsFeatureConfig
+                  is created under.
                 oneOf:
                 - not:
                     required:
@@ -98,28 +92,21 @@ spec:
                   - external
                 properties:
                   external:
-                    description: The `projectID` field of a project, when not managed
-                      by Config Connector.
-                    type: string
-                  kind:
-                    description: The kind of the Project resource; optional but must
-                      be `Project` if provided.
+                    description: A reference to an externally managed RetailCatalog
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/catalogs/{{catalogID}}".
                     type: string
                   name:
-                    description: The `name` field of a `Project` resource.
+                    description: The name of a RetailCatalog resource.
                     type: string
                   namespace:
-                    description: The `namespace` field of a `Project` resource.
+                    description: The namespace of a RetailCatalog resource.
                     type: string
                 type: object
-              resourceID:
-                description: The RetailGenerativeQuestionsFeatureConfig name. If not
-                  given, the metadata.name will be used.
-                type: string
+                x-kubernetes-validations:
+                - message: parentRef is immutable
+                  rule: self == oldSelf
             required:
-            - catalog
-            - location
-            - projectRef
+            - parentRef
             type: object
           status:
             description: RetailGenerativeQuestionsFeatureConfigStatus defines the

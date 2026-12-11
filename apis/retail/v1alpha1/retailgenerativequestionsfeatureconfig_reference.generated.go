@@ -36,7 +36,7 @@ var _ refs.Ref = &RetailGenerativeQuestionsFeatureConfigRef{}
 // RetailGenerativeQuestionsFeatureConfigRef is a reference to a GCP RetailGenerativeQuestionsFeatureConfig resource.
 type RetailGenerativeQuestionsFeatureConfigRef struct {
 	// A reference to an externally managed RetailGenerativeQuestionsFeatureConfig resource.
-	// Should be in the format "projects/{{projectID}}/locations/{{location}}/catalogs/{{catalogID}}".
+	// Should be in the format "projects/{{projectID}}/locations/{{location}}/catalogs/{{catalogID}}/generativeQuestionFeature".
 	External string `json:"external,omitempty"`
 
 	// The name of a RetailGenerativeQuestionsFeatureConfig resource.
