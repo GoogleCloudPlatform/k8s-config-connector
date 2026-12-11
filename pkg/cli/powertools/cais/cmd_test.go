@@ -1448,6 +1448,28 @@ func TestGoldenIdentitiesYamlFiles(t *testing.T) {
 				}
 			}
 
+			// Inject status.externalRef for ComputeCrossSiteNetwork to simulate a reconciled cross-site network in static unit tests.
+			if u.GetKind() == "ComputeCrossSiteNetwork" && u.GroupVersionKind().Group == "compute.cnrm.cloud.google.com" {
+				if extRef, ok, _ := unstructured.NestedString(u.Object, "status", "externalRef"); !ok || extRef == "" {
+					projectID, _, _ := unstructured.NestedString(u.Object, "spec", "projectRef", "external")
+					projectID = strings.TrimPrefix(projectID, "projects/")
+					if projectID == "" {
+						projectID = annotations["cnrm.cloud.google.com/project-id"]
+					}
+					if projectID == "" {
+						projectID = "mock-project"
+					}
+					networkID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+					if networkID == "" {
+						networkID = u.GetName()
+					}
+					extRef := fmt.Sprintf("projects/%s/global/crossSiteNetworks/%s", projectID, networkID)
+					if err := unstructured.SetNestedField(u.Object, extRef, "status", "externalRef"); err != nil {
+						t.Fatalf("failed to inject status.externalRef for ComputeCrossSiteNetwork %s: %v", u.GetName(), err)
+					}
+				}
+			}
+
 			// If the identity is server-generated, and not specified, inject a spec.resourceID value.
 			gk := u.GroupVersionKind().GroupKind()
 			if obj, err := kccscheme.NewObject(gk); err == nil {

@@ -1,0 +1,38 @@
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/crossSiteNetworks/computewiregroup-maximal-dep-${uniqueId}
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+  "description": "",
+  "id": "000000000000000000000",
+  "kind": "compute#crossSiteNetwork",
+  "name": "computewiregroup-maximal-dep-${uniqueId}",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/crossSiteNetworks/computewiregroup-maximal-dep-${uniqueId}"
+}
+
+---
+
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/crossSiteNetworks/computewiregroup-maximal-dep-${uniqueId}/wireGroups/computewiregroup-maximal-${uniqueId}
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "adminEnabled": false,
+  "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+  "description": "Updated description for maximal wire group",
+  "id": "000000000000000000000",
+  "kind": "compute#wireGroup",
+  "name": "computewiregroup-maximal-${uniqueId}",
+  "reconciling": false,
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/crossSiteNetworks/computewiregroup-maximal-dep-${uniqueId}/wireGroups/computewiregroup-maximal-${uniqueId}",
+  "wireProperties": {
+    "bandwidthAllocation": "ALLOCATE_PER_WIRE",
+    "bandwidthUnmetered": "20",
+    "faultResponse": "NONE"
+  }
+}
