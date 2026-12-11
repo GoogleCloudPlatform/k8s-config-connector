@@ -1,5 +1,25 @@
 # Compute Service Journals
 
+### [2026-12-11] Greenfield Step 1b: Triage judgement queue and finalize direct KRM types and identity for ComputeInstanceSetting
+- **Context**: Triaged and finalized direct KRM types, identity, and references for `ComputeInstanceSetting` (issue #17849) under `compute.cnrm.cloud.google.com/v1alpha1` following Greenfield Step 1b (`judgement/SKILL.md`).
+- **Hierarchy, Pattern & Identity**:
+  - `InstanceSettings` in Compute Engine v1 API is a singleton resource per zone at `projects/{project}/zones/{zone}/instanceSettings`.
+  - Modeled under root scope (`projects/{project}/zones/{zone}`) using required `spec.projectRef` and required `spec.location` (representing zone matching Compute conventions).
+  - Removed inapplicable `spec.resourceID` since the resource is a singleton with a fixed URL suffix (`instanceSettings`).
+  - Verified `ComputeInstanceSettingIdentityFormat` (`projects/{project}/zones/{zone}/instanceSettings`) and `TestComputeInstanceSettingIdentity_Conformance`.
+- **Field & Struct Adjustments**:
+  - Moved `InstanceSettingsMetadata` into `computeinstancesetting_types.go`, removing output-only `Kind` (`compute#metadata`) from Spec.
+  - Kept `spec.fingerprint` for optimistic locking per Compute API requirements.
+  - Moved output-only `zone` from Spec to `status.observedState.zone`.
+  - Confirmed server-set `kind` (`compute#instance_settings`) is retained in `status.observedState.kind`.
+  - Updated resource docs link to `https://cloud.google.com/compute/docs/reference/rest/v1/instanceSettings`.
+- **Judgement Queue Resolutions**:
+  - Resolved all 7 entries for `ComputeInstanceSetting` in `apis/compute/judgement_queue.yaml`.
+- **Verification**:
+  - Generated CRDs and pruned types via `dev/tasks/generate-crds`.
+  - Updated golden exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+  - Passed all unit tests in `apis/compute/...`, `pkg/controller/direct/compute/...`, `pkg/gcpurls/...`, and `tests/apichecks/...`.
+
 ### [2026-12-11] Greenfield Step 1b: Triage judgement queue and finalize direct KRM types and identity for ComputeSnapshotSetting
 - **Context**: Triaged and finalized direct KRM types, identity, and references for `ComputeSnapshotSetting` (issue #17858) under `compute.cnrm.cloud.google.com/v1alpha1` following Greenfield Step 1b (`judgement/SKILL.md`).
 - **Hierarchy & Parent Resolution**:

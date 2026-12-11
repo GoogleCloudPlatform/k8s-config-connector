@@ -3083,6 +3083,7 @@ func ComputeInstanceSettingObservedState_v1alpha1_FromProto(mapCtx *direct.MapCo
 	}
 	out := &krmcomputev1alpha1.ComputeInstanceSettingObservedState{}
 	out.Kind = in.Kind
+	out.Zone = in.Zone
 	return out
 }
 func ComputeInstanceSettingObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeInstanceSettingObservedState) *pb.InstanceSettings {
@@ -3091,6 +3092,7 @@ func ComputeInstanceSettingObservedState_v1alpha1_ToProto(mapCtx *direct.MapCont
 	}
 	out := &pb.InstanceSettings{}
 	out.Kind = in.Kind
+	out.Zone = in.Zone
 	return out
 }
 func ComputeInstanceSettingSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InstanceSettings) *krmcomputev1alpha1.ComputeInstanceSettingSpec {
@@ -3100,7 +3102,6 @@ func ComputeInstanceSettingSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in
 	out := &krmcomputev1alpha1.ComputeInstanceSettingSpec{}
 	out.Fingerprint = in.Fingerprint
 	out.Metadata = InstanceSettingsMetadata_v1alpha1_FromProto(mapCtx, in.GetMetadata())
-	out.Zone = in.Zone
 	return out
 }
 func ComputeInstanceSettingSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeInstanceSettingSpec) *pb.InstanceSettings {
@@ -3110,7 +3111,6 @@ func ComputeInstanceSettingSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *
 	out := &pb.InstanceSettings{}
 	out.Fingerprint = in.Fingerprint
 	out.Metadata = InstanceSettingsMetadata_v1alpha1_ToProto(mapCtx, in.Metadata)
-	out.Zone = in.Zone
 	return out
 }
 
@@ -8339,7 +8339,7 @@ func InstanceSettingsMetadata_v1alpha1_FromProto(mapCtx *direct.MapContext, in *
 	}
 	out := &krmcomputev1alpha1.InstanceSettingsMetadata{}
 	out.Items = in.Items
-	out.Kind = in.Kind
+	// MISSING: Kind
 	return out
 }
 func InstanceSettingsMetadata_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.InstanceSettingsMetadata) *pb.InstanceSettingsMetadata {
@@ -8348,7 +8348,7 @@ func InstanceSettingsMetadata_v1alpha1_ToProto(mapCtx *direct.MapContext, in *kr
 	}
 	out := &pb.InstanceSettingsMetadata{}
 	out.Items = in.Items
-	out.Kind = in.Kind
+	// MISSING: Kind
 	return out
 }
 func InstantSnapshotGroupResourceStatus_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InstantSnapshotGroupResourceStatus) *krmcomputev1alpha1.InstantSnapshotGroupResourceStatus {
