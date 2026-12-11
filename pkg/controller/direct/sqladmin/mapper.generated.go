@@ -30,6 +30,94 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 )
 
+func CustomerManagedCertificate_FromProto(mapCtx *direct.MapContext, in *pb.CustomerManagedCertificate) *krm.CustomerManagedCertificate {
+	if in == nil {
+		return nil
+	}
+	out := &krm.CustomerManagedCertificate{}
+	out.CertificateType = direct.Enum_FromProto(mapCtx, in.GetCertificateType())
+	out.Content = in.GetContent()
+	// MISSING: FilePath
+	return out
+}
+func CustomerManagedCertificate_ToProto(mapCtx *direct.MapContext, in *krm.CustomerManagedCertificate) *pb.CustomerManagedCertificate {
+	if in == nil {
+		return nil
+	}
+	out := &pb.CustomerManagedCertificate{}
+	out.CertificateType = direct.Enum_ToProto[pb.CertificateType](mapCtx, in.CertificateType)
+	out.Content = in.Content
+	// MISSING: FilePath
+	return out
+}
+func CustomerManagedCertificateObservedState_FromProto(mapCtx *direct.MapContext, in *pb.CustomerManagedCertificate) *krm.CustomerManagedCertificateObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.CustomerManagedCertificateObservedState{}
+	// MISSING: CertificateType
+	// MISSING: Content
+	out.FilePath = direct.LazyPtr(in.GetFilePath())
+	return out
+}
+func CustomerManagedCertificateObservedState_ToProto(mapCtx *direct.MapContext, in *krm.CustomerManagedCertificateObservedState) *pb.CustomerManagedCertificate {
+	if in == nil {
+		return nil
+	}
+	out := &pb.CustomerManagedCertificate{}
+	// MISSING: CertificateType
+	// MISSING: Content
+	out.FilePath = direct.ValueOf(in.FilePath)
+	return out
+}
+func DNSEntry_FromProto(mapCtx *direct.MapContext, in *pb.DNSEntry) *krm.DNSEntry {
+	if in == nil {
+		return nil
+	}
+	out := &krm.DNSEntry{}
+	out.DNS = direct.LazyPtr(in.GetDns())
+	out.IPV4Address = direct.LazyPtr(in.GetIpv4Address())
+	return out
+}
+func DNSEntry_ToProto(mapCtx *direct.MapContext, in *krm.DNSEntry) *pb.DNSEntry {
+	if in == nil {
+		return nil
+	}
+	out := &pb.DNSEntry{}
+	out.Dns = direct.ValueOf(in.DNS)
+	out.Ipv4Address = direct.ValueOf(in.IPV4Address)
+	return out
+}
+
+/* found existing non-generated mapping function "DiskEncryptionConfiguration_FromProto", skipping
+func DiskEncryptionConfiguration_FromProto(mapCtx *direct.MapContext, in *pb.DiskEncryptionConfiguration) *krm.DiskEncryptionConfiguration {
+	if in == nil {
+		return nil
+	}
+	out := &krm.DiskEncryptionConfiguration{}
+	// MISSING: KMSKeyName
+	// MISSING: Kind
+	// MISSING: ConfidentialMode
+	// MISSING: CmekSourceLogEncryptionEnforced
+	return out
+}
+*/
+
+/*
+found existing non-generated mapping function "DiskEncryptionConfiguration_ToProto", skipping
+
+	func DiskEncryptionConfiguration_ToProto(mapCtx *direct.MapContext, in *krm.DiskEncryptionConfiguration) *pb.DiskEncryptionConfiguration {
+		if in == nil {
+			return nil
+		}
+		out := &pb.DiskEncryptionConfiguration{}
+		// MISSING: KMSKeyName
+		// MISSING: Kind
+		// MISSING: ConfidentialMode
+		// MISSING: CmekSourceLogEncryptionEnforced
+		return out
+	}
+*/
 func DiskEncryptionStatus_FromProto(mapCtx *direct.MapContext, in *pb.DiskEncryptionStatus) *krm.DiskEncryptionStatus {
 	if in == nil {
 		return nil
@@ -83,6 +171,7 @@ func SQLAdminBackupObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Bac
 	out.Type = direct.Enum_FromProto(mapCtx, in.GetType())
 	out.WindowStartTime = direct.StringTimestamp_FromProto(mapCtx, in.GetWindowStartTime())
 	// MISSING: SelfLink
+	// MISSING: DatabaseVersion
 	out.DiskEncryptionStatus = DiskEncryptionStatus_FromProto(mapCtx, in.GetDiskEncryptionStatus())
 	out.TimeZone = direct.LazyPtr(in.GetTimeZone())
 	// MISSING: MaxChargeableBytes
@@ -103,6 +192,7 @@ func SQLAdminBackupObservedState_ToProto(mapCtx *direct.MapContext, in *krm.SQLA
 	out.Type = direct.Enum_ToProto[pb.SqlBackupRunType](mapCtx, in.Type)
 	out.WindowStartTime = direct.StringTimestamp_ToProto(mapCtx, in.WindowStartTime)
 	// MISSING: SelfLink
+	// MISSING: DatabaseVersion
 	out.DiskEncryptionStatus = DiskEncryptionStatus_ToProto(mapCtx, in.DiskEncryptionStatus)
 	out.TimeZone = direct.ValueOf(in.TimeZone)
 	// MISSING: MaxChargeableBytes
@@ -120,6 +210,7 @@ func SQLAdminBackupSpec_FromProto(mapCtx *direct.MapContext, in *pb.BackupRun) *
 	}
 	// MISSING: SelfLink
 	out.Location = direct.LazyPtr(in.GetLocation())
+	// MISSING: DatabaseVersion
 	out.DiskEncryptionConfiguration = DiskEncryptionConfiguration_FromProto(mapCtx, in.GetDiskEncryptionConfiguration())
 	out.BackupKind = direct.Enum_FromProto(mapCtx, in.GetBackupKind())
 	// MISSING: MaxChargeableBytes
@@ -137,8 +228,47 @@ func SQLAdminBackupSpec_ToProto(mapCtx *direct.MapContext, in *krm.SQLAdminBacku
 	}
 	// MISSING: SelfLink
 	out.Location = direct.ValueOf(in.Location)
+	// MISSING: DatabaseVersion
 	out.DiskEncryptionConfiguration = DiskEncryptionConfiguration_ToProto(mapCtx, in.DiskEncryptionConfiguration)
 	out.BackupKind = direct.Enum_ToProto[pb.SqlBackupKind](mapCtx, in.BackupKind)
 	// MISSING: MaxChargeableBytes
+	return out
+}
+func SQLAdminCustomerManagedCertificateConfigObservedState_FromProto(mapCtx *direct.MapContext, in *pb.CustomerManagedCertificateConfig) *krm.SQLAdminCustomerManagedCertificateConfigObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.SQLAdminCustomerManagedCertificateConfigObservedState{}
+	out.Bundle = direct.LazyPtr(in.GetBundle())
+	out.CustomerManagedCertificates = direct.Slice_FromProto(mapCtx, in.CustomerManagedCertificates, CustomerManagedCertificateObservedState_FromProto)
+	return out
+}
+func SQLAdminCustomerManagedCertificateConfigObservedState_ToProto(mapCtx *direct.MapContext, in *krm.SQLAdminCustomerManagedCertificateConfigObservedState) *pb.CustomerManagedCertificateConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.CustomerManagedCertificateConfig{}
+	out.Bundle = direct.ValueOf(in.Bundle)
+	out.CustomerManagedCertificates = direct.Slice_ToProto(mapCtx, in.CustomerManagedCertificates, CustomerManagedCertificateObservedState_ToProto)
+	return out
+}
+func SQLAdminCustomerManagedCertificateConfigSpec_FromProto(mapCtx *direct.MapContext, in *pb.CustomerManagedCertificateConfig) *krm.SQLAdminCustomerManagedCertificateConfigSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.SQLAdminCustomerManagedCertificateConfigSpec{}
+	out.Intent = direct.Enum_FromProto(mapCtx, in.GetIntent())
+	out.PrimaryDNSRecord = DNSEntry_FromProto(mapCtx, in.GetPrimaryDnsRecord())
+	out.CustomerManagedCertificates = direct.Slice_FromProto(mapCtx, in.CustomerManagedCertificates, CustomerManagedCertificate_FromProto)
+	return out
+}
+func SQLAdminCustomerManagedCertificateConfigSpec_ToProto(mapCtx *direct.MapContext, in *krm.SQLAdminCustomerManagedCertificateConfigSpec) *pb.CustomerManagedCertificateConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.CustomerManagedCertificateConfig{}
+	out.Intent = direct.Enum_ToProto[pb.Intent](mapCtx, in.Intent)
+	out.PrimaryDnsRecord = DNSEntry_ToProto(mapCtx, in.PrimaryDNSRecord)
+	out.CustomerManagedCertificates = direct.Slice_ToProto(mapCtx, in.CustomerManagedCertificates, CustomerManagedCertificate_ToProto)
 	return out
 }
