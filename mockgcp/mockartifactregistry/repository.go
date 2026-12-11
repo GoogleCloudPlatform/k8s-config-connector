@@ -186,6 +186,19 @@ func (s *ArtifactRegistryV1) DeleteRepository(ctx context.Context, req *pb.Delet
 		}
 	}
 
+	// Also delete any attachments in the repository
+	attachmentKind := (&pb.Attachment{}).ProtoReflect().Descriptor()
+	var attachmentsToDelete []string
+	if err := s.storage.List(ctx, attachmentKind, storage.ListOptions{Prefix: fqn + "/attachments/"}, func(obj proto.Message) error {
+		attachment := obj.(*pb.Attachment)
+		attachmentsToDelete = append(attachmentsToDelete, attachment.GetName())
+		return nil
+	}); err == nil {
+		for _, a := range attachmentsToDelete {
+			_ = s.storage.Delete(ctx, a, &pb.Attachment{})
+		}
+	}
+
 	lroPrefix := fmt.Sprintf("projects/%s/locations/%s", name.Project.ID, name.Location)
 	lroMetadata := &pb.OperationMetadata{}
 	return s.operations.StartLRO(ctx, lroPrefix, lroMetadata, func() (proto.Message, error) {

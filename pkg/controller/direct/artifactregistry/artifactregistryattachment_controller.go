@@ -195,7 +195,12 @@ func (a *AttachmentAdapter) Update(ctx context.Context, updateOp *directbase.Upd
 		a.actual,
 		ArtifactRegistryAttachmentSpec_v1alpha1_FromProto,
 		ArtifactRegistryAttachmentSpec_v1alpha1_ToProto,
-		nil,
+		func(ctx context.Context, p *artifactregistrypb.Attachment) error {
+			if p != nil && p.Annotations != nil {
+				delete(p.Annotations, "artifactregistry.attachment_namespace")
+			}
+			return nil
+		},
 	)
 	if err != nil {
 		return err

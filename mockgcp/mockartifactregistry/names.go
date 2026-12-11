@@ -123,3 +123,42 @@ func (s *MockService) parseProjectSettingsName(name string) (*projectSettingsNam
 		return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
 	}
 }
+
+type attachmentName struct {
+	Project    *projects.ProjectData
+	Location   string
+	Repository string
+	Attachment string
+}
+
+func (n *attachmentName) String() string {
+	return "projects/" + n.Project.ID + "/locations/" + n.Location + "/repositories/" + n.Repository + "/attachments/" + n.Attachment
+}
+
+func (n *attachmentName) Parent() string {
+	return "projects/" + n.Project.ID + "/locations/" + n.Location + "/repositories/" + n.Repository
+}
+
+// parseAttachmentName parses a string into an attachmentName.
+// The expected form is projects/<projectID>/locations/<region>/repositories/<repositoryName>/attachments/<attachmentName>
+func (s *MockService) parseAttachmentName(name string) (*attachmentName, error) {
+	tokens := strings.Split(name, "/")
+
+	if len(tokens) == 8 && tokens[0] == "projects" && tokens[2] == "locations" && tokens[4] == "repositories" && tokens[6] == "attachments" {
+		project, err := s.Projects.GetProjectByIDOrNumber(tokens[1])
+		if err != nil {
+			return nil, err
+		}
+
+		name := &attachmentName{
+			Project:    project,
+			Location:   tokens[3],
+			Repository: tokens[5],
+			Attachment: tokens[7],
+		}
+
+		return name, nil
+	} else {
+		return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
+	}
+}

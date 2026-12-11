@@ -24,6 +24,12 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	// Repository
 	replacements.ReplacePath(".vulnerabilityScanningConfig.lastEnableTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".response.vulnerabilityScanningConfig.lastEnableTime", mockgcpregistry.PlaceholderTimestamp)
+
+	// Attachment
+	replacements.ReplacePath(".createTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".updateTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".response.createTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".response.updateTime", mockgcpregistry.PlaceholderTimestamp)
 }
 
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {
