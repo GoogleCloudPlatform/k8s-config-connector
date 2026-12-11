@@ -1183,6 +1183,40 @@ found existing non-generated mapping function "RedisInstanceSpec_v1beta1_ToProto
 		return out
 	}
 */
+func RedisTokenAuthUserObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.TokenAuthUser) *krmredisv1alpha1.RedisTokenAuthUserObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmredisv1alpha1.RedisTokenAuthUserObservedState{}
+	// MISSING: Name
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	return out
+}
+func RedisTokenAuthUserObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmredisv1alpha1.RedisTokenAuthUserObservedState) *pb.TokenAuthUser {
+	if in == nil {
+		return nil
+	}
+	out := &pb.TokenAuthUser{}
+	// MISSING: Name
+	out.State = direct.Enum_ToProto[pb.TokenAuthUser_State](mapCtx, in.State)
+	return out
+}
+func RedisTokenAuthUserSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.TokenAuthUser) *krmredisv1alpha1.RedisTokenAuthUserSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmredisv1alpha1.RedisTokenAuthUserSpec{}
+	// MISSING: Name
+	return out
+}
+func RedisTokenAuthUserSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmredisv1alpha1.RedisTokenAuthUserSpec) *pb.TokenAuthUser {
+	if in == nil {
+		return nil
+	}
+	out := &pb.TokenAuthUser{}
+	// MISSING: Name
+	return out
+}
 func ZoneDistributionConfig_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.ZoneDistributionConfig) *krmredisv1beta1.ZoneDistributionConfig {
 	if in == nil {
 		return nil

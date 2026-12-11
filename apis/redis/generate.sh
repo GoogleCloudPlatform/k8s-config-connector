@@ -50,6 +50,21 @@ ${CONTROLLERBUILDER} generate-identity \
   --api-version redis.cnrm.cloud.google.com/v1alpha1 \
   --resource RedisACLPolicy:AclPolicy
 
+${CONTROLLERBUILDER} generate-types \
+  --proto-source-path ${PROTO_OUT} \
+  --service google.cloud.redis.cluster.v1 \
+  --api-version redis.cnrm.cloud.google.com/v1alpha1 \
+  --include-skipped-output \
+  --allow-non-declarative \
+  --resource RedisTokenAuthUser:TokenAuthUser \
+  --prepopulate-resource
+
+${CONTROLLERBUILDER} generate-identity \
+  --proto-source-path ${PROTO_OUT} \
+  --service google.cloud.redis.cluster.v1 \
+  --api-version redis.cnrm.cloud.google.com/v1alpha1 \
+  --resource RedisTokenAuthUser:TokenAuthUser
+
 # --- v1beta1 ---
 ${CONTROLLERBUILDER} generate-types \
   --service google.cloud.redis.cluster.v1,google.cloud.redis.v1 \

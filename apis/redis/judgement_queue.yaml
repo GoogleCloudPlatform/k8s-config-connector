@@ -43,3 +43,29 @@ entries:
     status: resolved
     resolution: edited
     note: replaced ProjectRef and Location with inlined *parent.ProjectAndLocationRef
+  - kind: RedisTokenAuthUser
+    group: redis.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: open
+  - kind: RedisTokenAuthUser
+    group: redis.cnrm.cloud.google.com
+    reason: identity-root-unknown
+    detail: pattern "projects/{project}/locations/{location}/clusters/{cluster}/tokenAuthUsers/{token_auth_user}" contains ancestor segment(s) clusters/{cluster} with no matching reference or field on RedisTokenAuthUserSpec
+    status: open
+  - kind: RedisTokenAuthUser
+    group: redis.cnrm.cloud.google.com
+    reason: parent-ref-not-modelled
+    detail: the parent is projects/{project}/locations/{location}/clusters/{cluster}, and no ClusterRef type exists to point at; add the parent resource first, then model this as a reference
+    status: open
+  - kind: RedisTokenAuthUser
+    group: redis.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: 'none of these loaded as a page ending in /v1/projects.locations.clusters.tokenAuthUsers: https://docs.cloud.google.com/memorystore/docs/redis/reference/rest/v1/projects.locations.clusters.tokenAuthUsers, https://docs.cloud.google.com/memorystore/docs/reference/rest/v1/projects.locations.clusters.tokenAuthUsers'
+    status: open
+  - kind: RedisTokenAuthUser
+    group: redis.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: the parent is projects/{project}/locations/{location}/clusters/{cluster}, which already names the location; a reference to it could replace location and the root reference
+    status: open
