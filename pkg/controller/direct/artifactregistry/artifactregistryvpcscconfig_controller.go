@@ -140,7 +140,7 @@ func (a *VPCSCConfigAdapter) Find(ctx context.Context) (bool, error) {
 		if direct.IsNotFound(err) {
 			return false, nil
 		}
-		return false, fmt.Errorf("getting VPCSCConfig %q: %w", a.id, err)
+		return false, fmt.Errorf("getting VPCSCConfig %q: %w", a.id.String(), err)
 	}
 
 	a.actual = vpcscconfigpb
@@ -180,6 +180,8 @@ func (a *VPCSCConfigAdapter) Create(ctx context.Context, createOp *directbase.Cr
 			status.ExternalRef = direct.LazyPtr(a.id.String())
 			return createOp.UpdateStatus(ctx, status, nil)
 		}
+		report.Object = createOp.GetUnstructured()
+		structuredreporting.ReportDiff(ctx, report)
 	} else {
 		mapCtx := &direct.MapContext{}
 		desired := a.desired.DeepCopy()
