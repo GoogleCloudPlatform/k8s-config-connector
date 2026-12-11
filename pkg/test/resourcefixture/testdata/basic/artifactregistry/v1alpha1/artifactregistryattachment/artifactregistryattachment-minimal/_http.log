@@ -1,0 +1,174 @@
+# Phase: CREATE
+GET https://artifactregistry.googleapis.com/v1/projects/${projectId}/locations/us-central1/repositories/fleet-packages/attachments/arattachment-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Frepositories%2Ffleet-packages%2Fattachments%2Farattachment-minimal-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "attachment namespaces/${projectId}/repositories/fleet-packages/attachments/arattachment-minimal-${uniqueId} not found",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://artifactregistry.googleapis.com/v1/projects/${projectId}/locations/us-central1/repositories/fleet-packages/attachments?%24alt=json%3Benum-encoding%3Dint&attachmentId=arattachment-minimal-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-central1%2Frepositories%2Ffleet-packages
+
+{
+  "files": [
+    "projects/${projectId}/locations/us-central1/repositories/fleet-packages/files/sha256:227a13874488f4cda0d3a23b91d0370508dd79a61f8cbe4ea22e30ce949ee9fb"
+  ],
+  "target": "projects/${projectId}/locations/us-central1/repositories/fleet-packages/packages/tempbundle/versions/sha256:8c4abae33225454ce978c63bdd0e29e49bf12d29e0b03760669fcc72977fc152",
+  "type": "application/vnd.spdx+json"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.devtools.artifactregistry.v1.Attachment"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
+}
+
+---
+
+GET https://artifactregistry.googleapis.com/v1/projects/${projectId}/locations/us-central1/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.devtools.artifactregistry.v1.Attachment"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.devtools.artifactregistry.v1.Attachment",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "files": [
+      "projects/${projectId}/locations/us-central1/repositories/fleet-packages/files/sha256:227a13874488f4cda0d3a23b91d0370508dd79a61f8cbe4ea22e30ce949ee9fb"
+    ],
+    "name": "projects/${projectId}/locations/us-central1/repositories/fleet-packages/attachments/arattachment-minimal-${uniqueId}",
+    "ociVersionName": "projects/${projectId}/locations/us-central1/repositories/fleet-packages/packages/tempbundle/versions/sha256:e2e301a2c765681f8febfe88a96471baff86b8a42a94e6e9b1a1f6d15826973d",
+    "target": "projects/${projectId}/locations/us-central1/repositories/fleet-packages/packages/tempbundle/versions/sha256:8c4abae33225454ce978c63bdd0e29e49bf12d29e0b03760669fcc72977fc152",
+    "type": "application/vnd.spdx+json",
+    "updateTime": "2024-04-01T12:34:56.123456Z"
+  }
+}
+
+---
+
+# Phase: DELETE
+GET https://artifactregistry.googleapis.com/v1/projects/${projectId}/locations/us-central1/repositories/fleet-packages/attachments/arattachment-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Frepositories%2Ffleet-packages%2Fattachments%2Farattachment-minimal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "files": [
+    "projects/${projectId}/locations/us-central1/repositories/fleet-packages/files/sha256:227a13874488f4cda0d3a23b91d0370508dd79a61f8cbe4ea22e30ce949ee9fb"
+  ],
+  "name": "projects/${projectId}/locations/us-central1/repositories/fleet-packages/attachments/arattachment-minimal-${uniqueId}",
+  "ociVersionName": "projects/${projectId}/locations/us-central1/repositories/fleet-packages/packages/tempbundle/versions/sha256:e2e301a2c765681f8febfe88a96471baff86b8a42a94e6e9b1a1f6d15826973d",
+  "target": "projects/${projectId}/locations/us-central1/repositories/fleet-packages/packages/tempbundle/versions/sha256:8c4abae33225454ce978c63bdd0e29e49bf12d29e0b03760669fcc72977fc152",
+  "type": "application/vnd.spdx+json",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+DELETE https://artifactregistry.googleapis.com/v1/projects/${projectId}/locations/us-central1/repositories/fleet-packages/attachments/arattachment-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Frepositories%2Ffleet-packages%2Fattachments%2Farattachment-minimal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.protobuf.Empty"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
+}
+
+---
+
+GET https://artifactregistry.googleapis.com/v1/projects/${projectId}/locations/us-central1/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.protobuf.Empty"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.protobuf.Empty"
+  }
+}
