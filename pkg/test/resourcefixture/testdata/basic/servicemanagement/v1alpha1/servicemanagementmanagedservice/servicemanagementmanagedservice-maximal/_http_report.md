@@ -16,7 +16,7 @@ _No `update.yaml` in this fixture._
 | :--- | :--- | :--- | :--- | :--- |
 | 1 | `CREATE` | `GET` `403` | `/v1/services/`<br>`test-max-${uniqueId}.endpoints.${projectId}.cloud.goog` | Pre-create read |
 | 2 | `CREATE` | `POST` `200` | `/v1/services` | LRO: create -> done (#3)<br>Created resource |
-| 4 | `CREATE` | `GET` `200` | `/v1/services/`<br>`test-max-${uniqueId}.endpoints.${projectId}.cloud.goog` | Post-create read (matches `create.yaml`) |
+| 4 | `DELETE` | `GET` `200` | `/v1/services/`<br>`test-max-${uniqueId}.endpoints.${projectId}.cloud.goog` | Pre-delete read |
 | 5 | `DELETE` | `DELETE` `200` | `/v1/services/`<br>`test-max-${uniqueId}.endpoints.${projectId}.cloud.goog` | LRO: delete -> done (#6)<br>Deleted resource |
 
 ## 3. Automated Validation Checks

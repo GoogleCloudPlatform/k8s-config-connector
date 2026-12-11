@@ -115,6 +115,7 @@ import (
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mocksecuritycenter"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mocksecuritycentermanagement"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockservicedirectory"
+	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockservicemanagement"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockservicenetworking"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockserviceusage"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mocksourcerepo"
