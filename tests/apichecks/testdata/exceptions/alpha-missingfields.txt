@@ -8886,6 +8886,7 @@
 [missing_field] crd=retailservingconfigs.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.priceRerankingLevel" is not set in unstructured objects
 [missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.annotations" is not set in unstructured objects
 [missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.binaryAuthorization.breakglassJustification" is not set in unstructured objects
+[missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.binaryAuthorization.policyRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.binaryAuthorization.useDefault" is not set in unstructured objects
 [missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.client" is not set in unstructured objects
 [missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.clientVersion" is not set in unstructured objects

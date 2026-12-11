@@ -500,6 +500,54 @@ func ContainerStatus_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrunv1alp
 	out.ImageDigest = direct.ValueOf(in.ImageDigest)
 	return out
 }
+func ContainerWithRequired_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Container) *krmrunv1alpha1.ContainerWithRequired {
+	if in == nil {
+		return nil
+	}
+	out := &krmrunv1alpha1.ContainerWithRequired{}
+	out.Name = direct.LazyPtr(in.GetName())
+	out.Image = direct.LazyPtr(in.GetImage())
+	// MISSING: SourceCode
+	out.Command = in.Command
+	out.Args = in.Args
+	out.Env = direct.Slice_FromProto(mapCtx, in.Env, EnvVarWithRequired_v1alpha1_FromProto)
+	out.Resources = ResourceRequirements_v1alpha1_FromProto(mapCtx, in.GetResources())
+	out.Ports = direct.Slice_FromProto(mapCtx, in.Ports, ContainerPort_v1alpha1_FromProto)
+	out.VolumeMounts = direct.Slice_FromProto(mapCtx, in.VolumeMounts, VolumeMountWithRequired_v1alpha1_FromProto)
+	out.WorkingDir = direct.LazyPtr(in.GetWorkingDir())
+	out.LivenessProbe = ProbeWithRequired_v1alpha1_FromProto(mapCtx, in.GetLivenessProbe())
+	out.StartupProbe = ProbeWithRequired_v1alpha1_FromProto(mapCtx, in.GetStartupProbe())
+	// MISSING: ReadinessProbe
+	out.DependsOn = in.DependsOn
+	out.BaseImageURI = direct.LazyPtr(in.GetBaseImageUri())
+	// MISSING: BuildInfo
+	// MISSING: SandboxLauncher
+	return out
+}
+func ContainerWithRequired_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrunv1alpha1.ContainerWithRequired) *pb.Container {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Container{}
+	out.Name = direct.ValueOf(in.Name)
+	out.Image = direct.ValueOf(in.Image)
+	// MISSING: SourceCode
+	out.Command = in.Command
+	out.Args = in.Args
+	out.Env = direct.Slice_ToProto(mapCtx, in.Env, EnvVarWithRequired_v1alpha1_ToProto)
+	out.Resources = ResourceRequirements_v1alpha1_ToProto(mapCtx, in.Resources)
+	out.Ports = direct.Slice_ToProto(mapCtx, in.Ports, ContainerPort_v1alpha1_ToProto)
+	out.VolumeMounts = direct.Slice_ToProto(mapCtx, in.VolumeMounts, VolumeMountWithRequired_v1alpha1_ToProto)
+	out.WorkingDir = direct.ValueOf(in.WorkingDir)
+	out.LivenessProbe = ProbeWithRequired_v1alpha1_ToProto(mapCtx, in.LivenessProbe)
+	out.StartupProbe = ProbeWithRequired_v1alpha1_ToProto(mapCtx, in.StartupProbe)
+	// MISSING: ReadinessProbe
+	out.DependsOn = in.DependsOn
+	out.BaseImageUri = direct.ValueOf(in.BaseImageURI)
+	// MISSING: BuildInfo
+	// MISSING: SandboxLauncher
+	return out
+}
 func EmptyDirVolumeSource_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.EmptyDirVolumeSource) *krmrunv1alpha1.EmptyDirVolumeSource {
 	if in == nil {
 		return nil
@@ -637,6 +685,52 @@ func EnvVarSource_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmrunv1beta1.E
 	out := &pb.EnvVarSource{}
 	out.SecretKeyRef = SecretKeySelector_v1beta1_ToProto(mapCtx, in.SecretKeyRef)
 	return out
+}
+func EnvVarSourceWithRequired_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.EnvVarSource) *krmrunv1alpha1.EnvVarSourceWithRequired {
+	if in == nil {
+		return nil
+	}
+	out := &krmrunv1alpha1.EnvVarSourceWithRequired{}
+	out.SecretKeyRef = SecretKeySelectorWithRequired_v1alpha1_FromProto(mapCtx, in.GetSecretKeyRef())
+	return out
+}
+func EnvVarSourceWithRequired_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrunv1alpha1.EnvVarSourceWithRequired) *pb.EnvVarSource {
+	if in == nil {
+		return nil
+	}
+	out := &pb.EnvVarSource{}
+	out.SecretKeyRef = SecretKeySelectorWithRequired_v1alpha1_ToProto(mapCtx, in.SecretKeyRef)
+	return out
+}
+func EnvVarWithRequired_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.EnvVar) *krmrunv1alpha1.EnvVarWithRequired {
+	if in == nil {
+		return nil
+	}
+	out := &krmrunv1alpha1.EnvVarWithRequired{}
+	out.Name = direct.LazyPtr(in.GetName())
+	out.Value = direct.LazyPtr(in.GetValue())
+	out.ValueSource = EnvVarSourceWithRequired_v1alpha1_FromProto(mapCtx, in.GetValueSource())
+	return out
+}
+func EnvVarWithRequired_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrunv1alpha1.EnvVarWithRequired) *pb.EnvVar {
+	if in == nil {
+		return nil
+	}
+	out := &pb.EnvVar{}
+	out.Name = direct.ValueOf(in.Name)
+	if oneof := EnvVarWithRequired_Value_ToProto(mapCtx, in.Value); oneof != nil {
+		out.Values = oneof
+	}
+	if oneof := EnvVarSourceWithRequired_v1alpha1_ToProto(mapCtx, in.ValueSource); oneof != nil {
+		out.Values = &pb.EnvVar_ValueSource{ValueSource: oneof}
+	}
+	return out
+}
+func EnvVarWithRequired_Value_ToProto(mapCtx *direct.MapContext, in *string) *pb.EnvVar_Value {
+	if in == nil {
+		return nil
+	}
+	return &pb.EnvVar_Value{Value: *in}
 }
 func ExecutionReference_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.ExecutionReference) *krmrunv1beta1.ExecutionReference {
 	if in == nil {
@@ -800,6 +894,26 @@ func HTTPGetAction_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmrunv1beta1.
 	out.Port = direct.ValueOf(in.Port)
 	return out
 }
+func HTTPGetActionWithRequired_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.HTTPGetAction) *krmrunv1alpha1.HTTPGetActionWithRequired {
+	if in == nil {
+		return nil
+	}
+	out := &krmrunv1alpha1.HTTPGetActionWithRequired{}
+	out.Path = direct.LazyPtr(in.GetPath())
+	out.HTTPHeaders = direct.Slice_FromProto(mapCtx, in.HttpHeaders, HTTPHeaderWithRequired_v1alpha1_FromProto)
+	out.Port = direct.LazyPtr(in.GetPort())
+	return out
+}
+func HTTPGetActionWithRequired_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrunv1alpha1.HTTPGetActionWithRequired) *pb.HTTPGetAction {
+	if in == nil {
+		return nil
+	}
+	out := &pb.HTTPGetAction{}
+	out.Path = direct.ValueOf(in.Path)
+	out.HttpHeaders = direct.Slice_ToProto(mapCtx, in.HTTPHeaders, HTTPHeaderWithRequired_v1alpha1_ToProto)
+	out.Port = direct.ValueOf(in.Port)
+	return out
+}
 func HTTPHeader_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.HTTPHeader) *krmrunv1alpha1.HTTPHeader {
 	if in == nil {
 		return nil
@@ -828,6 +942,24 @@ func HTTPHeader_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.HTTPHeader) 
 	return out
 }
 func HTTPHeader_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmrunv1beta1.HTTPHeader) *pb.HTTPHeader {
+	if in == nil {
+		return nil
+	}
+	out := &pb.HTTPHeader{}
+	out.Name = direct.ValueOf(in.Name)
+	out.Value = direct.ValueOf(in.Value)
+	return out
+}
+func HTTPHeaderWithRequired_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.HTTPHeader) *krmrunv1alpha1.HTTPHeaderWithRequired {
+	if in == nil {
+		return nil
+	}
+	out := &krmrunv1alpha1.HTTPHeaderWithRequired{}
+	out.Name = direct.LazyPtr(in.GetName())
+	out.Value = direct.LazyPtr(in.GetValue())
+	return out
+}
+func HTTPHeaderWithRequired_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrunv1alpha1.HTTPHeaderWithRequired) *pb.HTTPHeader {
 	if in == nil {
 		return nil
 	}
@@ -1014,6 +1146,40 @@ func Probe_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmrunv1beta1.Probe) *
 	// MISSING: Grpc
 	return out
 }
+func ProbeWithRequired_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Probe) *krmrunv1alpha1.ProbeWithRequired {
+	if in == nil {
+		return nil
+	}
+	out := &krmrunv1alpha1.ProbeWithRequired{}
+	out.InitialDelaySeconds = direct.LazyPtr(in.GetInitialDelaySeconds())
+	out.TimeoutSeconds = direct.LazyPtr(in.GetTimeoutSeconds())
+	out.PeriodSeconds = direct.LazyPtr(in.GetPeriodSeconds())
+	out.FailureThreshold = direct.LazyPtr(in.GetFailureThreshold())
+	out.HTTPGet = HTTPGetActionWithRequired_v1alpha1_FromProto(mapCtx, in.GetHttpGet())
+	out.TCPSocket = TCPSocketAction_v1alpha1_FromProto(mapCtx, in.GetTcpSocket())
+	out.Grpc = GrpcAction_v1alpha1_FromProto(mapCtx, in.GetGrpc())
+	return out
+}
+func ProbeWithRequired_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrunv1alpha1.ProbeWithRequired) *pb.Probe {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Probe{}
+	out.InitialDelaySeconds = direct.ValueOf(in.InitialDelaySeconds)
+	out.TimeoutSeconds = direct.ValueOf(in.TimeoutSeconds)
+	out.PeriodSeconds = direct.ValueOf(in.PeriodSeconds)
+	out.FailureThreshold = direct.ValueOf(in.FailureThreshold)
+	if oneof := HTTPGetActionWithRequired_v1alpha1_ToProto(mapCtx, in.HTTPGet); oneof != nil {
+		out.ProbeType = &pb.Probe_HttpGet{HttpGet: oneof}
+	}
+	if oneof := TCPSocketAction_v1alpha1_ToProto(mapCtx, in.TCPSocket); oneof != nil {
+		out.ProbeType = &pb.Probe_TcpSocket{TcpSocket: oneof}
+	}
+	if oneof := GrpcAction_v1alpha1_ToProto(mapCtx, in.Grpc); oneof != nil {
+		out.ProbeType = &pb.Probe_Grpc{Grpc: oneof}
+	}
+	return out
+}
 func ResourceRequirements_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ResourceRequirements) *krmrunv1alpha1.ResourceRequirements {
 	if in == nil {
 		return nil
@@ -1182,14 +1348,14 @@ func RunInstanceSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Instan
 	out.Client = direct.LazyPtr(in.GetClient())
 	out.ClientVersion = direct.LazyPtr(in.GetClientVersion())
 	out.LaunchStage = direct.Enum_FromProto(mapCtx, in.GetLaunchStage())
-	out.BinaryAuthorization = BinaryAuthorization_v1alpha1_FromProto(mapCtx, in.GetBinaryAuthorization())
+	out.BinaryAuthorization = RunInstance_BinaryAuthorization_v1alpha1_FromProto(mapCtx, in.GetBinaryAuthorization())
 	out.VPCAccess = VPCAccess_v1alpha1_FromProto(mapCtx, in.GetVpcAccess())
 	if in.GetServiceAccount() != "" {
 		out.ServiceAccountRef = &refsv1beta1.IAMServiceAccountRef{External: in.GetServiceAccount()}
 	}
-	out.Containers = direct.Slice_FromProto(mapCtx, in.Containers, Container_v1alpha1_FromProto)
+	out.Containers = direct.Slice_FromProto(mapCtx, in.Containers, ContainerWithRequired_v1alpha1_FromProto)
 	out.Sandboxes = SandboxConfigurationWithRequired_v1alpha1_FromProto(mapCtx, in.GetSandboxes())
-	out.Volumes = direct.Slice_FromProto(mapCtx, in.Volumes, Volume_v1alpha1_FromProto)
+	out.Volumes = direct.Slice_FromProto(mapCtx, in.Volumes, VolumeWithRequired_v1alpha1_FromProto)
 	if in.GetEncryptionKey() != "" {
 		out.EncryptionKeyRef = &krmkmsv1beta1.KMSCryptoKeyRef{External: in.GetEncryptionKey()}
 	}
@@ -1218,14 +1384,14 @@ func RunInstanceSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrunv1alp
 	out.Client = direct.ValueOf(in.Client)
 	out.ClientVersion = direct.ValueOf(in.ClientVersion)
 	out.LaunchStage = direct.Enum_ToProto[apipb.LaunchStage](mapCtx, in.LaunchStage)
-	out.BinaryAuthorization = BinaryAuthorization_v1alpha1_ToProto(mapCtx, in.BinaryAuthorization)
+	out.BinaryAuthorization = RunInstance_BinaryAuthorization_v1alpha1_ToProto(mapCtx, in.BinaryAuthorization)
 	out.VpcAccess = VPCAccess_v1alpha1_ToProto(mapCtx, in.VPCAccess)
 	if in.ServiceAccountRef != nil {
 		out.ServiceAccount = in.ServiceAccountRef.External
 	}
-	out.Containers = direct.Slice_ToProto(mapCtx, in.Containers, Container_v1alpha1_ToProto)
+	out.Containers = direct.Slice_ToProto(mapCtx, in.Containers, ContainerWithRequired_v1alpha1_ToProto)
 	out.Sandboxes = SandboxConfigurationWithRequired_v1alpha1_ToProto(mapCtx, in.Sandboxes)
-	out.Volumes = direct.Slice_ToProto(mapCtx, in.Volumes, Volume_v1alpha1_ToProto)
+	out.Volumes = direct.Slice_ToProto(mapCtx, in.Volumes, VolumeWithRequired_v1alpha1_ToProto)
 	if in.EncryptionKeyRef != nil {
 		out.EncryptionKey = in.EncryptionKeyRef.External
 	}
@@ -1241,6 +1407,46 @@ func RunInstanceSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrunv1alp
 	out.RestartPolicy = direct.Enum_ToProto[pb.Instance_RestartPolicy](mapCtx, in.RestartPolicy)
 	// MISSING: Urls
 	return out
+}
+
+/* found existing non-generated mapping function "RunInstance_BinaryAuthorization_v1alpha1_FromProto", skipping
+func RunInstance_BinaryAuthorization_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.BinaryAuthorization) *krmrunv1alpha1.RunInstance_BinaryAuthorization {
+	if in == nil {
+		return nil
+	}
+	out := &krmrunv1alpha1.RunInstance_BinaryAuthorization{}
+	out.UseDefault = direct.LazyPtr(in.GetUseDefault())
+	if in.GetPolicy() != "" {
+		out.PolicyRef = &krmbinaryauthorizationv1alpha1.BinaryAuthorizationPlatformPolicyRef{External: in.GetPolicy()}
+	}
+	out.BreakglassJustification = direct.LazyPtr(in.GetBreakglassJustification())
+	return out
+}
+*/
+
+/*
+found existing non-generated mapping function "RunInstance_BinaryAuthorization_v1alpha1_ToProto", skipping
+
+	func RunInstance_BinaryAuthorization_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrunv1alpha1.RunInstance_BinaryAuthorization) *pb.BinaryAuthorization {
+		if in == nil {
+			return nil
+		}
+		out := &pb.BinaryAuthorization{}
+		if oneof := RunInstance_BinaryAuthorization_UseDefault_ToProto(mapCtx, in.UseDefault); oneof != nil {
+			out.BinauthzMethod = oneof
+		}
+		if in.PolicyRef != nil {
+			out.Policy = in.PolicyRef.External
+		}
+		out.BreakglassJustification = direct.ValueOf(in.BreakglassJustification)
+		return out
+	}
+*/
+func RunInstance_BinaryAuthorization_UseDefault_ToProto(mapCtx *direct.MapContext, in *bool) *pb.BinaryAuthorization_UseDefault {
+	if in == nil {
+		return nil
+	}
+	return &pb.BinaryAuthorization_UseDefault{UseDefault: *in}
 }
 func RunJobObservedState_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Job) *krmrunv1beta1.RunJobObservedState {
 	if in == nil {
@@ -1502,8 +1708,8 @@ func SandboxTemplate_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Sandbo
 	out.Image = direct.LazyPtr(in.GetImage())
 	out.Command = in.Command
 	out.Args = in.Args
-	out.Env = direct.Slice_FromProto(mapCtx, in.Env, EnvVar_v1alpha1_FromProto)
-	out.VolumeMounts = direct.Slice_FromProto(mapCtx, in.VolumeMounts, VolumeMount_v1alpha1_FromProto)
+	out.Env = direct.Slice_FromProto(mapCtx, in.Env, EnvVarWithRequired_v1alpha1_FromProto)
+	out.VolumeMounts = direct.Slice_FromProto(mapCtx, in.VolumeMounts, VolumeMountWithRequired_v1alpha1_FromProto)
 	out.WorkingDir = direct.LazyPtr(in.GetWorkingDir())
 	return out
 }
@@ -1516,8 +1722,8 @@ func SandboxTemplate_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrunv1alp
 	out.Image = direct.ValueOf(in.Image)
 	out.Command = in.Command
 	out.Args = in.Args
-	out.Env = direct.Slice_ToProto(mapCtx, in.Env, EnvVar_v1alpha1_ToProto)
-	out.VolumeMounts = direct.Slice_ToProto(mapCtx, in.VolumeMounts, VolumeMount_v1alpha1_ToProto)
+	out.Env = direct.Slice_ToProto(mapCtx, in.Env, EnvVarWithRequired_v1alpha1_ToProto)
+	out.VolumeMounts = direct.Slice_ToProto(mapCtx, in.VolumeMounts, VolumeMountWithRequired_v1alpha1_ToProto)
 	out.WorkingDir = direct.ValueOf(in.WorkingDir)
 	return out
 }
@@ -1561,6 +1767,32 @@ func SecretKeySelector_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Secre
 	return out
 }
 func SecretKeySelector_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmrunv1beta1.SecretKeySelector) *pb.SecretKeySelector {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SecretKeySelector{}
+	if in.SecretRef != nil {
+		out.Secret = in.SecretRef.External
+	}
+	if in.VersionRef != nil {
+		out.Version = in.VersionRef.External
+	}
+	return out
+}
+func SecretKeySelectorWithRequired_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.SecretKeySelector) *krmrunv1alpha1.SecretKeySelectorWithRequired {
+	if in == nil {
+		return nil
+	}
+	out := &krmrunv1alpha1.SecretKeySelectorWithRequired{}
+	if in.GetSecret() != "" {
+		out.SecretRef = &krmsecretmanagerv1beta1.SecretRef{External: in.GetSecret()}
+	}
+	if in.GetVersion() != "" {
+		out.VersionRef = &krmsecretmanagerv1beta1.SecretVersionRef{External: in.GetVersion()}
+	}
+	return out
+}
+func SecretKeySelectorWithRequired_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrunv1alpha1.SecretKeySelectorWithRequired) *pb.SecretKeySelector {
 	if in == nil {
 		return nil
 	}
@@ -1618,6 +1850,30 @@ func SecretVolumeSource_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmrunv1b
 		out.Secret = in.SecretRef.External
 	}
 	out.Items = direct.Slice_ToProto(mapCtx, in.Items, VersionToPath_v1beta1_ToProto)
+	out.DefaultMode = direct.ValueOf(in.DefaultMode)
+	return out
+}
+func SecretVolumeSourceWithRequired_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.SecretVolumeSource) *krmrunv1alpha1.SecretVolumeSourceWithRequired {
+	if in == nil {
+		return nil
+	}
+	out := &krmrunv1alpha1.SecretVolumeSourceWithRequired{}
+	if in.GetSecret() != "" {
+		out.SecretRef = &krmsecretmanagerv1beta1.SecretRef{External: in.GetSecret()}
+	}
+	out.Items = direct.Slice_FromProto(mapCtx, in.Items, VersionToPathWithRequired_v1alpha1_FromProto)
+	out.DefaultMode = direct.LazyPtr(in.GetDefaultMode())
+	return out
+}
+func SecretVolumeSourceWithRequired_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrunv1alpha1.SecretVolumeSourceWithRequired) *pb.SecretVolumeSource {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SecretVolumeSource{}
+	if in.SecretRef != nil {
+		out.Secret = in.SecretRef.External
+	}
+	out.Items = direct.Slice_ToProto(mapCtx, in.Items, VersionToPathWithRequired_v1alpha1_ToProto)
 	out.DefaultMode = direct.ValueOf(in.DefaultMode)
 	return out
 }
@@ -1887,6 +2143,30 @@ func VersionToPath_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmrunv1beta1.
 	out.Mode = direct.ValueOf(in.Mode)
 	return out
 }
+func VersionToPathWithRequired_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.VersionToPath) *krmrunv1alpha1.VersionToPathWithRequired {
+	if in == nil {
+		return nil
+	}
+	out := &krmrunv1alpha1.VersionToPathWithRequired{}
+	out.Path = direct.LazyPtr(in.GetPath())
+	if in.GetVersion() != "" {
+		out.VersionRef = &krmsecretmanagerv1beta1.SecretVersionRef{External: in.GetVersion()}
+	}
+	out.Mode = direct.LazyPtr(in.GetMode())
+	return out
+}
+func VersionToPathWithRequired_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrunv1alpha1.VersionToPathWithRequired) *pb.VersionToPath {
+	if in == nil {
+		return nil
+	}
+	out := &pb.VersionToPath{}
+	out.Path = direct.ValueOf(in.Path)
+	if in.VersionRef != nil {
+		out.Version = in.VersionRef.External
+	}
+	out.Mode = direct.ValueOf(in.Mode)
+	return out
+}
 func Volume_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Volume) *krmrunv1alpha1.Volume {
 	if in == nil {
 		return nil
@@ -2017,6 +2297,42 @@ func VolumeMountWithRequired_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krm
 	out.Name = direct.ValueOf(in.Name)
 	out.MountPath = direct.ValueOf(in.MountPath)
 	out.SubPath = direct.ValueOf(in.SubPath)
+	return out
+}
+func VolumeWithRequired_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Volume) *krmrunv1alpha1.VolumeWithRequired {
+	if in == nil {
+		return nil
+	}
+	out := &krmrunv1alpha1.VolumeWithRequired{}
+	out.Name = direct.LazyPtr(in.GetName())
+	out.Secret = SecretVolumeSourceWithRequired_v1alpha1_FromProto(mapCtx, in.GetSecret())
+	out.CloudSQLInstance = CloudSQLInstance_v1alpha1_FromProto(mapCtx, in.GetCloudSqlInstance())
+	out.EmptyDir = EmptyDirVolumeSource_v1alpha1_FromProto(mapCtx, in.GetEmptyDir())
+	out.Nfs = NfsVolumeSource_v1alpha1_FromProto(mapCtx, in.GetNfs())
+	out.GCS = GCSVolumeSource_v1alpha1_FromProto(mapCtx, in.GetGcs())
+	return out
+}
+func VolumeWithRequired_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrunv1alpha1.VolumeWithRequired) *pb.Volume {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Volume{}
+	out.Name = direct.ValueOf(in.Name)
+	if oneof := SecretVolumeSourceWithRequired_v1alpha1_ToProto(mapCtx, in.Secret); oneof != nil {
+		out.VolumeType = &pb.Volume_Secret{Secret: oneof}
+	}
+	if oneof := CloudSQLInstance_v1alpha1_ToProto(mapCtx, in.CloudSQLInstance); oneof != nil {
+		out.VolumeType = &pb.Volume_CloudSqlInstance{CloudSqlInstance: oneof}
+	}
+	if oneof := EmptyDirVolumeSource_v1alpha1_ToProto(mapCtx, in.EmptyDir); oneof != nil {
+		out.VolumeType = &pb.Volume_EmptyDir{EmptyDir: oneof}
+	}
+	if oneof := NfsVolumeSource_v1alpha1_ToProto(mapCtx, in.Nfs); oneof != nil {
+		out.VolumeType = &pb.Volume_Nfs{Nfs: oneof}
+	}
+	if oneof := GCSVolumeSource_v1alpha1_ToProto(mapCtx, in.GCS); oneof != nil {
+		out.VolumeType = &pb.Volume_Gcs{Gcs: oneof}
+	}
 	return out
 }
 func WorkerPoolRevisionTemplate_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.WorkerPoolRevisionTemplate) *krmrunv1alpha1.WorkerPoolRevisionTemplate {

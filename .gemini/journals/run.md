@@ -12,6 +12,9 @@
   - Retained `Labels map[string]string` in `RunInstanceSpec` as required for greenfield direct resources where proto defines `map<string, string> labels`.
   - Moved `etag` from `RunInstanceSpec` to `RunInstanceObservedState.etag` and updated `spec_dislike_etag.txt`.
   - Enforced `+required` on `templates` by switching `Sandboxes` to `*SandboxConfigurationWithRequired`.
-  - Verified shared types from `RunWorkerPool` (`Container`, `Volume`, `EnvVar`, `SecretKeySelector`, `VPCAccess`, `CloudSQLInstance`, `GCSVolumeSource`, `BinaryAuthorization`) and accepted keeping non-strict required fields optional to avoid breaking existing resources or fracturing types.
+  - Modeled `policy` in `.spec.binaryAuthorization` as `policyRef` (`*binaryauthorizationv1alpha1.BinaryAuthorizationPlatformPolicyRef`) via `RunInstance_BinaryAuthorization` and dedicated mapper.
+  - Enforced proto-required fields on unshared struct `SandboxTemplate` (`name`, `image`, and `volumeMounts`).
+  - Enforced proto-required fields for `RunInstance` using `WithRequired` structs (`ContainerWithRequired`, `VolumeWithRequired`, `EnvVarWithRequired`, `SecretKeySelectorWithRequired`, `SecretVolumeSourceWithRequired`, `VersionToPathWithRequired`) to isolate `RunInstance` without impacting `RunWorkerPool`.
 - **Impact**: All apichecks, identity conformance tests, CRD diffs, and existing direct controller/fuzzer tests for `run` pass cleanly.
+
 

@@ -73,6 +73,37 @@ spec:
                       using this justification. If use_default is False, then it must
                       be empty. For more information on breakglass, see https://cloud.google.com/binary-authorization/docs/using-breakglass
                     type: string
+                  policyRef:
+                    description: 'Optional. The path to a binary authorization policy.
+                      Format: `projects/{project}/platforms/cloudRun/{policy-name}`'
+                    oneOf:
+                    - not:
+                        required:
+                        - external
+                      required:
+                      - name
+                    - not:
+                        anyOf:
+                        - required:
+                          - name
+                        - required:
+                          - namespace
+                      required:
+                      - external
+                    properties:
+                      external:
+                        description: A reference to an externally managed BinaryAuthorizationPlatformPolicy
+                          resource. Should be in the format "projects/{{projectID}}/platforms/{{platform}}/policies/{{policy}}".
+                        type: string
+                      name:
+                        description: The name of a BinaryAuthorizationPlatformPolicy
+                          resource.
+                        type: string
+                      namespace:
+                        description: The namespace of a BinaryAuthorizationPlatformPolicy
+                          resource.
+                        type: string
+                    type: object
                   useDefault:
                     description: Optional. If True, indicates to use the default project's
                       binary authorization policy. If False, binary authorization
@@ -191,8 +222,12 @@ spec:
                                           resource.
                                         type: string
                                     type: object
+                                required:
+                                - secretRef
                                 type: object
                             type: object
+                        required:
+                        - name
                         type: object
                       type: array
                     image:
@@ -243,6 +278,8 @@ spec:
                                   value:
                                     description: Optional. The header field value
                                     type: string
+                                required:
+                                - name
                                 type: object
                               type: array
                             path:
@@ -385,6 +422,8 @@ spec:
                                   value:
                                     description: Optional. The header field value
                                     type: string
+                                required:
+                                - name
                                 type: object
                               type: array
                             path:
@@ -456,11 +495,16 @@ spec:
 
                                This field is currently rejected in Secret volume mounts.
                             type: string
+                        required:
+                        - mountPath
+                        - name
                         type: object
                       type: array
                     workingDir:
                       description: Container's working directory.
                       type: string
+                  required:
+                  - image
                   type: object
                 type: array
               defaultURIDisabled:
@@ -700,8 +744,12 @@ spec:
                                               resource.
                                             type: string
                                         type: object
+                                    required:
+                                    - secretRef
                                     type: object
                                 type: object
+                            required:
+                            - name
                             type: object
                           type: array
                         image:
@@ -714,7 +762,7 @@ spec:
                             a DNS_LABEL (RFC 1123).
                           type: string
                         volumeMounts:
-                          description: Optional. Volume to mount into the container's
+                          description: Optional. Pod volumes to mount into the container's
                             filesystem.
                           items:
                             properties:
@@ -738,6 +786,9 @@ spec:
 
                                    This field is currently rejected in Secret volume mounts.
                                 type: string
+                            required:
+                            - mountPath
+                            - name
                             type: object
                           type: array
                         workingDir:
@@ -745,6 +796,9 @@ spec:
                             not specified, the container runtime's default will be
                             used, which might be configured in the container image.
                           type: string
+                      required:
+                      - image
+                      - name
                       type: object
                     type: array
                 required:
@@ -959,6 +1013,8 @@ spec:
                                       resource.
                                     type: string
                                 type: object
+                            required:
+                            - path
                             type: object
                           type: array
                         secretRef:
@@ -991,7 +1047,11 @@ spec:
                                 resource.
                               type: string
                           type: object
+                      required:
+                      - secretRef
                       type: object
+                  required:
+                  - name
                   type: object
                 type: array
               vpcAccess:
