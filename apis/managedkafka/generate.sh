@@ -68,14 +68,16 @@ ${CONTROLLERBUILDER} generate-types \
   --include-skipped-output \
   --prepopulate-resource \
   --resource ManagedKafkaSchemaRegistry:SchemaRegistry \
-  --resource ManagedKafkaSchemaConfig:SchemaConfig
+  --resource ManagedKafkaSchemaConfig:SchemaConfig \
+  --resource ManagedKafkaSchemaMode:SchemaMode
 
 ${CONTROLLERBUILDER} generate-identity \
   --service google.cloud.managedkafka.schemaregistry.v1 \
   --api-version managedkafka.cnrm.cloud.google.com/v1alpha1 \
   --pattern "ManagedKafkaSchemaConfig=projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/config/{subject}" \
   --resource ManagedKafkaSchemaRegistry:SchemaRegistry \
-  --resource ManagedKafkaSchemaConfig:SchemaConfig
+  --resource ManagedKafkaSchemaConfig:SchemaConfig \
+  --resource ManagedKafkaSchemaMode:SchemaMode
 
 ${CONTROLLERBUILDER} generate-mapper \
   --service google.cloud.managedkafka.v1,google.cloud.managedkafka.schemaregistry.v1 \

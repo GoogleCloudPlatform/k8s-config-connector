@@ -22,6 +22,7 @@
 // resource: ManagedKafkaConnector:Connector
 // resource: ManagedKafkaSchemaRegistry:SchemaRegistry
 // resource: ManagedKafkaSchemaConfig:SchemaConfig
+// resource: ManagedKafkaSchemaMode:SchemaMode
 
 package v1alpha1
 
@@ -48,6 +49,18 @@ type SchemaConfig struct {
 	//  for subject config.
 	// +kcc:proto:field=google.cloud.managedkafka.schemaregistry.v1.SchemaConfig.alias
 	Alias *string `json:"alias,omitempty"`
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.cloud.managedkafka.schemaregistry.v1.SchemaMode", skipping
+
+// +kcc:proto=google.cloud.managedkafka.schemaregistry.v1.SchemaMode
+type SchemaMode struct {
+	// Required. The mode type of a schema registry (READWRITE by default) or of a
+	//  subject (unset by default, which means use the global schema registry
+	//  setting).
+	// +kcc:proto:field=google.cloud.managedkafka.schemaregistry.v1.SchemaMode.mode
+	Mode *string `json:"mode,omitempty"`
 }
 */
 
