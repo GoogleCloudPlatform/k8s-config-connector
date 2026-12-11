@@ -34,5 +34,11 @@
 - **Singleton & Non-Deletable**: Added `VMwareEngineDNSBindPermission` to `pkg/test/httplogreport/fixture/loader.go`'s `IsNonDeletable` since `DnsBindPermission` is a singleton settings object acquired via `GET` in `CREATE` phase and not deleted on GCP upon KRM deletion.
 - **Real GCP Fixture**: Minimal fixture created with `location: global` and `projectRef`. E2E recording passed V1-V7 checks in `_http_report.md` with actuation verified via Cloud Audit Logs.
 
+### [2026-12-11] VMwareEngineDNSBindPermission Greenfield Step 3 MockGCP & Alignment
+- **Context**: Implemented MockGCP service and test alignment for `VMwareEngineDNSBindPermission` under `vmwareengine.cnrm.cloud.google.com/v1alpha1`.
+- **Mock Implementation**: Implemented `GetDnsBindPermission`, `GrantDnsBindPermission`, and `RevokeDnsBindPermission` in `mockgcp/mockvmwareengine/dnsbindpermission.go`. Handled singleton lifecycle in storage by returning a default instance (`Name: fqn`) on first retrieval when not yet stored.
+- **Harness & Alignment**: Added `VMwareEngineDNSBindPermission` to mock-supported kinds in `config/tests/samples/create/harness.go`. Generated and aligned `_http_mock.log` with zero discrepancies against the authentic real-GCP baseline. Verified all VMware Engine fixtures and log alignment pass cleanly.
+
+
 
 
