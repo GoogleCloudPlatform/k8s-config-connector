@@ -1476,10 +1476,9 @@
 [missing_field] crd=backupdrrestoretemplates.backupdr.cnrm.cloud.google.com version=v1alpha1: field ".spec.verificationConfig.timeout" is not set in unstructured objects
 [missing_field] crd=backupdrrestoreverificationplanassociations.backupdr.cnrm.cloud.google.com version=v1alpha1: field ".spec.description" is not set in unstructured objects
 [missing_field] crd=backupdrrestoreverificationplanassociations.backupdr.cnrm.cloud.google.com version=v1alpha1: field ".spec.labels" is not set in unstructured objects
-[missing_field] crd=backupdrrestoreverificationplanassociations.backupdr.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
-[missing_field] crd=backupdrrestoreverificationplanassociations.backupdr.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
+[missing_field] crd=backupdrrestoreverificationplanassociations.backupdr.cnrm.cloud.google.com version=v1alpha1: field ".spec.parentRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=backupdrrestoreverificationplanassociations.backupdr.cnrm.cloud.google.com version=v1alpha1: field ".spec.resourceType" is not set in unstructured objects
-[missing_field] crd=backupdrrestoreverificationplanassociations.backupdr.cnrm.cloud.google.com version=v1alpha1: field ".spec.restoreTemplate" is not set in unstructured objects
+[missing_field] crd=backupdrrestoreverificationplanassociations.backupdr.cnrm.cloud.google.com version=v1alpha1: field ".spec.restoreTemplateRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=batchjobs.batch.cnrm.cloud.google.com version=v1alpha1: field ".spec.allocationPolicy.instances[].blockProjectSSHKeys" is not set in unstructured objects
 [missing_field] crd=batchjobs.batch.cnrm.cloud.google.com version=v1alpha1: field ".spec.allocationPolicy.instances[].installGpuDrivers" is not set in unstructured objects
 [missing_field] crd=batchjobs.batch.cnrm.cloud.google.com version=v1alpha1: field ".spec.allocationPolicy.instances[].installOpsAgent" is not set in unstructured objects

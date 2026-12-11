@@ -1,3 +1,15 @@
+### [2026-12-10] Greenfield Step 1b: Triage judgement queue and finalize direct KRM types and identity for BackupDRRestoreVerificationPlanAssociation
+- **Context**: Triaging `apis/backupdr/judgement_queue.yaml` and finalizing direct KRM types, identity, and CRDs for `BackupDRRestoreVerificationPlanAssociation` under `backupdr.cnrm.cloud.google.com/v1alpha1` (Issue #17692).
+- **Details**:
+  1. Modelled parent hierarchy as a single required, immutable `spec.parentRef` (`*BackupDRRestoreVerificationPlanRef`), removing `ProjectRef` and `Location` per `go/kcc-oneparent` Case B child resource rules.
+  2. Verified client-specified ID via `restore_verification_plan_association_id` in `CreateRestoreVerificationPlanAssociationRequest`, so `BackupDRRestoreVerificationPlanAssociationIdentity` implements `identity.IdentityV2`.
+  3. Replaced `RestoreTemplate *string` with `RestoreTemplateRef *BackupDRRestoreTemplateRef` with `+required` and preserved proto field mapping.
+  4. Preserved `Labels map[string]string` on `BackupDRRestoreVerificationPlanAssociationSpec` per greenfield direct conventions.
+  5. Implemented `BackupDRRestoreVerificationPlanAssociationSpec_v1alpha1_ToProto` in `pkg/controller/direct/backupdr/backupdrrestoreverificationplanassociation_mapper.go` to handle the `oneof association` mapping for `RestoreTemplateRef`.
+  6. Triaged and resolved all 8 findings for `BackupDRRestoreVerificationPlanAssociation` in `apis/backupdr/judgement_queue.yaml`.
+  7. Regenerated CRD manifests and deepcopy logic via `./apis/backupdr/generate.sh`, and updated golden exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+- **Impact**: Finalized direct KRM types, single parentRef identity, and CRDs for `BackupDRRestoreVerificationPlanAssociation`.
+
 ### [2026-12-09] Greenfield Step 3: Implement MockGCP and Alignment for BackupDRRestoreTemplate
 - **Context**: Greenfield Step 3 MockGCP implementation and alignment for `BackupDRRestoreTemplate` (Issue #17489).
 - **Details**:
