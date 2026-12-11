@@ -36,5 +36,12 @@
 - **Solution**: Generated `APIHubDeploymentRef` by registering `APIHubDeployment:Deployment` in `apis/apihub/generate.sh`. Modeled parent as required immutable `spec.parentRef` (`*APIHubAPIRef`). Replaced `deployments` with `deploymentRefs ([]APIHubDeploymentRef)` and `selectedDeployment` with `selectedDeploymentRef (*APIHubDeploymentRef)`. Triaged all 15 entries in `apis/apihub/judgement_queue.yaml`. Added deferred reference entries in `refs_deferred.txt` for the attribute value fields that contain nested `AttributeValues`. Regenerated controller, mappers, and fuzzers in lockstep.
 - **Impact**: Clean identity resolution conforming to `IdentityV2` and `refs.Ref`, passing all apichecks, unit tests, and round-trip mapper fuzz tests.
 
+### 2026-12-11 Greenfield Direct Controller and E2E Fixtures for APIHubVersion
+- **Context**: Greenfield Step 2 implementation of direct controller, round-trip fuzzer, and minimal/maximal E2E fixtures for APIHubVersion.
+- **Problem**: The generated controller and fuzzer were already scaffolded and passing all unit and round-trip fuzz tests. For E2E fixtures against real GCP, `APIHubVersion` requires a parent `APIHubAPI` dependency. Additionally, the system attribute `system-lifecycle` is an enum attribute requiring valid allowed values (`id: design`, `displayName: Design` in create, and `id: develop`, `displayName: Develop` in update). `APIHubDeployment` dependencies also verify `deploymentRefs` and `selectedDeploymentRef` references.
+- **Solution**: Added `apihubversion-minimal` and `apihubversion-maximal` test fixtures with `dependencies.yaml` (providing parent `APIHubAPI` and `APIHubDeployment` resources), `create.yaml`, and `update.yaml`. Recorded real GCP golden HTTP traffic and generated object golden files using `hack/record-gcp` with `RECORD_AUDIT_PROBE=1`. Re-ran `TestCRDFieldPresenceInTestsForAlpha` to update `alpha-missingfields.txt`.
+- **Impact**: Full lifecycle validation verified against real GCP with clean 7/7 HTTP lifecycle checks and audit probe logs.
+
+
 
 
