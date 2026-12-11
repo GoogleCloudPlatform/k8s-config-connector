@@ -651,7 +651,9 @@ func SpannerBackupSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *databas
 		return nil
 	}
 	out := &krmspannerv1alpha1.SpannerBackupSpec{}
-	out.Database = direct.LazyPtr(in.GetDatabase())
+	if in.GetDatabase() != "" {
+		out.DatabaseRef = &krmspannerv1beta1.SpannerDatabaseRef{External: in.GetDatabase()}
+	}
 	out.VersionTime = direct.StringTimestamp_FromProto(mapCtx, in.GetVersionTime())
 	out.ExpireTime = direct.StringTimestamp_FromProto(mapCtx, in.GetExpireTime())
 	// MISSING: Name
@@ -662,7 +664,9 @@ func SpannerBackupSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmspanne
 		return nil
 	}
 	out := &databasepb.Backup{}
-	out.Database = direct.ValueOf(in.Database)
+	if in.DatabaseRef != nil {
+		out.Database = in.DatabaseRef.External
+	}
 	out.VersionTime = direct.StringTimestamp_ToProto(mapCtx, in.VersionTime)
 	out.ExpireTime = direct.StringTimestamp_ToProto(mapCtx, in.ExpireTime)
 	// MISSING: Name
