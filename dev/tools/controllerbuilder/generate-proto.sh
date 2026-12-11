@@ -3109,7 +3109,6 @@ message UpdatePreviewFeatureRequest {
 service PreviewFeatures {
   option (google.api.default_host) =
     "compute.googleapis.com";
-
   option (google.api.oauth_scopes) =
     "https://www.googleapis.com/auth/compute,"
     "https://www.googleapis.com/auth/cloud-platform";
@@ -3141,6 +3140,103 @@ service PreviewFeatures {
     option (google.cloud.operation_service) = "GlobalOperations";
   }
 
+}
+EOF
+fi
+
+# Patch compute v1 compute.proto to include GlobalFrontendSettings and GlobalFrontendSettingsService (which exists in discovery) if missing
+if ! grep -q "message GlobalFrontendSettings " google/cloud/compute/v1/compute.proto; then
+cat >> google/cloud/compute/v1/compute.proto <<'EOF'
+
+// Represents the Global Frontend Bundle settings for a single project.
+message GlobalFrontendSettings {
+  // Customer-settable bundle type.
+  enum BundleType {
+    // A value indicating that the enum field is not set.
+    UNDEFINED_BUNDLE_TYPE = 0;
+
+    // Bundling is not active.
+    BUNDLE_TYPE_UNSPECIFIED = 232016236;
+
+    // Standard Global Frontend bundle.
+    GLOBAL_FRONT_END = 48434685;
+
+    // Ala Carte mode.
+    INDIVIDUAL = 369805441;
+  }
+
+  // Customer-settable bundle type.
+  // Check the BundleType enum for the list of possible values.
+  optional string bundle_type = 286595562;
+
+  // Output only. [Output Only] Creation timestamp in RFC3339 text format.
+  optional string creation_timestamp = 30525366;
+
+  // Output only. [Output Only] An optional description of this resource.
+  optional string description = 422937596;
+
+  // Output only. For optimistic locking.
+  optional string etag = 3123477;
+
+  // Output only. [Output Only] The unique identifier for the resource. This identifier is defined by the server.
+  optional uint64 id = 3355;
+
+  // Output only. [Output Only] Type of the resource. Always compute#globalFrontendSettings for global frontend settings.
+  optional string kind = 3292052;
+
+  // Output only. [Output Only] Name of the resource.
+  optional string name = 3373707;
+
+  // Output only. [Output Only] Server-defined URL for the resource.
+  optional string self_link = 456214797;
+}
+
+message GetGlobalFrontendSettingRequest {
+  // Project ID for this request.
+  string project = 227560217 [(google.api.field_behavior) = REQUIRED];
+}
+
+message PatchGlobalFrontendSettingRequest {
+  // The body resource for this request
+  GlobalFrontendSettings global_frontend_settings_resource = 502283281 [(google.api.field_behavior) = REQUIRED];
+
+  // Project ID for this request.
+  string project = 227560217 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.cloud.operation_request_field) = "project"
+  ];
+
+  // An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed.
+  optional string request_id = 37109963;
+
+  // update_mask indicates fields to be updated as part of this request.
+  optional string update_mask = 500078867;
+}
+
+// The GlobalFrontendSettings API.
+service GlobalFrontendSettingsService {
+  option (google.api.default_host) = "compute.googleapis.com";
+  option (google.api.oauth_scopes) =
+    "https://www.googleapis.com/auth/compute,"
+    "https://www.googleapis.com/auth/cloud-platform";
+
+  // Gets the Global Frontend Billing Bundle Settings for a project.
+  rpc Get(GetGlobalFrontendSettingRequest) returns (GlobalFrontendSettings) {
+    option (google.api.http) = {
+      get: "/compute/v1/projects/{project}/global/globalFrontendSettings"
+    };
+    option (google.api.method_signature) = "project";
+  }
+
+  // Updates the Global Frontend Billing Bundle Settings for a project.
+  rpc Patch(PatchGlobalFrontendSettingRequest) returns (Operation) {
+    option (google.api.http) = {
+      body: "global_frontend_settings_resource"
+      patch: "/compute/v1/projects/{project}/global/globalFrontendSettings"
+    };
+    option (google.api.method_signature) = "project,global_frontend_settings_resource";
+    option (google.cloud.operation_service) = "GlobalOperations";
+  }
 }
 EOF
 fi
