@@ -229,6 +229,7 @@ BLOCKED_KINDS=(
     "OracleDatabaseCloudVMCluster"
     "ParallelstoreInstance"
     "RedisTokenAuthUser"
+    "RetailGenerativeQuestionsFeatureConfig"
     "RetailModel"
     "RunInstance"
     "SecretManagerBackup"

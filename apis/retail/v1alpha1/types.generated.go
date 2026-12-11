@@ -21,6 +21,7 @@
 // resource: RetailCatalog:Catalog
 // resource: RetailCompletionConfig:CompletionConfig
 // resource: RetailControl:Control
+// resource: RetailGenerativeQuestionsFeatureConfig:GenerativeQuestionsFeatureConfig
 // resource: RetailModel:Model
 // resource: RetailServingConfig:ServingConfig
 
