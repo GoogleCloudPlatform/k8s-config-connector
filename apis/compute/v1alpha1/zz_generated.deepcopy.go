@@ -1632,6 +1632,11 @@ func (in *ComputeGlobalFrontendSettingObservedState) DeepCopyInto(out *ComputeGl
 		*out = new(string)
 		**out = **in
 	}
+	if in.Description != nil {
+		in, out := &in.Description, &out.Description
+		*out = new(string)
+		**out = **in
+	}
 	if in.Etag != nil {
 		in, out := &in.Etag, &out.Etag
 		*out = new(string)
@@ -1687,23 +1692,8 @@ func (in *ComputeGlobalFrontendSettingSpec) DeepCopyInto(out *ComputeGlobalFront
 		*out = new(v1beta1.ProjectRef)
 		**out = **in
 	}
-	if in.Location != nil {
-		in, out := &in.Location, &out.Location
-		*out = new(string)
-		**out = **in
-	}
-	if in.ResourceID != nil {
-		in, out := &in.ResourceID, &out.ResourceID
-		*out = new(string)
-		**out = **in
-	}
 	if in.BundleType != nil {
 		in, out := &in.BundleType, &out.BundleType
-		*out = new(string)
-		**out = **in
-	}
-	if in.Description != nil {
-		in, out := &in.Description, &out.Description
 		*out = new(string)
 		**out = **in
 	}
