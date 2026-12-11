@@ -243,6 +243,7 @@ BLOCKED_KINDS=(
     "SecurityposturePostureDeployment"
     "ServiceManagementManagedService"
     "SpannerBackup"
+    "SQLAdminCustomerManagedCertificateConfig"
     "StorageBatchOperationsJob"
     "StorageRapidCache"
     "TelcoAutomationBlueprint"

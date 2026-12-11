@@ -19,4 +19,14 @@
   5. The target `SQLInstance` must have `backupConfiguration.enabled: true` for on-demand backups to succeed.
 - **Solution & Impact**: Implemented direct controller with REST clients `SqlBackupRunsClient` and `SqlOperationsClient`, verified fuzzer round-tripping with `TestFocusedMappers`, and recorded `sqladminbackup-minimal` and `sqladminbackup-maximal` fixtures passing all 7 automated validation checks against real GCP.
 
+### [2026-12-11] SQLAdminCustomerManagedCertificateConfig Greenfield Types Prepopulation
+- **Context**: Prepopulating initial direct types, identity, reference, and `judgement_queue.yaml` for `SQLAdminCustomerManagedCertificateConfig` under Issue #17736.
+- **Details**:
+  1. The resource proto message is `google.cloud.sql.v1.CustomerManagedCertificateConfig` located in `cloud_sql_resources.proto` with RPCs in `cloud_sql_ssl_certs.proto`.
+  2. The proto message itself lacks a `(google.api.resource)` annotation, but `cloud_sql_resources.proto` defines `option (google.api.resource_definition)` for `cloudsql.googleapis.com/CustomerManagedCertificate` with pattern `projects/{project}/instances/{instance}/customerManagedCertificates/{certificate_bundle}`.
+  3. Configured `apis/sqladmin/generate.sh` with `PROTO_SHA="0e66c1130c431fd5a28e8d2e7f2dee012b1e76b6"`, `generate-types --prepopulate-resource`, `generate-identity --pattern SQLAdminCustomerManagedCertificateConfig=projects/{project}/instances/{instance}/customerManagedCertificates/{customerManagedCertificate}`, and `generate-mapper --prepopulate-resource`.
+  4. Added `SQLAdminCustomerManagedCertificateConfig` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  5. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` and `kind_name_violations.txt` with golden output for `SQLAdminCustomerManagedCertificateConfig`.
+
+
 
