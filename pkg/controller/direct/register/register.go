@@ -188,6 +188,7 @@ import (
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/securitycentermanagement"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/securityposture"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/servicedirectory"
+	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/servicemanagement"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/servicenetworking"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/serviceusage"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/spanner"

@@ -1,0 +1,204 @@
+# Phase: CREATE
+GET https://servicemanagement.googleapis.com/v1/services/test-${uniqueId}.endpoints.${projectId}.cloud.goog?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: service_name=test-${uniqueId}.endpoints.${projectId}.cloud.goog
+
+403 Forbidden
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 403,
+    "message": "Service 'test-${uniqueId}.endpoints.${projectId}.cloud.goog' not found or permission denied.",
+    "status": "PERMISSION_DENIED"
+  }
+}
+
+---
+
+POST https://servicemanagement.googleapis.com/v1/services?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+{
+  "producerProjectId": "${projectId}",
+  "serviceName": "test-${uniqueId}.endpoints.${projectId}.cloud.goog"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.api.servicemanagement.v1.OperationMetadata",
+    "resourceNames": [
+      "services/test-${uniqueId}.endpoints.${projectId}.cloud.goog"
+    ],
+    "startTime": "2024-04-01T12:34:56.123456Z"
+  },
+  "name": "operations/services.test-${uniqueId}.endpoints.${projectId}.cloud.goog-0",
+  "response": {
+    "@type": "type.googleapis.com/google.api.servicemanagement.v1.ManagedService",
+    "producerProjectId": "${projectId}",
+    "serviceName": "test-${uniqueId}.endpoints.${projectId}.cloud.goog"
+  }
+}
+
+---
+
+GET https://servicemanagement.googleapis.com/v1/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=operations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.api.servicemanagement.v1.OperationMetadata",
+    "progressPercentage": 100,
+    "resourceNames": [
+      "services/test-${uniqueId}.endpoints.${projectId}.cloud.goog"
+    ],
+    "startTime": "2024-04-01T12:34:56.123456Z"
+  },
+  "name": "operations/services.test-${uniqueId}.endpoints.${projectId}.cloud.goog-0",
+  "response": {
+    "@type": "type.googleapis.com/google.api.servicemanagement.v1.ManagedService",
+    "producerProjectId": "${projectId}",
+    "serviceName": "test-${uniqueId}.endpoints.${projectId}.cloud.goog"
+  }
+}
+
+---
+
+GET https://servicemanagement.googleapis.com/v1/services/test-${uniqueId}.endpoints.${projectId}.cloud.goog?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: service_name=test-${uniqueId}.endpoints.${projectId}.cloud.goog
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "producerProjectId": "${projectId}",
+  "serviceName": "test-${uniqueId}.endpoints.${projectId}.cloud.goog"
+}
+
+---
+
+# Phase: DELETE
+DELETE https://servicemanagement.googleapis.com/v1/services/test-${uniqueId}.endpoints.${projectId}.cloud.goog?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: service_name=test-${uniqueId}.endpoints.${projectId}.cloud.goog
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.api.servicemanagement.v1.OperationMetadata",
+    "resourceNames": [
+      "services/test-${uniqueId}.endpoints.${projectId}.cloud.goog"
+    ],
+    "startTime": "2024-04-01T12:34:56.123456Z"
+  },
+  "name": "operations/services.test-${uniqueId}.endpoints.${projectId}.cloud.goog-1",
+  "response": {
+    "@type": "type.googleapis.com/google.protobuf.Empty"
+  }
+}
+
+---
+
+GET https://servicemanagement.googleapis.com/v1/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=operations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.api.servicemanagement.v1.OperationMetadata",
+    "progressPercentage": 100,
+    "resourceNames": [
+      "services/test-${uniqueId}.endpoints.${projectId}.cloud.goog"
+    ],
+    "startTime": "2024-04-01T12:34:56.123456Z",
+    "steps": [
+      {
+        "description": "update Service Controller",
+        "status": "DONE"
+      },
+      {
+        "description": "update DNS",
+        "status": "DONE"
+      },
+      {
+        "description": "update quota server",
+        "status": "DONE"
+      },
+      {
+        "description": "update QUOTA_ENFORCEMENT",
+        "status": "DONE"
+      },
+      {
+        "description": "update StackdriverConfig",
+        "status": "DONE"
+      }
+    ]
+  },
+  "name": "operations/services.test-${uniqueId}.endpoints.${projectId}.cloud.goog-1",
+  "response": {
+    "@type": "type.googleapis.com/google.protobuf.Empty"
+  }
+}

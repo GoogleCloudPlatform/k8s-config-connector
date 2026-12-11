@@ -23,12 +23,7 @@
 
 package servicemanagement
 
-import (
-	pb "cloud.google.com/go/servicemanagement/apiv1/servicemanagementpb"
-	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/servicemanagement/v1alpha1"
-	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
-)
-
+/* found existing non-generated mapping function "ServiceManagementManagedServiceSpec_FromProto", skipping
 func ServiceManagementManagedServiceSpec_FromProto(mapCtx *direct.MapContext, in *pb.ManagedService) *krm.ServiceManagementManagedServiceSpec {
 	if in == nil {
 		return nil
@@ -38,6 +33,9 @@ func ServiceManagementManagedServiceSpec_FromProto(mapCtx *direct.MapContext, in
 	// MISSING: ProducerProjectID
 	return out
 }
+*/
+
+/* found existing non-generated mapping function "ServiceManagementManagedServiceSpec_ToProto", skipping
 func ServiceManagementManagedServiceSpec_ToProto(mapCtx *direct.MapContext, in *krm.ServiceManagementManagedServiceSpec) *pb.ManagedService {
 	if in == nil {
 		return nil
@@ -47,3 +45,4 @@ func ServiceManagementManagedServiceSpec_ToProto(mapCtx *direct.MapContext, in *
 	// MISSING: ProducerProjectID
 	return out
 }
+*/
