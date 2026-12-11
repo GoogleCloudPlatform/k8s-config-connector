@@ -2411,7 +2411,6 @@
 [missing_field] crd=cloudiotdeviceregistries.cloudiot.cnrm.cloud.google.com version=v1alpha1: field ".spec.logLevel" is not set in unstructured objects
 [missing_field] crd=cloudiotdeviceregistries.cloudiot.cnrm.cloud.google.com version=v1alpha1: field ".spec.mqttConfig" is not set in unstructured objects
 [missing_field] crd=cloudiotdeviceregistries.cloudiot.cnrm.cloud.google.com version=v1alpha1: field ".spec.project" is not set in unstructured objects
-[missing_field] crd=cloudiotdeviceregistries.cloudiot.cnrm.cloud.google.com version=v1alpha1: field ".spec.region" is not set in unstructured objects
 [missing_field] crd=cloudiotdeviceregistries.cloudiot.cnrm.cloud.google.com version=v1alpha1: field ".spec.stateNotificationConfig" is not set in unstructured objects
 [missing_field] crd=cloudiotdevices.cloudiot.cnrm.cloud.google.com version=v1alpha1: field ".spec.blocked" is not set in unstructured objects
 [missing_field] crd=cloudiotdevices.cloudiot.cnrm.cloud.google.com version=v1alpha1: field ".spec.credentials[].expirationTime" is not set in unstructured objects

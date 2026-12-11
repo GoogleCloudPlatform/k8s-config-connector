@@ -1,0 +1,36 @@
+GET https://us-central1-pubsublite.googleapis.com/v1/admin/projects/${projectId}/locations/us-central1-a/topics/pubsublitetopic${uniqueId}?alt=json
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "name": "projects/${projectNumber}/locations/us-central1-a/topics/pubsublitetopic${uniqueId}",
+  "partitionConfig": {
+    "capacity": {
+      "publishMibPerSec": 4,
+      "subscribeMibPerSec": 8
+    },
+    "count": "1"
+  },
+  "reservationConfig": {},
+  "retentionConfig": {
+    "perPartitionBytes": "32212254720"
+  }
+}
+
+---
+
+GET https://us-central1-pubsublite.googleapis.com/v1/admin/projects/${projectId}/locations/us-central1-a/subscriptions/pubsublitesubscription${uniqueId}?alt=json
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "deliveryConfig": {
+    "deliveryRequirement": "DELIVER_AFTER_STORED"
+  },
+  "name": "projects/${projectNumber}/locations/us-central1-a/subscriptions/pubsublitesubscription${uniqueId}",
+  "topic": "projects/${projectNumber}/locations/us-central1-a/topics/pubsublitetopic${uniqueId}"
+}

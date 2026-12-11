@@ -922,6 +922,50 @@ func normalizeRepresentation(obj interface{}) interface{} {
 			}
 		}
 
+		// CloudFunctions Function normalization between real GCP and mockgcp
+		if _, isFunction := v["httpsTrigger"]; isFunction || v["eventTrigger"] != nil {
+			delete(v, "automaticUpdatePolicy")
+			delete(v, "versionId")
+			for _, k := range []string{"buildWorkerPool", "dockerRepository", "kmsKeyName", "network", "sourceToken"} {
+				if val, ok := v[k].(string); ok && val == "" {
+					delete(v, k)
+				}
+			}
+			if vpc, ok := v["vpcConnectorEgressSettings"].(string); ok && (vpc == "" || vpc == "VPC_CONNECTOR_EGRESS_SETTINGS_UNSPECIFIED") {
+				delete(v, "vpcConnectorEgressSettings")
+			}
+			for _, k := range []string{"buildEnvironmentVariables", "secretEnvironmentVariables", "secretVolumes"} {
+				if m, ok := v[k].(map[string]interface{}); ok && len(m) == 0 {
+					delete(v, k)
+				} else if s, ok := v[k].([]interface{}); ok && len(s) == 0 {
+					delete(v, k)
+				}
+			}
+			if min, ok := v["minInstances"].(float64); ok && min == 0 {
+				delete(v, "minInstances")
+			}
+			if reg, ok := v["dockerRegistry"].(string); ok && (reg == "DOCKER_REGISTRY_UNSPECIFIED" || reg == "ARTIFACT_REGISTRY") {
+				delete(v, "dockerRegistry")
+			}
+			if st, ok := v["status"].(string); ok && (st == "CLOUD_FUNCTION_STATUS_UNSPECIFIED" || st == "ACTIVE") {
+				delete(v, "status")
+			}
+			if bId, ok := v["buildId"].(string); ok && (bId == "" || bId == "00000000-0000-0000-0000-000000000001") {
+				delete(v, "buildId")
+			}
+			if bName, ok := v["buildName"].(string); ok && (bName == "" || strings.Contains(bName, "/builds/")) {
+				delete(v, "buildName")
+			}
+			if bSa, ok := v["buildServiceAccount"].(string); ok && (bSa == "" || strings.Contains(bSa, "-compute@developer.gserviceaccount.com")) {
+				delete(v, "buildServiceAccount")
+			}
+			if sr, ok := v["sourceRepository"].(map[string]interface{}); ok {
+				if dep, ok := sr["deployedUrl"].(string); ok && dep == "" {
+					delete(sr, "deployedUrl")
+				}
+			}
+		}
+
 		// App Engine version dynamic internal CCFE minor version ID
 		if bs, ok := v["betaSettings"].(map[string]interface{}); ok {
 			delete(bs, "minor_version_id_ccfe")

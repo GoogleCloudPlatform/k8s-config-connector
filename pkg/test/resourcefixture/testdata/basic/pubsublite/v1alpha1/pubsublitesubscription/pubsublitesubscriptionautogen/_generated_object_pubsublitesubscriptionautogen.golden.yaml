@@ -18,7 +18,7 @@ spec:
   projectRef:
     external: ${projectId}
   resourceID: pubsublitesubscription${uniqueId}
-  topic: ""
+  topic: pubsublitetopic${uniqueId}
   zone: us-central1-a
 status:
   conditions:
