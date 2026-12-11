@@ -56,6 +56,9 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 		replacements.ReplacePath(".maintenancePolicy.resourceVersion", "abcd1234")
 
 		replacements.SortSlice(".monitoringConfig.componentConfig.enableSystemComponents")
+
+		replacements.ReplacePath(".nodePools[].etag", "abcdef0123A=")
+		replacements.ReplacePath(".response.nodePools[].etag", "abcdef0123A=")
 	}
 }
 
