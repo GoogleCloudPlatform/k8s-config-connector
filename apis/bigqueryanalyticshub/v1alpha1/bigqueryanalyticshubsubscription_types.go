@@ -20,7 +20,7 @@
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	parent "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/parent"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -31,11 +31,7 @@ var BigQueryAnalyticsHubSubscriptionGVK = GroupVersion.WithKind("BigQueryAnalyti
 // +kcc:spec:proto=google.cloud.bigquery.analyticshub.v1.Subscription
 // +kcc:required-from-proto
 type BigQueryAnalyticsHubSubscriptionSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
+	*parent.ProjectAndLocationRef `json:",inline"`
 
 	// The BigQueryAnalyticsHubSubscription name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
@@ -101,7 +97,7 @@ type BigQueryAnalyticsHubSubscriptionObservedState struct {
 	//  For listing-level subscriptions, this is a map of size 1.
 	//  Only contains values if state == STATE_ACTIVE.
 	// +kcc:proto:field=google.cloud.bigquery.analyticshub.v1.Subscription.linked_dataset_map
-	LinkedDatasetMap map[string]Subscription_LinkedResource `json:"linkedDatasetMap,omitempty"`
+	LinkedDatasetMap map[string]Subscription_LinkedResourceObservedState `json:"linkedDatasetMap,omitempty"`
 
 	// Output only. Email of the subscriber.
 	// +kcc:proto:field=google.cloud.bigquery.analyticshub.v1.Subscription.subscriber_contact

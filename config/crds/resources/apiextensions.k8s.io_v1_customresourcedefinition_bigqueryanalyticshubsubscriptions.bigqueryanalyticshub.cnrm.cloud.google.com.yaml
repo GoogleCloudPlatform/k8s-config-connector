@@ -117,10 +117,13 @@ spec:
                 - location
                 type: object
               location:
-                description: The location of this resource.
+                description: The location that this resource belongs to.
                 type: string
+                x-kubernetes-validations:
+                - message: Location is immutable.
+                  rule: self == oldSelf
               projectRef:
-                description: The project that this resource belongs to.
+                description: The Project that this resource belongs to.
                 oneOf:
                 - not:
                     required:
@@ -233,6 +236,19 @@ spec:
                     type: string
                   linkedDatasetMap:
                     additionalProperties:
+                      properties:
+                        linkedDataset:
+                          description: Output only. Name of the linked dataset, e.g.
+                            projects/subscriberproject/datasets/linked_dataset
+                          type: string
+                        linkedPubsubSubscription:
+                          description: Output only. Name of the Pub/Sub subscription,
+                            e.g. projects/subscriberproject/subscriptions/subscriptions/sub_id
+                          type: string
+                        listing:
+                          description: Output only. Listing for which linked resource
+                            is created.
+                          type: string
                       type: object
                     description: |-
                       Output only. Map of listing resource names to associated linked resource,
