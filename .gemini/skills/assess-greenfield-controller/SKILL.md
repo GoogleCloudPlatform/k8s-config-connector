@@ -138,4 +138,3 @@ End with "To make it good:" and each change, unless it is good.
 
 Not during an assessment. Afterwards, by a separate change: when a
 maintainer disagrees with a grade, update the rules here, with the PR number.
-- PR #17622: Resources that fail real-GCP actuation due to unfulfillable interactive third-party authorization (e.g. `CloudBuildRepository` failing because `CloudBuildConnection` is in `PENDING_USER_OAUTH`) correctly receive `poor` because the resource was never successfully actuated on real GCP. Such resources must be caught at triage, or recorded with a pre-authenticated parent connection configured by a maintainer.

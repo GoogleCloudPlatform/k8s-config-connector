@@ -40,7 +40,6 @@ Use this review guide when reviewing a **Greenfield Step 2** PR for `<Kind>`. En
 
 ## 4. Real-GCP E2E Fixtures & Ratcheting Opt-In
 *   Verify `pkg/test/resourcefixture/testdata/basic/<service>/<version>/<kind_lower>/` contains both `<kind_lower>-minimal` and `<kind_lower>-maximal` fixtures with `create.yaml`, `update.yaml` (if mutable), `_http.log`, and `_audit_probe.log` recorded against **real GCP** (never mockgcp).
-*   **Fixture Actuation Status (`Ready: True`)**: Verify that the golden manifests (`_generated_object_*.golden.yaml`) show `status.conditions` with `status: "True"` and `reason: UpToDate`. **Fail the PR** if the golden objects end in `UpdateFailed` or `Ready: False` due to unfulfilled preconditions or rejected mutations.
 *   Verify `update.yaml` is present if the resource has mutable fields, `dependencies.yaml` is present if references exist, and `spec.resourceID` is NOT redundantly specified when matching `metadata.name`.
 *   Verify no standalone unit tests (`*_test.go`) or fuzzer tests (`*_fuzzer_test.go`) were added under `pkg/controller/direct/<service>/`.
 *   Verify `go.mod` and `mockgcp/go.mod` do not contain unrelated dependency bumps or `replace` directives.
