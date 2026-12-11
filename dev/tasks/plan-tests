@@ -62,6 +62,11 @@ LINT_ONLY_PATH_RE = re.compile(
 # changed lines, so it is scoped by the API groups named in the diff.
 STATIC_CONFIG = "pkg/controller/resourceconfig/static_config.go"
 
+# Release bundle builder: a change that only adds/removes quoted Kind entries
+# in BLOCKED_KINDS is scoped to those Kinds' API groups (and apichecks).
+RELEASE_BUNDLE = "dev/tasks/build-release-bundle"
+_BLOCKED_KIND_LINE_RE = re.compile(r'^\s*"([A-Z][A-Za-z0-9]+)"\s*$')
+
 # Imports every direct controller; a change that only adds/removes service
 # imports is scoped to those services.
 REGISTER_PKG = "pkg/controller/direct/register"
@@ -139,6 +144,7 @@ _ANY_GROUP_RE = re.compile(r"([a-z0-9]+)\.cnrm\.cloud\.google\.com")
 _GROUP_NAME_RE = re.compile(r"\+groupName=([a-z0-9]+)\.cnrm\.cloud\.google\.com")
 _CRD_FILE_RE = re.compile(r"^config/crds/resources/[^/]*\.([a-z0-9]+)\.cnrm\.cloud\.google\.com\.yaml$")
 _CRD_GROUP_RE = re.compile(r"^\s*group:\s*([a-z0-9]+)\.cnrm\.cloud\.google\.com\s*$", re.M)
+_CRD_KIND_RE = re.compile(r"^\s+kind:\s*([A-Za-z0-9]+)\s*$", re.M)
 
 
 class Escalate(Exception):
@@ -156,6 +162,7 @@ class Repo:
         self.root = root
         self._deps = None
         self._rdeps = None
+        self._kind_to_group = None
         # diff_lines(path) -> list of added/removed lines, or None if unknown.
         self.diff_lines = diff_lines or (lambda path: None)
 
@@ -244,6 +251,24 @@ class Repo:
         """Whether the service has a mock (mockgcp/mock<group>)."""
         return os.path.isdir(self.path(os.path.join("mockgcp", "mock" + group)))
 
+    def crd_kind_to_group(self):
+        """Maps lowercased CRD Kind -> API group short name across config/crds/resources."""
+        if self._kind_to_group is None:
+            mapping = {}
+            crds = self.path("config/crds/resources")
+            if os.path.isdir(crds):
+                for f in os.listdir(crds):
+                    if not f.endswith(".yaml"):
+                        continue
+                    with open(os.path.join(crds, f), errors="ignore") as fh:
+                        text = fh.read()
+                    mg = _CRD_GROUP_RE.search(text)
+                    mk = _CRD_KIND_RE.search(text)
+                    if mg and mk:
+                        mapping[mk.group(1).lower()] = mg.group(1)
+            self._kind_to_group = mapping
+        return self._kind_to_group
+
     def fixture_services(self):
         groups = set()
         crds = self.path("config/crds")
@@ -307,6 +332,29 @@ def classify_file(repo, path, impact, fixture_services):
             raise Escalate(f"{path} changed lines name no API group")
         impact.groups.update(groups)
         impact.unit.add("./pkg/controller/resourceconfig/...")
+        return
+
+    if path == RELEASE_BUNDLE:
+        lines = repo.diff_lines(path)
+        if lines is None:
+            raise Escalate(f"cannot read the diff of {path}")
+        kinds = set()
+        for line in lines:
+            if not line.strip():
+                continue
+            m = _BLOCKED_KIND_LINE_RE.match(line)
+            if not m:
+                raise Escalate(f"{path} has changes other than BLOCKED_KINDS entries")
+            kinds.add(m.group(1))
+        if not kinds:
+            raise Escalate(f"{path} changed lines name no Kind")
+        kind_map = repo.crd_kind_to_group()
+        for kind in sorted(kinds):
+            group = kind_map.get(kind.lower())
+            if not group:
+                raise Escalate(f"{path} references unknown CRD Kind {kind}")
+            impact.groups.add(group)
+        impact.unit.add(APICHECKS_UNIT)
         return
 
     m = _SERVICEMAPPING_RE.match(path)

@@ -107,8 +107,10 @@ FILES = {
     "pkg/controller/resourceconfig/static_config.go": "package resourceconfig\n",
     "tests/apichecks/crds_test.go": "package apichecks\n",
     # CRDs (source of the fixture service list).
-    "config/crds/resources/vectorsearch.yaml": "spec:\n  group: vectorsearch.cnrm.cloud.google.com\n",
-    "config/crds/resources/kms.yaml": "spec:\n  group: kms.cnrm.cloud.google.com\n",
+    "config/crds/resources/vectorsearch.yaml":
+        "kind: CustomResourceDefinition\nspec:\n  group: vectorsearch.cnrm.cloud.google.com\n  names:\n    kind: VectorSearchCollection\n",
+    "config/crds/resources/kms.yaml":
+        "kind: CustomResourceDefinition\nspec:\n  group: kms.cnrm.cloud.google.com\n  names:\n    kind: KMSKeyRing\n",
     "config/crds/resources/securitycenter.yaml": "spec:\n  group: securitycenter.cnrm.cloud.google.com\n",
     "config/crds/resources/iam.yaml": "spec:\n  group: iam.cnrm.cloud.google.com\n",
     "config/crds/resources/compute.yaml": "spec:\n  group: compute.cnrm.cloud.google.com\n",
@@ -221,6 +223,29 @@ class PlanTestsTest(unittest.TestCase):
 
     def test_static_config_without_diff_is_full(self):
         self.assertFull(self.plan([pt.STATIC_CONFIG]), "cannot read the diff")
+
+    def test_release_bundle_blocked_kinds_only_is_scoped(self):
+        f = pt.RELEASE_BUNDLE
+        diff = {f: ['    "VectorSearchCollection"']}
+        plan = self.plan([f], diff=diff)
+        self.assertEqual(plan["scope"], "scoped", plan["reason"])
+        self.assertFalse(plan["run_global"])
+        self.assertEqual(plan["priority_fixtures"], ["vectorsearch"])
+        self.assertEqual(plan["remaining_fixtures"], [])
+        self.assertIn(pt.APICHECKS_UNIT, plan["unit_packages"])
+
+    def test_release_bundle_non_blocked_kinds_change_is_full(self):
+        f = pt.RELEASE_BUNDLE
+        diff = {f: ['    "VectorSearchCollection"', 'VERSION=${VERSION:-dev2}']}
+        self.assertFull(self.plan([f], diff=diff), "other than BLOCKED_KINDS")
+
+    def test_release_bundle_unknown_kind_is_full(self):
+        f = pt.RELEASE_BUNDLE
+        diff = {f: ['    "NonExistentKind"']}
+        self.assertFull(self.plan([f], diff=diff), "unknown CRD Kind")
+
+    def test_release_bundle_without_diff_is_full(self):
+        self.assertFull(self.plan([pt.RELEASE_BUNDLE]), "cannot read the diff")
 
     def test_mock_change_is_scoped(self):
         plan = self.plan(["mockgcp/mockkms/service.go"])
