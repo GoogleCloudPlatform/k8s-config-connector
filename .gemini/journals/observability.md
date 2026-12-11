@@ -124,5 +124,24 @@
   8. Recorded authentic golden logs (`_http.log`, `_http_report.md`, golden objects, and CAIS identities) against real GCP project `cnrm-barni-4`, passing all 7/7 HTTP log validation checks and re-reconciliation tests.
   9. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...` clearing covered fields.
 
+### [2026-12-10] ObservabilityScope Direct Controller, Fuzzer, and E2E Fixtures
+- **Context**: Generated direct controller, round-trip fuzzer, custom mappers, and recorded minimal/maximal E2E fixtures against real GCP for `ObservabilityScope`.
+- **Learnings & Decisions**:
+  1. Singleton / Update-only lifecycle: In GCP Observability API, `Scope` has no `CreateScope` or `DeleteScope` RPCs; each project has a pre-existing singleton scope named `_Default` (`projects/{project}/locations/global/scopes/_Default`). The generated controller manages this via `GetScope` (Find) and `UpdateScope` (Create/Update), removing finalizers on delete without deleting the underlying GCP resource.
+  2. ID and naming restriction: GCP requires the scope ID to be `_Default`. Because Kubernetes resource `metadata.name` cannot contain underscores or uppercase letters, `spec.resourceID: "_Default"` is required in KCC manifests.
+  3. `updateMask` requirement: The GCP `UpdateScope` API ignores changes to `log_scope` and `trace_scope` unless `updateMask` is explicitly specified. Updated `Create` in the controller to supply `updateMask` (`log_scope`, `trace_scope`) alongside `Update` where `CompareGreenfieldSpec` generates `updateMask`.
+  4. Scope prefix normalization: GCP returns and requires `logging.googleapis.com/` prefix on `log_scope`, while KCC's `LoggingLogScopeRef` external format is `projects/{project}/locations/{location}/logScopes/{logScope}` without domain prefix. Implemented custom mappers in `observabilityscope_mapper.go` that trim `logging.googleapis.com/` on `FromProto` and prefix it on `ToProto`, and added a fuzzer `FilterSpec` to ensure round-trip equality.
+  5. Recorded golden HTTP logs against real GCP (`cnrm-barni-4`) using `RECORD_AUDIT_PROBE=1 ./hack/record-gcp` for both `observabilityscope-minimal` and `observabilityscope-maximal`. Both fixtures passed all 7/7 lifecycle validation checks and recorded genuine audit probes.
+  6. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...` as all spec fields are now covered by test fixtures.
+
+### [2026-12-11] ObservabilityScope MockGCP Implementation and Alignment
+- **Context**: Implemented Phase 3 (MockGCP and Alignment) for `ObservabilityScope`.
+- **Learnings & Decisions**:
+  1. Implemented `GetScope` and `UpdateScope` in `mockgcp/mockobservability/scope.go`. Handled default initialization of singleton `projects/{project}/locations/{location}/scopes/_Default` pointing to `logging.googleapis.com/projects/{project}/locations/{location}/logScopes/_Default` and `projects/{project}/locations/{location}/traceScopes/_Default`.
+  2. Registered `ObservabilityScope` in `config/tests/samples/create/harness.go` under supported mock GCP kinds.
+  3. Verified `observabilityscope-minimal` and `observabilityscope-maximal` test fixtures pass cleanly with `hack/compare-mock`.
+  4. Handled sequential test residual in `golden_alignment_test.go`: when tests run sequentially in a shared GCP project during `record-gcp`, initial `GET scopes/_Default` returns previous test references (`logscope-min-*`); normalized this initial call to match baseline `_Default` values.
+  5. Verified `TestGoldenLogAlignment` and all e2e fixtures presubmits pass with zero errors.
+
 
 
