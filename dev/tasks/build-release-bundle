@@ -113,7 +113,6 @@ BLOCKED_KINDS=(
     "ArtifactRegistryVPCSCConfig"
     "AutoMLDataset"
     "BackupdrBackup"
-    "BackupDRRestoreVerificationPlanAssociation"
     "BeyondCorpClientConnectorService"
     "BigLakeCatalog"
     "BigLakeLock"

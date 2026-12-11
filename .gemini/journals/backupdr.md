@@ -1,3 +1,18 @@
+### [2026-12-11] Greenfield Step 2: Implement direct controller, E2E fixtures, and fuzzer for BackupDRRestoreVerificationPlanAssociation
+- **Context**: Greenfield Step 2 implementation for `BackupDRRestoreVerificationPlanAssociation` (Issue #17741).
+- **Details**:
+  1. Generated direct controller (`backupdrrestoreverificationplanassociation_controller.go`) and roundtrip fuzzer (`backupdrrestoreverificationplanassociation_fuzzer.generated.go`) using `controllerbuilder` one-shot commands (`generate-controller` and `generate-fuzzer` with `--prepopulate-resource`).
+  2. Registered `BackupDRRestoreVerificationPlanAssociation` in `pkg/controller/resourceconfig/static_config.go` via `dev/tasks/generate_static_config.py`.
+  3. Implemented `AdapterForObject`, `AdapterForURL`, `Find`, `Create`, `Update`, `Export`, and `Delete` on `RestoreVerificationPlanAssociationAdapter`.
+  4. Handled immutability: BackupDR API does not support `UpdateRestoreVerificationPlanAssociation` RPC. Handled via `common.CompareGreenfieldSpec` to reject modifications to spec fields.
+  5. Implemented `Delete` to call `DeleteRestoreVerificationPlanAssociation` and wait for the LRO completion. Handled 404 / already-deleted cases.
+  6. Implemented `Export` with `obj.Spec.ParentRef` mapping from `a.id.ParentString()`.
+  7. Discovered GCP constraint: `restore_verification_plan_association_id` must be between 1 and 63 characters. Used `rvp-assoc-min-${uniqueId}` and `rvp-assoc-max-${uniqueId}` to ensure resource IDs stay well under 63 characters.
+  8. Created minimal (`backupdrrestoreverificationplanassociation-minimal`) and maximal (`backupdrrestoreverificationplanassociation-maximal`) E2E fixtures referencing `BackupDRRestoreVerificationPlan` and `BackupDRRestoreTemplate` dependencies.
+  9. Recorded fixtures against real GCP (`cnrm-barni-4`) using `hack/record-gcp`. Verified 7/7 automated validation checks passed in `_http_report.md` for both minimal and maximal fixtures, including Cloud Audit Log probe verification.
+  10. Ran `hack/compare-mock` confirming gracefully skipped for MockGCP since MockGCP support is implemented in Step 3.
+- **Impact**: Delivers complete direct controller, roundtrip fuzzer, and real GCP verified E2E fixtures for `BackupDRRestoreVerificationPlanAssociation`.
+
 ### [2026-12-10] Greenfield Step 1b: Triage judgement queue and finalize direct KRM types and identity for BackupDRRestoreVerificationPlanAssociation
 - **Context**: Triaging `apis/backupdr/judgement_queue.yaml` and finalizing direct KRM types, identity, and CRDs for `BackupDRRestoreVerificationPlanAssociation` under `backupdr.cnrm.cloud.google.com/v1alpha1` (Issue #17692).
 - **Details**:
