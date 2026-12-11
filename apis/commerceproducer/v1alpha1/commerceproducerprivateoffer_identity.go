@@ -57,6 +57,10 @@ func (i *CommerceProducerPrivateOfferIdentity) FromExternal(ref string) error {
 	return nil
 }
 
+func (i *CommerceProducerPrivateOfferIdentity) HasIdentitySpecified() bool {
+	return i.PrivateOffer != ""
+}
+
 func (i *CommerceProducerPrivateOfferIdentity) Host() string {
 	return CommerceProducerPrivateOfferIdentityFormat.Host()
 }
@@ -66,10 +70,9 @@ func (i *CommerceProducerPrivateOfferIdentity) ParentString() string {
 }
 
 func getIdentityFromCommerceProducerPrivateOfferSpec(ctx context.Context, reader client.Reader, obj *CommerceProducerPrivateOffer) (*CommerceProducerPrivateOfferIdentity, error) {
-	resourceID, err := refs.GetResourceID(obj)
-	if err != nil {
-		return nil, fmt.Errorf("cannot resolve resource ID: %w", err)
-	}
+	// For CommerceProducerPrivateOffer, resourceID is optional / server-generated.
+	// We retrieve it directly from Spec.ResourceID to avoid falling back to GetName().
+	resourceID := common.ValueOf(obj.Spec.ResourceID)
 
 	location, err := refs.GetLocation(obj)
 	if err != nil {
@@ -103,10 +106,21 @@ func (obj *CommerceProducerPrivateOffer) GetIdentity(ctx context.Context, reader
 			return nil, err
 		}
 
+		if specIdentity.PrivateOffer == "" {
+			specIdentity.PrivateOffer = statusIdentity.PrivateOffer
+		}
+
 		if statusIdentity.String() != specIdentity.String() {
 			return nil, fmt.Errorf("cannot change CommerceProducerPrivateOffer identity (old=%q, new=%q)", statusIdentity.String(), specIdentity.String())
 		}
 	}
 
 	return specIdentity, nil
+}
+
+func (obj *CommerceProducerPrivateOffer) ExternalIdentifier() *string {
+	if obj.Status.ExternalRef != nil {
+		return obj.Status.ExternalRef
+	}
+	return nil
 }
