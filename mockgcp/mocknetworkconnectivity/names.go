@@ -58,6 +58,42 @@ func (s *MockService) parseHubName(name string) (*hubName, error) {
 	return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
 }
 
+type groupName struct {
+	Project *projects.ProjectData
+	HubID   string
+	GroupID string
+}
+
+func (n *groupName) String() string {
+	return "projects/" + n.Project.ID + "/locations/global/hubs/" + n.HubID + "/groups/" + n.GroupID
+}
+
+// StringWithProjectNumber returns the group name with project number instead of project ID.
+func (n *groupName) StringWithProjectNumber() string {
+	return fmt.Sprintf("projects/%d/locations/global/hubs/%s/groups/%s", n.Project.Number, n.HubID, n.GroupID)
+}
+
+func (s *MockService) parseGroupName(name string) (*groupName, error) {
+	tokens := strings.Split(name, "/")
+
+	if len(tokens) == 8 && tokens[0] == "projects" && tokens[2] == "locations" && tokens[3] == "global" && tokens[4] == "hubs" && tokens[6] == "groups" {
+		project, err := s.Projects.GetProjectByIDOrNumber(tokens[1])
+		if err != nil {
+			return nil, err
+		}
+
+		name := &groupName{
+			Project: project,
+			HubID:   tokens[5],
+			GroupID: tokens[7],
+		}
+
+		return name, nil
+	}
+
+	return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
+}
+
 type spokeName struct {
 	Project  *projects.ProjectData
 	Location string
