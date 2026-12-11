@@ -39,13 +39,13 @@ status:
           forwardingRule: https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-east1/forwardingRules/${forwardingRuleID}
           pscConnectionID: "1234567890123456789"
           pscConnectionStatus: PSC_CONNECTION_STATUS_ACTIVE
-          serviceAttachment: projects/${projectNumber}/regions/us-east1/serviceAttachments/gcp-memorystore-auto-abcdef0123456789-psc-sa
+          serviceAttachment: projects/${projectNumber}/regions/us-east1/serviceAttachments/${serviceAttachmentID}
       - pscAutoConnection:
           address: 10.128.0.22
           forwardingRule: https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-east1/forwardingRules/${forwardingRuleID}
           pscConnectionID: "1234567890123456790"
           pscConnectionStatus: PSC_CONNECTION_STATUS_ACTIVE
-          serviceAttachment: projects/${projectNumber}/regions/us-east1/serviceAttachments/gcp-memorystore-auto-abcdef0123456789-psc-sa-2
+          serviceAttachment: projects/${projectNumber}/regions/us-east1/serviceAttachments/${serviceAttachmentID}
     createTime: "1970-01-01T00:00:00Z"
     discoveryEndpoints:
     - address: 10.11.12.13
@@ -61,17 +61,17 @@ status:
       network: projects/${projectId}/global/networks/${networkID}
       projectID: ${projectId}
       pscConnectionID: ${pscConnectionID}
-      serviceAttachment: projects/${projectNumber}/regions/us-east1/serviceAttachments/gcp-memorystore-auto-abcdef0123456789-psc-sa
+      serviceAttachment: projects/${projectNumber}/regions/us-east1/serviceAttachments/${serviceAttachmentID}
     - address: 10.11.12.13
       forwardingRule: https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-east1/forwardingRules/${forwardingRuleID}
       network: projects/${projectId}/global/networks/${networkID}
       projectID: ${projectId}
       pscConnectionID: ${pscConnectionID}
-      serviceAttachment: projects/${projectNumber}/regions/us-east1/serviceAttachments/gcp-memorystore-auto-abcdef0123456789-psc-sa-2
+      serviceAttachment: projects/${projectNumber}/regions/us-east1/serviceAttachments/${serviceAttachmentID}
     pscServiceAttachments:
     - connectionType: CONNECTION_TYPE_DISCOVERY
-      serviceAttachment: projects/${projectNumber}/regions/us-east1/serviceAttachments/gcp-memorystore-auto-abcdef0123456789-psc-sa
-    - serviceAttachment: projects/${projectNumber}/regions/us-east1/serviceAttachments/gcp-memorystore-auto-abcdef0123456789-psc-sa-2
+      serviceAttachment: projects/${projectNumber}/regions/us-east1/serviceAttachments/${serviceAttachmentID}
+    - serviceAttachment: projects/${projectNumber}/regions/us-east1/serviceAttachments/${serviceAttachmentID}
     sizeGb: 130
     state: ACTIVE
     uid: 0123456789abcdef

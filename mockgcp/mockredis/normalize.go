@@ -76,6 +76,12 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	replacements.RemovePath(".response.availableMaintenanceVersions")
 	replacements.RemovePath(".maintenanceVersion")
 	replacements.RemovePath(".response.maintenanceVersion")
+	replacements.RemovePath(".effectiveMaintenanceVersion")
+	replacements.RemovePath(".response.effectiveMaintenanceVersion")
+	replacements.RemovePath(".satisfiesPzi")
+	replacements.RemovePath(".response.satisfiesPzi")
+	replacements.RemovePath(".serverCaMode")
+	replacements.RemovePath(".response.serverCaMode")
 
 	// Sort connections slice to ensure deterministic comparison
 	replacements.SortSlice(".clusterEndpoints[].connections")
