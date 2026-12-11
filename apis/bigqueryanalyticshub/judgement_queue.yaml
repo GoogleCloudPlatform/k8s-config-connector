@@ -58,3 +58,37 @@ entries:
     status: resolved
     resolution: edited
     note: modelled as spec.parentRef (*BigQueryAnalyticsHubDataExchangeRef) per the single-parent rule; removed projectRef and location
+  - kind: BigQueryAnalyticsHubSubscription
+    group: bigqueryanalyticshub.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: open
+  - kind: BigQueryAnalyticsHubSubscription
+    group: bigqueryanalyticshub.cnrm.cloud.google.com
+    reason: identity-server-generated-id
+    detail: proto marks the resource .name field OUTPUT_ONLY; confirm whether the resource ID is server-generated or client-specified via a Create request *_id parameter
+    status: open
+  - kind: BigQueryAnalyticsHubSubscription
+    group: bigqueryanalyticshub.cnrm.cloud.google.com
+    field: .spec.destinationDataset.datasetReference.datasetID
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: open
+  - kind: BigQueryAnalyticsHubSubscription
+    group: bigqueryanalyticshub.cnrm.cloud.google.com
+    field: .spec.destinationDataset.datasetReference.projectID
+    reason: possible-reference-by-name
+    detail: ProjectRef
+    status: open
+  - kind: BigQueryAnalyticsHubSubscription
+    group: bigqueryanalyticshub.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
+    status: open
+  - kind: BigQueryAnalyticsHubSubscription
+    group: bigqueryanalyticshub.cnrm.cloud.google.com
+    field: .status.observedState.linkedDatasetMap
+    reason: message-map-derived
+    detail: derived as map[string]Subscription_LinkedResource from proto google.cloud.bigquery.analyticshub.v1.Subscription.LinkedResource; verify Go type and mapping
+    status: open

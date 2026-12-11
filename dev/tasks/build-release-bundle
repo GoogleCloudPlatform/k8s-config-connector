@@ -117,6 +117,7 @@ BLOCKED_KINDS=(
     "BeyondCorpClientConnectorService"
     "BigLakeCatalog"
     "BigLakeLock"
+    "BigQueryAnalyticsHubSubscription"
     "BigQueryDataTransferTransferConfig"
     "BigQueryMigrationMigrationWorkflow"
     "BigQueryMigrationWorkflow"
