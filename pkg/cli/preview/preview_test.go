@@ -52,7 +52,18 @@ func TestPreview(t *testing.T) {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 
-	harness := create.NewHarness(ctx, t, create.WithKubeTarget("envtest"), create.WithGCPTarget("mock"))
+	keepCRDs := map[schema.GroupKind]bool{
+		{Group: "pubsub.cnrm.cloud.google.com", Kind: "PubSubTopic"}:          true,
+		{Group: "iam.cnrm.cloud.google.com", Kind: "IAMPartialPolicy"}:        true,
+		{Group: "spanner.cnrm.cloud.google.com", Kind: "SpannerInstance"}:     true,
+		{Group: "core.cnrm.cloud.google.com", Kind: "ConfigConnector"}:        true,
+		{Group: "core.cnrm.cloud.google.com", Kind: "ConfigConnectorContext"}: true,
+	}
+	harness := create.NewHarness(ctx, t,
+		create.WithKubeTarget("envtest"),
+		create.WithGCPTarget("mock"),
+		create.FilterCRDs(func(gk schema.GroupKind) bool { return keepCRDs[gk] }),
+	)
 
 	// Create KCC objects
 	ns := &unstructured.Unstructured{}

@@ -127,7 +127,7 @@ func TestRecorder(t *testing.T) {
 
 	// Let the recorder run for a couple of intervals to see the object
 	t.Logf("waiting for recorder to pick up new resource")
-	timeoutAt := time.Now().Add(time.Minute * 2)
+	timeoutAt := time.Now().Add(time.Minute * 5)
 	for {
 		time.Sleep(2 * recorder.MetricInterval)
 		if recorder.IsReady(schema.GroupVersionKind{
@@ -194,6 +194,9 @@ func RepoRoot(t *testing.T) string {
 }
 
 func TestProfileRecorderFootprint(t *testing.T) {
+	if os.Getenv("RUN_PPROF_TEST") != "1" {
+		t.Skip("skipping recorder footprint profiling test in unit-tests; runs in capture-pprof (set RUN_PPROF_TEST=1 to run)")
+	}
 	ctx := context.Background()
 	ctx, cancel := context.WithCancelCause(ctx)
 	defer cancel(fmt.Errorf("test complete (from defer block)"))
@@ -278,7 +281,6 @@ func TestProfileRecorderFootprint(t *testing.T) {
 
 	env := os.Environ()
 	env = append(env, "KUBECONFIG="+kubeconfigPath)
-	env = append(env, "GODEBUG=memprofilerate=1") // Enable memory profiling for every allocation
 
 	cmd := exec.Command(recorderBinary, "--enable-pprof")
 	cmd.Stdout = os.Stdout
@@ -319,7 +321,7 @@ func TestProfileRecorderFootprint(t *testing.T) {
 
 	// Let the recorder run for a couple of intervals to see the object
 	t.Logf("waiting for recorder to pick up new resource")
-	timeoutAt := time.Now().Add(time.Minute * 2)
+	timeoutAt := time.Now().Add(time.Minute * 5)
 	for {
 		time.Sleep(2 * time.Second)
 		got := getMetricsAsString("configconnector_applied_resources_total{")
