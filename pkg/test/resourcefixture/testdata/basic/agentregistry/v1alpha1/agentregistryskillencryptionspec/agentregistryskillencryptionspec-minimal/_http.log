@@ -482,7 +482,6 @@ X-Xss-Protection: 0
 
 {
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "cryptoKeyName": "projects/${projectId}/locations/us/keyRings/key-ring-3qcgtnxkzl3dzga/cryptoKeys/kmscryptokey-2-3qcgtnxkzl3dzga",
   "name": "projects/${projectId}/locations/us/skillEncryptionSpec",
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }

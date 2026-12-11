@@ -26,6 +26,7 @@ import "mockgcp/cloud/agentregistry/v1/binding.proto";
 import "mockgcp/cloud/agentregistry/v1/endpoint.proto";
 import "mockgcp/cloud/agentregistry/v1/mcp_server.proto";
 import "mockgcp/cloud/agentregistry/v1/service.proto";
+import "mockgcp/cloud/agentregistry/v1/skill_encryption_spec.proto";
 import "google/longrunning/operations.proto";
 import "google/protobuf/empty.proto";
 import "google/protobuf/field_mask.proto";
@@ -236,6 +237,29 @@ service AgentRegistry {
       get: "/v1/{parent=projects/*/locations/*}/bindings:fetchAvailable"
     };
     option (google.api.method_signature) = "parent";
+  }
+
+  // Gets the customer-managed encryption key (CMEK) configuration for Skills in
+  // a specific project and location.
+  rpc GetSkillEncryptionSpec(GetSkillEncryptionSpecRequest) returns (SkillEncryptionSpec) {
+    option (google.api.http) = {
+      get: "/v1/{name=projects/*/locations/*/skillEncryptionSpec}"
+    };
+    option (google.api.method_signature) = "name";
+  }
+
+  // Updates the customer-managed encryption key (CMEK) configuration for Skills
+  // in a specific project and location.
+  rpc UpdateSkillEncryptionSpec(UpdateSkillEncryptionSpecRequest) returns (google.longrunning.Operation) {
+    option (google.api.http) = {
+      patch: "/v1/{skill_encryption_spec.name=projects/*/locations/*/skillEncryptionSpec}"
+      body: "skill_encryption_spec"
+    };
+    option (google.api.method_signature) = "skill_encryption_spec,update_mask";
+    option (google.longrunning.operation_info) = {
+      response_type: "SkillEncryptionSpec"
+      metadata_type: "OperationMetadata"
+    };
   }
 }
 
@@ -932,3 +956,26 @@ message DeleteBindingRequest {
     (google.api.field_behavior) = OPTIONAL
   ];
 }
+
+// Message for requesting a SkillEncryptionSpec.
+message GetSkillEncryptionSpecRequest {
+  // Required. The name of the SkillEncryptionSpec to retrieve.
+  // Format: `projects/{project}/locations/{location}/skillEncryptionSpec`.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+      type: "agentregistry.googleapis.com/SkillEncryptionSpec"
+    }
+  ];
+}
+
+// Message for updating a SkillEncryptionSpec.
+message UpdateSkillEncryptionSpecRequest {
+  // Required. The SkillEncryptionSpec to update.
+  SkillEncryptionSpec skill_encryption_spec = 1 [(google.api.field_behavior) = REQUIRED];
+
+  // Optional. Field mask is used to specify the fields to be overwritten in the
+  // SkillEncryptionSpec resource by the update.
+  google.protobuf.FieldMask update_mask = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+

@@ -61,6 +61,12 @@ type AgentRegistryClient interface {
 	DeleteBinding(ctx context.Context, in *DeleteBindingRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
 	// Fetches available Bindings.
 	FetchAvailableBindings(ctx context.Context, in *FetchAvailableBindingsRequest, opts ...grpc.CallOption) (*FetchAvailableBindingsResponse, error)
+	// Gets the customer-managed encryption key (CMEK) configuration for Skills in
+	// a specific project and location.
+	GetSkillEncryptionSpec(ctx context.Context, in *GetSkillEncryptionSpecRequest, opts ...grpc.CallOption) (*SkillEncryptionSpec, error)
+	// Updates the customer-managed encryption key (CMEK) configuration for Skills
+	// in a specific project and location.
+	UpdateSkillEncryptionSpec(ctx context.Context, in *UpdateSkillEncryptionSpecRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
 }
 
 type agentRegistryClient struct {
@@ -242,6 +248,24 @@ func (c *agentRegistryClient) FetchAvailableBindings(ctx context.Context, in *Fe
 	return out, nil
 }
 
+func (c *agentRegistryClient) GetSkillEncryptionSpec(ctx context.Context, in *GetSkillEncryptionSpecRequest, opts ...grpc.CallOption) (*SkillEncryptionSpec, error) {
+	out := new(SkillEncryptionSpec)
+	err := c.cc.Invoke(ctx, "/mockgcp.cloud.agentregistry.v1.AgentRegistry/GetSkillEncryptionSpec", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *agentRegistryClient) UpdateSkillEncryptionSpec(ctx context.Context, in *UpdateSkillEncryptionSpecRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error) {
+	out := new(longrunningpb.Operation)
+	err := c.cc.Invoke(ctx, "/mockgcp.cloud.agentregistry.v1.AgentRegistry/UpdateSkillEncryptionSpec", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // AgentRegistryServer is the server API for AgentRegistry service.
 // All implementations must embed UnimplementedAgentRegistryServer
 // for forward compatibility
@@ -284,6 +308,12 @@ type AgentRegistryServer interface {
 	DeleteBinding(context.Context, *DeleteBindingRequest) (*longrunningpb.Operation, error)
 	// Fetches available Bindings.
 	FetchAvailableBindings(context.Context, *FetchAvailableBindingsRequest) (*FetchAvailableBindingsResponse, error)
+	// Gets the customer-managed encryption key (CMEK) configuration for Skills in
+	// a specific project and location.
+	GetSkillEncryptionSpec(context.Context, *GetSkillEncryptionSpecRequest) (*SkillEncryptionSpec, error)
+	// Updates the customer-managed encryption key (CMEK) configuration for Skills
+	// in a specific project and location.
+	UpdateSkillEncryptionSpec(context.Context, *UpdateSkillEncryptionSpecRequest) (*longrunningpb.Operation, error)
 	mustEmbedUnimplementedAgentRegistryServer()
 }
 
@@ -347,6 +377,12 @@ func (UnimplementedAgentRegistryServer) DeleteBinding(context.Context, *DeleteBi
 }
 func (UnimplementedAgentRegistryServer) FetchAvailableBindings(context.Context, *FetchAvailableBindingsRequest) (*FetchAvailableBindingsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method FetchAvailableBindings not implemented")
+}
+func (UnimplementedAgentRegistryServer) GetSkillEncryptionSpec(context.Context, *GetSkillEncryptionSpecRequest) (*SkillEncryptionSpec, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetSkillEncryptionSpec not implemented")
+}
+func (UnimplementedAgentRegistryServer) UpdateSkillEncryptionSpec(context.Context, *UpdateSkillEncryptionSpecRequest) (*longrunningpb.Operation, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateSkillEncryptionSpec not implemented")
 }
 func (UnimplementedAgentRegistryServer) mustEmbedUnimplementedAgentRegistryServer() {}
 
@@ -703,6 +739,42 @@ func _AgentRegistry_FetchAvailableBindings_Handler(srv interface{}, ctx context.
 	return interceptor(ctx, in, info, handler)
 }
 
+func _AgentRegistry_GetSkillEncryptionSpec_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetSkillEncryptionSpecRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AgentRegistryServer).GetSkillEncryptionSpec(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/mockgcp.cloud.agentregistry.v1.AgentRegistry/GetSkillEncryptionSpec",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AgentRegistryServer).GetSkillEncryptionSpec(ctx, req.(*GetSkillEncryptionSpecRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AgentRegistry_UpdateSkillEncryptionSpec_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateSkillEncryptionSpecRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AgentRegistryServer).UpdateSkillEncryptionSpec(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/mockgcp.cloud.agentregistry.v1.AgentRegistry/UpdateSkillEncryptionSpec",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AgentRegistryServer).UpdateSkillEncryptionSpec(ctx, req.(*UpdateSkillEncryptionSpecRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // AgentRegistry_ServiceDesc is the grpc.ServiceDesc for AgentRegistry service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -785,6 +857,14 @@ var AgentRegistry_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "FetchAvailableBindings",
 			Handler:    _AgentRegistry_FetchAvailableBindings_Handler,
+		},
+		{
+			MethodName: "GetSkillEncryptionSpec",
+			Handler:    _AgentRegistry_GetSkillEncryptionSpec_Handler,
+		},
+		{
+			MethodName: "UpdateSkillEncryptionSpec",
+			Handler:    _AgentRegistry_UpdateSkillEncryptionSpec_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

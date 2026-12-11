@@ -4,7 +4,7 @@
 - **Resource Name:** `agentregistryskillencryptionspec-minimal-${uniqueId}`
 - **Source Log:** `_http.log` (33 total HTTP entries, 26 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:0d4ed0d8f575415a`
+- **Integrity Hash:** `sha256:c154299f094f994c`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

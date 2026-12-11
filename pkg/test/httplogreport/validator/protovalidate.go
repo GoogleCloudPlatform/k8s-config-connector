@@ -438,7 +438,8 @@ func (r *descriptorRegistry) hasProtoPackageForType(typeURL string) bool {
 
 func isUnvendoredRealGCPTypeURL(typeURL string) bool {
 	switch strings.TrimSpace(typeURL) {
-	case "type.googleapis.com/google.cloud.backupdr.v1.AutoProtectionPolicy",
+	case "type.googleapis.com/google.cloud.agentregistry.v1.OperationMetadata",
+		"type.googleapis.com/google.cloud.backupdr.v1.AutoProtectionPolicy",
 		"type.googleapis.com/google.cloud.dataplex.v1.OperationMetadataV1",
 		"type.googleapis.com/google.cloud.dataplex.v1.DataAsset",
 		"type.googleapis.com/google.cloud.dataplex.v1.DataProduct",
