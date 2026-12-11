@@ -32,7 +32,8 @@ _loader.exec_module(gk)
 
 STATIC_JOBS = ["plan-tests", "prepare-test-matrix", "unit-tests-operator", "tests-e2e-direct-iam"]
 MATRIX_SPECS = [
-    ("tests-e2e-fixtures-", 2),
+    ("priority-e2e-fixtures-", 1),
+    ("tests-e2e-fixtures-", 1),
     ("tests-e2e-samples-", 1),
     ("tests-scenarios-", 1),
     ("unit-tests-", 1),
@@ -57,7 +58,7 @@ def all_green_jobs():
         make_job("prepare-test-matrix"),
         make_job("unit-tests-operator"),
         make_job("tests-e2e-direct-iam"),
-        make_job("tests-e2e-fixtures-apikeys"),
+        make_job("priority-e2e-fixtures-apikeys"),
         make_job("tests-e2e-fixtures-fast-1-of-12"),
         make_job("tests-e2e-samples-all"),
         make_job("tests-scenarios-all"),
@@ -153,11 +154,13 @@ class PresubmitGatekeeperTest(unittest.TestCase):
         ev = gk.evaluate_jobs(jobs, "presubmit-gatekeeper", STATIC_JOBS, MATRIX_SPECS)
         self.assertEqual(ev["missing_matrices"], ["unit-tests-* (0/1)"])
 
-    def test_requires_two_fixture_jobs_for_priority_and_remaining_matrices(self):
-        # Only 1 tests-e2e-fixtures-* job present -> must not pass yet.
+    def test_priority_fixtures_do_not_satisfy_remaining_fixtures_matrix(self):
+        # Even with multiple priority fixture jobs present, tests-e2e-fixtures-matrix must
+        # independently materialize before gatekeeper can pass.
         jobs = [j for j in all_green_jobs() if j["name"] != "tests-e2e-fixtures-fast-1-of-12"]
+        jobs.append(make_job("priority-e2e-fixtures-pubsub"))
         ev = gk.evaluate_jobs(jobs, "presubmit-gatekeeper", STATIC_JOBS, MATRIX_SPECS)
-        self.assertEqual(ev["missing_matrices"], ["tests-e2e-fixtures-* (1/2)"])
+        self.assertEqual(ev["missing_matrices"], ["tests-e2e-fixtures-* (0/1)"])
 
     def test_scope_none_all_skipped_passes(self):
         jobs = [
@@ -166,7 +169,7 @@ class PresubmitGatekeeperTest(unittest.TestCase):
             make_job("prepare-test-matrix", conclusion="skipped"),
             make_job("unit-tests-operator", conclusion="skipped"),
             make_job("tests-e2e-direct-iam", conclusion="skipped"),
-            make_job("tests-e2e-fixtures-${{ matrix.service }}", conclusion="skipped", jid=101),
+            make_job("priority-e2e-fixtures-${{ matrix.service }}", conclusion="skipped", jid=101),
             make_job("tests-e2e-fixtures-${{ matrix.name }}", conclusion="skipped", jid=102),
             make_job("tests-e2e-samples-${{ matrix.service }}", conclusion="skipped"),
             make_job("tests-scenarios-${{ matrix.suite }}", conclusion="skipped"),
@@ -222,13 +225,13 @@ class PresubmitGatekeeperTest(unittest.TestCase):
         # Poll 1 of attempt 2 briefly still shows stale failure; poll 2 transitions to in_progress;
         # polls 3 & 4 succeed.
         stale = [
-            j if j["name"] != "tests-e2e-fixtures-apikeys"
-            else make_job("tests-e2e-fixtures-apikeys", status="completed", conclusion="failure")
+            j if j["name"] != "priority-e2e-fixtures-apikeys"
+            else make_job("priority-e2e-fixtures-apikeys", status="completed", conclusion="failure")
             for j in all_green_jobs()
         ]
         running = [
-            j if j["name"] != "tests-e2e-fixtures-apikeys"
-            else make_job("tests-e2e-fixtures-apikeys", status="in_progress")
+            j if j["name"] != "priority-e2e-fixtures-apikeys"
+            else make_job("priority-e2e-fixtures-apikeys", status="in_progress")
             for j in all_green_jobs()
         ]
         done = all_green_jobs()
@@ -239,8 +242,8 @@ class PresubmitGatekeeperTest(unittest.TestCase):
 
     def test_rerun_gatekeeper_only_still_fails_if_other_job_remains_failed(self):
         still_failed = [
-            j if j["name"] != "tests-e2e-fixtures-apikeys"
-            else make_job("tests-e2e-fixtures-apikeys", status="completed", conclusion="failure")
+            j if j["name"] != "priority-e2e-fixtures-apikeys"
+            else make_job("priority-e2e-fixtures-apikeys", status="completed", conclusion="failure")
             for j in all_green_jobs()
         ]
         rc, polls, _, _ = self.run_monitor([still_failed, still_failed], run_attempt=2)

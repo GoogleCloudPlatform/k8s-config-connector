@@ -410,7 +410,7 @@ jobs:
           path: /tmp/artifacts/
 
   priority-e2e-fixtures:
-    name: "tests-e2e-fixtures-${{ matrix.service }}"
+    name: "priority-e2e-fixtures-${{ matrix.service }}"
     runs-on: ubuntu-latest
     needs: [plan-tests, prepare-test-matrix]
     if: ${{ github.event.action != 'destroyed' && needs.plan-tests.outputs.has_priority_tests == 'true' }}
@@ -844,7 +844,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SELF_JOB_NAME: presubmit-gatekeeper
           EXPECTED_STATIC_JOBS: "plan-tests,prepare-test-matrix,capture-pprof,golangci-lint,license-lint,run-linters,smoketest-with-kind,test-fuzz-random-mappers,test-ha-failover,test-mockgcp,test-pause,test-plan-tests,tests-e2e-direct-iam,tests-gcptracker,tests-preview,unit-tests-operator,validate-ensure,validate-fmt,validate-generated-files,validate-github-actions,validate-manifests,validate-resource-docs,validate-untested-fields"
-          EXPECTED_MATRIX_PREFIXES: "fuzz-roundtrippers-:1,tests-e2e-fixtures-:2,tests-e2e-samples-:1,tests-scenarios-:1,unit-tests-:1"
+          EXPECTED_MATRIX_PREFIXES: "fuzz-roundtrippers-:1,priority-e2e-fixtures-:1,tests-e2e-fixtures-:1,tests-e2e-samples-:1,tests-scenarios-:1,unit-tests-:1"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
