@@ -741,6 +741,52 @@ func TestValidateDirectIAM(t *testing.T) {
 		}
 	})
 
+	t.Run("IAMPolicy with conditions is forbidden", func(t *testing.T) {
+		policy := &v1beta1.IAMPolicy{
+			TypeMeta: metav1.TypeMeta{
+				Kind:       v1beta1.IAMPolicyGVK.Kind,
+				APIVersion: v1beta1.IAMPolicyGVK.GroupVersion().String(),
+			},
+			Spec: v1beta1.IAMPolicySpec{
+				ResourceReference: refGKEHubScope,
+				Bindings: []v1beta1.IAMPolicyBinding{
+					{
+						Role:      "roles/viewer",
+						Members:   []v1beta1.Member{"user:test@google.com"},
+						Condition: &v1beta1.IAMCondition{Title: "always-true", Expression: "true"},
+					},
+				},
+			},
+		}
+		response := a.validateIAMPolicy(policy, false)
+		if response.Allowed {
+			t.Errorf("expected forbidden, got allowed")
+		}
+	})
+
+	t.Run("IAMPartialPolicy with conditions is forbidden", func(t *testing.T) {
+		partialPolicy := &v1beta1.IAMPartialPolicy{
+			TypeMeta: metav1.TypeMeta{
+				Kind:       v1beta1.IAMPartialPolicyGVK.Kind,
+				APIVersion: v1beta1.IAMPartialPolicyGVK.GroupVersion().String(),
+			},
+			Spec: v1beta1.IAMPartialPolicySpec{
+				ResourceReference: refGKEHubScope,
+				Bindings: []v1beta1.IAMPartialPolicyBinding{
+					{
+						Role:      "roles/viewer",
+						Members:   []v1beta1.IAMPartialPolicyMember{{Member: "user:test@google.com"}},
+						Condition: &v1beta1.IAMCondition{Title: "always-true", Expression: "true"},
+					},
+				},
+			},
+		}
+		response := a.validateIAMPartialPolicy(partialPolicy, false)
+		if response.Allowed {
+			t.Errorf("expected forbidden, got allowed")
+		}
+	})
+
 	t.Run("IAMPolicyMember without conditions is allowed", func(t *testing.T) {
 		policyMember := &v1beta1.IAMPolicyMember{
 			TypeMeta: metav1.TypeMeta{

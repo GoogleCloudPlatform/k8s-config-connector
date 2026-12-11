@@ -39,6 +39,7 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/gcp"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/util/slice"
 
+	iamapi "github.com/GoogleCloudPlatform/k8s-config-connector/apis/iam/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/config/tests/samples/create"
 	opcorev1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/operator/pkg/apis/core/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/test"
@@ -245,7 +246,8 @@ func testFixturesInSeries(ctx context.Context, t *testing.T, scenarioOptions Sce
 				!strings.Contains(name, "iam-sqlinstanceref")
 		}
 		pathFilter := func(path string) bool {
-			return !strings.Contains(path, "testdata/iam/iampartialpolicy") &&
+			// IAM fixtures under testdata/iam/ run in TestIAM_AllInSeries.
+			return !strings.Contains(path, "testdata/iam/") &&
 				!strings.Contains(path, "testdata/reconcileintervalannotations") &&
 				!strings.Contains(path, "testdata/stateabsentinspec")
 		}
@@ -901,8 +903,25 @@ func runScenario(ctx context.Context, t *testing.T, options ScenarioOptions, fix
 	}
 }
 
+// isIAMPolicyFixture reports whether the fixture's primary resource is
+// IAMPolicy, IAMPartialPolicy, IAMPolicyMember or IAMAuditConfig.
+func isIAMPolicyFixture(fixture resourcefixture.ResourceFixture) bool {
+	return iamapi.IsHandwrittenIAM(fixture.GVK)
+}
+
 func validateAndWriteHTTPLogReport(t *testing.T, fixture resourcefixture.ResourceFixture, options ScenarioOptions, targetGCP string, got string) {
 	if targetGCP != "real" || options.FallbackToOldController || options.TestPause {
+		return
+	}
+	// TODO: Generate and validate _http_report.md for IAM fixtures. The HTTP log
+	// report does not understand IAMPolicy/IAMPartialPolicy/IAMPolicyMember/
+	// IAMAuditConfig yet: it attributes the getIamPolicy/setIamPolicy calls on
+	// the referenced resource (e.g. .../caPools/<pool>:setIamPolicy) to that
+	// dependency instead of the IAM resource, and it compares IAMPartialPolicy
+	// bindings exactly although IAMPartialPolicy leaves other bindings in place.
+	// Both make checks V1-V3 fail even when the recording is correct.
+	if isIAMPolicyFixture(fixture) {
+		t.Logf("skipping HTTP log report for IAM fixture %s (not supported yet)", fixture.Name)
 		return
 	}
 	report, err := httplogreport.AnalyzeFixtureWithLogContent(fixture.AbsoluteSourceDir, got)
@@ -1295,8 +1314,9 @@ func TestIAM_AllInSeries(t *testing.T) {
 
 	t.Run("iam-fixtures", func(t *testing.T) {
 		fixtures := resourcefixture.LoadWithPathFilter(t, func(path string) bool {
-			// Only run fixtures under iam/iampartialpolicy
-			return strings.Contains(path, "testdata/iam/iampartialpolicy") &&
+			// Only run fixtures under iam/ (iampolicy, iampartialpolicy and
+			// iampolicymember).
+			return strings.Contains(path, "testdata/iam/") &&
 				// todo kcc team: need to implement GetIAM/ SetIAM for mock
 				!strings.Contains(path, "computeimage") &&
 				// todo kcc team: "Failed to get server metadata from context" for some reason
@@ -1330,7 +1350,14 @@ func TestIAM_AllInSeries(t *testing.T) {
 					skipTestReason = fmt.Sprintf("skipping test %s because group %q did not match ONLY_TEST_APIGROUPS=%s", fixture.TestKey, group, s)
 				}
 			}
-			t.Run(fixture.Name, func(t *testing.T) {
+			// The same resource can appear under several IAM kinds (e.g.
+			// iampolicy/resources/privatecacapool and
+			// iampartialpolicy/resources/privatecacapool), so allow unique names.
+			testName := fixture.Name
+			if os.Getenv("USE_FULL_TEST_NAMES") == "true" {
+				testName = "pkg/test/resourcefixture/testdata/" + fixture.TestKey
+			}
+			t.Run(testName, func(t *testing.T) {
 				if skipTestReason != "" {
 					t.Skip(skipTestReason)
 				}

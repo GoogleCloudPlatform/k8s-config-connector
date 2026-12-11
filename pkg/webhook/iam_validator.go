@@ -347,10 +347,19 @@ func (a *iamValidatorHandler) directValidateIAMPolicy(policy *v1beta1.IAMPolicy)
 	if len(policy.Spec.AuditConfigs) > 0 {
 		return admission.Errored(http.StatusForbidden, fmt.Errorf("GroupVersionKind %v does not support IAM Audit Configs", resourceRef.GroupVersionKind()))
 	}
+	// TODO: Add support for IAM Conditions for Direct resources.
+	if doesIAMPolicyHaveConditions(policy) {
+		return admission.Errored(http.StatusForbidden, fmt.Errorf("GroupVersionKind %v does not support IAM Conditions", resourceRef.GroupVersionKind()))
+	}
 	return allowedResponse
 }
 
 func (a *iamValidatorHandler) directValidateIAMPartialPolicy(partialPolicy *v1beta1.IAMPartialPolicy) admission.Response {
+	resourceRef := partialPolicy.Spec.ResourceReference
+	// TODO: Add support for IAM Conditions for Direct resources.
+	if doesIAMPartialPolicyHaveConditions(partialPolicy) {
+		return admission.Errored(http.StatusForbidden, fmt.Errorf("GroupVersionKind %v does not support IAM Conditions", resourceRef.GroupVersionKind()))
+	}
 	return allowedResponse
 }
 

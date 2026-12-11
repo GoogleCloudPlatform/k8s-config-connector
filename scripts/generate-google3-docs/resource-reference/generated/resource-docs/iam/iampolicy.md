@@ -223,6 +223,11 @@ resources using `IAMPolicy`, `IAMPartialPolicy`, and `IAMPolicyMember` since
         <td></td>
     </tr>
     <tr>
+        <td><code>LoggingLogView</code></td>
+        <td></td>
+        <td></td>
+    </tr>
+    <tr>
         <td><code>NetworkSecurityAuthorizationPolicy</code></td>
         <td>Y</td>
         <td></td>
@@ -241,6 +246,11 @@ resources using `IAMPolicy`, `IAMPartialPolicy`, and `IAMPolicyMember` since
         <td><code>Organization</code></td>
         <td>Y</td>
         <td>Y</td>
+    </tr>
+    <tr>
+        <td><code>PrivateCACAPool</code></td>
+        <td></td>
+        <td></td>
     </tr>
     <tr>
         <td><code>Project</code></td>
@@ -469,6 +479,14 @@ resources using `IAMPolicy`, `IAMPartialPolicy`, and `IAMPolicyMember` since
         </td>
     </tr>
     <tr>
+        <td><code>LoggingLogView</code></td>
+        <td>
+            <p><code>projects/{project}/locations/{location}/buckets/{bucket}/views/{view}</code></p>
+            <p><code>folders/{folder}/locations/{location}/buckets/{bucket}/views/{view}</code></p>
+            <p><code>organizations/{organization}/locations/{location}/buckets/{bucket}/views/{view}</code></p>
+        </td>
+    </tr>
+    <tr>
         <td><code>NetworkSecurityAuthorizationPolicy</code></td>
         <td>
             <p><code>projects/{{project}}/locations/{{location}}/authorizationPolicies/{{name}}</code></p>
@@ -490,6 +508,12 @@ resources using `IAMPolicy`, `IAMPartialPolicy`, and `IAMPolicyMember` since
         <td><code>Organization</code></td>
         <td>
             <p><code>{{org_id}}</code></p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>PrivateCACAPool</code></td>
+        <td>
+            <p><code>projects/{project}/locations/{location}/caPools/{caPool}</code></p>
         </td>
     </tr>
     <tr>

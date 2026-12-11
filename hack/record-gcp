@@ -39,6 +39,9 @@ elif [[ $1 =~ TestAllInSeries.* ]]; then
 elif [[ $1 =~ TestMigrationToDirect.* ]]; then
   # Prefix looks good
   RUN_TESTS=$1
+elif [[ $1 =~ TestIAM_AllInSeries.* ]]; then
+  # Prefix looks good
+  RUN_TESTS=$1
 elif [[ $1 =~ pkg.* ]]; then
   # Prefix looks good, but we need to add TestAllInSeries/ and opt-in to full paths
   export USE_FULL_TEST_NAMES=true
