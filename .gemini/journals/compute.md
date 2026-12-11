@@ -1,5 +1,22 @@
 # Compute Service Journals
 
+### [2026-12-11] Greenfield Step 1b: Triage judgement queue and finalize direct KRM types and identity for ComputeSnapshotSetting
+- **Context**: Triaged and finalized direct KRM types, identity, and references for `ComputeSnapshotSetting` (issue #17858) under `compute.cnrm.cloud.google.com/v1alpha1` following Greenfield Step 1b (`judgement/SKILL.md`).
+- **Hierarchy & Parent Resolution**:
+  - `SnapshotSettings` is a global singleton resource under `projects/{project}/global/snapshotSettings` in the Compute Engine v1 API.
+  - Per `go/kcc-oneparent` and Case C of `PARENT_AND_IDENTITY.md` for singleton resources, retained `spec.projectRef` as required and removed `spec.location` and `spec.resourceID` since the resource is global and has a fixed URL in GCP without an arbitrary user-chosen resource ID.
+  - Registered `//compute.googleapis.com/projects/{}/global/snapshotSettings` in `pkg/gcpurls/registry_test.go` `ignoredTemplates`.
+- **Judgement Queue Resolutions**:
+  - `untriaged-bulk-generation`: Resolved as `edited` after auditing proto vs KRM types, resolving docs link, removing location/resourceID, and verifying message map mapping.
+  - `empty-observedstate`: Resolved as `edited`. Verified proto `SnapshotSettings` contains only configurable desired-state fields (`storage_location`) and no output-only fields; kept `ObservedState` commented out.
+  - `verify-resource-docs-link`: Resolved as `edited`. Updated resource docs link to `https://cloud.google.com/compute/docs/reference/rest/v1/snapshotSettings` and removed guess marker.
+  - `location-parent-unknown`: Resolved as `edited`. Removed `spec.location` as `ComputeSnapshotSetting` is a global singleton resource under `projects/{project}`.
+  - `message-map-derived`: Resolved as `accepted`. Verified `Locations map[string]SnapshotSettingsStorageLocationSettingsStorageLocationPreference` maps cleanly with `mapper.generated.go`.
+- **Verification**:
+  - Re-ran `./apis/compute/generate.sh` and `dev/tasks/generate-crds`.
+  - Re-recorded and confirmed `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+  - Passed `TestComputeSnapshotSettingIdentity_Conformance`, `TestRegisteredTemplatesMatchCAI`, and all tests in `apis/compute/...`, `pkg/controller/direct/compute/...`, and `tests/apichecks/...`.
+
 ### [2026-12-11] Greenfield Step 1a: Prepopulate direct KRM types, identity, and judgement queue for ComputeGlobalFrontendSetting
 - **Context**: Prepopulating direct KRM types, IdentityV2, reference, CRD, and `judgement_queue.yaml` for `ComputeGlobalFrontendSetting` under `compute.cnrm.cloud.google.com/v1alpha1` (issue #17811) following Greenfield Step 1a (`prepopulate/SKILL.md`).
 - **Proto & Services**:

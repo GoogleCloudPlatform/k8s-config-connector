@@ -62,9 +62,6 @@ spec:
           spec:
             description: ComputeSnapshotSettingSpec defines the desired state of ComputeSnapshotSetting
             properties:
-              location:
-                description: The location of this resource.
-                type: string
               projectRef:
                 description: The project that this resource belongs to.
                 oneOf:
@@ -97,10 +94,6 @@ spec:
                     description: The `namespace` field of a `Project` resource.
                     type: string
                 type: object
-              resourceID:
-                description: The ComputeSnapshotSetting name. If not given, the metadata.name
-                  will be used.
-                type: string
               storageLocation:
                 description: Policy of which storage location is going to be resolved,
                   and additional data that particularizes how the policy is going
@@ -124,7 +117,6 @@ spec:
                     type: string
                 type: object
             required:
-            - location
             - projectRef
             type: object
           status:

@@ -2872,7 +2872,6 @@
 [missing_field] crd=computeroutepolicies.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.fingerprint" is not set in unstructured objects
 [missing_field] crd=computeroutepolicies.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.terms[].actions[].location" is not set in unstructured objects
 [missing_field] crd=computeroutepolicies.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.terms[].match.location" is not set in unstructured objects
-[missing_field] crd=computesnapshotsettings.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
 [missing_field] crd=computesnapshotsettings.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=computesnapshotsettings.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.storageLocation.locations" is not set in unstructured objects
 [missing_field] crd=computesnapshotsettings.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.storageLocation.policy" is not set in unstructured objects
