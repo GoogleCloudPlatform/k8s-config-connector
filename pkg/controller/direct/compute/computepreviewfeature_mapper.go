@@ -37,7 +37,7 @@ func PreviewFeatureRolloutOperationRolloutInput_v1alpha1_ToProto(mapCtx *direct.
 		return nil
 	}
 	out := &pb.PreviewFeatureRolloutOperationRolloutInput{}
-	if in.RolloutPlanRef != nil {
+	if in.RolloutPlanRef != nil && in.RolloutPlanRef.External != "" {
 		out.Name = &in.RolloutPlanRef.External
 	}
 	out.PredefinedRolloutPlan = in.PredefinedRolloutPlan
