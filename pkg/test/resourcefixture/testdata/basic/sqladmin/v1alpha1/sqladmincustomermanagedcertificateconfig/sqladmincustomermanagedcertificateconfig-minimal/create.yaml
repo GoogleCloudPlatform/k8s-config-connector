@@ -17,7 +17,6 @@ kind: SQLAdminCustomerManagedCertificateConfig
 metadata:
   name: sqladmincustomermanagedcert-min-${uniqueId}
 spec:
-  resourceID: bundle1
   parentRef:
     name: sqlinstance-min-${uniqueId}
   intent: PG_LOGICAL

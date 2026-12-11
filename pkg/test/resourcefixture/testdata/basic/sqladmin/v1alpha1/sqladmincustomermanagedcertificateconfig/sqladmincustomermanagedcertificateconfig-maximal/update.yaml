@@ -17,7 +17,6 @@ kind: SQLAdminCustomerManagedCertificateConfig
 metadata:
   name: sqladmincustomermanagedcert-max-${uniqueId}
 spec:
-  resourceID: bundlemax
   parentRef:
     name: sqlinstance-max-${uniqueId}
   intent: PG_LOGICAL
