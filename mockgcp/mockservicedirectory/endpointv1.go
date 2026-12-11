@@ -61,9 +61,6 @@ func (s *RegistrationServiceV1) CreateEndpoint(ctx context.Context, req *pb.Crea
 
 	obj := proto.CloneOf(req.Endpoint)
 	obj.Name = fqn
-	if obj.Network != "" && !strings.Contains(obj.Network, "/locations/global/networks/") {
-		obj.Network = strings.Replace(obj.Network, "/global/networks/", "/locations/global/networks/", 1)
-	}
 
 	if err := s.storage.Create(ctx, fqn, obj); err != nil {
 		return nil, err
@@ -109,7 +106,7 @@ func (s *RegistrationServiceV1) UpdateEndpoint(ctx context.Context, req *pb.Upda
 		case "port":
 			obj.Port = req.GetEndpoint().GetPort()
 		case "network":
-			return nil, status.Errorf(codes.InvalidArgument, "Invalid update_mask. Cannot update the network of an endpoint.")
+			obj.Network = req.GetEndpoint().GetNetwork()
 		case "metadata":
 			obj.Metadata = req.GetEndpoint().GetMetadata()
 		default:

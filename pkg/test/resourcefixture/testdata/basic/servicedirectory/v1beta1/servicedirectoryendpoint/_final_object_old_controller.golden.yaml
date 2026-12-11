@@ -18,7 +18,7 @@ spec:
   addressRef:
     name: ${addressID}
   networkRef:
-    external: projects/${projectNumber}/locations/global/networks/default
+    external: projects/${projectNumber}/global/networks/default
   port: 80
   resourceID: servicedirectoryendpoint-${uniqueId}
   serviceRef:

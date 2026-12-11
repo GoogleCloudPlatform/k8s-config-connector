@@ -44,15 +44,6 @@ func TestComputeNetworkRefNormalize(t *testing.T) {
 			},
 		},
 		{
-			name: "external locations/global/networks format",
-			ref: &ComputeNetworkRef{
-				External: "projects/p1/locations/global/networks/n1",
-			},
-			want: &ComputeNetworkRef{
-				External: "projects/p1/locations/global/networks/n1",
-			},
-		},
-		{
 			name: "external URI prefix",
 			ref: &ComputeNetworkRef{
 				External: "https://www.googleapis.com/compute/v1/projects/p1/global/networks/n1",

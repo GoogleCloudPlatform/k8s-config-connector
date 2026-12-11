@@ -1,4 +1,4 @@
-571c571,608
+432c432,468
 < GET https://servicedirectory.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}/services/servicedirectoryservice-${uniqueId}/endpoints/servicedirectoryendpoint-${uniqueId}?alt=json
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/addresses/${addressID}
@@ -32,21 +32,19 @@
 >   "purpose": "GCE_ENDPOINT",
 >   "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
 >   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/addresses/${addressID}",
->   "status": "RESERVED",
->   "subnetwork": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${networkID}"
+>   "status": "RESERVED"
 > }
 > 
 > ---
 > 
 > GET https://servicedirectory.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}/services/servicedirectoryservice-${uniqueId}/endpoints/servicedirectoryendpoint-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-594c631
+455c491
 < POST https://servicedirectory.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}/services/servicedirectoryservice-${uniqueId}/endpoints?alt=json&endpointId=servicedirectoryendpoint-${uniqueId}
 ---
 > POST https://servicedirectory.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}/services/servicedirectoryservice-${uniqueId}/endpoints?%24alt=json%3Benum-encoding%3Dint&endpointId=servicedirectoryendpoint-${uniqueId}
-635c672,710
+493c529,565
 < GET https://servicedirectory.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}/services/servicedirectoryservice-${uniqueId}/endpoints/servicedirectoryendpoint-${uniqueId}?alt=json
 ---
-> # Phase: UPDATE
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/addresses/${addressID}
 > Content-Type: application/json
 > 
@@ -78,25 +76,22 @@
 >   "purpose": "GCE_ENDPOINT",
 >   "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
 >   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/addresses/${addressID}",
->   "status": "RESERVED",
->   "subnetwork": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${networkID}"
+>   "status": "RESERVED"
 > }
 > 
 > ---
 > 
 > GET https://servicedirectory.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}/services/servicedirectoryservice-${uniqueId}/endpoints/servicedirectoryendpoint-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-665,666c740
-< # Phase: UPDATE
+520c592
 < PATCH https://servicedirectory.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}/services/servicedirectoryservice-${uniqueId}/endpoints/servicedirectoryendpoint-${uniqueId}?alt=json&updateMask=port%2Cmetadata
 ---
 > PATCH https://servicedirectory.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}/services/servicedirectoryservice-${uniqueId}/endpoints/servicedirectoryendpoint-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=metadata%2Cport
-676a751,752
+530a603,604
 >   "name": "projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}/services/servicedirectoryservice-${uniqueId}/endpoints/servicedirectoryendpoint-${uniqueId}",
->   "network": "projects/${projectNumber}/locations/global/networks/${networkID}",
-708c784,890
+>   "network": "projects/${projectNumber}/global/networks/${networkID}",
+559c633,733
 < GET https://servicedirectory.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}/services/servicedirectoryservice-${uniqueId}/endpoints/servicedirectoryendpoint-${uniqueId}?alt=json
 ---
-> # Phase: DELETE
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/addresses/${addressID}
 > Content-Type: application/json
 > 
@@ -128,8 +123,7 @@
 >   "purpose": "GCE_ENDPOINT",
 >   "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
 >   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/addresses/${addressID}",
->   "status": "RESERVED",
->   "subnetwork": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${networkID}"
+>   "status": "RESERVED"
 > }
 > 
 > ---
@@ -149,7 +143,6 @@
 > 
 > {
 >   "address": "8.8.8.8",
->   "createTime": "2024-04-01T12:34:56.123456Z",
 >   "metadata": {
 >     "cnrm-test": "true",
 >     "label-one": "value-one",
@@ -157,10 +150,8 @@
 >     "managed-by-cnrm": "true"
 >   },
 >   "name": "projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}/services/servicedirectoryservice-${uniqueId}/endpoints/servicedirectoryendpoint-${uniqueId}",
->   "network": "projects/${projectNumber}/locations/global/networks/${networkID}",
->   "port": 80,
->   "uid": "111111111111111111111",
->   "updateTime": "2024-04-01T12:34:56.123456Z"
+>   "network": "projects/${projectNumber}/global/networks/${networkID}",
+>   "port": 80
 > }
 > 
 > ---
@@ -196,15 +187,13 @@
 >   "purpose": "GCE_ENDPOINT",
 >   "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
 >   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/addresses/${addressID}",
->   "status": "RESERVED",
->   "subnetwork": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${networkID}"
+>   "status": "RESERVED"
 > }
 > 
 > ---
 > 
 > GET https://servicedirectory.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}/services/servicedirectoryservice-${uniqueId}/endpoints/servicedirectoryendpoint-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-739,740c921
-< # Phase: DELETE
+587c761
 < DELETE https://servicedirectory.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}/services/servicedirectoryservice-${uniqueId}/endpoints/servicedirectoryendpoint-${uniqueId}?alt=json
 ---
 > DELETE https://servicedirectory.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}/services/servicedirectoryservice-${uniqueId}/endpoints/servicedirectoryendpoint-${uniqueId}?%24alt=json%3Benum-encoding%3Dint

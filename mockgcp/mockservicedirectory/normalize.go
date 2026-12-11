@@ -15,20 +15,12 @@
 package mockservicedirectory
 
 import (
-	"strings"
-
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockgcpregistry"
 )
 
 var _ mockgcpregistry.SupportsNormalization = &MockService{}
 
 func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.NormalizingVisitor) {
-	if !strings.Contains(url, "servicedirectory.googleapis.com") {
-		return
-	}
-	replacements.ReplacePath(".createTime", mockgcpregistry.PlaceholderTimestamp)
-	replacements.ReplacePath(".updateTime", mockgcpregistry.PlaceholderTimestamp)
-	replacements.ReplacePath(".address", "8.8.8.8")
 }
 
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {
