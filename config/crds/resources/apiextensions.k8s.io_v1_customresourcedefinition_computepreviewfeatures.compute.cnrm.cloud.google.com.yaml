@@ -66,12 +66,6 @@ spec:
                 description: Specifies whether the feature is enabled or disabled.
                   Check the ActivationStatus enum for the list of possible values.
                 type: string
-              description:
-                description: Output only. [Output Only] Description of the feature.
-                type: string
-              location:
-                description: The location of this resource.
-                type: string
               projectRef:
                 description: The project that this resource belongs to.
                 oneOf:
@@ -114,51 +108,41 @@ spec:
                   rolloutInput:
                     description: Input only. The input for the rollout operation.
                     properties:
-                      name:
-                        description: The name of the rollout plan Ex. organizations//locations/global/rolloutPlans/
-                          Ex. folders//locations/global/rolloutPlans/ Ex. projects//locations/global/rolloutPlans/.
-                        type: string
                       predefinedRolloutPlan:
                         description: Predefined rollout plan. Check the PredefinedRolloutPlan
                           enum for the list of possible values.
                         type: string
-                    type: object
-                type: object
-              status:
-                description: Output only. [Output only] Status of the feature.
-                properties:
-                  description:
-                    description: Output only. [Output Only] The description of the
-                      feature.
-                    type: string
-                  helpLink:
-                    description: Output only. [Output Only] Link to the public documentation
-                      for the feature.
-                    type: string
-                  releaseStatus:
-                    properties:
-                      stage:
-                        description: Output only. [Output Only] The stage of the feature.
-                          Check the Stage enum for the list of possible values.
-                        type: string
-                      updateDate:
-                        description: Output only. The last date when a feature transitioned
-                          between ReleaseStatuses.
+                      rolloutPlanRef:
+                        description: Rollout plan name.
+                        oneOf:
+                        - not:
+                            required:
+                            - external
+                          required:
+                          - name
+                        - not:
+                            anyOf:
+                            - required:
+                              - name
+                            - required:
+                              - namespace
+                          required:
+                          - external
                         properties:
-                          day:
-                            format: int32
-                            type: integer
-                          month:
-                            format: int32
-                            type: integer
-                          year:
-                            format: int32
-                            type: integer
+                          external:
+                            description: A reference to an externally managed ComputeRolloutPlan
+                              resource. Should be in the format "projects/{{projectID}}/global/rolloutPlans/{{rolloutPlanID}}".
+                            type: string
+                          name:
+                            description: The name of a ComputeRolloutPlan resource.
+                            type: string
+                          namespace:
+                            description: The namespace of a ComputeRolloutPlan resource.
+                            type: string
                         type: object
                     type: object
                 type: object
             required:
-            - location
             - projectRef
             type: object
           status:
@@ -211,6 +195,9 @@ spec:
                     description: Output only. [Output Only] Creation timestamp inRFC3339
                       text format.
                     type: string
+                  description:
+                    description: Output only. [Output Only] Description of the feature.
+                    type: string
                   id:
                     description: Output only. [Output Only] The unique identifier
                       for the resource. This identifier is defined by the server.
@@ -224,6 +211,40 @@ spec:
                     description: Output only. [Output Only] Server-defined URL for
                       the resource.
                     type: string
+                  status:
+                    description: Output only. [Output only] Status of the feature.
+                    properties:
+                      description:
+                        description: Output only. [Output Only] The description of
+                          the feature.
+                        type: string
+                      helpLink:
+                        description: Output only. [Output Only] Link to the public
+                          documentation for the feature.
+                        type: string
+                      releaseStatus:
+                        properties:
+                          stage:
+                            description: Output only. [Output Only] The stage of the
+                              feature. Check the Stage enum for the list of possible
+                              values.
+                            type: string
+                          updateDate:
+                            description: Output only. The last date when a feature
+                              transitioned between ReleaseStatuses.
+                            properties:
+                              day:
+                                format: int32
+                                type: integer
+                              month:
+                                format: int32
+                                type: integer
+                              year:
+                                format: int32
+                                type: integer
+                            type: object
+                        type: object
+                    type: object
                 type: object
             type: object
         required:

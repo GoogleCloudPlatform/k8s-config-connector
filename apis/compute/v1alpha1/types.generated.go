@@ -3005,12 +3005,17 @@ type PreviewFeature struct {
 }
 */
 
+/* found existing non-generated go type "PreviewFeatureRolloutOperation", skipping
+
 // +kcc:proto=google.cloud.compute.v1.PreviewFeatureRolloutOperation
 type PreviewFeatureRolloutOperation struct {
 	// Input only. The input for the rollout operation.
 	// +kcc:proto:field=google.cloud.compute.v1.PreviewFeatureRolloutOperation.rollout_input
 	RolloutInput *PreviewFeatureRolloutOperationRolloutInput `json:"rolloutInput,omitempty"`
 }
+*/
+
+/* found existing non-generated go type "PreviewFeatureRolloutOperationRolloutInput", skipping
 
 // +kcc:proto=google.cloud.compute.v1.PreviewFeatureRolloutOperationRolloutInput
 type PreviewFeatureRolloutOperationRolloutInput struct {
@@ -3029,6 +3034,7 @@ type PreviewFeatureRolloutOperationRolloutInput struct {
 	// +kcc:proto:field=google.cloud.compute.v1.PreviewFeatureRolloutOperationRolloutInput.predefined_rollout_plan
 	PredefinedRolloutPlan *string `json:"predefinedRolloutPlan,omitempty"`
 }
+*/
 
 // +kcc:proto=google.cloud.compute.v1.PreviewFeatureStatus
 type PreviewFeatureStatus struct {
