@@ -219,6 +219,40 @@ func Nsx_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1
 	out.Fqdn = direct.ValueOf(in.FQDN)
 	return out
 }
+func Principal_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Principal) *krmvmwareenginev1alpha1.Principal {
+	if in == nil {
+		return nil
+	}
+	out := &krmvmwareenginev1alpha1.Principal{}
+	out.User = direct.LazyPtr(in.GetUser())
+	out.ServiceAccount = direct.LazyPtr(in.GetServiceAccount())
+	return out
+}
+func Principal_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.Principal) *pb.Principal {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Principal{}
+	if oneof := Principal_User_ToProto(mapCtx, in.User); oneof != nil {
+		out.Principal = oneof
+	}
+	if oneof := Principal_ServiceAccount_ToProto(mapCtx, in.ServiceAccount); oneof != nil {
+		out.Principal = oneof
+	}
+	return out
+}
+func Principal_User_ToProto(mapCtx *direct.MapContext, in *string) *pb.Principal_User {
+	if in == nil {
+		return nil
+	}
+	return &pb.Principal_User{User: *in}
+}
+func Principal_ServiceAccount_ToProto(mapCtx *direct.MapContext, in *string) *pb.Principal_ServiceAccount {
+	if in == nil {
+		return nil
+	}
+	return &pb.Principal_ServiceAccount{ServiceAccount: *in}
+}
 func StretchedClusterConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.StretchedClusterConfig) *krmvmwareenginev1alpha1.StretchedClusterConfig {
 	if in == nil {
 		return nil
@@ -295,6 +329,40 @@ func VMwareEngineClusterSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krm
 		}
 	}
 	out.StretchedClusterConfig = StretchedClusterConfig_v1alpha1_ToProto(mapCtx, in.StretchedClusterConfig)
+	return out
+}
+func VMwareEngineDNSBindPermissionObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DnsBindPermission) *krmvmwareenginev1alpha1.VMwareEngineDNSBindPermissionObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmvmwareenginev1alpha1.VMwareEngineDNSBindPermissionObservedState{}
+	// MISSING: Name
+	out.Principals = direct.Slice_FromProto(mapCtx, in.Principals, Principal_v1alpha1_FromProto)
+	return out
+}
+func VMwareEngineDNSBindPermissionObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.VMwareEngineDNSBindPermissionObservedState) *pb.DnsBindPermission {
+	if in == nil {
+		return nil
+	}
+	out := &pb.DnsBindPermission{}
+	// MISSING: Name
+	out.Principals = direct.Slice_ToProto(mapCtx, in.Principals, Principal_v1alpha1_ToProto)
+	return out
+}
+func VMwareEngineDNSBindPermissionSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DnsBindPermission) *krmvmwareenginev1alpha1.VMwareEngineDNSBindPermissionSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmvmwareenginev1alpha1.VMwareEngineDNSBindPermissionSpec{}
+	// MISSING: Name
+	return out
+}
+func VMwareEngineDNSBindPermissionSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.VMwareEngineDNSBindPermissionSpec) *pb.DnsBindPermission {
+	if in == nil {
+		return nil
+	}
+	out := &pb.DnsBindPermission{}
+	// MISSING: Name
 	return out
 }
 func VMwareEngineExternalAccessRuleObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ExternalAccessRule) *krmvmwareenginev1alpha1.VMwareEngineExternalAccessRuleObservedState {
