@@ -25,24 +25,32 @@ entries:
     group: observability.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: triaged all entries; inlined *parent.ProjectAndLocationRef, converted cmekSettings.kmsKey to kmsKeyRef (*kmsv1beta1.KMSCryptoKeyRef), updated resource-docs link, and verified identity and reference
   - kind: ObservabilityBucket
     group: observability.cnrm.cloud.google.com
     reason: verify-resource-docs-link
     detail: 'none of these loaded as a page ending in /v1/projects.locations.buckets: https://docs.cloud.google.com/stackdriver/docs/reference/rest/v1/projects.locations.buckets'
-    status: open
+    status: resolved
+    resolution: edited
+    note: updated to valid resource docs url (https://docs.cloud.google.com/stackdriver/docs/reference/observability/api/rest/v1/projects.locations.buckets)
   - kind: ObservabilityBucket
     group: observability.cnrm.cloud.google.com
     field: .spec.cmekSettings.kmsKey
     reason: possible-reference-by-description
     detail: the description has the resource-name template "projects/[PROJECT_ID]/locations/[LOCATION]/keyRings/[KEYRING]/cryptoKeys/[KEY]"
-    status: open
+    status: resolved
+    resolution: edited
+    note: converted to kmsKeyRef (*kmsv1beta1.KMSCryptoKeyRef)
   - kind: ObservabilityBucket
     group: observability.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
-    status: open
+    status: resolved
+    resolution: edited
+    note: replaced ProjectRef and Location with inlined *parent.ProjectAndLocationRef
   - kind: ObservabilityLink
     group: observability.cnrm.cloud.google.com
     reason: untriaged-bulk-generation

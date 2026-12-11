@@ -25,6 +25,7 @@ package observability
 
 import (
 	pb "cloud.google.com/go/observability/apiv1/observabilitypb"
+	krmkmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/observability/v1alpha1"
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
@@ -35,7 +36,9 @@ func CmekSettings_FromProto(mapCtx *direct.MapContext, in *pb.CmekSettings) *krm
 		return nil
 	}
 	out := &krm.CmekSettings{}
-	out.KMSKey = direct.LazyPtr(in.GetKmsKey())
+	if in.GetKmsKey() != "" {
+		out.KMSKeyRef = &krmkmsv1beta1.KMSCryptoKeyRef{External: in.GetKmsKey()}
+	}
 	// MISSING: KMSKeyVersion
 	// MISSING: ServiceAccountID
 	return out
@@ -45,7 +48,9 @@ func CmekSettings_ToProto(mapCtx *direct.MapContext, in *krm.CmekSettings) *pb.C
 		return nil
 	}
 	out := &pb.CmekSettings{}
-	out.KmsKey = direct.ValueOf(in.KMSKey)
+	if in.KMSKeyRef != nil {
+		out.KmsKey = in.KMSKeyRef.External
+	}
 	// MISSING: KMSKeyVersion
 	// MISSING: ServiceAccountID
 	return out

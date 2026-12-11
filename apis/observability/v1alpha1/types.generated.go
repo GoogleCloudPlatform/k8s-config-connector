@@ -49,6 +49,8 @@ type Bucket struct {
 }
 */
 
+/* found existing non-generated go type "CmekSettings", skipping
+
 // +kcc:proto=google.cloud.observability.v1.CmekSettings
 type CmekSettings struct {
 	// Optional. The resource name for the configured Cloud KMS key. The format
@@ -62,6 +64,7 @@ type CmekSettings struct {
 	// +kcc:proto:field=google.cloud.observability.v1.CmekSettings.kms_key
 	KMSKey *string `json:"kmsKey,omitempty"`
 }
+*/
 
 /* found existing non-generated go type with proto tag "google.cloud.observability.v1.Link", skipping
 
