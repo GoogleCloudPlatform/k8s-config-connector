@@ -52,6 +52,18 @@ ${CONTROLLERBUILDER} generate-identity \
   --api-version spanner.cnrm.cloud.google.com/v1alpha1 \
   --resource SpannerInstancePartition:InstancePartition
 
+${CONTROLLERBUILDER} generate-types \
+  --service google.spanner.admin.database.v1 \
+  --api-version spanner.cnrm.cloud.google.com/v1alpha1 \
+  --prepopulate-resource \
+  --allow-non-declarative \
+  --resource SpannerBackup:Backup
+
+${CONTROLLERBUILDER} generate-identity \
+  --service google.spanner.admin.database.v1 \
+  --api-version spanner.cnrm.cloud.google.com/v1alpha1 \
+  --resource SpannerBackup:Backup
+
 ${CONTROLLERBUILDER} generate-mapper \
   --service google.spanner.admin.instance.v1,google.spanner.admin.database.v1 \
   --api-version spanner.cnrm.cloud.google.com/v1beta1 \
