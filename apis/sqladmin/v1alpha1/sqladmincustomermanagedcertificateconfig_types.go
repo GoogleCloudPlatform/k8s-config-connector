@@ -15,8 +15,7 @@
 // API sources for SQLAdminCustomerManagedCertificateConfig, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/0e66c1130c431fd5a28e8d2e7f2dee012b1e76b6/google/cloud/sql/v1/cloud_sql_resources.proto
 // +kcc:source:service-docs=https://cloud.google.com/sql/docs
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/sql/docs/reference/rest
+// +kcc:source:resource-docs=https://cloud.google.com/sql/docs/reference/rest/v1/sslCerts
 
 package v1alpha1
 
@@ -32,11 +31,10 @@ var SQLAdminCustomerManagedCertificateConfigGVK = GroupVersion.WithKind("SQLAdmi
 // +kcc:spec:proto=google.cloud.sql.v1.CustomerManagedCertificateConfig
 // +kcc:required-from-proto
 type SQLAdminCustomerManagedCertificateConfigSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
+	// The SQLInstance this SQLAdminCustomerManagedCertificateConfig is created under.
+	// +required
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="parentRef is immutable"
+	ParentRef *refsv1beta1.SQLInstanceRef `json:"parentRef"`
 
 	// The SQLAdminCustomerManagedCertificateConfig name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
