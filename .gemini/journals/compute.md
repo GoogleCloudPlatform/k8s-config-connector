@@ -942,5 +942,19 @@
   - Added golden entries for `computewiregroups` to `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
   - Verified `apis/compute/generate.sh` idempotency.
   - All tests in `apis/compute/...`, `pkg/controller/direct/compute/...`, `pkg/gcpurls/...`, and `tests/apichecks/...` passed cleanly.
+### [2026-12-11] Greenfield: Prepopulate direct KRM types, identity, and judgement queue for ComputeInstanceSetting
+- **Context**: Prepopulating direct KRM types, identity, and judgement queue for `ComputeInstanceSetting` (issue #17814) following Greenfield Step 1a (`prepopulate/SKILL.md`).
+- **Proto & Client Support**:
+  - `InstanceSettings` is defined in Compute v1 Discovery document and present in `cloud.google.com/go/compute/apiv1/computepb` (`InstanceSettingsServiceServer` with `Get` and `Patch`).
+  - Added `InstanceSettings`, `InstanceSettingsMetadata`, request messages, and `InstanceSettingsService` to `dev/tools/controllerbuilder/generate-proto.sh`, following the established Compute v1 pattern.
+  - Updated `dev/tools/controllerbuilder/pkg/commands/generatemapper/generatemappercommand.go` to exempt `InstanceSettingsMetadata` from being skipped by mapper generation.
+- **Scaffolding & Identity**:
+  - Configured `apis/compute/generate.sh` with `generate-types --prepopulate-resource` and `generate-identity --pattern ComputeInstanceSetting="projects/{project}/zones/{zone}/instanceSettings"`.
+  - Added `ComputeInstanceSetting` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  - Generated `ComputeInstanceSetting` types, deepcopy, CRD, identity, references, mapper, and judgement queue entries.
+- **Verification**:
+  - Added golden entries for `computeinstancesettings` to `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+  - Verified `apis/compute/generate.sh` idempotency.
+  - All tests in `apis/compute/...`, `pkg/controller/direct/compute/...`, and `tests/apichecks/...` passed cleanly.
 
 

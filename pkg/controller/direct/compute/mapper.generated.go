@@ -3051,30 +3051,68 @@ func ComputeInstanceGroupSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *p
 }
 */
 
-/* found existing non-generated mapping function "ComputeInstanceGroupSpec_v1beta1_ToProto", skipping
-func ComputeInstanceGroupSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeInstanceGroupSpec) *pb.InstanceGroup {
+/*
+found existing non-generated mapping function "ComputeInstanceGroupSpec_v1beta1_ToProto", skipping
+
+	func ComputeInstanceGroupSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeInstanceGroupSpec) *pb.InstanceGroup {
+		if in == nil {
+			return nil
+		}
+		out := &pb.InstanceGroup{}
+		// MISSING: CreationTimestamp
+		out.Description = in.Description
+		// MISSING: Fingerprint
+		// MISSING: ID
+		// MISSING: Kind
+		// MISSING: Name
+		out.NamedPorts = direct.Slice_ToProto(mapCtx, in.NamedPorts, InstanceGroupNamedPort_v1beta1_ToProto)
+		if in.NetworkRef != nil {
+			out.Network = &in.NetworkRef.External
+		}
+		// MISSING: Region
+		// MISSING: SelfLink
+		// MISSING: Size
+		// MISSING: Subnetwork
+		out.Zone = in.Zone
+		return out
+	}
+*/
+func ComputeInstanceSettingObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InstanceSettings) *krmcomputev1alpha1.ComputeInstanceSettingObservedState {
 	if in == nil {
 		return nil
 	}
-	out := &pb.InstanceGroup{}
-	// MISSING: CreationTimestamp
-	out.Description = in.Description
-	// MISSING: Fingerprint
-	// MISSING: ID
-	// MISSING: Kind
-	// MISSING: Name
-	out.NamedPorts = direct.Slice_ToProto(mapCtx, in.NamedPorts, InstanceGroupNamedPort_v1beta1_ToProto)
-	if in.NetworkRef != nil {
-		out.Network = &in.NetworkRef.External
+	out := &krmcomputev1alpha1.ComputeInstanceSettingObservedState{}
+	out.Kind = in.Kind
+	return out
+}
+func ComputeInstanceSettingObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeInstanceSettingObservedState) *pb.InstanceSettings {
+	if in == nil {
+		return nil
 	}
-	// MISSING: Region
-	// MISSING: SelfLink
-	// MISSING: Size
-	// MISSING: Subnetwork
+	out := &pb.InstanceSettings{}
+	out.Kind = in.Kind
+	return out
+}
+func ComputeInstanceSettingSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InstanceSettings) *krmcomputev1alpha1.ComputeInstanceSettingSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.ComputeInstanceSettingSpec{}
+	out.Fingerprint = in.Fingerprint
+	out.Metadata = InstanceSettingsMetadata_v1alpha1_FromProto(mapCtx, in.GetMetadata())
 	out.Zone = in.Zone
 	return out
 }
-*/
+func ComputeInstanceSettingSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeInstanceSettingSpec) *pb.InstanceSettings {
+	if in == nil {
+		return nil
+	}
+	out := &pb.InstanceSettings{}
+	out.Fingerprint = in.Fingerprint
+	out.Metadata = InstanceSettingsMetadata_v1alpha1_ToProto(mapCtx, in.Metadata)
+	out.Zone = in.Zone
+	return out
+}
 
 /* found existing non-generated mapping function "ComputeInstanceSpec_v1beta1_FromProto", skipping
 func ComputeInstanceSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Instance) *krmcomputev1beta1.ComputeInstanceSpec {
@@ -8279,6 +8317,24 @@ found existing non-generated mapping function "InstanceGroupNamedPort_v1beta1_To
 		return out
 	}
 */
+func InstanceSettingsMetadata_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InstanceSettingsMetadata) *krmcomputev1alpha1.InstanceSettingsMetadata {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.InstanceSettingsMetadata{}
+	out.Items = in.Items
+	out.Kind = in.Kind
+	return out
+}
+func InstanceSettingsMetadata_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.InstanceSettingsMetadata) *pb.InstanceSettingsMetadata {
+	if in == nil {
+		return nil
+	}
+	out := &pb.InstanceSettingsMetadata{}
+	out.Items = in.Items
+	out.Kind = in.Kind
+	return out
+}
 func InstantSnapshotGroupResourceStatus_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InstantSnapshotGroupResourceStatus) *krmcomputev1alpha1.InstantSnapshotGroupResourceStatus {
 	if in == nil {
 		return nil
