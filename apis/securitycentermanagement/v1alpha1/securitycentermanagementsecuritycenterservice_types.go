@@ -15,13 +15,12 @@
 // API sources for SecurityCenterManagementSecurityCenterService, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/1765b559c42386788ff0c6412491277b4791107a/google/cloud/securitycentermanagement/v1/security_center_management.proto
 // +kcc:source:service-docs=https://cloud.google.com/security-command-center/docs/reference/security-center-management/rest
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/securitycentermanagement/docs/reference/rest/v1/projects.locations.securityCenterServices
+// +kcc:source:resource-docs=https://cloud.google.com/security-command-center/docs/reference/security-center-management/rest/v1/projects.locations.securityCenterServices
 
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	parent "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/parent"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -33,11 +32,7 @@ var SecurityCenterManagementSecurityCenterServiceGVK = GroupVersion.WithKind("Se
 // +kcc:spec:proto=google.cloud.securitycentermanagement.v1.SecurityCenterService
 // +kcc:required-from-proto
 type SecurityCenterManagementSecurityCenterServiceSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
+	*parent.ProjectAndLocationRef `json:",inline"`
 
 	// The SecurityCenterManagementSecurityCenterService name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
