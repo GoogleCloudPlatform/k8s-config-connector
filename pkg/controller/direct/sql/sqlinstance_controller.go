@@ -534,7 +534,9 @@ func (m *sqlInstanceModel) AdapterForObject(ctx context.Context, op *directbase.
 		return nil, fmt.Errorf("converting to %T failed: %w", obj, err)
 	}
 
-	if err := common.NormalizeReferences(ctx, kube, obj, nil); err != nil {
+	if err := common.NormalizeReferences(ctx, kube, obj, nil,
+		common.SkipPath(".Spec.MasterInstanceRef", ".Spec.CloneSource.SQLInstanceRef", ".Spec.ReplicationCluster.FailoverDRReplicaRef"),
+	); err != nil {
 		return nil, fmt.Errorf("normalizing references: %w", err)
 	}
 

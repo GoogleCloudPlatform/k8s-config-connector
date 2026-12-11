@@ -85,25 +85,9 @@ spec:
                 description: Required. The intent for this customer managed certificate
                   configuration.
                 type: string
-              location:
-                description: The location of this resource.
-                type: string
-              primaryDNSRecord:
-                description: DNS name associated with the primary instance in a replication
-                  topology. This is needed to insert a DNS entry in a replica VM.
-                properties:
-                  dns:
-                    description: Required. The DNS name.
-                    type: string
-                  ipv4Address:
-                    description: Required. The IP address.
-                    type: string
-                required:
-                - dns
-                - ipv4Address
-                type: object
-              projectRef:
-                description: The project that this resource belongs to.
+              parentRef:
+                description: The SQLInstance this SQLAdminCustomerManagedCertificateConfig
+                  is created under.
                 oneOf:
                 - not:
                     required:
@@ -120,19 +104,32 @@ spec:
                   - external
                 properties:
                   external:
-                    description: The `projectID` field of a project, when not managed
-                      by Config Connector.
-                    type: string
-                  kind:
-                    description: The kind of the Project resource; optional but must
-                      be `Project` if provided.
+                    description: The SQLInstance selfLink, when not managed by Config
+                      Connector.
                     type: string
                   name:
-                    description: The `name` field of a `Project` resource.
+                    description: The `name` field of a `SQLInstance` resource.
                     type: string
                   namespace:
-                    description: The `namespace` field of a `Project` resource.
+                    description: The `namespace` field of a `SQLInstance` resource.
                     type: string
+                type: object
+                x-kubernetes-validations:
+                - message: parentRef is immutable
+                  rule: self == oldSelf
+              primaryDNSRecord:
+                description: DNS name associated with the primary instance in a replication
+                  topology. This is needed to insert a DNS entry in a replica VM.
+                properties:
+                  dns:
+                    description: Required. The DNS name.
+                    type: string
+                  ipv4Address:
+                    description: Required. The IP address.
+                    type: string
+                required:
+                - dns
+                - ipv4Address
                 type: object
               resourceID:
                 description: The SQLAdminCustomerManagedCertificateConfig name. If
@@ -141,8 +138,7 @@ spec:
             required:
             - customerManagedCertificates
             - intent
-            - location
-            - projectRef
+            - parentRef
             type: object
           status:
             description: SQLAdminCustomerManagedCertificateConfigStatus defines the

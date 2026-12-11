@@ -28,5 +28,14 @@
   4. Added `SQLAdminCustomerManagedCertificateConfig` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
   5. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` and `kind_name_violations.txt` with golden output for `SQLAdminCustomerManagedCertificateConfig`.
 
+### [2026-12-11] SQLAdminCustomerManagedCertificateConfig Greenfield Types Judgement Queue Triage
+- **Context**: Triaging `judgement_queue.yaml` and finalizing direct types and identity for `SQLAdminCustomerManagedCertificateConfig` under Issue #17825.
+- **Details**:
+  1. Resource is a child of `SQLInstance` (`projects/{project}/instances/{instance}`). Per Case B of `PARENT_AND_IDENTITY.md`, replaced `ProjectRef` and `Location` with a required immutable `ParentRef *refsv1beta1.SQLInstanceRef`.
+  2. Implemented the standard `refs.Ref` interface methods on `SQLInstanceRef` in `apis/refs/v1beta1/sqlinstanceref.go`, with fallback strictly reading from `status.selfLink` (conforming to the `NormalizeWithFallback` contract in `interface.go` to prevent unready resources from resolving), enabling controllerbuilder's `generate-identity` to resolve `spec.parentRef`.
+  3. Resolved all 5 entries in `apis/sqladmin/judgement_queue.yaml`: `untriaged-bulk-generation`, `identity-not-in-cai`, `identity-root-unknown`, `verify-resource-docs-link`, and `location-parent-unknown`. Removed the guess comment and updated resource-docs link.
+  4. Re-ran `./apis/sqladmin/generate.sh` to regenerate CRD, identity, and mappers. Added unit tests for `SQLInstanceRef` normalization and `SQLAdminCustomerManagedCertificateConfig.GetIdentity()`.
+
+
 
 
