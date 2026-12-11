@@ -1,0 +1,11 @@
+apiVersion: cloudnumberregistry.cnrm.cloud.google.com/v1alpha1
+kind: CloudNumberRegistryIpamAdminScope
+metadata:
+  name: cnripamadminscope-min-${uniqueId}
+spec:
+  projectRef:
+    external: ${projectId}
+  location: global
+  enabledAddonPlatforms: []
+  scopeRefs:
+  - external: organizations/${TEST_ORG_ID}
