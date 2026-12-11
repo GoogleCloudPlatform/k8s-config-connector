@@ -20,6 +20,10 @@
 [refs] crd=apihubplugininstances.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.actions[].serviceAccount" reason=service account is only accepted for non-GCP plugins like OPDK
 [refs] crd=apihubplugininstances.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.authConfig.apiKeyConfig.apiKey" reason=string resource name in shared nested Secret struct
 [refs] crd=apihubplugininstances.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.authConfig.googleServiceAccountConfig.serviceAccount" reason=service account string in shared nested struct GoogleServiceAccountConfig
+[refs] crd=apihubversions.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.accreditation" reason=field is an AttributeValues message holding attribute values for system-accreditation, not a resource reference
+[refs] crd=apihubversions.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.attributes" reason=map[string]AttributeValues mapping attribute names to values, not a direct KCC resource reference
+[refs] crd=apihubversions.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.compliance" reason=field is an AttributeValues message holding attribute values for system-compliance, not a resource reference
+[refs] crd=apihubversions.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.lifecycle" reason=field is an AttributeValues message holding attribute values for system-lifecycle, not a resource reference
 [refs] crd=ccinsightsanalysisrules.contactcenterinsights.cnrm.cloud.google.com version=v1alpha1: field ".spec.annotatorSelector.summarizationConfig.conversationProfile" reason=target DialogflowConversationProfile has no KCC resource or Ref type yet
 [refs] crd=ccinsightssettings.contactcenterinsights.cnrm.cloud.google.com version=v1alpha1: field ".spec.pubsubNotificationSettings" reason=map[string]string mapping trigger keys to Pub/Sub topic string values; not representable as a KCC reference
 [refs] crd=cestools.ces.cnrm.cloud.google.com version=v1alpha1: field ".spec.widgetTool.dataMapping.sourceToolName" reason=target DialogflowCXTool has no KCC resource or Ref type yet
