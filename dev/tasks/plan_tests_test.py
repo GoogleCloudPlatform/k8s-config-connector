@@ -303,8 +303,36 @@ class PlanTestsTest(unittest.TestCase):
         self.assertFull(plan, "merge_group")
         # Changed services still run first.
         self.assertEqual(plan["priority_fixtures"], ["vectorsearch"])
-        self.assertNotIn("vectorsearch", plan["remaining_fixtures"])
-        self.assertIn("compute-1-of-4", plan["remaining_fixtures"])
+        rem_names = [e["name"] for e in plan["remaining_fixtures"]]
+        rem_targets = [t for e in plan["remaining_fixtures"] for t in e["target"].split(",")]
+        self.assertNotIn("vectorsearch", rem_targets)
+        self.assertIn("compute-1-of-4", rem_names)
+        self.assertEqual(plan["samples"], ["all"])
+        self.assertEqual(plan["scenarios"], ["all"])
+
+    def test_full_plan_packs_fast_fixtures_and_isolates_slow(self):
+        # Add an isolated slow service and verify packing covers every remaining service exactly once.
+        repo = pt.Repo(self.root)
+        orig_fixture_services = repo.fixture_services
+        fake_svcs = ["compute", "dataflow", "networksecurity"] + [f"svc{i:02d}" for i in range(25)] + list(pt.EXTRA_FIXTURE_SERVICES)
+        repo.fixture_services = lambda: fake_svcs
+        plan = pt.full_plan(repo, "test", changed_groups={"svc00"})
+        self.assertEqual(plan["priority_fixtures"], ["svc00"])
+        rem = plan["remaining_fixtures"]
+        rem_names = [e["name"] for e in rem]
+        # Sharded and isolated services stay individual.
+        for expected in ["compute-1-of-4", "compute-4-of-4", "dataflow", "networksecurity",
+                         "reconcileintervalannotations", "stateabsentinspec"]:
+            self.assertIn(expected, rem_names)
+        # Fast services are packed into FAST_FIXTURE_SHARDS shards.
+        fast_entries = [e for e in rem if e["name"].startswith("fast-")]
+        self.assertEqual(len(fast_entries), pt.FAST_FIXTURE_SHARDS)
+        packed = [s for e in fast_entries for s in e["target"].split(",")]
+        expected_fast = [f"svc{i:02d}" for i in range(1, 25)]
+        self.assertEqual(sorted(packed), sorted(expected_fast))
+        # Empty plan still produces valid non-empty matrix.include placeholder.
+        outputs = pt.plan_outputs(pt.empty_plan("none", "noop"))
+        self.assertEqual(outputs["remaining_fixtures_json"], '[{"name": "none", "target": "none"}]')
 
     def test_push_is_full(self):
         self.assertFull(self.plan(["README.md"], event="push"), "push")

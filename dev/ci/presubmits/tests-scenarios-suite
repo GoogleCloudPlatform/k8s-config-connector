@@ -50,4 +50,8 @@ if [[ -z "${PREBUILT_TEST_BINARY:-}" ]]; then
 fi
 
 echo "Running ${SUITE} scenarios tests..."
-${PREBUILT_TEST_BINARY} -test.run "^TestE2EScript/scenarios/${SUITE}$" -test.timeout 15m -test.v
+if [[ "${SUITE}" == "all" ]]; then
+  ${PREBUILT_TEST_BINARY} -test.run "^TestE2EScript/scenarios/" -test.timeout 15m -test.v
+else
+  ${PREBUILT_TEST_BINARY} -test.run "^TestE2EScript/scenarios/${SUITE}$" -test.timeout 15m -test.v
+fi

@@ -111,6 +111,16 @@ FIXTURE_DATA_UNIT = [
 # Fixture services whose e2e fixtures are split into shards.
 FIXTURE_SHARDS = {"compute": 4, "sql": 2, "container": 2, "bigquery": 2}
 
+# Long-running solo fixture services (>= 110s in CI) kept isolated instead of
+# being packed into fast-fixture shards.
+ISOLATED_FIXTURE_SERVICES = {
+    "dataflow", "networksecurity", "gkehub", "monitoring",
+    "aiplatform", "dataplex", "networkservices", "run",
+}
+
+# Number of balanced shards used to pack fast fixture services in full runs.
+FAST_FIXTURE_SHARDS = 12
+
 # Fixture "services" that are not API groups.
 EXTRA_FIXTURE_SERVICES = ["reconcileintervalannotations", "stateabsentinspec"]
 SKIPPED_FIXTURE_SERVICES = {"videostitcher"}
@@ -254,6 +264,17 @@ class Repo:
                         groups.update(_CRD_GROUP_RE.findall(fh.read()))
         groups -= SKIPPED_FIXTURE_SERVICES
         return sorted(groups) + EXTRA_FIXTURE_SERVICES
+
+    def fixture_count(self, service):
+        """Number of basic fixture test cases (create.yaml) for a service."""
+        d = self.path(os.path.join("pkg/test/resourcefixture/testdata/basic", service))
+        if not os.path.isdir(d):
+            return 0
+        count = 0
+        for _, _, filenames in os.walk(d):
+            if "create.yaml" in filenames:
+                count += 1
+        return count
 
 
 # ---------------------------------------------------------------------------
@@ -453,6 +474,24 @@ def shard_targets(service):
     return [f"{service}-{i}-of-{n}" for i in range(1, n + 1)]
 
 
+def pack_fast_fixtures(repo, fast_services, num_shards=FAST_FIXTURE_SHARDS):
+    """Packs fast fixture services into balanced shards using LPT by fixture count."""
+    if not fast_services:
+        return []
+    k = min(num_shards, len(fast_services))
+    weights = {s: max(repo.fixture_count(s), 1) for s in fast_services}
+    bins = [[] for _ in range(k)]
+    bin_weights = [0] * k
+    for s in sorted(fast_services, key=lambda svc: (-weights[svc], svc)):
+        idx = min(range(k), key=lambda i: (bin_weights[i], len(bins[i]), i))
+        bins[idx].append(s)
+        bin_weights[idx] += weights[s]
+    return [
+        {"name": f"fast-{i + 1}-of-{k}", "target": ",".join(sorted(b))}
+        for i, b in enumerate(bins) if b
+    ]
+
+
 def empty_plan(scope, reason):
     return {
         "scope": scope,
@@ -476,13 +515,25 @@ def empty_plan(scope, reason):
 def full_plan(repo, reason, changed_groups=()):
     plan = empty_plan("full", reason)
     services = repo.fixture_services()
-    priority = [s for s in services if s in set(changed_groups)]
+    priority_set = set(changed_groups)
+    priority = [s for s in services if s in priority_set]
+    isolated_set = set(FIXTURE_SHARDS) | ISOLATED_FIXTURE_SERVICES | set(EXTRA_FIXTURE_SERVICES)
+    remaining_isolated = []
+    remaining_fast = []
+    for s in services:
+        if s in priority_set:
+            continue
+        if s in isolated_set:
+            for t in shard_targets(s):
+                remaining_isolated.append({"name": t, "target": t})
+        else:
+            remaining_fast.append(s)
     plan.update({
         "run_global": True,
         "priority_fixtures": [t for s in priority for t in shard_targets(s)],
-        "remaining_fixtures": [t for s in services if s not in priority for t in shard_targets(s)],
-        "samples": list(SAMPLE_SERVICES),
-        "scenarios": list(SCENARIO_SUITES),
+        "remaining_fixtures": remaining_isolated + pack_fast_fixtures(repo, remaining_fast),
+        "samples": ["all"],
+        "scenarios": ["all"],
         "run_direct_iam": True,
         "fuzz_shards": list(FULL_FUZZ_SHARDS),
         "unit_shards": list(FULL_UNIT_SHARDS),
@@ -565,6 +616,10 @@ def plan_outputs(plan):
         # fromJSON() on an empty matrix errors even when the job is skipped.
         return json.dumps(items if items else ["none"])
 
+    def js_matrix(items):
+        # fromJSON() on an empty matrix.include errors even when the job is skipped.
+        return json.dumps(items if items else [{"name": "none", "target": "none"}])
+
     fixtures = bool(plan["priority_fixtures"] or plan["remaining_fixtures"])
     return {
         "scope": plan["scope"],
@@ -575,7 +630,7 @@ def plan_outputs(plan):
         "has_priority_tests": str(bool(plan["priority_fixtures"])).lower(),
         "priority_fixtures_json": js(plan["priority_fixtures"]),
         "has_remaining_tests": str(bool(plan["remaining_fixtures"])).lower(),
-        "remaining_fixtures_json": js(plan["remaining_fixtures"]),
+        "remaining_fixtures_json": js_matrix(plan["remaining_fixtures"]),
         "has_samples": str(bool(plan["samples"])).lower(),
         "samples_json": js(plan["samples"]),
         "has_scenarios": str(bool(plan["scenarios"])).lower(),

@@ -34,11 +34,27 @@ cd "${REPO_ROOT}"
 . "${REPO_ROOT}/dev/tasks/setup-envtest"
 
 BASE_TEST="TestAllInSeries/fixtures"
+LIST_FILE="${REPO_ROOT}/tests/e2e/testdata/fixtures-${SERVICE}-list.txt"
+CHECK_UNCHANGED="true"
+TMP_LIST_DIR=""
 # Special cross-cutting fixture categories (reconcileintervalannotations, stateabsentinspec)
 # contain resources spanning multiple API groups. Instead of restricting by ONLY_TEST_APIGROUPS,
 # we override BASE_TEST to point directly to their testdata directory. Standard CRD services
-# (storage, compute, etc.) filter by ONLY_TEST_APIGROUPS.
-if [[ "${SERVICE}" == "reconcileintervalannotations" || "${SERVICE}" == "stateabsentinspec" ]]; then
+# (storage, compute, etc.) filter by ONLY_TEST_APIGROUPS. Comma-separated service lists run
+# fast-fixture shards together in a single paralleltestrunner pool via dynamic discovery.
+if [[ "${SERVICE}" == *,* ]]; then
+  IFS=',' read -ra _services <<< "${SERVICE}"
+  _apigroups=()
+  for _svc in "${_services[@]}"; do
+    _apigroups+=("${_svc}.cnrm.cloud.google.com")
+  done
+  ONLY_TEST_APIGROUPS="$(IFS=','; echo "${_apigroups[*]}")"
+  export ONLY_TEST_APIGROUPS
+  TMP_LIST_DIR="$(mktemp -d)"
+  trap 'rm -rf "${TMP_LIST_DIR}"' EXIT
+  LIST_FILE="${TMP_LIST_DIR}/dynamic-fixtures-list.txt"
+  CHECK_UNCHANGED="false"
+elif [[ "${SERVICE}" == "reconcileintervalannotations" || "${SERVICE}" == "stateabsentinspec" ]]; then
   BASE_TEST="TestAllInSeries/fixtures/pkg/test/resourcefixture/testdata/${SERVICE}"
 else
   export ONLY_TEST_APIGROUPS="${SERVICE}.cnrm.cloud.google.com"
@@ -78,8 +94,8 @@ fi
 echo "Running ${SERVICE} fixtures tests in parallel..."
 export SKIP_JUNIT_REPORT=1
 ${PARALLEL_TEST_RUNNER} \
-    -list-file="${REPO_ROOT}/tests/e2e/testdata/fixtures-${SERVICE}-list.txt" \
+    -list-file="${LIST_FILE}" \
     -base-test="${BASE_TEST}" \
-    -check-unchanged=true \
+    -check-unchanged="${CHECK_UNCHANGED}" \
     ${SHARD_FLAGS} \
     -- ${REPO_ROOT}/dev/tasks/run-e2e
