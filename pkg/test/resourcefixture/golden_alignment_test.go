@@ -1699,6 +1699,8 @@ func isSingletonChildForKind(primaryKind, suffix string) bool {
 	switch primaryKind {
 	case "RetailCompletionConfig":
 		return suffix == "completionConfig"
+	case "ComputeRoutePolicy":
+		return suffix == "getRoutePolicy" || suffix == "updateRoutePolicy" || suffix == "deleteRoutePolicy"
 	}
 	return false
 }

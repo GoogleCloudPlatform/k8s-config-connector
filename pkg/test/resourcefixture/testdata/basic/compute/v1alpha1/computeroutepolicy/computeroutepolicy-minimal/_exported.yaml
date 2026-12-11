@@ -1,0 +1,10 @@
+apiVersion: compute.cnrm.cloud.google.com/v1alpha1
+kind: ComputeRoutePolicy
+metadata:
+  name: computeroutepolicy-${uniqueId}
+spec:
+  description: Updated minimal route policy
+  fingerprint: 8fqENl1GoLY=
+  parentRef:
+    external: projects/${projectId}/regions/us-central1/routers/${routerID}
+  type: ROUTE_POLICY_TYPE_EXPORT
