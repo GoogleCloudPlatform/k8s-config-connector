@@ -18,17 +18,74 @@ set -o nounset
 set -o pipefail
 
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-cd ${REPO_ROOT}
+cd "${REPO_ROOT}"
+
+# Default concurrency to available CPUs (override with GENERATE_JOBS=1 for serial debugging).
+GENERATE_JOBS="${GENERATE_JOBS:-$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 4)}"
+
+is_skipped_generate_script() {
+    local f="$1"
+    [[ "${f}" == *"backupdr"* || "${f}" == *"bigquerybiglake"* || "${f}" == *"bigtable"* || "${f}" == *"composer"* || "${f}" == *"contentwarehouse"* || "${f}" == *"datastream"* || "${f}" == *"discoveryengine"* || "${f}" == *"documentai"* || "${f}" == *"edgecontainer"* || "${f}" == *"gkebackup"* || "${f}" == *"orgpolicy"* || "${f}" == *"speech"* || "${f}" == *"tpu"* || "${f}" == *"vertexai"* || "${f}" == *"vmwareengine"* ]]
+}
+
+needs_sequential_run() {
+    local f="$1"
+    # generate-controller mutates shared pkg/controller/direct/register/register.go.
+    if grep -q 'generate-controller' "${f}"; then
+        return 0
+    fi
+    # openapi-to-krm writes Go files directly without controllerbuilder's atomic write helper.
+    if grep -q 'openapi-to-krm' "${f}"; then
+        return 0
+    fi
+    # Non-standard generate-proto.sh invocations (e.g. HEAD or ad-hoc named .pb outputs outside
+    # PROTO_SHA) may mutate .build/googleapis.pb or share an uncached googleapis checkout dir.
+    if grep -E '^[[:space:]]*\./generate-proto\.sh[[:space:]]+' "${f}" \
+        | grep -qvE '^[[:space:]]*\./generate-proto\.sh[[:space:]]+("\$@"?|"?\$\{?PROTO_SHA\}?"?[[:space:]]+"?\$\{?PROTO_OUT\}?"?)[[:space:]]*$'; then
+        return 0
+    fi
+    return 1
+}
+
+# Collect active scripts upfront so we only pre-warm custom SHAs referenced by scripts we run.
+active_scripts=()
+while IFS= read -r f; do
+    if is_skipped_generate_script "${f}"; then
+        echo "Skipping ${f}"
+        continue
+    fi
+    active_scripts+=("${f}")
+done < <(find apis -name "generate.sh" | sort)
 
 pushd dev/tools/controllerbuilder > /dev/null
+# Generate the default proto first so .build/third_party/googleapis and .build/googleapis.pb exist
+# before parallel workers start.
 ./generate-proto.sh
-# Dynamically discover and pre-warm any custom PROTO_SHA referenced in apis/*/generate.sh
-for sha in $(grep -E "PROTO_SHA=" ${REPO_ROOT}/apis/*/generate.sh 2>/dev/null | cut -d"=" -f2 | tr -d "\"'" | sort -u); do
-  if [ -n "${sha}" ]; then
-    echo "Pre-warming custom proto SHA: ${sha}"
-    ./generate-proto.sh "${sha}"
-  fi
-done
+
+# Dynamically discover and pre-warm any custom PROTO_SHA referenced in active apis/*/generate.sh.
+# Pass the explicit versioned output path so parallel workers never collide on .build/googleapis.pb.
+custom_shas=()
+if (( ${#active_scripts[@]} > 0 )); then
+    while IFS= read -r sha; do
+        if [[ -n "${sha}" ]]; then
+            custom_shas+=("${sha}")
+        fi
+    done < <(
+        for f in "${active_scripts[@]}"; do
+            sed -nE 's/.*PROTO_SHA=["'\'']?([0-9a-f]{40})["'\'']?.*/\1/p' "${REPO_ROOT}/${f}"
+        done | sort -u
+    )
+fi
+
+if (( ${#custom_shas[@]} > 0 )); then
+    export REPO_ROOT
+    printf '%s\0' "${custom_shas[@]}" | xargs -0 -P "${GENERATE_JOBS}" -I {} bash -c '
+        set -euo pipefail
+        sha="$1"
+        echo "Pre-warming custom proto SHA: ${sha}"
+        ./generate-proto.sh "${sha}" "${REPO_ROOT}/.build/googleapis-${sha}.pb"
+    ' _ {}
+fi
 popd > /dev/null
 
 # Build controllerbuilder once to ensure it reflects current sources across all services.
@@ -42,14 +99,34 @@ go build -o "${CONTROLLERBUILDER}" ./dev/tools/controllerbuilder
 export SKIP_GENERATE_CRDS=1
 export SKIP_GENERATE_PROTOS=1
 
-for f in $(find apis -name "generate.sh" | sort); do
-    if [[ "${f}" == *"backupdr"* || "${f}" == *"bigquerybiglake"* || "${f}" == *"bigtable"* || "${f}" == *"composer"* || "${f}" == *"contentwarehouse"* || "${f}" == *"datastream"* || "${f}" == *"discoveryengine"* || "${f}" == *"documentai"* || "${f}" == *"edgecontainer"* || "${f}" == *"gkebackup"* || "${f}" == *"orgpolicy"* || "${f}" == *"speech"* || "${f}" == *"tpu"* || "${f}" == *"vertexai"* || "${f}" == *"vmwareengine"* ]]; then
-        echo "Skipping ${f}"
-        continue
+parallel_scripts=()
+sequential_scripts=()
+for f in "${active_scripts[@]}"; do
+    if needs_sequential_run "${f}"; then
+        sequential_scripts+=("${f}")
+    else
+        parallel_scripts+=("${f}")
     fi
+done
+
+if (( ${#parallel_scripts[@]} > 0 )); then
+    export REPO_ROOT
+    printf '%s\0' "${parallel_scripts[@]}" | xargs -0 -P "${GENERATE_JOBS}" -I {} bash -c '
+        set -euo pipefail
+        f="$1"
+        echo "running ${f}"
+        cd "${REPO_ROOT}" && ./"${f}"
+    ' _ {}
+fi
+
+for f in "${sequential_scripts[@]}"; do
     echo "running ${f}"
     (cd "${REPO_ROOT}" && ./"${f}")
 done
+
+# Restore .build/googleapis.pb to the default SHA in case a sequential script (e.g. networkservices)
+# pointed it at another version.
+(cd "${REPO_ROOT}/dev/tools/controllerbuilder" && ./generate-proto.sh)
 
 # Now we generate CRDs
 unset SKIP_GENERATE_CRDS

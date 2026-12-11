@@ -113,9 +113,9 @@ bin/generate-gvks: ./scripts/generate-gvks/*.go
 	@mkdir -p bin
 	go build -o bin/generate-gvks ./scripts/generate-gvks
 
-# Generate manifests e.g. CRD, RBAC etc.
-.PHONY: manifests
-manifests: bin/kustomize bin/generate-crds bin/generate-cnrm-cluster-roles bin/generate-gvks generate
+# Generate manifests e.g. CRD, RBAC etc. without re-running full code generation.
+.PHONY: manifests-only
+manifests-only: bin/kustomize bin/generate-crds bin/generate-cnrm-cluster-roles bin/generate-gvks
 	make -C operator manifests
 	rm -rf config/crds/resources
 	rm -rf config/crds/tmp_resources
@@ -138,6 +138,10 @@ manifests: bin/kustomize bin/generate-crds bin/generate-cnrm-cluster-roles bin/g
 	# Generating list of all supported GVKs is dependent on the existence of directory
 	# config/crds/resources with all the freshly generated CRDs.
 	./bin/generate-gvks -output-dir=pkg/gvks/supportedgvks
+
+# Generate manifests e.g. CRD, RBAC etc.
+.PHONY: manifests
+manifests: generate manifests-only
 
 # Format code
 .PHONY: fmt
