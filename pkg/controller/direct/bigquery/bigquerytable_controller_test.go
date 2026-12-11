@@ -283,10 +283,7 @@ func TestBigQueryTable_PreserveInheritedEncryptionOnUpdate(t *testing.T) {
 				t.Fatalf("BigQueryTableSpec_ToProto unexpected error: %v", mapCtx.Err())
 			}
 
-			if (table.EncryptionConfiguration == nil || table.EncryptionConfiguration.KmsKeyName == "") &&
-				tt.actual != nil && tt.actual.EncryptionConfiguration != nil && tt.actual.EncryptionConfiguration.KmsKeyName != "" {
-				table.EncryptionConfiguration = tt.actual.EncryptionConfiguration
-			}
+			preserveInheritedEncryption(table, tt.actual)
 
 			if tt.wantKmsKey == "" {
 				if table.EncryptionConfiguration != nil && table.EncryptionConfiguration.KmsKeyName != "" {

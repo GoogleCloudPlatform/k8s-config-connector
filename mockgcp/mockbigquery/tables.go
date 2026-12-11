@@ -61,13 +61,8 @@ func (s *tablesServer) PatchTable(ctx context.Context, req *pb.PatchTableRequest
 		updated.RequirePartitionFilter = PtrTo(req.GetTable().GetRequirePartitionFilter())
 	}
 	if req.GetTable().GetEncryptionConfiguration() != nil {
-		existingKms := ""
-		if existing.GetEncryptionConfiguration() != nil {
-			existingKms = existing.GetEncryptionConfiguration().GetKmsKeyName()
-		}
-		reqKms := req.GetTable().GetEncryptionConfiguration().GetKmsKeyName()
-		if (existingKms == "" && reqKms != "") || (existingKms != "" && reqKms == "") {
-			return nil, status.Errorf(codes.InvalidArgument, "Changing from Default to Cloud KMS encryption key and back must be done via table.copy job. https://cloud.google.com/bigquery/docs/customer-managed-encryption#change_to_kms")
+		if err := validateEncryptionTransition(existing, req.GetTable()); err != nil {
+			return nil, err
 		}
 		updated.EncryptionConfiguration = req.GetTable().EncryptionConfiguration
 	}
@@ -411,16 +406,8 @@ func (s *tablesServer) UpdateTable(ctx context.Context, req *pb.UpdateTableReque
 	}
 	updated.ExpirationTime = req.GetTable().ExpirationTime
 
-	existingKms := ""
-	if existing.GetEncryptionConfiguration() != nil {
-		existingKms = existing.GetEncryptionConfiguration().GetKmsKeyName()
-	}
-	reqKms := ""
-	if req.GetTable().GetEncryptionConfiguration() != nil {
-		reqKms = req.GetTable().GetEncryptionConfiguration().GetKmsKeyName()
-	}
-	if (existingKms == "" && reqKms != "") || (existingKms != "" && reqKms == "") {
-		return nil, status.Errorf(codes.InvalidArgument, "Changing from Default to Cloud KMS encryption key and back must be done via table.copy job. https://cloud.google.com/bigquery/docs/customer-managed-encryption#change_to_kms")
+	if err := validateEncryptionTransition(existing, req.GetTable()); err != nil {
+		return nil, err
 	}
 	updated.EncryptionConfiguration = req.GetTable().EncryptionConfiguration
 
@@ -535,4 +522,13 @@ func (s *tablesServer) normalizeTableField(field *pb.TableFieldSchema) {
 	for _, subField := range field.Fields {
 		s.normalizeTableField(subField)
 	}
+}
+
+func validateEncryptionTransition(existing, desired *pb.Table) error {
+	existingKms := existing.GetEncryptionConfiguration().GetKmsKeyName()
+	desiredKms := desired.GetEncryptionConfiguration().GetKmsKeyName()
+	if (existingKms == "" && desiredKms != "") || (existingKms != "" && desiredKms == "") {
+		return status.Errorf(codes.InvalidArgument, "Changing from Default to Cloud KMS encryption key and back must be done via table.copy job. https://cloud.google.com/bigquery/docs/customer-managed-encryption#change_to_kms")
+	}
+	return nil
 }
