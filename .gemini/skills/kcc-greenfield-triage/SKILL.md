@@ -85,6 +85,18 @@ fan-out).
      fixtures can create them in `dependencies.yaml`. Search
      `apis/`, `config/crds/` and `pkg/controller/` for each. Name
      any that is missing, or that has types but no controller.
+     - **Automated Actuation vs. Interactive Preconditions**: Check
+       whether creating the kind or its parent requires manual,
+       interactive out-of-band authorization that automated E2E tests
+       cannot perform (e.g. browser OAuth redirects to GitHub/GitLab
+       leaving `CloudBuildConnection` in `PENDING_USER_OAUTH`, manual
+       domain ownership verification, or external VCS tokens not
+       available in test projects). If automated creation fails on real
+       GCP with `FailedPrecondition` / `400 Bad Request` because of
+       unfulfillable interactive preconditions, the resource is
+       **blocked** from automated Step 2 recording unless a
+       pre-authenticated resource is already configured in the test
+       project.
    - **Lifecycle**: which of Create/Get/Update/Delete (and List) does
      the resource have? Say which, and how the controller handles what
      is missing - this does not block it:
