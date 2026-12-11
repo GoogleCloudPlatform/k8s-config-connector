@@ -277,6 +277,7 @@ func (d *Data) IsNonDeletable() bool {
 	switch d.PrimaryCreate.Kind {
 	case "IAMPolicy", "IAMPartialPolicy", "IAMPolicyMember", "IAMAuditConfig",
 		"AdvisoryNotificationsSetting",
+		"AIPlatformMetadataSchema",
 		"AIPlatformRAGEngineConfig",
 		"APIQuotaPreference", "APIQuotaAdjusterSettings",
 		"AppEngineServiceSplitTraffic",
