@@ -64,14 +64,14 @@ entries:
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
     status: resolved
     resolution: edited
-    note: triaged judgement queue, replaced projectRef and location with ProjectAndLocationRef, resolved identity-server-generated-id, confirmed destinationDatasetReference fields are non-reference strings, and mapped linkedDatasetMap to Subscription_LinkedResourceObservedState
+    note: triaged judgement queue, replaced projectRef and location with ProjectAndLocationRef, added listingRef and dataExchangeRef source references, accepted ServerGeneratedIdentity for server-assigned subscription IDs, confirmed destinationDatasetReference fields are non-reference strings, and mapped linkedDatasetMap to Subscription_LinkedResourceObservedState
   - kind: BigQueryAnalyticsHubSubscription
     group: bigqueryanalyticshub.cnrm.cloud.google.com
     reason: identity-server-generated-id
-    detail: proto marks the resource .name field OUTPUT_ONLY; confirm whether the resource ID is server-generated or client-specified via a Create request *_id parameter
+    detail: generated BigQueryAnalyticsHubSubscriptionIdentity implements identity.ServerGeneratedIdentity because the Create RPC has no *_id parameter; confirm whether the resource ID is truly server-generated or client-specified in .name
     status: resolved
     resolution: accepted
-    note: confirmed Subscription ID is client-specified in SubscribeDataExchangeRequest (subscription field) and resource URL is projects/{project}/locations/{location}/subscriptions/{subscription}; IdentityV2 is appropriate
+    note: accepted ServerGeneratedIdentity; SubscribeListing assigns a server-generated subscription ID while SubscribeDataExchange allows client-specified subscription ID; spec.resourceID supports acquisition and server-assigned ID
   - kind: BigQueryAnalyticsHubSubscription
     group: bigqueryanalyticshub.cnrm.cloud.google.com
     field: .spec.destinationDataset.datasetReference.datasetID

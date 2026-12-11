@@ -29,7 +29,7 @@
 - **Context**: Triaged judgement queue and finalized direct KRM types and identity for BigQueryAnalyticsHubSubscription (issue #17845).
 - **Details**:
   1. `Subscription` is a regional project-parented resource with pattern `projects/{project}/locations/{location}/subscriptions/{subscription}`. Replaced `ProjectRef` and `Location` in `BigQueryAnalyticsHubSubscriptionSpec` with inlined `*parent.ProjectAndLocationRef`.
-  2. Confirmed subscription ID is client-specified via `SubscribeDataExchangeRequest.subscription` (or defaulting to `metadata.name`), matching `identity.IdentityV2`.
+  2. Added `ListingRef` (`*BigQueryAnalyticsHubListingRef`) and `DataExchangeRef` (`*BigQueryAnalyticsHubDataExchangeRef`) to `BigQueryAnalyticsHubSubscriptionSpec` to model the source resource being subscribed to. Implemented `identity.ServerGeneratedIdentity` (with acquire-only `spec.resourceID`) because `SubscribeListing` assigns a server-generated subscription ID while `SubscribeDataExchange` allows client-specified IDs.
   3. Evaluated `destinationDataset.datasetReference.datasetID` and `destinationDataset.datasetReference.projectID`: both are user-specified string parameters identifying the destination dataset to create for the subscriber, not references to existing GCP resources; marked `not-applicable`.
   4. Updated `LinkedDatasetMap` in `BigQueryAnalyticsHubSubscriptionObservedState` to use `Subscription_LinkedResourceObservedState`, properly exposing observed output fields (`linkedDataset`, `linkedPubsubSubscription`, `listing`) and resolving the empty object schema, allowing removal of `bigqueryanalyticshubsubscriptions` from `knownInvalidCRDs` in `tests/apichecks/crds_test.go`.
 

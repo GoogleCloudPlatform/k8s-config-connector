@@ -785,6 +785,16 @@ func (in *BigQueryAnalyticsHubSubscriptionSpec) DeepCopyInto(out *BigQueryAnalyt
 		*out = new(string)
 		**out = **in
 	}
+	if in.ListingRef != nil {
+		in, out := &in.ListingRef, &out.ListingRef
+		*out = new(BigQueryAnalyticsHubListingRef)
+		**out = **in
+	}
+	if in.DataExchangeRef != nil {
+		in, out := &in.DataExchangeRef, &out.DataExchangeRef
+		*out = new(BigQueryAnalyticsHubDataExchangeRef)
+		**out = **in
+	}
 	if in.DestinationDataset != nil {
 		in, out := &in.DestinationDataset, &out.DestinationDataset
 		*out = new(DestinationDataset)
