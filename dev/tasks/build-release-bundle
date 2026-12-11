@@ -102,7 +102,6 @@ BLOCKED_KINDS=(
     "APIHubPluginInstance"
     "ApiHubRuntimeProjectAttachment"
     "ApihubSpec"
-    "APIHubVersion"
     "AppEngineAuthorizedCertificate"
     "AppHubService"
     "AppHubServiceProjectAttachment"
