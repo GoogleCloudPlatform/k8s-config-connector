@@ -18,6 +18,7 @@ import (
 	"context"
 	"fmt"
 	"strings"
+	"sync"
 	"time"
 
 	"google.golang.org/genproto/googleapis/longrunning"
@@ -25,7 +26,6 @@ import (
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/timestamppb"
-	"k8s.io/klog/v2"
 
 	pb "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/generated/google/apps/cloudidentity/v1beta1"
 )
@@ -33,6 +33,7 @@ import (
 type groupsServer struct {
 	*MockService
 	pb.UnimplementedGroupsServerServer
+	pendingAdditionalKey sync.Map
 }
 
 func (s *groupsServer) GetGroup(ctx context.Context, req *pb.GetGroupRequest) (*pb.Group, error) {
@@ -49,6 +50,15 @@ func (s *groupsServer) GetGroup(ctx context.Context, req *pb.GetGroupRequest) (*
 			return nil, status.Errorf(codes.PermissionDenied, "Error(2017): Permission denied for group resource '%s' (or it may not exist).", fqn)
 		}
 		return nil, err
+	}
+
+	// Deterministically materialize the auto-added .test-google-a.com additionalGroupKey
+	// after the first GET after CreateGroup so subsequent GETs always observe it without
+	// racing against a time.Sleep goroutine.
+	if _, pending := s.pendingAdditionalKey.LoadAndDelete(fqn); pending {
+		if err := s.addAdditionalGroupKeys(ctx, name); err != nil {
+			return nil, err
+		}
 	}
 
 	return obj, nil
@@ -84,14 +94,7 @@ func (s *groupsServer) CreateGroup(ctx context.Context, req *pb.CreateGroupReque
 	// additionalGroupKeys are not populated in the LRO
 	retObj := proto.CloneOf(obj)
 	retObj.AdditionalGroupKeys = nil
-	go func() {
-		// realGCP adds the additional key very quickly(under 1s)
-		// Set a short wait time to match realGCP log
-		time.Sleep(10 * time.Millisecond)
-		if err := s.addAdditionalGroupKeys(context.Background(), name); err != nil {
-			klog.Fatalf("error adding additionalGroupKeys: %v", err)
-		}
-	}()
+	s.pendingAdditionalKey.Store(fqn, true)
 	return buildLRO(retObj)
 }
 
@@ -184,6 +187,7 @@ func (s *groupsServer) DeleteGroup(ctx context.Context, req *pb.DeleteGroupReque
 	}
 
 	fqn := name.String()
+	s.pendingAdditionalKey.Delete(fqn)
 
 	deleted := &pb.Group{}
 	if err := s.storage.Delete(ctx, fqn, deleted); err != nil {
