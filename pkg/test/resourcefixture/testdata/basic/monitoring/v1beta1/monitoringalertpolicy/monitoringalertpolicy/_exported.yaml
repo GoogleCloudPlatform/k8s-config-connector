@@ -26,6 +26,7 @@ spec:
       trigger:
         count: 3
     displayName: Very low CPU usage
+    name: projects/${projectId}/alertPolicies/${alertPolicyId}/conditions/${conditionId}
   displayName: Updated Test Alert Policy
   documentation:
     content: |-

@@ -25,3 +25,11 @@
   3. `LinkedDatasetMap` in `status.observedState` is mechanically generated as `map[string]Subscription_LinkedResource` and tracked in `apis/bigqueryanalyticshub/judgement_queue.yaml` with `reason: message-map-derived` for Step 1b triage. Allowlisted `bigqueryanalyticshubsubscriptions` in `knownInvalidCRDs` in `tests/apichecks/crds_test.go` due to empty object schema on `Subscription_LinkedResource`.
   4. Prepopulated `BigQueryAnalyticsHubSubscription` under `v1alpha1`, generated IdentityV2 and reference types, emitted open triage items in `judgement_queue.yaml`, and added `BigQueryAnalyticsHubSubscription` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
 
+### [2026-12-11] Greenfield Step 1b Judgement Triage for BigQueryAnalyticsHubSubscription
+- **Context**: Triaged judgement queue and finalized direct KRM types and identity for BigQueryAnalyticsHubSubscription (issue #17845).
+- **Details**:
+  1. `Subscription` is a regional project-parented resource with pattern `projects/{project}/locations/{location}/subscriptions/{subscription}`. Replaced `ProjectRef` and `Location` in `BigQueryAnalyticsHubSubscriptionSpec` with inlined `*parent.ProjectAndLocationRef`.
+  2. Added `ListingRef` (`*BigQueryAnalyticsHubListingRef`) and `DataExchangeRef` (`*BigQueryAnalyticsHubDataExchangeRef`) to `BigQueryAnalyticsHubSubscriptionSpec` to model the source resource being subscribed to. Implemented `identity.ServerGeneratedIdentity` (with acquire-only `spec.resourceID`) because `SubscribeListing` assigns a server-generated subscription ID while `SubscribeDataExchange` allows client-specified IDs.
+  3. Evaluated `destinationDataset.datasetReference.datasetID` and `destinationDataset.datasetReference.projectID`: both are user-specified string parameters identifying the destination dataset to create for the subscriber, not references to existing GCP resources; marked `not-applicable`.
+  4. Updated `LinkedDatasetMap` in `BigQueryAnalyticsHubSubscriptionObservedState` to use `Subscription_LinkedResourceObservedState`, properly exposing observed output fields (`linkedDataset`, `linkedPubsubSubscription`, `listing`) and resolving the empty object schema, allowing removal of `bigqueryanalyticshubsubscriptions` from `knownInvalidCRDs` in `tests/apichecks/crds_test.go`.
+

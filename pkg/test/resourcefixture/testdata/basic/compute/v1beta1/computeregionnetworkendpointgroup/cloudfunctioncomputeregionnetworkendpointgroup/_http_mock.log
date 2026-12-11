@@ -1,101 +1,38 @@
+# Phase: CREATE
 GET https://cloudfunctions.googleapis.com/v1/projects/${projectId}/locations/us-central1/functions/cloudfunctionsfunction-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
 
 404 Not Found
-Content-Type: application/json
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
 
 {
-  "code": 5,
-  "details": [],
-  "message": "cloudFunction \"projects/${projectId}/locations/us-central1/functions/cloudfunctionsfunction-${uniqueId}\" not found"
-}
-
----
-
-POST https://cloudfunctions.googleapis.com/v1/projects/${projectId}/locations/us-central1/functions?alt=json
-Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
-
-{
-  "entryPoint": "helloGET",
-  "httpsTrigger": {
-    "securityLevel": "SECURE_OPTIONAL"
-  },
-  "labels": {
-    "cnrm-test": "true",
-    "managed-by-cnrm": "true"
-  },
-  "name": "projects/${projectId}/locations/us-central1/functions/cloudfunctionsfunction-${uniqueId}",
-  "runtime": "nodejs20",
-  "sourceArchiveUrl": "gs://config-connector-samples/cloudfunctionsfunction/http_trigger.zip"
-}
-
-200 OK
-Content-Type: application/json
-Grpc-Metadata-Content-Type: application/grpc
-
-{
-  "done": true,
-  "metadata": null,
-  "name": "operations/${operationID}"
-}
-
----
-
-GET https://cloudfunctions.googleapis.com/v1/projects/${projectId}/locations/us-central1/functions/cloudfunctionsfunction-${uniqueId}?alt=json
-Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
-
-200 OK
-Content-Type: application/json
-Grpc-Metadata-Content-Type: application/grpc
-
-{
-  "availableMemoryMb": 0,
-  "buildEnvironmentVariables": {},
-  "buildId": "",
-  "buildName": "",
-  "buildServiceAccount": "",
-  "buildWorkerPool": "",
-  "description": "",
-  "dockerRegistry": "DOCKER_REGISTRY_UNSPECIFIED",
-  "dockerRepository": "",
-  "entryPoint": "helloGET",
-  "environmentVariables": {},
-  "httpsTrigger": {
-    "securityLevel": "SECURE_OPTIONAL",
-    "url": ""
-  },
-  "ingressSettings": "INGRESS_SETTINGS_UNSPECIFIED",
-  "kmsKeyName": "",
-  "labels": {
-    "cnrm-test": "true",
-    "managed-by-cnrm": "true"
-  },
-  "maxInstances": 0,
-  "minInstances": 0,
-  "name": "projects/${projectId}/locations/us-central1/functions/cloudfunctionsfunction-${uniqueId}",
-  "network": "",
-  "runtime": "nodejs20",
-  "secretEnvironmentVariables": [],
-  "secretVolumes": [],
-  "serviceAccountEmail": "",
-  "sourceArchiveUrl": "gs://config-connector-samples/cloudfunctionsfunction/http_trigger.zip",
-  "sourceToken": "",
-  "status": "CLOUD_FUNCTION_STATUS_UNSPECIFIED",
-  "timeout": null,
-  "updateTime": null,
-  "versionId": "0",
-  "vpcConnector": "",
-  "vpcConnectorEgressSettings": "VPC_CONNECTOR_EGRESS_SETTINGS_UNSPECIFIED"
+  "error": {
+    "code": 404,
+    "errors": [
+      {
+        "domain": "global",
+        "message": "cloudFunction \"projects/${projectId}/locations/us-central1/functions/cloudfunctionsfunction-${uniqueId}\" not found",
+        "reason": "notFound"
+      }
+    ],
+    "message": "cloudFunction \"projects/${projectId}/locations/us-central1/functions/cloudfunctionsfunction-${uniqueId}\" not found",
+    "status": "NOT_FOUND"
+  }
 }
 
 ---
 
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/networkEndpointGroups/${networkEndpointGroupID}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 404 Not Found
 Content-Type: application/json; charset=UTF-8
@@ -123,9 +60,118 @@ X-Xss-Protection: 0
 
 ---
 
+GET https://cloudfunctions.googleapis.com/v1/projects/${projectId}/locations/us-central1/functions/cloudfunctionsfunction-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "errors": [
+      {
+        "domain": "global",
+        "message": "cloudFunction \"projects/${projectId}/locations/us-central1/functions/cloudfunctionsfunction-${uniqueId}\" not found",
+        "reason": "notFound"
+      }
+    ],
+    "message": "cloudFunction \"projects/${projectId}/locations/us-central1/functions/cloudfunctionsfunction-${uniqueId}\" not found",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://cloudfunctions.googleapis.com/v1/projects/${projectId}/locations/us-central1/functions?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
+
+{
+  "entryPoint": "helloGET",
+  "httpsTrigger": {
+    "securityLevel": "SECURE_OPTIONAL"
+  },
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/locations/us-central1/functions/cloudfunctionsfunction-${uniqueId}",
+  "runtime": "nodejs20",
+  "sourceArchiveUrl": "gs://config-connector-samples/cloudfunctionsfunction/http_trigger.zip"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "name": "operations/${operationID}"
+}
+
+---
+
+GET https://cloudfunctions.googleapis.com/v1/projects/${projectId}/locations/us-central1/functions/cloudfunctionsfunction-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "automaticUpdatePolicy": {},
+  "availableMemoryMb": 256,
+  "buildId": "00000000-0000-0000-0000-000000000001",
+  "buildName": "projects/${projectNumber}/locations/us-central1/builds/00000000-0000-0000-0000-000000000001",
+  "buildServiceAccount": "projects/${projectId}/serviceAccounts/${projectNumber}-compute@developer.gserviceaccount.com",
+  "dockerRegistry": "ARTIFACT_REGISTRY",
+  "entryPoint": "helloGET",
+  "httpsTrigger": {
+    "securityLevel": "SECURE_OPTIONAL",
+    "url": "https://us-central1-${projectId}.cloudfunctions.net/cloudfunctionsfunction-${uniqueId}"
+  },
+  "ingressSettings": "ALLOW_ALL",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/locations/us-central1/functions/cloudfunctionsfunction-${uniqueId}",
+  "runtime": "nodejs20",
+  "serviceAccountEmail": "${projectId}@appspot.gserviceaccount.com",
+  "sourceArchiveUrl": "gs://config-connector-samples/cloudfunctionsfunction/http_trigger.zip",
+  "status": "ACTIVE",
+  "timeout": "60s",
+  "updateTime": "2024-04-01T12:34:56.123456Z",
+  "versionId": "1"
+}
+
+---
+
 POST https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/networkEndpointGroups?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 {
   "cloudFunction": {
@@ -165,7 +211,7 @@ X-Xss-Protection: 0
 ---
 
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}?alt=json&prettyPrint=false
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -198,7 +244,7 @@ X-Xss-Protection: 0
 
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/networkEndpointGroups/${networkEndpointGroupID}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -226,9 +272,83 @@ X-Xss-Protection: 0
 
 ---
 
+GET https://cloudfunctions.googleapis.com/v1/projects/${projectId}/locations/us-central1/functions/cloudfunctionsfunction-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "automaticUpdatePolicy": {},
+  "availableMemoryMb": 256,
+  "buildId": "00000000-0000-0000-0000-000000000001",
+  "buildName": "projects/${projectNumber}/locations/us-central1/builds/00000000-0000-0000-0000-000000000001",
+  "buildServiceAccount": "projects/${projectId}/serviceAccounts/${projectNumber}-compute@developer.gserviceaccount.com",
+  "dockerRegistry": "ARTIFACT_REGISTRY",
+  "entryPoint": "helloGET",
+  "httpsTrigger": {
+    "securityLevel": "SECURE_OPTIONAL",
+    "url": "https://us-central1-${projectId}.cloudfunctions.net/cloudfunctionsfunction-${uniqueId}"
+  },
+  "ingressSettings": "ALLOW_ALL",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/locations/us-central1/functions/cloudfunctionsfunction-${uniqueId}",
+  "runtime": "nodejs20",
+  "serviceAccountEmail": "${projectId}@appspot.gserviceaccount.com",
+  "sourceArchiveUrl": "gs://config-connector-samples/cloudfunctionsfunction/http_trigger.zip",
+  "status": "ACTIVE",
+  "timeout": "60s",
+  "updateTime": "2024-04-01T12:34:56.123456Z",
+  "versionId": "1"
+}
+
+---
+
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/networkEndpointGroups/${networkEndpointGroupID}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "cloudFunction": {
+    "function": "cloudfunctionsfunction-${uniqueId}"
+  },
+  "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+  "id": "000000000000000000000",
+  "kind": "compute#networkEndpointGroup",
+  "name": "${networkEndpointGroupID}",
+  "networkEndpointType": "SERVERLESS",
+  "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/networkEndpointGroups/${networkEndpointGroupID}",
+  "size": 0
+}
+
+---
+
+# Phase: DELETE
 DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/networkEndpointGroups/${networkEndpointGroupID}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -259,7 +379,7 @@ X-Xss-Protection: 0
 ---
 
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}?alt=json&prettyPrint=false
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -292,65 +412,63 @@ X-Xss-Protection: 0
 
 GET https://cloudfunctions.googleapis.com/v1/projects/${projectId}/locations/us-central1/functions/cloudfunctionsfunction-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
 
 200 OK
-Content-Type: application/json
-Grpc-Metadata-Content-Type: application/grpc
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
 
 {
-  "availableMemoryMb": 0,
-  "buildEnvironmentVariables": {},
-  "buildId": "",
-  "buildName": "",
-  "buildServiceAccount": "",
-  "buildWorkerPool": "",
-  "description": "",
-  "dockerRegistry": "DOCKER_REGISTRY_UNSPECIFIED",
-  "dockerRepository": "",
+  "automaticUpdatePolicy": {},
+  "availableMemoryMb": 256,
+  "buildId": "00000000-0000-0000-0000-000000000001",
+  "buildName": "projects/${projectNumber}/locations/us-central1/builds/00000000-0000-0000-0000-000000000001",
+  "buildServiceAccount": "projects/${projectId}/serviceAccounts/${projectNumber}-compute@developer.gserviceaccount.com",
+  "dockerRegistry": "ARTIFACT_REGISTRY",
   "entryPoint": "helloGET",
-  "environmentVariables": {},
   "httpsTrigger": {
     "securityLevel": "SECURE_OPTIONAL",
-    "url": ""
+    "url": "https://us-central1-${projectId}.cloudfunctions.net/cloudfunctionsfunction-${uniqueId}"
   },
-  "ingressSettings": "INGRESS_SETTINGS_UNSPECIFIED",
-  "kmsKeyName": "",
+  "ingressSettings": "ALLOW_ALL",
   "labels": {
     "cnrm-test": "true",
     "managed-by-cnrm": "true"
   },
-  "maxInstances": 0,
-  "minInstances": 0,
   "name": "projects/${projectId}/locations/us-central1/functions/cloudfunctionsfunction-${uniqueId}",
-  "network": "",
   "runtime": "nodejs20",
-  "secretEnvironmentVariables": [],
-  "secretVolumes": [],
-  "serviceAccountEmail": "",
+  "serviceAccountEmail": "${projectId}@appspot.gserviceaccount.com",
   "sourceArchiveUrl": "gs://config-connector-samples/cloudfunctionsfunction/http_trigger.zip",
-  "sourceToken": "",
-  "status": "CLOUD_FUNCTION_STATUS_UNSPECIFIED",
-  "timeout": null,
-  "updateTime": null,
-  "versionId": "0",
-  "vpcConnector": "",
-  "vpcConnectorEgressSettings": "VPC_CONNECTOR_EGRESS_SETTINGS_UNSPECIFIED"
+  "status": "ACTIVE",
+  "timeout": "60s",
+  "updateTime": "2024-04-01T12:34:56.123456Z",
+  "versionId": "1"
 }
 
 ---
 
 DELETE https://cloudfunctions.googleapis.com/v1/projects/${projectId}/locations/us-central1/functions/cloudfunctionsfunction-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
 
 200 OK
-Content-Type: application/json
-Grpc-Metadata-Content-Type: application/grpc
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
 
 {
   "done": true,
-  "metadata": null,
   "name": "operations/${operationID}"
 }
 
@@ -358,13 +476,29 @@ Grpc-Metadata-Content-Type: application/grpc
 
 GET https://cloudfunctions.googleapis.com/v1/projects/${projectId}/locations/us-central1/functions/cloudfunctionsfunction-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
 
 404 Not Found
-Content-Type: application/json
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
 
 {
-  "code": 5,
-  "details": [],
-  "message": "cloudFunction \"projects/${projectId}/locations/us-central1/functions/cloudfunctionsfunction-${uniqueId}\" not found"
+  "error": {
+    "code": 404,
+    "errors": [
+      {
+        "domain": "global",
+        "message": "cloudFunction \"projects/${projectId}/locations/us-central1/functions/cloudfunctionsfunction-${uniqueId}\" not found",
+        "reason": "notFound"
+      }
+    ],
+    "message": "cloudFunction \"projects/${projectId}/locations/us-central1/functions/cloudfunctionsfunction-${uniqueId}\" not found",
+    "status": "NOT_FOUND"
+  }
 }

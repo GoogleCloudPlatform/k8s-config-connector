@@ -15,8 +15,7 @@
 // API sources for ComputeGlobalFrontendSetting, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/1765b559c42386788ff0c6412491277b4791107a/google/cloud/compute/v1/compute.proto
 // +kcc:source:service-docs=https://developers.google.com/compute/docs/reference/latest/
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/compute/docs/reference/rest
+// +kcc:source:resource-docs=https://cloud.google.com/compute/docs/reference/rest/v1/globalFrontendSettings
 
 package v1alpha1
 
@@ -33,21 +32,13 @@ var ComputeGlobalFrontendSettingGVK = GroupVersion.WithKind("ComputeGlobalFronte
 // +kcc:required-from-proto
 type ComputeGlobalFrontendSettingSpec struct {
 	// The project that this resource belongs to.
+	// +required
 	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
 
-	// The location of this resource.
-	Location *string `json:"location"`
-
-	// The ComputeGlobalFrontendSetting name. If not given, the metadata.name will be used.
-	ResourceID *string `json:"resourceID,omitempty"`
 	// Customer-settable bundle type.
 	//  Check the BundleType enum for the list of possible values.
 	// +kcc:proto:field=google.cloud.compute.v1.GlobalFrontendSettings.bundle_type
 	BundleType *string `json:"bundleType,omitempty"`
-
-	// Output only. [Output Only] An optional description of this resource.
-	// +kcc:proto:field=google.cloud.compute.v1.GlobalFrontendSettings.description
-	Description *string `json:"description,omitempty"`
 }
 
 // ComputeGlobalFrontendSettingStatus defines the config connector machine state of ComputeGlobalFrontendSetting
@@ -70,27 +61,26 @@ type ComputeGlobalFrontendSettingStatus struct {
 // +kcc:observedstate:proto=google.cloud.compute.v1.GlobalFrontendSettings
 type ComputeGlobalFrontendSettingObservedState struct {
 	// Output only. [Output Only] Creation timestamp in RFC3339 text format.
-	// +kcc:guess=placement reason=no-field-behavior-on-message
 	// +kcc:proto:field=google.cloud.compute.v1.GlobalFrontendSettings.creation_timestamp
 	CreationTimestamp *string `json:"creationTimestamp,omitempty"`
 
+	// Output only. [Output Only] An optional description of this resource.
+	// +kcc:proto:field=google.cloud.compute.v1.GlobalFrontendSettings.description
+	Description *string `json:"description,omitempty"`
+
 	// Output only. For optimistic locking.
-	// +kcc:guess=placement reason=no-field-behavior-on-message
 	// +kcc:proto:field=google.cloud.compute.v1.GlobalFrontendSettings.etag
 	Etag *string `json:"etag,omitempty"`
 
 	// Output only. [Output Only] The unique identifier for the resource. This identifier is defined by the server.
-	// +kcc:guess=placement reason=no-field-behavior-on-message
 	// +kcc:proto:field=google.cloud.compute.v1.GlobalFrontendSettings.id
 	ID *uint64 `json:"id,omitempty"`
 
 	// Output only. [Output Only] Type of the resource. Always compute#globalFrontendSettings for global frontend settings.
-	// +kcc:guess=placement reason=no-field-behavior-on-message
 	// +kcc:proto:field=google.cloud.compute.v1.GlobalFrontendSettings.kind
 	Kind *string `json:"kind,omitempty"`
 
 	// Output only. [Output Only] Server-defined URL for the resource.
-	// +kcc:guess=placement reason=no-field-behavior-on-message
 	// +kcc:proto:field=google.cloud.compute.v1.GlobalFrontendSettings.self_link
 	SelfLink *string `json:"selfLink,omitempty"`
 }

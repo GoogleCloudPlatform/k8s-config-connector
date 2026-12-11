@@ -16,6 +16,22 @@
   - Re-ran `./apis/compute/generate.sh` and `dev/tasks/generate-crds`.
   - Re-recorded and confirmed `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
   - Passed `TestComputeSnapshotSettingIdentity_Conformance`, `TestRegisteredTemplatesMatchCAI`, and all tests in `apis/compute/...`, `pkg/controller/direct/compute/...`, and `tests/apichecks/...`.
+### [2026-12-11] Greenfield Step 1b: Triage judgement queue and finalize direct KRM types and identity for ComputeGlobalFrontendSetting
+- **Context**: Triaged `apis/compute/judgement_queue.yaml` entries and finalized direct KRM types, IdentityV2, and reference types for `ComputeGlobalFrontendSetting` under `compute.cnrm.cloud.google.com/v1alpha1` (issue #17869) following Greenfield Step 1b (`judgement/SKILL.md`).
+- **Hierarchy, Parent, & Identity**:
+  - `GlobalFrontendSettings` is a project-level global singleton resource under `projects/{project}/global/globalFrontendSettings`.
+  - Modeled hierarchy with required `spec.projectRef` (`// +required`) and removed `spec.location` as the resource is global (`location-parent-unknown`).
+  - Removed `spec.resourceID` as the resource is a singleton with a fixed REST path and no server-side ID variable in the URL.
+  - Conformance and identity resolution tests in `computeglobalfrontendsetting_identity_test.go` verify `FromExternal`, `ParentString`, `GetIdentity` (including status drift detection), and `Normalize`.
+- **Fields & ObservedState**:
+  - `description` was moved from `ComputeGlobalFrontendSettingSpec` to `ComputeGlobalFrontendSettingObservedState` per proto comment confirming it is output only (`well-known-output-only-pattern-in-comment`).
+  - Accepted server-set output-only fields in `ObservedState` (`creationTimestamp`, `etag`, `id`, `kind`, `selfLink`).
+- **Judgement Queue Resolutions**:
+  - Resolved all 9 entries for `ComputeGlobalFrontendSetting` in `apis/compute/judgement_queue.yaml`.
+  - Updated resource docs link to `https://cloud.google.com/compute/docs/reference/rest/v1/globalFrontendSettings` (`verify-resource-docs-link`).
+- **Verification**:
+  - Synchronized `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `TestCRDFieldPresenceInTestsForAlpha`.
+  - Passed `TestRegisteredTemplatesMatchCAI`, `TestJudgementQueueIsWellFormed`, and all tests in `apis/compute/...` and `tests/apichecks/...`.
 
 ### [2026-12-11] Greenfield Step 1a: Prepopulate direct KRM types, identity, and judgement queue for ComputeGlobalFrontendSetting
 - **Context**: Prepopulating direct KRM types, IdentityV2, reference, CRD, and `judgement_queue.yaml` for `ComputeGlobalFrontendSetting` under `compute.cnrm.cloud.google.com/v1alpha1` (issue #17811) following Greenfield Step 1a (`prepopulate/SKILL.md`).

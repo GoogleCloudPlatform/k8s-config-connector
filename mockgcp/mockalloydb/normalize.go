@@ -22,6 +22,11 @@ import (
 
 var _ mockgcpregistry.SupportsNormalization = &MockService{}
 
+const (
+	placeholderClusterUID = "11111111-1111-1111-1111-111111111111"
+	placeholderSizeBytes  = "12345678"
+)
+
 func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.NormalizingVisitor) {
 	if !strings.Contains(url, "alloydb.googleapis.com") {
 		return
@@ -36,6 +41,15 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	replacements.ReplacePath(".response.backupSource.backupUid", "1a1a1a-222b-3cc3-d444-e555ee555555")
 	replacements.ReplacePath(".serviceAccountEmail", "c-${projectNumber}-12345678@gcp-sa-alloydb.iam.gserviceaccount.com")
 	replacements.ReplacePath(".response.serviceAccountEmail", "c-${projectNumber}-12345678@gcp-sa-alloydb.iam.gserviceaccount.com")
+
+	replacements.ReplacePath(".clusterUid", placeholderClusterUID)
+	replacements.ReplacePath(".response.clusterUid", placeholderClusterUID)
+	replacements.ReplacePath(".createCompletionTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".response.createCompletionTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".expiryTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".response.expiryTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".sizeBytes", placeholderSizeBytes)
+	replacements.ReplacePath(".response.sizeBytes", placeholderSizeBytes)
 }
 
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {

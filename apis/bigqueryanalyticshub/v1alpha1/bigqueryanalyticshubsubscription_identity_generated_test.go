@@ -29,9 +29,10 @@ import (
 
 func TestBigQueryAnalyticsHubSubscriptionIdentity_Conformance(t *testing.T) {
 	identity.AssertConformance(t, identity.ConformanceCase[BigQueryAnalyticsHubSubscriptionIdentity]{
-		SampleExternal: "projects/my-project/locations/us-central1/subscriptions/my-subscription",
-		WantHost:       "analyticshub.googleapis.com",
-		WantParent:     "projects/my-project/locations/us-central1",
+		SampleExternal:        "projects/my-project/locations/us-central1/subscriptions/my-subscription",
+		WantHost:              "analyticshub.googleapis.com",
+		WantParent:            "projects/my-project/locations/us-central1",
+		ExpectServerGenerated: true,
 		WantIdentity: &BigQueryAnalyticsHubSubscriptionIdentity{
 			Project:      "my-project",
 			Location:     "us-central1",

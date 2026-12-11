@@ -1153,7 +1153,6 @@ func TestCRDObjectTypes(t *testing.T) {
 		"aiplatformragfiles.aiplatform.cnrm.cloud.google.com":                           true, // GCP known pattern: Empty oneof option (status.observedState.directUploadSource)
 		"recaptchaenterprisepolicies.recaptchaenterprise.cnrm.cloud.google.com":         true, // GCP known pattern: Empty oneof option (spec.challengeRuleGroups[].challengeRules[].noChallenge)
 		"testingtestmatrices.testing.cnrm.cloud.google.com":                             true, // GCP known pattern: Empty oneof option (spec.testSpecification.androidRoboTest.startingIntents[].launcherActivity)
-		"bigqueryanalyticshubsubscriptions.bigqueryanalyticshub.cnrm.cloud.google.com":  true, // status.observedState.linkedDatasetMap[*] is an empty object
 	}
 
 	crds, err := crdloader.LoadAllCRDs()

@@ -17,4 +17,5 @@ kind: CloudIOTDeviceRegistry
 metadata:
   name: cloudiotdeviceregistry-${uniqueId}
 spec:
+  region: us-central1
   resourceID: cloudiotdeviceregistry${uniqueId}

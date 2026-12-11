@@ -588,6 +588,22 @@ func ManagedKafkaSchemaConfigSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in
 	out.Alias = direct.ValueOf(in.Alias)
 	return out
 }
+func ManagedKafkaSchemaModeSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *schemaregistrypb.SchemaMode) *krmmanagedkafkav1alpha1.ManagedKafkaSchemaModeSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmmanagedkafkav1alpha1.ManagedKafkaSchemaModeSpec{}
+	out.Mode = direct.Enum_FromProto(mapCtx, in.GetMode())
+	return out
+}
+func ManagedKafkaSchemaModeSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmmanagedkafkav1alpha1.ManagedKafkaSchemaModeSpec) *schemaregistrypb.SchemaMode {
+	if in == nil {
+		return nil
+	}
+	out := &schemaregistrypb.SchemaMode{}
+	out.Mode = direct.Enum_ToProto[schemaregistrypb.SchemaMode_ModeType](mapCtx, in.Mode)
+	return out
+}
 func ManagedKafkaSchemaRegistryObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *schemaregistrypb.SchemaRegistry) *krmmanagedkafkav1alpha1.ManagedKafkaSchemaRegistryObservedState {
 	if in == nil {
 		return nil

@@ -5,6 +5,6 @@ metadata:
     cnrm.cloud.google.com/reconcile-interval-in-seconds: "0"
   name: folder-${uniqueId}
 spec:
-  displayName: IAM Deny Policy Test ${uniqueId}
+  displayName: IAM Deny ${uniqueId}
   folderRef:
     external: ${TEST_FOLDER_ID}

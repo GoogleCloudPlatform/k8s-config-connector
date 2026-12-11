@@ -63,9 +63,41 @@ spec:
             description: BigQueryAnalyticsHubSubscriptionSpec defines the desired
               state of BigQueryAnalyticsHubSubscription
             properties:
+              dataExchangeRef:
+                description: The source Data Exchange to subscribe to. Exactly one
+                  of listingRef or dataExchangeRef must be specified.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: A reference to an externally managed BigQueryAnalyticsHubDataExchange
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/dataExchanges/{{dataExchangeID}}".
+                    type: string
+                  name:
+                    description: The name of a BigQueryAnalyticsHubDataExchange resource.
+                    type: string
+                  namespace:
+                    description: The namespace of a BigQueryAnalyticsHubDataExchange
+                      resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: dataExchangeRef is immutable
+                  rule: self == oldSelf
               destinationDataset:
-                description: Optional. BigQuery destination dataset to create for
-                  the subscriber.
+                description: BigQuery destination dataset to foster subscribers' database.
                 properties:
                   datasetReference:
                     description: Required. A reference that identifies the destination
@@ -116,11 +148,46 @@ spec:
                 - datasetReference
                 - location
                 type: object
+              listingRef:
+                description: The source Listing to subscribe to. Exactly one of listingRef
+                  or dataExchangeRef must be specified.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: A reference to an externally managed BigQueryAnalyticsHubListing
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/dataExchanges/{{dataExchangeID}}/listings/{{listingID}}".
+                    type: string
+                  name:
+                    description: The name of a BigQueryAnalyticsHubListing resource.
+                    type: string
+                  namespace:
+                    description: The namespace of a BigQueryAnalyticsHubListing resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: listingRef is immutable
+                  rule: self == oldSelf
               location:
-                description: The location of this resource.
+                description: The location that this resource belongs to.
                 type: string
+                x-kubernetes-validations:
+                - message: Location is immutable.
+                  rule: self == oldSelf
               projectRef:
-                description: The project that this resource belongs to.
+                description: The Project that this resource belongs to.
                 oneOf:
                 - not:
                     required:
@@ -152,13 +219,19 @@ spec:
                     type: string
                 type: object
               resourceID:
-                description: The BigQueryAnalyticsHubSubscription name. If not given,
-                  the metadata.name will be used.
+                description: 'The BigQueryAnalyticsHubSubscription ID (which is server-generated).
+                  This field is acquire-only: if not given, a new subscription is
+                  created with a server-assigned ID; if given, Config Connector will
+                  acquire the existing subscription with this ID.'
                 type: string
             required:
             - location
             - projectRef
             type: object
+            x-kubernetes-validations:
+            - message: At most one of listingRef or dataExchangeRef may be specified.
+              rule: '(has(self.listingRef) ? 1 : 0) + (has(self.dataExchangeRef) ?
+                1 : 0) <= 1'
           status:
             description: BigQueryAnalyticsHubSubscriptionStatus defines the config
               connector machine state of BigQueryAnalyticsHubSubscription
@@ -233,6 +306,19 @@ spec:
                     type: string
                   linkedDatasetMap:
                     additionalProperties:
+                      properties:
+                        linkedDataset:
+                          description: Output only. Name of the linked dataset, e.g.
+                            projects/subscriberproject/datasets/linked_dataset
+                          type: string
+                        linkedPubsubSubscription:
+                          description: Output only. Name of the Pub/Sub subscription,
+                            e.g. projects/subscriberproject/subscriptions/subscriptions/sub_id
+                          type: string
+                        listing:
+                          description: Output only. Listing for which linked resource
+                            is created.
+                          type: string
                       type: object
                     description: |-
                       Output only. Map of listing resource names to associated linked resource,

@@ -1564,6 +1564,7 @@
 [missing_field] crd=biglakeicebergcatalogs.bigquerybiglake.cnrm.cloud.google.com version=v1alpha1: field ".spec.federatedCatalogOptions.unityCatalogInfo.instanceName" is not set in unstructured objects
 [missing_field] crd=biglakeicebergcatalogs.bigquerybiglake.cnrm.cloud.google.com version=v1alpha1: field ".spec.federatedCatalogOptions.unityCatalogInfo.servicePrincipalApplicationID" is not set in unstructured objects
 [missing_field] crd=bigqueryanalyticshubquerytemplates.bigqueryanalyticshub.cnrm.cloud.google.com version=v1alpha1: field ".spec.proposer" is not set in unstructured objects
+[missing_field] crd=bigqueryanalyticshubsubscriptions.bigqueryanalyticshub.cnrm.cloud.google.com version=v1alpha1: field ".spec.dataExchangeRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=bigqueryanalyticshubsubscriptions.bigqueryanalyticshub.cnrm.cloud.google.com version=v1alpha1: field ".spec.destinationDataset.datasetReference.datasetID" is not set in unstructured objects
 [missing_field] crd=bigqueryanalyticshubsubscriptions.bigqueryanalyticshub.cnrm.cloud.google.com version=v1alpha1: field ".spec.destinationDataset.datasetReference.projectID" is not set in unstructured objects
 [missing_field] crd=bigqueryanalyticshubsubscriptions.bigqueryanalyticshub.cnrm.cloud.google.com version=v1alpha1: field ".spec.destinationDataset.description" is not set in unstructured objects
@@ -1571,6 +1572,7 @@
 [missing_field] crd=bigqueryanalyticshubsubscriptions.bigqueryanalyticshub.cnrm.cloud.google.com version=v1alpha1: field ".spec.destinationDataset.labels" is not set in unstructured objects
 [missing_field] crd=bigqueryanalyticshubsubscriptions.bigqueryanalyticshub.cnrm.cloud.google.com version=v1alpha1: field ".spec.destinationDataset.location" is not set in unstructured objects
 [missing_field] crd=bigqueryanalyticshubsubscriptions.bigqueryanalyticshub.cnrm.cloud.google.com version=v1alpha1: field ".spec.destinationDataset.replicaLocations[]" is not set in unstructured objects
+[missing_field] crd=bigqueryanalyticshubsubscriptions.bigqueryanalyticshub.cnrm.cloud.google.com version=v1alpha1: field ".spec.listingRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=bigqueryanalyticshubsubscriptions.bigqueryanalyticshub.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
 [missing_field] crd=bigqueryanalyticshubsubscriptions.bigqueryanalyticshub.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=bigquerydatapolicies.bigquerydatapolicy.cnrm.cloud.google.com version=v1alpha1: field ".spec.dataMaskingPolicy.predefinedExpression" is not set in unstructured objects
@@ -2409,7 +2411,6 @@
 [missing_field] crd=cloudiotdeviceregistries.cloudiot.cnrm.cloud.google.com version=v1alpha1: field ".spec.logLevel" is not set in unstructured objects
 [missing_field] crd=cloudiotdeviceregistries.cloudiot.cnrm.cloud.google.com version=v1alpha1: field ".spec.mqttConfig" is not set in unstructured objects
 [missing_field] crd=cloudiotdeviceregistries.cloudiot.cnrm.cloud.google.com version=v1alpha1: field ".spec.project" is not set in unstructured objects
-[missing_field] crd=cloudiotdeviceregistries.cloudiot.cnrm.cloud.google.com version=v1alpha1: field ".spec.region" is not set in unstructured objects
 [missing_field] crd=cloudiotdeviceregistries.cloudiot.cnrm.cloud.google.com version=v1alpha1: field ".spec.stateNotificationConfig" is not set in unstructured objects
 [missing_field] crd=cloudiotdevices.cloudiot.cnrm.cloud.google.com version=v1alpha1: field ".spec.blocked" is not set in unstructured objects
 [missing_field] crd=cloudiotdevices.cloudiot.cnrm.cloud.google.com version=v1alpha1: field ".spec.credentials[].expirationTime" is not set in unstructured objects
@@ -2668,8 +2669,6 @@
 [missing_field] crd=computefuturereservations.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.specificSkuProperties.instanceProperties.locationHint" is not set in unstructured objects
 [missing_field] crd=computefuturereservations.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.specificSkuProperties.sourceInstanceTemplate" is not set in unstructured objects
 [missing_field] crd=computeglobalfrontendsettings.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.bundleType" is not set in unstructured objects
-[missing_field] crd=computeglobalfrontendsettings.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.description" is not set in unstructured objects
-[missing_field] crd=computeglobalfrontendsettings.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
 [missing_field] crd=computeglobalfrontendsettings.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=computeglobalnetworkendpointgroups.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.defaultPort" is not set in unstructured objects
 [missing_field] crd=computeglobalnetworkendpointgroups.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.description" is not set in unstructured objects
@@ -8009,6 +8008,9 @@
 [missing_field] crd=managedkafkaconsumergroups.managedkafka.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
 [missing_field] crd=managedkafkaconsumergroups.managedkafka.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=managedkafkaschemaconfigs.managedkafka.cnrm.cloud.google.com version=v1alpha1: field ".spec.alias" is not set in unstructured objects
+[missing_field] crd=managedkafkaschemamodes.managedkafka.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
+[missing_field] crd=managedkafkaschemamodes.managedkafka.cnrm.cloud.google.com version=v1alpha1: field ".spec.mode" is not set in unstructured objects
+[missing_field] crd=managedkafkaschemamodes.managedkafka.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=mapmanagementmapcontextconfigs.mapmanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.alias" is not set in unstructured objects
 [missing_field] crd=mapmanagementmapcontextconfigs.mapmanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.dataset[]" is not set in unstructured objects
 [missing_field] crd=mapmanagementmapcontextconfigs.mapmanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.mapConfig" is not set in unstructured objects
@@ -8554,10 +8556,6 @@
 [missing_field] crd=notebooksruntimes.notebooks.cnrm.cloud.google.com version=v1alpha1: field ".spec.virtualMachine.virtualMachineConfig.subnet" is not set in unstructured objects
 [missing_field] crd=notebooksruntimes.notebooks.cnrm.cloud.google.com version=v1alpha1: field ".spec.virtualMachine.virtualMachineConfig.tags[]" is not set in unstructured objects
 [missing_field] crd=observabilitybuckets.observability.cnrm.cloud.google.com version=v1alpha1: field ".spec.cmekSettings.kmsKeyRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=observabilitybuckets.observability.cnrm.cloud.google.com version=v1alpha1: field ".spec.description" is not set in unstructured objects
-[missing_field] crd=observabilitybuckets.observability.cnrm.cloud.google.com version=v1alpha1: field ".spec.displayName" is not set in unstructured objects
-[missing_field] crd=observabilitybuckets.observability.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
-[missing_field] crd=observabilitybuckets.observability.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=observabilitysettings.observability.cnrm.cloud.google.com version=v1alpha1: field ".spec.folderRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=observabilitysettings.observability.cnrm.cloud.google.com version=v1alpha1: field ".spec.kmsKeyRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=observabilitysettings.observability.cnrm.cloud.google.com version=v1alpha1: field ".spec.organizationRef" is not set; neither 'external' nor 'name' are set

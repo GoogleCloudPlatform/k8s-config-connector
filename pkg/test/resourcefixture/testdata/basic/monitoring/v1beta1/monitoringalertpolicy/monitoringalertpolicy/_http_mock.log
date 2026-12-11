@@ -509,7 +509,8 @@ OK
           "count": 3
         }
       },
-      "displayName": "Very low CPU usage"
+      "displayName": "Very low CPU usage",
+      "name": "projects/${projectId}/alertPolicies/${alertPolicyID}/conditions/${conditionID}"
     }
   ],
   "creationRecord": {
@@ -572,7 +573,8 @@ OK
           "count": 3
         }
       },
-      "displayName": "Very low CPU usage"
+      "displayName": "Very low CPU usage",
+      "name": "projects/${projectId}/alertPolicies/${alertPolicyID}/conditions/${conditionID}"
     }
   ],
   "creationRecord": {
