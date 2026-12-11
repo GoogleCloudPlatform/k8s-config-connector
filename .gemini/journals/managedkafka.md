@@ -87,6 +87,24 @@
   6. Re-recorded `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` for the replacement of `location` and `projectRef` with `parentRef`.
   7. Verification tests in `tests/apichecks` and `apis/managedkafka` all pass.
 
+### [2026-12-10] ManagedKafkaSchemaConfig Direct Controller, E2E Fixtures, and Update RPC Mapping
+- **Context**: Greenfield Step 2 implementation of direct controller, fuzzer, and E2E fixtures recorded against real GCP for `ManagedKafkaSchemaConfig`.
+- **Details**:
+  1. The GCP API for `SchemaConfig` does not provide a separate `CreateSchemaConfig` RPC; creation is performed via `UpdateSchemaConfig` (PUT on the subject config URL).
+  2. `UpdateSchemaConfigRequest` takes `name`, `compatibility`, and `normalize` directly at the top level of the request rather than embedding a `schema_config` sub-message.
+  3. Controller implementation in `Create` and `Update` maps `spec.compatibility` and `spec.normalize` to `UpdateSchemaConfigRequest`.
+  4. Parent `ManagedKafkaSchemaRegistry` naming: GCP `SchemaRegistry` IDs do not allow hyphens `-`. Ensured test dependency resource names use `managedkafkaschemaregistry${uniqueId}` without hyphens.
+  5. Both minimal and maximal fixtures recorded against real GCP with `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`, passing 7/7 HTTP Lifecycle checks cleanly. Round-trip fuzzer verified.
+
+### [2026-12-10] ManagedKafkaSchemaConfig MockGCP Implementation and Alignment
+- **Context**: Greenfield Step 3 implementation of MockGCP and alignment for `ManagedKafkaSchemaConfig`.
+- **Details**:
+  1. Implemented `GetSchemaConfig`, `UpdateSchemaConfig`, and `DeleteSchemaConfig` in `mockgcp/mockmanagedkafka/schemaconfig.go` on `*managedKafkaSchemaRegistry`.
+  2. Registered `schemaregistrypb.NewManagedSchemaRegistryClient` with `httptogrpc.EmitUnpopulated()` option in `mockgcp/mockmanagedkafka/service.go` to ensure empty scalar string fields like `alias: ""` are properly serialized in JSON responses to match real GCP behavior.
+  3. Added `ManagedKafkaSchemaConfig` to mock-supported GroupKinds in `config/tests/samples/create/harness.go`.
+  4. Generated `_http_mock.log` files and confirmed zero discrepancies against real GCP golden logs in both minimal and maximal fixtures (`TestGoldenLogAlignment` passes with zero errors).
+
+
 
 
 
