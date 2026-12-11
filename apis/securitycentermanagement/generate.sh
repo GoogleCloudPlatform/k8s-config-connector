@@ -56,7 +56,8 @@ ${CONTROLLERBUILDER} generate-types \
 ${CONTROLLERBUILDER} generate-identity \
   --service google.cloud.securitycentermanagement.v1 \
   --api-version securitycentermanagement.cnrm.cloud.google.com/v1alpha1 \
-  --resource SecurityCenterManagementSecurityCenterService:SecurityCenterService
+  --resource SecurityCenterManagementSecurityCenterService:SecurityCenterService \
+  --pattern SecurityCenterManagementSecurityCenterService="projects/{project}/locations/{location}/securityCenterServices/{service}"
 
 ${CONTROLLERBUILDER} generate-mapper \
   --service google.cloud.securitycentermanagement.v1,google.type \
