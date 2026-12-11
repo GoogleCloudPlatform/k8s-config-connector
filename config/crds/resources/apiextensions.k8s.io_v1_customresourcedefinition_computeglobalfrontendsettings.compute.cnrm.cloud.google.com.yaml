@@ -67,13 +67,6 @@ spec:
                 description: Customer-settable bundle type. Check the BundleType enum
                   for the list of possible values.
                 type: string
-              description:
-                description: Output only. [Output Only] An optional description of
-                  this resource.
-                type: string
-              location:
-                description: The location of this resource.
-                type: string
               projectRef:
                 description: The project that this resource belongs to.
                 oneOf:
@@ -106,12 +99,7 @@ spec:
                     description: The `namespace` field of a `Project` resource.
                     type: string
                 type: object
-              resourceID:
-                description: The ComputeGlobalFrontendSetting name. If not given,
-                  the metadata.name will be used.
-                type: string
             required:
-            - location
             - projectRef
             type: object
           status:
@@ -163,6 +151,10 @@ spec:
                   creationTimestamp:
                     description: Output only. [Output Only] Creation timestamp in
                       RFC3339 text format.
+                    type: string
+                  description:
+                    description: Output only. [Output Only] An optional description
+                      of this resource.
                     type: string
                   etag:
                     description: Output only. For optimistic locking.
