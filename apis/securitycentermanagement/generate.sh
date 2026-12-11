@@ -46,6 +46,18 @@ ${CONTROLLERBUILDER} generate-identity \
   --api-version securitycentermanagement.cnrm.cloud.google.com/v1alpha1 \
   --resource SecurityCenterManagementSecurityHealthAnalyticsCustomModule:SecurityHealthAnalyticsCustomModule
 
+${CONTROLLERBUILDER} generate-types \
+  --service google.cloud.securitycentermanagement.v1 \
+  --api-version securitycentermanagement.cnrm.cloud.google.com/v1alpha1 \
+  --include-skipped-output \
+  --resource SecurityCenterManagementSecurityCenterService:SecurityCenterService \
+  --prepopulate-resource
+
+${CONTROLLERBUILDER} generate-identity \
+  --service google.cloud.securitycentermanagement.v1 \
+  --api-version securitycentermanagement.cnrm.cloud.google.com/v1alpha1 \
+  --resource SecurityCenterManagementSecurityCenterService:SecurityCenterService
+
 ${CONTROLLERBUILDER} generate-mapper \
   --service google.cloud.securitycentermanagement.v1,google.type \
   --api-version securitycentermanagement.cnrm.cloud.google.com/v1alpha1 \

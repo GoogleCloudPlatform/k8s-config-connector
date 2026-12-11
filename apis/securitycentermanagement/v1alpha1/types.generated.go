@@ -18,6 +18,8 @@
 // krm.version: v1alpha1
 // proto.service: google.cloud.securitycentermanagement.v1
 // resource: SecurityCenterManagementSecurityHealthAnalyticsCustomModule:SecurityHealthAnalyticsCustomModule
+// resource: SecurityCenterManagementSecurityCenterService:SecurityCenterService
+// resource: SecurityCenterManagementEventThreatDetectionCustomModule:EventThreatDetectionCustomModule
 
 package v1alpha1
 
@@ -85,6 +87,53 @@ type CustomConfig_ResourceSelector struct {
 	ResourceTypes []string `json:"resourceTypes,omitempty"`
 }
 
+/* found existing non-generated go type with proto tag "google.cloud.securitycentermanagement.v1.SecurityCenterService", skipping
+
+// +kcc:proto=google.cloud.securitycentermanagement.v1.SecurityCenterService
+type SecurityCenterService struct {
+	// Identifier. The name of the service, in one of the following formats:
+	//
+	//  * `organizations/{organization}/locations/{location}/securityCenterServices/{service}`
+	//  * `folders/{folder}/locations/{location}/securityCenterServices/{service}`
+	//  * `projects/{project}/locations/{location}/securityCenterServices/{service}`
+	//
+	//  The following values are valid for `{service}`:
+	//
+	//  * `container-threat-detection`
+	//  * `event-threat-detection`
+	//  * `security-health-analytics`
+	//  * `vm-threat-detection`
+	//  * `web-security-scanner`
+	// +kcc:proto:field=google.cloud.securitycentermanagement.v1.SecurityCenterService.name
+	Name *string `json:"name,omitempty"`
+
+	// Optional. The intended enablement state for the service at its level of the
+	//  resource hierarchy. A `DISABLED` state will override all module enablement
+	//  states to `DISABLED`.
+	// +kcc:proto:field=google.cloud.securitycentermanagement.v1.SecurityCenterService.intended_enablement_state
+	IntendedEnablementState *string `json:"intendedEnablementState,omitempty"`
+
+	// Optional. The module configurations, including the enablement state for the
+	//  service's modules. The absence of a module in the map implies that its
+	//  configuration is inherited from its parents.
+	// +kcc:proto:field=google.cloud.securitycentermanagement.v1.SecurityCenterService.modules
+	Modules map[string]SecurityCenterService_ModuleSettings `json:"modules,omitempty"`
+
+	// Optional. Additional service-specific configuration. Not all services will
+	//  utilize this field.
+	// +kcc:proto:field=google.cloud.securitycentermanagement.v1.SecurityCenterService.service_config
+	ServiceConfig apiextensionsv1.JSON `json:"serviceConfig,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.securitycentermanagement.v1.SecurityCenterService.ModuleSettings
+type SecurityCenterService_ModuleSettings struct {
+	// Optional. The intended enablement state for the module at its level of
+	//  the resource hierarchy.
+	// +kcc:proto:field=google.cloud.securitycentermanagement.v1.SecurityCenterService.ModuleSettings.intended_enablement_state
+	IntendedEnablementState *string `json:"intendedEnablementState,omitempty"`
+}
+
 // +kcc:proto=google.type.Expr
 type Expr struct {
 	// Textual representation of an expression in Common Expression Language
@@ -108,3 +157,23 @@ type Expr struct {
 	// +kcc:proto:field=google.type.Expr.location
 	Location *string `json:"location,omitempty"`
 }
+
+/* found existing non-generated go type with proto tag "google.cloud.securitycentermanagement.v1.SecurityCenterService", skipping
+
+// +kcc:observedstate:proto=google.cloud.securitycentermanagement.v1.SecurityCenterService
+type SecurityCenterServiceObservedState struct {
+	// Output only. The effective enablement state for the service at its level of
+	//  the resource hierarchy. If the intended state is set to `INHERITED`, the
+	//  effective state will be inherited from the enablement state of an ancestor.
+	//  This state may differ from the intended enablement state due to billing
+	//  eligibility or onboarding status.
+	// +kcc:proto:field=google.cloud.securitycentermanagement.v1.SecurityCenterService.effective_enablement_state
+	EffectiveEnablementState *string `json:"effectiveEnablementState,omitempty"`
+
+	// Output only. The time the service was last updated. This could be due to an
+	//  explicit user update or due to a side effect of another system change, such
+	//  as billing subscription expiry.
+	// +kcc:proto:field=google.cloud.securitycentermanagement.v1.SecurityCenterService.update_time
+	UpdateTime *string `json:"updateTime,omitempty"`
+}
+*/
