@@ -150,6 +150,7 @@ BLOCKED_KINDS=(
     "CloudTasksQueue"
     "ComputeHealthCheckService"
     "ComputeInstanceGroupManagerResizeRequest"
+    "ComputeInstanceSetting"
     "ComputeNotificationEndpoint"
     "ComputePreviewFeature"
     "ComputePublicAdvertisedPrefix"
