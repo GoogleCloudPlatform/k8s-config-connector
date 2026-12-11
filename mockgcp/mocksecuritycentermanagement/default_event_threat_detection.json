@@ -1,0 +1,521 @@
+{
+  "effectiveEnablementState": 2,
+  "intendedEnablementState": 1,
+  "modules": {
+    "AGENT_ENGINE_ANOMALOUS_ACCESS_TO_METADATA_SERVICE": {
+      "effectiveEnablementState": 2
+    },
+    "AGENT_ENGINE_BIG_QUERY_EXFIL_TO_CLOUD_STORAGE": {
+      "effectiveEnablementState": 2
+    },
+    "AGENT_ENGINE_BIG_QUERY_EXFIL_TO_EXTERNAL_TABLE": {
+      "effectiveEnablementState": 2
+    },
+    "AGENT_ENGINE_BIG_QUERY_EXFIL_VPC_PERIMETER_VIOLATION": {
+      "effectiveEnablementState": 2
+    },
+    "AGENT_ENGINE_CLOUDSQL_EXFIL_EXPORT_TO_EXTERNAL_GCS": {
+      "effectiveEnablementState": 2
+    },
+    "AGENT_ENGINE_CLOUDSQL_EXFIL_EXPORT_TO_PUBLIC_GCS": {
+      "effectiveEnablementState": 2
+    },
+    "AGENT_ENGINE_EXCESSIVE_FAILED_ATTEMPT": {
+      "effectiveEnablementState": 2
+    },
+    "AGENT_ENGINE_IAM_ANOMALOUS_BEHAVIOR_SERVICE_ACCOUNT_GETS_OWN_IAM_POLICY": {
+      "effectiveEnablementState": 2
+    },
+    "AGENT_ENGINE_PORT_SCANNING_EVIDENCE": {
+      "effectiveEnablementState": 2
+    },
+    "AGENT_ENGINE_SUSPICIOUS_TOKEN_GENERATION_CROSS_PROJECT_ACCESS_TOKEN": {
+      "effectiveEnablementState": 2
+    },
+    "AGENT_ENGINE_SUSPICIOUS_TOKEN_GENERATION_CROSS_PROJECT_OPENID": {
+      "effectiveEnablementState": 2
+    },
+    "AGENT_ENGINE_SUSPICIOUS_TOKEN_GENERATION_IMPLICIT_DELEGATION": {
+      "effectiveEnablementState": 2
+    },
+    "AGENT_ENGINE_SUSPICIOUS_TOKEN_GENERATION_SIGN_JWT": {
+      "effectiveEnablementState": 2
+    },
+    "AGENT_ENGINE_UNAUTHORIZED_SERVICE_ACCOUNT_API_CALL": {
+      "effectiveEnablementState": 2
+    },
+    "AI_AGENT_GRANTED_TOKEN_CREATOR_ROLE_FOLDER": {
+      "effectiveEnablementState": 2
+    },
+    "AI_AGENT_GRANTED_TOKEN_CREATOR_ROLE_ORG": {
+      "effectiveEnablementState": 2
+    },
+    "AI_AGENT_GRANTED_TOKEN_CREATOR_ROLE_PROJECT": {
+      "effectiveEnablementState": 2
+    },
+    "AI_ANOMALOUS_BEHAVIOR_NEW_API_METHOD": {
+      "effectiveEnablementState": 2
+    },
+    "AI_ANOMALOUS_SA_DELEGATION_IMPERSONATION_OF_SA_ADMIN_ACTIVITY": {
+      "effectiveEnablementState": 2
+    },
+    "AI_ANOMALOUS_SA_DELEGATION_IMPERSONATOR_ADMIN_ACTIVITY": {
+      "effectiveEnablementState": 2
+    },
+    "AI_ANOMALOUS_SA_DELEGATION_IMPERSONATOR_DATA_ACCESS": {
+      "effectiveEnablementState": 2
+    },
+    "AI_ANOMALOUS_SA_DELEGATION_MULTISTEP_ADMIN_ACTIVITY": {
+      "effectiveEnablementState": 2
+    },
+    "AI_ANOMALOUS_SA_DELEGATION_MULTISTEP_DATA_ACCESS": {
+      "effectiveEnablementState": 2
+    },
+    "AI_DORMANT_SERVICE_ACCOUNT_USED_IN_ACTION": {
+      "effectiveEnablementState": 2
+    },
+    "AI_IAM_ANOMALOUS_BEHAVIOR_IP_GEOLOCATION": {
+      "effectiveEnablementState": 2
+    },
+    "ALLOYDB_SUPERUSER_WRITES_TO_USER_TABLES": {
+      "effectiveEnablementState": 2
+    },
+    "ALLOYDB_USER_GRANTED_ALL_PERMISSIONS": {
+      "effectiveEnablementState": 2
+    },
+    "ANOMALOUS_ACCESS": {
+      "effectiveEnablementState": 2
+    },
+    "ANOMALOUS_BEHAVIOR_NEW_API_METHOD": {
+      "effectiveEnablementState": 2
+    },
+    "ANOMALOUS_SA_DELEGATION_IMPERSONATION_OF_SA_ADMIN_ACTIVITY": {
+      "effectiveEnablementState": 2
+    },
+    "ANOMALOUS_SA_DELEGATION_IMPERSONATOR_ADMIN_ACTIVITY": {
+      "effectiveEnablementState": 2
+    },
+    "ANOMALOUS_SA_DELEGATION_IMPERSONATOR_DATA_ACCESS": {
+      "effectiveEnablementState": 2
+    },
+    "ANOMALOUS_SA_DELEGATION_MULTISTEP_ADMIN_ACTIVITY": {
+      "effectiveEnablementState": 2
+    },
+    "ANOMALOUS_SA_DELEGATION_MULTISTEP_DATA_ACCESS": {
+      "effectiveEnablementState": 2
+    },
+    "ANONYMOUS_SESSIONS_GRANTED_CLUSTER_ADMIN": {
+      "effectiveEnablementState": 2
+    },
+    "BACKUP_APPLIANCES_REMOVE_APPLIANCE": {
+      "effectiveEnablementState": 2
+    },
+    "BACKUP_DELETE_BACKUP_PLAN_ASSOCIATION": {
+      "effectiveEnablementState": 2
+    },
+    "BACKUP_DELETE_VAULT": {
+      "effectiveEnablementState": 2
+    },
+    "BACKUP_DELETE_VAULT_BACKUP": {
+      "effectiveEnablementState": 2
+    },
+    "BACKUP_EXPIRE_IMAGE": {
+      "effectiveEnablementState": 2
+    },
+    "BACKUP_EXPIRE_IMAGES_ALL": {
+      "effectiveEnablementState": 2
+    },
+    "BACKUP_HOSTS_DELETE_HOST": {
+      "effectiveEnablementState": 2
+    },
+    "BACKUP_PROFILES_DELETE_PROFILE": {
+      "effectiveEnablementState": 2
+    },
+    "BACKUP_REDUCE_BACKUP_EXPIRATION": {
+      "effectiveEnablementState": 2
+    },
+    "BACKUP_REDUCE_BACKUP_FREQUENCY": {
+      "effectiveEnablementState": 2
+    },
+    "BACKUP_REMOVE_PLAN": {
+      "effectiveEnablementState": 2
+    },
+    "BACKUP_STORAGE_POOLS_DELETE": {
+      "effectiveEnablementState": 2
+    },
+    "BACKUP_TEMPLATES_DELETE_POLICY": {
+      "effectiveEnablementState": 2
+    },
+    "BACKUP_TEMPLATES_DELETE_TEMPLATE": {
+      "effectiveEnablementState": 2
+    },
+    "BILLING_DISABLED_MULTIPLE_PROJECTS": {
+      "effectiveEnablementState": 2
+    },
+    "BILLING_DISABLED_SINGLE_PROJECT": {
+      "effectiveEnablementState": 2
+    },
+    "BINARY_AUTHORIZATION_BREAKGLASS_WORKLOAD_CREATE": {
+      "effectiveEnablementState": 2
+    },
+    "BINARY_AUTHORIZATION_BREAKGLASS_WORKLOAD_UPDATE": {
+      "effectiveEnablementState": 2
+    },
+    "BRUTE_FORCE_SSH": {
+      "effectiveEnablementState": 2
+    },
+    "CLOUDSQL_EXFIL_EXPORT_TO_EXTERNAL_GCS": {
+      "effectiveEnablementState": 2
+    },
+    "CLOUDSQL_EXFIL_EXPORT_TO_PUBLIC_GCS": {
+      "effectiveEnablementState": 2
+    },
+    "CLOUDSQL_EXFIL_RESTORE_BACKUP_TO_EXTERNAL_INSTANCE": {
+      "effectiveEnablementState": 2
+    },
+    "CLOUDSQL_EXFIL_USER_GRANTED_ALL_PERMISSIONS": {
+      "effectiveEnablementState": 2
+    },
+    "CLOUDSQL_SUPERUSER_WRITES_TO_USER_TABLES": {
+      "effectiveEnablementState": 2
+    },
+    "CLOUD_DB_LOGIN_FAILED_ANON_IP": {
+      "effectiveEnablementState": 2
+    },
+    "CLOUD_DB_LOGIN_SUCCEEDED_ANON_IP": {
+      "effectiveEnablementState": 2
+    },
+    "CLOUD_IDS_THREAT_ACTIVITY": {
+      "effectiveEnablementState": 2
+    },
+    "CLOUD_RUN_CRYPTOMINING_DOCKER_IMAGES": {
+      "effectiveEnablementState": 2
+    },
+    "CLOUD_RUN_JOBS_CRYPTOMINING_COMMANDS": {
+      "effectiveEnablementState": 2
+    },
+    "CLOUD_RUN_SERVICES_SET_IAM_POLICY": {
+      "effectiveEnablementState": 2
+    },
+    "CONFIGURABLE_ALLOWED_COMPUTE_ENGINE_INSTANCE_TYPE": {
+      "effectiveEnablementState": 2
+    },
+    "CONFIGURABLE_ALLOWED_COMPUTE_ENGINE_REGION": {
+      "effectiveEnablementState": 2
+    },
+    "CONFIGURABLE_ALLOWED_COMPUTE_ENGINE_SOURCE_IMAGE": {
+      "effectiveEnablementState": 2
+    },
+    "CONFIGURABLE_BAD_DOMAIN": {
+      "effectiveEnablementState": 2
+    },
+    "CONFIGURABLE_BAD_IP": {
+      "effectiveEnablementState": 2
+    },
+    "CONFIGURABLE_BREAKGLASS_ACCOUNT_USED": {
+      "effectiveEnablementState": 2
+    },
+    "CONFIGURABLE_CUSTOM_ROLE_WITH_PROHIBITED_PERMISSION": {
+      "effectiveEnablementState": 3,
+      "intendedEnablementState": 3
+    },
+    "CONFIGURABLE_NEW_API_METHOD": {
+      "effectiveEnablementState": 2
+    },
+    "CONFIGURABLE_UNEXPECTED_CLOUD_API_CALL": {
+      "effectiveEnablementState": 2
+    },
+    "CONFIGURABLE_UNEXPECTED_ROLE_GRANT": {
+      "effectiveEnablementState": 2
+    },
+    "CRYPTOMINING_POOL_DOMAIN": {
+      "effectiveEnablementState": 2
+    },
+    "CRYPTOMINING_POOL_IP": {
+      "effectiveEnablementState": 2
+    },
+    "DATA_EXFILTRATION_BIG_QUERY": {
+      "effectiveEnablementState": 2
+    },
+    "DATA_EXFILTRATION_BIG_QUERY_EXTRACTION": {
+      "effectiveEnablementState": 2
+    },
+    "DATA_EXFILTRATION_BIG_QUERY_TO_GOOGLE_DRIVE": {
+      "effectiveEnablementState": 2
+    },
+    "DATA_EXFILTRATION_BIG_QUERY_TO_PUBLIC_RESOURCE": {
+      "effectiveEnablementState": 2
+    },
+    "DEFENSE_EVASION_MODIFY_VPC_SERVICE_CONTROL": {
+      "effectiveEnablementState": 2
+    },
+    "DNS_TUNNELING_IODINE_HANDSHAKE": {
+      "effectiveEnablementState": 2
+    },
+    "DORMANT_SERVICE_ACCOUNT_ADDED_IN_IAM_ROLE": {
+      "effectiveEnablementState": 2
+    },
+    "DORMANT_SERVICE_ACCOUNT_IMPERSONATION_ROLE_GRANTED": {
+      "effectiveEnablementState": 2
+    },
+    "DORMANT_SERVICE_ACCOUNT_KEY_CREATED": {
+      "effectiveEnablementState": 2
+    },
+    "DORMANT_SERVICE_ACCOUNT_USED_IN_ACTION": {
+      "effectiveEnablementState": 2
+    },
+    "EXCESSIVE_FAILED_ATTEMPT": {
+      "effectiveEnablementState": 2
+    },
+    "EXTERNAL_AI_AGENT_GRANTED_SENSITIVE_ROLE": {
+      "effectiveEnablementState": 2
+    },
+    "EXTERNAL_MEMBER_ADDED_TO_PRIVILEGED_GROUP": {
+      "effectiveEnablementState": 2
+    },
+    "FOLDER_LEVEL_SERVICE_ACCOUNT_TOKEN_CREATOR_ROLE_ADDED": {
+      "effectiveEnablementState": 2
+    },
+    "GCE_ADMIN_ADD_SSH_KEY": {
+      "effectiveEnablementState": 2
+    },
+    "GCE_ADMIN_ADD_STARTUP_SCRIPT": {
+      "effectiveEnablementState": 2
+    },
+    "GCS_BUCKET_IP_FILTERING_MODIFIED": {
+      "effectiveEnablementState": 2
+    },
+    "GKE_ANONYMOUS_USERS_GRANTED_ACCESS": {
+      "effectiveEnablementState": 2
+    },
+    "GKE_APPROVE_CSR_FORBIDDEN": {
+      "effectiveEnablementState": 2
+    },
+    "GKE_CLUSTERROLE_PRIVILEGED_VERBS": {
+      "effectiveEnablementState": 2
+    },
+    "GKE_CONTROL_PLANE_CAN_GET_SENSITIVE_OBJECT": {
+      "effectiveEnablementState": 2
+    },
+    "GKE_CONTROL_PLANE_CREATE_SENSITIVE_BINDING": {
+      "effectiveEnablementState": 2
+    },
+    "GKE_CONTROL_PLANE_CSR_FOR_MASTER_CERT": {
+      "effectiveEnablementState": 2
+    },
+    "GKE_CONTROL_PLANE_EDIT_SENSITIVE_RBAC_OBJECT": {
+      "effectiveEnablementState": 2
+    },
+    "GKE_CONTROL_PLANE_GET_CSR_WITH_COMPROMISED_BOOTSTRAP_CREDENTIALS": {
+      "effectiveEnablementState": 2
+    },
+    "GKE_CONTROL_PLANE_LAUNCH_PRIVILEGED_CONTAINER": {
+      "effectiveEnablementState": 2
+    },
+    "GKE_CRB_CLUSTERROLE_AGGREGATION_CONTROLLER": {
+      "effectiveEnablementState": 2
+    },
+    "GKE_CSR_APPROVED": {
+      "effectiveEnablementState": 2
+    },
+    "GKE_EXCESSIVELY_CAPABLE_CONTAINER_CREATED": {
+      "effectiveEnablementState": 2
+    },
+    "GKE_KUBE_DNS_MODIFICATION": {
+      "effectiveEnablementState": 2
+    },
+    "GKE_MANUALLY_DELETED_CSR": {
+      "effectiveEnablementState": 2
+    },
+    "GKE_NODEPORT_SERVICE_CREATED": {
+      "effectiveEnablementState": 2
+    },
+    "GKE_POD_MASQUERADING": {
+      "effectiveEnablementState": 2
+    },
+    "GKE_RESOURCE_CREATED_ANONYMOUSLY_FROM_INTERNET": {
+      "effectiveEnablementState": 2
+    },
+    "GKE_RESOURCE_MODIFIED_ANONYMOUSLY_FROM_INTERNET": {
+      "effectiveEnablementState": 2
+    },
+    "GKE_REVERSE_SHELL_POD": {
+      "effectiveEnablementState": 2
+    },
+    "GKE_SENSITIVE_HOSTPATH": {
+      "effectiveEnablementState": 2
+    },
+    "GKE_SENSITIVE_NAMESPACE_WORKLOAD_TRIGGERED": {
+      "effectiveEnablementState": 2
+    },
+    "GKE_SERVICE_ACCOUNT_CREATION_SENSITIVE_NAMESPACE": {
+      "effectiveEnablementState": 2
+    },
+    "GKE_SHAREPROCESSNAMESPACE_POD": {
+      "effectiveEnablementState": 2
+    },
+    "GKE_STATIC_POD_CREATED": {
+      "effectiveEnablementState": 2
+    },
+    "GKE_SUSPICIOUS_CRYPTOMINING_POD": {
+      "effectiveEnablementState": 2
+    },
+    "GKE_SUSPICIOUS_EXEC_ATTACH": {
+      "effectiveEnablementState": 2
+    },
+    "GKE_SUSPICIOUS_EXPLOIT_POD": {
+      "effectiveEnablementState": 2
+    },
+    "GKE_TOR_PROXY_IP_REQUEST": {
+      "effectiveEnablementState": 2
+    },
+    "GKE_WEBHOOK_CONFIG_CREATED": {
+      "effectiveEnablementState": 2
+    },
+    "GLOBAL_SHUTDOWN_SCRIPT_ADDED": {
+      "effectiveEnablementState": 2
+    },
+    "GLOBAL_STARTUP_SCRIPT_ADDED": {
+      "effectiveEnablementState": 2
+    },
+    "IAM_ANOMALOUS_BEHAVIOR_IP_GEOLOCATION": {
+      "effectiveEnablementState": 2
+    },
+    "IAM_ANOMALOUS_BEHAVIOR_USER_AGENT": {
+      "effectiveEnablementState": 2
+    },
+    "IAM_ANOMALOUS_GRANT": {
+      "effectiveEnablementState": 2
+    },
+    "INFORMATION_GATHERING_TOOL_USED": {
+      "effectiveEnablementState": 2
+    },
+    "LEAKED_SA_KEY_USED": {
+      "effectiveEnablementState": 2
+    },
+    "LOG4J_ACTIVE_SCAN_SUCCESS": {
+      "effectiveEnablementState": 2
+    },
+    "LOG4J_BAD_DOMAIN": {
+      "effectiveEnablementState": 2
+    },
+    "LOG4J_BAD_IP": {
+      "effectiveEnablementState": 2
+    },
+    "LOG4J_COMPROMISE_ATTEMPT": {
+      "effectiveEnablementState": 2
+    },
+    "MALWARE_BAD_DOMAIN": {
+      "effectiveEnablementState": 2
+    },
+    "MALWARE_BAD_IP": {
+      "effectiveEnablementState": 2
+    },
+    "MIG_AUTOSCALING_SET_TO_MAX": {
+      "effectiveEnablementState": 2
+    },
+    "MODIFY_BOOT_DISK_ATTACH_TO_INSTANCE": {
+      "effectiveEnablementState": 2
+    },
+    "OFFENSIVE_SECURITY_DISTRO_ACTIVITY": {
+      "effectiveEnablementState": 2
+    },
+    "ORG_LEVEL_SERVICE_ACCOUNT_TOKEN_CREATOR_ROLE_ADDED": {
+      "effectiveEnablementState": 2
+    },
+    "OS_PATCH_EXECUTION_FROM_SERVICE_ACCOUNT": {
+      "effectiveEnablementState": 2
+    },
+    "PRIVILEGED_GROUP_OPENED_TO_PUBLIC": {
+      "effectiveEnablementState": 2
+    },
+    "PROJECT_HTTP_POLICY_BLOCK_DISABLED": {
+      "effectiveEnablementState": 2
+    },
+    "PROJECT_LEVEL_SERVICE_ACCOUNT_TOKEN_CREATOR_ROLE_ADDED": {
+      "effectiveEnablementState": 2
+    },
+    "SECRETS_ACCESSED_IN_KUBERNETES_NAMESPACE": {
+      "effectiveEnablementState": 2
+    },
+    "SECRET_FOUND_IN_LOGS_SECRET_MANAGER": {
+      "effectiveEnablementState": 3
+    },
+    "SENSITIVE_AI_PERMISSION_ADDED_TO_CUSTOM_ROLE": {
+      "effectiveEnablementState": 2
+    },
+    "SENSITIVE_ROLE_GRANTED_BY_AI_AGENT": {
+      "effectiveEnablementState": 2
+    },
+    "SENSITIVE_ROLE_TO_GROUP_WITH_EXTERNAL_MEMBER": {
+      "effectiveEnablementState": 2
+    },
+    "SERVICE_ACCOUNT_EDITOR_OWNER": {
+      "effectiveEnablementState": 2
+    },
+    "SERVICE_ACCOUNT_KEY_CREATION": {
+      "effectiveEnablementState": 2
+    },
+    "SERVICE_ACCOUNT_SELF_INVESTIGATION": {
+      "effectiveEnablementState": 2
+    },
+    "SERVICE_API_DISABLED": {
+      "effectiveEnablementState": 2
+    },
+    "SUSPICIOUS_CROSS_PROJECT_PERMISSION_DATAFUSION": {
+      "effectiveEnablementState": 2
+    },
+    "SUSPICIOUS_TOKEN_GENERATION_CROSS_PROJECT_ACCESS_TOKEN": {
+      "effectiveEnablementState": 2
+    },
+    "SUSPICIOUS_TOKEN_GENERATION_CROSS_PROJECT_OPENID": {
+      "effectiveEnablementState": 2
+    },
+    "SUSPICIOUS_TOKEN_GENERATION_IMPLICIT_DELEGATION": {
+      "effectiveEnablementState": 2
+    },
+    "SUSPICIOUS_TOKEN_GENERATION_SIGN_JWT": {
+      "effectiveEnablementState": 2
+    },
+    "UNAUTHORIZED_SERVICE_ACCOUNT_API_CALL": {
+      "effectiveEnablementState": 2
+    },
+    "UNMANAGED_ACCOUNT_ADDED_IN_IAM_ROLE": {
+      "effectiveEnablementState": 2
+    },
+    "VPC_FIREWALL_HIGH_PRIORITY_BLOCK": {
+      "effectiveEnablementState": 2
+    },
+    "VPC_FIREWALL_MASS_RULE_DELETION": {
+      "effectiveEnablementState": 2
+    },
+    "VPC_ROUTE_MASQUERADE": {
+      "effectiveEnablementState": 2
+    },
+    "WORKSPACE_ACCOUNT_DISABLED_HIJACKED": {
+      "effectiveEnablementState": 2
+    },
+    "WORKSPACE_DISABLED_PASSWORD_LEAK": {
+      "effectiveEnablementState": 2
+    },
+    "WORKSPACE_GOVERNMENT_BACKED_ATTACK": {
+      "effectiveEnablementState": 2
+    },
+    "WORKSPACE_SSO_ENABLEMENT_TOGGLE": {
+      "effectiveEnablementState": 2
+    },
+    "WORKSPACE_SSO_SETTINGS_CHANGED": {
+      "effectiveEnablementState": 2
+    },
+    "WORKSPACE_STRONG_AUTHENTICATION_DISABLED": {
+      "effectiveEnablementState": 2
+    },
+    "WORKSPACE_SUSPICIOUS_LOGIN_BLOCKED": {
+      "effectiveEnablementState": 2
+    },
+    "WORKSPACE_TWO_STEP_VERIFICATION_DISABLED": {
+      "effectiveEnablementState": 2
+    }
+  },
+  "name": ""
+}
