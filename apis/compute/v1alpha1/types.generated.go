@@ -52,6 +52,7 @@
 // resource: ComputeWireGroup:WireGroup
 // resource: ComputePreviewFeature:PreviewFeature
 // resource: ComputeInstanceSetting:InstanceSettings
+// resource: ComputeSnapshotSetting:SnapshotSettings
 
 package v1alpha1
 
@@ -4195,6 +4196,35 @@ type SignedURLKey struct {
 	KeyValue *string `json:"keyValue,omitempty"`
 }
 */
+
+/* found existing non-generated go type with proto tag "google.cloud.compute.v1.SnapshotSettings", skipping
+
+// +kcc:proto=google.cloud.compute.v1.SnapshotSettings
+type SnapshotSettings struct {
+	// Policy of which storage location is going to be resolved, and additional data that particularizes how the policy is going to be carried out.
+	// +kcc:proto:field=google.cloud.compute.v1.SnapshotSettings.storage_location
+	StorageLocation *SnapshotSettingsStorageLocationSettings `json:"storageLocation,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.compute.v1.SnapshotSettingsStorageLocationSettings
+type SnapshotSettingsStorageLocationSettings struct {
+	// When the policy is SPECIFIC_LOCATIONS, snapshots will be stored in the locations listed in this field. Keys are Cloud Storage bucket locations. Only one location can be specified.
+	// +kcc:proto:field=google.cloud.compute.v1.SnapshotSettingsStorageLocationSettings.locations
+	Locations map[string]SnapshotSettingsStorageLocationSettingsStorageLocationPreference `json:"locations,omitempty"`
+
+	// The chosen location policy.
+	//  Check the Policy enum for the list of possible values.
+	// +kcc:proto:field=google.cloud.compute.v1.SnapshotSettingsStorageLocationSettings.policy
+	Policy *string `json:"policy,omitempty"`
+}
+
+// +kcc:proto=google.cloud.compute.v1.SnapshotSettingsStorageLocationSettingsStorageLocationPreference
+type SnapshotSettingsStorageLocationSettingsStorageLocationPreference struct {
+	// Name of the location. It should be one of the Cloud Storage buckets. Only one location can be specified.
+	// +kcc:proto:field=google.cloud.compute.v1.SnapshotSettingsStorageLocationSettingsStorageLocationPreference.name
+	Name *string `json:"name,omitempty"`
+}
 
 /* unreachable type SourceDiskEncryptionKey
 // +kcc:proto=google.cloud.compute.v1.SourceDiskEncryptionKey

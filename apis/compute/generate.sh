@@ -240,6 +240,19 @@ ${CONTROLLERBUILDER} generate-identity \
   --api-version compute.cnrm.cloud.google.com/v1alpha1 \
   --resource ComputeInstanceSetting:InstanceSettings \
   --pattern ComputeInstanceSetting="projects/{project}/zones/{zone}/instanceSettings"
+
+${CONTROLLERBUILDER} generate-types \
+  --service google.cloud.compute.v1 \
+  --api-version compute.cnrm.cloud.google.com/v1alpha1 \
+  --resource ComputeSnapshotSetting:SnapshotSettings \
+  --include-skipped-output \
+  --prepopulate-resource
+
+${CONTROLLERBUILDER} generate-identity \
+  --service google.cloud.compute.v1 \
+  --api-version compute.cnrm.cloud.google.com/v1alpha1 \
+  --resource ComputeSnapshotSetting:SnapshotSettings \
+  --pattern ComputeSnapshotSetting="projects/{project}/global/snapshotSettings"
 # --- v1beta1 ---
 ${CONTROLLERBUILDER} generate-types \
   --service google.cloud.compute.v1 \

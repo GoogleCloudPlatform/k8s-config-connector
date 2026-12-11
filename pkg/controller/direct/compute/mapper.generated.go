@@ -6295,6 +6295,22 @@ found existing non-generated mapping function "ComputeServiceAttachmentStatus_v1
 		return out
 	}
 */
+func ComputeSnapshotSettingSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.SnapshotSettings) *krmcomputev1alpha1.ComputeSnapshotSettingSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.ComputeSnapshotSettingSpec{}
+	out.StorageLocation = SnapshotSettingsStorageLocationSettings_v1alpha1_FromProto(mapCtx, in.GetStorageLocation())
+	return out
+}
+func ComputeSnapshotSettingSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeSnapshotSettingSpec) *pb.SnapshotSettings {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SnapshotSettings{}
+	out.StorageLocation = SnapshotSettingsStorageLocationSettings_v1alpha1_ToProto(mapCtx, in.StorageLocation)
+	return out
+}
 func ComputeSnapshotSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Snapshot) *krmcomputev1beta1.ComputeSnapshotSpec {
 	if in == nil {
 		return nil
@@ -10849,6 +10865,52 @@ func ShareSettingsProjectConfigObservedState_v1alpha1_ToProto(mapCtx *direct.Map
 	}
 	out := &pb.ShareSettingsProjectConfig{}
 	out.ProjectId = in.ProjectID
+	return out
+}
+func SnapshotSettingsStorageLocationSettings_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.SnapshotSettingsStorageLocationSettings) *krmcomputev1alpha1.SnapshotSettingsStorageLocationSettings {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.SnapshotSettingsStorageLocationSettings{}
+	if in.Locations != nil {
+		out.Locations = make(map[string]krmcomputev1alpha1.SnapshotSettingsStorageLocationSettingsStorageLocationPreference, len(in.Locations))
+		for k, v := range in.Locations {
+			if c := SnapshotSettingsStorageLocationSettingsStorageLocationPreference_v1alpha1_FromProto(mapCtx, v); c != nil {
+				out.Locations[k] = *c
+			}
+		}
+	}
+	out.Policy = in.Policy
+	return out
+}
+func SnapshotSettingsStorageLocationSettings_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.SnapshotSettingsStorageLocationSettings) *pb.SnapshotSettingsStorageLocationSettings {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SnapshotSettingsStorageLocationSettings{}
+	if in.Locations != nil {
+		out.Locations = make(map[string]*pb.SnapshotSettingsStorageLocationSettingsStorageLocationPreference, len(in.Locations))
+		for k, v := range in.Locations {
+			out.Locations[k] = SnapshotSettingsStorageLocationSettingsStorageLocationPreference_v1alpha1_ToProto(mapCtx, &v)
+		}
+	}
+	out.Policy = in.Policy
+	return out
+}
+func SnapshotSettingsStorageLocationSettingsStorageLocationPreference_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.SnapshotSettingsStorageLocationSettingsStorageLocationPreference) *krmcomputev1alpha1.SnapshotSettingsStorageLocationSettingsStorageLocationPreference {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.SnapshotSettingsStorageLocationSettingsStorageLocationPreference{}
+	out.Name = in.Name
+	return out
+}
+func SnapshotSettingsStorageLocationSettingsStorageLocationPreference_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.SnapshotSettingsStorageLocationSettingsStorageLocationPreference) *pb.SnapshotSettingsStorageLocationSettingsStorageLocationPreference {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SnapshotSettingsStorageLocationSettingsStorageLocationPreference{}
+	out.Name = in.Name
 	return out
 }
 

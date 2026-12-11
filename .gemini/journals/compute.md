@@ -957,4 +957,19 @@
   - Verified `apis/compute/generate.sh` idempotency.
   - All tests in `apis/compute/...`, `pkg/controller/direct/compute/...`, and `tests/apichecks/...` passed cleanly.
 
+### [2026-12-11] Greenfield: Prepopulate direct KRM types, identity, and judgement queue for ComputeSnapshotSetting
+- **Context**: Prepopulating direct KRM types, identity, and judgement queue for `ComputeSnapshotSetting` (issue #17807) following Greenfield Step 1a (`prepopulate/SKILL.md`).
+- **Proto & Identity**:
+  - `SnapshotSettings` is defined in Google Cloud Compute Engine v1 (`google.cloud.compute.v1`) and managed via the `SnapshotSettingsService` (`cloud.google.com/go/compute/apiv1.SnapshotSettingsClient`) with singleton URL pattern `projects/{project}/global/snapshotSettings`.
+  - Added `--pattern ComputeSnapshotSetting="projects/{project}/global/snapshotSettings"` to `generate-identity` in `apis/compute/generate.sh`.
+- **Scaffolding & Configuration**:
+  - Configured `apis/compute/generate.sh` with `generate-types --prepopulate-resource` and `generate-identity`.
+  - Added `ComputeSnapshotSetting` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  - Generated `ComputeSnapshotSetting` types, deepcopy, CRD, identity, references, mapper, and judgement queue entries.
+- **Verification**:
+  - Synchronized `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` for `computesnapshotsettings.compute.cnrm.cloud.google.com`.
+  - Verified `apis/compute/generate.sh` idempotency.
+  - Verified `dev/tasks/build-release-bundle` successfully excludes unverified `ComputeSnapshotSetting`.
+  - All tests in `apis/compute/...`, `pkg/controller/direct/compute/...`, `pkg/gcpurls/...`, and `tests/apichecks/...` passed cleanly.
+
 
