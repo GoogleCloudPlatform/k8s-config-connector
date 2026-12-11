@@ -23,3 +23,9 @@
 - **Non-declarative Flag**: The API does not have standard Create/Update RPCs, but rather custom `GrantDnsBindPermission` / `RevokeDnsBindPermission` / `GetDnsBindPermission` RPCs. `generate-types` required `--allow-non-declarative` to scaffold the resource.
 - **Release Bundle**: Added `VMwareEngineDNSBindPermission` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
 
+### [2026-12-11] VMwareEngineDNSBindPermission Greenfield Step 1b Types Judgement & Identity
+- **Context**: Triaged `judgement_queue.yaml` and finalized KRM types & identity for `VMwareEngineDNSBindPermission`.
+- **Parent & Singleton Identity**: `VMwareEngineDNSBindPermission` is a singleton resource under project and location with fixed URL pattern `projects/{project}/locations/{location}/dnsBindPermission`. Inlined `*parent.ProjectAndLocationRef` to replace separate `ProjectRef` and `Location` fields per `PARENT_AND_IDENTITY.md` Case A. Removed inapplicable `ResourceID` field from `VMwareEngineDNSBindPermissionSpec`. Confirmed `VMwareEngineDNSBindPermissionIdentity` implements `identity.IdentityV2`.
+- **Documentation**: Updated resource docs URL in `vmwareenginednsbindpermission_types.go` to `https://cloud.google.com/vmware-engine/docs/reference/rest/v1/projects.locations.dnsBindPermission` and resolved `verify-resource-docs-link`.
+
+

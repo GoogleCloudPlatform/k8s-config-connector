@@ -15,13 +15,12 @@
 // API sources for VMwareEngineDNSBindPermission, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/1765b559c42386788ff0c6412491277b4791107a/google/cloud/vmwareengine/v1/vmwareengine_resources.proto
 // +kcc:source:service-docs=https://cloud.google.com/solutions/vmware-as-a-service
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/solutions/vmware-as-a-service/docs/reference/rest/v1/projects.locations.dnsBindPermission
+// +kcc:source:resource-docs=https://cloud.google.com/vmware-engine/docs/reference/rest/v1/projects.locations.dnsBindPermission
 
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	parent "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/parent"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -32,14 +31,7 @@ var VMwareEngineDNSBindPermissionGVK = GroupVersion.WithKind("VMwareEngineDNSBin
 // +kcc:spec:proto=google.cloud.vmwareengine.v1.DnsBindPermission
 // +kcc:required-from-proto
 type VMwareEngineDNSBindPermissionSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
-
-	// The VMwareEngineDNSBindPermission name. If not given, the metadata.name will be used.
-	ResourceID *string `json:"resourceID,omitempty"`
+	*parent.ProjectAndLocationRef `json:",inline"`
 }
 
 // VMwareEngineDNSBindPermissionStatus defines the config connector machine state of VMwareEngineDNSBindPermission
