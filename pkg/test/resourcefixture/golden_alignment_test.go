@@ -745,6 +745,16 @@ func normalizeRepresentation(obj interface{}) interface{} {
 				v["traceScope"] = "projects/${projectId}/locations/global/traceScopes/_Default"
 			}
 		}
+		// ObservabilityBucket: The singleton _Trace bucket in real GCP retains the state left by
+		// previously executed tests when running in a shared GCP project during record-gcp.
+		if name, ok := v["name"].(string); ok && strings.Contains(name, "/buckets/_Trace") {
+			if desc, ok := v["description"].(string); ok && (desc == "Updated description for minimal bucket" || desc == "Initial maximal bucket") {
+				delete(v, "description")
+			}
+			if dn, ok := v["displayName"].(string); ok && dn == "Maximal Trace Bucket" {
+				delete(v, "displayName")
+			}
+		}
 
 		// AccessContextManagerServicePerimeter: real GCP returns output-only "etag"
 		// which is not yet present in the vendored accesscontextmanagerpb.ServicePerimeter proto.
