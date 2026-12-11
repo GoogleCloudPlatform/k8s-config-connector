@@ -218,90 +218,120 @@ entries:
     group: apihub.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: modeled spec.parentRef (*APIHubAPIRef), converted deployments and selectedDeployment to APIHubDeploymentRef, generated APIHubDeployment reference, and triaged all fields
   - kind: APIHubVersion
     group: apihub.cnrm.cloud.google.com
     reason: identity-root-unknown
     detail: pattern "projects/{project}/locations/{location}/apis/{api}/versions/{version}" contains ancestor segment(s) apis/{api} with no matching reference or field on APIHubVersionSpec
-    status: open
+    status: resolved
+    resolution: edited
+    note: modeled as spec.parentRef (*APIHubAPIRef); removed ProjectRef and Location
   - kind: APIHubVersion
     group: apihub.cnrm.cloud.google.com
     field: .spec.accreditation
     reason: possible-reference-by-description
     detail: the description has the resource-name template "projects/{project}/locations/{location}/attributes/system-accreditation"
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: field is an AttributeValues message representing attribute values for the system-accreditation attribute, not a resource reference
   - kind: APIHubVersion
     group: apihub.cnrm.cloud.google.com
     field: .spec.accreditation.uriValues
     reason: reference-not-representable
     detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: accepted
+    note: GCS path cannot be represented as a reference today; stays string
   - kind: APIHubVersion
     group: apihub.cnrm.cloud.google.com
     field: .spec.apiRef
     reason: parent-ref-guessed
     detail: emitted as a reference to APIHubAPIRef, read from the apis segment of projects/{project}/locations/{location}/apis/{api}/versions/{version}; the field name comes from the pattern rather than the proto, so confirm both the name and the target
-    status: open
+    status: resolved
+    resolution: edited
+    note: modeled as spec.parentRef (*APIHubAPIRef); removed ProjectRef and Location
   - kind: APIHubVersion
     group: apihub.cnrm.cloud.google.com
     field: .spec.attributes
     reason: message-map-derived
     detail: derived as map[string]AttributeValues from proto google.cloud.apihub.v1.AttributeValues; verify Go type and mapping
-    status: open
+    status: resolved
+    resolution: accepted
+    note: verified map[string]AttributeValuesWithRequired Go type and mapping
   - kind: APIHubVersion
     group: apihub.cnrm.cloud.google.com
     field: .spec.attributes
     reason: possible-reference-by-description
     detail: the description has the resource-name template "projects/{project}/locations/{location}/attributes/{attribute}"
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: map keys represent user-defined attribute resource names or identifiers with corresponding AttributeValues
   - kind: APIHubVersion
     group: apihub.cnrm.cloud.google.com
     field: .spec.attributes.KEY.uriValues
     reason: reference-not-representable
     detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: accepted
+    note: GCS path cannot be represented as a reference today; stays string
   - kind: APIHubVersion
     group: apihub.cnrm.cloud.google.com
     field: .spec.compliance
     reason: possible-reference-by-description
     detail: the description has the resource-name template "projects/{project}/locations/{location}/attributes/system-compliance"
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: field is an AttributeValues message representing attribute values for the system-compliance attribute, not a resource reference
   - kind: APIHubVersion
     group: apihub.cnrm.cloud.google.com
     field: .spec.compliance.uriValues
     reason: reference-not-representable
     detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: accepted
+    note: GCS path cannot be represented as a reference today; stays string
   - kind: APIHubVersion
     group: apihub.cnrm.cloud.google.com
     field: .spec.deployments
     reason: authoritative-proto-reference
     detail: the proto marks this field as a reference to apihub.googleapis.com/Deployment (google.api.resource_reference); confirm whether it should be a KCC reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: converted to deploymentRefs ([]APIHubDeploymentRef)
   - kind: APIHubVersion
     group: apihub.cnrm.cloud.google.com
     field: .spec.lifecycle
     reason: possible-reference-by-description
     detail: the description has the resource-name template "projects/{project}/locations/{location}/attributes/system-lifecycle"
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: field is an AttributeValues message representing attribute values for the system-lifecycle attribute, not a resource reference
   - kind: APIHubVersion
     group: apihub.cnrm.cloud.google.com
     field: .spec.lifecycle.uriValues
     reason: reference-not-representable
     detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: accepted
+    note: GCS path cannot be represented as a reference today; stays string
   - kind: APIHubVersion
     group: apihub.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: the parent is projects/{project}/locations/{location}/apis/{api}, which already names the location; a reference to it could replace location and the root reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: modeled as spec.parentRef (*APIHubAPIRef); removed ProjectRef and Location
   - kind: APIHubVersion
     group: apihub.cnrm.cloud.google.com
     field: .spec.selectedDeployment
     reason: authoritative-proto-reference
     detail: the proto marks this field as a reference to apihub.googleapis.com/Deployment (google.api.resource_reference); confirm whether it should be a KCC reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: converted to selectedDeploymentRef (*APIHubDeploymentRef)
   - kind: ApihubSpec
     group: apihub.cnrm.cloud.google.com
     reason: untriaged-bulk-generation

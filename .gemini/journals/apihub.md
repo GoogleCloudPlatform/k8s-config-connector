@@ -30,4 +30,11 @@
 - **Solution**: Generated `APIHubPluginRef` and added `APIHubPlugin:Plugin` to `apis/apihub/generate.sh`. Modeled parent as required immutable `spec.parentRef` (`*APIHubPluginRef`). Triaged all `judgement_queue.yaml` entries.
 - **Impact**: Clean identity resolution conforming to `IdentityV2` and `refs.Ref`, passing all apichecks and unit tests.
 
+### 2026-12-11 Greenfield Types and Identity Finalization for APIHubVersion
+- **Context**: Triaged `judgement_queue.yaml` and finalized KRM types and identity for APIHubVersion.
+- **Problem**: APIHubVersion is a child resource under `projects/{project}/locations/{location}/apis/{api}/versions/{version}`. Initial scaffolding had `projectRef`, `location`, and a commented-out guessed `apiRef`. It also had string fields for `deployments` and `selectedDeployment` which reference `apihub.googleapis.com/Deployment`, while `APIHubDeploymentRef` did not exist. Attribute fields (`accreditation`, `compliance`, `lifecycle`, `attributes`) contain `AttributeValues` rather than resource references, but are flagged by `TestMissingRefs` due to proto comments mentioning attribute resource name templates.
+- **Solution**: Generated `APIHubDeploymentRef` by registering `APIHubDeployment:Deployment` in `apis/apihub/generate.sh`. Modeled parent as required immutable `spec.parentRef` (`*APIHubAPIRef`). Replaced `deployments` with `deploymentRefs ([]APIHubDeploymentRef)` and `selectedDeployment` with `selectedDeploymentRef (*APIHubDeploymentRef)`. Triaged all 15 entries in `apis/apihub/judgement_queue.yaml`. Added deferred reference entries in `refs_deferred.txt` for the attribute value fields that contain nested `AttributeValues`. Regenerated controller, mappers, and fuzzers in lockstep.
+- **Impact**: Clean identity resolution conforming to `IdentityV2` and `refs.Ref`, passing all apichecks, unit tests, and round-trip mapper fuzz tests.
+
+
 

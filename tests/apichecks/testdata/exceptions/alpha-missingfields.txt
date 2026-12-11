@@ -1250,7 +1250,7 @@
 [missing_field] crd=apihubversions.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.compliance.jsonValues.values[]" is not set in unstructured objects
 [missing_field] crd=apihubversions.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.compliance.stringValues.values[]" is not set in unstructured objects
 [missing_field] crd=apihubversions.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.compliance.uriValues.values[]" is not set in unstructured objects
-[missing_field] crd=apihubversions.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.deployments[]" is not set in unstructured objects
+[missing_field] crd=apihubversions.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.deploymentRefs[]" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=apihubversions.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.description" is not set in unstructured objects
 [missing_field] crd=apihubversions.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.displayName" is not set in unstructured objects
 [missing_field] crd=apihubversions.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.documentation.externalURI" is not set in unstructured objects
@@ -1261,9 +1261,8 @@
 [missing_field] crd=apihubversions.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.lifecycle.jsonValues.values[]" is not set in unstructured objects
 [missing_field] crd=apihubversions.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.lifecycle.stringValues.values[]" is not set in unstructured objects
 [missing_field] crd=apihubversions.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.lifecycle.uriValues.values[]" is not set in unstructured objects
-[missing_field] crd=apihubversions.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
-[missing_field] crd=apihubversions.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=apihubversions.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.selectedDeployment" is not set in unstructured objects
+[missing_field] crd=apihubversions.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.parentRef" is not set; neither 'external' nor 'name' are set
+[missing_field] crd=apihubversions.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.selectedDeploymentRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=apikeyskeys.apikeys.cnrm.cloud.google.com version=v1alpha1: field ".spec.restrictions.androidKeyRestrictions.allowedApplications[].packageName" is not set in unstructured objects
 [missing_field] crd=apikeyskeys.apikeys.cnrm.cloud.google.com version=v1alpha1: field ".spec.restrictions.androidKeyRestrictions.allowedApplications[].sha1Fingerprint" is not set in unstructured objects
 [missing_field] crd=apikeyskeys.apikeys.cnrm.cloud.google.com version=v1alpha1: field ".spec.restrictions.browserKeyRestrictions.allowedReferrers[]" is not set in unstructured objects
