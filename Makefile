@@ -144,7 +144,8 @@ manifests-only: bin/kustomize bin/generate-crds bin/generate-cnrm-cluster-roles 
 
 # Generate manifests e.g. CRD, RBAC etc.
 .PHONY: manifests
-manifests: generate manifests-only
+manifests: generate
+	$(MAKE) manifests-only
 
 # Format code
 .PHONY: fmt
