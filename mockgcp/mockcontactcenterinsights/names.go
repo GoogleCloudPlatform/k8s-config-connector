@@ -263,3 +263,32 @@ func (s *MockService) parseQaQuestionName(name string) (*qaQuestionName, error) 
 		return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
 	}
 }
+
+type settingsName struct {
+	Project  *projects.ProjectData
+	Location string
+}
+
+func (n *settingsName) String() string {
+	return "projects/" + strconv.FormatInt(n.Project.Number, 10) + "/locations/" + n.Location + "/settings"
+}
+
+// parseSettingsName parses a string into a settingsName.
+// The expected form is projects/<projectID>/locations/<location>/settings
+func (s *MockService) parseSettingsName(name string) (*settingsName, error) {
+	tokens := strings.Split(name, "/")
+
+	if len(tokens) == 5 && tokens[0] == "projects" && tokens[2] == "locations" && tokens[4] == "settings" {
+		project, err := s.Projects.GetProjectByIDOrNumber(tokens[1])
+		if err != nil {
+			return nil, err
+		}
+
+		return &settingsName{
+			Project:  project,
+			Location: tokens[3],
+		}, nil
+	} else {
+		return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
+	}
+}

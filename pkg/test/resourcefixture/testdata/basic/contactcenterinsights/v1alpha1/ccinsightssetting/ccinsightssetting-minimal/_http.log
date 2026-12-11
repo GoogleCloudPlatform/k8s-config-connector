@@ -1,0 +1,312 @@
+# Phase: CREATE
+GET https://contactcenterinsights.googleapis.com/v1/projects/${projectId}/locations/us-central1/settings?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Fsettings
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: scaffolding on HTTPServer2
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "analysisConfig": {
+    "annotatorSelector": {
+      "runEntityAnnotator": true,
+      "runIntentAnnotator": true,
+      "runInterruptionAnnotator": true,
+      "runSentimentAnnotator": true,
+      "runSilenceAnnotator": true,
+      "runSummarizationAnnotator": true,
+      "summarizationConfig": {
+        "summarizationModel": 1
+      }
+    },
+    "runtimeIntegrationAnalysisPercentage": 10,
+    "uploadConversationAnalysisPercentage": 20
+  },
+  "conversationTtl": "86400s",
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "languageCode": "en-GB",
+  "name": "projects/${projectNumber}/locations/us-central1/settings",
+  "pubsubNotificationSettings": {
+    "create-conversation": "projects/${projectId}/topics/test-topic"
+  },
+  "redactionConfig": {
+    "deidentifyTemplate": "projects/${projectId}/deidentifyTemplates/dummy",
+    "inspectTemplate": "projects/${projectId}/locations/us-central1/inspectTemplates/dummy"
+  },
+  "speechConfig": {
+    "speechRecognizer": "projects/${projectId}/locations/us-central1/recognizers/dummy"
+  },
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+PATCH https://contactcenterinsights.googleapis.com/v1/projects/${projectId}/locations/us-central1/settings?%24alt=json%3Benum-encoding%3Dint&updateMask=languageCode
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: settings.name=projects%2F${projectId}%2Flocations%2Fus-central1%2Fsettings
+
+{
+  "analysisConfig": {
+    "annotatorSelector": {
+      "runEntityAnnotator": true,
+      "runIntentAnnotator": true,
+      "runInterruptionAnnotator": true,
+      "runSentimentAnnotator": true,
+      "runSilenceAnnotator": true,
+      "runSummarizationAnnotator": true,
+      "summarizationConfig": {
+        "summarizationModel": 1
+      }
+    },
+    "runtimeIntegrationAnalysisPercentage": 10,
+    "uploadConversationAnalysisPercentage": 20
+  },
+  "conversationTtl": "86400s",
+  "languageCode": "en-US",
+  "name": "projects/${projectId}/locations/us-central1/settings",
+  "pubsubNotificationSettings": {
+    "create-conversation": "projects/${projectId}/topics/test-topic"
+  },
+  "redactionConfig": {
+    "deidentifyTemplate": "projects/${projectId}/deidentifyTemplates/dummy",
+    "inspectTemplate": "projects/${projectId}/locations/us-central1/inspectTemplates/dummy"
+  },
+  "speechConfig": {
+    "speechRecognizer": "projects/${projectId}/locations/us-central1/recognizers/dummy"
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: scaffolding on HTTPServer2
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "analysisConfig": {
+    "annotatorSelector": {
+      "runEntityAnnotator": true,
+      "runIntentAnnotator": true,
+      "runInterruptionAnnotator": true,
+      "runSentimentAnnotator": true,
+      "runSilenceAnnotator": true,
+      "runSummarizationAnnotator": true,
+      "summarizationConfig": {
+        "summarizationModel": 1
+      }
+    },
+    "runtimeIntegrationAnalysisPercentage": 10,
+    "uploadConversationAnalysisPercentage": 20
+  },
+  "conversationTtl": "86400s",
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "languageCode": "en-US",
+  "name": "projects/${projectNumber}/locations/us-central1/settings",
+  "pubsubNotificationSettings": {
+    "create-conversation": "projects/${projectId}/topics/test-topic"
+  },
+  "redactionConfig": {
+    "deidentifyTemplate": "projects/${projectId}/deidentifyTemplates/dummy",
+    "inspectTemplate": "projects/${projectId}/locations/us-central1/inspectTemplates/dummy"
+  },
+  "speechConfig": {
+    "speechRecognizer": "projects/${projectId}/locations/us-central1/recognizers/dummy"
+  },
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+# Phase: UPDATE
+GET https://contactcenterinsights.googleapis.com/v1/projects/${projectId}/locations/us-central1/settings?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Fsettings
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: scaffolding on HTTPServer2
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "analysisConfig": {
+    "annotatorSelector": {
+      "runEntityAnnotator": true,
+      "runIntentAnnotator": true,
+      "runInterruptionAnnotator": true,
+      "runSentimentAnnotator": true,
+      "runSilenceAnnotator": true,
+      "runSummarizationAnnotator": true,
+      "summarizationConfig": {
+        "summarizationModel": 1
+      }
+    },
+    "runtimeIntegrationAnalysisPercentage": 10,
+    "uploadConversationAnalysisPercentage": 20
+  },
+  "conversationTtl": "86400s",
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "languageCode": "en-US",
+  "name": "projects/${projectNumber}/locations/us-central1/settings",
+  "pubsubNotificationSettings": {
+    "create-conversation": "projects/${projectId}/topics/test-topic"
+  },
+  "redactionConfig": {
+    "deidentifyTemplate": "projects/${projectId}/deidentifyTemplates/dummy",
+    "inspectTemplate": "projects/${projectId}/locations/us-central1/inspectTemplates/dummy"
+  },
+  "speechConfig": {
+    "speechRecognizer": "projects/${projectId}/locations/us-central1/recognizers/dummy"
+  },
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+PATCH https://contactcenterinsights.googleapis.com/v1/projects/${projectId}/locations/us-central1/settings?%24alt=json%3Benum-encoding%3Dint&updateMask=languageCode
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: settings.name=projects%2F${projectId}%2Flocations%2Fus-central1%2Fsettings
+
+{
+  "analysisConfig": {
+    "annotatorSelector": {
+      "runEntityAnnotator": true,
+      "runIntentAnnotator": true,
+      "runInterruptionAnnotator": true,
+      "runSentimentAnnotator": true,
+      "runSilenceAnnotator": true,
+      "runSummarizationAnnotator": true,
+      "summarizationConfig": {
+        "summarizationModel": 1
+      }
+    },
+    "runtimeIntegrationAnalysisPercentage": 10,
+    "uploadConversationAnalysisPercentage": 20
+  },
+  "conversationTtl": "86400s",
+  "languageCode": "en-GB",
+  "name": "projects/${projectId}/locations/us-central1/settings",
+  "pubsubNotificationSettings": {
+    "create-conversation": "projects/${projectId}/topics/test-topic"
+  },
+  "redactionConfig": {
+    "deidentifyTemplate": "projects/${projectId}/deidentifyTemplates/dummy",
+    "inspectTemplate": "projects/${projectId}/locations/us-central1/inspectTemplates/dummy"
+  },
+  "speechConfig": {
+    "speechRecognizer": "projects/${projectId}/locations/us-central1/recognizers/dummy"
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: scaffolding on HTTPServer2
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "analysisConfig": {
+    "annotatorSelector": {
+      "runEntityAnnotator": true,
+      "runIntentAnnotator": true,
+      "runInterruptionAnnotator": true,
+      "runSentimentAnnotator": true,
+      "runSilenceAnnotator": true,
+      "runSummarizationAnnotator": true,
+      "summarizationConfig": {
+        "summarizationModel": 1
+      }
+    },
+    "runtimeIntegrationAnalysisPercentage": 10,
+    "uploadConversationAnalysisPercentage": 20
+  },
+  "conversationTtl": "86400s",
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "languageCode": "en-GB",
+  "name": "projects/${projectNumber}/locations/us-central1/settings",
+  "pubsubNotificationSettings": {
+    "create-conversation": "projects/${projectId}/topics/test-topic"
+  },
+  "redactionConfig": {
+    "deidentifyTemplate": "projects/${projectId}/deidentifyTemplates/dummy",
+    "inspectTemplate": "projects/${projectId}/locations/us-central1/inspectTemplates/dummy"
+  },
+  "speechConfig": {
+    "speechRecognizer": "projects/${projectId}/locations/us-central1/recognizers/dummy"
+  },
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+# Phase: DELETE
+GET https://contactcenterinsights.googleapis.com/v1/projects/${projectId}/locations/us-central1/settings?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Fsettings
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: scaffolding on HTTPServer2
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "analysisConfig": {
+    "annotatorSelector": {
+      "runEntityAnnotator": true,
+      "runIntentAnnotator": true,
+      "runInterruptionAnnotator": true,
+      "runSentimentAnnotator": true,
+      "runSilenceAnnotator": true,
+      "runSummarizationAnnotator": true,
+      "summarizationConfig": {
+        "summarizationModel": 1
+      }
+    },
+    "runtimeIntegrationAnalysisPercentage": 10,
+    "uploadConversationAnalysisPercentage": 20
+  },
+  "conversationTtl": "86400s",
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "languageCode": "en-GB",
+  "name": "projects/${projectNumber}/locations/us-central1/settings",
+  "pubsubNotificationSettings": {
+    "create-conversation": "projects/${projectId}/topics/test-topic"
+  },
+  "redactionConfig": {
+    "deidentifyTemplate": "projects/${projectId}/deidentifyTemplates/dummy",
+    "inspectTemplate": "projects/${projectId}/locations/us-central1/inspectTemplates/dummy"
+  },
+  "speechConfig": {
+    "speechRecognizer": "projects/${projectId}/locations/us-central1/recognizers/dummy"
+  },
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
