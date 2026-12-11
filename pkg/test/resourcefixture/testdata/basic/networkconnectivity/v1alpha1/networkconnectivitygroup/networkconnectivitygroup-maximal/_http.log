@@ -1,0 +1,498 @@
+# Phase: CREATE
+GET https://networkconnectivity.googleapis.com/v1/projects/${projectId}/locations/global/hubs/networkconnectivityhub-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Resource 'projects/${projectId}/locations/global/hubs/networkconnectivityhub-${uniqueId}' was not found",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://networkconnectivity.googleapis.com/v1/projects/${projectId}/locations/global/hubs?alt=json&hubId=networkconnectivityhub-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+
+{
+  "description": "A sample hub for NetworkConnectivityGroup test",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/locations/global/hubs/networkconnectivityhub-${uniqueId}"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.networkconnectivity.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/global/hubs/networkconnectivityhub-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/global/operations/${operationID}"
+}
+
+---
+
+GET https://networkconnectivity.googleapis.com/v1/projects/${projectId}/locations/global/operations/${operationID}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.networkconnectivity.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/global/hubs/networkconnectivityhub-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/global/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.networkconnectivity.v1.Hub",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "description": "A sample hub for NetworkConnectivityGroup test",
+    "exportPsc": false,
+    "exportPscConfig": {
+      "globalGoogleApis": false,
+      "publishedServicesAndRegionalGoogleApis": false
+    },
+    "name": "projects/${projectId}/locations/global/hubs/networkconnectivityhub-${uniqueId}",
+    "policyMode": "PRESET",
+    "presetTopology": "MESH",
+    "routeTables": [
+      "projects/${projectNumber}/locations/global/hubs/networkconnectivityhub-${uniqueId}/routeTables/${groupID}"
+    ],
+    "state": "ACTIVE",
+    "uniqueId": "12345678",
+    "updateTime": "2024-04-01T12:34:56.123456Z"
+  }
+}
+
+---
+
+GET https://networkconnectivity.googleapis.com/v1/projects/${projectId}/locations/global/hubs/networkconnectivityhub-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "A sample hub for NetworkConnectivityGroup test",
+  "exportPsc": false,
+  "exportPscConfig": {
+    "globalGoogleApis": false,
+    "publishedServicesAndRegionalGoogleApis": false
+  },
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/locations/global/hubs/networkconnectivityhub-${uniqueId}",
+  "policyMode": "PRESET",
+  "presetTopology": "MESH",
+  "routeTables": [
+    "projects/${projectId}/locations/global/hubs/networkconnectivityhub-${uniqueId}/routeTables/${groupID}"
+  ],
+  "state": "ACTIVE",
+  "uniqueId": "111111111111111111111",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GRPC /google.cloud.networkconnectivity.v1.HubService/GetGroup
+
+{
+  "name": "projects/${projectId}/locations/global/hubs/networkconnectivityhub-${uniqueId}/groups/${groupID}"
+}
+
+OK
+
+{
+  "autoAccept": {
+    "autoAcceptProjects": [
+      "${projectId}"
+    ]
+  },
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "name": "projects/${projectId}/locations/global/hubs/networkconnectivityhub-${uniqueId}/groups/${groupID}",
+  "routeTable": "projects/${projectId}/locations/global/hubs/networkconnectivityhub-${uniqueId}/routeTables/${groupID}",
+  "state": "ACTIVE",
+  "uid": "111111111111111111111",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GRPC /google.cloud.networkconnectivity.v1.HubService/UpdateGroup
+
+{
+  "group": {
+    "autoAccept": {
+      "autoAcceptProjects": [
+        "${projectId}"
+      ]
+    },
+    "description": "Maximal group description",
+    "labels": {
+      "env": "test",
+      "tier": "one"
+    },
+    "name": "projects/${projectId}/locations/global/hubs/networkconnectivityhub-${uniqueId}/groups/${groupID}"
+  },
+  "updateMask": "description,labels"
+}
+
+OK
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.networkconnectivity.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/global/hubs/networkconnectivityhub-${uniqueId}/groups/${groupID}",
+    "verb": "update"
+  },
+  "name": "projects/${projectId}/locations/global/operations/${operationID}"
+}
+
+---
+
+GRPC /google.longrunning.Operations/GetOperation
+
+{
+  "name": "projects/${projectId}/locations/global/operations/${operationID}"
+}
+
+OK
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.networkconnectivity.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/global/hubs/networkconnectivityhub-${uniqueId}/groups/${groupID}",
+    "verb": "update"
+  },
+  "name": "projects/${projectId}/locations/global/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.networkconnectivity.v1.Group",
+    "autoAccept": {
+      "autoAcceptProjects": [
+        "${projectId}"
+      ]
+    },
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "description": "Maximal group description",
+    "name": "projects/${projectId}/locations/global/hubs/networkconnectivityhub-${uniqueId}/groups/${groupID}",
+    "routeTable": "projects/${projectNumber}/locations/global/hubs/networkconnectivityhub-${uniqueId}/routeTables/${groupID}",
+    "state": "ACTIVE",
+    "uid": "111111111111111111111",
+    "updateTime": "2024-04-01T12:34:56.123456Z"
+  }
+}
+
+---
+
+# Phase: UPDATE
+GRPC /google.cloud.networkconnectivity.v1.HubService/GetGroup
+
+{
+  "name": "projects/${projectId}/locations/global/hubs/networkconnectivityhub-${uniqueId}/groups/${groupID}"
+}
+
+OK
+
+{
+  "autoAccept": {
+    "autoAcceptProjects": [
+      "${projectId}"
+    ]
+  },
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "Maximal group description",
+  "labels": {
+    "env": "test",
+    "tier": "one"
+  },
+  "name": "projects/${projectId}/locations/global/hubs/networkconnectivityhub-${uniqueId}/groups/${groupID}",
+  "routeTable": "projects/${projectId}/locations/global/hubs/networkconnectivityhub-${uniqueId}/routeTables/${groupID}",
+  "state": "ACTIVE",
+  "uid": "111111111111111111111",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GRPC /google.cloud.networkconnectivity.v1.HubService/UpdateGroup
+
+{
+  "group": {
+    "autoAccept": {
+      "autoAcceptProjects": [
+        "${projectId}",
+        "project-two-${uniqueId}"
+      ]
+    },
+    "description": "Updated maximal group description",
+    "labels": {
+      "env": "staging",
+      "tier": "two"
+    },
+    "name": "projects/${projectId}/locations/global/hubs/networkconnectivityhub-${uniqueId}/groups/${groupID}"
+  },
+  "updateMask": "autoAccept.autoAcceptProjects,description,labels"
+}
+
+OK
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.networkconnectivity.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/global/hubs/networkconnectivityhub-${uniqueId}/groups/${groupID}",
+    "verb": "update"
+  },
+  "name": "projects/${projectId}/locations/global/operations/${operationID}"
+}
+
+---
+
+GRPC /google.longrunning.Operations/GetOperation
+
+{
+  "name": "projects/${projectId}/locations/global/operations/${operationID}"
+}
+
+OK
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.networkconnectivity.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/global/hubs/networkconnectivityhub-${uniqueId}/groups/${groupID}",
+    "verb": "update"
+  },
+  "name": "projects/${projectId}/locations/global/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.networkconnectivity.v1.Group",
+    "autoAccept": {
+      "autoAcceptProjects": [
+        "${projectId}",
+        "project-two-${uniqueId}"
+      ]
+    },
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "description": "Updated maximal group description",
+    "name": "projects/${projectId}/locations/global/hubs/networkconnectivityhub-${uniqueId}/groups/${groupID}",
+    "routeTable": "projects/${projectNumber}/locations/global/hubs/networkconnectivityhub-${uniqueId}/routeTables/${groupID}",
+    "state": "ACTIVE",
+    "uid": "111111111111111111111",
+    "updateTime": "2024-04-01T12:34:56.123456Z"
+  }
+}
+
+---
+
+# Phase: DELETE
+GRPC /google.cloud.networkconnectivity.v1.HubService/GetGroup
+
+{
+  "name": "projects/${projectId}/locations/global/hubs/networkconnectivityhub-${uniqueId}/groups/${groupID}"
+}
+
+OK
+
+{
+  "autoAccept": {
+    "autoAcceptProjects": [
+      "${projectId}",
+      "project-two-${uniqueId}"
+    ]
+  },
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "Updated maximal group description",
+  "labels": {
+    "env": "staging",
+    "tier": "two"
+  },
+  "name": "projects/${projectId}/locations/global/hubs/networkconnectivityhub-${uniqueId}/groups/${groupID}",
+  "routeTable": "projects/${projectId}/locations/global/hubs/networkconnectivityhub-${uniqueId}/routeTables/${groupID}",
+  "state": "ACTIVE",
+  "uid": "111111111111111111111",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GET https://networkconnectivity.googleapis.com/v1/projects/${projectId}/locations/global/hubs/networkconnectivityhub-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "A sample hub for NetworkConnectivityGroup test",
+  "exportPsc": false,
+  "exportPscConfig": {
+    "globalGoogleApis": false,
+    "publishedServicesAndRegionalGoogleApis": false
+  },
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/locations/global/hubs/networkconnectivityhub-${uniqueId}",
+  "policyMode": "PRESET",
+  "presetTopology": "MESH",
+  "routeTables": [
+    "projects/${projectId}/locations/global/hubs/networkconnectivityhub-${uniqueId}/routeTables/${groupID}"
+  ],
+  "state": "ACTIVE",
+  "uniqueId": "111111111111111111111",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+DELETE https://networkconnectivity.googleapis.com/v1/projects/${projectId}/locations/global/hubs/networkconnectivityhub-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.networkconnectivity.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/global/hubs/networkconnectivityhub-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/global/operations/${operationID}"
+}
+
+---
+
+GET https://networkconnectivity.googleapis.com/v1/projects/${projectId}/locations/global/operations/${operationID}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.networkconnectivity.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/global/hubs/networkconnectivityhub-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/global/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.protobuf.Empty"
+  }
+}
+
+---
+
+GET https://networkconnectivity.googleapis.com/v1/projects/${projectId}/locations/global/hubs/networkconnectivityhub-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Resource 'projects/${projectId}/locations/global/hubs/networkconnectivityhub-${uniqueId}' was not found",
+    "status": "NOT_FOUND"
+  }
+}

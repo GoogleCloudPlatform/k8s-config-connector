@@ -8126,10 +8126,6 @@
 [missing_field] crd=netappvolumes.netapp.cnrm.cloud.google.com version=v1alpha1: field ".spec.tieringPolicy.coolingThresholdDays" is not set in unstructured objects
 [missing_field] crd=netappvolumes.netapp.cnrm.cloud.google.com version=v1alpha1: field ".spec.tieringPolicy.hotTierBypassModeEnabled" is not set in unstructured objects
 [missing_field] crd=netappvolumes.netapp.cnrm.cloud.google.com version=v1alpha1: field ".spec.tieringPolicy.tierAction" is not set in unstructured objects
-[missing_field] crd=networkconnectivitygroups.networkconnectivity.cnrm.cloud.google.com version=v1alpha1: field ".spec.autoAccept.autoAcceptProjects[]" is not set in unstructured objects
-[missing_field] crd=networkconnectivitygroups.networkconnectivity.cnrm.cloud.google.com version=v1alpha1: field ".spec.description" is not set in unstructured objects
-[missing_field] crd=networkconnectivitygroups.networkconnectivity.cnrm.cloud.google.com version=v1alpha1: field ".spec.labels" is not set in unstructured objects
-[missing_field] crd=networkconnectivitygroups.networkconnectivity.cnrm.cloud.google.com version=v1alpha1: field ".spec.parentRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=networkconnectivityinternalranges.networkconnectivity.cnrm.cloud.google.com version=v1alpha1: field ".spec.ipCIDRRange" is not set in unstructured objects
 [missing_field] crd=networkconnectivityinternalranges.networkconnectivity.cnrm.cloud.google.com version=v1alpha1: field ".spec.labels" is not set in unstructured objects
 [missing_field] crd=networkconnectivityinternalranges.networkconnectivity.cnrm.cloud.google.com version=v1alpha1: field ".spec.migration.source" is not set in unstructured objects
