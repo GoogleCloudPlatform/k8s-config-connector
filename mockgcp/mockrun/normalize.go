@@ -39,6 +39,52 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	replacements.ReplacePath(".metadata.expireTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".response.deleteTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".response.expireTime", mockgcpregistry.PlaceholderTimestamp)
+
+	replacements.TransformString(".terminalCondition.message", func(s string) string {
+		if strings.HasPrefix(s, "Started instance in ") {
+			return "Started instance in 8.18s."
+		}
+		return s
+	})
+	replacements.TransformString(".metadata.terminalCondition.message", func(s string) string {
+		if strings.HasPrefix(s, "Started instance in ") {
+			return "Started instance in 8.18s."
+		}
+		return s
+	})
+	replacements.TransformString(".response.terminalCondition.message", func(s string) string {
+		if strings.HasPrefix(s, "Started instance in ") {
+			return "Started instance in 8.18s."
+		}
+		return s
+	})
+	replacements.TransformString(".conditions[].message", func(s string) string {
+		if strings.HasPrefix(s, "Imported container image") {
+			return "Imported container image."
+		}
+		if strings.HasPrefix(s, "System will retry after ") {
+			return "System will retry after 00:05 from lastTransitionTime for polling interval"
+		}
+		return s
+	})
+	replacements.TransformString(".response.conditions[].message", func(s string) string {
+		if strings.HasPrefix(s, "Imported container image") {
+			return "Imported container image."
+		}
+		if strings.HasPrefix(s, "System will retry after ") {
+			return "System will retry after 00:05 from lastTransitionTime for polling interval"
+		}
+		return s
+	})
+	replacements.TransformObject(".terminalCondition", func(m map[string]any) {
+		delete(m, "instanceReason")
+	})
+	replacements.TransformObject(".metadata.terminalCondition", func(m map[string]any) {
+		delete(m, "instanceReason")
+	})
+	replacements.TransformObject(".response.terminalCondition", func(m map[string]any) {
+		delete(m, "instanceReason")
+	})
 	replacements.ReplacePath(".deleteTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".expireTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".lastRestartTime", mockgcpregistry.PlaceholderTimestamp)
