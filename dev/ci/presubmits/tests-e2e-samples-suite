@@ -33,7 +33,7 @@ cd "${REPO_ROOT}"
 
 . "${REPO_ROOT}/dev/tasks/setup-envtest"
 
-if [[ "${SERVICE}" == "unclassified" ]]; then
+if [[ "${SERVICE}" == "unclassified" || "${SERVICE}" == "all" ]]; then
   unset ONLY_TEST_APIGROUPS
 else
   export ONLY_TEST_APIGROUPS="${SERVICE}.cnrm.cloud.google.com"
