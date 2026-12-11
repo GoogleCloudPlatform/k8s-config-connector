@@ -95,6 +95,36 @@
   6. Resolved all 5 entries for `LoggingSetting` in `apis/logging/judgement_queue.yaml` and regenerated CRDs, deepcopy, and golden exception files.
 - **Impact**: Prepares `LoggingSetting` for direct controller implementation (Step 2).
 
+### [2026-12-10] LoggingSetting Direct Controller, Fuzzer, and Fixtures Implementation
+- **Context**: Implementing direct controller, round-trip KRM fuzzer, and E2E fixtures for `LoggingSetting` under Issue #17656.
+- **Problem**:
+  1. `GetSettingsRequest` and `UpdateSettingsRequest` in the GAPIC REST client expect `Name` to be the parent resource (`projects/{project}`, `organizations/{organization}`, `folders/{folder}`, or `billingAccounts/{billingAccount}`), formatting URL path `/v2/{name=*/*}/settings`. Passing full resource name `projects/{project}/settings` results in doubled path `/v2/projects/{project}/settings/settings` (HTTP 404).
+  2. `LoggingSetting` is a singleton resource in GCP Logging with no Delete RPC (settings persist). The E2E HTTP log validator flagged V4 (Missing Delete RPC) unless registered in `IsNonDeletable()`.
+  3. Real GCP responses include `loggingServiceAccountId`, which is absent from vendored `google.logging.v2.Settings` proto schema, triggering V7 protobuf schema violation unless registered in `discardUnknown` in `protovalidate.go`.
+  4. `LoggingSettingSpec` models `KMSKeyRef` as a reference type (`*kmsv1beta1.KMSCryptoKeyRef`), which caused `controllerbuilder generate-mapper` to leave `// MISSING: KMSKeyName`.
+- **Solution**:
+  1. Updated `GetSettingsRequest` and `UpdateSettingsRequest` to pass `a.id.ParentString()`.
+  2. Populated `UpdateMask` in `Create()` on `UpdateSettingsRequest` when fields are set.
+  3. Implemented custom `LoggingSettingSpec_FromProto` and `LoggingSettingSpec_ToProto` in `mapper.go` mapping `kms_key_name` to/from `KMSKeyRef.External`, and updated the fuzzer with `f.SpecField(".kms_key_name")`.
+  4. Registered `LoggingSetting` in `IsNonDeletable()` in `pkg/test/httplogreport/fixture/loader.go` and its unit test.
+  5. Added `"google.logging.v2.Settings"` to `discardUnknown` in `pkg/test/httplogreport/validator/protovalidate.go`.
+  6. Added minimal and maximal E2E fixtures and recorded authentic golden logs against real GCP (`RECORD_AUDIT_PROBE=1 ./hack/record-gcp`).
+  7. Verified 200-seed round-trip fuzz testing and updated `alpha-missingfields.txt`.
+- **Impact**: Enables declarative management of Cloud Logging Settings via KCC direct controller.
+
+### [2026-12-10] LoggingSetting MockGCP Implementation and Alignment
+- **Context**: Implementing MockGCP service handlers and aligning mock HTTP logs for `LoggingSetting` under Issue #17676.
+- **Implementation**:
+  1. Implemented `GetSettings` and `UpdateSettings` in `mockgcp/mocklogging/settings.go`.
+  2. Handled settings as a singleton resource that exists by default with parent name parsing (`projects/{project}`, `organizations/{organization}`, `folders/{folder}`, `billingAccounts/{billingAccount}`) and default KMS service account IDs (`service-{projectNumber}@gcp-sa-logging.iam.gserviceaccount.com`).
+  3. Registered `LoggingSetting` in `config/tests/samples/create/harness.go` under MockGCP supported kinds.
+  4. Real GCP returns `loggingServiceAccountId` in JSON which is absent in protobuf `google.logging.v2.Settings`. Removed `.loggingServiceAccountId` in `mockgcp/mocklogging/normalize.go` and ignored it in `normalizeRepresentation` in `pkg/test/resourcefixture/golden_alignment_test.go`.
+  5. Executed `./hack/compare-mock` to generate `_http_mock.log` files and verified zero diff against authentic real GCP golden logs.
+  6. Verified all logging fixtures with `./dev/ci/presubmits/tests-e2e-fixtures-suite logging`.
+- **Impact**: Enables MockGCP testing for `LoggingSetting` in CI and local hermetic environments.
+
+
+
 
 
 

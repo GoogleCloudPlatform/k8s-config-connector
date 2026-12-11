@@ -714,6 +714,8 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		delete(v, "activityDataRetentionPeriodDays")
 		// Workstations: workstationAuthorizationUrl is returned by real GCP but not in current workstationspb.WorkstationCluster protobuf
 		delete(v, "workstationAuthorizationUrl")
+		// LoggingSetting: loggingServiceAccountId is returned by real GCP but not in current loggingpb.Settings protobuf
+		delete(v, "loggingServiceAccountId")
 		// SecuritycenterEventThreatDetectionCustomModule: cloudProvider is returned by real GCP but not in current securitycenterpb.EventThreatDetectionCustomModule protobuf
 		delete(v, "cloudProvider")
 		// NetworkManagementVpcFlowLogsConfig: connectionLogging is returned by real GCP but not in v1 proto

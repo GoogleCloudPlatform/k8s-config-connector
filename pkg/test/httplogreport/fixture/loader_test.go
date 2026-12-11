@@ -170,6 +170,7 @@ func TestData_IsNonDeletable(t *testing.T) {
 		{kind: "StorageControlFolderIntelligenceConfig", want: true},
 		{kind: "SpeechConfig", want: true},
 		{kind: "LoggingCMEKSetting", want: true},
+		{kind: "LoggingSetting", want: true},
 		{kind: "TasksCMEKConfig", want: true},
 		{kind: "APIKeysKey", want: false},
 		{kind: "PrivateCACertificateAuthority", want: false},
