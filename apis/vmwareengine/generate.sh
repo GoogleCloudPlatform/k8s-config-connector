@@ -50,7 +50,9 @@ ${CONTROLLERBUILDER} generate-types \
   --service google.cloud.vmwareengine.v1 \
   --api-version vmwareengine.cnrm.cloud.google.com/v1alpha1 \
   --prepopulate-resource \
+  --allow-non-declarative \
   --resource VMwareEngineCluster:Cluster \
+  --resource VMwareEngineDNSBindPermission:DnsBindPermission \
   --resource VMwareEngineLoggingServer:LoggingServer \
   --resource VMwareEngineManagementDNSZoneBinding:ManagementDnsZoneBinding
 
@@ -58,6 +60,7 @@ ${CONTROLLERBUILDER} generate-identity \
   --service google.cloud.vmwareengine.v1 \
   --api-version vmwareengine.cnrm.cloud.google.com/v1alpha1 \
   --resource VMwareEngineCluster:Cluster \
+  --resource VMwareEngineDNSBindPermission:DnsBindPermission \
   --resource VMwareEngineLoggingServer:LoggingServer \
   --resource VMwareEngineManagementDNSZoneBinding:ManagementDnsZoneBinding
 

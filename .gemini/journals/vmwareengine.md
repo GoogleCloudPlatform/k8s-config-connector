@@ -18,3 +18,8 @@
 - **Documentation**: Updated resource docs URL in `vmwareengineloggingserver_types.go` to `https://cloud.google.com/vmware-engine/docs/reference/rest/v1/projects.locations.privateClouds.loggingServers`.
 - **Controller/Fuzzer**: Regenerated controller and fuzzer via one-shot controllerbuilder commands in lockstep with the updated types and references.
 
+### [2026-12-11] VMwareEngineDNSBindPermission Greenfield Step 1a Prepopulation
+- **Context**: Prepopulating direct KRM types, identity, reference, CRD, and `judgement_queue.yaml` for `VMwareEngineDNSBindPermission` (proto `google.cloud.vmwareengine.v1.DnsBindPermission`).
+- **Non-declarative Flag**: The API does not have standard Create/Update RPCs, but rather custom `GrantDnsBindPermission` / `RevokeDnsBindPermission` / `GetDnsBindPermission` RPCs. `generate-types` required `--allow-non-declarative` to scaffold the resource.
+- **Release Bundle**: Added `VMwareEngineDNSBindPermission` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+
