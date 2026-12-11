@@ -93,11 +93,15 @@ resource) and the ask:
 4. **Field-level change** (add, change or remove a field, or change how one
    behaves):
    1. **Still on a legacy controller?** If the kind (or a kind the change
-      touches) still defaults to Terraform or DCL in `static_config.go`, the
-      change belongs after a migration: recommend a **brownfield migration
-      first**, and say the field change follows it. When a migration issue
-      or graph for the kind already exists, the outcome is `blocked`
-      (`Blocked by #<n>`, that issue).
+      touches) still defaults to Terraform or DCL in `static_config.go`, check
+      if `Direct` is in `SupportedControllers` (dual-controller resource):
+      - If `Direct` is in `SupportedControllers` and the ask is a Direct-only
+        field addition (without TF/DCL patches), it can proceed as a Direct
+        field addition (proceed to step 2).
+      - Otherwise, the change belongs after a migration: recommend a
+        **brownfield migration first**, and say the field change follows it.
+        When a migration issue or graph for the kind already exists, the
+        outcome is `blocked` (`Blocked by #<n>`, that issue).
    2. **Declarative?** If the change adds imperative or non-declarative side
       effects (an action that runs once, a call outside the resource's own
       CRUD, behaviour that depends on order or on history rather than on the
@@ -108,7 +112,8 @@ resource) and the ask:
       - **v1alpha1 only**: the change can go ahead, renames included in rare
         cases. Recommend **planning it**; the plan uses
         `.gemini/skills/add-missing-field/SKILL.md` and the other relevant
-        skills.
+        skills for implementation, and
+        `.gemini/skills/reviewgen-direct-new-field/SKILL.md` for PR review.
       - **v1beta1 exists**: check whether the change is **breaking** for beta
         users (go/kcc-breaking-changes): renaming or removing a field,
         changing a field's type or its JSON name, making an optional field
@@ -116,7 +121,8 @@ resource) and the ask:
         objects rely on, or changing what a reference points to.
         - **Not breaking** (a new optional field, a widened set of values, a
           documentation fix): recommend **planning it** (add-missing-field for
-          a new field, or a plain update).
+          a new field, or a plain update; reviewed with
+          `.gemini/skills/reviewgen-direct-new-field/SKILL.md`).
         - **Breaking**: **hand to a person**.
 5. **Any other resource-specific ask**: **hand to a person**.
 
@@ -168,6 +174,10 @@ someone.
   `triaged/plan`, and the overseer's plan rule writes the plan. Say in the
   report whether the author is external (not `OWNER`, `MEMBER` or
   `COLLABORATOR`): planning reads the issue's text, which is theirs.
+  For field-level additions on Direct controllers, the plan specifies
+  `.gemini/skills/add-missing-field/SKILL.md` for implementation and
+  `.gemini/skills/reviewgen-direct-new-field/SKILL.md` for PR review
+  (and sets `overseer/review`).
 - Graphs need a person: the report gives the start block. A close is done
   by the overseer's issue-triage rule from the triage result, with a comment
   inviting a reopen, so recommend `close-obsolete` or `close-duplicate` only

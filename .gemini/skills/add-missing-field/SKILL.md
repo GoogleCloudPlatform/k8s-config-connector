@@ -86,6 +86,7 @@ This skill guides an automated agent through adding a missing field to a GCP res
       BigtableTable: Added support for spec.columnFamily[].type.
       ```
       ````
+    - The PR will be reviewed against `.gemini/skills/reviewgen-direct-new-field/SKILL.md`. Ensure all criteria (pointer types, fuzzer coverage, mapper symmetry, E2E fixtures, ratcheting, mockgcp alignment, and release notes) are satisfied.
 
 11. **Improve this Skill**
     - If you found steps in this skill that were missing, wrong, or could be clearer, update this `SKILL.md` directly.
