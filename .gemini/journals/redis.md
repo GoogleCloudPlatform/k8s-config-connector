@@ -32,6 +32,16 @@
   5. Verified resource documentation URL: `https://cloud.google.com/memorystore/docs/cluster/reference/rest/v1/projects.locations.clusters.tokenAuthUsers`.
   6. Synchronized golden file `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
 
+### [2026-12-11] Greenfield direct controller implementation for RedisTokenAuthUser
+- **Context**: Implemented direct controller, fuzzer, static config entry, and E2E fixtures for `RedisTokenAuthUser` (Step 2).
+- **Learnings & Observations**:
+  1. `RedisTokenAuthUser` uses `AddTokenAuthUser` RPC (rather than `CreateTokenAuthUser`) to create a token auth user under a Redis cluster (`AddTokenAuthUserRequest{Cluster: a.id.ParentString(), TokenAuthUser: a.id.TokenAuthUser}`).
+  2. `AddTokenAuthUser` returns a long-running operation that resolves to `*clusterpb.Cluster`. A post-LRO `GetTokenAuthUser` is performed to fetch the newly created `TokenAuthUser` and update `status.ObservedState`.
+  3. The parent `RedisCluster` in `dependencies.yaml` must be provisioned with `authorizationMode: AUTH_MODE_TOKEN_AUTH` and `transitEncryptionMode: TRANSIT_ENCRYPTION_MODE_SERVER_AUTHENTICATION` for the API to accept `AddTokenAuthUser`.
+  4. `RedisTokenAuthUser` has no mutable spec fields and no GCP update RPC. `Update` verifies no declared fields have changed via `common.CompareGreenfieldSpec` and updates `status.ExternalRef` and `status.ObservedState`.
+  5. Added `"google.cloud.redis.cluster.v1.Cluster"` to the `discardUnknown` switch in `unmarshalDynamicJSON` in `pkg/test/httplogreport/validator/protovalidate.go` because Real GCP responses for RedisCluster return the field `effectiveMaintenanceVersion`, which is absent in vendored proto descriptors.
+
+
 
 
 

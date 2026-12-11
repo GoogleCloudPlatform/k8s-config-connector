@@ -536,6 +536,7 @@ func unmarshalDynamicJSON(reg *descriptorRegistry, msgDesc protoreflect.MessageD
 		"google.cloud.workstations.v1.WorkstationCluster",
 		"google.cloud.workstations.v1.Workstation",
 		"google.cloud.run.v2.Service",
+		"google.cloud.redis.cluster.v1.Cluster",
 		"google.logging.v2.Settings":
 		// Discard unknown fields (e.g. databaseVersion on BackupRun, source on QaScorecard, conditions on Release, cloudProvider on EventThreatDetectionCustomModule, iamStatus on UsersListResponse, scaling.maxInstanceCount on Service) returned in real GCP responses
 		// but absent in vendored googleapis proto schemas.
