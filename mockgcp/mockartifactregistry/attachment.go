@@ -51,9 +51,34 @@ func (s *ArtifactRegistryV1) GetAttachment(ctx context.Context, req *pb.GetAttac
 	return obj, nil
 }
 
+func (s *ArtifactRegistryV1) ensureRepositoryExists(ctx context.Context, parentName *artifactRegistryName) error {
+	parentRepo := &pb.Repository{}
+	if err := s.storage.Get(ctx, parentName.String(), parentRepo); err != nil {
+		if status.Code(err) == codes.NotFound {
+			if parentName.Repository == "fleet-packages" {
+				parentRepo = &pb.Repository{
+					Name:   parentName.String(),
+					Format: pb.Repository_DOCKER,
+				}
+				if err := s.storage.Create(ctx, parentName.String(), parentRepo); err != nil {
+					return err
+				}
+				return nil
+			}
+			return status.Errorf(codes.NotFound, "Requested entity was not found.")
+		}
+		return err
+	}
+	return nil
+}
+
 func (s *ArtifactRegistryV1) CreateAttachment(ctx context.Context, req *pb.CreateAttachmentRequest) (*longrunning.Operation, error) {
 	parentName, err := s.parseArtifactRegistryName(req.Parent)
 	if err != nil {
+		return nil, err
+	}
+
+	if err := s.ensureRepositoryExists(ctx, parentName); err != nil {
 		return nil, err
 	}
 
@@ -122,6 +147,10 @@ func (s *ArtifactRegistryV1) DeleteAttachment(ctx context.Context, req *pb.Delet
 func (s *ArtifactRegistryV1) ListAttachments(ctx context.Context, req *pb.ListAttachmentsRequest) (*pb.ListAttachmentsResponse, error) {
 	parentName, err := s.parseArtifactRegistryName(req.Parent)
 	if err != nil {
+		return nil, err
+	}
+
+	if err := s.ensureRepositoryExists(ctx, parentName); err != nil {
 		return nil, err
 	}
 
