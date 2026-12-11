@@ -48,8 +48,8 @@ func (s *TagBindingsServer) normalizeParent(parent string) (string, error) {
 
 	tokens := strings.Split(path, "/")
 	// Real GCP preserves the project ID (rather than converting to project number)
-	// for BigQuery Dataset and Table TagBinding parent links (//bigquery.googleapis.com/projects/{projectId}/datasets/{datasetId}...).
-	if !(service == "bigquery.googleapis.com" && len(tokens) >= 4 && tokens[0] == "projects" && tokens[2] == "datasets") {
+	// for BigQuery Dataset TagBinding parent links (//bigquery.googleapis.com/projects/{projectId}/datasets/{datasetId}).
+	if !(service == "bigquery.googleapis.com" && len(tokens) == 4 && tokens[0] == "projects" && tokens[2] == "datasets") {
 		for i, token := range tokens {
 			if token == "projects" && i+1 < len(tokens) {
 				projectIDOrNumber := tokens[i+1]
