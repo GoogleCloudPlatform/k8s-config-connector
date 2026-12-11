@@ -29,6 +29,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/GoogleCloudPlatform/k8s-config-connector/dev/tools/controllerbuilder/pkg/codegen"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/dev/tools/controllerbuilder/pkg/options"
 	"github.com/spf13/cobra"
 	"golang.org/x/tools/go/ast/astutil"
@@ -276,7 +277,7 @@ func PruneTypes(ctx context.Context, o *PruneTypesOptions) error {
 			return fmt.Errorf("dropping unused imports in %s: %w", targetFile, err)
 		}
 
-		if err := os.WriteFile(targetFile, content, 0644); err != nil {
+		if err := codegen.WriteFileAtomicallyIfChanged(targetFile, content, 0644); err != nil {
 			return fmt.Errorf("writing %s: %w", targetFile, err)
 		}
 	}

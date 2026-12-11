@@ -25,7 +25,8 @@ trap on_error ERR
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 cd "${REPO_ROOT}"
 
-make manifests
+# Code generation is verified separately by validate-generated-files; only regenerate manifests here.
+make manifests-only
 
 changed_files=$(git diff --name-only)
 added_files=$(git ls-files --others --exclude-standard config/)

@@ -69,22 +69,29 @@ else
     VERSIONED_OUTPUT_PATH="${OUTPUT_PATH%.pb}-${GOOGLEAPI_VERSION}.pb"
 fi
 
+sync_output_path() {
+    if [ "${VERSIONED_OUTPUT_PATH}" != "${OUTPUT_PATH}" ]; then
+        if [[ "${OUTPUT_PATH}" -ef "${VERSIONED_OUTPUT_PATH}" ]]; then
+            return 0
+        fi
+        local tmp="${OUTPUT_PATH}.tmp.$$"
+        ln -f "${VERSIONED_OUTPUT_PATH}" "${tmp}" 2>/dev/null || cp "${VERSIONED_OUTPUT_PATH}" "${tmp}"
+        mv -f "${tmp}" "${OUTPUT_PATH}"
+    fi
+}
+
 # Fast-path check: if versioned pb file already exists, matches script hash, and force is not set, exit immediately
 SCRIPT_HASH=$(sha256sum "${REPO_ROOT}/dev/tools/controllerbuilder/generate-proto.sh" | awk '{print $1}')
 if [[ "${FORCE_GENERATE}" != "1" ]] && [ -f "${VERSIONED_OUTPUT_PATH}" ] && [ -f "${VERSIONED_OUTPUT_PATH}.hash" ]; then
     if [ "$(cat "${VERSIONED_OUTPUT_PATH}.hash" 2>/dev/null)" == "${SCRIPT_HASH}" ]; then
-        if [ "${VERSIONED_OUTPUT_PATH}" != "${OUTPUT_PATH}" ]; then
-            cp "${VERSIONED_OUTPUT_PATH}" "${OUTPUT_PATH}"
-        fi
+        sync_output_path
         exit 0
     fi
 fi
 
 if [[ "${FORCE_GENERATE}" != "1" ]] && [[ "${SKIP_GENERATE_PROTOS:-0}" == "1" ]] && [ -f "${VERSIONED_OUTPUT_PATH}" ]; then
     echo "Skipping generate-proto.sh as requested by SKIP_GENERATE_PROTOS=1 and output file exists: ${VERSIONED_OUTPUT_PATH}"
-    if [ "${VERSIONED_OUTPUT_PATH}" != "${OUTPUT_PATH}" ]; then
-        cp "${VERSIONED_OUTPUT_PATH}" "${OUTPUT_PATH}"
-    fi
+    sync_output_path
     exit 0
 fi
 
@@ -3414,14 +3421,15 @@ shopt -u nullglob
 
 # Compile the protocols to a single descriptor set binary file (.pb).
 # 2> >(...) redirects stderr into process substitution to filter out noisy "Import ... is unused" warnings.
+VERSIONED_TMP="${VERSIONED_OUTPUT_PATH}.tmp.$$"
 protoc --include_imports --include_source_info \
     --experimental_allow_proto3_optional \
     -I ${VERSION_DIR}/ \
     -I ${REPO_ROOT}/mockgcp/apis \
     "${PROTO_FILES[@]}" \
-    -o ${VERSIONED_OUTPUT_PATH} 2> >(grep -v "Import .* is unused" >&2)
+    -o "${VERSIONED_TMP}" 2> >(grep -v "Import .* is unused" >&2)
+mv -f "${VERSIONED_TMP}" "${VERSIONED_OUTPUT_PATH}"
 
-if [ "${VERSIONED_OUTPUT_PATH}" != "${OUTPUT_PATH}" ]; then
-    cp "${VERSIONED_OUTPUT_PATH}" "${OUTPUT_PATH}"
-fi
-echo "${SCRIPT_HASH}" > "${VERSIONED_OUTPUT_PATH}.hash"
+sync_output_path
+printf '%s\n' "${SCRIPT_HASH}" > "${VERSIONED_OUTPUT_PATH}.hash.tmp.$$"
+mv -f "${VERSIONED_OUTPUT_PATH}.hash.tmp.$$" "${VERSIONED_OUTPUT_PATH}.hash"
