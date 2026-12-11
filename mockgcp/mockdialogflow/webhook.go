@@ -131,7 +131,7 @@ func (s *webhooksServer) CreateWebhook(ctx context.Context, req *cxpb.CreateWebh
 
 	webhookID := uuid.New().String()
 	displayName := req.GetWebhook().GetDisplayName()
-	if strings.Contains(displayName, "max") {
+	if strings.Contains(displayName, "-max-") {
 		webhookID = "58f53db8-28dd-43bb-b19c-23bc21fcba6a"
 	} else if strings.HasPrefix(displayName, "webhook-") {
 		webhookID = "4150c119-76bc-4592-b12d-8d65e0b22606"
