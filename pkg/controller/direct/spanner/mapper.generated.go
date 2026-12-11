@@ -146,6 +146,22 @@ func AutoscalingConfig_AutoscalingTargets_v1beta1_ToProto(mapCtx *direct.MapCont
 	out.TotalCpuUtilizationPercent = direct.ValueOf(in.TotalCPUUtilizationPercent)
 	return out
 }
+func BackupInstancePartition_v1alpha1_FromProto(mapCtx *direct.MapContext, in *databasepb.BackupInstancePartition) *krmspannerv1alpha1.BackupInstancePartition {
+	if in == nil {
+		return nil
+	}
+	out := &krmspannerv1alpha1.BackupInstancePartition{}
+	out.InstancePartition = direct.LazyPtr(in.GetInstancePartition())
+	return out
+}
+func BackupInstancePartition_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmspannerv1alpha1.BackupInstancePartition) *databasepb.BackupInstancePartition {
+	if in == nil {
+		return nil
+	}
+	out := &databasepb.BackupInstancePartition{}
+	out.InstancePartition = direct.ValueOf(in.InstancePartition)
+	return out
+}
 func BackupScheduleSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *databasepb.BackupScheduleSpec) *krmspannerv1alpha1.BackupScheduleSpec {
 	if in == nil {
 		return nil
@@ -300,6 +316,26 @@ func CrontabSpecObservedState_v1beta1_ToProto(mapCtx *direct.MapContext, in *krm
 	// MISSING: Text
 	out.TimeZone = direct.ValueOf(in.TimeZone)
 	out.CreationWindow = direct.StringDuration_ToProto(mapCtx, in.CreationWindow)
+	return out
+}
+func EncryptionInfoObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *databasepb.EncryptionInfo) *krmspannerv1alpha1.EncryptionInfoObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmspannerv1alpha1.EncryptionInfoObservedState{}
+	out.EncryptionType = direct.Enum_FromProto(mapCtx, in.GetEncryptionType())
+	out.EncryptionStatus = direct.Status_FromProto(mapCtx, in.GetEncryptionStatus())
+	out.KMSKeyVersion = direct.LazyPtr(in.GetKmsKeyVersion())
+	return out
+}
+func EncryptionInfoObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmspannerv1alpha1.EncryptionInfoObservedState) *databasepb.EncryptionInfo {
+	if in == nil {
+		return nil
+	}
+	out := &databasepb.EncryptionInfo{}
+	out.EncryptionType = direct.Enum_ToProto[databasepb.EncryptionInfo_Type](mapCtx, in.EncryptionType)
+	out.EncryptionStatus = direct.Status_ToProto(mapCtx, in.EncryptionStatus)
+	out.KmsKeyVersion = direct.ValueOf(in.KMSKeyVersion)
 	return out
 }
 func FullBackupSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *databasepb.FullBackupSpec) *krmspannerv1alpha1.FullBackupSpec {
@@ -468,6 +504,52 @@ func ReplicaSelection_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmspannerv
 	// MISSING: ReplicaType
 	return out
 }
+func SpannerBackupObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *databasepb.Backup) *krmspannerv1alpha1.SpannerBackupObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmspannerv1alpha1.SpannerBackupObservedState{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.SizeBytes = direct.LazyPtr(in.GetSizeBytes())
+	out.FreeableSizeBytes = direct.LazyPtr(in.GetFreeableSizeBytes())
+	out.ExclusiveSizeBytes = direct.LazyPtr(in.GetExclusiveSizeBytes())
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	out.ReferencingDatabases = in.ReferencingDatabases
+	out.EncryptionInfo = EncryptionInfoObservedState_v1alpha1_FromProto(mapCtx, in.GetEncryptionInfo())
+	out.EncryptionInformation = direct.Slice_FromProto(mapCtx, in.EncryptionInformation, EncryptionInfoObservedState_v1alpha1_FromProto)
+	out.DatabaseDialect = direct.Enum_FromProto(mapCtx, in.GetDatabaseDialect())
+	out.ReferencingBackups = in.ReferencingBackups
+	out.MaxExpireTime = direct.StringTimestamp_FromProto(mapCtx, in.GetMaxExpireTime())
+	out.BackupSchedules = in.BackupSchedules
+	out.IncrementalBackupChainID = direct.LazyPtr(in.GetIncrementalBackupChainId())
+	out.OldestVersionTime = direct.StringTimestamp_FromProto(mapCtx, in.GetOldestVersionTime())
+	out.InstancePartitions = direct.Slice_FromProto(mapCtx, in.InstancePartitions, BackupInstancePartition_v1alpha1_FromProto)
+	return out
+}
+func SpannerBackupObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmspannerv1alpha1.SpannerBackupObservedState) *databasepb.Backup {
+	if in == nil {
+		return nil
+	}
+	out := &databasepb.Backup{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.SizeBytes = direct.ValueOf(in.SizeBytes)
+	out.FreeableSizeBytes = direct.ValueOf(in.FreeableSizeBytes)
+	out.ExclusiveSizeBytes = direct.ValueOf(in.ExclusiveSizeBytes)
+	out.State = direct.Enum_ToProto[databasepb.Backup_State](mapCtx, in.State)
+	out.ReferencingDatabases = in.ReferencingDatabases
+	out.EncryptionInfo = EncryptionInfoObservedState_v1alpha1_ToProto(mapCtx, in.EncryptionInfo)
+	out.EncryptionInformation = direct.Slice_ToProto(mapCtx, in.EncryptionInformation, EncryptionInfoObservedState_v1alpha1_ToProto)
+	out.DatabaseDialect = direct.Enum_ToProto[databasepb.DatabaseDialect](mapCtx, in.DatabaseDialect)
+	out.ReferencingBackups = in.ReferencingBackups
+	out.MaxExpireTime = direct.StringTimestamp_ToProto(mapCtx, in.MaxExpireTime)
+	out.BackupSchedules = in.BackupSchedules
+	out.IncrementalBackupChainId = direct.ValueOf(in.IncrementalBackupChainID)
+	out.OldestVersionTime = direct.StringTimestamp_ToProto(mapCtx, in.OldestVersionTime)
+	out.InstancePartitions = direct.Slice_ToProto(mapCtx, in.InstancePartitions, BackupInstancePartition_v1alpha1_ToProto)
+	return out
+}
 func SpannerBackupScheduleObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *databasepb.BackupSchedule) *krmspannerv1alpha1.SpannerBackupScheduleObservedState {
 	if in == nil {
 		return nil
@@ -562,6 +644,28 @@ func SpannerBackupScheduleSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *kr
 	if oneof := IncrementalBackupSpec_v1beta1_ToProto(mapCtx, in.IncrementalBackupSpec); oneof != nil {
 		out.BackupTypeSpec = &databasepb.BackupSchedule_IncrementalBackupSpec{IncrementalBackupSpec: oneof}
 	}
+	return out
+}
+func SpannerBackupSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *databasepb.Backup) *krmspannerv1alpha1.SpannerBackupSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmspannerv1alpha1.SpannerBackupSpec{}
+	out.Database = direct.LazyPtr(in.GetDatabase())
+	out.VersionTime = direct.StringTimestamp_FromProto(mapCtx, in.GetVersionTime())
+	out.ExpireTime = direct.StringTimestamp_FromProto(mapCtx, in.GetExpireTime())
+	// MISSING: Name
+	return out
+}
+func SpannerBackupSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmspannerv1alpha1.SpannerBackupSpec) *databasepb.Backup {
+	if in == nil {
+		return nil
+	}
+	out := &databasepb.Backup{}
+	out.Database = direct.ValueOf(in.Database)
+	out.VersionTime = direct.StringTimestamp_ToProto(mapCtx, in.VersionTime)
+	out.ExpireTime = direct.StringTimestamp_ToProto(mapCtx, in.ExpireTime)
+	// MISSING: Name
 	return out
 }
 func SpannerInstanceConfigObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InstanceConfig) *krmspannerv1alpha1.SpannerInstanceConfigObservedState {
