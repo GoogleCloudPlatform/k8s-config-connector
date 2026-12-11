@@ -6,6 +6,7 @@ spec:
   location: "us-east4"
   projectRef:
     external: "${projectId}"
-  description: "Updated RunInstance description"
+  labels:
+    test-label: "updated"
   containers:
   - image: "us-docker.pkg.dev/cloudrun/container/hello"

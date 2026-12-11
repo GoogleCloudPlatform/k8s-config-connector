@@ -182,6 +182,13 @@ func (a *InstanceAdapter) Create(ctx context.Context, createOp *directbase.Creat
 	return createOp.UpdateStatus(ctx, status, nil)
 }
 
+func normalizeInstanceSpec(ctx context.Context, pb *runpb.Instance) error {
+	// Cloud Run Instance API does not persist or return description in GET responses.
+	// Clear it during spec comparison to avoid an infinite update loop.
+	pb.Description = ""
+	return nil
+}
+
 // Update updates the resource in GCP based on `spec` and update the Config Connector object `status` based on the GCP response.
 func (a *InstanceAdapter) Update(ctx context.Context, updateOp *directbase.UpdateOperation) error {
 	log := klog.FromContext(ctx)
@@ -193,7 +200,7 @@ func (a *InstanceAdapter) Update(ctx context.Context, updateOp *directbase.Updat
 		a.actual,
 		RunInstanceSpec_v1alpha1_FromProto,
 		RunInstanceSpec_v1alpha1_ToProto,
-		nil,
+		normalizeInstanceSpec,
 	)
 	if err != nil {
 		return err

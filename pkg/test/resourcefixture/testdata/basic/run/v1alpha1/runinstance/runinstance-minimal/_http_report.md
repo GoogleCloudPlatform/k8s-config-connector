@@ -2,15 +2,15 @@
 
 - **Primary Resource:** `RunInstance` (`run.cnrm.cloud.google.com/v1alpha1`)
 - **Resource Name:** `runinstance-${uniqueId}`
-- **Source Log:** `_http.log` (10 total HTTP entries, 0 dependency entries)
+- **Source Log:** `_http.log` (9 total HTTP entries, 0 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:f6631726aac7e52c`
+- **Integrity Hash:** `sha256:aa6226b9fa0a3ed8`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
 | Field | Change (`create` -> `update`) | Sent in Update? | Final GCP State |
 | :--- | :--- | :--- | :--- |
-| `spec.description` | **from:** *(unset)*<br>**to:** `"Updated RunInstance description"` | Yes (#5 `PATCH`) | Yes |
+| `spec.labels.test-label` | **from:** *(unset)*<br>**to:** `"updated"` | Yes (#5 `PATCH`) | Yes |
 
 ## 2. Primary Resource RPC Summary
 
@@ -19,9 +19,9 @@
 | 1 | `CREATE` | `GET` `404` | `.../locations/us-east4/instances/`<br>`runinstance-${uniqueId}` | Pre-create existence check |
 | 2 | `CREATE` | `POST` `200` | `.../locations/us-east4/instances`<br>`?instanceId=runinstance-${uniqueId}` | LRO: create -> done (#3)<br>Created resource |
 | 4 | `UPDATE` | `GET` `200` | `.../locations/us-east4/instances/`<br>`runinstance-${uniqueId}` | Pre-update read |
-| 5 | `UPDATE` | `PATCH` `200` | `.../locations/us-east4/instances/`<br>`runinstance-${uniqueId}` | LRO: update -> done (#6..#7)<br>updateMask: description |
-| 8 | `DELETE` | `GET` `200` | `.../locations/us-east4/instances/`<br>`runinstance-${uniqueId}` | Pre-delete read |
-| 9 | `DELETE` | `DELETE` `200` | `.../locations/us-east4/instances/`<br>`runinstance-${uniqueId}` | LRO: delete -> done (#10)<br>Deleted resource |
+| 5 | `UPDATE` | `PATCH` `200` | `.../locations/us-east4/instances/`<br>`runinstance-${uniqueId}` | LRO: update -> done (#6)<br>updateMask: labels |
+| 7 | `DELETE` | `GET` `200` | `.../locations/us-east4/instances/`<br>`runinstance-${uniqueId}` | Pre-delete read |
+| 8 | `DELETE` | `DELETE` `200` | `.../locations/us-east4/instances/`<br>`runinstance-${uniqueId}` | LRO: delete -> done (#9)<br>Deleted resource |
 
 ## 3. Automated Validation Checks
 

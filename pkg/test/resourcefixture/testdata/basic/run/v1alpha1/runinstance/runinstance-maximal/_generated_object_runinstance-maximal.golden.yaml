@@ -27,7 +27,7 @@ spec:
       limits:
         cpu: 2000m
         memory: 2048Mi
-  description: Updated Maximal RunInstance description
+  description: Maximal RunInstance description
   labels:
     env: test-updated
   launchStage: GA
@@ -76,7 +76,7 @@ status:
     satisfiesPzs: true
     terminalCondition:
       lastTransitionTime: "1970-01-01T00:00:00Z"
-      message: Started instance in 7.47s.
+      message: Started instance in 6.71s.
       state: CONDITION_SUCCEEDED
       type: Running
     uid: 0123456789abcdef

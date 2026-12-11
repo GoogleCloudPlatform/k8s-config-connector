@@ -6,7 +6,7 @@ spec:
   location: "us-east4"
   projectRef:
     external: "${projectId}"
-  description: "Updated Maximal RunInstance description"
+  description: "Maximal RunInstance description"
   labels:
     env: "test-updated"
   annotations:
