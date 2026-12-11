@@ -223,6 +223,8 @@ func ObservabilitySettingObservedState_ToProto(mapCtx *direct.MapContext, in *kr
 	// MISSING: KMSKeyName
 	return out
 }
+
+/* found existing non-generated mapping function "ObservabilitySettingSpec_FromProto", skipping
 func ObservabilitySettingSpec_FromProto(mapCtx *direct.MapContext, in *pb.Settings) *krm.ObservabilitySettingSpec {
 	if in == nil {
 		return nil
@@ -233,16 +235,22 @@ func ObservabilitySettingSpec_FromProto(mapCtx *direct.MapContext, in *pb.Settin
 	// MISSING: KMSKeyName
 	return out
 }
-func ObservabilitySettingSpec_ToProto(mapCtx *direct.MapContext, in *krm.ObservabilitySettingSpec) *pb.Settings {
-	if in == nil {
-		return nil
+*/
+
+/*
+found existing non-generated mapping function "ObservabilitySettingSpec_ToProto", skipping
+
+	func ObservabilitySettingSpec_ToProto(mapCtx *direct.MapContext, in *krm.ObservabilitySettingSpec) *pb.Settings {
+		if in == nil {
+			return nil
+		}
+		out := &pb.Settings{}
+		// MISSING: Name
+		out.DefaultStorageLocation = direct.ValueOf(in.DefaultStorageLocation)
+		// MISSING: KMSKeyName
+		return out
 	}
-	out := &pb.Settings{}
-	// MISSING: Name
-	out.DefaultStorageLocation = direct.ValueOf(in.DefaultStorageLocation)
-	// MISSING: KMSKeyName
-	return out
-}
+*/
 func ObservabilityTraceScopeObservedState_FromProto(mapCtx *direct.MapContext, in *pb.TraceScope) *krm.ObservabilityTraceScopeObservedState {
 	if in == nil {
 		return nil

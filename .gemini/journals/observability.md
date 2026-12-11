@@ -108,5 +108,21 @@
   6. Added comprehensive unit tests in `observabilityscope_identity_test.go` covering `GetIdentity()`.
   7. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...` and verified all apichecks pass cleanly.
 
+### [2026-12-10] ObservabilitySetting Direct Controller, Fuzzer, and E2E Fixtures
+- **Context**: Generated direct controller, round-trip fuzzer, and recorded minimal/maximal E2E fixtures against real GCP for `ObservabilitySetting`.
+- **Learnings & Decisions**:
+  1. Generated controller `pkg/controller/direct/observability/observabilitysetting_controller.go` and fuzzer `pkg/controller/direct/observability/observabilitysetting_fuzzer.generated.go` via one-shot `controllerbuilder generate-controller` and `generate-fuzzer` with `--prepopulate-resource`.
+  2. Implemented handwritten mapper functions `ObservabilitySettingSpec_FromProto` and `ObservabilitySettingSpec_ToProto` in `observabilitysetting_mapper.go` to support bidirectional translation of `KMSKeyRef` (`kmsv1beta1.KMSCryptoKeyRef`), and marked `.kms_key_name` as a spec field in the fuzzer.
+  3. Registered `ObservabilitySetting` in `pkg/controller/resourceconfig/static_config.go` and verified 200-seed round-trip fuzzer passed cleanly (`TestFocusedMappers/ObservabilitySetting`).
+  4. Singleton & non-deletable lifecycle: `ObservabilitySetting` represents settings per container (project/folder/org) and location. There is no `DeleteSettings` RPC in GCP; deletion is not supported. Registered `ObservabilitySetting` in `pkg/test/httplogreport/fixture/loader.go` under `IsNonDeletable()`.
+  5. Real GCP API nuances:
+     - `defaultStorageLocation` can only be set or updated for the `global` location.
+     - `kmsKeyName` cannot be updated for the `global` location.
+     - Clearing `defaultStorageLocation` requires an ancestor setting to be configured.
+  6. Created minimal fixture with `projectRef` and `location: global`.
+  7. Created maximal fixture with `projectRef`, `location: global`, and mutable `defaultStorageLocation` updating from `us-east1` to `us-central1`.
+  8. Recorded authentic golden logs (`_http.log`, `_http_report.md`, golden objects, and CAIS identities) against real GCP project `cnrm-barni-4`, passing all 7/7 HTTP log validation checks and re-reconciliation tests.
+  9. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...` clearing covered fields.
+
 
 
