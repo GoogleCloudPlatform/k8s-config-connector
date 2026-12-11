@@ -4,7 +4,7 @@
 - **Resource Name:** `alloydbbackup-${uniqueId} (resourceID: alloydbbackup${uniqueId})`
 - **Source Log:** `_http.log` (63 total HTTP entries, 57 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:62f855bf338cf409`
+- **Integrity Hash:** `sha256:5dae79093812e3d8`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

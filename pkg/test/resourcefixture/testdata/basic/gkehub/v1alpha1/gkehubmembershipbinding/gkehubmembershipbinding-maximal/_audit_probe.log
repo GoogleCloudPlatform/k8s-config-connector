@@ -60,7 +60,7 @@ X-Gfe-Server: ESF
       "allowExternalTraffic": false,
       "enableK8sCertsViaDns": false,
       "enableK8sTokensViaDns": false,
-      "endpoint": "gke-2c295d9dd3d4486290248bd57ee46769da5c-${projectNumber}.us-central1-a.gke.goog"
+      "endpoint": "gke-7892340399c440f3aa769487855eb6b6ff01-${projectNumber}.us-central1-a.gke.goog"
     },
     "ipEndpointsConfig": {
       "authorizedNetworksConfig": {
@@ -276,7 +276,7 @@ X-Gfe-Server: ESF
           "nodeMetadata": "GKE_METADATA_SERVER"
         }
       },
-      "etag": "85710956-0d17-4b52-bbf8-2185e132589f",
+      "etag": "abcdef0123A=",
       "initialNodeCount": 1,
       "instanceGroupUrls": [
         "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-abcdef-normalized-grp"
@@ -299,7 +299,7 @@ X-Gfe-Server: ESF
         "networkTierConfig": {
           "networkTier": "NETWORK_TIER_DEFAULT"
         },
-        "podIpv4CidrBlock": "10.40.0.0/14",
+        "podIpv4CidrBlock": "10.68.0.0/14",
         "podIpv4RangeUtilization": 0.001,
         "podRange": "gke-containercluster-${uniqueId}-pods-7b2f8c84",
         "subnetwork": "projects/${projectId}/regions/us-central1/subnetworks/default"
@@ -371,7 +371,7 @@ X-Audit-Probe: true
 X-Gfe-Server: ESF
 
 {
-  "baseInstanceName": "gke-containercluster-dj3-default-pool-105fd09b",
+  "baseInstanceName": "gke-containercluster-yvo-default-pool-ef9f8966",
   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
   "currentActions": {
     "abandoning": 1,
@@ -397,7 +397,7 @@ X-Gfe-Server: ESF
     "forceUpdateOnRepair": "YES",
     "onFailedHealthCheck": "DEFAULT_ACTION"
   },
-  "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-containercluster-dj3-default-pool-105fd09b",
+  "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-containercluster-yvo-default-pool-ef9f8966",
   "kind": "compute#instanceGroupManager",
   "listManagedInstancesResults": "PAGINATED",
   "name": "gke-containercluster-abcdef-normalized-grp",
@@ -445,7 +445,7 @@ X-Gfe-Server: ESF
   },
   "versions": [
     {
-      "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-containercluster-dj3-default-pool-105fd09b",
+      "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-containercluster-yvo-default-pool-ef9f8966",
       "targetSize": {
         "calculated": 1
       }
@@ -479,11 +479,11 @@ X-Gfe-Server: ESF
       "memoryMb": 4109,
       "nodeCount": 1,
       "nodeProviderId": "gce",
-      "updateTime": "2026-12-09T20:35:00.440833090Z",
+      "updateTime": "2024-04-01T12:34:56.123456Z",
       "vcpuCount": 2
     }
   },
-  "externalId": "8f290e88-69a8-4fea-9677-ef8a071311a5",
+  "externalId": "c772f869-1d6c-4d50-a92e-816c48322246",
   "infrastructureType": "MULTI_CLOUD",
   "labels": {
     "cnrm-test": "true",
@@ -491,7 +491,7 @@ X-Gfe-Server: ESF
   },
   "monitoringConfig": {
     "cluster": "containercluster-${uniqueId}",
-    "clusterHash": "2c295d9dd3d4486290248bd57ee46769da5c416c26f04558b1ee35375c1402ec",
+    "clusterHash": "7892340399c440f3aa769487855eb6b6ff01d5d5288947a2ab5ac57d1881fb4c",
     "kubernetesMetricsPrefix": "kubernetes.io",
     "location": "us-central1-a",
     "projectId": "${projectId}"

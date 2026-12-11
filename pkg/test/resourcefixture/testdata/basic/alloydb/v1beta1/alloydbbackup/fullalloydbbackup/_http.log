@@ -1212,7 +1212,9 @@ X-Xss-Protection: 0
       }
     },
     "createTime": "2024-04-01T12:34:56.123456Z",
-    "gcaConfig": {},
+    "gcaConfig": {
+      "gcaEntitlement": "GCA_STANDARD"
+    },
     "geminiConfig": {},
     "instanceType": "PRIMARY",
     "ipAddress": "10.1.2.3",
@@ -1363,21 +1365,21 @@ X-Xss-Protection: 0
   "response": {
     "@type": "type.googleapis.com/google.cloud.alloydb.v1beta.Backup",
     "clusterName": "projects/${projectNumber}/locations/europe-west10/clusters/alloydbcluster${uniqueId}",
-    "clusterUid": "ad599a7b-98d1-4ded-b645-5ba70b15d4d3",
-    "createCompletionTime": "2026-12-09T22:33:46.188775381Z",
+    "clusterUid": "11111111-1111-1111-1111-111111111111",
+    "createCompletionTime": "2024-04-01T12:34:56.123456Z",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "databaseVersion": "POSTGRES_18",
     "encryptionInfo": {
       "encryptionType": "GOOGLE_DEFAULT_ENCRYPTION"
     },
-    "expiryTime": "2027-12-09T22:33:22.607024Z",
+    "expiryTime": "2024-04-01T12:34:56.123456Z",
     "labels": {
       "cnrm-test": "true",
       "managed-by-cnrm": "true"
     },
     "name": "projects/${projectId}/locations/europe-west10/backups/alloydbbackup${uniqueId}",
     "reconciling": false,
-    "sizeBytes": "58281905",
+    "sizeBytes": "12345678",
     "state": "READY",
     "type": "ON_DEMAND",
     "uid": "111111111111111111111",
@@ -1403,21 +1405,21 @@ X-Xss-Protection: 0
 
 {
   "clusterName": "projects/${projectId}/locations/europe-west10/clusters/alloydbcluster${uniqueId}",
-  "clusterUid": "ad599a7b-98d1-4ded-b645-5ba70b15d4d3",
-  "createCompletionTime": "2026-12-09T22:33:46.188775381Z",
+  "clusterUid": "11111111-1111-1111-1111-111111111111",
+  "createCompletionTime": "2024-04-01T12:34:56.123456Z",
   "createTime": "2024-04-01T12:34:56.123456Z",
   "databaseVersion": "POSTGRES_18",
   "encryptionInfo": {
     "encryptionType": "GOOGLE_DEFAULT_ENCRYPTION"
   },
-  "expiryTime": "2027-12-09T22:33:22.607024Z",
+  "expiryTime": "2024-04-01T12:34:56.123456Z",
   "labels": {
     "cnrm-test": "true",
     "managed-by-cnrm": "true"
   },
   "name": "projects/${projectId}/locations/europe-west10/backups/alloydbbackup${uniqueId}",
   "reconciling": false,
-  "sizeBytes": "58281905",
+  "sizeBytes": "12345678",
   "state": "READY",
   "type": "ON_DEMAND",
   "uid": "111111111111111111111",
@@ -1513,7 +1515,9 @@ X-Xss-Protection: 0
     }
   },
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "gcaConfig": {},
+  "gcaConfig": {
+    "gcaEntitlement": 1
+  },
   "geminiConfig": {},
   "instanceType": 1,
   "ipAddress": "10.1.2.3",
@@ -1675,6 +1679,9 @@ X-Xss-Protection: 0
       ]
     }
   },
+  "certificateAuthorityInfo": {
+    "rootCaCert": "-----BEGIN CERTIFICATE-----\nMIICRzCCAe2gAwIBAgIUAPtMFdvRovzfqDjzg5pysbKNutowCgYIKoZIzj0EAwIw\ncTELMAkGA1UEBhMCVVMxCzAJBgNVBAgTAkNBMRIwEAYDVQQHEwlTdW5ueXZhbGUx\nEzARBgNVBAoTCkdvb2dsZSBMTEMxFTATBgNVBAsTDEdvb2dsZSBDbG91ZDEVMBMG\nA1UEAxMMcm9vdC5hbGxveWRiMB4XDTI2MTIxMDIzNDAyOVoXDTM2MTIxMDIzNDAy\nOFowcTELMAkGA1UEBhMCVVMxCzAJBgNVBAgTAkNBMRIwEAYDVQQHEwlTdW5ueXZh\nbGUxEzARBgNVBAoTCkdvb2dsZSBMTEMxFTATBgNVBAsTDEdvb2dsZSBDbG91ZDEV\nMBMGA1UEAxMMcm9vdC5hbGxveWRiMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE\nUgUwd/xF1qW0AtFPcyJelrrb2zGBO9ccKib5V38RwdeZmI49mhnD4ZInfonb8dHT\nEk4kyfZpMxestugTrrDmy6NjMGEwDgYDVR0PAQH/BAQDAgEGMA8GA1UdEwEB/wQF\nMAMBAf8wHQYDVR0OBBYEFMG+jVt1hluoJ5A5qXQSNWCHlfVrMB8GA1UdIwQYMBaA\nFMG+jVt1hluoJ5A5qXQSNWCHlfVrMAoGCCqGSM49BAMCA0gAMEUCIDw7RQCBGfEs\npxxSjlqsERarBFeVe1qorrihBRpITsIWAiEA2KzrEo1Nt+fA3nO7eONBj0tYwq3T\nVRedDDPLWd8N8S0=\n-----END CERTIFICATE-----\n"
+  },
   "clusterType": "PRIMARY",
   "continuousBackupConfig": {
     "enabled": true,
@@ -1713,7 +1720,7 @@ X-Xss-Protection: 0
   "networkConfig": {
     "network": "projects/${projectNumber}/global/networks/${networkID}"
   },
-  "reconciling": true,
+  "reconciling": false,
   "serviceAccountEmail": "c-${projectNumber}-12345678@gcp-sa-alloydb.iam.gserviceaccount.com",
   "state": "READY",
   "subscriptionType": "STANDARD",

@@ -4,7 +4,7 @@
 - **Resource Name:** `gkehubmembershipbinding-${uniqueId}`
 - **Source Log:** `_http.log` (33 total HTTP entries, 24 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:05a08453cfcb15bc`
+- **Integrity Hash:** `sha256:96c950f4a78b1a97`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
