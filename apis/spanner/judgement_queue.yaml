@@ -25,23 +25,31 @@ entries:
     group: spanner.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: 'triaged SpannerBackup: modelled spec.parentRef (*v1beta1.SpannerInstanceRef) and spec.databaseRef (*v1beta1.SpannerDatabaseRef)'
   - kind: SpannerBackup
     group: spanner.cnrm.cloud.google.com
     reason: identity-root-unknown
     detail: pattern "projects/{project}/instances/{instance}/backups/{backup}" contains ancestor segment(s) instances/{instance} with no matching reference or field on SpannerBackupSpec
-    status: open
+    status: resolved
+    resolution: edited
+    note: 'modelled as spec.parentRef (*v1beta1.SpannerInstanceRef); removed ProjectRef'
   - kind: SpannerBackup
     group: spanner.cnrm.cloud.google.com
     reason: parent-ref-not-modelled
     detail: the parent is projects/{project}/instances/{instance}, and no InstanceRef type exists to point at; add the parent resource first, then model this as a reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: 'reused existing v1beta1.SpannerInstanceRef for spec.parentRef'
   - kind: SpannerBackup
     group: spanner.cnrm.cloud.google.com
     field: .spec.database
     reason: authoritative-proto-reference
     detail: the proto marks this field as a reference to spanner.googleapis.com/Database (google.api.resource_reference); confirm whether it should be a KCC reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: 'converted to databaseRef (*v1beta1.SpannerDatabaseRef)'
   - kind: SpannerInstancePartition
     group: spanner.cnrm.cloud.google.com
     reason: untriaged-bulk-generation

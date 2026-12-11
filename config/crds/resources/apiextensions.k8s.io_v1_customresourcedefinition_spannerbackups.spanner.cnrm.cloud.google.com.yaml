@@ -61,22 +61,11 @@ spec:
           spec:
             description: SpannerBackupSpec defines the desired state of SpannerBackup
             properties:
-              database:
+              databaseRef:
                 description: Required for the [CreateBackup][google.spanner.admin.database.v1.DatabaseAdmin.CreateBackup]
                   operation. Name of the database from which this backup was created.
                   This needs to be in the same instance as the backup. Values are
                   of the form `projects/<project>/instances/<instance>/databases/<database>`.
-                type: string
-              expireTime:
-                description: Required for the [CreateBackup][google.spanner.admin.database.v1.DatabaseAdmin.CreateBackup]
-                  operation. The expiration time of the backup, with microseconds
-                  granularity that must be at least 6 hours and at most 366 days from
-                  the time the CreateBackup request is processed. Once the `expire_time`
-                  has passed, the backup is eligible to be automatically deleted by
-                  Cloud Spanner to free the resources used by the backup.
-                type: string
-              projectRef:
-                description: The project that this resource belongs to.
                 oneOf:
                 - not:
                     required:
@@ -93,20 +82,55 @@ spec:
                   - external
                 properties:
                   external:
-                    description: The `projectID` field of a project, when not managed
-                      by Config Connector.
-                    type: string
-                  kind:
-                    description: The kind of the Project resource; optional but must
-                      be `Project` if provided.
+                    description: A reference to an externally managed SpannerDatabase
+                      resource. Should be in the format "projects/{{projectID}}/instances/{{instanceID}}/databases/{{databaseID}}".
                     type: string
                   name:
-                    description: The `name` field of a `Project` resource.
+                    description: The name of a SpannerDatabase resource.
                     type: string
                   namespace:
-                    description: The `namespace` field of a `Project` resource.
+                    description: The namespace of a SpannerDatabase resource.
                     type: string
                 type: object
+              expireTime:
+                description: Required for the [CreateBackup][google.spanner.admin.database.v1.DatabaseAdmin.CreateBackup]
+                  operation. The expiration time of the backup, with microseconds
+                  granularity that must be at least 6 hours and at most 366 days from
+                  the time the CreateBackup request is processed. Once the `expire_time`
+                  has passed, the backup is eligible to be automatically deleted by
+                  Cloud Spanner to free the resources used by the backup.
+                type: string
+              parentRef:
+                description: The SpannerInstance that this SpannerBackup belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: A reference to an externally managed SpannerInstance
+                      resource. Should be in the format "projects/{{projectID}}/instances/{{instanceID}}".
+                    type: string
+                  name:
+                    description: The name of a SpannerInstance resource.
+                    type: string
+                  namespace:
+                    description: The namespace of a SpannerInstance resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: parentRef is immutable
+                  rule: self == oldSelf
               resourceID:
                 description: The SpannerBackup name. If not given, the metadata.name
                   will be used.
@@ -118,7 +142,8 @@ spec:
                   to the `create_time` of the backup.
                 type: string
             required:
-            - projectRef
+            - databaseRef
+            - parentRef
             type: object
           status:
             description: SpannerBackupStatus defines the config connector machine

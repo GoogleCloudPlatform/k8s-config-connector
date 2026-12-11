@@ -20,7 +20,7 @@
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/spanner/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -31,18 +31,22 @@ var SpannerBackupGVK = GroupVersion.WithKind("SpannerBackup")
 // +kcc:spec:proto=google.spanner.admin.database.v1.Backup
 // +kcc:required-from-proto
 type SpannerBackupSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
+	// The SpannerInstance that this SpannerBackup belongs to.
+	// +required
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="parentRef is immutable"
+	ParentRef *v1beta1.SpannerInstanceRef `json:"parentRef"`
 
 	// The SpannerBackup name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
+
 	// Required for the
 	//  [CreateBackup][google.spanner.admin.database.v1.DatabaseAdmin.CreateBackup]
 	//  operation. Name of the database from which this backup was created. This
 	//  needs to be in the same instance as the backup. Values are of the form
 	//  `projects/<project>/instances/<instance>/databases/<database>`.
 	// +kcc:proto:field=google.spanner.admin.database.v1.Backup.database
-	Database *string `json:"database,omitempty"`
+	// +required
+	DatabaseRef *v1beta1.SpannerDatabaseRef `json:"databaseRef,omitempty"`
 
 	// The backup will contain an externally consistent copy of the database at
 	//  the timestamp specified by `version_time`. If `version_time` is not
