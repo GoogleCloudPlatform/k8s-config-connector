@@ -569,6 +569,26 @@ func RetailControlSpec_ToProto(mapCtx *direct.MapContext, in *krm.RetailControlS
 	out.SearchSolutionUseCase = direct.EnumSlice_ToProto[pb.SearchSolutionUseCase](mapCtx, in.SearchSolutionUseCase)
 	return out
 }
+func RetailGenerativeQuestionsFeatureConfigSpec_FromProto(mapCtx *direct.MapContext, in *pb.GenerativeQuestionsFeatureConfig) *krm.RetailGenerativeQuestionsFeatureConfigSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.RetailGenerativeQuestionsFeatureConfigSpec{}
+	out.Catalog = direct.LazyPtr(in.GetCatalog())
+	out.FeatureEnabled = direct.LazyPtr(in.GetFeatureEnabled())
+	out.MinimumProducts = direct.LazyPtr(in.GetMinimumProducts())
+	return out
+}
+func RetailGenerativeQuestionsFeatureConfigSpec_ToProto(mapCtx *direct.MapContext, in *krm.RetailGenerativeQuestionsFeatureConfigSpec) *pb.GenerativeQuestionsFeatureConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GenerativeQuestionsFeatureConfig{}
+	out.Catalog = direct.ValueOf(in.Catalog)
+	out.FeatureEnabled = direct.ValueOf(in.FeatureEnabled)
+	out.MinimumProducts = direct.ValueOf(in.MinimumProducts)
+	return out
+}
 func RetailModelObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Model) *krm.RetailModelObservedState {
 	if in == nil {
 		return nil

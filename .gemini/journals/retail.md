@@ -1,5 +1,13 @@
 # Retail Service Journal
 
+## RetailGenerativeQuestionsFeatureConfig
+- Greenfield Step 1a prepopulated via `generate-types` and `generate-identity` for `google.cloud.retail.v2.GenerativeQuestionsFeatureConfig`.
+- Backing proto: `google.cloud.retail.v2.GenerativeQuestionsFeatureConfig`.
+- API endpoints: `GetGenerativeQuestionsFeatureConfig` / `UpdateGenerativeQuestionsFeatureConfig` under `v2/{catalog=projects/*/locations/*/catalogs/*}/generativeQuestionFeature`.
+- Added `RetailGenerativeQuestionsFeatureConfig` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+- Synchronized `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+- Emitted open triage entries in `apis/retail/judgement_queue.yaml` for Step 1b triage.
+
 ## RetailAttributesConfig
 - Greenfield Step 1a prepopulated via `generate-types`, `generate-identity`, and `generate-mapper` for `google.cloud.retail.v2.AttributesConfig`.
 - Resource URL pattern: `projects/{project}/locations/{location}/catalogs/{catalog}/attributesConfig`.
