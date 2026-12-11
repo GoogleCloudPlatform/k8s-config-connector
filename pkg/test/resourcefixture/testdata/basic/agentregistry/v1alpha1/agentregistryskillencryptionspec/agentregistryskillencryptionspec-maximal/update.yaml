@@ -19,6 +19,6 @@ metadata:
 spec:
   projectRef:
     external: ${projectId}
-  location: us-east1
+  location: eu
   cryptoKeyRef:
-    external: projects/${projectId}/locations/us-east1/keyRings/key-ring-${uniqueId}/cryptoKeys/kmscryptokey-2-${uniqueId}
+    external: projects/${projectId}/locations/europe/keyRings/key-ring-${uniqueId}/cryptoKeys/kmscryptokey-2-${uniqueId}

@@ -17,7 +17,7 @@ kind: KMSKeyRing
 metadata:
   name: key-ring-${uniqueId}
 spec:
-  location: us-east1
+  location: europe
 ---
 apiVersion: kms.cnrm.cloud.google.com/v1beta1
 kind: KMSCryptoKey

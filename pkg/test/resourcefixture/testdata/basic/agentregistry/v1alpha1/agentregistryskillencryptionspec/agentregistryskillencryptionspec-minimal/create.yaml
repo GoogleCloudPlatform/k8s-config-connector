@@ -19,6 +19,6 @@ metadata:
 spec:
   projectRef:
     external: ${projectId}
-  location: us-central1
+  location: us
   cryptoKeyRef:
     name: kmscryptokey-1-${uniqueId}
