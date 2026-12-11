@@ -109,23 +109,31 @@ entries:
     group: vmwareengine.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: triaged spec fields, parent reference (*parent.ProjectAndLocationRef), singleton identity, and resource docs link
   - kind: VMwareEngineDNSBindPermission
     group: vmwareengine.cnrm.cloud.google.com
     reason: identity-server-generated-id
     detail: proto marks the resource .name field OUTPUT_ONLY; confirm whether the resource ID is server-generated or client-specified via a Create request *_id parameter
-    status: open
+    status: resolved
+    resolution: accepted
+    note: confirmed singleton resource with fixed URL ending in dnsBindPermission; resource identity is determined by project and location and implements identity.IdentityV2
   - kind: VMwareEngineDNSBindPermission
     group: vmwareengine.cnrm.cloud.google.com
     reason: verify-resource-docs-link
     detail: 'none of these loaded as a page ending in /v1/projects.locations.dnsBindPermission: https://docs.cloud.google.com/solutions/vmware-as-a-service/docs/reference/rest/v1/projects.locations.dnsBindPermission'
-    status: open
+    status: resolved
+    resolution: edited
+    note: updated resource-docs URL to https://cloud.google.com/vmware-engine/docs/reference/rest/v1/projects.locations.dnsBindPermission
   - kind: VMwareEngineDNSBindPermission
     group: vmwareengine.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
-    status: open
+    status: resolved
+    resolution: edited
+    note: replaced ProjectRef and Location with inlined *parent.ProjectAndLocationRef; removed inapplicable ResourceID from singleton Spec
   - kind: VMwareEngineLoggingServer
     group: vmwareengine.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
