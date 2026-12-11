@@ -148,6 +148,30 @@ if [[ -n "${WANT_ZONE}" ]]; then
   mv_expect_jq create "settings.locationPreference.zone matches" "${CREATE_RESP}" '.settings.locationPreference.zone' "${WANT_ZONE}"
 fi
 
+HAS_AUTH_NETS="$(jq -r 'if .spec.settings.ipConfiguration.authorizedNetworks then "true" else "false" end' "${SNAP}")"
+if [[ "${HAS_AUTH_NETS}" == "true" ]]; then
+  NOW_UTC="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
+  WANT_ACTIVE_NETS="$(jq -c --arg now "${NOW_UTC}" '
+    [.spec.settings.ipConfiguration.authorizedNetworks[]?
+     | select(.expirationTime == null or .expirationTime == "" or .expirationTime > $now)
+     | {name: .name, value: .value}]
+    | sort_by(.name)
+  ' "${SNAP}")"
+  mv_expect_jq create "active authorizedNetworks matches spec" "${CREATE_RESP}" \
+    '[.settings.ipConfiguration.authorizedNetworks[]? | {name: .name, value: .value}] | sort_by(.name) | tostring' "${WANT_ACTIVE_NETS}"
+
+  WANT_EXPIRED_NAMES="$(jq -r --arg now "${NOW_UTC}" '
+    [.spec.settings.ipConfiguration.authorizedNetworks[]?
+     | select(.expirationTime != null and .expirationTime != "" and .expirationTime < $now)
+     | .name]
+    | .[]
+  ' "${SNAP}" 2>/dev/null || true)"
+  for exp_name in ${WANT_EXPIRED_NAMES}; do
+    mv_expect_jq create "expired authorizedNetwork ${exp_name} omitted from GCP" "${CREATE_RESP}" \
+      "([.settings.ipConfiguration.authorizedNetworks[]? | select(.name == \"${exp_name}\")] | length | tostring)" "0"
+  done
+fi
+
 mv_cli create gcloud-describe-instance -- gcloud sql instances describe "${INST_K8S}" --project="${GCP_PROJECT_ID}" --format=json || true
 
 if [[ "${FUNCTIONAL}" == "1" ]]; then
@@ -170,6 +194,30 @@ if [[ -n "${UPDATE}" ]]; then
   UPD_DISK_SIZE="$(jq -r '.spec.settings.diskSize // empty' "${SNAP_UPD}")"
   if [[ -n "${UPD_DISK_SIZE}" ]]; then
     mv_expect_jq update "settings.dataDiskSizeGb updated" "${UPDATE_RESP}" '(.settings.dataDiskSizeGb | tostring)' "${UPD_DISK_SIZE}"
+  fi
+
+  HAS_AUTH_NETS_UPD="$(jq -r 'if .spec.settings.ipConfiguration.authorizedNetworks then "true" else "false" end' "${SNAP_UPD}")"
+  if [[ "${HAS_AUTH_NETS_UPD}" == "true" ]]; then
+    NOW_UTC="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
+    WANT_ACTIVE_NETS_UPD="$(jq -c --arg now "${NOW_UTC}" '
+      [.spec.settings.ipConfiguration.authorizedNetworks[]?
+       | select(.expirationTime == null or .expirationTime == "" or .expirationTime > $now)
+       | {name: .name, value: .value}]
+      | sort_by(.name)
+    ' "${SNAP_UPD}")"
+    mv_expect_jq update "active authorizedNetworks matches spec" "${UPDATE_RESP}" \
+      '[.settings.ipConfiguration.authorizedNetworks[]? | {name: .name, value: .value}] | sort_by(.name) | tostring' "${WANT_ACTIVE_NETS_UPD}"
+
+    WANT_EXPIRED_NAMES_UPD="$(jq -r --arg now "${NOW_UTC}" '
+      [.spec.settings.ipConfiguration.authorizedNetworks[]?
+       | select(.expirationTime != null and .expirationTime != "" and .expirationTime < $now)
+       | .name]
+      | .[]
+    ' "${SNAP_UPD}" 2>/dev/null || true)"
+    for exp_name in ${WANT_EXPIRED_NAMES_UPD}; do
+      mv_expect_jq update "expired authorizedNetwork ${exp_name} omitted from GCP" "${UPDATE_RESP}" \
+        "([.settings.ipConfiguration.authorizedNetworks[]? | select(.name == \"${exp_name}\")] | length | tostring)" "0"
+    done
   fi
 
   mv_cli update gcloud-describe-instance -- gcloud sql instances describe "${INST_K8S}" --project="${GCP_PROJECT_ID}" --format=json || true
