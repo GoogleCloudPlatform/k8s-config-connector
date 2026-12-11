@@ -1,0 +1,478 @@
+#!/usr/bin/env python3
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+"""Monitors sibling jobs in the current GitHub Actions workflow run from t=0.
+
+Why this exists instead of `needs: [all jobs]`:
+GitHub Actions has no job priority. A traditional collector job with `needs:`
+only enters the org-wide runner FIFO queue *after* all tests finish, where peak
+traffic can stall it behind hundreds of newer PRs' jobs and trigger merge-queue
+timeouts even though every test already passed.
+
+Starting presubmit-gatekeeper at t=0 acquires its runner immediately alongside
+plan-tests, polls the GitHub Actions Jobs API (using per-page ETag caching so
+unchanged pages cost zero rate limit), fails fast as soon as any sibling job
+fails (immediately evicting doomed merge_group entries), and only succeeds once
+every expected static job and matrix family has materialized and completed
+cleanly across a confirmation poll.
+"""
+
+import json
+import os
+import re
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+PASS_CONCLUSIONS = frozenset({"success", "skipped"})
+_LINK_NEXT_RE = re.compile(r'<([^>]+)>;\s*rel="next"')
+
+DEFAULT_PER_PAGE = 50
+DEFAULT_FAST_POLL_SECONDS = 15.0
+DEFAULT_FAST_PHASE_SECONDS = 120.0
+DEFAULT_POLL_SECONDS = 30.0
+DEFAULT_SETTLE_SECONDS = 15.0
+DEFAULT_RERUN_GRACE_SECONDS = 10.0
+DEFAULT_DEADLINE_SECONDS = 70 * 60.0
+DEFAULT_REQUEST_TIMEOUT = 20.0
+MAX_PAGE_RETRIES = 3
+MAX_CONSECUTIVE_POLL_ERRORS = 20
+LOW_RATELIMIT_THRESHOLD = 500
+
+
+def parse_static_jobs(raw):
+    return [item.strip() for item in raw.split(",") if item.strip()]
+
+
+def parse_matrix_prefixes(raw):
+    specs = []
+    for item in raw.split(","):
+        item = item.strip()
+        if not item:
+            continue
+        if ":" in item:
+            prefix, count_str = item.rsplit(":", 1)
+            specs.append((prefix.strip(), int(count_str.strip())))
+        else:
+            specs.append((item, 1))
+    return specs
+
+
+def parse_next_link(link_header):
+    if not link_header:
+        return None
+    m = _LINK_NEXT_RE.search(link_header)
+    return m.group(1) if m else None
+
+
+class JobsFetcher:
+    """Fetches all jobs for a workflow run attempt with per-page ETag caching."""
+
+    def __init__(self, api_url, repo, run_id, run_attempt, token,
+                 per_page=DEFAULT_PER_PAGE, timeout=DEFAULT_REQUEST_TIMEOUT,
+                 sleep_fn=time.sleep):
+        self.api_url = api_url.rstrip("/")
+        parsed = urllib.parse.urlparse(self.api_url)
+        self._allowed_origin = (parsed.scheme, parsed.netloc)
+        self.repo = repo
+        self.run_id = str(run_id)
+        self.run_attempt = str(run_attempt)
+        self.token = token
+        self.per_page = per_page
+        self.timeout = timeout
+        self.sleep_fn = sleep_fn
+        # url -> (etag, jobs_list, next_url)
+        self._cache = {}
+        self.ratelimit_remaining = None
+        self.retry_after = None
+
+    def _first_page_url(self):
+        return (
+            f"{self.api_url}/repos/{self.repo}/actions/runs/{self.run_id}"
+            f"/attempts/{self.run_attempt}/jobs?per_page={self.per_page}"
+        )
+
+    def _validate_url(self, url):
+        parsed = urllib.parse.urlparse(url)
+        if (parsed.scheme, parsed.netloc) != self._allowed_origin:
+            raise ValueError(f"Refusing to send token to unexpected origin: {url}")
+
+    def _fetch_page(self, url):
+        self._validate_url(url)
+        cached = self._cache.get(url)
+        headers = {
+            "Accept": "application/vnd.github+json",
+            "Authorization": f"Bearer {self.token}",
+            "X-GitHub-Api-Version": "2022-11-28",
+            "User-Agent": "kcc-presubmit-gatekeeper",
+        }
+        if cached and cached[0]:
+            headers["If-None-Match"] = cached[0]
+
+        last_err = None
+        for attempt in range(1, MAX_PAGE_RETRIES + 1):
+            req = urllib.request.Request(url, headers=headers)
+            try:
+                with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+                    self._record_ratelimit(resp.headers)
+                    body = json.loads(resp.read().decode("utf-8"))
+                    jobs = body.get("jobs", [])
+                    next_url = parse_next_link(resp.headers.get("Link"))
+                    etag = resp.headers.get("ETag")
+                    if etag:
+                        self._cache[url] = (etag, jobs, next_url)
+                    return jobs, next_url
+            except urllib.error.HTTPError as e:
+                if e.code == 304 and cached is not None:
+                    self._record_ratelimit(e.headers)
+                    return cached[1], cached[2]
+                self._record_ratelimit(e.headers)
+                if e.code in (403, 429) and e.headers:
+                    ra = e.headers.get("Retry-After")
+                    if ra and ra.isdigit():
+                        self.retry_after = int(ra)
+                last_err = e
+                # Only retry transient server / rate-limit errors.
+                if e.code not in (429, 500, 502, 503, 504):
+                    raise
+            except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError) as e:
+                last_err = e
+
+            if attempt < MAX_PAGE_RETRIES:
+                self.sleep_fn(min(2 * attempt, 5))
+
+        raise last_err
+
+    def _record_ratelimit(self, headers):
+        if not headers:
+            return
+        rem = headers.get("X-RateLimit-Remaining")
+        if rem is not None and str(rem).isdigit():
+            self.ratelimit_remaining = int(rem)
+
+    def fetch_jobs(self):
+        self.retry_after = None
+        all_jobs = []
+        seen_ids = set()
+        url = self._first_page_url()
+        pages = 0
+        while url:
+            pages += 1
+            if pages > 50:
+                raise RuntimeError("Exceeded maximum pagination depth (50 pages)")
+            page_jobs, url = self._fetch_page(url)
+            for job in page_jobs:
+                jid = job.get("id")
+                if jid is not None:
+                    if jid in seen_ids:
+                        continue
+                    seen_ids.add(jid)
+                all_jobs.append(job)
+        return all_jobs
+
+
+def evaluate_jobs(jobs, self_job_name, expected_static_jobs, expected_matrix_prefixes):
+    """Evaluates a snapshot of jobs in the current run attempt.
+
+    Returns a dict with:
+      others: sibling jobs (excluding self_job_name)
+      failed: completed sibling jobs whose conclusion is not in PASS_CONCLUSIONS
+      pending: sibling jobs whose status != "completed"
+      missing_static: expected static job names not yet present
+      missing_matrices: list of "prefix* (have/need)" strings not yet met
+      succeeded: count of completed jobs with conclusion == "success"
+      skipped: count of completed jobs with conclusion == "skipped"
+    """
+    others = [j for j in jobs if j.get("name") != self_job_name]
+    failed = []
+    pending = []
+    succeeded = 0
+    skipped = 0
+
+    for j in others:
+        status = j.get("status")
+        conclusion = j.get("conclusion")
+        if status != "completed":
+            pending.append(j)
+        elif conclusion == "success":
+            succeeded += 1
+        elif conclusion == "skipped":
+            skipped += 1
+        else:
+            failed.append(j)
+
+    seen_names = {j.get("name") for j in others}
+    static_set = set(expected_static_jobs)
+    missing_static = [name for name in expected_static_jobs if name not in seen_names]
+
+    missing_matrices = []
+    for prefix, min_count in expected_matrix_prefixes:
+        count = sum(
+            1 for j in others
+            if (j.get("name") or "").startswith(prefix)
+            and j.get("name") not in static_set
+        )
+        if count < min_count:
+            missing_matrices.append(f"{prefix}* ({count}/{min_count})")
+
+    return {
+        "others": others,
+        "failed": failed,
+        "pending": pending,
+        "missing_static": missing_static,
+        "missing_matrices": missing_matrices,
+        "succeeded": succeeded,
+        "skipped": skipped,
+    }
+
+
+def format_failure_details(failed_jobs):
+    lines = ["ERROR: One or more checks failed or were cancelled:"]
+    for j in sorted(failed_jobs, key=lambda x: x.get("name") or ""):
+        name = j.get("name", "<unknown>")
+        conclusion = j.get("conclusion", "<none>")
+        url = j.get("html_url", "")
+        if url:
+            lines.append(f"  - {name}: {conclusion} ({url})")
+        else:
+            lines.append(f"  - {name}: {conclusion}")
+    return "\n".join(lines)
+
+
+def write_step_summary(text):
+    summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if not summary_path:
+        return
+    try:
+        with open(summary_path, "a", encoding="utf-8") as fh:
+            fh.write(text + "\n")
+    except OSError:
+        pass
+
+
+def monitor(
+    fetch_jobs_fn,
+    *,
+    self_job_name,
+    expected_static_jobs,
+    expected_matrix_prefixes,
+    run_attempt=1,
+    fast_poll_seconds=DEFAULT_FAST_POLL_SECONDS,
+    fast_phase_seconds=DEFAULT_FAST_PHASE_SECONDS,
+    poll_seconds=DEFAULT_POLL_SECONDS,
+    settle_seconds=DEFAULT_SETTLE_SECONDS,
+    rerun_grace_seconds=DEFAULT_RERUN_GRACE_SECONDS,
+    deadline_seconds=DEFAULT_DEADLINE_SECONDS,
+    max_consecutive_errors=MAX_CONSECUTIVE_POLL_ERRORS,
+    sleep_fn=time.sleep,
+    monotonic_fn=time.monotonic,
+    get_backoff_fn=None,
+    log_fn=print,
+):
+    """Polls sibling jobs until fail-fast failure, confirmed success, or deadline.
+
+    Returns 0 on success, 1 on failure/timeout.
+    """
+    start = monotonic_fn()
+    deadline = start + deadline_seconds
+
+    if run_attempt > 1 and rerun_grace_seconds > 0:
+        log_fn(
+            f"[gatekeeper] Run attempt {run_attempt}: waiting {rerun_grace_seconds:.0f}s "
+            "for re-run jobs to initialize..."
+        )
+        sleep_fn(rerun_grace_seconds)
+
+    consecutive_errors = 0
+    rerun_failure_seen_once = False
+    settled = False
+    settled_total = None
+    last_status_sig = None
+    last_log_time = -1e9
+    last_eval = None
+
+    while True:
+        now = monotonic_fn()
+        if now >= deadline:
+            log_fn(f"ERROR: Timed out after {int(now - start)}s waiting for workflow jobs.")
+            if last_eval:
+                pending_names = [j.get("name") for j in last_eval["pending"]]
+                log_fn(f"  Pending ({len(pending_names)}): {pending_names[:20]}")
+                log_fn(f"  Missing static: {last_eval['missing_static']}")
+                log_fn(f"  Missing matrices: {last_eval['missing_matrices']}")
+            write_step_summary("### presubmit-gatekeeper: timed out waiting for sibling jobs")
+            return 1
+
+        try:
+            jobs = fetch_jobs_fn()
+            consecutive_errors = 0
+        except Exception as e:
+            consecutive_errors += 1
+            log_fn(
+                f"[gatekeeper] Transient API error ({consecutive_errors}/{max_consecutive_errors}): {e}"
+            )
+            if consecutive_errors >= max_consecutive_errors:
+                log_fn("ERROR: Exceeded maximum consecutive GitHub API errors.")
+                write_step_summary(f"### presubmit-gatekeeper: API error\n\n`{e}`")
+                return 1
+            backoff = get_backoff_fn() if get_backoff_fn else None
+            sleep_fn(backoff if backoff else fast_poll_seconds)
+            continue
+
+        ev = evaluate_jobs(jobs, self_job_name, expected_static_jobs, expected_matrix_prefixes)
+        last_eval = ev
+
+        # 1. Fail fast on any failed/cancelled/timed_out sibling job.
+        if ev["failed"]:
+            # On run_attempt > 1, require seeing a failure on 2 consecutive polls
+            # in case GitHub is still transitioning a rerun job from attempt N-1.
+            if run_attempt > 1 and not rerun_failure_seen_once:
+                rerun_failure_seen_once = True
+                log_fn(
+                    f"[gatekeeper] Saw {len(ev['failed'])} failed job(s) on attempt {run_attempt}; "
+                    f"re-checking in {settle_seconds:.0f}s to confirm..."
+                )
+                sleep_fn(settle_seconds)
+                continue
+            msg = format_failure_details(ev["failed"])
+            log_fn(msg)
+            write_step_summary(f"### presubmit-gatekeeper: failed\n\n{msg}")
+            return 1
+
+        rerun_failure_seen_once = False
+
+        # 2. Keep waiting if any expected jobs haven't appeared or any job is still running.
+        if ev["missing_static"] or ev["missing_matrices"] or ev["pending"]:
+            settled = False
+            settled_total = None
+            elapsed = int(monotonic_fn() - start)
+            sig = (
+                ev["succeeded"],
+                ev["skipped"],
+                len(ev["pending"]),
+                len(ev["missing_static"]),
+                len(ev["missing_matrices"]),
+            )
+            if sig != last_status_sig or (now - last_log_time) >= 60.0:
+                parts = [
+                    f"succeeded={ev['succeeded']}",
+                    f"skipped={ev['skipped']}",
+                    f"pending={len(ev['pending'])}",
+                ]
+                if ev["missing_static"]:
+                    parts.append(f"missing_static={len(ev['missing_static'])}")
+                if ev["missing_matrices"]:
+                    parts.append(f"missing_matrices={ev['missing_matrices']}")
+                log_fn(f"[gatekeeper +{elapsed}s] " + ", ".join(parts))
+                last_status_sig = sig
+                last_log_time = now
+
+            interval = fast_poll_seconds if (now - start) < fast_phase_seconds else poll_seconds
+            backoff = get_backoff_fn() if get_backoff_fn else None
+            if backoff and backoff > interval:
+                interval = backoff
+            sleep_fn(interval)
+            continue
+
+        # 3. All expected jobs are present and completed with success/skipped.
+        # Confirm once more after settle_seconds to guard against matrix expansion lag.
+        total_others = len(ev["others"])
+        if not settled or settled_total != total_others:
+            settled = True
+            settled_total = total_others
+            elapsed = int(monotonic_fn() - start)
+            log_fn(
+                f"[gatekeeper +{elapsed}s] All {total_others} sibling jobs completed "
+                f"(succeeded={ev['succeeded']}, skipped={ev['skipped']}); "
+                f"confirming in {settle_seconds:.0f}s..."
+            )
+            sleep_fn(settle_seconds)
+            continue
+
+        elapsed = int(monotonic_fn() - start)
+        msg = (
+            f"All checks completed successfully or were skipped safely! "
+            f"(succeeded={ev['succeeded']}, skipped={ev['skipped']}, elapsed={elapsed}s)"
+        )
+        log_fn(msg)
+        write_step_summary(f"### presubmit-gatekeeper: passed\n\n{msg}")
+        return 0
+
+
+def main():
+    repo = os.environ.get("GITHUB_REPOSITORY")
+    run_id = os.environ.get("GITHUB_RUN_ID")
+    run_attempt = int(os.environ.get("GITHUB_RUN_ATTEMPT", "1"))
+    api_url = os.environ.get("GITHUB_API_URL", "https://api.github.com")
+    token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+    self_job_name = os.environ.get("SELF_JOB_NAME", "presubmit-gatekeeper")
+    expected_static_jobs = parse_static_jobs(os.environ.get("EXPECTED_STATIC_JOBS", ""))
+    expected_matrix_prefixes = parse_matrix_prefixes(os.environ.get("EXPECTED_MATRIX_PREFIXES", ""))
+
+    if not repo or not run_id or not token:
+        print(
+            "ERROR: GITHUB_REPOSITORY, GITHUB_RUN_ID, and GH_TOKEN/GITHUB_TOKEN must be set.",
+            file=sys.stderr,
+        )
+        return 1
+    if not expected_static_jobs:
+        print("ERROR: EXPECTED_STATIC_JOBS must be non-empty.", file=sys.stderr)
+        return 1
+
+    fast_poll = float(os.environ.get("FAST_POLL_SECONDS", DEFAULT_FAST_POLL_SECONDS))
+    fast_phase = float(os.environ.get("FAST_PHASE_SECONDS", DEFAULT_FAST_PHASE_SECONDS))
+    poll_interval = float(os.environ.get("POLL_INTERVAL_SECONDS", DEFAULT_POLL_SECONDS))
+    settle_seconds = float(os.environ.get("SETTLE_SECONDS", DEFAULT_SETTLE_SECONDS))
+    rerun_grace = float(os.environ.get("RERUN_GRACE_SECONDS", DEFAULT_RERUN_GRACE_SECONDS))
+    deadline = float(os.environ.get("DEADLINE_SECONDS", DEFAULT_DEADLINE_SECONDS))
+
+    fetcher = JobsFetcher(
+        api_url=api_url,
+        repo=repo,
+        run_id=run_id,
+        run_attempt=run_attempt,
+        token=token,
+    )
+
+    def get_backoff():
+        if fetcher.retry_after:
+            return float(min(fetcher.retry_after, 120))
+        if (
+            fetcher.ratelimit_remaining is not None
+            and fetcher.ratelimit_remaining < LOW_RATELIMIT_THRESHOLD
+        ):
+            return 60.0
+        return None
+
+    return monitor(
+        fetcher.fetch_jobs,
+        self_job_name=self_job_name,
+        expected_static_jobs=expected_static_jobs,
+        expected_matrix_prefixes=expected_matrix_prefixes,
+        run_attempt=run_attempt,
+        fast_poll_seconds=fast_poll,
+        fast_phase_seconds=fast_phase,
+        poll_seconds=poll_interval,
+        settle_seconds=settle_seconds,
+        rerun_grace_seconds=rerun_grace,
+        deadline_seconds=deadline,
+        get_backoff_fn=get_backoff,
+    )
+
+
+if __name__ == "__main__":
+    sys.exit(main())

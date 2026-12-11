@@ -820,56 +820,31 @@ jobs:
           path: /tmp/artifacts/
 
 
+  # Starts at t=0 (no needs:) so it acquires a runner immediately alongside plan-tests
+  # instead of re-queuing behind newer PRs after all tests finish, and fails fast on the
+  # first failing job to evict doomed merge_group entries early.
   presubmit-gatekeeper:
     name: presubmit-gatekeeper
-    needs:
-      - plan-tests
-      - prepare-test-matrix
-      - capture-pprof
-      - fuzz-roundtrippers-matrix
-      - golangci-lint
-      - license-lint
-      - run-linters
-      - smoketest-with-kind
-      - test-fuzz-random-mappers
-      - test-ha-failover
-      - test-mockgcp
-      - test-pause
-      - test-plan-tests
-      - tests-e2e-direct-iam
-      - priority-e2e-fixtures
-      - tests-e2e-fixtures-matrix
-      - tests-e2e-samples-matrix
-      - tests-gcptracker
-      - tests-preview
-      - tests-scenarios-matrix
-      - unit-tests-matrix
-      - unit-tests-operator
-      - validate-ensure
-      - validate-fmt
-      - validate-generated-files
-      - validate-github-actions
-      - validate-manifests
-      - validate-resource-docs
-      - validate-untested-fields
     runs-on: ubuntu-latest
-    if: ${{ !cancelled() && github.event.action != 'destroyed' }} # Ensure this runs even if some dependencies fail, but not if the workflow is cancelled or merge_group is destroyed
+    if: ${{ github.event.action != 'destroyed' }}
+    timeout-minutes: 75
+    permissions:
+      contents: read
+      actions: read
     steps:
-      - name: Verify all checks succeeded
-        run: |
-          echo "Analyzing job results..."
-
-          # Find any job whose result is 'failure' or 'cancelled' (ignoring 'success' and 'skipped')
-          failures=$(echo "$NEEDS_RESULTS" | jq '[to_entries[] | select(.value.result == "failure" or .value.result == "cancelled")]')
-          
-          if [ "$(echo "$failures" | jq '. | length')" -ne 0 ]; then
-            echo "ERROR: One or more checks failed or were cancelled:"
-            echo "$failures" | jq '.[] | {job: .key, result: .value.result}'
-            exit 1
-          fi
-          echo "All checks completed successfully or were skipped safely!"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            dev/tasks/presubmit-gatekeeper
+          sparse-checkout-cone-mode: false
+      - name: Monitor workflow jobs and verify all checks succeed
+        run: ./dev/tasks/presubmit-gatekeeper
         env:
-          NEEDS_RESULTS: ${{ toJSON(needs) }}
+          GH_TOKEN: ${{ github.token }}
+          SELF_JOB_NAME: presubmit-gatekeeper
+          EXPECTED_STATIC_JOBS: "plan-tests,prepare-test-matrix,capture-pprof,golangci-lint,license-lint,run-linters,smoketest-with-kind,test-fuzz-random-mappers,test-ha-failover,test-mockgcp,test-pause,test-plan-tests,tests-e2e-direct-iam,tests-gcptracker,tests-preview,unit-tests-operator,validate-ensure,validate-fmt,validate-generated-files,validate-github-actions,validate-manifests,validate-resource-docs,validate-untested-fields"
+          EXPECTED_MATRIX_PREFIXES: "fuzz-roundtrippers-:1,tests-e2e-fixtures-:2,tests-e2e-samples-:1,tests-scenarios-:1,unit-tests-:1"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
