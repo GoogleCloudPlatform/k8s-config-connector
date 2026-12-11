@@ -9006,10 +9006,6 @@
 [missing_field] crd=securesourcemanagerhooks.securesourcemanager.cnrm.cloud.google.com version=v1alpha1: field ".spec.sensitiveQueryString" is not set in unstructured objects
 [missing_field] crd=securitycentereventthreatdetectioncustommodules.securitycenter.cnrm.cloud.google.com version=v1alpha1: field ".spec.folderRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=securitycentereventthreatdetectioncustommodules.securitycenter.cnrm.cloud.google.com version=v1alpha1: field ".spec.organizationRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=securitycentermanagementsecuritycenterservices.securitycentermanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.intendedEnablementState" is not set in unstructured objects
-[missing_field] crd=securitycentermanagementsecuritycenterservices.securitycentermanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
-[missing_field] crd=securitycentermanagementsecuritycenterservices.securitycentermanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.modules" is not set in unstructured objects
-[missing_field] crd=securitycentermanagementsecuritycenterservices.securitycentermanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=securitycentermanagementsecuritycenterservices.securitycentermanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.serviceConfig" is not set in unstructured objects
 [missing_field] crd=securitycenternotificationconfigs.securitycenter.cnrm.cloud.google.com version=v1alpha1: field ".spec.configId" is not set in unstructured objects
 [missing_field] crd=securitycenternotificationconfigs.securitycenter.cnrm.cloud.google.com version=v1alpha1: field ".spec.description" is not set in unstructured objects

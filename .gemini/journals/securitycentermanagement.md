@@ -45,6 +45,19 @@
   - Verified `spec.modules` (`map[string]SecurityCenterService_ModuleSettings`) compiles and generates correct protobuf mappings (resolving `message-map-derived`).
   - Added unit tests in `securitycentermanagementsecuritycenterservice_identity_test.go` verifying `FromExternal`, `String`, `ParentString`, and `GetIdentity` (including fallback to metadata name, annotation resolution, and status cross-check drift detection).
 
+### [2026-12-11] SecurityCenterManagementSecurityCenterService Controller, Fuzzer, and E2E Fixtures
+- **Context**: Implementing Greenfield Step 2 direct controller, round-trip fuzzer, and minimal/maximal E2E fixtures for `SecurityCenterManagementSecurityCenterService`.
+- **Learnings & Decisions**:
+  - `SecurityCenterService` is a singleton / pre-existing resource in GCP (e.g. `container-threat-detection`, `event-threat-detection`, etc.) that cannot be deleted from GCP. Added `SecurityCenterManagementSecurityCenterService` to `IsNonDeletable()` in `pkg/test/httplogreport/fixture/loader.go` and unit test in `loader_test.go`.
+  - In `AdapterForObject`, invoked `common.NormalizeGreenfieldReferences(ctx, reader, obj, nil)`.
+  - In `Export`, used `u.SetName(a.id.Service)` instead of `a.id.String()` to produce a valid Kubernetes resource name.
+  - In `Update`, GCP returns all ~160 built-in detector modules in `GET` responses. Added a `normalize` hook in `CompareGreenfieldSpec` to ignore modules not explicitly configured in `spec.modules`, preventing false diffs and update loops on re-reconciliation.
+  - In fuzzer, configured `f.FilterSpec` to clear output-only `EffectiveEnablementState` on modules during round-trip fuzzing, enabling full fuzz coverage of `.modules` as a `SpecField`.
+  - Minimal fixture tests `container-threat-detection` toggling `intendedEnablementState` between `ENABLED` and `INHERITED`.
+  - Maximal fixture tests `event-threat-detection` with `modules.CONFIGURABLE_CUSTOM_ROLE_WITH_PROHIBITED_PERMISSION` toggled between `ENABLED` and `DISABLED`.
+  - Both fixtures recorded against real GCP (`cnrm-barni-4`), passing all 7/7 automated validation checks.
+
+
 
 
 
