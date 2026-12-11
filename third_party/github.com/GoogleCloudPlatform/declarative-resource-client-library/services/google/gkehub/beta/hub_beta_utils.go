@@ -57,7 +57,9 @@ func (r *Feature) getURL(userBasePath string) (string, error) {
 		"location": dcl.ValueOrEmptyString(nr.Location),
 		"name":     dcl.ValueOrEmptyString(nr.Name),
 	}
-	return dcl.URL("projects/{{project}}/locations/{{location}}/features/{{name}}", "https://gkehub.googleapis.com/v1beta/", userBasePath, params), nil
+	// returnPartialSuccess keeps a GetFeature from failing with HTTP 500 when any
+	// GCP region is unreachable. GKEHubFeatureMembership already sets the same flag.
+	return dcl.URL("projects/{{project}}/locations/{{location}}/features/{{name}}?returnPartialSuccess=true", "https://gkehub.googleapis.com/v1beta/", userBasePath, params), nil
 }
 
 func (r *Feature) listURL(userBasePath string) (string, error) {
