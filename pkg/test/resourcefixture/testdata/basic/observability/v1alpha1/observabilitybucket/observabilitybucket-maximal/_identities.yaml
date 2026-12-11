@@ -1,0 +1,6 @@
+- caisURL: //observability.googleapis.com/projects/${projectId}/locations/us-central1/buckets/_Trace
+  group: observability.cnrm.cloud.google.com
+  kind: ObservabilityBucket
+  name: obsbucket-max-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1
