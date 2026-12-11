@@ -1,0 +1,85 @@
+apiVersion: run.cnrm.cloud.google.com/v1alpha1
+kind: RunInstance
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: runinstance-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  annotations:
+    custom-annotation: val-updated
+  client: kcc
+  clientVersion: 1.0.0
+  containers:
+  - env:
+    - name: TEST_ENV
+      value: hello-world-updated
+    image: us-docker.pkg.dev/cloudrun/container/hello
+    name: hello
+    ports:
+    - containerPort: 8080
+      name: http1
+    resources:
+      limits:
+        cpu: 2000m
+        memory: 2048Mi
+  description: Updated Maximal RunInstance description
+  labels:
+    env: test-updated
+  launchStage: GA
+  location: us-east4
+  projectRef:
+    external: ${projectId}
+  restartPolicy: ON_FAILURE
+  sshEnabled: true
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/us-east4/instances/runinstance-${uniqueId}
+  observedGeneration: 2
+  observedState:
+    conditions:
+    - lastTransitionTime: "1970-01-01T00:00:00Z"
+      message: System will retry after 00:05 from lastTransitionTime for polling interval
+      reason: WAITING_FOR_OPERATION
+      severity: INFO
+      state: CONDITION_SUCCEEDED
+      type: Retry
+    - lastTransitionTime: "1970-01-01T00:00:00Z"
+      message: Imported container image.
+      state: CONDITION_SUCCEEDED
+      type: ContainerReady
+    - lastTransitionTime: "1970-01-01T00:00:00Z"
+      message: Provisioned imported containers.
+      state: CONDITION_SUCCEEDED
+      type: ResourcesAvailable
+    containerStatuses:
+    - imageDigest: us-docker.pkg.dev/cloudrun/container/hello@sha256:f0cb0a4216c925e3175e5b9e55e46e1761845adcd1e92222fc249cb404260afc
+      name: hello
+    containers:
+    - {}
+    createTime: "1970-01-01T00:00:00Z"
+    creator: overseer-kcc-tester@${projectId}.iam.gserviceaccount.com
+    etag: abcdef123456
+    generation: 2
+    lastModifier: overseer-kcc-tester@${projectId}.iam.gserviceaccount.com
+    logURI: https://console.cloud.google.com/logs/viewer?project=${projectId}&advancedFilter=resource.type%3D%22cloud_run_instance%22%0Aresource.labels.location%3D%22us-east4%22%0Aresource.labels.instance_name%3D%22runinstance-${uniqueId}%22
+    observedGeneration: 2
+    satisfiesPzs: true
+    terminalCondition:
+      lastTransitionTime: "1970-01-01T00:00:00Z"
+      message: Started instance in 7.47s.
+      state: CONDITION_SUCCEEDED
+      type: Running
+    uid: 0123456789abcdef
+    updateTime: "1970-01-01T00:00:00Z"
+    urls:
+    - https://runinstance-${uniqueId}-${projectNumber}.us-east4.run.app

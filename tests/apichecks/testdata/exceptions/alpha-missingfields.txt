@@ -8817,22 +8817,16 @@
 [missing_field] crd=retailservingconfigs.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.ignoreRecsDenylist" is not set in unstructured objects
 [missing_field] crd=retailservingconfigs.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.modelRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=retailservingconfigs.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.priceRerankingLevel" is not set in unstructured objects
-[missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.annotations" is not set in unstructured objects
 [missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.binaryAuthorization.breakglassJustification" is not set in unstructured objects
 [missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.binaryAuthorization.policyRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.binaryAuthorization.useDefault" is not set in unstructured objects
-[missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.client" is not set in unstructured objects
-[missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.clientVersion" is not set in unstructured objects
 [missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.containers[].args[]" is not set in unstructured objects
 [missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.containers[].baseImageURI" is not set in unstructured objects
 [missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.containers[].command[]" is not set in unstructured objects
 [missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.containers[].dependsOn[]" is not set in unstructured objects
-[missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.containers[].env[].name" is not set in unstructured objects
-[missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.containers[].env[].value" is not set in unstructured objects
 [missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.containers[].env[].valueSource.secretKeyRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.containers[].env[].valueSource.secretKeyRef.secretRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.containers[].env[].valueSource.secretKeyRef.versionRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.containers[].image" is not set in unstructured objects
 [missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.containers[].livenessProbe.failureThreshold" is not set in unstructured objects
 [missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.containers[].livenessProbe.grpc.port" is not set in unstructured objects
 [missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.containers[].livenessProbe.grpc.service" is not set in unstructured objects
@@ -8844,11 +8838,7 @@
 [missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.containers[].livenessProbe.periodSeconds" is not set in unstructured objects
 [missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.containers[].livenessProbe.tcpSocket.port" is not set in unstructured objects
 [missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.containers[].livenessProbe.timeoutSeconds" is not set in unstructured objects
-[missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.containers[].name" is not set in unstructured objects
-[missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.containers[].ports[].containerPort" is not set in unstructured objects
-[missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.containers[].ports[].name" is not set in unstructured objects
 [missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.containers[].resources.cpuIdle" is not set in unstructured objects
-[missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.containers[].resources.limits" is not set in unstructured objects
 [missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.containers[].resources.startupCPUBoost" is not set in unstructured objects
 [missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.containers[].startupProbe.failureThreshold" is not set in unstructured objects
 [missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.containers[].startupProbe.grpc.port" is not set in unstructured objects
@@ -8866,7 +8856,6 @@
 [missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.containers[].volumeMounts[].subPath" is not set in unstructured objects
 [missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.containers[].workingDir" is not set in unstructured objects
 [missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.defaultURIDisabled" is not set in unstructured objects
-[missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.description" is not set in unstructured objects
 [missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.encryptionKeyRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.encryptionKeyRevocationAction" is not set in unstructured objects
 [missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.encryptionKeyShutdownDuration" is not set in unstructured objects
@@ -8874,12 +8863,7 @@
 [missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.iapEnabled" is not set in unstructured objects
 [missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.ingress" is not set in unstructured objects
 [missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.invokerIAMDisabled" is not set in unstructured objects
-[missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.labels" is not set in unstructured objects
-[missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.launchStage" is not set in unstructured objects
-[missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
 [missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.nodeSelector.accelerator" is not set in unstructured objects
-[missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.restartPolicy" is not set in unstructured objects
 [missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.sandboxes.templates[].args[]" is not set in unstructured objects
 [missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.sandboxes.templates[].command[]" is not set in unstructured objects
 [missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.sandboxes.templates[].env[].name" is not set in unstructured objects
@@ -8894,7 +8878,6 @@
 [missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.sandboxes.templates[].volumeMounts[].subPath" is not set in unstructured objects
 [missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.sandboxes.templates[].workingDir" is not set in unstructured objects
 [missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.serviceAccountRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.sshEnabled" is not set in unstructured objects
 [missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.volumes[].cloudSQLInstance.instanceRefs[]" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.volumes[].emptyDir.medium" is not set in unstructured objects
 [missing_field] crd=runinstances.run.cnrm.cloud.google.com version=v1alpha1: field ".spec.volumes[].emptyDir.sizeLimit" is not set in unstructured objects
