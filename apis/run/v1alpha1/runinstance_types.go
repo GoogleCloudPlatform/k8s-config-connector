@@ -20,7 +20,11 @@
 package v1alpha1
 
 import (
+	binaryauthorizationv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/binaryauthorization/v1alpha1"
+	parent "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/parent"
+	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	secretmanagerv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/secretmanager/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -31,14 +35,11 @@ var RunInstanceGVK = GroupVersion.WithKind("RunInstance")
 // +kcc:spec:proto=google.cloud.run.v2.Instance
 // +kcc:required-from-proto
 type RunInstanceSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
+	*parent.ProjectAndLocationRef `json:",inline"`
 
 	// The RunInstance name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
+
 	// User-provided description of the Instance. This field currently has a
 	//  512-character limit.
 	// +kcc:proto:field=google.cloud.run.v2.Instance.description
@@ -72,7 +73,7 @@ type RunInstanceSpec struct {
 
 	// Settings for the Binary Authorization feature.
 	// +kcc:proto:field=google.cloud.run.v2.Instance.binary_authorization
-	BinaryAuthorization *BinaryAuthorization `json:"binaryAuthorization,omitempty"`
+	BinaryAuthorization *RunInstance_BinaryAuthorization `json:"binaryAuthorization,omitempty"`
 
 	// Optional. VPC Access configuration to use for this Revision. For more
 	//  information, visit
@@ -80,28 +81,30 @@ type RunInstanceSpec struct {
 	// +kcc:proto:field=google.cloud.run.v2.Instance.vpc_access
 	VPCAccess *VPCAccess `json:"vpcAccess,omitempty"`
 
+	// Optional. Email address of the IAM service account associated with the
+	//  Instance.
 	// +kcc:proto:field=google.cloud.run.v2.Instance.service_account
-	ServiceAccount *string `json:"serviceAccount,omitempty"`
+	ServiceAccountRef *refsv1beta1.IAMServiceAccountRef `json:"serviceAccountRef,omitempty"`
 
 	// Required. Holds the single container that defines the unit of execution for
 	//  this Instance.
 	// +kcc:proto:field=google.cloud.run.v2.Instance.containers
 	// +required
-	Containers []Container `json:"containers,omitempty"`
+	Containers []ContainerWithRequired `json:"containers,omitempty"`
 
 	// Optional. Configuration for sandboxes.
 	// +kcc:proto:field=google.cloud.run.v2.Instance.sandboxes
-	Sandboxes *SandboxConfiguration `json:"sandboxes,omitempty"`
+	Sandboxes *SandboxConfigurationWithRequired `json:"sandboxes,omitempty"`
 
 	// A list of Volumes to make available to containers.
 	// +kcc:proto:field=google.cloud.run.v2.Instance.volumes
-	Volumes []Volume `json:"volumes,omitempty"`
+	Volumes []VolumeWithRequired `json:"volumes,omitempty"`
 
 	// A reference to a customer managed encryption key (CMEK) to use to encrypt
 	//  this container image. For more information, go to
 	//  https://cloud.google.com/run/docs/securing/using-cmek
 	// +kcc:proto:field=google.cloud.run.v2.Instance.encryption_key
-	EncryptionKey *string `json:"encryptionKey,omitempty"`
+	EncryptionKeyRef *kmsv1beta1.KMSCryptoKeyRef `json:"encryptionKeyRef,omitempty"`
 
 	// The action to take if the encryption key is revoked.
 	// +kcc:proto:field=google.cloud.run.v2.Instance.encryption_key_revocation_action
@@ -147,11 +150,6 @@ type RunInstanceSpec struct {
 	// Optional. Restart policy for the Instance.
 	// +kcc:proto:field=google.cloud.run.v2.Instance.restart_policy
 	RestartPolicy *string `json:"restartPolicy,omitempty"`
-
-	// Optional. A system-generated fingerprint for this version of the
-	//  resource. May be used to detect modification conflict during updates.
-	// +kcc:proto:field=google.cloud.run.v2.Instance.etag
-	Etag *string `json:"etag,omitempty"`
 }
 
 // RunInstanceStatus defines the config connector machine state of RunInstance
@@ -269,6 +267,11 @@ type RunInstanceObservedState struct {
 	//  can be found in `terminal_condition.state`.
 	// +kcc:proto:field=google.cloud.run.v2.Instance.reconciling
 	Reconciling *bool `json:"reconciling,omitempty"`
+
+	// A system-generated fingerprint for this version of the
+	//  resource. May be used to detect modification conflict during updates.
+	// +kcc:proto:field=google.cloud.run.v2.Instance.etag
+	Etag *string `json:"etag,omitempty"`
 }
 
 // +genclient
@@ -303,4 +306,221 @@ type RunInstanceList struct {
 
 func init() {
 	SchemeBuilder.Register(&RunInstance{}, &RunInstanceList{})
+}
+
+// +kcc:proto=google.cloud.run.v2.BinaryAuthorization
+type RunInstance_BinaryAuthorization struct {
+	// Optional. If True, indicates to use the default project's binary
+	//  authorization policy. If False, binary authorization will be disabled.
+	// +kcc:proto:field=google.cloud.run.v2.BinaryAuthorization.use_default
+	UseDefault *bool `json:"useDefault,omitempty"`
+
+	// Optional. The path to a binary authorization policy.
+	//  Format: `projects/{project}/platforms/cloudRun/{policy-name}`
+	// +kcc:proto:field=google.cloud.run.v2.BinaryAuthorization.policy
+	PolicyRef *binaryauthorizationv1alpha1.BinaryAuthorizationPlatformPolicyRef `json:"policyRef,omitempty"`
+
+	// Optional. If present, indicates to use Breakglass using this justification.
+	//  If use_default is False, then it must be empty.
+	//  For more information on breakglass, see
+	//  https://cloud.google.com/binary-authorization/docs/using-breakglass
+	// +kcc:proto:field=google.cloud.run.v2.BinaryAuthorization.breakglass_justification
+	BreakglassJustification *string `json:"breakglassJustification,omitempty"`
+}
+
+// +kcc:proto=google.cloud.run.v2.Container
+type ContainerWithRequired struct {
+	// Name of the container specified as a DNS_LABEL (RFC 1123).
+	// +kcc:proto:field=google.cloud.run.v2.Container.name
+	Name *string `json:"name,omitempty"`
+
+	// Required. Name of the container image in Dockerhub, Google Artifact
+	//  Registry, or Google Container Registry.
+	// +kcc:proto:field=google.cloud.run.v2.Container.image
+	// +required
+	Image *string `json:"image,omitempty"`
+
+	// Entrypoint array. Not executed within a shell.
+	// +kcc:proto:field=google.cloud.run.v2.Container.command
+	Command []string `json:"command,omitempty"`
+
+	// Arguments to the entrypoint.
+	// +kcc:proto:field=google.cloud.run.v2.Container.args
+	Args []string `json:"args,omitempty"`
+
+	// List of environment variables to set in the container.
+	// +kcc:proto:field=google.cloud.run.v2.Container.env
+	Env []EnvVarWithRequired `json:"env,omitempty"`
+
+	// Compute Resource requirements by this container.
+	// +kcc:proto:field=google.cloud.run.v2.Container.resources
+	Resources *ResourceRequirements `json:"resources,omitempty"`
+
+	// List of ports to expose from the container.
+	// +kcc:proto:field=google.cloud.run.v2.Container.ports
+	Ports []ContainerPort `json:"ports,omitempty"`
+
+	// Volume to mount into the container's filesystem.
+	// +kcc:proto:field=google.cloud.run.v2.Container.volume_mounts
+	VolumeMounts []VolumeMountWithRequired `json:"volumeMounts,omitempty"`
+
+	// Container's working directory.
+	// +kcc:proto:field=google.cloud.run.v2.Container.working_dir
+	WorkingDir *string `json:"workingDir,omitempty"`
+
+	// Periodic probe of container liveness.
+	// +kcc:proto:field=google.cloud.run.v2.Container.liveness_probe
+	LivenessProbe *ProbeWithRequired `json:"livenessProbe,omitempty"`
+
+	// Startup probe of application within the container.
+	// +kcc:proto:field=google.cloud.run.v2.Container.startup_probe
+	StartupProbe *ProbeWithRequired `json:"startupProbe,omitempty"`
+
+	// Names of the containers that must start before this container.
+	// +kcc:proto:field=google.cloud.run.v2.Container.depends_on
+	DependsOn []string `json:"dependsOn,omitempty"`
+
+	// Base image for this container. Only supported for services.
+	// +kcc:proto:field=google.cloud.run.v2.Container.base_image_uri
+	BaseImageURI *string `json:"baseImageURI,omitempty"`
+}
+
+// +kcc:proto=google.cloud.run.v2.EnvVar
+type EnvVarWithRequired struct {
+	// Required. Name of the environment variable. Must not exceed 32768
+	//  characters.
+	// +kcc:proto:field=google.cloud.run.v2.EnvVar.name
+	// +required
+	Name *string `json:"name,omitempty"`
+
+	// Literal value of the environment variable.
+	// +kcc:proto:field=google.cloud.run.v2.EnvVar.value
+	Value *string `json:"value,omitempty"`
+
+	// Source for the environment variable's value.
+	// +kcc:proto:field=google.cloud.run.v2.EnvVar.value_source
+	ValueSource *EnvVarSourceWithRequired `json:"valueSource,omitempty"`
+}
+
+// +kcc:proto=google.cloud.run.v2.EnvVarSource
+type EnvVarSourceWithRequired struct {
+	// Selects a secret and a specific version from Cloud Secret Manager.
+	// +kcc:proto:field=google.cloud.run.v2.EnvVarSource.secret_key_ref
+	SecretKeyRef *SecretKeySelectorWithRequired `json:"secretKeyRef,omitempty"`
+}
+
+// +kcc:proto=google.cloud.run.v2.SecretKeySelector
+type SecretKeySelectorWithRequired struct {
+	// Required. The name of the secret in Cloud Secret Manager.
+	// +kcc:proto:field=google.cloud.run.v2.SecretKeySelector.secret
+	// +required
+	SecretRef *secretmanagerv1beta1.SecretRef `json:"secretRef,omitempty"`
+
+	// The Cloud Secret Manager secret version.
+	// +kcc:proto:field=google.cloud.run.v2.SecretKeySelector.version
+	VersionRef *secretmanagerv1beta1.SecretVersionRef `json:"versionRef,omitempty"`
+}
+
+// +kcc:proto=google.cloud.run.v2.Volume
+type VolumeWithRequired struct {
+	// Required. Volume's name.
+	// +kcc:proto:field=google.cloud.run.v2.Volume.name
+	// +required
+	Name *string `json:"name,omitempty"`
+
+	// Secret represents a secret that should populate this volume.
+	// +kcc:proto:field=google.cloud.run.v2.Volume.secret
+	Secret *SecretVolumeSourceWithRequired `json:"secret,omitempty"`
+
+	// For Cloud SQL volumes, contains the specific instances that should be
+	//  mounted.
+	// +kcc:proto:field=google.cloud.run.v2.Volume.cloud_sql_instance
+	CloudSQLInstance *CloudSQLInstance `json:"cloudSQLInstance,omitempty"`
+
+	// Ephemeral storage used as a shared volume.
+	// +kcc:proto:field=google.cloud.run.v2.Volume.empty_dir
+	EmptyDir *EmptyDirVolumeSource `json:"emptyDir,omitempty"`
+
+	// For NFS Voumes, contains the path to the nfs Volume
+	// +kcc:proto:field=google.cloud.run.v2.Volume.nfs
+	Nfs *NfsVolumeSource `json:"nfs,omitempty"`
+
+	// Persistent storage backed by a Google Cloud Storage bucket.
+	// +kcc:proto:field=google.cloud.run.v2.Volume.gcs
+	GCS *GCSVolumeSource `json:"gcs,omitempty"`
+}
+
+// +kcc:proto=google.cloud.run.v2.SecretVolumeSource
+type SecretVolumeSourceWithRequired struct {
+	// Required. The name of the secret in Cloud Secret Manager.
+	// +kcc:proto:field=google.cloud.run.v2.SecretVolumeSource.secret
+	// +required
+	SecretRef *secretmanagerv1beta1.SecretRef `json:"secretRef,omitempty"`
+
+	// If unspecified, the volume will expose a file whose name is the
+	//  secret, relative to VolumeMount.mount_path.
+	// +kcc:proto:field=google.cloud.run.v2.SecretVolumeSource.items
+	Items []VersionToPathWithRequired `json:"items,omitempty"`
+
+	// Integer representation of mode bits to use on created files by default.
+	// +kcc:proto:field=google.cloud.run.v2.SecretVolumeSource.default_mode
+	DefaultMode *int32 `json:"defaultMode,omitempty"`
+}
+
+// +kcc:proto=google.cloud.run.v2.VersionToPath
+type VersionToPathWithRequired struct {
+	// Required. The relative path of the secret in the container.
+	// +kcc:proto:field=google.cloud.run.v2.VersionToPath.path
+	// +required
+	Path *string `json:"path,omitempty"`
+
+	// The Cloud Secret Manager secret version.
+	//  Can be 'latest' for the latest value, or an integer or a secret alias for a
+	//  specific version.
+	// +kcc:proto:field=google.cloud.run.v2.VersionToPath.version
+	VersionRef *secretmanagerv1beta1.SecretVersionRef `json:"versionRef,omitempty"`
+
+	// Integer octal mode bits to use on this file, must be a value between
+	//  01 and 0777 (octal). If 0 or not set, the Volume's default mode will be
+	//  used.
+	// +kcc:proto:field=google.cloud.run.v2.VersionToPath.mode
+	Mode *int32 `json:"mode,omitempty"`
+}
+
+// +kcc:proto=google.cloud.run.v2.SandboxTemplate
+type SandboxTemplate struct {
+	// Required. Name of the sandbox specified as a DNS_LABEL (RFC 1123).
+	// +kcc:proto:field=google.cloud.run.v2.SandboxTemplate.name
+	// +required
+	Name *string `json:"name,omitempty"`
+
+	// Required. Name of the container image in Dockerhub or Artifact Registry. If
+	//  the host is not provided, Dockerhub is assumed.
+	// +kcc:proto:field=google.cloud.run.v2.SandboxTemplate.image
+	// +required
+	Image *string `json:"image,omitempty"`
+
+	// Optional. Entrypoint array. Not executed within a shell.
+	//  The docker image's ENTRYPOINT is used if this is not provided.
+	// +kcc:proto:field=google.cloud.run.v2.SandboxTemplate.command
+	Command []string `json:"command,omitempty"`
+
+	// Optional. Arguments to the entrypoint.
+	//  The docker image's CMD is used if this is not provided.
+	// +kcc:proto:field=google.cloud.run.v2.SandboxTemplate.args
+	Args []string `json:"args,omitempty"`
+
+	// Optional. List of environment variables to set in the sandbox.
+	// +kcc:proto:field=google.cloud.run.v2.SandboxTemplate.env
+	Env []EnvVarWithRequired `json:"env,omitempty"`
+
+	// Optional. Pod volumes to mount into the container's filesystem.
+	// +kcc:proto:field=google.cloud.run.v2.SandboxTemplate.volume_mounts
+	VolumeMounts []VolumeMountWithRequired `json:"volumeMounts,omitempty"`
+
+	// Optional. Container's working directory.
+	//  If not specified, the container runtime's default will be used, which
+	//  might be configured in the container image.
+	// +kcc:proto:field=google.cloud.run.v2.SandboxTemplate.working_dir
+	WorkingDir *string `json:"workingDir,omitempty"`
 }

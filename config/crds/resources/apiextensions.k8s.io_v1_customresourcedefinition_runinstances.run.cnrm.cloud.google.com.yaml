@@ -73,6 +73,37 @@ spec:
                       using this justification. If use_default is False, then it must
                       be empty. For more information on breakglass, see https://cloud.google.com/binary-authorization/docs/using-breakglass
                     type: string
+                  policyRef:
+                    description: 'Optional. The path to a binary authorization policy.
+                      Format: `projects/{project}/platforms/cloudRun/{policy-name}`'
+                    oneOf:
+                    - not:
+                        required:
+                        - external
+                      required:
+                      - name
+                    - not:
+                        anyOf:
+                        - required:
+                          - name
+                        - required:
+                          - namespace
+                      required:
+                      - external
+                    properties:
+                      external:
+                        description: A reference to an externally managed BinaryAuthorizationPlatformPolicy
+                          resource. Should be in the format "projects/{{projectID}}/platforms/{{platform}}/policies/{{policy}}".
+                        type: string
+                      name:
+                        description: The name of a BinaryAuthorizationPlatformPolicy
+                          resource.
+                        type: string
+                      namespace:
+                        description: The namespace of a BinaryAuthorizationPlatformPolicy
+                          resource.
+                        type: string
+                    type: object
                   useDefault:
                     description: Optional. If True, indicates to use the default project's
                       binary authorization policy. If False, binary authorization
@@ -191,8 +222,12 @@ spec:
                                           resource.
                                         type: string
                                     type: object
+                                required:
+                                - secretRef
                                 type: object
                             type: object
+                        required:
+                        - name
                         type: object
                       type: array
                     image:
@@ -243,6 +278,8 @@ spec:
                                   value:
                                     description: Optional. The header field value
                                     type: string
+                                required:
+                                - name
                                 type: object
                               type: array
                             path:
@@ -385,6 +422,8 @@ spec:
                                   value:
                                     description: Optional. The header field value
                                     type: string
+                                required:
+                                - name
                                 type: object
                               type: array
                             path:
@@ -456,11 +495,16 @@ spec:
 
                                This field is currently rejected in Secret volume mounts.
                             type: string
+                        required:
+                        - mountPath
+                        - name
                         type: object
                       type: array
                     workingDir:
                       description: Container's working directory.
                       type: string
+                  required:
+                  - image
                   type: object
                 type: array
               defaultURIDisabled:
@@ -471,11 +515,36 @@ spec:
                 description: User-provided description of the Instance. This field
                   currently has a 512-character limit.
                 type: string
-              encryptionKey:
+              encryptionKeyRef:
                 description: A reference to a customer managed encryption key (CMEK)
                   to use to encrypt this container image. For more information, go
                   to https://cloud.google.com/run/docs/securing/using-cmek
-                type: string
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: A reference to an externally managed KMSCryptoKey
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/keyRings/{{keyring}}/cryptoKeys/{{cryptokey}}".
+                    type: string
+                  name:
+                    description: The name of a KMSCryptoKey resource.
+                    type: string
+                  namespace:
+                    description: The namespace of a KMSCryptoKey resource.
+                    type: string
+                type: object
               encryptionKeyRevocationAction:
                 description: The action to take if the encryption key is revoked.
                 type: string
@@ -483,11 +552,6 @@ spec:
                 description: If `encryption_key_revocation_action` is `SHUTDOWN`,
                   the duration before shutting down all instances. The minimum increment
                   is 1 hour.
-                type: string
-              etag:
-                description: Optional. A system-generated fingerprint for this version
-                  of the resource. May be used to detect modification conflict during
-                  updates.
                 type: string
               gpuZonalRedundancyDisabled:
                 description: Optional. True if GPU zonal redundancy is disabled on
@@ -522,8 +586,11 @@ spec:
                     `GA`-level features are used, this field will be `BETA` on output.
                 type: string
               location:
-                description: The location of this resource.
+                description: The location that this resource belongs to.
                 type: string
+                x-kubernetes-validations:
+                - message: Location is immutable.
+                  rule: self == oldSelf
               nodeSelector:
                 description: Optional. The node selector for the instance.
                 properties:
@@ -534,7 +601,7 @@ spec:
                 - accelerator
                 type: object
               projectRef:
-                description: The project that this resource belongs to.
+                description: The Project that this resource belongs to.
                 oneOf:
                 - not:
                     required:
@@ -677,8 +744,12 @@ spec:
                                               resource.
                                             type: string
                                         type: object
+                                    required:
+                                    - secretRef
                                     type: object
                                 type: object
+                            required:
+                            - name
                             type: object
                           type: array
                         image:
@@ -691,7 +762,7 @@ spec:
                             a DNS_LABEL (RFC 1123).
                           type: string
                         volumeMounts:
-                          description: Optional. Volume to mount into the container's
+                          description: Optional. Pod volumes to mount into the container's
                             filesystem.
                           items:
                             properties:
@@ -715,6 +786,9 @@ spec:
 
                                    This field is currently rejected in Secret volume mounts.
                                 type: string
+                            required:
+                            - mountPath
+                            - name
                             type: object
                           type: array
                         workingDir:
@@ -722,11 +796,42 @@ spec:
                             not specified, the container runtime's default will be
                             used, which might be configured in the container image.
                           type: string
+                      required:
+                      - image
+                      - name
                       type: object
                     type: array
+                required:
+                - templates
                 type: object
-              serviceAccount:
-                type: string
+              serviceAccountRef:
+                description: Optional. Email address of the IAM service account associated
+                  with the Instance.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `email` field of an `IAMServiceAccount` resource.
+                    type: string
+                  name:
+                    description: 'Name of the referent. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names'
+                    type: string
+                  namespace:
+                    description: 'Namespace of the referent. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/'
+                    type: string
+                type: object
               sshEnabled:
                 description: Optional. Enables SSH access to the Instance.
                 type: boolean
@@ -908,6 +1013,8 @@ spec:
                                       resource.
                                     type: string
                                 type: object
+                            required:
+                            - path
                             type: object
                           type: array
                         secretRef:
@@ -940,7 +1047,11 @@ spec:
                                 resource.
                               type: string
                           type: object
+                      required:
+                      - secretRef
                       type: object
+                  required:
+                  - name
                   type: object
                 type: array
               vpcAccess:
@@ -1190,6 +1301,11 @@ spec:
                     type: string
                   deleteTime:
                     description: Output only. The deletion time.
+                    type: string
+                  etag:
+                    description: A system-generated fingerprint for this version of
+                      the resource. May be used to detect modification conflict during
+                      updates.
                     type: string
                   expireTime:
                     description: Output only. For a deleted resource, the time after
