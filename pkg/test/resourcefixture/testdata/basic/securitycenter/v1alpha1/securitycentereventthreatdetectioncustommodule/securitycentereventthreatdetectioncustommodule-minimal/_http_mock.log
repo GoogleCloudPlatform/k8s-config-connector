@@ -1,0 +1,189 @@
+# Phase: CREATE
+POST https://securitycenter.googleapis.com/v1/projects/${projectId}/eventThreatDetectionSettings/customModules?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: parent=projects%2F${projectId}%2FeventThreatDetectionSettings
+
+{
+  "config": {
+    "ips": [
+      "1.2.3.4"
+    ],
+    "metadata": {
+      "description": "Minimal custom configurable bad IP module",
+      "severity": "LOW"
+    }
+  },
+  "displayName": "Minimal Event Threat Detection Custom Module",
+  "enablementState": 1,
+  "type": "CONFIGURABLE_BAD_IP"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "config": {
+    "ips": [
+      "1.2.3.4"
+    ],
+    "metadata": {
+      "description": "Minimal custom configurable bad IP module",
+      "severity": "LOW"
+    }
+  },
+  "displayName": "Minimal Event Threat Detection Custom Module",
+  "enablementState": 1,
+  "lastEditor": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+  "name": "projects/${projectNumber}/eventThreatDetectionSettings/customModules/7496627338625696262",
+  "type": "CONFIGURABLE_BAD_IP",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+# Phase: UPDATE
+GET https://securitycenter.googleapis.com/v1/projects/${projectId}/eventThreatDetectionSettings/customModules/7496627338625696262?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2FeventThreatDetectionSettings%2FcustomModules%2F7496627338625696262
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "config": {
+    "ips": [
+      "1.2.3.4"
+    ],
+    "metadata": {
+      "description": "Minimal custom configurable bad IP module",
+      "severity": "LOW"
+    }
+  },
+  "displayName": "Minimal Event Threat Detection Custom Module",
+  "enablementState": 1,
+  "lastEditor": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+  "name": "projects/${projectNumber}/eventThreatDetectionSettings/customModules/7496627338625696262",
+  "type": "CONFIGURABLE_BAD_IP",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+PATCH https://securitycenter.googleapis.com/v1/projects/${projectId}/eventThreatDetectionSettings/customModules/7496627338625696262?%24alt=json%3Benum-encoding%3Dint&updateMask=displayName
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: event_threat_detection_custom_module.name=projects%2F${projectId}%2FeventThreatDetectionSettings%2FcustomModules%2F7496627338625696262
+
+{
+  "config": {
+    "ips": [
+      "1.2.3.4"
+    ],
+    "metadata": {
+      "description": "Minimal custom configurable bad IP module",
+      "severity": "LOW"
+    }
+  },
+  "displayName": "Updated Minimal Event Threat Detection Custom Module",
+  "enablementState": 1,
+  "name": "projects/${projectId}/eventThreatDetectionSettings/customModules/7496627338625696262",
+  "type": "CONFIGURABLE_BAD_IP"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "config": {
+    "ips": [
+      "1.2.3.4"
+    ],
+    "metadata": {
+      "description": "Minimal custom configurable bad IP module",
+      "severity": "LOW"
+    }
+  },
+  "displayName": "Updated Minimal Event Threat Detection Custom Module",
+  "lastEditor": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+  "name": "projects/${projectNumber}/eventThreatDetectionSettings/customModules/7496627338625696262",
+  "type": "CONFIGURABLE_BAD_IP",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+# Phase: DELETE
+GET https://securitycenter.googleapis.com/v1/projects/${projectId}/eventThreatDetectionSettings/customModules/7496627338625696262?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2FeventThreatDetectionSettings%2FcustomModules%2F7496627338625696262
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "config": {
+    "ips": [
+      "1.2.3.4"
+    ],
+    "metadata": {
+      "description": "Minimal custom configurable bad IP module",
+      "severity": "LOW"
+    }
+  },
+  "displayName": "Updated Minimal Event Threat Detection Custom Module",
+  "enablementState": 1,
+  "lastEditor": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+  "name": "projects/${projectNumber}/eventThreatDetectionSettings/customModules/7496627338625696262",
+  "type": "CONFIGURABLE_BAD_IP",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+DELETE https://securitycenter.googleapis.com/v1/projects/${projectId}/eventThreatDetectionSettings/customModules/7496627338625696262?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2FeventThreatDetectionSettings%2FcustomModules%2F7496627338625696262
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}

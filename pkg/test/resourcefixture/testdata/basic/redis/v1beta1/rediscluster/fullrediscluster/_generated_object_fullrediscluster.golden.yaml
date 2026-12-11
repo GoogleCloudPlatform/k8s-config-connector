@@ -98,3 +98,4 @@ status:
     sizeGb: 39
     state: ACTIVE
     uid: 0123456789abcdef
+    zoneDistributionConfig: {}

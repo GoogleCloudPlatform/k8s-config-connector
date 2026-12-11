@@ -215,7 +215,7 @@ X-Xss-Protection: 0
       }
     },
     "createTime": "2024-04-01T12:34:56.123456Z",
-    "endpointUri": "federation-endpoint-msfed-${uniqueId}",
+    "endpointUri": "https://standalone-federation-msfed-${uniqueId}-00000-0000000000-uc.a.run.app:443",
     "name": "projects/${projectId}/locations/us-central1/federations/msfed-${uniqueId}",
     "state": "ACTIVE",
     "uid": "111111111111111111111",
@@ -249,7 +249,7 @@ X-Xss-Protection: 0
     }
   },
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "endpointUri": "federation-endpoint-msfed-${uniqueId}",
+  "endpointUri": "https://standalone-federation-msfed-${uniqueId}-00000-0000000000-uc.a.run.app:443",
   "name": "projects/${projectId}/locations/us-central1/federations/msfed-${uniqueId}",
   "state": 2,
   "uid": "111111111111111111111",
@@ -336,7 +336,7 @@ X-Xss-Protection: 0
       }
     },
     "createTime": "2024-04-01T12:34:56.123456Z",
-    "endpointUri": "federation-endpoint-msfed-${uniqueId}",
+    "endpointUri": "https://standalone-federation-msfed-${uniqueId}-00000-0000000000-uc.a.run.app:443",
     "labels": {
       "label1": "value1"
     },
@@ -373,7 +373,7 @@ X-Xss-Protection: 0
     }
   },
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "endpointUri": "federation-endpoint-msfed-${uniqueId}",
+  "endpointUri": "https://standalone-federation-msfed-${uniqueId}-00000-0000000000-uc.a.run.app:443",
   "labels": {
     "label1": "value1"
   },

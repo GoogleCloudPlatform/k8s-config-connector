@@ -32,6 +32,26 @@
   1. **gRPC Protocol and Regional Endpoints**: Cloud Build `Build` operations use regional endpoints (`${location}-cloudbuild.googleapis.com:443`). The GAPIC REST client has path generation limitations with `CreateBuildRequest` for regional endpoints, so `gcp.NewClient` with `m.config.GRPCClientOptions()` is used.
   2. **User-Agent Sanitization**: The Cloud Build API gateway crashes with HTTP 500 / gRPC Internal when the `User-Agent` contains duplicate `kcc/` product prefixes (specifically `kcc/... kcc/controller-manager/...`). Sanitizing `config.UserAgent` by replacing `kcc/controller-manager` with `controller-manager` resolves the server-side error while preserving attribution.
   3. **Non-Deletable GCP Resource**: Cloud Build builds cannot be deleted via the GCP API (no `DeleteBuild` RPC). The controller safely removes the finalizer without attempting a delete, and `CloudBuildBuild` is marked as non-deletable in `pkg/test/httplogreport/fixture/loader.go`.
-  4. **BuildStepOutputs Byte Formatting**: When steps produce no builder output, Cloud Build returns empty byte slices `[]byte{}` in `build_step_outputs`. Because `[][]byte` serializes in JSON as `[""]`, kube-apiserver OpenAPI schema validation rejects empty strings for `format: byte`. Added `cleanBuildStatus` in the controller to drop empty byte slices from `status.ObservedState.Results.BuildStepOutputs`.
-  5. **Operation ID Extraction in E2E Harness**: Cloud Build long-running operations use the format `operations/build/{project}/{operationId}`. Previously, the test harness treated `build` as the operation ID, replacing the word `build` with `${operationID}` throughout proto @types and endpoints. Updated `replacements.go` and `httplog.go` to ignore `build` as an ID and extract the true operation ID token.
+  4. BuildStepOutputs Byte Formatting: When steps produce no builder output, Cloud Build returns empty byte slices `[]byte{}` in `build_step_outputs`. Because `[][]byte` serializes in JSON as `[""]`, kube-apiserver OpenAPI schema validation rejects empty strings for `format: byte`. Added `cleanBuildStatus` in the controller to drop empty byte slices from `status.ObservedState.Results.BuildStepOutputs`.
+  5. Operation ID Extraction in E2E Harness: Cloud Build long-running operations use the format `operations/build/{project}/{operationId}`. Previously, the test harness treated `build` as the operation ID, replacing the word `build` with `${operationID}` throughout proto @types and endpoints. Updated `replacements.go` and `httplog.go` to ignore `build` as an ID and extract the true operation ID token.
+
+  ### [2026-12-09] Prepopulate Direct Types, Identity, and Judgement Queue for CloudBuildRepository
+  - **Context**: Greenfield Step 1a prepopulation for `CloudBuildRepository:Repository` (`cloudbuild.cnrm.cloud.google.com/v1alpha1`).
+  - **Learnings & Decisions**:
+  1. `Repository` in `google.devtools.cloudbuild.v2` defines bulk RPC `BatchCreateRepositories`, causing controllerbuilder to detect it as non-declarative. Added `--allow-non-declarative` to `controllerbuilder generate-types` in `apis/cloudbuild/generate.sh`.
+  2. `Repository` defines a single canonical resource pattern (`projects/{project}/locations/{location}/connections/{connection}/repositories/{repository}`) with style `DECLARATIVE_FRIENDLY` matching CAIS. Generated deterministic `IdentityV2` and `refs.Ref` using `generate-identity`.
+  3. Renamed legacy `apis/cloudbuild/v1beta1/repository_reference.go` to `cloudbuildrepository_reference.go` to adhere to `TestDirectResourceFileNaming` conventions now that `CloudBuildRepository` is a recognized CRD kind, which also cleaned up its entry in `tests/apichecks/testdata/exceptions/naming_violations.txt`.
+  4. Added `CloudBuildRepository` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  5. Kept all generated files pure mechanical output with open triage entries in `apis/cloudbuild/judgement_queue.yaml` for Step 1b.
+
+### [2026-12-10] Triage Judgement Queue and Finalize Direct Types for CloudBuildRepository
+- **Context**: Greenfield Step 1b judgement queue triage and type finalization for `CloudBuildRepository:Repository` (`cloudbuild.cnrm.cloud.google.com/v1alpha1`).
+- **Learnings & Decisions**:
+  1. **Child Resource Hierarchy Modeling**: `CloudBuildRepository` is parented under `CloudBuildConnection` (`projects/{project}/locations/{location}/connections/{connection}/repositories/{repository}`). Following Case B in `PARENT_AND_IDENTITY.md`, modelled its parent as single required, immutable `spec.parentRef` (`*CloudBuildConnectionRef`), eliminating `projectRef`, `location`, and guessed `connectionRef`. Running `controllerbuilder generate-identity` generated the canonical identity resolution from `spec.parentRef` and `spec.resourceID`.
+  2. **Etag In Spec**: Removed `etag` from `CloudBuildRepositorySpec` and added it to `CloudBuildRepositoryObservedState`, updating `mapper.generated.go` and removing the exception from `spec_dislike_etag.txt`.
+  3. **Documentation URL**: Updated the resource doc link to valid REST reference `https://cloud.google.com/build/docs/api/reference/rest/v2/projects.locations.connections.repositories` and removed the `+kcc:guess=source-link` marker.
+  4. **Judgement Queue Triage**: Resolved all 6 open entries for `CloudBuildRepository` in `apis/cloudbuild/judgement_queue.yaml`.
+  5. **Golden Exceptions**: Re-recorded `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` and `spec_dislike_etag.txt` keeping only changes for `CloudBuildRepository`.
+
+
 

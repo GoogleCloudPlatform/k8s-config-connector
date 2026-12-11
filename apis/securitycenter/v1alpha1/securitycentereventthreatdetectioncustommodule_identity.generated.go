@@ -37,11 +37,17 @@ var (
 	_ identity.Resource                = &SecuritycenterEventThreatDetectionCustomModule{}
 )
 
-var SecuritycenterEventThreatDetectionCustomModuleIdentityFormat = gcpurls.Template[SecuritycenterEventThreatDetectionCustomModuleIdentity]("securitycenter.googleapis.com", "organizations/{organization}/eventThreatDetectionSettings/customModules/{module}")
+var (
+	ProjectSecuritycenterEventThreatDetectionCustomModuleIdentityFormat      = gcpurls.Template[SecuritycenterEventThreatDetectionCustomModuleIdentity]("securitycenter.googleapis.com", "projects/{project}/eventThreatDetectionSettings/customModules/{module}")
+	FolderSecuritycenterEventThreatDetectionCustomModuleIdentityFormat       = gcpurls.Template[SecuritycenterEventThreatDetectionCustomModuleIdentity]("securitycenter.googleapis.com", "folders/{folder}/eventThreatDetectionSettings/customModules/{module}")
+	OrganizationSecuritycenterEventThreatDetectionCustomModuleIdentityFormat = gcpurls.Template[SecuritycenterEventThreatDetectionCustomModuleIdentity]("securitycenter.googleapis.com", "organizations/{organization}/eventThreatDetectionSettings/customModules/{module}")
+)
 
 // SecuritycenterEventThreatDetectionCustomModuleIdentity is the identity of a GCP SecuritycenterEventThreatDetectionCustomModule resource.
 // +k8s:deepcopy-gen=false
 type SecuritycenterEventThreatDetectionCustomModuleIdentity struct {
+	Project      string
+	Folder       string
 	Organization string
 	Module       string
 }
@@ -51,52 +57,99 @@ func (i *SecuritycenterEventThreatDetectionCustomModuleIdentity) HasIdentitySpec
 }
 
 func (i *SecuritycenterEventThreatDetectionCustomModuleIdentity) String() string {
-	return SecuritycenterEventThreatDetectionCustomModuleIdentityFormat.ToString(*i)
+	if i.Project != "" {
+		return ProjectSecuritycenterEventThreatDetectionCustomModuleIdentityFormat.ToString(*i)
+	}
+	if i.Folder != "" {
+		return FolderSecuritycenterEventThreatDetectionCustomModuleIdentityFormat.ToString(*i)
+	}
+	if i.Organization != "" {
+		return OrganizationSecuritycenterEventThreatDetectionCustomModuleIdentityFormat.ToString(*i)
+	}
+	return ""
 }
 
 func (i *SecuritycenterEventThreatDetectionCustomModuleIdentity) FromExternal(ref string) error {
-	parsed, match, err := SecuritycenterEventThreatDetectionCustomModuleIdentityFormat.Parse(ref)
-	if err != nil {
-		return fmt.Errorf("format of SecuritycenterEventThreatDetectionCustomModule external=%q was not known (use %s): %w", ref, SecuritycenterEventThreatDetectionCustomModuleIdentityFormat.CanonicalForm(), err)
+	if parsed, match, _ := ProjectSecuritycenterEventThreatDetectionCustomModuleIdentityFormat.Parse(ref); match {
+		*i = *parsed
+		return nil
 	}
-	if !match {
-		return fmt.Errorf("format of SecuritycenterEventThreatDetectionCustomModule external=%q was not known (use %s)", ref, SecuritycenterEventThreatDetectionCustomModuleIdentityFormat.CanonicalForm())
+	if parsed, match, _ := FolderSecuritycenterEventThreatDetectionCustomModuleIdentityFormat.Parse(ref); match {
+		*i = *parsed
+		return nil
 	}
-
-	*i = *parsed
-	return nil
+	if parsed, match, _ := OrganizationSecuritycenterEventThreatDetectionCustomModuleIdentityFormat.Parse(ref); match {
+		*i = *parsed
+		return nil
+	}
+	return fmt.Errorf("format of SecuritycenterEventThreatDetectionCustomModule external=%q was not known (use %s)", ref, ProjectSecuritycenterEventThreatDetectionCustomModuleIdentityFormat.CanonicalForm())
 }
 
 func (i *SecuritycenterEventThreatDetectionCustomModuleIdentity) Host() string {
-	return SecuritycenterEventThreatDetectionCustomModuleIdentityFormat.Host()
+	return ProjectSecuritycenterEventThreatDetectionCustomModuleIdentityFormat.Host()
 }
 
 func (i *SecuritycenterEventThreatDetectionCustomModuleIdentity) ParentString() string {
-	return "organizations/" + i.Organization + "/eventThreatDetectionSettings"
+	if i.Project != "" {
+		return "projects/" + i.Project + "/eventThreatDetectionSettings"
+	}
+	if i.Folder != "" {
+		return "folders/" + i.Folder + "/eventThreatDetectionSettings"
+	}
+	if i.Organization != "" {
+		return "organizations/" + i.Organization + "/eventThreatDetectionSettings"
+	}
+	return ""
 }
 
 func getIdentityFromSecuritycenterEventThreatDetectionCustomModuleSpec(ctx context.Context, reader client.Reader, obj *SecuritycenterEventThreatDetectionCustomModule) (*SecuritycenterEventThreatDetectionCustomModuleIdentity, error) {
 	resourceID := common.ValueOf(obj.Spec.ResourceID)
 
-	var organizationID string
+	specIdentity := &SecuritycenterEventThreatDetectionCustomModuleIdentity{
+		Module: resourceID,
+	}
+
+	parentCount := 0
+	if obj.Spec.ProjectRef != nil {
+		parentCount++
+	}
+	if obj.Spec.FolderRef != nil {
+		parentCount++
+	}
 	if obj.Spec.OrganizationRef != nil {
+		parentCount++
+	}
+	if parentCount > 1 {
+		return nil, fmt.Errorf("at most one of spec.projectRef, spec.folderRef, spec.organizationRef can be set")
+	}
+
+	if obj.Spec.ProjectRef != nil {
+		projectID, err := refs.ResolveProjectID(ctx, reader, obj)
+		if err != nil {
+			return nil, fmt.Errorf("cannot resolve project: %w", err)
+		}
+		specIdentity.Project = projectID
+	} else if obj.Spec.FolderRef != nil {
+		folder, err := refs.ResolveFolder(ctx, reader, obj, obj.Spec.FolderRef)
+		if err != nil {
+			return nil, fmt.Errorf("cannot resolve folder: %w", err)
+		}
+		specIdentity.Folder = folder.FolderID
+	} else if obj.Spec.OrganizationRef != nil {
 		org, err := refs.ResolveOrganization(ctx, reader, obj, obj.Spec.OrganizationRef)
 		if err != nil {
 			return nil, fmt.Errorf("cannot resolve organization: %w", err)
 		}
-		organizationID = org.OrganizationID
+		specIdentity.Organization = org.OrganizationID
 	} else {
-		org, err := refs.ResolveOrganizationFromAnnotation(ctx, reader, obj)
+		projectID, err := refs.ResolveProjectID(ctx, reader, obj)
 		if err != nil {
-			return nil, fmt.Errorf("cannot resolve organization: %w", err)
+			return nil, fmt.Errorf("cannot resolve project: %w", err)
 		}
-		organizationID = org.OrganizationID
+		specIdentity.Project = projectID
 	}
 
-	return &SecuritycenterEventThreatDetectionCustomModuleIdentity{
-		Organization: organizationID,
-		Module:       resourceID,
-	}, nil
+	return specIdentity, nil
 }
 
 func (obj *SecuritycenterEventThreatDetectionCustomModule) GetIdentity(ctx context.Context, reader client.Reader) (identity.Identity, error) {

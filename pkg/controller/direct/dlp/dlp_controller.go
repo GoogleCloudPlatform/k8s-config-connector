@@ -25,7 +25,6 @@ import (
 )
 
 func init() {
-	registry.RegisterModel(krm.DLPConnectionGVK, NewModel)
 	registry.RegisterModel(krm.DLPDiscoveryConfigGVK, NewModel)
 }
 

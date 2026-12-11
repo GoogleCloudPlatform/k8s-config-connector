@@ -269,6 +269,7 @@ func (a *sqlSSLCertAdapter) Export(ctx context.Context) (*unstructured.Unstructu
 func (a *sqlSSLCertAdapter) pollForLROCompletion(ctx context.Context, op *api.Operation, verb string) error {
 	log := klog.FromContext(ctx)
 	var err error
+	opName := op.Name
 
 	pollingBackoff := gax.Backoff{
 		Initial:    time.Second,
@@ -291,9 +292,9 @@ func (a *sqlSSLCertAdapter) pollForLROCompletion(ctx context.Context, op *api.Op
 		if err := gax.Sleep(ctx, pollingBackoff.Pause()); err != nil {
 			return fmt.Errorf("waiting for SQLSSLCert %s %s failed: %w", a.id.String(), verb, err)
 		}
-		op, err = a.sqlOperationsClient.Get(a.id.Project, op.Name).Context(ctx).Do()
+		op, err = a.sqlOperationsClient.Get(a.id.Project, opName).Context(ctx).Do()
 		if err != nil {
-			return fmt.Errorf("getting SQLSSLCert %s %s operation %s failed: %w", a.id.String(), verb, op.Name, err)
+			return fmt.Errorf("getting SQLSSLCert %s %s operation %s failed: %w", a.id.String(), verb, opName, err)
 		}
 	}
 

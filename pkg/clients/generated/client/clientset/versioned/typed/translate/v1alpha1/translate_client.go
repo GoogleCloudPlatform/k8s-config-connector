@@ -31,7 +31,7 @@ import (
 
 type TranslateV1alpha1Interface interface {
 	RESTClient() rest.Interface
-	TranslateAdaptiveMtDatasetsGetter
+	TranslateAdaptiveMTDatasetsGetter
 }
 
 // TranslateV1alpha1Client is used to interact with features provided by the translate.cnrm.cloud.google.com group.
@@ -39,8 +39,8 @@ type TranslateV1alpha1Client struct {
 	restClient rest.Interface
 }
 
-func (c *TranslateV1alpha1Client) TranslateAdaptiveMtDatasets(namespace string) TranslateAdaptiveMtDatasetInterface {
-	return newTranslateAdaptiveMtDatasets(c, namespace)
+func (c *TranslateV1alpha1Client) TranslateAdaptiveMTDatasets(namespace string) TranslateAdaptiveMTDatasetInterface {
+	return newTranslateAdaptiveMTDatasets(c, namespace)
 }
 
 // NewForConfig creates a new TranslateV1alpha1Client for the given config.

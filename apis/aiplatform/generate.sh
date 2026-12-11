@@ -31,6 +31,18 @@ source "${REPO_ROOT}/dev/tools/goimports.sh"
 cd ${REPO_ROOT}/dev/tools/controllerbuilder
 ./generate-proto.sh
 
+PROTO_SHA="0e66c1130c431fd5a28e8d2e7f2dee012b1e76b6"
+PROTO_OUT="${REPO_ROOT}/.build/googleapis-${PROTO_SHA}.pb"
+./generate-proto.sh ${PROTO_SHA} ${PROTO_OUT}
+
+${CONTROLLERBUILDER} generate-types \
+  --proto-source-path ${PROTO_OUT} \
+  --service google.cloud.aiplatform.v1 \
+  --api-version aiplatform.cnrm.cloud.google.com/v1alpha1 \
+  --prepopulate-resource \
+  --allow-non-declarative \
+  --resource AIPlatformAgentAnomalyDetectionScope:AgentAnomalyDetectionScope
+
 ${CONTROLLERBUILDER} generate-types \
   --proto-source-path ${REPO_ROOT}/.build/googleapis-e7513c828b8db536fa12fc5493d541f323aedf90.pb \
   --service google.cloud.aiplatform.v1beta1 \
@@ -67,10 +79,13 @@ ${CONTROLLERBUILDER} generate-types \
   --resource AIPlatformExecution:Execution \
   --resource AIPlatformFeatureView:FeatureView \
   --resource AIPlatformHyperparameterTuningJob:HyperparameterTuningJob \
+  --resource AIPlatformMetadataSchema:MetadataSchema \
   --resource AIPlatformNasJob:NasJob \
   --resource AIPlatformNotebookExecutionJob:NotebookExecutionJob \
   --resource AIPlatformNotebookRuntimeTemplate:NotebookRuntimeTemplate \
-  --resource AIPlatformRAGCorpus:RagCorpus
+  --resource AIPlatformRAGCorpus:RagCorpus \
+  --resource AIPlatformRAGFile:RagFile \
+  --resource AIPlatformRAGEngineConfig:RagEngineConfig
 
 ${CONTROLLERBUILDER} generate-types \
   --proto-source-path ${REPO_ROOT}/.build/googleapis-e7513c828b8db536fa12fc5493d541f323aedf90.pb \
@@ -89,17 +104,26 @@ ${CONTROLLERBUILDER} generate-identity \
   --resource AIPlatformExecution:Execution \
   --resource AIPlatformFeatureView:FeatureView \
   --resource AIPlatformHyperparameterTuningJob:HyperparameterTuningJob \
+  --resource AIPlatformMetadataSchema:MetadataSchema \
   --resource AIPlatformNasJob:NasJob \
   --resource AIPlatformNotebookExecutionJob:NotebookExecutionJob \
   --resource AIPlatformNotebookRuntimeTemplate:NotebookRuntimeTemplate \
   --resource AIPlatformOnlineEvaluator:OnlineEvaluator \
-  --resource AIPlatformRAGCorpus:RagCorpus
+  --resource AIPlatformRAGCorpus:RagCorpus \
+  --resource AIPlatformRAGFile:RagFile \
+  --resource AIPlatformRAGEngineConfig:RagEngineConfig
 
 ${CONTROLLERBUILDER} generate-identity \
   --proto-source-path ${REPO_ROOT}/.build/googleapis-e7513c828b8db536fa12fc5493d541f323aedf90.pb \
   --service google.cloud.aiplatform.v1beta1 \
   --api-version aiplatform.cnrm.cloud.google.com/v1alpha1 \
   --resource AIPlatformModelMonitor:ModelMonitor
+
+${CONTROLLERBUILDER} generate-identity \
+  --proto-source-path ${PROTO_OUT} \
+  --service google.cloud.aiplatform.v1 \
+  --api-version aiplatform.cnrm.cloud.google.com/v1alpha1 \
+  --resource AIPlatformAgentAnomalyDetectionScope:AgentAnomalyDetectionScope
 
 ${CONTROLLERBUILDER} generate-mapper \
   --service google.cloud.aiplatform.v1,google.cloud.aiplatform.v1beta1,google.type \

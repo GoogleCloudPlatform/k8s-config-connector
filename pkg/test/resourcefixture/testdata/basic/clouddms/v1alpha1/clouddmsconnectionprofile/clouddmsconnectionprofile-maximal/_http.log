@@ -1,0 +1,273 @@
+# Phase: CREATE
+GRPC /google.cloud.clouddms.v1.DataMigrationService/GetConnectionProfile
+
+{
+  "name": "projects/${projectId}/locations/us-central1/connectionProfiles/clouddmsconnectionprofile-${uniqueId}"
+}
+
+error: rpc error: code = NotFound desc = Resource 'projects/${projectId}/locations/us-central1/connectionProfiles/clouddmsconnectionprofile-${uniqueId}' was not found
+
+{}
+
+---
+
+GRPC /google.cloud.clouddms.v1.DataMigrationService/CreateConnectionProfile
+
+{
+  "connectionProfile": {
+    "displayName": "Maximal Connection Profile ${uniqueId}",
+    "labels": {
+      "cnrm-test": "true",
+      "env": "test",
+      "managed-by-cnrm": "true"
+    },
+    "mysql": {
+      "host": "10.0.0.1",
+      "password": "testpassword123",
+      "port": 3306,
+      "username": "root"
+    },
+    "provider": "CLOUDSQL"
+  },
+  "connectionProfileId": "clouddmsconnectionprofile-${uniqueId}",
+  "parent": "projects/${projectId}/locations/us-central1"
+}
+
+OK
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.clouddms.v1.OperationMetadata",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-central1/connectionProfiles/clouddmsconnectionprofile-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
+}
+
+---
+
+GRPC /google.longrunning.Operations/GetOperation
+
+{
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
+}
+
+OK
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.clouddms.v1.OperationMetadata",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-central1/connectionProfiles/clouddmsconnectionprofile-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.clouddms.v1.ConnectionProfile",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "displayName": "Maximal Connection Profile ${uniqueId}",
+    "labels": {
+      "cnrm-test": "true",
+      "env": "test",
+      "managed-by-cnrm": "true"
+    },
+    "mysql": {
+      "host": "10.0.0.1",
+      "passwordSet": true,
+      "port": 3306,
+      "username": "root"
+    },
+    "name": "projects/${projectId}/locations/us-central1/connectionProfiles/clouddmsconnectionprofile-${uniqueId}",
+    "provider": "CLOUDSQL",
+    "state": "READY",
+    "updateTime": "2024-04-01T12:34:56.123456Z"
+  }
+}
+
+---
+
+# Phase: UPDATE
+GRPC /google.cloud.clouddms.v1.DataMigrationService/GetConnectionProfile
+
+{
+  "name": "projects/${projectId}/locations/us-central1/connectionProfiles/clouddmsconnectionprofile-${uniqueId}"
+}
+
+OK
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Maximal Connection Profile ${uniqueId}",
+  "labels": {
+    "cnrm-test": "true",
+    "env": "test",
+    "managed-by-cnrm": "true"
+  },
+  "mysql": {
+    "host": "10.0.0.1",
+    "passwordSet": true,
+    "port": 3306,
+    "username": "root"
+  },
+  "name": "projects/${projectId}/locations/us-central1/connectionProfiles/clouddmsconnectionprofile-${uniqueId}",
+  "provider": "CLOUDSQL",
+  "state": "READY",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GRPC /google.cloud.clouddms.v1.DataMigrationService/UpdateConnectionProfile
+
+{
+  "connectionProfile": {
+    "displayName": "Maximal Connection Profile ${uniqueId} Updated",
+    "labels": {
+      "cnrm-test": "true",
+      "env": "test-updated",
+      "managed-by-cnrm": "true"
+    },
+    "mysql": {
+      "host": "10.0.0.1",
+      "password": "testpassword123",
+      "port": 3306,
+      "username": "root"
+    },
+    "name": "projects/${projectId}/locations/us-central1/connectionProfiles/clouddmsconnectionprofile-${uniqueId}",
+    "provider": "CLOUDSQL"
+  },
+  "updateMask": "displayName,labels"
+}
+
+OK
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.clouddms.v1.OperationMetadata",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-central1/connectionProfiles/clouddmsconnectionprofile-${uniqueId}",
+    "verb": "update"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
+}
+
+---
+
+GRPC /google.longrunning.Operations/GetOperation
+
+{
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
+}
+
+OK
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.clouddms.v1.OperationMetadata",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-central1/connectionProfiles/clouddmsconnectionprofile-${uniqueId}",
+    "verb": "update"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.clouddms.v1.ConnectionProfile",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "displayName": "Maximal Connection Profile ${uniqueId} Updated",
+    "labels": {
+      "cnrm-test": "true",
+      "env": "test-updated",
+      "managed-by-cnrm": "true"
+    },
+    "mysql": {
+      "host": "10.0.0.1",
+      "passwordSet": true,
+      "port": 3306,
+      "username": "root"
+    },
+    "name": "projects/${projectId}/locations/us-central1/connectionProfiles/clouddmsconnectionprofile-${uniqueId}",
+    "provider": "CLOUDSQL",
+    "state": "READY",
+    "updateTime": "2024-04-01T12:34:56.123456Z"
+  }
+}
+
+---
+
+# Phase: DELETE
+GRPC /google.cloud.clouddms.v1.DataMigrationService/GetConnectionProfile
+
+{
+  "name": "projects/${projectId}/locations/us-central1/connectionProfiles/clouddmsconnectionprofile-${uniqueId}"
+}
+
+OK
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Maximal Connection Profile ${uniqueId} Updated",
+  "labels": {
+    "cnrm-test": "true",
+    "env": "test-updated",
+    "managed-by-cnrm": "true"
+  },
+  "mysql": {
+    "host": "10.0.0.1",
+    "passwordSet": true,
+    "port": 3306,
+    "username": "root"
+  },
+  "name": "projects/${projectId}/locations/us-central1/connectionProfiles/clouddmsconnectionprofile-${uniqueId}",
+  "provider": "CLOUDSQL",
+  "state": "READY",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GRPC /google.cloud.clouddms.v1.DataMigrationService/DeleteConnectionProfile
+
+{
+  "name": "projects/${projectId}/locations/us-central1/connectionProfiles/clouddmsconnectionprofile-${uniqueId}"
+}
+
+OK
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.clouddms.v1.OperationMetadata",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-central1/connectionProfiles/clouddmsconnectionprofile-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
+}
+
+---
+
+GRPC /google.longrunning.Operations/GetOperation
+
+{
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
+}
+
+OK
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.clouddms.v1.OperationMetadata",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-central1/connectionProfiles/clouddmsconnectionprofile-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.protobuf.Empty"
+  }
+}

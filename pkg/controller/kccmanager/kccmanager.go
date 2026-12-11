@@ -54,6 +54,7 @@ import (
 	"k8s.io/apimachinery/pkg/types"
 	"k8s.io/client-go/rest"
 	"k8s.io/client-go/tools/leaderelection"
+	"k8s.io/client-go/util/flowcontrol"
 	"k8s.io/klog/v2"
 	crclient "sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/manager"
@@ -116,6 +117,18 @@ type Config struct {
 	// ScopedNamespace is the namespace that the manager is scoped to.
 	// If empty, the manager is cluster-scoped.
 	ScopedNamespace string
+
+	// SuppressExitOnLeadershipLoss makes Start return when the manager loses the multi-cluster
+	// lease or is stopped, instead of exiting the process. It is for tests that run several
+	// managers in one process. Production must leave it false: exiting is how a manager that
+	// lost the lease is known to have stopped writing to GCP.
+	SuppressExitOnLeadershipLoss bool
+
+	// OnFatal, if set, is called instead of klog.Fatalf when the manager cannot go on, for
+	// example when it starts leading and the MultiClusterLease names another holder. It must
+	// not return to its caller normally: it should end the goroutine (runtime.Goexit) or the
+	// process. It is for tests that run several managers in one process.
+	OnFatal func(format string, args ...interface{})
 
 	// used for smoke testing only; options not meant to be used in production.
 	testConfig
@@ -183,8 +196,8 @@ func setUpMultiClusterLease(ctx context.Context, restConfig *rest.Config, scheme
 		return nil, nil, false, fmt.Errorf("invalid multi-cluster lease configuration: %w", err)
 	}
 
-	// Create a new client for the lock to ensure it uses the correct configuration
-	c, err := crclient.New(restConfig, crclient.Options{Scheme: scheme})
+	// The lock has its own client, with its own rate limiter. See lockRESTConfig.
+	c, err := crclient.New(lockRESTConfig(restConfig), crclient.Options{Scheme: scheme})
 	if err != nil {
 		return nil, nil, false, fmt.Errorf("error creating client for lock: %w", err)
 	}
@@ -211,6 +224,31 @@ func setUpMultiClusterLease(ctx context.Context, restConfig *rest.Config, scheme
 			},
 		},
 	}, leaseSpec, exitOnLeadershipLoss, nil
+}
+
+const (
+	// lockClientQPS and lockClientBurst limit the requests of the multi-cluster lease lock.
+	// They are the defaults of the manager's own rate limiter (--qps and --burst), and far
+	// above what the lock needs: it makes a few requests every retry period.
+	lockClientQPS   = 20
+	lockClientBurst = 30
+)
+
+// lockRESTConfig returns the rest.Config for the client of the multi-cluster lease lock.
+//
+// The manager's rest.Config can carry a rate limiter that all of the manager's clients share
+// (cmd/manager sets one, see ratelimiter.SetMasterRateLimiter). The lock must not share it.
+// A manager that starts leading starts a controller for every installed CRD, and their first
+// LIST and WATCH requests wait for that rate limiter for longer than the renew deadline. If
+// the lock's requests waited behind them, the manager would lose the lease that it just won.
+func lockRESTConfig(restConfig *rest.Config) *rest.Config {
+	if restConfig == nil {
+		return nil
+	}
+	lockConfig := rest.CopyConfig(restConfig)
+	// rest.CopyConfig copies the pointer to the shared rate limiter, so replace it.
+	lockConfig.RateLimiter = flowcontrol.NewTokenBucketRateLimiter(lockClientQPS, lockClientBurst)
+	return lockConfig
 }
 
 type leaderElectionManager struct {
@@ -364,7 +402,8 @@ func New(ctx context.Context, restConfig *rest.Config, cfg Config) (manager.Mana
 	var mclConfig *operatorv1beta1.MultiClusterLeaseSpec
 	var exitOnLeadershipLoss bool
 	if cfg.MultiClusterLease {
-		leConfig, mclConfig, exitOnLeadershipLoss, err = setUpMultiClusterLease(ctx, restConfig, opts.Scheme, cfg.multiClusterLeaseConfig, !cfg.suppressExitOnLeadershipLoss)
+		suppressExit := cfg.suppressExitOnLeadershipLoss || cfg.SuppressExitOnLeadershipLoss
+		leConfig, mclConfig, exitOnLeadershipLoss, err = setUpMultiClusterLease(ctx, restConfig, opts.Scheme, cfg.multiClusterLeaseConfig, !suppressExit)
 		if err != nil {
 			return nil, fmt.Errorf("error setting up multi-cluster leader election: %w", err)
 		}
@@ -505,9 +544,15 @@ func New(ctx context.Context, restConfig *rest.Config, cfg Config) (manager.Mana
 					sort.Strings(watchNamespaces)
 				}
 
+				syncerDiscovery, err := newSyncerDiscovery(mgr.GetConfig())
+				if err != nil {
+					return nil, fmt.Errorf("error creating discovery client for the syncer integration: %w", err)
+				}
+
 				syncerInteg = &SyncerIntegration{
 					client:    mgr.GetClient(),
 					apiReader: mgr.GetAPIReader(),
+					discovery: syncerDiscovery,
 					leaseNN: types.NamespacedName{
 						Namespace: mclConfig.Namespace,
 						Name:      mclConfig.LeaseName,
@@ -525,6 +570,7 @@ func New(ctx context.Context, restConfig *rest.Config, cfg Config) (manager.Mana
 			mclConfig:            mclConfig,
 			exitOnLeadershipLoss: exitOnLeadershipLoss,
 			syncerInteg:          syncerInteg,
+			onFatal:              cfg.OnFatal,
 		}
 		if syncerInteg != nil {
 			leMgr.follower = newLeaderFollower(syncerInteg, mgr.GetEventRecorderFor(leaderFollowerEventSource))

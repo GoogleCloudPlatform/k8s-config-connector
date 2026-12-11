@@ -28,7 +28,6 @@ import (
 
 	gcp "cloud.google.com/go/discoveryengine/apiv1"
 	pb "cloud.google.com/go/discoveryengine/apiv1/discoveryenginepb"
-	"google.golang.org/api/option"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
@@ -58,19 +57,8 @@ type dataStoreModel struct {
 	config config.ControllerConfig
 }
 
-func (m *dataStoreModel) client(ctx context.Context, projectID string) (*gcp.DataStoreClient, error) {
-	var opts []option.ClientOption
-
-	config := m.config
-
-	// Workaround for an unusual behaviour (bug?):
-	//  the service requires that a quota project be set
-	if !config.UserProjectOverride || config.BillingProject == "" {
-		config.UserProjectOverride = true
-		config.BillingProject = projectID
-	}
-
-	opts, err := config.RESTClientOptions()
+func (m *dataStoreModel) client(ctx context.Context, projectID, location string) (*gcp.DataStoreClient, error) {
+	opts, err := restClientOptions(m.config, projectID, location)
 	if err != nil {
 		return nil, err
 	}
@@ -102,7 +90,7 @@ func (m *dataStoreModel) AdapterForObject(ctx context.Context, op *directbase.Ad
 		return nil, mapCtx.Err()
 	}
 
-	gcpClient, err := m.client(ctx, id.ProjectID)
+	gcpClient, err := m.client(ctx, id.ProjectID, id.Location)
 	if err != nil {
 		return nil, err
 	}
@@ -122,7 +110,7 @@ func (m *dataStoreModel) AdapterForURL(ctx context.Context, url string) (directb
 		if err != nil {
 			log.V(2).Error(err, "url did not match DiscoveryEngineDataStore format", "url", url)
 		} else {
-			gcpClient, err := m.client(ctx, id.ProjectID)
+			gcpClient, err := m.client(ctx, id.ProjectID, id.Location)
 			if err != nil {
 				return nil, err
 			}

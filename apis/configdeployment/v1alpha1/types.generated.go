@@ -20,6 +20,7 @@
 // resource: ConfigDeploymentGroup:DeploymentGroup
 // resource: ConfigDeployment:Deployment
 // resource: ConfigPreview:Preview
+// resource: ConfigAutoMigrationConfig:AutoMigrationConfig
 
 package v1alpha1
 
@@ -43,6 +44,22 @@ type ApplyResults struct {
 	// +kcc:proto:field=google.cloud.config.v1.ApplyResults.outputs
 	Outputs map[string]TerraformOutput `json:"outputs,omitempty"`
 }
+
+/* found existing non-generated go type with proto tag "google.cloud.config.v1.AutoMigrationConfig", skipping
+
+// +kcc:proto=google.cloud.config.v1.AutoMigrationConfig
+type AutoMigrationConfig struct {
+	// Identifier. The name of the AutoMigrationConfig.
+	//  Format:
+	//  'projects/{project_id}/locations/{location}/AutoMigrationConfig'.
+	// +kcc:proto:field=google.cloud.config.v1.AutoMigrationConfig.name
+	Name *string `json:"name,omitempty"`
+
+	// Optional. Whether the auto migration is enabled for the project.
+	// +kcc:proto:field=google.cloud.config.v1.AutoMigrationConfig.auto_migration_enabled
+	AutoMigrationEnabled *bool `json:"autoMigrationEnabled,omitempty"`
+}
+*/
 
 /* found existing non-generated go type "DeploymentSource", skipping
 
@@ -277,6 +294,16 @@ type Value struct {
 	// Represents a repeated `Value`.
 	// +kcc:proto:field=google.protobuf.Value.list_value
 	ListValue *ListValue `json:"listValue,omitempty"`
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.cloud.config.v1.AutoMigrationConfig", skipping
+
+// +kcc:observedstate:proto=google.cloud.config.v1.AutoMigrationConfig
+type AutoMigrationConfigObservedState struct {
+	// Output only. Time the AutoMigrationConfig was last updated.
+	// +kcc:proto:field=google.cloud.config.v1.AutoMigrationConfig.update_time
+	UpdateTime *string `json:"updateTime,omitempty"`
 }
 */
 

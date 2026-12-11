@@ -1,0 +1,16 @@
+GET https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-central1/connections/csql-7bc21634b0986ff4?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "cloudSql": {
+    "cloudSqlIam": {},
+    "connectionName": "${projectId}:us-central1:sql-${uniqueId}",
+    "databaseEngine": 1,
+    "maxConnections": 10
+  },
+  "name": "projects/${projectId}/locations/us-central1/connections/csql-7bc21634b0986ff4",
+  "state": 2
+}

@@ -20,17 +20,17 @@ import (
 	"github.com/google/go-cmp/cmp"
 )
 
-func TestTranslateAdaptiveMtDatasetIdentity_FromExternal(t *testing.T) {
+func TestTranslateAdaptiveMTDatasetIdentity_FromExternal(t *testing.T) {
 	tests := []struct {
 		name    string
 		ref     string
 		wantErr bool
-		want    *TranslateAdaptiveMtDatasetIdentity
+		want    *TranslateAdaptiveMTDatasetIdentity
 	}{
 		{
 			name: "valid reference",
 			ref:  "projects/my-project/locations/us-central1/adaptiveMtDatasets/my-dataset",
-			want: &TranslateAdaptiveMtDatasetIdentity{
+			want: &TranslateAdaptiveMTDatasetIdentity{
 				Project:  "my-project",
 				Location: "us-central1",
 				Dataset:  "my-dataset",
@@ -44,7 +44,7 @@ func TestTranslateAdaptiveMtDatasetIdentity_FromExternal(t *testing.T) {
 		{
 			name: "full url",
 			ref:  "https://translate.googleapis.com/projects/my-project/locations/us-central1/adaptiveMtDatasets/my-dataset",
-			want: &TranslateAdaptiveMtDatasetIdentity{
+			want: &TranslateAdaptiveMTDatasetIdentity{
 				Project:  "my-project",
 				Location: "us-central1",
 				Dataset:  "my-dataset",
@@ -54,7 +54,7 @@ func TestTranslateAdaptiveMtDatasetIdentity_FromExternal(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			i := &TranslateAdaptiveMtDatasetIdentity{}
+			i := &TranslateAdaptiveMTDatasetIdentity{}
 			err := i.FromExternal(tt.ref)
 			if (err != nil) != tt.wantErr {
 				t.Errorf("FromExternal() error = %v, wantErr %v", err, tt.wantErr)

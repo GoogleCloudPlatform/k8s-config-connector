@@ -26,6 +26,8 @@ This skill guides you through implementing Phase 3 (MockGCP and Alignment) for a
   - Add the relevant proto to the Makefile and run `make gen-proto` if needed.
   - Implement the mock service entrypoint in `mockgcp/mock<service_name>/service.go` and register it in `mockgcp/register.go`.
 - If the mock service already exists, implement the necessary CRUD (Create, Read, Update, Delete) methods for `<ResourceKind>` in `mockgcp/mock<service_name>/<kind_lowercase>.go`.
+- **No Standalone Unit Tests**: Do NOT write unit tests (`*_test.go`) inside `mockgcp/mock<service_name>/`. Mock services are verified through the E2E fixtures runner (`hack/compare-mock`), not isolated unit tests.
+- **Dependency Hygiene**: Check `git diff mockgcp/go.mod` and ensure no unrelated indirect dependencies or `replace` directives are introduced.
 
 ### 2b. Remove from Ratcheting Exclusions (MANDATORY)
 Before running the test cases against real or mock GCP, you **MUST** ensure the target resource is removed from the ratcheting exclusion list in `tests/e2e/ratcheting.go`. This enables the re-reconciliation test step, which is a fundamental use case KCC resources must support.
@@ -53,3 +55,7 @@ Ensure all mock tests pass and both `_http.log` and `_http_mock.log` are present
   - You **MUST** verify and ensure that all test directories associated with your target resource are completely verified.
   1. Ensure that all discovered test subdirectories under `pkg/test/resourcefixture/testdata/basic/<group>/<api_version>/<kind_lowercase>/` have their golden files (`_generated_object_*.golden.yaml`) and mock HTTP logs (`_http_mock.log`) successfully generated. Note that a 0-diff in `git status` is perfectly valid if the resource doesn't contain any service-generated, randomized values in the responses or our normalizers have overwritten those values.
   2. Commit and push all regenerated and matched log/golden files for every discovered fixture in your Pull Request.
+
+### 5. MockGCP Invariants & Hygiene
+- **No Standalone Unit Tests**: Do NOT create standalone `*_test.go` files inside `mockgcp/mock<service>/`. Mock services are verified end-to-end via `hack/compare-mock` and the fixtures test suite against authentic real-GCP golden logs.
+- **Dependency Hygiene**: When adding or updating client libraries for mockgcp, inspect `git diff mockgcp/go.mod` to ensure only the target package was updated. Revert any collateral version bumps or additions to unrelated Google Cloud packages.

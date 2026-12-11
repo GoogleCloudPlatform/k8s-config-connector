@@ -36,6 +36,7 @@ import (
 	cloudresourcemanagerv1 "google.golang.org/api/cloudresourcemanager/v1"
 	"google.golang.org/api/option"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/metadata"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 	"gopkg.in/dnaeon/go-vcr.v3/recorder"
@@ -79,6 +80,23 @@ import (
 	testwebhook "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/test/webhook"
 	cnrmwebhook "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/webhook"
 )
+
+type defaultQuotaProjectRoundTripper struct {
+	quotaProject string
+	inner        http.RoundTripper
+}
+
+func (r *defaultQuotaProjectRoundTripper) RoundTrip(req *http.Request) (*http.Response, error) {
+	if r.quotaProject != "" && req.Header.Get("X-Goog-User-Project") == "" {
+		req = req.Clone(req.Context())
+		req.Header.Set("X-Goog-User-Project", r.quotaProject)
+	}
+	inner := r.inner
+	if inner == nil {
+		inner = http.DefaultTransport
+	}
+	return inner.RoundTrip(req)
+}
 
 type Harness struct {
 	*testing.T
@@ -129,6 +147,15 @@ type Harness struct {
 	// preGenerations maps a resource key to its generation before an update.
 	// This is used to detect metadata-only updates that do not increment generation.
 	preGenerations map[string]int64
+
+	// withoutManager is set by WithoutManager.
+	withoutManager bool
+
+	// gcpFrom is set by WithGCPFrom.
+	gcpFrom *Harness
+
+	// webhooks are the webhooks that the harness installed in the API server.
+	webhooks []cnrmwebhook.Config
 }
 
 type httpRoundTripperKeyType int
@@ -166,6 +193,25 @@ func WithVCRPath(vcrPath string) HarnessOption {
 func WithKubeTarget(kubeTarget string) HarnessOption {
 	return func(h *Harness) {
 		h.KubeTarget = kubeTarget
+	}
+}
+
+// WithoutManager makes NewHarness set up the cluster, the CRDs and GCP, but not create or start
+// the KCC manager. It is for tests that run the manager themselves, for example several of
+// them under multi-cluster leader election. Such a test creates its managers from
+// ManagerConfig, and serves the webhooks of Webhooks on WebhookServer.
+func WithoutManager() HarnessOption {
+	return func(h *Harness) {
+		h.withoutManager = true
+	}
+}
+
+// WithGCPFrom makes the harness use the mock GCP of another harness instead of creating its own,
+// so that two clusters see the same cloud. Each harness still records the GCP requests of its
+// own manager in its own Events.
+func WithGCPFrom(other *Harness) HarnessOption {
+	return func(h *Harness) {
+		h.gcpFrom = other
 	}
 }
 
@@ -506,9 +552,17 @@ func NewHarness(ctx context.Context, t *testing.T, opts ...HarnessOption) *Harne
 		h.GCPTarget = GCPTargetMode(os.Getenv("E2E_GCP_TARGET"))
 	}
 	if h.GCPTarget == GCPTargetModeMock {
-		t.Logf("creating mock gcp")
-
-		mockCloud := mockgcp.NewMockRoundTripperForTest(t, h.client, storage.NewInMemoryStorage())
+		var mockCloud mockgcp.Interface
+		if h.gcpFrom != nil {
+			if h.gcpFrom.MockGCP == nil {
+				t.Fatalf("WithGCPFrom needs a harness that runs against mock GCP")
+			}
+			t.Logf("sharing the mock gcp of another harness")
+			mockCloud = h.gcpFrom.MockGCP
+		} else {
+			t.Logf("creating mock gcp")
+			mockCloud = mockgcp.NewMockRoundTripperForTest(t, h.client, storage.NewInMemoryStorage())
+		}
 
 		mockCloudGRPCClientConnection = mockCloud.NewGRPCConnection(ctx)
 		h.MockGCP = mockCloud
@@ -568,6 +622,14 @@ func NewHarness(ctx context.Context, t *testing.T, opts ...HarnessOption) *Harne
 
 		crm := h.getCloudResourceManagerClient(kccConfig.HTTPClient)
 		createProject := func(projectID string) *cloudresourcemanagerv1.Project {
+			if h.gcpFrom != nil {
+				// The harness that created this GCP also created its projects.
+				found, err := crm.Projects.Get(projectID).Context(ctx).Do()
+				if err != nil {
+					t.Fatalf("FAIL: error reading project %q of the shared mock gcp: %v", projectID, err)
+				}
+				return found
+			}
 			req := &cloudresourcemanagerv1.Project{
 				ProjectId: projectID,
 			}
@@ -718,6 +780,11 @@ func NewHarness(ctx context.Context, t *testing.T, opts ...HarnessOption) *Harne
 
 			if mockCloudGRPCClientConnection != nil {
 				cc = mockCloudGRPCClientConnection
+			} else if h.GCPTarget == GCPTargetModeReal && h.Project.ProjectID != "" {
+				md, _ := metadata.FromOutgoingContext(ctx)
+				if len(md.Get("x-goog-user-project")) == 0 {
+					ctx = metadata.AppendToOutgoingContext(ctx, "x-goog-user-project", h.Project.ProjectID)
+				}
 			}
 			err := invoker(ctx, method, req, reply, cc, opts...)
 
@@ -751,6 +818,12 @@ func NewHarness(ctx context.Context, t *testing.T, opts ...HarnessOption) *Harne
 				if err != nil {
 					t.Fatalf("error creating the http client to be used by DCL: %v", err)
 				}
+				if h.GCPTarget == GCPTargetModeReal && h.Project.ProjectID != "" {
+					httpClient.Transport = &defaultQuotaProjectRoundTripper{
+						quotaProject: h.Project.ProjectID,
+						inner:        httpClient.Transport,
+					}
+				}
 				kccConfig.HTTPClient = httpClient
 			}
 			t := test.NewHTTPRecorder(kccConfig.HTTPClient.Transport, eventSinks...)
@@ -765,6 +838,13 @@ func NewHarness(ctx context.Context, t *testing.T, opts ...HarnessOption) *Harne
 			ret := inner
 			if t := ctx.Value(httpRoundTripperKey); t != nil {
 				ret = &http.Client{Transport: t.(http.RoundTripper)}
+			} else if h.GCPTarget == GCPTargetModeReal && h.Project.ProjectID != "" {
+				copied := *ret
+				copied.Transport = &defaultQuotaProjectRoundTripper{
+					quotaProject: h.Project.ProjectID,
+					inner:        ret.Transport,
+				}
+				ret = &copied
 			}
 			sinks := test.EventSinksFromContext(ctx)
 			if len(sinks) == 0 {
@@ -796,7 +876,22 @@ func NewHarness(ctx context.Context, t *testing.T, opts ...HarnessOption) *Harne
 		harnessGlobalMutex.Unlock()
 	}
 
+	kccConfig.ManagerOptions.Logger = filterLogs(log)
+	kccConfig.ManagerOptions.Controller.SkipNameValidation = ptr.To(true)
+	kccConfig.SkipNameValidation = true
+
+	harnessGlobalMutex.Lock()
+	krmtotf.SetUserAgentForTerraformProvider()
+	harnessGlobalMutex.Unlock()
+
 	h.kccConfig = kccConfig
+	h.webhooks = webhooks
+
+	if h.withoutManager {
+		// The test runs the manager, and serves the webhooks, itself.
+		return h
+	}
+
 	// We must cancel the manager Context before cancelling the envtest Context
 	// Create a context specifically for this, and register the test cleanup function
 	// after the envtest cleanup function (these run last-in, first-out).
@@ -812,13 +907,6 @@ func NewHarness(ctx context.Context, t *testing.T, opts ...HarnessOption) *Harne
 		ctrlManagerShutdown.Wait()
 		t.Log("controller-runtime manager is shutdown")
 	})
-	kccConfig.ManagerOptions.Logger = filterLogs(log)
-	kccConfig.ManagerOptions.Controller.SkipNameValidation = ptr.To(true)
-	kccConfig.SkipNameValidation = true
-
-	harnessGlobalMutex.Lock()
-	krmtotf.SetUserAgentForTerraformProvider()
-	harnessGlobalMutex.Unlock()
 
 	mgr, err := kccmanager.New(mgrContext, h.restConfig, kccConfig)
 	if err != nil {
@@ -952,6 +1040,28 @@ func (h *Harness) GetRESTConfig() *rest.Config {
 	return h.restConfig
 }
 
+// ManagerConfig returns the configuration that NewHarness creates its KCC manager with. A
+// manager created from it talks to this harness's GCP and records its requests in h.Events.
+// It is for tests that use WithoutManager. The webhook server is not part of it: one manager
+// per cluster serves the webhooks, see WebhookServer.
+func (h *Harness) ManagerConfig() kccmanager.Config {
+	cfg := h.kccConfig
+	cfg.ManagerOptions.WebhookServer = nil
+	return cfg
+}
+
+// WebhookServer returns the server that the API server calls for the webhooks of Webhooks, or
+// nil if the harness installed none. With WithoutManager, the test adds it to a manager of
+// its own and registers the webhooks on it.
+func (h *Harness) WebhookServer() webhook.Server {
+	return h.kccConfig.ManagerOptions.WebhookServer
+}
+
+// Webhooks returns the webhooks that the harness installed in the API server.
+func (h *Harness) Webhooks() []cnrmwebhook.Config {
+	return h.webhooks
+}
+
 func (h *Harness) GCPAuthorization() oauth2.TokenSource {
 	return oauth2.StaticTokenSource(&oauth2.Token{AccessToken: h.gcpAccessToken})
 }
@@ -963,13 +1073,6 @@ func (h *Harness) GCPHTTPClient() *http.Client {
 }
 
 func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructured) {
-	for _, resource := range resources {
-		gvk := resource.GroupVersionKind()
-		if gvk.Group == "dlp.cnrm.cloud.google.com" && gvk.Kind == "DLPConnection" {
-			t.Skip("skipping DLPConnection as the controller is not implemented yet")
-		}
-	}
-
 	// Note: we don't have the harness yet, we have to look to the env var
 	gcpTarget := os.Getenv("E2E_GCP_TARGET")
 
@@ -996,7 +1099,7 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 			if strings.Contains(testKey, "/livestreamasset/") {
 				t.Skip("skipping livestreamasset as standalone mock alignment is not yet completed")
 			}
-			if strings.Contains(testKey, "networkservicesedgecacheoriginautogen") || strings.Contains(testKey, "networkservicesedgecachekeysetautogen") {
+			if strings.Contains(testKey, "networkservicesedgecacheoriginautogen") || strings.Contains(testKey, "networkservicesedgecachekeysetautogen") || strings.Contains(testKey, "iam/v1beta1/iamworkloadidentitypool") {
 				t.Skip("fixture does not have golden logs recorded against real GCP")
 			}
 			if strings.HasSuffix(testKey, "basic/compute/v1beta1/computenetworkendpointgroup") {
@@ -1017,6 +1120,8 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 			case schema.GroupKind{Group: "accesscontextmanager.cnrm.cloud.google.com", Kind: "AccessContextManagerAccessLevel"}:
 			case schema.GroupKind{Group: "accesscontextmanager.cnrm.cloud.google.com", Kind: "AccessContextManagerGCPUserAccessBinding"}:
 			case schema.GroupKind{Group: "accesscontextmanager.cnrm.cloud.google.com", Kind: "AccessContextManagerServicePerimeter"}:
+
+			case schema.GroupKind{Group: "advisorynotifications.cnrm.cloud.google.com", Kind: "AdvisoryNotificationsSetting"}:
 
 			case schema.GroupKind{Group: "alloydb.cnrm.cloud.google.com", Kind: "AlloyDBCluster"}:
 			case schema.GroupKind{Group: "alloydb.cnrm.cloud.google.com", Kind: "AlloyDBInstance"}:
@@ -1043,6 +1148,7 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 
 			case schema.GroupKind{Group: "apikeys.cnrm.cloud.google.com", Kind: "APIKeysKey"}:
 
+			case schema.GroupKind{Group: "artifactregistry.cnrm.cloud.google.com", Kind: "ArtifactRegistryProjectSettings"}:
 			case schema.GroupKind{Group: "artifactregistry.cnrm.cloud.google.com", Kind: "ArtifactRegistryRepository"}:
 			case schema.GroupKind{Group: "artifactregistry.cnrm.cloud.google.com", Kind: "ArtifactRegistryRule"}:
 
@@ -1052,8 +1158,11 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 			case schema.GroupKind{Group: "backupdr.cnrm.cloud.google.com", Kind: "BackupDRAutoProtectionPolicy"}:
 			case schema.GroupKind{Group: "backupdr.cnrm.cloud.google.com", Kind: "BackupDRBackupPlan"}:
 			case schema.GroupKind{Group: "backupdr.cnrm.cloud.google.com", Kind: "BackupDRBackupVault"}:
+			case schema.GroupKind{Group: "backupdr.cnrm.cloud.google.com", Kind: "BackupDRDataSource"}:
 			case schema.GroupKind{Group: "backupdr.cnrm.cloud.google.com", Kind: "BackupDRManagementServer"}:
 			case schema.GroupKind{Group: "backupdr.cnrm.cloud.google.com", Kind: "BackupDRBackupPlanAssociation"}:
+			case schema.GroupKind{Group: "backupdr.cnrm.cloud.google.com", Kind: "BackupDRRestoreTemplate"}:
+			case schema.GroupKind{Group: "backupdr.cnrm.cloud.google.com", Kind: "BackupDRRestoreVerificationPlan"}:
 
 			case schema.GroupKind{Group: "batch.cnrm.cloud.google.com", Kind: "BatchJob"}:
 			case schema.GroupKind{Group: "batch.cnrm.cloud.google.com", Kind: "CloudBatchResourceAllowance"}:
@@ -1080,8 +1189,13 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 			case schema.GroupKind{Group: "bigqueryanalyticshub.cnrm.cloud.google.com", Kind: "BigQueryAnalyticsHubQueryTemplate"}:
 
 			case schema.GroupKind{Group: "bigquerybiglake.cnrm.cloud.google.com", Kind: "BigLakeCatalog"}:
+			case schema.GroupKind{Group: "bigquerybiglake.cnrm.cloud.google.com", Kind: "BigLakeHiveCatalog"}:
+			case schema.GroupKind{Group: "bigquerybiglake.cnrm.cloud.google.com", Kind: "BigLakeHiveDatabase"}:
+			case schema.GroupKind{Group: "bigquerybiglake.cnrm.cloud.google.com", Kind: "BigLakeHiveTable"}:
 			case schema.GroupKind{Group: "bigquerybiglake.cnrm.cloud.google.com", Kind: "BigLakeTable"}:
 			case schema.GroupKind{Group: "bigquerybiglake.cnrm.cloud.google.com", Kind: "BigLakeDatabase"}:
+			case schema.GroupKind{Group: "bigquerybiglake.cnrm.cloud.google.com", Kind: "BigLakeIcebergCatalog"}:
+			case schema.GroupKind{Group: "bigquerybiglake.cnrm.cloud.google.com", Kind: "BigLakeIcebergNamespace"}:
 
 			case schema.GroupKind{Group: "bigqueryconnection.cnrm.cloud.google.com", Kind: "BigQueryConnectionConnection"}:
 
@@ -1090,6 +1204,7 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 			case schema.GroupKind{Group: "bigqueryreservation.cnrm.cloud.google.com", Kind: "BigQueryReservationAssignment"}:
 			case schema.GroupKind{Group: "bigqueryreservation.cnrm.cloud.google.com", Kind: "BigQueryReservationCapacityCommitment"}:
 			case schema.GroupKind{Group: "bigqueryreservation.cnrm.cloud.google.com", Kind: "BigQueryReservationReservationGroup"}:
+			case schema.GroupKind{Group: "bigqueryreservation.cnrm.cloud.google.com", Kind: "BigQueryReservationBIReservation"}:
 
 			case schema.GroupKind{Group: "colab.cnrm.cloud.google.com", Kind: "ColabRuntime"}:
 			case schema.GroupKind{Group: "colab.cnrm.cloud.google.com", Kind: "ColabRuntimeTemplate"}:
@@ -1111,6 +1226,9 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 			case schema.GroupKind{Group: "clouddeploy.cnrm.cloud.google.com", Kind: "CloudDeployAutomation"}:
 			case schema.GroupKind{Group: "clouddeploy.cnrm.cloud.google.com", Kind: "CloudDeployCustomTargetType"}:
 			case schema.GroupKind{Group: "clouddeploy.cnrm.cloud.google.com", Kind: "CloudDeployRelease"}:
+			case schema.GroupKind{Group: "clouddeploy.cnrm.cloud.google.com", Kind: "CloudDeployRollout"}:
+
+			case schema.GroupKind{Group: "clouddms.cnrm.cloud.google.com", Kind: "CloudDMSConnectionProfile"}:
 
 			case schema.GroupKind{Group: "bigtable.cnrm.cloud.google.com", Kind: "BigtableAppProfile"}:
 			case schema.GroupKind{Group: "bigtable.cnrm.cloud.google.com", Kind: "BigtableAuthorizedView"}:
@@ -1151,6 +1269,7 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 			case schema.GroupKind{Group: "compute.cnrm.cloud.google.com", Kind: "ComputeBackendService"}:
 			case schema.GroupKind{Group: "compute.cnrm.cloud.google.com", Kind: "ComputeBackendServiceSignedURLKey"}:
 			case schema.GroupKind{Group: "compute.cnrm.cloud.google.com", Kind: "ComputeBackendBucket"}:
+			case schema.GroupKind{Group: "compute.cnrm.cloud.google.com", Kind: "ComputeBackendBucketSignedURLKey"}:
 			case schema.GroupKind{Group: "compute.cnrm.cloud.google.com", Kind: "ComputeDisk"}:
 			case schema.GroupKind{Group: "compute.cnrm.cloud.google.com", Kind: "ComputeFirewall"}:
 			case schema.GroupKind{Group: "compute.cnrm.cloud.google.com", Kind: "ComputeFirewallPolicy"}:
@@ -1213,8 +1332,11 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 			case schema.GroupKind{Group: "compute.cnrm.cloud.google.com", Kind: "ComputeStoragePool"}:
 			case schema.GroupKind{Group: "compute.cnrm.cloud.google.com", Kind: "ComputeHealthAggregationPolicy"}:
 			case schema.GroupKind{Group: "compute.cnrm.cloud.google.com", Kind: "ComputeHealthSource"}:
+			case schema.GroupKind{Group: "compute.cnrm.cloud.google.com", Kind: "ComputeCompositeHealthCheck"}:
 			case schema.GroupKind{Group: "compute.cnrm.cloud.google.com", Kind: "ComputeCrossSiteNetwork"}:
 			case schema.GroupKind{Group: "compute.cnrm.cloud.google.com", Kind: "ComputeRolloutPlan"}:
+			case schema.GroupKind{Group: "compute.cnrm.cloud.google.com", Kind: "ComputeLicense"}:
+			case schema.GroupKind{Group: "compute.cnrm.cloud.google.com", Kind: "ComputeRoutePolicy"}:
 
 			case schema.GroupKind{Group: "container.cnrm.cloud.google.com", Kind: "ContainerCluster"}:
 			case schema.GroupKind{Group: "container.cnrm.cloud.google.com", Kind: "ContainerNodePool"}:
@@ -1229,14 +1351,18 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 			case schema.GroupKind{Group: "dataflow.cnrm.cloud.google.com", Kind: "DataflowFlexTemplateJob"}:
 			case schema.GroupKind{Group: "dataflow.cnrm.cloud.google.com", Kind: "DataflowJob"}:
 
+			case schema.GroupKind{Group: "dataform.cnrm.cloud.google.com", Kind: "DataformConfig"}:
 			case schema.GroupKind{Group: "dataform.cnrm.cloud.google.com", Kind: "DataformFolder"}:
 			case schema.GroupKind{Group: "dataform.cnrm.cloud.google.com", Kind: "DataformReleaseConfig"}:
 			case schema.GroupKind{Group: "dataform.cnrm.cloud.google.com", Kind: "DataformRepository"}:
 			case schema.GroupKind{Group: "dataform.cnrm.cloud.google.com", Kind: "DataformTeamFolder"}:
 			case schema.GroupKind{Group: "dataform.cnrm.cloud.google.com", Kind: "DataformWorkflowConfig"}:
+			case schema.GroupKind{Group: "dataform.cnrm.cloud.google.com", Kind: "DataformWorkspace"}:
 
 			case schema.GroupKind{Group: "datamigration.cnrm.cloud.google.com", Kind: "DatabaseMigrationConversionWorkspace"}:
 			case schema.GroupKind{Group: "datamigration.cnrm.cloud.google.com", Kind: "DatabaseMigrationMigrationJob"}:
+			case schema.GroupKind{Group: "datamigration.cnrm.cloud.google.com", Kind: "DataMigrationMappingRule"}:
+			case schema.GroupKind{Group: "datamigration.cnrm.cloud.google.com", Kind: "DatabaseMigrationPrivateConnection"}:
 
 			case schema.GroupKind{Group: "datastream.cnrm.cloud.google.com", Kind: "DatastreamConnectionProfile"}:
 			case schema.GroupKind{Group: "datastream.cnrm.cloud.google.com", Kind: "DatastreamPrivateConnection"}:
@@ -1245,6 +1371,7 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 			case schema.GroupKind{Group: "dataplex.cnrm.cloud.google.com", Kind: "DataplexEntryGroup"}:
 			case schema.GroupKind{Group: "dataplex.cnrm.cloud.google.com", Kind: "DataplexEntryType"}:
 			case schema.GroupKind{Group: "dataplex.cnrm.cloud.google.com", Kind: "DataplexEntry"}:
+			case schema.GroupKind{Group: "dataplex.cnrm.cloud.google.com", Kind: "DataplexEntryLink"}:
 			case schema.GroupKind{Group: "dataplex.cnrm.cloud.google.com", Kind: "DataplexLake"}:
 			case schema.GroupKind{Group: "dataplex.cnrm.cloud.google.com", Kind: "DataplexMetadataJob"}:
 			case schema.GroupKind{Group: "dataplex.cnrm.cloud.google.com", Kind: "DataplexMetadataFeed"}:
@@ -1253,7 +1380,6 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 			case schema.GroupKind{Group: "dataplex.cnrm.cloud.google.com", Kind: "DataplexEntity"}:
 			case schema.GroupKind{Group: "dataplex.cnrm.cloud.google.com", Kind: "DataplexPartition"}:
 			case schema.GroupKind{Group: "dataplex.cnrm.cloud.google.com", Kind: "DataplexTask"}:
-			case schema.GroupKind{Group: "dataplex.cnrm.cloud.google.com", Kind: "DataplexDataTaxonomy"}:
 			case schema.GroupKind{Group: "dataplex.cnrm.cloud.google.com", Kind: "DataplexAspectType"}:
 			case schema.GroupKind{Group: "dataplex.cnrm.cloud.google.com", Kind: "DataplexDataProduct"}:
 			case schema.GroupKind{Group: "dataplex.cnrm.cloud.google.com", Kind: "DataplexDataAsset"}:
@@ -1274,6 +1400,15 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 			case schema.GroupKind{Group: "dataproc.cnrm.cloud.google.com", Kind: "DataprocWorkflowTemplate"}:
 
 			case schema.GroupKind{Group: "designcenter.cnrm.cloud.google.com", Kind: "DesignCenterSpace"}:
+			case schema.GroupKind{Group: "designcenter.cnrm.cloud.google.com", Kind: "DesignCenterCatalog"}:
+			case schema.GroupKind{Group: "designcenter.cnrm.cloud.google.com", Kind: "DesignCenterCatalogTemplate"}:
+			case schema.GroupKind{Group: "designcenter.cnrm.cloud.google.com", Kind: "DesignCenterCatalogTemplateRevision"}:
+			case schema.GroupKind{Group: "designcenter.cnrm.cloud.google.com", Kind: "DesignCenterApplicationTemplate"}:
+			case schema.GroupKind{Group: "designcenter.cnrm.cloud.google.com", Kind: "DesignCenterComponent"}:
+			case schema.GroupKind{Group: "designcenter.cnrm.cloud.google.com", Kind: "DesignCenterConnection"}:
+			case schema.GroupKind{Group: "designcenter.cnrm.cloud.google.com", Kind: "DesignCenterPolicy"}:
+			case schema.GroupKind{Group: "designcenter.cnrm.cloud.google.com", Kind: "DesignCenterApplication"}:
+			case schema.GroupKind{Group: "designcenter.cnrm.cloud.google.com", Kind: "DesignCenterShare"}:
 
 			case schema.GroupKind{Group: "discoveryengine.cnrm.cloud.google.com", Kind: "DiscoveryEngineDataStore"}:
 			case schema.GroupKind{Group: "discoveryengine.cnrm.cloud.google.com", Kind: "DiscoveryEngineSession"}:
@@ -1286,6 +1421,11 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 			case schema.GroupKind{Group: "discoveryengine.cnrm.cloud.google.com", Kind: "DiscoveryEngineControl"}:
 			case schema.GroupKind{Group: "discoveryengine.cnrm.cloud.google.com", Kind: "DiscoveryEngineSitemap"}:
 			case schema.GroupKind{Group: "discoveryengine.cnrm.cloud.google.com", Kind: "DiscoveryEngineSchema"}:
+			case schema.GroupKind{Group: "discoveryengine.cnrm.cloud.google.com", Kind: "DiscoveryEngineWidgetConfig"}:
+			case schema.GroupKind{Group: "discoveryengine.cnrm.cloud.google.com", Kind: "DiscoveryEngineACLConfig"}:
+			case schema.GroupKind{Group: "discoveryengine.cnrm.cloud.google.com", Kind: "DiscoveryEngineAssistant"}:
+			case schema.GroupKind{Group: "discoveryengine.cnrm.cloud.google.com", Kind: "DiscoveryEngineDataConnector"}:
+			case schema.GroupKind{Group: "discoveryengine.cnrm.cloud.google.com", Kind: "DiscoveryEngineCMEKConfig"}:
 
 			case schema.GroupKind{Group: "dns.cnrm.cloud.google.com", Kind: "DNSManagedZone"}:
 			case schema.GroupKind{Group: "dns.cnrm.cloud.google.com", Kind: "DNSPolicy"}:
@@ -1300,6 +1440,9 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 			case schema.GroupKind{Group: "iam.cnrm.cloud.google.com", Kind: "IAMServiceAccount"}:
 			case schema.GroupKind{Group: "iam.cnrm.cloud.google.com", Kind: "IAMServiceAccountKey"}:
 			case schema.GroupKind{Group: "iam.cnrm.cloud.google.com", Kind: "IAMDenyPolicy"}:
+			case schema.GroupKind{Group: "iam.cnrm.cloud.google.com", Kind: "IAMPolicyBinding"}:
+			case schema.GroupKind{Group: "iam.cnrm.cloud.google.com", Kind: "IAMPrincipalAccessBoundaryPolicy"}:
+			case schema.GroupKind{Group: "iam.cnrm.cloud.google.com", Kind: "IAMWorkloadIdentityPool"}:
 
 			case schema.GroupKind{Group: "orgpolicy.cnrm.cloud.google.com", Kind: "OrgPolicyCustomConstraint"}:
 			case schema.GroupKind{Group: "orgpolicy.cnrm.cloud.google.com", Kind: "OrgPolicyPolicy"}:
@@ -1331,6 +1474,7 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 			case schema.GroupKind{Group: "filestore.cnrm.cloud.google.com", Kind: "FilestoreInstance"}:
 
 			case schema.GroupKind{Group: "geminidataanalytics.cnrm.cloud.google.com", Kind: "GeminiDataAnalyticsConversation"}:
+			case schema.GroupKind{Group: "geminidataanalytics.cnrm.cloud.google.com", Kind: "GeminiDataAnalyticsDataAgent"}:
 
 			case schema.GroupKind{Group: "grafeas.cnrm.cloud.google.com", Kind: "GrafeasNote"}:
 
@@ -1350,20 +1494,26 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 			case schema.GroupKind{Group: "logging.cnrm.cloud.google.com", Kind: "LoggingLink"}:
 			case schema.GroupKind{Group: "logging.cnrm.cloud.google.com", Kind: "LoggingLogExclusion"}:
 			case schema.GroupKind{Group: "logging.cnrm.cloud.google.com", Kind: "LoggingLogScope"}:
+			case schema.GroupKind{Group: "logging.cnrm.cloud.google.com", Kind: "LoggingCMEKSetting"}:
+			case schema.GroupKind{Group: "logging.cnrm.cloud.google.com", Kind: "LoggingSetting"}:
 
 			case schema.GroupKind{Group: "memorystore.cnrm.cloud.google.com", Kind: "MemorystoreInstance"}:
 			case schema.GroupKind{Group: "memorystore.cnrm.cloud.google.com", Kind: "MemorystoreInstanceEndpoint"}:
+			case schema.GroupKind{Group: "memorystore.cnrm.cloud.google.com", Kind: "MemorystoreACLPolicy"}:
 
 			case schema.GroupKind{Group: "memcache.cnrm.cloud.google.com", Kind: "MemcacheInstance"}:
 			case schema.GroupKind{Group: "metastore.cnrm.cloud.google.com", Kind: "MetastoreFederation"}:
 			case schema.GroupKind{Group: "metastore.cnrm.cloud.google.com", Kind: "MetastoreBackup"}:
 			case schema.GroupKind{Group: "metastore.cnrm.cloud.google.com", Kind: "MetastoreService"}:
 
+			case schema.GroupKind{Group: "managedidentities.cnrm.cloud.google.com", Kind: "ManagedIdentitiesDomain"}:
+
 			case schema.GroupKind{Group: "managedkafka.cnrm.cloud.google.com", Kind: "ManagedKafkaCluster"}:
 			case schema.GroupKind{Group: "managedkafka.cnrm.cloud.google.com", Kind: "ManagedKafkaTopic"}:
 			case schema.GroupKind{Group: "managedkafka.cnrm.cloud.google.com", Kind: "ManagedKafkaConnectCluster"}:
 			case schema.GroupKind{Group: "managedkafka.cnrm.cloud.google.com", Kind: "ManagedKafkaConnector"}:
 			case schema.GroupKind{Group: "managedkafka.cnrm.cloud.google.com", Kind: "ManagedKafkaACL"}:
+			case schema.GroupKind{Group: "managedkafka.cnrm.cloud.google.com", Kind: "ManagedKafkaSchemaRegistry"}:
 
 			case schema.GroupKind{Group: "monitoring.cnrm.cloud.google.com", Kind: "MonitoringAlertPolicy"}:
 			case schema.GroupKind{Group: "monitoring.cnrm.cloud.google.com", Kind: "MonitoringDashboard"}:
@@ -1380,6 +1530,11 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 			case schema.GroupKind{Group: "netapp.cnrm.cloud.google.com", Kind: "NetAppBackupVault"}:
 			case schema.GroupKind{Group: "netapp.cnrm.cloud.google.com", Kind: "NetAppHostGroup"}:
 			case schema.GroupKind{Group: "netapp.cnrm.cloud.google.com", Kind: "NetAppKMSConfig"}:
+			case schema.GroupKind{Group: "netapp.cnrm.cloud.google.com", Kind: "NetAppStoragePool"}:
+			case schema.GroupKind{Group: "netapp.cnrm.cloud.google.com", Kind: "NetAppVolume"}:
+			case schema.GroupKind{Group: "netapp.cnrm.cloud.google.com", Kind: "NetAppSnapshot"}:
+			case schema.GroupKind{Group: "netapp.cnrm.cloud.google.com", Kind: "NetappQuotaRule"}:
+			case schema.GroupKind{Group: "netapp.cnrm.cloud.google.com", Kind: "NetappReplication"}:
 
 			case schema.GroupKind{Group: "networkconnectivity.cnrm.cloud.google.com", Kind: "NetworkConnectivityServiceConnectionPolicy"}:
 			case schema.GroupKind{Group: "networkconnectivity.cnrm.cloud.google.com", Kind: "NetworkConnectivityInternalRange"}:
@@ -1387,7 +1542,10 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 			case schema.GroupKind{Group: "networkconnectivity.cnrm.cloud.google.com", Kind: "NetworkConnectivityHub"}:
 			case schema.GroupKind{Group: "networkconnectivity.cnrm.cloud.google.com", Kind: "NetworkConnectivitySpoke"}:
 			case schema.GroupKind{Group: "networkconnectivity.cnrm.cloud.google.com", Kind: "NetworkConnectivityMulticloudDataTransferConfig"}:
+			case schema.GroupKind{Group: "networkconnectivity.cnrm.cloud.google.com", Kind: "NetworkConnectivityDestination"}:
 			case schema.GroupKind{Group: "networkconnectivity.cnrm.cloud.google.com", Kind: "NetworkConnectivityTransport"}:
+			case schema.GroupKind{Group: "networkconnectivity.cnrm.cloud.google.com", Kind: "NetworkConnectivityPolicyBasedRoute"}:
+			case schema.GroupKind{Group: "networkconnectivity.cnrm.cloud.google.com", Kind: "NetworkConnectivityServiceConnectionToken"}:
 
 			case schema.GroupKind{Group: "networkmanagement.cnrm.cloud.google.com", Kind: "NetworkManagementConnectivityTest"}:
 			case schema.GroupKind{Group: "networkmanagement.cnrm.cloud.google.com", Kind: "NetworkManagementVPCFlowLogsConfig"}:
@@ -1404,6 +1562,7 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 			case schema.GroupKind{Group: "networkservices.cnrm.cloud.google.com", Kind: "NetworkServicesServiceLBPolicy"}:
 			case schema.GroupKind{Group: "networkservices.cnrm.cloud.google.com", Kind: "NetworkServicesEdgeCacheService"}:
 			case schema.GroupKind{Group: "networkservices.cnrm.cloud.google.com", Kind: "NetworkServicesEdgeCacheOrigin"}:
+			case schema.GroupKind{Group: "networkservices.cnrm.cloud.google.com", Kind: "NetworkServicesAgentGateway"}:
 
 			case schema.GroupKind{Group: "networksecurity.cnrm.cloud.google.com", Kind: "NetworkSecurityAddressGroup"}:
 			case schema.GroupKind{Group: "networksecurity.cnrm.cloud.google.com", Kind: "NetworkSecurityAuthorizationPolicy"}:
@@ -1453,6 +1612,7 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 			case schema.GroupKind{Group: "redis.cnrm.cloud.google.com", Kind: "RedisInstance"}:
 			case schema.GroupKind{Group: "redis.cnrm.cloud.google.com", Kind: "RedisCluster"}:
 			case schema.GroupKind{Group: "redis.cnrm.cloud.google.com", Kind: "RedisClusterEndpoint"}:
+			case schema.GroupKind{Group: "redis.cnrm.cloud.google.com", Kind: "RedisACLPolicy"}:
 
 			case schema.GroupKind{Group: "resourcemanager.cnrm.cloud.google.com", Kind: "Folder"}:
 			case schema.GroupKind{Group: "resourcemanager.cnrm.cloud.google.com", Kind: "Project"}:
@@ -1468,6 +1628,7 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 
 			case schema.GroupKind{Group: "secretmanager.cnrm.cloud.google.com", Kind: "SecretManagerSecret"}:
 			case schema.GroupKind{Group: "secretmanager.cnrm.cloud.google.com", Kind: "SecretManagerSecretVersion"}:
+			case schema.GroupKind{Group: "secretmanager.cnrm.cloud.google.com", Kind: "SecretManagerBackup"}:
 
 			case schema.GroupKind{Group: "securesourcemanager.cnrm.cloud.google.com", Kind: "SecureSourceManagerBranchRule"}:
 			case schema.GroupKind{Group: "securesourcemanager.cnrm.cloud.google.com", Kind: "SecureSourceManagerHook"}:
@@ -1485,6 +1646,7 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 
 			case schema.GroupKind{Group: "serviceusage.cnrm.cloud.google.com", Kind: "ServiceIdentity"}:
 
+			case schema.GroupKind{Group: "sql.cnrm.cloud.google.com", Kind: "SQLBlueGreenDeployment"}:
 			case schema.GroupKind{Group: "sql.cnrm.cloud.google.com", Kind: "SQLDatabase"}:
 			case schema.GroupKind{Group: "sql.cnrm.cloud.google.com", Kind: "SQLInstance"}:
 			case schema.GroupKind{Group: "sql.cnrm.cloud.google.com", Kind: "SQLSSLCert"}:
@@ -1495,6 +1657,7 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 			case schema.GroupKind{Group: "spanner.cnrm.cloud.google.com", Kind: "SpannerDatabase"}:
 			case schema.GroupKind{Group: "spanner.cnrm.cloud.google.com", Kind: "SpannerInstance"}:
 			case schema.GroupKind{Group: "spanner.cnrm.cloud.google.com", Kind: "SpannerInstanceConfig"}:
+			case schema.GroupKind{Group: "spanner.cnrm.cloud.google.com", Kind: "SpannerInstancePartition"}:
 
 			case schema.GroupKind{Group: "storage.cnrm.cloud.google.com", Kind: "StorageBucket"}:
 			case schema.GroupKind{Group: "storage.cnrm.cloud.google.com", Kind: "StorageAnywhereCache"}:
@@ -1508,6 +1671,7 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 			case schema.GroupKind{Group: "tags.cnrm.cloud.google.com", Kind: "TagsTagValue"}:
 
 			case schema.GroupKind{Group: "cloudtasks.cnrm.cloud.google.com", Kind: "TasksQueue"}:
+			case schema.GroupKind{Group: "cloudtasks.cnrm.cloud.google.com", Kind: "TasksCMEKConfig"}:
 
 			case schema.GroupKind{Group: "configdeployment.cnrm.cloud.google.com", Kind: "ConfigDeployment"}:
 			case schema.GroupKind{Group: "configdeployment.cnrm.cloud.google.com", Kind: "ConfigDeploymentGroup"}:
@@ -1515,10 +1679,12 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 
 			case schema.GroupKind{Group: "contactcenterinsights.cnrm.cloud.google.com", Kind: "CCInsightsQAScorecard"}:
 			case schema.GroupKind{Group: "contactcenterinsights.cnrm.cloud.google.com", Kind: "CCInsightsQAScorecardRevision"}:
+			case schema.GroupKind{Group: "contactcenterinsights.cnrm.cloud.google.com", Kind: "CCInsightsQaQuestion"}:
 			case schema.GroupKind{Group: "contactcenterinsights.cnrm.cloud.google.com", Kind: "CCInsightsPhraseMatcher"}:
 			case schema.GroupKind{Group: "contactcenterinsights.cnrm.cloud.google.com", Kind: "CCInsightsView"}:
 			case schema.GroupKind{Group: "contactcenterinsights.cnrm.cloud.google.com", Kind: "CCInsightsConversation"}:
 			case schema.GroupKind{Group: "contactcenterinsights.cnrm.cloud.google.com", Kind: "CCInsightsAnalysisRule"}:
+			case schema.GroupKind{Group: "contactcenterinsights.cnrm.cloud.google.com", Kind: "CCInsightsSetting"}:
 
 			case schema.GroupKind{Group: "developerconnect.cnrm.cloud.google.com", Kind: "DevConnectInsightsConfig"}:
 			case schema.GroupKind{Group: "developerconnect.cnrm.cloud.google.com", Kind: "DevConnectAccountConnector"}:
@@ -1539,6 +1705,7 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 			case schema.GroupKind{Group: "vertexai.cnrm.cloud.google.com", Kind: "VertexAITensorboardExperiment"}:
 			case schema.GroupKind{Group: "vertexai.cnrm.cloud.google.com", Kind: "VertexAIEndpoint"}:
 			case schema.GroupKind{Group: "vertexai.cnrm.cloud.google.com", Kind: "VertexAIMetadataStore"}:
+			case schema.GroupKind{Group: "vertexai.cnrm.cloud.google.com", Kind: "VertexAIFeatureGroup"}:
 			case schema.GroupKind{Group: "vertexai.cnrm.cloud.google.com", Kind: "VertexAIFeaturestore"}:
 			case schema.GroupKind{Group: "vertexai.cnrm.cloud.google.com", Kind: "VertexAIFeaturestoreEntityType"}:
 			case schema.GroupKind{Group: "vertexai.cnrm.cloud.google.com", Kind: "VertexAIFeaturestoreEntityTypeFeature"}:
@@ -1552,6 +1719,7 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 			case schema.GroupKind{Group: "aiplatform.cnrm.cloud.google.com", Kind: "AIPlatformModel"}:
 			case schema.GroupKind{Group: "aiplatform.cnrm.cloud.google.com", Kind: "AIPlatformPersistentResource"}:
 			case schema.GroupKind{Group: "aiplatform.cnrm.cloud.google.com", Kind: "AIPlatformReasoningEngine"}:
+			case schema.GroupKind{Group: "aiplatform.cnrm.cloud.google.com", Kind: "AIPlatformOnlineEvaluator"}:
 			case schema.GroupKind{Group: "aiplatform.cnrm.cloud.google.com", Kind: "AIPlatformSpecialistPool"}:
 			case schema.GroupKind{Group: "aiplatform.cnrm.cloud.google.com", Kind: "AIPlatformCustomJob"}:
 			case schema.GroupKind{Group: "aiplatform.cnrm.cloud.google.com", Kind: "AIPlatformHyperparameterTuningJob"}:
@@ -1559,15 +1727,18 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 			case schema.GroupKind{Group: "aiplatform.cnrm.cloud.google.com", Kind: "AIPlatformCachedContent"}:
 			case schema.GroupKind{Group: "aiplatform.cnrm.cloud.google.com", Kind: "AIPlatformExecution"}:
 			case schema.GroupKind{Group: "aiplatform.cnrm.cloud.google.com", Kind: "AIPlatformRAGCorpus"}:
+			case schema.GroupKind{Group: "aiplatform.cnrm.cloud.google.com", Kind: "AIPlatformRAGEngineConfig"}:
+			case schema.GroupKind{Group: "aiplatform.cnrm.cloud.google.com", Kind: "AIPlatformRAGFile"}:
 			case schema.GroupKind{Group: "aiplatform.cnrm.cloud.google.com", Kind: "AIPlatformContext"}:
 			case schema.GroupKind{Group: "aiplatform.cnrm.cloud.google.com", Kind: "AIPlatformArtifact"}:
+			case schema.GroupKind{Group: "aiplatform.cnrm.cloud.google.com", Kind: "AIPlatformMetadataSchema"}:
 			case schema.GroupKind{Group: "aiplatform.cnrm.cloud.google.com", Kind: "AIPlatformNotebookExecutionJob"}:
 			case schema.GroupKind{Group: "aiplatform.cnrm.cloud.google.com", Kind: "AIPlatformModelMonitor"}:
 			case schema.GroupKind{Group: "aiplatform.cnrm.cloud.google.com", Kind: "AIPlatformBatchPredictionJob"}:
+			case schema.GroupKind{Group: "aiplatform.cnrm.cloud.google.com", Kind: "AIPlatformNasJob"}:
+			case schema.GroupKind{Group: "aiplatform.cnrm.cloud.google.com", Kind: "VertexAIStudy"}:
 
 			case schema.GroupKind{Group: "videostitcher.cnrm.cloud.google.com", Kind: "VideoStitcherCDNKey"}:
-
-			case schema.GroupKind{Group: "vision.cnrm.cloud.google.com", Kind: "VisionProduct"}:
 
 			case schema.GroupKind{Group: "vmwareengine.cnrm.cloud.google.com", Kind: "VMwareEngineExternalAddress"}:
 			case schema.GroupKind{Group: "vmwareengine.cnrm.cloud.google.com", Kind: "VMwareEngineNetwork"}:
@@ -1580,52 +1751,69 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 			case schema.GroupKind{Group: "vpcaccess.cnrm.cloud.google.com", Kind: "VPCAccessConnector"}:
 
 			case schema.GroupKind{Group: "agentregistry.cnrm.cloud.google.com", Kind: "AgentRegistryBinding"}:
+			case schema.GroupKind{Group: "agentregistry.cnrm.cloud.google.com", Kind: "AgentRegistryService"}:
 
 			case schema.GroupKind{Group: "apphub.cnrm.cloud.google.com", Kind: "AppHubApplication"}:
+			case schema.GroupKind{Group: "apphub.cnrm.cloud.google.com", Kind: "AppHubBoundary"}:
 			case schema.GroupKind{Group: "apphub.cnrm.cloud.google.com", Kind: "AppHubServiceProjectAttachment"}:
 
 			case schema.GroupKind{Group: "recaptchaenterprise.cnrm.cloud.google.com", Kind: "ReCAPTCHAEnterpriseFirewallPolicy"}:
 			case schema.GroupKind{Group: "recaptchaenterprise.cnrm.cloud.google.com", Kind: "RecaptchaEnterpriseKey"}:
+			case schema.GroupKind{Group: "recaptchaenterprise.cnrm.cloud.google.com", Kind: "ReCAPTCHAEnterprisePolicy"}:
 
+			case schema.GroupKind{Group: "speech.cnrm.cloud.google.com", Kind: "SpeechConfig"}:
 			case schema.GroupKind{Group: "speech.cnrm.cloud.google.com", Kind: "SpeechCustomClass"}:
 			case schema.GroupKind{Group: "speech.cnrm.cloud.google.com", Kind: "SpeechPhraseSet"}:
 			case schema.GroupKind{Group: "speech.cnrm.cloud.google.com", Kind: "SpeechRecognizer"}:
 
 			case schema.GroupKind{Group: "migrationcenter.cnrm.cloud.google.com", Kind: "MigrationCenterGroup"}:
+			case schema.GroupKind{Group: "migrationcenter.cnrm.cloud.google.com", Kind: "MigrationCenterImportDataFile"}:
+			case schema.GroupKind{Group: "migrationcenter.cnrm.cloud.google.com", Kind: "MigrationCenterImportJob"}:
 			case schema.GroupKind{Group: "migrationcenter.cnrm.cloud.google.com", Kind: "MigrationCenterPreferenceSet"}:
 			case schema.GroupKind{Group: "migrationcenter.cnrm.cloud.google.com", Kind: "MigrationCenterReport"}:
 			case schema.GroupKind{Group: "migrationcenter.cnrm.cloud.google.com", Kind: "MigrationCenterReportConfig"}:
+			case schema.GroupKind{Group: "migrationcenter.cnrm.cloud.google.com", Kind: "MigrationCenterSetting"}:
 			case schema.GroupKind{Group: "migrationcenter.cnrm.cloud.google.com", Kind: "MigrationCenterSource"}:
 			case schema.GroupKind{Group: "modelarmor.cnrm.cloud.google.com", Kind: "ModelArmorTemplate"}:
 			case schema.GroupKind{Group: "modelarmor.cnrm.cloud.google.com", Kind: "ModelArmorFloorSetting"}:
-			case schema.GroupKind{Group: "rapidmigrationassessment.cnrm.cloud.google.com", Kind: "RapidMigrationAssessmentCollector"}:
 			case schema.GroupKind{Group: "billingbudgets.cnrm.cloud.google.com", Kind: "BillingBudgetsBudget"}:
 
 			case schema.GroupKind{Group: "dialogflow.cnrm.cloud.google.com", Kind: "DialogflowSipTrunk"}:
 			case schema.GroupKind{Group: "dialogflow.cnrm.cloud.google.com", Kind: "DialogflowGenerator"}:
 			case schema.GroupKind{Group: "dialogflow.cnrm.cloud.google.com", Kind: "DialogflowKnowledgeBase"}:
 			case schema.GroupKind{Group: "dialogflow.cnrm.cloud.google.com", Kind: "DialogflowConversationDataset"}:
+			case schema.GroupKind{Group: "dialogflow.cnrm.cloud.google.com", Kind: "DialogflowConversationProfile"}:
 			case schema.GroupKind{Group: "dialogflow.cnrm.cloud.google.com", Kind: "DialogflowWebhook"}:
 			case schema.GroupKind{Group: "dialogflow.cnrm.cloud.google.com", Kind: "DialogflowPlaybook"}:
 			case schema.GroupKind{Group: "dialogflow.cnrm.cloud.google.com", Kind: "DialogflowCompanionAgent"}:
+			case schema.GroupKind{Group: "dialogflow.cnrm.cloud.google.com", Kind: "DialogflowGeneratorEvaluation"}:
 			case schema.GroupKind{Group: "dialogflowcx.cnrm.cloud.google.com", Kind: "DialogflowCXAgent"}:
+			case schema.GroupKind{Group: "dialogflowcx.cnrm.cloud.google.com", Kind: "DialogflowCXEntityType"}:
 			case schema.GroupKind{Group: "dialogflowcx.cnrm.cloud.google.com", Kind: "DialogflowCXFlow"}:
+			case schema.GroupKind{Group: "dialogflowcx.cnrm.cloud.google.com", Kind: "DialogflowCXGenerator"}:
 			case schema.GroupKind{Group: "dialogflowcx.cnrm.cloud.google.com", Kind: "DialogflowCXWebhook"}:
+			case schema.GroupKind{Group: "dialogflowcx.cnrm.cloud.google.com", Kind: "DialogflowCXTool"}:
+			case schema.GroupKind{Group: "dialogflowcx.cnrm.cloud.google.com", Kind: "DialogflowCXGenerativeSetting"}:
 
 			case schema.GroupKind{Group: "securitycenter.cnrm.cloud.google.com", Kind: "SecurityCenterBigQueryExport"}:
 			case schema.GroupKind{Group: "securitycenter.cnrm.cloud.google.com", Kind: "SecurityCenterMuteConfig"}:
+			case schema.GroupKind{Group: "securitycenter.cnrm.cloud.google.com", Kind: "SecuritycenterEventThreatDetectionCustomModule"}:
+			case schema.GroupKind{Group: "securitycenter.cnrm.cloud.google.com", Kind: "SecuritycenterSecurityHealthAnalyticsCustomModule"}:
 			case schema.GroupKind{Group: "securitycentermanagement.cnrm.cloud.google.com", Kind: "SecurityCenterManagementEventThreatDetectionCustomModule"}:
+			case schema.GroupKind{Group: "securitycentermanagement.cnrm.cloud.google.com", Kind: "SecurityCenterManagementSecurityHealthAnalyticsCustomModule"}:
 			case schema.GroupKind{Group: "workloadmanager.cnrm.cloud.google.com", Kind: "WorkloadManagerEvaluation"}:
 			case schema.GroupKind{Group: "devicestreaming.cnrm.cloud.google.com", Kind: "DeviceStreamingSession"}:
 			case schema.GroupKind{Group: "hypercomputecluster.cnrm.cloud.google.com", Kind: "HypercomputeClusterCluster"}:
+			case schema.GroupKind{Group: "ces.cnrm.cloud.google.com", Kind: "CESAgent"}:
+			case schema.GroupKind{Group: "ces.cnrm.cloud.google.com", Kind: "CesAgent"}:
 			case schema.GroupKind{Group: "ces.cnrm.cloud.google.com", Kind: "CESApp"}:
 			case schema.GroupKind{Group: "ces.cnrm.cloud.google.com", Kind: "CESDeployment"}:
 			case schema.GroupKind{Group: "ces.cnrm.cloud.google.com", Kind: "CESGuardrail"}:
+			case schema.GroupKind{Group: "ces.cnrm.cloud.google.com", Kind: "CESTool"}:
+			case schema.GroupKind{Group: "ces.cnrm.cloud.google.com", Kind: "CESToolset"}:
 
 			case schema.GroupKind{Group: "vectorsearch.cnrm.cloud.google.com", Kind: "VectorSearchCollection"}:
 			case schema.GroupKind{Group: "vectorsearch.cnrm.cloud.google.com", Kind: "VectorsearchIndex"}:
-
-			case schema.GroupKind{Group: "contentwarehouse.cnrm.cloud.google.com", Kind: "ContentWarehouseSynonymSet"}:
 
 			case schema.GroupKind{Group: "configdelivery.cnrm.cloud.google.com", Kind: "ConfigDeliveryFleetPackage"}:
 			case schema.GroupKind{Group: "configdelivery.cnrm.cloud.google.com", Kind: "ConfigDeliveryRelease"}:
@@ -1641,6 +1829,7 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 			case schema.GroupKind{Group: "saasservicemgmt.cnrm.cloud.google.com", Kind: "SaaSServiceMgmtUnitKind"}:
 
 			case schema.GroupKind{Group: "vmmigration.cnrm.cloud.google.com", Kind: "VMMigrationGroup"}:
+			case schema.GroupKind{Group: "vmmigration.cnrm.cloud.google.com", Kind: "VMMigrationTargetProject"}:
 
 			case schema.GroupKind{Group: "assuredworkloads.cnrm.cloud.google.com", Kind: "AssuredWorkloadsWorkload"}:
 
@@ -1677,17 +1866,60 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 			case schema.GroupKind{Group: "connectors.cnrm.cloud.google.com", Kind: "ConnectorsConnection"}:
 
 			case schema.GroupKind{Group: "dlp.cnrm.cloud.google.com", Kind: "DLPContentPolicy"}:
+			case schema.GroupKind{Group: "dlp.cnrm.cloud.google.com", Kind: "DLPConnection"}:
+			case schema.GroupKind{Group: "dlp.cnrm.cloud.google.com", Kind: "DLPJob"}:
 
 			case schema.GroupKind{Group: "websecurityscanner.cnrm.cloud.google.com", Kind: "WebSecurityScannerScanConfig"}:
 
 			case schema.GroupKind{Group: "observability.cnrm.cloud.google.com", Kind: "ObservabilityTraceScope"}:
+			case schema.GroupKind{Group: "observability.cnrm.cloud.google.com", Kind: "ObservabilityLink"}:
+			case schema.GroupKind{Group: "observability.cnrm.cloud.google.com", Kind: "ObservabilitySetting"}:
 
 			case schema.GroupKind{Group: "ftp.cnrm.cloud.google.com", Kind: "FTPServer"}:
+			case schema.GroupKind{Group: "ftp.cnrm.cloud.google.com", Kind: "FTPUser"}:
 
 			case schema.GroupKind{Group: "agentidentity.cnrm.cloud.google.com", Kind: "AgentIdentityAuthProvider"}:
 
+			case schema.GroupKind{Group: "iap.cnrm.cloud.google.com", Kind: "IAPTunnelDestGroup"}:
+
+			case schema.GroupKind{Group: "lustre.cnrm.cloud.google.com", Kind: "LustreInstance"}:
+			case schema.GroupKind{Group: "lustre.cnrm.cloud.google.com", Kind: "LustreMirror"}:
+
+			case schema.GroupKind{Group: "transcoder.cnrm.cloud.google.com", Kind: "TranscoderJobTemplate"}:
+
+			case schema.GroupKind{Group: "translate.cnrm.cloud.google.com", Kind: "TranslateDataset"}:
+
+			case schema.GroupKind{Group: "retail.cnrm.cloud.google.com", Kind: "RetailCatalog"}:
+			case schema.GroupKind{Group: "retail.cnrm.cloud.google.com", Kind: "RetailAttributesConfig"}:
+			case schema.GroupKind{Group: "retail.cnrm.cloud.google.com", Kind: "RetailCompletionConfig"}:
+			case schema.GroupKind{Group: "retail.cnrm.cloud.google.com", Kind: "RetailControl"}:
+			case schema.GroupKind{Group: "retail.cnrm.cloud.google.com", Kind: "RetailServingConfig"}:
+
+			case schema.GroupKind{Group: "testing.cnrm.cloud.google.com", Kind: "TestingTestMatrix"}:
+
 			default:
 				t.Skipf("gk %v not suppported by mock gcp %v; skipping", gvk.GroupKind(), testKey)
+			}
+		}
+	}
+	if gcpTarget == "real" {
+		for _, resource := range resources {
+			gvk := resource.GroupVersionKind()
+			switch gvk.GroupKind() {
+			case schema.GroupKind{Group: "cloudiot.cnrm.cloud.google.com", Kind: "CloudIoTDeviceRegistry"},
+				schema.GroupKind{Group: "cloudiot.cnrm.cloud.google.com", Kind: "CloudIoTDevice"},
+				schema.GroupKind{Group: "backupdr.cnrm.cloud.google.com", Kind: "BackupDRManagementServer"},
+				schema.GroupKind{Group: "beyondcorp.cnrm.cloud.google.com", Kind: "BeyondCorpAppConnector"},
+				schema.GroupKind{Group: "beyondcorp.cnrm.cloud.google.com", Kind: "BeyondCorpAppConnection"},
+				schema.GroupKind{Group: "beyondcorp.cnrm.cloud.google.com", Kind: "BeyondCorpAppGateway"},
+				schema.GroupKind{Group: "tpu.cnrm.cloud.google.com", Kind: "TPUNode"},
+				schema.GroupKind{Group: "sourcerepo.cnrm.cloud.google.com", Kind: "SourceRepoRepository"},
+				schema.GroupKind{Group: "mlengine.cnrm.cloud.google.com", Kind: "MLEngineModel"},
+				schema.GroupKind{Group: "configcontroller.cnrm.cloud.google.com", Kind: "ConfigControllerInstance"},
+				schema.GroupKind{Group: "dataplex.cnrm.cloud.google.com", Kind: "DataplexDataTaxonomy"},
+				schema.GroupKind{Group: "dataplex.cnrm.cloud.google.com", Kind: "DataplexDataAttribute"},
+				schema.GroupKind{Group: "dataplex.cnrm.cloud.google.com", Kind: "DataplexDataAttributeBinding"}:
+				t.Skipf("gk %v uses a retired or discontinued GCP API/SKU on real GCP (%v); skipping", gvk.GroupKind(), testKey)
 			}
 		}
 	}

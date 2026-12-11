@@ -1539,6 +1539,10 @@ func GoPackageForProto(parentFile protoreflect.FileDescriptor) string {
 		protoGoPackage = protoGoPackage[:ix]
 	}
 
+	if strings.Contains(parentFile.Path(), "v1beta1/online_evaluator") || strings.Contains(parentFile.Path(), "v1beta1/evaluation_") {
+		return "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/aiplatform/pb"
+	}
+
 	// Some exceptions in our proto mapping
 	// TODO: Move to flag?  How many of these are there?
 	switch protoGoPackage {
@@ -1554,6 +1558,8 @@ func GoPackageForProto(parentFile protoreflect.FileDescriptor) string {
 		return "google.golang.org/genproto/googleapis/cloud/contentwarehouse/v1"
 	case "cloud.google.com/go/connectors/apiv1/connectorspb":
 		return "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/connectors/pb"
+	case "google.golang.org/genproto/googleapis/devtools/testing/v1":
+		return "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/testing/pb"
 	}
 
 	return protoGoPackage
@@ -1572,6 +1578,9 @@ func (o *MapperGenerator) goPackageForProto(parentFile protoreflect.FileDescript
 }
 
 func (o *MapperGenerator) defaultProtoImportAlias(protoGoPackage string) string {
+	if protoGoPackage == "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/aiplatform/pb" {
+		return "aiplatformdirectpb"
+	}
 	leaf := lastComponent(protoGoPackage)
 	importAlias := strings.TrimSuffix(leaf, "pb") + "pb"
 	if o.isAliasUsedByOtherPackage(importAlias, protoGoPackage) {

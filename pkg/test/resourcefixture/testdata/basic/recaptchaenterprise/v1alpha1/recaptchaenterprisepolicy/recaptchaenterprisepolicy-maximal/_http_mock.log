@@ -1,0 +1,330 @@
+# Phase: CREATE
+GRPC /google.cloud.recaptchaenterprise.v1.RecaptchaEnterpriseService/CreateKey
+
+{
+  "key": {
+    "displayName": "display-name-${uniqueId}",
+    "universalSettings": {}
+  },
+  "parent": "projects/${projectId}"
+}
+
+OK
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "display-name-${uniqueId}",
+  "name": "projects/${projectNumber}/keys/${keyID}",
+  "universalSettings": {}
+}
+
+---
+
+GRPC /google.cloud.recaptchaenterprise.v1.RecaptchaEnterpriseService/GetKey
+
+{
+  "name": "projects/${projectId}/keys/${keyID}"
+}
+
+OK
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "display-name-${uniqueId}",
+  "name": "projects/${projectNumber}/keys/${keyID}",
+  "universalSettings": {}
+}
+
+---
+
+GRPC /google.cloud.recaptchaenterprise.v1.RecaptchaEnterpriseService/GetPolicy
+
+{
+  "name": "projects/${projectId}/keys/${keyID}/policy"
+}
+
+OK
+
+{
+  "clientSettings": {},
+  "name": "projects/${projectId}/keys/${keyID}/policy"
+}
+
+---
+
+GRPC /google.cloud.recaptchaenterprise.v1.RecaptchaEnterpriseService/UpdatePolicy
+
+{
+  "policy": {
+    "challengeRuleGroups": [
+      {
+        "actions": [
+          "login"
+        ],
+        "challengeRules": [
+          {
+            "challenge": {
+              "difficulty": "BALANCE"
+            },
+            "condition": "score \u003c 0.5"
+          }
+        ]
+      }
+    ],
+    "clientSettings": {
+      "allowAllDomains": true,
+      "allowedDomains": [
+        "example.com"
+      ],
+      "protectedEndpointGroup": {
+        "protectedEndpoints": [
+          {
+            "action": "login",
+            "path": "/login"
+          }
+        ]
+      }
+    },
+    "name": "projects/${projectId}/keys/${keyID}/policy"
+  },
+  "updateMask": "challengeRuleGroups,clientSettings"
+}
+
+OK
+
+{
+  "challengeRuleGroups": [
+    {
+      "actions": [
+        "login"
+      ],
+      "challengeRules": [
+        {
+          "challenge": {
+            "difficulty": "BALANCE"
+          },
+          "condition": "score \u003c 0.5"
+        }
+      ]
+    }
+  ],
+  "clientSettings": {
+    "allowAllDomains": true,
+    "allowedDomains": [
+      "example.com"
+    ],
+    "protectedEndpointGroup": {
+      "protectedEndpoints": [
+        {
+          "action": "login",
+          "path": "/login"
+        }
+      ]
+    }
+  },
+  "name": "projects/${projectId}/keys/${keyID}/policy"
+}
+
+---
+
+# Phase: UPDATE
+GRPC /google.cloud.recaptchaenterprise.v1.RecaptchaEnterpriseService/GetPolicy
+
+{
+  "name": "projects/${projectId}/keys/${keyID}/policy"
+}
+
+OK
+
+{
+  "challengeRuleGroups": [
+    {
+      "actions": [
+        "login"
+      ],
+      "challengeRules": [
+        {
+          "challenge": {
+            "difficulty": "BALANCE"
+          },
+          "condition": "score \u003c 0.5"
+        }
+      ]
+    }
+  ],
+  "clientSettings": {
+    "allowAllDomains": true,
+    "allowedDomains": [
+      "example.com"
+    ],
+    "protectedEndpointGroup": {
+      "protectedEndpoints": [
+        {
+          "action": "login",
+          "path": "/login"
+        }
+      ]
+    }
+  },
+  "name": "projects/${projectId}/keys/${keyID}/policy"
+}
+
+---
+
+GRPC /google.cloud.recaptchaenterprise.v1.RecaptchaEnterpriseService/UpdatePolicy
+
+{
+  "policy": {
+    "challengeRuleGroups": [
+      {
+        "actions": [
+          "*"
+        ],
+        "challengeRules": [
+          {
+            "challenge": {
+              "difficulty": "SECURITY"
+            },
+            "condition": "score \u003c 0.2"
+          },
+          {
+            "condition": "score \u003e= 0.2",
+            "noChallenge": {}
+          }
+        ]
+      }
+    ],
+    "clientSettings": {
+      "allowedDomains": [
+        "example.org",
+        "test.example.org"
+      ],
+      "protectedEndpointGroup": {
+        "protectedEndpoints": [
+          {
+            "action": "checkout",
+            "path": "/api/checkout"
+          }
+        ]
+      }
+    },
+    "name": "projects/${projectId}/keys/${keyID}/policy"
+  },
+  "updateMask": "challengeRuleGroups,clientSettings"
+}
+
+OK
+
+{
+  "challengeRuleGroups": [
+    {
+      "actions": [
+        "*"
+      ],
+      "challengeRules": [
+        {
+          "challenge": {
+            "difficulty": "SECURITY"
+          },
+          "condition": "score \u003c 0.2"
+        },
+        {
+          "condition": "score \u003e= 0.2",
+          "noChallenge": {}
+        }
+      ]
+    }
+  ],
+  "clientSettings": {
+    "allowedDomains": [
+      "example.org",
+      "test.example.org"
+    ],
+    "protectedEndpointGroup": {
+      "protectedEndpoints": [
+        {
+          "action": "checkout",
+          "path": "/api/checkout"
+        }
+      ]
+    }
+  },
+  "name": "projects/${projectId}/keys/${keyID}/policy"
+}
+
+---
+
+# Phase: DELETE
+GRPC /google.cloud.recaptchaenterprise.v1.RecaptchaEnterpriseService/GetPolicy
+
+{
+  "name": "projects/${projectId}/keys/${keyID}/policy"
+}
+
+OK
+
+{
+  "challengeRuleGroups": [
+    {
+      "actions": [
+        "*"
+      ],
+      "challengeRules": [
+        {
+          "challenge": {
+            "difficulty": "SECURITY"
+          },
+          "condition": "score \u003c 0.2"
+        },
+        {
+          "condition": "score \u003e= 0.2",
+          "noChallenge": {}
+        }
+      ]
+    }
+  ],
+  "clientSettings": {
+    "allowedDomains": [
+      "example.org",
+      "test.example.org"
+    ],
+    "protectedEndpointGroup": {
+      "protectedEndpoints": [
+        {
+          "action": "checkout",
+          "path": "/api/checkout"
+        }
+      ]
+    }
+  },
+  "name": "projects/${projectId}/keys/${keyID}/policy"
+}
+
+---
+
+GRPC /google.cloud.recaptchaenterprise.v1.RecaptchaEnterpriseService/GetKey
+
+{
+  "name": "projects/${projectId}/keys/${keyID}"
+}
+
+OK
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "display-name-${uniqueId}",
+  "name": "projects/${projectNumber}/keys/${keyID}",
+  "universalSettings": {}
+}
+
+---
+
+GRPC /google.cloud.recaptchaenterprise.v1.RecaptchaEnterpriseService/DeleteKey
+
+{
+  "name": "projects/${projectId}/keys/${keyID}"
+}
+
+OK
+
+{}

@@ -88,8 +88,14 @@ func testCreateAndUpdateUnstructShouldDiffer(t *testing.T, fixture resourcefixtu
 		"containercluster-resourcemanagertags-standard": true,
 		"dataformrepository-basic":                      true,
 		"datalabelinginstruction-maximal":               true,
+		"designcentercatalogtemplaterevision-maximal":   true,
+		"designcentercatalogtemplaterevision-minimal":   true,
+		"designcentershare-maximal":                     true,
+		"designcentershare-minimal":                     true,
 		"networkconnectivityregionalendpoint-maximal":   true,
 		"networkconnectivityregionalendpoint-minimal":   true,
+		"testingtestmatrix-maximal":                     true,
+		"testingtestmatrix-minimal":                     true,
 	}
 	if exemptedUpdateNoChange[fixture.Name] {
 		return

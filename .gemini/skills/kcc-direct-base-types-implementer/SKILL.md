@@ -63,7 +63,9 @@ After running the generator (via `generate.sh`), you must verify and enforce the
   }
   
   func (r *NetworkSecurityInterceptDeploymentGroupRef) SetExternal(ref string) {
-  r.External = ref
+      r.External = ref
+      r.Name = ""
+      r.Namespace = ""
   }
   
   func (r *NetworkSecurityInterceptDeploymentGroupRef) ValidateExternal(ref string) error {
@@ -131,7 +133,7 @@ After running the generator (via `generate.sh`), you must verify and enforce the
 - **Empty ObservedState**: If a resource does not have any output-only fields, do not include an empty `observedState` field in its `Status` struct. This prevents generating CRDs with an empty `status.observedState` object schema, which fails API validation and pollutes the schema. In such cases, comment out `ObservedState` under `Status` and comment out the empty `ObservedState` type definition. Do NOT allow `knownInvalidCRDs` to grow because of empty `status.observedState` fields.
 - **Acronym Capitalization**: Acronyms within field names must be either all in lowercase or all capitalized (e.g., use `vertexAISearchRuntimeConfig` instead of `vertexAiSearchRuntimeConfig`).
 - **Manual Types Isolation**: Always move any manually defined/handled types (including complex structs, recursive types, custom schemas, union/oneof configs) from `types.generated.go` to `<kind>_types.go` before making any further modifications to them. Note that parent structs do NOT need to be in the manual `_types.go` file just because their child structs are in the manual file. As long as the child structs (e.g., `AuthConfig_APIKeyConfig`) are defined in the manual `_types.go` file, the controllerbuilder toolchain will generate the parent struct (e.g., `AuthConfig`) cleanly in `types.generated.go` referencing those manual child structs. Therefore, only keep structs that directly declare reference fields (`*Ref`) or manual overrides in `<kind>_types.go` to keep the manual types file as lean as possible.
-- **CRD Recursion and Commenting**: If a schema/type definition has deeply nested or recursive field types (such as `parameters` and `response` in function/schema declarations) that trigger OpenAPI validation errors or panics during conversion, comment them out or represent them as simple custom types to preserve CRD stability.
+- **CRD Recursion and Commenting**: OpenAPI v3 schemas in Kubernetes do not support recursive types (e.g. `type Field struct { Subfields []Field }`). If a proto message defines recursive structures, comment out the recursive field (e.g., `// Subfields []Field // TODO: recursive fields are not supported in CRD schema`) inside `<kind>_types.go` and add an explanatory TODO comment. Do NOT add exceptions to `tests/apichecks/testdata/exceptions/recursivetypes.txt` or create separate orphan type files.
 - **Preserve Unknown Fields**: Avoid using `x-kubernetes-preserve-unknown-fields: true` except on standard fields of type `apiextensionsv1.JSON` representing raw/dynamic unstructured user-provided payload structures (such as dynamic parameters/request payloads) where keeping unknown fields is strictly required to prevent data loss. Verify any such usage to ensure it is necessary.
 
 - **KCC Proto Annotations**:
@@ -140,3 +142,7 @@ After running the generator (via `generate.sh`), you must verify and enforce the
   * The ObservedState struct (if present) must be annotated with `// +kcc:observedstate:proto=<proto_type>`.
   * The Status struct (if there is no separate ObservedState struct) must be annotated with `// +kcc:status:proto=<proto_type>`.
   * Nested/referenced helper structs (both in Spec and Status) must be annotated with `// +kcc:proto=<proto_sub_type>` (e.g. `// +kcc:proto=google.cloud.compute.v1.ServiceAttachmentConnectedEndpoint`).
+
+- **Embedded Message Snapshots vs. Top-Level `<Kind>Spec`**: NEVER use another resource's top-level `<Kind>Spec` struct as the type for an embedded or snapshot proto message field in `<Kind>Spec`. Top-level `<Kind>Spec` structs contain KRM resource-identity fields (`ProjectRef`, `Location`, `ResourceID`) which do not exist on nested proto snapshot messages and will wrongly leak into the child CRD schema. Declare a dedicated nested struct (e.g. `<Kind>_<NestedMessage>`) annotated with `// +kcc:proto=<full.proto.MessageName>` modeling only proto fields and omitting KRM identity fields.
+- **Preserve `Spec.Labels` on Greenfield Direct Resources**: If the proto message defines a labels field, keep `Labels map[string]string` in `<Kind>Spec`. Do NOT remove `Labels` from Spec in greenfield resources (reconciling via `metadata.labels` only applies to brownfield migrations from Terraform/DCL).
+- **Strict Alphabetical Sorting**: Whenever adding entries to `dev/tasks/build-release-bundle` (`BLOCKED_KINDS`) or exception files in `tests/apichecks/testdata/exceptions/` (e.g. `alpha-missingfields.txt`, `refs_deferred.txt`), place them in strict alphabetical order.

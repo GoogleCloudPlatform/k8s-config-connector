@@ -29,9 +29,10 @@ import (
 
 func TestCCInsightsQaQuestionIdentity_Conformance(t *testing.T) {
 	identity.AssertConformance(t, identity.ConformanceCase[CCInsightsQaQuestionIdentity]{
-		SampleExternal: "projects/my-project/locations/us-central1/qaScorecards/my-qa-scorecard/revisions/my-revision/qaQuestions/my-qa-question",
-		WantHost:       "contactcenterinsights.googleapis.com",
-		WantParent:     "projects/my-project/locations/us-central1/qaScorecards/my-qa-scorecard/revisions/my-revision",
+		SampleExternal:        "projects/my-project/locations/us-central1/qaScorecards/my-qa-scorecard/revisions/my-revision/qaQuestions/my-qa-question",
+		WantHost:              "contactcenterinsights.googleapis.com",
+		WantParent:            "projects/my-project/locations/us-central1/qaScorecards/my-qa-scorecard/revisions/my-revision",
+		ExpectServerGenerated: true,
 		WantIdentity: &CCInsightsQaQuestionIdentity{
 			Project:     "my-project",
 			Location:    "us-central1",

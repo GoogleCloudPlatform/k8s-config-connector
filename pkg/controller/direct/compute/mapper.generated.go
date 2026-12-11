@@ -1058,7 +1058,7 @@ func ComputeBackendServiceSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *
 	// MISSING: ServiceBindings
 	// MISSING: ServiceLbPolicy
 	out.SessionAffinity = in.SessionAffinity
-	// MISSING: StrongSessionAffinityCookie
+	out.StrongSessionAffinityCookie = BackendServiceHttpCookie_v1beta1_FromProto(mapCtx, in.GetStrongSessionAffinityCookie())
 	out.Subsetting = Subsetting_v1beta1_FromProto(mapCtx, in.GetSubsetting())
 	out.TimeoutSec = in.TimeoutSec
 	// MISSING: TLSSettings
@@ -1127,7 +1127,7 @@ found existing non-generated mapping function "ComputeBackendServiceSpec_v1beta1
 		// MISSING: ServiceBindings
 		// MISSING: ServiceLbPolicy
 		out.SessionAffinity = in.SessionAffinity
-		// MISSING: StrongSessionAffinityCookie
+		out.StrongSessionAffinityCookie = BackendServiceHttpCookie_v1beta1_ToProto(mapCtx, in.StrongSessionAffinityCookie)
 		out.Subsetting = Subsetting_v1beta1_ToProto(mapCtx, in.Subsetting)
 		out.TimeoutSec = in.TimeoutSec
 		// MISSING: TLSSettings
@@ -5509,6 +5509,30 @@ func ComputeRolloutPlanSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmc
 	out.Waves = direct.Slice_ToProto(mapCtx, in.Waves, RolloutPlanWave_v1alpha1_ToProto)
 	return out
 }
+func ComputeRoutePolicySpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.RoutePolicy) *krmcomputev1alpha1.ComputeRoutePolicySpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.ComputeRoutePolicySpec{}
+	out.Description = in.Description
+	out.Fingerprint = in.Fingerprint
+	// MISSING: Name
+	out.Terms = direct.Slice_FromProto(mapCtx, in.Terms, RoutePolicyPolicyTerm_v1alpha1_FromProto)
+	out.Type = in.Type
+	return out
+}
+func ComputeRoutePolicySpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeRoutePolicySpec) *pb.RoutePolicy {
+	if in == nil {
+		return nil
+	}
+	out := &pb.RoutePolicy{}
+	out.Description = in.Description
+	out.Fingerprint = in.Fingerprint
+	// MISSING: Name
+	out.Terms = direct.Slice_ToProto(mapCtx, in.Terms, RoutePolicyPolicyTerm_v1alpha1_ToProto)
+	out.Type = in.Type
+	return out
+}
 
 /* found existing non-generated mapping function "ComputeRouteSpec_v1beta1_FromProto", skipping
 func ComputeRouteSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Route) *krmcomputev1beta1.ComputeRouteSpec {
@@ -7452,47 +7476,115 @@ func ComputeVPNTunnelSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Vp
 }
 */
 
-/* found existing non-generated mapping function "ComputeVPNTunnelSpec_v1beta1_ToProto", skipping
-func ComputeVPNTunnelSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeVPNTunnelSpec) *pb.VpnTunnel {
+/*
+found existing non-generated mapping function "ComputeVPNTunnelSpec_v1beta1_ToProto", skipping
+
+	func ComputeVPNTunnelSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeVPNTunnelSpec) *pb.VpnTunnel {
+		if in == nil {
+			return nil
+		}
+		out := &pb.VpnTunnel{}
+		// MISSING: CreationTimestamp
+		out.Description = in.Description
+		// MISSING: DetailedStatus
+		// MISSING: ID
+		out.IkeVersion = in.IkeVersion
+		// MISSING: Kind
+		// MISSING: LabelFingerprint
+		// MISSING: Labels
+		out.LocalTrafficSelector = in.LocalTrafficSelector
+		// MISSING: Name
+		if in.PeerExternalGatewayRef != nil {
+			out.PeerExternalGateway = &in.PeerExternalGatewayRef.External
+		}
+		out.PeerExternalGatewayInterface = in.PeerExternalGatewayInterface
+		// MISSING: PeerGcpGateway
+		// MISSING: PeerIP
+		// (near miss): "PeerIP" vs "PeerIp"
+		out.Region = in.Region
+		out.RemoteTrafficSelector = in.RemoteTrafficSelector
+		if in.RouterRef != nil {
+			out.Router = &in.RouterRef.External
+		}
+		// MISSING: SelfLink
+		out.SharedSecret = in.SharedSecret
+		// MISSING: SharedSecretHash
+		// MISSING: Status
+		if in.TargetVPNGatewayRef != nil {
+			out.TargetVpnGateway = &in.TargetVPNGatewayRef.External
+		}
+		// MISSING: VPNGateway
+		// MISSING: VPNGatewayInterface
+		// (near miss): "VPNGatewayInterface" vs "VpnGatewayInterface"
+		return out
+	}
+*/
+func ComputeWireGroupObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.WireGroup) *krmcomputev1alpha1.ComputeWireGroupObservedState {
 	if in == nil {
 		return nil
 	}
-	out := &pb.VpnTunnel{}
-	// MISSING: CreationTimestamp
-	out.Description = in.Description
-	// MISSING: DetailedStatus
-	// MISSING: ID
-	out.IkeVersion = in.IkeVersion
-	// MISSING: Kind
-	// MISSING: LabelFingerprint
-	// MISSING: Labels
-	out.LocalTrafficSelector = in.LocalTrafficSelector
+	out := &krmcomputev1alpha1.ComputeWireGroupObservedState{}
+	out.CreationTimestamp = in.CreationTimestamp
+	out.ID = in.Id
+	out.Kind = in.Kind
 	// MISSING: Name
-	if in.PeerExternalGatewayRef != nil {
-		out.PeerExternalGateway = &in.PeerExternalGatewayRef.External
-	}
-	out.PeerExternalGatewayInterface = in.PeerExternalGatewayInterface
-	// MISSING: PeerGcpGateway
-	// MISSING: PeerIP
-	// (near miss): "PeerIP" vs "PeerIp"
-	out.Region = in.Region
-	out.RemoteTrafficSelector = in.RemoteTrafficSelector
-	if in.RouterRef != nil {
-		out.Router = &in.RouterRef.External
-	}
-	// MISSING: SelfLink
-	out.SharedSecret = in.SharedSecret
-	// MISSING: SharedSecretHash
-	// MISSING: Status
-	if in.TargetVPNGatewayRef != nil {
-		out.TargetVpnGateway = &in.TargetVPNGatewayRef.External
-	}
-	// MISSING: VPNGateway
-	// MISSING: VPNGatewayInterface
-	// (near miss): "VPNGatewayInterface" vs "VpnGatewayInterface"
+	out.Reconciling = in.Reconciling
+	out.SelfLink = in.SelfLink
+	out.Topology = WireGroupTopology_v1alpha1_FromProto(mapCtx, in.GetTopology())
+	out.Wires = direct.Slice_FromProto(mapCtx, in.Wires, Wire_v1alpha1_FromProto)
 	return out
 }
-*/
+func ComputeWireGroupObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeWireGroupObservedState) *pb.WireGroup {
+	if in == nil {
+		return nil
+	}
+	out := &pb.WireGroup{}
+	out.CreationTimestamp = in.CreationTimestamp
+	out.Id = in.ID
+	out.Kind = in.Kind
+	// MISSING: Name
+	out.Reconciling = in.Reconciling
+	out.SelfLink = in.SelfLink
+	out.Topology = WireGroupTopology_v1alpha1_ToProto(mapCtx, in.Topology)
+	out.Wires = direct.Slice_ToProto(mapCtx, in.Wires, Wire_v1alpha1_ToProto)
+	return out
+}
+func ComputeWireGroupSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.WireGroup) *krmcomputev1alpha1.ComputeWireGroupSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.ComputeWireGroupSpec{}
+	out.AdminEnabled = in.AdminEnabled
+	out.Description = in.Description
+	if in.Endpoints != nil {
+		out.Endpoints = make(map[string]krmcomputev1alpha1.WireGroupEndpoint, len(in.Endpoints))
+		for k, v := range in.Endpoints {
+			if c := WireGroupEndpoint_v1alpha1_FromProto(mapCtx, v); c != nil {
+				out.Endpoints[k] = *c
+			}
+		}
+	}
+	// MISSING: Name
+	out.WireProperties = WireProperties_v1alpha1_FromProto(mapCtx, in.GetWireProperties())
+	return out
+}
+func ComputeWireGroupSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeWireGroupSpec) *pb.WireGroup {
+	if in == nil {
+		return nil
+	}
+	out := &pb.WireGroup{}
+	out.AdminEnabled = in.AdminEnabled
+	out.Description = in.Description
+	if in.Endpoints != nil {
+		out.Endpoints = make(map[string]*pb.WireGroupEndpoint, len(in.Endpoints))
+		for k, v := range in.Endpoints {
+			out.Endpoints[k] = WireGroupEndpoint_v1alpha1_ToProto(mapCtx, &v)
+		}
+	}
+	// MISSING: Name
+	out.WireProperties = WireProperties_v1alpha1_ToProto(mapCtx, in.WireProperties)
+	return out
+}
 
 /* found existing non-generated mapping function "ConsistentHashLoadBalancerSettings_v1beta1_FromProto", skipping
 func ConsistentHashLoadBalancerSettings_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.ConsistentHashLoadBalancerSettings) *krmcomputev1beta1.ConsistentHashLoadBalancerSettings {
@@ -7621,6 +7713,28 @@ func Errors_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.E
 	out.ErrorDetails = direct.Slice_ToProto(mapCtx, in.ErrorDetails, ErrorDetails_v1alpha1_ToProto)
 	out.Location = in.Location
 	out.Message = in.Message
+	return out
+}
+func Expr_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Expr) *krmcomputev1alpha1.Expr {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.Expr{}
+	out.Description = in.Description
+	out.Expression = in.Expression
+	out.Location = in.Location
+	out.Title = in.Title
+	return out
+}
+func Expr_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.Expr) *pb.Expr {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Expr{}
+	out.Description = in.Description
+	out.Expression = in.Expression
+	out.Location = in.Location
+	out.Title = in.Title
 	return out
 }
 
@@ -9945,6 +10059,26 @@ func RolloutPlanWaveValidation_v1alpha1_ToProto(mapCtx *direct.MapContext, in *k
 	out.Type = in.Type
 	return out
 }
+func RoutePolicyPolicyTerm_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.RoutePolicyPolicyTerm) *krmcomputev1alpha1.RoutePolicyPolicyTerm {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.RoutePolicyPolicyTerm{}
+	out.Actions = direct.Slice_FromProto(mapCtx, in.Actions, Expr_v1alpha1_FromProto)
+	out.Match = Expr_v1alpha1_FromProto(mapCtx, in.GetMatch())
+	out.Priority = in.Priority
+	return out
+}
+func RoutePolicyPolicyTerm_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.RoutePolicyPolicyTerm) *pb.RoutePolicyPolicyTerm {
+	if in == nil {
+		return nil
+	}
+	out := &pb.RoutePolicyPolicyTerm{}
+	out.Actions = direct.Slice_ToProto(mapCtx, in.Actions, Expr_v1alpha1_ToProto)
+	out.Match = Expr_v1alpha1_ToProto(mapCtx, in.Match)
+	out.Priority = in.Priority
+	return out
+}
 
 /* found existing non-generated mapping function "RouterAdvertisedIPRange_v1beta1_FromProto", skipping
 func RouterAdvertisedIPRange_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.RouterAdvertisedIpRange) *krmcomputev1beta1.RouterAdvertisedIPRange {
@@ -11602,18 +11736,164 @@ func VPNGatewayInterface_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Vpn
 }
 */
 
-/* found existing non-generated mapping function "VPNGatewayInterface_v1beta1_ToProto", skipping
-func VPNGatewayInterface_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.VPNGatewayInterface) *pb.VpnGatewayVpnGatewayInterface {
+/*
+found existing non-generated mapping function "VPNGatewayInterface_v1beta1_ToProto", skipping
+
+	func VPNGatewayInterface_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.VPNGatewayInterface) *pb.VpnGatewayVpnGatewayInterface {
+		if in == nil {
+			return nil
+		}
+		out := &pb.VpnGatewayVpnGatewayInterface{}
+		out.Id = in.ID
+		if in.InterconnectAttachmentRef != nil {
+			out.InterconnectAttachment = &in.InterconnectAttachmentRef.External
+		}
+		out.IpAddress = in.IPAddress
+		// MISSING: IPV6Address
+		return out
+	}
+*/
+func Wire_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Wire) *krmcomputev1alpha1.Wire {
 	if in == nil {
 		return nil
 	}
-	out := &pb.VpnGatewayVpnGatewayInterface{}
-	out.Id = in.ID
-	if in.InterconnectAttachmentRef != nil {
-		out.InterconnectAttachment = &in.InterconnectAttachmentRef.External
-	}
-	out.IpAddress = in.IPAddress
-	// MISSING: IPV6Address
+	out := &krmcomputev1alpha1.Wire{}
+	out.AdminEnabled = in.AdminEnabled
+	out.Endpoints = direct.Slice_FromProto(mapCtx, in.Endpoints, WireEndpoint_v1alpha1_FromProto)
+	out.Label = in.Label
+	out.WireProperties = WireProperties_v1alpha1_FromProto(mapCtx, in.GetWireProperties())
 	return out
 }
-*/
+func Wire_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.Wire) *pb.Wire {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Wire{}
+	out.AdminEnabled = in.AdminEnabled
+	out.Endpoints = direct.Slice_ToProto(mapCtx, in.Endpoints, WireEndpoint_v1alpha1_ToProto)
+	out.Label = in.Label
+	out.WireProperties = WireProperties_v1alpha1_ToProto(mapCtx, in.WireProperties)
+	return out
+}
+func WireEndpoint_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.WireEndpoint) *krmcomputev1alpha1.WireEndpoint {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.WireEndpoint{}
+	out.Interconnect = in.Interconnect
+	out.VlanTag = in.VlanTag
+	return out
+}
+func WireEndpoint_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.WireEndpoint) *pb.WireEndpoint {
+	if in == nil {
+		return nil
+	}
+	out := &pb.WireEndpoint{}
+	out.Interconnect = in.Interconnect
+	out.VlanTag = in.VlanTag
+	return out
+}
+func WireGroupEndpoint_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.WireGroupEndpoint) *krmcomputev1alpha1.WireGroupEndpoint {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.WireGroupEndpoint{}
+	if in.Interconnects != nil {
+		out.Interconnects = make(map[string]krmcomputev1alpha1.WireGroupEndpointInterconnect, len(in.Interconnects))
+		for k, v := range in.Interconnects {
+			if c := WireGroupEndpointInterconnect_v1alpha1_FromProto(mapCtx, v); c != nil {
+				out.Interconnects[k] = *c
+			}
+		}
+	}
+	return out
+}
+func WireGroupEndpoint_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.WireGroupEndpoint) *pb.WireGroupEndpoint {
+	if in == nil {
+		return nil
+	}
+	out := &pb.WireGroupEndpoint{}
+	if in.Interconnects != nil {
+		out.Interconnects = make(map[string]*pb.WireGroupEndpointInterconnect, len(in.Interconnects))
+		for k, v := range in.Interconnects {
+			out.Interconnects[k] = WireGroupEndpointInterconnect_v1alpha1_ToProto(mapCtx, &v)
+		}
+	}
+	return out
+}
+func WireGroupEndpointInterconnect_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.WireGroupEndpointInterconnect) *krmcomputev1alpha1.WireGroupEndpointInterconnect {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.WireGroupEndpointInterconnect{}
+	if in.GetInterconnect() != "" {
+		out.InterconnectRef = &krmcomputev1alpha1.ComputeInterconnectRef{External: in.GetInterconnect()}
+	}
+	out.VlanTags = in.VlanTags
+	return out
+}
+func WireGroupEndpointInterconnect_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.WireGroupEndpointInterconnect) *pb.WireGroupEndpointInterconnect {
+	if in == nil {
+		return nil
+	}
+	out := &pb.WireGroupEndpointInterconnect{}
+	if in.InterconnectRef != nil {
+		out.Interconnect = &in.InterconnectRef.External
+	}
+	out.VlanTags = in.VlanTags
+	return out
+}
+func WireGroupTopology_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.WireGroupTopology) *krmcomputev1alpha1.WireGroupTopology {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.WireGroupTopology{}
+	out.Endpoints = direct.Slice_FromProto(mapCtx, in.Endpoints, WireGroupTopologyEndpoint_v1alpha1_FromProto)
+	return out
+}
+func WireGroupTopology_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.WireGroupTopology) *pb.WireGroupTopology {
+	if in == nil {
+		return nil
+	}
+	out := &pb.WireGroupTopology{}
+	out.Endpoints = direct.Slice_ToProto(mapCtx, in.Endpoints, WireGroupTopologyEndpoint_v1alpha1_ToProto)
+	return out
+}
+func WireGroupTopologyEndpoint_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.WireGroupTopologyEndpoint) *krmcomputev1alpha1.WireGroupTopologyEndpoint {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.WireGroupTopologyEndpoint{}
+	out.City = in.City
+	out.Label = in.Label
+	return out
+}
+func WireGroupTopologyEndpoint_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.WireGroupTopologyEndpoint) *pb.WireGroupTopologyEndpoint {
+	if in == nil {
+		return nil
+	}
+	out := &pb.WireGroupTopologyEndpoint{}
+	out.City = in.City
+	out.Label = in.Label
+	return out
+}
+func WireProperties_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.WireProperties) *krmcomputev1alpha1.WireProperties {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.WireProperties{}
+	out.BandwidthAllocation = in.BandwidthAllocation
+	out.BandwidthUnmetered = in.BandwidthUnmetered
+	out.FaultResponse = in.FaultResponse
+	return out
+}
+func WireProperties_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.WireProperties) *pb.WireProperties {
+	if in == nil {
+		return nil
+	}
+	out := &pb.WireProperties{}
+	out.BandwidthAllocation = in.BandwidthAllocation
+	out.BandwidthUnmetered = in.BandwidthUnmetered
+	out.FaultResponse = in.FaultResponse
+	return out
+}

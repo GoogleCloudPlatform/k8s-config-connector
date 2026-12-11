@@ -16,12 +16,16 @@ Use this guide for a **Greenfield Step 3** PR (`Greenfield: Implement MockGCP an
 
 *   **Real-GCP baseline**: No `_http.log` or `_audit_probe.log` changed, unless the PR explains a fixture or request change and the new log comes from `hack/record-gcp`. No log or golden file was edited by hand.
 *   **Normalizers**: `Previsit` is scoped to `<service_name>.googleapis.com` URLs. API-version and URL-prefix replacements are exact strings for this service only, with no broad wildcards.
+*   **No Standalone Unit Tests**: Verify no dedicated `*_test.go` files were added inside `mockgcp/mock<service>/`. Mock services are verified via `hack/compare-mock` and fixture alignment tests.
+*   **Dependency Hygiene**: Verify `git diff mockgcp/go.mod` contains no collateral version bumps or additions to unrelated packages.
 *   **Scope**: No legacy (Terraform/DCL) controller changes, no new `missingfields.txt` lines, fixture directory names contain the kind name, and `<Kind>` isn't excluded in `ShouldTestRereconiliation` (`tests/e2e/ratcheting.go`).
 *   **`BLOCKED_KINDS`**: `<Kind>` is still in `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`: only the pipeline's final Release step removes it.
 
 ## 2. Step 3: MockGCP implementation
 
 *   **Mock service**: `<Kind>` is implemented in `mockgcp/mock<service_name>/`, and a new service is registered in `mockgcp/register.go`. CRUD handles the parent like real GCP, including rejecting a missing parent.
+*   **No standalone unit tests**: Verify that no `*_test.go` files were added inside `mockgcp/mock<service_name>/`. Mock services are verified through the E2E fixtures runner (`hack/compare-mock`), not isolated unit tests.
+*   **Dependency hygiene**: Verify that `mockgcp/go.mod` contains no unrelated dependency bumps or `replace` directives.
 *   **Alignment and CI**: Every fixture has `_http_mock.log` and goldens. `TestGoldenLogAlignment/<kind_lower>` passes with zero errors, and `./dev/ci/presubmits/tests-e2e-fixtures-suite <service>` passes.
 *   **Mock behavior**: Defaults are set on both write and read paths, and proto3 zero-value gaps have `TODO`s.
 *   **Release note**: `NONE`. The pipeline's final Release step adds the new-resource note.

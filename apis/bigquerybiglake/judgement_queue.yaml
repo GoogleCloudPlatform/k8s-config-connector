@@ -21,6 +21,101 @@
 # file does not have.
 
 entries:
+  - kind: BigLakeHiveCatalog
+    group: bigquerybiglake.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: resolved
+    resolution: edited
+    note: triaged BigLakeHiveCatalog; verified projects/{project}/catalogs/{catalog} pattern parented by required ProjectRef, updated resource-docs link, accepted non-representable GCS locationURI, and verified IdentityV2 and mappers
+  - kind: BigLakeHiveCatalog
+    group: bigquerybiglake.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: 'none of these loaded as a page ending in /v1/projects.catalogs: https://docs.cloud.google.com/products/lakehouse/docs/reference/rest/v1/projects.catalogs, https://docs.cloud.google.com/bigquery/docs/reference/rest/v1/projects.catalogs'
+    status: resolved
+    resolution: edited
+    note: updated resource-docs URL to https://cloud.google.com/bigquery/docs/manage-open-source-metadata
+  - kind: BigLakeHiveCatalog
+    group: bigquerybiglake.cnrm.cloud.google.com
+    field: .spec.locationURI
+    reason: reference-not-representable
+    detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
+    status: resolved
+    resolution: accepted
+    note: gcs path decomposable as bucketref plus path stays string
+  - kind: BigLakeHiveDatabase
+    group: bigquerybiglake.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: resolved
+    resolution: edited
+    note: triaged BigLakeHiveDatabase; modelled parent as spec.parentRef (*BigLakeHiveCatalogRef), removed projectRef, updated resource-docs link, verified CAI exception, accepted non-representable GCS locationURI, and verified IdentityV2
+  - kind: BigLakeHiveDatabase
+    group: bigquerybiglake.cnrm.cloud.google.com
+    reason: identity-not-in-cai
+    detail: template "//biglake.googleapis.com/projects/{project}/catalogs/{catalog}/databases/{database}" is not listed in docs/ai/metadata/cloudassetinventory_names.jsonl; verify the URL format or add an exception in pkg/gcpurls/registry_test.go
+    status: resolved
+    resolution: accepted
+    note: verified template against proto google.api.resource pattern and added exception in pkg/gcpurls/registry_test.go
+  - kind: BigLakeHiveDatabase
+    group: bigquerybiglake.cnrm.cloud.google.com
+    reason: identity-root-unknown
+    detail: pattern "projects/{project}/catalogs/{catalog}/databases/{database}" contains ancestor segment(s) catalogs/{catalog} with no matching reference or field on BigLakeHiveDatabaseSpec
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*BigLakeHiveCatalogRef) per the single-parent rule; removed projectRef
+  - kind: BigLakeHiveDatabase
+    group: bigquerybiglake.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: 'none of these loaded as a page ending in /v1/projects.catalogs.databases: https://docs.cloud.google.com/products/lakehouse/docs/reference/rest/v1/projects.catalogs.databases, https://docs.cloud.google.com/bigquery/docs/reference/rest/v1/projects.catalogs.databases'
+    status: resolved
+    resolution: edited
+    note: updated resource-docs URL to https://cloud.google.com/bigquery/docs/manage-open-source-metadata
+  - kind: BigLakeHiveDatabase
+    group: bigquerybiglake.cnrm.cloud.google.com
+    field: .spec.catalogRef
+    reason: parent-ref-guessed
+    detail: emitted as a reference to BigQueryBigLakeCatalogRef, read from the catalogs segment of projects/{project}/catalogs/{catalog}/databases/{database}; the field name comes from the pattern rather than the proto, so confirm both the name and the target
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*BigLakeHiveCatalogRef) per the single-parent rule; removed projectRef
+  - kind: BigLakeHiveDatabase
+    group: bigquerybiglake.cnrm.cloud.google.com
+    field: .spec.locationURI
+    reason: reference-not-representable
+    detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
+    status: resolved
+    resolution: accepted
+    note: gcs path decomposable as bucketref plus path stays string
+  - kind: BigLakeHiveTable
+    group: bigquerybiglake.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: resolved
+    resolution: edited
+    note: triaged BigLakeHiveTable; modelled parent as spec.parentRef (*BigLakeHiveDatabaseRef), removed projectRef, updated resource-docs link, and verified IdentityV2 and mappers
+  - kind: BigLakeHiveTable
+    group: bigquerybiglake.cnrm.cloud.google.com
+    reason: identity-root-unknown
+    detail: pattern "projects/{project}/catalogs/{catalog}/databases/{database}/tables/{table}" contains ancestor segment(s) catalogs/{catalog}, databases/{database} with no matching reference or field on BigLakeHiveTableSpec
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*BigLakeHiveDatabaseRef) per the single-parent rule; removed projectRef
+  - kind: BigLakeHiveTable
+    group: bigquerybiglake.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: 'none of these loaded as a page ending in /v1/projects.catalogs.databases.tables: https://docs.cloud.google.com/products/lakehouse/docs/reference/rest/v1/projects.catalogs.databases.tables, https://docs.cloud.google.com/bigquery/docs/reference/rest/v1/projects.catalogs.databases.tables'
+    status: resolved
+    resolution: edited
+    note: updated resource-docs URL to https://cloud.google.com/bigquery/docs/manage-open-source-metadata
+  - kind: BigLakeHiveTable
+    group: bigquerybiglake.cnrm.cloud.google.com
+    field: .spec.databaseRef
+    reason: parent-ref-guessed
+    detail: emitted as a reference to BigQueryBigLakeDatabaseRef, read from the databases segment of projects/{project}/catalogs/{catalog}/databases/{database}/tables/{table}; the field name comes from the pattern rather than the proto, so confirm both the name and the target
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*BigLakeHiveDatabaseRef) per the single-parent rule; removed projectRef
   - kind: BigLakeIcebergCatalog
     group: bigquerybiglake.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
@@ -104,3 +199,53 @@ entries:
     status: resolved
     resolution: not-applicable
     note: field is user-configurable in Spec for BigLake catalogs (output-only applies only to GCS bucket catalogs)
+  - kind: BigLakeIcebergNamespace
+    group: bigquerybiglake.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: resolved
+    resolution: edited
+    note: triaged BigLakeIcebergNamespace; modelled parent as spec.parentRef (*BigLakeIcebergCatalogRef), removed location and projectRef, verified docs link, CAI exception, and ServerGeneratedIdentity
+  - kind: BigLakeIcebergNamespace
+    group: bigquerybiglake.cnrm.cloud.google.com
+    reason: empty-observedstate
+    detail: nothing was generated into status.observedState; the proto probably marks no field OUTPUT_ONLY, so output fields landed in the Spec. Decide what belongs in status
+    status: resolved
+    resolution: accepted
+    note: proto has no server-populated output-only fields; ObservedState is intentionally omitted
+  - kind: BigLakeIcebergNamespace
+    group: bigquerybiglake.cnrm.cloud.google.com
+    reason: identity-not-in-cai
+    detail: template "//biglake.googleapis.com/projects/{project}/catalogs/{catalog}/namespaces/{namespace}" is not listed in docs/ai/metadata/cloudassetinventory_names.jsonl; verify the URL format or add an exception in pkg/gcpurls/registry_test.go
+    status: resolved
+    resolution: accepted
+    note: verified template against proto google.api.resource pattern and added exception in pkg/gcpurls/registry_test.go
+  - kind: BigLakeIcebergNamespace
+    group: bigquerybiglake.cnrm.cloud.google.com
+    reason: identity-root-unknown
+    detail: pattern "projects/{project}/catalogs/{catalog}/namespaces/{namespace}" contains ancestor segment(s) catalogs/{catalog} with no matching reference or field on BigLakeIcebergNamespaceSpec
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*BigLakeIcebergCatalogRef) per the single-parent rule; removed projectRef and location
+  - kind: BigLakeIcebergNamespace
+    group: bigquerybiglake.cnrm.cloud.google.com
+    reason: identity-server-generated-id
+    detail: generated BigLakeIcebergNamespaceIdentity implements identity.ServerGeneratedIdentity because the Create RPC has no *_id parameter; confirm whether the resource ID is truly server-generated or client-specified in .name
+    status: resolved
+    resolution: accepted
+    note: CreateIcebergNamespaceRequest has no *_id parameter; accepted ServerGeneratedIdentity
+  - kind: BigLakeIcebergNamespace
+    group: bigquerybiglake.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: the proto declares no google.api.resource pattern, so the page for this resource could not be derived; this is a guess at the API's REST reference, find the resource in it
+    status: resolved
+    resolution: edited
+    note: updated resource-docs link to https://cloud.google.com/bigquery/docs/iceberg-rest-catalog-about
+  - kind: BigLakeIcebergNamespace
+    group: bigquerybiglake.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-parent-unknown
+    detail: the proto declares no google.api.resource, so the parent shape is unknown; drop location if the resource is not regional
+    status: resolved
+    resolution: edited
+    note: removed location; modelled parent as spec.parentRef (*BigLakeIcebergCatalogRef)

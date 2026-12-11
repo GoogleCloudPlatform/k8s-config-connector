@@ -23,10 +23,10 @@ import (
 	"time"
 
 	"cloud.google.com/go/longrunning/autogen/longrunningpb"
+	statuspb "google.golang.org/genproto/googleapis/rpc/status"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
-	"google.golang.org/protobuf/types/known/anypb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	pb "cloud.google.com/go/workstations/apiv1/workstationspb"
@@ -81,6 +81,11 @@ func (s *WorkstationsService) CreateWorkstationCluster(ctx context.Context, req 
 func (s *WorkstationsService) UpdateWorkstationCluster(ctx context.Context, req *pb.UpdateWorkstationClusterRequest) (*longrunningpb.Operation, error) {
 	fqn := req.GetWorkstationCluster().GetName()
 
+	parent, err := getWorkstationClusterParent(fqn)
+	if err != nil {
+		return nil, err
+	}
+
 	existing := &pb.WorkstationCluster{}
 	if err := s.storage.Get(ctx, fqn, existing); err != nil {
 		return nil, err
@@ -92,21 +97,23 @@ func (s *WorkstationsService) UpdateWorkstationCluster(ctx context.Context, req 
 		return nil, err
 	}
 
-	op, err := s.operations.StartLRO(ctx, fqn, nil, func() (proto.Message, error) {
+	t := timestamppb.New(time.Now())
+	metadata := &pb.OperationMetadata{
+		CreateTime:            t,
+		ApiVersion:            "v1",
+		RequestedCancellation: false,
+		Target:                fqn,
+		Verb:                  "update",
+	}
+	op, err := s.operations.StartLRO(ctx, parent, metadata, func() (proto.Message, error) {
+		metadata.EndTime = t
 		result := proto.CloneOf(updated)
 		populateOutputsForWorkstationCluster(result, fqn)
+		if err := s.storage.Update(ctx, fqn, result); err != nil {
+			return nil, err
+		}
 		return result, nil
 	})
-	if err != nil {
-		return op, err
-	}
-	response, err := anypb.New(updated)
-	if err != nil {
-		return op, err
-	}
-	op.Result = &longrunningpb.Operation_Response{
-		Response: response,
-	}
 	return op, err
 }
 
@@ -266,6 +273,9 @@ func (s *WorkstationsService) CreateWorkstation(ctx context.Context, req *pb.Cre
 	}
 
 	obj := proto.CloneOf(req.Workstation)
+	if obj.Host == "" {
+		obj.Host = fmt.Sprintf("%s.cluster-abcdef.cloudworkstations.dev", req.GetWorkstationId())
+	}
 	populateDefaultsForWorkstation(obj, false)
 	if err := s.storage.Create(ctx, fqn, obj); err != nil {
 		return nil, err
@@ -301,6 +311,9 @@ func (s *WorkstationsService) UpdateWorkstation(ctx context.Context, req *pb.Upd
 	}
 
 	updated := proto.CloneOf(req.Workstation)
+	if updated.Host == "" {
+		updated.Host = existing.Host
+	}
 	populateDefaultsForWorkstation(updated, true)
 	if err := s.storage.Update(ctx, fqn, updated); err != nil {
 		return nil, err
@@ -357,6 +370,14 @@ func getWorkstationClusterParent(fqn string) (string, error) {
 		return "", fmt.Errorf("fqn should be projects/<project>/locations/<location>/workstationClusters/<WorkstationCluster>, got %s", fqn)
 	}
 	return tokens[0] + "/" + tokens[1] + "/" + tokens[2] + "/" + tokens[3], nil
+}
+
+func getWorkstationClusterLocation(fqn string) (string, error) {
+	tokens := strings.Split(fqn, "/")
+	if len(tokens) != 6 || tokens[0] != "projects" || tokens[2] != "locations" || tokens[4] != "workstationClusters" {
+		return "", fmt.Errorf("fqn should be projects/<project>/locations/<location>/workstationClusters/<WorkstationCluster>, got %s", fqn)
+	}
+	return tokens[3], nil
 }
 
 func getWorkstationConfigLocation(fqn string) (string, error) {
@@ -458,9 +479,20 @@ func populateOutputsForWorkstationCluster(obj *pb.WorkstationCluster, fqn string
 	if obj.Uid == "" {
 		obj.Uid = fmt.Sprintf("%x", time.Now().UnixNano())
 	}
-	if obj.PrivateClusterConfig.EnablePrivateEndpoint {
+	if obj.PrivateClusterConfig != nil && obj.PrivateClusterConfig.EnablePrivateEndpoint {
 		obj.PrivateClusterConfig.ClusterHostname = "cluster-abcdef.cloudworkstations.dev"
-		obj.PrivateClusterConfig.ServiceAttachmentUri = "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-west1/serviceAttachments/k8s1-sa-abcdef-cloudshell-gateway-abcdef"
+		location, _ := getWorkstationClusterLocation(fqn)
+		if location == "" {
+			location = "us-central1"
+		}
+		obj.PrivateClusterConfig.ServiceAttachmentUri = fmt.Sprintf("https://www.googleapis.com/compute/v1/projects/${projectId}/regions/%s/serviceAttachments/k8s1-sa-abcdef-cloudshell-gateway-abcdef", location)
+		obj.Degraded = true
+		obj.Conditions = []*statuspb.Status{
+			{
+				Code:    9,
+				Message: "Further setup is needed for your private cluster: https://cloud.google.com/workstations/docs/configure-vpc-service-controls-private-clusters#enable_private_cluster_connectivity",
+			},
+		}
 	}
 }
 

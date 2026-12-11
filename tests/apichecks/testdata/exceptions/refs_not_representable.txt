@@ -1,3 +1,4 @@
+[not_representable] crd=agentregistryskills.agentregistry.cnrm.cloud.google.com version=v1alpha1: field ".spec.initialRevision.gcsSource.uri" reason=gcs-path-decomposable-as-bucketref-plus-path
 [not_representable] crd=aiplatformbatchpredictionjobs.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.explanationSpec.metadata.featureAttributionsSchemaURI" reason=gcs-path-decomposable-as-bucketref-plus-path
 [not_representable] crd=aiplatformbatchpredictionjobs.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.inputConfig.bigquerySource.inputURI" reason=bq-scheme-not-a-gcp-resource-name
 [not_representable] crd=aiplatformbatchpredictionjobs.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.outputConfig.bigqueryDestination.outputURI" reason=bq-scheme-not-a-gcp-resource-name
@@ -52,6 +53,8 @@
 [not_representable] crd=apihubversions.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.lifecycle.uriValues" reason=gcs-path-decomposable-as-bucketref-plus-path
 [not_representable] crd=batchjobs.batch.cnrm.cloud.google.com version=v1alpha1: field ".spec.taskGroups[].taskSpec.runnables[].container.imageURI" reason=container-image-uri-not-a-storage-object
 [not_representable] crd=biglakedatabases.bigquerybiglake.cnrm.cloud.google.com version=v1alpha1: field ".spec.hiveOptions.locationURI" reason=gcs-path-decomposable-as-bucketref-plus-path
+[not_representable] crd=biglakehivecatalogs.bigquerybiglake.cnrm.cloud.google.com version=v1alpha1: field ".spec.locationURI" reason=gcs-path-decomposable-as-bucketref-plus-path
+[not_representable] crd=biglakehivedatabases.bigquerybiglake.cnrm.cloud.google.com version=v1alpha1: field ".spec.locationURI" reason=gcs-path-decomposable-as-bucketref-plus-path
 [not_representable] crd=biglakeicebergcatalogs.bigquerybiglake.cnrm.cloud.google.com version=v1alpha1: field ".spec.defaultLocation" reason=gcs-path-decomposable-as-bucketref-plus-path
 [not_representable] crd=biglakeicebergcatalogs.bigquerybiglake.cnrm.cloud.google.com version=v1alpha1: field ".spec.restrictedLocationsConfig.restrictedLocations" reason=gcs-path-decomposable-as-bucketref-plus-path
 [not_representable] crd=biglaketables.bigquerybiglake.cnrm.cloud.google.com version=v1alpha1: field ".spec.hiveOptions.storageDescriptor.locationURI" reason=gcs-path-decomposable-as-bucketref-plus-path
@@ -90,6 +93,7 @@
 [not_representable] crd=dataplextasks.dataplex.cnrm.cloud.google.com version=v1alpha1: field ".spec.spark.mainJarFileURI" reason=gcs-path-decomposable-as-bucketref-plus-path
 [not_representable] crd=dataprocjobs.dataproc.cnrm.cloud.google.com version=v1alpha1: field ".spec.hadoopJob.mainJarFileURI" reason=gcs-path-decomposable-as-bucketref-plus-path
 [not_representable] crd=dataprocworkflowtemplates.dataproc.cnrm.cloud.google.com version=v1beta1: field ".spec.jobs[].hadoopJob.mainJarFileUri" reason=gcs-path-decomposable-as-bucketref-plus-path
+[not_representable] crd=designcentercatalogtemplaterevisions.designcenter.cnrm.cloud.google.com version=v1alpha1: field ".spec.ociRepo.uri" reason=container-image-uri-not-a-storage-object
 [not_representable] crd=devconnectinsightsconfigs.developerconnect.cnrm.cloud.google.com version=v1alpha1: field ".spec.artifactConfigs[].uri" reason=container-image-uri-not-a-storage-object
 [not_representable] crd=dialogflowflows.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.advancedSettings.audioExportGCSDestination.uri" reason=gcs-path-decomposable-as-bucketref-plus-path
 [not_representable] crd=dialogflowflows.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.eventHandlers[].triggerFulfillment.advancedSettings.audioExportGCSDestination.uri" reason=gcs-path-decomposable-as-bucketref-plus-path
@@ -107,6 +111,8 @@
 [not_representable] crd=dialogflowplaybooks.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.handlers[].lifecycleHandler.fulfillment.advancedSettings.audioExportGCSDestination.uri" reason=gcs-path-decomposable-as-bucketref-plus-path
 [not_representable] crd=dialogflowtransitionroutegroups.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.transitionRoutes[].triggerFulfillment.advancedSettings.audioExportGCSDestination.uri" reason=gcs-path-decomposable-as-bucketref-plus-path
 [not_representable] crd=discoveryengineconversations.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.messages[].reply.summary.summaryWithMetadata.references[].uri" reason=gcs-path-decomposable-as-bucketref-plus-path
+[not_representable] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectDetails.requestedOptions.jobConfig.actions[].deidentify.cloudStorageOutput" reason=gcs-path-decomposable-as-bucketref-plus-path
+[not_representable] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.riskDetails.requestedOptions.jobConfig.actions[].deidentify.cloudStorageOutput" reason=gcs-path-decomposable-as-bucketref-plus-path
 [not_representable] crd=financialservicesdatasets.financialservices.cnrm.cloud.google.com version=v1alpha1: field ".spec.tableSpecs" reason=bq-scheme-not-a-gcp-resource-name
 [not_representable] crd=financialservicespredictionresults.financialservices.cnrm.cloud.google.com version=v1alpha1: field ".spec.outputs.explainabilityDestination.tableURI" reason=bq-scheme-not-a-gcp-resource-name
 [not_representable] crd=financialservicespredictionresults.financialservices.cnrm.cloud.google.com version=v1alpha1: field ".spec.outputs.predictionDestination.tableURI" reason=bq-scheme-not-a-gcp-resource-name
@@ -115,6 +121,9 @@
 [not_representable] crd=livestreamassets.livestream.cnrm.cloud.google.com version=v1alpha1: field ".spec.image.uri" reason=gcs-path-decomposable-as-bucketref-plus-path
 [not_representable] crd=livestreamassets.livestream.cnrm.cloud.google.com version=v1alpha1: field ".spec.video.uri" reason=gcs-path-decomposable-as-bucketref-plus-path
 [not_representable] crd=livestreamchannels.livestream.cnrm.cloud.google.com version=v1alpha1: field ".spec.output.uri" reason=gcs-path-decomposable-as-bucketref-plus-path
+[not_representable] crd=livestreamclips.livestream.cnrm.cloud.google.com version=v1alpha1: field ".spec.outputURI" reason=gcs-path-decomposable-as-bucketref-plus-path
+[not_representable] crd=lustremirrors.lustre.cnrm.cloud.google.com version=v1alpha1: field ".spec.gcsPath" reason=gcs-path-decomposable-as-bucketref-plus-path
+[not_representable] crd=lustremirrors.lustre.cnrm.cloud.google.com version=v1alpha1: field ".spec.gcsPath.uri" reason=gcs-path-decomposable-as-bucketref-plus-path
 [not_representable] crd=memorystoreinstances.memorystore.cnrm.cloud.google.com version=v1alpha1: field ".spec.gcsSource.uris" reason=gcs-path-decomposable-as-bucketref-plus-path
 [not_representable] crd=memorystoreinstances.memorystore.cnrm.cloud.google.com version=v1beta1: field ".spec.gcsSource.uris" reason=gcs-path-decomposable-as-bucketref-plus-path
 [not_representable] crd=metastoreservices.metastore.cnrm.cloud.google.com version=v1alpha1: field ".spec.hiveMetastoreConfig.kerberosConfig.krb5ConfigGCSURI" reason=gcs-path-decomposable-as-bucketref-plus-path
@@ -126,6 +135,26 @@
 [not_representable] crd=redisclusters.redis.cnrm.cloud.google.com version=v1alpha1: field ".spec.gcsSource.uris" reason=gcs-path-decomposable-as-bucketref-plus-path
 [not_representable] crd=redisclusters.redis.cnrm.cloud.google.com version=v1beta1: field ".spec.gcsSource.uris" reason=gcs-path-decomposable-as-bucketref-plus-path
 [not_representable] crd=sqlinstances.sql.cnrm.cloud.google.com version=v1beta1: field ".spec.replicaConfiguration.dumpFilePath" reason=gcs-path-decomposable-as-bucketref-plus-path
+[not_representable] crd=testingtestmatrices.testing.cnrm.cloud.google.com version=v1alpha1: field ".spec.testSpecification.androidInstrumentationTest.appApk.gcsPath" reason=gcs-path-decomposable-as-bucketref-plus-path
+[not_representable] crd=testingtestmatrices.testing.cnrm.cloud.google.com version=v1alpha1: field ".spec.testSpecification.androidInstrumentationTest.appBundle.bundleLocation.gcsPath" reason=gcs-path-decomposable-as-bucketref-plus-path
+[not_representable] crd=testingtestmatrices.testing.cnrm.cloud.google.com version=v1alpha1: field ".spec.testSpecification.androidInstrumentationTest.testApk.gcsPath" reason=gcs-path-decomposable-as-bucketref-plus-path
+[not_representable] crd=testingtestmatrices.testing.cnrm.cloud.google.com version=v1alpha1: field ".spec.testSpecification.androidRoboTest.appApk.gcsPath" reason=gcs-path-decomposable-as-bucketref-plus-path
+[not_representable] crd=testingtestmatrices.testing.cnrm.cloud.google.com version=v1alpha1: field ".spec.testSpecification.androidRoboTest.appBundle.bundleLocation.gcsPath" reason=gcs-path-decomposable-as-bucketref-plus-path
+[not_representable] crd=testingtestmatrices.testing.cnrm.cloud.google.com version=v1alpha1: field ".spec.testSpecification.androidRoboTest.roboScript.gcsPath" reason=gcs-path-decomposable-as-bucketref-plus-path
+[not_representable] crd=testingtestmatrices.testing.cnrm.cloud.google.com version=v1alpha1: field ".spec.testSpecification.androidTestLoop.appApk.gcsPath" reason=gcs-path-decomposable-as-bucketref-plus-path
+[not_representable] crd=testingtestmatrices.testing.cnrm.cloud.google.com version=v1alpha1: field ".spec.testSpecification.androidTestLoop.appBundle.bundleLocation.gcsPath" reason=gcs-path-decomposable-as-bucketref-plus-path
+[not_representable] crd=testingtestmatrices.testing.cnrm.cloud.google.com version=v1alpha1: field ".spec.testSpecification.iosRoboTest.appIpa.gcsPath" reason=gcs-path-decomposable-as-bucketref-plus-path
+[not_representable] crd=testingtestmatrices.testing.cnrm.cloud.google.com version=v1alpha1: field ".spec.testSpecification.iosRoboTest.roboScript.gcsPath" reason=gcs-path-decomposable-as-bucketref-plus-path
+[not_representable] crd=testingtestmatrices.testing.cnrm.cloud.google.com version=v1alpha1: field ".spec.testSpecification.iosTestLoop.appIpa.gcsPath" reason=gcs-path-decomposable-as-bucketref-plus-path
+[not_representable] crd=testingtestmatrices.testing.cnrm.cloud.google.com version=v1alpha1: field ".spec.testSpecification.iosTestSetup.additionalIpas[].gcsPath" reason=gcs-path-decomposable-as-bucketref-plus-path
+[not_representable] crd=testingtestmatrices.testing.cnrm.cloud.google.com version=v1alpha1: field ".spec.testSpecification.iosTestSetup.pullDirectories[].content.gcsPath" reason=gcs-path-decomposable-as-bucketref-plus-path
+[not_representable] crd=testingtestmatrices.testing.cnrm.cloud.google.com version=v1alpha1: field ".spec.testSpecification.iosTestSetup.pushFiles[].content.gcsPath" reason=gcs-path-decomposable-as-bucketref-plus-path
+[not_representable] crd=testingtestmatrices.testing.cnrm.cloud.google.com version=v1alpha1: field ".spec.testSpecification.iosXcTest.testsZip.gcsPath" reason=gcs-path-decomposable-as-bucketref-plus-path
+[not_representable] crd=testingtestmatrices.testing.cnrm.cloud.google.com version=v1alpha1: field ".spec.testSpecification.iosXcTest.xctestrun.gcsPath" reason=gcs-path-decomposable-as-bucketref-plus-path
+[not_representable] crd=testingtestmatrices.testing.cnrm.cloud.google.com version=v1alpha1: field ".spec.testSpecification.testSetup.additionalApks[].location.gcsPath" reason=gcs-path-decomposable-as-bucketref-plus-path
+[not_representable] crd=testingtestmatrices.testing.cnrm.cloud.google.com version=v1alpha1: field ".spec.testSpecification.testSetup.filesToPush[].obbFile.obb.gcsPath" reason=gcs-path-decomposable-as-bucketref-plus-path
+[not_representable] crd=testingtestmatrices.testing.cnrm.cloud.google.com version=v1alpha1: field ".spec.testSpecification.testSetup.filesToPush[].regularFile.content.gcsPath" reason=gcs-path-decomposable-as-bucketref-plus-path
+[not_representable] crd=testingtestmatrices.testing.cnrm.cloud.google.com version=v1alpha1: field ".spec.testSpecification.testSetup.initialSetupApks[].location.gcsPath" reason=gcs-path-decomposable-as-bucketref-plus-path
 [not_representable] crd=transcoderjobs.transcoder.cnrm.cloud.google.com version=v1alpha1: field ".spec.config.inputs[].uri" reason=gcs-path-decomposable-as-bucketref-plus-path
 [not_representable] crd=transcoderjobs.transcoder.cnrm.cloud.google.com version=v1alpha1: field ".spec.config.output.uri" reason=gcs-path-decomposable-as-bucketref-plus-path
 [not_representable] crd=transcoderjobs.transcoder.cnrm.cloud.google.com version=v1alpha1: field ".spec.config.overlays[].image.uri" reason=gcs-path-decomposable-as-bucketref-plus-path
@@ -157,4 +186,3 @@
 [not_representable] crd=visionaiprocessors.visionai.cnrm.cloud.google.com version=v1alpha1: field ".spec.customProcessorSourceInfo.modelSchema.instancesSchema.uris" reason=gcs-path-decomposable-as-bucketref-plus-path
 [not_representable] crd=visionaiprocessors.visionai.cnrm.cloud.google.com version=v1alpha1: field ".spec.customProcessorSourceInfo.modelSchema.parametersSchema.uris" reason=gcs-path-decomposable-as-bucketref-plus-path
 [not_representable] crd=visionaiprocessors.visionai.cnrm.cloud.google.com version=v1alpha1: field ".spec.customProcessorSourceInfo.modelSchema.predictionsSchema.uris" reason=gcs-path-decomposable-as-bucketref-plus-path
-[not_representable] crd=visionreferenceimages.vision.cnrm.cloud.google.com version=v1alpha1: field ".spec.uri" reason=gcs-path-decomposable-as-bucketref-plus-path

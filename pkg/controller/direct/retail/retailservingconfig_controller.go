@@ -62,11 +62,27 @@ func (m *modelServingConfig) AdapterForObject(ctx context.Context, op *directbas
 	if err := runtime.DefaultUnstructuredConverter.FromUnstructured(u.Object, &obj); err != nil {
 		return nil, fmt.Errorf("error converting to %T: %w", obj, err)
 	}
-	i, err := obj.GetIdentity(ctx, reader)
-	if err != nil {
-		return nil, err
+
+	var id *krm.RetailServingConfigIdentity
+	if !u.GetDeletionTimestamp().IsZero() && obj.Status.ExternalRef != nil && *obj.Status.ExternalRef != "" {
+		id = &krm.RetailServingConfigIdentity{}
+		if err := id.FromExternal(*obj.Status.ExternalRef); err != nil {
+			id = nil
+		}
 	}
-	id := i.(*krm.RetailServingConfigIdentity)
+	if id == nil {
+		if err := common.NormalizeGreenfieldReferences(ctx, reader, obj, nil); err != nil {
+			return nil, fmt.Errorf("normalizing references: %w", err)
+		}
+
+		i, err := obj.GetIdentity(ctx, reader)
+		if err != nil {
+			return nil, err
+		}
+		id = i.(*krm.RetailServingConfigIdentity)
+	} else {
+		_ = common.NormalizeGreenfieldReferences(ctx, reader, obj, nil)
+	}
 
 	// Get retail GCP client
 	gcpClient, err := m.client(ctx)
@@ -221,13 +237,14 @@ func (a *ServingConfigAdapter) Export(ctx context.Context) (*unstructured.Unstru
 	if mapCtx.Err() != nil {
 		return nil, mapCtx.Err()
 	}
+	obj.Spec.ParentRef = &krm.RetailCatalogRef{External: a.id.ParentString()}
 	uObj, err := runtime.DefaultUnstructuredConverter.ToUnstructured(obj)
 	if err != nil {
 		return nil, err
 	}
 
 	u.Object = uObj
-	u.SetName(a.id.String())
+	u.SetName(a.id.ServingConfig)
 	u.SetGroupVersionKind(krm.RetailServingConfigGVK)
 
 	return u, nil

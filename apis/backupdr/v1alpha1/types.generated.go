@@ -20,8 +20,15 @@
 // resource: BackupDRManagementServer:ManagementServer
 // resource: BackupDRRestoreVerificationPlan:RestoreVerificationPlan
 // resource: BackupDRAutoProtectionPolicy:AutoProtectionPolicy
+// resource: BackupDRRestoreTemplate:RestoreTemplate
+// resource: BackupDRDataSource:DataSource
+// resource: BackupDRRestoreVerificationPlanAssociation:RestoreVerificationPlanAssociation
 
 package v1alpha1
+
+import (
+	common "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common"
+)
 
 /* found existing non-generated go type with proto tag "google.cloud.backupdr.v1.AutoProtectionPolicy", skipping
 
@@ -48,6 +55,51 @@ type AutoProtectionPolicy struct {
 }
 */
 
+// +kcc:proto=google.cloud.backupdr.v1.BackupApplianceBackupConfig
+type BackupApplianceBackupConfig struct {
+	// The name of the backup appliance.
+	// +kcc:proto:field=google.cloud.backupdr.v1.BackupApplianceBackupConfig.backup_appliance_name
+	BackupApplianceName *string `json:"backupApplianceName,omitempty"`
+
+	// The ID of the backup appliance.
+	// +kcc:proto:field=google.cloud.backupdr.v1.BackupApplianceBackupConfig.backup_appliance_id
+	BackupApplianceID *int64 `json:"backupApplianceID,omitempty"`
+
+	// The ID of the SLA of this application.
+	// +kcc:proto:field=google.cloud.backupdr.v1.BackupApplianceBackupConfig.sla_id
+	SlaID *int64 `json:"slaID,omitempty"`
+
+	// The name of the application.
+	// +kcc:proto:field=google.cloud.backupdr.v1.BackupApplianceBackupConfig.application_name
+	ApplicationName *string `json:"applicationName,omitempty"`
+
+	// The name of the host where the application is running.
+	// +kcc:proto:field=google.cloud.backupdr.v1.BackupApplianceBackupConfig.host_name
+	HostName *string `json:"hostName,omitempty"`
+
+	// The name of the SLT associated with the application.
+	// +kcc:proto:field=google.cloud.backupdr.v1.BackupApplianceBackupConfig.slt_name
+	SltName *string `json:"sltName,omitempty"`
+
+	// The name of the SLP associated with the application.
+	// +kcc:proto:field=google.cloud.backupdr.v1.BackupApplianceBackupConfig.slp_name
+	SlpName *string `json:"slpName,omitempty"`
+}
+
+/* unreachable type BackupConfigInfo
+// +kcc:proto=google.cloud.backupdr.v1.BackupConfigInfo
+type BackupConfigInfo struct {
+
+	// Configuration for a Google Cloud resource.
+	// +kcc:proto:field=google.cloud.backupdr.v1.BackupConfigInfo.gcp_backup_config
+	GcpBackupConfig *GcpBackupConfig `json:"gcpBackupConfig,omitempty"`
+
+	// Configuration for an application backed up by a Backup Appliance.
+	// +kcc:proto:field=google.cloud.backupdr.v1.BackupConfigInfo.backup_appliance_backup_config
+	BackupApplianceBackupConfig *BackupApplianceBackupConfig `json:"backupApplianceBackupConfig,omitempty"`
+}
+*/
+
 /* found existing non-generated go type "BackupPlanDetail", skipping
 
 // +kcc:proto=google.cloud.backupdr.v1.BackupPlanDetail
@@ -67,11 +119,50 @@ type BackupPlanDetail struct {
 }
 */
 
+/* found existing non-generated go type "BackupSelectionConfig", skipping
+
+// +kcc:proto=google.cloud.backupdr.v1.BackupSelectionConfig
+type BackupSelectionConfig struct {
+	// Required. Immutable. The fully qualified URI of the backupdr data source.
+	// +kcc:proto:field=google.cloud.backupdr.v1.BackupSelectionConfig.data_source
+	DataSource *string `json:"dataSource,omitempty"`
+}
+*/
+
 /* unreachable type BindingSummary
 // +kcc:proto=google.cloud.backupdr.v1.BindingSummary
 type BindingSummary struct {
 }
 */
+
+/* unreachable type CloudSQLInstanceDataSourceProperties
+// +kcc:proto=google.cloud.backupdr.v1.CloudSqlInstanceDataSourceProperties
+type CloudSQLInstanceDataSourceProperties struct {
+}
+*/
+
+// +kcc:proto=google.cloud.backupdr.v1.ComputeInstanceDataSourceProperties
+type ComputeInstanceDataSourceProperties struct {
+	// Name of the compute instance backed up by the datasource.
+	// +kcc:proto:field=google.cloud.backupdr.v1.ComputeInstanceDataSourceProperties.name
+	Name *string `json:"name,omitempty"`
+
+	// The description of the Compute Engine instance.
+	// +kcc:proto:field=google.cloud.backupdr.v1.ComputeInstanceDataSourceProperties.description
+	Description *string `json:"description,omitempty"`
+
+	// The machine type of the instance.
+	// +kcc:proto:field=google.cloud.backupdr.v1.ComputeInstanceDataSourceProperties.machine_type
+	MachineType *string `json:"machineType,omitempty"`
+
+	// The total number of disks attached to the Instance.
+	// +kcc:proto:field=google.cloud.backupdr.v1.ComputeInstanceDataSourceProperties.total_disk_count
+	TotalDiskCount *int64 `json:"totalDiskCount,omitempty"`
+
+	// The sum of all the disk sizes.
+	// +kcc:proto:field=google.cloud.backupdr.v1.ComputeInstanceDataSourceProperties.total_disk_size_gb
+	TotalDiskSizeGB *int64 `json:"totalDiskSizeGB,omitempty"`
+}
 
 // +kcc:proto=google.cloud.backupdr.v1.Criteria
 type Criteria struct {
@@ -80,6 +171,149 @@ type Criteria struct {
 	// +kcc:proto:field=google.cloud.backupdr.v1.Criteria.matching_conditions
 	// +required
 	MatchingConditions []MatchingCondition `json:"matchingConditions,omitempty"`
+}
+
+/* found existing non-generated go type with proto tag "google.cloud.backupdr.v1.DataSource", skipping
+
+// +kcc:proto=google.cloud.backupdr.v1.DataSource
+type DataSource struct {
+
+	// Optional. Resource labels to represent user provided metadata.
+	//  No labels currently defined:
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSource.labels
+	Labels map[string]string `json:"labels,omitempty"`
+
+	// Number of backups in the data source.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSource.backup_count
+	BackupCount *int64 `json:"backupCount,omitempty"`
+
+	// Server specified ETag for the ManagementServer resource to prevent
+	//  simultaneous updates from overwiting each other.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSource.etag
+	Etag *string `json:"etag,omitempty"`
+
+	// The number of bytes (metadata and data) stored in this datasource.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSource.total_stored_bytes
+	TotalStoredBytes *int64 `json:"totalStoredBytes,omitempty"`
+
+	// The backed up resource is a Google Cloud resource.
+	//  The word 'DataSource' was included in the names to indicate that this is
+	//  the representation of the Google Cloud resource used within the
+	//  DataSource object.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSource.data_source_gcp_resource
+	DataSourceGcpResource *DataSourceGcpResource `json:"dataSourceGcpResource,omitempty"`
+
+	// The backed up resource is a backup appliance application.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSource.data_source_backup_appliance_application
+	DataSourceBackupApplianceApplication *DataSourceBackupApplianceApplication `json:"dataSourceBackupApplianceApplication,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.backupdr.v1.DataSourceBackupApplianceApplication
+type DataSourceBackupApplianceApplication struct {
+	// The name of the Application as known to the Backup Appliance.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSourceBackupApplianceApplication.application_name
+	ApplicationName *string `json:"applicationName,omitempty"`
+
+	// Appliance name.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSourceBackupApplianceApplication.backup_appliance
+	BackupAppliance *string `json:"backupAppliance,omitempty"`
+
+	// Appliance Id of the Backup Appliance.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSourceBackupApplianceApplication.appliance_id
+	ApplianceID *int64 `json:"applianceID,omitempty"`
+
+	// The type of the application. e.g. VMBackup
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSourceBackupApplianceApplication.type
+	Type *string `json:"type,omitempty"`
+
+	// The appid field of the application within the Backup Appliance.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSourceBackupApplianceApplication.application_id
+	ApplicationID *int64 `json:"applicationID,omitempty"`
+
+	// Hostname of the host where the application is running.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSourceBackupApplianceApplication.hostname
+	Hostname *string `json:"hostname,omitempty"`
+
+	// Hostid of the application host.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSourceBackupApplianceApplication.host_id
+	HostID *int64 `json:"hostID,omitempty"`
+}
+
+// +kcc:proto=google.cloud.backupdr.v1.DataSourceGcpResource
+type DataSourceGcpResource struct {
+
+	// Location of the resource: <region>/<zone>/"global"/"unspecified".
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSourceGcpResource.location
+	Location *string `json:"location,omitempty"`
+
+	// The type of the Google Cloud resource. Use the Unified Resource Type,
+	//  eg. compute.googleapis.com/Instance.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSourceGcpResource.type
+	Type *string `json:"type,omitempty"`
+
+	// ComputeInstanceDataSourceProperties has a subset of Compute Instance
+	//  properties that are useful at the Datasource level.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSourceGcpResource.compute_instance_datasource_properties
+	ComputeInstanceDatasourceProperties *ComputeInstanceDataSourceProperties `json:"computeInstanceDatasourceProperties,omitempty"`
+
+	// DiskDataSourceProperties has a subset of Disk properties that are useful
+	//  at the Datasource level.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSourceGcpResource.disk_datasource_properties
+	DiskDatasourceProperties *DiskDataSourceProperties `json:"diskDatasourceProperties,omitempty"`
+}
+
+// +kcc:proto=google.cloud.backupdr.v1.DiskDataSourceProperties
+type DiskDataSourceProperties struct {
+	// Name of the disk backed up by the datasource.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DiskDataSourceProperties.name
+	Name *string `json:"name,omitempty"`
+
+	// The description of the disk.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DiskDataSourceProperties.description
+	Description *string `json:"description,omitempty"`
+
+	// The type of the disk.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DiskDataSourceProperties.type
+	Type *string `json:"type,omitempty"`
+
+	// The size of the disk in GB.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DiskDataSourceProperties.size_gb
+	SizeGB *int64 `json:"sizeGB,omitempty"`
+}
+
+/* unreachable type ExecutionSummary
+// +kcc:proto=google.cloud.backupdr.v1.ExecutionSummary
+type ExecutionSummary struct {
+}
+*/
+
+// +kcc:proto=google.cloud.backupdr.v1.GcpBackupConfig
+type GcpBackupConfig struct {
+	// The name of the backup plan.
+	// +kcc:proto:field=google.cloud.backupdr.v1.GcpBackupConfig.backup_plan
+	BackupPlan *string `json:"backupPlan,omitempty"`
+
+	// The description of the backup plan.
+	// +kcc:proto:field=google.cloud.backupdr.v1.GcpBackupConfig.backup_plan_description
+	BackupPlanDescription *string `json:"backupPlanDescription,omitempty"`
+
+	// The name of the backup plan association.
+	// +kcc:proto:field=google.cloud.backupdr.v1.GcpBackupConfig.backup_plan_association
+	BackupPlanAssociation *string `json:"backupPlanAssociation,omitempty"`
+
+	// The names of the backup plan rules which point to this backupvault
+	// +kcc:proto:field=google.cloud.backupdr.v1.GcpBackupConfig.backup_plan_rules
+	BackupPlanRules []string `json:"backupPlanRules,omitempty"`
+
+	// The name of the backup plan revision.
+	// +kcc:proto:field=google.cloud.backupdr.v1.GcpBackupConfig.backup_plan_revision_name
+	BackupPlanRevisionName *string `json:"backupPlanRevisionName,omitempty"`
+
+	// The user friendly id of the backup plan revision.
+	//  E.g. v0, v1 etc.
+	// +kcc:proto:field=google.cloud.backupdr.v1.GcpBackupConfig.backup_plan_revision_id
+	BackupPlanRevisionID *string `json:"backupPlanRevisionID,omitempty"`
 }
 
 // +kcc:proto=google.cloud.backupdr.v1.KeyValuePair
@@ -173,6 +407,97 @@ type PolicyEvaluationSummary struct {
 }
 */
 
+/* found existing non-generated go type "PostRestoreConfig", skipping
+
+// +kcc:proto=google.cloud.backupdr.v1.PostRestoreConfig
+type PostRestoreConfig struct {
+	// Optional. The `timeout` for this phase.
+	//  If set, the `timeout` must be positive and less than or equal to 24 hours
+	//  (86400s).
+	// +kcc:proto:field=google.cloud.backupdr.v1.PostRestoreConfig.timeout
+	Timeout *string `json:"timeout,omitempty"`
+
+	// Cloud Run job action to execute.
+	//  Format: `projects/{project}/locations/{location}/jobs/{job}`
+	// +kcc:proto:field=google.cloud.backupdr.v1.PostRestoreConfig.cloud_run_job
+	CloudRunJob *string `json:"cloudRunJob,omitempty"`
+}
+*/
+
+/* found existing non-generated go type "PreRestoreConfig", skipping
+
+// +kcc:proto=google.cloud.backupdr.v1.PreRestoreConfig
+type PreRestoreConfig struct {
+	// Optional. The `timeout` for this phase.
+	//  If set, the `timeout` must be positive and less than or equal to 24 hours
+	//  (86400s).
+	// +kcc:proto:field=google.cloud.backupdr.v1.PreRestoreConfig.timeout
+	Timeout *string `json:"timeout,omitempty"`
+
+	// Cloud Run job action to execute.
+	//  Format: `projects/{project}/locations/{location}/jobs/{job}`
+	// +kcc:proto:field=google.cloud.backupdr.v1.PreRestoreConfig.cloud_run_job
+	CloudRunJob *string `json:"cloudRunJob,omitempty"`
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.cloud.backupdr.v1.RestoreTemplate", skipping
+
+// +kcc:proto=google.cloud.backupdr.v1.RestoreTemplate
+type RestoreTemplate struct {
+	// Identifier. The resource name of the RestoreTemplate.
+	// +kcc:proto:field=google.cloud.backupdr.v1.RestoreTemplate.name
+	Name *string `json:"name,omitempty"`
+
+	// Optional. User-provided description of the restore template.
+	// +kcc:proto:field=google.cloud.backupdr.v1.RestoreTemplate.description
+	Description *string `json:"description,omitempty"`
+
+	// Required. Immutable. The specific type of the workload being restored.
+	//  The format is "{service_name}/{resource_kind}", for example,
+	//  "compute.googleapis.com/Instance".
+	// +kcc:proto:field=google.cloud.backupdr.v1.RestoreTemplate.resource_type
+	ResourceType *string `json:"resourceType,omitempty"`
+
+	// Optional. User-defined labels.
+	// +kcc:proto:field=google.cloud.backupdr.v1.RestoreTemplate.labels
+	Labels map[string]string `json:"labels,omitempty"`
+
+	// Required. Backup selection configuration.
+	// +kcc:proto:field=google.cloud.backupdr.v1.RestoreTemplate.backup_selection_config
+	BackupSelectionConfig *BackupSelectionConfig `json:"backupSelectionConfig,omitempty"`
+
+	// Optional. Pre-restore configuration.
+	// +kcc:proto:field=google.cloud.backupdr.v1.RestoreTemplate.pre_restore_config
+	PreRestoreConfig *PreRestoreConfig `json:"preRestoreConfig,omitempty"`
+
+	// Optional. Post-restore configuration.
+	// +kcc:proto:field=google.cloud.backupdr.v1.RestoreTemplate.post_restore_config
+	PostRestoreConfig *PostRestoreConfig `json:"postRestoreConfig,omitempty"`
+
+	// Optional. Verification configuration.
+	// +kcc:proto:field=google.cloud.backupdr.v1.RestoreTemplate.verification_config
+	VerificationConfig *VerificationConfig `json:"verificationConfig,omitempty"`
+
+	// Required. Defines target environments where the resource will be restored.
+	//
+	//  The target resource name in `restore_properties` supports the
+	//  `{EXECUTION_ID}` token to dynamically generate unique resource names for
+	//  each execution. During restore execution, every occurrence of
+	//  `{EXECUTION_ID}` in the target resource name is replaced with the
+	//  8-character `RestoreTemplateExecution` ID (for example,
+	//  `"restored-resource-{EXECUTION_ID}"` or
+	//  `"restored-{EXECUTION_ID}-resource"` resolves to
+	//  `"restored-resource-5d437b06"` or `"restored-5d437b06-resource"`).
+	// +kcc:proto:field=google.cloud.backupdr.v1.RestoreTemplate.restore_properties
+	RestoreProperties apiextensionsv1.JSON `json:"restoreProperties,omitempty"`
+
+	// Optional. Etag for concurrency control.
+	// +kcc:proto:field=google.cloud.backupdr.v1.RestoreTemplate.etag
+	Etag *string `json:"etag,omitempty"`
+}
+*/
+
 // +kcc:proto=google.cloud.backupdr.v1.RestoreVerificationCleanupRule
 type RestoreVerificationCleanupRule struct {
 	// Optional. Duration after restore finishes when cleanup triggers.
@@ -230,6 +555,55 @@ type RestoreVerificationPlan struct {
 }
 */
 
+/* found existing non-generated go type with proto tag "google.cloud.backupdr.v1.RestoreVerificationPlanAssociation", skipping
+
+// +kcc:proto=google.cloud.backupdr.v1.RestoreVerificationPlanAssociation
+type RestoreVerificationPlanAssociation struct {
+
+	// Optional. The description of the `RestoreVerificationPlanAssociation`
+	//  resource.
+	// +kcc:proto:field=google.cloud.backupdr.v1.RestoreVerificationPlanAssociation.description
+	Description *string `json:"description,omitempty"`
+
+	// Required. Immutable. The type of the Google Cloud resource (e.g.,
+	//  `compute.googleapis.com/Instance`, `sqladmin.googleapis.com/Instance`).
+	// +kcc:proto:field=google.cloud.backupdr.v1.RestoreVerificationPlanAssociation.resource_type
+	ResourceType *string `json:"resourceType,omitempty"`
+
+	// Required. Immutable. The canonical name of the RestoreTemplate to
+	//  trigger.
+	// +kcc:proto:field=google.cloud.backupdr.v1.RestoreVerificationPlanAssociation.restore_template
+	RestoreTemplate *string `json:"restoreTemplate,omitempty"`
+
+	// Optional. User-defined labels.
+	// +kcc:proto:field=google.cloud.backupdr.v1.RestoreVerificationPlanAssociation.labels
+	Labels map[string]string `json:"labels,omitempty"`
+}
+*/
+
+/* unreachable type TriggerSummary
+// +kcc:proto=google.cloud.backupdr.v1.TriggerSummary
+type TriggerSummary struct {
+}
+*/
+
+/* found existing non-generated go type "VerificationConfig", skipping
+
+// +kcc:proto=google.cloud.backupdr.v1.VerificationConfig
+type VerificationConfig struct {
+	// Optional. The `timeout` for this phase.
+	//  If set, the `timeout` must be positive and less than or equal to 24 hours
+	//  (86400s).
+	// +kcc:proto:field=google.cloud.backupdr.v1.VerificationConfig.timeout
+	Timeout *string `json:"timeout,omitempty"`
+
+	// Cloud Run job action to execute.
+	//  Format: `projects/{project}/locations/{location}/jobs/{job}`
+	// +kcc:proto:field=google.cloud.backupdr.v1.VerificationConfig.cloud_run_job
+	CloudRunJob *string `json:"cloudRunJob,omitempty"`
+}
+*/
+
 /* unreachable type WorkforceIdentityBasedManagementURI
 // +kcc:proto=google.cloud.backupdr.v1.WorkforceIdentityBasedManagementURI
 type WorkforceIdentityBasedManagementURI struct {
@@ -277,11 +651,129 @@ type AutoProtectionPolicyObservedState struct {
 }
 */
 
+// +kcc:observedstate:proto=google.cloud.backupdr.v1.BackupConfigInfo
+type BackupConfigInfoObservedState struct {
+	// Output only. The status of the last backup to this BackupVault
+	// +kcc:proto:field=google.cloud.backupdr.v1.BackupConfigInfo.last_backup_state
+	LastBackupState *string `json:"lastBackupState,omitempty"`
+
+	// Output only. If the last backup were successful, this field has the
+	//  consistency date.
+	// +kcc:proto:field=google.cloud.backupdr.v1.BackupConfigInfo.last_successful_backup_consistency_time
+	LastSuccessfulBackupConsistencyTime *string `json:"lastSuccessfulBackupConsistencyTime,omitempty"`
+
+	// Output only. If the last backup failed, this field has the error message.
+	// +kcc:proto:field=google.cloud.backupdr.v1.BackupConfigInfo.last_backup_error
+	LastBackupError *common.Status `json:"lastBackupError,omitempty"`
+
+	// Configuration for a Google Cloud resource.
+	// +kcc:proto:field=google.cloud.backupdr.v1.BackupConfigInfo.gcp_backup_config
+	GcpBackupConfig *GcpBackupConfig `json:"gcpBackupConfig,omitempty"`
+
+	// Configuration for an application backed up by a Backup Appliance.
+	// +kcc:proto:field=google.cloud.backupdr.v1.BackupConfigInfo.backup_appliance_backup_config
+	BackupApplianceBackupConfig *BackupApplianceBackupConfig `json:"backupApplianceBackupConfig,omitempty"`
+}
+
 // +kcc:observedstate:proto=google.cloud.backupdr.v1.BindingSummary
 type BindingSummaryObservedState struct {
 	// Output only. Total count of Projects protected with this policy.
 	// +kcc:proto:field=google.cloud.backupdr.v1.BindingSummary.project_count
 	ProjectCount *int64 `json:"projectCount,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.backupdr.v1.CloudSqlInstanceDataSourceProperties
+type CloudSQLInstanceDataSourcePropertiesObservedState struct {
+	// Output only. Name of the Cloud SQL instance backed up by the datasource.
+	//  Format:
+	//  projects/{project}/instances/{instance}
+	// +kcc:proto:field=google.cloud.backupdr.v1.CloudSqlInstanceDataSourceProperties.name
+	Name *string `json:"name,omitempty"`
+
+	// Output only. The installed database version of the Cloud SQL instance.
+	// +kcc:proto:field=google.cloud.backupdr.v1.CloudSqlInstanceDataSourceProperties.database_installed_version
+	DatabaseInstalledVersion *string `json:"databaseInstalledVersion,omitempty"`
+
+	// Output only. The instance creation timestamp.
+	// +kcc:proto:field=google.cloud.backupdr.v1.CloudSqlInstanceDataSourceProperties.instance_create_time
+	InstanceCreateTime *string `json:"instanceCreateTime,omitempty"`
+
+	// Output only. The tier (or machine type) for this instance. Example:
+	//  `db-custom-1-3840`
+	// +kcc:proto:field=google.cloud.backupdr.v1.CloudSqlInstanceDataSourceProperties.instance_tier
+	InstanceTier *string `json:"instanceTier,omitempty"`
+}
+
+/* found existing non-generated go type with proto tag "google.cloud.backupdr.v1.DataSource", skipping
+
+// +kcc:observedstate:proto=google.cloud.backupdr.v1.DataSource
+type DataSourceObservedState struct {
+	// Output only. Identifier. Name of the datasource to create.
+	//  It must have the
+	//  format`"projects/{project}/locations/{location}/backupVaults/{backupvault}/dataSources/{datasource}"`.
+	//  `{datasource}` cannot be changed after creation. It must be between 3-63
+	//  characters long and must be unique within the backup vault.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSource.name
+	Name *string `json:"name,omitempty"`
+
+	// Output only. The DataSource resource instance state.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSource.state
+	State *string `json:"state,omitempty"`
+
+	// Output only. The time when the instance was created.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSource.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// Output only. The time when the instance was updated.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSource.update_time
+	UpdateTime *string `json:"updateTime,omitempty"`
+
+	// Output only. The backup configuration state.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSource.config_state
+	ConfigState *string `json:"configState,omitempty"`
+
+	// Output only. Details of how the resource is configured for backup.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSource.backup_config_info
+	BackupConfigInfo *BackupConfigInfoObservedState `json:"backupConfigInfo,omitempty"`
+
+	// The backed up resource is a Google Cloud resource.
+	//  The word 'DataSource' was included in the names to indicate that this is
+	//  the representation of the Google Cloud resource used within the
+	//  DataSource object.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSource.data_source_gcp_resource
+	DataSourceGcpResource *DataSourceGcpResourceObservedState `json:"dataSourceGcpResource,omitempty"`
+
+	// Output only. This field is set to true if the backup is blocked by vault
+	//  access restriction.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSource.backup_blocked_by_vault_access_restriction
+	BackupBlockedByVaultAccessRestriction *bool `json:"backupBlockedByVaultAccessRestriction,omitempty"`
+}
+*/
+
+// +kcc:observedstate:proto=google.cloud.backupdr.v1.DataSourceGcpResource
+type DataSourceGcpResourceObservedState struct {
+	// Output only. Full resource pathname URL of the source Google Cloud
+	//  resource.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSourceGcpResource.gcp_resourcename
+	GcpResourcename *string `json:"gcpResourcename,omitempty"`
+
+	// Output only. CloudSqlInstanceDataSourceProperties has a subset of Cloud
+	//  SQL Instance properties that are useful at the Datasource level.
+	// +kcc:proto:field=google.cloud.backupdr.v1.DataSourceGcpResource.cloud_sql_instance_datasource_properties
+	CloudSQLInstanceDatasourceProperties *CloudSQLInstanceDataSourcePropertiesObservedState `json:"cloudSQLInstanceDatasourceProperties,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.backupdr.v1.ExecutionSummary
+type ExecutionSummaryObservedState struct {
+	// Output only. The resource name of the last execution.
+	//  Format:
+	//  `projects/{project}/locations/{location}/restoreTemplates/{restore_template}/executions/{execution}`
+	// +kcc:proto:field=google.cloud.backupdr.v1.ExecutionSummary.last_execution
+	LastExecution *string `json:"lastExecution,omitempty"`
+
+	// Output only. The state of the last execution.
+	// +kcc:proto:field=google.cloud.backupdr.v1.ExecutionSummary.last_execution_state
+	LastExecutionState *string `json:"lastExecutionState,omitempty"`
 }
 
 /* found existing non-generated go type with proto tag "google.cloud.backupdr.v1.ManagementServer", skipping
@@ -373,6 +865,28 @@ type PolicyEvaluationSummaryObservedState struct {
 	FailedResourceCount *int64 `json:"failedResourceCount,omitempty"`
 }
 
+/* found existing non-generated go type with proto tag "google.cloud.backupdr.v1.RestoreTemplate", skipping
+
+// +kcc:observedstate:proto=google.cloud.backupdr.v1.RestoreTemplate
+type RestoreTemplateObservedState struct {
+	// Output only. The time when the restore template was created.
+	// +kcc:proto:field=google.cloud.backupdr.v1.RestoreTemplate.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// Output only. The time when the restore template was last updated.
+	// +kcc:proto:field=google.cloud.backupdr.v1.RestoreTemplate.update_time
+	UpdateTime *string `json:"updateTime,omitempty"`
+
+	// Output only. The state of the restore template.
+	// +kcc:proto:field=google.cloud.backupdr.v1.RestoreTemplate.state
+	State *string `json:"state,omitempty"`
+
+	// Output only. Summary of the last execution.
+	// +kcc:proto:field=google.cloud.backupdr.v1.RestoreTemplate.execution_summary
+	ExecutionSummary *ExecutionSummaryObservedState `json:"executionSummary,omitempty"`
+}
+*/
+
 /* found existing non-generated go type with proto tag "google.cloud.backupdr.v1.RestoreVerificationPlan", skipping
 
 // +kcc:observedstate:proto=google.cloud.backupdr.v1.RestoreVerificationPlan
@@ -398,6 +912,59 @@ type RestoreVerificationPlanObservedState struct {
 	State *string `json:"state,omitempty"`
 }
 */
+
+/* found existing non-generated go type with proto tag "google.cloud.backupdr.v1.RestoreVerificationPlanAssociation", skipping
+
+// +kcc:observedstate:proto=google.cloud.backupdr.v1.RestoreVerificationPlanAssociation
+type RestoreVerificationPlanAssociationObservedState struct {
+	// Output only. Identifier. The resource name of the
+	//  `RestoreVerificationPlanAssociation`.
+	//
+	//  Format:
+	//  `projects/{project}/locations/{location}/restoreVerificationPlans/{restore_verification_plan}/associations/{association}`
+	// +kcc:proto:field=google.cloud.backupdr.v1.RestoreVerificationPlanAssociation.name
+	Name *string `json:"name,omitempty"`
+
+	// Output only. The time when the association was created.
+	// +kcc:proto:field=google.cloud.backupdr.v1.RestoreVerificationPlanAssociation.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// Output only. The time when the association was updated.
+	// +kcc:proto:field=google.cloud.backupdr.v1.RestoreVerificationPlanAssociation.update_time
+	UpdateTime *string `json:"updateTime,omitempty"`
+
+	// Output only. The `State` for the `RestoreVerificationPlanAssociation`.
+	// +kcc:proto:field=google.cloud.backupdr.v1.RestoreVerificationPlanAssociation.state
+	State *string `json:"state,omitempty"`
+
+	// Output only. Results of the most recent automated restore initiation
+	//  and the next scheduled execution time.
+	// +kcc:proto:field=google.cloud.backupdr.v1.RestoreVerificationPlanAssociation.trigger_summary
+	TriggerSummary *TriggerSummaryObservedState `json:"triggerSummary,omitempty"`
+}
+*/
+
+// +kcc:observedstate:proto=google.cloud.backupdr.v1.TriggerSummary
+type TriggerSummaryObservedState struct {
+	// Output only. The time of the most recent trigger initiation.
+	// +kcc:proto:field=google.cloud.backupdr.v1.TriggerSummary.last_trigger_time
+	LastTriggerTime *string `json:"lastTriggerTime,omitempty"`
+
+	// Output only. The scheduled time of the next trigger initiation.
+	// +kcc:proto:field=google.cloud.backupdr.v1.TriggerSummary.next_trigger_time
+	NextTriggerTime *string `json:"nextTriggerTime,omitempty"`
+
+	// Output only. The error status of the most recent failed trigger.
+	// +kcc:proto:field=google.cloud.backupdr.v1.TriggerSummary.last_trigger_error
+	LastTriggerError *common.Status `json:"lastTriggerError,omitempty"`
+
+	// Output only. The resource name of the most recent initiated
+	//  RestoreTemplateExecution.
+	//  Format:
+	//  `projects/{project}/locations/{location}/restoreTemplates/{restore_template}/executions/{execution}`
+	// +kcc:proto:field=google.cloud.backupdr.v1.TriggerSummary.last_verification_execution
+	LastVerificationExecution *string `json:"lastVerificationExecution,omitempty"`
+}
 
 // +kcc:observedstate:proto=google.cloud.backupdr.v1.WorkforceIdentityBasedManagementURI
 type WorkforceIdentityBasedManagementURIObservedState struct {

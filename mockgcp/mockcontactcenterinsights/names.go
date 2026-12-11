@@ -228,3 +228,67 @@ func (s *MockService) parseConversationName(name string) (*conversationName, err
 		return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
 	}
 }
+
+type qaQuestionName struct {
+	Project     *projects.ProjectData
+	Location    string
+	QaScorecard string
+	Revision    string
+	QaQuestion  string
+}
+
+func (n *qaQuestionName) String() string {
+	return "projects/" + strconv.FormatInt(n.Project.Number, 10) + "/locations/" + n.Location + "/qaScorecards/" + n.QaScorecard + "/revisions/" + n.Revision + "/qaQuestions/" + n.QaQuestion
+}
+
+// parseQaQuestionName parses a string into a qaQuestionName.
+// The expected form is projects/<projectID>/locations/<location>/qaScorecards/<qaScorecard>/revisions/<revision>/qaQuestions/<qaQuestion>
+func (s *MockService) parseQaQuestionName(name string) (*qaQuestionName, error) {
+	tokens := strings.Split(name, "/")
+
+	if len(tokens) == 10 && tokens[0] == "projects" && tokens[2] == "locations" && tokens[4] == "qaScorecards" && tokens[6] == "revisions" && tokens[8] == "qaQuestions" {
+		project, err := s.Projects.GetProjectByIDOrNumber(tokens[1])
+		if err != nil {
+			return nil, err
+		}
+
+		return &qaQuestionName{
+			Project:     project,
+			Location:    tokens[3],
+			QaScorecard: tokens[5],
+			Revision:    tokens[7],
+			QaQuestion:  tokens[9],
+		}, nil
+	} else {
+		return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
+	}
+}
+
+type settingsName struct {
+	Project  *projects.ProjectData
+	Location string
+}
+
+func (n *settingsName) String() string {
+	return "projects/" + strconv.FormatInt(n.Project.Number, 10) + "/locations/" + n.Location + "/settings"
+}
+
+// parseSettingsName parses a string into a settingsName.
+// The expected form is projects/<projectID>/locations/<location>/settings
+func (s *MockService) parseSettingsName(name string) (*settingsName, error) {
+	tokens := strings.Split(name, "/")
+
+	if len(tokens) == 5 && tokens[0] == "projects" && tokens[2] == "locations" && tokens[4] == "settings" {
+		project, err := s.Projects.GetProjectByIDOrNumber(tokens[1])
+		if err != nil {
+			return nil, err
+		}
+
+		return &settingsName{
+			Project:  project,
+			Location: tokens[3],
+		}, nil
+	} else {
+		return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
+	}
+}

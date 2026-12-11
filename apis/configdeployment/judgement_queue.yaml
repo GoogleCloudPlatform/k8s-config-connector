@@ -21,6 +21,28 @@
 # file does not have.
 
 entries:
+  - kind: ConfigAutoMigrationConfig
+    group: configdeployment.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: resolved
+    resolution: edited
+    note: inlined *parent.ProjectAndLocationRef, removed ResourceID, and updated doc link
+  - kind: ConfigAutoMigrationConfig
+    group: configdeployment.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: 'none of these loaded as a page ending in /v1/projects.locations.autoMigrationConfig: https://docs.cloud.google.com/infrastructure-manager/docs/reference/rest/v1/projects.locations.autoMigrationConfig'
+    status: resolved
+    resolution: edited
+    note: updated resource doc URL to valid REST method documentation link
+  - kind: ConfigAutoMigrationConfig
+    group: configdeployment.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
+    status: resolved
+    resolution: edited
+    note: replaced ProjectRef and Location with inlined *parent.ProjectAndLocationRef; removed ResourceID as AutoMigrationConfig is a singleton resource
   - kind: ConfigPreview
     group: configdeployment.cnrm.cloud.google.com
     reason: untriaged-bulk-generation

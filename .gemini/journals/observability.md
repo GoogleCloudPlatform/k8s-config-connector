@@ -47,4 +47,82 @@
   6. Added comprehensive unit tests in `observabilitylink_identity_test.go` and conformance tests in `observabilitydataset_identity_test.go`.
   7. Re-recorded `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` and `tests/apichecks/testdata/exceptions/naming_violations.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...` and verified all presubmit tests pass.
 
+### [2026-11-19] ObservabilityLink Direct Controller, Fuzzer, and E2E Fixtures
+- **Context**: Generated direct controller, round-trip fuzzer, and recorded minimal/maximal E2E fixtures against real GCP for `ObservabilityLink`.
+- **Learnings & Decisions**:
+  1. Generated controller `pkg/controller/direct/observability/observabilitylink_controller.go` and fuzzer `pkg/controller/direct/observability/observabilitylink_fuzzer.generated.go` via one-shot `controllerbuilder generate-controller` and `generate-fuzzer` with `--prepopulate-resource`.
+  2. Registered model in `pkg/controller/resourceconfig/static_config.go` and verified focused round-trip fuzzer passed cleanly (`TestFocusedMappers/ObservabilityLink`).
+  3. Identified GCP naming restriction: Link IDs in GCP Observability API cannot contain hyphens (`Link id contains illegal '-' character`), but allow underscores and alphanumeric characters. Used `resourceID: link_min_${uniqueId}` and `link_max_${uniqueId}` in the test fixtures.
+  4. Created minimal fixture with immutable `parentRef` pointing to `projects/${projectId}/locations/us-central1/buckets/_Trace/datasets/Spans` and `resourceID`.
+  5. Created maximal fixture with all fields (`parentRef`, `resourceID`, `displayName`, and `description`), and `update.yaml` mutating `displayName` and `description`.
+  6. Recorded golden HTTP logs against real GCP (`cnrm-barni-4`) using `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`. Both minimal and maximal fixtures passed all 7/7 lifecycle validation checks.
+  7. Removed `ObservabilityLink` from `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` as all spec fields are now covered by test fixtures.
+
+### [2026-12-10] ObservabilitySetting Prepopulation
+- **Context**: Prepopulating direct KRM types, identity, and judgement queue for `ObservabilitySetting` under `apis/observability/v1alpha1`.
+- **Decisions**:
+  1. Configured `apis/observability/generate.sh` with `generate-types` and `generate-identity` for `ObservabilitySetting:Settings` using `--prepopulate-resource`. The singular kind name `ObservabilitySetting` conforms to KCC conventions and prevents kind name violation errors.
+  2. Generated `observabilitysetting_types.go`, `observabilitysetting_identity.generated.go`, `observabilitysetting_reference.generated.go`, `observabilitysetting_identity_generated_test.go`, CRD, and updated `mapper.generated.go` and `types.generated.go`.
+  3. Added `ObservabilitySetting` in strict alphabetical order to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  4. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`.
+  5. Kept all findings in `apis/observability/judgement_queue.yaml` with `status: open` for Step 1b triage.
+
+### [2026-12-10] ObservabilityScope Prepopulation
+- **Context**: Prepopulating direct KRM types, identity, and judgement queue for `ObservabilityScope` under `apis/observability/v1alpha1`.
+- **Decisions**:
+  1. Added `generate-types` and `generate-identity` for `ObservabilityScope:Scope` with `--prepopulate-resource` in `apis/observability/generate.sh`.
+  2. Generated `observabilityscope_types.go`, `observabilityscope_identity.generated.go`, `observabilityscope_reference.generated.go`, `observabilityscope_identity_generated_test.go`, CRD, and updated `mapper.generated.go`.
+  3. Added `ObservabilityScope` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle` in strict alphabetical order.
+  4. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`.
+  5. Kept all findings in `apis/observability/judgement_queue.yaml` with `status: open` for Step 1b triage.
+
+### [2026-12-10] ObservabilityBucket Prepopulation
+- **Context**: Prepopulating direct KRM types, identity, reference, and judgement queue for `ObservabilityBucket` under `apis/observability/v1alpha1`.
+- **Decisions**:
+  1. Configured `apis/observability/generate.sh` with `generate-types` and `generate-identity` for `ObservabilityBucket:Bucket` using `--prepopulate-resource`.
+  2. Generated `observabilitybucket_types.go`, `observabilitybucket_identity.generated.go`, `observabilitybucket_reference.generated.go`, `observabilitybucket_identity_generated_test.go`, CRD, and updated `mapper.generated.go`.
+  3. Added `ObservabilityBucket` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle` in strict alphabetical order.
+  4. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`.
+  5. Kept all findings in `apis/observability/judgement_queue.yaml` with `status: open` for Step 1b triage.
+
+### [2026-12-10] ObservabilitySetting Judgement Queue Triage and Types Finalization
+- **Context**: Triaged `apis/observability/judgement_queue.yaml` and finalized direct KRM types and identity for `ObservabilitySetting`.
+- **Learnings & Decisions**:
+  1. Multi-parent support: The proto message `google.cloud.observability.v1.Settings` declares three resource name patterns (`projects/{project}/locations/{location}/settings`, `folders/{folder}/locations/{location}/settings`, `organizations/{organization}/locations/{location}/settings`). Modeled optional `ProjectRef`, `FolderRef`, and `OrganizationRef` on `ObservabilitySettingSpec` with CEL validation `(has(self.projectRef) ? 1 : 0) + (has(self.folderRef) ? 1 : 0) + (has(self.organizationRef) ? 1 : 0) <= 1`.
+  2. Retained `Location *string` on `ObservabilitySettingSpec` for location segment resolution across all three parent scopes.
+  3. Removed inapplicable `ResourceID *string` since `Settings` is a singleton resource with fixed path `/settings`.
+  4. Converted `KMSKeyName *string` to `KMSKeyRef *kmsv1beta1.KMSCryptoKeyRef` with `json:"kmsKeyRef,omitempty"`.
+  5. Removed unverified resource docs link since no public REST documentation page exists for Observability settings.
+  6. Re-ran `./apis/observability/generate.sh` to generate multi-parent identity supporting project, folder, and organization scopes, updated CRD, and updated mappers.
+  7. Added comprehensive unit tests in `apis/observability/v1alpha1/observabilitysetting_identity_test.go` covering project, folder, organization parents, namespace default fallback, drift checking, and format/parent string helpers.
+  8. Resolved all open entries in `apis/observability/judgement_queue.yaml`.
+
+### [2026-12-10] ObservabilityScope Judgement Queue Triage and Types Finalization
+- **Context**: Triaged `apis/observability/judgement_queue.yaml` and finalized direct KRM types and identity for `ObservabilityScope`.
+- **Learnings & Decisions**:
+  1. Removed an accidental duplicate `generate-types` invocation in `apis/observability/generate.sh`.
+  2. Replaced separate `ProjectRef` and `Location` in `ObservabilityScopeSpec` with inlined `*parent.ProjectAndLocationRef` (Case A: regional project-parented resource with pattern `projects/{project}/locations/{location}/scopes/{scope}`).
+  3. Replaced `logScope *string` with `LogScopeRef *loggingv1alpha1.LoggingLogScopeRef` (`json:"logScopeRef,omitempty"`) and `traceScope *string` with `TraceScopeRef *ObservabilityTraceScopeRef` (`json:"traceScopeRef,omitempty"`), both required and annotated with their respective proto fields.
+  4. Corrected resource documentation URL to `https://docs.cloud.google.com/stackdriver/docs/reference/observability/api/rest/v1/projects.locations.scopes` and removed `+kcc:guess=source-link`.
+  5. Regenerated deepcopy, CRD, and mapper code via `./apis/observability/generate.sh`, verifying that mapper generator correctly maps `LogScopeRef` and `TraceScopeRef` to proto `log_scope` and `trace_scope`.
+  6. Added comprehensive unit tests in `observabilityscope_identity_test.go` covering `GetIdentity()`.
+  7. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...` and verified all apichecks pass cleanly.
+
+### [2026-12-10] ObservabilitySetting Direct Controller, Fuzzer, and E2E Fixtures
+- **Context**: Generated direct controller, round-trip fuzzer, and recorded minimal/maximal E2E fixtures against real GCP for `ObservabilitySetting`.
+- **Learnings & Decisions**:
+  1. Generated controller `pkg/controller/direct/observability/observabilitysetting_controller.go` and fuzzer `pkg/controller/direct/observability/observabilitysetting_fuzzer.generated.go` via one-shot `controllerbuilder generate-controller` and `generate-fuzzer` with `--prepopulate-resource`.
+  2. Implemented handwritten mapper functions `ObservabilitySettingSpec_FromProto` and `ObservabilitySettingSpec_ToProto` in `observabilitysetting_mapper.go` to support bidirectional translation of `KMSKeyRef` (`kmsv1beta1.KMSCryptoKeyRef`), and marked `.kms_key_name` as a spec field in the fuzzer.
+  3. Registered `ObservabilitySetting` in `pkg/controller/resourceconfig/static_config.go` and verified 200-seed round-trip fuzzer passed cleanly (`TestFocusedMappers/ObservabilitySetting`).
+  4. Singleton & non-deletable lifecycle: `ObservabilitySetting` represents settings per container (project/folder/org) and location. There is no `DeleteSettings` RPC in GCP; deletion is not supported. Registered `ObservabilitySetting` in `pkg/test/httplogreport/fixture/loader.go` under `IsNonDeletable()`.
+  5. Real GCP API nuances:
+     - `defaultStorageLocation` can only be set or updated for the `global` location.
+     - `kmsKeyName` cannot be updated for the `global` location.
+     - Clearing `defaultStorageLocation` requires an ancestor setting to be configured.
+  6. Created minimal fixture with `projectRef` and `location: global`.
+  7. Created maximal fixture with `projectRef`, `location: global`, and mutable `defaultStorageLocation` updating from `us-east1` to `us-central1`.
+  8. Recorded authentic golden logs (`_http.log`, `_http_report.md`, golden objects, and CAIS identities) against real GCP project `cnrm-barni-4`, passing all 7/7 HTTP log validation checks and re-reconciliation tests.
+  9. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...` clearing covered fields.
+
+
 

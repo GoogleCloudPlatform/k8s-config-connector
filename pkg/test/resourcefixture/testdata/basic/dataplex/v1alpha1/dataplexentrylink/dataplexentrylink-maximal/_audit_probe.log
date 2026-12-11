@@ -1,0 +1,62 @@
+GET https://dataplex.us-central1.rep.googleapis.com/v1/projects/${projectId}/locations/us-central1/entryGroups/entrygroup-max-${uniqueId}/entries/entry-max-1-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: envoy
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "entrySource": {
+    "description": "Initial description for maximal entry 1",
+    "displayName": "Maximal Entry 1",
+    "location": "us-central1"
+  },
+  "entryType": "projects/${projectNumber}/locations/us-central1/entryTypes/entrytype-max-${uniqueId}",
+  "name": "projects/${projectId}/locations/us-central1/entryGroups/entrygroup-max-${uniqueId}/entries/entry-max-1-${uniqueId}",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GET https://dataplex.us-central1.rep.googleapis.com/v1/projects/${projectId}/locations/us-central1/entryGroups/entrygroup-max-${uniqueId}/entries/entry-max-2-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: envoy
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "entrySource": {
+    "description": "Initial description for maximal entry 2",
+    "displayName": "Maximal Entry 2",
+    "location": "us-central1"
+  },
+  "entryType": "projects/${projectNumber}/locations/us-central1/entryTypes/entrytype-max-${uniqueId}",
+  "name": "projects/${projectId}/locations/us-central1/entryGroups/entrygroup-max-${uniqueId}/entries/entry-max-2-${uniqueId}",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GET https://dataplex.us-central1.rep.googleapis.com/v1/projects/${projectId}/locations/us-central1/entryGroups/entrygroup-max-${uniqueId}/entryLinks/dataplexentrylink-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: envoy
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "entryLinkType": "projects/655216118709/locations/global/entryLinkTypes/reference",
+  "entryReferences": [
+    {
+      "name": "projects/${projectNumber}/locations/us-central1/entryGroups/entrygroup-max-${uniqueId}/entries/entry-max-1-${uniqueId}",
+      "type": 2
+    },
+    {
+      "name": "projects/${projectNumber}/locations/us-central1/entryGroups/entrygroup-max-${uniqueId}/entries/entry-max-2-${uniqueId}",
+      "type": 3
+    }
+  ],
+  "name": "projects/${projectId}/locations/us-central1/entryGroups/entrygroup-max-${uniqueId}/entryLinks/dataplexentrylink-max-${uniqueId}",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}

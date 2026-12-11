@@ -52,6 +52,19 @@ ${CONTROLLERBUILDER} generate-identity \
   --resource CloudBuildBuild:Build \
   --pattern CloudBuildBuild=projects/{project}/locations/{location}/builds/{build}
 
+${CONTROLLERBUILDER} generate-types \
+  --service google.devtools.cloudbuild.v2 \
+  --api-version cloudbuild.cnrm.cloud.google.com/v1alpha1 \
+  --resource CloudBuildRepository:Repository \
+  --include-skipped-output \
+  --prepopulate-resource \
+  --allow-non-declarative
+
+${CONTROLLERBUILDER} generate-identity \
+  --service google.devtools.cloudbuild.v2 \
+  --api-version cloudbuild.cnrm.cloud.google.com/v1alpha1 \
+  --resource CloudBuildRepository:Repository
+
 # --- v1beta1 ---
 ${CONTROLLERBUILDER} generate-types \
   --service google.devtools.cloudbuild.v1 \

@@ -27,26 +27,26 @@ import (
 	gentype "k8s.io/client-go/gentype"
 )
 
-// fakeTranslateAdaptiveMtDatasets implements TranslateAdaptiveMtDatasetInterface
-type fakeTranslateAdaptiveMtDatasets struct {
-	*gentype.FakeClientWithList[*v1alpha1.TranslateAdaptiveMtDataset, *v1alpha1.TranslateAdaptiveMtDatasetList]
+// fakeTranslateAdaptiveMTDatasets implements TranslateAdaptiveMTDatasetInterface
+type fakeTranslateAdaptiveMTDatasets struct {
+	*gentype.FakeClientWithList[*v1alpha1.TranslateAdaptiveMTDataset, *v1alpha1.TranslateAdaptiveMTDatasetList]
 	Fake *FakeTranslateV1alpha1
 }
 
-func newFakeTranslateAdaptiveMtDatasets(fake *FakeTranslateV1alpha1, namespace string) translatev1alpha1.TranslateAdaptiveMtDatasetInterface {
-	return &fakeTranslateAdaptiveMtDatasets{
-		gentype.NewFakeClientWithList[*v1alpha1.TranslateAdaptiveMtDataset, *v1alpha1.TranslateAdaptiveMtDatasetList](
+func newFakeTranslateAdaptiveMTDatasets(fake *FakeTranslateV1alpha1, namespace string) translatev1alpha1.TranslateAdaptiveMTDatasetInterface {
+	return &fakeTranslateAdaptiveMTDatasets{
+		gentype.NewFakeClientWithList[*v1alpha1.TranslateAdaptiveMTDataset, *v1alpha1.TranslateAdaptiveMTDatasetList](
 			fake.Fake,
 			namespace,
 			v1alpha1.SchemeGroupVersion.WithResource("translateadaptivemtdatasets"),
-			v1alpha1.SchemeGroupVersion.WithKind("TranslateAdaptiveMtDataset"),
-			func() *v1alpha1.TranslateAdaptiveMtDataset { return &v1alpha1.TranslateAdaptiveMtDataset{} },
-			func() *v1alpha1.TranslateAdaptiveMtDatasetList { return &v1alpha1.TranslateAdaptiveMtDatasetList{} },
-			func(dst, src *v1alpha1.TranslateAdaptiveMtDatasetList) { dst.ListMeta = src.ListMeta },
-			func(list *v1alpha1.TranslateAdaptiveMtDatasetList) []*v1alpha1.TranslateAdaptiveMtDataset {
+			v1alpha1.SchemeGroupVersion.WithKind("TranslateAdaptiveMTDataset"),
+			func() *v1alpha1.TranslateAdaptiveMTDataset { return &v1alpha1.TranslateAdaptiveMTDataset{} },
+			func() *v1alpha1.TranslateAdaptiveMTDatasetList { return &v1alpha1.TranslateAdaptiveMTDatasetList{} },
+			func(dst, src *v1alpha1.TranslateAdaptiveMTDatasetList) { dst.ListMeta = src.ListMeta },
+			func(list *v1alpha1.TranslateAdaptiveMTDatasetList) []*v1alpha1.TranslateAdaptiveMTDataset {
 				return gentype.ToPointerSlice(list.Items)
 			},
-			func(list *v1alpha1.TranslateAdaptiveMtDatasetList, items []*v1alpha1.TranslateAdaptiveMtDataset) {
+			func(list *v1alpha1.TranslateAdaptiveMTDatasetList, items []*v1alpha1.TranslateAdaptiveMTDataset) {
 				list.Items = gentype.FromPointerSlice(items)
 			},
 		),

@@ -62,19 +62,21 @@ gcloud services enable \
   bigquery.googleapis.com \
   bigtable.googleapis.com \
   bigtableadmin.googleapis.com \
+  cloudbilling.googleapis.com \
   cloudbuild.googleapis.com \
   cloudfunctions.googleapis.com \
   cloudkms.googleapis.com \
+  cloudresourcemanager.googleapis.com \
   compute.googleapis.com \
   container.googleapis.com \
   dataflow.googleapis.com \
   discoveryengine.googleapis.com \
   eventarc.googleapis.com \
-  firestore.googleapis.com \
-  iam.googleapis.com \
-  logging.googleapis.com
+  firestore.googleapis.com
 
 gcloud services enable \
+  iam.googleapis.com \
+  logging.googleapis.com \
   memcache.googleapis.com \
   monitoring.googleapis.com \
   pubsub.googleapis.com \
@@ -100,3 +102,18 @@ fi
 if [[ "${ONLY_TEST_APIGROUPS:-}" == "securesourcemanager.cnrm.cloud.google.com" ]]; then
   gcloud services enable securesourcemanager.googleapis.com
 fi
+
+# Set the quota project after enabling services and wait for IAM propagation so
+# Service Control accepts X-Goog-User-Project on the newly created project.
+gcloud config set billing/quota_project "${GCP_PROJECT_ID}"
+echo "Waiting for quota project ${GCP_PROJECT_ID} IAM propagation..."
+for i in $(seq 1 24); do
+  if gcloud services list --enabled --limit=1 --billing-project="${GCP_PROJECT_ID}" >/dev/null 2>&1; then
+    break
+  fi
+  if [[ "${i}" -eq 24 ]]; then
+    echo "Timed out waiting for quota project ${GCP_PROJECT_ID} IAM propagation"
+    exit 1
+  fi
+  sleep 5
+done

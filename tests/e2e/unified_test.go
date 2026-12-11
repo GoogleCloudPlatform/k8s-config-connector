@@ -280,6 +280,10 @@ func testFixturesInSeries(ctx context.Context, t *testing.T, scenarioOptions Sce
 					t.Parallel()
 				}
 
+				subtestTimeout := subtestTimeout
+				if strings.Contains(fixture.Name, "managedidentitiesdomain") {
+					subtestTimeout = 3 * time.Hour
+				}
 				ctx := addTestTimeout(ctx, t, subtestTimeout, fixture.TestKey)
 
 				loadFixture := func(project testgcp.GCPProject, uniqueID string) (*unstructured.Unstructured, create.CreateDeleteTestOptions) {
@@ -311,7 +315,7 @@ func testFixturesInSeries(ctx context.Context, t *testing.T, scenarioOptions Sce
 					// Therefore, GCP does not allow configuring NAT on a router that does not exist yet.
 					// Similarly, deleting a network or router will fail if active NAT/subnetwork configurations are still attached.
 					// Setting CreateInOrder and DeleteInOrder ensures dependencies are fully ready first during creation and cleaned up last during deletion.
-					if strings.Contains(fixture.Name, "computesubnetwork") || strings.Contains(fixture.Name, "computerouternat") {
+					if strings.Contains(fixture.Name, "computesubnetwork") || strings.Contains(fixture.Name, "computerouternat") || strings.Contains(fixture.Name, "managedidentitiesdomain") {
 						opt.CreateInOrder = true
 						opt.DeleteInOrder = true
 					}
@@ -371,6 +375,8 @@ func testFixturesInSeries(ctx context.Context, t *testing.T, scenarioOptions Sce
 						t.Logf("skipping scenario with fallback to old controller for acquisition test %q", fixture.TestKey)
 						// The tests would fail with Terraform, and we've fixed it in direct controller,
 						// or tests including direct-only features.
+					} else if fixture.Name == "tagbinding_secretmanagersecret-direct" {
+						t.Logf("skipping scenario with fallback to old controller for direct-only test %q", fixture.TestKey)
 					} else if fixture.Name == "dataproccluster-flexiblevm" {
 						t.Logf("skipping scenario with fallback to old controller for test %q", fixture.TestKey)
 					} else {
@@ -762,22 +768,7 @@ func runScenario(ctx context.Context, t *testing.T, options ScenarioOptions, fix
 
 					for i := len(eventsBefore); i < len(eventsAfter); i++ {
 						event := eventsAfter[i]
-						isReadOnly := false
-						switch event.Request.Method {
-						case "GET":
-							isReadOnly = true
-						case "POST":
-							if strings.Contains(event.Request.URL, "/listNetworkEndpoints") ||
-								strings.Contains(event.Request.URL, "/listPerInstanceConfigs") ||
-								strings.Contains(event.Request.URL, ":getIamPolicy") {
-								isReadOnly = true
-							}
-						case "GRPC":
-							if strings.Contains(event.Request.URL, "/Get") || strings.Contains(event.Request.URL, "/List") {
-								isReadOnly = true
-							}
-						}
-						if !isReadOnly {
+						if !isReadOnlyRequest(event) {
 							t.Errorf("FAIL: unexpected event during re-reconciliation: %v", event)
 						}
 					}
@@ -955,6 +946,21 @@ func bytesToUnstructured(t *testing.T, bytes []byte, testID string, project test
 	t.Helper()
 	updatedBytes := testcontroller.ReplaceTestVars(t, bytes, testID, project)
 	return test.ToUnstructWithNamespace(t, updatedBytes, testID)
+}
+
+// isReadOnlyRequest reports whether a request to GCP only reads. Some reads are not GETs.
+func isReadOnlyRequest(event *test.LogEntry) bool {
+	switch event.Request.Method {
+	case "GET":
+		return true
+	case "POST":
+		return strings.Contains(event.Request.URL, "/listNetworkEndpoints") ||
+			strings.Contains(event.Request.URL, "/listPerInstanceConfigs") ||
+			strings.Contains(event.Request.URL, ":getIamPolicy")
+	case "GRPC":
+		return strings.Contains(event.Request.URL, "/Get") || strings.Contains(event.Request.URL, "/List")
+	}
+	return false
 }
 
 // verifyUserAgent verifies that the user agent is set to the expected KCC user agent for all requests

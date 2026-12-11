@@ -15,6 +15,7 @@
 package mocknetworkconnectivity
 
 import (
+	"regexp"
 	"strings"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockgcpregistry"
@@ -34,14 +35,27 @@ func isNetworkConnectivityOperation(m map[string]any) bool {
 }
 
 func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.NormalizingVisitor) {
-	if !strings.Contains(url, "networkconnectivity.googleapis.com") {
+	if !strings.Contains(url, "networkconnectivity.googleapis.com") &&
+		!strings.Contains(url, "google.cloud.networkconnectivity") {
 		return
 	}
 
-	replacements.ReplacePath(".ipAddress", "10.1.2.3")
-	replacements.ReplacePath(".response.ipAddress", "10.1.2.3")
+	if strings.Contains(url, "/regionalEndpoints") {
+		replacements.ReplacePath(".address", "10.128.0.2")
+		replacements.ReplacePath(".response.address", "10.128.0.2")
+	}
 	replacements.ReplacePath(".createTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".updateTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".response.createTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".response.updateTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".endpoints[].updateTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".response.endpoints[].updateTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".effectiveTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".response.effectiveTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".stateTimeline.states[].effectiveTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".response.stateTimeline.states[].effectiveTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".expireTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".response.expireTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".metadata.createTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".metadata.endTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".uniqueId", "111111111111111111111")
@@ -97,5 +111,17 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	})
 }
 
+var reAutogenFR = regexp.MustCompile(`autogen-fr-[a-z0-9-]+`)
+
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {
+	if !strings.Contains(event.URL(), "networkconnectivity.googleapis.com") {
+		return
+	}
+	event.VisitResponseStringValues(func(path string, value string) {
+		if strings.HasSuffix(path, ".pscForwardingRule") {
+			if match := reAutogenFR.FindString(value); match != "" {
+				replacements.ReplaceStringValue(match, "autogen-fr-00000000")
+			}
+		}
+	})
 }

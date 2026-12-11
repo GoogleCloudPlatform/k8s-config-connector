@@ -129,3 +129,96 @@ func (s *MockService) parseTransportName(name string) (*transportName, error) {
 
 	return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
 }
+
+type policyBasedRouteName struct {
+	Project            *projects.ProjectData
+	PolicyBasedRouteID string
+}
+
+func (n *policyBasedRouteName) String() string {
+	return "projects/" + n.Project.ID + "/locations/global/policyBasedRoutes/" + n.PolicyBasedRouteID
+}
+
+func (s *MockService) parsePolicyBasedRouteName(name string) (*policyBasedRouteName, error) {
+	tokens := strings.Split(name, "/")
+
+	if len(tokens) == 6 && tokens[0] == "projects" && tokens[2] == "locations" && tokens[3] == "global" && tokens[4] == "policyBasedRoutes" {
+		project, err := s.Projects.GetProjectByIDOrNumber(tokens[1])
+		if err != nil {
+			return nil, err
+		}
+
+		name := &policyBasedRouteName{
+			Project:            project,
+			PolicyBasedRouteID: tokens[5],
+		}
+
+		return name, nil
+	}
+
+	return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
+}
+
+type serviceConnectionTokenName struct {
+	Project                  *projects.ProjectData
+	Location                 string
+	ServiceConnectionTokenID string
+}
+
+func (n *serviceConnectionTokenName) String() string {
+	return "projects/" + n.Project.ID + "/locations/" + n.Location + "/serviceConnectionTokens/" + n.ServiceConnectionTokenID
+}
+
+func (s *MockService) parseServiceConnectionTokenName(name string) (*serviceConnectionTokenName, error) {
+	tokens := strings.Split(name, "/")
+
+	if len(tokens) == 6 && tokens[0] == "projects" && tokens[2] == "locations" && tokens[4] == "serviceConnectionTokens" {
+		project, err := s.Projects.GetProjectByIDOrNumber(tokens[1])
+		if err != nil {
+			return nil, err
+		}
+
+		name := &serviceConnectionTokenName{
+			Project:                  project,
+			Location:                 tokens[3],
+			ServiceConnectionTokenID: tokens[5],
+		}
+
+		return name, nil
+	}
+
+	return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
+}
+
+type destinationName struct {
+	Project                        *projects.ProjectData
+	Location                       string
+	MulticloudDataTransferConfigID string
+	DestinationID                  string
+}
+
+func (n *destinationName) String() string {
+	return fmt.Sprintf("projects/%s/locations/%s/multicloudDataTransferConfigs/%s/destinations/%s", n.Project.ID, n.Location, n.MulticloudDataTransferConfigID, n.DestinationID)
+}
+
+func (s *MockService) parseDestinationName(name string) (*destinationName, error) {
+	tokens := strings.Split(name, "/")
+
+	if len(tokens) == 8 && tokens[0] == "projects" && tokens[2] == "locations" && tokens[4] == "multicloudDataTransferConfigs" && tokens[6] == "destinations" {
+		project, err := s.Projects.GetProjectByIDOrNumber(tokens[1])
+		if err != nil {
+			return nil, err
+		}
+
+		name := &destinationName{
+			Project:                        project,
+			Location:                       tokens[3],
+			MulticloudDataTransferConfigID: tokens[5],
+			DestinationID:                  tokens[7],
+		}
+
+		return name, nil
+	}
+
+	return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
+}

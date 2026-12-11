@@ -101,6 +101,34 @@ func (s *MockService) parseDeploymentName(name string) (*deploymentName, error) 
 	return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
 }
 
+type agentName struct {
+	Project  *projects.ProjectData
+	Location string
+	AppID    string
+	AgentID  string
+}
+
+func (n *agentName) String() string {
+	return fmt.Sprintf("projects/%s/locations/%s/apps/%s/agents/%s", n.Project.ID, n.Location, n.AppID, n.AgentID)
+}
+
+func (s *MockService) parseAgentName(name string) (*agentName, error) {
+	tokens := strings.Split(name, "/")
+	if len(tokens) == 8 && tokens[0] == "projects" && tokens[2] == "locations" && tokens[4] == "apps" && tokens[6] == "agents" {
+		project, err := s.Projects.GetProjectByID(tokens[1])
+		if err != nil {
+			return nil, err
+		}
+		return &agentName{
+			Project:  project,
+			Location: tokens[3],
+			AppID:    tokens[5],
+			AgentID:  tokens[7],
+		}, nil
+	}
+	return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
+}
+
 type guardrailName struct {
 	Project     *projects.ProjectData
 	Location    string
@@ -124,6 +152,62 @@ func (s *MockService) parseGuardrailName(name string) (*guardrailName, error) {
 			Location:    tokens[3],
 			AppID:       tokens[5],
 			GuardrailID: tokens[7],
+		}, nil
+	}
+	return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
+}
+
+type toolName struct {
+	Project  *projects.ProjectData
+	Location string
+	AppID    string
+	ToolID   string
+}
+
+func (n *toolName) String() string {
+	return fmt.Sprintf("projects/%s/locations/%s/apps/%s/tools/%s", n.Project.ID, n.Location, n.AppID, n.ToolID)
+}
+
+func (s *MockService) parseToolName(name string) (*toolName, error) {
+	tokens := strings.Split(name, "/")
+	if len(tokens) == 8 && tokens[0] == "projects" && tokens[2] == "locations" && tokens[4] == "apps" && tokens[6] == "tools" {
+		project, err := s.Projects.GetProjectByID(tokens[1])
+		if err != nil {
+			return nil, err
+		}
+		return &toolName{
+			Project:  project,
+			Location: tokens[3],
+			AppID:    tokens[5],
+			ToolID:   tokens[7],
+		}, nil
+	}
+	return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
+}
+
+type toolsetName struct {
+	Project   *projects.ProjectData
+	Location  string
+	AppID     string
+	ToolsetID string
+}
+
+func (n *toolsetName) String() string {
+	return fmt.Sprintf("projects/%s/locations/%s/apps/%s/toolsets/%s", n.Project.ID, n.Location, n.AppID, n.ToolsetID)
+}
+
+func (s *MockService) parseToolsetName(name string) (*toolsetName, error) {
+	tokens := strings.Split(name, "/")
+	if len(tokens) == 8 && tokens[0] == "projects" && tokens[2] == "locations" && tokens[4] == "apps" && tokens[6] == "toolsets" {
+		project, err := s.Projects.GetProjectByID(tokens[1])
+		if err != nil {
+			return nil, err
+		}
+		return &toolsetName{
+			Project:   project,
+			Location:  tokens[3],
+			AppID:     tokens[5],
+			ToolsetID: tokens[7],
 		}, nil
 	}
 	return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)

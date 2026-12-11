@@ -20,6 +20,18 @@ rules:
   - patch
   - delete
 - apiGroups:
+  - advisorynotifications.cnrm.cloud.google.com
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - watch
+  - create
+  - update
+  - patch
+  - delete
+- apiGroups:
   - agentidentity.cnrm.cloud.google.com
   resources:
   - '*'
@@ -1412,6 +1424,18 @@ rules:
   - patch
   - delete
 - apiGroups:
+  - managedidentities.cnrm.cloud.google.com
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - watch
+  - create
+  - update
+  - patch
+  - delete
+- apiGroups:
   - managedkafka.cnrm.cloud.google.com
   resources:
   - '*'
@@ -1724,18 +1748,6 @@ rules:
   - patch
   - delete
 - apiGroups:
-  - rapidmigrationassessment.cnrm.cloud.google.com
-  resources:
-  - '*'
-  verbs:
-  - get
-  - list
-  - watch
-  - create
-  - update
-  - patch
-  - delete
-- apiGroups:
   - recaptchaenterprise.cnrm.cloud.google.com
   resources:
   - '*'
@@ -1869,6 +1881,18 @@ rules:
   - delete
 - apiGroups:
   - servicedirectory.cnrm.cloud.google.com
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - watch
+  - create
+  - update
+  - patch
+  - delete
+- apiGroups:
+  - servicemanagement.cnrm.cloud.google.com
   resources:
   - '*'
   verbs:
@@ -2097,18 +2121,6 @@ rules:
   - delete
 - apiGroups:
   - videostitcher.cnrm.cloud.google.com
-  resources:
-  - '*'
-  verbs:
-  - get
-  - list
-  - watch
-  - create
-  - update
-  - patch
-  - delete
-- apiGroups:
-  - vision.cnrm.cloud.google.com
   resources:
   - '*'
   verbs:

@@ -25,6 +25,7 @@ package logging
 
 import (
 	pb "cloud.google.com/go/logging/apiv2/loggingpb"
+	krmloggingv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/logging/v1alpha1"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/logging/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 )
@@ -45,6 +46,54 @@ func BigQueryDatasetObservedState_ToProto(mapCtx *direct.MapContext, in *krm.Big
 	out.DatasetId = direct.ValueOf(in.DatasetID)
 	return out
 }
+func LoggingCMEKSettingObservedState_FromProto(mapCtx *direct.MapContext, in *pb.CmekSettings) *krmloggingv1alpha1.LoggingCMEKSettingObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmloggingv1alpha1.LoggingCMEKSettingObservedState{}
+	// MISSING: Name
+	// MISSING: KMSKeyName
+	out.KMSKeyVersionName = direct.LazyPtr(in.GetKmsKeyVersionName())
+	out.ServiceAccountID = direct.LazyPtr(in.GetServiceAccountId())
+	return out
+}
+func LoggingCMEKSettingObservedState_ToProto(mapCtx *direct.MapContext, in *krmloggingv1alpha1.LoggingCMEKSettingObservedState) *pb.CmekSettings {
+	if in == nil {
+		return nil
+	}
+	out := &pb.CmekSettings{}
+	// MISSING: Name
+	// MISSING: KMSKeyName
+	out.KmsKeyVersionName = direct.ValueOf(in.KMSKeyVersionName)
+	out.ServiceAccountId = direct.ValueOf(in.ServiceAccountID)
+	return out
+}
+
+/* found existing non-generated mapping function "LoggingCMEKSettingSpec_FromProto", skipping
+func LoggingCMEKSettingSpec_FromProto(mapCtx *direct.MapContext, in *pb.CmekSettings) *krmloggingv1alpha1.LoggingCMEKSettingSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmloggingv1alpha1.LoggingCMEKSettingSpec{}
+	// MISSING: Name
+	// MISSING: KMSKeyName
+	return out
+}
+*/
+
+/*
+found existing non-generated mapping function "LoggingCMEKSettingSpec_ToProto", skipping
+
+	func LoggingCMEKSettingSpec_ToProto(mapCtx *direct.MapContext, in *krmloggingv1alpha1.LoggingCMEKSettingSpec) *pb.CmekSettings {
+		if in == nil {
+			return nil
+		}
+		out := &pb.CmekSettings{}
+		// MISSING: Name
+		// MISSING: KMSKeyName
+		return out
+	}
+*/
 func LoggingLinkObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Link) *krm.LoggingLinkObservedState {
 	if in == nil {
 		return nil
@@ -347,3 +396,51 @@ func LoggingLogViewSpec_ToProto(mapCtx *direct.MapContext, in *krm.LoggingLogVie
 	out.Filter = direct.ValueOf(in.Filter)
 	return out
 }
+func LoggingSettingObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Settings) *krmloggingv1alpha1.LoggingSettingObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmloggingv1alpha1.LoggingSettingObservedState{}
+	// MISSING: Name
+	// MISSING: KMSKeyName
+	out.KMSServiceAccountID = direct.LazyPtr(in.GetKmsServiceAccountId())
+	return out
+}
+func LoggingSettingObservedState_ToProto(mapCtx *direct.MapContext, in *krmloggingv1alpha1.LoggingSettingObservedState) *pb.Settings {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Settings{}
+	// MISSING: Name
+	// MISSING: KMSKeyName
+	out.KmsServiceAccountId = direct.ValueOf(in.KMSServiceAccountID)
+	return out
+}
+
+/* found existing non-generated mapping function "LoggingSettingSpec_FromProto", skipping
+func LoggingSettingSpec_FromProto(mapCtx *direct.MapContext, in *pb.Settings) *krmloggingv1alpha1.LoggingSettingSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmloggingv1alpha1.LoggingSettingSpec{}
+	// MISSING: Name
+	// MISSING: KMSKeyName
+	out.StorageLocation = direct.LazyPtr(in.GetStorageLocation())
+	out.DisableDefaultSink = direct.LazyPtr(in.GetDisableDefaultSink())
+	return out
+}
+*/
+
+/* found existing non-generated mapping function "LoggingSettingSpec_ToProto", skipping
+func LoggingSettingSpec_ToProto(mapCtx *direct.MapContext, in *krmloggingv1alpha1.LoggingSettingSpec) *pb.Settings {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Settings{}
+	// MISSING: Name
+	// MISSING: KMSKeyName
+	out.StorageLocation = direct.ValueOf(in.StorageLocation)
+	out.DisableDefaultSink = direct.ValueOf(in.DisableDefaultSink)
+	return out
+}
+*/

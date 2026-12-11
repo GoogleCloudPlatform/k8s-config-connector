@@ -18,6 +18,7 @@ package mockserviceusage
 // services not on the list give an error.
 var allServices = []string{
 	"accesscontextmanager.googleapis.com",
+	"agentregistry.googleapis.com",
 	"apigee.googleapis.com",
 	"appengine.googleapis.com",
 	"beyondcorp.googleapis.com",
@@ -26,6 +27,7 @@ var allServices = []string{
 	"compute.googleapis.com",
 	"connectors.googleapis.com",
 	"dataflow.googleapis.com",
+	"designcenter.googleapis.com",
 	"dlp.googleapis.com",
 	"firebase.googleapis.com",
 	"firebasehosting.googleapis.com",
@@ -37,6 +39,8 @@ var allServices = []string{
 	"anthos.googleapis.com",
 	"anthosconfigmanagement.googleapis.com",
 	"anthospolicycontroller.googleapis.com",
+	"lustre.googleapis.com",
+	"managedidentities.googleapis.com",
 	"managedkafka.googleapis.com",
 	"memcache.googleapis.com",
 	"migrationcenter.googleapis.com",
@@ -56,6 +60,7 @@ var allServices = []string{
 	"privateca.googleapis.com",
 	"cloudkms.googleapis.com",
 	"dialogflow.googleapis.com",
+	"translate.googleapis.com",
 }
 
 func isKnownService(serviceName string) bool {

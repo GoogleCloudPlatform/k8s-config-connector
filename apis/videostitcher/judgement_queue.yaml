@@ -25,83 +25,115 @@ entries:
     group: videostitcher.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: inlined parent.ProjectAndLocationRef, converted defaultSlate to DefaultSlateRef, added doc links, verified IdentityV2
   - kind: VideoStitcherLiveConfig
     group: videostitcher.cnrm.cloud.google.com
     reason: identity-server-generated-id
     detail: proto marks the resource .name field OUTPUT_ONLY; confirm whether the resource ID is server-generated or client-specified via a Create request *_id parameter
-    status: open
+    status: resolved
+    resolution: accepted
+    note: CreateLiveConfigRequest contains live_config_id; client-specified ID via IdentityV2
   - kind: VideoStitcherLiveConfig
     group: videostitcher.cnrm.cloud.google.com
     reason: verify-resource-docs-link
     detail: found no docs root for this API; find the REST reference page by hand
-    status: open
+    status: resolved
+    resolution: edited
+    note: added https://cloud.google.com/video-stitcher/docs/reference/rest/v1/projects.locations.liveConfigs
   - kind: VideoStitcherLiveConfig
     group: videostitcher.cnrm.cloud.google.com
     reason: verify-service-docs-link
     detail: neither the Discovery directory nor the service config names a docs page; add one
-    status: open
+    status: resolved
+    resolution: edited
+    note: added https://cloud.google.com/video-stitcher/docs/reference/rest
   - kind: VideoStitcherLiveConfig
     group: videostitcher.cnrm.cloud.google.com
     field: .spec.defaultSlate
     reason: authoritative-proto-reference
     detail: the proto marks this field as a reference to videostitcher.googleapis.com/Slate (google.api.resource_reference); confirm whether it should be a KCC reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: converted to defaultSlateRef (*VideoStitcherSlateRef)
   - kind: VideoStitcherLiveConfig
     group: videostitcher.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
-    status: open
+    status: resolved
+    resolution: edited
+    note: replaced ProjectRef and Location with inlined *parent.ProjectAndLocationRef
   - kind: VideoStitcherSlate
     group: videostitcher.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: triaged VideoStitcherSlate KRM types, inlined ProjectAndLocationRef, added service/resource docs, confirmed client-specified slate_id
   - kind: VideoStitcherSlate
     group: videostitcher.cnrm.cloud.google.com
     reason: identity-server-generated-id
     detail: proto marks the resource .name field OUTPUT_ONLY; confirm whether the resource ID is server-generated or client-specified via a Create request *_id parameter
-    status: open
+    status: resolved
+    resolution: accepted
+    note: confirmed CreateSlateRequest defines required slate_id parameter; resource ID is client-specified
   - kind: VideoStitcherSlate
     group: videostitcher.cnrm.cloud.google.com
     reason: verify-resource-docs-link
     detail: found no docs root for this API; find the REST reference page by hand
-    status: open
+    status: resolved
+    resolution: edited
+    note: set resource-docs to https://cloud.google.com/video-stitcher/docs/reference/rest/v1/projects.locations.slates
   - kind: VideoStitcherSlate
     group: videostitcher.cnrm.cloud.google.com
     reason: verify-service-docs-link
     detail: neither the Discovery directory nor the service config names a docs page; add one
-    status: open
+    status: resolved
+    resolution: edited
+    note: set service-docs to https://cloud.google.com/video-stitcher/docs
   - kind: VideoStitcherSlate
     group: videostitcher.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
-    status: open
+    status: resolved
+    resolution: edited
+    note: inlined *parent.ProjectAndLocationRef on VideoStitcherSlateSpec
   - kind: VideoStitcherVODConfig
     group: videostitcher.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: triaged VideoStitcherVODConfig; inlined parent.ProjectAndLocationRef, verified client-specified ID, and resolved docs links
   - kind: VideoStitcherVODConfig
     group: videostitcher.cnrm.cloud.google.com
     reason: identity-server-generated-id
     detail: proto marks the resource .name field OUTPUT_ONLY; confirm whether the resource ID is server-generated or client-specified via a Create request *_id parameter
-    status: open
+    status: resolved
+    resolution: accepted
+    note: CreateVodConfigRequest specifies vod_config_id; resource ID is client-specified
   - kind: VideoStitcherVODConfig
     group: videostitcher.cnrm.cloud.google.com
     reason: verify-resource-docs-link
     detail: found no docs root for this API; find the REST reference page by hand
-    status: open
+    status: resolved
+    resolution: edited
+    note: added REST reference link https://cloud.google.com/video-stitcher/docs/reference/rest/v1/projects.locations.vodConfigs
   - kind: VideoStitcherVODConfig
     group: videostitcher.cnrm.cloud.google.com
     reason: verify-service-docs-link
     detail: neither the Discovery directory nor the service config names a docs page; add one
-    status: open
+    status: resolved
+    resolution: edited
+    note: added service docs link https://cloud.google.com/video-stitcher/docs/reference/rest
   - kind: VideoStitcherVODConfig
     group: videostitcher.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
-    status: open
+    status: resolved
+    resolution: edited
+    note: replaced ProjectRef and Location with inlined *parent.ProjectAndLocationRef

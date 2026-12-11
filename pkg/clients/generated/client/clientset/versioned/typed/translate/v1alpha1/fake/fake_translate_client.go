@@ -31,8 +31,8 @@ type FakeTranslateV1alpha1 struct {
 	*testing.Fake
 }
 
-func (c *FakeTranslateV1alpha1) TranslateAdaptiveMtDatasets(namespace string) v1alpha1.TranslateAdaptiveMtDatasetInterface {
-	return newFakeTranslateAdaptiveMtDatasets(c, namespace)
+func (c *FakeTranslateV1alpha1) TranslateAdaptiveMTDatasets(namespace string) v1alpha1.TranslateAdaptiveMTDatasetInterface {
+	return newFakeTranslateAdaptiveMTDatasets(c, namespace)
 }
 
 // RESTClient returns a RESTClient that is used to communicate

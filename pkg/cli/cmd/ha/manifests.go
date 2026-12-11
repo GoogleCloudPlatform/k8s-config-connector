@@ -20,6 +20,7 @@ import (
 
 	operatorv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/operator/pkg/apis/core/v1beta1"
 	operatork8s "github.com/GoogleCloudPlatform/k8s-config-connector/operator/pkg/k8s"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/k8s"
 	syncercrd "github.com/gke-labs/kube-etl/syncer/config/crd"
 	mclcrd "github.com/gke-labs/multicluster-leader-election/config/crd/bases"
 	appsv1 "k8s.io/api/apps/v1"
@@ -43,12 +44,14 @@ type manifestBuilder struct {
 	// peerProjects are the projects of the other clusters in the HA group.
 	peerProjects []string
 	// mode is the mode that Config Connector runs in on this cluster (ConfigConnector.GetMode).
-	mode           string
-	mclImage       string
-	syncerImage    string
-	leaseName      string
-	leaseNamespace string
-	bucket         string
+	mode                       string
+	mclImage                   string
+	syncerImage                string
+	leaderEndpointType         string
+	leaderEndpointTypeExplicit bool
+	leaseName                  string
+	leaseNamespace             string
+	bucket                     string
 }
 
 type controllerComponent struct {
@@ -64,17 +67,19 @@ type controllerComponent struct {
 	container          corev1.Container
 }
 
-func newManifestBuilder(contextName string, gkeCluster operatorv1beta1.GKECluster, project, mode, mclImage, syncerImage, leaseName, leaseNamespace, bucket string) *manifestBuilder {
+func newManifestBuilder(contextName string, gkeCluster operatorv1beta1.GKECluster, project, mode, mclImage, syncerImage, leaderEndpointType string, leaderEndpointTypeExplicit bool, leaseName, leaseNamespace, bucket string) *manifestBuilder {
 	return &manifestBuilder{
-		contextName:    contextName,
-		gkeCluster:     gkeCluster,
-		project:        project,
-		mode:           mode,
-		mclImage:       mclImage,
-		syncerImage:    syncerImage,
-		leaseName:      leaseName,
-		leaseNamespace: leaseNamespace,
-		bucket:         bucket,
+		contextName:                contextName,
+		gkeCluster:                 gkeCluster,
+		project:                    project,
+		mode:                       mode,
+		mclImage:                   mclImage,
+		syncerImage:                syncerImage,
+		leaderEndpointType:         leaderEndpointType,
+		leaderEndpointTypeExplicit: leaderEndpointTypeExplicit,
+		leaseName:                  leaseName,
+		leaseNamespace:             leaseNamespace,
+		bucket:                     bucket,
 	}
 }
 
@@ -136,8 +141,8 @@ const (
 	syncerAPIGroup = "syncer.gkelabs.io"
 	rbacAPIGroup   = "rbac.authorization.k8s.io"
 
-	manifestSystemNamespace = "cnrm-system"
-	manifestSystemSAGroup   = "system:serviceaccounts:cnrm-system"
+	manifestSystemNamespace = k8s.SystemNamespace
+	manifestSystemSAGroup   = "system:serviceaccounts:" + k8s.SystemNamespace
 
 	managerHARoleName                   = "cnrm-manager-ha"
 	controllerManagerServiceAccountName = "cnrm-controller-manager"
@@ -270,7 +275,7 @@ func (b *manifestBuilder) mclComponent() controllerComponent {
 }
 
 const (
-	syncerServiceAccountName = "kcc-syncer"
+	syncerServiceAccountName = k8s.SyncerServiceAccountName
 	syncerClusterRoleName    = "cnrm-syncer-controller"
 	syncerDeploymentName     = "syncer-controller-manager"
 
@@ -314,13 +319,16 @@ func (b *manifestBuilder) syncerComponent() controllerComponent {
 			b.buildSyncerAdminBinding(),
 			b.buildSyncerPeersBinding(),
 		},
-		// The security context, requests and limits are the fork's (config/manager/manager.yaml).
+		// The security context and CPU settings match the fork's (config/manager/manager.yaml).
+		// Memory is higher than the fork's 64Mi/128Mi scaffold because Config Connector's
+		// "*.cnrm.cloud.google.com" rule starts unstructured remote informers across ~276+ CRDs
+		// and keeps prior remote caches across leader/endpoint changes.
 		podSecurityContext: &corev1.PodSecurityContext{RunAsNonRoot: &runAsNonRoot},
 		container: corev1.Container{
 			Name:            "manager",
 			Image:           b.syncerImage,
 			Args:            []string{syncerDefaultSyncPeriodArg},
-			Resources:       resourceRequirements("10m", "64Mi", "500m", "128Mi"),
+			Resources:       resourceRequirements("10m", "256Mi", "500m", "1Gi"),
 			SecurityContext: unprivilegedSecurityContext(),
 		},
 	}
@@ -411,7 +419,7 @@ const (
 	// componentMinReadySeconds is how long a component's pod must stay ready before its
 	// Deployment counts it as available. The MCL controller exits right after it starts when it
 	// can't read the lease bucket, and setup must not take such a pod for a working controller
-	// (see clusterConfigurer.waitForMCLController).
+	// (see clusterConfigurer.waitForDeploymentsAvailable).
 	componentMinReadySeconds = 10
 	// componentTerminationGracePeriodSeconds is the forks' value. It bounds how long a rollout
 	// waits for the old pod to stop.
@@ -564,12 +572,18 @@ func (b *manifestBuilder) configureMultiClusterLease(spec *operatorv1beta1.Confi
 	mcl := spec.Experiments.MultiClusterLease
 	mcl.LeaseName = b.leaseName
 	mcl.Namespace = b.leaseNamespace
-	// clusterCandidateIdentity is deprecated and rejected by the ConfigConnector CRD; the
-	// cluster's identity is now derived from gkeCluster.
-	mcl.ClusterCandidateIdentity = ""
 	if mcl.GKECluster == nil {
 		gkeCluster := b.gkeCluster
 		mcl.GKECluster = &gkeCluster
+	}
+	if b.leaderEndpointTypeExplicit {
+		mcl.LeaderEndpointType = b.leaderEndpointType
+	} else if mcl.LeaderEndpointType == "" {
+		if b.leaderEndpointType != "" {
+			mcl.LeaderEndpointType = b.leaderEndpointType
+		} else {
+			mcl.LeaderEndpointType = defaultLeaderEndpointType
+		}
 	}
 	if mcl.ResourceReplicationMode == "" {
 		mcl.ResourceReplicationMode = defaultReplicationMode

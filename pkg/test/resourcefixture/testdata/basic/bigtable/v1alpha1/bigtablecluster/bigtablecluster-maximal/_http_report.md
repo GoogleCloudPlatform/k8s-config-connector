@@ -2,9 +2,9 @@
 
 - **Primary Resource:** `BigtableCluster` (`bigtable.cnrm.cloud.google.com/v1alpha1`)
 - **Resource Name:** `btcluster-max-${uniqueId}`
-- **Source Log:** `_http.log` (19 total HTTP entries, 6 dependency entries)
+- **Source Log:** `_http.log` (18 total HTTP entries, 6 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:861f9d82b338f25d`
+- **Integrity Hash:** `sha256:5a978fbc81860a47`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
@@ -31,9 +31,8 @@
 | 11 | `UPDATE` | `GRPC` `200` | `/google.bigtable.admin.v2.BigtableInstanceAdmin/`<br>`GetCluster` | Pre-update read |
 | 12 | `UPDATE` | `GRPC` `200` | `/google.bigtable.admin.v2.BigtableInstanceAdmin/`<br>`PartialUpdateCluster` | LRO: PartialUpdateCluster -> done (#13)<br>updateMask: clusterConfig |
 | 14 | `DELETE` | `GRPC` `200` | `/google.bigtable.admin.v2.BigtableInstanceAdmin/`<br>`GetCluster` | Pre-delete read |
-| 15 | `DELETE` | `GRPC` `200` | `/google.bigtable.admin.v2.BigtableInstanceAdmin/`<br>`GetCluster` | Pre-delete read |
-| 16 | `DELETE` | `GRPC` `200` | `/google.bigtable.admin.v2.BigtableInstanceAdmin/`<br>`DeleteCluster` | Deleted resource |
-| 18 | `DELETE` | `GRPC` `200` | `/google.bigtable.admin.v2.BigtableInstanceAdmin/`<br>`ListClusters` | Pre-delete read |
+| 15 | `DELETE` | `GRPC` `200` | `/google.bigtable.admin.v2.BigtableInstanceAdmin/`<br>`DeleteCluster` | Deleted resource |
+| 17 | `DELETE` | `GRPC` `200` | `/google.bigtable.admin.v2.BigtableInstanceAdmin/`<br>`ListClusters` | Pre-delete read |
 
 ## 3. Automated Validation Checks
 

@@ -1,0 +1,40 @@
+apiVersion: retail.cnrm.cloud.google.com/v1alpha1
+kind: RetailAttributesConfig
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: retailattributesconfig-maximal-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  catalogAttributes:
+    attributes.custom_size:
+      dynamicFacetableOption: DYNAMIC_FACETABLE_ENABLED
+      exactSearchableOption: EXACT_SEARCHABLE_ENABLED
+      indexableOption: INDEXABLE_ENABLED
+      key: attributes.custom_size
+      retrievableOption: RETRIEVABLE_ENABLED
+      searchableOption: SEARCHABLE_ENABLED
+    brands:
+      dynamicFacetableOption: DYNAMIC_FACETABLE_DISABLED
+      exactSearchableOption: EXACT_SEARCHABLE_DISABLED
+      indexableOption: INDEXABLE_ENABLED
+      key: brands
+      retrievableOption: RETRIEVABLE_DISABLED
+      searchableOption: SEARCHABLE_ENABLED
+  parentRef:
+    name: retailcatalog-${uniqueId}
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/global/catalogs/default_catalog/attributesConfig
+  observedGeneration: 2
+  observedState:
+    attributeConfigLevel: CATALOG_LEVEL_ATTRIBUTE_CONFIG

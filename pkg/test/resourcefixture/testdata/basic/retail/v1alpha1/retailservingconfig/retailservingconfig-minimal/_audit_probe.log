@@ -1,0 +1,34 @@
+GET https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "catalogs": [
+    {
+      "displayName": "Product Catalog",
+      "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog",
+      "productLevelConfig": {
+        "ingestionProductType": "primary",
+        "merchantCenterProductIdField": "offerId"
+      }
+    }
+  ]
+}
+
+---
+
+GET https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/servingConfigs/retailservingconfig-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "displayName": "Updated Minimal Serving Config",
+  "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog/servingConfigs/retailservingconfig-minimal-${uniqueId}",
+  "solutionTypes": [
+    2
+  ]
+}

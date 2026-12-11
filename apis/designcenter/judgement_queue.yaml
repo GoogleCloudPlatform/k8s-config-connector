@@ -21,6 +21,476 @@
 # file does not have.
 
 entries:
+  - kind: DesignCenterApplication
+    group: designcenter.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: resolved
+    resolution: accepted
+    note: triaged all fields, modeled parentRef, converted serviceAccountRef, resolved message maps
+  - kind: DesignCenterApplication
+    group: designcenter.cnrm.cloud.google.com
+    reason: identity-not-in-cai
+    detail: template "//designcenter.googleapis.com/projects/{project}/locations/{location}/spaces/{space}/applications/{application}" is not listed in docs/ai/metadata/cloudassetinventory_names.jsonl; verify the URL format or add an exception in pkg/gcpurls/registry_test.go
+    status: resolved
+    resolution: accepted
+    note: verified template against proto google.api.resource pattern
+  - kind: DesignCenterApplication
+    group: designcenter.cnrm.cloud.google.com
+    reason: identity-root-unknown
+    detail: pattern "projects/{project}/locations/{location}/spaces/{space}/applications/{application}" contains ancestor segment(s) spaces/{space} with no matching reference or field on DesignCenterApplicationSpec
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*DesignCenterSpaceRef); removed ProjectRef and Location
+  - kind: DesignCenterApplication
+    group: designcenter.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: found no docs root for this API; find the REST reference page by hand
+    status: resolved
+    resolution: edited
+    note: added resource REST reference URL
+  - kind: DesignCenterApplication
+    group: designcenter.cnrm.cloud.google.com
+    reason: verify-service-docs-link
+    detail: neither the Discovery directory nor the service config names a docs page; add one
+    status: resolved
+    resolution: edited
+    note: added service docs URL
+  - kind: DesignCenterApplication
+    group: designcenter.cnrm.cloud.google.com
+    field: .spec.appParameters[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterApplication
+    group: designcenter.cnrm.cloud.google.com
+    field: .spec.componentParameters[].applicationInfo.apphubApplicationID
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: resolved
+    resolution: not-applicable
+    note: user-defined ID string for the created App Hub application, not a reference to an existing resource
+  - kind: DesignCenterApplication
+    group: designcenter.cnrm.cloud.google.com
+    field: .spec.componentParameters[].parameters[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterApplication
+    group: designcenter.cnrm.cloud.google.com
+    field: .spec.compositeApplicationParameters.serviceAccountMap
+    reason: possible-reference-by-description
+    detail: the description has the resource-name template "projects/{project}/locations/{location}/spaces/{space}/applicationTemplates/{application_template}/components/{component}"
+    status: resolved
+    resolution: deferred
+    note: map[string]string mapping component URI keys to service account values; cannot be represented as a typed KRM reference
+  - kind: DesignCenterApplication
+    group: designcenter.cnrm.cloud.google.com
+    field: .spec.connectionConfigs[].destinationComponentParameters[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterApplication
+    group: designcenter.cnrm.cloud.google.com
+    field: .spec.connectionConfigs[].sourceComponentParameters[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterApplication
+    group: designcenter.cnrm.cloud.google.com
+    field: .spec.deploymentTarget.gkeDeploymentTarget.kubernetesServiceAccount
+    reason: possible-reference-by-description
+    detail: the field name ends in serviceAccount
+    status: resolved
+    resolution: deferred
+    note: Kubernetes service account name within the target GKE namespace, not a GCP IAM service account
+  - kind: DesignCenterApplication
+    group: designcenter.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: the parent is projects/{project}/locations/{location}/spaces/{space}, which already names the location; a reference to it could replace location and the root reference
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*DesignCenterSpaceRef); removed ProjectRef and Location
+  - kind: DesignCenterApplication
+    group: designcenter.cnrm.cloud.google.com
+    field: .spec.rolesAPIsConfig[].projectID
+    reason: possible-reference-by-name
+    detail: ProjectRef
+    status: resolved
+    resolution: not-applicable
+    note: GCP project ID string specifying target project configuration; not a top-level resource reference
+  - kind: DesignCenterApplication
+    group: designcenter.cnrm.cloud.google.com
+    field: .spec.rolesAPIsConfig[].roles[].role
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to iam.googleapis.com/Role (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: not-applicable
+    note: IAM role name string (e.g. roles/editor); KCC does not model IAM roles as a reference type
+  - kind: DesignCenterApplication
+    group: designcenter.cnrm.cloud.google.com
+    field: .spec.serviceAccount
+    reason: possible-reference-by-description
+    detail: the field name ends in serviceAccount
+    status: resolved
+    resolution: edited
+    note: converted to serviceAccountRef (*refsv1beta1.IAMServiceAccountRef)
+  - kind: DesignCenterApplication
+    group: designcenter.cnrm.cloud.google.com
+    field: .spec.spaceRef
+    reason: parent-ref-guessed
+    detail: emitted as a reference to DesignCenterSpaceRef, read from the spaces segment of projects/{project}/locations/{location}/spaces/{space}/applications/{application}; the field name comes from the pattern rather than the proto, so confirm both the name and the target
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*DesignCenterSpaceRef); removed ProjectRef and Location
+  - kind: DesignCenterApplication
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.componentParameters[].componentParameterSchema[].defaultValue
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterApplication
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.componentParameters[].connectionsParameters[].parameters[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterApplication
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.compositeApplicationParameters.projectParametersMap
+    reason: message-map-derived
+    detail: derived as map[string]ProjectParametersList from proto google.cloud.designcenter.v1.ProjectParametersList; verify Go type and mapping
+    status: resolved
+    resolution: accepted
+    note: defined ProjectParametersList in designcenterapplication_types.go with output-only fields to populate CRD schema
+  - kind: DesignCenterApplication
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.deploymentGroupMetadata.deploymentMetadataMap
+    reason: message-map-derived
+    detail: derived as map[string]DeploymentMetadata from proto google.cloud.designcenter.v1.DeploymentMetadata; verify Go type and mapping
+    status: resolved
+    resolution: accepted
+    note: defined DeploymentMetadata in designcenterapplication_types.go with output-only fields to populate CRD schema
+  - kind: DesignCenterApplication
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.deploymentMetadata.applicationOutputParameters.helmApplicationOutputParameters.parameters[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterApplication
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.deploymentMetadata.componentOutputParameters[].parameters[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterApplication
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.serializedApplicationTemplate.applicationParameters[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterApplication
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.serializedApplicationTemplate.components[].componentParameterSchema[].defaultValue
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterApplication
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.serializedApplicationTemplate.components[].connectionsParameters[].parameters[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterApplication
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.serializedApplicationTemplate.components[].connections[].destinationComponentParameters[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterApplication
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.serializedApplicationTemplate.components[].connections[].sourceComponentParameters[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterApplication
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.serializedApplicationTemplate.components[].parameters[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterApplication
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.serializedApplicationTemplate.customTfvars[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterApplication
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.serializedApplicationTemplate.customVariables[].defaultValue
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterApplication
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.serializedApplicationTemplate.providers[].parameters[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterApplication
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.serializedApplicationTemplate.serializedPolicies[].cloudControlConfigs[].parameters[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterApplication
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.templateMetadata.terraformInput[].defaultValue
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterApplication
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.templateMetadata.terraformOutput[].type
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterApplication
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.templateMetadata.uiMetadata.terraformUiInput.terraformUiInputs
+    reason: message-map-derived
+    detail: derived as map[string]TerraformUiInputDisplayVariable from proto google.cloud.designcenter.v1.TerraformUiInputDisplayVariable; verify Go type and mapping
+    status: resolved
+    resolution: accepted
+    note: verified map[string]TerraformUiInputDisplayVariable type and mapper
+  - kind: DesignCenterApplication
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.templateMetadata.uiMetadata.terraformUiOutput.terraformUiOutputs
+    reason: message-map-derived
+    detail: derived as map[string]TerraformUiOutputDisplay from proto google.cloud.designcenter.v1.TerraformUiOutputDisplay; verify Go type and mapping
+    status: resolved
+    resolution: accepted
+    note: verified map[string]TerraformUiOutputDisplay type and mapper
+  - kind: DesignCenterApplicationTemplate
+    group: designcenter.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: resolved
+    resolution: edited
+    note: triaged DesignCenterApplicationTemplate; modelled spec.parentRef (*DesignCenterSpaceRef), converted spec.saasRuntimeContext.saasNames to saasRefs ([]saasservicemgmtv1alpha1.SaaSServiceMgmtSaaSRef), removed ProjectRef and Location, and added API doc links
+  - kind: DesignCenterApplicationTemplate
+    group: designcenter.cnrm.cloud.google.com
+    reason: identity-not-in-cai
+    detail: template "//designcenter.googleapis.com/projects/{project}/locations/{location}/spaces/{space}/applicationTemplates/{application_template}" is not listed in docs/ai/metadata/cloudassetinventory_names.jsonl; verify the URL format or add an exception in pkg/gcpurls/registry_test.go
+    status: resolved
+    resolution: accepted
+    note: verified template against proto google.api.resource pattern
+  - kind: DesignCenterApplicationTemplate
+    group: designcenter.cnrm.cloud.google.com
+    reason: identity-root-unknown
+    detail: pattern "projects/{project}/locations/{location}/spaces/{space}/applicationTemplates/{application_template}" contains ancestor segment(s) spaces/{space} with no matching reference or field on DesignCenterApplicationTemplateSpec
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*DesignCenterSpaceRef); removed ProjectRef and Location
+  - kind: DesignCenterApplicationTemplate
+    group: designcenter.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: found no docs root for this API; find the REST reference page by hand
+    status: resolved
+    resolution: edited
+    note: added resource REST reference URL
+  - kind: DesignCenterApplicationTemplate
+    group: designcenter.cnrm.cloud.google.com
+    reason: verify-service-docs-link
+    detail: neither the Discovery directory nor the service config names a docs page; add one
+    status: resolved
+    resolution: edited
+    note: added service docs URL
+  - kind: DesignCenterApplicationTemplate
+    group: designcenter.cnrm.cloud.google.com
+    field: .spec.applicationParameters[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterApplicationTemplate
+    group: designcenter.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: the parent is projects/{project}/locations/{location}/spaces/{space}, which already names the location; a reference to it could replace location and the root reference
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*DesignCenterSpaceRef); removed ProjectRef and Location
+  - kind: DesignCenterApplicationTemplate
+    group: designcenter.cnrm.cloud.google.com
+    field: .spec.saasRuntimeContext.saasNames
+    reason: possible-reference-by-description
+    detail: the description has the resource-name template "projects/{project}/locations/{location}/saas/{saas}"
+    status: resolved
+    resolution: edited
+    note: converted to saasRefs ([]saasservicemgmtv1alpha1.SaaSServiceMgmtSaaSRef)
+  - kind: DesignCenterApplicationTemplate
+    group: designcenter.cnrm.cloud.google.com
+    field: .spec.spaceRef
+    reason: parent-ref-guessed
+    detail: emitted as a reference to DesignCenterSpaceRef, read from the spaces segment of projects/{project}/locations/{location}/spaces/{space}/applicationTemplates/{application_template}; the field name comes from the pattern rather than the proto, so confirm both the name and the target
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*DesignCenterSpaceRef); removed ProjectRef and Location
+  - kind: DesignCenterApplicationTemplate
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.serializedApplicationTemplate.applicationParameters[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterApplicationTemplate
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.serializedApplicationTemplate.components[].componentParameterSchema[].defaultValue
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterApplicationTemplate
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.serializedApplicationTemplate.components[].connectionsParameters[].parameters[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterApplicationTemplate
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.serializedApplicationTemplate.components[].connections[].destinationComponentParameters[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterApplicationTemplate
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.serializedApplicationTemplate.components[].connections[].sourceComponentParameters[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterApplicationTemplate
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.serializedApplicationTemplate.components[].parameters[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterApplicationTemplate
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.serializedApplicationTemplate.customTfvars[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterApplicationTemplate
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.serializedApplicationTemplate.customVariables[].defaultValue
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterApplicationTemplate
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.serializedApplicationTemplate.providers[].parameters[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterApplicationTemplate
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.serializedApplicationTemplate.serializedPolicies[].cloudControlConfigs[].parameters[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterApplicationTemplate
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.templateMetadata.terraformInput[].defaultValue
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterApplicationTemplate
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.templateMetadata.terraformOutput[].type
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterApplicationTemplate
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.templateMetadata.uiMetadata.terraformUiInput.terraformUiInputs
+    reason: message-map-derived
+    detail: derived as map[string]TerraformUiInputDisplayVariable from proto google.cloud.designcenter.v1.TerraformUiInputDisplayVariable; verify Go type and mapping
+    status: resolved
+    resolution: accepted
+    note: verified map[string]TerraformUiInputDisplayVariable type and mapper
+  - kind: DesignCenterApplicationTemplate
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.templateMetadata.uiMetadata.terraformUiOutput.terraformUiOutputs
+    reason: message-map-derived
+    detail: derived as map[string]TerraformUiOutputDisplay from proto google.cloud.designcenter.v1.TerraformUiOutputDisplay; verify Go type and mapping
+    status: resolved
+    resolution: accepted
+    note: verified map[string]TerraformUiOutputDisplay type and mapper
   - kind: DesignCenterCatalog
     group: designcenter.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
@@ -72,6 +542,640 @@ entries:
     status: resolved
     resolution: edited
     note: modelled as spec.parentRef (*DesignCenterSpaceRef); removed ProjectRef and Location
+  - kind: DesignCenterCatalogTemplate
+    group: designcenter.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: resolved
+    resolution: edited
+    note: triaged DesignCenterCatalogTemplate; modelled spec.parentRef (*DesignCenterCatalogRef), removed ProjectRef and Location, and added API doc links
+  - kind: DesignCenterCatalogTemplate
+    group: designcenter.cnrm.cloud.google.com
+    reason: identity-not-in-cai
+    detail: template "//designcenter.googleapis.com/projects/{project}/locations/{location}/spaces/{space}/catalogs/{catalog}/templates/{catalog_template}" is not listed in docs/ai/metadata/cloudassetinventory_names.jsonl; verify the URL format or add an exception in pkg/gcpurls/registry_test.go
+    status: resolved
+    resolution: accepted
+    note: verified template against proto google.api.resource pattern
+  - kind: DesignCenterCatalogTemplate
+    group: designcenter.cnrm.cloud.google.com
+    reason: identity-root-unknown
+    detail: pattern "projects/{project}/locations/{location}/spaces/{space}/catalogs/{catalog}/templates/{catalog_template}" contains ancestor segment(s) spaces/{space}, catalogs/{catalog} with no matching reference or field on DesignCenterCatalogTemplateSpec
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*DesignCenterCatalogRef); removed ProjectRef and Location
+  - kind: DesignCenterCatalogTemplate
+    group: designcenter.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: found no docs root for this API; find the REST reference page by hand
+    status: resolved
+    resolution: edited
+    note: added resource REST reference URL
+  - kind: DesignCenterCatalogTemplate
+    group: designcenter.cnrm.cloud.google.com
+    reason: verify-service-docs-link
+    detail: neither the Discovery directory nor the service config names a docs page; add one
+    status: resolved
+    resolution: edited
+    note: added service docs URL
+  - kind: DesignCenterCatalogTemplate
+    group: designcenter.cnrm.cloud.google.com
+    field: .spec.catalogRef
+    reason: parent-ref-guessed
+    detail: emitted as a reference to DesignCenterCatalogRef, read from the catalogs segment of projects/{project}/locations/{location}/spaces/{space}/catalogs/{catalog}/templates/{catalog_template}; the field name comes from the pattern rather than the proto, so confirm both the name and the target
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*DesignCenterCatalogRef); removed ProjectRef and Location
+  - kind: DesignCenterCatalogTemplate
+    group: designcenter.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: the parent is projects/{project}/locations/{location}/spaces/{space}/catalogs/{catalog}, which already names the location; a reference to it could replace location and the root reference
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*DesignCenterCatalogRef); removed ProjectRef and Location
+  - kind: DesignCenterCatalogTemplateRevision
+    group: designcenter.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: resolved
+    resolution: edited
+    note: triaged DesignCenterCatalogTemplateRevision; modelled spec.parentRef (*DesignCenterCatalogTemplateRef), removed ProjectRef and Location, and added API doc links
+  - kind: DesignCenterCatalogTemplateRevision
+    group: designcenter.cnrm.cloud.google.com
+    reason: identity-not-in-cai
+    detail: template "//designcenter.googleapis.com/projects/{project}/locations/{location}/spaces/{space}/catalogs/{catalog}/templates/{catalog_template}/revisions/{revision}" is not listed in docs/ai/metadata/cloudassetinventory_names.jsonl; verify the URL format or add an exception in pkg/gcpurls/registry_test.go
+    status: resolved
+    resolution: accepted
+    note: verified template against proto google.api.resource pattern
+  - kind: DesignCenterCatalogTemplateRevision
+    group: designcenter.cnrm.cloud.google.com
+    reason: identity-root-unknown
+    detail: pattern "projects/{project}/locations/{location}/spaces/{space}/catalogs/{catalog}/templates/{catalog_template}/revisions/{revision}" contains ancestor segment(s) spaces/{space}, catalogs/{catalog}, templates/{catalog_template} with no matching reference or field on DesignCenterCatalogTemplateRevisionSpec
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*DesignCenterCatalogTemplateRef); removed ProjectRef and Location
+  - kind: DesignCenterCatalogTemplateRevision
+    group: designcenter.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: found no docs root for this API; find the REST reference page by hand
+    status: resolved
+    resolution: edited
+    note: added resource REST reference URL
+  - kind: DesignCenterCatalogTemplateRevision
+    group: designcenter.cnrm.cloud.google.com
+    reason: verify-service-docs-link
+    detail: neither the Discovery directory nor the service config names a docs page; add one
+    status: resolved
+    resolution: edited
+    note: added service docs URL
+  - kind: DesignCenterCatalogTemplateRevision
+    group: designcenter.cnrm.cloud.google.com
+    field: .spec.applicationParameters[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterCatalogTemplateRevision
+    group: designcenter.cnrm.cloud.google.com
+    field: .spec.applicationTemplateRevisionSource
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to designcenter.googleapis.com/ApplicationTemplateRevision (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: not-applicable
+    note: ApplicationTemplateRevision is an unmanaged resource type in KCC; field remains a string reference
+  - kind: DesignCenterCatalogTemplateRevision
+    group: designcenter.cnrm.cloud.google.com
+    field: .spec.developerConnectSourceConfig.developerConnectRepoURI
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to developerconnect.googleapis.com/GitRepositoryLink (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: edited
+    note: converted to DeveloperConnectRepoRef (*developerconnectv1alpha1.DeveloperConnectGitRepositoryLinkRef)
+  - kind: DesignCenterCatalogTemplateRevision
+    group: designcenter.cnrm.cloud.google.com
+    field: .spec.gcsSourceURI
+    reason: deprecated-field
+    detail: the proto marks this field deprecated, so new Kinds leave it out of the Spec. If this Spec still has it, remove it by hand; add it back only if users still need it
+    status: resolved
+    resolution: accepted
+    note: deprecated field omitted from Spec
+  - kind: DesignCenterCatalogTemplateRevision
+    group: designcenter.cnrm.cloud.google.com
+    field: .spec.gitSource.developerConnectConfig
+    reason: deprecated-field
+    detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
+    status: resolved
+    resolution: edited
+    note: omitted deprecated developerConnectConfig field from handwritten GitSource struct
+  - kind: DesignCenterCatalogTemplateRevision
+    group: designcenter.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: the parent is projects/{project}/locations/{location}/spaces/{space}/catalogs/{catalog}/templates/{catalog_template}, which already names the location; a reference to it could replace location and the root reference
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*DesignCenterCatalogTemplateRef); removed ProjectRef and Location
+  - kind: DesignCenterCatalogTemplateRevision
+    group: designcenter.cnrm.cloud.google.com
+    field: .spec.metadataInput.spec.ui.input.variables
+    reason: message-map-derived
+    detail: derived as map[string]DisplayVariable from proto google.cloud.designcenter.v1.DisplayVariable; verify Go type and mapping
+    status: resolved
+    resolution: accepted
+    note: verified map[string]DisplayVariable type and mapper
+  - kind: DesignCenterCatalogTemplateRevision
+    group: designcenter.cnrm.cloud.google.com
+    field: .spec.metadataInput.spec.ui.input.variables.KEY.alternateDefaults[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterCatalogTemplateRevision
+    group: designcenter.cnrm.cloud.google.com
+    field: .spec.metadataInput.spec.ui.input.variables.KEY.properties
+    reason: message-map-derived
+    detail: derived as map[string]DisplayVariable from proto google.cloud.designcenter.v1.DisplayVariable; verify Go type and mapping
+    status: resolved
+    resolution: accepted
+    note: verified recursive map[string]DisplayVariable type and mapper
+  - kind: DesignCenterCatalogTemplateRevision
+    group: designcenter.cnrm.cloud.google.com
+    field: .spec.metadataInput.spec.ui.runtime.outputs
+    reason: message-map-derived
+    detail: derived as map[string]TemplateUiOutputDisplayVariable from proto google.cloud.designcenter.v1.TemplateUiOutputDisplayVariable; verify Go type and mapping
+    status: resolved
+    resolution: accepted
+    note: verified map[string]TemplateUiOutputDisplayVariable type and mapper
+  - kind: DesignCenterCatalogTemplateRevision
+    group: designcenter.cnrm.cloud.google.com
+    field: .spec.ociRepo.uri
+    reason: reference-not-representable
+    detail: 'container-image-uri-not-a-storage-object: names another resource, but KCC cannot express it as a reference today, so it stays a string'
+    status: resolved
+    resolution: accepted
+    note: container image URI is not a KCC-representable reference today
+  - kind: DesignCenterCatalogTemplateRevision
+    group: designcenter.cnrm.cloud.google.com
+    field: .spec.templateRef
+    reason: parent-ref-guessed
+    detail: emitted as a reference to DesignCenterCatalogTemplateRef, read from the templates segment of projects/{project}/locations/{location}/spaces/{space}/catalogs/{catalog}/templates/{catalog_template}/revisions/{revision}; the field name comes from the pattern rather than the proto, so confirm both the name and the target
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*DesignCenterCatalogTemplateRef); removed ProjectRef and Location
+  - kind: DesignCenterCatalogTemplateRevision
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.applicationTemplateRevision.applicationParameters[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterCatalogTemplateRevision
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.applicationTemplateRevision.components[].componentParameterSchema[].defaultValue
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterCatalogTemplateRevision
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.applicationTemplateRevision.components[].connectionsParameters[].parameters[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterCatalogTemplateRevision
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.applicationTemplateRevision.components[].connections[].destinationComponentParameters[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterCatalogTemplateRevision
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.applicationTemplateRevision.components[].connections[].sourceComponentParameters[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterCatalogTemplateRevision
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.applicationTemplateRevision.components[].parameters[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterCatalogTemplateRevision
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.applicationTemplateRevision.customTfvars[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterCatalogTemplateRevision
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.applicationTemplateRevision.customVariables[].defaultValue
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterCatalogTemplateRevision
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.applicationTemplateRevision.providers[].parameters[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterCatalogTemplateRevision
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.applicationTemplateRevision.serializedPolicies[].cloudControlConfigs[].parameters[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterCatalogTemplateRevision
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.helmChartMetadata.helmInput[].defaultValue
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterCatalogTemplateRevision
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.helmChartMetadata.helmInput[].nestedInputs
+    reason: message-map-derived
+    detail: derived as map[string]HelmChartInput from proto google.cloud.designcenter.v1.HelmChartInput; verify Go type and mapping
+    status: resolved
+    resolution: accepted
+    note: defined HelmChartInput in designcentercatalogtemplaterevision_types.go with output-only proto fields to populate CRD schema
+  - kind: DesignCenterCatalogTemplateRevision
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.helmChartMetadata.helmOutput[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterCatalogTemplateRevision
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.inferredMetadata.templateMetadata.terraformInput[].defaultValue
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterCatalogTemplateRevision
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.inferredMetadata.templateMetadata.terraformOutput[].type
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterCatalogTemplateRevision
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.inferredMetadata.templateMetadata.uiMetadata.terraformUiInput.terraformUiInputs
+    reason: message-map-derived
+    detail: derived as map[string]TerraformUiInputDisplayVariable from proto google.cloud.designcenter.v1.TerraformUiInputDisplayVariable; verify Go type and mapping
+    status: resolved
+    resolution: accepted
+    note: defined TerraformUiInputDisplayVariable in designcentercatalogtemplaterevision_types.go with output-only proto fields to populate CRD schema
+  - kind: DesignCenterCatalogTemplateRevision
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.inferredMetadata.templateMetadata.uiMetadata.terraformUiOutput.terraformUiOutputs
+    reason: message-map-derived
+    detail: derived as map[string]TerraformUiOutputDisplay from proto google.cloud.designcenter.v1.TerraformUiOutputDisplay; verify Go type and mapping
+    status: resolved
+    resolution: accepted
+    note: defined TerraformUiOutputDisplay in designcentercatalogtemplaterevision_types.go with output-only proto fields to populate CRD schema
+  - kind: DesignCenterCatalogTemplateRevision
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.templateMetadata.terraformInput[].defaultValue
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterCatalogTemplateRevision
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.templateMetadata.terraformOutput[].type
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterCatalogTemplateRevision
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.templateMetadata.uiMetadata.terraformUiInput.terraformUiInputs
+    reason: message-map-derived
+    detail: derived as map[string]TerraformUiInputDisplayVariable from proto google.cloud.designcenter.v1.TerraformUiInputDisplayVariable; verify Go type and mapping
+    status: resolved
+    resolution: accepted
+    note: defined TerraformUiInputDisplayVariable in designcentercatalogtemplaterevision_types.go with output-only proto fields to populate CRD schema
+  - kind: DesignCenterCatalogTemplateRevision
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.templateMetadata.uiMetadata.terraformUiOutput.terraformUiOutputs
+    reason: message-map-derived
+    detail: derived as map[string]TerraformUiOutputDisplay from proto google.cloud.designcenter.v1.TerraformUiOutputDisplay; verify Go type and mapping
+    status: resolved
+    resolution: accepted
+    note: defined TerraformUiOutputDisplay in designcentercatalogtemplaterevision_types.go with output-only proto fields to populate CRD schema
+  - kind: DesignCenterComponent
+    group: designcenter.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: resolved
+    resolution: edited
+    note: triaged DesignCenterComponent; modelled spec.parentRef (*DesignCenterApplicationTemplateRef), removed ProjectRef and Location, and added API doc links
+  - kind: DesignCenterComponent
+    group: designcenter.cnrm.cloud.google.com
+    reason: identity-not-in-cai
+    detail: template "//designcenter.googleapis.com/projects/{project}/locations/{location}/spaces/{space}/applicationTemplates/{application_template}/components/{component}" is not listed in docs/ai/metadata/cloudassetinventory_names.jsonl; verify the URL format or add an exception in pkg/gcpurls/registry_test.go
+    status: resolved
+    resolution: accepted
+    note: verified template against proto google.api.resource pattern
+  - kind: DesignCenterComponent
+    group: designcenter.cnrm.cloud.google.com
+    reason: identity-root-unknown
+    detail: pattern "projects/{project}/locations/{location}/spaces/{space}/applicationTemplates/{application_template}/components/{component}" contains ancestor segment(s) spaces/{space}, applicationTemplates/{application_template} with no matching reference or field on DesignCenterComponentSpec
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*DesignCenterApplicationTemplateRef); removed ProjectRef and Location
+  - kind: DesignCenterComponent
+    group: designcenter.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: found no docs root for this API; find the REST reference page by hand
+    status: resolved
+    resolution: edited
+    note: added resource REST reference URL
+  - kind: DesignCenterComponent
+    group: designcenter.cnrm.cloud.google.com
+    reason: verify-service-docs-link
+    detail: neither the Discovery directory nor the service config names a docs page; add one
+    status: resolved
+    resolution: edited
+    note: added service docs URL
+  - kind: DesignCenterComponent
+    group: designcenter.cnrm.cloud.google.com
+    field: .spec.applicationInfo.apphubApplicationID
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: resolved
+    resolution: not-applicable
+    note: user-defined ID string for the created App Hub application, not a reference to an existing resource
+  - kind: DesignCenterComponent
+    group: designcenter.cnrm.cloud.google.com
+    field: .spec.applicationTemplateRef
+    reason: parent-ref-guessed
+    detail: emitted as a reference to DesignCenterApplicationTemplateRef, read from the applicationTemplates segment of projects/{project}/locations/{location}/spaces/{space}/applicationTemplates/{application_template}/components/{component}; the field name comes from the pattern rather than the proto, so confirm both the name and the target
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*DesignCenterApplicationTemplateRef); removed ProjectRef and Location
+  - kind: DesignCenterComponent
+    group: designcenter.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: the parent is projects/{project}/locations/{location}/spaces/{space}/applicationTemplates/{application_template}, which already names the location; a reference to it could replace location and the root reference
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*DesignCenterApplicationTemplateRef); removed ProjectRef and Location
+  - kind: DesignCenterComponent
+    group: designcenter.cnrm.cloud.google.com
+    field: .spec.parameters[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterComponent
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.componentParameterSchema[].defaultValue
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterComponent
+    group: designcenter.cnrm.cloud.google.com
+    field: .status.observedState.connectionsParameters[].parameters[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterConnection
+    group: designcenter.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: resolved
+    resolution: edited
+    note: triaged DesignCenterConnection; modelled spec.parentRef (*DesignCenterComponentRef), converted destinationComponentURI to destinationComponentRef (*DesignCenterComponentRef), removed ProjectRef and Location, and added API doc links
+  - kind: DesignCenterConnection
+    group: designcenter.cnrm.cloud.google.com
+    reason: identity-not-in-cai
+    detail: template "//designcenter.googleapis.com/projects/{project}/locations/{location}/spaces/{space}/applicationTemplates/{application_template}/components/{component}/connections/{connection}" is not listed in docs/ai/metadata/cloudassetinventory_names.jsonl; verify the URL format or add an exception in pkg/gcpurls/registry_test.go
+    status: resolved
+    resolution: accepted
+    note: verified template against proto google.api.resource pattern
+  - kind: DesignCenterConnection
+    group: designcenter.cnrm.cloud.google.com
+    reason: identity-root-unknown
+    detail: pattern "projects/{project}/locations/{location}/spaces/{space}/applicationTemplates/{application_template}/components/{component}/connections/{connection}" contains ancestor segment(s) spaces/{space}, applicationTemplates/{application_template}, components/{component} with no matching reference or field on DesignCenterConnectionSpec
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*DesignCenterComponentRef); removed ProjectRef and Location
+  - kind: DesignCenterConnection
+    group: designcenter.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: found no docs root for this API; find the REST reference page by hand
+    status: resolved
+    resolution: edited
+    note: added resource REST reference URL
+  - kind: DesignCenterConnection
+    group: designcenter.cnrm.cloud.google.com
+    reason: verify-service-docs-link
+    detail: neither the Discovery directory nor the service config names a docs page; add one
+    status: resolved
+    resolution: edited
+    note: added service docs URL
+  - kind: DesignCenterConnection
+    group: designcenter.cnrm.cloud.google.com
+    field: .spec.componentRef
+    reason: parent-ref-guessed
+    detail: emitted as a reference to DesignCenterComponentRef, read from the components segment of projects/{project}/locations/{location}/spaces/{space}/applicationTemplates/{application_template}/components/{component}/connections/{connection}; the field name comes from the pattern rather than the proto, so confirm both the name and the target
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*DesignCenterComponentRef); removed ProjectRef and Location
+  - kind: DesignCenterConnection
+    group: designcenter.cnrm.cloud.google.com
+    field: .spec.destinationComponentParameters[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterConnection
+    group: designcenter.cnrm.cloud.google.com
+    field: .spec.destinationComponentURI
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to designcenter.googleapis.com/Component (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: edited
+    note: converted to destinationComponentRef (*DesignCenterComponentRef)
+  - kind: DesignCenterConnection
+    group: designcenter.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: the parent is projects/{project}/locations/{location}/spaces/{space}/applicationTemplates/{application_template}/components/{component}, which already names the location; a reference to it could replace location and the root reference
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*DesignCenterComponentRef); removed ProjectRef and Location
+  - kind: DesignCenterConnection
+    group: designcenter.cnrm.cloud.google.com
+    field: .spec.sourceComponentParameters[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterPolicy
+    group: designcenter.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: resolved
+    resolution: edited
+    note: triaged DesignCenterPolicy; modelled spec.parentRef (*DesignCenterApplicationTemplateRef), converted cloudControl to cloudControlRef (*cloudsecuritycompliancev1alpha1.CloudSecurityComplianceCloudControlRef), removed input-only cloudControlConfigs from observedState, removed ProjectRef and Location, and added API doc links
+  - kind: DesignCenterPolicy
+    group: designcenter.cnrm.cloud.google.com
+    reason: identity-not-in-cai
+    detail: template "//designcenter.googleapis.com/projects/{project}/locations/{location}/spaces/{space}/applicationTemplates/{application_template}/policies/{policy}" is not listed in docs/ai/metadata/cloudassetinventory_names.jsonl; verify the URL format or add an exception in pkg/gcpurls/registry_test.go
+    status: resolved
+    resolution: accepted
+    note: verified template against proto google.api.resource pattern
+  - kind: DesignCenterPolicy
+    group: designcenter.cnrm.cloud.google.com
+    reason: identity-root-unknown
+    detail: pattern "projects/{project}/locations/{location}/spaces/{space}/applicationTemplates/{application_template}/policies/{policy}" contains ancestor segment(s) spaces/{space}, applicationTemplates/{application_template} with no matching reference or field on DesignCenterPolicySpec
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*DesignCenterApplicationTemplateRef); removed ProjectRef and Location
+  - kind: DesignCenterPolicy
+    group: designcenter.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: found no docs root for this API; find the REST reference page by hand
+    status: resolved
+    resolution: edited
+    note: added resource REST reference URL
+  - kind: DesignCenterPolicy
+    group: designcenter.cnrm.cloud.google.com
+    reason: verify-service-docs-link
+    detail: neither the Discovery directory nor the service config names a docs page; add one
+    status: resolved
+    resolution: edited
+    note: added service docs URL
+  - kind: DesignCenterPolicy
+    group: designcenter.cnrm.cloud.google.com
+    field: .spec.applicationTemplateRef
+    reason: parent-ref-guessed
+    detail: emitted as a reference to DesignCenterApplicationTemplateRef, read from the applicationTemplates segment of projects/{project}/locations/{location}/spaces/{space}/applicationTemplates/{application_template}/policies/{policy}; the field name comes from the pattern rather than the proto, so confirm both the name and the target
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*DesignCenterApplicationTemplateRef); removed ProjectRef and Location
+  - kind: DesignCenterPolicy
+    group: designcenter.cnrm.cloud.google.com
+    field: .spec.cloudControlConfigs[].cloudControl
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to cloudsecuritycompliance.googleapis.com/CloudControl (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: edited
+    note: converted to cloudControlRef (*cloudsecuritycompliancev1alpha1.CloudSecurityComplianceCloudControlRef)
+  - kind: DesignCenterPolicy
+    group: designcenter.cnrm.cloud.google.com
+    field: .spec.cloudControlConfigs[].parameters[].value
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
+    status: resolved
+    resolution: accepted
+    note: confirmed generated struct Value KRM representation and Value_ToProto mapping
+  - kind: DesignCenterPolicy
+    group: designcenter.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: the parent is projects/{project}/locations/{location}/spaces/{space}/applicationTemplates/{application_template}, which already names the location; a reference to it could replace location and the root reference
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*DesignCenterApplicationTemplateRef); removed ProjectRef and Location
+  - kind: DesignCenterShare
+    group: designcenter.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: resolved
+    resolution: edited
+    note: triaged DesignCenterShare; modelled spec.parentRef (*DesignCenterCatalogRef), converted destinationSpace to destinationSpaceRef (*DesignCenterSpaceRef), removed ProjectRef and Location, and added API doc links
+  - kind: DesignCenterShare
+    group: designcenter.cnrm.cloud.google.com
+    reason: identity-not-in-cai
+    detail: template "//designcenter.googleapis.com/projects/{project}/locations/{location}/spaces/{space}/catalogs/{catalog}/shares/{share}" is not listed in docs/ai/metadata/cloudassetinventory_names.jsonl; verify the URL format or add an exception in pkg/gcpurls/registry_test.go
+    status: resolved
+    resolution: accepted
+    note: verified template against proto google.api.resource pattern
+  - kind: DesignCenterShare
+    group: designcenter.cnrm.cloud.google.com
+    reason: identity-root-unknown
+    detail: pattern "projects/{project}/locations/{location}/spaces/{space}/catalogs/{catalog}/shares/{share}" contains ancestor segment(s) spaces/{space}, catalogs/{catalog} with no matching reference or field on DesignCenterShareSpec
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*DesignCenterCatalogRef); removed ProjectRef and Location
+  - kind: DesignCenterShare
+    group: designcenter.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: found no docs root for this API; find the REST reference page by hand
+    status: resolved
+    resolution: edited
+    note: added resource REST reference URL
+  - kind: DesignCenterShare
+    group: designcenter.cnrm.cloud.google.com
+    reason: verify-service-docs-link
+    detail: neither the Discovery directory nor the service config names a docs page; add one
+    status: resolved
+    resolution: edited
+    note: added service docs URL
+  - kind: DesignCenterShare
+    group: designcenter.cnrm.cloud.google.com
+    field: .spec.catalogRef
+    reason: parent-ref-guessed
+    detail: emitted as a reference to DesignCenterCatalogRef, read from the catalogs segment of projects/{project}/locations/{location}/spaces/{space}/catalogs/{catalog}/shares/{share}; the field name comes from the pattern rather than the proto, so confirm both the name and the target
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*DesignCenterCatalogRef); removed ProjectRef and Location
+  - kind: DesignCenterShare
+    group: designcenter.cnrm.cloud.google.com
+    field: .spec.destinationSpace
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to designcenter.googleapis.com/Space (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: edited
+    note: converted to destinationSpaceRef (*DesignCenterSpaceRef)
+  - kind: DesignCenterShare
+    group: designcenter.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: the parent is projects/{project}/locations/{location}/spaces/{space}/catalogs/{catalog}, which already names the location; a reference to it could replace location and the root reference
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*DesignCenterCatalogRef); removed ProjectRef and Location
   - kind: DesignCenterSpace
     group: designcenter.cnrm.cloud.google.com
     reason: untriaged-bulk-generation

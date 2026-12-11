@@ -285,6 +285,56 @@ func TelcoAutomationDeploymentSpec_ToProto(mapCtx *direct.MapContext, in *krm.Te
 	out.WorkloadCluster = direct.ValueOf(in.WorkloadCluster)
 	return out
 }
+func TelcoAutomationEdgeSLMObservedState_FromProto(mapCtx *direct.MapContext, in *pb.EdgeSlm) *krm.TelcoAutomationEdgeSLMObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.TelcoAutomationEdgeSLMObservedState{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	out.TnaVersion = direct.LazyPtr(in.GetTnaVersion())
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	return out
+}
+func TelcoAutomationEdgeSLMObservedState_ToProto(mapCtx *direct.MapContext, in *krm.TelcoAutomationEdgeSLMObservedState) *pb.EdgeSlm {
+	if in == nil {
+		return nil
+	}
+	out := &pb.EdgeSlm{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	out.TnaVersion = direct.ValueOf(in.TnaVersion)
+	out.State = direct.Enum_ToProto[pb.EdgeSlm_State](mapCtx, in.State)
+	return out
+}
+func TelcoAutomationEdgeSLMSpec_FromProto(mapCtx *direct.MapContext, in *pb.EdgeSlm) *krm.TelcoAutomationEdgeSLMSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.TelcoAutomationEdgeSLMSpec{}
+	// MISSING: Name
+	if in.GetOrchestrationCluster() != "" {
+		out.OrchestrationClusterRef = &krm.TelcoAutomationOrchestrationClusterRef{External: in.GetOrchestrationCluster()}
+	}
+	out.Labels = in.Labels
+	out.WorkloadClusterType = direct.Enum_FromProto(mapCtx, in.GetWorkloadClusterType())
+	return out
+}
+func TelcoAutomationEdgeSLMSpec_ToProto(mapCtx *direct.MapContext, in *krm.TelcoAutomationEdgeSLMSpec) *pb.EdgeSlm {
+	if in == nil {
+		return nil
+	}
+	out := &pb.EdgeSlm{}
+	// MISSING: Name
+	if in.OrchestrationClusterRef != nil {
+		out.OrchestrationCluster = in.OrchestrationClusterRef.External
+	}
+	out.Labels = in.Labels
+	out.WorkloadClusterType = direct.Enum_ToProto[pb.EdgeSlm_WorkloadClusterType](mapCtx, in.WorkloadClusterType)
+	return out
+}
 func TelcoAutomationOrchestrationClusterObservedState_FromProto(mapCtx *direct.MapContext, in *pb.OrchestrationCluster) *krm.TelcoAutomationOrchestrationClusterObservedState {
 	if in == nil {
 		return nil

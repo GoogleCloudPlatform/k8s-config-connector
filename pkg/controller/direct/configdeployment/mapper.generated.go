@@ -61,6 +61,42 @@ func ApplyResults_ToProto(mapCtx *direct.MapContext, in *krm.ApplyResults) *pb.A
 	}
 	return out
 }
+func ConfigAutoMigrationConfigObservedState_FromProto(mapCtx *direct.MapContext, in *pb.AutoMigrationConfig) *krm.ConfigAutoMigrationConfigObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ConfigAutoMigrationConfigObservedState{}
+	// MISSING: Name
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	return out
+}
+func ConfigAutoMigrationConfigObservedState_ToProto(mapCtx *direct.MapContext, in *krm.ConfigAutoMigrationConfigObservedState) *pb.AutoMigrationConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.AutoMigrationConfig{}
+	// MISSING: Name
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	return out
+}
+func ConfigAutoMigrationConfigSpec_FromProto(mapCtx *direct.MapContext, in *pb.AutoMigrationConfig) *krm.ConfigAutoMigrationConfigSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ConfigAutoMigrationConfigSpec{}
+	// MISSING: Name
+	out.AutoMigrationEnabled = direct.LazyPtr(in.GetAutoMigrationEnabled())
+	return out
+}
+func ConfigAutoMigrationConfigSpec_ToProto(mapCtx *direct.MapContext, in *krm.ConfigAutoMigrationConfigSpec) *pb.AutoMigrationConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.AutoMigrationConfig{}
+	// MISSING: Name
+	out.AutoMigrationEnabled = direct.ValueOf(in.AutoMigrationEnabled)
+	return out
+}
 
 /* found existing non-generated mapping function "ConfigDeploymentGroupObservedState_FromProto", skipping
 func ConfigDeploymentGroupObservedState_FromProto(mapCtx *direct.MapContext, in *pb.DeploymentGroup) *krm.ConfigDeploymentGroupObservedState {

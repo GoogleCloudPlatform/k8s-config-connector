@@ -1,0 +1,10 @@
+apiVersion: migrationcenter.cnrm.cloud.google.com/v1alpha1
+kind: MigrationCenterSetting
+metadata:
+  name: migrationcentersetting-maximal-${uniqueId}
+spec:
+  projectRef:
+    external: ${projectId}
+  location: us-central1
+  preferenceSetRef:
+    name: prefset1-${uniqueId}

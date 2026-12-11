@@ -1,0 +1,6 @@
+- caisURL: //discoveryengine.googleapis.com/projects/${projectId}/locations/global/collections/dataconnector-max-${uniqueId}/dataConnector
+  group: discoveryengine.cnrm.cloud.google.com
+  kind: DiscoveryEngineDataConnector
+  name: dataconnector-max-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1

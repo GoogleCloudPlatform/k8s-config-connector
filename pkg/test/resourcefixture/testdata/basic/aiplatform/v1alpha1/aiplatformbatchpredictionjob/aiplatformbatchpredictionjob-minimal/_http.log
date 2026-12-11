@@ -8,7 +8,6 @@ Pragma: no-cache
 Server: UploadServer
 Vary: Origin
 Vary: X-Origin
-X-Goog-Gcs-Base-Ts: 1a1e386492c
 
 {
   "error": {
@@ -57,7 +56,6 @@ Pragma: no-cache
 Server: UploadServer
 Vary: Origin
 Vary: X-Origin
-X-Goog-Gcs-Base-Ts: 1a1e3864e70
 
 {
   "etag": "abcdef0123A=",
@@ -103,7 +101,6 @@ Content-Type: application/json; charset=UTF-8
 Server: UploadServer
 Vary: Origin
 Vary: X-Origin
-X-Goog-Gcs-Base-Ts: 1a1e3864ee6
 
 {
   "etag": "abcdef0123A=",
@@ -199,7 +196,7 @@ OK
   "manualBatchTuningParameters": {},
   "model": "projects/${projectNumber}/locations/us-central1/models/0",
   "modelVersionId": "1",
-  "name": "projects/${projectNumber}/locations/us-central1/batchPredictionJobs/4876965541048221696",
+  "name": "projects/${projectNumber}/locations/us-central1/batchPredictionJobs/${batchPredictionJobID}",
   "outputConfig": {
     "gcsDestination": {
       "outputUriPrefix": "gs://bpj-min-dep-${uniqueId}/output"
@@ -216,540 +213,7 @@ OK
 GRPC /google.cloud.aiplatform.v1.JobService/GetBatchPredictionJob
 
 {
-  "name": "projects/${projectId}/locations/us-central1/batchPredictionJobs/4876965541048221696"
-}
-
-OK
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "dedicatedResources": {
-    "machineSpec": {
-      "machineType": "n1-standard-4"
-    },
-    "maxReplicaCount": 1,
-    "startingReplicaCount": 1
-  },
-  "displayName": "bpj-min-${uniqueId}",
-  "inputConfig": {
-    "gcsSource": {
-      "uris": [
-        "gs://bpj-min-dep-${uniqueId}/input.jsonl"
-      ]
-    },
-    "instancesFormat": "jsonl"
-  },
-  "manualBatchTuningParameters": {},
-  "model": "projects/${projectNumber}/locations/us-central1/models/0",
-  "modelVersionId": "1",
-  "name": "projects/${projectNumber}/locations/us-central1/batchPredictionJobs/4876965541048221696",
-  "outputConfig": {
-    "gcsDestination": {
-      "outputUriPrefix": "gs://bpj-min-dep-${uniqueId}/output"
-    },
-    "predictionsFormat": "jsonl"
-  },
-  "startTime": "2024-04-01T12:34:56.123456Z",
-  "state": "JOB_STATE_RUNNING",
-  "updateTime": "2024-04-01T12:34:56.123456Z"
-}
-
----
-
-GRPC /google.cloud.aiplatform.v1.JobService/GetBatchPredictionJob
-
-{
-  "name": "projects/${projectId}/locations/us-central1/batchPredictionJobs/4876965541048221696"
-}
-
-OK
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "dedicatedResources": {
-    "machineSpec": {
-      "machineType": "n1-standard-4"
-    },
-    "maxReplicaCount": 1,
-    "startingReplicaCount": 1
-  },
-  "displayName": "bpj-min-${uniqueId}",
-  "inputConfig": {
-    "gcsSource": {
-      "uris": [
-        "gs://bpj-min-dep-${uniqueId}/input.jsonl"
-      ]
-    },
-    "instancesFormat": "jsonl"
-  },
-  "manualBatchTuningParameters": {},
-  "model": "projects/${projectNumber}/locations/us-central1/models/0",
-  "modelVersionId": "1",
-  "name": "projects/${projectNumber}/locations/us-central1/batchPredictionJobs/4876965541048221696",
-  "outputConfig": {
-    "gcsDestination": {
-      "outputUriPrefix": "gs://bpj-min-dep-${uniqueId}/output"
-    },
-    "predictionsFormat": "jsonl"
-  },
-  "startTime": "2024-04-01T12:34:56.123456Z",
-  "state": "JOB_STATE_RUNNING",
-  "updateTime": "2024-04-01T12:34:56.123456Z"
-}
-
----
-
-GRPC /google.cloud.aiplatform.v1.JobService/GetBatchPredictionJob
-
-{
-  "name": "projects/${projectId}/locations/us-central1/batchPredictionJobs/4876965541048221696"
-}
-
-OK
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "dedicatedResources": {
-    "machineSpec": {
-      "machineType": "n1-standard-4"
-    },
-    "maxReplicaCount": 1,
-    "startingReplicaCount": 1
-  },
-  "displayName": "bpj-min-${uniqueId}",
-  "inputConfig": {
-    "gcsSource": {
-      "uris": [
-        "gs://bpj-min-dep-${uniqueId}/input.jsonl"
-      ]
-    },
-    "instancesFormat": "jsonl"
-  },
-  "manualBatchTuningParameters": {},
-  "model": "projects/${projectNumber}/locations/us-central1/models/0",
-  "modelVersionId": "1",
-  "name": "projects/${projectNumber}/locations/us-central1/batchPredictionJobs/4876965541048221696",
-  "outputConfig": {
-    "gcsDestination": {
-      "outputUriPrefix": "gs://bpj-min-dep-${uniqueId}/output"
-    },
-    "predictionsFormat": "jsonl"
-  },
-  "startTime": "2024-04-01T12:34:56.123456Z",
-  "state": "JOB_STATE_RUNNING",
-  "updateTime": "2024-04-01T12:34:56.123456Z"
-}
-
----
-
-GRPC /google.cloud.aiplatform.v1.JobService/CancelBatchPredictionJob
-
-{
-  "name": "projects/${projectId}/locations/us-central1/batchPredictionJobs/4876965541048221696"
-}
-
-OK
-
-{}
-
----
-
-GRPC /google.cloud.aiplatform.v1.JobService/GetBatchPredictionJob
-
-{
-  "name": "projects/${projectId}/locations/us-central1/batchPredictionJobs/4876965541048221696"
-}
-
-OK
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "dedicatedResources": {
-    "machineSpec": {
-      "machineType": "n1-standard-4"
-    },
-    "maxReplicaCount": 1,
-    "startingReplicaCount": 1
-  },
-  "displayName": "bpj-min-${uniqueId}",
-  "inputConfig": {
-    "gcsSource": {
-      "uris": [
-        "gs://bpj-min-dep-${uniqueId}/input.jsonl"
-      ]
-    },
-    "instancesFormat": "jsonl"
-  },
-  "manualBatchTuningParameters": {},
-  "model": "projects/${projectNumber}/locations/us-central1/models/0",
-  "modelVersionId": "1",
-  "name": "projects/${projectNumber}/locations/us-central1/batchPredictionJobs/4876965541048221696",
-  "outputConfig": {
-    "gcsDestination": {
-      "outputUriPrefix": "gs://bpj-min-dep-${uniqueId}/output"
-    },
-    "predictionsFormat": "jsonl"
-  },
-  "startTime": "2024-04-01T12:34:56.123456Z",
-  "state": "JOB_STATE_RUNNING",
-  "updateTime": "2024-04-01T12:34:56.123456Z"
-}
-
----
-
-GRPC /google.cloud.aiplatform.v1.JobService/GetBatchPredictionJob
-
-{
-  "name": "projects/${projectId}/locations/us-central1/batchPredictionJobs/4876965541048221696"
-}
-
-OK
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "dedicatedResources": {
-    "machineSpec": {
-      "machineType": "n1-standard-4"
-    },
-    "maxReplicaCount": 1,
-    "startingReplicaCount": 1
-  },
-  "displayName": "bpj-min-${uniqueId}",
-  "inputConfig": {
-    "gcsSource": {
-      "uris": [
-        "gs://bpj-min-dep-${uniqueId}/input.jsonl"
-      ]
-    },
-    "instancesFormat": "jsonl"
-  },
-  "manualBatchTuningParameters": {},
-  "model": "projects/${projectNumber}/locations/us-central1/models/0",
-  "modelVersionId": "1",
-  "name": "projects/${projectNumber}/locations/us-central1/batchPredictionJobs/4876965541048221696",
-  "outputConfig": {
-    "gcsDestination": {
-      "outputUriPrefix": "gs://bpj-min-dep-${uniqueId}/output"
-    },
-    "predictionsFormat": "jsonl"
-  },
-  "startTime": "2024-04-01T12:34:56.123456Z",
-  "state": "JOB_STATE_RUNNING",
-  "updateTime": "2024-04-01T12:34:56.123456Z"
-}
-
----
-
-GRPC /google.cloud.aiplatform.v1.JobService/CancelBatchPredictionJob
-
-{
-  "name": "projects/${projectId}/locations/us-central1/batchPredictionJobs/4876965541048221696"
-}
-
-OK
-
-{}
-
----
-
-GRPC /google.cloud.aiplatform.v1.JobService/GetBatchPredictionJob
-
-{
-  "name": "projects/${projectId}/locations/us-central1/batchPredictionJobs/4876965541048221696"
-}
-
-OK
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "dedicatedResources": {
-    "machineSpec": {
-      "machineType": "n1-standard-4"
-    },
-    "maxReplicaCount": 1,
-    "startingReplicaCount": 1
-  },
-  "displayName": "bpj-min-${uniqueId}",
-  "inputConfig": {
-    "gcsSource": {
-      "uris": [
-        "gs://bpj-min-dep-${uniqueId}/input.jsonl"
-      ]
-    },
-    "instancesFormat": "jsonl"
-  },
-  "manualBatchTuningParameters": {},
-  "model": "projects/${projectNumber}/locations/us-central1/models/0",
-  "modelVersionId": "1",
-  "name": "projects/${projectNumber}/locations/us-central1/batchPredictionJobs/4876965541048221696",
-  "outputConfig": {
-    "gcsDestination": {
-      "outputUriPrefix": "gs://bpj-min-dep-${uniqueId}/output"
-    },
-    "predictionsFormat": "jsonl"
-  },
-  "startTime": "2024-04-01T12:34:56.123456Z",
-  "state": "JOB_STATE_RUNNING",
-  "updateTime": "2024-04-01T12:34:56.123456Z"
-}
-
----
-
-GRPC /google.cloud.aiplatform.v1.JobService/GetBatchPredictionJob
-
-{
-  "name": "projects/${projectId}/locations/us-central1/batchPredictionJobs/4876965541048221696"
-}
-
-OK
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "dedicatedResources": {
-    "machineSpec": {
-      "machineType": "n1-standard-4"
-    },
-    "maxReplicaCount": 1,
-    "startingReplicaCount": 1
-  },
-  "displayName": "bpj-min-${uniqueId}",
-  "inputConfig": {
-    "gcsSource": {
-      "uris": [
-        "gs://bpj-min-dep-${uniqueId}/input.jsonl"
-      ]
-    },
-    "instancesFormat": "jsonl"
-  },
-  "manualBatchTuningParameters": {},
-  "model": "projects/${projectNumber}/locations/us-central1/models/0",
-  "modelVersionId": "1",
-  "name": "projects/${projectNumber}/locations/us-central1/batchPredictionJobs/4876965541048221696",
-  "outputConfig": {
-    "gcsDestination": {
-      "outputUriPrefix": "gs://bpj-min-dep-${uniqueId}/output"
-    },
-    "predictionsFormat": "jsonl"
-  },
-  "startTime": "2024-04-01T12:34:56.123456Z",
-  "state": "JOB_STATE_RUNNING",
-  "updateTime": "2024-04-01T12:34:56.123456Z"
-}
-
----
-
-GRPC /google.cloud.aiplatform.v1.JobService/CancelBatchPredictionJob
-
-{
-  "name": "projects/${projectId}/locations/us-central1/batchPredictionJobs/4876965541048221696"
-}
-
-OK
-
-{}
-
----
-
-GRPC /google.cloud.aiplatform.v1.JobService/GetBatchPredictionJob
-
-{
-  "name": "projects/${projectId}/locations/us-central1/batchPredictionJobs/4876965541048221696"
-}
-
-OK
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "dedicatedResources": {
-    "machineSpec": {
-      "machineType": "n1-standard-4"
-    },
-    "maxReplicaCount": 1,
-    "startingReplicaCount": 1
-  },
-  "displayName": "bpj-min-${uniqueId}",
-  "inputConfig": {
-    "gcsSource": {
-      "uris": [
-        "gs://bpj-min-dep-${uniqueId}/input.jsonl"
-      ]
-    },
-    "instancesFormat": "jsonl"
-  },
-  "manualBatchTuningParameters": {},
-  "model": "projects/${projectNumber}/locations/us-central1/models/0",
-  "modelVersionId": "1",
-  "name": "projects/${projectNumber}/locations/us-central1/batchPredictionJobs/4876965541048221696",
-  "outputConfig": {
-    "gcsDestination": {
-      "outputUriPrefix": "gs://bpj-min-dep-${uniqueId}/output"
-    },
-    "predictionsFormat": "jsonl"
-  },
-  "startTime": "2024-04-01T12:34:56.123456Z",
-  "state": "JOB_STATE_RUNNING",
-  "updateTime": "2024-04-01T12:34:56.123456Z"
-}
-
----
-
-GRPC /google.cloud.aiplatform.v1.JobService/GetBatchPredictionJob
-
-{
-  "name": "projects/${projectId}/locations/us-central1/batchPredictionJobs/4876965541048221696"
-}
-
-OK
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "dedicatedResources": {
-    "machineSpec": {
-      "machineType": "n1-standard-4"
-    },
-    "maxReplicaCount": 1,
-    "startingReplicaCount": 1
-  },
-  "displayName": "bpj-min-${uniqueId}",
-  "inputConfig": {
-    "gcsSource": {
-      "uris": [
-        "gs://bpj-min-dep-${uniqueId}/input.jsonl"
-      ]
-    },
-    "instancesFormat": "jsonl"
-  },
-  "manualBatchTuningParameters": {},
-  "model": "projects/${projectNumber}/locations/us-central1/models/0",
-  "modelVersionId": "1",
-  "name": "projects/${projectNumber}/locations/us-central1/batchPredictionJobs/4876965541048221696",
-  "outputConfig": {
-    "gcsDestination": {
-      "outputUriPrefix": "gs://bpj-min-dep-${uniqueId}/output"
-    },
-    "predictionsFormat": "jsonl"
-  },
-  "startTime": "2024-04-01T12:34:56.123456Z",
-  "state": "JOB_STATE_RUNNING",
-  "updateTime": "2024-04-01T12:34:56.123456Z"
-}
-
----
-
-GRPC /google.cloud.aiplatform.v1.JobService/CancelBatchPredictionJob
-
-{
-  "name": "projects/${projectId}/locations/us-central1/batchPredictionJobs/4876965541048221696"
-}
-
-OK
-
-{}
-
----
-
-GRPC /google.cloud.aiplatform.v1.JobService/GetBatchPredictionJob
-
-{
-  "name": "projects/${projectId}/locations/us-central1/batchPredictionJobs/4876965541048221696"
-}
-
-OK
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "dedicatedResources": {
-    "machineSpec": {
-      "machineType": "n1-standard-4"
-    },
-    "maxReplicaCount": 1,
-    "startingReplicaCount": 1
-  },
-  "displayName": "bpj-min-${uniqueId}",
-  "inputConfig": {
-    "gcsSource": {
-      "uris": [
-        "gs://bpj-min-dep-${uniqueId}/input.jsonl"
-      ]
-    },
-    "instancesFormat": "jsonl"
-  },
-  "manualBatchTuningParameters": {},
-  "model": "projects/${projectNumber}/locations/us-central1/models/0",
-  "modelVersionId": "1",
-  "name": "projects/${projectNumber}/locations/us-central1/batchPredictionJobs/4876965541048221696",
-  "outputConfig": {
-    "gcsDestination": {
-      "outputUriPrefix": "gs://bpj-min-dep-${uniqueId}/output"
-    },
-    "predictionsFormat": "jsonl"
-  },
-  "startTime": "2024-04-01T12:34:56.123456Z",
-  "state": "JOB_STATE_RUNNING",
-  "updateTime": "2024-04-01T12:34:56.123456Z"
-}
-
----
-
-GRPC /google.cloud.aiplatform.v1.JobService/GetBatchPredictionJob
-
-{
-  "name": "projects/${projectId}/locations/us-central1/batchPredictionJobs/4876965541048221696"
-}
-
-OK
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "dedicatedResources": {
-    "machineSpec": {
-      "machineType": "n1-standard-4"
-    },
-    "maxReplicaCount": 1,
-    "startingReplicaCount": 1
-  },
-  "displayName": "bpj-min-${uniqueId}",
-  "inputConfig": {
-    "gcsSource": {
-      "uris": [
-        "gs://bpj-min-dep-${uniqueId}/input.jsonl"
-      ]
-    },
-    "instancesFormat": "jsonl"
-  },
-  "manualBatchTuningParameters": {},
-  "model": "projects/${projectNumber}/locations/us-central1/models/0",
-  "modelVersionId": "1",
-  "name": "projects/${projectNumber}/locations/us-central1/batchPredictionJobs/4876965541048221696",
-  "outputConfig": {
-    "gcsDestination": {
-      "outputUriPrefix": "gs://bpj-min-dep-${uniqueId}/output"
-    },
-    "predictionsFormat": "jsonl"
-  },
-  "startTime": "2024-04-01T12:34:56.123456Z",
-  "state": "JOB_STATE_RUNNING",
-  "updateTime": "2024-04-01T12:34:56.123456Z"
-}
-
----
-
-GRPC /google.cloud.aiplatform.v1.JobService/CancelBatchPredictionJob
-
-{
-  "name": "projects/${projectId}/locations/us-central1/batchPredictionJobs/4876965541048221696"
-}
-
-OK
-
-{}
-
----
-
-GRPC /google.cloud.aiplatform.v1.JobService/GetBatchPredictionJob
-
-{
-  "name": "projects/${projectId}/locations/us-central1/batchPredictionJobs/4876965541048221696"
+  "name": "projects/${projectId}/locations/us-central1/batchPredictionJobs/${batchPredictionJobID}"
 }
 
 OK
@@ -766,8 +230,8 @@ OK
   "displayName": "bpj-min-${uniqueId}",
   "endTime": "2024-04-01T12:34:56.123456Z",
   "error": {
-    "code": 1,
-    "message": "CANCELED"
+    "code": 3,
+    "message": "The input GCS object doesn't exist: gs://bpj-min-dep-${uniqueId}/input.jsonl"
   },
   "inputConfig": {
     "gcsSource": {
@@ -780,7 +244,7 @@ OK
   "manualBatchTuningParameters": {},
   "model": "projects/${projectNumber}/locations/us-central1/models/0",
   "modelVersionId": "1",
-  "name": "projects/${projectNumber}/locations/us-central1/batchPredictionJobs/4876965541048221696",
+  "name": "projects/${projectNumber}/locations/us-central1/batchPredictionJobs/${batchPredictionJobID}",
   "outputConfig": {
     "gcsDestination": {
       "outputUriPrefix": "gs://bpj-min-dep-${uniqueId}/output"
@@ -788,7 +252,7 @@ OK
     "predictionsFormat": "jsonl"
   },
   "startTime": "2024-04-01T12:34:56.123456Z",
-  "state": "JOB_STATE_CANCELLED",
+  "state": "JOB_STATE_FAILED",
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
 
@@ -797,7 +261,7 @@ OK
 GRPC /google.cloud.aiplatform.v1.JobService/GetBatchPredictionJob
 
 {
-  "name": "projects/${projectId}/locations/us-central1/batchPredictionJobs/4876965541048221696"
+  "name": "projects/${projectId}/locations/us-central1/batchPredictionJobs/${batchPredictionJobID}"
 }
 
 OK
@@ -814,8 +278,8 @@ OK
   "displayName": "bpj-min-${uniqueId}",
   "endTime": "2024-04-01T12:34:56.123456Z",
   "error": {
-    "code": 1,
-    "message": "CANCELED"
+    "code": 3,
+    "message": "The input GCS object doesn't exist: gs://bpj-min-dep-${uniqueId}/input.jsonl"
   },
   "inputConfig": {
     "gcsSource": {
@@ -828,14 +292,13 @@ OK
   "manualBatchTuningParameters": {},
   "model": "projects/${projectNumber}/locations/us-central1/models/0",
   "modelVersionId": "1",
-  "name": "projects/${projectNumber}/locations/us-central1/batchPredictionJobs/4876965541048221696",
+  "name": "projects/${projectNumber}/locations/us-central1/batchPredictionJobs/${batchPredictionJobID}",
   "outputConfig": {
     "gcsDestination": {
       "outputUriPrefix": "gs://bpj-min-dep-${uniqueId}/output"
     },
     "predictionsFormat": "jsonl"
   },
-  "startTime": "2024-04-01T12:34:56.123456Z",
   "state": "JOB_STATE_CANCELLED",
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
@@ -845,7 +308,7 @@ OK
 GRPC /google.cloud.aiplatform.v1.JobService/DeleteBatchPredictionJob
 
 {
-  "name": "projects/${projectId}/locations/us-central1/batchPredictionJobs/4876965541048221696"
+  "name": "projects/${projectId}/locations/us-central1/batchPredictionJobs/${batchPredictionJobID}"
 }
 
 OK
@@ -875,7 +338,6 @@ Content-Type: application/json; charset=UTF-8
 Server: UploadServer
 Vary: Origin
 Vary: X-Origin
-X-Goog-Gcs-Base-Ts: 1a1e38683f6
 
 {
   "etag": "abcdef0123A=",
@@ -921,7 +383,6 @@ Content-Type: application/json; charset=UTF-8
 Server: UploadServer
 Vary: Origin
 Vary: X-Origin
-X-Goog-Gcs-Base-Ts: 1a1e3868429
 
 {
   "kind": "storage#objects"
@@ -938,4 +399,3 @@ Pragma: no-cache
 Server: UploadServer
 Vary: Origin
 Vary: X-Origin
-X-Goog-Gcs-Base-Ts: 1a1e38685d3

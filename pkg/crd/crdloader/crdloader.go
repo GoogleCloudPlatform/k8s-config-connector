@@ -109,6 +109,14 @@ func GetCRD(group, version, kind string) (*apiextensions.CustomResourceDefinitio
 	return getMatchingCRD(group, version, kind, crds)
 }
 
+// MatchCRD finds the CRD matching the GVK among crds, as GetCRD does among
+// the CRDs on disk: the group and version parameters are optional. A caller
+// looking up many CRDs loads them once (LoadCRDs) and matches each here,
+// since GetCRD reads and parses every CRD file on each call.
+func MatchCRD(group, version, kind string, crds []apiextensions.CustomResourceDefinition) (*apiextensions.CustomResourceDefinition, error) {
+	return getMatchingCRD(group, version, kind, crds)
+}
+
 func getMatchingCRD(group, version, kind string, crds []apiextensions.CustomResourceDefinition) (*apiextensions.CustomResourceDefinition, error) {
 	var match *apiextensions.CustomResourceDefinition
 	for _, crd := range crds {

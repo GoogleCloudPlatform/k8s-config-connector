@@ -17,9 +17,11 @@
 // krm.group: migrationcenter.cnrm.cloud.google.com
 // krm.version: v1alpha1
 // proto.service: google.cloud.migrationcenter.v1
+// resource: MigrationCenterImportDataFile:ImportDataFile
 // resource: MigrationCenterImportJob:ImportJob
 // resource: MigrationCenterReport:Report
 // resource: MigrationCenterReportConfig:ReportConfig
+// resource: MigrationCenterSetting:Settings
 
 package v1alpha1
 
@@ -68,6 +70,21 @@ type FileValidationReport struct {
 	// +kcc:proto:field=google.cloud.migrationcenter.v1.FileValidationReport.file_errors
 	FileErrors []ImportError `json:"fileErrors,omitempty"`
 }
+
+/* found existing non-generated go type with proto tag "google.cloud.migrationcenter.v1.ImportDataFile", skipping
+
+// +kcc:proto=google.cloud.migrationcenter.v1.ImportDataFile
+type ImportDataFile struct {
+
+	// User-friendly display name. Maximum length is 63 characters.
+	// +kcc:proto:field=google.cloud.migrationcenter.v1.ImportDataFile.display_name
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// Required. The payload format.
+	// +kcc:proto:field=google.cloud.migrationcenter.v1.ImportDataFile.format
+	Format *string `json:"format,omitempty"`
+}
+*/
 
 // +kcc:proto=google.cloud.migrationcenter.v1.ImportError
 type ImportError struct {
@@ -486,6 +503,17 @@ type ReportSummary_VmwareNodeAllocation struct {
 	AllocatedAssetCount *int64 `json:"allocatedAssetCount,omitempty"`
 }
 
+/* found existing non-generated go type with proto tag "google.cloud.migrationcenter.v1.Settings", skipping
+
+// +kcc:proto=google.cloud.migrationcenter.v1.Settings
+type Settings struct {
+
+	// The preference set used by default for a project.
+	// +kcc:proto:field=google.cloud.migrationcenter.v1.Settings.preference_set
+	PreferenceSet *string `json:"preferenceSet,omitempty"`
+}
+*/
+
 // +kcc:proto=google.cloud.migrationcenter.v1.SoleTenancyPreferences
 type SoleTenancyPreferences struct {
 	// CPU overcommit ratio.
@@ -517,6 +545,12 @@ type SoleTenantNodeType struct {
 	// +kcc:proto:field=google.cloud.migrationcenter.v1.SoleTenantNodeType.node_name
 	NodeName *string `json:"nodeName,omitempty"`
 }
+
+/* unreachable type UploadFileInfo
+// +kcc:proto=google.cloud.migrationcenter.v1.UploadFileInfo
+type UploadFileInfo struct {
+}
+*/
 
 // +kcc:proto=google.cloud.migrationcenter.v1.ValidationReport
 type ValidationReport struct {
@@ -640,6 +674,28 @@ type ExecutionReportObservedState struct {
 	TotalRowsCount *int32 `json:"totalRowsCount,omitempty"`
 }
 
+/* found existing non-generated go type with proto tag "google.cloud.migrationcenter.v1.ImportDataFile", skipping
+
+// +kcc:observedstate:proto=google.cloud.migrationcenter.v1.ImportDataFile
+type ImportDataFileObservedState struct {
+	// Output only. The name of the file.
+	// +kcc:proto:field=google.cloud.migrationcenter.v1.ImportDataFile.name
+	Name *string `json:"name,omitempty"`
+
+	// Output only. The timestamp when the file was created.
+	// +kcc:proto:field=google.cloud.migrationcenter.v1.ImportDataFile.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// Output only. The state of the import data file.
+	// +kcc:proto:field=google.cloud.migrationcenter.v1.ImportDataFile.state
+	State *string `json:"state,omitempty"`
+
+	// Information about a file that is uploaded to a storage service.
+	// +kcc:proto:field=google.cloud.migrationcenter.v1.ImportDataFile.upload_file_info
+	UploadFileInfo *UploadFileInfoObservedState `json:"uploadFileInfo,omitempty"`
+}
+*/
+
 /* found existing non-generated go type with proto tag "google.cloud.migrationcenter.v1.ImportJob", skipping
 
 // +kcc:observedstate:proto=google.cloud.migrationcenter.v1.ImportJob
@@ -713,3 +769,28 @@ type ReportConfigObservedState struct {
 	UpdateTime *string `json:"updateTime,omitempty"`
 }
 */
+
+/* found existing non-generated go type with proto tag "google.cloud.migrationcenter.v1.Settings", skipping
+
+// +kcc:observedstate:proto=google.cloud.migrationcenter.v1.Settings
+type SettingsObservedState struct {
+	// Output only. The name of the resource.
+	// +kcc:proto:field=google.cloud.migrationcenter.v1.Settings.name
+	Name *string `json:"name,omitempty"`
+}
+*/
+
+// +kcc:observedstate:proto=google.cloud.migrationcenter.v1.UploadFileInfo
+type UploadFileInfoObservedState struct {
+	// Output only. Upload URI for the file.
+	// +kcc:proto:field=google.cloud.migrationcenter.v1.UploadFileInfo.signed_uri
+	SignedURI *string `json:"signedURI,omitempty"`
+
+	// Output only. The headers that were used to sign the URI.
+	// +kcc:proto:field=google.cloud.migrationcenter.v1.UploadFileInfo.headers
+	Headers map[string]string `json:"headers,omitempty"`
+
+	// Output only. Expiration time of the upload URI.
+	// +kcc:proto:field=google.cloud.migrationcenter.v1.UploadFileInfo.uri_expiration_time
+	URIExpirationTime *string `json:"uriExpirationTime,omitempty"`
+}

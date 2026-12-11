@@ -278,10 +278,10 @@ spec:
         resources:
           limits:
             cpu: 500m
-            memory: 128Mi
+            memory: 1Gi
           requests:
             cpu: 10m
-            memory: 64Mi
+            memory: 256Mi
         securityContext:
           allowPrivilegeEscalation: false
           capabilities:
@@ -304,6 +304,7 @@ spec:
         location: us-central1
         name: cluster-a
         project: proj-a
+      leaderEndpointType: Default
       leaseName: kcc-multicluster-lease
       namespace: cnrm-system
       resourceReplicationMode: Status

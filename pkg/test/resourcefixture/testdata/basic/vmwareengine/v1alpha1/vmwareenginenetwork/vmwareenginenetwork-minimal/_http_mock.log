@@ -1,6 +1,7 @@
+# Phase: CREATE
 GET https://vmwareengine.googleapis.com/v1/projects/${projectId}/locations/global/vmwareEngineNetworks/vmwareenginenetwork-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2FvmwareEngineNetworks%2Fvmwareenginenetwork-minimal-${uniqueId}
 
 404 Not Found
@@ -25,7 +26,7 @@ X-Xss-Protection: 0
 
 POST https://vmwareengine.googleapis.com/v1/projects/${projectId}/locations/global/vmwareEngineNetworks?%24alt=json%3Benum-encoding%3Dint&vmwareEngineNetworkId=vmwareenginenetwork-minimal-${uniqueId}
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fglobal
 
 {
@@ -58,7 +59,7 @@ X-Xss-Protection: 0
 
 GET https://vmwareengine.googleapis.com/v1/projects/${projectId}/locations/global/operations/${operationID}
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Foperations%2F${operationID}
 
 200 OK
@@ -94,15 +95,15 @@ X-Xss-Protection: 0
     "updateTime": "2024-04-01T12:34:56.123456Z",
     "vpcNetworks": [
       {
-        "network": "projects/b3e854f0b4bedfea6-tp/global/networks/${networkId}",
+        "network": "projects/${tenantProjectId}/global/networks/${networkId}",
         "type": "INTERNET"
       },
       {
-        "network": "projects/b3e854f0b4bedfea6-tp/global/networks/${networkId}",
+        "network": "projects/${tenantProjectId}/global/networks/${networkId}",
         "type": "INTRANET"
       },
       {
-        "network": "projects/b3e854f0b4bedfea6-tp/global/networks/${networkId}",
+        "network": "projects/${tenantProjectId}/global/networks/${networkId}",
         "type": "GOOGLE_CLOUD"
       }
     ]
@@ -111,9 +112,10 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: UPDATE
 GET https://vmwareengine.googleapis.com/v1/projects/${projectId}/locations/global/vmwareEngineNetworks/vmwareenginenetwork-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2FvmwareEngineNetworks%2Fvmwareenginenetwork-minimal-${uniqueId}
 
 200 OK
@@ -137,15 +139,15 @@ X-Xss-Protection: 0
   "updateTime": "2024-04-01T12:34:56.123456Z",
   "vpcNetworks": [
     {
-      "network": "projects/b3e854f0b4bedfea6-tp/global/networks/${networkId}",
+      "network": "projects/${tenantProjectId}/global/networks/${networkId}",
       "type": 2
     },
     {
-      "network": "projects/b3e854f0b4bedfea6-tp/global/networks/${networkId}",
+      "network": "projects/${tenantProjectId}/global/networks/${networkId}",
       "type": 1
     },
     {
-      "network": "projects/b3e854f0b4bedfea6-tp/global/networks/${networkId}",
+      "network": "projects/${tenantProjectId}/global/networks/${networkId}",
       "type": 3
     }
   ]
@@ -155,7 +157,7 @@ X-Xss-Protection: 0
 
 PATCH https://vmwareengine.googleapis.com/v1/projects/${projectId}/locations/global/vmwareEngineNetworks/vmwareenginenetwork-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=description
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: vmware_engine_network.name=projects%2F${projectId}%2Flocations%2Fglobal%2FvmwareEngineNetworks%2Fvmwareenginenetwork-minimal-${uniqueId}
 
 {
@@ -189,7 +191,7 @@ X-Xss-Protection: 0
 
 GET https://vmwareengine.googleapis.com/v1/projects/${projectId}/locations/global/operations/${operationID}
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Foperations%2F${operationID}
 
 200 OK
@@ -225,15 +227,15 @@ X-Xss-Protection: 0
     "updateTime": "2024-04-01T12:34:56.123456Z",
     "vpcNetworks": [
       {
-        "network": "projects/b3e854f0b4bedfea6-tp/global/networks/${networkId}",
+        "network": "projects/${tenantProjectId}/global/networks/${networkId}",
         "type": "INTERNET"
       },
       {
-        "network": "projects/b3e854f0b4bedfea6-tp/global/networks/${networkId}",
+        "network": "projects/${tenantProjectId}/global/networks/${networkId}",
         "type": "INTRANET"
       },
       {
-        "network": "projects/b3e854f0b4bedfea6-tp/global/networks/${networkId}",
+        "network": "projects/${tenantProjectId}/global/networks/${networkId}",
         "type": "GOOGLE_CLOUD"
       }
     ]
@@ -242,9 +244,10 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 GET https://vmwareengine.googleapis.com/v1/projects/${projectId}/locations/global/vmwareEngineNetworks/vmwareenginenetwork-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2FvmwareEngineNetworks%2Fvmwareenginenetwork-minimal-${uniqueId}
 
 200 OK
@@ -268,15 +271,15 @@ X-Xss-Protection: 0
   "updateTime": "2024-04-01T12:34:56.123456Z",
   "vpcNetworks": [
     {
-      "network": "projects/b3e854f0b4bedfea6-tp/global/networks/${networkId}",
+      "network": "projects/${tenantProjectId}/global/networks/${networkId}",
       "type": 2
     },
     {
-      "network": "projects/b3e854f0b4bedfea6-tp/global/networks/${networkId}",
+      "network": "projects/${tenantProjectId}/global/networks/${networkId}",
       "type": 1
     },
     {
-      "network": "projects/b3e854f0b4bedfea6-tp/global/networks/${networkId}",
+      "network": "projects/${tenantProjectId}/global/networks/${networkId}",
       "type": 3
     }
   ]
@@ -286,7 +289,7 @@ X-Xss-Protection: 0
 
 DELETE https://vmwareengine.googleapis.com/v1/projects/${projectId}/locations/global/vmwareEngineNetworks/vmwareenginenetwork-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2FvmwareEngineNetworks%2Fvmwareenginenetwork-minimal-${uniqueId}
 
 200 OK
@@ -314,7 +317,7 @@ X-Xss-Protection: 0
 
 GET https://vmwareengine.googleapis.com/v1/projects/${projectId}/locations/global/operations/${operationID}
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Foperations%2F${operationID}
 
 200 OK

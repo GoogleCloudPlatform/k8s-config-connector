@@ -18,16 +18,21 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"go/ast"
+	"go/parser"
+	"go/token"
 	"maps"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/dev/tools/controllerbuilder/pkg/judgement"
 	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
+	"k8s.io/apimachinery/pkg/runtime/schema"
 	"sigs.k8s.io/yaml"
 )
 
@@ -36,9 +41,12 @@ import (
 //
 // Kinds that are currently untriaged in apis/<service>/judgement_queue.yaml
 // (or are being triaged for the first time in the current branch from an open
-// untriaged-bulk-generation entry at the base commit) may make breaking changes
-// to their own CRD schema, provided they do not break any shared struct used by
-// a pre-existing or already-triaged Kind.
+// untriaged-bulk-generation entry at the base commit), as well as unreleased
+// alpha-only Kinds at the base commit (listed in BLOCKED_KINDS in
+// dev/tasks/build-release-bundle or absent from ControllerConfigStatic in
+// pkg/controller/resourceconfig/static_config.go), may make breaking changes to
+// (or rename/delete) their own CRD schema, provided they do not break any
+// shared struct used by a released, pre-existing, or already-triaged Kind.
 func TestCRDBackwardCompatibility(t *testing.T) {
 	t.Parallel()
 
@@ -49,9 +57,11 @@ func TestCRDBackwardCompatibility(t *testing.T) {
 		return
 	}
 
+	baseState := loadBaseReleaseState(repoRoot, baseRev)
+
 	var failures []string
 	for _, relPath := range changedCRDs {
-		if msg := checkCRDFileBackwardCompatibility(repoRoot, baseRev, relPath); msg != "" {
+		if msg := checkCRDFileBackwardCompatibilityWithState(repoRoot, baseRev, relPath, baseState); msg != "" {
 			failures = append(failures, msg)
 		}
 	}
@@ -66,7 +76,33 @@ func TestCRDBackwardCompatibility(t *testing.T) {
 	}
 }
 
+type baseReleaseState struct {
+	blockedKinds map[string]bool
+	staticConfig map[schema.GroupKind]bool
+}
+
+func loadBaseReleaseState(repoRoot, rev string) baseReleaseState {
+	return baseReleaseState{
+		blockedKinds: loadBlockedKindsAtRef(repoRoot, rev),
+		staticConfig: loadStaticConfigAtRef(repoRoot, rev),
+	}
+}
+
+func isUnreleasedAtBase(kind, group string, state baseReleaseState) bool {
+	if state.blockedKinds[strings.ToLower(kind)] {
+		return true
+	}
+	if state.staticConfig != nil && !state.staticConfig[schema.GroupKind{Group: group, Kind: kind}] {
+		return true
+	}
+	return false
+}
+
 func checkCRDFileBackwardCompatibility(repoRoot, baseRev, relCRDPath string) string {
+	return checkCRDFileBackwardCompatibilityWithState(repoRoot, baseRev, relCRDPath, loadBaseReleaseState(repoRoot, baseRev))
+}
+
+func checkCRDFileBackwardCompatibilityWithState(repoRoot, baseRev, relCRDPath string, baseState baseReleaseState) string {
 	oldBytes, isNew, err := gitShowFile(repoRoot, baseRev, relCRDPath)
 	if err != nil {
 		return fmt.Sprintf("%s: reading base CRD at %s: %v", relCRDPath, baseRev, err)
@@ -82,6 +118,9 @@ func checkCRDFileBackwardCompatibility(repoRoot, baseRev, relCRDPath string) str
 
 	kind := oldCRD.Spec.Names.Kind
 	group := oldCRD.Spec.Group
+	if isAlphaOnlyCRD(oldCRD) && isUnreleasedAtBase(kind, group, baseState) {
+		return ""
+	}
 	baseQueue := loadServiceQueueAtRef(repoRoot, baseRev, group)
 	headQueue := loadServiceQueueFromDisk(repoRoot, group)
 	if isKindUntriaged(kind, group, baseQueue, headQueue) {
@@ -170,6 +209,129 @@ func serviceQueueRelPath(group string) string {
 		return ""
 	}
 	return filepath.Join("apis", service, judgement.FileName)
+}
+
+const (
+	releaseBundleScriptPath = "dev/tasks/build-release-bundle"
+	staticConfigPath        = "pkg/controller/resourceconfig/static_config.go"
+)
+
+func loadBlockedKindsAtRef(repoRoot, rev string) map[string]bool {
+	data, isNew, err := gitShowFile(repoRoot, rev, releaseBundleScriptPath)
+	if err != nil || isNew {
+		return nil
+	}
+	return parseBlockedKinds(string(data))
+}
+
+func parseBlockedKinds(script string) map[string]bool {
+	const marker = "BLOCKED_KINDS=("
+	start := strings.Index(script, marker)
+	if start < 0 {
+		return nil
+	}
+	rest := script[start+len(marker):]
+	end := strings.IndexByte(rest, ')')
+	if end < 0 {
+		return nil
+	}
+	blocked := make(map[string]bool)
+	for _, line := range strings.Split(rest[:end], "\n") {
+		if idx := strings.IndexByte(line, '#'); idx >= 0 {
+			line = line[:idx]
+		}
+		for _, tok := range strings.Fields(line) {
+			tok = strings.Trim(tok, `"'`)
+			if tok != "" {
+				blocked[strings.ToLower(tok)] = true
+			}
+		}
+	}
+	return blocked
+}
+
+func loadStaticConfigAtRef(repoRoot, rev string) map[schema.GroupKind]bool {
+	data, isNew, err := gitShowFile(repoRoot, rev, staticConfigPath)
+	if err != nil || isNew {
+		return nil
+	}
+	return parseStaticConfigGroupKinds(string(data))
+}
+
+func parseStaticConfigGroupKinds(src string) map[schema.GroupKind]bool {
+	f, err := parser.ParseFile(token.NewFileSet(), staticConfigPath, src, 0)
+	if err != nil {
+		return nil
+	}
+	var result map[schema.GroupKind]bool
+	ast.Inspect(f, func(n ast.Node) bool {
+		vs, ok := n.(*ast.ValueSpec)
+		if !ok {
+			return true
+		}
+		for i, name := range vs.Names {
+			if name.Name != "ControllerConfigStatic" || i >= len(vs.Values) {
+				continue
+			}
+			cl, ok := vs.Values[i].(*ast.CompositeLit)
+			if !ok {
+				continue
+			}
+			result = make(map[schema.GroupKind]bool, len(cl.Elts))
+			for _, elt := range cl.Elts {
+				kv, ok := elt.(*ast.KeyValueExpr)
+				if !ok {
+					continue
+				}
+				keyLit, ok := kv.Key.(*ast.CompositeLit)
+				if !ok {
+					continue
+				}
+				var group, kind string
+				for _, field := range keyLit.Elts {
+					fkv, ok := field.(*ast.KeyValueExpr)
+					if !ok {
+						continue
+					}
+					ident, ok := fkv.Key.(*ast.Ident)
+					if !ok {
+						continue
+					}
+					lit, ok := fkv.Value.(*ast.BasicLit)
+					if !ok || lit.Kind != token.STRING {
+						continue
+					}
+					val, err := strconv.Unquote(lit.Value)
+					if err != nil {
+						continue
+					}
+					switch ident.Name {
+					case "Group":
+						group = val
+					case "Kind":
+						kind = val
+					}
+				}
+				if group != "" && kind != "" {
+					result[schema.GroupKind{Group: group, Kind: kind}] = true
+				}
+			}
+		}
+		return true
+	})
+	return result
+}
+
+func isAlphaOnlyCRD(crd *apiextensionsv1.CustomResourceDefinition) bool {
+	if len(crd.Spec.Versions) == 0 {
+		return false
+	}
+	for _, v := range crd.Spec.Versions {
+		if !strings.Contains(v.Name, "alpha") {
+			return false
+		}
+	}
+	return true
 }
 
 // compareCRDBackwardCompatibility returns breaking schema diffs between oldCRD and newCRD.
@@ -769,16 +931,43 @@ spec:
 	runGit("config", "user.name", "Test")
 
 	const (
-		untriagedCRDPath   = "config/crds/resources/untriaged.yaml"
-		triagedCRDPath     = "config/crds/resources/triaged.yaml"
-		preexistingCRDPath = "config/crds/resources/preexisting.yaml"
-		newCRDPath         = "config/crds/resources/brandnew.yaml"
-		queuePath          = "apis/svc/judgement_queue.yaml"
+		untriagedCRDPath    = "config/crds/resources/untriaged.yaml"
+		triagedCRDPath      = "config/crds/resources/triaged.yaml"
+		preexistingCRDPath  = "config/crds/resources/preexisting.yaml"
+		newCRDPath          = "config/crds/resources/brandnew.yaml"
+		blockedAlphaCRDPath = "config/crds/resources/blockedalpha.yaml"
+		blockedBetaCRDPath  = "config/crds/resources/blockedbeta.yaml"
+		headBlockedCRDPath  = "config/crds/resources/headblocked.yaml"
+		typesOnlyAlphaPath  = "config/crds/resources/typesonlyalpha.yaml"
+		typesOnlyBetaPath   = "config/crds/resources/typesonlybeta.yaml"
+		queuePath           = "apis/svc/judgement_queue.yaml"
 	)
 
 	writeRepoFile(untriagedCRDPath, crdForKind("SvcUntriaged", "rawNetwork"))
 	writeRepoFile(triagedCRDPath, crdForKind("SvcTriaged", "sharedField"))
 	writeRepoFile(preexistingCRDPath, crdForKind("SvcPreexisting", "sharedField"))
+	writeRepoFile(blockedAlphaCRDPath, crdForKind("SvcBlockedAlpha", "oldField"))
+	writeRepoFile(blockedBetaCRDPath, strings.ReplaceAll(crdForKind("SvcBlockedBeta", "oldField"), "name: v1alpha1", "name: v1beta1"))
+	writeRepoFile(headBlockedCRDPath, crdForKind("SvcHeadBlocked", "oldField"))
+	writeRepoFile(typesOnlyAlphaPath, crdForKind("SvcTypesOnly", "oldField"))
+	writeRepoFile(typesOnlyBetaPath, strings.ReplaceAll(crdForKind("SvcTypesOnlyBeta", "oldField"), "name: v1alpha1", "name: v1beta1"))
+	writeRepoFile(releaseBundleScriptPath, `BLOCKED_KINDS=(
+    "SvcBlockedAlpha"
+    "SvcBlockedBeta" # invalidly listed released kind
+)
+`)
+	writeRepoFile(staticConfigPath, `package resourceconfig
+
+import "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/k8s"
+
+var ControllerConfigStatic = ResourcesControllerMap{
+	{Group: "svc.cnrm.cloud.google.com", Kind: "SvcTriaged"}:      {},
+	{Group: "svc.cnrm.cloud.google.com", Kind: "SvcPreexisting"}:  {},
+	{Group: "svc.cnrm.cloud.google.com", Kind: "SvcBlockedAlpha"}: {},
+	{Group: "svc.cnrm.cloud.google.com", Kind: "SvcBlockedBeta"}:  {},
+	{Group: "svc.cnrm.cloud.google.com", Kind: "SvcHeadBlocked"}:  {},
+}
+`)
 	writeRepoFile(queuePath, `entries:
 - kind: SvcTriaged
   group: svc.cnrm.cloud.google.com
@@ -793,7 +982,7 @@ spec:
 	runGit("add", ".")
 	runGit("commit", "-m", "base commit")
 
-	// Simulate a triage PR that resolves SvcUntriaged while mutating all CRDs.
+	// Simulate a triage PR that resolves SvcUntriaged while mutating/deleting CRDs.
 	writeRepoFile(untriagedCRDPath, crdForKind("SvcUntriaged", "networkRef"))
 	writeRepoFile(triagedCRDPath, crdForKind("SvcTriaged", "renamedField"))
 	writeRepoFile(preexistingCRDPath, crdForKind("SvcPreexisting", "renamedField"))
@@ -811,12 +1000,38 @@ spec:
   resolution: edited
   note: triaged in this PR
 `)
+	for _, p := range []string{blockedAlphaCRDPath, blockedBetaCRDPath, headBlockedCRDPath, typesOnlyAlphaPath, typesOnlyBetaPath} {
+		if err := os.Remove(filepath.Join(repo, p)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	writeRepoFile(releaseBundleScriptPath, `BLOCKED_KINDS=(
+    "SvcBlockedAlpha"
+    "SvcBlockedBeta"
+    "SvcHeadBlocked"
+)
+`)
 
 	if got := checkCRDFileBackwardCompatibility(repo, "HEAD", untriagedCRDPath); got != "" {
 		t.Errorf("untriaged Kind being triaged should allow breaking changes, got: %s", got)
 	}
 	if got := checkCRDFileBackwardCompatibility(repo, "HEAD", newCRDPath); got != "" {
 		t.Errorf("brand-new CRD should be allowed, got: %s", got)
+	}
+	if got := checkCRDFileBackwardCompatibility(repo, "HEAD", blockedAlphaCRDPath); got != "" {
+		t.Errorf("alpha-only Kind in base BLOCKED_KINDS should allow deletion/rename, got: %s", got)
+	}
+	if got := checkCRDFileBackwardCompatibility(repo, "HEAD", typesOnlyAlphaPath); got != "" {
+		t.Errorf("alpha-only Kind absent from base static_config.go should allow deletion/rename, got: %s", got)
+	}
+	if got := checkCRDFileBackwardCompatibility(repo, "HEAD", blockedBetaCRDPath); !strings.Contains(got, "CRD file was deleted") {
+		t.Errorf("non-alpha Kind should still reject deletion even if in BLOCKED_KINDS, got: %q", got)
+	}
+	if got := checkCRDFileBackwardCompatibility(repo, "HEAD", typesOnlyBetaPath); !strings.Contains(got, "CRD file was deleted") {
+		t.Errorf("non-alpha Kind should still reject deletion even if absent from static_config.go, got: %q", got)
+	}
+	if got := checkCRDFileBackwardCompatibility(repo, "HEAD", headBlockedCRDPath); !strings.Contains(got, "CRD file was deleted") {
+		t.Errorf("Kind added to BLOCKED_KINDS only in working tree should reject deletion, got: %q", got)
 	}
 	if got := checkCRDFileBackwardCompatibility(repo, "HEAD", triagedCRDPath); !strings.Contains(got, "field removed: spec.sharedField") {
 		t.Errorf("already-triaged Kind should reject breaking changes, got: %q", got)

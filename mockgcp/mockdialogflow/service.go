@@ -66,28 +66,39 @@ func (s *MockService) ExpectedHosts() []string {
 }
 
 func (s *MockService) Register(grpcServer *grpc.Server) {
+	pb.RegisterConversationProfilesServer(grpcServer, &conversationProfilesServer{MockService: s})
 	pb.RegisterSipTrunksServer(grpcServer, &sipTrunksServer{MockService: s})
 	pb.RegisterGeneratorsServer(grpcServer, &generatorsServer{MockService: s})
 	pb.RegisterKnowledgeBasesServer(grpcServer, &knowledgeBasesServer{MockService: s})
 	pb_v2.RegisterConversationDatasetsServer(grpcServer, &conversationDatasetsServer{MockService: s})
 	pb_v2.RegisterCompanionAgentsServer(grpcServer, &companionAgentsServer{MockService: s})
+	pb_v2.RegisterGeneratorEvaluationsServer(grpcServer, &generatorEvaluationsServer{MockService: s})
 	cxpb.RegisterWebhooksServer(grpcServer, &webhooksServer{MockService: s})
 	cxpb.RegisterAgentsServer(grpcServer, &cxAgentsServer{MockService: s})
 	cxpb.RegisterPlaybooksServer(grpcServer, &playbooksServer{MockService: s})
 	cxpb.RegisterFlowsServer(grpcServer, &flowsServer{MockService: s})
+	cxpb.RegisterGeneratorsServer(grpcServer, &cxGeneratorsServer{MockService: s})
+	cxpb.RegisterToolsServer(grpcServer, &toolsServer{MockService: s})
+	cxpb.RegisterEntityTypesServer(grpcServer, &entityTypesServer{MockService: s})
 }
 
 func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (http.Handler, error) {
 	grpcMux, err := httpmux.NewServeMux(ctx, conn, httpmux.Options{},
+		grpcpb.RegisterConversationProfilesHandler,
 		grpcpb.RegisterSipTrunksHandler,
 		grpcpb.RegisterGeneratorsHandler,
 		grpcpb.RegisterKnowledgeBasesHandler,
 		RegisterConversationDatasetsHandler,
 		RegisterCompanionAgentsHandler,
+		RegisterGeneratorEvaluationsHandler,
 		RegisterWebhooksHandler,
 		RegisterCXAgentsHandler,
 		RegisterCXPlaybooksHandler,
 		RegisterCXFlowsHandler,
+		RegisterCXGeneratorsHandler,
+		RegisterCXToolsHandler,
+		RegisterCXEntityTypesHandler,
+		RegisterCXGenerativeSettingsHandler,
 		s.operations.RegisterOperationsPath("/v2/{prefix=**}/operations/{name}"),
 		s.operations.RegisterOperationsPath("/v2beta1/{prefix=**}/operations/{name}"),
 		s.operations.RegisterOperationsPath("/v2/operations/{name}"),

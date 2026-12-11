@@ -3,34 +3,30 @@
 [kind-name-violation] kind=ApigeeregistryAPIDeployment api=apigeeregistry message=ApiDeployment: expected kind name is ApigeeRegistryAPIDeployment
 [kind-name-violation] kind=ApigeeregistryAPISpec api=apigeeregistry message=ApiSpec: expected kind name is ApigeeRegistryAPISpec
 [kind-name-violation] kind=ApihubSpec api=apihub message=Spec: expected kind name is APIHubSpec
+[kind-name-violation] kind=ArtifactRegistryProjectSettings api=artifactregistry message=ProjectSettings: expected kind name is ArtifactRegistryProjectSetting
 [kind-name-violation] kind=CCInsightsQaQuestion api=contactcenterinsights message=QaQuestion: expected kind name is CCInsightsQAQuestion
-[kind-name-violation] kind=CESApp api=ces message=App: the service prefix of API ces (CES) is pending approval in service-prefix-pending.yaml
-[kind-name-violation] kind=CESDeployment api=ces message=Deployment: the service prefix of API ces (CES) is pending approval in service-prefix-pending.yaml
-[kind-name-violation] kind=CESGuardrail api=ces message=Guardrail: the service prefix of API ces (CES) is pending approval in service-prefix-pending.yaml
-[kind-name-violation] kind=CESTool api=ces message=Tool: the service prefix of API ces (CES) is pending approval in service-prefix-pending.yaml
-[kind-name-violation] kind=CESToolset api=ces message=Toolset: the service prefix of API ces (CES) is pending approval in service-prefix-pending.yaml
-[kind-name-violation] kind=CesAgent api=ces message=Agent: the service prefix of API ces (CES) is pending approval in service-prefix-pending.yaml
+[kind-name-violation] kind=CesAgent api=ces message=Agent: expected kind name is CESAgent
 [kind-name-violation] kind=CloudBatchResourceAllowance api=batch message=ResourceAllowance: expected kind name is BatchResourceAllowance
-[kind-name-violation] kind=CloudDMSConversionWorkspace api=datamigration message=ConversionWorkspace: the service prefix of API datamigration (CloudDMS) is pending approval in service-prefix-pending.yaml
-[kind-name-violation] kind=CloudDMSMigrationJob api=datamigration message=MigrationJob: the service prefix of API datamigration (CloudDMS) is pending approval in service-prefix-pending.yaml
-[kind-name-violation] kind=CloudDMSPrivateConnection api=datamigration message=PrivateConnection: the service prefix of API datamigration (CloudDMS) is pending approval in service-prefix-pending.yaml
 [kind-name-violation] kind=CloudNumberRegistryIpamAdminScope api=cloudnumberregistry message=IpamAdminScope: expected kind name is CloudNumberRegistryIPAMAdminScope
-[kind-name-violation] kind=CloudcontrolspartnerCustomer api=cloudcontrolspartner message=Customer: the service prefix of API cloudcontrolspartner (Cloudcontrolspartner) is pending approval in service-prefix-pending.yaml
+[kind-name-violation] kind=CloudchannelChannelPartnerLink api=cloudchannel message=ChannelPartnerLink: expected kind name is CloudChannelChannelPartnerLink
+[kind-name-violation] kind=CloudchannelChannelPartnerRepricingConfig api=cloudchannel message=ChannelPartnerRepricingConfig: expected kind name is CloudChannelChannelPartnerRepricingConfig
+[kind-name-violation] kind=CloudchannelCustomer api=cloudchannel message=Customer: expected kind name is CloudChannelCustomer
+[kind-name-violation] kind=CloudchannelCustomerRepricingConfig api=cloudchannel message=CustomerRepricingConfig: expected kind name is CloudChannelCustomerRepricingConfig
+[kind-name-violation] kind=CloudcontrolspartnerCustomer api=cloudcontrolspartner message=Customer: the service prefix of API cloudcontrolspartner (CloudControlsPartner) is pending approval in service-prefix-pending.yaml
 [kind-name-violation] kind=ComputeOrganizationSecurityPolicyRule api=compute message=FirewallPolicyRule: expected kind name is ComputeFirewallPolicyRule
 [kind-name-violation] kind=ConfigdeliveryVariant api=configdelivery message=Variant: expected kind name is ConfigDeliveryVariant
-[kind-name-violation] kind=DataMigrationMappingRule api=datamigration message=MappingRule: the service prefix of API datamigration (CloudDMS) is pending approval in service-prefix-pending.yaml
-[kind-name-violation] kind=DatabaseMigrationConversionWorkspace api=datamigration message=ConversionWorkspace: the service prefix of API datamigration (CloudDMS) is pending approval in service-prefix-pending.yaml
-[kind-name-violation] kind=DatabaseMigrationMigrationJob api=datamigration message=MigrationJob: the service prefix of API datamigration (CloudDMS) is pending approval in service-prefix-pending.yaml
-[kind-name-violation] kind=DatabaseMigrationPrivateConnection api=datamigration message=PrivateConnection: the service prefix of API datamigration (CloudDMS) is pending approval in service-prefix-pending.yaml
+[kind-name-violation] kind=DataMigrationMappingRule api=datamigration message=MappingRule: expected kind name is CloudDMSMappingRule
+[kind-name-violation] kind=DatabaseMigrationConversionWorkspace api=datamigration message=ConversionWorkspace: expected kind name is CloudDMSConversionWorkspace
+[kind-name-violation] kind=DatabaseMigrationMigrationJob api=datamigration message=MigrationJob: expected kind name is CloudDMSMigrationJob
+[kind-name-violation] kind=DatabaseMigrationPrivateConnection api=datamigration message=PrivateConnection: expected kind name is CloudDMSPrivateConnection
 [kind-name-violation] kind=DataflowFlexTemplateJob api=dataflow message=FlexTemplateRuntimeEnvironment: expected kind name is DataflowFlexTemplateRuntimeEnvironment
-[kind-name-violation] kind=DatamigrationConnectionProfile api=datamigration message=ConnectionProfile: the service prefix of API datamigration (CloudDMS) is pending approval in service-prefix-pending.yaml
+[kind-name-violation] kind=DatamigrationConnectionProfile api=datamigration message=ConnectionProfile: expected kind name is CloudDMSConnectionProfile
 [kind-name-violation] kind=DeveloperConnectGitRepositoryLink api=developerconnect message=GitRepositoryLink: expected kind name is DevConnectGitRepositoryLink
 [kind-name-violation] kind=DeviceStreamingSession api=devicestreaming message=DeviceSession: expected kind name is DeviceStreamingDeviceSession
 [kind-name-violation] kind=DialogflowEnvironment api=dialogflow message=Environment: expected kind name is DialogflowCXEnvironment
 [kind-name-violation] kind=DialogflowFlow api=dialogflow message=Flow: expected kind name is DialogflowCXFlow
 [kind-name-violation] kind=DialogflowPage api=dialogflow message=Page: expected kind name is DialogflowCXPage
 [kind-name-violation] kind=DialogflowPlaybook api=dialogflow message=Playbook: expected kind name is DialogflowCXPlaybook
-[kind-name-violation] kind=DialogflowSecuritySettings api=dialogflow message=SecuritySettings: expected kind name is DialogflowCXSecuritySettings
 [kind-name-violation] kind=DialogflowTransitionRouteGroup api=dialogflow message=TransitionRouteGroup: expected kind name is DialogflowCXTransitionRouteGroup
 [kind-name-violation] kind=DiscoveryEngineDataStoreTargetSite api=discoveryengine message=TargetSite: expected kind name is DiscoveryEngineTargetSite
 [kind-name-violation] kind=EdgenetworkRouter api=edgenetwork message=Router: expected kind name is EdgeNetworkRouter
@@ -40,6 +36,7 @@
 [kind-name-violation] kind=GKEMultiCloudAzureNodePool api=gkemulticloud message=AzureNodePool: the service prefix of API gkemulticloud (GKEMultiCloud) is pending approval in service-prefix-pending.yaml
 [kind-name-violation] kind=GKEMulticloudAttachedCluster api=gkemulticloud message=AttachedCluster: the service prefix of API gkemulticloud (GKEMultiCloud) is pending approval in service-prefix-pending.yaml
 [kind-name-violation] kind=GrafeasNote api=containeranalysis message=Note: the service prefix of API containeranalysis (ContainerAnalysis) is pending approval in service-prefix-pending.yaml
+[kind-name-violation] kind=IAPSettings api=iap message=IapSettings: expected kind name is IAPSetting
 [kind-name-violation] kind=KMSEkmConnection api=cloudkms message=EkmConnection: expected kind name is KMSEKMConnection
 [kind-name-violation] kind=MapmanagementMapContextConfig api=mapmanagement message=MapContextConfig: expected kind name is MapManagementMapContextConfig
 [kind-name-violation] kind=NetappQuotaRule api=netapp message=QuotaRule: expected kind name is NetAppQuotaRule
@@ -48,11 +45,14 @@
 [kind-name-violation] kind=NotebookInstanceV2 api=notebooks message=Instance: expected kind name is NotebooksInstance
 [kind-name-violation] kind=RecaptchaEnterpriseKey api=recaptchaenterprise message=Key: expected kind name is ReCAPTCHAEnterpriseKey
 [kind-name-violation] kind=SQLAdminBackup api=sqladmin message=BackupRun: the service prefix of API sqladmin (SQLAdmin) is pending approval in service-prefix-pending.yaml
+[kind-name-violation] kind=SQLBlueGreenDeployment api=sqladmin message=BlueGreenDeployment: the service prefix of API sqladmin (SQLAdmin) is pending approval in service-prefix-pending.yaml
 [kind-name-violation] kind=SQLInstance api=sqladmin message=DatabaseInstance: the service prefix of API sqladmin (SQLAdmin) is pending approval in service-prefix-pending.yaml
 [kind-name-violation] kind=SQLSSLCert api=sqladmin message=SslCert: the service prefix of API sqladmin (SQLAdmin) is pending approval in service-prefix-pending.yaml
 [kind-name-violation] kind=SaasServiceMgmtRelease api=saasservicemgmt message=Release: expected kind name is SaaSServiceMgmtRelease
 [kind-name-violation] kind=SecuritycenterEventThreatDetectionCustomModule api=securitycenter message=EventThreatDetectionCustomModule: expected kind name is SecurityCenterEventThreatDetectionCustomModule
 [kind-name-violation] kind=SecuritycenterSecurityHealthAnalyticsCustomModule api=securitycenter message=SecurityHealthAnalyticsCustomModule: expected kind name is SecurityCenterSecurityHealthAnalyticsCustomModule
+[kind-name-violation] kind=SecurityposturePosture api=securityposture message=Posture: expected kind name is SecurityPosturePosture
+[kind-name-violation] kind=SecurityposturePostureDeployment api=securityposture message=PostureDeployment: expected kind name is SecurityPosturePostureDeployment
 [kind-name-violation] kind=Service api=serviceusage message=Service: the service prefix of API serviceusage (ServiceUsage) is pending approval in service-prefix-pending.yaml
 [kind-name-violation] kind=ServiceIdentity api=serviceusage message=ServiceIdentity: the service prefix of API serviceusage (ServiceUsage) is pending approval in service-prefix-pending.yaml
 [kind-name-violation] kind=TPUVirtualMachine api=tpu message=Node: expected kind name is TPUNode

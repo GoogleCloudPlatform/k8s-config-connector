@@ -80,6 +80,7 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 		edgecachepb.RegisterEdgeCacheServicesServerHandler,
 		edgecachepb.RegisterEdgeCacheOriginsServerHandler,
 		edgecachepb.RegisterEdgeCacheKeysetsServerHandler,
+		s.RegisterAgentGatewayHandler,
 		s.operations.RegisterOperationsPath("/v1/{prefix=**}/operations/{name}"))
 	if err != nil {
 		return nil, err

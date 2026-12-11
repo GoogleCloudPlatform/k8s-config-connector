@@ -41,3 +41,54 @@
   3. In `Export`, explicitly populated `obj.Spec.ParentRef` and `obj.Spec.ResourceID` from the resource identity.
 - **Impact**: Clean re-reconciliation with zero false diffs, and real-GCP golden logs recorded and verified for both minimal and maximal fixtures.
 
+### [2026-11-28] ManagedKafkaSchemaRegistry Parent and Location Modelling
+- **Context**: Triaging judgement queue and finalizing types for `ManagedKafkaSchemaRegistry`.
+- **Details**: `ManagedKafkaSchemaRegistry` is a regional project-parented resource (`projects/{project}/locations/{location}/schemaRegistries/{schema_registry}`).
+- **Resolution**: Modelled parent hierarchy by inlining `*parent.ProjectAndLocationRef` in `ManagedKafkaSchemaRegistrySpec` following `references/PARENT_AND_IDENTITY.md` (Case A). Replaced separate `ProjectRef` and `Location` fields. Resolved all `judgement_queue.yaml` entries (`untriaged-bulk-generation` and `location-or-parent-ref`) as edited. Controller and round-trip fuzzer verified.
+
+### [2026-11-28] ManagedKafkaSchemaRegistry Direct Controller, E2E Fixtures, and Resource ID Format
+- **Context**: Greenfield Step 2 implementation of direct controller, fuzzer, and E2E fixtures recorded against real GCP for `ManagedKafkaSchemaRegistry`.
+- **Problem**:
+  1. GCP SchemaRegistry instance ID does not allow hyphens `-`; only letters, numbers, and underscores `_` are permitted (`googleapi: Error 400: ... not in valid format, must be composed of letters, numbers, or underscores`). Using `${uniqueId}` with a hyphen separator in `metadata.name` caused creation to fail with 400.
+  2. `SchemaRegistry` does not have an Update RPC or mutable fields; it is immutable once created.
+- **Solution**:
+  1. Configured fixture names without hyphens: `metadata.name: managedkafkaschemaregistry${uniqueId}` for minimal and `spec.resourceID: schemaregistry_${uniqueId}` for maximal.
+  2. In `AdapterForObject`, ensured `common.NormalizeGreenfieldReferences(ctx, reader, obj, nil)` is called.
+  3. Omitted `update.yaml` as the resource has no mutable fields and no Update RPC. Recorded golden HTTP logs, identities, golden objects, and audit probe markers against real GCP.
+- **Impact**: Clean creation, re-reconciliation, and deletion with 7/7 HTTP Lifecycle checks passing.
+
+### [2026-11-29] ManagedKafkaSchemaRegistry MockGCP Implementation and Alignment
+- **Context**: Greenfield Step 3 implementation of MockGCP and alignment for `ManagedKafkaSchemaRegistry`.
+- **Details**:
+  1. Implemented `managedKafkaSchemaRegistry` in `mockgcp/mockmanagedkafka/schemaregistry.go` embedding `schemaregistrypb.UnimplementedManagedSchemaRegistryServer` from `cloud.google.com/go/managedkafka/schemaregistry/apiv1/schemaregistrypb`.
+  2. Implemented CRUD handlers: `GetSchemaRegistry`, `CreateSchemaRegistry`, `ListSchemaRegistries`, and `DeleteSchemaRegistry`.
+  3. Populated output-only `contexts` (`["projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/contexts/."]`) on write and read paths.
+  4. Registered gRPC server and HTTP client via `schemaregistrypb.RegisterManagedSchemaRegistryServer` and `schemaregistrypb.NewManagedSchemaRegistryClient` in `mockgcp/mockmanagedkafka/service.go`.
+  5. Added `ManagedKafkaSchemaRegistry` to supported GroupKinds in `config/tests/samples/create/harness.go`.
+  6. Generated `_http_mock.log` files and confirmed zero discrepancies against real GCP golden logs in both minimal and maximal fixtures (`TestGoldenLogAlignment` passes with zero errors).
+
+### [2026-12-10] ManagedKafkaSchemaConfig Prepopulation
+- **Context**: Greenfield Step 1a mechanical prepopulation for `ManagedKafkaSchemaConfig`.
+- **Details**:
+  1. Proto package is `google.cloud.managedkafka.schemaregistry.v1` (`message SchemaConfig`).
+  2. Added `--resource ManagedKafkaSchemaConfig:SchemaConfig` to `generate-types` (with `--prepopulate-resource`) and `generate-identity` in `apis/managedkafka/generate.sh`.
+  3. Generated types (`managedkafkaschemaconfig_types.go`), identity, reference, conformance test, and CRD YAML.
+  4. Added `ManagedKafkaSchemaConfig` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle` in strict alphabetical order.
+  5. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` for untriaged fields. All judgement queue entries left open for Step 1b triage.
+
+### [2026-12-10] ManagedKafkaSchemaConfig ParentRef and Judgement Queue Triage
+- **Context**: Greenfield Step 1b triage of judgement queue and finalization of direct KRM types and identity for `ManagedKafkaSchemaConfig`.
+- **Details**:
+  1. `ManagedKafkaSchemaConfig` is a child resource under `ManagedKafkaSchemaRegistry` (`projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/config/{subject}`).
+  2. Modelled parent hierarchy as required, immutable `spec.parentRef *ManagedKafkaSchemaRegistryRef` per single-parent rule (Case B in `references/PARENT_AND_IDENTITY.md`), removing `projectRef` and `location`.
+  3. Locked in canonical subject config pattern (`projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/config/{subject}`) via `--pattern` flag on `generate-identity` in `apis/managedkafka/generate.sh`.
+  4. The proto defines no output-only fields; verified `ObservedState` is commented out.
+  5. Resolved all judgement queue entries for `ManagedKafkaSchemaConfig` in `apis/managedkafka/judgement_queue.yaml`.
+  6. Re-recorded `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` for the replacement of `location` and `projectRef` with `parentRef`.
+  7. Verification tests in `tests/apichecks` and `apis/managedkafka` all pass.
+
+
+
+
+
+

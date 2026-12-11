@@ -1,0 +1,41 @@
+GET https://securitycentermanagement.googleapis.com/v1/organizations/${organizationID}/locations/global/securityHealthAnalyticsCustomModules/9820030160647834836?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "customConfig": {
+    "customOutput": {
+      "properties": [
+        {
+          "name": "rotation_period",
+          "valueExpression": {
+            "description": "Extracts updated key rotation period",
+            "expression": "resource.rotationPeriod",
+            "location": "output_updated.cel",
+            "title": "Updated Rotation Period Value"
+          }
+        }
+      ]
+    },
+    "description": "Updated maximal Security Health Analytics custom module description.",
+    "predicate": {
+      "description": "Checks whether key rotation period exceeds 60 days",
+      "expression": "resource.rotationPeriod \u003e duration('5184000s')",
+      "location": "predicate_updated.cel",
+      "title": "Updated Rotation Period Predicate"
+    },
+    "recommendation": "Updated maximal Security Health Analytics custom module recommendation.",
+    "resourceSelector": {
+      "resourceTypes": [
+        "cloudkms.googleapis.com/CryptoKey"
+      ]
+    },
+    "severity": 3
+  },
+  "displayName": "shacm_max_${uniqueId}",
+  "enablementState": 2,
+  "name": "organizations/${organizationID}/locations/global/securityHealthAnalyticsCustomModules/9820030160647834836",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}

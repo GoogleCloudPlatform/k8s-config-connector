@@ -1,0 +1,64 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# auto-merge-prepopulate: merge a prepopulate-only PR - from a graph that gates
+# on prepopulate (gates: [prepopulate, types-judgement]) - that is opted in,
+# handed to people and green. It is generated output (types, identity and an
+# untriaged judgement queue), reviewed at its head and never graded: the API
+# decisions are made, and graded, in types-judgement, and the Kind stays in
+# BLOCKED_KINDS until its release step. A PR carrying any later step's work
+# (its step/* labels) is not prepopulate-only, and needs auto-merge's good
+# grade.
+name: auto-merge-prepopulate
+description: Merge a prepopulate-only PR opted in, handed to people, with green checks
+on: pr
+order: 81
+when:
+  author: pool
+  labels:
+    all: [overseer/auto-merge, overseer/ready-for-human, step/gen-types]
+    none: [step/types-judgement, step/controller, step/mockgcp, step/mockgcp-alignment, step/release, do-not-merge/hold, overseer/stop, overseer/needs-human]
+  checks: green
+  mergeable: true
+  draft: false
+  changes-requested: false
+run:
+  recipe: merge
+  inputs:
+    # The approving review. prow reads commands in it, one per line, at
+    # the start of the line.
+    message: |
+      /lgtm
+      /approve
+
+      Approved for merge by the overseer: this prepopulate-only PR (generated types, identity and judgement queue, gated on its own) was reviewed at its head with no changes requested, its checks are green, and it is mergeable. The judgement queue is triaged in the types-judgement step.
+policy:
+  # No dedupe: an auto-merge the queue drops (a flaky check, a conflict)
+  # leaves the PR open with this rule's when still holding, so it runs
+  # again once the success cooldown is over. The merge recipe approves
+  # once per head and re-sets auto-merge, which puts the PR back in the
+  # queue. A PR in the queue gets nothing from any rule.
+  # A merge run that fails is almost always transient: the PR conflicted
+  # (another merged first) or a check was pending when it ran. A new head -
+  # care-rebase, a fix - ends any wait at once; at the same head the merge is
+  # tried again after 20m (a failure) or 30m (the queue dropped it). The
+  # give-up below still stops a PR after 6 runs at one head.
+  cooldown:
+    success: 30m
+    failure: 20m
+    reset-on: [head]
+  give-up:
+    attempts: 6
+    since: [head, pause]
+    comment: Pausing auto-merge after 6 attempts at this head. Take overseer/stop off to let the overseer try again, or merge it by hand.

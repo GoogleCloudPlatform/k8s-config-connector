@@ -15,6 +15,14 @@ rules:
   - list
   - watch
 - apiGroups:
+  - advisorynotifications.cnrm.cloud.google.com
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
   - agentidentity.cnrm.cloud.google.com
   resources:
   - '*'
@@ -943,6 +951,14 @@ rules:
   - list
   - watch
 - apiGroups:
+  - managedidentities.cnrm.cloud.google.com
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
   - managedkafka.cnrm.cloud.google.com
   resources:
   - '*'
@@ -1151,14 +1167,6 @@ rules:
   - list
   - watch
 - apiGroups:
-  - rapidmigrationassessment.cnrm.cloud.google.com
-  resources:
-  - '*'
-  verbs:
-  - get
-  - list
-  - watch
-- apiGroups:
   - recaptchaenterprise.cnrm.cloud.google.com
   resources:
   - '*'
@@ -1248,6 +1256,14 @@ rules:
   - watch
 - apiGroups:
   - servicedirectory.cnrm.cloud.google.com
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - servicemanagement.cnrm.cloud.google.com
   resources:
   - '*'
   verbs:
@@ -1400,14 +1416,6 @@ rules:
   - watch
 - apiGroups:
   - videostitcher.cnrm.cloud.google.com
-  resources:
-  - '*'
-  verbs:
-  - get
-  - list
-  - watch
-- apiGroups:
-  - vision.cnrm.cloud.google.com
   resources:
   - '*'
   verbs:

@@ -1,0 +1,33 @@
+apiVersion: netapp.cnrm.cloud.google.com/v1alpha1
+kind: NetappQuotaRule
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: netappquotarule-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  description: Updated quota rule description
+  diskLimitMIB: 200
+  labels:
+    env: staging
+  parentRef:
+    name: netappquotarule-dep-vol-${uniqueId}
+  target: "1001"
+  type: INDIVIDUAL_USER_QUOTA
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/us-central1/volumes/netappquotarule-dep-vol-${uniqueId}/quotaRules/netappquotarule-${uniqueId}
+  observedGeneration: 2
+  observedState:
+    createTime: "1970-01-01T00:00:00Z"
+    state: READY
+    stateDetails: Available for use

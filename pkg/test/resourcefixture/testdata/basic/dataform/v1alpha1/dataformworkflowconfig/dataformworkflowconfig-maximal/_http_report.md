@@ -4,7 +4,7 @@
 - **Resource Name:** `dfworkflowconfig-${uniqueId}`
 - **Source Log:** `_http.log` (19 total HTTP entries, 13 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:b2655e3c082a053c`
+- **Integrity Hash:** `sha256:9f487e3fd755cc22`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

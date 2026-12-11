@@ -1,0 +1,6 @@
+- caisURL: //securitycenter.googleapis.com/projects/${projectId}/securityHealthAnalyticsSettings/customModules/1061236012845705522
+  group: securitycenter.cnrm.cloud.google.com
+  kind: SecuritycenterSecurityHealthAnalyticsCustomModule
+  name: scsha-max-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1

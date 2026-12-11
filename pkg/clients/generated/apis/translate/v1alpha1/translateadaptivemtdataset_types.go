@@ -38,7 +38,7 @@ import (
 
 var _ = apiextensionsv1.JSON{}
 
-type TranslateAdaptiveMtDatasetSpec struct {
+type TranslateAdaptiveMTDatasetSpec struct {
 	/* The name of the dataset to show in the interface. The name can be up to 32 characters long and can consist only of ASCII Latin letters A-Z and a-z, underscores (_), and ASCII digits 0-9. */
 	// +optional
 	DisplayName *string `json:"displayName,omitempty"`
@@ -53,7 +53,7 @@ type TranslateAdaptiveMtDatasetSpec struct {
 	/* The project that this resource belongs to. */
 	ProjectRef v1alpha1.ResourceRef `json:"projectRef"`
 
-	/* The TranslateAdaptiveMtDataset name. If not given, the metadata.name will be used. */
+	/* The TranslateAdaptiveMTDataset name. If not given, the metadata.name will be used. */
 	// +optional
 	ResourceID *string `json:"resourceID,omitempty"`
 
@@ -74,11 +74,11 @@ type AdaptivemtdatasetObservedStateStatus struct {
 	UpdateTime *string `json:"updateTime,omitempty"`
 }
 
-type TranslateAdaptiveMtDatasetStatus struct {
+type TranslateAdaptiveMTDatasetStatus struct {
 	/* Conditions represent the latest available observations of the
-	   TranslateAdaptiveMtDataset's current state. */
+	   TranslateAdaptiveMTDataset's current state. */
 	Conditions []v1alpha1.Condition `json:"conditions,omitempty"`
-	/* A unique specifier for the TranslateAdaptiveMtDataset resource in GCP. */
+	/* A unique specifier for the TranslateAdaptiveMTDataset resource in GCP. */
 	// +optional
 	ExternalRef *string `json:"externalRef,omitempty"`
 
@@ -103,25 +103,25 @@ type TranslateAdaptiveMtDatasetStatus struct {
 // +kubebuilder:printcolumn:name="Status",JSONPath=".status.conditions[?(@.type=='Ready')].reason",type="string",description="The reason for the value in 'Ready'"
 // +kubebuilder:printcolumn:name="Status Age",JSONPath=".status.conditions[?(@.type=='Ready')].lastTransitionTime",type="date",description="The last transition time for the value in 'Status'"
 
-// TranslateAdaptiveMtDataset is the Schema for the translate API
+// TranslateAdaptiveMTDataset is the Schema for the translate API
 // +k8s:openapi-gen=true
-type TranslateAdaptiveMtDataset struct {
+type TranslateAdaptiveMTDataset struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`
 
-	Spec   TranslateAdaptiveMtDatasetSpec   `json:"spec,omitempty"`
-	Status TranslateAdaptiveMtDatasetStatus `json:"status,omitempty"`
+	Spec   TranslateAdaptiveMTDatasetSpec   `json:"spec,omitempty"`
+	Status TranslateAdaptiveMTDatasetStatus `json:"status,omitempty"`
 }
 
 // +k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object
 
-// TranslateAdaptiveMtDatasetList contains a list of TranslateAdaptiveMtDataset
-type TranslateAdaptiveMtDatasetList struct {
+// TranslateAdaptiveMTDatasetList contains a list of TranslateAdaptiveMTDataset
+type TranslateAdaptiveMTDatasetList struct {
 	metav1.TypeMeta `json:",inline"`
 	metav1.ListMeta `json:"metadata,omitempty"`
-	Items           []TranslateAdaptiveMtDataset `json:"items"`
+	Items           []TranslateAdaptiveMTDataset `json:"items"`
 }
 
 func init() {
-	SchemeBuilder.Register(&TranslateAdaptiveMtDataset{}, &TranslateAdaptiveMtDatasetList{})
+	SchemeBuilder.Register(&TranslateAdaptiveMTDataset{}, &TranslateAdaptiveMTDatasetList{})
 }

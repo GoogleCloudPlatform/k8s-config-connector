@@ -144,6 +144,10 @@ spec:
                     format: double
                     type: number
                 type: object
+              universalSettings:
+                description: Settings for keys that are configured through their Policy.
+                type: object
+                x-kubernetes-preserve-unknown-fields: true
               wafSettings:
                 description: Immutable. Settings specific to keys that can be used
                   for WAF (Web Application Firewall).

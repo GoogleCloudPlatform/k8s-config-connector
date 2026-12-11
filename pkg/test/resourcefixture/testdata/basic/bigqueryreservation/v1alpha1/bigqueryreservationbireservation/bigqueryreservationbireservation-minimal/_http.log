@@ -1,0 +1,113 @@
+# Phase: CREATE
+GET https://bigqueryreservation.googleapis.com/v1/projects/${projectId}/locations/us-west1/biReservation?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-west1%2FbiReservation
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "name": "projects/${projectNumber}/locations/us-west1/biReservation",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+PATCH https://bigqueryreservation.googleapis.com/v1/projects/${projectId}/locations/us-west1/biReservation?%24alt=json%3Benum-encoding%3Dint&updateMask=size
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: bi_reservation.name=projects%2F${projectId}%2Flocations%2Fus-west1%2FbiReservation
+
+{
+  "name": "projects/${projectId}/locations/us-west1/biReservation",
+  "size": "1073741824"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "name": "projects/${projectNumber}/locations/us-west1/biReservation",
+  "size": "1073741824",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+# Phase: UPDATE
+GET https://bigqueryreservation.googleapis.com/v1/projects/${projectId}/locations/us-west1/biReservation?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-west1%2FbiReservation
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "name": "projects/${projectNumber}/locations/us-west1/biReservation",
+  "size": "1073741824",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+PATCH https://bigqueryreservation.googleapis.com/v1/projects/${projectId}/locations/us-west1/biReservation?%24alt=json%3Benum-encoding%3Dint&updateMask=size
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: bi_reservation.name=projects%2F${projectId}%2Flocations%2Fus-west1%2FbiReservation
+
+{
+  "name": "projects/${projectId}/locations/us-west1/biReservation"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}
+
+---
+
+# Phase: DELETE
+GET https://bigqueryreservation.googleapis.com/v1/projects/${projectId}/locations/us-west1/biReservation?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-west1%2FbiReservation
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "name": "projects/${projectNumber}/locations/us-west1/biReservation",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}

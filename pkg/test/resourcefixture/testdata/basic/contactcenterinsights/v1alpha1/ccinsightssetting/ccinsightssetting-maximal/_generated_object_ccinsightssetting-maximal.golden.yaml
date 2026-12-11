@@ -1,0 +1,54 @@
+apiVersion: contactcenterinsights.cnrm.cloud.google.com/v1alpha1
+kind: CCInsightsSetting
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: ccinsightssetting-maximal-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  analysisConfig:
+    annotatorSelector:
+      runEntityAnnotator: false
+      runIntentAnnotator: false
+      runInterruptionAnnotator: false
+      runIssueModelAnnotator: false
+      runPhraseMatcherAnnotator: false
+      runQaAnnotator: false
+      runSentimentAnnotator: false
+      runSilenceAnnotator: false
+      runSummarizationAnnotator: true
+      summarizationConfig:
+        summarizationModel: BASELINE_MODEL_V2_0
+    runtimeIntegrationAnalysisPercentage: 20
+    uploadConversationAnalysisPercentage: 30
+  conversationTTL: 172800s
+  languageCode: en-GB
+  location: us-central1
+  projectRef:
+    external: ${projectId}
+  pubsubNotificationSettings:
+    create-conversation: projects/${projectId}/topics/test-topic-2
+  redactionConfig:
+    deidentifyTemplateRef:
+      external: projects/${projectId}/deidentifyTemplates/dummy-2
+    inspectTemplateRef:
+      external: projects/${projectId}/locations/us-central1/inspectTemplates/dummy-2
+  speechConfig:
+    speechRecognizerRef:
+      external: projects/${projectId}/locations/us-central1/recognizers/dummy-2
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/us-central1/settings
+  observedGeneration: 2
+  observedState:
+    createTime: "1970-01-01T00:00:00Z"
+    updateTime: "1970-01-01T00:00:00Z"

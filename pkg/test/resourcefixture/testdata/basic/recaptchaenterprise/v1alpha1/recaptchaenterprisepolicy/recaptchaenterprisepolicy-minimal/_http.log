@@ -1,0 +1,168 @@
+# Phase: CREATE
+GRPC /google.cloud.recaptchaenterprise.v1.RecaptchaEnterpriseService/CreateKey
+
+{
+  "key": {
+    "displayName": "display-name-${uniqueId}",
+    "universalSettings": {}
+  },
+  "parent": "projects/${projectId}"
+}
+
+OK
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "display-name-${uniqueId}",
+  "name": "projects/${projectNumber}/keys/${keyID}",
+  "universalSettings": {}
+}
+
+---
+
+GRPC /google.cloud.recaptchaenterprise.v1.RecaptchaEnterpriseService/GetKey
+
+{
+  "name": "projects/${projectId}/keys/${keyID}"
+}
+
+OK
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "display-name-${uniqueId}",
+  "name": "projects/${projectNumber}/keys/${keyID}",
+  "universalSettings": {}
+}
+
+---
+
+GRPC /google.cloud.recaptchaenterprise.v1.RecaptchaEnterpriseService/GetPolicy
+
+{
+  "name": "projects/${projectId}/keys/${keyID}/policy"
+}
+
+OK
+
+{
+  "clientSettings": {},
+  "name": "projects/${projectId}/keys/${keyID}/policy"
+}
+
+---
+
+GRPC /google.cloud.recaptchaenterprise.v1.RecaptchaEnterpriseService/UpdatePolicy
+
+{
+  "policy": {
+    "clientSettings": {
+      "allowAllDomains": true
+    },
+    "name": "projects/${projectId}/keys/${keyID}/policy"
+  },
+  "updateMask": "clientSettings"
+}
+
+OK
+
+{
+  "clientSettings": {
+    "allowAllDomains": true
+  },
+  "name": "projects/${projectId}/keys/${keyID}/policy"
+}
+
+---
+
+# Phase: UPDATE
+GRPC /google.cloud.recaptchaenterprise.v1.RecaptchaEnterpriseService/GetPolicy
+
+{
+  "name": "projects/${projectId}/keys/${keyID}/policy"
+}
+
+OK
+
+{
+  "clientSettings": {
+    "allowAllDomains": true
+  },
+  "name": "projects/${projectId}/keys/${keyID}/policy"
+}
+
+---
+
+GRPC /google.cloud.recaptchaenterprise.v1.RecaptchaEnterpriseService/UpdatePolicy
+
+{
+  "policy": {
+    "clientSettings": {
+      "allowedDomains": [
+        "example.com"
+      ]
+    },
+    "name": "projects/${projectId}/keys/${keyID}/policy"
+  },
+  "updateMask": "clientSettings"
+}
+
+OK
+
+{
+  "clientSettings": {
+    "allowedDomains": [
+      "example.com"
+    ]
+  },
+  "name": "projects/${projectId}/keys/${keyID}/policy"
+}
+
+---
+
+# Phase: DELETE
+GRPC /google.cloud.recaptchaenterprise.v1.RecaptchaEnterpriseService/GetPolicy
+
+{
+  "name": "projects/${projectId}/keys/${keyID}/policy"
+}
+
+OK
+
+{
+  "clientSettings": {
+    "allowedDomains": [
+      "example.com"
+    ]
+  },
+  "name": "projects/${projectId}/keys/${keyID}/policy"
+}
+
+---
+
+GRPC /google.cloud.recaptchaenterprise.v1.RecaptchaEnterpriseService/GetKey
+
+{
+  "name": "projects/${projectId}/keys/${keyID}"
+}
+
+OK
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "display-name-${uniqueId}",
+  "name": "projects/${projectNumber}/keys/${keyID}",
+  "universalSettings": {}
+}
+
+---
+
+GRPC /google.cloud.recaptchaenterprise.v1.RecaptchaEnterpriseService/DeleteKey
+
+{
+  "name": "projects/${projectId}/keys/${keyID}"
+}
+
+OK
+
+{}

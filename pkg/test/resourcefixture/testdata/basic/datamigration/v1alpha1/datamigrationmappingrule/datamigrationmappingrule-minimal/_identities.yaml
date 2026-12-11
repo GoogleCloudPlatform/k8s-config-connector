@@ -1,0 +1,12 @@
+- caisURL: //datamigration.googleapis.com/projects/${projectId}/locations/us-central1/conversionWorkspaces/datamigrationmappingrule-minimal-dep-${uniqueId}
+  group: datamigration.cnrm.cloud.google.com
+  kind: DatabaseMigrationConversionWorkspace
+  name: datamigrationmappingrule-minimal-dep-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1
+- caisURL: //datamigration.googleapis.com/projects/${projectId}/locations/us-central1/conversionWorkspaces/datamigrationmappingrule-minimal-dep-${uniqueId}/mappingRules/datamigrationmappingrule-minimal-${uniqueId}
+  group: datamigration.cnrm.cloud.google.com
+  kind: DataMigrationMappingRule
+  name: datamigrationmappingrule-minimal-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1

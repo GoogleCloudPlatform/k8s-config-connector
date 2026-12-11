@@ -53,16 +53,19 @@ ${CONTROLLERBUILDER} generate-types \
   --api-version networkconnectivity.cnrm.cloud.google.com/v1alpha1 \
   --prepopulate-resource \
   --resource NetworkConnectivityDestination:Destination \
+  --resource NetworkConnectivityGroup:Group \
   --resource NetworkConnectivityPolicyBasedRoute:PolicyBasedRoute \
+  --resource NetworkConnectivityServiceClass:ServiceClass \
   --resource NetworkConnectivityServiceConnectionToken:ServiceConnectionToken
 
 ${CONTROLLERBUILDER} generate-identity \
   --proto-source-path ${REPO_ROOT}/.build/googleapis-e7513c828b8db536fa12fc5493d541f323aedf90.pb \
   --service google.cloud.networkconnectivity.v1 \
   --api-version networkconnectivity.cnrm.cloud.google.com/v1alpha1 \
-  --resource NetworkConnectivityMulticloudDataTransferConfig:MulticloudDataTransferConfig \
   --resource NetworkConnectivityDestination:Destination \
+  --resource NetworkConnectivityGroup:Group \
   --resource NetworkConnectivityPolicyBasedRoute:PolicyBasedRoute \
+  --resource NetworkConnectivityServiceClass:ServiceClass \
   --resource NetworkConnectivityServiceConnectionToken:ServiceConnectionToken
 
 ${CONTROLLERBUILDER} generate-mapper \

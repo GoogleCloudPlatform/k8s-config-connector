@@ -142,3 +142,50 @@ spec:
 		})
 	}
 }
+
+func TestData_IsNonDeletable(t *testing.T) {
+	tests := []struct {
+		kind string
+		want bool
+	}{
+		{kind: "AdvisoryNotificationsSetting", want: true},
+		{kind: "AIPlatformMetadataSchema", want: true},
+		{kind: "AIPlatformRAGEngineConfig", want: true},
+		{kind: "APIQuotaPreference", want: true},
+		{kind: "APIQuotaAdjusterSettings", want: true},
+		{kind: "AppHubBoundary", want: true},
+		{kind: "ArtifactRegistryProjectSettings", want: true},
+		{kind: "BackupDRDataSource", want: true},
+		{kind: "BigQueryReservationBIReservation", want: true},
+		{kind: "CCInsightsSetting", want: true},
+		{kind: "DataformConfig", want: true},
+		{kind: "DialogflowCXGenerativeSetting", want: true},
+		{kind: "DiscoveryEngineACLConfig", want: true},
+		{kind: "DiscoveryEngineUserStore", want: true},
+		{kind: "DiscoveryEngineWidgetConfig", want: true},
+		{kind: "FirestoreField", want: true},
+		{kind: "IAPSettings", want: true},
+		{kind: "MigrationCenterSetting", want: true},
+		{kind: "ReCAPTCHAEnterprisePolicy", want: true},
+		{kind: "RetailCatalog", want: true},
+		{kind: "StorageControlFolderIntelligenceConfig", want: true},
+		{kind: "SpeechConfig", want: true},
+		{kind: "LoggingCMEKSetting", want: true},
+		{kind: "LoggingSetting", want: true},
+		{kind: "TasksCMEKConfig", want: true},
+		{kind: "ObservabilitySetting", want: true},
+		{kind: "APIKeysKey", want: false},
+		{kind: "PrivateCACertificateAuthority", want: false},
+		{kind: "SecretManagerSecretVersion", want: false},
+		{kind: "ServiceNetworkingConnection", want: false},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.kind, func(t *testing.T) {
+			d := &Data{PrimaryCreate: &KRMResource{Kind: tc.kind}}
+			if got := d.IsNonDeletable(); got != tc.want {
+				t.Errorf("IsNonDeletable() for %q = %v, want %v", tc.kind, got, tc.want)
+			}
+		})
+	}
+}

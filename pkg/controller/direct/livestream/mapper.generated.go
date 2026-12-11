@@ -25,6 +25,7 @@ package livestream
 
 import (
 	pb "cloud.google.com/go/video/livestream/apiv1/livestreampb"
+	krmcomputerefs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/refs"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/livestream/v1alpha1"
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
@@ -166,6 +167,78 @@ func Channel_Output_ToProto(mapCtx *direct.MapContext, in *krm.Channel_Output) *
 	}
 	out := &pb.Channel_Output{}
 	out.Uri = direct.ValueOf(in.URI)
+	return out
+}
+func Clip_ClipManifest_FromProto(mapCtx *direct.MapContext, in *pb.Clip_ClipManifest) *krm.Clip_ClipManifest {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Clip_ClipManifest{}
+	out.ManifestKey = direct.LazyPtr(in.GetManifestKey())
+	// MISSING: OutputURI
+	return out
+}
+func Clip_ClipManifest_ToProto(mapCtx *direct.MapContext, in *krm.Clip_ClipManifest) *pb.Clip_ClipManifest {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Clip_ClipManifest{}
+	out.ManifestKey = direct.ValueOf(in.ManifestKey)
+	// MISSING: OutputURI
+	return out
+}
+func Clip_ClipManifestObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Clip_ClipManifest) *krm.Clip_ClipManifestObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Clip_ClipManifestObservedState{}
+	// MISSING: ManifestKey
+	out.OutputURI = direct.LazyPtr(in.GetOutputUri())
+	return out
+}
+func Clip_ClipManifestObservedState_ToProto(mapCtx *direct.MapContext, in *krm.Clip_ClipManifestObservedState) *pb.Clip_ClipManifest {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Clip_ClipManifest{}
+	// MISSING: ManifestKey
+	out.OutputUri = direct.ValueOf(in.OutputURI)
+	return out
+}
+func Clip_Slice_FromProto(mapCtx *direct.MapContext, in *pb.Clip_Slice) *krm.Clip_Slice {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Clip_Slice{}
+	out.TimeSlice = Clip_TimeSlice_FromProto(mapCtx, in.GetTimeSlice())
+	return out
+}
+func Clip_Slice_ToProto(mapCtx *direct.MapContext, in *krm.Clip_Slice) *pb.Clip_Slice {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Clip_Slice{}
+	if oneof := Clip_TimeSlice_ToProto(mapCtx, in.TimeSlice); oneof != nil {
+		out.Kind = &pb.Clip_Slice_TimeSlice{TimeSlice: oneof}
+	}
+	return out
+}
+func Clip_TimeSlice_FromProto(mapCtx *direct.MapContext, in *pb.Clip_TimeSlice) *krm.Clip_TimeSlice {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Clip_TimeSlice{}
+	out.MarkinTime = direct.StringTimestamp_FromProto(mapCtx, in.GetMarkinTime())
+	out.MarkoutTime = direct.StringTimestamp_FromProto(mapCtx, in.GetMarkoutTime())
+	return out
+}
+func Clip_TimeSlice_ToProto(mapCtx *direct.MapContext, in *krm.Clip_TimeSlice) *pb.Clip_TimeSlice {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Clip_TimeSlice{}
+	out.MarkinTime = direct.StringTimestamp_ToProto(mapCtx, in.MarkinTime)
+	out.MarkoutTime = direct.StringTimestamp_ToProto(mapCtx, in.MarkoutTime)
 	return out
 }
 func DvrSession_DvrManifest_FromProto(mapCtx *direct.MapContext, in *pb.DvrSession_DvrManifest) *krm.DvrSession_DvrManifest {
@@ -610,6 +683,60 @@ func LiveStreamChannelSpec_ToProto(mapCtx *direct.MapContext, in *krm.LiveStream
 	out.StaticOverlays = direct.Slice_ToProto(mapCtx, in.StaticOverlays, StaticOverlay_ToProto)
 	return out
 }
+func LiveStreamClipObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Clip) *krm.LiveStreamClipObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.LiveStreamClipObservedState{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.StartTime = direct.StringTimestamp_FromProto(mapCtx, in.GetStartTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	out.Error = direct.Status_FromProto(mapCtx, in.GetError())
+	out.ClipManifests = direct.Slice_FromProto(mapCtx, in.ClipManifests, Clip_ClipManifestObservedState_FromProto)
+	return out
+}
+func LiveStreamClipObservedState_ToProto(mapCtx *direct.MapContext, in *krm.LiveStreamClipObservedState) *pb.Clip {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Clip{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.StartTime = direct.StringTimestamp_ToProto(mapCtx, in.StartTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	out.State = direct.Enum_ToProto[pb.Clip_State](mapCtx, in.State)
+	out.Error = direct.Status_ToProto(mapCtx, in.Error)
+	out.ClipManifests = direct.Slice_ToProto(mapCtx, in.ClipManifests, Clip_ClipManifestObservedState_ToProto)
+	return out
+}
+func LiveStreamClipSpec_FromProto(mapCtx *direct.MapContext, in *pb.Clip) *krm.LiveStreamClipSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.LiveStreamClipSpec{}
+	// MISSING: Name
+	out.Labels = in.Labels
+	out.OutputURI = direct.LazyPtr(in.GetOutputUri())
+	out.Slices = direct.Slice_FromProto(mapCtx, in.Slices, Clip_Slice_FromProto)
+	out.ClipManifests = direct.Slice_FromProto(mapCtx, in.ClipManifests, Clip_ClipManifest_FromProto)
+	out.OutputType = direct.Enum_FromProto(mapCtx, in.GetOutputType())
+	return out
+}
+func LiveStreamClipSpec_ToProto(mapCtx *direct.MapContext, in *krm.LiveStreamClipSpec) *pb.Clip {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Clip{}
+	// MISSING: Name
+	out.Labels = in.Labels
+	out.OutputUri = direct.ValueOf(in.OutputURI)
+	out.Slices = direct.Slice_ToProto(mapCtx, in.Slices, Clip_Slice_ToProto)
+	out.ClipManifests = direct.Slice_ToProto(mapCtx, in.ClipManifests, Clip_ClipManifest_ToProto)
+	out.OutputType = direct.Enum_ToProto[pb.Clip_OutputType](mapCtx, in.OutputType)
+	return out
+}
 func LiveStreamDVRSessionObservedState_FromProto(mapCtx *direct.MapContext, in *pb.DvrSession) *krm.LiveStreamDVRSessionObservedState {
 	if in == nil {
 		return nil
@@ -708,6 +835,46 @@ func LiveStreamInputSpec_ToProto(mapCtx *direct.MapContext, in *krm.LiveStreamIn
 	out.Tier = direct.Enum_ToProto[pb.Input_Tier](mapCtx, in.Tier)
 	out.PreprocessingConfig = PreprocessingConfig_ToProto(mapCtx, in.PreprocessingConfig)
 	out.SecurityRules = InputSecurityRule_ToProto(mapCtx, in.SecurityRules)
+	return out
+}
+func LiveStreamPoolObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Pool) *krm.LiveStreamPoolObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.LiveStreamPoolObservedState{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	return out
+}
+func LiveStreamPoolObservedState_ToProto(mapCtx *direct.MapContext, in *krm.LiveStreamPoolObservedState) *pb.Pool {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Pool{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	return out
+}
+func LiveStreamPoolSpec_FromProto(mapCtx *direct.MapContext, in *pb.Pool) *krm.LiveStreamPoolSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.LiveStreamPoolSpec{}
+	// MISSING: Name
+	out.Labels = in.Labels
+	out.NetworkConfig = Pool_NetworkConfig_FromProto(mapCtx, in.GetNetworkConfig())
+	return out
+}
+func LiveStreamPoolSpec_ToProto(mapCtx *direct.MapContext, in *krm.LiveStreamPoolSpec) *pb.Pool {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Pool{}
+	// MISSING: Name
+	out.Labels = in.Labels
+	out.NetworkConfig = Pool_NetworkConfig_ToProto(mapCtx, in.NetworkConfig)
 	return out
 }
 func LogConfig_FromProto(mapCtx *direct.MapContext, in *pb.LogConfig) *krm.LogConfig {
@@ -812,6 +979,26 @@ func NormalizedResolution_ToProto(mapCtx *direct.MapContext, in *krm.NormalizedR
 	out := &pb.NormalizedResolution{}
 	out.W = direct.ValueOf(in.W)
 	out.H = direct.ValueOf(in.H)
+	return out
+}
+func Pool_NetworkConfig_FromProto(mapCtx *direct.MapContext, in *pb.Pool_NetworkConfig) *krm.Pool_NetworkConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Pool_NetworkConfig{}
+	if in.GetPeeredNetwork() != "" {
+		out.PeeredNetworkRef = &krmcomputerefs.ComputeNetworkRef{External: in.GetPeeredNetwork()}
+	}
+	return out
+}
+func Pool_NetworkConfig_ToProto(mapCtx *direct.MapContext, in *krm.Pool_NetworkConfig) *pb.Pool_NetworkConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Pool_NetworkConfig{}
+	if in.PeeredNetworkRef != nil {
+		out.PeeredNetwork = in.PeeredNetworkRef.External
+	}
 	return out
 }
 func PreprocessingConfig_FromProto(mapCtx *direct.MapContext, in *pb.PreprocessingConfig) *krm.PreprocessingConfig {

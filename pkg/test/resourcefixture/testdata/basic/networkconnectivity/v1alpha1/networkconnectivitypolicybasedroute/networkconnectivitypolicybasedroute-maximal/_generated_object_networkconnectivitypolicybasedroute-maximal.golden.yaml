@@ -1,0 +1,44 @@
+apiVersion: networkconnectivity.cnrm.cloud.google.com/v1alpha1
+kind: NetworkConnectivityPolicyBasedRoute
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 1
+  labels:
+    cnrm-test: "true"
+  name: networkconnectivitypolicybasedroute-maximal-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  description: A maximal policy based route test
+  filter:
+    destRange: 192.168.0.0/16
+    ipProtocol: TCP
+    protocolVersion: IPV4
+    srcRange: 10.0.0.0/24
+  labels:
+    env: test
+    owner: kcc
+  networkRef:
+    name: ${networkID}
+  nextHopOtherRoutes: DEFAULT_ROUTING
+  priority: 2000
+  projectRef:
+    external: ${projectId}
+  virtualMachine:
+    tags:
+    - tag-a
+    - tag-b
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/global/policyBasedRoutes/networkconnectivitypolicybasedroute-maximal-${uniqueId}
+  observedGeneration: 1
+  observedState:
+    createTime: "1970-01-01T00:00:00Z"
+    kind: networkconnectivity#policyBasedRoute
+    updateTime: "1970-01-01T00:00:00Z"

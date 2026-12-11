@@ -63,8 +63,5 @@ func netappReplicationFuzzer() fuzztesting.KRMFuzzer {
 	// Identity / Special fields
 	f.Unimplemented_Identity(".name")
 
-	// Unimplemented / Not Yet Triaged fields
-	f.Unimplemented_NotYetTriaged(".destination_volume_parameters.tiering_policy.tier_action")
-
 	return f
 }

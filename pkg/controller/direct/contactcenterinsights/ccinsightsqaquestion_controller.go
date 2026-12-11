@@ -1,4 +1,4 @@
-// Copyright 2025 Google LLC
+// Copyright 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -68,6 +68,10 @@ func (m *modelQaQuestion) AdapterForObject(ctx context.Context, op *directbase.A
 	}
 	id := i.(*krm.CCInsightsQaQuestionIdentity)
 
+	if err := common.NormalizeGreenfieldReferences(ctx, reader, obj, nil); err != nil {
+		return nil, fmt.Errorf("normalizing references: %w", err)
+	}
+
 	// Get contactcenterinsights GCP client
 	gcpClient, err := m.client(ctx)
 	if err != nil {
@@ -127,6 +131,10 @@ func (a *QaQuestionAdapter) Find(ctx context.Context) (bool, error) {
 	log := klog.FromContext(ctx)
 	log.V(2).Info("getting QaQuestion", "name", a.id)
 
+	if !a.id.HasIdentitySpecified() {
+		return false, nil
+	}
+
 	req := &contactcenterinsightspb.GetQaQuestionRequest{
 		Name: a.id.String(),
 	}
@@ -163,14 +171,19 @@ func (a *QaQuestionAdapter) Create(ctx context.Context, createOp *directbase.Cre
 	if err != nil {
 		return fmt.Errorf("creating QaQuestion %s: %w", a.id, err)
 	}
-	log.V(2).Info("successfully created QaQuestion", "name", a.id)
+	log.V(2).Info("successfully created QaQuestion", "name", created.GetName())
 
 	status := &krm.CCInsightsQaQuestionStatus{}
 	status.ObservedState = CCInsightsQaQuestionObservedState_FromProto(mapCtx, created)
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
-	status.ExternalRef = direct.LazyPtr(a.id.String())
+	createdID := *a.id
+	createdName := created.GetName()
+	if slash := strings.LastIndex(createdName, "/"); slash != -1 {
+		createdID.QaQuestion = createdName[slash+1:]
+	}
+	status.ExternalRef = direct.LazyPtr(createdID.String())
 	return createOp.UpdateStatus(ctx, status, nil)
 }
 
@@ -247,6 +260,10 @@ func (a *QaQuestionAdapter) Export(ctx context.Context) (*unstructured.Unstructu
 func (a *QaQuestionAdapter) Delete(ctx context.Context, deleteOp *directbase.DeleteOperation) (bool, error) {
 	log := klog.FromContext(ctx)
 	log.V(2).Info("deleting QaQuestion", "name", a.id)
+
+	if !a.id.HasIdentitySpecified() {
+		return true, nil
+	}
 
 	req := &contactcenterinsightspb.DeleteQaQuestionRequest{
 		Name: a.id.String(),

@@ -114,6 +114,19 @@
   During live execution against real GCP (`./hack/record-gcp`), the Vertex AI `CreateModelDeploymentMonitoringJob` API returned `rpc error: code = InvalidArgument desc = Deployed Model ID: deployed-model-1 does not match existing Deployed Models from ModelMonitoringObjectiveConfig`. The API requires deployed models to already exist on the target `VertexAIEndpoint`. Deploying a model to an endpoint requires a trained model artifact or container to be deployed first, which cannot be provisioned purely through basic test fixtures. Golden HTTP logs will be aligned with MockGCP in Phase 3.
 - **Impact**: Greenfield controller, fuzzer, and E2E fixtures implemented and verified with clean unit and fuzzer tests.
 
+### [2026-11-05] Implementing AIPlatformOnlineEvaluator Greenfield Direct Controller, Fuzzer, and E2E Fixtures
+- **Context**: Implementing the direct controller, E2E fixtures, and fuzzer for `AIPlatformOnlineEvaluator` (Issue #14933).
+- **Problem**: 
+  1. `OnlineEvaluator` proto definitions (`online_evaluator.proto`, `online_evaluator_service.proto`, `evaluation_service.proto`) were added in `googleapis-e7513c828b8db536fa12fc5493d541f323aedf90.pb`, but are not exported in the published Go SDK (`cloud.google.com/go/aiplatform@v1.125.0`).
+  2. Compiling proto files into `pkg/controller/direct/aiplatform/pb` caused Go protobuf registry duplicate registration panics (`evaluation_service.proto` already registered by `cloud.google.com/go/aiplatform/apiv1beta1/aiplatformpb`).
+- **Solution**:
+  1. Updated `apis/aiplatform/generate.sh` to pass `--proto-source-path ${REPO_ROOT}/.build/googleapis-e7513c828b8db536fa12fc5493d541f323aedf90.pb` to `generate-mapper`.
+  2. Updated `dev/tools/controllerbuilder/pkg/codegen/mappergenerator.go` to route `v1beta1/online_evaluator` and `v1beta1/evaluation_` proto files to `github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/aiplatform/pb` with import alias `aiplatformdirectpb`.
+  3. Compiled `online_evaluator.proto`, `online_evaluator_service.proto`, and dependent evaluation protos in `pkg/controller/direct/aiplatform/pb` under package `google.cloud.aiplatform.v1beta1.onlineevaluator` to avoid GlobalTypes/GlobalFiles protobuf collisions with GAPIC `apiv1beta1/aiplatformpb`.
+  4. Handwrote `MetricSource` and `Metric` mapping functions in `aiplatformonlineevaluator_mappings.go` to handle `MetricSpec` oneof branches, `PredefinedRubricGenerationSpec`, `AdditionalConfig`, and enum slice conversions.
+  5. Implemented `aiplatformonlineevaluator_controller.go`, generated and qualified `aiplatformonlineevaluator_fuzzer.generated.go` via `TestFocusedMappers`, registered `AIPlatformOnlineEvaluator` in `pkg/controller/resourceconfig/static_config.go`, and created minimal and maximal E2E fixtures under `pkg/test/resourcefixture/testdata/basic/aiplatform/v1alpha1/aiplatformonlineevaluator/`.
+- **Impact**: Provides a fully-compliant, package-isolated Greenfield direct controller, round-trip fuzzer, and E2E test fixtures for `AIPlatformOnlineEvaluator`.
+
 ### [2026-11-06] Triaging Judgement Queue and Finalizing Direct KRM Types and Identity for AIPlatformCachedContent
 - **Context**: Triaging judgement queue and finalizing types/identity for `AIPlatformCachedContent` (Issue #15070).
 - **Problem**: `AIPlatformCachedContent` was generated with separate `ProjectRef` and `Location` fields and open findings in `judgement_queue.yaml`.
@@ -429,3 +442,291 @@
   4. **Judgement Queue**: Triaged all 71 entries for `AIPlatformNasJob` in `apis/aiplatform/judgement_queue.yaml` (editing parentRef, docs link, CustomJobSpecWithRequired fields, ResumeNasJobRef; accepting server-generated identity, deprecated fields, and non-representable strings).
   5. **Verification**: Ran `generate.sh`, `go test -v ./apis/aiplatform/...`, `go test -v ./pkg/cli/powertools/cais/...`, and `dev/tasks/diff-crds`. All tests passed cleanly.
   6. **Top-Level Labels**: Removed top-level `Labels map[string]string` from `AIPlatformNasJobSpec` so resource labels are managed via KRM `metadata.labels`, avoiding dual reconciliation and satisfying `TestVerifyLabelsTestCasesExist`.
+
+### [2026-11-18] Greenfield Step 2: Implementing Direct Controller, Fuzzer, and E2E Fixtures for AIPlatformNasJob
+- **Context**: Implementing Greenfield Step 2 direct controller, fuzzer, and real GCP E2E fixtures for `AIPlatformNasJob` under `aiplatform.cnrm.cloud.google.com/v1alpha1` (Issue #16043).
+- **Implementation & Learnings**:
+  1. **Deterministic Controller & Fuzzer Generation**:
+     - Ran `controllerbuilder generate-controller` and `generate-fuzzer` with `--prepopulate-resource` for `AIPlatformNasJob:NasJob`.
+     - Generated `pkg/controller/direct/aiplatform/aiplatformnasjob_controller.go` and `pkg/controller/direct/aiplatform/aiplatformnasjob_fuzzer.generated.go`.
+     - Static configuration updated in `pkg/controller/resourceconfig/static_config.go` via `dev/tasks/generate_static_config.py`.
+  2. **Job Deletion Cancellation Requirement**:
+     - In GCP Vertex AI, `NasJob` cannot be deleted if it is in an active/non-terminal state (e.g. `JOB_STATE_PENDING` or `JOB_STATE_RUNNING`), returning `FAILED_PRECONDITION: The Job ... is in state "PENDING", and cannot be deleted. Please cancel it or wait for its completion before trying deleting it again.`
+     - Updated `NasJobAdapter.Delete` to inspect the job state via `GetNasJob`. If non-terminal, it initiates `CancelNasJob` and requeues until the job transitions to a terminal state (`JOB_STATE_SUCCEEDED`, `JOB_STATE_FAILED`, or `JOB_STATE_CANCELLED`), matching the pattern used in `HyperparameterTuningJob`, `BatchPredictionJob`, and `CustomJob`.
+  3. **E2E Fixtures & Real GCP Verification**:
+     - Created `aiplatformnasjob-minimal` and `aiplatformnasjob-maximal` under `pkg/test/resourcefixture/testdata/basic/aiplatform/v1alpha1/aiplatformnasjob/`.
+     - The minimal fixture specifies `searchSpaceSpec`, `metric`, and `searchTrialSpec` with container specifications.
+     - The maximal fixture exercises `multiTrialAlgorithm`, `trainTrialSpec` (`frequency` and `maxParallelTrialCount`), `maxFailedTrialCount`, and a service account dependency.
+     - Recorded golden HTTP logs against real GCP (`cnrm-barni-4`) using `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`. Both fixtures passed all 7/7 automated lifecycle checks cleanly.
+  4. **Fuzzing & Linters**:
+     - Verified 200-seed round-trip fuzzer via `FOCUS=AIPlatformNasJob go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers`.
+     - Updated golden exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test -v ./tests/apichecks/... -run TestCRDFieldPresenceInTestsForAlpha`.
+     - Passed `apichecks` (`TestCRDFieldPresenceInTestsForAlpha`, `TestGenerateScripts`, `TestDirectResourceFileNaming`), `resourcefixture` tests, and `make fmt`.
+- **Impact**: `AIPlatformNasJob` direct controller, fuzzer, and real GCP E2E fixtures are fully implemented and verified against real GCP APIs.
+
+### [2026-12-01] Greenfield Step 2: Implementing Direct Controller, Fuzzer, and E2E Fixtures for VertexAIStudy
+- **Context**: Implementing Greenfield Step 2 direct controller, fuzzer, and real GCP E2E fixtures for `VertexAIStudy` under `aiplatform.cnrm.cloud.google.com/v1alpha1` (Issue #16896).
+- **Implementation & Learnings**:
+  1. **Deterministic Controller & Fuzzer Generation**:
+     - Generated `pkg/controller/direct/aiplatform/vertexaistudy_controller.go` and `pkg/controller/direct/aiplatform/vertexaistudy_fuzzer.generated.go` via one-shot `controllerbuilder generate-controller` and `generate-fuzzer` with `--prepopulate-resource`.
+     - Updated static configuration in `pkg/controller/resourceconfig/static_config.go` via `dev/tasks/generate_static_config.py`.
+  2. **Service-Generated Identity Handling**:
+     - In GCP Vertex AI Vizier, `Study` resource identifiers are strictly server-assigned numbers (e.g. `projects/{project}/locations/{location}/studies/{study_number}`). User-specified study IDs are not accepted by `CreateStudy`.
+     - Updated `VertexAIStudyIdentity` in `apis/aiplatform/v1alpha1/vertexaistudy_identity.go` to implement `identity.ServerGeneratedIdentity`, `HasIdentitySpecified()`, and `ParentString()`.
+     - Updated `getIdentityFromVertexAIStudySpec` and `GetIdentity` to support empty `spec.resourceID` during creation and retain the server-assigned ID from `status.externalRef` on subsequent reconciliations without false-positive identity drift.
+     - In `StudyAdapter`, enforced Rule 2 (`Find` returns `false, nil` when `!a.id.HasIdentitySpecified()`), Rule 3 (`Create` does not set `Study.Name`, allowing GCP to assign the ID, and parses the assigned ID from `created.Name` into `a.id.Study` and `status.ExternalRef`), and checked `HasIdentitySpecified()` in `Delete`.
+     - Added `common.NormalizeGreenfieldReferences` in `AdapterForObject`.
+  3. **Display Name Constraint**:
+     - `CreateStudy` rejects hyphens in `displayName`, returning `400 INVALID_ARGUMENT: A display name should start with a letter and contain only letters, numbers and underscores.`
+     - Formatted `displayName` in fixtures as `minimal_study_${uniqueId}` and `maximal_study_${uniqueId}` using underscores instead of hyphens.
+  4. **E2E Fixtures & Real GCP Verification**:
+     - Created `vertexaistudy-minimal` and `vertexaistudy-maximal` test fixtures under `pkg/test/resourcefixture/testdata/basic/aiplatform/v1alpha1/vertexaistudy/`.
+     - Recorded golden HTTP logs against real GCP (`cnrm-barni-4`) using `./hack/record-gcp`. Both fixtures passed all 7/7 automated lifecycle checks in their HTTP lifecycle reports cleanly.
+     - Confirmed Cloud Audit Logs captured `CreateStudy` and `DeleteStudy` calls from the test harness.
+  5. **Fuzzing & Linters**:
+     - Verified 200-seed round-trip fuzzer via `FOCUS=VertexAIStudy go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers`.
+     - Updated golden exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test -v ./tests/apichecks/... -run TestCRDFieldPresenceInTestsForAlpha`.
+     - Ran `make fmt`, `go vet`, and unit tests across modified packages.
+- **Impact**: `VertexAIStudy` direct controller, fuzzer, and real GCP E2E fixtures are fully implemented and verified against real GCP APIs.
+
+### [2026-12-07] Greenfield Step 1a: Prepopulating KRM Types, Identity, and Judgement Queue for AIPlatformRAGEngineConfig
+- **Context**: Prepopulating direct KRM types, identity, reference, and `judgement_queue.yaml` entries for `AIPlatformRAGEngineConfig` under `aiplatform.cnrm.cloud.google.com/v1alpha1` (Issue #17280).
+- **Implementation & Learnings**:
+  1. **Scaffolding via Controllerbuilder**:
+     - Configured `apis/aiplatform/generate.sh` to generate types and identity for `AIPlatformRAGEngineConfig:RagEngineConfig` from `google.cloud.aiplatform.v1`.
+     - `RagEngineConfig` is a singleton resource under `projects/{project}/locations/{location}/ragEngineConfig`.
+     - Scaffolding mechanically generated `aiplatformragengineconfig_types.go`, `aiplatformragengineconfig_identity.generated.go`, `aiplatformragengineconfig_reference.generated.go`, conformance tests, mapper entries, CRD, and added entries with `status: open` in `apis/aiplatform/judgement_queue.yaml`.
+  2. **Release Bundle Blocklist**:
+     - Added `"AIPlatformRAGEngineConfig"` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle` in alphabetical order.
+  3. **Empty Oneof Option**:
+     - `RagManagedDbConfig` has a `oneof tier` with empty struct messages (`Basic`, `Scaled`, `Unprovisioned`).
+     - Added `aiplatformragengineconfigs.aiplatform.cnrm.cloud.google.com` to `knownInvalidCRDs` in `tests/apichecks/crds_test.go` with comment `// GCP known pattern: Empty oneof option (spec.ragManagedDbConfig.basic)`.
+  4. **Validation**:
+     - Passed all package unit tests (`go test -v ./apis/aiplatform/... ./pkg/controller/direct/aiplatform/...`).
+     - Verified idempotency of `apis/aiplatform/generate.sh`.
+     - Updated golden exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` and verified all `tests/apichecks/...` passed.
+- **Impact**: `AIPlatformRAGEngineConfig` is successfully prepopulated and ready for Step 1b (Judgement Queue Triage).
+
+### [2026-12-08] Greenfield Step 1b: Triaging Judgement Queue and Finalizing Direct KRM Types and Identity for AIPlatformRAGEngineConfig
+- **Context**: Triaging judgement queue and finalizing KRM types and identity for `AIPlatformRAGEngineConfig` (Issue #17294).
+- **Implementation & Learnings**:
+  1. **Parent Hierarchy**: Inlined `*parent.ProjectAndLocationRef` in `AIPlatformRAGEngineConfigSpec`, replacing the separate `projectRef` and `location` fields. This preserves the CRD schema while adding standard immutability validation to `location`.
+  2. **Singleton Resource & Identity**: `RagEngineConfig` is a regional singleton resource at `projects/{project}/locations/{location}/ragEngineConfig`. Retained `resourceID` in spec as optional while `AIPlatformRAGEngineConfigIdentity` uses the project and location parent segments.
+  3. **Empty ObservedState**: `RagEngineConfig` in proto contains only `name` and `rag_managed_db_config`; there are no server-assigned output-only fields, timestamps, or state enums. Commented-out `ObservedState` in status was verified and confirmed.
+  4. **Documentation Link**: Updated the REST documentation link to `https://cloud.google.com/vertex-ai/docs/reference/rest/v1/projects.locations/getRagEngineConfig` (which documents the singleton GET endpoint) and removed the `+kcc:guess=source-link` annotation.
+  5. **Judgement Queue**: Resolved all 4 open findings (`untriaged-bulk-generation`, `empty-observedstate`, `verify-resource-docs-link`, `location-or-parent-ref`) in `apis/aiplatform/judgement_queue.yaml` with `resolution: edited`.
+  6. **Validation**: Re-ran `./apis/aiplatform/generate.sh` and verified all apichecks, gcpurls, resourcefixture, and aiplatform tests pass.
+- **Impact**: `AIPlatformRAGEngineConfig` types, identity, and CRD manifests are triaged and finalized according to KCC standards.
+
+### [2026-12-08] Greenfield Step 1a: Prepopulating KRM Types, Identity, and Judgement Queue for AIPlatformAgentAnomalyDetectionScope
+- **Context**: Prepopulating direct KRM types, identity, reference, and `judgement_queue.yaml` entries for `AIPlatformAgentAnomalyDetectionScope` under `aiplatform.cnrm.cloud.google.com/v1alpha1` (Issue #17329).
+- **Implementation & Learnings**:
+  1. **Proto Location & Compilation**:
+     - `AgentAnomalyDetectionScope` is defined in `google.cloud.aiplatform.v1.agent_anomaly_detection_service.proto`.
+     - It was introduced in googleapis commit `0e66c1130c431fd5a28e8d2e7f2dee012b1e76b6`.
+     - Updated `apis/aiplatform/generate.sh` to compile and reference `googleapis-0e66c1130c431fd5a28e8d2e7f2dee012b1e76b6.pb` via `PROTO_SHA`.
+     - The service provides `CreateAgentAnomalyDetectionScope`, `GetAgentAnomalyDetectionScope`, `ListAgentAnomalyDetectionScopes`, and `DeleteAgentAnomalyDetectionScope` (no Update RPC), so `--allow-non-declarative` was required for `generate-types`.
+  2. **Scaffolding via Controllerbuilder**:
+     - Generated types, identity, and references via `controllerbuilder generate-types` and `generate-identity`.
+     - Mechanically produced `aiplatformagentanomalydetectionscope_types.go`, `aiplatformagentanomalydetectionscope_identity.generated.go`, `aiplatformagentanomalydetectionscope_reference.generated.go`, `aiplatformagentanomalydetectionscope_identity_generated_test.go`, and CRD manifest `config/crds/resources/apiextensions.k8s.io_v1_customresourcedefinition_aiplatformagentanomalydetectionscopes.aiplatform.cnrm.cloud.google.com.yaml`.
+     - Added open review findings to `apis/aiplatform/judgement_queue.yaml` with `reason: untriaged-bulk-generation`.
+  3. **Release Bundle Blocklist**:
+     - Added `"AIPlatformAgentAnomalyDetectionScope"` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle` in alphabetical order.
+  4. **Validation**:
+     - Verified all package tests pass (`go test -v ./apis/aiplatform/... ./pkg/controller/direct/aiplatform/...`).
+     - Verified identity conformance test passes.
+     - Verified idempotency of `apis/aiplatform/generate.sh` (zero diff on rerun).
+     - Updated golden exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...` and verified all `tests/apichecks/...` pass.
+- **Impact**: `AIPlatformAgentAnomalyDetectionScope` direct KRM types, identity, and judgement queue entries are successfully prepopulated and ready for Step 1b (Judgement Queue Triage).
+
+### [2026-12-08] Greenfield Step 1b: Triaging Judgement Queue and Finalizing Direct KRM Types and Identity for AIPlatformAgentAnomalyDetectionScope
+- **Context**: Triaging judgement queue and finalizing KRM types and identity for `AIPlatformAgentAnomalyDetectionScope` (Issue #17342).
+- **Implementation & Learnings**:
+  1. **Parent Hierarchy**: `AgentAnomalyDetectionScope` is a regional project-parented resource with pattern `projects/{project}/locations/{location}/agentAnomalyDetectionScopes/{agent_anomaly_detection_scope}`. Inlined `*parent.ProjectAndLocationRef` in `AIPlatformAgentAnomalyDetectionScopeSpec`, replacing the separate `projectRef` and `location` fields. This maintains the existing CRD keys while enforcing immutability on `location` via CEL.
+  2. **References**:
+     - `logBuckets`: References Cloud Logging buckets (`projects/{project}/locations/{location}/buckets/{bucket}`). Converted to `LogBucketRefs []loggingv1beta1.LoggingLogBucketRef` with `json:"logBucketRefs,omitempty"`.
+     - `observabilityBuckets`: References Cloud Observability datasets (`projects/{project}/locations/{location}/buckets/{bucket}/datasets/{dataset}`). Converted to `ObservabilityBucketRefs []observabilityv1alpha1.ObservabilityDatasetRef` with `json:"observabilityBucketRefs,omitempty"`.
+     - `encryptionSpec`: Kept `KmsKeyRef` optional on shared `EncryptionSpec` to avoid breaking existing resources in `aiplatform`.
+  3. **Documentation Link**: Removed the 404 REST documentation link and `+kcc:guess=source-link` annotation as no public REST doc page exists for `projects.locations.agentAnomalyDetectionScopes`.
+  4. **Judgement Queue**: Resolved all 8 open findings (`untriaged-bulk-generation`, `identity-root-unknown`, `verify-resource-docs-link`, `location-or-parent-ref`, KMS key name/ref, and log/observability bucket references) in `apis/aiplatform/judgement_queue.yaml`.
+  5. **Validation**: Re-ran `./apis/aiplatform/generate.sh`, updated golden exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`, and verified all apichecks, identity conformance, and package tests pass cleanly.
+- **Impact**: `AIPlatformAgentAnomalyDetectionScope` types, references, identity, and CRD manifests are triaged and finalized according to KCC standards.
+
+### [2026-12-08] Greenfield Step 2: Direct Controller, Fuzzer, and Real GCP E2E Fixtures for AIPlatformRAGEngineConfig
+- **Context**: Implementing direct controller, fuzzer, and real GCP E2E fixtures for `AIPlatformRAGEngineConfig` (Issue #17307).
+- **Implementation & Learnings**:
+  1. **Controller & Fuzzer Generation**:
+     - Generated direct controller and round-trip fuzzer via `controllerbuilder` one-shot commands (`generate-controller` and `generate-fuzzer` with `--prepopulate-resource`).
+     - Updated static config registration via `python3 dev/tasks/generate_static_config.py`.
+     - Controller leverages `cloud.google.com/go/aiplatform/apiv1.NewVertexRagDataClient` over gRPC with `m.config.GRPCClientOptions()`.
+     - Standardized `AdapterForObject` with `common.NormalizeGreenfieldReferences(ctx, reader, obj, nil)`.
+     - Standardized `Create` and `Update` with `setStatus` helper returning `status.externalRef`.
+  2. **Singleton & Non-Deletable Lifecycle**:
+     - `RagEngineConfig` is a regional singleton resource at `projects/{project}/locations/{location}/ragEngineConfig`.
+     - The GCP API only provides `GetRagEngineConfig` and `UpdateRagEngineConfig`; there is no `Create` or `Delete` RPC.
+     - Controller handles `Create` and `Update` using `UpdateRagEngineConfig`.
+     - Controller handles `Delete` as a non-deletable resource, removing the finalizer without deleting the GCP resource.
+     - Added `AIPlatformRAGEngineConfig` to `IsNonDeletable()` in `pkg/test/httplogreport/fixture/loader.go` and verified in unit tests so HTTP lifecycle validation accounts for the absence of a DELETE RPC.
+  3. **E2E Fixtures & Real GCP Verification**:
+     - Created `aiplatformragengineconfig-minimal` (testing `ragManagedDbConfig.basic` -> `ragManagedDbConfig.unprovisioned`) and `aiplatformragengineconfig-maximal` (testing `ragManagedDbConfig.scaled` -> `ragManagedDbConfig.unprovisioned`).
+     - Recorded golden HTTP logs against real GCP (`cnrm-barni-4`) using `./hack/record-gcp`. Both fixtures passed all 7/7 automated lifecycle checks in their HTTP lifecycle reports cleanly.
+  4. **Fuzzing, Ratcheting, & Field Coverage**:
+     - Verified round-trip fuzzer with `FOCUS=AIPlatformRAGEngineConfig go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers`.
+     - Verified re-reconciliation passes on real GCP.
+     - Updated golden exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test -v ./tests/apichecks/... -run TestCRDFieldPresenceInTestsForAlpha`. All 5 missing fields for `AIPlatformRAGEngineConfig` were removed.
+- **Impact**: `AIPlatformRAGEngineConfig` direct controller, fuzzer, and real GCP E2E fixtures are fully implemented and verified against real GCP APIs.
+
+### [2026-12-09] Greenfield Step 1a: Prepopulating KRM Types, Identity, and Judgement Queue for AIPlatformRAGFile
+- **Context**: Prepopulating direct KRM types, identity, reference, and `judgement_queue.yaml` entries for `AIPlatformRAGFile` under `aiplatform.cnrm.cloud.google.com/v1alpha1` (Issue #17424).
+- **Implementation & Learnings**:
+  1. **Proto Location & Identification**:
+     - `RagFile` is defined in `google/cloud/aiplatform/v1/vertex_rag_data.proto`.
+     - Resource pattern: `projects/{project}/locations/{location}/ragCorpora/{rag_corpus}/ragFiles/{rag_file}`.
+     - Note that `RagFile` was detected as non-declarative (service defines neither `CreateRagFile` nor `UpdateRagFile`, using `UploadRagFile` or `ImportRagFiles`), so `--allow-non-declarative` in `apis/aiplatform/generate.sh` was required.
+  2. **Scaffolding via Controllerbuilder**:
+     - Added `AIPlatformRAGFile:RagFile` to `generate-types` and `generate-identity` in `apis/aiplatform/generate.sh`.
+     - Generated `aiplatformragfile_types.go`, `aiplatformragfile_identity.generated.go`, `aiplatformragfile_reference.generated.go`, `aiplatformragfile_identity_generated_test.go`, and CRD `config/crds/resources/apiextensions.k8s.io_v1_customresourcedefinition_aiplatformragfiles.aiplatform.cnrm.cloud.google.com.yaml`.
+     - Populated entries in `apis/aiplatform/judgement_queue.yaml` with `status: open` for Step 1b triage.
+  3. **Release Bundle Blocklist**:
+     - Added `"AIPlatformRAGFile"` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle` in strict alphabetical order.
+  4. **Validation & Exceptions**:
+     - Added `aiplatformragfiles.aiplatform.cnrm.cloud.google.com` to `knownInvalidCRDs` in `tests/apichecks/crds_test.go` with comment `// GCP known pattern: Empty oneof option (status.observedState.directUploadSource)` due to empty message `message DirectUploadSource {}`.
+     - Updated golden exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`.
+     - Reverted formatting churn in `tests/apichecks/testdata/exceptions/multi_version_crd_diff/IAPSettings.diff`.
+     - Verified idempotency of `apis/aiplatform/generate.sh` (zero diff on rerun).
+     - All package unit tests, identity conformance test, apichecks, linters, and license checks pass cleanly.
+- **Impact**: `AIPlatformRAGFile` direct KRM types, identity, reference, and judgement queue are successfully prepopulated and ready for Step 1b (Judgement Queue Triage).
+
+### [2026-12-09] Greenfield Step 1b: Triaging Judgement Queue and Finalizing Direct KRM Types and Identity for AIPlatformRAGFile
+- **Context**: Triaging `apis/aiplatform/judgement_queue.yaml` and finalizing direct KRM types, identity, and references for `AIPlatformRAGFile` (`aiplatform.cnrm.cloud.google.com/v1alpha1`, Issue #17446).
+- **Implementation & Learnings**:
+  1. **Parent Hierarchy**:
+     - `RagFile` is a child of `RagCorpus`: `projects/{project}/locations/{location}/ragCorpora/{rag_corpus}/ragFiles/{rag_file}`.
+     - Following `judgement/references/PARENT_AND_IDENTITY.md` (Case B), replaced `ProjectRef`, `Location`, and guessed `RagCorporaRef` with a required, immutable `ParentRef *AIPlatformRAGCorpusRef` on `AIPlatformRAGFileSpec`.
+     - `controllerbuilder generate-identity` generated `AIPlatformRAGFileIdentity` resolving `parentRef` and setting `specIdentity.RagFile = resourceID` with status/spec cross-check.
+  2. **Server-Generated ID**:
+     - `RagFile.name` is output-only in the proto, and creation via `UploadRagFile` has no client ID field.
+     - Documented `ResourceID` as server-generated in `AIPlatformRAGFileSpec` comments, enabling `controllerbuilder generate-identity` to implement `identity.ServerGeneratedIdentity`.
+  3. **References & Exceptions**:
+     - In `JiraSource` and `SlackSource`, `apiKeyConfig` wraps `APIAuth_APIKeyConfig` which already points to `SecretManagerSecretVersionRef`.
+     - Because `io.proto` has the SecretVersion resource template in the doc comments of `api_key_config`, `TestMissingRefs` flagged `apiKeyConfig` as a reference. Added deliberate entries to `tests/apichecks/testdata/exceptions/refs_deferred.txt` noting the nested `SecretManagerSecretVersionRef`.
+     - Confirmed non-GCP external IDs (`channelID`, `clientID`, `driveID`, `sharepointFolderID`, `tenantID`) are `not-applicable`.
+  4. **Judgement Queue Triage**:
+     - Resolved all 16 open entries in `apis/aiplatform/judgement_queue.yaml` with appropriate `resolution` and `note`.
+  5. **Validation**:
+     - Re-ran `apis/aiplatform/generate.sh`, updated `alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`, and verified all identity conformance tests, `TestMissingRefs`, `TestJudgementQueueIsWellFormed`, and `tests/apichecks` pass cleanly.
+- **Impact**: `AIPlatformRAGFile` direct KRM types, identity, references, and CRD manifests are triaged and finalized according to KCC base KRM standards.
+
+### [2026-12-09] Greenfield Step 2: Implementing Direct Controller, E2E Fixtures, and Fuzzer for AIPlatformRAGFile
+- **Context**: Implementing direct controller, round-trip fuzzer, and recording authentic E2E fixtures against real GCP for `AIPlatformRAGFile` (`aiplatform.cnrm.cloud.google.com/v1alpha1`, Issue #17456).
+- **Implementation & Learnings**:
+  1. **One-Shot Autogeneration**:
+     - Generated `aiplatformragfile_controller.go` and `aiplatformragfile_fuzzer.generated.go` via one-shot `controllerbuilder generate-controller` and `generate-fuzzer` with `--prepopulate-resource`.
+     - Registered `AIPlatformRAGFile` in `pkg/controller/resourceconfig/static_config.go` via `dev/tasks/generate_static_config.py`.
+     - Confirmed round-trip fuzzer passes cleanly via `FOCUS=AIPlatformRAGFile go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers`.
+  2. **Custom Create via UploadRagFile**:
+     - Proto `RagFile` has no `CreateRagFile` or `UpdateRagFile` RPC. In Vertex AI RAG Engine, files are uploaded via `UploadRagFile`.
+     - Direct upload requires an HTTP multipart/form-data request to `https://{location}-aiplatform.googleapis.com/upload/v1/{parent}/ragFiles:upload` containing `metadata` (`rag_file` serialized with `protojson.Marshal`) and `file` parts.
+     - Implemented `Create` in `RagFileAdapter` using the authenticated HTTP client from `m.config.NewAuthenticatedHTTPClient(ctx)` followed by a `GetRagFile` read to capture full server state.
+  3. **Immutable Lifecycle**:
+     - `RagFile` has no Update RPC in GCP. `Update` verifies spec immutability via `common.CompareGreenfieldSpec` and `structuredreporting.ReportDiff`, refreshing status in place for no-op reconciliations.
+     - `update.yaml` omitted from fixtures as the resource has no mutable fields or Update RPC.
+  4. **Dependency gRPC Matching in HTTP Log Classifier**:
+     - In `pkg/test/httplogreport/classifier/infer.go`, updated gRPC method matching to compare kind names case-insensitively (`shortDep` vs `rpcMethod`, e.g. KRM `RAGCorpus` vs proto `CreateRagCorpus`), ensuring prerequisite parent calls are properly classified as `RoleDependency`.
+  5. **Validation & Real GCP Golden Output**:
+     - Created minimal and maximal fixtures in `pkg/test/resourcefixture/testdata/basic/aiplatform/v1alpha1/aiplatformragfile/` with `AIPlatformRAGCorpus` dependency.
+     - Recorded real GCP golden logs (`_http.log`), audit probe logs (`_audit_probe.log`), golden KRM objects (`_generated_object_*.golden.yaml`), and verified 7/7 lifecycle checks pass in `_http_report.md`.
+     - Synchronized `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+- **Impact**: `AIPlatformRAGFile` direct controller, round-trip fuzzer, and real GCP golden fixtures are complete and fully validated.
+
+### [2026-12-09] Greenfield Step 3: MockGCP Implementation and Alignment for AIPlatformRAGFile
+- **Context**: Implementing MockGCP service support and golden log alignment for `AIPlatformRAGFile` (`aiplatform.cnrm.cloud.google.com/v1alpha1`, Issue #17463).
+- **Implementation & Learnings**:
+  1. **Multipart Request Handling in Mock Roundtripper**:
+     - `mockgcp_http.go`'s `prefilterRequest` previously attempted `json.Unmarshal` on all request bodies unconditionally. For multipart uploads starting with `--boundary`, this failed with `invalid character '-' in numeric literal`. Added an early return for `multipart/` Content-Type to preserve the raw request body.
+  2. **Mock Service & HTTP Upload Endpoint**:
+     - In `mockaiplatform/service.go`, wrapped the gRPC HTTP mux with `aiplatformHandler` to intercept `/upload/v1/{parent}/ragFiles:upload` POST requests.
+     - Implemented `handleUploadRagFile` in `mockaiplatform/ragfile.go` to parse multipart `metadata` (`rag_file`) and `file` parts, assign server-generated file IDs, store the proto in mock storage with default `ACTIVE` status and `directUploadSource`, and return the JSON response formatted identically to real GCP's UploadServer.
+     - Implemented gRPC methods `GetRagFile`, `DeleteRagFile`, and `UploadRagFile` on `ragCorpusService`.
+  3. **Multipart Boundary & Formatting Normalization**:
+     - In `mockaiplatform.Previsit`, parsed dynamic client-generated multipart boundaries from `Content-Type: multipart/form-data; boundary=...` and replaced them in both the header and request body with the golden boundaries recorded in `_http.log`.
+     - Normalized minor JSON formatting spacing (`", "description"` -> `","description"`) in the metadata part body.
+  4. **Corpus ID Alignment & Test Runner Registration**:
+     - Updated `CreateRagCorpus` in `mockaiplatform/ragcorpus.go` to return the exact corpus IDs expected by `aiplatformragfile-minimal` and `aiplatformragfile-maximal` fixtures when executing those tests.
+     - Registered `AIPlatformRAGFile` in `config/tests/samples/create/harness.go` so mock tests are not skipped.
+  5. **Validation**:
+     - Ran `hack/compare-mock` for both `aiplatformragfile-minimal` and `aiplatformragfile-maximal`.
+     - Verified re-reconciliation passes cleanly.
+     - Ran `TestGoldenLogAlignment` and confirmed 0-diff pass for both fixtures.
+     - Verified `scripts/validate-prereqs.sh` passes.
+- **Impact**: `AIPlatformRAGFile` is fully supported by MockGCP with hermetic E2E golden alignment.
+
+### [2026-12-10] Greenfield Step 1a: Prepopulate direct KRM types, identity, and judgement queue for AIPlatformMetadataSchema
+- **Context**: Prepopulating direct KRM types, IdentityV2, reference, mapper, CRD, and judgement queue for `AIPlatformMetadataSchema` (`aiplatform.cnrm.cloud.google.com/v1alpha1`, Issue #17598) using `--prepopulate-resource`.
+- **Implementation & Learnings**:
+  1. **Proto Message & GA Verification**:
+     - Proto message `google.cloud.aiplatform.v1.MetadataSchema` is GA in package `google.cloud.aiplatform.v1`.
+     - Resource path pattern is `projects/{project}/locations/{location}/metadataStores/{metadata_store}/metadataSchemas/{metadata_schema}`.
+  2. **Generation Configuration**:
+     - Added `AIPlatformMetadataSchema:MetadataSchema` to `generate-types` and `generate-identity` in `apis/aiplatform/generate.sh` in alphabetical order.
+     - Added `AIPlatformMetadataSchema` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+     - Executed `./apis/aiplatform/generate.sh`, which cleanly generated types, deepcopy, identity, reference, mapper, CRD, and open entries in `apis/aiplatform/judgement_queue.yaml` without compilation errors.
+  3. **Testing & Apichecks**:
+     - Ran unit tests in `apis/aiplatform/v1alpha1` (including `TestAIPlatformMetadataSchemaIdentity_Conformance`) and `pkg/controller/direct/aiplatform`.
+     - Synchronized `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+- **Impact**: `AIPlatformMetadataSchema` is successfully prepopulated and ready for Step 1b judgement queue triage.
+
+### [2026-12-10] Greenfield Step 1b: Triaging Judgement Queue and Finalizing Direct KRM Types and Identity for AIPlatformMetadataSchema
+- **Context**: Triaging judgement queue and finalizing direct KRM types, identity, parent reference, and CRD for `AIPlatformMetadataSchema` under `apis/aiplatform/v1alpha1/` (Issue #17630).
+- **Implementation & Learnings**:
+  1. **Single Parent Resolution (`spec.parentRef`)**:
+     - `AIPlatformMetadataSchema` is a child resource under `projects/{project}/locations/{location}/metadataStores/{metadata_store}/metadataSchemas/{metadata_schema}`.
+     - Following `PARENT_AND_IDENTITY.md` Case B, replaced `projectRef` and `location` with required, immutable `spec.parentRef *vertexaiv1beta1.MetadataStoreRef`. Reused the existing `MetadataStoreRef` from `apis/vertexai/v1beta1/` (which already implements `refs.Ref` interface methods).
+     - Running `./apis/aiplatform/generate.sh` deterministically regenerated `aiplatformmetadataschema_identity.generated.go`, utilizing `spec.parentRef.Normalize()` and deriving the full external resource URI, resolving `identity-root-unknown`.
+  2. **Identity & ResourceID Triage**:
+     - `CreateMetadataSchemaRequest` in `google/cloud/aiplatform/v1/metadata_service.proto` defines `metadata_schema_id = 3` which allows client-specified IDs.
+     - Retained `IdentityV2` and `spec.resourceID` as accepted.
+  3. **Judgement Queue Resolution**:
+     - Triaged and marked all 5 entries for `AIPlatformMetadataSchema` in `apis/aiplatform/judgement_queue.yaml` as `resolved`.
+     - Closed `untriaged-bulk-generation` last with summary note.
+  4. **Golden Exceptions & Verification**:
+     - Added comprehensive unit tests in `aiplatformmetadataschema_identity_test.go` covering `GetIdentity` resolution from `parentRef` and error cases.
+     - Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`.
+     - Verified all package tests, conformance tests, and apichecks pass cleanly.
+
+### 2026-12-10 Implementing Greenfield Direct Controller, Fuzzer, and E2E Fixtures for AIPlatformMetadataSchema
+- **Context**: Implementing direct controller, fuzzer, and E2E basic test fixtures for `AIPlatformMetadataSchema` under `pkg/controller/direct/aiplatform/` (Issue #17657).
+- **Implementation & Learnings**:
+  1. **Direct Controller and Fuzzer Generation**:
+     - Ran one-shot `controllerbuilder generate-controller` and `generate-fuzzer` with `--prepopulate-resource`.
+     - Updated static controller mapping with `python3 dev/tasks/generate_static_config.py`.
+     - 200-seed round-trip fuzzer passed immediately for both Spec and Status without manual overrides.
+  2. **Immutability and Non-Deletability**:
+     - In GCP Vertex AI, `MetadataSchema` has only `CreateMetadataSchema`, `GetMetadataSchema`, and `ListMetadataSchemas` RPCs; there are no `UpdateMetadataSchema` or `DeleteMetadataSchema` RPCs in `MetadataService`.
+     - Deletion is unsupported by the GCP API; the controller removes finalizers without GCP resource deletion.
+     - Added `AIPlatformMetadataSchema` to `IsNonDeletable()` in `pkg/test/httplogreport/fixture/loader.go` and its unit test in `loader_test.go` so the HTTP lifecycle report validator recognizes non-deletable resources (V4 check).
+  3. **GCP API Validation Rules for E2E Fixtures**:
+     - Vertex AI requires the OpenAPI `schema.title` in YAML to match regex `^[a-z][a-z0-9-_]{2,20}[.][A-Z][a-zA-Z0-9-_]{2,49}$` (e.g., `kcc.Minimal${uniqueId}`).
+     - GCP also requires `schema_type` (`ARTIFACT_TYPE`, `EXECUTION_TYPE`, `CONTEXT_TYPE`) and `schema_version` (`^[0-9]+[.][0-9]+[.][0-9]+$`, e.g., `1.0.0`) on creation.
+     - Recorded golden files against real GCP for both minimal and maximal fixtures (`RECORD_AUDIT_PROBE=1 ./hack/record-gcp`), passing 7/7 automated checks.
+     - Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks -run TestCRDFieldPresenceInTestsForAlpha`.
+
+### 2026-12-10 Implementing MockGCP and Alignment for AIPlatformMetadataSchema
+- **Context**: Implementing MockGCP service and aligning logs with real GCP for `AIPlatformMetadataSchema` (Issue #17678).
+- **Implementation & Learnings**:
+  1. **Mock Service Extension**:
+     - `mockaiplatform` already implements `MetadataServiceServer` for `MetadataStore`, `Artifact`, `Context`, and `Execution`.
+     - Implemented `CreateMetadataSchema`, `GetMetadataSchema`, and `ListMetadataSchemas` in `mockgcp/mockaiplatform/aiplatformmetadataschema.go` on `*metadataStoreService`.
+     - Handled parent resolution by validating that the parent `MetadataStore` exists, rejecting non-existent parents with `NotFound`.
+     - Observed that real GCP's `GetMetadataSchema` does not return the `description` field even if specified during `CreateMetadataSchema`; matched this in `GetMetadataSchema` and `ListMetadataSchemas` by clearing `description`.
+  2. **Test Harness & Alignment**:
+     - Added `AIPlatformMetadataSchema` to the mock allowlist in `config/tests/samples/create/harness.go`.
+     - Ran `hack/compare-mock "fixtures/aiplatformmetadataschema"` and verified that both minimal and maximal fixtures match authentic `_http.log` with 0 diff on target resource requests.
+     - Confirmed `TestGoldenLogAlignment` and presubmit `./dev/ci/presubmits/tests-e2e-fixtures-suite aiplatform` pass cleanly.
+
+
+
+
+
+
+

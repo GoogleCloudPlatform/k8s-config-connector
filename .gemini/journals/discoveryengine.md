@@ -93,3 +93,193 @@
   3. Handled the `unsupported result type <nil>: <nil>` error gracefully in `Delete()` during `op.Wait(ctx)`.
 - **Impact**: Enables reliable creation, modification, re-reconciliation, and deletion of `DiscoveryEngineSchema` resources against real GCP.
 
+### [2026-11-06] DiscoveryEngineWidgetConfig Prepopulation and Proto SHA Isolation
+- **Context**: Prepopulating direct KRM types, identity, and judgement queue for `DiscoveryEngineWidgetConfig` (Issue #15181).
+- **Problem**:
+  1. `WidgetConfig` was introduced in googleapis commit `6a1db32dc52fd9421c1743dc8f5faa7a15e518d1`, which is newer than the stable pinned `PROTO_SHA` (`665784f816da130b27edb566694b2441d0cfddf2`).
+  2. Upgrading the global `PROTO_SHA` for all discoveryengine resources introduced breaking proto changes on existing resources (e.g. `dasher_customer_id` became output-only in `WorkspaceConfig` affecting `DataStore` CRD backward compatibility, and new `AssistAnswer` fields caused mapper compilation failures against the client library).
+- **Solution**:
+  1. Pinned a separate `WIDGET_PROTO_SHA` in `apis/discoveryengine/generate.sh` specifically for `DiscoveryEngineWidgetConfig` code generation.
+  2. Preserved the stable `PROTO_SHA` for the existing `v1` and `v1beta` resources and mapper generation.
+- **Impact**: Allows clean mechanical prepopulation and CRD generation for `DiscoveryEngineWidgetConfig` without destabilizing existing DiscoveryEngine CRDs or controller mappers.
+
+### [2026-11-06] DiscoveryEngineACLConfig Prepopulation
+- **Context**: Prepopulating direct KRM types, identity, and judgement queue for `DiscoveryEngineACLConfig` (Issue #15185).
+- **Details**:
+  1. `google.cloud.discoveryengine.v1.AclConfig` was introduced in proto commit `4d40dcbbad29b0ad0927d748796c6bb207a277de` and Go client SDK `v1.37.0`.
+  2. In `apis/discoveryengine/generate.sh`, previous resources were pinned to `665784f816da130b27edb566694b2441d0cfddf2`. To avoid type conflicts (such as duplicated `Date` struct between `v1` and `v1beta`), proto SHA `6a1db32dc52fd9421c1743dc8f5faa7a15e518d1` (`NEW_PROTO_SHA`) is used to scaffold both `DiscoveryEngineWidgetConfig` and `DiscoveryEngineACLConfig` with consolidated `generate-types` and `generate-identity` commands.
+  3. Kept `cloud.google.com/go/discoveryengine` at `v1.32.0` in `go.mod` and ran `generate-mapper` against `${PROTO_OUT}` so Step 1a scaffolding does not introduce premature SDK upgrades.
+
+### [2026-11-20] DiscoveryEngineWidgetConfig Judgement Queue Triage and Identity Finalization
+- **Context**: Triaging judgement queue and finalizing direct KRM types/identity for `DiscoveryEngineWidgetConfig` (Issue #16247).
+- **Problem**:
+  1. `WidgetConfig` proto resource has 3 name patterns (`projects/{project}/locations/{location}/dataStores/{data_store}/widgetConfigs/{widget_config}`, plus collections and engines variants).
+  2. Generator produced `identity-multi-pattern` and `identity-root-unknown` because the parent hierarchy was not modeled as a single `spec.parentRef`.
+  3. `dataStoreUiConfigs[].name` had a resource-name template in description, requiring conversion to `DataStoreRef` to satisfy `TestMissingRefs`.
+  4. `DiscoveryEngineDataStoreRef` lacked `refs.Ref` and `refs.ExternalRef` interface implementations, which prevented `controllerbuilder generate-identity` from compiling generated parentRef resolution code.
+- **Solution**:
+  1. Passed `--pattern DiscoveryEngineWidgetConfig="projects/{project}/locations/{location}/collections/{collection}/dataStores/{dataStore}/widgetConfigs/{widgetConfig}"` to `generate-identity` in `apis/discoveryengine/generate.sh` to align with `DiscoveryEngineDataStore` externalRef format.
+  2. Modeled parent hierarchy as a single required immutable `spec.parentRef` (`*DiscoveryEngineDataStoreRef`) per `go/kcc-oneparent` and Case B of `PARENT_AND_IDENTITY.md`, removing `projectRef` and `location`.
+  3. Replaced `spec.uiSettings.dataStoreUiConfigs[].name` with `spec.uiSettings.dataStoreUiConfigs[].dataStoreRef` (`*DiscoveryEngineDataStoreRef`).
+  4. Implemented `refs.Ref` and `refs.ExternalRef` on `DiscoveryEngineDataStoreRef` in `discoveryenginedatastore_reference.go`, supported both 8-token and 6-token formats in `ParseDiscoveryEngineDataStoreExternal` (defaulting collection to `default_collection`), canonicalized `r.External = id.String()` in `Normalize` so 6-token references canonicalize to the 8-token format, allowing `controllerbuilder generate-identity` to generate `getIdentityFromDiscoveryEngineWidgetConfigSpec` with parentRef resolution and conformance testing out of the box.
+  5. Triaged all 11 judgement queue entries in `apis/discoveryengine/judgement_queue.yaml`.
+- **Impact**: Fully resolves Greenfield Step 1b for `DiscoveryEngineWidgetConfig` conforming to the single-parent standard, ready for Step 2 controller implementation.
+
+### [2026-11-06] DiscoveryEngineAssistant Greenfield Prepopulation
+- **Context**: Prepopulating direct KRM types, IdentityV2, and judgement queue for DiscoveryEngineAssistant (Issue #15182).
+- **Problem**: DiscoveryEngineAssistant resource pattern is `projects/{project}/locations/{location}/collections/{collection}/engines/{engine}/assistants/{assistant}`. In CAI metadata, it is formatted as `//discoveryengine.googleapis.com/projects/{{PROJECT_NUMBER}}/locations/{{LOCATION}}/collections/{{COLLECTION}}/engines/{{ENGINE}}/assistants/{{ASSISTANT}}`.
+- **Solution**: Added `DiscoveryEngineAssistant:Assistant` to `generate-types` with `--prepopulate-resource` and `generate-identity` under `NEW_PROTO_OUT` (`6a1db32dc52fd9421c1743dc8f5faa7a15e518d1`) alongside `WidgetConfig` and `ACLConfig` in `apis/discoveryengine/generate.sh`. Scaffolds identity, reference, conformance tests, and open entries in `judgement_queue.yaml` for Step 1b triage. Added `DiscoveryEngineAssistant` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+- **Impact**: Sets up clean initial mechanical types and identity conforming to Greenfield Step 1a standards for DiscoveryEngineAssistant using the updated proto SHA without causing multiversion `Date` collisions on legacy resources.
+
+### [2026-11-23] DiscoveryEngineACLConfig Types Judgement Triage and Finalization
+- **Context**: Triaging judgement queue and finalizing KRM types and identity for `DiscoveryEngineACLConfig` (Issue #16334).
+- **Details**:
+  1. `DiscoveryEngineACLConfig` represents the singleton resource `projects/{project}/locations/{location}/aclConfig`.
+  2. Inlined `*parent.ProjectAndLocationRef` on `DiscoveryEngineACLConfigSpec` to model the parent project and location uniformly.
+  3. Retained `ResourceID *string` on `DiscoveryEngineACLConfigSpec` per review feedback.
+  4. Verified that `ObservedState` is commented out as `AclConfig` has no output-only fields in proto definition.
+  5. Updated `+kcc:source:resource-docs` to `https://cloud.google.com/generative-ai-app-builder/docs/reference/rest/v1/projects.locations/getAclConfig` and removed the guess marker.
+  6. Triaged and marked all `DiscoveryEngineACLConfig` entries in `apis/discoveryengine/judgement_queue.yaml` as resolved.
+
+### [2026-11-24] DiscoveryEngineWidgetConfig Step 2 Controller Implementation
+- **Context**: Greenfield Step 2 implementation (direct controller, fuzzer, and E2E fixtures) for `DiscoveryEngineWidgetConfig` (Issue #16342).
+- **Details & Learnings**:
+  1. **SDK Upgrade**: Upgraded `cloud.google.com/go/discoveryengine` from `v1.32.0` to `v1.38.0` across `go.mod` and `mockgcp/go.mod` to bring in `WidgetConfigClient` (`NewWidgetConfigRESTClient`).
+  2. **Mapper Generation**: Switched `generate-mapper` in `apis/discoveryengine/generate.sh` to use `${NEW_PROTO_OUT}` (`googleapis-6a1db32dc52fd9421c1743dc8f5faa7a15e518d1.pb`), adding the generated mappers for `WidgetConfig` without regressing any existing mappers.
+  3. **Metadata Heuristic Workaround**: `DataConnector.ConnectorMetadata` ends with `Metadata`, which causes `controllerbuilder generate-mapper` to skip generating mappers for it. Added handwritten mappers `DataConnector_ConnectorMetadata_v1alpha1_FromProto` and `ToProto` in `pkg/controller/direct/discoveryengine/mapper.go`.
+  4. **Singleton & Lifecycle Pattern**: `WidgetConfigService` in GCP only provides `GetWidgetConfig` and `UpdateWidgetConfig` RPCs (no `CreateWidgetConfig` or `DeleteWidgetConfig`). In `Create()`, the controller performs an update on the singleton GCP resource. In `Delete()`, it logs deletion not supported and removes the finalizer without deleting the GCP resource. Added `DiscoveryEngineWidgetConfig` to `IsNonDeletable()` in `pkg/test/httplogreport/fixture/loader.go`.
+  5. **Immutable Field Handling in Spec Comparison**: `solutionType` is immutable and is not returned by the server on `GetWidgetConfig`. If `solution_type` is included in `updateMask`, GCP rejects the request with `INVALID_ARGUMENT`. Added a `normalize` hook in `CompareGreenfieldSpec` to zero out `p.SolutionType` so it is never included in `updateMask`.
+  6. **Fixture Dependencies**: When `DiscoveryEngineEngine` is linked to `DiscoveryEngineDataStore`, GCP automatically provisions `default_search_widget_config` under that DataStore. Both minimal and maximal fixtures configure `resourceID: default_search_widget_config` with `dependencies.yaml` creating the DataStore and Engine.
+  7. **Validation**: Both minimal and maximal fixtures recorded cleanly against real GCP with 7/7 checks passed in `_http_report.md`. Round-trip fuzzer passed 200/200 seeds.
+
+### [2026-11-24] DiscoveryEngineCMEKConfig Judgement Queue Triage and Identity Finalization
+- **Context**: Triaging judgement queue and finalizing direct KRM types/identity for `DiscoveryEngineCMEKConfig` (Issue #16359).
+- **Details**:
+  1. `CmekConfig` in proto declares two resource name patterns: `projects/{project}/locations/{location}/cmekConfig` and `projects/{project}/locations/{location}/cmekConfigs/{cmek_config}`. Locked in the pattern `projects/{project}/locations/{location}/cmekConfigs/{cmek_config}` via `--pattern DiscoveryEngineCMEKConfig="projects/{project}/locations/{location}/cmekConfigs/{cmek_config}"` in `apis/discoveryengine/generate.sh`.
+  2. Modeled parent hierarchy as inlined `*parent.ProjectAndLocationRef` in `DiscoveryEngineCMEKConfigSpec`, removing `projectRef` and `location`. Retained `resourceID` on `DiscoveryEngineCMEKConfigSpec`.
+  3. Replaced `kmsKey` string fields with `*kmsv1beta1.KMSCryptoKeyRef`: `kmsKeyRef` on `DiscoveryEngineCMEKConfigSpec`, and defined `SingleRegionKeyWithRefs` with `kmsKeyRef *kmsv1beta1.KMSCryptoKeyRef` while keeping `SingleRegionKey` and `SingleRegionKeyWithRequired` with `kmsKey string` to preserve backward compatibility for `DiscoveryEngineIdentityMappingStore`.
+  4. Updated resource documentation link to valid reference docs page `https://cloud.google.com/generative-ai-app-builder/docs/reference/rest/v1/projects.locations.cmekConfigs`.
+  5. Triaged all 6 judgement queue entries for `DiscoveryEngineCMEKConfig` in `apis/discoveryengine/judgement_queue.yaml`.
+- **Impact**: Fully resolves Greenfield Step 1b for `DiscoveryEngineCMEKConfig`, passing all API compatibility and schema checks.
+
+### [2026-11-24] DiscoveryEngineAssistant Judgement Queue Triage and Identity Finalization
+- **Context**: Triaging judgement queue and finalizing direct KRM types/identity for `DiscoveryEngineAssistant` (Issue #16379).
+- **Problem**:
+  1. `DiscoveryEngineAssistant` pattern is `projects/{project}/locations/{location}/collections/{collection}/engines/{engine}/assistants/{assistant}`.
+  2. The parent resource is `DiscoveryEngineEngine` (`projects/{project}/locations/{location}/collections/{collection}/engines/{engine}`).
+  3. `DiscoveryEngineEngineRef` lacked `refs.Ref` and `refs.ExternalRef` interface implementations, and its parse function was not exported, preventing `refs.Normalize` and `controllerbuilder generate-identity` from compiling parentRef resolution code.
+  4. Generator produced open judgement queue entries for parent hierarchy (`location-or-parent-ref`, `parent-ref-guessed`, `identity-root-unknown`).
+  5. Nested customerPolicy references point to `modelarmor.googleapis.com/Template` and `dlp.googleapis.com/ContentPolicy`, which have corresponding KCC types `ModelArmorTemplateRef` and `DLPContentPolicyRef`.
+  6. Proto defines `enabled_tools` map with a note `not implemented yet. Use enabled_actions instead` and references an unreleased `DataConnector` resource.
+- **Solution**:
+  1. Modeled `spec.parentRef` (`*DiscoveryEngineEngineRef`) as required and immutable with `+kubebuilder:validation:XValidation:rule="self == oldSelf"`, removing `projectRef` and `location` per Greenfield Case B.
+  2. Implemented `refs.Ref` and `refs.ExternalRef` on `DiscoveryEngineEngineRef`, registered it in `refsv1beta1.Register`, and exported `ParseDiscoveryEngineEngineExternal` (supporting both canonical 8-token and legacy 6-token engine formats).
+  3. Modeled `userPromptTemplateRef` and `responseTemplateRef` in `Assistant_CustomerPolicy_ModelArmorConfig` as `*modelarmorv1alpha1.ModelArmorTemplateRef`, and `policyRef` in `DataProtectionPolicy_SensitiveDataProtectionPolicy` as `*dlpv1alpha1.DLPContentPolicyRef`.
+  4. Omitted unimplementable `enabledTools` from `DiscoveryEngineAssistantSpec` per proto documentation note.
+  5. Regenerated identity via `controllerbuilder generate-identity`, producing deterministic parentRef parsing and canonical identity generation.
+  6. Added unit tests in `discoveryengineassistant_reference_test.go` verifying identity resolution with both 6-token and 8-token parent references.
+  7. Triaged all 12 entries for `DiscoveryEngineAssistant` in `apis/discoveryengine/judgement_queue.yaml` to `resolved`, with 0 exceptions added to `refs_deferred.txt`.
+- **Impact**: Fully resolves Greenfield Step 1b for `DiscoveryEngineAssistant` conforming to the single-parent and reference standards, ready for Step 2 controller implementation.
+
+### [2026-11-24] DiscoveryEngineACLConfig Step 2 Controller Implementation
+- **Context**: Greenfield Step 2 implementation (direct controller, fuzzer, and E2E fixtures) for `DiscoveryEngineACLConfig` (Issue #16405).
+- **Details & Learnings**:
+  1. **Singleton & Lifecycle Pattern**: `AclConfigService` in GCP only provides `GetAclConfig` and `UpdateAclConfig` RPCs (no `CreateAclConfig` or `DeleteAclConfig`). In `Create()`, the controller updates the singleton GCP resource. In `Delete()`, it logs deletion not supported and removes the finalizer without deleting the GCP resource. Added `DiscoveryEngineACLConfig` to `IsNonDeletable()` in `pkg/test/httplogreport/fixture/loader.go` and `loader_test.go`.
+  2. **Default / Zero-State Normalization**: When `idpConfig` is not configured or reset, GCP returns `{name: "...", idpConfig: {}}`. In `CompareGreenfieldSpec`, added a `normalize` hook to set `p.IdpConfig = nil` when `p.IdpConfig.IdpType == IDP_TYPE_UNSPECIFIED && p.IdpConfig.ExternalIdpConfig == nil` so that minimal `create.yaml` without `idpConfig` reconciles cleanly without false diffs against the default GCP state.
+  3. **Third-Party IDP Workforce Pools**: For `idpType: THIRD_PARTY`, GCP validates that referenced workforce pool resources (`locations/global/workforcePools/<name>`) exist in the organization. Pre-existing pools (`dummy-pool` and `test-pool`) in the test organization were used in maximal fixtures to verify initial creation and updating across workforce pools.
+  4. **Validation**: Both minimal and maximal fixtures recorded cleanly against real GCP with 7/7 checks passed in `_http_report.md`. Audit probe logs verified real GCP interactions (`X-Audit-Probe: true`). Round-trip fuzzer passed cleanly. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` to reflect the newly covered fields.
+
+### [2026-11-25] DiscoveryEngineCMEKConfig Step 2 Controller Implementation
+- **Context**: Greenfield Step 2 implementation (direct controller, fuzzer, and E2E fixtures) for `DiscoveryEngineCMEKConfig` (Issue #16425).
+- **Details & Learnings**:
+  1. **Provisioning via Update RPC**: The GCP `CmekConfigService` defines `GetCmekConfig`, `ListCmekConfigs`, `UpdateCmekConfig`, and `DeleteCmekConfig` RPCs (no `CreateCmekConfig`). `UpdateCmekConfig` provisions and updates the CMEK config. In `Create()`, the controller invokes `UpdateCmekConfig`.
+  2. **Regional Endpoints**: CMEK configs are supported in `us` and `eu` (multi-regions), but not `global` (returns `400: CMEK is not supported in location 'global'`). Regional endpoints (`us-discoveryengine.googleapis.com:443`, `eu-discoveryengine.googleapis.com:443`) are configured in `m.client()` based on `id.Location`.
+  3. **Strict Quota Limits**: GCP enforces a consumer quota of `1` CMEK configuration per project, and `5` write requests per day (`discoveryengine.googleapis.com/cmek_config_write_requests`).
+  4. **Field Immutability**: Once created, `kmsKey` cannot be updated on an existing `CmekConfig` resource (`FAILED_PRECONDITION: The following KMS key: ... is already connected to this CmekConfig resource. Please create a new CmekConfig resource if a new KMS key is needed.`). Since `DiscoveryEngineCMEKConfig` has no mutable fields, `update.yaml` is omitted from test fixtures per Greenfield guidelines.
+  5. **Location & Key Constraints**:
+     - For `location: us`, the primary KMS key must reside in `us` (multi-region).
+     - When `singleRegionKeys` is specified for `us`, GCP requires keys in 3 specific regions: `us-central1`, `us-east1`, and `us-west1`.
+     - The Discovery Engine service agent (`service-${projectNumber}@gcp-sa-discoveryengine.iam.gserviceaccount.com`) must be granted `roles/cloudkms.cryptoKeyEncrypterDecrypter` on all referenced KMS keys.
+  6. **Validation**: Round-trip fuzzer passed `TestFocusedMappers/DiscoveryEngineCMEKConfig` (200/200 seeds). CAI template matching and label validation passed.
+
+### [2026-12-02] DiscoveryEngineAssistant Direct Controller Implementation
+- **Context**: Greenfield Step 2 implementation (direct controller, fuzzer, and E2E fixtures) for `DiscoveryEngineAssistant` (Issue #16947).
+- **Details & Learnings**:
+  1. **Autogeneration**: Controller (`discoveryengineassistant_controller.go`) and round-trip fuzzer (`discoveryengineassistant_fuzzer.generated.go`) were autogenerated via `controllerbuilder generate-controller` and `generate-fuzzer` with `--prepopulate-resource --resource DiscoveryEngineAssistant:Assistant` using proto SHA `6a1db32dc52fd9421c1743dc8f5faa7a15e518d1`.
+  2. **Static Config**: Updated static config via `python3 dev/tasks/generate_static_config.py` to register the new direct controller.
+  3. **Resource ID Requirement**: GCP DiscoveryEngine API requires the assistant ID under an engine to be `"default_assistant"`. Fixture manifests specify `resourceID: default_assistant`.
+  4. **Enum Values for Banned Phrases**: The `BannedPhrase.matchType` enum accepts `SIMPLE_STRING_MATCH` and `WORD_BOUNDARY_STRING_MATCH` (rather than `EXACT_MATCH`).
+  5. **Validation**: Both minimal and maximal fixtures recorded cleanly against real GCP (`cnrm-barni-4`) with 7/7 automated validation checks passed in `_http_report.md`. Round-trip fuzzer passed 200/200 seeds without errors.
+
+### [2026-12-01] DiscoveryEngineCollection Greenfield Prepopulation
+- **Context**: Prepopulating direct KRM types, IdentityV2, and `judgement_queue.yaml` for DiscoveryEngineCollection (Issue #16937).
+- **Details**:
+  1. `Collection` in proto is backed by `google.cloud.discoveryengine.v1.Collection` with resource pattern `projects/{project}/locations/{location}/collections/{collection}`.
+  2. In proto service definitions, `Collection` does not have Create/Update RPCs (only Delete/Get/GetIamPolicy/SetIamPolicy). Added `--allow-non-declarative` to `generate-types` in `apis/discoveryengine/generate.sh` so scaffolding succeeds.
+  3. Added `DiscoveryEngineCollection:Collection` to `generate-types` and `generate-identity` under `${NEW_PROTO_OUT}` in `apis/discoveryengine/generate.sh`.
+  4. Ran `./apis/discoveryengine/generate.sh` to generate `discoveryenginecollection_types.go`, `discoveryenginecollection_identity.generated.go`, `discoveryenginecollection_identity_generated_test.go`, `discoveryenginecollection_reference.generated.go`, CRD YAML, and open entries in `judgement_queue.yaml`.
+  5. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`.
+- **Impact**: Prepopulates initial direct KRM types, identity, reference, CRD, and open judgement queue items for DiscoveryEngineCollection, ready for Step 1b triage.
+
+### [2026-12-04] DiscoveryEngineDataConnector Greenfield Prepopulation
+- **Context**: Prepopulating direct KRM types, IdentityV2, and `judgement_queue.yaml` for DiscoveryEngineDataConnector (Issue #17187).
+- **Details**:
+  1. `DataConnector` in proto is backed by `google.cloud.discoveryengine.v1.DataConnector` with resource pattern `projects/{project}/locations/{location}/collections/{collection}/dataConnector`.
+  2. In proto service definitions (`DataConnectorService`), `DataConnector` has `SetUpDataConnector`, `GetDataConnector`, and `UpdateDataConnector` RPCs (singleton resource under a Collection).
+  3. Added `DiscoveryEngineDataConnector:DataConnector` to `generate-types` and `generate-identity` under `${NEW_PROTO_OUT}` in `apis/discoveryengine/generate.sh`. Added `,google.type` to `generate-mapper` to support `google.type.DateTime`.
+  4. Created minimal mapper overrides in `pkg/controller/direct/discoveryengine/discoveryenginedataconnector_mapper.go` for oneof struct mappings and helper functions (`HealthcareFhirConfig`, `DateTime`, `Status`) to resolve `mapper.generated.go` compilation errors.
+  5. Kept unreachable `HealthcareFhirConfig` commented out in `v1_types.generated.go` via a post-process step in `generate.sh` to avoid duplicate type declarations with the updated version in `types.generated.go`.
+  6. Added `DiscoveryEngineDataConnector` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  7. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`.
+- **Impact**: Prepopulates initial direct KRM types, identity, reference, CRD, and open judgement queue items for DiscoveryEngineDataConnector, ready for Step 1b triage.
+
+### [2026-12-05] DiscoveryEngineDataConnector Greenfield Types Finalization and Judgement Queue Triage
+- **Context**: Greenfield Step 1b implementation (triage judgement queue and finalize direct KRM types, identity, and references) for `DiscoveryEngineDataConnector` (Issue #17201).
+- **Details & Learnings**:
+  1. **Singleton & Hierarchy**: `DataConnector` is a singleton sub-resource of `Collection` with pattern `projects/{project}/locations/{location}/collections/{collection}/dataConnector`. Modeled parent as required, immutable `spec.parentRef` (`*DiscoveryEngineCollectionRef`) per Case B. Removed `projectRef`, `location`, and `resourceID` from `DiscoveryEngineDataConnectorSpec` as `dataConnector` is a literal suffix with no client-chosen or server-generated ID variable.
+  2. **References Finalized**:
+     - `spec.kmsKeyName`: converted to `kmsKeyRef` (`*kmsv1beta1.KMSCryptoKeyRef`).
+     - `spec.actionConfig.serviceName`: converted to `serviceRef` (`*servicedirectoryv1beta1.ServiceDirectoryServiceRef`).
+     - `spec.alertPolicyConfigs[].alertPolicyName`: converted to `alertPolicyRef` (`*monitoringv1beta1.MonitoringAlertPolicyRef`).
+     - `spec.realtimeSyncConfig.realtimeSyncSecret`: converted to `realtimeSyncSecretRef` (`*refsv1beta1.SecretManagerSecretRef`).
+     - `spec.entities[].startingSchema.name`: converted to `schemaRef` (`*DiscoveryEngineSchemaRef`).
+     - `spec.dataProtectionPolicy.sensitiveDataProtectionPolicy.policy`: reused existing `DataProtectionPolicy_SensitiveDataProtectionPolicy` which has `policyRef` (`*dlpv1alpha1.DLPContentPolicyRef`).
+  3. **Non-Resource Fields**:
+     - `spec.connectorSourceID`: marked `not-applicable` (third-party catalog connector source identifier string).
+     - `spec.alertPolicyConfigs[].alertEnrollments[].alertID`: marked `not-applicable` (alert identifier within the alert policy).
+     - `spec.entities[].healthcareFhirConfig.initialFilterGroups`: marked `not-applicable` (data-plane FHIR group resource, not a KCC resource).
+  4. **Enforced Required Fields**:
+     - Added `// +required` to `AlertPolicyConfig_AlertEnrollment.EnrollState`.
+  5. **Mappers & Unshared Structs**:
+     - Moved unshared nested structs (`ActionConfig`, `AlertPolicyConfig`, `DataConnector_RealtimeSyncConfig`, `Schema`) to `discoveryenginedataconnector_types.go` and implemented bidirectional mapper functions in `discoveryenginedataconnector_mapper.go`.
+  6. **Validation**:
+     - Generated CRDs and updated identity via `./apis/discoveryengine/generate.sh`.
+     - Verified with `go test -v ./tests/apichecks/... -run "TestMissingRefs|TestJudgementQueueResolved|TestJudgementQueueIsWellFormed"` and `go test -v ./apis/discoveryengine/... ./pkg/controller/direct/discoveryengine/...`.
+- **Impact**: Fully triages `judgement_queue.yaml` (all entries resolved) and finalizes direct KRM types and identity for `DiscoveryEngineDataConnector`.
+
+### [2026-12-07] DiscoveryEngineDataConnector Direct Controller Implementation
+- **Context**: Greenfield Step 2 implementation (direct controller, fuzzer, and E2E fixtures) for `DiscoveryEngineDataConnector` (Issue #17270).
+- **Details & Learnings**:
+  1. **Autogeneration & Mapper Alignment**:
+     - Controller (`discoveryenginedataconnector_controller.go`) and round-trip fuzzer (`discoveryenginedataconnector_fuzzer.generated.go`) were generated via `controllerbuilder generate-controller` and `generate-fuzzer` with `--prepopulate-resource --resource DiscoveryEngineDataConnector:DataConnector`.
+     - In `discoveryenginedataconnector_mapper.go`, aligned `DiscoveryEngineDataConnectorSpec_v1alpha1_ToProto`/`FromProto` and `DiscoveryEngineDataConnectorObservedState_v1alpha1_ToProto`/`FromProto` to map to/from `*pb.DataConnector` (the resource proto), while adding `DiscoveryEngineDataConnectorSetUpRequest_v1alpha1_ToProto` helper for the setup RPC request.
+     - Added missing assignments in `DataConnector_v1alpha1_ToProto`/`FromProto` for `IdentityScheduleConfig`, `BapConfig`, `AclEnabled`, and `CreateEuaSaas`.
+  2. **Lifecycle & Controller Logic**:
+     - **Create**: `DataConnector` is created via `SetUpDataConnector` on `DataConnectorClient`, which initializes the Collection and its singleton DataConnector via LRO.
+     - **Initialization Polling (`waitForDataConnectorReady`)**: `SetUpDataConnector` returns a completed LRO before background initialization finishes; during this time, `state` remains `CREATING` / `INITIALIZING` and subsequent updates fail with `FAILED_PRECONDITION`. Added polling in `Create` (and pre-check in `Update`) to wait until `state` and `action_state` leave `CREATING`.
+     - **Write-Only Field Normalization**: GCP strips sensitive credentials (`client_id`, `client_secret`) from `params` on GET. Configured a `normalize` hook in `CompareGreenfieldSpec` to prune omitted keys from desired params during comparison, preventing false update diffs.
+     - **Delete**: Since `DataConnectorService` has no delete RPC, deletion deletes the parent collection via `CollectionClient.DeleteCollection`, cleanly handling the REST client's `unsupported result type <nil>: <nil>` LRO response.
+  3. **Validation**:
+     - Round-trip fuzzer passed 200/200 seeds without errors across Spec and Status (`FOCUS=DiscoveryEngineDataConnector go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers`).
+     - Real GCP E2E fixtures (`discoveryenginedataconnector-minimal` and `discoveryenginedataconnector-maximal`) recorded against project `cnrm-barni-4` with `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`. Both produced `_audit_probe.log` and passed 7/7 automated validation checks in `_http_report.md`.
+     - Static config updated via `dev/tasks/generate_static_config.py`.
+
+### [2026-12-07] DiscoveryEngineCMEKConfig MockGCP and Alignment
+- **Context**: Phase 3 (MockGCP and Alignment) implementation for `DiscoveryEngineCMEKConfig` (Issue #17267).
+- **Details & Learnings**:
+  1. **Mock Service**: Implemented `cmekConfigService` in `mockgcp/mockdiscoveryengine/cmekconfig.go` providing `UpdateCmekConfig`, `GetCmekConfig`, `ListCmekConfigs`, and `DeleteCmekConfig` methods with long-running operations. `UpdateCmekConfig` populates runtime status fields (`kmsKeyVersion`, `notebooklmState`, `state`) so `status.ObservedState` matches the recorded authentic real-GCP golden object.
+  2. **Regional Endpoints**: Aligned `DiscoveryEngineCMEKConfig` controller to use the shared `restClientOptions(m.config, projectID, location)` helper, routing regional traffic to `https://discoveryengine.us.rep.googleapis.com` per official DiscoveryEngine API specifications. In `mockgcp/mockdiscoveryengine/service.go`, `ExpectedHosts` retains the canonical endpoints `discoveryengine.googleapis.com` and `discoveryengine.us.rep.googleapis.com`.
+  3. **LRO Normalization**: In real GCP, the HTTP wire payload for the completed `UpdateCmekConfig` operation response does not include `kmsKeyVersion`, `notebooklmState`, and `state`. In `mockgcp/mockdiscoveryengine/normalize.go`, deleted those three fields from the LRO response payload in the HTTP log to align with the real GCP wire response. Also preserved the empty response body (`{"@type": "type.googleapis.com/google.protobuf.Empty"}`) for `DeleteCmekConfigMetadata` operations, which matches real GCP behavior where `DeleteCmekConfig` retains the empty response object in completed operations.
+  4. **Validation & Alignment**: Registered `DiscoveryEngineCMEKConfig` in `config/tests/samples/create/harness.go`. Generated and aligned `_http_mock.log` files for both `discoveryenginecmekconfig-minimal` and `discoveryenginecmekconfig-maximal` fixtures. All tests passed with zero discrepancies against authentic real GCP baseline logs (`TestGoldenLogAlignment` and `./dev/ci/presubmits/tests-e2e-fixtures-suite discoveryengine`).
+
+

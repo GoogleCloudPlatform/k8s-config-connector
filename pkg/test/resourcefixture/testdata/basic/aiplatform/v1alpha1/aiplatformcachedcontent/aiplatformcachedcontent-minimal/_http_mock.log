@@ -27,7 +27,7 @@ OK
   "displayName": "cachedcontent-${uniqueId}",
   "expireTime": "2024-04-01T12:34:56.123456Z",
   "model": "projects/${projectId}/locations/asia-northeast1/publishers/google/models/gemini-3.5-flash",
-  "name": "projects/${projectNumber}/locations/asia-northeast1/cachedContents/983364716975882240",
+  "name": "projects/${projectNumber}/locations/asia-northeast1/cachedContents/${cachedContentID}",
   "updateTime": "2024-04-01T12:34:56.123456Z",
   "usageMetadata": {
     "totalTokenCount": 5201
@@ -40,7 +40,7 @@ OK
 GRPC /google.cloud.aiplatform.v1.GenAiCacheService/GetCachedContent
 
 {
-  "name": "projects/${projectId}/locations/asia-northeast1/cachedContents/983364716975882240"
+  "name": "projects/${projectId}/locations/asia-northeast1/cachedContents/${cachedContentID}"
 }
 
 OK
@@ -50,7 +50,7 @@ OK
   "displayName": "cachedcontent-${uniqueId}",
   "expireTime": "2024-04-01T12:34:56.123456Z",
   "model": "projects/${projectId}/locations/asia-northeast1/publishers/google/models/gemini-3.5-flash",
-  "name": "projects/${projectId}/locations/asia-northeast1/cachedContents/983364716975882240",
+  "name": "projects/${projectId}/locations/asia-northeast1/cachedContents/${cachedContentID}",
   "updateTime": "2024-04-01T12:34:56.123456Z",
   "usageMetadata": {
     "totalTokenCount": 5201
@@ -75,7 +75,7 @@ GRPC /google.cloud.aiplatform.v1.GenAiCacheService/UpdateCachedContent
     ],
     "displayName": "cachedcontent-${uniqueId}",
     "model": "projects/${projectId}/locations/asia-northeast1/publishers/google/models/gemini-3.5-flash",
-    "name": "projects/${projectId}/locations/asia-northeast1/cachedContents/983364716975882240",
+    "name": "projects/${projectId}/locations/asia-northeast1/cachedContents/${cachedContentID}",
     "ttl": "600s"
   },
   "updateMask": "expireTime"
@@ -88,7 +88,7 @@ OK
   "displayName": "cachedcontent-${uniqueId}",
   "expireTime": "2024-04-01T12:34:56.123456Z",
   "model": "projects/${projectId}/locations/asia-northeast1/publishers/google/models/gemini-3.5-flash",
-  "name": "projects/${projectId}/locations/asia-northeast1/cachedContents/983364716975882240",
+  "name": "projects/${projectId}/locations/asia-northeast1/cachedContents/${cachedContentID}",
   "updateTime": "2024-04-01T12:34:56.123456Z",
   "usageMetadata": {
     "totalTokenCount": 5201
@@ -101,7 +101,7 @@ OK
 GRPC /google.cloud.aiplatform.v1.GenAiCacheService/GetCachedContent
 
 {
-  "name": "projects/${projectId}/locations/asia-northeast1/cachedContents/983364716975882240"
+  "name": "projects/${projectId}/locations/asia-northeast1/cachedContents/${cachedContentID}"
 }
 
 OK
@@ -111,29 +111,7 @@ OK
   "displayName": "cachedcontent-${uniqueId}",
   "expireTime": "2024-04-01T12:34:56.123456Z",
   "model": "projects/${projectId}/locations/asia-northeast1/publishers/google/models/gemini-3.5-flash",
-  "name": "projects/${projectId}/locations/asia-northeast1/cachedContents/983364716975882240",
-  "updateTime": "2024-04-01T12:34:56.123456Z",
-  "usageMetadata": {
-    "totalTokenCount": 5201
-  }
-}
-
----
-
-GRPC /google.cloud.aiplatform.v1.GenAiCacheService/GetCachedContent
-
-{
-  "name": "projects/${projectId}/locations/asia-northeast1/cachedContents/983364716975882240"
-}
-
-OK
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "displayName": "cachedcontent-${uniqueId}",
-  "expireTime": "2024-04-01T12:34:56.123456Z",
-  "model": "projects/${projectId}/locations/asia-northeast1/publishers/google/models/gemini-3.5-flash",
-  "name": "projects/${projectId}/locations/asia-northeast1/cachedContents/983364716975882240",
+  "name": "projects/${projectId}/locations/asia-northeast1/cachedContents/${cachedContentID}",
   "updateTime": "2024-04-01T12:34:56.123456Z",
   "usageMetadata": {
     "totalTokenCount": 5201
@@ -145,7 +123,7 @@ OK
 GRPC /google.cloud.aiplatform.v1.GenAiCacheService/DeleteCachedContent
 
 {
-  "name": "projects/${projectId}/locations/asia-northeast1/cachedContents/983364716975882240"
+  "name": "projects/${projectId}/locations/asia-northeast1/cachedContents/${cachedContentID}"
 }
 
 OK

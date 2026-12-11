@@ -1,0 +1,61 @@
+apiVersion: networkservices.cnrm.cloud.google.com/v1alpha1
+kind: NetworkServicesAgentGateway
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: networkservicesagentgateway-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  description: Updated maximal agent gateway
+  googleManaged:
+    governedAccessPath: AGENT_TO_ANYWHERE
+  labels:
+    label-one: value-one-updated
+  location: us-central1
+  projectRef:
+    external: ${projectId}
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/us-central1/agentGateways/networkservicesagentgateway-${uniqueId}
+  observedGeneration: 2
+  observedState:
+    agentGatewayCard:
+      mtlsEndpoint: projects/b7ff43a2c47dbc2efp-tp/regions/us-central1/serviceAttachments/unitkind1-swp-mtls-psc-sa
+      rootCertificates:
+      - |
+        -----BEGIN CERTIFICATE-----
+        MIIDwzCCAqugAwIBAgITOPuJNql/ecfN7SOwIgerLUiXEjANBgkqhkiG9w0BAQsF
+        ADBfMSUwIwYDVQQKExxHb29nbGUgQ2xvdWQgTWFuYWdlZCBTZXJ2aWNlMTYwNAYD
+        VQQDEy1BZ2VudCBHYXRld2F5IFRMUyBJbnNwZWN0aW9uIENBICh1cy1jZW50cmFs
+        MSkwHhcNMjYxMTI5MTE1MTEwWhcNMzYxMTI2MTE1MTA5WjBfMSUwIwYDVQQKExxH
+        b29nbGUgQ2xvdWQgTWFuYWdlZCBTZXJ2aWNlMTYwNAYDVQQDEy1BZ2VudCBHYXRl
+        d2F5IFRMUyBJbnNwZWN0aW9uIENBICh1cy1jZW50cmFsMSkwggEiMA0GCSqGSIb3
+        DQEBAQUAA4IBDwAwggEKAoIBAQDAaoJqVONccDxE+tRAlLPF79LiUGlESHx08+tq
+        0JujjnD6zHfILgBV8JMAF32yicq3Twf7/kihk5Ycw4n9uwKYS440BZ1HiGMWg6sK
+        snT5Dvzad2MInCwmCJxgYdK2n9fgFvS/LuaYiP929WLTTM9ufulSnRhHbwE4q5Ao
+        CwrqEEQwRFUT1kq//a/0+g7gcFb/aa0k3NywXcIGE2l6GO0NB5AdKnTvQxUEGnax
+        fpCHIQ+EvviCjtwo/72o+cpChOuWZJ03Q863HDaL7HGxV/UpLZM2iRF5ZLUoNl7Q
+        uARQXmxZRhLZL3KWcglaJCszAxkhEkdFmHUpl/5pYYiMrpolAgMBAAGjeDB2MA4G
+        A1UdDwEB/wQEAwIBJjATBgNVHSUEDDAKBggrBgEFBQcDATAPBgNVHRMBAf8EBTAD
+        AQH/MB0GA1UdDgQWBBTJeSGP8gMNYFfWgbLecA+Y/8idDzAfBgNVHSMEGDAWgBTJ
+        eSGP8gMNYFfWgbLecA+Y/8idDzANBgkqhkiG9w0BAQsFAAOCAQEAbH4ONDJvoy8g
+        hU7a9OpD5yVCx93eS3G8euTTbYopS5bUK7VUCQbEBlVXHKJ7DFWtWkfcj+JFY6FJ
+        C5JQSCrUIqrnRB8tnnT0UqZbh8rVJRQVZnt09qY6gd3tj/X8w5jRKtusuz4ki1D6
+        iqzbo48tYIPX323p8TI6VJ+w0wIYKkcEeZ+0A00vBwyKS1HHkKyN6+UW1KIJ7sfG
+        EbUChzXbP3lJvVofT2PzgfpbNINmWIKgIbR948rttaaZRcA21cGiOdNO8yxcNh8E
+        qA304XWUoCo/0IqeEsCDoV7ntViUJjvURy0UaqB94q01a4HN/4GQwK4O4U/qw7mq
+        SgzMrwFhhw==
+        -----END CERTIFICATE-----
+      serviceExtensionsServiceAccount: service-136301643790@gcp-sa-dep.iam.gserviceaccount.com
+    createTime: "1970-01-01T00:00:00Z"
+    etag: abcdef123456
+    updateTime: "1970-01-01T00:00:00Z"

@@ -60,7 +60,8 @@ ${CONTROLLERBUILDER} generate-types \
   --prepopulate-resource \
   --resource DataformWorkflowConfig:WorkflowConfig \
   --resource DataformReleaseConfig:ReleaseConfig \
-  --resource DataformWorkspace:Workspace
+  --resource DataformWorkspace:Workspace \
+  --resource DataformConfig:Config
 
 ${CONTROLLERBUILDER} generate-identity \
   --proto-source-path ${PROTO_OUT} \
@@ -68,7 +69,8 @@ ${CONTROLLERBUILDER} generate-identity \
   --api-version dataform.cnrm.cloud.google.com/v1alpha1 \
   --resource DataformWorkflowConfig:WorkflowConfig \
   --resource DataformReleaseConfig:ReleaseConfig \
-  --resource DataformWorkspace:Workspace
+  --resource DataformWorkspace:Workspace \
+  --resource DataformConfig:Config
 
 ${CONTROLLERBUILDER} generate-mapper \
   --service google.cloud.dataform.v1,google.cloud.dataform.v1beta1 \

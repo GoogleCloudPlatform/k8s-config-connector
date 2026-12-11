@@ -2,9 +2,9 @@
 
 - **Primary Resource:** `AIPlatformRAGCorpus` (`aiplatform.cnrm.cloud.google.com/v1alpha1`)
 - **Resource Name:** `ragcorpus-max-${uniqueId}`
-- **Source Log:** `_http.log` (6 total HTTP entries, 0 dependency entries)
+- **Source Log:** `_http.log` (5 total HTTP entries, 0 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:0c6d5b183be8c76b`
+- **Integrity Hash:** `sha256:5e74130f2d74b943`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
@@ -16,8 +16,7 @@ _No `update.yaml` in this fixture._
 | :--- | :--- | :--- | :--- | :--- |
 | 1 | `CREATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.VertexRagDataService/`<br>`CreateRagCorpus` | LRO: create -> done (#2)<br>Created resource |
 | 3 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.VertexRagDataService/`<br>`GetRagCorpus` | Pre-delete read |
-| 4 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.VertexRagDataService/`<br>`GetRagCorpus` | Pre-delete read |
-| 5 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.VertexRagDataService/`<br>`DeleteRagCorpus` | LRO: delete -> done (#6)<br>Deleted resource |
+| 4 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.VertexRagDataService/`<br>`DeleteRagCorpus` | LRO: delete -> done (#5)<br>Deleted resource |
 
 ## 3. Automated Validation Checks
 

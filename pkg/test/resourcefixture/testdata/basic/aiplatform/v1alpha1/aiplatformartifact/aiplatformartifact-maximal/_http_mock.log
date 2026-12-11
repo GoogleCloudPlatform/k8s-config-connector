@@ -320,38 +320,6 @@ OK
 
 ---
 
-GRPC /google.cloud.aiplatform.v1.MetadataService/GetArtifact
-
-{
-  "name": "projects/${projectId}/locations/us-central1/metadataStores/metadatastore${uniqueId}/artifacts/artifact-maximal-${uniqueId}"
-}
-
-OK
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "description": "Updated test artifact description ${uniqueId}",
-  "displayName": "Updated Maximal Artifact ${uniqueId}",
-  "etag": "abcdef0123A=",
-  "labels": {
-    "cnrm-test": "true",
-    "env": "prod",
-    "managed-by-cnrm": "true"
-  },
-  "metadata": {
-    "framework": "pytorch",
-    "version": "2.0"
-  },
-  "name": "projects/${projectNumber}/locations/us-central1/metadataStores/metadatastore${uniqueId}/artifacts/artifact-maximal-${uniqueId}",
-  "schemaTitle": "system.Artifact",
-  "schemaVersion": "0.0.1",
-  "state": "LIVE",
-  "updateTime": "2024-04-01T12:34:56.123456Z",
-  "uri": "https://example.com/artifact/updated-model.bin"
-}
-
----
-
 GRPC /google.cloud.aiplatform.v1.MetadataService/DeleteArtifact
 
 {

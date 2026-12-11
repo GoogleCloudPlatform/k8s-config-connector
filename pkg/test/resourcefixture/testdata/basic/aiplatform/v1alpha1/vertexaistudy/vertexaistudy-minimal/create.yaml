@@ -1,0 +1,18 @@
+apiVersion: aiplatform.cnrm.cloud.google.com/v1alpha1
+kind: VertexAIStudy
+metadata:
+  name: vertexaistudy-minimal-${uniqueId}
+spec:
+  projectRef:
+    external: ${projectId}
+  location: us-central1
+  displayName: minimal_study_${uniqueId}
+  studySpec:
+    metrics:
+    - metricID: accuracy
+      goal: MAXIMIZE
+    parameters:
+    - parameterID: learning_rate
+      doubleValueSpec:
+        minValue: 0.0001
+        maxValue: 0.1

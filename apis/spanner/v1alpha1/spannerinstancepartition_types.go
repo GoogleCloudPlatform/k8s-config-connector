@@ -20,7 +20,7 @@
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/spanner/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -31,18 +31,21 @@ var SpannerInstancePartitionGVK = GroupVersion.WithKind("SpannerInstancePartitio
 // +kcc:spec:proto=google.spanner.admin.instance.v1.InstancePartition
 // +kcc:required-from-proto
 type SpannerInstancePartitionSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
+	// The SpannerInstance this SpannerInstancePartition is created under.
+	// +required
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="parentRef is immutable"
+	ParentRef *v1beta1.SpannerInstanceRef `json:"parentRef"`
 
 	// The SpannerInstancePartition name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
+
 	// Required. The name of the instance partition's configuration. Values are of
 	//  the form `projects/<project>/instanceConfigs/<configuration>`. See also
 	//  [InstanceConfig][google.spanner.admin.instance.v1.InstanceConfig] and
 	//  [ListInstanceConfigs][google.spanner.admin.instance.v1.InstanceAdmin.ListInstanceConfigs].
 	// +kcc:proto:field=google.spanner.admin.instance.v1.InstancePartition.config
 	// +required
-	Config *string `json:"config,omitempty"`
+	ConfigRef *InstanceConfigRef `json:"configRef,omitempty"`
 
 	// Required. The descriptive name for this instance partition as it appears in
 	//  UIs. Must be unique per project and between 4 and 30 characters in length.
@@ -69,19 +72,6 @@ type SpannerInstancePartitionSpec struct {
 	//  yet in the `READY` state.
 	// +kcc:proto:field=google.spanner.admin.instance.v1.InstancePartition.processing_units
 	ProcessingUnits *int32 `json:"processingUnits,omitempty"`
-
-	// Used for optimistic concurrency control as a way
-	//  to help prevent simultaneous updates of a instance partition from
-	//  overwriting each other. It is strongly suggested that systems make use of
-	//  the etag in the read-modify-write cycle to perform instance partition
-	//  updates in order to avoid race conditions: An etag is returned in the
-	//  response which contains instance partitions, and systems are expected to
-	//  put that etag in the request to update instance partitions to ensure that
-	//  their change will be applied to the same version of the instance partition.
-	//  If no etag is provided in the call to update instance partition, then the
-	//  existing instance partition is overwritten blindly.
-	// +kcc:proto:field=google.spanner.admin.instance.v1.InstancePartition.etag
-	Etag *string `json:"etag,omitempty"`
 }
 
 // SpannerInstancePartitionStatus defines the config connector machine state of SpannerInstancePartition
@@ -130,6 +120,12 @@ type SpannerInstancePartitionObservedState struct {
 	//  being deleted.
 	// +kcc:proto:field=google.spanner.admin.instance.v1.InstancePartition.referencing_backups
 	ReferencingBackups []string `json:"referencingBackups,omitempty"`
+
+	// Used for optimistic concurrency control as a way
+	//  to help prevent simultaneous updates of a instance partition from
+	//  overwriting each other.
+	// +kcc:proto:field=google.spanner.admin.instance.v1.InstancePartition.etag
+	Etag *string `json:"etag,omitempty"`
 }
 
 // +genclient

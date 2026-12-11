@@ -156,15 +156,19 @@ resources using `IAMPolicy`, `IAMPartialPolicy`, and `IAMPolicyMember` since
         <td></td>
     </tr>
     <tr>
+        <td><code>DataCatalogPolicyTag</code></td>
+        <td></td>
+    </tr>
+    <tr>
+        <td><code>DataCatalogTaxonomy</code></td>
+        <td></td>
+    </tr>
+    <tr>
         <td><code>DataprocCluster</code></td>
         <td></td>
     </tr>
     <tr>
         <td><code>Folder</code></td>
-        <td>Y</td>
-    </tr>
-    <tr>
-        <td><code>GKEHubScope</code></td>
         <td>Y</td>
     </tr>
     <tr>
@@ -185,7 +189,7 @@ resources using `IAMPolicy`, `IAMPartialPolicy`, and `IAMPolicyMember` since
     </tr>
     <tr>
         <td><code>LoggingLogView</code></td>
-        <td>Y</td>
+        <td></td>
     </tr>
     <tr>
         <td><code>NetworkSecurityAuthorizationPolicy</code></td>
@@ -205,7 +209,7 @@ resources using `IAMPolicy`, `IAMPartialPolicy`, and `IAMPolicyMember` since
     </tr>
     <tr>
         <td><code>PrivateCACAPool</code></td>
-        <td>Y</td>
+        <td></td>
     </tr>
     <tr>
         <td><code>Project</code></td>
@@ -254,6 +258,14 @@ resources using `IAMPolicy`, `IAMPartialPolicy`, and `IAMPolicyMember` since
     <tr>
         <td><code>StorageBucket</code></td>
         <td>Y</td>
+    </tr>
+    <tr>
+        <td><code>TagsTagKey</code></td>
+        <td></td>
+    </tr>
+    <tr>
+        <td><code>TagsTagValue</code></td>
+        <td></td>
     </tr>
 </tbody>
 </table>
@@ -364,6 +376,18 @@ resources using `IAMPolicy`, `IAMPartialPolicy`, and `IAMPolicyMember` since
         </td>
     </tr>
     <tr>
+        <td><code>DataCatalogPolicyTag</code></td>
+        <td>
+            <p><code>{{name}}</code></p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>DataCatalogTaxonomy</code></td>
+        <td>
+            <p><code>{{name}}</code></p>
+        </td>
+    </tr>
+    <tr>
         <td><code>DataprocCluster</code></td>
         <td>
             <p><code>projects/{{project}}/regions/{{location}}/clusters/{{name}}</code></p>
@@ -373,12 +397,6 @@ resources using `IAMPolicy`, `IAMPartialPolicy`, and `IAMPolicyMember` since
         <td><code>Folder</code></td>
         <td>
             <p><code>folders/{{folder_id}}</code></p>
-        </td>
-    </tr>
-    <tr>
-        <td><code>GKEHubScope</code></td>
-        <td>
-            <p><code>projects/{projectID}/locations/{location}/scopes/{scopeID}</code></p>
         </td>
     </tr>
     <tr>
@@ -513,6 +531,18 @@ resources using `IAMPolicy`, `IAMPartialPolicy`, and `IAMPolicyMember` since
         <td><code>StorageBucket</code></td>
         <td>
             <p><code>{{name}}</code></p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>TagsTagKey</code></td>
+        <td>
+            <p><code>tagKeys/{{name}}</code></p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>TagsTagValue</code></td>
+        <td>
+            <p><code>tagValues/{{name}}</code></p>
         </td>
     </tr>
 </tbody>

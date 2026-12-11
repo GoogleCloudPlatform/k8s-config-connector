@@ -149,17 +149,17 @@ func Glossary_LanguageCodesSet_ToProto(mapCtx *direct.MapContext, in *krm.Glossa
 	out.LanguageCodes = in.LanguageCodes
 	return out
 }
-func TranslateAdaptiveMtDatasetObservedState_FromProto(mapCtx *direct.MapContext, in *pb.AdaptiveMtDataset) *krm.TranslateAdaptiveMtDatasetObservedState {
+func TranslateAdaptiveMTDatasetObservedState_FromProto(mapCtx *direct.MapContext, in *pb.AdaptiveMtDataset) *krm.TranslateAdaptiveMTDatasetObservedState {
 	if in == nil {
 		return nil
 	}
-	out := &krm.TranslateAdaptiveMtDatasetObservedState{}
+	out := &krm.TranslateAdaptiveMTDatasetObservedState{}
 	// MISSING: Name
 	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
 	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
 	return out
 }
-func TranslateAdaptiveMtDatasetObservedState_ToProto(mapCtx *direct.MapContext, in *krm.TranslateAdaptiveMtDatasetObservedState) *pb.AdaptiveMtDataset {
+func TranslateAdaptiveMTDatasetObservedState_ToProto(mapCtx *direct.MapContext, in *krm.TranslateAdaptiveMTDatasetObservedState) *pb.AdaptiveMtDataset {
 	if in == nil {
 		return nil
 	}
@@ -169,11 +169,11 @@ func TranslateAdaptiveMtDatasetObservedState_ToProto(mapCtx *direct.MapContext, 
 	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
 	return out
 }
-func TranslateAdaptiveMtDatasetSpec_FromProto(mapCtx *direct.MapContext, in *pb.AdaptiveMtDataset) *krm.TranslateAdaptiveMtDatasetSpec {
+func TranslateAdaptiveMTDatasetSpec_FromProto(mapCtx *direct.MapContext, in *pb.AdaptiveMtDataset) *krm.TranslateAdaptiveMTDatasetSpec {
 	if in == nil {
 		return nil
 	}
-	out := &krm.TranslateAdaptiveMtDatasetSpec{}
+	out := &krm.TranslateAdaptiveMTDatasetSpec{}
 	// MISSING: Name
 	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
 	out.SourceLanguageCode = direct.LazyPtr(in.GetSourceLanguageCode())
@@ -181,7 +181,7 @@ func TranslateAdaptiveMtDatasetSpec_FromProto(mapCtx *direct.MapContext, in *pb.
 	out.ExampleCount = direct.LazyPtr(in.GetExampleCount())
 	return out
 }
-func TranslateAdaptiveMtDatasetSpec_ToProto(mapCtx *direct.MapContext, in *krm.TranslateAdaptiveMtDatasetSpec) *pb.AdaptiveMtDataset {
+func TranslateAdaptiveMTDatasetSpec_ToProto(mapCtx *direct.MapContext, in *krm.TranslateAdaptiveMTDatasetSpec) *pb.AdaptiveMtDataset {
 	if in == nil {
 		return nil
 	}

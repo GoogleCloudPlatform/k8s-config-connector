@@ -32,3 +32,50 @@
   1. `serviceAccountRef`: GCP Dataform enforces strict act-as checks (`Service account must be set when strict act as checks are enabled`), requiring `invocationConfig.serviceAccountRef` on creation. In addition, `*refs.IAMServiceAccountRef` in `pkg/controller/direct/common/greenfield.go`'s `greenfieldRefNormalizer` needed explicit resolution so that referencing an `IAMServiceAccount` by `name` is resolved to its email address.
   2. Immutable Fields: GCP Dataform returns `400 Bad Request` (`Request update_mask contains immutable fields: [invocation_config]`) if `invocationConfig` is included in the PATCH updateMask. `invocationConfig` is immutable after creation and cannot be updated in-place. Mutable fields are `cronSchedule`, `timeZone`, and `disabled`.
   3. Hierarchy: `DataformWorkflowConfig` is scoped under `DataformRepository` (via `spec.parentRef`) and requires `spec.releaseConfigRef` pointing to a `DataformReleaseConfig`. Both parent resources must be created and ready as dependencies before creating `DataformWorkflowConfig`.
+
+### [2026-11-29] Finalize direct types and identity for DataformWorkspace
+- **Context**: Triaged judgement queue and finalized direct KRM types, identity, and references for `DataformWorkspace` (v1alpha1).
+- **Learnings & API Quirks**:
+  1. Single Parent Hierarchy: `DataformWorkspace` has proto pattern `projects/{project}/locations/{location}/repositories/{repository}/workspaces/{workspace}`. Following the single-parent hierarchy rule (`go/kcc-oneparent`), the resource models its parent as a single required, immutable `spec.parentRef (*dataformv1beta1.DataformRepositoryRef)`, removing `spec.projectRef` and `spec.location`.
+  2. Identity & Normalization: `controllerbuilder generate-identity` resolves `spec.parentRef` and sets the identity template matching the proto pattern. The direct controller `AdapterForObject` normalizes greenfield references before obtaining identity.
+  3. Immutability: Workspaces in the Dataform API cannot be updated via an Update RPC; steady-state reconciliation verifies that attempted updates report diffs appropriately.
+
+### [2026-11-29] Implement direct controller, E2E fixtures, and fuzzer for DataformWorkspace
+- **Context**: Greenfield Step 2 implementation of direct controller, E2E fixtures, and fuzzer for `DataformWorkspace`.
+- **Learnings & API Quirks**:
+  1. Proto Overlay: Pinned googleapis commit in `apis/git.versions` lacks `Workspace.disable_moves`, which real GCP returns in Create and Get responses. Added dataform v1 proto overlay to `mockgcp/apis/google/cloud/dataform/v1/` and registered it in `dev/tools/controllerbuilder/generate-proto.sh` so `.build/googleapis.pb` includes `disable_moves`, resolving V7 validation during E2E record.
+  2. Immutability: Dataform Workspace does not support Update in the GCP API (no UpdateWorkspace RPC). Minimal and maximal test fixtures contain `create.yaml` and `dependencies.yaml` without `update.yaml`. Controller diff reporting correctly rejects any mutation attempts while permitting no-op re-reconciliation.
+  3. Fixtures & Verification: Minimal and maximal fixtures successfully recorded against real GCP with `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`, passing all 7/7 HTTP lifecycle validations. Fuzzer verified with `TestFocusedMappers`.
+
+### [2026-11-29] Implement MockGCP and Alignment for DataformWorkspace
+- **Context**: Greenfield Step 3 implementation of MockGCP service handler and HTTP log alignment for `DataformWorkspace`.
+- **Learnings & API Quirks**:
+  1. Proto Integration: Updated `mockgcp/apply-proto-patches.sh` to copy the `apis/google/cloud/dataform/v1/*` proto overlay containing `Workspace.disable_moves`, `PrivateResourceMetadata`, and `TeamFolder` into third_party/googleapis before compilation, and updated `mockgcp/Makefile` to reference the overlay.
+  2. Mock Implementation: Implemented `GetWorkspace`, `CreateWorkspace`, `DeleteWorkspace`, and `ListWorkspaces` in `mockgcp/mockdataform/workspace.go`. Enforced parent repository existence validation (returning 404 with standard message format), defaulted `disableMoves` to `false` when unspecified, populated output-only `privateResourceMetadata.userScoped = true`, and deterministic `internalMetadata` matching real-GCP observedState.
+  3. Harness Support: Added `DataformWorkspace` to the mock-supported kinds list in `config/tests/samples/create/harness.go`. Generated `_http_mock.log` files with zero diffs across all target CRUD requests, passing `TestGoldenLogAlignment` and presubmit test suites.
+
+### [2026-12-08] Prepopulate direct types, identity, and judgement queue for DataformConfig
+- **Context**: Greenfield Step 1a prepopulation of initial direct KRM types, identity, and judgement queue for `DataformConfig` (v1alpha1).
+- **Details**:
+  1. Configured `apis/dataform/generate.sh` to include `DataformConfig:Config` in `generate-types` (with `--prepopulate-resource`) and `generate-identity`.
+  2. Mechanically generated `dataformconfig_types.go`, `dataformconfig_identity.generated.go`, `dataformconfig_reference.generated.go`, `dataformconfig_identity_generated_test.go`, CRD YAML, and open entries in `apis/dataform/judgement_queue.yaml` (`untriaged-bulk-generation`).
+  3. Added `DataformConfig` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle` in strict alphabetical order.
+  4. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` for untriaged alpha fields.
+
+### [2026-12-08] Finalize direct types and identity for DataformConfig
+- **Context**: Greenfield Step 1b triage of `judgement_queue.yaml` and finalization of direct KRM types and identity for `DataformConfig` (v1alpha1).
+- **Learnings & API Quirks**:
+  1. Parent & Location: `DataformConfig` has resource pattern `projects/{project}/locations/{location}/config`. Triaged `location-or-parent-ref` by inlining `*parent.ProjectAndLocationRef`, which preserves `.spec.projectRef` and `.spec.location` on the CRD while leveraging common parent semantics.
+  2. Reference Types: `default_kms_key_name` references a Cloud KMS key (`cloudkms.googleapis.com/CryptoKey`). Modelled as `DefaultKMSKeyNameRef *kmsv1beta1.KMSCryptoKeyRef` with json key `defaultKMSKeyNameRef`.
+  3. REST Documentation Link: REST documentation for Dataform location config methods is hosted under `projects.locations/updateConfig` and `projects.locations/getConfig`. Updated resource-docs source link to `https://cloud.google.com/dataform/reference/rest/v1/projects.locations/updateConfig`.
+
+### [2026-12-08] Implement direct controller, E2E fixtures, and fuzzer for DataformConfig
+- **Context**: Greenfield Step 2 implementation of direct controller, fuzzer, and real-GCP E2E fixtures for `DataformConfig` (v1alpha1).
+- **Learnings & API Quirks**:
+  1. Singleton Location Config: `DataformConfig` is a regional singleton resource with pattern `projects/{project}/locations/{location}/config`. `GetConfig` returns 200 OK even on unconfigured locations with an empty KMS key and default metadata (`internalMetadata: "{}"`). The direct controller generated via `controllerbuilder generate-controller --prepopulate-resource` treats this resource as a singleton: `Find` fetches the config, and `Create`/`Update` both perform `UpdateConfig` with field masks.
+  2. Non-Deletable Resource: In GCP Dataform, `config` cannot be deleted (`DeleteConfig` does not exist). `Delete` in the direct controller removes the finalizer without deleting the GCP resource. Added `DataformConfig` to `IsNonDeletable()` in `pkg/test/httplogreport/fixture/loader.go` so HTTP lifecycle validation V4 passes cleanly without requiring a `DELETE` RPC.
+  3. CMEK & IAM Dependencies: In maximal fixture, `defaultKMSKeyNameRef` requires the Dataform service agent (`serviceAccount:service-${projectNumber}@gcp-sa-dataform.iam.gserviceaccount.com`) to have `roles/cloudkms.cryptoKeyEncrypterDecrypter` on the KMS key. To avoid test collisions across fixtures on the same GCP project, minimal uses `us-central1` (default empty KMS key) while maximal uses `us-east4` with key updating from `df-key1-${uniqueId}` to `df-key2-${uniqueId}`.
+
+
+
+

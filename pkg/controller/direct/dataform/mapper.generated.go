@@ -29,6 +29,7 @@ import (
 	dataformpb "cloud.google.com/go/dataform/apiv1beta1/dataformpb"
 	krmdataformv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/dataform/v1alpha1"
 	krmdataformv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/dataform/v1beta1"
+	krmkmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 )
@@ -84,6 +85,50 @@ func DataEncryptionStateObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext
 	}
 	out := &pb.DataEncryptionState{}
 	out.KmsKeyVersionName = direct.ValueOf(in.KMSKeyVersionName)
+	return out
+}
+
+func DataformConfigObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Config) *krmdataformv1alpha1.DataformConfigObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmdataformv1alpha1.DataformConfigObservedState{}
+	// MISSING: Name
+	out.InternalMetadata = in.InternalMetadata
+	return out
+}
+
+func DataformConfigObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdataformv1alpha1.DataformConfigObservedState) *pb.Config {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Config{}
+	// MISSING: Name
+	out.InternalMetadata = in.InternalMetadata
+	return out
+}
+
+func DataformConfigSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Config) *krmdataformv1alpha1.DataformConfigSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmdataformv1alpha1.DataformConfigSpec{}
+	// MISSING: Name
+	if in.GetDefaultKmsKeyName() != "" {
+		out.DefaultKMSKeyNameRef = &krmkmsv1beta1.KMSCryptoKeyRef{External: in.GetDefaultKmsKeyName()}
+	}
+	return out
+}
+
+func DataformConfigSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdataformv1alpha1.DataformConfigSpec) *pb.Config {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Config{}
+	// MISSING: Name
+	if in.DefaultKMSKeyNameRef != nil {
+		out.DefaultKmsKeyName = in.DefaultKMSKeyNameRef.External
+	}
 	return out
 }
 

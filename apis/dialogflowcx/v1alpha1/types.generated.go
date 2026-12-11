@@ -22,8 +22,15 @@
 // resource: DialogflowCXWebhook:Webhook
 // resource: DialogflowCXPage:Page
 // resource: DialogflowCXIntent:Intent
+// resource: DialogflowCXGenerator:Generator
+// resource: DialogflowCXTool:Tool
+// resource: DialogflowCXGenerativeSetting:GenerativeSettings
 
 package v1alpha1
+
+import (
+	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
+)
 
 /* unreachable type AdvancedSettings
 // +kcc:proto=google.cloud.dialogflow.cx.v3.AdvancedSettings
@@ -140,7 +147,8 @@ type AdvancedSettings_SpeechSettings struct {
 }
 */
 
-/* unreachable type DataStoreConnection
+/* found existing non-generated go type "DataStoreConnection", skipping
+
 // +kcc:proto=google.cloud.dialogflow.cx.v3.DataStoreConnection
 type DataStoreConnection struct {
 	// The type of the connected data store.
@@ -666,6 +674,170 @@ type GCSDestination struct {
 }
 */
 
+/* found existing non-generated go type with proto tag "google.cloud.dialogflow.cx.v3.GenerativeSettings", skipping
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.GenerativeSettings
+type GenerativeSettings struct {
+	// Format:
+	//  `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/generativeSettings`.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.GenerativeSettings.name
+	Name *string `json:"name,omitempty"`
+
+	// Settings for Generative Fallback.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.GenerativeSettings.fallback_settings
+	FallbackSettings *GenerativeSettings_FallbackSettings `json:"fallbackSettings,omitempty"`
+
+	// Settings for Generative Safety.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.GenerativeSettings.generative_safety_settings
+	GenerativeSafetySettings *SafetySettings `json:"generativeSafetySettings,omitempty"`
+
+	// Settings for knowledge connector.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.GenerativeSettings.knowledge_connector_settings
+	KnowledgeConnectorSettings *GenerativeSettings_KnowledgeConnectorSettings `json:"knowledgeConnectorSettings,omitempty"`
+
+	// Language for this settings.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.GenerativeSettings.language_code
+	LanguageCode *string `json:"languageCode,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.GenerativeSettings.FallbackSettings
+type GenerativeSettings_FallbackSettings struct {
+	// Display name of the selected prompt.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.GenerativeSettings.FallbackSettings.selected_prompt
+	SelectedPrompt *string `json:"selectedPrompt,omitempty"`
+
+	// Stored prompts that can be selected, for example default templates like
+	//  "conservative" or "chatty", or user defined ones.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.GenerativeSettings.FallbackSettings.prompt_templates
+	PromptTemplates []GenerativeSettings_FallbackSettings_PromptTemplate `json:"promptTemplates,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.GenerativeSettings.FallbackSettings.PromptTemplate
+type GenerativeSettings_FallbackSettings_PromptTemplate struct {
+	// Prompt name.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.GenerativeSettings.FallbackSettings.PromptTemplate.display_name
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// Prompt text that is sent to a LLM on no-match default, placeholders are
+	//  filled downstream. For example: "Here is a conversation $conversation,
+	//  a response is: "
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.GenerativeSettings.FallbackSettings.PromptTemplate.prompt_text
+	PromptText *string `json:"promptText,omitempty"`
+
+	// If the flag is true, the prompt is frozen and cannot be modified by
+	//  users.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.GenerativeSettings.FallbackSettings.PromptTemplate.frozen
+	Frozen *bool `json:"frozen,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.GenerativeSettings.KnowledgeConnectorSettings
+type GenerativeSettings_KnowledgeConnectorSettings struct {
+	// Name of the company, organization or other entity that the agent
+	//  represents. Used for knowledge connector LLM prompt and for knowledge
+	//  search.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.GenerativeSettings.KnowledgeConnectorSettings.business
+	Business *string `json:"business,omitempty"`
+
+	// Name of the virtual agent. Used for LLM prompt. Can be left empty.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.GenerativeSettings.KnowledgeConnectorSettings.agent
+	Agent *string `json:"agent,omitempty"`
+
+	// Identity of the agent, e.g. "virtual agent", "AI assistant".
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.GenerativeSettings.KnowledgeConnectorSettings.agent_identity
+	AgentIdentity *string `json:"agentIdentity,omitempty"`
+
+	// Company description, used for LLM prompt, e.g. "a family company selling
+	//  freshly roasted coffee beans".
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.GenerativeSettings.KnowledgeConnectorSettings.business_description
+	BusinessDescription *string `json:"businessDescription,omitempty"`
+
+	// Agent scope, e.g. "Example company website", "internal Example
+	//  company website for employees", "manual of car owner".
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.GenerativeSettings.KnowledgeConnectorSettings.agent_scope
+	AgentScope *string `json:"agentScope,omitempty"`
+
+	// Whether to disable fallback to Data Store search results (in case the LLM
+	//  couldn't pick a proper answer). Per default the feature is enabled.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.GenerativeSettings.KnowledgeConnectorSettings.disable_data_store_fallback
+	DisableDataStoreFallback *bool `json:"disableDataStoreFallback,omitempty"`
+}
+
+/* found existing non-generated go type with proto tag "google.cloud.dialogflow.cx.v3.Generator", skipping
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Generator
+type Generator struct {
+	// The unique identifier of the generator.
+	//  Must be set for the
+	//  [Generators.UpdateGenerator][google.cloud.dialogflow.cx.v3.Generators.UpdateGenerator]
+	//  method. [Generators.CreateGenerate][] populates the name automatically.
+	//  Format:
+	//  `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/generators/<GeneratorID>`.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Generator.name
+	Name *string `json:"name,omitempty"`
+
+	// Required. The human-readable name of the generator, unique within the
+	//  agent. The prompt contains pre-defined parameters such as $conversation,
+	//  $last-user-utterance, etc. populated by Dialogflow. It can also contain
+	//  custom placeholders which will be resolved during fulfillment.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Generator.display_name
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// Required. Prompt for the LLM model.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Generator.prompt_text
+	PromptText *Phrase `json:"promptText,omitempty"`
+
+	// Optional. List of custom placeholders in the prompt text.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Generator.placeholders
+	Placeholders []Generator_Placeholder `json:"placeholders,omitempty"`
+
+	// Parameters passed to the LLM to configure its behavior.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Generator.model_parameter
+	ModelParameter *Generator_ModelParameter `json:"modelParameter,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Generator.ModelParameter
+type Generator_ModelParameter struct {
+	// The temperature used for sampling. Temperature sampling occurs after both
+	//  topP and topK have been applied.
+	//  Valid range: [0.0, 1.0]
+	//  Low temperature = less random. High temperature = more random.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Generator.ModelParameter.temperature
+	Temperature *float32 `json:"temperature,omitempty"`
+
+	// The maximum number of tokens to generate.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Generator.ModelParameter.max_decode_steps
+	MaxDecodeSteps *int32 `json:"maxDecodeSteps,omitempty"`
+
+	// If set, only the tokens comprising the top top_p probability mass are
+	//  considered. If both top_p and top_k are
+	//  set, top_p will be used for further refining candidates selected with
+	//  top_k.
+	//  Valid range: (0.0, 1.0].
+	//  Small topP = less random. Large topP = more random.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Generator.ModelParameter.top_p
+	TopP *float32 `json:"topP,omitempty"`
+
+	// If set, the sampling process in each step is limited to the top_k tokens
+	//  with highest probabilities.
+	//  Valid range: [1, 40] or 1000+.
+	//  Small topK = less random. Large topK = more random.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Generator.ModelParameter.top_k
+	TopK *int32 `json:"topK,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Generator.Placeholder
+type Generator_Placeholder struct {
+	// Unique ID used to map custom placeholder to parameters in fulfillment.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Generator.Placeholder.id
+	ID *string `json:"id,omitempty"`
+
+	// Custom placeholder value in the prompt text.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Generator.Placeholder.name
+	Name *string `json:"name,omitempty"`
+}
+
 /* found existing non-generated go type with proto tag "google.cloud.dialogflow.cx.v3.Intent", skipping
 
 // +kcc:proto=google.cloud.dialogflow.cx.v3.Intent
@@ -736,8 +908,7 @@ type Intent struct {
 }
 */
 
-/* found existing non-generated go type with proto tag "google.cloud.dialogflow.cx.v3.Intent.Parameter", skipping
-
+/* unreachable type Intent_Parameter
 // +kcc:proto=google.cloud.dialogflow.cx.v3.Intent.Parameter
 type Intent_Parameter struct {
 	// Required. The unique identifier of the parameter. This field
@@ -772,8 +943,7 @@ type Intent_Parameter struct {
 }
 */
 
-/* found existing non-generated go type with proto tag "google.cloud.dialogflow.cx.v3.Intent.TrainingPhrase", skipping
-
+/* unreachable type Intent_TrainingPhrase
 // +kcc:proto=google.cloud.dialogflow.cx.v3.Intent.TrainingPhrase
 type Intent_TrainingPhrase struct {
 
@@ -806,8 +976,7 @@ type Intent_TrainingPhrase struct {
 }
 */
 
-/* found existing non-generated go type with proto tag "google.cloud.dialogflow.cx.v3.Intent.TrainingPhrase.Part", skipping
-
+/* unreachable type Intent_TrainingPhrase_Part
 // +kcc:proto=google.cloud.dialogflow.cx.v3.Intent.TrainingPhrase.Part
 type Intent_TrainingPhrase_Part struct {
 	// Required. The text for this part.
@@ -857,8 +1026,7 @@ type KnowledgeConnectorSettings struct {
 }
 */
 
-/* found existing non-generated go type with proto tag "google.cloud.dialogflow.cx.v3.NluSettings", skipping
-
+/* unreachable type NluSettings
 // +kcc:proto=google.cloud.dialogflow.cx.v3.NluSettings
 type NluSettings struct {
 	// Indicates the type of NLU model.
@@ -973,6 +1141,14 @@ type Page struct {
 	KnowledgeConnectorSettings *KnowledgeConnectorSettings `json:"knowledgeConnectorSettings,omitempty"`
 }
 */
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Phrase
+type Phrase struct {
+	// Required. Text input which can be used for prompt or banned phrases.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Phrase.text
+	// +required
+	Text *string `json:"text,omitempty"`
+}
 
 /* found existing non-generated go type "ResponseMessage", skipping
 
@@ -1135,6 +1311,300 @@ type ResponseMessage_Text struct {
 }
 */
 
+// +kcc:proto=google.cloud.dialogflow.cx.v3.SafetySettings
+type SafetySettings struct {
+	// Banned phrases for generated text.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.SafetySettings.banned_phrases
+	BannedPhrases []SafetySettings_Phrase `json:"bannedPhrases,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.SafetySettings.Phrase
+type SafetySettings_Phrase struct {
+	// Required. Text input which can be used for prompt or banned phrases.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.SafetySettings.Phrase.text
+	// +required
+	Text *string `json:"text,omitempty"`
+
+	// Required. Language code of the phrase.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.SafetySettings.Phrase.language_code
+	// +required
+	LanguageCode *string `json:"languageCode,omitempty"`
+}
+
+/* found existing non-generated go type with proto tag "google.cloud.dialogflow.cx.v3.Tool", skipping
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Tool
+type Tool struct {
+	// The unique identifier of the Tool.
+	//  Format:
+	//  `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/tools/<ToolID>`.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Tool.name
+	Name *string `json:"name,omitempty"`
+
+	// Required. The human-readable name of the Tool, unique within an agent.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Tool.display_name
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// Required. High level description of the Tool and its usage.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Tool.description
+	Description *string `json:"description,omitempty"`
+
+	// OpenAPI specification of the Tool.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Tool.open_api_spec
+	OpenAPISpec *Tool_OpenAPITool `json:"openAPISpec,omitempty"`
+
+	// Data store search tool specification.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Tool.data_store_spec
+	DataStoreSpec *Tool_DataStoreTool `json:"dataStoreSpec,omitempty"`
+
+	// Client side executed function specification.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Tool.function_spec
+	FunctionSpec *Tool_FunctionTool `json:"functionSpec,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Tool.Authentication
+type Tool_Authentication struct {
+	// Config for API key auth.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Tool.Authentication.api_key_config
+	APIKeyConfig *Tool_Authentication_APIKeyConfig `json:"apiKeyConfig,omitempty"`
+
+	// Config for OAuth.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Tool.Authentication.oauth_config
+	OauthConfig *Tool_Authentication_OAuthConfig `json:"oauthConfig,omitempty"`
+
+	// Config for [Diglogflow service
+	//  agent](https://cloud.google.com/iam/docs/service-agents#dialogflow-service-agent)
+	//  auth.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Tool.Authentication.service_agent_auth_config
+	ServiceAgentAuthConfig *Tool_Authentication_ServiceAgentAuthConfig `json:"serviceAgentAuthConfig,omitempty"`
+
+	// Config for bearer token auth.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Tool.Authentication.bearer_token_config
+	BearerTokenConfig *Tool_Authentication_BearerTokenConfig `json:"bearerTokenConfig,omitempty"`
+
+	// Configuration for service account authentication.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Tool.Authentication.service_account_auth_config
+	ServiceAccountAuthConfig *Tool_Authentication_ServiceAccountAuthConfig `json:"serviceAccountAuthConfig,omitempty"`
+}
+
+/* found existing non-generated go type "Tool_Authentication_APIKeyConfig", skipping
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Tool.Authentication.ApiKeyConfig
+type Tool_Authentication_APIKeyConfig struct {
+	// Required. The parameter name or the header name of the API key.
+	//  E.g., If the API request is "https://example.com/act?X-Api-Key=<API
+	//  KEY>", "X-Api-Key" would be the parameter name.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Tool.Authentication.ApiKeyConfig.key_name
+	KeyName *string `json:"keyName,omitempty"`
+
+	// Optional. The API key. If the `secret_version_for_api_key` field is
+	//  set, this field will be ignored.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Tool.Authentication.ApiKeyConfig.api_key
+	APIKey *string `json:"apiKey,omitempty"`
+
+	// Optional. The name of the SecretManager secret version resource storing
+	//  the API key. If this field is set, the `api_key` field will be ignored.
+	//  Format: `projects/{project}/secrets/{secret}/versions/{version}`
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Tool.Authentication.ApiKeyConfig.secret_version_for_api_key
+	SecretVersionForAPIKey *string `json:"secretVersionForAPIKey,omitempty"`
+
+	// Required. Key location in the request.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Tool.Authentication.ApiKeyConfig.request_location
+	RequestLocation *string `json:"requestLocation,omitempty"`
+}
+*/
+
+/* found existing non-generated go type "Tool_Authentication_BearerTokenConfig", skipping
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Tool.Authentication.BearerTokenConfig
+type Tool_Authentication_BearerTokenConfig struct {
+	// Optional. The text token appended to the text `Bearer` to the request
+	//  Authorization header.
+	//  [Session parameters
+	//  reference](https://cloud.google.com/dialogflow/cx/docs/concept/parameter#session-ref)
+	//  can be used to pass the token dynamically, e.g.
+	//  `$session.params.parameter-id`.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Tool.Authentication.BearerTokenConfig.token
+	Token *string `json:"token,omitempty"`
+
+	// Optional. The name of the SecretManager secret version resource storing
+	//  the Bearer token. If this field is set, the `token` field will be
+	//  ignored. Format:
+	//  `projects/{project}/secrets/{secret}/versions/{version}`
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Tool.Authentication.BearerTokenConfig.secret_version_for_token
+	SecretVersionForToken *string `json:"secretVersionForToken,omitempty"`
+}
+*/
+
+/* found existing non-generated go type "Tool_Authentication_OAuthConfig", skipping
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Tool.Authentication.OAuthConfig
+type Tool_Authentication_OAuthConfig struct {
+	// Required. OAuth grant types.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Tool.Authentication.OAuthConfig.oauth_grant_type
+	OauthGrantType *string `json:"oauthGrantType,omitempty"`
+
+	// Required. The client ID from the OAuth provider.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Tool.Authentication.OAuthConfig.client_id
+	ClientID *string `json:"clientID,omitempty"`
+
+	// Optional. The client secret from the OAuth provider. If the
+	//  `secret_version_for_client_secret` field is set, this field will be
+	//  ignored.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Tool.Authentication.OAuthConfig.client_secret
+	ClientSecret *string `json:"clientSecret,omitempty"`
+
+	// Optional. The name of the SecretManager secret version resource storing
+	//  the client secret. If this field is set, the `client_secret` field will
+	//  be ignored. Format:
+	//  `projects/{project}/secrets/{secret}/versions/{version}`
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Tool.Authentication.OAuthConfig.secret_version_for_client_secret
+	SecretVersionForClientSecret *string `json:"secretVersionForClientSecret,omitempty"`
+
+	// Required. The token endpoint in the OAuth provider to exchange for an
+	//  access token.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Tool.Authentication.OAuthConfig.token_endpoint
+	TokenEndpoint *string `json:"tokenEndpoint,omitempty"`
+
+	// Optional. The OAuth scopes to grant.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Tool.Authentication.OAuthConfig.scopes
+	Scopes []string `json:"scopes,omitempty"`
+}
+*/
+
+/* found existing non-generated go type "Tool_Authentication_ServiceAccountAuthConfig", skipping
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Tool.Authentication.ServiceAccountAuthConfig
+type Tool_Authentication_ServiceAccountAuthConfig struct {
+	// Required. The email address of the service account used to authenticate
+	//  the tool call. Dialogflow uses this service account to exchange an
+	//  access token and the access token is then sent in the `Authorization`
+	//  header of the tool request.
+	//
+	//  The service account must have the
+	//  `roles/iam.serviceAccountTokenCreator` role granted to the
+	//  [Dialogflow service
+	//  agent](https://cloud.google.com/iam/docs/service-agents#dialogflow-service-agent).
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Tool.Authentication.ServiceAccountAuthConfig.service_account
+	ServiceAccount *string `json:"serviceAccount,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Tool.Authentication.ServiceAgentAuthConfig
+type Tool_Authentication_ServiceAgentAuthConfig struct {
+	// Optional. Indicate the auth token type generated from the [Diglogflow
+	//  service
+	//  agent](https://cloud.google.com/iam/docs/service-agents#dialogflow-service-agent).
+	//  The generated token is sent in the Authorization header.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Tool.Authentication.ServiceAgentAuthConfig.service_agent_auth
+	ServiceAgentAuth *string `json:"serviceAgentAuth,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Tool.DataStoreTool
+type Tool_DataStoreTool struct {
+	// Required. List of data stores to search.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Tool.DataStoreTool.data_store_connections
+	// +required
+	DataStoreConnections []DataStoreConnection `json:"dataStoreConnections,omitempty"`
+
+	// Required. Fallback prompt configurations to use.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Tool.DataStoreTool.fallback_prompt
+	// +required
+	FallbackPrompt *Tool_DataStoreTool_FallbackPrompt `json:"fallbackPrompt,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Tool.DataStoreTool.FallbackPrompt
+type Tool_DataStoreTool_FallbackPrompt struct {
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Tool.FunctionTool
+type Tool_FunctionTool struct {
+	// Optional. The JSON schema is encapsulated in a
+	//  [google.protobuf.Struct][google.protobuf.Struct] to describe the input of
+	//  the function. This input is a JSON object that contains the function's
+	//  parameters as properties of the object.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Tool.FunctionTool.input_schema
+	InputSchema apiextensionsv1.JSON `json:"inputSchema,omitempty"`
+
+	// Optional. The JSON schema is encapsulated in a
+	//  [google.protobuf.Struct][google.protobuf.Struct] to describe the output
+	//  of the function. This output is a JSON object that contains the
+	//  function's parameters as properties of the object.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Tool.FunctionTool.output_schema
+	OutputSchema apiextensionsv1.JSON `json:"outputSchema,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Tool.OpenApiTool
+type Tool_OpenAPITool struct {
+	// Required. The OpenAPI schema specified as a text.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Tool.OpenApiTool.text_schema
+	// +required
+	TextSchema *string `json:"textSchema,omitempty"`
+
+	// Optional. Authentication information required by the API.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Tool.OpenApiTool.authentication
+	Authentication *Tool_Authentication `json:"authentication,omitempty"`
+
+	// Optional. TLS configuration for the HTTPS verification.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Tool.OpenApiTool.tls_config
+	TLSConfig *Tool_TLSConfig `json:"tlsConfig,omitempty"`
+
+	// Optional. Service Directory configuration.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Tool.OpenApiTool.service_directory_config
+	ServiceDirectoryConfig *Tool_ServiceDirectoryConfig `json:"serviceDirectoryConfig,omitempty"`
+}
+
+/* found existing non-generated go type "Tool_ServiceDirectoryConfig", skipping
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Tool.ServiceDirectoryConfig
+type Tool_ServiceDirectoryConfig struct {
+	// Required. The name of [Service
+	//  Directory](https://cloud.google.com/service-directory) service.
+	//  Format:
+	//  `projects/<ProjectID>/locations/<LocationID>/namespaces/<NamespaceID>/services/<ServiceID>`.
+	//  `LocationID` of the service directory must be the same as the location
+	//  of the agent.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Tool.ServiceDirectoryConfig.service
+	Service *string `json:"service,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Tool.TLSConfig
+type Tool_TLSConfig struct {
+	// Required. Specifies a list of allowed custom CA certificates for HTTPS
+	//  verification.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Tool.TLSConfig.ca_certs
+	// +required
+	CACerts []Tool_TLSConfig_CACert `json:"caCerts,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Tool.TLSConfig.CACert
+type Tool_TLSConfig_CACert struct {
+	// Required. The name of the allowed custom CA certificates. This
+	//  can be used to disambiguate the custom CA certificates.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Tool.TLSConfig.CACert.display_name
+	// +required
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// Required. The allowed custom CA certificates (in DER format) for
+	//  HTTPS verification. This overrides the default SSL trust store. If this
+	//  is empty or unspecified, Dialogflow will use Google's default trust
+	//  store to verify certificates. N.B. Make sure the HTTPS server
+	//  certificates are signed with "subject alt name". For instance a
+	//  certificate can be self-signed using the following command:
+	//
+	//  ```
+	//     openssl x509 -req -days 200 -in example.com.csr \
+	//       -signkey example.com.key \
+	//       -out example.com.crt \
+	//       -extfile <(printf "\nsubjectAltName='DNS:www.example.com'")
+	//  ```
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Tool.TLSConfig.CACert.cert
+	// +required
+	Cert []byte `json:"cert,omitempty"`
+}
+
 /* found existing non-generated go type "TransitionRoute", skipping
 
 // +kcc:proto=google.cloud.dialogflow.cx.v3.TransitionRoute
@@ -1227,8 +1697,7 @@ type Webhook struct {
 }
 */
 
-/* found existing non-generated go type with proto tag "google.cloud.dialogflow.cx.v3.Webhook.GenericWebService", skipping
-
+/* unreachable type Webhook_GenericWebService
 // +kcc:proto=google.cloud.dialogflow.cx.v3.Webhook.GenericWebService
 type Webhook_GenericWebService struct {
 	// Required. The webhook URI for receiving POST requests. It must use https
@@ -1321,8 +1790,7 @@ type Webhook_GenericWebService_OAuthConfig struct {
 }
 */
 
-/* found existing non-generated go type with proto tag "google.cloud.dialogflow.cx.v3.Webhook.ServiceDirectoryConfig", skipping
-
+/* unreachable type Webhook_ServiceDirectoryConfig
 // +kcc:proto=google.cloud.dialogflow.cx.v3.Webhook.ServiceDirectoryConfig
 type Webhook_ServiceDirectoryConfig struct {
 	// Required. The name of [Service
@@ -1378,8 +1846,7 @@ type Value struct {
 }
 */
 
-/* found existing non-generated go type with proto tag "google.cloud.dialogflow.cx.v3.EventHandler", skipping
-
+/* unreachable type EventHandlerObservedState
 // +kcc:observedstate:proto=google.cloud.dialogflow.cx.v3.EventHandler
 type EventHandlerObservedState struct {
 	// Output only. The unique identifier of this event handler.
@@ -1440,8 +1907,7 @@ type FlowObservedState struct {
 }
 */
 
-/* found existing non-generated go type with proto tag "google.cloud.dialogflow.cx.v3.Form", skipping
-
+/* unreachable type FormObservedState
 // +kcc:observedstate:proto=google.cloud.dialogflow.cx.v3.Form
 type FormObservedState struct {
 	// Parameters to collect from the user.
@@ -1450,8 +1916,7 @@ type FormObservedState struct {
 }
 */
 
-/* found existing non-generated go type with proto tag "google.cloud.dialogflow.cx.v3.Form.Parameter", skipping
-
+/* unreachable type Form_ParameterObservedState
 // +kcc:observedstate:proto=google.cloud.dialogflow.cx.v3.Form.Parameter
 type Form_ParameterObservedState struct {
 	// Required. Defines fill behavior for the parameter.
@@ -1460,8 +1925,7 @@ type Form_ParameterObservedState struct {
 }
 */
 
-/* found existing non-generated go type with proto tag "google.cloud.dialogflow.cx.v3.Form.Parameter.FillBehavior", skipping
-
+/* unreachable type Form_Parameter_FillBehaviorObservedState
 // +kcc:observedstate:proto=google.cloud.dialogflow.cx.v3.Form.Parameter.FillBehavior
 type Form_Parameter_FillBehaviorObservedState struct {
 	// Required. The fulfillment to provide the initial prompt that the agent
@@ -1506,8 +1970,7 @@ type Form_Parameter_FillBehaviorObservedState struct {
 }
 */
 
-/* found existing non-generated go type with proto tag "google.cloud.dialogflow.cx.v3.Fulfillment", skipping
-
+/* unreachable type FulfillmentObservedState
 // +kcc:observedstate:proto=google.cloud.dialogflow.cx.v3.Fulfillment
 type FulfillmentObservedState struct {
 	// The list of rich message responses to present to the user.
@@ -1520,8 +1983,7 @@ type FulfillmentObservedState struct {
 }
 */
 
-/* found existing non-generated go type with proto tag "google.cloud.dialogflow.cx.v3.Fulfillment.ConditionalCases", skipping
-
+/* unreachable type Fulfillment_ConditionalCasesObservedState
 // +kcc:observedstate:proto=google.cloud.dialogflow.cx.v3.Fulfillment.ConditionalCases
 type Fulfillment_ConditionalCasesObservedState struct {
 	// A list of cascading if-else conditions.
@@ -1559,8 +2021,7 @@ type IntentObservedState struct {
 }
 */
 
-/* found existing non-generated go type with proto tag "google.cloud.dialogflow.cx.v3.Intent.TrainingPhrase", skipping
-
+/* unreachable type Intent_TrainingPhraseObservedState
 // +kcc:observedstate:proto=google.cloud.dialogflow.cx.v3.Intent.TrainingPhrase
 type Intent_TrainingPhraseObservedState struct {
 	// Output only. The unique identifier of the training phrase.
@@ -1633,8 +2094,7 @@ type PageObservedState struct {
 }
 */
 
-/* found existing non-generated go type with proto tag "google.cloud.dialogflow.cx.v3.ResponseMessage", skipping
-
+/* unreachable type ResponseMessageObservedState
 // +kcc:observedstate:proto=google.cloud.dialogflow.cx.v3.ResponseMessage
 type ResponseMessageObservedState struct {
 	// Returns a text response.
@@ -1703,8 +2163,7 @@ type ResponseMessage_MixedAudio_SegmentObservedState struct {
 }
 */
 
-/* found existing non-generated go type with proto tag "google.cloud.dialogflow.cx.v3.ResponseMessage.OutputAudioText", skipping
-
+/* unreachable type ResponseMessage_OutputAudioTextObservedState
 // +kcc:observedstate:proto=google.cloud.dialogflow.cx.v3.ResponseMessage.OutputAudioText
 type ResponseMessage_OutputAudioTextObservedState struct {
 	// Output only. Whether the playback of this message can be interrupted by
@@ -1715,8 +2174,7 @@ type ResponseMessage_OutputAudioTextObservedState struct {
 }
 */
 
-/* found existing non-generated go type with proto tag "google.cloud.dialogflow.cx.v3.ResponseMessage.PlayAudio", skipping
-
+/* unreachable type ResponseMessage_PlayAudioObservedState
 // +kcc:observedstate:proto=google.cloud.dialogflow.cx.v3.ResponseMessage.PlayAudio
 type ResponseMessage_PlayAudioObservedState struct {
 	// Output only. Whether the playback of this message can be interrupted by
@@ -1727,8 +2185,7 @@ type ResponseMessage_PlayAudioObservedState struct {
 }
 */
 
-/* found existing non-generated go type with proto tag "google.cloud.dialogflow.cx.v3.ResponseMessage.Text", skipping
-
+/* unreachable type ResponseMessage_TextObservedState
 // +kcc:observedstate:proto=google.cloud.dialogflow.cx.v3.ResponseMessage.Text
 type ResponseMessage_TextObservedState struct {
 	// Output only. Whether the playback of this message can be interrupted by
@@ -1739,8 +2196,17 @@ type ResponseMessage_TextObservedState struct {
 }
 */
 
-/* found existing non-generated go type with proto tag "google.cloud.dialogflow.cx.v3.TransitionRoute", skipping
+/* found existing non-generated go type with proto tag "google.cloud.dialogflow.cx.v3.Tool", skipping
 
+// +kcc:observedstate:proto=google.cloud.dialogflow.cx.v3.Tool
+type ToolObservedState struct {
+	// Output only. The tool type.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Tool.tool_type
+	ToolType *string `json:"toolType,omitempty"`
+}
+*/
+
+/* unreachable type TransitionRouteObservedState
 // +kcc:observedstate:proto=google.cloud.dialogflow.cx.v3.TransitionRoute
 type TransitionRouteObservedState struct {
 	// Output only. The unique identifier of this transition route.

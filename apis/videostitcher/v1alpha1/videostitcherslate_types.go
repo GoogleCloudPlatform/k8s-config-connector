@@ -14,15 +14,13 @@
 
 // API sources for VideoStitcherSlate, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/1765b559c42386788ff0c6412491277b4791107a/google/cloud/video/stitcher/v1/slates.proto
-// +kcc:guess=source-link reason=verify-service-docs-link
-// +kcc:source:service-docs=
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=
+// +kcc:source:service-docs=https://cloud.google.com/video-stitcher/docs
+// +kcc:source:resource-docs=https://cloud.google.com/video-stitcher/docs/reference/rest/v1/projects.locations.slates
 
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	parent "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/parent"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -33,11 +31,7 @@ var VideoStitcherSlateGVK = GroupVersion.WithKind("VideoStitcherSlate")
 // +kcc:spec:proto=google.cloud.video.stitcher.v1.Slate
 // +kcc:required-from-proto
 type VideoStitcherSlateSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
+	*parent.ProjectAndLocationRef `json:",inline"`
 
 	// The VideoStitcherSlate name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`

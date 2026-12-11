@@ -273,31 +273,6 @@ OK
 
 ---
 
-GRPC /google.cloud.aiplatform.v1.MetadataService/GetArtifact
-
-{
-  "name": "projects/${projectId}/locations/us-central1/metadataStores/metadatastore${uniqueId}/artifacts/aiplatformartifact-minimal-${uniqueId}"
-}
-
-OK
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "displayName": "Updated Minimal Artifact",
-  "etag": "abcdef0123A=",
-  "labels": {
-    "cnrm-test": "true",
-    "managed-by-cnrm": "true"
-  },
-  "metadata": {},
-  "name": "projects/${projectNumber}/locations/us-central1/metadataStores/metadatastore${uniqueId}/artifacts/aiplatformartifact-minimal-${uniqueId}",
-  "schemaTitle": "system.Artifact",
-  "schemaVersion": "0.0.1",
-  "updateTime": "2024-04-01T12:34:56.123456Z"
-}
-
----
-
 GRPC /google.cloud.aiplatform.v1.MetadataService/DeleteArtifact
 
 {

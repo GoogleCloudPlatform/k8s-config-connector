@@ -248,33 +248,6 @@ OK
 ---
 
 # Phase: DELETE
-GET https://us-central1-aiplatform.googleapis.com/v1beta1/projects/${projectNumber}/locations/us-central1/metadataStores/metadatastore-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
-X-Goog-Request-Params: name=projects%2F${projectNumber}%2Flocations%2Fus-central1%2FmetadataStores%2Fmetadatastore-${uniqueId}
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "description": "Metadata Store for AIPlatformContext minimal test",
-  "name": "projects/${projectNumber}/locations/us-central1/metadataStores/metadatastore-${uniqueId}",
-  "state": {
-    "diskUtilizationBytes": "1"
-  },
-  "updateTime": "2024-04-01T12:34:56.123456Z"
-}
-
----
-
 GRPC /google.cloud.aiplatform.v1.MetadataService/GetContext
 
 {
@@ -296,6 +269,31 @@ OK
   "schemaTitle": "system.Experiment",
   "schemaVersion": "0.0.1",
   "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GRPC /google.cloud.aiplatform.v1.MetadataService/DeleteContext
+
+{
+  "name": "projects/${projectId}/locations/us-central1/metadataStores/metadatastore-${uniqueId}/contexts/aiplatformcontext-${uniqueId}"
+}
+
+OK
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.aiplatform.v1.DeleteOperationMetadata",
+    "genericMetadata": {
+      "createTime": "2024-04-01T12:34:56.123456Z",
+      "updateTime": "2024-04-01T12:34:56.123456Z"
+    }
+  },
+  "name": "projects/${projectNumber}/locations/us-central1/metadataStores/metadatastore-${uniqueId}/contexts/aiplatformcontext-${uniqueId}/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.protobuf.Empty"
+  }
 }
 
 ---
@@ -352,56 +350,6 @@ X-Xss-Protection: 0
     }
   },
   "name": "projects/${projectNumber}/locations/us-central1/metadataStores/metadatastore-${uniqueId}/operations/${operationID}",
-  "response": {
-    "@type": "type.googleapis.com/google.protobuf.Empty"
-  }
-}
-
----
-
-GRPC /google.cloud.aiplatform.v1.MetadataService/GetContext
-
-{
-  "name": "projects/${projectId}/locations/us-central1/metadataStores/metadatastore-${uniqueId}/contexts/aiplatformcontext-${uniqueId}"
-}
-
-OK
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "description": "Updated minimal context",
-  "etag": "abcdef0123A=",
-  "labels": {
-    "cnrm-test": "true",
-    "managed-by-cnrm": "true"
-  },
-  "metadata": {},
-  "name": "projects/${projectNumber}/locations/us-central1/metadataStores/metadatastore-${uniqueId}/contexts/aiplatformcontext-${uniqueId}",
-  "schemaTitle": "system.Experiment",
-  "schemaVersion": "0.0.1",
-  "updateTime": "2024-04-01T12:34:56.123456Z"
-}
-
----
-
-GRPC /google.cloud.aiplatform.v1.MetadataService/DeleteContext
-
-{
-  "name": "projects/${projectId}/locations/us-central1/metadataStores/metadatastore-${uniqueId}/contexts/aiplatformcontext-${uniqueId}"
-}
-
-OK
-
-{
-  "done": true,
-  "metadata": {
-    "@type": "type.googleapis.com/google.cloud.aiplatform.v1.DeleteOperationMetadata",
-    "genericMetadata": {
-      "createTime": "2024-04-01T12:34:56.123456Z",
-      "updateTime": "2024-04-01T12:34:56.123456Z"
-    }
-  },
-  "name": "projects/${projectNumber}/locations/us-central1/metadataStores/metadatastore-${uniqueId}/contexts/aiplatformcontext-${uniqueId}/operations/${operationID}",
   "response": {
     "@type": "type.googleapis.com/google.protobuf.Empty"
   }

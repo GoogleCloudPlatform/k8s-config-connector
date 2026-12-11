@@ -1,0 +1,42 @@
+apiVersion: securitycenter.cnrm.cloud.google.com/v1alpha1
+kind: SecuritycenterSecurityHealthAnalyticsCustomModule
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: scsha-max-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  customConfig:
+    customOutput:
+      properties:
+      - name: bucket_name
+        valueExpression:
+          expression: resource.name
+          title: Updated Bucket Name
+    description: Updated custom module description
+    predicate:
+      expression: has(resource.storageClass)
+    recommendation: Updated recommendation steps
+    resourceSelector:
+      resourceTypes:
+      - storage.googleapis.com/Bucket
+    severity: CRITICAL
+  displayName: shacmmax${uniqueId}
+  enablementState: DISABLED
+  projectRef:
+    external: projects/${projectId}
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/securityHealthAnalyticsSettings/customModules/1061236012845705522
+  observedGeneration: 2
+  observedState:
+    updateTime: "1970-01-01T00:00:00Z"

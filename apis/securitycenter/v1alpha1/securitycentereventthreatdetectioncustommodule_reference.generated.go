@@ -36,7 +36,7 @@ var _ refs.Ref = &SecuritycenterEventThreatDetectionCustomModuleRef{}
 // SecuritycenterEventThreatDetectionCustomModuleRef is a reference to a GCP SecuritycenterEventThreatDetectionCustomModule resource.
 type SecuritycenterEventThreatDetectionCustomModuleRef struct {
 	// A reference to an externally managed SecuritycenterEventThreatDetectionCustomModule resource.
-	// Should be in the format "organizations/{{organizationID}}/eventThreatDetectionSettings/customModules/{{moduleID}}".
+	// Should be in the format "projects/{{projectID}}/eventThreatDetectionSettings/customModules/{{moduleID}}".
 	External string `json:"external,omitempty"`
 
 	// The name of a SecuritycenterEventThreatDetectionCustomModule resource.

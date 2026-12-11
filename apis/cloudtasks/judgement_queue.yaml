@@ -1,0 +1,67 @@
+# Judgement queue for this service, written by controllerbuilder generate-types.
+#
+# Each entry is a call the generator could not make with confidence. Review it,
+# then set status: resolved and a resolution:
+#   accepted        the generated output is right as it is
+#   edited          you changed the type; the note says how
+#   deferred        right, but handled elsewhere; the note says where
+#   not-applicable  wrong for this resource; the note says why
+#
+# Do not delete entries. The file is also the record of what was decided, and
+# regenerating keeps the status of every entry it already has.
+#
+# While a possible-reference entry is open, TestMissingRefs does not fail on
+# that field. Once it is resolved, the field is checked like any other. A field
+# can have several of these entries, one per signal. Give them all the same
+# status, or tests/apichecks fails.
+#
+# Until a Kind's untriaged-bulk-generation entry is resolved, every run checks
+# the Kind again and adds new findings here. The Kind's <kind>_types.go is
+# never rewritten, so after a generator change a finding can name a field that
+# file does not have.
+
+entries:
+  - kind: TasksCMEKConfig
+    group: cloudtasks.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: resolved
+    resolution: edited
+    note: triaged all findings; replaced ProjectRef and Location with inlined *parent.ProjectAndLocationRef, converted kmsKey to kmsKeyRef (*kmsv1beta1.KMSCryptoKeyRef), confirmed singleton IdentityV2, verified documentation link
+  - kind: TasksCMEKConfig
+    group: cloudtasks.cnrm.cloud.google.com
+    reason: empty-observedstate
+    detail: nothing was generated into status.observedState; the proto probably marks no field OUTPUT_ONLY, so output fields landed in the Spec. Decide what belongs in status
+    status: resolved
+    resolution: edited
+    note: the resource has no output fields in proto definition; ObservedState commented out
+  - kind: TasksCMEKConfig
+    group: cloudtasks.cnrm.cloud.google.com
+    reason: identity-server-generated-id
+    detail: proto marks the resource .name field OUTPUT_ONLY; confirm whether the resource ID is server-generated or client-specified via a Create request *_id parameter
+    status: resolved
+    resolution: accepted
+    note: confirmed singleton resource with fixed URL ending in cmekConfig; resource is updated via UpdateCmekConfig and implements IdentityV2
+  - kind: TasksCMEKConfig
+    group: cloudtasks.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: 'none of these loaded as a page ending in /v2/projects.locations.cmekConfig: https://docs.cloud.google.com/tasks/docs/reference/rest/v2/projects.locations.cmekConfig'
+    status: resolved
+    resolution: edited
+    note: updated resource-docs link to valid REST getCmekConfig reference page, removed guess annotation
+  - kind: TasksCMEKConfig
+    group: cloudtasks.cnrm.cloud.google.com
+    field: .spec.kmsKey
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to cloudkms.googleapis.com/CryptoKey (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: edited
+    note: converted to kmsKeyRef (*kmsv1beta1.KMSCryptoKeyRef)
+  - kind: TasksCMEKConfig
+    group: cloudtasks.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
+    status: resolved
+    resolution: edited
+    note: replaced ProjectRef and Location with inlined *parent.ProjectAndLocationRef

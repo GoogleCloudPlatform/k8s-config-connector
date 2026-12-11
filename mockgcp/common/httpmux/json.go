@@ -15,6 +15,7 @@
 package httpmux
 
 import (
+	"net/http"
 	"strings"
 
 	"google.golang.org/protobuf/encoding/protojson"
@@ -25,7 +26,19 @@ import (
 )
 
 func MarshalAsJSON(obj proto.Message) ([]byte, error) {
-	return protojson.MarshalOptions{Resolver: &protoResolver{}}.Marshal(obj)
+	return MarshalAsJSONReq(nil, obj)
+}
+
+func MarshalAsJSONReq(r *http.Request, obj proto.Message) ([]byte, error) {
+	opts := protojson.MarshalOptions{Resolver: &protoResolver{}}
+	if r != nil {
+		alt := r.URL.Query().Get("$alt")
+		raw := r.URL.RawQuery
+		if strings.Contains(alt, "enum-encoding=int") || strings.Contains(raw, "enum-encoding=int") || strings.Contains(raw, "enum-encoding%3Dint") {
+			opts.UseEnumNumbers = true
+		}
+	}
+	return opts.Marshal(obj)
 }
 
 type protoResolver struct {

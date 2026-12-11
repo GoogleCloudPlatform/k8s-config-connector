@@ -1,0 +1,41 @@
+apiVersion: recaptchaenterprise.cnrm.cloud.google.com/v1alpha1
+kind: ReCAPTCHAEnterprisePolicy
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: recaptchaenterprisepolicy-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  challengeRuleGroups:
+  - actions:
+    - '*'
+    challengeRules:
+    - challenge:
+        difficulty: SECURITY
+      condition: score < 0.2
+    - condition: score >= 0.2
+      noChallenge: {}
+  clientSettings:
+    allowAllDomains: false
+    allowedDomains:
+    - example.org
+    - test.example.org
+    protectedEndpointGroup:
+      protectedEndpoints:
+      - action: checkout
+        path: /api/checkout
+  parentRef:
+    name: recaptchaenterprisekey-${uniqueId}
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/keys/${keyID}/policy
+  observedGeneration: 2

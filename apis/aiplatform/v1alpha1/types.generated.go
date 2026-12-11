@@ -45,6 +45,10 @@
 // resource: AIPlatformNotebookExecutionJob:NotebookExecutionJob
 // resource: AIPlatformBatchPredictionJob:BatchPredictionJob
 // resource: AIPlatformNasJob:NasJob
+// resource: AIPlatformRAGEngineConfig:RagEngineConfig
+// resource: AIPlatformAgentAnomalyDetectionScope:AgentAnomalyDetectionScope
+// resource: AIPlatformRAGFile:RagFile
+// resource: AIPlatformMetadataSchema:MetadataSchema
 
 package v1alpha1
 
@@ -569,6 +573,10 @@ type DeployedModelRef struct {
 	// Immutable. An ID of a DeployedModel in the above Endpoint.
 	// +kcc:proto:field=google.cloud.aiplatform.v1.DeployedModelRef.deployed_model_id
 	DeployedModelID *string `json:"deployedModelID,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.DirectUploadSource
+type DirectUploadSource struct {
 }
 
 // +kcc:proto=google.cloud.aiplatform.v1.DiskSpec
@@ -1149,6 +1157,12 @@ type FileData struct {
 	FileURI *string `json:"fileURI,omitempty"`
 }
 
+/* unreachable type FileStatus
+// +kcc:proto=google.cloud.aiplatform.v1.FileStatus
+type FileStatus struct {
+}
+*/
+
 // +kcc:proto=google.cloud.aiplatform.v1.FilterSplit
 type FilterSplit struct {
 	// Required. A filter on DataItems of the Dataset. DataItems that match
@@ -1433,6 +1447,28 @@ type GenieSource struct {
 	BaseModelURI *string `json:"baseModelURI,omitempty"`
 }
 
+/* unreachable type GoogleDriveSource
+// +kcc:proto=google.cloud.aiplatform.v1.GoogleDriveSource
+type GoogleDriveSource struct {
+	// Required. Google Drive resource IDs.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.GoogleDriveSource.resource_ids
+	ResourceIDs []GoogleDriveSource_ResourceID `json:"resourceIDs,omitempty"`
+}
+*/
+
+/* unreachable type GoogleDriveSource_ResourceID
+// +kcc:proto=google.cloud.aiplatform.v1.GoogleDriveSource.ResourceId
+type GoogleDriveSource_ResourceID struct {
+	// Required. The type of the Google Drive resource.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.GoogleDriveSource.ResourceId.resource_type
+	ResourceType *string `json:"resourceType,omitempty"`
+
+	// Required. The ID of the Google Drive resource.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.GoogleDriveSource.ResourceId.resource_id
+	ResourceID *string `json:"resourceID,omitempty"`
+}
+*/
+
 // +kcc:proto=google.cloud.aiplatform.v1.GoogleMaps
 type GoogleMaps struct {
 	// If true, include the widget context token in the response.
@@ -1667,6 +1703,45 @@ type IntegratedGradientsAttributionWithRequired struct {
 	BlurBaselineConfig *BlurBaselineConfig `json:"blurBaselineConfig,omitempty"`
 }
 */
+
+// +kcc:proto=google.cloud.aiplatform.v1.JiraSource
+type JiraSource struct {
+	// Required. The Jira queries.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.JiraSource.jira_queries
+	// +required
+	JiraQueries []JiraSource_JiraQueries `json:"jiraQueries,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.JiraSource.JiraQueries
+type JiraSource_JiraQueries struct {
+	// A list of Jira projects to import in their entirety.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.JiraSource.JiraQueries.projects
+	Projects []string `json:"projects,omitempty"`
+
+	// A list of custom Jira queries to import. For information about JQL (Jira
+	//  Query Language), see
+	//  https://support.atlassian.com/jira-service-management-cloud/docs/use-advanced-search-with-jira-query-language-jql/
+	// +kcc:proto:field=google.cloud.aiplatform.v1.JiraSource.JiraQueries.custom_queries
+	CustomQueries []string `json:"customQueries,omitempty"`
+
+	// Required. The Jira email address.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.JiraSource.JiraQueries.email
+	// +required
+	Email *string `json:"email,omitempty"`
+
+	// Required. The Jira server URI.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.JiraSource.JiraQueries.server_uri
+	// +required
+	ServerURI *string `json:"serverURI,omitempty"`
+
+	// Required. The SecretManager secret version resource name (e.g.
+	//  projects/{project}/secrets/{secret}/versions/{version}) storing the
+	//  Jira API key. See [Manage API tokens for your Atlassian
+	//  account](https://support.atlassian.com/atlassian-account/docs/manage-api-tokens-for-your-atlassian-account/).
+	// +kcc:proto:field=google.cloud.aiplatform.v1.JiraSource.JiraQueries.api_key_config
+	// +required
+	APIKeyConfig *APIAuth_APIKeyConfig `json:"apiKeyConfig,omitempty"`
+}
 
 // +kcc:proto=google.cloud.aiplatform.v1.LustreMount
 type LustreMount struct {
@@ -3119,6 +3194,33 @@ type RagEmbeddingModelConfig struct {
 	VertexPredictionEndpoint *RagEmbeddingModelConfig_VertexPredictionEndpoint `json:"vertexPredictionEndpoint,omitempty"`
 }
 
+// +kcc:proto=google.cloud.aiplatform.v1.RagManagedDbConfig
+type RagManagedDbConfig struct {
+	// Sets the RagManagedDb to the Scaled tier.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.RagManagedDbConfig.scaled
+	Scaled *RagManagedDbConfig_Scaled `json:"scaled,omitempty"`
+
+	// Sets the RagManagedDb to the Basic tier.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.RagManagedDbConfig.basic
+	Basic *RagManagedDbConfig_Basic `json:"basic,omitempty"`
+
+	// Sets the RagManagedDb to the Unprovisioned tier.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.RagManagedDbConfig.unprovisioned
+	Unprovisioned *RagManagedDbConfig_Unprovisioned `json:"unprovisioned,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.RagManagedDbConfig.Basic
+type RagManagedDbConfig_Basic struct {
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.RagManagedDbConfig.Scaled
+type RagManagedDbConfig_Scaled struct {
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.RagManagedDbConfig.Unprovisioned
+type RagManagedDbConfig_Unprovisioned struct {
+}
+
 // +kcc:proto=google.cloud.aiplatform.v1.RagRetrievalConfig
 type RagRetrievalConfig struct {
 	// Optional. The number of contexts to retrieve.
@@ -3520,6 +3622,51 @@ type SecretEnvVar struct {
 	SecretRef *SecretRef `json:"secretRef,omitempty"`
 }
 
+// +kcc:proto=google.cloud.aiplatform.v1.SharePointSources
+type SharePointSources struct {
+	// The SharePoint sources.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.SharePointSources.share_point_sources
+	SharePointSources []SharePointSources_SharePointSource `json:"sharePointSources,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.SharePointSources.SharePointSource
+type SharePointSources_SharePointSource struct {
+	// The path of the SharePoint folder to download from.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.SharePointSources.SharePointSource.sharepoint_folder_path
+	SharepointFolderPath *string `json:"sharepointFolderPath,omitempty"`
+
+	// The ID of the SharePoint folder to download from.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.SharePointSources.SharePointSource.sharepoint_folder_id
+	SharepointFolderID *string `json:"sharepointFolderID,omitempty"`
+
+	// The name of the drive to download from.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.SharePointSources.SharePointSource.drive_name
+	DriveName *string `json:"driveName,omitempty"`
+
+	// The ID of the drive to download from.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.SharePointSources.SharePointSource.drive_id
+	DriveID *string `json:"driveID,omitempty"`
+
+	// The Application ID for the app registered in Microsoft Azure Portal.
+	//  The application must also be configured with MS Graph permissions
+	//  "Files.ReadAll", "Sites.ReadAll" and BrowserSiteLists.Read.All.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.SharePointSources.SharePointSource.client_id
+	ClientID *string `json:"clientID,omitempty"`
+
+	// The application secret for the app registered in Azure.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.SharePointSources.SharePointSource.client_secret
+	ClientSecret *APIAuth_APIKeyConfig `json:"clientSecret,omitempty"`
+
+	// Unique identifier of the Azure Active Directory Instance.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.SharePointSources.SharePointSource.tenant_id
+	TenantID *string `json:"tenantID,omitempty"`
+
+	// The name of the SharePoint site to download from. This can be the site
+	//  name or the site id.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.SharePointSources.SharePointSource.sharepoint_site_name
+	SharepointSiteName *string `json:"sharepointSiteName,omitempty"`
+}
+
 // +kcc:proto=google.cloud.aiplatform.v1.ShieldedVmConfig
 type ShieldedVMConfig struct {
 	// Defines whether the instance has [Secure
@@ -3531,6 +3678,46 @@ type ShieldedVMConfig struct {
 	//  boot process if signature verification fails.
 	// +kcc:proto:field=google.cloud.aiplatform.v1.ShieldedVmConfig.enable_secure_boot
 	EnableSecureBoot *bool `json:"enableSecureBoot,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.SlackSource
+type SlackSource struct {
+	// Required. The Slack channels.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.SlackSource.channels
+	// +required
+	Channels []SlackSource_SlackChannels `json:"channels,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.SlackSource.SlackChannels
+type SlackSource_SlackChannels struct {
+	// Required. The Slack channel IDs.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.SlackSource.SlackChannels.channels
+	// +required
+	Channels []SlackSource_SlackChannels_SlackChannel `json:"channels,omitempty"`
+
+	// Required. The SecretManager secret version resource name (e.g.
+	//  projects/{project}/secrets/{secret}/versions/{version}) storing the
+	//  Slack channel access token that has access to the slack channel IDs.
+	//  See: https://api.slack.com/tutorials/tracks/getting-a-token.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.SlackSource.SlackChannels.api_key_config
+	// +required
+	APIKeyConfig *APIAuth_APIKeyConfig `json:"apiKeyConfig,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.SlackSource.SlackChannels.SlackChannel
+type SlackSource_SlackChannels_SlackChannel struct {
+	// Required. The Slack channel ID.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.SlackSource.SlackChannels.SlackChannel.channel_id
+	// +required
+	ChannelID *string `json:"channelID,omitempty"`
+
+	// Optional. The starting timestamp for messages to import.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.SlackSource.SlackChannels.SlackChannel.start_time
+	StartTime *string `json:"startTime,omitempty"`
+
+	// Optional. The ending timestamp for messages to import.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.SlackSource.SlackChannels.SlackChannel.end_time
+	EndTime *string `json:"endTime,omitempty"`
 }
 
 // +kcc:proto=google.cloud.aiplatform.v1.SmoothGradConfig
@@ -5451,6 +5638,44 @@ type FeatureView_BigtableMetadataObservedState struct {
 	ReadAppProfile *string `json:"readAppProfile,omitempty"`
 }
 
+// +kcc:observedstate:proto=google.cloud.aiplatform.v1.FileStatus
+type FileStatusObservedState struct {
+	// Output only. RagFile state.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FileStatus.state
+	State *string `json:"state,omitempty"`
+
+	// Output only. Only when the `state` field is ERROR.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.FileStatus.error_status
+	ErrorStatus *string `json:"errorStatus,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.aiplatform.v1.GcsSource
+type GCSSourceObservedState struct {
+	// Required. Google Cloud Storage URI(-s) to the input file(s). May contain
+	//  wildcards. For more information on wildcards, see
+	//  https://cloud.google.com/storage/docs/wildcards.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.GcsSource.uris
+	URIs []string `json:"uris,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.aiplatform.v1.GoogleDriveSource
+type GoogleDriveSourceObservedState struct {
+	// Required. Google Drive resource IDs.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.GoogleDriveSource.resource_ids
+	ResourceIDs []GoogleDriveSource_ResourceIDObservedState `json:"resourceIDs,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.aiplatform.v1.GoogleDriveSource.ResourceId
+type GoogleDriveSource_ResourceIDObservedState struct {
+	// Required. The type of the Google Drive resource.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.GoogleDriveSource.ResourceId.resource_type
+	ResourceType *string `json:"resourceType,omitempty"`
+
+	// Required. The ID of the Google Drive resource.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.GoogleDriveSource.ResourceId.resource_id
+	ResourceID *string `json:"resourceID,omitempty"`
+}
+
 // +kcc:observedstate:proto=google.cloud.aiplatform.v1.Measurement
 type MeasurementObservedState struct {
 	// Output only. Time that the Trial has been running at the point of this
@@ -5645,6 +5870,20 @@ type ResourcesConsumedObservedState struct {
 	//  time. Therefore this value is not strictly related to wall time.
 	// +kcc:proto:field=google.cloud.aiplatform.v1.ResourcesConsumed.replica_hours
 	ReplicaHours *float64 `json:"replicaHours,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.aiplatform.v1.SharePointSources
+type SharePointSourcesObservedState struct {
+	// The SharePoint sources.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.SharePointSources.share_point_sources
+	SharePointSources []SharePointSources_SharePointSourceObservedState `json:"sharePointSources,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.aiplatform.v1.SharePointSources.SharePointSource
+type SharePointSources_SharePointSourceObservedState struct {
+	// Output only. The SharePoint file id. Output only.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.SharePointSources.SharePointSource.file_id
+	FileID *string `json:"fileID,omitempty"`
 }
 
 // +kcc:observedstate:proto=google.cloud.aiplatform.v1.SupervisedTuningDataStats

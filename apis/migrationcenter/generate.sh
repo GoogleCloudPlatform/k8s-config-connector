@@ -44,16 +44,20 @@ ${CONTROLLERBUILDER} generate-types \
   --api-version migrationcenter.cnrm.cloud.google.com/v1alpha1 \
   --include-skipped-output \
   --prepopulate-resource \
+  --resource MigrationCenterImportDataFile:ImportDataFile \
   --resource MigrationCenterImportJob:ImportJob \
   --resource MigrationCenterReport:Report \
-  --resource MigrationCenterReportConfig:ReportConfig
+  --resource MigrationCenterReportConfig:ReportConfig \
+  --resource MigrationCenterSetting:Settings
 
 ${CONTROLLERBUILDER} generate-identity \
   --service google.cloud.migrationcenter.v1 \
   --api-version migrationcenter.cnrm.cloud.google.com/v1alpha1 \
+  --resource MigrationCenterImportDataFile:ImportDataFile \
   --resource MigrationCenterImportJob:ImportJob \
   --resource MigrationCenterReport:Report \
-  --resource MigrationCenterReportConfig:ReportConfig
+  --resource MigrationCenterReportConfig:ReportConfig \
+  --resource MigrationCenterSetting:Settings
 
 ${CONTROLLERBUILDER} generate-mapper \
   --service google.cloud.migrationcenter.v1,google.type \

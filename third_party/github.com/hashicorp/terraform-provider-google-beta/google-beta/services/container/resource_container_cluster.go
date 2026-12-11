@@ -78,6 +78,7 @@ var (
 		"addons_config.0.config_connector_config",
 		"addons_config.0.gcs_fuse_csi_driver_config",
 		"addons_config.0.parallelstore_csi_driver_config",
+		"addons_config.0.ray_operator_config",
 		"addons_config.0.istio_config",
 		"addons_config.0.kalm_config",
 	}
@@ -436,6 +437,52 @@ func ResourceContainerCluster() *schema.Resource {
 									"enabled": {
 										Type:     schema.TypeBool,
 										Required: true,
+									},
+								},
+							},
+						},
+						"ray_operator_config": {
+							Type:         schema.TypeList,
+							Optional:     true,
+							Computed:     true,
+							AtLeastOneOf: addonsConfigKeys,
+							MaxItems:     1,
+							Description:  `The status of the Ray Operator addon, which enables management of Ray AI/ML jobs on GKE. Defaults to disabled; set enabled = true to enable.`,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"enabled": {
+										Type:     schema.TypeBool,
+										Required: true,
+									},
+									"ray_cluster_logging_config": {
+										Type:        schema.TypeList,
+										Optional:    true,
+										Computed:    true,
+										MaxItems:    1,
+										Description: `The status of Ray Logging, which scrapes Ray cluster logs to Cloud Logging. Defaults to disabled; set enabled = true to enable.`,
+										Elem: &schema.Resource{
+											Schema: map[string]*schema.Schema{
+												"enabled": {
+													Type:     schema.TypeBool,
+													Required: true,
+												},
+											},
+										},
+									},
+									"ray_cluster_monitoring_config": {
+										Type:        schema.TypeList,
+										Optional:    true,
+										Computed:    true,
+										MaxItems:    1,
+										Description: `The status of Ray Cluster monitoring, which shows Ray cluster metrics in Cloud Console. Defaults to disabled; set enabled = true to enable.`,
+										Elem: &schema.Resource{
+											Schema: map[string]*schema.Schema{
+												"enabled": {
+													Type:     schema.TypeBool,
+													Required: true,
+												},
+											},
+										},
 									},
 								},
 							},
@@ -1055,7 +1102,7 @@ func ResourceContainerCluster() *schema.Resource {
 									},
 									"end_time": {
 										Type:         schema.TypeString,
-										Required:     true,
+										Optional:     true,
 										ValidateFunc: verify.ValidateRFC3339Date,
 									},
 									"exclusion_options": {
@@ -1065,6 +1112,12 @@ func ResourceContainerCluster() *schema.Resource {
 										Description: `Maintenance exclusion related options.`,
 										Elem: &schema.Resource{
 											Schema: map[string]*schema.Schema{
+												"end_time_behavior": {
+													Type:         schema.TypeString,
+													Optional:     true,
+													ValidateFunc: validation.StringInSlice([]string{"UNTIL_END_OF_SUPPORT"}, false),
+													Description:  `The behavior of the exclusion end time.`,
+												},
 												"scope": {
 													Type:         schema.TypeString,
 													Required:     true,
@@ -4700,6 +4753,27 @@ func expandClusterAddonsConfig(configured interface{}) *container.AddonsConfig {
 			ForceSendFields: []string{"Enabled"},
 		}
 	}
+	if v, ok := config["ray_operator_config"]; ok && len(v.([]interface{})) > 0 {
+		addon := v.([]interface{})[0].(map[string]interface{})
+		ac.RayOperatorConfig = &container.RayOperatorConfig{
+			Enabled:         addon["enabled"].(bool),
+			ForceSendFields: []string{"Enabled"},
+		}
+		if v, ok := addon["ray_cluster_logging_config"]; ok && len(v.([]interface{})) > 0 {
+			loggingConfig := v.([]interface{})[0].(map[string]interface{})
+			ac.RayOperatorConfig.RayClusterLoggingConfig = &container.RayClusterLoggingConfig{
+				Enabled:         loggingConfig["enabled"].(bool),
+				ForceSendFields: []string{"Enabled"},
+			}
+		}
+		if v, ok := addon["ray_cluster_monitoring_config"]; ok && len(v.([]interface{})) > 0 {
+			monitoringConfig := v.([]interface{})[0].(map[string]interface{})
+			ac.RayOperatorConfig.RayClusterMonitoringConfig = &container.RayClusterMonitoringConfig{
+				Enabled:         monitoringConfig["enabled"].(bool),
+				ForceSendFields: []string{"Enabled"},
+			}
+		}
+	}
 
 	if v, ok := config["istio_config"]; ok && len(v.([]interface{})) > 0 {
 		addon := v.([]interface{})[0].(map[string]interface{})
@@ -4872,6 +4946,10 @@ func expandMaintenancePolicy(d *schema.ResourceData, meta interface{}) *containe
 				mex.MaintenanceExclusionOptions = &container.MaintenanceExclusionOptions{
 					Scope:           meo["scope"].(string),
 					ForceSendFields: []string{"Scope"},
+				}
+				if len(meo["end_time_behavior"].(string)) > 0 {
+					mex.MaintenanceExclusionOptions.EndTimeBehavior = meo["end_time_behavior"].(string)
+					mex.EndTime = ""
 				}
 				exclusions[exclusion["exclusion_name"].(string)] = mex
 			}
@@ -5967,6 +6045,27 @@ func flattenClusterAddonsConfig(c *container.AddonsConfig) []map[string]interfac
 			},
 		}
 	}
+	if c.RayOperatorConfig != nil {
+		rayConfig := c.RayOperatorConfig
+		rayMap := map[string]interface{}{
+			"enabled": rayConfig.Enabled,
+		}
+		if rayConfig.RayClusterLoggingConfig != nil {
+			rayMap["ray_cluster_logging_config"] = []map[string]interface{}{
+				{
+					"enabled": rayConfig.RayClusterLoggingConfig.Enabled,
+				},
+			}
+		}
+		if rayConfig.RayClusterMonitoringConfig != nil {
+			rayMap["ray_cluster_monitoring_config"] = []map[string]interface{}{
+				{
+					"enabled": rayConfig.RayClusterMonitoringConfig.Enabled,
+				},
+			}
+		}
+		result["ray_operator_config"] = []map[string]interface{}{rayMap}
+	}
 
 	if c.IstioConfig != nil {
 		result["istio_config"] = []map[string]interface{}{
@@ -6224,7 +6323,6 @@ func flattenMaintenancePolicy(mp *container.MaintenancePolicy) []map[string]inte
 		for wName, window := range mp.Window.MaintenanceExclusions {
 			exclusion := map[string]interface{}{
 				"start_time":     window.StartTime,
-				"end_time":       window.EndTime,
 				"exclusion_name": wName,
 			}
 			if window.MaintenanceExclusionOptions != nil {
@@ -6235,10 +6333,26 @@ func flattenMaintenancePolicy(mp *container.MaintenancePolicy) []map[string]inte
 				if window.MaintenanceExclusionOptions.Scope != "" {
 					scope = window.MaintenanceExclusionOptions.Scope
 				}
-				exclusion["exclusion_options"] = []map[string]interface{}{
-					{
-						"scope": scope,
-					},
+				if window.MaintenanceExclusionOptions.EndTimeBehavior != "" {
+					exclusion["exclusion_options"] = []map[string]interface{}{
+						{
+							"scope":             scope,
+							"end_time_behavior": window.MaintenanceExclusionOptions.EndTimeBehavior,
+						},
+					}
+				} else {
+					exclusion["exclusion_options"] = []map[string]interface{}{
+						{
+							"scope": scope,
+						},
+					}
+					if window.EndTime != "" {
+						exclusion["end_time"] = window.EndTime
+					}
+				}
+			} else {
+				if window.EndTime != "" {
+					exclusion["end_time"] = window.EndTime
 				}
 			}
 			exclusions = append(exclusions, exclusion)

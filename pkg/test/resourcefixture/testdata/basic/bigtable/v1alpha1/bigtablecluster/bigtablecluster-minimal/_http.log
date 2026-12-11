@@ -407,24 +407,6 @@ OK
 
 ---
 
-GRPC /google.bigtable.admin.v2.BigtableInstanceAdmin/GetCluster
-
-{
-  "name": "projects/${projectId}/instances/bigtableinstance-${uniqueId}/clusters/bigtablecluster-${uniqueId}"
-}
-
-OK
-
-{
-  "defaultStorageType": "SSD",
-  "location": "projects/${projectId}/locations/us-central1-b",
-  "name": "projects/${projectId}/instances/bigtableinstance-${uniqueId}/clusters/bigtablecluster-${uniqueId}",
-  "serveNodes": 2,
-  "state": "READY"
-}
-
----
-
 GRPC /google.bigtable.admin.v2.BigtableInstanceAdmin/DeleteCluster
 
 {

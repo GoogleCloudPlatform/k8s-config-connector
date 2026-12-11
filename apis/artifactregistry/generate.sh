@@ -46,14 +46,17 @@ ${CONTROLLERBUILDER} generate-types \
 ${CONTROLLERBUILDER} generate-types \
   --service google.devtools.artifactregistry.v1 \
   --api-version artifactregistry.cnrm.cloud.google.com/v1alpha1 \
+  --include-skipped-output \
   --prepopulate-resource \
   --resource ArtifactRegistryAttachment:Attachment \
+  --resource ArtifactRegistryProjectSettings:ProjectSettings \
   --resource ArtifactRegistryRule:Rule
 
 ${CONTROLLERBUILDER} generate-identity \
   --service google.devtools.artifactregistry.v1 \
   --api-version artifactregistry.cnrm.cloud.google.com/v1alpha1 \
   --resource ArtifactRegistryAttachment:Attachment \
+  --resource ArtifactRegistryProjectSettings:ProjectSettings \
   --resource ArtifactRegistryRule:Rule
 
 ${CONTROLLERBUILDER} generate-mapper \

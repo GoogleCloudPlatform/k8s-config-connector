@@ -2,9 +2,9 @@
 
 - **Primary Resource:** `DataplexPartition` (`dataplex.cnrm.cloud.google.com/v1alpha1`)
 - **Resource Name:** `dataplexpartition-minimal-${uniqueId}`
-- **Source Log:** `_http.log` (32 total HTTP entries, 29 dependency entries)
+- **Source Log:** `_http.log` (30 total HTTP entries, 27 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:67dfaed12556f93e`
+- **Integrity Hash:** `sha256:59f89f22082558e9`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
@@ -16,8 +16,8 @@ _No `update.yaml` in this fixture._
 | :--- | :--- | :--- |
 | `DataplexAsset` | 6 | `CREATE`, `DELETE` |
 | `DataplexEntity` | 3 | `CREATE`, `DELETE` |
-| `DataplexLake` | 7 | `CREATE`, `DELETE` |
-| `DataplexZone` | 7 | `CREATE`, `DELETE` |
+| `DataplexLake` | 6 | `CREATE`, `DELETE` |
+| `DataplexZone` | 6 | `CREATE`, `DELETE` |
 | `StorageBucket` | 6 | `CREATE`, `DELETE` |
 
 ## 2. Primary Resource RPC Summary

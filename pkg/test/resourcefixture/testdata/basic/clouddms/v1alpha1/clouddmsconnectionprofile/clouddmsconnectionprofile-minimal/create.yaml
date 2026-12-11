@@ -1,0 +1,15 @@
+apiVersion: clouddms.cnrm.cloud.google.com/v1alpha1
+kind: CloudDMSConnectionProfile
+metadata:
+  name: clouddmsconnectionprofile-${uniqueId}
+spec:
+  projectRef:
+    external: projects/${projectId}
+  location: us-central1
+  displayName: Minimal Connection Profile ${uniqueId}
+  mysql:
+    host: 10.0.0.1
+    port: 3306
+    username: root
+    password:
+      value: "testpassword123"

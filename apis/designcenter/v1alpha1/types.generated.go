@@ -17,10 +17,319 @@
 // krm.group: designcenter.cnrm.cloud.google.com
 // krm.version: v1alpha1
 // proto.service: google.cloud.designcenter.v1
+// resource: DesignCenterPolicy:Policy
 // resource: DesignCenterSpace:Space
 // resource: DesignCenterCatalog:Catalog
+// resource: DesignCenterCatalogTemplate:CatalogTemplate
+// resource: DesignCenterCatalogTemplateRevision:CatalogTemplateRevision
+// resource: DesignCenterApplicationTemplate:ApplicationTemplate
+// resource: DesignCenterApplication:Application
+// resource: DesignCenterComponent:Component
+// resource: DesignCenterConnection:Connection
+// resource: DesignCenterShare:Share
 
 package v1alpha1
+
+import (
+	common "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common"
+	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
+)
+
+// +kcc:proto=google.cloud.apphub.v1.Attributes
+type Attributes struct {
+	// Optional. User-defined criticality information.
+	// +kcc:proto:field=google.cloud.apphub.v1.Attributes.criticality
+	Criticality *Criticality `json:"criticality,omitempty"`
+
+	// Optional. User-defined environment information.
+	// +kcc:proto:field=google.cloud.apphub.v1.Attributes.environment
+	Environment *Environment `json:"environment,omitempty"`
+
+	// Optional. Developer team that owns development and coding.
+	// +kcc:proto:field=google.cloud.apphub.v1.Attributes.developer_owners
+	DeveloperOwners []ContactInfo `json:"developerOwners,omitempty"`
+
+	// Optional. Operator team that ensures runtime and operations.
+	// +kcc:proto:field=google.cloud.apphub.v1.Attributes.operator_owners
+	OperatorOwners []ContactInfo `json:"operatorOwners,omitempty"`
+
+	// Optional. Business team that ensures user needs are met and value is
+	//  delivered
+	// +kcc:proto:field=google.cloud.apphub.v1.Attributes.business_owners
+	BusinessOwners []ContactInfo `json:"businessOwners,omitempty"`
+}
+
+// +kcc:proto=google.cloud.apphub.v1.ContactInfo
+type ContactInfo struct {
+	// Optional. Contact's name.
+	//  Can have a maximum length of 63 characters.
+	// +kcc:proto:field=google.cloud.apphub.v1.ContactInfo.display_name
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// Required. Email address of the contacts.
+	// +kcc:proto:field=google.cloud.apphub.v1.ContactInfo.email
+	// +required
+	Email *string `json:"email,omitempty"`
+}
+
+// +kcc:proto=google.cloud.apphub.v1.Criticality
+type Criticality struct {
+	// Required. Criticality Type.
+	// +kcc:proto:field=google.cloud.apphub.v1.Criticality.type
+	// +required
+	Type *string `json:"type,omitempty"`
+}
+
+// +kcc:proto=google.cloud.apphub.v1.Environment
+type Environment struct {
+	// Required. Environment Type.
+	// +kcc:proto:field=google.cloud.apphub.v1.Environment.type
+	// +required
+	Type *string `json:"type,omitempty"`
+}
+
+// +kcc:proto=google.cloud.apphub.v1.Scope
+type Scope struct {
+	// Required. Scope Type.
+	// +kcc:proto:field=google.cloud.apphub.v1.Scope.type
+	// +required
+	Type *string `json:"type,omitempty"`
+}
+
+/* unreachable type TerraformError
+// +kcc:proto=google.cloud.config.v1.TerraformError
+type TerraformError struct {
+	// Address of the resource associated with the error,
+	//  e.g. `google_compute_network.vpc_network`.
+	// +kcc:proto:field=google.cloud.config.v1.TerraformError.resource_address
+	ResourceAddress *string `json:"resourceAddress,omitempty"`
+
+	// HTTP response code returned from Google Cloud Platform APIs when Terraform
+	//  fails to provision the resource. If unset or 0, no HTTP response code was
+	//  returned by Terraform.
+	// +kcc:proto:field=google.cloud.config.v1.TerraformError.http_response_code
+	HTTPResponseCode *int32 `json:"httpResponseCode,omitempty"`
+
+	// A human-readable error description.
+	// +kcc:proto:field=google.cloud.config.v1.TerraformError.error_description
+	ErrorDescription *string `json:"errorDescription,omitempty"`
+}
+*/
+
+/* found existing non-generated go type "AlternateDefault", skipping
+
+// +kcc:proto=google.cloud.designcenter.v1.AlternateDefault
+type AlternateDefault struct {
+}
+*/
+
+// +kcc:proto=google.cloud.designcenter.v1.AlternateDefaultInput
+type AlternateDefaultInput struct {
+	// Optional. Type of alternate default.
+	// +kcc:proto:field=google.cloud.designcenter.v1.AlternateDefaultInput.type
+	Type *string `json:"type,omitempty"`
+
+	// Optional. Value of the alternate default.
+	// +kcc:proto:field=google.cloud.designcenter.v1.AlternateDefaultInput.value
+	Value *Value `json:"value,omitempty"`
+}
+
+// +kcc:proto=google.cloud.designcenter.v1.ApiInfo
+type APIInfo struct {
+	// Required. API name, such as `compute.googleapis.com`.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ApiInfo.api
+	// +required
+	API *string `json:"api,omitempty"`
+}
+
+/* unreachable type AppHubApplicationParameters
+// +kcc:proto=google.cloud.designcenter.v1.AppHubApplicationParameters
+type AppHubApplicationParameters struct {
+	// Optional. The App Hub application ID.
+	// +kcc:proto:field=google.cloud.designcenter.v1.AppHubApplicationParameters.application_id
+	ApplicationID *string `json:"applicationID,omitempty"`
+
+	// Optional. The App Hub application scope.
+	// +kcc:proto:field=google.cloud.designcenter.v1.AppHubApplicationParameters.scope
+	Scope *Scope `json:"scope,omitempty"`
+
+	// Optional. The App Hub application attributes.
+	// +kcc:proto:field=google.cloud.designcenter.v1.AppHubApplicationParameters.attributes
+	Attributes *Attributes `json:"attributes,omitempty"`
+
+	// Optional. The App Hub application location. Only used for applications with
+	//  REGIONAL scope.
+	// +kcc:proto:field=google.cloud.designcenter.v1.AppHubApplicationParameters.location
+	Location *string `json:"location,omitempty"`
+
+	// Optional. The host project ID where the App Hub application is created.
+	// +kcc:proto:field=google.cloud.designcenter.v1.AppHubApplicationParameters.host_project_id
+	HostProjectID *string `json:"hostProjectID,omitempty"`
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.cloud.designcenter.v1.Application", skipping
+
+// +kcc:proto=google.cloud.designcenter.v1.Application
+type Application struct {
+	// Identifier. The name of the application.
+	//  Format:
+	//  projects/{project}/locations/{location}/spaces/{space}/applications/{application}
+	// +kcc:proto:field=google.cloud.designcenter.v1.Application.name
+	Name *string `json:"name,omitempty"`
+
+	// Required. The application deployment source.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Application.source
+	Source *DeploymentSource `json:"source,omitempty"`
+
+	// Optional. A list of parameters to attach to the deployment source object,
+	//  which is a catalog entry or application template snapshot.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Application.app_parameters
+	AppParameters []Parameter `json:"appParameters,omitempty"`
+
+	// Optional. A list of component parameters to associate with the application.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Application.component_parameters
+	ComponentParameters []ComponentParameters `json:"componentParameters,omitempty"`
+
+	// Optional. Your own service account that you use to deploy an application.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Application.service_account
+	ServiceAccount *string `json:"serviceAccount,omitempty"`
+
+	// Optional. Display name of the application.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Application.display_name
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// Optional. Description of the application.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Application.description
+	Description *string `json:"description,omitempty"`
+
+	// Optional. Attributes of the application.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Application.attributes
+	Attributes *Attributes `json:"attributes,omitempty"`
+
+	// Required. Scope of the application.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Application.scope
+	Scope *Scope `json:"scope,omitempty"`
+
+	// Optional. Import existing resources into the application.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Application.import_existing_resources
+	ImportExistingResources *bool `json:"importExistingResources,omitempty"`
+
+	// Optional. The region where the application is deployed.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Application.deployment_region
+	DeploymentRegion *string `json:"deploymentRegion,omitempty"`
+
+	// Optional. Deployment project of the application.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Application.deployment_project
+	DeploymentProject *string `json:"deploymentProject,omitempty"`
+
+	// Optional. Connection configuration for the application.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Application.connection_configs
+	ConnectionConfigs []ConnectionConfig `json:"connectionConfigs,omitempty"`
+
+	// Optional. The type of the application.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Application.type
+	Type *string `json:"type,omitempty"`
+
+	// Optional. The deployment target of the application.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Application.deployment_target
+	DeploymentTarget *DeploymentTarget `json:"deploymentTarget,omitempty"`
+
+	// Optional. Parameters that are required for composite applications.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Application.composite_application_parameters
+	CompositeApplicationParameters *CompositeApplicationParameters `json:"compositeApplicationParameters,omitempty"`
+
+	// Optional. Specifies the strategy to use when updating the application
+	//  parameters while updating the application template revision.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Application.params_update_strategy
+	ParamsUpdateStrategy *string `json:"paramsUpdateStrategy,omitempty"`
+
+	// Optional. Project-specific configurations required for application
+	//  deployment, including IAM roles and APIs. The list can contain up to 100
+	//  items.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Application.roles_apis_config
+	RolesAPIsConfig []RolesAndApisConfig `json:"rolesAPIsConfig,omitempty"`
+}
+*/
+
+/* unreachable type ApplicationOutputParameters
+// +kcc:proto=google.cloud.designcenter.v1.ApplicationOutputParameters
+type ApplicationOutputParameters struct {
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.cloud.designcenter.v1.ApplicationTemplate", skipping
+
+// +kcc:proto=google.cloud.designcenter.v1.ApplicationTemplate
+type ApplicationTemplate struct {
+	// Identifier. Application template name.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ApplicationTemplate.name
+	Name *string `json:"name,omitempty"`
+
+	// Optional. Application template display name.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ApplicationTemplate.display_name
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// Optional. Application template description.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ApplicationTemplate.description
+	Description *string `json:"description,omitempty"`
+
+	// Optional. Parameters to apply to all components in an application. You can
+	//  specify projectID and region.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ApplicationTemplate.application_parameters
+	ApplicationParameters []Parameter `json:"applicationParameters,omitempty"`
+
+	// Optional. Immutable. The composition type of the applicationTemplate:
+	//  STANDARD OR COMPOSITE. This is a create time only param.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ApplicationTemplate.composition_type
+	CompositionType *string `json:"compositionType,omitempty"`
+
+	// Optional. Root level input variables of the application template.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ApplicationTemplate.root_input_variables
+	RootInputVariables []ComponentVariable `json:"rootInputVariables,omitempty"`
+
+	// Optional. Root level output variables of the application template.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ApplicationTemplate.root_output_variables
+	RootOutputVariables []ComponentVariable `json:"rootOutputVariables,omitempty"`
+
+	// Optional. SaaS runtime context for the application template.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ApplicationTemplate.saas_runtime_context
+	SaasRuntimeContext *SaaSRuntimeContext `json:"saasRuntimeContext,omitempty"`
+
+	// Optional. If true, exposes all inputs as root module variables.
+	//  This is only supported for STANDARD composition type templates.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ApplicationTemplate.inputs_as_root_module_variables
+	InputsAsRootModuleVariables *bool `json:"inputsAsRootModuleVariables,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.designcenter.v1.ApplyCondition
+type ApplyCondition struct {
+	// Required. The key of the parameter for the condition.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ApplyCondition.condition_key
+	// +required
+	ConditionKey *string `json:"conditionKey,omitempty"`
+
+	// Required. The value of the parameter for the condition.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ApplyCondition.condition_value
+	// +required
+	ConditionValue *string `json:"conditionValue,omitempty"`
+}
+
+/* unreachable type ArtifactLocation
+// +kcc:proto=google.cloud.designcenter.v1.ArtifactLocation
+type ArtifactLocation struct {
+	// Optional. Source Code Management(SCM) config for storing the content,
+	//  such as generated IaC. Supports sources integrated with Developer Connect
+	//  like GitHub, GitHub Enterprise, GitLab, and Bitbucket.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ArtifactLocation.developer_connect_export_config
+	DeveloperConnectExportConfig *DeveloperConnectExportConfig `json:"developerConnectExportConfig,omitempty"`
+
+	// Optional. The Cloud Storage URI for storing the generated IaC.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ArtifactLocation.gcs_uri
+	GCSURI *string `json:"gcsURI,omitempty"`
+}
+*/
 
 /* found existing non-generated go type with proto tag "google.cloud.designcenter.v1.Catalog", skipping
 
@@ -38,6 +347,993 @@ type Catalog struct {
 	// Optional. The catalog description.
 	// +kcc:proto:field=google.cloud.designcenter.v1.Catalog.description
 	Description *string `json:"description,omitempty"`
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.cloud.designcenter.v1.CatalogTemplate", skipping
+
+// +kcc:proto=google.cloud.designcenter.v1.CatalogTemplate
+type CatalogTemplate struct {
+	// Identifier. The catalog template name in following format:
+	//  `projects/$project/locations/$location/spaces/$space/catalogs/$catalog/templates/$template`
+	// +kcc:proto:field=google.cloud.designcenter.v1.CatalogTemplate.name
+	Name *string `json:"name,omitempty"`
+
+	// Optional. The display name of a catalog template.
+	// +kcc:proto:field=google.cloud.designcenter.v1.CatalogTemplate.display_name
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// Optional. The catalog template description.
+	// +kcc:proto:field=google.cloud.designcenter.v1.CatalogTemplate.description
+	Description *string `json:"description,omitempty"`
+
+	// Required. The category of the Application Design Center application
+	//  template.
+	// +kcc:proto:field=google.cloud.designcenter.v1.CatalogTemplate.template_category
+	TemplateCategory *string `json:"templateCategory,omitempty"`
+
+	// Optional. The Application Design Center application template type.
+	// +kcc:proto:field=google.cloud.designcenter.v1.CatalogTemplate.type
+	Type *string `json:"type,omitempty"`
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.cloud.designcenter.v1.CatalogTemplateRevision", skipping
+
+// +kcc:proto=google.cloud.designcenter.v1.CatalogTemplateRevision
+type CatalogTemplateRevision struct {
+	// Optional. The git source.
+	// +kcc:proto:field=google.cloud.designcenter.v1.CatalogTemplateRevision.git_source
+	GitSource *GitSource `json:"gitSource,omitempty"`
+
+	// Optional. Deprecated: Added new field tf_module_gcs_uri.
+	//  The Cloud Storage URI, which must be in the format gs://[bucket] or
+	//  gs://[bucket]/[object].
+	// +kcc:proto:field=google.cloud.designcenter.v1.CatalogTemplateRevision.gcs_source_uri
+	GCSSourceURI *string `json:"gcsSourceURI,omitempty"`
+
+	// Optional. The application template revision source.
+	// +kcc:proto:field=google.cloud.designcenter.v1.CatalogTemplateRevision.application_template_revision_source
+	ApplicationTemplateRevisionSource *string `json:"applicationTemplateRevisionSource,omitempty"`
+
+	// Optional. Configuration for fetching content from source code repository
+	//  such as GitHub or Bitbucket through Developer Connect.
+	// +kcc:proto:field=google.cloud.designcenter.v1.CatalogTemplateRevision.developer_connect_source_config
+	DeveloperConnectSourceConfig *DeveloperConnectSourceConfig `json:"developerConnectSourceConfig,omitempty"`
+
+	// Optional. The Open Container Initiative (OCI) repo source that contains
+	//  helm charts.
+	// +kcc:proto:field=google.cloud.designcenter.v1.CatalogTemplateRevision.oci_repo
+	OciRepo *OciRepo `json:"ociRepo,omitempty"`
+
+	// Identifier. The catalog template revision name.
+	//  `projects/$project/locations/$location/spaces/$space/catalogs/$catalog/templates/$template/revisions/$revision`
+	// +kcc:proto:field=google.cloud.designcenter.v1.CatalogTemplateRevision.name
+	Name *string `json:"name,omitempty"`
+
+	// Optional. The catalog template revision description.
+	// +kcc:proto:field=google.cloud.designcenter.v1.CatalogTemplateRevision.description
+	Description *string `json:"description,omitempty"`
+
+	// Optional. The Application Design Center application template type.
+	// +kcc:proto:field=google.cloud.designcenter.v1.CatalogTemplateRevision.type
+	Type *string `json:"type,omitempty"`
+
+	// Optional. Metadata input.
+	// +kcc:proto:field=google.cloud.designcenter.v1.CatalogTemplateRevision.metadata_input
+	MetadataInput *MetadataInput `json:"metadataInput,omitempty"`
+
+	// Optional. The annotations of the template revision.
+	//  Key is the annotation name. Value is the annotation value.
+	// +kcc:proto:field=google.cloud.designcenter.v1.CatalogTemplateRevision.annotations
+	Annotations map[string]string `json:"annotations,omitempty"`
+
+	// Optional. The values provided for the input variables.
+	// +kcc:proto:field=google.cloud.designcenter.v1.CatalogTemplateRevision.application_parameters
+	ApplicationParameters []Parameter `json:"applicationParameters,omitempty"`
+}
+*/
+
+/* found existing non-generated go type "CloudControlConfig", skipping
+
+// +kcc:proto=google.cloud.designcenter.v1.CloudControlConfig
+type CloudControlConfig struct {
+	// Required. Resource name of the cloud control that these parameter values
+	//  apply to. Format:
+	//  organizations/{organization}/locations/{location}/cloudControls/{cloud_control}
+	//  or projects/{project}/locations/{location}/cloudControls/{cloud_control}
+	// +kcc:proto:field=google.cloud.designcenter.v1.CloudControlConfig.cloud_control
+	CloudControl *string `json:"cloudControl,omitempty"`
+
+	// Optional. Parameter values for this specific control.
+	// +kcc:proto:field=google.cloud.designcenter.v1.CloudControlConfig.parameters
+	Parameters []Parameter `json:"parameters,omitempty"`
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.cloud.designcenter.v1.Component", skipping
+
+// +kcc:proto=google.cloud.designcenter.v1.Component
+type Component struct {
+	// Identifier. The component name.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Component.name
+	Name *string `json:"name,omitempty"`
+
+	// Required. Immutable. The shared template used to generate the component.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Component.shared_template_revision_uri
+	SharedTemplateRevisionURI *string `json:"sharedTemplateRevisionURI,omitempty"`
+
+	// Optional. The component parameters.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Component.parameters
+	Parameters []Parameter `json:"parameters,omitempty"`
+
+	// Optional. The component display name.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Component.display_name
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// Optional. The application associated with the component.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Component.application_info
+	ApplicationInfo *ComponentApplicationInfo `json:"applicationInfo,omitempty"`
+
+	// Optional. Whether the component is exported as a separate terraform root
+	//  module in a composite application template. If this is false, then native
+	//  components will be exported as a submodule of a separate terraform root
+	//  module.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Component.use_as_root_module
+	UseAsRootModule *bool `json:"useAsRootModule,omitempty"`
+
+	// Optional. Input variable aliases defined on this live component.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Component.input_variable_aliases
+	InputVariableAliases []InputVariableAlias `json:"inputVariableAliases,omitempty"`
+
+	// Optional. The application template revision used to generate the component.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Component.application_template_revision_uri
+	ApplicationTemplateRevisionURI *string `json:"applicationTemplateRevisionURI,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.designcenter.v1.ComponentApplicationInfo
+type ComponentApplicationInfo struct {
+	// Required. The application ID of the apphub application. The ID must be 1-63
+	//  characters long and should match the regular expression
+	//  `^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$`.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ComponentApplicationInfo.apphub_application_id
+	// +required
+	ApphubApplicationID *string `json:"apphubApplicationID,omitempty"`
+
+	// Optional. Display name for the application. The number of characters should
+	//  be less than 64 characters.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ComponentApplicationInfo.display_name
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// Optional. Scope of apphub application.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ComponentApplicationInfo.scope
+	Scope *Scope `json:"scope,omitempty"`
+
+	// Optional. Attributes of apphub application.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ComponentApplicationInfo.attributes
+	Attributes *Attributes `json:"attributes,omitempty"`
+
+	// Optional. Deployment region for the component. If the scope is set to
+	//  REGIONAL, then the apphub application is created in this region, e.g.
+	//  `us-central1`.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ComponentApplicationInfo.deployment_region
+	DeploymentRegion *string `json:"deploymentRegion,omitempty"`
+}
+
+/* unreachable type ComponentOutputParameters
+// +kcc:proto=google.cloud.designcenter.v1.ComponentOutputParameters
+type ComponentOutputParameters struct {
+}
+*/
+
+/* unreachable type ComponentParameterSchema
+// +kcc:proto=google.cloud.designcenter.v1.ComponentParameterSchema
+type ComponentParameterSchema struct {
+}
+*/
+
+// +kcc:proto=google.cloud.designcenter.v1.ComponentParameters
+type ComponentParameters struct {
+	// Required. The name of the component parameter.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ComponentParameters.component
+	// +required
+	Component *string `json:"component,omitempty"`
+
+	// Optional. A list of parameters associated with the component.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ComponentParameters.parameters
+	Parameters []Parameter `json:"parameters,omitempty"`
+
+	// Optional. The application associated with the component.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ComponentParameters.application_info
+	ApplicationInfo *ComponentApplicationInfo `json:"applicationInfo,omitempty"`
+}
+
+// +kcc:proto=google.cloud.designcenter.v1.ComponentVariable
+type ComponentVariable struct {
+	// Required. Name of the variable.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ComponentVariable.variable
+	// +required
+	Variable *string `json:"variable,omitempty"`
+
+	// Required. Component to which this variable belongs.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ComponentVariable.component_uri
+	// +required
+	ComponentURI *string `json:"componentURI,omitempty"`
+}
+
+// +kcc:proto=google.cloud.designcenter.v1.CompositeApplicationParameters
+type CompositeApplicationParameters struct {
+	// Optional. A map from a component's URI to the deployment service account
+	//  for composite application. key format:
+	//  projects/{project}/locations/{location}/spaces/{space}/applicationTemplates/{application_template}/components/{component}
+	//  value format:
+	//  projects/{project}/serviceAccounts/{email_address}
+	// +kcc:proto:field=google.cloud.designcenter.v1.CompositeApplicationParameters.service_account_map
+	ServiceAccountMap map[string]string `json:"serviceAccountMap,omitempty"`
+}
+
+/* found existing non-generated go type with proto tag "google.cloud.designcenter.v1.Connection", skipping
+
+// +kcc:proto=google.cloud.designcenter.v1.Connection
+type Connection struct {
+	// Identifier. The connection name.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Connection.name
+	Name *string `json:"name,omitempty"`
+
+	// Required. The destination component URI used to generate the connection.
+	//  Format is
+	//  `projects/$project/locations/$location/spaces/$space/applicationTemplates/$application_template/components/$component`
+	// +kcc:proto:field=google.cloud.designcenter.v1.Connection.destination_component_uri
+	DestinationComponentURI *string `json:"destinationComponentURI,omitempty"`
+
+	// Optional. The parameters of the connection associated with the source
+	//  component.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Connection.source_component_parameters
+	SourceComponentParameters []Parameter `json:"sourceComponentParameters,omitempty"`
+
+	// Optional. The parameters of the connection associated with the destination
+	//  component.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Connection.destination_component_parameters
+	DestinationComponentParameters []Parameter `json:"destinationComponentParameters,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.designcenter.v1.ConnectionConfig
+type ConnectionConfig struct {
+	// Required. The connection URI.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ConnectionConfig.connection_uri
+	// +required
+	ConnectionURI *string `json:"connectionURI,omitempty"`
+
+	// Optional. The parameters of the connection associated with the source
+	//  component.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ConnectionConfig.source_component_parameters
+	SourceComponentParameters []Parameter `json:"sourceComponentParameters,omitempty"`
+
+	// Optional. The parameters of the connection associated with the destination
+	//  component.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ConnectionConfig.destination_component_parameters
+	DestinationComponentParameters []Parameter `json:"destinationComponentParameters,omitempty"`
+}
+
+/* unreachable type ConnectionParameters
+// +kcc:proto=google.cloud.designcenter.v1.ConnectionParameters
+type ConnectionParameters struct {
+	// Required. The name of the connection parameter.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ConnectionParameters.connection
+	Connection *string `json:"connection,omitempty"`
+
+	// Optional. A list of parameters associated with the connection.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ConnectionParameters.parameters
+	Parameters []Parameter `json:"parameters,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.designcenter.v1.ConnectionSource
+type ConnectionSource struct {
+	// Required. Source of the connection. Defined using the same format as module
+	//  source of form [hostname]/namespace/name/provider for registry references
+	//  and unprefixed github.com URLs for github references.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ConnectionSource.source
+	// +required
+	Source *string `json:"source,omitempty"`
+
+	// Required. Version constraint syntax using the same format as module version
+	//  constraints.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ConnectionSource.version
+	// +required
+	Version *string `json:"version,omitempty"`
+}
+
+// +kcc:proto=google.cloud.designcenter.v1.ConnectionSpec
+type ConnectionSpec struct {
+	// Required. Output expression identifying output being connected to variable.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ConnectionSpec.output_expr
+	// +required
+	OutputExpr *string `json:"outputExpr,omitempty"`
+
+	// Optional. Optional dot separated attribuite notation to connect to a
+	//  specific object field of the input variable.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ConnectionSpec.input_path
+	InputPath *string `json:"inputPath,omitempty"`
+}
+
+/* unreachable type DeploymentError
+// +kcc:proto=google.cloud.designcenter.v1.DeploymentError
+type DeploymentError struct {
+}
+*/
+
+/* unreachable type DeploymentFailureResolutionInfo
+// +kcc:proto=google.cloud.designcenter.v1.DeploymentFailureResolutionInfo
+type DeploymentFailureResolutionInfo struct {
+}
+*/
+
+/* unreachable type DeploymentGroupMetadata
+// +kcc:proto=google.cloud.designcenter.v1.DeploymentGroupMetadata
+type DeploymentGroupMetadata struct {
+}
+*/
+
+/* found existing non-generated go type "DeploymentMetadata", skipping
+
+// +kcc:proto=google.cloud.designcenter.v1.DeploymentMetadata
+type DeploymentMetadata struct {
+}
+*/
+
+// +kcc:proto=google.cloud.designcenter.v1.DeploymentSource
+type DeploymentSource struct {
+	// Application template revision URI.
+	// +kcc:proto:field=google.cloud.designcenter.v1.DeploymentSource.application_template_revision
+	ApplicationTemplateRevision *string `json:"applicationTemplateRevision,omitempty"`
+
+	// Shared template revision URI.
+	// +kcc:proto:field=google.cloud.designcenter.v1.DeploymentSource.shared_template_revision_uri
+	SharedTemplateRevisionURI *string `json:"sharedTemplateRevisionURI,omitempty"`
+}
+
+// +kcc:proto=google.cloud.designcenter.v1.DeploymentTarget
+type DeploymentTarget struct {
+	// Optional. The GKE deployment target.
+	// +kcc:proto:field=google.cloud.designcenter.v1.DeploymentTarget.gke_deployment_target
+	GKEDeploymentTarget *GKEDeploymentTarget `json:"gkeDeploymentTarget,omitempty"`
+}
+
+// +kcc:proto=google.cloud.designcenter.v1.DeveloperConnectConfig
+type DeveloperConnectConfig struct {
+	// Required. The Developer Connect Git repository link, formatted as
+	//  `projects/*/locations/*/connections/*/gitRepositoryLink/*`.
+	// +kcc:proto:field=google.cloud.designcenter.v1.DeveloperConnectConfig.git_repository_link
+	GitRepositoryLink *string `json:"gitRepositoryLink,omitempty"`
+}
+
+/* unreachable type DeveloperConnectExportConfig
+// +kcc:proto=google.cloud.designcenter.v1.DeveloperConnectExportConfig
+type DeveloperConnectExportConfig struct {
+	// Required. The Developer Connect Git repository link, formatted as
+	//  `projects/-*-/locations/-*-/connections/-*-/gitRepositoryLinks/-*`.
+	// +kcc:proto:field=google.cloud.designcenter.v1.DeveloperConnectExportConfig.developer_connect_repo_uri
+	DeveloperConnectRepoURI *string `json:"developerConnectRepoURI,omitempty"`
+
+	// Optional. The branch in repo to which the content such as Infrastructure as
+	//  Code (IaC) should be written to. If empty, Application Design Center will
+	//  create a branch and push the changes.
+	// +kcc:proto:field=google.cloud.designcenter.v1.DeveloperConnectExportConfig.branch
+	Branch *string `json:"branch,omitempty"`
+
+	// Required. Directory, relative to the source repo, where content such as
+	//  Infrastructure as Code (IaC) will be stored.
+	//  This must be a relative path.To specify the root directory, use '/'.
+	//  If the path or any subdirectories do not exist, they will be created.
+	// +kcc:proto:field=google.cloud.designcenter.v1.DeveloperConnectExportConfig.dir
+	Dir *string `json:"dir,omitempty"`
+}
+*/
+
+/* found existing non-generated go type "DeveloperConnectSourceConfig", skipping
+
+// +kcc:proto=google.cloud.designcenter.v1.DeveloperConnectSourceConfig
+type DeveloperConnectSourceConfig struct {
+	// Required. The Developer Connect Git repository link, formatted as
+	//  `projects/* /locations/* /connections/* /gitRepositoryLinks/*`.
+	// +kcc:proto:field=google.cloud.designcenter.v1.DeveloperConnectSourceConfig.developer_connect_repo_uri
+	DeveloperConnectRepoURI *string `json:"developerConnectRepoURI,omitempty"`
+
+	// Required. The reference (for example, a branch, tag, or commit SHA) from
+	//  which the content should be read.
+	// +kcc:proto:field=google.cloud.designcenter.v1.DeveloperConnectSourceConfig.reference
+	Reference *GitReference `json:"reference,omitempty"`
+
+	// Required. The sub-directory within the repository from which to read
+	//  content. The path must be relative to the repository's root such as
+	//  dir1/dir2. To read content from the root dir, provide "/" as the value of
+	//  the field.
+	// +kcc:proto:field=google.cloud.designcenter.v1.DeveloperConnectSourceConfig.dir
+	Dir *string `json:"dir,omitempty"`
+}
+*/
+
+/* found existing non-generated go type "DisplayVariable", skipping
+
+// +kcc:proto=google.cloud.designcenter.v1.DisplayVariable
+type DisplayVariable struct {
+	// Required. The variable name from the corresponding standard Template file.
+	// +kcc:proto:field=google.cloud.designcenter.v1.DisplayVariable.name
+	Name *string `json:"name,omitempty"`
+
+	// Required. Visible title for the variable on the UI.
+	// +kcc:proto:field=google.cloud.designcenter.v1.DisplayVariable.title
+	Title *string `json:"title,omitempty"`
+
+	// Optional. Alternate defaults for the input.
+	// +kcc:proto:field=google.cloud.designcenter.v1.DisplayVariable.alternate_defaults
+	AlternateDefaults []AlternateDefaultInput `json:"alternateDefaults,omitempty"`
+
+	// Optional. Regex based validation rules for the variable.
+	// +kcc:proto:field=google.cloud.designcenter.v1.DisplayVariable.regex_validation
+	RegexValidation *string `json:"regexValidation,omitempty"`
+
+	// Optional. Minimum value for numeric types.
+	// +kcc:proto:field=google.cloud.designcenter.v1.DisplayVariable.min
+	Min *float32 `json:"min,omitempty"`
+
+	// Optional. Maximum value for numeric types.
+	// +kcc:proto:field=google.cloud.designcenter.v1.DisplayVariable.max
+	Max *float32 `json:"max,omitempty"`
+
+	// Optional. Text describing the validation rules for the property. Typically
+	//  shown after an invalid input. Optional. UTF-8 text. No markup. At most 128
+	//  characters.
+	// +kcc:proto:field=google.cloud.designcenter.v1.DisplayVariable.validation
+	Validation *string `json:"validation,omitempty"`
+
+	// Optional. Labels for enum values.
+	//  Values must be UTF-8 text with no markup, and at most 64 characters.
+	// +kcc:proto:field=google.cloud.designcenter.v1.DisplayVariable.enum_value_labels
+	EnumValueLabels []ValueLabelInput `json:"enumValueLabels,omitempty"`
+
+	// Optional. Indicates the "advanced" level of the input property. Level 0
+	//  (default) will always be shown. Level 1 corresponds to one expansion (user
+	//  clicks "show advanced options" or "more options"). Higher levels correspond
+	//  to further expansions, or they may be collapsed to level 1 by the UI
+	//  implementation.
+	//  Optional.
+	// +kcc:proto:field=google.cloud.designcenter.v1.DisplayVariable.level
+	Level *int32 `json:"level,omitempty"`
+
+	// Optional. Property subtext, displayed below the title.
+	// +kcc:proto:field=google.cloud.designcenter.v1.DisplayVariable.subtext
+	Subtext *string `json:"subtext,omitempty"`
+
+	// Optional. properties is a map defining all the fields of the input
+	//  variable.
+	// +kcc:proto:field=google.cloud.designcenter.v1.DisplayVariable.properties
+	Properties map[string]DisplayVariable `json:"properties,omitempty"`
+}
+*/
+
+/* found existing non-generated go type "DisplayVariableToggle", skipping
+
+// +kcc:proto=google.cloud.designcenter.v1.DisplayVariableToggle
+type DisplayVariableToggle struct {
+}
+*/
+
+// +kcc:proto=google.cloud.designcenter.v1.GKEDeploymentTarget
+type GKEDeploymentTarget struct {
+	// Required. The self link of the cluster where GKE based application is
+	//  deployed.
+	// +kcc:proto:field=google.cloud.designcenter.v1.GKEDeploymentTarget.cluster_self_link
+	// +required
+	ClusterSelfLink *string `json:"clusterSelfLink,omitempty"`
+
+	// Required. The namespace where the application is deployed.
+	// +kcc:proto:field=google.cloud.designcenter.v1.GKEDeploymentTarget.namespace
+	// +required
+	Namespace *string `json:"namespace,omitempty"`
+
+	// Required. The kubernetes service account that is created within the
+	//  namespace provided above. Example: default or node-sa
+	// +kcc:proto:field=google.cloud.designcenter.v1.GKEDeploymentTarget.kubernetes_service_account
+	// +required
+	KubernetesServiceAccount *string `json:"kubernetesServiceAccount,omitempty"`
+
+	// Optional. Whether to create the provided KSA.
+	//  If true, the KSA will be created in the namespace provided above.
+	//  If false, the KSA is expected to already exist in the namespace provided
+	//  above.
+	// +kcc:proto:field=google.cloud.designcenter.v1.GKEDeploymentTarget.kubernetes_service_account_creation
+	KubernetesServiceAccountCreation *bool `json:"kubernetesServiceAccountCreation,omitempty"`
+}
+
+// +kcc:proto=google.cloud.designcenter.v1.GitReference
+type GitReference struct {
+	// Optional. The name of the branch from which content should be read.
+	//  For example: "main"
+	// +kcc:proto:field=google.cloud.designcenter.v1.GitReference.branch
+	Branch *string `json:"branch,omitempty"`
+
+	// Optional. The reference tag from which content should be read.
+	//  For example: "v1.2.3"
+	// +kcc:proto:field=google.cloud.designcenter.v1.GitReference.ref_tag
+	RefTag *string `json:"refTag,omitempty"`
+
+	// Optional. The full SHA hash of a specific commit from which content
+	//  should be read.
+	// +kcc:proto:field=google.cloud.designcenter.v1.GitReference.commit_sha
+	CommitSha *string `json:"commitSha,omitempty"`
+}
+
+/* found existing non-generated go type "GitSource", skipping
+
+// +kcc:proto=google.cloud.designcenter.v1.GitSource
+type GitSource struct {
+	// Required. Location of the git repo to build.
+	// +kcc:proto:field=google.cloud.designcenter.v1.GitSource.repo
+	Repo *string `json:"repo,omitempty"`
+
+	// Optional. Directory, relative to the source root, in which to run the
+	//  build. This must be a relative path. If a step's `dir` is specified and is
+	//  an absolute path, this value is ignored for that step's execution.
+	// +kcc:proto:field=google.cloud.designcenter.v1.GitSource.dir
+	Dir *string `json:"dir,omitempty"`
+
+	// Optional. This config defines the location of a source through Developer
+	//  Connect. Used to access private git repos.
+	// +kcc:proto:field=google.cloud.designcenter.v1.GitSource.developer_connect_config
+	DeveloperConnectConfig *DeveloperConnectConfig `json:"developerConnectConfig,omitempty"`
+
+	// Required. The reference tag of the git repo.
+	// +kcc:proto:field=google.cloud.designcenter.v1.GitSource.ref_tag
+	RefTag *string `json:"refTag,omitempty"`
+}
+*/
+
+/* unreachable type HelmApplicationOutputParameters
+// +kcc:proto=google.cloud.designcenter.v1.HelmApplicationOutputParameters
+type HelmApplicationOutputParameters struct {
+}
+*/
+
+/* found existing non-generated go type "HelmChartInput", skipping
+
+// +kcc:proto=google.cloud.designcenter.v1.HelmChartInput
+type HelmChartInput struct {
+}
+*/
+
+/* unreachable type HelmChartMetadata
+// +kcc:proto=google.cloud.designcenter.v1.HelmChartMetadata
+type HelmChartMetadata struct {
+}
+*/
+
+/* unreachable type HelmChartOutput
+// +kcc:proto=google.cloud.designcenter.v1.HelmChartOutput
+type HelmChartOutput struct {
+}
+*/
+
+// +kcc:proto=google.cloud.designcenter.v1.IacFormatInfo
+type IacFormatInfo struct {
+	// Required. Flavor is the type of the actuation tool.
+	// +kcc:proto:field=google.cloud.designcenter.v1.IacFormatInfo.flavor
+	// +required
+	Flavor *string `json:"flavor,omitempty"`
+
+	// Required. Required version for the actuation tool.
+	//  required_version = ">= 0.13"
+	// +kcc:proto:field=google.cloud.designcenter.v1.IacFormatInfo.version
+	// +required
+	Version *string `json:"version,omitempty"`
+}
+
+/* unreachable type InferredMetadata
+// +kcc:proto=google.cloud.designcenter.v1.InferredMetadata
+type InferredMetadata struct {
+}
+*/
+
+// +kcc:proto=google.cloud.designcenter.v1.InputVariableAlias
+type InputVariableAlias struct {
+	// Required. Name of the input variable inside the component's underlying
+	//  template or module.
+	// +kcc:proto:field=google.cloud.designcenter.v1.InputVariableAlias.variable
+	// +required
+	Variable *string `json:"variable,omitempty"`
+
+	// Required. Alias for the variable name to be exposed at the root level of
+	//  the composite template.
+	// +kcc:proto:field=google.cloud.designcenter.v1.InputVariableAlias.alias
+	// +required
+	Alias *string `json:"alias,omitempty"`
+}
+
+/* unreachable type LogicalProduct
+// +kcc:proto=google.cloud.designcenter.v1.LogicalProduct
+type LogicalProduct struct {
+}
+*/
+
+// +kcc:proto=google.cloud.designcenter.v1.MetadataInput
+type MetadataInput struct {
+	// Required. spec containing the metadata
+	// +kcc:proto:field=google.cloud.designcenter.v1.MetadataInput.spec
+	// +required
+	Spec *MetadataInputSpec `json:"spec,omitempty"`
+}
+
+// +kcc:proto=google.cloud.designcenter.v1.MetadataInputSpec
+type MetadataInputSpec struct {
+	// Optional. TemplateInfo provides the actuation tool information.
+	// +kcc:proto:field=google.cloud.designcenter.v1.MetadataInputSpec.info
+	Info *TemplateInfo `json:"info,omitempty"`
+
+	// Optional. TemplateSchemas provides the input variables lists and connection
+	//  information.
+	// +kcc:proto:field=google.cloud.designcenter.v1.MetadataInputSpec.interfaces
+	Interfaces *TemplateSchema `json:"interfaces,omitempty"`
+
+	// Required. TemplateRequirements defines the roles required and the provider
+	//  versions.
+	// +kcc:proto:field=google.cloud.designcenter.v1.MetadataInputSpec.requirements
+	// +required
+	Requirements *TemplateRequirements `json:"requirements,omitempty"`
+
+	// Optional. TemplateUi defines the UI related information for the Template.
+	// +kcc:proto:field=google.cloud.designcenter.v1.MetadataInputSpec.ui
+	Ui *TemplateUi `json:"ui,omitempty"`
+}
+
+// +kcc:proto=google.cloud.designcenter.v1.OciRepo
+type OciRepo struct {
+	// Required. Path to Open Container Initiative (OCI) repo.
+	//  Example: oci://us-west1-docker.pkg.dev/nyap-test/helm-repo/my-chart
+	// +kcc:proto:field=google.cloud.designcenter.v1.OciRepo.uri
+	// +required
+	URI *string `json:"uri,omitempty"`
+
+	// Optional. The version of the helm chart.
+	// +kcc:proto:field=google.cloud.designcenter.v1.OciRepo.version
+	Version *string `json:"version,omitempty"`
+
+	// Optional. Field for containing the references to the source from which the
+	//  OCI repo was created.
+	// +kcc:proto:field=google.cloud.designcenter.v1.OciRepo.module_source_uri
+	ModuleSourceURI *string `json:"moduleSourceURI,omitempty"`
+}
+
+// +kcc:proto=google.cloud.designcenter.v1.Parameter
+type Parameter struct {
+	// Required. The key of the parameter.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Parameter.key
+	// +required
+	Key *string `json:"key,omitempty"`
+
+	// Optional. The value of the parameter.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Parameter.value
+	Value *Value `json:"value,omitempty"`
+}
+
+/* found existing non-generated go type with proto tag "google.cloud.designcenter.v1.Policy", skipping
+
+// +kcc:proto=google.cloud.designcenter.v1.Policy
+type Policy struct {
+	// Optional. URI of the policy.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Policy.policy_uri
+	PolicyURI *string `json:"policyURI,omitempty"`
+
+	// Optional. URI of the policy revision.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Policy.policy_revision_uri
+	PolicyRevisionURI *string `json:"policyRevisionURI,omitempty"`
+
+	// Identifier. The policy name in the following format:
+	//  `projects/$project/locations/$location/spaces/$space/applicationTemplates/$applicationTemplate/policies/$policy`
+	// +kcc:proto:field=google.cloud.designcenter.v1.Policy.name
+	Name *string `json:"name,omitempty"`
+
+	// Optional. The policy display name.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Policy.display_name
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// Optional. The policy description.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Policy.description
+	Description *string `json:"description,omitempty"`
+
+	// Required. The policy type.
+	//  Policy type is used to determine the domain of the policy.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Policy.policy_type
+	PolicyType *string `json:"policyType,omitempty"`
+
+	// Optional. Conditions for applying the policy. Condition accepts the
+	//  `criticality` and `environment` parameters from the application template.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Policy.apply_conditions
+	ApplyConditions []ApplyCondition `json:"applyConditions,omitempty"`
+
+	// Optional. Input only. Parameter values for the cloud controls of the
+	//  policy's framework, grouped by cloud control. Only honored when framework
+	//  parameter support is enabled for the project; ignored otherwise.
+	//
+	//  The values are saved with the application template and are not returned on
+	//  the policy. On update, they replace the saved values. If they are empty,
+	//  the saved values are cleared if `cloud_control_configs` is named in the
+	//  update mask. Otherwise, the saved values are kept, unless the policy's
+	//  framework changes.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Policy.cloud_control_configs
+	CloudControlConfigs []CloudControlConfig `json:"cloudControlConfigs,omitempty"`
+}
+*/
+
+/* unreachable type ProjectParameters
+// +kcc:proto=google.cloud.designcenter.v1.ProjectParameters
+type ProjectParameters struct {
+}
+*/
+
+/* found existing non-generated go type "ProjectParametersList", skipping
+
+// +kcc:proto=google.cloud.designcenter.v1.ProjectParametersList
+type ProjectParametersList struct {
+}
+*/
+
+/* unreachable type ProviderVersion
+// +kcc:proto=google.cloud.designcenter.v1.ProviderVersion
+type ProviderVersion struct {
+}
+*/
+
+/* unreachable type ResourceType
+// +kcc:proto=google.cloud.designcenter.v1.ResourceType
+type ResourceType struct {
+}
+*/
+
+// +kcc:proto=google.cloud.designcenter.v1.RoleInfo
+type RoleInfo struct {
+	// Required. IAM role name, such as `roles/editor`.
+	// +kcc:proto:field=google.cloud.designcenter.v1.RoleInfo.role
+	// +required
+	Role *string `json:"role,omitempty"`
+}
+
+// +kcc:proto=google.cloud.designcenter.v1.RolesAndApisConfig
+type RolesAndApisConfig struct {
+	// Required. The project ID to which these configurations apply.
+	// +kcc:proto:field=google.cloud.designcenter.v1.RolesAndApisConfig.project_id
+	// +required
+	ProjectID *string `json:"projectID,omitempty"`
+
+	// Optional. IAM roles that the deployment service account needs to deploy
+	//  the application within this project.
+	//  Each role must be a valid IAM role name, such as `roles/editor`.
+	//  The maximum number of roles allowed is 500.
+	// +kcc:proto:field=google.cloud.designcenter.v1.RolesAndApisConfig.roles
+	Roles []RoleInfo `json:"roles,omitempty"`
+
+	// Optional. APIs that you must enable in this project before you deploy the
+	//  application, in the form of "*.googleapis.com". The maximum number of APIs
+	//  allowed is 500.
+	// +kcc:proto:field=google.cloud.designcenter.v1.RolesAndApisConfig.apis
+	APIs []APIInfo `json:"apis,omitempty"`
+}
+
+// +kcc:proto=google.cloud.designcenter.v1.SaaSRuntimeContext
+type SaaSRuntimeContext struct {
+	// Optional. The SaaS names. Format for each SaaS:
+	//  projects/{project}/locations/{location}/saas/{saas}
+	// +kcc:proto:field=google.cloud.designcenter.v1.SaaSRuntimeContext.saas_names
+	SaasNames []string `json:"saasNames,omitempty"`
+}
+
+/* unreachable type SerializedApplicationTemplate
+// +kcc:proto=google.cloud.designcenter.v1.SerializedApplicationTemplate
+type SerializedApplicationTemplate struct {
+	// Optional. The application template URI.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedApplicationTemplate.uri
+	URI *string `json:"uri,omitempty"`
+
+	// Optional. The application template display name.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedApplicationTemplate.display_name
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// Optional. The application template description.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedApplicationTemplate.description
+	Description *string `json:"description,omitempty"`
+
+	// Optional. Parameters to apply to all components in the application
+	//  template.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedApplicationTemplate.application_parameters
+	ApplicationParameters []Parameter `json:"applicationParameters,omitempty"`
+
+	// Optional. The IaC format of the application template.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedApplicationTemplate.iac_format
+	IacFormat *string `json:"iacFormat,omitempty"`
+
+	// Optional. The application template components.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedApplicationTemplate.components
+	Components []SerializedComponent `json:"components,omitempty"`
+
+	// Optional. The App Hub application parameters.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedApplicationTemplate.apphub_application_parameters
+	ApphubApplicationParameters *AppHubApplicationParameters `json:"apphubApplicationParameters,omitempty"`
+
+	// Optional. SaaS runtime context for the application template.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedApplicationTemplate.saas_runtime_context
+	SaasRuntimeContext *SaaSRuntimeContext `json:"saasRuntimeContext,omitempty"`
+
+	// Optional. Custom provider configurations imported from IaC.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedApplicationTemplate.providers
+	Providers []SerializedProvider `json:"providers,omitempty"`
+
+	// Optional. Custom variables imported from variables.tf.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedApplicationTemplate.custom_variables
+	CustomVariables []TerraformInput `json:"customVariables,omitempty"`
+
+	// Optional. Custom variable values imported from terraform.tfvars.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedApplicationTemplate.custom_tfvars
+	CustomTfvars []Parameter `json:"customTfvars,omitempty"`
+
+	// Optional. If true, exposes all inputs as root module variables.
+	//  This is only supported for STANDARD composition type templates.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedApplicationTemplate.inputs_as_root_module_variables
+	InputsAsRootModuleVariables *bool `json:"inputsAsRootModuleVariables,omitempty"`
+}
+*/
+
+/* unreachable type SerializedComponent
+// +kcc:proto=google.cloud.designcenter.v1.SerializedComponent
+type SerializedComponent struct {
+	// Optional. The component URI.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedComponent.uri
+	URI *string `json:"uri,omitempty"`
+
+	// Optional. The shared template used to generate the component.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedComponent.shared_template_revision_uri
+	SharedTemplateRevisionURI *string `json:"sharedTemplateRevisionURI,omitempty"`
+
+	// Optional. The component parameters.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedComponent.parameters
+	Parameters []Parameter `json:"parameters,omitempty"`
+
+	// Optional. The component connections.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedComponent.connections
+	Connections []SerializedConnection `json:"connections,omitempty"`
+
+	// Optional. IAM roles required by the service account to deploy the
+	//  component.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedComponent.roles
+	Roles []string `json:"roles,omitempty"`
+
+	// Optional. APIs required to be enabled to deploy the component, in the form
+	//  of "*.googleapis.com".
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedComponent.apis
+	APIs []string `json:"apis,omitempty"`
+
+	// Optional. The component display name.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedComponent.display_name
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// Optional. The application associated with the component.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedComponent.application_info
+	ApplicationInfo *ComponentApplicationInfo `json:"applicationInfo,omitempty"`
+
+	// Optional. Whether the component is exported as a separate terraform root
+	//  module in a composite application template. If this is false, then native
+	//  components will be exported as a submodule of a separate terraform root
+	//  module.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedComponent.use_as_root_module
+	UseAsRootModule *bool `json:"useAsRootModule,omitempty"`
+
+	// Optional. Input variable aliases defined for this serialized component.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedComponent.input_variable_aliases
+	InputVariableAliases []InputVariableAlias `json:"inputVariableAliases,omitempty"`
+
+	// Optional. The application template revision used to generate the component.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedComponent.application_template_revision_uri
+	ApplicationTemplateRevisionURI *string `json:"applicationTemplateRevisionURI,omitempty"`
+}
+*/
+
+/* unreachable type SerializedConnection
+// +kcc:proto=google.cloud.designcenter.v1.SerializedConnection
+type SerializedConnection struct {
+	// Optional. The connection URI.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedConnection.uri
+	URI *string `json:"uri,omitempty"`
+
+	// Optional. The destination component URI used to generate the connection.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedConnection.destination_component_uri
+	DestinationComponentURI *string `json:"destinationComponentURI,omitempty"`
+
+	// Optional. The parameters of the connection associated with the source
+	//  component.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedConnection.source_component_parameters
+	SourceComponentParameters []Parameter `json:"sourceComponentParameters,omitempty"`
+
+	// Optional. The parameters of the connection associated with the destination
+	//  component.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedConnection.destination_component_parameters
+	DestinationComponentParameters []Parameter `json:"destinationComponentParameters,omitempty"`
+}
+*/
+
+/* unreachable type SerializedPolicy
+// +kcc:proto=google.cloud.designcenter.v1.SerializedPolicy
+type SerializedPolicy struct {
+	// Optional. URI of the policy.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedPolicy.policy_uri
+	PolicyURI *string `json:"policyURI,omitempty"`
+
+	// Optional. URI of the policy revision.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedPolicy.policy_revision_uri
+	PolicyRevisionURI *string `json:"policyRevisionURI,omitempty"`
+
+	// Required. The uri of the policy in application template.
+	//  Format:
+	//  `projects/{project}/locations/{location}/spaces/{space}/applicationTemplates/{application_template}/policies/{policy}`
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedPolicy.uri
+	URI *string `json:"uri,omitempty"`
+
+	// Optional. The serialized policy display name.
+	//  The number of characters should be less than 128 characters.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedPolicy.display_name
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// Optional. The serialized policy description.
+	//  At most 2048 characters.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedPolicy.description
+	Description *string `json:"description,omitempty"`
+
+	// Required. Policy type will be used to determine the domain of the policy.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedPolicy.policy_type
+	PolicyType *string `json:"policyType,omitempty"`
+
+	// Optional. The serialized policy apply conditions.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedPolicy.apply_conditions
+	ApplyConditions []ApplyCondition `json:"applyConditions,omitempty"`
+
+	// Optional. Stored parameter values grouped by cloud control.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedPolicy.cloud_control_configs
+	CloudControlConfigs []CloudControlConfig `json:"cloudControlConfigs,omitempty"`
+}
+*/
+
+/* unreachable type SerializedProvider
+// +kcc:proto=google.cloud.designcenter.v1.SerializedProvider
+type SerializedProvider struct {
+	// Required. Name of the provider (e.g., `"google"`, `"google-beta"`,
+	//  `"google-nightly"`).
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedProvider.provider
+	Provider *string `json:"provider,omitempty"`
+
+	// Optional. Optional alias for the provider (supports multi-region setups).
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedProvider.provider_alias
+	ProviderAlias *string `json:"providerAlias,omitempty"`
+
+	// Optional. Configuration parameters of the provider. Reuses the standard
+	//  Parameter message.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedProvider.parameters
+	Parameters []Parameter `json:"parameters,omitempty"`
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.cloud.designcenter.v1.Share", skipping
+
+// +kcc:proto=google.cloud.designcenter.v1.Share
+type Share struct {
+	// Identifier. The share name in the following format:
+	//  `projects/$project/locations/$location/spaces/$space/catalogs/$catalog/shares/$share`
+	// +kcc:proto:field=google.cloud.designcenter.v1.Share.name
+	Name *string `json:"name,omitempty"`
+
+	// Required. The space resource path to which the catalog is shared.
+	//  Format is `projects/$project/locations/$location/spaces/$space`
+	// +kcc:proto:field=google.cloud.designcenter.v1.Share.destination_space
+	DestinationSpace *string `json:"destinationSpace,omitempty"`
 }
 */
 
@@ -87,6 +1383,543 @@ type Space struct {
 }
 */
 
+/* unreachable type TfBlueprintMetadata
+// +kcc:proto=google.cloud.designcenter.v1.TFBlueprintMetadata
+type TfBlueprintMetadata struct {
+
+	// Optional. The time estimate for deploying the blueprint.
+	// +kcc:proto:field=google.cloud.designcenter.v1.TFBlueprintMetadata.deployment_duration
+	DeploymentDuration *string `json:"deploymentDuration,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.designcenter.v1.TemplateConnections
+type TemplateConnections struct {
+	// Required. Source of the connection.
+	// +kcc:proto:field=google.cloud.designcenter.v1.TemplateConnections.source
+	// +required
+	Source *ConnectionSource `json:"source,omitempty"`
+
+	// Required. Connection specifications.
+	// +kcc:proto:field=google.cloud.designcenter.v1.TemplateConnections.spec
+	// +required
+	Spec *ConnectionSpec `json:"spec,omitempty"`
+}
+
+// +kcc:proto=google.cloud.designcenter.v1.TemplateInfo
+type TemplateInfo struct {
+	// Required. IaCFormatInfo defines the actuation tool used to provision the
+	//  Template.
+	// +kcc:proto:field=google.cloud.designcenter.v1.TemplateInfo.actuation_tool
+	// +required
+	ActuationTool *IacFormatInfo `json:"actuationTool,omitempty"`
+}
+
+// +kcc:proto=google.cloud.designcenter.v1.TemplateRequirements
+type TemplateRequirements struct {
+	// Required. All roles required for the component
+	// +kcc:proto:field=google.cloud.designcenter.v1.TemplateRequirements.roles
+	// +required
+	Roles []TemplateRoles `json:"roles,omitempty"`
+}
+
+// +kcc:proto=google.cloud.designcenter.v1.TemplateRoles
+type TemplateRoles struct {
+	// Required. Level of the role.
+	// +kcc:proto:field=google.cloud.designcenter.v1.TemplateRoles.level
+	// +required
+	Level *string `json:"level,omitempty"`
+
+	// Required. List of roles.
+	// +kcc:proto:field=google.cloud.designcenter.v1.TemplateRoles.roles
+	// +required
+	Roles []string `json:"roles,omitempty"`
+}
+
+// +kcc:proto=google.cloud.designcenter.v1.TemplateSchema
+type TemplateSchema struct {
+	// Required. All defined variables for the Template
+	// +kcc:proto:field=google.cloud.designcenter.v1.TemplateSchema.variables
+	// +required
+	Variables []TemplateVariable `json:"variables,omitempty"`
+}
+
+// +kcc:proto=google.cloud.designcenter.v1.TemplateUi
+type TemplateUi struct {
+	// Required. The top-level input section that defines the list of variables
+	//  and their sections on the deployment page.
+	// +kcc:proto:field=google.cloud.designcenter.v1.TemplateUi.input
+	// +required
+	Input *TemplateUiInput `json:"input,omitempty"`
+
+	// Optional. The top-level output section that defines the list of outputs and
+	//  their visibility on the deployment page.
+	// +kcc:proto:field=google.cloud.designcenter.v1.TemplateUi.runtime
+	Runtime *TemplateUiOutput `json:"runtime,omitempty"`
+}
+
+// +kcc:proto=google.cloud.designcenter.v1.TemplateUiInput
+type TemplateUiInput struct {
+	// Required. variables is a map defining all inputs on the UI.
+	// +kcc:proto:field=google.cloud.designcenter.v1.TemplateUiInput.variables
+	// +required
+	Variables map[string]DisplayVariable `json:"variables,omitempty"`
+}
+
+// +kcc:proto=google.cloud.designcenter.v1.TemplateUiOutput
+type TemplateUiOutput struct {
+	// Optional. Message to be displayed in the UI.
+	// +kcc:proto:field=google.cloud.designcenter.v1.TemplateUiOutput.output_message
+	OutputMessage *string `json:"outputMessage,omitempty"`
+
+	// Required. outputs is a map defining all outputs on the UI.
+	// +kcc:proto:field=google.cloud.designcenter.v1.TemplateUiOutput.outputs
+	// +required
+	Outputs map[string]TemplateUiOutputDisplayVariable `json:"outputs,omitempty"`
+}
+
+// +kcc:proto=google.cloud.designcenter.v1.TemplateUiOutputDisplayVariable
+type TemplateUiOutputDisplayVariable struct {
+	// Required. Visibility of the output.
+	// +kcc:proto:field=google.cloud.designcenter.v1.TemplateUiOutputDisplayVariable.visibility
+	// +required
+	Visibility *string `json:"visibility,omitempty"`
+}
+
+// +kcc:proto=google.cloud.designcenter.v1.TemplateVariable
+type TemplateVariable struct {
+	// Required. Input variable name present in Terraform.
+	// +kcc:proto:field=google.cloud.designcenter.v1.TemplateVariable.name
+	// +required
+	Name *string `json:"name,omitempty"`
+
+	// Required. Terraform input connections.
+	// +kcc:proto:field=google.cloud.designcenter.v1.TemplateVariable.connections
+	// +required
+	Connections []TemplateConnections `json:"connections,omitempty"`
+}
+
+/* unreachable type TerraformBlueprintUiMetadata
+// +kcc:proto=google.cloud.designcenter.v1.TerraformBlueprintUiMetadata
+type TerraformBlueprintUiMetadata struct {
+}
+*/
+
+/* unreachable type TerraformInput
+// +kcc:proto=google.cloud.designcenter.v1.TerraformInput
+type TerraformInput struct {
+
+	// Optional. Indicates if the Terraform variable is sensitive.
+	// +kcc:proto:field=google.cloud.designcenter.v1.TerraformInput.sensitive
+	Sensitive *bool `json:"sensitive,omitempty"`
+
+	// Optional. Optional validation rules defined on the variable.
+	// +kcc:proto:field=google.cloud.designcenter.v1.TerraformInput.validation_rules
+	ValidationRules []TerraformVariableValidation `json:"validationRules,omitempty"`
+}
+*/
+
+/* unreachable type TerraformInputConnections
+// +kcc:proto=google.cloud.designcenter.v1.TerraformInputConnections
+type TerraformInputConnections struct {
+}
+*/
+
+/* unreachable type TerraformOutput
+// +kcc:proto=google.cloud.designcenter.v1.TerraformOutput
+type TerraformOutput struct {
+}
+*/
+
+/* unreachable type TerraformUiInput
+// +kcc:proto=google.cloud.designcenter.v1.TerraformUiInput
+type TerraformUiInput struct {
+}
+*/
+
+/* found existing non-generated go type "TerraformUiInputDisplayVariable", skipping
+
+// +kcc:proto=google.cloud.designcenter.v1.TerraformUiInputDisplayVariable
+type TerraformUiInputDisplayVariable struct {
+}
+*/
+
+/* unreachable type TerraformUiOutput
+// +kcc:proto=google.cloud.designcenter.v1.TerraformUiOutput
+type TerraformUiOutput struct {
+}
+*/
+
+/* found existing non-generated go type "TerraformUiOutputDisplay", skipping
+
+// +kcc:proto=google.cloud.designcenter.v1.TerraformUiOutputDisplay
+type TerraformUiOutputDisplay struct {
+}
+*/
+
+// +kcc:proto=google.cloud.designcenter.v1.TerraformVariableValidation
+type TerraformVariableValidation struct {
+	// Optional. The HCL expression for the validation condition (e.g.,
+	//  "length(var.image_id) > 4").
+	// +kcc:proto:field=google.cloud.designcenter.v1.TerraformVariableValidation.condition
+	Condition *string `json:"condition,omitempty"`
+
+	// Optional. The error message displayed when the condition is false.
+	// +kcc:proto:field=google.cloud.designcenter.v1.TerraformVariableValidation.error_message
+	ErrorMessage *string `json:"errorMessage,omitempty"`
+}
+
+/* unreachable type UpdatedTemplateRevision
+// +kcc:proto=google.cloud.designcenter.v1.UpdatedTemplateRevision
+type UpdatedTemplateRevision struct {
+}
+*/
+
+/* found existing non-generated go type "ValueLabel", skipping
+
+// +kcc:proto=google.cloud.designcenter.v1.ValueLabel
+type ValueLabel struct {
+}
+*/
+
+// +kcc:proto=google.cloud.designcenter.v1.ValueLabelInput
+type ValueLabelInput struct {
+	// Optional. Value of the enum.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ValueLabelInput.value
+	Value *string `json:"value,omitempty"`
+
+	// Optional. Label of the enum.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ValueLabelInput.label
+	Label *string `json:"label,omitempty"`
+}
+
+/* found existing non-generated go type "ListValue", skipping
+
+// +kcc:proto=google.protobuf.ListValue
+type ListValue struct {
+	// Repeated field of dynamically typed values.
+	// +kcc:proto:field=google.protobuf.ListValue.values
+	Values []Value `json:"values,omitempty"`
+}
+*/
+
+// +kcc:proto=google.protobuf.Value
+type Value struct {
+	// Represents a null value.
+	// +kcc:proto:field=google.protobuf.Value.null_value
+	NullValue *string `json:"nullValue,omitempty"`
+
+	// Represents a double value.
+	// +kcc:proto:field=google.protobuf.Value.number_value
+	NumberValue *float64 `json:"numberValue,omitempty"`
+
+	// Represents a string value.
+	// +kcc:proto:field=google.protobuf.Value.string_value
+	StringValue *string `json:"stringValue,omitempty"`
+
+	// Represents a boolean value.
+	// +kcc:proto:field=google.protobuf.Value.bool_value
+	BoolValue *bool `json:"boolValue,omitempty"`
+
+	// Represents a structured value.
+	// +kcc:proto:field=google.protobuf.Value.struct_value
+	StructValue apiextensionsv1.JSON `json:"structValue,omitempty"`
+
+	// Represents a repeated `Value`.
+	// +kcc:proto:field=google.protobuf.Value.list_value
+	ListValue *ListValue `json:"listValue,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.apphub.v1.Attributes
+type AttributesObservedState struct {
+	// Optional. User-defined criticality information.
+	// +kcc:proto:field=google.cloud.apphub.v1.Attributes.criticality
+	Criticality *CriticalityObservedState `json:"criticality,omitempty"`
+
+	// Optional. User-defined environment information.
+	// +kcc:proto:field=google.cloud.apphub.v1.Attributes.environment
+	Environment *EnvironmentObservedState `json:"environment,omitempty"`
+
+	// Optional. Developer team that owns development and coding.
+	// +kcc:proto:field=google.cloud.apphub.v1.Attributes.developer_owners
+	DeveloperOwners []ContactInfoObservedState `json:"developerOwners,omitempty"`
+
+	// Optional. Operator team that ensures runtime and operations.
+	// +kcc:proto:field=google.cloud.apphub.v1.Attributes.operator_owners
+	OperatorOwners []ContactInfoObservedState `json:"operatorOwners,omitempty"`
+
+	// Optional. Business team that ensures user needs are met and value is
+	//  delivered
+	// +kcc:proto:field=google.cloud.apphub.v1.Attributes.business_owners
+	BusinessOwners []ContactInfoObservedState `json:"businessOwners,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.apphub.v1.ContactInfo
+type ContactInfoObservedState struct {
+	// Optional. Contact's name.
+	//  Can have a maximum length of 63 characters.
+	// +kcc:proto:field=google.cloud.apphub.v1.ContactInfo.display_name
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// Required. Email address of the contacts.
+	// +kcc:proto:field=google.cloud.apphub.v1.ContactInfo.email
+	Email *string `json:"email,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.apphub.v1.Criticality
+type CriticalityObservedState struct {
+	// Required. Criticality Type.
+	// +kcc:proto:field=google.cloud.apphub.v1.Criticality.type
+	Type *string `json:"type,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.apphub.v1.Environment
+type EnvironmentObservedState struct {
+	// Required. Environment Type.
+	// +kcc:proto:field=google.cloud.apphub.v1.Environment.type
+	Type *string `json:"type,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.apphub.v1.Scope
+type ScopeObservedState struct {
+	// Required. Scope Type.
+	// +kcc:proto:field=google.cloud.apphub.v1.Scope.type
+	Type *string `json:"type,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.config.v1.TerraformError
+type TerraformErrorObservedState struct {
+	// Address of the resource associated with the error,
+	//  e.g. `google_compute_network.vpc_network`.
+	// +kcc:proto:field=google.cloud.config.v1.TerraformError.resource_address
+	ResourceAddress *string `json:"resourceAddress,omitempty"`
+
+	// HTTP response code returned from Google Cloud Platform APIs when Terraform
+	//  fails to provision the resource. If unset or 0, no HTTP response code was
+	//  returned by Terraform.
+	// +kcc:proto:field=google.cloud.config.v1.TerraformError.http_response_code
+	HTTPResponseCode *int32 `json:"httpResponseCode,omitempty"`
+
+	// A human-readable error description.
+	// +kcc:proto:field=google.cloud.config.v1.TerraformError.error_description
+	ErrorDescription *string `json:"errorDescription,omitempty"`
+
+	// Output only. Original error response from underlying Google API, if
+	//  available.
+	// +kcc:proto:field=google.cloud.config.v1.TerraformError.error
+	Error *common.Status `json:"error,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.ApiInfo
+type APIInfoObservedState struct {
+	// Output only. When `true`, indicates that this API is automatically added by
+	//  Application Design Center. When you provide an API, this field is set to
+	//  `false`.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ApiInfo.system_provided
+	SystemProvided *bool `json:"systemProvided,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.AppHubApplicationParameters
+type AppHubApplicationParametersObservedState struct {
+	// Optional. The App Hub application ID.
+	// +kcc:proto:field=google.cloud.designcenter.v1.AppHubApplicationParameters.application_id
+	ApplicationID *string `json:"applicationID,omitempty"`
+
+	// Optional. The App Hub application scope.
+	// +kcc:proto:field=google.cloud.designcenter.v1.AppHubApplicationParameters.scope
+	Scope *ScopeObservedState `json:"scope,omitempty"`
+
+	// Optional. The App Hub application attributes.
+	// +kcc:proto:field=google.cloud.designcenter.v1.AppHubApplicationParameters.attributes
+	Attributes *AttributesObservedState `json:"attributes,omitempty"`
+
+	// Optional. The App Hub application location. Only used for applications with
+	//  REGIONAL scope.
+	// +kcc:proto:field=google.cloud.designcenter.v1.AppHubApplicationParameters.location
+	Location *string `json:"location,omitempty"`
+
+	// Optional. The host project ID where the App Hub application is created.
+	// +kcc:proto:field=google.cloud.designcenter.v1.AppHubApplicationParameters.host_project_id
+	HostProjectID *string `json:"hostProjectID,omitempty"`
+}
+
+/* found existing non-generated go type with proto tag "google.cloud.designcenter.v1.Application", skipping
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.Application
+type ApplicationObservedState struct {
+	// Output only. Create timestamp.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Application.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// Output only. Update timestamp.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Application.update_time
+	UpdateTime *string `json:"updateTime,omitempty"`
+
+	// Optional. A list of parameters to attach to the deployment source object,
+	//  which is a catalog entry or application template snapshot.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Application.app_parameters
+	AppParameters []ParameterObservedState `json:"appParameters,omitempty"`
+
+	// Optional. A list of component parameters to associate with the application.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Application.component_parameters
+	ComponentParameters []ComponentParametersObservedState `json:"componentParameters,omitempty"`
+
+	// Output only. Preview reference for the application.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Application.preview_reference
+	PreviewReference *string `json:"previewReference,omitempty"`
+
+	// Output only. [Output only] Optional Infra Manager deployment Id with
+	//  revision
+	// +kcc:proto:field=google.cloud.designcenter.v1.Application.deployment_revision
+	DeploymentRevision *string `json:"deploymentRevision,omitempty"`
+
+	// Output only. The App Hub App associated with the application.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Application.apphub_application
+	ApphubApplication *string `json:"apphubApplication,omitempty"`
+
+	// Output only. [Output only] Serialized application template.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Application.serialized_application_template
+	SerializedApplicationTemplate *SerializedApplicationTemplateObservedState `json:"serializedApplicationTemplate,omitempty"`
+
+	// Output only. Deployment state of the application.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Application.state
+	State *string `json:"state,omitempty"`
+
+	// Output only. Deployment metadata of the application.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Application.deployment_metadata
+	DeploymentMetadata *DeploymentMetadataObservedState `json:"deploymentMetadata,omitempty"`
+
+	// Output only. List of project parameters for the application.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Application.project_parameters
+	ProjectParameters []ProjectParametersObservedState `json:"projectParameters,omitempty"`
+
+	// Output only. The updated template revision because of which the application
+	//  is outdated.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Application.updated_template_revision
+	UpdatedTemplateRevision *UpdatedTemplateRevisionObservedState `json:"updatedTemplateRevision,omitempty"`
+
+	// Optional. Connection configuration for the application.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Application.connection_configs
+	ConnectionConfigs []ConnectionConfigObservedState `json:"connectionConfigs,omitempty"`
+
+	// Output only. Details of the location where the IaC for this application was
+	//  last successfully exported.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Application.artifact_location
+	ArtifactLocation *ArtifactLocationObservedState `json:"artifactLocation,omitempty"`
+
+	// Output only. The composition type of the application: STANDARD OR
+	//  COMPOSITE.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Application.composition_type
+	CompositionType *string `json:"compositionType,omitempty"`
+
+	// Optional. Parameters that are required for composite applications.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Application.composite_application_parameters
+	CompositeApplicationParameters *CompositeApplicationParametersObservedState `json:"compositeApplicationParameters,omitempty"`
+
+	// Output only. The deployment group metadata of the application. This is
+	//  applicable only for composite applications.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Application.deployment_group_metadata
+	DeploymentGroupMetadata *DeploymentGroupMetadataObservedState `json:"deploymentGroupMetadata,omitempty"`
+
+	// Optional. Project-specific configurations required for application
+	//  deployment, including IAM roles and APIs. The list can contain up to 100
+	//  items.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Application.roles_apis_config
+	RolesAPIsConfig []RolesAndApisConfigObservedState `json:"rolesAPIsConfig,omitempty"`
+
+	// Output only. The input output variables parsed from the imported terraform
+	//  code.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Application.template_metadata
+	TemplateMetadata *TfBlueprintMetadataObservedState `json:"templateMetadata,omitempty"`
+
+	// Output only. Indicates the IaC source format of this application.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Application.iac_source
+	IacSource *string `json:"iacSource,omitempty"`
+}
+*/
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.ApplicationOutputParameters
+type ApplicationOutputParametersObservedState struct {
+	// Output only. Helm application output parameters.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ApplicationOutputParameters.helm_application_output_parameters
+	HelmApplicationOutputParameters *HelmApplicationOutputParametersObservedState `json:"helmApplicationOutputParameters,omitempty"`
+}
+
+/* found existing non-generated go type with proto tag "google.cloud.designcenter.v1.ApplicationTemplate", skipping
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.ApplicationTemplate
+type ApplicationTemplateObservedState struct {
+	// Output only. Application template creation timestamp.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ApplicationTemplate.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// Output only. Application template update timestamp.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ApplicationTemplate.update_time
+	UpdateTime *string `json:"updateTime,omitempty"`
+
+	// Optional. Parameters to apply to all components in an application. You can
+	//  specify projectID and region.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ApplicationTemplate.application_parameters
+	ApplicationParameters []ParameterObservedState `json:"applicationParameters,omitempty"`
+
+	// Output only. The IaC format of the application template.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ApplicationTemplate.iac_format
+	IacFormat *string `json:"iacFormat,omitempty"`
+
+	// Output only. The serialized application template.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ApplicationTemplate.serialized_application_template
+	SerializedApplicationTemplate *SerializedApplicationTemplateObservedState `json:"serializedApplicationTemplate,omitempty"`
+
+	// Output only. The latest application template revision.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ApplicationTemplate.latest_revision
+	LatestRevision *string `json:"latestRevision,omitempty"`
+
+	// Output only. Details of the location where the IaC for this
+	//  ApplicationTemplate was last successfully exported.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ApplicationTemplate.artifact_location
+	ArtifactLocation *ArtifactLocationObservedState `json:"artifactLocation,omitempty"`
+
+	// Output only. The URI of the most recent System Revision generated for this
+	//  ApplicationTemplate. This ID corresponds to the `name` field in the
+	//  ApplicationTemplateSystemRevision resource.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ApplicationTemplate.latest_system_revision_uri
+	LatestSystemRevisionURI *string `json:"latestSystemRevisionURI,omitempty"`
+
+	// Output only. Indicates the IaC source format of this application template.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ApplicationTemplate.iac_source
+	IacSource *string `json:"iacSource,omitempty"`
+
+	// Output only. The input output variables parsed from the imported terraform
+	//  code.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ApplicationTemplate.template_metadata
+	TemplateMetadata *TfBlueprintMetadataObservedState `json:"templateMetadata,omitempty"`
+}
+*/
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.ApplyCondition
+type ApplyConditionObservedState struct {
+	// Required. The key of the parameter for the condition.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ApplyCondition.condition_key
+	ConditionKey *string `json:"conditionKey,omitempty"`
+
+	// Required. The value of the parameter for the condition.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ApplyCondition.condition_value
+	ConditionValue *string `json:"conditionValue,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.ArtifactLocation
+type ArtifactLocationObservedState struct {
+	// Optional. Source Code Management(SCM) config for storing the content,
+	//  such as generated IaC. Supports sources integrated with Developer Connect
+	//  like GitHub, GitHub Enterprise, GitLab, and Bitbucket.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ArtifactLocation.developer_connect_export_config
+	DeveloperConnectExportConfig *DeveloperConnectExportConfigObservedState `json:"developerConnectExportConfig,omitempty"`
+
+	// Optional. The Cloud Storage URI for storing the generated IaC.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ArtifactLocation.gcs_uri
+	GCSURI *string `json:"gcsURI,omitempty"`
+}
+
 /* found existing non-generated go type with proto tag "google.cloud.designcenter.v1.Catalog", skipping
 
 // +kcc:observedstate:proto=google.cloud.designcenter.v1.Catalog
@@ -98,6 +1931,908 @@ type CatalogObservedState struct {
 	// Output only. The catalog update timestamp.
 	// +kcc:proto:field=google.cloud.designcenter.v1.Catalog.update_time
 	UpdateTime *string `json:"updateTime,omitempty"`
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.cloud.designcenter.v1.CatalogTemplate", skipping
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.CatalogTemplate
+type CatalogTemplateObservedState struct {
+	// Output only. The template revisions UUID.
+	// +kcc:proto:field=google.cloud.designcenter.v1.CatalogTemplate.uuid
+	Uuid *string `json:"uuid,omitempty"`
+
+	// Output only. The catalog template creation timestamp.
+	// +kcc:proto:field=google.cloud.designcenter.v1.CatalogTemplate.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// Output only. The catalog template update timestamp.
+	// +kcc:proto:field=google.cloud.designcenter.v1.CatalogTemplate.update_time
+	UpdateTime *string `json:"updateTime,omitempty"`
+
+	// Output only. Latest revision of the template.
+	// +kcc:proto:field=google.cloud.designcenter.v1.CatalogTemplate.latest_revision_id
+	LatestRevisionID *string `json:"latestRevisionID,omitempty"`
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.cloud.designcenter.v1.CatalogTemplateRevision", skipping
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.CatalogTemplateRevision
+type CatalogTemplateRevisionObservedState struct {
+	// Optional. The git source.
+	// +kcc:proto:field=google.cloud.designcenter.v1.CatalogTemplateRevision.git_source
+	GitSource *GitSourceObservedState `json:"gitSource,omitempty"`
+
+	// Optional. Configuration for fetching content from source code repository
+	//  such as GitHub or Bitbucket through Developer Connect.
+	// +kcc:proto:field=google.cloud.designcenter.v1.CatalogTemplateRevision.developer_connect_source_config
+	DeveloperConnectSourceConfig *DeveloperConnectSourceConfigObservedState `json:"developerConnectSourceConfig,omitempty"`
+
+	// Output only. The catalog template creation timestamp.
+	// +kcc:proto:field=google.cloud.designcenter.v1.CatalogTemplateRevision.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// Output only. The catalog template update timestamp.
+	// +kcc:proto:field=google.cloud.designcenter.v1.CatalogTemplateRevision.update_time
+	UpdateTime *string `json:"updateTime,omitempty"`
+
+	// Output only. Template metadata related to Terraform input and output.
+	// +kcc:proto:field=google.cloud.designcenter.v1.CatalogTemplateRevision.template_metadata
+	TemplateMetadata *TfBlueprintMetadataObservedState `json:"templateMetadata,omitempty"`
+
+	// Output only. The template state (validating/ready/invalid).
+	// +kcc:proto:field=google.cloud.designcenter.v1.CatalogTemplateRevision.state
+	State *string `json:"state,omitempty"`
+
+	// Output only. The application template revision.
+	// +kcc:proto:field=google.cloud.designcenter.v1.CatalogTemplateRevision.application_template_revision
+	ApplicationTemplateRevision *SerializedApplicationTemplateObservedState `json:"applicationTemplateRevision,omitempty"`
+
+	// Output only. The helm chart metadata.
+	// +kcc:proto:field=google.cloud.designcenter.v1.CatalogTemplateRevision.helm_chart_metadata
+	HelmChartMetadata *HelmChartMetadataObservedState `json:"helmChartMetadata,omitempty"`
+
+	// Output only. UUID of the template revision.
+	// +kcc:proto:field=google.cloud.designcenter.v1.CatalogTemplateRevision.uuid
+	Uuid *string `json:"uuid,omitempty"`
+
+	// Optional. Metadata input.
+	// +kcc:proto:field=google.cloud.designcenter.v1.CatalogTemplateRevision.metadata_input
+	MetadataInput *MetadataInputObservedState `json:"metadataInput,omitempty"`
+
+	// Output only. The category of the template.
+	// +kcc:proto:field=google.cloud.designcenter.v1.CatalogTemplateRevision.template_category
+	TemplateCategory *string `json:"templateCategory,omitempty"`
+
+	// Output only. The Product Main logical product type information.
+	// +kcc:proto:field=google.cloud.designcenter.v1.CatalogTemplateRevision.logical_products
+	LogicalProducts []LogicalProductObservedState `json:"logicalProducts,omitempty"`
+
+	// Output only. Metadata that was automatically inferred from the template
+	//  content. This field can be updated by the system as it gets new
+	//  information.
+	// +kcc:proto:field=google.cloud.designcenter.v1.CatalogTemplateRevision.inferred_metadata
+	InferredMetadata *InferredMetadataObservedState `json:"inferredMetadata,omitempty"`
+
+	// Output only. The resource types present in the template revision.
+	// +kcc:proto:field=google.cloud.designcenter.v1.CatalogTemplateRevision.resource_types
+	ResourceTypes []ResourceTypeObservedState `json:"resourceTypes,omitempty"`
+
+	// Output only. Indicates the IaC source format of this catalog template
+	//  revision.
+	// +kcc:proto:field=google.cloud.designcenter.v1.CatalogTemplateRevision.iac_source
+	IacSource *string `json:"iacSource,omitempty"`
+
+	// Optional. The values provided for the input variables.
+	// +kcc:proto:field=google.cloud.designcenter.v1.CatalogTemplateRevision.application_parameters
+	ApplicationParameters []ParameterObservedState `json:"applicationParameters,omitempty"`
+}
+*/
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.CloudControlConfig
+type CloudControlConfigObservedState struct {
+	// Required. Resource name of the cloud control that these parameter values
+	//  apply to. Format:
+	//  organizations/{organization}/locations/{location}/cloudControls/{cloud_control}
+	//  or projects/{project}/locations/{location}/cloudControls/{cloud_control}
+	// +kcc:proto:field=google.cloud.designcenter.v1.CloudControlConfig.cloud_control
+	CloudControl *string `json:"cloudControl,omitempty"`
+
+	// Optional. Parameter values for this specific control.
+	// +kcc:proto:field=google.cloud.designcenter.v1.CloudControlConfig.parameters
+	Parameters []ParameterObservedState `json:"parameters,omitempty"`
+}
+
+/* found existing non-generated go type with proto tag "google.cloud.designcenter.v1.Component", skipping
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.Component
+type ComponentObservedState struct {
+	// Optional. The component parameters.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Component.parameters
+	Parameters []ParameterObservedState `json:"parameters,omitempty"`
+
+	// Output only. The component creation timestamp.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Component.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// Output only. The component update timestamp.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Component.update_time
+	UpdateTime *string `json:"updateTime,omitempty"`
+
+	// Output only. IAM roles required by the service account to deploy the
+	//  component.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Component.roles
+	Roles []string `json:"roles,omitempty"`
+
+	// Output only. APIs required to be enabled to deploy the component, in the
+	//  form of "*.googleapis.com".
+	// +kcc:proto:field=google.cloud.designcenter.v1.Component.apis
+	APIs []string `json:"apis,omitempty"`
+
+	// Output only. The connection parameters of the component.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Component.connections_parameters
+	ConnectionsParameters []ConnectionParametersObservedState `json:"connectionsParameters,omitempty"`
+
+	// Output only. The component parameter schema, which includes possible
+	//  parameter values. values.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Component.component_parameter_schema
+	ComponentParameterSchema []ComponentParameterSchemaObservedState `json:"componentParameterSchema,omitempty"`
+}
+*/
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.ComponentApplicationInfo
+type ComponentApplicationInfoObservedState struct {
+	// Required. The application ID of the apphub application. The ID must be 1-63
+	//  characters long and should match the regular expression
+	//  `^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$`.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ComponentApplicationInfo.apphub_application_id
+	ApphubApplicationID *string `json:"apphubApplicationID,omitempty"`
+
+	// Optional. Display name for the application. The number of characters should
+	//  be less than 64 characters.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ComponentApplicationInfo.display_name
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// Optional. Scope of apphub application.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ComponentApplicationInfo.scope
+	Scope *ScopeObservedState `json:"scope,omitempty"`
+
+	// Optional. Attributes of apphub application.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ComponentApplicationInfo.attributes
+	Attributes *AttributesObservedState `json:"attributes,omitempty"`
+
+	// Optional. Deployment region for the component. If the scope is set to
+	//  REGIONAL, then the apphub application is created in this region, e.g.
+	//  `us-central1`.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ComponentApplicationInfo.deployment_region
+	DeploymentRegion *string `json:"deploymentRegion,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.ComponentOutputParameters
+type ComponentOutputParametersObservedState struct {
+	// Output only. The component name of the output parameters.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ComponentOutputParameters.component
+	Component *string `json:"component,omitempty"`
+
+	// Output only. The output parameters of the component.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ComponentOutputParameters.parameters
+	Parameters []ParameterObservedState `json:"parameters,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.ComponentParameterSchema
+type ComponentParameterSchemaObservedState struct {
+	// Output only. The key of the parameter.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ComponentParameterSchema.key
+	Key *string `json:"key,omitempty"`
+
+	// Output only. The default value of the parameter.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ComponentParameterSchema.default_value
+	DefaultValue *Value `json:"defaultValue,omitempty"`
+
+	// Output only. Whether the parameter is required.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ComponentParameterSchema.is_required
+	IsRequired *bool `json:"isRequired,omitempty"`
+
+	// Output only. The type of the parameter.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ComponentParameterSchema.type
+	Type *string `json:"type,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.ComponentParameters
+type ComponentParametersObservedState struct {
+	// Optional. A list of parameters associated with the component.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ComponentParameters.parameters
+	Parameters []ParameterObservedState `json:"parameters,omitempty"`
+
+	// Output only. A list of connections associated with the component.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ComponentParameters.connections_parameters
+	ConnectionsParameters []ConnectionParametersObservedState `json:"connectionsParameters,omitempty"`
+
+	// Output only. Deployment state of the component.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ComponentParameters.state
+	State *string `json:"state,omitempty"`
+
+	// Output only. The component parameter schema, which includes possible
+	//  parameter values.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ComponentParameters.component_parameter_schema
+	ComponentParameterSchema []ComponentParameterSchemaObservedState `json:"componentParameterSchema,omitempty"`
+
+	// Output only. The effective application associated with the component. This
+	//  is the server set application field.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ComponentParameters.effective_application_info
+	EffectiveApplicationInfo *ComponentApplicationInfoObservedState `json:"effectiveApplicationInfo,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.ComponentVariable
+type ComponentVariableObservedState struct {
+	// Required. Name of the variable.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ComponentVariable.variable
+	Variable *string `json:"variable,omitempty"`
+
+	// Required. Component to which this variable belongs.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ComponentVariable.component_uri
+	ComponentURI *string `json:"componentURI,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.CompositeApplicationParameters
+type CompositeApplicationParametersObservedState struct {
+	// Output only. A map from a component's URI to its project parameters.
+	//  The key format is:
+	//  projects/{project}/locations/{location}/spaces/{space}/applicationTemplates/{application_template}/components/{component}
+	// +kcc:proto:field=google.cloud.designcenter.v1.CompositeApplicationParameters.project_parameters_map
+	ProjectParametersMap map[string]ProjectParametersList `json:"projectParametersMap,omitempty"`
+}
+
+/* found existing non-generated go type with proto tag "google.cloud.designcenter.v1.Connection", skipping
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.Connection
+type ConnectionObservedState struct {
+	// Output only. The connection creation timestamp.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Connection.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// Output only. The connection update timestamp.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Connection.update_time
+	UpdateTime *string `json:"updateTime,omitempty"`
+
+	// Optional. The parameters of the connection associated with the source
+	//  component.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Connection.source_component_parameters
+	SourceComponentParameters []ParameterObservedState `json:"sourceComponentParameters,omitempty"`
+
+	// Optional. The parameters of the connection associated with the destination
+	//  component.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Connection.destination_component_parameters
+	DestinationComponentParameters []ParameterObservedState `json:"destinationComponentParameters,omitempty"`
+
+	// Output only. The type of the connection (data or logical).
+	// +kcc:proto:field=google.cloud.designcenter.v1.Connection.dependency_type
+	DependencyType *string `json:"dependencyType,omitempty"`
+}
+*/
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.ConnectionConfig
+type ConnectionConfigObservedState struct {
+	// Optional. The parameters of the connection associated with the source
+	//  component.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ConnectionConfig.source_component_parameters
+	SourceComponentParameters []ParameterObservedState `json:"sourceComponentParameters,omitempty"`
+
+	// Optional. The parameters of the connection associated with the destination
+	//  component.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ConnectionConfig.destination_component_parameters
+	DestinationComponentParameters []ParameterObservedState `json:"destinationComponentParameters,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.ConnectionParameters
+type ConnectionParametersObservedState struct {
+	// Required. The name of the connection parameter.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ConnectionParameters.connection
+	Connection *string `json:"connection,omitempty"`
+
+	// Optional. A list of parameters associated with the connection.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ConnectionParameters.parameters
+	Parameters []ParameterObservedState `json:"parameters,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.DeploymentError
+type DeploymentErrorObservedState struct {
+	// Output only. The error type based on the deployment error code.
+	// +kcc:proto:field=google.cloud.designcenter.v1.DeploymentError.type
+	Type *string `json:"type,omitempty"`
+
+	// Output only. The deployment error code. Based on Infrastructure Manager
+	//  error codes.
+	// +kcc:proto:field=google.cloud.designcenter.v1.DeploymentError.code
+	Code *string `json:"code,omitempty"`
+
+	// Output only. The error message associated with the deployment.
+	// +kcc:proto:field=google.cloud.designcenter.v1.DeploymentError.tf_errors
+	TfErrors []TerraformErrorObservedState `json:"tfErrors,omitempty"`
+
+	// Output only. Human readable string that summarizes the deployment error
+	//  issue.
+	// +kcc:proto:field=google.cloud.designcenter.v1.DeploymentError.detail
+	Detail *string `json:"detail,omitempty"`
+
+	// Output only. The call to actions associated with the deployment issue.
+	// +kcc:proto:field=google.cloud.designcenter.v1.DeploymentError.deployment_failure_resolution_info
+	DeploymentFailureResolutionInfo []DeploymentFailureResolutionInfoObservedState `json:"deploymentFailureResolutionInfo,omitempty"`
+
+	// Output only. Stores errors generated by Infra Manager, as well as all
+	//  non-internal errors (such as INVALID_ARGUMENT) that occur before
+	//  initiating the deployment.
+	// +kcc:proto:field=google.cloud.designcenter.v1.DeploymentError.error_message
+	ErrorMessage *string `json:"errorMessage,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.DeploymentFailureResolutionInfo
+type DeploymentFailureResolutionInfoObservedState struct {
+	// Output only. Link for the call to action.
+	// +kcc:proto:field=google.cloud.designcenter.v1.DeploymentFailureResolutionInfo.resolution_link
+	ResolutionLink *string `json:"resolutionLink,omitempty"`
+
+	// Output only. Elaborative error resolution message.
+	// +kcc:proto:field=google.cloud.designcenter.v1.DeploymentFailureResolutionInfo.resolution_message
+	ResolutionMessage *string `json:"resolutionMessage,omitempty"`
+
+	// Output only. Call to action link text.
+	// +kcc:proto:field=google.cloud.designcenter.v1.DeploymentFailureResolutionInfo.resolution_link_text
+	ResolutionLinkText *string `json:"resolutionLinkText,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.DeploymentGroupMetadata
+type DeploymentGroupMetadataObservedState struct {
+	// Output only. The deployment group name.
+	//  Format:
+	//  projects/{project}/locations/{location}/deploymentGroup/{deployment_group}
+	// +kcc:proto:field=google.cloud.designcenter.v1.DeploymentGroupMetadata.deployment_group
+	DeploymentGroup *string `json:"deploymentGroup,omitempty"`
+
+	// Output only. Map of component name to deployment metadata for the
+	//  component. Key format:
+	//  projects/{project}/locations/{location}/spaces/{space}/applicationTemplates/{application_template}/components/{component}
+	// +kcc:proto:field=google.cloud.designcenter.v1.DeploymentGroupMetadata.deployment_metadata_map
+	DeploymentMetadataMap map[string]DeploymentMetadata `json:"deploymentMetadataMap,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.DeploymentMetadata
+type DeploymentMetadataObservedState struct {
+	// Output only. The revision of the deployment associated with the
+	//  Application.
+	// +kcc:proto:field=google.cloud.designcenter.v1.DeploymentMetadata.revision
+	Revision *string `json:"revision,omitempty"`
+
+	// Output only. The component output parameters of the deployment.
+	// +kcc:proto:field=google.cloud.designcenter.v1.DeploymentMetadata.component_output_parameters
+	ComponentOutputParameters []ComponentOutputParametersObservedState `json:"componentOutputParameters,omitempty"`
+
+	// Output only. The error associated with the deployment.
+	// +kcc:proto:field=google.cloud.designcenter.v1.DeploymentMetadata.error
+	Error *DeploymentErrorObservedState `json:"error,omitempty"`
+
+	// Output only. Cloud Build instance UUID associated with this deployment.
+	// +kcc:proto:field=google.cloud.designcenter.v1.DeploymentMetadata.build
+	Build *string `json:"build,omitempty"`
+
+	// Output only. The user-specified Cloud Build worker pool resource used,
+	//  which the system uses to deploy the application. Format:
+	//  `projects/{project}/locations/{location}/workerPools/{workerPoolId}`.
+	// +kcc:proto:field=google.cloud.designcenter.v1.DeploymentMetadata.worker_pool
+	WorkerPool *string `json:"workerPool,omitempty"`
+
+	// Output only. The attempted number of deployment retries.
+	// +kcc:proto:field=google.cloud.designcenter.v1.DeploymentMetadata.retry_attempts
+	RetryAttempts *int32 `json:"retryAttempts,omitempty"`
+
+	// Output only. The application output parameters of the deployment.
+	// +kcc:proto:field=google.cloud.designcenter.v1.DeploymentMetadata.application_output_parameters
+	ApplicationOutputParameters *ApplicationOutputParametersObservedState `json:"applicationOutputParameters,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.DeveloperConnectExportConfig
+type DeveloperConnectExportConfigObservedState struct {
+	// Required. The Developer Connect Git repository link, formatted as
+	//  `projects/*/locations/*/connections/*/gitRepositoryLinks/*`.
+	// +kcc:proto:field=google.cloud.designcenter.v1.DeveloperConnectExportConfig.developer_connect_repo_uri
+	DeveloperConnectRepoURI *string `json:"developerConnectRepoURI,omitempty"`
+
+	// Optional. The branch in repo to which the content such as Infrastructure as
+	//  Code (IaC) should be written to. If empty, Application Design Center will
+	//  create a branch and push the changes.
+	// +kcc:proto:field=google.cloud.designcenter.v1.DeveloperConnectExportConfig.branch
+	Branch *string `json:"branch,omitempty"`
+
+	// Required. Directory, relative to the source repo, where content such as
+	//  Infrastructure as Code (IaC) will be stored.
+	//  This must be a relative path.To specify the root directory, use '/'.
+	//  If the path or any subdirectories do not exist, they will be created.
+	// +kcc:proto:field=google.cloud.designcenter.v1.DeveloperConnectExportConfig.dir
+	Dir *string `json:"dir,omitempty"`
+
+	// Output only. The SHA of the Git commit that contains the exported content
+	//  such as Infrastructure as Code (IaC).
+	// +kcc:proto:field=google.cloud.designcenter.v1.DeveloperConnectExportConfig.commit_sha
+	CommitSha *string `json:"commitSha,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.DeveloperConnectSourceConfig
+type DeveloperConnectSourceConfigObservedState struct {
+	// Output only. The SHA of the commit deduced from GitReference.
+	// +kcc:proto:field=google.cloud.designcenter.v1.DeveloperConnectSourceConfig.fetched_commit_sha
+	FetchedCommitSha *string `json:"fetchedCommitSha,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.GitSource
+type GitSourceObservedState struct {
+	// Output only. The commit SHA of the git repo deduced from given ref_tag.
+	// +kcc:proto:field=google.cloud.designcenter.v1.GitSource.commit_sha
+	CommitSha *string `json:"commitSha,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.HelmApplicationOutputParameters
+type HelmApplicationOutputParametersObservedState struct {
+	// Output only. The output parameters of the helm application.
+	// +kcc:proto:field=google.cloud.designcenter.v1.HelmApplicationOutputParameters.parameters
+	Parameters []ParameterObservedState `json:"parameters,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.HelmChartInput
+type HelmChartInputObservedState struct {
+	// Output only. Input variable name present in Helm Chart values.yaml
+	// +kcc:proto:field=google.cloud.designcenter.v1.HelmChartInput.helm_input_variable
+	HelmInputVariable *string `json:"helmInputVariable,omitempty"`
+
+	// Output only. Input variable description.
+	// +kcc:proto:field=google.cloud.designcenter.v1.HelmChartInput.description
+	Description *string `json:"description,omitempty"`
+
+	// Output only. Input data type.
+	// +kcc:proto:field=google.cloud.designcenter.v1.HelmChartInput.type
+	Type *string `json:"type,omitempty"`
+
+	// Output only. The default value of the input variable.
+	// +kcc:proto:field=google.cloud.designcenter.v1.HelmChartInput.default_value
+	DefaultValue *Value `json:"defaultValue,omitempty"`
+
+	// Output only. Indicates if input is required.
+	// +kcc:proto:field=google.cloud.designcenter.v1.HelmChartInput.is_required
+	IsRequired *bool `json:"isRequired,omitempty"`
+
+	// Output only. Contains details of nested inputs.
+	// +kcc:proto:field=google.cloud.designcenter.v1.HelmChartInput.nested_inputs
+	NestedInputs map[string]HelmChartInput `json:"nestedInputs,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.HelmChartMetadata
+type HelmChartMetadataObservedState struct {
+	// Output only. Helm Chart inputs.
+	// +kcc:proto:field=google.cloud.designcenter.v1.HelmChartMetadata.helm_input
+	HelmInput []HelmChartInputObservedState `json:"helmInput,omitempty"`
+
+	// Output only. Helm Chart outputs.
+	// +kcc:proto:field=google.cloud.designcenter.v1.HelmChartMetadata.helm_output
+	HelmOutput []HelmChartOutputObservedState `json:"helmOutput,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.HelmChartOutput
+type HelmChartOutputObservedState struct {
+	// Output only. Type of output.
+	// +kcc:proto:field=google.cloud.designcenter.v1.HelmChartOutput.value
+	Value *Value `json:"value,omitempty"`
+
+	// Output only. Output variable name present.
+	// +kcc:proto:field=google.cloud.designcenter.v1.HelmChartOutput.helm_output_variable
+	HelmOutputVariable *string `json:"helmOutputVariable,omitempty"`
+
+	// Output only. Description of the variable.
+	// +kcc:proto:field=google.cloud.designcenter.v1.HelmChartOutput.description
+	Description *string `json:"description,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.InferredMetadata
+type InferredMetadataObservedState struct {
+	// Output only. Inferred description.
+	// +kcc:proto:field=google.cloud.designcenter.v1.InferredMetadata.description
+	Description *string `json:"description,omitempty"`
+
+	// Output only. Inferred template metadata related to Terraform input and
+	//  output.
+	// +kcc:proto:field=google.cloud.designcenter.v1.InferredMetadata.template_metadata
+	TemplateMetadata *TfBlueprintMetadataObservedState `json:"templateMetadata,omitempty"`
+
+	// Output only. Inferred metadata creation timestamp.
+	// +kcc:proto:field=google.cloud.designcenter.v1.InferredMetadata.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// Output only. Inferred metadata update timestamp.
+	// +kcc:proto:field=google.cloud.designcenter.v1.InferredMetadata.update_time
+	UpdateTime *string `json:"updateTime,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.InputVariableAlias
+type InputVariableAliasObservedState struct {
+	// Required. Name of the input variable inside the component's underlying
+	//  template or module.
+	// +kcc:proto:field=google.cloud.designcenter.v1.InputVariableAlias.variable
+	Variable *string `json:"variable,omitempty"`
+
+	// Required. Alias for the variable name to be exposed at the root level of
+	//  the composite template.
+	// +kcc:proto:field=google.cloud.designcenter.v1.InputVariableAlias.alias
+	Alias *string `json:"alias,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.LogicalProduct
+type LogicalProductObservedState struct {
+	// Output only. The resource name of the logical product.
+	//  Format: logicalProducts/{logical_product}
+	// +kcc:proto:field=google.cloud.designcenter.v1.LogicalProduct.name
+	Name *string `json:"name,omitempty"`
+
+	// Output only. The display name of the logical product.
+	// +kcc:proto:field=google.cloud.designcenter.v1.LogicalProduct.title
+	Title *string `json:"title,omitempty"`
+
+	// Output only. A short description of the logical product.
+	// +kcc:proto:field=google.cloud.designcenter.v1.LogicalProduct.short_description
+	ShortDescription *string `json:"shortDescription,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.MetadataInput
+type MetadataInputObservedState struct {
+	// Required. spec containing the metadata
+	// +kcc:proto:field=google.cloud.designcenter.v1.MetadataInput.spec
+	Spec *MetadataInputSpecObservedState `json:"spec,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.MetadataInputSpec
+type MetadataInputSpecObservedState struct {
+	// Required. TemplateRequirements defines the roles required and the provider
+	//  versions.
+	// +kcc:proto:field=google.cloud.designcenter.v1.MetadataInputSpec.requirements
+	Requirements *TemplateRequirementsObservedState `json:"requirements,omitempty"`
+}
+
+/* found existing non-generated go type "ParameterObservedState", skipping
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.Parameter
+type ParameterObservedState struct {
+	// Output only. Indicates if the parameter is read-only (driven by
+	//  expression).
+	// +kcc:proto:field=google.cloud.designcenter.v1.Parameter.read_only
+	ReadOnly *bool `json:"readOnly,omitempty"`
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.cloud.designcenter.v1.Policy", skipping
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.Policy
+type PolicyObservedState struct {
+	// Output only. The policy creation timestamp.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Policy.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// Output only. The policy update timestamp.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Policy.update_time
+	UpdateTime *string `json:"updateTime,omitempty"`
+
+	// Optional. Input only. Parameter values for the cloud controls of the
+	//  policy's framework, grouped by cloud control. Only honored when framework
+	//  parameter support is enabled for the project; ignored otherwise.
+	//
+	//  The values are saved with the application template and are not returned on
+	//  the policy. On update, they replace the saved values. If they are empty,
+	//  the saved values are cleared if `cloud_control_configs` is named in the
+	//  update mask. Otherwise, the saved values are kept, unless the policy's
+	//  framework changes.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Policy.cloud_control_configs
+	CloudControlConfigs []CloudControlConfigObservedState `json:"cloudControlConfigs,omitempty"`
+}
+*/
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.ProjectParameters
+type ProjectParametersObservedState struct {
+	// Output only. The project ID of the project.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ProjectParameters.project_id
+	ProjectID *string `json:"projectID,omitempty"`
+
+	// Output only. IAM roles required by the service account to deploy the
+	//  application in given project.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ProjectParameters.roles
+	Roles []string `json:"roles,omitempty"`
+
+	// Output only. APIs required to be enabled to deploy the application, in the
+	//  form of "*.googleapis.com".
+	// +kcc:proto:field=google.cloud.designcenter.v1.ProjectParameters.apis
+	APIs []string `json:"apis,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.ProviderVersion
+type ProviderVersionObservedState struct {
+	// Output only. The provider source in the format:
+	//  [hostname]/[namespace]/[name]. Hostname is optional, and defaults to the
+	//  Terraform registry.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ProviderVersion.source
+	Source *string `json:"source,omitempty"`
+
+	// Output only. Version constraint string.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ProviderVersion.version
+	Version *string `json:"version,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.ResourceType
+type ResourceTypeObservedState struct {
+	// Output only. The Terraform resource type. For example:
+	//  "google_compute_instance".
+	// +kcc:proto:field=google.cloud.designcenter.v1.ResourceType.tf_resource
+	TfResource *string `json:"tfResource,omitempty"`
+
+	// Output only. The CAIS resource type.
+	// +kcc:proto:field=google.cloud.designcenter.v1.ResourceType.cais_resource
+	CaisResource *string `json:"caisResource,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.RoleInfo
+type RoleInfoObservedState struct {
+	// Output only. When `true`, indicates that this role is automatically added
+	//  by Application Design Center. When you provide a role, this field is set to
+	//  `false`.
+	// +kcc:proto:field=google.cloud.designcenter.v1.RoleInfo.system_provided
+	SystemProvided *bool `json:"systemProvided,omitempty"`
+
+	// Output only. The list of permissions that this role is recommended for.
+	//  This includes only the permissions of this role that are part of the
+	//  recommendation.
+	// +kcc:proto:field=google.cloud.designcenter.v1.RoleInfo.permissions
+	Permissions []string `json:"permissions,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.RolesAndApisConfig
+type RolesAndApisConfigObservedState struct {
+	// Optional. IAM roles that the deployment service account needs to deploy
+	//  the application within this project.
+	//  Each role must be a valid IAM role name, such as `roles/editor`.
+	//  The maximum number of roles allowed is 500.
+	// +kcc:proto:field=google.cloud.designcenter.v1.RolesAndApisConfig.roles
+	Roles []RoleInfoObservedState `json:"roles,omitempty"`
+
+	// Optional. APIs that you must enable in this project before you deploy the
+	//  application, in the form of "*.googleapis.com". The maximum number of APIs
+	//  allowed is 500.
+	// +kcc:proto:field=google.cloud.designcenter.v1.RolesAndApisConfig.apis
+	APIs []APIInfoObservedState `json:"apis,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.SerializedApplicationTemplate
+type SerializedApplicationTemplateObservedState struct {
+	// Optional. The application template URI.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedApplicationTemplate.uri
+	URI *string `json:"uri,omitempty"`
+
+	// Optional. The application template display name.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedApplicationTemplate.display_name
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// Optional. The application template description.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedApplicationTemplate.description
+	Description *string `json:"description,omitempty"`
+
+	// Optional. Parameters to apply to all components in the application
+	//  template.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedApplicationTemplate.application_parameters
+	ApplicationParameters []ParameterObservedState `json:"applicationParameters,omitempty"`
+
+	// Optional. The IaC format of the application template.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedApplicationTemplate.iac_format
+	IacFormat *string `json:"iacFormat,omitempty"`
+
+	// Optional. The application template components.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedApplicationTemplate.components
+	Components []SerializedComponentObservedState `json:"components,omitempty"`
+
+	// Optional. The App Hub application parameters.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedApplicationTemplate.apphub_application_parameters
+	ApphubApplicationParameters *AppHubApplicationParametersObservedState `json:"apphubApplicationParameters,omitempty"`
+
+	// Output only. Whether the application template is compatible with regional
+	//  scope.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedApplicationTemplate.has_global_resource
+	HasGlobalResource *bool `json:"hasGlobalResource,omitempty"`
+
+	// Output only. The composition type of the applicationTemplate: STANDARD OR
+	//  COMPOSITE.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedApplicationTemplate.composition_type
+	CompositionType *string `json:"compositionType,omitempty"`
+
+	// Output only. Root level input variables of the application template.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedApplicationTemplate.root_input_variables
+	RootInputVariables []ComponentVariableObservedState `json:"rootInputVariables,omitempty"`
+
+	// Output only. Root level output variables of the application template.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedApplicationTemplate.root_output_variables
+	RootOutputVariables []ComponentVariableObservedState `json:"rootOutputVariables,omitempty"`
+
+	// Optional. SaaS runtime context for the application template.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedApplicationTemplate.saas_runtime_context
+	SaasRuntimeContext *SaaSRuntimeContext `json:"saasRuntimeContext,omitempty"`
+
+	// Output only. Policies of the application template.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedApplicationTemplate.serialized_policies
+	SerializedPolicies []SerializedPolicyObservedState `json:"serializedPolicies,omitempty"`
+
+	// Optional. Custom provider configurations imported from IaC.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedApplicationTemplate.providers
+	Providers []SerializedProviderObservedState `json:"providers,omitempty"`
+
+	// Optional. Custom variables imported from variables.tf.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedApplicationTemplate.custom_variables
+	CustomVariables []TerraformInputObservedState `json:"customVariables,omitempty"`
+
+	// Optional. Custom variable values imported from terraform.tfvars.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedApplicationTemplate.custom_tfvars
+	CustomTfvars []ParameterObservedState `json:"customTfvars,omitempty"`
+
+	// Optional. If true, exposes all inputs as root module variables.
+	//  This is only supported for STANDARD composition type templates.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedApplicationTemplate.inputs_as_root_module_variables
+	InputsAsRootModuleVariables *bool `json:"inputsAsRootModuleVariables,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.SerializedComponent
+type SerializedComponentObservedState struct {
+	// Optional. The component URI.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedComponent.uri
+	URI *string `json:"uri,omitempty"`
+
+	// Optional. The shared template used to generate the component.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedComponent.shared_template_revision_uri
+	SharedTemplateRevisionURI *string `json:"sharedTemplateRevisionURI,omitempty"`
+
+	// Optional. The component parameters.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedComponent.parameters
+	Parameters []ParameterObservedState `json:"parameters,omitempty"`
+
+	// Optional. The component connections.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedComponent.connections
+	Connections []SerializedConnectionObservedState `json:"connections,omitempty"`
+
+	// Optional. IAM roles required by the service account to deploy the
+	//  component.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedComponent.roles
+	Roles []string `json:"roles,omitempty"`
+
+	// Optional. APIs required to be enabled to deploy the component, in the form
+	//  of "*.googleapis.com".
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedComponent.apis
+	APIs []string `json:"apis,omitempty"`
+
+	// Optional. The component display name.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedComponent.display_name
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// Output only. The connection parameters of the component.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedComponent.connections_parameters
+	ConnectionsParameters []ConnectionParametersObservedState `json:"connectionsParameters,omitempty"`
+
+	// Output only. The component parameter schema, which includes possible
+	//  parameter values.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedComponent.component_parameter_schema
+	ComponentParameterSchema []ComponentParameterSchemaObservedState `json:"componentParameterSchema,omitempty"`
+
+	// Optional. The application associated with the component.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedComponent.application_info
+	ApplicationInfo *ComponentApplicationInfoObservedState `json:"applicationInfo,omitempty"`
+
+	// Optional. Whether the component is exported as a separate terraform root
+	//  module in a composite application template. If this is false, then native
+	//  components will be exported as a submodule of a separate terraform root
+	//  module.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedComponent.use_as_root_module
+	UseAsRootModule *bool `json:"useAsRootModule,omitempty"`
+
+	// Optional. Input variable aliases defined for this serialized component.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedComponent.input_variable_aliases
+	InputVariableAliases []InputVariableAliasObservedState `json:"inputVariableAliases,omitempty"`
+
+	// Optional. The application template revision used to generate the component.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedComponent.application_template_revision_uri
+	ApplicationTemplateRevisionURI *string `json:"applicationTemplateRevisionURI,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.SerializedConnection
+type SerializedConnectionObservedState struct {
+	// Optional. The connection URI.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedConnection.uri
+	URI *string `json:"uri,omitempty"`
+
+	// Optional. The destination component URI used to generate the connection.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedConnection.destination_component_uri
+	DestinationComponentURI *string `json:"destinationComponentURI,omitempty"`
+
+	// Optional. The parameters of the connection associated with the source
+	//  component.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedConnection.source_component_parameters
+	SourceComponentParameters []ParameterObservedState `json:"sourceComponentParameters,omitempty"`
+
+	// Optional. The parameters of the connection associated with the destination
+	//  component.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedConnection.destination_component_parameters
+	DestinationComponentParameters []ParameterObservedState `json:"destinationComponentParameters,omitempty"`
+
+	// Output only. The type of the connection (data or logical).
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedConnection.dependency_type
+	DependencyType *string `json:"dependencyType,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.SerializedPolicy
+type SerializedPolicyObservedState struct {
+	// Optional. URI of the policy.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedPolicy.policy_uri
+	PolicyURI *string `json:"policyURI,omitempty"`
+
+	// Optional. URI of the policy revision.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedPolicy.policy_revision_uri
+	PolicyRevisionURI *string `json:"policyRevisionURI,omitempty"`
+
+	// Required. The uri of the policy in application template.
+	//  Format:
+	//  `projects/{project}/locations/{location}/spaces/{space}/applicationTemplates/{application_template}/policies/{policy}`
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedPolicy.uri
+	URI *string `json:"uri,omitempty"`
+
+	// Optional. The serialized policy display name.
+	//  The number of characters should be less than 128 characters.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedPolicy.display_name
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// Optional. The serialized policy description.
+	//  At most 2048 characters.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedPolicy.description
+	Description *string `json:"description,omitempty"`
+
+	// Required. Policy type will be used to determine the domain of the policy.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedPolicy.policy_type
+	PolicyType *string `json:"policyType,omitempty"`
+
+	// Optional. The serialized policy apply conditions.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedPolicy.apply_conditions
+	ApplyConditions []ApplyConditionObservedState `json:"applyConditions,omitempty"`
+
+	// Optional. Stored parameter values grouped by cloud control.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedPolicy.cloud_control_configs
+	CloudControlConfigs []CloudControlConfigObservedState `json:"cloudControlConfigs,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.SerializedProvider
+type SerializedProviderObservedState struct {
+	// Required. Name of the provider (e.g., `"google"`, `"google-beta"`,
+	//  `"google-nightly"`).
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedProvider.provider
+	Provider *string `json:"provider,omitempty"`
+
+	// Optional. Optional alias for the provider (supports multi-region setups).
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedProvider.provider_alias
+	ProviderAlias *string `json:"providerAlias,omitempty"`
+
+	// Optional. Configuration parameters of the provider. Reuses the standard
+	//  Parameter message.
+	// +kcc:proto:field=google.cloud.designcenter.v1.SerializedProvider.parameters
+	Parameters []ParameterObservedState `json:"parameters,omitempty"`
+}
+
+/* found existing non-generated go type with proto tag "google.cloud.designcenter.v1.Share", skipping
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.Share
+type ShareObservedState struct {
+	// Output only. The share creation timestamp.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Share.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// Output only. The state of the share.
+	// +kcc:proto:field=google.cloud.designcenter.v1.Share.state
+	State *string `json:"state,omitempty"`
 }
 */
 
@@ -114,3 +2849,165 @@ type SpaceObservedState struct {
 	UpdateTime *string `json:"updateTime,omitempty"`
 }
 */
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.TFBlueprintMetadata
+type TfBlueprintMetadataObservedState struct {
+	// Output only. Terraform inputs.
+	// +kcc:proto:field=google.cloud.designcenter.v1.TFBlueprintMetadata.terraform_input
+	TerraformInput []TerraformInputObservedState `json:"terraformInput,omitempty"`
+
+	// Output only. Terraform outputs.
+	// +kcc:proto:field=google.cloud.designcenter.v1.TFBlueprintMetadata.terraform_output
+	TerraformOutput []TerraformOutputObservedState `json:"terraformOutput,omitempty"`
+
+	// Output only. APIs that must be enabled to deploy the template, in the form
+	//  of "compute.googleapis.com".
+	// +kcc:proto:field=google.cloud.designcenter.v1.TFBlueprintMetadata.apis
+	APIs []string `json:"apis,omitempty"`
+
+	// Output only. IAM roles required by the service account deploying the
+	//  template, in the form of "roles/compute.admin".
+	// +kcc:proto:field=google.cloud.designcenter.v1.TFBlueprintMetadata.roles
+	Roles []string `json:"roles,omitempty"`
+
+	// Optional. The time estimate for deploying the blueprint.
+	// +kcc:proto:field=google.cloud.designcenter.v1.TFBlueprintMetadata.deployment_duration
+	DeploymentDuration *string `json:"deploymentDuration,omitempty"`
+
+	// Output only. The icon URI for the blueprint.
+	// +kcc:proto:field=google.cloud.designcenter.v1.TFBlueprintMetadata.icon_uri
+	IconURI *string `json:"iconURI,omitempty"`
+
+	// Output only. Union of all the Terraform input connections.
+	// +kcc:proto:field=google.cloud.designcenter.v1.TFBlueprintMetadata.connections
+	Connections []TerraformInputConnectionsObservedState `json:"connections,omitempty"`
+
+	// Output only. UI metadata for the blueprint.
+	// +kcc:proto:field=google.cloud.designcenter.v1.TFBlueprintMetadata.ui_metadata
+	UiMetadata *TerraformBlueprintUiMetadataObservedState `json:"uiMetadata,omitempty"`
+
+	// Output only. Provider versions required to deploy the blueprint.
+	// +kcc:proto:field=google.cloud.designcenter.v1.TFBlueprintMetadata.provider_versions
+	ProviderVersions []ProviderVersionObservedState `json:"providerVersions,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.TemplateRequirements
+type TemplateRequirementsObservedState struct {
+	// Required. Required provider versions.
+	// +kcc:proto:field=google.cloud.designcenter.v1.TemplateRequirements.provider_versions
+	ProviderVersions []ProviderVersionObservedState `json:"providerVersions,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.TerraformBlueprintUiMetadata
+type TerraformBlueprintUiMetadataObservedState struct {
+	// Output only. Terraform UI inputs.
+	// +kcc:proto:field=google.cloud.designcenter.v1.TerraformBlueprintUiMetadata.terraform_ui_input
+	TerraformUiInput *TerraformUiInputObservedState `json:"terraformUiInput,omitempty"`
+
+	// Output only. Terraform UI outputs.
+	// +kcc:proto:field=google.cloud.designcenter.v1.TerraformBlueprintUiMetadata.terraform_ui_output
+	TerraformUiOutput *TerraformUiOutputObservedState `json:"terraformUiOutput,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.TerraformInput
+type TerraformInputObservedState struct {
+	// Output only. Input variable name present in Terraform.
+	// +kcc:proto:field=google.cloud.designcenter.v1.TerraformInput.terraform_input_variable
+	TerraformInputVariable *string `json:"terraformInputVariable,omitempty"`
+
+	// Output only. Terraform variable description.
+	// +kcc:proto:field=google.cloud.designcenter.v1.TerraformInput.description
+	Description *string `json:"description,omitempty"`
+
+	// Output only. The Terraform input data type.
+	// +kcc:proto:field=google.cloud.designcenter.v1.TerraformInput.type
+	Type *string `json:"type,omitempty"`
+
+	// Output only. The default value of the Terraform input variable.
+	// +kcc:proto:field=google.cloud.designcenter.v1.TerraformInput.default_value
+	DefaultValue *Value `json:"defaultValue,omitempty"`
+
+	// Output only. Terraform input connections.
+	// +kcc:proto:field=google.cloud.designcenter.v1.TerraformInput.connections
+	Connections []TerraformInputConnectionsObservedState `json:"connections,omitempty"`
+
+	// Output only. Indicates if input is required.
+	// +kcc:proto:field=google.cloud.designcenter.v1.TerraformInput.is_required
+	IsRequired *bool `json:"isRequired,omitempty"`
+
+	// Optional. Indicates if the Terraform variable is sensitive.
+	// +kcc:proto:field=google.cloud.designcenter.v1.TerraformInput.sensitive
+	Sensitive *bool `json:"sensitive,omitempty"`
+
+	// Optional. Optional validation rules defined on the variable.
+	// +kcc:proto:field=google.cloud.designcenter.v1.TerraformInput.validation_rules
+	ValidationRules []TerraformVariableValidation `json:"validationRules,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.TerraformInputConnections
+type TerraformInputConnectionsObservedState struct {
+	// Output only. List of other templates that can be connected to.
+	// +kcc:proto:field=google.cloud.designcenter.v1.TerraformInputConnections.cft_template_uri
+	CftTemplateURI *string `json:"cftTemplateURI,omitempty"`
+
+	// Output only. Version of the other template that can be connected to.
+	// +kcc:proto:field=google.cloud.designcenter.v1.TerraformInputConnections.cft_template_version
+	CftTemplateVersion *string `json:"cftTemplateVersion,omitempty"`
+
+	// Output only. Output variable name present in Terraform.
+	// +kcc:proto:field=google.cloud.designcenter.v1.TerraformInputConnections.output_var
+	OutputVar *string `json:"outputVar,omitempty"`
+
+	// Output only. Input path of the other template that can be connected to.
+	// +kcc:proto:field=google.cloud.designcenter.v1.TerraformInputConnections.input_path
+	InputPath *string `json:"inputPath,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.TerraformOutput
+type TerraformOutputObservedState struct {
+	// Output only. Type of Terraform output.
+	// +kcc:proto:field=google.cloud.designcenter.v1.TerraformOutput.type
+	Type *Value `json:"type,omitempty"`
+
+	// Output only. Output variable name present in Terraform.
+	// +kcc:proto:field=google.cloud.designcenter.v1.TerraformOutput.terraform_output_variable
+	TerraformOutputVariable *string `json:"terraformOutputVariable,omitempty"`
+
+	// Output only. Description of the Terraform varaiable.
+	// +kcc:proto:field=google.cloud.designcenter.v1.TerraformOutput.description
+	Description *string `json:"description,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.TerraformUiInput
+type TerraformUiInputObservedState struct {
+	// Output only. Terraform UI inputs.
+	// +kcc:proto:field=google.cloud.designcenter.v1.TerraformUiInput.terraform_ui_inputs
+	TerraformUiInputs map[string]TerraformUiInputDisplayVariable `json:"terraformUiInputs,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.TerraformUiOutput
+type TerraformUiOutputObservedState struct {
+	// Output only. Message to be displayed in the UI.
+	// +kcc:proto:field=google.cloud.designcenter.v1.TerraformUiOutput.output_message
+	OutputMessage *string `json:"outputMessage,omitempty"`
+
+	// Output only. Visibility of the output.
+	// +kcc:proto:field=google.cloud.designcenter.v1.TerraformUiOutput.terraform_ui_outputs
+	TerraformUiOutputs map[string]TerraformUiOutputDisplay `json:"terraformUiOutputs,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.designcenter.v1.UpdatedTemplateRevision
+type UpdatedTemplateRevisionObservedState struct {
+	// Output only. The details of the updated template revision.
+	// +kcc:proto:field=google.cloud.designcenter.v1.UpdatedTemplateRevision.template_revision
+	TemplateRevision *string `json:"templateRevision,omitempty"`
+
+	// Output only. The time when the template was created.
+	// +kcc:proto:field=google.cloud.designcenter.v1.UpdatedTemplateRevision.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// Output only. The display name of the template. If the display name is not
+	//  available, the template resource name is used.
+	// +kcc:proto:field=google.cloud.designcenter.v1.UpdatedTemplateRevision.template_display_name
+	TemplateDisplayName *string `json:"templateDisplayName,omitempty"`
+}

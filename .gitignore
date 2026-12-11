@@ -165,6 +165,7 @@ go.work.sum
 e2e.log
 testlogs/
 log
+!experiments/tools/licensescan/modules/**/log
 run-*-failed.log
 requests.log
 artifacts-*

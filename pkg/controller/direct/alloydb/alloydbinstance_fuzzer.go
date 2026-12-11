@@ -65,6 +65,7 @@ func instanceFuzzer() fuzztesting.KRMFuzzer {
 	f.Unimplemented_NotYetTriaged(".update_policy")
 	f.Unimplemented_NotYetTriaged(".client_connection_config")
 	f.Unimplemented_NotYetTriaged(".psc_instance_config")
+	f.Unimplemented_NotYetTriaged(".psc_instance_info")
 	f.Unimplemented_NotYetTriaged(".gca_config")
 	f.Unimplemented_NotYetTriaged(".delete_time")
 	f.Unimplemented_NotYetTriaged(".etag")

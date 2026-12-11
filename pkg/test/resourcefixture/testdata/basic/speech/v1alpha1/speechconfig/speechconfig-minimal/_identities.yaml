@@ -1,0 +1,6 @@
+- caisURL: //speech.googleapis.com/projects/${projectId}/locations/global/config
+  group: speech.cnrm.cloud.google.com
+  kind: SpeechConfig
+  name: speechconfig-minimal-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1

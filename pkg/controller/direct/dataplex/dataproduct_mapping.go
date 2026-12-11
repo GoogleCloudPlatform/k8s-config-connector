@@ -78,28 +78,3 @@ func AccessGroupConfigs_ToProto(mapCtx *direct.MapContext, in map[string]v1alpha
 	}
 	return out
 }
-
-func Aspects_FromProto(mapCtx *direct.MapContext, in map[string]*pb.Aspect) map[string]v1alpha1.Aspect {
-	if in == nil {
-		return nil
-	}
-	out := make(map[string]v1alpha1.Aspect, len(in))
-	for k, v := range in {
-		if mapped := Aspect_FromProto(mapCtx, v); mapped != nil {
-			out[k] = *mapped
-		}
-	}
-	return out
-}
-
-func Aspects_ToProto(mapCtx *direct.MapContext, in map[string]v1alpha1.Aspect) map[string]*pb.Aspect {
-	if in == nil {
-		return nil
-	}
-	out := make(map[string]*pb.Aspect, len(in))
-	for k, v := range in {
-		v := v
-		out[k] = Aspect_ToProto(mapCtx, &v)
-	}
-	return out
-}

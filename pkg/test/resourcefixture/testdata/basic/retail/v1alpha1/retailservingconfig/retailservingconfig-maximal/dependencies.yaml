@@ -1,0 +1,181 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+apiVersion: retail.cnrm.cloud.google.com/v1alpha1
+kind: RetailCatalog
+metadata:
+  name: retailcatalog-dep-${uniqueId}
+spec:
+  projectRef:
+    external: ${projectId}
+  location: global
+  resourceID: default_catalog
+  displayName: "Product Catalog"
+  productLevelConfig:
+    merchantCenterProductIDField: offerId
+---
+apiVersion: retail.cnrm.cloud.google.com/v1alpha1
+kind: RetailControl
+metadata:
+  name: retailcontrol-synonyms-dep-${uniqueId}
+spec:
+  parentRef:
+    name: retailcatalog-dep-${uniqueId}
+  displayName: "Synonyms Control"
+  solutionTypes:
+    - SOLUTION_TYPE_SEARCH
+  rule:
+    condition: {}
+    twowaySynonymsAction:
+      synonyms:
+        - "shoe"
+        - "footwear"
+---
+apiVersion: retail.cnrm.cloud.google.com/v1alpha1
+kind: RetailControl
+metadata:
+  name: retailcontrol-boost-dep-${uniqueId}
+spec:
+  parentRef:
+    name: retailcatalog-dep-${uniqueId}
+  displayName: "Boost Control"
+  solutionTypes:
+    - SOLUTION_TYPE_SEARCH
+  searchSolutionUseCase:
+    - SEARCH_SOLUTION_USE_CASE_SEARCH
+  rule:
+    condition:
+      queryTerms:
+        - value: "running shoes"
+          fullMatch: true
+    boostAction:
+      boost: 0.5
+      productsFilter: "(id: ANY(\"product_1\", \"product_2\"))"
+---
+apiVersion: retail.cnrm.cloud.google.com/v1alpha1
+kind: RetailControl
+metadata:
+  name: retailcontrol-filter-dep-${uniqueId}
+spec:
+  parentRef:
+    name: retailcatalog-dep-${uniqueId}
+  displayName: "Filter Control"
+  solutionTypes:
+    - SOLUTION_TYPE_SEARCH
+  searchSolutionUseCase:
+    - SEARCH_SOLUTION_USE_CASE_SEARCH
+  rule:
+    condition:
+      queryTerms:
+        - value: "running shoes"
+          fullMatch: true
+    filterAction:
+      filter: "(colorFamilies: ANY(\"Red\", \"Blue\"))"
+---
+apiVersion: retail.cnrm.cloud.google.com/v1alpha1
+kind: RetailControl
+metadata:
+  name: retailcontrol-donotassociate-dep-${uniqueId}
+spec:
+  parentRef:
+    name: retailcatalog-dep-${uniqueId}
+  displayName: "Do Not Associate Control"
+  solutionTypes:
+    - SOLUTION_TYPE_SEARCH
+  searchSolutionUseCase:
+    - SEARCH_SOLUTION_USE_CASE_SEARCH
+  rule:
+    condition: {}
+    doNotAssociateAction:
+      queryTerms:
+        - "shoes"
+      doNotAssociateTerms:
+        - "socks"
+---
+apiVersion: retail.cnrm.cloud.google.com/v1alpha1
+kind: RetailControl
+metadata:
+  name: retailcontrol-ignore-dep-${uniqueId}
+spec:
+  parentRef:
+    name: retailcatalog-dep-${uniqueId}
+  displayName: "Ignore Control"
+  solutionTypes:
+    - SOLUTION_TYPE_SEARCH
+  searchSolutionUseCase:
+    - SEARCH_SOLUTION_USE_CASE_SEARCH
+  rule:
+    condition: {}
+    ignoreAction:
+      ignoreTerms:
+        - "the"
+---
+apiVersion: retail.cnrm.cloud.google.com/v1alpha1
+kind: RetailControl
+metadata:
+  name: retailcontrol-onewaysynonyms-dep-${uniqueId}
+spec:
+  parentRef:
+    name: retailcatalog-dep-${uniqueId}
+  displayName: "Oneway Synonyms Control"
+  solutionTypes:
+    - SOLUTION_TYPE_SEARCH
+  searchSolutionUseCase:
+    - SEARCH_SOLUTION_USE_CASE_SEARCH
+  rule:
+    condition: {}
+    onewaySynonymsAction:
+      queryTerms:
+        - "sneakers"
+      synonyms:
+        - "shoes"
+---
+apiVersion: retail.cnrm.cloud.google.com/v1alpha1
+kind: RetailControl
+metadata:
+  name: retailcontrol-replacement-dep-${uniqueId}
+spec:
+  parentRef:
+    name: retailcatalog-dep-${uniqueId}
+  displayName: "Replacement Control"
+  solutionTypes:
+    - SOLUTION_TYPE_SEARCH
+  searchSolutionUseCase:
+    - SEARCH_SOLUTION_USE_CASE_SEARCH
+  rule:
+    condition: {}
+    replacementAction:
+      queryTerms:
+        - "costume"
+      replacementTerm: "outfit"
+---
+apiVersion: retail.cnrm.cloud.google.com/v1alpha1
+kind: RetailControl
+metadata:
+  name: retailcontrol-redirect-dep-${uniqueId}
+spec:
+  parentRef:
+    name: retailcatalog-dep-${uniqueId}
+  displayName: "Redirect Control"
+  solutionTypes:
+    - SOLUTION_TYPE_SEARCH
+  searchSolutionUseCase:
+    - SEARCH_SOLUTION_USE_CASE_SEARCH
+  rule:
+    condition:
+      queryTerms:
+        - value: "help"
+          fullMatch: true
+    redirectAction:
+      redirectURI: "https://example.com/help"

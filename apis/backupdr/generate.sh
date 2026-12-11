@@ -53,11 +53,36 @@ ${CONTROLLERBUILDER} generate-types \
     --prepopulate-resource \
     --resource BackupDRAutoProtectionPolicy:AutoProtectionPolicy
 
+${CONTROLLERBUILDER} generate-types \
+    --service google.cloud.backupdr.v1 \
+    --api-version backupdr.cnrm.cloud.google.com/v1alpha1 \
+    --include-skipped-output \
+    --resource BackupDRRestoreTemplate:RestoreTemplate \
+    --prepopulate-resource
+
+${CONTROLLERBUILDER} generate-types \
+    --service google.cloud.backupdr.v1 \
+    --api-version backupdr.cnrm.cloud.google.com/v1alpha1 \
+    --include-skipped-output \
+    --resource BackupDRDataSource:DataSource \
+    --prepopulate-resource
+
+${CONTROLLERBUILDER} generate-types \
+    --service google.cloud.backupdr.v1 \
+    --api-version backupdr.cnrm.cloud.google.com/v1alpha1 \
+    --include-skipped-output \
+    --resource BackupDRRestoreVerificationPlanAssociation:RestoreVerificationPlanAssociation \
+    --prepopulate-resource
+
 ${CONTROLLERBUILDER} generate-identity \
     --service google.cloud.backupdr.v1 \
     --api-version backupdr.cnrm.cloud.google.com/v1alpha1 \
     --resource BackupDRRestoreVerificationPlan:RestoreVerificationPlan \
-    --resource BackupDRAutoProtectionPolicy:AutoProtectionPolicy
+    --resource BackupDRAutoProtectionPolicy:AutoProtectionPolicy \
+    --resource BackupDRRestoreTemplate:RestoreTemplate \
+    --resource BackupDRDataSource:DataSource \
+    --pattern "BackupDRDataSource=projects/{project}/locations/{location}/backupVaults/{backupVault}/dataSources/{dataSource}" \
+    --resource BackupDRRestoreVerificationPlanAssociation:RestoreVerificationPlanAssociation
 
 # --- v1beta1 ---
 ${CONTROLLERBUILDER} generate-types \
@@ -75,8 +100,7 @@ ${CONTROLLERBUILDER} generate-mapper \
     --service google.cloud.backupdr.v1 \
     --api-version backupdr.cnrm.cloud.google.com/v1beta1 \
     --include-skipped-output \
-    --prepopulate-resource \
-    --skip-proto RestoreVerificationPlan,RestoreVerificationCleanupRule
+    --prepopulate-resource
 
 cd ${REPO_ROOT}
 dev/tasks/generate-crds

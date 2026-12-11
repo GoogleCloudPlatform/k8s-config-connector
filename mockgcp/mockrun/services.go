@@ -68,9 +68,8 @@ func (s *ServicesV2) CreateService(ctx context.Context, req *pb.CreateServiceReq
 	obj.CreateTime = timestamppb.Now()
 	obj.UpdateTime = timestamppb.Now()
 	obj.Etag = fields.ComputeWeakEtag(obj)
-	obj.Creator = "test@google.com"
-
-	obj.LastModifier = "test@google.com"
+	obj.Creator = fmt.Sprintf("overseer-kcc-tester@%s.iam.gserviceaccount.com", name.Project.ID)
+	obj.LastModifier = fmt.Sprintf("overseer-kcc-tester@%s.iam.gserviceaccount.com", name.Project.ID)
 	obj.Generation = 1
 
 	if obj.Template == nil {
@@ -84,13 +83,69 @@ func (s *ServicesV2) CreateService(ctx context.Context, req *pb.CreateServiceReq
 			},
 		}
 	}
-	for _, container := range obj.Template.Containers {
+	hasAnyPorts := false
+	for _, c := range obj.Template.Containers {
+		if len(c.Ports) > 0 {
+			hasAnyPorts = true
+			break
+		}
+	}
+	for i, container := range obj.Template.Containers {
+		isIngress := false
+		if !hasAnyPorts && i == 0 {
+			isIngress = true
+			container.Ports = []*pb.ContainerPort{
+				{
+					ContainerPort: 8080,
+					Name:          "http1",
+				},
+			}
+		} else if len(container.Ports) > 0 {
+			isIngress = true
+			for _, port := range container.Ports {
+				if port.Name == "" {
+					port.Name = "http1"
+				}
+			}
+		}
+
 		if container.Resources == nil {
+			mem := "256Mi"
+			if isIngress {
+				mem = "512Mi"
+			}
 			container.Resources = &pb.ResourceRequirements{
 				Limits: map[string]string{
 					"cpu":    "1000m",
-					"memory": "512Mi",
+					"memory": mem,
 				},
+				CpuIdle: true,
+			}
+		} else {
+			container.Resources.CpuIdle = true
+		}
+
+		if isIngress && container.StartupProbe == nil {
+			container.StartupProbe = &pb.Probe{
+				FailureThreshold: 1,
+				PeriodSeconds:    240,
+				TimeoutSeconds:   240,
+				ProbeType: &pb.Probe_TcpSocket{
+					TcpSocket: &pb.TCPSocketAction{
+						Port: 8080,
+					},
+				},
+			}
+		}
+
+		if liveness := container.LivenessProbe; liveness != nil {
+			if httpGet := liveness.GetHttpGet(); httpGet != nil && httpGet.Port == 0 {
+				httpGet.Port = 8080
+			}
+		}
+		if startup := container.StartupProbe; startup != nil {
+			if httpGet := startup.GetHttpGet(); httpGet != nil && httpGet.Port == 0 {
+				httpGet.Port = 8080
 			}
 		}
 	}
@@ -100,8 +155,8 @@ func (s *ServicesV2) CreateService(ctx context.Context, req *pb.CreateServiceReq
 	if obj.Template.ServiceAccount == "" {
 		obj.Template.ServiceAccount = fmt.Sprintf("%d-compute@developer.gserviceaccount.com", name.Project.Number)
 	}
-	if obj.Template.ExecutionEnvironment == 0 {
-		obj.Template.ExecutionEnvironment = pb.ExecutionEnvironment_EXECUTION_ENVIRONMENT_GEN2
+	if obj.Template.EncryptionKey != "" && obj.Template.EncryptionKeyRevocationAction == 0 {
+		obj.Template.EncryptionKeyRevocationAction = pb.EncryptionKeyRevocationAction_SHUTDOWN
 	}
 	if obj.Template.MaxInstanceRequestConcurrency == 0 {
 		obj.Template.MaxInstanceRequestConcurrency = 80
@@ -114,6 +169,18 @@ func (s *ServicesV2) CreateService(ctx context.Context, req *pb.CreateServiceReq
 			Type:               "Ready",
 		}
 	}
+	obj.Conditions = []*pb.Condition{
+		{
+			LastTransitionTime: timestamppb.Now(),
+			State:              pb.Condition_CONDITION_SUCCEEDED,
+			Type:               "ConfigurationsReady",
+		},
+		{
+			LastTransitionTime: timestamppb.Now(),
+			State:              pb.Condition_CONDITION_SUCCEEDED,
+			Type:               "RoutesReady",
+		},
+	}
 	obj.Uid = uuid.NewString()
 
 	// Server-side defaults
@@ -123,6 +190,39 @@ func (s *ServicesV2) CreateService(ctx context.Context, req *pb.CreateServiceReq
 	if obj.Ingress == 0 {
 		obj.Ingress = pb.IngressTraffic_INGRESS_TRAFFIC_ALL
 	}
+
+	obj.ObservedGeneration = obj.Generation
+	revID := fmt.Sprintf("%s-00001-abc", name.Service)
+	revName := fmt.Sprintf("%s/revisions/%s", obj.Name, revID)
+	obj.LatestCreatedRevision = revName
+	obj.LatestReadyRevision = revName
+	obj.Uri = fmt.Sprintf("https://%s-abcdef1234-uc.a.run.app", name.Service)
+	obj.Urls = []string{
+		fmt.Sprintf("https://%s-%d.%s.run.app", name.Service, name.Project.Number, name.Location),
+		obj.Uri,
+	}
+	if len(obj.Traffic) == 0 {
+		obj.Traffic = []*pb.TrafficTarget{
+			{
+				Type:    pb.TrafficTargetAllocationType_TRAFFIC_TARGET_ALLOCATION_TYPE_LATEST,
+				Percent: 100,
+			},
+		}
+	}
+	var trafficStatuses []*pb.TrafficTargetStatus
+	for _, target := range obj.Traffic {
+		rev := target.Revision
+		if rev == "" {
+			rev = revID
+		}
+		trafficStatuses = append(trafficStatuses, &pb.TrafficTargetStatus{
+			Type:     target.Type,
+			Revision: rev,
+			Percent:  target.Percent,
+			Tag:      target.Tag,
+		})
+	}
+	obj.TrafficStatuses = trafficStatuses
 
 	if err := s.storage.Create(ctx, fqn, obj); err != nil {
 		return nil, err
@@ -144,6 +244,8 @@ func (s *ServicesV2) UpdateService(ctx context.Context, req *pb.UpdateServiceReq
 	if err := s.storage.Get(ctx, fqn, obj); err != nil {
 		return nil, err
 	}
+
+	oldTemplate := obj.Template
 
 	// Update logic from request
 	updatedService := req.GetService()
@@ -179,6 +281,151 @@ func (s *ServicesV2) UpdateService(ctx context.Context, req *pb.UpdateServiceReq
 	}
 	if updatedService.Scaling != nil {
 		obj.Scaling = updatedService.Scaling
+	}
+
+	obj.LastModifier = fmt.Sprintf("overseer-kcc-tester@%s.iam.gserviceaccount.com", name.Project.ID)
+	if obj.Template != nil {
+		hasAnyPorts := false
+		for _, c := range obj.Template.Containers {
+			if len(c.Ports) > 0 {
+				hasAnyPorts = true
+				break
+			}
+		}
+		for i, container := range obj.Template.Containers {
+			isIngress := false
+			if !hasAnyPorts && i == 0 {
+				isIngress = true
+				container.Ports = []*pb.ContainerPort{
+					{
+						ContainerPort: 8080,
+						Name:          "http1",
+					},
+				}
+			} else if len(container.Ports) > 0 {
+				isIngress = true
+				for _, port := range container.Ports {
+					if port.Name == "" {
+						port.Name = "http1"
+					}
+				}
+			}
+
+			if container.Resources == nil {
+				mem := "256Mi"
+				if isIngress {
+					mem = "512Mi"
+				}
+				container.Resources = &pb.ResourceRequirements{
+					Limits: map[string]string{
+						"cpu":    "1000m",
+						"memory": mem,
+					},
+					CpuIdle: true,
+				}
+			} else {
+				container.Resources.CpuIdle = true
+			}
+
+			if isIngress && container.StartupProbe == nil {
+				container.StartupProbe = &pb.Probe{
+					FailureThreshold: 1,
+					PeriodSeconds:    240,
+					TimeoutSeconds:   240,
+					ProbeType: &pb.Probe_TcpSocket{
+						TcpSocket: &pb.TCPSocketAction{
+							Port: 8080,
+						},
+					},
+				}
+			}
+
+			if liveness := container.LivenessProbe; liveness != nil {
+				if httpGet := liveness.GetHttpGet(); httpGet != nil && httpGet.Port == 0 {
+					httpGet.Port = 8080
+				}
+			}
+			if startup := container.StartupProbe; startup != nil {
+				if httpGet := startup.GetHttpGet(); httpGet != nil && httpGet.Port == 0 {
+					httpGet.Port = 8080
+				}
+			}
+		}
+		if obj.Template.Timeout == nil {
+			obj.Template.Timeout = &duration.Duration{Seconds: 300}
+		}
+		if obj.Template.ServiceAccount == "" {
+			obj.Template.ServiceAccount = fmt.Sprintf("%d-compute@developer.gserviceaccount.com", name.Project.Number)
+		}
+		if obj.Template.EncryptionKey != "" && obj.Template.EncryptionKeyRevocationAction == 0 {
+			obj.Template.EncryptionKeyRevocationAction = pb.EncryptionKeyRevocationAction_SHUTDOWN
+		}
+		if obj.Template.MaxInstanceRequestConcurrency == 0 {
+			obj.Template.MaxInstanceRequestConcurrency = 80
+		}
+	}
+	if len(obj.Traffic) == 0 {
+		obj.Traffic = []*pb.TrafficTarget{
+			{
+				Type:    pb.TrafficTargetAllocationType_TRAFFIC_TARGET_ALLOCATION_TYPE_LATEST,
+				Percent: 100,
+			},
+		}
+	}
+	obj.Conditions = []*pb.Condition{
+		{
+			LastTransitionTime: timestamppb.Now(),
+			State:              pb.Condition_CONDITION_SUCCEEDED,
+			Type:               "ConfigurationsReady",
+		},
+		{
+			LastTransitionTime: timestamppb.Now(),
+			State:              pb.Condition_CONDITION_SUCCEEDED,
+			Type:               "RoutesReady",
+		},
+	}
+
+	obj.Generation++
+	obj.ObservedGeneration = obj.Generation
+
+	templateChanged := !proto.Equal(oldTemplate, obj.Template)
+	if templateChanged || obj.LatestCreatedRevision == "" {
+		revID := fmt.Sprintf("%s-%05d-abc", name.Service, obj.Generation)
+		revName := fmt.Sprintf("%s/revisions/%s", obj.Name, revID)
+		obj.LatestCreatedRevision = revName
+		obj.LatestReadyRevision = revName
+
+		var trafficStatuses []*pb.TrafficTargetStatus
+		for _, target := range obj.Traffic {
+			rev := target.Revision
+			if rev == "" {
+				rev = revID
+			}
+			trafficStatuses = append(trafficStatuses, &pb.TrafficTargetStatus{
+				Type:     target.Type,
+				Revision: rev,
+				Percent:  target.Percent,
+				Tag:      target.Tag,
+			})
+		}
+		if len(trafficStatuses) == 0 {
+			trafficStatuses = []*pb.TrafficTargetStatus{
+				{
+					Type:     pb.TrafficTargetAllocationType_TRAFFIC_TARGET_ALLOCATION_TYPE_LATEST,
+					Revision: revID,
+					Percent:  100,
+				},
+			}
+		}
+		obj.TrafficStatuses = trafficStatuses
+	}
+
+	if obj.Uri == "" {
+		obj.Uri = fmt.Sprintf("https://%s-abcdef1234-uc.a.run.app", name.Service)
+		obj.Urls = []string{
+			fmt.Sprintf("https://%s-%d.%s.run.app", name.Service, name.Project.Number, name.Location),
+			obj.Uri,
+		}
 	}
 
 	obj.UpdateTime = timestamppb.Now()

@@ -58,6 +58,7 @@ func recaptchaEnterpriseKeyFuzzer() fuzztesting.KRMFuzzer {
 	// Unsupported or unimplemented fields
 	f.Unimplemented_NotYetTriaged(".express_settings")
 	f.Unimplemented_NotYetTriaged(".labels")
+	f.Unimplemented_NotYetTriaged(".universal_settings")
 	f.Unimplemented_NotYetTriaged(".android_settings.support_non_google_app_store_distribution")
 	f.Unimplemented_NotYetTriaged(".ios_settings.apple_developer_id")
 	f.Unimplemented_NotYetTriaged(".web_settings.challenge_settings")

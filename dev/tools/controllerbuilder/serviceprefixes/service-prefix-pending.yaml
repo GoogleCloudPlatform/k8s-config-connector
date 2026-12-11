@@ -46,14 +46,14 @@ services:
     title: Google Ad Manager API
     servicePrefix: AdManager
     reason: carried over from the prefix list formerly in hack/tools/greenfield/services_acronyms.json; needs approval
-  - api: advisorynotifications
-    title: Advisory Notifications API
-    servicePrefix: AdvisoryNotifications
-    reason: new API with no KCC Kinds yet
   - api: analyticsdata
     title: Google Analytics Data API
     servicePrefix: AnalyticsData
     reason: carried over from the prefix list formerly in hack/tools/greenfield/services_acronyms.json; needs approval
+  - api: auditmanager
+    title: Audit Manager API
+    servicePrefix: AuditManager
+    reason: new API with no KCC Kinds yet
   - api: baremetalsolution
     title: Bare Metal Solution API
     servicePrefix: BareMetalSolution
@@ -62,13 +62,6 @@ services:
     title: BigQuery Storage API
     servicePrefix: BigQueryStorage
     reason: carried over from the prefix list formerly in hack/tools/greenfield/services_acronyms.json; needs approval
-  - api: ces
-    title: Customer Engagement Suite API
-    servicePrefix: CES
-    protoPackages:
-      - google.cloud.ces.v1
-      - google.cloud.ces.v1beta
-    reason: existing Kinds disagree on casing (CesAgent, CESApp); decide which one new Kinds use
   - api: chromeosmoblab
     title: Chrome OS Moblab API
     servicePrefix: ChromeOSMoblab
@@ -79,18 +72,14 @@ services:
     reason: API name starts with cloud; new API with no KCC Kinds yet
   - api: cloudcontrolspartner
     title: Cloud Controls Partner API
-    servicePrefix: Cloudcontrolspartner
+    servicePrefix: CloudControlsPartner
     protoPackages:
       - google.cloud.cloudcontrolspartner.v1
-    reason: Decide whether new Kinds use ControlsPartner or follow the existing names.
+    reason: Decide whether new Kinds use CloudControlsPartner or ControlsPartner (existing unreleased kind CloudcontrolspartnerCustomer is in BLOCKED_KINDS).
   - api: cloudiot
     title: Cloud IoT API
     servicePrefix: CloudIoT
     reason: existing Kinds (CloudIOTDevice, CloudIOTDeviceRegistry) use CloudIOT, but the title casing gives CloudIoT; decide whether new Kinds use CloudIoT or follow the existing names
-  - api: cloudprofiler
-    title: Cloud Profiler API
-    servicePrefix: Profiler
-    reason: carried over from the prefix list formerly in hack/tools/greenfield/services_acronyms.json; needs approval
   - api: cloudquotas
     title: Cloud Quotas API
     servicePrefix: CloudQuotas
@@ -115,12 +104,6 @@ services:
     title: Data Manager API
     servicePrefix: DataManager
     reason: carried over from the prefix list formerly in hack/tools/greenfield/services_acronyms.json; needs approval
-  - api: datamigration
-    title: Database Migration API
-    servicePrefix: CloudDMS
-    protoPackages:
-      - google.cloud.clouddms.v1
-    reason: existing Kinds use four prefixes (CloudDMSConversionWorkspace, CloudDMSMigrationJob, CloudDMSPrivateConnection; DatabaseMigrationConversionWorkspace, DatabaseMigrationMigrationJob, DatabaseMigrationPrivateConnection; DatamigrationConnectionProfile; DataMigrationMappingRule); decide which one new Kinds use
   - api: dataqna
     title: Data QnA API
     servicePrefix: DataQnA
@@ -167,10 +150,6 @@ services:
     title: KMS Inventory API
     servicePrefix: KMSInventory
     reason: new API with no KCC Kinds yet
-  - api: managedidentities
-    title: Managed Service for Microsoft Active Directory API
-    servicePrefix: Managedidentities
-    reason: API name words not found in the title; new API with no KCC Kinds yet
   - api: mapsplatformdatasets
     title: Maps Platform Datasets API
     servicePrefix: MapsPlatformDatasets

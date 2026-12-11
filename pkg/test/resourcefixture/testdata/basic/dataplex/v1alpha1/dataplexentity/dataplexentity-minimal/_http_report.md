@@ -2,9 +2,9 @@
 
 - **Primary Resource:** `DataplexEntity` (`dataplex.cnrm.cloud.google.com/v1alpha1`)
 - **Resource Name:** `dataplexentity-minimal-${uniqueId}`
-- **Source Log:** `_http.log` (31 total HTTP entries, 26 dependency entries)
+- **Source Log:** `_http.log` (29 total HTTP entries, 24 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:e65d4eb98f78825e`
+- **Integrity Hash:** `sha256:a716e085d7516089`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
@@ -17,8 +17,8 @@
 | Dependency Kind | Total RPCs | Phases |
 | :--- | :--- | :--- |
 | `DataplexAsset` | 6 | `CREATE`, `DELETE` |
-| `DataplexLake` | 7 | `CREATE`, `DELETE` |
-| `DataplexZone` | 7 | `CREATE`, `DELETE` |
+| `DataplexLake` | 6 | `CREATE`, `DELETE` |
+| `DataplexZone` | 6 | `CREATE`, `DELETE` |
 | `StorageBucket` | 6 | `CREATE`, `DELETE` |
 
 ## 2. Primary Resource RPC Summary

@@ -20,8 +20,180 @@
 // resource: DLPDiscoveryConfig:DiscoveryConfig
 // resource: DLPConnection:Connection
 // resource: DLPContentPolicy:ContentPolicy
+// resource: DLPJob:DlpJob
 
 package v1alpha1
+
+import (
+	common "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common"
+)
+
+// +kcc:proto=google.privacy.dlp.v2.Action
+type Action struct {
+	// Save resulting findings in a provided location.
+	// +kcc:proto:field=google.privacy.dlp.v2.Action.save_findings
+	SaveFindings *Action_SaveFindings `json:"saveFindings,omitempty"`
+
+	// Publish a notification to a Pub/Sub topic.
+	// +kcc:proto:field=google.privacy.dlp.v2.Action.pub_sub
+	PubSub *Action_PublishToPubSub `json:"pubSub,omitempty"`
+
+	// Publish summary to Cloud Security Command Center (Alpha).
+	// +kcc:proto:field=google.privacy.dlp.v2.Action.publish_summary_to_cscc
+	PublishSummaryToCscc *Action_PublishSummaryToCscc `json:"publishSummaryToCscc,omitempty"`
+
+	// Publish findings to Cloud Datahub.
+	// +kcc:proto:field=google.privacy.dlp.v2.Action.publish_findings_to_cloud_data_catalog
+	PublishFindingsToCloudDataCatalog *Action_PublishFindingsToCloudDataCatalog `json:"publishFindingsToCloudDataCatalog,omitempty"`
+
+	// Create a de-identified copy of the input data.
+	// +kcc:proto:field=google.privacy.dlp.v2.Action.deidentify
+	Deidentify *Action_Deidentify `json:"deidentify,omitempty"`
+
+	// Sends an email when the job completes. The email goes to IAM project
+	//  owners and technical [Essential
+	//  Contacts](https://cloud.google.com/resource-manager/docs/managing-notification-contacts).
+	// +kcc:proto:field=google.privacy.dlp.v2.Action.job_notification_emails
+	JobNotificationEmails *Action_JobNotificationEmails `json:"jobNotificationEmails,omitempty"`
+
+	// Enable Stackdriver metric dlp.googleapis.com/finding_count.
+	// +kcc:proto:field=google.privacy.dlp.v2.Action.publish_to_stackdriver
+	PublishToStackdriver *Action_PublishToStackdriver `json:"publishToStackdriver,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.Action.Deidentify
+type Action_Deidentify struct {
+	// User specified deidentify templates and configs for structured,
+	//  unstructured, and image files.
+	// +kcc:proto:field=google.privacy.dlp.v2.Action.Deidentify.transformation_config
+	TransformationConfig *TransformationConfig `json:"transformationConfig,omitempty"`
+
+	// Config for storing transformation details.
+	//
+	//  This field specifies the configuration for storing detailed metadata
+	//  about each transformation performed during a de-identification process.
+	//  The metadata is stored separately from the de-identified content itself
+	//  and provides a granular record of both successful transformations and any
+	//  failures that occurred.
+	//
+	//  Enabling this configuration is essential for users who need to access
+	//  comprehensive information about the status, outcome, and specifics of
+	//  each transformation. The details are captured in the
+	//  [TransformationDetails][google.privacy.dlp.v2.TransformationDetails]
+	//  message for each operation.
+	//
+	//  Key use cases:
+	//
+	//  * **Auditing and compliance**
+	//      * Provides a verifiable audit trail of de-identification activities,
+	//      which is crucial for meeting regulatory requirements and internal
+	//      data governance policies.
+	//      * Logs what data was transformed, what transformations were applied,
+	//      when they occurred, and their success status. This helps
+	//      demonstrate accountability and due diligence in protecting
+	//      sensitive data.
+	//
+	//  * **Troubleshooting and debugging**
+	//      * Offers detailed error messages and context if a transformation
+	//      fails. This information is useful for diagnosing and resolving
+	//      issues in the de-identification pipeline.
+	//      * Helps pinpoint the exact location and nature of failures, speeding
+	//      up the debugging process.
+	//
+	//  * **Process verification and quality assurance**
+	//      * Allows users to confirm that de-identification rules and
+	//      transformations were applied correctly and consistently across
+	//      the dataset as intended.
+	//      * Helps in verifying the effectiveness of the chosen
+	//      de-identification strategies.
+	//
+	//  * **Data lineage and impact analysis**
+	//      * Creates a record of how data elements were modified, contributing
+	//      to data lineage. This is useful for understanding the provenance
+	//      of de-identified data.
+	//      * Aids in assessing the potential impact of de-identification choices
+	//      on downstream analytical processes or data usability.
+	//
+	//  * **Reporting and operational insights**
+	//      * You can analyze the metadata stored in a queryable BigQuery table
+	//      to generate reports on transformation success rates, common
+	//      error types, processing volumes (e.g., transformedBytes), and the
+	//      types of transformations applied.
+	//      * These insights can inform optimization of de-identification
+	//      configurations and resource planning.
+	//
+	//  To take advantage of these benefits, set this configuration. The stored
+	//  details include a description of the transformation, success or
+	//  error codes, error messages, the number of bytes transformed, the
+	//  location of the transformed content, and identifiers for the job and
+	//  source data.
+	// +kcc:proto:field=google.privacy.dlp.v2.Action.Deidentify.transformation_details_storage_config
+	TransformationDetailsStorageConfig *TransformationDetailsStorageConfig `json:"transformationDetailsStorageConfig,omitempty"`
+
+	// Required. User settable Cloud Storage bucket and folders to store
+	//  de-identified files. This field must be set for Cloud Storage
+	//  deidentification. The output Cloud Storage bucket must be different
+	//  from the input bucket. De-identified files will overwrite files in the
+	//  output path.
+	//
+	//  Form of: gs://bucket/folder/ or gs://bucket
+	// +kcc:proto:field=google.privacy.dlp.v2.Action.Deidentify.cloud_storage_output
+	// +required
+	CloudStorageOutput *string `json:"cloudStorageOutput,omitempty"`
+
+	// List of user-specified file type groups to transform. If specified, only
+	//  the files with these file types will be transformed. If empty, all
+	//  supported files will be transformed. Supported types may be automatically
+	//  added over time. If a file type is set in this field that isn't supported
+	//  by the Deidentify action then the job will fail and will not be
+	//  successfully created/started. Currently the only file types supported
+	//  are: IMAGES, TEXT_FILES, CSV, TSV.
+	// +kcc:proto:field=google.privacy.dlp.v2.Action.Deidentify.file_types_to_transform
+	FileTypesToTransform []string `json:"fileTypesToTransform,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.Action.JobNotificationEmails
+type Action_JobNotificationEmails struct {
+}
+
+// +kcc:proto=google.privacy.dlp.v2.Action.PublishFindingsToCloudDataCatalog
+type Action_PublishFindingsToCloudDataCatalog struct {
+}
+
+// +kcc:proto=google.privacy.dlp.v2.Action.PublishSummaryToCscc
+type Action_PublishSummaryToCscc struct {
+}
+
+/* found existing non-generated go type "Action_PublishToPubSub", skipping
+
+// +kcc:proto=google.privacy.dlp.v2.Action.PublishToPubSub
+type Action_PublishToPubSub struct {
+	// Cloud Pub/Sub topic to send notifications to. The topic must have given
+	//  publishing access rights to the DLP API service account executing
+	//  the long running DlpJob sending the notifications.
+	//  Format is projects/{project}/topics/{topic}.
+	// +kcc:proto:field=google.privacy.dlp.v2.Action.PublishToPubSub.topic
+	Topic *string `json:"topic,omitempty"`
+}
+*/
+
+// +kcc:proto=google.privacy.dlp.v2.Action.PublishToStackdriver
+type Action_PublishToStackdriver struct {
+}
+
+// +kcc:proto=google.privacy.dlp.v2.Action.SaveFindings
+type Action_SaveFindings struct {
+	// Location to store findings outside of DLP.
+	// +kcc:proto:field=google.privacy.dlp.v2.Action.SaveFindings.output_config
+	OutputConfig *OutputStorageConfig `json:"outputConfig,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.ActionDetails
+type ActionDetails struct {
+	// Outcome of a de-identification action.
+	// +kcc:proto:field=google.privacy.dlp.v2.ActionDetails.deidentify_details
+	DeidentifyDetails *DeidentifyDataSourceDetails `json:"deidentifyDetails,omitempty"`
+}
 
 /* unreachable type AdjustByImageFindings
 // +kcc:proto=google.privacy.dlp.v2.AdjustByImageFindings
@@ -156,6 +328,302 @@ type AmazonS3BucketRegex struct {
 	BucketNameRegex *string `json:"bucketNameRegex,omitempty"`
 }
 
+// +kcc:proto=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails
+type AnalyzeDataSourceRiskDetails struct {
+	// Privacy metric to compute.
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.requested_privacy_metric
+	RequestedPrivacyMetric *PrivacyMetric `json:"requestedPrivacyMetric,omitempty"`
+
+	// Input dataset to compute metrics over.
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.requested_source_table
+	RequestedSourceTable *BigQueryTable `json:"requestedSourceTable,omitempty"`
+
+	// Numerical stats result
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.numerical_stats_result
+	NumericalStatsResult *AnalyzeDataSourceRiskDetails_NumericalStatsResult `json:"numericalStatsResult,omitempty"`
+
+	// Categorical stats result
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.categorical_stats_result
+	CategoricalStatsResult *AnalyzeDataSourceRiskDetails_CategoricalStatsResult `json:"categoricalStatsResult,omitempty"`
+
+	// K-anonymity result
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.k_anonymity_result
+	KAnonymityResult *AnalyzeDataSourceRiskDetails_KAnonymityResult `json:"kAnonymityResult,omitempty"`
+
+	// L-divesity result
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.l_diversity_result
+	LDiversityResult *AnalyzeDataSourceRiskDetails_LDiversityResult `json:"lDiversityResult,omitempty"`
+
+	// K-map result
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.k_map_estimation_result
+	KMapEstimationResult *AnalyzeDataSourceRiskDetails_KMapEstimationResult `json:"kMapEstimationResult,omitempty"`
+
+	// Delta-presence result
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.delta_presence_estimation_result
+	DeltaPresenceEstimationResult *AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult `json:"deltaPresenceEstimationResult,omitempty"`
+
+	// The configuration used for this job.
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.requested_options
+	RequestedOptions *AnalyzeDataSourceRiskDetails_RequestedRiskAnalysisOptions `json:"requestedOptions,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.CategoricalStatsResult
+type AnalyzeDataSourceRiskDetails_CategoricalStatsResult struct {
+	// Histogram of value frequencies in the column.
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.CategoricalStatsResult.value_frequency_histogram_buckets
+	ValueFrequencyHistogramBuckets []AnalyzeDataSourceRiskDetails_CategoricalStatsResult_CategoricalStatsHistogramBucket `json:"valueFrequencyHistogramBuckets,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.CategoricalStatsResult.CategoricalStatsHistogramBucket
+type AnalyzeDataSourceRiskDetails_CategoricalStatsResult_CategoricalStatsHistogramBucket struct {
+	// Lower bound on the value frequency of the values in this bucket.
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.CategoricalStatsResult.CategoricalStatsHistogramBucket.value_frequency_lower_bound
+	ValueFrequencyLowerBound *int64 `json:"valueFrequencyLowerBound,omitempty"`
+
+	// Upper bound on the value frequency of the values in this bucket.
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.CategoricalStatsResult.CategoricalStatsHistogramBucket.value_frequency_upper_bound
+	ValueFrequencyUpperBound *int64 `json:"valueFrequencyUpperBound,omitempty"`
+
+	// Total number of values in this bucket.
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.CategoricalStatsResult.CategoricalStatsHistogramBucket.bucket_size
+	BucketSize *int64 `json:"bucketSize,omitempty"`
+
+	// Sample of value frequencies in this bucket. The total number of
+	//  values returned per bucket is capped at 20.
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.CategoricalStatsResult.CategoricalStatsHistogramBucket.bucket_values
+	BucketValues []ValueFrequency `json:"bucketValues,omitempty"`
+
+	// Total number of distinct values in this bucket.
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.CategoricalStatsResult.CategoricalStatsHistogramBucket.bucket_value_count
+	BucketValueCount *int64 `json:"bucketValueCount,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.DeltaPresenceEstimationResult
+type AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult struct {
+	// The intervals [min_probability, max_probability) do not overlap. If a
+	//  value doesn't correspond to any such interval, the associated frequency
+	//  is zero. For example, the following records:
+	//    {min_probability: 0, max_probability: 0.1, frequency: 17}
+	//    {min_probability: 0.2, max_probability: 0.3, frequency: 42}
+	//    {min_probability: 0.3, max_probability: 0.4, frequency: 99}
+	//  mean that there are no record with an estimated probability in [0.1, 0.2)
+	//  nor larger or equal to 0.4.
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.DeltaPresenceEstimationResult.delta_presence_estimation_histogram
+	DeltaPresenceEstimationHistogram []AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_DeltaPresenceEstimationHistogramBucket `json:"deltaPresenceEstimationHistogram,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.DeltaPresenceEstimationResult.DeltaPresenceEstimationHistogramBucket
+type AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_DeltaPresenceEstimationHistogramBucket struct {
+	// Between 0 and 1.
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.DeltaPresenceEstimationResult.DeltaPresenceEstimationHistogramBucket.min_probability
+	MinProbability *float64 `json:"minProbability,omitempty"`
+
+	// Always greater than or equal to min_probability.
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.DeltaPresenceEstimationResult.DeltaPresenceEstimationHistogramBucket.max_probability
+	MaxProbability *float64 `json:"maxProbability,omitempty"`
+
+	// Number of records within these probability bounds.
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.DeltaPresenceEstimationResult.DeltaPresenceEstimationHistogramBucket.bucket_size
+	BucketSize *int64 `json:"bucketSize,omitempty"`
+
+	// Sample of quasi-identifier tuple values in this bucket. The total
+	//  number of classes returned per bucket is capped at 20.
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.DeltaPresenceEstimationResult.DeltaPresenceEstimationHistogramBucket.bucket_values
+	BucketValues []AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_DeltaPresenceEstimationQuasiIDValues `json:"bucketValues,omitempty"`
+
+	// Total number of distinct quasi-identifier tuple values in this bucket.
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.DeltaPresenceEstimationResult.DeltaPresenceEstimationHistogramBucket.bucket_value_count
+	BucketValueCount *int64 `json:"bucketValueCount,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.DeltaPresenceEstimationResult.DeltaPresenceEstimationQuasiIdValues
+type AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_DeltaPresenceEstimationQuasiIDValues struct {
+	// The quasi-identifier values.
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.DeltaPresenceEstimationResult.DeltaPresenceEstimationQuasiIdValues.quasi_ids_values
+	QuasiIDsValues []Value `json:"quasiIDsValues,omitempty"`
+
+	// The estimated probability that a given individual sharing these
+	//  quasi-identifier values is in the dataset. This value, typically
+	//  called δ, is the ratio between the number of records in the dataset
+	//  with these quasi-identifier values, and the total number of individuals
+	//  (inside *and* outside the dataset) with these quasi-identifier values.
+	//  For example, if there are 15 individuals in the dataset who share the
+	//  same quasi-identifier values, and an estimated 100 people in the entire
+	//  population with these values, then δ is 0.15.
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.DeltaPresenceEstimationResult.DeltaPresenceEstimationQuasiIdValues.estimated_probability
+	EstimatedProbability *float64 `json:"estimatedProbability,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.KAnonymityResult
+type AnalyzeDataSourceRiskDetails_KAnonymityResult struct {
+	// Histogram of k-anonymity equivalence classes.
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.KAnonymityResult.equivalence_class_histogram_buckets
+	EquivalenceClassHistogramBuckets []AnalyzeDataSourceRiskDetails_KAnonymityResult_KAnonymityHistogramBucket `json:"equivalenceClassHistogramBuckets,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.KAnonymityResult.KAnonymityEquivalenceClass
+type AnalyzeDataSourceRiskDetails_KAnonymityResult_KAnonymityEquivalenceClass struct {
+	// Set of values defining the equivalence class. One value per
+	//  quasi-identifier column in the original KAnonymity metric message.
+	//  The order is always the same as the original request.
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.KAnonymityResult.KAnonymityEquivalenceClass.quasi_ids_values
+	QuasiIDsValues []Value `json:"quasiIDsValues,omitempty"`
+
+	// Size of the equivalence class, for example number of rows with the
+	//  above set of values.
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.KAnonymityResult.KAnonymityEquivalenceClass.equivalence_class_size
+	EquivalenceClassSize *int64 `json:"equivalenceClassSize,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.KAnonymityResult.KAnonymityHistogramBucket
+type AnalyzeDataSourceRiskDetails_KAnonymityResult_KAnonymityHistogramBucket struct {
+	// Lower bound on the size of the equivalence classes in this bucket.
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.KAnonymityResult.KAnonymityHistogramBucket.equivalence_class_size_lower_bound
+	EquivalenceClassSizeLowerBound *int64 `json:"equivalenceClassSizeLowerBound,omitempty"`
+
+	// Upper bound on the size of the equivalence classes in this bucket.
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.KAnonymityResult.KAnonymityHistogramBucket.equivalence_class_size_upper_bound
+	EquivalenceClassSizeUpperBound *int64 `json:"equivalenceClassSizeUpperBound,omitempty"`
+
+	// Total number of equivalence classes in this bucket.
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.KAnonymityResult.KAnonymityHistogramBucket.bucket_size
+	BucketSize *int64 `json:"bucketSize,omitempty"`
+
+	// Sample of equivalence classes in this bucket. The total number of
+	//  classes returned per bucket is capped at 20.
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.KAnonymityResult.KAnonymityHistogramBucket.bucket_values
+	BucketValues []AnalyzeDataSourceRiskDetails_KAnonymityResult_KAnonymityEquivalenceClass `json:"bucketValues,omitempty"`
+
+	// Total number of distinct equivalence classes in this bucket.
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.KAnonymityResult.KAnonymityHistogramBucket.bucket_value_count
+	BucketValueCount *int64 `json:"bucketValueCount,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.KMapEstimationResult
+type AnalyzeDataSourceRiskDetails_KMapEstimationResult struct {
+	// The intervals [min_anonymity, max_anonymity] do not overlap. If a value
+	//  doesn't correspond to any such interval, the associated frequency is
+	//  zero. For example, the following records:
+	//    {min_anonymity: 1, max_anonymity: 1, frequency: 17}
+	//    {min_anonymity: 2, max_anonymity: 3, frequency: 42}
+	//    {min_anonymity: 5, max_anonymity: 10, frequency: 99}
+	//  mean that there are no record with an estimated anonymity of 4, 5, or
+	//  larger than 10.
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.KMapEstimationResult.k_map_estimation_histogram
+	KMapEstimationHistogram []AnalyzeDataSourceRiskDetails_KMapEstimationResult_KMapEstimationHistogramBucket `json:"kMapEstimationHistogram,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.KMapEstimationResult.KMapEstimationHistogramBucket
+type AnalyzeDataSourceRiskDetails_KMapEstimationResult_KMapEstimationHistogramBucket struct {
+	// Always positive.
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.KMapEstimationResult.KMapEstimationHistogramBucket.min_anonymity
+	MinAnonymity *int64 `json:"minAnonymity,omitempty"`
+
+	// Always greater than or equal to min_anonymity.
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.KMapEstimationResult.KMapEstimationHistogramBucket.max_anonymity
+	MaxAnonymity *int64 `json:"maxAnonymity,omitempty"`
+
+	// Number of records within these anonymity bounds.
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.KMapEstimationResult.KMapEstimationHistogramBucket.bucket_size
+	BucketSize *int64 `json:"bucketSize,omitempty"`
+
+	// Sample of quasi-identifier tuple values in this bucket. The total
+	//  number of classes returned per bucket is capped at 20.
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.KMapEstimationResult.KMapEstimationHistogramBucket.bucket_values
+	BucketValues []AnalyzeDataSourceRiskDetails_KMapEstimationResult_KMapEstimationQuasiIDValues `json:"bucketValues,omitempty"`
+
+	// Total number of distinct quasi-identifier tuple values in this bucket.
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.KMapEstimationResult.KMapEstimationHistogramBucket.bucket_value_count
+	BucketValueCount *int64 `json:"bucketValueCount,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.KMapEstimationResult.KMapEstimationQuasiIdValues
+type AnalyzeDataSourceRiskDetails_KMapEstimationResult_KMapEstimationQuasiIDValues struct {
+	// The quasi-identifier values.
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.KMapEstimationResult.KMapEstimationQuasiIdValues.quasi_ids_values
+	QuasiIDsValues []Value `json:"quasiIDsValues,omitempty"`
+
+	// The estimated anonymity for these quasi-identifier values.
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.KMapEstimationResult.KMapEstimationQuasiIdValues.estimated_anonymity
+	EstimatedAnonymity *int64 `json:"estimatedAnonymity,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.LDiversityResult
+type AnalyzeDataSourceRiskDetails_LDiversityResult struct {
+	// Histogram of l-diversity equivalence class sensitive value frequencies.
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.LDiversityResult.sensitive_value_frequency_histogram_buckets
+	SensitiveValueFrequencyHistogramBuckets []AnalyzeDataSourceRiskDetails_LDiversityResult_LDiversityHistogramBucket `json:"sensitiveValueFrequencyHistogramBuckets,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.LDiversityResult.LDiversityEquivalenceClass
+type AnalyzeDataSourceRiskDetails_LDiversityResult_LDiversityEquivalenceClass struct {
+	// Quasi-identifier values defining the k-anonymity equivalence
+	//  class. The order is always the same as the original request.
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.LDiversityResult.LDiversityEquivalenceClass.quasi_ids_values
+	QuasiIDsValues []Value `json:"quasiIDsValues,omitempty"`
+
+	// Size of the k-anonymity equivalence class.
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.LDiversityResult.LDiversityEquivalenceClass.equivalence_class_size
+	EquivalenceClassSize *int64 `json:"equivalenceClassSize,omitempty"`
+
+	// Number of distinct sensitive values in this equivalence class.
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.LDiversityResult.LDiversityEquivalenceClass.num_distinct_sensitive_values
+	NumDistinctSensitiveValues *int64 `json:"numDistinctSensitiveValues,omitempty"`
+
+	// Estimated frequencies of top sensitive values.
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.LDiversityResult.LDiversityEquivalenceClass.top_sensitive_values
+	TopSensitiveValues []ValueFrequency `json:"topSensitiveValues,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.LDiversityResult.LDiversityHistogramBucket
+type AnalyzeDataSourceRiskDetails_LDiversityResult_LDiversityHistogramBucket struct {
+	// Lower bound on the sensitive value frequencies of the equivalence
+	//  classes in this bucket.
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.LDiversityResult.LDiversityHistogramBucket.sensitive_value_frequency_lower_bound
+	SensitiveValueFrequencyLowerBound *int64 `json:"sensitiveValueFrequencyLowerBound,omitempty"`
+
+	// Upper bound on the sensitive value frequencies of the equivalence
+	//  classes in this bucket.
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.LDiversityResult.LDiversityHistogramBucket.sensitive_value_frequency_upper_bound
+	SensitiveValueFrequencyUpperBound *int64 `json:"sensitiveValueFrequencyUpperBound,omitempty"`
+
+	// Total number of equivalence classes in this bucket.
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.LDiversityResult.LDiversityHistogramBucket.bucket_size
+	BucketSize *int64 `json:"bucketSize,omitempty"`
+
+	// Sample of equivalence classes in this bucket. The total number of
+	//  classes returned per bucket is capped at 20.
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.LDiversityResult.LDiversityHistogramBucket.bucket_values
+	BucketValues []AnalyzeDataSourceRiskDetails_LDiversityResult_LDiversityEquivalenceClass `json:"bucketValues,omitempty"`
+
+	// Total number of distinct equivalence classes in this bucket.
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.LDiversityResult.LDiversityHistogramBucket.bucket_value_count
+	BucketValueCount *int64 `json:"bucketValueCount,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.NumericalStatsResult
+type AnalyzeDataSourceRiskDetails_NumericalStatsResult struct {
+	// Minimum value appearing in the column.
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.NumericalStatsResult.min_value
+	MinValue *Value `json:"minValue,omitempty"`
+
+	// Maximum value appearing in the column.
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.NumericalStatsResult.max_value
+	MaxValue *Value `json:"maxValue,omitempty"`
+
+	// List of 99 values that partition the set of field values into 100 equal
+	//  sized buckets.
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.NumericalStatsResult.quantile_values
+	QuantileValues []Value `json:"quantileValues,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.RequestedRiskAnalysisOptions
+type AnalyzeDataSourceRiskDetails_RequestedRiskAnalysisOptions struct {
+	// The job config for the risk job.
+	// +kcc:proto:field=google.privacy.dlp.v2.AnalyzeDataSourceRiskDetails.RequestedRiskAnalysisOptions.job_config
+	JobConfig *RiskAnalysisJobConfig `json:"jobConfig,omitempty"`
+}
+
 // +kcc:proto=google.privacy.dlp.v2.AwsAccount
 type AwsAccount struct {
 	// Required. AWS account ID.
@@ -192,6 +660,60 @@ type BigQueryDiscoveryTarget struct {
 	// Tables that match this filter will not have profiles created.
 	// +kcc:proto:field=google.privacy.dlp.v2.BigQueryDiscoveryTarget.disabled
 	Disabled *Disabled `json:"disabled,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.BigQueryOptions
+type BigQueryOptions struct {
+	// Complete BigQuery table reference.
+	// +kcc:proto:field=google.privacy.dlp.v2.BigQueryOptions.table_reference
+	TableReference *BigQueryTable `json:"tableReference,omitempty"`
+
+	// Table fields that may uniquely identify a row within the table. When
+	//  `actions.saveFindings.outputConfig.table` is specified, the values of
+	//  columns specified here are available in the output table under
+	//  `location.content_locations.record_location.record_key.id_values`. Nested
+	//  fields such as `person.birthdate.year` are allowed.
+	// +kcc:proto:field=google.privacy.dlp.v2.BigQueryOptions.identifying_fields
+	IdentifyingFields []FieldID `json:"identifyingFields,omitempty"`
+
+	// Max number of rows to scan. If the table has more rows than this value, the
+	//  rest of the rows are omitted. If not set, or if set to 0, all rows will be
+	//  scanned. Only one of rows_limit and rows_limit_percent can be specified.
+	//  Cannot be used in conjunction with TimespanConfig.
+	// +kcc:proto:field=google.privacy.dlp.v2.BigQueryOptions.rows_limit
+	RowsLimit *int64 `json:"rowsLimit,omitempty"`
+
+	// Max percentage of rows to scan. The rest are omitted. The number of rows
+	//  scanned is rounded down. Must be between 0 and 100, inclusively. Both 0 and
+	//  100 means no limit. Defaults to 0. Only one of rows_limit and
+	//  rows_limit_percent can be specified. Cannot be used in conjunction with
+	//  TimespanConfig.
+	//
+	//  Caution: A [known
+	//  issue](https://cloud.google.com/sensitive-data-protection/docs/known-issues#bq-sampling)
+	//  is causing the `rowsLimitPercent` field to behave unexpectedly. We
+	//  recommend using `rowsLimit` instead.
+	// +kcc:proto:field=google.privacy.dlp.v2.BigQueryOptions.rows_limit_percent
+	RowsLimitPercent *int32 `json:"rowsLimitPercent,omitempty"`
+
+	// How to sample the data.
+	// +kcc:proto:field=google.privacy.dlp.v2.BigQueryOptions.sample_method
+	SampleMethod *string `json:"sampleMethod,omitempty"`
+
+	// References to fields excluded from scanning. This allows you to skip
+	//  inspection of entire columns which you know have no findings.
+	//  When inspecting a table, we recommend that you inspect all columns.
+	//  Otherwise, findings might be affected because hints from excluded columns
+	//  will not be used.
+	// +kcc:proto:field=google.privacy.dlp.v2.BigQueryOptions.excluded_fields
+	ExcludedFields []FieldID `json:"excludedFields,omitempty"`
+
+	// Limit scanning only to these fields.
+	//  When inspecting a table, we recommend that you inspect all columns.
+	//  Otherwise, findings might be affected because hints from excluded columns
+	//  will not be used.
+	// +kcc:proto:field=google.privacy.dlp.v2.BigQueryOptions.included_fields
+	IncludedFields []FieldID `json:"includedFields,omitempty"`
 }
 
 // +kcc:proto=google.privacy.dlp.v2.BigQueryRegex
@@ -248,6 +770,87 @@ type BigQueryTableTypes struct {
 	Types []string `json:"types,omitempty"`
 }
 
+// +kcc:proto=google.privacy.dlp.v2.BucketingConfig
+type BucketingConfig struct {
+	// Set of buckets. Ranges must be non-overlapping.
+	// +kcc:proto:field=google.privacy.dlp.v2.BucketingConfig.buckets
+	Buckets []BucketingConfig_Bucket `json:"buckets,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.BucketingConfig.Bucket
+type BucketingConfig_Bucket struct {
+	// Lower bound of the range, inclusive. Type should be the same as max if
+	//  used.
+	// +kcc:proto:field=google.privacy.dlp.v2.BucketingConfig.Bucket.min
+	Min *Value `json:"min,omitempty"`
+
+	// Upper bound of the range, exclusive; type must match min.
+	// +kcc:proto:field=google.privacy.dlp.v2.BucketingConfig.Bucket.max
+	Max *Value `json:"max,omitempty"`
+
+	// Required. Replacement value for this bucket.
+	// +kcc:proto:field=google.privacy.dlp.v2.BucketingConfig.Bucket.replacement_value
+	// +required
+	ReplacementValue *Value `json:"replacementValue,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.CharacterMaskConfig
+type CharacterMaskConfig struct {
+	// Character to use to mask the sensitive values&mdash;for example, `*` for an
+	//  alphabetic string such as a name, or `0` for a numeric string such as ZIP
+	//  code or credit card number. This string must have a length of 1. If not
+	//  supplied, this value defaults to `*` for strings, and `0` for digits.
+	// +kcc:proto:field=google.privacy.dlp.v2.CharacterMaskConfig.masking_character
+	MaskingCharacter *string `json:"maskingCharacter,omitempty"`
+
+	// Number of characters to mask. If not set, all matching chars will be
+	//  masked. Skipped characters do not count towards this tally.
+	//
+	//  If `number_to_mask` is negative, this denotes inverse masking. Cloud DLP
+	//  masks all but a number of characters.
+	//  For example, suppose you have the following values:
+	//
+	//  - `masking_character` is `*`
+	//  - `number_to_mask` is `-4`
+	//  - `reverse_order` is `false`
+	//  - `CharsToIgnore` includes `-`
+	//  - Input string is `1234-5678-9012-3456`
+	//
+	//  The resulting de-identified string is
+	//  `****-****-****-3456`. Cloud DLP masks all but the last four characters.
+	//  If `reverse_order` is `true`, all but the first four characters are masked
+	//  as `1234-****-****-****`.
+	// +kcc:proto:field=google.privacy.dlp.v2.CharacterMaskConfig.number_to_mask
+	NumberToMask *int32 `json:"numberToMask,omitempty"`
+
+	// Mask characters in reverse order. For example, if `masking_character` is
+	//  `0`, `number_to_mask` is `14`, and `reverse_order` is `false`, then the
+	//  input string `1234-5678-9012-3456` is masked as `00000000000000-3456`.
+	//  If `masking_character` is `*`, `number_to_mask` is `3`, and `reverse_order`
+	//  is `true`, then the string `12345` is masked as `12***`.
+	// +kcc:proto:field=google.privacy.dlp.v2.CharacterMaskConfig.reverse_order
+	ReverseOrder *bool `json:"reverseOrder,omitempty"`
+
+	// When masking a string, items in this list will be skipped when replacing
+	//  characters. For example, if the input string is `555-555-5555` and you
+	//  instruct Cloud DLP to skip `-` and mask 5 characters with `*`, Cloud DLP
+	//  returns `***-**5-5555`.
+	// +kcc:proto:field=google.privacy.dlp.v2.CharacterMaskConfig.characters_to_ignore
+	CharactersToIgnore []CharsToIgnore `json:"charactersToIgnore,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.CharsToIgnore
+type CharsToIgnore struct {
+	// Characters to not transform when masking.
+	// +kcc:proto:field=google.privacy.dlp.v2.CharsToIgnore.characters_to_skip
+	CharactersToSkip *string `json:"charactersToSkip,omitempty"`
+
+	// Common characters to not transform when masking. Useful to avoid removing
+	//  punctuation.
+	// +kcc:proto:field=google.privacy.dlp.v2.CharsToIgnore.common_characters_to_ignore
+	CommonCharactersToIgnore *string `json:"commonCharactersToIgnore,omitempty"`
+}
+
 // +kcc:proto=google.privacy.dlp.v2.CloudSqlDiscoveryTarget
 type CloudSQLDiscoveryTarget struct {
 	// Required. The tables the discovery cadence applies to. The first target
@@ -271,14 +874,9 @@ type CloudSQLDiscoveryTarget struct {
 	Disabled *Disabled `json:"disabled,omitempty"`
 }
 
-/* found existing non-generated go type "CloudSQLIAMCredential", skipping
-
 // +kcc:proto=google.privacy.dlp.v2.CloudSqlIamCredential
 type CloudSQLIAMCredential struct {
 }
-*/
-
-/* found existing non-generated go type "CloudSQLProperties", skipping
 
 // +kcc:proto=google.privacy.dlp.v2.CloudSqlProperties
 type CloudSQLProperties struct {
@@ -306,14 +904,15 @@ type CloudSQLProperties struct {
 	// Required. The DLP API will limit its connections to max_connections.
 	//  Must be 2 or greater.
 	// +kcc:proto:field=google.privacy.dlp.v2.CloudSqlProperties.max_connections
+	// +required
 	MaxConnections *int32 `json:"maxConnections,omitempty"`
 
 	// Required. The database engine used by the Cloud SQL instance that this
 	//  connection configures.
 	// +kcc:proto:field=google.privacy.dlp.v2.CloudSqlProperties.database_engine
+	// +required
 	DatabaseEngine *string `json:"databaseEngine,omitempty"`
 }
-*/
 
 // +kcc:proto=google.privacy.dlp.v2.CloudStorageDiscoveryTarget
 type CloudStorageDiscoveryTarget struct {
@@ -338,6 +937,75 @@ type CloudStorageDiscoveryTarget struct {
 	Disabled *Disabled `json:"disabled,omitempty"`
 }
 
+// +kcc:proto=google.privacy.dlp.v2.CloudStorageOptions
+type CloudStorageOptions struct {
+	// The set of one or more files to scan.
+	// +kcc:proto:field=google.privacy.dlp.v2.CloudStorageOptions.file_set
+	FileSet *CloudStorageOptions_FileSet `json:"fileSet,omitempty"`
+
+	// Max number of bytes to scan from a file. If a scanned file's size is bigger
+	//  than this value then the rest of the bytes are omitted. Only one of
+	//  `bytes_limit_per_file` and `bytes_limit_per_file_percent` can be specified.
+	//  This field can't be set if de-identification is requested. For certain file
+	//  types, setting this field has no effect. For more information, see [Limits
+	//  on bytes scanned per
+	//  file](https://cloud.google.com/sensitive-data-protection/docs/supported-file-types#max-byte-size-per-file).
+	// +kcc:proto:field=google.privacy.dlp.v2.CloudStorageOptions.bytes_limit_per_file
+	BytesLimitPerFile *int64 `json:"bytesLimitPerFile,omitempty"`
+
+	// Max percentage of bytes to scan from a file. The rest are omitted. The
+	//  number of bytes scanned is rounded down. Must be between 0 and 100,
+	//  inclusively. Both 0 and 100 means no limit. Defaults to 0. Only one of
+	//  bytes_limit_per_file and bytes_limit_per_file_percent can be specified.
+	//  This field can't be set if de-identification is requested. For certain file
+	//  types, setting this field has no effect. For more information, see [Limits
+	//  on bytes scanned per
+	//  file](https://cloud.google.com/sensitive-data-protection/docs/supported-file-types#max-byte-size-per-file).
+	// +kcc:proto:field=google.privacy.dlp.v2.CloudStorageOptions.bytes_limit_per_file_percent
+	BytesLimitPerFilePercent *int32 `json:"bytesLimitPerFilePercent,omitempty"`
+
+	// List of file type groups to include in the scan.
+	//  If empty, all files are scanned and available data format processors
+	//  are applied. In addition, the binary content of the selected files
+	//  is always scanned as well.
+	//  Images are scanned only as binary if the specified region
+	//  does not support image inspection and no file_types were specified.
+	//  Image inspection is restricted to 'global', 'us', 'asia', and 'europe'.
+	// +kcc:proto:field=google.privacy.dlp.v2.CloudStorageOptions.file_types
+	FileTypes []string `json:"fileTypes,omitempty"`
+
+	// How to sample the data.
+	// +kcc:proto:field=google.privacy.dlp.v2.CloudStorageOptions.sample_method
+	SampleMethod *string `json:"sampleMethod,omitempty"`
+
+	// Limits the number of files to scan to this percentage of the input FileSet.
+	//  Number of files scanned is rounded down. Must be between 0 and 100,
+	//  inclusively. Both 0 and 100 means no limit. Defaults to 0.
+	// +kcc:proto:field=google.privacy.dlp.v2.CloudStorageOptions.files_limit_percent
+	FilesLimitPercent *int32 `json:"filesLimitPercent,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.CloudStorageOptions.FileSet
+type CloudStorageOptions_FileSet struct {
+	// The Cloud Storage url of the file(s) to scan, in the format
+	//  `gs://<bucket>/<path>`. Trailing wildcard in the path is allowed.
+	//
+	//  If the url ends in a trailing slash, the bucket or directory represented
+	//  by the url will be scanned non-recursively (content in sub-directories
+	//  will not be scanned). This means that `gs://mybucket/` is equivalent to
+	//  `gs://mybucket/*`, and `gs://mybucket/directory/` is equivalent to
+	//  `gs://mybucket/directory/*`.
+	//
+	//  Exactly one of `url` or `regex_file_set` must be set.
+	// +kcc:proto:field=google.privacy.dlp.v2.CloudStorageOptions.FileSet.url
+	URL *string `json:"url,omitempty"`
+
+	// The regex-filtered set of files to scan. Exactly one of `url` or
+	//  `regex_file_set` must be set.
+	// +kcc:proto:field=google.privacy.dlp.v2.CloudStorageOptions.FileSet.regex_file_set
+	RegexFileSet *CloudStorageRegexFileSet `json:"regexFileSet,omitempty"`
+}
+
 // +kcc:proto=google.privacy.dlp.v2.CloudStoragePath
 type CloudStoragePath struct {
 	// A URL representing a file or path (no wildcards) in Cloud Storage.
@@ -359,6 +1027,35 @@ type CloudStorageRegex struct {
 	BucketNameRegex *string `json:"bucketNameRegex,omitempty"`
 }
 
+// +kcc:proto=google.privacy.dlp.v2.CloudStorageRegexFileSet
+type CloudStorageRegexFileSet struct {
+	// The name of a Cloud Storage bucket. Required.
+	// +kcc:proto:field=google.privacy.dlp.v2.CloudStorageRegexFileSet.bucket_name
+	BucketName *string `json:"bucketName,omitempty"`
+
+	// A list of regular expressions matching file paths to include. All files in
+	//  the bucket that match at least one of these regular expressions will be
+	//  included in the set of files, except for those that also match an item in
+	//  `exclude_regex`. Leaving this field empty will match all files by default
+	//  (this is equivalent to including `.*` in the list).
+	//
+	//  Regular expressions use RE2
+	//  [syntax](https://github.com/google/re2/wiki/Syntax); a guide can be found
+	//  under the google/re2 repository on GitHub.
+	// +kcc:proto:field=google.privacy.dlp.v2.CloudStorageRegexFileSet.include_regex
+	IncludeRegex []string `json:"includeRegex,omitempty"`
+
+	// A list of regular expressions matching file paths to exclude. All files in
+	//  the bucket that match at least one of these regular expressions will be
+	//  excluded from the scan.
+	//
+	//  Regular expressions use RE2
+	//  [syntax](https://github.com/google/re2/wiki/Syntax); a guide can be found
+	//  under the google/re2 repository on GitHub.
+	// +kcc:proto:field=google.privacy.dlp.v2.CloudStorageRegexFileSet.exclude_regex
+	ExcludeRegex []string `json:"excludeRegex,omitempty"`
+}
+
 // +kcc:proto=google.privacy.dlp.v2.CloudStorageResourceReference
 type CloudStorageResourceReference struct {
 	// Required. The bucket to scan.
@@ -369,6 +1066,21 @@ type CloudStorageResourceReference struct {
 	//  config's project id.
 	// +kcc:proto:field=google.privacy.dlp.v2.CloudStorageResourceReference.project_id
 	ProjectID *string `json:"projectID,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.Color
+type Color struct {
+	// The amount of red in the color as a value in the interval [0, 1].
+	// +kcc:proto:field=google.privacy.dlp.v2.Color.red
+	Red *float32 `json:"red,omitempty"`
+
+	// The amount of green in the color as a value in the interval [0, 1].
+	// +kcc:proto:field=google.privacy.dlp.v2.Color.green
+	Green *float32 `json:"green,omitempty"`
+
+	// The amount of blue in the color as a value in the interval [0, 1].
+	// +kcc:proto:field=google.privacy.dlp.v2.Color.blue
+	Blue *float32 `json:"blue,omitempty"`
 }
 
 /* found existing non-generated go type with proto tag "google.privacy.dlp.v2.Connection", skipping
@@ -508,6 +1220,172 @@ type ContentPolicy_PolicyRule_PolicyCondition_InfoTypeCondition_InfoTypes struct
 	// +kcc:proto:field=google.privacy.dlp.v2.ContentPolicy.PolicyRule.PolicyCondition.InfoTypeCondition.InfoTypes.info_type_names
 	// +required
 	InfoTypeNames []string `json:"infoTypeNames,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.CryptoDeterministicConfig
+type CryptoDeterministicConfig struct {
+	// The key used by the encryption function. For deterministic encryption
+	//  using AES-SIV, the provided key is internally expanded to 64 bytes prior to
+	//  use.
+	// +kcc:proto:field=google.privacy.dlp.v2.CryptoDeterministicConfig.crypto_key
+	CryptoKey *CryptoKey `json:"cryptoKey,omitempty"`
+
+	// The custom info type to annotate the surrogate with.
+	//  This annotation will be applied to the surrogate by prefixing it with
+	//  the name of the custom info type followed by the number of
+	//  characters comprising the surrogate. The following scheme defines the
+	//  format: {info type name}({surrogate character count}):{surrogate}
+	//
+	//  For example, if the name of custom info type is 'MY_TOKEN_INFO_TYPE' and
+	//  the surrogate is 'abc', the full replacement value
+	//  will be: 'MY_TOKEN_INFO_TYPE(3):abc'
+	//
+	//  This annotation identifies the surrogate when inspecting content using the
+	//  custom info type 'Surrogate'. This facilitates reversal of the
+	//  surrogate when it occurs in free text.
+	//
+	//  Note: For record transformations where the entire cell in a table is being
+	//  transformed, surrogates are not mandatory. Surrogates are used to denote
+	//  the location of the token and are necessary for re-identification in free
+	//  form text.
+	//
+	//  In order for inspection to work properly, the name of this info type must
+	//  not occur naturally anywhere in your data; otherwise, inspection may either
+	//
+	//  - reverse a surrogate that does not correspond to an actual identifier
+	//  - be unable to parse the surrogate and result in an error
+	//
+	//  Therefore, choose your custom info type name carefully after considering
+	//  what your data looks like. One way to select a name that has a high chance
+	//  of yielding reliable detection is to include one or more unicode characters
+	//  that are highly improbable to exist in your data.
+	//  For example, assuming your data is entered from a regular ASCII keyboard,
+	//  the symbol with the hex code point 29DD might be used like so:
+	//  ⧝MY_TOKEN_TYPE.
+	// +kcc:proto:field=google.privacy.dlp.v2.CryptoDeterministicConfig.surrogate_info_type
+	SurrogateInfoType *InfoType `json:"surrogateInfoType,omitempty"`
+
+	// A context may be used for higher security and maintaining
+	//  referential integrity such that the same identifier in two different
+	//  contexts will be given a distinct surrogate. The context is appended to
+	//  plaintext value being encrypted. On decryption the provided context is
+	//  validated against the value used during encryption. If a context was
+	//  provided during encryption, same context must be provided during decryption
+	//  as well.
+	//
+	//  If the context is not set, plaintext would be used as is for encryption.
+	//  If the context is set but:
+	//
+	//  1. there is no record present when transforming a given value or
+	//  2. the field is not present when transforming a given value,
+	//
+	//  plaintext would be used as is for encryption.
+	//
+	//  Note that case (1) is expected when an `InfoTypeTransformation` is
+	//  applied to both structured and unstructured `ContentItem`s.
+	// +kcc:proto:field=google.privacy.dlp.v2.CryptoDeterministicConfig.context
+	Context *FieldID `json:"context,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.CryptoHashConfig
+type CryptoHashConfig struct {
+	// The key used by the hash function.
+	// +kcc:proto:field=google.privacy.dlp.v2.CryptoHashConfig.crypto_key
+	CryptoKey *CryptoKey `json:"cryptoKey,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.CryptoKey
+type CryptoKey struct {
+	// Transient crypto key
+	// +kcc:proto:field=google.privacy.dlp.v2.CryptoKey.transient
+	Transient *TransientCryptoKey `json:"transient,omitempty"`
+
+	// Unwrapped crypto key
+	// +kcc:proto:field=google.privacy.dlp.v2.CryptoKey.unwrapped
+	Unwrapped *UnwrappedCryptoKey `json:"unwrapped,omitempty"`
+
+	// Key wrapped using Cloud KMS
+	// +kcc:proto:field=google.privacy.dlp.v2.CryptoKey.kms_wrapped
+	KMSWrapped *KMSWrappedCryptoKey `json:"kmsWrapped,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.CryptoReplaceFfxFpeConfig
+type CryptoReplaceFfxFpeConfig struct {
+	// Required. The key used by the encryption algorithm.
+	// +kcc:proto:field=google.privacy.dlp.v2.CryptoReplaceFfxFpeConfig.crypto_key
+	// +required
+	CryptoKey *CryptoKey `json:"cryptoKey,omitempty"`
+
+	// The 'tweak', a context may be used for higher security since the same
+	//  identifier in two different contexts won't be given the same surrogate. If
+	//  the context is not set, a default tweak will be used.
+	//
+	//  If the context is set but:
+	//
+	//  1. there is no record present when transforming a given value or
+	//  1. the field is not present when transforming a given value,
+	//
+	//  a default tweak will be used.
+	//
+	//  Note that case (1) is expected when an `InfoTypeTransformation` is
+	//  applied to both structured and unstructured `ContentItem`s.
+	//  Currently, the referenced field may be of value type integer or string.
+	//
+	//  The tweak is constructed as a sequence of bytes in big endian byte order
+	//  such that:
+	//
+	//  - a 64 bit integer is encoded followed by a single byte of value 1
+	//  - a string is encoded in UTF-8 format followed by a single byte of value 2
+	// +kcc:proto:field=google.privacy.dlp.v2.CryptoReplaceFfxFpeConfig.context
+	Context *FieldID `json:"context,omitempty"`
+
+	// Common alphabets.
+	// +kcc:proto:field=google.privacy.dlp.v2.CryptoReplaceFfxFpeConfig.common_alphabet
+	CommonAlphabet *string `json:"commonAlphabet,omitempty"`
+
+	// This is supported by mapping these to the alphanumeric characters
+	//  that the FFX mode natively supports. This happens before/after
+	//  encryption/decryption.
+	//  Each character listed must appear only once.
+	//  Number of characters must be in the range [2, 95].
+	//  This must be encoded as ASCII.
+	//  The order of characters does not matter.
+	//  The full list of allowed characters is:
+	//  ``0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz~`!@#$%^&*()_-+={[}]|\:;"'<,>.?/``
+	// +kcc:proto:field=google.privacy.dlp.v2.CryptoReplaceFfxFpeConfig.custom_alphabet
+	CustomAlphabet *string `json:"customAlphabet,omitempty"`
+
+	// The native way to select the alphabet. Must be in the range [2, 95].
+	// +kcc:proto:field=google.privacy.dlp.v2.CryptoReplaceFfxFpeConfig.radix
+	Radix *int32 `json:"radix,omitempty"`
+
+	// The custom infoType to annotate the surrogate with.
+	//  This annotation will be applied to the surrogate by prefixing it with
+	//  the name of the custom infoType followed by the number of
+	//  characters comprising the surrogate. The following scheme defines the
+	//  format: info_type_name(surrogate_character_count):surrogate
+	//
+	//  For example, if the name of custom infoType is 'MY_TOKEN_INFO_TYPE' and
+	//  the surrogate is 'abc', the full replacement value
+	//  will be: 'MY_TOKEN_INFO_TYPE(3):abc'
+	//
+	//  This annotation identifies the surrogate when inspecting content using the
+	//  custom infoType
+	//  [`SurrogateType`](https://cloud.google.com/sensitive-data-protection/docs/reference/rest/v2/InspectConfig#surrogatetype).
+	//  This facilitates reversal of the surrogate when it occurs in free text.
+	//
+	//  In order for inspection to work properly, the name of this infoType must
+	//  not occur naturally anywhere in your data; otherwise, inspection may
+	//  find a surrogate that does not correspond to an actual identifier.
+	//  Therefore, choose your custom infoType name carefully after considering
+	//  what your data looks like. One way to select a name that has a high chance
+	//  of yielding reliable detection is to include one or more unicode characters
+	//  that are highly improbable to exist in your data.
+	//  For example, assuming your data is entered from a regular ASCII keyboard,
+	//  the symbol with the hex code point 29DD might be used like so:
+	//  ⧝MY_TOKEN_TYPE
+	// +kcc:proto:field=google.privacy.dlp.v2.CryptoReplaceFfxFpeConfig.surrogate_info_type
+	SurrogateInfoType *InfoType `json:"surrogateInfoType,omitempty"`
 }
 
 // +kcc:proto=google.privacy.dlp.v2.CustomInfoType
@@ -931,6 +1809,132 @@ type DatabaseResourceRegexes struct {
 	//  exceed 10 KiB.
 	// +kcc:proto:field=google.privacy.dlp.v2.DatabaseResourceRegexes.patterns
 	Patterns []DatabaseResourceRegex `json:"patterns,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.DatastoreOptions
+type DatastoreOptions struct {
+	// A partition ID identifies a grouping of entities. The grouping is always
+	//  by project and namespace, however the namespace ID may be empty.
+	// +kcc:proto:field=google.privacy.dlp.v2.DatastoreOptions.partition_id
+	PartitionID *PartitionID `json:"partitionID,omitempty"`
+
+	// The kind to process.
+	// +kcc:proto:field=google.privacy.dlp.v2.DatastoreOptions.kind
+	Kind *KindExpression `json:"kind,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.DateShiftConfig
+type DateShiftConfig struct {
+	// Required. Range of shift in days. Actual shift will be selected at random
+	//  within this range (inclusive ends). Negative means shift to earlier in
+	//  time. Must not be more than 365250 days (1000 years) each direction.
+	//
+	//  For example, 3 means shift date to at most 3 days into the future.
+	// +kcc:proto:field=google.privacy.dlp.v2.DateShiftConfig.upper_bound_days
+	// +required
+	UpperBoundDays *int32 `json:"upperBoundDays,omitempty"`
+
+	// Required. For example, -5 means shift date to at most 5 days back in the
+	//  past.
+	// +kcc:proto:field=google.privacy.dlp.v2.DateShiftConfig.lower_bound_days
+	// +required
+	LowerBoundDays *int32 `json:"lowerBoundDays,omitempty"`
+
+	// Points to the field that contains the context, for example, an entity id.
+	//  If set, must also set cryptoKey. If set, shift will be consistent for the
+	//  given context.
+	// +kcc:proto:field=google.privacy.dlp.v2.DateShiftConfig.context
+	Context *FieldID `json:"context,omitempty"`
+
+	// Causes the shift to be computed based on this key and the context. This
+	//  results in the same shift for the same context and crypto_key. If
+	//  set, must also set context. Can only be applied to table items.
+	// +kcc:proto:field=google.privacy.dlp.v2.DateShiftConfig.crypto_key
+	CryptoKey *CryptoKey `json:"cryptoKey,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.DeidentifyConfig
+type DeidentifyConfig struct {
+	// Treat the dataset as free-form text and apply the same free text
+	//  transformation everywhere.
+	// +kcc:proto:field=google.privacy.dlp.v2.DeidentifyConfig.info_type_transformations
+	InfoTypeTransformations *InfoTypeTransformations `json:"infoTypeTransformations,omitempty"`
+
+	// Treat the dataset as structured. Transformations can be applied to
+	//  specific locations within structured datasets, such as transforming
+	//  a column within a table.
+	// +kcc:proto:field=google.privacy.dlp.v2.DeidentifyConfig.record_transformations
+	RecordTransformations *RecordTransformations `json:"recordTransformations,omitempty"`
+
+	// Treat the dataset as an image and redact.
+	// +kcc:proto:field=google.privacy.dlp.v2.DeidentifyConfig.image_transformations
+	ImageTransformations *ImageTransformations `json:"imageTransformations,omitempty"`
+
+	// Mode for handling transformation errors. If left unspecified, the default
+	//  mode is `TransformationErrorHandling.ThrowError`.
+	// +kcc:proto:field=google.privacy.dlp.v2.DeidentifyConfig.transformation_error_handling
+	TransformationErrorHandling *TransformationErrorHandling `json:"transformationErrorHandling,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.DeidentifyDataSourceDetails
+type DeidentifyDataSourceDetails struct {
+	// De-identification config used for the request.
+	// +kcc:proto:field=google.privacy.dlp.v2.DeidentifyDataSourceDetails.requested_options
+	RequestedOptions *DeidentifyDataSourceDetails_RequestedDeidentifyOptions `json:"requestedOptions,omitempty"`
+
+	// Stats about the de-identification operation.
+	// +kcc:proto:field=google.privacy.dlp.v2.DeidentifyDataSourceDetails.deidentify_stats
+	DeidentifyStats *DeidentifyDataSourceStats `json:"deidentifyStats,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.DeidentifyDataSourceDetails.RequestedDeidentifyOptions
+type DeidentifyDataSourceDetails_RequestedDeidentifyOptions struct {
+	// Snapshot of the state of the `DeidentifyTemplate` from the
+	//  [Deidentify][google.privacy.dlp.v2.Action.Deidentify] action at the time
+	//  this job was run.
+	// +kcc:proto:field=google.privacy.dlp.v2.DeidentifyDataSourceDetails.RequestedDeidentifyOptions.snapshot_deidentify_template
+	SnapshotDeidentifyTemplate *DeidentifyTemplate `json:"snapshotDeidentifyTemplate,omitempty"`
+
+	// Snapshot of the state of the structured `DeidentifyTemplate` from the
+	//  `Deidentify` action at the time this job was run.
+	// +kcc:proto:field=google.privacy.dlp.v2.DeidentifyDataSourceDetails.RequestedDeidentifyOptions.snapshot_structured_deidentify_template
+	SnapshotStructuredDeidentifyTemplate *DeidentifyTemplate `json:"snapshotStructuredDeidentifyTemplate,omitempty"`
+
+	// Snapshot of the state of the image transformation `DeidentifyTemplate`
+	//  from the `Deidentify` action at the time this job was run.
+	// +kcc:proto:field=google.privacy.dlp.v2.DeidentifyDataSourceDetails.RequestedDeidentifyOptions.snapshot_image_redact_template
+	SnapshotImageRedactTemplate *DeidentifyTemplate `json:"snapshotImageRedactTemplate,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.DeidentifyDataSourceStats
+type DeidentifyDataSourceStats struct {
+	// Total size in bytes that were transformed in some way.
+	// +kcc:proto:field=google.privacy.dlp.v2.DeidentifyDataSourceStats.transformed_bytes
+	TransformedBytes *int64 `json:"transformedBytes,omitempty"`
+
+	// Number of successfully applied transformations.
+	// +kcc:proto:field=google.privacy.dlp.v2.DeidentifyDataSourceStats.transformation_count
+	TransformationCount *int64 `json:"transformationCount,omitempty"`
+
+	// Number of errors encountered while trying to apply transformations.
+	// +kcc:proto:field=google.privacy.dlp.v2.DeidentifyDataSourceStats.transformation_error_count
+	TransformationErrorCount *int64 `json:"transformationErrorCount,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.DeidentifyTemplate
+type DeidentifyTemplate struct {
+
+	// Display name (max 256 chars).
+	// +kcc:proto:field=google.privacy.dlp.v2.DeidentifyTemplate.display_name
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// Short description (max 256 chars).
+	// +kcc:proto:field=google.privacy.dlp.v2.DeidentifyTemplate.description
+	Description *string `json:"description,omitempty"`
+
+	// The core content of the template.
+	// +kcc:proto:field=google.privacy.dlp.v2.DeidentifyTemplate.deidentify_config
+	DeidentifyConfig *DeidentifyConfig `json:"deidentifyConfig,omitempty"`
 }
 
 // +kcc:proto=google.privacy.dlp.v2.Disabled
@@ -1408,13 +2412,73 @@ type DiscoveryVertexDatasetGenerationCadence struct {
 	InspectTemplateModifiedCadence *DiscoveryInspectTemplateModifiedCadence `json:"inspectTemplateModifiedCadence,omitempty"`
 }
 
+/* found existing non-generated go type with proto tag "google.privacy.dlp.v2.DlpJob", skipping
+
+// +kcc:proto=google.privacy.dlp.v2.DlpJob
+type DlpJob struct {
+	// The server-assigned name.
+	// +kcc:proto:field=google.privacy.dlp.v2.DlpJob.name
+	Name *string `json:"name,omitempty"`
+
+	// The type of job.
+	// +kcc:proto:field=google.privacy.dlp.v2.DlpJob.type
+	Type *string `json:"type,omitempty"`
+
+	// State of a job.
+	// +kcc:proto:field=google.privacy.dlp.v2.DlpJob.state
+	State *string `json:"state,omitempty"`
+
+	// Results from analyzing risk of a data source.
+	// +kcc:proto:field=google.privacy.dlp.v2.DlpJob.risk_details
+	RiskDetails *AnalyzeDataSourceRiskDetails `json:"riskDetails,omitempty"`
+
+	// Results from inspecting a data source.
+	// +kcc:proto:field=google.privacy.dlp.v2.DlpJob.inspect_details
+	InspectDetails *InspectDataSourceDetails `json:"inspectDetails,omitempty"`
+
+	// Time when the job was created.
+	// +kcc:proto:field=google.privacy.dlp.v2.DlpJob.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// Time when the job started.
+	// +kcc:proto:field=google.privacy.dlp.v2.DlpJob.start_time
+	StartTime *string `json:"startTime,omitempty"`
+
+	// Time when the job finished.
+	// +kcc:proto:field=google.privacy.dlp.v2.DlpJob.end_time
+	EndTime *string `json:"endTime,omitempty"`
+
+	// Time when the job was last modified by the system.
+	// +kcc:proto:field=google.privacy.dlp.v2.DlpJob.last_modified
+	LastModified *string `json:"lastModified,omitempty"`
+
+	// If created by a job trigger, the resource name of the trigger that
+	//  instantiated the job.
+	// +kcc:proto:field=google.privacy.dlp.v2.DlpJob.job_trigger_name
+	JobTriggerName *string `json:"jobTriggerName,omitempty"`
+
+	// A stream of errors encountered running the job.
+	// +kcc:proto:field=google.privacy.dlp.v2.DlpJob.errors
+	Errors []Error `json:"errors,omitempty"`
+
+	// Events that should occur after the job has completed.
+	// +kcc:proto:field=google.privacy.dlp.v2.DlpJob.action_details
+	ActionDetails []ActionDetails `json:"actionDetails,omitempty"`
+}
+*/
+
 /* unreachable type Encloses
 // +kcc:proto=google.privacy.dlp.v2.Encloses
 type Encloses struct {
 }
 */
 
-/* found existing non-generated go type "Error", skipping
+// +kcc:proto=google.privacy.dlp.v2.EntityId
+type EntityID struct {
+	// Composite key indicating which field contains the entity identifier.
+	// +kcc:proto:field=google.privacy.dlp.v2.EntityId.field
+	Field *FieldID `json:"field,omitempty"`
+}
 
 // +kcc:proto=google.privacy.dlp.v2.Error
 type Error struct {
@@ -1431,7 +2495,6 @@ type Error struct {
 	// +kcc:proto:field=google.privacy.dlp.v2.Error.extra_info
 	ExtraInfo *string `json:"extraInfo,omitempty"`
 }
-*/
 
 // +kcc:proto=google.privacy.dlp.v2.ExcludeByHotword
 type ExcludeByHotword struct {
@@ -1510,6 +2573,45 @@ type ExclusionRule struct {
 	MatchingType *string `json:"matchingType,omitempty"`
 }
 
+// +kcc:proto=google.privacy.dlp.v2.FieldId
+type FieldID struct {
+	// Name describing the field.
+	// +kcc:proto:field=google.privacy.dlp.v2.FieldId.name
+	Name *string `json:"name,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.FieldTransformation
+type FieldTransformation struct {
+	// Required. Input field(s) to apply the transformation to.
+	//  When you have columns that reference their position within a list,
+	//  omit the index from the FieldId. FieldId name matching ignores the index.
+	//  For example, instead of "contact.nums[0].type", use "contact.nums.type".
+	// +kcc:proto:field=google.privacy.dlp.v2.FieldTransformation.fields
+	// +required
+	Fields []FieldID `json:"fields,omitempty"`
+
+	// Only apply the transformation if the condition evaluates to true for the
+	//  given `RecordCondition`. The conditions are allowed to reference fields
+	//  that are not used in the actual transformation.
+	//
+	//  Example Use Cases:
+	//
+	//  - Apply a different bucket transformation to an age column if the zip code
+	//  column for the same record is within a specific range.
+	//  - Redact a field if the date of birth field is greater than 85.
+	// +kcc:proto:field=google.privacy.dlp.v2.FieldTransformation.condition
+	Condition *RecordCondition `json:"condition,omitempty"`
+
+	// Apply the transformation to the entire field.
+	// +kcc:proto:field=google.privacy.dlp.v2.FieldTransformation.primitive_transformation
+	PrimitiveTransformation *PrimitiveTransformation `json:"primitiveTransformation,omitempty"`
+
+	// Treat the contents of the field as free text, and selectively
+	//  transform content that matches an `InfoType`.
+	// +kcc:proto:field=google.privacy.dlp.v2.FieldTransformation.info_type_transformations
+	InfoTypeTransformations *InfoTypeTransformations `json:"infoTypeTransformations,omitempty"`
+}
+
 // +kcc:proto=google.privacy.dlp.v2.FileStoreCollection
 type FileStoreCollection struct {
 	// Optional. A collection of regular expressions to match a file store
@@ -1534,11 +2636,97 @@ type FileStoreRegexes struct {
 	Patterns []FileStoreRegex `json:"patterns,omitempty"`
 }
 
+// +kcc:proto=google.privacy.dlp.v2.FixedSizeBucketingConfig
+type FixedSizeBucketingConfig struct {
+	// Required. Lower bound value of buckets. All values less than `lower_bound`
+	//  are grouped together into a single bucket; for example if `lower_bound` =
+	//  10, then all values less than 10 are replaced with the value "-10".
+	// +kcc:proto:field=google.privacy.dlp.v2.FixedSizeBucketingConfig.lower_bound
+	// +required
+	LowerBound *Value `json:"lowerBound,omitempty"`
+
+	// Required. Upper bound value of buckets. All values greater than upper_bound
+	//  are grouped together into a single bucket; for example if `upper_bound` =
+	//  89, then all values greater than 89 are replaced with the value "89+".
+	// +kcc:proto:field=google.privacy.dlp.v2.FixedSizeBucketingConfig.upper_bound
+	// +required
+	UpperBound *Value `json:"upperBound,omitempty"`
+
+	// Required. Size of each bucket (except for minimum and maximum buckets). So
+	//  if `lower_bound` = 10, `upper_bound` = 89, and `bucket_size` = 10, then the
+	//  following buckets would be used: -10, 10-20, 20-30, 30-40, 40-50, 50-60,
+	//  60-70, 70-80, 80-89, 89+. Precision up to 2 decimals works.
+	// +kcc:proto:field=google.privacy.dlp.v2.FixedSizeBucketingConfig.bucket_size
+	// +required
+	BucketSize *float64 `json:"bucketSize,omitempty"`
+}
+
 /* unreachable type FullyInside
 // +kcc:proto=google.privacy.dlp.v2.FullyInside
 type FullyInside struct {
 }
 */
+
+// +kcc:proto=google.privacy.dlp.v2.HybridInspectStatistics
+type HybridInspectStatistics struct {
+	// The number of hybrid inspection requests processed within this job.
+	// +kcc:proto:field=google.privacy.dlp.v2.HybridInspectStatistics.processed_count
+	ProcessedCount *int64 `json:"processedCount,omitempty"`
+
+	// The number of hybrid inspection requests aborted because the job ran
+	//  out of quota or was ended before they could be processed.
+	// +kcc:proto:field=google.privacy.dlp.v2.HybridInspectStatistics.aborted_count
+	AbortedCount *int64 `json:"abortedCount,omitempty"`
+
+	// The number of hybrid requests currently being processed. Only populated
+	//  when called via method `getDlpJob`.
+	//  A burst of traffic may cause hybrid inspect requests to be enqueued.
+	//  Processing will take place as quickly as possible, but resource limitations
+	//  may impact how long a request is enqueued for.
+	// +kcc:proto:field=google.privacy.dlp.v2.HybridInspectStatistics.pending_count
+	PendingCount *int64 `json:"pendingCount,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.HybridOptions
+type HybridOptions struct {
+	// A short description of where the data is coming from. Will be stored once
+	//  in the job. 256 max length.
+	// +kcc:proto:field=google.privacy.dlp.v2.HybridOptions.description
+	Description *string `json:"description,omitempty"`
+
+	// These are labels that each inspection request must include within their
+	//  'finding_labels' map. Request may contain others, but any missing one of
+	//  these will be rejected.
+	//
+	//  Label keys must be between 1 and 63 characters long and must conform
+	//  to the following regular expression: `[a-z]([-a-z0-9]*[a-z0-9])?`.
+	//
+	//  No more than 10 keys can be required.
+	// +kcc:proto:field=google.privacy.dlp.v2.HybridOptions.required_finding_label_keys
+	RequiredFindingLabelKeys []string `json:"requiredFindingLabelKeys,omitempty"`
+
+	// To organize findings, these labels will be added to each finding.
+	//
+	//  Label keys must be between 1 and 63 characters long and must conform
+	//  to the following regular expression: `[a-z]([-a-z0-9]*[a-z0-9])?`.
+	//
+	//  Label values must be between 0 and 63 characters long and must conform
+	//  to the regular expression `([a-z]([-a-z0-9]*[a-z0-9])?)?`.
+	//
+	//  No more than 10 labels can be associated with a given finding.
+	//
+	//  Examples:
+	//
+	//  * `"environment" : "production"`
+	//  * `"pipeline" : "etl"`
+	// +kcc:proto:field=google.privacy.dlp.v2.HybridOptions.labels
+	Labels map[string]string `json:"labels,omitempty"`
+
+	// If the container is a table, additional information to make findings
+	//  meaningful such as the columns that are primary keys.
+	// +kcc:proto:field=google.privacy.dlp.v2.HybridOptions.table_options
+	TableOptions *TableOptions `json:"tableOptions,omitempty"`
+}
 
 /* unreachable type ImageContainmentType
 // +kcc:proto=google.privacy.dlp.v2.ImageContainmentType
@@ -1560,6 +2748,53 @@ type ImageContainmentType struct {
 }
 */
 
+// +kcc:proto=google.privacy.dlp.v2.ImageTransformations
+type ImageTransformations struct {
+	// List of transforms to make.
+	// +kcc:proto:field=google.privacy.dlp.v2.ImageTransformations.transforms
+	Transforms []ImageTransformations_ImageTransformation `json:"transforms,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.ImageTransformations.ImageTransformation
+type ImageTransformations_ImageTransformation struct {
+	// Apply transformation to the selected info_types.
+	// +kcc:proto:field=google.privacy.dlp.v2.ImageTransformations.ImageTransformation.selected_info_types
+	SelectedInfoTypes *ImageTransformations_ImageTransformation_SelectedInfoTypes `json:"selectedInfoTypes,omitempty"`
+
+	// Apply transformation to all findings not specified in other
+	//  ImageTransformation's selected_info_types. Only one instance is allowed
+	//  within the ImageTransformations message.
+	// +kcc:proto:field=google.privacy.dlp.v2.ImageTransformations.ImageTransformation.all_info_types
+	AllInfoTypes *ImageTransformations_ImageTransformation_AllInfoTypes `json:"allInfoTypes,omitempty"`
+
+	// Apply transformation to all text that doesn't match an infoType. Only
+	//  one instance is allowed within the ImageTransformations message.
+	// +kcc:proto:field=google.privacy.dlp.v2.ImageTransformations.ImageTransformation.all_text
+	AllText *ImageTransformations_ImageTransformation_AllText `json:"allText,omitempty"`
+
+	// The color to use when redacting content from an image. If not
+	//  specified, the default is black.
+	// +kcc:proto:field=google.privacy.dlp.v2.ImageTransformations.ImageTransformation.redaction_color
+	RedactionColor *Color `json:"redactionColor,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.ImageTransformations.ImageTransformation.AllInfoTypes
+type ImageTransformations_ImageTransformation_AllInfoTypes struct {
+}
+
+// +kcc:proto=google.privacy.dlp.v2.ImageTransformations.ImageTransformation.AllText
+type ImageTransformations_ImageTransformation_AllText struct {
+}
+
+// +kcc:proto=google.privacy.dlp.v2.ImageTransformations.ImageTransformation.SelectedInfoTypes
+type ImageTransformations_ImageTransformation_SelectedInfoTypes struct {
+	// Required. InfoTypes to apply the transformation to. Required. Provided
+	//  InfoType must be unique within the ImageTransformations message.
+	// +kcc:proto:field=google.privacy.dlp.v2.ImageTransformations.ImageTransformation.SelectedInfoTypes.info_types
+	// +required
+	InfoTypes []InfoType `json:"infoTypes,omitempty"`
+}
+
 // +kcc:proto=google.privacy.dlp.v2.InfoType
 type InfoType struct {
 	// Name of the information type. Either a name of your choosing when
@@ -1580,6 +2815,40 @@ type InfoType struct {
 	//  This only applies to data profiling.
 	// +kcc:proto:field=google.privacy.dlp.v2.InfoType.sensitivity_score
 	SensitivityScore *SensitivityScore `json:"sensitivityScore,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.InfoTypeStats
+type InfoTypeStats struct {
+	// The type of finding this stat is for.
+	// +kcc:proto:field=google.privacy.dlp.v2.InfoTypeStats.info_type
+	InfoType *InfoType `json:"infoType,omitempty"`
+
+	// Number of findings for this infoType.
+	// +kcc:proto:field=google.privacy.dlp.v2.InfoTypeStats.count
+	Count *int64 `json:"count,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.InfoTypeTransformations
+type InfoTypeTransformations struct {
+	// Required. Transformation for each infoType. Cannot specify more than one
+	//  for a given infoType.
+	// +kcc:proto:field=google.privacy.dlp.v2.InfoTypeTransformations.transformations
+	// +required
+	Transformations []InfoTypeTransformations_InfoTypeTransformation `json:"transformations,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.InfoTypeTransformations.InfoTypeTransformation
+type InfoTypeTransformations_InfoTypeTransformation struct {
+	// InfoTypes to apply the transformation to. An empty list will cause
+	//  this transformation to apply to all findings that correspond to
+	//  infoTypes that were requested in `InspectConfig`.
+	// +kcc:proto:field=google.privacy.dlp.v2.InfoTypeTransformations.InfoTypeTransformation.info_types
+	InfoTypes []InfoType `json:"infoTypes,omitempty"`
+
+	// Required. Primitive transformation to apply to the infoType.
+	// +kcc:proto:field=google.privacy.dlp.v2.InfoTypeTransformations.InfoTypeTransformation.primitive_transformation
+	// +required
+	PrimitiveTransformation *PrimitiveTransformation `json:"primitiveTransformation,omitempty"`
 }
 
 // +kcc:proto=google.privacy.dlp.v2.InspectConfig
@@ -1724,6 +2993,91 @@ type InspectConfig_InfoTypeLikelihood struct {
 	MinLikelihood *string `json:"minLikelihood,omitempty"`
 }
 
+// +kcc:proto=google.privacy.dlp.v2.InspectDataSourceDetails
+type InspectDataSourceDetails struct {
+	// The configuration used for this job.
+	// +kcc:proto:field=google.privacy.dlp.v2.InspectDataSourceDetails.requested_options
+	RequestedOptions *InspectDataSourceDetails_RequestedOptions `json:"requestedOptions,omitempty"`
+
+	// A summary of the outcome of this inspection job.
+	// +kcc:proto:field=google.privacy.dlp.v2.InspectDataSourceDetails.result
+	Result *InspectDataSourceDetails_Result `json:"result,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.InspectDataSourceDetails.RequestedOptions
+type InspectDataSourceDetails_RequestedOptions struct {
+	// If run with an InspectTemplate, a snapshot of its state at the time of
+	//  this run.
+	// +kcc:proto:field=google.privacy.dlp.v2.InspectDataSourceDetails.RequestedOptions.snapshot_inspect_template
+	SnapshotInspectTemplate *InspectTemplate `json:"snapshotInspectTemplate,omitempty"`
+
+	// Inspect config.
+	// +kcc:proto:field=google.privacy.dlp.v2.InspectDataSourceDetails.RequestedOptions.job_config
+	JobConfig *InspectJobConfig `json:"jobConfig,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.InspectDataSourceDetails.Result
+type InspectDataSourceDetails_Result struct {
+	// Total size in bytes that were processed.
+	// +kcc:proto:field=google.privacy.dlp.v2.InspectDataSourceDetails.Result.processed_bytes
+	ProcessedBytes *int64 `json:"processedBytes,omitempty"`
+
+	// Estimate of the number of bytes to process.
+	// +kcc:proto:field=google.privacy.dlp.v2.InspectDataSourceDetails.Result.total_estimated_bytes
+	TotalEstimatedBytes *int64 `json:"totalEstimatedBytes,omitempty"`
+
+	// Statistics of how many instances of each info type were found during
+	//  inspect job.
+	// +kcc:proto:field=google.privacy.dlp.v2.InspectDataSourceDetails.Result.info_type_stats
+	InfoTypeStats []InfoTypeStats `json:"infoTypeStats,omitempty"`
+
+	// Number of rows scanned after sampling and time filtering (applicable for
+	//  row based stores such as BigQuery).
+	// +kcc:proto:field=google.privacy.dlp.v2.InspectDataSourceDetails.Result.num_rows_processed
+	NumRowsProcessed *int64 `json:"numRowsProcessed,omitempty"`
+
+	// Statistics related to the processing of hybrid inspect.
+	// +kcc:proto:field=google.privacy.dlp.v2.InspectDataSourceDetails.Result.hybrid_stats
+	HybridStats *HybridInspectStatistics `json:"hybridStats,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.InspectJobConfig
+type InspectJobConfig struct {
+	// The data to scan.
+	// +kcc:proto:field=google.privacy.dlp.v2.InspectJobConfig.storage_config
+	StorageConfig *StorageConfig `json:"storageConfig,omitempty"`
+
+	// How and what to scan for.
+	// +kcc:proto:field=google.privacy.dlp.v2.InspectJobConfig.inspect_config
+	InspectConfig *InspectConfig `json:"inspectConfig,omitempty"`
+
+	// If provided, will be used as the default for all values in InspectConfig.
+	//  `inspect_config` will be merged into the values persisted as part of the
+	//  template.
+	// +kcc:proto:field=google.privacy.dlp.v2.InspectJobConfig.inspect_template_name
+	InspectTemplateName *string `json:"inspectTemplateName,omitempty"`
+
+	// Actions to execute at the completion of the job.
+	// +kcc:proto:field=google.privacy.dlp.v2.InspectJobConfig.actions
+	Actions []Action `json:"actions,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.InspectTemplate
+type InspectTemplate struct {
+
+	// Display name (max 256 chars).
+	// +kcc:proto:field=google.privacy.dlp.v2.InspectTemplate.display_name
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// Short description (max 256 chars).
+	// +kcc:proto:field=google.privacy.dlp.v2.InspectTemplate.description
+	Description *string `json:"description,omitempty"`
+
+	// The core content of the template. Configuration of the scanning process.
+	// +kcc:proto:field=google.privacy.dlp.v2.InspectTemplate.inspect_config
+	InspectConfig *InspectConfig `json:"inspectConfig,omitempty"`
+}
+
 // +kcc:proto=google.privacy.dlp.v2.InspectionRule
 type InspectionRule struct {
 	// Hotword-based detection rule.
@@ -1744,6 +3098,26 @@ type InspectionRuleSet struct {
 	// Set of rules to be applied to infoTypes. The rules are applied in order.
 	// +kcc:proto:field=google.privacy.dlp.v2.InspectionRuleSet.rules
 	Rules []InspectionRule `json:"rules,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.KindExpression
+type KindExpression struct {
+	// The name of the kind.
+	// +kcc:proto:field=google.privacy.dlp.v2.KindExpression.name
+	Name *string `json:"name,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.KmsWrappedCryptoKey
+type KMSWrappedCryptoKey struct {
+	// Required. The wrapped data crypto key.
+	// +kcc:proto:field=google.privacy.dlp.v2.KmsWrappedCryptoKey.wrapped_key
+	// +required
+	WrappedKey []byte `json:"wrappedKey,omitempty"`
+
+	// Required. The resource name of the KMS CryptoKey to use for unwrapping.
+	// +kcc:proto:field=google.privacy.dlp.v2.KmsWrappedCryptoKey.crypto_key_name
+	// +required
+	CryptoKeyName *string `json:"cryptoKeyName,omitempty"`
 }
 
 // +kcc:proto=google.privacy.dlp.v2.OtherCloudDiscoveryStartingLocation
@@ -1828,11 +3202,288 @@ type OtherCloudSingleResourceReference struct {
 	AmazonS3Bucket *AmazonS3Bucket `json:"amazonS3Bucket,omitempty"`
 }
 
+// +kcc:proto=google.privacy.dlp.v2.OutputStorageConfig
+type OutputStorageConfig struct {
+	// Store findings in an existing table or a new table in an existing
+	//  dataset. If table_id is not set a new one will be generated
+	//  for you with the following format:
+	//  dlp_googleapis_yyyy_mm_dd_[dlp_job_id]. Pacific time zone will be used
+	//  for generating the date details.
+	//
+	//  For Inspect, each column in an existing output table must have the same
+	//  name, type, and mode of a field in the `Finding` object.
+	//
+	//  For Risk, an existing output table should be the output of a previous
+	//  Risk analysis job run on the same source table, with the same privacy
+	//  metric and quasi-identifiers. Risk jobs that analyze the same table but
+	//  compute a different privacy metric, or use different sets of
+	//  quasi-identifiers, cannot store their results in the same table.
+	// +kcc:proto:field=google.privacy.dlp.v2.OutputStorageConfig.table
+	Table *BigQueryTable `json:"table,omitempty"`
+
+	// Schema used for writing the findings for Inspect jobs. This field is only
+	//  used for Inspect and must be unspecified for Risk jobs. Columns are derived
+	//  from the `Finding` object. If appending to an existing table, any columns
+	//  from the predefined schema that are missing will be added. No columns in
+	//  the existing table will be deleted.
+	//
+	//  If unspecified, then all available columns will be used for a new table or
+	//  an (existing) table with no schema, and no changes will be made to an
+	//  existing table that has a schema.
+	//  Only for use with external storage.
+	// +kcc:proto:field=google.privacy.dlp.v2.OutputStorageConfig.output_schema
+	OutputSchema *string `json:"outputSchema,omitempty"`
+}
+
 /* unreachable type Overlap
 // +kcc:proto=google.privacy.dlp.v2.Overlap
 type Overlap struct {
 }
 */
+
+// +kcc:proto=google.privacy.dlp.v2.PartitionId
+type PartitionID struct {
+	// The ID of the project to which the entities belong.
+	// +kcc:proto:field=google.privacy.dlp.v2.PartitionId.project_id
+	ProjectID *string `json:"projectID,omitempty"`
+
+	// If not empty, the ID of the namespace to which the entities belong.
+	// +kcc:proto:field=google.privacy.dlp.v2.PartitionId.namespace_id
+	NamespaceID *string `json:"namespaceID,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.PrimitiveTransformation
+type PrimitiveTransformation struct {
+	// Replace with a specified value.
+	// +kcc:proto:field=google.privacy.dlp.v2.PrimitiveTransformation.replace_config
+	ReplaceConfig *ReplaceValueConfig `json:"replaceConfig,omitempty"`
+
+	// Redact
+	// +kcc:proto:field=google.privacy.dlp.v2.PrimitiveTransformation.redact_config
+	RedactConfig *RedactConfig `json:"redactConfig,omitempty"`
+
+	// Mask
+	// +kcc:proto:field=google.privacy.dlp.v2.PrimitiveTransformation.character_mask_config
+	CharacterMaskConfig *CharacterMaskConfig `json:"characterMaskConfig,omitempty"`
+
+	// Ffx-Fpe. Strongly discouraged, consider using CryptoDeterministicConfig
+	//  instead. Fpe is computationally expensive incurring latency costs.
+	// +kcc:proto:field=google.privacy.dlp.v2.PrimitiveTransformation.crypto_replace_ffx_fpe_config
+	CryptoReplaceFfxFpeConfig *CryptoReplaceFfxFpeConfig `json:"cryptoReplaceFfxFpeConfig,omitempty"`
+
+	// Fixed size bucketing
+	// +kcc:proto:field=google.privacy.dlp.v2.PrimitiveTransformation.fixed_size_bucketing_config
+	FixedSizeBucketingConfig *FixedSizeBucketingConfig `json:"fixedSizeBucketingConfig,omitempty"`
+
+	// Bucketing
+	// +kcc:proto:field=google.privacy.dlp.v2.PrimitiveTransformation.bucketing_config
+	BucketingConfig *BucketingConfig `json:"bucketingConfig,omitempty"`
+
+	// Replace with infotype
+	// +kcc:proto:field=google.privacy.dlp.v2.PrimitiveTransformation.replace_with_info_type_config
+	ReplaceWithInfoTypeConfig *ReplaceWithInfoTypeConfig `json:"replaceWithInfoTypeConfig,omitempty"`
+
+	// Time extraction
+	// +kcc:proto:field=google.privacy.dlp.v2.PrimitiveTransformation.time_part_config
+	TimePartConfig *TimePartConfig `json:"timePartConfig,omitempty"`
+
+	// Crypto
+	// +kcc:proto:field=google.privacy.dlp.v2.PrimitiveTransformation.crypto_hash_config
+	CryptoHashConfig *CryptoHashConfig `json:"cryptoHashConfig,omitempty"`
+
+	// Date Shift
+	// +kcc:proto:field=google.privacy.dlp.v2.PrimitiveTransformation.date_shift_config
+	DateShiftConfig *DateShiftConfig `json:"dateShiftConfig,omitempty"`
+
+	// Deterministic Crypto
+	// +kcc:proto:field=google.privacy.dlp.v2.PrimitiveTransformation.crypto_deterministic_config
+	CryptoDeterministicConfig *CryptoDeterministicConfig `json:"cryptoDeterministicConfig,omitempty"`
+
+	// Replace with a value randomly drawn (with replacement) from a dictionary.
+	// +kcc:proto:field=google.privacy.dlp.v2.PrimitiveTransformation.replace_dictionary_config
+	ReplaceDictionaryConfig *ReplaceDictionaryConfig `json:"replaceDictionaryConfig,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.PrivacyMetric
+type PrivacyMetric struct {
+	// Numerical stats
+	// +kcc:proto:field=google.privacy.dlp.v2.PrivacyMetric.numerical_stats_config
+	NumericalStatsConfig *PrivacyMetric_NumericalStatsConfig `json:"numericalStatsConfig,omitempty"`
+
+	// Categorical stats
+	// +kcc:proto:field=google.privacy.dlp.v2.PrivacyMetric.categorical_stats_config
+	CategoricalStatsConfig *PrivacyMetric_CategoricalStatsConfig `json:"categoricalStatsConfig,omitempty"`
+
+	// K-anonymity
+	// +kcc:proto:field=google.privacy.dlp.v2.PrivacyMetric.k_anonymity_config
+	KAnonymityConfig *PrivacyMetric_KAnonymityConfig `json:"kAnonymityConfig,omitempty"`
+
+	// l-diversity
+	// +kcc:proto:field=google.privacy.dlp.v2.PrivacyMetric.l_diversity_config
+	LDiversityConfig *PrivacyMetric_LDiversityConfig `json:"lDiversityConfig,omitempty"`
+
+	// k-map
+	// +kcc:proto:field=google.privacy.dlp.v2.PrivacyMetric.k_map_estimation_config
+	KMapEstimationConfig *PrivacyMetric_KMapEstimationConfig `json:"kMapEstimationConfig,omitempty"`
+
+	// delta-presence
+	// +kcc:proto:field=google.privacy.dlp.v2.PrivacyMetric.delta_presence_estimation_config
+	DeltaPresenceEstimationConfig *PrivacyMetric_DeltaPresenceEstimationConfig `json:"deltaPresenceEstimationConfig,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.PrivacyMetric.CategoricalStatsConfig
+type PrivacyMetric_CategoricalStatsConfig struct {
+	// Field to compute categorical stats on. All column types are
+	//  supported except for arrays and structs. However, it may be more
+	//  informative to use NumericalStats when the field type is supported,
+	//  depending on the data.
+	// +kcc:proto:field=google.privacy.dlp.v2.PrivacyMetric.CategoricalStatsConfig.field
+	Field *FieldID `json:"field,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.PrivacyMetric.DeltaPresenceEstimationConfig
+type PrivacyMetric_DeltaPresenceEstimationConfig struct {
+	// Required. Fields considered to be quasi-identifiers. No two fields can
+	//  have the same tag.
+	// +kcc:proto:field=google.privacy.dlp.v2.PrivacyMetric.DeltaPresenceEstimationConfig.quasi_ids
+	// +required
+	QuasiIDs []QuasiID `json:"quasiIDs,omitempty"`
+
+	// ISO 3166-1 alpha-2 region code to use in the statistical modeling.
+	//  Set if no column is tagged with a region-specific InfoType (like
+	//  US_ZIP_5) or a region code.
+	// +kcc:proto:field=google.privacy.dlp.v2.PrivacyMetric.DeltaPresenceEstimationConfig.region_code
+	RegionCode *string `json:"regionCode,omitempty"`
+
+	// Several auxiliary tables can be used in the analysis. Each custom_tag
+	//  used to tag a quasi-identifiers field must appear in exactly one
+	//  field of one auxiliary table.
+	// +kcc:proto:field=google.privacy.dlp.v2.PrivacyMetric.DeltaPresenceEstimationConfig.auxiliary_tables
+	AuxiliaryTables []StatisticalTable `json:"auxiliaryTables,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.PrivacyMetric.KAnonymityConfig
+type PrivacyMetric_KAnonymityConfig struct {
+	// Set of fields to compute k-anonymity over. When multiple fields are
+	//  specified, they are considered a single composite key. Structs and
+	//  repeated data types are not supported; however, nested fields are
+	//  supported so long as they are not structs themselves or nested within
+	//  a repeated field.
+	// +kcc:proto:field=google.privacy.dlp.v2.PrivacyMetric.KAnonymityConfig.quasi_ids
+	QuasiIDs []FieldID `json:"quasiIDs,omitempty"`
+
+	// Message indicating that multiple rows might be associated to a
+	//  single individual. If the same entity_id is associated to multiple
+	//  quasi-identifier tuples over distinct rows, we consider the entire
+	//  collection of tuples as the composite quasi-identifier. This collection
+	//  is a multiset: the order in which the different tuples appear in the
+	//  dataset is ignored, but their frequency is taken into account.
+	//
+	//  Important note: a maximum of 1000 rows can be associated to a single
+	//  entity ID. If more rows are associated with the same entity ID, some
+	//  might be ignored.
+	// +kcc:proto:field=google.privacy.dlp.v2.PrivacyMetric.KAnonymityConfig.entity_id
+	EntityID *EntityID `json:"entityID,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.PrivacyMetric.KMapEstimationConfig
+type PrivacyMetric_KMapEstimationConfig struct {
+	// Required. Fields considered to be quasi-identifiers. No two columns can
+	//  have the same tag.
+	// +kcc:proto:field=google.privacy.dlp.v2.PrivacyMetric.KMapEstimationConfig.quasi_ids
+	// +required
+	QuasiIDs []PrivacyMetric_KMapEstimationConfig_TaggedField `json:"quasiIDs,omitempty"`
+
+	// ISO 3166-1 alpha-2 region code to use in the statistical modeling.
+	//  Set if no column is tagged with a region-specific InfoType (like
+	//  US_ZIP_5) or a region code.
+	// +kcc:proto:field=google.privacy.dlp.v2.PrivacyMetric.KMapEstimationConfig.region_code
+	RegionCode *string `json:"regionCode,omitempty"`
+
+	// Several auxiliary tables can be used in the analysis. Each custom_tag
+	//  used to tag a quasi-identifiers column must appear in exactly one column
+	//  of one auxiliary table.
+	// +kcc:proto:field=google.privacy.dlp.v2.PrivacyMetric.KMapEstimationConfig.auxiliary_tables
+	AuxiliaryTables []PrivacyMetric_KMapEstimationConfig_AuxiliaryTable `json:"auxiliaryTables,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.PrivacyMetric.KMapEstimationConfig.AuxiliaryTable
+type PrivacyMetric_KMapEstimationConfig_AuxiliaryTable struct {
+	// Required. Auxiliary table location.
+	// +kcc:proto:field=google.privacy.dlp.v2.PrivacyMetric.KMapEstimationConfig.AuxiliaryTable.table
+	// +required
+	Table *BigQueryTable `json:"table,omitempty"`
+
+	// Required. Quasi-identifier columns.
+	// +kcc:proto:field=google.privacy.dlp.v2.PrivacyMetric.KMapEstimationConfig.AuxiliaryTable.quasi_ids
+	// +required
+	QuasiIDs []PrivacyMetric_KMapEstimationConfig_AuxiliaryTable_QuasiIDField `json:"quasiIDs,omitempty"`
+
+	// Required. The relative frequency column must contain a floating-point
+	//  number between 0 and 1 (inclusive). Null values are assumed to be zero.
+	// +kcc:proto:field=google.privacy.dlp.v2.PrivacyMetric.KMapEstimationConfig.AuxiliaryTable.relative_frequency
+	// +required
+	RelativeFrequency *FieldID `json:"relativeFrequency,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.PrivacyMetric.KMapEstimationConfig.AuxiliaryTable.QuasiIdField
+type PrivacyMetric_KMapEstimationConfig_AuxiliaryTable_QuasiIDField struct {
+	// Identifies the column.
+	// +kcc:proto:field=google.privacy.dlp.v2.PrivacyMetric.KMapEstimationConfig.AuxiliaryTable.QuasiIdField.field
+	Field *FieldID `json:"field,omitempty"`
+
+	// A auxiliary field.
+	// +kcc:proto:field=google.privacy.dlp.v2.PrivacyMetric.KMapEstimationConfig.AuxiliaryTable.QuasiIdField.custom_tag
+	CustomTag *string `json:"customTag,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.PrivacyMetric.KMapEstimationConfig.TaggedField
+type PrivacyMetric_KMapEstimationConfig_TaggedField struct {
+	// Required. Identifies the column.
+	// +kcc:proto:field=google.privacy.dlp.v2.PrivacyMetric.KMapEstimationConfig.TaggedField.field
+	// +required
+	Field *FieldID `json:"field,omitempty"`
+
+	// A column can be tagged with a InfoType to use the relevant public
+	//  dataset as a statistical model of population, if available. We
+	//  currently support US ZIP codes, region codes, ages and genders.
+	//  To programmatically obtain the list of supported InfoTypes, use
+	//  ListInfoTypes with the supported_by=RISK_ANALYSIS filter.
+	// +kcc:proto:field=google.privacy.dlp.v2.PrivacyMetric.KMapEstimationConfig.TaggedField.info_type
+	InfoType *InfoType `json:"infoType,omitempty"`
+
+	// A column can be tagged with a custom tag. In this case, the user must
+	//  indicate an auxiliary table that contains statistical information on
+	//  the possible values of this column (below).
+	// +kcc:proto:field=google.privacy.dlp.v2.PrivacyMetric.KMapEstimationConfig.TaggedField.custom_tag
+	CustomTag *string `json:"customTag,omitempty"`
+
+	// If no semantic tag is indicated, we infer the statistical model from
+	//  the distribution of values in the input data
+	// +kcc:proto:field=google.privacy.dlp.v2.PrivacyMetric.KMapEstimationConfig.TaggedField.inferred
+	Inferred *Empty `json:"inferred,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.PrivacyMetric.LDiversityConfig
+type PrivacyMetric_LDiversityConfig struct {
+	// Set of quasi-identifiers indicating how equivalence classes are
+	//  defined for the l-diversity computation. When multiple fields are
+	//  specified, they are considered a single composite key.
+	// +kcc:proto:field=google.privacy.dlp.v2.PrivacyMetric.LDiversityConfig.quasi_ids
+	QuasiIDs []FieldID `json:"quasiIDs,omitempty"`
+
+	// Sensitive field for computing the l-value.
+	// +kcc:proto:field=google.privacy.dlp.v2.PrivacyMetric.LDiversityConfig.sensitive_attribute
+	SensitiveAttribute *FieldID `json:"sensitiveAttribute,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.PrivacyMetric.NumericalStatsConfig
+type PrivacyMetric_NumericalStatsConfig struct {
+	// Field to compute numerical stats on. Supported types are
+	//  integer, float, date, datetime, timestamp, time.
+	// +kcc:proto:field=google.privacy.dlp.v2.PrivacyMetric.NumericalStatsConfig.field
+	Field *FieldID `json:"field,omitempty"`
+}
 
 // +kcc:proto=google.privacy.dlp.v2.ProcessingLocation
 type ProcessingLocation struct {
@@ -1875,6 +3526,136 @@ type ProcessingLocation_ImageFallbackLocation struct {
 type ProcessingLocation_MultiRegionProcessing struct {
 }
 
+// +kcc:proto=google.privacy.dlp.v2.QuasiId
+type QuasiID struct {
+	// Required. Identifies the column.
+	// +kcc:proto:field=google.privacy.dlp.v2.QuasiId.field
+	// +required
+	Field *FieldID `json:"field,omitempty"`
+
+	// A column can be tagged with a InfoType to use the relevant public
+	//  dataset as a statistical model of population, if available. We
+	//  currently support US ZIP codes, region codes, ages and genders.
+	//  To programmatically obtain the list of supported InfoTypes, use
+	//  ListInfoTypes with the supported_by=RISK_ANALYSIS filter.
+	// +kcc:proto:field=google.privacy.dlp.v2.QuasiId.info_type
+	InfoType *InfoType `json:"infoType,omitempty"`
+
+	// A column can be tagged with a custom tag. In this case, the user must
+	//  indicate an auxiliary table that contains statistical information on
+	//  the possible values of this column (below).
+	// +kcc:proto:field=google.privacy.dlp.v2.QuasiId.custom_tag
+	CustomTag *string `json:"customTag,omitempty"`
+
+	// If no semantic tag is indicated, we infer the statistical model from
+	//  the distribution of values in the input data
+	// +kcc:proto:field=google.privacy.dlp.v2.QuasiId.inferred
+	Inferred *Empty `json:"inferred,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.RecordCondition
+type RecordCondition struct {
+	// An expression.
+	// +kcc:proto:field=google.privacy.dlp.v2.RecordCondition.expressions
+	Expressions *RecordCondition_Expressions `json:"expressions,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.RecordCondition.Condition
+type RecordCondition_Condition struct {
+	// Required. Field within the record this condition is evaluated against.
+	// +kcc:proto:field=google.privacy.dlp.v2.RecordCondition.Condition.field
+	// +required
+	Field *FieldID `json:"field,omitempty"`
+
+	// Required. Operator used to compare the field or infoType to the value.
+	// +kcc:proto:field=google.privacy.dlp.v2.RecordCondition.Condition.operator
+	// +required
+	Operator *string `json:"operator,omitempty"`
+
+	// Value to compare against. [Mandatory, except for `EXISTS` tests.]
+	// +kcc:proto:field=google.privacy.dlp.v2.RecordCondition.Condition.value
+	Value *Value `json:"value,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.RecordCondition.Conditions
+type RecordCondition_Conditions struct {
+	// A collection of conditions.
+	// +kcc:proto:field=google.privacy.dlp.v2.RecordCondition.Conditions.conditions
+	Conditions []RecordCondition_Condition `json:"conditions,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.RecordCondition.Expressions
+type RecordCondition_Expressions struct {
+	// The operator to apply to the result of conditions. Default and currently
+	//  only supported value is `AND`.
+	// +kcc:proto:field=google.privacy.dlp.v2.RecordCondition.Expressions.logical_operator
+	LogicalOperator *string `json:"logicalOperator,omitempty"`
+
+	// Conditions to apply to the expression.
+	// +kcc:proto:field=google.privacy.dlp.v2.RecordCondition.Expressions.conditions
+	Conditions *RecordCondition_Conditions `json:"conditions,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.RecordSuppression
+type RecordSuppression struct {
+	// A condition that when it evaluates to true will result in the record being
+	//  evaluated to be suppressed from the transformed content.
+	// +kcc:proto:field=google.privacy.dlp.v2.RecordSuppression.condition
+	Condition *RecordCondition `json:"condition,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.RecordTransformations
+type RecordTransformations struct {
+	// Transform the record by applying various field transformations.
+	// +kcc:proto:field=google.privacy.dlp.v2.RecordTransformations.field_transformations
+	FieldTransformations []FieldTransformation `json:"fieldTransformations,omitempty"`
+
+	// Configuration defining which records get suppressed entirely. Records that
+	//  match any suppression rule are omitted from the output.
+	// +kcc:proto:field=google.privacy.dlp.v2.RecordTransformations.record_suppressions
+	RecordSuppressions []RecordSuppression `json:"recordSuppressions,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.RedactConfig
+type RedactConfig struct {
+}
+
+// +kcc:proto=google.privacy.dlp.v2.ReplaceDictionaryConfig
+type ReplaceDictionaryConfig struct {
+	// A list of words to select from for random replacement. The
+	//  [limits](https://cloud.google.com/sensitive-data-protection/limits) page
+	//  contains details about the size limits of dictionaries.
+	// +kcc:proto:field=google.privacy.dlp.v2.ReplaceDictionaryConfig.word_list
+	WordList *CustomInfoType_Dictionary_WordList `json:"wordList,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.ReplaceValueConfig
+type ReplaceValueConfig struct {
+	// Value to replace it with.
+	// +kcc:proto:field=google.privacy.dlp.v2.ReplaceValueConfig.new_value
+	NewValue *Value `json:"newValue,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.ReplaceWithInfoTypeConfig
+type ReplaceWithInfoTypeConfig struct {
+}
+
+// +kcc:proto=google.privacy.dlp.v2.RiskAnalysisJobConfig
+type RiskAnalysisJobConfig struct {
+	// Privacy metric to compute.
+	// +kcc:proto:field=google.privacy.dlp.v2.RiskAnalysisJobConfig.privacy_metric
+	PrivacyMetric *PrivacyMetric `json:"privacyMetric,omitempty"`
+
+	// Input dataset to compute metrics over.
+	// +kcc:proto:field=google.privacy.dlp.v2.RiskAnalysisJobConfig.source_table
+	SourceTable *BigQueryTable `json:"sourceTable,omitempty"`
+
+	// Actions to execute at the completion of the job. Are executed in the order
+	//  provided.
+	// +kcc:proto:field=google.privacy.dlp.v2.RiskAnalysisJobConfig.actions
+	Actions []Action `json:"actions,omitempty"`
+}
+
 /* found existing non-generated go type "SecretManagerCredential", skipping
 
 // +kcc:proto=google.privacy.dlp.v2.SecretManagerCredential
@@ -1901,6 +3682,129 @@ type SensitivityScore struct {
 	Score *string `json:"score,omitempty"`
 }
 
+// +kcc:proto=google.privacy.dlp.v2.StatisticalTable
+type StatisticalTable struct {
+	// Required. Auxiliary table location.
+	// +kcc:proto:field=google.privacy.dlp.v2.StatisticalTable.table
+	// +required
+	Table *BigQueryTable `json:"table,omitempty"`
+
+	// Required. Quasi-identifier columns.
+	// +kcc:proto:field=google.privacy.dlp.v2.StatisticalTable.quasi_ids
+	// +required
+	QuasiIDs []StatisticalTable_QuasiIdentifierField `json:"quasiIDs,omitempty"`
+
+	// Required. The relative frequency column must contain a floating-point
+	//  number between 0 and 1 (inclusive). Null values are assumed to be zero.
+	// +kcc:proto:field=google.privacy.dlp.v2.StatisticalTable.relative_frequency
+	// +required
+	RelativeFrequency *FieldID `json:"relativeFrequency,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.StatisticalTable.QuasiIdentifierField
+type StatisticalTable_QuasiIdentifierField struct {
+	// Identifies the column.
+	// +kcc:proto:field=google.privacy.dlp.v2.StatisticalTable.QuasiIdentifierField.field
+	Field *FieldID `json:"field,omitempty"`
+
+	// A column can be tagged with a custom tag. In this case, the user must
+	//  indicate an auxiliary table that contains statistical information on
+	//  the possible values of this column (below).
+	// +kcc:proto:field=google.privacy.dlp.v2.StatisticalTable.QuasiIdentifierField.custom_tag
+	CustomTag *string `json:"customTag,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.StorageConfig
+type StorageConfig struct {
+	// Google Cloud Datastore options.
+	// +kcc:proto:field=google.privacy.dlp.v2.StorageConfig.datastore_options
+	DatastoreOptions *DatastoreOptions `json:"datastoreOptions,omitempty"`
+
+	// Cloud Storage options.
+	// +kcc:proto:field=google.privacy.dlp.v2.StorageConfig.cloud_storage_options
+	CloudStorageOptions *CloudStorageOptions `json:"cloudStorageOptions,omitempty"`
+
+	// BigQuery options.
+	// +kcc:proto:field=google.privacy.dlp.v2.StorageConfig.big_query_options
+	BigQueryOptions *BigQueryOptions `json:"bigQueryOptions,omitempty"`
+
+	// Hybrid inspection options.
+	// +kcc:proto:field=google.privacy.dlp.v2.StorageConfig.hybrid_options
+	HybridOptions *HybridOptions `json:"hybridOptions,omitempty"`
+
+	// Configuration of the timespan of the items to include in scanning.
+	// +kcc:proto:field=google.privacy.dlp.v2.StorageConfig.timespan_config
+	TimespanConfig *StorageConfig_TimespanConfig `json:"timespanConfig,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.StorageConfig.TimespanConfig
+type StorageConfig_TimespanConfig struct {
+	// Exclude files, tables, or rows older than this value.
+	//  If not set, no lower time limit is applied.
+	// +kcc:proto:field=google.privacy.dlp.v2.StorageConfig.TimespanConfig.start_time
+	StartTime *string `json:"startTime,omitempty"`
+
+	// Exclude files, tables, or rows newer than this value.
+	//  If not set, no upper time limit is applied.
+	// +kcc:proto:field=google.privacy.dlp.v2.StorageConfig.TimespanConfig.end_time
+	EndTime *string `json:"endTime,omitempty"`
+
+	// Specification of the field containing the timestamp of scanned items.
+	//  Used for data sources like Datastore and BigQuery.
+	//
+	//  **For BigQuery**
+	//
+	//  If this value is not specified and the table was modified between the
+	//  given start and end times, the entire table will be scanned. If this
+	//  value is specified, then rows are filtered based on the given start and
+	//  end times. Rows with a `NULL` value in the provided BigQuery column are
+	//  skipped.
+	//  Valid data types of the provided BigQuery column are: `INTEGER`, `DATE`,
+	//  `TIMESTAMP`, and `DATETIME`.
+	//
+	//  If your BigQuery table is [partitioned at ingestion
+	//  time](https://cloud.google.com/bigquery/docs/partitioned-tables#ingestion_time),
+	//  you can use any of the following pseudo-columns as your timestamp field.
+	//  When used with Cloud DLP, these pseudo-column names are case sensitive.
+	//
+	//  - `_PARTITIONTIME`
+	//  - `_PARTITIONDATE`
+	//  - `_PARTITION_LOAD_TIME`
+	//
+	//  **For Datastore**
+	//
+	//  If this value is specified, then entities are filtered based on the given
+	//  start and end times. If an entity does not contain the provided timestamp
+	//  property or contains empty or invalid values, then it is included.
+	//  Valid data types of the provided timestamp property are: `TIMESTAMP`.
+	//
+	//  See the
+	//  [known
+	//  issue](https://cloud.google.com/sensitive-data-protection/docs/known-issues#bq-timespan)
+	//  related to this operation.
+	// +kcc:proto:field=google.privacy.dlp.v2.StorageConfig.TimespanConfig.timestamp_field
+	TimestampField *FieldID `json:"timestampField,omitempty"`
+
+	// When the job is started by a JobTrigger we will automatically figure out
+	//  a valid start_time to avoid scanning files that have not been modified
+	//  since the last time the JobTrigger executed. This will be based on the
+	//  time of the execution of the last run of the JobTrigger or the timespan
+	//  end_time used in the last run of the JobTrigger.
+	//
+	//  **For BigQuery**
+	//
+	//  Inspect jobs triggered by automatic population will scan data that is at
+	//  least three hours old when the job starts. This is because streaming
+	//  buffer rows are not read during inspection and reading up to the current
+	//  timestamp will result in skipped rows.
+	//
+	//  See the [known
+	//  issue](https://cloud.google.com/sensitive-data-protection/docs/known-issues#recently-streamed-data)
+	//  related to this operation.
+	// +kcc:proto:field=google.privacy.dlp.v2.StorageConfig.TimespanConfig.enable_auto_population_of_timespan_config
+	EnableAutoPopulationOfTimespanConfig *bool `json:"enableAutoPopulationOfTimespanConfig,omitempty"`
+}
+
 // +kcc:proto=google.privacy.dlp.v2.StoredType
 type StoredType struct {
 	// Resource name of the requested `StoredInfoType`, for example
@@ -1913,6 +3817,16 @@ type StoredType struct {
 	//  inspection was created. Output-only field, populated by the system.
 	// +kcc:proto:field=google.privacy.dlp.v2.StoredType.create_time
 	CreateTime *string `json:"createTime,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.TableOptions
+type TableOptions struct {
+	// The columns that are the primary keys for table objects included in
+	//  ContentItem. A copy of this cell's value will stored alongside alongside
+	//  each finding so that the finding can be traced to the specific row it came
+	//  from. No more than 3 may be provided.
+	// +kcc:proto:field=google.privacy.dlp.v2.TableOptions.identifying_fields
+	IdentifyingFields []FieldID `json:"identifyingFields,omitempty"`
 }
 
 // +kcc:proto=google.privacy.dlp.v2.TableReference
@@ -1959,6 +3873,140 @@ type TagFilters struct {
 	TagFilters []TagFilter `json:"tagFilters,omitempty"`
 }
 */
+
+// +kcc:proto=google.privacy.dlp.v2.TimePartConfig
+type TimePartConfig struct {
+	// The part of the time to keep.
+	// +kcc:proto:field=google.privacy.dlp.v2.TimePartConfig.part_to_extract
+	PartToExtract *string `json:"partToExtract,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.TransformationConfig
+type TransformationConfig struct {
+	// De-identify template.
+	//  If this template is specified, it will serve as the default de-identify
+	//  template. This template cannot contain `record_transformations` since it
+	//  can be used for unstructured content such as free-form text files. If this
+	//  template is not set, a default `ReplaceWithInfoTypeConfig` will be used to
+	//  de-identify unstructured content.
+	// +kcc:proto:field=google.privacy.dlp.v2.TransformationConfig.deidentify_template
+	DeidentifyTemplate *string `json:"deidentifyTemplate,omitempty"`
+
+	// Structured de-identify template.
+	//  If this template is specified, it will serve as the de-identify template
+	//  for structured content such as delimited files and tables. If this template
+	//  is not set but the `deidentify_template` is set, then `deidentify_template`
+	//  will also apply to the structured content. If neither template is set, a
+	//  default `ReplaceWithInfoTypeConfig` will be used to de-identify structured
+	//  content.
+	// +kcc:proto:field=google.privacy.dlp.v2.TransformationConfig.structured_deidentify_template
+	StructuredDeidentifyTemplate *string `json:"structuredDeidentifyTemplate,omitempty"`
+
+	// Image redact template.
+	//  If this template is specified, it will serve as the de-identify template
+	//  for images. If this template is not set, all findings in the image will be
+	//  redacted with a black box.
+	// +kcc:proto:field=google.privacy.dlp.v2.TransformationConfig.image_redact_template
+	ImageRedactTemplate *string `json:"imageRedactTemplate,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.TransformationDetailsStorageConfig
+type TransformationDetailsStorageConfig struct {
+	// The BigQuery table in which to store the output. This may be an existing
+	//  table or in a new table in an existing dataset.
+	//  If table_id is not set a new one will be generated for you with the
+	//  following format:
+	//  dlp_googleapis_transformation_details_yyyy_mm_dd_[dlp_job_id]. Pacific
+	//  time zone will be used for generating the date details.
+	// +kcc:proto:field=google.privacy.dlp.v2.TransformationDetailsStorageConfig.table
+	Table *BigQueryTable `json:"table,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.TransformationErrorHandling
+type TransformationErrorHandling struct {
+	// Throw an error
+	// +kcc:proto:field=google.privacy.dlp.v2.TransformationErrorHandling.throw_error
+	ThrowError *TransformationErrorHandling_ThrowError `json:"throwError,omitempty"`
+
+	// Ignore errors
+	// +kcc:proto:field=google.privacy.dlp.v2.TransformationErrorHandling.leave_untransformed
+	LeaveUntransformed *TransformationErrorHandling_LeaveUntransformed `json:"leaveUntransformed,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.TransformationErrorHandling.LeaveUntransformed
+type TransformationErrorHandling_LeaveUntransformed struct {
+}
+
+// +kcc:proto=google.privacy.dlp.v2.TransformationErrorHandling.ThrowError
+type TransformationErrorHandling_ThrowError struct {
+}
+
+// +kcc:proto=google.privacy.dlp.v2.TransientCryptoKey
+type TransientCryptoKey struct {
+	// Required. Name of the key.
+	//  This is an arbitrary string used to differentiate different keys.
+	//  A unique key is generated per name: two separate `TransientCryptoKey`
+	//  protos share the same generated key if their names are the same.
+	//  When the data crypto key is generated, this name is not used in any way
+	//  (repeating the api call will result in a different key being generated).
+	// +kcc:proto:field=google.privacy.dlp.v2.TransientCryptoKey.name
+	// +required
+	Name *string `json:"name,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.UnwrappedCryptoKey
+type UnwrappedCryptoKey struct {
+	// Required. A 128/192/256 bit key.
+	// +kcc:proto:field=google.privacy.dlp.v2.UnwrappedCryptoKey.key
+	// +required
+	Key []byte `json:"key,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.Value
+type Value struct {
+	// integer
+	// +kcc:proto:field=google.privacy.dlp.v2.Value.integer_value
+	IntegerValue *int64 `json:"integerValue,omitempty"`
+
+	// float
+	// +kcc:proto:field=google.privacy.dlp.v2.Value.float_value
+	FloatValue *float64 `json:"floatValue,omitempty"`
+
+	// string
+	// +kcc:proto:field=google.privacy.dlp.v2.Value.string_value
+	StringValue *string `json:"stringValue,omitempty"`
+
+	// boolean
+	// +kcc:proto:field=google.privacy.dlp.v2.Value.boolean_value
+	BooleanValue *bool `json:"booleanValue,omitempty"`
+
+	// timestamp
+	// +kcc:proto:field=google.privacy.dlp.v2.Value.timestamp_value
+	TimestampValue *string `json:"timestampValue,omitempty"`
+
+	// time of day
+	// +kcc:proto:field=google.privacy.dlp.v2.Value.time_value
+	TimeValue *TimeOfDay `json:"timeValue,omitempty"`
+
+	// date
+	// +kcc:proto:field=google.privacy.dlp.v2.Value.date_value
+	DateValue *Date `json:"dateValue,omitempty"`
+
+	// day of week
+	// +kcc:proto:field=google.privacy.dlp.v2.Value.day_of_week_value
+	DayOfWeekValue *string `json:"dayOfWeekValue,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.ValueFrequency
+type ValueFrequency struct {
+	// A value contained in the field in question.
+	// +kcc:proto:field=google.privacy.dlp.v2.ValueFrequency.value
+	Value *Value `json:"value,omitempty"`
+
+	// How many times the value is contained in the field.
+	// +kcc:proto:field=google.privacy.dlp.v2.ValueFrequency.count
+	Count *int64 `json:"count,omitempty"`
+}
 
 // +kcc:proto=google.privacy.dlp.v2.VertexDatasetCollection
 type VertexDatasetCollection struct {
@@ -2019,6 +4067,53 @@ type VertexDatasetResourceReference struct {
 type Empty struct {
 }
 
+// +kcc:proto=google.type.Date
+type Date struct {
+	// Year of the date. Must be from 1 to 9999, or 0 to specify a date without
+	//  a year.
+	// +kcc:proto:field=google.type.Date.year
+	Year *int32 `json:"year,omitempty"`
+
+	// Month of a year. Must be from 1 to 12, or 0 to specify a year without a
+	//  month and day.
+	// +kcc:proto:field=google.type.Date.month
+	Month *int32 `json:"month,omitempty"`
+
+	// Day of a month. Must be from 1 to 31 and valid for the year and month, or 0
+	//  to specify a year by itself or a year and month where the day isn't
+	//  significant.
+	// +kcc:proto:field=google.type.Date.day
+	Day *int32 `json:"day,omitempty"`
+}
+
+// +kcc:proto=google.type.TimeOfDay
+type TimeOfDay struct {
+	// Hours of day in 24 hour format. Should be from 0 to 23. An API may choose
+	//  to allow the value "24:00:00" for scenarios like business closing time.
+	// +kcc:proto:field=google.type.TimeOfDay.hours
+	Hours *int32 `json:"hours,omitempty"`
+
+	// Minutes of hour of day. Must be from 0 to 59.
+	// +kcc:proto:field=google.type.TimeOfDay.minutes
+	Minutes *int32 `json:"minutes,omitempty"`
+
+	// Seconds of minutes of the time. Must normally be from 0 to 59. An API may
+	//  allow the value 60 if it allows leap-seconds.
+	// +kcc:proto:field=google.type.TimeOfDay.seconds
+	Seconds *int32 `json:"seconds,omitempty"`
+
+	// Fractions of seconds in nanoseconds. Must be from 0 to 999,999,999.
+	// +kcc:proto:field=google.type.TimeOfDay.nanos
+	Nanos *int32 `json:"nanos,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.privacy.dlp.v2.ActionDetails
+type ActionDetailsObservedState struct {
+	// Outcome of a de-identification action.
+	// +kcc:proto:field=google.privacy.dlp.v2.ActionDetails.deidentify_details
+	DeidentifyDetails *DeidentifyDataSourceDetailsObservedState `json:"deidentifyDetails,omitempty"`
+}
+
 /* found existing non-generated go type with proto tag "google.privacy.dlp.v2.Connection", skipping
 
 // +kcc:observedstate:proto=google.privacy.dlp.v2.Connection
@@ -2073,6 +4168,51 @@ type DataSourceTypeObservedState struct {
 	DataSource *string `json:"dataSource,omitempty"`
 }
 
+// +kcc:observedstate:proto=google.privacy.dlp.v2.DeidentifyDataSourceDetails
+type DeidentifyDataSourceDetailsObservedState struct {
+	// De-identification config used for the request.
+	// +kcc:proto:field=google.privacy.dlp.v2.DeidentifyDataSourceDetails.requested_options
+	RequestedOptions *DeidentifyDataSourceDetails_RequestedDeidentifyOptionsObservedState `json:"requestedOptions,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.privacy.dlp.v2.DeidentifyDataSourceDetails.RequestedDeidentifyOptions
+type DeidentifyDataSourceDetails_RequestedDeidentifyOptionsObservedState struct {
+	// Snapshot of the state of the `DeidentifyTemplate` from the
+	//  [Deidentify][google.privacy.dlp.v2.Action.Deidentify] action at the time
+	//  this job was run.
+	// +kcc:proto:field=google.privacy.dlp.v2.DeidentifyDataSourceDetails.RequestedDeidentifyOptions.snapshot_deidentify_template
+	SnapshotDeidentifyTemplate *DeidentifyTemplateObservedState `json:"snapshotDeidentifyTemplate,omitempty"`
+
+	// Snapshot of the state of the structured `DeidentifyTemplate` from the
+	//  `Deidentify` action at the time this job was run.
+	// +kcc:proto:field=google.privacy.dlp.v2.DeidentifyDataSourceDetails.RequestedDeidentifyOptions.snapshot_structured_deidentify_template
+	SnapshotStructuredDeidentifyTemplate *DeidentifyTemplateObservedState `json:"snapshotStructuredDeidentifyTemplate,omitempty"`
+
+	// Snapshot of the state of the image transformation `DeidentifyTemplate`
+	//  from the `Deidentify` action at the time this job was run.
+	// +kcc:proto:field=google.privacy.dlp.v2.DeidentifyDataSourceDetails.RequestedDeidentifyOptions.snapshot_image_redact_template
+	SnapshotImageRedactTemplate *DeidentifyTemplateObservedState `json:"snapshotImageRedactTemplate,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.privacy.dlp.v2.DeidentifyTemplate
+type DeidentifyTemplateObservedState struct {
+	// Output only. The template name.
+	//
+	//  The template will have one of the following formats:
+	//  `projects/PROJECT_ID/deidentifyTemplates/TEMPLATE_ID` OR
+	//  `organizations/ORGANIZATION_ID/deidentifyTemplates/TEMPLATE_ID`
+	// +kcc:proto:field=google.privacy.dlp.v2.DeidentifyTemplate.name
+	Name *string `json:"name,omitempty"`
+
+	// Output only. The creation timestamp of an inspectTemplate.
+	// +kcc:proto:field=google.privacy.dlp.v2.DeidentifyTemplate.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// Output only. The last update timestamp of an inspectTemplate.
+	// +kcc:proto:field=google.privacy.dlp.v2.DeidentifyTemplate.update_time
+	UpdateTime *string `json:"updateTime,omitempty"`
+}
+
 /* found existing non-generated go type with proto tag "google.privacy.dlp.v2.DiscoveryConfig", skipping
 
 // +kcc:observedstate:proto=google.privacy.dlp.v2.DiscoveryConfig
@@ -2108,6 +4248,58 @@ type DiscoveryTargetObservedState struct {
 	//  will be the one applied.
 	// +kcc:proto:field=google.privacy.dlp.v2.DiscoveryTarget.other_cloud_target
 	OtherCloudTarget *OtherCloudDiscoveryTargetObservedState `json:"otherCloudTarget,omitempty"`
+}
+
+/* found existing non-generated go type with proto tag "google.privacy.dlp.v2.DlpJob", skipping
+
+// +kcc:observedstate:proto=google.privacy.dlp.v2.DlpJob
+type DlpJobObservedState struct {
+	// Results from inspecting a data source.
+	// +kcc:proto:field=google.privacy.dlp.v2.DlpJob.inspect_details
+	InspectDetails *InspectDataSourceDetailsObservedState `json:"inspectDetails,omitempty"`
+
+	// Time when the job was created.
+	// +kcc:proto:field=google.privacy.dlp.v2.DlpJob.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// Events that should occur after the job has completed.
+	// +kcc:proto:field=google.privacy.dlp.v2.DlpJob.action_details
+	ActionDetails []ActionDetailsObservedState `json:"actionDetails,omitempty"`
+}
+*/
+
+// +kcc:observedstate:proto=google.privacy.dlp.v2.InspectDataSourceDetails
+type InspectDataSourceDetailsObservedState struct {
+	// The configuration used for this job.
+	// +kcc:proto:field=google.privacy.dlp.v2.InspectDataSourceDetails.requested_options
+	RequestedOptions *InspectDataSourceDetails_RequestedOptionsObservedState `json:"requestedOptions,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.privacy.dlp.v2.InspectDataSourceDetails.RequestedOptions
+type InspectDataSourceDetails_RequestedOptionsObservedState struct {
+	// If run with an InspectTemplate, a snapshot of its state at the time of
+	//  this run.
+	// +kcc:proto:field=google.privacy.dlp.v2.InspectDataSourceDetails.RequestedOptions.snapshot_inspect_template
+	SnapshotInspectTemplate *InspectTemplateObservedState `json:"snapshotInspectTemplate,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.privacy.dlp.v2.InspectTemplate
+type InspectTemplateObservedState struct {
+	// Output only. The template name.
+	//
+	//  The template will have one of the following formats:
+	//  `projects/PROJECT_ID/inspectTemplates/TEMPLATE_ID` OR
+	//  `organizations/ORGANIZATION_ID/inspectTemplates/TEMPLATE_ID`;
+	// +kcc:proto:field=google.privacy.dlp.v2.InspectTemplate.name
+	Name *string `json:"name,omitempty"`
+
+	// Output only. The creation timestamp of an inspectTemplate.
+	// +kcc:proto:field=google.privacy.dlp.v2.InspectTemplate.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// Output only. The last update timestamp of an inspectTemplate.
+	// +kcc:proto:field=google.privacy.dlp.v2.InspectTemplate.update_time
+	UpdateTime *string `json:"updateTime,omitempty"`
 }
 
 // +kcc:observedstate:proto=google.privacy.dlp.v2.OtherCloudDiscoveryTarget

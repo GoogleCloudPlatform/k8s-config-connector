@@ -284,32 +284,6 @@ OK
 
 ---
 
-GRPC /google.cloud.aiplatform.v1.MetadataService/GetExecution
-
-{
-  "name": "projects/${projectId}/locations/us-central1/metadataStores/metadatastore${uniqueId}/executions/aiplatformexecution-${uniqueId}"
-}
-
-OK
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "description": "An updated test execution for AIPlatformExecution",
-  "displayName": "Maximal Execution Updated",
-  "etag": "abcdef0123A=",
-  "metadata": {
-    "input_param": "value2",
-    "key2": 456
-  },
-  "name": "projects/${projectNumber}/locations/us-central1/metadataStores/metadatastore${uniqueId}/executions/aiplatformexecution-${uniqueId}",
-  "schemaTitle": "system.ContainerExecution",
-  "schemaVersion": "0.0.1",
-  "state": "COMPLETE",
-  "updateTime": "2024-04-01T12:34:56.123456Z"
-}
-
----
-
 GRPC /google.cloud.aiplatform.v1.MetadataService/DeleteExecution
 
 {

@@ -85,7 +85,7 @@ X-Xss-Protection: 0
     "createTime": "2024-04-01T12:34:56.123456Z",
     "databaseType": "MYSQL",
     "encryptionConfig": {},
-    "endpointUri": "thrift://mock-endpoint:9083",
+    "endpointUri": "thrift://10.0.0.1:9083",
     "hiveMetastoreConfig": {
       "configOverrides": {
         "hive.metastore.warehouse.dir": "gs://gcs-bucket-mssvc-${uniqueId}/hive-warehouse"
@@ -206,7 +206,7 @@ X-Xss-Protection: 0
       "createTime": "2024-04-01T12:34:56.123456Z",
       "databaseType": "MYSQL",
       "encryptionConfig": {},
-      "endpointUri": "thrift://mock-endpoint:9083",
+      "endpointUri": "thrift://10.0.0.1:9083",
       "hiveMetastoreConfig": {
         "configOverrides": {
           "hive.metastore.warehouse.dir": "gs://gcs-bucket-mssvc-${uniqueId}/hive-warehouse"
@@ -223,7 +223,7 @@ X-Xss-Protection: 0
         "logFormat": "JSON"
       },
       "tier": "DEVELOPER",
-      "uid": "mssvc-${uniqueId}",
+      "uid": "111111111111111111111",
       "updateTime": "2024-04-01T12:34:56.123456Z"
     },
     "state": "ACTIVE"
@@ -257,7 +257,7 @@ X-Xss-Protection: 0
     "createTime": "2024-04-01T12:34:56.123456Z",
     "databaseType": 1,
     "encryptionConfig": {},
-    "endpointUri": "thrift://mock-endpoint:9083",
+    "endpointUri": "thrift://10.0.0.1:9083",
     "hiveMetastoreConfig": {
       "configOverrides": {
         "hive.metastore.warehouse.dir": "gs://gcs-bucket-mssvc-${uniqueId}/hive-warehouse"
@@ -274,7 +274,7 @@ X-Xss-Protection: 0
       "logFormat": 2
     },
     "tier": 1,
-    "uid": "mssvc-${uniqueId}",
+    "uid": "111111111111111111111",
     "updateTime": "2024-04-01T12:34:56.123456Z"
   },
   "state": 3
@@ -363,7 +363,7 @@ X-Xss-Protection: 0
   "createTime": "2024-04-01T12:34:56.123456Z",
   "databaseType": 1,
   "encryptionConfig": {},
-  "endpointUri": "thrift://mock-endpoint:9083",
+  "endpointUri": "thrift://10.0.0.1:9083",
   "hiveMetastoreConfig": {
     "configOverrides": {
       "hive.metastore.warehouse.dir": "gs://gcs-bucket-mssvc-${uniqueId}/hive-warehouse"

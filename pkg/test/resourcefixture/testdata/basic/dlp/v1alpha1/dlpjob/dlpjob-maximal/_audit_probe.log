@@ -1,0 +1,92 @@
+GET https://storage.googleapis.com/storage/v1/b/dlpjob-max-dep-${uniqueId}?alt=json&prettyPrint=false
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: UploadServer
+
+{
+  "etag": "abcdef0123A=",
+  "generation": "12345678901234",
+  "iamConfiguration": {
+    "bucketPolicyOnly": {
+      "enabled": false
+    },
+    "publicAccessPrevention": "inherited",
+    "uniformBucketLevelAccess": {
+      "enabled": false
+    }
+  },
+  "id": "000000000000000000000",
+  "kind": "storage#bucket",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "location": "US",
+  "locationType": "multi-region",
+  "metageneration": "1",
+  "name": "dlpjob-max-dep-${uniqueId}",
+  "projectNumber": "${projectNumber}",
+  "rpo": "DEFAULT",
+  "selfLink": "https://www.googleapis.com/storage/v1/b/dlpjob-max-dep-${uniqueId}",
+  "softDeletePolicy": {
+    "effectiveTime": "2024-04-01T12:34:56.123456Z",
+    "retentionDurationSeconds": "604800"
+  },
+  "storageClass": "STANDARD",
+  "timeCreated": "2024-04-01T12:34:56.123456Z",
+  "updated": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GET https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-central1/dlpJobs/i-dlpjob-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "endTime": "2024-04-01T12:34:56.123456Z",
+  "inspectDetails": {
+    "requestedOptions": {
+      "jobConfig": {
+        "inspectConfig": {
+          "includeQuote": true,
+          "infoTypes": [
+            {
+              "name": "EMAIL_ADDRESS"
+            },
+            {
+              "name": "PHONE_NUMBER"
+            }
+          ],
+          "limits": {
+            "maxFindingsPerRequest": 100
+          },
+          "minLikelihood": 4
+        },
+        "storageConfig": {
+          "cloudStorageOptions": {
+            "bytesLimitPerFile": "1048576",
+            "fileSet": {
+              "url": "gs://dlpjob-max-dep-${uniqueId}/*.txt"
+            },
+            "fileTypes": [
+              2
+            ],
+            "sampleMethod": 1
+          }
+        }
+      },
+      "snapshotInspectTemplate": {}
+    },
+    "result": {}
+  },
+  "lastModified": "2026-12-03T04:21:31.040123Z",
+  "name": "projects/${projectId}/locations/us-central1/dlpJobs/i-dlpjob-maximal-${uniqueId}",
+  "startTime": "2024-04-01T12:34:56.123456Z",
+  "state": 3,
+  "type": 1
+}

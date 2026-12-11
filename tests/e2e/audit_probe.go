@@ -204,6 +204,16 @@ func grpcEventToRESTProbeURL(e *test.LogEntry) (string, bool) {
 	if !ok || serviceFullName == "" || !strings.HasPrefix(methodName, "Get") {
 		return "", false
 	}
+	if serviceFullName == "google.cloud.aiplatform.v1beta1.OnlineEvaluatorService" {
+		if reqBody := e.Request.ParseBody(); reqBody != nil {
+			if name, ok := reqBody["name"].(string); ok && name != "" {
+				u := "https://aiplatform.googleapis.com/v1beta1/" + name
+				if shouldProbeURL(u) && !isListOrOperationResponse(e.Response.ParseBody()) {
+					return u, true
+				}
+			}
+		}
+	}
 	desc, err := protoregistry.GlobalFiles.FindDescriptorByName(protoreflect.FullName(serviceFullName))
 	if err != nil {
 		return "", false
@@ -246,7 +256,18 @@ func grpcEventToRESTProbeURL(e *test.LogEntry) (string, bool) {
 	if !matched {
 		return "", false
 	}
-	u := "https://" + defaultHost + path
+	host := defaultHost
+	if defaultHost == "aiplatform.googleapis.com" {
+		// Vertex AI resources are served by regional endpoints: {location}-aiplatform.googleapis.com
+		parts := strings.Split(path, "/")
+		for i, part := range parts {
+			if part == "locations" && i+1 < len(parts) && parts[i+1] != "" && parts[i+1] != "global" {
+				host = parts[i+1] + "-" + defaultHost
+				break
+			}
+		}
+	}
+	u := "https://" + host + path
 	if !shouldProbeURL(u) || isListOrOperationResponse(e.Response.ParseBody()) {
 		return "", false
 	}

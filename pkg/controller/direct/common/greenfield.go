@@ -691,6 +691,28 @@ func (r *greenfieldRefNormalizer) VisitField(path string, v any) error {
 		return nil
 	}
 
+	if smRef, ok := v.(*refs.SecretManagerSecretVersionRef); ok {
+		if smRef != nil && smRef.External == "" && smRef.Name != "" {
+			resolved, err := refs.ResolveSecretManagerSecretVersionRef(r.ctx, r.kube, r.src, smRef)
+			if err != nil {
+				return err
+			}
+			*smRef = *resolved
+		}
+		return nil
+	}
+
+	if smRef, ok := v.(*refs.SecretManagerSecretRef); ok {
+		if smRef != nil && smRef.External == "" && smRef.Name != "" {
+			resolved, err := refs.ResolveSecretManagerSecretRef(r.ctx, r.kube, r.src, smRef)
+			if err != nil {
+				return err
+			}
+			*smRef = *resolved.Ref
+		}
+		return nil
+	}
+
 	if extNorm, ok := v.(refs.ExternalNormalizer); ok {
 		if isNonEmptyExternalNormalizer(v) {
 			if _, err := extNorm.NormalizedExternal(r.ctx, r.kube, r.src.GetNamespace()); err != nil {

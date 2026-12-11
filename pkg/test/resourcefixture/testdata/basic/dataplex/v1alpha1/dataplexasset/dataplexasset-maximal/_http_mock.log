@@ -898,40 +898,6 @@ OK
 
 ---
 
-GRPC /google.cloud.dataplex.v1.DataplexService/GetZone
-
-{
-  "name": "projects/${projectId}/locations/us-central1/lakes/dplake-max-${uniqueId}/zones/dpzone-max-${uniqueId}"
-}
-
-OK
-
-{
-  "assetStatus": {
-    "updateTime": "2024-04-01T12:34:56.123456Z"
-  },
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "discoverySpec": {
-    "csvOptions": {},
-    "jsonOptions": {},
-    "schedule": ""
-  },
-  "labels": {
-    "cnrm-test": "true",
-    "managed-by-cnrm": "true"
-  },
-  "name": "projects/${projectId}/locations/us-central1/lakes/dplake-max-${uniqueId}/zones/dpzone-max-${uniqueId}",
-  "resourceSpec": {
-    "locationType": "SINGLE_REGION"
-  },
-  "state": "ACTIVE",
-  "type": "RAW",
-  "uid": "111111111111111111111",
-  "updateTime": "2024-04-01T12:34:56.123456Z"
-}
-
----
-
 GRPC /google.cloud.dataplex.v1.DataplexService/DeleteZone
 
 {
@@ -973,37 +939,6 @@ OK
   "response": {
     "@type": "type.googleapis.com/google.protobuf.Empty"
   }
-}
-
----
-
-GRPC /google.cloud.dataplex.v1.DataplexService/GetLake
-
-{
-  "name": "projects/${projectId}/locations/us-central1/lakes/dplake-max-${uniqueId}"
-}
-
-OK
-
-{
-  "assetStatus": {
-    "updateTime": "2024-04-01T12:34:56.123456Z"
-  },
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "labels": {
-    "cnrm-test": "true",
-    "managed-by-cnrm": "true"
-  },
-  "metastore": {},
-  "metastoreStatus": {
-    "state": "NONE",
-    "updateTime": "2024-04-01T12:34:56.123456Z"
-  },
-  "name": "projects/${projectId}/locations/us-central1/lakes/dplake-max-${uniqueId}",
-  "serviceAccount": "service-${projectNumber}@gcp-sa-dataplex.iam.gserviceaccount.com",
-  "state": "ACTIVE",
-  "uid": "111111111111111111111",
-  "updateTime": "2024-04-01T12:34:56.123456Z"
 }
 
 ---

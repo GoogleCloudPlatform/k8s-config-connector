@@ -167,4 +167,60 @@
   3. **Common Tool Fields**: Top-level `executionType` (`SYNCHRONOUS`) and `toolFakeConfig` (`enableFakeMode`, `codeBlock.pythonCode`) are supported on Tool and mutable in-place via `UpdateTool` with `updateMask: googleSearchTool, toolFakeConfig`.
   4. **Audit Probe & E2E Validation**: Golden HTTP logs and audit probes were recorded against real GCP project `cnrm-barni-4` for `cestool-minimal` and `cestool-maximal`, with all 7/7 automated lifecycle checks passing cleanly.
 
+### [2026-11-17] Triaging Judgement Queue and Finalizing Direct KRM Types for CESToolset
+- **Context**: Greenfield Step 1b for `CESToolset` under `ces.cnrm.cloud.google.com/v1alpha1` using `google.cloud.ces.v1` (`Toolset` proto).
+- **Observations & Decisions**:
+  1. **Parent Modeling**: `Toolset` is a child resource of `CESApp` (`projects/{project}/locations/{location}/apps/{app}/toolsets/{toolset}`). Replaced `ProjectRef` and `Location` with a single immutable, required `ParentRef *CESAppRef`. `controllerbuilder generate-identity` generated identity conformance helpers parsing `parentRef`.
+  2. **References in Shared Types**:
+     - `spec.connectorToolset`: Inlined `ConnectorToolset` struct into `cestoolset_types.go` and converted `Connection` (`string`) to `ConnectionRef *connectorsv1alpha1.ConnectorsConnectionRef`. `controllerbuilder` automatically pruned `ConnectorToolset` from `types.generated.go`.
+     - `spec.mcpToolset` & `spec.openAPIToolset`: Shared with `CESTool`, already converted to typed KCC references in `types.generated.go` during `CESTool` Step 1b (`APIKeySecretVersionRef`, `ClientSecretVersionRef`, `ServiceAccountRef`, `ServiceRef`).
+  3. **Non-GCP Fields**:
+     - `spec.connectorToolset.connectorActions[].connectionActionID` and `spec.connectorToolset.connectorActions[].entityOperation.entityID`: marked `not-applicable` as connector/entity IDs within third-party connections.
+     - `spec.mcpToolset.apiAuthentication.oauthConfig.clientID` and `spec.openAPIToolset.apiAuthentication.oauthConfig.clientID`: marked `not-applicable` as third-party OAuth client IDs.
+  4. **Etag**: Moved `etag` from `CESToolsetSpec` to `CESToolsetObservedState` and removed `cestoolsets.ces.cnrm.cloud.google.com` from `tests/apichecks/testdata/exceptions/spec_dislike_etag.txt`.
+  5. **Resolved Judgement Queue**: All 18 `CESToolset` entries in `apis/ces/judgement_queue.yaml` are triaged and resolved.
+- **Impact**: All unit tests in `apis/ces/...` and `tests/apichecks` pass cleanly.
+
+### [2026-11-20] Direct Controller, Fuzzer, and E2E Fixtures for CESToolset
+- **Context**: Implementing Greenfield Step 2 direct controller, fuzzer, and recording real-GCP E2E fixtures for `CESToolset` (`ces.cnrm.cloud.google.com/v1alpha1`).
+- **Learnings & Service Behaviors**:
+  1. **Synchronous REST CRUD**: Similar to `CESTool`, `CESToolset` CRUD operations (`CreateToolset`, `UpdateToolset`, `GetToolset`, `DeleteToolset`) in `ces.googleapis.com/v1` are synchronous REST calls returning `*cespb.Toolset` or `*emptypb.Empty` directly without LRO handling.
+  2. **OpenAPI Schema Server URL Requirement**: When using `openAPIToolset`, real GCP API validates that the OpenAPI specification string contains a non-empty `servers` block with at least one URL (e.g. `servers: [ - url: https://example.com ]`). Omitting the servers block results in HTTP 400 Bad Request (`"No server URL found in the Open API specification."`).
+  3. **Field Mutability**: `displayName`, `description`, `toolFakeConfig` (`enableFakeMode`), and `openAPIToolset` (`openAPISchema`, `ignoreUnknownFields`, `apiAuthentication.bearerTokenConfig.token`) update in-place cleanly via `UpdateToolset` with `updateMask: description, displayName, openApiToolset, toolFakeConfig`.
+  4. **Audit Probe & E2E Validation**: Golden HTTP logs and audit probes were recorded against real GCP project `cnrm-barni-4` for `cestoolset-minimal` and `cestoolset-maximal`, with all 7/7 automated lifecycle checks passing cleanly.
+
+### [2026-11-29] Triaging Judgement Queue and Finalizing Direct KRM Types for CesAgent
+- **Context**: Greenfield Step 1b for `CesAgent` under `ces.cnrm.cloud.google.com/v1alpha1` using `google.cloud.ces.v1` (`Agent` proto).
+- **Observations & Decisions**:
+  1. **Parent Modeling**: `Agent` is a child resource of `CESApp` (`projects/{project}/locations/{location}/apps/{app}/agents/{agent}`). Replaced `ProjectRef` and `Location` with a single immutable, required `ParentRef *CESAppRef`. `controllerbuilder` generated identity conformance helpers parsing `parentRef`.
+  2. **References**:
+     - `spec.childAgentRefs`: Converted to `[]CesAgentRef`.
+     - `spec.guardrailRefs`: Converted to `[]CesGuardrailRef`.
+     - `spec.toolRefs`: Converted to `[]CesToolRef`.
+     - `spec.toolsets[].toolsetRef`: Converted to `*CesToolsetRef` on `Agent_AgentToolset`.
+     - `spec.transferRules[].childAgentRef`: Converted to `*CesAgentRef` on `TransferRule`.
+     - `spec.remoteDialogflowAgent.agentRef`: Converted to `*dialogflowcxv1alpha1.DialogflowCXAgentRef` on `Agent_RemoteDialogflowAgent`.
+  3. **Etag**: Moved `etag` from `CesAgentSpec` to `CesAgentObservedState` and removed `cesagents.ces.cnrm.cloud.google.com` from `tests/apichecks/testdata/exceptions/spec_dislike_etag.txt`.
+  4. **Non-Reference Identifiers**: `remoteDialogflowAgent.environmentID`, `remoteDialogflowAgent.flowID`, and `toolsets[].toolIDs` are non-GCP sub-resource identifiers; marked `not-applicable`.
+  5. **Resolved Judgement Queue**: All 14 `CesAgent` entries in `apis/ces/judgement_queue.yaml` are triaged and resolved.
+  6. **Controller & Fuzzer Synchronization**: Regenerated controller and fuzzer using `bin/controllerbuilder generate-controller` and `generate-fuzzer` with `--prepopulate-resource`.
+- **Impact**: All unit tests in `apis/ces/...`, `pkg/fuzztesting/fuzztests/...`, and `tests/apichecks` pass cleanly.
+
+### [2026-11-29] Direct Controller, Fuzzer, and E2E Fixtures for CesAgent
+- **Context**: Implementing Greenfield Step 2 direct controller, fuzzer, and recording real-GCP E2E fixtures for `CesAgent` (`ces.cnrm.cloud.google.com/v1alpha1`).
+- **Learnings & Service Behaviors**:
+  1. **Synchronous REST CRUD**: `CreateAgent`, `UpdateAgent`, `GetAgent`, and `DeleteAgent` in `ces.googleapis.com/v1` are synchronous REST calls returning `*cespb.Agent` or `*emptypb.Empty` directly without LRO handling.
+  2. **Callback Python Function Signatures**: The CES API parses and enforces specific Python function names for each lifecycle callback hook:
+     - `beforeAgentCallbacks`: `def before_agent_callback(callback_context):`
+     - `afterAgentCallbacks`: `def after_agent_callback(callback_context):`
+     - `beforeModelCallbacks`: `def before_model_callback(callback_context, llm_request):`
+     - `afterModelCallbacks`: `def after_model_callback(callback_context, llm_response):`
+     - `beforeToolCallbacks`: `def before_tool_callback(tool, args, tool_context):`
+     - `afterToolCallbacks`: `def after_tool_callback(tool, args, tool_context, result):`
+     Using different function names (like `before_agent` or `fake_callback`) fails with HTTP 400 Bad Request (`"Failed to parse python function: Function before_agent_callback not found in code"`).
+  3. **Field Mutability & UpdateMask**: All top-level mutable fields (`displayName`, `description`, `instruction`, `modelSettings`, callbacks, `transferRules`, `childAgentRefs`, `guardrailRefs`, `toolRefs`, `toolsets`) update cleanly in-place via `UpdateAgent` with `updateMask`.
+  4. **Audit Probe & E2E Validation**: Golden HTTP logs and audit probes were recorded against real GCP project `cnrm-barni-4` for `cesagent-minimal` and `cesagent-maximal`, with 7/7 automated lifecycle checks passing cleanly.
+
+
+
 

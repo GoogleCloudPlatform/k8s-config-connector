@@ -1,0 +1,28 @@
+apiVersion: dataform.cnrm.cloud.google.com/v1alpha1
+kind: DataformWorkspace
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 1
+  labels:
+    cnrm-test: "true"
+  name: dfworkspace-max-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  disableMoves: true
+  parentRef:
+    name: dfrepo-max-${uniqueId}
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/us-central1/repositories/dfrepo-max-${uniqueId}/workspaces/dfworkspace-max-${uniqueId}
+  observedGeneration: 1
+  observedState:
+    createTime: "1970-01-01T00:00:00Z"
+    privateResourceMetadata:
+      userScoped: true
