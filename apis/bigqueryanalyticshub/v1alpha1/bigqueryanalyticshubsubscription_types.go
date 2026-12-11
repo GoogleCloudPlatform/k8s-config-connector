@@ -20,7 +20,7 @@
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	parent "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/parent"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -30,16 +30,22 @@ var BigQueryAnalyticsHubSubscriptionGVK = GroupVersion.WithKind("BigQueryAnalyti
 // BigQueryAnalyticsHubSubscriptionSpec defines the desired state of BigQueryAnalyticsHubSubscription
 // +kcc:spec:proto=google.cloud.bigquery.analyticshub.v1.Subscription
 // +kcc:required-from-proto
+// +kubebuilder:validation:XValidation:rule="(has(self.listingRef) ? 1 : 0) + (has(self.dataExchangeRef) ? 1 : 0) <= 1",message="At most one of listingRef or dataExchangeRef may be specified."
 type BigQueryAnalyticsHubSubscriptionSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
+	*parent.ProjectAndLocationRef `json:",inline"`
 
-	// The location of this resource.
-	Location *string `json:"location"`
-
-	// The BigQueryAnalyticsHubSubscription name. If not given, the metadata.name will be used.
+	// The BigQueryAnalyticsHubSubscription ID (which is server-generated). This field is acquire-only: if not given, a new subscription is created with a server-assigned ID; if given, Config Connector will acquire the existing subscription with this ID.
 	ResourceID *string `json:"resourceID,omitempty"`
-	// Optional. BigQuery destination dataset to create for the subscriber.
+
+	// The source Listing to subscribe to. Exactly one of listingRef or dataExchangeRef must be specified.
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="listingRef is immutable"
+	ListingRef *BigQueryAnalyticsHubListingRef `json:"listingRef,omitempty"`
+
+	// The source Data Exchange to subscribe to. Exactly one of listingRef or dataExchangeRef must be specified.
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="dataExchangeRef is immutable"
+	DataExchangeRef *BigQueryAnalyticsHubDataExchangeRef `json:"dataExchangeRef,omitempty"`
+
+	// BigQuery destination dataset to foster subscribers' database.
 	// +kcc:proto:field=google.cloud.bigquery.analyticshub.v1.Subscription.destination_dataset
 	DestinationDataset *DestinationDataset `json:"destinationDataset,omitempty"`
 }
@@ -101,7 +107,7 @@ type BigQueryAnalyticsHubSubscriptionObservedState struct {
 	//  For listing-level subscriptions, this is a map of size 1.
 	//  Only contains values if state == STATE_ACTIVE.
 	// +kcc:proto:field=google.cloud.bigquery.analyticshub.v1.Subscription.linked_dataset_map
-	LinkedDatasetMap map[string]Subscription_LinkedResource `json:"linkedDatasetMap,omitempty"`
+	LinkedDatasetMap map[string]Subscription_LinkedResourceObservedState `json:"linkedDatasetMap,omitempty"`
 
 	// Output only. Email of the subscriber.
 	// +kcc:proto:field=google.cloud.bigquery.analyticshub.v1.Subscription.subscriber_contact

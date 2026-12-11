@@ -33,8 +33,8 @@ import (
 )
 
 var (
-	_ identity.IdentityV2 = &BigQueryAnalyticsHubSubscriptionIdentity{}
-	_ identity.Resource   = &BigQueryAnalyticsHubSubscription{}
+	_ identity.ServerGeneratedIdentity = &BigQueryAnalyticsHubSubscriptionIdentity{}
+	_ identity.Resource                = &BigQueryAnalyticsHubSubscription{}
 )
 
 var BigQueryAnalyticsHubSubscriptionIdentityFormat = gcpurls.Template[BigQueryAnalyticsHubSubscriptionIdentity]("analyticshub.googleapis.com", "projects/{project}/locations/{location}/subscriptions/{subscription}")
@@ -45,6 +45,10 @@ type BigQueryAnalyticsHubSubscriptionIdentity struct {
 	Project      string
 	Location     string
 	Subscription string
+}
+
+func (i *BigQueryAnalyticsHubSubscriptionIdentity) HasIdentitySpecified() bool {
+	return i.Subscription != ""
 }
 
 func (i *BigQueryAnalyticsHubSubscriptionIdentity) String() string {
@@ -73,10 +77,7 @@ func (i *BigQueryAnalyticsHubSubscriptionIdentity) ParentString() string {
 }
 
 func getIdentityFromBigQueryAnalyticsHubSubscriptionSpec(ctx context.Context, reader client.Reader, obj *BigQueryAnalyticsHubSubscription) (*BigQueryAnalyticsHubSubscriptionIdentity, error) {
-	resourceID, err := refs.GetResourceID(obj)
-	if err != nil {
-		return nil, fmt.Errorf("cannot resolve resource ID: %w", err)
-	}
+	resourceID := common.ValueOf(obj.Spec.ResourceID)
 
 	projectID, err := refs.ResolveProjectID(ctx, reader, obj)
 	if err != nil {
@@ -107,6 +108,10 @@ func (obj *BigQueryAnalyticsHubSubscription) GetIdentity(ctx context.Context, re
 		statusIdentity := &BigQueryAnalyticsHubSubscriptionIdentity{}
 		if err := statusIdentity.FromExternal(externalRef); err != nil {
 			return nil, err
+		}
+
+		if specIdentity.Subscription == "" {
+			specIdentity.Subscription = statusIdentity.Subscription
 		}
 
 		if statusIdentity.String() != specIdentity.String() {
