@@ -1,0 +1,80 @@
+GET https://backupdr.googleapis.com/v1/projects/${projectId}/locations/us-central1/restoreVerificationPlans/backupdrrestoreverificationplan-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "A maximal test restore verification plan",
+  "failureCleanupRule": {
+    "cleanupDelay": "7200s",
+    "skipCleanup": false
+  },
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true",
+    "test-label": "label-${uniqueId}"
+  },
+  "name": "projects/${projectId}/locations/us-central1/restoreVerificationPlans/backupdrrestoreverificationplan-max-${uniqueId}",
+  "schedule": "0 12 * * 1-5",
+  "state": 2,
+  "successCleanupRule": {
+    "cleanupDelay": "3600s",
+    "skipCleanup": false
+  },
+  "timeZone": "UTC",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GET https://backupdr.googleapis.com/v1/projects/${projectId}/locations/us-central1/restoreTemplates/backupdrrestoretemplate-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "backupSelectionConfig": {
+    "dataSource": "projects/${projectNumber}/locations/us-central1/backupVaults/backupdrbackupvault-minimal-mv79542832ae/dataSources/39bb828d19980d377d09756d6581a361bd1b8578"
+  },
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "A maximal test restore template",
+  "etag": "abcdef0123A=",
+  "name": "projects/${projectId}/locations/us-central1/restoreTemplates/backupdrrestoretemplate-max-${uniqueId}",
+  "resourceType": "compute.googleapis.com/Instance",
+  "restoreProperties": {
+    "project": "${projectId}",
+    "resource": {
+      "name": "test-vm-max-{EXECUTION_ID}"
+    },
+    "zone": "us-central1-a"
+  },
+  "state": 2,
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GET https://backupdr.googleapis.com/v1/projects/${projectId}/locations/us-central1/restoreVerificationPlans/backupdrrestoreverificationplan-max-${uniqueId}/associations/rvp-assoc-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "A maximal test restore verification plan association",
+  "labels": {
+    "test-label": "label-${uniqueId}"
+  },
+  "name": "projects/${projectId}/locations/us-central1/restoreVerificationPlans/backupdrrestoreverificationplan-max-${uniqueId}/associations/rvp-assoc-max-${uniqueId}",
+  "resourceType": "compute.googleapis.com/Instance",
+  "restoreTemplate": "projects/${projectNumber}/locations/us-central1/restoreTemplates/backupdrrestoretemplate-max-${uniqueId}",
+  "state": 2,
+  "triggerSummary": {
+    "nextTriggerTime": "2026-12-11T12:00:00Z"
+  },
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
