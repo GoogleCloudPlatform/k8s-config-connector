@@ -4,7 +4,7 @@
 - **Resource Name:** `instance-${uniqueId}`
 - **Source Log:** `_http.log` (14 total HTTP entries, 0 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:393c9797c4b88653`
+- **Integrity Hash:** `sha256:219660418ae39a2f`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

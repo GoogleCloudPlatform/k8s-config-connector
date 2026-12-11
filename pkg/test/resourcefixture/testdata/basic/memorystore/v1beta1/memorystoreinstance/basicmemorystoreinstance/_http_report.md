@@ -4,7 +4,7 @@
 - **Resource Name:** `memorystoreinstance-${uniqueId}`
 - **Source Log:** `_http.log` (9 total HTTP entries, 0 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:c710daffa4b1d82c`
+- **Integrity Hash:** `sha256:ccc0933863848191`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
