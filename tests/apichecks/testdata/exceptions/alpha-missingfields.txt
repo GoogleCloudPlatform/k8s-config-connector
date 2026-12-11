@@ -2800,6 +2800,18 @@
 [missing_field] crd=computeperinstanceconfigs.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=computeperinstanceconfigs.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.removeInstanceStateOnDestroy" is not set in unstructured objects
 [missing_field] crd=computeperinstanceconfigs.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.zone" is not set in unstructured objects
+[missing_field] crd=computepreviewfeatures.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.activationStatus" is not set in unstructured objects
+[missing_field] crd=computepreviewfeatures.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.description" is not set in unstructured objects
+[missing_field] crd=computepreviewfeatures.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
+[missing_field] crd=computepreviewfeatures.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
+[missing_field] crd=computepreviewfeatures.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.rolloutOperation.rolloutInput.name" is not set in unstructured objects
+[missing_field] crd=computepreviewfeatures.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.rolloutOperation.rolloutInput.predefinedRolloutPlan" is not set in unstructured objects
+[missing_field] crd=computepreviewfeatures.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.status.description" is not set in unstructured objects
+[missing_field] crd=computepreviewfeatures.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.status.helpLink" is not set in unstructured objects
+[missing_field] crd=computepreviewfeatures.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.status.releaseStatus.stage" is not set in unstructured objects
+[missing_field] crd=computepreviewfeatures.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.status.releaseStatus.updateDate.day" is not set in unstructured objects
+[missing_field] crd=computepreviewfeatures.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.status.releaseStatus.updateDate.month" is not set in unstructured objects
+[missing_field] crd=computepreviewfeatures.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.status.releaseStatus.updateDate.year" is not set in unstructured objects
 [missing_field] crd=computepublicadvertisedprefixes.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.fingerprint" is not set in unstructured objects
 [missing_field] crd=computeregionautoscalers.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.autoscalingPolicy.cooldownPeriod" is not set in unstructured objects
 [missing_field] crd=computeregionautoscalers.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.autoscalingPolicy.cpuUtilization.predictiveMethod" is not set in unstructured objects

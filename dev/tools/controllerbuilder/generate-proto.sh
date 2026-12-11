@@ -2801,6 +2801,350 @@ service WireGroups {
 EOF
 fi
 
+# Patch compute v1 compute.proto to include PreviewFeature and PreviewFeatures (which exists in apiv1/computepb) if missing
+if ! grep -q "message PreviewFeature " google/cloud/compute/v1/compute.proto; then
+cat >> google/cloud/compute/v1/compute.proto <<'EOF'
+
+// Represents a whole or partial calendar date.
+message Date {
+  optional int32 day = 99228;
+  optional int32 month = 104080000;
+  optional int32 year = 3704893;
+}
+
+// A request message for PreviewFeatures.Get. See the method description for details.
+message GetPreviewFeatureRequest {
+  // Name of the PreviewFeature for this request.
+  string preview_feature = 454999423 [(google.api.field_behavior) = REQUIRED];
+
+  // Project ID for this request.
+  string project = 227560217 [(google.api.field_behavior) = REQUIRED];
+
+}
+
+// A request message for PreviewFeatures.List. See the method description for details.
+message ListPreviewFeaturesRequest {
+  // A filter expression that filters resources listed in the response. Most
+  // Compute resources support two types of filter expressions:
+  // expressions that support regular expressions and expressions that follow
+  // API improvement proposal AIP-160.
+  // These two types of filter expressions cannot be mixed in one request.
+  //
+  // If you want to use AIP-160, your expression must specify the field name, an
+  // operator, and the value that you want to use for filtering. The value
+  // must be a string, a number, or a boolean. The operator
+  // must be either `=`, `!=`, `>`, `<`, `<=`, `>=` or `:`.
+  //
+  // For example, if you are filtering Compute Engine instances, you can
+  // exclude instances named `example-instance` by specifying
+  // `name != example-instance`.
+  //
+  // The `:*` comparison can be used to test whether a key has been defined.
+  // For example, to find all objects with `owner` label use:
+  // ```
+  // labels.owner:*
+  // ```
+  //
+  // You can also filter nested fields. For example, you could specify
+  // `scheduling.automaticRestart = false` to include instances only
+  // if they are not scheduled for automatic restarts. You can use filtering
+  // on nested fields to filter based onresource labels.
+  //
+  // To filter on multiple expressions, provide each separate expression within
+  // parentheses. For example:
+  // ```
+  // (scheduling.automaticRestart = true)
+  // (cpuPlatform = "Intel Skylake")
+  // ```
+  // By default, each expression is an `AND` expression. However, you
+  // can include `AND` and `OR` expressions explicitly.
+  // For example:
+  // ```
+  // (cpuPlatform = "Intel Skylake") OR
+  // (cpuPlatform = "Intel Broadwell") AND
+  // (scheduling.automaticRestart = true)
+  // ```
+  //
+  // If you want to use a regular expression, use the `eq` (equal) or `ne`
+  // (not equal) operator against a single un-parenthesized expression with or
+  // without quotes or against multiple parenthesized expressions. Examples:
+  //
+  // `fieldname eq unquoted literal`
+  // `fieldname eq 'single quoted literal'`
+  // `fieldname eq "double quoted literal"`
+  // `(fieldname1 eq literal) (fieldname2 ne "literal")`
+  //
+  // The literal value is interpreted as a regular expression using GoogleRE2 library syntax.
+  // The literal value must match the entire field.
+  //
+  // For example, to filter for instances that do not end with name "instance",
+  // you would use `name ne .*instance`.
+  //
+  // You cannot combine constraints on multiple fields using regular
+  // expressions.
+  optional string filter = 336120696;
+
+  // The maximum number of results per page that should be returned.
+  // If the number of available results is larger than `maxResults`,
+  // Compute Engine returns a `nextPageToken` that can be used to get
+  // the next page of results in subsequent list requests. Acceptable values are
+  // `0` to `500`, inclusive. (Default: `500`)
+  optional uint32 max_results = 54715419;
+
+  // Sorts list results by a certain order. By default, results
+  // are returned in alphanumerical order based on the resource name.
+  //
+  // You can also sort results in descending order based on the creation
+  // timestamp using `orderBy="creationTimestamp desc"`. This sorts
+  // results based on the `creationTimestamp` field in
+  // reverse chronological order (newest result first). Use this to sort
+  // resources like operations so that the newest operation is returned first.
+  //
+  // Currently, only sorting by `name` or
+  // `creationTimestamp desc` is supported.
+  optional string order_by = 160562920;
+
+  // Specifies a page token to use. Set `pageToken` to the
+  // `nextPageToken` returned by a previous list request to get
+  // the next page of results.
+  optional string page_token = 19994697;
+
+  // Project ID for this request.
+  string project = 227560217 [(google.api.field_behavior) = REQUIRED];
+
+  // Opt-in for partial success behavior which provides partial results in case
+  // of failure. The default value is false.
+  //
+  // For example, when partial success behavior is enabled, aggregatedList for a
+  // single zone scope either returns all resources in the zone or no resources,
+  // with an error code.
+  optional bool return_partial_success = 517198390;
+
+}
+
+// Represents a single Google Compute Engine preview feature.
+message PreviewFeature {
+  // Specifies whether the feature is enabled or disabled.
+  enum ActivationStatus {
+    // A value indicating that the enum field is not set.
+    UNDEFINED_ACTIVATION_STATUS = 0;
+
+    ACTIVATION_STATE_UNSPECIFIED = 632160;
+
+    DISABLED = 516696700;
+
+    ENABLED = 182130465;
+
+  }
+
+  // Specifies whether the feature is enabled or disabled.
+  // Check the ActivationStatus enum for the list of possible values.
+  optional string activation_status = 71960379;
+
+  // Output only. [Output Only] Creation timestamp inRFC3339
+  // text format.
+  optional string creation_timestamp = 30525366;
+
+  // Output only. [Output Only] Description of the feature.
+  optional string description = 422937596;
+
+  // Output only. [Output Only] The unique identifier for the resource. This identifier is
+  // defined by the server.
+  optional uint64 id = 3355;
+
+  // Output only. [Output only] The type of the feature. Always "compute#previewFeature" for
+  // preview features.
+  optional string kind = 3292052;
+
+  // Name of the feature.
+  optional string name = 3373707;
+
+  // Rollout operation of the feature.
+  optional PreviewFeatureRolloutOperation rollout_operation = 486746201;
+
+  // Output only. [Output Only] Server-defined URL for the resource.
+  optional string self_link = 456214797;
+
+  // Output only. [Output only] Status of the feature.
+  optional PreviewFeatureStatus status = 181260274;
+
+}
+
+//
+message PreviewFeatureList {
+  optional string etag = 3123477;
+
+  // [Output Only] Unique identifier for the resource; defined by the server.
+  optional string id = 3355;
+
+  // A list of PreviewFeature resources.
+  repeated PreviewFeature items = 100526016;
+
+  // [Output Only] This token allows you to get the next page of results for
+  // list requests. If the number of results is larger thanmaxResults, use the nextPageToken as a value for
+  // the query parameter pageToken in the next list request.
+  // Subsequent list requests will have their own nextPageToken to
+  // continue paging through the results.
+  optional string next_page_token = 79797525;
+
+  // Output only. [Output Only] Server-defined URL for this resource.
+  optional string self_link = 456214797;
+
+  // Output only. [Output Only] Unreachable resources.
+  // end_interface: MixerListResponseWithEtagBuilder
+  repeated string unreachables = 243372063;
+
+  // [Output Only] Informational warning message.
+  optional Warning warning = 50704284;
+
+}
+
+// Represents the rollout operation
+message PreviewFeatureRolloutOperation {
+  // Input only. The input for the rollout operation.
+  optional PreviewFeatureRolloutOperationRolloutInput rollout_input = 265745340;
+
+}
+
+// Represents the input for the rollout operation.
+message PreviewFeatureRolloutOperationRolloutInput {
+  // Predefined rollout plan.
+  enum PredefinedRolloutPlan {
+    // A value indicating that the enum field is not set.
+    UNDEFINED_PREDEFINED_ROLLOUT_PLAN = 0;
+
+    ROLLOUT_PLAN_FAST_ROLLOUT = 167808726;
+
+    ROLLOUT_PLAN_TWO_DAY_ROLLOUT = 349866771;
+
+    ROLLOUT_PLAN_UNSPECIFIED = 144511983;
+
+  }
+
+  // The name of the rollout plan
+  // Ex.
+  // organizations//locations/global/rolloutPlans/
+  // Ex.
+  // folders//locations/global/rolloutPlans/
+  // Ex.
+  // projects//locations/global/rolloutPlans/.
+  optional string name = 3373707;
+
+  // Predefined rollout plan.
+  // Check the PredefinedRolloutPlan enum for the list of possible values.
+  optional string predefined_rollout_plan = 364023440;
+
+}
+
+// [Output Only] The status of the feature.
+message PreviewFeatureStatus {
+  // Output only. [Output Only] The description of the feature.
+  optional string description = 422937596;
+
+  // Output only. [Output Only] Link to the public documentation for the feature.
+  optional string help_link = 223410744;
+
+  optional PreviewFeatureStatusReleaseStatus release_status = 508026666;
+
+}
+
+// [Output Only] The release status of the feature.
+message PreviewFeatureStatusReleaseStatus {
+  // Output only. [Output Only] The stage of the feature.
+  enum Stage {
+    // A value indicating that the enum field is not set.
+    UNDEFINED_STAGE = 0;
+
+    DEPRECATED = 463360435;
+
+    GA = 2266;
+
+    PREVIEW = 399798184;
+
+    STAGE_UNSPECIFIED = 63695670;
+
+  }
+
+  // Output only. [Output Only] The stage of the feature.
+  // Check the Stage enum for the list of possible values.
+  optional string stage = 109757182;
+
+  // Output only. The last date when a feature transitioned between ReleaseStatuses.
+  optional Date update_date = 499811684;
+
+}
+
+// A request message for PreviewFeatures.Update. See the method description for details.
+message UpdatePreviewFeatureRequest {
+  // Name of the PreviewFeature for this request.
+  string preview_feature = 454999423 [(google.api.field_behavior) = REQUIRED];
+
+  // The body resource for this request
+  PreviewFeature preview_feature_resource = 10876622 [(google.api.field_behavior) = REQUIRED];
+
+  // Project ID for this request.
+  string project = 227560217 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.cloud.operation_request_field) = "project"
+  ];
+
+  // An optional request ID to identify requests. Specify a unique request ID so
+  // that if you must retry your request, the server will know to ignore the
+  // request if it has already been completed.
+  //
+  // For example, consider a situation where you make an initial request and
+  // the request times out. If you make the request again with the same
+  // request ID, the server can check if original operation with the same
+  // request ID was received, and if so, will ignore the second request. This
+  // prevents clients from accidentally creating duplicate commitments.
+  //
+  // The request ID must be
+  // a valid UUID with the exception that zero UUID is not supported
+  // (00000000-0000-0000-0000-000000000000).
+  optional string request_id = 37109963;
+
+}
+
+// The PreviewFeatures API.
+service PreviewFeatures {
+  option (google.api.default_host) =
+    "compute.googleapis.com";
+
+  option (google.api.oauth_scopes) =
+    "https://www.googleapis.com/auth/compute,"
+    "https://www.googleapis.com/auth/cloud-platform";
+
+  // Returns the details of the given PreviewFeature.
+  rpc Get(GetPreviewFeatureRequest) returns (PreviewFeature) {
+    option (google.api.http) = {
+      get: "/compute/v1/projects/{project}/global/previewFeatures/{preview_feature}"
+    };
+    option (google.api.method_signature) = "project,preview_feature";
+  }
+
+  // Returns the details of the given PreviewFeature.
+  rpc List(ListPreviewFeaturesRequest) returns (PreviewFeatureList) {
+    option (google.api.http) = {
+      get: "/compute/v1/projects/{project}/global/previewFeatures"
+    };
+    option (google.api.method_signature) = "project";
+  }
+
+  // Patches the given PreviewFeature. This method is used to enable or disable
+  // a PreviewFeature.
+  rpc Update(UpdatePreviewFeatureRequest) returns (Operation) {
+    option (google.api.http) = {
+      body: "preview_feature_resource"
+      patch: "/compute/v1/projects/{project}/global/previewFeatures/{preview_feature}"
+    };
+    option (google.api.method_signature) = "project,preview_feature,preview_feature_resource";
+    option (google.cloud.operation_service) = "GlobalOperations";
+  }
+
+}
+EOF
+fi
+
 
 if (which protoc); then
     echo "Found protoc version $(protoc --version)"

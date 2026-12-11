@@ -5139,6 +5139,54 @@ found existing non-generated mapping function "ComputePacketMirroringStatus_v1be
 		return out
 	}
 */
+func ComputePreviewFeatureObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PreviewFeature) *krmcomputev1alpha1.ComputePreviewFeatureObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.ComputePreviewFeatureObservedState{}
+	out.CreationTimestamp = in.CreationTimestamp
+	out.ID = in.Id
+	out.Kind = in.Kind
+	// MISSING: Name
+	out.SelfLink = in.SelfLink
+	return out
+}
+func ComputePreviewFeatureObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputePreviewFeatureObservedState) *pb.PreviewFeature {
+	if in == nil {
+		return nil
+	}
+	out := &pb.PreviewFeature{}
+	out.CreationTimestamp = in.CreationTimestamp
+	out.Id = in.ID
+	out.Kind = in.Kind
+	// MISSING: Name
+	out.SelfLink = in.SelfLink
+	return out
+}
+func ComputePreviewFeatureSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PreviewFeature) *krmcomputev1alpha1.ComputePreviewFeatureSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.ComputePreviewFeatureSpec{}
+	out.ActivationStatus = in.ActivationStatus
+	out.Description = in.Description
+	// MISSING: Name
+	out.RolloutOperation = PreviewFeatureRolloutOperation_v1alpha1_FromProto(mapCtx, in.GetRolloutOperation())
+	out.Status = PreviewFeatureStatus_v1alpha1_FromProto(mapCtx, in.GetStatus())
+	return out
+}
+func ComputePreviewFeatureSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputePreviewFeatureSpec) *pb.PreviewFeature {
+	if in == nil {
+		return nil
+	}
+	out := &pb.PreviewFeature{}
+	out.ActivationStatus = in.ActivationStatus
+	out.Description = in.Description
+	// MISSING: Name
+	out.RolloutOperation = PreviewFeatureRolloutOperation_v1alpha1_ToProto(mapCtx, in.RolloutOperation)
+	out.Status = PreviewFeatureStatus_v1alpha1_ToProto(mapCtx, in.Status)
+	return out
+}
 func ComputePublicAdvertisedPrefixObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PublicAdvertisedPrefix) *krmcomputev1alpha1.ComputePublicAdvertisedPrefixObservedState {
 	if in == nil {
 		return nil
@@ -7617,6 +7665,26 @@ found existing non-generated mapping function "ConsistentHashLoadBalancerSetting
 		return out
 	}
 */
+func Date_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Date) *krmcomputev1alpha1.Date {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.Date{}
+	out.Day = in.Day
+	out.Month = in.Month
+	out.Year = in.Year
+	return out
+}
+func Date_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.Date) *pb.Date {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Date{}
+	out.Day = in.Day
+	out.Month = in.Month
+	out.Year = in.Year
+	return out
+}
 func Duration_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Duration) *krmcomputev1alpha1.Duration {
 	if in == nil {
 		return nil
@@ -9203,6 +9271,78 @@ found existing non-generated mapping function "PacketmirroringSubnetworks_v1beta
 		return out
 	}
 */
+func PreviewFeatureRolloutOperation_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PreviewFeatureRolloutOperation) *krmcomputev1alpha1.PreviewFeatureRolloutOperation {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.PreviewFeatureRolloutOperation{}
+	out.RolloutInput = PreviewFeatureRolloutOperationRolloutInput_v1alpha1_FromProto(mapCtx, in.GetRolloutInput())
+	return out
+}
+func PreviewFeatureRolloutOperation_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.PreviewFeatureRolloutOperation) *pb.PreviewFeatureRolloutOperation {
+	if in == nil {
+		return nil
+	}
+	out := &pb.PreviewFeatureRolloutOperation{}
+	out.RolloutInput = PreviewFeatureRolloutOperationRolloutInput_v1alpha1_ToProto(mapCtx, in.RolloutInput)
+	return out
+}
+func PreviewFeatureRolloutOperationRolloutInput_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PreviewFeatureRolloutOperationRolloutInput) *krmcomputev1alpha1.PreviewFeatureRolloutOperationRolloutInput {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.PreviewFeatureRolloutOperationRolloutInput{}
+	out.Name = in.Name
+	out.PredefinedRolloutPlan = in.PredefinedRolloutPlan
+	return out
+}
+func PreviewFeatureRolloutOperationRolloutInput_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.PreviewFeatureRolloutOperationRolloutInput) *pb.PreviewFeatureRolloutOperationRolloutInput {
+	if in == nil {
+		return nil
+	}
+	out := &pb.PreviewFeatureRolloutOperationRolloutInput{}
+	out.Name = in.Name
+	out.PredefinedRolloutPlan = in.PredefinedRolloutPlan
+	return out
+}
+func PreviewFeatureStatus_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PreviewFeatureStatus) *krmcomputev1alpha1.PreviewFeatureStatus {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.PreviewFeatureStatus{}
+	out.Description = in.Description
+	out.HelpLink = in.HelpLink
+	out.ReleaseStatus = PreviewFeatureStatusReleaseStatus_v1alpha1_FromProto(mapCtx, in.GetReleaseStatus())
+	return out
+}
+func PreviewFeatureStatus_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.PreviewFeatureStatus) *pb.PreviewFeatureStatus {
+	if in == nil {
+		return nil
+	}
+	out := &pb.PreviewFeatureStatus{}
+	out.Description = in.Description
+	out.HelpLink = in.HelpLink
+	out.ReleaseStatus = PreviewFeatureStatusReleaseStatus_v1alpha1_ToProto(mapCtx, in.ReleaseStatus)
+	return out
+}
+func PreviewFeatureStatusReleaseStatus_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PreviewFeatureStatusReleaseStatus) *krmcomputev1alpha1.PreviewFeatureStatusReleaseStatus {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.PreviewFeatureStatusReleaseStatus{}
+	out.Stage = in.Stage
+	out.UpdateDate = Date_v1alpha1_FromProto(mapCtx, in.GetUpdateDate())
+	return out
+}
+func PreviewFeatureStatusReleaseStatus_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.PreviewFeatureStatusReleaseStatus) *pb.PreviewFeatureStatusReleaseStatus {
+	if in == nil {
+		return nil
+	}
+	out := &pb.PreviewFeatureStatusReleaseStatus{}
+	out.Stage = in.Stage
+	out.UpdateDate = Date_v1alpha1_ToProto(mapCtx, in.UpdateDate)
+	return out
+}
 func PublicAdvertisedPrefixPublicDelegatedPrefix_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PublicAdvertisedPrefixPublicDelegatedPrefix) *krmcomputev1alpha1.PublicAdvertisedPrefixPublicDelegatedPrefix {
 	if in == nil {
 		return nil

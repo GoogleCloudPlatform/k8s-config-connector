@@ -915,6 +915,20 @@
   7. Authored minimal (`computepublicadvertisedprefix-minimal`) and maximal (`computepublicadvertisedprefix-maximal`) E2E fixtures under `pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computepublicadvertisedprefix/` covering `projectRef`, `resourceID`, `ipCIDRRange`, `dnsVerificationIP`, `pdpScope`, and `description`, with in-place mutation of `description` in `update.yaml`.
   8. Synchronized `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `TestCRDFieldPresenceInTestsForAlpha`.
   9. Real GCP testing note: Creation on real GCP requires owning a public IP range and publishing an RPKI ROA with origin Google ASN 396982 (`The prefix ... has invalid ROA. Please create ROA with origin AS 396982.` / `Please use a public IP range owned by you.`); E2E golden traffic is therefore simulated and aligned through MockGCP in downstream graph steps (mockgcp / mockgcp-alignment).
+### [2026-12-11] Greenfield: Prepopulate direct KRM types, identity, and judgement queue for ComputePreviewFeature
+- **Context**: Prepopulating direct KRM types, identity, and judgement queue for `ComputePreviewFeature` (issue #17810) following Greenfield Step 1a (`prepopulate/SKILL.md`).
+- **Proto & Client Support**:
+  - `PreviewFeature` is defined in Google Cloud Compute Engine v1 (`google.cloud.compute.v1`) and managed via the `PreviewFeatures` service (`cloud.google.com/go/compute/apiv1.PreviewFeaturesClient`) with URL pattern `projects/{project}/global/previewFeatures/{previewFeature}`.
+  - Appended `Date`, `PreviewFeature`, `PreviewFeatures`, and associated request/helper messages to `dev/tools/controllerbuilder/generate-proto.sh`, following the established Compute v1 pattern (`WireGroup`, `CrossSiteNetwork`, `InstantSnapshotGroup`, `RolloutPlan`, `CompositeHealthCheck`).
+- **Scaffolding & Identity**:
+  - Configured `apis/compute/generate.sh` with `generate-types --prepopulate-resource` and `generate-identity --pattern ComputePreviewFeature="projects/{project}/global/previewFeatures/{previewFeature}"`.
+  - Added `ComputePreviewFeature` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  - Generated `ComputePreviewFeature` types, deepcopy, CRD, identity, references, mapper, and judgement queue entries.
+- **Verification**:
+  - Added golden entries for `computepreviewfeatures` to `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+  - Verified `apis/compute/generate.sh` idempotency.
+  - All tests in `apis/compute/...`, `pkg/controller/direct/compute/...`, and `tests/apichecks/...` passed cleanly.
+
 ### [2026-12-10] Greenfield: Prepopulate direct KRM types, identity, and judgement queue for ComputeWireGroup
 - **Context**: Prepopulating direct KRM types, identity, and judgement queue for `ComputeWireGroup` (issue #17548) following Greenfield Step 1a (`prepopulate/SKILL.md`).
 - **Proto & Client Support**:
