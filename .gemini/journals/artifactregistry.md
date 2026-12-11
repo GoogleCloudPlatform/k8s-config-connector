@@ -36,6 +36,17 @@
   - Minimal and maximal E2E fixtures were recorded against real GCP project `cnrm-barni-4` with authentic golden logs (`_http.log`, `_audit_probe.log`, golden objects, and CAIS identities), passing all 7 validation checks (V1-V7).
 - **Impact**: Controller, mappers, fuzzer, and verified golden fixtures are ready for MockGCP implementation in Step 3.
 
+### [2026-12-11] Triaged judgement queue and finalized direct KRM types for ArtifactRegistryAttachment
+- **Context**: Greenfield Step 1b (types judgement) for `ArtifactRegistryAttachment:Attachment` (`artifactregistry.cnrm.cloud.google.com/v1alpha1`).
+- **Details**:
+  - `Attachment` is a child resource under `projects/{project}/locations/{location}/repositories/{repository}/attachments/{attachment}`.
+  - Per `go/kcc-oneparent` (Case B), replaced `ProjectRef` and `Location` in `ArtifactRegistryAttachmentSpec` with `ParentRef *v1beta1.ArtifactRegistryRepositoryRef` (`json:"parentRef"`), marked `+required` and immutable.
+  - `files` (`authoritative-proto-reference`) refers to data-plane artifact file objects (`projects/{project}/locations/{location}/repositories/{repository}/files/{file}`) uploaded within the repository, which are not managed by KCC. Marked `status: resolved`, `resolution: not-applicable`.
+  - Regenerated identity, controller, fuzzer, CRD, and updated `alpha-missingfields.txt` golden exception list.
+  - Verified with `go test` across `apis/artifactregistry/...`, `pkg/controller/direct/artifactregistry/...`, fuzzer, and `tests/apichecks/...`.
+- **Impact**: KRM types, CRD, and identity are finalized for `ArtifactRegistryAttachment`.
+
+
 
 
 
