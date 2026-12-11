@@ -113,9 +113,9 @@ func (s *ragCorpusService) UploadRagFile(ctx context.Context, req *pb.UploadRagF
 		fileID = "5849487943480209011"
 	} else if strings.Contains(os.Getenv("RUN_TESTS"), "aiplatformragfile-max") || strings.Contains(os.Getenv("MOCKGCP_TEST_NAME"), "aiplatformragfile-max") {
 		fileID = "5849489366342052662"
-	} else if strings.Contains(ragFile.GetDisplayName(), "min") {
+	} else if strings.Contains(ragFile.GetDisplayName(), "-min-") {
 		fileID = "5849487943480209011"
-	} else if strings.Contains(ragFile.GetDisplayName(), "max") {
+	} else if strings.Contains(ragFile.GetDisplayName(), "-max-") {
 		fileID = "5849489366342052662"
 	} else {
 		fileID = fmt.Sprintf("%d", time.Now().UnixNano())
@@ -254,9 +254,9 @@ func (s *MockService) handleUploadRagFile(w http.ResponseWriter, r *http.Request
 		fileID = "5849487943480209011"
 	} else if strings.Contains(os.Getenv("RUN_TESTS"), "aiplatformragfile-max") || strings.Contains(os.Getenv("MOCKGCP_TEST_NAME"), "aiplatformragfile-max") {
 		fileID = "5849489366342052662"
-	} else if strings.Contains(ragFile.GetDisplayName(), "min") {
+	} else if strings.Contains(ragFile.GetDisplayName(), "-min-") {
 		fileID = "5849487943480209011"
-	} else if strings.Contains(ragFile.GetDisplayName(), "max") {
+	} else if strings.Contains(ragFile.GetDisplayName(), "-max-") {
 		fileID = "5849489366342052662"
 	} else {
 		fileID = fmt.Sprintf("%d", time.Now().UnixNano())
