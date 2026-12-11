@@ -152,5 +152,16 @@
   4. Handled sequential test residual in `golden_alignment_test.go`: when tests run sequentially in a shared GCP project during `record-gcp`, initial `GET scopes/_Default` returns previous test references (`logscope-min-*`); normalized this initial call to match baseline `_Default` values.
   5. Verified `TestGoldenLogAlignment` and all e2e fixtures presubmits pass with zero errors.
 
+### [2026-12-11] ObservabilityBucket Direct Controller, Fuzzer, and E2E Fixtures
+- **Context**: Generated direct controller, round-trip fuzzer, and recorded minimal E2E fixtures against real GCP for `ObservabilityBucket`.
+- **Learnings & Decisions**:
+  1. Generated controller `pkg/controller/direct/observability/observabilitybucket_controller.go` and fuzzer `pkg/controller/direct/observability/observabilitybucket_fuzzer.generated.go` via one-shot `controllerbuilder generate-controller` and `generate-fuzzer` with `--prepopulate-resource`.
+  2. Registered model in `pkg/controller/resourceconfig/static_config.go` and verified focused round-trip fuzzer passed cleanly (`TestFocusedMappers/ObservabilityBucket`).
+  3. Pre-existing singleton & non-deletable lifecycle: In GCP Observability API, `Bucket` does not support custom creation in project/locations without specific allowlisting, and only bucket `_Trace` exists per project (regional, e.g. `locations/us-central1/buckets/_Trace`). Creating an arbitrary bucket ID fails with `Only buckets with the '_Trace' id may be created in this project`, and there is no `DeleteBucket` RPC in GCP (`observability.googleapis.com`). Added `ObservabilityBucket` to `IsNonDeletable()` in `pkg/test/httplogreport/fixture/loader.go`.
+  4. Created minimal E2E fixture targeting regional bucket `_Trace` with `location: us-central1` and `resourceID: _Trace`, updating `description`.
+  5. Recorded authentic golden logs (`_http.log`, `_http_report.md`, `_generated_object_observabilitybucket-minimal.golden.yaml`, and `_audit_probe.log`) against real GCP project `cnrm-barni-4` using `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`. Passed all 7/7 HTTP lifecycle checks and re-reconciliation tests.
+  6. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` clearing tested fields.
+
+
 
 

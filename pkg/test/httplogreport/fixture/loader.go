@@ -304,6 +304,7 @@ func (d *Data) IsNonDeletable() bool {
 		"LoggingSetting",
 		"MigrationCenterSetting",
 		"NetworkConnectivityGroup",
+		"ObservabilityBucket",
 		"ObservabilitySetting",
 		"PrivateCACertificate",
 		"Project", "Folder", "ResourceManagerPolicy",
