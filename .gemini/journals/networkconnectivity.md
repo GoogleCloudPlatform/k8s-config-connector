@@ -155,3 +155,18 @@
   5. Marked all `NetworkConnectivityGroup` entries in `judgement_queue.yaml` as resolved (`resolution: edited`).
   6. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
 - **Impact**: Clean single-parent hierarchy modeling for `NetworkConnectivityGroup` under `NetworkConnectivityHub`, with all identity, reference, and CRD validations passing.
+
+### [2026-12-11] NetworkConnectivityGroup direct controller, fuzzer, updateMask subfield path, and real GCP E2E fixtures
+- **Context**: Greenfield Step 2 implementation of direct controller, fuzzer, and real-GCP E2E fixtures for `NetworkConnectivityGroup`.
+- **Problem**:
+  1. `NetworkConnectivityGroup` represents a group (e.g. `default`) on a `NetworkConnectivityHub`. Groups are automatically provisioned by GCP upon Hub creation. GCP API provides only `GetGroup`, `ListGroups`, and `UpdateGroup` RPCs, with no `CreateGroup` or `DeleteGroup` RPCs.
+  2. Because there is no `DeleteGroup` RPC, `Delete()` removes the finalizer without calling GCP, which originally caused the test runner's HTTP log validator to fail V4 (missing DELETE RPC).
+  3. When modifying `autoAccept`, `common.CompareGreenfieldSpec` generates top-level field path `autoAccept` in `updateMask.Paths`. GCP API rejects top-level `auto_accept` with `InvalidArgument: Changing field "auto_accept" is not allowed; did you mean "auto_accept.auto_accept_projects"?`.
+  4. Multi-resource mappers in `pkg/controller/direct/networkconnectivity/` required isolating `NetworkConnectivityGroup` mappers in `networkconnectivitygroup_mapper.go` to avoid overwriting existing mockgcp mappers in `mapper.generated.go`.
+- **Solution**:
+  1. Implemented direct controller where `Create()` and `Update()` call `UpdateGroup`, populating `status.observedState` from the LRO response. `Delete()` cleanly removes finalizers without deleting the GCP resource.
+  2. Isolated mapper functions in `pkg/controller/direct/networkconnectivity/networkconnectivitygroup_mapper.go` and generated round-trip fuzzer in `networkconnectivitygroup_fuzzer.generated.go`.
+  3. Rewrote `auto_accept` / `autoAccept` in `updateMask.Paths` to `auto_accept.auto_accept_projects` in `Update()`.
+  4. Registered `NetworkConnectivityGroup` as non-deletable in `pkg/test/httplogreport/fixture/loader.go` and added test case in `loader_test.go`.
+  5. Created minimal and maximal fixtures with `dependencies.yaml` provisioning parent `NetworkConnectivityHub` and `spec.resourceID: default`. Recorded fixtures against real GCP in `cnrm-barni-4`, passing all 7/7 HTTP log validation checks and re-reconciliation testing.
+- **Impact**: Direct controller, fuzzer, and authentic golden logs for `NetworkConnectivityGroup` verified against real GCP and ready for Phase 3 MockGCP alignment.

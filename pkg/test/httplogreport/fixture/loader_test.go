@@ -173,6 +173,7 @@ func TestData_IsNonDeletable(t *testing.T) {
 		{kind: "SpeechConfig", want: true},
 		{kind: "LoggingCMEKSetting", want: true},
 		{kind: "LoggingSetting", want: true},
+		{kind: "NetworkConnectivityGroup", want: true},
 		{kind: "TasksCMEKConfig", want: true},
 		{kind: "ObservabilitySetting", want: true},
 		{kind: "APIKeysKey", want: false},
