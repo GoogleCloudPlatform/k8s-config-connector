@@ -132,6 +132,38 @@ entries:
     status: resolved
     resolution: edited
     note: modelled as spec.parentRef (*ManagedKafkaSchemaRegistryRef) per single-parent rule; removed projectRef and location
+  - kind: ManagedKafkaSchemaMode
+    group: managedkafka.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: open
+  - kind: ManagedKafkaSchemaMode
+    group: managedkafka.cnrm.cloud.google.com
+    reason: empty-observedstate
+    detail: nothing was generated into status.observedState; the proto probably marks no field OUTPUT_ONLY, so output fields landed in the Spec. Decide what belongs in status
+    status: open
+  - kind: ManagedKafkaSchemaMode
+    group: managedkafka.cnrm.cloud.google.com
+    reason: identity-multi-pattern
+    detail: proto message google.cloud.managedkafka.schemaregistry.v1.SchemaMode declares 4 resource name patterns (projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/mode, projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/mode/{subject}, projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/contexts/{context}/mode, projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/contexts/{context}/mode/{subject}) that tied on ManagedKafkaSchemaModeSpec; generated identity defaulted to "projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/mode/{subject}" (pass --pattern ManagedKafkaSchemaMode=<pattern> to override)
+    status: open
+  - kind: ManagedKafkaSchemaMode
+    group: managedkafka.cnrm.cloud.google.com
+    reason: identity-root-unknown
+    detail: pattern "projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/mode/{subject}" contains ancestor segment(s) schemaRegistries/{schema_registry} with no matching reference or field on ManagedKafkaSchemaModeSpec
+    status: open
+  - kind: ManagedKafkaSchemaMode
+    group: managedkafka.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: the parent is projects/{project}/locations/{location}/schemaRegistries/{schema_registry}, which already names the location; a reference to it could replace location and the root reference
+    status: open
+  - kind: ManagedKafkaSchemaMode
+    group: managedkafka.cnrm.cloud.google.com
+    field: .spec.schemaRegistryRef
+    reason: parent-ref-guessed
+    detail: emitted as a reference to ManagedKafkaSchemaRegistryRef, read from the schemaRegistries segment of projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/mode; the field name comes from the pattern rather than the proto, so confirm both the name and the target
+    status: open
   - kind: ManagedKafkaSchemaRegistry
     group: managedkafka.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
