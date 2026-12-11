@@ -181,4 +181,6 @@
   2. Implemented `Find`, `Update`, `Delete`, and `Export` to allow managing existing ServiceClass resources.
   3. Isolated mapper functions in `networkconnectivityserviceclass_mapper.go` and verified round-trip fuzzing with `networkconnectivityserviceclass_fuzzer.generated.go`.
   4. Registered direct reconciler in `static_config.go`. `NetworkConnectivityServiceClass` remains on `BLOCKED_KINDS` until MockGCP and release steps.
+  5. In `Export()`, populated `ProjectAndLocationRef` from `a.id` and used `a.id.ServiceClass` for the exported Kubernetes resource name.
+  6. Because the resource lacks a Create RPC, removed dummy basic test fixtures from `pkg/test/resourcefixture/testdata/basic/networkconnectivity/v1alpha1/networkconnectivityserviceclass/` and retained missing-field exceptions in `alpha-missingfields.txt` (consistent with `DataplexEnvironment`).
 - **Impact**: Full direct controller and fuzzer coverage for ServiceClass while accurately reflecting GCP API lifecycle capabilities.
