@@ -17,22 +17,63 @@
 // krm.group: servicemanagement.cnrm.cloud.google.com
 // krm.version: v1alpha1
 // proto.service: google.api.servicemanagement.v1
-// resource: ServiceManagementManagedService:ManagedService
+// resource: ServiceManagementRollout:Rollout
 
 package v1alpha1
 
-/* found existing non-generated go type with proto tag "google.api.servicemanagement.v1.ManagedService", skipping
+/* found existing non-generated go type with proto tag "google.api.servicemanagement.v1.Rollout", skipping
 
-// +kcc:proto=google.api.servicemanagement.v1.ManagedService
-type ManagedService struct {
-	// The name of the service. See the
-	//  [overview](https://cloud.google.com/service-infrastructure/docs/overview)
-	//  for naming requirements.
-	// +kcc:proto:field=google.api.servicemanagement.v1.ManagedService.service_name
+// +kcc:proto=google.api.servicemanagement.v1.Rollout
+type Rollout struct {
+	// Optional. Unique identifier of this Rollout. Must be no longer than 63
+	//  characters and only lower case letters, digits, '.', '_' and '-' are
+	//  allowed.
+	//
+	//  If not specified by client, the server will generate one. The generated id
+	//  will have the form of <date><revision number>, where "date" is the create
+	//  date in ISO 8601 format.  "revision number" is a monotonically increasing
+	//  positive number that is reset every day for each service.
+	//  An example of the generated rollout_id is '2016-02-16r1'
+	// +kcc:proto:field=google.api.servicemanagement.v1.Rollout.rollout_id
+	RolloutID *string `json:"rolloutID,omitempty"`
+
+	// Creation time of the rollout. Readonly.
+	// +kcc:proto:field=google.api.servicemanagement.v1.Rollout.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// The user who created the Rollout. Readonly.
+	// +kcc:proto:field=google.api.servicemanagement.v1.Rollout.created_by
+	CreatedBy *string `json:"createdBy,omitempty"`
+
+	// The status of this rollout. Readonly. In case of a failed rollout,
+	//  the system will automatically rollback to the current Rollout
+	//  version. Readonly.
+	// +kcc:proto:field=google.api.servicemanagement.v1.Rollout.status
+	Status *string `json:"status,omitempty"`
+
+	// Google Service Control selects service configurations based on
+	//  traffic percentage.
+	// +kcc:proto:field=google.api.servicemanagement.v1.Rollout.traffic_percent_strategy
+	TrafficPercentStrategy *Rollout_TrafficPercentStrategy `json:"trafficPercentStrategy,omitempty"`
+
+	// The strategy associated with a rollout to delete a `ManagedService`.
+	//  Readonly.
+	// +kcc:proto:field=google.api.servicemanagement.v1.Rollout.delete_service_strategy
+	DeleteServiceStrategy *Rollout_DeleteServiceStrategy `json:"deleteServiceStrategy,omitempty"`
+
+	// The name of the service associated with this Rollout.
+	// +kcc:proto:field=google.api.servicemanagement.v1.Rollout.service_name
 	ServiceName *string `json:"serviceName,omitempty"`
-
-	// ID of the project that produces and owns this service.
-	// +kcc:proto:field=google.api.servicemanagement.v1.ManagedService.producer_project_id
-	ProducerProjectID *string `json:"producerProjectID,omitempty"`
 }
 */
+
+// +kcc:proto=google.api.servicemanagement.v1.Rollout.DeleteServiceStrategy
+type Rollout_DeleteServiceStrategy struct {
+}
+
+// +kcc:proto=google.api.servicemanagement.v1.Rollout.TrafficPercentStrategy
+type Rollout_TrafficPercentStrategy struct {
+
+	// TODO: percentages: unsupported map type with key string and value double
+
+}

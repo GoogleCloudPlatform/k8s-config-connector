@@ -44,6 +44,18 @@ ${CONTROLLERBUILDER} generate-identity \
   --resource ServiceManagementManagedService:ManagedService \
   --pattern ServiceManagementManagedService=services/{service}
 
+${CONTROLLERBUILDER} generate-types \
+  --service google.api.servicemanagement.v1 \
+  --api-version servicemanagement.cnrm.cloud.google.com/v1alpha1 \
+  --include-skipped-output \
+  --resource ServiceManagementRollout:Rollout \
+  --prepopulate-resource
+
+${CONTROLLERBUILDER} generate-identity \
+  --service google.api.servicemanagement.v1 \
+  --api-version servicemanagement.cnrm.cloud.google.com/v1alpha1 \
+  --resource ServiceManagementRollout:Rollout
+
 ${CONTROLLERBUILDER} generate-mapper \
   --service google.api.servicemanagement.v1 \
   --api-version servicemanagement.cnrm.cloud.google.com/v1alpha1 \
