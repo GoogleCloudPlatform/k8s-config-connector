@@ -233,19 +233,6 @@ spec:
                     type: string
                   linkedDatasetMap:
                     additionalProperties:
-                      properties:
-                        linkedDataset:
-                          description: Output only. Name of the linked dataset, e.g.
-                            projects/subscriberproject/datasets/linked_dataset
-                          type: string
-                        linkedPubsubSubscription:
-                          description: Output only. Name of the Pub/Sub subscription,
-                            e.g. projects/subscriberproject/subscriptions/subscriptions/sub_id
-                          type: string
-                        listing:
-                          description: Output only. Listing for which linked resource
-                            is created.
-                          type: string
                       type: object
                     description: |-
                       Output only. Map of listing resource names to associated linked resource,

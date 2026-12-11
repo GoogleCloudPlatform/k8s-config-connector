@@ -101,7 +101,7 @@ type BigQueryAnalyticsHubSubscriptionObservedState struct {
 	//  For listing-level subscriptions, this is a map of size 1.
 	//  Only contains values if state == STATE_ACTIVE.
 	// +kcc:proto:field=google.cloud.bigquery.analyticshub.v1.Subscription.linked_dataset_map
-	LinkedDatasetMap map[string]Subscription_LinkedResourceObservedState `json:"linkedDatasetMap,omitempty"`
+	LinkedDatasetMap map[string]Subscription_LinkedResource `json:"linkedDatasetMap,omitempty"`
 
 	// Output only. Email of the subscriber.
 	// +kcc:proto:field=google.cloud.bigquery.analyticshub.v1.Subscription.subscriber_contact

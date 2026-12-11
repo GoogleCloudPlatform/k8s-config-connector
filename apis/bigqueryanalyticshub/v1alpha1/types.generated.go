@@ -177,11 +177,9 @@ type Subscription_CommercialInfo_GoogleCloudMarketplaceInfo struct {
 	Order *string `json:"order,omitempty"`
 }
 
-/* unreachable type Subscription_LinkedResource
 // +kcc:proto=google.cloud.bigquery.analyticshub.v1.Subscription.LinkedResource
 type Subscription_LinkedResource struct {
 }
-*/
 
 /* unreachable type BoolValue
 // +kcc:proto=google.protobuf.BoolValue
