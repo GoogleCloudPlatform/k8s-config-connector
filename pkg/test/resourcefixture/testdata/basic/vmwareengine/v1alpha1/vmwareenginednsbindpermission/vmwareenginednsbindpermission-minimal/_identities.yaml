@@ -1,0 +1,6 @@
+- caisURL: //vmwareengine.googleapis.com/projects/${projectId}/locations/global/dnsBindPermission
+  group: vmwareengine.cnrm.cloud.google.com
+  kind: VMwareEngineDNSBindPermission
+  name: vmwareenginednsbindpermission-minimal-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1
