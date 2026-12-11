@@ -211,7 +211,6 @@ BLOCKED_KINDS=(
     "LiveStreamPool"
     "LoggingSetting"
     "LustreDirectoryPolicy"
-    "ManagedKafkaSchemaConfig"
     "ManagedKafkaSchemaRegistry"
     "MapManagementMapConfig"
     "MapmanagementMapContextConfig"
