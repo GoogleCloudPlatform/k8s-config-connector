@@ -154,7 +154,6 @@ BLOCKED_KINDS=(
     "ComputeNotificationEndpoint"
     "ComputePreviewFeature"
     "ComputePublicAdvertisedPrefix"
-    "ConfigAutoMigrationConfig"
     "ContactCenterInsightsConversation"
     "DatabaseMigrationConnectionProfile"
     "DatabaseMigrationJob"

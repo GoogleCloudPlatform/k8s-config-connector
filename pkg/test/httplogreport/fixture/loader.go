@@ -288,6 +288,7 @@ func (d *Data) IsNonDeletable() bool {
 		"CCInsightsSetting",
 		"CloudBuildBuild", "CloudDeployRelease",
 		"ComputeProjectMetadata", "ComputeSharedVPCHostProject",
+		"ConfigAutoMigrationConfig",
 		"DataflowFlexTemplateJob", "DataflowJob",
 		"DataformConfig",
 		"DialogflowCXGenerativeSetting",

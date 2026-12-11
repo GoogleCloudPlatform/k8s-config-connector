@@ -1,0 +1,6 @@
+- caisURL: //config.googleapis.com/projects/${projectId}/locations/us-central1/autoMigrationConfig
+  group: configdeployment.cnrm.cloud.google.com
+  kind: ConfigAutoMigrationConfig
+  name: configautomigrationconfig-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1
