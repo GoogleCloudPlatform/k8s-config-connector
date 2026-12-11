@@ -1872,6 +1872,7 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 			case schema.GroupKind{Group: "websecurityscanner.cnrm.cloud.google.com", Kind: "WebSecurityScannerScanConfig"}:
 
 			case schema.GroupKind{Group: "observability.cnrm.cloud.google.com", Kind: "ObservabilityTraceScope"}:
+			case schema.GroupKind{Group: "observability.cnrm.cloud.google.com", Kind: "ObservabilityScope"}:
 			case schema.GroupKind{Group: "observability.cnrm.cloud.google.com", Kind: "ObservabilityLink"}:
 			case schema.GroupKind{Group: "observability.cnrm.cloud.google.com", Kind: "ObservabilitySetting"}:
 

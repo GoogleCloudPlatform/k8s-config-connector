@@ -735,6 +735,17 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		delete(v, "kubectlVersionSupportedCondition")
 		delete(v, "kustomizeVersionSupportedCondition")
 		delete(v, "skaffoldVersionSupportedCondition")
+		// ObservabilityScope: The singleton _Default scope in real GCP retains the state left by
+		// previously executed tests when running in a shared GCP project during record-gcp.
+		if name, ok := v["name"].(string); ok && strings.Contains(name, "/scopes/_Default") {
+			if ls, ok := v["logScope"].(string); ok && strings.Contains(ls, "logscope-min-") {
+				v["logScope"] = "logging.googleapis.com/projects/${projectId}/locations/global/logScopes/_Default"
+			}
+			if ts, ok := v["traceScope"].(string); ok && strings.Contains(ts, "tracescope-min") {
+				v["traceScope"] = "projects/${projectId}/locations/global/traceScopes/_Default"
+			}
+		}
+
 		// AccessContextManagerServicePerimeter: real GCP returns output-only "etag"
 		// which is not yet present in the vendored accesscontextmanagerpb.ServicePerimeter proto.
 		if name, ok := v["name"].(string); ok && strings.HasPrefix(name, "accessPolicies/") && strings.Contains(name, "/servicePerimeters/") {

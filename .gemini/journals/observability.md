@@ -134,5 +134,14 @@
   5. Recorded golden HTTP logs against real GCP (`cnrm-barni-4`) using `RECORD_AUDIT_PROBE=1 ./hack/record-gcp` for both `observabilityscope-minimal` and `observabilityscope-maximal`. Both fixtures passed all 7/7 lifecycle validation checks and recorded genuine audit probes.
   6. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...` as all spec fields are now covered by test fixtures.
 
+### [2026-12-11] ObservabilityScope MockGCP Implementation and Alignment
+- **Context**: Implemented Phase 3 (MockGCP and Alignment) for `ObservabilityScope`.
+- **Learnings & Decisions**:
+  1. Implemented `GetScope` and `UpdateScope` in `mockgcp/mockobservability/scope.go`. Handled default initialization of singleton `projects/{project}/locations/{location}/scopes/_Default` pointing to `logging.googleapis.com/projects/{project}/locations/{location}/logScopes/_Default` and `projects/{project}/locations/{location}/traceScopes/_Default`.
+  2. Registered `ObservabilityScope` in `config/tests/samples/create/harness.go` under supported mock GCP kinds.
+  3. Verified `observabilityscope-minimal` and `observabilityscope-maximal` test fixtures pass cleanly with `hack/compare-mock`.
+  4. Handled sequential test residual in `golden_alignment_test.go`: when tests run sequentially in a shared GCP project during `record-gcp`, initial `GET scopes/_Default` returns previous test references (`logscope-min-*`); normalized this initial call to match baseline `_Default` values.
+  5. Verified `TestGoldenLogAlignment` and all e2e fixtures presubmits pass with zero errors.
+
 
 
