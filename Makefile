@@ -116,6 +116,9 @@ bin/generate-gvks: ./scripts/generate-gvks/*.go
 # Generate manifests e.g. CRD, RBAC etc. without re-running full code generation.
 .PHONY: manifests-only
 manifests-only: bin/kustomize bin/generate-crds bin/generate-cnrm-cluster-roles bin/generate-gvks
+	# Ensure .build/third_party/googleapis exists at the pinned SHA so scripts/generate-gvks
+	# can detect SupportsIAM on clean CI checkouts without running full make generate.
+	dev/tools/controllerbuilder/generate-proto.sh
 	make -C operator manifests
 	rm -rf config/crds/resources
 	rm -rf config/crds/tmp_resources
