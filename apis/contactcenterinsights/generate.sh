@@ -49,6 +49,8 @@ ${CONTROLLERBUILDER} generate-types \
   --api-version contactcenterinsights.cnrm.cloud.google.com/v1alpha1 \
   --include-skipped-output \
   --prepopulate-resource \
+  --allow-non-declarative \
+  --resource CCInsightsEncryptionSpec:EncryptionSpec \
   --resource CCInsightsQaQuestion:QaQuestion \
   --resource CCInsightsQAScorecardRevision:QaScorecardRevision \
   --resource CCInsightsSetting:Settings \
@@ -57,6 +59,7 @@ ${CONTROLLERBUILDER} generate-types \
 ${CONTROLLERBUILDER} generate-identity \
   --service google.cloud.contactcenterinsights.v1 \
   --api-version contactcenterinsights.cnrm.cloud.google.com/v1alpha1 \
+  --resource CCInsightsEncryptionSpec:EncryptionSpec \
   --resource CCInsightsPhraseMatcher:PhraseMatcher \
   --resource CCInsightsQaQuestion:QaQuestion \
   --resource CCInsightsQAScorecardRevision:QaScorecardRevision \

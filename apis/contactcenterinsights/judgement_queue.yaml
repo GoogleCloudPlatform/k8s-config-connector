@@ -21,6 +21,28 @@
 # file does not have.
 
 entries:
+  - kind: CCInsightsEncryptionSpec
+    group: contactcenterinsights.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: open
+  - kind: CCInsightsEncryptionSpec
+    group: contactcenterinsights.cnrm.cloud.google.com
+    reason: empty-observedstate
+    detail: nothing was generated into status.observedState; the proto probably marks no field OUTPUT_ONLY, so output fields landed in the Spec. Decide what belongs in status
+    status: open
+  - kind: CCInsightsEncryptionSpec
+    group: contactcenterinsights.cnrm.cloud.google.com
+    field: .spec.kmsKey
+    reason: possible-reference-by-description
+    detail: the description has the resource-name template "projects/{project}/locations/{location}/keyRings/{keyRing}/cryptoKeys/{key}"
+    status: open
+  - kind: CCInsightsEncryptionSpec
+    group: contactcenterinsights.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
+    status: open
   - kind: CCInsightsQAScorecardRevision
     group: contactcenterinsights.cnrm.cloud.google.com
     reason: untriaged-bulk-generation

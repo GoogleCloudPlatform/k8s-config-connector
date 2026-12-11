@@ -26,6 +26,7 @@
 // resource: CCInsightsQaQuestion:QaQuestion
 // resource: CCInsightsQAScorecardRevision:QaScorecardRevision
 // resource: CCInsightsSetting:Settings
+// resource: CCInsightsEncryptionSpec:EncryptionSpec
 
 package v1alpha1
 
@@ -649,6 +650,26 @@ type DialogflowSource struct {
 	// +kcc:proto:field=google.cloud.contactcenterinsights.v1.DialogflowSource.audio_uri
 	AudioURI *string `json:"audioURI,omitempty"`
 }
+
+/* found existing non-generated go type with proto tag "google.cloud.contactcenterinsights.v1.EncryptionSpec", skipping
+
+// +kcc:proto=google.cloud.contactcenterinsights.v1.EncryptionSpec
+type EncryptionSpec struct {
+	// Immutable. The resource name of the encryption key specification resource.
+	//  Format:
+	//  projects/{project}/locations/{location}/encryptionSpec
+	// +kcc:proto:field=google.cloud.contactcenterinsights.v1.EncryptionSpec.name
+	Name *string `json:"name,omitempty"`
+
+	// Required. The name of customer-managed encryption key that is used to
+	//  secure a resource and its sub-resources. If empty, the resource is secured
+	//  by our default encryption key. Only the key in the same location as this
+	//  resource is allowed to be used for encryption. Format:
+	//  `projects/{project}/locations/{location}/keyRings/{keyRing}/cryptoKeys/{key}`
+	// +kcc:proto:field=google.cloud.contactcenterinsights.v1.EncryptionSpec.kms_key
+	KMSKey *string `json:"kmsKey,omitempty"`
+}
+*/
 
 // +kcc:proto=google.cloud.contactcenterinsights.v1.Entity
 type Entity struct {
