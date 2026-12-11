@@ -105,6 +105,7 @@ func buildKRMNormalizer(t *testing.T, u *unstructured.Unstructured, project test
 	visitor.replacePaths[".status.observedState.creationTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.lastModifiedTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.observedState.lastModifiedTime"] = mockgcpregistry.PlaceholderTime
+	visitor.replacePaths[".status.observedState.lastModifyTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.createTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.observedState.createTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.observedState.sourceSecretCreateTime"] = mockgcpregistry.PlaceholderTime
@@ -448,6 +449,25 @@ func buildKRMNormalizer(t *testing.T, u *unstructured.Unstructured, project test
 
 	// Specific to RedisCluster
 	visitor.replacePaths[".status.observedState.encryptionInfo.lastUpdateTime"] = mockgcpregistry.PlaceholderTimestamp
+
+	// Specific to BigQueryAnalyticsHubSubscription
+	if u.GetKind() == "BigQueryAnalyticsHubSubscription" {
+		visitor.objectTransforms = append(visitor.objectTransforms, func(path string, m map[string]any) {
+			if path == ".status.observedState.linkedDatasetMap" {
+				for k, v := range m {
+					normalizedKey := strings.ReplaceAll(k, project.ProjectID, "${projectId}")
+					if project.ProjectNumber != 0 {
+						normalizedKey = strings.ReplaceAll(normalizedKey, fmt.Sprintf("%d", project.ProjectNumber), "${projectNumber}")
+					}
+					normalizedKey = strings.ReplaceAll(normalizedKey, uniqueID, "${uniqueId}")
+					if normalizedKey != k {
+						delete(m, k)
+						m[normalizedKey] = v
+					}
+				}
+			}
+		})
+	}
 
 	// Specific to BigQueryDataTransferConfig
 	if u.GetKind() == "BigQueryDataTransferConfig" {

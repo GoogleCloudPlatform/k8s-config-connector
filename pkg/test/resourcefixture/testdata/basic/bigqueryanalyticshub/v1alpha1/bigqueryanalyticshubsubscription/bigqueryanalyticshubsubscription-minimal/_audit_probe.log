@@ -1,0 +1,98 @@
+GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}?alt=json
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "access": [
+    {
+      "role": "OWNER",
+      "specialGroup": "projectOwners"
+    },
+    {
+      "role": "OWNER",
+      "userByEmail": "user@google.com"
+    },
+    {
+      "role": "READER",
+      "specialGroup": "projectReaders"
+    },
+    {
+      "role": "WRITER",
+      "specialGroup": "projectWriters"
+    }
+  ],
+  "creationTime": "123456789",
+  "datasetReference": {
+    "datasetId": "bigquerydataset${uniqueId}",
+    "projectId": "${projectId}"
+  },
+  "etag": "abcdef0123A=",
+  "id": "000000000000000000000",
+  "kind": "bigquery#dataset",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "lastModifiedTime": "123456789",
+  "location": "US",
+  "maxTimeTravelHours": "168",
+  "selfLink": "https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/bigquerydataset${uniqueId}",
+  "type": "DEFAULT"
+}
+
+---
+
+GET https://analyticshub.googleapis.com/v1/projects/${projectId}/locations/US/dataExchanges/bigqueryanalyticshubdataexchange${uniqueId}
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: scaffolding on HTTPServer2
+
+{
+  "discoveryType": "DISCOVERY_TYPE_PRIVATE",
+  "displayName": "my_data_exchange",
+  "listingCount": 1,
+  "logLinkedDatasetQueryUserEmail": false,
+  "name": "projects/${projectNumber}/locations/us/dataExchanges/bigqueryanalyticshubdataexchange${uniqueId}",
+  "sharingEnvironmentConfig": {
+    "defaultExchangeConfig": {}
+  }
+}
+
+---
+
+GET https://analyticshub.googleapis.com/v1/projects/${projectId}/locations/US/dataExchanges/bigqueryanalyticshubdataexchange${uniqueId}/listings/bigqueryanalyticshublisting${uniqueId}
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: scaffolding on HTTPServer2
+
+{
+  "allowOnlyMetadataSharing": false,
+  "bigqueryDataset": {
+    "dataset": "projects/${projectNumber}/datasets/bigquerydataset${uniqueId}",
+    "effectiveReplicas": [
+      {
+        "location": "us",
+        "primaryState": "PRIMARY_REPLICA",
+        "replicaState": "READY_TO_USE"
+      }
+    ],
+    "restrictedExportPolicy": {
+      "enabled": false,
+      "restrictDirectTableAccess": false,
+      "restrictQueryResult": false
+    }
+  },
+  "dataProvider": {},
+  "discoveryType": "DISCOVERY_TYPE_PRIVATE",
+  "displayName": "my_listing",
+  "logLinkedDatasetQueryUserEmail": false,
+  "name": "projects/${projectNumber}/locations/us/dataExchanges/bigqueryanalyticshubdataexchange${uniqueId}/listings/bigqueryanalyticshublisting${uniqueId}",
+  "publisher": {},
+  "resourceType": "BIGQUERY_DATASET",
+  "restrictedExportConfig": {},
+  "state": "ACTIVE"
+}

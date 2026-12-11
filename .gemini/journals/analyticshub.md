@@ -33,3 +33,14 @@
   3. Evaluated `destinationDataset.datasetReference.datasetID` and `destinationDataset.datasetReference.projectID`: both are user-specified string parameters identifying the destination dataset to create for the subscriber, not references to existing GCP resources; marked `not-applicable`.
   4. Updated `LinkedDatasetMap` in `BigQueryAnalyticsHubSubscriptionObservedState` to use `Subscription_LinkedResourceObservedState`, properly exposing observed output fields (`linkedDataset`, `linkedPubsubSubscription`, `listing`) and resolving the empty object schema, allowing removal of `bigqueryanalyticshubsubscriptions` from `knownInvalidCRDs` in `tests/apichecks/crds_test.go`.
 
+### [2026-12-11] Greenfield Step 2 Controller & Fixtures for BigQueryAnalyticsHubSubscription
+- **Context**: Greenfield direct controller, fuzzer, and real-GCP E2E fixtures for `BigQueryAnalyticsHubSubscription` (#17886).
+- **Details**:
+  1. Handwrote mappers (`BigQueryAnalyticsHubSubscriptionSpec_FromProto`, `BigQueryAnalyticsHubSubscriptionSpec_ToProto`, `BigQueryAnalyticsHubSubscriptionObservedState_FromProto`, `BigQueryAnalyticsHubSubscriptionObservedState_ToProto`, `DestinationDataset_FromProto/ToProto`, `DestinationDatasetReference_FromProto/ToProto`, and `Subscription_LinkedResourceObservedState_FromProto/ToProto`) in `pkg/controller/direct/bigqueryanalyticshub/bigqueryanalyticshubsubscription_mapper.go`.
+  2. Implemented `SubscribeListing` and `SubscribeDataExchange` in `Create()` using `analyticshubpb.SubscribeListingRequest` and `analyticshubpb.SubscribeDataExchangeRequest`. Server generates the subscription ID for `SubscribeListing`, which is extracted from the response and set on `a.id.Subscription`.
+  3. Generated deterministic round-trip fuzzer with `generate-fuzzer --prepopulate-resource` and verified mapper round-tripping with `TestFocusedMappers`.
+  4. Added minimal and maximal E2E fixtures with dependency hierarchy (`BigQueryDataset` -> `BigQueryAnalyticsHubDataExchange` -> `BigQueryAnalyticsHubListing` -> `BigQueryAnalyticsHubSubscription`).
+  5. Enhanced `pkg/test/httplogreport/classifier/infer.go` to match primary mutations whose response body contains the server-generated subscription resource ID/externalRef, allowing `SubscribeListing` action requests to be classified as the primary creation mutation.
+  6. Successfully recorded authentic HTTP logs and generated objects against real GCP with `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`.
+
+
