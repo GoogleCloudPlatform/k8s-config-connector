@@ -29,9 +29,9 @@ import (
 
 func TestRetailGenerativeQuestionsFeatureConfigIdentity_Conformance(t *testing.T) {
 	identity.AssertConformance(t, identity.ConformanceCase[RetailGenerativeQuestionsFeatureConfigIdentity]{
-		SampleExternal: "projects/my-project/locations/us-central1/catalogs/my-catalog",
+		SampleExternal: "projects/my-project/locations/us-central1/catalogs/my-catalog/generativeQuestionFeature",
 		WantHost:       "retail.googleapis.com",
-		WantParent:     "projects/my-project/locations/us-central1",
+		WantParent:     "projects/my-project/locations/us-central1/catalogs/my-catalog",
 		WantIdentity: &RetailGenerativeQuestionsFeatureConfigIdentity{
 			Project:  "my-project",
 			Location: "us-central1",

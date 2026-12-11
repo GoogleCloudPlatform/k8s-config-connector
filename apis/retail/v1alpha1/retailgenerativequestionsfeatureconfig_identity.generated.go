@@ -24,10 +24,10 @@ package v1alpha1
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/identity"
-	refs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/gcpurls"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
@@ -37,7 +37,7 @@ var (
 	_ identity.Resource   = &RetailGenerativeQuestionsFeatureConfig{}
 )
 
-var RetailGenerativeQuestionsFeatureConfigIdentityFormat = gcpurls.Template[RetailGenerativeQuestionsFeatureConfigIdentity]("retail.googleapis.com", "projects/{project}/locations/{location}/catalogs/{catalog}")
+var RetailGenerativeQuestionsFeatureConfigIdentityFormat = gcpurls.Template[RetailGenerativeQuestionsFeatureConfigIdentity]("retail.googleapis.com", "projects/{project}/locations/{location}/catalogs/{catalog}/generativeQuestionFeature")
 
 // RetailGenerativeQuestionsFeatureConfigIdentity is the identity of a GCP RetailGenerativeQuestionsFeatureConfig resource.
 // +k8s:deepcopy-gen=false
@@ -69,30 +69,22 @@ func (i *RetailGenerativeQuestionsFeatureConfigIdentity) Host() string {
 }
 
 func (i *RetailGenerativeQuestionsFeatureConfigIdentity) ParentString() string {
-	return "projects/" + i.Project + "/locations/" + i.Location
+	return "projects/" + i.Project + "/locations/" + i.Location + "/catalogs/" + i.Catalog
 }
 
 func getIdentityFromRetailGenerativeQuestionsFeatureConfigSpec(ctx context.Context, reader client.Reader, obj *RetailGenerativeQuestionsFeatureConfig) (*RetailGenerativeQuestionsFeatureConfigIdentity, error) {
-	resourceID, err := refs.GetResourceID(obj)
-	if err != nil {
-		return nil, fmt.Errorf("cannot resolve resource ID: %w", err)
+	if obj.Spec.ParentRef == nil {
+		return nil, fmt.Errorf("spec.parentRef is required")
 	}
-
-	projectID, err := refs.ResolveProjectID(ctx, reader, obj)
-	if err != nil {
-		return nil, fmt.Errorf("cannot resolve project: %w", err)
+	parentRef := *obj.Spec.ParentRef
+	if err := parentRef.Normalize(ctx, reader, obj.GetNamespace()); err != nil {
+		return nil, fmt.Errorf("resolving spec.parentRef: %w", err)
 	}
-
-	location, err := refs.GetLocation(obj)
-	if err != nil {
-		return nil, fmt.Errorf("cannot resolve location: %w", err)
+	parsed := &RetailGenerativeQuestionsFeatureConfigIdentity{}
+	if err := parsed.FromExternal(strings.TrimSuffix(parentRef.GetExternal(), "/") + "/generativeQuestionFeature"); err != nil {
+		return nil, fmt.Errorf("parsing spec.parentRef external=%q: %w", parentRef.GetExternal(), err)
 	}
-
-	return &RetailGenerativeQuestionsFeatureConfigIdentity{
-		Project:  projectID,
-		Location: location,
-		Catalog:  resourceID,
-	}, nil
+	return parsed, nil
 }
 
 func (obj *RetailGenerativeQuestionsFeatureConfig) GetIdentity(ctx context.Context, reader client.Reader) (identity.Identity, error) {

@@ -15,13 +15,11 @@
 // API sources for RetailGenerativeQuestionsFeatureConfig, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/1765b559c42386788ff0c6412491277b4791107a/google/cloud/retail/v2/generative_question.proto
 // +kcc:source:service-docs=https://cloud.google.com/recommendations
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/recommendations/docs/reference/rest
+// +kcc:source:resource-docs=https://cloud.google.com/retail/docs/reference/rest/v2/projects.locations.catalogs/getGenerativeQuestionFeature
 
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -32,20 +30,10 @@ var RetailGenerativeQuestionsFeatureConfigGVK = GroupVersion.WithKind("RetailGen
 // +kcc:spec:proto=google.cloud.retail.v2.GenerativeQuestionsFeatureConfig
 // +kcc:required-from-proto
 type RetailGenerativeQuestionsFeatureConfigSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
-
-	// The RetailGenerativeQuestionsFeatureConfig name. If not given, the metadata.name will be used.
-	ResourceID *string `json:"resourceID,omitempty"`
-	// Required. Resource name of the affected catalog.
-	//  Format: projects/{project}/locations/{location}/catalogs/{catalog}
-	// +kcc:guess=possible-reference target=RetailCatalog
-	// +kcc:proto:field=google.cloud.retail.v2.GenerativeQuestionsFeatureConfig.catalog
+	// The RetailCatalog this RetailGenerativeQuestionsFeatureConfig is created under.
 	// +required
-	Catalog *string `json:"catalog,omitempty"`
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="parentRef is immutable"
+	ParentRef *RetailCatalogRef `json:"parentRef"`
 
 	// Optional. Determines whether questions will be used at serving time.
 	//  Note: This feature cannot be enabled until initial data requirements are

@@ -574,7 +574,7 @@ func RetailGenerativeQuestionsFeatureConfigSpec_FromProto(mapCtx *direct.MapCont
 		return nil
 	}
 	out := &krm.RetailGenerativeQuestionsFeatureConfigSpec{}
-	out.Catalog = direct.LazyPtr(in.GetCatalog())
+	// MISSING: Catalog
 	out.FeatureEnabled = direct.LazyPtr(in.GetFeatureEnabled())
 	out.MinimumProducts = direct.LazyPtr(in.GetMinimumProducts())
 	return out
@@ -584,7 +584,7 @@ func RetailGenerativeQuestionsFeatureConfigSpec_ToProto(mapCtx *direct.MapContex
 		return nil
 	}
 	out := &pb.GenerativeQuestionsFeatureConfig{}
-	out.Catalog = direct.ValueOf(in.Catalog)
+	// MISSING: Catalog
 	out.FeatureEnabled = direct.ValueOf(in.FeatureEnabled)
 	out.MinimumProducts = direct.ValueOf(in.MinimumProducts)
 	return out

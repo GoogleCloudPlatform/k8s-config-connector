@@ -7,6 +7,14 @@
 - Added `RetailGenerativeQuestionsFeatureConfig` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
 - Synchronized `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
 - Emitted open triage entries in `apis/retail/judgement_queue.yaml` for Step 1b triage.
+- Greenfield Step 1b triaged `judgement_queue.yaml` entries:
+  - Resource URL pattern: `projects/{project}/locations/{location}/catalogs/{catalog}/generativeQuestionFeature`.
+  - Configured pattern override via `--pattern "RetailGenerativeQuestionsFeatureConfig=projects/{project}/locations/{location}/catalogs/{catalog}/generativeQuestionFeature"` in `apis/retail/generate.sh`.
+  - Modelled hierarchy as child of `RetailCatalog` via single required immutable `spec.parentRef *RetailCatalogRef`, removing `spec.projectRef`, `spec.location`, and `spec.catalog`.
+  - Removed `spec.resourceID` as it is a singleton resource under catalog with fixed literal suffix `generativeQuestionFeature`.
+  - Confirmed proto marks no output-only fields; `ObservedState` is commented out.
+  - Updated resource docs link to `https://cloud.google.com/retail/docs/reference/rest/v2/projects.locations.catalogs/getGenerativeQuestionFeature`.
+  - Regenerated deepcopy, identity, reference, and CRD manifests. Verified identity conformance tests.
 
 ## RetailAttributesConfig
 - Greenfield Step 1a prepopulated via `generate-types`, `generate-identity`, and `generate-mapper` for `google.cloud.retail.v2.AttributesConfig`.

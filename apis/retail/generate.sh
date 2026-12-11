@@ -46,6 +46,7 @@ ${CONTROLLERBUILDER} generate-types \
 ${CONTROLLERBUILDER} generate-identity \
   --service google.cloud.retail.v2 \
   --api-version retail.cnrm.cloud.google.com/v1alpha1 \
+  --pattern "RetailGenerativeQuestionsFeatureConfig=projects/{project}/locations/{location}/catalogs/{catalog}/generativeQuestionFeature" \
   --resource RetailAttributesConfig:AttributesConfig \
   --resource RetailCatalog:Catalog \
   --resource RetailCompletionConfig:CompletionConfig \
