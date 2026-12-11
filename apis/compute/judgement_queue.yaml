@@ -1839,7 +1839,7 @@ entries:
     group: compute.cnrm.cloud.google.com
     field: .status.observedState.status.description
     reason: well-known-output-only-pattern-in-comment
-    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.status.description. Move the field to .status.observedState.status.description if it is confirmed output only. Proto comment: Output practical values.'
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.status.description. Move the field to .status.observedState.status.description if it is confirmed output only. Proto comment: Output only. [Output Only] The description of the feature.'
     status: resolved
     resolution: accepted
     note: confirmed status.description is output-only within PreviewFeatureStatus
