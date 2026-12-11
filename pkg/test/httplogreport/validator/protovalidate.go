@@ -523,6 +523,16 @@ func unmarshalDynamicJSON(reg *descriptorRegistry, msgDesc protoreflect.MessageD
 		s = strings.ReplaceAll(s, `"POSTGRES_17"`, `"POSTGRES_16"`)
 		s = strings.ReplaceAll(s, `"POSTGRES_18"`, `"POSTGRES_16"`)
 	}
+	// Spanner CreateInstanceMetadata returns replicaSelection.replicaType as string enum (e.g. "READ_WRITE")
+	// while enum-encoding=int expects integer.
+	if strings.HasPrefix(string(msgDesc.FullName()), "google.spanner.admin.instance.v1.") {
+		s = strings.ReplaceAll(s, `"replicaType":"READ_WRITE"`, `"replicaType":1`)
+		s = strings.ReplaceAll(s, `"replicaType": "READ_WRITE"`, `"replicaType": 1`)
+		s = strings.ReplaceAll(s, `"replicaType":"READ_ONLY"`, `"replicaType":2`)
+		s = strings.ReplaceAll(s, `"replicaType": "READ_ONLY"`, `"replicaType": 2`)
+		s = strings.ReplaceAll(s, `"replicaType":"WITNESS"`, `"replicaType":3`)
+		s = strings.ReplaceAll(s, `"replicaType": "WITNESS"`, `"replicaType": 3`)
+	}
 	dynMsg := dynamicpb.NewMessage(msgDesc)
 	switch msgDesc.FullName() {
 	case "google.cloud.orchestration.airflow.service.v1.Environment",

@@ -1,11 +1,12 @@
-### [2026-12-11] SpannerBackup Prepopulation
-- **Context**: Prepopulating direct KRM types, identity, reference, and judgement queue for `SpannerBackup` under `apis/spanner/v1alpha1` (#17734).
-- **Decisions**:
-  1. Configured `apis/spanner/generate.sh` with `generate-types` and `generate-identity` for `SpannerBackup:Backup` using `--prepopulate-resource` and `--allow-non-declarative`. Note that point-in-time backups require `--allow-non-declarative` in `controllerbuilder`.
-  2. Generated `spannerbackup_types.go`, `spannerbackup_identity.generated.go`, `spannerbackup_reference.generated.go`, `spannerbackup_identity_generated_test.go`, CRD, and updated `mapper.generated.go`.
-  3. Added `SpannerBackup` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle` in strict alphabetical order.
-  4. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`.
-  5. Kept all findings in `apis/spanner/judgement_queue.yaml` with `status: open` for Step 1b triage.
+### [2026-12-11] Implementing direct controller, E2E fixtures, and fuzzer for SpannerBackup
+- **Context**: Implementing direct controller, fuzzer, and E2E fixtures recorded against real GCP for `SpannerBackup` (#17829).
+- **Learnings & Decisions**:
+  1. **gRPC Client Requirement**: Spanner DatabaseAdmin REST client (`NewDatabaseAdminRESTClient`) serializes `CreateBackupRequest` query parameters as `encryptionConfig.encryptionType=ENCRYPTION_TYPE_UNSPECIFIED` when no encryption config is passed. The Cloud Spanner API rejects this with 400 `Invalid CreateBackup request. No value provided for required field encryption_config.encryption_type`. Falling back to gRPC client (`NewDatabaseAdminClient` with `m.config.GRPCClientOptions()`) bypasses this REST client query-param bug cleanly.
+  2. **Reference Normalization**: In `spannerbackup_controller.go`, called `common.NormalizeGreenfieldReferences(ctx, reader, obj, nil)` before `obj.GetIdentity(ctx, reader)` so dependency references like `parentRef` and `databaseRef` are resolved prior to parsing identity components.
+  3. **Instance Dependency Configuration**: Spanner databases and backups require a ready parent `SpannerInstance`. Using `config: regional-us-west1` on the `SpannerInstance` dependency with `alpha.cnrm.cloud.google.com/reconciler: "direct"` creates and deletes reliably during test lifecycle.
+  4. **Fixture Mutability & Point-in-Time Constraints**: `SpannerBackup` is primarily immutable after creation, though `expireTime` is mutable in GCP. Due to point-in-time constraints where `versionTime` must be greater than or equal to database creation time and not in the future, `versionTime` cannot be hardcoded in static fixtures without failing database creation checks. Kept `spannerbackup-minimal` covering `parentRef`, `databaseRef`, and `expireTime`.
+  5. **Protobuf Validator String Enum Normalization**: Spanner LRO `CreateInstanceMetadata` returns `replicaSelection.replicaType` as a string enum (`"READ_WRITE"`), but `protovalidate` parses it against `CreateInstanceMetadata` where `replicaType` is an enum with `enum-encoding=int`. Added string-to-int enum normalization in `pkg/test/httplogreport/validator/protovalidate.go` for `google.spanner.admin.instance.v1`.
+
 
 ### [2026-11-29] Triaging judgement queue and finalizing types for SpannerInstancePartition
 - **Context**: Triaging `judgement_queue.yaml` entries and finalizing direct KRM types, identity, and controller/fuzzer for `SpannerInstancePartition` (#16682).
