@@ -16,3 +16,12 @@
   2. Crafted minimal and maximal fixtures with valid TVF routine definition bodies matching the template ID and authenticated primary contact.
   3. Relied on `CompareGreenfieldSpec`'s built-in `OUTPUT_ONLY` handling for `proposer` (marked output-only in protobuf), ensuring diff generation skips it without requiring a custom normalize hook.
 - **Impact**: Clean real-GCP reconciliation and re-reconciliation without diffs or update failures. Future tests and controllers under Analytics Hub clean rooms can reference these requirements.
+
+### [2026-12-11] Greenfield Step 1a Prepopulate for BigQueryAnalyticsHubSubscription
+- **Context**: Prepopulated direct KRM types, identity, and judgement queue for BigQueryAnalyticsHubSubscription (issue #17808).
+- **Details**:
+  1. `Subscription` is defined in `google.cloud.bigquery.analyticshub.v1` with pattern `projects/{project}/locations/{location}/subscriptions/{subscription}`.
+  2. The service defines `SubscribeListing` and `SubscribeDataExchange` rather than standard declarative `CreateSubscription`/`UpdateSubscription` RPCs, requiring `--allow-non-declarative` for `generate-types`.
+  3. `LinkedDatasetMap` in `status.observedState` is mechanically generated as `map[string]Subscription_LinkedResource` and tracked in `apis/bigqueryanalyticshub/judgement_queue.yaml` with `reason: message-map-derived` for Step 1b triage. Allowlisted `bigqueryanalyticshubsubscriptions` in `knownInvalidCRDs` in `tests/apichecks/crds_test.go` due to empty object schema on `Subscription_LinkedResource`.
+  4. Prepopulated `BigQueryAnalyticsHubSubscription` under `v1alpha1`, generated IdentityV2 and reference types, emitted open triage items in `judgement_queue.yaml`, and added `BigQueryAnalyticsHubSubscription` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+
