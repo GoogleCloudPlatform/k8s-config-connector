@@ -13,7 +13,7 @@ metadata:
   name: pubsubsubscription-${uniqueId}
   namespace: ${uniqueId}
 spec:
-  ackDeadlineSeconds: 400
+  ackDeadlineSeconds: 300
   cloudStorageConfig:
     avroConfig:
       writeMetadata: false

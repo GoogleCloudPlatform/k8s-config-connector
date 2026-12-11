@@ -19,43 +19,39 @@
 <     "state": "ACTIVE",
 ---
 >     "state": 1,
-1176d1174
-<   "messageRetentionDuration": "604800s",
-1179c1177
+1179c1178
 <   "state": "ACTIVE",
 ---
 >   "state": 1,
-1185c1183
+1185c1184
 < GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?alt=json
 ---
 > GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-1208c1206
+1208c1207
 < GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?alt=json
 ---
 > GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-1225c1223
+1225c1224
 <     "state": "ACTIVE",
 ---
 >     "state": 1,
-1236d1233
-<   "messageRetentionDuration": "604800s",
-1239c1236
+1239c1238
 <   "state": "ACTIVE",
 ---
 >   "state": 1,
-1245c1242,1243
+1245c1244,1245
 < PATCH https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?alt=json&updateMask=labels%2CbigqueryConfig
 ---
 > # Phase: UPDATE
 > PATCH https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-1250d1247
+1250d1249
 <     "ackDeadlineSeconds": 10,
-1254,1257d1250
+1254,1257d1252
 <     "deadLetterPolicy": null,
 <     "expirationPolicy": {
 <       "ttl": "2678400s"
 <     },
-1263,1264c1256,1259
+1263,1264c1258,1261
 <     "messageRetentionDuration": "604800s"
 <   }
 ---
@@ -63,32 +59,28 @@
 >     "topic": "projects/${projectId}/topics/pubsubtopic-${uniqueId}"
 >   },
 >   "updateMask": "bigqueryConfig,labels"
-1280c1275
+1280c1277
 <     "state": "ACTIVE",
 ---
 >     "state": 1,
-1291d1285
-<   "messageRetentionDuration": "604800s",
-1298c1292
+1298c1295
 <   "state": "ACTIVE",
 ---
 >   "state": 1,
-1304c1298,1299
+1304c1301,1302
 < GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?alt=json
 ---
 > # Phase: DELETE
 > GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-1320c1315
+1320c1318
 <     "state": "ACTIVE",
 ---
 >     "state": 1,
-1331d1325
-<   "messageRetentionDuration": "604800s",
-1334c1328
+1334c1332
 <   "state": "ACTIVE",
 ---
 >   "state": 1,
-1340c1334
+1340c1338
 < DELETE https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?alt=json
 ---
 > DELETE https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?%24alt=json%3Benum-encoding%3Dint

@@ -55,6 +55,24 @@ func TestBigQueryTableRefConversions(t *testing.T) {
 			expectedProto: "my-proj.my-ds.my-tbl",
 			expectedKRM:   "projects/my-proj/datasets/my-ds/tables/my-tbl",
 		},
+		{
+			name:          "domain-scoped project standard resource path",
+			external:      "projects/google.com:my-proj/datasets/my-ds/tables/my-tbl",
+			expectedProto: "google.com:my-proj.my-ds.my-tbl",
+			expectedKRM:   "projects/google.com:my-proj/datasets/my-ds/tables/my-tbl",
+		},
+		{
+			name:          "domain-scoped project dot separated format",
+			external:      "google.com:my-proj.my-ds.my-tbl",
+			expectedProto: "google.com:my-proj.my-ds.my-tbl",
+			expectedKRM:   "projects/google.com:my-proj/datasets/my-ds/tables/my-tbl",
+		},
+		{
+			name:          "domain-scoped project colon separated format",
+			external:      "google.com:my-proj:my-ds.my-tbl",
+			expectedProto: "google.com:my-proj.my-ds.my-tbl",
+			expectedKRM:   "projects/google.com:my-proj/datasets/my-ds/tables/my-tbl",
+		},
 	}
 
 	for _, tc := range tests {

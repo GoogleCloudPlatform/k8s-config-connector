@@ -61,41 +61,54 @@ func BigQueryConfig_ToProto(mapCtx *direct.MapContext, in *krm.BigQueryConfig) *
 }
 
 func bigqueryTableRefToProto(external string) string {
+	id := &krmbigqueryv1beta1.BigQueryTableIdentity{}
+	if err := id.FromExternal(external); err == nil {
+		return fmt.Sprintf("%s.%s.%s", id.Project, id.Dataset, id.Table)
+	}
+	// Fallback for internal round-trip or alternative formats
 	external = strings.TrimPrefix(external, "//bigquery.googleapis.com/")
 	tokens := strings.Split(external, "/")
 	if len(tokens) == 6 && tokens[0] == "projects" && tokens[2] == "datasets" && tokens[4] == "tables" {
 		return fmt.Sprintf("%s.%s.%s", tokens[1], tokens[3], tokens[5])
 	}
-	return strings.Replace(external, ":", ".", 1)
+	// If already in dot/colon format, parse from the right
+	lastDot := strings.LastIndex(external, ".")
+	if lastDot != -1 {
+		tableName := external[lastDot+1:]
+		rest := external[:lastDot]
+		lastDelim := strings.LastIndexAny(rest, ":.")
+		if lastDelim != -1 {
+			datasetName := rest[lastDelim+1:]
+			projectName := rest[:lastDelim]
+			return fmt.Sprintf("%s.%s.%s", projectName, datasetName, tableName)
+		}
+	}
+	return external
 }
 
 func bigqueryTableRefFromProto(table string) string {
 	if strings.HasPrefix(table, "projects/") {
 		return table
 	}
-	table = strings.Replace(table, ":", ".", 1)
-	parts := strings.Split(table, ".")
-	if len(parts) == 3 {
-		return fmt.Sprintf("projects/%s/datasets/%s/tables/%s", parts[0], parts[1], parts[2])
+	// Parse from the right to handle domain-scoped project IDs (e.g. "google.com:my-proj.my-ds.my-tbl")
+	lastDot := strings.LastIndex(table, ".")
+	if lastDot == -1 {
+		return table
 	}
-	return table
-}
+	tableName := table[lastDot+1:]
+	rest := table[:lastDot]
 
-func CloudStorageConfig_FromProto(mapCtx *direct.MapContext, in *pb.CloudStorageConfig) *krm.CloudStorageConfig {
-	if in == nil {
-		return nil
+	lastDelim := strings.LastIndexAny(rest, ":.")
+	if lastDelim == -1 {
+		return table
 	}
-	out := &krm.CloudStorageConfig{}
-	if in.GetBucket() != "" {
-		out.BucketRef = &krmstoragev1beta1.StorageBucketRef{External: in.GetBucket()}
+	datasetName := rest[lastDelim+1:]
+	projectName := rest[:lastDelim]
+
+	if projectName == "" || datasetName == "" || tableName == "" {
+		return table
 	}
-	out.FilenamePrefix = direct.LazyPtr(in.GetFilenamePrefix())
-	out.FilenameSuffix = direct.LazyPtr(in.GetFilenameSuffix())
-	out.AvroConfig = CloudStorageConfigAvroConfig_FromProto(mapCtx, in.GetAvroConfig())
-	out.MaxDuration = direct.StringDuration_FromProto(mapCtx, in.GetMaxDuration())
-	out.MaxBytes = direct.LazyPtr(in.GetMaxBytes())
-	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
-	return out
+	return fmt.Sprintf("projects/%s/datasets/%s/tables/%s", projectName, datasetName, tableName)
 }
 
 func CloudStorageConfig_ToProto(mapCtx *direct.MapContext, in *krm.CloudStorageConfig) *pb.CloudStorageConfig {
@@ -118,13 +131,16 @@ func CloudStorageConfig_ToProto(mapCtx *direct.MapContext, in *krm.CloudStorageC
 }
 
 func cloudStorageBucketRefToProto(external string) string {
+	id := &krmstoragev1beta1.StorageBucketIdentity{}
+	if err := id.FromExternal(external); err == nil {
+		return id.Bucket
+	}
+	// Fallback for bare bucket name or URL
 	external = strings.TrimPrefix(external, "//storage.googleapis.com/")
+	external = strings.TrimPrefix(external, "gs://")
 	tokens := strings.Split(external, "/")
 	if len(tokens) == 4 && tokens[0] == "projects" && tokens[2] == "buckets" {
 		return tokens[3]
-	}
-	if strings.HasPrefix(external, "gs://") {
-		return strings.TrimPrefix(external, "gs://")
 	}
 	return external
 }

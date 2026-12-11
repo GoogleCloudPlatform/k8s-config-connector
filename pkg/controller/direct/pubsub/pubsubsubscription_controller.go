@@ -109,6 +109,36 @@ func (m *SubscriptionModel) AdapterForObject(ctx context.Context, op *directbase
 		obj.Spec.DeadLetterPolicy.DeadLetterTopicRef.External = "projects/" + projectID + "/topics/" + obj.Spec.DeadLetterPolicy.DeadLetterTopicRef.External
 	}
 
+	// Support backward compatibility for legacy dot/colon BigQuery table external references.
+	if obj.Spec.BigqueryConfig != nil && obj.Spec.BigqueryConfig.TableRef != nil && obj.Spec.BigqueryConfig.TableRef.External != "" {
+		ref := obj.Spec.BigqueryConfig.TableRef.External
+		if !strings.Contains(ref, "/") {
+			lastDot := strings.LastIndex(ref, ".")
+			if lastDot != -1 {
+				table := ref[lastDot+1:]
+				rest := ref[:lastDot]
+				lastDelim := strings.LastIndexAny(rest, ":.")
+				var proj, ds string
+				if lastDelim != -1 {
+					ds = rest[lastDelim+1:]
+					proj = rest[:lastDelim]
+				} else {
+					ds = rest
+					proj = projectID
+				}
+				obj.Spec.BigqueryConfig.TableRef.External = fmt.Sprintf("projects/%s/datasets/%s/tables/%s", proj, ds, table)
+			}
+		}
+	}
+
+	// Support backward compatibility for bare bucket names or gs:// references.
+	if obj.Spec.CloudStorageConfig != nil && obj.Spec.CloudStorageConfig.BucketRef != nil && obj.Spec.CloudStorageConfig.BucketRef.External != "" {
+		ref := obj.Spec.CloudStorageConfig.BucketRef.External
+		if !strings.Contains(ref, "/") {
+			obj.Spec.CloudStorageConfig.BucketRef.External = "gs://" + ref
+		}
+	}
+
 	// Always call common.NormalizeReferences to resolve any resource references:
 	if err := common.NormalizeReferences(ctx, reader, obj, nil); err != nil {
 		return nil, fmt.Errorf("normalizing references: %w", err)
@@ -307,6 +337,9 @@ func compareSubscription(ctx context.Context, actual, desired *pb.Subscription) 
 	populateDefaults := func(obj *pb.Subscription) {
 		if obj.AckDeadlineSeconds == 0 {
 			obj.AckDeadlineSeconds = 10
+		}
+		if obj.CloudStorageConfig != nil && obj.CloudStorageConfig.MaxDuration != nil && int64(obj.AckDeadlineSeconds) < obj.CloudStorageConfig.MaxDuration.Seconds {
+			obj.AckDeadlineSeconds = int32(obj.CloudStorageConfig.MaxDuration.Seconds)
 		}
 		if obj.ExpirationPolicy == nil {
 			obj.ExpirationPolicy = &pb.ExpirationPolicy{

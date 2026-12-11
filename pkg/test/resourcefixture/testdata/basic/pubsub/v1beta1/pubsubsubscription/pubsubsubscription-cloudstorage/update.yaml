@@ -18,7 +18,7 @@ metadata:
 spec:
   topicRef:
     name: pubsubtopic-${uniqueId}
-  ackDeadlineSeconds: 400
+  ackDeadlineSeconds: 300
   messageRetentionDuration: "302400s"
   retainAckedMessages: false
   enableMessageOrdering: true # Immutable field, should remain unchanged

@@ -26,6 +26,7 @@ package pubsub
 import (
 	pb "cloud.google.com/go/pubsub/v2/apiv1/pubsubpb"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/pubsub/v1beta1"
+	krmstoragev1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/storage/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 )
 
@@ -48,26 +49,26 @@ func BigQueryConfig_FromProto(mapCtx *direct.MapContext, in *pb.BigQueryConfig) 
 }
 */
 
-/* found existing non-generated mapping function "BigQueryConfig_ToProto", skipping
-func BigQueryConfig_ToProto(mapCtx *direct.MapContext, in *krm.BigQueryConfig) *pb.BigQueryConfig {
-	if in == nil {
-		return nil
-	}
-	out := &pb.BigQueryConfig{}
-	if in.TableRef != nil {
-		out.Table = in.TableRef.External
-	}
-	out.UseTopicSchema = direct.ValueOf(in.UseTopicSchema)
-	out.WriteMetadata = direct.ValueOf(in.WriteMetadata)
-	out.DropUnknownFields = direct.ValueOf(in.DropUnknownFields)
-	// MISSING: State
-	// MISSING: UseTableSchema
-	// MISSING: ServiceAccountEmail
-	return out
-}
-*/
+/*
+found existing non-generated mapping function "BigQueryConfig_ToProto", skipping
 
-/* found existing non-generated mapping function "CloudStorageConfig_FromProto", skipping
+	func BigQueryConfig_ToProto(mapCtx *direct.MapContext, in *krm.BigQueryConfig) *pb.BigQueryConfig {
+		if in == nil {
+			return nil
+		}
+		out := &pb.BigQueryConfig{}
+		if in.TableRef != nil {
+			out.Table = in.TableRef.External
+		}
+		out.UseTopicSchema = direct.ValueOf(in.UseTopicSchema)
+		out.WriteMetadata = direct.ValueOf(in.WriteMetadata)
+		out.DropUnknownFields = direct.ValueOf(in.DropUnknownFields)
+		// MISSING: State
+		// MISSING: UseTableSchema
+		// MISSING: ServiceAccountEmail
+		return out
+	}
+*/
 func CloudStorageConfig_FromProto(mapCtx *direct.MapContext, in *pb.CloudStorageConfig) *krm.CloudStorageConfig {
 	if in == nil {
 		return nil
@@ -88,7 +89,6 @@ func CloudStorageConfig_FromProto(mapCtx *direct.MapContext, in *pb.CloudStorage
 	// MISSING: ServiceAccountEmail
 	return out
 }
-*/
 
 /*
 found existing non-generated mapping function "CloudStorageConfig_ToProto", skipping

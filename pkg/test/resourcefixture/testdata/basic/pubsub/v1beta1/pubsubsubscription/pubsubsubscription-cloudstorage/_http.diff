@@ -1,61 +1,61 @@
-2124c2124
+410c410
 < GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?alt=json
 ---
 > GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-2147c2147
+433c433
 < PUT https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?alt=json
 ---
 > PUT https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-2159c2159
+445c445
 <     "maxBytes": 10240,
 ---
 >     "maxBytes": "10240",
-2175a2176
+461a462
 >   "name": "projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}",
-2205c2206
+491c492
 <     "state": "ACTIVE"
 ---
 >     "state": 1
-2228c2229
+514c515
 <   "state": "ACTIVE",
 ---
 >   "state": 1,
-2234c2235
+520c521
 < GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?alt=json
 ---
 > GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-2257c2258
+543c544
 < GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?alt=json
 ---
 > GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-2281c2282
+567c568
 <     "state": "ACTIVE"
 ---
 >     "state": 1
-2304c2305
+590c591
 <   "state": "ACTIVE",
 ---
 >   "state": 1,
-2311c2312
+597c598
 < PATCH https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?alt=json&updateMask=cloudStorageConfig%2CackDeadlineSeconds%2CmessageRetentionDuration%2CretainAckedMessages%2CexpirationPolicy%2CdeadLetterPolicy%2CretryPolicy
 ---
 > PATCH https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-2317a2319
+603a605
 >       "avroConfig": {},
-2321,2323c2323,2324
+607,609c609,610
 <       "maxBytes": 102400,
 <       "maxDuration": "400s",
 <       "state": "ACTIVE"
 ---
 >       "maxBytes": "102400",
 >       "maxDuration": "400s"
-2328a2330
+614a616
 >     "enableMessageOrdering": true,
-2331a2334
+617a620
 >     "filter": "attributes.type = \"key\"",
-2336a2340
+622a626
 >     "name": "projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}",
-2340,2341c2344,2347
+626,627c630,633
 <     }
 <   }
 ---
@@ -63,34 +63,34 @@
 >     "topic": "projects/${projectId}/topics/pubsubtopic-${uniqueId}"
 >   },
 >   "updateMask": "ackDeadlineSeconds,cloudStorageConfig,deadLetterPolicy,expirationPolicy,messageRetentionDuration,retainAckedMessages,retryPolicy"
-2356a2363
+642a649
 >     "avroConfig": {},
-2362,2363c2369
+648,649c655
 <     "state": "ACTIVE",
 <     "textConfig": {}
 ---
 >     "state": 1
-2389c2395
+675c681
 <   "state": "ACTIVE",
 ---
 >   "state": 1,
-2395c2401,2402
+681c687,688
 < GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?alt=json
 ---
 > # Phase: DELETE
 > GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-2410a2418
+696a704
 >     "avroConfig": {},
-2416,2417c2424
+702,703c710
 <     "state": "ACTIVE",
 <     "textConfig": {}
 ---
 >     "state": 1
-2439c2446
+725c732
 <   "state": "ACTIVE",
 ---
 >   "state": 1,
-2445,2446c2452
+731,732c738
 < # Phase: DELETE
 < DELETE https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?alt=json
 ---

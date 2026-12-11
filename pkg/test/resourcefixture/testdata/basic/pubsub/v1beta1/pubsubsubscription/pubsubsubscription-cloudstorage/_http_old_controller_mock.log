@@ -786,7 +786,7 @@ Content-Type: application/json
 
 {
   "subscription": {
-    "ackDeadlineSeconds": 400,
+    "ackDeadlineSeconds": 300,
     "cloudStorageConfig": {
       "bucket": "storagebucket-2-${uniqueId}",
       "filenamePrefix": "test-prefix-updated",

@@ -787,7 +787,7 @@ Content-Type: application/json
 
 {
   "subscription": {
-    "ackDeadlineSeconds": 400,
+    "ackDeadlineSeconds": 300,
     "cloudStorageConfig": {
       "avroConfig": {},
       "bucket": "storagebucket-2-${uniqueId}",
