@@ -92,7 +92,7 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	replacements.SortSlice(".response.clusterEndpoints[].connections")
 	replacements.SortSlice(".status.observedState.clusterEndpoints[].connections")
 
-	// Normalize activeZones for MULTI_ZONE when zones is unset
+	// Normalize activeZones for MULTI_ZONE when zones is unset in HTTP payloads
 	transformZoneDistributionConfig := func(m map[string]any) {
 		isMultiZone := false
 		switch mode := m["mode"].(type) {
@@ -106,11 +106,6 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 			}
 		case int:
 			if mode == 1 {
-				isMultiZone = true
-			}
-		case nil:
-			// In KRM status.observedState.zoneDistributionConfig, mode is omitted from status
-			if m["zone"] == nil {
 				isMultiZone = true
 			}
 		}
@@ -149,7 +144,59 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	}
 	replacements.TransformObject(".zoneDistributionConfig", transformZoneDistributionConfig)
 	replacements.TransformObject(".response.zoneDistributionConfig", transformZoneDistributionConfig)
-	replacements.TransformObject(".status.observedState.zoneDistributionConfig", transformZoneDistributionConfig)
+
+	// Normalize status.observedState.zoneDistributionConfig.activeZones for KRM objects when spec.zoneDistributionConfig does not specify SINGLE_ZONE or explicit zones
+	transformKRMActiveZones := func(root map[string]any) {
+		status, ok := root["status"].(map[string]any)
+		if !ok {
+			return
+		}
+		observedState, ok := status["observedState"].(map[string]any)
+		if !ok {
+			return
+		}
+		zdcObserved, ok := observedState["zoneDistributionConfig"].(map[string]any)
+		if !ok {
+			return
+		}
+		if spec, ok := root["spec"].(map[string]any); ok {
+			if zdcSpec, ok := spec["zoneDistributionConfig"].(map[string]any); ok {
+				if mode, ok := zdcSpec["mode"].(string); ok && mode == "SINGLE_ZONE" {
+					return
+				}
+				if zones, ok := zdcSpec["zones"].([]any); ok && len(zones) > 0 {
+					return
+				}
+			}
+		}
+		var firstZone string
+		switch az := zdcObserved["activeZones"].(type) {
+		case []any:
+			if len(az) > 1 {
+				if s, ok := az[0].(string); ok {
+					firstZone = s
+				}
+			}
+		case []string:
+			if len(az) > 1 {
+				firstZone = az[0]
+			}
+		}
+		if firstZone == "" {
+			return
+		}
+		lastDash := strings.LastIndex(firstZone, "-")
+		if lastDash == -1 {
+			return
+		}
+		location := firstZone[:lastDash]
+		zdcObserved["activeZones"] = []any{
+			fmt.Sprintf("%s-a", location),
+			fmt.Sprintf("%s-b", location),
+			fmt.Sprintf("%s-c", location),
+		}
+	}
+	replacements.TransformObject("", transformKRMActiveZones)
 }
 
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {

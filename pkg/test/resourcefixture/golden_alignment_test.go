@@ -1398,14 +1398,17 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		delete(v, "cluster_endpoints")
 
 		if zdc, ok := v["zoneDistributionConfig"].(map[string]interface{}); ok {
-			if az, ok := zdc["activeZones"].([]interface{}); ok && len(az) > 1 {
-				if firstZone, ok := az[0].(string); ok {
-					if lastDash := strings.LastIndex(firstZone, "-"); lastDash != -1 {
-						loc := firstZone[:lastDash]
-						if len(az) == 2 {
-							zdc["activeZones"] = []interface{}{loc + "-a", loc + "-b"}
-						} else if len(az) == 3 {
-							zdc["activeZones"] = []interface{}{loc + "-a", loc + "-b", loc + "-c"}
+			zones, ok := zdc["zones"].([]interface{})
+			if !ok || len(zones) == 0 {
+				if az, ok := zdc["activeZones"].([]interface{}); ok && len(az) > 1 {
+					if firstZone, ok := az[0].(string); ok {
+						if lastDash := strings.LastIndex(firstZone, "-"); lastDash != -1 {
+							loc := firstZone[:lastDash]
+							if len(az) == 2 {
+								zdc["activeZones"] = []interface{}{loc + "-a", loc + "-b"}
+							} else if len(az) == 3 {
+								zdc["activeZones"] = []interface{}{loc + "-a", loc + "-b", loc + "-c"}
+							}
 						}
 					}
 				}
