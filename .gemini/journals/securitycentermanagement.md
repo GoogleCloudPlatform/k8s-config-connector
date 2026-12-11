@@ -26,4 +26,15 @@
   - Successfully recorded both minimal and maximal fixtures against real GCP using `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`.
   - In `Update`, fetched the fully-populated resource via `GetSecurityHealthAnalyticsCustomModule` after PATCH to ensure status `ObservedState` is complete and the HTTP log captures the updated end-state (`customConfig`), as GCP's `UpdateSecurityHealthAnalyticsCustomModule` PATCH response returns a partial message omitting `customConfig`.
 
+### [2026-12-11] SecurityCenterManagementSecurityCenterService Prepopulate Scaffolding
+- **Context**: Prepopulating direct KRM types, identity, and judgement queue for `SecurityCenterManagementSecurityCenterService` as Greenfield Step 1a.
+- **Learnings & Decisions**:
+  - The resource `SecurityCenterService` is defined in proto `google.cloud.securitycentermanagement.v1.SecurityCenterService`.
+  - Added `generate-types` (with `--include-skipped-output` and `--prepopulate-resource`) and `generate-identity` for `SecurityCenterManagementSecurityCenterService:SecurityCenterService` to `apis/securitycentermanagement/generate.sh`.
+  - Pure mechanical scaffolding generated `securitycentermanagementsecuritycenterservice_types.go`, identity, reference, conformance tests, and CRD without any manual modifications.
+  - Proto defines multiple name patterns across projects, folders, and organizations (`projects/{project}/locations/{location}/securityCenterServices/{service}`, etc.). Defaulted to project-level pattern in identity generation; flagged in `judgement_queue.yaml` with `identity-multi-pattern` for Step 1b triage.
+  - Added `SecurityCenterManagementSecurityCenterService` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  - Synchronized `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+
+
 
