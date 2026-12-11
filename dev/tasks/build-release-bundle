@@ -219,7 +219,6 @@ BLOCKED_KINDS=(
     "NetworkConnectivityServiceClass"
     "NetworkSecurityInterceptDeploymentGroup"
     "NetworkSecurityInterceptEndpointGroupAssociation"
-    "NetworkSecurityMirroringDeployment"
     "NetworkSecurityPartnerSSEGateway"
     "NetworkSecurityPartnerSSERealm"
     "NotebookRuntime"
