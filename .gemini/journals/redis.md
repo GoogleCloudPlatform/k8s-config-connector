@@ -22,14 +22,16 @@
   1. Memorystore Redis Cluster ACL Policies reject password tokens in rules (e.g., tokens starting with `>`). Valid rule strings must omit password specifications (e.g., `on +@all` or `on ~* +@read`).
   2. LRO polling responses from `UpdateAclPolicy` return `@type` `"type.googleapis.com/google.cloud.redis.cluster.v1.AclPolicy"`. Registered this type URL in `isUnvendoredRealGCPTypeURL` in `pkg/test/httplogreport/validator/protovalidate.go`.
 
-### [2026-12-11] Prepopulating RedisTokenAuthUser
-- **Context**: Prepopulating direct KRM types, identity, reference, and judgement queue for `RedisTokenAuthUser` using `google.cloud.redis.cluster.v1` and `--prepopulate-resource`.
+### [2026-12-11] Finalizing RedisTokenAuthUser types and triaging judgement queue
+- **Context**: Triaged `apis/redis/judgement_queue.yaml` entries for `RedisTokenAuthUser` and finalized KRM types and identity.
 - **Learnings & Observations**:
-  1. `TokenAuthUser` in `google.cloud.redis.cluster.v1` is defined in `google/cloud/redis/cluster/v1/cloud_redis_cluster.proto` with resource pattern `projects/{project}/locations/{location}/clusters/{cluster}/tokenAuthUsers/{token_auth_user}`.
-  2. The service defines `AddTokenAuthUser` rather than `CreateTokenAuthUser`. Consequently, `controllerbuilder generate-types` requires `--allow-non-declarative`.
-  3. Added `RedisTokenAuthUser` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle` alphabetically between `ParallelstoreInstance` and `RetailModel`.
-  4. Ran `./apis/redis/generate.sh` which generated KRM types in `apis/redis/v1alpha1/redistokenauthuser_types.go`, identity in `redistokenauthuser_identity.generated.go`, reference in `redistokenauthuser_reference.generated.go`, conformance tests in `redistokenauthuser_identity_generated_test.go`, CRD in `config/crds/resources/`, updated `apis/redis/judgement_queue.yaml` with open entries for triage, and updated mappers in `pkg/controller/direct/redis/mapper.generated.go`.
-  5. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`.
+  1. `RedisTokenAuthUser` is a child resource of `RedisCluster` with resource pattern `projects/{project}/locations/{location}/clusters/{cluster}/tokenAuthUsers/{token_auth_user}`.
+  2. Replaced `projectRef` and `location` in `RedisTokenAuthUserSpec` with a single required and immutable `parentRef *redisv1beta1.RedisClusterRef`, reusing the existing `RedisClusterRef` from `apis/redis/v1beta1`.
+  3. Re-ran `./apis/redis/generate.sh` which updated `redistokenauthuser_identity.generated.go` to parse `parentRef`, updated CRDs in `config/crds/resources/`, and regenerated deepcopy code.
+  4. Triaged all 5 judgement queue items in `apis/redis/judgement_queue.yaml` (`untriaged-bulk-generation`, `identity-root-unknown`, `parent-ref-not-modelled`, `verify-resource-docs-link`, `location-or-parent-ref`) to `status: resolved` with `resolution: edited`.
+  5. Verified resource documentation URL: `https://cloud.google.com/memorystore/docs/cluster/reference/rest/v1/projects.locations.clusters.tokenAuthUsers`.
+  6. Synchronized golden file `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+
 
 
 
