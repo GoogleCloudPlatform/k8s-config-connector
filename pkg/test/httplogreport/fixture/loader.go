@@ -304,6 +304,7 @@ func (d *Data) IsNonDeletable() bool {
 		"ReCAPTCHAEnterprisePolicy",
 		"RetailAttributesConfig", "RetailCatalog", "RetailCompletionConfig",
 		"StorageControlFolderIntelligenceConfig",
+		"SpeechConfig",
 		"TasksCMEKConfig",
 		"TestingTestMatrix":
 		return true
