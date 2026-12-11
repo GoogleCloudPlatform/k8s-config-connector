@@ -6,6 +6,9 @@ spec:
   projectRef:
     external: ${projectId}
   location: global
-  enabledAddonPlatforms: []
+  enabledAddonPlatforms:
+  - COMPUTE_ENGINE
   scopeRefs:
   - external: organizations/${TEST_ORG_ID}
+  labels:
+    test: updated
