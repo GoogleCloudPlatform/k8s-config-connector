@@ -232,7 +232,6 @@ BLOCKED_KINDS=(
     "NotebooksSchedule"
     "ObservabilityBucket"
     "ObservabilityScope"
-    "ObservabilitySetting"
     "OracleDatabaseAutonomousDatabase"
     "OracleDatabaseCloudExadataInfrastructure"
     "OracleDatabaseCloudVMCluster"
