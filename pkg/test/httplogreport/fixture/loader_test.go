@@ -156,6 +156,7 @@ func TestData_IsNonDeletable(t *testing.T) {
 		{kind: "APIQuotaAdjusterSettings", want: true},
 		{kind: "AppHubBoundary", want: true},
 		{kind: "ArtifactRegistryProjectSettings", want: true},
+		{kind: "ArtifactRegistryVPCSCConfig", want: true},
 		{kind: "BackupDRDataSource", want: true},
 		{kind: "BigQueryReservationBIReservation", want: true},
 		{kind: "CCInsightsSetting", want: true},
