@@ -24,6 +24,5 @@ spec:
   location: "global"
   displayName: "Display name"
   description: "A sample workforce pool."
-  state: "ACTIVE"
   disabled: false
   sessionDuration: "7200s"
