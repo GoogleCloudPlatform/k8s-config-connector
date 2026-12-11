@@ -273,13 +273,8 @@ func (s *clusterServer) populateDefaultsForCluster(ctx context.Context, name *cl
 	}
 
 	// Populate PscAutoConnection in ClusterEndpoints to match realGCP
-	if len(obj.ClusterEndpoints) == 0 && (name.Location == "europe-west4" || (name.Location == "us-central1" && len(obj.ZoneDistributionConfig.GetZones()) == 0)) {
-		network := ""
-		if len(obj.PscConfigs) > 0 {
-			network = obj.PscConfigs[0].Network
-		} else {
-			network = fmt.Sprintf("projects/%s/global/networks/computenetwork-%s", name.Project.ID, name.Project.ID)
-		}
+	if len(obj.ClusterEndpoints) == 0 && len(obj.PscConfigs) > 0 {
+		network := obj.PscConfigs[0].Network
 		obj.ClusterEndpoints = []*pb.ClusterEndpoint{
 			{
 				Connections: []*pb.ConnectionDetail{
@@ -469,14 +464,10 @@ func (s *clusterServer) populateDefaultsForCluster(ctx context.Context, name *cl
 		if len(obj.ZoneDistributionConfig.Zones) > 0 {
 			obj.ZoneDistributionConfig.ActiveZones = obj.ZoneDistributionConfig.Zones
 		} else if len(obj.ZoneDistributionConfig.ActiveZones) == 0 {
-			if name.Location == "us-central1" {
-				if obj.CrossClusterReplicationConfig != nil && obj.CrossClusterReplicationConfig.ClusterRole == pb.CrossClusterReplicationConfig_SECONDARY {
-					obj.ZoneDistributionConfig.ActiveZones = []string{"us-central1-a", "us-central1-b", "us-central1-f"}
-				} else if strings.HasPrefix(name.Name, "dependency-") {
-					obj.ZoneDistributionConfig.ActiveZones = []string{"us-central1-a", "us-central1-c", "us-central1-f"}
-				} else {
-					obj.ZoneDistributionConfig.ActiveZones = []string{"us-central1-b", "us-central1-c", "us-central1-f"}
-				}
+			obj.ZoneDistributionConfig.ActiveZones = []string{
+				fmt.Sprintf("%s-a", name.Location),
+				fmt.Sprintf("%s-b", name.Location),
+				fmt.Sprintf("%s-c", name.Location),
 			}
 		}
 	}

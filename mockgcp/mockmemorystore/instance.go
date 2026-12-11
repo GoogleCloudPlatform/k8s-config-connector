@@ -293,19 +293,9 @@ func (s *instanceServer) populateDefaultsForInstance(name *instanceName, obj *pb
 		if len(obj.ZoneDistributionConfig.Zones) > 0 {
 			obj.ZoneDistributionConfig.ActiveZones = obj.ZoneDistributionConfig.Zones
 		} else if len(obj.ZoneDistributionConfig.ActiveZones) == 0 {
-			if name.Location == "us-central1" {
-				if strings.HasPrefix(name.Name, "dependency-") {
-					obj.ZoneDistributionConfig.ActiveZones = []string{"us-central1-c", "us-central1-f"}
-				} else {
-					obj.ZoneDistributionConfig.ActiveZones = []string{"us-central1-b", "us-central1-f"}
-				}
-			} else if name.Location == "us-east1" {
-				obj.ZoneDistributionConfig.ActiveZones = []string{"us-east1-b", "us-east1-c"}
-			} else {
-				obj.ZoneDistributionConfig.ActiveZones = []string{
-					fmt.Sprintf("%s-a", name.Location),
-					fmt.Sprintf("%s-b", name.Location),
-				}
+			obj.ZoneDistributionConfig.ActiveZones = []string{
+				fmt.Sprintf("%s-a", name.Location),
+				fmt.Sprintf("%s-b", name.Location),
 			}
 		}
 	}

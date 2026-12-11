@@ -91,6 +91,65 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	replacements.SortSlice(".clusterEndpoints[].connections")
 	replacements.SortSlice(".response.clusterEndpoints[].connections")
 	replacements.SortSlice(".status.observedState.clusterEndpoints[].connections")
+
+	// Normalize activeZones for MULTI_ZONE when zones is unset
+	transformZoneDistributionConfig := func(m map[string]any) {
+		isMultiZone := false
+		switch mode := m["mode"].(type) {
+		case string:
+			if mode == "MULTI_ZONE" {
+				isMultiZone = true
+			}
+		case float64:
+			if int(mode) == 1 { // pb.ZoneDistributionConfig_MULTI_ZONE
+				isMultiZone = true
+			}
+		case int:
+			if mode == 1 {
+				isMultiZone = true
+			}
+		case nil:
+			// In KRM status.observedState.zoneDistributionConfig, mode is omitted from status
+			if m["zone"] == nil {
+				isMultiZone = true
+			}
+		}
+		if !isMultiZone {
+			return
+		}
+		if zones, ok := m["zones"].([]any); ok && len(zones) > 0 {
+			return
+		}
+		var firstZone string
+		switch az := m["activeZones"].(type) {
+		case []any:
+			if len(az) > 1 {
+				if s, ok := az[0].(string); ok {
+					firstZone = s
+				}
+			}
+		case []string:
+			if len(az) > 1 {
+				firstZone = az[0]
+			}
+		}
+		if firstZone == "" {
+			return
+		}
+		lastDash := strings.LastIndex(firstZone, "-")
+		if lastDash == -1 {
+			return
+		}
+		location := firstZone[:lastDash]
+		m["activeZones"] = []any{
+			fmt.Sprintf("%s-a", location),
+			fmt.Sprintf("%s-b", location),
+			fmt.Sprintf("%s-c", location),
+		}
+	}
+	replacements.TransformObject(".zoneDistributionConfig", transformZoneDistributionConfig)
+	replacements.TransformObject(".response.zoneDistributionConfig", transformZoneDistributionConfig)
+	replacements.TransformObject(".status.observedState.zoneDistributionConfig", transformZoneDistributionConfig)
 }
 
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {

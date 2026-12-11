@@ -121,8 +121,8 @@ X-Xss-Protection: 0
     "updateTime": "2024-04-01T12:34:56.123456Z",
     "zoneDistributionConfig": {
       "activeZones": [
-        "us-central1-b",
-        "us-central1-f"
+        "us-central1-a",
+        "us-central1-b"
       ],
       "mode": "MULTI_ZONE"
     }
@@ -185,8 +185,8 @@ X-Xss-Protection: 0
   "updateTime": "2024-04-01T12:34:56.123456Z",
   "zoneDistributionConfig": {
     "activeZones": [
-      "us-central1-b",
-      "us-central1-f"
+      "us-central1-a",
+      "us-central1-b"
     ],
     "mode": 1
   }
@@ -292,8 +292,8 @@ X-Xss-Protection: 0
     "updateTime": "2024-04-01T12:34:56.123456Z",
     "zoneDistributionConfig": {
       "activeZones": [
-        "us-central1-b",
-        "us-central1-f"
+        "us-central1-a",
+        "us-central1-b"
       ],
       "mode": "MULTI_ZONE"
     }
@@ -356,8 +356,8 @@ X-Xss-Protection: 0
   "updateTime": "2024-04-01T12:34:56.123456Z",
   "zoneDistributionConfig": {
     "activeZones": [
-      "us-central1-b",
-      "us-central1-f"
+      "us-central1-a",
+      "us-central1-b"
     ],
     "mode": 1
   }

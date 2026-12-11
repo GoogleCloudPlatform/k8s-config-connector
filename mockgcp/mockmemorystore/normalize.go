@@ -15,6 +15,7 @@
 package mockmemorystore
 
 import (
+	"fmt"
 	"net"
 	"strings"
 
@@ -78,6 +79,64 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	replacements.SortSlice(".endpoints[].connections")
 	replacements.SortSlice(".response.endpoints[].connections")
 	replacements.SortSlice(".status.observedState.endpoints[].connections")
+
+	// Normalize activeZones for MULTI_ZONE when zones is unset
+	transformZoneDistributionConfig := func(m map[string]any) {
+		isMultiZone := false
+		switch mode := m["mode"].(type) {
+		case string:
+			if mode == "MULTI_ZONE" {
+				isMultiZone = true
+			}
+		case float64:
+			if int(mode) == 1 { // pb.ZoneDistributionConfig_MULTI_ZONE
+				isMultiZone = true
+			}
+		case int:
+			if mode == 1 {
+				isMultiZone = true
+			}
+		case nil:
+			// In KRM status.observedState.zoneDistributionConfig, mode is omitted from status
+			if m["zone"] == nil {
+				isMultiZone = true
+			}
+		}
+		if !isMultiZone {
+			return
+		}
+		if zones, ok := m["zones"].([]any); ok && len(zones) > 0 {
+			return
+		}
+		var firstZone string
+		switch az := m["activeZones"].(type) {
+		case []any:
+			if len(az) > 1 {
+				if s, ok := az[0].(string); ok {
+					firstZone = s
+				}
+			}
+		case []string:
+			if len(az) > 1 {
+				firstZone = az[0]
+			}
+		}
+		if firstZone == "" {
+			return
+		}
+		lastDash := strings.LastIndex(firstZone, "-")
+		if lastDash == -1 {
+			return
+		}
+		location := firstZone[:lastDash]
+		m["activeZones"] = []any{
+			fmt.Sprintf("%s-a", location),
+			fmt.Sprintf("%s-b", location),
+		}
+	}
+	replacements.TransformObject(".zoneDistributionConfig", transformZoneDistributionConfig)
+	replacements.TransformObject(".response.zoneDistributionConfig", transformZoneDistributionConfig)
+	replacements.TransformObject(".status.observedState.zoneDistributionConfig", transformZoneDistributionConfig)
 }
 
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {
@@ -116,27 +175,34 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 			if responseObj.Response != nil && len(responseObj.Response.Endpoints) > 0 {
 				endpoints = responseObj.Response.Endpoints
 			}
+			seenIPs := make(map[string]string)
 			for _, ep := range endpoints {
 				for _, conn := range ep.Connections {
 					if conn.PscAutoConnection != nil {
 						ip := conn.PscAutoConnection.IPAddress
 						sa := conn.PscAutoConnection.ServiceAttachment
 						if ip != "" && net.ParseIP(ip) != nil {
+							target := "${ipAddress}"
 							if strings.HasSuffix(sa, "-2") {
-								replacements.ReplaceStringValue(ip, "${ipAddress}-2")
-							} else {
-								replacements.ReplaceStringValue(ip, "${ipAddress}")
+								target = "${ipAddress}-2"
+							}
+							if existing, ok := seenIPs[ip]; !ok {
+								seenIPs[ip] = target
+								replacements.ReplaceStringValue(ip, target)
+							} else if existing != target {
+								// Do not register conflicting replacement
 							}
 						}
 					}
 					if conn.PscConnection != nil {
 						ip := conn.PscConnection.IPAddress
-						sa := conn.PscConnection.ServiceAttachment
 						if ip != "" && net.ParseIP(ip) != nil {
-							if strings.HasSuffix(sa, "-2") && ip != "8.8.8.8" {
-								replacements.ReplaceStringValue(ip, "${ipAddress}-2")
-							} else {
-								replacements.ReplaceStringValue(ip, "${ipAddress}")
+							target := "${ipAddress}"
+							if existing, ok := seenIPs[ip]; !ok {
+								seenIPs[ip] = target
+								replacements.ReplaceStringValue(ip, target)
+							} else if existing != target {
+								// Do not register conflicting replacement
 							}
 						}
 					}

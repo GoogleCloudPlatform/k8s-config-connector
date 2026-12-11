@@ -4,7 +4,7 @@
 - **Resource Name:** `rediscluster-${uniqueId}`
 - **Source Log:** `_http.log` (30 total HTTP entries, 16 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:b12fbbe9b1c52d42`
+- **Integrity Hash:** `sha256:161c788befb54b95`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

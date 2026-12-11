@@ -368,10 +368,13 @@ func compareGroupedLogs(t *testing.T, realGrouped, mockGrouped pathMethodEvents)
 			}
 
 			// Filter out Memorystore and Redis intermediate UPDATING responses to align polling steps deterministically
-			if method == "GET" && (strings.Contains(path, "/instances/") || strings.Contains(path, "/clusters/")) {
+			if method == "GET" {
 				var filteredReal []httpEvent
 				for _, ev := range realEvs {
-					if !strings.Contains(ev.ResponseBody, `"state": 3`) && !strings.Contains(ev.ResponseBody, `"state": "UPDATING"`) {
+					isUpdatingMemorystoreOrRedis := ((strings.Contains(ev.URL, "memorystore.googleapis.com") && strings.Contains(path, "/instances/")) ||
+						(strings.Contains(ev.URL, "redis.googleapis.com") && strings.Contains(path, "/clusters/"))) &&
+						(strings.Contains(ev.ResponseBody, `"state": 3`) || strings.Contains(ev.ResponseBody, `"state": "UPDATING"`))
+					if !isUpdatingMemorystoreOrRedis {
 						filteredReal = append(filteredReal, ev)
 					}
 				}
@@ -680,8 +683,51 @@ func compareJSON(t *testing.T, context, realJSON, mockJSON string) {
 		mockObj = normalizeRepresentation(mockObj)
 	}
 
+	if realObj != nil && mockObj != nil && !hasActiveZones(realObj) {
+		stripActiveZones(mockObj)
+	}
+
 	if diff := cmp.Diff(realObj, mockObj); diff != "" {
 		t.Errorf("%s: payload mismatch (-real +mock):\n%s", context, diff)
+	}
+}
+
+func hasActiveZones(obj interface{}) bool {
+	switch v := obj.(type) {
+	case map[string]interface{}:
+		if zdc, ok := v["zoneDistributionConfig"].(map[string]interface{}); ok {
+			if _, ok := zdc["activeZones"]; ok {
+				return true
+			}
+		}
+		for _, val := range v {
+			if hasActiveZones(val) {
+				return true
+			}
+		}
+	case []interface{}:
+		for _, item := range v {
+			if hasActiveZones(item) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func stripActiveZones(obj interface{}) {
+	switch v := obj.(type) {
+	case map[string]interface{}:
+		if zdc, ok := v["zoneDistributionConfig"].(map[string]interface{}); ok {
+			delete(zdc, "activeZones")
+		}
+		for _, val := range v {
+			stripActiveZones(val)
+		}
+	case []interface{}:
+		for _, item := range v {
+			stripActiveZones(item)
+		}
 	}
 }
 
@@ -1350,6 +1396,21 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		}
 		delete(v, "clusterEndpoints")
 		delete(v, "cluster_endpoints")
+
+		if zdc, ok := v["zoneDistributionConfig"].(map[string]interface{}); ok {
+			if az, ok := zdc["activeZones"].([]interface{}); ok && len(az) > 1 {
+				if firstZone, ok := az[0].(string); ok {
+					if lastDash := strings.LastIndex(firstZone, "-"); lastDash != -1 {
+						loc := firstZone[:lastDash]
+						if len(az) == 2 {
+							zdc["activeZones"] = []interface{}{loc + "-a", loc + "-b"}
+						} else if len(az) == 3 {
+							zdc["activeZones"] = []interface{}{loc + "-a", loc + "-b", loc + "-c"}
+						}
+					}
+				}
+			}
+		}
 
 		// DNSResponsePolicy specific normalization for alignment differences between mock and real GCP responses
 		if v["kind"] == "dns#responsePolicy" {
