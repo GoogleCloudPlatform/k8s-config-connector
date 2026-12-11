@@ -241,7 +241,6 @@ BLOCKED_KINDS=(
     "SecurityCenterMuteConfig"
     "SecurityposturePosture"
     "SecurityposturePostureDeployment"
-    "ServiceManagementManagedService"
     "SpannerBackup"
     "StorageBatchOperationsJob"
     "StorageRapidCache"
