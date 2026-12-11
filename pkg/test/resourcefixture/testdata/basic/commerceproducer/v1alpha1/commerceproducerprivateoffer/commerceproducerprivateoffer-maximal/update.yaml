@@ -1,0 +1,23 @@
+apiVersion: commerceproducer.cnrm.cloud.google.com/v1alpha1
+kind: CommerceProducerPrivateOffer
+metadata:
+  name: commerceproducerprivateoffer-${uniqueId}
+spec:
+  projectRef:
+    external: ${projectId}
+  location: global
+  title: Updated Maximal Private Offer
+  internalNote: "Updated internal partner note"
+  customerNote: "Updated customer note"
+  offerDealType: NEW
+  partnerContact:
+    contact: "Updated Partner Sales Contact"
+    email: "partner-updated@example.com"
+  customer:
+    entityTitle: "Updated Test Customer Org"
+    contact: "Updated Customer Purchasing Contact"
+    email: "customer-updated@example.com"
+  term:
+    startPolicy: IMMEDIATE_START_POLICY
+    endPolicy: MATCH_AMENDED_OFFER
+    durationMonths: 24

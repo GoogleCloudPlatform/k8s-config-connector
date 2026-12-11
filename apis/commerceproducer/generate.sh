@@ -43,5 +43,18 @@ ${CONTROLLERBUILDER} generate-types \
   --resource CommerceProducerPrivateOffer:PrivateOffer \
   --proto-source-path ${PROTO_OUT}
 
+${CONTROLLERBUILDER} generate-mapper \
+  --service google.cloud.commerceproducer.v1beta,google.protobuf,google.type \
+  --api-version commerceproducer.cnrm.cloud.google.com/v1alpha1 \
+  --include-skipped-output \
+  --prepopulate-resource \
+  --proto-source-path ${PROTO_OUT}
+
 cd ${REPO_ROOT}
-dev/tasks/generate-crds
+if [[ -z "${SKIP_GENERATE_CRDS:-}" ]]; then
+  dev/tasks/generate-crds
+fi
+
+if [ -d "${REPO_ROOT}/pkg/controller/direct/commerceproducer" ]; then
+  go run -mod=readonly golang.org/x/tools/cmd/goimports@${GOLANG_X_TOOLS_VERSION} -w pkg/controller/direct/commerceproducer/
+fi

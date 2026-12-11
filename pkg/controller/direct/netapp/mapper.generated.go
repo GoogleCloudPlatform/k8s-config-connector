@@ -1375,10 +1375,10 @@ func RestoreParameters_ToProto(mapCtx *direct.MapContext, in *krm.RestoreParamet
 	}
 	out := &pb.RestoreParameters{}
 	if in.SourceSnapshotRef != nil {
-		out.SourceSnapshot = in.SourceSnapshotRef.External
+		out.Source = &pb.RestoreParameters_SourceSnapshot{SourceSnapshot: in.SourceSnapshotRef.External}
 	}
 	if in.SourceBackupRef != nil {
-		out.SourceBackup = in.SourceBackupRef.External
+		out.Source = &pb.RestoreParameters_SourceBackup{SourceBackup: in.SourceBackupRef.External}
 	}
 	return out
 }
