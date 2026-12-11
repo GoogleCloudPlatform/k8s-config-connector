@@ -51,7 +51,7 @@
 - **Details**:
   - `ArtifactRegistryAttachment` represents metadata attachments (such as SBOMs or vulnerability attestations) associated with package versions in Artifact Registry.
   - Controller CRUD operates via `CreateAttachment` LRO, `GetAttachment` unary RPC, and `DeleteAttachment` LRO. The resource is immutable in GCP (PATCH is not supported by the API; `Update` verifies immutability via `common.CompareGreenfieldSpec`).
-  - In `Export()`, updated `u.SetName(a.id.Attachment)` to set the leaf resource ID instead of the full resource path string.
+  - In `Export()`, updated `u.SetName(a.id.Attachment)` to set the leaf resource ID instead of the full resource path string, and populated `obj.Spec.ParentRef = &v1beta1.ArtifactRegistryRepositoryRef{External: a.id.ParentString()}` so exported resources include the required parent reference.
   - Created minimal (`target`, `type`, `files`) and maximal (`attachmentNamespace`, `annotations`) test fixtures under `pkg/test/resourcefixture/testdata/basic/artifactregistry/v1alpha1/artifactregistryattachment/`.
   - Recorded live GCP execution against project `cnrm-barni-4` with `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`. Both minimal and maximal fixtures passed all 7 automated lifecycle validation checks (V1-V7) with authentic `_http.log`, `_audit_probe.log`, and golden objects. Generated `_http_mock.log` baseline for Step 3 MockGCP alignment.
   - Mapper and round-trip fuzz tests passed (`FOCUS=ArtifactRegistryAttachment go test ./pkg/fuzztesting/fuzztests -run TestFocusedMappers`).
