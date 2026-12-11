@@ -13,15 +13,18 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Deterministic evidence capture for a KCC greenfield controller PR.
+"""Deterministic evidence capture for KCC controller and TF field PRs.
 
 Reads the search plan an agent wrote (audit-query.yaml), widens it so it
 cannot hide anything, and writes what it found:
 
-  - the PR's E2E fixtures and the RPCs their _http.log files record;
+  - the PR's E2E fixtures and the RPCs their _http.log (and
+    _http_old_controller.log, if present) files record;
   - Cloud Audit Log entries in the recording project for the plan's
     window and searches, plus a search per mutating gRPC method the logs
     record (derived here, not by the agent);
+  - harness audit probe markers (RESOURCE_ACTUATED_AND_VERIFIED) per fixture;
+  - optional upgrade backward-compatibility markers (COMPAT_UPGRADE_VERIFIED);
   - a cross-check: each mutation the logs record against the audit
     entries for it.
 
@@ -31,6 +34,7 @@ writes to GCP or GitHub.
 usage: audit-capture.py --query audit-query.yaml --out audit-capture.md
                         [--json audit-capture.json] [--repo .]
                         [--base refs/factory/pr/base] [--fixtures DIR ...]
+                        [--code-paths PATH1,PATH2,...] [--check-compat]
 """
 import argparse
 import datetime as dt
@@ -172,6 +176,32 @@ def query_markers(project, start, end, test_key):
     return flt, out, None
 
 
+def query_compat_markers(project, start, end, kind=None):
+    flt = (f'logName="projects/{project}/logs/kcc-e2e-actuation-audit" AND timestamp>="{iso(start)}" '
+           f'AND timestamp<="{iso(end)}" AND jsonPayload.event="COMPAT_UPGRADE_VERIFIED"')
+    if kind and SAFE.match(kind):
+        flt += f' AND jsonPayload.kind="{kind}"'
+    cmd = ["gcloud", "logging", "read", flt, f"--project={project}", "--limit=50", "--format=json"]
+    p = subprocess.run(cmd, capture_output=True, text=True)
+    if p.returncode != 0:
+        return flt, None, p.stderr.strip().splitlines()[-1:] or ["gcloud failed"]
+    out = []
+    for e in json.loads(p.stdout or "[]"):
+        j = e.get("jsonPayload", {})
+        out.append({
+            "timestamp": e.get("timestamp", ""),
+            "kind": j.get("kind", ""),
+            "fixture": j.get("fixture", ""),
+            "baseSha": j.get("baseSha", ""),
+            "headSha": j.get("headSha", ""),
+            "phase2Start": j.get("phase2Start", ""),
+            "phase2End": j.get("phase2End", ""),
+            "readCount": j.get("readCount"),
+            "mutationCount": j.get("mutationCount"),
+        })
+    return flt, out, None
+
+
 def test_key(fixture_dir):
     d = fixture_dir.replace(os.sep, "/").rstrip("/")
     i = d.find(FIXTURE_ROOT)
@@ -186,6 +216,10 @@ def main():
     ap.add_argument("--repo", default=".")
     ap.add_argument("--base", default="refs/factory/pr/base")
     ap.add_argument("--fixtures", nargs="*", help="fixture dirs (default: those the PR changes)")
+    ap.add_argument("--code-paths", default="pkg/controller/direct/",
+                    help="comma-separated code paths to check for freshness against _http.log")
+    ap.add_argument("--check-compat", action="store_true",
+                    help="also query COMPAT_UPGRADE_VERIFIED markers in kcc-e2e-actuation-audit")
     ap.add_argument("--no-git", action="store_true", help="skip git (local tests)")
     a = ap.parse_args()
 
@@ -195,19 +229,29 @@ def main():
     if not SAFE.match(project):
         sys.exit(f"audit-query: project {project!r} is not a project id")
 
+    code_paths = [p.strip() for p in (a.code_paths or "").split(",") if p.strip()]
+    if not code_paths:
+        code_paths = ["pkg/controller/direct/"]
+
     fixtures = a.fixtures if a.fixtures else ([] if a.no_git else fixtures_of(a.repo, a.base))
     logs = {}
     for d in fixtures:
         full = d if os.path.isabs(d) else os.path.join(a.repo, d)
         files = sorted(os.listdir(full)) if os.path.isdir(full) else []
         hl = os.path.join(full, "_http.log")
-        logs[d] = {"files": files, "calls": parse_log(hl) if os.path.exists(hl) else None}
+        old_hl = os.path.join(full, "_http_old_controller.log")
+        calls = parse_log(hl) if os.path.exists(hl) else None
+        old_calls = parse_log(old_hl) if os.path.exists(old_hl) else None
+        logs[d] = {"files": files, "calls": calls, "old_calls": old_calls}
 
     stale = None
     if not a.no_git and fixtures:
-        logs_paths = [os.path.join(d, "_http.log") for d in fixtures]
+        logs_paths = []
+        for d in fixtures:
+            logs_paths.append(os.path.join(d, "_http.log"))
+            logs_paths.append(os.path.join(d, "_http_old_controller.log"))
         rec = commit_dates(a.repo, a.base, logs_paths)
-        ctl = commit_dates(a.repo, a.base, ["pkg/controller/direct/"])
+        ctl = commit_dates(a.repo, a.base, code_paths)
         if rec and ctl and ctl[-1] > rec[-1]:
             stale = (rec[-1], ctl[-1])
 
@@ -260,6 +304,11 @@ def main():
     for d in logs:
         markers[d] = query_markers(project, start, end, test_key(d))
 
+    compat_markers = None
+    if a.check_compat:
+        compat_kind = str(q.get("kind") or "")
+        compat_markers = query_compat_markers(project, start, end, compat_kind or None)
+
     # Write it down.
     o = []
     o.append("# Evidence capture (deterministic)\n")
@@ -268,8 +317,8 @@ def main():
     if dates:
         o.append(f"- **Fixture commits (author dates):** {len(dates)}, first {iso(dates[0])}, last {iso(dates[-1])}")
     if stale:
-        o.append(f"- **Controller changed after the last recording:** last `_http.log` commit {iso(stale[0])}, "
-                 f"last `pkg/controller/direct/` commit {iso(stale[1])}")
+        o.append(f"- **Code changed after the last recording:** last `_http*.log` commit {iso(stale[0])}, "
+                 f"last code commit ({', '.join(code_paths)}) {iso(stale[1])}")
     for n in notes:
         o.append(f"- **Note:** {n}")
     o.append("")
@@ -279,11 +328,13 @@ def main():
         has = lambda f: "yes" if f in l["files"] else "**no**"
         o.append(f"### `{name}`\n")
         o.append(f"- `create.yaml` {has('create.yaml')}, `update.yaml` {has('update.yaml')}, `_http.log` {has('_http.log')}, "
-                 f"`_http_report.md` {has('_http_report.md')}, `_audit_probe.log` {has('_audit_probe.log')}")
-        if l["calls"] is None:
+                 f"`_http_mock.log` {has('_http_mock.log')}, `_http_report.md` {has('_http_report.md')}, `_audit_probe.log` {has('_audit_probe.log')}")
+        if "_http_old_controller.log" in l["files"]:
+            o.append(f"- dual-controller legacy logs: `_http_old_controller.log` yes, `_http_old_controller_mock.log` {has('_http_old_controller_mock.log')}")
+        if l["calls"] is None and l.get("old_calls") is None:
             o.append("- no `_http.log`\n")
             continue
-        calls = l["calls"]
+        calls = l["calls"] if l["calls"] is not None else l.get("old_calls") or []
         bad = [c for c in calls if c["outcome"] and not ok(c["outcome"]) and c["outcome"] != "404"]
         o.append(f"- `_http.log`: {len(calls)} calls, {sum(map(is_mutation, calls))} mutations, phases {sorted({c['phase'] for c in calls if c['phase']}) or 'none marked'}")
         o.append(f"- calls not OK (404 aside): {len(bad)}")
@@ -335,6 +386,23 @@ def main():
             o.append(f"- probed `{u[-150:]}`")
         o.append("")
 
+    if compat_markers is not None:
+        cflt, cms, cerr = compat_markers
+        o.append("## Backward-compatibility upgrade markers (COMPAT_UPGRADE_VERIFIED)\n")
+        o.append(f"`{cflt}`\n")
+        if cerr:
+            o.append(f"**search failed:** {cerr[0]}\n")
+        else:
+            o.append(f"- markers: {len(cms)}" + (f", first {min(m['timestamp'] for m in cms)}, last {max(m['timestamp'] for m in cms)}" if cms else ""))
+            for m in cms[:10]:
+                o.append(
+                    f"- `{m['timestamp']}` kind=`{m['kind']}` fixture=`{m['fixture']}` "
+                    f"base=`{m['baseSha'][:10]}` head=`{m['headSha'][:10]}` "
+                    f"phase2=`{m['phase2Start']}..{m['phase2End']}` "
+                    f"reads={m['readCount']} mutations={m['mutationCount']}"
+                )
+            o.append("")
+
     o.append("## Cross-check: recorded gRPC mutations against audit entries\n")
     o.append("| method | in _http.log (outcomes) | in audit logs (outcomes) |\n|---|---|---|")
     by_method = defaultdict(Counter)
@@ -359,9 +427,12 @@ def main():
         f.write("\n".join(o))
     if a.json:
         with open(a.json, "w") as f:
-            json.dump({"project": project, "window": [iso(start), iso(end)], "notes": notes,
+            payload = {"project": project, "window": [iso(start), iso(end)], "notes": notes,
                        "fixtures": logs, "searches": results,
-                       "markers": {test_key(d): v[1] for d, v in markers.items()}}, f, indent=1)
+                       "markers": {test_key(d): v[1] for d, v in markers.items()}}
+            if compat_markers is not None:
+                payload["compat_markers"] = compat_markers[1]
+            json.dump(payload, f, indent=1)
     print(f"wrote {a.out}: {len(logs)} fixtures, {len(results)} searches, "
           f"{sum(len(r['entries'] or []) for r in results)} audit entries")
 
