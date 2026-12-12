@@ -239,5 +239,20 @@
   7. Updated golden expectations in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`.
 - **Impact**: Finalized direct KRM types and identity for DialogflowEncryptionSpec ready for Step 2 controller implementation.
 
+### [2026-12-12] DialogflowEncryptionSpec Direct Controller Implementation (Phase 2)
+- **Context**: Implementing direct controller, round-trip fuzzer, and minimal/maximal E2E fixtures for `DialogflowEncryptionSpec` under `dialogflow.cnrm.cloud.google.com/v1alpha1` (Issue #18007).
+- **Details**:
+  1. `EncryptionSpec` in `google.cloud.dialogflow.v2` is a location-level singleton initialized via `InitializeEncryptionSpec` (LRO). It has no delete or update RPCs and is immutable once initialized on GCP.
+  2. Implemented `dialogflowencryptionspec_controller.go` using GAPIC REST client (`gcp.NewEncryptionSpecRESTClient`), endpoint regionalization (`%s-dialogflow.googleapis.com:443`), `common.NormalizeGreenfieldReferences`, and `common.CompareGreenfieldSpec`.
+  3. In `Find`, if `GetEncryptionSpec` returns an object with empty `kms_key`, returned `false, nil` to indicate CMEK is not initialized and trigger `Create`.
+  4. In `Create`, after `op.Wait(ctx)`, added an eventual-consistency polling loop on `GetEncryptionSpec` until `kms_key != ""` before completing `Create`, preventing duplicate initialization during re-reconciliation.
+  5. Implemented `dialogflowencryptionspec_mapper.go` mapping `KMSKeyRef` to/from proto `kms_key`.
+  6. Generated fuzzer `dialogflowencryptionspec_fuzzer.generated.go` and verified round-trip fuzzer tests (`FOCUS=DialogflowEncryptionSpec go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers`).
+  7. Added `DialogflowEncryptionSpec` to `IsNonDeletable()` in `pkg/test/httplogreport/fixture/loader.go`.
+  8. Enhanced `matchHTTPRule` in `pkg/test/httplogreport/validator/protovalidate.go` to match regional host endpoints (`<location>-<service>.googleapis.com`) to the canonical service default host (`<service>.googleapis.com`).
+  9. Recorded minimal (`australia-southeast1`) and maximal (`europe-west3`) fixtures against real GCP (`cnrm-barni-4`) with `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`, passing all 7/7 validation checks and generating authentic audit probes.
+- **Impact**: Direct controller, fuzzer, and golden fixtures for DialogflowEncryptionSpec verified against real GCP.
+
+
 
 

@@ -399,7 +399,13 @@ func (r *descriptorRegistry) matchHTTPRule(rawURL, httpMethod string) *httpBindi
 	}
 	urlSegs := splitNonEmptySegments(uPath)
 
-	for _, candidateHost := range []string{host, ""} {
+	candidateHosts := []string{host}
+	if dashIdx := strings.LastIndex(host, "-"); dashIdx != -1 && strings.HasSuffix(host, ".googleapis.com") {
+		candidateHosts = append(candidateHosts, host[dashIdx+1:])
+	}
+	candidateHosts = append(candidateHosts, "")
+
+	for _, candidateHost := range candidateHosts {
 		rules := r.httpRules[candidateHost]
 		for i := range rules {
 			rule := &rules[i]
