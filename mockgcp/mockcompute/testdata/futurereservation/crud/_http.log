@@ -3,7 +3,7 @@ Accept: application/json
 Authorization: (removed)
 Connection: keep-alive
 Content-Type: application/json
-X-Goog-Api-Version: 2026-09-01
+X-Goog-Api-Version: 2026-11-01
 
 {
   "autoDeleteAutoCreatedReservations": false,
@@ -53,7 +53,7 @@ POST https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-ce
 Accept: application/json
 Authorization: (removed)
 Connection: keep-alive
-X-Goog-Api-Version: 2026-09-01
+X-Goog-Api-Version: 2026-11-01
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -88,7 +88,7 @@ GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-cen
 Accept: application/json
 Authorization: (removed)
 Connection: keep-alive
-X-Goog-Api-Version: 2026-09-01
+X-Goog-Api-Version: 2026-11-01
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -109,7 +109,6 @@ X-Xss-Protection: 0
   "planningStatus": "DRAFT",
   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/futureReservations/${futureReservationID}",
   "selfLinkWithId": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/futureReservations/${futureReservationID}",
-  "specificReservationRequired": false,
   "specificSkuProperties": {
     "instanceProperties": {
       "machineType": "n2-standard-4"
@@ -117,10 +116,6 @@ X-Xss-Protection: 0
     "totalCount": "10"
   },
   "status": {
-    "existingMatchingUsageInfo": {
-      "count": "0",
-      "timestamp": "2024-04-01T12:34:56.123456Z"
-    },
     "procurementStatus": "DRAFTING"
   },
   "timeWindow": {
@@ -137,7 +132,7 @@ Accept: application/json
 Authorization: (removed)
 Connection: keep-alive
 Content-Type: application/json
-X-Goog-Api-Version: 2026-09-01
+X-Goog-Api-Version: 2026-11-01
 
 {
   "description": "test future reservation updated",
@@ -179,7 +174,7 @@ POST https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-ce
 Accept: application/json
 Authorization: (removed)
 Connection: keep-alive
-X-Goog-Api-Version: 2026-09-01
+X-Goog-Api-Version: 2026-11-01
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -214,7 +209,7 @@ GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-cen
 Accept: application/json
 Authorization: (removed)
 Connection: keep-alive
-X-Goog-Api-Version: 2026-09-01
+X-Goog-Api-Version: 2026-11-01
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -235,7 +230,6 @@ X-Xss-Protection: 0
   "planningStatus": "DRAFT",
   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/futureReservations/${futureReservationID}",
   "selfLinkWithId": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/futureReservations/${futureReservationID}",
-  "specificReservationRequired": false,
   "specificSkuProperties": {
     "instanceProperties": {
       "machineType": "n2-standard-4"
@@ -243,10 +237,6 @@ X-Xss-Protection: 0
     "totalCount": "10"
   },
   "status": {
-    "existingMatchingUsageInfo": {
-      "count": "0",
-      "timestamp": "2024-04-01T12:34:56.123456Z"
-    },
     "procurementStatus": "DRAFTING"
   },
   "timeWindow": {
@@ -262,7 +252,7 @@ DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-
 Accept: application/json
 Authorization: (removed)
 Connection: keep-alive
-X-Goog-Api-Version: 2026-09-01
+X-Goog-Api-Version: 2026-11-01
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -296,7 +286,7 @@ POST https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-ce
 Accept: application/json
 Authorization: (removed)
 Connection: keep-alive
-X-Goog-Api-Version: 2026-09-01
+X-Goog-Api-Version: 2026-11-01
 
 200 OK
 Content-Type: application/json; charset=UTF-8

@@ -74,6 +74,8 @@ var realGCPSkipFixtures = map[string]bool{
 	"tags/v1beta1/tagstagkey/tagkeyprojectautogen":                     true,
 	"compute/v1beta1/computeurlmap/globalcomputeurlmapredirect":        true,
 	"compute/v1beta1/computeurlmap/globalcomputeurlmapredirect-direct": true,
+	// TasksQueue maximal fixture requires an App Engine application which is not provisioned on the test project.
+	"cloudtasks/v1alpha1/tasksqueue/tasksqueue-maximal": true,
 }
 
 func TestGoldenLogAlignment(t *testing.T) {
@@ -786,6 +788,17 @@ func normalizeRepresentation(obj interface{}) interface{} {
 			}
 		}
 
+		// ComputeFutureReservation: existingMatchingUsageInfo is volatile matching usage from the project,
+		// and specificReservationRequired is omitted by GCP when false/unspecified.
+		if v["kind"] == "compute#futureReservation" {
+			delete(v, "existingMatchingUsageInfo")
+			if status, ok := v["status"].(map[string]interface{}); ok {
+				delete(status, "existingMatchingUsageInfo")
+			}
+			if v["specificReservationRequired"] == false {
+				delete(v, "specificReservationRequired")
+			}
+		}
 		// AccessContextManagerServicePerimeter: real GCP returns output-only "etag"
 		// which is not yet present in the vendored accesscontextmanagerpb.ServicePerimeter proto.
 		if name, ok := v["name"].(string); ok && strings.HasPrefix(name, "accessPolicies/") && strings.Contains(name, "/servicePerimeters/") {
