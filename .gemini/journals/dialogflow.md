@@ -239,5 +239,16 @@
   7. Updated golden expectations in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`.
 - **Impact**: Finalized direct KRM types and identity for DialogflowEncryptionSpec ready for Step 2 controller implementation.
 
+### [2026-12-12] DialogflowTransitionRouteGroup Direct Controller Implementation (Phase 2)
+- **Context**: Implementing direct controller, E2E fixtures, and fuzzer for `DialogflowTransitionRouteGroup` under `dialogflow.cnrm.cloud.google.com/v1alpha1` (Issue #17999).
+- **Details**:
+  1. Direct controller and roundtrip fuzzer verified to conform to Greenfield standards; added `common.NormalizeGreenfieldReferences` to `AdapterForObject`.
+  2. Fixed a subtle diff comparison issue in `pkg/controller/direct/common/compare.go`: in `fieldHasChanged`, lists and maps were not compared by content (`actualValue.Equal(desiredValue)` performs pointer equality on `protoreflect.List`/`Map`), causing spurious diff reports and re-reconciliation update loops on list-of-message fields such as `transition_routes`. Extended `equalListOrMapIgnoringNonComparedFields` to support general lists and maps and called it in `fieldHasChanged`.
+  3. Discovered Dialogflow CX backend behavior: `tag` and `advancedSettings` on `Fulfillment` are dropped by GCP when no `webhook` is specified on the fulfillment. Standardized `transitionRoutes` fixture to use persistent fields (`messages.text`, `description`, `condition`).
+  4. Implemented minimal and maximal test fixtures under `pkg/test/resourcefixture/testdata/basic/dialogflow/v1alpha1/dialogflowtransitionroutegroup/` with prerequisite `DialogflowCXAgent`.
+  5. Recorded golden logs and audit probe logs against real GCP using `RECORD_AUDIT_PROBE=1 ./hack/record-gcp "fixtures/^dialogflowtransitionroutegroup-"`, passing all 7/7 automated validation checks in `_http_report.md`.
+  6. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/... -run TestCRDFieldPresenceInTestsForAlpha`.
+- **Impact**: Fully enables direct controller reconciliation, roundtrip fuzzing, and authentic real GCP testing for `DialogflowTransitionRouteGroup`.
+
 
 

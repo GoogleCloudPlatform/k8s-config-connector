@@ -5081,11 +5081,7 @@
 [missing_field] crd=dialogflowplaybooks.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.outputParameterDefinitions[].typeSchema.schemaReference.tool" is not set in unstructured objects
 [missing_field] crd=dialogflowplaybooks.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.playbookType" is not set in unstructured objects
 [missing_field] crd=dialogflowplaybooks.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.referencedTools[]" is not set in unstructured objects
-[missing_field] crd=dialogflowtransitionroutegroups.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.agentRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=dialogflowtransitionroutegroups.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.displayName" is not set in unstructured objects
 [missing_field] crd=dialogflowtransitionroutegroups.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.flowRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=dialogflowtransitionroutegroups.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.transitionRoutes[].condition" is not set in unstructured objects
-[missing_field] crd=dialogflowtransitionroutegroups.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.transitionRoutes[].description" is not set in unstructured objects
 [missing_field] crd=dialogflowtransitionroutegroups.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.transitionRoutes[].intent" is not set in unstructured objects
 [missing_field] crd=dialogflowtransitionroutegroups.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.transitionRoutes[].targetFlow" is not set in unstructured objects
 [missing_field] crd=dialogflowtransitionroutegroups.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.transitionRoutes[].targetPage" is not set in unstructured objects
@@ -5133,7 +5129,6 @@
 [missing_field] crd=dialogflowtransitionroutegroups.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.transitionRoutes[].triggerFulfillment.messages[].playAudio.audioURI" is not set in unstructured objects
 [missing_field] crd=dialogflowtransitionroutegroups.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.transitionRoutes[].triggerFulfillment.messages[].responseType" is not set in unstructured objects
 [missing_field] crd=dialogflowtransitionroutegroups.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.transitionRoutes[].triggerFulfillment.messages[].telephonyTransferCall.phoneNumber" is not set in unstructured objects
-[missing_field] crd=dialogflowtransitionroutegroups.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.transitionRoutes[].triggerFulfillment.messages[].text.text[]" is not set in unstructured objects
 [missing_field] crd=dialogflowtransitionroutegroups.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.transitionRoutes[].triggerFulfillment.messages[].toolCall.action" is not set in unstructured objects
 [missing_field] crd=dialogflowtransitionroutegroups.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.transitionRoutes[].triggerFulfillment.messages[].toolCall.inputParameters" is not set in unstructured objects
 [missing_field] crd=dialogflowtransitionroutegroups.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.transitionRoutes[].triggerFulfillment.messages[].toolCall.tool" is not set in unstructured objects
