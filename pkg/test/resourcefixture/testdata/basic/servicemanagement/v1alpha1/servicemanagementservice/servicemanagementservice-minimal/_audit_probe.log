@@ -1,0 +1,27 @@
+GET https://servicemanagement.googleapis.com/v1/services/servicemanagementservice-min-${uniqueId}.endpoints.${projectId}.cloud.goog?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "producerProjectId": "${projectId}",
+  "serviceName": "servicemanagementservice-min-${uniqueId}.endpoints.${projectId}.cloud.goog"
+}
+
+---
+
+GET https://servicemanagement.googleapis.com/v1/services/servicemanagementservice-min-${uniqueId}.endpoints.${projectId}.cloud.goog/configs/servicemanagementservice-min-${uniqueId}-v1?%24alt=json%3Benum-encoding%3Dint&view=FULL
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "id": "000000000000000000000",
+  "name": "servicemanagementservice-min-${uniqueId}.endpoints.${projectId}.cloud.goog",
+  "producerProjectId": "${projectId}",
+  "sourceInfo": {},
+  "title": "Minimal Service Config",
+  "usage": {}
+}
