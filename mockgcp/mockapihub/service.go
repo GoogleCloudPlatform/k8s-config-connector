@@ -92,9 +92,19 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 	curateMux.AddService(pb.NewApiHubCurateClient(conn))
 	curateMux.AddService(pb.NewApiHubPluginClient(conn))
 
+	pluginMux, err := httptogrpc.NewGRPCMux(conn)
+	if err != nil {
+		return nil, err
+	}
+	pluginMux.AddService(pb.NewApiHubPluginClient(conn))
+
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if strings.Contains(r.URL.Path, "/curations") || strings.Contains(r.URL.Path, "/plugins") {
 			curateMux.ServeHTTP(w, r)
+			return
+		}
+		if strings.Contains(r.URL.Path, "/plugins") {
+			pluginMux.ServeHTTP(w, r)
 			return
 		}
 		mux.ServeHTTP(w, r)
