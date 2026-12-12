@@ -15,13 +15,10 @@
 // API sources for BigtableSnapshot, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/0fad50179076be3c908551df3c7cd388e0928df1/google/bigtable/admin/v2/table.proto
 // +kcc:source:service-docs=https://cloud.google.com/bigtable/
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/bigtable/docs/reference/rest/v2/projects.instances.clusters.snapshots
 
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -32,8 +29,10 @@ var BigtableSnapshotGVK = GroupVersion.WithKind("BigtableSnapshot")
 // +kcc:spec:proto=google.bigtable.admin.v2.Snapshot
 // +kcc:required-from-proto
 type BigtableSnapshotSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
+	// The BigtableCluster that this BigtableSnapshot belongs to.
+	// +required
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="parentRef is immutable"
+	ParentRef *BigtableClusterRef `json:"parentRef"`
 
 	// The BigtableSnapshot name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`

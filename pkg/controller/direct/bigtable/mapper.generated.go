@@ -1079,7 +1079,7 @@ func TableObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Tab
 	out.DeletionProtection = direct.LazyPtr(in.GetDeletionProtection())
 	out.AutomatedBackupPolicy = Table_AutomatedBackupPolicyObservedState_v1alpha1_FromProto(mapCtx, in.GetAutomatedBackupPolicy())
 	out.TieredStorageConfig = TieredStorageConfig_v1alpha1_FromProto(mapCtx, in.GetTieredStorageConfig())
-	out.RowKeySchema = Type_Struct_v1alpha1_FromProto(mapCtx, in.GetRowKeySchema())
+	out.RowKeySchema = Type_StructObservedState_v1alpha1_FromProto(mapCtx, in.GetRowKeySchema())
 	return out
 }
 func TableObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.TableObservedState) *pb.Table {
@@ -1108,7 +1108,7 @@ func TableObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigta
 		out.AutomatedBackupConfig = &pb.Table_AutomatedBackupPolicy_{AutomatedBackupPolicy: oneof}
 	}
 	out.TieredStorageConfig = TieredStorageConfig_v1alpha1_ToProto(mapCtx, in.TieredStorageConfig)
-	out.RowKeySchema = Type_Struct_v1alpha1_ToProto(mapCtx, in.RowKeySchema)
+	out.RowKeySchema = Type_StructObservedState_v1alpha1_ToProto(mapCtx, in.RowKeySchema)
 	return out
 }
 func Table_AutomatedBackupPolicy_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Table_AutomatedBackupPolicy) *krmbigtablev1beta1.Table_AutomatedBackupPolicy {
@@ -1400,8 +1400,8 @@ func Type_AggregateObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, i
 		return nil
 	}
 	out := &krmbigtablev1alpha1.Type_AggregateObservedState{}
-	out.InputType = Type_v1alpha1_FromProto(mapCtx, in.GetInputType())
-	out.StateType = Type_v1alpha1_FromProto(mapCtx, in.GetStateType())
+	out.InputType = TypeObservedState_v1alpha1_FromProto(mapCtx, in.GetInputType())
+	out.StateType = TypeObservedState_v1alpha1_FromProto(mapCtx, in.GetStateType())
 	out.Sum = Type_Aggregate_Sum_v1alpha1_FromProto(mapCtx, in.GetSum())
 	out.HllppUniqueCount = Type_Aggregate_HyperLogLogPlusPlusUniqueCount_v1alpha1_FromProto(mapCtx, in.GetHllppUniqueCount())
 	out.Max = Type_Aggregate_Max_v1alpha1_FromProto(mapCtx, in.GetMax())
@@ -1413,8 +1413,8 @@ func Type_AggregateObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in 
 		return nil
 	}
 	out := &pb.Type_Aggregate{}
-	out.InputType = Type_v1alpha1_ToProto(mapCtx, in.InputType)
-	out.StateType = Type_v1alpha1_ToProto(mapCtx, in.StateType)
+	out.InputType = TypeObservedState_v1alpha1_ToProto(mapCtx, in.InputType)
+	out.StateType = TypeObservedState_v1alpha1_ToProto(mapCtx, in.StateType)
 	if oneof := Type_Aggregate_Sum_v1alpha1_ToProto(mapCtx, in.Sum); oneof != nil {
 		out.Aggregator = &pb.Type_Aggregate_Sum_{Sum: oneof}
 	}

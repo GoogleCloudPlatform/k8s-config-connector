@@ -980,7 +980,7 @@ type TableObservedState struct {
 	//  Any other row key schema update operation (e.g. update existing schema
 	//  columns names or types) is currently unsupported.
 	// +kcc:proto:field=google.bigtable.admin.v2.Table.row_key_schema
-	RowKeySchema *Type_Struct `json:"rowKeySchema,omitempty"`
+	RowKeySchema *Type_StructObservedState `json:"rowKeySchema,omitempty"`
 }
 
 // +kcc:observedstate:proto=google.bigtable.admin.v2.Table.AutomatedBackupPolicy
@@ -1069,13 +1069,13 @@ type Type_AggregateObservedState struct {
 	//  specify a full encoding.
 	//  Use `AddInput` mutations to accumulate new inputs.
 	// +kcc:proto:field=google.bigtable.admin.v2.Type.Aggregate.input_type
-	InputType *Type `json:"inputType,omitempty"`
+	InputType *TypeObservedState `json:"inputType,omitempty"`
 
 	// Output only. Type that holds the internal accumulator state for the
 	//  `Aggregate`. This is a function of the `input_type` and `aggregator`
 	//  chosen, and will always specify a full encoding.
 	// +kcc:proto:field=google.bigtable.admin.v2.Type.Aggregate.state_type
-	StateType *Type `json:"stateType,omitempty"`
+	StateType *TypeObservedState `json:"stateType,omitempty"`
 
 	// Sum aggregator.
 	// +kcc:proto:field=google.bigtable.admin.v2.Type.Aggregate.sum

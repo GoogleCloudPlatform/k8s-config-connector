@@ -34,5 +34,16 @@
   - Handled the deep recursive type cycle and invalid OpenAPI v3 schema in `google.bigtable.admin.v2.Table` by marking `SourceTable` with Schemaless and `x-kubernetes-preserve-unknown-fields` markers in `apis/bigtable/v1alpha1/bigtablesnapshot_types.go`, avoiding invalid CRD validation errors in `tests/apichecks` and `pkg/cli/preview`.
   - Regenerated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` and `recursivetypes.txt` using `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`.
 
+### [2026-12-12] BigtableSnapshot Greenfield Types Judgement Triage
+- **Context**: Triaging `apis/bigtable/judgement_queue.yaml` and finalizing direct KRM types, identity, and references for `BigtableSnapshot`.
+- **Observations**:
+  - The resource URL pattern for `Snapshot` is `projects/{project}/instances/{instance}/clusters/{cluster}/snapshots/{snapshot}`.
+  - Per `PARENT_AND_IDENTITY.md` Case B and the single-parent rule, modelled the parent as a required, immutable `spec.parentRef` (`*BigtableClusterRef`), removing the prepopulated `spec.projectRef`. `controllerbuilder generate-identity` automatically recognizes `BigtableClusterRef` as matching the ancestor path prefix `projects/{project}/instances/{instance}/clusters/{cluster}` and produces the normalized identity parser cleanly.
+  - Resolved `identity-not-in-cai` as `accepted`: Bigtable snapshots are not indexed in CAI, but the template matches the official proto resource pattern.
+  - Resolved `possible-status-field-in-spec` on `.spec.deleteTime` as `accepted`: `deleteTime` in `Snapshot` is user-configurable desired state denoting when the snapshot should be deleted by GCP (ttl/expiration).
+  - Resolved `message-map-derived` on observed state fields as `accepted`: mapper helpers and types compile and map cleanly.
+  - Resolved `verify-resource-docs-link` as `edited`: removed the unverified resource docs link because no dedicated public REST endpoint page exists; service docs URL is valid.
+  - Synchronized `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` and `recursivetypes.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`.
+
 
 
