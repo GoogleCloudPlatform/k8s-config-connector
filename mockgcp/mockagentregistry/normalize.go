@@ -15,6 +15,7 @@
 package mockagentregistry
 
 import (
+	"regexp"
 	"strings"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockgcpregistry"
@@ -40,4 +41,17 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 }
 
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {
+	if !strings.Contains(event.URL(), "agentregistry.googleapis.com") {
+		return
+	}
+
+	event.VisitResponseStringValues(func(path string, value string) {
+		// Normalize any residual KMS key hashes from previous test runs on real GCP
+		if strings.Contains(value, "/keyRings/key-ring-") {
+			re := regexp.MustCompile(`key-ring-([a-z0-9]+)`)
+			if m := re.FindStringSubmatch(value); len(m) > 1 && m[1] != "${uniqueId}" {
+				replacements.ReplaceStringValue(m[1], "${uniqueId}")
+			}
+		}
+	})
 }

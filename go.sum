@@ -80,8 +80,8 @@ cloud.google.com/go/advisorynotifications v1.12.1 h1:54EbKQYDVjbwt4SVaB4lx2gDZuP
 cloud.google.com/go/advisorynotifications v1.12.1/go.mod h1:bhofWyhgCsik2wMMbFps2eByG7XbEqiXqpJErJGz71s=
 cloud.google.com/go/agentidentity v0.1.0 h1:RTNCl8dWJ7Qq/4OnEtylJW7WL3lm52UVOvhQdLdNIuA=
 cloud.google.com/go/agentidentity v0.1.0/go.mod h1:4/xsASGtjLWhFXrXyNouP1ESwNR4KkoTyS18R9yhK7o=
-cloud.google.com/go/agentregistry v0.2.0 h1:TojVrdZWDwezkyYgYYUaCcXtrNHiJXancjMjEMb5774=
-cloud.google.com/go/agentregistry v0.2.0/go.mod h1:YK8O9KmUZH5CbRHUQ9oXv95g4m2YvtmsNxH+sdCv+5A=
+cloud.google.com/go/agentregistry v0.5.0 h1:UmQMs4z7Jc+nf9qU04/5RnkAspBzICGkIyzmouOte4E=
+cloud.google.com/go/agentregistry v0.5.0/go.mod h1:api+9Rkn+W2WPV2xXfIoWE4jMgxusBluyA8/TUfTf3I=
 cloud.google.com/go/aiplatform v1.22.0/go.mod h1:ig5Nct50bZlzV6NvKaTwmplLLddFx0YReh9WfTO5jKw=
 cloud.google.com/go/aiplatform v1.24.0/go.mod h1:67UUvRBKG6GTayHKV8DBv2RtR1t93YRu5B1P3x99mYY=
 cloud.google.com/go/aiplatform v1.27.0/go.mod h1:Bvxqtl40l0WImSb04d0hXFU7gDOiq9jQmorivIiWcKg=
