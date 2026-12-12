@@ -97,6 +97,12 @@ fi
 
 *Notes on `apis/<service_short>/generate.sh`*:
 - **Strict Command Ordering**: Always place all `generate-types` and `generate-identity` invocations **before** `generate-mapper`, followed by `cd ${REPO_ROOT}`, `dev/tasks/generate-crds`, and `goimports`. When adding a new resource to an existing `generate.sh` that already has `generate-mapper`, insert the new `generate-types` / `generate-identity` blocks **above** `generate-mapper` (never below `generate-mapper`, otherwise `generate-mapper` runs before `types.generated.go` is updated).
+- **Preserving Existing Protos When Using Newer googleapis Protos**: If the new resource requires a newer googleapis commit SHA than the rest of the service in `generate.sh`:
+  - Do NOT overwrite existing `PROTO_SHA` / `PROTO_OUT` variables across the script, as updating existing resources causes widespread collateral regeneration churn and diffs.
+  - Define `NEW_PROTO_SHA` and `NEW_PROTO_OUT` (consolidate shared proto SHAs across new resources into a single variable).
+  - Run `./generate-proto.sh ${NEW_PROTO_SHA} ${NEW_PROTO_OUT}`.
+  - Pass `--proto-source-path ${NEW_PROTO_OUT}` ONLY to the new resource's `generate-types` and `generate-identity` commands.
+  - For mappers: keep the existing `generate-mapper` targeting `${PROTO_OUT}` and add an additional `generate-mapper` targeting `${NEW_PROTO_OUT}`, ensuring both existing and new resources have generated mappers without altering untouched resources.
 - If the service already has `v1beta1` resources in `apis/<service_short>/generate.sh`, pass `--multiversion` and `--prepopulate-resource` to the single `generate-mapper` invocation targeting `<group>.cnrm.cloud.google.com/v1beta1`.
 - `--prepopulate-resource` automatically enables all bulk-generation features (including `--emit-plural-acronyms` and `--emit-message-maps`) in both `generate-types` and `generate-mapper`.
 - **Non-Declarative Resources (`--allow-non-declarative`)**: If `controllerbuilder generate-types` rejects `<Kind>` with `appears non-declarative (service defines Create... without Update...; one-shot execution)` (such as for execution jobs or point-in-time snapshots), pass `--allow-non-declarative` to `generate-types` in `apis/<service_short>/generate.sh`.
