@@ -15,13 +15,13 @@
 // API sources for BigQueryModel, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/1765b559c42386788ff0c6412491277b4791107a/google/cloud/bigquery/v2/model.proto
 // +kcc:source:service-docs=https://cloud.google.com/bigquery/
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/bigquery/docs/reference/rest
+// +kcc:source:resource-docs=https://cloud.google.com/bigquery/docs/reference/rest/v2/models
 
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	bigqueryv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/bigquery/v1beta1"
+	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -32,18 +32,13 @@ var BigQueryModelGVK = GroupVersion.WithKind("BigQueryModel")
 // +kcc:spec:proto=google.cloud.bigquery.v2.Model
 // +kcc:required-from-proto
 type BigQueryModelSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
+	// The BigQueryDataset that this BigQueryModel belongs to.
+	// +required
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="parentRef is immutable"
+	ParentRef *bigqueryv1beta1.DatasetRef `json:"parentRef"`
 
 	// The BigQueryModel name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
-	// Required. Unique identifier for this model.
-	// +kcc:proto:field=google.cloud.bigquery.v2.Model.model_reference
-	// +required
-	ModelReference *ModelReference `json:"modelReference,omitempty"`
 
 	// Optional. A user-friendly description of this model.
 	// +kcc:proto:field=google.cloud.bigquery.v2.Model.description
@@ -80,6 +75,15 @@ type BigQueryModelSpec struct {
 	// Information for all training runs in increasing order of start_time.
 	// +kcc:proto:field=google.cloud.bigquery.v2.Model.training_runs
 	TrainingRuns []Model_TrainingRun `json:"trainingRuns,omitempty"`
+}
+
+// +kcc:proto=google.cloud.bigquery.v2.EncryptionConfiguration
+type EncryptionConfiguration struct {
+	// Optional. Describes the Cloud KMS encryption key that will be used to
+	//  protect destination BigQuery table. The name should be in the format
+	//  `projects/{project_id}/locations/{location}/keyRings/{key_ring_id}/cryptoKeys/{key_id}`.
+	// +kcc:proto:field=google.cloud.bigquery.v2.EncryptionConfiguration.kms_key_name
+	KmsKeyRef *kmsv1beta1.KMSCryptoKeyRef `json:"kmsKeyRef,omitempty"`
 }
 
 // BigQueryModelStatus defines the config connector machine state of BigQueryModel

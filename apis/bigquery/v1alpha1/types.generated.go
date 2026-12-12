@@ -137,15 +137,6 @@ type DatasetReference struct {
 }
 */
 
-// +kcc:proto=google.cloud.bigquery.v2.EncryptionConfiguration
-type EncryptionConfiguration struct {
-	// Optional. Describes the Cloud KMS encryption key that will be used to
-	//  protect destination BigQuery table. The BigQuery Service Account associated
-	//  with your project requires access to this encryption key.
-	// +kcc:proto:field=google.cloud.bigquery.v2.EncryptionConfiguration.kms_key_name
-	KMSKeyName *string `json:"kmsKeyName,omitempty"`
-}
-
 // +kcc:proto=google.cloud.bigquery.v2.Model.AggregateClassificationMetrics
 type Model_AggregateClassificationMetrics struct {
 	// Precision is the fraction of actual positive predictions that had
@@ -1409,25 +1400,24 @@ type Model_TrainingRun_TrainingOptions struct {
 	MinAprioriSupport *float64 `json:"minAprioriSupport,omitempty"`
 }
 
+/* unreachable type ModelReference
 // +kcc:proto=google.cloud.bigquery.v2.ModelReference
 type ModelReference struct {
 	// Required. The ID of the project containing this model.
 	// +kcc:proto:field=google.cloud.bigquery.v2.ModelReference.project_id
-	// +required
 	ProjectID *string `json:"projectID,omitempty"`
 
 	// Required. The ID of the dataset containing this model.
 	// +kcc:proto:field=google.cloud.bigquery.v2.ModelReference.dataset_id
-	// +required
 	DatasetID *string `json:"datasetID,omitempty"`
 
 	// Required. The ID of the model. The ID must contain only
 	//  letters (a-z, A-Z), numbers (0-9), or underscores (_). The maximum
 	//  length is 1,024 characters.
 	// +kcc:proto:field=google.cloud.bigquery.v2.ModelReference.model_id
-	// +required
 	ModelID *string `json:"modelID,omitempty"`
 }
+*/
 
 /* unreachable type RemoteModelInfo
 // +kcc:proto=google.cloud.bigquery.v2.RemoteModelInfo
