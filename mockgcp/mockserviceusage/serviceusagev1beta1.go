@@ -35,9 +35,13 @@ func (s *ServiceUsageV1Beta1) GenerateServiceIdentity(ctx context.Context, req *
 		return nil, err
 	}
 
-	op, err := s.operations.NewLRO(ctx)
-	if err != nil {
-		return nil, err
+	// Real GCP returns an operation that is already done, named
+	// "operations/finished.DONE_OPERATION", when the service identity already
+	// exists. That operation cannot be fetched with operations.get (it returns
+	// 400 "Invalid operation id"), so it is not stored.
+	op := &longrunning.Operation{
+		Name: "operations/finished.DONE_OPERATION",
+		Done: true,
 	}
 
 	// TODO: Find a less hacky way to provide a LRO response
@@ -96,12 +100,7 @@ func (s *ServiceUsageV1Beta1) GenerateServiceIdentity(ctx context.Context, req *
 	}
 	response.Response = any
 
-	op.Done = true
 	op.Result = response
-
-	if err := s.storage.Update(ctx, op.Name, op); err != nil {
-		return nil, err
-	}
 
 	return op, nil
 }
