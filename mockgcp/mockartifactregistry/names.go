@@ -162,3 +162,34 @@ func (s *MockService) parseAttachmentName(name string) (*attachmentName, error) 
 		return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
 	}
 }
+
+type vpcscConfigName struct {
+	Project  *projects.ProjectData
+	Location string
+}
+
+func (n *vpcscConfigName) String() string {
+	return "projects/" + n.Project.ID + "/locations/" + n.Location + "/vpcscConfig"
+}
+
+// parseVPCSCConfigName parses a string into a vpcscConfigName.
+// The expected form is projects/<projectID>/locations/<region>/vpcscConfig
+func (s *MockService) parseVPCSCConfigName(name string) (*vpcscConfigName, error) {
+	tokens := strings.Split(name, "/")
+
+	if len(tokens) == 5 && tokens[0] == "projects" && tokens[2] == "locations" && tokens[4] == "vpcscConfig" {
+		project, err := s.Projects.GetProjectByIDOrNumber(tokens[1])
+		if err != nil {
+			return nil, err
+		}
+
+		name := &vpcscConfigName{
+			Project:  project,
+			Location: tokens[3],
+		}
+
+		return name, nil
+	} else {
+		return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
+	}
+}
