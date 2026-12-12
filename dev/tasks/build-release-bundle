@@ -144,7 +144,6 @@ BLOCKED_KINDS=(
     "ComputeHealthCheckService"
     "ComputeInstanceGroupManagerResizeRequest"
     "ComputeNotificationEndpoint"
-    "ComputePreviewFeature"
     "ComputePublicAdvertisedPrefix"
     "ContactCenterInsightsConversation"
     "DatabaseMigrationConnectionProfile"
