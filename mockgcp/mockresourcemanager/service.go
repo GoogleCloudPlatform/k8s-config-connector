@@ -51,6 +51,9 @@ type MockService struct {
 	tagValues   *TagValues
 	tagBindings *TagBindingsServer
 	tagHolds    *TagHoldsServer
+
+	seenSetIamPolicy bool
+	baselineBindings map[string]bool
 }
 
 type TagKeys struct {

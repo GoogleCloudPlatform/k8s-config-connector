@@ -155,6 +155,51 @@ entries:
     status: resolved
     resolution: deferred
     note: unsupported map type with key int64 and value string deferred pending generator support
+  - kind: RetailGenerativeQuestionsFeatureConfig
+    group: retail.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: resolved
+    resolution: edited
+    note: triaged RetailGenerativeQuestionsFeatureConfig; modelled hierarchy as spec.parentRef (*RetailCatalogRef), removed ProjectRef, Location, and ResourceID as it is a singleton resource, and updated doc link
+  - kind: RetailGenerativeQuestionsFeatureConfig
+    group: retail.cnrm.cloud.google.com
+    reason: empty-observedstate
+    detail: nothing was generated into status.observedState; the proto probably marks no field OUTPUT_ONLY, so output fields landed in the Spec. Decide what belongs in status
+    status: resolved
+    resolution: edited
+    note: resource genuinely has no output fields; ObservedState is commented out
+  - kind: RetailGenerativeQuestionsFeatureConfig
+    group: retail.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: the proto declares no google.api.resource pattern, so the page for this resource could not be derived; this is a guess at the API's REST reference, find the resource in it
+    status: resolved
+    resolution: edited
+    note: updated resource doc URL to https://cloud.google.com/retail/docs/reference/rest/v2/projects.locations.catalogs/getGenerativeQuestionFeature
+  - kind: RetailGenerativeQuestionsFeatureConfig
+    group: retail.cnrm.cloud.google.com
+    field: .spec.catalog
+    reason: possible-reference-by-description
+    detail: the description has the resource-name template "projects/{project}/locations/{location}/catalogs/{catalog}"
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*RetailCatalogRef); removed catalog string field
+  - kind: RetailGenerativeQuestionsFeatureConfig
+    group: retail.cnrm.cloud.google.com
+    field: .spec.catalog
+    reason: possible-reference-by-sibling
+    detail: the name matches RetailCatalog, a resource this service declares; confirm whether it should be a reference
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*RetailCatalogRef); removed catalog string field
+  - kind: RetailGenerativeQuestionsFeatureConfig
+    group: retail.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-parent-unknown
+    detail: the proto declares no google.api.resource, so the parent shape is unknown; drop location if the resource is not regional
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*RetailCatalogRef); removed ProjectRef and Location
   - kind: RetailModel
     group: retail.cnrm.cloud.google.com
     reason: untriaged-bulk-generation

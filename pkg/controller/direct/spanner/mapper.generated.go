@@ -39,7 +39,7 @@ func AutoscalingConfig_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Autos
 	out := &krmspannerv1beta1.AutoscalingConfig{}
 	out.AutoscalingLimits = AutoscalingConfig_AutoscalingLimits_v1beta1_FromProto(mapCtx, in.GetAutoscalingLimits())
 	out.AutoscalingTargets = AutoscalingConfig_AutoscalingTargets_v1beta1_FromProto(mapCtx, in.GetAutoscalingTargets())
-	// MISSING: AsymmetricAutoscalingOptions
+	out.AsymmetricAutoscalingOptions = direct.Slice_FromProto(mapCtx, in.AsymmetricAutoscalingOptions, AutoscalingConfig_AsymmetricAutoscalingOption_v1beta1_FromProto)
 	return out
 }
 func AutoscalingConfig_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmspannerv1beta1.AutoscalingConfig) *pb.AutoscalingConfig {
@@ -49,7 +49,7 @@ func AutoscalingConfig_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmspanner
 	out := &pb.AutoscalingConfig{}
 	out.AutoscalingLimits = AutoscalingConfig_AutoscalingLimits_v1beta1_ToProto(mapCtx, in.AutoscalingLimits)
 	out.AutoscalingTargets = AutoscalingConfig_AutoscalingTargets_v1beta1_ToProto(mapCtx, in.AutoscalingTargets)
-	// MISSING: AsymmetricAutoscalingOptions
+	out.AsymmetricAutoscalingOptions = direct.Slice_ToProto(mapCtx, in.AsymmetricAutoscalingOptions, AutoscalingConfig_AsymmetricAutoscalingOption_v1beta1_ToProto)
 	return out
 }
 func AutoscalingConfig_AsymmetricAutoscalingOption_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.AutoscalingConfig_AsymmetricAutoscalingOption) *krmspannerv1beta1.AutoscalingConfig_AsymmetricAutoscalingOption {
@@ -76,8 +76,10 @@ func AutoscalingConfig_AsymmetricAutoscalingOption_AutoscalingConfigOverrides_v1
 	}
 	out := &krmspannerv1beta1.AutoscalingConfig_AsymmetricAutoscalingOption_AutoscalingConfigOverrides{}
 	out.AutoscalingLimits = AutoscalingConfig_AutoscalingLimits_v1beta1_FromProto(mapCtx, in.GetAutoscalingLimits())
-	// MISSING: AutoscalingTargetHighPriorityCPUUtilizationPercent
-	// (near miss): "AutoscalingTargetHighPriorityCPUUtilizationPercent" vs "AutoscalingTargetHighPriorityCpuUtilizationPercent"
+	out.AutoscalingTargetHighPriorityCPUUtilizationPercent = direct.LazyPtr(in.GetAutoscalingTargetHighPriorityCpuUtilizationPercent())
+	out.AutoscalingTargetTotalCPUUtilizationPercent = direct.LazyPtr(in.GetAutoscalingTargetTotalCpuUtilizationPercent())
+	out.DisableHighPriorityCPUAutoscaling = direct.LazyPtr(in.GetDisableHighPriorityCpuAutoscaling())
+	out.DisableTotalCPUAutoscaling = direct.LazyPtr(in.GetDisableTotalCpuAutoscaling())
 	return out
 }
 func AutoscalingConfig_AsymmetricAutoscalingOption_AutoscalingConfigOverrides_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmspannerv1beta1.AutoscalingConfig_AsymmetricAutoscalingOption_AutoscalingConfigOverrides) *pb.AutoscalingConfig_AsymmetricAutoscalingOption_AutoscalingConfigOverrides {
@@ -86,8 +88,10 @@ func AutoscalingConfig_AsymmetricAutoscalingOption_AutoscalingConfigOverrides_v1
 	}
 	out := &pb.AutoscalingConfig_AsymmetricAutoscalingOption_AutoscalingConfigOverrides{}
 	out.AutoscalingLimits = AutoscalingConfig_AutoscalingLimits_v1beta1_ToProto(mapCtx, in.AutoscalingLimits)
-	// MISSING: AutoscalingTargetHighPriorityCPUUtilizationPercent
-	// (near miss): "AutoscalingTargetHighPriorityCPUUtilizationPercent" vs "AutoscalingTargetHighPriorityCpuUtilizationPercent"
+	out.AutoscalingTargetHighPriorityCpuUtilizationPercent = direct.ValueOf(in.AutoscalingTargetHighPriorityCPUUtilizationPercent)
+	out.AutoscalingTargetTotalCpuUtilizationPercent = direct.ValueOf(in.AutoscalingTargetTotalCPUUtilizationPercent)
+	out.DisableHighPriorityCpuAutoscaling = direct.ValueOf(in.DisableHighPriorityCPUAutoscaling)
+	out.DisableTotalCpuAutoscaling = direct.ValueOf(in.DisableTotalCPUAutoscaling)
 	return out
 }
 func AutoscalingConfig_AutoscalingLimits_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.AutoscalingConfig_AutoscalingLimits) *krmspannerv1beta1.AutoscalingConfig_AutoscalingLimits {
@@ -128,6 +132,7 @@ func AutoscalingConfig_AutoscalingTargets_v1beta1_FromProto(mapCtx *direct.MapCo
 	// MISSING: HighPriorityCPUUtilizationPercent
 	// (near miss): "HighPriorityCPUUtilizationPercent" vs "HighPriorityCpuUtilizationPercent"
 	out.StorageUtilizationPercent = direct.LazyPtr(in.GetStorageUtilizationPercent())
+	out.TotalCPUUtilizationPercent = direct.LazyPtr(in.GetTotalCpuUtilizationPercent())
 	return out
 }
 func AutoscalingConfig_AutoscalingTargets_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmspannerv1beta1.AutoscalingConfig_AutoscalingTargets) *pb.AutoscalingConfig_AutoscalingTargets {
@@ -138,6 +143,23 @@ func AutoscalingConfig_AutoscalingTargets_v1beta1_ToProto(mapCtx *direct.MapCont
 	// MISSING: HighPriorityCPUUtilizationPercent
 	// (near miss): "HighPriorityCPUUtilizationPercent" vs "HighPriorityCpuUtilizationPercent"
 	out.StorageUtilizationPercent = direct.ValueOf(in.StorageUtilizationPercent)
+	out.TotalCpuUtilizationPercent = direct.ValueOf(in.TotalCPUUtilizationPercent)
+	return out
+}
+func BackupInstancePartition_v1alpha1_FromProto(mapCtx *direct.MapContext, in *databasepb.BackupInstancePartition) *krmspannerv1alpha1.BackupInstancePartition {
+	if in == nil {
+		return nil
+	}
+	out := &krmspannerv1alpha1.BackupInstancePartition{}
+	out.InstancePartition = direct.LazyPtr(in.GetInstancePartition())
+	return out
+}
+func BackupInstancePartition_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmspannerv1alpha1.BackupInstancePartition) *databasepb.BackupInstancePartition {
+	if in == nil {
+		return nil
+	}
+	out := &databasepb.BackupInstancePartition{}
+	out.InstancePartition = direct.ValueOf(in.InstancePartition)
 	return out
 }
 func BackupScheduleSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *databasepb.BackupScheduleSpec) *krmspannerv1alpha1.BackupScheduleSpec {
@@ -296,6 +318,26 @@ func CrontabSpecObservedState_v1beta1_ToProto(mapCtx *direct.MapContext, in *krm
 	out.CreationWindow = direct.StringDuration_ToProto(mapCtx, in.CreationWindow)
 	return out
 }
+func EncryptionInfoObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *databasepb.EncryptionInfo) *krmspannerv1alpha1.EncryptionInfoObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmspannerv1alpha1.EncryptionInfoObservedState{}
+	out.EncryptionType = direct.Enum_FromProto(mapCtx, in.GetEncryptionType())
+	out.EncryptionStatus = direct.Status_FromProto(mapCtx, in.GetEncryptionStatus())
+	out.KMSKeyVersion = direct.LazyPtr(in.GetKmsKeyVersion())
+	return out
+}
+func EncryptionInfoObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmspannerv1alpha1.EncryptionInfoObservedState) *databasepb.EncryptionInfo {
+	if in == nil {
+		return nil
+	}
+	out := &databasepb.EncryptionInfo{}
+	out.EncryptionType = direct.Enum_ToProto[databasepb.EncryptionInfo_Type](mapCtx, in.EncryptionType)
+	out.EncryptionStatus = direct.Status_ToProto(mapCtx, in.EncryptionStatus)
+	out.KmsKeyVersion = direct.ValueOf(in.KMSKeyVersion)
+	return out
+}
 func FullBackupSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *databasepb.FullBackupSpec) *krmspannerv1alpha1.FullBackupSpec {
 	if in == nil {
 		return nil
@@ -366,13 +408,14 @@ func Instance_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Instance) *krm
 	out.AutoscalingConfig = AutoscalingConfig_v1beta1_FromProto(mapCtx, in.GetAutoscalingConfig())
 	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
 	out.Labels = in.Labels
-	// MISSING: InstanceType
+	out.InstanceType = direct.Enum_FromProto(mapCtx, in.GetInstanceType())
 	out.EndpointUris = in.EndpointUris
 	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
 	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
 	// MISSING: FreeInstanceMetadata
 	out.Edition = direct.Enum_FromProto(mapCtx, in.GetEdition())
 	out.DefaultBackupScheduleType = direct.Enum_FromProto(mapCtx, in.GetDefaultBackupScheduleType())
+	// MISSING: ResourceLocation
 	return out
 }
 func Instance_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmspannerv1beta1.Instance) *pb.Instance {
@@ -389,13 +432,14 @@ func Instance_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmspannerv1beta1.I
 	out.AutoscalingConfig = AutoscalingConfig_v1beta1_ToProto(mapCtx, in.AutoscalingConfig)
 	out.State = direct.Enum_ToProto[pb.Instance_State](mapCtx, in.State)
 	out.Labels = in.Labels
-	// MISSING: InstanceType
+	out.InstanceType = direct.Enum_ToProto[pb.Instance_InstanceType](mapCtx, in.InstanceType)
 	out.EndpointUris = in.EndpointUris
 	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
 	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
 	// MISSING: FreeInstanceMetadata
 	out.Edition = direct.Enum_ToProto[pb.Instance_Edition](mapCtx, in.Edition)
 	out.DefaultBackupScheduleType = direct.Enum_ToProto[pb.Instance_DefaultBackupScheduleType](mapCtx, in.DefaultBackupScheduleType)
+	// MISSING: ResourceLocation
 	return out
 }
 func ReplicaComputeCapacity_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.ReplicaComputeCapacity) *krmspannerv1beta1.ReplicaComputeCapacity {
@@ -448,6 +492,7 @@ func ReplicaSelection_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Replic
 	}
 	out := &krmspannerv1beta1.ReplicaSelection{}
 	out.Location = direct.LazyPtr(in.GetLocation())
+	// MISSING: ReplicaType
 	return out
 }
 func ReplicaSelection_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmspannerv1beta1.ReplicaSelection) *pb.ReplicaSelection {
@@ -456,6 +501,53 @@ func ReplicaSelection_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmspannerv
 	}
 	out := &pb.ReplicaSelection{}
 	out.Location = direct.ValueOf(in.Location)
+	// MISSING: ReplicaType
+	return out
+}
+func SpannerBackupObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *databasepb.Backup) *krmspannerv1alpha1.SpannerBackupObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmspannerv1alpha1.SpannerBackupObservedState{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.SizeBytes = direct.LazyPtr(in.GetSizeBytes())
+	out.FreeableSizeBytes = direct.LazyPtr(in.GetFreeableSizeBytes())
+	out.ExclusiveSizeBytes = direct.LazyPtr(in.GetExclusiveSizeBytes())
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	out.ReferencingDatabases = in.ReferencingDatabases
+	out.EncryptionInfo = EncryptionInfoObservedState_v1alpha1_FromProto(mapCtx, in.GetEncryptionInfo())
+	out.EncryptionInformation = direct.Slice_FromProto(mapCtx, in.EncryptionInformation, EncryptionInfoObservedState_v1alpha1_FromProto)
+	out.DatabaseDialect = direct.Enum_FromProto(mapCtx, in.GetDatabaseDialect())
+	out.ReferencingBackups = in.ReferencingBackups
+	out.MaxExpireTime = direct.StringTimestamp_FromProto(mapCtx, in.GetMaxExpireTime())
+	out.BackupSchedules = in.BackupSchedules
+	out.IncrementalBackupChainID = direct.LazyPtr(in.GetIncrementalBackupChainId())
+	out.OldestVersionTime = direct.StringTimestamp_FromProto(mapCtx, in.GetOldestVersionTime())
+	out.InstancePartitions = direct.Slice_FromProto(mapCtx, in.InstancePartitions, BackupInstancePartition_v1alpha1_FromProto)
+	return out
+}
+func SpannerBackupObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmspannerv1alpha1.SpannerBackupObservedState) *databasepb.Backup {
+	if in == nil {
+		return nil
+	}
+	out := &databasepb.Backup{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.SizeBytes = direct.ValueOf(in.SizeBytes)
+	out.FreeableSizeBytes = direct.ValueOf(in.FreeableSizeBytes)
+	out.ExclusiveSizeBytes = direct.ValueOf(in.ExclusiveSizeBytes)
+	out.State = direct.Enum_ToProto[databasepb.Backup_State](mapCtx, in.State)
+	out.ReferencingDatabases = in.ReferencingDatabases
+	out.EncryptionInfo = EncryptionInfoObservedState_v1alpha1_ToProto(mapCtx, in.EncryptionInfo)
+	out.EncryptionInformation = direct.Slice_ToProto(mapCtx, in.EncryptionInformation, EncryptionInfoObservedState_v1alpha1_ToProto)
+	out.DatabaseDialect = direct.Enum_ToProto[databasepb.DatabaseDialect](mapCtx, in.DatabaseDialect)
+	out.ReferencingBackups = in.ReferencingBackups
+	out.MaxExpireTime = direct.StringTimestamp_ToProto(mapCtx, in.MaxExpireTime)
+	out.BackupSchedules = in.BackupSchedules
+	out.IncrementalBackupChainId = direct.ValueOf(in.IncrementalBackupChainID)
+	out.OldestVersionTime = direct.StringTimestamp_ToProto(mapCtx, in.OldestVersionTime)
+	out.InstancePartitions = direct.Slice_ToProto(mapCtx, in.InstancePartitions, BackupInstancePartition_v1alpha1_ToProto)
 	return out
 }
 func SpannerBackupScheduleObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *databasepb.BackupSchedule) *krmspannerv1alpha1.SpannerBackupScheduleObservedState {
@@ -552,6 +644,32 @@ func SpannerBackupScheduleSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *kr
 	if oneof := IncrementalBackupSpec_v1beta1_ToProto(mapCtx, in.IncrementalBackupSpec); oneof != nil {
 		out.BackupTypeSpec = &databasepb.BackupSchedule_IncrementalBackupSpec{IncrementalBackupSpec: oneof}
 	}
+	return out
+}
+func SpannerBackupSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *databasepb.Backup) *krmspannerv1alpha1.SpannerBackupSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmspannerv1alpha1.SpannerBackupSpec{}
+	if in.GetDatabase() != "" {
+		out.DatabaseRef = &krmspannerv1beta1.SpannerDatabaseRef{External: in.GetDatabase()}
+	}
+	out.VersionTime = direct.StringTimestamp_FromProto(mapCtx, in.GetVersionTime())
+	out.ExpireTime = direct.StringTimestamp_FromProto(mapCtx, in.GetExpireTime())
+	// MISSING: Name
+	return out
+}
+func SpannerBackupSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmspannerv1alpha1.SpannerBackupSpec) *databasepb.Backup {
+	if in == nil {
+		return nil
+	}
+	out := &databasepb.Backup{}
+	if in.DatabaseRef != nil {
+		out.Database = in.DatabaseRef.External
+	}
+	out.VersionTime = direct.StringTimestamp_ToProto(mapCtx, in.VersionTime)
+	out.ExpireTime = direct.StringTimestamp_ToProto(mapCtx, in.ExpireTime)
+	// MISSING: Name
 	return out
 }
 func SpannerInstanceConfigObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InstanceConfig) *krmspannerv1alpha1.SpannerInstanceConfigObservedState {
@@ -704,13 +822,14 @@ func SpannerInstanceSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Ins
 	out.AutoscalingConfig = AutoscalingConfig_v1beta1_FromProto(mapCtx, in.GetAutoscalingConfig())
 	// MISSING: State
 	out.Labels = in.Labels
-	// MISSING: InstanceType
+	out.InstanceType = direct.Enum_FromProto(mapCtx, in.GetInstanceType())
 	// MISSING: EndpointUris
 	// MISSING: CreateTime
 	// MISSING: UpdateTime
 	// MISSING: FreeInstanceMetadata
 	out.Edition = direct.Enum_FromProto(mapCtx, in.GetEdition())
 	out.DefaultBackupScheduleType = direct.Enum_FromProto(mapCtx, in.GetDefaultBackupScheduleType())
+	// MISSING: ResourceLocation
 	return out
 }
 func SpannerInstanceSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmspannerv1beta1.SpannerInstanceSpec) *pb.Instance {
@@ -727,12 +846,13 @@ func SpannerInstanceSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmspann
 	out.AutoscalingConfig = AutoscalingConfig_v1beta1_ToProto(mapCtx, in.AutoscalingConfig)
 	// MISSING: State
 	out.Labels = in.Labels
-	// MISSING: InstanceType
+	out.InstanceType = direct.Enum_ToProto[pb.Instance_InstanceType](mapCtx, in.InstanceType)
 	// MISSING: EndpointUris
 	// MISSING: CreateTime
 	// MISSING: UpdateTime
 	// MISSING: FreeInstanceMetadata
 	out.Edition = direct.Enum_ToProto[pb.Instance_Edition](mapCtx, in.Edition)
 	out.DefaultBackupScheduleType = direct.Enum_ToProto[pb.Instance_DefaultBackupScheduleType](mapCtx, in.DefaultBackupScheduleType)
+	// MISSING: ResourceLocation
 	return out
 }

@@ -176,3 +176,36 @@ func (s *MockService) parseDependencyName(name string) (*dependencyName, error) 
 		return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
 	}
 }
+
+type versionName struct {
+	Project     *projects.ProjectData
+	Location    string
+	ApiName     string
+	VersionName string
+}
+
+func (n *versionName) String() string {
+	return "projects/" + n.Project.ID + "/locations/" + n.Location + "/apis/" + n.ApiName + "/versions/" + n.VersionName
+}
+
+// parseVersionName parses a string into a versionName.
+// The expected form is projects/<projectID>/locations/<location>/apis/<apiName>/versions/<versionName>
+func (s *MockService) parseVersionName(name string) (*versionName, error) {
+	tokens := strings.Split(name, "/")
+
+	if len(tokens) == 8 && tokens[0] == "projects" && tokens[2] == "locations" && tokens[4] == "apis" && tokens[6] == "versions" {
+		project, err := s.Projects.GetProjectByID(tokens[1])
+		if err != nil {
+			return nil, err
+		}
+
+		return &versionName{
+			Project:     project,
+			Location:    tokens[3],
+			ApiName:     tokens[5],
+			VersionName: tokens[7],
+		}, nil
+	} else {
+		return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
+	}
+}

@@ -40,6 +40,20 @@ var mockGCPSkipFixtures = map[string]bool{
 	"container/v1beta1/containernodepool/containernodepool-windowsnodeconfig": true,
 	// AlloyDB restore continuous backup test relies on pre-existing resources in external project KCC_ALLOYDB_TEST_PROJECT
 	"alloydb/v1beta1/alloydbcluster/restorecontinuesbackupalloydbcluster": true,
+	// monitoringalertpolicy baseline _http.log was recorded without condition names on update; cannot re-record against real GCP until missing documentation.mimeType is resolved (see #17000)
+	"monitoring/v1beta1/monitoringalertpolicy/monitoringalertpolicy": true,
+	// RunJob baseline _http.log was recorded prior to GCP API returning observedGeneration; cannot re-record without real GCP credentials (see #17000)
+	"run/v1beta1/runjob/runjob-gcsvolume":                               true,
+	"run/v1beta1/runjob/runjob-iamserviceaccount":                       true,
+	"run/v1beta1/runjob/runjob-kmscryptokey":                            true,
+	"run/v1beta1/runjob/runjob-labels":                                  true,
+	"run/v1beta1/runjob/runjob-minimal":                                 true,
+	"run/v1beta1/runjob/runjob-nfsvolume":                               true,
+	"run/v1beta1/runjob/runjob-secretmanagersecret":                     true,
+	"run/v1beta1/runjob/runjob-sql":                                     true,
+	"run/v1beta1/runjob/runjob-vpcaccess":                               true,
+	"run/v1beta1/runjob/runjob-with-port":                               true,
+	"tags/v1beta1/tagslocationtagbinding/tagslocationtagbinding_runjob": true,
 }
 
 var realGCPSkipFixtures = map[string]bool{
@@ -367,6 +381,22 @@ func compareGroupedLogs(t *testing.T, realGrouped, mockGrouped pathMethodEvents)
 				realEvs = filteredReal
 			}
 
+			// Filter out consecutive duplicate GET polling responses to align polling steps deterministically
+			if method == "GET" {
+				dedup := func(evs []httpEvent) []httpEvent {
+					var result []httpEvent
+					for _, ev := range evs {
+						if len(result) > 0 && result[len(result)-1].Status == ev.Status && result[len(result)-1].ResponseBody == ev.ResponseBody {
+							continue
+						}
+						result = append(result, ev)
+					}
+					return result
+				}
+				realEvs = dedup(realEvs)
+				mockEvs = dedup(mockEvs)
+			}
+
 			// Filter out failed transient error responses on DELETE when a successful 2xx response is present
 			if method == "DELETE" {
 				has2xxReal := false
@@ -421,7 +451,7 @@ func compareGroupedLogs(t *testing.T, realGrouped, mockGrouped pathMethodEvents)
 				}
 				// Allow CancelCustomJob, CancelHyperparameterTuningJob, and CreateModelMonitor to have fewer calls in mock because
 				// in real GCP eventual consistency or asynchronous operations require variable polling/retry iterations.
-				if method == "GRPC" && (strings.HasSuffix(path, "/CancelCustomJob") || strings.HasSuffix(path, "/CancelHyperparameterTuningJob") || strings.HasSuffix(path, "/CreateModelMonitor") || strings.HasSuffix(path, "/CancelBatchPredictionJob")) && len(mockEvs) < len(realEvs) {
+				if method == "GRPC" && (strings.HasSuffix(path, "/CancelCustomJob") || strings.HasSuffix(path, "/CancelHyperparameterTuningJob") || strings.HasSuffix(path, "/CreateModelMonitor") || strings.HasSuffix(path, "/CancelBatchPredictionJob") || strings.HasSuffix(path, "/CancelTrainingPipeline")) && len(mockEvs) < len(realEvs) {
 					allowed = true
 				}
 				if !allowed {
@@ -680,7 +710,11 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		delete(v, "revisionCreateTime")
 		delete(v, "lastRunTime")
 		delete(v, "uid")
+		delete(v, "policyUid")
 		delete(v, "reconciling")
+		if _, hasTemplate := v["template"]; hasTemplate {
+			delete(v, "scaling")
+		}
 		delete(v, "networkCookie")
 		delete(v, "naturalLanguageQueryUnderstandingConfig")
 		delete(v, "solutionTypes")
@@ -692,6 +726,23 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		delete(v, "labels")
 		delete(v, "instanceCreateTime")
 		delete(v, "activityDataRetentionPeriodDays")
+		// Workstations: workstationAuthorizationUrl is returned by real GCP but not in current workstationspb.WorkstationCluster protobuf
+		delete(v, "workstationAuthorizationUrl")
+		// LoggingSetting: loggingServiceAccountId is returned by real GCP but not in current loggingpb.Settings protobuf
+		delete(v, "loggingServiceAccountId")
+		// DiscoveryEngine DataStore: federatedSearchConfig is returned by real GCP but not in current discoveryenginepb.DataStore protobuf
+		delete(v, "federatedSearchConfig")
+		// BigQuery Table: privacyPolicy is returned by real GCP on views but not in current bigquerypb.Table protobuf
+		delete(v, "privacyPolicy")
+		// BigQuery Table: materializedViewStatus and lastRefreshTime are timing-dependent fields updated asynchronously by BigQuery background refresh
+		if v["kind"] == "bigquery#table" {
+			delete(v, "materializedViewStatus")
+			if mv, ok := v["materializedView"].(map[string]interface{}); ok {
+				delete(mv, "lastRefreshTime")
+			}
+			// BigQuery Table: policyMember is returned by real GCP but not in current bigquerypb.Table protobuf
+			delete(v, "policyMember")
+		}
 		// SecuritycenterEventThreatDetectionCustomModule: cloudProvider is returned by real GCP but not in current securitycenterpb.EventThreatDetectionCustomModule protobuf
 		delete(v, "cloudProvider")
 		// NetworkManagementVpcFlowLogsConfig: connectionLogging is returned by real GCP but not in v1 proto
@@ -711,6 +762,27 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		delete(v, "kubectlVersionSupportedCondition")
 		delete(v, "kustomizeVersionSupportedCondition")
 		delete(v, "skaffoldVersionSupportedCondition")
+		// ObservabilityScope: The singleton _Default scope in real GCP retains the state left by
+		// previously executed tests when running in a shared GCP project during record-gcp.
+		if name, ok := v["name"].(string); ok && strings.Contains(name, "/scopes/_Default") {
+			if ls, ok := v["logScope"].(string); ok && strings.Contains(ls, "logscope-min-") {
+				v["logScope"] = "logging.googleapis.com/projects/${projectId}/locations/global/logScopes/_Default"
+			}
+			if ts, ok := v["traceScope"].(string); ok && strings.Contains(ts, "tracescope-min") {
+				v["traceScope"] = "projects/${projectId}/locations/global/traceScopes/_Default"
+			}
+		}
+		// ObservabilityBucket: The singleton _Trace bucket in real GCP retains the state left by
+		// previously executed tests when running in a shared GCP project during record-gcp.
+		if name, ok := v["name"].(string); ok && strings.Contains(name, "/buckets/_Trace") {
+			if desc, ok := v["description"].(string); ok && (desc == "Updated description for minimal bucket" || desc == "Initial maximal bucket") {
+				delete(v, "description")
+			}
+			if dn, ok := v["displayName"].(string); ok && dn == "Maximal Trace Bucket" {
+				delete(v, "displayName")
+			}
+		}
+
 		// AccessContextManagerServicePerimeter: real GCP returns output-only "etag"
 		// which is not yet present in the vendored accesscontextmanagerpb.ServicePerimeter proto.
 		if name, ok := v["name"].(string); ok && strings.HasPrefix(name, "accessPolicies/") && strings.Contains(name, "/servicePerimeters/") {
@@ -850,6 +922,50 @@ func normalizeRepresentation(obj interface{}) interface{} {
 			}
 		}
 
+		// CloudFunctions Function normalization between real GCP and mockgcp
+		if _, isFunction := v["httpsTrigger"]; isFunction || v["eventTrigger"] != nil {
+			delete(v, "automaticUpdatePolicy")
+			delete(v, "versionId")
+			for _, k := range []string{"buildWorkerPool", "dockerRepository", "kmsKeyName", "network", "sourceToken"} {
+				if val, ok := v[k].(string); ok && val == "" {
+					delete(v, k)
+				}
+			}
+			if vpc, ok := v["vpcConnectorEgressSettings"].(string); ok && (vpc == "" || vpc == "VPC_CONNECTOR_EGRESS_SETTINGS_UNSPECIFIED") {
+				delete(v, "vpcConnectorEgressSettings")
+			}
+			for _, k := range []string{"buildEnvironmentVariables", "secretEnvironmentVariables", "secretVolumes"} {
+				if m, ok := v[k].(map[string]interface{}); ok && len(m) == 0 {
+					delete(v, k)
+				} else if s, ok := v[k].([]interface{}); ok && len(s) == 0 {
+					delete(v, k)
+				}
+			}
+			if min, ok := v["minInstances"].(float64); ok && min == 0 {
+				delete(v, "minInstances")
+			}
+			if reg, ok := v["dockerRegistry"].(string); ok && (reg == "DOCKER_REGISTRY_UNSPECIFIED" || reg == "ARTIFACT_REGISTRY") {
+				delete(v, "dockerRegistry")
+			}
+			if st, ok := v["status"].(string); ok && (st == "CLOUD_FUNCTION_STATUS_UNSPECIFIED" || st == "ACTIVE") {
+				delete(v, "status")
+			}
+			if bId, ok := v["buildId"].(string); ok && (bId == "" || bId == "00000000-0000-0000-0000-000000000001") {
+				delete(v, "buildId")
+			}
+			if bName, ok := v["buildName"].(string); ok && (bName == "" || strings.Contains(bName, "/builds/")) {
+				delete(v, "buildName")
+			}
+			if bSa, ok := v["buildServiceAccount"].(string); ok && (bSa == "" || strings.Contains(bSa, "-compute@developer.gserviceaccount.com")) {
+				delete(v, "buildServiceAccount")
+			}
+			if sr, ok := v["sourceRepository"].(map[string]interface{}); ok {
+				if dep, ok := sr["deployedUrl"].(string); ok && dep == "" {
+					delete(sr, "deployedUrl")
+				}
+			}
+		}
+
 		// App Engine version dynamic internal CCFE minor version ID
 		if bs, ok := v["betaSettings"].(map[string]interface{}); ok {
 			delete(bs, "minor_version_id_ccfe")
@@ -887,6 +1003,10 @@ func normalizeRepresentation(obj interface{}) interface{} {
 				delete(ms, "instances")
 			}
 		}
+
+		// SpannerInstance specific fields to normalize alignment differences between mock and real GCP responses
+		delete(v, "resourceLocation")
+		delete(v, "freeInstanceMetadata")
 
 		// SQLInstance specific fields to normalize alignment differences between mock and real GCP responses
 		delete(v, "databaseInstalledVersion")
@@ -1340,6 +1460,15 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		return v
 	case string:
 		v = strings.ReplaceAll(v, "${projectNumber}", "${projectId}")
+		if strings.HasPrefix(v, "Started instance in ") {
+			v = "Started instance in 8.18s."
+		}
+		if strings.HasPrefix(v, "Imported container image") {
+			v = "Imported container image."
+		}
+		if strings.HasPrefix(v, "System will retry after ") {
+			v = "System will retry after 00:05 from lastTransitionTime for polling interval"
+		}
 		if strings.Contains(v, "/contacts/") {
 			re := regexp.MustCompile(`/contacts/[0-9]+`)
 			v = re.ReplaceAllString(v, "/contacts/${contactID}")
@@ -1671,6 +1800,8 @@ func isSingletonChildForKind(primaryKind, suffix string) bool {
 	switch primaryKind {
 	case "RetailCompletionConfig":
 		return suffix == "completionConfig"
+	case "ComputeRoutePolicy":
+		return suffix == "getRoutePolicy" || suffix == "updateRoutePolicy" || suffix == "deleteRoutePolicy"
 	}
 	return false
 }

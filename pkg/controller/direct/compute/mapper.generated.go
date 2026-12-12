@@ -3051,30 +3051,68 @@ func ComputeInstanceGroupSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *p
 }
 */
 
-/* found existing non-generated mapping function "ComputeInstanceGroupSpec_v1beta1_ToProto", skipping
-func ComputeInstanceGroupSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeInstanceGroupSpec) *pb.InstanceGroup {
+/*
+found existing non-generated mapping function "ComputeInstanceGroupSpec_v1beta1_ToProto", skipping
+
+	func ComputeInstanceGroupSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeInstanceGroupSpec) *pb.InstanceGroup {
+		if in == nil {
+			return nil
+		}
+		out := &pb.InstanceGroup{}
+		// MISSING: CreationTimestamp
+		out.Description = in.Description
+		// MISSING: Fingerprint
+		// MISSING: ID
+		// MISSING: Kind
+		// MISSING: Name
+		out.NamedPorts = direct.Slice_ToProto(mapCtx, in.NamedPorts, InstanceGroupNamedPort_v1beta1_ToProto)
+		if in.NetworkRef != nil {
+			out.Network = &in.NetworkRef.External
+		}
+		// MISSING: Region
+		// MISSING: SelfLink
+		// MISSING: Size
+		// MISSING: Subnetwork
+		out.Zone = in.Zone
+		return out
+	}
+*/
+func ComputeInstanceSettingObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InstanceSettings) *krmcomputev1alpha1.ComputeInstanceSettingObservedState {
 	if in == nil {
 		return nil
 	}
-	out := &pb.InstanceGroup{}
-	// MISSING: CreationTimestamp
-	out.Description = in.Description
-	// MISSING: Fingerprint
-	// MISSING: ID
-	// MISSING: Kind
-	// MISSING: Name
-	out.NamedPorts = direct.Slice_ToProto(mapCtx, in.NamedPorts, InstanceGroupNamedPort_v1beta1_ToProto)
-	if in.NetworkRef != nil {
-		out.Network = &in.NetworkRef.External
+	out := &krmcomputev1alpha1.ComputeInstanceSettingObservedState{}
+	out.Kind = in.Kind
+	return out
+}
+func ComputeInstanceSettingObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeInstanceSettingObservedState) *pb.InstanceSettings {
+	if in == nil {
+		return nil
 	}
-	// MISSING: Region
-	// MISSING: SelfLink
-	// MISSING: Size
-	// MISSING: Subnetwork
+	out := &pb.InstanceSettings{}
+	out.Kind = in.Kind
+	return out
+}
+func ComputeInstanceSettingSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InstanceSettings) *krmcomputev1alpha1.ComputeInstanceSettingSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.ComputeInstanceSettingSpec{}
+	out.Fingerprint = in.Fingerprint
+	out.Metadata = InstanceSettingsMetadata_v1alpha1_FromProto(mapCtx, in.GetMetadata())
 	out.Zone = in.Zone
 	return out
 }
-*/
+func ComputeInstanceSettingSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeInstanceSettingSpec) *pb.InstanceSettings {
+	if in == nil {
+		return nil
+	}
+	out := &pb.InstanceSettings{}
+	out.Fingerprint = in.Fingerprint
+	out.Metadata = InstanceSettingsMetadata_v1alpha1_ToProto(mapCtx, in.Metadata)
+	out.Zone = in.Zone
+	return out
+}
 
 /* found existing non-generated mapping function "ComputeInstanceSpec_v1beta1_FromProto", skipping
 func ComputeInstanceSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Instance) *krmcomputev1beta1.ComputeInstanceSpec {
@@ -5139,6 +5177,54 @@ found existing non-generated mapping function "ComputePacketMirroringStatus_v1be
 		return out
 	}
 */
+func ComputePreviewFeatureObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PreviewFeature) *krmcomputev1alpha1.ComputePreviewFeatureObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.ComputePreviewFeatureObservedState{}
+	out.CreationTimestamp = in.CreationTimestamp
+	out.Description = in.Description
+	out.ID = in.Id
+	out.Kind = in.Kind
+	// MISSING: Name
+	out.SelfLink = in.SelfLink
+	out.Status = PreviewFeatureStatus_v1alpha1_FromProto(mapCtx, in.GetStatus())
+	return out
+}
+func ComputePreviewFeatureObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputePreviewFeatureObservedState) *pb.PreviewFeature {
+	if in == nil {
+		return nil
+	}
+	out := &pb.PreviewFeature{}
+	out.CreationTimestamp = in.CreationTimestamp
+	out.Description = in.Description
+	out.Id = in.ID
+	out.Kind = in.Kind
+	// MISSING: Name
+	out.SelfLink = in.SelfLink
+	out.Status = PreviewFeatureStatus_v1alpha1_ToProto(mapCtx, in.Status)
+	return out
+}
+func ComputePreviewFeatureSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PreviewFeature) *krmcomputev1alpha1.ComputePreviewFeatureSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.ComputePreviewFeatureSpec{}
+	out.ActivationStatus = in.ActivationStatus
+	// MISSING: Name
+	out.RolloutOperation = PreviewFeatureRolloutOperation_v1alpha1_FromProto(mapCtx, in.GetRolloutOperation())
+	return out
+}
+func ComputePreviewFeatureSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputePreviewFeatureSpec) *pb.PreviewFeature {
+	if in == nil {
+		return nil
+	}
+	out := &pb.PreviewFeature{}
+	out.ActivationStatus = in.ActivationStatus
+	// MISSING: Name
+	out.RolloutOperation = PreviewFeatureRolloutOperation_v1alpha1_ToProto(mapCtx, in.RolloutOperation)
+	return out
+}
 func ComputePublicAdvertisedPrefixObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PublicAdvertisedPrefix) *krmcomputev1alpha1.ComputePublicAdvertisedPrefixObservedState {
 	if in == nil {
 		return nil
@@ -5507,6 +5593,30 @@ func ComputeRolloutPlanSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmc
 	out.LocationScope = in.LocationScope
 	// MISSING: Name
 	out.Waves = direct.Slice_ToProto(mapCtx, in.Waves, RolloutPlanWave_v1alpha1_ToProto)
+	return out
+}
+func ComputeRoutePolicySpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.RoutePolicy) *krmcomputev1alpha1.ComputeRoutePolicySpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.ComputeRoutePolicySpec{}
+	out.Description = in.Description
+	out.Fingerprint = in.Fingerprint
+	// MISSING: Name
+	out.Terms = direct.Slice_FromProto(mapCtx, in.Terms, RoutePolicyPolicyTerm_v1alpha1_FromProto)
+	out.Type = in.Type
+	return out
+}
+func ComputeRoutePolicySpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeRoutePolicySpec) *pb.RoutePolicy {
+	if in == nil {
+		return nil
+	}
+	out := &pb.RoutePolicy{}
+	out.Description = in.Description
+	out.Fingerprint = in.Fingerprint
+	// MISSING: Name
+	out.Terms = direct.Slice_ToProto(mapCtx, in.Terms, RoutePolicyPolicyTerm_v1alpha1_ToProto)
+	out.Type = in.Type
 	return out
 }
 
@@ -6185,6 +6295,22 @@ found existing non-generated mapping function "ComputeServiceAttachmentStatus_v1
 		return out
 	}
 */
+func ComputeSnapshotSettingSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.SnapshotSettings) *krmcomputev1alpha1.ComputeSnapshotSettingSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.ComputeSnapshotSettingSpec{}
+	out.StorageLocation = SnapshotSettingsStorageLocationSettings_v1alpha1_FromProto(mapCtx, in.GetStorageLocation())
+	return out
+}
+func ComputeSnapshotSettingSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeSnapshotSettingSpec) *pb.SnapshotSettings {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SnapshotSettings{}
+	out.StorageLocation = SnapshotSettingsStorageLocationSettings_v1alpha1_ToProto(mapCtx, in.StorageLocation)
+	return out
+}
 func ComputeSnapshotSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Snapshot) *krmcomputev1beta1.ComputeSnapshotSpec {
 	if in == nil {
 		return nil
@@ -7452,47 +7578,115 @@ func ComputeVPNTunnelSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Vp
 }
 */
 
-/* found existing non-generated mapping function "ComputeVPNTunnelSpec_v1beta1_ToProto", skipping
-func ComputeVPNTunnelSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeVPNTunnelSpec) *pb.VpnTunnel {
+/*
+found existing non-generated mapping function "ComputeVPNTunnelSpec_v1beta1_ToProto", skipping
+
+	func ComputeVPNTunnelSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeVPNTunnelSpec) *pb.VpnTunnel {
+		if in == nil {
+			return nil
+		}
+		out := &pb.VpnTunnel{}
+		// MISSING: CreationTimestamp
+		out.Description = in.Description
+		// MISSING: DetailedStatus
+		// MISSING: ID
+		out.IkeVersion = in.IkeVersion
+		// MISSING: Kind
+		// MISSING: LabelFingerprint
+		// MISSING: Labels
+		out.LocalTrafficSelector = in.LocalTrafficSelector
+		// MISSING: Name
+		if in.PeerExternalGatewayRef != nil {
+			out.PeerExternalGateway = &in.PeerExternalGatewayRef.External
+		}
+		out.PeerExternalGatewayInterface = in.PeerExternalGatewayInterface
+		// MISSING: PeerGcpGateway
+		// MISSING: PeerIP
+		// (near miss): "PeerIP" vs "PeerIp"
+		out.Region = in.Region
+		out.RemoteTrafficSelector = in.RemoteTrafficSelector
+		if in.RouterRef != nil {
+			out.Router = &in.RouterRef.External
+		}
+		// MISSING: SelfLink
+		out.SharedSecret = in.SharedSecret
+		// MISSING: SharedSecretHash
+		// MISSING: Status
+		if in.TargetVPNGatewayRef != nil {
+			out.TargetVpnGateway = &in.TargetVPNGatewayRef.External
+		}
+		// MISSING: VPNGateway
+		// MISSING: VPNGatewayInterface
+		// (near miss): "VPNGatewayInterface" vs "VpnGatewayInterface"
+		return out
+	}
+*/
+func ComputeWireGroupObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.WireGroup) *krmcomputev1alpha1.ComputeWireGroupObservedState {
 	if in == nil {
 		return nil
 	}
-	out := &pb.VpnTunnel{}
-	// MISSING: CreationTimestamp
-	out.Description = in.Description
-	// MISSING: DetailedStatus
-	// MISSING: ID
-	out.IkeVersion = in.IkeVersion
-	// MISSING: Kind
-	// MISSING: LabelFingerprint
-	// MISSING: Labels
-	out.LocalTrafficSelector = in.LocalTrafficSelector
+	out := &krmcomputev1alpha1.ComputeWireGroupObservedState{}
+	out.CreationTimestamp = in.CreationTimestamp
+	out.ID = in.Id
+	out.Kind = in.Kind
 	// MISSING: Name
-	if in.PeerExternalGatewayRef != nil {
-		out.PeerExternalGateway = &in.PeerExternalGatewayRef.External
-	}
-	out.PeerExternalGatewayInterface = in.PeerExternalGatewayInterface
-	// MISSING: PeerGcpGateway
-	// MISSING: PeerIP
-	// (near miss): "PeerIP" vs "PeerIp"
-	out.Region = in.Region
-	out.RemoteTrafficSelector = in.RemoteTrafficSelector
-	if in.RouterRef != nil {
-		out.Router = &in.RouterRef.External
-	}
-	// MISSING: SelfLink
-	out.SharedSecret = in.SharedSecret
-	// MISSING: SharedSecretHash
-	// MISSING: Status
-	if in.TargetVPNGatewayRef != nil {
-		out.TargetVpnGateway = &in.TargetVPNGatewayRef.External
-	}
-	// MISSING: VPNGateway
-	// MISSING: VPNGatewayInterface
-	// (near miss): "VPNGatewayInterface" vs "VpnGatewayInterface"
+	out.Reconciling = in.Reconciling
+	out.SelfLink = in.SelfLink
+	out.Topology = WireGroupTopology_v1alpha1_FromProto(mapCtx, in.GetTopology())
+	out.Wires = direct.Slice_FromProto(mapCtx, in.Wires, Wire_v1alpha1_FromProto)
 	return out
 }
-*/
+func ComputeWireGroupObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeWireGroupObservedState) *pb.WireGroup {
+	if in == nil {
+		return nil
+	}
+	out := &pb.WireGroup{}
+	out.CreationTimestamp = in.CreationTimestamp
+	out.Id = in.ID
+	out.Kind = in.Kind
+	// MISSING: Name
+	out.Reconciling = in.Reconciling
+	out.SelfLink = in.SelfLink
+	out.Topology = WireGroupTopology_v1alpha1_ToProto(mapCtx, in.Topology)
+	out.Wires = direct.Slice_ToProto(mapCtx, in.Wires, Wire_v1alpha1_ToProto)
+	return out
+}
+func ComputeWireGroupSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.WireGroup) *krmcomputev1alpha1.ComputeWireGroupSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.ComputeWireGroupSpec{}
+	out.AdminEnabled = in.AdminEnabled
+	out.Description = in.Description
+	if in.Endpoints != nil {
+		out.Endpoints = make(map[string]krmcomputev1alpha1.WireGroupEndpoint, len(in.Endpoints))
+		for k, v := range in.Endpoints {
+			if c := WireGroupEndpoint_v1alpha1_FromProto(mapCtx, v); c != nil {
+				out.Endpoints[k] = *c
+			}
+		}
+	}
+	// MISSING: Name
+	out.WireProperties = WireProperties_v1alpha1_FromProto(mapCtx, in.GetWireProperties())
+	return out
+}
+func ComputeWireGroupSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeWireGroupSpec) *pb.WireGroup {
+	if in == nil {
+		return nil
+	}
+	out := &pb.WireGroup{}
+	out.AdminEnabled = in.AdminEnabled
+	out.Description = in.Description
+	if in.Endpoints != nil {
+		out.Endpoints = make(map[string]*pb.WireGroupEndpoint, len(in.Endpoints))
+		for k, v := range in.Endpoints {
+			out.Endpoints[k] = WireGroupEndpoint_v1alpha1_ToProto(mapCtx, &v)
+		}
+	}
+	// MISSING: Name
+	out.WireProperties = WireProperties_v1alpha1_ToProto(mapCtx, in.WireProperties)
+	return out
+}
 
 /* found existing non-generated mapping function "ConsistentHashLoadBalancerSettings_v1beta1_FromProto", skipping
 func ConsistentHashLoadBalancerSettings_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.ConsistentHashLoadBalancerSettings) *krmcomputev1beta1.ConsistentHashLoadBalancerSettings {
@@ -7525,6 +7719,26 @@ found existing non-generated mapping function "ConsistentHashLoadBalancerSetting
 		return out
 	}
 */
+func Date_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Date) *krmcomputev1alpha1.Date {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.Date{}
+	out.Day = in.Day
+	out.Month = in.Month
+	out.Year = in.Year
+	return out
+}
+func Date_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.Date) *pb.Date {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Date{}
+	out.Day = in.Day
+	out.Month = in.Month
+	out.Year = in.Year
+	return out
+}
 func Duration_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Duration) *krmcomputev1alpha1.Duration {
 	if in == nil {
 		return nil
@@ -7621,6 +7835,28 @@ func Errors_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.E
 	out.ErrorDetails = direct.Slice_ToProto(mapCtx, in.ErrorDetails, ErrorDetails_v1alpha1_ToProto)
 	out.Location = in.Location
 	out.Message = in.Message
+	return out
+}
+func Expr_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Expr) *krmcomputev1alpha1.Expr {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.Expr{}
+	out.Description = in.Description
+	out.Expression = in.Expression
+	out.Location = in.Location
+	out.Title = in.Title
+	return out
+}
+func Expr_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.Expr) *pb.Expr {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Expr{}
+	out.Description = in.Description
+	out.Expression = in.Expression
+	out.Location = in.Location
+	out.Title = in.Title
 	return out
 }
 
@@ -8097,6 +8333,24 @@ found existing non-generated mapping function "InstanceGroupNamedPort_v1beta1_To
 		return out
 	}
 */
+func InstanceSettingsMetadata_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InstanceSettingsMetadata) *krmcomputev1alpha1.InstanceSettingsMetadata {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.InstanceSettingsMetadata{}
+	out.Items = in.Items
+	out.Kind = in.Kind
+	return out
+}
+func InstanceSettingsMetadata_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.InstanceSettingsMetadata) *pb.InstanceSettingsMetadata {
+	if in == nil {
+		return nil
+	}
+	out := &pb.InstanceSettingsMetadata{}
+	out.Items = in.Items
+	out.Kind = in.Kind
+	return out
+}
 func InstantSnapshotGroupResourceStatus_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InstantSnapshotGroupResourceStatus) *krmcomputev1alpha1.InstantSnapshotGroupResourceStatus {
 	if in == nil {
 		return nil
@@ -9089,6 +9343,86 @@ found existing non-generated mapping function "PacketmirroringSubnetworks_v1beta
 		return out
 	}
 */
+func PreviewFeatureRolloutOperation_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PreviewFeatureRolloutOperation) *krmcomputev1alpha1.PreviewFeatureRolloutOperation {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.PreviewFeatureRolloutOperation{}
+	out.RolloutInput = PreviewFeatureRolloutOperationRolloutInput_v1alpha1_FromProto(mapCtx, in.GetRolloutInput())
+	return out
+}
+func PreviewFeatureRolloutOperation_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.PreviewFeatureRolloutOperation) *pb.PreviewFeatureRolloutOperation {
+	if in == nil {
+		return nil
+	}
+	out := &pb.PreviewFeatureRolloutOperation{}
+	out.RolloutInput = PreviewFeatureRolloutOperationRolloutInput_v1alpha1_ToProto(mapCtx, in.RolloutInput)
+	return out
+}
+
+/* found existing non-generated mapping function "PreviewFeatureRolloutOperationRolloutInput_v1alpha1_FromProto", skipping
+func PreviewFeatureRolloutOperationRolloutInput_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PreviewFeatureRolloutOperationRolloutInput) *krmcomputev1alpha1.PreviewFeatureRolloutOperationRolloutInput {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.PreviewFeatureRolloutOperationRolloutInput{}
+	// MISSING: Name
+	out.PredefinedRolloutPlan = in.PredefinedRolloutPlan
+	return out
+}
+*/
+
+/*
+found existing non-generated mapping function "PreviewFeatureRolloutOperationRolloutInput_v1alpha1_ToProto", skipping
+
+	func PreviewFeatureRolloutOperationRolloutInput_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.PreviewFeatureRolloutOperationRolloutInput) *pb.PreviewFeatureRolloutOperationRolloutInput {
+		if in == nil {
+			return nil
+		}
+		out := &pb.PreviewFeatureRolloutOperationRolloutInput{}
+		// MISSING: Name
+		out.PredefinedRolloutPlan = in.PredefinedRolloutPlan
+		return out
+	}
+*/
+func PreviewFeatureStatus_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PreviewFeatureStatus) *krmcomputev1alpha1.PreviewFeatureStatus {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.PreviewFeatureStatus{}
+	out.Description = in.Description
+	out.HelpLink = in.HelpLink
+	out.ReleaseStatus = PreviewFeatureStatusReleaseStatus_v1alpha1_FromProto(mapCtx, in.GetReleaseStatus())
+	return out
+}
+func PreviewFeatureStatus_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.PreviewFeatureStatus) *pb.PreviewFeatureStatus {
+	if in == nil {
+		return nil
+	}
+	out := &pb.PreviewFeatureStatus{}
+	out.Description = in.Description
+	out.HelpLink = in.HelpLink
+	out.ReleaseStatus = PreviewFeatureStatusReleaseStatus_v1alpha1_ToProto(mapCtx, in.ReleaseStatus)
+	return out
+}
+func PreviewFeatureStatusReleaseStatus_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PreviewFeatureStatusReleaseStatus) *krmcomputev1alpha1.PreviewFeatureStatusReleaseStatus {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.PreviewFeatureStatusReleaseStatus{}
+	out.Stage = in.Stage
+	out.UpdateDate = Date_v1alpha1_FromProto(mapCtx, in.GetUpdateDate())
+	return out
+}
+func PreviewFeatureStatusReleaseStatus_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.PreviewFeatureStatusReleaseStatus) *pb.PreviewFeatureStatusReleaseStatus {
+	if in == nil {
+		return nil
+	}
+	out := &pb.PreviewFeatureStatusReleaseStatus{}
+	out.Stage = in.Stage
+	out.UpdateDate = Date_v1alpha1_ToProto(mapCtx, in.UpdateDate)
+	return out
+}
 func PublicAdvertisedPrefixPublicDelegatedPrefix_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PublicAdvertisedPrefixPublicDelegatedPrefix) *krmcomputev1alpha1.PublicAdvertisedPrefixPublicDelegatedPrefix {
 	if in == nil {
 		return nil
@@ -9945,6 +10279,26 @@ func RolloutPlanWaveValidation_v1alpha1_ToProto(mapCtx *direct.MapContext, in *k
 	out.Type = in.Type
 	return out
 }
+func RoutePolicyPolicyTerm_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.RoutePolicyPolicyTerm) *krmcomputev1alpha1.RoutePolicyPolicyTerm {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.RoutePolicyPolicyTerm{}
+	out.Actions = direct.Slice_FromProto(mapCtx, in.Actions, Expr_v1alpha1_FromProto)
+	out.Match = Expr_v1alpha1_FromProto(mapCtx, in.GetMatch())
+	out.Priority = in.Priority
+	return out
+}
+func RoutePolicyPolicyTerm_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.RoutePolicyPolicyTerm) *pb.RoutePolicyPolicyTerm {
+	if in == nil {
+		return nil
+	}
+	out := &pb.RoutePolicyPolicyTerm{}
+	out.Actions = direct.Slice_ToProto(mapCtx, in.Actions, Expr_v1alpha1_ToProto)
+	out.Match = Expr_v1alpha1_ToProto(mapCtx, in.Match)
+	out.Priority = in.Priority
+	return out
+}
 
 /* found existing non-generated mapping function "RouterAdvertisedIPRange_v1beta1_FromProto", skipping
 func RouterAdvertisedIPRange_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.RouterAdvertisedIpRange) *krmcomputev1beta1.RouterAdvertisedIPRange {
@@ -10519,6 +10873,52 @@ func ShareSettingsProjectConfigObservedState_v1alpha1_ToProto(mapCtx *direct.Map
 	}
 	out := &pb.ShareSettingsProjectConfig{}
 	out.ProjectId = in.ProjectID
+	return out
+}
+func SnapshotSettingsStorageLocationSettings_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.SnapshotSettingsStorageLocationSettings) *krmcomputev1alpha1.SnapshotSettingsStorageLocationSettings {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.SnapshotSettingsStorageLocationSettings{}
+	if in.Locations != nil {
+		out.Locations = make(map[string]krmcomputev1alpha1.SnapshotSettingsStorageLocationSettingsStorageLocationPreference, len(in.Locations))
+		for k, v := range in.Locations {
+			if c := SnapshotSettingsStorageLocationSettingsStorageLocationPreference_v1alpha1_FromProto(mapCtx, v); c != nil {
+				out.Locations[k] = *c
+			}
+		}
+	}
+	out.Policy = in.Policy
+	return out
+}
+func SnapshotSettingsStorageLocationSettings_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.SnapshotSettingsStorageLocationSettings) *pb.SnapshotSettingsStorageLocationSettings {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SnapshotSettingsStorageLocationSettings{}
+	if in.Locations != nil {
+		out.Locations = make(map[string]*pb.SnapshotSettingsStorageLocationSettingsStorageLocationPreference, len(in.Locations))
+		for k, v := range in.Locations {
+			out.Locations[k] = SnapshotSettingsStorageLocationSettingsStorageLocationPreference_v1alpha1_ToProto(mapCtx, &v)
+		}
+	}
+	out.Policy = in.Policy
+	return out
+}
+func SnapshotSettingsStorageLocationSettingsStorageLocationPreference_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.SnapshotSettingsStorageLocationSettingsStorageLocationPreference) *krmcomputev1alpha1.SnapshotSettingsStorageLocationSettingsStorageLocationPreference {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.SnapshotSettingsStorageLocationSettingsStorageLocationPreference{}
+	out.Name = in.Name
+	return out
+}
+func SnapshotSettingsStorageLocationSettingsStorageLocationPreference_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.SnapshotSettingsStorageLocationSettingsStorageLocationPreference) *pb.SnapshotSettingsStorageLocationSettingsStorageLocationPreference {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SnapshotSettingsStorageLocationSettingsStorageLocationPreference{}
+	out.Name = in.Name
 	return out
 }
 
@@ -11602,18 +12002,164 @@ func VPNGatewayInterface_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Vpn
 }
 */
 
-/* found existing non-generated mapping function "VPNGatewayInterface_v1beta1_ToProto", skipping
-func VPNGatewayInterface_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.VPNGatewayInterface) *pb.VpnGatewayVpnGatewayInterface {
+/*
+found existing non-generated mapping function "VPNGatewayInterface_v1beta1_ToProto", skipping
+
+	func VPNGatewayInterface_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.VPNGatewayInterface) *pb.VpnGatewayVpnGatewayInterface {
+		if in == nil {
+			return nil
+		}
+		out := &pb.VpnGatewayVpnGatewayInterface{}
+		out.Id = in.ID
+		if in.InterconnectAttachmentRef != nil {
+			out.InterconnectAttachment = &in.InterconnectAttachmentRef.External
+		}
+		out.IpAddress = in.IPAddress
+		// MISSING: IPV6Address
+		return out
+	}
+*/
+func Wire_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Wire) *krmcomputev1alpha1.Wire {
 	if in == nil {
 		return nil
 	}
-	out := &pb.VpnGatewayVpnGatewayInterface{}
-	out.Id = in.ID
-	if in.InterconnectAttachmentRef != nil {
-		out.InterconnectAttachment = &in.InterconnectAttachmentRef.External
-	}
-	out.IpAddress = in.IPAddress
-	// MISSING: IPV6Address
+	out := &krmcomputev1alpha1.Wire{}
+	out.AdminEnabled = in.AdminEnabled
+	out.Endpoints = direct.Slice_FromProto(mapCtx, in.Endpoints, WireEndpoint_v1alpha1_FromProto)
+	out.Label = in.Label
+	out.WireProperties = WireProperties_v1alpha1_FromProto(mapCtx, in.GetWireProperties())
 	return out
 }
-*/
+func Wire_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.Wire) *pb.Wire {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Wire{}
+	out.AdminEnabled = in.AdminEnabled
+	out.Endpoints = direct.Slice_ToProto(mapCtx, in.Endpoints, WireEndpoint_v1alpha1_ToProto)
+	out.Label = in.Label
+	out.WireProperties = WireProperties_v1alpha1_ToProto(mapCtx, in.WireProperties)
+	return out
+}
+func WireEndpoint_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.WireEndpoint) *krmcomputev1alpha1.WireEndpoint {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.WireEndpoint{}
+	out.Interconnect = in.Interconnect
+	out.VlanTag = in.VlanTag
+	return out
+}
+func WireEndpoint_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.WireEndpoint) *pb.WireEndpoint {
+	if in == nil {
+		return nil
+	}
+	out := &pb.WireEndpoint{}
+	out.Interconnect = in.Interconnect
+	out.VlanTag = in.VlanTag
+	return out
+}
+func WireGroupEndpoint_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.WireGroupEndpoint) *krmcomputev1alpha1.WireGroupEndpoint {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.WireGroupEndpoint{}
+	if in.Interconnects != nil {
+		out.Interconnects = make(map[string]krmcomputev1alpha1.WireGroupEndpointInterconnect, len(in.Interconnects))
+		for k, v := range in.Interconnects {
+			if c := WireGroupEndpointInterconnect_v1alpha1_FromProto(mapCtx, v); c != nil {
+				out.Interconnects[k] = *c
+			}
+		}
+	}
+	return out
+}
+func WireGroupEndpoint_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.WireGroupEndpoint) *pb.WireGroupEndpoint {
+	if in == nil {
+		return nil
+	}
+	out := &pb.WireGroupEndpoint{}
+	if in.Interconnects != nil {
+		out.Interconnects = make(map[string]*pb.WireGroupEndpointInterconnect, len(in.Interconnects))
+		for k, v := range in.Interconnects {
+			out.Interconnects[k] = WireGroupEndpointInterconnect_v1alpha1_ToProto(mapCtx, &v)
+		}
+	}
+	return out
+}
+func WireGroupEndpointInterconnect_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.WireGroupEndpointInterconnect) *krmcomputev1alpha1.WireGroupEndpointInterconnect {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.WireGroupEndpointInterconnect{}
+	if in.GetInterconnect() != "" {
+		out.InterconnectRef = &krmcomputev1alpha1.ComputeInterconnectRef{External: in.GetInterconnect()}
+	}
+	out.VlanTags = in.VlanTags
+	return out
+}
+func WireGroupEndpointInterconnect_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.WireGroupEndpointInterconnect) *pb.WireGroupEndpointInterconnect {
+	if in == nil {
+		return nil
+	}
+	out := &pb.WireGroupEndpointInterconnect{}
+	if in.InterconnectRef != nil {
+		out.Interconnect = &in.InterconnectRef.External
+	}
+	out.VlanTags = in.VlanTags
+	return out
+}
+func WireGroupTopology_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.WireGroupTopology) *krmcomputev1alpha1.WireGroupTopology {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.WireGroupTopology{}
+	out.Endpoints = direct.Slice_FromProto(mapCtx, in.Endpoints, WireGroupTopologyEndpoint_v1alpha1_FromProto)
+	return out
+}
+func WireGroupTopology_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.WireGroupTopology) *pb.WireGroupTopology {
+	if in == nil {
+		return nil
+	}
+	out := &pb.WireGroupTopology{}
+	out.Endpoints = direct.Slice_ToProto(mapCtx, in.Endpoints, WireGroupTopologyEndpoint_v1alpha1_ToProto)
+	return out
+}
+func WireGroupTopologyEndpoint_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.WireGroupTopologyEndpoint) *krmcomputev1alpha1.WireGroupTopologyEndpoint {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.WireGroupTopologyEndpoint{}
+	out.City = in.City
+	out.Label = in.Label
+	return out
+}
+func WireGroupTopologyEndpoint_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.WireGroupTopologyEndpoint) *pb.WireGroupTopologyEndpoint {
+	if in == nil {
+		return nil
+	}
+	out := &pb.WireGroupTopologyEndpoint{}
+	out.City = in.City
+	out.Label = in.Label
+	return out
+}
+func WireProperties_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.WireProperties) *krmcomputev1alpha1.WireProperties {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.WireProperties{}
+	out.BandwidthAllocation = in.BandwidthAllocation
+	out.BandwidthUnmetered = in.BandwidthUnmetered
+	out.FaultResponse = in.FaultResponse
+	return out
+}
+func WireProperties_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.WireProperties) *pb.WireProperties {
+	if in == nil {
+		return nil
+	}
+	out := &pb.WireProperties{}
+	out.BandwidthAllocation = in.BandwidthAllocation
+	out.BandwidthUnmetered = in.BandwidthUnmetered
+	out.FaultResponse = in.FaultResponse
+	return out
+}

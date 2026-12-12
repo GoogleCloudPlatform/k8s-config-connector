@@ -4,7 +4,7 @@
 - **Resource Name:** `dfteamfolder-${uniqueId}`
 - **Source Log:** `_http.log` (4 total HTTP entries, 0 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:dc11615ba9e567e9`
+- **Integrity Hash:** `sha256:d672e65cc013786c`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
@@ -16,8 +16,8 @@ _No `update.yaml` in this fixture._
 | :--- | :--- | :--- | :--- | :--- |
 | 1 | `CREATE` | `GET` `404` | `.../locations/us-central1/teamFolders/`<br>`dfteamfolder-${uniqueId}` | Pre-create existence check |
 | 2 | `CREATE` | `POST` `200` | `.../locations/us-central1/teamFolders` | Created resource |
-| 3 | `DELETE` | `GET` `200` | `.../locations/us-central1/teamFolders/`<br>`7f507d3e-cbb3-4274-866a-803bb7a9d4d9` | Pre-delete read |
-| 4 | `DELETE` | `DELETE` `200` | `.../locations/us-central1/teamFolders/`<br>`7f507d3e-cbb3-4274-866a-803bb7a9d4d9` | Deleted resource |
+| 3 | `DELETE` | `GET` `200` | `.../locations/us-central1/teamFolders/`<br>`b047f176-d9eb-451e-939e-ef3605868f84` | Pre-delete read |
+| 4 | `DELETE` | `DELETE` `200` | `.../locations/us-central1/teamFolders/`<br>`b047f176-d9eb-451e-939e-ef3605868f84` | Deleted resource |
 
 ## 3. Automated Validation Checks
 

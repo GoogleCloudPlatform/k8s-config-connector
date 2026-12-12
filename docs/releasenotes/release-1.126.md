@@ -1,19 +1,10 @@
 # v1.126.0
 
-** This version is not yet released; this document is gathering release notes for the future release **
-
-* ...
-
-* Special shout-outs to ... for their contributions to this release.
-TODO: list contributors with `git log v1.125.0... | grep Merge | grep from | awk '{print $6}' | cut -d '/' -f 1 | sort | uniq`
+* Special shout-outs to @Camila-B, @acpana, @cheftako, @ericpang777, @gemmahou, @himanikh, @jasonvigil, @jingyih, @jsoref, @justinsb, @maqiuyujoyce, @nb-goog, @xiaoweim, @yuwenma, and @ziyue-101 for their contributions to this release.
 
 ## Announcement 
 
 * Promoted `ControllerReconciler` and `NamespacedControllerReconciler` CRDs from v1alpha1 to v1beta1.
-
-## New Beta Resources (Direct Reconciler):
-
-* `Placeholder`
 
 ## New Fields:
 
@@ -29,6 +20,10 @@ We migrated the following reconciliation from the TF-based or DCL-based controll
 
 * `GkeHubFeatureMembership` is now a direct resource
 
-## New Alpha Resources (Direct Reconciler):
+## Changes in 1.126.1
 
-* `Placeholder`
+* Special shout-outs to @anfernee and @jasonvigil for their contributions to this release.
+
+### New Features:
+
+* **Go Toolchain Update**: Config Connector images are now built with Go 1.26.11 and language directive `go 1.26.0`, enabling post-quantum hybrid TLS 1.3 key exchange (`X25519MLKEM768`) by default across all shipped binaries. ([#16921](https://github.com/GoogleCloudPlatform/k8s-config-connector/pull/16921))

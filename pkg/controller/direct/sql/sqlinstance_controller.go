@@ -535,7 +535,9 @@ func (m *sqlInstanceModel) AdapterForObject(ctx context.Context, op *directbase.
 		return nil, fmt.Errorf("converting to %T failed: %w", obj, err)
 	}
 
-	if err := common.NormalizeReferences(ctx, kube, obj, nil); err != nil {
+	if err := common.NormalizeReferences(ctx, kube, obj, nil,
+		common.SkipPath(".Spec.MasterInstanceRef", ".Spec.CloneSource.SQLInstanceRef", ".Spec.ReplicationCluster.FailoverDRReplicaRef"),
+	); err != nil {
 		return nil, fmt.Errorf("normalizing references: %w", err)
 	}
 
@@ -711,12 +713,64 @@ func (a *sqlInstanceAdapter) cloneInstance(ctx context.Context, createOp *direct
 	return setStatus(u, status)
 }
 
+func (a *sqlInstanceAdapter) isAuthorizedNetworksUnmanaged() bool {
+	if settingsField, ok := a.fieldMeta["spec.settings"]; ok && settingsField.isUnmanaged {
+		return true
+	}
+	if ipConfigField, ok := a.fieldMeta["spec.settings.ipConfiguration"]; ok && ipConfigField.isUnmanaged {
+		return true
+	}
+	return false
+}
+
+func stripExpiredAuthorizedNetworks(instance *api.DatabaseInstance, now time.Time) []string {
+	if instance == nil || instance.Settings == nil || instance.Settings.IpConfiguration == nil {
+		return nil
+	}
+	var kept []*api.AclEntry
+	var stripped []string
+	for _, entry := range instance.Settings.IpConfiguration.AuthorizedNetworks {
+		if entry == nil {
+			continue
+		}
+		if isAclEntryExpired(entry, now) {
+			summary := entry.Value
+			if entry.Name != "" && entry.Value != "" {
+				summary = fmt.Sprintf("%s (%s)", entry.Name, entry.Value)
+			} else if entry.Name != "" {
+				summary = entry.Name
+			}
+			if summary == "" {
+				summary = entry.ExpirationTime
+			}
+			stripped = append(stripped, summary)
+			continue
+		}
+		kept = append(kept, entry)
+	}
+	if len(stripped) > 0 {
+		settingsCopy := *instance.Settings
+		ipConfigCopy := *settingsCopy.IpConfiguration
+		ipConfigCopy.AuthorizedNetworks = kept
+		settingsCopy.IpConfiguration = &ipConfigCopy
+		instance.Settings = &settingsCopy
+	}
+	return stripped
+}
+
 func (a *sqlInstanceAdapter) insertInstance(ctx context.Context, createOp *directbase.CreateOperation) error {
 	log := klog.FromContext(ctx)
 	u := createOp.GetUnstructured()
 	desiredGCP, err := sqlInstanceKRMToGCP(ctx, a.desired, a.actual, a.fieldMeta)
 	if err != nil {
 		return err
+	}
+
+	now := time.Now()
+	if !a.isAuthorizedNetworksUnmanaged() {
+		if stripped := stripExpiredAuthorizedNetworks(desiredGCP, now); len(stripped) > 0 {
+			log.V(0).Info("ignoring expired authorizedNetworks entries; consider removing them from spec", "instance", a.resourceID, "expiredEntries", stripped)
+		}
 	}
 
 	op, err := a.sqlInstancesClient.Insert(a.projectID, desiredGCP).Context(ctx).Do()
@@ -932,9 +986,16 @@ func (a *sqlInstanceAdapter) Update(ctx context.Context, updateOp *directbase.Up
 		return err
 	}
 
+	now := time.Now()
+	if !a.isAuthorizedNetworksUnmanaged() {
+		if stripped := stripExpiredAuthorizedNetworks(desiredGCP, now); len(stripped) > 0 {
+			log.V(0).Info("ignoring expired authorizedNetworks entries; consider removing them from spec", "instance", a.resourceID, "expiredEntries", stripped)
+		}
+	}
+
 	instanceForStatus := a.actual
 
-	if instanceDiff := DiffInstances(desiredGCP, a.actual); instanceDiff.HasDiff() {
+	if instanceDiff := DiffInstancesAt(desiredGCP, a.actual, now); instanceDiff.HasDiff() {
 		updateOp.RecordUpdatingEvent()
 		instanceDiff.Object = u
 

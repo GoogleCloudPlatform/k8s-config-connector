@@ -30,6 +30,9 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	replacements.ReplacePath(".metadata.endTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".metadata.instancePartition.createTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".metadata.instancePartition.updateTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.RemovePath(".resourceLocation")
+	replacements.RemovePath(".metadata.instance.resourceLocation")
+	replacements.RemovePath(".response.resourceLocation")
 }
 
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {

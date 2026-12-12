@@ -1,3 +1,12 @@
+### [2026-12-11] SpannerBackup Prepopulation
+- **Context**: Prepopulating direct KRM types, identity, reference, and judgement queue for `SpannerBackup` under `apis/spanner/v1alpha1` (#17734).
+- **Decisions**:
+  1. Configured `apis/spanner/generate.sh` with `generate-types` and `generate-identity` for `SpannerBackup:Backup` using `--prepopulate-resource` and `--allow-non-declarative`. Note that point-in-time backups require `--allow-non-declarative` in `controllerbuilder`.
+  2. Generated `spannerbackup_types.go`, `spannerbackup_identity.generated.go`, `spannerbackup_reference.generated.go`, `spannerbackup_identity_generated_test.go`, CRD, and updated `mapper.generated.go`.
+  3. Added `SpannerBackup` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle` in strict alphabetical order.
+  4. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`.
+  5. Kept all findings in `apis/spanner/judgement_queue.yaml` with `status: open` for Step 1b triage.
+
 ### [2026-11-29] Triaging judgement queue and finalizing types for SpannerInstancePartition
 - **Context**: Triaging `judgement_queue.yaml` entries and finalizing direct KRM types, identity, and controller/fuzzer for `SpannerInstancePartition` (#16682).
 - **Actions**:

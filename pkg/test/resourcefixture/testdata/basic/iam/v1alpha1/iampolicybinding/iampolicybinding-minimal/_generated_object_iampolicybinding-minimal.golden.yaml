@@ -1,0 +1,35 @@
+apiVersion: iam.cnrm.cloud.google.com/v1alpha1
+kind: IAMPolicyBinding
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: iampolicybinding-mini-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  displayName: Updated Display Name ${uniqueId}
+  location: global
+  policy: organizations/${organizationID}/locations/global/principalAccessBoundaryPolicies/iampabpolicy-${uniqueId}
+  policyKind: PRINCIPAL_ACCESS_BOUNDARY
+  projectRef:
+    external: projects/${projectId}
+  target:
+    principalSet: //iam.googleapis.com/projects/${projectNumber}/locations/global/workloadIdentityPools/iamwip-${uniqueId}
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/global/policyBindings/iampolicybinding-mini-${uniqueId}
+  observedGeneration: 2
+  observedState:
+    createTime: "1970-01-01T00:00:00Z"
+    etag: abcdef123456
+    policyUid: "111111111111111111111"
+    uid: 0123456789abcdef
+    updateTime: "1970-01-01T00:00:00Z"

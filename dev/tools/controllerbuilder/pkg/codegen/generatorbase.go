@@ -321,10 +321,49 @@ func (f *generatedFile) Write(addCopyright bool, writeEmptyFiles bool, onlyUsedI
 	}
 
 	klog.V(2).Infof("writing file %v", p)
-	if err := os.WriteFile(p, formatted, 0644); err != nil {
+	if err := WriteFileAtomicallyIfChanged(p, formatted, 0644); err != nil {
 		return fmt.Errorf("writing %q: %w", p, err)
 	}
 
+	return nil
+}
+
+// WriteFileAtomicallyIfChanged writes content to path only when the existing
+// file differs (or does not exist). Writes go through a non-.go temp file in
+// the same directory and are moved into place via os.Rename so concurrent Go
+// AST walkers (e.g. parallel apis/*/generate.sh runs) never observe a truncated
+// .go file.
+func WriteFileAtomicallyIfChanged(path string, content []byte, perm os.FileMode) error {
+	if existing, err := os.ReadFile(path); err == nil && bytes.Equal(existing, content) {
+		return nil
+	}
+	dir := filepath.Dir(path)
+	tmp, err := os.CreateTemp(dir, ".tmp-codegen-*")
+	if err != nil {
+		return err
+	}
+	tmpPath := tmp.Name()
+	cleanup := true
+	defer func() {
+		if cleanup {
+			_ = os.Remove(tmpPath)
+		}
+	}()
+	if _, err := tmp.Write(content); err != nil {
+		_ = tmp.Close()
+		return err
+	}
+	if err := tmp.Chmod(perm); err != nil {
+		_ = tmp.Close()
+		return err
+	}
+	if err := tmp.Close(); err != nil {
+		return err
+	}
+	if err := os.Rename(tmpPath, path); err != nil {
+		return err
+	}
+	cleanup = false
 	return nil
 }
 

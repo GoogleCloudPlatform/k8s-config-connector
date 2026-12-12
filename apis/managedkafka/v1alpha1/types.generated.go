@@ -21,8 +21,48 @@
 // resource: ManagedKafkaACL:Acl
 // resource: ManagedKafkaConnector:Connector
 // resource: ManagedKafkaSchemaRegistry:SchemaRegistry
+// resource: ManagedKafkaSchemaConfig:SchemaConfig
+// resource: ManagedKafkaSchemaMode:SchemaMode
 
 package v1alpha1
+
+/* found existing non-generated go type with proto tag "google.cloud.managedkafka.schemaregistry.v1.SchemaConfig", skipping
+
+// +kcc:proto=google.cloud.managedkafka.schemaregistry.v1.SchemaConfig
+type SchemaConfig struct {
+	// Required. The compatibility type of the schema.
+	//  The default value is BACKWARD.
+	//  If unset in a SchemaSubject-level SchemaConfig, defaults to the global
+	//  value. If unset in a SchemaRegistry-level SchemaConfig, reverts to the
+	//  default value.
+	// +kcc:proto:field=google.cloud.managedkafka.schemaregistry.v1.SchemaConfig.compatibility
+	Compatibility *string `json:"compatibility,omitempty"`
+
+	// Optional. If true, the schema will be normalized before being stored or
+	//  looked up. The default is false. If unset in a SchemaSubject-level
+	//  SchemaConfig, the global value will be used. If unset in a
+	//  SchemaRegistry-level SchemaConfig, reverts to the default value.
+	// +kcc:proto:field=google.cloud.managedkafka.schemaregistry.v1.SchemaConfig.normalize
+	Normalize *bool `json:"normalize,omitempty"`
+
+	// Optional. The subject to which this subject is an alias of. Only applicable
+	//  for subject config.
+	// +kcc:proto:field=google.cloud.managedkafka.schemaregistry.v1.SchemaConfig.alias
+	Alias *string `json:"alias,omitempty"`
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.cloud.managedkafka.schemaregistry.v1.SchemaMode", skipping
+
+// +kcc:proto=google.cloud.managedkafka.schemaregistry.v1.SchemaMode
+type SchemaMode struct {
+	// Required. The mode type of a schema registry (READWRITE by default) or of a
+	//  subject (unset by default, which means use the global schema registry
+	//  setting).
+	// +kcc:proto:field=google.cloud.managedkafka.schemaregistry.v1.SchemaMode.mode
+	Mode *string `json:"mode,omitempty"`
+}
+*/
 
 /* found existing non-generated go type with proto tag "google.cloud.managedkafka.schemaregistry.v1.SchemaRegistry", skipping
 

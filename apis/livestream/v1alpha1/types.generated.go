@@ -22,6 +22,7 @@
 // resource: LiveStreamInput:Input
 // resource: LiveStreamDVRSession:DvrSession
 // resource: LiveStreamClip:Clip
+// resource: LiveStreamPool:Pool
 
 package v1alpha1
 

@@ -16,13 +16,13 @@ require (
 	cloud.google.com/go/accesscontextmanager v1.14.0
 	cloud.google.com/go/advisorynotifications v1.12.1
 	cloud.google.com/go/agentidentity v0.1.0
-	cloud.google.com/go/aiplatform v1.127.0
+	cloud.google.com/go/aiplatform v1.127.1
 	cloud.google.com/go/alloydb v1.31.0
 	cloud.google.com/go/analytics v0.35.0
 	cloud.google.com/go/apigateway v1.12.0
 	cloud.google.com/go/apihub v1.0.0
 	cloud.google.com/go/apikeys v1.2.7
-	cloud.google.com/go/appengine v1.17.0
+	cloud.google.com/go/appengine v1.17.1
 	cloud.google.com/go/apphub v1.4.1
 	cloud.google.com/go/artifactregistry v1.25.0
 	cloud.google.com/go/asset v1.27.0
@@ -31,7 +31,7 @@ require (
 	cloud.google.com/go/batch v1.19.0
 	cloud.google.com/go/beyondcorp v1.7.0
 	cloud.google.com/go/biglake v1.6.1
-	cloud.google.com/go/bigquery v1.86.0
+	cloud.google.com/go/bigquery v1.86.3
 	cloud.google.com/go/bigtable v1.58.0
 	cloud.google.com/go/billing v1.26.0
 	cloud.google.com/go/certificatemanager v1.14.0
@@ -43,10 +43,10 @@ require (
 	cloud.google.com/go/compute v1.64.0
 	cloud.google.com/go/configdelivery v0.1.1
 	cloud.google.com/go/contactcenterinsights v1.22.0
-	cloud.google.com/go/datacatalog v1.33.0
+	cloud.google.com/go/datacatalog v1.35.1
 	cloud.google.com/go/dataform v1.0.0
 	cloud.google.com/go/dataplex v1.36.0
-	cloud.google.com/go/dataproc/v2 v2.28.0
+	cloud.google.com/go/dataproc/v2 v2.28.1
 	cloud.google.com/go/datastream v1.20.0
 	cloud.google.com/go/deploy v1.32.0
 	cloud.google.com/go/designcenter v0.1.0
@@ -69,7 +69,7 @@ require (
 	cloud.google.com/go/iap v1.17.0
 	cloud.google.com/go/kms v1.31.0
 	cloud.google.com/go/licensemanager v1.1.0
-	cloud.google.com/go/logging v1.21.0
+	cloud.google.com/go/logging v1.21.1
 	cloud.google.com/go/longrunning v1.5.0
 	cloud.google.com/go/lustre v1.3.1
 	cloud.google.com/go/managedidentities v1.6.5
@@ -96,17 +96,17 @@ require (
 	cloud.google.com/go/redis v1.29.0
 	cloud.google.com/go/retail v1.31.0
 	cloud.google.com/go/saasplatform v0.9.0
-	cloud.google.com/go/secretmanager v1.20.0
+	cloud.google.com/go/secretmanager v1.25.0
 	cloud.google.com/go/securesourcemanager v1.4.1
-	cloud.google.com/go/securitycenter v1.49.0
+	cloud.google.com/go/securitycenter v1.49.1
 	cloud.google.com/go/securitycentermanagement v1.6.0
 	cloud.google.com/go/speech v1.35.0
 	cloud.google.com/go/sql v0.7.0
-	cloud.google.com/go/storage v1.62.3
+	cloud.google.com/go/storage v1.70.0
 	cloud.google.com/go/storageinsights v1.8.0
 	cloud.google.com/go/translate v1.17.0
 	cloud.google.com/go/vectorsearch v1.3.0
-	cloud.google.com/go/video v1.35.0
+	cloud.google.com/go/video v1.36.0
 	cloud.google.com/go/visionai v1.3.0
 	cloud.google.com/go/vmmigration v1.15.0
 	cloud.google.com/go/vmwareengine v1.8.0
@@ -120,11 +120,11 @@ require (
 	github.com/google/uuid v1.6.0
 	github.com/grpc-ecosystem/grpc-gateway/v2 v2.27.2
 	golang.org/x/crypto v0.59.0
-	golang.org/x/oauth2 v0.37.0
-	google.golang.org/api v0.310.0
-	google.golang.org/genproto v0.0.0-20261026165753-2ffab32bce7e
-	google.golang.org/genproto/googleapis/api v0.0.0-20261026165753-2ffab32bce7e
-	google.golang.org/genproto/googleapis/rpc v0.0.0-20261019180522-ce908d29299b
+	golang.org/x/oauth2 v0.38.0
+	google.golang.org/api v0.317.0
+	google.golang.org/genproto v0.0.0-20261123191846-1e707ab9fbc2
+	google.golang.org/genproto/googleapis/api v0.0.0-20261123191846-1e707ab9fbc2
+	google.golang.org/genproto/googleapis/rpc v0.0.0-20261123191846-1e707ab9fbc2
 	google.golang.org/grpc v1.85.0
 	google.golang.org/protobuf v1.36.12
 	k8s.io/api v0.33.10
@@ -138,8 +138,8 @@ require (
 	bitbucket.org/creachadair/stringset v0.0.8 // indirect
 	cel.dev/expr v0.25.3 // indirect
 	cloud.google.com/go v0.123.0 // indirect
-	cloud.google.com/go/auth v0.24.1-0.20261001053825-dbc26066f70a // indirect
-	cloud.google.com/go/auth/oauth2adapt v0.3.0 // indirect
+	cloud.google.com/go/auth v0.24.1 // indirect
+	cloud.google.com/go/auth/oauth2adapt v0.3.1 // indirect
 	cloud.google.com/go/compute/metadata v0.10.0 // indirect
 	cloud.google.com/go/config v1.15.1 // indirect
 	cloud.google.com/go/pubsub/v2 v2.5.1 // indirect
@@ -186,8 +186,8 @@ require (
 	github.com/google/go-cmp v0.7.0 // indirect
 	github.com/google/go-cpy v0.0.0-20211218193943-a9c933c06932 // indirect
 	github.com/google/s2a-go v0.1.11 // indirect
-	github.com/googleapis/enterprise-certificate-proxy v0.3.24 // indirect
-	github.com/googleapis/gax-go/v2 v2.27.0 // indirect
+	github.com/googleapis/enterprise-certificate-proxy v0.3.25 // indirect
+	github.com/googleapis/gax-go/v2 v2.27.1 // indirect
 	github.com/grpc-ecosystem/go-grpc-middleware v1.4.0 // indirect
 	github.com/hashicorp/errwrap v1.0.0 // indirect
 	github.com/hashicorp/go-checkpoint v0.5.0 // indirect
@@ -219,7 +219,7 @@ require (
 	github.com/kylelemons/godebug v1.1.0 // indirect
 	github.com/mailru/easyjson v0.7.7 // indirect
 	github.com/mattn/go-colorable v0.1.13 // indirect
-	github.com/mattn/go-isatty v0.0.20 // indirect
+	github.com/mattn/go-isatty v0.0.24 // indirect
 	github.com/mitchellh/copystructure v1.2.0 // indirect
 	github.com/mitchellh/go-homedir v1.1.0 // indirect
 	github.com/mitchellh/go-testing-interface v1.14.1 // indirect
@@ -265,8 +265,8 @@ require (
 	go.uber.org/zap v1.27.0 // indirect
 	go.yaml.in/yaml/v2 v2.4.2 // indirect
 	golang.org/x/crypto/openpgp v0.1.0-deprecated // indirect
-	golang.org/x/mod v0.42.0 // indirect
-	golang.org/x/net v0.62.0 // indirect
+	golang.org/x/mod v0.43.0 // indirect
+	golang.org/x/net v0.63.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.50.0 // indirect
 	golang.org/x/term v0.48.0 // indirect

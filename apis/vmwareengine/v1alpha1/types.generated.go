@@ -26,6 +26,7 @@
 // resource: VMwareEngineCluster:Cluster
 // resource: VMwareEngineLoggingServer:LoggingServer
 // resource: VMwareEngineManagementDNSZoneBinding:ManagementDnsZoneBinding
+// resource: VMwareEngineDNSBindPermission:DnsBindPermission
 
 package v1alpha1
 
@@ -118,6 +119,17 @@ type NetworkPolicy_NetworkService struct {
 	// True if the service is enabled; false otherwise.
 	// +kcc:proto:field=google.cloud.vmwareengine.v1.NetworkPolicy.NetworkService.enabled
 	Enabled *bool `json:"enabled,omitempty"`
+}
+
+// +kcc:proto=google.cloud.vmwareengine.v1.Principal
+type Principal struct {
+	// The user who needs to be granted permission.
+	// +kcc:proto:field=google.cloud.vmwareengine.v1.Principal.user
+	User *string `json:"user,omitempty"`
+
+	// The service account which needs to be granted the permission.
+	// +kcc:proto:field=google.cloud.vmwareengine.v1.Principal.service_account
+	ServiceAccount *string `json:"serviceAccount,omitempty"`
 }
 
 /* unreachable type VmwareEngineNetwork_VPCNetwork

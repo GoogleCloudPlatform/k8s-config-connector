@@ -15,13 +15,10 @@
 // API sources for BackupDRRestoreVerificationPlanAssociation, recorded by generate-types:
 // +kcc:source:proto=https://github.com/GoogleCloudPlatform/k8s-config-connector/blob/master/mockgcp/apis/google/cloud/backupdr/v1/restore_verification_plan_association.proto
 // +kcc:source:service-docs=https://cloud.google.com/backup-disaster-recovery
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/backup-disaster-recovery/docs/reference/rest/v1/projects.locations.restoreVerificationPlans.associations
 
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -32,18 +29,14 @@ var BackupDRRestoreVerificationPlanAssociationGVK = GroupVersion.WithKind("Backu
 // +kcc:spec:proto=google.cloud.backupdr.v1.RestoreVerificationPlanAssociation
 // +kcc:required-from-proto
 type BackupDRRestoreVerificationPlanAssociationSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
-
-	// A reference to the projects/{project}/locations/{location}/restoreVerificationPlans/{restore_verification_plan} this resource belongs to.
-	// +kcc:guess
-	// RestoreVerificationPlanRef *BackupDRRestoreVerificationPlanRef `json:"restoreVerificationPlanRef,omitempty"`
+	// The BackupDRRestoreVerificationPlan this BackupDRRestoreVerificationPlanAssociation is created under.
+	// +required
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="parentRef is immutable"
+	ParentRef *BackupDRRestoreVerificationPlanRef `json:"parentRef"`
 
 	// The BackupDRRestoreVerificationPlanAssociation name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
+
 	// Optional. The description of the `RestoreVerificationPlanAssociation`
 	//  resource.
 	// +kcc:proto:field=google.cloud.backupdr.v1.RestoreVerificationPlanAssociation.description
@@ -59,7 +52,7 @@ type BackupDRRestoreVerificationPlanAssociationSpec struct {
 	//  trigger.
 	// +kcc:proto:field=google.cloud.backupdr.v1.RestoreVerificationPlanAssociation.restore_template
 	// +required
-	RestoreTemplate *string `json:"restoreTemplate,omitempty"`
+	RestoreTemplateRef *BackupDRRestoreTemplateRef `json:"restoreTemplateRef,omitempty"`
 
 	// Optional. User-defined labels.
 	// +kcc:proto:field=google.cloud.backupdr.v1.RestoreVerificationPlanAssociation.labels

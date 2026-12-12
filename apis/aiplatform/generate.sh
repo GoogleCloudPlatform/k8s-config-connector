@@ -79,6 +79,7 @@ ${CONTROLLERBUILDER} generate-types \
   --resource AIPlatformExecution:Execution \
   --resource AIPlatformFeatureView:FeatureView \
   --resource AIPlatformHyperparameterTuningJob:HyperparameterTuningJob \
+  --resource AIPlatformMetadataSchema:MetadataSchema \
   --resource AIPlatformNasJob:NasJob \
   --resource AIPlatformNotebookExecutionJob:NotebookExecutionJob \
   --resource AIPlatformNotebookRuntimeTemplate:NotebookRuntimeTemplate \
@@ -103,6 +104,7 @@ ${CONTROLLERBUILDER} generate-identity \
   --resource AIPlatformExecution:Execution \
   --resource AIPlatformFeatureView:FeatureView \
   --resource AIPlatformHyperparameterTuningJob:HyperparameterTuningJob \
+  --resource AIPlatformMetadataSchema:MetadataSchema \
   --resource AIPlatformNasJob:NasJob \
   --resource AIPlatformNotebookExecutionJob:NotebookExecutionJob \
   --resource AIPlatformNotebookRuntimeTemplate:NotebookRuntimeTemplate \

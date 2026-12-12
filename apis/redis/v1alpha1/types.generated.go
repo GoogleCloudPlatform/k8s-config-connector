@@ -18,6 +18,7 @@
 // krm.version: v1alpha1
 // proto.service: google.cloud.redis.cluster.v1
 // resource: RedisACLPolicy:AclPolicy
+// resource: RedisTokenAuthUser:TokenAuthUser
 
 package v1alpha1
 
@@ -60,6 +61,18 @@ type AclRule struct {
 /* unreachable type ClusterAclPolicyAttachment
 // +kcc:proto=google.cloud.redis.cluster.v1.ClusterAclPolicyAttachment
 type ClusterAclPolicyAttachment struct {
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.cloud.redis.cluster.v1.TokenAuthUser", skipping
+
+// +kcc:proto=google.cloud.redis.cluster.v1.TokenAuthUser
+type TokenAuthUser struct {
+	// Identifier. The resource name of the token based auth user.
+	//  Format:
+	//  projects/{project}/locations/{location}/clusters/{cluster}/tokenAuthUsers/{token_auth_user}
+	// +kcc:proto:field=google.cloud.redis.cluster.v1.TokenAuthUser.name
+	Name *string `json:"name,omitempty"`
 }
 */
 
@@ -125,3 +138,13 @@ type ClusterAclPolicyAttachmentObservedState struct {
 	// +kcc:proto:field=google.cloud.redis.cluster.v1.ClusterAclPolicyAttachment.acl_policy_revision_statuses
 	AclPolicyRevisionStatuses []AclPolicyRevisionStatusObservedState `json:"aclPolicyRevisionStatuses,omitempty"`
 }
+
+/* found existing non-generated go type with proto tag "google.cloud.redis.cluster.v1.TokenAuthUser", skipping
+
+// +kcc:observedstate:proto=google.cloud.redis.cluster.v1.TokenAuthUser
+type TokenAuthUserObservedState struct {
+	// Output only. The state of the token based auth user.
+	// +kcc:proto:field=google.cloud.redis.cluster.v1.TokenAuthUser.state
+	State *string `json:"state,omitempty"`
+}
+*/

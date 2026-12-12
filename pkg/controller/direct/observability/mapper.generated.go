@@ -25,11 +25,104 @@ package observability
 
 import (
 	pb "cloud.google.com/go/observability/apiv1/observabilitypb"
+	krmkmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/observability/v1alpha1"
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 )
 
+func CmekSettings_FromProto(mapCtx *direct.MapContext, in *pb.CmekSettings) *krm.CmekSettings {
+	if in == nil {
+		return nil
+	}
+	out := &krm.CmekSettings{}
+	if in.GetKmsKey() != "" {
+		out.KMSKeyRef = &krmkmsv1beta1.KMSCryptoKeyRef{External: in.GetKmsKey()}
+	}
+	// MISSING: KMSKeyVersion
+	// MISSING: ServiceAccountID
+	return out
+}
+func CmekSettings_ToProto(mapCtx *direct.MapContext, in *krm.CmekSettings) *pb.CmekSettings {
+	if in == nil {
+		return nil
+	}
+	out := &pb.CmekSettings{}
+	if in.KMSKeyRef != nil {
+		out.KmsKey = in.KMSKeyRef.External
+	}
+	// MISSING: KMSKeyVersion
+	// MISSING: ServiceAccountID
+	return out
+}
+func CmekSettingsObservedState_FromProto(mapCtx *direct.MapContext, in *pb.CmekSettings) *krm.CmekSettingsObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.CmekSettingsObservedState{}
+	// MISSING: KMSKey
+	out.KMSKeyVersion = direct.LazyPtr(in.GetKmsKeyVersion())
+	out.ServiceAccountID = direct.LazyPtr(in.GetServiceAccountId())
+	return out
+}
+func CmekSettingsObservedState_ToProto(mapCtx *direct.MapContext, in *krm.CmekSettingsObservedState) *pb.CmekSettings {
+	if in == nil {
+		return nil
+	}
+	out := &pb.CmekSettings{}
+	// MISSING: KMSKey
+	out.KmsKeyVersion = direct.ValueOf(in.KMSKeyVersion)
+	out.ServiceAccountId = direct.ValueOf(in.ServiceAccountID)
+	return out
+}
+func ObservabilityBucketObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Bucket) *krm.ObservabilityBucketObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ObservabilityBucketObservedState{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	out.DeleteTime = direct.StringTimestamp_FromProto(mapCtx, in.GetDeleteTime())
+	out.PurgeTime = direct.StringTimestamp_FromProto(mapCtx, in.GetPurgeTime())
+	out.CmekSettings = CmekSettingsObservedState_FromProto(mapCtx, in.GetCmekSettings())
+	return out
+}
+func ObservabilityBucketObservedState_ToProto(mapCtx *direct.MapContext, in *krm.ObservabilityBucketObservedState) *pb.Bucket {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Bucket{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	out.DeleteTime = direct.StringTimestamp_ToProto(mapCtx, in.DeleteTime)
+	out.PurgeTime = direct.StringTimestamp_ToProto(mapCtx, in.PurgeTime)
+	out.CmekSettings = CmekSettingsObservedState_ToProto(mapCtx, in.CmekSettings)
+	return out
+}
+func ObservabilityBucketSpec_FromProto(mapCtx *direct.MapContext, in *pb.Bucket) *krm.ObservabilityBucketSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ObservabilityBucketSpec{}
+	// MISSING: Name
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	out.Description = direct.LazyPtr(in.GetDescription())
+	out.CmekSettings = CmekSettings_FromProto(mapCtx, in.GetCmekSettings())
+	return out
+}
+func ObservabilityBucketSpec_ToProto(mapCtx *direct.MapContext, in *krm.ObservabilityBucketSpec) *pb.Bucket {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Bucket{}
+	// MISSING: Name
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	out.Description = direct.ValueOf(in.Description)
+	out.CmekSettings = CmekSettings_ToProto(mapCtx, in.CmekSettings)
+	return out
+}
 func ObservabilityLinkObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Link) *krm.ObservabilityLinkObservedState {
 	if in == nil {
 		return nil
@@ -68,6 +161,108 @@ func ObservabilityLinkSpec_ToProto(mapCtx *direct.MapContext, in *krm.Observabil
 	out.Description = direct.ValueOf(in.Description)
 	return out
 }
+func ObservabilityScopeObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Scope) *krm.ObservabilityScopeObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ObservabilityScopeObservedState{}
+	// MISSING: Name
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	return out
+}
+func ObservabilityScopeObservedState_ToProto(mapCtx *direct.MapContext, in *krm.ObservabilityScopeObservedState) *pb.Scope {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Scope{}
+	// MISSING: Name
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	return out
+}
+
+/* found existing non-generated mapping function "ObservabilityScopeSpec_FromProto", skipping
+func ObservabilityScopeSpec_FromProto(mapCtx *direct.MapContext, in *pb.Scope) *krm.ObservabilityScopeSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ObservabilityScopeSpec{}
+	// MISSING: Name
+	if in.GetLogScope() != "" {
+		out.LogScopeRef = &krmloggingv1alpha1.LoggingLogScopeRef{External: in.GetLogScope()}
+	}
+	if in.GetTraceScope() != "" {
+		out.TraceScopeRef = &krm.ObservabilityTraceScopeRef{External: in.GetTraceScope()}
+	}
+	return out
+}
+*/
+
+/*
+found existing non-generated mapping function "ObservabilityScopeSpec_ToProto", skipping
+
+	func ObservabilityScopeSpec_ToProto(mapCtx *direct.MapContext, in *krm.ObservabilityScopeSpec) *pb.Scope {
+		if in == nil {
+			return nil
+		}
+		out := &pb.Scope{}
+		// MISSING: Name
+		if in.LogScopeRef != nil {
+			out.LogScope = in.LogScopeRef.External
+		}
+		if in.TraceScopeRef != nil {
+			out.TraceScope = in.TraceScopeRef.External
+		}
+		return out
+	}
+*/
+func ObservabilitySettingObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Settings) *krm.ObservabilitySettingObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ObservabilitySettingObservedState{}
+	// MISSING: Name
+	out.ServiceAccountID = direct.LazyPtr(in.GetServiceAccountId())
+	// MISSING: KMSKeyName
+	return out
+}
+func ObservabilitySettingObservedState_ToProto(mapCtx *direct.MapContext, in *krm.ObservabilitySettingObservedState) *pb.Settings {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Settings{}
+	// MISSING: Name
+	out.ServiceAccountId = direct.ValueOf(in.ServiceAccountID)
+	// MISSING: KMSKeyName
+	return out
+}
+
+/* found existing non-generated mapping function "ObservabilitySettingSpec_FromProto", skipping
+func ObservabilitySettingSpec_FromProto(mapCtx *direct.MapContext, in *pb.Settings) *krm.ObservabilitySettingSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ObservabilitySettingSpec{}
+	// MISSING: Name
+	out.DefaultStorageLocation = direct.LazyPtr(in.GetDefaultStorageLocation())
+	// MISSING: KMSKeyName
+	return out
+}
+*/
+
+/*
+found existing non-generated mapping function "ObservabilitySettingSpec_ToProto", skipping
+
+	func ObservabilitySettingSpec_ToProto(mapCtx *direct.MapContext, in *krm.ObservabilitySettingSpec) *pb.Settings {
+		if in == nil {
+			return nil
+		}
+		out := &pb.Settings{}
+		// MISSING: Name
+		out.DefaultStorageLocation = direct.ValueOf(in.DefaultStorageLocation)
+		// MISSING: KMSKeyName
+		return out
+	}
+*/
 func ObservabilityTraceScopeObservedState_FromProto(mapCtx *direct.MapContext, in *pb.TraceScope) *krm.ObservabilityTraceScopeObservedState {
 	if in == nil {
 		return nil

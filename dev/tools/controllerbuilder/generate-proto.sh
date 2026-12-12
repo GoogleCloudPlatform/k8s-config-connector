@@ -69,22 +69,29 @@ else
     VERSIONED_OUTPUT_PATH="${OUTPUT_PATH%.pb}-${GOOGLEAPI_VERSION}.pb"
 fi
 
+sync_output_path() {
+    if [ "${VERSIONED_OUTPUT_PATH}" != "${OUTPUT_PATH}" ]; then
+        if [[ "${OUTPUT_PATH}" -ef "${VERSIONED_OUTPUT_PATH}" ]]; then
+            return 0
+        fi
+        local tmp="${OUTPUT_PATH}.tmp.$$"
+        ln -f "${VERSIONED_OUTPUT_PATH}" "${tmp}" 2>/dev/null || cp "${VERSIONED_OUTPUT_PATH}" "${tmp}"
+        mv -f "${tmp}" "${OUTPUT_PATH}"
+    fi
+}
+
 # Fast-path check: if versioned pb file already exists, matches script hash, and force is not set, exit immediately
 SCRIPT_HASH=$(sha256sum "${REPO_ROOT}/dev/tools/controllerbuilder/generate-proto.sh" | awk '{print $1}')
 if [[ "${FORCE_GENERATE}" != "1" ]] && [ -f "${VERSIONED_OUTPUT_PATH}" ] && [ -f "${VERSIONED_OUTPUT_PATH}.hash" ]; then
     if [ "$(cat "${VERSIONED_OUTPUT_PATH}.hash" 2>/dev/null)" == "${SCRIPT_HASH}" ]; then
-        if [ "${VERSIONED_OUTPUT_PATH}" != "${OUTPUT_PATH}" ]; then
-            cp "${VERSIONED_OUTPUT_PATH}" "${OUTPUT_PATH}"
-        fi
+        sync_output_path
         exit 0
     fi
 fi
 
 if [[ "${FORCE_GENERATE}" != "1" ]] && [[ "${SKIP_GENERATE_PROTOS:-0}" == "1" ]] && [ -f "${VERSIONED_OUTPUT_PATH}" ]; then
     echo "Skipping generate-proto.sh as requested by SKIP_GENERATE_PROTOS=1 and output file exists: ${VERSIONED_OUTPUT_PATH}"
-    if [ "${VERSIONED_OUTPUT_PATH}" != "${OUTPUT_PATH}" ]; then
-        cp "${VERSIONED_OUTPUT_PATH}" "${OUTPUT_PATH}"
-    fi
+    sync_output_path
     exit 0
 fi
 
@@ -162,6 +169,10 @@ cp ${REPO_ROOT}/mockgcp/apis/google/cloud/tasks/v2/* google/cloud/tasks/v2/
 mkdir -p google/cloud/apphub/v1
 cp ${REPO_ROOT}/mockgcp/apis/google/cloud/apphub/v1/* google/cloud/apphub/v1/
 
+# Overwrite secretmanager v1 protos with the updated version that has Backup
+mkdir -p google/cloud/secretmanager/v1
+cp ${REPO_ROOT}/mockgcp/apis/google/cloud/secretmanager/v1/* google/cloud/secretmanager/v1/
+
 # Patch monitoring dashboard metrics.proto to include OpsAnalyticsQuery
 sed -i '/string prometheus_query = 6;/a \ \ \ \ // A query used to fetch time series with SQL.\n    OpsAnalyticsQuery ops_analytics_query = 8;' google/monitoring/dashboard/v1/metrics.proto
 cat >> google/monitoring/dashboard/v1/metrics.proto <<EOF
@@ -172,6 +183,18 @@ message OpsAnalyticsQuery {
   string sql = 2;
 }
 EOF
+
+# Patch spanner_instance_admin.proto to include advanced autoscaling fields if missing
+if ! grep -q "autoscaling_target_total_cpu_utilization_percent" google/spanner/admin/instance/v1/spanner_instance_admin.proto; then
+  sed -i '/int32 storage_utilization_percent = 2/,/;/ s/;/;\n    int32 total_cpu_utilization_percent = 4;/' google/spanner/admin/instance/v1/spanner_instance_admin.proto
+  sed -i '/autoscaling_target_high_priority_cpu_utilization_percent = 2/,/;/ s/;/;\n      int32 autoscaling_target_total_cpu_utilization_percent = 4;\n      bool disable_high_priority_cpu_autoscaling = 5;\n      bool disable_total_cpu_autoscaling = 6;/' google/spanner/admin/instance/v1/spanner_instance_admin.proto
+fi
+if ! grep -q "replica_type" google/spanner/admin/instance/v1/common.proto; then
+  sed -i '/string location = 1/a \ \ int32 replica_type = 2;' google/spanner/admin/instance/v1/common.proto
+fi
+if ! grep -q "resource_location" google/spanner/admin/instance/v1/spanner_instance_admin.proto; then
+  sed -i '/default_backup_schedule_type = 23/,/;/ s/;/;\n  string resource_location = 21;/' google/spanner/admin/instance/v1/spanner_instance_admin.proto
+fi
 
 # Patch compute v1 compute.proto to include SecurityPolicyAssociation (which exists in apiv1/computepb) if missing
 if ! grep -q "message SecurityPolicyAssociation" google/cloud/compute/v1/compute.proto; then
@@ -2240,6 +2263,1099 @@ service RegionCompositeHealthChecks {
 EOF
 fi
 
+# Patch compute v1 compute.proto to include WireGroup and WireGroups (which exists in apiv1/computepb) if missing
+if ! grep -q "message WireGroup " google/cloud/compute/v1/compute.proto; then
+cat >> google/cloud/compute/v1/compute.proto <<'EOF'
+
+// A pseudowire that connects two Interconnect connections.
+message Wire {
+  // Output only. [Output Only] Indicates whether the wire is enabled.
+  // When false, the wire is disabled. When true and when the wire group of
+  // the wire is also enabled, the wire is enabled. Defaults to true.
+  optional bool admin_enabled = 445675089;
+
+  // Output only. Wire endpoints are specific Interconnect connections.
+  repeated WireEndpoint endpoints = 287085950;
+
+  // Output only. [Output Only] A label that identifies the wire. The format of this label
+  // combines the existing labels of the wire group endpoints and Interconnect
+  // connections used by this wire in alphabetical order as follows:
+  // `ENDPOINT_A+CONNECTION_A1,ENDPOINT_B+CONNECTION_B1`, where:
+  //
+  //    - ENDPOINT_A and ENDPOINT_B: are the labels
+  //    that you entered as map keys when you specified the wire group endpoint
+  //    objects.
+  //    - CONNECTION_A1 and CONNECTION_B1: are the
+  //    labels that you entered as map keys when you specified the wire group
+  //    Interconnect objects.
+  optional string label = 102727412;
+
+  // Output only. [Output Only] Properties of the wire.
+  optional WireProperties wire_properties = 303111469;
+
+}
+
+// Wire endpoints are specific Interconnect connections.
+message WireEndpoint {
+  optional string interconnect = 224601230;
+
+  optional int32 vlan_tag = 514640574;
+
+}
+
+
+message WireGroup {
+  // Indicates whether the wires in the wire group are enabled. When false, the
+  // wires in the wire group are disabled. When true and when
+  // there is simultaneously no wire-specific override of `adminEnabled` to
+  // false, a given wire is enabled. Defaults to true.
+  optional bool admin_enabled = 445675089;
+
+  // Output only. [Output Only] Creation timestamp inRFC3339
+  // text format.
+  optional string creation_timestamp = 30525366;
+
+  // An optional description of the wire group.
+  optional string description = 422937596;
+
+  // A map that contains the logical endpoints of the wire group. Specify
+  // key-value pairs for the map as follows:
+  //
+  //    - Key: an RFC1035 user-specified label.
+  //    - Value: an Endpoint object.
+  map<string, WireGroupEndpoint> endpoints = 287085950;
+
+  // Output only. [Output Only] The unique identifier for the resource type. The server
+  // generates this identifier.
+  optional uint64 id = 3355;
+
+  // Output only. [Output Only] Type of the resource. Alwayscompute#wireGroups for wire groups.
+  optional string kind = 3292052;
+
+  // Name of the resource. Provided by the client when the resource is created.
+  // The name must be 1-63 characters long, and comply withRFC1035.
+  // Specifically, the name must be 1-63 characters long and match the regular
+  // expression `[a-z]([-a-z0-9]*[a-z0-9])?` which means the first
+  // character must be a lowercase letter, and all following characters must
+  // be a dash, lowercase letter, or digit, except the last character, which
+  // cannot be a dash.
+  optional string name = 3373707;
+
+  // Output only. [Output Only] Indicates whether there are wire changes yet to be processed.
+  optional bool reconciling = 432155787;
+
+  // Output only. [Output Only] Server-defined URL for the resource.
+  optional string self_link = 456214797;
+
+  // Output only. Topology details for the wire group configuration.
+  optional WireGroupTopology topology = 122274415;
+
+  // Properties for all wires in the wire group.
+  optional WireProperties wire_properties = 303111469;
+
+  // Output only. The single/redundant wire(s) managed by the wire group.
+  repeated Wire wires = 113139854;
+
+}
+
+// A logical endpoint for the wire group. An endpoint represents a metro that
+// contains redundant Interconnect connections. A wire group is created
+// between two endpoints.
+message WireGroupEndpoint {
+  // A map that contains the redundant Interconnect connections. Specify
+  // key-value pairs for the map as follows:
+  //
+  //    - Key: an RFC1035 user-specified label.
+  //    - Value: an Interconnect object.
+  map<string, WireGroupEndpointInterconnect> interconnects = 520187301;
+
+}
+
+// The redundant Interconnect connections for this endpoint.
+message WireGroupEndpointInterconnect {
+  // Required. An Interconnect connection. You can specify the connection as
+  // a partial or full URL. If the connection is in a different project from
+  // the cross-site network, use a format that specifies the project. See
+  // the following examples of partial and full URLs:
+  //
+  //
+  //
+  //       global/interconnects/NAME
+  //
+  //
+  //        projects/PROJECT_ID/global/interconnects/NAME
+  //
+  //     -
+  //       https://compute.googleapis.com/compute/projects/PROJECT_ID/global/interconnects/NAME
+  optional string interconnect = 224601230;
+
+  // Required. To configure the wire group for VLAN mode, enter a VLAN tag,
+  // which is a number from `2` to `4093`. You can autoallocate a tag by
+  // entering `0`. To configure the wire group for port mode, enter `-1`.
+  // Review the following guidelines:
+  //
+  //    - A VLAN tag must be unique for an Interconnect connection across all
+  //    attachments and wire groups.
+  //    - Both endpoints of a wire must use the same VLAN tag value.
+  //    - Single wire and redundant type wire groups must have only one
+  //    VLAN tag.
+  //    - Port mode pseudowires must have a single VLAN tag with a value of
+  //    `-1` for both endpoints.
+  //    - Box and cross type wire groups must have two VLAN tags. The first
+  //    is for the same-zone pseudowire, and the second is for the cross-zone
+  //    pseudowire.
+  repeated int32 vlan_tags = 384601461;
+
+}
+
+// Response for the list request.
+message WireGroupList {
+  optional string etag = 3123477;
+
+  // [Output Only] Unique identifier for the resource; defined by the server.
+  optional string id = 3355;
+
+  // A list of wire group resources.
+  repeated WireGroup items = 100526016;
+
+  // Output only. [Output Only] Type of the resource. Alwayscompute#wireGroups for wire groups.
+  optional string kind = 3292052;
+
+  // [Output Only] This token allows you to get the next page of results for
+  // list requests. If the number of results is larger thanmaxResults, use the nextPageToken as a value for
+  // the query parameter pageToken in the next list request.
+  // Subsequent list requests will have their own nextPageToken to
+  // continue paging through the results.
+  optional string next_page_token = 79797525;
+
+  // [Output Only] Server-defined URL for this resource.
+  optional string self_link = 456214797;
+
+  // Output only. [Output Only] Unreachable resources.
+  // end_interface: MixerListResponseWithEtagBuilder
+  repeated string unreachables = 243372063;
+
+  // [Output Only] Informational warning message.
+  optional Warning warning = 50704284;
+
+}
+
+// Topology details for the wire group.
+message WireGroupTopology {
+  // Output only. Topology details for all endpoints in the wire group.
+  repeated WireGroupTopologyEndpoint endpoints = 287085950;
+
+}
+
+// Topology details for a single wire group endpoint.
+message WireGroupTopologyEndpoint {
+  // Output only. The InterconnectLocation.city (metropolitan area designator) that all
+  // interconnects are located in.
+  optional string city = 3053931;
+
+  // Output only. Endpoint label from the wire group.
+  optional string label = 102727412;
+
+}
+
+// The properties of a wire.
+message WireProperties {
+
+  // The configuration of the bandwidth allocation, one of the following:
+  //
+  //    - ALLOCATE_PER_WIRE: configures a separate unmetered bandwidth allocation
+  //    (and associated charges) for each wire in the group.
+  //    - SHARED_WITH_WIRE_GROUP: this is the default behavior, which configures
+  //    one unmetered bandwidth allocation for the wire group. The unmetered
+  //    bandwidth is divided equally across each wire in the group, but dynamic
+  //    throttling reallocates unused unmetered bandwidth from unused or underused
+  //    wires to other wires in the group.
+  enum BandwidthAllocation {
+    // A value indicating that the enum field is not set.
+    UNDEFINED_BANDWIDTH_ALLOCATION = 0;
+
+    // Configures a separate unmetered bandwidth allocation (and associated
+    // charges) for each wire in the group.
+    ALLOCATE_PER_WIRE = 358730057;
+
+    // This is the default behavior. Configures one unmetered bandwidth
+    // allocation for the wire group. The unmetered bandwidth is divided equally
+    // across each wire in the group, but dynamic throttling reallocates unused
+    // unmetered bandwidth from unused or underused wires to other wires in the
+    // group.
+    SHARED_WITH_WIRE_GROUP = 286454628;
+
+  }
+
+  // Response when a fault is detected in a pseudowire:
+  //
+  //    - NONE: default.
+  //    - DISABLE_PORT: set the port line protocol down when inline probes
+  //    detect a fault. This setting is only permitted on port mode
+  //    pseudowires.
+  enum FaultResponse {
+    // A value indicating that the enum field is not set.
+    UNDEFINED_FAULT_RESPONSE = 0;
+
+    // Set the port line protocol down when inline probes detect a fault. This
+    // setting is only permitted on port mode pseudowires.
+    DISABLE_PORT = 287086488;
+
+    // Default.
+    NONE = 2402104;
+
+  }
+
+  // The configuration of the bandwidth allocation, one of the following:
+  //
+  //    - ALLOCATE_PER_WIRE: configures a separate unmetered bandwidth allocation
+  //    (and associated charges) for each wire in the group.
+  //    - SHARED_WITH_WIRE_GROUP: this is the default behavior, which configures
+  //    one unmetered bandwidth allocation for the wire group. The unmetered
+  //    bandwidth is divided equally across each wire in the group, but dynamic
+  //    throttling reallocates unused unmetered bandwidth from unused or underused
+  //    wires to other wires in the group.
+  // Check the BandwidthAllocation enum for the list of possible values.
+  optional string bandwidth_allocation = 90651950;
+
+  // The unmetered bandwidth in Gigabits per second, using decimal units. `10`
+  // is 10 Gbps, `100` is 100 Gbps. The bandwidth must be greater than 0.
+  optional int64 bandwidth_unmetered = 272650017;
+
+  // Response when a fault is detected in a pseudowire:
+  //
+  //    - NONE: default.
+  //    - DISABLE_PORT: set the port line protocol down when inline probes
+  //    detect a fault. This setting is only permitted on port mode
+  //    pseudowires.
+  // Check the FaultResponse enum for the list of possible values.
+  optional string fault_response = 353587646;
+
+}
+
+message DeleteWireGroupRequest {
+  string cross_site_network = 108192469 [(google.api.field_behavior) = REQUIRED];
+
+  // Project ID for this request.
+  string project = 227560217 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.cloud.operation_request_field) = "project"
+  ];
+
+  // An optional request ID to identify requests. Specify a unique request ID so
+  // that if you must retry your request, the server will know to ignore the
+  // request if it has already been completed.
+  //
+  // For example, consider a situation where you make an initial request and
+  // the request times out. If you make the request again with the same
+  // request ID, the server can check if original operation with the same
+  // request ID was received, and if so, will ignore the second request. This
+  // prevents clients from accidentally creating duplicate commitments.
+  //
+  // The request ID must be
+  // a valid UUID with the exception that zero UUID is not supported
+  // (00000000-0000-0000-0000-000000000000).
+  // end_interface: MixerMutationRequestBuilder
+  optional string request_id = 37109963;
+
+  // Name of the wire group resource to delete.
+  string wire_group = 122540613 [(google.api.field_behavior) = REQUIRED];
+
+}
+
+message GetWireGroupRequest {
+  string cross_site_network = 108192469 [(google.api.field_behavior) = REQUIRED];
+
+  // Project ID for this request.
+  string project = 227560217 [(google.api.field_behavior) = REQUIRED];
+
+  // Name of the wire group resource to return.
+  string wire_group = 122540613 [(google.api.field_behavior) = REQUIRED];
+
+}
+
+message InsertWireGroupRequest {
+  string cross_site_network = 108192469 [(google.api.field_behavior) = REQUIRED];
+
+  // Project ID for this request.
+  string project = 227560217 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.cloud.operation_request_field) = "project"
+  ];
+
+  // An optional request ID to identify requests. Specify a unique request ID so
+  // that if you must retry your request, the server will know to ignore the
+  // request if it has already been completed.
+  //
+  // For example, consider a situation where you make an initial request and
+  // the request times out. If you make the request again with the same
+  // request ID, the server can check if original operation with the same
+  // request ID was received, and if so, will ignore the second request. This
+  // prevents clients from accidentally creating duplicate commitments.
+  //
+  // The request ID must be
+  // a valid UUID with the exception that zero UUID is not supported
+  // (00000000-0000-0000-0000-000000000000).
+  // end_interface: MixerMutationRequestBuilder
+  optional string request_id = 37109963;
+
+  // [Input Only] Validate the new configuration, but don't create it.
+  optional bool validate_only = 242744629;
+
+  // The body resource for this request
+  WireGroup wire_group_resource = 117104840 [(google.api.field_behavior) = REQUIRED];
+
+}
+
+message ListWireGroupsRequest {
+  string cross_site_network = 108192469 [(google.api.field_behavior) = REQUIRED];
+
+  // A filter expression that filters resources listed in the response. Most
+  // Compute resources support two types of filter expressions:
+  // expressions that support regular expressions and expressions that follow
+  // API improvement proposal AIP-160.
+  // These two types of filter expressions cannot be mixed in one request.
+  //
+  // If you want to use AIP-160, your expression must specify the field name, an
+  // operator, and the value that you want to use for filtering. The value
+  // must be a string, a number, or a boolean. The operator
+  // must be either `=`, `!=`, `>`, `<`, `<=`, `>=` or `:`.
+  //
+  // For example, if you are filtering Compute Engine instances, you can
+  // exclude instances named `example-instance` by specifying
+  // `name != example-instance`.
+  //
+  // The `:*` comparison can be used to test whether a key has been defined.
+  // For example, to find all objects with `owner` label use:
+  // ```
+  // labels.owner:*
+  // ```
+  //
+  // You can also filter nested fields. For example, you could specify
+  // `scheduling.automaticRestart = false` to include instances only
+  // if they are not scheduled for automatic restarts. You can use filtering
+  // on nested fields to filter based onresource labels.
+  //
+  // To filter on multiple expressions, provide each separate expression within
+  // parentheses. For example:
+  // ```
+  // (scheduling.automaticRestart = true)
+  // (cpuPlatform = "Intel Skylake")
+  // ```
+  // By default, each expression is an `AND` expression. However, you
+  // can include `AND` and `OR` expressions explicitly.
+  // For example:
+  // ```
+  // (cpuPlatform = "Intel Skylake") OR
+  // (cpuPlatform = "Intel Broadwell") AND
+  // (scheduling.automaticRestart = true)
+  // ```
+  //
+  // If you want to use a regular expression, use the `eq` (equal) or `ne`
+  // (not equal) operator against a single un-parenthesized expression with or
+  // without quotes or against multiple parenthesized expressions. Examples:
+  //
+  // `fieldname eq unquoted literal`
+  // `fieldname eq 'single quoted literal'`
+  // `fieldname eq "double quoted literal"`
+  // `(fieldname1 eq literal) (fieldname2 ne "literal")`
+  //
+  // The literal value is interpreted as a regular expression using GoogleRE2 library syntax.
+  // The literal value must match the entire field.
+  //
+  // For example, to filter for instances that do not end with name "instance",
+  // you would use `name ne .*instance`.
+  //
+  // You cannot combine constraints on multiple fields using regular
+  // expressions.
+  optional string filter = 336120696;
+
+  // The maximum number of results per page that should be returned.
+  // If the number of available results is larger than `maxResults`,
+  // Compute Engine returns a `nextPageToken` that can be used to get
+  // the next page of results in subsequent list requests. Acceptable values are
+  // `0` to `500`, inclusive. (Default: `500`)
+  optional uint32 max_results = 54715419;
+
+  // Sorts list results by a certain order. By default, results
+  // are returned in alphanumerical order based on the resource name.
+  //
+  // You can also sort results in descending order based on the creation
+  // timestamp using `orderBy="creationTimestamp desc"`. This sorts
+  // results based on the `creationTimestamp` field in
+  // reverse chronological order (newest result first). Use this to sort
+  // resources like operations so that the newest operation is returned first.
+  //
+  // Currently, only sorting by `name` or
+  // `creationTimestamp desc` is supported.
+  optional string order_by = 160562920;
+
+  // Specifies a page token to use. Set `pageToken` to the
+  // `nextPageToken` returned by a previous list request to get
+  // the next page of results.
+  optional string page_token = 19994697;
+
+  // Project ID for this request.
+  string project = 227560217 [(google.api.field_behavior) = REQUIRED];
+
+  // Opt-in for partial success behavior which provides partial results in case
+  // of failure. The default value is false.
+  //
+  // For example, when partial success behavior is enabled, aggregatedList for a
+  // single zone scope either returns all resources in the zone or no resources,
+  // with an error code.
+  optional bool return_partial_success = 517198390;
+
+}
+
+message PatchWireGroupRequest {
+  string cross_site_network = 108192469 [(google.api.field_behavior) = REQUIRED];
+
+  // Project ID for this request.
+  string project = 227560217 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.cloud.operation_request_field) = "project"
+  ];
+
+  // An optional request ID to identify requests. Specify a unique request ID so
+  // that if you must retry your request, the server will know to ignore the
+  // request if it has already been completed.
+  //
+  // For example, consider a situation where you make an initial request and
+  // the request times out. If you make the request again with the same
+  // request ID, the server can check if original operation with the same
+  // request ID was received, and if so, will ignore the second request. This
+  // prevents clients from accidentally creating duplicate commitments.
+  //
+  // The request ID must be
+  // a valid UUID with the exception that zero UUID is not supported
+  // (00000000-0000-0000-0000-000000000000).
+  // end_interface: MixerMutationRequestBuilder
+  optional string request_id = 37109963;
+
+  // update_mask indicates fields to be updated as part of this request.
+  optional string update_mask = 500079778;
+
+  // [Input Only] Validate the new configuration, but don't update it.
+  optional bool validate_only = 242744629;
+
+  // Name of the WireGroups resource to patch.
+  string wire_group = 122540613 [(google.api.field_behavior) = REQUIRED];
+
+  // The body resource for this request
+  WireGroup wire_group_resource = 117104840 [(google.api.field_behavior) = REQUIRED];
+
+}
+
+service WireGroups {
+  option (google.api.default_host) =
+    "compute.googleapis.com";
+
+  option (google.api.oauth_scopes) =
+    "https://www.googleapis.com/auth/compute,"
+    "https://www.googleapis.com/auth/cloud-platform";
+
+  // Deletes the specified wire group in the given scope.
+  rpc Delete(DeleteWireGroupRequest) returns (Operation) {
+    option (google.api.http) = {
+      delete: "/compute/v1/projects/{project}/global/crossSiteNetworks/{cross_site_network}/wireGroups/{wire_group}"
+    };
+    option (google.api.method_signature) = "project,cross_site_network,wire_group";
+    option (google.cloud.operation_service) = "GlobalOperations";
+  }
+
+  // Gets the specified wire group resource in the given scope.
+  rpc Get(GetWireGroupRequest) returns (WireGroup) {
+    option (google.api.http) = {
+      get: "/compute/v1/projects/{project}/global/crossSiteNetworks/{cross_site_network}/wireGroups/{wire_group}"
+    };
+    option (google.api.method_signature) = "project,cross_site_network,wire_group";
+  }
+
+  // Creates a wire group in the specified project in the given scope
+  // using the parameters that are included in the request.
+  rpc Insert(InsertWireGroupRequest) returns (Operation) {
+    option (google.api.http) = {
+      body: "wire_group_resource"
+      post: "/compute/v1/projects/{project}/global/crossSiteNetworks/{cross_site_network}/wireGroups"
+    };
+    option (google.api.method_signature) = "project,cross_site_network,wire_group_resource";
+    option (google.cloud.operation_service) = "GlobalOperations";
+  }
+
+  // Lists the wire groups for a project in the given scope.
+  rpc List(ListWireGroupsRequest) returns (WireGroupList) {
+    option (google.api.http) = {
+      get: "/compute/v1/projects/{project}/global/crossSiteNetworks/{cross_site_network}/wireGroups"
+    };
+    option (google.api.method_signature) = "project,cross_site_network";
+  }
+
+  // Updates the specified wire group resource with the data included in the
+  // request. This method supportsPATCH
+  // semantics and usesJSON merge
+  // patch format and processing rules.
+  rpc Patch(PatchWireGroupRequest) returns (Operation) {
+    option (google.api.http) = {
+      body: "wire_group_resource"
+      patch: "/compute/v1/projects/{project}/global/crossSiteNetworks/{cross_site_network}/wireGroups/{wire_group}"
+    };
+    option (google.api.method_signature) = "project,cross_site_network,wire_group,wire_group_resource";
+    option (google.cloud.operation_service) = "GlobalOperations";
+  }
+
+}
+EOF
+fi
+
+# Patch compute v1 compute.proto to include PreviewFeature and PreviewFeatures (which exists in apiv1/computepb) if missing
+if ! grep -q "message PreviewFeature " google/cloud/compute/v1/compute.proto; then
+cat >> google/cloud/compute/v1/compute.proto <<'EOF'
+
+// Represents a whole or partial calendar date.
+message Date {
+  optional int32 day = 99228;
+  optional int32 month = 104080000;
+  optional int32 year = 3704893;
+}
+
+// A request message for PreviewFeatures.Get. See the method description for details.
+message GetPreviewFeatureRequest {
+  // Name of the PreviewFeature for this request.
+  string preview_feature = 454999423 [(google.api.field_behavior) = REQUIRED];
+
+  // Project ID for this request.
+  string project = 227560217 [(google.api.field_behavior) = REQUIRED];
+
+}
+
+// A request message for PreviewFeatures.List. See the method description for details.
+message ListPreviewFeaturesRequest {
+  // A filter expression that filters resources listed in the response. Most
+  // Compute resources support two types of filter expressions:
+  // expressions that support regular expressions and expressions that follow
+  // API improvement proposal AIP-160.
+  // These two types of filter expressions cannot be mixed in one request.
+  //
+  // If you want to use AIP-160, your expression must specify the field name, an
+  // operator, and the value that you want to use for filtering. The value
+  // must be a string, a number, or a boolean. The operator
+  // must be either `=`, `!=`, `>`, `<`, `<=`, `>=` or `:`.
+  //
+  // For example, if you are filtering Compute Engine instances, you can
+  // exclude instances named `example-instance` by specifying
+  // `name != example-instance`.
+  //
+  // The `:*` comparison can be used to test whether a key has been defined.
+  // For example, to find all objects with `owner` label use:
+  // ```
+  // labels.owner:*
+  // ```
+  //
+  // You can also filter nested fields. For example, you could specify
+  // `scheduling.automaticRestart = false` to include instances only
+  // if they are not scheduled for automatic restarts. You can use filtering
+  // on nested fields to filter based onresource labels.
+  //
+  // To filter on multiple expressions, provide each separate expression within
+  // parentheses. For example:
+  // ```
+  // (scheduling.automaticRestart = true)
+  // (cpuPlatform = "Intel Skylake")
+  // ```
+  // By default, each expression is an `AND` expression. However, you
+  // can include `AND` and `OR` expressions explicitly.
+  // For example:
+  // ```
+  // (cpuPlatform = "Intel Skylake") OR
+  // (cpuPlatform = "Intel Broadwell") AND
+  // (scheduling.automaticRestart = true)
+  // ```
+  //
+  // If you want to use a regular expression, use the `eq` (equal) or `ne`
+  // (not equal) operator against a single un-parenthesized expression with or
+  // without quotes or against multiple parenthesized expressions. Examples:
+  //
+  // `fieldname eq unquoted literal`
+  // `fieldname eq 'single quoted literal'`
+  // `fieldname eq "double quoted literal"`
+  // `(fieldname1 eq literal) (fieldname2 ne "literal")`
+  //
+  // The literal value is interpreted as a regular expression using GoogleRE2 library syntax.
+  // The literal value must match the entire field.
+  //
+  // For example, to filter for instances that do not end with name "instance",
+  // you would use `name ne .*instance`.
+  //
+  // You cannot combine constraints on multiple fields using regular
+  // expressions.
+  optional string filter = 336120696;
+
+  // The maximum number of results per page that should be returned.
+  // If the number of available results is larger than `maxResults`,
+  // Compute Engine returns a `nextPageToken` that can be used to get
+  // the next page of results in subsequent list requests. Acceptable values are
+  // `0` to `500`, inclusive. (Default: `500`)
+  optional uint32 max_results = 54715419;
+
+  // Sorts list results by a certain order. By default, results
+  // are returned in alphanumerical order based on the resource name.
+  //
+  // You can also sort results in descending order based on the creation
+  // timestamp using `orderBy="creationTimestamp desc"`. This sorts
+  // results based on the `creationTimestamp` field in
+  // reverse chronological order (newest result first). Use this to sort
+  // resources like operations so that the newest operation is returned first.
+  //
+  // Currently, only sorting by `name` or
+  // `creationTimestamp desc` is supported.
+  optional string order_by = 160562920;
+
+  // Specifies a page token to use. Set `pageToken` to the
+  // `nextPageToken` returned by a previous list request to get
+  // the next page of results.
+  optional string page_token = 19994697;
+
+  // Project ID for this request.
+  string project = 227560217 [(google.api.field_behavior) = REQUIRED];
+
+  // Opt-in for partial success behavior which provides partial results in case
+  // of failure. The default value is false.
+  //
+  // For example, when partial success behavior is enabled, aggregatedList for a
+  // single zone scope either returns all resources in the zone or no resources,
+  // with an error code.
+  optional bool return_partial_success = 517198390;
+
+}
+
+// Represents a single Google Compute Engine preview feature.
+message PreviewFeature {
+  // Specifies whether the feature is enabled or disabled.
+  enum ActivationStatus {
+    // A value indicating that the enum field is not set.
+    UNDEFINED_ACTIVATION_STATUS = 0;
+
+    ACTIVATION_STATE_UNSPECIFIED = 632160;
+
+    DISABLED = 516696700;
+
+    ENABLED = 182130465;
+
+  }
+
+  // Specifies whether the feature is enabled or disabled.
+  // Check the ActivationStatus enum for the list of possible values.
+  optional string activation_status = 71960379;
+
+  // Output only. [Output Only] Creation timestamp inRFC3339
+  // text format.
+  optional string creation_timestamp = 30525366;
+
+  // Output only. [Output Only] Description of the feature.
+  optional string description = 422937596;
+
+  // Output only. [Output Only] The unique identifier for the resource. This identifier is
+  // defined by the server.
+  optional uint64 id = 3355;
+
+  // Output only. [Output only] The type of the feature. Always "compute#previewFeature" for
+  // preview features.
+  optional string kind = 3292052;
+
+  // Name of the feature.
+  optional string name = 3373707;
+
+  // Rollout operation of the feature.
+  optional PreviewFeatureRolloutOperation rollout_operation = 486746201;
+
+  // Output only. [Output Only] Server-defined URL for the resource.
+  optional string self_link = 456214797;
+
+  // Output only. [Output only] Status of the feature.
+  optional PreviewFeatureStatus status = 181260274;
+
+}
+
+//
+message PreviewFeatureList {
+  optional string etag = 3123477;
+
+  // [Output Only] Unique identifier for the resource; defined by the server.
+  optional string id = 3355;
+
+  // A list of PreviewFeature resources.
+  repeated PreviewFeature items = 100526016;
+
+  // [Output Only] This token allows you to get the next page of results for
+  // list requests. If the number of results is larger thanmaxResults, use the nextPageToken as a value for
+  // the query parameter pageToken in the next list request.
+  // Subsequent list requests will have their own nextPageToken to
+  // continue paging through the results.
+  optional string next_page_token = 79797525;
+
+  // Output only. [Output Only] Server-defined URL for this resource.
+  optional string self_link = 456214797;
+
+  // Output only. [Output Only] Unreachable resources.
+  // end_interface: MixerListResponseWithEtagBuilder
+  repeated string unreachables = 243372063;
+
+  // [Output Only] Informational warning message.
+  optional Warning warning = 50704284;
+
+}
+
+// Represents the rollout operation
+message PreviewFeatureRolloutOperation {
+  // Input only. The input for the rollout operation.
+  optional PreviewFeatureRolloutOperationRolloutInput rollout_input = 265745340;
+
+}
+
+// Represents the input for the rollout operation.
+message PreviewFeatureRolloutOperationRolloutInput {
+  // Predefined rollout plan.
+  enum PredefinedRolloutPlan {
+    // A value indicating that the enum field is not set.
+    UNDEFINED_PREDEFINED_ROLLOUT_PLAN = 0;
+
+    ROLLOUT_PLAN_FAST_ROLLOUT = 167808726;
+
+    ROLLOUT_PLAN_TWO_DAY_ROLLOUT = 349866771;
+
+    ROLLOUT_PLAN_UNSPECIFIED = 144511983;
+
+  }
+
+  // The name of the rollout plan
+  // Ex.
+  // organizations//locations/global/rolloutPlans/
+  // Ex.
+  // folders//locations/global/rolloutPlans/
+  // Ex.
+  // projects//locations/global/rolloutPlans/.
+  optional string name = 3373707;
+
+  // Predefined rollout plan.
+  // Check the PredefinedRolloutPlan enum for the list of possible values.
+  optional string predefined_rollout_plan = 364023440;
+
+}
+
+// [Output Only] The status of the feature.
+message PreviewFeatureStatus {
+  // Output only. [Output Only] The description of the feature.
+  optional string description = 422937596;
+
+  // Output only. [Output Only] Link to the public documentation for the feature.
+  optional string help_link = 223410744;
+
+  optional PreviewFeatureStatusReleaseStatus release_status = 508026666;
+
+}
+
+// [Output Only] The release status of the feature.
+message PreviewFeatureStatusReleaseStatus {
+  // Output only. [Output Only] The stage of the feature.
+  enum Stage {
+    // A value indicating that the enum field is not set.
+    UNDEFINED_STAGE = 0;
+
+    DEPRECATED = 463360435;
+
+    GA = 2266;
+
+    PREVIEW = 399798184;
+
+    STAGE_UNSPECIFIED = 63695670;
+
+  }
+
+  // Output only. [Output Only] The stage of the feature.
+  // Check the Stage enum for the list of possible values.
+  optional string stage = 109757182;
+
+  // Output only. The last date when a feature transitioned between ReleaseStatuses.
+  optional Date update_date = 499811684;
+
+}
+
+// A request message for PreviewFeatures.Update. See the method description for details.
+message UpdatePreviewFeatureRequest {
+  // Name of the PreviewFeature for this request.
+  string preview_feature = 454999423 [(google.api.field_behavior) = REQUIRED];
+
+  // The body resource for this request
+  PreviewFeature preview_feature_resource = 10876622 [(google.api.field_behavior) = REQUIRED];
+
+  // Project ID for this request.
+  string project = 227560217 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.cloud.operation_request_field) = "project"
+  ];
+
+  // An optional request ID to identify requests. Specify a unique request ID so
+  // that if you must retry your request, the server will know to ignore the
+  // request if it has already been completed.
+  //
+  // For example, consider a situation where you make an initial request and
+  // the request times out. If you make the request again with the same
+  // request ID, the server can check if original operation with the same
+  // request ID was received, and if so, will ignore the second request. This
+  // prevents clients from accidentally creating duplicate commitments.
+  //
+  // The request ID must be
+  // a valid UUID with the exception that zero UUID is not supported
+  // (00000000-0000-0000-0000-000000000000).
+  optional string request_id = 37109963;
+
+}
+
+// The PreviewFeatures API.
+service PreviewFeatures {
+  option (google.api.default_host) =
+    "compute.googleapis.com";
+  option (google.api.oauth_scopes) =
+    "https://www.googleapis.com/auth/compute,"
+    "https://www.googleapis.com/auth/cloud-platform";
+
+  // Returns the details of the given PreviewFeature.
+  rpc Get(GetPreviewFeatureRequest) returns (PreviewFeature) {
+    option (google.api.http) = {
+      get: "/compute/v1/projects/{project}/global/previewFeatures/{preview_feature}"
+    };
+    option (google.api.method_signature) = "project,preview_feature";
+  }
+
+  // Returns the details of the given PreviewFeature.
+  rpc List(ListPreviewFeaturesRequest) returns (PreviewFeatureList) {
+    option (google.api.http) = {
+      get: "/compute/v1/projects/{project}/global/previewFeatures"
+    };
+    option (google.api.method_signature) = "project";
+  }
+
+  // Patches the given PreviewFeature. This method is used to enable or disable
+  // a PreviewFeature.
+  rpc Update(UpdatePreviewFeatureRequest) returns (Operation) {
+    option (google.api.http) = {
+      body: "preview_feature_resource"
+      patch: "/compute/v1/projects/{project}/global/previewFeatures/{preview_feature}"
+    };
+    option (google.api.method_signature) = "project,preview_feature,preview_feature_resource";
+    option (google.cloud.operation_service) = "GlobalOperations";
+  }
+
+}
+EOF
+fi
+
+# Patch compute v1 compute.proto to include GlobalFrontendSettings and GlobalFrontendSettingsService (which exists in discovery) if missing
+if ! grep -q "message GlobalFrontendSettings " google/cloud/compute/v1/compute.proto; then
+cat >> google/cloud/compute/v1/compute.proto <<'EOF'
+
+// Represents the Global Frontend Bundle settings for a single project.
+message GlobalFrontendSettings {
+  // Customer-settable bundle type.
+  enum BundleType {
+    // A value indicating that the enum field is not set.
+    UNDEFINED_BUNDLE_TYPE = 0;
+
+    // Bundling is not active.
+    BUNDLE_TYPE_UNSPECIFIED = 232016236;
+
+    // Standard Global Frontend bundle.
+    GLOBAL_FRONT_END = 48434685;
+
+    // Ala Carte mode.
+    INDIVIDUAL = 369805441;
+  }
+
+  // Customer-settable bundle type.
+  // Check the BundleType enum for the list of possible values.
+  optional string bundle_type = 286595562;
+
+  // Output only. [Output Only] Creation timestamp in RFC3339 text format.
+  optional string creation_timestamp = 30525366;
+
+  // Output only. [Output Only] An optional description of this resource.
+  optional string description = 422937596;
+
+  // Output only. For optimistic locking.
+  optional string etag = 3123477;
+
+  // Output only. [Output Only] The unique identifier for the resource. This identifier is defined by the server.
+  optional uint64 id = 3355;
+
+  // Output only. [Output Only] Type of the resource. Always compute#globalFrontendSettings for global frontend settings.
+  optional string kind = 3292052;
+
+  // Output only. [Output Only] Name of the resource.
+  optional string name = 3373707;
+
+  // Output only. [Output Only] Server-defined URL for the resource.
+  optional string self_link = 456214797;
+}
+
+message GetGlobalFrontendSettingRequest {
+  // Project ID for this request.
+  string project = 227560217 [(google.api.field_behavior) = REQUIRED];
+}
+
+message PatchGlobalFrontendSettingRequest {
+  // The body resource for this request
+  GlobalFrontendSettings global_frontend_settings_resource = 502283281 [(google.api.field_behavior) = REQUIRED];
+
+  // Project ID for this request.
+  string project = 227560217 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.cloud.operation_request_field) = "project"
+  ];
+
+  // An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed.
+  optional string request_id = 37109963;
+
+  // update_mask indicates fields to be updated as part of this request.
+  optional string update_mask = 500078867;
+}
+
+// The GlobalFrontendSettings API.
+service GlobalFrontendSettingsService {
+  option (google.api.default_host) = "compute.googleapis.com";
+  option (google.api.oauth_scopes) =
+    "https://www.googleapis.com/auth/compute,"
+    "https://www.googleapis.com/auth/cloud-platform";
+
+  // Gets the Global Frontend Billing Bundle Settings for a project.
+  rpc Get(GetGlobalFrontendSettingRequest) returns (GlobalFrontendSettings) {
+    option (google.api.http) = {
+      get: "/compute/v1/projects/{project}/global/globalFrontendSettings"
+    };
+    option (google.api.method_signature) = "project";
+  }
+
+  // Updates the Global Frontend Billing Bundle Settings for a project.
+  rpc Patch(PatchGlobalFrontendSettingRequest) returns (Operation) {
+    option (google.api.http) = {
+      body: "global_frontend_settings_resource"
+      patch: "/compute/v1/projects/{project}/global/globalFrontendSettings"
+    };
+    option (google.api.method_signature) = "project,global_frontend_settings_resource";
+    option (google.cloud.operation_service) = "GlobalOperations";
+  }
+}
+EOF
+fi
+
+
+# Patch compute v1 compute.proto to include InstanceSettings and InstanceSettingsService (which exists in apiv1/computepb) if missing
+if ! grep -q "message InstanceSettings " google/cloud/compute/v1/compute.proto; then
+cat >> google/cloud/compute/v1/compute.proto <<'EOF'
+
+message InstanceSettingsMetadata {
+  // A metadata key/value items map.
+  // The total size of all keys and values must be less than 512KB.
+  map<string, string> items = 100526016;
+
+  // Output only. [Output Only] Type of the resource. Always compute#metadata
+  // for metadata.
+  optional string kind = 3292052;
+}
+
+// Represents an Instance Settings resource. You can use instance settings to
+// configure default settings for Compute Engine VM instances.
+message InstanceSettings {
+  // Specifies a fingerprint for instance settings, which is essentially a hash
+  // of the instance settings resource's contents and used for optimistic
+  // locking. The fingerprint is initially generated by Compute Engine and
+  // changes after every request to modify or update the instance settings
+  // resource. You must always provide an up-to-date fingerprint hash in order
+  // to update or change the resource, otherwise the request will fail with
+  // error 412 conditionNotMet.
+  //
+  // To see the latest fingerprint, make a get() request to
+  // retrieve the resource.
+  optional string fingerprint = 234678500;
+
+  // Output only. [Output Only] Type of the resource. Alwayscompute#instance_settings for instance settings.
+  optional string kind = 3292052;
+
+  // The metadata key/value pairs assigned to all the instances in the
+  // corresponding scope.
+  optional InstanceSettingsMetadata metadata = 86866735;
+
+  // Output only. [Output Only] URL of the zone where the resource resides
+  // You must specify this field as part of the HTTP request URL. It is not
+  // settable as a field in the request body.
+  optional string zone = 3744684;
+}
+
+// A request message for InstanceSettingsService.Get. See the method description for details.
+message GetInstanceSettingRequest {
+  // Project ID for this request.
+  string project = 227560217 [(google.api.field_behavior) = REQUIRED];
+
+  // Name of the zone for this request.
+  string zone = 3744684 [(google.api.field_behavior) = REQUIRED];
+}
+
+// A request message for InstanceSettingsService.Patch. See the method description for details.
+message PatchInstanceSettingRequest {
+  // The body resource for this request
+  InstanceSettings instance_settings_resource = 290689920 [(google.api.field_behavior) = REQUIRED];
+
+  // Project ID for this request.
+  string project = 227560217 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.cloud.operation_request_field) = "project"
+  ];
+
+  // An optional request ID to identify requests. Specify a unique request ID so
+  // that if you must retry your request, the server will know to ignore the
+  // request if it has already been completed.
+  optional string request_id = 37109963;
+
+  // update_mask indicates fields to be updated as part of this request.
+  optional string update_mask = 500079778;
+
+  // The zone scoping this request. It should conform to RFC1035.
+  string zone = 3744684 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.cloud.operation_request_field) = "zone"
+  ];
+}
+
+service InstanceSettingsService {
+  option (google.api.default_host) =
+    "compute.googleapis.com";
+
+  option (google.api.oauth_scopes) =
+    "https://www.googleapis.com/auth/compute,"
+    "https://www.googleapis.com/auth/cloud-platform";
+
+  // Get Instance settings.
+  rpc Get(GetInstanceSettingRequest) returns (InstanceSettings) {
+    option (google.api.http) = {
+      get: "/compute/v1/projects/{project}/zones/{zone}/instanceSettings"
+    };
+    option (google.api.method_signature) = "project,zone";
+  }
+
+  // Patch Instance settings
+  rpc Patch(PatchInstanceSettingRequest) returns (Operation) {
+    option (google.api.http) = {
+      body: "instance_settings_resource"
+      patch: "/compute/v1/projects/{project}/zones/{zone}/instanceSettings"
+    };
+    option (google.api.method_signature) = "project,zone,instance_settings_resource";
+    option (google.cloud.operation_service) = "ZoneOperations";
+  }
+}
+EOF
+fi
+
+
 
 if (which protoc); then
     echo "Found protoc version $(protoc --version)"
@@ -2305,14 +3421,15 @@ shopt -u nullglob
 
 # Compile the protocols to a single descriptor set binary file (.pb).
 # 2> >(...) redirects stderr into process substitution to filter out noisy "Import ... is unused" warnings.
+VERSIONED_TMP="${VERSIONED_OUTPUT_PATH}.tmp.$$"
 protoc --include_imports --include_source_info \
     --experimental_allow_proto3_optional \
     -I ${VERSION_DIR}/ \
     -I ${REPO_ROOT}/mockgcp/apis \
     "${PROTO_FILES[@]}" \
-    -o ${VERSIONED_OUTPUT_PATH} 2> >(grep -v "Import .* is unused" >&2)
+    -o "${VERSIONED_TMP}" 2> >(grep -v "Import .* is unused" >&2)
+mv -f "${VERSIONED_TMP}" "${VERSIONED_OUTPUT_PATH}"
 
-if [ "${VERSIONED_OUTPUT_PATH}" != "${OUTPUT_PATH}" ]; then
-    cp "${VERSIONED_OUTPUT_PATH}" "${OUTPUT_PATH}"
-fi
-echo "${SCRIPT_HASH}" > "${VERSIONED_OUTPUT_PATH}.hash"
+sync_output_path
+printf '%s\n' "${SCRIPT_HASH}" > "${VERSIONED_OUTPUT_PATH}.hash.tmp.$$"
+mv -f "${VERSIONED_OUTPUT_PATH}.hash.tmp.$$" "${VERSIONED_OUTPUT_PATH}.hash"

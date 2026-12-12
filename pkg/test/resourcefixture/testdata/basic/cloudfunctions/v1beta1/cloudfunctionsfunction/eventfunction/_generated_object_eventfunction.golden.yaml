@@ -34,9 +34,6 @@ spec:
     external: projects/${projectId}
   region: us-west2
   resourceID: cloudfunctionsfunction-${uniqueId}
-  # This field needs to be updated per the service team
-  # support schedule: https://cloud.google.com/functions/docs/runtime-support#support_schedule
-  # Deprecated runtime version will cause googleapis error
   runtime: nodejs20
   serviceAccountRef:
     external: ${projectId}@appspot.gserviceaccount.com
@@ -54,6 +51,6 @@ status:
     status: "True"
     type: Ready
   observedGeneration: 3
-  sourceRepository:
-    deployedUrl: ""
-  status: CLOUD_FUNCTION_STATUS_UNSPECIFIED
+  status: ACTIVE
+  updateTime: "1970-01-01T00:00:00Z"
+  versionId: 2

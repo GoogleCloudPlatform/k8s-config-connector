@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://us-central1-pubsublite.googleapis.com/v1/admin/projects/${projectId}/locations/us-central1-a/topics/pubsublitetopic${uniqueId}?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
@@ -15,7 +16,7 @@ X-Xss-Protection: 0
 {
   "error": {
     "code": 404,
-    "message": "topic \"projects/${projectId}/locations/us-central1-a/topics/pubsublitetopic${uniqueId}\" not found",
+    "message": "Resource projects/${projectNumber}/locations/us-central1-a/topics/pubsublitetopic${uniqueId} of type TOPIC does not exist.",
     "status": "NOT_FOUND"
   }
 }
@@ -50,7 +51,7 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "name": "projects/${projectId}/locations/us-central1-a/topics/pubsublitetopic${uniqueId}",
+  "name": "projects/${projectNumber}/locations/us-central1-a/topics/pubsublitetopic${uniqueId}",
   "partitionConfig": {
     "capacity": {
       "publishMibPerSec": 4,
@@ -80,7 +81,7 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "name": "projects/${projectId}/locations/us-central1-a/topics/pubsublitetopic${uniqueId}",
+  "name": "projects/${projectNumber}/locations/us-central1-a/topics/pubsublitetopic${uniqueId}",
   "partitionConfig": {
     "capacity": {
       "publishMibPerSec": 4,
@@ -88,6 +89,7 @@ X-Xss-Protection: 0
     },
     "count": "1"
   },
+  "reservationConfig": {},
   "retentionConfig": {
     "perPartitionBytes": "32212254720"
   }
@@ -112,7 +114,7 @@ X-Xss-Protection: 0
 {
   "error": {
     "code": 404,
-    "message": "subscription \"projects/${projectId}/locations/us-central1-a/subscriptions/pubsublitesubscription${uniqueId}\" not found",
+    "message": "Resource projects/${projectNumber}/locations/us-central1-a/subscriptions/pubsublitesubscription${uniqueId} of type SUBSCRIPTION does not exist.",
     "status": "NOT_FOUND"
   }
 }
@@ -127,7 +129,7 @@ User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-confi
   "deliveryConfig": {
     "deliveryRequirement": "DELIVER_AFTER_STORED"
   },
-  "topic": "projects/${projectId}/locations/us-central1-a/topics/"
+  "topic": "projects/${projectId}/locations/us-central1-a/topics/pubsublitetopic${uniqueId}"
 }
 
 200 OK
@@ -144,8 +146,8 @@ X-Xss-Protection: 0
   "deliveryConfig": {
     "deliveryRequirement": "DELIVER_AFTER_STORED"
   },
-  "name": "projects/${projectId}/locations/us-central1-a/subscriptions/pubsublitesubscription${uniqueId}",
-  "topic": "projects/${projectId}/locations/us-central1-a/topics/"
+  "name": "projects/${projectNumber}/locations/us-central1-a/subscriptions/pubsublitesubscription${uniqueId}",
+  "topic": "projects/${projectId}/locations/us-central1-a/topics/pubsublitetopic${uniqueId}"
 }
 
 ---
@@ -168,12 +170,13 @@ X-Xss-Protection: 0
   "deliveryConfig": {
     "deliveryRequirement": "DELIVER_AFTER_STORED"
   },
-  "name": "projects/${projectId}/locations/us-central1-a/subscriptions/pubsublitesubscription${uniqueId}",
-  "topic": "projects/${projectId}/locations/us-central1-a/topics/"
+  "name": "projects/${projectNumber}/locations/us-central1-a/subscriptions/pubsublitesubscription${uniqueId}",
+  "topic": "projects/${projectNumber}/locations/us-central1-a/topics/pubsublitetopic${uniqueId}"
 }
 
 ---
 
+# Phase: DELETE
 DELETE https://us-central1-pubsublite.googleapis.com/v1/admin/projects/${projectId}/locations/us-central1-a/subscriptions/pubsublitesubscription${uniqueId}?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
@@ -207,7 +210,7 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "name": "projects/${projectId}/locations/us-central1-a/topics/pubsublitetopic${uniqueId}",
+  "name": "projects/${projectNumber}/locations/us-central1-a/topics/pubsublitetopic${uniqueId}",
   "partitionConfig": {
     "capacity": {
       "publishMibPerSec": 4,
@@ -215,6 +218,7 @@ X-Xss-Protection: 0
     },
     "count": "1"
   },
+  "reservationConfig": {},
   "retentionConfig": {
     "perPartitionBytes": "32212254720"
   }

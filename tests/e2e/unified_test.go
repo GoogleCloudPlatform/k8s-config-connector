@@ -39,6 +39,7 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/gcp"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/util/slice"
 
+	iamapi "github.com/GoogleCloudPlatform/k8s-config-connector/apis/iam/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/config/tests/samples/create"
 	opcorev1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/operator/pkg/apis/core/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/test"
@@ -245,7 +246,8 @@ func testFixturesInSeries(ctx context.Context, t *testing.T, scenarioOptions Sce
 				!strings.Contains(name, "iam-sqlinstanceref")
 		}
 		pathFilter := func(path string) bool {
-			return !strings.Contains(path, "testdata/iam/iampartialpolicy") &&
+			// IAM fixtures under testdata/iam/ run in TestIAM_AllInSeries.
+			return !strings.Contains(path, "testdata/iam/") &&
 				!strings.Contains(path, "testdata/reconcileintervalannotations") &&
 				!strings.Contains(path, "testdata/stateabsentinspec")
 		}
@@ -275,6 +277,9 @@ func testFixturesInSeries(ctx context.Context, t *testing.T, scenarioOptions Sce
 			t.Run(testName, func(t *testing.T) {
 				if os.Getenv("SKIP_ALL") != "" {
 					t.Skip("SKIP_ALL is set")
+				}
+				if targetGCP == "real" && fixture.GVK.Group == "cloudiot.cnrm.cloud.google.com" {
+					t.Skip("skipping test because Google Cloud IoT Core was permanently shut down in August 2023")
 				}
 				if os.Getenv("E2E_PARALLEL") == "true" {
 					t.Parallel()
@@ -768,22 +773,7 @@ func runScenario(ctx context.Context, t *testing.T, options ScenarioOptions, fix
 
 					for i := len(eventsBefore); i < len(eventsAfter); i++ {
 						event := eventsAfter[i]
-						isReadOnly := false
-						switch event.Request.Method {
-						case "GET":
-							isReadOnly = true
-						case "POST":
-							if strings.Contains(event.Request.URL, "/listNetworkEndpoints") ||
-								strings.Contains(event.Request.URL, "/listPerInstanceConfigs") ||
-								strings.Contains(event.Request.URL, ":getIamPolicy") {
-								isReadOnly = true
-							}
-						case "GRPC":
-							if strings.Contains(event.Request.URL, "/Get") || strings.Contains(event.Request.URL, "/List") {
-								isReadOnly = true
-							}
-						}
-						if !isReadOnly {
+						if !isReadOnlyRequest(event) {
 							t.Errorf("FAIL: unexpected event during re-reconciliation: %v", event)
 						}
 					}
@@ -916,8 +906,25 @@ func runScenario(ctx context.Context, t *testing.T, options ScenarioOptions, fix
 	}
 }
 
+// isIAMPolicyFixture reports whether the fixture's primary resource is
+// IAMPolicy, IAMPartialPolicy, IAMPolicyMember or IAMAuditConfig.
+func isIAMPolicyFixture(fixture resourcefixture.ResourceFixture) bool {
+	return iamapi.IsHandwrittenIAM(fixture.GVK)
+}
+
 func validateAndWriteHTTPLogReport(t *testing.T, fixture resourcefixture.ResourceFixture, options ScenarioOptions, targetGCP string, got string) {
 	if targetGCP != "real" || options.FallbackToOldController || options.TestPause {
+		return
+	}
+	// TODO: Generate and validate _http_report.md for IAM fixtures. The HTTP log
+	// report does not understand IAMPolicy/IAMPartialPolicy/IAMPolicyMember/
+	// IAMAuditConfig yet: it attributes the getIamPolicy/setIamPolicy calls on
+	// the referenced resource (e.g. .../caPools/<pool>:setIamPolicy) to that
+	// dependency instead of the IAM resource, and it compares IAMPartialPolicy
+	// bindings exactly although IAMPartialPolicy leaves other bindings in place.
+	// Both make checks V1-V3 fail even when the recording is correct.
+	if isIAMPolicyFixture(fixture) {
+		t.Logf("skipping HTTP log report for IAM fixture %s (not supported yet)", fixture.Name)
 		return
 	}
 	report, err := httplogreport.AnalyzeFixtureWithLogContent(fixture.AbsoluteSourceDir, got)
@@ -961,6 +968,21 @@ func bytesToUnstructured(t *testing.T, bytes []byte, testID string, project test
 	t.Helper()
 	updatedBytes := testcontroller.ReplaceTestVars(t, bytes, testID, project)
 	return test.ToUnstructWithNamespace(t, updatedBytes, testID)
+}
+
+// isReadOnlyRequest reports whether a request to GCP only reads. Some reads are not GETs.
+func isReadOnlyRequest(event *test.LogEntry) bool {
+	switch event.Request.Method {
+	case "GET":
+		return true
+	case "POST":
+		return strings.Contains(event.Request.URL, "/listNetworkEndpoints") ||
+			strings.Contains(event.Request.URL, "/listPerInstanceConfigs") ||
+			strings.Contains(event.Request.URL, ":getIamPolicy")
+	case "GRPC":
+		return strings.Contains(event.Request.URL, "/Get") || strings.Contains(event.Request.URL, "/List")
+	}
+	return false
 }
 
 // verifyUserAgent verifies that the user agent is set to the expected KCC user agent for all requests
@@ -1295,8 +1317,9 @@ func TestIAM_AllInSeries(t *testing.T) {
 
 	t.Run("iam-fixtures", func(t *testing.T) {
 		fixtures := resourcefixture.LoadWithPathFilter(t, func(path string) bool {
-			// Only run fixtures under iam/iampartialpolicy
-			return strings.Contains(path, "testdata/iam/iampartialpolicy") &&
+			// Only run fixtures under iam/ (iampolicy, iampartialpolicy and
+			// iampolicymember).
+			return strings.Contains(path, "testdata/iam/") &&
 				// todo kcc team: need to implement GetIAM/ SetIAM for mock
 				!strings.Contains(path, "computeimage") &&
 				// todo kcc team: "Failed to get server metadata from context" for some reason
@@ -1330,7 +1353,14 @@ func TestIAM_AllInSeries(t *testing.T) {
 					skipTestReason = fmt.Sprintf("skipping test %s because group %q did not match ONLY_TEST_APIGROUPS=%s", fixture.TestKey, group, s)
 				}
 			}
-			t.Run(fixture.Name, func(t *testing.T) {
+			// The same resource can appear under several IAM kinds (e.g.
+			// iampolicy/resources/privatecacapool and
+			// iampartialpolicy/resources/privatecacapool), so allow unique names.
+			testName := fixture.Name
+			if os.Getenv("USE_FULL_TEST_NAMES") == "true" {
+				testName = "pkg/test/resourcefixture/testdata/" + fixture.TestKey
+			}
+			t.Run(testName, func(t *testing.T) {
 				if skipTestReason != "" {
 					t.Skip(skipTestReason)
 				}

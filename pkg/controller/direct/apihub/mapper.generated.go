@@ -427,6 +427,7 @@ func APIHubVersionObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Vers
 	out.Specs = in.Specs
 	out.APIOperations = in.ApiOperations
 	out.Definitions = in.Definitions
+	// MISSING: Deployments
 	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
 	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
 	out.Lifecycle = AttributeValuesObservedState_FromProto(mapCtx, in.GetLifecycle())
@@ -444,6 +445,7 @@ func APIHubVersionObservedState_ToProto(mapCtx *direct.MapContext, in *krm.APIHu
 	out.Specs = in.Specs
 	out.ApiOperations = in.APIOperations
 	out.Definitions = in.Definitions
+	// MISSING: Deployments
 	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
 	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
 	out.Lifecycle = AttributeValuesObservedState_ToProto(mapCtx, in.Lifecycle)
@@ -461,7 +463,13 @@ func APIHubVersionSpec_FromProto(mapCtx *direct.MapContext, in *pb.Version) *krm
 	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
 	out.Description = direct.LazyPtr(in.GetDescription())
 	out.Documentation = Documentation_FromProto(mapCtx, in.GetDocumentation())
-	out.Deployments = in.Deployments
+
+	if v := in.GetDeployments(); len(v) != 0 {
+		for i := range v {
+			out.DeploymentRefs = append(out.DeploymentRefs, krm.APIHubDeploymentRef{External: v[i]})
+		}
+	}
+
 	out.Lifecycle = AttributeValuesWithRequired_FromProto(mapCtx, in.GetLifecycle())
 	out.Compliance = AttributeValuesWithRequired_FromProto(mapCtx, in.GetCompliance())
 	out.Accreditation = AttributeValuesWithRequired_FromProto(mapCtx, in.GetAccreditation())
@@ -473,7 +481,9 @@ func APIHubVersionSpec_FromProto(mapCtx *direct.MapContext, in *pb.Version) *krm
 			}
 		}
 	}
-	out.SelectedDeployment = direct.LazyPtr(in.GetSelectedDeployment())
+	if in.GetSelectedDeployment() != "" {
+		out.SelectedDeploymentRef = &krm.APIHubDeploymentRef{External: in.GetSelectedDeployment()}
+	}
 	return out
 }
 func APIHubVersionSpec_ToProto(mapCtx *direct.MapContext, in *krm.APIHubVersionSpec) *pb.Version {
@@ -485,7 +495,13 @@ func APIHubVersionSpec_ToProto(mapCtx *direct.MapContext, in *krm.APIHubVersionS
 	out.DisplayName = direct.ValueOf(in.DisplayName)
 	out.Description = direct.ValueOf(in.Description)
 	out.Documentation = Documentation_ToProto(mapCtx, in.Documentation)
-	out.Deployments = in.Deployments
+
+	if v := in.DeploymentRefs; len(v) != 0 {
+		for i := range v {
+			out.Deployments = append(out.Deployments, v[i].External)
+		}
+	}
+
 	out.Lifecycle = AttributeValuesWithRequired_ToProto(mapCtx, in.Lifecycle)
 	out.Compliance = AttributeValuesWithRequired_ToProto(mapCtx, in.Compliance)
 	out.Accreditation = AttributeValuesWithRequired_ToProto(mapCtx, in.Accreditation)
@@ -495,7 +511,9 @@ func APIHubVersionSpec_ToProto(mapCtx *direct.MapContext, in *krm.APIHubVersionS
 			out.Attributes[k] = AttributeValuesWithRequired_ToProto(mapCtx, &v)
 		}
 	}
-	out.SelectedDeployment = direct.ValueOf(in.SelectedDeployment)
+	if in.SelectedDeploymentRef != nil {
+		out.SelectedDeployment = in.SelectedDeploymentRef.External
+	}
 	return out
 }
 func ApihubSpecObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Spec) *krm.ApihubSpecObservedState {

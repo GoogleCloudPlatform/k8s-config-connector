@@ -16,7 +16,6 @@ package codegen
 
 import (
 	"fmt"
-	"os"
 	"path/filepath"
 	"regexp"
 	"sort"
@@ -324,7 +323,7 @@ func (g *IdentityGenerator) writeIdentityArtifact(res *IdentityGenerateResult, p
 		res.IdentitySkipped = true
 		return nil
 	}
-	return os.WriteFile(res.IdentityPath, idBytes, 0644)
+	return WriteFileAtomicallyIfChanged(res.IdentityPath, idBytes, 0644)
 }
 
 func (g *IdentityGenerator) writeReferenceArtifact(res *IdentityGenerateResult, plan *IdentityPlan, ov *HandWrittenOverrides) error {
@@ -336,7 +335,7 @@ func (g *IdentityGenerator) writeReferenceArtifact(res *IdentityGenerateResult, 
 		res.ReferenceSkipped = true
 		return nil
 	}
-	return os.WriteFile(res.ReferencePath, refBytes, 0644)
+	return WriteFileAtomicallyIfChanged(res.ReferencePath, refBytes, 0644)
 }
 
 func (g *IdentityGenerator) writeTestArtifact(res *IdentityGenerateResult, plan *IdentityPlan, ov *HandWrittenOverrides) error {
@@ -348,7 +347,7 @@ func (g *IdentityGenerator) writeTestArtifact(res *IdentityGenerateResult, plan 
 	if err != nil {
 		return fmt.Errorf("rendering identity test for %s: %w", plan.Kind, err)
 	}
-	return os.WriteFile(res.TestPath, testBytes, 0644)
+	return WriteFileAtomicallyIfChanged(res.TestPath, testBytes, 0644)
 }
 
 func (g *IdentityGenerator) packageDir() string {

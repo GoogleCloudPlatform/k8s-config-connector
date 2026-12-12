@@ -46,3 +46,50 @@
 - **AdapterForObject Order of Reference Normalization**: `common.NormalizeGreenfieldReferences` is called prior to `obj.GetIdentity(ctx, reader)` to ensure `spec.parentRef` is normalized on the object in place before identity resolution.
 - **Function Tool Schema Validation**: Dialogflow CX API enforces JSON schema rules requiring `properties` to be specified when `type: "object"` in `Tool_FunctionTool.InputSchema`.
 
+## DialogflowCXGenerativeSetting Prepopulation Notes
+
+- **Proto Source**: `google.cloud.dialogflow.cx.v3.GenerativeSettings` in `.build/third_party/googleapis/google/cloud/dialogflow/cx/v3/generative_settings.proto`.
+- **Prepopulation**: Added `DialogflowCXGenerativeSetting:GenerativeSettings` to `generate-types` and `generate-identity` in `apis/dialogflowcx/generate.sh`. Note that KCC conventions require singular Kind (`DialogflowCXGenerativeSetting`). Emitted `dialogflowcxgenerativesetting_types.go`, identity, reference, CRD, and open entries in `judgement_queue.yaml`.
+- **Release Bundle**: Registered `DialogflowCXGenerativeSetting` in `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+- **Golden Exceptions**: Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`. `kind_name_violations.txt` is untouched as `DialogflowCXGenerativeSetting` conforms to singularization rules.
+
+## DialogflowCXGenerativeSetting Types & Judgement Notes
+
+- **Child & Singleton Resource**: `DialogflowCXGenerativeSetting` is a singleton child resource under `DialogflowCXAgent` (`projects/{project}/locations/{location}/agents/{agent}/generativeSettings`). The resource pattern ends in the literal segment `/generativeSettings` without an ID variable.
+- **Parent Reference & Omission of ResourceID**: Per Case B and singleton guidelines, modeled with a single required, immutable `spec.parentRef` pointing to `*DialogflowCXAgentRef`. `ProjectRef`, `Location`, and `ResourceID` were removed from `DialogflowCXGenerativeSettingSpec`.
+- **ObservedState**: The `GenerativeSettings` proto defines no `OUTPUT_ONLY` fields; `ObservedState` is commented out in status.
+- **Non-Reference Field in KnowledgeConnectorSettings**: `spec.knowledgeConnectorSettings.agent` is a virtual agent persona name used inside LLM prompt templates (e.g. "You are <agent>..."), not a reference to a `DialogflowCXAgent` resource.
+- **Resource Documentation**: Updated `+kcc:source:resource-docs` to `https://cloud.google.com/dialogflow/cx/docs/reference/rest/v3/projects.locations.agents/getGenerativeSettings`.
+
+## DialogflowCXGenerativeSetting Direct Controller & E2E Fixtures
+
+- **Direct Controller Implementation**:
+  - `DialogflowCXGenerativeSetting` is a singleton child resource under `DialogflowCXAgent`. The controller implements `Find`, `Create` (which calls `UpdateGenerativeSettings` on GCP), `Update`, and `Delete` (no-op unblocking finalizer removal as GCP does not support deleting generative settings).
+  - `Find()` populates `req.LanguageCode` from `desired.Spec.LanguageCode` when present.
+  - REST client initialized with `gcp.NewAgentsRESTClient(ctx, opts...)`, formatting endpoints as `{location}-dialogflow.googleapis.com` without `:443` suffix.
+  - **Handling Server-Default Frozen Prompt Templates**: GCP Dialogflow CX automatically injects and retains immutable system-defined prompt templates (e.g. "Default" and "Example" with `frozen: true`) under `fallbackSettings.promptTemplates`. In `Update()`, a custom `normalize` callback passed to `common.CompareGreenfieldSpec` strips frozen prompt templates (`pt.GetFrozen() == true`) from `fallbackSettings.promptTemplates` during spec comparison, preventing infinite update loops during re-reconciliation.
+- **Round-Trip Fuzzer**:
+  - Proto field `.llm_model_settings` is unmapped in KRM and marked with `f.Unimplemented_NotYetTriaged(".llm_model_settings")`.
+  - Nested unmapped fields in `.generative_safety_settings` (`default_banned_phrase_match_strategy`, `rai_settings`, `default_rai_settings`, `prompt_security_settings`) are marked with `f.Unimplemented_NotYetTriaged`, while `.generative_safety_settings.banned_phrases` is registered as a mapped `f.SpecField`.
+- **E2E Test Harness & Non-Deletable Classification**:
+  - Registered `DialogflowCXGenerativeSetting` in `pkg/test/httplogreport/fixture/loader.go` under `IsNonDeletable()` so the test harness HTTP log validator recognizes it as non-deletable and passes the V4 DELETE check.
+- **E2E Golden Files & Real GCP Verification**:
+  - Minimal and maximal test fixtures recorded and verified against real GCP via `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`.
+  - All 7 validation checks passed with zero diffs on re-reconciliation.
+  - Cleared all 12 `[missing_field]` exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+
+## DialogflowCXGenerativeSetting MockGCP Implementation & Golden Alignment
+
+- **Mock Service Implementation**:
+  - `GetGenerativeSettings` and `UpdateGenerativeSettings` RPCs belong to `AgentsServer` (`cxpb.AgentsServer`).
+  - Implemented `cxAgentsServer` methods in `mockgcp/mockdialogflow/cxgenerativesettings.go` and registered HTTP routes `/v3/{name=projects/*/locations/*/agents/*/generativeSettings}` (GET) and `/v3/{generative_settings.name=projects/*/locations/*/agents/*/generativeSettings}` (PATCH) via `RegisterCXGenerativeSettingsHandler` in `NewHTTPMux`.
+  - Initial `GetGenerativeSettings` before any update returns system defaults (frozen prompt templates `Default` and `Example`, default RAI category filters for dangerous content, sexual content, harassment, and hate speech, and default model `gemini-3.5-flash-lite`).
+  - Subsequent GET returns merged state with user custom prompt templates preserved alongside the default frozen templates, and user-specified banned phrases merged with default RAI filters.
+  - `UpdateGenerativeSettings` persists changes and returns the updated representation conforming to GCP responses.
+  - Enabled `DialogflowCXGenerativeSetting` in `config/tests/samples/create/harness.go`.
+- **Golden Log Alignment & Test Verification**:
+  - `_http_mock.log` files generated and matched with `_http.log` for both `minimal` and `maximal` test fixtures.
+  - Golden objects updated to align with MockGCP's standard agent ID `9ff582e4-9e01-416e-b373-418b2e4f4e75`.
+  - `TestGoldenLogAlignment` and `./dev/ci/presubmits/tests-e2e-fixtures-suite dialogflowcx` pass with zero discrepancies.
+
+

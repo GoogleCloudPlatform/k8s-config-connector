@@ -1011,6 +1011,54 @@ func CloudBuildConnectionSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *kr
 	return out
 }
 
+func CloudBuildRepositoryObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *cloudbuildpb.Repository) *krmcloudbuildv1alpha1.CloudBuildRepositoryObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmcloudbuildv1alpha1.CloudBuildRepositoryObservedState{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	out.Etag = direct.LazyPtr(in.GetEtag())
+	out.WebhookID = direct.LazyPtr(in.GetWebhookId())
+	return out
+}
+
+func CloudBuildRepositoryObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcloudbuildv1alpha1.CloudBuildRepositoryObservedState) *cloudbuildpb.Repository {
+	if in == nil {
+		return nil
+	}
+	out := &cloudbuildpb.Repository{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	out.Etag = direct.ValueOf(in.Etag)
+	out.WebhookId = direct.ValueOf(in.WebhookID)
+	return out
+}
+
+func CloudBuildRepositorySpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *cloudbuildpb.Repository) *krmcloudbuildv1alpha1.CloudBuildRepositorySpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmcloudbuildv1alpha1.CloudBuildRepositorySpec{}
+	// MISSING: Name
+	out.RemoteURI = direct.LazyPtr(in.GetRemoteUri())
+	out.Annotations = in.Annotations
+	return out
+}
+
+func CloudBuildRepositorySpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcloudbuildv1alpha1.CloudBuildRepositorySpec) *cloudbuildpb.Repository {
+	if in == nil {
+		return nil
+	}
+	out := &cloudbuildpb.Repository{}
+	// MISSING: Name
+	out.RemoteUri = direct.ValueOf(in.RemoteURI)
+	out.Annotations = in.Annotations
+	return out
+}
+
 func CloudBuildTriggerObservedState_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.BuildTrigger) *krmcloudbuildv1beta1.CloudBuildTriggerObservedState {
 	if in == nil {
 		return nil

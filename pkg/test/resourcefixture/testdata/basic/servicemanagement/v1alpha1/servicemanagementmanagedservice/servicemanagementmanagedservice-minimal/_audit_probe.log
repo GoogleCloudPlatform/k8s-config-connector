@@ -1,0 +1,10 @@
+GET https://servicemanagement.googleapis.com/v1/services/test-${uniqueId}.endpoints.${projectId}.cloud.goog?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "producerProjectId": "${projectId}",
+  "serviceName": "test-${uniqueId}.endpoints.${projectId}.cloud.goog"
+}

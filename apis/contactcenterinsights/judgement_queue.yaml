@@ -21,6 +21,28 @@
 # file does not have.
 
 entries:
+  - kind: CCInsightsEncryptionSpec
+    group: contactcenterinsights.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: open
+  - kind: CCInsightsEncryptionSpec
+    group: contactcenterinsights.cnrm.cloud.google.com
+    reason: empty-observedstate
+    detail: nothing was generated into status.observedState; the proto probably marks no field OUTPUT_ONLY, so output fields landed in the Spec. Decide what belongs in status
+    status: open
+  - kind: CCInsightsEncryptionSpec
+    group: contactcenterinsights.cnrm.cloud.google.com
+    field: .spec.kmsKey
+    reason: possible-reference-by-description
+    detail: the description has the resource-name template "projects/{project}/locations/{location}/keyRings/{keyRing}/cryptoKeys/{key}"
+    status: open
+  - kind: CCInsightsEncryptionSpec
+    group: contactcenterinsights.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
+    status: open
   - kind: CCInsightsQAScorecardRevision
     group: contactcenterinsights.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
@@ -95,3 +117,89 @@ entries:
     status: resolved
     resolution: edited
     note: modelled as spec.parentRef (*CCInsightsQAScorecardRevisionRef); removed ProjectRef and Location
+  - kind: CCInsightsSetting
+    group: contactcenterinsights.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: resolved
+    resolution: edited
+    note: triaged all references, inlined *parent.ProjectAndLocationRef, converted fields to typed KCC references, and updated doc URL
+  - kind: CCInsightsSetting
+    group: contactcenterinsights.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: 'none of these loaded as a page ending in /v1/projects.locations.settings: https://docs.cloud.google.com/contact-center/insights/docs/reference/rest/v1/projects.locations.settings'
+    status: resolved
+    resolution: edited
+    note: updated resource doc URL to valid getSettings reference page and removed guess comment
+  - kind: CCInsightsSetting
+    group: contactcenterinsights.cnrm.cloud.google.com
+    field: .spec.analysisConfig.annotatorSelector.issueModels
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to contactcenterinsights.googleapis.com/IssueModel (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: edited
+    note: converted to issueModelRefs ([]CCInsightsIssueModelRef)
+  - kind: CCInsightsSetting
+    group: contactcenterinsights.cnrm.cloud.google.com
+    field: .spec.analysisConfig.annotatorSelector.phraseMatchers
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to contactcenterinsights.googleapis.com/PhraseMatcher (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: edited
+    note: converted to phraseMatcherRefs ([]CCInsightsPhraseMatcherRef)
+  - kind: CCInsightsSetting
+    group: contactcenterinsights.cnrm.cloud.google.com
+    field: .spec.analysisConfig.annotatorSelector.qaConfig.scorecardList.qaScorecardRevisions
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to contactcenterinsights.googleapis.com/QaScorecardRevision (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: edited
+    note: converted to qaScorecardRevisionRefs ([]CCInsightsQAScorecardRevisionRef)
+  - kind: CCInsightsSetting
+    group: contactcenterinsights.cnrm.cloud.google.com
+    field: .spec.analysisConfig.annotatorSelector.summarizationConfig.conversationProfile
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/ConversationProfile (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: edited
+    note: converted to conversationProfileRef (*dialogflowv1alpha1.DialogflowConversationProfileRef)
+  - kind: CCInsightsSetting
+    group: contactcenterinsights.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
+    status: resolved
+    resolution: edited
+    note: replaced ProjectRef and Location with inlined *parent.ProjectAndLocationRef
+  - kind: CCInsightsSetting
+    group: contactcenterinsights.cnrm.cloud.google.com
+    field: .spec.pubsubNotificationSettings
+    reason: possible-reference-by-description
+    detail: the description has the resource-name template "projects/{project}/topics/{topic}"
+    status: resolved
+    resolution: deferred
+    note: map[string]string mapping trigger keys to Pub/Sub topic string values; not representable as a KCC reference
+  - kind: CCInsightsSetting
+    group: contactcenterinsights.cnrm.cloud.google.com
+    field: .spec.redactionConfig.deidentifyTemplate
+    reason: possible-reference-by-description
+    detail: the description has the resource-name template "projects/{project}/deidentifyTemplates/{template}"
+    status: resolved
+    resolution: edited
+    note: converted to deidentifyTemplateRef (*dlpv1alpha1.DLPDeidentifyTemplateRef)
+  - kind: CCInsightsSetting
+    group: contactcenterinsights.cnrm.cloud.google.com
+    field: .spec.redactionConfig.inspectTemplate
+    reason: possible-reference-by-description
+    detail: the description has the resource-name template "projects/{project}/locations/{location}/inspectTemplates/{template}"
+    status: resolved
+    resolution: edited
+    note: converted to inspectTemplateRef (*dlpv1alpha1.DLPInspectTemplateRef)
+  - kind: CCInsightsSetting
+    group: contactcenterinsights.cnrm.cloud.google.com
+    field: .spec.speechConfig.speechRecognizer
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to speech.googleapis.com/Recognizer (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: edited
+    note: converted to speechRecognizerRef (*speechv1beta1.RecognizerRef)

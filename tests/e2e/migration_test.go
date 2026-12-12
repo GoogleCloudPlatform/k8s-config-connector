@@ -80,7 +80,8 @@ func TestMigrationToDirect(t *testing.T) {
 				!strings.Contains(name, "iam-sqlinstanceref")
 		}
 		pathFilter := func(path string) bool {
-			return !strings.Contains(path, "testdata/iam/iampartialpolicy")
+			// IAM fixtures under testdata/iam/ run in TestIAM_AllInSeries.
+			return !strings.Contains(path, "testdata/iam/")
 		}
 
 		fixtures := resourcefixture.LoadWithPathFilter(t, pathFilter, lightFilter, nil)

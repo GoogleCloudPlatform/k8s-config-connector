@@ -21,6 +21,43 @@
 # file does not have.
 
 entries:
+  - kind: SecurityCenterManagementSecurityCenterService
+    group: securitycentermanagement.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: resolved
+    resolution: edited
+    note: triaged all findings; inlined *parent.ProjectAndLocationRef, locked in project-level pattern, updated resource-docs link, and verified module settings map
+  - kind: SecurityCenterManagementSecurityCenterService
+    group: securitycentermanagement.cnrm.cloud.google.com
+    reason: identity-multi-pattern
+    detail: proto message google.cloud.securitycentermanagement.v1.SecurityCenterService declares 3 resource name patterns (projects/{project}/locations/{location}/securityCenterServices/{service}, folders/{folder}/locations/{location}/securityCenterServices/{service}, organizations/{organization}/locations/{location}/securityCenterServices/{service}); generated identity uses "projects/{project}/locations/{location}/securityCenterServices/{service}" (pass --pattern SecurityCenterManagementSecurityCenterService=<pattern> to override)
+    status: resolved
+    resolution: accepted
+    note: locked in canonical projects/{project}/locations/{location}/securityCenterServices/{service} pattern via --pattern in generate.sh
+  - kind: SecurityCenterManagementSecurityCenterService
+    group: securitycentermanagement.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: 'none of these loaded as a page ending in /v1/projects.locations.securityCenterServices: https://docs.cloud.google.com/securitycentermanagement/docs/reference/rest/v1/projects.locations.securityCenterServices, https://docs.cloud.google.com/security-command-center/docs/reference/rest/v1/projects.locations.securityCenterServices'
+    status: resolved
+    resolution: edited
+    note: updated resource-docs link to valid URL https://cloud.google.com/security-command-center/docs/reference/security-center-management/rest/v1/projects.locations.securityCenterServices and removed guess marker
+  - kind: SecurityCenterManagementSecurityCenterService
+    group: securitycentermanagement.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
+    status: resolved
+    resolution: edited
+    note: replaced ProjectRef and Location with inlined *parent.ProjectAndLocationRef
+  - kind: SecurityCenterManagementSecurityCenterService
+    group: securitycentermanagement.cnrm.cloud.google.com
+    field: .spec.modules
+    reason: message-map-derived
+    detail: derived as map[string]SecurityCenterService_ModuleSettings from proto google.cloud.securitycentermanagement.v1.SecurityCenterService.ModuleSettings; verify Go type and mapping
+    status: resolved
+    resolution: accepted
+    note: verified generated map[string]SecurityCenterService_ModuleSettings type and mappers compile cleanly
   - kind: SecurityCenterManagementSecurityHealthAnalyticsCustomModule
     group: securitycentermanagement.cnrm.cloud.google.com
     reason: untriaged-bulk-generation

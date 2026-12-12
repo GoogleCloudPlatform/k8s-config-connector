@@ -1,0 +1,12 @@
+- caisURL: //aiplatform.googleapis.com/projects/${projectId}/locations/us-central1/ragCorpora/3337048576625737728
+  group: aiplatform.cnrm.cloud.google.com
+  kind: AIPlatformRAGCorpus
+  name: ragcorpus-max-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1
+- caisURL: //aiplatform.googleapis.com/projects/${projectId}/locations/us-central1/ragCorpora/3337048576625737728/ragFiles/5849489366342052662
+  group: aiplatform.cnrm.cloud.google.com
+  kind: AIPlatformRAGFile
+  name: aiplatformragfile-max-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1

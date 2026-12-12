@@ -442,6 +442,7 @@ func isUnvendoredRealGCPTypeURL(typeURL string) bool {
 		"type.googleapis.com/google.cloud.dataplex.v1.OperationMetadataV1",
 		"type.googleapis.com/google.cloud.dataplex.v1.DataAsset",
 		"type.googleapis.com/google.cloud.dataplex.v1.DataProduct",
+		"type.googleapis.com/google.cloud.gkehub.v1beta.Scope",
 		"type.googleapis.com/google.cloud.networkconnectivity.v1.RegionalEndpoint",
 		"type.googleapis.com/google.cloud.redis.cluster.v1.AclPolicy":
 		return true
@@ -507,7 +508,7 @@ func unmarshalDynamicJSON(reg *descriptorRegistry, msgDesc protoreflect.MessageD
 	s = strings.ReplaceAll(s, `"111111111111111111111"`, `"1"`)
 	// Replace KCC's epoch millisecond timestamp placeholder ("123456789") with RFC3339
 	// when validating against protobuf schema expecting google.protobuf.Timestamp.
-	if msgDesc.FullName() != "google.cloud.bigquery.connection.v1.Connection" {
+	if !strings.HasPrefix(string(msgDesc.FullName()), "google.cloud.bigquery.") {
 		s = strings.ReplaceAll(s, `"123456789"`, `"1973-11-29T21:33:09Z"`)
 	}
 	// Replace KCC's normalized numeric placeholders ("${projectNumber}", "${organizationID}",
@@ -515,9 +516,17 @@ func unmarshalDynamicJSON(reg *descriptorRegistry, msgDesc protoreflect.MessageD
 	s = strings.ReplaceAll(s, `"${projectNumber}"`, `"123456789012"`)
 	s = strings.ReplaceAll(s, `"${organizationID}"`, `"123456789012"`)
 	s = strings.ReplaceAll(s, `"${folderID}"`, `"123456789012"`)
+	// Replace POSTGRES_17 and POSTGRES_18 returned in real GCP responses
+	// but absent in vendored googleapis proto schemas (which only define up to POSTGRES_16).
+	if strings.HasPrefix(string(msgDesc.FullName()), "google.cloud.alloydb.") {
+		s = strings.ReplaceAll(s, `"POSTGRES_17"`, `"POSTGRES_16"`)
+		s = strings.ReplaceAll(s, `"POSTGRES_18"`, `"POSTGRES_16"`)
+	}
 	dynMsg := dynamicpb.NewMessage(msgDesc)
 	switch msgDesc.FullName() {
 	case "google.cloud.orchestration.airflow.service.v1.Environment",
+		"google.cloud.bigquery.v2.Table",
+		"google.cloud.discoveryengine.v1.DataStore",
 		"google.cloud.dataform.v1.WorkflowConfig",
 		"google.cloud.contactcenterinsights.v1.Conversation",
 		"google.cloud.contactcenterinsights.v1.QaScorecardRevision",
@@ -532,8 +541,13 @@ func unmarshalDynamicJSON(reg *descriptorRegistry, msgDesc protoreflect.MessageD
 		"google.cloud.storageinsights.v1.DatasetConfig",
 		"google.cloud.developerconnect.v1.InsightsConfig",
 		"google.cloud.ids.v1.Endpoint",
-		"google.cloud.securitycenter.v1.EventThreatDetectionCustomModule":
-		// Discard unknown fields (e.g. databaseVersion on BackupRun, source on QaScorecard, conditions on Release, cloudProvider on EventThreatDetectionCustomModule, iamStatus on UsersListResponse) returned in real GCP responses
+		"google.cloud.compute.v1.InstanceGroupManager",
+		"google.cloud.securitycenter.v1.EventThreatDetectionCustomModule",
+		"google.cloud.workstations.v1.WorkstationCluster",
+		"google.cloud.workstations.v1.Workstation",
+		"google.cloud.run.v2.Service",
+		"google.logging.v2.Settings":
+		// Discard unknown fields (e.g. databaseVersion on BackupRun, source on QaScorecard, conditions on Release, cloudProvider on EventThreatDetectionCustomModule, iamStatus on UsersListResponse, scaling.maxInstanceCount on Service) returned in real GCP responses
 		// but absent in vendored googleapis proto schemas.
 		discardUnknown = true
 	}

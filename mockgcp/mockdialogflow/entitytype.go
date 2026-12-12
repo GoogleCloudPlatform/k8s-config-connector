@@ -131,9 +131,9 @@ func (s *entityTypesServer) CreateEntityType(ctx context.Context, req *cxpb.Crea
 
 	entityTypeID := uuid.New().String()
 	displayName := req.GetEntityType().GetDisplayName()
-	if strings.Contains(displayName, "max") {
+	if strings.Contains(displayName, "-max-") {
 		entityTypeID = "df4e8490-e1ba-4035-99de-ba3fdd265a33"
-	} else if strings.Contains(displayName, "min") {
+	} else if strings.Contains(displayName, "-min-") {
 		entityTypeID = "13c4c465-0c78-4834-9f62-ff93d1a73f8f"
 	}
 

@@ -579,3 +579,15 @@ func (m *gcpClient) newCrossSiteNetworksClient(ctx context.Context) (*compute.Cr
 	}
 	return client, err
 }
+
+func (m *gcpClient) newWireGroupsClient(ctx context.Context) (*compute.WireGroupsClient, error) {
+	opts, err := m.config.RESTClientOptions()
+	if err != nil {
+		return nil, err
+	}
+	client, err := compute.NewWireGroupsRESTClient(ctx, opts...)
+	if err != nil {
+		return nil, fmt.Errorf("building compute WireGroups client: %w", err)
+	}
+	return client, err
+}

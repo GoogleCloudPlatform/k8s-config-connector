@@ -61,9 +61,9 @@ func (s *SecurityCenterManagementServer) CreateSecurityHealthAnalyticsCustomModu
 	// Determine deterministic ID matching tests or generate fallback
 	var idSuffix string
 	displayName := module.GetDisplayName()
-	if strings.Contains(displayName, "min") {
+	if strings.Contains(displayName, "_min_") || strings.Contains(displayName, "-min-") {
 		idSuffix = "15655593957689149865"
-	} else if strings.Contains(displayName, "max") {
+	} else if strings.Contains(displayName, "_max_") || strings.Contains(displayName, "-max-") {
 		idSuffix = "9820030160647834836"
 	} else {
 		idSuffix = generateDeterministicID(parent, displayName)

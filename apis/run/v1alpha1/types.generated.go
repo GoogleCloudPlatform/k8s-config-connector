@@ -327,7 +327,6 @@ type HTTPGetAction struct {
 	Port *int32 `json:"port,omitempty"`
 }
 
-/* unreachable type HTTPGetActionWithRequired
 // +kcc:proto=google.cloud.run.v2.HTTPGetAction
 type HTTPGetActionWithRequired struct {
 	// Optional. Path to access on the HTTP server. Defaults to '/'.
@@ -345,7 +344,6 @@ type HTTPGetActionWithRequired struct {
 	// +kcc:proto:field=google.cloud.run.v2.HTTPGetAction.port
 	Port *int32 `json:"port,omitempty"`
 }
-*/
 
 // +kcc:proto=google.cloud.run.v2.HTTPHeader
 type HTTPHeader struct {
@@ -358,7 +356,6 @@ type HTTPHeader struct {
 	Value *string `json:"value,omitempty"`
 }
 
-/* unreachable type HTTPHeaderWithRequired
 // +kcc:proto=google.cloud.run.v2.HTTPHeader
 type HTTPHeaderWithRequired struct {
 	// Required. The header field name
@@ -370,7 +367,6 @@ type HTTPHeaderWithRequired struct {
 	// +kcc:proto:field=google.cloud.run.v2.HTTPHeader.value
 	Value *string `json:"value,omitempty"`
 }
-*/
 
 /* found existing non-generated go type with proto tag "google.cloud.run.v2.Instance", skipping
 
@@ -601,7 +597,6 @@ type Probe struct {
 	Grpc *GrpcAction `json:"grpc,omitempty"`
 }
 
-/* unreachable type ProbeWithRequired
 // +kcc:proto=google.cloud.run.v2.Probe
 type ProbeWithRequired struct {
 	// Optional. Number of seconds after the container has started before the
@@ -643,7 +638,6 @@ type ProbeWithRequired struct {
 	// +kcc:proto:field=google.cloud.run.v2.Probe.grpc
 	Grpc *GrpcAction `json:"grpc,omitempty"`
 }
-*/
 
 // +kcc:proto=google.cloud.run.v2.ResourceRequirements
 type ResourceRequirements struct {
@@ -678,6 +672,16 @@ type SandboxConfiguration struct {
 	// +kcc:proto:field=google.cloud.run.v2.SandboxConfiguration.templates
 	Templates []SandboxTemplate `json:"templates,omitempty"`
 }
+
+// +kcc:proto=google.cloud.run.v2.SandboxConfiguration
+type SandboxConfigurationWithRequired struct {
+	// Required. Sandbox templates that can be launched through the `sandbox` CLI.
+	// +kcc:proto:field=google.cloud.run.v2.SandboxConfiguration.templates
+	// +required
+	Templates []SandboxTemplate `json:"templates,omitempty"`
+}
+
+/* found existing non-generated go type "SandboxTemplate", skipping
 
 // +kcc:proto=google.cloud.run.v2.SandboxTemplate
 type SandboxTemplate struct {
@@ -714,6 +718,7 @@ type SandboxTemplate struct {
 	// +kcc:proto:field=google.cloud.run.v2.SandboxTemplate.working_dir
 	WorkingDir *string `json:"workingDir,omitempty"`
 }
+*/
 
 /* found existing non-generated go type "SecretKeySelector", skipping
 

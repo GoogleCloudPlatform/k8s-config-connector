@@ -1,0 +1,9 @@
+apiVersion: aiplatform.cnrm.cloud.google.com/v1alpha1
+kind: AIPlatformRAGFile
+metadata:
+  name: aiplatformragfile-max-${uniqueId}
+spec:
+  parentRef:
+    name: ragcorpus-max-${uniqueId}
+  displayName: ragfile-max-${uniqueId}
+  description: Maximal test for AIPlatformRAGFile

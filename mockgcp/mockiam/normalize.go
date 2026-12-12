@@ -41,6 +41,8 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	replacements.ReplacePath(".response.deleteTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".policies[].uid", UIDPlaceholder)
 	replacements.ReplacePath(".uid", UIDPlaceholder)
+	replacements.ReplacePath(".policyUid", UIDPlaceholder)
+	replacements.ReplacePath(".response.policyUid", UIDPlaceholder)
 }
 
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {
@@ -52,6 +54,10 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 				tokens := strings.Split(value, "/")
 				if len(tokens) == 6 && tokens[4] == "keys" {
 					replacements.ReplaceStringValue(tokens[5], "${serviceAccountKeyID}")
+				}
+			case ".policyUid":
+				if strings.HasPrefix(value, "puid_") {
+					replacements.ReplaceStringValue(value, UIDPlaceholder)
 				}
 			}
 		})

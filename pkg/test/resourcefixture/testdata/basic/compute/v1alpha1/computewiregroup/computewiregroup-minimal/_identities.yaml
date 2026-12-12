@@ -1,0 +1,12 @@
+- caisURL: //compute.googleapis.com/projects/${projectId}/global/crossSiteNetworks/computewiregroup-minimal-dep-${uniqueId}
+  group: compute.cnrm.cloud.google.com
+  kind: ComputeCrossSiteNetwork
+  name: computewiregroup-minimal-dep-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1
+- caisURL: //compute.googleapis.com/projects/${projectId}/global/crossSiteNetworks/computewiregroup-minimal-dep-${uniqueId}/wireGroups/computewiregroup-minimal-${uniqueId}
+  group: compute.cnrm.cloud.google.com
+  kind: ComputeWireGroup
+  name: computewiregroup-minimal-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1

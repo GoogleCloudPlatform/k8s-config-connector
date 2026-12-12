@@ -127,7 +127,7 @@ func (s *flowsServer) populateDefaults(obj *cxpb.Flow) {
 		displayName := obj.GetDisplayName()
 		noMatchUUID := "d38c5c1f-82fc-4e9f-bca2-297df0c95606"
 		noInputUUID := "b28e4932-4e69-4b56-8155-7d5a2545e910"
-		if strings.Contains(displayName, "max") {
+		if strings.Contains(displayName, "-max-") {
 			noMatchUUID = "aae6716a-7064-4364-804b-48533fd47b6a"
 			noInputUUID = "a0e97fb8-d7e8-40ce-92ba-d31b4544312f"
 		}
@@ -194,9 +194,9 @@ func (s *flowsServer) CreateFlow(ctx context.Context, req *cxpb.CreateFlowReques
 
 	flowID := uuid.New().String()
 	displayName := req.GetFlow().GetDisplayName()
-	if strings.Contains(displayName, "max") {
+	if strings.Contains(displayName, "-max-") {
 		flowID = "5914a4bc-506a-42fa-9122-5301e29cb157"
-	} else if strings.Contains(displayName, "min") {
+	} else if strings.Contains(displayName, "-min-") {
 		flowID = "23a423c3-e060-469a-92ad-db344e601c4c"
 	}
 

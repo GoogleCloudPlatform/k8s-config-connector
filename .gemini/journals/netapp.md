@@ -103,3 +103,85 @@
   - `netappreplication-minimal` and `netappreplication-maximal` fixtures recorded against real GCP (`RECORD_AUDIT_PROBE=1`).
   - Both fixtures passed all 7 automated checks (V1 through V7) in `_http_report.md` with complete and clean CREATE -> UPDATE -> DELETE lifecycles.
 
+### [2026-12-10] NetAppBackup Greenfield Types Prepopulation
+- **Context**: Prepopulating direct KRM types, identity, CRD, and judgement queue for Greenfield resource `NetAppBackup` (Step 1a: `prepopulate/SKILL.md`).
+- **Configuration & Flags**:
+  - `NetAppBackup` has pattern `projects/{project}/locations/{location}/backupVaults/{backupVault}/backups/{backup}`. Because the leaf collection is `backups`, `controllerbuilder generate-types` flagged it as a suspected point-in-time backup resource. Added `--allow-non-declarative` to `generate-types` in `apis/netapp/generate.sh`.
+- **Identity & References**:
+  - Replaced earlier handwritten external-only reference placeholders (`netappbackup_identity.go`, `netappbackup_reference.go`, and `netappbackup_identity_test.go` from commit 521b453) with standard deterministic generation via `generate-identity` (`netappbackup_identity.generated.go`, `netappbackup_reference.generated.go`, and `netappbackup_identity_generated_test.go`).
+  - NetAppVolume's `sourceBackupRef` schema automatically gained `name` and `namespace` fields in the generated CRD alongside `external`.
+- **Blocklist & Exceptions**:
+  - Added `NetAppBackup` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  - Re-recorded `alpha-missingfields.txt` and removed resolved `netappbackup` naming violations from `naming_violations.txt`.
+
+### [2026-12-10] NetAppSnapshot Types Prepopulation
+- **Context**: Greenfield Step 1a prepopulation for `NetAppSnapshot` (`netapp.cnrm.cloud.google.com/v1alpha1`) backing proto `google.cloud.netapp.v1.Snapshot`.
+- **Prepopulation & Identity**:
+  - Replaced earlier stub reference and identity files (`netappsnapshot_identity.go`, `netappsnapshot_reference.go`, and `netappsnapshot_identity_test.go`, which were external-only reference placeholders for `NetAppVolume`) with standard deterministic generated files (`netappsnapshot_identity.generated.go`, `netappsnapshot_reference.generated.go`, and `netappsnapshot_identity_generated_test.go`).
+  - Added `--allow-non-declarative` to `generate-types` in `apis/netapp/generate.sh` because `NetAppSnapshot` represents a point-in-time snapshot resource.
+  - Emitted `netappsnapshot_types.go`, CRD, mappers, and open entries in `apis/netapp/judgement_queue.yaml`.
+  - Added `NetAppSnapshot` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  - Updated `tests/apichecks` golden files (`alpha-missingfields.txt` and removed resolved entries from `naming_violations.txt`).
+
+### [2026-12-10] NetAppSnapshot Types Judgement Queue Triage
+- **Context**: Triaging `apis/netapp/judgement_queue.yaml` entries and finalizing direct KRM types, identity, and references for Greenfield resource `NetAppSnapshot` (`netapp.cnrm.cloud.google.com/v1alpha1`) following Step 1b (`judgement/SKILL.md`).
+- **Parent & Hierarchy**:
+  - `NetAppSnapshot` is a child resource under `NetAppVolume` with resource pattern `projects/{project}/locations/{location}/volumes/{volume}/snapshots/{snapshot}`.
+  - Replaced `projectRef` and `location` with a single required immutable `spec.parentRef` (`*NetAppVolumeRef`) following `go/kcc-oneparent` and Case B of `PARENT_AND_IDENTITY.md`.
+  - Re-ran `./apis/netapp/generate.sh`, updating `netappsnapshot_identity.generated.go` to parse and build the snapshot identity from `spec.parentRef`.
+- **Judgement Queue**:
+  - Resolved `identity-root-unknown`, `location-or-parent-ref`, and `parent-ref-guessed` with `resolution: edited`.
+  - Audited proto fields against KRM types: preserved `description`, `labels`, client-provided `resourceID`, and observed state fields (`state`, `stateDetails`, `usedBytes`, `createTime`).
+  - Resolved `untriaged-bulk-generation` with `resolution: edited`.
+- **Verification**:
+  - Re-recorded `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` for `spec.parentRef`.
+  - Verified `tests/apichecks/...`, `apis/netapp/...`, `pkg/controller/direct/netapp/...`, `pkg/gcpurls/...`, `pkg/test/resourcefixture/...`, and `pkg/cli/preview/...` pass.
+
+### [2026-12-10] NetAppBackup Types Finalization
+- **Context**: Greenfield Step 1b types finalization and judgement queue triage for `NetAppBackup`.
+- **Hierarchy & Parent**:
+  - `NetAppBackup` is a child resource under `NetAppBackupVault` (`projects/{project}/locations/{location}/backupVaults/{backupVault}/backups/{backup}`).
+  - Modeled parent as required immutable `spec.parentRef` (`*BackupVaultRef`), removing `ProjectRef` and `Location`.
+  - Identity implements `IdentityV2` using `spec.parentRef` and `ResourceID`.
+- **References & Fields**:
+  - Converted `sourceVolume` to `sourceVolumeRef` (`*NetAppVolumeRef`).
+  - Converted `sourceSnapshot` to `sourceSnapshotRef` (`*NetAppSnapshotRef`).
+  - Added `spec.ontapSource` (`*OntapSource`) supporting `storagePoolRef` (`*NetAppStoragePoolRef`), `volumeUuid`, and `snapshotUuid` as an alternative to `sourceVolumeRef`.
+  - Fixed typo `projects_id` to `project_id` in documentation.
+  - Preserved `spec.labels` on `NetAppBackupSpec` per Greenfield direct conventions.
+- **Mapper Implementation**:
+  - Implemented custom `NetAppBackupSpec_FromProto` and `NetAppBackupSpec_ToProto` in `pkg/controller/direct/netapp/netappbackup_mapper.go` to handle `SourceSnapshotRef` pointer semantics (`*string`) cleanly via `direct.LazyPtr` without modifying shared generator tooling.
+  - Implemented `OntapSource_FromProto` and `OntapSource_ToProto` in `netappbackup_mapper.go` mapping `StoragePoolRef` via `direct.LazyPtr`, `VolumeUuid`, and `SnapshotUuid`.
+- **Verification**:
+  - Re-recorded `alpha-missingfields.txt` for `NetAppBackup`.
+  - Added unit test coverage for `OntapSource` and `SourceSnapshotRef` in `pkg/controller/direct/netapp/netappbackup_mapper_test.go`.
+  - Verified all apichecks, gcpurls, resourcefixture, and netapp unit tests pass cleanly.
+
+### [2026-12-10] NetAppSnapshot Greenfield Direct Controller
+- **Context**: Implementing direct controller, E2E fixtures, and fuzzer for Greenfield resource `NetAppSnapshot` (`netapp.cnrm.cloud.google.com/v1alpha1`).
+- **Controller & Fuzzer Generation**:
+  - Autogenerated controller and fuzzer using `dev/tools/controllerbuilder` (`generate-controller` and `generate-fuzzer` with `--prepopulate-resource` and `--proto-source-path` pointing to pinned googleapis descriptor).
+  - Updated `pkg/controller/resourceconfig/static_config.go` via `dev/tasks/generate_static_config.py`.
+  - Updated `Export` in `SnapshotAdapter` to set `u.SetName(a.id.Snapshot)` for canonical KRM object naming.
+  - Round-trip fuzzer tests (`FOCUS=NetAppSnapshot go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers`) passed cleanly.
+- **Fixtures & Live GCP Recording**:
+  - Created `netappsnapshot-minimal` (minimal required `parentRef` in `create.yaml` and added `description` in `update.yaml`) and `netappsnapshot-maximal` (populating `parentRef`, `description`, and `labels`, modifying `description` and `labels` in `update.yaml`).
+  - Included `NetAppStoragePool` and `NetAppVolume` dependencies in `us-central1`.
+  - Recorded against real GCP with `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`.
+  - Both fixtures passed all 7 automated checks (V1 through V7) in `_http_report.md` with complete and clean CREATE -> UPDATE -> RE-RECONCILE -> DELETE lifecycles.
+  - Re-recorded `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` verifying complete coverage for `description`, `labels`, and `parentRef`.
+
+### [2026-12-10] NetAppBackup Greenfield Direct Controller
+- **Context**: Greenfield Step 2 implementation (direct controller, fuzzer, and E2E fixtures recorded against real GCP) for `NetAppBackup` (`netapp.cnrm.cloud.google.com/v1alpha1`).
+- **Generation & Fuzzer**:
+  - Generated deterministic controller and fuzzer via `controllerbuilder generate-controller` and `generate-fuzzer --prepopulate-resource`.
+  - Configured `f.SpecField(".ontap_source")` in `netappbackup_fuzzer.generated.go` to handle the spec field `ontapSource` during round-trip fuzzing. Verified 200-seed round-trip tests pass.
+  - Registered `NetAppBackup` in `pkg/controller/resourceconfig/static_config.go` using `dev/tasks/generate_static_config.py`.
+- **GCP NetApp Volumes API Behaviors & Normalization**:
+  - `source_volume` / `source_snapshot` Project Number vs Project ID: GCP returns `source_volume` and `source_snapshot` populated with the GCP project number (`projects/<number>/...`) instead of the project ID. In addition, `source_volume` and `source_snapshot` are create-only immutable fields in GCP NetApp Backup API; including `source_volume` in `updateMask` causes GCP to fail with `400: invalid update_mask path "source_volume"`.
+  - Added a `normalize` callback to `common.CompareGreenfieldSpec` in `BackupAdapter.Update` that checks whether the location and volume name (or snapshot name) match between desired and actual. When they match, `normalize` aligns the desired proto field to the actual value, avoiding false diffs and invalid `updateMask` paths.
+- **Fixtures & Real GCP Verification**:
+  - Created `netappbackup-minimal` and `netappbackup-maximal` fixtures under `pkg/test/resourcefixture/testdata/basic/netapp/v1alpha1/netappbackup/` with dependencies (`NetAppBackupVault`, `NetAppStoragePool`, and `NetAppVolume` with `backupConfig.backupVaultRef`).
+  - Recorded golden HTTP logs and KRM objects against real GCP (`RECORD_AUDIT_PROBE=1 ./hack/record-gcp`).
+  - Both minimal and maximal fixtures passed all 7 automated checks (V1 through V7) in `_http_report.md` with complete and clean CREATE -> UPDATE (mutating description and labels) -> RE-RECONCILE -> DELETE lifecycles.
+

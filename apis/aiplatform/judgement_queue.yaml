@@ -1359,6 +1359,42 @@ entries:
     status: resolved
     resolution: accepted
     note: generated wrapper Value is standard KRM representation in direct controllers
+  - kind: AIPlatformMetadataSchema
+    group: aiplatform.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: resolved
+    resolution: edited
+    note: triaged all findings; modelled parentRef as *vertexaiv1beta1.MetadataStoreRef, removed projectRef and location, and verified identity and references.
+  - kind: AIPlatformMetadataSchema
+    group: aiplatform.cnrm.cloud.google.com
+    reason: identity-root-unknown
+    detail: pattern "projects/{project}/locations/{location}/metadataStores/{metadata_store}/metadataSchemas/{metadata_schema}" contains ancestor segment(s) metadataStores/{metadata_store} with no matching reference or field on AIPlatformMetadataSchemaSpec
+    status: resolved
+    resolution: edited
+    note: resolved by modelling spec.parentRef (*vertexaiv1beta1.MetadataStoreRef) per single-parent rule.
+  - kind: AIPlatformMetadataSchema
+    group: aiplatform.cnrm.cloud.google.com
+    reason: identity-server-generated-id
+    detail: proto marks the resource .name field OUTPUT_ONLY; confirm whether the resource ID is server-generated or client-specified via a Create request *_id parameter
+    status: resolved
+    resolution: accepted
+    note: CreateMetadataSchemaRequest supports client-specified metadata_schema_id; implements IdentityV2.
+  - kind: AIPlatformMetadataSchema
+    group: aiplatform.cnrm.cloud.google.com
+    reason: parent-ref-not-modelled
+    detail: the parent is projects/{project}/locations/{location}/metadataStores/{metadata_store}, and no MetadataStoreRef type exists to point at; add the parent resource first, then model this as a reference
+    status: resolved
+    resolution: edited
+    note: reused existing vertexaiv1beta1.MetadataStoreRef and modelled spec.parentRef (*vertexaiv1beta1.MetadataStoreRef) per single-parent rule.
+  - kind: AIPlatformMetadataSchema
+    group: aiplatform.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: the parent is projects/{project}/locations/{location}/metadataStores/{metadata_store}, which already names the location; a reference to it could replace location and the root reference
+    status: resolved
+    resolution: edited
+    note: replaced projectRef and location with required spec.parentRef (*vertexaiv1beta1.MetadataStoreRef) per single-parent rule.
   - kind: AIPlatformModelMonitor
     group: aiplatform.cnrm.cloud.google.com
     reason: untriaged-bulk-generation

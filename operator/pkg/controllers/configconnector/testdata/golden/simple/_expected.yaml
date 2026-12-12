@@ -4100,6 +4100,18 @@ rules:
   - patch
   - delete
 - apiGroups:
+  - servicemanagement.cnrm.cloud.google.com
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - watch
+  - create
+  - update
+  - patch
+  - delete
+- apiGroups:
   - servicenetworking.cnrm.cloud.google.com
   resources:
   - '*'
@@ -5903,6 +5915,14 @@ rules:
   - watch
 - apiGroups:
   - servicedirectory.cnrm.cloud.google.com
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - servicemanagement.cnrm.cloud.google.com
   resources:
   - '*'
   verbs:

@@ -15,19 +15,30 @@
 package mockdataform
 
 import (
+	"strings"
+
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockgcpregistry"
 )
 
 var _ mockgcpregistry.SupportsNormalization = &MockService{}
 
 func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.NormalizingVisitor) {
+	if !strings.Contains(url, "dataform") {
+		return
+	}
+
 	replacements.ReplacePath(".createTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".updateTime", mockgcpregistry.PlaceholderTimestamp)
+
+	replacements.ReplacePath(".status.observedState.creatorIAMPrincipal", "user:user@example.com")
+	replacements.ReplacePath(".creatorIamPrincipal", "user:user@example.com")
+	replacements.ReplacePath(".response.creatorIamPrincipal", "user:user@example.com")
 
 	// Strip the volatile and dynamic internalMetadata fields
 	replacements.RemovePath(".internalMetadata")
 	replacements.RemovePath(".response.internalMetadata")
 	replacements.RemovePath(".teamFolders[].internalMetadata")
+	replacements.RemovePath(".status.observedState.internalMetadata")
 }
 
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {

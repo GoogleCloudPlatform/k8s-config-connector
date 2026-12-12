@@ -1,4 +1,33 @@
+# Phase: CREATE
+GET https://firebase.googleapis.com/v1beta1/projects/${projectId}?alt=json&prettyPrint=false
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "${projectId}",
+  "etag": "abcdef0123A=",
+  "name": "projects/${projectId}",
+  "projectId": "${projectId}",
+  "projectNumber": "${projectNumber}",
+  "resources": {
+    "hostingSite": "${projectId}"
+  },
+  "state": "ACTIVE"
+}
+
+---
+
 GET https://firebasehosting.googleapis.com/v1beta1/projects/${projectId}/sites/site-${uniqueId}?alt=json&prettyPrint=false
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 404 Not Found
 Content-Type: application/json; charset=UTF-8
@@ -22,6 +51,7 @@ X-Xss-Protection: 0
 
 POST https://firebasehosting.googleapis.com/v1beta1/projects/${projectId}/sites?alt=json&prettyPrint=false&siteId=site-${uniqueId}
 Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 {}
 
@@ -43,7 +73,9 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 GET https://firebasehosting.googleapis.com/v1beta1/projects/${projectId}/sites/site-${uniqueId}?alt=json&prettyPrint=false
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -64,6 +96,7 @@ X-Xss-Protection: 0
 ---
 
 DELETE https://firebasehosting.googleapis.com/v1beta1/projects/${projectId}/sites/site-${uniqueId}?alt=json&prettyPrint=false
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -76,3 +109,30 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {}
+
+---
+
+GET https://firebase.googleapis.com/v1beta1/projects/${projectId}?alt=json&prettyPrint=false
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "${projectId}",
+  "etag": "abcdef0123A=",
+  "name": "projects/${projectId}",
+  "projectId": "${projectId}",
+  "projectNumber": "${projectNumber}",
+  "resources": {
+    "hostingSite": "${projectId}"
+  },
+  "state": "ACTIVE"
+}

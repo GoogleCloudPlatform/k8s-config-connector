@@ -295,6 +295,15 @@ func NormalizeDynamicIDs(s string) string {
 				lines[i] = "  caisURL: unknown"
 			}
 		}
+		// Normalize CCInsightsPhraseMatcher IDs: locations/.../phraseMatchers/<phraseMatcherId>
+		// Since it has a server-generated ID, we normalize it to unknown to match static unit tests consistently.
+		if idx := strings.Index(line, "/phraseMatchers/"); idx != -1 && strings.Contains(line, "contactcenterinsights") {
+			if strings.HasPrefix(strings.TrimSpace(line), "- ") {
+				lines[i] = "- caisURL: unknown"
+			} else {
+				lines[i] = "  caisURL: unknown"
+			}
+		}
 		// Normalize DiscoveryEngineSitemap IDs: locations/.../sitemaps/<sitemapId>
 		// Since it has a server-generated ID, we normalize it to unknown to match static unit tests consistently.
 		if idx := strings.Index(line, "/sitemaps/"); idx != -1 && strings.Contains(line, "discoveryengine") {
@@ -422,6 +431,15 @@ func NormalizeDynamicIDs(s string) string {
 		// Normalize DialogflowCXTool IDs: locations/.../agents/.../tools/<toolId>
 		// Since it has a server-generated ID, we normalize it to unknown to match static unit tests consistently.
 		if idx := strings.Index(line, "/tools/"); idx != -1 && strings.Contains(line, "dialogflow") {
+			if strings.HasPrefix(strings.TrimSpace(line), "- ") {
+				lines[i] = "- caisURL: unknown"
+			} else {
+				lines[i] = "  caisURL: unknown"
+			}
+		}
+		// Normalize DialogflowCXGenerativeSetting IDs: locations/.../agents/.../generativeSettings
+		// Since its parent agent has a server-generated ID, we normalize it to unknown to match static unit tests consistently.
+		if strings.Contains(line, "/generativeSettings") && strings.Contains(line, "dialogflow") {
 			if strings.HasPrefix(strings.TrimSpace(line), "- ") {
 				lines[i] = "- caisURL: unknown"
 			} else {

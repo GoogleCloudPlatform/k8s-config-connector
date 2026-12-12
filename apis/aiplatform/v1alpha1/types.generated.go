@@ -48,6 +48,7 @@
 // resource: AIPlatformRAGEngineConfig:RagEngineConfig
 // resource: AIPlatformAgentAnomalyDetectionScope:AgentAnomalyDetectionScope
 // resource: AIPlatformRAGFile:RagFile
+// resource: AIPlatformMetadataSchema:MetadataSchema
 
 package v1alpha1
 

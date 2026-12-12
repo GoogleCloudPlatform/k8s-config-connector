@@ -37,8 +37,29 @@ ${CONTROLLERBUILDER} generate-types \
   --api-version testing.cnrm.cloud.google.com/v1alpha1 \
   --resource TestingDeviceSession:DeviceSession
 
+${CONTROLLERBUILDER} generate-types \
+  --service google.devtools.testing.v1 \
+  --api-version testing.cnrm.cloud.google.com/v1alpha1 \
+  --include-skipped-output \
+  --resource TestingTestMatrix:TestMatrix \
+  --prepopulate-resource
+
+${CONTROLLERBUILDER} generate-identity \
+  --service google.devtools.testing.v1 \
+  --api-version testing.cnrm.cloud.google.com/v1alpha1 \
+  --resource TestingTestMatrix:TestMatrix
+
+${CONTROLLERBUILDER} generate-mapper \
+  --service google.devtools.testing.v1 \
+  --api-version testing.cnrm.cloud.google.com/v1alpha1 \
+  --prepopulate-resource
+
 cd ${REPO_ROOT}
-dev/tasks/generate-crds
+if [[ -z "${SKIP_GENERATE_CRDS:-}" ]]; then
+  dev/tasks/generate-crds
+fi
+
+go run -mod=readonly golang.org/x/tools/cmd/goimports@${GOLANG_X_TOOLS_VERSION} -w apis/testing/v1alpha1/
 
 if [ -d "${REPO_ROOT}/pkg/controller/direct/testing" ]; then
   go run -mod=readonly golang.org/x/tools/cmd/goimports@${GOLANG_X_TOOLS_VERSION} -w pkg/controller/direct/testing/

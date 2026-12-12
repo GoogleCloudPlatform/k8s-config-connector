@@ -38,6 +38,38 @@ EOF
 
 sed -i 's/{project=projects\/\*}:addFirebase/{name=projects\/\*}:addFirebase/' ${REPO_ROOT}/mockgcp/apis/mockgcp/cloud/firebase/v1beta1/service.proto
 
+# Spanner patches
+
+go run . --file ${REPO_ROOT}/mockgcp/third_party/googleapis/google/spanner/admin/instance/v1/spanner_instance_admin.proto --message AutoscalingTargets --mode append <<EOF
+
+  // Optional. The target total cpu utilization percentage that the autoscaler
+  // should be trying to achieve for the instance. This number is on a scale
+  // from 0 (no utilization) to 100 (full utilization). The valid range is
+  // [10, 90] inclusive.
+  int32 total_cpu_utilization_percent = 4;
+
+EOF
+
+go run . --file ${REPO_ROOT}/mockgcp/third_party/googleapis/google/spanner/admin/instance/v1/spanner_instance_admin.proto --message AutoscalingConfigOverrides --mode append <<EOF
+
+  // Optional. If specified, overrides the
+  // autoscaling target \`total_cpu_utilization_percent\`
+  // in the top-level autoscaling configuration for the selected replicas.
+  int32 autoscaling_target_total_cpu_utilization_percent = 4;
+
+  // Optional. If true, disables high priority CPU autoscaling for the
+  // selected replicas and ignores
+  // [high_priority_cpu_utilization_percent][google.spanner.admin.instance.v1.AutoscalingConfig.AutoscalingTargets.high_priority_cpu_utilization_percent]
+  // in the top-level autoscaling configuration.
+  bool disable_high_priority_cpu_autoscaling = 5;
+
+  // Optional. If true, disables total CPU autoscaling for the selected
+  // replicas and ignores
+  // [total_cpu_utilization_percent][google.spanner.admin.instance.v1.AutoscalingConfig.AutoscalingTargets.total_cpu_utilization_percent]
+  // in the top-level autoscaling configuration.
+  bool disable_total_cpu_autoscaling = 6;
+
+EOF
 
 # SQL patches
 
@@ -429,6 +461,22 @@ go run . --file ${REPO_ROOT}/mockgcp/third_party/googleapis/google/container/v1b
   // Each registry_hosts represents a hosts.toml file.
   // At most 25 registry_hosts are allowed.
   repeated RegistryHostConfig registry_hosts = 3;
+EOF
+
+go run . --file ${REPO_ROOT}/mockgcp/third_party/googleapis/google/container/v1beta1/cluster_service.proto --message MaintenanceExclusionOptions --mode append <<'EOF'
+
+  // EndTimeBehavior specifies the behavior of the exclusion end time.
+  enum EndTimeBehavior {
+    // END_TIME_BEHAVIOR_UNSPECIFIED is the default behavior, which is fixed
+    // end time.
+    END_TIME_BEHAVIOR_UNSPECIFIED = 0;
+
+    // UNTIL_END_OF_SUPPORT means the exclusion will be in effect until the
+    // end of the support of the cluster's current version.
+    UNTIL_END_OF_SUPPORT = 1;
+  }
+
+  EndTimeBehavior end_time_behavior = 2;
 EOF
 
 

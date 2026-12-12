@@ -161,6 +161,76 @@ entries:
     status: resolved
     resolution: accepted
     note: confirmed selfLink is server-defined URL and belongs in observedState
+  - kind: ComputeGlobalFrontendSetting
+    group: compute.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: resolved
+    resolution: edited
+    note: triaged all findings, finalized singleton identity, removed location/resourceID, moved description to observedState, and verified KRM types
+  - kind: ComputeGlobalFrontendSetting
+    group: compute.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: the proto declares no google.api.resource pattern, so the page for this resource could not be derived; this is a guess at the API's REST reference, find the resource in it
+    status: resolved
+    resolution: edited
+    note: updated resource-docs URL to official REST reference https://cloud.google.com/compute/docs/reference/rest/v1/globalFrontendSettings
+  - kind: ComputeGlobalFrontendSetting
+    group: compute.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-parent-unknown
+    detail: the proto declares no google.api.resource, so the parent shape is unknown; drop location if the resource is not regional
+    status: resolved
+    resolution: edited
+    note: removed spec.location as resource is global and parented by project (projects/{project}/global/globalFrontendSettings)
+  - kind: ComputeGlobalFrontendSetting
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.creationTimestamp
+    reason: server-set-field-placed
+    detail: 'moved to ObservedState because its name is on the server-set allowlist, not because the proto says so: no field on this message carries field_behavior. Confirm GCP sets this field instead of a user'
+    status: resolved
+    resolution: accepted
+    note: confirmed creationTimestamp is server-set output-only RFC3339 timestamp
+  - kind: ComputeGlobalFrontendSetting
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.description
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.description. Move the field to .status.observedState.description if it is confirmed output only. Proto comment: Output only. [Output Only] An optional description of this resource.'
+    status: resolved
+    resolution: edited
+    note: moved description from spec to observedState as confirmed output-only by proto comment
+  - kind: ComputeGlobalFrontendSetting
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.etag
+    reason: server-set-field-placed
+    detail: 'moved to ObservedState because its name is on the server-set allowlist, not because the proto says so: no field on this message carries field_behavior. Confirm GCP sets this field instead of a user'
+    status: resolved
+    resolution: accepted
+    note: confirmed etag is server-set for optimistic locking and belongs in observedState
+  - kind: ComputeGlobalFrontendSetting
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.id
+    reason: server-set-field-placed
+    detail: 'moved to ObservedState because its name is on the server-set allowlist, not because the proto says so: no field on this message carries field_behavior. Confirm GCP sets this field instead of a user'
+    status: resolved
+    resolution: accepted
+    note: confirmed id is server-defined unique identifier
+  - kind: ComputeGlobalFrontendSetting
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.kind
+    reason: server-set-field-placed
+    detail: 'moved to ObservedState because its name is on the server-set allowlist, not because the proto says so: no field on this message carries field_behavior. Confirm GCP sets this field instead of a user'
+    status: resolved
+    resolution: accepted
+    note: confirmed kind is server-set type identifier
+  - kind: ComputeGlobalFrontendSetting
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.selfLink
+    reason: server-set-field-placed
+    detail: 'moved to ObservedState because its name is on the server-set allowlist, not because the proto says so: no field on this message carries field_behavior. Confirm GCP sets this field instead of a user'
+    status: resolved
+    resolution: accepted
+    note: confirmed selfLink is server-defined URL
   - kind: ComputeGlobalVMExtensionPolicy
     group: compute.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
@@ -805,6 +875,46 @@ entries:
     status: resolved
     resolution: edited
     note: confirmed output-only per proto comment and moved to status.observedState.zone
+  - kind: ComputeInstanceSetting
+    group: compute.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: open
+  - kind: ComputeInstanceSetting
+    group: compute.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: the proto declares no google.api.resource pattern, so the page for this resource could not be derived; this is a guess at the API's REST reference, find the resource in it
+    status: open
+  - kind: ComputeInstanceSetting
+    group: compute.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-parent-unknown
+    detail: the proto declares no google.api.resource, so the parent shape is unknown; drop location if the resource is not regional
+    status: open
+  - kind: ComputeInstanceSetting
+    group: compute.cnrm.cloud.google.com
+    field: .spec.zone
+    reason: location-or-parent-ref
+    detail: proto defines a zone field in Spec; confirm whether it should be a reference, replaced by a parent reference, or kept as a plain string
+    status: open
+  - kind: ComputeInstanceSetting
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.kind
+    reason: server-set-field-placed
+    detail: 'moved to ObservedState because its name is on the server-set allowlist, not because the proto says so: no field on this message carries field_behavior. Confirm GCP sets this field instead of a user'
+    status: open
+  - kind: ComputeInstanceSetting
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.metadata.kind
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.metadata.kind. Move the field to .status.observedState.metadata.kind if it is confirmed output only. Proto comment: [Output Only] Type of the resource. Always compute#metadata for metadata.'
+    status: open
+  - kind: ComputeInstanceSetting
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.zone
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.zone. Move the field to .status.observedState.zone if it is confirmed output only. Proto comment: [Output Only] URL of the zone where the resource resides You must specify this field as part of the HTTP request URL. It is not settable as a field in the request body.'
+    status: open
   - kind: ComputeInstantSnapshot
     group: compute.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
@@ -1639,6 +1749,124 @@ entries:
     status: resolved
     resolution: accepted
     note: confirmed output-only; already placed in status.observedState.selfLink
+  - kind: ComputePreviewFeature
+    group: compute.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: resolved
+    resolution: edited
+    note: triaged judgement queue, updated references, removed location, moved output-only fields to observedState, and finalized KRM types
+  - kind: ComputePreviewFeature
+    group: compute.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: the proto declares no google.api.resource pattern, so the page for this resource could not be derived; this is a guess at the API's REST reference, find the resource in it
+    status: resolved
+    resolution: edited
+    note: updated resource docs link to https://cloud.google.com/compute/docs/reference/rest/v1/previewFeatures and removed guess annotation
+  - kind: ComputePreviewFeature
+    group: compute.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-parent-unknown
+    detail: the proto declares no google.api.resource, so the parent shape is unknown; drop location if the resource is not regional
+    status: resolved
+    resolution: edited
+    note: removed spec.location because ComputePreviewFeature is a global resource parented by project
+  - kind: ComputePreviewFeature
+    group: compute.cnrm.cloud.google.com
+    field: .spec.rolloutOperation.rolloutInput.name
+    reason: possible-reference-by-description
+    detail: the description has the resource-name template "projects//locations/global/rolloutPlans/"
+    status: resolved
+    resolution: edited
+    note: converted to rolloutPlanRef (*ComputeRolloutPlanRef)
+  - kind: ComputePreviewFeature
+    group: compute.cnrm.cloud.google.com
+    field: .spec.status
+    reason: possible-status-field-in-spec
+    detail: status was generated in the Spec because the proto does not mark it OUTPUT_ONLY; confirm whether it is user-configurable desired state, a duplicate of spec.resourceID, or belongs in status.observedState
+    status: resolved
+    resolution: edited
+    note: moved output-only status field from spec to status.observedState
+  - kind: ComputePreviewFeature
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.creationTimestamp
+    reason: server-set-field-placed
+    detail: 'moved to ObservedState because its name is on the server-set allowlist, not because the proto says so: no field on this message carries field_behavior. Confirm GCP sets this field instead of a user'
+    status: resolved
+    resolution: accepted
+    note: confirmed creationTimestamp is server-set output-only field in GCP
+  - kind: ComputePreviewFeature
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.description
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.description. Move the field to .status.observedState.description if it is confirmed output only. Proto comment: Output only. [Output Only] Description of the feature.'
+    status: resolved
+    resolution: edited
+    note: confirmed description is output-only per proto comment; moved from spec to status.observedState
+  - kind: ComputePreviewFeature
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.id
+    reason: server-set-field-placed
+    detail: 'moved to ObservedState because its name is on the server-set allowlist, not because the proto says so: no field on this message carries field_behavior. Confirm GCP sets this field instead of a user'
+    status: resolved
+    resolution: accepted
+    note: confirmed id is server-set output-only unique identifier
+  - kind: ComputePreviewFeature
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.kind
+    reason: server-set-field-placed
+    detail: 'moved to ObservedState because its name is on the server-set allowlist, not because the proto says so: no field on this message carries field_behavior. Confirm GCP sets this field instead of a user'
+    status: resolved
+    resolution: accepted
+    note: confirmed kind is server-set output-only type discriminator
+  - kind: ComputePreviewFeature
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.selfLink
+    reason: server-set-field-placed
+    detail: 'moved to ObservedState because its name is on the server-set allowlist, not because the proto says so: no field on this message carries field_behavior. Confirm GCP sets this field instead of a user'
+    status: resolved
+    resolution: accepted
+    note: confirmed selfLink is server-set output-only URL
+  - kind: ComputePreviewFeature
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.status
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.status. Move the field to .status.observedState.status if it is confirmed output only. Proto comment: Output only. [Output only] Status of the feature.'
+    status: resolved
+    resolution: edited
+    note: confirmed status is output-only per proto comment; moved from spec to status.observedState
+  - kind: ComputePreviewFeature
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.status.description
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.status.description. Move the field to .status.observedState.status.description if it is confirmed output only. Proto comment: Output only. [Output Only] The description of the feature.'
+    status: resolved
+    resolution: accepted
+    note: confirmed status.description is output-only within PreviewFeatureStatus
+  - kind: ComputePreviewFeature
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.status.helpLink
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.status.helpLink. Move the field to .status.observedState.status.helpLink if it is confirmed output only. Proto comment: Output only. [Output Only] Link to the public documentation for the feature.'
+    status: resolved
+    resolution: accepted
+    note: confirmed status.helpLink is output-only within PreviewFeatureStatus
+  - kind: ComputePreviewFeature
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.status.releaseStatus.stage
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.status.releaseStatus.stage. Move the field to .status.observedState.status.releaseStatus.stage if it is confirmed output only. Proto comment: Output only. [Output Only] The stage of the feature. Check the Stage enum for the list of possible values.'
+    status: resolved
+    resolution: accepted
+    note: confirmed status.releaseStatus.stage is output-only within PreviewFeatureStatusReleaseStatus
+  - kind: ComputePreviewFeature
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.status.releaseStatus.updateDate
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.status.releaseStatus.updateDate. Move the field to .status.observedState.status.releaseStatus.updateDate if it is confirmed output only. Proto comment: Output only. The last date when a feature transitioned between ReleaseStatuses.'
+    status: resolved
+    resolution: accepted
+    note: confirmed status.releaseStatus.updateDate is output-only within PreviewFeatureStatusReleaseStatus
   - kind: ComputePublicAdvertisedPrefix
     group: compute.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
@@ -1865,6 +2093,85 @@ entries:
     status: resolved
     resolution: edited
     note: confirmed output-only per proto comment and moved to status.observedState.waves[].number
+  - kind: ComputeRoutePolicy
+    group: compute.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: resolved
+    resolution: edited
+    note: triaged spec and observedState fields; resolved parent as spec.parentRef (*computev1beta1.ComputeRouterRef), dropped location, documented resource docs link, and verified empty observedState
+  - kind: ComputeRoutePolicy
+    group: compute.cnrm.cloud.google.com
+    reason: empty-observedstate
+    detail: nothing was generated into status.observedState; the proto probably marks no field OUTPUT_ONLY, so output fields landed in the Spec. Decide what belongs in status
+    status: resolved
+    resolution: edited
+    note: RoutePolicy proto has no output-only fields; commented out ObservedState in Status
+  - kind: ComputeRoutePolicy
+    group: compute.cnrm.cloud.google.com
+    reason: identity-not-in-cai
+    detail: template "//compute.googleapis.com/projects/{project}/regions/{region}/routers/{router}/routePolicies/{routePolicy}" is not listed in docs/ai/metadata/cloudassetinventory_names.jsonl; verify the URL format or add an exception in pkg/gcpurls/registry_test.go
+    status: resolved
+    resolution: accepted
+    note: verified template against Compute Engine routers route policies REST URL path
+  - kind: ComputeRoutePolicy
+    group: compute.cnrm.cloud.google.com
+    reason: identity-root-unknown
+    detail: pattern "projects/{project}/regions/{region}/routers/{router}/routePolicies/{routePolicy}" contains ancestor segment(s) routers/{router} with no matching reference or field on ComputeRoutePolicySpec
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*computev1beta1.ComputeRouterRef); removed ProjectRef and Location
+  - kind: ComputeRoutePolicy
+    group: compute.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: the proto declares no google.api.resource pattern, so the page for this resource could not be derived; this is a guess at the API's REST reference, find the resource in it
+    status: resolved
+    resolution: edited
+    note: set resource docs link to https://cloud.google.com/compute/docs/reference/rest/v1/routers/getRoutePolicy
+  - kind: ComputeRoutePolicy
+    group: compute.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-parent-unknown
+    detail: the proto declares no google.api.resource, so the parent shape is unknown; drop location if the resource is not regional
+    status: resolved
+    resolution: edited
+    note: removed spec.location; parent ComputeRouter names the region
+  - kind: ComputeSnapshotSetting
+    group: compute.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: resolved
+    resolution: edited
+    note: triaged spec and status fields; resolved location, docs link, output-only fields, and message map
+  - kind: ComputeSnapshotSetting
+    group: compute.cnrm.cloud.google.com
+    reason: empty-observedstate
+    detail: nothing was generated into status.observedState; the proto probably marks no field OUTPUT_ONLY, so output fields landed in the Spec. Decide what belongs in status
+    status: resolved
+    resolution: edited
+    note: proto SnapshotSettings has no output-only fields; kept ObservedState commented out
+  - kind: ComputeSnapshotSetting
+    group: compute.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: the proto declares no google.api.resource pattern, so the page for this resource could not be derived; this is a guess at the API's REST reference, find the resource in it
+    status: resolved
+    resolution: edited
+    note: set resource docs link to https://cloud.google.com/compute/docs/reference/rest/v1/snapshotSettings
+  - kind: ComputeSnapshotSetting
+    group: compute.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-parent-unknown
+    detail: the proto declares no google.api.resource, so the parent shape is unknown; drop location if the resource is not regional
+    status: resolved
+    resolution: edited
+    note: removed spec.location as ComputeSnapshotSetting is a global singleton resource under projects/{project}
+  - kind: ComputeSnapshotSetting
+    group: compute.cnrm.cloud.google.com
+    field: .spec.storageLocation.locations
+    reason: message-map-derived
+    detail: derived as map[string]SnapshotSettingsStorageLocationSettingsStorageLocationPreference from proto google.cloud.compute.v1.SnapshotSettingsStorageLocationSettingsStorageLocationPreference; verify Go type and mapping
+    status: resolved
+    resolution: accepted
   - kind: ComputeStoragePool
     group: compute.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
@@ -2260,3 +2567,192 @@ entries:
     status: resolved
     resolution: edited
     note: confirmed output-only per proto comment and moved to status.observedState.updateTimestamp
+  - kind: ComputeWireGroup
+    group: compute.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: resolved
+    resolution: edited
+    note: triaged fields; modelled parent as spec.parentRef (*ComputeCrossSiteNetworkRef), moved output-only fields (reconciling, topology, wires) to observedState, converted interconnect to interconnectRef (*ComputeInterconnectRef), verified doc link and server-set fields
+  - kind: ComputeWireGroup
+    group: compute.cnrm.cloud.google.com
+    reason: identity-root-unknown
+    detail: pattern "projects/{project}/global/crossSiteNetworks/{crossSiteNetwork}/wireGroups/{wireGroup}" contains ancestor segment(s) crossSiteNetworks/{crossSiteNetwork} with no matching reference or field on ComputeWireGroupSpec
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*ComputeCrossSiteNetworkRef); removed ProjectRef and Location
+  - kind: ComputeWireGroup
+    group: compute.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: the proto declares no google.api.resource pattern, so the page for this resource could not be derived; this is a guess at the API's REST reference, find the resource in it
+    status: resolved
+    resolution: edited
+    note: updated resource-docs URL to https://cloud.google.com/compute/docs/reference/rest/v1/wireGroups
+  - kind: ComputeWireGroup
+    group: compute.cnrm.cloud.google.com
+    field: .spec.endpoints
+    reason: message-map-derived
+    detail: derived as map[string]WireGroupEndpoint from proto google.cloud.compute.v1.WireGroupEndpoint; verify Go type and mapping
+    status: resolved
+    resolution: accepted
+    note: verified map[string]WireGroupEndpoint mapping
+  - kind: ComputeWireGroup
+    group: compute.cnrm.cloud.google.com
+    field: .spec.endpoints.KEY.interconnects
+    reason: message-map-derived
+    detail: derived as map[string]WireGroupEndpointInterconnect from proto google.cloud.compute.v1.WireGroupEndpointInterconnect; verify Go type and mapping
+    status: resolved
+    resolution: accepted
+    note: verified map[string]WireGroupEndpointInterconnect mapping
+  - kind: ComputeWireGroup
+    group: compute.cnrm.cloud.google.com
+    field: .spec.endpoints.KEY.interconnects.KEY.interconnect
+    reason: possible-reference-by-description
+    detail: the description has the resource-name template "projects/PROJECT_ID/global/interconnects/NAME"
+    status: resolved
+    resolution: edited
+    note: converted to interconnectRef (*ComputeInterconnectRef)
+  - kind: ComputeWireGroup
+    group: compute.cnrm.cloud.google.com
+    field: .spec.endpoints.KEY.interconnects.KEY.interconnect
+    reason: possible-reference-by-sibling
+    detail: the name matches ComputeInterconnect, a resource this service declares; confirm whether it should be a reference
+    status: resolved
+    resolution: edited
+    note: converted to interconnectRef (*ComputeInterconnectRef)
+  - kind: ComputeWireGroup
+    group: compute.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-parent-unknown
+    detail: the proto declares no google.api.resource, so the parent shape is unknown; drop location if the resource is not regional
+    status: resolved
+    resolution: edited
+    note: removed Location and ProjectRef in favor of spec.parentRef (*ComputeCrossSiteNetworkRef)
+  - kind: ComputeWireGroup
+    group: compute.cnrm.cloud.google.com
+    field: .spec.reconciling
+    reason: possible-status-field-in-spec
+    detail: reconciling was generated in the Spec because the proto does not mark it OUTPUT_ONLY; confirm whether it is user-configurable desired state, a duplicate of spec.resourceID, or belongs in status.observedState
+    status: resolved
+    resolution: edited
+    note: moved output-only field from spec.reconciling to status.observedState.reconciling
+  - kind: ComputeWireGroup
+    group: compute.cnrm.cloud.google.com
+    field: .spec.wires[].endpoints[].interconnect
+    reason: possible-reference-by-sibling
+    detail: the name matches ComputeInterconnect, a resource this service declares; confirm whether it should be a reference
+    status: resolved
+    resolution: not-applicable
+    note: field is in status.observedState (wires is output-only); ObservedState retains raw GCP string
+  - kind: ComputeWireGroup
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.creationTimestamp
+    reason: server-set-field-placed
+    detail: 'moved to ObservedState because its name is on the server-set allowlist, not because the proto says so: no field on this message carries field_behavior. Confirm GCP sets this field instead of a user'
+    status: resolved
+    resolution: accepted
+    note: confirmed creationTimestamp is server-set output-only field
+  - kind: ComputeWireGroup
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.id
+    reason: server-set-field-placed
+    detail: 'moved to ObservedState because its name is on the server-set allowlist, not because the proto says so: no field on this message carries field_behavior. Confirm GCP sets this field instead of a user'
+    status: resolved
+    resolution: accepted
+    note: confirmed id is server-set output-only field
+  - kind: ComputeWireGroup
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.kind
+    reason: server-set-field-placed
+    detail: 'moved to ObservedState because its name is on the server-set allowlist, not because the proto says so: no field on this message carries field_behavior. Confirm GCP sets this field instead of a user'
+    status: resolved
+    resolution: accepted
+    note: confirmed kind is server-set output-only field
+  - kind: ComputeWireGroup
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.reconciling
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.reconciling. Move the field to .status.observedState.reconciling if it is confirmed output only. Proto comment: Output only. [Output Only] Indicates whether there are wire changes yet to be processed.'
+    status: resolved
+    resolution: edited
+    note: moved output-only field from spec.reconciling to status.observedState.reconciling
+  - kind: ComputeWireGroup
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.selfLink
+    reason: server-set-field-placed
+    detail: 'moved to ObservedState because its name is on the server-set allowlist, not because the proto says so: no field on this message carries field_behavior. Confirm GCP sets this field instead of a user'
+    status: resolved
+    resolution: accepted
+    note: confirmed selfLink is server-set output-only field
+  - kind: ComputeWireGroup
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.topology
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.topology. Move the field to .status.observedState.topology if it is confirmed output only. Proto comment: Output only. Topology details for the wire group configuration.'
+    status: resolved
+    resolution: edited
+    note: moved output-only field from spec.topology to status.observedState.topology
+  - kind: ComputeWireGroup
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.topology.endpoints
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.topology.endpoints. Move the field to .status.observedState.topology.endpoints if it is confirmed output only. Proto comment: Output only. Topology details for all endpoints in the wire group.'
+    status: resolved
+    resolution: edited
+    note: moved output-only field from spec.topology.endpoints to status.observedState.topology.endpoints
+  - kind: ComputeWireGroup
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.topology.endpoints[].city
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.topology.endpoints[].city. Move the field to .status.observedState.topology.endpoints[].city if it is confirmed output only. Proto comment: Output only. The InterconnectLocation.city (metropolitan area designator) that all interconnects are located in.'
+    status: resolved
+    resolution: edited
+    note: moved output-only field from spec.topology.endpoints[].city to status.observedState.topology.endpoints[].city
+  - kind: ComputeWireGroup
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.topology.endpoints[].label
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.topology.endpoints[].label. Move the field to .status.observedState.topology.endpoints[].label if it is confirmed output only. Proto comment: Output only. Endpoint label from the wire group.'
+    status: resolved
+    resolution: edited
+    note: moved output-only field from spec.topology.endpoints[].label to status.observedState.topology.endpoints[].label
+  - kind: ComputeWireGroup
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.wires
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.wires. Move the field to .status.observedState.wires if it is confirmed output only. Proto comment: Output only. The single/redundant wire(s) managed by the wire group.'
+    status: resolved
+    resolution: edited
+    note: moved output-only field from spec.wires to status.observedState.wires
+  - kind: ComputeWireGroup
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.wires[].adminEnabled
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.wires[].adminEnabled. Move the field to .status.observedState.wires[].adminEnabled if it is confirmed output only. Proto comment: Output only. [Output Only] Indicates whether the wire is enabled. When false, the wire is disabled. When true and when the wire group of the wire is also enabled, the wire is enabled. Defaults to true.'
+    status: resolved
+    resolution: edited
+    note: moved output-only field from spec.wires[].adminEnabled to status.observedState.wires[].adminEnabled
+  - kind: ComputeWireGroup
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.wires[].endpoints
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.wires[].endpoints. Move the field to .status.observedState.wires[].endpoints if it is confirmed output only. Proto comment: Output only. Wire endpoints are specific Interconnect connections.'
+    status: resolved
+    resolution: edited
+    note: moved output-only field from spec.wires[].endpoints to status.observedState.wires[].endpoints
+  - kind: ComputeWireGroup
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.wires[].label
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.wires[].label. Move the field to .status.observedState.wires[].label if it is confirmed output only. Proto comment: Output only. [Output Only] A label that identifies the wire. The format of this label combines the existing labels of the wire group endpoints and Interconnect connections used by this wire in alphabetical order as follows: `ENDPOINT_A+CONNECTION_A1,ENDPOINT_B+CONNECTION_B1`, where: - ENDPOINT_A and ENDPOINT_B: are the labels that you entered as map keys when you specified the wire group endpoint objects. - CONNECTION_A1 and CONNECTION_B1: are the labels that you entered as map keys when you specified the wire group Interconnect objects.'
+    status: resolved
+    resolution: edited
+    note: moved output-only field from spec.wires[].label to status.observedState.wires[].label
+  - kind: ComputeWireGroup
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.wires[].wireProperties
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.wires[].wireProperties. Move the field to .status.observedState.wires[].wireProperties if it is confirmed output only. Proto comment: Output only. [Output Only] Properties of the wire.'
+    status: resolved
+    resolution: edited
+    note: moved output-only field from spec.wires[].wireProperties to status.observedState.wires[].wireProperties

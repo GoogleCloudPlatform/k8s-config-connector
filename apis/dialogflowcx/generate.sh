@@ -52,6 +52,7 @@ ${CONTROLLERBUILDER} generate-types \
   --resource DialogflowCXIntent:Intent \
   --resource DialogflowCXGenerator:Generator \
   --resource DialogflowCXTool:Tool \
+  --resource DialogflowCXGenerativeSetting:GenerativeSettings \
   --prepopulate-resource
 
 ${CONTROLLERBUILDER} generate-identity \
@@ -63,7 +64,8 @@ ${CONTROLLERBUILDER} generate-identity \
   --resource DialogflowCXPage:Page \
   --resource DialogflowCXWebhook:Webhook \
   --resource DialogflowCXGenerator:Generator \
-  --resource DialogflowCXTool:Tool
+  --resource DialogflowCXTool:Tool \
+  --resource DialogflowCXGenerativeSetting:GenerativeSettings
 
 ${CONTROLLERBUILDER} generate-mapper \
   --service google.cloud.dialogflow.cx.v3 \

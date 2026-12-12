@@ -3,7 +3,8 @@ kind: RunJob
 metadata:
   name: runjob-binauthz-${uniqueId}
 spec:
-  binaryAuthorization: {}
+  binaryAuthorization:
+    useDefault: true
   launchStage: GA
   location: us-central1
   projectRef:

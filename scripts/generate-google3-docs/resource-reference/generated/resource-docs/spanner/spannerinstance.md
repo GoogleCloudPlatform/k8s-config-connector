@@ -92,6 +92,19 @@ title: "SpannerInstance"
 #### Schema
 ```yaml
 autoscalingConfig:
+  asymmetricAutoscalingOptions:
+  - overrides:
+      autoscalingLimits:
+        maxNodes: integer
+        maxProcessingUnits: integer
+        minNodes: integer
+        minProcessingUnits: integer
+      autoscalingTargetHighPriorityCPUUtilizationPercent: integer
+      autoscalingTargetTotalCPUUtilizationPercent: integer
+      disableHighPriorityCPUAutoscaling: boolean
+      disableTotalCPUAutoscaling: boolean
+    replicaSelection:
+      location: string
   autoscalingLimits:
     maxNodes: integer
     maxProcessingUnits: integer
@@ -100,10 +113,12 @@ autoscalingConfig:
   autoscalingTargets:
     highPriorityCpuUtilizationPercent: integer
     storageUtilizationPercent: integer
+    totalCPUUtilizationPercent: integer
 config: string
 defaultBackupScheduleType: string
 displayName: string
 edition: string
+instanceType: string
 labels:
   string: string
 numNodes: integer
@@ -126,6 +141,154 @@ resourceID: string
         <td>
             <p><code class="apitype">object</code></p>
             <p>Optional. The autoscaling configuration. Autoscaling is enabled if this field is set. When autoscaling is enabled, node_count and processing_units are treated as OUTPUT_ONLY fields and reflect the current compute capacity allocated to the instance.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>autoscalingConfig.asymmetricAutoscalingOptions</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">list (object)</code></p>
+            <p>Optional. Optional asymmetric autoscaling options.
+ Replicas matching the replica selection criteria will be autoscaled
+ independently from other replicas. The autoscaler will scale the replicas
+ based on the utilization of replicas identified by the replica selection.
+ Replica selections should not overlap with each other.
+
+ Other replicas (those do not match any replica selection) will be
+ autoscaled together and will have the same compute capacity allocated to
+ them.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>autoscalingConfig.asymmetricAutoscalingOptions[]</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p></p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>autoscalingConfig.asymmetricAutoscalingOptions[].overrides</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Optional. Overrides applied to the top-level autoscaling configuration for the selected replicas.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>autoscalingConfig.asymmetricAutoscalingOptions[].overrides.autoscalingLimits</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Optional. If specified, overrides the min/max limit in the top-level autoscaling configuration for the selected replicas.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>autoscalingConfig.asymmetricAutoscalingOptions[].overrides.autoscalingLimits.maxNodes</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">integer</code></p>
+            <p>Maximum number of nodes allocated to the instance. If set, this number should be greater than or equal to min_nodes.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>autoscalingConfig.asymmetricAutoscalingOptions[].overrides.autoscalingLimits.maxProcessingUnits</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">integer</code></p>
+            <p>Maximum number of processing units allocated to the instance. If set, this number should be multiples of 1000 and be greater than or equal to min_processing_units.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>autoscalingConfig.asymmetricAutoscalingOptions[].overrides.autoscalingLimits.minNodes</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">integer</code></p>
+            <p>Minimum number of nodes allocated to the instance. If set, this number should be greater than or equal to 1.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>autoscalingConfig.asymmetricAutoscalingOptions[].overrides.autoscalingLimits.minProcessingUnits</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">integer</code></p>
+            <p>Minimum number of processing units allocated to the instance. If set, this number should be multiples of 1000.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>autoscalingConfig.asymmetricAutoscalingOptions[].overrides.autoscalingTargetHighPriorityCPUUtilizationPercent</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">integer</code></p>
+            <p>Optional. If specified, overrides the autoscaling target high_priority_cpu_utilization_percent in the top-level autoscaling configuration for the selected replicas.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>autoscalingConfig.asymmetricAutoscalingOptions[].overrides.autoscalingTargetTotalCPUUtilizationPercent</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">integer</code></p>
+            <p>Optional. If specified, overrides the autoscaling target total_cpu_utilization_percent in the top-level autoscaling configuration for the selected replicas.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>autoscalingConfig.asymmetricAutoscalingOptions[].overrides.disableHighPriorityCPUAutoscaling</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">boolean</code></p>
+            <p>Optional. If specified, disables high priority CPU autoscaling for the selected replicas.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>autoscalingConfig.asymmetricAutoscalingOptions[].overrides.disableTotalCPUAutoscaling</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">boolean</code></p>
+            <p>Optional. If specified, disables total CPU autoscaling for the selected replicas.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>autoscalingConfig.asymmetricAutoscalingOptions[].replicaSelection</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Required. Selects the replicas to which this AsymmetricAutoscalingOption applies. Only read-only replicas are supported.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>autoscalingConfig.asymmetricAutoscalingOptions[].replicaSelection.location</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Required. Name of the location of the replicas (e.g., "us-central1").</p>
         </td>
     </tr>
     <tr>
@@ -210,6 +373,16 @@ resourceID: string
     </tr>
     <tr>
         <td>
+            <p><code>autoscalingConfig.autoscalingTargets.totalCPUUtilizationPercent</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">integer</code></p>
+            <p>Optional. The target total cpu utilization percentage that the autoscaler should be trying to achieve for the instance. This number is on a scale from 0 (no utilization) to 100 (full utilization). The valid range is [10, 90] inclusive.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
             <p><code>config</code></p>
             <p><i>Required</i></p>
         </td>
@@ -255,6 +428,16 @@ create a default backup schedule for new databases in the instance.</p>
         <td>
             <p><code class="apitype">string</code></p>
             <p>Optional. The `Edition` of the current instance. Currently accepted values are STANDARD, ENTERPRISE, ENTERPRISE_PLUS. If edition is unspecified, it has automatically upgraded to the lowest edition that matches your usage pattern.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>instanceType</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Optional. The `InstanceType` of the current instance. Currently accepted values are PROVISIONED or FREE_INSTANCE. Free instances are limited to 1 per project. Free instances can be upgraded to PROVISIONED instances, but PROVISIONED instances cannot be downgraded to free.</p>
         </td>
     </tr>
     <tr>

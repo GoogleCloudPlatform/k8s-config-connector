@@ -68,5 +68,44 @@
   5. Resolved `reference-not-representable` on `.spec.outputURI` as `accepted` because GCS paths cannot be decomposed into canonical references currently.
   6. Updated REST documentation links to `https://cloud.google.com/livestream/docs/reference/rest/v1/projects.locations.channels.clips` and service-docs to `https://cloud.google.com/livestream/docs/reference/rest`.
 
+### [2026-12-10] LiveStreamPool types and identity prepopulation
+- **Context**: Greenfield Step 1a prepopulation for `LiveStreamPool` (`livestream.cnrm.cloud.google.com/v1alpha1`).
+- **Findings**:
+  1. `LiveStreamPool` corresponds to proto `Pool` in `google.cloud.video.livestream.v1` with resource pattern `projects/{project}/locations/{location}/pools/{pool}`.
+  2. Configured `apis/livestream/generate.sh` with `LiveStreamPool:Pool` under `generate-types --prepopulate-resource`, `generate-identity`, and `generate-mapper --prepopulate-resource`.
+  3. Added `LiveStreamPool` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  4. Scaffolded direct KRM types, identity, reference, CRD, and `judgement_queue.yaml` entries (with `untriaged-bulk-generation` in `open` state).
+
+### [2026-12-10] LiveStreamPool types judgement triage
+- **Context**: Triaging judgement queue and finalizing KRM types, identity, and reference types for `LiveStreamPool` (`livestream.cnrm.cloud.google.com/v1alpha1`).
+- **Findings**:
+  1. `LiveStreamPool` is a regional project-parented resource with resource pattern `projects/{project}/locations/{location}/pools/{pool}`.
+  2. Modeled its parent by replacing separate `ProjectRef` and `Location` with inlined `*parent.ProjectAndLocationRef`.
+  3. Preserved `spec.labels` in `LiveStreamPoolSpec` as greenfield direct resources manage proto labels in Spec.
+  4. Converted `spec.networkConfig.peeredNetwork` from `*string` to `peeredNetworkRef *computerefs.ComputeNetworkRef` in `Pool_NetworkConfig` (moved to `livestreampool_types.go`), which automatically mapped cleanly in `mapper.generated.go`.
+  5. Updated REST documentation links to `https://cloud.google.com/livestream/docs/reference/rest/v1/projects.locations.pools` and service-docs to `https://cloud.google.com/livestream/docs/reference/rest`.
+  6. Resolved all `judgement_queue.yaml` entries for `LiveStreamPool`.
+
+### [2026-12-10] LiveStreamPool direct controller, fuzzer, and E2E fixtures
+- **Context**: Greenfield Step 2 implementation for `LiveStreamPool` (`livestream.cnrm.cloud.google.com/v1alpha1`).
+- **Findings**:
+  1. `LiveStreamPool` is a singleton per project/location resource with only `GetPool` and `UpdatePool` RPCs in GCP API (no CreatePool or DeletePool). It is auto-created as `projects/{project}/locations/{location}/pools/default` upon creation of the first input.
+  2. The resource is non-deletable in GCP, so `Delete` logs and removes the finalizer without error, and `LiveStreamPool` was added to `IsNonDeletable()` in `pkg/test/httplogreport/fixture/loader.go`.
+  3. LiveStream API's `UpdatePoolRequest` only permits `networkConfig` in `update_mask`. Sending `update_mask` containing `labels` results in `400: The request was invalid: labels can't be updated (field: update_mask)`. However, omitting `labels` from `update_mask` allows updating `labels` correctly. The controller filters out `labels` from `updateMask.Paths` before sending `UpdatePoolRequest`.
+  4. Tested and verified against real GCP in `us-east1` where `pools/default` operations complete in ~2-3 seconds, recording minimal and maximal golden HTTP logs and audit probes.
+
+### [2026-12-11] LiveStreamPool MockGCP implementation and Alignment verification
+- **Context**: Greenfield Step 3 MockGCP implementation and alignment for `LiveStreamPool` (`livestream.cnrm.cloud.google.com/v1alpha1`).
+- **Findings & Solution**:
+  1. `LiveStreamPool` is a singleton per project/location resource that exists by default (`projects/{project}/locations/{location}/pools/default`). In MockGCP (`mockgcp/mocklivestream/pools.go`), `GetPool` checks storage and returns a newly seeded default pool if not found, with empty `networkConfig` and initial labels matching real GCP baseline.
+  2. In `UpdatePool`, when `update_mask` is omitted or empty in REST requests, grpc-gateway's `FieldMaskFromRequestBody` populates `update_mask` with all fields in the request body including `name`. MockGCP ignores `name` as it is immutable and present in the request body/path.
+  3. Real GCP `UpdatePool` LRO returns a `Pool` response that does not include `labels`. MockGCP clones the updated pool with `Labels = nil` for the LRO response message while updating storage with the new labels.
+  4. Added `LiveStreamPool` to `config/tests/samples/create/harness.go` under MockGCP supported kinds.
+  5. Both `livestreampool-minimal` and `livestreampool-maximal` pass `hack/compare-mock`, `TestGoldenLogAlignment`, and `./dev/ci/presubmits/tests-e2e-fixtures-suite livestream` with zero discrepancies.
+
+
+
+
+
 
 

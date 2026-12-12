@@ -197,6 +197,8 @@ func (x *Normalizer) Render(events test.LogEntries) string {
 
 	addReplacement("createTime", "2024-04-01T12:34:56.123456Z")
 	addReplacement("response.createTime", "2024-04-01T12:34:56.123456Z")
+	addReplacement("sourceSecretCreateTime", "2024-04-01T12:34:56.123456Z")
+	addReplacement("response.sourceSecretCreateTime", "2024-04-01T12:34:56.123456Z")
 	addReplacement("creationTimestamp", "2024-04-01T12:34:56.123456Z")
 	addReplacement("metadata.createTime", "2024-04-01T12:34:56.123456Z")
 	addReplacement("metadata.genericMetadata.createTime", "2024-04-01T12:34:56.123456Z")

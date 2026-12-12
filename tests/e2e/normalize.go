@@ -107,6 +107,7 @@ func buildKRMNormalizer(t *testing.T, u *unstructured.Unstructured, project test
 	visitor.replacePaths[".status.observedState.lastModifiedTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.createTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.observedState.createTime"] = mockgcpregistry.PlaceholderTime
+	visitor.replacePaths[".status.observedState.sourceSecretCreateTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.observedState.completeTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.observedState.initialGenerator.createTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.observedState.initialGenerator.updateTime"] = mockgcpregistry.PlaceholderTime
@@ -1043,6 +1044,12 @@ func (o *objectWalker) visitAny(v any, path string) (any, error) {
 		return v, nil
 	case []any:
 		return o.visitSlice(v, path)
+	case []string:
+		var slice []any
+		for _, s := range v {
+			slice = append(slice, s)
+		}
+		return o.visitSlice(slice, path)
 	case int, int32, int64, float32, float64, bool:
 		return o.visitPrimitive(v, path)
 	case string:
@@ -1367,6 +1374,13 @@ func findLinksInKRMObject(t *testing.T, replacement *Replacements, u *unstructur
 					replacement.PathIDs[scheduleID] = "${scheduleID}"
 				}
 			}
+			if u.GetKind() == "VertexAITrainingPipeline" {
+				parts := strings.Split(s, "/")
+				if len(parts) > 0 {
+					trainingPipelineID := parts[len(parts)-1]
+					replacement.PathIDs[trainingPipelineID] = "${trainingPipelineID}"
+				}
+			}
 		}
 		return s
 	})
@@ -1558,6 +1572,26 @@ func NormalizeHTTPLog(t *testing.T, events test.LogEntries, services mockgcpregi
 				for _, match := range matches {
 					if len(match) > 1 {
 						normalizer.Replacements.PathIDs[match[1]] = "${buildID}"
+					}
+				}
+			}
+		}
+	}
+
+	// Find VertexAITrainingPipeline trainingPipeline IDs in URL or Body and add to PathIDs
+	trainingPipelineIDRegex := regexp.MustCompile(`/trainingPipelines/([a-zA-Z0-9_-]+)`)
+	for _, event := range events {
+		if !strings.Contains(event.Request.URL, "aiplatform") {
+			continue
+		}
+		if matches := trainingPipelineIDRegex.FindStringSubmatch(event.Request.URL); len(matches) > 1 {
+			normalizer.Replacements.PathIDs[matches[1]] = "${trainingPipelineID}"
+		}
+		if event.Response.Body != "" {
+			if matches := trainingPipelineIDRegex.FindAllStringSubmatch(event.Response.Body, -1); len(matches) > 0 {
+				for _, match := range matches {
+					if len(match) > 1 {
+						normalizer.Replacements.PathIDs[match[1]] = "${trainingPipelineID}"
 					}
 				}
 			}
@@ -1887,6 +1921,12 @@ func normalizeHTTPResponses(t *testing.T, normalizer mockgcpregistry.Normalizer,
 		visitor.ReplacePath(".lastModifiedTime", "123456789")
 	}
 
+	// Specific to SecretManager
+	{
+		visitor.ReplacePath(".sourceSecretCreateTime", mockgcpregistry.PlaceholderTimestamp)
+		visitor.ReplacePath(".response.sourceSecretCreateTime", mockgcpregistry.PlaceholderTimestamp)
+	}
+
 	// Workflows
 	{
 		visitor.ReplacePath(".revisionCreateTime", mockgcpregistry.PlaceholderTimestamp)
@@ -2054,7 +2094,7 @@ func normalizeHTTPResponses(t *testing.T, normalizer mockgcpregistry.Normalizer,
 		if strings.Contains(requestURL, "securesourcemanager.googleapis.com") && strings.Contains(requestURL, "/repositories") {
 			removeKeysFromMap(obj, []string{"scanConfig"})
 		}
-		if strings.Contains(requestURL, "ftp.googleapis.com") {
+		if strings.Contains(requestURL, "ftp.googleapis.com") || strings.Contains(requestURL, "cloudfunctions.googleapis.com") {
 			removeKeysFromMap(obj, []string{"satisfiesPzi", "satisfiesPzs"})
 		}
 		// Deprecated: try to move these into mockgcp normalizers

@@ -141,8 +141,8 @@ func (a *SpannerInstanceAdapter) Create(ctx context.Context, createOp *directbas
 	resource := SpannerInstanceSpec_ToProto(mapCtx, &desired.Spec, a.id.SpannerInstanceConfigPrefix())
 
 	// If node count or processing unit and auto-scaling config is not specify,
-	// Default NodeCount to 1.
-	if resource.NodeCount == 0 && resource.ProcessingUnits == 0 && resource.AutoscalingConfig == nil {
+	// Default NodeCount to 1 (except for FREE_INSTANCE).
+	if resource.NodeCount == 0 && resource.ProcessingUnits == 0 && resource.AutoscalingConfig == nil && resource.InstanceType != spannerpb.Instance_FREE_INSTANCE {
 		resource.NodeCount = 1
 	}
 	resource.Name = a.id.String()
@@ -229,6 +229,12 @@ func (a *SpannerInstanceAdapter) Update(ctx context.Context, updateOp *directbas
 	if a.desired.Spec.DefaultBackupScheduleType != nil && !reflect.DeepEqual(resource.DefaultBackupScheduleType, a.actual.DefaultBackupScheduleType) {
 		report.AddField("default_backup_schedule_type", a.actual.DefaultBackupScheduleType, desired.Spec.DefaultBackupScheduleType)
 		updateMask.Paths = append(updateMask.Paths, "default_backup_schedule_type")
+	}
+
+	// if instanceType is not set in spec, the field becomes unmanaged.
+	if a.desired.Spec.InstanceType != nil && !reflect.DeepEqual(resource.InstanceType, a.actual.InstanceType) {
+		report.AddField("instance_type", a.actual.InstanceType, desired.Spec.InstanceType)
+		updateMask.Paths = append(updateMask.Paths, "instance_type")
 	}
 
 	autoscaling_path, err := common.CompareProtoMessage(resource.AutoscalingConfig, a.actual.AutoscalingConfig, common.BasicDiff)

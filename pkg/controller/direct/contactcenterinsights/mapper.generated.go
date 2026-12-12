@@ -26,6 +26,9 @@ package contactcenterinsights
 import (
 	pb "cloud.google.com/go/contactcenterinsights/apiv1/contactcenterinsightspb"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/contactcenterinsights/v1alpha1"
+	krmdialogflowv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/dialogflow/v1alpha1"
+	krmdlpv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/dlp/v1alpha1"
+	krmspeechv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/speech/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 )
 
@@ -425,6 +428,24 @@ func CCInsightsConversationSpec_ToProto(mapCtx *direct.MapContext, in *krm.CCIns
 	out.ObfuscatedUserId = direct.ValueOf(in.ObfuscatedUserID)
 	return out
 }
+func CCInsightsEncryptionSpecSpec_FromProto(mapCtx *direct.MapContext, in *pb.EncryptionSpec) *krm.CCInsightsEncryptionSpecSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.CCInsightsEncryptionSpecSpec{}
+	// MISSING: Name
+	out.KMSKey = direct.LazyPtr(in.GetKmsKey())
+	return out
+}
+func CCInsightsEncryptionSpecSpec_ToProto(mapCtx *direct.MapContext, in *krm.CCInsightsEncryptionSpecSpec) *pb.EncryptionSpec {
+	if in == nil {
+		return nil
+	}
+	out := &pb.EncryptionSpec{}
+	// MISSING: Name
+	out.KmsKey = direct.ValueOf(in.KMSKey)
+	return out
+}
 func CCInsightsIssueModelObservedState_FromProto(mapCtx *direct.MapContext, in *pb.IssueModel) *krm.CCInsightsIssueModelObservedState {
 	if in == nil {
 		return nil
@@ -666,6 +687,181 @@ func CCInsightsQaQuestionSpec_ToProto(mapCtx *direct.MapContext, in *krm.CCInsig
 	out.Order = direct.ValueOf(in.Order)
 	out.TuningMetadata = QaQuestion_TuningMetadata_ToProto(mapCtx, in.TuningMetadata)
 	return out
+}
+func CCInsightsSettingObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Settings) *krm.CCInsightsSettingObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.CCInsightsSettingObservedState{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	return out
+}
+func CCInsightsSettingObservedState_ToProto(mapCtx *direct.MapContext, in *krm.CCInsightsSettingObservedState) *pb.Settings {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Settings{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	return out
+}
+func CCInsightsSettingSpec_FromProto(mapCtx *direct.MapContext, in *pb.Settings) *krm.CCInsightsSettingSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.CCInsightsSettingSpec{}
+	// MISSING: Name
+	out.LanguageCode = direct.LazyPtr(in.GetLanguageCode())
+	out.ConversationTTL = direct.StringDuration_FromProto(mapCtx, in.GetConversationTtl())
+	out.PubsubNotificationSettings = in.PubsubNotificationSettings
+	out.AnalysisConfig = Settings_AnalysisConfig_FromProto(mapCtx, in.GetAnalysisConfig())
+	out.RedactionConfig = RedactionConfig_FromProto(mapCtx, in.GetRedactionConfig())
+	out.SpeechConfig = SpeechConfig_FromProto(mapCtx, in.GetSpeechConfig())
+	return out
+}
+func CCInsightsSettingSpec_ToProto(mapCtx *direct.MapContext, in *krm.CCInsightsSettingSpec) *pb.Settings {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Settings{}
+	// MISSING: Name
+	out.LanguageCode = direct.ValueOf(in.LanguageCode)
+	out.ConversationTtl = direct.StringDuration_ToProto(mapCtx, in.ConversationTTL)
+	out.PubsubNotificationSettings = in.PubsubNotificationSettings
+	out.AnalysisConfig = Settings_AnalysisConfig_ToProto(mapCtx, in.AnalysisConfig)
+	out.RedactionConfig = RedactionConfig_ToProto(mapCtx, in.RedactionConfig)
+	out.SpeechConfig = SpeechConfig_ToProto(mapCtx, in.SpeechConfig)
+	return out
+}
+func CCInsightsSetting_AnnotatorSelector_FromProto(mapCtx *direct.MapContext, in *pb.AnnotatorSelector) *krm.CCInsightsSetting_AnnotatorSelector {
+	if in == nil {
+		return nil
+	}
+	out := &krm.CCInsightsSetting_AnnotatorSelector{}
+	out.RunInterruptionAnnotator = direct.LazyPtr(in.GetRunInterruptionAnnotator())
+	out.RunSilenceAnnotator = direct.LazyPtr(in.GetRunSilenceAnnotator())
+	out.RunPhraseMatcherAnnotator = direct.LazyPtr(in.GetRunPhraseMatcherAnnotator())
+
+	if v := in.GetPhraseMatchers(); len(v) != 0 {
+		for i := range v {
+			out.PhraseMatcherRefs = append(out.PhraseMatcherRefs, krm.CCInsightsPhraseMatcherRef{External: v[i]})
+		}
+	}
+
+	out.RunSentimentAnnotator = direct.LazyPtr(in.GetRunSentimentAnnotator())
+	out.RunEntityAnnotator = direct.LazyPtr(in.GetRunEntityAnnotator())
+	out.RunIntentAnnotator = direct.LazyPtr(in.GetRunIntentAnnotator())
+	out.RunIssueModelAnnotator = direct.LazyPtr(in.GetRunIssueModelAnnotator())
+
+	if v := in.GetIssueModels(); len(v) != 0 {
+		for i := range v {
+			out.IssueModelRefs = append(out.IssueModelRefs, krm.CCInsightsIssueModelRef{External: v[i]})
+		}
+	}
+
+	out.RunSummarizationAnnotator = direct.LazyPtr(in.GetRunSummarizationAnnotator())
+	out.SummarizationConfig = CCInsightsSetting_AnnotatorSelector_SummarizationConfig_FromProto(mapCtx, in.GetSummarizationConfig())
+	out.RunQaAnnotator = direct.LazyPtr(in.GetRunQaAnnotator())
+	out.QaConfig = CCInsightsSetting_AnnotatorSelector_QaConfig_FromProto(mapCtx, in.GetQaConfig())
+	return out
+}
+func CCInsightsSetting_AnnotatorSelector_ToProto(mapCtx *direct.MapContext, in *krm.CCInsightsSetting_AnnotatorSelector) *pb.AnnotatorSelector {
+	if in == nil {
+		return nil
+	}
+	out := &pb.AnnotatorSelector{}
+	out.RunInterruptionAnnotator = direct.ValueOf(in.RunInterruptionAnnotator)
+	out.RunSilenceAnnotator = direct.ValueOf(in.RunSilenceAnnotator)
+	out.RunPhraseMatcherAnnotator = direct.ValueOf(in.RunPhraseMatcherAnnotator)
+
+	if v := in.PhraseMatcherRefs; len(v) != 0 {
+		for i := range v {
+			out.PhraseMatchers = append(out.PhraseMatchers, v[i].External)
+		}
+	}
+
+	out.RunSentimentAnnotator = direct.ValueOf(in.RunSentimentAnnotator)
+	out.RunEntityAnnotator = direct.ValueOf(in.RunEntityAnnotator)
+	out.RunIntentAnnotator = direct.ValueOf(in.RunIntentAnnotator)
+	out.RunIssueModelAnnotator = direct.ValueOf(in.RunIssueModelAnnotator)
+
+	if v := in.IssueModelRefs; len(v) != 0 {
+		for i := range v {
+			out.IssueModels = append(out.IssueModels, v[i].External)
+		}
+	}
+
+	out.RunSummarizationAnnotator = direct.ValueOf(in.RunSummarizationAnnotator)
+	out.SummarizationConfig = CCInsightsSetting_AnnotatorSelector_SummarizationConfig_ToProto(mapCtx, in.SummarizationConfig)
+	out.RunQaAnnotator = direct.ValueOf(in.RunQaAnnotator)
+	out.QaConfig = CCInsightsSetting_AnnotatorSelector_QaConfig_ToProto(mapCtx, in.QaConfig)
+	return out
+}
+func CCInsightsSetting_AnnotatorSelector_QaConfig_FromProto(mapCtx *direct.MapContext, in *pb.AnnotatorSelector_QaConfig) *krm.CCInsightsSetting_AnnotatorSelector_QaConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.CCInsightsSetting_AnnotatorSelector_QaConfig{}
+	out.ScorecardList = CCInsightsSetting_AnnotatorSelector_QaConfig_ScorecardList_FromProto(mapCtx, in.GetScorecardList())
+	return out
+}
+func CCInsightsSetting_AnnotatorSelector_QaConfig_ToProto(mapCtx *direct.MapContext, in *krm.CCInsightsSetting_AnnotatorSelector_QaConfig) *pb.AnnotatorSelector_QaConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.AnnotatorSelector_QaConfig{}
+	if oneof := CCInsightsSetting_AnnotatorSelector_QaConfig_ScorecardList_ToProto(mapCtx, in.ScorecardList); oneof != nil {
+		out.ScorecardSource = &pb.AnnotatorSelector_QaConfig_ScorecardList_{ScorecardList: oneof}
+	}
+	return out
+}
+func CCInsightsSetting_AnnotatorSelector_QaConfig_ScorecardList_FromProto(mapCtx *direct.MapContext, in *pb.AnnotatorSelector_QaConfig_ScorecardList) *krm.CCInsightsSetting_AnnotatorSelector_QaConfig_ScorecardList {
+	if in == nil {
+		return nil
+	}
+	out := &krm.CCInsightsSetting_AnnotatorSelector_QaConfig_ScorecardList{}
+
+	if v := in.GetQaScorecardRevisions(); len(v) != 0 {
+		for i := range v {
+			out.QaScorecardRevisionRefs = append(out.QaScorecardRevisionRefs, krm.CCInsightsQAScorecardRevisionRef{External: v[i]})
+		}
+	}
+
+	return out
+}
+func CCInsightsSetting_AnnotatorSelector_QaConfig_ScorecardList_ToProto(mapCtx *direct.MapContext, in *krm.CCInsightsSetting_AnnotatorSelector_QaConfig_ScorecardList) *pb.AnnotatorSelector_QaConfig_ScorecardList {
+	if in == nil {
+		return nil
+	}
+	out := &pb.AnnotatorSelector_QaConfig_ScorecardList{}
+
+	if v := in.QaScorecardRevisionRefs; len(v) != 0 {
+		for i := range v {
+			out.QaScorecardRevisions = append(out.QaScorecardRevisions, v[i].External)
+		}
+	}
+
+	return out
+}
+func CCInsightsSetting_AnnotatorSelector_SummarizationConfig_FromProto(mapCtx *direct.MapContext, in *pb.AnnotatorSelector_SummarizationConfig) *krm.CCInsightsSetting_AnnotatorSelector_SummarizationConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.CCInsightsSetting_AnnotatorSelector_SummarizationConfig{}
+	if in.GetConversationProfile() != "" {
+		out.ConversationProfileRef = &krmdialogflowv1alpha1.DialogflowConversationProfileRef{External: in.GetConversationProfile()}
+	}
+	out.SummarizationModel = direct.Enum_FromProto(mapCtx, in.GetSummarizationModel())
+	return out
+}
+func CCInsightsSetting_AnnotatorSelector_SummarizationConfig_SummarizationModel_ToProto(mapCtx *direct.MapContext, in *string) *pb.AnnotatorSelector_SummarizationConfig_SummarizationModel_ {
+	if in == nil {
+		return nil
+	}
+	return &pb.AnnotatorSelector_SummarizationConfig_SummarizationModel_{SummarizationModel: direct.Enum_ToProto[pb.AnnotatorSelector_SummarizationConfig_SummarizationModel](mapCtx, in)}
 }
 func CCInsightsViewObservedState_FromProto(mapCtx *direct.MapContext, in *pb.View) *krm.CCInsightsViewObservedState {
 	if in == nil {
@@ -1851,6 +2047,32 @@ func QaScorecardResult_ScoreSource_ToProto(mapCtx *direct.MapContext, in *krm.Qa
 	out.QaTagResults = direct.Slice_ToProto(mapCtx, in.QaTagResults, QaScorecardResult_QaTagResult_ToProto)
 	return out
 }
+func RedactionConfig_FromProto(mapCtx *direct.MapContext, in *pb.RedactionConfig) *krm.RedactionConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.RedactionConfig{}
+	if in.GetDeidentifyTemplate() != "" {
+		out.DeidentifyTemplateRef = &krmdlpv1alpha1.DLPDeidentifyTemplateRef{External: in.GetDeidentifyTemplate()}
+	}
+	if in.GetInspectTemplate() != "" {
+		out.InspectTemplateRef = &krmdlpv1alpha1.DLPInspectTemplateRef{External: in.GetInspectTemplate()}
+	}
+	return out
+}
+func RedactionConfig_ToProto(mapCtx *direct.MapContext, in *krm.RedactionConfig) *pb.RedactionConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.RedactionConfig{}
+	if in.DeidentifyTemplateRef != nil {
+		out.DeidentifyTemplate = in.DeidentifyTemplateRef.External
+	}
+	if in.InspectTemplateRef != nil {
+		out.InspectTemplate = in.InspectTemplateRef.External
+	}
+	return out
+}
 func RuntimeAnnotation_FromProto(mapCtx *direct.MapContext, in *pb.RuntimeAnnotation) *krm.RuntimeAnnotation {
 	if in == nil {
 		return nil
@@ -1939,6 +2161,26 @@ func SentimentData_ToProto(mapCtx *direct.MapContext, in *krm.SentimentData) *pb
 	out.Score = direct.ValueOf(in.Score)
 	return out
 }
+func Settings_AnalysisConfig_FromProto(mapCtx *direct.MapContext, in *pb.Settings_AnalysisConfig) *krm.Settings_AnalysisConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Settings_AnalysisConfig{}
+	out.RuntimeIntegrationAnalysisPercentage = direct.LazyPtr(in.GetRuntimeIntegrationAnalysisPercentage())
+	out.UploadConversationAnalysisPercentage = direct.LazyPtr(in.GetUploadConversationAnalysisPercentage())
+	out.AnnotatorSelector = CCInsightsSetting_AnnotatorSelector_FromProto(mapCtx, in.GetAnnotatorSelector())
+	return out
+}
+func Settings_AnalysisConfig_ToProto(mapCtx *direct.MapContext, in *krm.Settings_AnalysisConfig) *pb.Settings_AnalysisConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Settings_AnalysisConfig{}
+	out.RuntimeIntegrationAnalysisPercentage = direct.ValueOf(in.RuntimeIntegrationAnalysisPercentage)
+	out.UploadConversationAnalysisPercentage = direct.ValueOf(in.UploadConversationAnalysisPercentage)
+	out.AnnotatorSelector = CCInsightsSetting_AnnotatorSelector_ToProto(mapCtx, in.AnnotatorSelector)
+	return out
+}
 func SilenceData_FromProto(mapCtx *direct.MapContext, in *pb.SilenceData) *krm.SilenceData {
 	if in == nil {
 		return nil
@@ -1995,5 +2237,25 @@ func SmartReplyData_ToProto(mapCtx *direct.MapContext, in *krm.SmartReplyData) *
 	out.ConfidenceScore = direct.ValueOf(in.ConfidenceScore)
 	out.Metadata = in.Metadata
 	out.QueryRecord = direct.ValueOf(in.QueryRecord)
+	return out
+}
+func SpeechConfig_FromProto(mapCtx *direct.MapContext, in *pb.SpeechConfig) *krm.SpeechConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.SpeechConfig{}
+	if in.GetSpeechRecognizer() != "" {
+		out.SpeechRecognizerRef = &krmspeechv1beta1.RecognizerRef{External: in.GetSpeechRecognizer()}
+	}
+	return out
+}
+func SpeechConfig_ToProto(mapCtx *direct.MapContext, in *krm.SpeechConfig) *pb.SpeechConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SpeechConfig{}
+	if in.SpeechRecognizerRef != nil {
+		out.SpeechRecognizer = in.SpeechRecognizerRef.External
+	}
 	return out
 }

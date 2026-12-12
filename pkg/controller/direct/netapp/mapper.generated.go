@@ -690,6 +690,44 @@ func NetAppActiveDirectorySpec_ToProto(mapCtx *direct.MapContext, in *krm.NetApp
 }
 */
 
+func NetAppBackupObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Backup) *krm.NetAppBackupObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.NetAppBackupObservedState{}
+	// MISSING: Name
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	out.VolumeUsageBytes = direct.LazyPtr(in.GetVolumeUsageBytes())
+	out.BackupType = direct.Enum_FromProto(mapCtx, in.GetBackupType())
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.ChainStorageBytes = direct.LazyPtr(in.GetChainStorageBytes())
+	out.SatisfiesPzs = direct.LazyPtr(in.GetSatisfiesPzs())
+	out.SatisfiesPzi = direct.LazyPtr(in.GetSatisfiesPzi())
+	out.VolumeRegion = direct.LazyPtr(in.GetVolumeRegion())
+	out.BackupRegion = direct.LazyPtr(in.GetBackupRegion())
+	out.EnforcedRetentionEndTime = direct.StringTimestamp_FromProto(mapCtx, in.GetEnforcedRetentionEndTime())
+	return out
+}
+
+func NetAppBackupObservedState_ToProto(mapCtx *direct.MapContext, in *krm.NetAppBackupObservedState) *pb.Backup {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Backup{}
+	// MISSING: Name
+	out.State = direct.Enum_ToProto[pb.Backup_State](mapCtx, in.State)
+	out.VolumeUsageBytes = direct.ValueOf(in.VolumeUsageBytes)
+	out.BackupType = direct.Enum_ToProto[pb.Backup_Type](mapCtx, in.BackupType)
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.ChainStorageBytes = direct.ValueOf(in.ChainStorageBytes)
+	out.SatisfiesPzs = direct.ValueOf(in.SatisfiesPzs)
+	out.SatisfiesPzi = direct.ValueOf(in.SatisfiesPzi)
+	out.VolumeRegion = direct.ValueOf(in.VolumeRegion)
+	out.BackupRegion = direct.ValueOf(in.BackupRegion)
+	out.EnforcedRetentionEndTime = direct.StringTimestamp_ToProto(mapCtx, in.EnforcedRetentionEndTime)
+	return out
+}
+
 func NetAppBackupPolicyObservedState_FromProto(mapCtx *direct.MapContext, in *pb.BackupPolicy) *krm.NetAppBackupPolicyObservedState {
 	if in == nil {
 		return nil
@@ -745,6 +783,44 @@ func NetAppBackupPolicySpec_ToProto(mapCtx *direct.MapContext, in *krm.NetAppBac
 	// MISSING: Labels
 	return out
 }
+
+/* found existing non-generated mapping function "NetAppBackupSpec_FromProto", skipping
+func NetAppBackupSpec_FromProto(mapCtx *direct.MapContext, in *pb.Backup) *krm.NetAppBackupSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.NetAppBackupSpec{}
+	// MISSING: Name
+	out.Description = direct.LazyPtr(in.GetDescription())
+	if in.GetSourceVolume() != "" {
+		out.SourceVolumeRef = &krm.NetAppVolumeRef{External: in.GetSourceVolume()}
+	}
+	if in.GetSourceSnapshot() != "" {
+		out.SourceSnapshotRef = &krm.NetAppSnapshotRef{External: in.GetSourceSnapshot()}
+	}
+	out.Labels = in.Labels
+	return out
+}
+*/
+
+/* found existing non-generated mapping function "NetAppBackupSpec_ToProto", skipping
+func NetAppBackupSpec_ToProto(mapCtx *direct.MapContext, in *krm.NetAppBackupSpec) *pb.Backup {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Backup{}
+	// MISSING: Name
+	out.Description = direct.ValueOf(in.Description)
+	if in.SourceVolumeRef != nil {
+		out.SourceVolume = in.SourceVolumeRef.External
+	}
+	if in.SourceSnapshotRef != nil {
+		out.SourceSnapshot = in.SourceSnapshotRef.External
+	}
+	out.Labels = in.Labels
+	return out
+}
+*/
 
 func NetAppHostGroupObservedState_FromProto(mapCtx *direct.MapContext, in *pb.HostGroup) *krm.NetAppHostGroupObservedState {
 	if in == nil {
@@ -855,6 +931,54 @@ func NetAppKMSConfigSpec_ToProto(mapCtx *direct.MapContext, in *krm.NetAppKMSCon
 	return out
 }
 */
+
+func NetAppSnapshotObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Snapshot) *krm.NetAppSnapshotObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.NetAppSnapshotObservedState{}
+	// MISSING: Name
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	out.StateDetails = direct.LazyPtr(in.GetStateDetails())
+	out.UsedBytes = direct.LazyPtr(in.GetUsedBytes())
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	return out
+}
+
+func NetAppSnapshotObservedState_ToProto(mapCtx *direct.MapContext, in *krm.NetAppSnapshotObservedState) *pb.Snapshot {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Snapshot{}
+	// MISSING: Name
+	out.State = direct.Enum_ToProto[pb.Snapshot_State](mapCtx, in.State)
+	out.StateDetails = direct.ValueOf(in.StateDetails)
+	out.UsedBytes = direct.ValueOf(in.UsedBytes)
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	return out
+}
+
+func NetAppSnapshotSpec_FromProto(mapCtx *direct.MapContext, in *pb.Snapshot) *krm.NetAppSnapshotSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.NetAppSnapshotSpec{}
+	// MISSING: Name
+	out.Description = direct.LazyPtr(in.GetDescription())
+	out.Labels = in.Labels
+	return out
+}
+
+func NetAppSnapshotSpec_ToProto(mapCtx *direct.MapContext, in *krm.NetAppSnapshotSpec) *pb.Snapshot {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Snapshot{}
+	// MISSING: Name
+	out.Description = direct.ValueOf(in.Description)
+	out.Labels = in.Labels
+	return out
+}
 
 func NetAppStoragePoolObservedState_FromProto(mapCtx *direct.MapContext, in *pb.StoragePool) *krm.NetAppStoragePoolObservedState {
 	if in == nil {

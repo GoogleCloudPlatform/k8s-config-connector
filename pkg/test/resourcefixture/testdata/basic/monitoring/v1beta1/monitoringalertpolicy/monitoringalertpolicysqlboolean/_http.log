@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://logging.googleapis.com/v2/projects/${projectId}/locations/global/buckets/logginglogbucket-${uniqueId}?alt=json
 Content-Type: application/json
 
@@ -119,7 +120,6 @@ X-Xss-Protection: 0
       "linkId": "logginglink${uniqueId}",
       "parent": "projects/${projectId}/locations/global/buckets/logginglogbucket-${uniqueId}"
     },
-    "startTime": "2024-04-01T12:34:56.123456Z",
     "state": 1
   },
   "name": "projects/${projectNumber}/locations/global/operations/${operationID}"
@@ -239,6 +239,7 @@ OK
 
 ---
 
+# Phase: UPDATE
 GRPC /google.monitoring.v3.AlertPolicyService/GetAlertPolicy
 
 {
@@ -339,7 +340,8 @@ OK
         },
         "query": "SELECT\n  timestamp, log_name, severity, (severity = 'ERROR') AS has_error\nFROM\n  `${projectId}.global.logginglogbucket-${uniqueId}._AllLogs`\nLIMIT 20"
       },
-      "displayName": "SQL Log Alert Condition Daily Boolean"
+      "displayName": "SQL Log Alert Condition Daily Boolean",
+      "name": "projects/${projectId}/alertPolicies/${alertPolicyID}/conditions/${conditionID}"
     }
   ],
   "creationRecord": {
@@ -386,7 +388,8 @@ OK
         },
         "query": "SELECT\n  timestamp, log_name, severity, (severity = 'ERROR') AS has_error\nFROM\n  `${projectId}.global.logginglogbucket-${uniqueId}._AllLogs`\nLIMIT 20"
       },
-      "displayName": "SQL Log Alert Condition Daily Boolean"
+      "displayName": "SQL Log Alert Condition Daily Boolean",
+      "name": "projects/${projectId}/alertPolicies/${alertPolicyID}/conditions/${conditionID}"
     }
   ],
   "creationRecord": {
@@ -408,6 +411,7 @@ OK
 
 ---
 
+# Phase: DELETE
 GRPC /google.monitoring.v3.AlertPolicyService/DeleteAlertPolicy
 
 {
@@ -463,7 +467,6 @@ X-Xss-Protection: 0
     "deleteLinkRequest": {
       "name": "projects/${projectId}/locations/global/buckets/logginglogbucket-${uniqueId}/links/logginglink${uniqueId}"
     },
-    "startTime": "2024-04-01T12:34:56.123456Z",
     "state": 1
   },
   "name": "projects/${projectNumber}/locations/global/operations/${operationID}"

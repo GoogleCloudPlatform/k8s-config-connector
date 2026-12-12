@@ -26,6 +26,8 @@ import (
 	"sync"
 	"testing"
 	"time"
+
+	"gopkg.in/yaml.v2"
 )
 
 const (
@@ -57,6 +59,8 @@ type command struct {
 	// omitOutput keeps the command's output out of the log. It is for output that holds IAM
 	// policies or tokens, and for output that is too long to be of use there.
 	omitOutput bool
+	// env overrides or appends to the environment variables for this command.
+	env []string
 }
 
 // Result is what a finished command left behind.
@@ -84,6 +88,9 @@ func (s *shell) run(ctx context.Context, c command) (Result, error) {
 	var stdout, stderr bytes.Buffer
 	cmd := exec.CommandContext(ctx, c.name, c.args...)
 	cmd.Env = s.env
+	if len(c.env) > 0 {
+		cmd.Env = append(append([]string{}, s.env...), c.env...)
+	}
 	cmd.Stdout = &stdout
 	cmd.Stderr = &stderr
 	cmd.WaitDelay = 10 * time.Second
@@ -124,7 +131,8 @@ func (s *shell) record(c command, res Result, start time.Time) {
 		return
 	}
 	var b strings.Builder
-	fmt.Fprintf(&b, "=== %s $ %s\n", start.UTC().Format(time.RFC3339), c)
+	cmdStr := Redact(c.String())
+	fmt.Fprintf(&b, "=== %s $ %s\n", start.UTC().Format(time.RFC3339), cmdStr)
 	fmt.Fprintf(&b, "--- exit %d after %s\n", res.ExitCode, res.Duration)
 	if c.omitOutput {
 		fmt.Fprintf(&b, "--- output not recorded (%d bytes of stdout, %d bytes of stderr)\n", len(res.Stdout), len(res.Stderr))
@@ -155,13 +163,25 @@ var (
 	// iamPolicyLine matches the lines such a policy consists of.
 	iamPolicyLine = regexp.MustCompile(`^(\s|- |bindings:|auditConfigs:|etag:|kind:|resourceId:|version:)`)
 	iamPolicyEnd  = regexp.MustCompile(`^version:\s*\d+\s*$`)
+
+	// sensitiveFlagEquals matches --shared-secret=... with optional quotes.
+	sensitiveFlagEquals = regexp.MustCompile(`(?i)(--(?:shared-secret|ike-key))=(?:"[^"]*"|'[^']*'|\S+)`)
+	// sensitiveFlagSpace matches --shared-secret <value> with optional quotes.
+	sensitiveFlagSpace = regexp.MustCompile(`(?i)(--(?:shared-secret|ike-key))\s+(?:"[^"]*"|'[^']*'|[^\s\-]\S*)`)
 )
 
-// Redact removes IAM policies from command output. `gcloud ... add-iam-policy-binding` prints
-// the whole policy of the project, service account or bucket that it changed, and
-// `config-connector ha setup` passes that output on. A policy lists every principal with access
-// to the project, which does not belong in test logs.
+func redactSensitiveFlags(input string) string {
+	input = sensitiveFlagEquals.ReplaceAllString(input, "${1}=[REDACTED]")
+	input = sensitiveFlagSpace.ReplaceAllString(input, "${1} [REDACTED]")
+	return input
+}
+
+// Redact removes sensitive CLI flags (e.g. Cloud VPN --shared-secret) and IAM policies from command output.
+// `gcloud ... add-iam-policy-binding` prints the whole policy of the project, service account or bucket
+// that it changed, and `config-connector ha setup` passes that output on. A policy lists every principal
+// with access to the project, which does not belong in test logs.
 func Redact(output string) string {
+	output = redactSensitiveFlags(output)
 	if !strings.Contains(output, "bindings:") && !strings.Contains(output, "auditConfigs:") {
 		return output
 	}
@@ -199,6 +219,51 @@ func Redact(output string) string {
 	return b.String()
 }
 
+// NormalizeNetworkURL returns the canonical GCP resource name for a network:
+// projects/<project>/global/networks/<name>.
+func NormalizeNetworkURL(network, project string) string {
+	network = strings.TrimSpace(network)
+	if strings.HasPrefix(network, "https://www.googleapis.com/compute/v1/") {
+		network = strings.TrimPrefix(network, "https://www.googleapis.com/compute/v1/")
+	}
+	if strings.HasPrefix(network, "projects/") {
+		return network
+	}
+	return fmt.Sprintf("projects/%s/global/networks/%s", project, network)
+}
+
+// NetworksMatch reports whether two network specifications in their respective projects refer to the same network.
+func NetworksMatch(netA, projA, netB, projB string) bool {
+	if netA == "" || netB == "" {
+		return false
+	}
+	return NormalizeNetworkURL(netA, projA) == NormalizeNetworkURL(netB, projB)
+}
+
+// ParseYAMLDocuments parses a multi-document YAML string into a slice of maps.
+func ParseYAMLDocuments(yamlText string) ([]map[string]any, error) {
+	var docs []map[string]any
+	dec := yaml.NewDecoder(strings.NewReader(yamlText))
+	for {
+		var doc map[string]any
+		if err := dec.Decode(&doc); err != nil {
+			if errors.Is(err, io.EOF) {
+				break
+			}
+			return nil, err
+		}
+		if len(doc) > 0 {
+			docs = append(docs, doc)
+		}
+	}
+	return docs, nil
+}
+
+// CheckGuardrail reports whether output contains the expected guardrail warning or refusal message.
+func CheckGuardrail(output, want string) bool {
+	return strings.Contains(output, want)
+}
+
 // lastLines returns the last n non-empty lines of text, joined by " | ".
 func lastLines(text string, n int) string {
 	var lines []string
@@ -216,7 +281,9 @@ func lastLines(text string, n int) string {
 // Poll calls check every interval until it reports done, an error, or the timeout passes.
 // check also returns a short description of what it saw; Poll logs it when it changes.
 func Poll(ctx context.Context, t *testing.T, what string, timeout, interval time.Duration, check func() (done bool, state string, err error)) error {
-	t.Helper()
+	if t != nil {
+		t.Helper()
+	}
 	start := time.Now()
 	deadline := start.Add(timeout)
 	last := ""
@@ -226,7 +293,9 @@ func Poll(ctx context.Context, t *testing.T, what string, timeout, interval time
 			return fmt.Errorf("waiting for %s: %w", what, err)
 		}
 		if state != last {
-			t.Logf("%s: %s (after %s)", what, state, time.Since(start).Round(time.Second))
+			if t != nil {
+				t.Logf("%s: %s (after %s)", what, state, time.Since(start).Round(time.Second))
+			}
 			last = state
 		}
 		if done {

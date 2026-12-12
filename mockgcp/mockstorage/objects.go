@@ -34,6 +34,20 @@ func (s *objects) ListObjects(ctx context.Context, req *pb.ListObjectsRequest) (
 
 	httpmux.SetExpiresHeader(ctx, time.Now())
 
+	name, err := s.parseBucketName("buckets/" + req.GetBucket())
+	if err != nil {
+		return nil, err
+	}
+	fqn := name.String()
+	bucket := &pb.Bucket{}
+	if err := s.storage.Get(ctx, fqn, bucket); err != nil {
+		return nil, err
+	}
+
+	if bucket.IpFilter != nil && bucket.IpFilter.Mode != nil && *bucket.IpFilter.Mode == "Enabled" {
+		return nil, status.Errorf(codes.PermissionDenied, "There is an IP filtering condition that is preventing access to the resource.")
+	}
+
 	ret := &pb.Objects{}
 	ret.Kind = PtrTo("storage#objects")
 	ret.Prefixes = append(ret.Prefixes, "testfolder")

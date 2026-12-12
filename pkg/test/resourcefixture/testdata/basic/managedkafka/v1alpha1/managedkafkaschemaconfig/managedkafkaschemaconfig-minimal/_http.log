@@ -1,0 +1,243 @@
+# Phase: CREATE
+GET https://managedkafka.googleapis.com/v1/projects/${projectId}/locations/us-central1/schemaRegistries/managedkafkaschemaregistry${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FschemaRegistries%2Fmanagedkafkaschemaregistry${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Resource not found (resource=projects/${projectId}/locations/us-central1/schemaRegistries/managedkafkaschemaregistry${uniqueId}).",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://managedkafka.googleapis.com/v1/projects/${projectId}/locations/us-central1/schemaRegistries?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-central1
+
+{
+  "parent": "projects/${projectId}/locations/us-central1",
+  "schemaRegistry": {},
+  "schemaRegistryId": "managedkafkaschemaregistry${uniqueId}"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "contexts": [
+    "projects/${projectId}/locations/us-central1/schemaRegistries/managedkafkaschemaregistry${uniqueId}/contexts/."
+  ],
+  "name": "projects/${projectId}/locations/us-central1/schemaRegistries/managedkafkaschemaregistry${uniqueId}"
+}
+
+---
+
+GET https://managedkafka.googleapis.com/v1/projects/${projectId}/locations/us-central1/schemaRegistries/managedkafkaschemaregistry${uniqueId}/config/managedkafkaschemaconfig-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FschemaRegistries%2Fmanagedkafkaschemaregistry${uniqueId}%2Fconfig%2Fmanagedkafkaschemaconfig-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "No subject-level config found for subject: projects/${projectId}/locations/us-central1/schemaRegistries/managedkafkaschemaregistry${uniqueId}/config/managedkafkaschemaconfig-${uniqueId}",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+PUT https://managedkafka.googleapis.com/v1/projects/${projectId}/locations/us-central1/schemaRegistries/managedkafkaschemaregistry${uniqueId}/config/managedkafkaschemaconfig-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FschemaRegistries%2Fmanagedkafkaschemaregistry${uniqueId}%2Fconfig%2Fmanagedkafkaschemaconfig-${uniqueId}
+
+{
+  "compatibility": 1,
+  "name": "projects/${projectId}/locations/us-central1/schemaRegistries/managedkafkaschemaregistry${uniqueId}/config/managedkafkaschemaconfig-${uniqueId}"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "alias": "",
+  "compatibility": 1
+}
+
+---
+
+# Phase: UPDATE
+GET https://managedkafka.googleapis.com/v1/projects/${projectId}/locations/us-central1/schemaRegistries/managedkafkaschemaregistry${uniqueId}/config/managedkafkaschemaconfig-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FschemaRegistries%2Fmanagedkafkaschemaregistry${uniqueId}%2Fconfig%2Fmanagedkafkaschemaconfig-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "alias": "",
+  "compatibility": 1
+}
+
+---
+
+PUT https://managedkafka.googleapis.com/v1/projects/${projectId}/locations/us-central1/schemaRegistries/managedkafkaschemaregistry${uniqueId}/config/managedkafkaschemaconfig-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FschemaRegistries%2Fmanagedkafkaschemaregistry${uniqueId}%2Fconfig%2Fmanagedkafkaschemaconfig-${uniqueId}
+
+{
+  "compatibility": 3,
+  "name": "projects/${projectId}/locations/us-central1/schemaRegistries/managedkafkaschemaregistry${uniqueId}/config/managedkafkaschemaconfig-${uniqueId}"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "alias": "",
+  "compatibility": 3
+}
+
+---
+
+# Phase: DELETE
+GET https://managedkafka.googleapis.com/v1/projects/${projectId}/locations/us-central1/schemaRegistries/managedkafkaschemaregistry${uniqueId}/config/managedkafkaschemaconfig-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FschemaRegistries%2Fmanagedkafkaschemaregistry${uniqueId}%2Fconfig%2Fmanagedkafkaschemaconfig-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "alias": "",
+  "compatibility": 3
+}
+
+---
+
+DELETE https://managedkafka.googleapis.com/v1/projects/${projectId}/locations/us-central1/schemaRegistries/managedkafkaschemaregistry${uniqueId}/config/managedkafkaschemaconfig-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FschemaRegistries%2Fmanagedkafkaschemaregistry${uniqueId}%2Fconfig%2Fmanagedkafkaschemaconfig-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "alias": "",
+  "compatibility": 3
+}
+
+---
+
+GET https://managedkafka.googleapis.com/v1/projects/${projectId}/locations/us-central1/schemaRegistries/managedkafkaschemaregistry${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FschemaRegistries%2Fmanagedkafkaschemaregistry${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "contexts": [
+    "projects/${projectId}/locations/us-central1/schemaRegistries/managedkafkaschemaregistry${uniqueId}/contexts/."
+  ],
+  "name": "projects/${projectId}/locations/us-central1/schemaRegistries/managedkafkaschemaregistry${uniqueId}"
+}
+
+---
+
+DELETE https://managedkafka.googleapis.com/v1/projects/${projectId}/locations/us-central1/schemaRegistries/managedkafkaschemaregistry${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FschemaRegistries%2Fmanagedkafkaschemaregistry${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}

@@ -750,6 +750,8 @@ services:
   - api: secretmanager
     title: Secret Manager API
     servicePrefix: SecretManager
+    protoPackages:
+      - google.cloud.secretmanager.v1
   - api: securesourcemanager
     title: Secure Source Manager API
     servicePrefix: SecureSourceManager
@@ -775,6 +777,12 @@ services:
     servicePrefix: ServiceDirectory
     protoPackages:
       - google.cloud.servicedirectory.v1beta1
+  - api: servicemanagement
+    title: Service Management API
+    servicePrefix: ServiceManagement
+    protoPackages:
+      - google.api.servicemanagement.v1
+    reason: approved as proposed
   - api: servicenetworking
     title: Service Networking API
     servicePrefix: ServiceNetworking

@@ -67,6 +67,56 @@
   5. Added `ManagedKafkaSchemaRegistry` to supported GroupKinds in `config/tests/samples/create/harness.go`.
   6. Generated `_http_mock.log` files and confirmed zero discrepancies against real GCP golden logs in both minimal and maximal fixtures (`TestGoldenLogAlignment` passes with zero errors).
 
+### [2026-12-10] ManagedKafkaSchemaConfig Prepopulation
+- **Context**: Greenfield Step 1a mechanical prepopulation for `ManagedKafkaSchemaConfig`.
+- **Details**:
+  1. Proto package is `google.cloud.managedkafka.schemaregistry.v1` (`message SchemaConfig`).
+  2. Added `--resource ManagedKafkaSchemaConfig:SchemaConfig` to `generate-types` (with `--prepopulate-resource`) and `generate-identity` in `apis/managedkafka/generate.sh`.
+  3. Generated types (`managedkafkaschemaconfig_types.go`), identity, reference, conformance test, and CRD YAML.
+  4. Added `ManagedKafkaSchemaConfig` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle` in strict alphabetical order.
+  5. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` for untriaged fields. All judgement queue entries left open for Step 1b triage.
+
+### [2026-12-10] ManagedKafkaSchemaConfig ParentRef and Judgement Queue Triage
+- **Context**: Greenfield Step 1b triage of judgement queue and finalization of direct KRM types and identity for `ManagedKafkaSchemaConfig`.
+- **Details**:
+  1. `ManagedKafkaSchemaConfig` is a child resource under `ManagedKafkaSchemaRegistry` (`projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/config/{subject}`).
+  2. Modelled parent hierarchy as required, immutable `spec.parentRef *ManagedKafkaSchemaRegistryRef` per single-parent rule (Case B in `references/PARENT_AND_IDENTITY.md`), removing `projectRef` and `location`.
+  3. Locked in canonical subject config pattern (`projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/config/{subject}`) via `--pattern` flag on `generate-identity` in `apis/managedkafka/generate.sh`.
+  4. The proto defines no output-only fields; verified `ObservedState` is commented out.
+  5. Resolved all judgement queue entries for `ManagedKafkaSchemaConfig` in `apis/managedkafka/judgement_queue.yaml`.
+  6. Re-recorded `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` for the replacement of `location` and `projectRef` with `parentRef`.
+  7. Verification tests in `tests/apichecks` and `apis/managedkafka` all pass.
+
+### [2026-12-10] ManagedKafkaSchemaConfig Direct Controller, E2E Fixtures, and Update RPC Mapping
+- **Context**: Greenfield Step 2 implementation of direct controller, fuzzer, and E2E fixtures recorded against real GCP for `ManagedKafkaSchemaConfig`.
+- **Details**:
+  1. The GCP API for `SchemaConfig` does not provide a separate `CreateSchemaConfig` RPC; creation is performed via `UpdateSchemaConfig` (PUT on the subject config URL).
+  2. `UpdateSchemaConfigRequest` takes `name`, `compatibility`, and `normalize` directly at the top level of the request rather than embedding a `schema_config` sub-message.
+  3. Controller implementation in `Create` and `Update` maps `spec.compatibility` and `spec.normalize` to `UpdateSchemaConfigRequest`.
+  4. Parent `ManagedKafkaSchemaRegistry` naming: GCP `SchemaRegistry` IDs do not allow hyphens `-`. Ensured test dependency resource names use `managedkafkaschemaregistry${uniqueId}` without hyphens.
+  5. Both minimal and maximal fixtures recorded against real GCP with `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`, passing 7/7 HTTP Lifecycle checks cleanly. Round-trip fuzzer verified.
+
+### [2026-12-10] ManagedKafkaSchemaConfig MockGCP Implementation and Alignment
+- **Context**: Greenfield Step 3 implementation of MockGCP and alignment for `ManagedKafkaSchemaConfig`.
+- **Details**:
+  1. Implemented `GetSchemaConfig`, `UpdateSchemaConfig`, and `DeleteSchemaConfig` in `mockgcp/mockmanagedkafka/schemaconfig.go` on `*managedKafkaSchemaRegistry`.
+  2. Registered `schemaregistrypb.NewManagedSchemaRegistryClient` with `httptogrpc.EmitUnpopulated()` option in `mockgcp/mockmanagedkafka/service.go` to ensure empty scalar string fields like `alias: ""` are properly serialized in JSON responses to match real GCP behavior.
+  3. Added `ManagedKafkaSchemaConfig` to mock-supported GroupKinds in `config/tests/samples/create/harness.go`.
+  4. Generated `_http_mock.log` files and confirmed zero discrepancies against real GCP golden logs in both minimal and maximal fixtures (`TestGoldenLogAlignment` passes with zero errors).
+
+### [2026-12-11] ManagedKafkaSchemaMode Prepopulation
+- **Context**: Greenfield Step 1a mechanical prepopulation for `ManagedKafkaSchemaMode`.
+- **Details**:
+  1. Proto package is `google.cloud.managedkafka.schemaregistry.v1` (`message SchemaMode`).
+  2. Added `--resource ManagedKafkaSchemaMode:SchemaMode` to `generate-types` (with `--prepopulate-resource`) and `generate-identity` in `apis/managedkafka/generate.sh`.
+  3. Generated types (`managedkafkaschemamode_types.go`), identity (`managedkafkaschemamode_identity.generated.go`), reference (`managedkafkaschemamode_reference.generated.go`), conformance test (`managedkafkaschemamode_identity_generated_test.go`), and CRD YAML.
+  4. Added `ManagedKafkaSchemaMode` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle` in strict alphabetical order.
+  5. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` for untriaged fields. All judgement queue entries left open for Step 1b triage.
+
+
+
+
+
 
 
 

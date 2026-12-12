@@ -34,13 +34,13 @@ status:
         - ipAddress: 10.10.10.10
       state: PROVISIONED
       target:
-        connection: ${projectId}:us-central1:sqlinstance-minimal-${uniqueId}-green-00bd6fd6
-        instance: sqlinstance-minimal-${uniqueId}-green-00bd6fd6
+        connection: ${projectId}:us-central1:sqlinstance-minimal-${uniqueId}-green-00000000
+        instance: sqlinstance-minimal-${uniqueId}-green-00000000
         ipMappings:
-        - ipAddress: 35.225.195.0
+        - ipAddress: 10.10.10.20
     deploymentTasks:
       task:
       - state: SUCCEEDED
         type: PROVISION
     state: SWITCHOVER_READY
-    switchoverTargetInstance: sqlinstance-minimal-${uniqueId}-green-00bd6fd6
+    switchoverTargetInstance: sqlinstance-minimal-${uniqueId}-green-00000000

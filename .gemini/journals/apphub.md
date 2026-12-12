@@ -39,3 +39,16 @@
   5. Resolved all 4 open entries in `apis/apphub/judgement_queue.yaml` with `resolution: edited`.
 - **Impact**: AppHubBoundary types and schema conform to KCC direct standards with proper reference and parent representations; all apichecks and unit tests pass.
 
+### 2026-12-08 AppHubBoundary Greenfield Controller, Fuzzer, and E2E Fixtures Implementation
+- **Context**: Greenfield direct controller, fuzzer, and E2E fixture implementation for AppHubBoundary (GVK: `apphub.cnrm.cloud.google.com/v1alpha1`, Kind: `AppHubBoundary`, Issue #17376).
+- **Problem**:
+  1. `AppHubBoundary` is a singleton per project and location (`global`). The GCP API only exposes `GetBoundary` and `UpdateBoundary` (returning an LRO) with no `CreateBoundary` or `DeleteBoundary` RPCs.
+  2. Because there is no `DELETE` RPC on GCP for Boundary, the HTTP log lifecycle validator (`pkg/test/httplogreport`) flags a V4 failure (`MISSING DELETE RPC`) unless the kind is registered in `IsNonDeletable()`.
+  3. When `crmNode` is omitted on `UpdateBoundary` without field mask, GCP clears the CRM node attachment. However, with standard `CompareGreenfieldSpec` and `mergeUnsetFieldsGreenfield`, unspecified KRM fields are preserved from actual state during reconciliation.
+- **Solution**:
+  1. Generated direct controller and fuzzer using one-shot `controllerbuilder generate-controller` and `generate-fuzzer` with `--prepopulate-resource`. The generator correctly modeled singleton update-as-create and removal of finalizers on deletion without deleting the GCP resource.
+  2. Registered `AppHubBoundary` in `static_config.go` using `generate_static_config.py`.
+  3. Added `"AppHubBoundary"` to `IsNonDeletable()` in `pkg/test/httplogreport/fixture/loader.go` and added test coverage in `loader_test.go`.
+  4. Created minimal and maximal E2E fixtures targeting `location: global`. In `apphubboundary-maximal`, exercised in-place mutation of `.spec.crmNodeRef` between project number (`projects/${projectNumber}`) and project ID (`projects/${projectId}`), verifying `UpdateBoundary` and LRO wait logic with `updateMask: crmNode` against real GCP via `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`, passing all 7/7 lifecycle validation checks.
+- **Impact**: Direct reconciliation, round-trip fuzz testing, and golden lifecycle fixtures for AppHubBoundary are fully operational and validated against real GCP.
+

@@ -25,6 +25,7 @@ package livestream
 
 import (
 	pb "cloud.google.com/go/video/livestream/apiv1/livestreampb"
+	krmcomputerefs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/refs"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/livestream/v1alpha1"
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
@@ -836,6 +837,46 @@ func LiveStreamInputSpec_ToProto(mapCtx *direct.MapContext, in *krm.LiveStreamIn
 	out.SecurityRules = InputSecurityRule_ToProto(mapCtx, in.SecurityRules)
 	return out
 }
+func LiveStreamPoolObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Pool) *krm.LiveStreamPoolObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.LiveStreamPoolObservedState{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	return out
+}
+func LiveStreamPoolObservedState_ToProto(mapCtx *direct.MapContext, in *krm.LiveStreamPoolObservedState) *pb.Pool {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Pool{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	return out
+}
+func LiveStreamPoolSpec_FromProto(mapCtx *direct.MapContext, in *pb.Pool) *krm.LiveStreamPoolSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.LiveStreamPoolSpec{}
+	// MISSING: Name
+	out.Labels = in.Labels
+	out.NetworkConfig = Pool_NetworkConfig_FromProto(mapCtx, in.GetNetworkConfig())
+	return out
+}
+func LiveStreamPoolSpec_ToProto(mapCtx *direct.MapContext, in *krm.LiveStreamPoolSpec) *pb.Pool {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Pool{}
+	// MISSING: Name
+	out.Labels = in.Labels
+	out.NetworkConfig = Pool_NetworkConfig_ToProto(mapCtx, in.NetworkConfig)
+	return out
+}
 func LogConfig_FromProto(mapCtx *direct.MapContext, in *pb.LogConfig) *krm.LogConfig {
 	if in == nil {
 		return nil
@@ -938,6 +979,26 @@ func NormalizedResolution_ToProto(mapCtx *direct.MapContext, in *krm.NormalizedR
 	out := &pb.NormalizedResolution{}
 	out.W = direct.ValueOf(in.W)
 	out.H = direct.ValueOf(in.H)
+	return out
+}
+func Pool_NetworkConfig_FromProto(mapCtx *direct.MapContext, in *pb.Pool_NetworkConfig) *krm.Pool_NetworkConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Pool_NetworkConfig{}
+	if in.GetPeeredNetwork() != "" {
+		out.PeeredNetworkRef = &krmcomputerefs.ComputeNetworkRef{External: in.GetPeeredNetwork()}
+	}
+	return out
+}
+func Pool_NetworkConfig_ToProto(mapCtx *direct.MapContext, in *krm.Pool_NetworkConfig) *pb.Pool_NetworkConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Pool_NetworkConfig{}
+	if in.PeeredNetworkRef != nil {
+		out.PeeredNetwork = in.PeeredNetworkRef.External
+	}
 	return out
 }
 func PreprocessingConfig_FromProto(mapCtx *direct.MapContext, in *pb.PreprocessingConfig) *krm.PreprocessingConfig {
