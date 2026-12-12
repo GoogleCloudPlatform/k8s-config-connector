@@ -9084,12 +9084,6 @@
 [missing_field] crd=spannerinstanceconfigs.spanner.cnrm.cloud.google.com version=v1alpha1: field ".spec.labels" is not set in unstructured objects
 [missing_field] crd=spannerinstanceconfigs.spanner.cnrm.cloud.google.com version=v1alpha1: field ".spec.leaderOptions[]" is not set in unstructured objects
 [missing_field] crd=sqladminbackups.sqladmin.cnrm.cloud.google.com version=v1alpha1: field ".spec.diskEncryptionConfiguration.kmsKeyRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=sqladmincustomermanagedcertificateconfigs.sqladmin.cnrm.cloud.google.com version=v1alpha1: field ".spec.customerManagedCertificates[].certificateType" is not set in unstructured objects
-[missing_field] crd=sqladmincustomermanagedcertificateconfigs.sqladmin.cnrm.cloud.google.com version=v1alpha1: field ".spec.customerManagedCertificates[].content" is not set in unstructured objects
-[missing_field] crd=sqladmincustomermanagedcertificateconfigs.sqladmin.cnrm.cloud.google.com version=v1alpha1: field ".spec.intent" is not set in unstructured objects
-[missing_field] crd=sqladmincustomermanagedcertificateconfigs.sqladmin.cnrm.cloud.google.com version=v1alpha1: field ".spec.parentRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=sqladmincustomermanagedcertificateconfigs.sqladmin.cnrm.cloud.google.com version=v1alpha1: field ".spec.primaryDNSRecord.dns" is not set in unstructured objects
-[missing_field] crd=sqladmincustomermanagedcertificateconfigs.sqladmin.cnrm.cloud.google.com version=v1alpha1: field ".spec.primaryDNSRecord.ipv4Address" is not set in unstructured objects
 [missing_field] crd=storagehmackeys.storage.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=storagehmackeys.storage.cnrm.cloud.google.com version=v1alpha1: field ".spec.serviceAccountEmail" is not set in unstructured objects
 [missing_field] crd=storagehmackeys.storage.cnrm.cloud.google.com version=v1alpha1: field ".spec.state" is not set in unstructured objects
