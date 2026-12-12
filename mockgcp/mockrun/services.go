@@ -282,6 +282,7 @@ func (s *ServicesV2) UpdateService(ctx context.Context, req *pb.UpdateServiceReq
 	if updatedService.Scaling != nil {
 		obj.Scaling = updatedService.Scaling
 	}
+	obj.InvokerIamDisabled = updatedService.InvokerIamDisabled
 
 	obj.LastModifier = fmt.Sprintf("overseer-kcc-tester@%s.iam.gserviceaccount.com", name.Project.ID)
 	if obj.Template != nil {
