@@ -164,7 +164,9 @@ func (s *SubnetsV1) Insert(ctx context.Context, req *pb.InsertSubnetworkRequest)
 	obj.CreationTimestamp = PtrTo(s.nowString())
 	obj.Id = &id
 	obj.Kind = PtrTo("compute#subnetwork")
-	if obj.EnableFlowLogs == nil {
+	if obj.LogConfig != nil && obj.LogConfig.Enable != nil {
+		obj.EnableFlowLogs = PtrTo(obj.LogConfig.GetEnable())
+	} else if obj.EnableFlowLogs == nil {
 		obj.EnableFlowLogs = PtrTo(false)
 	}
 	if obj.PrivateIpGoogleAccess == nil {
@@ -215,18 +217,32 @@ func (s *SubnetsV1) Insert(ctx context.Context, req *pb.InsertSubnetworkRequest)
 		}
 	}
 
-	cidrIP, _, err := net.ParseCIDR(obj.GetIpCidrRange())
-	if err != nil {
-		return nil, status.Errorf(codes.InvalidArgument, "ipCidrRange %q is not valid", obj.GetIpCidrRange())
+	if obj.GetStackType() == "IPV6_ONLY" {
+		if obj.GetIpCidrRange() != "" || obj.GetReservedInternalRange() != "" {
+			return nil, status.Errorf(codes.InvalidArgument, "Subnetworks with IPV6_ONLY stack type do not support specifying IP CIDR range.")
+		}
+		if pv6 := obj.GetPrivateIpv6GoogleAccess(); pv6 != "" && pv6 != "DISABLE_GOOGLE_ACCESS" {
+			return nil, status.Errorf(codes.InvalidArgument, "Subnetworks with IPV6_ONLY stack type do not support private IPv6 google access.")
+		}
+		if obj.GetIpv6AccessType() != "EXTERNAL" && obj.GetIpv6AccessType() != "INTERNAL" {
+			return nil, status.Errorf(codes.InvalidArgument, "Subnetworks with IPV6_ONLY stack type must specify ipv6AccessType as EXTERNAL or INTERNAL.")
+		}
+	} else {
+		cidrIP, _, err := net.ParseCIDR(obj.GetIpCidrRange())
+		if err != nil {
+			return nil, status.Errorf(codes.InvalidArgument, "ipCidrRange %q is not valid", obj.GetIpCidrRange())
+		}
+		cidrIP = cidrIP.To4()
+		if cidrIP == nil {
+			return nil, status.Errorf(codes.InvalidArgument, "ipCidrRange %q is not valid", obj.GetIpCidrRange())
+		}
+		gatewayAddress := make(net.IP, len(cidrIP))
+		copy(gatewayAddress, cidrIP)
+		gatewayAddress[3] = 1
+		obj.GatewayAddress = PtrTo(gatewayAddress.String())
 	}
-	cidrIP = cidrIP.To4()
-	if cidrIP == nil {
-		return nil, status.Errorf(codes.InvalidArgument, "ipCidrRange %q is not valid", obj.GetIpCidrRange())
-	}
-	gatewayAddress := make(net.IP, len(cidrIP))
-	copy(gatewayAddress, cidrIP)
-	gatewayAddress[3] = 1
-	obj.GatewayAddress = PtrTo(gatewayAddress.String())
+
+	populateSubnetworkIpv6Prefix(obj)
 
 	if obj.AllowSubnetCidrRoutesOverlap == nil {
 		obj.AllowSubnetCidrRoutesOverlap = PtrTo(false)
@@ -380,6 +396,31 @@ func (s *SubnetsV1) Patch(ctx context.Context, req *pb.PatchSubnetworkRequest) (
 				}
 			}
 		}
+		if patch.StackType != nil && patch.GetStackType() != obj.GetStackType() {
+			if obj.GetStackType() == "IPV6_ONLY" || patch.GetStackType() == "IPV6_ONLY" {
+				return nil, status.Errorf(codes.InvalidArgument, "Changing stackType between %q and %q is not supported.", obj.GetStackType(), patch.GetStackType())
+			}
+			obj.StackType = patch.StackType
+		}
+		if patch.Ipv6AccessType != nil && patch.GetIpv6AccessType() != obj.GetIpv6AccessType() {
+			if obj.GetIpv6AccessType() != "" {
+				return nil, status.Errorf(codes.InvalidArgument, "Changing ipv6AccessType from %q to %q is not supported.", obj.GetIpv6AccessType(), patch.GetIpv6AccessType())
+			}
+			obj.Ipv6AccessType = patch.Ipv6AccessType
+		}
+		populateSubnetworkIpv6Prefix(obj)
+		if patch.PrivateIpv6GoogleAccess != nil {
+			if obj.GetStackType() == "IPV6_ONLY" && patch.GetPrivateIpv6GoogleAccess() != "" && patch.GetPrivateIpv6GoogleAccess() != "DISABLE_GOOGLE_ACCESS" {
+				return nil, status.Errorf(codes.InvalidArgument, "Subnetworks with IPV6_ONLY stack type do not support private IPv6 google access.")
+			}
+			obj.PrivateIpv6GoogleAccess = patch.PrivateIpv6GoogleAccess
+		}
+		if patch.LogConfig != nil {
+			obj.LogConfig = proto.CloneOf(patch.LogConfig)
+			if obj.LogConfig.Enable != nil {
+				obj.EnableFlowLogs = PtrTo(obj.LogConfig.GetEnable())
+			}
+		}
 	}
 
 	// Expand top-level reservedInternalRange
@@ -500,4 +541,20 @@ func expandNetworkConnectivityLink(link string) string {
 		return "https://networkconnectivity.googleapis.com/v1/" + trimmed
 	}
 	return link
+}
+
+func populateSubnetworkIpv6Prefix(obj *pb.Subnetwork) {
+	if obj.GetStackType() != "IPV4_IPV6" && obj.GetStackType() != "IPV6_ONLY" {
+		return
+	}
+	switch obj.GetIpv6AccessType() {
+	case "EXTERNAL":
+		if obj.ExternalIpv6Prefix == nil {
+			obj.ExternalIpv6Prefix = PtrTo("2600:1900:4000:abcd::/64")
+		}
+	case "INTERNAL":
+		if obj.InternalIpv6Prefix == nil {
+			obj.InternalIpv6Prefix = PtrTo("fd20:1234:5678:abcd::/64")
+		}
+	}
 }

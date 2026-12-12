@@ -51,6 +51,36 @@ func TestIsShrinkageIpCidr(t *testing.T) {
 	}
 }
 
+func TestComputeSubnetworkStackTypeValidateFunc(t *testing.T) {
+	r := tpgcompute.ResourceComputeSubnetwork()
+	s, ok := r.Schema["stack_type"]
+	if !ok {
+		t.Fatal("stack_type schema not found")
+	}
+	if s.ValidateFunc == nil {
+		t.Fatal("stack_type ValidateFunc is nil")
+	}
+
+	validValues := []string{"IPV4_ONLY", "IPV4_IPV6", "IPV6_ONLY", ""}
+	for _, val := range validValues {
+		warns, errs := s.ValidateFunc(val, "stack_type")
+		if len(warns) != 0 {
+			t.Errorf("ValidateFunc(%q) returned unexpected warnings: %v", val, warns)
+		}
+		if len(errs) != 0 {
+			t.Errorf("ValidateFunc(%q) returned unexpected errors: %v", val, errs)
+		}
+	}
+
+	invalidValues := []string{"INVALID_STACK_TYPE", "ipv6_only", "IPV6"}
+	for _, val := range invalidValues {
+		_, errs := s.ValidateFunc(val, "stack_type")
+		if len(errs) == 0 {
+			t.Errorf("ValidateFunc(%q) expected error, got nil", val)
+		}
+	}
+}
+
 // Acceptance tests
 
 func TestAccComputeSubnetwork_basic(t *testing.T) {
