@@ -33,7 +33,6 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/directbase"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/registry"
-	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/mappers"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/structuredreporting"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -58,6 +57,7 @@ var _ directbase.Model = &computeFirewallPolicyModel{}
 type computeFirewallPolicyAdapter struct {
 	id                     *krm.ComputeFirewallPolicyIdentity
 	firewallPoliciesClient *gcp.FirewallPoliciesClient
+	desiredKRM             *krm.ComputeFirewallPolicySpec
 	desired                *computepb.FirewallPolicy
 	actual                 *computepb.FirewallPolicy
 	reader                 client.Reader
@@ -110,9 +110,10 @@ func (m *computeFirewallPolicyModel) AdapterForObject(ctx context.Context, op *d
 	}
 
 	adapter := &computeFirewallPolicyAdapter{
-		desired: desired,
-		reader:  reader,
-		parent:  parent,
+		desiredKRM: &obj.Spec,
+		desired:    desired,
+		reader:     reader,
+		parent:     parent,
 	}
 
 	rawID, err := obj.GetIdentity(ctx, reader)
@@ -204,7 +205,7 @@ func (a *computeFirewallPolicyAdapter) Update(ctx context.Context, updateOp *dir
 	log := klog.FromContext(ctx)
 	log.V(2).Info("updating ComputeFirewallPolicy", "name", a.id)
 
-	diffs, err := compareFirewallPolicy(ctx, a.actual, a.desired)
+	diffs, err := compareFirewallPolicy(ctx, a.desiredKRM, a.actual)
 	if err != nil {
 		return err
 	}
@@ -217,9 +218,13 @@ func (a *computeFirewallPolicyAdapter) Update(ctx context.Context, updateOp *dir
 	diffs.Object = updateOp.GetUnstructured()
 	structuredreporting.ReportDiff(ctx, diffs)
 
+	resourceToPatch := proto.Clone(a.desired).(*computepb.FirewallPolicy)
+	resourceToPatch.Fingerprint = a.actual.Fingerprint
+	resourceToPatch.ShortName = nil
+
 	req := &computepb.PatchFirewallPolicyRequest{
 		FirewallPolicy:         a.id.FirewallPolicy,
-		FirewallPolicyResource: a.desired,
+		FirewallPolicyResource: resourceToPatch,
 	}
 
 	op, err := a.firewallPoliciesClient.Patch(ctx, req)
@@ -323,18 +328,15 @@ func (a *computeFirewallPolicyAdapter) updateStatus(ctx context.Context, op dire
 	return op.UpdateStatus(ctx, status, nil)
 }
 
-func compareFirewallPolicy(ctx context.Context, actual, desired *computepb.FirewallPolicy) (*structuredreporting.Diff, error) {
-	maskedActual, err := mappers.OnlySpecFields(actual, ComputeFirewallPolicySpec_v1beta1_FromProto, ComputeFirewallPolicySpec_v1beta1_ToProto)
-	if err != nil {
-		return nil, err
-	}
-	maskedActual.Name = desired.Name
-	maskedActual.Id = desired.Id
-	maskedActual.Parent = desired.Parent
-
-	clonedDesired := proto.CloneOf(desired)
-
-	diffs, _, err := common.DiffForTopLevelFields(ctx, clonedDesired.ProtoReflect(), maskedActual.ProtoReflect())
+func compareFirewallPolicy(ctx context.Context, desiredKRM *krm.ComputeFirewallPolicySpec, actual *computepb.FirewallPolicy) (*structuredreporting.Diff, error) {
+	diffs, _, err := common.CompareBrownfieldSpec(
+		ctx,
+		desiredKRM,
+		actual,
+		ComputeFirewallPolicySpec_v1beta1_FromProto,
+		ComputeFirewallPolicySpec_v1beta1_ToProto,
+		nil,
+	)
 	if err != nil {
 		return nil, err
 	}

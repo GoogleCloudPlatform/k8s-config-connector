@@ -1,42 +1,41 @@
-1c1
+1c1,2
 < POST https://www.googleapis.com/compute/v1/locations/global/firewallPolicies?alt=json&parentId=organizations%2F${organizationID}
 ---
+> # Phase: CREATE
 > POST https://compute.googleapis.com/compute/v1/locations/global/firewallPolicies?parentId=organizations%2F${organizationID}
-6d5
+6d6
 <   "parent": "organizations/${organizationID}",
-35c34
+35c35
 < GET https://www.googleapis.com/compute/v1/locations/global/operations/${operationID}?alt=json&parentId=organizations%2F${organizationID}
 ---
 > GET https://compute.googleapis.com/compute/v1/locations/global/operations/${operationID}
-66c65
+66c66
 < GET https://www.googleapis.com/compute/v1/locations/global/firewallPolicies/${firewallPolicyID}?alt=json
 ---
 > GET https://compute.googleapis.com/compute/v1/locations/global/firewallPolicies/${firewallPolicyID}
-174c173
+174c174,175
 < PATCH https://www.googleapis.com/compute/v1/locations/global/firewallPolicies/${firewallPolicyID}?alt=json
 ---
+> # Phase: UPDATE
 > PATCH https://compute.googleapis.com/compute/v1/locations/global/firewallPolicies/${firewallPolicyID}
-179c178
-<   "fingerprint": "abcdef0123A="
----
->   "shortName": "firewallpolicy-${uniqueId}"
-209c208
+209c210
 < GET https://www.googleapis.com/compute/v1/locations/global/operations/${operationID}?alt=json
 ---
 > GET https://compute.googleapis.com/compute/v1/locations/global/operations/${operationID}
-240c239
+240c241
 < GET https://www.googleapis.com/compute/v1/locations/global/firewallPolicies/${firewallPolicyID}?alt=json
 ---
 > GET https://compute.googleapis.com/compute/v1/locations/global/firewallPolicies/${firewallPolicyID}
-348c347
+348c349,350
 < DELETE https://www.googleapis.com/compute/v1/locations/global/firewallPolicies/${firewallPolicyID}?alt=json
 ---
+> # Phase: DELETE
 > DELETE https://compute.googleapis.com/compute/v1/locations/global/firewallPolicies/${firewallPolicyID}
-378c377
+378c380
 < GET https://www.googleapis.com/compute/v1/locations/global/operations/${operationID}?alt=json
 ---
 > GET https://compute.googleapis.com/compute/v1/locations/global/operations/${operationID}
-405,433d403
+405,433d406
 < }
 < 
 < ---
