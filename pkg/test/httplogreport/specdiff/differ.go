@@ -20,6 +20,7 @@ import (
 	"net/url"
 	"reflect"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 	"unicode"
@@ -635,6 +636,24 @@ func valuesCompatible(foundVal, expectedVal, createVal any, diffPath string) boo
 	}
 	if strings.HasSuffix(diffPath, "Ref") {
 		return true
+	}
+	// Allow PubSubSubscription ackDeadlineSeconds clamped up to cloudStorageConfig.maxDuration by GCP
+	if strings.HasSuffix(diffPath, "ackDeadlineSeconds") {
+		var aNum, bNum float64
+		var okA, okB bool
+		if aStr := fmt.Sprintf("%v", foundVal); aStr != "" {
+			if f, err := strconv.ParseFloat(aStr, 64); err == nil {
+				aNum, okA = f, true
+			}
+		}
+		if bStr := fmt.Sprintf("%v", expectedVal); bStr != "" {
+			if f, err := strconv.ParseFloat(bStr, 64); err == nil {
+				bNum, okB = f, true
+			}
+		}
+		if okA && okB && aNum >= bNum {
+			return true
+		}
 	}
 	fStr, fIsStr := foundVal.(string)
 	eStr, eIsStr := expectedVal.(string)

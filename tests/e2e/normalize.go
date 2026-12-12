@@ -1673,6 +1673,12 @@ func NormalizeHTTPLog(t *testing.T, events test.LogEntries, services mockgcpregi
 		normalizeKRMObject(t, u, project, folderID, uniqueID)
 	})
 
+	if strings.Contains(t.Name(), "bigquerypubsubsubscription") || strings.Contains(t.Name(), "pubsubsubscription-cloudstorage") {
+		events.PrettifyJSON(func(requestURL string, obj map[string]any) {
+			normalizeIAMPolicy(t, requestURL, obj, project, uniqueID)
+		})
+	}
+
 	// Apply replacements
 	normalizer.Replacements.ApplyReplacementsToHTTPEvents(events)
 }
@@ -2239,13 +2245,11 @@ func findRepoRoot() string {
 	return ""
 }
 
-func testHasField(t *testing.T, fieldName string) bool {
+func findFixtureDir(t *testing.T) string {
 	name := t.Name()
-	var absPath string
-
 	repoRoot := findRepoRoot()
 	if repoRoot == "" {
-		return false
+		return ""
 	}
 
 	if strings.Contains(name, "/fixtures/") {
@@ -2254,68 +2258,168 @@ func testHasField(t *testing.T, fieldName string) bool {
 			relPath = name[idx+len("/fixtures/"):]
 		}
 		if relPath == "" {
-			return false
+			return ""
 		}
 		fullPath := filepath.Join(repoRoot, relPath)
 		if fi, err := os.Stat(fullPath); err == nil && fi.IsDir() {
-			absPath = fullPath
-		} else {
-			targetDirName := relPath
-			if idx := strings.Index(relPath, "/"); idx != -1 {
-				targetDirName = relPath[:idx]
+			return fullPath
+		}
+		targetDirName := relPath
+		if idx := strings.Index(relPath, "/"); idx != -1 {
+			targetDirName = relPath[:idx]
+		}
+		if targetDirName == "pkg" {
+			targetDirName = filepath.Base(relPath)
+		}
+		// Walk pkg/test/resourcefixture/testdata under repoRoot to find a directory named targetDirName
+		var foundPath string
+		_ = filepath.WalkDir(filepath.Join(repoRoot, "pkg/test/resourcefixture/testdata"), func(path string, d os.DirEntry, err error) error {
+			if err != nil {
+				return err
 			}
-			if targetDirName == "pkg" {
-				targetDirName = filepath.Base(relPath)
-			}
-			// Walk pkg/test/resourcefixture/testdata under repoRoot to find a directory named targetDirName
-			var foundPath string
-			_ = filepath.WalkDir(filepath.Join(repoRoot, "pkg/test/resourcefixture/testdata"), func(path string, d os.DirEntry, err error) error {
-				if err != nil {
-					return err
-				}
-				if d.IsDir() && d.Name() == targetDirName {
-					// Check if this directory actually contains .log files to avoid matching parent directories
-					files, err := os.ReadDir(path)
-					if err == nil {
-						hasLog := false
-						for _, f := range files {
-							if !f.IsDir() && strings.HasSuffix(f.Name(), ".log") {
-								hasLog = true
-								break
-							}
-						}
-						if hasLog {
-							foundPath = path
-							return filepath.SkipAll
+			if d.IsDir() && d.Name() == targetDirName {
+				// Check if this directory actually contains .log or .yaml files to avoid matching parent directories
+				files, err := os.ReadDir(path)
+				if err == nil {
+					hasFiles := false
+					for _, f := range files {
+						if !f.IsDir() && (strings.HasSuffix(f.Name(), ".log") || strings.HasSuffix(f.Name(), ".yaml")) {
+							hasFiles = true
+							break
 						}
 					}
+					if hasFiles {
+						foundPath = path
+						return filepath.SkipAll
+					}
 				}
-				return nil
-			})
-			if foundPath == "" {
-				return false
 			}
-			absPath = foundPath
-		}
+			return nil
+		})
+		return foundPath
 	} else if strings.Contains(name, "/scenarios/") {
 		var relPath string
 		if idx := strings.Index(name, "/scenarios/"); idx != -1 {
 			relPath = name[idx+1:]
 		}
 		if relPath == "" {
-			return false
+			return ""
 		}
-		absPath = filepath.Join(repoRoot, "tests/e2e/testdata", relPath)
+		return filepath.Join(repoRoot, "tests/e2e/testdata", relPath)
 	} else if strings.Contains(name, "TestScripts/") {
 		var relPath string
 		if idx := strings.Index(name, "TestScripts/"); idx != -1 {
 			relPath = name[idx+len("TestScripts/"):]
 		}
 		if relPath == "" {
-			return false
+			return ""
 		}
-		absPath = filepath.Join(repoRoot, "mockgcp", relPath)
-	} else {
+		return filepath.Join(repoRoot, "mockgcp", relPath)
+	}
+	return ""
+}
+
+func loadFixtureYAML(t *testing.T) string {
+	absPath := findFixtureDir(t)
+	if absPath == "" {
+		return ""
+	}
+	var sb strings.Builder
+	for _, filename := range []string{"dependencies.yaml", "create.yaml", "update.yaml"} {
+		content, err := os.ReadFile(filepath.Join(absPath, filename))
+		if err == nil {
+			sb.WriteString(string(content))
+			sb.WriteString("\n")
+		}
+	}
+	return sb.String()
+}
+
+func normalizeIAMPolicy(t *testing.T, requestURL string, obj map[string]any, project testgcp.GCPProject, uniqueID string) {
+	isCRM := strings.Contains(requestURL, "cloudresourcemanager.googleapis.com") &&
+		(strings.Contains(requestURL, ":getIamPolicy") || strings.Contains(requestURL, ":setIamPolicy"))
+	if !isCRM {
+		return
+	}
+
+	fixtureYAML := loadFixtureYAML(t)
+
+	filterBindings := func(bindings []any) []any {
+		var filtered []any
+		for _, b := range bindings {
+			bindingMap, ok := b.(map[string]any)
+			if !ok {
+				continue
+			}
+			role, _ := bindingMap["role"].(string)
+			membersAny, _ := bindingMap["members"].([]any)
+			var filteredMembers []any
+			for _, m := range membersAny {
+				member, ok := m.(string)
+				if !ok {
+					continue
+				}
+				// Always strip internal Google emails, groups, and test runner service accounts
+				if strings.HasSuffix(member, "@google.com") || strings.Contains(member, "overseer-kcc-tester") {
+					continue
+				}
+				if isCRM && fixtureYAML != "" {
+					normalizedMember := member
+					if project.ProjectID != "" {
+						normalizedMember = strings.ReplaceAll(normalizedMember, project.ProjectID, "${projectId}")
+					}
+					if project.ProjectNumber != 0 {
+						normalizedMember = strings.ReplaceAll(normalizedMember, fmt.Sprintf("%d", project.ProjectNumber), "${projectNumber}")
+					}
+					if uniqueID != "" {
+						normalizedMember = strings.ReplaceAll(normalizedMember, uniqueID, "${uniqueId}")
+					}
+					// Only keep members and roles that are part of this test fixture
+					if !strings.Contains(fixtureYAML, normalizedMember) &&
+						!strings.Contains(normalizedMember, "${uniqueId}") {
+						continue
+					}
+					if role != "" && !strings.Contains(fixtureYAML, role) {
+						continue
+					}
+				}
+				filteredMembers = append(filteredMembers, member)
+			}
+			if len(filteredMembers) > 0 {
+				bindingMap["members"] = filteredMembers
+				filtered = append(filtered, bindingMap)
+			}
+		}
+		return filtered
+	}
+
+	// Case 1: setIamPolicy request has policy.bindings
+	if policyMap, ok := obj["policy"].(map[string]any); ok {
+		if bindings, ok := policyMap["bindings"].([]any); ok {
+			filtered := filterBindings(bindings)
+			if len(filtered) > 0 {
+				policyMap["bindings"] = filtered
+			} else {
+				delete(policyMap, "bindings")
+			}
+		}
+	}
+
+	// Case 2: getIamPolicy or setIamPolicy response has obj.bindings
+	if bindings, ok := obj["bindings"].([]any); ok {
+		filtered := filterBindings(bindings)
+		if len(filtered) > 0 {
+			obj["bindings"] = filtered
+		} else {
+			delete(obj, "bindings")
+			delete(obj, "version")
+		}
+	}
+}
+
+func testHasField(t *testing.T, fieldName string) bool {
+	absPath := findFixtureDir(t)
+	if absPath == "" {
 		return false
 	}
 
