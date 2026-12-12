@@ -44,6 +44,7 @@ import (
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/apimachinery/pkg/types"
 	"k8s.io/apimachinery/pkg/util/wait"
+	"k8s.io/client-go/dynamic"
 	"k8s.io/client-go/metadata"
 	metadatafake "k8s.io/client-go/metadata/fake"
 	k8stesting "k8s.io/client-go/testing"
@@ -914,9 +915,15 @@ func TestConfigConnectorContextResourceSettingsChangedPredicate(t *testing.T) {
 // ---------------------------------------------------------------------------
 // Category 1 (T1.1, T1.2) & Category 2 (T2.1, T2.2, T2.3, T2.4): Envtest Full Reconcile
 // ---------------------------------------------------------------------------
+//
+// Note: envtest tests that call newReconciler/addWithOptions/(*declarative.Reconciler).Init
+// intentionally run sequentially (not in parallel) because kubebuilder-declarative-pattern's
+// (*declarative.Reconciler).InitWithName writes package-global globalObjectTracker.mgr
+// without synchronization, which triggers Go's -race detector under concurrent Init calls.
+// Running these envtest tests sequentially also ensures they complete before the parallel
+// phase runs TestConfigConnectorE2E.
 
 func TestCRDPruningDefaultOff(t *testing.T) {
-	t.Parallel()
 	envCtx, mgr := startEnvTest(t)
 	c := mgr.GetClient()
 
@@ -1000,7 +1007,6 @@ func TestCRDPruningDefaultOff(t *testing.T) {
 }
 
 func TestCRDPruningClusterModeIncludeAndExclude(t *testing.T) {
-	t.Parallel()
 	envCtx, mgr := startEnvTest(t)
 	c := mgr.GetClient()
 
@@ -1136,7 +1142,6 @@ func TestCRDPruningClusterModeIncludeAndExclude(t *testing.T) {
 // ---------------------------------------------------------------------------
 
 func TestCRDPruningNamespacedModeAndCCCUnion(t *testing.T) {
-	t.Parallel()
 	envCtx, mgr := startEnvTest(t)
 	c := mgr.GetClient()
 
@@ -1508,7 +1513,6 @@ func TestCRDPruningNamespacedModeAndCCCUnion(t *testing.T) {
 // ---------------------------------------------------------------------------
 
 func TestCRDPruningPreflightNonEmptyCRRefusal(t *testing.T) {
-	t.Parallel()
 	envCtx, mgr := startEnvTest(t)
 	c := mgr.GetClient()
 
@@ -2398,7 +2402,6 @@ func (p *paginatedCRDClient) List(ctx context.Context, list client.ObjectList, o
 }
 
 func TestCRDPruningSafeDeletionIdempotencyAndPagination(t *testing.T) {
-	t.Parallel()
 	envCtx, mgr := startEnvTest(t)
 	c := mgr.GetClient()
 
@@ -2563,7 +2566,6 @@ func TestCRDPruningSafeDeletionIdempotencyAndPagination(t *testing.T) {
 // ---------------------------------------------------------------------------
 
 func TestCRDPruningCoreAndThirdPartyProtection(t *testing.T) {
-	t.Parallel()
 	ctx, mgr := startEnvTest(t)
 	c := mgr.GetClient()
 
@@ -2714,15 +2716,32 @@ func (m *mutatingApplier) Apply(ctx context.Context, opt applier.ApplierOptions)
 // handleReconcileFailed.
 func newTestReconcilerWithApplier(t *testing.T, mgr manager.Manager, repoPath string, mockRecorder *testmocks.MockEventRecorder, customApplier applier.Applier) *Reconciler {
 	t.Helper()
-	r, err := newReconciler(mgr, &ReconcilerOptions{RepoPath: repoPath})
+	metadataClient, err := metadata.NewForConfig(mgr.GetConfig())
 	if err != nil {
-		t.Fatalf("newReconciler failed: %v", err)
+		t.Fatalf("failed creating metadata client: %v", err)
 	}
-	r.recorder = mockRecorder
+	dynamicClient, err := dynamic.NewForConfig(mgr.GetConfig())
+	if err != nil {
+		t.Fatalf("failed creating dynamic client: %v", err)
+	}
+
+	r := &Reconciler{
+		reconciler:     &declarative.Reconciler{},
+		client:         mgr.GetClient(),
+		metadataClient: metadataClient,
+		recorder:       mockRecorder,
+		labelMaker:     declarative.SourceLabel(mgr.GetScheme()),
+		log:            logr.Discard(),
+		customizationWatcher: controllers.NewWithDynamicClient(
+			dynamicClient,
+			controllers.CustomizationWatcherOptions{
+				TriggerGVRs: controllers.CustomizationCRsToWatch,
+				Log:         logr.Discard(),
+			}),
+	}
 
 	repo := cnrmmanifest.NewLocalRepository(repoPath)
 	manifestLoader := cnrmmanifest.NewLoader(repo)
-	r.reconciler = &declarative.Reconciler{}
 	if err := r.reconciler.Init(mgr, &corev1beta1.ConfigConnector{},
 		declarative.WithLabels(r.labelMaker),
 		declarative.WithPreserveNamespace(),
@@ -2741,7 +2760,6 @@ func newTestReconcilerWithApplier(t *testing.T, mgr manager.Manager, repoPath st
 }
 
 func TestCRDPruningLifecycleReinstallOrderingAndFinalization(t *testing.T) {
-	t.Parallel()
 	envCtx, mgr := startEnvTest(t)
 	c := mgr.GetClient()
 
@@ -2796,7 +2814,6 @@ func TestCRDPruningLifecycleReinstallOrderingAndFinalization(t *testing.T) {
 	})
 
 	t.Run("T8.2 live ConfigConnectorContext watch re-installs pruned CRD automatically", func(t *testing.T) {
-		t.Parallel()
 		ctx, mgr := startEnvTest(t)
 		c := mgr.GetClient()
 
