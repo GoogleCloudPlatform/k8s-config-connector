@@ -1,0 +1,218 @@
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}?alt=json
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "autoCreateSubnetworks": false,
+  "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+  "description": "Test network for the project",
+  "id": "000000000000000000000",
+  "kind": "compute#network",
+  "name": "computenetwork-${uniqueId}",
+  "networkFirewallPolicyEnforcementOrder": "AFTER_CLASSIC_FIREWALL",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/computenetwork-${uniqueId}",
+  "selfLinkWithId": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
+  "subnetworks": [
+    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/computesubnetwork-${uniqueId}"
+  ]
+}
+
+---
+
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}?alt=json
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "allowSubnetCidrRoutesOverlap": false,
+  "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+  "enableFlowLogs": false,
+  "fingerprint": "abcdef0123A=",
+  "gatewayAddress": "10.0.0.1",
+  "id": "000000000000000000000",
+  "ipCidrRange": "10.128.0.0/20",
+  "kind": "compute#subnetwork",
+  "logConfig": {
+    "enable": false
+  },
+  "name": "computesubnetwork-${uniqueId}",
+  "network": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/computenetwork-${uniqueId}",
+  "privateIpGoogleAccess": false,
+  "privateIpv6GoogleAccess": "DISABLE_GOOGLE_ACCESS",
+  "purpose": "PRIVATE",
+  "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/computesubnetwork-${uniqueId}",
+  "stackType": "IPV4_ONLY"
+}
+
+---
+
+GET https://networkconnectivity.googleapis.com/v1/projects/${projectId}/locations/us-central1/serviceConnectionPolicies/scp-${uniqueId}?alt=json&prettyPrint=false
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "Service Connection Policy for redis",
+  "etag": "abcdef0123A=",
+  "infrastructure": "PSC",
+  "name": "projects/${projectId}/locations/us-central1/serviceConnectionPolicies/scp-${uniqueId}",
+  "network": "projects/${projectId}/global/networks/computenetwork-${uniqueId}",
+  "pscConfig": {
+    "subnetworks": [
+      "projects/${projectId}/regions/us-central1/subnetworks/computesubnetwork-${uniqueId}"
+    ]
+  },
+  "pscConnections": [
+    {
+      "consumerAddress": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/addresses/sca-auto-addr-71f3df72-8f3d-4d33-8051-a1f8a0507362",
+      "consumerForwardingRule": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRuleID}",
+      "consumerTargetProject": "${projectId}",
+      "gceOperation": "operation-1797009002895-6625ec34697e7-0d152e83-3bc789a2",
+      "ipVersion": "IPV4",
+      "pscConnectionId": "${pscConnectionID}",
+      "selectedSubnetwork": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/computesubnetwork-${uniqueId}",
+      "serviceClass": "gcp-memorystore-redis",
+      "state": "ACTIVE"
+    },
+    {
+      "consumerAddress": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/addresses/sca-auto-addr-47000089-f290-4733-8f35-84cebd9ac444",
+      "consumerForwardingRule": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRuleID}",
+      "consumerTargetProject": "${projectId}",
+      "gceOperation": "operation-1797009003218-6625ec34b8755-eecda09a-bd8e9a98",
+      "ipVersion": "IPV4",
+      "pscConnectionId": "${pscConnectionID}",
+      "selectedSubnetwork": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/computesubnetwork-${uniqueId}",
+      "serviceClass": "gcp-memorystore-redis",
+      "state": "ACTIVE"
+    }
+  ],
+  "serviceClass": "gcp-memorystore-redis",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GET https://redis.googleapis.com/v1/projects/${projectId}/locations/us-central1/clusters/rediscluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "authorizationMode": 3,
+  "automatedBackupConfig": {
+    "automatedBackupMode": 1
+  },
+  "clusterEndpoints": [
+    {
+      "connections": [
+        {
+          "pscAutoConnection": {
+            "address": "10.11.12.13",
+            "connectionType": 1,
+            "forwardingRule": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRuleID}",
+            "network": "projects/${projectId}/global/networks/computenetwork-${uniqueId}",
+            "projectId": "${projectId}",
+            "pscConnectionId": "${pscConnectionID}",
+            "pscConnectionStatus": 1,
+            "serviceAttachment": "projects/572944702696/regions/us-central1/serviceAttachments/gcp-memorystore-auto-i083c72f0be2750c-psc-sa"
+          }
+        },
+        {
+          "pscAutoConnection": {
+            "address": "10.11.12.13",
+            "forwardingRule": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRuleID}",
+            "network": "projects/${projectId}/global/networks/computenetwork-${uniqueId}",
+            "projectId": "${projectId}",
+            "pscConnectionId": "${pscConnectionID}",
+            "pscConnectionStatus": 1,
+            "serviceAttachment": "projects/572944702696/regions/us-central1/serviceAttachments/gcp-memorystore-auto-i083c72f0be2750c-psc-sa-2"
+          }
+        }
+      ]
+    }
+  ],
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "deletionProtectionEnabled": false,
+  "discoveryEndpoints": [
+    {
+      "address": "10.11.12.13",
+      "port": 6379,
+      "pscConfig": {
+        "network": "projects/${projectId}/global/networks/computenetwork-${uniqueId}"
+      }
+    }
+  ],
+  "effectiveMaintenanceVersion": "REDISCLUSTER_20261130_01_02",
+  "encryptionInfo": {
+    "encryptionType": 1
+  },
+  "name": "projects/${projectId}/locations/us-central1/clusters/rediscluster-${uniqueId}",
+  "nodeType": 2,
+  "persistenceConfig": {
+    "mode": 1
+  },
+  "preciseSizeGb": 39,
+  "pscConnections": [
+    {
+      "address": "10.11.12.13",
+      "forwardingRule": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRuleID}",
+      "network": "projects/${projectId}/global/networks/computenetwork-${uniqueId}",
+      "projectId": "${projectId}",
+      "pscConnectionId": "${pscConnectionID}",
+      "serviceAttachment": "projects/572944702696/regions/us-central1/serviceAttachments/gcp-memorystore-auto-i083c72f0be2750c-psc-sa"
+    },
+    {
+      "address": "10.11.12.13",
+      "forwardingRule": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRuleID}",
+      "network": "projects/${projectId}/global/networks/computenetwork-${uniqueId}",
+      "projectId": "${projectId}",
+      "pscConnectionId": "${pscConnectionID}",
+      "serviceAttachment": "projects/572944702696/regions/us-central1/serviceAttachments/gcp-memorystore-auto-i083c72f0be2750c-psc-sa-2"
+    }
+  ],
+  "pscServiceAttachments": [
+    {
+      "connectionType": 1,
+      "serviceAttachment": "projects/572944702696/regions/us-central1/serviceAttachments/gcp-memorystore-auto-i083c72f0be2750c-psc-sa"
+    },
+    {
+      "serviceAttachment": "projects/572944702696/regions/us-central1/serviceAttachments/gcp-memorystore-auto-i083c72f0be2750c-psc-sa-2"
+    }
+  ],
+  "replicaCount": 0,
+  "satisfiesPzi": true,
+  "serverCaMode": 1,
+  "shardCount": 3,
+  "sizeGb": 39,
+  "state": 2,
+  "transitEncryptionMode": 2,
+  "uid": "111111111111111111111",
+  "zoneDistributionConfig": {
+    "activeZones": [
+      "us-central1-b",
+      "us-central1-c"
+    ],
+    "mode": 1
+  }
+}
+
+---
+
+GET https://redis.googleapis.com/v1/projects/${projectId}/locations/us-central1/clusters/rediscluster-${uniqueId}/tokenAuthUsers/redistokenauthuser-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "name": "projects/${projectId}/locations/us-central1/clusters/rediscluster-${uniqueId}/tokenAuthUsers/redistokenauthuser-${uniqueId}",
+  "state": 1
+}
