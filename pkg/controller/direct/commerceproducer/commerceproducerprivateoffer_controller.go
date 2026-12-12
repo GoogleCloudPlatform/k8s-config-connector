@@ -162,9 +162,6 @@ func (a *PrivateOfferAdapter) Create(ctx context.Context, createOp *directbase.C
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
-	if a.id.HasIdentitySpecified() {
-		resource.Name = a.id.String()
-	}
 
 	req := &commerceproducerpb.CreatePrivateOfferRequest{
 		Parent:       a.id.ParentString(),
@@ -262,6 +259,10 @@ func (a *PrivateOfferAdapter) Export(ctx context.Context) (*unstructured.Unstruc
 func (a *PrivateOfferAdapter) Delete(ctx context.Context, deleteOp *directbase.DeleteOperation) (bool, error) {
 	log := klog.FromContext(ctx)
 	log.V(2).Info("deleting PrivateOffer", "name", a.id)
+
+	if !a.id.HasIdentitySpecified() {
+		return true, nil
+	}
 
 	req := &commerceproducerpb.DeletePrivateOfferRequest{
 		Name: a.id.String(),
