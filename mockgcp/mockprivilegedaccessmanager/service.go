@@ -70,6 +70,9 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 		if error.Code == 404 {
 			error.Errors = nil
 		}
+		if error.Code == 400 && error.Status == "" {
+			error.Status = "FAILED_PRECONDITION"
+		}
 	}
 
 	return mux, nil

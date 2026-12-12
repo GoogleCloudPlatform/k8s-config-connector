@@ -84,6 +84,7 @@ folderRef:
   external: string
   name: string
   namespace: string
+forceDeletion: boolean
 location: string
 maxRequestDuration: string
 organizationRef:
@@ -359,6 +360,16 @@ resourceID: string
         <td>
             <p><code class="apitype">string</code></p>
             <p>The 'namespace' field of a 'Folder' resource. If unset, the namespace is defaulted to the namespace of the referencer resource.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>forceDeletion</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">boolean</code></p>
+            <p>Optional. If set to true, any historical (terminal-state) child grants under this entitlement are also deleted when the entitlement is deleted. Otherwise, deletion fails if the entitlement has any child grants, including expired or completed grants. Regardless of this setting, the PAM API disallows deleting an entitlement while there are active or in-progress (non-terminal) grants under it. Defaults to false.</p>
         </td>
     </tr>
     <tr>
