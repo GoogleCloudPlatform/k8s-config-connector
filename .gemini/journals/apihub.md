@@ -42,6 +42,13 @@
 - **Solution**: Added `apihubversion-minimal` and `apihubversion-maximal` test fixtures with `dependencies.yaml` (providing parent `APIHubAPI` and `APIHubDeployment` resources), `create.yaml`, and `update.yaml`. Recorded real GCP golden HTTP traffic and generated object golden files using `hack/record-gcp` with `RECORD_AUDIT_PROBE=1`. Re-ran `TestCRDFieldPresenceInTestsForAlpha` to update `alpha-missingfields.txt`.
 - **Impact**: Full lifecycle validation verified against real GCP with clean 7/7 HTTP lifecycle checks and audit probe logs.
 
+### 2026-12-12 Greenfield Types and Identity Finalization for ApihubSpec
+- **Context**: Triaged `judgement_queue.yaml` and finalized KRM types and identity for ApihubSpec.
+- **Problem**: ApihubSpec is a child resource under `projects/{project}/locations/{location}/apis/{api}/versions/{version}/specs/{spec}`. Initial scaffolding had `projectRef`, `location`, and a commented-out guessed `versionRef`. Attribute fields (`attributes` and `specType`) contain `AttributeValues` rather than resource references, but are flagged by `TestMissingRefs` due to proto comments mentioning attribute resource name templates.
+- **Solution**: Reused existing `APIHubVersionRef` for parent reference. Modeled parent as required immutable `spec.parentRef` (`*APIHubVersionRef`), replacing `projectRef`, `location`, and `versionRef`. Triaged all 9 entries for `ApihubSpec` in `apis/apihub/judgement_queue.yaml`. Added deferred reference entries in `refs_deferred.txt` for `.spec.attributes` and `.spec.specType`. Regenerated controller and fuzzer using `generate-controller` and `generate-fuzzer` with `--prepopulate-resource`. Verified with `TestMissingRefs`, `TestCRDFieldPresenceInTestsForAlpha`, fuzzer tests (`FOCUS=ApihubSpec`), and identity conformance tests.
+- **Impact**: Clean identity resolution conforming to `IdentityV2` and `refs.Ref`, passing all apichecks, unit tests, and round-trip mapper fuzz tests.
+
+
 
 
 
