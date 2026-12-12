@@ -17,4 +17,19 @@
   - Enforced proto-required fields for `RunInstance` using `WithRequired` structs (`ContainerWithRequired`, `VolumeWithRequired`, `EnvVarWithRequired`, `SecretKeySelectorWithRequired`, `SecretVolumeSourceWithRequired`, `VersionToPathWithRequired`) to isolate `RunInstance` without impacting `RunWorkerPool`.
 - **Impact**: All apichecks, identity conformance tests, CRD diffs, and existing direct controller/fuzzer tests for `run` pass cleanly.
 
+### [2026-12-11] Greenfield RunInstance MockGCP Implementation and Alignment
+- **Context**: Implemented Phase 3 (MockGCP and Alignment) for `RunInstance` (`google.cloud.run.v2.Instance`).
+- **Decisions & Implementation**:
+  - Downloaded `instance.proto`, `container_status.proto`, and `sandbox.proto` for Cloud Run v2 and placed them under `mockgcp/apis/mockgcp/cloud/run/v2/`.
+  - Registered `apis/mockgcp/cloud/run/v2/*.proto` in `mockgcp/Makefile` and generated Go gRPC / protobuf stubs.
+  - Implemented `instancesServer` in `mockgcp/mockrun/instance.go` supporting `GetInstance`, `CreateInstance`, `UpdateInstance`, and `DeleteInstance` with long-running operations.
+  - Omitted `description` from stored mock instance and update handling because Cloud Run Instance does not persist `description`.
+  - Incremented `generation` on `UpdateInstance` when container changes occur, and set `observedGeneration` appropriately across operations.
+  - Registered `pb.RegisterInstancesServer` and `pb.RegisterInstancesHandler` in `mockgcp/mockrun/service.go`.
+  - Added `RunInstance` to supported MockGCP types in `config/tests/samples/create/harness.go`.
+  - Updated normalizers in `mockgcp/mockrun/normalize.go` and `golden_alignment_test.go` to handle dynamic elapsed times and retry interval messages.
+  - Generated and verified `_http_mock.log` for both `runinstance-minimal` and `runinstance-maximal` fixtures.
+  - Verified `TestGoldenLogAlignment` and `./dev/ci/presubmits/tests-e2e-fixtures-suite run` pass with zero errors.
+
+
 

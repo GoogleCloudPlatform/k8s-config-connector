@@ -1,0 +1,80 @@
+GET https://run.googleapis.com/v2/projects/${projectId}/locations/us-east4/instances/runinstance-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "conditions": [
+    {
+      "lastTransitionTime": "2025-01-01T00:00:00Z",
+      "message": "System will retry after 01:00 from lastTransitionTime for polling interval",
+      "reason": 13,
+      "severity": 3,
+      "state": 4,
+      "type": "Retry"
+    },
+    {
+      "lastTransitionTime": "2025-01-01T00:00:00Z",
+      "message": "Imported container image.",
+      "state": 4,
+      "type": "ContainerReady"
+    },
+    {
+      "lastTransitionTime": "2025-01-01T00:00:00Z",
+      "message": "Provisioned imported containers.",
+      "state": 4,
+      "type": "ResourcesAvailable"
+    }
+  ],
+  "containerStatuses": [
+    {
+      "imageDigest": "us-docker.pkg.dev/cloudrun/container/hello@sha256:f0cb0a4216c925e3175e5b9e55e46e1761845adcd1e92222fc249cb404260afc"
+    }
+  ],
+  "containers": [
+    {
+      "image": "us-docker.pkg.dev/cloudrun/container/hello",
+      "ports": [
+        {
+          "containerPort": 8080,
+          "name": "http1"
+        }
+      ],
+      "resources": {
+        "limits": {
+          "cpu": "2000m",
+          "memory": "2048Mi"
+        }
+      }
+    }
+  ],
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "creator": "${creatorID}",
+  "etag": "abcdef0123A=",
+  "generation": "12345678901234",
+  "ingress": 1,
+  "labels": {
+    "test-label": "updated"
+  },
+  "lastModifier": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+  "launchStage": 4,
+  "logUri": "https://console.cloud.google.com/logs/viewer?project=${projectId}\u0026advancedFilter=resource.type%3D%22cloud_run_instance%22%0Aresource.labels.location%3D%22us-east4%22%0Aresource.labels.instance_name%3D%22runinstance-${uniqueId}%22",
+  "name": "projects/${projectId}/locations/us-east4/instances/runinstance-${uniqueId}",
+  "observedGeneration": "1",
+  "restartPolicy": 2,
+  "satisfiesPzs": true,
+  "serviceAccount": "${projectNumber}-compute@developer.gserviceaccount.com",
+  "sshEnabled": true,
+  "terminalCondition": {
+    "lastTransitionTime": "2025-01-01T00:00:00Z",
+    "message": "Started instance in 9.78s.",
+    "state": 4,
+    "type": "Running"
+  },
+  "uid": "111111111111111111111",
+  "updateTime": "2024-04-01T12:34:56.123456Z",
+  "urls": [
+    "https://runinstance-${uniqueId}-${projectNumber}.us-east4.run.app"
+  ]
+}

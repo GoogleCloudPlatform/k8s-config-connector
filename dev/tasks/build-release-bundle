@@ -230,7 +230,6 @@ BLOCKED_KINDS=(
     "RedisTokenAuthUser"
     "RetailGenerativeQuestionsFeatureConfig"
     "RetailModel"
-    "RunInstance"
     "SecretManagerBackup"
     "SecretManagerRegionalSecret"
     "SecureSourceManagerHook"

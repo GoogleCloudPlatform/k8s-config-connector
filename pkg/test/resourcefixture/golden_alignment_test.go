@@ -1460,6 +1460,15 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		return v
 	case string:
 		v = strings.ReplaceAll(v, "${projectNumber}", "${projectId}")
+		if strings.HasPrefix(v, "Started instance in ") {
+			v = "Started instance in 8.18s."
+		}
+		if strings.HasPrefix(v, "Imported container image") {
+			v = "Imported container image."
+		}
+		if strings.HasPrefix(v, "System will retry after ") {
+			v = "System will retry after 00:05 from lastTransitionTime for polling interval"
+		}
 		if strings.Contains(v, "/contacts/") {
 			re := regexp.MustCompile(`/contacts/[0-9]+`)
 			v = re.ReplaceAllString(v, "/contacts/${contactID}")
