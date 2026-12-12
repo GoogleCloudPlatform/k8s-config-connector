@@ -1,0 +1,36 @@
+apiVersion: agentregistry.cnrm.cloud.google.com/v1alpha1
+kind: AgentRegistrySkillRevision
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 1
+  labels:
+    cnrm-test: "true"
+  name: agentregistryskillrevision-minimal-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  archiveUploadSource:
+    archiveContent: UEsDBBQAAAAIACevjF0Oc3jTQwAAAFQAAAAIAAAAU0tJTEwubWTT1dXlykvMTbVSyM3My8xNzNEtzs7MyeFKSS1OLsosKMnMz7NS8IVIKZSkFpcogOUVChKTsxPTU7l0gfqV4QqCwXoBUEsBAhQDFAAAAAgAJ6+MXQ5zeNNDAAAAVAAAAAgAAAAAAAAAAAAAAIABAAAAAFNLSUxMLm1kUEsFBgAAAAABAAEANgAAAGkAAAAAAA==
+  parentRef:
+    name: agentregistryskill-${uniqueId}
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/global/skills/private-agentregistryskill-${uniqueId}/revisions/agentregistryskillrevision-minimal-${uniqueId}
+  observedGeneration: 1
+  observedState:
+    createTime: "1970-01-01T00:00:00Z"
+    frontmatter:
+      description: Minimal test skill package
+      name: minimal-skill
+    scanResult:
+      scanState: RUNNING
+    sha256Hash: b5544d3e8c8e502c39be20ea402dc4c5b638b0595e624a06a84bdb7fe8558835
+    sizeBytes: 181
+    state: ACTIVE
+    uid: 0123456789abcdef

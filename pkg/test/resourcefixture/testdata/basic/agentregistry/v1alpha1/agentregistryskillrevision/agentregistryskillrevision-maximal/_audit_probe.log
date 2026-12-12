@@ -1,0 +1,28 @@
+GET https://agentregistry.googleapis.com/v1/projects/${projectId}/locations/global/skills/private-agentregistryskill-max-${uniqueId}/revisions/agentregistryskillrevision-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "frontmatter": {
+    "compatibility": "python\u003e=3.10",
+    "description": "Maximal test skill package with all metadata",
+    "license": "Apache-2.0",
+    "metadata": {
+      "author": "kcc-test",
+      "version": "1.0.0"
+    },
+    "name": "maximal-skill"
+  },
+  "name": "projects/${projectId}/locations/global/skills/private-agentregistryskill-max-${uniqueId}/revisions/agentregistryskillrevision-maximal-${uniqueId}",
+  "scanResult": {
+    "scanState": 4,
+    "scanTime": "2024-04-01T12:34:56.123456Z"
+  },
+  "sha256Hash": "21f149c2e96c81efce3246e1a9e4551ea093447099f519b84e9cf2d0a9c280e1",
+  "sizeBytes": "287",
+  "state": 2,
+  "uid": "111111111111111111111"
+}
