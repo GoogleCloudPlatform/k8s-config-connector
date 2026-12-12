@@ -19,6 +19,7 @@
 // proto.service: google.cloud.redis.cluster.v1
 // resource: RedisACLPolicy:AclPolicy
 // resource: RedisTokenAuthUser:TokenAuthUser
+// resource: RedisAuthToken:AuthToken
 
 package v1alpha1
 
@@ -57,6 +58,18 @@ type AclRule struct {
 	// +required
 	Rule *string `json:"rule,omitempty"`
 }
+
+/* found existing non-generated go type with proto tag "google.cloud.redis.cluster.v1.AuthToken", skipping
+
+// +kcc:proto=google.cloud.redis.cluster.v1.AuthToken
+type AuthToken struct {
+	// Identifier. Name of the auth token.
+	//  Format:
+	//  projects/{project}/locations/{location}/clusters/{cluster}/tokenAuthUsers/{token_auth_user}/authTokens/{auth_token}
+	// +kcc:proto:field=google.cloud.redis.cluster.v1.AuthToken.name
+	Name *string `json:"name,omitempty"`
+}
+*/
 
 /* unreachable type ClusterAclPolicyAttachment
 // +kcc:proto=google.cloud.redis.cluster.v1.ClusterAclPolicyAttachment
@@ -124,6 +137,25 @@ type AclPolicyRevisionStatusObservedState struct {
 	// +kcc:proto:field=google.cloud.redis.cluster.v1.AclPolicyRevisionStatus.error_message
 	ErrorMessage *string `json:"errorMessage,omitempty"`
 }
+
+/* found existing non-generated go type with proto tag "google.cloud.redis.cluster.v1.AuthToken", skipping
+
+// +kcc:observedstate:proto=google.cloud.redis.cluster.v1.AuthToken
+type AuthTokenObservedState struct {
+	// Output only. The service generated authentication token used to connect to
+	//  the Redis cluster.
+	// +kcc:proto:field=google.cloud.redis.cluster.v1.AuthToken.token
+	Token *string `json:"token,omitempty"`
+
+	// Output only. Create time of the auth token.
+	// +kcc:proto:field=google.cloud.redis.cluster.v1.AuthToken.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// Output only. State of the auth token.
+	// +kcc:proto:field=google.cloud.redis.cluster.v1.AuthToken.state
+	State *string `json:"state,omitempty"`
+}
+*/
 
 // +kcc:observedstate:proto=google.cloud.redis.cluster.v1.ClusterAclPolicyAttachment
 type ClusterAclPolicyAttachmentObservedState struct {
