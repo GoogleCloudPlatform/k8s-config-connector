@@ -15,8 +15,7 @@
 // API sources for ComputePreviewFeature, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/1765b559c42386788ff0c6412491277b4791107a/google/cloud/compute/v1/compute.proto
 // +kcc:source:service-docs=https://developers.google.com/compute/docs/reference/latest/
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/compute/docs/reference/rest
+// +kcc:source:resource-docs=https://cloud.google.com/compute/docs/reference/rest/v1/previewFeatures
 
 package v1alpha1
 
@@ -33,29 +32,39 @@ var ComputePreviewFeatureGVK = GroupVersion.WithKind("ComputePreviewFeature")
 // +kcc:required-from-proto
 type ComputePreviewFeatureSpec struct {
 	// The project that this resource belongs to.
+	// +required
 	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
 
 	// The ComputePreviewFeature name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
+
 	// Specifies whether the feature is enabled or disabled.
 	//  Check the ActivationStatus enum for the list of possible values.
 	// +kcc:proto:field=google.cloud.compute.v1.PreviewFeature.activation_status
 	ActivationStatus *string `json:"activationStatus,omitempty"`
 
-	// Output only. [Output Only] Description of the feature.
-	// +kcc:proto:field=google.cloud.compute.v1.PreviewFeature.description
-	Description *string `json:"description,omitempty"`
-
 	// Rollout operation of the feature.
 	// +kcc:proto:field=google.cloud.compute.v1.PreviewFeature.rollout_operation
 	RolloutOperation *PreviewFeatureRolloutOperation `json:"rolloutOperation,omitempty"`
+}
 
-	// Output only. [Output only] Status of the feature.
-	// +kcc:proto:field=google.cloud.compute.v1.PreviewFeature.status
-	Status *PreviewFeatureStatus `json:"status,omitempty"`
+// +kcc:proto=google.cloud.compute.v1.PreviewFeatureRolloutOperation
+type PreviewFeatureRolloutOperation struct {
+	// Input only. The input for the rollout operation.
+	// +kcc:proto:field=google.cloud.compute.v1.PreviewFeatureRolloutOperation.rollout_input
+	RolloutInput *PreviewFeatureRolloutOperationRolloutInput `json:"rolloutInput,omitempty"`
+}
+
+// +kcc:proto=google.cloud.compute.v1.PreviewFeatureRolloutOperationRolloutInput
+type PreviewFeatureRolloutOperationRolloutInput struct {
+	// Rollout plan name.
+	// +kcc:proto:field=google.cloud.compute.v1.PreviewFeatureRolloutOperationRolloutInput.name
+	RolloutPlanRef *ComputeRolloutPlanRef `json:"rolloutPlanRef,omitempty"`
+
+	// Predefined rollout plan.
+	//  Check the PredefinedRolloutPlan enum for the list of possible values.
+	// +kcc:proto:field=google.cloud.compute.v1.PreviewFeatureRolloutOperationRolloutInput.predefined_rollout_plan
+	PredefinedRolloutPlan *string `json:"predefinedRolloutPlan,omitempty"`
 }
 
 // ComputePreviewFeatureStatus defines the config connector machine state of ComputePreviewFeature
@@ -79,26 +88,30 @@ type ComputePreviewFeatureStatus struct {
 type ComputePreviewFeatureObservedState struct {
 	// Output only. [Output Only] Creation timestamp inRFC3339
 	//  text format.
-	// +kcc:guess=placement reason=no-field-behavior-on-message
 	// +kcc:proto:field=google.cloud.compute.v1.PreviewFeature.creation_timestamp
 	CreationTimestamp *string `json:"creationTimestamp,omitempty"`
 
+	// Output only. [Output Only] Description of the feature.
+	// +kcc:proto:field=google.cloud.compute.v1.PreviewFeature.description
+	Description *string `json:"description,omitempty"`
+
 	// Output only. [Output Only] The unique identifier for the resource. This identifier is
 	//  defined by the server.
-	// +kcc:guess=placement reason=no-field-behavior-on-message
 	// +kcc:proto:field=google.cloud.compute.v1.PreviewFeature.id
 	ID *uint64 `json:"id,omitempty"`
 
 	// Output only. [Output only] The type of the feature. Always "compute#previewFeature" for
 	//  preview features.
-	// +kcc:guess=placement reason=no-field-behavior-on-message
 	// +kcc:proto:field=google.cloud.compute.v1.PreviewFeature.kind
 	Kind *string `json:"kind,omitempty"`
 
 	// Output only. [Output Only] Server-defined URL for the resource.
-	// +kcc:guess=placement reason=no-field-behavior-on-message
 	// +kcc:proto:field=google.cloud.compute.v1.PreviewFeature.self_link
 	SelfLink *string `json:"selfLink,omitempty"`
+
+	// Output only. [Output only] Status of the feature.
+	// +kcc:proto:field=google.cloud.compute.v1.PreviewFeature.status
+	Status *PreviewFeatureStatus `json:"status,omitempty"`
 }
 
 // +genclient

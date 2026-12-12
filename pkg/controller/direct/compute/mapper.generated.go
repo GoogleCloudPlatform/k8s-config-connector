@@ -5183,10 +5183,12 @@ func ComputePreviewFeatureObservedState_v1alpha1_FromProto(mapCtx *direct.MapCon
 	}
 	out := &krmcomputev1alpha1.ComputePreviewFeatureObservedState{}
 	out.CreationTimestamp = in.CreationTimestamp
+	out.Description = in.Description
 	out.ID = in.Id
 	out.Kind = in.Kind
 	// MISSING: Name
 	out.SelfLink = in.SelfLink
+	out.Status = PreviewFeatureStatus_v1alpha1_FromProto(mapCtx, in.GetStatus())
 	return out
 }
 func ComputePreviewFeatureObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputePreviewFeatureObservedState) *pb.PreviewFeature {
@@ -5195,10 +5197,12 @@ func ComputePreviewFeatureObservedState_v1alpha1_ToProto(mapCtx *direct.MapConte
 	}
 	out := &pb.PreviewFeature{}
 	out.CreationTimestamp = in.CreationTimestamp
+	out.Description = in.Description
 	out.Id = in.ID
 	out.Kind = in.Kind
 	// MISSING: Name
 	out.SelfLink = in.SelfLink
+	out.Status = PreviewFeatureStatus_v1alpha1_ToProto(mapCtx, in.Status)
 	return out
 }
 func ComputePreviewFeatureSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PreviewFeature) *krmcomputev1alpha1.ComputePreviewFeatureSpec {
@@ -5207,10 +5211,8 @@ func ComputePreviewFeatureSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in 
 	}
 	out := &krmcomputev1alpha1.ComputePreviewFeatureSpec{}
 	out.ActivationStatus = in.ActivationStatus
-	out.Description = in.Description
 	// MISSING: Name
 	out.RolloutOperation = PreviewFeatureRolloutOperation_v1alpha1_FromProto(mapCtx, in.GetRolloutOperation())
-	out.Status = PreviewFeatureStatus_v1alpha1_FromProto(mapCtx, in.GetStatus())
 	return out
 }
 func ComputePreviewFeatureSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputePreviewFeatureSpec) *pb.PreviewFeature {
@@ -5219,10 +5221,8 @@ func ComputePreviewFeatureSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *k
 	}
 	out := &pb.PreviewFeature{}
 	out.ActivationStatus = in.ActivationStatus
-	out.Description = in.Description
 	// MISSING: Name
 	out.RolloutOperation = PreviewFeatureRolloutOperation_v1alpha1_ToProto(mapCtx, in.RolloutOperation)
-	out.Status = PreviewFeatureStatus_v1alpha1_ToProto(mapCtx, in.Status)
 	return out
 }
 func ComputePublicAdvertisedPrefixObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PublicAdvertisedPrefix) *krmcomputev1alpha1.ComputePublicAdvertisedPrefixObservedState {
@@ -9359,24 +9359,32 @@ func PreviewFeatureRolloutOperation_v1alpha1_ToProto(mapCtx *direct.MapContext, 
 	out.RolloutInput = PreviewFeatureRolloutOperationRolloutInput_v1alpha1_ToProto(mapCtx, in.RolloutInput)
 	return out
 }
+
+/* found existing non-generated mapping function "PreviewFeatureRolloutOperationRolloutInput_v1alpha1_FromProto", skipping
 func PreviewFeatureRolloutOperationRolloutInput_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PreviewFeatureRolloutOperationRolloutInput) *krmcomputev1alpha1.PreviewFeatureRolloutOperationRolloutInput {
 	if in == nil {
 		return nil
 	}
 	out := &krmcomputev1alpha1.PreviewFeatureRolloutOperationRolloutInput{}
-	out.Name = in.Name
+	// MISSING: Name
 	out.PredefinedRolloutPlan = in.PredefinedRolloutPlan
 	return out
 }
-func PreviewFeatureRolloutOperationRolloutInput_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.PreviewFeatureRolloutOperationRolloutInput) *pb.PreviewFeatureRolloutOperationRolloutInput {
-	if in == nil {
-		return nil
+*/
+
+/*
+found existing non-generated mapping function "PreviewFeatureRolloutOperationRolloutInput_v1alpha1_ToProto", skipping
+
+	func PreviewFeatureRolloutOperationRolloutInput_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.PreviewFeatureRolloutOperationRolloutInput) *pb.PreviewFeatureRolloutOperationRolloutInput {
+		if in == nil {
+			return nil
+		}
+		out := &pb.PreviewFeatureRolloutOperationRolloutInput{}
+		// MISSING: Name
+		out.PredefinedRolloutPlan = in.PredefinedRolloutPlan
+		return out
 	}
-	out := &pb.PreviewFeatureRolloutOperationRolloutInput{}
-	out.Name = in.Name
-	out.PredefinedRolloutPlan = in.PredefinedRolloutPlan
-	return out
-}
+*/
 func PreviewFeatureStatus_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PreviewFeatureStatus) *krmcomputev1alpha1.PreviewFeatureStatus {
 	if in == nil {
 		return nil

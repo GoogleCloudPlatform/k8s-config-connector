@@ -16,6 +16,25 @@
   - Re-ran `./apis/compute/generate.sh` and `dev/tasks/generate-crds`.
   - Re-recorded and confirmed `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
   - Passed `TestComputeSnapshotSettingIdentity_Conformance`, `TestRegisteredTemplatesMatchCAI`, and all tests in `apis/compute/...`, `pkg/controller/direct/compute/...`, and `tests/apichecks/...`.
+
+### [2026-12-11] Greenfield Step 1b: Triage judgement queue and finalize direct KRM types and identity for ComputePreviewFeature
+- **Context**: Triaged and finalized direct KRM types, identity, and references for `ComputePreviewFeature` (issue #17833) under `compute.cnrm.cloud.google.com/v1alpha1` following Greenfield Step 1b (`judgement/SKILL.md`).
+- **Hierarchy & Parent Resolution**:
+  - `PreviewFeature` is a top-level global resource under `projects/{project}/global/previewFeatures/{previewFeature}`.
+  - Per `PARENT_AND_IDENTITY.md` Case C (Global / Non-Locational), marked `spec.projectRef` as `// +required` and removed `spec.location`.
+- **References & Structs**:
+  - Moved `PreviewFeatureRolloutOperation` and `PreviewFeatureRolloutOperationRolloutInput` into `computepreviewfeature_types.go`.
+  - Replaced string field `name` in `PreviewFeatureRolloutOperationRolloutInput` with `rolloutPlanRef *ComputeRolloutPlanRef` with `// +kcc:proto:field=google.cloud.compute.v1.PreviewFeatureRolloutOperationRolloutInput.name`.
+  - Added handwritten mappers for `PreviewFeatureRolloutOperationRolloutInput` in `pkg/controller/direct/compute/computepreviewfeature_mapper.go` to cleanly map `rolloutPlanRef` to proto field `Name`.
+  - Moved output-only fields `description` and `status` (`PreviewFeatureStatus`) from `ComputePreviewFeatureSpec` to `ComputePreviewFeatureObservedState` per proto comments.
+- **Judgement Queue Resolutions**:
+  - Resolved all 15 entries for `ComputePreviewFeature` in `apis/compute/judgement_queue.yaml` (`untriaged-bulk-generation`, `verify-resource-docs-link`, `location-parent-unknown`, `possible-reference-by-description`, `possible-status-field-in-spec`, `server-set-field-placed`, and `well-known-output-only-pattern-in-comment`).
+  - Updated resource docs link to `https://cloud.google.com/compute/docs/reference/rest/v1/previewFeatures`.
+- **Verification**:
+  - Re-ran `./apis/compute/generate.sh` and `make resource-docs`.
+  - Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+  - Ran `TestComputePreviewFeatureIdentity_Conformance`, `TestJudgementQueueIsWellFormed`, and all tests in `apis/compute/...`, `pkg/controller/direct/compute/...`, and `tests/apichecks/...`.
+
 ### [2026-12-11] Greenfield Step 1b: Triage judgement queue and finalize direct KRM types and identity for ComputeGlobalFrontendSetting
 - **Context**: Triaged `apis/compute/judgement_queue.yaml` entries and finalized direct KRM types, IdentityV2, and reference types for `ComputeGlobalFrontendSetting` under `compute.cnrm.cloud.google.com/v1alpha1` (issue #17869) following Greenfield Step 1b (`judgement/SKILL.md`).
 - **Hierarchy, Parent, & Identity**:
