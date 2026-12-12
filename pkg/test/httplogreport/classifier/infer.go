@@ -385,7 +385,14 @@ func matchesPrimaryResourceDirectly(e *logparser.Entry, primary *fixture.KRMReso
 		primaryTokens = append(primaryTokens, primary.ResourceID)
 	}
 	if primary.ExternalRef != "" {
-		primaryTokens = append(primaryTokens, strings.TrimPrefix(primary.ExternalRef, "/"))
+		trimmedExtRef := strings.TrimLeft(primary.ExternalRef, "/")
+		primaryTokens = append(primaryTokens, trimmedExtRef)
+		if slashIdx := strings.Index(trimmedExtRef, "/"); slashIdx != -1 && strings.Contains(trimmedExtRef[:slashIdx], ".") {
+			relRef := trimmedExtRef[slashIdx+1:]
+			if len(relRef) >= 3 {
+				primaryTokens = append(primaryTokens, relRef)
+			}
+		}
 	}
 
 	paths := []string{uPath}
@@ -416,6 +423,9 @@ func matchesPrimaryResourceDirectly(e *logparser.Entry, primary *fixture.KRMReso
 			return true
 		}
 		if e.IsMutation() && e.Request.Body != "" && strings.Contains(e.Request.Body, tok) {
+			return true
+		}
+		if e.IsMutation() && e.Response.Body != "" && (strings.Contains(e.Response.Body, tok) || strings.Contains(strings.ToLower(e.Response.Body), strings.ToLower(tok))) {
 			return true
 		}
 	}
