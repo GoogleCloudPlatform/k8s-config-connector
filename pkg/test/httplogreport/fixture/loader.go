@@ -313,7 +313,8 @@ func (d *Data) IsNonDeletable() bool {
 		"StorageControlFolderIntelligenceConfig",
 		"SpeechConfig",
 		"TasksCMEKConfig",
-		"TestingTestMatrix":
+		"TestingTestMatrix",
+		"VMwareEngineDNSBindPermission":
 		return true
 	}
 	return false
