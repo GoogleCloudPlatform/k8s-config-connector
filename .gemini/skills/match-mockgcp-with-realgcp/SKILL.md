@@ -82,6 +82,7 @@ Before aligning mock behavior, ensure authentic `_http.log` files are recorded a
 5. **Volatile / Dynamic Values in Self-Links & Long Names**:
    - For dynamic segments embedded in resource names, self-links, or generated resources (e.g., auto-generated hashes in `/instanceGroupManagers/gke-.*-grp`, `/forwardingRules/${forwardingRuleID}`, `${uniqueId}`, `${projectNumber}`), normalize them to standard placeholders in `mockgcp/mock<service>/normalize.go`.
    - **Critical Rule**: Always scope `Previsit` normalization in `normalize.go` to the service URL (e.g. `strings.Contains(event.URL(), "<service>.googleapis.com")`).
+   - **Server-Generated Numeric IDs & UUIDs in `_identities.yaml`**: Server-generated IDs (such as numeric job IDs, cache IDs, or random UUIDs) must also be normalized in `_identities.yaml` (e.g. replacing raw numeric IDs with `${batchPredictionJobID}` or `${scheduleID}`). Ensure `pkg/cais/caistesting/testing.go` (`NormalizeDynamicIDs`) or test normalizers mask these IDs so golden `_identities.yaml` files do not carry raw numeric IDs or random UUIDs.
 6. **Exempt Specific URL Prefixes**:
    - If real GCP returns full URL prefixes (e.g. `//certificatemanager.googleapis.com/` or `https://www.googleapis.com/...`) while MockGCP uses relative paths, strip the prefix in the service's normalizer, keeping the rule strictly scoped to that specific resource/field.
 7. **Exempt API Version Differences (Specific / Hardcoded Only)**:

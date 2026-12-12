@@ -67,7 +67,9 @@ Use one `"fixtures/^<fixture>$"` per fixture instead if the pattern would also m
 - the golden object
 - `_identities.yaml`
 
-**If a fixture passes but its `_audit_probe.log` is missing, or has GETs only for the dependencies and none for the kind's own resource,** the audit probe got an error for that resource; it skips errors without failing the test. For a gRPC call, the probe builds the REST URL from the API's default host (for example `modelarmor.googleapis.com`), but some controllers call a regional endpoint instead: look for `option.WithEndpoint` in the controller (for example `modelarmor.<location>.rep.googleapis.com`). Compare the two endpoints, send the probe's GET yourself to see the error, and report what you find in the PR; don't stop. Carry on without probe evidence for that resource.
+**Audit Probe Hygiene**: When running with `RECORD_AUDIT_PROBE=1`, if `_audit_probe.log` only contains incidental entries (such as IAMServiceAccount or StorageBucket entries from dependencies) and none for the primary resource being released (common for gRPC services or services using regional endpoints), remove `_audit_probe.log` before staging. Do not commit an `_audit_probe.log` containing only incidental dependency entries.
+
+**If a fixture passes but its `_audit_probe.log` is missing, or has GETs only for the dependencies and none for the kind's own resource,** the audit probe got an error for that resource; it skips errors without failing the test. For a gRPC call, the probe builds the REST URL from the API's default host (for example `modelarmor.googleapis.com`), but some controllers call a regional endpoint instead: look for `option.WithEndpoint` in the controller (for example `modelarmor.<location>.rep.googleapis.com`). Compare the two endpoints, send the probe's GET yourself to see the error, and report what you find in the PR; don't stop. Carry on without probe evidence for that resource (and delete the probe log if it contains only dependency entries).
 
 An `_http.log` that is already in the repository is not evidence. Some were generated from MockGCP, and real GCP rejects their requests.
 
