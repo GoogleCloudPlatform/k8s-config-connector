@@ -76,6 +76,7 @@ func computeRouterFuzzer() fuzztesting.KRMFuzzer {
 	f.Unimplemented_NotYetTriaged(".md5_authentication_keys")
 	f.Unimplemented_NotYetTriaged(".nats")
 	f.Unimplemented_NotYetTriaged(".params")
+	f.Unimplemented_NotYetTriaged(".ncc_gateway")
 
 	f.FilterSpec = func(in *pb.Router) {
 		in.CreationTimestamp = nil

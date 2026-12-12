@@ -100,6 +100,7 @@ func computeInstanceFuzzer() fuzztesting.KRMFuzzer {
 	f.Unimplemented_NotYetTriaged(".start_restricted")
 	f.Unimplemented_NotYetTriaged(".status_message")
 	f.Unimplemented_NotYetTriaged(".workload_identity_config")
+	f.Unimplemented_NotYetTriaged(".local_ssd_encryption_mode")
 
 	return f
 }

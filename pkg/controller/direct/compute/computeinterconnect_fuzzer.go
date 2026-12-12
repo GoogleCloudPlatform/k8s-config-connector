@@ -94,6 +94,8 @@ func computeInterconnectFuzzer() fuzztesting.KRMFuzzer {
 	f.Unimplemented_NotYetTriaged(".params")
 	f.Unimplemented_NotYetTriaged(".wire_groups")
 	f.Unimplemented_NotYetTriaged(".subzone")
+	f.Unimplemented_NotYetTriaged(".effective_location")
+	f.Unimplemented_NotYetTriaged(".self_link_with_id")
 
 	return f
 }

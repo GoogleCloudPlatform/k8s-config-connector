@@ -48,6 +48,7 @@ func computeTargetTCPProxyFuzzer() fuzztesting.KRMFuzzer {
 	// Unimplemented fields
 	f.Unimplemented_Identity(".name")
 	f.Unimplemented_Internal(".kind")
+	f.Unimplemented_NotYetTriaged(".load_balancing_scheme")
 
 	return f
 }

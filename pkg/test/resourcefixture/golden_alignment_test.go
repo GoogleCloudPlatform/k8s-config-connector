@@ -1805,6 +1805,8 @@ func isSingletonChildForKind(primaryKind, suffix string) bool {
 		return suffix == "completionConfig"
 	case "ComputeRoutePolicy":
 		return suffix == "getRoutePolicy" || suffix == "updateRoutePolicy" || suffix == "deleteRoutePolicy"
+	case "ComputeNamedSet":
+		return suffix == "getNamedSet" || suffix == "updateNamedSet" || suffix == "deleteNamedSet"
 	}
 	return false
 }

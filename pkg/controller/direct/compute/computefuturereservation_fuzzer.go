@@ -70,6 +70,12 @@ func computeFutureReservationFuzzer() fuzztesting.KRMFuzzer {
 	// Unimplemented / Not Yet Triaged fields
 	f.Unimplemented_NotYetTriaged(".confidential_compute_type")
 	f.Unimplemented_NotYetTriaged(".params")
+	f.Unimplemented_NotYetTriaged(".colocation_resource")
+	f.Unimplemented_NotYetTriaged(".resource_name")
+	f.Unimplemented_NotYetTriaged(".resource_metadata")
+	f.Unimplemented_NotYetTriaged(".storage_pool_properties")
+	f.Unimplemented_NotYetTriaged(".status.storage_pool_provisioned_capacity")
+	f.Unimplemented_NotYetTriaged(".status.exapool_provisioned_capacity_gb")
 
 	return f
 }

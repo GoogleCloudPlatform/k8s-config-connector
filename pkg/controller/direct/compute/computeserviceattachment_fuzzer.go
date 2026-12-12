@@ -74,6 +74,7 @@ func computeServiceAttachmentFuzzer() fuzztesting.KRMFuzzer {
 	f.Unimplemented_NotYetTriaged(".producer_forwarding_rule")
 	f.Unimplemented_NotYetTriaged(".propagated_connection_limit")
 	f.Unimplemented_NotYetTriaged(".reconcile_connections")
+	f.Unimplemented_NotYetTriaged(".nat_ips_per_endpoint")
 
 	return f
 }

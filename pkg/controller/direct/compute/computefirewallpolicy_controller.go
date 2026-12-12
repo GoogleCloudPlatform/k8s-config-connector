@@ -160,7 +160,7 @@ func (a *computeFirewallPolicyAdapter) Create(ctx context.Context, createOp *dir
 	log.V(2).Info("creating ComputeFirewallPolicy", "name", a.id)
 
 	req := &computepb.InsertFirewallPolicyRequest{
-		ParentId:               a.parent,
+		ParentId:               direct.LazyPtr(a.parent),
 		FirewallPolicyResource: a.desired,
 	}
 
