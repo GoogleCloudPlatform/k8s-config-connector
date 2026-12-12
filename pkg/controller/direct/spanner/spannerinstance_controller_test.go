@@ -71,6 +71,7 @@ func TestSpannerInstanceAdapter_LabelPreservation(t *testing.T) {
 	tests := []struct {
 		name            string
 		krmLabels       map[string]string
+		specLabels      map[string]string
 		annotations     map[string]string
 		desiredDisplay  string
 		actualDisplay   string
@@ -132,6 +133,29 @@ func TestSpannerInstanceAdapter_LabelPreservation(t *testing.T) {
 			wantUpdateCalls: 0,
 			wantErrSub:      `label "other" is not matched by`,
 		},
+		{
+			name:            "spec.labels takes precedence over metadata.labels under owned-labels",
+			krmLabels:       map[string]string{"unowned-meta": "ignored"},
+			specLabels:      map[string]string{"app-tier": "primary"},
+			annotations:     map[string]string{k8s.OwnedLabelsAnnotation: "app-*"},
+			desiredDisplay:  "My Instance",
+			actualDisplay:   "My Instance",
+			actualLabels:    map[string]string{"app-tier": "primary", "app-old": "stale", "finops": "team-a", "managed-by-cnrm": "true"},
+			wantUpdateCalls: 1,
+			wantMaskPaths:   []string{"labels"},
+			wantLabels:      map[string]string{"app-tier": "primary", "finops": "team-a", "managed-by-cnrm": "true"},
+		},
+		{
+			name:            "spec.labels conflicting with ignored-labels fails closed even when metadata.labels is clean",
+			krmLabels:       map[string]string{"app": "ok"},
+			specLabels:      map[string]string{"finops-cost": "forbidden"},
+			annotations:     map[string]string{k8s.IgnoredLabelsAnnotation: "finops-*"},
+			desiredDisplay:  "My Instance",
+			actualDisplay:   "My Instance",
+			actualLabels:    map[string]string{"finops-cost": "eng", "managed-by-cnrm": "true"},
+			wantUpdateCalls: 0,
+			wantErrSub:      `label "finops-cost" conflicts with`,
+		},
 	}
 
 	for _, tc := range tests {
@@ -174,6 +198,11 @@ func TestSpannerInstanceAdapter_LabelPreservation(t *testing.T) {
 			u.SetNamespace("test-ns")
 			u.SetLabels(tc.krmLabels)
 			u.SetAnnotations(tc.annotations)
+			if tc.specLabels != nil {
+				if err := unstructured.SetNestedStringMap(u.Object, tc.specLabels, "spec", "labels"); err != nil {
+					t.Fatalf("SetNestedStringMap spec.labels failed: %v", err)
+				}
+			}
 
 			copied := u.DeepCopy()
 			if err := label.ComputeLabels(copied); err != nil {

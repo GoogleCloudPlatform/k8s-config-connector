@@ -162,7 +162,11 @@ func (a *TemplateAdapter) Create(ctx context.Context, createOp *directbase.Creat
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
-	resource.Labels = label.GCPLabels(a.desired)
+	labels, err := label.GCPLabelsForUpdate(ctx, createOp.GetUnstructured(), nil)
+	if err != nil {
+		return fmt.Errorf("reconciling labels for Template %s: %w", a.id, err)
+	}
+	resource.Labels = labels
 	if resource.Format == parametermanagerpb.TemplateFormat_TEMPLATE_FORMAT_UNSPECIFIED {
 		resource.Format = parametermanagerpb.TemplateFormat_TEMPLATE_FORMAT_YAML
 	}

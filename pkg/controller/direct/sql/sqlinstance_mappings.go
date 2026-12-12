@@ -15,6 +15,7 @@
 package sql
 
 import (
+	"context"
 	"fmt"
 
 	computerefs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/refs"
@@ -36,6 +37,10 @@ import (
 )
 
 func SQLInstanceKRMToGCP(in *krm.SQLInstance, actual *api.DatabaseInstance, fieldMetadata map[string]*FieldMetadata) (*api.DatabaseInstance, error) {
+	return sqlInstanceKRMToGCP(context.Background(), in, actual, fieldMetadata)
+}
+
+func sqlInstanceKRMToGCP(ctx context.Context, in *krm.SQLInstance, actual *api.DatabaseInstance, fieldMetadata map[string]*FieldMetadata) (*api.DatabaseInstance, error) {
 	if in == nil {
 		return nil, fmt.Errorf("cannot convert nil KRM SQLInstance to GCP DatabaseInstance")
 	}
@@ -64,7 +69,7 @@ func SQLInstanceKRMToGCP(in *krm.SQLInstance, actual *api.DatabaseInstance, fiel
 	if actual != nil && actual.Settings != nil {
 		liveLabels = actual.Settings.UserLabels
 	}
-	userLabels, err := label.GCPLabelsForObject(in, liveLabels)
+	userLabels, err := label.GCPLabelsForUpdate(ctx, in, liveLabels)
 	if err != nil {
 		return nil, fmt.Errorf("reconciling labels: %w", err)
 	}

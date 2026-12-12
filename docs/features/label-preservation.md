@@ -37,7 +37,7 @@ To avoid ambiguous label ownership, the annotations enforce the following combin
 | `"merge"` | Any | Non-empty | **Error** (`merge` cannot be combined with `ignored-labels`) |
 | Any | Non-empty | Non-empty | **Error** (`owned-labels` and `ignored-labels` are mutually exclusive) |
 
-Validation is **fail-closed**: if an annotation value is invalid, mutually exclusive, or a declared label violates `owned-labels` / `ignored-labels`, reconciliation fails before calling Google Cloud APIs and records `Ready: False` (`Reason: UpdateFailed`) in `.status.conditions`. External Google Cloud labels are never wiped as a result of a misconfiguration.
+Validation is **fail-closed**: if an annotation value is invalid, mutually exclusive, or a declared label violates `owned-labels` / `ignored-labels`, reconciliation fails before mutating Google Cloud resources (create, clone, or update) and records `Ready: False` (`Reason: UpdateFailed`) in `.status.conditions`. External Google Cloud labels are never wiped as a result of a misconfiguration.
 
 ## Explicit Label Removal Semantics
 

@@ -38,6 +38,7 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/registry"
 	pb "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/gcpclients/generated/google/cloud/sql/v1beta4"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/k8s"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/label"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/structuredreporting"
 	"github.com/googleapis/gax-go/v2"
 )
@@ -674,6 +675,9 @@ func (a *sqlInstanceAdapter) Create(ctx context.Context, createOp *directbase.Cr
 func (a *sqlInstanceAdapter) cloneInstance(ctx context.Context, createOp *directbase.CreateOperation) error {
 	log := klog.FromContext(ctx)
 	u := createOp.GetUnstructured()
+	if _, err := label.GCPLabelsForUpdate(ctx, u, nil); err != nil {
+		return fmt.Errorf("reconciling labels: %w", err)
+	}
 	desiredGCP, err := SQLInstanceCloneKRMToGCP(a.desired)
 	if err != nil {
 		return err
@@ -710,7 +714,7 @@ func (a *sqlInstanceAdapter) cloneInstance(ctx context.Context, createOp *direct
 func (a *sqlInstanceAdapter) insertInstance(ctx context.Context, createOp *directbase.CreateOperation) error {
 	log := klog.FromContext(ctx)
 	u := createOp.GetUnstructured()
-	desiredGCP, err := SQLInstanceKRMToGCP(a.desired, a.actual, a.fieldMeta)
+	desiredGCP, err := sqlInstanceKRMToGCP(ctx, a.desired, a.actual, a.fieldMeta)
 	if err != nil {
 		return err
 	}
@@ -773,7 +777,7 @@ func (a *sqlInstanceAdapter) Update(ctx context.Context, updateOp *directbase.Up
 		return err
 	}
 
-	desiredDRProto, err := SQLInstanceKRMToGCP(a.desired, a.actual, a.fieldMeta)
+	desiredDRProto, err := sqlInstanceKRMToGCP(ctx, a.desired, a.actual, a.fieldMeta)
 	if err != nil {
 		return err
 	}
@@ -923,7 +927,7 @@ func (a *sqlInstanceAdapter) Update(ctx context.Context, updateOp *directbase.Up
 	}
 
 	// Finally, update rest of the fields
-	desiredGCP, err := SQLInstanceKRMToGCP(a.desired, a.actual, a.fieldMeta)
+	desiredGCP, err := sqlInstanceKRMToGCP(ctx, a.desired, a.actual, a.fieldMeta)
 	if err != nil {
 		return err
 	}
@@ -968,7 +972,7 @@ func (a *sqlInstanceAdapter) Update(ctx context.Context, updateOp *directbase.Up
 }
 
 func (a *sqlInstanceAdapter) SetLastModifiedCookie(ctx context.Context, op directbase.Operation, actual *api.DatabaseInstance) error {
-	finalDesiredGCP, err := SQLInstanceKRMToGCP(a.desired, actual, a.fieldMeta)
+	finalDesiredGCP, err := sqlInstanceKRMToGCP(ctx, a.desired, actual, a.fieldMeta)
 	if err != nil {
 		return err
 	}
@@ -990,7 +994,7 @@ func (a *sqlInstanceAdapter) CompareLastModifiedCookie(ctx context.Context, op d
 	if a.desired.Spec.DatabaseVersion != nil && *a.desired.Spec.DatabaseVersion != actual.DatabaseVersion {
 		return false, nil
 	}
-	desiredGCP, err := SQLInstanceKRMToGCP(a.desired, actual, a.fieldMeta)
+	desiredGCP, err := sqlInstanceKRMToGCP(ctx, a.desired, actual, a.fieldMeta)
 	if err != nil {
 		return false, err
 	}

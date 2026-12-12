@@ -232,6 +232,7 @@ func TestBigQueryTableAdapter_LabelPreservation(t *testing.T) {
 	tests := []struct {
 		name         string
 		krmLabels    map[string]string
+		specLabels   map[string]string
 		annotations  map[string]string
 		desiredDesc  string
 		actualDesc   string
@@ -289,6 +290,28 @@ func TestBigQueryTableAdapter_LabelPreservation(t *testing.T) {
 			wantPutCalls: 0,
 			wantErrSub:   `label "other" is not matched by`,
 		},
+		{
+			name:         "spec.labels takes precedence over metadata.labels under owned-labels",
+			krmLabels:    map[string]string{"unowned-meta": "ignored"},
+			specLabels:   map[string]string{"app-team": "data"},
+			annotations:  map[string]string{k8s.OwnedLabelsAnnotation: "app-*"},
+			desiredDesc:  "v1",
+			actualDesc:   "v1",
+			actualLabels: map[string]string{"app-team": "data", "app-old": "stale", "finops": "team-a", "managed-by-cnrm": "true"},
+			wantPutCalls: 1,
+			wantLabels:   map[string]string{"app-team": "data", "finops": "team-a", "managed-by-cnrm": "true"},
+		},
+		{
+			name:         "spec.labels conflicting with ignored-labels fails closed even when metadata.labels is clean",
+			krmLabels:    map[string]string{"app": "ok"},
+			specLabels:   map[string]string{"finops-cost": "forbidden"},
+			annotations:  map[string]string{k8s.IgnoredLabelsAnnotation: "finops-*"},
+			desiredDesc:  "v1",
+			actualDesc:   "v1",
+			actualLabels: map[string]string{"finops-cost": "eng", "managed-by-cnrm": "true"},
+			wantPutCalls: 0,
+			wantErrSub:   `label "finops-cost" conflicts with`,
+		},
 	}
 
 	for _, tc := range tests {
@@ -339,6 +362,11 @@ func TestBigQueryTableAdapter_LabelPreservation(t *testing.T) {
 			u.SetNamespace("test-ns")
 			u.SetLabels(tc.krmLabels)
 			u.SetAnnotations(tc.annotations)
+			if tc.specLabels != nil {
+				if err := unstructured.SetNestedStringMap(u.Object, tc.specLabels, "spec", "labels"); err != nil {
+					t.Fatalf("SetNestedStringMap spec.labels failed: %v", err)
+				}
+			}
 
 			copied := u.DeepCopy()
 			if err := label.ComputeLabels(copied); err != nil {

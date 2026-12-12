@@ -17,6 +17,10 @@ package common
 import (
 	"context"
 	"fmt"
+	"go/ast"
+	"go/parser"
+	"go/token"
+	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
@@ -1263,5 +1267,94 @@ func TestCompareGreenfieldSpecAndLabels_LabelPreservation(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestGreenfieldControllers_CreateUsesPolicyAwareLabels(t *testing.T) {
+	files, err := filepath.Glob(filepath.Join("..", "*", "*_controller.go"))
+	if err != nil {
+		t.Fatalf("globbing direct controllers: %v", err)
+	}
+	if len(files) == 0 {
+		t.Fatalf("expected direct controller files under ../, found 0")
+	}
+
+	fset := token.NewFileSet()
+	greenfieldCount := 0
+
+	for _, file := range files {
+		if strings.HasSuffix(file, "_test.go") {
+			continue
+		}
+		parsed, err := parser.ParseFile(fset, file, nil, 0)
+		if err != nil {
+			t.Fatalf("parsing %s: %v", file, err)
+		}
+
+		usesGreenfieldLabels := false
+		ast.Inspect(parsed, func(n ast.Node) bool {
+			call, ok := n.(*ast.CallExpr)
+			if !ok {
+				return true
+			}
+			sel, ok := call.Fun.(*ast.SelectorExpr)
+			if !ok {
+				return true
+			}
+			pkgIdent, ok := sel.X.(*ast.Ident)
+			if ok && pkgIdent.Name == "common" && sel.Sel.Name == "CompareGreenfieldSpecAndLabels" {
+				usesGreenfieldLabels = true
+				return false
+			}
+			return true
+		})
+		if !usesGreenfieldLabels {
+			continue
+		}
+		greenfieldCount++
+
+		var bannedCalls []string
+		hasPolicyAwareCreate := false
+
+		for _, decl := range parsed.Decls {
+			fn, ok := decl.(*ast.FuncDecl)
+			if !ok || fn.Body == nil {
+				continue
+			}
+			isCreateMethod := fn.Recv != nil && fn.Name.Name == "Create"
+			ast.Inspect(fn.Body, func(n ast.Node) bool {
+				call, ok := n.(*ast.CallExpr)
+				if !ok {
+					return true
+				}
+				sel, ok := call.Fun.(*ast.SelectorExpr)
+				if !ok {
+					return true
+				}
+				pkgIdent, ok := sel.X.(*ast.Ident)
+				if !ok {
+					return true
+				}
+				if pkgIdent.Name == "label" && (sel.Sel.Name == "GCPLabels" || sel.Sel.Name == "NewGCPLabelsFromK8sLabels") {
+					pos := fset.Position(call.Pos())
+					bannedCalls = append(bannedCalls, fmt.Sprintf("%s:%d calls %s.%s", pos.Filename, pos.Line, pkgIdent.Name, sel.Sel.Name))
+				}
+				if isCreateMethod && ((pkgIdent.Name == "label" && sel.Sel.Name == "GCPLabelsForUpdate") || (pkgIdent.Name == "common" && sel.Sel.Name == "ReconcileProtoLabels")) {
+					hasPolicyAwareCreate = true
+				}
+				return true
+			})
+		}
+
+		if len(bannedCalls) > 0 {
+			t.Errorf("%s uses common.CompareGreenfieldSpecAndLabels but calls policy-unaware label helper(s): %s", file, strings.Join(bannedCalls, "; "))
+		}
+		if !hasPolicyAwareCreate {
+			t.Errorf("%s uses common.CompareGreenfieldSpecAndLabels but Create() does not call label.GCPLabelsForUpdate or common.ReconcileProtoLabels", file)
+		}
+	}
+
+	if greenfieldCount < 14 {
+		t.Fatalf("expected at least 14 greenfield controllers calling common.CompareGreenfieldSpecAndLabels, checked %d", greenfieldCount)
 	}
 }
