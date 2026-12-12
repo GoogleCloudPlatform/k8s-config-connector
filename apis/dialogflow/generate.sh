@@ -140,7 +140,6 @@ ${CONTROLLERBUILDER} generate-identity \
   --api-version dialogflow.cnrm.cloud.google.com/v1alpha1 \
   --resource DialogflowEnvironment:Environment \
   --resource DialogflowPlaybook:Playbook \
-  --resource DialogflowTransitionRouteGroup:TransitionRouteGroup \
   --resource DialogflowFlow:Flow \
   --resource DialogflowPage:Page
 

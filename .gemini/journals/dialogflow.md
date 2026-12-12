@@ -214,5 +214,18 @@
   4. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`.
 - **Impact**: Cleanly establishes mechanical scaffolding for DialogflowEncryptionSpec ready for Step 1b (judgement queue triage).
 
+### [2026-12-12] DialogflowTransitionRouteGroup Greenfield Step 1b Judgement Queue Triage
+- **Context**: Triaging judgement queue and finalizing KRM types, identity, and CRD for DialogflowTransitionRouteGroup (Issue #16739).
+- **Details**:
+  1. Per maintainer guidance, departed from the one-parent convention to support mutually exclusive parent references for the two valid resource name patterns:
+     - Flow parent: `projects/{project}/locations/{location}/agents/{agent}/flows/{flow}/transitionRouteGroups/{transition_route_group}` via `spec.flowRef (*DialogflowFlowRef)`
+     - Agent parent: `projects/{project}/locations/{location}/agents/{agent}/transitionRouteGroups/{transition_route_group}` via `spec.agentRef (*DialogflowCXAgentRef)`
+  2. Added CEL validation on `DialogflowTransitionRouteGroupSpec`: `(has(self.flowRef) ? 1 : 0) + (has(self.agentRef) ? 1 : 0) == 1` and immutability `self == oldSelf` on both fields. Removed redundant `projectRef` and `location`.
+  3. Implemented custom `DialogflowTransitionRouteGroupIdentity` in `apis/dialogflow/v1alpha1/dialogflowtransitionroutegroup_identity.go` supporting both Flow and Agent formats, implementing `identity.ServerGeneratedIdentity` and `identity.Resource`.
+  4. Added comprehensive unit tests in `dialogflowtransitionroutegroup_identity_test.go` verifying parsing, stringification, parent string generation, and status drift checks.
+  5. Updated `apis/dialogflow/generate.sh` to remove `DialogflowTransitionRouteGroup` from `generate-identity` so the custom multi-parent identity is preserved.
+  6. Triaged all 15 judgement queue entries for `DialogflowTransitionRouteGroup` in `apis/dialogflow/judgement_queue.yaml`.
+- **Impact**: Cleanly establishes types, identity, and CRD schema for `DialogflowTransitionRouteGroup` supporting dual parentage.
+
 
 

@@ -1556,84 +1556,114 @@ entries:
     group: dialogflow.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: triaged DialogflowTransitionRouteGroup; modeled mutually exclusive immutable flowRef (*DialogflowFlowRef) and agentRef (*DialogflowCXAgentRef) per maintainer decision, implemented custom identity supporting both parents with server-generated ID support
   - kind: DialogflowTransitionRouteGroup
     group: dialogflow.cnrm.cloud.google.com
     reason: identity-multi-pattern
     detail: proto message google.cloud.dialogflow.cx.v3.TransitionRouteGroup declares 2 resource name patterns (projects/{project}/locations/{location}/agents/{agent}/flows/{flow}/transitionRouteGroups/{transition_route_group}, projects/{project}/locations/{location}/agents/{agent}/transitionRouteGroups/{transition_route_group}) that tied on DialogflowTransitionRouteGroupSpec; generated identity defaulted to "projects/{project}/locations/{location}/agents/{agent}/flows/{flow}/transitionRouteGroups/{transition_route_group}" (pass --pattern DialogflowTransitionRouteGroup=<pattern> to override)
-    status: open
+    status: resolved
+    resolution: edited
+    note: handled multi-pattern resource by hand-writing DialogflowTransitionRouteGroupIdentity supporting both flow and agent parent patterns
   - kind: DialogflowTransitionRouteGroup
     group: dialogflow.cnrm.cloud.google.com
     reason: identity-root-unknown
     detail: pattern "projects/{project}/locations/{location}/agents/{agent}/flows/{flow}/transitionRouteGroups/{transition_route_group}" contains ancestor segment(s) agents/{agent}, flows/{flow} with no matching reference or field on DialogflowTransitionRouteGroupSpec
-    status: open
+    status: resolved
+    resolution: edited
+    note: ancestor segments resolved via spec.flowRef (*DialogflowFlowRef) or spec.agentRef (*DialogflowCXAgentRef) in getIdentityFromDialogflowTransitionRouteGroupSpec
   - kind: DialogflowTransitionRouteGroup
     group: dialogflow.cnrm.cloud.google.com
     reason: identity-server-generated-id
     detail: generated DialogflowTransitionRouteGroupIdentity implements identity.ServerGeneratedIdentity because the Create RPC has no *_id parameter; confirm whether the resource ID is truly server-generated or client-specified in .name
-    status: open
+    status: resolved
+    resolution: accepted
+    note: confirmed Create RPC generates server ID if not specified; implemented identity.ServerGeneratedIdentity
   - kind: DialogflowTransitionRouteGroup
     group: dialogflow.cnrm.cloud.google.com
     reason: parent-ref-not-modelled
     detail: the parent is projects/{project}/locations/{location}/agents/{agent}/flows/{flow}, and no FlowRef type exists to point at; add the parent resource first, then model this as a reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: modeled parents as mutually exclusive spec.flowRef (*DialogflowFlowRef) and spec.agentRef (*DialogflowCXAgentRef)
   - kind: DialogflowTransitionRouteGroup
     group: dialogflow.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: the parent is projects/{project}/locations/{location}/agents/{agent}/flows/{flow}, which already names the location; a reference to it could replace location and the root reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: removed location and projectRef; parentRef (flowRef or agentRef) provides project and location
   - kind: DialogflowTransitionRouteGroup
     group: dialogflow.cnrm.cloud.google.com
     field: .spec.transitionRoutes[].intent
     reason: authoritative-proto-reference
     detail: the proto marks this field as a reference to dialogflow.googleapis.com/Intent (google.api.resource_reference); confirm whether it should be a KCC reference
-    status: open
+    status: resolved
+    resolution: deferred
+    note: deferred to refs_deferred.txt; target DialogflowCXIntent has no KCC resource or Ref type yet; TransitionRoute is a shared struct
   - kind: DialogflowTransitionRouteGroup
     group: dialogflow.cnrm.cloud.google.com
     field: .spec.transitionRoutes[].targetFlow
     reason: authoritative-proto-reference
     detail: the proto marks this field as a reference to dialogflow.googleapis.com/Flow (google.api.resource_reference); confirm whether it should be a KCC reference
-    status: open
+    status: resolved
+    resolution: deferred
+    note: deferred to refs_deferred.txt; target is flow URI or special page/flow symbol; TransitionRoute is a shared struct
   - kind: DialogflowTransitionRouteGroup
     group: dialogflow.cnrm.cloud.google.com
     field: .spec.transitionRoutes[].targetPage
     reason: authoritative-proto-reference
     detail: the proto marks this field as a reference to dialogflow.googleapis.com/Page (google.api.resource_reference); confirm whether it should be a KCC reference
-    status: open
+    status: resolved
+    resolution: deferred
+    note: deferred to refs_deferred.txt; target is page URI or special target page symbol; TransitionRoute is a shared struct
   - kind: DialogflowTransitionRouteGroup
     group: dialogflow.cnrm.cloud.google.com
     field: .spec.transitionRoutes[].triggerFulfillment.advancedSettings.audioExportGCSDestination.uri
     reason: reference-not-representable
     detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept as string; GCS object URI is not representable as a reference today
   - kind: DialogflowTransitionRouteGroup
     group: dialogflow.cnrm.cloud.google.com
     field: .spec.transitionRoutes[].triggerFulfillment.conditionalCases[].cases[].caseContent[].message.toolCall.tool
     reason: authoritative-proto-reference
     detail: the proto marks this field as a reference to dialogflow.googleapis.com/Tool (google.api.resource_reference); confirm whether it should be a KCC reference
-    status: open
+    status: resolved
+    resolution: deferred
+    note: deferred to refs_deferred.txt; target DialogflowCXTool has no KCC resource or Ref type yet; Fulfillment is a shared struct
   - kind: DialogflowTransitionRouteGroup
     group: dialogflow.cnrm.cloud.google.com
     field: .spec.transitionRoutes[].triggerFulfillment.generators[].generator
     reason: authoritative-proto-reference
     detail: the proto marks this field as a reference to dialogflow.googleapis.com/Generator (google.api.resource_reference); confirm whether it should be a KCC reference
-    status: open
+    status: resolved
+    resolution: deferred
+    note: deferred to refs_deferred.txt; target DialogflowCXGenerator has no KCC resource or Ref type yet; Fulfillment is a shared struct
   - kind: DialogflowTransitionRouteGroup
     group: dialogflow.cnrm.cloud.google.com
     field: .spec.transitionRoutes[].triggerFulfillment.messages[].toolCall.tool
     reason: authoritative-proto-reference
     detail: the proto marks this field as a reference to dialogflow.googleapis.com/Tool (google.api.resource_reference); confirm whether it should be a KCC reference
-    status: open
+    status: resolved
+    resolution: deferred
+    note: deferred to refs_deferred.txt; target DialogflowCXTool has no KCC resource or Ref type yet; Fulfillment is a shared struct
   - kind: DialogflowTransitionRouteGroup
     group: dialogflow.cnrm.cloud.google.com
     field: .spec.transitionRoutes[].triggerFulfillment.setParameterActions[].value
     reason: well-known-proto-type
     detail: field uses well-known protobuf type google.protobuf.Value, which was generated as struct Value; confirm KRM representation
-    status: open
+    status: resolved
+    resolution: deferred
+    note: team-policy item for google.protobuf.Value; deferred
   - kind: DialogflowTransitionRouteGroup
     group: dialogflow.cnrm.cloud.google.com
     field: .spec.transitionRoutes[].triggerFulfillment.webhook
     reason: authoritative-proto-reference
     detail: the proto marks this field as a reference to dialogflow.googleapis.com/Webhook (google.api.resource_reference); confirm whether it should be a KCC reference
-    status: open
+    status: resolved
+    resolution: deferred
+    note: deferred to refs_deferred.txt; nested in shared Fulfillment struct used by untriaged kinds
