@@ -166,6 +166,10 @@ func (a *SubscriptionAdapter) Create(ctx context.Context, createOp *directbase.C
 		return mapCtx.Err()
 	}
 
+	if desired.Spec.ListingRef != nil && desired.Spec.DataExchangeRef != nil {
+		return fmt.Errorf("cannot specify both listingRef and dataExchangeRef")
+	}
+
 	var created *analyticshubpb.Subscription
 	if desired.Spec.ListingRef != nil {
 		listingName := desired.Spec.ListingRef.External
@@ -235,6 +239,10 @@ func (a *SubscriptionAdapter) setStatus(ctx context.Context, updateStatus func(c
 func (a *SubscriptionAdapter) Update(ctx context.Context, updateOp *directbase.UpdateOperation) error {
 	log := klog.FromContext(ctx)
 	log.V(2).Info("updating Subscription", "name", a.id)
+
+	if a.desired.Spec.ListingRef != nil && a.desired.Spec.DataExchangeRef != nil {
+		return fmt.Errorf("cannot specify both listingRef and dataExchangeRef")
+	}
 
 	_, report, updateMask, err := common.CompareGreenfieldSpec(
 		ctx,

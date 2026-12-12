@@ -121,6 +121,9 @@ func BigQueryAnalyticsHubSubscriptionSpec_ToProto(mapCtx *direct.MapContext, in 
 	if in == nil {
 		return nil
 	}
+	if in.ListingRef != nil && in.DataExchangeRef != nil {
+		mapCtx.Errorf("cannot specify both listingRef and dataExchangeRef")
+	}
 	out := &pb.Subscription{}
 	if in.ListingRef != nil && in.ListingRef.External != "" {
 		out.ResourceName = &pb.Subscription_Listing{Listing: in.ListingRef.External}
