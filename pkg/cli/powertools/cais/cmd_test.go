@@ -1650,6 +1650,49 @@ func TestGoldenIdentitiesYamlFiles(t *testing.T) {
 				}
 			}
 
+			// Inject status.externalRef for APIHubVersion to simulate a reconciled version in static unit tests.
+			if u.GetKind() == "APIHubVersion" && u.GroupVersionKind().Group == "apihub.cnrm.cloud.google.com" {
+				if extRef, ok, _ := unstructured.NestedString(u.Object, "status", "externalRef"); !ok || extRef == "" {
+					versionID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+					if versionID == "" {
+						versionID = u.GetName()
+					}
+					var extRef string
+					if parentExt, _, _ := unstructured.NestedString(u.Object, "spec", "parentRef", "external"); parentExt != "" {
+						extRef = fmt.Sprintf("%s/versions/%s", strings.TrimSuffix(parentExt, "/"), versionID)
+					} else if parentName, _, _ := unstructured.NestedString(u.Object, "spec", "parentRef", "name"); parentName != "" {
+						projectID := annotations["cnrm.cloud.google.com/project-id"]
+						location := "us-central1"
+						apiID := parentName
+						for _, other := range kccObjs {
+							if other.GetKind() == "APIHubAPI" && other.GetName() == parentName {
+								if loc, _, _ := unstructured.NestedString(other.Object, "spec", "location"); loc != "" {
+									location = loc
+								}
+								if proj, _, _ := unstructured.NestedString(other.Object, "spec", "projectRef", "external"); proj != "" {
+									projectID = strings.TrimPrefix(proj, "projects/")
+								} else if otherAnn := other.GetAnnotations(); otherAnn != nil && otherAnn["cnrm.cloud.google.com/project-id"] != "" {
+									projectID = otherAnn["cnrm.cloud.google.com/project-id"]
+								}
+								if resID, _, _ := unstructured.NestedString(other.Object, "spec", "resourceID"); resID != "" {
+									apiID = resID
+								}
+								break
+							}
+						}
+						if projectID == "" {
+							projectID = "mock-project"
+						}
+						extRef = fmt.Sprintf("projects/%s/locations/%s/apis/%s/versions/%s", projectID, location, apiID, versionID)
+					}
+					if extRef != "" {
+						if err := unstructured.SetNestedField(u.Object, extRef, "status", "externalRef"); err != nil {
+							t.Fatalf("failed to inject status.externalRef for APIHubVersion %s: %v", u.GetName(), err)
+						}
+					}
+				}
+			}
+
 			// If the identity is server-generated, and not specified, inject a spec.resourceID value.
 			gk := u.GroupVersionKind().GroupKind()
 			if obj, err := kccscheme.NewObject(gk); err == nil {
@@ -2406,6 +2449,45 @@ func normalizeFixtureKCCObjects(allObjs []*unstructured.Unstructured) []*unstruc
 			}
 			extRef := fmt.Sprintf("projects/%s/locations/%s/applications/%s", projectID, location, applicationID)
 			_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
+		}
+		if u.GetKind() == "APIHubVersion" && group == "apihub.cnrm.cloud.google.com" {
+			if extRef, ok, _ := unstructured.NestedString(u.Object, "status", "externalRef"); !ok || extRef == "" {
+				versionID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+				if versionID == "" {
+					versionID = u.GetName()
+				}
+				var extRef string
+				if parentExt, _, _ := unstructured.NestedString(u.Object, "spec", "parentRef", "external"); parentExt != "" {
+					extRef = fmt.Sprintf("%s/versions/%s", strings.TrimSuffix(parentExt, "/"), versionID)
+				} else if parentName, _, _ := unstructured.NestedString(u.Object, "spec", "parentRef", "name"); parentName != "" {
+					projectID := ann["cnrm.cloud.google.com/project-id"]
+					location := "us-central1"
+					apiID := parentName
+					for _, other := range allObjs {
+						if other.GetKind() == "APIHubAPI" && other.GetName() == parentName {
+							if loc, _, _ := unstructured.NestedString(other.Object, "spec", "location"); loc != "" {
+								location = loc
+							}
+							if proj, _, _ := unstructured.NestedString(other.Object, "spec", "projectRef", "external"); proj != "" {
+								projectID = strings.TrimPrefix(proj, "projects/")
+							} else if otherAnn := other.GetAnnotations(); otherAnn != nil && otherAnn["cnrm.cloud.google.com/project-id"] != "" {
+								projectID = otherAnn["cnrm.cloud.google.com/project-id"]
+							}
+							if resID, _, _ := unstructured.NestedString(other.Object, "spec", "resourceID"); resID != "" {
+								apiID = resID
+							}
+							break
+						}
+					}
+					if projectID == "" {
+						projectID = "mock-project"
+					}
+					extRef = fmt.Sprintf("projects/%s/locations/%s/apis/%s/versions/%s", projectID, location, apiID, versionID)
+				}
+				if extRef != "" {
+					_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
+				}
+			}
 		}
 		kccObjs = append(kccObjs, u)
 	}

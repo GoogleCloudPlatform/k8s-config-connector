@@ -60,6 +60,12 @@
 - **Solution**: Updated `APIHubPluginSpec` to make `type` optional and added `pluginCategory`, `actionsConfig`, and other proto fields (`hostingService`, `documentation`, `configTemplate`, `gatewayType`). Regenerated mappers and CRDs via `apis/apihub/generate.sh`. Generated deterministic direct controller `apihubplugin_controller.go` and round-trip fuzzer `apihubplugin_fuzzer.generated.go` under package `apihub`, removing the outdated handwritten controller subpackage. Added `google.cloud.apihub.v1.Plugin` to `protovalidate.go` to discard unknown proto fields from live GCP. Recorded authentic minimal and maximal real GCP E2E fixtures with `RECORD_AUDIT_PROBE=1` and updated `alpha-missingfields.txt`.
 - **Impact**: Full lifecycle reconciliation and E2E golden tests verified against real GCP with 7/7 HTTP lifecycle checks passing.
 
+### 2026-12-12 Greenfield Direct Controller and E2E Fixtures for ApihubSpec
+- **Context**: Greenfield Step 2 implementation of direct controller, round-trip fuzzer, and minimal/maximal E2E fixtures for ApihubSpec.
+- **Problem**: The GCP Apihub `UpdateSpec` API requires that `spec_type` be present in `updateMask` whenever `contents` or `source_uri` is present in `updateMask`, returning an `INVALID_ARGUMENT` 400 error otherwise. Furthermore, `contents` and `source_uri` are mutually exclusive on GCP Apihub Specs (`Cannot set both contents and source_uri in spec`), and `documentation` cannot be directly updated via PATCH (it is parsed out from the OpenAPI specification contents/source).
+- **Solution**: Updated `apihubspec_controller.go` to ensure `spec_type` is appended to `updateMask` when `contents` or `source_uri` is present. Designed `apihubspec-minimal` with inline OpenAPI base64-encoded `contents` and `apihubspec-maximal` with external `sourceURI`. Recorded live HTTP traffic and audit probes against real GCP with `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`. Updated `alpha-missingfields.txt` with `WRITE_GOLDEN_OUTPUT=1`.
+- **Impact**: Clean 7/7 HTTP lifecycle verification and audit probe logging against real GCP, passing all tests and presubmits.
+
 
 
 
