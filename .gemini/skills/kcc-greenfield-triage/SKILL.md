@@ -127,7 +127,12 @@ what you found and how. When blocked, end with "To unblock:" and what a
 maintainer must do, each item its own bullet; name the missing KCC
 kinds. When unsure, end with "To check:" and what a person must
 check. When ready, end with "Starting its graph: labelled
-`overseer/graph`."
+`overseer/graph`." When blocked or unsure, end with "Its graph is set up
+and paused: labelled `overseer/graph` and `overseer/stop`; taking
+`overseer/stop` off starts it."
 
 Labels: `overseer/graph` when ready - it starts the graph;
-`overseer/stop` when blocked or unsure. No other labels.
+`overseer/graph` and `overseer/stop` when blocked or unsure - the graph
+is set up but paused (a parent with the stop label starts no step), so
+taking `overseer/stop` off, once the blocker is cleared, starts it. No
+other labels.
