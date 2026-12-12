@@ -33,5 +33,14 @@
   3. Prepopulated direct KRM types, IdentityV2, reference, CRD, and added `MemorystoreTokenAuthUser` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
   4. Generated `apis/memorystore/judgement_queue.yaml` with open findings (`untriaged-bulk-generation`, `identity-not-in-cai`, `identity-root-unknown`, `parent-ref-not-modelled`, `location-or-parent-ref`) for Step 1b triage.
 
+### [2026-12-12] MemorystoreTokenAuthUser Judgement Queue Triage (Step 1b)
+- **Context**: Triaging judgement queue and finalizing direct KRM types, identity, and reference for `MemorystoreTokenAuthUser` under `memorystore.cnrm.cloud.google.com/v1alpha1`.
+- **Triage Decisions**:
+  1. `parent-ref-not-modelled`, `location-or-parent-ref`, `identity-root-unknown`: `MemorystoreTokenAuthUser` is a child resource of `MemorystoreInstance` with pattern `projects/{project}/locations/{location}/instances/{instance}/tokenAuthUsers/{token_auth_user}`. Per `PARENT_AND_IDENTITY.md` Case B, modelled parent hierarchy as a single required, immutable `spec.parentRef` (`*refs.MemorystoreInstanceRef` from `apis/refs`), removing `spec.projectRef` and `spec.location`.
+  2. `identity-not-in-cai`: The resource URL format matches the proto `(google.api.resource)` pattern `projects/{project}/locations/{location}/instances/{instance}/tokenAuthUsers/{tokenAuthUser}`. Accepted as valid even though not indexed in CAIS.
+  3. `untriaged-bulk-generation`: Resolved after verifying types and identity; `TokenAuthUser` has no additional spec fields and only output-only `state` field in observed state.
+- **Impact**: All findings for `MemorystoreTokenAuthUser` in `apis/memorystore/judgement_queue.yaml` resolved cleanly, CRD validation and golden missing fields test data updated.
+
+
 
 
