@@ -1,0 +1,26 @@
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/previewFeatures/ai-zones-visibility
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "activationStatus": "ACTIVATION_STATE_UNSPECIFIED",
+  "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+  "description": "",
+  "id": "000000000000000000000",
+  "kind": "compute#previewFeature",
+  "name": "ai-zones-visibility",
+  "status": {
+    "description": "Enables visibility of AI zones in the GCE APIs.",
+    "helpLink": "https://cloud.google.com/compute/docs/regions-zones/ai-zones",
+    "releaseStatus": {
+      "stage": "GA",
+      "updateDate": {
+        "day": 1,
+        "month": 3,
+        "year": 2026
+      }
+    }
+  }
+}
