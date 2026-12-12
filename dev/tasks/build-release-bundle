@@ -216,6 +216,7 @@ BLOCKED_KINDS=(
     "MapmanagementMapContextConfig"
     "MapsPlatformDatasetsDataset"
     "MarketingPlatformAdminAnalyticsAccountLink"
+    "MemorystoreTokenAuthUser"
     "ModelArmorTemplate"
     "NetworkConnectivityServiceClass"
     "NetworkSecurityInterceptDeploymentGroup"

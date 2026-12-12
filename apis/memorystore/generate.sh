@@ -52,6 +52,21 @@ ${CONTROLLERBUILDER} generate-identity \
   --resource MemorystoreACLPolicy:AclPolicy \
   --proto-source-path ${PROTO_OUT}
 
+${CONTROLLERBUILDER} generate-types \
+  --service google.cloud.memorystore.v1 \
+  --api-version memorystore.cnrm.cloud.google.com/v1alpha1 \
+  --include-skipped-output \
+  --prepopulate-resource \
+  --allow-non-declarative \
+  --resource MemorystoreTokenAuthUser:TokenAuthUser \
+  --proto-source-path ${PROTO_OUT}
+
+${CONTROLLERBUILDER} generate-identity \
+  --service google.cloud.memorystore.v1 \
+  --api-version memorystore.cnrm.cloud.google.com/v1alpha1 \
+  --resource MemorystoreTokenAuthUser:TokenAuthUser \
+  --proto-source-path ${PROTO_OUT}
+
 # --- v1beta1 ---
 ${CONTROLLERBUILDER} generate-types \
   --proto-source-path ${PROTO_OUT} \

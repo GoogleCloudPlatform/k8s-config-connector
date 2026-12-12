@@ -25,4 +25,13 @@
   4. Memorystore for Valkey requires that passwords cannot be set in ACL rules (tokens starting with `>`); passwords must be handled via IAM or Basic Auth features in Memorystore.
   5. Recorded authentic real-GCP golden HTTP logs (`_http.log`), golden objects, and identities against project `cnrm-barni-4` with 7/7 automated checks passing for both minimal and maximal fixtures.
 
+### [2026-12-12] MemorystoreTokenAuthUser Greenfield Prepopulation (Step 1a)
+- **Context**: Prepopulating direct KRM types, identity, and judgement queue for `MemorystoreTokenAuthUser` (Greenfield Step 1a).
+- **Findings & Actions**:
+  1. `TokenAuthUser` proto RPCs in `google.cloud.memorystore.v1` use `AddTokenAuthUser` and `DeleteTokenAuthUser` (custom methods rather than standard AIP-133 `Create` / AIP-134 `Update`), causing `controllerbuilder generate-types` to flag it as suspected non-declarative / read-only.
+  2. Passed `--allow-non-declarative` to `generate-types` in `apis/memorystore/generate.sh` as directed by `prepopulate/SKILL.md`.
+  3. Prepopulated direct KRM types, IdentityV2, reference, CRD, and added `MemorystoreTokenAuthUser` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  4. Generated `apis/memorystore/judgement_queue.yaml` with open findings (`untriaged-bulk-generation`, `identity-not-in-cai`, `identity-root-unknown`, `parent-ref-not-modelled`, `location-or-parent-ref`) for Step 1b triage.
+
+
 
