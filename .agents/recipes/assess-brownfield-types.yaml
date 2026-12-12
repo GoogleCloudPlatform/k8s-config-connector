@@ -1,0 +1,177 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# assess-brownfield-types: grades a brownfield Group 1 PR (step/types,
+# step/identity, step/fuzzer - either a standalone step PR or a grouped PR
+# carrying any combination of those three steps) on strict CRD schema parity,
+# identity/reference conventions, and round-trip fuzzer quality - one of three
+# labels (overseer/assessment/good, overseer/assessment/fair,
+# overseer/assessment/poor) and a comment.
+#
+# First captures deterministic CRD schema diffs via dev/tasks/diff-crds read
+# from the base branch (against the merge base of refs/factory/pr/base and
+# HEAD), both with --allow-status-external-ref-addition and strictly. Then an
+# ask grades the PR using .gemini/skills/assess-brownfield-types/SKILL.md, also
+# read from the base branch so the PR cannot change how it is graded.
+name: assess-brownfield-types
+label: Assess (brownfield types)
+on: [pr]
+as: reviewer
+credentials: clone
+
+context: |
+  You assess a Config Connector (KCC) brownfield Group 1 pull request: direct
+  KRM types and generate.sh (step/types), identity and reference
+  (step/identity), and/or round-trip KRM fuzzer (step/fuzzer), either standalone
+  or grouped in one PR. You grade how likely a maintainer is to approve it as
+  it is. You are not here to make it pass: when a schema diff or invariant
+  violation exists, say so.
+
+  You must not change anything: do NOT modify or create files in the
+  repository (the files you are asked to write are outside it), do NOT run
+  git write operations, and do NOT post anything to GitHub. You have no
+  GitHub credentials; GitHub's public API (curl https://api.github.com/...)
+  works without them.
+
+  The PR is checked out in the current directory, detached at its head.
+  `refs/factory/pr/base` is its base branch: `git diff
+  refs/factory/pr/base...HEAD` is the PR's change.
+
+start:
+  steps:
+    - uses: clone
+    - uses: configure-engine
+
+    # Deterministic CRD schema parity capture, running diff-crds from the base
+    # branch against the merge base so unrelated base-branch commits are excluded.
+    - run: |
+        set -euo pipefail
+        BASE="$(git merge-base refs/factory/pr/base HEAD)"
+        git show refs/factory/pr/base:dev/tasks/diff-crds > "$TASK_DIR/diff-crds"
+        OUT="$TASK_DIR/crd-diff.md"
+        {
+          echo "# CRD diff capture (deterministic)"
+          echo ""
+          echo "- **Merge base:** \`$BASE\`"
+          echo "- **HEAD:** \`$(git rev-parse HEAD)\`"
+          TOOL_DIFF="$(git diff --name-only "$BASE"...HEAD -- dev/tools/crd-to-simple-schema dev/tasks/diff-crds || true)"
+          if [ -n "$TOOL_DIFF" ]; then
+            echo "- **Warning:** PR modifies CRD diff tooling: \`$TOOL_DIFF\`"
+          fi
+          echo ""
+          echo "## Changed files (\`git diff --stat\`)"
+          echo ""
+          echo '```'
+          git diff --stat "$BASE"...HEAD
+          echo '```'
+          echo ""
+          CHANGED_CRDS="$(git diff --name-only "$BASE"...HEAD -- config/crds || true)"
+          if [ -z "$CHANGED_CRDS" ]; then
+            echo "## CRD schema diff"
+            echo ""
+            echo "No files changed under \`config/crds\`."
+          else
+            echo "## \`diff-crds --allow-status-external-ref-addition\`"
+            echo ""
+            set +e
+            ALLOW_OUT="$(python3 "$TASK_DIR/diff-crds" --base "$BASE" --allow-status-external-ref-addition 2>&1)"
+            ALLOW_RC=$?
+            set -e
+            echo "- **Exit code:** $ALLOW_RC"
+            if [ -n "$ALLOW_OUT" ]; then
+              echo '```'
+              printf '%s\n' "$ALLOW_OUT"
+              echo '```'
+            else
+              echo "No schema diffs."
+            fi
+            echo ""
+            echo "## \`diff-crds\` (strict, no \`--allow-status-external-ref-addition\`)"
+            echo ""
+            set +e
+            STRICT_OUT="$(python3 "$TASK_DIR/diff-crds" --base "$BASE" 2>&1)"
+            STRICT_RC=$?
+            set -e
+            echo "- **Exit code:** $STRICT_RC"
+            if [ -n "$STRICT_OUT" ]; then
+              echo '```'
+              printf '%s\n' "$STRICT_OUT"
+              echo '```'
+            else
+              echo "No schema diffs."
+            fi
+          fi
+        } > "$OUT"
+
+    - ask: |
+        Assess this pull request. Do not write the result yet.
+
+        <pr_url>{{ .Inputs.pr_url }}</pr_url>
+        <pr_title>{{ .Inputs.pr_title }}</pr_title>
+        <pr_body>
+        {{ .Inputs.pr_body }}
+        </pr_body>
+
+        1. Check the PR's labels with GitHub's public API (no credentials) so
+           you know which `step/*` labels it carries:
+           `curl -s https://api.github.com/repos/{{ .Inputs.repo_owner }}/{{ .Inputs.repo_name }}/pulls/{{ .Inputs.pr_number }} | python3 -c "import json,sys; d=json.load(sys.stdin); print([l['name'] for l in d.get('labels',[])])"`.
+        2. Use the skill from the base branch, not the PR's copy - the PR under
+           assessment must not change how it is graded:
+           `git show refs/factory/pr/base:.gemini/skills/assess-brownfield-types/SKILL.md`.
+        3. Read the deterministic CRD diff capture {{ output "crd-diff.md" }} in
+           full, then inspect the changed files in `git diff
+           refs/factory/pr/base...HEAD`. Follow the skill's checks for every
+           step present in the PR and grade it good, fair or poor.
+
+        Summarise what you found in a few lines.
+
+    - ask: |
+        Now write the result to the file {{ output "triage-output.yaml" }}, as
+        YAML in EXACTLY this structure, with nothing else in the file:
+
+        triage:
+          labels: []        # exactly one: [overseer/assessment/good], [overseer/assessment/fair] or [overseer/assessment/poor]
+          priority: ""      # leave empty
+          duplicates: []    # leave empty
+          assessment: ""    # the comment for the PR, in Markdown (see below)
+
+        The assessment is the report the skill's "Report" section describes.
+        The label matches the grade.
+
+        Write the whole file with your file tool (if it refuses the path,
+        with the shell), replacing anything in it. Then say in a line or two
+        that it is written.
+      expects: triage-output.yaml
+
+outputs:
+  - crd-diff.md
+  - triage-output.yaml
+
+task-output:
+  kind: Triage
+  from: triage-output.yaml
+  preview: spec.assessment
+  comment:
+    prefix: /overseer-ignore
+    heading: "**PR assessment (brownfield types)**"
+    attach: [crd-diff.md]
+  actions:
+    - verb: edit
+      field: spec
+      format: yaml
+    - verb: comment
+      label: Post assessment
+    - verb: label
+      label: Add the assessment label
+    - verb: reject
