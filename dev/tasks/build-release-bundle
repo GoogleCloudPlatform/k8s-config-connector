@@ -238,6 +238,7 @@ BLOCKED_KINDS=(
     "SecurityCenterManagementEventThreatDetectionCustomModule"
     "SecurityCenterManagementSecurityCenterService"
     "SecurityCenterMuteConfig"
+    "SecurityCenterResourceValueConfig"
     "SecurityposturePosture"
     "SecurityposturePostureDeployment"
     "ServiceManagementRollout"

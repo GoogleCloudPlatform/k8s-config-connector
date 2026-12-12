@@ -21,6 +21,11 @@
 # file does not have.
 
 entries:
+  - kind: SecurityCenterResourceValueConfig
+    group: securitycenter.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: open
   - kind: SecuritycenterEventThreatDetectionCustomModule
     group: securitycenter.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
