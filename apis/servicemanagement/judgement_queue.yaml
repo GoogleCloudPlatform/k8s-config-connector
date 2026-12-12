@@ -126,3 +126,165 @@ entries:
     status: resolved
     resolution: deferred
     note: map[string]float64 is unsupported by generator; deferred pending generator support
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: open
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    reason: identity-multi-pattern
+    detail: proto message google.api.Service declares 2 resource name patterns (services/{service}/configs/{config}, services/{servicename}/configs/{configid}) that tied on ServiceManagementServiceSpec; generated identity defaulted to "services/{service}/configs/{config}" (pass --pattern ServiceManagementService=<pattern> to override)
+    status: open
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    reason: identity-root-unknown
+    detail: pattern "services/{service}/configs/{config}" contains ancestor segment(s) services/{service} with no matching reference or field on ServiceManagementServiceSpec
+    status: open
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: found no docs root for this API; find the REST reference page by hand
+    status: open
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    reason: verify-service-docs-link
+    detail: neither the Discovery directory nor the service config names a docs page; add one
+    status: open
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .spec.apis
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Api, which was generated as struct API; confirm KRM representation
+    status: open
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .spec.authentication.rules[].requirements[].providerID
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: open
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .spec.backend.rules[].minDeadline
+    reason: deprecated-field
+    detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
+    status: open
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .spec.backend.rules[].overridesByRequestProtocol
+    reason: message-map-derived
+    detail: derived as map[string]BackendRule from proto google.api.BackendRule; verify Go type and mapping
+    status: open
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .spec.configVersion
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.UInt32Value, which was generated as struct UInt32Value; confirm KRM representation
+    status: open
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .spec.enums
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Enum, which was generated as struct Enum; confirm KRM representation
+    status: open
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-parent-unknown
+    detail: the proto declares no google.api.resource, so the parent shape is unknown; drop location if the resource is not regional
+    status: open
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .spec.metrics[].metadata.launchStage
+    reason: deprecated-field
+    detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
+    status: open
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .spec.monitoredResources[].name
+    reason: possible-reference-by-description
+    detail: the description has the resource-name template "projects/{project_id}/monitoredResourceDescriptors/{type}"
+    status: open
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .spec.producerProjectID
+    reason: possible-reference-by-name
+    detail: ProjectRef
+    status: open
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .spec.publishing.librarySettings[].cppSettings.common.referenceDocsURI
+    reason: deprecated-field
+    detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
+    status: open
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .spec.publishing.librarySettings[].dotnetSettings.common.referenceDocsURI
+    reason: deprecated-field
+    detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
+    status: open
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .spec.publishing.librarySettings[].goSettings.common.referenceDocsURI
+    reason: deprecated-field
+    detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
+    status: open
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .spec.publishing.librarySettings[].javaSettings.common.referenceDocsURI
+    reason: deprecated-field
+    detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
+    status: open
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .spec.publishing.librarySettings[].nodeSettings.common.referenceDocsURI
+    reason: deprecated-field
+    detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
+    status: open
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .spec.publishing.librarySettings[].phpSettings.common.referenceDocsURI
+    reason: deprecated-field
+    detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
+    status: open
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .spec.publishing.librarySettings[].pythonSettings.common.referenceDocsURI
+    reason: deprecated-field
+    detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
+    status: open
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .spec.publishing.librarySettings[].rubySettings.common.referenceDocsURI
+    reason: deprecated-field
+    detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
+    status: open
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .spec.sourceInfo.sourceFiles
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Any, which was generated as struct Any; confirm KRM representation
+    status: open
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .spec.types
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Type, which was generated as struct Type; confirm KRM representation
+    status: open
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .spec.usage.producerNotificationChannel
+    reason: possible-reference-by-description-loose
+    status: open
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .status.observedState.id
+    reason: server-set-field-placed
+    detail: 'moved to ObservedState because its name is on the server-set allowlist, not because the proto says so: no field on this message carries field_behavior. Confirm GCP sets this field instead of a user'
+    status: open
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .status.observedState.sourceInfo
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.sourceInfo. Move the field to .status.observedState.sourceInfo if it is confirmed output only. Proto comment: Output only. The source information for this configuration if available.'
+    status: open

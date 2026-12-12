@@ -56,4 +56,22 @@
   - Test & Conformance: Added `apis/servicemanagement/v1alpha1/servicemanagementrollout_identity_test.go` verifying `GetIdentity` behavior (parent resolution, resourceID fallback, and externalRef verification). Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
 
 
+## Resource: ServiceManagementService
+- Kind: `ServiceManagementService`
+- Proto Message: `google.api.Service`
+- Service: `servicemanagement`
+- API Version: `servicemanagement.cnrm.cloud.google.com/v1alpha1`
+
+## Notes & Findings
+- **Initial Greenfield Prepopulation (Step 1a)**:
+  - Added `generate-types` and `generate-identity` invocations for `ServiceManagementService:google.api.Service` with `--prepopulate-resource` to `apis/servicemanagement/generate.sh`.
+  - Backing proto is `google.api.Service` (representing a service configuration resource under `services/{service}/configs/{config}`).
+  - Added `google.api` and `google.protobuf` to `--service` for `generate-mapper` in `apis/servicemanagement/generate.sh` to support `google.golang.org/genproto/googleapis/api/serviceconfig` types and well-known protobuf types (`Any`, `Api`, `Type`, `Enum`, `UInt32Value`).
+  - Added `pkg/controller/direct/servicemanagement/servicemanagementservice_mapper.go` to provide mapper functions for `BackendRule` (fixing the proto message map value type mismatch) and `MetricDescriptor_MetricDescriptorMetadata`.
+  - Generated types (`servicemanagementservice_types.go`), identity (`servicemanagementservice_identity.generated.go`), reference (`servicemanagementservice_reference.generated.go`), identity conformance test (`servicemanagementservice_identity_generated_test.go`), mappers (`pkg/controller/direct/servicemanagement/mapper.generated.go`), and CRD (`apiextensions.k8s.io_v1_customresourcedefinition_servicemanagementservices.servicemanagement.cnrm.cloud.google.com.yaml`).
+  - Identity URL template: `services/{service}/configs/{config}` with host `servicemanagement.googleapis.com` (matching CAIS `//servicemanagement.googleapis.com/services/{{SERVICE_ID}}/configs/{{CONFIG_ID}}`).
+  - Added `ServiceManagementService` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle` in strict alphabetical order.
+  - Added `apis/servicemanagement/v1alpha1/recursive.go` defining recursive types `BackendRule`, `Page`, and `HTTPRule` with kubebuilder annotations (`XPreserveUnknownFields` and `Type=object` on `BackendRule.OverridesByRequestProtocol`, and `items:XPreserveUnknownFields` and `items:Type=object` on `Page.Subpages` and `HTTPRule.AdditionalBindings`) to produce valid OpenAPI v3 schemas without empty items/additionalProperties.
+  - Recorded untriaged fields in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`, recursive type cycles in `tests/apichecks/testdata/exceptions/recursivetypes.txt`, and opened entries in `apis/servicemanagement/judgement_queue.yaml` for Step 1b triage.
+
 

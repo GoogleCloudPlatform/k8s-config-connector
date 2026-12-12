@@ -18,8 +18,1784 @@
 // krm.version: v1alpha1
 // proto.service: google.api.servicemanagement.v1
 // resource: ServiceManagementRollout:Rollout
+// resource: ServiceManagementService:google.api.Service
+// resource: ServiceManagementManagedService:ManagedService
 
 package v1alpha1
+
+// +kcc:proto=google.api.AuthProvider
+type AuthProvider struct {
+	// The unique identifier of the auth provider. It will be referred to by
+	//  `AuthRequirement.provider_id`.
+	//
+	//  Example: "bookstore_auth".
+	// +kcc:proto:field=google.api.AuthProvider.id
+	ID *string `json:"id,omitempty"`
+
+	// Identifies the principal that issued the JWT. See
+	//  https://tools.ietf.org/html/draft-ietf-oauth-json-web-token-32#section-4.1.1
+	//  Usually a URL or an email address.
+	//
+	//  Example: https://securetoken.google.com
+	//  Example: 1234567-compute@developer.gserviceaccount.com
+	// +kcc:proto:field=google.api.AuthProvider.issuer
+	Issuer *string `json:"issuer,omitempty"`
+
+	// URL of the provider's public key set to validate signature of the JWT. See
+	//  [OpenID
+	//  Discovery](https://openid.net/specs/openid-connect-discovery-1_0.html#ProviderMetadata).
+	//  Optional if the key set document:
+	//   - can be retrieved from
+	//     [OpenID
+	//     Discovery](https://openid.net/specs/openid-connect-discovery-1_0.html)
+	//     of the issuer.
+	//   - can be inferred from the email domain of the issuer (e.g. a Google
+	//   service account).
+	//
+	//  Example: https://www.googleapis.com/oauth2/v1/certs
+	// +kcc:proto:field=google.api.AuthProvider.jwks_uri
+	JwksURI *string `json:"jwksURI,omitempty"`
+
+	// The list of JWT
+	//  [audiences](https://tools.ietf.org/html/draft-ietf-oauth-json-web-token-32#section-4.1.3).
+	//  that are allowed to access. A JWT containing any of these audiences will
+	//  be accepted. When this setting is absent, JWTs with audiences:
+	//    - "https://[service.name]/[google.protobuf.Api.name]"
+	//    - "https://[service.name]/"
+	//  will be accepted.
+	//  For example, if no audiences are in the setting, LibraryService API will
+	//  accept JWTs with the following audiences:
+	//    -
+	//    https://library-example.googleapis.com/google.example.library.v1.LibraryService
+	//    - https://library-example.googleapis.com/
+	//
+	//  Example:
+	//
+	//      audiences: bookstore_android.apps.googleusercontent.com,
+	//                 bookstore_web.apps.googleusercontent.com
+	// +kcc:proto:field=google.api.AuthProvider.audiences
+	Audiences *string `json:"audiences,omitempty"`
+
+	// Redirect URL if JWT token is required but not present or is expired.
+	//  Implement authorizationUrl of securityDefinitions in OpenAPI spec.
+	// +kcc:proto:field=google.api.AuthProvider.authorization_url
+	AuthorizationURL *string `json:"authorizationURL,omitempty"`
+
+	// Defines the locations to extract the JWT.  For now it is only used by the
+	//  Cloud Endpoints to store the OpenAPI extension [x-google-jwt-locations]
+	//  (https://cloud.google.com/endpoints/docs/openapi/openapi-extensions#x-google-jwt-locations)
+	//
+	//  JWT locations can be one of HTTP headers, URL query parameters or
+	//  cookies. The rule is that the first match wins.
+	//
+	//  If not specified,  default to use following 3 locations:
+	//     1) Authorization: Bearer
+	//     2) x-goog-iap-jwt-assertion
+	//     3) access_token query parameter
+	//
+	//  Default locations can be specified as followings:
+	//     jwt_locations:
+	//     - header: Authorization
+	//       value_prefix: "Bearer "
+	//     - header: x-goog-iap-jwt-assertion
+	//     - query: access_token
+	// +kcc:proto:field=google.api.AuthProvider.jwt_locations
+	JwtLocations []JwtLocation `json:"jwtLocations,omitempty"`
+}
+
+// +kcc:proto=google.api.AuthRequirement
+type AuthRequirement struct {
+	// [id][google.api.AuthProvider.id] from authentication provider.
+	//
+	//  Example:
+	//
+	//      provider_id: bookstore_auth
+	// +kcc:proto:field=google.api.AuthRequirement.provider_id
+	ProviderID *string `json:"providerID,omitempty"`
+
+	// NOTE: This will be deprecated soon, once AuthProvider.audiences is
+	//  implemented and accepted in all the runtime components.
+	//
+	//  The list of JWT
+	//  [audiences](https://tools.ietf.org/html/draft-ietf-oauth-json-web-token-32#section-4.1.3).
+	//  that are allowed to access. A JWT containing any of these audiences will
+	//  be accepted. When this setting is absent, only JWTs with audience
+	//  "https://[Service_name][google.api.Service.name]/[API_name][google.protobuf.Api.name]"
+	//  will be accepted. For example, if no audiences are in the setting,
+	//  LibraryService API will only accept JWTs with the following audience
+	//  "https://library-example.googleapis.com/google.example.library.v1.LibraryService".
+	//
+	//  Example:
+	//
+	//      audiences: bookstore_android.apps.googleusercontent.com,
+	//                 bookstore_web.apps.googleusercontent.com
+	// +kcc:proto:field=google.api.AuthRequirement.audiences
+	Audiences *string `json:"audiences,omitempty"`
+}
+
+// +kcc:proto=google.api.Authentication
+type Authentication struct {
+	// A list of authentication rules that apply to individual API methods.
+	//
+	//  **NOTE:** All service configuration rules follow "last one wins" order.
+	// +kcc:proto:field=google.api.Authentication.rules
+	Rules []AuthenticationRule `json:"rules,omitempty"`
+
+	// Defines a set of authentication providers that a service supports.
+	// +kcc:proto:field=google.api.Authentication.providers
+	Providers []AuthProvider `json:"providers,omitempty"`
+}
+
+// +kcc:proto=google.api.AuthenticationRule
+type AuthenticationRule struct {
+	// Selects the methods to which this rule applies.
+	//
+	//  Refer to [selector][google.api.DocumentationRule.selector] for syntax
+	//  details.
+	// +kcc:proto:field=google.api.AuthenticationRule.selector
+	Selector *string `json:"selector,omitempty"`
+
+	// The requirements for OAuth credentials.
+	// +kcc:proto:field=google.api.AuthenticationRule.oauth
+	Oauth *OAuthRequirements `json:"oauth,omitempty"`
+
+	// If true, the service accepts API keys without any other credential.
+	//  This flag only applies to HTTP and gRPC requests.
+	// +kcc:proto:field=google.api.AuthenticationRule.allow_without_credential
+	AllowWithoutCredential *bool `json:"allowWithoutCredential,omitempty"`
+
+	// Requirements for additional authentication providers.
+	// +kcc:proto:field=google.api.AuthenticationRule.requirements
+	Requirements []AuthRequirement `json:"requirements,omitempty"`
+}
+
+// +kcc:proto=google.api.Backend
+type Backend struct {
+	// A list of API backend rules that apply to individual API methods.
+	//
+	//  **NOTE:** All service configuration rules follow "last one wins" order.
+	// +kcc:proto:field=google.api.Backend.rules
+	Rules []BackendRule `json:"rules,omitempty"`
+}
+
+/* found existing non-generated go type "BackendRule", skipping
+
+// +kcc:proto=google.api.BackendRule
+type BackendRule struct {
+	// Selects the methods to which this rule applies.
+	//
+	//  Refer to [selector][google.api.DocumentationRule.selector] for syntax
+	//  details.
+	// +kcc:proto:field=google.api.BackendRule.selector
+	Selector *string `json:"selector,omitempty"`
+
+	// The address of the API backend.
+	//
+	//  The scheme is used to determine the backend protocol and security.
+	//  The following schemes are accepted:
+	//
+	//     SCHEME        PROTOCOL    SECURITY
+	//     http://       HTTP        None
+	//     https://      HTTP        TLS
+	//     grpc://       gRPC        None
+	//     grpcs://      gRPC        TLS
+	//
+	//  It is recommended to explicitly include a scheme. Leaving out the scheme
+	//  may cause constrasting behaviors across platforms.
+	//
+	//  If the port is unspecified, the default is:
+	//  - 80 for schemes without TLS
+	//  - 443 for schemes with TLS
+	//
+	//  For HTTP backends, use [protocol][google.api.BackendRule.protocol]
+	//  to specify the protocol version.
+	// +kcc:proto:field=google.api.BackendRule.address
+	Address *string `json:"address,omitempty"`
+
+	// The number of seconds to wait for a response from a request. The default
+	//  varies based on the request protocol and deployment environment.
+	// +kcc:proto:field=google.api.BackendRule.deadline
+	Deadline *float64 `json:"deadline,omitempty"`
+
+	// Deprecated, do not use.
+	// +kcc:proto:field=google.api.BackendRule.min_deadline
+	MinDeadline *float64 `json:"minDeadline,omitempty"`
+
+	// The number of seconds to wait for the completion of a long running
+	//  operation. The default is no deadline.
+	// +kcc:proto:field=google.api.BackendRule.operation_deadline
+	OperationDeadline *float64 `json:"operationDeadline,omitempty"`
+
+	// +kcc:proto:field=google.api.BackendRule.path_translation
+	PathTranslation *string `json:"pathTranslation,omitempty"`
+
+	// The JWT audience is used when generating a JWT ID token for the backend.
+	//  This ID token will be added in the HTTP "authorization" header, and sent
+	//  to the backend.
+	// +kcc:proto:field=google.api.BackendRule.jwt_audience
+	JwtAudience *string `json:"jwtAudience,omitempty"`
+
+	// When disable_auth is true, a JWT ID token won't be generated and the
+	//  original "Authorization" HTTP header will be preserved. If the header is
+	//  used to carry the original token and is expected by the backend, this
+	//  field must be set to true to preserve the header.
+	// +kcc:proto:field=google.api.BackendRule.disable_auth
+	DisableAuth *bool `json:"disableAuth,omitempty"`
+
+	// The protocol used for sending a request to the backend.
+	//  The supported values are "http/1.1" and "h2".
+	//
+	//  The default value is inferred from the scheme in the
+	//  [address][google.api.BackendRule.address] field:
+	//
+	//     SCHEME        PROTOCOL
+	//     http://       http/1.1
+	//     https://      http/1.1
+	//     grpc://       h2
+	//     grpcs://      h2
+	//
+	//  For secure HTTP backends (https://) that support HTTP/2, set this field
+	//  to "h2" for improved performance.
+	//
+	//  Configuring this field to non-default values is only supported for secure
+	//  HTTP backends. This field will be ignored for all other backends.
+	//
+	//  See
+	//  https://www.iana.org/assignments/tls-extensiontype-values/tls-extensiontype-values.xhtml#alpn-protocol-ids
+	//  for more details on the supported values.
+	// +kcc:proto:field=google.api.BackendRule.protocol
+	Protocol *string `json:"protocol,omitempty"`
+
+	// The map between request protocol and the backend address.
+	// +kcc:proto:field=google.api.BackendRule.overrides_by_request_protocol
+	OverridesByRequestProtocol map[string]BackendRule `json:"overridesByRequestProtocol,omitempty"`
+}
+*/
+
+// +kcc:proto=google.api.Billing
+type Billing struct {
+	// Billing configurations for sending metrics to the consumer project.
+	//  There can be multiple consumer destinations per service, each one must have
+	//  a different monitored resource type. A metric can be used in at most
+	//  one consumer destination.
+	// +kcc:proto:field=google.api.Billing.consumer_destinations
+	ConsumerDestinations []Billing_BillingDestination `json:"consumerDestinations,omitempty"`
+}
+
+// +kcc:proto=google.api.Billing.BillingDestination
+type Billing_BillingDestination struct {
+	// The monitored resource type. The type must be defined in
+	//  [Service.monitored_resources][google.api.Service.monitored_resources]
+	//  section.
+	// +kcc:proto:field=google.api.Billing.BillingDestination.monitored_resource
+	MonitoredResource *string `json:"monitoredResource,omitempty"`
+
+	// Names of the metrics to report to this billing destination.
+	//  Each name must be defined in
+	//  [Service.metrics][google.api.Service.metrics] section.
+	// +kcc:proto:field=google.api.Billing.BillingDestination.metrics
+	Metrics []string `json:"metrics,omitempty"`
+}
+
+// +kcc:proto=google.api.ClientLibrarySettings
+type ClientLibrarySettings struct {
+	// Version of the API to apply these settings to. This is the full protobuf
+	//  package for the API, ending in the version element.
+	//  Examples: "google.cloud.speech.v1" and "google.spanner.admin.database.v1".
+	// +kcc:proto:field=google.api.ClientLibrarySettings.version
+	Version *string `json:"version,omitempty"`
+
+	// Launch stage of this version of the API.
+	// +kcc:proto:field=google.api.ClientLibrarySettings.launch_stage
+	LaunchStage *string `json:"launchStage,omitempty"`
+
+	// When using transport=rest, the client request will encode enums as
+	//  numbers rather than strings.
+	// +kcc:proto:field=google.api.ClientLibrarySettings.rest_numeric_enums
+	RestNumericEnums *bool `json:"restNumericEnums,omitempty"`
+
+	// Settings for legacy Java features, supported in the Service YAML.
+	// +kcc:proto:field=google.api.ClientLibrarySettings.java_settings
+	JavaSettings *JavaSettings `json:"javaSettings,omitempty"`
+
+	// Settings for C++ client libraries.
+	// +kcc:proto:field=google.api.ClientLibrarySettings.cpp_settings
+	CppSettings *CppSettings `json:"cppSettings,omitempty"`
+
+	// Settings for PHP client libraries.
+	// +kcc:proto:field=google.api.ClientLibrarySettings.php_settings
+	PhpSettings *PhpSettings `json:"phpSettings,omitempty"`
+
+	// Settings for Python client libraries.
+	// +kcc:proto:field=google.api.ClientLibrarySettings.python_settings
+	PythonSettings *PythonSettings `json:"pythonSettings,omitempty"`
+
+	// Settings for Node client libraries.
+	// +kcc:proto:field=google.api.ClientLibrarySettings.node_settings
+	NodeSettings *NodeSettings `json:"nodeSettings,omitempty"`
+
+	// Settings for .NET client libraries.
+	// +kcc:proto:field=google.api.ClientLibrarySettings.dotnet_settings
+	DotnetSettings *DotnetSettings `json:"dotnetSettings,omitempty"`
+
+	// Settings for Ruby client libraries.
+	// +kcc:proto:field=google.api.ClientLibrarySettings.ruby_settings
+	RubySettings *RubySettings `json:"rubySettings,omitempty"`
+
+	// Settings for Go client libraries.
+	// +kcc:proto:field=google.api.ClientLibrarySettings.go_settings
+	GoSettings *GoSettings `json:"goSettings,omitempty"`
+}
+
+// +kcc:proto=google.api.CommonLanguageSettings
+type CommonLanguageSettings struct {
+	// Link to automatically generated reference documentation.  Example:
+	//  https://cloud.google.com/nodejs/docs/reference/asset/latest
+	// +kcc:proto:field=google.api.CommonLanguageSettings.reference_docs_uri
+	ReferenceDocsURI *string `json:"referenceDocsURI,omitempty"`
+
+	// The destination where API teams want this client library to be published.
+	// +kcc:proto:field=google.api.CommonLanguageSettings.destinations
+	Destinations []string `json:"destinations,omitempty"`
+
+	// Configuration for which RPCs should be generated in the GAPIC client.
+	// +kcc:proto:field=google.api.CommonLanguageSettings.selective_gapic_generation
+	SelectiveGapicGeneration *SelectiveGapicGeneration `json:"selectiveGapicGeneration,omitempty"`
+}
+
+// +kcc:proto=google.api.Context
+type Context struct {
+	// A list of RPC context rules that apply to individual API methods.
+	//
+	//  **NOTE:** All service configuration rules follow "last one wins" order.
+	// +kcc:proto:field=google.api.Context.rules
+	Rules []ContextRule `json:"rules,omitempty"`
+}
+
+// +kcc:proto=google.api.ContextRule
+type ContextRule struct {
+	// Selects the methods to which this rule applies.
+	//
+	//  Refer to [selector][google.api.DocumentationRule.selector] for syntax
+	//  details.
+	// +kcc:proto:field=google.api.ContextRule.selector
+	Selector *string `json:"selector,omitempty"`
+
+	// A list of full type names of requested contexts, only the requested context
+	//  will be made available to the backend.
+	// +kcc:proto:field=google.api.ContextRule.requested
+	Requested []string `json:"requested,omitempty"`
+
+	// A list of full type names of provided contexts. It is used to support
+	//  propagating HTTP headers and ETags from the response extension.
+	// +kcc:proto:field=google.api.ContextRule.provided
+	Provided []string `json:"provided,omitempty"`
+
+	// A list of full type names or extension IDs of extensions allowed in grpc
+	//  side channel from client to backend.
+	// +kcc:proto:field=google.api.ContextRule.allowed_request_extensions
+	AllowedRequestExtensions []string `json:"allowedRequestExtensions,omitempty"`
+
+	// A list of full type names or extension IDs of extensions allowed in grpc
+	//  side channel from backend to client.
+	// +kcc:proto:field=google.api.ContextRule.allowed_response_extensions
+	AllowedResponseExtensions []string `json:"allowedResponseExtensions,omitempty"`
+}
+
+// +kcc:proto=google.api.Control
+type Control struct {
+	// The service controller environment to use. If empty, no control plane
+	//  feature (like quota and billing) will be enabled. The recommended value for
+	//  most services is servicecontrol.googleapis.com
+	// +kcc:proto:field=google.api.Control.environment
+	Environment *string `json:"environment,omitempty"`
+
+	// Defines policies applying to the API methods of the service.
+	// +kcc:proto:field=google.api.Control.method_policies
+	MethodPolicies []MethodPolicy `json:"methodPolicies,omitempty"`
+}
+
+// +kcc:proto=google.api.CppSettings
+type CppSettings struct {
+	// Some settings.
+	// +kcc:proto:field=google.api.CppSettings.common
+	Common *CommonLanguageSettings `json:"common,omitempty"`
+}
+
+// +kcc:proto=google.api.CustomHttpPattern
+type CustomHTTPPattern struct {
+	// The name of this custom HTTP verb.
+	// +kcc:proto:field=google.api.CustomHttpPattern.kind
+	Kind *string `json:"kind,omitempty"`
+
+	// The path matched by this custom verb.
+	// +kcc:proto:field=google.api.CustomHttpPattern.path
+	Path *string `json:"path,omitempty"`
+}
+
+// +kcc:proto=google.api.Documentation
+type Documentation struct {
+	// A short description of what the service does. The summary must be plain
+	//  text. It becomes the overview of the service displayed in Google Cloud
+	//  Console.
+	//  NOTE: This field is equivalent to the standard field `description`.
+	// +kcc:proto:field=google.api.Documentation.summary
+	Summary *string `json:"summary,omitempty"`
+
+	// The top level pages for the documentation set.
+	// +kcc:proto:field=google.api.Documentation.pages
+	Pages []Page `json:"pages,omitempty"`
+
+	// A list of documentation rules that apply to individual API elements.
+	//
+	//  **NOTE:** All service configuration rules follow "last one wins" order.
+	// +kcc:proto:field=google.api.Documentation.rules
+	Rules []DocumentationRule `json:"rules,omitempty"`
+
+	// The URL to the root of documentation.
+	// +kcc:proto:field=google.api.Documentation.documentation_root_url
+	DocumentationRootURL *string `json:"documentationRootURL,omitempty"`
+
+	// Specifies the service root url if the default one (the service name
+	//  from the yaml file) is not suitable. This can be seen in any fully
+	//  specified service urls as well as sections that show a base that other
+	//  urls are relative to.
+	// +kcc:proto:field=google.api.Documentation.service_root_url
+	ServiceRootURL *string `json:"serviceRootURL,omitempty"`
+
+	// Declares a single overview page. For example:
+	//  <pre><code>documentation:
+	//    summary: ...
+	//    overview: &#40;== include overview.md ==&#41;
+	//  </code></pre>
+	//  This is a shortcut for the following declaration (using pages style):
+	//  <pre><code>documentation:
+	//    summary: ...
+	//    pages:
+	//    - name: Overview
+	//      content: &#40;== include overview.md ==&#41;
+	//  </code></pre>
+	//  Note: you cannot specify both `overview` field and `pages` field.
+	// +kcc:proto:field=google.api.Documentation.overview
+	Overview *string `json:"overview,omitempty"`
+}
+
+// +kcc:proto=google.api.DocumentationRule
+type DocumentationRule struct {
+	// The selector is a comma-separated list of patterns for any element such as
+	//  a method, a field, an enum value. Each pattern is a qualified name of the
+	//  element which may end in "*", indicating a wildcard. Wildcards are only
+	//  allowed at the end and for a whole component of the qualified name,
+	//  i.e. "foo.*" is ok, but not "foo.b*" or "foo.*.bar". A wildcard will match
+	//  one or more components. To specify a default for all applicable elements,
+	//  the whole pattern "*" is used.
+	// +kcc:proto:field=google.api.DocumentationRule.selector
+	Selector *string `json:"selector,omitempty"`
+
+	// Description of the selected proto element (e.g. a message, a method, a
+	//  'service' definition, or a field). Defaults to leading & trailing comments
+	//  taken from the proto source definition of the proto element.
+	// +kcc:proto:field=google.api.DocumentationRule.description
+	Description *string `json:"description,omitempty"`
+
+	// Deprecation description of the selected element(s). It can be provided if
+	//  an element is marked as `deprecated`.
+	// +kcc:proto:field=google.api.DocumentationRule.deprecation_description
+	DeprecationDescription *string `json:"deprecationDescription,omitempty"`
+}
+
+// +kcc:proto=google.api.DotnetSettings
+type DotnetSettings struct {
+	// Some settings.
+	// +kcc:proto:field=google.api.DotnetSettings.common
+	Common *CommonLanguageSettings `json:"common,omitempty"`
+
+	// Map from original service names to renamed versions.
+	//  This is used when the default generated types
+	//  would cause a naming conflict. (Neither name is
+	//  fully-qualified.)
+	//  Example: Subscriber to SubscriberServiceApi.
+	// +kcc:proto:field=google.api.DotnetSettings.renamed_services
+	RenamedServices map[string]string `json:"renamedServices,omitempty"`
+
+	// Map from full resource types to the effective short name
+	//  for the resource. This is used when otherwise resource
+	//  named from different services would cause naming collisions.
+	//  Example entry:
+	//  "datalabeling.googleapis.com/Dataset": "DataLabelingDataset"
+	// +kcc:proto:field=google.api.DotnetSettings.renamed_resources
+	RenamedResources map[string]string `json:"renamedResources,omitempty"`
+
+	// List of full resource types to ignore during generation.
+	//  This is typically used for API-specific Location resources,
+	//  which should be handled by the generator as if they were actually
+	//  the common Location resources.
+	//  Example entry: "documentai.googleapis.com/Location"
+	// +kcc:proto:field=google.api.DotnetSettings.ignored_resources
+	IgnoredResources []string `json:"ignoredResources,omitempty"`
+
+	// Namespaces which must be aliased in snippets due to
+	//  a known (but non-generator-predictable) naming collision
+	// +kcc:proto:field=google.api.DotnetSettings.forced_namespace_aliases
+	ForcedNamespaceAliases []string `json:"forcedNamespaceAliases,omitempty"`
+
+	// Method signatures (in the form "service.method(signature)")
+	//  which are provided separately, so shouldn't be generated.
+	//  Snippets *calling* these methods are still generated, however.
+	// +kcc:proto:field=google.api.DotnetSettings.handwritten_signatures
+	HandwrittenSignatures []string `json:"handwrittenSignatures,omitempty"`
+}
+
+// +kcc:proto=google.api.Endpoint
+type Endpoint struct {
+	// The canonical name of this endpoint.
+	// +kcc:proto:field=google.api.Endpoint.name
+	Name *string `json:"name,omitempty"`
+
+	// Aliases for this endpoint, these will be served by the same UrlMap as the
+	//  parent endpoint, and will be provisioned in the GCP stack for the Regional
+	//  Endpoints.
+	// +kcc:proto:field=google.api.Endpoint.aliases
+	Aliases []string `json:"aliases,omitempty"`
+
+	// The specification of an Internet routable address of API frontend that will
+	//  handle requests to this [API
+	//  Endpoint](https://cloud.google.com/apis/design/glossary). It should be
+	//  either a valid IPv4 address or a fully-qualified domain name. For example,
+	//  "8.8.8.8" or "myservice.appspot.com".
+	// +kcc:proto:field=google.api.Endpoint.target
+	Target *string `json:"target,omitempty"`
+
+	// Allowing
+	//  [CORS](https://en.wikipedia.org/wiki/Cross-origin_resource_sharing), aka
+	//  cross-domain traffic, would allow the backends served from this endpoint to
+	//  receive and respond to HTTP OPTIONS requests. The response will be used by
+	//  the browser to determine whether the subsequent cross-origin request is
+	//  allowed to proceed.
+	// +kcc:proto:field=google.api.Endpoint.allow_cors
+	AllowCors *bool `json:"allowCors,omitempty"`
+}
+
+// +kcc:proto=google.api.FieldPolicy
+type FieldPolicy struct {
+	// Selects one or more request or response message fields to apply this
+	//  `FieldPolicy`.
+	//
+	//  When a `FieldPolicy` is used in proto annotation, the selector must
+	//  be left as empty. The service config generator will automatically fill
+	//  the correct value.
+	//
+	//  When a `FieldPolicy` is used in service config, the selector must be a
+	//  comma-separated string with valid request or response field paths,
+	//  such as "foo.bar" or "foo.bar,foo.baz".
+	// +kcc:proto:field=google.api.FieldPolicy.selector
+	Selector *string `json:"selector,omitempty"`
+
+	// Specifies the required permission(s) for the resource referred to by the
+	//  field. It requires the field contains a valid resource reference, and
+	//  the request must pass the permission checks to proceed. For example,
+	//  "resourcemanager.projects.get".
+	// +kcc:proto:field=google.api.FieldPolicy.resource_permission
+	ResourcePermission *string `json:"resourcePermission,omitempty"`
+
+	// Specifies the resource type for the resource referred to by the field.
+	// +kcc:proto:field=google.api.FieldPolicy.resource_type
+	ResourceType *string `json:"resourceType,omitempty"`
+}
+
+// +kcc:proto=google.api.GoSettings
+type GoSettings struct {
+	// Some settings.
+	// +kcc:proto:field=google.api.GoSettings.common
+	Common *CommonLanguageSettings `json:"common,omitempty"`
+
+	// Map of service names to renamed services. Keys are the package relative
+	//  service names and values are the name to be used for the service client
+	//  and call options.
+	//
+	//  publishing:
+	//    go_settings:
+	//      renamed_services:
+	//        Publisher: TopicAdmin
+	// +kcc:proto:field=google.api.GoSettings.renamed_services
+	RenamedServices map[string]string `json:"renamedServices,omitempty"`
+}
+
+// +kcc:proto=google.api.Http
+type HTTP struct {
+	// A list of HTTP configuration rules that apply to individual API methods.
+	//
+	//  **NOTE:** All service configuration rules follow "last one wins" order.
+	// +kcc:proto:field=google.api.Http.rules
+	Rules []HTTPRule `json:"rules,omitempty"`
+
+	// When set to true, URL path parameters will be fully URI-decoded except in
+	//  cases of single segment matches in reserved expansion, where "%2F" will be
+	//  left encoded.
+	//
+	//  The default behavior is to not decode RFC 6570 reserved characters in multi
+	//  segment matches.
+	// +kcc:proto:field=google.api.Http.fully_decode_reserved_expansion
+	FullyDecodeReservedExpansion *bool `json:"fullyDecodeReservedExpansion,omitempty"`
+}
+
+/* found existing non-generated go type "HTTPRule", skipping
+
+// +kcc:proto=google.api.HttpRule
+type HTTPRule struct {
+	// Selects a method to which this rule applies.
+	//
+	//  Refer to [selector][google.api.DocumentationRule.selector] for syntax
+	//  details.
+	// +kcc:proto:field=google.api.HttpRule.selector
+	Selector *string `json:"selector,omitempty"`
+
+	// Maps to HTTP GET. Used for listing and getting information about
+	//  resources.
+	// +kcc:proto:field=google.api.HttpRule.get
+	Get *string `json:"get,omitempty"`
+
+	// Maps to HTTP PUT. Used for replacing a resource.
+	// +kcc:proto:field=google.api.HttpRule.put
+	Put *string `json:"put,omitempty"`
+
+	// Maps to HTTP POST. Used for creating a resource or performing an action.
+	// +kcc:proto:field=google.api.HttpRule.post
+	Post *string `json:"post,omitempty"`
+
+	// Maps to HTTP DELETE. Used for deleting a resource.
+	// +kcc:proto:field=google.api.HttpRule.delete
+	Delete *string `json:"delete,omitempty"`
+
+	// Maps to HTTP PATCH. Used for updating a resource.
+	// +kcc:proto:field=google.api.HttpRule.patch
+	Patch *string `json:"patch,omitempty"`
+
+	// The custom pattern is used for specifying an HTTP method that is not
+	//  included in the `pattern` field, such as HEAD, or "*" to leave the
+	//  HTTP method unspecified for this rule. The wild-card rule is useful
+	//  for services that provide content to Web (HTML) clients.
+	// +kcc:proto:field=google.api.HttpRule.custom
+	Custom *CustomHTTPPattern `json:"custom,omitempty"`
+
+	// The name of the request field whose value is mapped to the HTTP request
+	//  body, or `*` for mapping all request fields not captured by the path
+	//  pattern to the HTTP body, or omitted for not having any HTTP request body.
+	//
+	//  NOTE: the referred field must be present at the top-level of the request
+	//  message type.
+	// +kcc:proto:field=google.api.HttpRule.body
+	Body *string `json:"body,omitempty"`
+
+	// Optional. The name of the response field whose value is mapped to the HTTP
+	//  response body. When omitted, the entire response message will be used
+	//  as the HTTP response body.
+	//
+	//  NOTE: The referred field must be present at the top-level of the response
+	//  message type.
+	// +kcc:proto:field=google.api.HttpRule.response_body
+	ResponseBody *string `json:"responseBody,omitempty"`
+
+	// Additional HTTP bindings for the selector. Nested bindings must
+	//  not contain an `additional_bindings` field themselves (that is,
+	//  the nesting may only be one level deep).
+	// +kcc:proto:field=google.api.HttpRule.additional_bindings
+	AdditionalBindings []HTTPRule `json:"additionalBindings,omitempty"`
+}
+*/
+
+// +kcc:proto=google.api.JavaSettings
+type JavaSettings struct {
+	// The package name to use in Java. Clobbers the java_package option
+	//  set in the protobuf. This should be used **only** by APIs
+	//  who have already set the language_settings.java.package_name" field
+	//  in gapic.yaml. API teams should use the protobuf java_package option
+	//  where possible.
+	//
+	//  Example of a YAML configuration::
+	//
+	//   publishing:
+	//     java_settings:
+	//       library_package: com.google.cloud.pubsub.v1
+	// +kcc:proto:field=google.api.JavaSettings.library_package
+	LibraryPackage *string `json:"libraryPackage,omitempty"`
+
+	// Configure the Java class name to use instead of the service's for its
+	//  corresponding generated GAPIC client. Keys are fully-qualified
+	//  service names as they appear in the protobuf (including the full
+	//  the language_settings.java.interface_names" field in gapic.yaml. API
+	//  teams should otherwise use the service name as it appears in the
+	//  protobuf.
+	//
+	//  Example of a YAML configuration::
+	//
+	//   publishing:
+	//     java_settings:
+	//       service_class_names:
+	//         - google.pubsub.v1.Publisher: TopicAdmin
+	//         - google.pubsub.v1.Subscriber: SubscriptionAdmin
+	// +kcc:proto:field=google.api.JavaSettings.service_class_names
+	ServiceClassNames map[string]string `json:"serviceClassNames,omitempty"`
+
+	// Some settings.
+	// +kcc:proto:field=google.api.JavaSettings.common
+	Common *CommonLanguageSettings `json:"common,omitempty"`
+}
+
+// +kcc:proto=google.api.JwtLocation
+type JwtLocation struct {
+	// Specifies HTTP header name to extract JWT token.
+	// +kcc:proto:field=google.api.JwtLocation.header
+	Header *string `json:"header,omitempty"`
+
+	// Specifies URL query parameter name to extract JWT token.
+	// +kcc:proto:field=google.api.JwtLocation.query
+	Query *string `json:"query,omitempty"`
+
+	// Specifies cookie name to extract JWT token.
+	// +kcc:proto:field=google.api.JwtLocation.cookie
+	Cookie *string `json:"cookie,omitempty"`
+
+	// The value prefix. The value format is "value_prefix{token}"
+	//  Only applies to "in" header type. Must be empty for "in" query type.
+	//  If not empty, the header value has to match (case sensitive) this prefix.
+	//  If not matched, JWT will not be extracted. If matched, JWT will be
+	//  extracted after the prefix is removed.
+	//
+	//  For example, for "Authorization: Bearer {JWT}",
+	//  value_prefix="Bearer " with a space at the end.
+	// +kcc:proto:field=google.api.JwtLocation.value_prefix
+	ValuePrefix *string `json:"valuePrefix,omitempty"`
+}
+
+// +kcc:proto=google.api.LabelDescriptor
+type LabelDescriptor struct {
+	// The label key.
+	// +kcc:proto:field=google.api.LabelDescriptor.key
+	Key *string `json:"key,omitempty"`
+
+	// The type of data that can be assigned to the label.
+	// +kcc:proto:field=google.api.LabelDescriptor.value_type
+	ValueType *string `json:"valueType,omitempty"`
+
+	// A human-readable description for the label.
+	// +kcc:proto:field=google.api.LabelDescriptor.description
+	Description *string `json:"description,omitempty"`
+}
+
+// +kcc:proto=google.api.LogDescriptor
+type LogDescriptor struct {
+	// The name of the log. It must be less than 512 characters long and can
+	//  include the following characters: upper- and lower-case alphanumeric
+	//  characters [A-Za-z0-9], and punctuation characters including
+	//  slash, underscore, hyphen, period [/_-.].
+	// +kcc:proto:field=google.api.LogDescriptor.name
+	Name *string `json:"name,omitempty"`
+
+	// The set of labels that are available to describe a specific log entry.
+	//  Runtime requests that contain labels not specified here are
+	//  considered invalid.
+	// +kcc:proto:field=google.api.LogDescriptor.labels
+	Labels []LabelDescriptor `json:"labels,omitempty"`
+
+	// A human-readable description of this log. This information appears in
+	//  the documentation and can contain details.
+	// +kcc:proto:field=google.api.LogDescriptor.description
+	Description *string `json:"description,omitempty"`
+
+	// The human-readable name for this log. This information appears on
+	//  the user interface and should be concise.
+	// +kcc:proto:field=google.api.LogDescriptor.display_name
+	DisplayName *string `json:"displayName,omitempty"`
+}
+
+// +kcc:proto=google.api.Logging
+type Logging struct {
+	// Logging configurations for sending logs to the producer project.
+	//  There can be multiple producer destinations, each one must have a
+	//  different monitored resource type. A log can be used in at most
+	//  one producer destination.
+	// +kcc:proto:field=google.api.Logging.producer_destinations
+	ProducerDestinations []Logging_LoggingDestination `json:"producerDestinations,omitempty"`
+
+	// Logging configurations for sending logs to the consumer project.
+	//  There can be multiple consumer destinations, each one must have a
+	//  different monitored resource type. A log can be used in at most
+	//  one consumer destination.
+	// +kcc:proto:field=google.api.Logging.consumer_destinations
+	ConsumerDestinations []Logging_LoggingDestination `json:"consumerDestinations,omitempty"`
+}
+
+// +kcc:proto=google.api.Logging.LoggingDestination
+type Logging_LoggingDestination struct {
+	// The monitored resource type. The type must be defined in the
+	//  [Service.monitored_resources][google.api.Service.monitored_resources]
+	//  section.
+	// +kcc:proto:field=google.api.Logging.LoggingDestination.monitored_resource
+	MonitoredResource *string `json:"monitoredResource,omitempty"`
+
+	// Names of the logs to be sent to this destination. Each name must
+	//  be defined in the [Service.logs][google.api.Service.logs] section. If the
+	//  log name is not a domain scoped name, it will be automatically prefixed
+	//  with the service name followed by "/".
+	// +kcc:proto:field=google.api.Logging.LoggingDestination.logs
+	Logs []string `json:"logs,omitempty"`
+}
+
+// +kcc:proto=google.api.MethodPolicy
+type MethodPolicy struct {
+	// Selects a method to which these policies should be enforced, for example,
+	//  "google.pubsub.v1.Subscriber.CreateSubscription".
+	//
+	//  Refer to [selector][google.api.DocumentationRule.selector] for syntax
+	//  details.
+	//
+	//  NOTE: This field must not be set in the proto annotation. It will be
+	//  automatically filled by the service config compiler .
+	// +kcc:proto:field=google.api.MethodPolicy.selector
+	Selector *string `json:"selector,omitempty"`
+
+	// Policies that are applicable to the request message.
+	// +kcc:proto:field=google.api.MethodPolicy.request_policies
+	RequestPolicies []FieldPolicy `json:"requestPolicies,omitempty"`
+}
+
+// +kcc:proto=google.api.MethodSettings
+type MethodSettings struct {
+	// The fully qualified name of the method, for which the options below apply.
+	//  This is used to find the method to apply the options.
+	//
+	//  Example:
+	//
+	//     publishing:
+	//       method_settings:
+	//       - selector: google.storage.control.v2.StorageControl.CreateFolder
+	//         # method settings for CreateFolder...
+	// +kcc:proto:field=google.api.MethodSettings.selector
+	Selector *string `json:"selector,omitempty"`
+
+	// Describes settings to use for long-running operations when generating
+	//  API methods for RPCs. Complements RPCs that use the annotations in
+	//  google/longrunning/operations.proto.
+	//
+	//  Example of a YAML configuration::
+	//
+	//     publishing:
+	//       method_settings:
+	//       - selector: google.cloud.speech.v2.Speech.BatchRecognize
+	//         long_running:
+	//           initial_poll_delay: 60s # 1 minute
+	//           poll_delay_multiplier: 1.5
+	//           max_poll_delay: 360s # 6 minutes
+	//           total_poll_timeout: 54000s # 90 minutes
+	// +kcc:proto:field=google.api.MethodSettings.long_running
+	LongRunning *MethodSettings_LongRunning `json:"longRunning,omitempty"`
+
+	// List of top-level fields of the request message, that should be
+	//  automatically populated by the client libraries based on their
+	//  (google.api.field_info).format. Currently supported format: UUID4.
+	//
+	//  Example of a YAML configuration:
+	//
+	//     publishing:
+	//       method_settings:
+	//       - selector: google.example.v1.ExampleService.CreateExample
+	//         auto_populated_fields:
+	//         - request_id
+	// +kcc:proto:field=google.api.MethodSettings.auto_populated_fields
+	AutoPopulatedFields []string `json:"autoPopulatedFields,omitempty"`
+}
+
+// +kcc:proto=google.api.MethodSettings.LongRunning
+type MethodSettings_LongRunning struct {
+	// Initial delay after which the first poll request will be made.
+	//  Default value: 5 seconds.
+	// +kcc:proto:field=google.api.MethodSettings.LongRunning.initial_poll_delay
+	InitialPollDelay *string `json:"initialPollDelay,omitempty"`
+
+	// Multiplier to gradually increase delay between subsequent polls until it
+	//  reaches max_poll_delay.
+	//  Default value: 1.5.
+	// +kcc:proto:field=google.api.MethodSettings.LongRunning.poll_delay_multiplier
+	PollDelayMultiplier *float32 `json:"pollDelayMultiplier,omitempty"`
+
+	// Maximum time between two subsequent poll requests.
+	//  Default value: 45 seconds.
+	// +kcc:proto:field=google.api.MethodSettings.LongRunning.max_poll_delay
+	MaxPollDelay *string `json:"maxPollDelay,omitempty"`
+
+	// Total polling timeout.
+	//  Default value: 5 minutes.
+	// +kcc:proto:field=google.api.MethodSettings.LongRunning.total_poll_timeout
+	TotalPollTimeout *string `json:"totalPollTimeout,omitempty"`
+}
+
+// +kcc:proto=google.api.MetricDescriptor
+type MetricDescriptor struct {
+	// The resource name of the metric descriptor.
+	// +kcc:proto:field=google.api.MetricDescriptor.name
+	Name *string `json:"name,omitempty"`
+
+	// The metric type, including its DNS name prefix. The type is not
+	//  URL-encoded. All user-defined metric types have the DNS name
+	//  `custom.googleapis.com` or `external.googleapis.com`. Metric types should
+	//  use a natural hierarchical grouping. For example:
+	//
+	//      "custom.googleapis.com/invoice/paid/amount"
+	//      "external.googleapis.com/prometheus/up"
+	//      "appengine.googleapis.com/http/server/response_latencies"
+	// +kcc:proto:field=google.api.MetricDescriptor.type
+	Type *string `json:"type,omitempty"`
+
+	// The set of labels that can be used to describe a specific
+	//  instance of this metric type. For example, the
+	//  `appengine.googleapis.com/http/server/response_latencies` metric
+	//  type has a label for the HTTP response code, `response_code`, so
+	//  you can look at latencies for successful responses or just
+	//  for responses that failed.
+	// +kcc:proto:field=google.api.MetricDescriptor.labels
+	Labels []LabelDescriptor `json:"labels,omitempty"`
+
+	// Whether the metric records instantaneous values, changes to a value, etc.
+	//  Some combinations of `metric_kind` and `value_type` might not be supported.
+	// +kcc:proto:field=google.api.MetricDescriptor.metric_kind
+	MetricKind *string `json:"metricKind,omitempty"`
+
+	// Whether the measurement is an integer, a floating-point number, etc.
+	//  Some combinations of `metric_kind` and `value_type` might not be supported.
+	// +kcc:proto:field=google.api.MetricDescriptor.value_type
+	ValueType *string `json:"valueType,omitempty"`
+
+	// The units in which the metric value is reported. It is only applicable
+	//  if the `value_type` is `INT64`, `DOUBLE`, or `DISTRIBUTION`. The `unit`
+	//  defines the representation of the stored metric values.
+	//
+	//  Different systems might scale the values to be more easily displayed (so a
+	//  value of `0.02kBy` _might_ be displayed as `20By`, and a value of
+	//  `3523kBy` _might_ be displayed as `3.5MBy`). However, if the `unit` is
+	//  `kBy`, then the value of the metric is always in thousands of bytes, no
+	//  matter how it might be displayed.
+	//
+	//  If you want a custom metric to record the exact number of CPU-seconds used
+	//  by a job, you can create an `INT64 CUMULATIVE` metric whose `unit` is
+	//  `s{CPU}` (or equivalently `1s{CPU}` or just `s`). If the job uses 12,005
+	//  CPU-seconds, then the value is written as `12005`.
+	//
+	//  Alternatively, if you want a custom metric to record data in a more
+	//  granular way, you can create a `DOUBLE CUMULATIVE` metric whose `unit` is
+	//  `ks{CPU}`, and then write the value `12.005` (which is `12005/1000`),
+	//  or use `Kis{CPU}` and write `11.723` (which is `12005/1024`).
+	//
+	//  The supported units are a subset of [The Unified Code for Units of
+	//  Measure](https://unitsofmeasure.org/ucum.html) standard:
+	//
+	//  **Basic units (UNIT)**
+	//
+	//  * `bit`   bit
+	//  * `By`    byte
+	//  * `s`     second
+	//  * `min`   minute
+	//  * `h`     hour
+	//  * `d`     day
+	//  * `1`     dimensionless
+	//
+	//  **Prefixes (PREFIX)**
+	//
+	//  * `k`     kilo    (10^3)
+	//  * `M`     mega    (10^6)
+	//  * `G`     giga    (10^9)
+	//  * `T`     tera    (10^12)
+	//  * `P`     peta    (10^15)
+	//  * `E`     exa     (10^18)
+	//  * `Z`     zetta   (10^21)
+	//  * `Y`     yotta   (10^24)
+	//
+	//  * `m`     milli   (10^-3)
+	//  * `u`     micro   (10^-6)
+	//  * `n`     nano    (10^-9)
+	//  * `p`     pico    (10^-12)
+	//  * `f`     femto   (10^-15)
+	//  * `a`     atto    (10^-18)
+	//  * `z`     zepto   (10^-21)
+	//  * `y`     yocto   (10^-24)
+	//
+	//  * `Ki`    kibi    (2^10)
+	//  * `Mi`    mebi    (2^20)
+	//  * `Gi`    gibi    (2^30)
+	//  * `Ti`    tebi    (2^40)
+	//  * `Pi`    pebi    (2^50)
+	//
+	//  **Grammar**
+	//
+	//  The grammar also includes these connectors:
+	//
+	//  * `/`    division or ratio (as an infix operator). For examples,
+	//           `kBy/{email}` or `MiBy/10ms` (although you should almost never
+	//           have `/s` in a metric `unit`; rates should always be computed at
+	//           query time from the underlying cumulative or delta value).
+	//  * `.`    multiplication or composition (as an infix operator). For
+	//           examples, `GBy.d` or `k{watt}.h`.
+	//
+	//  The grammar for a unit is as follows:
+	//
+	//      Expression = Component { "." Component } { "/" Component } ;
+	//
+	//      Component = ( [ PREFIX ] UNIT | "%" ) [ Annotation ]
+	//                | Annotation
+	//                | "1"
+	//                ;
+	//
+	//      Annotation = "{" NAME "}" ;
+	//
+	//  Notes:
+	//
+	//  * `Annotation` is just a comment if it follows a `UNIT`. If the annotation
+	//     is used alone, then the unit is equivalent to `1`. For examples,
+	//     `{request}/s == 1/s`, `By{transmitted}/s == By/s`.
+	//  * `NAME` is a sequence of non-blank printable ASCII characters not
+	//     containing `{` or `}`.
+	//  * `1` represents a unitary [dimensionless
+	//     unit](https://en.wikipedia.org/wiki/Dimensionless_quantity) of 1, such
+	//     as in `1/s`. It is typically used when none of the basic units are
+	//     appropriate. For example, "new users per day" can be represented as
+	//     `1/d` or `{new-users}/d` (and a metric value `5` would mean "5 new
+	//     users). Alternatively, "thousands of page views per day" would be
+	//     represented as `1000/d` or `k1/d` or `k{page_views}/d` (and a metric
+	//     value of `5.3` would mean "5300 page views per day").
+	//  * `%` represents dimensionless value of 1/100, and annotates values giving
+	//     a percentage (so the metric values are typically in the range of 0..100,
+	//     and a metric value `3` means "3 percent").
+	//  * `10^2.%` indicates a metric contains a ratio, typically in the range
+	//     0..1, that will be multiplied by 100 and displayed as a percentage
+	//     (so a metric value `0.03` means "3 percent").
+	// +kcc:proto:field=google.api.MetricDescriptor.unit
+	Unit *string `json:"unit,omitempty"`
+
+	// A detailed description of the metric, which can be used in documentation.
+	// +kcc:proto:field=google.api.MetricDescriptor.description
+	Description *string `json:"description,omitempty"`
+
+	// A concise name for the metric, which can be displayed in user interfaces.
+	//  Use sentence case without an ending period, for example "Request count".
+	//  This field is optional but it is recommended to be set for any metrics
+	//  associated with user-visible concepts, such as Quota.
+	// +kcc:proto:field=google.api.MetricDescriptor.display_name
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// Optional. Metadata which can be used to guide usage of the metric.
+	// +kcc:proto:field=google.api.MetricDescriptor.metadata
+	Metadata *MetricDescriptor_MetricDescriptorMetadata `json:"metadata,omitempty"`
+
+	// Optional. The launch stage of the metric definition.
+	// +kcc:proto:field=google.api.MetricDescriptor.launch_stage
+	LaunchStage *string `json:"launchStage,omitempty"`
+
+	// Read-only. If present, then a [time
+	//  series][google.monitoring.v3.TimeSeries], which is identified partially by
+	//  a metric type and a
+	//  [MonitoredResourceDescriptor][google.api.MonitoredResourceDescriptor], that
+	//  is associated with this metric type can only be associated with one of the
+	//  monitored resource types listed here.
+	// +kcc:proto:field=google.api.MetricDescriptor.monitored_resource_types
+	MonitoredResourceTypes []string `json:"monitoredResourceTypes,omitempty"`
+}
+
+// +kcc:proto=google.api.MetricDescriptor.MetricDescriptorMetadata
+type MetricDescriptor_MetricDescriptorMetadata struct {
+	// Deprecated. Must use the
+	//  [MetricDescriptor.launch_stage][google.api.MetricDescriptor.launch_stage]
+	//  instead.
+	// +kcc:proto:field=google.api.MetricDescriptor.MetricDescriptorMetadata.launch_stage
+	LaunchStage *string `json:"launchStage,omitempty"`
+
+	// The sampling period of metric data points. For metrics which are written
+	//  periodically, consecutive data points are stored at this time interval,
+	//  excluding data loss due to errors. Metrics with a higher granularity have
+	//  a smaller sampling period.
+	// +kcc:proto:field=google.api.MetricDescriptor.MetricDescriptorMetadata.sample_period
+	SamplePeriod *string `json:"samplePeriod,omitempty"`
+
+	// The delay of data points caused by ingestion. Data points older than this
+	//  age are guaranteed to be ingested and available to be read, excluding
+	//  data loss due to errors.
+	// +kcc:proto:field=google.api.MetricDescriptor.MetricDescriptorMetadata.ingest_delay
+	IngestDelay *string `json:"ingestDelay,omitempty"`
+
+	// The scope of the timeseries data of the metric.
+	// +kcc:proto:field=google.api.MetricDescriptor.MetricDescriptorMetadata.time_series_resource_hierarchy_level
+	TimeSeriesResourceHierarchyLevel []string `json:"timeSeriesResourceHierarchyLevel,omitempty"`
+}
+
+// +kcc:proto=google.api.MetricRule
+type MetricRule struct {
+	// Selects the methods to which this rule applies.
+	//
+	//  Refer to [selector][google.api.DocumentationRule.selector] for syntax
+	//  details.
+	// +kcc:proto:field=google.api.MetricRule.selector
+	Selector *string `json:"selector,omitempty"`
+
+	// Metrics to update when the selected methods are called, and the associated
+	//  cost applied to each metric.
+	//
+	//  The key of the map is the metric name, and the values are the amount
+	//  increased for the metric against which the quota limits are defined.
+	//  The value must not be negative.
+	// +kcc:proto:field=google.api.MetricRule.metric_costs
+	MetricCosts map[string]int64 `json:"metricCosts,omitempty"`
+}
+
+// +kcc:proto=google.api.MonitoredResourceDescriptor
+type MonitoredResourceDescriptor struct {
+	// Optional. The resource name of the monitored resource descriptor:
+	//  `"projects/{project_id}/monitoredResourceDescriptors/{type}"` where
+	//  {type} is the value of the `type` field in this object and
+	//  {project_id} is a project ID that provides API-specific context for
+	//  accessing the type.  APIs that do not use project information can use the
+	//  resource name format `"monitoredResourceDescriptors/{type}"`.
+	// +kcc:proto:field=google.api.MonitoredResourceDescriptor.name
+	Name *string `json:"name,omitempty"`
+
+	// Required. The monitored resource type. For example, the type
+	//  `"cloudsql_database"` represents databases in Google Cloud SQL.
+	//   For a list of types, see [Monitored resource
+	//   types](https://cloud.google.com/monitoring/api/resources)
+	//  and [Logging resource
+	//  types](https://cloud.google.com/logging/docs/api/v2/resource-list).
+	// +kcc:proto:field=google.api.MonitoredResourceDescriptor.type
+	Type *string `json:"type,omitempty"`
+
+	// Optional. A concise name for the monitored resource type that might be
+	//  displayed in user interfaces. It should be a Title Cased Noun Phrase,
+	//  without any article or other determiners. For example,
+	//  `"Google Cloud SQL Database"`.
+	// +kcc:proto:field=google.api.MonitoredResourceDescriptor.display_name
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// Optional. A detailed description of the monitored resource type that might
+	//  be used in documentation.
+	// +kcc:proto:field=google.api.MonitoredResourceDescriptor.description
+	Description *string `json:"description,omitempty"`
+
+	// Required. A set of labels used to describe instances of this monitored
+	//  resource type. For example, an individual Google Cloud SQL database is
+	//  identified by values for the labels `"database_id"` and `"zone"`.
+	// +kcc:proto:field=google.api.MonitoredResourceDescriptor.labels
+	Labels []LabelDescriptor `json:"labels,omitempty"`
+
+	// Optional. The launch stage of the monitored resource definition.
+	// +kcc:proto:field=google.api.MonitoredResourceDescriptor.launch_stage
+	LaunchStage *string `json:"launchStage,omitempty"`
+}
+
+// +kcc:proto=google.api.Monitoring
+type Monitoring struct {
+	// Monitoring configurations for sending metrics to the producer project.
+	//  There can be multiple producer destinations. A monitored resource type may
+	//  appear in multiple monitoring destinations if different aggregations are
+	//  needed for different sets of metrics associated with that monitored
+	//  resource type. A monitored resource and metric pair may only be used once
+	//  in the Monitoring configuration.
+	// +kcc:proto:field=google.api.Monitoring.producer_destinations
+	ProducerDestinations []Monitoring_MonitoringDestination `json:"producerDestinations,omitempty"`
+
+	// Monitoring configurations for sending metrics to the consumer project.
+	//  There can be multiple consumer destinations. A monitored resource type may
+	//  appear in multiple monitoring destinations if different aggregations are
+	//  needed for different sets of metrics associated with that monitored
+	//  resource type. A monitored resource and metric pair may only be used once
+	//  in the Monitoring configuration.
+	// +kcc:proto:field=google.api.Monitoring.consumer_destinations
+	ConsumerDestinations []Monitoring_MonitoringDestination `json:"consumerDestinations,omitempty"`
+}
+
+// +kcc:proto=google.api.Monitoring.MonitoringDestination
+type Monitoring_MonitoringDestination struct {
+	// The monitored resource type. The type must be defined in
+	//  [Service.monitored_resources][google.api.Service.monitored_resources]
+	//  section.
+	// +kcc:proto:field=google.api.Monitoring.MonitoringDestination.monitored_resource
+	MonitoredResource *string `json:"monitoredResource,omitempty"`
+
+	// Types of the metrics to report to this monitoring destination.
+	//  Each type must be defined in
+	//  [Service.metrics][google.api.Service.metrics] section.
+	// +kcc:proto:field=google.api.Monitoring.MonitoringDestination.metrics
+	Metrics []string `json:"metrics,omitempty"`
+}
+
+// +kcc:proto=google.api.NodeSettings
+type NodeSettings struct {
+	// Some settings.
+	// +kcc:proto:field=google.api.NodeSettings.common
+	Common *CommonLanguageSettings `json:"common,omitempty"`
+}
+
+// +kcc:proto=google.api.OAuthRequirements
+type OAuthRequirements struct {
+	// The list of publicly documented OAuth scopes that are allowed access. An
+	//  OAuth token containing any of these scopes will be accepted.
+	//
+	//  Example:
+	//
+	//       canonical_scopes: https://www.googleapis.com/auth/calendar,
+	//                         https://www.googleapis.com/auth/calendar.read
+	// +kcc:proto:field=google.api.OAuthRequirements.canonical_scopes
+	CanonicalScopes *string `json:"canonicalScopes,omitempty"`
+}
+
+/* found existing non-generated go type "Page", skipping
+
+// +kcc:proto=google.api.Page
+type Page struct {
+	// The name of the page. It will be used as an identity of the page to
+	//  generate URI of the page, text of the link to this page in navigation,
+	//  etc. The full page name (start from the root page name to this page
+	//  concatenated with `.`) can be used as reference to the page in your
+	//  documentation. For example:
+	//  <pre><code>pages:
+	//  - name: Tutorial
+	//    content: &#40;== include tutorial.md ==&#41;
+	//    subpages:
+	//    - name: Java
+	//      content: &#40;== include tutorial_java.md ==&#41;
+	//  </code></pre>
+	//  You can reference `Java` page using Markdown reference link syntax:
+	//  `[Java][Tutorial.Java]`.
+	// +kcc:proto:field=google.api.Page.name
+	Name *string `json:"name,omitempty"`
+
+	// The Markdown content of the page. You can use ```(== include {path}
+	//  ==)``` to include content from a Markdown file. The content can be used
+	//  to produce the documentation page such as HTML format page.
+	// +kcc:proto:field=google.api.Page.content
+	Content *string `json:"content,omitempty"`
+
+	// Subpages of this page. The order of subpages specified here will be
+	//  honored in the generated docset.
+	// +kcc:proto:field=google.api.Page.subpages
+	Subpages []Page `json:"subpages,omitempty"`
+}
+*/
+
+// +kcc:proto=google.api.PhpSettings
+type PhpSettings struct {
+	// Some settings.
+	// +kcc:proto:field=google.api.PhpSettings.common
+	Common *CommonLanguageSettings `json:"common,omitempty"`
+}
+
+// +kcc:proto=google.api.Publishing
+type Publishing struct {
+	// A list of API method settings, e.g. the behavior for methods that use the
+	//  long-running operation pattern.
+	// +kcc:proto:field=google.api.Publishing.method_settings
+	MethodSettings []MethodSettings `json:"methodSettings,omitempty"`
+
+	// Link to a *public* URI where users can report issues.  Example:
+	//  https://issuetracker.google.com/issues/new?component=190865&template=1161103
+	// +kcc:proto:field=google.api.Publishing.new_issue_uri
+	NewIssueURI *string `json:"newIssueURI,omitempty"`
+
+	// Link to product home page.  Example:
+	//  https://cloud.google.com/asset-inventory/docs/overview
+	// +kcc:proto:field=google.api.Publishing.documentation_uri
+	DocumentationURI *string `json:"documentationURI,omitempty"`
+
+	// Used as a tracking tag when collecting data about the APIs developer
+	//  relations artifacts like docs, packages delivered to package managers,
+	//  etc.  Example: "speech".
+	// +kcc:proto:field=google.api.Publishing.api_short_name
+	APIShortName *string `json:"apiShortName,omitempty"`
+
+	// GitHub label to apply to issues and pull requests opened for this API.
+	// +kcc:proto:field=google.api.Publishing.github_label
+	GithubLabel *string `json:"githubLabel,omitempty"`
+
+	// GitHub teams to be added to CODEOWNERS in the directory in GitHub
+	//  containing source code for the client libraries for this API.
+	// +kcc:proto:field=google.api.Publishing.codeowner_github_teams
+	CodeownerGithubTeams []string `json:"codeownerGithubTeams,omitempty"`
+
+	// A prefix used in sample code when demarking regions to be included in
+	//  documentation.
+	// +kcc:proto:field=google.api.Publishing.doc_tag_prefix
+	DocTagPrefix *string `json:"docTagPrefix,omitempty"`
+
+	// For whom the client library is being published.
+	// +kcc:proto:field=google.api.Publishing.organization
+	Organization *string `json:"organization,omitempty"`
+
+	// Client library settings.  If the same version string appears multiple
+	//  times in this list, then the last one wins.  Settings from earlier
+	//  settings with the same version string are discarded.
+	// +kcc:proto:field=google.api.Publishing.library_settings
+	LibrarySettings []ClientLibrarySettings `json:"librarySettings,omitempty"`
+
+	// Optional link to proto reference documentation.  Example:
+	//  https://cloud.google.com/pubsub/lite/docs/reference/rpc
+	// +kcc:proto:field=google.api.Publishing.proto_reference_documentation_uri
+	ProtoReferenceDocumentationURI *string `json:"protoReferenceDocumentationURI,omitempty"`
+
+	// Optional link to REST reference documentation.  Example:
+	//  https://cloud.google.com/pubsub/lite/docs/reference/rest
+	// +kcc:proto:field=google.api.Publishing.rest_reference_documentation_uri
+	RestReferenceDocumentationURI *string `json:"restReferenceDocumentationURI,omitempty"`
+}
+
+// +kcc:proto=google.api.PythonSettings
+type PythonSettings struct {
+	// Some settings.
+	// +kcc:proto:field=google.api.PythonSettings.common
+	Common *CommonLanguageSettings `json:"common,omitempty"`
+
+	// Experimental features to be included during client library generation.
+	// +kcc:proto:field=google.api.PythonSettings.experimental_features
+	ExperimentalFeatures *PythonSettings_ExperimentalFeatures `json:"experimentalFeatures,omitempty"`
+}
+
+// +kcc:proto=google.api.PythonSettings.ExperimentalFeatures
+type PythonSettings_ExperimentalFeatures struct {
+	// Enables generation of asynchronous REST clients if `rest` transport is
+	//  enabled. By default, asynchronous REST clients will not be generated.
+	//  This feature will be enabled by default 1 month after launching the
+	//  feature in preview packages.
+	// +kcc:proto:field=google.api.PythonSettings.ExperimentalFeatures.rest_async_io_enabled
+	RestAsyncIoEnabled *bool `json:"restAsyncIoEnabled,omitempty"`
+
+	// Enables generation of protobuf code using new types that are more
+	//  Pythonic which are included in `protobuf>=5.29.x`. This feature will be
+	//  enabled by default 1 month after launching the feature in preview
+	//  packages.
+	// +kcc:proto:field=google.api.PythonSettings.ExperimentalFeatures.protobuf_pythonic_types_enabled
+	ProtobufPythonicTypesEnabled *bool `json:"protobufPythonicTypesEnabled,omitempty"`
+
+	// Disables generation of an unversioned Python package for this client
+	//  library. This means that the module names will need to be versioned in
+	//  import statements. For example `import google.cloud.library_v2` instead
+	//  of `import google.cloud.library`.
+	// +kcc:proto:field=google.api.PythonSettings.ExperimentalFeatures.unversioned_package_disabled
+	UnversionedPackageDisabled *bool `json:"unversionedPackageDisabled,omitempty"`
+}
+
+// +kcc:proto=google.api.Quota
+type Quota struct {
+	// List of QuotaLimit definitions for the service.
+	// +kcc:proto:field=google.api.Quota.limits
+	Limits []QuotaLimit `json:"limits,omitempty"`
+
+	// List of MetricRule definitions, each one mapping a selected method to one
+	//  or more metrics.
+	// +kcc:proto:field=google.api.Quota.metric_rules
+	MetricRules []MetricRule `json:"metricRules,omitempty"`
+}
+
+// +kcc:proto=google.api.QuotaLimit
+type QuotaLimit struct {
+	// Name of the quota limit.
+	//
+	//  The name must be provided, and it must be unique within the service. The
+	//  name can only include alphanumeric characters as well as '-'.
+	//
+	//  The maximum length of the limit name is 64 characters.
+	// +kcc:proto:field=google.api.QuotaLimit.name
+	Name *string `json:"name,omitempty"`
+
+	// Optional. User-visible, extended description for this quota limit.
+	//  Should be used only when more context is needed to understand this limit
+	//  than provided by the limit's display name (see: `display_name`).
+	// +kcc:proto:field=google.api.QuotaLimit.description
+	Description *string `json:"description,omitempty"`
+
+	// Default number of tokens that can be consumed during the specified
+	//  duration. This is the number of tokens assigned when a client
+	//  application developer activates the service for his/her project.
+	//
+	//  Specifying a value of 0 will block all requests. This can be used if you
+	//  are provisioning quota to selected consumers and blocking others.
+	//  Similarly, a value of -1 will indicate an unlimited quota. No other
+	//  negative values are allowed.
+	//
+	//  Used by group-based quotas only.
+	// +kcc:proto:field=google.api.QuotaLimit.default_limit
+	DefaultLimit *int64 `json:"defaultLimit,omitempty"`
+
+	// Maximum number of tokens that can be consumed during the specified
+	//  duration. Client application developers can override the default limit up
+	//  to this maximum. If specified, this value cannot be set to a value less
+	//  than the default limit. If not specified, it is set to the default limit.
+	//
+	//  To allow clients to apply overrides with no upper bound, set this to -1,
+	//  indicating unlimited maximum quota.
+	//
+	//  Used by group-based quotas only.
+	// +kcc:proto:field=google.api.QuotaLimit.max_limit
+	MaxLimit *int64 `json:"maxLimit,omitempty"`
+
+	// Free tier value displayed in the Developers Console for this limit.
+	//  The free tier is the number of tokens that will be subtracted from the
+	//  billed amount when billing is enabled.
+	//  This field can only be set on a limit with duration "1d", in a billable
+	//  group; it is invalid on any other limit. If this field is not set, it
+	//  defaults to 0, indicating that there is no free tier for this service.
+	//
+	//  Used by group-based quotas only.
+	// +kcc:proto:field=google.api.QuotaLimit.free_tier
+	FreeTier *int64 `json:"freeTier,omitempty"`
+
+	// Duration of this limit in textual notation. Must be "100s" or "1d".
+	//
+	//  Used by group-based quotas only.
+	// +kcc:proto:field=google.api.QuotaLimit.duration
+	Duration *string `json:"duration,omitempty"`
+
+	// The name of the metric this quota limit applies to. The quota limits with
+	//  the same metric will be checked together during runtime. The metric must be
+	//  defined within the service config.
+	// +kcc:proto:field=google.api.QuotaLimit.metric
+	Metric *string `json:"metric,omitempty"`
+
+	// Specify the unit of the quota limit. It uses the same syntax as
+	//  [MetricDescriptor.unit][google.api.MetricDescriptor.unit]. The supported
+	//  unit kinds are determined by the quota backend system.
+	//
+	//  Here are some examples:
+	//  * "1/min/{project}" for quota per minute per project.
+	//
+	//  Note: the order of unit components is insignificant.
+	//  The "1" at the beginning is required to follow the metric unit syntax.
+	// +kcc:proto:field=google.api.QuotaLimit.unit
+	Unit *string `json:"unit,omitempty"`
+
+	// Tiered limit values. You must specify this as a key:value pair, with an
+	//  integer value that is the maximum number of requests allowed for the
+	//  specified unit. Currently only STANDARD is supported.
+	// +kcc:proto:field=google.api.QuotaLimit.values
+	Values map[string]int64 `json:"values,omitempty"`
+
+	// User-visible display name for this limit.
+	//  Optional. If not set, the UI will provide a default display name based on
+	//  the quota configuration. This field can be used to override the default
+	//  display name generated from the configuration.
+	// +kcc:proto:field=google.api.QuotaLimit.display_name
+	DisplayName *string `json:"displayName,omitempty"`
+}
+
+// +kcc:proto=google.api.RubySettings
+type RubySettings struct {
+	// Some settings.
+	// +kcc:proto:field=google.api.RubySettings.common
+	Common *CommonLanguageSettings `json:"common,omitempty"`
+}
+
+// +kcc:proto=google.api.SelectiveGapicGeneration
+type SelectiveGapicGeneration struct {
+	// An allowlist of the fully qualified names of RPCs that should be included
+	//  on public client surfaces.
+	// +kcc:proto:field=google.api.SelectiveGapicGeneration.methods
+	Methods []string `json:"methods,omitempty"`
+
+	// Setting this to true indicates to the client generators that methods
+	//  that would be excluded from the generation should instead be generated
+	//  in a way that indicates these methods should not be consumed by
+	//  end users. How this is expressed is up to individual language
+	//  implementations to decide. Some examples may be: added annotations,
+	//  obfuscated identifiers, or other language idiomatic patterns.
+	// +kcc:proto:field=google.api.SelectiveGapicGeneration.generate_omitted_as_internal
+	GenerateOmittedAsInternal *bool `json:"generateOmittedAsInternal,omitempty"`
+}
+
+/* found existing non-generated go type with proto tag "google.api.Service", skipping
+
+// +kcc:proto=google.api.Service
+type Service struct {
+	// The service name, which is a DNS-like logical identifier for the
+	//  service, such as `calendar.googleapis.com`. The service name
+	//  typically goes through DNS verification to make sure the owner
+	//  of the service also owns the DNS name.
+	// +kcc:proto:field=google.api.Service.name
+	Name *string `json:"name,omitempty"`
+
+	// The product title for this service, it is the name displayed in Google
+	//  Cloud Console.
+	// +kcc:proto:field=google.api.Service.title
+	Title *string `json:"title,omitempty"`
+
+	// The Google project that owns this service.
+	// +kcc:proto:field=google.api.Service.producer_project_id
+	ProducerProjectID *string `json:"producerProjectID,omitempty"`
+
+	// A unique ID for a specific instance of this message, typically assigned
+	//  by the client for tracking purpose. Must be no longer than 63 characters
+	//  and only lower case letters, digits, '.', '_' and '-' are allowed. If
+	//  empty, the server may choose to generate one instead.
+	// +kcc:proto:field=google.api.Service.id
+	ID *string `json:"id,omitempty"`
+
+	// A list of API interfaces exported by this service. Only the `name` field
+	//  of the [google.protobuf.Api][google.protobuf.Api] needs to be provided by
+	//  the configuration author, as the remaining fields will be derived from the
+	//  IDL during the normalization process. It is an error to specify an API
+	//  interface here which cannot be resolved against the associated IDL files.
+	// +kcc:proto:field=google.api.Service.apis
+	APIs []API `json:"apis,omitempty"`
+
+	// A list of all proto message types included in this API service.
+	//  Types referenced directly or indirectly by the `apis` are automatically
+	//  included.  Messages which are not referenced but shall be included, such as
+	//  types used by the `google.protobuf.Any` type, should be listed here by
+	//  name by the configuration author. Example:
+	//
+	//      types:
+	//      - name: google.protobuf.Int32
+	// +kcc:proto:field=google.api.Service.types
+	Types []Type `json:"types,omitempty"`
+
+	// A list of all enum types included in this API service.  Enums referenced
+	//  directly or indirectly by the `apis` are automatically included.  Enums
+	//  which are not referenced but shall be included should be listed here by
+	//  name by the configuration author. Example:
+	//
+	//      enums:
+	//      - name: google.someapi.v1.SomeEnum
+	// +kcc:proto:field=google.api.Service.enums
+	Enums []Enum `json:"enums,omitempty"`
+
+	// Additional API documentation.
+	// +kcc:proto:field=google.api.Service.documentation
+	Documentation *Documentation `json:"documentation,omitempty"`
+
+	// API backend configuration.
+	// +kcc:proto:field=google.api.Service.backend
+	Backend *Backend `json:"backend,omitempty"`
+
+	// HTTP configuration.
+	// +kcc:proto:field=google.api.Service.http
+	HTTP *HTTP `json:"http,omitempty"`
+
+	// Quota configuration.
+	// +kcc:proto:field=google.api.Service.quota
+	Quota *Quota `json:"quota,omitempty"`
+
+	// Auth configuration.
+	// +kcc:proto:field=google.api.Service.authentication
+	Authentication *Authentication `json:"authentication,omitempty"`
+
+	// Context configuration.
+	// +kcc:proto:field=google.api.Service.context
+	Context *Context `json:"context,omitempty"`
+
+	// Configuration controlling usage of this service.
+	// +kcc:proto:field=google.api.Service.usage
+	Usage *Usage `json:"usage,omitempty"`
+
+	// Configuration for network endpoints.  If this is empty, then an endpoint
+	//  with the same name as the service is automatically generated to service all
+	//  defined APIs.
+	// +kcc:proto:field=google.api.Service.endpoints
+	Endpoints []Endpoint `json:"endpoints,omitempty"`
+
+	// Configuration for the service control plane.
+	// +kcc:proto:field=google.api.Service.control
+	Control *Control `json:"control,omitempty"`
+
+	// Defines the logs used by this service.
+	// +kcc:proto:field=google.api.Service.logs
+	Logs []LogDescriptor `json:"logs,omitempty"`
+
+	// Defines the metrics used by this service.
+	// +kcc:proto:field=google.api.Service.metrics
+	Metrics []MetricDescriptor `json:"metrics,omitempty"`
+
+	// Defines the monitored resources used by this service. This is required
+	//  by the [Service.monitoring][google.api.Service.monitoring] and
+	//  [Service.logging][google.api.Service.logging] configurations.
+	// +kcc:proto:field=google.api.Service.monitored_resources
+	MonitoredResources []MonitoredResourceDescriptor `json:"monitoredResources,omitempty"`
+
+	// Billing configuration.
+	// +kcc:proto:field=google.api.Service.billing
+	Billing *Billing `json:"billing,omitempty"`
+
+	// Logging configuration.
+	// +kcc:proto:field=google.api.Service.logging
+	Logging *Logging `json:"logging,omitempty"`
+
+	// Monitoring configuration.
+	// +kcc:proto:field=google.api.Service.monitoring
+	Monitoring *Monitoring `json:"monitoring,omitempty"`
+
+	// System parameter configuration.
+	// +kcc:proto:field=google.api.Service.system_parameters
+	SystemParameters *SystemParameters `json:"systemParameters,omitempty"`
+
+	// Output only. The source information for this configuration if available.
+	// +kcc:proto:field=google.api.Service.source_info
+	SourceInfo *SourceInfo `json:"sourceInfo,omitempty"`
+
+	// Settings for [Google Cloud Client
+	//  libraries](https://cloud.google.com/apis/docs/cloud-client-libraries)
+	//  generated from APIs defined as protocol buffers.
+	// +kcc:proto:field=google.api.Service.publishing
+	Publishing *Publishing `json:"publishing,omitempty"`
+
+	// Obsolete. Do not use.
+	//
+	//  This field has no semantic meaning. The service config compiler always
+	//  sets this field to `3`.
+	// +kcc:proto:field=google.api.Service.config_version
+	ConfigVersion *UInt32Value `json:"configVersion,omitempty"`
+}
+*/
+
+// +kcc:proto=google.api.SourceInfo
+type SourceInfo struct {
+	// All files used during config generation.
+	// +kcc:proto:field=google.api.SourceInfo.source_files
+	SourceFiles []Any `json:"sourceFiles,omitempty"`
+}
+
+// +kcc:proto=google.api.SystemParameter
+type SystemParameter struct {
+	// Define the name of the parameter, such as "api_key" . It is case sensitive.
+	// +kcc:proto:field=google.api.SystemParameter.name
+	Name *string `json:"name,omitempty"`
+
+	// Define the HTTP header name to use for the parameter. It is case
+	//  insensitive.
+	// +kcc:proto:field=google.api.SystemParameter.http_header
+	HTTPHeader *string `json:"httpHeader,omitempty"`
+
+	// Define the URL query parameter name to use for the parameter. It is case
+	//  sensitive.
+	// +kcc:proto:field=google.api.SystemParameter.url_query_parameter
+	URLQueryParameter *string `json:"urlQueryParameter,omitempty"`
+}
+
+// +kcc:proto=google.api.SystemParameterRule
+type SystemParameterRule struct {
+	// Selects the methods to which this rule applies. Use '*' to indicate all
+	//  methods in all APIs.
+	//
+	//  Refer to [selector][google.api.DocumentationRule.selector] for syntax
+	//  details.
+	// +kcc:proto:field=google.api.SystemParameterRule.selector
+	Selector *string `json:"selector,omitempty"`
+
+	// Define parameters. Multiple names may be defined for a parameter.
+	//  For a given method call, only one of them should be used. If multiple
+	//  names are used the behavior is implementation-dependent.
+	//  If none of the specified names are present the behavior is
+	//  parameter-dependent.
+	// +kcc:proto:field=google.api.SystemParameterRule.parameters
+	Parameters []SystemParameter `json:"parameters,omitempty"`
+}
+
+// +kcc:proto=google.api.SystemParameters
+type SystemParameters struct {
+	// Define system parameters.
+	//
+	//  The parameters defined here will override the default parameters
+	//  implemented by the system. If this field is missing from the service
+	//  config, default system parameters will be used. Default system parameters
+	//  and names is implementation-dependent.
+	//
+	//  Example: define api key for all methods
+	//
+	//      system_parameters
+	//        rules:
+	//          - selector: "*"
+	//            parameters:
+	//              - name: api_key
+	//                url_query_parameter: api_key
+	//
+	//
+	//  Example: define 2 api key names for a specific method.
+	//
+	//      system_parameters
+	//        rules:
+	//          - selector: "/ListShelves"
+	//            parameters:
+	//              - name: api_key
+	//                http_header: Api-Key1
+	//              - name: api_key
+	//                http_header: Api-Key2
+	//
+	//  **NOTE:** All service configuration rules follow "last one wins" order.
+	// +kcc:proto:field=google.api.SystemParameters.rules
+	Rules []SystemParameterRule `json:"rules,omitempty"`
+}
+
+// +kcc:proto=google.api.Usage
+type Usage struct {
+	// Requirements that must be satisfied before a consumer project can use the
+	//  service. Each requirement is of the form <service.name>/<requirement-id>;
+	//  for example 'serviceusage.googleapis.com/billing-enabled'.
+	//
+	//  For Google APIs, a Terms of Service requirement must be included here.
+	//  Google Cloud APIs must include "serviceusage.googleapis.com/tos/cloud".
+	//  Other Google APIs should include
+	//  "serviceusage.googleapis.com/tos/universal". Additional ToS can be
+	//  included based on the business needs.
+	// +kcc:proto:field=google.api.Usage.requirements
+	Requirements []string `json:"requirements,omitempty"`
+
+	// A list of usage rules that apply to individual API methods.
+	//
+	//  **NOTE:** All service configuration rules follow "last one wins" order.
+	// +kcc:proto:field=google.api.Usage.rules
+	Rules []UsageRule `json:"rules,omitempty"`
+
+	// The full resource name of a channel used for sending notifications to the
+	//  service producer.
+	//
+	//  Google Service Management currently only supports
+	//  [Google Cloud Pub/Sub](https://cloud.google.com/pubsub) as a notification
+	//  channel. To use Google Cloud Pub/Sub as the channel, this must be the name
+	//  of a Cloud Pub/Sub topic that uses the Cloud Pub/Sub topic name format
+	//  documented in https://cloud.google.com/pubsub/docs/overview.
+	// +kcc:proto:field=google.api.Usage.producer_notification_channel
+	ProducerNotificationChannel *string `json:"producerNotificationChannel,omitempty"`
+}
+
+// +kcc:proto=google.api.UsageRule
+type UsageRule struct {
+	// Selects the methods to which this rule applies. Use '*' to indicate all
+	//  methods in all APIs.
+	//
+	//  Refer to [selector][google.api.DocumentationRule.selector] for syntax
+	//  details.
+	// +kcc:proto:field=google.api.UsageRule.selector
+	Selector *string `json:"selector,omitempty"`
+
+	// If true, the selected method allows unregistered calls, e.g. calls
+	//  that don't identify any user or application.
+	// +kcc:proto:field=google.api.UsageRule.allow_unregistered_calls
+	AllowUnregisteredCalls *bool `json:"allowUnregisteredCalls,omitempty"`
+
+	// If true, the selected method should skip service control and the control
+	//  plane features, such as quota and billing, will not be available.
+	//  This flag is used by Google Cloud Endpoints to bypass checks for internal
+	//  methods, such as service health check methods.
+	// +kcc:proto:field=google.api.UsageRule.skip_service_control
+	SkipServiceControl *bool `json:"skipServiceControl,omitempty"`
+}
+
+/* found existing non-generated go type with proto tag "google.api.servicemanagement.v1.ManagedService", skipping
+
+// +kcc:proto=google.api.servicemanagement.v1.ManagedService
+type ManagedService struct {
+	// The name of the service. See the
+	//  [overview](https://cloud.google.com/service-infrastructure/docs/overview)
+	//  for naming requirements.
+	// +kcc:proto:field=google.api.servicemanagement.v1.ManagedService.service_name
+	ServiceName *string `json:"serviceName,omitempty"`
+
+	// ID of the project that produces and owns this service.
+	// +kcc:proto:field=google.api.servicemanagement.v1.ManagedService.producer_project_id
+	ProducerProjectID *string `json:"producerProjectID,omitempty"`
+}
+*/
 
 /* found existing non-generated go type with proto tag "google.api.servicemanagement.v1.Rollout", skipping
 
@@ -77,3 +1853,289 @@ type Rollout_TrafficPercentStrategy struct {
 	// TODO: percentages: unsupported map type with key string and value double
 
 }
+
+// +kcc:proto=google.protobuf.Any
+type Any struct {
+	// A URL/resource name that uniquely identifies the type of the serialized
+	//  protocol buffer message. This string must contain at least
+	//  one "/" character. The last segment of the URL's path must represent
+	//  the fully qualified name of the type (as in
+	//  `path/google.protobuf.Duration`). The name should be in a canonical form
+	//  (e.g., leading "." is not accepted).
+	//
+	//  In practice, teams usually precompile into the binary all types that they
+	//  expect it to use in the context of Any. However, for URLs which use the
+	//  scheme `http`, `https`, or no scheme, one can optionally set up a type
+	//  server that maps type URLs to message definitions as follows:
+	//
+	//  * If no scheme is provided, `https` is assumed.
+	//  * An HTTP GET on the URL must yield a [google.protobuf.Type][]
+	//    value in binary format, or produce an error.
+	//  * Applications are allowed to cache lookup results based on the
+	//    URL, or have them precompiled into a binary to avoid any
+	//    lookup. Therefore, binary compatibility needs to be preserved
+	//    on changes to types. (Use versioned type names to manage
+	//    breaking changes.)
+	//
+	//  Note: this functionality is not currently available in the official
+	//  protobuf release, and it is not used for type URLs beginning with
+	//  type.googleapis.com.
+	//
+	//  Schemes other than `http`, `https` (or the empty scheme) might be
+	//  used with implementation specific semantics.
+	// +kcc:proto:field=google.protobuf.Any.type_url
+	TypeURL *string `json:"typeURL,omitempty"`
+
+	// Must be a valid serialized protocol buffer of the above specified type.
+	// +kcc:proto:field=google.protobuf.Any.value
+	Value []byte `json:"value,omitempty"`
+}
+
+// +kcc:proto=google.protobuf.Api
+type API struct {
+	// The fully qualified name of this interface, including package name
+	//  followed by the interface's simple name.
+	// +kcc:proto:field=google.protobuf.Api.name
+	Name *string `json:"name,omitempty"`
+
+	// The methods of this interface, in unspecified order.
+	// +kcc:proto:field=google.protobuf.Api.methods
+	Methods []Method `json:"methods,omitempty"`
+
+	// Any metadata attached to the interface.
+	// +kcc:proto:field=google.protobuf.Api.options
+	Options []Option `json:"options,omitempty"`
+
+	// A version string for this interface. If specified, must have the form
+	//  `major-version.minor-version`, as in `1.10`. If the minor version is
+	//  omitted, it defaults to zero. If the entire version field is empty, the
+	//  major version is derived from the package name, as outlined below. If the
+	//  field is not empty, the version in the package name will be verified to be
+	//  consistent with what is provided here.
+	//
+	//  The versioning schema uses [semantic
+	//  versioning](http://semver.org) where the major version number
+	//  indicates a breaking change and the minor version an additive,
+	//  non-breaking change. Both version numbers are signals to users
+	//  what to expect from different versions, and should be carefully
+	//  chosen based on the product plan.
+	//
+	//  The major version is also reflected in the package name of the
+	//  interface, which must end in `v<major-version>`, as in
+	//  `google.feature.v1`. For major versions 0 and 1, the suffix can
+	//  be omitted. Zero major versions must only be used for
+	//  experimental, non-GA interfaces.
+	// +kcc:proto:field=google.protobuf.Api.version
+	Version *string `json:"version,omitempty"`
+
+	// Source context for the protocol buffer service represented by this
+	//  message.
+	// +kcc:proto:field=google.protobuf.Api.source_context
+	SourceContext *SourceContext `json:"sourceContext,omitempty"`
+
+	// Included interfaces. See [Mixin][].
+	// +kcc:proto:field=google.protobuf.Api.mixins
+	Mixins []Mixin `json:"mixins,omitempty"`
+
+	// The source syntax of the service.
+	// +kcc:proto:field=google.protobuf.Api.syntax
+	Syntax *string `json:"syntax,omitempty"`
+}
+
+// +kcc:proto=google.protobuf.Enum
+type Enum struct {
+	// Enum type name.
+	// +kcc:proto:field=google.protobuf.Enum.name
+	Name *string `json:"name,omitempty"`
+
+	// Enum value definitions.
+	// +kcc:proto:field=google.protobuf.Enum.enumvalue
+	Enumvalue []EnumValue `json:"enumvalue,omitempty"`
+
+	// Protocol buffer options.
+	// +kcc:proto:field=google.protobuf.Enum.options
+	Options []Option `json:"options,omitempty"`
+
+	// The source context.
+	// +kcc:proto:field=google.protobuf.Enum.source_context
+	SourceContext *SourceContext `json:"sourceContext,omitempty"`
+
+	// The source syntax.
+	// +kcc:proto:field=google.protobuf.Enum.syntax
+	Syntax *string `json:"syntax,omitempty"`
+}
+
+// +kcc:proto=google.protobuf.EnumValue
+type EnumValue struct {
+	// Enum value name.
+	// +kcc:proto:field=google.protobuf.EnumValue.name
+	Name *string `json:"name,omitempty"`
+
+	// Enum value number.
+	// +kcc:proto:field=google.protobuf.EnumValue.number
+	Number *int32 `json:"number,omitempty"`
+
+	// Protocol buffer options.
+	// +kcc:proto:field=google.protobuf.EnumValue.options
+	Options []Option `json:"options,omitempty"`
+}
+
+// +kcc:proto=google.protobuf.Field
+type Field struct {
+	// The field type.
+	// +kcc:proto:field=google.protobuf.Field.kind
+	Kind *string `json:"kind,omitempty"`
+
+	// The field cardinality.
+	// +kcc:proto:field=google.protobuf.Field.cardinality
+	Cardinality *string `json:"cardinality,omitempty"`
+
+	// The field number.
+	// +kcc:proto:field=google.protobuf.Field.number
+	Number *int32 `json:"number,omitempty"`
+
+	// The field name.
+	// +kcc:proto:field=google.protobuf.Field.name
+	Name *string `json:"name,omitempty"`
+
+	// The field type URL, without the scheme, for message or enumeration
+	//  types. Example: `"type.googleapis.com/google.protobuf.Timestamp"`.
+	// +kcc:proto:field=google.protobuf.Field.type_url
+	TypeURL *string `json:"typeURL,omitempty"`
+
+	// The index of the field type in `Type.oneofs`, for message or enumeration
+	//  types. The first type has index 1; zero means the type is not in the list.
+	// +kcc:proto:field=google.protobuf.Field.oneof_index
+	OneofIndex *int32 `json:"oneofIndex,omitempty"`
+
+	// Whether to use alternative packed wire representation.
+	// +kcc:proto:field=google.protobuf.Field.packed
+	Packed *bool `json:"packed,omitempty"`
+
+	// The protocol buffer options.
+	// +kcc:proto:field=google.protobuf.Field.options
+	Options []Option `json:"options,omitempty"`
+
+	// The field JSON name.
+	// +kcc:proto:field=google.protobuf.Field.json_name
+	JsonName *string `json:"jsonName,omitempty"`
+
+	// The string value of the default value of this field. Proto2 syntax only.
+	// +kcc:proto:field=google.protobuf.Field.default_value
+	DefaultValue *string `json:"defaultValue,omitempty"`
+}
+
+// +kcc:proto=google.protobuf.Method
+type Method struct {
+	// The simple name of this method.
+	// +kcc:proto:field=google.protobuf.Method.name
+	Name *string `json:"name,omitempty"`
+
+	// A URL of the input message type.
+	// +kcc:proto:field=google.protobuf.Method.request_type_url
+	RequestTypeURL *string `json:"requestTypeURL,omitempty"`
+
+	// If true, the request is streamed.
+	// +kcc:proto:field=google.protobuf.Method.request_streaming
+	RequestStreaming *bool `json:"requestStreaming,omitempty"`
+
+	// The URL of the output message type.
+	// +kcc:proto:field=google.protobuf.Method.response_type_url
+	ResponseTypeURL *string `json:"responseTypeURL,omitempty"`
+
+	// If true, the response is streamed.
+	// +kcc:proto:field=google.protobuf.Method.response_streaming
+	ResponseStreaming *bool `json:"responseStreaming,omitempty"`
+
+	// Any metadata attached to the method.
+	// +kcc:proto:field=google.protobuf.Method.options
+	Options []Option `json:"options,omitempty"`
+
+	// The source syntax of this method.
+	// +kcc:proto:field=google.protobuf.Method.syntax
+	Syntax *string `json:"syntax,omitempty"`
+}
+
+// +kcc:proto=google.protobuf.Mixin
+type Mixin struct {
+	// The fully qualified name of the interface which is included.
+	// +kcc:proto:field=google.protobuf.Mixin.name
+	Name *string `json:"name,omitempty"`
+
+	// If non-empty specifies a path under which inherited HTTP paths
+	//  are rooted.
+	// +kcc:proto:field=google.protobuf.Mixin.root
+	Root *string `json:"root,omitempty"`
+}
+
+// +kcc:proto=google.protobuf.Option
+type Option struct {
+	// The option's name. For protobuf built-in options (options defined in
+	//  descriptor.proto), this is the short name. For example, `"map_entry"`.
+	//  For custom options, it should be the fully-qualified name. For example,
+	//  `"google.api.http"`.
+	// +kcc:proto:field=google.protobuf.Option.name
+	Name *string `json:"name,omitempty"`
+
+	// The option's value packed in an Any message. If the value is a primitive,
+	//  the corresponding wrapper type defined in google/protobuf/wrappers.proto
+	//  should be used. If the value is an enum, it should be stored as an int32
+	//  value using the google.protobuf.Int32Value type.
+	// +kcc:proto:field=google.protobuf.Option.value
+	Value *Any `json:"value,omitempty"`
+}
+
+// +kcc:proto=google.protobuf.SourceContext
+type SourceContext struct {
+	// The path-qualified name of the .proto file that contained the associated
+	//  protobuf element.  For example: `"google/protobuf/source_context.proto"`.
+	// +kcc:proto:field=google.protobuf.SourceContext.file_name
+	FileName *string `json:"fileName,omitempty"`
+}
+
+// +kcc:proto=google.protobuf.Type
+type Type struct {
+	// The fully qualified message name.
+	// +kcc:proto:field=google.protobuf.Type.name
+	Name *string `json:"name,omitempty"`
+
+	// The list of fields.
+	// +kcc:proto:field=google.protobuf.Type.fields
+	Fields []Field `json:"fields,omitempty"`
+
+	// The list of types appearing in `oneof` definitions in this type.
+	// +kcc:proto:field=google.protobuf.Type.oneofs
+	Oneofs []string `json:"oneofs,omitempty"`
+
+	// The protocol buffer options.
+	// +kcc:proto:field=google.protobuf.Type.options
+	Options []Option `json:"options,omitempty"`
+
+	// The source context.
+	// +kcc:proto:field=google.protobuf.Type.source_context
+	SourceContext *SourceContext `json:"sourceContext,omitempty"`
+
+	// The source syntax.
+	// +kcc:proto:field=google.protobuf.Type.syntax
+	Syntax *string `json:"syntax,omitempty"`
+}
+
+// +kcc:proto=google.protobuf.UInt32Value
+type UInt32Value struct {
+	// The uint32 value.
+	// +kcc:proto:field=google.protobuf.UInt32Value.value
+	Value *uint32 `json:"value,omitempty"`
+}
+
+/* found existing non-generated go type with proto tag "google.api.Service", skipping
+
+// +kcc:observedstate:proto=google.api.Service
+type ServiceObservedState struct {
+	// A unique ID for a specific instance of this message, typically assigned
+	//  by the client for tracking purpose. Must be no longer than 63 characters
+	//  and only lower case letters, digits, '.', '_' and '-' are allowed. If
+	//  empty, the server may choose to generate one instead.
+	// +kcc:proto:field=google.api.Service.id
+	ID *string `json:"id,omitempty"`
+}
+*/

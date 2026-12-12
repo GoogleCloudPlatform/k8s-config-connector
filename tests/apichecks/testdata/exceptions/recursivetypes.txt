@@ -24,6 +24,9 @@
 [recursive_type] package=apis/dialogflow/v1alpha1: ListValue -> Value -> ListValue
 [recursive_type] package=apis/dialogflow/v1alpha1: Playbook_Step -> Playbook_Step
 [recursive_type] package=apis/gsuiteaddons/v1alpha1: ListValue -> Value -> ListValue
+[recursive_type] package=apis/servicemanagement/v1alpha1: BackendRule -> BackendRule
+[recursive_type] package=apis/servicemanagement/v1alpha1: HTTPRule -> HTTPRule
+[recursive_type] package=apis/servicemanagement/v1alpha1: Page -> Page
 [recursive_type] package=apis/visionai/v1alpha1: AnnotationCustomizedStruct -> AnnotationValue -> AnnotationCustomizedStruct
 [recursive_type] package=apis/visionai/v1alpha1: AnnotationList -> AnnotationValue -> AnnotationList
 [recursive_type] package=apis/visionai/v1alpha1: DataSchemaDetails -> DataSchemaDetails_CustomizedStructConfig -> DataSchemaDetails

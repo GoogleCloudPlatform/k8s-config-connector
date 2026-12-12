@@ -20,6 +20,8 @@
 // krm.group: servicemanagement.cnrm.cloud.google.com
 // krm.version: v1alpha1
 // proto.service: google.api.servicemanagement.v1
+// proto.service: google.api
+// proto.service: google.protobuf
 
 package servicemanagement
 
@@ -27,8 +29,1299 @@ import (
 	pb "cloud.google.com/go/servicemanagement/apiv1/servicemanagementpb"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/servicemanagement/v1alpha1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
+	apipb "google.golang.org/genproto/googleapis/api"
+	annotationspb "google.golang.org/genproto/googleapis/api/annotations"
+	labelpb "google.golang.org/genproto/googleapis/api/label"
+	metricpb "google.golang.org/genproto/googleapis/api/metric"
+	monitoredrespb "google.golang.org/genproto/googleapis/api/monitoredres"
+	serviceconfigpb "google.golang.org/genproto/googleapis/api/serviceconfig"
+	anypb "google.golang.org/protobuf/types/known/anypb"
+	knownapipb "google.golang.org/protobuf/types/known/apipb"
+	sourcecontextpb "google.golang.org/protobuf/types/known/sourcecontextpb"
+	typepb "google.golang.org/protobuf/types/known/typepb"
+	wrapperspb "google.golang.org/protobuf/types/known/wrapperspb"
 )
 
+func API_FromProto(mapCtx *direct.MapContext, in *knownapipb.Api) *krm.API {
+	if in == nil {
+		return nil
+	}
+	out := &krm.API{}
+	out.Name = direct.LazyPtr(in.GetName())
+	out.Methods = direct.Slice_FromProto(mapCtx, in.Methods, Method_FromProto)
+	out.Options = direct.Slice_FromProto(mapCtx, in.Options, Option_FromProto)
+	out.Version = direct.LazyPtr(in.GetVersion())
+	out.SourceContext = SourceContext_FromProto(mapCtx, in.GetSourceContext())
+	out.Mixins = direct.Slice_FromProto(mapCtx, in.Mixins, Mixin_FromProto)
+	out.Syntax = direct.Enum_FromProto(mapCtx, in.GetSyntax())
+	return out
+}
+func API_ToProto(mapCtx *direct.MapContext, in *krm.API) *knownapipb.Api {
+	if in == nil {
+		return nil
+	}
+	out := &knownapipb.Api{}
+	out.Name = direct.ValueOf(in.Name)
+	out.Methods = direct.Slice_ToProto(mapCtx, in.Methods, Method_ToProto)
+	out.Options = direct.Slice_ToProto(mapCtx, in.Options, Option_ToProto)
+	out.Version = direct.ValueOf(in.Version)
+	out.SourceContext = SourceContext_ToProto(mapCtx, in.SourceContext)
+	out.Mixins = direct.Slice_ToProto(mapCtx, in.Mixins, Mixin_ToProto)
+	out.Syntax = direct.Enum_ToProto[typepb.Syntax](mapCtx, in.Syntax)
+	return out
+}
+func Any_FromProto(mapCtx *direct.MapContext, in *anypb.Any) *krm.Any {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Any{}
+	out.TypeURL = direct.LazyPtr(in.GetTypeUrl())
+	out.Value = in.GetValue()
+	return out
+}
+func Any_ToProto(mapCtx *direct.MapContext, in *krm.Any) *anypb.Any {
+	if in == nil {
+		return nil
+	}
+	out := &anypb.Any{}
+	out.TypeUrl = direct.ValueOf(in.TypeURL)
+	out.Value = in.Value
+	return out
+}
+func AuthProvider_FromProto(mapCtx *direct.MapContext, in *serviceconfigpb.AuthProvider) *krm.AuthProvider {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AuthProvider{}
+	out.ID = direct.LazyPtr(in.GetId())
+	out.Issuer = direct.LazyPtr(in.GetIssuer())
+	out.JwksURI = direct.LazyPtr(in.GetJwksUri())
+	out.Audiences = direct.LazyPtr(in.GetAudiences())
+	out.AuthorizationURL = direct.LazyPtr(in.GetAuthorizationUrl())
+	out.JwtLocations = direct.Slice_FromProto(mapCtx, in.JwtLocations, JwtLocation_FromProto)
+	return out
+}
+func AuthProvider_ToProto(mapCtx *direct.MapContext, in *krm.AuthProvider) *serviceconfigpb.AuthProvider {
+	if in == nil {
+		return nil
+	}
+	out := &serviceconfigpb.AuthProvider{}
+	out.Id = direct.ValueOf(in.ID)
+	out.Issuer = direct.ValueOf(in.Issuer)
+	out.JwksUri = direct.ValueOf(in.JwksURI)
+	out.Audiences = direct.ValueOf(in.Audiences)
+	out.AuthorizationUrl = direct.ValueOf(in.AuthorizationURL)
+	out.JwtLocations = direct.Slice_ToProto(mapCtx, in.JwtLocations, JwtLocation_ToProto)
+	return out
+}
+func AuthRequirement_FromProto(mapCtx *direct.MapContext, in *serviceconfigpb.AuthRequirement) *krm.AuthRequirement {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AuthRequirement{}
+	out.ProviderID = direct.LazyPtr(in.GetProviderId())
+	out.Audiences = direct.LazyPtr(in.GetAudiences())
+	return out
+}
+func AuthRequirement_ToProto(mapCtx *direct.MapContext, in *krm.AuthRequirement) *serviceconfigpb.AuthRequirement {
+	if in == nil {
+		return nil
+	}
+	out := &serviceconfigpb.AuthRequirement{}
+	out.ProviderId = direct.ValueOf(in.ProviderID)
+	out.Audiences = direct.ValueOf(in.Audiences)
+	return out
+}
+func Authentication_FromProto(mapCtx *direct.MapContext, in *serviceconfigpb.Authentication) *krm.Authentication {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Authentication{}
+	out.Rules = direct.Slice_FromProto(mapCtx, in.Rules, AuthenticationRule_FromProto)
+	out.Providers = direct.Slice_FromProto(mapCtx, in.Providers, AuthProvider_FromProto)
+	return out
+}
+func Authentication_ToProto(mapCtx *direct.MapContext, in *krm.Authentication) *serviceconfigpb.Authentication {
+	if in == nil {
+		return nil
+	}
+	out := &serviceconfigpb.Authentication{}
+	out.Rules = direct.Slice_ToProto(mapCtx, in.Rules, AuthenticationRule_ToProto)
+	out.Providers = direct.Slice_ToProto(mapCtx, in.Providers, AuthProvider_ToProto)
+	return out
+}
+func AuthenticationRule_FromProto(mapCtx *direct.MapContext, in *serviceconfigpb.AuthenticationRule) *krm.AuthenticationRule {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AuthenticationRule{}
+	out.Selector = direct.LazyPtr(in.GetSelector())
+	out.Oauth = OAuthRequirements_FromProto(mapCtx, in.GetOauth())
+	out.AllowWithoutCredential = direct.LazyPtr(in.GetAllowWithoutCredential())
+	out.Requirements = direct.Slice_FromProto(mapCtx, in.Requirements, AuthRequirement_FromProto)
+	return out
+}
+func AuthenticationRule_ToProto(mapCtx *direct.MapContext, in *krm.AuthenticationRule) *serviceconfigpb.AuthenticationRule {
+	if in == nil {
+		return nil
+	}
+	out := &serviceconfigpb.AuthenticationRule{}
+	out.Selector = direct.ValueOf(in.Selector)
+	out.Oauth = OAuthRequirements_ToProto(mapCtx, in.Oauth)
+	out.AllowWithoutCredential = direct.ValueOf(in.AllowWithoutCredential)
+	out.Requirements = direct.Slice_ToProto(mapCtx, in.Requirements, AuthRequirement_ToProto)
+	return out
+}
+func Backend_FromProto(mapCtx *direct.MapContext, in *serviceconfigpb.Backend) *krm.Backend {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Backend{}
+	out.Rules = direct.Slice_FromProto(mapCtx, in.Rules, BackendRule_FromProto)
+	return out
+}
+func Backend_ToProto(mapCtx *direct.MapContext, in *krm.Backend) *serviceconfigpb.Backend {
+	if in == nil {
+		return nil
+	}
+	out := &serviceconfigpb.Backend{}
+	out.Rules = direct.Slice_ToProto(mapCtx, in.Rules, BackendRule_ToProto)
+	return out
+}
+
+/* found existing non-generated mapping function "BackendRule_FromProto", skipping
+func BackendRule_FromProto(mapCtx *direct.MapContext, in *serviceconfigpb.BackendRule) *krm.BackendRule {
+	if in == nil {
+		return nil
+	}
+	out := &krm.BackendRule{}
+	out.Selector = direct.LazyPtr(in.GetSelector())
+	out.Address = direct.LazyPtr(in.GetAddress())
+	out.Deadline = direct.LazyPtr(in.GetDeadline())
+	out.MinDeadline = direct.LazyPtr(in.GetMinDeadline())
+	out.OperationDeadline = direct.LazyPtr(in.GetOperationDeadline())
+	out.PathTranslation = direct.Enum_FromProto(mapCtx, in.GetPathTranslation())
+	out.JwtAudience = direct.LazyPtr(in.GetJwtAudience())
+	out.DisableAuth = direct.LazyPtr(in.GetDisableAuth())
+	out.Protocol = direct.LazyPtr(in.GetProtocol())
+	if in.OverridesByRequestProtocol != nil {
+		out.OverridesByRequestProtocol = make(map[string]krm.BackendRule, len(in.OverridesByRequestProtocol))
+		for k, v := range in.OverridesByRequestProtocol {
+			if c := BackendRule_FromProto(mapCtx, v); c != nil {
+				out.OverridesByRequestProtocol[k] = *c
+			}
+		}
+	}
+	return out
+}
+*/
+
+/*
+found existing non-generated mapping function "BackendRule_ToProto", skipping
+
+	func BackendRule_ToProto(mapCtx *direct.MapContext, in *krm.BackendRule) *serviceconfigpb.BackendRule {
+		if in == nil {
+			return nil
+		}
+		out := &serviceconfigpb.BackendRule{}
+		out.Selector = direct.ValueOf(in.Selector)
+		out.Address = direct.ValueOf(in.Address)
+		out.Deadline = direct.ValueOf(in.Deadline)
+		out.MinDeadline = direct.ValueOf(in.MinDeadline)
+		out.OperationDeadline = direct.ValueOf(in.OperationDeadline)
+		out.PathTranslation = direct.Enum_ToProto[serviceconfigpb.BackendRule_PathTranslation](mapCtx, in.PathTranslation)
+		if oneof := BackendRule_JwtAudience_ToProto(mapCtx, in.JwtAudience); oneof != nil {
+			out.Authentication = oneof
+		}
+		if oneof := BackendRule_DisableAuth_ToProto(mapCtx, in.DisableAuth); oneof != nil {
+			out.Authentication = oneof
+		}
+		out.Protocol = direct.ValueOf(in.Protocol)
+		if in.OverridesByRequestProtocol != nil {
+			out.OverridesByRequestProtocol = make(map[string]*pb.BackendRule, len(in.OverridesByRequestProtocol))
+			for k, v := range in.OverridesByRequestProtocol {
+				out.OverridesByRequestProtocol[k] = BackendRule_ToProto(mapCtx, &v)
+			}
+		}
+		return out
+	}
+*/
+func BackendRule_JwtAudience_ToProto(mapCtx *direct.MapContext, in *string) *serviceconfigpb.BackendRule_JwtAudience {
+	if in == nil {
+		return nil
+	}
+	return &serviceconfigpb.BackendRule_JwtAudience{JwtAudience: *in}
+}
+func BackendRule_DisableAuth_ToProto(mapCtx *direct.MapContext, in *bool) *serviceconfigpb.BackendRule_DisableAuth {
+	if in == nil {
+		return nil
+	}
+	return &serviceconfigpb.BackendRule_DisableAuth{DisableAuth: *in}
+}
+func Billing_FromProto(mapCtx *direct.MapContext, in *serviceconfigpb.Billing) *krm.Billing {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Billing{}
+	out.ConsumerDestinations = direct.Slice_FromProto(mapCtx, in.ConsumerDestinations, Billing_BillingDestination_FromProto)
+	return out
+}
+func Billing_ToProto(mapCtx *direct.MapContext, in *krm.Billing) *serviceconfigpb.Billing {
+	if in == nil {
+		return nil
+	}
+	out := &serviceconfigpb.Billing{}
+	out.ConsumerDestinations = direct.Slice_ToProto(mapCtx, in.ConsumerDestinations, Billing_BillingDestination_ToProto)
+	return out
+}
+func Billing_BillingDestination_FromProto(mapCtx *direct.MapContext, in *serviceconfigpb.Billing_BillingDestination) *krm.Billing_BillingDestination {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Billing_BillingDestination{}
+	out.MonitoredResource = direct.LazyPtr(in.GetMonitoredResource())
+	out.Metrics = in.Metrics
+	return out
+}
+func Billing_BillingDestination_ToProto(mapCtx *direct.MapContext, in *krm.Billing_BillingDestination) *serviceconfigpb.Billing_BillingDestination {
+	if in == nil {
+		return nil
+	}
+	out := &serviceconfigpb.Billing_BillingDestination{}
+	out.MonitoredResource = direct.ValueOf(in.MonitoredResource)
+	out.Metrics = in.Metrics
+	return out
+}
+func ClientLibrarySettings_FromProto(mapCtx *direct.MapContext, in *annotationspb.ClientLibrarySettings) *krm.ClientLibrarySettings {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ClientLibrarySettings{}
+	out.Version = direct.LazyPtr(in.GetVersion())
+	out.LaunchStage = direct.Enum_FromProto(mapCtx, in.GetLaunchStage())
+	out.RestNumericEnums = direct.LazyPtr(in.GetRestNumericEnums())
+	out.JavaSettings = JavaSettings_FromProto(mapCtx, in.GetJavaSettings())
+	out.CppSettings = CppSettings_FromProto(mapCtx, in.GetCppSettings())
+	out.PhpSettings = PhpSettings_FromProto(mapCtx, in.GetPhpSettings())
+	out.PythonSettings = PythonSettings_FromProto(mapCtx, in.GetPythonSettings())
+	out.NodeSettings = NodeSettings_FromProto(mapCtx, in.GetNodeSettings())
+	out.DotnetSettings = DotnetSettings_FromProto(mapCtx, in.GetDotnetSettings())
+	out.RubySettings = RubySettings_FromProto(mapCtx, in.GetRubySettings())
+	out.GoSettings = GoSettings_FromProto(mapCtx, in.GetGoSettings())
+	return out
+}
+func ClientLibrarySettings_ToProto(mapCtx *direct.MapContext, in *krm.ClientLibrarySettings) *annotationspb.ClientLibrarySettings {
+	if in == nil {
+		return nil
+	}
+	out := &annotationspb.ClientLibrarySettings{}
+	out.Version = direct.ValueOf(in.Version)
+	out.LaunchStage = direct.Enum_ToProto[apipb.LaunchStage](mapCtx, in.LaunchStage)
+	out.RestNumericEnums = direct.ValueOf(in.RestNumericEnums)
+	out.JavaSettings = JavaSettings_ToProto(mapCtx, in.JavaSettings)
+	out.CppSettings = CppSettings_ToProto(mapCtx, in.CppSettings)
+	out.PhpSettings = PhpSettings_ToProto(mapCtx, in.PhpSettings)
+	out.PythonSettings = PythonSettings_ToProto(mapCtx, in.PythonSettings)
+	out.NodeSettings = NodeSettings_ToProto(mapCtx, in.NodeSettings)
+	out.DotnetSettings = DotnetSettings_ToProto(mapCtx, in.DotnetSettings)
+	out.RubySettings = RubySettings_ToProto(mapCtx, in.RubySettings)
+	out.GoSettings = GoSettings_ToProto(mapCtx, in.GoSettings)
+	return out
+}
+func CommonLanguageSettings_FromProto(mapCtx *direct.MapContext, in *annotationspb.CommonLanguageSettings) *krm.CommonLanguageSettings {
+	if in == nil {
+		return nil
+	}
+	out := &krm.CommonLanguageSettings{}
+	out.ReferenceDocsURI = direct.LazyPtr(in.GetReferenceDocsUri())
+	out.Destinations = direct.EnumSlice_FromProto(mapCtx, in.Destinations)
+	out.SelectiveGapicGeneration = SelectiveGapicGeneration_FromProto(mapCtx, in.GetSelectiveGapicGeneration())
+	return out
+}
+func CommonLanguageSettings_ToProto(mapCtx *direct.MapContext, in *krm.CommonLanguageSettings) *annotationspb.CommonLanguageSettings {
+	if in == nil {
+		return nil
+	}
+	out := &annotationspb.CommonLanguageSettings{}
+	out.ReferenceDocsUri = direct.ValueOf(in.ReferenceDocsURI)
+	out.Destinations = direct.EnumSlice_ToProto[annotationspb.ClientLibraryDestination](mapCtx, in.Destinations)
+	out.SelectiveGapicGeneration = SelectiveGapicGeneration_ToProto(mapCtx, in.SelectiveGapicGeneration)
+	return out
+}
+func Context_FromProto(mapCtx *direct.MapContext, in *serviceconfigpb.Context) *krm.Context {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Context{}
+	out.Rules = direct.Slice_FromProto(mapCtx, in.Rules, ContextRule_FromProto)
+	return out
+}
+func Context_ToProto(mapCtx *direct.MapContext, in *krm.Context) *serviceconfigpb.Context {
+	if in == nil {
+		return nil
+	}
+	out := &serviceconfigpb.Context{}
+	out.Rules = direct.Slice_ToProto(mapCtx, in.Rules, ContextRule_ToProto)
+	return out
+}
+func ContextRule_FromProto(mapCtx *direct.MapContext, in *serviceconfigpb.ContextRule) *krm.ContextRule {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ContextRule{}
+	out.Selector = direct.LazyPtr(in.GetSelector())
+	out.Requested = in.Requested
+	out.Provided = in.Provided
+	out.AllowedRequestExtensions = in.AllowedRequestExtensions
+	out.AllowedResponseExtensions = in.AllowedResponseExtensions
+	return out
+}
+func ContextRule_ToProto(mapCtx *direct.MapContext, in *krm.ContextRule) *serviceconfigpb.ContextRule {
+	if in == nil {
+		return nil
+	}
+	out := &serviceconfigpb.ContextRule{}
+	out.Selector = direct.ValueOf(in.Selector)
+	out.Requested = in.Requested
+	out.Provided = in.Provided
+	out.AllowedRequestExtensions = in.AllowedRequestExtensions
+	out.AllowedResponseExtensions = in.AllowedResponseExtensions
+	return out
+}
+func Control_FromProto(mapCtx *direct.MapContext, in *serviceconfigpb.Control) *krm.Control {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Control{}
+	out.Environment = direct.LazyPtr(in.GetEnvironment())
+	out.MethodPolicies = direct.Slice_FromProto(mapCtx, in.MethodPolicies, MethodPolicy_FromProto)
+	return out
+}
+func Control_ToProto(mapCtx *direct.MapContext, in *krm.Control) *serviceconfigpb.Control {
+	if in == nil {
+		return nil
+	}
+	out := &serviceconfigpb.Control{}
+	out.Environment = direct.ValueOf(in.Environment)
+	out.MethodPolicies = direct.Slice_ToProto(mapCtx, in.MethodPolicies, MethodPolicy_ToProto)
+	return out
+}
+func CppSettings_FromProto(mapCtx *direct.MapContext, in *annotationspb.CppSettings) *krm.CppSettings {
+	if in == nil {
+		return nil
+	}
+	out := &krm.CppSettings{}
+	out.Common = CommonLanguageSettings_FromProto(mapCtx, in.GetCommon())
+	return out
+}
+func CppSettings_ToProto(mapCtx *direct.MapContext, in *krm.CppSettings) *annotationspb.CppSettings {
+	if in == nil {
+		return nil
+	}
+	out := &annotationspb.CppSettings{}
+	out.Common = CommonLanguageSettings_ToProto(mapCtx, in.Common)
+	return out
+}
+func CustomHTTPPattern_FromProto(mapCtx *direct.MapContext, in *annotationspb.CustomHttpPattern) *krm.CustomHTTPPattern {
+	if in == nil {
+		return nil
+	}
+	out := &krm.CustomHTTPPattern{}
+	out.Kind = direct.LazyPtr(in.GetKind())
+	out.Path = direct.LazyPtr(in.GetPath())
+	return out
+}
+func CustomHTTPPattern_ToProto(mapCtx *direct.MapContext, in *krm.CustomHTTPPattern) *annotationspb.CustomHttpPattern {
+	if in == nil {
+		return nil
+	}
+	out := &annotationspb.CustomHttpPattern{}
+	out.Kind = direct.ValueOf(in.Kind)
+	out.Path = direct.ValueOf(in.Path)
+	return out
+}
+func Documentation_FromProto(mapCtx *direct.MapContext, in *serviceconfigpb.Documentation) *krm.Documentation {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Documentation{}
+	out.Summary = direct.LazyPtr(in.GetSummary())
+	out.Pages = direct.Slice_FromProto(mapCtx, in.Pages, Page_FromProto)
+	out.Rules = direct.Slice_FromProto(mapCtx, in.Rules, DocumentationRule_FromProto)
+	out.DocumentationRootURL = direct.LazyPtr(in.GetDocumentationRootUrl())
+	out.ServiceRootURL = direct.LazyPtr(in.GetServiceRootUrl())
+	out.Overview = direct.LazyPtr(in.GetOverview())
+	return out
+}
+func Documentation_ToProto(mapCtx *direct.MapContext, in *krm.Documentation) *serviceconfigpb.Documentation {
+	if in == nil {
+		return nil
+	}
+	out := &serviceconfigpb.Documentation{}
+	out.Summary = direct.ValueOf(in.Summary)
+	out.Pages = direct.Slice_ToProto(mapCtx, in.Pages, Page_ToProto)
+	out.Rules = direct.Slice_ToProto(mapCtx, in.Rules, DocumentationRule_ToProto)
+	out.DocumentationRootUrl = direct.ValueOf(in.DocumentationRootURL)
+	out.ServiceRootUrl = direct.ValueOf(in.ServiceRootURL)
+	out.Overview = direct.ValueOf(in.Overview)
+	return out
+}
+func DocumentationRule_FromProto(mapCtx *direct.MapContext, in *serviceconfigpb.DocumentationRule) *krm.DocumentationRule {
+	if in == nil {
+		return nil
+	}
+	out := &krm.DocumentationRule{}
+	out.Selector = direct.LazyPtr(in.GetSelector())
+	out.Description = direct.LazyPtr(in.GetDescription())
+	out.DeprecationDescription = direct.LazyPtr(in.GetDeprecationDescription())
+	return out
+}
+func DocumentationRule_ToProto(mapCtx *direct.MapContext, in *krm.DocumentationRule) *serviceconfigpb.DocumentationRule {
+	if in == nil {
+		return nil
+	}
+	out := &serviceconfigpb.DocumentationRule{}
+	out.Selector = direct.ValueOf(in.Selector)
+	out.Description = direct.ValueOf(in.Description)
+	out.DeprecationDescription = direct.ValueOf(in.DeprecationDescription)
+	return out
+}
+func DotnetSettings_FromProto(mapCtx *direct.MapContext, in *annotationspb.DotnetSettings) *krm.DotnetSettings {
+	if in == nil {
+		return nil
+	}
+	out := &krm.DotnetSettings{}
+	out.Common = CommonLanguageSettings_FromProto(mapCtx, in.GetCommon())
+	out.RenamedServices = in.RenamedServices
+	out.RenamedResources = in.RenamedResources
+	out.IgnoredResources = in.IgnoredResources
+	out.ForcedNamespaceAliases = in.ForcedNamespaceAliases
+	out.HandwrittenSignatures = in.HandwrittenSignatures
+	return out
+}
+func DotnetSettings_ToProto(mapCtx *direct.MapContext, in *krm.DotnetSettings) *annotationspb.DotnetSettings {
+	if in == nil {
+		return nil
+	}
+	out := &annotationspb.DotnetSettings{}
+	out.Common = CommonLanguageSettings_ToProto(mapCtx, in.Common)
+	out.RenamedServices = in.RenamedServices
+	out.RenamedResources = in.RenamedResources
+	out.IgnoredResources = in.IgnoredResources
+	out.ForcedNamespaceAliases = in.ForcedNamespaceAliases
+	out.HandwrittenSignatures = in.HandwrittenSignatures
+	return out
+}
+func Endpoint_FromProto(mapCtx *direct.MapContext, in *serviceconfigpb.Endpoint) *krm.Endpoint {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Endpoint{}
+	out.Name = direct.LazyPtr(in.GetName())
+	out.Aliases = in.Aliases
+	out.Target = direct.LazyPtr(in.GetTarget())
+	out.AllowCors = direct.LazyPtr(in.GetAllowCors())
+	return out
+}
+func Endpoint_ToProto(mapCtx *direct.MapContext, in *krm.Endpoint) *serviceconfigpb.Endpoint {
+	if in == nil {
+		return nil
+	}
+	out := &serviceconfigpb.Endpoint{}
+	out.Name = direct.ValueOf(in.Name)
+	out.Aliases = in.Aliases
+	out.Target = direct.ValueOf(in.Target)
+	out.AllowCors = direct.ValueOf(in.AllowCors)
+	return out
+}
+func Enum_FromProto(mapCtx *direct.MapContext, in *typepb.Enum) *krm.Enum {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Enum{}
+	out.Name = direct.LazyPtr(in.GetName())
+	out.Enumvalue = direct.Slice_FromProto(mapCtx, in.Enumvalue, EnumValue_FromProto)
+	out.Options = direct.Slice_FromProto(mapCtx, in.Options, Option_FromProto)
+	out.SourceContext = SourceContext_FromProto(mapCtx, in.GetSourceContext())
+	out.Syntax = direct.Enum_FromProto(mapCtx, in.GetSyntax())
+	return out
+}
+func Enum_ToProto(mapCtx *direct.MapContext, in *krm.Enum) *typepb.Enum {
+	if in == nil {
+		return nil
+	}
+	out := &typepb.Enum{}
+	out.Name = direct.ValueOf(in.Name)
+	out.Enumvalue = direct.Slice_ToProto(mapCtx, in.Enumvalue, EnumValue_ToProto)
+	out.Options = direct.Slice_ToProto(mapCtx, in.Options, Option_ToProto)
+	out.SourceContext = SourceContext_ToProto(mapCtx, in.SourceContext)
+	out.Syntax = direct.Enum_ToProto[typepb.Syntax](mapCtx, in.Syntax)
+	return out
+}
+func EnumValue_FromProto(mapCtx *direct.MapContext, in *typepb.EnumValue) *krm.EnumValue {
+	if in == nil {
+		return nil
+	}
+	out := &krm.EnumValue{}
+	out.Name = direct.LazyPtr(in.GetName())
+	out.Number = direct.LazyPtr(in.GetNumber())
+	out.Options = direct.Slice_FromProto(mapCtx, in.Options, Option_FromProto)
+	return out
+}
+func EnumValue_ToProto(mapCtx *direct.MapContext, in *krm.EnumValue) *typepb.EnumValue {
+	if in == nil {
+		return nil
+	}
+	out := &typepb.EnumValue{}
+	out.Name = direct.ValueOf(in.Name)
+	out.Number = direct.ValueOf(in.Number)
+	out.Options = direct.Slice_ToProto(mapCtx, in.Options, Option_ToProto)
+	return out
+}
+func Field_FromProto(mapCtx *direct.MapContext, in *typepb.Field) *krm.Field {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Field{}
+	out.Kind = direct.Enum_FromProto(mapCtx, in.GetKind())
+	out.Cardinality = direct.Enum_FromProto(mapCtx, in.GetCardinality())
+	out.Number = direct.LazyPtr(in.GetNumber())
+	out.Name = direct.LazyPtr(in.GetName())
+	out.TypeURL = direct.LazyPtr(in.GetTypeUrl())
+	out.OneofIndex = direct.LazyPtr(in.GetOneofIndex())
+	out.Packed = direct.LazyPtr(in.GetPacked())
+	out.Options = direct.Slice_FromProto(mapCtx, in.Options, Option_FromProto)
+	out.JsonName = direct.LazyPtr(in.GetJsonName())
+	out.DefaultValue = direct.LazyPtr(in.GetDefaultValue())
+	return out
+}
+func Field_ToProto(mapCtx *direct.MapContext, in *krm.Field) *typepb.Field {
+	if in == nil {
+		return nil
+	}
+	out := &typepb.Field{}
+	out.Kind = direct.Enum_ToProto[typepb.Field_Kind](mapCtx, in.Kind)
+	out.Cardinality = direct.Enum_ToProto[typepb.Field_Cardinality](mapCtx, in.Cardinality)
+	out.Number = direct.ValueOf(in.Number)
+	out.Name = direct.ValueOf(in.Name)
+	out.TypeUrl = direct.ValueOf(in.TypeURL)
+	out.OneofIndex = direct.ValueOf(in.OneofIndex)
+	out.Packed = direct.ValueOf(in.Packed)
+	out.Options = direct.Slice_ToProto(mapCtx, in.Options, Option_ToProto)
+	out.JsonName = direct.ValueOf(in.JsonName)
+	out.DefaultValue = direct.ValueOf(in.DefaultValue)
+	return out
+}
+func FieldPolicy_FromProto(mapCtx *direct.MapContext, in *serviceconfigpb.FieldPolicy) *krm.FieldPolicy {
+	if in == nil {
+		return nil
+	}
+	out := &krm.FieldPolicy{}
+	out.Selector = direct.LazyPtr(in.GetSelector())
+	out.ResourcePermission = direct.LazyPtr(in.GetResourcePermission())
+	out.ResourceType = direct.LazyPtr(in.GetResourceType())
+	return out
+}
+func FieldPolicy_ToProto(mapCtx *direct.MapContext, in *krm.FieldPolicy) *serviceconfigpb.FieldPolicy {
+	if in == nil {
+		return nil
+	}
+	out := &serviceconfigpb.FieldPolicy{}
+	out.Selector = direct.ValueOf(in.Selector)
+	out.ResourcePermission = direct.ValueOf(in.ResourcePermission)
+	out.ResourceType = direct.ValueOf(in.ResourceType)
+	return out
+}
+func GoSettings_FromProto(mapCtx *direct.MapContext, in *annotationspb.GoSettings) *krm.GoSettings {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoSettings{}
+	out.Common = CommonLanguageSettings_FromProto(mapCtx, in.GetCommon())
+	out.RenamedServices = in.RenamedServices
+	return out
+}
+func GoSettings_ToProto(mapCtx *direct.MapContext, in *krm.GoSettings) *annotationspb.GoSettings {
+	if in == nil {
+		return nil
+	}
+	out := &annotationspb.GoSettings{}
+	out.Common = CommonLanguageSettings_ToProto(mapCtx, in.Common)
+	out.RenamedServices = in.RenamedServices
+	return out
+}
+func HTTP_FromProto(mapCtx *direct.MapContext, in *annotationspb.Http) *krm.HTTP {
+	if in == nil {
+		return nil
+	}
+	out := &krm.HTTP{}
+	out.Rules = direct.Slice_FromProto(mapCtx, in.Rules, HTTPRule_FromProto)
+	out.FullyDecodeReservedExpansion = direct.LazyPtr(in.GetFullyDecodeReservedExpansion())
+	return out
+}
+func HTTP_ToProto(mapCtx *direct.MapContext, in *krm.HTTP) *annotationspb.Http {
+	if in == nil {
+		return nil
+	}
+	out := &annotationspb.Http{}
+	out.Rules = direct.Slice_ToProto(mapCtx, in.Rules, HTTPRule_ToProto)
+	out.FullyDecodeReservedExpansion = direct.ValueOf(in.FullyDecodeReservedExpansion)
+	return out
+}
+func HTTPRule_FromProto(mapCtx *direct.MapContext, in *annotationspb.HttpRule) *krm.HTTPRule {
+	if in == nil {
+		return nil
+	}
+	out := &krm.HTTPRule{}
+	out.Selector = direct.LazyPtr(in.GetSelector())
+	out.Get = direct.LazyPtr(in.GetGet())
+	out.Put = direct.LazyPtr(in.GetPut())
+	out.Post = direct.LazyPtr(in.GetPost())
+	out.Delete = direct.LazyPtr(in.GetDelete())
+	out.Patch = direct.LazyPtr(in.GetPatch())
+	out.Custom = CustomHTTPPattern_FromProto(mapCtx, in.GetCustom())
+	out.Body = direct.LazyPtr(in.GetBody())
+	out.ResponseBody = direct.LazyPtr(in.GetResponseBody())
+	out.AdditionalBindings = direct.Slice_FromProto(mapCtx, in.AdditionalBindings, HTTPRule_FromProto)
+	return out
+}
+func HTTPRule_ToProto(mapCtx *direct.MapContext, in *krm.HTTPRule) *annotationspb.HttpRule {
+	if in == nil {
+		return nil
+	}
+	out := &annotationspb.HttpRule{}
+	out.Selector = direct.ValueOf(in.Selector)
+	if oneof := HTTPRule_Get_ToProto(mapCtx, in.Get); oneof != nil {
+		out.Pattern = oneof
+	}
+	if oneof := HTTPRule_Put_ToProto(mapCtx, in.Put); oneof != nil {
+		out.Pattern = oneof
+	}
+	if oneof := HTTPRule_Post_ToProto(mapCtx, in.Post); oneof != nil {
+		out.Pattern = oneof
+	}
+	if oneof := HTTPRule_Delete_ToProto(mapCtx, in.Delete); oneof != nil {
+		out.Pattern = oneof
+	}
+	if oneof := HTTPRule_Patch_ToProto(mapCtx, in.Patch); oneof != nil {
+		out.Pattern = oneof
+	}
+	if oneof := CustomHTTPPattern_ToProto(mapCtx, in.Custom); oneof != nil {
+		out.Pattern = &annotationspb.HttpRule_Custom{Custom: oneof}
+	}
+	out.Body = direct.ValueOf(in.Body)
+	out.ResponseBody = direct.ValueOf(in.ResponseBody)
+	out.AdditionalBindings = direct.Slice_ToProto(mapCtx, in.AdditionalBindings, HTTPRule_ToProto)
+	return out
+}
+func HTTPRule_Get_ToProto(mapCtx *direct.MapContext, in *string) *annotationspb.HttpRule_Get {
+	if in == nil {
+		return nil
+	}
+	return &annotationspb.HttpRule_Get{Get: *in}
+}
+func HTTPRule_Put_ToProto(mapCtx *direct.MapContext, in *string) *annotationspb.HttpRule_Put {
+	if in == nil {
+		return nil
+	}
+	return &annotationspb.HttpRule_Put{Put: *in}
+}
+func HTTPRule_Post_ToProto(mapCtx *direct.MapContext, in *string) *annotationspb.HttpRule_Post {
+	if in == nil {
+		return nil
+	}
+	return &annotationspb.HttpRule_Post{Post: *in}
+}
+func HTTPRule_Delete_ToProto(mapCtx *direct.MapContext, in *string) *annotationspb.HttpRule_Delete {
+	if in == nil {
+		return nil
+	}
+	return &annotationspb.HttpRule_Delete{Delete: *in}
+}
+func HTTPRule_Patch_ToProto(mapCtx *direct.MapContext, in *string) *annotationspb.HttpRule_Patch {
+	if in == nil {
+		return nil
+	}
+	return &annotationspb.HttpRule_Patch{Patch: *in}
+}
+func JavaSettings_FromProto(mapCtx *direct.MapContext, in *annotationspb.JavaSettings) *krm.JavaSettings {
+	if in == nil {
+		return nil
+	}
+	out := &krm.JavaSettings{}
+	out.LibraryPackage = direct.LazyPtr(in.GetLibraryPackage())
+	out.ServiceClassNames = in.ServiceClassNames
+	out.Common = CommonLanguageSettings_FromProto(mapCtx, in.GetCommon())
+	return out
+}
+func JavaSettings_ToProto(mapCtx *direct.MapContext, in *krm.JavaSettings) *annotationspb.JavaSettings {
+	if in == nil {
+		return nil
+	}
+	out := &annotationspb.JavaSettings{}
+	out.LibraryPackage = direct.ValueOf(in.LibraryPackage)
+	out.ServiceClassNames = in.ServiceClassNames
+	out.Common = CommonLanguageSettings_ToProto(mapCtx, in.Common)
+	return out
+}
+func JwtLocation_FromProto(mapCtx *direct.MapContext, in *serviceconfigpb.JwtLocation) *krm.JwtLocation {
+	if in == nil {
+		return nil
+	}
+	out := &krm.JwtLocation{}
+	out.Header = direct.LazyPtr(in.GetHeader())
+	out.Query = direct.LazyPtr(in.GetQuery())
+	out.Cookie = direct.LazyPtr(in.GetCookie())
+	out.ValuePrefix = direct.LazyPtr(in.GetValuePrefix())
+	return out
+}
+func JwtLocation_ToProto(mapCtx *direct.MapContext, in *krm.JwtLocation) *serviceconfigpb.JwtLocation {
+	if in == nil {
+		return nil
+	}
+	out := &serviceconfigpb.JwtLocation{}
+	if oneof := JwtLocation_Header_ToProto(mapCtx, in.Header); oneof != nil {
+		out.In = oneof
+	}
+	if oneof := JwtLocation_Query_ToProto(mapCtx, in.Query); oneof != nil {
+		out.In = oneof
+	}
+	if oneof := JwtLocation_Cookie_ToProto(mapCtx, in.Cookie); oneof != nil {
+		out.In = oneof
+	}
+	out.ValuePrefix = direct.ValueOf(in.ValuePrefix)
+	return out
+}
+func JwtLocation_Header_ToProto(mapCtx *direct.MapContext, in *string) *serviceconfigpb.JwtLocation_Header {
+	if in == nil {
+		return nil
+	}
+	return &serviceconfigpb.JwtLocation_Header{Header: *in}
+}
+func JwtLocation_Query_ToProto(mapCtx *direct.MapContext, in *string) *serviceconfigpb.JwtLocation_Query {
+	if in == nil {
+		return nil
+	}
+	return &serviceconfigpb.JwtLocation_Query{Query: *in}
+}
+func JwtLocation_Cookie_ToProto(mapCtx *direct.MapContext, in *string) *serviceconfigpb.JwtLocation_Cookie {
+	if in == nil {
+		return nil
+	}
+	return &serviceconfigpb.JwtLocation_Cookie{Cookie: *in}
+}
+func LabelDescriptor_FromProto(mapCtx *direct.MapContext, in *labelpb.LabelDescriptor) *krm.LabelDescriptor {
+	if in == nil {
+		return nil
+	}
+	out := &krm.LabelDescriptor{}
+	out.Key = direct.LazyPtr(in.GetKey())
+	out.ValueType = direct.Enum_FromProto(mapCtx, in.GetValueType())
+	out.Description = direct.LazyPtr(in.GetDescription())
+	return out
+}
+func LabelDescriptor_ToProto(mapCtx *direct.MapContext, in *krm.LabelDescriptor) *labelpb.LabelDescriptor {
+	if in == nil {
+		return nil
+	}
+	out := &labelpb.LabelDescriptor{}
+	out.Key = direct.ValueOf(in.Key)
+	out.ValueType = direct.Enum_ToProto[labelpb.LabelDescriptor_ValueType](mapCtx, in.ValueType)
+	out.Description = direct.ValueOf(in.Description)
+	return out
+}
+func LogDescriptor_FromProto(mapCtx *direct.MapContext, in *serviceconfigpb.LogDescriptor) *krm.LogDescriptor {
+	if in == nil {
+		return nil
+	}
+	out := &krm.LogDescriptor{}
+	out.Name = direct.LazyPtr(in.GetName())
+	out.Labels = direct.Slice_FromProto(mapCtx, in.Labels, LabelDescriptor_FromProto)
+	out.Description = direct.LazyPtr(in.GetDescription())
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	return out
+}
+func LogDescriptor_ToProto(mapCtx *direct.MapContext, in *krm.LogDescriptor) *serviceconfigpb.LogDescriptor {
+	if in == nil {
+		return nil
+	}
+	out := &serviceconfigpb.LogDescriptor{}
+	out.Name = direct.ValueOf(in.Name)
+	out.Labels = direct.Slice_ToProto(mapCtx, in.Labels, LabelDescriptor_ToProto)
+	out.Description = direct.ValueOf(in.Description)
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	return out
+}
+func Logging_FromProto(mapCtx *direct.MapContext, in *serviceconfigpb.Logging) *krm.Logging {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Logging{}
+	out.ProducerDestinations = direct.Slice_FromProto(mapCtx, in.ProducerDestinations, Logging_LoggingDestination_FromProto)
+	out.ConsumerDestinations = direct.Slice_FromProto(mapCtx, in.ConsumerDestinations, Logging_LoggingDestination_FromProto)
+	return out
+}
+func Logging_ToProto(mapCtx *direct.MapContext, in *krm.Logging) *serviceconfigpb.Logging {
+	if in == nil {
+		return nil
+	}
+	out := &serviceconfigpb.Logging{}
+	out.ProducerDestinations = direct.Slice_ToProto(mapCtx, in.ProducerDestinations, Logging_LoggingDestination_ToProto)
+	out.ConsumerDestinations = direct.Slice_ToProto(mapCtx, in.ConsumerDestinations, Logging_LoggingDestination_ToProto)
+	return out
+}
+func Logging_LoggingDestination_FromProto(mapCtx *direct.MapContext, in *serviceconfigpb.Logging_LoggingDestination) *krm.Logging_LoggingDestination {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Logging_LoggingDestination{}
+	out.MonitoredResource = direct.LazyPtr(in.GetMonitoredResource())
+	out.Logs = in.Logs
+	return out
+}
+func Logging_LoggingDestination_ToProto(mapCtx *direct.MapContext, in *krm.Logging_LoggingDestination) *serviceconfigpb.Logging_LoggingDestination {
+	if in == nil {
+		return nil
+	}
+	out := &serviceconfigpb.Logging_LoggingDestination{}
+	out.MonitoredResource = direct.ValueOf(in.MonitoredResource)
+	out.Logs = in.Logs
+	return out
+}
+func Method_FromProto(mapCtx *direct.MapContext, in *knownapipb.Method) *krm.Method {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Method{}
+	out.Name = direct.LazyPtr(in.GetName())
+	out.RequestTypeURL = direct.LazyPtr(in.GetRequestTypeUrl())
+	out.RequestStreaming = direct.LazyPtr(in.GetRequestStreaming())
+	out.ResponseTypeURL = direct.LazyPtr(in.GetResponseTypeUrl())
+	out.ResponseStreaming = direct.LazyPtr(in.GetResponseStreaming())
+	out.Options = direct.Slice_FromProto(mapCtx, in.Options, Option_FromProto)
+	out.Syntax = direct.Enum_FromProto(mapCtx, in.GetSyntax())
+	return out
+}
+func Method_ToProto(mapCtx *direct.MapContext, in *krm.Method) *knownapipb.Method {
+	if in == nil {
+		return nil
+	}
+	out := &knownapipb.Method{}
+	out.Name = direct.ValueOf(in.Name)
+	out.RequestTypeUrl = direct.ValueOf(in.RequestTypeURL)
+	out.RequestStreaming = direct.ValueOf(in.RequestStreaming)
+	out.ResponseTypeUrl = direct.ValueOf(in.ResponseTypeURL)
+	out.ResponseStreaming = direct.ValueOf(in.ResponseStreaming)
+	out.Options = direct.Slice_ToProto(mapCtx, in.Options, Option_ToProto)
+	out.Syntax = direct.Enum_ToProto[typepb.Syntax](mapCtx, in.Syntax)
+	return out
+}
+func MethodPolicy_FromProto(mapCtx *direct.MapContext, in *serviceconfigpb.MethodPolicy) *krm.MethodPolicy {
+	if in == nil {
+		return nil
+	}
+	out := &krm.MethodPolicy{}
+	out.Selector = direct.LazyPtr(in.GetSelector())
+	out.RequestPolicies = direct.Slice_FromProto(mapCtx, in.RequestPolicies, FieldPolicy_FromProto)
+	return out
+}
+func MethodPolicy_ToProto(mapCtx *direct.MapContext, in *krm.MethodPolicy) *serviceconfigpb.MethodPolicy {
+	if in == nil {
+		return nil
+	}
+	out := &serviceconfigpb.MethodPolicy{}
+	out.Selector = direct.ValueOf(in.Selector)
+	out.RequestPolicies = direct.Slice_ToProto(mapCtx, in.RequestPolicies, FieldPolicy_ToProto)
+	return out
+}
+func MethodSettings_FromProto(mapCtx *direct.MapContext, in *annotationspb.MethodSettings) *krm.MethodSettings {
+	if in == nil {
+		return nil
+	}
+	out := &krm.MethodSettings{}
+	out.Selector = direct.LazyPtr(in.GetSelector())
+	out.LongRunning = MethodSettings_LongRunning_FromProto(mapCtx, in.GetLongRunning())
+	out.AutoPopulatedFields = in.AutoPopulatedFields
+	return out
+}
+func MethodSettings_ToProto(mapCtx *direct.MapContext, in *krm.MethodSettings) *annotationspb.MethodSettings {
+	if in == nil {
+		return nil
+	}
+	out := &annotationspb.MethodSettings{}
+	out.Selector = direct.ValueOf(in.Selector)
+	out.LongRunning = MethodSettings_LongRunning_ToProto(mapCtx, in.LongRunning)
+	out.AutoPopulatedFields = in.AutoPopulatedFields
+	return out
+}
+func MethodSettings_LongRunning_FromProto(mapCtx *direct.MapContext, in *annotationspb.MethodSettings_LongRunning) *krm.MethodSettings_LongRunning {
+	if in == nil {
+		return nil
+	}
+	out := &krm.MethodSettings_LongRunning{}
+	out.InitialPollDelay = direct.StringDuration_FromProto(mapCtx, in.GetInitialPollDelay())
+	out.PollDelayMultiplier = direct.LazyPtr(in.GetPollDelayMultiplier())
+	out.MaxPollDelay = direct.StringDuration_FromProto(mapCtx, in.GetMaxPollDelay())
+	out.TotalPollTimeout = direct.StringDuration_FromProto(mapCtx, in.GetTotalPollTimeout())
+	return out
+}
+func MethodSettings_LongRunning_ToProto(mapCtx *direct.MapContext, in *krm.MethodSettings_LongRunning) *annotationspb.MethodSettings_LongRunning {
+	if in == nil {
+		return nil
+	}
+	out := &annotationspb.MethodSettings_LongRunning{}
+	out.InitialPollDelay = direct.StringDuration_ToProto(mapCtx, in.InitialPollDelay)
+	out.PollDelayMultiplier = direct.ValueOf(in.PollDelayMultiplier)
+	out.MaxPollDelay = direct.StringDuration_ToProto(mapCtx, in.MaxPollDelay)
+	out.TotalPollTimeout = direct.StringDuration_ToProto(mapCtx, in.TotalPollTimeout)
+	return out
+}
+func MetricDescriptor_FromProto(mapCtx *direct.MapContext, in *metricpb.MetricDescriptor) *krm.MetricDescriptor {
+	if in == nil {
+		return nil
+	}
+	out := &krm.MetricDescriptor{}
+	out.Name = direct.LazyPtr(in.GetName())
+	out.Type = direct.LazyPtr(in.GetType())
+	out.Labels = direct.Slice_FromProto(mapCtx, in.Labels, LabelDescriptor_FromProto)
+	out.MetricKind = direct.Enum_FromProto(mapCtx, in.GetMetricKind())
+	out.ValueType = direct.Enum_FromProto(mapCtx, in.GetValueType())
+	out.Unit = direct.LazyPtr(in.GetUnit())
+	out.Description = direct.LazyPtr(in.GetDescription())
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	out.Metadata = MetricDescriptor_MetricDescriptorMetadata_FromProto(mapCtx, in.GetMetadata())
+	out.LaunchStage = direct.Enum_FromProto(mapCtx, in.GetLaunchStage())
+	out.MonitoredResourceTypes = in.MonitoredResourceTypes
+	return out
+}
+func MetricDescriptor_ToProto(mapCtx *direct.MapContext, in *krm.MetricDescriptor) *metricpb.MetricDescriptor {
+	if in == nil {
+		return nil
+	}
+	out := &metricpb.MetricDescriptor{}
+	out.Name = direct.ValueOf(in.Name)
+	out.Type = direct.ValueOf(in.Type)
+	out.Labels = direct.Slice_ToProto(mapCtx, in.Labels, LabelDescriptor_ToProto)
+	out.MetricKind = direct.Enum_ToProto[metricpb.MetricDescriptor_MetricKind](mapCtx, in.MetricKind)
+	out.ValueType = direct.Enum_ToProto[metricpb.MetricDescriptor_ValueType](mapCtx, in.ValueType)
+	out.Unit = direct.ValueOf(in.Unit)
+	out.Description = direct.ValueOf(in.Description)
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	out.Metadata = MetricDescriptor_MetricDescriptorMetadata_ToProto(mapCtx, in.Metadata)
+	out.LaunchStage = direct.Enum_ToProto[apipb.LaunchStage](mapCtx, in.LaunchStage)
+	out.MonitoredResourceTypes = in.MonitoredResourceTypes
+	return out
+}
+func MetricRule_FromProto(mapCtx *direct.MapContext, in *serviceconfigpb.MetricRule) *krm.MetricRule {
+	if in == nil {
+		return nil
+	}
+	out := &krm.MetricRule{}
+	out.Selector = direct.LazyPtr(in.GetSelector())
+	out.MetricCosts = in.MetricCosts
+	return out
+}
+func MetricRule_ToProto(mapCtx *direct.MapContext, in *krm.MetricRule) *serviceconfigpb.MetricRule {
+	if in == nil {
+		return nil
+	}
+	out := &serviceconfigpb.MetricRule{}
+	out.Selector = direct.ValueOf(in.Selector)
+	out.MetricCosts = in.MetricCosts
+	return out
+}
+func Mixin_FromProto(mapCtx *direct.MapContext, in *knownapipb.Mixin) *krm.Mixin {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Mixin{}
+	out.Name = direct.LazyPtr(in.GetName())
+	out.Root = direct.LazyPtr(in.GetRoot())
+	return out
+}
+func Mixin_ToProto(mapCtx *direct.MapContext, in *krm.Mixin) *knownapipb.Mixin {
+	if in == nil {
+		return nil
+	}
+	out := &knownapipb.Mixin{}
+	out.Name = direct.ValueOf(in.Name)
+	out.Root = direct.ValueOf(in.Root)
+	return out
+}
+func MonitoredResourceDescriptor_FromProto(mapCtx *direct.MapContext, in *monitoredrespb.MonitoredResourceDescriptor) *krm.MonitoredResourceDescriptor {
+	if in == nil {
+		return nil
+	}
+	out := &krm.MonitoredResourceDescriptor{}
+	out.Name = direct.LazyPtr(in.GetName())
+	out.Type = direct.LazyPtr(in.GetType())
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	out.Description = direct.LazyPtr(in.GetDescription())
+	out.Labels = direct.Slice_FromProto(mapCtx, in.Labels, LabelDescriptor_FromProto)
+	out.LaunchStage = direct.Enum_FromProto(mapCtx, in.GetLaunchStage())
+	return out
+}
+func MonitoredResourceDescriptor_ToProto(mapCtx *direct.MapContext, in *krm.MonitoredResourceDescriptor) *monitoredrespb.MonitoredResourceDescriptor {
+	if in == nil {
+		return nil
+	}
+	out := &monitoredrespb.MonitoredResourceDescriptor{}
+	out.Name = direct.ValueOf(in.Name)
+	out.Type = direct.ValueOf(in.Type)
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	out.Description = direct.ValueOf(in.Description)
+	out.Labels = direct.Slice_ToProto(mapCtx, in.Labels, LabelDescriptor_ToProto)
+	out.LaunchStage = direct.Enum_ToProto[apipb.LaunchStage](mapCtx, in.LaunchStage)
+	return out
+}
+func Monitoring_FromProto(mapCtx *direct.MapContext, in *serviceconfigpb.Monitoring) *krm.Monitoring {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Monitoring{}
+	out.ProducerDestinations = direct.Slice_FromProto(mapCtx, in.ProducerDestinations, Monitoring_MonitoringDestination_FromProto)
+	out.ConsumerDestinations = direct.Slice_FromProto(mapCtx, in.ConsumerDestinations, Monitoring_MonitoringDestination_FromProto)
+	return out
+}
+func Monitoring_ToProto(mapCtx *direct.MapContext, in *krm.Monitoring) *serviceconfigpb.Monitoring {
+	if in == nil {
+		return nil
+	}
+	out := &serviceconfigpb.Monitoring{}
+	out.ProducerDestinations = direct.Slice_ToProto(mapCtx, in.ProducerDestinations, Monitoring_MonitoringDestination_ToProto)
+	out.ConsumerDestinations = direct.Slice_ToProto(mapCtx, in.ConsumerDestinations, Monitoring_MonitoringDestination_ToProto)
+	return out
+}
+func Monitoring_MonitoringDestination_FromProto(mapCtx *direct.MapContext, in *serviceconfigpb.Monitoring_MonitoringDestination) *krm.Monitoring_MonitoringDestination {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Monitoring_MonitoringDestination{}
+	out.MonitoredResource = direct.LazyPtr(in.GetMonitoredResource())
+	out.Metrics = in.Metrics
+	return out
+}
+func Monitoring_MonitoringDestination_ToProto(mapCtx *direct.MapContext, in *krm.Monitoring_MonitoringDestination) *serviceconfigpb.Monitoring_MonitoringDestination {
+	if in == nil {
+		return nil
+	}
+	out := &serviceconfigpb.Monitoring_MonitoringDestination{}
+	out.MonitoredResource = direct.ValueOf(in.MonitoredResource)
+	out.Metrics = in.Metrics
+	return out
+}
+func NodeSettings_FromProto(mapCtx *direct.MapContext, in *annotationspb.NodeSettings) *krm.NodeSettings {
+	if in == nil {
+		return nil
+	}
+	out := &krm.NodeSettings{}
+	out.Common = CommonLanguageSettings_FromProto(mapCtx, in.GetCommon())
+	return out
+}
+func NodeSettings_ToProto(mapCtx *direct.MapContext, in *krm.NodeSettings) *annotationspb.NodeSettings {
+	if in == nil {
+		return nil
+	}
+	out := &annotationspb.NodeSettings{}
+	out.Common = CommonLanguageSettings_ToProto(mapCtx, in.Common)
+	return out
+}
+func OAuthRequirements_FromProto(mapCtx *direct.MapContext, in *serviceconfigpb.OAuthRequirements) *krm.OAuthRequirements {
+	if in == nil {
+		return nil
+	}
+	out := &krm.OAuthRequirements{}
+	out.CanonicalScopes = direct.LazyPtr(in.GetCanonicalScopes())
+	return out
+}
+func OAuthRequirements_ToProto(mapCtx *direct.MapContext, in *krm.OAuthRequirements) *serviceconfigpb.OAuthRequirements {
+	if in == nil {
+		return nil
+	}
+	out := &serviceconfigpb.OAuthRequirements{}
+	out.CanonicalScopes = direct.ValueOf(in.CanonicalScopes)
+	return out
+}
+func Option_FromProto(mapCtx *direct.MapContext, in *typepb.Option) *krm.Option {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Option{}
+	out.Name = direct.LazyPtr(in.GetName())
+	out.Value = Any_FromProto(mapCtx, in.GetValue())
+	return out
+}
+func Option_ToProto(mapCtx *direct.MapContext, in *krm.Option) *typepb.Option {
+	if in == nil {
+		return nil
+	}
+	out := &typepb.Option{}
+	out.Name = direct.ValueOf(in.Name)
+	out.Value = Any_ToProto(mapCtx, in.Value)
+	return out
+}
+func Page_FromProto(mapCtx *direct.MapContext, in *serviceconfigpb.Page) *krm.Page {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Page{}
+	out.Name = direct.LazyPtr(in.GetName())
+	out.Content = direct.LazyPtr(in.GetContent())
+	out.Subpages = direct.Slice_FromProto(mapCtx, in.Subpages, Page_FromProto)
+	return out
+}
+func Page_ToProto(mapCtx *direct.MapContext, in *krm.Page) *serviceconfigpb.Page {
+	if in == nil {
+		return nil
+	}
+	out := &serviceconfigpb.Page{}
+	out.Name = direct.ValueOf(in.Name)
+	out.Content = direct.ValueOf(in.Content)
+	out.Subpages = direct.Slice_ToProto(mapCtx, in.Subpages, Page_ToProto)
+	return out
+}
+func PhpSettings_FromProto(mapCtx *direct.MapContext, in *annotationspb.PhpSettings) *krm.PhpSettings {
+	if in == nil {
+		return nil
+	}
+	out := &krm.PhpSettings{}
+	out.Common = CommonLanguageSettings_FromProto(mapCtx, in.GetCommon())
+	return out
+}
+func PhpSettings_ToProto(mapCtx *direct.MapContext, in *krm.PhpSettings) *annotationspb.PhpSettings {
+	if in == nil {
+		return nil
+	}
+	out := &annotationspb.PhpSettings{}
+	out.Common = CommonLanguageSettings_ToProto(mapCtx, in.Common)
+	return out
+}
+func Publishing_FromProto(mapCtx *direct.MapContext, in *annotationspb.Publishing) *krm.Publishing {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Publishing{}
+	out.MethodSettings = direct.Slice_FromProto(mapCtx, in.MethodSettings, MethodSettings_FromProto)
+	out.NewIssueURI = direct.LazyPtr(in.GetNewIssueUri())
+	out.DocumentationURI = direct.LazyPtr(in.GetDocumentationUri())
+	out.APIShortName = direct.LazyPtr(in.GetApiShortName())
+	out.GithubLabel = direct.LazyPtr(in.GetGithubLabel())
+	out.CodeownerGithubTeams = in.CodeownerGithubTeams
+	out.DocTagPrefix = direct.LazyPtr(in.GetDocTagPrefix())
+	out.Organization = direct.Enum_FromProto(mapCtx, in.GetOrganization())
+	out.LibrarySettings = direct.Slice_FromProto(mapCtx, in.LibrarySettings, ClientLibrarySettings_FromProto)
+	out.ProtoReferenceDocumentationURI = direct.LazyPtr(in.GetProtoReferenceDocumentationUri())
+	out.RestReferenceDocumentationURI = direct.LazyPtr(in.GetRestReferenceDocumentationUri())
+	return out
+}
+func Publishing_ToProto(mapCtx *direct.MapContext, in *krm.Publishing) *annotationspb.Publishing {
+	if in == nil {
+		return nil
+	}
+	out := &annotationspb.Publishing{}
+	out.MethodSettings = direct.Slice_ToProto(mapCtx, in.MethodSettings, MethodSettings_ToProto)
+	out.NewIssueUri = direct.ValueOf(in.NewIssueURI)
+	out.DocumentationUri = direct.ValueOf(in.DocumentationURI)
+	out.ApiShortName = direct.ValueOf(in.APIShortName)
+	out.GithubLabel = direct.ValueOf(in.GithubLabel)
+	out.CodeownerGithubTeams = in.CodeownerGithubTeams
+	out.DocTagPrefix = direct.ValueOf(in.DocTagPrefix)
+	out.Organization = direct.Enum_ToProto[annotationspb.ClientLibraryOrganization](mapCtx, in.Organization)
+	out.LibrarySettings = direct.Slice_ToProto(mapCtx, in.LibrarySettings, ClientLibrarySettings_ToProto)
+	out.ProtoReferenceDocumentationUri = direct.ValueOf(in.ProtoReferenceDocumentationURI)
+	out.RestReferenceDocumentationUri = direct.ValueOf(in.RestReferenceDocumentationURI)
+	return out
+}
+func PythonSettings_FromProto(mapCtx *direct.MapContext, in *annotationspb.PythonSettings) *krm.PythonSettings {
+	if in == nil {
+		return nil
+	}
+	out := &krm.PythonSettings{}
+	out.Common = CommonLanguageSettings_FromProto(mapCtx, in.GetCommon())
+	out.ExperimentalFeatures = PythonSettings_ExperimentalFeatures_FromProto(mapCtx, in.GetExperimentalFeatures())
+	return out
+}
+func PythonSettings_ToProto(mapCtx *direct.MapContext, in *krm.PythonSettings) *annotationspb.PythonSettings {
+	if in == nil {
+		return nil
+	}
+	out := &annotationspb.PythonSettings{}
+	out.Common = CommonLanguageSettings_ToProto(mapCtx, in.Common)
+	out.ExperimentalFeatures = PythonSettings_ExperimentalFeatures_ToProto(mapCtx, in.ExperimentalFeatures)
+	return out
+}
+func PythonSettings_ExperimentalFeatures_FromProto(mapCtx *direct.MapContext, in *annotationspb.PythonSettings_ExperimentalFeatures) *krm.PythonSettings_ExperimentalFeatures {
+	if in == nil {
+		return nil
+	}
+	out := &krm.PythonSettings_ExperimentalFeatures{}
+	out.RestAsyncIoEnabled = direct.LazyPtr(in.GetRestAsyncIoEnabled())
+	out.ProtobufPythonicTypesEnabled = direct.LazyPtr(in.GetProtobufPythonicTypesEnabled())
+	out.UnversionedPackageDisabled = direct.LazyPtr(in.GetUnversionedPackageDisabled())
+	return out
+}
+func PythonSettings_ExperimentalFeatures_ToProto(mapCtx *direct.MapContext, in *krm.PythonSettings_ExperimentalFeatures) *annotationspb.PythonSettings_ExperimentalFeatures {
+	if in == nil {
+		return nil
+	}
+	out := &annotationspb.PythonSettings_ExperimentalFeatures{}
+	out.RestAsyncIoEnabled = direct.ValueOf(in.RestAsyncIoEnabled)
+	out.ProtobufPythonicTypesEnabled = direct.ValueOf(in.ProtobufPythonicTypesEnabled)
+	out.UnversionedPackageDisabled = direct.ValueOf(in.UnversionedPackageDisabled)
+	return out
+}
+func Quota_FromProto(mapCtx *direct.MapContext, in *serviceconfigpb.Quota) *krm.Quota {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Quota{}
+	out.Limits = direct.Slice_FromProto(mapCtx, in.Limits, QuotaLimit_FromProto)
+	out.MetricRules = direct.Slice_FromProto(mapCtx, in.MetricRules, MetricRule_FromProto)
+	return out
+}
+func Quota_ToProto(mapCtx *direct.MapContext, in *krm.Quota) *serviceconfigpb.Quota {
+	if in == nil {
+		return nil
+	}
+	out := &serviceconfigpb.Quota{}
+	out.Limits = direct.Slice_ToProto(mapCtx, in.Limits, QuotaLimit_ToProto)
+	out.MetricRules = direct.Slice_ToProto(mapCtx, in.MetricRules, MetricRule_ToProto)
+	return out
+}
+func QuotaLimit_FromProto(mapCtx *direct.MapContext, in *serviceconfigpb.QuotaLimit) *krm.QuotaLimit {
+	if in == nil {
+		return nil
+	}
+	out := &krm.QuotaLimit{}
+	out.Name = direct.LazyPtr(in.GetName())
+	out.Description = direct.LazyPtr(in.GetDescription())
+	out.DefaultLimit = direct.LazyPtr(in.GetDefaultLimit())
+	out.MaxLimit = direct.LazyPtr(in.GetMaxLimit())
+	out.FreeTier = direct.LazyPtr(in.GetFreeTier())
+	out.Duration = direct.LazyPtr(in.GetDuration())
+	out.Metric = direct.LazyPtr(in.GetMetric())
+	out.Unit = direct.LazyPtr(in.GetUnit())
+	out.Values = in.Values
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	return out
+}
+func QuotaLimit_ToProto(mapCtx *direct.MapContext, in *krm.QuotaLimit) *serviceconfigpb.QuotaLimit {
+	if in == nil {
+		return nil
+	}
+	out := &serviceconfigpb.QuotaLimit{}
+	out.Name = direct.ValueOf(in.Name)
+	out.Description = direct.ValueOf(in.Description)
+	out.DefaultLimit = direct.ValueOf(in.DefaultLimit)
+	out.MaxLimit = direct.ValueOf(in.MaxLimit)
+	out.FreeTier = direct.ValueOf(in.FreeTier)
+	out.Duration = direct.ValueOf(in.Duration)
+	out.Metric = direct.ValueOf(in.Metric)
+	out.Unit = direct.ValueOf(in.Unit)
+	out.Values = in.Values
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	return out
+}
 func Rollout_DeleteServiceStrategy_FromProto(mapCtx *direct.MapContext, in *pb.Rollout_DeleteServiceStrategy) *krm.Rollout_DeleteServiceStrategy {
 	if in == nil {
 		return nil
@@ -57,6 +1350,40 @@ func Rollout_TrafficPercentStrategy_ToProto(mapCtx *direct.MapContext, in *krm.R
 	}
 	out := &pb.Rollout_TrafficPercentStrategy{}
 	// MISSING: Percentages
+	return out
+}
+func RubySettings_FromProto(mapCtx *direct.MapContext, in *annotationspb.RubySettings) *krm.RubySettings {
+	if in == nil {
+		return nil
+	}
+	out := &krm.RubySettings{}
+	out.Common = CommonLanguageSettings_FromProto(mapCtx, in.GetCommon())
+	return out
+}
+func RubySettings_ToProto(mapCtx *direct.MapContext, in *krm.RubySettings) *annotationspb.RubySettings {
+	if in == nil {
+		return nil
+	}
+	out := &annotationspb.RubySettings{}
+	out.Common = CommonLanguageSettings_ToProto(mapCtx, in.Common)
+	return out
+}
+func SelectiveGapicGeneration_FromProto(mapCtx *direct.MapContext, in *annotationspb.SelectiveGapicGeneration) *krm.SelectiveGapicGeneration {
+	if in == nil {
+		return nil
+	}
+	out := &krm.SelectiveGapicGeneration{}
+	out.Methods = in.Methods
+	out.GenerateOmittedAsInternal = direct.LazyPtr(in.GetGenerateOmittedAsInternal())
+	return out
+}
+func SelectiveGapicGeneration_ToProto(mapCtx *direct.MapContext, in *krm.SelectiveGapicGeneration) *annotationspb.SelectiveGapicGeneration {
+	if in == nil {
+		return nil
+	}
+	out := &annotationspb.SelectiveGapicGeneration{}
+	out.Methods = in.Methods
+	out.GenerateOmittedAsInternal = direct.ValueOf(in.GenerateOmittedAsInternal)
 	return out
 }
 
@@ -133,5 +1460,257 @@ func ServiceManagementRolloutSpec_ToProto(mapCtx *direct.MapContext, in *krm.Ser
 		out.Strategy = &pb.Rollout_DeleteServiceStrategy_{DeleteServiceStrategy: oneof}
 	}
 	// MISSING: ServiceName
+	return out
+}
+func ServiceManagementServiceObservedState_FromProto(mapCtx *direct.MapContext, in *serviceconfigpb.Service) *krm.ServiceManagementServiceObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ServiceManagementServiceObservedState{}
+	// MISSING: Name
+	out.ID = direct.LazyPtr(in.GetId())
+	// MISSING: Apis
+	return out
+}
+func ServiceManagementServiceObservedState_ToProto(mapCtx *direct.MapContext, in *krm.ServiceManagementServiceObservedState) *serviceconfigpb.Service {
+	if in == nil {
+		return nil
+	}
+	out := &serviceconfigpb.Service{}
+	// MISSING: Name
+	out.Id = direct.ValueOf(in.ID)
+	// MISSING: Apis
+	return out
+}
+func ServiceManagementServiceSpec_FromProto(mapCtx *direct.MapContext, in *serviceconfigpb.Service) *krm.ServiceManagementServiceSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ServiceManagementServiceSpec{}
+	// MISSING: Name
+	out.Title = direct.LazyPtr(in.GetTitle())
+	out.ProducerProjectID = direct.LazyPtr(in.GetProducerProjectId())
+	out.APIs = direct.Slice_FromProto(mapCtx, in.Apis, API_FromProto)
+	out.Types = direct.Slice_FromProto(mapCtx, in.Types, Type_FromProto)
+	out.Enums = direct.Slice_FromProto(mapCtx, in.Enums, Enum_FromProto)
+	out.Documentation = Documentation_FromProto(mapCtx, in.GetDocumentation())
+	out.Backend = Backend_FromProto(mapCtx, in.GetBackend())
+	out.HTTP = HTTP_FromProto(mapCtx, in.GetHttp())
+	out.Quota = Quota_FromProto(mapCtx, in.GetQuota())
+	out.Authentication = Authentication_FromProto(mapCtx, in.GetAuthentication())
+	out.Context = Context_FromProto(mapCtx, in.GetContext())
+	out.Usage = Usage_FromProto(mapCtx, in.GetUsage())
+	out.Endpoints = direct.Slice_FromProto(mapCtx, in.Endpoints, Endpoint_FromProto)
+	out.Control = Control_FromProto(mapCtx, in.GetControl())
+	out.Logs = direct.Slice_FromProto(mapCtx, in.Logs, LogDescriptor_FromProto)
+	out.Metrics = direct.Slice_FromProto(mapCtx, in.Metrics, MetricDescriptor_FromProto)
+	out.MonitoredResources = direct.Slice_FromProto(mapCtx, in.MonitoredResources, MonitoredResourceDescriptor_FromProto)
+	out.Billing = Billing_FromProto(mapCtx, in.GetBilling())
+	out.Logging = Logging_FromProto(mapCtx, in.GetLogging())
+	out.Monitoring = Monitoring_FromProto(mapCtx, in.GetMonitoring())
+	out.SystemParameters = SystemParameters_FromProto(mapCtx, in.GetSystemParameters())
+	out.SourceInfo = SourceInfo_FromProto(mapCtx, in.GetSourceInfo())
+	out.Publishing = Publishing_FromProto(mapCtx, in.GetPublishing())
+	out.ConfigVersion = UInt32Value_FromProto(mapCtx, in.GetConfigVersion())
+	return out
+}
+func ServiceManagementServiceSpec_ToProto(mapCtx *direct.MapContext, in *krm.ServiceManagementServiceSpec) *serviceconfigpb.Service {
+	if in == nil {
+		return nil
+	}
+	out := &serviceconfigpb.Service{}
+	// MISSING: Name
+	out.Title = direct.ValueOf(in.Title)
+	out.ProducerProjectId = direct.ValueOf(in.ProducerProjectID)
+	out.Apis = direct.Slice_ToProto(mapCtx, in.APIs, API_ToProto)
+	out.Types = direct.Slice_ToProto(mapCtx, in.Types, Type_ToProto)
+	out.Enums = direct.Slice_ToProto(mapCtx, in.Enums, Enum_ToProto)
+	out.Documentation = Documentation_ToProto(mapCtx, in.Documentation)
+	out.Backend = Backend_ToProto(mapCtx, in.Backend)
+	out.Http = HTTP_ToProto(mapCtx, in.HTTP)
+	out.Quota = Quota_ToProto(mapCtx, in.Quota)
+	out.Authentication = Authentication_ToProto(mapCtx, in.Authentication)
+	out.Context = Context_ToProto(mapCtx, in.Context)
+	out.Usage = Usage_ToProto(mapCtx, in.Usage)
+	out.Endpoints = direct.Slice_ToProto(mapCtx, in.Endpoints, Endpoint_ToProto)
+	out.Control = Control_ToProto(mapCtx, in.Control)
+	out.Logs = direct.Slice_ToProto(mapCtx, in.Logs, LogDescriptor_ToProto)
+	out.Metrics = direct.Slice_ToProto(mapCtx, in.Metrics, MetricDescriptor_ToProto)
+	out.MonitoredResources = direct.Slice_ToProto(mapCtx, in.MonitoredResources, MonitoredResourceDescriptor_ToProto)
+	out.Billing = Billing_ToProto(mapCtx, in.Billing)
+	out.Logging = Logging_ToProto(mapCtx, in.Logging)
+	out.Monitoring = Monitoring_ToProto(mapCtx, in.Monitoring)
+	out.SystemParameters = SystemParameters_ToProto(mapCtx, in.SystemParameters)
+	out.SourceInfo = SourceInfo_ToProto(mapCtx, in.SourceInfo)
+	out.Publishing = Publishing_ToProto(mapCtx, in.Publishing)
+	out.ConfigVersion = UInt32Value_ToProto(mapCtx, in.ConfigVersion)
+	return out
+}
+func SourceContext_FromProto(mapCtx *direct.MapContext, in *sourcecontextpb.SourceContext) *krm.SourceContext {
+	if in == nil {
+		return nil
+	}
+	out := &krm.SourceContext{}
+	out.FileName = direct.LazyPtr(in.GetFileName())
+	return out
+}
+func SourceContext_ToProto(mapCtx *direct.MapContext, in *krm.SourceContext) *sourcecontextpb.SourceContext {
+	if in == nil {
+		return nil
+	}
+	out := &sourcecontextpb.SourceContext{}
+	out.FileName = direct.ValueOf(in.FileName)
+	return out
+}
+func SourceInfo_FromProto(mapCtx *direct.MapContext, in *serviceconfigpb.SourceInfo) *krm.SourceInfo {
+	if in == nil {
+		return nil
+	}
+	out := &krm.SourceInfo{}
+	out.SourceFiles = direct.Slice_FromProto(mapCtx, in.SourceFiles, Any_FromProto)
+	return out
+}
+func SourceInfo_ToProto(mapCtx *direct.MapContext, in *krm.SourceInfo) *serviceconfigpb.SourceInfo {
+	if in == nil {
+		return nil
+	}
+	out := &serviceconfigpb.SourceInfo{}
+	out.SourceFiles = direct.Slice_ToProto(mapCtx, in.SourceFiles, Any_ToProto)
+	return out
+}
+func SystemParameter_FromProto(mapCtx *direct.MapContext, in *serviceconfigpb.SystemParameter) *krm.SystemParameter {
+	if in == nil {
+		return nil
+	}
+	out := &krm.SystemParameter{}
+	out.Name = direct.LazyPtr(in.GetName())
+	out.HTTPHeader = direct.LazyPtr(in.GetHttpHeader())
+	out.URLQueryParameter = direct.LazyPtr(in.GetUrlQueryParameter())
+	return out
+}
+func SystemParameter_ToProto(mapCtx *direct.MapContext, in *krm.SystemParameter) *serviceconfigpb.SystemParameter {
+	if in == nil {
+		return nil
+	}
+	out := &serviceconfigpb.SystemParameter{}
+	out.Name = direct.ValueOf(in.Name)
+	out.HttpHeader = direct.ValueOf(in.HTTPHeader)
+	out.UrlQueryParameter = direct.ValueOf(in.URLQueryParameter)
+	return out
+}
+func SystemParameterRule_FromProto(mapCtx *direct.MapContext, in *serviceconfigpb.SystemParameterRule) *krm.SystemParameterRule {
+	if in == nil {
+		return nil
+	}
+	out := &krm.SystemParameterRule{}
+	out.Selector = direct.LazyPtr(in.GetSelector())
+	out.Parameters = direct.Slice_FromProto(mapCtx, in.Parameters, SystemParameter_FromProto)
+	return out
+}
+func SystemParameterRule_ToProto(mapCtx *direct.MapContext, in *krm.SystemParameterRule) *serviceconfigpb.SystemParameterRule {
+	if in == nil {
+		return nil
+	}
+	out := &serviceconfigpb.SystemParameterRule{}
+	out.Selector = direct.ValueOf(in.Selector)
+	out.Parameters = direct.Slice_ToProto(mapCtx, in.Parameters, SystemParameter_ToProto)
+	return out
+}
+func SystemParameters_FromProto(mapCtx *direct.MapContext, in *serviceconfigpb.SystemParameters) *krm.SystemParameters {
+	if in == nil {
+		return nil
+	}
+	out := &krm.SystemParameters{}
+	out.Rules = direct.Slice_FromProto(mapCtx, in.Rules, SystemParameterRule_FromProto)
+	return out
+}
+func SystemParameters_ToProto(mapCtx *direct.MapContext, in *krm.SystemParameters) *serviceconfigpb.SystemParameters {
+	if in == nil {
+		return nil
+	}
+	out := &serviceconfigpb.SystemParameters{}
+	out.Rules = direct.Slice_ToProto(mapCtx, in.Rules, SystemParameterRule_ToProto)
+	return out
+}
+func Type_FromProto(mapCtx *direct.MapContext, in *typepb.Type) *krm.Type {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Type{}
+	out.Name = direct.LazyPtr(in.GetName())
+	out.Fields = direct.Slice_FromProto(mapCtx, in.Fields, Field_FromProto)
+	out.Oneofs = in.Oneofs
+	out.Options = direct.Slice_FromProto(mapCtx, in.Options, Option_FromProto)
+	out.SourceContext = SourceContext_FromProto(mapCtx, in.GetSourceContext())
+	out.Syntax = direct.Enum_FromProto(mapCtx, in.GetSyntax())
+	return out
+}
+func Type_ToProto(mapCtx *direct.MapContext, in *krm.Type) *typepb.Type {
+	if in == nil {
+		return nil
+	}
+	out := &typepb.Type{}
+	out.Name = direct.ValueOf(in.Name)
+	out.Fields = direct.Slice_ToProto(mapCtx, in.Fields, Field_ToProto)
+	out.Oneofs = in.Oneofs
+	out.Options = direct.Slice_ToProto(mapCtx, in.Options, Option_ToProto)
+	out.SourceContext = SourceContext_ToProto(mapCtx, in.SourceContext)
+	out.Syntax = direct.Enum_ToProto[typepb.Syntax](mapCtx, in.Syntax)
+	return out
+}
+func UInt32Value_FromProto(mapCtx *direct.MapContext, in *wrapperspb.UInt32Value) *krm.UInt32Value {
+	if in == nil {
+		return nil
+	}
+	out := &krm.UInt32Value{}
+	out.Value = direct.LazyPtr(in.GetValue())
+	return out
+}
+func UInt32Value_ToProto(mapCtx *direct.MapContext, in *krm.UInt32Value) *wrapperspb.UInt32Value {
+	if in == nil {
+		return nil
+	}
+	out := &wrapperspb.UInt32Value{}
+	out.Value = direct.ValueOf(in.Value)
+	return out
+}
+func Usage_FromProto(mapCtx *direct.MapContext, in *serviceconfigpb.Usage) *krm.Usage {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Usage{}
+	out.Requirements = in.Requirements
+	out.Rules = direct.Slice_FromProto(mapCtx, in.Rules, UsageRule_FromProto)
+	out.ProducerNotificationChannel = direct.LazyPtr(in.GetProducerNotificationChannel())
+	return out
+}
+func Usage_ToProto(mapCtx *direct.MapContext, in *krm.Usage) *serviceconfigpb.Usage {
+	if in == nil {
+		return nil
+	}
+	out := &serviceconfigpb.Usage{}
+	out.Requirements = in.Requirements
+	out.Rules = direct.Slice_ToProto(mapCtx, in.Rules, UsageRule_ToProto)
+	out.ProducerNotificationChannel = direct.ValueOf(in.ProducerNotificationChannel)
+	return out
+}
+func UsageRule_FromProto(mapCtx *direct.MapContext, in *serviceconfigpb.UsageRule) *krm.UsageRule {
+	if in == nil {
+		return nil
+	}
+	out := &krm.UsageRule{}
+	out.Selector = direct.LazyPtr(in.GetSelector())
+	out.AllowUnregisteredCalls = direct.LazyPtr(in.GetAllowUnregisteredCalls())
+	out.SkipServiceControl = direct.LazyPtr(in.GetSkipServiceControl())
+	return out
+}
+func UsageRule_ToProto(mapCtx *direct.MapContext, in *krm.UsageRule) *serviceconfigpb.UsageRule {
+	if in == nil {
+		return nil
+	}
+	out := &serviceconfigpb.UsageRule{}
+	out.Selector = direct.ValueOf(in.Selector)
+	out.AllowUnregisteredCalls = direct.ValueOf(in.AllowUnregisteredCalls)
+	out.SkipServiceControl = direct.ValueOf(in.SkipServiceControl)
 	return out
 }
