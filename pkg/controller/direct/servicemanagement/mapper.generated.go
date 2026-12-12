@@ -23,6 +23,43 @@
 
 package servicemanagement
 
+import (
+	pb "cloud.google.com/go/servicemanagement/apiv1/servicemanagementpb"
+	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/servicemanagement/v1alpha1"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
+)
+
+func Rollout_DeleteServiceStrategy_FromProto(mapCtx *direct.MapContext, in *pb.Rollout_DeleteServiceStrategy) *krm.Rollout_DeleteServiceStrategy {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Rollout_DeleteServiceStrategy{}
+	return out
+}
+func Rollout_DeleteServiceStrategy_ToProto(mapCtx *direct.MapContext, in *krm.Rollout_DeleteServiceStrategy) *pb.Rollout_DeleteServiceStrategy {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Rollout_DeleteServiceStrategy{}
+	return out
+}
+func Rollout_TrafficPercentStrategy_FromProto(mapCtx *direct.MapContext, in *pb.Rollout_TrafficPercentStrategy) *krm.Rollout_TrafficPercentStrategy {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Rollout_TrafficPercentStrategy{}
+	// MISSING: Percentages
+	return out
+}
+func Rollout_TrafficPercentStrategy_ToProto(mapCtx *direct.MapContext, in *krm.Rollout_TrafficPercentStrategy) *pb.Rollout_TrafficPercentStrategy {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Rollout_TrafficPercentStrategy{}
+	// MISSING: Percentages
+	return out
+}
+
 /* found existing non-generated mapping function "ServiceManagementManagedServiceSpec_FromProto", skipping
 func ServiceManagementManagedServiceSpec_FromProto(mapCtx *direct.MapContext, in *pb.ManagedService) *krm.ServiceManagementManagedServiceSpec {
 	if in == nil {
@@ -35,14 +72,48 @@ func ServiceManagementManagedServiceSpec_FromProto(mapCtx *direct.MapContext, in
 }
 */
 
-/* found existing non-generated mapping function "ServiceManagementManagedServiceSpec_ToProto", skipping
-func ServiceManagementManagedServiceSpec_ToProto(mapCtx *direct.MapContext, in *krm.ServiceManagementManagedServiceSpec) *pb.ManagedService {
+/*
+found existing non-generated mapping function "ServiceManagementManagedServiceSpec_ToProto", skipping
+
+	func ServiceManagementManagedServiceSpec_ToProto(mapCtx *direct.MapContext, in *krm.ServiceManagementManagedServiceSpec) *pb.ManagedService {
+		if in == nil {
+			return nil
+		}
+		out := &pb.ManagedService{}
+		// MISSING: ServiceName
+		// MISSING: ProducerProjectID
+		return out
+	}
+*/
+func ServiceManagementRolloutSpec_FromProto(mapCtx *direct.MapContext, in *pb.Rollout) *krm.ServiceManagementRolloutSpec {
 	if in == nil {
 		return nil
 	}
-	out := &pb.ManagedService{}
-	// MISSING: ServiceName
-	// MISSING: ProducerProjectID
+	out := &krm.ServiceManagementRolloutSpec{}
+	out.RolloutID = direct.LazyPtr(in.GetRolloutId())
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.CreatedBy = direct.LazyPtr(in.GetCreatedBy())
+	out.Status = direct.Enum_FromProto(mapCtx, in.GetStatus())
+	out.TrafficPercentStrategy = Rollout_TrafficPercentStrategy_FromProto(mapCtx, in.GetTrafficPercentStrategy())
+	out.DeleteServiceStrategy = Rollout_DeleteServiceStrategy_FromProto(mapCtx, in.GetDeleteServiceStrategy())
+	out.ServiceName = direct.LazyPtr(in.GetServiceName())
 	return out
 }
-*/
+func ServiceManagementRolloutSpec_ToProto(mapCtx *direct.MapContext, in *krm.ServiceManagementRolloutSpec) *pb.Rollout {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Rollout{}
+	out.RolloutId = direct.ValueOf(in.RolloutID)
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.CreatedBy = direct.ValueOf(in.CreatedBy)
+	out.Status = direct.Enum_ToProto[pb.Rollout_RolloutStatus](mapCtx, in.Status)
+	if oneof := Rollout_TrafficPercentStrategy_ToProto(mapCtx, in.TrafficPercentStrategy); oneof != nil {
+		out.Strategy = &pb.Rollout_TrafficPercentStrategy_{TrafficPercentStrategy: oneof}
+	}
+	if oneof := Rollout_DeleteServiceStrategy_ToProto(mapCtx, in.DeleteServiceStrategy); oneof != nil {
+		out.Strategy = &pb.Rollout_DeleteServiceStrategy_{DeleteServiceStrategy: oneof}
+	}
+	out.ServiceName = direct.ValueOf(in.ServiceName)
+	return out
+}

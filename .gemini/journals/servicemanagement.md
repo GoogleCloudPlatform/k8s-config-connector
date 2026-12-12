@@ -34,3 +34,18 @@
   - Post-LRO GetService & Audit Probes: Ensured `Create` invokes `GetService` post-LRO completion per Canonical Greenfield Standard 5, enabling test harness audit probe discovery and generating valid `_audit_probe.log` files.
   - Successfully recorded and verified live GCP HTTP logs, audit probes, and golden object states against project `cnrm-barni-4` (7/7 validation checks passing).
 
+## Resource: ServiceManagementRollout
+- Kind: `ServiceManagementRollout`
+- Proto Message: `google.api.servicemanagement.v1.Rollout`
+- Service: `servicemanagement`
+- API Version: `servicemanagement.cnrm.cloud.google.com/v1alpha1`
+
+## Notes & Findings
+- **Initial Greenfield Prepopulation (Step 1a)**:
+  - Added `generate-types` and `generate-identity` invocations for `ServiceManagementRollout:Rollout` with `--prepopulate-resource` to `apis/servicemanagement/generate.sh`.
+  - Generated types (`servicemanagementrollout_types.go`), identity (`servicemanagementrollout_identity.generated.go`), reference (`servicemanagementrollout_reference.generated.go`), identity conformance test (`servicemanagementrollout_identity_generated_test.go`), mappers (`pkg/controller/direct/servicemanagement/mapper.generated.go`), and CRD (`apiextensions.k8s.io_v1_customresourcedefinition_servicemanagementrollouts.servicemanagement.cnrm.cloud.google.com.yaml`).
+  - Added `ServiceManagementRollout` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle` in strict alphabetical order.
+  - Added `servicemanagementrollouts.servicemanagement.cnrm.cloud.google.com` to `knownInvalidCRDs` in `tests/apichecks/crds_test.go` for the empty oneof option `spec.deleteServiceStrategy` (`DeleteServiceStrategy` proto message).
+  - Recorded untriaged fields in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` and opened entries in `apis/servicemanagement/judgement_queue.yaml` for Step 1b triage.
+
+
