@@ -205,6 +205,132 @@ func AgentRegistryServiceSpec_ToProto(mapCtx *direct.MapContext, in *krm.AgentRe
 	out.Interfaces = direct.Slice_ToProto(mapCtx, in.Interfaces, Interface_ToProto)
 	return out
 }
+func AgentRegistrySkillObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Skill) *krm.AgentRegistrySkillObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AgentRegistrySkillObservedState{}
+	// MISSING: Name
+	out.Uid = direct.LazyPtr(in.GetUid())
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	out.Frontmatter = FrontmatterObservedState_FromProto(mapCtx, in.GetFrontmatter())
+	out.SkillID = direct.LazyPtr(in.GetSkillId())
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	return out
+}
+func AgentRegistrySkillObservedState_ToProto(mapCtx *direct.MapContext, in *krm.AgentRegistrySkillObservedState) *pb.Skill {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Skill{}
+	// MISSING: Name
+	out.Uid = direct.ValueOf(in.Uid)
+	out.State = direct.Enum_ToProto[pb.Skill_State](mapCtx, in.State)
+	out.Frontmatter = FrontmatterObservedState_ToProto(mapCtx, in.Frontmatter)
+	out.SkillId = direct.ValueOf(in.SkillID)
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	return out
+}
+func AgentRegistrySkillSpec_FromProto(mapCtx *direct.MapContext, in *pb.Skill) *krm.AgentRegistrySkillSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AgentRegistrySkillSpec{}
+	// MISSING: Name
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	out.Description = direct.LazyPtr(in.GetDescription())
+	out.Type = direct.Enum_FromProto(mapCtx, in.GetType())
+	out.TargetState = direct.Enum_FromProto(mapCtx, in.GetTargetState())
+	if in.GetDefaultRevision() != "" {
+		out.DefaultRevisionRef = &krm.AgentRegistrySkillRevisionRef{External: in.GetDefaultRevision()}
+	}
+	if in.GetPublisher() != "" {
+		out.PublisherRef = &krm.AgentRegistryPublisherRef{External: in.GetPublisher()}
+	}
+	out.InitialRevision = SkillRevision_FromProto(mapCtx, in.GetInitialRevision())
+	out.ScanningConfig = ScanningConfig_FromProto(mapCtx, in.GetScanningConfig())
+	return out
+}
+func AgentRegistrySkillSpec_ToProto(mapCtx *direct.MapContext, in *krm.AgentRegistrySkillSpec) *pb.Skill {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Skill{}
+	// MISSING: Name
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	out.Description = direct.ValueOf(in.Description)
+	out.Type = direct.Enum_ToProto[pb.Skill_Type](mapCtx, in.Type)
+	out.TargetState = direct.Enum_ToProto[pb.Skill_TargetState](mapCtx, in.TargetState)
+	if in.DefaultRevisionRef != nil {
+		out.DefaultRevision = in.DefaultRevisionRef.External
+	}
+	if in.PublisherRef != nil {
+		out.Publisher = in.PublisherRef.External
+	}
+	out.InitialRevision = SkillRevision_ToProto(mapCtx, in.InitialRevision)
+	out.ScanningConfig = ScanningConfig_ToProto(mapCtx, in.ScanningConfig)
+	return out
+}
+func ArchiveUploadSource_FromProto(mapCtx *direct.MapContext, in *pb.ArchiveUploadSource) *krm.ArchiveUploadSource {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ArchiveUploadSource{}
+	out.ArchiveContent = in.GetArchiveContent()
+	return out
+}
+func ArchiveUploadSource_ToProto(mapCtx *direct.MapContext, in *krm.ArchiveUploadSource) *pb.ArchiveUploadSource {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ArchiveUploadSource{}
+	out.ArchiveContent = in.ArchiveContent
+	return out
+}
+func FrontmatterObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Frontmatter) *krm.FrontmatterObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.FrontmatterObservedState{}
+	out.Name = direct.LazyPtr(in.GetName())
+	out.Description = direct.LazyPtr(in.GetDescription())
+	out.License = direct.LazyPtr(in.GetLicense())
+	out.Compatibility = direct.LazyPtr(in.GetCompatibility())
+	out.Metadata = in.Metadata
+	return out
+}
+func FrontmatterObservedState_ToProto(mapCtx *direct.MapContext, in *krm.FrontmatterObservedState) *pb.Frontmatter {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Frontmatter{}
+	out.Name = direct.ValueOf(in.Name)
+	out.Description = direct.ValueOf(in.Description)
+	out.License = direct.ValueOf(in.License)
+	out.Compatibility = direct.ValueOf(in.Compatibility)
+	out.Metadata = in.Metadata
+	return out
+}
+func GCSSource_FromProto(mapCtx *direct.MapContext, in *pb.GcsSource) *krm.GCSSource {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GCSSource{}
+	out.URI = direct.LazyPtr(in.GetUri())
+	out.Generation = direct.LazyPtr(in.GetGeneration())
+	return out
+}
+func GCSSource_ToProto(mapCtx *direct.MapContext, in *krm.GCSSource) *pb.GcsSource {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GcsSource{}
+	out.Uri = direct.ValueOf(in.URI)
+	out.Generation = direct.ValueOf(in.Generation)
+	return out
+}
 func Interface_FromProto(mapCtx *direct.MapContext, in *pb.Interface) *krm.Interface {
 	if in == nil {
 		return nil
@@ -221,6 +347,22 @@ func Interface_ToProto(mapCtx *direct.MapContext, in *krm.Interface) *pb.Interfa
 	out := &pb.Interface{}
 	out.Url = direct.ValueOf(in.URL)
 	out.ProtocolBinding = direct.Enum_ToProto[pb.Interface_ProtocolBinding](mapCtx, in.ProtocolBinding)
+	return out
+}
+func ScanningConfig_FromProto(mapCtx *direct.MapContext, in *pb.ScanningConfig) *krm.ScanningConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ScanningConfig{}
+	out.Policy = direct.Enum_FromProto(mapCtx, in.GetPolicy())
+	return out
+}
+func ScanningConfig_ToProto(mapCtx *direct.MapContext, in *krm.ScanningConfig) *pb.ScanningConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ScanningConfig{}
+	out.Policy = direct.Enum_ToProto[pb.ScanningConfig_Policy](mapCtx, in.Policy)
 	return out
 }
 func Service_AgentSpec_FromProto(mapCtx *direct.MapContext, in *pb.Service_AgentSpec) *krm.Service_AgentSpec {
@@ -281,5 +423,43 @@ func Service_McpServerSpec_ToProto(mapCtx *direct.MapContext, in *krm.Service_Mc
 	out := &pb.Service_McpServerSpec{}
 	out.Type = direct.Enum_ToProto[pb.Service_McpServerSpec_Type](mapCtx, in.Type)
 	out.Content = direct.Struct_ToProto(mapCtx, &in.Content)
+	return out
+}
+func SkillRevision_FromProto(mapCtx *direct.MapContext, in *pb.SkillRevision) *krm.SkillRevision {
+	if in == nil {
+		return nil
+	}
+	out := &krm.SkillRevision{}
+	out.GCSSource = GCSSource_FromProto(mapCtx, in.GetGcsSource())
+	out.ArchiveUploadSource = ArchiveUploadSource_FromProto(mapCtx, in.GetArchiveUploadSource())
+	// MISSING: Name
+	// MISSING: State
+	// MISSING: Sha256Hash
+	// MISSING: Frontmatter
+	// MISSING: CreateTime
+	// MISSING: SizeBytes
+	// MISSING: Uid
+	// MISSING: ScanResult
+	return out
+}
+func SkillRevision_ToProto(mapCtx *direct.MapContext, in *krm.SkillRevision) *pb.SkillRevision {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SkillRevision{}
+	if oneof := GCSSource_ToProto(mapCtx, in.GCSSource); oneof != nil {
+		out.Source = &pb.SkillRevision_GcsSource{GcsSource: oneof}
+	}
+	if oneof := ArchiveUploadSource_ToProto(mapCtx, in.ArchiveUploadSource); oneof != nil {
+		out.Source = &pb.SkillRevision_ArchiveUploadSource{ArchiveUploadSource: oneof}
+	}
+	// MISSING: Name
+	// MISSING: State
+	// MISSING: Sha256Hash
+	// MISSING: Frontmatter
+	// MISSING: CreateTime
+	// MISSING: SizeBytes
+	// MISSING: Uid
+	// MISSING: ScanResult
 	return out
 }
