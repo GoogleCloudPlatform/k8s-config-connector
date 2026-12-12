@@ -9059,14 +9059,8 @@
 [missing_field] crd=securityposturepostures.securityposture.cnrm.cloud.google.com version=v1alpha1: field ".spec.policySets[].policies[].policyID" is not set in unstructured objects
 [missing_field] crd=securityposturepostures.securityposture.cnrm.cloud.google.com version=v1alpha1: field ".spec.policySets[].policySetID" is not set in unstructured objects
 [missing_field] crd=securityposturepostures.securityposture.cnrm.cloud.google.com version=v1alpha1: field ".spec.state" is not set in unstructured objects
-[missing_field] crd=servicemanagementrollouts.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.createTime" is not set in unstructured objects
-[missing_field] crd=servicemanagementrollouts.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.createdBy" is not set in unstructured objects
 [missing_field] crd=servicemanagementrollouts.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.deleteServiceStrategy" is not set in unstructured objects
-[missing_field] crd=servicemanagementrollouts.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
-[missing_field] crd=servicemanagementrollouts.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=servicemanagementrollouts.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.rolloutID" is not set in unstructured objects
-[missing_field] crd=servicemanagementrollouts.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.serviceName" is not set in unstructured objects
-[missing_field] crd=servicemanagementrollouts.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.status" is not set in unstructured objects
+[missing_field] crd=servicemanagementrollouts.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.parentRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=servicemanagementrollouts.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.trafficPercentStrategy" is not set in unstructured objects
 [missing_field] crd=serviceusageconsumerquotaoverrides.serviceusage.cnrm.cloud.google.com version=v1alpha1: field ".spec.dimensions" is not set in unstructured objects
 [missing_field] crd=serviceusageconsumerquotaoverrides.serviceusage.cnrm.cloud.google.com version=v1alpha1: field ".spec.force" is not set in unstructured objects

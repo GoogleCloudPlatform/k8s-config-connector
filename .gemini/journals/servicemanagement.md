@@ -47,5 +47,13 @@
   - Added `ServiceManagementRollout` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle` in strict alphabetical order.
   - Added `servicemanagementrollouts.servicemanagement.cnrm.cloud.google.com` to `knownInvalidCRDs` in `tests/apichecks/crds_test.go` for the empty oneof option `spec.deleteServiceStrategy` (`DeleteServiceStrategy` proto message).
   - Recorded untriaged fields in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` and opened entries in `apis/servicemanagement/judgement_queue.yaml` for Step 1b triage.
+- **Judgement Queue Triage and Finalization (Step 1b)**:
+  - Parent & Hierarchy: `ServiceManagementRollout` is a child resource of `services/{service}` (`services/{service}/rollouts/{rollout_id}`). Modeled parent as required immutable `spec.parentRef` (`*ServiceManagementManagedServiceRef`) and removed `projectRef` and `location` (not regional/multi-tenant).
+  - Identity & Acquisition: Omitted `serviceName` and `rolloutID` from `Spec` in favor of `spec.parentRef` and `spec.resourceID` (fallback to `metadata.name`).
+  - ObservedState & Server-Set Fields: Moved readonly server-set fields `createTime`, `createdBy`, and `status` from `Spec` into `status.observedState` (`ServiceManagementRolloutObservedState`), resolving `possible-status-field-in-spec` and `empty-observedstate`.
+  - Documentation Links: Updated REST reference documentation links to `https://cloud.google.com/service-infrastructure/docs/service-management/reference/rest/v1/services.rollouts`, resolving `verify-resource-docs-link`.
+  - Unsupported Types: Marked `unsupported-field-type` for `.spec.trafficPercentStrategy.percentages` (`map[string]double` / `map[string]float64`) as `deferred` pending generator support.
+  - Test & Conformance: Added `apis/servicemanagement/v1alpha1/servicemanagementrollout_identity_test.go` verifying `GetIdentity` behavior (parent resolution, resourceID fallback, and externalRef verification). Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+
 
 

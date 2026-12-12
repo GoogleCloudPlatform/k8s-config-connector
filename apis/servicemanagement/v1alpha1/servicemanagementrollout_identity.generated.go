@@ -24,6 +24,7 @@ package v1alpha1
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/identity"
@@ -77,12 +78,19 @@ func getIdentityFromServiceManagementRolloutSpec(ctx context.Context, reader cli
 		return nil, fmt.Errorf("cannot resolve resource ID: %w", err)
 	}
 
-	servicename := common.ValueOf(obj.Spec.ServiceName)
-
-	return &ServiceManagementRolloutIdentity{
-		Servicename: servicename,
-		Rolloutid:   resourceID,
-	}, nil
+	if obj.Spec.ParentRef == nil {
+		return nil, fmt.Errorf("spec.parentRef is required")
+	}
+	parentRef := *obj.Spec.ParentRef
+	if err := parentRef.Normalize(ctx, reader, obj.GetNamespace()); err != nil {
+		return nil, fmt.Errorf("resolving spec.parentRef: %w", err)
+	}
+	parsed := &ServiceManagementRolloutIdentity{}
+	if err := parsed.FromExternal(strings.TrimSuffix(parentRef.GetExternal(), "/") + "/rollouts" + "/" + resourceID); err != nil {
+		return nil, fmt.Errorf("parsing spec.parentRef external=%q: %w", parentRef.GetExternal(), err)
+	}
+	parsed.Rolloutid = resourceID
+	return parsed, nil
 }
 
 func (obj *ServiceManagementRollout) GetIdentity(ctx context.Context, reader client.Reader) (identity.Identity, error) {

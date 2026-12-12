@@ -85,18 +85,39 @@ found existing non-generated mapping function "ServiceManagementManagedServiceSp
 		return out
 	}
 */
+func ServiceManagementRolloutObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Rollout) *krm.ServiceManagementRolloutObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ServiceManagementRolloutObservedState{}
+	// MISSING: RolloutID
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.CreatedBy = direct.LazyPtr(in.GetCreatedBy())
+	out.Status = direct.Enum_FromProto(mapCtx, in.GetStatus())
+	// MISSING: ServiceName
+	return out
+}
+func ServiceManagementRolloutObservedState_ToProto(mapCtx *direct.MapContext, in *krm.ServiceManagementRolloutObservedState) *pb.Rollout {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Rollout{}
+	// MISSING: RolloutID
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.CreatedBy = direct.ValueOf(in.CreatedBy)
+	out.Status = direct.Enum_ToProto[pb.Rollout_RolloutStatus](mapCtx, in.Status)
+	// MISSING: ServiceName
+	return out
+}
 func ServiceManagementRolloutSpec_FromProto(mapCtx *direct.MapContext, in *pb.Rollout) *krm.ServiceManagementRolloutSpec {
 	if in == nil {
 		return nil
 	}
 	out := &krm.ServiceManagementRolloutSpec{}
-	out.RolloutID = direct.LazyPtr(in.GetRolloutId())
-	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
-	out.CreatedBy = direct.LazyPtr(in.GetCreatedBy())
-	out.Status = direct.Enum_FromProto(mapCtx, in.GetStatus())
+	// MISSING: RolloutID
 	out.TrafficPercentStrategy = Rollout_TrafficPercentStrategy_FromProto(mapCtx, in.GetTrafficPercentStrategy())
 	out.DeleteServiceStrategy = Rollout_DeleteServiceStrategy_FromProto(mapCtx, in.GetDeleteServiceStrategy())
-	out.ServiceName = direct.LazyPtr(in.GetServiceName())
+	// MISSING: ServiceName
 	return out
 }
 func ServiceManagementRolloutSpec_ToProto(mapCtx *direct.MapContext, in *krm.ServiceManagementRolloutSpec) *pb.Rollout {
@@ -104,16 +125,13 @@ func ServiceManagementRolloutSpec_ToProto(mapCtx *direct.MapContext, in *krm.Ser
 		return nil
 	}
 	out := &pb.Rollout{}
-	out.RolloutId = direct.ValueOf(in.RolloutID)
-	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
-	out.CreatedBy = direct.ValueOf(in.CreatedBy)
-	out.Status = direct.Enum_ToProto[pb.Rollout_RolloutStatus](mapCtx, in.Status)
+	// MISSING: RolloutID
 	if oneof := Rollout_TrafficPercentStrategy_ToProto(mapCtx, in.TrafficPercentStrategy); oneof != nil {
 		out.Strategy = &pb.Rollout_TrafficPercentStrategy_{TrafficPercentStrategy: oneof}
 	}
 	if oneof := Rollout_DeleteServiceStrategy_ToProto(mapCtx, in.DeleteServiceStrategy); oneof != nil {
 		out.Strategy = &pb.Rollout_DeleteServiceStrategy_{DeleteServiceStrategy: oneof}
 	}
-	out.ServiceName = direct.ValueOf(in.ServiceName)
+	// MISSING: ServiceName
 	return out
 }
