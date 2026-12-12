@@ -124,7 +124,7 @@ Apply this rule uniformly across all phases:
     *   **`tests/e2e/normalize.go` scope**: KRM golden object normalizers (`buildKRMNormalizer`) must match `mockgcp` placeholders and be strictly path-gated to the added fields.
     *   **Error-flow audit & human posterity**: Whenever an error appears in `_http.log` (e.g., `409 Conflict` during post-create `reconciling: true` or `PERMISSION_DENIED`), verify it is not a broken normal flow and ensure non-obvious GCP/test behavior is documented inline for future human readers.
 *   **Shared Harness Changes Strictly Minimized** `[judgment-required]`:
-    *   Any PR edits to shared test/validation harnesses (`pkg/test/httplogreport/specdiff/differ.go`, `pkg/test/resourcefixture/golden_alignment_test.go`, `tests/e2e/harness.go`, etc.) are high-risk and **must be minimized to only impact the added feature**:
+    *   Any PR edits to shared test/validation harnesses (`pkg/test/httplogreport/specdiff/differ.go`, `pkg/test/goldenalignment/golden_alignment_test.go`, `tests/e2e/harness.go`, etc.) are high-risk and **must be minimized to only impact the added feature**:
         *   In `differ.go`: Reject open-ended `${...}` wildcards or loose `strings.Contains` ref matchers across all resources; require explicit allowlists or dependency-backed placeholder matching and exact segment/ID matching.
         *   In `golden_alignment_test.go`: Reject `delete(...)` masking unrelated fields instead of fixing `mockgcp` in the PR, and require any service-specific retry/reconciling filter to be narrowly scoped (not global across all resources/HTTP methods) with clear inline comments.
         *   Explicitly distinguish which harness edits are safe to keep vs. what must be narrowed or moved to `mockgcp`.

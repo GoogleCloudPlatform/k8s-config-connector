@@ -103,7 +103,7 @@ If there is one, fix the controller's comparison (step 3) and record again.
 ### 6. Check alignment
 
 ```bash
-go test ./pkg/test/resourcefixture -count=1 -run 'TestGoldenLogAlignment/<service>/<version>/<kind_lowercase>/<fixture>$'
+go test ./pkg/test/goldenalignment -count=1 -run 'TestGoldenLogAlignment/<service>/<version>/<kind_lowercase>/<fixture>$'
 ```
 
 It must pass for every fixture of the kind.
