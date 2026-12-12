@@ -1,0 +1,671 @@
+# Phase: CREATE
+GET https://apphub.googleapis.com/v1/projects/${projectId}/locations/us-central1/applications/apphubapplication-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Fapplications%2Fapphubapplication-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "application \"projects/${projectId}/locations/us-central1/applications/apphubapplication-${uniqueId}\" not found",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://apphub.googleapis.com/v1/projects/${projectId}/locations/us-central1/applications?%24alt=json%3Benum-encoding%3Dint&applicationId=apphubapplication-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-central1
+
+{
+  "name": "apphubapplication-${uniqueId}",
+  "scope": {
+    "type": 1
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.apphub.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-central1/applications/apphubapplication-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
+}
+
+---
+
+GET https://apphub.googleapis.com/v1/projects/${projectId}/locations/us-central1/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.apphub.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-central1/applications/apphubapplication-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.apphub.v1.Application",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "name": "projects/${projectId}/locations/us-central1/applications/apphubapplication-${uniqueId}",
+    "scope": {
+      "type": "REGIONAL"
+    },
+    "state": "ACTIVE",
+    "uid": "111111111111111111111",
+    "updateTime": "2024-04-01T12:34:56.123456Z"
+  }
+}
+
+---
+
+GET https://apphub.googleapis.com/v1/projects/${projectId}/locations/us-central1/applications/apphubapplication-${uniqueId}/workloads/${workloadID}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Fapplications%2Fapphubapplication-${uniqueId}%2Fworkloads%2F${workloadID}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Resource 'projects/${projectId}/locations/us-central1/applications/apphubapplication-${uniqueId}/workloads/apphubworkload-maximal-${uniqueId}' was not found",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://apphub.googleapis.com/v1/projects/${projectId}/locations/us-central1/applications/apphubapplication-${uniqueId}/workloads?%24alt=json%3Benum-encoding%3Dint&workloadId=${workloadID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-central1%2Fapplications%2Fapphubapplication-${uniqueId}
+
+{
+  "attributes": {
+    "businessOwners": [
+      {
+        "displayName": "Business Owner",
+        "email": "business@example.com"
+      }
+    ],
+    "criticality": {
+      "type": 1
+    },
+    "developerOwners": [
+      {
+        "displayName": "Developer Owner",
+        "email": "dev@example.com"
+      }
+    ],
+    "environment": {
+      "type": 1
+    },
+    "operatorOwners": [
+      {
+        "displayName": "Operator Owner",
+        "email": "ops@example.com"
+      }
+    ]
+  },
+  "description": "A test workload with maximal configuration",
+  "discoveredWorkload": "projects/${projectId}/locations/us-central1/discoveredWorkloads/apphub-00000000-0000-0000-c782-c499fad7f93c",
+  "displayName": "Maximal Workload"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.apphub.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-central1/applications/apphubapplication-${uniqueId}/workloads/apphubworkload-maximal-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
+}
+
+---
+
+GET https://apphub.googleapis.com/v1/projects/${projectId}/locations/us-central1/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.apphub.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-central1/applications/apphubapplication-${uniqueId}/workloads/apphubworkload-maximal-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.apphub.v1.Workload",
+    "attributes": {
+      "businessOwners": [
+        {
+          "displayName": "Business Owner",
+          "email": "business@example.com"
+        }
+      ],
+      "criticality": {
+        "type": "MISSION_CRITICAL"
+      },
+      "developerOwners": [
+        {
+          "displayName": "Developer Owner",
+          "email": "dev@example.com"
+        }
+      ],
+      "environment": {
+        "type": "PRODUCTION"
+      },
+      "operatorOwners": [
+        {
+          "displayName": "Operator Owner",
+          "email": "ops@example.com"
+        }
+      ]
+    },
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "description": "A test workload with maximal configuration",
+    "discoveredWorkload": "projects/${projectNumber}/locations/us-central1/discoveredWorkloads/apphub-00000000-0000-0000-c782-c499fad7f93c",
+    "displayName": "Maximal Workload",
+    "name": "projects/${projectId}/locations/us-central1/applications/apphubapplication-${uniqueId}/workloads/apphubworkload-maximal-${uniqueId}",
+    "state": "ACTIVE",
+    "uid": "111111111111111111111",
+    "updateTime": "2024-04-01T12:34:56.123456Z",
+    "workloadProperties": {
+      "gcpProject": "projects/${projectId}",
+      "location": "us-central1",
+      "zone": "us-central1-a"
+    },
+    "workloadReference": {
+      "uri": "//compute.googleapis.com/projects/${projectNumber}/zones/us-central1-a/instanceGroups/computeinstancegroupmanager-tybo4yrb6ivpivy"
+    }
+  }
+}
+
+---
+
+# Phase: UPDATE
+GET https://apphub.googleapis.com/v1/projects/${projectId}/locations/us-central1/applications/apphubapplication-${uniqueId}/workloads/${workloadID}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Fapplications%2Fapphubapplication-${uniqueId}%2Fworkloads%2F${workloadID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "attributes": {
+    "businessOwners": [
+      {
+        "displayName": "Business Owner",
+        "email": "business@example.com"
+      }
+    ],
+    "criticality": {
+      "type": 1
+    },
+    "developerOwners": [
+      {
+        "displayName": "Developer Owner",
+        "email": "dev@example.com"
+      }
+    ],
+    "environment": {
+      "type": 1
+    },
+    "operatorOwners": [
+      {
+        "displayName": "Operator Owner",
+        "email": "ops@example.com"
+      }
+    ]
+  },
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "A test workload with maximal configuration",
+  "discoveredWorkload": "projects/${projectNumber}/locations/us-central1/discoveredWorkloads/apphub-00000000-0000-0000-c782-c499fad7f93c",
+  "displayName": "Maximal Workload",
+  "name": "projects/${projectId}/locations/us-central1/applications/apphubapplication-${uniqueId}/workloads/apphubworkload-maximal-${uniqueId}",
+  "state": 2,
+  "uid": "111111111111111111111",
+  "updateTime": "2024-04-01T12:34:56.123456Z",
+  "workloadProperties": {
+    "gcpProject": "projects/${projectId}",
+    "location": "us-central1",
+    "zone": "us-central1-a"
+  },
+  "workloadReference": {
+    "uri": "//compute.googleapis.com/projects/${projectNumber}/zones/us-central1-a/instanceGroups/computeinstancegroupmanager-tybo4yrb6ivpivy"
+  }
+}
+
+---
+
+PATCH https://apphub.googleapis.com/v1/projects/${projectId}/locations/us-central1/applications/apphubapplication-${uniqueId}/workloads/${workloadID}?%24alt=json%3Benum-encoding%3Dint&updateMask=attributes%2Cdescription%2CdisplayName
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: workload.name=projects%2F${projectId}%2Flocations%2Fus-central1%2Fapplications%2Fapphubapplication-${uniqueId}%2Fworkloads%2F${workloadID}
+
+{
+  "attributes": {
+    "businessOwners": [
+      {
+        "displayName": "Updated Business Owner",
+        "email": "updated-business@example.com"
+      }
+    ],
+    "criticality": {
+      "type": 2
+    },
+    "developerOwners": [
+      {
+        "displayName": "Updated Developer Owner",
+        "email": "updated-dev@example.com"
+      }
+    ],
+    "environment": {
+      "type": 2
+    },
+    "operatorOwners": [
+      {
+        "displayName": "Updated Operator Owner",
+        "email": "updated-ops@example.com"
+      }
+    ]
+  },
+  "description": "An updated test workload with maximal configuration",
+  "discoveredWorkload": "projects/${projectId}/locations/us-central1/discoveredWorkloads/apphub-00000000-0000-0000-c782-c499fad7f93c",
+  "displayName": "Updated Maximal Workload",
+  "name": "projects/${projectId}/locations/us-central1/applications/apphubapplication-${uniqueId}/workloads/apphubworkload-maximal-${uniqueId}"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.apphub.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-central1/applications/apphubapplication-${uniqueId}/workloads/apphubworkload-maximal-${uniqueId}",
+    "verb": "update"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
+}
+
+---
+
+GET https://apphub.googleapis.com/v1/projects/${projectId}/locations/us-central1/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.apphub.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-central1/applications/apphubapplication-${uniqueId}/workloads/apphubworkload-maximal-${uniqueId}",
+    "verb": "update"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.apphub.v1.Workload",
+    "attributes": {
+      "businessOwners": [
+        {
+          "displayName": "Updated Business Owner",
+          "email": "updated-business@example.com"
+        }
+      ],
+      "criticality": {
+        "type": "HIGH"
+      },
+      "developerOwners": [
+        {
+          "displayName": "Updated Developer Owner",
+          "email": "updated-dev@example.com"
+        }
+      ],
+      "environment": {
+        "type": "STAGING"
+      },
+      "operatorOwners": [
+        {
+          "displayName": "Updated Operator Owner",
+          "email": "updated-ops@example.com"
+        }
+      ]
+    },
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "description": "An updated test workload with maximal configuration",
+    "discoveredWorkload": "projects/${projectNumber}/locations/us-central1/discoveredWorkloads/apphub-00000000-0000-0000-c782-c499fad7f93c",
+    "displayName": "Updated Maximal Workload",
+    "name": "projects/${projectId}/locations/us-central1/applications/apphubapplication-${uniqueId}/workloads/apphubworkload-maximal-${uniqueId}",
+    "state": "ACTIVE",
+    "uid": "111111111111111111111",
+    "updateTime": "2024-04-01T12:34:56.123456Z",
+    "workloadProperties": {
+      "gcpProject": "projects/${projectId}",
+      "location": "us-central1",
+      "zone": "us-central1-a"
+    },
+    "workloadReference": {
+      "uri": "//compute.googleapis.com/projects/${projectNumber}/zones/us-central1-a/instanceGroups/computeinstancegroupmanager-tybo4yrb6ivpivy"
+    }
+  }
+}
+
+---
+
+# Phase: DELETE
+GET https://apphub.googleapis.com/v1/projects/${projectId}/locations/us-central1/applications/apphubapplication-${uniqueId}/workloads/${workloadID}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Fapplications%2Fapphubapplication-${uniqueId}%2Fworkloads%2F${workloadID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "attributes": {
+    "businessOwners": [
+      {
+        "displayName": "Updated Business Owner",
+        "email": "updated-business@example.com"
+      }
+    ],
+    "criticality": {
+      "type": 2
+    },
+    "developerOwners": [
+      {
+        "displayName": "Updated Developer Owner",
+        "email": "updated-dev@example.com"
+      }
+    ],
+    "environment": {
+      "type": 2
+    },
+    "operatorOwners": [
+      {
+        "displayName": "Updated Operator Owner",
+        "email": "updated-ops@example.com"
+      }
+    ]
+  },
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "An updated test workload with maximal configuration",
+  "discoveredWorkload": "projects/${projectNumber}/locations/us-central1/discoveredWorkloads/apphub-00000000-0000-0000-c782-c499fad7f93c",
+  "displayName": "Updated Maximal Workload",
+  "name": "projects/${projectId}/locations/us-central1/applications/apphubapplication-${uniqueId}/workloads/apphubworkload-maximal-${uniqueId}",
+  "state": 2,
+  "uid": "111111111111111111111",
+  "updateTime": "2024-04-01T12:34:56.123456Z",
+  "workloadProperties": {
+    "gcpProject": "projects/${projectId}",
+    "location": "us-central1",
+    "zone": "us-central1-a"
+  },
+  "workloadReference": {
+    "uri": "//compute.googleapis.com/projects/${projectNumber}/zones/us-central1-a/instanceGroups/computeinstancegroupmanager-tybo4yrb6ivpivy"
+  }
+}
+
+---
+
+DELETE https://apphub.googleapis.com/v1/projects/${projectId}/locations/us-central1/applications/apphubapplication-${uniqueId}/workloads/${workloadID}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Fapplications%2Fapphubapplication-${uniqueId}%2Fworkloads%2F${workloadID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.apphub.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-central1/applications/apphubapplication-${uniqueId}/workloads/apphubworkload-maximal-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
+}
+
+---
+
+GET https://apphub.googleapis.com/v1/projects/${projectId}/locations/us-central1/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.apphub.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-central1/applications/apphubapplication-${uniqueId}/workloads/apphubworkload-maximal-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.protobuf.Empty"
+  }
+}
+
+---
+
+GET https://apphub.googleapis.com/v1/projects/${projectId}/locations/us-central1/applications/apphubapplication-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Fapplications%2Fapphubapplication-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "name": "projects/${projectId}/locations/us-central1/applications/apphubapplication-${uniqueId}",
+  "scope": {
+    "type": 1
+  },
+  "state": 2,
+  "uid": "111111111111111111111",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+DELETE https://apphub.googleapis.com/v1/projects/${projectId}/locations/us-central1/applications/apphubapplication-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Fapplications%2Fapphubapplication-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.apphub.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-central1/applications/apphubapplication-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
+}
+
+---
+
+GET https://apphub.googleapis.com/v1/projects/${projectId}/locations/us-central1/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.apphub.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-central1/applications/apphubapplication-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.protobuf.Empty"
+  }
+}

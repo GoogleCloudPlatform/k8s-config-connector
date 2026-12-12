@@ -101,7 +101,6 @@ BLOCKED_KINDS=(
     "AppEngineAuthorizedCertificate"
     "AppHubService"
     "AppHubServiceProjectAttachment"
-    "AppHubWorkload"
     "AppOptimizeReport"
     "ArtifactRegistryRule"
     "AutoMLDataset"

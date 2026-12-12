@@ -85,3 +85,28 @@
   7. Resolved all 5 open entries for `AppHubService` in `apis/apphub/judgement_queue.yaml`.
 - **Impact**: `AppHubService` types conform cleanly to KCC direct standards with single parentRef and DiscoveredService reference; all unit tests, linters, and apichecks pass.
 
+### 2026-12-12 AppHubWorkload Greenfield Controller & E2E Fixtures
+- **Context**: Greenfield direct controller implementation, fuzzer validation, and E2E fixtures for AppHubWorkload (GVK: `apphub.cnrm.cloud.google.com/v1alpha1`, Kind: `AppHubWorkload`, Issue #17988).
+- **Problem**:
+  1. Real GCP AppHub returns `discoveredWorkload` with the project number (e.g. `projects/<number>/locations/...`) even when the user specified project ID (`projects/<id>/locations/...`). Because `discovered_workload` is marked `IMMUTABLE` in proto, `CompareGreenfieldSpec` detected a diff on the immutable field and blocked updates with `error updating: change to immutable field discovered_workload`.
+  2. GCP requires camelCase `discoveredWorkloads` in API requests (`projects/*/locations/*/discoveredWorkloads/*`), whereas `ParseDiscoveredWorkloadExternal` strictly required lowercase `tokens[4] == "discoveredworkloads"`.
+- **Solution**:
+  1. Updated `ParseDiscoveredWorkloadExternal` in `apis/apphub/v1alpha1/apphubdiscoveredworkload_identity.go` to use `!strings.EqualFold(tokens[4], "discoveredworkloads")` to accept canonical camelCase `discoveredWorkloads`.
+  2. Added a `normalize` hook in `apphubworkload_controller.go` passed to `common.CompareGreenfieldSpec` that matches the discovered workload ID and location between desired and actual, adopting `a.actual.GetDiscoveredWorkload()` to prevent false diffs caused by project ID vs project number representation.
+  3. Created minimal and maximal E2E fixtures in `pkg/test/resourcefixture/testdata/basic/apphub/v1alpha1/apphubworkload/` with prerequisite `AppHubApplication` dependencies, covering all mutable fields (`displayName`, `description`, `attributes.criticality`, `attributes.environment`, `attributes.businessOwners`, `attributes.developerOwners`, `attributes.operatorOwners`).
+  4. Recorded authentic golden files against real GCP via `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`, passing all 7/7 lifecycle checks and verifying re-reconciliation.
+- **Impact**: AppHubWorkload direct controller and E2E fixtures are validated and functional against real GCP with clean round-trip fuzz testing and CRD test coverage.
+
+### 2026-12-12 AppHubWorkload MockGCP Implementation and Alignment
+- **Context**: Greenfield MockGCP implementation and golden log alignment for AppHubWorkload (GVK: `apphub.cnrm.cloud.google.com/v1alpha1`, Kind: `AppHubWorkload`, Issue #18033).
+- **Problem**:
+  1. `mockgcp` lacked mock support for `Workload` methods (`CreateWorkload`, `GetWorkload`, `UpdateWorkload`, `DeleteWorkload`, `ListWorkloads`) under `AppHubV1Service`.
+  2. In real GCP, AppHub returns `discoveredWorkload` with the project number instead of project ID and populates `workloadProperties` and `workloadReference` based on the referenced discovered workload.
+  3. `config/tests/samples/create/harness.go` skipped `AppHubWorkload` tests when run against MockGCP.
+- **Solution**:
+  1. Implemented full CRUD and LRO operations for `AppHubWorkload` in `mockgcp/mockapphub/workload.go`, verifying the parent application exists and returning standard 404 NOT_FOUND errors.
+  2. Handled `discoveredWorkload` project number canonicalization (`projects/<projectNumber>/locations/...`) and populated default `workloadProperties` and `workloadReference` values matching real GCP behavior.
+  3. Added `AppHubWorkload` to the MockGCP supported GroupKinds in `config/tests/samples/create/harness.go`.
+  4. Verified both minimal and maximal fixtures via `./hack/compare-mock`, generated `_http_mock.log` files with zero behavioral discrepancy, and verified that `./dev/ci/presubmits/tests-e2e-fixtures-suite apphub` passes all tests.
+- **Impact**: AppHubWorkload E2E fixtures can run hermetically in CI against MockGCP, verifying full lifecycle reconciliation and re-reconciliation behavior without requiring real GCP access.
+
