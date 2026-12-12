@@ -44,15 +44,26 @@ ${CONTROLLERBUILDER} generate-types \
   --resource SecuritycenterEventThreatDetectionCustomModule:EventThreatDetectionCustomModule \
   --resource SecuritycenterSecurityHealthAnalyticsCustomModule:SecurityHealthAnalyticsCustomModule
 
+${CONTROLLERBUILDER} generate-types \
+  --service google.cloud.securitycenter.v1 \
+  --api-version securitycenter.cnrm.cloud.google.com/v1alpha1 \
+  --include-skipped-output \
+  --allow-non-declarative \
+  --prepopulate-resource \
+  --resource SecurityCenterResourceValueConfig:ResourceValueConfig
+
 ${CONTROLLERBUILDER} generate-identity \
   --service google.cloud.securitycenter.v1 \
   --api-version securitycenter.cnrm.cloud.google.com/v1alpha1 \
   --resource SecuritycenterEventThreatDetectionCustomModule:EventThreatDetectionCustomModule \
-  --resource SecuritycenterSecurityHealthAnalyticsCustomModule:SecurityHealthAnalyticsCustomModule
+  --resource SecuritycenterSecurityHealthAnalyticsCustomModule:SecurityHealthAnalyticsCustomModule \
+  --resource SecurityCenterResourceValueConfig:ResourceValueConfig
 
 ${CONTROLLERBUILDER} generate-mapper \
   --service google.cloud.securitycenter.v1 \
-  --api-version "securitycenter.cnrm.cloud.google.com/v1alpha1"
+  --api-version "securitycenter.cnrm.cloud.google.com/v1alpha1" \
+  --include-skipped-output \
+  --prepopulate-resource
 
 cd ${REPO_ROOT}
 dev/tasks/generate-crds

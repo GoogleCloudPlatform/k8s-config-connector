@@ -36,4 +36,16 @@
   2. Added a normalizer in `mockgcp/mocksecuritycenter/normalize.go` to strip the `.cloudProvider` field from golden HTTP logs, ensuring they align with the current vendored protobuf schema.
 - **Impact**: Enables successful E2E recording and verification against real GCP for project-scoped SHA custom modules.
 
+### [2026-12-12] SecurityCenterResourceValueConfig Greenfield Step 1a Prepopulation
+- **Context**: Greenfield Step 1a prepopulation for `SecurityCenterResourceValueConfig` (`google.cloud.securitycenter.v1.ResourceValueConfig`).
+- **Problem**:
+  1. `generate-types` detected `BatchCreateResourceValueConfigs` in the proto service and flagged the resource as non-declarative, requiring `--allow-non-declarative`.
+  2. Prepopulating generated initial KRM types, identity, reference, deepcopy, CRD manifest, and an open `untriaged-bulk-generation` entry in `apis/securitycenter/judgement_queue.yaml` for Step 1b triage.
+- **Solution**:
+  - Configured `apis/securitycenter/generate.sh` with `generate-types` (using `--include-skipped-output`, `--allow-non-declarative`, and `--prepopulate-resource`), `generate-identity`, and `generate-mapper` (using `--include-skipped-output` and `--prepopulate-resource`).
+  - Added `SecurityCenterResourceValueConfig` in alphabetical order to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  - Synchronized `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+- **Impact**: Established clean mechanical scaffolding and open judgement queue entry for `SecurityCenterResourceValueConfig` to be triaged in Step 1b.
+
+
 

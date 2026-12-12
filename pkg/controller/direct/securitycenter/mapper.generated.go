@@ -106,6 +106,24 @@ func CustomConfig_ResourceSelector_ToProto(mapCtx *direct.MapContext, in *krm.Cu
 	out.ResourceTypes = in.ResourceTypes
 	return out
 }
+func ResourceValueConfig_SensitiveDataProtectionMapping_FromProto(mapCtx *direct.MapContext, in *pb.ResourceValueConfig_SensitiveDataProtectionMapping) *krm.ResourceValueConfig_SensitiveDataProtectionMapping {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ResourceValueConfig_SensitiveDataProtectionMapping{}
+	out.HighSensitivityMapping = direct.Enum_FromProto(mapCtx, in.GetHighSensitivityMapping())
+	out.MediumSensitivityMapping = direct.Enum_FromProto(mapCtx, in.GetMediumSensitivityMapping())
+	return out
+}
+func ResourceValueConfig_SensitiveDataProtectionMapping_ToProto(mapCtx *direct.MapContext, in *krm.ResourceValueConfig_SensitiveDataProtectionMapping) *pb.ResourceValueConfig_SensitiveDataProtectionMapping {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ResourceValueConfig_SensitiveDataProtectionMapping{}
+	out.HighSensitivityMapping = direct.Enum_ToProto[pb.ResourceValue](mapCtx, in.HighSensitivityMapping)
+	out.MediumSensitivityMapping = direct.Enum_ToProto[pb.ResourceValue](mapCtx, in.MediumSensitivityMapping)
+	return out
+}
 func SecurityCenterBigQueryExportObservedState_FromProto(mapCtx *direct.MapContext, in *pb.BigQueryExport) *krm.SecurityCenterBigQueryExportObservedState {
 	if in == nil {
 		return nil
@@ -204,6 +222,58 @@ func SecurityCenterMuteConfigSpec_ToProto(mapCtx *direct.MapContext, in *krm.Sec
 	out.Filter = direct.ValueOf(in.Filter)
 	out.Type = direct.Enum_ToProto[pb.MuteConfig_MuteConfigType](mapCtx, in.Type)
 	out.ExpiryTime = direct.StringTimestamp_ToProto(mapCtx, in.ExpiryTime)
+	return out
+}
+func SecurityCenterResourceValueConfigObservedState_FromProto(mapCtx *direct.MapContext, in *pb.ResourceValueConfig) *krm.SecurityCenterResourceValueConfigObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.SecurityCenterResourceValueConfigObservedState{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	return out
+}
+func SecurityCenterResourceValueConfigObservedState_ToProto(mapCtx *direct.MapContext, in *krm.SecurityCenterResourceValueConfigObservedState) *pb.ResourceValueConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ResourceValueConfig{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	return out
+}
+func SecurityCenterResourceValueConfigSpec_FromProto(mapCtx *direct.MapContext, in *pb.ResourceValueConfig) *krm.SecurityCenterResourceValueConfigSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.SecurityCenterResourceValueConfigSpec{}
+	// MISSING: Name
+	out.ResourceValue = direct.Enum_FromProto(mapCtx, in.GetResourceValue())
+	out.TagValues = in.TagValues
+	out.ResourceType = direct.LazyPtr(in.GetResourceType())
+	out.Scope = direct.LazyPtr(in.GetScope())
+	out.ResourceLabelsSelector = in.ResourceLabelsSelector
+	out.Description = direct.LazyPtr(in.GetDescription())
+	out.CloudProvider = direct.Enum_FromProto(mapCtx, in.GetCloudProvider())
+	out.SensitiveDataProtectionMapping = ResourceValueConfig_SensitiveDataProtectionMapping_FromProto(mapCtx, in.GetSensitiveDataProtectionMapping())
+	return out
+}
+func SecurityCenterResourceValueConfigSpec_ToProto(mapCtx *direct.MapContext, in *krm.SecurityCenterResourceValueConfigSpec) *pb.ResourceValueConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ResourceValueConfig{}
+	// MISSING: Name
+	out.ResourceValue = direct.Enum_ToProto[pb.ResourceValue](mapCtx, in.ResourceValue)
+	out.TagValues = in.TagValues
+	out.ResourceType = direct.ValueOf(in.ResourceType)
+	out.Scope = direct.ValueOf(in.Scope)
+	out.ResourceLabelsSelector = in.ResourceLabelsSelector
+	out.Description = direct.ValueOf(in.Description)
+	out.CloudProvider = direct.Enum_ToProto[pb.CloudProvider](mapCtx, in.CloudProvider)
+	out.SensitiveDataProtectionMapping = ResourceValueConfig_SensitiveDataProtectionMapping_ToProto(mapCtx, in.SensitiveDataProtectionMapping)
 	return out
 }
 func SecuritycenterEventThreatDetectionCustomModuleObservedState_FromProto(mapCtx *direct.MapContext, in *pb.EventThreatDetectionCustomModule) *krm.SecuritycenterEventThreatDetectionCustomModuleObservedState {
