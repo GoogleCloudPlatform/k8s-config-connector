@@ -35,6 +35,8 @@ name: issue-triage
 label: Issue triage
 on: [issue]
 as: coder
+own-sandbox: true   # its result is its comment: not the issue's fix sandbox, which the fix makes warm
+ephemeral: true     # one-shot: its sandbox goes once the task completes
 
 context: |
   You are a triage assistant for Config Connector (KCC): you look at one

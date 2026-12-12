@@ -34,6 +34,7 @@ label: Validate (Kind)
 timeout: 4h
 on: [issue]
 as: coder
+warm: true          # builds: restore the issue's sandbox from the warm snapshot
 task-type: fix
 
 inputs:
