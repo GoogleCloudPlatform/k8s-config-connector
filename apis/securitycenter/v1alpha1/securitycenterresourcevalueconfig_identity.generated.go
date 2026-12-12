@@ -33,8 +33,8 @@ import (
 )
 
 var (
-	_ identity.IdentityV2 = &SecurityCenterResourceValueConfigIdentity{}
-	_ identity.Resource   = &SecurityCenterResourceValueConfig{}
+	_ identity.ServerGeneratedIdentity = &SecurityCenterResourceValueConfigIdentity{}
+	_ identity.Resource                = &SecurityCenterResourceValueConfig{}
 )
 
 var SecurityCenterResourceValueConfigIdentityFormat = gcpurls.Template[SecurityCenterResourceValueConfigIdentity]("securitycenter.googleapis.com", "organizations/{organization}/resourceValueConfigs/{resourceValueConfig}")
@@ -44,6 +44,10 @@ var SecurityCenterResourceValueConfigIdentityFormat = gcpurls.Template[SecurityC
 type SecurityCenterResourceValueConfigIdentity struct {
 	Organization        string
 	ResourceValueConfig string
+}
+
+func (i *SecurityCenterResourceValueConfigIdentity) HasIdentitySpecified() bool {
+	return i.ResourceValueConfig != ""
 }
 
 func (i *SecurityCenterResourceValueConfigIdentity) String() string {
@@ -72,10 +76,7 @@ func (i *SecurityCenterResourceValueConfigIdentity) ParentString() string {
 }
 
 func getIdentityFromSecurityCenterResourceValueConfigSpec(ctx context.Context, reader client.Reader, obj *SecurityCenterResourceValueConfig) (*SecurityCenterResourceValueConfigIdentity, error) {
-	resourceID, err := refs.GetResourceID(obj)
-	if err != nil {
-		return nil, fmt.Errorf("cannot resolve resource ID: %w", err)
-	}
+	resourceID := common.ValueOf(obj.Spec.ResourceID)
 
 	var organizationID string
 	if obj.Spec.OrganizationRef != nil {
@@ -110,6 +111,10 @@ func (obj *SecurityCenterResourceValueConfig) GetIdentity(ctx context.Context, r
 		statusIdentity := &SecurityCenterResourceValueConfigIdentity{}
 		if err := statusIdentity.FromExternal(externalRef); err != nil {
 			return nil, err
+		}
+
+		if specIdentity.ResourceValueConfig == "" {
+			specIdentity.ResourceValueConfig = statusIdentity.ResourceValueConfig
 		}
 
 		if statusIdentity.String() != specIdentity.String() {

@@ -47,5 +47,17 @@
   - Synchronized `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
 - **Impact**: Established clean mechanical scaffolding and open judgement queue entry for `SecurityCenterResourceValueConfig` to be triaged in Step 1b.
 
+### [2026-12-12] SecurityCenterResourceValueConfig Greenfield Step 1b Types and Identity Finalization
+- **Context**: Triaging judgement queue and finalizing KRM types and identity for `SecurityCenterResourceValueConfig`.
+- **Problem**:
+  1. `ResourceValueConfig` uses server-generated IDs assigned by the Security Command Center service upon creation (`BatchCreateResourceValueConfigs`). The initial `ResourceID` comment did not indicate that it is server-generated, so `generate-identity` treated it as client-assigned and did not implement `ServerGeneratedIdentity`.
+  2. The parent pattern is strictly `organizations/{organization}/resourceValueConfigs/{resource_value_config}`, so it is an organization-level root parented resource (not a child resource of another GCP resource), correctly represented by `OrganizationRef`.
+- **Solution**:
+  1. Updated `ResourceID` comment in `apis/securitycenter/v1alpha1/securitycenterresourcevalueconfig_types.go` to explicitly document server-generated acquire-only semantics (`The SecurityCenterResourceValueConfig ID (which is server-generated). This field is acquire-only...`).
+  2. Re-ran `apis/securitycenter/generate.sh`, which deterministically updated `SecurityCenterResourceValueConfigIdentity` to implement `identity.ServerGeneratedIdentity` and updated conformance tests with `ExpectServerGenerated: true`.
+  3. Resolved `untriaged-bulk-generation` and `identity-server-generated-id` in `apis/securitycenter/judgement_queue.yaml`.
+- **Impact**: Cleanly finalized KRM types and identity for `SecurityCenterResourceValueConfig` ready for Step 2 controller implementation.
+
+
 
 

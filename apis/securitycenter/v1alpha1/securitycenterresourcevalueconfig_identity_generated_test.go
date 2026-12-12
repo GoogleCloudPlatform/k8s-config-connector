@@ -29,9 +29,10 @@ import (
 
 func TestSecurityCenterResourceValueConfigIdentity_Conformance(t *testing.T) {
 	identity.AssertConformance(t, identity.ConformanceCase[SecurityCenterResourceValueConfigIdentity]{
-		SampleExternal: "organizations/123456789/resourceValueConfigs/my-resource-value-config",
-		WantHost:       "securitycenter.googleapis.com",
-		WantParent:     "organizations/123456789",
+		SampleExternal:        "organizations/123456789/resourceValueConfigs/my-resource-value-config",
+		WantHost:              "securitycenter.googleapis.com",
+		WantParent:            "organizations/123456789",
+		ExpectServerGenerated: true,
 		WantIdentity: &SecurityCenterResourceValueConfigIdentity{
 			Organization:        "123456789",
 			ResourceValueConfig: "my-resource-value-config",
