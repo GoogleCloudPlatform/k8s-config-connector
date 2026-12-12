@@ -1221,9 +1221,8 @@
 [missing_field] crd=apihubspecs.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.lintResponse.state" is not set in unstructured objects
 [missing_field] crd=apihubspecs.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.lintResponse.summary[].count" is not set in unstructured objects
 [missing_field] crd=apihubspecs.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.lintResponse.summary[].severity" is not set in unstructured objects
-[missing_field] crd=apihubspecs.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
+[missing_field] crd=apihubspecs.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.parentRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=apihubspecs.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.parsingMode" is not set in unstructured objects
-[missing_field] crd=apihubspecs.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=apihubspecs.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.sourceURI" is not set in unstructured objects
 [missing_field] crd=apihubspecs.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.specType.enumValues.values[].description" is not set in unstructured objects
 [missing_field] crd=apihubspecs.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.specType.enumValues.values[].displayName" is not set in unstructured objects

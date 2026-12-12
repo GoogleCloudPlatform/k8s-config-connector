@@ -288,15 +288,8 @@ spec:
                 - source
                 - state
                 type: object
-              location:
-                description: The location of this resource.
-                type: string
-              parsingMode:
-                description: Optional. Input only. Enum specifying the parsing mode
-                  for OpenAPI Specification (OAS) parsing.
-                type: string
-              projectRef:
-                description: The project that this resource belongs to.
+              parentRef:
+                description: The APIHubVersion that this ApihubSpec belongs to.
                 oneOf:
                 - not:
                     required:
@@ -313,20 +306,23 @@ spec:
                   - external
                 properties:
                   external:
-                    description: The `projectID` field of a project, when not managed
-                      by Config Connector.
-                    type: string
-                  kind:
-                    description: The kind of the Project resource; optional but must
-                      be `Project` if provided.
+                    description: The `id` of a `APIHubVersion` resource, when not
+                      managed by Config Connector.
                     type: string
                   name:
-                    description: The `name` field of a `Project` resource.
+                    description: The `name` field of a `APIHubVersion` resource.
                     type: string
                   namespace:
-                    description: The `namespace` field of a `Project` resource.
+                    description: The `namespace` field of a `APIHubVersion` resource.
                     type: string
                 type: object
+                x-kubernetes-validations:
+                - message: parentRef is immutable
+                  rule: self == oldSelf
+              parsingMode:
+                description: Optional. Input only. Enum specifying the parsing mode
+                  for OpenAPI Specification (OAS) parsing.
+                type: string
               resourceID:
                 description: The ApihubSpec name. If not given, the metadata.name
                   will be used.
@@ -432,8 +428,7 @@ spec:
                 type: object
             required:
             - displayName
-            - location
-            - projectRef
+            - parentRef
             - specType
             type: object
           status:

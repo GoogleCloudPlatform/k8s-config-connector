@@ -336,51 +336,69 @@ entries:
     group: apihub.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: finalized ApihubSpec KRM types with spec.parentRef (*APIHubVersionRef), verified attributes and specType mappings
   - kind: ApihubSpec
     group: apihub.cnrm.cloud.google.com
     reason: identity-root-unknown
     detail: pattern "projects/{project}/locations/{location}/apis/{api}/versions/{version}/specs/{spec}" contains ancestor segment(s) apis/{api}, versions/{version} with no matching reference or field on ApihubSpecSpec
-    status: open
+    status: resolved
+    resolution: edited
+    note: modeled as spec.parentRef (*APIHubVersionRef); removed ProjectRef and Location
   - kind: ApihubSpec
     group: apihub.cnrm.cloud.google.com
     field: .spec.attributes
     reason: message-map-derived
     detail: derived as map[string]AttributeValues from proto google.cloud.apihub.v1.AttributeValues; verify Go type and mapping
-    status: open
+    status: resolved
+    resolution: accepted
+    note: verified map[string]AttributeValuesWithRequired Go type and mapping
   - kind: ApihubSpec
     group: apihub.cnrm.cloud.google.com
     field: .spec.attributes
     reason: possible-reference-by-description
     detail: the description has the resource-name template "projects/{project}/locations/{location}/attributes/{attribute}"
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: map keys represent user-defined attribute resource names or identifiers with corresponding AttributeValues
   - kind: ApihubSpec
     group: apihub.cnrm.cloud.google.com
     field: .spec.attributes.KEY.uriValues
     reason: reference-not-representable
     detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: accepted
+    note: GCS path cannot be represented as a reference today; stays string
   - kind: ApihubSpec
     group: apihub.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: the parent is projects/{project}/locations/{location}/apis/{api}/versions/{version}, which already names the location; a reference to it could replace location and the root reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: modeled as spec.parentRef (*APIHubVersionRef); removed ProjectRef and Location
   - kind: ApihubSpec
     group: apihub.cnrm.cloud.google.com
     field: .spec.specType
     reason: possible-reference-by-description
     detail: the description has the resource-name template "projects/{project}/locations/{location}/attributes/system-spec-type"
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: field is an AttributeValues message representing attribute values for the system-spec-type attribute, not a resource reference
   - kind: ApihubSpec
     group: apihub.cnrm.cloud.google.com
     field: .spec.specType.uriValues
     reason: reference-not-representable
     detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: accepted
+    note: GCS path cannot be represented as a reference today; stays string
   - kind: ApihubSpec
     group: apihub.cnrm.cloud.google.com
     field: .spec.versionRef
     reason: parent-ref-guessed
     detail: emitted as a reference to APIHubVersionRef, read from the versions segment of projects/{project}/locations/{location}/apis/{api}/versions/{version}/specs/{spec}; the field name comes from the pattern rather than the proto, so confirm both the name and the target
-    status: open
+    status: resolved
+    resolution: edited
+    note: modeled as spec.parentRef (*APIHubVersionRef); removed ProjectRef and Location
