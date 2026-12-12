@@ -1,0 +1,10 @@
+apiVersion: agentregistry.cnrm.cloud.google.com/v1alpha1
+kind: AgentRegistrySkill
+metadata:
+  name: agentregistryskill-minimal-${uniqueId}
+spec:
+  projectRef:
+    external: projects/${projectId}
+  location: global
+  type: SIMPLE
+  targetState: TARGET_STATE_DISABLED
