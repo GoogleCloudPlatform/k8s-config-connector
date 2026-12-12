@@ -25,5 +25,6 @@ trap on_error ERR
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 cd "${REPO_ROOT}"
 
-# Unit tests for the presubmit test planner (dev/tasks/plan-tests).
+# Unit tests for the presubmit test planner (dev/tasks/plan-tests) and gatekeeper (dev/tasks/presubmit-gatekeeper).
 python3 -B dev/tasks/plan_tests_test.py -v
+python3 -B dev/tasks/presubmit_gatekeeper_test.py -v
