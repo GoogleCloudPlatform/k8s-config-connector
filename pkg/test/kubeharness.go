@@ -43,6 +43,16 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/test/teststatus"
 )
 
+// KubeHarnessOption configures a KubeHarness.
+type KubeHarnessOption func(*KubeHarness)
+
+// WithFilterCRDs restricts which CRDs are installed into the test cluster.
+func WithFilterCRDs(filter func(schema.GroupKind) bool) KubeHarnessOption {
+	return func(h *KubeHarness) {
+		h.filterCRDs = filter
+	}
+}
+
 // KubeHarness is a test harness that brings up a kube-apiserver (only).
 type KubeHarness struct {
 	*testing.T
@@ -50,12 +60,13 @@ type KubeHarness struct {
 
 	client     client.Client
 	restConfig *rest.Config
+	filterCRDs func(schema.GroupKind) bool
 
 	KubeEvents *MemoryEventSink
 }
 
 // NewKubeHarness creates a new KubeHarness.
-func NewKubeHarness(ctx context.Context, t *testing.T) *KubeHarness {
+func NewKubeHarness(ctx context.Context, t *testing.T, opts ...KubeHarnessOption) *KubeHarness {
 	ctx, ctxCancel := context.WithCancel(ctx)
 	t.Cleanup(func() {
 		ctxCancel()
@@ -65,6 +76,9 @@ func NewKubeHarness(ctx context.Context, t *testing.T) *KubeHarness {
 	h := &KubeHarness{
 		T:   t,
 		Ctx: ctx,
+	}
+	for _, opt := range opts {
+		opt(h)
 	}
 
 	loadCRDs := true
@@ -154,13 +168,24 @@ func NewKubeHarness(ctx context.Context, t *testing.T) *KubeHarness {
 			var errsMutex sync.Mutex
 			var errs []error
 
+			sem := make(chan struct{}, 16)
+			installedCount := 0
 			for i := range crds {
 				crd := &crds[i]
+				if h.filterCRDs != nil {
+					gk := schema.GroupKind{Group: crd.Spec.Group, Kind: crd.Spec.Names.Kind}
+					if !h.filterCRDs(gk) {
+						continue
+					}
+				}
+				installedCount++
 				wg.Add(1)
+				sem <- struct{}{}
 				log.V(2).Info("loading crd", "name", crd.GetName())
 
 				go func() {
 					defer wg.Done()
+					defer func() { <-sem }()
 					if err := h.client.Create(ctx, crd.DeepCopy()); err != nil {
 						errsMutex.Lock()
 						defer errsMutex.Unlock()
@@ -176,8 +201,8 @@ func NewKubeHarness(ctx context.Context, t *testing.T) *KubeHarness {
 			}
 
 			duration := time.Since(start)
-			h.Logf("Installed %d CRDs in %v", len(crds), duration.Round(time.Millisecond))
-			log.Info("Installed CRDs", "count", len(crds), "duration", duration)
+			h.Logf("Installed %d CRDs in %v", installedCount, duration.Round(time.Millisecond))
+			log.Info("Installed CRDs", "count", installedCount, "duration", duration)
 		}
 	}
 

@@ -33,6 +33,7 @@ export ARTIFACTS
 
 . ${REPO_ROOT}/dev/tasks/setup-envtest
 
+export RUN_PPROF_TEST=1
 go test -v ./cmd/recorder -run TestProfileRecorderFootprint
 
 if [[ -n "${GITHUB_ACTIONS:-}" ]]; then
