@@ -311,7 +311,7 @@ func (d *Data) IsNonDeletable() bool {
 		"PrivateCACertificate",
 		"Project", "Folder", "ResourceManagerPolicy",
 		"ReCAPTCHAEnterprisePolicy",
-		"RetailAttributesConfig", "RetailCatalog", "RetailCompletionConfig",
+		"RetailAttributesConfig", "RetailCatalog", "RetailCompletionConfig", "RetailGenerativeQuestionsFeatureConfig",
 		"SecurityCenterManagementSecurityCenterService",
 		"StorageControlFolderIntelligenceConfig",
 		"SpeechConfig",

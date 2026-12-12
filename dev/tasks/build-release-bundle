@@ -230,7 +230,6 @@ BLOCKED_KINDS=(
     "OracleDatabaseCloudExadataInfrastructure"
     "OracleDatabaseCloudVMCluster"
     "ParallelstoreInstance"
-    "RetailGenerativeQuestionsFeatureConfig"
     "RetailModel"
     "SecretManagerBackup"
     "SecretManagerRegionalSecret"
