@@ -84,6 +84,15 @@ type CCExperiments struct {
 	// for a given resource kind. Keyed by Kind.group (e.g. BigQueryDataset.bigquery.cnrm.cloud.google.com: 50).
 	// +optional
 	MaxConcurrentReconcilesOverrides map[string]int `json:"maxConcurrentReconcilesOverrides,omitempty"`
+
+	// UninstallUnusedCRDs, when set to true, instructs the Config Connector operator
+	// to omit KCC resource CRDs that are excluded by the effective ResourceSettings
+	// (across ConfigConnector and all ConfigConnectorContext objects) during installation
+	// and to safely prune already-installed unused KCC resource CRDs that have zero
+	// existing Custom Resource instances across all namespaces.
+	// Defaults to false (all v1beta1 KCC resource CRDs remain installed).
+	// +optional
+	UninstallUnusedCRDs *bool `json:"uninstallUnusedCRDs,omitempty"`
 }
 
 type ResourceSettingsMode string
@@ -233,4 +242,12 @@ func (c *ConfigConnector) GetMode() string {
 		return k8s.NamespacedMode
 	}
 	return c.Spec.Mode
+}
+
+// ShouldUninstallUnusedCRDs reports whether opt-in unused CRD omission and pruning is enabled.
+func (c *ConfigConnector) ShouldUninstallUnusedCRDs() bool {
+	if c == nil || c.Spec.Experiments == nil || c.Spec.Experiments.UninstallUnusedCRDs == nil {
+		return false
+	}
+	return *c.Spec.Experiments.UninstallUnusedCRDs
 }
