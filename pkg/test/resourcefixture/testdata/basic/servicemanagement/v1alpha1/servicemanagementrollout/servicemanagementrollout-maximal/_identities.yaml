@@ -1,0 +1,12 @@
+- caisURL: //servicemanagement.googleapis.com/services/test-rollout-max-${uniqueId}.endpoints.${projectId}.cloud.goog
+  group: servicemanagement.cnrm.cloud.google.com
+  kind: ServiceManagementManagedService
+  name: test-rollout-max-${uniqueId}.endpoints.${projectId}.cloud.goog
+  namespace: ${uniqueId}
+  version: v1alpha1
+- caisURL: //servicemanagement.googleapis.com/services/test-rollout-max-${uniqueId}.endpoints.${projectId}.cloud.goog/rollouts/servicemanagementrollout-max-${uniqueId}
+  group: servicemanagement.cnrm.cloud.google.com
+  kind: ServiceManagementRollout
+  name: servicemanagementrollout-max-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1

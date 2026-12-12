@@ -54,6 +54,13 @@
   - ObservedState & Server-Set Fields: Moved readonly server-set fields `createTime`, `createdBy`, `status`, and `deleteServiceStrategy` into `status.observedState` (`ServiceManagementRolloutObservedState`).
   - Custom Mapper: Added `pkg/controller/direct/servicemanagement/servicemanagementrollout_mapper.go` implementing `Rollout_TrafficPercentStrategy_FromProto` and `Rollout_TrafficPercentStrategy_ToProto` extracting service config IDs from references and parsing string percentages to `float64`.
   - Test & Conformance: Added `apis/servicemanagement/v1alpha1/servicemanagementrollout_identity_test.go` and `pkg/controller/direct/servicemanagement/servicemanagementrollout_mapper_test.go`. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` and `tests/apichecks/crds_test.go`.
+- **Direct Controller, Fuzzer, and E2E Fixtures (Step 2)**:
+  - Controller Scaffolding: Generated deterministic direct controller (`servicemanagementrollout_controller.go`) and round-trip fuzzer (`servicemanagementrollout_fuzzer.generated.go`) with one-shot `controllerbuilder generate-controller` and `generate-fuzzer --prepopulate-resource`.
+  - GAPIC Client RPCs: `ServiceManagerClient` uses `GetServiceRollout` (`Find`), `CreateServiceRollout` LRO (`Create`), and `ListServiceRollouts`. Rollouts in Google Service Management are immutable historical records with no `UpdateServiceRollout` or `DeleteServiceRollout` RPCs.
+  - Delete Handling: `Delete` removes the finalizer without deleting the GCP resource, following canonical KCC direct controller patterns for non-deletable resources (`ExpectsNoDeleteRPC` added in `pkg/test/httplogreport/fixture/loader.go`).
+  - Update Handling: `Update` verifies spec immutability via `common.CompareGreenfieldSpec` and rejects any modifications.
+  - Export Support: Implemented `AdapterForURL` for `//servicemanagement.googleapis.com/services/{service}/rollouts/{rollout_id}`.
+  - Populated `ServiceManagementManagedService` `status.externalRef` injection in `pkg/cli/powertools/cais/cmd_test.go` so `TestGoldenIdentitiesYamlFiles` verifies CAIS URL resolution.
 
 
 ## Resource: ServiceManagementService
