@@ -23,6 +23,7 @@
 // resource: BigtableLogicalView:LogicalView
 // resource: BigtableMaterializedView:MaterializedView
 // resource: BigtableSchemaBundle:SchemaBundle
+// resource: BigtableSnapshot:Snapshot
 
 package v1alpha1
 
@@ -103,6 +104,23 @@ type AvroSchema struct {
 	JsonSchemas []string `json:"jsonSchemas,omitempty"`
 }
 */
+
+/* unreachable type BackupInfo
+// +kcc:proto=google.bigtable.admin.v2.BackupInfo
+type BackupInfo struct {
+}
+*/
+
+// +kcc:proto=google.bigtable.admin.v2.ChangeStreamConfig
+type ChangeStreamConfig struct {
+	// How long the change stream should be retained. Change stream data older
+	//  than the retention period will not be returned when reading the change
+	//  stream from the table.
+	//  Values must be at least 1 day and at most 7 days, and will be truncated to
+	//  microsecond granularity.
+	// +kcc:proto:field=google.bigtable.admin.v2.ChangeStreamConfig.retention_period
+	RetentionPeriod *string `json:"retentionPeriod,omitempty"`
+}
 
 /* found existing non-generated go type with proto tag "google.bigtable.admin.v2.Cluster", skipping
 
@@ -188,11 +206,592 @@ type Cluster_EncryptionConfig struct {
 }
 */
 
+// +kcc:proto=google.bigtable.admin.v2.ColumnFamily
+type ColumnFamily struct {
+	// Garbage collection rule specified as a protobuf.
+	//  Must serialize to at most 500 bytes.
+	//
+	//  NOTE: Garbage collection executes opportunistically in the background, and
+	//  so it's possible for reads to return a cell even if it matches the active
+	//  GC expression for its family.
+	// +kcc:proto:field=google.bigtable.admin.v2.ColumnFamily.gc_rule
+	GcRule *GcRule `json:"gcRule,omitempty"`
+
+	// The type of data stored in each of this family's cell values, including its
+	//  full encoding. If omitted, the family only serves raw untyped bytes.
+	//
+	//  For now, only the `Aggregate` type is supported.
+	//
+	//  `Aggregate` can only be set at family creation and is immutable afterwards.
+	//
+	//
+	//  If `value_type` is `Aggregate`, written data must be compatible with:
+	//   * `value_type.input_type` for `AddInput` mutations
+	// +kcc:proto:field=google.bigtable.admin.v2.ColumnFamily.value_type
+	ValueType *Type `json:"valueType,omitempty"`
+}
+
 /* unreachable type EncryptionInfo
 // +kcc:proto=google.bigtable.admin.v2.EncryptionInfo
 type EncryptionInfo struct {
 }
 */
+
+// +kcc:proto=google.bigtable.admin.v2.GcRule
+type GcRule struct {
+	// Delete all cells in a column except the most recent N.
+	// +kcc:proto:field=google.bigtable.admin.v2.GcRule.max_num_versions
+	MaxNumVersions *int32 `json:"maxNumVersions,omitempty"`
+
+	// Delete cells in a column older than the given age.
+	//  Values must be at least one millisecond, and will be truncated to
+	//  microsecond granularity.
+	// +kcc:proto:field=google.bigtable.admin.v2.GcRule.max_age
+	MaxAge *string `json:"maxAge,omitempty"`
+
+	// Delete cells that would be deleted by every nested rule.
+	// +kcc:proto:field=google.bigtable.admin.v2.GcRule.intersection
+	Intersection *GcRule_Intersection `json:"intersection,omitempty"`
+
+	// Delete cells that would be deleted by any nested rule.
+	// +kcc:proto:field=google.bigtable.admin.v2.GcRule.union
+	Union *GcRule_Union `json:"union,omitempty"`
+}
+
+// +kcc:proto=google.bigtable.admin.v2.GcRule.Intersection
+type GcRule_Intersection struct {
+	// Only delete cells which would be deleted by every element of `rules`.
+	// +kcc:proto:field=google.bigtable.admin.v2.GcRule.Intersection.rules
+	Rules []GcRule `json:"rules,omitempty"`
+}
+
+// +kcc:proto=google.bigtable.admin.v2.GcRule.Union
+type GcRule_Union struct {
+	// Delete cells which would be deleted by any element of `rules`.
+	// +kcc:proto:field=google.bigtable.admin.v2.GcRule.Union.rules
+	Rules []GcRule `json:"rules,omitempty"`
+}
+
+/* unreachable type RestoreInfo
+// +kcc:proto=google.bigtable.admin.v2.RestoreInfo
+type RestoreInfo struct {
+	// The type of the restore source.
+	// +kcc:proto:field=google.bigtable.admin.v2.RestoreInfo.source_type
+	SourceType *string `json:"sourceType,omitempty"`
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.bigtable.admin.v2.Snapshot", skipping
+
+// +kcc:proto=google.bigtable.admin.v2.Snapshot
+type Snapshot struct {
+	// The unique name of the snapshot.
+	//  Values are of the form
+	//  `projects/{project}/instances/{instance}/clusters/{cluster}/snapshots/{snapshot}`.
+	// +kcc:proto:field=google.bigtable.admin.v2.Snapshot.name
+	Name *string `json:"name,omitempty"`
+
+	// The time when the snapshot will be deleted. The maximum amount of time a
+	//  snapshot can stay active is 365 days. If 'ttl' is not specified,
+	//  the default maximum of 365 days will be used.
+	// +kcc:proto:field=google.bigtable.admin.v2.Snapshot.delete_time
+	DeleteTime *string `json:"deleteTime,omitempty"`
+
+	// Description of the snapshot.
+	// +kcc:proto:field=google.bigtable.admin.v2.Snapshot.description
+	Description *string `json:"description,omitempty"`
+}
+*/
+
+/* unreachable type Table
+// +kcc:proto=google.bigtable.admin.v2.Table
+type Table struct {
+	// The unique name of the table. Values are of the form
+	//  `projects/{project}/instances/{instance}/tables/[_a-zA-Z0-9][-_.a-zA-Z0-9]*`.
+	//  Views: `NAME_ONLY`, `SCHEMA_VIEW`, `REPLICATION_VIEW`, `FULL`
+	// +kcc:proto:field=google.bigtable.admin.v2.Table.name
+	Name *string `json:"name,omitempty"`
+
+	// The column families configured for this table, mapped by column family ID.
+	//  Views: `SCHEMA_VIEW`, `STATS_VIEW`, `FULL`
+	// +kcc:proto:field=google.bigtable.admin.v2.Table.column_families
+	ColumnFamilies map[string]ColumnFamily `json:"columnFamilies,omitempty"`
+
+	// Immutable. The granularity (i.e. `MILLIS`) at which timestamps are stored
+	//  in this table. Timestamps not matching the granularity will be rejected. If
+	//  unspecified at creation time, the value will be set to `MILLIS`. Views:
+	//  `SCHEMA_VIEW`, `FULL`.
+	// +kcc:proto:field=google.bigtable.admin.v2.Table.granularity
+	Granularity *string `json:"granularity,omitempty"`
+
+	// If specified, enable the change stream on this table.
+	//  Otherwise, the change stream is disabled and the change stream is not
+	//  retained.
+	// +kcc:proto:field=google.bigtable.admin.v2.Table.change_stream_config
+	ChangeStreamConfig *ChangeStreamConfig `json:"changeStreamConfig,omitempty"`
+
+	// Set to true to make the table protected against data loss. i.e. deleting
+	//  the following resources through Admin APIs are prohibited:
+	//
+	//  * The table.
+	//  * The column families in the table.
+	//  * The instance containing the table.
+	//
+	//  Note one can still delete the data stored in the table through Data APIs.
+	// +kcc:proto:field=google.bigtable.admin.v2.Table.deletion_protection
+	DeletionProtection *bool `json:"deletionProtection,omitempty"`
+
+	// If specified, automated backups are enabled for this table.
+	//  Otherwise, automated backups are disabled.
+	// +kcc:proto:field=google.bigtable.admin.v2.Table.automated_backup_policy
+	AutomatedBackupPolicy *Table_AutomatedBackupPolicy `json:"automatedBackupPolicy,omitempty"`
+
+	// Rules to specify what data is stored in each storage tier.
+	//  Different tiers store data differently, providing different trade-offs
+	//  between cost and performance. Different parts of a table can be stored
+	//  separately on different tiers.
+	//  If a config is specified, tiered storage is enabled for this table.
+	//  Otherwise, tiered storage is disabled.
+	//  Only SSD instances can configure tiered storage.
+	// +kcc:proto:field=google.bigtable.admin.v2.Table.tiered_storage_config
+	TieredStorageConfig *TieredStorageConfig `json:"tieredStorageConfig,omitempty"`
+
+	// The row key schema for this table. The schema is used to decode the raw row
+	//  key bytes into a structured format. The order of field declarations in this
+	//  schema is important, as it reflects how the raw row key bytes are
+	//  structured. Currently, this only affects how the key is read via a
+	//  GoogleSQL query from the ExecuteQuery API.
+	//
+	//  For a SQL query, the _key column is still read as raw bytes. But queries
+	//  can reference the key fields by name, which will be decoded from _key using
+	//  provided type and encoding. Queries that reference key fields will fail if
+	//  they encounter an invalid row key.
+	//
+	//  For example, if _key = "some_id#2024-04-30#\x00\x13\x00\xf3" with the
+	//  following schema:
+	//  {
+	//    fields {
+	//      field_name: "id"
+	//      type { string { encoding: utf8_bytes {} } }
+	//    }
+	//    fields {
+	//      field_name: "date"
+	//      type { string { encoding: utf8_bytes {} } }
+	//    }
+	//    fields {
+	//      field_name: "product_code"
+	//      type { int64 { encoding: big_endian_bytes {} } }
+	//    }
+	//    encoding { delimited_bytes { delimiter: "#" } }
+	//  }
+	//
+	//  The decoded key parts would be:
+	//    id = "some_id", date = "2024-04-30", product_code = 1245427
+	//  The query "SELECT _key, product_code FROM table" will return two columns:
+	//  /------------------------------------------------------\
+	//  |              _key                     | product_code |
+	//  | --------------------------------------|--------------|
+	//  | "some_id#2024-04-30#\x00\x13\x00\xf3" |   1245427    |
+	//  \------------------------------------------------------/
+	//
+	//  The schema has the following invariants:
+	//  (1) The decoded field values are order-preserved. For read, the field
+	//  values will be decoded in sorted mode from the raw bytes.
+	//  (2) Every field in the schema must specify a non-empty name.
+	//  (3) Every field must specify a type with an associated encoding. The type
+	//  is limited to scalar types only: Array, Map, Aggregate, and Struct are not
+	//  allowed.
+	//  (4) The field names must not collide with existing column family
+	//  names and reserved keywords "_key" and "_timestamp".
+	//
+	//  The following update operations are allowed for row_key_schema:
+	//  - Update from an empty schema to a new schema.
+	//  - Remove the existing schema. This operation requires setting the
+	//    `ignore_warnings` flag to `true`, since it might be a backward
+	//    incompatible change. Without the flag, the update request will fail with
+	//    an INVALID_ARGUMENT error.
+	//  Any other row key schema update operation (e.g. update existing schema
+	//  columns names or types) is currently unsupported.
+	// +kcc:proto:field=google.bigtable.admin.v2.Table.row_key_schema
+	RowKeySchema *Type_Struct `json:"rowKeySchema,omitempty"`
+}
+*/
+
+/* unreachable type Table_AutomatedBackupPolicy
+// +kcc:proto=google.bigtable.admin.v2.Table.AutomatedBackupPolicy
+type Table_AutomatedBackupPolicy struct {
+	// Required. How long the automated backups should be retained. Values must
+	//  be at least 3 days and at most 90 days.
+	// +kcc:proto:field=google.bigtable.admin.v2.Table.AutomatedBackupPolicy.retention_period
+	RetentionPeriod *string `json:"retentionPeriod,omitempty"`
+
+	// How frequently automated backups should occur. The only supported value
+	//  at this time is 24 hours. An undefined frequency is treated as 24 hours.
+	// +kcc:proto:field=google.bigtable.admin.v2.Table.AutomatedBackupPolicy.frequency
+	Frequency *string `json:"frequency,omitempty"`
+
+	// Optional. A list of Cloud Bigtable zones where automated backups are
+	//  allowed to be created. If empty, automated backups will be created in all
+	//  zones of the instance. Locations are in the format
+	//  `projects/{project}/locations/{zone}`.
+	//  This field can only set for tables in Enterprise Plus instances.
+	// +kcc:proto:field=google.bigtable.admin.v2.Table.AutomatedBackupPolicy.locations
+	Locations []string `json:"locations,omitempty"`
+}
+*/
+
+// +kcc:proto=google.bigtable.admin.v2.Table.ClusterState
+type Table_ClusterState struct {
+}
+
+// +kcc:proto=google.bigtable.admin.v2.TieredStorageConfig
+type TieredStorageConfig struct {
+	// Rule to specify what data is stored in the infrequent access(IA) tier.
+	//  The IA tier allows storing more data per node with reduced performance.
+	// +kcc:proto:field=google.bigtable.admin.v2.TieredStorageConfig.infrequent_access
+	InfrequentAccess *TieredStorageRule `json:"infrequentAccess,omitempty"`
+}
+
+// +kcc:proto=google.bigtable.admin.v2.TieredStorageRule
+type TieredStorageRule struct {
+	// Include cells older than the given age.
+	//  For the infrequent access tier, this value must be at least 30 days.
+	// +kcc:proto:field=google.bigtable.admin.v2.TieredStorageRule.include_if_older_than
+	IncludeIfOlderThan *string `json:"includeIfOlderThan,omitempty"`
+}
+
+// +kcc:proto=google.bigtable.admin.v2.Type
+type Type struct {
+	// Bytes
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.bytes_type
+	BytesType *Type_Bytes `json:"bytesType,omitempty"`
+
+	// String
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.string_type
+	StringType *Type_String `json:"stringType,omitempty"`
+
+	// Int64
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.int64_type
+	Int64Type *Type_Int64 `json:"int64Type,omitempty"`
+
+	// Float32
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.float32_type
+	Float32Type *Type_Float32 `json:"float32Type,omitempty"`
+
+	// Float64
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.float64_type
+	Float64Type *Type_Float64 `json:"float64Type,omitempty"`
+
+	// Bool
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.bool_type
+	BoolType *Type_Bool `json:"boolType,omitempty"`
+
+	// Timestamp
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.timestamp_type
+	TimestampType *Type_Timestamp `json:"timestampType,omitempty"`
+
+	// Date
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.date_type
+	DateType *Type_Date `json:"dateType,omitempty"`
+
+	// Aggregate
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.aggregate_type
+	AggregateType *Type_Aggregate `json:"aggregateType,omitempty"`
+
+	// Struct
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.struct_type
+	StructType *Type_Struct `json:"structType,omitempty"`
+
+	// Array
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.array_type
+	ArrayType *Type_Array `json:"arrayType,omitempty"`
+
+	// Map
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.map_type
+	MapType *Type_Map `json:"mapType,omitempty"`
+
+	// Proto
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.proto_type
+	ProtoType *Type_Proto `json:"protoType,omitempty"`
+
+	// Enum
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.enum_type
+	EnumType *Type_Enum `json:"enumType,omitempty"`
+}
+
+// +kcc:proto=google.bigtable.admin.v2.Type.Aggregate
+type Type_Aggregate struct {
+	// Type of the inputs that are accumulated by this `Aggregate`, which must
+	//  specify a full encoding.
+	//  Use `AddInput` mutations to accumulate new inputs.
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.Aggregate.input_type
+	InputType *Type `json:"inputType,omitempty"`
+
+	// Sum aggregator.
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.Aggregate.sum
+	Sum *Type_Aggregate_Sum `json:"sum,omitempty"`
+
+	// HyperLogLogPlusPlusUniqueCount aggregator.
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.Aggregate.hllpp_unique_count
+	HllppUniqueCount *Type_Aggregate_HyperLogLogPlusPlusUniqueCount `json:"hllppUniqueCount,omitempty"`
+
+	// Max aggregator.
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.Aggregate.max
+	Max *Type_Aggregate_Max `json:"max,omitempty"`
+
+	// Min aggregator.
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.Aggregate.min
+	Min *Type_Aggregate_Min `json:"min,omitempty"`
+}
+
+// +kcc:proto=google.bigtable.admin.v2.Type.Aggregate.HyperLogLogPlusPlusUniqueCount
+type Type_Aggregate_HyperLogLogPlusPlusUniqueCount struct {
+}
+
+// +kcc:proto=google.bigtable.admin.v2.Type.Aggregate.Max
+type Type_Aggregate_Max struct {
+}
+
+// +kcc:proto=google.bigtable.admin.v2.Type.Aggregate.Min
+type Type_Aggregate_Min struct {
+}
+
+// +kcc:proto=google.bigtable.admin.v2.Type.Aggregate.Sum
+type Type_Aggregate_Sum struct {
+}
+
+// +kcc:proto=google.bigtable.admin.v2.Type.Array
+type Type_Array struct {
+	// The type of the elements in the array. This must not be `Array`.
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.Array.element_type
+	ElementType *Type `json:"elementType,omitempty"`
+}
+
+// +kcc:proto=google.bigtable.admin.v2.Type.Bool
+type Type_Bool struct {
+}
+
+// +kcc:proto=google.bigtable.admin.v2.Type.Bytes
+type Type_Bytes struct {
+	// The encoding to use when converting to or from lower level types.
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.Bytes.encoding
+	Encoding *Type_Bytes_Encoding `json:"encoding,omitempty"`
+}
+
+// +kcc:proto=google.bigtable.admin.v2.Type.Bytes.Encoding
+type Type_Bytes_Encoding struct {
+	// Use `Raw` encoding.
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.Bytes.Encoding.raw
+	Raw *Type_Bytes_Encoding_Raw `json:"raw,omitempty"`
+}
+
+// +kcc:proto=google.bigtable.admin.v2.Type.Bytes.Encoding.Raw
+type Type_Bytes_Encoding_Raw struct {
+}
+
+// +kcc:proto=google.bigtable.admin.v2.Type.Date
+type Type_Date struct {
+}
+
+// +kcc:proto=google.bigtable.admin.v2.Type.Enum
+type Type_Enum struct {
+	// The ID of the schema bundle that this enum is defined in.
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.Enum.schema_bundle_id
+	SchemaBundleID *string `json:"schemaBundleID,omitempty"`
+
+	// The fully qualified name of the protobuf enum message, including package.
+	//  In the format of "foo.bar.EnumMessage".
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.Enum.enum_name
+	EnumName *string `json:"enumName,omitempty"`
+}
+
+// +kcc:proto=google.bigtable.admin.v2.Type.Float32
+type Type_Float32 struct {
+}
+
+// +kcc:proto=google.bigtable.admin.v2.Type.Float64
+type Type_Float64 struct {
+}
+
+// +kcc:proto=google.bigtable.admin.v2.Type.Int64
+type Type_Int64 struct {
+	// The encoding to use when converting to or from lower level types.
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.Int64.encoding
+	Encoding *Type_Int64_Encoding `json:"encoding,omitempty"`
+}
+
+// +kcc:proto=google.bigtable.admin.v2.Type.Int64.Encoding
+type Type_Int64_Encoding struct {
+	// Use `BigEndianBytes` encoding.
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.Int64.Encoding.big_endian_bytes
+	BigEndianBytes *Type_Int64_Encoding_BigEndianBytes `json:"bigEndianBytes,omitempty"`
+
+	// Use `OrderedCodeBytes` encoding.
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.Int64.Encoding.ordered_code_bytes
+	OrderedCodeBytes *Type_Int64_Encoding_OrderedCodeBytes `json:"orderedCodeBytes,omitempty"`
+}
+
+// +kcc:proto=google.bigtable.admin.v2.Type.Int64.Encoding.BigEndianBytes
+type Type_Int64_Encoding_BigEndianBytes struct {
+	// Deprecated: ignored if set.
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.Int64.Encoding.BigEndianBytes.bytes_type
+	BytesType *Type_Bytes `json:"bytesType,omitempty"`
+}
+
+// +kcc:proto=google.bigtable.admin.v2.Type.Int64.Encoding.OrderedCodeBytes
+type Type_Int64_Encoding_OrderedCodeBytes struct {
+}
+
+// +kcc:proto=google.bigtable.admin.v2.Type.Map
+type Type_Map struct {
+	// The type of a map key.
+	//  Only `Bytes`, `String`, and `Int64` are allowed as key types.
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.Map.key_type
+	KeyType *Type `json:"keyType,omitempty"`
+
+	// The type of the values in a map.
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.Map.value_type
+	ValueType *Type `json:"valueType,omitempty"`
+}
+
+// +kcc:proto=google.bigtable.admin.v2.Type.Proto
+type Type_Proto struct {
+	// The ID of the schema bundle that this proto is defined in.
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.Proto.schema_bundle_id
+	SchemaBundleID *string `json:"schemaBundleID,omitempty"`
+
+	// The fully qualified name of the protobuf message, including package. In
+	//  the format of "foo.bar.Message".
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.Proto.message_name
+	MessageName *string `json:"messageName,omitempty"`
+}
+
+// +kcc:proto=google.bigtable.admin.v2.Type.String
+type Type_String struct {
+	// The encoding to use when converting to or from lower level types.
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.String.encoding
+	Encoding *Type_String_Encoding `json:"encoding,omitempty"`
+}
+
+// +kcc:proto=google.bigtable.admin.v2.Type.String.Encoding
+type Type_String_Encoding struct {
+	// Deprecated: if set, converts to an empty `utf8_bytes`.
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.String.Encoding.utf8_raw
+	Utf8Raw *Type_String_Encoding_Utf8Raw `json:"utf8Raw,omitempty"`
+
+	// Use `Utf8Bytes` encoding.
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.String.Encoding.utf8_bytes
+	Utf8Bytes *Type_String_Encoding_Utf8Bytes `json:"utf8Bytes,omitempty"`
+}
+
+// +kcc:proto=google.bigtable.admin.v2.Type.String.Encoding.Utf8Bytes
+type Type_String_Encoding_Utf8Bytes struct {
+}
+
+// +kcc:proto=google.bigtable.admin.v2.Type.String.Encoding.Utf8Raw
+type Type_String_Encoding_Utf8Raw struct {
+}
+
+// +kcc:proto=google.bigtable.admin.v2.Type.Struct
+type Type_Struct struct {
+	// The names and types of the fields in this struct.
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.Struct.fields
+	Fields []Type_Struct_Field `json:"fields,omitempty"`
+
+	// The encoding to use when converting to or from lower level types.
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.Struct.encoding
+	Encoding *Type_Struct_Encoding `json:"encoding,omitempty"`
+}
+
+// +kcc:proto=google.bigtable.admin.v2.Type.Struct.Encoding
+type Type_Struct_Encoding struct {
+	// Use `Singleton` encoding.
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.Struct.Encoding.singleton
+	Singleton *Type_Struct_Encoding_Singleton `json:"singleton,omitempty"`
+
+	// Use `DelimitedBytes` encoding.
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.Struct.Encoding.delimited_bytes
+	DelimitedBytes *Type_Struct_Encoding_DelimitedBytes `json:"delimitedBytes,omitempty"`
+
+	// User `OrderedCodeBytes` encoding.
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.Struct.Encoding.ordered_code_bytes
+	OrderedCodeBytes *Type_Struct_Encoding_OrderedCodeBytes `json:"orderedCodeBytes,omitempty"`
+}
+
+// +kcc:proto=google.bigtable.admin.v2.Type.Struct.Encoding.DelimitedBytes
+type Type_Struct_Encoding_DelimitedBytes struct {
+	// Byte sequence used to delimit concatenated fields. The delimiter must
+	//  contain at least 1 character and at most 50 characters.
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.Struct.Encoding.DelimitedBytes.delimiter
+	Delimiter []byte `json:"delimiter,omitempty"`
+}
+
+// +kcc:proto=google.bigtable.admin.v2.Type.Struct.Encoding.OrderedCodeBytes
+type Type_Struct_Encoding_OrderedCodeBytes struct {
+}
+
+// +kcc:proto=google.bigtable.admin.v2.Type.Struct.Encoding.Singleton
+type Type_Struct_Encoding_Singleton struct {
+}
+
+// +kcc:proto=google.bigtable.admin.v2.Type.Struct.Field
+type Type_Struct_Field struct {
+	// The field name (optional). Fields without a `field_name` are considered
+	//  anonymous and cannot be referenced by name.
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.Struct.Field.field_name
+	FieldName *string `json:"fieldName,omitempty"`
+
+	// The type of values in this field.
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.Struct.Field.type
+	Type *Type `json:"type,omitempty"`
+}
+
+// +kcc:proto=google.bigtable.admin.v2.Type.Timestamp
+type Type_Timestamp struct {
+	// The encoding to use when converting to or from lower level types.
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.Timestamp.encoding
+	Encoding *Type_Timestamp_Encoding `json:"encoding,omitempty"`
+}
+
+// +kcc:proto=google.bigtable.admin.v2.Type.Timestamp.Encoding
+type Type_Timestamp_Encoding struct {
+	// Encodes the number of microseconds since the Unix epoch using the
+	//  given `Int64` encoding. Values must be microsecond-aligned.
+	//
+	//  Compatible with:
+	//
+	//   - Java `Instant.truncatedTo()` with `ChronoUnit.MICROS`
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.Timestamp.Encoding.unix_micros_int64
+	UnixMicrosInt64 *Type_Int64_Encoding `json:"unixMicrosInt64,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.bigtable.admin.v2.BackupInfo
+type BackupInfoObservedState struct {
+	// Output only. Name of the backup.
+	// +kcc:proto:field=google.bigtable.admin.v2.BackupInfo.backup
+	Backup *string `json:"backup,omitempty"`
+
+	// Output only. The time that the backup was started. Row data in the backup
+	//  will be no older than this timestamp.
+	// +kcc:proto:field=google.bigtable.admin.v2.BackupInfo.start_time
+	StartTime *string `json:"startTime,omitempty"`
+
+	// Output only. This time that the backup was finished. Row data in the
+	//  backup will be no newer than this timestamp.
+	// +kcc:proto:field=google.bigtable.admin.v2.BackupInfo.end_time
+	EndTime *string `json:"endTime,omitempty"`
+
+	// Output only. Name of the table the backup was created from.
+	// +kcc:proto:field=google.bigtable.admin.v2.BackupInfo.source_table
+	SourceTable *string `json:"sourceTable,omitempty"`
+
+	// Output only. Name of the backup from which this backup was copied. If a
+	//  backup is not created by copying a backup, this field will be empty. Values
+	//  are of the form:
+	//  projects/<project>/instances/<instance>/clusters/<cluster>/backups/<backup>
+	// +kcc:proto:field=google.bigtable.admin.v2.BackupInfo.source_backup
+	SourceBackup *string `json:"sourceBackup,omitempty"`
+}
 
 /* found existing non-generated go type with proto tag "google.bigtable.admin.v2.Cluster", skipping
 
@@ -220,4 +819,319 @@ type EncryptionInfoObservedState struct {
 	//  cluster that is in use for the data underlying this table.
 	// +kcc:proto:field=google.bigtable.admin.v2.EncryptionInfo.kms_key_version
 	KMSKeyVersion *string `json:"kmsKeyVersion,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.bigtable.admin.v2.RestoreInfo
+type RestoreInfoObservedState struct {
+	// The type of the restore source.
+	// +kcc:proto:field=google.bigtable.admin.v2.RestoreInfo.source_type
+	SourceType *string `json:"sourceType,omitempty"`
+
+	// Information about the backup used to restore the table. The backup
+	//  may no longer exist.
+	// +kcc:proto:field=google.bigtable.admin.v2.RestoreInfo.backup_info
+	BackupInfo *BackupInfoObservedState `json:"backupInfo,omitempty"`
+}
+
+/* found existing non-generated go type with proto tag "google.bigtable.admin.v2.Snapshot", skipping
+
+// +kcc:observedstate:proto=google.bigtable.admin.v2.Snapshot
+type SnapshotObservedState struct {
+	// Output only. The source table at the time the snapshot was taken.
+	// +kcc:proto:field=google.bigtable.admin.v2.Snapshot.source_table
+	SourceTable *TableObservedState `json:"sourceTable,omitempty"`
+
+	// Output only. The size of the data in the source table at the time the
+	//  snapshot was taken. In some cases, this value may be computed
+	//  asynchronously via a background process and a placeholder of 0 will be used
+	//  in the meantime.
+	// +kcc:proto:field=google.bigtable.admin.v2.Snapshot.data_size_bytes
+	DataSizeBytes *int64 `json:"dataSizeBytes,omitempty"`
+
+	// Output only. The time when the snapshot is created.
+	// +kcc:proto:field=google.bigtable.admin.v2.Snapshot.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// Output only. The current state of the snapshot.
+	// +kcc:proto:field=google.bigtable.admin.v2.Snapshot.state
+	State *string `json:"state,omitempty"`
+}
+*/
+
+// +kcc:observedstate:proto=google.bigtable.admin.v2.Table
+type TableObservedState struct {
+	// The unique name of the table. Values are of the form
+	//  `projects/{project}/instances/{instance}/tables/[_a-zA-Z0-9][-_.a-zA-Z0-9]*`.
+	//  Views: `NAME_ONLY`, `SCHEMA_VIEW`, `REPLICATION_VIEW`, `FULL`
+	// +kcc:proto:field=google.bigtable.admin.v2.Table.name
+	Name *string `json:"name,omitempty"`
+
+	// Output only. Map from cluster ID to per-cluster table state.
+	//  If it could not be determined whether or not the table has data in a
+	//  particular cluster (for example, if its zone is unavailable), then
+	//  there will be an entry for the cluster with UNKNOWN `replication_status`.
+	//  Views: `REPLICATION_VIEW`, `ENCRYPTION_VIEW`, `FULL`
+	// +kcc:proto:field=google.bigtable.admin.v2.Table.cluster_states
+	ClusterStates map[string]Table_ClusterState `json:"clusterStates,omitempty"`
+
+	// The column families configured for this table, mapped by column family ID.
+	//  Views: `SCHEMA_VIEW`, `STATS_VIEW`, `FULL`
+	// +kcc:proto:field=google.bigtable.admin.v2.Table.column_families
+	ColumnFamilies map[string]ColumnFamily `json:"columnFamilies,omitempty"`
+
+	// Immutable. The granularity (i.e. `MILLIS`) at which timestamps are stored
+	//  in this table. Timestamps not matching the granularity will be rejected. If
+	//  unspecified at creation time, the value will be set to `MILLIS`. Views:
+	//  `SCHEMA_VIEW`, `FULL`.
+	// +kcc:proto:field=google.bigtable.admin.v2.Table.granularity
+	Granularity *string `json:"granularity,omitempty"`
+
+	// Output only. If this table was restored from another data source (e.g. a
+	//  backup), this field will be populated with information about the restore.
+	// +kcc:proto:field=google.bigtable.admin.v2.Table.restore_info
+	RestoreInfo *RestoreInfoObservedState `json:"restoreInfo,omitempty"`
+
+	// If specified, enable the change stream on this table.
+	//  Otherwise, the change stream is disabled and the change stream is not
+	//  retained.
+	// +kcc:proto:field=google.bigtable.admin.v2.Table.change_stream_config
+	ChangeStreamConfig *ChangeStreamConfig `json:"changeStreamConfig,omitempty"`
+
+	// Set to true to make the table protected against data loss. i.e. deleting
+	//  the following resources through Admin APIs are prohibited:
+	//
+	//  * The table.
+	//  * The column families in the table.
+	//  * The instance containing the table.
+	//
+	//  Note one can still delete the data stored in the table through Data APIs.
+	// +kcc:proto:field=google.bigtable.admin.v2.Table.deletion_protection
+	DeletionProtection *bool `json:"deletionProtection,omitempty"`
+
+	// If specified, automated backups are enabled for this table.
+	//  Otherwise, automated backups are disabled.
+	// +kcc:proto:field=google.bigtable.admin.v2.Table.automated_backup_policy
+	AutomatedBackupPolicy *Table_AutomatedBackupPolicyObservedState `json:"automatedBackupPolicy,omitempty"`
+
+	// Rules to specify what data is stored in each storage tier.
+	//  Different tiers store data differently, providing different trade-offs
+	//  between cost and performance. Different parts of a table can be stored
+	//  separately on different tiers.
+	//  If a config is specified, tiered storage is enabled for this table.
+	//  Otherwise, tiered storage is disabled.
+	//  Only SSD instances can configure tiered storage.
+	// +kcc:proto:field=google.bigtable.admin.v2.Table.tiered_storage_config
+	TieredStorageConfig *TieredStorageConfig `json:"tieredStorageConfig,omitempty"`
+
+	// The row key schema for this table. The schema is used to decode the raw row
+	//  key bytes into a structured format. The order of field declarations in this
+	//  schema is important, as it reflects how the raw row key bytes are
+	//  structured. Currently, this only affects how the key is read via a
+	//  GoogleSQL query from the ExecuteQuery API.
+	//
+	//  For a SQL query, the _key column is still read as raw bytes. But queries
+	//  can reference the key fields by name, which will be decoded from _key using
+	//  provided type and encoding. Queries that reference key fields will fail if
+	//  they encounter an invalid row key.
+	//
+	//  For example, if _key = "some_id#2024-04-30#\x00\x13\x00\xf3" with the
+	//  following schema:
+	//  {
+	//    fields {
+	//      field_name: "id"
+	//      type { string { encoding: utf8_bytes {} } }
+	//    }
+	//    fields {
+	//      field_name: "date"
+	//      type { string { encoding: utf8_bytes {} } }
+	//    }
+	//    fields {
+	//      field_name: "product_code"
+	//      type { int64 { encoding: big_endian_bytes {} } }
+	//    }
+	//    encoding { delimited_bytes { delimiter: "#" } }
+	//  }
+	//
+	//  The decoded key parts would be:
+	//    id = "some_id", date = "2024-04-30", product_code = 1245427
+	//  The query "SELECT _key, product_code FROM table" will return two columns:
+	//  /------------------------------------------------------\
+	//  |              _key                     | product_code |
+	//  | --------------------------------------|--------------|
+	//  | "some_id#2024-04-30#\x00\x13\x00\xf3" |   1245427    |
+	//  \------------------------------------------------------/
+	//
+	//  The schema has the following invariants:
+	//  (1) The decoded field values are order-preserved. For read, the field
+	//  values will be decoded in sorted mode from the raw bytes.
+	//  (2) Every field in the schema must specify a non-empty name.
+	//  (3) Every field must specify a type with an associated encoding. The type
+	//  is limited to scalar types only: Array, Map, Aggregate, and Struct are not
+	//  allowed.
+	//  (4) The field names must not collide with existing column family
+	//  names and reserved keywords "_key" and "_timestamp".
+	//
+	//  The following update operations are allowed for row_key_schema:
+	//  - Update from an empty schema to a new schema.
+	//  - Remove the existing schema. This operation requires setting the
+	//    `ignore_warnings` flag to `true`, since it might be a backward
+	//    incompatible change. Without the flag, the update request will fail with
+	//    an INVALID_ARGUMENT error.
+	//  Any other row key schema update operation (e.g. update existing schema
+	//  columns names or types) is currently unsupported.
+	// +kcc:proto:field=google.bigtable.admin.v2.Table.row_key_schema
+	RowKeySchema *Type_Struct `json:"rowKeySchema,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.bigtable.admin.v2.Table.AutomatedBackupPolicy
+type Table_AutomatedBackupPolicyObservedState struct {
+	// Required. How long the automated backups should be retained. Values must
+	//  be at least 3 days and at most 90 days.
+	// +kcc:proto:field=google.bigtable.admin.v2.Table.AutomatedBackupPolicy.retention_period
+	RetentionPeriod *string `json:"retentionPeriod,omitempty"`
+
+	// How frequently automated backups should occur. The only supported value
+	//  at this time is 24 hours. An undefined frequency is treated as 24 hours.
+	// +kcc:proto:field=google.bigtable.admin.v2.Table.AutomatedBackupPolicy.frequency
+	Frequency *string `json:"frequency,omitempty"`
+
+	// Optional. A list of Cloud Bigtable zones where automated backups are
+	//  allowed to be created. If empty, automated backups will be created in all
+	//  zones of the instance. Locations are in the format
+	//  `projects/{project}/locations/{zone}`.
+	//  This field can only set for tables in Enterprise Plus instances.
+	// +kcc:proto:field=google.bigtable.admin.v2.Table.AutomatedBackupPolicy.locations
+	Locations []string `json:"locations,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.bigtable.admin.v2.Type
+type TypeObservedState struct {
+	// Bytes
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.bytes_type
+	BytesType *Type_Bytes `json:"bytesType,omitempty"`
+
+	// String
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.string_type
+	StringType *Type_String `json:"stringType,omitempty"`
+
+	// Int64
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.int64_type
+	Int64Type *Type_Int64 `json:"int64Type,omitempty"`
+
+	// Float32
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.float32_type
+	Float32Type *Type_Float32 `json:"float32Type,omitempty"`
+
+	// Float64
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.float64_type
+	Float64Type *Type_Float64 `json:"float64Type,omitempty"`
+
+	// Bool
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.bool_type
+	BoolType *Type_Bool `json:"boolType,omitempty"`
+
+	// Timestamp
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.timestamp_type
+	TimestampType *Type_Timestamp `json:"timestampType,omitempty"`
+
+	// Date
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.date_type
+	DateType *Type_Date `json:"dateType,omitempty"`
+
+	// Aggregate
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.aggregate_type
+	AggregateType *Type_AggregateObservedState `json:"aggregateType,omitempty"`
+
+	// Struct
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.struct_type
+	StructType *Type_StructObservedState `json:"structType,omitempty"`
+
+	// Array
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.array_type
+	ArrayType *Type_ArrayObservedState `json:"arrayType,omitempty"`
+
+	// Map
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.map_type
+	MapType *Type_MapObservedState `json:"mapType,omitempty"`
+
+	// Proto
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.proto_type
+	ProtoType *Type_Proto `json:"protoType,omitempty"`
+
+	// Enum
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.enum_type
+	EnumType *Type_Enum `json:"enumType,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.bigtable.admin.v2.Type.Aggregate
+type Type_AggregateObservedState struct {
+	// Type of the inputs that are accumulated by this `Aggregate`, which must
+	//  specify a full encoding.
+	//  Use `AddInput` mutations to accumulate new inputs.
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.Aggregate.input_type
+	InputType *Type `json:"inputType,omitempty"`
+
+	// Output only. Type that holds the internal accumulator state for the
+	//  `Aggregate`. This is a function of the `input_type` and `aggregator`
+	//  chosen, and will always specify a full encoding.
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.Aggregate.state_type
+	StateType *Type `json:"stateType,omitempty"`
+
+	// Sum aggregator.
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.Aggregate.sum
+	Sum *Type_Aggregate_Sum `json:"sum,omitempty"`
+
+	// HyperLogLogPlusPlusUniqueCount aggregator.
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.Aggregate.hllpp_unique_count
+	HllppUniqueCount *Type_Aggregate_HyperLogLogPlusPlusUniqueCount `json:"hllppUniqueCount,omitempty"`
+
+	// Max aggregator.
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.Aggregate.max
+	Max *Type_Aggregate_Max `json:"max,omitempty"`
+
+	// Min aggregator.
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.Aggregate.min
+	Min *Type_Aggregate_Min `json:"min,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.bigtable.admin.v2.Type.Array
+type Type_ArrayObservedState struct {
+	// The type of the elements in the array. This must not be `Array`.
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.Array.element_type
+	ElementType *TypeObservedState `json:"elementType,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.bigtable.admin.v2.Type.Map
+type Type_MapObservedState struct {
+	// The type of a map key.
+	//  Only `Bytes`, `String`, and `Int64` are allowed as key types.
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.Map.key_type
+	KeyType *TypeObservedState `json:"keyType,omitempty"`
+
+	// The type of the values in a map.
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.Map.value_type
+	ValueType *TypeObservedState `json:"valueType,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.bigtable.admin.v2.Type.Struct
+type Type_StructObservedState struct {
+	// The names and types of the fields in this struct.
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.Struct.fields
+	Fields []Type_Struct_FieldObservedState `json:"fields,omitempty"`
+
+	// The encoding to use when converting to or from lower level types.
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.Struct.encoding
+	Encoding *Type_Struct_Encoding `json:"encoding,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.bigtable.admin.v2.Type.Struct.Field
+type Type_Struct_FieldObservedState struct {
+	// The field name (optional). Fields without a `field_name` are considered
+	//  anonymous and cannot be referenced by name.
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.Struct.Field.field_name
+	FieldName *string `json:"fieldName,omitempty"`
+
+	// The type of values in this field.
+	// +kcc:proto:field=google.bigtable.admin.v2.Type.Struct.Field.type
+	Type *TypeObservedState `json:"type,omitempty"`
 }

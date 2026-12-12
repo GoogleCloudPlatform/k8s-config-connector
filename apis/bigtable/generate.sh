@@ -60,6 +60,21 @@ ${CONTROLLERBUILDER} generate-identity \
   --resource BigtableCluster:Cluster \
   --proto-source-path ${PROTO_OUT}
 
+${CONTROLLERBUILDER} generate-types \
+  --service google.bigtable.admin.v2 \
+  --api-version bigtable.cnrm.cloud.google.com/v1alpha1 \
+  --include-skipped-output \
+  --prepopulate-resource \
+  --allow-non-declarative \
+  --resource BigtableSnapshot:Snapshot \
+  --proto-source-path ${PROTO_OUT}
+
+${CONTROLLERBUILDER} generate-identity \
+  --service google.bigtable.admin.v2 \
+  --api-version bigtable.cnrm.cloud.google.com/v1alpha1 \
+  --resource BigtableSnapshot:Snapshot \
+  --proto-source-path ${PROTO_OUT}
+
 # --- v1beta1 ---
 ${CONTROLLERBUILDER} generate-types \
   --service google.bigtable.admin.v2 \

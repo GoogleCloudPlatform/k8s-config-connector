@@ -91,3 +91,46 @@ entries:
     status: resolved
     resolution: accepted
     note: kept as plain string specifying the cluster zone; parent BigtableInstance is not regional/zonal
+  - kind: BigtableSnapshot
+    group: bigtable.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: open
+  - kind: BigtableSnapshot
+    group: bigtable.cnrm.cloud.google.com
+    reason: identity-not-in-cai
+    detail: template "//bigtableadmin.googleapis.com/projects/{project}/instances/{instance}/clusters/{cluster}/snapshots/{snapshot}" is not listed in docs/ai/metadata/cloudassetinventory_names.jsonl; verify the URL format or add an exception in pkg/gcpurls/registry_test.go
+    status: open
+  - kind: BigtableSnapshot
+    group: bigtable.cnrm.cloud.google.com
+    reason: identity-root-unknown
+    detail: pattern "projects/{project}/instances/{instance}/clusters/{cluster}/snapshots/{snapshot}" contains ancestor segment(s) instances/{instance}, clusters/{cluster} with no matching reference or field on BigtableSnapshotSpec
+    status: open
+  - kind: BigtableSnapshot
+    group: bigtable.cnrm.cloud.google.com
+    reason: parent-ref-not-modelled
+    detail: the parent is projects/{project}/instances/{instance}/clusters/{cluster}, and several reference types match it (BigtableClusterRef, ClusterRef); pick one and add the field by hand
+    status: open
+  - kind: BigtableSnapshot
+    group: bigtable.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: 'none of these loaded as a page ending in /v2/projects.instances.clusters.snapshots: https://docs.cloud.google.com/bigtable/docs/reference/rest/v2/projects.instances.clusters.snapshots, https://docs.cloud.google.com/bigtable/docs/reference/admin/rest/v2/projects.instances.clusters.snapshots'
+    status: open
+  - kind: BigtableSnapshot
+    group: bigtable.cnrm.cloud.google.com
+    field: .spec.deleteTime
+    reason: possible-status-field-in-spec
+    detail: deleteTime was generated in the Spec because the proto does not mark it OUTPUT_ONLY; confirm whether it is user-configurable desired state, a duplicate of spec.resourceID, or belongs in status.observedState
+    status: open
+  - kind: BigtableSnapshot
+    group: bigtable.cnrm.cloud.google.com
+    field: .status.observedState.sourceTable.clusterStates
+    reason: message-map-derived
+    detail: derived as map[string]Table_ClusterState from proto google.bigtable.admin.v2.Table.ClusterState; verify Go type and mapping
+    status: open
+  - kind: BigtableSnapshot
+    group: bigtable.cnrm.cloud.google.com
+    field: .status.observedState.sourceTable.columnFamilies
+    reason: message-map-derived
+    detail: derived as map[string]ColumnFamily from proto google.bigtable.admin.v2.ColumnFamily; verify Go type and mapping
+    status: open
