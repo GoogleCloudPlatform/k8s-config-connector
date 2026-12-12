@@ -1596,6 +1596,32 @@ func TestGoldenIdentitiesYamlFiles(t *testing.T) {
 				}
 			}
 
+			// Inject status.externalRef for AppHubApplication to simulate a reconciled application in static unit tests.
+			if u.GetKind() == "AppHubApplication" && u.GroupVersionKind().Group == "apphub.cnrm.cloud.google.com" {
+				if extRef, ok, _ := unstructured.NestedString(u.Object, "status", "externalRef"); !ok || extRef == "" {
+					projectID, _, _ := unstructured.NestedString(u.Object, "spec", "projectRef", "external")
+					projectID = strings.TrimPrefix(projectID, "projects/")
+					if projectID == "" {
+						projectID = annotations["cnrm.cloud.google.com/project-id"]
+					}
+					if projectID == "" {
+						projectID = "mock-project"
+					}
+					location, _, _ := unstructured.NestedString(u.Object, "spec", "location")
+					if location == "" {
+						location = "us-central1"
+					}
+					applicationID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+					if applicationID == "" {
+						applicationID = u.GetName()
+					}
+					extRef := fmt.Sprintf("projects/%s/locations/%s/applications/%s", projectID, location, applicationID)
+					if err := unstructured.SetNestedField(u.Object, extRef, "status", "externalRef"); err != nil {
+						t.Fatalf("failed to inject status.externalRef for AppHubApplication %s: %v", u.GetName(), err)
+					}
+				}
+			}
+
 			// If the identity is server-generated, and not specified, inject a spec.resourceID value.
 			gk := u.GroupVersionKind().GroupKind()
 			if obj, err := kccscheme.NewObject(gk); err == nil {
@@ -2331,6 +2357,26 @@ func normalizeFixtureKCCObjects(allObjs []*unstructured.Unstructured) []*unstruc
 				clusterID = u.GetName()
 			}
 			extRef := fmt.Sprintf("projects/%s/locations/%s/clusters/%s", projectID, location, clusterID)
+			_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
+		}
+		if u.GetKind() == "AppHubApplication" && group == "apphub.cnrm.cloud.google.com" {
+			projectID, _, _ := unstructured.NestedString(u.Object, "spec", "projectRef", "external")
+			projectID = strings.TrimPrefix(projectID, "projects/")
+			if projectID == "" {
+				projectID = ann["cnrm.cloud.google.com/project-id"]
+			}
+			if projectID == "" {
+				projectID = "mock-project"
+			}
+			location, _, _ := unstructured.NestedString(u.Object, "spec", "location")
+			if location == "" {
+				location = "us-central1"
+			}
+			applicationID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+			if applicationID == "" {
+				applicationID = u.GetName()
+			}
+			extRef := fmt.Sprintf("projects/%s/locations/%s/applications/%s", projectID, location, applicationID)
 			_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
 		}
 		kccObjs = append(kccObjs, u)

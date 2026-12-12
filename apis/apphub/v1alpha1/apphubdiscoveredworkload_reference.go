@@ -31,7 +31,7 @@ var _ refsv1beta1.ExternalNormalizer = &DiscoveredWorkloadRef{}
 // DiscoveredWorkloadRef is a reference to an AppHubDiscoveredWorkload.
 type DiscoveredWorkloadRef struct {
 	// A reference to an externally managed AppHubDiscoveredWorkload resource.
-	// Should be in the format "projects/{{projectID}}/locations/{{location}}/discoveredworkloads/{{discoveredworkloadID}}".
+	// Should be in the format "projects/{{projectID}}/locations/{{location}}/discoveredWorkloads/{{discoveredworkloadID}}".
 	External string `json:"external,omitempty"`
 
 	// The name of an AppHubDiscoveredWorkload resource.

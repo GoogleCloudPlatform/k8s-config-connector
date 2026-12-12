@@ -1394,18 +1394,6 @@
 [missing_field] crd=apphubservices.apphub.cnrm.cloud.google.com version=v1alpha1: field ".spec.discoveredServiceRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=apphubservices.apphub.cnrm.cloud.google.com version=v1alpha1: field ".spec.displayName" is not set in unstructured objects
 [missing_field] crd=apphubservices.apphub.cnrm.cloud.google.com version=v1alpha1: field ".spec.parentRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=apphubworkloads.apphub.cnrm.cloud.google.com version=v1alpha1: field ".spec.attributes.businessOwners[].displayName" is not set in unstructured objects
-[missing_field] crd=apphubworkloads.apphub.cnrm.cloud.google.com version=v1alpha1: field ".spec.attributes.businessOwners[].email" is not set in unstructured objects
-[missing_field] crd=apphubworkloads.apphub.cnrm.cloud.google.com version=v1alpha1: field ".spec.attributes.criticality.type" is not set in unstructured objects
-[missing_field] crd=apphubworkloads.apphub.cnrm.cloud.google.com version=v1alpha1: field ".spec.attributes.developerOwners[].displayName" is not set in unstructured objects
-[missing_field] crd=apphubworkloads.apphub.cnrm.cloud.google.com version=v1alpha1: field ".spec.attributes.developerOwners[].email" is not set in unstructured objects
-[missing_field] crd=apphubworkloads.apphub.cnrm.cloud.google.com version=v1alpha1: field ".spec.attributes.environment.type" is not set in unstructured objects
-[missing_field] crd=apphubworkloads.apphub.cnrm.cloud.google.com version=v1alpha1: field ".spec.attributes.operatorOwners[].displayName" is not set in unstructured objects
-[missing_field] crd=apphubworkloads.apphub.cnrm.cloud.google.com version=v1alpha1: field ".spec.attributes.operatorOwners[].email" is not set in unstructured objects
-[missing_field] crd=apphubworkloads.apphub.cnrm.cloud.google.com version=v1alpha1: field ".spec.description" is not set in unstructured objects
-[missing_field] crd=apphubworkloads.apphub.cnrm.cloud.google.com version=v1alpha1: field ".spec.discoveredWorkloadRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=apphubworkloads.apphub.cnrm.cloud.google.com version=v1alpha1: field ".spec.displayName" is not set in unstructured objects
-[missing_field] crd=apphubworkloads.apphub.cnrm.cloud.google.com version=v1alpha1: field ".spec.parentRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=appoptimizereports.appoptimize.cnrm.cloud.google.com version=v1alpha1: field ".spec.dimensions[]" is not set in unstructured objects
 [missing_field] crd=appoptimizereports.appoptimize.cnrm.cloud.google.com version=v1alpha1: field ".spec.filter" is not set in unstructured objects
 [missing_field] crd=appoptimizereports.appoptimize.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects

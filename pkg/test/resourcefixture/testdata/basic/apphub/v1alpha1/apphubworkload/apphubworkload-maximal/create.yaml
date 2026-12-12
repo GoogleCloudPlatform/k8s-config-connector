@@ -1,0 +1,25 @@
+apiVersion: apphub.cnrm.cloud.google.com/v1alpha1
+kind: AppHubWorkload
+metadata:
+  name: apphubworkload-maximal-${uniqueId}
+spec:
+  parentRef:
+    name: apphubapplication-${uniqueId}
+  discoveredWorkloadRef:
+    external: projects/${projectId}/locations/us-central1/discoveredWorkloads/apphub-00000000-0000-0000-c782-c499fad7f93c
+  displayName: "Maximal Workload"
+  description: "A test workload with maximal configuration"
+  attributes:
+    criticality:
+      type: MISSION_CRITICAL
+    environment:
+      type: PRODUCTION
+    businessOwners:
+      - displayName: "Business Owner"
+        email: "business@example.com"
+    developerOwners:
+      - displayName: "Developer Owner"
+        email: "dev@example.com"
+    operatorOwners:
+      - displayName: "Operator Owner"
+        email: "ops@example.com"

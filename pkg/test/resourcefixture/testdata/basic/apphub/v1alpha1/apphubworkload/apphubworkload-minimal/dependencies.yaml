@@ -1,0 +1,10 @@
+apiVersion: apphub.cnrm.cloud.google.com/v1beta1
+kind: AppHubApplication
+metadata:
+  name: apphubapplication-${uniqueId}
+spec:
+  projectRef:
+    external: ${projectId}
+  location: us-central1
+  scope:
+    type: REGIONAL

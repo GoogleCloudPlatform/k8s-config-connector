@@ -187,13 +187,26 @@ func (a *WorkloadAdapter) Update(ctx context.Context, updateOp *directbase.Updat
 	log := klog.FromContext(ctx)
 	log.V(2).Info("updating Workload", "name", a.id)
 
+	normalize := func(ctx context.Context, p *apphubpb.Workload) error {
+		// GCP AppHub returns discoveredWorkload with project number instead of project ID.
+		// Normalize discoveredWorkload to match actual if the discovered workload ID and location match.
+		if a.actual.GetDiscoveredWorkload() != "" && p.GetDiscoveredWorkload() != "" {
+			actualParent, actualID, err1 := krm.ParseDiscoveredWorkloadExternal(a.actual.GetDiscoveredWorkload())
+			desiredParent, desiredID, err2 := krm.ParseDiscoveredWorkloadExternal(p.GetDiscoveredWorkload())
+			if err1 == nil && err2 == nil && actualID == desiredID && actualParent.Location == desiredParent.Location {
+				p.DiscoveredWorkload = a.actual.GetDiscoveredWorkload()
+			}
+		}
+		return nil
+	}
+
 	resource, report, updateMask, err := common.CompareGreenfieldSpec(
 		ctx,
 		&a.desired.Spec,
 		a.actual,
 		AppHubWorkloadSpec_v1alpha1_FromProto,
 		AppHubWorkloadSpec_v1alpha1_ToProto,
-		nil,
+		normalize,
 	)
 	if err != nil {
 		return err

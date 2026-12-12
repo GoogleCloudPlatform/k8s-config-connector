@@ -31,7 +31,7 @@ type DiscoveredWorkloadIdentity struct {
 }
 
 func (i *DiscoveredWorkloadIdentity) String() string {
-	return i.parent.String() + "/discoveredworkloads/" + i.id
+	return i.parent.String() + "/discoveredWorkloads/" + i.id
 }
 
 func (i *DiscoveredWorkloadIdentity) ID() string {
@@ -104,8 +104,8 @@ func NewDiscoveredWorkloadIdentity(ctx context.Context, reader client.Reader, ob
 
 func ParseDiscoveredWorkloadExternal(external string) (parent *DiscoveredWorkloadParent, resourceID string, err error) {
 	tokens := strings.Split(external, "/")
-	if len(tokens) != 6 || tokens[0] != "projects" || tokens[2] != "locations" || tokens[4] != "discoveredworkloads" {
-		return nil, "", fmt.Errorf("format of AppHubDiscoveredWorkload external=%q was not known (use projects/{{projectID}}/locations/{{location}}/discoveredworkloads/{{discoveredworkloadID}})", external)
+	if len(tokens) != 6 || tokens[0] != "projects" || tokens[2] != "locations" || !strings.EqualFold(tokens[4], "discoveredworkloads") {
+		return nil, "", fmt.Errorf("format of AppHubDiscoveredWorkload external=%q was not known (use projects/{{projectID}}/locations/{{location}}/discoveredWorkloads/{{discoveredworkloadID}})", external)
 	}
 	parent = &DiscoveredWorkloadParent{
 		ProjectID: tokens[1],

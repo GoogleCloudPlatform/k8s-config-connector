@@ -85,3 +85,15 @@
   7. Resolved all 5 open entries for `AppHubService` in `apis/apphub/judgement_queue.yaml`.
 - **Impact**: `AppHubService` types conform cleanly to KCC direct standards with single parentRef and DiscoveredService reference; all unit tests, linters, and apichecks pass.
 
+### 2026-12-12 AppHubWorkload Greenfield Controller & E2E Fixtures
+- **Context**: Greenfield direct controller implementation, fuzzer validation, and E2E fixtures for AppHubWorkload (GVK: `apphub.cnrm.cloud.google.com/v1alpha1`, Kind: `AppHubWorkload`, Issue #17988).
+- **Problem**:
+  1. Real GCP AppHub returns `discoveredWorkload` with the project number (e.g. `projects/<number>/locations/...`) even when the user specified project ID (`projects/<id>/locations/...`). Because `discovered_workload` is marked `IMMUTABLE` in proto, `CompareGreenfieldSpec` detected a diff on the immutable field and blocked updates with `error updating: change to immutable field discovered_workload`.
+  2. GCP requires camelCase `discoveredWorkloads` in API requests (`projects/*/locations/*/discoveredWorkloads/*`), whereas `ParseDiscoveredWorkloadExternal` strictly required lowercase `tokens[4] == "discoveredworkloads"`.
+- **Solution**:
+  1. Updated `ParseDiscoveredWorkloadExternal` in `apis/apphub/v1alpha1/apphubdiscoveredworkload_identity.go` to use `!strings.EqualFold(tokens[4], "discoveredworkloads")` to accept canonical camelCase `discoveredWorkloads`.
+  2. Added a `normalize` hook in `apphubworkload_controller.go` passed to `common.CompareGreenfieldSpec` that matches the discovered workload ID and location between desired and actual, adopting `a.actual.GetDiscoveredWorkload()` to prevent false diffs caused by project ID vs project number representation.
+  3. Created minimal and maximal E2E fixtures in `pkg/test/resourcefixture/testdata/basic/apphub/v1alpha1/apphubworkload/` with prerequisite `AppHubApplication` dependencies, covering all mutable fields (`displayName`, `description`, `attributes.criticality`, `attributes.environment`, `attributes.businessOwners`, `attributes.developerOwners`, `attributes.operatorOwners`).
+  4. Recorded authentic golden files against real GCP via `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`, passing all 7/7 lifecycle checks and verifying re-reconciliation.
+- **Impact**: AppHubWorkload direct controller and E2E fixtures are validated and functional against real GCP with clean round-trip fuzz testing and CRD test coverage.
+
