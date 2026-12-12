@@ -40,7 +40,7 @@ Your goal is to monitor the repo for release triggers and create actionable GitH
 # Scan Trigger: Draft Release Notes
 1.  **Identify Latest Tag**:
     - Fetch latest tags: `git fetch --tags --force`.
-    - Get the most recent semantic version tag: `CURRENT_TAG=$(git tag --sort=-creatordate | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1)`.
+    - Get the most recent semantic version tag: `CURRENT_TAG=$(git tag --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1)`.
 2.  **Verify Necessity**:
     - Check if an official release exists for this tag on GitHub: `gh release view "${CURRENT_TAG}"`. If this succeeds, the release is already published; skip Scenario 2.
     - Extract `VERSION` from `CURRENT_TAG` (e.g., `1.147.0`) and `MAJOR_MINOR` (e.g., `1.147`).
@@ -102,7 +102,7 @@ When compiling and writing the release notes, you MUST strictly adhere to the fo
 1.  **Identify Version Range**:
     - Fetch latest tags: `git fetch --tags --force`.
     - `CURRENT_TAG`: `v{{VERSION}}`.
-    - `PREVIOUS_TAG`: The version previously recorded in the repository: `git tag --sort=-creatordate | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 2 | tail -n 1`.
+    - `PREVIOUS_TAG`: The version previously recorded in the repository: `git tag --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 2 | tail -n 1`.
 2.  **Verify Tag Existence**:
     - Ensure the `v{{VERSION}}` tag exists (wait if necessary as it is created by a background workflow triggered by the merge of the version bump PR): `git tag -l v{{VERSION}}`.
 3.  **Draft PR**:
