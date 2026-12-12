@@ -1,0 +1,6 @@
+- caisURL: //apihub.googleapis.com/projects/${projectId}/locations/us-central1/plugins/system-apigee-api-observations/instances/apihubplugininstance-max-${uniqueId}
+  group: apihub.cnrm.cloud.google.com
+  kind: APIHubPluginInstance
+  name: apihubplugininstance-max-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1
