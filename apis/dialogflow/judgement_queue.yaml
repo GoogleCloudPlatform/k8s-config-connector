@@ -296,24 +296,32 @@ entries:
     group: dialogflow.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: 'triaged all findings: modelled parent as inlined *parent.ProjectAndLocationRef, converted kmsKey to kmsKeyRef (*kmsv1beta1.KMSCryptoKeyRef), verified resource has no output-only fields'
   - kind: DialogflowEncryptionSpec
     group: dialogflow.cnrm.cloud.google.com
     reason: empty-observedstate
     detail: nothing was generated into status.observedState; the proto probably marks no field OUTPUT_ONLY, so output fields landed in the Spec. Decide what belongs in status
-    status: open
+    status: resolved
+    resolution: edited
+    note: resource has no output-only fields; verified that ObservedState is commented out
   - kind: DialogflowEncryptionSpec
     group: dialogflow.cnrm.cloud.google.com
     field: .spec.kmsKey
     reason: possible-reference-by-description
     detail: the description has the resource-name template "projects/{project}/locations/{location}/keyRings/{keyRing}/cryptoKeys/{key}"
-    status: open
+    status: resolved
+    resolution: edited
+    note: converted kmsKey to kmsKeyRef (*kmsv1beta1.KMSCryptoKeyRef)
   - kind: DialogflowEncryptionSpec
     group: dialogflow.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
-    status: open
+    status: resolved
+    resolution: edited
+    note: replaced ProjectRef and Location with inlined *parent.ProjectAndLocationRef
   - kind: DialogflowEntityType
     group: dialogflow.cnrm.cloud.google.com
     reason: identity-multi-pattern

@@ -26,6 +26,7 @@ package generator
 import (
 	pb "cloud.google.com/go/dialogflow/apiv2/dialogflowpb"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/dialogflow/v1alpha1"
+	krmkmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	krmpubsubv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/pubsub/v1beta1"
 	krmspeechv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/speech/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
@@ -273,7 +274,9 @@ func DialogflowEncryptionSpecSpec_FromProto(mapCtx *direct.MapContext, in *pb.En
 	}
 	out := &krm.DialogflowEncryptionSpecSpec{}
 	// MISSING: Name
-	out.KMSKey = direct.LazyPtr(in.GetKmsKey())
+	if in.GetKmsKey() != "" {
+		out.KMSKeyRef = &krmkmsv1beta1.KMSCryptoKeyRef{External: in.GetKmsKey()}
+	}
 	return out
 }
 
@@ -283,7 +286,9 @@ func DialogflowEncryptionSpecSpec_ToProto(mapCtx *direct.MapContext, in *krm.Dia
 	}
 	out := &pb.EncryptionSpec{}
 	// MISSING: Name
-	out.KmsKey = direct.ValueOf(in.KMSKey)
+	if in.KMSKeyRef != nil {
+		out.KmsKey = in.KMSKeyRef.External
+	}
 	return out
 }
 
