@@ -315,11 +315,11 @@ func (d *Data) IsNonDeletable() bool {
 		"ReCAPTCHAEnterprisePolicy",
 		"RetailAttributesConfig", "RetailCatalog", "RetailCompletionConfig", "RetailGenerativeQuestionsFeatureConfig",
 		"SecurityCenterManagementSecurityCenterService",
-		"StorageControlFolderIntelligenceConfig",
+		"ServiceManagementRollout",
 		"SpeechConfig",
+		"StorageControlFolderIntelligenceConfig",
 		"TasksCMEKConfig",
 		"TestingTestMatrix",
-		"ServiceManagementRollout",
 		"VMwareEngineDNSBindPermission":
 		return true
 	}
