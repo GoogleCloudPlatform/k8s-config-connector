@@ -531,6 +531,39 @@ func buildKRMNormalizer(t *testing.T, u *unstructured.Unstructured, project test
 	visitor.replacePaths[".response.pubsubTopic"] = "projects/${projectId}/topics/eventarc-channel-us-central1-eventarcchannel-minimal-${uniqueId}-123"
 	visitor.replacePaths[".status.observedState.pubsubTopic"] = "projects/${projectId}/topics/eventarc-channel-us-central1-eventarcchannel-minimal-${uniqueId}-123"
 
+	// Specific to IAPSettings
+	if u.GetKind() == "IAPSettings" {
+		serviceRefName, _, _ := unstructured.NestedString(u.Object, "spec", "computeServiceRef", "serviceRef", "name")
+		expectedName := strings.ReplaceAll(serviceRefName, uniqueID, "${uniqueId}")
+		visitor.stringTransforms = append(visitor.stringTransforms, func(path string, s string) string {
+			if strings.HasSuffix(path, ".serviceRef.name") {
+				if expectedName != "" {
+					return expectedName
+				}
+				if s == "${backendServiceID}" {
+					return fmt.Sprintf("computebackendservice-%s", "${uniqueId}")
+				}
+			}
+			if strings.HasSuffix(path, ".externalRef") && strings.Contains(s, "/services/${backendServiceID}") {
+				if expectedName != "" {
+					return strings.ReplaceAll(s, "/services/${backendServiceID}", "/services/"+expectedName)
+				}
+				return strings.ReplaceAll(s, "/services/${backendServiceID}", "/services/computebackendservice-${uniqueId}")
+			}
+			return s
+		})
+	}
+
+	// Specific to WorkflowsExecution
+	if u.GetKind() == "WorkflowsExecution" {
+		visitor.stringTransforms = append(visitor.stringTransforms, func(path string, s string) string {
+			if path == ".status.externalRef" || strings.HasSuffix(path, ".name") {
+				return normalizeWorkflowExecution(s)
+			}
+			return s
+		})
+	}
+
 	// Specific to WorflowsWorkflow
 	visitor.replacePaths[".status.observedState.revisionId"] = "revision-id-placeholder"
 	visitor.replacePaths[".status.observedState.revisionCreateTime"] = mockgcpregistry.PlaceholderTimestamp
@@ -771,6 +804,11 @@ func buildKRMNormalizer(t *testing.T, u *unstructured.Unstructured, project test
 					needle := "contacts/" + tokens[len(tokens)-1]
 					visitor.stringTransforms = append(visitor.stringTransforms, func(path string, s string) string {
 						return strings.ReplaceAll(s, needle, "contacts/${contactId}")
+					})
+				case "executions":
+					needle := "executions/" + tokens[len(tokens)-1]
+					visitor.stringTransforms = append(visitor.stringTransforms, func(path string, s string) string {
+						return strings.ReplaceAll(s, needle, "executions/123456789")
 					})
 				case "rules":
 					// Get firewall policy id from firewall policy rule's externalRef and replace it
@@ -2080,6 +2118,14 @@ func normalizeHTTPResponses(t *testing.T, normalizer mockgcpregistry.Normalizer,
 		return s
 	})
 
+	// workflowexecutions
+	visitor.stringTransforms = append(visitor.stringTransforms, func(path string, s string) string {
+		if strings.Contains(s, "/executions/") {
+			return normalizeWorkflowExecution(s)
+		}
+		return s
+	})
+
 	// Run visitors
 	events.PrettifyJSON(func(requestURL string, obj map[string]any) {
 		if strings.Contains(requestURL, "metastore.googleapis.com") {
@@ -2363,4 +2409,12 @@ func normalizeMetastoreEndpointURI(s string) string {
 		return fmt.Sprintf("https://standalone-federation-%s-00000-0000000000-uc.a.run.app:443", matches[1])
 	}
 	return s
+}
+
+var (
+	workflowExecutionUUIDRegex = regexp.MustCompile(`/executions/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}`)
+)
+
+func normalizeWorkflowExecution(s string) string {
+	return workflowExecutionUUIDRegex.ReplaceAllString(s, "/executions/123456789")
 }
