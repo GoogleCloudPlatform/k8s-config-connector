@@ -180,6 +180,7 @@ func TestData_IsNonDeletable(t *testing.T) {
 		{kind: "TasksCMEKConfig", want: true},
 		{kind: "ObservabilitySetting", want: true},
 		{kind: "SecurityCenterManagementSecurityCenterService", want: true},
+		{kind: "ServiceManagementRollout", want: true},
 		{kind: "APIKeysKey", want: false},
 		{kind: "PrivateCACertificateAuthority", want: false},
 		{kind: "SecretManagerSecretVersion", want: false},

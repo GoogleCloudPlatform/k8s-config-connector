@@ -54,6 +54,19 @@
   - Documentation Links: Updated REST reference documentation links to `https://cloud.google.com/service-infrastructure/docs/service-management/reference/rest/v1/services.rollouts`, resolving `verify-resource-docs-link`.
   - Unsupported Types: Marked `unsupported-field-type` for `.spec.trafficPercentStrategy.percentages` (`map[string]double` / `map[string]float64`) as `deferred` pending generator support.
   - Test & Conformance: Added `apis/servicemanagement/v1alpha1/servicemanagementrollout_identity_test.go` verifying `GetIdentity` behavior (parent resolution, resourceID fallback, and externalRef verification). Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+- **Direct Controller, Fuzzer, and E2E Fixtures (Step 2)**:
+  - Controller Scaffolding: Generated deterministic direct controller (`servicemanagementrollout_controller.go`) and round-trip fuzzer (`servicemanagementrollout_fuzzer.generated.go`) with one-shot `controllerbuilder generate-controller` and `generate-fuzzer --prepopulate-resource`.
+  - GAPIC Client RPCs: `ServiceManagerClient` uses `GetServiceRollout` (`Find`), `CreateServiceRollout` LRO (`Create`), and `ListServiceRollouts`. Rollouts in Google Service Management are immutable historical records with no `UpdateServiceRollout` or `DeleteServiceRollout` RPCs.
+  - Delete Handling: `Delete` removes the finalizer without deleting the GCP resource, following canonical KCC direct controller patterns for non-deletable resources (`ExpectsNoDeleteRPC` added in `pkg/test/httplogreport/fixture/loader.go`).
+  - Update Handling: `Update` verifies spec immutability via `common.CompareGreenfieldSpec` and rejects any modifications.
+  - Export Support: Implemented `AdapterForURL` for `//servicemanagement.googleapis.com/services/{service}/rollouts/{rollout_id}`.
+  - Real GCP Testing & Live Actuation:
+    - Attempted live recording against real GCP project `cnrm-barni-4` using `hack/record-gcp` for both `servicemanagementrollout-minimal` and `servicemanagementrollout-maximal`.
+    - Live GCP `CreateServiceRollout` API requires deploying an existing service configuration (`google.api.Service`) via `traffic_percent_strategy` with non-empty percentages summing to 100%. `delete_service_strategy` is a read-only strategy created internally by GCP when deleting a service.
+    - Since `ServiceManagementService` is not yet available in KCC (issue #17731) to deploy service configs, and `spec.trafficPercentStrategy.percentages` was deferred in Step 1b pending generator `map[string]double` support, live GCP returns `400 Bad Request` (`Rollout '...' contains no rollout strategy.` or `invalid percentage distribution {}`).
+    - Following the pattern for resources blocked on live GCP (e.g. `LustreDirectoryPolicy`), minimal and maximal fixtures (`create.yaml`, `dependencies.yaml`, `_identities.yaml`) are scaffolded, while `_http.log` / `_http_report.md` will be captured once prerequisite service configurations or MockGCP alignment is available.
+    - Populated `ServiceManagementManagedService` `status.externalRef` injection in `pkg/cli/powertools/cais/cmd_test.go` so `TestGoldenIdentitiesYamlFiles` verifies CAIS URL resolution.
+
 
 
 ## Resource: ServiceManagementService
