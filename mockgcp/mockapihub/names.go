@@ -273,3 +273,38 @@ func (s *MockService) parsePluginInstanceName(name string) (*pluginInstanceName,
 		return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
 	}
 }
+
+type specName struct {
+	Project     *projects.ProjectData
+	Location    string
+	ApiName     string
+	VersionName string
+	SpecName    string
+}
+
+func (n *specName) String() string {
+	return "projects/" + n.Project.ID + "/locations/" + n.Location + "/apis/" + n.ApiName + "/versions/" + n.VersionName + "/specs/" + n.SpecName
+}
+
+// parseSpecName parses a string into a specName.
+// The expected form is projects/<projectID>/locations/<location>/apis/<apiName>/versions/<versionName>/specs/<specName>
+func (s *MockService) parseSpecName(name string) (*specName, error) {
+	tokens := strings.Split(name, "/")
+
+	if len(tokens) == 10 && tokens[0] == "projects" && tokens[2] == "locations" && tokens[4] == "apis" && tokens[6] == "versions" && tokens[8] == "specs" {
+		project, err := s.Projects.GetProjectByID(tokens[1])
+		if err != nil {
+			return nil, err
+		}
+
+		return &specName{
+			Project:     project,
+			Location:    tokens[3],
+			ApiName:     tokens[5],
+			VersionName: tokens[7],
+			SpecName:    tokens[9],
+		}, nil
+	} else {
+		return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
+	}
+}
