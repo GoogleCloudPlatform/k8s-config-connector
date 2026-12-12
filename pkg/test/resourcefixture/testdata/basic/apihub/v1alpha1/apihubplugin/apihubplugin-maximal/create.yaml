@@ -6,10 +6,14 @@ spec:
   projectRef:
     external: ${projectId}
   location: us-central1
-  resourceID: apihubplugin-max-${uniqueId}
   displayName: "Maximal Plugin"
-  type:
-    enumValues:
-      values:
-        - id: system-plugin-type
   description: "A description of the maximal plugin"
+  pluginCategory: API_GATEWAY
+  actionsConfig:
+    - id: sync-metadata
+      displayName: Sync Metadata
+      description: Action to sync metadata from AWS Bedrock AgentCore
+      triggerMode: API_HUB_SCHEDULE_TRIGGER
+  documentation:
+    externalURI: "https://cloud.google.com/apigee/docs/api-hub"
+  hostingService: {}

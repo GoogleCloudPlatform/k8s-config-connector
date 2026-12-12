@@ -54,6 +54,12 @@
 - **Solution**: Added `common.NormalizeGreenfieldReferences` in `AdapterForObject`. Attached the project `cnrm-barni-4` as an `APIHubRuntimeProjectAttachment` in `us-central1`. Configured `apihubplugininstance-minimal` using parent `system-api-gateway` and `apihubplugininstance-maximal` using parent `system-apigee-api-observations` (with `curationConfig: { curationType: DEFAULT_CURATION_FOR_API_METADATA }`), ensuring zero collision on `sourceProjectId`. Tested in-place mutation of `spec.displayName` in both fixtures. Recorded golden HTTP traffic (`_http.log`), audit probe logs, and generated object goldens using `hack/record-gcp` with `RECORD_AUDIT_PROBE=1`. Updated `alpha-missingfields.txt`.
 - **Impact**: Clean 7/7 HTTP lifecycle verification and successful round-trip fuzzing for `APIHubPluginInstance`.
 
+### 2026-12-12 Greenfield Direct Controller and E2E Fixtures for APIHubPlugin
+- **Context**: Greenfield Step 2 implementation of direct controller, round-trip fuzzer, and minimal/maximal E2E fixtures for APIHubPlugin.
+- **Problem**: The original `APIHubPluginSpec` hand-coded in June 2026 marked `type` as required and omitted `pluginCategory` and `actionsConfig`. Live GCP API Hub rejects user-created plugins that supply `type` (`Error 400: Invalid value specified for "plugin.type", reason: type should not be provided`), while requiring `plugin_category` and `actions_config`. Furthermore, `.build/googleapis.pb` vendored an antique 5-field `Plugin` proto schema, which caused V7 HTTP report validator to fail on `actionsConfig`.
+- **Solution**: Updated `APIHubPluginSpec` to make `type` optional and added `pluginCategory`, `actionsConfig`, and other proto fields (`hostingService`, `documentation`, `configTemplate`, `gatewayType`). Regenerated mappers and CRDs via `apis/apihub/generate.sh`. Generated deterministic direct controller `apihubplugin_controller.go` and round-trip fuzzer `apihubplugin_fuzzer.generated.go` under package `apihub`, removing the outdated handwritten controller subpackage. Added `google.cloud.apihub.v1.Plugin` to `protovalidate.go` to discard unknown proto fields from live GCP. Recorded authentic minimal and maximal real GCP E2E fixtures with `RECORD_AUDIT_PROBE=1` and updated `alpha-missingfields.txt`.
+- **Impact**: Full lifecycle reconciliation and E2E golden tests verified against real GCP with 7/7 HTTP lifecycle checks passing.
+
 
 
 

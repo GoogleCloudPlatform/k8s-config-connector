@@ -402,3 +402,19 @@ entries:
     status: resolved
     resolution: edited
     note: modeled as spec.parentRef (*APIHubVersionRef); removed ProjectRef and Location
+  - kind: APIHubPlugin
+    group: apihub.cnrm.cloud.google.com
+    field: .spec.configTemplate.authConfigTemplate.serviceAccount
+    reason: possible-reference-by-description
+    detail: the field name ends in serviceAccount
+    status: resolved
+    resolution: not-applicable
+    note: template configuration for plugin authentication, not a direct GCP service account reference
+  - kind: APIHubPlugin
+    group: apihub.cnrm.cloud.google.com
+    field: .spec.configTemplate.authConfigTemplate.serviceAccount.serviceAccount
+    reason: possible-reference-by-description
+    detail: the field name ends in serviceAccount
+    status: resolved
+    resolution: not-applicable
+    note: template configuration for plugin authentication, not a direct GCP service account reference
