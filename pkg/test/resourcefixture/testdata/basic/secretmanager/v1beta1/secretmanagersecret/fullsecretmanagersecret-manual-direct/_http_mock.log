@@ -661,7 +661,7 @@ Content-Type: application/json
     }
   },
   "rotation": {
-    "nextRotationTime": "2025-10-02T15:01:23Z",
+    "nextRotationTime": "2099-01-01T00:00:00Z",
     "rotationPeriod": "3600s"
   },
   "topics": [
@@ -708,7 +708,7 @@ X-Xss-Protection: 0
     }
   },
   "rotation": {
-    "nextRotationTime": "2025-10-02T15:01:23Z",
+    "nextRotationTime": "2099-01-01T00:00:00Z",
     "rotationPeriod": "3600s"
   },
   "topics": [
@@ -759,7 +759,7 @@ X-Xss-Protection: 0
     }
   },
   "rotation": {
-    "nextRotationTime": "2025-10-02T15:01:23Z",
+    "nextRotationTime": "2099-01-01T00:00:00Z",
     "rotationPeriod": "3600s"
   },
   "topics": [
@@ -801,7 +801,7 @@ Content-Type: application/json
     }
   },
   "rotation": {
-    "nextRotationTime": "2025-10-03T15:01:23Z",
+    "nextRotationTime": "2099-01-02T00:00:00Z",
     "rotationPeriod": "7200s"
   },
   "topics": [
@@ -849,7 +849,7 @@ X-Xss-Protection: 0
     }
   },
   "rotation": {
-    "nextRotationTime": "2025-10-03T15:01:23Z",
+    "nextRotationTime": "2099-01-02T00:00:00Z",
     "rotationPeriod": "7200s"
   },
   "topics": [
@@ -902,7 +902,7 @@ X-Xss-Protection: 0
     }
   },
   "rotation": {
-    "nextRotationTime": "2025-10-03T15:01:23Z",
+    "nextRotationTime": "2099-01-02T00:00:00Z",
     "rotationPeriod": "7200s"
   },
   "topics": [
@@ -955,7 +955,7 @@ X-Xss-Protection: 0
     }
   },
   "rotation": {
-    "nextRotationTime": "2025-10-03T15:01:23Z",
+    "nextRotationTime": "2099-01-02T00:00:00Z",
     "rotationPeriod": "7200s"
   },
   "topics": [

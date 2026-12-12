@@ -729,6 +729,10 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		delete(v, "oldestVersionTime")
 		delete(v, "maxExpireTime")
 		delete(v, "activityDataRetentionPeriodDays")
+		// SecretManagerSecret: state is returned by real GCP for Secret but is not in the current secretmanagerpb.Secret protobuf
+		if name, ok := v["name"].(string); ok && strings.Contains(name, "/secrets/") && !strings.Contains(name, "/versions/") {
+			delete(v, "state")
+		}
 		// Workstations: workstationAuthorizationUrl is returned by real GCP but not in current workstationspb.WorkstationCluster protobuf
 		delete(v, "workstationAuthorizationUrl")
 		// LoggingSetting: loggingServiceAccountId is returned by real GCP but not in current loggingpb.Settings protobuf

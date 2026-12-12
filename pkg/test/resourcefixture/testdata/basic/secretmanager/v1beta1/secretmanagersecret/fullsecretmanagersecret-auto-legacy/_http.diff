@@ -6,19 +6,31 @@
 < POST https://secretmanager.googleapis.com/v1/projects/${projectId}/secrets?alt=json&secretId=secretmanagersecret-${uniqueId}
 ---
 > POST https://secretmanager.googleapis.com/v1/projects/${projectId}/secrets?%24alt=json%3Benum-encoding%3Dint&secretId=secretmanagersecret-${uniqueId}
-447c447
+438c438
+<   "state": "STATE_ACTIVE",
+---
+>   "state": 1,
+448c448
 < GET https://secretmanager.googleapis.com/v1/projects/${projectId}/secrets/secretmanagersecret-${uniqueId}?alt=json
 ---
 > GET https://secretmanager.googleapis.com/v1/projects/${projectId}/secrets/secretmanagersecret-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-489c489
+481c481
+<   "state": "STATE_ACTIVE",
+---
+>   "state": 1,
+491c491
 < PATCH https://secretmanager.googleapis.com/v1/projects/${projectId}/secrets/secretmanagersecret-${uniqueId}?alt=json&updateMask=labels%2Cannotations%2Ctopics%2CexpireTime%2Crotation
 ---
 > PATCH https://secretmanager.googleapis.com/v1/projects/${projectId}/secrets/secretmanagersecret-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=annotations%2CexpireTime%2Clabels%2Crotation.nextRotationTime%2Ctopics
-496a497
+498a499
 >   "etag": "abcdef0123A=",
-503a505
+505a507
 >   "name": "projects/${projectId}/secrets/secretmanagersecret-${uniqueId}",
-603c605,649
+552c554
+<   "state": "STATE_ACTIVE",
+---
+>   "state": 1,
+607c609,654
 < DELETE https://secretmanager.googleapis.com/v1/projects/${projectId}/secrets/secretmanagersecret-${uniqueId}?alt=json
 ---
 > GET https://secretmanager.googleapis.com/v1/projects/${projectId}/secrets/secretmanagersecret-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
@@ -53,9 +65,10 @@
 >     "automatic": {}
 >   },
 >   "rotation": {
->     "nextRotationTime": "2025-10-03T15:01:23Z",
+>     "nextRotationTime": "2099-01-02T00:00:00Z",
 >     "rotationPeriod": "3600s"
 >   },
+>   "state": 1,
 >   "topics": [
 >     {
 >       "name": "projects/${projectId}/topics/topic-2-${uniqueId}"
