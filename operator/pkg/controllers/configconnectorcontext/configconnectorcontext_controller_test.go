@@ -39,7 +39,9 @@ import (
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/types"
+	"k8s.io/apimachinery/pkg/util/intstr"
 	"k8s.io/client-go/dynamic"
+	"k8s.io/utils/ptr"
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/event"
@@ -1745,7 +1747,7 @@ func TestEnqueueAllConfigConnectorContexts(t *testing.T) {
 	defer stop()
 	c := mgr.GetClient()
 
-	for _, ns := range []string{"team-a", "team-b"} {
+	for _, ns := range []string{"team-c", "team-a", "team-b"} {
 		testcontroller.EnsureNamespaceExists(c, ns)
 		ccc := &corev1beta1.ConfigConnectorContext{
 			ObjectMeta: metav1.ObjectMeta{
@@ -1763,8 +1765,14 @@ func TestEnqueueAllConfigConnectorContexts(t *testing.T) {
 
 	r := newConfigConnectorReconciler(c)
 	reqs := r.enqueueAllConfigConnectorContexts(ctx, &corev1beta1.ConfigConnector{})
-	if len(reqs) != 2 {
-		t.Fatalf("expected 2 reconcile requests, got %d", len(reqs))
+	wantNamespaces := []string{"team-a", "team-b", "team-c"}
+	if len(reqs) != len(wantNamespaces) {
+		t.Fatalf("expected %d reconcile requests, got %d", len(wantNamespaces), len(reqs))
+	}
+	for i, wantNS := range wantNamespaces {
+		if reqs[i].Namespace != wantNS {
+			t.Errorf("reqs[%d].Namespace = %q, want %q (sorted deterministic order)", i, reqs[i].Namespace, wantNS)
+		}
 	}
 }
 
@@ -1947,6 +1955,42 @@ func TestConfigConnectorConfigHashChangedPredicate(t *testing.T) {
 	}
 	if !pred.Delete(event.DeleteEvent{Object: ccWithLease}) {
 		t.Errorf("expected DeleteFunc=true when MultiClusterLease is configured")
+	}
+
+	// 7. RolloutStrategy-only lifecycle must NOT trigger reconcile (Create/Update/Delete)
+	ccOnlyRollout := emptyCC.DeepCopy()
+	ccOnlyRollout.ResourceVersion = "20"
+	ccOnlyRollout.Spec.Experiments = &corev1beta1.CCExperiments{
+		RolloutStrategy: &corev1beta1.RolloutStrategy{
+			MaxUnavailable: ptr.To(intstr.FromInt32(2)),
+		},
+	}
+	if pred.Create(event.CreateEvent{Object: ccOnlyRollout}) {
+		t.Errorf("expected CreateFunc=false when only rolloutStrategy is configured")
+	}
+	if pred.Delete(event.DeleteEvent{Object: ccOnlyRollout}) {
+		t.Errorf("expected DeleteFunc=false when only rolloutStrategy is configured")
+	}
+	if pred.Update(event.UpdateEvent{ObjectOld: emptyCC, ObjectNew: ccOnlyRollout}) {
+		t.Errorf("expected UpdateFunc=false when adding rolloutStrategy alone")
+	}
+
+	baseWithRollout := baseCC.DeepCopy()
+	baseWithRollout.ResourceVersion = "21"
+	baseWithRollout.Spec.Experiments.RolloutStrategy = &corev1beta1.RolloutStrategy{
+		MaxUnavailable: ptr.To(intstr.FromString("25%")),
+	}
+	if pred.Update(event.UpdateEvent{ObjectOld: baseCC, ObjectNew: baseWithRollout}) {
+		t.Errorf("expected UpdateFunc=false when adding rolloutStrategy alongside unchanged resourceSettings")
+	}
+	baseWithTunedRollout := baseWithRollout.DeepCopy()
+	baseWithTunedRollout.ResourceVersion = "22"
+	baseWithTunedRollout.Spec.Experiments.RolloutStrategy.MaxUnavailable = ptr.To(intstr.FromString("100%"))
+	if pred.Update(event.UpdateEvent{ObjectOld: baseWithRollout, ObjectNew: baseWithTunedRollout}) {
+		t.Errorf("expected UpdateFunc=false when tuning rolloutStrategy.maxUnavailable")
+	}
+	if pred.Update(event.UpdateEvent{ObjectOld: baseWithTunedRollout, ObjectNew: baseCC}) {
+		t.Errorf("expected UpdateFunc=false when removing rolloutStrategy")
 	}
 }
 
