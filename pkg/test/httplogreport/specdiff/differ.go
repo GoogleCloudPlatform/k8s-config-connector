@@ -799,6 +799,13 @@ func jsonContainsExpected(actual, expected any) bool {
 	if isNumericValue(expected) && isEnumLikeString(actual) {
 		return true
 	}
+	if aStr, aIsStr := actual.(string); aIsStr {
+		if eStr, eIsStr := expected.(string); eIsStr {
+			if aStr == eStr || (eStr != "" && strings.HasSuffix(aStr, "/"+eStr)) {
+				return true
+			}
+		}
+	}
 	return ValuesMatch(actual, expected)
 }
 

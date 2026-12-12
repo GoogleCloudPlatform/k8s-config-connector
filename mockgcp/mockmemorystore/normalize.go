@@ -15,6 +15,8 @@
 package mockmemorystore
 
 import (
+	"fmt"
+	"net"
 	"strings"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockgcpregistry"
@@ -23,7 +25,8 @@ import (
 var _ mockgcpregistry.SupportsNormalization = &MockService{}
 
 const (
-	PlaceholderUID = "11111111-1111-1111-1111-111111111111"
+	PlaceholderUID                = "11111111-1111-1111-1111-111111111111"
+	PlaceholderMaintenanceVersion = "MEMORYSTORE_20260101_01_01"
 )
 
 func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.NormalizingVisitor) {
@@ -61,11 +64,197 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	replacements.ReplacePath(".response.backupFiles[].createTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".instanceUid", PlaceholderUID)
 	replacements.ReplacePath(".encryptionInfo.lastUpdateTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".response.encryptionInfo.lastUpdateTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".status.observedState.encryptionInfo.lastUpdateTime", mockgcpregistry.PlaceholderTimestamp)
 
+	// Maintenance versions
+	replacements.ReplacePath(".effectiveMaintenanceVersion", PlaceholderMaintenanceVersion)
+	replacements.ReplacePath(".response.effectiveMaintenanceVersion", PlaceholderMaintenanceVersion)
+	replacements.ReplacePath(".status.observedState.effectiveMaintenanceVersion", PlaceholderMaintenanceVersion)
+	replacements.RemovePath(".availableMaintenanceVersions")
+	replacements.RemovePath(".response.availableMaintenanceVersions")
+	replacements.RemovePath(".status.observedState.availableMaintenanceVersions")
+
+	// Sort connections slice to ensure deterministic comparison
+	replacements.SortSlice(".endpoints[].connections")
+	replacements.SortSlice(".response.endpoints[].connections")
+	replacements.SortSlice(".status.observedState.endpoints[].connections")
+
+	// Normalize activeZones for MULTI_ZONE when zones is unset in HTTP payloads
+	transformZoneDistributionConfig := func(m map[string]any) {
+		isMultiZone := false
+		switch mode := m["mode"].(type) {
+		case string:
+			if mode == "MULTI_ZONE" {
+				isMultiZone = true
+			}
+		case float64:
+			if int(mode) == 1 { // pb.ZoneDistributionConfig_MULTI_ZONE
+				isMultiZone = true
+			}
+		case int:
+			if mode == 1 {
+				isMultiZone = true
+			}
+		}
+		if !isMultiZone {
+			return
+		}
+		if zones, ok := m["zones"].([]any); ok && len(zones) > 0 {
+			return
+		}
+		var firstZone string
+		switch az := m["activeZones"].(type) {
+		case []any:
+			if len(az) > 1 {
+				if s, ok := az[0].(string); ok {
+					firstZone = s
+				}
+			}
+		case []string:
+			if len(az) > 1 {
+				firstZone = az[0]
+			}
+		}
+		if firstZone == "" {
+			return
+		}
+		lastDash := strings.LastIndex(firstZone, "-")
+		if lastDash == -1 {
+			return
+		}
+		location := firstZone[:lastDash]
+		m["activeZones"] = []any{
+			fmt.Sprintf("%s-a", location),
+			fmt.Sprintf("%s-b", location),
+		}
+	}
+	replacements.TransformObject(".zoneDistributionConfig", transformZoneDistributionConfig)
+	replacements.TransformObject(".response.zoneDistributionConfig", transformZoneDistributionConfig)
+
+	// Normalize status.observedState.zoneDistributionConfig.activeZones for KRM objects when spec.zoneDistributionConfig does not specify SINGLE_ZONE or explicit zones
+	transformKRMActiveZones := func(root map[string]any) {
+		status, ok := root["status"].(map[string]any)
+		if !ok {
+			return
+		}
+		observedState, ok := status["observedState"].(map[string]any)
+		if !ok {
+			return
+		}
+		zdcObserved, ok := observedState["zoneDistributionConfig"].(map[string]any)
+		if !ok {
+			return
+		}
+		if spec, ok := root["spec"].(map[string]any); ok {
+			if zdcSpec, ok := spec["zoneDistributionConfig"].(map[string]any); ok {
+				if mode, ok := zdcSpec["mode"].(string); ok && mode == "SINGLE_ZONE" {
+					return
+				}
+				if zones, ok := zdcSpec["zones"].([]any); ok && len(zones) > 0 {
+					return
+				}
+			}
+		}
+		var firstZone string
+		switch az := zdcObserved["activeZones"].(type) {
+		case []any:
+			if len(az) > 1 {
+				if s, ok := az[0].(string); ok {
+					firstZone = s
+				}
+			}
+		case []string:
+			if len(az) > 1 {
+				firstZone = az[0]
+			}
+		}
+		if firstZone == "" {
+			return
+		}
+		lastDash := strings.LastIndex(firstZone, "-")
+		if lastDash == -1 {
+			return
+		}
+		location := firstZone[:lastDash]
+		zdcObserved["activeZones"] = []any{
+			fmt.Sprintf("%s-a", location),
+			fmt.Sprintf("%s-b", location),
+		}
+	}
+	replacements.TransformObject("", transformKRMActiveZones)
 }
 
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {
 	if strings.Contains(event.URL(), "https://memorystore.googleapis.com") || strings.HasPrefix(event.URL(), "https://memorystore.mtls.googleapis.com") {
+
+		var responseObj struct {
+			Endpoints []struct {
+				Connections []struct {
+					PscAutoConnection *struct {
+						IPAddress         string `json:"ipAddress"`
+						ServiceAttachment string `json:"serviceAttachment"`
+					} `json:"pscAutoConnection"`
+					PscConnection *struct {
+						IPAddress         string `json:"ipAddress"`
+						ServiceAttachment string `json:"serviceAttachment"`
+					} `json:"pscConnection"`
+				} `json:"connections"`
+			} `json:"endpoints"`
+			Response *struct {
+				Endpoints []struct {
+					Connections []struct {
+						PscAutoConnection *struct {
+							IPAddress         string `json:"ipAddress"`
+							ServiceAttachment string `json:"serviceAttachment"`
+						} `json:"pscAutoConnection"`
+						PscConnection *struct {
+							IPAddress         string `json:"ipAddress"`
+							ServiceAttachment string `json:"serviceAttachment"`
+						} `json:"pscConnection"`
+					} `json:"connections"`
+				} `json:"endpoints"`
+			} `json:"response"`
+		}
+		if ok := event.ParseResponseInto(&responseObj); ok {
+			endpoints := responseObj.Endpoints
+			if responseObj.Response != nil && len(responseObj.Response.Endpoints) > 0 {
+				endpoints = responseObj.Response.Endpoints
+			}
+			seenIPs := make(map[string]string)
+			for _, ep := range endpoints {
+				for _, conn := range ep.Connections {
+					if conn.PscAutoConnection != nil {
+						ip := conn.PscAutoConnection.IPAddress
+						sa := conn.PscAutoConnection.ServiceAttachment
+						if ip != "" && net.ParseIP(ip) != nil {
+							target := "${ipAddress}"
+							if strings.HasSuffix(sa, "-2") {
+								target = "${ipAddress}-2"
+							}
+							if existing, ok := seenIPs[ip]; !ok {
+								seenIPs[ip] = target
+								replacements.ReplaceStringValue(ip, target)
+							} else if existing != target {
+								// Do not register conflicting replacement
+							}
+						}
+					}
+					if conn.PscConnection != nil {
+						ip := conn.PscConnection.IPAddress
+						if ip != "" && net.ParseIP(ip) != nil {
+							target := "${ipAddress}"
+							if existing, ok := seenIPs[ip]; !ok {
+								seenIPs[ip] = target
+								replacements.ReplaceStringValue(ip, target)
+							} else if existing != target {
+								// Do not register conflicting replacement
+							}
+						}
+					}
+				}
+			}
+		}
 
 		event.VisitResponseStringValues(func(path string, value string) {
 			switch path {
@@ -103,21 +292,6 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 				}
 				if strings.HasSuffix(path, ".pscConnectionId") {
 					replacements.ReplaceStringValue(value, "${pscConnectionId}")
-				}
-				if strings.HasSuffix(path, ".ipAddress") {
-					if strings.Contains(value, ".") {
-						if strings.HasSuffix(value, ".22") || strings.HasSuffix(value, ".2") {
-							replacements.ReplaceStringValue(value, "${ipAddress}-2")
-						} else {
-							replacements.ReplaceStringValue(value, "${ipAddress}")
-						}
-					} else if strings.Contains(value, ":") {
-						if strings.HasSuffix(value, ":22") || strings.HasSuffix(value, ":2") {
-							replacements.ReplaceStringValue(value, "${ipAddress}-2")
-						} else {
-							replacements.ReplaceStringValue(value, "${ipAddress}")
-						}
-					}
 				}
 			}
 		})

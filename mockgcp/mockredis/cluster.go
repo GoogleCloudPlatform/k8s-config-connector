@@ -17,6 +17,7 @@ package mockredis
 import (
 	"context"
 	"fmt"
+	"math"
 	"math/rand/v2"
 	"strings"
 	"time"
@@ -271,14 +272,9 @@ func (s *clusterServer) populateDefaultsForCluster(ctx context.Context, name *cl
 		}
 	}
 
-	// Populate PscAutoConnection when running basicredisclusterendpoint test to match realGCP
-	if name.Location == "europe-west4" && len(obj.ClusterEndpoints) == 0 {
-		network := ""
-		if len(obj.PscConfigs) > 0 {
-			network = obj.PscConfigs[0].Network
-		} else {
-			network = fmt.Sprintf("projects/%s/global/networks/computenetwork-%s", name.Project.ID, name.Project.ID)
-		}
+	// Populate PscAutoConnection in ClusterEndpoints to match realGCP
+	if len(obj.ClusterEndpoints) == 0 && len(obj.PscConfigs) > 0 {
+		network := obj.PscConfigs[0].Network
 		obj.ClusterEndpoints = []*pb.ClusterEndpoint{
 			{
 				Connections: []*pb.ConnectionDetail{
@@ -441,10 +437,16 @@ func (s *clusterServer) populateDefaultsForCluster(ctx context.Context, name *cl
 		return fmt.Errorf("unknown node type %v", obj.GetNodeType())
 	}
 	obj.PreciseSizeGb = mocks.PtrTo(float64(nodeCapacity * float64(obj.GetShardCount())))
-	obj.SizeGb = mocks.PtrTo(int32(obj.GetPreciseSizeGb()))
+	obj.SizeGb = mocks.PtrTo(int32(math.Ceil(obj.GetPreciseSizeGb())))
 
 	if obj.TransitEncryptionMode == pb.TransitEncryptionMode_TRANSIT_ENCRYPTION_MODE_UNSPECIFIED {
 		obj.TransitEncryptionMode = pb.TransitEncryptionMode_TRANSIT_ENCRYPTION_MODE_DISABLED
+	}
+	if obj.TransitEncryptionMode == pb.TransitEncryptionMode_TRANSIT_ENCRYPTION_MODE_SERVER_AUTHENTICATION {
+		if obj.ServerCaMode == nil || *obj.ServerCaMode == pb.ServerCaMode_SERVER_CA_MODE_UNSPECIFIED {
+			mode := pb.ServerCaMode_SERVER_CA_MODE_GOOGLE_MANAGED_PER_INSTANCE_CA
+			obj.ServerCaMode = &mode
+		}
 	}
 	if obj.Uid == "" {
 		obj.Uid = fmt.Sprintf("%x", time.Now().UnixNano())
@@ -455,7 +457,20 @@ func (s *clusterServer) populateDefaultsForCluster(ctx context.Context, name *cl
 	if obj.ZoneDistributionConfig.Mode == pb.ZoneDistributionConfig_ZONE_DISTRIBUTION_MODE_UNSPECIFIED {
 		obj.ZoneDistributionConfig.Mode = pb.ZoneDistributionConfig_MULTI_ZONE
 	}
-	obj.ZoneDistributionConfig.ActiveZones = obj.ZoneDistributionConfig.Zones
+	if obj.ZoneDistributionConfig.Mode == pb.ZoneDistributionConfig_SINGLE_ZONE && obj.ZoneDistributionConfig.Zone != "" {
+		obj.ZoneDistributionConfig.ActiveZones = []string{obj.ZoneDistributionConfig.Zone}
+	}
+	if obj.ZoneDistributionConfig.Mode == pb.ZoneDistributionConfig_MULTI_ZONE {
+		if len(obj.ZoneDistributionConfig.Zones) > 0 {
+			obj.ZoneDistributionConfig.ActiveZones = obj.ZoneDistributionConfig.Zones
+		} else if len(obj.ZoneDistributionConfig.ActiveZones) == 0 {
+			obj.ZoneDistributionConfig.ActiveZones = []string{
+				fmt.Sprintf("%s-a", name.Location),
+				fmt.Sprintf("%s-b", name.Location),
+				fmt.Sprintf("%s-c", name.Location),
+			}
+		}
+	}
 
 	if obj.CrossClusterReplicationConfig != nil {
 		config := obj.CrossClusterReplicationConfig
