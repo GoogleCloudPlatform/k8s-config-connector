@@ -161,6 +161,7 @@ func TestData_IsNonDeletable(t *testing.T) {
 		{kind: "BigQueryReservationBIReservation", want: true},
 		{kind: "CCInsightsEncryptionSpec", want: true},
 		{kind: "CCInsightsSetting", want: true},
+		{kind: "ComputeSnapshotSetting", want: true},
 		{kind: "DataformConfig", want: true},
 		{kind: "DialogflowCXGenerativeSetting", want: true},
 		{kind: "DiscoveryEngineACLConfig", want: true},

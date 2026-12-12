@@ -1,5 +1,19 @@
 # Compute Service Journals
 
+### [2026-12-12] Greenfield Step 3: Implement MockGCP and Alignment for ComputeSnapshotSetting
+- **Context**: Implemented MockGCP service and test alignment for `ComputeSnapshotSetting` (issue #17990) under `compute.cnrm.cloud.google.com/v1alpha1` following Greenfield Step 3 (`kcc-direct-mockgcp-implementer/SKILL.md`).
+- **Mock Service Implementation**:
+  - Implemented `SnapshotSettingsV1` in `mockgcp/mockcompute/computesnapshotsettings.go` implementing `pb.SnapshotSettingsServiceServer` (`Get` and `Patch`).
+  - Stored resource under FQN `projects/{project}/global/snapshotSettings`.
+  - Default state returns `storageLocation.policy = "NEAREST_MULTI_REGION"`.
+  - In `Patch`, cloned existing settings, applied `snapshotSettingsResource.storageLocation`, and triggered a global long-running operation (`startGlobalLRO`) with `operationType: "update"`.
+  - Handled `accessLocation: {}` returned by Compute Engine REST API via HTTP response capture in `mockgcp/mockcompute/service.go`.
+- **E2E & Mock Alignment**:
+  - Registered `ComputeSnapshotSetting` in `config/tests/samples/create/harness.go` under supported mockgcp kinds.
+  - Successfully generated matched `_http_mock.log` for both `computesnapshotsetting-minimal` and `computesnapshotsetting-maximal` fixtures.
+  - Kept authentic real-GCP baseline files (`_http.log`, golden objects) untouched.
+  - Verified `./dev/ci/presubmits/tests-e2e-fixtures-suite compute` passes all 222 tests including re-reconciliation.
+
 ### [2026-12-12] Greenfield Step 2: Implement direct controller, E2E fixtures, and fuzzer for ComputeInstanceSetting
 - **Context**: Implemented direct controller, round-trip fuzzer, and real-GCP recorded E2E fixtures for `ComputeInstanceSetting` (issue #17956) under `apis/compute/v1alpha1/` following Greenfield Step 2 (`generated/SKILL.md`).
 - **Implementation & Controller Design**:
@@ -1108,5 +1122,20 @@
   - Verified `apis/compute/generate.sh` idempotency.
   - Verified `dev/tasks/build-release-bundle` successfully excludes unverified `ComputeSnapshotSetting`.
   - All tests in `apis/compute/...`, `pkg/controller/direct/compute/...`, `pkg/gcpurls/...`, and `tests/apichecks/...` passed cleanly.
+
+### [2026-12-12] Greenfield: Implement direct controller, E2E fixtures, and fuzzer for ComputeSnapshotSetting
+- **Context**: Implementing Greenfield Step 2 direct controller, fuzzer, and E2E fixtures for `ComputeSnapshotSetting` (issue #17915).
+- **Controller Implementation & Singleton Lifecycle**:
+  - Generated controller and fuzzer using one-shot commands: `controllerbuilder generate-controller` and `generate-fuzzer` with `--service google.cloud.compute.v1`, `--api-version compute.cnrm.cloud.google.com/v1alpha1`, `--prepopulate-resource`, and `--resource ComputeSnapshotSetting:SnapshotSettings`.
+  - Registered `ComputeSnapshotSetting` in `pkg/controller/resourceconfig/static_config.go` with `DefaultController: k8s.ReconcilerTypeDirect`.
+  - `SnapshotSettings` is a singleton resource per GCP project located at `projects/{project}/global/snapshotSettings`. It is acquired via `Get` and updated via `Patch`. Compute Engine does not support a `Delete` RPC for `SnapshotSettings`.
+  - Configured `Delete` to remove finalizers cleanly without deleting the underlying GCP resource. Added `ComputeSnapshotSetting` to `IsNonDeletable` in `pkg/test/httplogreport/fixture/loader.go`.
+- **Fuzzer**:
+  - Added `f.Unimplemented_NotYetTriaged(".access_location")` to `computesnapshotsetting_fuzzer.generated.go` because `AccessLocation` was omitted during types judgement (unsupported in API or output-only).
+  - Round-trip fuzzer passed 200 iterations cleanly.
+- **E2E Golden Recordings**:
+  - Created `computesnapshotsetting-minimal` and `computesnapshotsetting-maximal` fixtures under `pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computesnapshotsetting/`.
+  - Recorded golden HTTP logs (`_http.log`), reports (`_http_report.md`), golden objects, and audit probes against real GCP project `cnrm-barni-4`. All 7 lifecycle checks passed.
+  - Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
 
 

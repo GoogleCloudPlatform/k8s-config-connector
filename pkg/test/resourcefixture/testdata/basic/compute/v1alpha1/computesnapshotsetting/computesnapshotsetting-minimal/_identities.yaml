@@ -1,0 +1,6 @@
+- caisURL: //compute.googleapis.com/projects/${projectId}/global/snapshotSettings
+  group: compute.cnrm.cloud.google.com
+  kind: ComputeSnapshotSetting
+  name: computesnapshotsetting-minimal-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1
