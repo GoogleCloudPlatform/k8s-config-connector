@@ -73,5 +73,23 @@
   - Added `ServiceManagementService` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle` in strict alphabetical order.
   - Added `apis/servicemanagement/v1alpha1/recursive.go` defining recursive types `BackendRule`, `Page`, and `HTTPRule` with kubebuilder annotations (`XPreserveUnknownFields` and `Type=object` on `BackendRule.OverridesByRequestProtocol`, and `items:XPreserveUnknownFields` and `items:Type=object` on `Page.Subpages` and `HTTPRule.AdditionalBindings`) to produce valid OpenAPI v3 schemas without empty items/additionalProperties.
   - Recorded untriaged fields in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`, recursive type cycles in `tests/apichecks/testdata/exceptions/recursivetypes.txt`, and opened entries in `apis/servicemanagement/judgement_queue.yaml` for Step 1b triage.
+- **Judgement Queue Triage and Finalization (Step 1b)**:
+  - Parent & Hierarchy: `ServiceManagementService` represents a Service Configuration resource in Google Service Management (`services/{service}/configs/{config}`). Modeled parent as required immutable `spec.parentRef` (`*ServiceManagementManagedServiceRef`) and removed `projectRef` and `location` (not regional/multi-tenant), resolving `identity-root-unknown` and `location-parent-unknown`.
+  - Identity & URL Pattern: Passed `--pattern ServiceManagementService=services/{service}/configs/{config}` to `generate-identity` in `apis/servicemanagement/generate.sh`, resolving `identity-multi-pattern` matching CAIS template format.
+  - References:
+    - Converted `spec.producerProjectID` (`*string`) to `ProducerProjectRef` (`*refsv1beta1.ProjectRef`) referencing the owning GCP project.
+    - Converted `spec.usage.producerNotificationChannel` (`*string`) to `ProducerNotificationChannelRef` (`*pubsubv1beta1.PubSubTopicRef`) referencing Google Cloud Pub/Sub topics.
+    - Triaged `spec.authentication.rules[].requirements[].providerID` as `not-applicable` because it references local provider ID defined in `spec.authentication.providers`.
+    - Recorded `spec.monitoredResources[].name` in `tests/apichecks/testdata/exceptions/refs_deferred.txt` as `MonitoredResourceDescriptor` is an embedded descriptor definition without a KCC resource or Ref type.
+  - Deprecated Fields Removed:
+    - Removed `MinDeadline` from `BackendRule` in `apis/servicemanagement/v1alpha1/recursive.go` and updated `servicemanagementservice_mapper.go`.
+    - Moved `MetricDescriptor_MetricDescriptorMetadata` to `servicemanagementservice_types.go` without deprecated `LaunchStage` and updated mapper.
+    - Moved `CommonLanguageSettings` to `servicemanagementservice_types.go` without deprecated `ReferenceDocsURI` (affecting all 8 language settings).
+  - Output-Only & ObservedState:
+    - Moved output-only field `SourceInfo` from `Spec` to `ObservedState`, resolving `well-known-output-only-pattern-in-comment`.
+    - Confirmed `ID` is server-populated/tracked output state in `ObservedState`, resolving `server-set-field-placed`.
+  - Documentation Links: Updated REST reference documentation links to `https://cloud.google.com/service-infrastructure/docs/service-management/reference/rest/v1/services.configs` and service docs to `https://cloud.google.com/service-infrastructure/docs/service-management/reference/rest`.
+  - Mappers: Provided explicit `ServiceManagementServiceSpec_FromProto`/`ToProto` and `Usage_FromProto`/`ToProto` in `servicemanagementservice_mapper.go` to handle `ProducerProjectRef` and `ProducerNotificationChannelRef` mapping.
+  - Tests: Added `apis/servicemanagement/v1alpha1/servicemanagementservice_identity_test.go` testing `GetIdentity` (parent resolution, resourceID fallback, and externalRef verification).
 
 

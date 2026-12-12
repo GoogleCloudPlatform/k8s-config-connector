@@ -347,6 +347,8 @@ type ClientLibrarySettings struct {
 	GoSettings *GoSettings `json:"goSettings,omitempty"`
 }
 
+/* found existing non-generated go type "CommonLanguageSettings", skipping
+
 // +kcc:proto=google.api.CommonLanguageSettings
 type CommonLanguageSettings struct {
 	// Link to automatically generated reference documentation.  Example:
@@ -362,6 +364,7 @@ type CommonLanguageSettings struct {
 	// +kcc:proto:field=google.api.CommonLanguageSettings.selective_gapic_generation
 	SelectiveGapicGeneration *SelectiveGapicGeneration `json:"selectiveGapicGeneration,omitempty"`
 }
+*/
 
 // +kcc:proto=google.api.Context
 type Context struct {
@@ -1100,6 +1103,8 @@ type MetricDescriptor struct {
 	MonitoredResourceTypes []string `json:"monitoredResourceTypes,omitempty"`
 }
 
+/* found existing non-generated go type "MetricDescriptor_MetricDescriptorMetadata", skipping
+
 // +kcc:proto=google.api.MetricDescriptor.MetricDescriptorMetadata
 type MetricDescriptor_MetricDescriptorMetadata struct {
 	// Deprecated. Must use the
@@ -1125,6 +1130,7 @@ type MetricDescriptor_MetricDescriptorMetadata struct {
 	// +kcc:proto:field=google.api.MetricDescriptor.MetricDescriptorMetadata.time_series_resource_hierarchy_level
 	TimeSeriesResourceHierarchyLevel []string `json:"timeSeriesResourceHierarchyLevel,omitempty"`
 }
+*/
 
 // +kcc:proto=google.api.MetricRule
 type MetricRule struct {
@@ -1726,6 +1732,8 @@ type SystemParameters struct {
 	Rules []SystemParameterRule `json:"rules,omitempty"`
 }
 
+/* found existing non-generated go type "Usage", skipping
+
 // +kcc:proto=google.api.Usage
 type Usage struct {
 	// Requirements that must be satisfied before a consumer project can use the
@@ -1757,6 +1765,7 @@ type Usage struct {
 	// +kcc:proto:field=google.api.Usage.producer_notification_channel
 	ProducerNotificationChannel *string `json:"producerNotificationChannel,omitempty"`
 }
+*/
 
 // +kcc:proto=google.api.UsageRule
 type UsageRule struct {

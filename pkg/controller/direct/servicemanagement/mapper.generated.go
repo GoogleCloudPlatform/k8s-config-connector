@@ -198,7 +198,7 @@ func BackendRule_FromProto(mapCtx *direct.MapContext, in *serviceconfigpb.Backen
 	out.Selector = direct.LazyPtr(in.GetSelector())
 	out.Address = direct.LazyPtr(in.GetAddress())
 	out.Deadline = direct.LazyPtr(in.GetDeadline())
-	out.MinDeadline = direct.LazyPtr(in.GetMinDeadline())
+	// MISSING: MinDeadline
 	out.OperationDeadline = direct.LazyPtr(in.GetOperationDeadline())
 	out.PathTranslation = direct.Enum_FromProto(mapCtx, in.GetPathTranslation())
 	out.JwtAudience = direct.LazyPtr(in.GetJwtAudience())
@@ -227,7 +227,7 @@ found existing non-generated mapping function "BackendRule_ToProto", skipping
 		out.Selector = direct.ValueOf(in.Selector)
 		out.Address = direct.ValueOf(in.Address)
 		out.Deadline = direct.ValueOf(in.Deadline)
-		out.MinDeadline = direct.ValueOf(in.MinDeadline)
+		// MISSING: MinDeadline
 		out.OperationDeadline = direct.ValueOf(in.OperationDeadline)
 		out.PathTranslation = direct.Enum_ToProto[serviceconfigpb.BackendRule_PathTranslation](mapCtx, in.PathTranslation)
 		if oneof := BackendRule_JwtAudience_ToProto(mapCtx, in.JwtAudience); oneof != nil {
@@ -333,7 +333,7 @@ func CommonLanguageSettings_FromProto(mapCtx *direct.MapContext, in *annotations
 		return nil
 	}
 	out := &krm.CommonLanguageSettings{}
-	out.ReferenceDocsURI = direct.LazyPtr(in.GetReferenceDocsUri())
+	// MISSING: ReferenceDocsURI
 	out.Destinations = direct.EnumSlice_FromProto(mapCtx, in.Destinations)
 	out.SelectiveGapicGeneration = SelectiveGapicGeneration_FromProto(mapCtx, in.GetSelectiveGapicGeneration())
 	return out
@@ -343,7 +343,7 @@ func CommonLanguageSettings_ToProto(mapCtx *direct.MapContext, in *krm.CommonLan
 		return nil
 	}
 	out := &annotationspb.CommonLanguageSettings{}
-	out.ReferenceDocsUri = direct.ValueOf(in.ReferenceDocsURI)
+	// MISSING: ReferenceDocsURI
 	out.Destinations = direct.EnumSlice_ToProto[annotationspb.ClientLibraryDestination](mapCtx, in.Destinations)
 	out.SelectiveGapicGeneration = SelectiveGapicGeneration_ToProto(mapCtx, in.SelectiveGapicGeneration)
 	return out
@@ -1468,8 +1468,10 @@ func ServiceManagementServiceObservedState_FromProto(mapCtx *direct.MapContext, 
 	}
 	out := &krm.ServiceManagementServiceObservedState{}
 	// MISSING: Name
+	// MISSING: ProducerProjectID
 	out.ID = direct.LazyPtr(in.GetId())
 	// MISSING: Apis
+	out.SourceInfo = SourceInfo_FromProto(mapCtx, in.GetSourceInfo())
 	return out
 }
 func ServiceManagementServiceObservedState_ToProto(mapCtx *direct.MapContext, in *krm.ServiceManagementServiceObservedState) *serviceconfigpb.Service {
@@ -1478,10 +1480,14 @@ func ServiceManagementServiceObservedState_ToProto(mapCtx *direct.MapContext, in
 	}
 	out := &serviceconfigpb.Service{}
 	// MISSING: Name
+	// MISSING: ProducerProjectID
 	out.Id = direct.ValueOf(in.ID)
 	// MISSING: Apis
+	out.SourceInfo = SourceInfo_ToProto(mapCtx, in.SourceInfo)
 	return out
 }
+
+/* found existing non-generated mapping function "ServiceManagementServiceSpec_FromProto", skipping
 func ServiceManagementServiceSpec_FromProto(mapCtx *direct.MapContext, in *serviceconfigpb.Service) *krm.ServiceManagementServiceSpec {
 	if in == nil {
 		return nil
@@ -1489,7 +1495,7 @@ func ServiceManagementServiceSpec_FromProto(mapCtx *direct.MapContext, in *servi
 	out := &krm.ServiceManagementServiceSpec{}
 	// MISSING: Name
 	out.Title = direct.LazyPtr(in.GetTitle())
-	out.ProducerProjectID = direct.LazyPtr(in.GetProducerProjectId())
+	// MISSING: ProducerProjectID
 	out.APIs = direct.Slice_FromProto(mapCtx, in.Apis, API_FromProto)
 	out.Types = direct.Slice_FromProto(mapCtx, in.Types, Type_FromProto)
 	out.Enums = direct.Slice_FromProto(mapCtx, in.Enums, Enum_FromProto)
@@ -1509,43 +1515,47 @@ func ServiceManagementServiceSpec_FromProto(mapCtx *direct.MapContext, in *servi
 	out.Logging = Logging_FromProto(mapCtx, in.GetLogging())
 	out.Monitoring = Monitoring_FromProto(mapCtx, in.GetMonitoring())
 	out.SystemParameters = SystemParameters_FromProto(mapCtx, in.GetSystemParameters())
-	out.SourceInfo = SourceInfo_FromProto(mapCtx, in.GetSourceInfo())
 	out.Publishing = Publishing_FromProto(mapCtx, in.GetPublishing())
 	out.ConfigVersion = UInt32Value_FromProto(mapCtx, in.GetConfigVersion())
 	return out
 }
-func ServiceManagementServiceSpec_ToProto(mapCtx *direct.MapContext, in *krm.ServiceManagementServiceSpec) *serviceconfigpb.Service {
-	if in == nil {
-		return nil
+*/
+
+/*
+found existing non-generated mapping function "ServiceManagementServiceSpec_ToProto", skipping
+
+	func ServiceManagementServiceSpec_ToProto(mapCtx *direct.MapContext, in *krm.ServiceManagementServiceSpec) *serviceconfigpb.Service {
+		if in == nil {
+			return nil
+		}
+		out := &serviceconfigpb.Service{}
+		// MISSING: Name
+		out.Title = direct.ValueOf(in.Title)
+		// MISSING: ProducerProjectID
+		out.Apis = direct.Slice_ToProto(mapCtx, in.APIs, API_ToProto)
+		out.Types = direct.Slice_ToProto(mapCtx, in.Types, Type_ToProto)
+		out.Enums = direct.Slice_ToProto(mapCtx, in.Enums, Enum_ToProto)
+		out.Documentation = Documentation_ToProto(mapCtx, in.Documentation)
+		out.Backend = Backend_ToProto(mapCtx, in.Backend)
+		out.Http = HTTP_ToProto(mapCtx, in.HTTP)
+		out.Quota = Quota_ToProto(mapCtx, in.Quota)
+		out.Authentication = Authentication_ToProto(mapCtx, in.Authentication)
+		out.Context = Context_ToProto(mapCtx, in.Context)
+		out.Usage = Usage_ToProto(mapCtx, in.Usage)
+		out.Endpoints = direct.Slice_ToProto(mapCtx, in.Endpoints, Endpoint_ToProto)
+		out.Control = Control_ToProto(mapCtx, in.Control)
+		out.Logs = direct.Slice_ToProto(mapCtx, in.Logs, LogDescriptor_ToProto)
+		out.Metrics = direct.Slice_ToProto(mapCtx, in.Metrics, MetricDescriptor_ToProto)
+		out.MonitoredResources = direct.Slice_ToProto(mapCtx, in.MonitoredResources, MonitoredResourceDescriptor_ToProto)
+		out.Billing = Billing_ToProto(mapCtx, in.Billing)
+		out.Logging = Logging_ToProto(mapCtx, in.Logging)
+		out.Monitoring = Monitoring_ToProto(mapCtx, in.Monitoring)
+		out.SystemParameters = SystemParameters_ToProto(mapCtx, in.SystemParameters)
+		out.Publishing = Publishing_ToProto(mapCtx, in.Publishing)
+		out.ConfigVersion = UInt32Value_ToProto(mapCtx, in.ConfigVersion)
+		return out
 	}
-	out := &serviceconfigpb.Service{}
-	// MISSING: Name
-	out.Title = direct.ValueOf(in.Title)
-	out.ProducerProjectId = direct.ValueOf(in.ProducerProjectID)
-	out.Apis = direct.Slice_ToProto(mapCtx, in.APIs, API_ToProto)
-	out.Types = direct.Slice_ToProto(mapCtx, in.Types, Type_ToProto)
-	out.Enums = direct.Slice_ToProto(mapCtx, in.Enums, Enum_ToProto)
-	out.Documentation = Documentation_ToProto(mapCtx, in.Documentation)
-	out.Backend = Backend_ToProto(mapCtx, in.Backend)
-	out.Http = HTTP_ToProto(mapCtx, in.HTTP)
-	out.Quota = Quota_ToProto(mapCtx, in.Quota)
-	out.Authentication = Authentication_ToProto(mapCtx, in.Authentication)
-	out.Context = Context_ToProto(mapCtx, in.Context)
-	out.Usage = Usage_ToProto(mapCtx, in.Usage)
-	out.Endpoints = direct.Slice_ToProto(mapCtx, in.Endpoints, Endpoint_ToProto)
-	out.Control = Control_ToProto(mapCtx, in.Control)
-	out.Logs = direct.Slice_ToProto(mapCtx, in.Logs, LogDescriptor_ToProto)
-	out.Metrics = direct.Slice_ToProto(mapCtx, in.Metrics, MetricDescriptor_ToProto)
-	out.MonitoredResources = direct.Slice_ToProto(mapCtx, in.MonitoredResources, MonitoredResourceDescriptor_ToProto)
-	out.Billing = Billing_ToProto(mapCtx, in.Billing)
-	out.Logging = Logging_ToProto(mapCtx, in.Logging)
-	out.Monitoring = Monitoring_ToProto(mapCtx, in.Monitoring)
-	out.SystemParameters = SystemParameters_ToProto(mapCtx, in.SystemParameters)
-	out.SourceInfo = SourceInfo_ToProto(mapCtx, in.SourceInfo)
-	out.Publishing = Publishing_ToProto(mapCtx, in.Publishing)
-	out.ConfigVersion = UInt32Value_ToProto(mapCtx, in.ConfigVersion)
-	return out
-}
+*/
 func SourceContext_FromProto(mapCtx *direct.MapContext, in *sourcecontextpb.SourceContext) *krm.SourceContext {
 	if in == nil {
 		return nil
@@ -1674,6 +1684,8 @@ func UInt32Value_ToProto(mapCtx *direct.MapContext, in *krm.UInt32Value) *wrappe
 	out.Value = direct.ValueOf(in.Value)
 	return out
 }
+
+/* found existing non-generated mapping function "Usage_FromProto", skipping
 func Usage_FromProto(mapCtx *direct.MapContext, in *serviceconfigpb.Usage) *krm.Usage {
 	if in == nil {
 		return nil
@@ -1681,19 +1693,29 @@ func Usage_FromProto(mapCtx *direct.MapContext, in *serviceconfigpb.Usage) *krm.
 	out := &krm.Usage{}
 	out.Requirements = in.Requirements
 	out.Rules = direct.Slice_FromProto(mapCtx, in.Rules, UsageRule_FromProto)
-	out.ProducerNotificationChannel = direct.LazyPtr(in.GetProducerNotificationChannel())
-	return out
-}
-func Usage_ToProto(mapCtx *direct.MapContext, in *krm.Usage) *serviceconfigpb.Usage {
-	if in == nil {
-		return nil
+	if in.GetProducerNotificationChannel() != "" {
+		out.ProducerNotificationChannelRef = &krmpubsubv1beta1.PubSubTopicRef{External: in.GetProducerNotificationChannel()}
 	}
-	out := &serviceconfigpb.Usage{}
-	out.Requirements = in.Requirements
-	out.Rules = direct.Slice_ToProto(mapCtx, in.Rules, UsageRule_ToProto)
-	out.ProducerNotificationChannel = direct.ValueOf(in.ProducerNotificationChannel)
 	return out
 }
+*/
+
+/*
+found existing non-generated mapping function "Usage_ToProto", skipping
+
+	func Usage_ToProto(mapCtx *direct.MapContext, in *krm.Usage) *serviceconfigpb.Usage {
+		if in == nil {
+			return nil
+		}
+		out := &serviceconfigpb.Usage{}
+		out.Requirements = in.Requirements
+		out.Rules = direct.Slice_ToProto(mapCtx, in.Rules, UsageRule_ToProto)
+		if in.ProducerNotificationChannelRef != nil {
+			out.ProducerNotificationChannel = in.ProducerNotificationChannelRef.External
+		}
+		return out
+	}
+*/
 func UsageRule_FromProto(mapCtx *direct.MapContext, in *serviceconfigpb.UsageRule) *krm.UsageRule {
 	if in == nil {
 		return nil

@@ -51,10 +51,6 @@ type BackendRule struct {
 	// +kcc:proto:field=google.api.BackendRule.deadline
 	Deadline *float64 `json:"deadline,omitempty"`
 
-	// Deprecated, do not use.
-	// +kcc:proto:field=google.api.BackendRule.min_deadline
-	MinDeadline *float64 `json:"minDeadline,omitempty"`
-
 	// The number of seconds to wait for the completion of a long running
 	//  operation. The default is no deadline.
 	// +kcc:proto:field=google.api.BackendRule.operation_deadline

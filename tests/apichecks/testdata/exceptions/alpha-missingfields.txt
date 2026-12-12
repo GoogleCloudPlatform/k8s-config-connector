@@ -9079,7 +9079,6 @@
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.backend.rules[].deadline" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.backend.rules[].disableAuth" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.backend.rules[].jwtAudience" is not set in unstructured objects
-[missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.backend.rules[].minDeadline" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.backend.rules[].operationDeadline" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.backend.rules[].overridesByRequestProtocol" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.backend.rules[].pathTranslation" is not set in unstructured objects
@@ -9135,7 +9134,6 @@
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.http.rules[].put" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.http.rules[].responseBody" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.http.rules[].selector" is not set in unstructured objects
-[missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.logging.consumerDestinations[].logs[]" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.logging.consumerDestinations[].monitoredResource" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.logging.producerDestinations[].logs[]" is not set in unstructured objects
@@ -9153,7 +9151,6 @@
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.metrics[].labels[].valueType" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.metrics[].launchStage" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.metrics[].metadata.ingestDelay" is not set in unstructured objects
-[missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.metrics[].metadata.launchStage" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.metrics[].metadata.samplePeriod" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.metrics[].metadata.timeSeriesResourceHierarchyLevel[]" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.metrics[].metricKind" is not set in unstructured objects
@@ -9174,19 +9171,17 @@
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.monitoring.consumerDestinations[].monitoredResource" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.monitoring.producerDestinations[].metrics[]" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.monitoring.producerDestinations[].monitoredResource" is not set in unstructured objects
-[missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.producerProjectID" is not set in unstructured objects
-[missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
+[missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.parentRef" is not set; neither 'external' nor 'name' are set
+[missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.producerProjectRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.apiShortName" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.codeownerGithubTeams[]" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.docTagPrefix" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.documentationURI" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.githubLabel" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.librarySettings[].cppSettings.common.destinations[]" is not set in unstructured objects
-[missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.librarySettings[].cppSettings.common.referenceDocsURI" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.librarySettings[].cppSettings.common.selectiveGapicGeneration.generateOmittedAsInternal" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.librarySettings[].cppSettings.common.selectiveGapicGeneration.methods[]" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.librarySettings[].dotnetSettings.common.destinations[]" is not set in unstructured objects
-[missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.librarySettings[].dotnetSettings.common.referenceDocsURI" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.librarySettings[].dotnetSettings.common.selectiveGapicGeneration.generateOmittedAsInternal" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.librarySettings[].dotnetSettings.common.selectiveGapicGeneration.methods[]" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.librarySettings[].dotnetSettings.forcedNamespaceAliases[]" is not set in unstructured objects
@@ -9195,27 +9190,22 @@
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.librarySettings[].dotnetSettings.renamedResources" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.librarySettings[].dotnetSettings.renamedServices" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.librarySettings[].goSettings.common.destinations[]" is not set in unstructured objects
-[missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.librarySettings[].goSettings.common.referenceDocsURI" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.librarySettings[].goSettings.common.selectiveGapicGeneration.generateOmittedAsInternal" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.librarySettings[].goSettings.common.selectiveGapicGeneration.methods[]" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.librarySettings[].goSettings.renamedServices" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.librarySettings[].javaSettings.common.destinations[]" is not set in unstructured objects
-[missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.librarySettings[].javaSettings.common.referenceDocsURI" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.librarySettings[].javaSettings.common.selectiveGapicGeneration.generateOmittedAsInternal" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.librarySettings[].javaSettings.common.selectiveGapicGeneration.methods[]" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.librarySettings[].javaSettings.libraryPackage" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.librarySettings[].javaSettings.serviceClassNames" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.librarySettings[].launchStage" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.librarySettings[].nodeSettings.common.destinations[]" is not set in unstructured objects
-[missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.librarySettings[].nodeSettings.common.referenceDocsURI" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.librarySettings[].nodeSettings.common.selectiveGapicGeneration.generateOmittedAsInternal" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.librarySettings[].nodeSettings.common.selectiveGapicGeneration.methods[]" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.librarySettings[].phpSettings.common.destinations[]" is not set in unstructured objects
-[missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.librarySettings[].phpSettings.common.referenceDocsURI" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.librarySettings[].phpSettings.common.selectiveGapicGeneration.generateOmittedAsInternal" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.librarySettings[].phpSettings.common.selectiveGapicGeneration.methods[]" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.librarySettings[].pythonSettings.common.destinations[]" is not set in unstructured objects
-[missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.librarySettings[].pythonSettings.common.referenceDocsURI" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.librarySettings[].pythonSettings.common.selectiveGapicGeneration.generateOmittedAsInternal" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.librarySettings[].pythonSettings.common.selectiveGapicGeneration.methods[]" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.librarySettings[].pythonSettings.experimentalFeatures.protobufPythonicTypesEnabled" is not set in unstructured objects
@@ -9223,7 +9213,6 @@
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.librarySettings[].pythonSettings.experimentalFeatures.unversionedPackageDisabled" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.librarySettings[].restNumericEnums" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.librarySettings[].rubySettings.common.destinations[]" is not set in unstructured objects
-[missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.librarySettings[].rubySettings.common.referenceDocsURI" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.librarySettings[].rubySettings.common.selectiveGapicGeneration.generateOmittedAsInternal" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.librarySettings[].rubySettings.common.selectiveGapicGeneration.methods[]" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.librarySettings[].version" is not set in unstructured objects
@@ -9249,8 +9238,6 @@
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.quota.limits[].values" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.quota.metricRules[].metricCosts" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.quota.metricRules[].selector" is not set in unstructured objects
-[missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.sourceInfo.sourceFiles[].typeURL" is not set in unstructured objects
-[missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.sourceInfo.sourceFiles[].value" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.systemParameters.rules[].parameters[].httpHeader" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.systemParameters.rules[].parameters[].name" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.systemParameters.rules[].parameters[].urlQueryParameter" is not set in unstructured objects
@@ -9275,7 +9262,7 @@
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.types[].options[].value.value" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.types[].sourceContext.fileName" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.types[].syntax" is not set in unstructured objects
-[missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.usage.producerNotificationChannel" is not set in unstructured objects
+[missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.usage.producerNotificationChannelRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.usage.requirements[]" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.usage.rules[].allowUnregisteredCalls" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.usage.rules[].selector" is not set in unstructured objects

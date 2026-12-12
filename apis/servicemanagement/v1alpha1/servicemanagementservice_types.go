@@ -14,14 +14,13 @@
 
 // API sources for ServiceManagementService, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/1765b559c42386788ff0c6412491277b4791107a/google/api/service.proto
-// +kcc:guess=source-link reason=verify-service-docs-link
-// +kcc:source:service-docs=
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=
+// +kcc:source:service-docs=https://cloud.google.com/service-infrastructure/docs/service-management/reference/rest
+// +kcc:source:resource-docs=https://cloud.google.com/service-infrastructure/docs/service-management/reference/rest/v1/services.configs
 
 package v1alpha1
 
 import (
+	pubsubv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/pubsub/v1beta1"
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -33,11 +32,10 @@ var ServiceManagementServiceGVK = GroupVersion.WithKind("ServiceManagementServic
 // +kcc:spec:proto=google.api.Service
 // +kcc:required-from-proto
 type ServiceManagementServiceSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
+	// The ServiceManagementManagedService that this ServiceManagementService belongs to.
+	// +required
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="parentRef is immutable"
+	ParentRef *ServiceManagementManagedServiceRef `json:"parentRef"`
 
 	// The ServiceManagementService name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
@@ -48,7 +46,7 @@ type ServiceManagementServiceSpec struct {
 
 	// The Google project that owns this service.
 	// +kcc:proto:field=google.api.Service.producer_project_id
-	ProducerProjectID *string `json:"producerProjectID,omitempty"`
+	ProducerProjectRef *refsv1beta1.ProjectRef `json:"producerProjectRef,omitempty"`
 
 	// A list of API interfaces exported by this service. Only the `name` field
 	//  of the [google.protobuf.Api][google.protobuf.Api] needs to be provided by
@@ -147,10 +145,6 @@ type ServiceManagementServiceSpec struct {
 	// +kcc:proto:field=google.api.Service.system_parameters
 	SystemParameters *SystemParameters `json:"systemParameters,omitempty"`
 
-	// Output only. The source information for this configuration if available.
-	// +kcc:proto:field=google.api.Service.source_info
-	SourceInfo *SourceInfo `json:"sourceInfo,omitempty"`
-
 	// Settings for [Google Cloud Client
 	//  libraries](https://cloud.google.com/apis/docs/cloud-client-libraries)
 	//  generated from APIs defined as protocol buffers.
@@ -188,9 +182,75 @@ type ServiceManagementServiceObservedState struct {
 	//  by the client for tracking purpose. Must be no longer than 63 characters
 	//  and only lower case letters, digits, '.', '_' and '-' are allowed. If
 	//  empty, the server may choose to generate one instead.
-	// +kcc:guess=placement reason=no-field-behavior-on-message
 	// +kcc:proto:field=google.api.Service.id
 	ID *string `json:"id,omitempty"`
+
+	// Output only. The source information for this configuration if available.
+	// +kcc:proto:field=google.api.Service.source_info
+	SourceInfo *SourceInfo `json:"sourceInfo,omitempty"`
+}
+
+// +kcc:proto=google.api.CommonLanguageSettings
+type CommonLanguageSettings struct {
+	// The destination where API teams want this client library to be published.
+	// +kcc:proto:field=google.api.CommonLanguageSettings.destinations
+	Destinations []string `json:"destinations,omitempty"`
+
+	// Configuration for which RPCs should be generated in the GAPIC client.
+	// +kcc:proto:field=google.api.CommonLanguageSettings.selective_gapic_generation
+	SelectiveGapicGeneration *SelectiveGapicGeneration `json:"selectiveGapicGeneration,omitempty"`
+}
+
+// +kcc:proto=google.api.MetricDescriptor.MetricDescriptorMetadata
+type MetricDescriptor_MetricDescriptorMetadata struct {
+	// The sampling period of metric data points. For metrics which are written
+	//  periodically, consecutive data points are stored at this time interval,
+	//  excluding data loss due to errors. Metrics with a higher granularity have
+	//  a smaller sampling period.
+	// +kcc:proto:field=google.api.MetricDescriptor.MetricDescriptorMetadata.sample_period
+	SamplePeriod *string `json:"samplePeriod,omitempty"`
+
+	// The delay of data points caused by ingestion. Data points older than this
+	//  age are guaranteed to be ingested and available to be read, excluding
+	//  data loss due to errors.
+	// +kcc:proto:field=google.api.MetricDescriptor.MetricDescriptorMetadata.ingest_delay
+	IngestDelay *string `json:"ingestDelay,omitempty"`
+
+	// The scope of the timeseries data of the metric.
+	// +kcc:proto:field=google.api.MetricDescriptor.MetricDescriptorMetadata.time_series_resource_hierarchy_level
+	TimeSeriesResourceHierarchyLevel []string `json:"timeSeriesResourceHierarchyLevel,omitempty"`
+}
+
+// +kcc:proto=google.api.Usage
+type Usage struct {
+	// Requirements that must be satisfied before a consumer project can use the
+	//  service. Each requirement is of the form <service.name>/<requirement-id>;
+	//  for example 'serviceusage.googleapis.com/billing-enabled'.
+	//
+	//  For Google APIs, a Terms of Service requirement must be included here.
+	//  Google Cloud APIs must include "serviceusage.googleapis.com/tos/cloud".
+	//  Other Google APIs should include
+	//  "serviceusage.googleapis.com/tos/universal". Additional ToS can be
+	//  included based on the business needs.
+	// +kcc:proto:field=google.api.Usage.requirements
+	Requirements []string `json:"requirements,omitempty"`
+
+	// A list of usage rules that apply to individual API methods.
+	//
+	//  **NOTE:** All service configuration rules follow "last one wins" order.
+	// +kcc:proto:field=google.api.Usage.rules
+	Rules []UsageRule `json:"rules,omitempty"`
+
+	// The full resource name of a channel used for sending notifications to the
+	//  service producer.
+	//
+	//  Google Service Management currently only supports
+	//  [Google Cloud Pub/Sub](https://cloud.google.com/pubsub) as a notification
+	//  channel. To use Google Cloud Pub/Sub as the channel, this must be the name
+	//  of a Cloud Pub/Sub topic that uses the Cloud Pub/Sub topic name format
+	//  documented in https://cloud.google.com/pubsub/docs/overview.
+	// +kcc:proto:field=google.api.Usage.producer_notification_channel
+	ProducerNotificationChannelRef *pubsubv1beta1.PubSubTopicRef `json:"producerNotificationChannelRef,omitempty"`
 }
 
 // +genclient
