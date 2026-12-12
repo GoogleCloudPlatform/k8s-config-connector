@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://dns.googleapis.com/dns/v1beta2/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
@@ -18,12 +19,11 @@ X-Xss-Protection: 0
     "errors": [
       {
         "domain": "global",
-        "message": "managedZone \"projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}\" not found",
+        "message": "The 'parameters.managedZone' resource named 'dnsmanagedzone-${uniqueId}' does not exist.",
         "reason": "notFound"
       }
     ],
-    "message": "managedZone \"projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}\" not found",
-    "status": "NOT_FOUND"
+    "message": "The 'parameters.managedZone' resource named 'dnsmanagedzone-${uniqueId}' does not exist."
   }
 }
 
@@ -77,7 +77,6 @@ X-Xss-Protection: 0
     "ns-cloud-a3.googledomains.com.",
     "ns-cloud-a4.googledomains.com."
   ],
-  "privateVisibilityConfig": {},
   "visibility": "public"
 }
 
@@ -117,7 +116,6 @@ X-Xss-Protection: 0
     "ns-cloud-a3.googledomains.com.",
     "ns-cloud-a4.googledomains.com."
   ],
-  "privateVisibilityConfig": {},
   "visibility": "public"
 }
 
@@ -257,6 +255,7 @@ X-Xss-Protection: 0
     "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/asia-south2/subnetworks/${networkID}",
     "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/asia-southeast1/subnetworks/${networkID}",
     "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/asia-southeast2/subnetworks/${networkID}",
+    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/asia-southeast3/subnetworks/${networkID}",
     "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/australia-southeast1/subnetworks/${networkID}",
     "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/australia-southeast2/subnetworks/${networkID}",
     "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/europe-central2/subnetworks/${networkID}",
@@ -420,15 +419,13 @@ X-Xss-Protection: 0
   "id": "000000000000000000000",
   "kind": "compute#address",
   "labelFingerprint": "abcdef0123A=",
-  "labels": {
-    "cnrm-test": "true",
-    "managed-by-cnrm": "true"
-  },
   "name": "${addressID}",
-  "network": "projects/${projectId}/global/networks/${networkID}",
+  "network": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
+  "networkTier": "PREMIUM",
   "prefixLength": 16,
   "purpose": "VPC_PEERING",
-  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}"
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}",
+  "status": "RESERVED"
 }
 
 ---
@@ -456,14 +453,19 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "endTime": "2024-04-01T12:34:56.123456Z",
   "id": "000000000000000000000",
   "insertTime": "2024-04-01T12:34:56.123456Z",
   "kind": "compute#operation",
   "name": "${operationID}",
-  "progress": 0,
+  "operationType": "setLabels",
+  "progress": 100,
   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}",
   "startTime": "2024-04-01T12:34:56.123456Z",
-  "status": "DONE"
+  "status": "DONE",
+  "targetId": "${addressID}",
+  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}",
+  "user": "user@example.com"
 }
 
 ---
@@ -495,10 +497,12 @@ X-Xss-Protection: 0
     "managed-by-cnrm": "true"
   },
   "name": "${addressID}",
-  "network": "projects/${projectId}/global/networks/${networkID}",
+  "network": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
+  "networkTier": "PREMIUM",
   "prefixLength": 16,
   "purpose": "VPC_PEERING",
-  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}"
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}",
+  "status": "RESERVED"
 }
 
 ---
@@ -630,15 +634,13 @@ X-Xss-Protection: 0
   "id": "000000000000000000000",
   "kind": "compute#address",
   "labelFingerprint": "abcdef0123A=",
-  "labels": {
-    "cnrm-test": "true",
-    "managed-by-cnrm": "true"
-  },
   "name": "${addressID}",
-  "network": "projects/${projectId}/global/networks/${networkID}",
+  "network": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
+  "networkTier": "PREMIUM",
   "prefixLength": 16,
   "purpose": "VPC_PEERING",
-  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}"
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}",
+  "status": "RESERVED"
 }
 
 ---
@@ -666,14 +668,19 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "endTime": "2024-04-01T12:34:56.123456Z",
   "id": "000000000000000000000",
   "insertTime": "2024-04-01T12:34:56.123456Z",
   "kind": "compute#operation",
   "name": "${operationID}",
-  "progress": 0,
+  "operationType": "setLabels",
+  "progress": 100,
   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}",
   "startTime": "2024-04-01T12:34:56.123456Z",
-  "status": "DONE"
+  "status": "DONE",
+  "targetId": "${addressID}",
+  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}",
+  "user": "user@example.com"
 }
 
 ---
@@ -705,10 +712,12 @@ X-Xss-Protection: 0
     "managed-by-cnrm": "true"
   },
   "name": "${addressID}",
-  "network": "projects/${projectId}/global/networks/${networkID}",
+  "network": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
+  "networkTier": "PREMIUM",
   "prefixLength": 16,
   "purpose": "VPC_PEERING",
-  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}"
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}",
+  "status": "RESERVED"
 }
 
 ---
@@ -727,7 +736,8 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "kind": "dns#resourceRecordSetsListResponse"
+  "kind": "dns#resourceRecordSetsListResponse",
+  "rrsets": []
 }
 
 ---
@@ -752,11 +762,12 @@ X-Xss-Protection: 0
       "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "rrdatas": [
-        "ns-cloud-c1.googledomains.com.",
-        "ns-cloud-c2.googledomains.com.",
-        "ns-cloud-c3.googledomains.com.",
-        "ns-cloud-c4.googledomains.com."
+        "ns-cloud-a1.googledomains.com.",
+        "ns-cloud-a2.googledomains.com.",
+        "ns-cloud-a3.googledomains.com.",
+        "ns-cloud-a4.googledomains.com."
       ],
+      "signatureRrdatas": [],
       "ttl": 21600,
       "type": "NS"
     },
@@ -764,8 +775,9 @@ X-Xss-Protection: 0
       "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "rrdatas": [
-        "ns-cloud-c1.googledomains.com. cloud-dns-hostmaster.google.com. 1 21600 3600 259200 300"
+        "ns-cloud-a1.googledomains.com. cloud-dns-hostmaster.google.com. 1 21600 3600 259200 300"
       ],
+      "signatureRrdatas": [],
       "ttl": 21600,
       "type": "SOA"
     }
@@ -805,19 +817,22 @@ X-Xss-Protection: 0
 {
   "additions": [
     {
+      "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "rrdatas": [
         "198.51.100.5",
         "8.8.8.8"
       ],
+      "signatureRrdatas": [],
       "ttl": 300,
       "type": "A"
     }
   ],
+  "deletions": [],
   "id": "000000000000000000000",
   "kind": "dns#change",
   "startTime": "2024-04-01T12:34:56.123456Z",
-  "status": "done"
+  "status": "pending"
 }
 
 ---
@@ -838,15 +853,54 @@ X-Xss-Protection: 0
 {
   "additions": [
     {
+      "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "rrdatas": [
         "198.51.100.5",
         "8.8.8.8"
       ],
+      "signatureRrdatas": [],
       "ttl": 300,
       "type": "A"
     }
   ],
+  "deletions": [],
+  "id": "000000000000000000000",
+  "kind": "dns#change",
+  "startTime": "2024-04-01T12:34:56.123456Z",
+  "status": "pending"
+}
+
+---
+
+GET https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}/changes/${changeId}?alt=json&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "additions": [
+    {
+      "kind": "dns#resourceRecordSet",
+      "name": "cnrm-dns-example-${uniqueId}.com.",
+      "rrdatas": [
+        "198.51.100.5",
+        "8.8.8.8"
+      ],
+      "signatureRrdatas": [],
+      "ttl": 300,
+      "type": "A"
+    }
+  ],
+  "deletions": [],
   "id": "000000000000000000000",
   "kind": "dns#change",
   "startTime": "2024-04-01T12:34:56.123456Z",
@@ -878,6 +932,7 @@ X-Xss-Protection: 0
         "198.51.100.5",
         "8.8.8.8"
       ],
+      "signatureRrdatas": [],
       "ttl": 300,
       "type": "A"
     }
@@ -886,6 +941,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: UPDATE
 POST https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}/changes?alt=json&prettyPrint=false
 Content-Type: application/json
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
@@ -928,22 +984,26 @@ X-Xss-Protection: 0
 {
   "additions": [
     {
+      "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "rrdatas": [
         "8.8.8.8",
         "198.51.100.10"
       ],
+      "signatureRrdatas": [],
       "ttl": 300,
       "type": "A"
     }
   ],
   "deletions": [
     {
+      "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "rrdatas": [
         "198.51.100.5",
         "8.8.8.8"
       ],
+      "signatureRrdatas": [],
       "ttl": 300,
       "type": "A"
     }
@@ -951,7 +1011,7 @@ X-Xss-Protection: 0
   "id": "000000000000000000000",
   "kind": "dns#change",
   "startTime": "2024-04-01T12:34:56.123456Z",
-  "status": "done"
+  "status": "pending"
 }
 
 ---
@@ -972,22 +1032,74 @@ X-Xss-Protection: 0
 {
   "additions": [
     {
+      "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "rrdatas": [
         "8.8.8.8",
         "198.51.100.10"
       ],
+      "signatureRrdatas": [],
       "ttl": 300,
       "type": "A"
     }
   ],
   "deletions": [
     {
+      "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "rrdatas": [
         "198.51.100.5",
         "8.8.8.8"
       ],
+      "signatureRrdatas": [],
+      "ttl": 300,
+      "type": "A"
+    }
+  ],
+  "id": "000000000000000000000",
+  "kind": "dns#change",
+  "startTime": "2024-04-01T12:34:56.123456Z",
+  "status": "pending"
+}
+
+---
+
+GET https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}/changes/${changeId}?alt=json&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "additions": [
+    {
+      "kind": "dns#resourceRecordSet",
+      "name": "cnrm-dns-example-${uniqueId}.com.",
+      "rrdatas": [
+        "8.8.8.8",
+        "198.51.100.10"
+      ],
+      "signatureRrdatas": [],
+      "ttl": 300,
+      "type": "A"
+    }
+  ],
+  "deletions": [
+    {
+      "kind": "dns#resourceRecordSet",
+      "name": "cnrm-dns-example-${uniqueId}.com.",
+      "rrdatas": [
+        "198.51.100.5",
+        "8.8.8.8"
+      ],
+      "signatureRrdatas": [],
       "ttl": 300,
       "type": "A"
     }
@@ -1023,6 +1135,7 @@ X-Xss-Protection: 0
         "8.8.8.8",
         "198.51.100.10"
       ],
+      "signatureRrdatas": [],
       "ttl": 300,
       "type": "A"
     }
@@ -1031,6 +1144,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 POST https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}/changes?alt=json&prettyPrint=false
 Content-Type: application/json
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
@@ -1060,13 +1174,16 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "additions": [],
   "deletions": [
     {
+      "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "rrdatas": [
         "8.8.8.8",
         "198.51.100.10"
       ],
+      "signatureRrdatas": [],
       "ttl": 300,
       "type": "A"
     }
@@ -1074,7 +1191,7 @@ X-Xss-Protection: 0
   "id": "000000000000000000000",
   "kind": "dns#change",
   "startTime": "2024-04-01T12:34:56.123456Z",
-  "status": "done"
+  "status": "pending"
 }
 
 ---
@@ -1093,13 +1210,52 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "additions": [],
   "deletions": [
     {
+      "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "rrdatas": [
         "8.8.8.8",
         "198.51.100.10"
       ],
+      "signatureRrdatas": [],
+      "ttl": 300,
+      "type": "A"
+    }
+  ],
+  "id": "000000000000000000000",
+  "kind": "dns#change",
+  "startTime": "2024-04-01T12:34:56.123456Z",
+  "status": "pending"
+}
+
+---
+
+GET https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}/changes/${changeId}?alt=json&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "additions": [],
+  "deletions": [
+    {
+      "kind": "dns#resourceRecordSet",
+      "name": "cnrm-dns-example-${uniqueId}.com.",
+      "rrdatas": [
+        "8.8.8.8",
+        "198.51.100.10"
+      ],
+      "signatureRrdatas": [],
       "ttl": 300,
       "type": "A"
     }
@@ -1139,10 +1295,12 @@ X-Xss-Protection: 0
     "managed-by-cnrm": "true"
   },
   "name": "${addressID}",
-  "network": "projects/${projectId}/global/networks/${networkID}",
+  "network": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
+  "networkTier": "PREMIUM",
   "prefixLength": 16,
   "purpose": "VPC_PEERING",
-  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}"
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}",
+  "status": "RESERVED"
 }
 
 ---
@@ -1236,10 +1394,12 @@ X-Xss-Protection: 0
     "managed-by-cnrm": "true"
   },
   "name": "${addressID}",
-  "network": "projects/${projectId}/global/networks/${networkID}",
+  "network": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
+  "networkTier": "PREMIUM",
   "prefixLength": 16,
   "purpose": "VPC_PEERING",
-  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}"
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}",
+  "status": "RESERVED"
 }
 
 ---
@@ -1341,6 +1501,7 @@ X-Xss-Protection: 0
     "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/asia-south2/subnetworks/${networkID}",
     "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/asia-southeast1/subnetworks/${networkID}",
     "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/asia-southeast2/subnetworks/${networkID}",
+    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/asia-southeast3/subnetworks/${networkID}",
     "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/australia-southeast1/subnetworks/${networkID}",
     "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/australia-southeast2/subnetworks/${networkID}",
     "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/europe-central2/subnetworks/${networkID}",
@@ -1473,7 +1634,6 @@ X-Xss-Protection: 0
     "ns-cloud-a3.googledomains.com.",
     "ns-cloud-a4.googledomains.com."
   ],
-  "privateVisibilityConfig": {},
   "visibility": "public"
 }
 
