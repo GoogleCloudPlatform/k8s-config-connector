@@ -27,3 +27,11 @@ We migrated the following reconciliation from the TF-based or DCL-based controll
 ### New Features:
 
 * **Go Toolchain Update**: Config Connector images are now built with Go 1.26.11 and language directive `go 1.26.0`, enabling post-quantum hybrid TLS 1.3 key exchange (`X25519MLKEM768`) by default across all shipped binaries. ([#16921](https://github.com/GoogleCloudPlatform/k8s-config-connector/pull/16921))
+
+## Changes in 1.126.2
+
+* Special shout-outs to @anfernee and @barney-s for their contributions to this release.
+
+### Bug Fixes:
+
+* [#17273](https://github.com/GoogleCloudPlatform/k8s-config-connector/pull/17273): Upgraded vulnerable third-party Go dependencies across Config Connector container images (`controller`, `deletiondefender`, `operator`, `recorder`, `unmanageddetector`, and `webhook`), remediating 198 Go module CVE findings reported in 1.126.1.
