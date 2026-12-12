@@ -31,7 +31,7 @@ var _ refsv1beta1.ExternalNormalizer = &DiscoveredServiceRef{}
 // DiscoveredServiceRef is a reference to an AppHubDiscoveredService.
 type DiscoveredServiceRef struct {
 	// A reference to an externally managed AppHubDiscoveredService resource.
-	// Should be in the format "projects/{{projectID}}/locations/{{location}}/discoveredservices/{{discoveredserviceID}}".
+	// Should be in the format "projects/{{projectID}}/locations/{{location}}/discoveredServices/{{discoveredserviceID}}".
 	External string `json:"external,omitempty"`
 
 	// The name of an AppHubDiscoveredService resource.

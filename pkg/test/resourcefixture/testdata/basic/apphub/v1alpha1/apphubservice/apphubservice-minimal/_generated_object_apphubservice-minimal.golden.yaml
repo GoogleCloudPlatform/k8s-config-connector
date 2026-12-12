@@ -1,0 +1,36 @@
+apiVersion: apphub.cnrm.cloud.google.com/v1alpha1
+kind: AppHubService
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: apphubservice-minimal-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  description: Updated description for minimal service
+  discoveredServiceRef:
+    external: projects/${projectNumber}/locations/us-central1/discoveredServices/apphub-00000000-0000-0000-774f-27592f12da1f
+  parentRef:
+    name: apphubapplication-${uniqueId}
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/us-central1/applications/apphubapplication-${uniqueId}/services/apphubservice-minimal-${uniqueId}
+  observedGeneration: 2
+  observedState:
+    createTime: "1970-01-01T00:00:00Z"
+    serviceProperties:
+      gcpProject: projects/${projectId}
+      location: us-central1
+    serviceReference:
+      uri: //aiplatform.googleapis.com/projects/${projectNumber}/locations/us-central1/endpoints/4248913701714788352
+    state: ACTIVE
+    uid: 0123456789abcdef
+    updateTime: "1970-01-01T00:00:00Z"
