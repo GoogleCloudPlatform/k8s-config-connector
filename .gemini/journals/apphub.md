@@ -97,3 +97,16 @@
   4. Recorded authentic golden files against real GCP via `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`, passing all 7/7 lifecycle checks and verifying re-reconciliation.
 - **Impact**: AppHubWorkload direct controller and E2E fixtures are validated and functional against real GCP with clean round-trip fuzz testing and CRD test coverage.
 
+### 2026-12-12 AppHubWorkload MockGCP Implementation and Alignment
+- **Context**: Greenfield MockGCP implementation and golden log alignment for AppHubWorkload (GVK: `apphub.cnrm.cloud.google.com/v1alpha1`, Kind: `AppHubWorkload`, Issue #18033).
+- **Problem**:
+  1. `mockgcp` lacked mock support for `Workload` methods (`CreateWorkload`, `GetWorkload`, `UpdateWorkload`, `DeleteWorkload`, `ListWorkloads`) under `AppHubV1Service`.
+  2. In real GCP, AppHub returns `discoveredWorkload` with the project number instead of project ID and populates `workloadProperties` and `workloadReference` based on the referenced discovered workload.
+  3. `config/tests/samples/create/harness.go` skipped `AppHubWorkload` tests when run against MockGCP.
+- **Solution**:
+  1. Implemented full CRUD and LRO operations for `AppHubWorkload` in `mockgcp/mockapphub/workload.go`, verifying the parent application exists and returning standard 404 NOT_FOUND errors.
+  2. Handled `discoveredWorkload` project number canonicalization (`projects/<projectNumber>/locations/...`) and populated default `workloadProperties` and `workloadReference` values matching real GCP behavior.
+  3. Added `AppHubWorkload` to the MockGCP supported GroupKinds in `config/tests/samples/create/harness.go`.
+  4. Verified both minimal and maximal fixtures via `./hack/compare-mock`, generated `_http_mock.log` files with zero behavioral discrepancy, and verified that `./dev/ci/presubmits/tests-e2e-fixtures-suite apphub` passes all tests.
+- **Impact**: AppHubWorkload E2E fixtures can run hermetically in CI against MockGCP, verifying full lifecycle reconciliation and re-reconciliation behavior without requiring real GCP access.
+
