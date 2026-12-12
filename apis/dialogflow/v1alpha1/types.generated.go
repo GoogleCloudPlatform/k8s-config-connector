@@ -24,6 +24,7 @@
 // resource: DialogflowAgent:Agent
 // resource: DialogflowEntityType:EntityType
 // resource: DialogflowFulfillment:Fulfillment
+// resource: DialogflowEncryptionSpec:EncryptionSpec
 // resource: DialogflowConversationModel:ConversationModel
 // resource: DialogflowConversationProfile:ConversationProfile
 // resource: DialogflowCompanionAgent:CompanionAgent

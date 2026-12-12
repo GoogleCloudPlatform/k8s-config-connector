@@ -205,4 +205,14 @@
   7. Generated `_http_mock.log` files with zero diff on the target resource against authentic real GCP golden logs (`_http.log`) and 0 diff in golden objects. Passed `TestGoldenLogAlignment` and `./dev/ci/presubmits/tests-e2e-fixtures-suite dialogflow`.
 - **Impact**: Enables hermetic mock testing and end-to-end reconciliation for `DialogflowGeneratorEvaluation` without requiring live GCP access.
 
+### [2026-12-12] DialogflowEncryptionSpec Initial Types and Identity Scaffolding
+- **Context**: Prepopulating direct KRM types, identity, reference, and `judgement_queue.yaml` for `DialogflowEncryptionSpec` under `dialogflow.cnrm.cloud.google.com/v1alpha1` (Issue #17900).
+- **Details**:
+  1. The proto `EncryptionSpec` in `google.cloud.dialogflow.v2` defines `GetEncryptionSpec` and `InitializeEncryptionSpec` instead of standard `Create` or `Update` RPCs. `generate-types` flagged it as suspected non-declarative, requiring `--allow-non-declarative` in `generate.sh`.
+  2. Scaffolding generated `DialogflowEncryptionSpec` types, IdentityV2 (`dialogflowencryptionspec_identity.generated.go`), reference (`dialogflowencryptionspec_reference.generated.go`), CRD (`dialogflowencryptionspecs.dialogflow.cnrm.cloud.google.com.yaml`), and queued 4 judgement entries in `judgement_queue.yaml`.
+  3. Added `DialogflowEncryptionSpec` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  4. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`.
+- **Impact**: Cleanly establishes mechanical scaffolding for DialogflowEncryptionSpec ready for Step 1b (judgement queue triage).
+
+
 

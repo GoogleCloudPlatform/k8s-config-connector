@@ -85,6 +85,18 @@ ${CONTROLLERBUILDER} generate-identity \
 ${CONTROLLERBUILDER} generate-types \
   --service google.cloud.dialogflow.v2 \
   --api-version dialogflow.cnrm.cloud.google.com/v1alpha1 \
+  --allow-non-declarative \
+  --prepopulate-resource \
+  --resource DialogflowEncryptionSpec:EncryptionSpec
+
+${CONTROLLERBUILDER} generate-identity \
+  --service google.cloud.dialogflow.v2 \
+  --api-version dialogflow.cnrm.cloud.google.com/v1alpha1 \
+  --resource DialogflowEncryptionSpec:EncryptionSpec
+
+${CONTROLLERBUILDER} generate-types \
+  --service google.cloud.dialogflow.v2 \
+  --api-version dialogflow.cnrm.cloud.google.com/v1alpha1 \
   --prepopulate-resource \
   --resource DialogflowConversationModel:ConversationModel \
   --resource DialogflowConversationProfile:ConversationProfile
