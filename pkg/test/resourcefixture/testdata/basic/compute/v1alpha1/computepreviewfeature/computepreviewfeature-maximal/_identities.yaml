@@ -1,0 +1,6 @@
+- caisURL: //compute.googleapis.com/projects/${projectId}/global/previewFeatures/ai-zones-visibility
+  group: compute.cnrm.cloud.google.com
+  kind: ComputePreviewFeature
+  name: computepreviewfeature-maximal-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1
