@@ -222,7 +222,7 @@ func ReconcilerTypeForObject(u *unstructured.Unstructured, c client.Client) (k8s
 			if err := runtime.DefaultUnstructuredConverter.FromUnstructured(u.Object, &obj); err != nil {
 				return "", fmt.Errorf("error converting to %T: %w", obj, err)
 			}
-			if obj.Spec.Labels != nil {
+			if obj.Spec.Labels != nil || (obj.Spec.ExternalDataConfiguration != nil && obj.Spec.ExternalDataConfiguration.BigtableOptions != nil) {
 				return k8s.ReconcilerTypeDirect, nil
 			}
 		}

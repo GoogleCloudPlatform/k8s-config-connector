@@ -109,6 +109,28 @@ externalDataConfiguration:
   autodetect: boolean
   avroOptions:
     useAvroLogicalTypes: boolean
+  bigtableOptions:
+    columnFamilies:
+    - columns:
+      - encoding: string
+        fieldName: string
+        onlyReadLatest: boolean
+        protoConfig:
+          protoMessageName: string
+          schemaBundleID: string
+        qualifierEncoded: string
+        qualifierString: string
+        type: string
+      encoding: string
+      familyID: string
+      onlyReadLatest: boolean
+      protoConfig:
+        protoMessageName: string
+        schemaBundleID: string
+      type: string
+    ignoreUnspecifiedColumnFamilies: boolean
+    outputColumnFamiliesAsJson: boolean
+    readRowkeyAsString: boolean
   compression: string
   connectionId: string
   csvOptions:
@@ -366,6 +388,246 @@ view:
         <td>
             <p><code class="apitype">boolean</code></p>
             <p>If sourceFormat is set to "AVRO", indicates whether to interpret logical types as the corresponding BigQuery data type (for example, TIMESTAMP), instead of using the raw type (for example, INTEGER).</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>externalDataConfiguration.bigtableOptions</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Optional. Additional options if sourceFormat is set to BIGTABLE.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>externalDataConfiguration.bigtableOptions.columnFamilies</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">list (object)</code></p>
+            <p>Optional. List of column families to expose in the table schema along with their types. If left empty, all column families are present in the table schema and their values are read as BYTES.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>externalDataConfiguration.bigtableOptions.columnFamilies[]</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p></p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>externalDataConfiguration.bigtableOptions.columnFamilies[].columns</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">list (object)</code></p>
+            <p>Optional. Lists of columns that should be exposed as individual fields as opposed to a list of (column name, value) pairs.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>externalDataConfiguration.bigtableOptions.columnFamilies[].columns[]</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p></p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>externalDataConfiguration.bigtableOptions.columnFamilies[].columns[].encoding</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Optional. The encoding of the values when the type is not STRING. Supported values are TEXT, BINARY, and PROTO_BINARY (only with JSON type). Can also be set at the column family level, with the column-level setting taking precedence.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>externalDataConfiguration.bigtableOptions.columnFamilies[].columns[].fieldName</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Optional. If the qualifier is not a valid BigQuery field identifier (i.e. does not match [a-zA-Z][a-zA-Z0-9_]*), a valid identifier must be provided as the column field name and is used as the field name in queries.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>externalDataConfiguration.bigtableOptions.columnFamilies[].columns[].onlyReadLatest</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">boolean</code></p>
+            <p>Optional. If true, only the latest version of values in this column are exposed. Can also be set at the column family level, with the column-level setting taking precedence.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>externalDataConfiguration.bigtableOptions.columnFamilies[].columns[].protoConfig</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Optional. Protobuf-specific configurations, which only take effect when encoding is PROTO_BINARY.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>externalDataConfiguration.bigtableOptions.columnFamilies[].columns[].protoConfig.protoMessageName</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Optional. The fully qualified proto message name of the protobuf, in the format "foo.bar.Message".</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>externalDataConfiguration.bigtableOptions.columnFamilies[].columns[].protoConfig.schemaBundleID</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Optional. The short ID of the Bigtable SchemaBundle resource associated with this protobuf within the parent table (for example, "my-schema-bundle", rather than a full resource path).</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>externalDataConfiguration.bigtableOptions.columnFamilies[].columns[].qualifierEncoded</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Qualifier of the column, base64-encoded. Columns in the parent column family that have this exact qualifier are exposed as a separate field. If the qualifier is a valid UTF-8 string, it can be specified in qualifierString instead.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>externalDataConfiguration.bigtableOptions.columnFamilies[].columns[].qualifierString</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Qualifier string of the column.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>externalDataConfiguration.bigtableOptions.columnFamilies[].columns[].type</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Optional. The type to convert the value in cells of this column. The values are expected to be encoded using HBase Bytes.toBytes function when using the BINARY encoding value. Supported BigQuery types are BYTES, STRING, INTEGER, FLOAT, BOOLEAN, and JSON. Default type is BYTES. Can also be set at the column family level, with the column-level setting taking precedence.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>externalDataConfiguration.bigtableOptions.columnFamilies[].encoding</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Optional. The encoding of the values when the type is not STRING. Supported values are TEXT, BINARY, and PROTO_BINARY (only with JSON type). Can be overridden for a specific column by listing that column in columns.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>externalDataConfiguration.bigtableOptions.columnFamilies[].familyID</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Identifier of the column family.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>externalDataConfiguration.bigtableOptions.columnFamilies[].onlyReadLatest</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">boolean</code></p>
+            <p>Optional. If true, only the latest version of values are exposed for all columns in this column family. Can be overridden for a specific column by listing that column in columns.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>externalDataConfiguration.bigtableOptions.columnFamilies[].protoConfig</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Optional. Protobuf-specific configurations, which only take effect when encoding is PROTO_BINARY.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>externalDataConfiguration.bigtableOptions.columnFamilies[].protoConfig.protoMessageName</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Optional. The fully qualified proto message name of the protobuf, in the format "foo.bar.Message".</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>externalDataConfiguration.bigtableOptions.columnFamilies[].protoConfig.schemaBundleID</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Optional. The short ID of the Bigtable SchemaBundle resource associated with this protobuf within the parent table (for example, "my-schema-bundle", rather than a full resource path).</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>externalDataConfiguration.bigtableOptions.columnFamilies[].type</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Optional. The type to convert the value in cells of this column family. The values are expected to be encoded using HBase Bytes.toBytes function when using the BINARY encoding value. Supported BigQuery types are BYTES, STRING, INTEGER, FLOAT, BOOLEAN, and JSON. Default type is BYTES. Can be overridden for a specific column by listing that column in columns.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>externalDataConfiguration.bigtableOptions.ignoreUnspecifiedColumnFamilies</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">boolean</code></p>
+            <p>Optional. If true, then the column families that are not specified in columnFamilies are not exposed in the table schema. Otherwise, they are read with BYTES type values. Default value is false.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>externalDataConfiguration.bigtableOptions.outputColumnFamiliesAsJson</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">boolean</code></p>
+            <p>Optional. If true, then each column family will be read as a single JSON column. Otherwise they are read as a repeated cell structure containing timestamp/value tuples. Default value is false.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>externalDataConfiguration.bigtableOptions.readRowkeyAsString</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">boolean</code></p>
+            <p>Optional. If true, then the rowkey column families will be read and converted to string. Otherwise they are read with BYTES type values and users need to manually cast them with CAST if necessary. Default value is false.</p>
         </td>
     </tr>
     <tr>

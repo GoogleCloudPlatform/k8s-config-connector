@@ -226,7 +226,7 @@ func (a *Adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperati
 	// For table created from external data configuration,
 	// If no schema was provided, the Update request would fail.
 	// Getting schema from actual object.
-	if table.ExternalDataConfiguration != nil && table.Schema == nil && table.ExternalDataConfiguration.Schema == nil {
+	if table.ExternalDataConfiguration != nil && table.Schema == nil && table.ExternalDataConfiguration.Schema == nil && a.actual.Schema != nil {
 		table.Schema = a.actual.Schema
 		for _, field := range table.Schema.Fields {
 			setEmptyPolicyTagsInSchema(field)
