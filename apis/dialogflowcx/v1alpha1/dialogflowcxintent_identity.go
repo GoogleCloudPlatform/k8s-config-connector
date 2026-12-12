@@ -17,6 +17,7 @@ package v1alpha1
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/identity"
@@ -62,17 +63,28 @@ func (obj *DialogflowCXIntent) GetIdentity(ctx context.Context, reader client.Re
 		externalRef = common.ValueOf(obj.Status.Name)
 	}
 	if externalRef != "" {
-		statusIdentity := &DialogflowCXIntentIdentity{}
-		if err := statusIdentity.FromExternal(externalRef); err != nil {
-			return nil, err
-		}
+		// To preserve backward compatibility with Terraform, status.Name can be just the intent ID
+		// (e.g. "e4140dec-4a1e-4e24-9cee-07ab0d759c28") or the full path. If it doesn't contain a "/", it's
+		// the short ID; we can verify it directly against specIdentity.Intent.
+		if !strings.Contains(externalRef, "/") {
+			if specIdentity.Intent == "" {
+				specIdentity.Intent = externalRef
+			} else if specIdentity.Intent != externalRef {
+				return nil, fmt.Errorf("cannot change DialogflowCXIntent identity (old=%q, new=%q)", externalRef, specIdentity.Intent)
+			}
+		} else {
+			statusIdentity := &DialogflowCXIntentIdentity{}
+			if err := statusIdentity.FromExternal(externalRef); err != nil {
+				return nil, err
+			}
 
-		if specIdentity.Intent == "" {
-			specIdentity.Intent = statusIdentity.Intent
-		}
+			if specIdentity.Intent == "" {
+				specIdentity.Intent = statusIdentity.Intent
+			}
 
-		if statusIdentity.String() != specIdentity.String() {
-			return nil, fmt.Errorf("cannot change DialogflowCXIntent identity (old=%q, new=%q)", statusIdentity.String(), specIdentity.String())
+			if statusIdentity.String() != specIdentity.String() {
+				return nil, fmt.Errorf("cannot change DialogflowCXIntent identity (old=%q, new=%q)", statusIdentity.String(), specIdentity.String())
+			}
 		}
 	}
 
