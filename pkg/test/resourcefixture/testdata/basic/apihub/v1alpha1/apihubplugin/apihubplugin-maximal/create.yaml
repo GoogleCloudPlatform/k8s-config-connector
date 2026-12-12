@@ -6,10 +6,13 @@ spec:
   projectRef:
     external: ${projectId}
   location: us-central1
-  resourceID: apihubplugin-max-${uniqueId}
   displayName: "Maximal Plugin"
-  type:
-    enumValues:
-      values:
-        - id: system-plugin-type
   description: "A description of the maximal plugin"
+  pluginCategory: "API_GATEWAY"
+  actionsConfig:
+    - id: "maximal-action"
+      displayName: "Maximal Action"
+      description: "Maximal Action description"
+      triggerMode: "NON_API_HUB_MANAGED"
+  documentation:
+    externalURI: "https://example.com/docs"

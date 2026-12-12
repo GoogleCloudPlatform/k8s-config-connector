@@ -7,7 +7,9 @@ spec:
     external: ${projectId}
   location: us-central1
   displayName: "Minimal Plugin"
-  type:
-    enumValues:
-      values:
-        - id: system-plugin-type
+  pluginCategory: "API_GATEWAY"
+  actionsConfig:
+    - id: "minimal-action"
+      displayName: "Minimal Action"
+      description: "Action description"
+      triggerMode: "NON_API_HUB_MANAGED"

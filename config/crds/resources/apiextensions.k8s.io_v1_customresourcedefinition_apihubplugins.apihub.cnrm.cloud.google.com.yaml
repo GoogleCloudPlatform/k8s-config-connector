@@ -62,6 +62,121 @@ spec:
           spec:
             description: APIHubPluginSpec defines the desired state of APIHubPlugin
             properties:
+              actionsConfig:
+                description: Required. The configuration of actions supported by the
+                  plugin. The server will reject requests if this field is missing.
+                items:
+                  properties:
+                    description:
+                      description: Required. The description of the operation performed
+                        by the action.
+                      type: string
+                    displayName:
+                      description: Required. The display name of the action.
+                      type: string
+                    id:
+                      description: Required. The id of the action.
+                      type: string
+                    triggerMode:
+                      description: Required. The trigger mode supported by the action.
+                      type: string
+                  type: object
+                type: array
+              configTemplate:
+                description: Optional. The configuration template for the plugin.
+                properties:
+                  additionalConfigTemplate:
+                    description: Optional. The list of additional configuration variables
+                      for the plugin's configuration.
+                    items:
+                      properties:
+                        description:
+                          description: Optional. Description.
+                          type: string
+                        enumOptions:
+                          description: Optional. Enum options. To be populated if
+                            `ValueType` is `ENUM`.
+                          items:
+                            properties:
+                              description:
+                                description: Optional. Description of the option.
+                                type: string
+                              displayName:
+                                description: Required. Display name of the option.
+                                type: string
+                              id:
+                                description: Required. Id of the option.
+                                type: string
+                            type: object
+                          type: array
+                        id:
+                          description: Required. ID of the config variable. Must be
+                            unique within the configuration.
+                          type: string
+                        multiSelectOptions:
+                          description: Optional. Multi select options. To be populated
+                            if `ValueType` is `MULTI_SELECT`.
+                          items:
+                            properties:
+                              description:
+                                description: Optional. Description of the option.
+                                type: string
+                              displayName:
+                                description: Required. Display name of the option.
+                                type: string
+                              id:
+                                description: Required. Id of the option.
+                                type: string
+                            type: object
+                          type: array
+                        required:
+                          description: Optional. Flag represents that this `ConfigVariable`
+                            must be provided for a PluginInstance.
+                          type: boolean
+                        validationRegex:
+                          description: Optional. Regular expression in RE2 syntax
+                            used for validating the `value` of a `ConfigVariable`.
+                          type: string
+                        valueType:
+                          description: 'Required. Type of the parameter: string, int,
+                            bool etc.'
+                          type: string
+                      type: object
+                    type: array
+                  authConfigTemplate:
+                    description: Optional. The authentication template for the plugin.
+                    properties:
+                      serviceAccount:
+                        description: |-
+                          Optional. The service account of the plugin hosting service.
+                           This service account should be granted the required permissions on the
+                           Auth Config parameters provided while creating the plugin instances
+                           corresponding to this plugin.
+
+                           For example, if the plugin instance auth config requires a secret
+                           manager secret, the service account should be granted the
+                           secretmanager.versions.access permission on the corresponding secret,
+                           if the plugin instance auth config contains a service account, the
+                           service account should be granted the
+                           iam.serviceAccounts.getAccessToken permission on the corresponding
+                           service account.
+                        properties:
+                          serviceAccount:
+                            description: |-
+                              Required. The service account to be used for authenticating request.
+
+                               The `iam.serviceAccounts.getAccessToken` permission should be granted on
+                               this service account to the impersonator service account.
+                            type: string
+                        type: object
+                      supportedAuthTypes:
+                        description: Required. The list of authentication types supported
+                          by the plugin.
+                        items:
+                          type: string
+                        type: array
+                    type: object
+                type: object
               description:
                 description: Optional. The plugin description. Max length is 2000
                   characters (Unicode code points).
@@ -70,8 +185,31 @@ spec:
                 description: Required. The display name of the plugin. Max length
                   is 50 characters (Unicode code points).
                 type: string
+              documentation:
+                description: Optional. The documentation of the plugin, that explains
+                  how to set up and use the plugin.
+                properties:
+                  externalURI:
+                    description: Optional. The uri of the externally hosted documentation.
+                    type: string
+                type: object
+              hostingService:
+                description: Optional. The information related to the service implemented
+                  by the plugin developer.
+                properties:
+                  serviceURI:
+                    description: Optional. The URI of the service implemented by the
+                      plugin developer, used to invoke the plugin's functionality.
+                      This information is only required for user defined plugins.
+                    type: string
+                type: object
               location:
                 description: The location of this resource.
+                type: string
+              pluginCategory:
+                description: 'Required. The category of the plugin, identifying its
+                  primary category or purpose. This field is required for all plugins.
+                  Possible values: "PLUGIN_CATEGORY_UNSPECIFIED", "API_GATEWAY", "API_PRODUCER".'
                 type: string
               projectRef:
                 description: The project that this resource belongs to.
@@ -110,7 +248,9 @@ spec:
                   will be used.
                 type: string
               type:
-                description: Required. The type of the API.
+                description: 'Optional. The type of the plugin, representing system-defined
+                  attribute values. Note: this field is not allowed when creating
+                  user-owned plugins via API.'
                 properties:
                   enumValues:
                     description: The attribute values associated with a resource in
@@ -185,10 +325,11 @@ spec:
                     type: object
                 type: object
             required:
+            - actionsConfig
             - displayName
             - location
+            - pluginCategory
             - projectRef
-            - type
             type: object
           status:
             description: APIHubPluginStatus defines the config connector machine state
@@ -235,17 +376,29 @@ spec:
                 description: ObservedState is the state of the resource as most recently
                   observed in GCP.
                 properties:
+                  createTime:
+                    description: Output only. Timestamp indicating when the plugin
+                      was created.
+                    type: string
+                  ownershipType:
+                    description: Output only. The type of the plugin, indicating whether
+                      it is 'SYSTEM_OWNED' or 'USER_OWNED'.
+                    type: string
                   state:
                     description: Output only. Represents the state of the plugin.
                     type: string
                   type:
-                    description: Required. The type of the API.
+                    description: Output only. The type of the API.
                     properties:
                       attribute:
                         description: 'Output only. The name of the attribute. Format:
                           projects/{project}/locations/{location}/attributes/{attribute}'
                         type: string
                     type: object
+                  updateTime:
+                    description: Output only. Timestamp indicating when the plugin
+                      was last updated.
+                    type: string
                 type: object
             type: object
         required:

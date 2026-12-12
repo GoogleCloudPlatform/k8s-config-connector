@@ -17,6 +17,7 @@ package apihubplugin
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	gcp "cloud.google.com/go/apihub/apiv1"
 	pb "cloud.google.com/go/apihub/apiv1/apihubpb"
@@ -33,7 +34,6 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/directbase"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/registry"
-	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/mappers"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/structuredreporting"
 )
 
@@ -82,6 +82,10 @@ func (m *model) AdapterForObject(ctx context.Context, op *directbase.AdapterForO
 	}
 	id := idBase.(*krm.APIHubPluginIdentity)
 
+	if err := common.NormalizeGreenfieldReferences(ctx, reader, obj, nil); err != nil {
+		return nil, fmt.Errorf("normalizing references: %w", err)
+	}
+
 	gcpClient, err := m.client(ctx)
 	if err != nil {
 		return nil, err
@@ -94,7 +98,21 @@ func (m *model) AdapterForObject(ctx context.Context, op *directbase.AdapterForO
 }
 
 func (m *model) AdapterForURL(ctx context.Context, url string) (directbase.Adapter, error) {
-	return nil, nil
+	if !strings.HasPrefix(url, "//apihub.googleapis.com/") {
+		return nil, nil
+	}
+	id := &krm.APIHubPluginIdentity{}
+	if err := id.FromExternal(url); err != nil {
+		return nil, nil
+	}
+	gcpClient, err := m.client(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return &Adapter{
+		id:        id,
+		gcpClient: gcpClient,
+	}, nil
 }
 
 type Adapter struct {
@@ -157,36 +175,25 @@ func (a *Adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperati
 	log := klog.FromContext(ctx)
 	log.V(2).Info("updating APIHubPlugin", "name", a.id.String())
 
-	diffs, err := comparePlugin(ctx, a.actual, a.desired)
+	_, report, _, err := common.CompareGreenfieldSpec(
+		ctx,
+		&a.desired.Spec,
+		a.actual,
+		apihub.APIHubPluginSpec_FromProto,
+		apihub.APIHubPluginSpec_ToProto,
+		nil,
+	)
 	if err != nil {
 		return err
 	}
 
-	if diffs.HasDiff() {
-		diffs.Object = updateOp.GetUnstructured()
-		structuredreporting.ReportDiff(ctx, diffs)
-		return fmt.Errorf("APIHubPlugin is immutable and cannot be updated. Detected changes: %v", diffs.Fields)
+	if report.HasDiff() {
+		report.Object = updateOp.GetUnstructured()
+		structuredreporting.ReportDiff(ctx, report)
+		return fmt.Errorf("APIHubPlugin is immutable and cannot be updated. Detected changes: %v", report.Fields)
 	}
 
 	return a.updateStatus(ctx, updateOp, a.actual)
-}
-
-func comparePlugin(ctx context.Context, actual *pb.Plugin, desiredKRM *krm.APIHubPlugin) (*structuredreporting.Diff, error) {
-	mapCtx := &direct.MapContext{}
-	desired := apihub.APIHubPluginSpec_ToProto(mapCtx, &desiredKRM.Spec)
-	if mapCtx.Err() != nil {
-		return nil, mapCtx.Err()
-	}
-
-	maskedActual, err := mappers.OnlySpecFields(actual, apihub.APIHubPluginSpec_FromProto, apihub.APIHubPluginSpec_ToProto)
-	if err != nil {
-		return nil, err
-	}
-	diffs, _, err := common.DiffForTopLevelFields(ctx, desired.ProtoReflect(), maskedActual.ProtoReflect())
-	if err != nil {
-		return nil, err
-	}
-	return diffs, nil
 }
 
 func (a *Adapter) Export(ctx context.Context) (*unstructured.Unstructured, error) {
@@ -228,6 +235,9 @@ func (a *Adapter) Delete(ctx context.Context, deleteOp *directbase.DeleteOperati
 
 	err = op.Wait(ctx)
 	if err != nil {
+		if direct.IsNotFound(err) {
+			return true, nil
+		}
 		return false, fmt.Errorf("waiting for APIHubPlugin %s deletion: %w", a.id.String(), err)
 	}
 

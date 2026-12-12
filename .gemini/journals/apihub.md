@@ -42,6 +42,13 @@
 - **Solution**: Added `apihubversion-minimal` and `apihubversion-maximal` test fixtures with `dependencies.yaml` (providing parent `APIHubAPI` and `APIHubDeployment` resources), `create.yaml`, and `update.yaml`. Recorded real GCP golden HTTP traffic and generated object golden files using `hack/record-gcp` with `RECORD_AUDIT_PROBE=1`. Re-ran `TestCRDFieldPresenceInTestsForAlpha` to update `alpha-missingfields.txt`.
 - **Impact**: Full lifecycle validation verified against real GCP with clean 7/7 HTTP lifecycle checks and audit probe logs.
 
+### 2026-12-12 Greenfield Direct Controller and E2E Fixtures for APIHubPlugin
+- **Context**: Greenfield Step 2 implementation of direct controller, round-trip fuzzer, and minimal/maximal E2E fixtures for APIHubPlugin.
+- **Problem**: When recording `APIHubPlugin` against live GCP, `CreatePlugin` returned HTTP 400 with `Invalid value "system-plugin-type" specified for "plugin.type", reason: type should not be provided`, followed by `Required argument "plugin.plugin_category" not specified` and `Required argument "plugin.actions_config" not specified`. The original `APIHubPluginSpec` marked `type` as required while omitting the required `pluginCategory` and `actionsConfig` fields, making it impossible to create user-owned plugins in GCP.
+- **Solution**: Made `spec.type` optional in `APIHubPluginSpec` and added `pluginCategory` (required enum `API_GATEWAY` or `API_PRODUCER`) and `actionsConfig` (required list of `PluginActionConfig`), along with optional `documentation`, `hostingService`, and `configTemplate`. Added `ownershipType`, `createTime`, and `updateTime` to `observedState`. Updated the controller to normalize references, support `AdapterForURL`, and use `common.CompareGreenfieldSpec` to enforce immutability. Updated the round-trip fuzzer with `f.SpecField` and `f.StatusField`. Created minimal and maximal E2E fixtures and recorded golden HTTP logs against real GCP using `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`.
+- **Impact**: Clean 7/7 HTTP lifecycle verification against real GCP with audit probe logs, fully passing round-trip mapper fuzz testing and alpha missing fields check.
+
+
 
 
 

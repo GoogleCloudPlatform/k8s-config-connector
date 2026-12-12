@@ -30,29 +30,31 @@ func apihubPluginFuzzer() fuzztesting.KRMFuzzer {
 		apihub.APIHubPluginObservedState_FromProto, apihub.APIHubPluginObservedState_ToProto,
 	)
 
-	f.Unimplemented_Identity(".name")
+	// Spec fields
+	f.SpecField(".actions_config")
+	f.SpecField(".config_template")
+	f.SpecField(".description")
+	f.SpecField(".display_name")
+	f.SpecField(".documentation")
+	f.SpecField(".hosting_service")
+	f.SpecField(".plugin_category")
+	f.SpecField(".type.enum_values")
+	f.SpecField(".type.json_values")
+	f.SpecField(".type.string_values")
+	f.SpecField(".type.uri_values")
+
+	// Status fields
+	f.StatusField(".create_time")
+	f.StatusField(".ownership_type")
 	f.StatusField(".state")
+	f.StatusField(".type.attribute")
+	f.StatusField(".update_time")
 
-	f.Unimplemented_NotYetTriaged(".ownership_type")
-	f.Unimplemented_NotYetTriaged(".hosting_service")
-	f.Unimplemented_NotYetTriaged(".actions_config")
-	f.Unimplemented_NotYetTriaged(".documentation")
-	f.Unimplemented_NotYetTriaged(".plugin_category")
-	f.Unimplemented_NotYetTriaged(".config_template")
-	f.Unimplemented_NotYetTriaged(".create_time")
-	f.Unimplemented_NotYetTriaged(".update_time")
+	// Identity / Special fields
+	f.Unimplemented_Identity(".name")
+
+	// Unimplemented / Not Yet Triaged fields
 	f.Unimplemented_NotYetTriaged(".gateway_type")
-
-	f.Unimplemented_NotYetTriaged(".description")
-	f.Unimplemented_NotYetTriaged(".display_name")
-	f.Unimplemented_NotYetTriaged(".type.attribute")
-	f.Unimplemented_NotYetTriaged(".type.enum_values")
-	f.Unimplemented_NotYetTriaged(".type.enum_values.values")
-	f.Unimplemented_NotYetTriaged(".type.json_values")
-	f.Unimplemented_NotYetTriaged(".type.json_values.values")
-	f.Unimplemented_NotYetTriaged(".type.string_values")
-	f.Unimplemented_NotYetTriaged(".type.uri_values")
-	f.Unimplemented_NotYetTriaged(".type.uri_values.values")
 
 	return f
 }

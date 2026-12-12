@@ -308,14 +308,9 @@ func APIHubPluginObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Plugi
 	// MISSING: Name
 	out.Type = AttributeValuesObservedState_FromProto(mapCtx, in.GetType())
 	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
-	// MISSING: OwnershipType
-	// MISSING: HostingService
-	// MISSING: ActionsConfig
-	// MISSING: Documentation
-	// MISSING: PluginCategory
-	// MISSING: ConfigTemplate
-	// MISSING: CreateTime
-	// MISSING: UpdateTime
+	out.OwnershipType = direct.Enum_FromProto(mapCtx, in.GetOwnershipType())
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
 	// MISSING: GatewayType
 	return out
 }
@@ -327,14 +322,9 @@ func APIHubPluginObservedState_ToProto(mapCtx *direct.MapContext, in *krm.APIHub
 	// MISSING: Name
 	out.Type = AttributeValuesObservedState_ToProto(mapCtx, in.Type)
 	out.State = direct.Enum_ToProto[pb.Plugin_State](mapCtx, in.State)
-	// MISSING: OwnershipType
-	// MISSING: HostingService
-	// MISSING: ActionsConfig
-	// MISSING: Documentation
-	// MISSING: PluginCategory
-	// MISSING: ConfigTemplate
-	// MISSING: CreateTime
-	// MISSING: UpdateTime
+	out.OwnershipType = direct.Enum_ToProto[pb.Plugin_OwnershipType](mapCtx, in.OwnershipType)
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
 	// MISSING: GatewayType
 	return out
 }
@@ -347,14 +337,11 @@ func APIHubPluginSpec_FromProto(mapCtx *direct.MapContext, in *pb.Plugin) *krm.A
 	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
 	out.Type = AttributeValues_FromProto(mapCtx, in.GetType())
 	out.Description = direct.LazyPtr(in.GetDescription())
-	// MISSING: OwnershipType
-	// MISSING: HostingService
-	// MISSING: ActionsConfig
-	// MISSING: Documentation
-	// MISSING: PluginCategory
-	// MISSING: ConfigTemplate
-	// MISSING: CreateTime
-	// MISSING: UpdateTime
+	out.HostingService = Plugin_HostingService_FromProto(mapCtx, in.GetHostingService())
+	out.ActionsConfig = direct.Slice_FromProto(mapCtx, in.ActionsConfig, PluginActionConfig_FromProto)
+	out.Documentation = Documentation_FromProto(mapCtx, in.GetDocumentation())
+	out.PluginCategory = direct.Enum_FromProto(mapCtx, in.GetPluginCategory())
+	out.ConfigTemplate = Plugin_ConfigTemplate_FromProto(mapCtx, in.GetConfigTemplate())
 	// MISSING: GatewayType
 	return out
 }
@@ -367,14 +354,11 @@ func APIHubPluginSpec_ToProto(mapCtx *direct.MapContext, in *krm.APIHubPluginSpe
 	out.DisplayName = direct.ValueOf(in.DisplayName)
 	out.Type = AttributeValues_ToProto(mapCtx, in.Type)
 	out.Description = direct.ValueOf(in.Description)
-	// MISSING: OwnershipType
-	// MISSING: HostingService
-	// MISSING: ActionsConfig
-	// MISSING: Documentation
-	// MISSING: PluginCategory
-	// MISSING: ConfigTemplate
-	// MISSING: CreateTime
-	// MISSING: UpdateTime
+	out.HostingService = Plugin_HostingService_ToProto(mapCtx, in.HostingService)
+	out.ActionsConfig = direct.Slice_ToProto(mapCtx, in.ActionsConfig, PluginActionConfig_ToProto)
+	out.Documentation = Documentation_ToProto(mapCtx, in.Documentation)
+	out.PluginCategory = direct.Enum_ToProto[pb.PluginCategory](mapCtx, in.PluginCategory)
+	out.ConfigTemplate = Plugin_ConfigTemplate_ToProto(mapCtx, in.ConfigTemplate)
 	// MISSING: GatewayType
 	return out
 }
