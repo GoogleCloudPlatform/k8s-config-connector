@@ -24,7 +24,6 @@ import (
 	"strings"
 	"time"
 
-	"google.golang.org/genproto/googleapis/longrunning"
 	longrunningpb "google.golang.org/genproto/googleapis/longrunning"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -134,7 +133,7 @@ func (s *AppHubV1Service) CreateService(ctx context.Context, req *pb.CreateServi
 	})
 }
 
-func (s *AppHubV1Service) UpdateService(ctx context.Context, req *pb.UpdateServiceRequest) (*longrunning.Operation, error) {
+func (s *AppHubV1Service) UpdateService(ctx context.Context, req *pb.UpdateServiceRequest) (*longrunningpb.Operation, error) {
 	reqService := req.GetService()
 	if reqService == nil {
 		return nil, status.Errorf(codes.InvalidArgument, "service is required")
