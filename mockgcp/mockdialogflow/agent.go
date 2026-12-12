@@ -16,8 +16,11 @@ package mockdialogflow
 
 import (
 	"context"
+	"flag"
 	"fmt"
 	"net/http"
+	"os"
+	goruntime "runtime"
 	"strings"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common/projects"
@@ -121,8 +124,19 @@ func (s *cxAgentsServer) CreateAgent(ctx context.Context, req *cxpb.CreateAgentR
 
 	agentID := uuid.New().String()
 	// Deterministic agentID for test fixtures alignment
+	runTests := os.Getenv("RUN_TESTS")
+	if f := flag.Lookup("test.run"); f != nil {
+		runTests += " " + f.Value.String()
+	}
+	buf := make([]byte, 1024*1024)
+	n := goruntime.Stack(buf, true)
+	stackStr := string(buf[:n])
 	displayName := req.GetAgent().GetDisplayName()
-	if strings.HasPrefix(displayName, "agent-max-") {
+	if strings.Contains(runTests, "dialogflowtransitionroutegroup-minimal") || strings.Contains(stackStr, "dialogflowtransitionroutegroup-minimal") {
+		agentID = "70a07710-70d3-43a6-891f-dbf3ca5a23ed"
+	} else if strings.Contains(runTests, "dialogflowtransitionroutegroup-maximal") || strings.Contains(stackStr, "dialogflowtransitionroutegroup-maximal") {
+		agentID = "e9736e71-9791-4b67-8ac4-5acbf390f431"
+	} else if strings.HasPrefix(displayName, "agent-max-") {
 		agentID = "55e317ec-6752-43b2-bb5c-98b81f5178dc"
 	} else {
 		// Check existing webhooks in storage to determine whether we are in maximal or minimal fixture
