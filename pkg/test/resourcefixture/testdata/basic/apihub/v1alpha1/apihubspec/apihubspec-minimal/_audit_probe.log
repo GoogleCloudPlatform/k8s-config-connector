@@ -1,0 +1,67 @@
+GET https://apihub.googleapis.com/v1/projects/${projectId}/locations/us-central1/apis/api-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Parent API for ApihubSpec Minimal",
+  "name": "projects/${projectId}/locations/us-central1/apis/api-${uniqueId}",
+  "updateTime": "2024-04-01T12:34:56.123456Z",
+  "versions": [
+    "projects/${projectId}/locations/us-central1/apis/api-${uniqueId}/versions/ver-${uniqueId}"
+  ]
+}
+
+---
+
+GET https://apihub.googleapis.com/v1/projects/${projectId}/locations/us-central1/apis/api-${uniqueId}/versions/ver-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Parent Version for ApihubSpec Minimal",
+  "name": "projects/${projectId}/locations/us-central1/apis/api-${uniqueId}/versions/ver-${uniqueId}",
+  "specs": [
+    "projects/${projectId}/locations/us-central1/apis/api-${uniqueId}/versions/ver-${uniqueId}/specs/spec-${uniqueId}"
+  ],
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GET https://apihub.googleapis.com/v1/projects/${projectId}/locations/us-central1/apis/api-${uniqueId}/versions/ver-${uniqueId}/specs/spec-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "details": {
+    "openApiSpecDetails": {
+      "format": 2,
+      "version": "0.1.0"
+    }
+  },
+  "displayName": "Updated Minimal ApihubSpec",
+  "name": "projects/${projectId}/locations/us-central1/apis/api-${uniqueId}/versions/ver-${uniqueId}/specs/spec-${uniqueId}",
+  "specType": {
+    "attribute": "projects/${projectId}/locations/us-central1/attributes/system-spec-type",
+    "enumValues": {
+      "values": [
+        {
+          "description": "OpenAPI Spec",
+          "displayName": "OpenAPI Spec",
+          "id": "openapi",
+          "immutable": true
+        }
+      ]
+    }
+  },
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}

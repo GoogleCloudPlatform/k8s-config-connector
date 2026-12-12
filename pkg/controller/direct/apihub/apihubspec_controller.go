@@ -198,6 +198,22 @@ func (a *SpecAdapter) Update(ctx context.Context, updateOp *directbase.UpdateOpe
 	if !report.HasDiff() {
 		log.V(2).Info("no field needs update", "name", a.id)
 	} else {
+		// GCP Apihub UpdateSpec API requires spec_type to be present in updateMask
+		// whenever contents or source_uri is present in updateMask.
+		hasContentsOrSourceURI := false
+		hasSpecType := false
+		for _, path := range updateMask.Paths {
+			if path == "contents" || path == "source_uri" {
+				hasContentsOrSourceURI = true
+			}
+			if path == "spec_type" {
+				hasSpecType = true
+			}
+		}
+		if hasContentsOrSourceURI && !hasSpecType {
+			updateMask.Paths = append(updateMask.Paths, "spec_type")
+		}
+
 		report.Object = updateOp.GetUnstructured()
 		structuredreporting.ReportDiff(ctx, report)
 		resource.Name = a.id.String()
