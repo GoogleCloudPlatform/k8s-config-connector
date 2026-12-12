@@ -68,6 +68,10 @@ func (m *modelWorkload) AdapterForObject(ctx context.Context, op *directbase.Ada
 	}
 	id := i.(*krm.AppHubWorkloadIdentity)
 
+	if err := common.NormalizeGreenfieldReferences(ctx, reader, obj, nil); err != nil {
+		return nil, fmt.Errorf("normalizing references: %w", err)
+	}
+
 	// Get apphub GCP client
 	gcpClient, err := m.client(ctx)
 	if err != nil {

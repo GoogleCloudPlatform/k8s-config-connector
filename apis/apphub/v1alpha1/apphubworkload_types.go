@@ -20,7 +20,7 @@
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	apphubv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/apphub/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -31,14 +31,14 @@ var AppHubWorkloadGVK = GroupVersion.WithKind("AppHubWorkload")
 // +kcc:spec:proto=google.cloud.apphub.v1.Workload
 // +kcc:required-from-proto
 type AppHubWorkloadSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
+	// The AppHubApplication this AppHubWorkload is created under.
+	// +required
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="parentRef is immutable"
+	ParentRef *apphubv1beta1.ApplicationRef `json:"parentRef"`
 
 	// The AppHubWorkload name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
+
 	// Optional. User-defined name for the Workload.
 	//  Can have a maximum length of 63 characters.
 	// +kcc:proto:field=google.cloud.apphub.v1.Workload.display_name
@@ -49,10 +49,11 @@ type AppHubWorkloadSpec struct {
 	// +kcc:proto:field=google.cloud.apphub.v1.Workload.description
 	Description *string `json:"description,omitempty"`
 
-	// Required. Immutable. The resource name of the original discovered workload.
+	// Required. Immutable. The reference to the original discovered workload.
 	// +kcc:proto:field=google.cloud.apphub.v1.Workload.discovered_workload
 	// +required
-	DiscoveredWorkload *string `json:"discoveredWorkload,omitempty"`
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="discoveredWorkloadRef is immutable"
+	DiscoveredWorkloadRef *DiscoveredWorkloadRef `json:"discoveredWorkloadRef"`
 
 	// Optional. Consumer provided attributes.
 	// +kcc:proto:field=google.cloud.apphub.v1.Workload.attributes
