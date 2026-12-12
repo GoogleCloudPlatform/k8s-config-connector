@@ -20,10 +20,11 @@
 # BLOCKED_KINDS until its release step. A PR carrying any later step's work
 # (its step/* labels) is not prepopulate-only, and needs auto-merge's good
 # grade.
+# Order 82: right after auto-merge (81).
 name: auto-merge-prepopulate
 description: Merge a prepopulate-only PR opted in, handed to people, with green checks
 on: pr
-order: 81
+order: 82
 when:
   author: pool
   labels:

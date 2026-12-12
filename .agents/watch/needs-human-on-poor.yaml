@@ -13,8 +13,9 @@
 # limitations under the License.
 
 # needs-human-on-poor: a PR its assessment graded poor or fair waits on a person.
-# assess-controller (controller and release steps) and assess-types-judgement
-# grade PRs. A poor grade holds the graph (mockgcp requires good or fair) and
+# assess-controller (controller and release steps), assess-types-judgement, and
+# the assess-brownfield-* rules grade PRs. A poor grade holds a gated graph step
+# (which requires good or fair) and
 # is usually something the agent cannot fix - the test project not allowlisted
 # for the API, or needing setup; a fair grade lets the graph go on but keeps
 # the PR from merging itself (the merge rules require good). Either way a
@@ -24,10 +25,12 @@
 # validate-kind PRs are left out: file-validate-bug already acts on their poor
 # grade. overseer/stop is not added, so the care rules can still fix CI or
 # answer review.
+#
+# Order 80: after all assessment rules (70-79) and before auto-merge (81).
 name: needs-human-on-poor
 description: Label a bot PR graded poor or fair overseer/needs-human, so a person looks at it
 on: pr
-order: 75
+order: 80
 when:
   author: pool
   labels:

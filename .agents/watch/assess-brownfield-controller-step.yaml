@@ -1,0 +1,62 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# assess-brownfield-controller-step: a brownfield Step 5 (controller) PR -
+# step/controller, labelled direct-migration (a greenfield controller PR is not
+# one) - is graded once the controller step is done: green, mergeable, no
+# feedback waiting, and reviewed at its head without changes requested - or
+# already handed to people (overseer/ready-for-human, which also covers any
+# in-flight controller PR opened before review was added to the step). Runs on
+# a grouped graph's shared draft PR as well as an ungrouped controller PR.
+#
+# The assess-brownfield-controller recipe grades it on BOTH fresh real-GCP
+# evidence for the direct controller run (Cloud Audit Logs and probe markers
+# via audit-capture.py) and brownfield controller invariants / diff parity
+# (carrying forward any unresolved mockgcp findings on a grouped PR).
+#
+# kcc-brownfield's validate-promotion step requires good or fair on the PR
+# carrying controller's work. Before hand-over, a new head (including
+# controller's first push onto a grouped mockgcp PR) clears any prior grade via
+# assess-brownfield-controller-step-stale. Once validate-promotion pushes to a
+# grouped PR, this rule stops and assess-brownfield-validate-promotion produces
+# the final PR grade at hand-over.
+#
+# Order 77: after assess-brownfield-mockgcp-step (76), before
+# needs-human-on-poor (80) and auto-merge (81).
+name: assess-brownfield-controller-step
+description: Grade a brownfield controller step on fresh real-GCP evidence, diffs, and controller invariants
+on: pr
+order: 77
+when:
+  author: pool
+  labels:
+    all: [step/controller, direct-migration]
+    none: [step/validate-promotion]
+  mergeable: true
+  checks: green
+  feedback: none
+  any-of:
+    - reviewed-at-head: true
+      changes-requested: false
+    - labels: {all: [overseer/ready-for-human]}
+run:
+  recipe: assess-brownfield-controller
+  apply: [comment, label]
+  on-start:
+    unlabel: [overseer/assessment/good, overseer/assessment/fair, overseer/assessment/poor, overseer/needs-human]
+policy:
+  dedupe: head
+  cooldown:
+    success: 1h
+    failure: 1h

@@ -1,0 +1,42 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# assess-brownfield-controller-step-stale: clears any assessment label on a
+# brownfield step/controller PR when a new unreviewed head arrives before
+# hand-over (while controller is still its latest step, no
+# step/validate-promotion yet). This clears BOTH mockgcp's earlier grade when
+# controller first pushes to a grouped PR AND an older controller grade on a
+# subsequent controller push, so validate-promotion (which requires good or
+# fair) never starts on a stale grade.
+#
+# Not after hand-over (overseer/ready-for-human), where the automated reviewer
+# no longer reviews new heads (and in-flight PRs opened without review never
+# had reviewed-at-head: true). Nor once step/validate-promotion has started on
+# the PR: assess-brownfield-validate-promotion clears and replaces the grade at
+# hand-over.
+#
+# Order 78: right after assess-brownfield-controller-step (77).
+name: assess-brownfield-controller-step-stale
+description: Take a brownfield controller step's (or prior mockgcp step's) assessment label off on a new unreviewed head
+on: pr
+order: 78
+when:
+  author: pool
+  labels:
+    all: [step/controller, direct-migration]
+    any: [overseer/assessment/good, overseer/assessment/fair, overseer/assessment/poor]
+    none: [step/validate-promotion, overseer/ready-for-human]
+  reviewed-at-head: false
+run:
+  unlabel: [overseer/assessment/good, overseer/assessment/fair, overseer/assessment/poor, overseer/needs-human]
