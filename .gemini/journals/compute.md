@@ -1109,4 +1109,19 @@
   - Verified `dev/tasks/build-release-bundle` successfully excludes unverified `ComputeSnapshotSetting`.
   - All tests in `apis/compute/...`, `pkg/controller/direct/compute/...`, `pkg/gcpurls/...`, and `tests/apichecks/...` passed cleanly.
 
+### [2026-12-12] Greenfield: Implement direct controller, E2E fixtures, and fuzzer for ComputeSnapshotSetting
+- **Context**: Implementing Greenfield Step 2 direct controller, fuzzer, and E2E fixtures for `ComputeSnapshotSetting` (issue #17915).
+- **Controller Implementation & Singleton Lifecycle**:
+  - Generated controller and fuzzer using one-shot commands: `controllerbuilder generate-controller` and `generate-fuzzer` with `--service google.cloud.compute.v1`, `--api-version compute.cnrm.cloud.google.com/v1alpha1`, `--prepopulate-resource`, and `--resource ComputeSnapshotSetting:SnapshotSettings`.
+  - Registered `ComputeSnapshotSetting` in `pkg/controller/resourceconfig/static_config.go` with `DefaultController: k8s.ReconcilerTypeDirect`.
+  - `SnapshotSettings` is a singleton resource per GCP project located at `projects/{project}/global/snapshotSettings`. It is acquired via `Get` and updated via `Patch`. Compute Engine does not support a `Delete` RPC for `SnapshotSettings`.
+  - Configured `Delete` to remove finalizers cleanly without deleting the underlying GCP resource. Added `ComputeSnapshotSetting` to `IsNonDeletable` in `pkg/test/httplogreport/fixture/loader.go`.
+- **Fuzzer**:
+  - Added `f.Unimplemented_NotYetTriaged(".access_location")` to `computesnapshotsetting_fuzzer.generated.go` because `AccessLocation` was omitted during types judgement (unsupported in API or output-only).
+  - Round-trip fuzzer passed 200 iterations cleanly.
+- **E2E Golden Recordings**:
+  - Created `computesnapshotsetting-minimal` and `computesnapshotsetting-maximal` fixtures under `pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computesnapshotsetting/`.
+  - Recorded golden HTTP logs (`_http.log`), reports (`_http_report.md`), golden objects, and audit probes against real GCP project `cnrm-barni-4`. All 7 lifecycle checks passed.
+  - Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+
 

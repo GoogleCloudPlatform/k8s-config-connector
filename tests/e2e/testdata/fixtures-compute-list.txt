@@ -57,6 +57,8 @@ pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computerolloutplan/comp
 pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computerolloutplan/computerolloutplan-minimal
 pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computeroutepolicy/computeroutepolicy-maximal
 pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computeroutepolicy/computeroutepolicy-minimal
+pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computesnapshotsetting/computesnapshotsetting-maximal
+pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computesnapshotsetting/computesnapshotsetting-minimal
 pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computestoragepool/computestoragepool-maximal
 pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computestoragepool/computestoragepool-minimal
 pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computevmextensionpolicy/computevmextensionpolicy-maximal

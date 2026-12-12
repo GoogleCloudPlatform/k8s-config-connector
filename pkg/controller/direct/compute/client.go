@@ -591,3 +591,15 @@ func (m *gcpClient) newWireGroupsClient(ctx context.Context) (*compute.WireGroup
 	}
 	return client, err
 }
+
+func (m *gcpClient) newSnapshotSettingsClient(ctx context.Context) (*compute.SnapshotSettingsClient, error) {
+	opts, err := m.config.RESTClientOptions()
+	if err != nil {
+		return nil, err
+	}
+	client, err := compute.NewSnapshotSettingsRESTClient(ctx, opts...)
+	if err != nil {
+		return nil, fmt.Errorf("building compute SnapshotSettings client: %w", err)
+	}
+	return client, err
+}
