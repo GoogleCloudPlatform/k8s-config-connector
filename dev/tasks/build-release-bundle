@@ -120,6 +120,7 @@ BLOCKED_KINDS=(
     "BigQueryMigrationMigrationWorkflow"
     "BigQueryMigrationWorkflow"
     "BigQueryModel"
+    "BigtableSnapshot"
     "BinaryAuthorizationPlatformPolicy"
     "BlockchainNodeEngineBlockchainNode"
     "CCInsightsEncryptionSpec"

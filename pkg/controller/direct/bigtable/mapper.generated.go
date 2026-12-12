@@ -177,6 +177,30 @@ func BackupInfo_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1beta
 	// MISSING: SourceBackup
 	return out
 }
+func BackupInfoObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.BackupInfo) *krmbigtablev1alpha1.BackupInfoObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.BackupInfoObservedState{}
+	out.Backup = direct.LazyPtr(in.GetBackup())
+	out.StartTime = direct.StringTimestamp_FromProto(mapCtx, in.GetStartTime())
+	out.EndTime = direct.StringTimestamp_FromProto(mapCtx, in.GetEndTime())
+	out.SourceTable = direct.LazyPtr(in.GetSourceTable())
+	out.SourceBackup = direct.LazyPtr(in.GetSourceBackup())
+	return out
+}
+func BackupInfoObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.BackupInfoObservedState) *pb.BackupInfo {
+	if in == nil {
+		return nil
+	}
+	out := &pb.BackupInfo{}
+	out.Backup = direct.ValueOf(in.Backup)
+	out.StartTime = direct.StringTimestamp_ToProto(mapCtx, in.StartTime)
+	out.EndTime = direct.StringTimestamp_ToProto(mapCtx, in.EndTime)
+	out.SourceTable = direct.ValueOf(in.SourceTable)
+	out.SourceBackup = direct.ValueOf(in.SourceBackup)
+	return out
+}
 func BigtableAppProfileObservedState_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.AppProfile) *krmbigtablev1beta1.BigtableAppProfileObservedState {
 	if in == nil {
 		return nil
@@ -561,6 +585,50 @@ func BigtableSchemaBundleSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *kr
 	// MISSING: Etag
 	return out
 }
+func BigtableSnapshotObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Snapshot) *krmbigtablev1alpha1.BigtableSnapshotObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.BigtableSnapshotObservedState{}
+	// MISSING: Name
+	out.SourceTable = TableObservedState_v1alpha1_FromProto(mapCtx, in.GetSourceTable())
+	out.DataSizeBytes = direct.LazyPtr(in.GetDataSizeBytes())
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	return out
+}
+func BigtableSnapshotObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.BigtableSnapshotObservedState) *pb.Snapshot {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Snapshot{}
+	// MISSING: Name
+	out.SourceTable = TableObservedState_v1alpha1_ToProto(mapCtx, in.SourceTable)
+	out.DataSizeBytes = direct.ValueOf(in.DataSizeBytes)
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.State = direct.Enum_ToProto[pb.Snapshot_State](mapCtx, in.State)
+	return out
+}
+func BigtableSnapshotSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Snapshot) *krmbigtablev1alpha1.BigtableSnapshotSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.BigtableSnapshotSpec{}
+	// MISSING: Name
+	out.DeleteTime = direct.StringTimestamp_FromProto(mapCtx, in.GetDeleteTime())
+	out.Description = direct.LazyPtr(in.GetDescription())
+	return out
+}
+func BigtableSnapshotSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.BigtableSnapshotSpec) *pb.Snapshot {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Snapshot{}
+	// MISSING: Name
+	out.DeleteTime = direct.StringTimestamp_ToProto(mapCtx, in.DeleteTime)
+	out.Description = direct.ValueOf(in.Description)
+	return out
+}
 
 /* found existing non-generated mapping function "BigtableTableObservedState_v1beta1_FromProto", skipping
 func BigtableTableObservedState_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Table) *krmbigtablev1beta1.BigtableTableObservedState {
@@ -647,6 +715,22 @@ found existing non-generated mapping function "BigtableTableSpec_v1beta1_ToProto
 		return out
 	}
 */
+func ChangeStreamConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ChangeStreamConfig) *krmbigtablev1alpha1.ChangeStreamConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.ChangeStreamConfig{}
+	out.RetentionPeriod = direct.StringDuration_FromProto(mapCtx, in.GetRetentionPeriod())
+	return out
+}
+func ChangeStreamConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.ChangeStreamConfig) *pb.ChangeStreamConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ChangeStreamConfig{}
+	out.RetentionPeriod = direct.StringDuration_ToProto(mapCtx, in.RetentionPeriod)
+	return out
+}
 func ChangeStreamConfig_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.ChangeStreamConfig) *krmbigtablev1beta1.ChangeStreamConfig {
 	if in == nil {
 		return nil
@@ -733,6 +817,24 @@ func Cluster_EncryptionConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *kr
 	}
 	return out
 }
+func ColumnFamily_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ColumnFamily) *krmbigtablev1alpha1.ColumnFamily {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.ColumnFamily{}
+	out.GcRule = GcRule_v1alpha1_FromProto(mapCtx, in.GetGcRule())
+	out.ValueType = Type_v1alpha1_FromProto(mapCtx, in.GetValueType())
+	return out
+}
+func ColumnFamily_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.ColumnFamily) *pb.ColumnFamily {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ColumnFamily{}
+	out.GcRule = GcRule_v1alpha1_ToProto(mapCtx, in.GcRule)
+	out.ValueType = Type_v1alpha1_ToProto(mapCtx, in.ValueType)
+	return out
+}
 func EncryptionInfo_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.EncryptionInfo) *krmbigtablev1beta1.EncryptionInfo {
 	if in == nil {
 		return nil
@@ -769,18 +871,88 @@ func EncryptionInfoObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, i
 }
 */
 
-/* found existing non-generated mapping function "EncryptionInfoObservedState_v1alpha1_ToProto", skipping
-func EncryptionInfoObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.EncryptionInfoObservedState) *pb.EncryptionInfo {
+/*
+found existing non-generated mapping function "EncryptionInfoObservedState_v1alpha1_ToProto", skipping
+
+	func EncryptionInfoObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.EncryptionInfoObservedState) *pb.EncryptionInfo {
+		if in == nil {
+			return nil
+		}
+		out := &pb.EncryptionInfo{}
+		out.EncryptionType = direct.Enum_ToProto[pb.EncryptionInfo_EncryptionType](mapCtx, in.EncryptionType)
+		out.EncryptionStatus = direct.Status_ToProto(mapCtx, in.EncryptionStatus)
+		out.KmsKeyVersion = direct.ValueOf(in.KMSKeyVersion)
+		return out
+	}
+*/
+func GcRule_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.GcRule) *krmbigtablev1alpha1.GcRule {
 	if in == nil {
 		return nil
 	}
-	out := &pb.EncryptionInfo{}
-	out.EncryptionType = direct.Enum_ToProto[pb.EncryptionInfo_EncryptionType](mapCtx, in.EncryptionType)
-	out.EncryptionStatus = direct.Status_ToProto(mapCtx, in.EncryptionStatus)
-	out.KmsKeyVersion = direct.ValueOf(in.KMSKeyVersion)
+	out := &krmbigtablev1alpha1.GcRule{}
+	out.MaxNumVersions = direct.LazyPtr(in.GetMaxNumVersions())
+	out.MaxAge = direct.StringDuration_FromProto(mapCtx, in.GetMaxAge())
+	out.Intersection = GcRule_Intersection_v1alpha1_FromProto(mapCtx, in.GetIntersection())
+	out.Union = GcRule_Union_v1alpha1_FromProto(mapCtx, in.GetUnion())
 	return out
 }
-*/
+func GcRule_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.GcRule) *pb.GcRule {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GcRule{}
+	if oneof := GcRule_MaxNumVersions_ToProto(mapCtx, in.MaxNumVersions); oneof != nil {
+		out.Rule = oneof
+	}
+	if oneof := direct.StringDuration_ToProto(mapCtx, in.MaxAge); oneof != nil {
+		out.Rule = &pb.GcRule_MaxAge{MaxAge: oneof}
+	}
+	if oneof := GcRule_Intersection_v1alpha1_ToProto(mapCtx, in.Intersection); oneof != nil {
+		out.Rule = &pb.GcRule_Intersection_{Intersection: oneof}
+	}
+	if oneof := GcRule_Union_v1alpha1_ToProto(mapCtx, in.Union); oneof != nil {
+		out.Rule = &pb.GcRule_Union_{Union: oneof}
+	}
+	return out
+}
+func GcRule_MaxNumVersions_ToProto(mapCtx *direct.MapContext, in *int32) *pb.GcRule_MaxNumVersions {
+	if in == nil {
+		return nil
+	}
+	return &pb.GcRule_MaxNumVersions{MaxNumVersions: *in}
+}
+func GcRule_Intersection_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.GcRule_Intersection) *krmbigtablev1alpha1.GcRule_Intersection {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.GcRule_Intersection{}
+	out.Rules = direct.Slice_FromProto(mapCtx, in.Rules, GcRule_v1alpha1_FromProto)
+	return out
+}
+func GcRule_Intersection_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.GcRule_Intersection) *pb.GcRule_Intersection {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GcRule_Intersection{}
+	out.Rules = direct.Slice_ToProto(mapCtx, in.Rules, GcRule_v1alpha1_ToProto)
+	return out
+}
+func GcRule_Union_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.GcRule_Union) *krmbigtablev1alpha1.GcRule_Union {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.GcRule_Union{}
+	out.Rules = direct.Slice_FromProto(mapCtx, in.Rules, GcRule_v1alpha1_FromProto)
+	return out
+}
+func GcRule_Union_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.GcRule_Union) *pb.GcRule_Union {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GcRule_Union{}
+	out.Rules = direct.Slice_ToProto(mapCtx, in.Rules, GcRule_v1alpha1_ToProto)
+	return out
+}
 
 /* found existing non-generated mapping function "MemoryLayer_MemoryConfigObservedState_v1alpha1_FromProto", skipping
 func MemoryLayer_MemoryConfigObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.MemoryLayer_MemoryConfig) *krmbigtablev1alpha1.MemoryLayer_MemoryConfigObservedState {
@@ -841,6 +1013,26 @@ func RestoreInfo_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1bet
 	}
 	return out
 }
+func RestoreInfoObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.RestoreInfo) *krmbigtablev1alpha1.RestoreInfoObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.RestoreInfoObservedState{}
+	out.SourceType = direct.Enum_FromProto(mapCtx, in.GetSourceType())
+	out.BackupInfo = BackupInfoObservedState_v1alpha1_FromProto(mapCtx, in.GetBackupInfo())
+	return out
+}
+func RestoreInfoObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.RestoreInfoObservedState) *pb.RestoreInfo {
+	if in == nil {
+		return nil
+	}
+	out := &pb.RestoreInfo{}
+	out.SourceType = direct.Enum_ToProto[pb.RestoreSourceType](mapCtx, in.SourceType)
+	if oneof := BackupInfoObservedState_v1alpha1_ToProto(mapCtx, in.BackupInfo); oneof != nil {
+		out.SourceInfo = &pb.RestoreInfo_BackupInfo{BackupInfo: oneof}
+	}
+	return out
+}
 func TableColumnFamily_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.ColumnFamily) *krmbigtablev1beta1.TableColumnFamily {
 	if in == nil {
 		return nil
@@ -857,6 +1049,66 @@ func TableColumnFamily_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbigtabl
 	out := &pb.ColumnFamily{}
 	// MISSING: GcRule
 	// MISSING: ValueType
+	return out
+}
+func TableObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Table) *krmbigtablev1alpha1.TableObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.TableObservedState{}
+	out.Name = direct.LazyPtr(in.GetName())
+	if in.ClusterStates != nil {
+		out.ClusterStates = make(map[string]krmbigtablev1alpha1.Table_ClusterState, len(in.ClusterStates))
+		for k, v := range in.ClusterStates {
+			if c := Table_ClusterState_v1alpha1_FromProto(mapCtx, v); c != nil {
+				out.ClusterStates[k] = *c
+			}
+		}
+	}
+	if in.ColumnFamilies != nil {
+		out.ColumnFamilies = make(map[string]krmbigtablev1alpha1.ColumnFamily, len(in.ColumnFamilies))
+		for k, v := range in.ColumnFamilies {
+			if c := ColumnFamily_v1alpha1_FromProto(mapCtx, v); c != nil {
+				out.ColumnFamilies[k] = *c
+			}
+		}
+	}
+	out.Granularity = direct.Enum_FromProto(mapCtx, in.GetGranularity())
+	out.RestoreInfo = RestoreInfoObservedState_v1alpha1_FromProto(mapCtx, in.GetRestoreInfo())
+	out.ChangeStreamConfig = ChangeStreamConfig_v1alpha1_FromProto(mapCtx, in.GetChangeStreamConfig())
+	out.DeletionProtection = direct.LazyPtr(in.GetDeletionProtection())
+	out.AutomatedBackupPolicy = Table_AutomatedBackupPolicyObservedState_v1alpha1_FromProto(mapCtx, in.GetAutomatedBackupPolicy())
+	out.TieredStorageConfig = TieredStorageConfig_v1alpha1_FromProto(mapCtx, in.GetTieredStorageConfig())
+	out.RowKeySchema = Type_Struct_v1alpha1_FromProto(mapCtx, in.GetRowKeySchema())
+	return out
+}
+func TableObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.TableObservedState) *pb.Table {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Table{}
+	out.Name = direct.ValueOf(in.Name)
+	if in.ClusterStates != nil {
+		out.ClusterStates = make(map[string]*pb.Table_ClusterState, len(in.ClusterStates))
+		for k, v := range in.ClusterStates {
+			out.ClusterStates[k] = Table_ClusterState_v1alpha1_ToProto(mapCtx, &v)
+		}
+	}
+	if in.ColumnFamilies != nil {
+		out.ColumnFamilies = make(map[string]*pb.ColumnFamily, len(in.ColumnFamilies))
+		for k, v := range in.ColumnFamilies {
+			out.ColumnFamilies[k] = ColumnFamily_v1alpha1_ToProto(mapCtx, &v)
+		}
+	}
+	out.Granularity = direct.Enum_ToProto[pb.Table_TimestampGranularity](mapCtx, in.Granularity)
+	out.RestoreInfo = RestoreInfoObservedState_v1alpha1_ToProto(mapCtx, in.RestoreInfo)
+	out.ChangeStreamConfig = ChangeStreamConfig_v1alpha1_ToProto(mapCtx, in.ChangeStreamConfig)
+	out.DeletionProtection = direct.ValueOf(in.DeletionProtection)
+	if oneof := Table_AutomatedBackupPolicyObservedState_v1alpha1_ToProto(mapCtx, in.AutomatedBackupPolicy); oneof != nil {
+		out.AutomatedBackupConfig = &pb.Table_AutomatedBackupPolicy_{AutomatedBackupPolicy: oneof}
+	}
+	out.TieredStorageConfig = TieredStorageConfig_v1alpha1_ToProto(mapCtx, in.TieredStorageConfig)
+	out.RowKeySchema = Type_Struct_v1alpha1_ToProto(mapCtx, in.RowKeySchema)
 	return out
 }
 func Table_AutomatedBackupPolicy_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Table_AutomatedBackupPolicy) *krmbigtablev1beta1.Table_AutomatedBackupPolicy {
@@ -879,6 +1131,44 @@ func Table_AutomatedBackupPolicy_v1beta1_ToProto(mapCtx *direct.MapContext, in *
 	out.Locations = in.Locations
 	return out
 }
+func Table_AutomatedBackupPolicyObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Table_AutomatedBackupPolicy) *krmbigtablev1alpha1.Table_AutomatedBackupPolicyObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.Table_AutomatedBackupPolicyObservedState{}
+	out.RetentionPeriod = direct.StringDuration_FromProto(mapCtx, in.GetRetentionPeriod())
+	out.Frequency = direct.StringDuration_FromProto(mapCtx, in.GetFrequency())
+	out.Locations = in.Locations
+	return out
+}
+func Table_AutomatedBackupPolicyObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Table_AutomatedBackupPolicyObservedState) *pb.Table_AutomatedBackupPolicy {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Table_AutomatedBackupPolicy{}
+	out.RetentionPeriod = direct.StringDuration_ToProto(mapCtx, in.RetentionPeriod)
+	out.Frequency = direct.StringDuration_ToProto(mapCtx, in.Frequency)
+	out.Locations = in.Locations
+	return out
+}
+func Table_ClusterState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Table_ClusterState) *krmbigtablev1alpha1.Table_ClusterState {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.Table_ClusterState{}
+	// MISSING: ReplicationState
+	// MISSING: EncryptionInfo
+	return out
+}
+func Table_ClusterState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Table_ClusterState) *pb.Table_ClusterState {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Table_ClusterState{}
+	// MISSING: ReplicationState
+	// MISSING: EncryptionInfo
+	return out
+}
 func Table_ClusterState_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Table_ClusterState) *krmbigtablev1beta1.Table_ClusterState {
 	if in == nil {
 		return nil
@@ -895,5 +1185,821 @@ func Table_ClusterState_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbigtab
 	out := &pb.Table_ClusterState{}
 	// MISSING: ReplicationState
 	// MISSING: EncryptionInfo
+	return out
+}
+func TieredStorageConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.TieredStorageConfig) *krmbigtablev1alpha1.TieredStorageConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.TieredStorageConfig{}
+	out.InfrequentAccess = TieredStorageRule_v1alpha1_FromProto(mapCtx, in.GetInfrequentAccess())
+	return out
+}
+func TieredStorageConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.TieredStorageConfig) *pb.TieredStorageConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.TieredStorageConfig{}
+	out.InfrequentAccess = TieredStorageRule_v1alpha1_ToProto(mapCtx, in.InfrequentAccess)
+	return out
+}
+func TieredStorageRule_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.TieredStorageRule) *krmbigtablev1alpha1.TieredStorageRule {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.TieredStorageRule{}
+	out.IncludeIfOlderThan = direct.StringDuration_FromProto(mapCtx, in.GetIncludeIfOlderThan())
+	return out
+}
+func TieredStorageRule_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.TieredStorageRule) *pb.TieredStorageRule {
+	if in == nil {
+		return nil
+	}
+	out := &pb.TieredStorageRule{}
+	if oneof := direct.StringDuration_ToProto(mapCtx, in.IncludeIfOlderThan); oneof != nil {
+		out.Rule = &pb.TieredStorageRule_IncludeIfOlderThan{IncludeIfOlderThan: oneof}
+	}
+	return out
+}
+func Type_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type) *krmbigtablev1alpha1.Type {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.Type{}
+	out.BytesType = Type_Bytes_v1alpha1_FromProto(mapCtx, in.GetBytesType())
+	out.StringType = Type_String_v1alpha1_FromProto(mapCtx, in.GetStringType())
+	out.Int64Type = Type_Int64_v1alpha1_FromProto(mapCtx, in.GetInt64Type())
+	out.Float32Type = Type_Float32_v1alpha1_FromProto(mapCtx, in.GetFloat32Type())
+	out.Float64Type = Type_Float64_v1alpha1_FromProto(mapCtx, in.GetFloat64Type())
+	out.BoolType = Type_Bool_v1alpha1_FromProto(mapCtx, in.GetBoolType())
+	out.TimestampType = Type_Timestamp_v1alpha1_FromProto(mapCtx, in.GetTimestampType())
+	out.DateType = Type_Date_v1alpha1_FromProto(mapCtx, in.GetDateType())
+	out.AggregateType = Type_Aggregate_v1alpha1_FromProto(mapCtx, in.GetAggregateType())
+	out.StructType = Type_Struct_v1alpha1_FromProto(mapCtx, in.GetStructType())
+	out.ArrayType = Type_Array_v1alpha1_FromProto(mapCtx, in.GetArrayType())
+	out.MapType = Type_Map_v1alpha1_FromProto(mapCtx, in.GetMapType())
+	out.ProtoType = Type_Proto_v1alpha1_FromProto(mapCtx, in.GetProtoType())
+	out.EnumType = Type_Enum_v1alpha1_FromProto(mapCtx, in.GetEnumType())
+	return out
+}
+func Type_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type) *pb.Type {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Type{}
+	if oneof := Type_Bytes_v1alpha1_ToProto(mapCtx, in.BytesType); oneof != nil {
+		out.Kind = &pb.Type_BytesType{BytesType: oneof}
+	}
+	if oneof := Type_String_v1alpha1_ToProto(mapCtx, in.StringType); oneof != nil {
+		out.Kind = &pb.Type_StringType{StringType: oneof}
+	}
+	if oneof := Type_Int64_v1alpha1_ToProto(mapCtx, in.Int64Type); oneof != nil {
+		out.Kind = &pb.Type_Int64Type{Int64Type: oneof}
+	}
+	if oneof := Type_Float32_v1alpha1_ToProto(mapCtx, in.Float32Type); oneof != nil {
+		out.Kind = &pb.Type_Float32Type{Float32Type: oneof}
+	}
+	if oneof := Type_Float64_v1alpha1_ToProto(mapCtx, in.Float64Type); oneof != nil {
+		out.Kind = &pb.Type_Float64Type{Float64Type: oneof}
+	}
+	if oneof := Type_Bool_v1alpha1_ToProto(mapCtx, in.BoolType); oneof != nil {
+		out.Kind = &pb.Type_BoolType{BoolType: oneof}
+	}
+	if oneof := Type_Timestamp_v1alpha1_ToProto(mapCtx, in.TimestampType); oneof != nil {
+		out.Kind = &pb.Type_TimestampType{TimestampType: oneof}
+	}
+	if oneof := Type_Date_v1alpha1_ToProto(mapCtx, in.DateType); oneof != nil {
+		out.Kind = &pb.Type_DateType{DateType: oneof}
+	}
+	if oneof := Type_Aggregate_v1alpha1_ToProto(mapCtx, in.AggregateType); oneof != nil {
+		out.Kind = &pb.Type_AggregateType{AggregateType: oneof}
+	}
+	if oneof := Type_Struct_v1alpha1_ToProto(mapCtx, in.StructType); oneof != nil {
+		out.Kind = &pb.Type_StructType{StructType: oneof}
+	}
+	if oneof := Type_Array_v1alpha1_ToProto(mapCtx, in.ArrayType); oneof != nil {
+		out.Kind = &pb.Type_ArrayType{ArrayType: oneof}
+	}
+	if oneof := Type_Map_v1alpha1_ToProto(mapCtx, in.MapType); oneof != nil {
+		out.Kind = &pb.Type_MapType{MapType: oneof}
+	}
+	if oneof := Type_Proto_v1alpha1_ToProto(mapCtx, in.ProtoType); oneof != nil {
+		out.Kind = &pb.Type_ProtoType{ProtoType: oneof}
+	}
+	if oneof := Type_Enum_v1alpha1_ToProto(mapCtx, in.EnumType); oneof != nil {
+		out.Kind = &pb.Type_EnumType{EnumType: oneof}
+	}
+	return out
+}
+func TypeObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type) *krmbigtablev1alpha1.TypeObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.TypeObservedState{}
+	out.BytesType = Type_Bytes_v1alpha1_FromProto(mapCtx, in.GetBytesType())
+	out.StringType = Type_String_v1alpha1_FromProto(mapCtx, in.GetStringType())
+	out.Int64Type = Type_Int64_v1alpha1_FromProto(mapCtx, in.GetInt64Type())
+	out.Float32Type = Type_Float32_v1alpha1_FromProto(mapCtx, in.GetFloat32Type())
+	out.Float64Type = Type_Float64_v1alpha1_FromProto(mapCtx, in.GetFloat64Type())
+	out.BoolType = Type_Bool_v1alpha1_FromProto(mapCtx, in.GetBoolType())
+	out.TimestampType = Type_Timestamp_v1alpha1_FromProto(mapCtx, in.GetTimestampType())
+	out.DateType = Type_Date_v1alpha1_FromProto(mapCtx, in.GetDateType())
+	out.AggregateType = Type_AggregateObservedState_v1alpha1_FromProto(mapCtx, in.GetAggregateType())
+	out.StructType = Type_StructObservedState_v1alpha1_FromProto(mapCtx, in.GetStructType())
+	out.ArrayType = Type_ArrayObservedState_v1alpha1_FromProto(mapCtx, in.GetArrayType())
+	out.MapType = Type_MapObservedState_v1alpha1_FromProto(mapCtx, in.GetMapType())
+	out.ProtoType = Type_Proto_v1alpha1_FromProto(mapCtx, in.GetProtoType())
+	out.EnumType = Type_Enum_v1alpha1_FromProto(mapCtx, in.GetEnumType())
+	return out
+}
+func TypeObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.TypeObservedState) *pb.Type {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Type{}
+	if oneof := Type_Bytes_v1alpha1_ToProto(mapCtx, in.BytesType); oneof != nil {
+		out.Kind = &pb.Type_BytesType{BytesType: oneof}
+	}
+	if oneof := Type_String_v1alpha1_ToProto(mapCtx, in.StringType); oneof != nil {
+		out.Kind = &pb.Type_StringType{StringType: oneof}
+	}
+	if oneof := Type_Int64_v1alpha1_ToProto(mapCtx, in.Int64Type); oneof != nil {
+		out.Kind = &pb.Type_Int64Type{Int64Type: oneof}
+	}
+	if oneof := Type_Float32_v1alpha1_ToProto(mapCtx, in.Float32Type); oneof != nil {
+		out.Kind = &pb.Type_Float32Type{Float32Type: oneof}
+	}
+	if oneof := Type_Float64_v1alpha1_ToProto(mapCtx, in.Float64Type); oneof != nil {
+		out.Kind = &pb.Type_Float64Type{Float64Type: oneof}
+	}
+	if oneof := Type_Bool_v1alpha1_ToProto(mapCtx, in.BoolType); oneof != nil {
+		out.Kind = &pb.Type_BoolType{BoolType: oneof}
+	}
+	if oneof := Type_Timestamp_v1alpha1_ToProto(mapCtx, in.TimestampType); oneof != nil {
+		out.Kind = &pb.Type_TimestampType{TimestampType: oneof}
+	}
+	if oneof := Type_Date_v1alpha1_ToProto(mapCtx, in.DateType); oneof != nil {
+		out.Kind = &pb.Type_DateType{DateType: oneof}
+	}
+	if oneof := Type_AggregateObservedState_v1alpha1_ToProto(mapCtx, in.AggregateType); oneof != nil {
+		out.Kind = &pb.Type_AggregateType{AggregateType: oneof}
+	}
+	if oneof := Type_StructObservedState_v1alpha1_ToProto(mapCtx, in.StructType); oneof != nil {
+		out.Kind = &pb.Type_StructType{StructType: oneof}
+	}
+	if oneof := Type_ArrayObservedState_v1alpha1_ToProto(mapCtx, in.ArrayType); oneof != nil {
+		out.Kind = &pb.Type_ArrayType{ArrayType: oneof}
+	}
+	if oneof := Type_MapObservedState_v1alpha1_ToProto(mapCtx, in.MapType); oneof != nil {
+		out.Kind = &pb.Type_MapType{MapType: oneof}
+	}
+	if oneof := Type_Proto_v1alpha1_ToProto(mapCtx, in.ProtoType); oneof != nil {
+		out.Kind = &pb.Type_ProtoType{ProtoType: oneof}
+	}
+	if oneof := Type_Enum_v1alpha1_ToProto(mapCtx, in.EnumType); oneof != nil {
+		out.Kind = &pb.Type_EnumType{EnumType: oneof}
+	}
+	return out
+}
+func Type_Aggregate_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Aggregate) *krmbigtablev1alpha1.Type_Aggregate {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.Type_Aggregate{}
+	out.InputType = Type_v1alpha1_FromProto(mapCtx, in.GetInputType())
+	// MISSING: StateType
+	out.Sum = Type_Aggregate_Sum_v1alpha1_FromProto(mapCtx, in.GetSum())
+	out.HllppUniqueCount = Type_Aggregate_HyperLogLogPlusPlusUniqueCount_v1alpha1_FromProto(mapCtx, in.GetHllppUniqueCount())
+	out.Max = Type_Aggregate_Max_v1alpha1_FromProto(mapCtx, in.GetMax())
+	out.Min = Type_Aggregate_Min_v1alpha1_FromProto(mapCtx, in.GetMin())
+	return out
+}
+func Type_Aggregate_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Aggregate) *pb.Type_Aggregate {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Type_Aggregate{}
+	out.InputType = Type_v1alpha1_ToProto(mapCtx, in.InputType)
+	// MISSING: StateType
+	if oneof := Type_Aggregate_Sum_v1alpha1_ToProto(mapCtx, in.Sum); oneof != nil {
+		out.Aggregator = &pb.Type_Aggregate_Sum_{Sum: oneof}
+	}
+	if oneof := Type_Aggregate_HyperLogLogPlusPlusUniqueCount_v1alpha1_ToProto(mapCtx, in.HllppUniqueCount); oneof != nil {
+		out.Aggregator = &pb.Type_Aggregate_HllppUniqueCount{HllppUniqueCount: oneof}
+	}
+	if oneof := Type_Aggregate_Max_v1alpha1_ToProto(mapCtx, in.Max); oneof != nil {
+		out.Aggregator = &pb.Type_Aggregate_Max_{Max: oneof}
+	}
+	if oneof := Type_Aggregate_Min_v1alpha1_ToProto(mapCtx, in.Min); oneof != nil {
+		out.Aggregator = &pb.Type_Aggregate_Min_{Min: oneof}
+	}
+	return out
+}
+func Type_AggregateObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Aggregate) *krmbigtablev1alpha1.Type_AggregateObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.Type_AggregateObservedState{}
+	out.InputType = Type_v1alpha1_FromProto(mapCtx, in.GetInputType())
+	out.StateType = Type_v1alpha1_FromProto(mapCtx, in.GetStateType())
+	out.Sum = Type_Aggregate_Sum_v1alpha1_FromProto(mapCtx, in.GetSum())
+	out.HllppUniqueCount = Type_Aggregate_HyperLogLogPlusPlusUniqueCount_v1alpha1_FromProto(mapCtx, in.GetHllppUniqueCount())
+	out.Max = Type_Aggregate_Max_v1alpha1_FromProto(mapCtx, in.GetMax())
+	out.Min = Type_Aggregate_Min_v1alpha1_FromProto(mapCtx, in.GetMin())
+	return out
+}
+func Type_AggregateObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_AggregateObservedState) *pb.Type_Aggregate {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Type_Aggregate{}
+	out.InputType = Type_v1alpha1_ToProto(mapCtx, in.InputType)
+	out.StateType = Type_v1alpha1_ToProto(mapCtx, in.StateType)
+	if oneof := Type_Aggregate_Sum_v1alpha1_ToProto(mapCtx, in.Sum); oneof != nil {
+		out.Aggregator = &pb.Type_Aggregate_Sum_{Sum: oneof}
+	}
+	if oneof := Type_Aggregate_HyperLogLogPlusPlusUniqueCount_v1alpha1_ToProto(mapCtx, in.HllppUniqueCount); oneof != nil {
+		out.Aggregator = &pb.Type_Aggregate_HllppUniqueCount{HllppUniqueCount: oneof}
+	}
+	if oneof := Type_Aggregate_Max_v1alpha1_ToProto(mapCtx, in.Max); oneof != nil {
+		out.Aggregator = &pb.Type_Aggregate_Max_{Max: oneof}
+	}
+	if oneof := Type_Aggregate_Min_v1alpha1_ToProto(mapCtx, in.Min); oneof != nil {
+		out.Aggregator = &pb.Type_Aggregate_Min_{Min: oneof}
+	}
+	return out
+}
+func Type_Aggregate_HyperLogLogPlusPlusUniqueCount_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Aggregate_HyperLogLogPlusPlusUniqueCount) *krmbigtablev1alpha1.Type_Aggregate_HyperLogLogPlusPlusUniqueCount {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.Type_Aggregate_HyperLogLogPlusPlusUniqueCount{}
+	return out
+}
+func Type_Aggregate_HyperLogLogPlusPlusUniqueCount_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Aggregate_HyperLogLogPlusPlusUniqueCount) *pb.Type_Aggregate_HyperLogLogPlusPlusUniqueCount {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Type_Aggregate_HyperLogLogPlusPlusUniqueCount{}
+	return out
+}
+func Type_Aggregate_Max_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Aggregate_Max) *krmbigtablev1alpha1.Type_Aggregate_Max {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.Type_Aggregate_Max{}
+	return out
+}
+func Type_Aggregate_Max_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Aggregate_Max) *pb.Type_Aggregate_Max {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Type_Aggregate_Max{}
+	return out
+}
+func Type_Aggregate_Min_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Aggregate_Min) *krmbigtablev1alpha1.Type_Aggregate_Min {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.Type_Aggregate_Min{}
+	return out
+}
+func Type_Aggregate_Min_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Aggregate_Min) *pb.Type_Aggregate_Min {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Type_Aggregate_Min{}
+	return out
+}
+func Type_Aggregate_Sum_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Aggregate_Sum) *krmbigtablev1alpha1.Type_Aggregate_Sum {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.Type_Aggregate_Sum{}
+	return out
+}
+func Type_Aggregate_Sum_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Aggregate_Sum) *pb.Type_Aggregate_Sum {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Type_Aggregate_Sum{}
+	return out
+}
+func Type_Array_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Array) *krmbigtablev1alpha1.Type_Array {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.Type_Array{}
+	out.ElementType = Type_v1alpha1_FromProto(mapCtx, in.GetElementType())
+	return out
+}
+func Type_Array_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Array) *pb.Type_Array {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Type_Array{}
+	out.ElementType = Type_v1alpha1_ToProto(mapCtx, in.ElementType)
+	return out
+}
+func Type_ArrayObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Array) *krmbigtablev1alpha1.Type_ArrayObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.Type_ArrayObservedState{}
+	out.ElementType = TypeObservedState_v1alpha1_FromProto(mapCtx, in.GetElementType())
+	return out
+}
+func Type_ArrayObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_ArrayObservedState) *pb.Type_Array {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Type_Array{}
+	out.ElementType = TypeObservedState_v1alpha1_ToProto(mapCtx, in.ElementType)
+	return out
+}
+func Type_Bool_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Bool) *krmbigtablev1alpha1.Type_Bool {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.Type_Bool{}
+	return out
+}
+func Type_Bool_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Bool) *pb.Type_Bool {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Type_Bool{}
+	return out
+}
+func Type_Bytes_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Bytes) *krmbigtablev1alpha1.Type_Bytes {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.Type_Bytes{}
+	out.Encoding = Type_Bytes_Encoding_v1alpha1_FromProto(mapCtx, in.GetEncoding())
+	return out
+}
+func Type_Bytes_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Bytes) *pb.Type_Bytes {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Type_Bytes{}
+	out.Encoding = Type_Bytes_Encoding_v1alpha1_ToProto(mapCtx, in.Encoding)
+	return out
+}
+func Type_Bytes_Encoding_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Bytes_Encoding) *krmbigtablev1alpha1.Type_Bytes_Encoding {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.Type_Bytes_Encoding{}
+	out.Raw = Type_Bytes_Encoding_Raw_v1alpha1_FromProto(mapCtx, in.GetRaw())
+	return out
+}
+func Type_Bytes_Encoding_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Bytes_Encoding) *pb.Type_Bytes_Encoding {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Type_Bytes_Encoding{}
+	if oneof := Type_Bytes_Encoding_Raw_v1alpha1_ToProto(mapCtx, in.Raw); oneof != nil {
+		out.Encoding = &pb.Type_Bytes_Encoding_Raw_{Raw: oneof}
+	}
+	return out
+}
+func Type_Bytes_Encoding_Raw_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Bytes_Encoding_Raw) *krmbigtablev1alpha1.Type_Bytes_Encoding_Raw {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.Type_Bytes_Encoding_Raw{}
+	return out
+}
+func Type_Bytes_Encoding_Raw_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Bytes_Encoding_Raw) *pb.Type_Bytes_Encoding_Raw {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Type_Bytes_Encoding_Raw{}
+	return out
+}
+func Type_Date_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Date) *krmbigtablev1alpha1.Type_Date {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.Type_Date{}
+	return out
+}
+func Type_Date_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Date) *pb.Type_Date {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Type_Date{}
+	return out
+}
+func Type_Enum_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Enum) *krmbigtablev1alpha1.Type_Enum {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.Type_Enum{}
+	out.SchemaBundleID = direct.LazyPtr(in.GetSchemaBundleId())
+	out.EnumName = direct.LazyPtr(in.GetEnumName())
+	return out
+}
+func Type_Enum_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Enum) *pb.Type_Enum {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Type_Enum{}
+	out.SchemaBundleId = direct.ValueOf(in.SchemaBundleID)
+	out.EnumName = direct.ValueOf(in.EnumName)
+	return out
+}
+func Type_Float32_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Float32) *krmbigtablev1alpha1.Type_Float32 {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.Type_Float32{}
+	return out
+}
+func Type_Float32_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Float32) *pb.Type_Float32 {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Type_Float32{}
+	return out
+}
+func Type_Float64_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Float64) *krmbigtablev1alpha1.Type_Float64 {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.Type_Float64{}
+	return out
+}
+func Type_Float64_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Float64) *pb.Type_Float64 {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Type_Float64{}
+	return out
+}
+func Type_Int64_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Int64) *krmbigtablev1alpha1.Type_Int64 {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.Type_Int64{}
+	out.Encoding = Type_Int64_Encoding_v1alpha1_FromProto(mapCtx, in.GetEncoding())
+	return out
+}
+func Type_Int64_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Int64) *pb.Type_Int64 {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Type_Int64{}
+	out.Encoding = Type_Int64_Encoding_v1alpha1_ToProto(mapCtx, in.Encoding)
+	return out
+}
+func Type_Int64_Encoding_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Int64_Encoding) *krmbigtablev1alpha1.Type_Int64_Encoding {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.Type_Int64_Encoding{}
+	out.BigEndianBytes = Type_Int64_Encoding_BigEndianBytes_v1alpha1_FromProto(mapCtx, in.GetBigEndianBytes())
+	out.OrderedCodeBytes = Type_Int64_Encoding_OrderedCodeBytes_v1alpha1_FromProto(mapCtx, in.GetOrderedCodeBytes())
+	return out
+}
+func Type_Int64_Encoding_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Int64_Encoding) *pb.Type_Int64_Encoding {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Type_Int64_Encoding{}
+	if oneof := Type_Int64_Encoding_BigEndianBytes_v1alpha1_ToProto(mapCtx, in.BigEndianBytes); oneof != nil {
+		out.Encoding = &pb.Type_Int64_Encoding_BigEndianBytes_{BigEndianBytes: oneof}
+	}
+	if oneof := Type_Int64_Encoding_OrderedCodeBytes_v1alpha1_ToProto(mapCtx, in.OrderedCodeBytes); oneof != nil {
+		out.Encoding = &pb.Type_Int64_Encoding_OrderedCodeBytes_{OrderedCodeBytes: oneof}
+	}
+	return out
+}
+func Type_Int64_Encoding_BigEndianBytes_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Int64_Encoding_BigEndianBytes) *krmbigtablev1alpha1.Type_Int64_Encoding_BigEndianBytes {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.Type_Int64_Encoding_BigEndianBytes{}
+	out.BytesType = Type_Bytes_v1alpha1_FromProto(mapCtx, in.GetBytesType())
+	return out
+}
+func Type_Int64_Encoding_BigEndianBytes_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Int64_Encoding_BigEndianBytes) *pb.Type_Int64_Encoding_BigEndianBytes {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Type_Int64_Encoding_BigEndianBytes{}
+	out.BytesType = Type_Bytes_v1alpha1_ToProto(mapCtx, in.BytesType)
+	return out
+}
+func Type_Int64_Encoding_OrderedCodeBytes_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Int64_Encoding_OrderedCodeBytes) *krmbigtablev1alpha1.Type_Int64_Encoding_OrderedCodeBytes {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.Type_Int64_Encoding_OrderedCodeBytes{}
+	return out
+}
+func Type_Int64_Encoding_OrderedCodeBytes_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Int64_Encoding_OrderedCodeBytes) *pb.Type_Int64_Encoding_OrderedCodeBytes {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Type_Int64_Encoding_OrderedCodeBytes{}
+	return out
+}
+func Type_Map_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Map) *krmbigtablev1alpha1.Type_Map {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.Type_Map{}
+	out.KeyType = Type_v1alpha1_FromProto(mapCtx, in.GetKeyType())
+	out.ValueType = Type_v1alpha1_FromProto(mapCtx, in.GetValueType())
+	return out
+}
+func Type_Map_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Map) *pb.Type_Map {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Type_Map{}
+	out.KeyType = Type_v1alpha1_ToProto(mapCtx, in.KeyType)
+	out.ValueType = Type_v1alpha1_ToProto(mapCtx, in.ValueType)
+	return out
+}
+func Type_MapObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Map) *krmbigtablev1alpha1.Type_MapObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.Type_MapObservedState{}
+	out.KeyType = TypeObservedState_v1alpha1_FromProto(mapCtx, in.GetKeyType())
+	out.ValueType = TypeObservedState_v1alpha1_FromProto(mapCtx, in.GetValueType())
+	return out
+}
+func Type_MapObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_MapObservedState) *pb.Type_Map {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Type_Map{}
+	out.KeyType = TypeObservedState_v1alpha1_ToProto(mapCtx, in.KeyType)
+	out.ValueType = TypeObservedState_v1alpha1_ToProto(mapCtx, in.ValueType)
+	return out
+}
+func Type_Proto_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Proto) *krmbigtablev1alpha1.Type_Proto {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.Type_Proto{}
+	out.SchemaBundleID = direct.LazyPtr(in.GetSchemaBundleId())
+	out.MessageName = direct.LazyPtr(in.GetMessageName())
+	return out
+}
+func Type_Proto_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Proto) *pb.Type_Proto {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Type_Proto{}
+	out.SchemaBundleId = direct.ValueOf(in.SchemaBundleID)
+	out.MessageName = direct.ValueOf(in.MessageName)
+	return out
+}
+func Type_String_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_String) *krmbigtablev1alpha1.Type_String {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.Type_String{}
+	out.Encoding = Type_String_Encoding_v1alpha1_FromProto(mapCtx, in.GetEncoding())
+	return out
+}
+func Type_String_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_String) *pb.Type_String {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Type_String{}
+	out.Encoding = Type_String_Encoding_v1alpha1_ToProto(mapCtx, in.Encoding)
+	return out
+}
+func Type_String_Encoding_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_String_Encoding) *krmbigtablev1alpha1.Type_String_Encoding {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.Type_String_Encoding{}
+	out.Utf8Raw = Type_String_Encoding_Utf8Raw_v1alpha1_FromProto(mapCtx, in.GetUtf8Raw())
+	out.Utf8Bytes = Type_String_Encoding_Utf8Bytes_v1alpha1_FromProto(mapCtx, in.GetUtf8Bytes())
+	return out
+}
+func Type_String_Encoding_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_String_Encoding) *pb.Type_String_Encoding {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Type_String_Encoding{}
+	if oneof := Type_String_Encoding_Utf8Raw_v1alpha1_ToProto(mapCtx, in.Utf8Raw); oneof != nil {
+		out.Encoding = &pb.Type_String_Encoding_Utf8Raw_{Utf8Raw: oneof}
+	}
+	if oneof := Type_String_Encoding_Utf8Bytes_v1alpha1_ToProto(mapCtx, in.Utf8Bytes); oneof != nil {
+		out.Encoding = &pb.Type_String_Encoding_Utf8Bytes_{Utf8Bytes: oneof}
+	}
+	return out
+}
+func Type_String_Encoding_Utf8Bytes_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_String_Encoding_Utf8Bytes) *krmbigtablev1alpha1.Type_String_Encoding_Utf8Bytes {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.Type_String_Encoding_Utf8Bytes{}
+	return out
+}
+func Type_String_Encoding_Utf8Bytes_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_String_Encoding_Utf8Bytes) *pb.Type_String_Encoding_Utf8Bytes {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Type_String_Encoding_Utf8Bytes{}
+	return out
+}
+func Type_String_Encoding_Utf8Raw_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_String_Encoding_Utf8Raw) *krmbigtablev1alpha1.Type_String_Encoding_Utf8Raw {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.Type_String_Encoding_Utf8Raw{}
+	return out
+}
+func Type_String_Encoding_Utf8Raw_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_String_Encoding_Utf8Raw) *pb.Type_String_Encoding_Utf8Raw {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Type_String_Encoding_Utf8Raw{}
+	return out
+}
+func Type_Struct_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Struct) *krmbigtablev1alpha1.Type_Struct {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.Type_Struct{}
+	out.Fields = direct.Slice_FromProto(mapCtx, in.Fields, Type_Struct_Field_v1alpha1_FromProto)
+	out.Encoding = Type_Struct_Encoding_v1alpha1_FromProto(mapCtx, in.GetEncoding())
+	return out
+}
+func Type_Struct_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Struct) *pb.Type_Struct {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Type_Struct{}
+	out.Fields = direct.Slice_ToProto(mapCtx, in.Fields, Type_Struct_Field_v1alpha1_ToProto)
+	out.Encoding = Type_Struct_Encoding_v1alpha1_ToProto(mapCtx, in.Encoding)
+	return out
+}
+func Type_StructObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Struct) *krmbigtablev1alpha1.Type_StructObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.Type_StructObservedState{}
+	out.Fields = direct.Slice_FromProto(mapCtx, in.Fields, Type_Struct_FieldObservedState_v1alpha1_FromProto)
+	out.Encoding = Type_Struct_Encoding_v1alpha1_FromProto(mapCtx, in.GetEncoding())
+	return out
+}
+func Type_StructObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_StructObservedState) *pb.Type_Struct {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Type_Struct{}
+	out.Fields = direct.Slice_ToProto(mapCtx, in.Fields, Type_Struct_FieldObservedState_v1alpha1_ToProto)
+	out.Encoding = Type_Struct_Encoding_v1alpha1_ToProto(mapCtx, in.Encoding)
+	return out
+}
+func Type_Struct_Encoding_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Struct_Encoding) *krmbigtablev1alpha1.Type_Struct_Encoding {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.Type_Struct_Encoding{}
+	out.Singleton = Type_Struct_Encoding_Singleton_v1alpha1_FromProto(mapCtx, in.GetSingleton())
+	out.DelimitedBytes = Type_Struct_Encoding_DelimitedBytes_v1alpha1_FromProto(mapCtx, in.GetDelimitedBytes())
+	out.OrderedCodeBytes = Type_Struct_Encoding_OrderedCodeBytes_v1alpha1_FromProto(mapCtx, in.GetOrderedCodeBytes())
+	return out
+}
+func Type_Struct_Encoding_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Struct_Encoding) *pb.Type_Struct_Encoding {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Type_Struct_Encoding{}
+	if oneof := Type_Struct_Encoding_Singleton_v1alpha1_ToProto(mapCtx, in.Singleton); oneof != nil {
+		out.Encoding = &pb.Type_Struct_Encoding_Singleton_{Singleton: oneof}
+	}
+	if oneof := Type_Struct_Encoding_DelimitedBytes_v1alpha1_ToProto(mapCtx, in.DelimitedBytes); oneof != nil {
+		out.Encoding = &pb.Type_Struct_Encoding_DelimitedBytes_{DelimitedBytes: oneof}
+	}
+	if oneof := Type_Struct_Encoding_OrderedCodeBytes_v1alpha1_ToProto(mapCtx, in.OrderedCodeBytes); oneof != nil {
+		out.Encoding = &pb.Type_Struct_Encoding_OrderedCodeBytes_{OrderedCodeBytes: oneof}
+	}
+	return out
+}
+func Type_Struct_Encoding_DelimitedBytes_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Struct_Encoding_DelimitedBytes) *krmbigtablev1alpha1.Type_Struct_Encoding_DelimitedBytes {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.Type_Struct_Encoding_DelimitedBytes{}
+	out.Delimiter = in.GetDelimiter()
+	return out
+}
+func Type_Struct_Encoding_DelimitedBytes_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Struct_Encoding_DelimitedBytes) *pb.Type_Struct_Encoding_DelimitedBytes {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Type_Struct_Encoding_DelimitedBytes{}
+	out.Delimiter = in.Delimiter
+	return out
+}
+func Type_Struct_Encoding_OrderedCodeBytes_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Struct_Encoding_OrderedCodeBytes) *krmbigtablev1alpha1.Type_Struct_Encoding_OrderedCodeBytes {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.Type_Struct_Encoding_OrderedCodeBytes{}
+	return out
+}
+func Type_Struct_Encoding_OrderedCodeBytes_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Struct_Encoding_OrderedCodeBytes) *pb.Type_Struct_Encoding_OrderedCodeBytes {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Type_Struct_Encoding_OrderedCodeBytes{}
+	return out
+}
+func Type_Struct_Encoding_Singleton_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Struct_Encoding_Singleton) *krmbigtablev1alpha1.Type_Struct_Encoding_Singleton {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.Type_Struct_Encoding_Singleton{}
+	return out
+}
+func Type_Struct_Encoding_Singleton_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Struct_Encoding_Singleton) *pb.Type_Struct_Encoding_Singleton {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Type_Struct_Encoding_Singleton{}
+	return out
+}
+func Type_Struct_Field_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Struct_Field) *krmbigtablev1alpha1.Type_Struct_Field {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.Type_Struct_Field{}
+	out.FieldName = direct.LazyPtr(in.GetFieldName())
+	out.Type = Type_v1alpha1_FromProto(mapCtx, in.GetType())
+	return out
+}
+func Type_Struct_Field_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Struct_Field) *pb.Type_Struct_Field {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Type_Struct_Field{}
+	out.FieldName = direct.ValueOf(in.FieldName)
+	out.Type = Type_v1alpha1_ToProto(mapCtx, in.Type)
+	return out
+}
+func Type_Struct_FieldObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Struct_Field) *krmbigtablev1alpha1.Type_Struct_FieldObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.Type_Struct_FieldObservedState{}
+	out.FieldName = direct.LazyPtr(in.GetFieldName())
+	out.Type = TypeObservedState_v1alpha1_FromProto(mapCtx, in.GetType())
+	return out
+}
+func Type_Struct_FieldObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Struct_FieldObservedState) *pb.Type_Struct_Field {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Type_Struct_Field{}
+	out.FieldName = direct.ValueOf(in.FieldName)
+	out.Type = TypeObservedState_v1alpha1_ToProto(mapCtx, in.Type)
+	return out
+}
+func Type_Timestamp_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Timestamp) *krmbigtablev1alpha1.Type_Timestamp {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.Type_Timestamp{}
+	out.Encoding = Type_Timestamp_Encoding_v1alpha1_FromProto(mapCtx, in.GetEncoding())
+	return out
+}
+func Type_Timestamp_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Timestamp) *pb.Type_Timestamp {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Type_Timestamp{}
+	out.Encoding = Type_Timestamp_Encoding_v1alpha1_ToProto(mapCtx, in.Encoding)
+	return out
+}
+func Type_Timestamp_Encoding_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Timestamp_Encoding) *krmbigtablev1alpha1.Type_Timestamp_Encoding {
+	if in == nil {
+		return nil
+	}
+	out := &krmbigtablev1alpha1.Type_Timestamp_Encoding{}
+	out.UnixMicrosInt64 = Type_Int64_Encoding_v1alpha1_FromProto(mapCtx, in.GetUnixMicrosInt64())
+	return out
+}
+func Type_Timestamp_Encoding_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Timestamp_Encoding) *pb.Type_Timestamp_Encoding {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Type_Timestamp_Encoding{}
+	if oneof := Type_Int64_Encoding_v1alpha1_ToProto(mapCtx, in.UnixMicrosInt64); oneof != nil {
+		out.Encoding = &pb.Type_Timestamp_Encoding_UnixMicrosInt64{UnixMicrosInt64: oneof}
+	}
 	return out
 }
