@@ -20,7 +20,8 @@
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/parent"
+	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -31,14 +32,11 @@ var DialogflowEncryptionSpecGVK = GroupVersion.WithKind("DialogflowEncryptionSpe
 // +kcc:spec:proto=google.cloud.dialogflow.v2.EncryptionSpec
 // +kcc:required-from-proto
 type DialogflowEncryptionSpecSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
+	*parent.ProjectAndLocationRef `json:",inline"`
 
 	// The DialogflowEncryptionSpec name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
+
 	// Required. The name of customer-managed encryption key that is used to
 	//  secure a resource and its sub-resources. If empty, the resource is secured
 	//  by the default Google encryption key. Only the key in the same location as
@@ -46,7 +44,7 @@ type DialogflowEncryptionSpecSpec struct {
 	//  `projects/{project}/locations/{location}/keyRings/{keyRing}/cryptoKeys/{key}`
 	// +kcc:proto:field=google.cloud.dialogflow.v2.EncryptionSpec.kms_key
 	// +required
-	KMSKey *string `json:"kmsKey,omitempty"`
+	KMSKeyRef *kmsv1beta1.KMSCryptoKeyRef `json:"kmsKeyRef,omitempty"`
 }
 
 // DialogflowEncryptionSpecStatus defines the config connector machine state of DialogflowEncryptionSpec

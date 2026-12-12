@@ -227,5 +227,17 @@
   6. Triaged all 15 judgement queue entries for `DialogflowTransitionRouteGroup` in `apis/dialogflow/judgement_queue.yaml`.
 - **Impact**: Cleanly establishes types, identity, and CRD schema for `DialogflowTransitionRouteGroup` supporting dual parentage.
 
+### [2026-12-12] DialogflowEncryptionSpec Step 1b Judgement Queue Triage and Types Finalization
+- **Context**: Triaged all `judgement_queue.yaml` entries and finalized direct KRM types, identity, and references for `DialogflowEncryptionSpec` under `dialogflow.cnrm.cloud.google.com/v1alpha1` (Issue #17970).
+- **Details**:
+  1. Resolved `location-or-parent-ref` by replacing `ProjectRef` and `Location` with inlined `*parent.ProjectAndLocationRef` in `DialogflowEncryptionSpecSpec` per Case A of `PARENT_AND_IDENTITY.md`.
+  2. Resolved `possible-reference-by-description` on `.spec.kmsKey` by converting `KMSKey *string` to `KMSKeyRef *kmsv1beta1.KMSCryptoKeyRef` with `// +required` tag and `// +kcc:proto:field=google.cloud.dialogflow.v2.EncryptionSpec.kms_key`.
+  3. Resolved `empty-observedstate` by confirming that the proto `EncryptionSpec` only contains `name` (the resource identity) and `kms_key` (desired customer-managed encryption key), leaving no output-only fields to track in `ObservedState`. Verified that `ObservedState` is commented out.
+  4. Resolved `untriaged-bulk-generation` in `judgement_queue.yaml`.
+  5. Regenerated CRD manifests, deepcopy functions, and mapper mappings via `./apis/dialogflow/generate.sh`.
+  6. Added unit tests for `GetIdentity` in `apis/dialogflow/v1alpha1/dialogflowencryptionspec_identity_test.go`.
+  7. Updated golden expectations in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`.
+- **Impact**: Finalized direct KRM types and identity for DialogflowEncryptionSpec ready for Step 2 controller implementation.
+
 
 
