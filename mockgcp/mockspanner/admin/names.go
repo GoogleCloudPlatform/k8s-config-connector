@@ -103,3 +103,34 @@ func (s *MockService) parseInstancePartitionName(name string) (*spannerInstanceP
 		return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
 	}
 }
+
+type spannerBackupName struct {
+	Project      *projects.ProjectData
+	InstanceName string
+	BackupName   string
+}
+
+func (n *spannerBackupName) String() string {
+	return "projects/" + n.Project.ID + "/instances/" + n.InstanceName + "/backups/" + n.BackupName
+}
+
+func (s *MockService) parseBackupName(name string) (*spannerBackupName, error) {
+	tokens := strings.Split(name, "/")
+
+	if len(tokens) == 6 && tokens[0] == "projects" && tokens[2] == "instances" && tokens[4] == "backups" {
+		project, err := s.Projects.GetProjectByID(tokens[1])
+		if err != nil {
+			return nil, err
+		}
+
+		name := &spannerBackupName{
+			Project:      project,
+			InstanceName: tokens[3],
+			BackupName:   tokens[5],
+		}
+
+		return name, nil
+	} else {
+		return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
+	}
+}

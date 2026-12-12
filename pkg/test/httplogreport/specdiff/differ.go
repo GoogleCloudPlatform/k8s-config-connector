@@ -642,6 +642,12 @@ func valuesCompatible(foundVal, expectedVal, createVal any, diffPath string) boo
 		if len(fStr) > 0 && strings.Trim(fStr, "*") == "" {
 			return true
 		}
+		// Allow timestamp comparison where foundVal in HTTP log was normalized to a placeholder timestamp
+		if fStr == "2024-04-01T12:34:56.123456Z" || fStr == "1970-01-01T00:00:00Z" {
+			if _, err := time.Parse(time.RFC3339, eStr); err == nil {
+				return true
+			}
+		}
 		fl := strings.ToLower(fStr)
 		el := strings.ToLower(eStr)
 		if fl != "" && el != "" && (strings.Contains(fl, el) || strings.Contains(el, fl)) {

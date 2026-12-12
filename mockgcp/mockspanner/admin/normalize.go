@@ -22,14 +22,25 @@ import (
 
 var _ mockgcpregistry.SupportsNormalization = &MockService{}
 
+func isSpannerAPI(url string) bool {
+	return strings.Contains(url, "spanner.googleapis.com") || strings.Contains(url, "google.spanner.")
+}
+
 func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.NormalizingVisitor) {
-	if !strings.Contains(url, "spanner.googleapis.com") {
+	if !isSpannerAPI(url) {
 		return
 	}
 	replacements.ReplacePath(".metadata.startTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".metadata.endTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".metadata.instancePartition.createTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".metadata.instancePartition.updateTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".versionTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".oldestVersionTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".maxExpireTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".response.versionTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".response.oldestVersionTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".response.maxExpireTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".backup.versionTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.RemovePath(".resourceLocation")
 	replacements.RemovePath(".metadata.instance.resourceLocation")
 	replacements.RemovePath(".response.resourceLocation")
