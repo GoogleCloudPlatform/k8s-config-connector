@@ -16,10 +16,11 @@
 # checked for what would block its implementation (API access and
 # allowlisting, quota, a parent or dependency not in KCC, a non-standard
 # lifecycle, the state on master: the greenfield-triage recipe), and the
-# result is commented on it: overseer/stop is added when it is blocked or
-# when the agent could not tell (the comment says what a person must
-# check); when it is ready, overseer/graph is added, which starts its
-# graph. Once the triage
+# result is commented on it: when it is ready, overseer/graph is added,
+# which starts its graph; when it is blocked or the agent could not tell
+# (the comment says what a person must check), overseer/graph and
+# overseer/stop are added - the graph is set up but paused, and taking
+# overseer/stop off starts it. Once the triage
 # is posted, overseer/triage comes off and overseer/triaged goes on (it
 # stays, to show the issue was triaged); adding overseer/triage again
 # triages again.
@@ -31,9 +32,11 @@
 # under overseer/stop, so neither should hold a slot of the fan-out's
 # window. The fan-out does not label a child it started again.
 #
-# To triage a stopped issue again, once its blocker is cleared: take
-# overseer/stop off and add overseer/triage (the overseer skips an issue
-# labelled overseer/stop), or add overseer/graph to start it straight away.
+# Once a stopped issue's blocker is cleared, take overseer/stop off: its
+# graph starts. To triage it again first, take overseer/graph off as well
+# as overseer/stop, and add overseer/triage (the overseer skips an issue
+# labelled overseer/stop; with overseer/graph left on, the graph would start
+# without waiting for the triage).
 #
 # Order 3: before factory's issue rules (workflow-missing is 5), so a
 # triage asked for runs before anything else takes the issue. The
