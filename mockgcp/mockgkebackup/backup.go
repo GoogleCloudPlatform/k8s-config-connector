@@ -54,9 +54,7 @@ func (s *BackupForGKEV1) GetBackup(ctx context.Context, req *pb.GetBackupRequest
 
 	if obj.State != pb.Backup_FAILED {
 		obj.State = pb.Backup_SUCCEEDED
-		if obj.StateReason == "" || obj.StateReason == "BackupJob is being pushed to target cluster." {
-			obj.StateReason = "Backup succeeded."
-		}
+		obj.StateReason = "Backup succeeded."
 		if err := s.storage.Update(ctx, fqn, obj); err != nil {
 			return nil, err
 		}
@@ -119,8 +117,8 @@ func (s *BackupForGKEV1) CreateBackup(ctx context.Context, req *pb.CreateBackupR
 
 		setBackupDefaultValuesAndInherit(obj, parentPlan)
 
-		obj.State = pb.Backup_SUCCEEDED
-		obj.StateReason = "Backup succeeded."
+		obj.State = pb.Backup_IN_PROGRESS
+		obj.StateReason = "Starting to back up Kubernetes resources"
 		obj.UpdateTime = timestamppb.New(now)
 		obj.DeleteLockExpireTime = timestamppb.New(now.Add(time.Duration(obj.DeleteLockDays) * 24 * time.Hour))
 

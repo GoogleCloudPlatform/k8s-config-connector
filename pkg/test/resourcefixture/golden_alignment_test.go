@@ -777,8 +777,8 @@ func normalizeRepresentation(obj interface{}) interface{} {
 			delete(v, "state")
 		}
 
-		// GKEBackup Backup and Restore state field normalization due to async state transitions in real GCP
-		if _, ok := v["deleteLockExpireTime"]; ok || v["restoreConfig"] != nil {
+		// GKEBackup Backup state field normalization due to async state transitions in real GCP
+		if _, ok := v["deleteLockExpireTime"]; ok {
 			delete(v, "state")
 			delete(v, "stateReason")
 		}
