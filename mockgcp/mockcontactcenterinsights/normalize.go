@@ -71,6 +71,8 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 		return
 	}
 
+	replacements.ReplaceStringValue("type.googleapis.com/google.cloud.contactcenterinsights.v1main.InitializeEncryptionSpecMetadata", "type.googleapis.com/google.cloud.contactcenterinsights.v1.InitializeEncryptionSpecMetadata")
+
 	previsitValue := func(val string) {
 		if strings.Contains(val, "/phraseMatchers/") {
 			tokens := strings.Split(val, "/")
