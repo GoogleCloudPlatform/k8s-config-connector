@@ -102,11 +102,8 @@ spec:
                    To see the latest fingerprint, make a getNamedSet() request
                    to retrieve a Named Set.
                 type: string
-              location:
-                description: The location of this resource.
-                type: string
-              projectRef:
-                description: The project that this resource belongs to.
+              parentRef:
+                description: The router this NamedSet is created under.
                 oneOf:
                 - not:
                     required:
@@ -123,20 +120,19 @@ spec:
                   - external
                 properties:
                   external:
-                    description: The `projectID` field of a project, when not managed
-                      by Config Connector.
-                    type: string
-                  kind:
-                    description: The kind of the Project resource; optional but must
-                      be `Project` if provided.
+                    description: A reference to an externally managed ComputeRouter
+                      resource. Should be in the format "projects/{{projectID}}/regions/{{region}}/routers/{{routerID}}".
                     type: string
                   name:
-                    description: The `name` field of a `Project` resource.
+                    description: The name of a ComputeRouter resource.
                     type: string
                   namespace:
-                    description: The `namespace` field of a `Project` resource.
+                    description: The namespace of a ComputeRouter resource.
                     type: string
                 type: object
+                x-kubernetes-validations:
+                - message: parentRef is immutable
+                  rule: self == oldSelf
               resourceID:
                 description: The ComputeNamedSet name. If not given, the metadata.name
                   will be used.
@@ -146,8 +142,7 @@ spec:
                   of possible values.
                 type: string
             required:
-            - location
-            - projectRef
+            - parentRef
             type: object
           status:
             description: ComputeNamedSetStatus defines the config connector machine

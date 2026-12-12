@@ -1,5 +1,22 @@
 # Compute Service Journals
 
+### [2026-12-12] Greenfield Step 1b: Triage judgement queue and finalize direct KRM types and identity for ComputeNamedSet
+- **Context**: Triaged and finalized direct KRM types, identity, and references for `ComputeNamedSet` (issue #17986) under `compute.cnrm.cloud.google.com/v1alpha1` following Greenfield Step 1b (`judgement/SKILL.md`).
+- **Hierarchy, Pattern & Identity**:
+  - `NamedSet` is a regional router subresource in Compute Engine API v1 (`compute.googleapis.com`), accessed via `projects/{project}/regions/{region}/routers/{router}/namedSets/{namedSet}`.
+  - Per `go/kcc-oneparent` and Case B of `PARENT_AND_IDENTITY.md` (Child Resource of Another GCP Resource), modeled parent hierarchy with a single required and immutable `spec.parentRef` referencing `computev1beta1.ComputeRouterRef`. Removed `spec.projectRef` and `spec.location` as the parent `ComputeRouter` uniquely identifies project and region.
+  - Re-generated `computenamedset_identity.generated.go` via `./apis/compute/generate.sh`, automatically resolving identity from `parentRef` and `resourceID`.
+  - Verified `TestComputeNamedSetIdentity_Conformance`.
+- **Field & Struct Adjustments**:
+  - Verified `NamedSet` proto definition contains no output-only fields (`description`, `elements`, `fingerprint`, `name`, `type`); retained commented out `ObservedState`.
+  - Updated resource docs link to `https://cloud.google.com/compute/docs/reference/rest/v1/routers/getNamedSet`.
+- **Judgement Queue Resolutions**:
+  - Resolved all 6 entries for `ComputeNamedSet` in `apis/compute/judgement_queue.yaml` (`untriaged-bulk-generation`, `empty-observedstate`, `identity-not-in-cai`, `identity-root-unknown`, `verify-resource-docs-link`, `location-parent-unknown`).
+- **Verification**:
+  - Re-ran `./apis/compute/generate.sh` and `dev/tasks/generate-crds`.
+  - Synchronized `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+  - Passed all unit tests in `apis/compute/...`, `pkg/controller/direct/compute/...`, `pkg/gcpurls/...`, and `tests/apichecks/...`.
+
 ### [2026-12-11] Greenfield Step 1a: Prepopulate direct KRM types, identity, and judgement queue for ComputeNamedSet
 - **Context**: Prepopulating direct KRM types, IdentityV2, reference, CRD, and `judgement_queue.yaml` for `ComputeNamedSet` under `compute.cnrm.cloud.google.com/v1alpha1` (issue #17518) following Greenfield Step 1a (`prepopulate/SKILL.md`).
 - **Proto & Services**:
