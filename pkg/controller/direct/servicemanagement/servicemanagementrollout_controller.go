@@ -174,8 +174,7 @@ func (a *RolloutAdapter) Create(ctx context.Context, createOp *directbase.Create
 		return fmt.Errorf("creating Rollout %s: %w", a.id, err)
 	}
 
-	created, err := op.Wait(ctx)
-	if err != nil {
+	if _, err := op.Wait(ctx); err != nil {
 		return fmt.Errorf("waiting for Rollout %s creation: %w", a.id, err)
 	}
 	log.V(2).Info("successfully created Rollout", "name", a.id)
@@ -183,10 +182,6 @@ func (a *RolloutAdapter) Create(ctx context.Context, createOp *directbase.Create
 	getReq := &servicemanagementpb.GetServiceRolloutRequest{
 		ServiceName: a.id.Servicename,
 		RolloutId:   a.id.Rolloutid,
-	}
-	if created != nil && created.GetRolloutId() != "" {
-		getReq.RolloutId = created.GetRolloutId()
-		a.id.Rolloutid = created.GetRolloutId()
 	}
 	actual, err := a.gcpClient.GetServiceRollout(ctx, getReq)
 	if err != nil {
