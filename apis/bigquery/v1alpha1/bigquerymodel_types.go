@@ -48,6 +48,15 @@ type BigQueryModelSpec struct {
 	// +kcc:proto:field=google.cloud.bigquery.v2.Model.friendly_name
 	FriendlyName *string `json:"friendlyName,omitempty"`
 
+	// The labels associated with this model. You can use these to organize
+	//  and group your models. Label keys and values can be no longer
+	//  than 63 characters, can only contain lowercase letters, numeric
+	//  characters, underscores and dashes. International characters are allowed.
+	//  Label values are optional. Label keys must start with a letter and each
+	//  label in the list must have a different key.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.labels
+	Labels map[string]string `json:"labels,omitempty"`
+
 	// Optional. The time when this model expires, in milliseconds since the
 	//  epoch. If not present, the model will persist indefinitely. Expired models
 	//  will be deleted and their storage reclaimed.  The defaultTableExpirationMs

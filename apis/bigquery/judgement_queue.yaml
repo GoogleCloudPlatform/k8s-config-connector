@@ -41,7 +41,7 @@ entries:
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
     status: resolved
     resolution: accepted
-    note: triaged all findings; modelled spec.parentRef (*bigqueryv1beta1.DatasetRef), removed ProjectRef, Location, ModelReference, and top-level labels, converted encryptionConfiguration.kmsKeyName to kmsKeyRef (*kmsv1beta1.KMSCryptoKeyRef), updated resource docs link, and verified KRM types and identity
+    note: triaged all findings; modelled spec.parentRef (*bigqueryv1beta1.DatasetRef), removed ProjectRef, Location, and ModelReference, retained spec.labels, converted encryptionConfiguration.kmsKeyName to kmsKeyRef (*kmsv1beta1.KMSCryptoKeyRef), updated resource docs link, and verified KRM types and identity
   - kind: BigQueryModel
     group: bigquery.cnrm.cloud.google.com
     reason: identity-root-unknown

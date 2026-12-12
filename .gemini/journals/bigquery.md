@@ -30,7 +30,7 @@
   - Resolved recursive proto schema cycle for `StandardSQLDataTypeObservedState` (`ArrayElementType`, `StructType`, `RangeElementType`), `StandardSQLFieldObservedState`, and `TransformColumnObservedState` by adding `+kubebuilder:validation:Schemaless`, `+kubebuilder:validation:XPreserveUnknownFields`, and `+kubebuilder:validation:Type=object` on the cycle-edge fields in `bigquerymodel_types.go`.
 - Greenfield Step 1b (types-judgement):
   - Modeled parent hierarchy as single required immutable `spec.parentRef` (`*bigqueryv1beta1.DatasetRef`) with CEL immutability rule per `PARENT_AND_IDENTITY.md` Case B.
-  - Removed `projectRef`, `location`, `labels`, and self-referential `modelReference` struct from `BigQueryModelSpec`.
+  - Removed `projectRef`, `location`, and self-referential `modelReference` struct from `BigQueryModelSpec`. Retained `labels` in `BigQueryModelSpec` per Greenfield direct resource guidelines.
   - Moved `EncryptionConfiguration` to handwritten struct in `bigquerymodel_types.go` and converted `kmsKeyName` (`*string`) to `kmsKeyRef` (`*kmsv1beta1.KMSCryptoKeyRef`).
   - Marked `trainingRuns[].vertexAiModelID` as non-reference (assigned during ML training runs).
   - Triaged all `judgement_queue.yaml` entries: 11 resolved (untriaged-bulk-generation, identity-root-unknown, verify-resource-docs-link, location-parent-unknown, KMS reference, modelReference fields, vertexAiModelID, and deferred unsupported map type labelClassWeights), leaving 171 `well-known-proto-type` entries open as deferred team policy items.
