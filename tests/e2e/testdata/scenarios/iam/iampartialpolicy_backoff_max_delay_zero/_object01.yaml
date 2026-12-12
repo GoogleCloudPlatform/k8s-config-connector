@@ -1,0 +1,36 @@
+apiVersion: iam.cnrm.cloud.google.com/v1beta1
+kind: IAMPartialPolicy
+metadata:
+  annotations:
+    cnrm.cloud.google.com/project-id: ${projectId}
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 1
+  name: iampartialpolicy-${uniqueId}
+  namespace: ${projectId}
+spec:
+  bindings:
+  - members:
+    - memberFrom:
+        serviceAccountRef:
+          name: nonexistent-sa-${uniqueId}
+    role: roles/pubsub.publisher
+  resourceRef:
+    apiVersion: pubsub.cnrm.cloud.google.com/v1beta1
+    kind: PubSubTopic
+    name: pubsubtopic-${uniqueId}
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: 'Update call failed: error updating: computing partial policy for update
+      for ${projectId}/iampartialpolicy-${uniqueId}: error converting IAMPartialPolicy
+      bindings to IAMPolicy bindings: error converting IAMPartialPolicy binding to
+      IAMPolicy binding: error resolving member identity of IAMPartialPolicy binding:
+      error retrieving resource ''${projectId}/nonexistent-sa-${uniqueId}'' with GroupVersionKind
+      ''iam.cnrm.cloud.google.com/v1beta1, Kind=IAMServiceAccount'': no matches for
+      kind "IAMServiceAccount" in version "iam.cnrm.cloud.google.com/v1beta1"'
+    reason: UpdateFailed
+    status: "False"
+    type: Ready
+  observedGeneration: 1

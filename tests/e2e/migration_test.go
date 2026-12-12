@@ -587,3 +587,26 @@ func jsonFriendlyMap(m protoreflect.Map) any {
 	})
 	return res
 }
+
+func TestIAMPartialPolicyMigrationToDirect(t *testing.T) {
+	if os.Getenv("RUN_E2E") == "" {
+		t.Skip("RUN_E2E not set; skipping")
+	}
+
+	ctx := context.Background()
+
+	pathFilter := func(path string) bool {
+		return strings.Contains(path, "testdata/iam/iampartialpolicy/resources/pubsubtopic")
+	}
+	fixtures := resourcefixture.LoadWithPathFilter(t, pathFilter, nil, nil)
+	if len(fixtures) == 0 {
+		t.Fatalf("no fixtures found for IAMPartialPolicy pubsubtopic")
+	}
+
+	for _, fixture := range fixtures {
+		fixture := fixture
+		t.Run(fixture.Name, func(t *testing.T) {
+			runMigrationScenario(ctx, t, fixture, k8scontrollertype.ReconcilerTypeIAMPartialPolicy)
+		})
+	}
+}
