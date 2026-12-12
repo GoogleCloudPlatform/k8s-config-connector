@@ -159,7 +159,11 @@ func (a *InstanceAdapter) Create(ctx context.Context, createOp *directbase.Creat
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
-	resource.Labels = label.GCPLabels(a.desired)
+	labels, err := label.GCPLabelsForUpdate(ctx, createOp.GetUnstructured(), nil)
+	if err != nil {
+		return fmt.Errorf("reconciling labels for Instance %s: %w", a.id, err)
+	}
+	resource.Labels = labels
 
 	req := &lustrepb.CreateInstanceRequest{
 		Parent:     a.id.ParentString(),

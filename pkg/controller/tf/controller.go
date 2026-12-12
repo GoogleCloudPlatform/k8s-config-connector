@@ -363,7 +363,7 @@ func (r *Reconciler) sync(ctx context.Context, krmResource *krmtotf.Resource, tf
 		return false, r.HandleUpdateFailed(ctx, &krmResource.Resource,
 			fmt.Errorf("underlying resource no longer exists and can't be recreated without creating a brand new resource"))
 	}
-	config, secretVersions, err := krmtotf.KRMResourceToTFResourceConfigFull(
+	config, secretVersions, err := krmtotf.KRMResourceToTFResourceConfigWithLabelPolicy(
 		krmResource, r, r.smLoader, liveState, r.schemaRef.JSONSchema, true,
 	)
 	if err != nil {

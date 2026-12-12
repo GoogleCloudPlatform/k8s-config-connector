@@ -17,6 +17,10 @@ package common
 import (
 	"context"
 	"fmt"
+	"go/ast"
+	"go/parser"
+	"go/token"
+	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
@@ -25,6 +29,8 @@ import (
 	videostitcherpb "cloud.google.com/go/video/stitcher/apiv1/stitcherpb"
 	refs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/k8s"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/label"
 	"github.com/google/go-cmp/cmp"
 	"google.golang.org/protobuf/types/descriptorpb"
 	"google.golang.org/protobuf/types/known/structpb"
@@ -1049,5 +1055,306 @@ func TestSliceElemHasNoConflicts_EdgeCases(t *testing.T) {
 				t.Errorf("sliceElemHasNoConflicts() = %v, want %v", got, tc.want)
 			}
 		})
+	}
+}
+
+func TestCompareGreenfieldSpecAndLabels_LabelPreservation(t *testing.T) {
+	type greenfieldLabelSpec struct {
+		Description string
+	}
+	specFromProto := func(_ *direct.MapContext, in *pb.Instance) *greenfieldLabelSpec {
+		if in == nil {
+			return nil
+		}
+		return &greenfieldLabelSpec{Description: in.Description}
+	}
+	specToProto := func(_ *direct.MapContext, in *greenfieldLabelSpec) *pb.Instance {
+		if in == nil {
+			return nil
+		}
+		return &pb.Instance{Description: in.Description}
+	}
+
+	tests := []struct {
+		name        string
+		ctx         context.Context
+		desired     *greenfieldLabelSpec
+		krmLabels   map[string]string
+		annotations map[string]string
+		actual      *pb.Instance
+		wantLabels  map[string]string
+		wantPaths   []string
+		wantErrSub  string
+	}{
+		{
+			name:      "default authoritative wipes external label",
+			desired:   &greenfieldLabelSpec{Description: "same"},
+			krmLabels: map[string]string{"env": "prod"},
+			actual: &pb.Instance{
+				Description: "same",
+				Labels: map[string]string{
+					"env":             "prod",
+					"finops":          "team-a",
+					"managed-by-cnrm": "true",
+				},
+			},
+			wantLabels: map[string]string{
+				"env":             "prod",
+				"managed-by-cnrm": "true",
+			},
+			wantPaths: []string{"labels"},
+		},
+		{
+			name:        "merge mode preserves external label with zero diff",
+			desired:     &greenfieldLabelSpec{Description: "same"},
+			krmLabels:   map[string]string{"env": "prod"},
+			annotations: map[string]string{k8s.LabelModeAnnotation: k8s.LabelModeMerge},
+			actual: &pb.Instance{
+				Description: "same",
+				Labels: map[string]string{
+					"env":             "prod",
+					"finops":          "team-a",
+					"managed-by-cnrm": "true",
+				},
+			},
+			wantLabels: map[string]string{
+				"env":             "prod",
+				"finops":          "team-a",
+				"managed-by-cnrm": "true",
+			},
+			wantPaths: nil,
+		},
+		{
+			name:        "merge mode preserves external label during spec and label update",
+			desired:     &greenfieldLabelSpec{Description: "updated"},
+			krmLabels:   map[string]string{"env": "staging"},
+			annotations: map[string]string{k8s.LabelModeAnnotation: k8s.LabelModeMerge},
+			actual: &pb.Instance{
+				Description: "same",
+				Labels: map[string]string{
+					"env":             "prod",
+					"finops":          "team-a",
+					"managed-by-cnrm": "true",
+				},
+			},
+			wantLabels: map[string]string{
+				"env":             "staging",
+				"finops":          "team-a",
+				"managed-by-cnrm": "true",
+			},
+			wantPaths: []string{"description", "labels"},
+		},
+		{
+			name:        "owned-labels deletes removed owned key and keeps non-owned external key",
+			desired:     &greenfieldLabelSpec{Description: "same"},
+			krmLabels:   map[string]string{"app-tier": "web"},
+			annotations: map[string]string{k8s.OwnedLabelsAnnotation: "app-*"},
+			actual: &pb.Instance{
+				Description: "same",
+				Labels: map[string]string{
+					"app-tier":        "web",
+					"app-old":         "remove-me",
+					"finops":          "team-a",
+					"managed-by-cnrm": "true",
+				},
+			},
+			wantLabels: map[string]string{
+				"app-tier":        "web",
+				"finops":          "team-a",
+				"managed-by-cnrm": "true",
+			},
+			wantPaths: []string{"labels"},
+		},
+		{
+			name:        "ignored-labels keeps matching external key and deletes stale non-ignored key",
+			desired:     &greenfieldLabelSpec{Description: "same"},
+			krmLabels:   map[string]string{"app": "web"},
+			annotations: map[string]string{k8s.IgnoredLabelsAnnotation: "finops-*"},
+			actual: &pb.Instance{
+				Description: "same",
+				Labels: map[string]string{
+					"app":             "web",
+					"stale-kcc":       "remove-me",
+					"finops-cost":     "eng",
+					"managed-by-cnrm": "true",
+				},
+			},
+			wantLabels: map[string]string{
+				"app":             "web",
+				"finops-cost":     "eng",
+				"managed-by-cnrm": "true",
+			},
+			wantPaths: []string{"labels"},
+		},
+		{
+			name:        "owned-labels rejects unowned KRM label",
+			desired:     &greenfieldLabelSpec{Description: "same"},
+			krmLabels:   map[string]string{"other": "bad"},
+			annotations: map[string]string{k8s.OwnedLabelsAnnotation: "app-*"},
+			actual:      &pb.Instance{Description: "same"},
+			wantErrSub:  `label "other" is not matched by`,
+		},
+		{
+			name:      "context policy propagates into greenfield helper",
+			ctx:       label.WithPolicy(context.Background(), label.Policy{Mode: label.ModeMerge}),
+			desired:   &greenfieldLabelSpec{Description: "same"},
+			krmLabels: map[string]string{"env": "prod"},
+			actual: &pb.Instance{
+				Description: "same",
+				Labels: map[string]string{
+					"env":             "prod",
+					"finops":          "team-a",
+					"managed-by-cnrm": "true",
+				},
+			},
+			wantLabels: map[string]string{
+				"env":             "prod",
+				"finops":          "team-a",
+				"managed-by-cnrm": "true",
+			},
+			wantPaths: nil,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx := tc.ctx
+			if ctx == nil {
+				ctx = t.Context()
+			}
+			u := &unstructured.Unstructured{}
+			u.SetLabels(tc.krmLabels)
+			u.SetAnnotations(tc.annotations)
+
+			merged, diff, mask, err := CompareGreenfieldSpecAndLabels(
+				ctx,
+				u,
+				tc.desired,
+				tc.actual,
+				"labels",
+				specFromProto,
+				specToProto,
+				nil,
+			)
+			if tc.wantErrSub != "" {
+				if err == nil {
+					t.Fatalf("expected error containing %q, got nil", tc.wantErrSub)
+				}
+				if !strings.Contains(err.Error(), tc.wantErrSub) {
+					t.Fatalf("error = %q, want substring %q", err.Error(), tc.wantErrSub)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+			if diffLabels := cmp.Diff(tc.wantLabels, merged.GetLabels()); diffLabels != "" {
+				t.Errorf("merged.Labels mismatch (-want +got):\n%s", diffLabels)
+			}
+			if len(tc.wantPaths) == 0 {
+				if diff != nil && diff.HasDiff() {
+					t.Errorf("expected zero diff, got %+v", diff.Fields)
+				}
+				if len(mask.GetPaths()) != 0 {
+					t.Errorf("expected empty fieldMask, got %v", mask.GetPaths())
+				}
+			} else {
+				if diff == nil || !diff.HasDiff() {
+					t.Errorf("expected diff, got none")
+				}
+				if diffPaths := cmp.Diff(tc.wantPaths, mask.GetPaths()); diffPaths != "" {
+					t.Errorf("fieldMask.Paths mismatch (-want +got):\n%s", diffPaths)
+				}
+			}
+		})
+	}
+}
+
+func TestGreenfieldControllers_CreateUsesPolicyAwareLabels(t *testing.T) {
+	files, err := filepath.Glob(filepath.Join("..", "*", "*_controller.go"))
+	if err != nil {
+		t.Fatalf("globbing direct controllers: %v", err)
+	}
+	if len(files) == 0 {
+		t.Fatalf("expected direct controller files under ../, found 0")
+	}
+
+	fset := token.NewFileSet()
+	greenfieldCount := 0
+
+	for _, file := range files {
+		if strings.HasSuffix(file, "_test.go") {
+			continue
+		}
+		parsed, err := parser.ParseFile(fset, file, nil, 0)
+		if err != nil {
+			t.Fatalf("parsing %s: %v", file, err)
+		}
+
+		usesGreenfieldLabels := false
+		ast.Inspect(parsed, func(n ast.Node) bool {
+			call, ok := n.(*ast.CallExpr)
+			if !ok {
+				return true
+			}
+			sel, ok := call.Fun.(*ast.SelectorExpr)
+			if !ok {
+				return true
+			}
+			pkgIdent, ok := sel.X.(*ast.Ident)
+			if ok && pkgIdent.Name == "common" && sel.Sel.Name == "CompareGreenfieldSpecAndLabels" {
+				usesGreenfieldLabels = true
+				return false
+			}
+			return true
+		})
+		if !usesGreenfieldLabels {
+			continue
+		}
+		greenfieldCount++
+
+		var bannedCalls []string
+		hasPolicyAwareCreate := false
+
+		for _, decl := range parsed.Decls {
+			fn, ok := decl.(*ast.FuncDecl)
+			if !ok || fn.Body == nil {
+				continue
+			}
+			isCreateMethod := fn.Recv != nil && fn.Name.Name == "Create"
+			ast.Inspect(fn.Body, func(n ast.Node) bool {
+				call, ok := n.(*ast.CallExpr)
+				if !ok {
+					return true
+				}
+				sel, ok := call.Fun.(*ast.SelectorExpr)
+				if !ok {
+					return true
+				}
+				pkgIdent, ok := sel.X.(*ast.Ident)
+				if !ok {
+					return true
+				}
+				if pkgIdent.Name == "label" && (sel.Sel.Name == "GCPLabels" || sel.Sel.Name == "NewGCPLabelsFromK8sLabels") {
+					pos := fset.Position(call.Pos())
+					bannedCalls = append(bannedCalls, fmt.Sprintf("%s:%d calls %s.%s", pos.Filename, pos.Line, pkgIdent.Name, sel.Sel.Name))
+				}
+				if isCreateMethod && ((pkgIdent.Name == "label" && sel.Sel.Name == "GCPLabelsForUpdate") || (pkgIdent.Name == "common" && sel.Sel.Name == "ReconcileProtoLabels")) {
+					hasPolicyAwareCreate = true
+				}
+				return true
+			})
+		}
+
+		if len(bannedCalls) > 0 {
+			t.Errorf("%s uses common.CompareGreenfieldSpecAndLabels but calls policy-unaware label helper(s): %s", file, strings.Join(bannedCalls, "; "))
+		}
+		if !hasPolicyAwareCreate {
+			t.Errorf("%s uses common.CompareGreenfieldSpecAndLabels but Create() does not call label.GCPLabelsForUpdate or common.ReconcileProtoLabels", file)
+		}
+	}
+
+	if greenfieldCount < 14 {
+		t.Fatalf("expected at least 14 greenfield controllers calling common.CompareGreenfieldSpecAndLabels, checked %d", greenfieldCount)
 	}
 }

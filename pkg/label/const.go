@@ -14,4 +14,22 @@
 
 package label
 
-const CnrmManagedKey = "managed-by-cnrm"
+const (
+	// CnrmManagedKey is the GCP label key indicating a resource is managed by Config Connector.
+	CnrmManagedKey = "managed-by-cnrm"
+	// LeaseHolderKey is the GCP label key used by resource leasing to identify the lease holder.
+	LeaseHolderKey = "cnrm-lease-holder-id"
+	// LeaseExpirationKey is the GCP label key used by resource leasing to record lease expiration.
+	LeaseExpirationKey = "cnrm-lease-expiration"
+)
+
+// IsSystemLabelKey reports whether key is a Config Connector-managed system label key
+// that is exempt from user label ownership and ignore pattern validation.
+func IsSystemLabelKey(key string) bool {
+	switch key {
+	case CnrmManagedKey, LeaseHolderKey, LeaseExpirationKey:
+		return true
+	default:
+		return false
+	}
+}

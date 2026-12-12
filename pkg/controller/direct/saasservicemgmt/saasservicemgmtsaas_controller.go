@@ -158,7 +158,11 @@ func (a *SaasAdapter) Create(ctx context.Context, createOp *directbase.CreateOpe
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
-	resource.Labels = label.GCPLabels(a.desired)
+	labels, err := label.GCPLabelsForUpdate(ctx, createOp.GetUnstructured(), nil)
+	if err != nil {
+		return fmt.Errorf("reconciling labels for Saas %s: %w", a.id, err)
+	}
+	resource.Labels = labels
 
 	req := &saasservicemgmtpb.CreateSaasRequest{
 		Parent: a.id.ParentString(),

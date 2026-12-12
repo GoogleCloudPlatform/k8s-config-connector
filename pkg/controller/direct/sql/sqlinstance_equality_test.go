@@ -16,15 +16,19 @@ package sql
 
 import (
 	"context"
+	"maps"
 	"reflect"
+	"strings"
 	"testing"
 	"time"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/changecookies"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/k8s"
 	api "google.golang.org/api/sqladmin/v1beta4"
 	"google.golang.org/protobuf/proto"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/sql/v1beta1"
 )
@@ -845,4 +849,183 @@ func TestDiffAclEntryListsAt_ExpiredEntries(t *testing.T) {
 			t.Errorf("expected diff when adding/removing expirationTime, got no diff")
 		}
 	})
+}
+
+func TestSQLInstanceKRMToGCP_LabelPreservation(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name           string
+		krmLabels      map[string]string
+		annotations    map[string]string
+		actual         *api.DatabaseInstance
+		wantUserLabels map[string]string
+		wantHasDiff    bool
+		wantErrSub     string
+	}{
+		{
+			name:      "default authoritative replaces external userLabels",
+			krmLabels: map[string]string{"app": "orders"},
+			actual: &api.DatabaseInstance{
+				Settings: &api.Settings{
+					Tier:                "db-f1-micro",
+					BackupConfiguration: &api.BackupConfiguration{},
+					IpConfiguration:     &api.IpConfiguration{},
+					UserLabels: map[string]string{
+						"app":             "orders",
+						"finops":          "team-a",
+						"managed-by-cnrm": "true",
+					},
+				},
+			},
+			wantUserLabels: map[string]string{
+				"app":             "orders",
+				"managed-by-cnrm": "true",
+			},
+			wantHasDiff: true,
+		},
+		{
+			name:        "merge mode create with nil actual",
+			krmLabels:   map[string]string{"app": "orders"},
+			annotations: map[string]string{k8s.LabelModeAnnotation: k8s.LabelModeMerge},
+			actual:      nil,
+			wantUserLabels: map[string]string{
+				"app":             "orders",
+				"managed-by-cnrm": "true",
+			},
+		},
+		{
+			name:        "merge mode preserves external userLabels with zero diff",
+			krmLabels:   map[string]string{"app": "orders"},
+			annotations: map[string]string{k8s.LabelModeAnnotation: k8s.LabelModeMerge},
+			actual: &api.DatabaseInstance{
+				Settings: &api.Settings{
+					Tier:                "db-f1-micro",
+					BackupConfiguration: &api.BackupConfiguration{},
+					IpConfiguration:     &api.IpConfiguration{},
+					UserLabels: map[string]string{
+						"app":             "orders",
+						"finops":          "team-a",
+						"managed-by-cnrm": "true",
+					},
+				},
+			},
+			wantUserLabels: map[string]string{
+				"app":             "orders",
+				"finops":          "team-a",
+				"managed-by-cnrm": "true",
+			},
+			wantHasDiff: false,
+		},
+		{
+			name:        "owned-labels deletes removed owned key and preserves non-owned external key",
+			krmLabels:   map[string]string{"app-svc": "orders"},
+			annotations: map[string]string{k8s.OwnedLabelsAnnotation: "app-*"},
+			actual: &api.DatabaseInstance{
+				Settings: &api.Settings{
+					Tier:                "db-f1-micro",
+					BackupConfiguration: &api.BackupConfiguration{},
+					IpConfiguration:     &api.IpConfiguration{},
+					UserLabels: map[string]string{
+						"app-svc":         "orders",
+						"app-removed":     "stale",
+						"finops":          "team-a",
+						"managed-by-cnrm": "true",
+					},
+				},
+			},
+			wantUserLabels: map[string]string{
+				"app-svc":         "orders",
+				"finops":          "team-a",
+				"managed-by-cnrm": "true",
+			},
+			wantHasDiff: true,
+		},
+		{
+			name:        "ignored-labels preserves matching external key and deletes non-ignored absent key",
+			krmLabels:   map[string]string{"app": "orders"},
+			annotations: map[string]string{k8s.IgnoredLabelsAnnotation: "finops-*"},
+			actual: &api.DatabaseInstance{
+				Settings: &api.Settings{
+					Tier:                "db-f1-micro",
+					BackupConfiguration: &api.BackupConfiguration{},
+					IpConfiguration:     &api.IpConfiguration{},
+					UserLabels: map[string]string{
+						"app":             "orders",
+						"stale-kcc":       "old",
+						"finops-cost":     "eng",
+						"managed-by-cnrm": "true",
+					},
+				},
+			},
+			wantUserLabels: map[string]string{
+				"app":             "orders",
+				"finops-cost":     "eng",
+				"managed-by-cnrm": "true",
+			},
+			wantHasDiff: true,
+		},
+		{
+			name:        "owned-labels rejects unowned KRM label",
+			krmLabels:   map[string]string{"other": "bad"},
+			annotations: map[string]string{k8s.OwnedLabelsAnnotation: "app-*"},
+			actual:      nil,
+			wantErrSub:  `label "other" is not matched by`,
+		},
+		{
+			name:        "ignored-labels rejects conflicting KRM label",
+			krmLabels:   map[string]string{"finops-cost": "override"},
+			annotations: map[string]string{k8s.IgnoredLabelsAnnotation: "finops-*"},
+			actual:      nil,
+			wantErrSub:  `label "finops-cost" conflicts with`,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			in := &krm.SQLInstance{
+				ObjectMeta: metav1.ObjectMeta{
+					Name:        "test-sql",
+					Namespace:   "test-ns",
+					Labels:      tc.krmLabels,
+					Annotations: tc.annotations,
+				},
+				Spec: krm.SQLInstanceSpec{
+					Settings: krm.InstanceSettings{
+						Tier: "db-f1-micro",
+					},
+				},
+			}
+
+			got, err := SQLInstanceKRMToGCP(in, tc.actual, nil)
+			if tc.wantErrSub != "" {
+				if err == nil {
+					t.Fatalf("SQLInstanceKRMToGCP() succeeded, want error containing %q", tc.wantErrSub)
+				}
+				if !strings.Contains(err.Error(), tc.wantErrSub) {
+					t.Fatalf("SQLInstanceKRMToGCP() error = %q, want substring %q", err.Error(), tc.wantErrSub)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("SQLInstanceKRMToGCP() unexpected error: %v", err)
+			}
+			if !maps.Equal(got.Settings.UserLabels, tc.wantUserLabels) {
+				t.Errorf("Settings.UserLabels = %v, want %v", got.Settings.UserLabels, tc.wantUserLabels)
+			}
+			if tc.actual != nil {
+				diff := DiffInstances(got, tc.actual)
+				hasLabelDiff := false
+				for _, f := range diff.Fields {
+					if strings.HasPrefix(f.ID, ".settings.userLabels") {
+						hasLabelDiff = true
+						break
+					}
+				}
+				if hasLabelDiff != tc.wantHasDiff {
+					t.Errorf("DiffInstances userLabels diff = %v, want %v (all diffs: %v)", hasLabelDiff, tc.wantHasDiff, diff.Fields)
+				}
+			}
+		})
+	}
 }

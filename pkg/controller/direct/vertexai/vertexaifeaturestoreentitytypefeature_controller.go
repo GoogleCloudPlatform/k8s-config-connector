@@ -31,7 +31,6 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/directbase"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/registry"
-	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/label"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/structuredreporting"
 )
 
@@ -288,7 +287,9 @@ func (a *FeaturestoreEntityTypeFeatureAdapter) buildDesired(ctx context.Context,
 		return nil, mapCtx.Err()
 	}
 
-	desired.Labels = label.GCPLabels(u)
+	if err := common.ReconcileProtoLabels(ctx, u, desired, a.actual, "labels"); err != nil {
+		return nil, err
+	}
 	return desired, nil
 }
 

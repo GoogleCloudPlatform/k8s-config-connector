@@ -142,9 +142,13 @@ func CompareGreenfieldSpecAndLabels[SpecType any, ProtoT interface {
 		return zeroProto, nil, nil, err
 	}
 
-	desiredLabels := label.GCPLabels(u)
-	setProtoLabels(mergedDesiredProto, labelsFieldName, desiredLabels)
 	actualLabels := extractProtoLabels(actualProto, labelsFieldName)
+	desiredLabels, err := label.GCPLabelsForUpdate(ctx, u, actualLabels)
+	if err != nil {
+		var zeroProto ProtoT
+		return zeroProto, nil, nil, err
+	}
+	setProtoLabels(mergedDesiredProto, labelsFieldName, desiredLabels)
 	diff, updateMask = appendLabelDiffIfChanged(diff, updateMask, labelsFieldName, actualLabels, desiredLabels)
 
 	return mergedDesiredProto, diff, updateMask, nil

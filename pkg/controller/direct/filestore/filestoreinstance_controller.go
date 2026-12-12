@@ -33,7 +33,6 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/directbase"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/registry"
-	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/label"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/structuredreporting"
 )
 
@@ -171,12 +170,9 @@ func (a *filestoreInstanceAdapter) buildDesired(ctx context.Context, u *unstruct
 		return nil, mapCtx.Err()
 	}
 
-	labels := label.NewGCPLabelsFromK8sLabels(u.GetLabels())
-	if labels == nil {
-		labels = make(map[string]string)
+	if err := common.ReconcileProtoLabels(ctx, u, desired, a.actual, "labels"); err != nil {
+		return nil, err
 	}
-	labels["managed-by-cnrm"] = "true"
-	desired.Labels = labels
 
 	return desired, nil
 }

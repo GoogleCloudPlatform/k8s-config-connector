@@ -95,6 +95,13 @@ func (UnderlyingResourceOutOfSyncPredicate) Update(e event.UpdateEvent) bool {
 		return true
 	}
 
+	// Changes to label preservation policy annotations should trigger a reconcile.
+	if e.ObjectOld.GetAnnotations()[k8s.LabelModeAnnotation] != e.ObjectNew.GetAnnotations()[k8s.LabelModeAnnotation] ||
+		e.ObjectOld.GetAnnotations()[k8s.OwnedLabelsAnnotation] != e.ObjectNew.GetAnnotations()[k8s.OwnedLabelsAnnotation] ||
+		e.ObjectOld.GetAnnotations()[k8s.IgnoredLabelsAnnotation] != e.ObjectNew.GetAnnotations()[k8s.IgnoredLabelsAnnotation] {
+		return true
+	}
+
 	// The object's generation will increment when the spec is updated, so a different
 	// generation implies potential work to be done on the underlying API.
 	if e.ObjectNew.GetGeneration() != e.ObjectOld.GetGeneration() {

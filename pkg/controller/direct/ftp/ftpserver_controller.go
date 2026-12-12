@@ -158,7 +158,11 @@ func (a *ServerAdapter) Create(ctx context.Context, createOp *directbase.CreateO
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
-	resource.Labels = label.GCPLabels(a.desired)
+	labels, err := label.GCPLabelsForUpdate(ctx, createOp.GetUnstructured(), nil)
+	if err != nil {
+		return fmt.Errorf("reconciling labels for Server %s: %w", a.id, err)
+	}
+	resource.Labels = labels
 
 	req := &ftppb.CreateServerRequest{
 		Parent:   a.id.ParentString(),
