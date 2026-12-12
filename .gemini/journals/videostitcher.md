@@ -18,3 +18,10 @@
 - **Documentation**: Service docs set to `https://cloud.google.com/video-stitcher/docs` and resource REST docs set to `https://cloud.google.com/video-stitcher/docs/reference/rest/v1/projects.locations.slates`.
 - **Fields & Structs**: `Slate_GamSlate` contains `networkCode` (required) and observed `gamSlateID`. `uri` is the media source URI. No other references or omittable fields required modification.
 
+### [2026-11-29] VideoStitcherLiveConfig Controller & Fixtures Implementation
+- **Context**: Greenfield Step 2 implementation for `VideoStitcherLiveConfig` (direct controller, fuzzer, and minimal/maximal fixtures).
+- **Learnings**:
+  - `VideoStitcherLiveConfig` uses gRPC only (`NewVideoStitcherClient` with `m.config.GRPCClientOptions()`) because the Google Cloud Go client library `cloud.google.com/go/video/stitcher/apiv1` does not export a REST client.
+  - In `AdapterForObject`, reference normalization (`common.NormalizeGreenfieldReferences`) must be performed before resolving identity (`obj.GetIdentity`).
+  - VideoStitcher API is not enabled by default in test projects (`cnrm-barni-4`) and the test service account does not possess `servicemanagement.services.bind` / `serviceusage.services.enable` permissions to enable it dynamically. Live recording against real GCP produces `SERVICE_DISABLED` (permission denied), matching `VideoStitcherCDNKey` where MockGCP implementation in Step 3 provides the mock layer and golden files.
+

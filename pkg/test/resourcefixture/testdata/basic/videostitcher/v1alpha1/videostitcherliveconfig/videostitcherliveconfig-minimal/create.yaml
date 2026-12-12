@@ -1,0 +1,10 @@
+apiVersion: videostitcher.cnrm.cloud.google.com/v1alpha1
+kind: VideoStitcherLiveConfig
+metadata:
+  name: videostitcherliveconfig-${uniqueId}
+spec:
+  projectRef:
+    external: ${projectId}
+  location: us-central1
+  sourceURI: "https://storage.googleapis.com/cloud-samples-data/media/hls-live/manifest.m3u8"
+  adTracking: SERVER
