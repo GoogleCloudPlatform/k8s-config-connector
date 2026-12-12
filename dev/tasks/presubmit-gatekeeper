@@ -41,17 +41,23 @@ import urllib.request
 PASS_CONCLUSIONS = frozenset({"success", "skipped"})
 _LINK_NEXT_RE = re.compile(r'<([^>]+)>;\s*rel="next"')
 
-DEFAULT_PER_PAGE = 50
+DEFAULT_PER_PAGE = 100
+PER_PAGE_FALLBACKS = (100, 50, 30)
 DEFAULT_FAST_POLL_SECONDS = 15.0
 DEFAULT_FAST_PHASE_SECONDS = 120.0
 DEFAULT_POLL_SECONDS = 30.0
 DEFAULT_SETTLE_SECONDS = 15.0
 DEFAULT_RERUN_GRACE_SECONDS = 10.0
-DEFAULT_DEADLINE_SECONDS = 70 * 60.0
+DEFAULT_DEADLINE_SECONDS = 120 * 60.0
 DEFAULT_REQUEST_TIMEOUT = 20.0
 MAX_PAGE_RETRIES = 3
 MAX_CONSECUTIVE_POLL_ERRORS = 20
 LOW_RATELIMIT_THRESHOLD = 500
+
+RERUN_HINT = (
+    'Hint: To retry failed checks, use "Re-run failed jobs" '
+    '(or also re-run presubmit-gatekeeper if you re-run an individual job).'
+)
 
 
 def parse_static_jobs(raw):
@@ -84,7 +90,7 @@ class JobsFetcher:
 
     def __init__(self, api_url, repo, run_id, run_attempt, token,
                  per_page=DEFAULT_PER_PAGE, timeout=DEFAULT_REQUEST_TIMEOUT,
-                 sleep_fn=time.sleep):
+                 sleep_fn=time.sleep, log_fn=print):
         self.api_url = api_url.rstrip("/")
         parsed = urllib.parse.urlparse(self.api_url)
         self._allowed_origin = (parsed.scheme, parsed.netloc)
@@ -95,10 +101,25 @@ class JobsFetcher:
         self.per_page = per_page
         self.timeout = timeout
         self.sleep_fn = sleep_fn
+        self.log_fn = log_fn
         # url -> (etag, jobs_list, next_url)
         self._cache = {}
         self.ratelimit_remaining = None
         self.retry_after = None
+
+    def _step_down_per_page(self):
+        """Reduces per_page when large pages trigger GitHub backend 502/timeout errors."""
+        for candidate in PER_PAGE_FALLBACKS:
+            if candidate < self.per_page:
+                old = self.per_page
+                self.per_page = candidate
+                self._cache.clear()
+                self.log_fn(
+                    f"[gatekeeper] Stepping down per_page from {old} to {candidate} "
+                    "after transient server error."
+                )
+                return True
+        return False
 
     def _first_page_url(self):
         return (
@@ -165,24 +186,34 @@ class JobsFetcher:
             self.ratelimit_remaining = int(rem)
 
     def fetch_jobs(self):
-        self.retry_after = None
-        all_jobs = []
-        seen_ids = set()
-        url = self._first_page_url()
-        pages = 0
-        while url:
-            pages += 1
-            if pages > 50:
-                raise RuntimeError("Exceeded maximum pagination depth (50 pages)")
-            page_jobs, url = self._fetch_page(url)
-            for job in page_jobs:
-                jid = job.get("id")
-                if jid is not None:
-                    if jid in seen_ids:
-                        continue
-                    seen_ids.add(jid)
-                all_jobs.append(job)
-        return all_jobs
+        while True:
+            self.retry_after = None
+            all_jobs = []
+            seen_ids = set()
+            url = self._first_page_url()
+            pages = 0
+            try:
+                while url:
+                    pages += 1
+                    if pages > 50:
+                        raise RuntimeError("Exceeded maximum pagination depth (50 pages)")
+                    page_jobs, url = self._fetch_page(url)
+                    for job in page_jobs:
+                        jid = job.get("id")
+                        if jid is not None:
+                            if jid in seen_ids:
+                                continue
+                            seen_ids.add(jid)
+                        all_jobs.append(job)
+                return all_jobs
+            except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, OSError) as e:
+                is_server_or_timeout = (
+                    not isinstance(e, urllib.error.HTTPError)
+                    or e.code in (500, 502, 503, 504)
+                )
+                if is_server_or_timeout and self._step_down_per_page():
+                    continue
+                raise
 
 
 def evaluate_jobs(jobs, self_job_name, expected_static_jobs, expected_matrix_prefixes):
@@ -250,6 +281,8 @@ def format_failure_details(failed_jobs):
             lines.append(f"  - {name}: {conclusion} ({url})")
         else:
             lines.append(f"  - {name}: {conclusion}")
+    lines.append("")
+    lines.append(RERUN_HINT)
     return "\n".join(lines)
 
 
@@ -314,7 +347,10 @@ def monitor(
                 log_fn(f"  Pending ({len(pending_names)}): {pending_names[:20]}")
                 log_fn(f"  Missing static: {last_eval['missing_static']}")
                 log_fn(f"  Missing matrices: {last_eval['missing_matrices']}")
-            write_step_summary("### presubmit-gatekeeper: timed out waiting for sibling jobs")
+            log_fn(RERUN_HINT)
+            write_step_summary(
+                f"### presubmit-gatekeeper: timed out waiting for sibling jobs\n\n{RERUN_HINT}"
+            )
             return 1
 
         try:

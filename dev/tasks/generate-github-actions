@@ -632,7 +632,7 @@ cat >> ${REPO_ROOT}/.github/workflows/ci-presubmit.yaml <<EOF
     name: presubmit-gatekeeper
     runs-on: ubuntu-latest
     if: \${{ github.event.action != 'destroyed' }}
-    timeout-minutes: 75
+    timeout-minutes: 130
     permissions:
       contents: read
       actions: read

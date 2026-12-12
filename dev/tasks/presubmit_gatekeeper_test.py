@@ -191,6 +191,7 @@ class PresubmitGatekeeperTest(unittest.TestCase):
         self.assertEqual(rc, 1)
         self.assertEqual(polls, 1)
         self.assertTrue(any("unit-tests-1-of-4: failure" in l for l in logs))
+        self.assertTrue(any("Re-run failed jobs" in l for l in logs))
 
     def test_fail_fast_on_plan_tests_failure(self):
         snap = [
@@ -266,6 +267,37 @@ class PresubmitGatekeeperTest(unittest.TestCase):
         rc, _, _, logs = self.run_monitor([pending], deadline_seconds=12.0)
         self.assertEqual(rc, 1)
         self.assertTrue(any("Timed out" in l for l in logs))
+
+    def test_fetcher_steps_down_per_page_on_502(self):
+        import urllib.error
+
+        seen_urls = []
+        logs = []
+        fetcher = gk.JobsFetcher(
+            api_url="https://api.github.com",
+            repo="org/repo",
+            run_id=123,
+            run_attempt=2,
+            token="tok",
+            per_page=100,
+            sleep_fn=lambda _: None,
+            log_fn=logs.append,
+        )
+
+        def fake_fetch_page(url):
+            seen_urls.append(url)
+            if "per_page=100" in url:
+                raise urllib.error.HTTPError(url, 502, "Bad Gateway", {}, None)
+            return [make_job("plan-tests")], None
+
+        fetcher._fetch_page = fake_fetch_page
+        jobs = fetcher.fetch_jobs()
+        self.assertEqual(len(jobs), 1)
+        self.assertEqual(fetcher.per_page, 50)
+        self.assertEqual(len(seen_urls), 2)
+        self.assertIn("per_page=100", seen_urls[0])
+        self.assertIn("per_page=50", seen_urls[1])
+        self.assertTrue(any("Stepping down per_page from 100 to 50" in l for l in logs))
 
     def test_parse_helpers(self):
         self.assertEqual(gk.parse_static_jobs("a, b , ,c"), ["a", "b", "c"])
