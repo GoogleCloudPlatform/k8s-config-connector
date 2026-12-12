@@ -70,12 +70,36 @@ spec:
                   stored in BigQuery storage. This field can be used with PatchModel
                   to update encryption key for an already encrypted model.
                 properties:
-                  kmsKeyName:
+                  kmsKeyRef:
                     description: Optional. Describes the Cloud KMS encryption key
                       that will be used to protect destination BigQuery table. The
-                      BigQuery Service Account associated with your project requires
-                      access to this encryption key.
-                    type: string
+                      name should be in the format `projects/{project_id}/locations/{location}/keyRings/{key_ring_id}/cryptoKeys/{key_id}`.
+                    oneOf:
+                    - not:
+                        required:
+                        - external
+                      required:
+                      - name
+                    - not:
+                        anyOf:
+                        - required:
+                          - name
+                        - required:
+                          - namespace
+                      required:
+                      - external
+                    properties:
+                      external:
+                        description: A reference to an externally managed KMSCryptoKey
+                          resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/keyRings/{{keyring}}/cryptoKeys/{{cryptokey}}".
+                        type: string
+                      name:
+                        description: The name of a KMSCryptoKey resource.
+                        type: string
+                      namespace:
+                        description: The namespace of a KMSCryptoKey resource.
+                        type: string
+                    type: object
                 type: object
               expirationTime:
                 description: Optional. The time when this model expires, in milliseconds
@@ -88,40 +112,8 @@ spec:
               friendlyName:
                 description: Optional. A descriptive name for this model.
                 type: string
-              labels:
-                additionalProperties:
-                  type: string
-                description: The labels associated with this model. You can use these
-                  to organize and group your models. Label keys and values can be
-                  no longer than 63 characters, can only contain lowercase letters,
-                  numeric characters, underscores and dashes. International characters
-                  are allowed. Label values are optional. Label keys must start with
-                  a letter and each label in the list must have a different key.
-                type: object
-              location:
-                description: The location of this resource.
-                type: string
-              modelReference:
-                description: Required. Unique identifier for this model.
-                properties:
-                  datasetID:
-                    description: Required. The ID of the dataset containing this model.
-                    type: string
-                  modelID:
-                    description: Required. The ID of the model. The ID must contain
-                      only letters (a-z, A-Z), numbers (0-9), or underscores (_).
-                      The maximum length is 1,024 characters.
-                    type: string
-                  projectID:
-                    description: Required. The ID of the project containing this model.
-                    type: string
-                required:
-                - datasetID
-                - modelID
-                - projectID
-                type: object
-              projectRef:
-                description: The project that this resource belongs to.
+              parentRef:
+                description: The BigQueryDataset that this BigQueryModel belongs to.
                 oneOf:
                 - not:
                     required:
@@ -138,20 +130,19 @@ spec:
                   - external
                 properties:
                   external:
-                    description: The `projectID` field of a project, when not managed
-                      by Config Connector.
-                    type: string
-                  kind:
-                    description: The kind of the Project resource; optional but must
-                      be `Project` if provided.
+                    description: A reference to an externally-managed BigQueryDataset
+                      resource. Should be in the format "projects/{{projectID}}/datasets/{{datasetID}}".
                     type: string
                   name:
-                    description: The `name` field of a `Project` resource.
+                    description: The name of a BigQueryDataset resource.
                     type: string
                   namespace:
-                    description: The `namespace` field of a `Project` resource.
+                    description: The namespace of a BigQueryDataset resource.
                     type: string
                 type: object
+                x-kubernetes-validations:
+                - message: parentRef is immutable
+                  rule: self == oldSelf
               resourceID:
                 description: The BigQueryModel name. If not given, the metadata.name
                   will be used.
@@ -168,9 +159,7 @@ spec:
                   type: object
                 type: array
             required:
-            - location
-            - modelReference
-            - projectRef
+            - parentRef
             type: object
           status:
             description: BigQueryModelStatus defines the config connector machine
