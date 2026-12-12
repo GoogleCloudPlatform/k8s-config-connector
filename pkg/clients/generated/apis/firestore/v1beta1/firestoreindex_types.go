@@ -70,6 +70,10 @@ type FirestoreIndexSpec struct {
 	/* Immutable. The scope at which a query is run. Default value: "COLLECTION" Possible values: ["COLLECTION", "COLLECTION_GROUP", "COLLECTION_RECURSIVE"]. */
 	// +optional
 	QueryScope *string `json:"queryScope,omitempty"`
+
+	/* Immutable. Optional. The service-generated index ID. Used for acquisition only. Leave unset to create a new resource. */
+	// +optional
+	ResourceID *string `json:"resourceID,omitempty"`
 }
 
 type FirestoreIndexStatus struct {
