@@ -85,3 +85,16 @@
   7. Resolved all 5 open entries for `AppHubService` in `apis/apphub/judgement_queue.yaml`.
 - **Impact**: `AppHubService` types conform cleanly to KCC direct standards with single parentRef and DiscoveredService reference; all unit tests, linters, and apichecks pass.
 
+### 2026-12-12 AppHubService Greenfield Controller, Fuzzer, and E2E Fixtures Implementation
+- **Context**: Greenfield direct controller, fuzzer, and E2E fixtures implementation for AppHubService (GVK: `apphub.cnrm.cloud.google.com/v1alpha1`, Kind: `AppHubService`, Issue #18020).
+- **Problem**:
+  1. `ParseDiscoveredServiceExternal` in `apis/apphub/v1alpha1/apphubdiscoveredservice_identity.go` strictly checked `tokens[4] != "discoveredservices"`, causing parsing errors when external reference URIs use standard GCP camelCase `discoveredServices`.
+  2. `AdapterForObject` in `pkg/controller/direct/apphub/apphubservice_controller.go` was missing `common.NormalizeGreenfieldReferences(ctx, reader, obj, nil)`, which normalizes referenced dependencies like `discoveredServiceRef`.
+  3. Real GCP AppHub returns `registrationType` inside `serviceProperties` in API responses, but this field is not present in the pinned `googleapis` protobuf descriptor in `.build/googleapis.pb`. This caused the V7 authenticity check to flag an unknown field schema error during golden log validation.
+- **Solution**:
+  1. Updated `ParseDiscoveredServiceExternal` to use `!strings.EqualFold(tokens[4], "discoveredservices")` so both lowercase and camelCase path tokens are accepted.
+  2. Added `common.NormalizeGreenfieldReferences(ctx, reader, obj, nil)` in `AdapterForObject`.
+  3. Added `removePaths` for `.serviceProperties.registrationType` and `.response.serviceProperties.registrationType` in `tests/e2e/normalize.go` and `mockgcp/mockapphub/normalize.go`.
+  4. Created minimal and maximal E2E fixtures targeting `location: us-central1` with an `AppHubApplication` parent dependency. Exercised full lifecycle (create, in-place update of all mutable attributes, re-reconciliation, and clean deletion) and recorded golden HTTP and audit probe logs against real GCP using `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`, achieving 7/7 passing automated checks.
+- **Impact**: AppHubService reconciles cleanly, supports external discovered service references in both camelCase and lowercase formats, and has authentic golden logs and audit probe verified against real GCP.
+

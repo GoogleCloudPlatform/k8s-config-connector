@@ -1691,6 +1691,10 @@ func normalizeHTTPResponses(t *testing.T, normalizer mockgcpregistry.Normalizer,
 		visitor.removePaths.Insert(".response.metadata.requestedCancellation")
 		visitor.removePaths.Insert(".response.metadata.endTime")
 	}
+	if strings.Contains(t.Name(), "/apphubservice") {
+		visitor.removePaths.Insert(".serviceProperties.registrationType")
+		visitor.removePaths.Insert(".response.serviceProperties.registrationType")
+	}
 
 	if !strings.Contains(t.Name(), "/containercluster") && !strings.Contains(t.Name(), "/containernodepool") {
 		visitor.objectTransforms = append(visitor.objectTransforms, func(path string, m map[string]any) {

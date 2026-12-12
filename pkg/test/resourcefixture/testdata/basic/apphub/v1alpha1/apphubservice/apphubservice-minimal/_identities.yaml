@@ -1,0 +1,12 @@
+- caisURL: unknown
+  group: apphub.cnrm.cloud.google.com
+  kind: AppHubApplication
+  name: apphubapplication-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1beta1
+- caisURL: //apphub.googleapis.com/projects/${projectId}/locations/us-central1/applications/apphubapplication-${uniqueId}/services/apphubservice-minimal-${uniqueId}
+  group: apphub.cnrm.cloud.google.com
+  kind: AppHubService
+  name: apphubservice-minimal-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1
