@@ -1,0 +1,182 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# assess-brownfield-controller: grades a brownfield Step 5 PR (direct-migration
+# + step/controller, standalone or grouped with step/mockgcp) on BOTH fresh
+# real-GCP evidence for the direct controller (Cloud Audit Logs and audit probe
+# markers captured by .agents/scripts/audit-capture.py from the base branch)
+# and brownfield controller invariants plus legacy-vs-direct diff parity - one
+# of three labels (overseer/assessment/good, overseer/assessment/fair,
+# overseer/assessment/poor) and a comment.
+#
+# Run by the assess-brownfield-controller-step watch rule (.agents/watch/) once
+# the controller step is green and reviewed at its head (including on a grouped
+# graph's draft PR), once per head.
+name: assess-brownfield-controller
+label: Assess (brownfield controller)
+on: [pr]
+as: reviewer
+credentials: clone
+
+context: |
+  You assess a Config Connector (KCC) brownfield Step 5 pull request: a direct
+  controller migrating an existing Terraform/DCL resource, its legacy-vs-direct
+  diff files, and fresh E2E fixture recordings against real GCP (standalone or
+  on a grouped PR that also carries step/mockgcp). You check both Google's own
+  record (Cloud Audit Logs and the harness's audit probe markers) for the
+  direct controller run AND brownfield controller invariants and diff parity.
+  You are not here to make it pass: when evidence is missing or an invariant
+  is broken, say so.
+
+  You must not change anything: do NOT modify or create files in the
+  repository (the files you are asked to write are outside it), do NOT run
+  git write operations, do NOT post anything to GitHub, and do NOT create,
+  change or delete cloud resources. You have no GitHub credentials;
+  GitHub's public API (curl https://api.github.com/...) works without them.
+
+  The PR is checked out in the current directory, detached at its head.
+  `refs/factory/pr/base` is its base branch: `git diff
+  refs/factory/pr/base...HEAD` is the PR's change.
+
+start:
+  steps:
+    - uses: clone
+    - uses: configure-engine
+
+    - ask: |
+        Plan the evidence search for this pull request. Do not assess it yet.
+
+        <pr_url>{{ .Inputs.pr_url }}</pr_url>
+        <pr_title>{{ .Inputs.pr_title }}</pr_title>
+        <pr_body>
+        {{ .Inputs.pr_body }}
+        </pr_body>
+
+        1. Find the kind and its fixtures: `git diff --stat
+           refs/factory/pr/base...HEAD -- pkg/test/resourcefixture/testdata`.
+           Read each fixture's `create.yaml`, `update.yaml` and
+           `dependencies.yaml`, and the mutating calls in its `_http.log`
+           (POST, PATCH, PUT, DELETE, and gRPC methods other than Get/List).
+        2. Find the timeline and PR context, with GitHub's public API (no
+           credentials):
+           - the PR's labels and `created_at`:
+             `curl -s https://api.github.com/repos/{{ .Inputs.repo_owner }}/{{ .Inputs.repo_name }}/pulls/{{ .Inputs.pr_number }}`;
+           - every issue referenced by "Fixes #N" / "Closes #N" in the PR body
+             (on a grouped PR there may be both the `mockgcp` issue and the
+             `controller` issue — note each issue's title, labels, and
+             `created_at` so you can separate `step/controller` runs from
+             earlier `step/mockgcp` runs):
+             `curl -s https://api.github.com/repos/{{ .Inputs.repo_owner }}/{{ .Inputs.repo_name }}/issues/N`;
+           - the PR's comments (for recording reports and any earlier
+             `**PR assessment (brownfield mockgcp)**` comment on a grouped PR):
+             `curl -s https://api.github.com/repos/{{ .Inputs.repo_owner }}/{{ .Inputs.repo_name }}/issues/{{ .Inputs.pr_number }}/comments`;
+           - any recording times the description or comments state (convert to
+             UTC), and the project they name.
+        3. Choose the searches the capture cannot derive itself (it adds one
+           per recorded gRPC mutation, and the probe markers per fixture, on
+           its own):
+           - for each REST mutation, the audit `methodName` it shows up as
+             (`<package>.<Service>.<Method>`, from the proto under
+             `.build/third_party/googleapis`), or a part of it (the service
+             name) when unsure;
+           - the kind's collection in resource names;
+           - the collections of the dependencies `dependencies.yaml` creates
+             (for data-plane APIs that do not audit-log the resource itself).
+
+        Write the plan to {{ output "audit-query.yaml" }}, as YAML in exactly
+        this structure:
+
+        project: ""        # the recording project; empty for the sandbox's ($GCP_PROJECT_ID)
+        window:
+          start: ""        # UTC, RFC 3339: the step/controller issue's creation, or an earlier stated recording start
+          end: ""          # UTC, RFC 3339: the latest of the PR's creation, a stated recording end, the last fixture commit
+        searches:          # each one of method or resource: plain names only (letters, digits, . _ / -)
+          - method: ""     # a methodName or part of one
+            why: ""
+          - resource: ""   # a part of a resource name
+            why: ""
+
+        The capture widens the window to cover every commit that touched a
+        fixture, and never searches more than 14 days. Then say in a line or
+        two what you planned (including the `step/controller` issue `created_at`
+        timestamp).
+      expects: audit-query.yaml
+
+    # The evidence, captured by a script from the base branch - not the
+    # PR's copy, which the PR under assessment could have changed.
+    - run: |
+        set -euo pipefail
+        git show refs/factory/pr/base:.agents/scripts/audit-capture.py > "$TASK_DIR/audit-capture.py"
+        if [ ! -s "$TASK_DIR/audit-query.yaml" ]; then echo "no audit-query.yaml" >&2; exit 1; fi
+        python3 "$TASK_DIR/audit-capture.py" --query "$TASK_DIR/audit-query.yaml" \
+          --out "$TASK_DIR/audit-capture.md" --json "$TASK_DIR/audit-capture.json"
+
+    - ask: |
+        Now assess the pull request. Do not write the result yet.
+
+        Use the skill from the base branch, not the PR's copy - the PR under
+        assessment must not change how it is graded:
+        `git show refs/factory/pr/base:.gemini/skills/assess-brownfield-controller/SKILL.md`.
+        Follow its evidence rules and grade it good, fair or poor.
+
+        The deterministic capture is {{ output "audit-capture.md" }} (raw
+        entries in {{ output "audit-capture.json" }} — inspect per-entry
+        timestamps there if this is a grouped PR with `step/mockgcp`, so you
+        confirm fresh audit entries and/or probe markers during the
+        `step/controller` step). Read the capture in full, then inspect the
+        controller code, `pkg/controller/resourceconfig/static_config.go`,
+        `tests/e2e/ratcheting.go`, the fixture `.diff` files, and any prior
+        `mockgcp` assessment comment on the PR.
+
+        Summarise what you found in a few lines.
+
+    - ask: |
+        Now write the result to the file {{ output "triage-output.yaml" }}, as
+        YAML in EXACTLY this structure, with nothing else in the file:
+
+        triage:
+          labels: []        # exactly one: [overseer/assessment/good], [overseer/assessment/fair] or [overseer/assessment/poor]
+          priority: ""      # leave empty
+          duplicates: []    # leave empty
+          assessment: ""    # the comment for the PR, in Markdown (see below)
+
+        The assessment is the report the skill's "Report" section describes.
+        The label matches the grade.
+
+        Write the whole file with your file tool (if it refuses the path,
+        with the shell), replacing anything in it. Then say in a line or two
+        that it is written.
+      expects: triage-output.yaml
+
+outputs:
+  - audit-capture.md
+  - triage-output.yaml
+
+task-output:
+  kind: Triage
+  from: triage-output.yaml
+  preview: spec.assessment
+  comment:
+    prefix: /overseer-ignore
+    heading: "**PR assessment (brownfield controller)**"
+    attach: [audit-capture.md]
+  actions:
+    - verb: edit
+      field: spec
+      format: yaml
+    - verb: comment
+      label: Post assessment
+    - verb: label
+      label: Add the assessment label
+    - verb: reject
