@@ -1,0 +1,53 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+name: External Issue Welcome
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+
+jobs:
+  welcome:
+    if: >-
+      github.event.issue.user.type != 'Bot' &&
+      !endsWith(github.event.issue.user.login, '-bot') &&
+      !endsWith(github.event.issue.user.login, '-robot') &&
+      github.event.issue.author_association != 'OWNER' &&
+      github.event.issue.author_association != 'MEMBER' &&
+      github.event.issue.author_association != 'COLLABORATOR'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post prioritization and community forum guidance
+        uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea # v7.0.1
+        with:
+          script: |
+            const body = [
+              'Thank you for filing this issue with Kubernetes Config Connector (KCC).',
+              '',
+              '**Need this prioritized for your organization?**',
+              'If you are a Google Cloud customer or partner, please share this GitHub issue URL with your Google Cloud account team (TAM, Customer Engineer, PSO, or Field Sales) or Google Partner team so they can link it to your account and work with KCC Product Management to prioritize it. If you are not sure who your account team is, email kcc-product-feedback@google.com with this GitHub issue URL and your company name so the KCC Product and Engineering team can help connect you.',
+              '',
+              '**Join the KCC Customer Forum:**',
+              'Also, for general questions about KCC, please use the newly created KCC Customer Forum at https://groups.google.com/g/kcc-customer-forum to join quarterly community sessions and peer discussions.',
+            ].join('\n');
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body,
+            });
