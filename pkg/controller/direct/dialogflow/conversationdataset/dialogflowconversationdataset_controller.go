@@ -52,9 +52,9 @@ type model struct {
 	config config.ControllerConfig
 }
 
-func (m *model) client(ctx context.Context) (*gcp.ConversationDatasetsClient, error) {
+func (m *model) client(ctx context.Context, projectID string) (*gcp.ConversationDatasetsClient, error) {
 	var opts []option.ClientOption
-	opts, err := m.config.RESTClientOptions()
+	opts, err := m.config.RESTClientOptions(config.WithDefaultQuotaProject(projectID))
 	if err != nil {
 		return nil, err
 	}
@@ -83,7 +83,7 @@ func (m *model) AdapterForObject(ctx context.Context, op *directbase.AdapterForO
 	}
 	id := identity.(*krm.DialogflowConversationDatasetIdentity)
 
-	gcpClient, err := m.client(ctx)
+	gcpClient, err := m.client(ctx, id.Project)
 	if err != nil {
 		return nil, err
 	}
@@ -101,7 +101,7 @@ func (m *model) AdapterForURL(ctx context.Context, url string) (directbase.Adapt
 		return nil, nil
 	}
 
-	gcpClient, err := m.client(ctx)
+	gcpClient, err := m.client(ctx, id.Project)
 	if err != nil {
 		return nil, err
 	}

@@ -69,7 +69,7 @@ func (m *modelTransitionRouteGroup) AdapterForObject(ctx context.Context, op *di
 	id := i.(*krm.DialogflowTransitionRouteGroupIdentity)
 
 	// Get dialogflow GCP client
-	gcpClient, err := m.client(ctx)
+	gcpClient, err := m.client(ctx, id.Project)
 	if err != nil {
 		return nil, err
 	}
@@ -88,7 +88,7 @@ func (m *modelTransitionRouteGroup) AdapterForURL(ctx context.Context, url strin
 	if err := id.FromExternal(url); err != nil {
 		return nil, nil
 	}
-	gcpClient, err := m.client(ctx)
+	gcpClient, err := m.client(ctx, id.Project)
 	if err != nil {
 		return nil, err
 	}
@@ -97,9 +97,9 @@ func (m *modelTransitionRouteGroup) AdapterForURL(ctx context.Context, url strin
 		gcpClient: gcpClient,
 	}, nil
 }
-func (m *modelTransitionRouteGroup) client(ctx context.Context) (*gcp.TransitionRouteGroupsClient, error) {
+func (m *modelTransitionRouteGroup) client(ctx context.Context, projectID string) (*gcp.TransitionRouteGroupsClient, error) {
 	var opts []option.ClientOption
-	opts, err := m.config.RESTClientOptions()
+	opts, err := m.config.RESTClientOptions(config.WithDefaultQuotaProject(projectID))
 	if err != nil {
 		return nil, err
 	}

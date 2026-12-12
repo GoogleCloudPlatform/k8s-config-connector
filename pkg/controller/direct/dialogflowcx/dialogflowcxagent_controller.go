@@ -53,9 +53,8 @@ type modelAgent struct {
 	config config.ControllerConfig
 }
 
-func (m *modelAgent) client(ctx context.Context, location string) (*gcp.AgentsClient, error) {
-	var opts []option.ClientOption
-	opts, err := m.config.RESTClientOptions()
+func (m *modelAgent) client(ctx context.Context, projectID, location string) (*gcp.AgentsClient, error) {
+	opts, err := m.config.RESTClientOptions(config.WithDefaultQuotaProject(projectID))
 	if err != nil {
 		return nil, err
 	}
@@ -82,7 +81,7 @@ func (m *modelAgent) AdapterForObject(ctx context.Context, op *directbase.Adapte
 	}
 	id := i.(*krm.DialogflowCXAgentIdentity)
 
-	gcpClient, err := m.client(ctx, id.Location)
+	gcpClient, err := m.client(ctx, id.Project, id.Location)
 	if err != nil {
 		return nil, err
 	}
@@ -101,7 +100,7 @@ func (m *modelAgent) AdapterForURL(ctx context.Context, url string) (directbase.
 	if err := id.FromExternal(url); err != nil {
 		return nil, nil
 	}
-	gcpClient, err := m.client(ctx, id.Location)
+	gcpClient, err := m.client(ctx, id.Project, id.Location)
 	if err != nil {
 		return nil, err
 	}

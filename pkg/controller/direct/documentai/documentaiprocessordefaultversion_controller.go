@@ -55,9 +55,9 @@ type modelProcessorDefaultVersion struct {
 	config config.ControllerConfig
 }
 
-func (m *modelProcessorDefaultVersion) client(ctx context.Context, location string) (*gcp.DocumentProcessorClient, error) {
+func (m *modelProcessorDefaultVersion) client(ctx context.Context, projectID, location string) (*gcp.DocumentProcessorClient, error) {
 	var opts []option.ClientOption
-	opts, err := m.config.RESTClientOptions()
+	opts, err := m.config.RESTClientOptions(config.WithDefaultQuotaProject(projectID))
 	if err != nil {
 		return nil, err
 	}
@@ -92,7 +92,7 @@ func (m *modelProcessorDefaultVersion) AdapterForObject(ctx context.Context, op 
 		return nil, fmt.Errorf("unexpected identity type %T", id)
 	}
 
-	gcpClient, err := m.client(ctx, processorID.Location)
+	gcpClient, err := m.client(ctx, processorID.Project, processorID.Location)
 	if err != nil {
 		return nil, err
 	}
@@ -110,7 +110,7 @@ func (m *modelProcessorDefaultVersion) AdapterForURL(ctx context.Context, url st
 		return nil, nil
 	}
 
-	gcpClient, err := m.client(ctx, id.Location)
+	gcpClient, err := m.client(ctx, id.Project, id.Location)
 	if err != nil {
 		return nil, err
 	}

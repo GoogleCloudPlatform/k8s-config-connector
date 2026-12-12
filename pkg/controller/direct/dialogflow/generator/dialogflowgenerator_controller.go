@@ -52,9 +52,9 @@ type model struct {
 	config config.ControllerConfig
 }
 
-func (m *model) client(ctx context.Context) (*gcp.GeneratorsClient, error) {
+func (m *model) client(ctx context.Context, projectID string) (*gcp.GeneratorsClient, error) {
 	var opts []option.ClientOption
-	opts, err := m.config.RESTClientOptions()
+	opts, err := m.config.RESTClientOptions(config.WithDefaultQuotaProject(projectID))
 	if err != nil {
 		return nil, err
 	}
@@ -85,7 +85,7 @@ func (m *model) AdapterForObject(ctx context.Context, op *directbase.AdapterForO
 	id := identity.(*krm.DialogflowGeneratorIdentity)
 
 	// Get dialogflow GCP client
-	gcpClient, err := m.client(ctx)
+	gcpClient, err := m.client(ctx, id.Project)
 	if err != nil {
 		return nil, err
 	}
@@ -110,7 +110,7 @@ func (m *model) AdapterForURL(ctx context.Context, url string) (directbase.Adapt
 		return nil, nil
 	}
 
-	gcpClient, err := m.client(ctx)
+	gcpClient, err := m.client(ctx, id.Project)
 	if err != nil {
 		return nil, err
 	}

@@ -65,7 +65,7 @@ func (m *model) AdapterForObject(ctx context.Context, op *directbase.AdapterForO
 	}
 	id := idBase.(*krm.FirebaseProjectIdentity)
 
-	opts, err := m.config.RESTClientOptions()
+	opts, err := m.config.RESTClientOptions(config.WithDefaultQuotaProject(id.Project))
 	if err != nil {
 		return nil, err
 	}
@@ -86,7 +86,7 @@ func (m *model) AdapterForURL(ctx context.Context, url string) (directbase.Adapt
 	if err := id.FromExternal(url); err != nil {
 		return nil, nil
 	}
-	opts, err := m.config.RESTClientOptions()
+	opts, err := m.config.RESTClientOptions(config.WithDefaultQuotaProject(id.Project))
 	if err != nil {
 		return nil, err
 	}

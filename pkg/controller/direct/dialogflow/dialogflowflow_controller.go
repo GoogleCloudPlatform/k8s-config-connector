@@ -69,7 +69,7 @@ func (m *modelFlow) AdapterForObject(ctx context.Context, op *directbase.Adapter
 	id := i.(*krm.DialogflowFlowIdentity)
 
 	// Get dialogflow GCP client
-	gcpClient, err := m.client(ctx)
+	gcpClient, err := m.client(ctx, id.Project)
 	if err != nil {
 		return nil, err
 	}
@@ -88,7 +88,7 @@ func (m *modelFlow) AdapterForURL(ctx context.Context, url string) (directbase.A
 	if err := id.FromExternal(url); err != nil {
 		return nil, nil
 	}
-	gcpClient, err := m.client(ctx)
+	gcpClient, err := m.client(ctx, id.Project)
 	if err != nil {
 		return nil, err
 	}
@@ -97,9 +97,9 @@ func (m *modelFlow) AdapterForURL(ctx context.Context, url string) (directbase.A
 		gcpClient: gcpClient,
 	}, nil
 }
-func (m *modelFlow) client(ctx context.Context) (*gcp.FlowsClient, error) {
+func (m *modelFlow) client(ctx context.Context, projectID string) (*gcp.FlowsClient, error) {
 	var opts []option.ClientOption
-	opts, err := m.config.RESTClientOptions()
+	opts, err := m.config.RESTClientOptions(config.WithDefaultQuotaProject(projectID))
 	if err != nil {
 		return nil, err
 	}

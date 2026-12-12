@@ -21,6 +21,7 @@ import (
 
 	gcp "cloud.google.com/go/documentai/apiv1"
 	documentaipb "cloud.google.com/go/documentai/apiv1/documentaipb"
+	krmv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/documentai/v1alpha1"
 	krmv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/documentai/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/config"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
@@ -48,9 +49,9 @@ type modelProcessorVersion struct {
 	config config.ControllerConfig
 }
 
-func (m *modelProcessorVersion) client(ctx context.Context) (*gcp.DocumentProcessorClient, error) {
+func (m *modelProcessorVersion) client(ctx context.Context, projectID string) (*gcp.DocumentProcessorClient, error) {
 	var opts []option.ClientOption
-	opts, err := m.config.RESTClientOptions()
+	opts, err := m.config.RESTClientOptions(config.WithDefaultQuotaProject(projectID))
 	if err != nil {
 		return nil, err
 	}
@@ -78,8 +79,13 @@ func (m *modelProcessorVersion) AdapterForObject(ctx context.Context, op *direct
 		return nil, err
 	}
 
+	processorParent, _, err := krmv1alpha1.ParseProcessorExternal(id.Parent().Processor)
+	if err != nil {
+		return nil, err
+	}
+
 	// Get documentai GCP client
-	gcpClient, err := m.client(ctx)
+	gcpClient, err := m.client(ctx, processorParent.ProjectNumber)
 	if err != nil {
 		return nil, err
 	}
