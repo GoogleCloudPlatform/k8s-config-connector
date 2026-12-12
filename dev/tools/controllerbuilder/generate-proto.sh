@@ -3355,7 +3355,381 @@ service InstanceSettingsService {
 EOF
 fi
 
+# Patch compute v1 compute.proto to include NamedSet and Routers NamedSet methods if missing
+if ! grep -q "message NamedSet " google/cloud/compute/v1/compute.proto; then
+cat >> google/cloud/compute/v1/compute.proto <<'EOF'
 
+// A request message for Routers.DeleteNamedSet. See the method description for details.
+message DeleteNamedSetRouterRequest {
+  // The Named Set name for this request. Name must conform to RFC1035
+  optional string named_set = 164134492;
+
+  // Project ID for this request.
+  string project = 227560217 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.cloud.operation_request_field) = "project"
+  ];
+
+  // Name of the region for this request.
+  string region = 138946292 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.cloud.operation_request_field) = "region"
+  ];
+
+  // An optional request ID to identify requests. Specify a unique request ID so
+  // that if you must retry your request, the server will know to ignore the
+  // request if it has already been completed.
+  //
+  // For example, consider a situation where you make an initial request and
+  // the request times out. If you make the request again with the same
+  // request ID, the server can check if original operation with the same
+  // request ID was received, and if so, will ignore the second request. This
+  // prevents clients from accidentally creating duplicate commitments.
+  //
+  // The request ID must be
+  // a valid UUID with the exception that zero UUID is not supported
+  // (00000000-0000-0000-0000-000000000000).
+  optional string request_id = 37109963;
+
+  // Name of the Router resource where Named Set is defined.
+  string router = 148608841 [(google.api.field_behavior) = REQUIRED];
+
+}
+
+// A request message for Routers.GetNamedSet. See the method description for details.
+message GetNamedSetRouterRequest {
+  // The Named Set name for this request. Name must conform to RFC1035
+  optional string named_set = 164134492;
+
+  // Project ID for this request.
+  string project = 227560217 [(google.api.field_behavior) = REQUIRED];
+
+  // Name of the region for this request.
+  string region = 138946292 [(google.api.field_behavior) = REQUIRED];
+
+  // Name of the Router resource to query for the named set. The name should
+  // conform to RFC1035.
+  string router = 148608841 [(google.api.field_behavior) = REQUIRED];
+
+}
+
+// A request message for Routers.ListNamedSets. See the method description for details.
+message ListNamedSetsRoutersRequest {
+  // A filter expression that filters resources listed in the response. Most
+  // Compute resources support two types of filter expressions:
+  // expressions that support regular expressions and expressions that follow
+  // API improvement proposal AIP-160.
+  // These two types of filter expressions cannot be mixed in one request.
+  //
+  // If you want to use AIP-160, your expression must specify the field name, an
+  // operator, and the value that you want to use for filtering. The value
+  // must be a string, a number, or a boolean. The operator
+  // must be either `=`, `!=`, `>`, `<`, `<=`, `>=` or `:`.
+  //
+  // For example, if you are filtering Compute Engine instances, you can
+  // exclude instances named `example-instance` by specifying
+  // `name != example-instance`.
+  //
+  // The `:*` comparison can be used to test whether a key has been defined.
+  // For example, to find all objects with `owner` label use:
+  // ```
+  // labels.owner:*
+  // ```
+  //
+  // You can also filter nested fields. For example, you could specify
+  // `scheduling.automaticRestart = false` to include instances only
+  // if they are not scheduled for automatic restarts. You can use filtering
+  // on nested fields to filter based onresource labels.
+  //
+  // To filter on multiple expressions, provide each separate expression within
+  // parentheses. For example:
+  // ```
+  // (scheduling.automaticRestart = true)
+  // (cpuPlatform = "Intel Skylake")
+  // ```
+  // By default, each expression is an `AND` expression. However, you
+  // can include `AND` and `OR` expressions explicitly.
+  // For example:
+  // ```
+  // (cpuPlatform = "Intel Skylake") OR
+  // (cpuPlatform = "Intel Broadwell") AND
+  // (scheduling.automaticRestart = true)
+  // ```
+  //
+  // If you want to use a regular expression, use the `eq` (equal) or `ne`
+  // (not equal) operator against a single un-parenthesized expression with or
+  // without quotes or against multiple parenthesized expressions. Examples:
+  //
+  // `fieldname eq unquoted literal`
+  // `fieldname eq 'single quoted literal'`
+  // `fieldname eq "double quoted literal"`
+  // `(fieldname1 eq literal) (fieldname2 ne "literal")`
+  //
+  // The literal value is interpreted as a regular expression using GoogleRE2 library syntax.
+  // The literal value must match the entire field.
+  //
+  // For example, to filter for instances that do not end with name "instance",
+  // you would use `name ne .*instance`.
+  //
+  // You cannot combine constraints on multiple fields using regular
+  // expressions.
+  optional string filter = 336120696;
+
+  // The maximum number of results per page that should be returned.
+  // If the number of available results is larger than `maxResults`,
+  // Compute Engine returns a `nextPageToken` that can be used to get
+  // the next page of results in subsequent list requests. Acceptable values are
+  // `0` to `500`, inclusive. (Default: `500`)
+  optional uint32 max_results = 54715419;
+
+  // Sorts list results by a certain order. By default, results
+  // are returned in alphanumerical order based on the resource name.
+  //
+  // You can also sort results in descending order based on the creation
+  // timestamp using `orderBy="creationTimestamp desc"`. This sorts
+  // results based on the `creationTimestamp` field in
+  // reverse chronological order (newest result first). Use this to sort
+  // resources like operations so that the newest operation is returned first.
+  //
+  // Currently, only sorting by `name` or
+  // `creationTimestamp desc` is supported.
+  optional string order_by = 160562920;
+
+  // Specifies a page token to use. Set `pageToken` to the
+  // `nextPageToken` returned by a previous list request to get
+  // the next page of results.
+  optional string page_token = 19994697;
+
+  // Project ID for this request.
+  string project = 227560217 [(google.api.field_behavior) = REQUIRED];
+
+  // Name of the region for this request.
+  string region = 138946292 [(google.api.field_behavior) = REQUIRED];
+
+  // Name or id of the resource for this request.
+  // Name should conform to RFC1035.
+  string router = 148608841 [(google.api.field_behavior) = REQUIRED];
+
+}
+
+//
+message NamedSet {
+  // This named set's type
+  enum Type {
+    // A value indicating that the enum field is not set.
+    UNDEFINED_TYPE = 0;
+
+    // The Named Set is a Community Named Set.
+    NAMED_SET_TYPE_COMMUNITY = 263444871;
+
+    // The Named Set is a Prefix Named Set.
+    NAMED_SET_TYPE_PREFIX = 228038036;
+
+  }
+
+  // An optional description of named set.
+  optional string description = 422937596;
+
+  // CEL expressions that are comparable to constructs of this set's type
+  // (see Policy Language).
+  repeated Expr elements = 528531703;
+
+  // A fingerprint for the Named Set being applied to this Router, which is
+  // essentially a hash of the Named Set used for optimistic locking.
+  // The fingerprint is initially generated by Compute Engine and changes
+  // after every request to modify or update the Named Set. You must always
+  // provide an up-to-date fingerprint hash in order to update or change
+  // labels.
+  //
+  // To see the latest fingerprint, make a getNamedSet() request
+  // to retrieve a Named Set.
+  optional string fingerprint = 234678500;
+
+  // This set's name, which must be a resource ID segment and unique within all
+  // named sets owned by the Router. Name should conform to RFC1035.
+  optional string name = 3373707;
+
+  // This named set's type
+  // Check the Type enum for the list of possible values.
+  optional string type = 3575610;
+
+}
+
+// A request message for Routers.PatchNamedSet. See the method description for details.
+message PatchNamedSetRouterRequest {
+  // The body resource for this request
+  NamedSet named_set_resource = 408608401 [(google.api.field_behavior) = REQUIRED];
+
+  // Project ID for this request.
+  string project = 227560217 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.cloud.operation_request_field) = "project"
+  ];
+
+  // Name of the region for this request.
+  string region = 138946292 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.cloud.operation_request_field) = "region"
+  ];
+
+  // An optional request ID to identify requests. Specify a unique request ID so
+  // that if you must retry your request, the server will know to ignore the
+  // request if it has already been completed.
+  //
+  // For example, consider a situation where you make an initial request and
+  // the request times out. If you make the request again with the same
+  // request ID, the server can check if original operation with the same
+  // request ID was received, and if so, will ignore the second request. This
+  // prevents clients from accidentally creating duplicate commitments.
+  //
+  // The request ID must be
+  // a valid UUID with the exception that zero UUID is not supported
+  // (00000000-0000-0000-0000-000000000000).
+  optional string request_id = 37109963;
+
+  // Name of the Router resource where Named Set is defined.
+  string router = 148608841 [(google.api.field_behavior) = REQUIRED];
+
+}
+
+//
+message RoutersGetNamedSetResponse {
+  // end_interface: MixerGetResponseWithEtagBuilder
+  optional string etag = 3123477;
+
+  optional NamedSet resource = 195806222;
+
+}
+
+//
+message RoutersListNamedSets {
+  optional string etag = 3123477;
+
+  // [Output Only] The unique identifier for the resource. This identifier is
+  // defined by the server.
+  optional string id = 3355;
+
+  // Output only. [Output Only] Type of resource. Alwayscompute#routersListNamedSets for lists of named sets.
+  optional string kind = 3292052;
+
+  // [Output Only] This token allows you to get the next page of results for
+  // list requests. If the number of results is larger thanmaxResults, use the nextPageToken as a value for
+  // the query parameter pageToken in the next list request.
+  // Subsequent list requests will have their own nextPageToken to
+  // continue paging through the results.
+  optional string next_page_token = 79797525;
+
+  // [Output Only] A list of named sets.
+  repeated NamedSet result = 139315229;
+
+  // Output only. [Output Only] Server-defined URL for this resource.
+  optional string self_link = 456214797;
+
+  // Output only. [Output Only] Unreachable resources.
+  repeated string unreachables = 243372063;
+
+  // [Output Only] Informational warning message.
+  optional Warning warning = 50704284;
+
+}
+
+// A request message for Routers.UpdateNamedSet. See the method description for details.
+message UpdateNamedSetRouterRequest {
+  // The body resource for this request
+  NamedSet named_set_resource = 408608401 [(google.api.field_behavior) = REQUIRED];
+
+  // Project ID for this request.
+  string project = 227560217 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.cloud.operation_request_field) = "project"
+  ];
+
+  // Name of the region for this request.
+  string region = 138946292 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.cloud.operation_request_field) = "region"
+  ];
+
+  // An optional request ID to identify requests. Specify a unique request ID so
+  // that if you must retry your request, the server will know to ignore the
+  // request if it has already been completed.
+  //
+  // For example, consider a situation where you make an initial request and
+  // the request times out. If you make the request again with the same
+  // request ID, the server can check if original operation with the same
+  // request ID was received, and if so, will ignore the second request. This
+  // prevents clients from accidentally creating duplicate commitments.
+  //
+  // The request ID must be
+  // a valid UUID with the exception that zero UUID is not supported
+  // (00000000-0000-0000-0000-000000000000).
+  optional string request_id = 37109963;
+
+  // Name of the Router resource where Named Set is defined.
+  string router = 148608841 [(google.api.field_behavior) = REQUIRED];
+
+}
+EOF
+fi
+
+if ! grep -q "rpc DeleteNamedSet" google/cloud/compute/v1/compute.proto; then
+  python3 -c '
+with open("google/cloud/compute/v1/compute.proto", "r") as f:
+    content = f.read()
+
+target = "  rpc UpdateRoutePolicy(UpdateRoutePolicyRouterRequest) returns (Operation) {"
+idx = content.find(target)
+if idx != -1:
+    end_of_method = content.find("  }\n\n}", idx)
+    if end_of_method != -1:
+        insert_pos = end_of_method + 4
+        rpcs = """
+  // Deletes Named Set
+  rpc DeleteNamedSet(DeleteNamedSetRouterRequest) returns (Operation) {
+    option (google.api.http) = {
+      post: "/compute/v1/projects/{project}/regions/{region}/routers/{router}/deleteNamedSet"
+    };
+    option (google.api.method_signature) = "project,region,router";
+    option (google.cloud.operation_service) = "RegionOperations";
+  }
+
+  rpc GetNamedSet(GetNamedSetRouterRequest) returns (RoutersGetNamedSetResponse) {
+    option (google.api.http) = {
+      get: "/compute/v1/projects/{project}/regions/{region}/routers/{router}/getNamedSet"
+    };
+    option (google.api.method_signature) = "project,region,router";
+  }
+
+  rpc ListNamedSets(ListNamedSetsRoutersRequest) returns (RoutersListNamedSets) {
+    option (google.api.http) = {
+      get: "/compute/v1/projects/{project}/regions/{region}/routers/{router}/listNamedSets"
+    };
+    option (google.api.method_signature) = "project,region,router";
+  }
+
+  rpc PatchNamedSet(PatchNamedSetRouterRequest) returns (Operation) {
+    option (google.api.http) = {
+      body: "named_set_resource"
+      post: "/compute/v1/projects/{project}/regions/{region}/routers/{router}/patchNamedSet"
+    };
+    option (google.api.method_signature) = "project,region,router,named_set_resource";
+    option (google.cloud.operation_service) = "RegionOperations";
+  }
+
+  rpc UpdateNamedSet(UpdateNamedSetRouterRequest) returns (Operation) {
+    option (google.api.http) = {
+      body: "named_set_resource"
+      post: "/compute/v1/projects/{project}/regions/{region}/routers/{router}/updateNamedSet"
+    };
+    option (google.api.method_signature) = "project,region,router,named_set_resource";
+    option (google.cloud.operation_service) = "RegionOperations";
+  }
+"""
+        new_content = content[:insert_pos] + rpcs + content[insert_pos:]
+        with open("google/cloud/compute/v1/compute.proto", "w") as f:
+            f.write(new_content)
+'
+fi
 
 if (which protoc); then
     echo "Found protoc version $(protoc --version)"

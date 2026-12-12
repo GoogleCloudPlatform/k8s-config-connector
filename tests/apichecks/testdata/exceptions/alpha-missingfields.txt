@@ -2752,6 +2752,15 @@
 [missing_field] crd=computemachineimages.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.machineImageEncryptionKey.kmsKeyServiceAccount" is not set in unstructured objects
 [missing_field] crd=computemachineimages.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.machineImageEncryptionKey.rawKey" is not set in unstructured objects
 [missing_field] crd=computemachineimages.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.machineImageEncryptionKey.sha256" is not set in unstructured objects
+[missing_field] crd=computenamedsets.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.description" is not set in unstructured objects
+[missing_field] crd=computenamedsets.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.elements[].description" is not set in unstructured objects
+[missing_field] crd=computenamedsets.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.elements[].expression" is not set in unstructured objects
+[missing_field] crd=computenamedsets.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.elements[].location" is not set in unstructured objects
+[missing_field] crd=computenamedsets.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.elements[].title" is not set in unstructured objects
+[missing_field] crd=computenamedsets.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.fingerprint" is not set in unstructured objects
+[missing_field] crd=computenamedsets.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
+[missing_field] crd=computenamedsets.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
+[missing_field] crd=computenamedsets.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.type" is not set in unstructured objects
 [missing_field] crd=computenetworkattachments.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.fingerprint" is not set in unstructured objects
 [missing_field] crd=computenetworkattachments.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.producerAcceptLists[].external" is not set in unstructured objects
 [missing_field] crd=computenetworkattachments.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.producerAcceptLists[].namespace" is not set in unstructured objects
