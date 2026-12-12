@@ -1,0 +1,179 @@
+GET https://securitycentermanagement.googleapis.com/v1/projects/${projectId}/locations/global/securityCenterServices/container-threat-detection?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "effectiveEnablementState": 2,
+  "intendedEnablementState": 1,
+  "modules": {
+    "ABUSE_SUDO_FOR_PRIVILEGE_ESCALATION": {
+      "effectiveEnablementState": 2
+    },
+    "ACCESS_SENSITIVE_FILES_ON_NODES": {
+      "effectiveEnablementState": 3
+    },
+    "ADDED_BINARY_EXECUTED": {
+      "effectiveEnablementState": 2
+    },
+    "ADDED_LIBRARY_LOADED": {
+      "effectiveEnablementState": 2
+    },
+    "ADDED_MALICIOUS_BINARY_EXECUTED": {
+      "effectiveEnablementState": 2
+    },
+    "ADDED_MALICIOUS_LIBRARY_LOADED": {
+      "effectiveEnablementState": 2
+    },
+    "ADDED_MALICIOUS_SKILL_EXECUTED": {
+      "effectiveEnablementState": 2
+    },
+    "ADDED_MALICIOUS_SKILL_LOADED": {
+      "effectiveEnablementState": 2
+    },
+    "BASE64_ELF_FILE_CMDLINE": {
+      "effectiveEnablementState": 2
+    },
+    "BASE64_ENCODED_PYTHON_SCRIPT_EXECUTED": {
+      "effectiveEnablementState": 2
+    },
+    "BASE64_ENCODED_SHELL_SCRIPT_EXECUTED": {
+      "effectiveEnablementState": 2
+    },
+    "BUILT_IN_MALICIOUS_BINARY_EXECUTED": {
+      "effectiveEnablementState": 2
+    },
+    "BUILT_IN_MALICIOUS_SKILL_EXECUTED": {
+      "effectiveEnablementState": 2
+    },
+    "BUILT_IN_MALICIOUS_SKILL_LOADED": {
+      "effectiveEnablementState": 2
+    },
+    "CONTAINER_ESCAPE": {
+      "effectiveEnablementState": 2
+    },
+    "DETECT_MALICIOUS_CMDLINES": {
+      "effectiveEnablementState": 2
+    },
+    "DISABLE_OR_MODIFY_LINUX_AUDIT_SYSTEM": {
+      "effectiveEnablementState": 3
+    },
+    "FILELESS_EXECUTION_DETECTION_MEMFD": {
+      "effectiveEnablementState": 2
+    },
+    "FILELESS_EXECUTION_DETECTION_SHM": {
+      "effectiveEnablementState": 2
+    },
+    "FIND_GCP_CREDENTIALS": {
+      "effectiveEnablementState": 3
+    },
+    "GPG_KEY_RECONNAISSANCE": {
+      "effectiveEnablementState": 2
+    },
+    "INGRESS_NIGHTMARE_VULNERABILITY_EXPLOITATION": {
+      "effectiveEnablementState": 3
+    },
+    "KUBERNETES_ATTACK_TOOL_EXECUTION": {
+      "effectiveEnablementState": 2
+    },
+    "LAUNCH_CODE_COMPILER_TOOL_IN_CONTAINER": {
+      "effectiveEnablementState": 3
+    },
+    "LAUNCH_REMOTE_FILE_COPY_TOOLS_IN_CONTAINER": {
+      "effectiveEnablementState": 3
+    },
+    "LOCAL_RECONNAISSANCE_TOOL_EXECUTION": {
+      "effectiveEnablementState": 2
+    },
+    "MALICIOUS_PYTHON_EXECUTED": {
+      "effectiveEnablementState": 2
+    },
+    "MALICIOUS_SCRIPT_EXECUTED": {
+      "effectiveEnablementState": 2
+    },
+    "MALICIOUS_URL_OBSERVED": {
+      "effectiveEnablementState": 2
+    },
+    "MODIFIED_MALICIOUS_BINARY_EXECUTED": {
+      "effectiveEnablementState": 2
+    },
+    "MODIFIED_MALICIOUS_LIBRARY_LOADED": {
+      "effectiveEnablementState": 2
+    },
+    "MODIFIED_MALICIOUS_SKILL_EXECUTED": {
+      "effectiveEnablementState": 2
+    },
+    "MODIFIED_MALICIOUS_SKILL_LOADED": {
+      "effectiveEnablementState": 2
+    },
+    "MODIFY_LD_SO_PRELOAD": {
+      "effectiveEnablementState": 3
+    },
+    "NETCAT_REMOTE_CODE_EXECUTION_IN_CONTAINER": {
+      "effectiveEnablementState": 2
+    },
+    "PAM_D_MODIFICATION": {
+      "effectiveEnablementState": 3
+    },
+    "PIPED_ENCODED_CODE_EXECUTION": {
+      "effectiveEnablementState": 2
+    },
+    "PIPED_ENCODED_DOWNLOAD": {
+      "effectiveEnablementState": 3
+    },
+    "POLKIT_LOCAL_PRIVILEGE_ESCALATION_VULNERABILITY": {
+      "effectiveEnablementState": 2
+    },
+    "POSSIBLE_ARBITRARY_COMMAND_EXECUTION_THROUGH_CUPS": {
+      "effectiveEnablementState": 2
+    },
+    "POSSIBLE_REMOTE_COMMAND_EXECUTION_DETECTED": {
+      "effectiveEnablementState": 2
+    },
+    "PROGRAM_RUN_WITH_DISALLOWED_HTTP_PROXY_ENV": {
+      "effectiveEnablementState": 3
+    },
+    "REMOVE_BULK_DATA_FROM_DISK": {
+      "effectiveEnablementState": 2
+    },
+    "REPORT_CLI_ARGUMENTS": {
+      "effectiveEnablementState": 2
+    },
+    "REPORT_ENVIRONMENT_VARIABLES": {
+      "effectiveEnablementState": 2
+    },
+    "REVERSE_SHELL": {
+      "effectiveEnablementState": 2
+    },
+    "ROOT_CERTIFICATE_INSTALLED": {
+      "effectiveEnablementState": 3
+    },
+    "SEARCH_PRIVATE_KEYS_OR_PASSWORDS": {
+      "effectiveEnablementState": 2
+    },
+    "SOCAT_REVERSE_SHELL_DETECTED": {
+      "effectiveEnablementState": 2
+    },
+    "STEGANOGRAPHY_TOOL_DETECTED": {
+      "effectiveEnablementState": 2
+    },
+    "SUDO_POTENTIAL_PRIVILEGE_ESCALATION": {
+      "effectiveEnablementState": 2
+    },
+    "SUSPICIOUS_CRON_MODIFICATION": {
+      "effectiveEnablementState": 3
+    },
+    "SUSPICIOUS_CRYPTO_MINING_ACTIVITY_USING_STRATUM_PROTOCOL": {
+      "effectiveEnablementState": 2
+    },
+    "SUSPICIOUS_OPENSSL_SHARED_OBJECT_LOADED": {
+      "effectiveEnablementState": 2
+    },
+    "UNEXPECTED_CHILD_SHELL": {
+      "effectiveEnablementState": 2
+    }
+  },
+  "name": "projects/${projectNumber}/locations/global/securityCenterServices/container-threat-detection",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
