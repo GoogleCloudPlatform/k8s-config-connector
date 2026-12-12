@@ -84,6 +84,7 @@ clientVersion: string
 customAudiences:
 - string
 description: string
+iapEnabled: boolean
 ingress: string
 launchStage: string
 location: string
@@ -325,6 +326,16 @@ For more information, see https://cloud.google.com/run/docs/configuring/custom-a
         <td>
             <p><code class="apitype">string</code></p>
             <p>User-provided description of the Service. This field currently has a 512-character limit.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>iapEnabled</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">boolean</code></p>
+            <p>Used to enable/disable IAP for the cloud-run service.</p>
         </td>
     </tr>
     <tr>

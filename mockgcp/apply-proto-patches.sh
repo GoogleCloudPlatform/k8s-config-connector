@@ -828,4 +828,12 @@ message OpsAnalyticsQuery {
 }
 EOF
 
+# Cloud Run v2 patches
+go run . --file ${REPO_ROOT}/mockgcp/third_party/googleapis/google/cloud/run/v2/service.proto --message Service --mode append <<EOF
+
+  // Optional. IAP settings on the Service.
+  bool iap_enabled = 25 [(google.api.field_behavior) = OPTIONAL];
+
+EOF
+
 
