@@ -35,7 +35,7 @@ status:
         allGroupKinds: true
       namespacedResourceRestoreMode: FAIL_ON_CONFLICT
       volumeDataRestorePolicy: RESTORE_VOLUME_DATA_FROM_BACKUP
-    state: SUCCEEDED
-    stateReason: Restore succeeded.
+    state: CREATING
+    stateReason: RestoreJob is being pushed to target cluster.
     uid: 0123456789abcdef
     updateTime: "1970-01-01T00:00:00Z"
