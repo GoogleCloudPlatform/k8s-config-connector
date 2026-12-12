@@ -1550,6 +1550,8 @@ type InstanceSettings struct {
 }
 */
 
+/* found existing non-generated go type "InstanceSettingsMetadata", skipping
+
 // +kcc:proto=google.cloud.compute.v1.InstanceSettingsMetadata
 type InstanceSettingsMetadata struct {
 	// A metadata key/value items map. The total size of all keys and values must be less than 512KB.
@@ -1560,6 +1562,7 @@ type InstanceSettingsMetadata struct {
 	// +kcc:proto:field=google.cloud.compute.v1.InstanceSettingsMetadata.kind
 	Kind *string `json:"kind,omitempty"`
 }
+*/
 
 /* found existing non-generated go type with proto tag "google.cloud.compute.v1.InstantSnapshot", skipping
 
