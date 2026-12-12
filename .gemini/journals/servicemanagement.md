@@ -91,5 +91,16 @@
   - Documentation Links: Updated REST reference documentation links to `https://cloud.google.com/service-infrastructure/docs/service-management/reference/rest/v1/services.configs` and service docs to `https://cloud.google.com/service-infrastructure/docs/service-management/reference/rest`.
   - Mappers: Provided explicit `ServiceManagementServiceSpec_FromProto`/`ToProto` and `Usage_FromProto`/`ToProto` in `servicemanagementservice_mapper.go` to handle `ProducerProjectRef` and `ProducerNotificationChannelRef` mapping.
   - Tests: Added `apis/servicemanagement/v1alpha1/servicemanagementservice_identity_test.go` testing `GetIdentity` (parent resolution, resourceID fallback, and externalRef verification).
+- **Direct Controller, Fuzzer, and E2E Fixtures (Step 2)**:
+  - Controller & Fuzzer Scaffolding: Generated one-shot direct controller and fuzzer via `controllerbuilder generate-controller` and `generate-fuzzer` with `--prepopulate-resource`. Updated `pkg/controller/resourceconfig/static_config.go`.
+  - Client & RPCs: Uses `cloud.google.com/go/servicemanagement/apiv1` (`ServiceManagerClient`). CRUD mapped to:
+    - `Find`: `GetServiceConfig` with `View: GetServiceConfigRequest_FULL`. Returns `(false, nil)` on 404.
+    - `Create`: `CreateServiceConfig` with `ServiceName: a.id.Service` and `ServiceConfig: desiredProto`. Sets `status.observedState` and `status.externalRef`.
+    - `Update`: Compared via `common.CompareGreenfieldSpec`. Service configs are immutable in GCP; any diff returns an error.
+    - `Delete`: Deletion is not supported by GCP Service Management for individual service config versions (they are purged automatically by GCP when unreferenced by rollouts, retaining only the 100 most recent). Removes finalizer without deleting GCP resource.
+    - `Export`: Implemented `AdapterForURL` and `Export` converting `actual` proto back into KRM `Spec`.
+  - Fuzzer Filter: Created `servicemanagementservice_fuzzer_filter.go` to filter out proto fields (`.edition` on Api, Method, Type, Enum, and `.batching` on MethodSettings) which do not exist in the service config proto definition used by KCC types. Connected via `f.FilterSpec = serviceManagementServiceFuzzerFilterSpec` and verified passing with `TestFocusedMappers`.
+  - E2E Fixtures: Added minimal (`servicemanagementservice-minimal`) and maximal (`servicemanagementservice-maximal`) fixtures with `ServiceManagementManagedService` dependency using `${uniqueId}.endpoints.${projectId}.cloud.goog`.
+  - Live Validation: Successfully recorded and verified against real GCP (`cnrm-barni-4`) with `hack/record-gcp` (7/7 automated validation checks passing).
 
 

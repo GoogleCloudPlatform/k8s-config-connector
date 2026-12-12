@@ -9106,10 +9106,7 @@
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.documentation.rules[].description" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.documentation.rules[].selector" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.documentation.serviceRootURL" is not set in unstructured objects
-[missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.documentation.summary" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.endpoints[].aliases[]" is not set in unstructured objects
-[missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.endpoints[].allowCors" is not set in unstructured objects
-[missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.endpoints[].name" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.endpoints[].target" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.enums[].enumvalue[].name" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.enums[].enumvalue[].number" is not set in unstructured objects
@@ -9171,8 +9168,6 @@
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.monitoring.consumerDestinations[].monitoredResource" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.monitoring.producerDestinations[].metrics[]" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.monitoring.producerDestinations[].monitoredResource" is not set in unstructured objects
-[missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.parentRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.producerProjectRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.apiShortName" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.codeownerGithubTeams[]" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.publishing.docTagPrefix" is not set in unstructured objects
@@ -9242,7 +9237,6 @@
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.systemParameters.rules[].parameters[].name" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.systemParameters.rules[].parameters[].urlQueryParameter" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.systemParameters.rules[].selector" is not set in unstructured objects
-[missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.title" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.types[].fields[].cardinality" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.types[].fields[].defaultValue" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.types[].fields[].jsonName" is not set in unstructured objects
