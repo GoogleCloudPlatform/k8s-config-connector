@@ -25,7 +25,16 @@ entries:
     group: securitycenter.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: verified proto annotations, organization parent reference, identity conformance, and mapper compatibility
+  - kind: SecurityCenterResourceValueConfig
+    group: securitycenter.cnrm.cloud.google.com
+    reason: identity-server-generated-id
+    detail: generated SecurityCenterResourceValueConfigIdentity implements identity.ServerGeneratedIdentity because the Create RPC has no *_id parameter; confirm whether the resource ID is truly server-generated or client-specified in .name
+    status: resolved
+    resolution: edited
+    note: reworded spec.resourceID comment to document acquire-only server-generated ID semantics
   - kind: SecuritycenterEventThreatDetectionCustomModule
     group: securitycenter.cnrm.cloud.google.com
     reason: untriaged-bulk-generation

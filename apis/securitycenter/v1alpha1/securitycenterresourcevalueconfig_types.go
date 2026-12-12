@@ -34,7 +34,7 @@ type SecurityCenterResourceValueConfigSpec struct {
 	// The organization that this resource belongs to.
 	OrganizationRef *refsv1beta1.OrganizationRef `json:"organizationRef"`
 
-	// The SecurityCenterResourceValueConfig name. If not given, the metadata.name will be used.
+	// The SecurityCenterResourceValueConfig ID (which is server-generated). This field is acquire-only: if not given, a new resource value config is created with a server-assigned ID; if given, Config Connector will acquire the existing resource value config with this ID.
 	ResourceID *string `json:"resourceID,omitempty"`
 	// Required. Resource value level this expression represents
 	// +kcc:proto:field=google.cloud.securitycenter.v1.ResourceValueConfig.resource_value
