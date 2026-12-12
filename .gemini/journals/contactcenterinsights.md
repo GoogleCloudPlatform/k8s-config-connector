@@ -226,5 +226,23 @@
   - Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/... -run TestCRDFieldPresenceInTestsForAlpha`.
   - All unit tests across `apis/contactcenterinsights/...`, `pkg/controller/direct/contactcenterinsights/...`, `tests/apichecks/...`, and `pkg/gcpurls` pass cleanly.
 
+### [2026-12-12] CCInsightsEncryptionSpec Greenfield Direct Controller, Fuzzer, and E2E Fixtures (Step 2)
+- **Context**: Implementing direct controller, round-trip fuzzer, and recording/verifying E2E fixtures against real GCP for `CCInsightsEncryptionSpec` (`google.cloud.contactcenterinsights.v1.EncryptionSpec`, Issue #17985).
+- **GCP API Nuances & Architecture**:
+  1. **Regional Endpoints for CMEK**: Contact Center Insights requires regional endpoints (`https://{location}-contactcenterinsights.googleapis.com`) for CMEK operations; calling the global endpoint returns `400 INVALID_ARGUMENT: CMEK is not supported in 'us-central1'`. In `m.client()`, configured `option.WithEndpoint(fmt.Sprintf("https://%s-contactcenterinsights.googleapis.com", location))`. Note: The `https://` scheme is mandatory so that internal operations clients (`lroauto.NewOperationsRESTClient`) correctly parse the host without misinterpreting the port as the scheme.
+  2. **Initialization & Immutability**: The proto service defines `InitializeEncryptionSpec` (LRO) instead of a standard `Create` method. Once an encryption spec is initialized at a location, it is immutable in GCP (there is no `UpdateEncryptionSpec` RPC). Attempting to update `kmsKeyRef` returns an error in `Update()`.
+  3. **LRO Metadata Any Unmarshaling (`v1main` Alias)**: Real GCP returns `@type: "type.googleapis.com/google.cloud.contactcenterinsights.v1main.InitializeEncryptionSpecMetadata"` in the LRO metadata Any field. Because the Go client library registers `google.cloud.contactcenterinsights.v1.InitializeEncryptionSpecMetadata`, protojson unmarshaling fails with "not found" unless an alias for `v1main` is registered in `protoregistry.GlobalTypes`. Registered this alias in `init()`.
+  4. **Non-Deletable Singleton**: GCP provides no delete method for `EncryptionSpec`. The controller's `Delete` method logs and removes the finalizer without issuing a delete RPC. Registered `CCInsightsEncryptionSpec` in `pkg/test/httplogreport/fixture/loader.go` under `IsNonDeletable()`.
+  5. **Location Precondition & Test Partitioning**: `InitializeEncryptionSpec` fails if any Contact Center Insights resources already exist at that location. Because `us-central1` contains existing resources in test project `cnrm-barni-4`, `ccinsightsencryptionspec-minimal` was recorded in `europe-west4` and `ccinsightsencryptionspec-maximal` was recorded in `asia-northeast1`.
+- **E2E Golden Fixtures Recorded Against Real GCP**:
+  - `ccinsightsencryptionspec-minimal`: exercises `location: europe-west4` and `kmsKeyRef`.
+  - `ccinsightsencryptionspec-maximal`: exercises `location: asia-northeast1` and `kmsKeyRef`.
+  - Both fixtures passed all 7/7 automated validation checks in `unified_test.go` (`hack/record-gcp`) against real GCP project `cnrm-barni-4`, with clean single-cycle LRO polling and zero retries.
+  - Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/... -run TestCRDFieldPresenceInTestsForAlpha`, clearing all missing field exceptions for `ccinsightsencryptionspecs`.
+- **Verification**:
+  - `FOCUS=CCInsightsEncryptionSpec go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers` passed.
+  - Unit tests across `apis/contactcenterinsights/...`, `pkg/controller/direct/contactcenterinsights/...`, `pkg/test/httplogreport/...`, `tests/apichecks/...`, and `pkg/gcpurls/...` all pass cleanly.
+
+
 
 

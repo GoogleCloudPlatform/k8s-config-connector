@@ -292,3 +292,36 @@ func (s *MockService) parseSettingsName(name string) (*settingsName, error) {
 		return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
 	}
 }
+
+type encryptionSpecName struct {
+	Project  *projects.ProjectData
+	Location string
+}
+
+func (n *encryptionSpecName) String() string {
+	return "projects/" + n.Project.ID + "/locations/" + n.Location + "/encryptionSpec"
+}
+
+func (n *encryptionSpecName) canonicalString() string {
+	return "projects/" + strconv.FormatInt(n.Project.Number, 10) + "/locations/" + n.Location + "/encryptionSpec"
+}
+
+// parseEncryptionSpecName parses a string into an encryptionSpecName.
+// The expected form is projects/<projectID>/locations/<location>/encryptionSpec
+func (s *MockService) parseEncryptionSpecName(name string) (*encryptionSpecName, error) {
+	tokens := strings.Split(name, "/")
+
+	if len(tokens) == 5 && tokens[0] == "projects" && tokens[2] == "locations" && tokens[4] == "encryptionSpec" {
+		project, err := s.Projects.GetProjectByIDOrNumber(tokens[1])
+		if err != nil {
+			return nil, err
+		}
+
+		return &encryptionSpecName{
+			Project:  project,
+			Location: tokens[3],
+		}, nil
+	} else {
+		return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
+	}
+}
