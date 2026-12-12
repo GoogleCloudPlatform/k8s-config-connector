@@ -150,7 +150,6 @@ BLOCKED_KINDS=(
     "ComputeGlobalFrontendSetting"
     "ComputeHealthCheckService"
     "ComputeInstanceGroupManagerResizeRequest"
-    "ComputeInstanceSetting"
     "ComputeNamedSet"
     "ComputeNotificationEndpoint"
     "ComputePreviewFeature"
