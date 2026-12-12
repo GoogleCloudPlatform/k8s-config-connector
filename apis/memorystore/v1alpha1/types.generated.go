@@ -18,6 +18,7 @@
 // krm.version: v1alpha1
 // proto.service: google.cloud.memorystore.v1
 // resource: MemorystoreACLPolicy:AclPolicy
+// resource: MemorystoreTokenAuthUser:TokenAuthUser
 
 package v1alpha1
 
@@ -60,6 +61,16 @@ type AclRule struct {
 /* unreachable type InstanceAclPolicyAttachment
 // +kcc:proto=google.cloud.memorystore.v1.InstanceAclPolicyAttachment
 type InstanceAclPolicyAttachment struct {
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.cloud.memorystore.v1.TokenAuthUser", skipping
+
+// +kcc:proto=google.cloud.memorystore.v1.TokenAuthUser
+type TokenAuthUser struct {
+	// Identifier. Token based auth user name.
+	// +kcc:proto:field=google.cloud.memorystore.v1.TokenAuthUser.name
+	Name *string `json:"name,omitempty"`
 }
 */
 
@@ -125,3 +136,13 @@ type InstanceAclPolicyAttachmentObservedState struct {
 	// +kcc:proto:field=google.cloud.memorystore.v1.InstanceAclPolicyAttachment.acl_policy_revision_statuses
 	AclPolicyRevisionStatuses []AclPolicyRevisionStatusObservedState `json:"aclPolicyRevisionStatuses,omitempty"`
 }
+
+/* found existing non-generated go type with proto tag "google.cloud.memorystore.v1.TokenAuthUser", skipping
+
+// +kcc:observedstate:proto=google.cloud.memorystore.v1.TokenAuthUser
+type TokenAuthUserObservedState struct {
+	// Output only. The state of the token based auth user.
+	// +kcc:proto:field=google.cloud.memorystore.v1.TokenAuthUser.state
+	State *string `json:"state,omitempty"`
+}
+*/

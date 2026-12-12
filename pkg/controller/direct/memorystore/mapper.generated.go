@@ -903,54 +903,90 @@ func MemorystoreInstanceSpec_FromProto(mapCtx *direct.MapContext, in *memorystor
 }
 */
 
-/* found existing non-generated mapping function "MemorystoreInstanceSpec_ToProto", skipping
-func MemorystoreInstanceSpec_ToProto(mapCtx *direct.MapContext, in *krm.MemorystoreInstanceSpec) *memorystorepb.Instance {
+/*
+found existing non-generated mapping function "MemorystoreInstanceSpec_ToProto", skipping
+
+	func MemorystoreInstanceSpec_ToProto(mapCtx *direct.MapContext, in *krm.MemorystoreInstanceSpec) *memorystorepb.Instance {
+		if in == nil {
+			return nil
+		}
+		out := &memorystorepb.Instance{}
+		if oneof := Instance_GCSBackupSource_ToProto(mapCtx, in.GCSSource); oneof != nil {
+			out.ImportSources = &memorystorepb.Instance_GcsSource{GcsSource: oneof}
+		}
+		// MISSING: ManagedBackupSource
+		// MISSING: Name
+		out.Labels = in.Labels
+		out.ReplicaCount = in.ReplicaCount
+		out.AuthorizationMode = direct.Enum_ToProto[memorystorepb.Instance_AuthorizationMode](mapCtx, in.AuthorizationMode)
+		out.TransitEncryptionMode = direct.Enum_ToProto[memorystorepb.Instance_TransitEncryptionMode](mapCtx, in.TransitEncryptionMode)
+		out.ShardCount = direct.ValueOf(in.ShardCount)
+		// MISSING: DiscoveryEndpoints
+		out.NodeType = direct.Enum_ToProto[memorystorepb.Instance_NodeType](mapCtx, in.NodeType)
+		out.PersistenceConfig = PersistenceConfig_ToProto(mapCtx, in.PersistenceConfig)
+		out.EngineVersion = direct.ValueOf(in.EngineVersion)
+		out.EngineConfigs = in.EngineConfigs
+		out.ZoneDistributionConfig = ZoneDistributionConfig_ToProto(mapCtx, in.ZoneDistributionConfig)
+		out.DeletionProtectionEnabled = in.DeletionProtectionEnabled
+		// MISSING: PSCAutoConnections
+		// MISSING: PSCAttachmentDetails
+		out.Endpoints = direct.Slice_ToProto(mapCtx, in.Endpoints, Instance_InstanceEndpoint_ToProto)
+		out.Mode = direct.Enum_ToProto[memorystorepb.Instance_Mode](mapCtx, in.Mode)
+		// MISSING: SimulateMaintenanceEvent
+		// MISSING: OndemandMaintenance
+		// MISSING: SatisfiesPzs
+		// MISSING: SatisfiesPzi
+		out.MaintenancePolicy = MaintenancePolicy_ToProto(mapCtx, in.MaintenancePolicy)
+		out.CrossInstanceReplicationConfig = CrossInstanceReplicationConfig_ToProto(mapCtx, in.CrossInstanceReplicationConfig)
+		// MISSING: AsyncInstanceEndpointsDeletionEnabled
+		// MISSING: KMSKey
+		// MISSING: BackupCollection
+		out.AutomatedBackupConfig = AutomatedBackupConfig_ToProto(mapCtx, in.AutomatedBackupConfig)
+		out.MaintenanceVersion = in.MaintenanceVersion
+		// MISSING: AllowFewerZonesDeployment
+		// MISSING: ServerCAMode
+		// MISSING: ServerCAPool
+		// MISSING: RotateServerCertificate
+		// MISSING: MigrationConfig
+		// MISSING: AclPolicy
+		// MISSING: AclPolicyInfo
+		return out
+	}
+*/
+func MemorystoreTokenAuthUserObservedState_FromProto(mapCtx *direct.MapContext, in *memorystorepb.TokenAuthUser) *krmmemorystorev1alpha1.MemorystoreTokenAuthUserObservedState {
 	if in == nil {
 		return nil
 	}
-	out := &memorystorepb.Instance{}
-	if oneof := Instance_GCSBackupSource_ToProto(mapCtx, in.GCSSource); oneof != nil {
-		out.ImportSources = &memorystorepb.Instance_GcsSource{GcsSource: oneof}
-	}
-	// MISSING: ManagedBackupSource
+	out := &krmmemorystorev1alpha1.MemorystoreTokenAuthUserObservedState{}
 	// MISSING: Name
-	out.Labels = in.Labels
-	out.ReplicaCount = in.ReplicaCount
-	out.AuthorizationMode = direct.Enum_ToProto[memorystorepb.Instance_AuthorizationMode](mapCtx, in.AuthorizationMode)
-	out.TransitEncryptionMode = direct.Enum_ToProto[memorystorepb.Instance_TransitEncryptionMode](mapCtx, in.TransitEncryptionMode)
-	out.ShardCount = direct.ValueOf(in.ShardCount)
-	// MISSING: DiscoveryEndpoints
-	out.NodeType = direct.Enum_ToProto[memorystorepb.Instance_NodeType](mapCtx, in.NodeType)
-	out.PersistenceConfig = PersistenceConfig_ToProto(mapCtx, in.PersistenceConfig)
-	out.EngineVersion = direct.ValueOf(in.EngineVersion)
-	out.EngineConfigs = in.EngineConfigs
-	out.ZoneDistributionConfig = ZoneDistributionConfig_ToProto(mapCtx, in.ZoneDistributionConfig)
-	out.DeletionProtectionEnabled = in.DeletionProtectionEnabled
-	// MISSING: PSCAutoConnections
-	// MISSING: PSCAttachmentDetails
-	out.Endpoints = direct.Slice_ToProto(mapCtx, in.Endpoints, Instance_InstanceEndpoint_ToProto)
-	out.Mode = direct.Enum_ToProto[memorystorepb.Instance_Mode](mapCtx, in.Mode)
-	// MISSING: SimulateMaintenanceEvent
-	// MISSING: OndemandMaintenance
-	// MISSING: SatisfiesPzs
-	// MISSING: SatisfiesPzi
-	out.MaintenancePolicy = MaintenancePolicy_ToProto(mapCtx, in.MaintenancePolicy)
-	out.CrossInstanceReplicationConfig = CrossInstanceReplicationConfig_ToProto(mapCtx, in.CrossInstanceReplicationConfig)
-	// MISSING: AsyncInstanceEndpointsDeletionEnabled
-	// MISSING: KMSKey
-	// MISSING: BackupCollection
-	out.AutomatedBackupConfig = AutomatedBackupConfig_ToProto(mapCtx, in.AutomatedBackupConfig)
-	out.MaintenanceVersion = in.MaintenanceVersion
-	// MISSING: AllowFewerZonesDeployment
-	// MISSING: ServerCAMode
-	// MISSING: ServerCAPool
-	// MISSING: RotateServerCertificate
-	// MISSING: MigrationConfig
-	// MISSING: AclPolicy
-	// MISSING: AclPolicyInfo
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
 	return out
 }
-*/
+func MemorystoreTokenAuthUserObservedState_ToProto(mapCtx *direct.MapContext, in *krmmemorystorev1alpha1.MemorystoreTokenAuthUserObservedState) *memorystorepb.TokenAuthUser {
+	if in == nil {
+		return nil
+	}
+	out := &memorystorepb.TokenAuthUser{}
+	// MISSING: Name
+	out.State = direct.Enum_ToProto[memorystorepb.TokenAuthUser_State](mapCtx, in.State)
+	return out
+}
+func MemorystoreTokenAuthUserSpec_FromProto(mapCtx *direct.MapContext, in *memorystorepb.TokenAuthUser) *krmmemorystorev1alpha1.MemorystoreTokenAuthUserSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmmemorystorev1alpha1.MemorystoreTokenAuthUserSpec{}
+	// MISSING: Name
+	return out
+}
+func MemorystoreTokenAuthUserSpec_ToProto(mapCtx *direct.MapContext, in *krmmemorystorev1alpha1.MemorystoreTokenAuthUserSpec) *memorystorepb.TokenAuthUser {
+	if in == nil {
+		return nil
+	}
+	out := &memorystorepb.TokenAuthUser{}
+	// MISSING: Name
+	return out
+}
 
 /* found existing non-generated mapping function "NodeConfigObservedState_FromProto", skipping
 func NodeConfigObservedState_FromProto(mapCtx *direct.MapContext, in *memorystorepb.NodeConfig) *krm.NodeConfigObservedState {
