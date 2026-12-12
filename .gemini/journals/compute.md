@@ -1,5 +1,21 @@
 # Compute Service Journals
 
+### [2026-12-11] Greenfield Step 1a: Prepopulate direct KRM types, identity, and judgement queue for ComputeNamedSet
+- **Context**: Prepopulating direct KRM types, IdentityV2, reference, CRD, and `judgement_queue.yaml` for `ComputeNamedSet` under `compute.cnrm.cloud.google.com/v1alpha1` (issue #17518) following Greenfield Step 1a (`prepopulate/SKILL.md`).
+- **Proto & Services**:
+  - `NamedSet` is a regional router subresource in Compute Engine API v1 (`compute.googleapis.com`), accessed via `projects/{project}/regions/{region}/routers/{router}/namedSets/{namedSet}`.
+  - Appended `NamedSet`, request and response messages (`DeleteNamedSetRouterRequest`, `GetNamedSetRouterRequest`, `ListNamedSetsRoutersRequest`, `PatchNamedSetRouterRequest`, `RoutersGetNamedSetResponse`, `RoutersListNamedSets`, `UpdateNamedSetRouterRequest`), and associated RPC methods in `service Routers` to `dev/tools/controllerbuilder/generate-proto.sh`, aligned with the latest `googleapis` proto definitions.
+- **Prepopulation & Identity**:
+  - Added dedicated `generate-types` with `--prepopulate-resource` and `--include-skipped-output`, and `generate-identity` with `--pattern ComputeNamedSet="projects/{project}/regions/{region}/routers/{router}/namedSets/{namedSet}"` to `apis/compute/generate.sh`.
+  - Added `--skip-proto NamedSet` to `generate-mapper` in `apis/compute/generate.sh` as proto is managed via REST client.
+  - Generated `computenamedset_types.go`, `computenamedset_identity.generated.go`, `computenamedset_reference.generated.go`, `computenamedset_identity_generated_test.go`, and CRD manifest.
+  - Added `ComputeNamedSet` in alphabetical order to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  - Left review items in `apis/compute/judgement_queue.yaml` with status `open` for Step 1b triage.
+- **Verification**:
+  - Synchronized `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via golden test runner.
+  - Verified `apis/compute/generate.sh` idempotency.
+  - Passed all tests in `apis/compute/...`, `pkg/controller/direct/compute/...`, and `tests/apichecks/...`.
+
 ### [2026-12-11] Greenfield Step 1b: Triage judgement queue and finalize direct KRM types and identity for ComputeInstanceSetting
 - **Context**: Triaged and finalized direct KRM types, identity, and references for `ComputeInstanceSetting` (issue #17849) under `compute.cnrm.cloud.google.com/v1alpha1` following Greenfield Step 1b (`judgement/SKILL.md`).
 - **Hierarchy, Pattern & Identity**:

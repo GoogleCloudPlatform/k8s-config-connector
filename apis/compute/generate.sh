@@ -266,6 +266,19 @@ ${CONTROLLERBUILDER} generate-identity \
   --api-version compute.cnrm.cloud.google.com/v1alpha1 \
   --resource ComputeGlobalFrontendSetting:GlobalFrontendSettings \
   --pattern ComputeGlobalFrontendSetting="projects/{project}/global/globalFrontendSettings"
+
+${CONTROLLERBUILDER} generate-types \
+  --service google.cloud.compute.v1 \
+  --api-version compute.cnrm.cloud.google.com/v1alpha1 \
+  --resource ComputeNamedSet:NamedSet \
+  --include-skipped-output \
+  --prepopulate-resource
+
+${CONTROLLERBUILDER} generate-identity \
+  --service google.cloud.compute.v1 \
+  --api-version compute.cnrm.cloud.google.com/v1alpha1 \
+  --resource ComputeNamedSet:NamedSet \
+  --pattern ComputeNamedSet="projects/{project}/regions/{region}/routers/{router}/namedSets/{namedSet}"
 # --- v1beta1 ---
 ${CONTROLLERBUILDER} generate-types \
   --service google.cloud.compute.v1 \
@@ -328,6 +341,7 @@ ${CONTROLLERBUILDER} generate-mapper \
   --include-skipped-output \
   --prepopulate-resource \
   --skip-proto GlobalFrontendSettings \
+  --skip-proto NamedSet \
   --skip-proto GlobalVmExtensionPolicy \
   --skip-proto GlobalVmExtensionPolicyExtensionPolicy \
   --skip-proto GlobalVmExtensionPolicyInstanceSelector \
