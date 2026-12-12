@@ -498,9 +498,6 @@ spec:
                             JWT ID token for the backend. This ID token will be added
                             in the HTTP "authorization" header, and sent to the backend.
                           type: string
-                        minDeadline:
-                          description: Deprecated, do not use.
-                          type: number
                         operationDeadline:
                           description: The number of seconds to wait for the completion
                             of a long running operation. The default is no deadline.
@@ -1051,9 +1048,6 @@ spec:
                       type: object
                     type: array
                 type: object
-              location:
-                description: The location of this resource.
-                type: string
               logging:
                 description: Logging configuration.
                 properties:
@@ -1190,10 +1184,6 @@ spec:
                           description: The delay of data points caused by ingestion.
                             Data points older than this age are guaranteed to be ingested
                             and available to be read, excluding data loss due to errors.
-                          type: string
-                        launchStage:
-                          description: Deprecated. Must use the [MetricDescriptor.launch_stage][google.api.MetricDescriptor.launch_stage]
-                            instead.
                           type: string
                         samplePeriod:
                           description: The sampling period of metric data points.
@@ -1454,11 +1444,41 @@ spec:
                       type: object
                     type: array
                 type: object
-              producerProjectID:
+              parentRef:
+                description: The ServiceManagementManagedService that this ServiceManagementService
+                  belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: A reference to an externally managed ServiceManagementManagedService
+                      resource. Should be in the format "services/{{serviceID}}".
+                    type: string
+                  name:
+                    description: The name of a ServiceManagementManagedService resource.
+                    type: string
+                  namespace:
+                    description: The namespace of a ServiceManagementManagedService
+                      resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: parentRef is immutable
+                  rule: self == oldSelf
+              producerProjectRef:
                 description: The Google project that owns this service.
-                type: string
-              projectRef:
-                description: The project that this resource belongs to.
                 oneOf:
                 - not:
                     required:
@@ -1534,10 +1554,6 @@ spec:
                                   items:
                                     type: string
                                   type: array
-                                referenceDocsURI:
-                                  description: 'Link to automatically generated reference
-                                    documentation.  Example: https://cloud.google.com/nodejs/docs/reference/asset/latest'
-                                  type: string
                                 selectiveGapicGeneration:
                                   description: Configuration for which RPCs should
                                     be generated in the GAPIC client.
@@ -1575,10 +1591,6 @@ spec:
                                   items:
                                     type: string
                                   type: array
-                                referenceDocsURI:
-                                  description: 'Link to automatically generated reference
-                                    documentation.  Example: https://cloud.google.com/nodejs/docs/reference/asset/latest'
-                                  type: string
                                 selectiveGapicGeneration:
                                   description: Configuration for which RPCs should
                                     be generated in the GAPIC client.
@@ -1657,10 +1669,6 @@ spec:
                                   items:
                                     type: string
                                   type: array
-                                referenceDocsURI:
-                                  description: 'Link to automatically generated reference
-                                    documentation.  Example: https://cloud.google.com/nodejs/docs/reference/asset/latest'
-                                  type: string
                                 selectiveGapicGeneration:
                                   description: Configuration for which RPCs should
                                     be generated in the GAPIC client.
@@ -1712,10 +1720,6 @@ spec:
                                   items:
                                     type: string
                                   type: array
-                                referenceDocsURI:
-                                  description: 'Link to automatically generated reference
-                                    documentation.  Example: https://cloud.google.com/nodejs/docs/reference/asset/latest'
-                                  type: string
                                 selectiveGapicGeneration:
                                   description: Configuration for which RPCs should
                                     be generated in the GAPIC client.
@@ -1789,10 +1793,6 @@ spec:
                                   items:
                                     type: string
                                   type: array
-                                referenceDocsURI:
-                                  description: 'Link to automatically generated reference
-                                    documentation.  Example: https://cloud.google.com/nodejs/docs/reference/asset/latest'
-                                  type: string
                                 selectiveGapicGeneration:
                                   description: Configuration for which RPCs should
                                     be generated in the GAPIC client.
@@ -1830,10 +1830,6 @@ spec:
                                   items:
                                     type: string
                                   type: array
-                                referenceDocsURI:
-                                  description: 'Link to automatically generated reference
-                                    documentation.  Example: https://cloud.google.com/nodejs/docs/reference/asset/latest'
-                                  type: string
                                 selectiveGapicGeneration:
                                   description: Configuration for which RPCs should
                                     be generated in the GAPIC client.
@@ -1871,10 +1867,6 @@ spec:
                                   items:
                                     type: string
                                   type: array
-                                referenceDocsURI:
-                                  description: 'Link to automatically generated reference
-                                    documentation.  Example: https://cloud.google.com/nodejs/docs/reference/asset/latest'
-                                  type: string
                                 selectiveGapicGeneration:
                                   description: Configuration for which RPCs should
                                     be generated in the GAPIC client.
@@ -1943,10 +1935,6 @@ spec:
                                   items:
                                     type: string
                                   type: array
-                                referenceDocsURI:
-                                  description: 'Link to automatically generated reference
-                                    documentation.  Example: https://cloud.google.com/nodejs/docs/reference/asset/latest'
-                                  type: string
                                 selectiveGapicGeneration:
                                   description: Configuration for which RPCs should
                                     be generated in the GAPIC client.
@@ -2200,52 +2188,6 @@ spec:
                 description: The ServiceManagementService name. If not given, the
                   metadata.name will be used.
                 type: string
-              sourceInfo:
-                description: Output only. The source information for this configuration
-                  if available.
-                properties:
-                  sourceFiles:
-                    description: All files used during config generation.
-                    items:
-                      properties:
-                        typeURL:
-                          description: |-
-                            A URL/resource name that uniquely identifies the type of the serialized
-                             protocol buffer message. This string must contain at least
-                             one "/" character. The last segment of the URL's path must represent
-                             the fully qualified name of the type (as in
-                             `path/google.protobuf.Duration`). The name should be in a canonical form
-                             (e.g., leading "." is not accepted).
-
-                             In practice, teams usually precompile into the binary all types that they
-                             expect it to use in the context of Any. However, for URLs which use the
-                             scheme `http`, `https`, or no scheme, one can optionally set up a type
-                             server that maps type URLs to message definitions as follows:
-
-                             * If no scheme is provided, `https` is assumed.
-                             * An HTTP GET on the URL must yield a [google.protobuf.Type][]
-                               value in binary format, or produce an error.
-                             * Applications are allowed to cache lookup results based on the
-                               URL, or have them precompiled into a binary to avoid any
-                               lookup. Therefore, binary compatibility needs to be preserved
-                               on changes to types. (Use versioned type names to manage
-                               breaking changes.)
-
-                             Note: this functionality is not currently available in the official
-                             protobuf release, and it is not used for type URLs beginning with
-                             type.googleapis.com.
-
-                             Schemes other than `http`, `https` (or the empty scheme) might be
-                             used with implementation specific semantics.
-                          type: string
-                        value:
-                          description: Must be a valid serialized protocol buffer
-                            of the above specified type.
-                          format: byte
-                          type: string
-                      type: object
-                    type: array
-                type: object
               systemParameters:
                 description: System parameter configuration.
                 properties:
@@ -2509,7 +2451,7 @@ spec:
               usage:
                 description: Configuration controlling usage of this service.
                 properties:
-                  producerNotificationChannel:
+                  producerNotificationChannelRef:
                     description: |-
                       The full resource name of a channel used for sending notifications to the
                        service producer.
@@ -2519,7 +2461,32 @@ spec:
                        channel. To use Google Cloud Pub/Sub as the channel, this must be the name
                        of a Cloud Pub/Sub topic that uses the Cloud Pub/Sub topic name format
                        documented in https://cloud.google.com/pubsub/docs/overview.
-                    type: string
+                    oneOf:
+                    - not:
+                        required:
+                        - external
+                      required:
+                      - name
+                    - not:
+                        anyOf:
+                        - required:
+                          - name
+                        - required:
+                          - namespace
+                      required:
+                      - external
+                    properties:
+                      external:
+                        description: A reference to an externally managed PubSubTopic
+                          resource. Should be in the format "projects/{{projectID}}/topics/{{topicID}}".
+                        type: string
+                      name:
+                        description: The name of a PubSubTopic resource.
+                        type: string
+                      namespace:
+                        description: The namespace of a PubSubTopic resource.
+                        type: string
+                    type: object
                   requirements:
                     description: |-
                       Requirements that must be satisfied before a consumer project can use the
@@ -2564,8 +2531,7 @@ spec:
                     type: array
                 type: object
             required:
-            - location
-            - projectRef
+            - parentRef
             type: object
           status:
             description: ServiceManagementServiceStatus defines the config connector
@@ -2620,6 +2586,52 @@ spec:
                       digits, '.', '_' and '-' are allowed. If empty, the server may
                       choose to generate one instead.
                     type: string
+                  sourceInfo:
+                    description: Output only. The source information for this configuration
+                      if available.
+                    properties:
+                      sourceFiles:
+                        description: All files used during config generation.
+                        items:
+                          properties:
+                            typeURL:
+                              description: |-
+                                A URL/resource name that uniquely identifies the type of the serialized
+                                 protocol buffer message. This string must contain at least
+                                 one "/" character. The last segment of the URL's path must represent
+                                 the fully qualified name of the type (as in
+                                 `path/google.protobuf.Duration`). The name should be in a canonical form
+                                 (e.g., leading "." is not accepted).
+
+                                 In practice, teams usually precompile into the binary all types that they
+                                 expect it to use in the context of Any. However, for URLs which use the
+                                 scheme `http`, `https`, or no scheme, one can optionally set up a type
+                                 server that maps type URLs to message definitions as follows:
+
+                                 * If no scheme is provided, `https` is assumed.
+                                 * An HTTP GET on the URL must yield a [google.protobuf.Type][]
+                                   value in binary format, or produce an error.
+                                 * Applications are allowed to cache lookup results based on the
+                                   URL, or have them precompiled into a binary to avoid any
+                                   lookup. Therefore, binary compatibility needs to be preserved
+                                   on changes to types. (Use versioned type names to manage
+                                   breaking changes.)
+
+                                 Note: this functionality is not currently available in the official
+                                 protobuf release, and it is not used for type URLs beginning with
+                                 type.googleapis.com.
+
+                                 Schemes other than `http`, `https` (or the empty scheme) might be
+                                 used with implementation specific semantics.
+                              type: string
+                            value:
+                              description: Must be a valid serialized protocol buffer
+                                of the above specified type.
+                              format: byte
+                              type: string
+                          type: object
+                        type: array
+                    type: object
                 type: object
             type: object
         required:

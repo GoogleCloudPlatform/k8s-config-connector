@@ -59,3 +59,5 @@
 [refs] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectDetails.requestedOptions.jobConfig.storageConfig.cloudStorageOptions.fileSet.regexFileSet.bucketName" reason=Cloud Storage bucket name or regex pattern string in CloudStorageRegexFileSet
 [refs] crd=financialservicesengineconfigs.financialservices.cnrm.cloud.google.com version=v1alpha1: field ".spec.engineVersion" reason=target EngineVersion is a read-only system resource with no KCC resource or Ref type
 [refs] crd=networkservicesagentgateways.networkservices.cnrm.cloud.google.com version=v1alpha1: field ".spec.registries" reason=project/location service URIs for agentregistry.googleapis.com, not references to a KCC resource
+[refs] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.monitoredResources[].name" reason=target MonitoredResourceDescriptor has no KCC resource or Ref type yet
+

@@ -66,7 +66,8 @@ ${CONTROLLERBUILDER} generate-types \
 ${CONTROLLERBUILDER} generate-identity \
   --service google.api.servicemanagement.v1 \
   --api-version servicemanagement.cnrm.cloud.google.com/v1alpha1 \
-  --resource ServiceManagementService:google.api.Service
+  --resource ServiceManagementService:google.api.Service \
+  --pattern ServiceManagementService=services/{service}/configs/{config}
 
 ${CONTROLLERBUILDER} generate-mapper \
   --service google.api.servicemanagement.v1,google.api,google.protobuf \

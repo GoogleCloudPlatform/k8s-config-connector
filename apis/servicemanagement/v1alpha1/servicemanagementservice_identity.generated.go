@@ -24,6 +24,7 @@ package v1alpha1
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/identity"
@@ -77,16 +78,19 @@ func getIdentityFromServiceManagementServiceSpec(ctx context.Context, reader cli
 		return nil, fmt.Errorf("cannot resolve resource ID: %w", err)
 	}
 
-	// +kcc:guess reason=identity-root-unknown
-	service := ""
-	if service == "" {
-		return nil, fmt.Errorf("cannot resolve service for ServiceManagementService")
+	if obj.Spec.ParentRef == nil {
+		return nil, fmt.Errorf("spec.parentRef is required")
 	}
-
-	return &ServiceManagementServiceIdentity{
-		Service: service,
-		Config:  resourceID,
-	}, nil
+	parentRef := *obj.Spec.ParentRef
+	if err := parentRef.Normalize(ctx, reader, obj.GetNamespace()); err != nil {
+		return nil, fmt.Errorf("resolving spec.parentRef: %w", err)
+	}
+	parsed := &ServiceManagementServiceIdentity{}
+	if err := parsed.FromExternal(strings.TrimSuffix(parentRef.GetExternal(), "/") + "/configs" + "/" + resourceID); err != nil {
+		return nil, fmt.Errorf("parsing spec.parentRef external=%q: %w", parentRef.GetExternal(), err)
+	}
+	parsed.Config = resourceID
+	return parsed, nil
 }
 
 func (obj *ServiceManagementService) GetIdentity(ctx context.Context, reader client.Reader) (identity.Identity, error) {
