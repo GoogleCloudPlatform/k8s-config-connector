@@ -57,6 +57,17 @@
   - Mapper and round-trip fuzz tests passed (`FOCUS=ArtifactRegistryAttachment go test ./pkg/fuzztesting/fuzztests -run TestFocusedMappers`).
 - **Impact**: Controller, fuzzer, and verified golden fixtures are ready for Step 3 MockGCP implementation.
 
+### [2026-12-11] Direct controller, E2E fixtures, and fuzzer for ArtifactRegistryVPCSCConfig
+- **Context**: Greenfield Step 2 (direct controller, fuzzer, and E2E fixtures) for `ArtifactRegistryVPCSCConfig:VPCSCConfig` (#17777).
+- **Details**:
+  - `VPCSCConfig` is a project/location singleton resource with unary `GetVPCSCConfig` and `UpdateVPCSCConfig` RPCs (no GCP Create or Delete RPC).
+  - Aligned direct controller `artifactregistryvpcscconfig_controller.go` to Greenfield invariants: `common.NormalizeGreenfieldReferences` in `AdapterForObject`, singleton reconciliation in `Create` and `Update` via `common.CompareGreenfieldSpec` and `structuredreporting.ReportDiff`, and no-op `Delete` acknowledging deletion is unsupported on GCP and removing finalizers cleanly.
+  - Generated round-trip fuzzer `artifactregistryvpcscconfig_fuzzer.generated.go` via `controllerbuilder generate-fuzzer --prepopulate-resource`, passing 200-seed round-trip fuzz testing.
+  - Registered `ArtifactRegistryVPCSCConfig` in `pkg/test/httplogreport/fixture/loader.go` and `loader_test.go` under non-deletable kinds.
+  - Created minimal and maximal E2E fixtures covering `projectRef`, `location`, and `vpcscPolicy` create/update lifecycles, and updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+  - In real GCP, `GetVPCSCConfig` / `UpdateVPCSCConfig` requires organization-level access policy read permissions (`accesscontextmanager.accessPolicies.list` on `organizations/<orgID>`) because the Artifact Registry service queries Access Context Manager to determine whether the project is within a VPC Service Controls perimeter.
+- **Impact**: Controller, fuzzer, and fixtures are verified and ready for MockGCP implementation in Step 3.
+
 
 
 
