@@ -124,6 +124,26 @@
   6. Re-recorded `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` for the replacement of `location` and `projectRef` with `parentRef`.
   7. Verification tests in `tests/apichecks`, `pkg/gcpurls`, and `apis/managedkafka` all pass.
 
+### [2026-12-12] ManagedKafkaSchemaMode Direct Controller, E2E Fixtures, and Update RPC Mapping
+- **Context**: Greenfield Step 2 implementation of direct controller, fuzzer, and E2E fixtures recorded against real GCP for `ManagedKafkaSchemaMode`.
+- **Details**:
+  1. The GCP API for `SchemaMode` does not provide a separate `CreateSchemaMode` RPC; creation is performed via `UpdateSchemaMode` (PUT on the subject mode URL).
+  2. `UpdateSchemaModeRequest` takes `name` and `mode` directly at the top level of the request rather than embedding a `schema_mode` sub-message.
+  3. Controller implementation in `Create` and `Update` maps `a.id.String()` and `resource.Mode` to `UpdateSchemaModeRequest`.
+  4. Parent `ManagedKafkaSchemaRegistry` naming: GCP `SchemaRegistry` IDs do not allow hyphens `-`. Ensured test dependency resource names use `managedkafkaschemaregistry${uniqueId}` without hyphens.
+  5. Both minimal and maximal fixtures recorded against real GCP with `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`, passing 7/7 HTTP Lifecycle checks cleanly. Round-trip fuzzer verified.
+
+### [2026-12-12] ManagedKafkaSchemaMode MockGCP Implementation and Alignment
+- **Context**: Greenfield Step 3 implementation of MockGCP and alignment for `ManagedKafkaSchemaMode`.
+- **Details**:
+  1. Implemented `GetSchemaMode`, `UpdateSchemaMode`, and `DeleteSchemaMode` in `mockgcp/mockmanagedkafka/schemamode.go` on `managedKafkaSchemaRegistry`.
+  2. Implemented parent `SchemaRegistry` existence validation returning `codes.NotFound` when parent schema registry does not exist.
+  3. `GetSchemaMode`, `UpdateSchemaMode`, and `DeleteSchemaMode` store and retrieve `schemaregistrypb.SchemaMode`, returning exact GCP-aligned status codes and payloads.
+  4. Registered `ManagedKafkaSchemaMode` under `ShouldRunOnMockGCP` in `config/tests/samples/create/harness.go`.
+  5. Generated `_http_mock.log` files and confirmed zero discrepancies against real GCP golden logs in both minimal and maximal fixtures (`TestGoldenLogAlignment` and mock E2E fixtures presubmit pass with zero errors).
+
+
+
 
 
 
