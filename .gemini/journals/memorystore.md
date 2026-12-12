@@ -50,6 +50,17 @@
   4. Memorystore instance dependency requires `authorizationMode: TOKEN_AUTH` and `transitEncryptionMode: SERVER_AUTHENTICATION` in addition to VPC peering / PSC Service Connection Policy to enable Token Auth Users.
   5. Recorded authentic real-GCP golden HTTP logs (`_http.log`), golden objects, and audit probes against project `cnrm-barni-4` with 7/7 automated checks passing for both minimal and maximal fixtures.
 
+### [2026-12-12] MemorystoreTokenAuthUser MockGCP and Alignment (Step 3)
+- **Context**: Implementing MockGCP and golden log alignment for `MemorystoreTokenAuthUser` under `memorystore.cnrm.cloud.google.com/v1alpha1`.
+- **Implementation**:
+  1. Implemented `GetTokenAuthUser`, `AddTokenAuthUser`, `DeleteTokenAuthUser`, and `ListTokenAuthUsers` in `mockgcp/mockmemorystore/tokenauthuser.go`.
+  2. Verified parent `Instance` existence on all operations, returning `codes.NotFound` if the parent instance is not found.
+  3. `AddTokenAuthUser` returns an LRO targeting the instance name with verb `update` and resolving to the updated `pb.Instance` upon completion.
+  4. `DeleteTokenAuthUser` returns an LRO targeting the tokenAuthUser name with verb `delete` and resolving to `emptypb.Empty` upon completion.
+  5. Registered `MemorystoreTokenAuthUser` in `config/tests/samples/create/harness.go` under `MaybeSkip`.
+  6. Generated aligned `_http_mock.log` files for both `memorystoretokenauthuser-minimal` and `memorystoretokenauthuser-maximal` fixtures.
+  7. Confirmed 0-diff alignment with `TestGoldenLogAlignment` and full pass of `./dev/ci/presubmits/tests-e2e-fixtures-suite memorystore`.
+
 
 
 
