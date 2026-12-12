@@ -479,6 +479,9 @@ func buildKRMNormalizer(t *testing.T, u *unstructured.Unstructured, project test
 		visitor.replacePaths[".status.observedState.userID"] = "0000000000000000000"
 		visitor.removePaths.Insert(".status.observedState.state") // data transfer run state, which depends on timing
 	}
+	if u.GetKind() == "BigQueryJob" {
+		visitor.replacePaths[".status.userEmail"] = "user@google.com"
+	}
 	if u.GetKind() == "DataformFolder" || u.GetKind() == "DataformTeamFolder" {
 		visitor.removePaths.Insert(".status.observedState.internalMetadata")
 	}
