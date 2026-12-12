@@ -15,12 +15,13 @@
 // API sources for CCInsightsEncryptionSpec, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/1765b559c42386788ff0c6412491277b4791107a/google/cloud/contactcenterinsights/v1/resources.proto
 // +kcc:source:service-docs=https://cloud.google.com/contact-center/insights/docs
-// +kcc:source:resource-docs=https://docs.cloud.google.com/contact-center/insights/docs/reference/rest/v1/projects.locations.encryptionSpec
+// +kcc:source:resource-docs=https://docs.cloud.google.com/gemini-enterprise-cx/insights/reference/rest/v1/projects.locations/getEncryptionSpec
 
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/parent"
+	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -31,14 +32,8 @@ var CCInsightsEncryptionSpecGVK = GroupVersion.WithKind("CCInsightsEncryptionSpe
 // +kcc:spec:proto=google.cloud.contactcenterinsights.v1.EncryptionSpec
 // +kcc:required-from-proto
 type CCInsightsEncryptionSpecSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
+	*parent.ProjectAndLocationRef `json:",inline"`
 
-	// The location of this resource.
-	Location *string `json:"location"`
-
-	// The CCInsightsEncryptionSpec name. If not given, the metadata.name will be used.
-	ResourceID *string `json:"resourceID,omitempty"`
 	// Required. The name of customer-managed encryption key that is used to
 	//  secure a resource and its sub-resources. If empty, the resource is secured
 	//  by our default encryption key. Only the key in the same location as this
@@ -46,7 +41,7 @@ type CCInsightsEncryptionSpecSpec struct {
 	//  `projects/{project}/locations/{location}/keyRings/{keyRing}/cryptoKeys/{key}`
 	// +kcc:proto:field=google.cloud.contactcenterinsights.v1.EncryptionSpec.kms_key
 	// +required
-	KMSKey *string `json:"kmsKey,omitempty"`
+	KMSKeyRef *kmsv1beta1.KMSCryptoKeyRef `json:"kmsKeyRef"`
 }
 
 // CCInsightsEncryptionSpecStatus defines the config connector machine state of CCInsightsEncryptionSpec

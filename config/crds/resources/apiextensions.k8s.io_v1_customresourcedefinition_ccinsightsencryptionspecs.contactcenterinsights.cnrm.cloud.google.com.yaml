@@ -63,18 +63,46 @@ spec:
             description: CCInsightsEncryptionSpecSpec defines the desired state of
               CCInsightsEncryptionSpec
             properties:
-              kmsKey:
+              kmsKeyRef:
                 description: 'Required. The name of customer-managed encryption key
                   that is used to secure a resource and its sub-resources. If empty,
                   the resource is secured by our default encryption key. Only the
                   key in the same location as this resource is allowed to be used
                   for encryption. Format: `projects/{project}/locations/{location}/keyRings/{keyRing}/cryptoKeys/{key}`'
-                type: string
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: A reference to an externally managed KMSCryptoKey
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/keyRings/{{keyring}}/cryptoKeys/{{cryptokey}}".
+                    type: string
+                  name:
+                    description: The name of a KMSCryptoKey resource.
+                    type: string
+                  namespace:
+                    description: The namespace of a KMSCryptoKey resource.
+                    type: string
+                type: object
               location:
-                description: The location of this resource.
+                description: The location that this resource belongs to.
                 type: string
+                x-kubernetes-validations:
+                - message: Location is immutable.
+                  rule: self == oldSelf
               projectRef:
-                description: The project that this resource belongs to.
+                description: The Project that this resource belongs to.
                 oneOf:
                 - not:
                     required:
@@ -105,12 +133,8 @@ spec:
                     description: The `namespace` field of a `Project` resource.
                     type: string
                 type: object
-              resourceID:
-                description: The CCInsightsEncryptionSpec name. If not given, the
-                  metadata.name will be used.
-                type: string
             required:
-            - kmsKey
+            - kmsKeyRef
             - location
             - projectRef
             type: object

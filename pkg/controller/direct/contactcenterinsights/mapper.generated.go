@@ -28,6 +28,7 @@ import (
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/contactcenterinsights/v1alpha1"
 	krmdialogflowv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/dialogflow/v1alpha1"
 	krmdlpv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/dlp/v1alpha1"
+	krmkmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	krmspeechv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/speech/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 )
@@ -434,7 +435,9 @@ func CCInsightsEncryptionSpecSpec_FromProto(mapCtx *direct.MapContext, in *pb.En
 	}
 	out := &krm.CCInsightsEncryptionSpecSpec{}
 	// MISSING: Name
-	out.KMSKey = direct.LazyPtr(in.GetKmsKey())
+	if in.GetKmsKey() != "" {
+		out.KMSKeyRef = &krmkmsv1beta1.KMSCryptoKeyRef{External: in.GetKmsKey()}
+	}
 	return out
 }
 func CCInsightsEncryptionSpecSpec_ToProto(mapCtx *direct.MapContext, in *krm.CCInsightsEncryptionSpecSpec) *pb.EncryptionSpec {
@@ -443,7 +446,9 @@ func CCInsightsEncryptionSpecSpec_ToProto(mapCtx *direct.MapContext, in *krm.CCI
 	}
 	out := &pb.EncryptionSpec{}
 	// MISSING: Name
-	out.KmsKey = direct.ValueOf(in.KMSKey)
+	if in.KMSKeyRef != nil {
+		out.KmsKey = in.KMSKeyRef.External
+	}
 	return out
 }
 func CCInsightsIssueModelObservedState_FromProto(mapCtx *direct.MapContext, in *pb.IssueModel) *krm.CCInsightsIssueModelObservedState {
