@@ -267,6 +267,26 @@ func DialogflowConversationProfileSpec_ToProto(mapCtx *direct.MapContext, in *kr
 	return out
 }
 
+func DialogflowEncryptionSpecSpec_FromProto(mapCtx *direct.MapContext, in *pb.EncryptionSpec) *krm.DialogflowEncryptionSpecSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.DialogflowEncryptionSpecSpec{}
+	// MISSING: Name
+	out.KMSKey = direct.LazyPtr(in.GetKmsKey())
+	return out
+}
+
+func DialogflowEncryptionSpecSpec_ToProto(mapCtx *direct.MapContext, in *krm.DialogflowEncryptionSpecSpec) *pb.EncryptionSpec {
+	if in == nil {
+		return nil
+	}
+	out := &pb.EncryptionSpec{}
+	// MISSING: Name
+	out.KmsKey = direct.ValueOf(in.KMSKey)
+	return out
+}
+
 func DialogflowGeneratorObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Generator) *krm.DialogflowGeneratorObservedState {
 	if in == nil {
 		return nil

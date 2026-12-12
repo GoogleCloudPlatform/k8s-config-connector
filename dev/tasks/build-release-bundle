@@ -170,6 +170,7 @@ BLOCKED_KINDS=(
     "DevConnectConnection"
     "DeveloperConnectGitRepositoryLink"
     "DialogflowConversationModel"
+    "DialogflowEncryptionSpec"
     "DialogflowEnvironment"
     "DialogflowFlow"
     "DialogflowPage"

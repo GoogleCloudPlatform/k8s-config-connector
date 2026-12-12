@@ -4235,6 +4235,9 @@
 [missing_field] crd=dialogflowcxwebhooks.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.serviceDirectory.genericWebService.requestHeaders" is not set in unstructured objects
 [missing_field] crd=dialogflowcxwebhooks.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.serviceDirectory.genericWebService.uri" is not set in unstructured objects
 [missing_field] crd=dialogflowcxwebhooks.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.serviceDirectory.service" is not set in unstructured objects
+[missing_field] crd=dialogflowencryptionspecs.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.kmsKey" is not set in unstructured objects
+[missing_field] crd=dialogflowencryptionspecs.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
+[missing_field] crd=dialogflowencryptionspecs.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=dialogflowentitytypes.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.enableFuzzyExtraction" is not set in unstructured objects
 [missing_field] crd=dialogflowenvironments.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.description" is not set in unstructured objects
 [missing_field] crd=dialogflowenvironments.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.displayName" is not set in unstructured objects
