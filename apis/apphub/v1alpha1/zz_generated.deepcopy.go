@@ -789,8 +789,8 @@ func (in *AppHubServiceSpec) DeepCopyInto(out *AppHubServiceSpec) {
 		*out = new(Attributes)
 		(*in).DeepCopyInto(*out)
 	}
-	if in.DiscoveredService != nil {
-		in, out := &in.DiscoveredService, &out.DiscoveredService
+	if in.DiscoveredServiceRef != nil {
+		in, out := &in.DiscoveredServiceRef, &out.DiscoveredServiceRef
 		*out = new(DiscoveredServiceRef)
 		**out = **in
 	}

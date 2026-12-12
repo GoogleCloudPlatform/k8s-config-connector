@@ -164,6 +164,9 @@ spec:
                     description: The namespace of an AppHubDiscoveredService resource.
                     type: string
                 type: object
+                x-kubernetes-validations:
+                - message: discoveredServiceRef is immutable
+                  rule: self == oldSelf
               displayName:
                 description: Optional. User-defined name for the Service. Can have
                   a maximum length of 63 characters.

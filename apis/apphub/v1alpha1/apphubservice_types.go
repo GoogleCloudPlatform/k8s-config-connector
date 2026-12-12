@@ -55,7 +55,8 @@ type AppHubServiceSpec struct {
 	// Required. Immutable. The resource name of the original discovered service.
 	// +kcc:proto:field=google.cloud.apphub.v1.Service.discovered_service
 	// +required
-	DiscoveredService *DiscoveredServiceRef `json:"discoveredServiceRef,omitempty"`
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="discoveredServiceRef is immutable"
+	DiscoveredServiceRef *DiscoveredServiceRef `json:"discoveredServiceRef"`
 }
 
 // AppHubServiceStatus defines the config connector machine state of AppHubService
