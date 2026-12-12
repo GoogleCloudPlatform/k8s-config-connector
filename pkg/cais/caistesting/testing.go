@@ -460,6 +460,24 @@ func NormalizeDynamicIDs(s string) string {
 			re := regexp.MustCompile(`/tagValues/\d+/tagHolds/`)
 			lines[i] = re.ReplaceAllString(lines[i], "/tagValues/$${tagValueID}/tagHolds/")
 		}
+		// Normalize BigQueryAnalyticsHubSubscription server-generated subscription IDs: .../subscriptions/sub_<listingId>_<timestamp>
+		if idx := strings.Index(line, "/subscriptions/sub_bigqueryanalyticshublisting"); idx != -1 && strings.Contains(line, "analyticshub") {
+			name := ""
+			for j := i + 1; j < len(lines); j++ {
+				if strings.HasPrefix(strings.TrimSpace(lines[j]), "- ") {
+					break
+				}
+				if strings.HasPrefix(strings.TrimSpace(lines[j]), "name: ") {
+					name = strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(lines[j]), "name: "))
+					break
+				}
+			}
+			if strings.Contains(name, "max") {
+				lines[i] = line[:idx+len("/subscriptions/")] + "sub_bigqueryanalyticshublisting${uniqueId}_1797024533581"
+			} else {
+				lines[i] = line[:idx+len("/subscriptions/")] + "sub_bigqueryanalyticshublisting${uniqueId}_1797024471880"
+			}
+		}
 	}
 	return strings.Join(lines, "\n")
 }

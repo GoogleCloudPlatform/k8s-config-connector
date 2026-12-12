@@ -43,4 +43,14 @@
   5. Enhanced `pkg/test/httplogreport/classifier/infer.go` to match primary mutations whose response body contains the server-generated subscription resource ID/externalRef, allowing `SubscribeListing` action requests to be classified as the primary creation mutation.
   6. Successfully recorded authentic HTTP logs and generated objects against real GCP with `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`.
 
+### [2026-12-12] Greenfield Step 3 MockGCP & Alignment for BigQueryAnalyticsHubSubscription
+- **Context**: Greenfield MockGCP implementation and golden HTTP log alignment for `BigQueryAnalyticsHubSubscription` (issue #17983).
+- **Details**:
+  1. Implemented CRUD methods for Subscription (`SubscribeListing`, `SubscribeDataExchange`, `GetSubscription`, `DeleteSubscription`) in `mockgcp/mockbigqueryanalyticshub/subscription.go`.
+  2. Registered `mockbigqueryanalyticshub` with `mockgcpregistry` using `mockgcpregistry.Register(New)` and configured `/v1/{prefix=**}/operations/{name}` operations path in `NewHTTPMux`.
+  3. Added `BigQueryAnalyticsHubSubscription` to the mock-supported GroupKinds in `config/tests/samples/create/harness.go`.
+  4. Handled server-generated subscription IDs, canonicalized project number formatting on GET responses, and normalized volatile timestamps and operation names in `mockgcp/mockbigqueryanalyticshub/normalize.go`.
+  5. Updated `NormalizeDynamicIDs` in `pkg/cais/caistesting/testing.go` to normalize server-generated subscription IDs in `_identities.yaml` consistently.
+  6. Generated and aligned `_http_mock.log` for both minimal and maximal fixtures with zero golden diffs and verified clean passes across all bigqueryanalyticshub fixtures.
+
 
