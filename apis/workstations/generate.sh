@@ -29,10 +29,22 @@ if [[ -z "${CONTROLLERBUILDER}" ]]; then
 fi
 source "${REPO_ROOT}/dev/tools/goimports.sh"
 cd ${REPO_ROOT}/dev/tools/controllerbuilder
-./generate-proto.sh
+
+PROTO_SHA="fc38bc195c0db21fbf363f2b6d824b191e7496d1"
+PROTO_OUT="${REPO_ROOT}/.build/googleapis-${PROTO_SHA}.pb"
+
+OLD_SKIP_GENERATE_PROTOS="${SKIP_GENERATE_PROTOS:-}"
+unset SKIP_GENERATE_PROTOS
+
+./generate-proto.sh ${PROTO_SHA} ${PROTO_OUT}
+
+if [[ -n "${OLD_SKIP_GENERATE_PROTOS}" ]]; then
+  export SKIP_GENERATE_PROTOS="${OLD_SKIP_GENERATE_PROTOS}"
+fi
 
 
 ${CONTROLLERBUILDER} generate-types \
+  --proto-source-path ${PROTO_OUT} \
   --service google.cloud.workstations.v1 \
   --api-version workstations.cnrm.cloud.google.com/v1beta1 \
   --include-skipped-output \
@@ -41,6 +53,7 @@ ${CONTROLLERBUILDER} generate-types \
   --resource Workstation:Workstation
 
 ${CONTROLLERBUILDER} generate-mapper \
+  --proto-source-path ${PROTO_OUT} \
   --service google.cloud.workstations.v1 \
   --api-version workstations.cnrm.cloud.google.com/v1beta1 \
   --include-skipped-output
