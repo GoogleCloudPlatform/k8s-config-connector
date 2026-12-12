@@ -206,4 +206,25 @@
   - `generate.sh` runs cleanly and idempotently with zero drift.
   - Unit tests in `apis/contactcenterinsights/...`, `pkg/controller/direct/contactcenterinsights/...`, and `tests/apichecks/...` pass cleanly.
 
+### [2026-12-12] CCInsightsEncryptionSpec Greenfield Types Judgement Triage (Step 1b)
+- **Context**: Triaged and resolved all `judgement_queue.yaml` entries for `CCInsightsEncryptionSpec` (Issue #17943).
+- **Parent & Identity**:
+  - `CCInsightsEncryptionSpec` is a singleton per location with resource pattern `projects/{project}/locations/{location}/encryptionSpec`.
+  - Inlined `*parent.ProjectAndLocationRef` in `CCInsightsEncryptionSpecSpec` per standard project-and-location parent pattern, removing the separate `ProjectRef` and `Location` fields while keeping YAML field names unchanged.
+  - Removed `ResourceID` since this is a singleton resource whose name segment in the URL is fixed (`encryptionSpec`).
+  - Marked `untriaged-bulk-generation` and `location-or-parent-ref` as resolved (`edited`).
+- **Field References**:
+  - Converted `spec.kmsKey` (`*string`) to `spec.kmsKeyRef` (`*kmsv1beta1.KMSCryptoKeyRef`) with `+required` validation marker and json tag `kmsKeyRef`.
+  - Marked `possible-reference-by-description` as resolved (`edited`).
+- **Status & ObservedState**:
+  - The underlying proto `google.cloud.contactcenterinsights.v1.EncryptionSpec` contains only `name` and `kms_key`. There are no output-only fields, so `ObservedState` is empty.
+  - Marked `empty-observedstate` as resolved (`accepted`).
+- **Resource Documentation**:
+  - Updated resource doc URL to `https://docs.cloud.google.com/gemini-enterprise-cx/insights/reference/rest/v1/projects.locations/getEncryptionSpec` because Google documentation for Contact Center Insights API migrated to Gemini Enterprise CX.
+- **Verification**:
+  - Regenerated types, deepcopy, CRDs, and mappers via `apis/contactcenterinsights/generate.sh`.
+  - Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/... -run TestCRDFieldPresenceInTestsForAlpha`.
+  - All unit tests across `apis/contactcenterinsights/...`, `pkg/controller/direct/contactcenterinsights/...`, `tests/apichecks/...`, and `pkg/gcpurls` pass cleanly.
+
+
 
