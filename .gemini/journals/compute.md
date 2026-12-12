@@ -1,5 +1,21 @@
 # Compute Service Journals
 
+### [2026-12-12] Greenfield Step 2: Implement direct controller, E2E fixtures, and fuzzer for ComputeInstanceSetting
+- **Context**: Implemented direct controller, round-trip fuzzer, and real-GCP recorded E2E fixtures for `ComputeInstanceSetting` (issue #17956) under `apis/compute/v1alpha1/` following Greenfield Step 2 (`generated/SKILL.md`).
+- **Implementation & Controller Design**:
+  - **Client & API**: `ComputeInstanceSetting` is a zonal singleton resource at `projects/{project}/zones/{zone}/instanceSettings` interacted with via `compute.NewInstanceSettingsRESTClient(ctx, opts...)`.
+  - **Singleton Semantics & Lifecycle**:
+    - `Find`: Fetches existing `InstanceSettings` using `GetInstanceSettingRequest`.
+    - `Create`: Since `InstanceSettings` exists inherently as a zonal singleton, `Create` behaves as an update to configure initial desired state.
+    - `Delete`: Zonal settings are non-deletable in GCP Compute API; finalizers are removed without issuing a GCP delete call. Added `ComputeInstanceSetting` to `IsNonDeletable()` in `pkg/test/httplogreport/fixture/loader.go`.
+    - `UpdateMask`: Compute Engine `InstanceSettings.Patch` requires granular paths for metadata keys (`metadata.items.<key>`). `computeInstanceSettingUpdateMask` collects all modified/deleted keys across desired and actual metadata items.
+    - `Fingerprint & Normalization`: In `common.CompareGreenfieldSpec`, `pb.Fingerprint` is normalized to nil to avoid perpetual drift from server-updated optimistic hashes, and latest `actual.Fingerprint` is supplied on all PATCH requests.
+- **Verification**:
+  - Passed `FOCUS=ComputeInstanceSetting go test -v ./pkg/fuzztesting/fuzztests` (Spec and Status).
+  - Recorded real GCP golden HTTP logs and passed `TestAllInSeries/fixtures/computeinstancesetting-minimal` and `computeinstancesetting-maximal`.
+  - Passed `TestCommittedHTTPLogReports` (all 7/7 checks passed).
+  - Passed `go vet` and all unit tests in `pkg/controller/direct/compute/...`.
+
 ### [2026-12-12] Greenfield Step 1b: Triage judgement queue and finalize direct KRM types and identity for ComputeNamedSet
 - **Context**: Triaged and finalized direct KRM types, identity, and references for `ComputeNamedSet` (issue #17986) under `compute.cnrm.cloud.google.com/v1alpha1` following Greenfield Step 1b (`judgement/SKILL.md`).
 - **Hierarchy, Pattern & Identity**:
