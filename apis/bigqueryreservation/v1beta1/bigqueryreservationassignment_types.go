@@ -40,7 +40,10 @@ type BigQueryReservationAssignmentSpec struct {
 
 	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="jobType field is immutable"
 	// Immutable.
-	// Which type of jobs will use the reservation.
+	// Which type of jobs will use the reservation. Valid values are:
+	// PIPELINE, QUERY, ML_EXTERNAL, BACKGROUND, CONTINUOUS,
+	// BACKGROUND_CHANGE_DATA_CAPTURE, BACKGROUND_COLUMN_METADATA_INDEX,
+	// BACKGROUND_SEARCH_INDEX_REFRESH, AUTOMATIC_MATERIALIZED_VIEW_REFRESH.
 	// +kcc:proto:field=google.cloud.bigquery.reservation.v1.Assignment.job_type
 	// +optional
 	JobType *string `json:"jobType,omitempty"`

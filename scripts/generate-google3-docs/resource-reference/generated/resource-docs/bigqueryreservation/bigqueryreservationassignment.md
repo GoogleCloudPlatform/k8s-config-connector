@@ -213,7 +213,7 @@ schedulingPolicy:
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>Immutable. Which type of jobs will use the reservation.</p>
+            <p>Immutable. Which type of jobs will use the reservation. Valid values are: PIPELINE, QUERY, ML_EXTERNAL, BACKGROUND, CONTINUOUS, BACKGROUND_CHANGE_DATA_CAPTURE, BACKGROUND_COLUMN_METADATA_INDEX, BACKGROUND_SEARCH_INDEX_REFRESH, AUTOMATIC_MATERIALIZED_VIEW_REFRESH.</p>
         </td>
     </tr>
     <tr>
