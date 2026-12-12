@@ -124,6 +124,18 @@ func (s *ApiHubServer) GetSpec(ctx context.Context, req *pb.GetSpecRequest) (*pb
 }
 
 func (s *ApiHubServer) CreateSpec(ctx context.Context, req *pb.CreateSpecRequest) (*pb.Spec, error) {
+	parent, err := s.parseVersionName(req.GetParent())
+	if err != nil {
+		return nil, err
+	}
+
+	if err := s.storage.Get(ctx, parent.String(), &pb.Version{}); err != nil {
+		if status.Code(err) == codes.NotFound {
+			return nil, status.Errorf(codes.NotFound, "Resource '%s' was not found", parent.String())
+		}
+		return nil, err
+	}
+
 	reqName := req.Parent + "/specs/" + req.SpecId
 	name, err := s.parseSpecName(reqName)
 	if err != nil {
