@@ -1,0 +1,6 @@
+- caisURL: unknown
+  group: artifactregistry.cnrm.cloud.google.com
+  kind: ArtifactRegistryVPCSCConfig
+  name: artifactregistryvpcscconfig-minimal-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1
