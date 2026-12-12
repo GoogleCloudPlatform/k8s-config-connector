@@ -52,16 +52,6 @@ func (s *BackupForGKEV1) GetRestore(ctx context.Context, req *pb.GetRestoreReque
 		return nil, err
 	}
 
-	if obj.State != pb.Restore_FAILED {
-		obj.State = pb.Restore_SUCCEEDED
-		if obj.StateReason == "" || obj.StateReason == "RestoreJob is being pushed to target cluster." {
-			obj.StateReason = "Restore succeeded."
-		}
-		if err := s.storage.Update(ctx, fqn, obj); err != nil {
-			return nil, err
-		}
-	}
-
 	return obj, nil
 }
 

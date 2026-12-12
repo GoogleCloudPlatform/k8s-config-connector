@@ -1427,11 +1427,55 @@ X-Xss-Protection: 0
     "etag": "abcdef0123A=",
     "manual": true,
     "name": "projects/${projectId}/locations/us-central1/backupPlans/gkebackupbackupplan-minimal-${uniqueId}/backups/gkebackupbackup-minimal-${uniqueId}",
-    "state": "SUCCEEDED",
-    "stateReason": "Backup succeeded.",
+    "state": "IN_PROGRESS",
+    "stateReason": "Starting to back up Kubernetes resources",
     "uid": "111111111111111111111",
     "updateTime": "2024-04-01T12:34:56.123456Z"
   }
+}
+
+---
+
+GET https://gkebackup.googleapis.com/v1/projects/${projectId}/locations/us-central1/backupPlans/gkebackupbackupplan-minimal-${uniqueId}/backups/gkebackupbackup-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FbackupPlans%2Fgkebackupbackupplan-minimal-${uniqueId}%2Fbackups%2Fgkebackupbackup-minimal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "allNamespaces": true,
+  "clusterMetadata": {
+    "backupCrdVersions": {
+      "backupjobs.gkebackup.gke.io": "v1",
+      "protectedapplicationgroups.gkebackup.gke.io": "v1",
+      "protectedapplications.gkebackup.gke.io": "v1",
+      "restorejobs.gkebackup.gke.io": "v1"
+    },
+    "cluster": "projects/${projectId}/locations/us-central1/clusters/containercluster-minimal-${uniqueId}",
+    "gkeVersion": "v1.31.6-gke.1020000",
+    "k8sVersion": "1.31"
+  },
+  "containsSecrets": true,
+  "containsVolumeData": true,
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "deleteLockExpireTime": "2024-04-01T12:34:56.123456Z",
+  "description": "test dependent backup",
+  "etag": "abcdef0123A=",
+  "manual": true,
+  "name": "projects/${projectId}/locations/us-central1/backupPlans/gkebackupbackupplan-minimal-${uniqueId}/backups/gkebackupbackup-minimal-${uniqueId}",
+  "state": 3,
+  "stateReason": "Backup succeeded.",
+  "uid": "111111111111111111111",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
 }
 
 ---
@@ -1712,8 +1756,8 @@ X-Xss-Protection: 0
     "namespacedResourceRestoreMode": 2,
     "volumeDataRestorePolicy": 1
   },
-  "state": 3,
-  "stateReason": "Restore succeeded.",
+  "state": 1,
+  "stateReason": "RestoreJob is being pushed to target cluster.",
   "uid": "111111111111111111111",
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
@@ -1797,8 +1841,8 @@ X-Xss-Protection: 0
       "namespacedResourceRestoreMode": "FAIL_ON_CONFLICT",
       "volumeDataRestorePolicy": "RESTORE_VOLUME_DATA_FROM_BACKUP"
     },
-    "state": "SUCCEEDED",
-    "stateReason": "Restore succeeded.",
+    "state": "CREATING",
+    "stateReason": "RestoreJob is being pushed to target cluster.",
     "uid": "111111111111111111111",
     "updateTime": "2024-04-01T12:34:56.123456Z"
   }
@@ -1838,8 +1882,8 @@ X-Xss-Protection: 0
     "namespacedResourceRestoreMode": 2,
     "volumeDataRestorePolicy": 1
   },
-  "state": 3,
-  "stateReason": "Restore succeeded.",
+  "state": 1,
+  "stateReason": "RestoreJob is being pushed to target cluster.",
   "uid": "111111111111111111111",
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
