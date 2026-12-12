@@ -99,7 +99,6 @@ BLOCKED_KINDS=(
     "ApiHubInstance"
     "ApiHubRuntimeProjectAttachment"
     "AppEngineAuthorizedCertificate"
-    "AppHubService"
     "AppHubServiceProjectAttachment"
     "AppOptimizeReport"
     "ArtifactRegistryRule"

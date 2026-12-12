@@ -1,0 +1,41 @@
+GET https://apphub.googleapis.com/v1/projects/${projectId}/locations/us-central1/applications/apphubapplication-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "name": "projects/${projectId}/locations/us-central1/applications/apphubapplication-${uniqueId}",
+  "scope": {
+    "type": 1
+  },
+  "state": 2,
+  "uid": "111111111111111111111",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GET https://apphub.googleapis.com/v1/projects/${projectId}/locations/us-central1/applications/apphubapplication-${uniqueId}/services/apphubservice-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "Updated description for minimal service",
+  "discoveredService": "projects/${projectNumber}/locations/us-central1/discoveredServices/apphub-00000000-0000-0000-774f-27592f12da1f",
+  "name": "projects/${projectId}/locations/us-central1/applications/apphubapplication-${uniqueId}/services/apphubservice-minimal-${uniqueId}",
+  "serviceProperties": {
+    "gcpProject": "projects/${projectId}",
+    "location": "us-central1"
+  },
+  "serviceReference": {
+    "uri": "//aiplatform.googleapis.com/projects/${projectNumber}/locations/us-central1/endpoints/4248913701714788352"
+  },
+  "state": 2,
+  "uid": "111111111111111111111",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
