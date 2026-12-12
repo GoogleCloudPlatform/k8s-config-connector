@@ -47,13 +47,6 @@ ${CONTROLLERBUILDER} generate-types \
   --resource DialogflowFulfillment:Fulfillment
 
 ${CONTROLLERBUILDER} generate-types \
-  --service google.cloud.dialogflow.cx.v3 \
-  --api-version dialogflow.cnrm.cloud.google.com/v1alpha1 \
-  --include-skipped-output \
-  --resource DialogflowCXSecuritySetting:SecuritySettings
-mv ${REPO_ROOT}/apis/dialogflow/v1alpha1/types.generated.go ${REPO_ROOT}/apis/dialogflow/v1alpha1/securitysettings_types.generated.go
-
-${CONTROLLERBUILDER} generate-types \
   --proto-source-path ${PROTO_OUT} \
   --service google.cloud.dialogflow.v2beta1 \
   --api-version dialogflow.cnrm.cloud.google.com/v1alpha1 \
@@ -122,32 +115,6 @@ ${CONTROLLERBUILDER} generate-identity \
   --api-version dialogflow.cnrm.cloud.google.com/v1alpha1 \
   --resource DialogflowCompanionAgent:CompanionAgent \
   --resource DialogflowGeneratorEvaluation:GeneratorEvaluation
-
-${CONTROLLERBUILDER} generate-types \
-  --proto-source-path ${PROTO_OUT} \
-  --service google.cloud.dialogflow.cx.v3 \
-  --api-version dialogflow.cnrm.cloud.google.com/v1alpha1 \
-  --prepopulate-resource \
-  --resource DialogflowEnvironment:Environment \
-  --resource DialogflowPlaybook:Playbook \
-  --resource DialogflowTransitionRouteGroup:TransitionRouteGroup \
-  --resource DialogflowFlow:Flow \
-  --resource DialogflowPage:Page
-
-${CONTROLLERBUILDER} generate-identity \
-  --proto-source-path ${PROTO_OUT} \
-  --service google.cloud.dialogflow.cx.v3 \
-  --api-version dialogflow.cnrm.cloud.google.com/v1alpha1 \
-  --resource DialogflowEnvironment:Environment \
-  --resource DialogflowPlaybook:Playbook \
-  --resource DialogflowFlow:Flow \
-  --resource DialogflowPage:Page
-
-${CONTROLLERBUILDER} generate-mapper \
-  --service google.cloud.dialogflow.cx.v3 \
-  --api-version dialogflow.cnrm.cloud.google.com/v1alpha1 \
-  --include-skipped-output \
-  --prepopulate-resource
 
 ${CONTROLLERBUILDER} generate-mapper \
   --proto-source-path ${PROTO_OUT} \

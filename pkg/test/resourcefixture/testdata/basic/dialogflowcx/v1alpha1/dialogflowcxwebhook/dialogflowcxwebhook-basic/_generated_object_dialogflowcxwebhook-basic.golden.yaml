@@ -3,11 +3,10 @@ kind: DialogflowCXWebhook
 metadata:
   annotations:
     cnrm.cloud.google.com/management-conflict-prevention-policy: none
-    cnrm.cloud.google.com/state-into-spec: absent
   finalizers:
   - cnrm.cloud.google.com/finalizer
   - cnrm.cloud.google.com/deletion-defender
-  generation: 3
+  generation: 2
   labels:
     cnrm-test: "true"
   name: dialogflowcxwebhook-${uniqueId}
@@ -20,7 +19,6 @@ spec:
       X-Custom-Header: custom-value
     uri: https://example.com/webhook-updated
   parent: projects/${projectId}/locations/global/agents/9fc1dd9f-b1a2-4c57-9d91-f9d7a7b263d9
-  resourceID: 4150c119-76bc-4592-b12d-8d65e0b22606
   timeout: 20s
 status:
   conditions:
@@ -29,5 +27,6 @@ status:
     reason: UpToDate
     status: "True"
     type: Ready
+  externalRef: projects/${projectId}/locations/global/agents/9fc1dd9f-b1a2-4c57-9d91-f9d7a7b263d9/webhooks/4150c119-76bc-4592-b12d-8d65e0b22606
   name: 4150c119-76bc-4592-b12d-8d65e0b22606
-  observedGeneration: 3
+  observedGeneration: 2
