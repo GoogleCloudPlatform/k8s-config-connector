@@ -1657,6 +1657,47 @@ func NormalizeHTTPLog(t *testing.T, events test.LogEntries, services mockgcpregi
 		}
 	}
 
+	// Find and normalize internal/Googler principals in Cloud Resource Manager IAM policy events on projects
+	googleUsersMap := make(map[string]bool)
+	googleGroupsMap := make(map[string]bool)
+	for _, event := range events {
+		if !strings.Contains(event.Request.URL, "cloudresourcemanager.googleapis.com/v1/projects/") {
+			continue
+		}
+		checkMember := func(path string, value string) {
+			if strings.HasPrefix(value, "group:") && strings.HasSuffix(value, "@google.com") {
+				googleGroupsMap[value] = true
+			}
+			if strings.HasPrefix(value, "user:") && strings.HasSuffix(value, "@google.com") {
+				googleUsersMap[value] = true
+			}
+		}
+		event.VisitRequestStringValues(checkMember)
+		event.VisitResponseStringValues(checkMember)
+	}
+	var googleUsers []string
+	for u := range googleUsersMap {
+		googleUsers = append(googleUsers, u)
+	}
+	sort.Strings(googleUsers)
+	for i, u := range googleUsers {
+		placeholder := fmt.Sprintf("user:user-%d@example.com", i+1)
+		normalizer.Replacements.PathIDs[u] = placeholder
+		email := strings.TrimPrefix(u, "user:")
+		normalizer.Replacements.PathIDs[email] = fmt.Sprintf("user-%d@example.com", i+1)
+	}
+	var googleGroups []string
+	for g := range googleGroupsMap {
+		googleGroups = append(googleGroups, g)
+	}
+	sort.Strings(googleGroups)
+	for i, g := range googleGroups {
+		placeholder := fmt.Sprintf("group:group-%d@example.com", i+1)
+		normalizer.Replacements.PathIDs[g] = placeholder
+		email := strings.TrimPrefix(g, "group:")
+		normalizer.Replacements.PathIDs[email] = fmt.Sprintf("group-%d@example.com", i+1)
+	}
+
 	// Remove idempotency tokens
 	events.ReplaceRequestQueryParameter("requestId", "123456")
 

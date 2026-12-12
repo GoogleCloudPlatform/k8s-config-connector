@@ -65,6 +65,9 @@ func (s *NotebookServiceV1) CreateSchedule(ctx context.Context, req *pb.CreateSc
 	obj.Name = fqn
 	obj.CreateTime = timestamppb.New(time.Now())
 	obj.UpdateTime = timestamppb.New(time.Now())
+	if obj.DisplayName == "" {
+		obj.DisplayName = req.GetScheduleId()
+	}
 
 	if err := s.storage.Create(ctx, fqn, obj); err != nil {
 		return nil, err
