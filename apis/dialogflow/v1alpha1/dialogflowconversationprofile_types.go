@@ -21,6 +21,7 @@ package v1alpha1
 
 import (
 	parent "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/parent"
+	dialogflowcxv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/dialogflowcx/v1alpha1"
 	pubsubv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/pubsub/v1beta1"
 	speechv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/speech/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
@@ -104,7 +105,7 @@ type DialogflowConversationProfileSpec struct {
 	//  Format: `projects/<Project ID>/locations/<Location
 	//  ID>/securitySettings/<Security Settings ID>`.
 	// +kcc:proto:field=google.cloud.dialogflow.v2.ConversationProfile.security_settings
-	SecuritySettingsRef *DialogflowCXSecuritySettingRef `json:"securitySettingsRef,omitempty"`
+	SecuritySettingsRef *dialogflowcxv1alpha1.DialogflowCXSecuritySettingRef `json:"securitySettingsRef,omitempty"`
 
 	// Configuration for Text-to-Speech synthesization.
 	//
