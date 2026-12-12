@@ -17,6 +17,7 @@ package cais
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -2306,4 +2307,394 @@ func cleanDoubleQuotes(b []byte) []byte {
 	s = strings.ReplaceAll(s, `""123456-777777-000003""`, `"123456-777777-000003"`)
 	s = strings.ReplaceAll(s, `""mock-project""`, `"mock-project"`)
 	return []byte(s)
+}
+
+func TestRun_AccurateCAIMappingAndCLIOptions(t *testing.T) {
+	ctx := context.Background()
+	tempDir := t.TempDir()
+
+	manifest := `
+apiVersion: storage.cnrm.cloud.google.com/v1beta1
+kind: StorageBucket
+metadata:
+  name: my-bucket
+  namespace: default
+  annotations:
+    cnrm.cloud.google.com/project-id: my-project
+spec: {}
+---
+apiVersion: serviceusage.cnrm.cloud.google.com/v1beta1
+kind: Service
+metadata:
+  name: secretmanager.googleapis.com
+  namespace: default
+  annotations:
+    cnrm.cloud.google.com/project-id: my-project
+spec: {}
+---
+apiVersion: monitoring.cnrm.cloud.google.com/v1beta1
+kind: MonitoringDashboard
+metadata:
+  name: my-dashboard
+  namespace: default
+  annotations:
+    cnrm.cloud.google.com/project-id: my-project
+spec:
+  displayName: My Dashboard
+---
+apiVersion: logging.cnrm.cloud.google.com/v1beta1
+kind: LoggingLogMetric
+metadata:
+  name: my-metric
+  namespace: default
+  annotations:
+    cnrm.cloud.google.com/project-id: my-project
+spec:
+  filter: "severity>=ERROR"
+---
+apiVersion: logging.cnrm.cloud.google.com/v1beta1
+kind: LoggingLogSink
+metadata:
+  name: my-sink
+  namespace: default
+  annotations:
+    cnrm.cloud.google.com/project-id: my-project
+spec:
+  destination:
+    storageBucketRef:
+      external: my-bucket
+---
+apiVersion: logging.cnrm.cloud.google.com/v1beta1
+kind: LoggingLogSink
+metadata:
+  name: folder-sink
+  namespace: default
+spec:
+  folderRef:
+    external: "123451001"
+  destination:
+    storageBucketRef:
+      external: my-bucket
+---
+apiVersion: pubsub.cnrm.cloud.google.com/v1beta1
+kind: PubSubSchema
+metadata:
+  name: my-schema
+  namespace: default
+  annotations:
+    cnrm.cloud.google.com/project-id: my-project
+spec:
+  type: AVRO
+---
+apiVersion: bigtable.cnrm.cloud.google.com/v1beta1
+kind: BigtableGCPolicy
+metadata:
+  name: my-gc-policy
+  namespace: default
+  annotations:
+    cnrm.cloud.google.com/project-id: my-project
+spec:
+  columnFamily: cf1
+---
+apiVersion: logging.cnrm.cloud.google.com/v1beta1
+kind: LoggingLogExclusion
+metadata:
+  name: my-exclusion
+  namespace: default
+  annotations:
+    cnrm.cloud.google.com/project-id: my-project
+spec:
+  filter: "severity=DEBUG"
+---
+apiVersion: serviceusage.cnrm.cloud.google.com/v1beta1
+kind: ServiceIdentity
+metadata:
+  name: secretmanager.googleapis.com
+  namespace: default
+  annotations:
+    cnrm.cloud.google.com/project-id: my-project
+spec: {}
+---
+apiVersion: privilegedaccessmanager.cnrm.cloud.google.com/v1beta1
+kind: PrivilegedAccessManagerEntitlement
+metadata:
+  name: my-entitlement
+  namespace: default
+spec:
+  projectRef:
+    external: my-project
+  location: global
+`
+	manifestFile := filepath.Join(tempDir, "manifests.yaml")
+	if err := os.WriteFile(manifestFile, []byte(manifest), 0644); err != nil {
+		t.Fatalf("failed to write manifest file: %v", err)
+	}
+
+	t.Run("file with --project-number and json format", func(t *testing.T) {
+		var out bytes.Buffer
+		opts := Options{
+			File:           manifestFile,
+			Format:         "json",
+			ProjectNumbers: []string{"my-project=123456789012"},
+		}
+		if err := Run(ctx, &out, opts); err != nil {
+			t.Fatalf("Run failed: %v", err)
+		}
+
+		var got []cais.CAISIdentityResult
+		if err := json.Unmarshal(out.Bytes(), &got); err != nil {
+			t.Fatalf("failed to unmarshal JSON output: %v\noutput:\n%s", err, out.String())
+		}
+		if len(got) != 11 {
+			t.Fatalf("expected 11 results, got %d", len(got))
+		}
+
+		expected := []struct {
+			kind    string
+			name    string
+			caisURL string
+			wantErr string
+		}{
+			{"StorageBucket", "my-bucket", "//storage.googleapis.com/my-bucket", ""},
+			{"Service", "secretmanager.googleapis.com", "//serviceusage.googleapis.com/projects/123456789012/services/secretmanager.googleapis.com", ""},
+			{"MonitoringDashboard", "my-dashboard", "//monitoring.googleapis.com/projects/123456789012/dashboards/my-dashboard", ""},
+			{"LoggingLogMetric", "my-metric", "//logging.googleapis.com/projects/123456789012/metrics/my-metric", ""},
+			{"LoggingLogSink", "my-sink", "//logging.googleapis.com/projects/123456789012/sinks/my-sink", ""},
+			{"LoggingLogSink", "folder-sink", "//logging.googleapis.com/folders/123451001/sinks/folder-sink", ""},
+			{"PubSubSchema", "my-schema", "unknown", "@<revision>"},
+			{"BigtableGCPolicy", "my-gc-policy", "unknown", "BigtableGCPolicy has no Cloud Asset Inventory asset type"},
+			{"LoggingLogExclusion", "my-exclusion", "unknown", "LoggingLogExclusion has no Cloud Asset Inventory asset type"},
+			{"ServiceIdentity", "secretmanager.googleapis.com", "unknown", "ServiceIdentity has no Cloud Asset Inventory asset type"},
+			{"PrivilegedAccessManagerEntitlement", "my-entitlement", "//privilegedaccessmanager.googleapis.com/projects/my-project/locations/global/entitlements/my-entitlement", ""},
+		}
+
+		for i, want := range expected {
+			r := got[i]
+			if r.Kind != want.kind || r.Name != want.name {
+				t.Errorf("result[%d] got (%s/%s), want (%s/%s)", i, r.Kind, r.Name, want.kind, want.name)
+			}
+			if r.CAISURL != want.caisURL {
+				t.Errorf("result[%d] (%s/%s) CAISURL = %q, want %q (error=%q)", i, r.Kind, r.Name, r.CAISURL, want.caisURL, r.Error)
+			}
+			if want.wantErr == "" && r.Error != "" {
+				t.Errorf("result[%d] (%s/%s) unexpected error: %q", i, r.Kind, r.Name, r.Error)
+			}
+			if want.wantErr != "" && !strings.Contains(r.Error, want.wantErr) {
+				t.Errorf("result[%d] (%s/%s) error = %q, want substring %q", i, r.Kind, r.Name, r.Error, want.wantErr)
+			}
+		}
+	})
+
+	t.Run("stdin mode with yaml, yml, and text formats", func(t *testing.T) {
+		bucketYAML := `
+apiVersion: storage.cnrm.cloud.google.com/v1beta1
+kind: StorageBucket
+metadata:
+  name: stdin-bucket
+  namespace: default
+  annotations:
+    cnrm.cloud.google.com/project-id: my-project
+spec: {}
+`
+		for _, format := range []string{"yaml", "yml", "text"} {
+			r, w, err := os.Pipe()
+			if err != nil {
+				t.Fatalf("os.Pipe failed: %v", err)
+			}
+			origStdin := os.Stdin
+			os.Stdin = r
+			_, writeErr := w.WriteString(bucketYAML)
+			closeErr := w.Close()
+			if writeErr != nil || closeErr != nil {
+				os.Stdin = origStdin
+				_ = r.Close()
+				t.Fatalf("writing stdin pipe failed: write=%v close=%v", writeErr, closeErr)
+			}
+
+			var out bytes.Buffer
+			runErr := Run(ctx, &out, Options{Stdin: true, Format: format})
+			os.Stdin = origStdin
+			_ = r.Close()
+
+			if runErr != nil {
+				t.Fatalf("Run(--stdin --format %s) failed: %v", format, runErr)
+			}
+			if !strings.Contains(out.String(), "//storage.googleapis.com/stdin-bucket") {
+				t.Errorf("format %s output missing expected CAI URL:\n%s", format, out.String())
+			}
+		}
+	})
+
+	t.Run("invalid format, missing file, and invalid --project-number fail fast", func(t *testing.T) {
+		var out bytes.Buffer
+		missingFile := filepath.Join(tempDir, "does-not-exist.yaml")
+
+		// Invalid --format must fail fast BEFORE file I/O and --resolve-gcp client initialization.
+		if err := Run(ctx, &out, Options{File: missingFile, Format: "xml", ResolveGCP: true}); err == nil {
+			t.Errorf("expected error for invalid --format xml, got nil")
+		} else if want := `unsupported format "xml", expected one of: yaml, json, text`; err.Error() != want {
+			t.Errorf("invalid --format error = %q, want %q", err.Error(), want)
+		}
+
+		// Invalid --format must fail fast BEFORE parsing malformed YAML and preserve raw casing in error.
+		badYAMLFile := filepath.Join(tempDir, "bad.yaml")
+		if err := os.WriteFile(badYAMLFile, []byte(":\n  - [unclosed"), 0644); err != nil {
+			t.Fatalf("failed to write bad yaml file: %v", err)
+		}
+		if err := Run(ctx, &out, Options{File: badYAMLFile, Format: "CSV"}); err == nil {
+			t.Errorf("expected error for invalid --format CSV, got nil")
+		} else if want := `unsupported format "CSV", expected one of: yaml, json, text`; err.Error() != want {
+			t.Errorf("invalid --format CSV error = %q, want %q", err.Error(), want)
+		}
+
+		// Empty --format must fail fast BEFORE Live Cluster Mode kubecli.NewClient.
+		if err := Run(ctx, &out, Options{Format: ""}); err == nil {
+			t.Errorf("expected error for empty --format, got nil")
+		} else if want := `unsupported format "", expected one of: yaml, json, text`; err.Error() != want {
+			t.Errorf("empty --format error = %q, want %q", err.Error(), want)
+		}
+
+		// Case-insensitive valid formats succeed through Run().
+		for _, format := range []string{"JSON", "YAML", "YML", "TEXT"} {
+			out.Reset()
+			err := Run(ctx, &out, Options{
+				File:           manifestFile,
+				Format:         format,
+				ProjectNumbers: []string{"my-project=123456789012"},
+			})
+			if err != nil {
+				t.Errorf("Run(--format %s) unexpected error: %v", format, err)
+			}
+			if !strings.Contains(out.String(), "//storage.googleapis.com/my-bucket") {
+				t.Errorf("Run(--format %s) missing expected StorageBucket URL:\n%s", format, out.String())
+			}
+		}
+
+		// Missing file returns error when format and flags are valid.
+		if err := Run(ctx, &out, Options{File: missingFile, Format: "json"}); err == nil {
+			t.Errorf("expected error for missing file, got nil")
+		}
+
+		// Invalid --project-number entries (including whitespace keys) fail fast BEFORE file I/O.
+		for _, badMapping := range []string{
+			"badformat",
+			"my-project=notanumber",
+			"my-project=012345",
+			"=123456789012",
+			"projects/ my-project=123456789012",
+			"my project=123456789012",
+			"my\tproject=123456789012",
+		} {
+			err := Run(ctx, &out, Options{
+				File:           missingFile,
+				Format:         "json",
+				ProjectNumbers: []string{badMapping},
+			})
+			if err == nil {
+				t.Errorf("expected error for invalid --project-number %q, got nil", badMapping)
+			} else if !strings.Contains(err.Error(), "invalid --project-number") || strings.Contains(err.Error(), "failed to open file") {
+				t.Errorf("invalid --project-number %q error = %q, want fail-fast 'invalid --project-number' error before file I/O", badMapping, err.Error())
+			}
+		}
+
+		// Conflicting duplicate --project-number entries fail fast BEFORE file I/O.
+		conflictCases := [][]string{
+			{"my-project=111111111111", "my-project=222222222222"},
+			{"my-project=111111111111", "projects/my-project=222222222222"},
+		}
+		for _, entries := range conflictCases {
+			err := Run(ctx, &out, Options{
+				File:           missingFile,
+				Format:         "json",
+				ProjectNumbers: entries,
+			})
+			if err == nil {
+				t.Errorf("expected conflict error for --project-number %v, got nil", entries)
+			} else if !strings.Contains(err.Error(), "conflicting") || !strings.Contains(err.Error(), "my-project") || strings.Contains(err.Error(), "failed to open file") {
+				t.Errorf("conflicting --project-number %v error = %q, want fail-fast conflict error before file I/O", entries, err.Error())
+			}
+		}
+
+		// Identical duplicate --project-number entries are idempotent and succeed.
+		out.Reset()
+		if err := Run(ctx, &out, Options{
+			File:           manifestFile,
+			Format:         "json",
+			ProjectNumbers: []string{"my-project=123456789012", "projects/my-project=123456789012"},
+		}); err != nil {
+			t.Errorf("expected identical duplicate --project-number entries to succeed, got %v", err)
+		}
+	})
+}
+
+func TestRun_MatchKindPreservesUnfilteredProjectHarvest(t *testing.T) {
+	ctx := context.Background()
+	tempDir := t.TempDir()
+
+	projectYAML := `
+apiVersion: resourcemanager.cnrm.cloud.google.com/v1beta1
+kind: Project
+metadata:
+  name: my-project-cr
+  namespace: default
+spec:
+  name: My GCP Project
+  resourceID: my-gcp-project
+status:
+  number: "123456789012"
+`
+	sinkYAML := `
+apiVersion: logging.cnrm.cloud.google.com/v1beta1
+kind: LoggingLogSink
+metadata:
+  name: my-sink
+  namespace: default
+spec:
+  projectRef:
+    name: my-project-cr
+  destination:
+    storageBucketRef:
+      external: my-bucket
+`
+	bucketYAML := `
+apiVersion: storage.cnrm.cloud.google.com/v1beta1
+kind: StorageBucket
+metadata:
+  name: my-bucket
+  namespace: default
+  annotations:
+    cnrm.cloud.google.com/project-id: my-gcp-project
+spec: {}
+`
+	if err := os.WriteFile(filepath.Join(tempDir, "01-project.yaml"), []byte(projectYAML), 0644); err != nil {
+		t.Fatalf("failed to write project manifest: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(tempDir, "02-sink.yaml"), []byte(sinkYAML), 0644); err != nil {
+		t.Fatalf("failed to write sink manifest: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(tempDir, "03-bucket.yaml"), []byte(bucketYAML), 0644); err != nil {
+		t.Fatalf("failed to write bucket manifest: %v", err)
+	}
+
+	var out bytes.Buffer
+	opts := Options{
+		Directory: tempDir,
+		MatchKind: "LoggingLogSink",
+		Format:    "json",
+	}
+	if err := Run(ctx, &out, opts); err != nil {
+		t.Fatalf("Run failed: %v", err)
+	}
+
+	var got []cais.CAISIdentityResult
+	if err := json.Unmarshal(out.Bytes(), &got); err != nil {
+		t.Fatalf("failed to unmarshal JSON output: %v\noutput:\n%s", err, out.String())
+	}
+	if len(got) != 1 {
+		t.Fatalf("expected 1 filtered result, got %d: %+v", len(got), got)
+	}
+	wantURL := "//logging.googleapis.com/projects/123456789012/sinks/my-sink"
+	if got[0].Kind != "LoggingLogSink" || got[0].CAISURL != wantURL || got[0].Error != "" {
+		t.Errorf("got %+v, want Kind=LoggingLogSink CAISURL=%q Error=\"\"", got[0], wantURL)
+	}
 }

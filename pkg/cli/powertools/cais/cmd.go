@@ -45,6 +45,9 @@ type Options struct {
 	MatchKind      string
 	MatchName      string
 	MatchNamespace string
+	ProjectNumbers []string
+	ResolveGCP     bool
+	OAuth2Token    string
 }
 
 func (o *Options) PopulateDefaults() {
@@ -74,15 +77,37 @@ func AddCommand(parent *cobra.Command) {
 	cmd.Flags().StringVar(&options.MatchKind, "match-kind", options.MatchKind, "Kind to match as a filter")
 	cmd.Flags().StringVar(&options.MatchName, "match-name", options.MatchName, "Name to match as a filter")
 	cmd.Flags().StringVar(&options.MatchNamespace, "match-namespace", options.MatchNamespace, "Namespace to match as a filter")
+	cmd.Flags().StringArrayVar(&options.ProjectNumbers, "project-number", options.ProjectNumbers, "map a GCP project ID to its numeric project number in <project-id>=<project-number> format (can be repeated)")
+	cmd.Flags().BoolVar(&options.ResolveGCP, "resolve-gcp", options.ResolveGCP, "enable online GCP API lookups for project numbers and Pub/Sub schema revisions (uses Application Default Credentials or --oauth2-token)")
+	cmd.Flags().StringVar(&options.OAuth2Token, "oauth2-token", options.OAuth2Token, "optional OAuth 2.0 access token used when --resolve-gcp is enabled (defaults to Application Default Credentials)")
 
 	parent.AddCommand(cmd)
 }
 
 func Run(ctx context.Context, out io.Writer, options Options) error {
-	scheme := cais.NewScheme()
 	log := klog.FromContext(ctx)
 
+	normalizedFormat, err := normalizeFormat(options.Format)
+	if err != nil {
+		return err
+	}
+
+	var staticResolver *cais.StaticProjectNumberResolver
+	if len(options.ProjectNumbers) > 0 {
+		mappings, err := cais.ParseProjectNumberMappings(options.ProjectNumbers)
+		if err != nil {
+			return err
+		}
+		staticResolver, err = cais.NewStaticProjectNumberResolver(mappings)
+		if err != nil {
+			return err
+		}
+	}
+
+	scheme := cais.NewScheme()
+
 	var objectsList []*unstructured.Unstructured
+	var projectObjects []*unstructured.Unstructured
 	var reader client.Reader
 
 	if options.Stdin || options.File != "" || options.Directory != "" {
@@ -105,7 +130,13 @@ func Run(ctx context.Context, out io.Writer, options Options) error {
 			filtered = append(filtered, obj)
 		}
 		objectsList = filtered
-		reader = cais.NewInMemoryReader(scheme, filtered)
+		// When --match-* filters drop manifests, pass the full unfiltered manifest
+		// set to KRMProjectNumberResolver so filtered-out Project resources still
+		// supply status.number; otherwise MapObjects indexes objectsList directly.
+		if len(filtered) != len(objs) {
+			projectObjects = objs
+		}
+		reader = cais.NewInMemoryReader(scheme, objs)
 	} else {
 		kubeClient, err := kubecli.NewClient(ctx, options.ClusterOptions)
 		if err != nil {
@@ -188,16 +219,71 @@ func Run(ctx context.Context, out io.Writer, options Options) error {
 		}
 	}
 
-	results, err := cais.GetCAISIdentities(ctx, scheme, reader, objectsList)
+	var resolvers []cais.ProjectNumberResolver
+	if staticResolver != nil {
+		resolvers = append(resolvers, staticResolver)
+	}
+	resolvers = append(resolvers, cais.NewKRMProjectNumberResolver(reader, projectObjects))
+
+	mapperOpts := []cais.Option{
+		cais.WithReader(reader),
+	}
+
+	if options.ResolveGCP {
+		crmResolver, err := cais.NewCRMProjectNumberResolver(ctx, options.OAuth2Token)
+		if err != nil {
+			return fmt.Errorf("creating Cloud Resource Manager resolver: %w", err)
+		}
+		defer func() {
+			if err := crmResolver.Close(); err != nil {
+				log.Error(err, "closing Cloud Resource Manager resolver")
+			}
+		}()
+		resolvers = append(resolvers, crmResolver)
+
+		schemaResolver, err := cais.NewPubSubSchemaRevisionResolver(ctx, options.OAuth2Token)
+		if err != nil {
+			return fmt.Errorf("creating Pub/Sub schema revision resolver: %w", err)
+		}
+		defer func() {
+			if err := schemaResolver.Close(); err != nil {
+				log.Error(err, "closing Pub/Sub schema revision resolver")
+			}
+		}()
+		mapperOpts = append(mapperOpts, cais.WithSchemaRevisionResolver(schemaResolver))
+	}
+
+	mapperOpts = append(mapperOpts, cais.WithProjectNumberResolver(cais.NewChainProjectNumberResolver(resolvers...)))
+
+	mapper := cais.NewMapper(mapperOpts...)
+	results, err := mapper.MapObjects(ctx, objectsList)
 	if err != nil {
 		return err
 	}
 
-	return formatResults(out, results, options.Format)
+	return formatResults(out, results, normalizedFormat)
+}
+
+func normalizeFormat(format string) (string, error) {
+	switch strings.ToLower(format) {
+	case "json":
+		return "json", nil
+	case "yaml", "yml":
+		return "yaml", nil
+	case "text":
+		return "text", nil
+	default:
+		return "", fmt.Errorf("unsupported format %q, expected one of: yaml, json, text", format)
+	}
 }
 
 func formatResults(out io.Writer, results []cais.CAISIdentityResult, format string) error {
-	switch strings.ToLower(format) {
+	normalized, err := normalizeFormat(format)
+	if err != nil {
+		return err
+	}
+
+	switch normalized {
 	case "json":
 		data, err := json.MarshalIndent(results, "", "  ")
 		if err != nil {
@@ -206,7 +292,7 @@ func formatResults(out io.Writer, results []cais.CAISIdentityResult, format stri
 		_, err = out.Write(append(data, '\n'))
 		return err
 
-	case "yaml", "yml":
+	case "yaml":
 		data, err := sigsyaml.Marshal(results)
 		if err != nil {
 			return fmt.Errorf("marshaling results to YAML: %w", err)

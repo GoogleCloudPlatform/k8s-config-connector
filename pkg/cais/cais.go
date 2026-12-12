@@ -59,6 +59,14 @@ var unsupportedKinds = map[schema.GroupKind]bool{
 	{Group: "container.cnrm.cloud.google.com", Kind: "ContainerCluster"}:                      true,
 }
 
+// GetCAISIdentities resolves raw IdentityV2 resource URIs ("//<host>/<id>") for
+// KCC export and identity test fixtures.
+//
+// Callers that need official Google Cloud Asset Inventory (CAI) asset names
+// (https://cloud.google.com/asset-inventory/docs/asset-names) — including
+// global StorageBucket names, project-number-keyed asset types, PubSubSchema
+// revision suffixes, and exclusion of kinds without a CAI asset type — should
+// use NewMapper and (*Mapper).MapObjects instead.
 func GetCAISIdentities(ctx context.Context, scheme *runtime.Scheme, reader client.Reader, objectsList []*unstructured.Unstructured) ([]CAISIdentityResult, error) {
 	var results []CAISIdentityResult
 
@@ -81,48 +89,67 @@ func GetCAISIdentities(ctx context.Context, scheme *runtime.Scheme, reader clien
 			continue
 		}
 
-		var obj runtime.Object
-		var err error
-		if obj, err = kccscheme.NewObject(gk); err != nil {
+		resolved, err := resolveObjectIdentity(ctx, reader, u)
+		if err != nil {
+			res.Error = err.Error()
 			results = append(results, res)
 			continue
 		}
-
-		if err := runtime.DefaultUnstructuredConverter.FromUnstructured(u.Object, obj); err != nil {
-			res.Error = fmt.Sprintf("failed to convert unstructured object to %T: %s", obj, err.Error())
-			results = append(results, res)
+		if resolved.isNil {
 			continue
 		}
 
-		if resource, ok := obj.(identity.Resource); ok {
-			id, err := resource.GetIdentity(ctx, reader)
-			if err != nil {
-				res.Error = err.Error()
-				results = append(results, res)
-				continue
-			}
-			if id == nil {
-				continue
-			}
-
-			hasIdentity := true
-			if sgId, ok := id.(identity.ServerGeneratedIdentity); ok {
-				hasIdentity = sgId.HasIdentitySpecified()
-			}
-
-			if hasIdentity {
-				if idV2, ok := id.(identity.IdentityV2); ok {
-					host := idV2.Host()
-					res.CAISURL = fmt.Sprintf("//%s/%s", host, id.String())
-				}
-			}
-			results = append(results, res)
-		} else {
-			results = append(results, res)
+		if resolved.hasIdentity && resolved.idV2 != nil {
+			res.CAISURL = fmt.Sprintf("//%s/%s", resolved.idV2.Host(), resolved.id.String())
 		}
+		results = append(results, res)
 	}
 
 	return results, nil
+}
+
+type identityResolution struct {
+	id          identity.Identity
+	idV2        identity.IdentityV2
+	hasIdentity bool
+	isNil       bool
+}
+
+func resolveObjectIdentity(ctx context.Context, reader client.Reader, u *unstructured.Unstructured) (identityResolution, error) {
+	gk := u.GroupVersionKind().GroupKind()
+	obj, err := kccscheme.NewObject(gk)
+	if err != nil {
+		return identityResolution{}, nil
+	}
+
+	if err := runtime.DefaultUnstructuredConverter.FromUnstructured(u.Object, obj); err != nil {
+		return identityResolution{}, fmt.Errorf("failed to convert unstructured object to %T: %w", obj, err)
+	}
+
+	resource, ok := obj.(identity.Resource)
+	if !ok {
+		return identityResolution{}, nil
+	}
+
+	id, err := resource.GetIdentity(ctx, reader)
+	if err != nil {
+		return identityResolution{}, err
+	}
+	if id == nil {
+		return identityResolution{isNil: true}, nil
+	}
+
+	hasIdentity := true
+	if sgID, ok := id.(identity.ServerGeneratedIdentity); ok {
+		hasIdentity = sgID.HasIdentitySpecified()
+	}
+
+	idV2, _ := id.(identity.IdentityV2)
+	return identityResolution{
+		id:          id,
+		idV2:        idV2,
+		hasIdentity: hasIdentity,
+	}, nil
 }
 
 type InMemoryReader struct {
@@ -150,6 +177,9 @@ func (r *InMemoryReader) getGVK(obj runtime.Object) (schema.GroupVersionKind, er
 
 func (r *InMemoryReader) find(gvk schema.GroupVersionKind, namespace, name string) *unstructured.Unstructured {
 	for _, obj := range r.objects {
+		if obj == nil {
+			continue
+		}
 		ogvk := obj.GroupVersionKind()
 		if ogvk.Kind == gvk.Kind && ogvk.Group == gvk.Group {
 			if obj.GetNamespace() == namespace && obj.GetName() == name {
@@ -183,8 +213,39 @@ func (r *InMemoryReader) Get(ctx context.Context, key client.ObjectKey, obj clie
 	return nil
 }
 
-func (r *InMemoryReader) List(ctx context.Context, list client.ObjectList, opts ...client.ListOption) error {
-	return fmt.Errorf("InMemoryReader.List not implemented")
+func (r *InMemoryReader) List(_ context.Context, list client.ObjectList, opts ...client.ListOption) error {
+	uList, ok := list.(*unstructured.UnstructuredList)
+	if !ok || uList == nil {
+		return fmt.Errorf("InMemoryReader.List requires a non-nil *unstructured.UnstructuredList, got %T", list)
+	}
+
+	listOpts := &client.ListOptions{}
+	for _, opt := range opts {
+		if opt != nil {
+			opt.ApplyToList(listOpts)
+		}
+	}
+
+	gvk := uList.GroupVersionKind()
+	targetKind := strings.TrimSuffix(gvk.Kind, "List")
+
+	uList.Items = nil
+	for _, obj := range r.objects {
+		if obj == nil {
+			continue
+		}
+		ogvk := obj.GroupVersionKind()
+		if ogvk.Group != gvk.Group || ogvk.Kind != targetKind {
+			continue
+		}
+		if listOpts.Namespace != "" && obj.GetNamespace() != listOpts.Namespace {
+			continue
+		}
+		uList.Items = append(uList.Items, unstructured.Unstructured{
+			Object: runtime.DeepCopyJSON(obj.Object),
+		})
+	}
+	return nil
 }
 
 func ReadObjects(stdin bool, file string, directory string) ([]*unstructured.Unstructured, error) {
