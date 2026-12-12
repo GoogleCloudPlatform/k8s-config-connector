@@ -62,16 +62,14 @@ spec:
           spec:
             description: ManagedKafkaSchemaModeSpec defines the desired state of ManagedKafkaSchemaMode
             properties:
-              location:
-                description: The location of this resource.
-                type: string
               mode:
                 description: Required. The mode type of a schema registry (READWRITE
                   by default) or of a subject (unset by default, which means use the
                   global schema registry setting).
                 type: string
-              projectRef:
-                description: The project that this resource belongs to.
+              parentRef:
+                description: The ManagedKafkaSchemaRegistry this ManagedKafkaSchemaMode
+                  is created under.
                 oneOf:
                 - not:
                     required:
@@ -88,28 +86,26 @@ spec:
                   - external
                 properties:
                   external:
-                    description: The `projectID` field of a project, when not managed
-                      by Config Connector.
-                    type: string
-                  kind:
-                    description: The kind of the Project resource; optional but must
-                      be `Project` if provided.
+                    description: A reference to an externally managed ManagedKafkaSchemaRegistry
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/schemaRegistries/{{schemaRegistryID}}".
                     type: string
                   name:
-                    description: The `name` field of a `Project` resource.
+                    description: The name of a ManagedKafkaSchemaRegistry resource.
                     type: string
                   namespace:
-                    description: The `namespace` field of a `Project` resource.
+                    description: The namespace of a ManagedKafkaSchemaRegistry resource.
                     type: string
                 type: object
+                x-kubernetes-validations:
+                - message: parentRef is immutable
+                  rule: self == oldSelf
               resourceID:
                 description: The ManagedKafkaSchemaMode name. If not given, the metadata.name
                   will be used.
                 type: string
             required:
-            - location
             - mode
-            - projectRef
+            - parentRef
             type: object
           status:
             description: ManagedKafkaSchemaModeStatus defines the config connector

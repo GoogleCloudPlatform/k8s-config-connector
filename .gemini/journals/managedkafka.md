@@ -113,6 +113,18 @@
   4. Added `ManagedKafkaSchemaMode` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle` in strict alphabetical order.
   5. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` for untriaged fields. All judgement queue entries left open for Step 1b triage.
 
+### [2026-12-12] ManagedKafkaSchemaMode ParentRef and Judgement Queue Triage
+- **Context**: Greenfield Step 1b triage of judgement queue and finalization of direct KRM types and identity for `ManagedKafkaSchemaMode`.
+- **Details**:
+  1. `ManagedKafkaSchemaMode` is a child resource under `ManagedKafkaSchemaRegistry` (`projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/mode/{subject}`).
+  2. Modelled parent hierarchy as required, immutable `spec.parentRef *ManagedKafkaSchemaRegistryRef` per single-parent rule (Case B in `references/PARENT_AND_IDENTITY.md`), removing `projectRef` and `location`.
+  3. Locked in canonical subject mode pattern (`projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/mode/{subject}`) via `--pattern` flag on `generate-identity` in `apis/managedkafka/generate.sh`.
+  4. The proto defines no output-only fields; verified `ObservedState` is commented out in types.
+  5. Resolved all judgement queue entries for `ManagedKafkaSchemaMode` in `apis/managedkafka/judgement_queue.yaml`.
+  6. Re-recorded `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` for the replacement of `location` and `projectRef` with `parentRef`.
+  7. Verification tests in `tests/apichecks`, `pkg/gcpurls`, and `apis/managedkafka` all pass.
+
+
 
 
 
