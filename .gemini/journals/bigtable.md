@@ -31,7 +31,7 @@
 - **Observations**:
   - `BigtableSnapshot` (`Snapshot`) is identified by controllerbuilder as non-declarative because the resource pattern `projects/{project}/instances/{instance}/clusters/{cluster}/snapshots/{snapshot}` indicates a point-in-time snapshot leaf collection without standard update RPCs. Passing `--allow-non-declarative` in `apis/bigtable/generate.sh` was required.
   - Added `BigtableSnapshot` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle` in strict alphabetical order to prevent shipping unverified CRDs.
-  - Added `bigtablesnapshots.bigtable.cnrm.cloud.google.com` to `knownInvalidCRDs` in `tests/apichecks/crds_test.go` due to empty oneof options (`status.observedState.sourceTable.columnFamilies[*].valueType.float64Type`) in the upstream proto definition of `google.bigtable.admin.v2.Type`.
+  - Handled the deep recursive type cycle and invalid OpenAPI v3 schema in `google.bigtable.admin.v2.Table` by marking `SourceTable` with Schemaless and `x-kubernetes-preserve-unknown-fields` markers in `apis/bigtable/v1alpha1/bigtablesnapshot_types.go`, avoiding invalid CRD validation errors in `tests/apichecks` and `pkg/cli/preview`.
   - Regenerated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` and `recursivetypes.txt` using `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`.
 
 
