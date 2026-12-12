@@ -437,6 +437,15 @@ func NormalizeDynamicIDs(s string) string {
 				lines[i] = "  caisURL: unknown"
 			}
 		}
+		// Normalize DialogflowTransitionRouteGroup IDs: locations/.../agents/.../transitionRouteGroups/<transitionRouteGroupId>
+		// Since it has a server-generated ID, we normalize it to unknown to match static unit tests consistently.
+		if idx := strings.Index(line, "/transitionRouteGroups/"); idx != -1 && strings.Contains(line, "dialogflow") {
+			if strings.HasPrefix(strings.TrimSpace(line), "- ") {
+				lines[i] = "- caisURL: unknown"
+			} else {
+				lines[i] = "  caisURL: unknown"
+			}
+		}
 		// Normalize DialogflowCXGenerativeSetting IDs: locations/.../agents/.../generativeSettings
 		// Since its parent agent has a server-generated ID, we normalize it to unknown to match static unit tests consistently.
 		if strings.Contains(line, "/generativeSettings") && strings.Contains(line, "dialogflow") {
