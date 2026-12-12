@@ -58,6 +58,23 @@
   3. Resolved `untriaged-bulk-generation` and `identity-server-generated-id` in `apis/securitycenter/judgement_queue.yaml`.
 - **Impact**: Cleanly finalized KRM types and identity for `SecurityCenterResourceValueConfig` ready for Step 2 controller implementation.
 
+### [2026-12-12] SecurityCenterResourceValueConfig Greenfield Step 2 Controller, Fixtures, and Fuzzer
+- **Context**: Greenfield Step 2 direct controller, fuzzer, and E2E fixtures for `SecurityCenterResourceValueConfig` under `securitycenter.cnrm.cloud.google.com/v1alpha1`.
+- **Implementation**:
+  1. Generated direct controller (`pkg/controller/direct/securitycenter/securitycenterresourcevalueconfig_controller.go`) and round-trip fuzzer (`pkg/controller/direct/securitycenter/securitycenterresourcevalueconfig_fuzzer.generated.go`) using `controllerbuilder`.
+  2. Implemented `Create()` via GAPIC REST client calling `BatchCreateResourceValueConfigs`. Because `CreateResourceValueConfigRequest` does not support client-specified IDs and is server-generated, `Create()` extracts the server-assigned ID from the response (`created.GetName()`), updates `a.id.ResourceValueConfig`, and populates `status.ExternalRef`.
+  3. Added `!a.id.HasIdentitySpecified()` guard in `Find()` and `Delete()` to adhere to `ServerGeneratedIdentity` standards.
+  4. Added `common.NormalizeGreenfieldReferences(ctx, reader, obj, nil)` in `AdapterForObject()`.
+  5. Implemented `Export()` mapping `obj.Spec.OrganizationRef` and setting short KRM name `a.id.ResourceValueConfig`.
+  6. Updated `pkg/controller/resourceconfig/static_config.go` with direct reconciler configuration via `python3 dev/tasks/generate_static_config.py`.
+  7. Retained `SecurityCenterResourceValueConfig` in `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  8. Created minimal and maximal test fixtures under `pkg/test/resourcefixture/testdata/basic/securitycenter/v1alpha1/securitycenterresourcevalueconfig/` with full spec coverage, updating `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+  9. Verified 200-seed round-trip fuzzer (`FOCUS=SecurityCenterResourceValueConfig go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers -tags=fuzztests`) and all repository linter and apichecks tests.
+- **Real-GCP Execution & Permissions**:
+  - Live execution against real GCP (`hack/record-gcp "securitycenterresourcevalueconfig-minimal"`) confirmed that the test runner service account (`overseer-kcc-tester@cnrm-barni-4.iam.gserviceaccount.com`) lacks organization-level IAM permissions (`securitycenter.resourcevalueconfigs.create`, `securitycenter.resourcevalueconfigs.get`, `securitycenter.resourcevalueconfigs.list`, `securitycenter.resourcevalueconfigs.update`, `securitycenter.resourcevalueconfigs.delete`) on `organizations/128653134652`, returning `403 PERMISSION_DENIED: Permission 'securitycenter.resourcevalueconfigs.create' denied on resource '//cloudresourcemanager.googleapis.com/organizations/128653134652'`.
+  - SecurityCenterResourceValueConfig remains safely in `BLOCKED_KINDS`. In the upcoming Step 3 & Step 4, MockGCP will simulate the service and align test fixtures hermetically.
+
+
 
 
 

@@ -8991,16 +8991,6 @@
 [missing_field] crd=securitycenternotificationconfigs.securitycenter.cnrm.cloud.google.com version=v1alpha1: field ".spec.organizationRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=securitycenternotificationconfigs.securitycenter.cnrm.cloud.google.com version=v1alpha1: field ".spec.pubsubTopic" is not set in unstructured objects
 [missing_field] crd=securitycenternotificationconfigs.securitycenter.cnrm.cloud.google.com version=v1alpha1: field ".spec.streamingConfig.filter" is not set in unstructured objects
-[missing_field] crd=securitycenterresourcevalueconfigs.securitycenter.cnrm.cloud.google.com version=v1alpha1: field ".spec.cloudProvider" is not set in unstructured objects
-[missing_field] crd=securitycenterresourcevalueconfigs.securitycenter.cnrm.cloud.google.com version=v1alpha1: field ".spec.description" is not set in unstructured objects
-[missing_field] crd=securitycenterresourcevalueconfigs.securitycenter.cnrm.cloud.google.com version=v1alpha1: field ".spec.organizationRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=securitycenterresourcevalueconfigs.securitycenter.cnrm.cloud.google.com version=v1alpha1: field ".spec.resourceLabelsSelector" is not set in unstructured objects
-[missing_field] crd=securitycenterresourcevalueconfigs.securitycenter.cnrm.cloud.google.com version=v1alpha1: field ".spec.resourceType" is not set in unstructured objects
-[missing_field] crd=securitycenterresourcevalueconfigs.securitycenter.cnrm.cloud.google.com version=v1alpha1: field ".spec.resourceValue" is not set in unstructured objects
-[missing_field] crd=securitycenterresourcevalueconfigs.securitycenter.cnrm.cloud.google.com version=v1alpha1: field ".spec.scope" is not set in unstructured objects
-[missing_field] crd=securitycenterresourcevalueconfigs.securitycenter.cnrm.cloud.google.com version=v1alpha1: field ".spec.sensitiveDataProtectionMapping.highSensitivityMapping" is not set in unstructured objects
-[missing_field] crd=securitycenterresourcevalueconfigs.securitycenter.cnrm.cloud.google.com version=v1alpha1: field ".spec.sensitiveDataProtectionMapping.mediumSensitivityMapping" is not set in unstructured objects
-[missing_field] crd=securitycenterresourcevalueconfigs.securitycenter.cnrm.cloud.google.com version=v1alpha1: field ".spec.tagValues[]" is not set in unstructured objects
 [missing_field] crd=securitycentersecurityhealthanalyticscustommodules.securitycenter.cnrm.cloud.google.com version=v1alpha1: field ".spec.customConfig.customOutput.properties[].valueExpression.description" is not set in unstructured objects
 [missing_field] crd=securitycentersecurityhealthanalyticscustommodules.securitycenter.cnrm.cloud.google.com version=v1alpha1: field ".spec.customConfig.customOutput.properties[].valueExpression.location" is not set in unstructured objects
 [missing_field] crd=securitycentersecurityhealthanalyticscustommodules.securitycenter.cnrm.cloud.google.com version=v1alpha1: field ".spec.customConfig.predicate.description" is not set in unstructured objects
