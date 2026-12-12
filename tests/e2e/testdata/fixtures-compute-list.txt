@@ -42,6 +42,8 @@ pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computeinterconnectgrou
 pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computelicense/computelicense-maximal
 pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computelicense/computelicense-minimal
 pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computemachineimage/computemachineimageautogen
+pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computenamedset/computenamedset-maximal
+pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computenamedset/computenamedset-minimal
 pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computenetworkattachment/computenetworkattachment-minimal
 pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computenetworkedgesecurityservice/computenetworkedgesecurityservice-minimal
 pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computenetworkendpoint/computenetworkendpointbasic

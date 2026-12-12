@@ -341,7 +341,6 @@ ${CONTROLLERBUILDER} generate-mapper \
   --include-skipped-output \
   --prepopulate-resource \
   --skip-proto GlobalFrontendSettings \
-  --skip-proto NamedSet \
   --skip-proto GlobalVmExtensionPolicy \
   --skip-proto GlobalVmExtensionPolicyExtensionPolicy \
   --skip-proto GlobalVmExtensionPolicyInstanceSelector \

@@ -68,6 +68,7 @@ func computeReservationFuzzer() fuzztesting.KRMFuzzer {
 	f.Unimplemented_NotYetTriaged(".resource_status")
 	f.Unimplemented_NotYetTriaged(".satisfies_pzs")
 	f.Unimplemented_NotYetTriaged(".scheduling_type")
+	f.Unimplemented_NotYetTriaged(".resource_metadata")
 
 	// Nested unimplemented fields in Spec structures
 	f.Unimplemented_NotYetTriaged(".specific_reservation.assured_count")

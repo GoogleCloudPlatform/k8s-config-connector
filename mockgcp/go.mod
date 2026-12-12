@@ -40,7 +40,7 @@ require (
 	cloud.google.com/go/clouddms v1.13.0
 	cloud.google.com/go/cloudquotas v1.11.0
 	cloud.google.com/go/cloudsecuritycompliance v1.0.0
-	cloud.google.com/go/compute v1.64.0
+	cloud.google.com/go/compute v1.76.0
 	cloud.google.com/go/configdelivery v0.1.1
 	cloud.google.com/go/contactcenterinsights v1.22.0
 	cloud.google.com/go/datacatalog v1.35.1
@@ -100,6 +100,7 @@ require (
 	cloud.google.com/go/securesourcemanager v1.4.1
 	cloud.google.com/go/securitycenter v1.49.1
 	cloud.google.com/go/securitycentermanagement v1.6.0
+	cloud.google.com/go/servicemanagement v1.8.0
 	cloud.google.com/go/speech v1.35.0
 	cloud.google.com/go/sql v0.7.0
 	cloud.google.com/go/storage v1.70.0

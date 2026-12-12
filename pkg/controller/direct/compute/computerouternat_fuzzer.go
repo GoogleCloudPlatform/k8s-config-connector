@@ -106,6 +106,7 @@ func computeRouterNATFuzzer() fuzztesting.KRMFuzzer {
 	f.Unimplemented_NotYetTriaged(".type")
 	f.Unimplemented_NotYetTriaged(".rules[].action.source_nat_active_ranges")
 	f.Unimplemented_NotYetTriaged(".rules[].action.source_nat_drain_ranges")
+	f.Unimplemented_NotYetTriaged(".effective_tcp_time_wait_timeout_sec")
 
 	f.FilterSpec = func(in *pb.RouterNat) {
 		in.Name = nil

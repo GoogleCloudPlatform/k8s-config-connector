@@ -57,5 +57,9 @@ func computeWireGroupFuzzer() fuzztesting.KRMFuzzer {
 	// Identity / Special fields
 	f.Unimplemented_Identity(".name")
 
+	// Unimplemented / Not Yet Triaged fields
+	f.Unimplemented_NotYetTriaged(".wire_properties.flow_management")
+	f.Unimplemented_NotYetTriaged(".wires[].wire_properties.flow_management")
+
 	return f
 }

@@ -4138,25 +4138,51 @@ func ComputeManagedSSLCertificateSpec_v1beta1_FromProto(mapCtx *direct.MapContex
 }
 */
 
-/* found existing non-generated mapping function "ComputeManagedSSLCertificateSpec_v1beta1_ToProto", skipping
-func ComputeManagedSSLCertificateSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeManagedSSLCertificateSpec) *pb.SslCertificate {
+/*
+found existing non-generated mapping function "ComputeManagedSSLCertificateSpec_v1beta1_ToProto", skipping
+
+	func ComputeManagedSSLCertificateSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeManagedSSLCertificateSpec) *pb.SslCertificate {
+		if in == nil {
+			return nil
+		}
+		out := &pb.SslCertificate{}
+		// MISSING: Certificate
+		out.Description = in.Description
+		// MISSING: ID
+		// MISSING: Kind
+		out.Managed = ComputeManagedSSLCertificateManaged_v1beta1_ToProto(mapCtx, in.Managed)
+		// MISSING: Name
+		// MISSING: PrivateKey
+		// MISSING: Region
+		// MISSING: SelfManaged
+		out.Type = in.Type
+		return out
+	}
+*/
+func ComputeNamedSetSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.NamedSet) *krmcomputev1alpha1.ComputeNamedSetSpec {
 	if in == nil {
 		return nil
 	}
-	out := &pb.SslCertificate{}
-	// MISSING: Certificate
+	out := &krmcomputev1alpha1.ComputeNamedSetSpec{}
 	out.Description = in.Description
-	// MISSING: ID
-	// MISSING: Kind
-	out.Managed = ComputeManagedSSLCertificateManaged_v1beta1_ToProto(mapCtx, in.Managed)
+	out.Elements = direct.Slice_FromProto(mapCtx, in.Elements, Expr_v1alpha1_FromProto)
+	out.Fingerprint = in.Fingerprint
 	// MISSING: Name
-	// MISSING: PrivateKey
-	// MISSING: Region
-	// MISSING: SelfManaged
 	out.Type = in.Type
 	return out
 }
-*/
+func ComputeNamedSetSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeNamedSetSpec) *pb.NamedSet {
+	if in == nil {
+		return nil
+	}
+	out := &pb.NamedSet{}
+	out.Description = in.Description
+	out.Elements = direct.Slice_ToProto(mapCtx, in.Elements, Expr_v1alpha1_ToProto)
+	out.Fingerprint = in.Fingerprint
+	// MISSING: Name
+	out.Type = in.Type
+	return out
+}
 
 /* found existing non-generated mapping function "ComputeNetworkAttachmentObservedState_v1alpha1_FromProto", skipping
 func ComputeNetworkAttachmentObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.NetworkAttachment) *krmcomputev1alpha1.ComputeNetworkAttachmentObservedState {

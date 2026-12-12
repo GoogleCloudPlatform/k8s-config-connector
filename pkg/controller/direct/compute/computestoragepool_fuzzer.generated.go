@@ -75,6 +75,7 @@ func computeStoragePoolFuzzer() fuzztesting.KRMFuzzer {
 	f.Unimplemented_NotYetTriaged(".status.exapool_max_write_iops")
 	f.Unimplemented_NotYetTriaged(".status.exapool_max_read_throughput")
 	f.Unimplemented_NotYetTriaged(".status.exapool_max_write_throughput")
+	f.Unimplemented_NotYetTriaged(".share_settings")
 
 	return f
 }
