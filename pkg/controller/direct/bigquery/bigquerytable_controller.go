@@ -174,6 +174,7 @@ func (a *Adapter) Create(ctx context.Context, createOp *directbase.CreateOperati
 		log.V(2).Info("successfully created Table", "name", res.Id)
 		table.Schema = schemaBack
 		log.V(2).Info("Updating BigQuery Table back with schema", "name", res.TableReference.TableId)
+		preserveInheritedEncryption(table, res)
 		res, err = a.gcpService.Update(parent.Project, parent.Dataset, res.TableReference.TableId, table).Do()
 		if err != nil {
 			return fmt.Errorf("error updating Table during CREATE table with both schema and view specified %s: %w", a.id.ID(), err)
@@ -232,6 +233,10 @@ func (a *Adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperati
 			setEmptyPolicyTagsInSchema(field)
 		}
 	}
+	// BigQuery tables inherit default KMS encryption from their parent dataset if not explicitly specified.
+	// Changing encryption between Default and Cloud KMS via Update/Patch is disallowed by BigQuery API.
+	// Preserve actual EncryptionConfiguration on update when unset in spec.
+	preserveInheritedEncryption(table, a.actual)
 	// Make fields unmanaged before performing desired vs actual comparison.
 	if len(a.unmanagedFields) > 0 {
 		makeFieldsUnmanaged(table, a.unmanagedFields)
@@ -378,5 +383,19 @@ func (a *Adapter) customTableLogic(table *bigquery.Table) {
 		ProjectId: parent.Project,
 		DatasetId: parent.Dataset,
 		TableId:   a.id.ID(),
+	}
+}
+
+// preserveInheritedEncryption preserves the actual encryption configuration on desired
+// when desired does not specify a KMS key and actual has an inherited or configured KMS key.
+// BigQuery tables inherit default KMS encryption from their parent dataset if not explicitly specified.
+// Changing encryption between Default and Cloud KMS via Update/Patch is disallowed by BigQuery API.
+func preserveInheritedEncryption(desired, actual *bigquery.Table) {
+	if desired == nil || actual == nil {
+		return
+	}
+	if (desired.EncryptionConfiguration == nil || desired.EncryptionConfiguration.KmsKeyName == "") &&
+		actual.EncryptionConfiguration != nil && actual.EncryptionConfiguration.KmsKeyName != "" {
+		desired.EncryptionConfiguration = actual.EncryptionConfiguration
 	}
 }
