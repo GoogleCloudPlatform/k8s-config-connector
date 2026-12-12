@@ -63,16 +63,9 @@ spec:
             description: DialogflowTransitionRouteGroupSpec defines the desired state
               of DialogflowTransitionRouteGroup
             properties:
-              displayName:
-                description: Required. The human-readable name of the transition route
-                  group, unique within the flow. The display name can be no longer
-                  than 30 characters.
-                type: string
-              location:
-                description: The location of this resource.
-                type: string
-              projectRef:
-                description: The project that this resource belongs to.
+              agentRef:
+                description: The DialogflowCXAgent this DialogflowTransitionRouteGroup
+                  belongs to, if scoped to an agent.
                 oneOf:
                 - not:
                     required:
@@ -89,20 +82,56 @@ spec:
                   - external
                 properties:
                   external:
-                    description: The `projectID` field of a project, when not managed
-                      by Config Connector.
-                    type: string
-                  kind:
-                    description: The kind of the Project resource; optional but must
-                      be `Project` if provided.
+                    description: A reference to an externally managed DialogflowCXAgent
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/agents/{{agentID}}".
                     type: string
                   name:
-                    description: The `name` field of a `Project` resource.
+                    description: The name of a DialogflowCXAgent resource.
                     type: string
                   namespace:
-                    description: The `namespace` field of a `Project` resource.
+                    description: The namespace of a DialogflowCXAgent resource.
                     type: string
                 type: object
+                x-kubernetes-validations:
+                - message: agentRef is immutable
+                  rule: self == oldSelf
+              displayName:
+                description: Required. The human-readable name of the transition route
+                  group, unique within the flow. The display name can be no longer
+                  than 30 characters.
+                type: string
+              flowRef:
+                description: The DialogflowFlow this DialogflowTransitionRouteGroup
+                  belongs to, if scoped to a flow.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: A reference to an externally managed DialogflowFlow
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/agents/{{agentID}}/flows/{{flowID}}".
+                    type: string
+                  name:
+                    description: The name of a DialogflowFlow resource.
+                    type: string
+                  namespace:
+                    description: The namespace of a DialogflowFlow resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: flowRef is immutable
+                  rule: self == oldSelf
               resourceID:
                 description: The DialogflowTransitionRouteGroup name. If not given,
                   the metadata.name will be used.
@@ -634,9 +663,11 @@ spec:
                 type: array
             required:
             - displayName
-            - location
-            - projectRef
             type: object
+            x-kubernetes-validations:
+            - message: Exactly one of flowRef or agentRef must be specified.
+              rule: '(has(self.flowRef) ? 1 : 0) + (has(self.agentRef) ? 1 : 0) ==
+                1'
           status:
             description: DialogflowTransitionRouteGroupStatus defines the config connector
               machine state of DialogflowTransitionRouteGroup
