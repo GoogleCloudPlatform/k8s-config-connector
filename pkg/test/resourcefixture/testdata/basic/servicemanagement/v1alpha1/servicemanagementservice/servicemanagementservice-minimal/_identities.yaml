@@ -1,0 +1,12 @@
+- caisURL: //servicemanagement.googleapis.com/services/servicemanagementservice-min-${uniqueId}.endpoints.${projectId}.cloud.goog
+  group: servicemanagement.cnrm.cloud.google.com
+  kind: ServiceManagementManagedService
+  name: servicemanagementservice-min-${uniqueId}.endpoints.${projectId}.cloud.goog
+  namespace: ${uniqueId}
+  version: v1alpha1
+- caisURL: //servicemanagement.googleapis.com/services/servicemanagementservice-min-${uniqueId}.endpoints.${projectId}.cloud.goog/configs/servicemanagementservice-min-${uniqueId}-v1
+  group: servicemanagement.cnrm.cloud.google.com
+  kind: ServiceManagementService
+  name: servicemanagementservice-min-${uniqueId}-v1
+  namespace: ${uniqueId}
+  version: v1alpha1
