@@ -18,7 +18,7 @@ import (
 	"context"
 	"fmt"
 	"maps"
-	"reflect"
+	"strings"
 
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/bigquery/v1beta1"
 	refs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
@@ -30,7 +30,7 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/label"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/structuredreporting"
 
-	bigquery "cloud.google.com/go/bigquery"
+	bigqueryv2 "google.golang.org/api/bigquery/v2"
 	"google.golang.org/api/option"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 
@@ -41,8 +41,10 @@ import (
 )
 
 const (
-	ctrlName      = "bigquery-controller"
-	serviceDomain = "//bigquery.googleapis.com"
+	ctrlName               = "bigquery-controller"
+	serviceDomain          = "//bigquery.googleapis.com"
+	replicaMetadataView    = "BASIC_REPLICA_METADATA_VIEW"
+	deleteContentsOnDelete = "cnrm.cloud.google.com/delete-contents-on-destroy"
 )
 
 func init() {
@@ -59,17 +61,17 @@ type model struct {
 	config config.ControllerConfig
 }
 
-func (m *model) service(ctx context.Context, projectID string) (*bigquery.Client, error) {
+func (m *model) datasetsService(ctx context.Context) (*bigqueryv2.DatasetsService, error) {
 	var opts []option.ClientOption
 	opts, err := m.config.RESTClientOptions()
 	if err != nil {
 		return nil, err
 	}
-	gcpService, err := bigquery.NewClient(ctx, projectID, opts...)
+	gcpService, err := bigqueryv2.NewService(ctx, opts...)
 	if err != nil {
-		return nil, fmt.Errorf("building Dataset client: %w", err)
+		return nil, fmt.Errorf("building BigQuery Dataset client: %w", err)
 	}
-	return gcpService, err
+	return gcpService.Datasets, nil
 }
 
 func (m *model) AdapterForObject(ctx context.Context, op *directbase.AdapterForObjectOperation) (directbase.Adapter, error) {
@@ -96,8 +98,8 @@ func (m *model) AdapterForObject(ctx context.Context, op *directbase.AdapterForO
 		return nil, fmt.Errorf("cannot resolve project ID")
 	}
 
-	// Get bigquery GCP client
-	gcpService, err := m.service(ctx, projectID)
+	// Get BigQuery REST v2 DatasetsService client
+	gcpService, err := m.datasetsService(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -116,57 +118,135 @@ func (m *model) AdapterForURL(ctx context.Context, url string) (directbase.Adapt
 
 type Adapter struct {
 	id         *krm.DatasetIdentity
-	gcpService *bigquery.Client
+	gcpService *bigqueryv2.DatasetsService
 	desired    *krm.BigQueryDataset
-	actual     *bigquery.DatasetMetadata
+	actual     *bigqueryv2.Dataset
 	reader     client.Reader
 }
 
 var _ directbase.Adapter = &Adapter{}
 
+// needsReplicaMetadata returns true only when cross-region replication or a failover
+// reservation is configured in spec or already observed in status. Non-replicated
+// datasets skip the datasetView query parameter to preserve wire compatibility.
+func needsReplicaMetadata(desired *krm.BigQueryDataset) bool {
+	if desired == nil {
+		return false
+	}
+	if len(desired.Spec.Replicas) > 0 {
+		return true
+	}
+	if direct.ValueOf(desired.Spec.FailoverReservationID) != "" {
+		return true
+	}
+	if direct.ValueOf(desired.Status.PrimaryLocation) != "" {
+		return true
+	}
+	if desired.Status.ObservedState != nil && len(desired.Status.ObservedState.Replicas) > 0 {
+		return true
+	}
+	return false
+}
+
+func (a *Adapter) getDataset(ctx context.Context) (*bigqueryv2.Dataset, error) {
+	getCall := a.gcpService.Get(a.id.Project, a.id.Dataset).Context(ctx)
+	if needsReplicaMetadata(a.desired) {
+		getCall.DatasetView(replicaMetadataView)
+	}
+	return getCall.Do()
+}
+
 func (a *Adapter) Find(ctx context.Context) (bool, error) {
 	log := klog.FromContext(ctx)
 	log.V(2).Info("getting BigQueryDataset", "name", a.id.String())
 
-	dsHandler := a.gcpService.DatasetInProject(a.id.Project, a.id.Dataset)
-	datasetpb, err := dsHandler.Metadata(ctx)
+	dataset, err := a.getDataset(ctx)
 	if err != nil {
 		if direct.IsNotFound(err) {
 			return false, nil
 		}
 		return false, fmt.Errorf("getting BigQueryDataset %q: %w", a.id.String(), err)
 	}
-	a.actual = datasetpb
+	a.actual = dataset
 	return true, nil
 }
 
 func (a *Adapter) Create(ctx context.Context, createOp *directbase.CreateOperation) error {
-
 	log := klog.FromContext(ctx)
 	log.V(2).Info("creating Dataset", "name", a.id.String())
 	mapCtx := &direct.MapContext{}
 
 	desiredDataset := BigQueryDatasetSpec_ToProto(mapCtx, &a.desired.Spec)
+	if mapCtx.Err() != nil {
+		return mapCtx.Err()
+	}
+	normalizeReplicaIDs(desiredDataset.Replicas)
+	if err := validateReplicasForCreate(desiredDataset.Location, desiredDataset.Replicas); err != nil {
+		return err
+	}
+	if len(desiredDataset.Replicas) > 0 {
+		effectiveLoc := desiredDataset.Location
+		if effectiveLoc == "" {
+			effectiveLoc = "US"
+		}
+		desiredDataset.Replicas = sortReplicasForRequest(desiredDataset.Replicas, effectiveLoc)
+	}
+
+	// BigQuery does not allow failoverReservationId during datasets.insert;
+	// it must be patched after secondary replicas finish backfilling.
+	desiredFailoverResID := desiredDataset.FailoverReservationId
+	desiredDataset.FailoverReservationId = ""
+
+	desiredDataset.DatasetReference = &bigqueryv2.DatasetReference{
+		DatasetId: a.id.Dataset,
+	}
 	desiredDataset.Labels = label.GCPLabels(a.desired)
 
-	dsHandler := a.gcpService.DatasetInProject(a.id.Project, a.id.Dataset)
-
-	if err := dsHandler.Create(ctx, desiredDataset); err != nil {
-		return fmt.Errorf("Error creating Dataset %s: %w", a.id.Dataset, err)
+	if _, err := a.gcpService.Insert(a.id.Project, desiredDataset).Context(ctx).Do(); err != nil {
+		return fmt.Errorf("creating Dataset %s: %w", a.id.Dataset, err)
 	}
 	log.V(2).Info("successfully created Dataset", "name", a.id.Dataset)
 
-	// The bigquery go client Create() does not return the created dataset.
-	// Fetching the dataset metadata
-	createdMetadata, err := dsHandler.Metadata(ctx)
+	// Fetch the created dataset to populate server defaults and replica metadata.
+	created, err := a.getDataset(ctx)
 	if err != nil {
 		if direct.IsNotFound(err) {
 			return nil
 		}
-		return fmt.Errorf("Error getting the created BigQueryDataset %q: %w", a.id.Dataset, err)
+		return fmt.Errorf("getting the created BigQueryDataset %q: %w", a.id.Dataset, err)
 	}
-	status := &krm.BigQueryDatasetStatus{}
-	status = BigQueryDatasetStatus_FromProto(mapCtx, createdMetadata)
+
+	requeue := false
+	if desiredFailoverResID != "" {
+		if hasBackfillingReplica(created.Replicas) {
+			log.V(2).Info("deferring failoverReservationId association while replica is backfilling", "name", a.id.String())
+			requeue = true
+		} else {
+			failoverPatch := &bigqueryv2.Dataset{
+				FailoverReservationId: desiredFailoverResID,
+			}
+			patched, patchErr := a.gcpService.Patch(a.id.Project, a.id.Dataset, failoverPatch).Context(ctx).Do()
+			if patchErr != nil {
+				if isBackfillInProgressError(patchErr) {
+					log.V(2).Info("deferring failoverReservationId association until replica backfill completes", "name", a.id.String())
+					requeue = true
+				} else {
+					return fmt.Errorf("associating failoverReservationId on Dataset %s: %w", a.id.String(), patchErr)
+				}
+			} else {
+				created = patched
+				if needsReplicaMetadata(a.desired) && len(created.Replicas) == 0 {
+					refreshed, getErr := a.getDataset(ctx)
+					if getErr != nil {
+						return fmt.Errorf("getting BigQueryDataset %q after failoverReservationId update: %w", a.id.String(), getErr)
+					}
+					created = refreshed
+				}
+			}
+		}
+	}
+
+	status := BigQueryDatasetStatus_FromProto(mapCtx, created)
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
@@ -175,12 +255,16 @@ func (a *Adapter) Create(ctx context.Context, createOp *directbase.CreateOperati
 		return err
 	}
 	// Write resourceID into spec.
-	_, resourceID, ok := parseDatasetFullID(createdMetadata.FullID)
+	_, resourceID, ok := parseDatasetFullID(created.Id)
 	if !ok {
-		return fmt.Errorf("Error getting resourceID: %s. The full ID of the created BigQueryDataset is expected to be in the format of projectID:datasetID", createdMetadata.FullID)
+		return fmt.Errorf("getting resourceID: %s. The full ID of the created BigQueryDataset is expected to be in the format of projectID:datasetID", created.Id)
 	}
 	if err := unstructured.SetNestedField(createOp.GetUnstructured().Object, resourceID, "spec", "resourceID"); err != nil {
 		return fmt.Errorf("error setting spec.resourceID: %w", err)
+	}
+
+	if requeue {
+		createOp.RequestRequeue()
 	}
 
 	return nil
@@ -193,7 +277,7 @@ func (a *Adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperati
 	log.V(2).Info("updating Dataset", "name", a.id.String())
 	mapCtx := &direct.MapContext{}
 
-	// Convert KRM object to proto message
+	// Convert KRM object to BigQuery v2 Dataset
 	desiredKRM := a.desired.DeepCopy()
 	desired := BigQueryDatasetSpec_ToProto(mapCtx, &desiredKRM.Spec)
 	if mapCtx.Err() != nil {
@@ -202,61 +286,85 @@ func (a *Adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperati
 	desired.Labels = label.GCPLabels(a.desired)
 	ApplyBigQueryDatasetGCPDefaults(mapCtx, &desiredKRM.Spec, desired, a.actual)
 
-	resource := cloneBigQueryDatasetMetadate(a.actual)
+	resource := cloneBigQueryDataset(a.actual)
 
-	// Check for immutable fields
-	if desiredKRM.Spec.Location != nil && !reflect.DeepEqual(desired.Location, resource.Location) {
-		return fmt.Errorf("BigQueryDataset %s/%s location cannot be changed, actual: %s, desired: %s", u.GetNamespace(), u.GetName(), resource.Location, desired.Location)
+	// Check location immutability with out-of-band failover awareness.
+	// If an external failover moved the active primary to another configured replica,
+	// preserve the live primary without error, recreation, or fail-back, while keeping
+	// Ready: True so dependent resources do not stall during disaster recovery.
+	livePrimaryLoc := findPrimaryLocation(a.actual)
+	if desiredKRM.Spec.Location != nil && !strings.EqualFold(desired.Location, livePrimaryLoc) {
+		isOutOfBandFailover := len(a.actual.Replicas) > 1 &&
+			hasReplicaAtLocation(desired.Replicas, livePrimaryLoc) &&
+			hasReplicaAtLocation(a.actual.Replicas, desired.Location)
+		if isOutOfBandFailover {
+			log.V(2).Info("detected out-of-band primary location failover; preserving live primary without fail-back",
+				"name", a.id.String(), "specLocation", desired.Location, "livePrimaryLocation", livePrimaryLoc)
+		} else {
+			return fmt.Errorf("BigQueryDataset %s/%s location cannot be changed, actual: %s, desired: %s", u.GetNamespace(), u.GetName(), livePrimaryLoc, desired.Location)
+		}
 	}
+
+	if len(desired.Replicas) > 0 {
+		if err := validateReplicasForUpdate(desired.Replicas, a.actual); err != nil {
+			return err
+		}
+	}
+
 	// Find diff
 	report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
 	updateMask := &fieldmaskpb.FieldMask{}
-	if desired.Description != "" && !reflect.DeepEqual(desired.Description, resource.Description) {
+	if desired.Description != "" && desired.Description != resource.Description {
 		report.AddField("description", resource.Description, desired.Description)
 		resource.Description = desired.Description
 		updateMask.Paths = append(updateMask.Paths, "description")
 	}
-	if desired.Name != "" && !reflect.DeepEqual(desired.Name, resource.Name) {
-		report.AddField("friendly_name", resource.Name, desired.Name)
-		resource.Name = desired.Name
+	if desired.FriendlyName != "" && desired.FriendlyName != resource.FriendlyName {
+		report.AddField("friendly_name", resource.FriendlyName, desired.FriendlyName)
+		resource.FriendlyName = desired.FriendlyName
 		updateMask.Paths = append(updateMask.Paths, "friendly_name")
 	}
-	if desired.DefaultPartitionExpiration != 0 && !reflect.DeepEqual(desired.DefaultPartitionExpiration, resource.DefaultPartitionExpiration) {
-		report.AddField("default_partition_expiration", resource.DefaultPartitionExpiration, desired.DefaultPartitionExpiration)
-		resource.DefaultPartitionExpiration = desired.DefaultPartitionExpiration
+	if desired.DefaultPartitionExpirationMs != 0 && desired.DefaultPartitionExpirationMs != resource.DefaultPartitionExpirationMs {
+		report.AddField("default_partition_expiration", resource.DefaultPartitionExpirationMs, desired.DefaultPartitionExpirationMs)
+		resource.DefaultPartitionExpirationMs = desired.DefaultPartitionExpirationMs
 		updateMask.Paths = append(updateMask.Paths, "default_partition_expiration")
 	}
-	if desired.DefaultTableExpiration != 0 && !reflect.DeepEqual(desired.DefaultTableExpiration, resource.DefaultTableExpiration) {
-		report.AddField("default_table_expiration", resource.DefaultTableExpiration, desired.DefaultTableExpiration)
-		resource.DefaultTableExpiration = desired.DefaultTableExpiration
+	if desired.DefaultTableExpirationMs != 0 && desired.DefaultTableExpirationMs != resource.DefaultTableExpirationMs {
+		report.AddField("default_table_expiration", resource.DefaultTableExpirationMs, desired.DefaultTableExpirationMs)
+		resource.DefaultTableExpirationMs = desired.DefaultTableExpirationMs
 		updateMask.Paths = append(updateMask.Paths, "default_table_expiration")
 	}
-	if desired.DefaultCollation != "" && !reflect.DeepEqual(desired.DefaultCollation, resource.DefaultCollation) {
+	if desired.DefaultCollation != "" && desired.DefaultCollation != resource.DefaultCollation {
 		report.AddField("default_collation", resource.DefaultCollation, desired.DefaultCollation)
 		resource.DefaultCollation = desired.DefaultCollation
 		updateMask.Paths = append(updateMask.Paths, "default_collation")
 	}
-	if desired.DefaultEncryptionConfig != nil && resource.DefaultEncryptionConfig != nil && !reflect.DeepEqual(desired.DefaultEncryptionConfig, resource.DefaultEncryptionConfig) {
-		report.AddField("default_encryption_configuration", resource.DefaultEncryptionConfig, desired.DefaultEncryptionConfig)
-		resource.DefaultEncryptionConfig.KMSKeyName = desired.DefaultEncryptionConfig.KMSKeyName
-		updateMask.Paths = append(updateMask.Paths, "default_encryption_configuration")
+	if desired.DefaultEncryptionConfiguration != nil {
+		if resource.DefaultEncryptionConfiguration == nil {
+			report.AddField("default_encryption_configuration", resource.DefaultEncryptionConfiguration, desired.DefaultEncryptionConfiguration)
+			resource.DefaultEncryptionConfiguration = &bigqueryv2.EncryptionConfiguration{
+				KmsKeyName: desired.DefaultEncryptionConfiguration.KmsKeyName,
+			}
+			updateMask.Paths = append(updateMask.Paths, "default_encryption_configuration")
+		} else if desired.DefaultEncryptionConfiguration.KmsKeyName != resource.DefaultEncryptionConfiguration.KmsKeyName {
+			report.AddField("default_encryption_configuration", resource.DefaultEncryptionConfiguration, desired.DefaultEncryptionConfiguration)
+			resource.DefaultEncryptionConfiguration.KmsKeyName = desired.DefaultEncryptionConfiguration.KmsKeyName
+			updateMask.Paths = append(updateMask.Paths, "default_encryption_configuration")
+		}
 	}
-	if desiredKRM.Spec.IsCaseInsensitive != nil && !reflect.DeepEqual(desired.IsCaseInsensitive, resource.IsCaseInsensitive) {
+	if desiredKRM.Spec.IsCaseInsensitive != nil && desired.IsCaseInsensitive != resource.IsCaseInsensitive {
 		report.AddField("is_case_sensitive", resource.IsCaseInsensitive, desired.IsCaseInsensitive)
 		resource.IsCaseInsensitive = desired.IsCaseInsensitive
 		updateMask.Paths = append(updateMask.Paths, "is_case_insensitive")
 	}
-	if desired.StorageBillingModel != "" && !reflect.DeepEqual(desired.StorageBillingModel, resource.StorageBillingModel) {
+	if desired.StorageBillingModel != "" && desired.StorageBillingModel != resource.StorageBillingModel {
 		report.AddField("storage_billing_model", resource.StorageBillingModel, desired.StorageBillingModel)
 		resource.StorageBillingModel = desired.StorageBillingModel
 		updateMask.Paths = append(updateMask.Paths, "storage_billing_model")
 	}
-	// If we do not set a value, the GCP service defaults to 168
-	// If the existing value is 168, it means that we did not set this field at creation and it defaults to 168.
-	// So if the desired value is 0, it means that we do not intend to update this field.
-	if desired.MaxTimeTravel != 0 && !reflect.DeepEqual(desired.MaxTimeTravel, resource.MaxTimeTravel) && (resource.MaxTimeTravel != 168 && desired.MaxTimeTravel != 0) {
-		report.AddField("max_time_travel", resource.MaxTimeTravel, desired.MaxTimeTravel)
-		resource.MaxTimeTravel = desired.MaxTimeTravel
+	if desiredKRM.Spec.MaxTimeTravelHours != nil && desired.MaxTimeTravelHours != 0 && desired.MaxTimeTravelHours != resource.MaxTimeTravelHours {
+		report.AddField("max_time_travel", resource.MaxTimeTravelHours, desired.MaxTimeTravelHours)
+		resource.MaxTimeTravelHours = desired.MaxTimeTravelHours
 		updateMask.Paths = append(updateMask.Paths, "max_time_travel")
 	}
 	if desired.Access != nil && foundDiffDatasetAccessEntry(desired.Access, resource.Access) {
@@ -266,49 +374,113 @@ func (a *Adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperati
 	}
 	if desired.Labels != nil && !maps.Equal(desired.Labels, resource.Labels) {
 		report.AddField("labels", resource.Labels, desired.Labels)
-		// We always send the full map of labels to GCP, so we do not need to specify each label key in the update mask.
 		resource.Labels = desired.Labels
 		updateMask.Paths = append(updateMask.Paths, "labels")
 	}
+
+	replicasChanged := len(desired.Replicas) > 0 && !replicasEqual(desired.Replicas, a.actual.Replicas)
+	if replicasChanged {
+		report.AddField("replicas", a.actual.Replicas, desired.Replicas)
+		resource.Replicas = sortReplicasForRequest(desired.Replicas, livePrimaryLoc)
+		updateMask.Paths = append(updateMask.Paths, "replicas")
+	}
+
+	desiredFailover := desired.FailoverReservationId
+	actualFailover := a.actual.FailoverReservationId
+	failoverChanged := desiredFailover != actualFailover
+	if failoverChanged {
+		report.AddField("failover_reservation_id", actualFailover, desiredFailover)
+	}
+
 	updated := a.actual
-	if len(updateMask.Paths) > 0 {
+	requeue := false
+
+	if len(updateMask.Paths) > 0 || failoverChanged {
 		structuredreporting.ReportDiff(ctx, report)
 
-		// Compute the dataset metadate for update request
-		datasetMetadataToUpdate := BigQueryDataset_ToMetadataToUpdate(mapCtx, resource, updateMask.Paths)
-		// BigQuery's datasets.patch API merges labels rather than replacing the whole map,
-		// and DatasetMetadataToUpdate only sets keys via SetLabel. To remove labels that
-		// were deleted from metadata.labels, we must explicitly call DeleteLabel(k) so
-		// the client serializes {"labels": {"<key>": null}} in the PATCH request.
-		if !maps.Equal(desired.Labels, a.actual.Labels) {
-			for k := range a.actual.Labels {
-				if _, ok := desired.Labels[k]; !ok {
-					datasetMetadataToUpdate.DeleteLabel(k)
+		failoverClearing := failoverChanged && desiredFailover == ""
+		failoverSetting := failoverChanged && desiredFailover != ""
+		droppingReplica := replicasChanged && isDroppingReplica(desired.Replicas, a.actual.Replicas)
+
+		detachedFailover := false
+		if (failoverClearing && replicasChanged) || (droppingReplica && actualFailover != "") {
+			// Disassociate failoverReservationId before modifying or dropping replicas.
+			detachPatch := &bigqueryv2.Dataset{
+				FailoverReservationId: "",
+				ForceSendFields:       []string{"FailoverReservationId"},
+			}
+			patched, err := a.gcpService.Patch(a.id.Project, a.id.Dataset, detachPatch).Context(ctx).Do()
+			if err != nil {
+				return fmt.Errorf("disassociating failoverReservationId on Dataset %s: %w", a.id.String(), err)
+			}
+			updated = patched
+			detachedFailover = true
+		}
+
+		failoverClearHandled := detachedFailover && failoverClearing
+		if len(updateMask.Paths) > 0 || (failoverClearing && !failoverClearHandled) {
+			patch := BigQueryDataset_ToPatch(mapCtx, resource, a.actual, updateMask.Paths)
+			if failoverClearing && !failoverClearHandled {
+				patch.FailoverReservationId = ""
+				patch.ForceSendFields = append(patch.ForceSendFields, "FailoverReservationId")
+				failoverClearHandled = true
+			}
+			patched, err := a.gcpService.Patch(a.id.Project, a.id.Dataset, patch).Context(ctx).Do()
+			if err != nil {
+				return fmt.Errorf("updating Dataset %s: %w", a.id.String(), err)
+			}
+			updated = patched
+		}
+
+		needsAttachFailover := failoverSetting || (detachedFailover && desiredFailover != "")
+		if needsAttachFailover {
+			if hasBackfillingReplica(updated.Replicas) {
+				log.V(2).Info("deferring failoverReservationId association while replica is backfilling", "name", a.id.String())
+				requeue = true
+			} else {
+				attachPatch := &bigqueryv2.Dataset{
+					FailoverReservationId: desiredFailover,
+				}
+				patched, err := a.gcpService.Patch(a.id.Project, a.id.Dataset, attachPatch).Context(ctx).Do()
+				if err != nil {
+					if isBackfillInProgressError(err) {
+						log.V(2).Info("deferring failoverReservationId association until replica backfill completes", "name", a.id.String())
+						requeue = true
+					} else {
+						return fmt.Errorf("associating failoverReservationId on Dataset %s: %w", a.id.String(), err)
+					}
+				} else {
+					updated = patched
 				}
 			}
 		}
 
-		// Call update
-		dsHandler := a.gcpService.DatasetInProject(a.id.Project, a.id.Dataset)
-		var err error
-		updated, err = dsHandler.Update(ctx, *datasetMetadataToUpdate, "")
-		if err != nil {
-			return fmt.Errorf("updating Dataset %s: %w", a.id.String(), err)
+		if needsReplicaMetadata(a.desired) && len(updated.Replicas) == 0 {
+			refreshed, err := a.getDataset(ctx)
+			if err != nil {
+				return fmt.Errorf("getting BigQueryDataset %q after update: %w", a.id.String(), err)
+			}
+			updated = refreshed
 		}
 		log.V(2).Info("successfully updated Dataset", "name", a.id.String())
 	} else {
 		log.V(2).Info("no diff found, skipping update call", "name", a.id.String())
 	}
 
-	status := &krm.BigQueryDatasetStatus{}
-	status = BigQueryDatasetStatus_FromProto(mapCtx, updated)
+	status := BigQueryDatasetStatus_FromProto(mapCtx, updated)
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
 	if status.ExternalRef == nil {
 		status.ExternalRef = direct.LazyPtr(a.id.String())
 	}
-	return updateOp.UpdateStatus(ctx, status, nil)
+	if err := updateOp.UpdateStatus(ctx, status, nil); err != nil {
+		return err
+	}
+	if requeue {
+		updateOp.RequestRequeue()
+	}
+	return nil
 }
 
 func (a *Adapter) Export(ctx context.Context) (*unstructured.Unstructured, error) {
@@ -338,18 +510,48 @@ func (a *Adapter) Delete(ctx context.Context, deleteOp *directbase.DeleteOperati
 	log := klog.FromContext(ctx)
 	log.V(2).Info("deleting Dataset", "name", a.id.String())
 
-	dsHandler := a.gcpService.DatasetInProject(a.id.Project, a.id.Dataset)
-	annotations := deleteOp.GetUnstructured().GetAnnotations()
+	// BigQuery requires disassociating failoverReservationId and dropping secondary
+	// replicas before deleting a replicated dataset.
+	if a.actual != nil {
+		if a.actual.FailoverReservationId != "" || hasAnyFailoverReservationURI(a.actual.Replicas) {
+			detachPatch := &bigqueryv2.Dataset{
+				FailoverReservationId: "",
+				ForceSendFields:       []string{"FailoverReservationId"},
+			}
+			if _, err := a.gcpService.Patch(a.id.Project, a.id.Dataset, detachPatch).Context(ctx).Do(); err != nil {
+				if !direct.IsNotFound(err) {
+					return false, fmt.Errorf("disassociating failoverReservationId before deleting Dataset %s: %w", a.id.Dataset, err)
+				}
+			}
+		}
+		if len(a.actual.Replicas) > 1 {
+			livePrimary := findPrimaryReplica(a.actual)
+			if livePrimary != nil {
+				dropSecondariesPatch := &bigqueryv2.Dataset{
+					Replicas: []*bigqueryv2.Replica{
+						{
+							Id:       livePrimary.Id,
+							Location: livePrimary.Location,
+						},
+					},
+				}
+				if _, err := a.gcpService.Patch(a.id.Project, a.id.Dataset, dropSecondariesPatch).Context(ctx).Do(); err != nil {
+					if !direct.IsNotFound(err) {
+						return false, fmt.Errorf("dropping secondary replicas before deleting Dataset %s: %w", a.id.Dataset, err)
+					}
+				}
+			}
+		}
+	}
 
-	// Support the existing annotation on delete.
-	if annotations["cnrm.cloud.google.com/delete-contents-on-destroy"] == "true" {
-		if err := dsHandler.DeleteWithContents(ctx); err != nil {
-			return false, fmt.Errorf("deleting Dataset %s: %w", a.id.Dataset, err)
+	annotations := deleteOp.GetUnstructured().GetAnnotations()
+	deleteContents := annotations[deleteContentsOnDelete] == "true"
+
+	if err := a.gcpService.Delete(a.id.Project, a.id.Dataset).DeleteContents(deleteContents).Context(ctx).Do(); err != nil {
+		if direct.IsNotFound(err) {
+			return true, nil
 		}
-	} else {
-		if err := dsHandler.Delete(ctx); err != nil {
-			return false, fmt.Errorf("deleting Dataset %s: %w", a.id.Dataset, err)
-		}
+		return false, fmt.Errorf("deleting Dataset %s: %w", a.id.Dataset, err)
 	}
 	log.V(2).Info("successfully deleted Dataset", "name", a.id.Dataset)
 

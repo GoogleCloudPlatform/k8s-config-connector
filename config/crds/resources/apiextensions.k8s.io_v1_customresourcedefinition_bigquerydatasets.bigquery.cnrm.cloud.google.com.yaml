@@ -286,6 +286,10 @@ spec:
               description:
                 description: Optional. A user-friendly description of the dataset.
                 type: string
+              failoverReservationID:
+                description: Optional. The failover reservation associated with the
+                  dataset, in regionless format (for example, `{admin_project}.{failover_reservation}`).
+                type: string
               friendlyName:
                 description: Optional. A descriptive name for the dataset.
                 type: string
@@ -337,6 +341,61 @@ spec:
                     description: The `namespace` field of a `Project` resource.
                     type: string
                 type: object
+              replicas:
+                description: Optional. The list of replicas configured for cross-region
+                  dataset replication. When specified, the list must include the primary
+                  replica matching the dataset's location.
+                items:
+                  properties:
+                    id:
+                      description: Optional. The identifier of the replica. Must start
+                        with a letter and contain only alphanumeric characters, underscores,
+                        or dashes (max 256 characters). If omitted, defaults to the
+                        lowercase replica location.
+                      type: string
+                    location:
+                      description: Required. The geographic location where the replica
+                        resides (for example, "US", "EU", or "us-east4").
+                      type: string
+                    replicaOptions:
+                      description: Optional. Additional options for creating the replica.
+                      properties:
+                        defaultKMSKeyRef:
+                          description: Optional. The Cloud KMS encryption key used
+                            to protect tables in this replica. Write-only and immutable
+                            after replica creation; required when defaultEncryptionConfiguration
+                            is configured on the dataset.
+                          oneOf:
+                          - not:
+                              required:
+                              - external
+                            required:
+                            - name
+                          - not:
+                              anyOf:
+                              - required:
+                                - name
+                              - required:
+                                - namespace
+                            required:
+                            - external
+                          properties:
+                            external:
+                              description: A reference to an externally managed KMSCryptoKey
+                                resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/keyRings/{{keyring}}/cryptoKeys/{{cryptokey}}".
+                              type: string
+                            name:
+                              description: The name of a KMSCryptoKey resource.
+                              type: string
+                            namespace:
+                              description: The namespace of a KMSCryptoKey resource.
+                              type: string
+                          type: object
+                      type: object
+                  required:
+                  - location
+                  type: object
+                type: array
               resourceID:
                 description: The BigQueryDataset name. If not given, the metadata.name
                   will be used.
@@ -409,7 +468,51 @@ spec:
                       spec, the GCP server defaults to a location and will be captured
                       here.
                     type: string
+                  replicas:
+                    description: Output only. The observed replication status for
+                      each configured replica. Omitted for non-replicated datasets.
+                    items:
+                      properties:
+                        backfillCompletionTime:
+                          description: Output only. The time when initial data backfill
+                            completed, in RFC3339 format.
+                          type: string
+                        creationTime:
+                          description: Output only. The time when the replica was
+                            created, in RFC3339 format.
+                          type: string
+                        failoverReservationURI:
+                          description: Output only. The regional failover reservation
+                            resource name for this replica's location, if the dataset
+                            has a failover reservation.
+                          type: string
+                        id:
+                          description: Output only. The identifier of the replica.
+                          type: string
+                        location:
+                          description: Output only. The geographic location of the
+                            replica.
+                          type: string
+                        primaryAssignmentCompletionTime:
+                          description: Output only. The time when primary assignment
+                            completed, in RFC3339 format.
+                          type: string
+                        primaryAssignmentTime:
+                          description: Output only. The time when the replica was
+                            assigned as primary, in RFC3339 format.
+                          type: string
+                        replicaState:
+                          description: Output only. The current lifecycle state of
+                            the replica (for example, PRIMARY, SECONDARY, ASSIGNED_PRIMARY,
+                            PREVIOUSLY_ASSIGNED_PRIMARY, or BACKFILLING).
+                          type: string
+                      type: object
+                    type: array
                 type: object
+              primaryLocation:
+                description: Output only. The geographic location of the active primary
+                  replica for a replicated dataset. Omitted for non-replicated datasets.
+                type: string
               selfLink:
                 description: Output only. A URL that can be used to access the resource
                   again. You can use this URL in Get or Update requests to the resource.

@@ -100,6 +100,7 @@ require (
 	cloud.google.com/go/securesourcemanager v1.4.1
 	cloud.google.com/go/securitycenter v1.49.1
 	cloud.google.com/go/securitycentermanagement v1.6.0
+	cloud.google.com/go/servicemanagement v1.8.0
 	cloud.google.com/go/speech v1.35.0
 	cloud.google.com/go/sql v0.7.0
 	cloud.google.com/go/storage v1.70.0

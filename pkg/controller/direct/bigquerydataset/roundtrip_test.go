@@ -30,42 +30,26 @@ import (
 	"github.com/google/go-cmp/cmp/cmpopts"
 )
 
-const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
-
-var accessFieldNames = []string{".UserByEmail", ",GroupByEmail", ".Domain", ".IamMember", ".SpecialGroup", ".View", ".Routine", ".Dataset"}
-
 func FuzzBigQueryDataSetSpec(f *testing.F) {
+	f.Add(int64(1))
+	f.Add(int64(42))
 	f.Fuzz(func(t *testing.T, seed int64) {
-		stream := rand.New(rand.NewSource((seed)))
+		stream := rand.New(rand.NewSource(seed))
 
 		// this is a pointer string field that needs an int.
 		// the value is between 48-168 hours.
 		funcF := func(t *testing.T, fieldName string, field reflect.Value) {
-			maxT := rand.Intn(121) + 48
+			maxT := stream.Intn(121) + 48
 			field.SetString(strconv.Itoa(maxT))
 		}
 		funcMs := func(t *testing.T, fieldName string, field reflect.Value) {
 			field.SetInt((stream.Int63()) / 1e6)
-		}
-		// only one field in the access struct should be set.
-		funcAccess := func(t *testing.T, fieldName string, field reflect.Value) {
-			count := rand.Intn(10) + 1
-			slice := reflect.MakeSlice(field.Type(), count, count)
-			for j := 0; j < count; j++ {
-				accessRand := rand.Intn(8)
-				element := reflect.New(field.Type().Elem()).Elem()
-				f := element.Type().Field(accessRand).Name
-				fillAccess(t, accessFieldNames[accessRand], reflect.ValueOf(&f))
-				slice.Index(j).Set(element)
-			}
-			field.Set(slice)
 		}
 
 		overrides := map[string]fuzz.OverrideFiller{
 			".MaxTimeTravelHours":           funcF,
 			".DefaultPartitionExpirationMs": funcMs,
 			".DefaultTableExpirationMs":     funcMs,
-			".Access":                       funcAccess,
 		}
 		filler := fuzz.NewRandomFiller(&fuzz.FillerConfig{Stream: stream, FieldOverrides: overrides})
 
@@ -81,7 +65,6 @@ func FuzzBigQueryDataSetSpec(f *testing.F) {
 		if ctx.Err() != nil {
 			t.Fatalf("error converting KRM to proto: %v \n KRM: %s", ctx.Err(), prettyPrint(t, k1))
 		}
-		t.Logf("proto= %+v", p)
 		k2 := BigQueryDatasetSpec_FromProto(ctx, p)
 		if ctx.Err() != nil {
 			t.Fatalf("error mapping from proto to KRM: %v", ctx.Err())
@@ -115,32 +98,4 @@ func prettyPrint(t *testing.T, k *krm.BigQueryDatasetSpec) string {
 	}
 
 	return string(encoded)
-}
-
-func fillAccess(t *testing.T, fieldName string, field reflect.Value) {
-	switch field.Kind() {
-	case reflect.String:
-		field.SetString(RandomString(10))
-
-	case reflect.Struct:
-		for i := 0; i < field.NumField(); i++ {
-			structFieldName := field.Type().Field(i).Name
-			nestedStructFieldname := fieldName + "." + structFieldName
-			fillAccess(t, nestedStructFieldname, field.Field(i))
-		}
-	default:
-		t.Fatalf("Unhandled access field kind: %v", field.Kind())
-	}
-}
-
-func StringWithCharset(length int, charset string) string {
-	b := make([]byte, length)
-	for i := range b {
-		b[i] = charset[rand.Intn(len(charset))]
-	}
-	return string(b)
-}
-
-func RandomString(length int) string {
-	return StringWithCharset(length, charset)
 }

@@ -15,25 +15,27 @@
 package bigquerydataset
 
 import (
-	"strconv"
-	"time"
-
-	bigquery "cloud.google.com/go/bigquery"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/bigquery/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
+	bigqueryv2 "google.golang.org/api/bigquery/v2"
 )
 
-const defaultMaxTimeTravelHours = "168" // 7 days (in hours)
+const defaultMaxTimeTravelHours = int64(168) // 7 days (in hours)
 
-func ApplyBigQueryDatasetGCPDefaults(mapCtx *direct.MapContext, in *krm.BigQueryDatasetSpec, out *bigquery.DatasetMetadata, actual *bigquery.DatasetMetadata) {
+func ApplyBigQueryDatasetGCPDefaults(mapCtx *direct.MapContext, in *krm.BigQueryDatasetSpec, out *bigqueryv2.Dataset, actual *bigqueryv2.Dataset) {
 	if in == nil {
 		return
 	}
 	if in.MaxTimeTravelHours == nil {
-		maxHours, _ := strconv.ParseInt(defaultMaxTimeTravelHours, 10, 64)
-		out.MaxTimeTravel = time.Duration(maxHours) * time.Hour
+		out.MaxTimeTravelHours = defaultMaxTimeTravelHours
 	}
 	if in.Access == nil && actual != nil {
 		out.Access = actual.Access
 	}
+	if len(in.Replicas) == 0 && actual != nil && len(actual.Replicas) > 0 {
+		// Preserve existing replicas when spec.replicas is omitted (e.g. adoption).
+		// To drop all secondary replicas, specify only the primary replica in spec.replicas.
+		out.Replicas = cloneReplicas(actual.Replicas)
+	}
+	normalizeReplicaIDs(out.Replicas)
 }

@@ -16,6 +16,7 @@ package mockbigquery
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"sort"
 	"strings"
@@ -24,6 +25,7 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common/httpmux"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common/projects"
@@ -57,7 +59,13 @@ func (s *datasetsServer) GetDataset(ctx context.Context, req *pb.GetDatasetReque
 		obj.MaxTimeTravelHours = &defaultMaxTimeTravelHours
 	}
 
-	return obj, nil
+	resp := proto.CloneOf(obj)
+	view := req.GetDatasetView()
+	if view != "FULL" && view != "BASIC_REPLICA_METADATA_VIEW" {
+		resp.Replicas = nil
+	}
+
+	return resp, nil
 }
 
 func (s *datasetsServer) InsertDataset(ctx context.Context, req *pb.InsertDatasetRequest) (*pb.Dataset, error) {
@@ -71,6 +79,10 @@ func (s *datasetsServer) InsertDataset(ctx context.Context, req *pb.InsertDatase
 	now := time.Now()
 
 	obj := proto.CloneOf(req.GetDataset())
+
+	if obj.GetFailoverReservationId() != "" {
+		return nil, status.Errorf(codes.InvalidArgument, "failover_reservation_id cannot be set during dataset creation; associate it via patch/update after replica backfill completes")
+	}
 
 	if obj.DatasetReference == nil {
 		obj.DatasetReference = &pb.DatasetReference{}
@@ -87,6 +99,13 @@ func (s *datasetsServer) InsertDataset(ctx context.Context, req *pb.InsertDatase
 	}
 	if obj.Type == nil {
 		obj.Type = PtrTo("DEFAULT")
+	}
+	if len(obj.Replicas) > 0 {
+		populatedReplicas, err := populateReplicasOnCreate(obj.GetLocation(), obj.DefaultEncryptionConfiguration != nil, obj.Replicas, now)
+		if err != nil {
+			return nil, err
+		}
+		obj.Replicas = populatedReplicas
 	}
 	if len(obj.Access) == 0 {
 		obj.Access = []*pb.DatasetAccess{
@@ -196,7 +215,7 @@ func (s *datasetsServer) UpdateDataset(ctx context.Context, req *pb.UpdateDatase
 
 	now := time.Now()
 
-	updated := req.GetDataset()
+	updated := proto.CloneOf(req.GetDataset())
 	updated.DatasetReference = existing.DatasetReference
 
 	updated.CreationTime = existing.CreationTime
@@ -209,6 +228,28 @@ func (s *datasetsServer) UpdateDataset(ctx context.Context, req *pb.UpdateDatase
 	}
 	updated.Type = existing.Type
 	updated.SelfLink = PtrTo("https://bigquery.googleapis.com/bigquery/v2/" + name.String())
+
+	if updated.FailoverReservationId != nil && *updated.FailoverReservationId == "" {
+		updated.FailoverReservationId = nil
+	}
+	if len(updated.Replicas) == 0 {
+		updated.Replicas = existing.Replicas
+	} else {
+		mergedReplicas, err := mergeReplicasOnUpdate(existing, updated.Replicas, now)
+		if err != nil {
+			return nil, err
+		}
+		if updated.GetFailoverReservationId() != "" && (len(mergedReplicas) < 2 || droppedAnyExistingReplica(existing.Replicas, mergedReplicas)) {
+			return nil, status.Errorf(codes.InvalidArgument, "cannot drop replicas while failover_reservation_id %q is associated; disassociate it first", updated.GetFailoverReservationId())
+		}
+		updated.Replicas = mergedReplicas
+	}
+	if updated.GetFailoverReservationId() != "" && len(updated.Replicas) < 2 {
+		return nil, status.Errorf(codes.InvalidArgument, "failover_reservation_id requires at least 2 replicas")
+	}
+	if err := applyFailoverReservationURIs(updated.Replicas, updated.GetFailoverReservationId()); err != nil {
+		return nil, err
+	}
 
 	sortAccess(updated)
 
@@ -236,7 +277,7 @@ func (s *datasetsServer) PatchDataset(ctx context.Context, req *pb.PatchDatasetR
 
 	now := time.Now()
 
-	updated := req.GetDataset()
+	updated := proto.CloneOf(req.GetDataset())
 	updated.DatasetReference = existing.DatasetReference
 
 	updated.CreationTime = existing.CreationTime
@@ -250,14 +291,26 @@ func (s *datasetsServer) PatchDataset(ctx context.Context, req *pb.PatchDatasetR
 	if updated.DefaultCollation == nil {
 		updated.DefaultCollation = existing.DefaultCollation
 	}
+	if updated.DefaultEncryptionConfiguration == nil {
+		updated.DefaultEncryptionConfiguration = existing.DefaultEncryptionConfiguration
+	}
 	if updated.DefaultPartitionExpirationMs == nil {
 		updated.DefaultPartitionExpirationMs = existing.DefaultPartitionExpirationMs
+	}
+	if updated.DefaultRoundingMode == nil {
+		updated.DefaultRoundingMode = existing.DefaultRoundingMode
 	}
 	if updated.DefaultTableExpirationMs == nil {
 		updated.DefaultTableExpirationMs = existing.DefaultTableExpirationMs
 	}
 	if updated.Description == nil {
 		updated.Description = existing.Description
+	}
+	if updated.ExternalCatalogDatasetOptions == nil {
+		updated.ExternalCatalogDatasetOptions = existing.ExternalCatalogDatasetOptions
+	}
+	if updated.ExternalDatasetReference == nil {
+		updated.ExternalDatasetReference = existing.ExternalDatasetReference
 	}
 	if updated.MaxTimeTravelHours == nil {
 		if existing.MaxTimeTravelHours != nil {
@@ -275,6 +328,9 @@ func (s *datasetsServer) PatchDataset(ctx context.Context, req *pb.PatchDatasetR
 	if updated.Labels == nil {
 		updated.Labels = existing.Labels
 	}
+	if updated.ResourceTags == nil {
+		updated.ResourceTags = existing.ResourceTags
+	}
 	if updated.Type == nil {
 		updated.Type = existing.Type
 	}
@@ -282,6 +338,32 @@ func (s *datasetsServer) PatchDataset(ctx context.Context, req *pb.PatchDatasetR
 
 	if len(updated.Access) == 0 {
 		updated.Access = existing.Access
+	}
+
+	if updated.FailoverReservationId == nil {
+		updated.FailoverReservationId = existing.FailoverReservationId
+	} else if *updated.FailoverReservationId == "" {
+		updated.FailoverReservationId = nil
+	}
+
+	if len(updated.Replicas) == 0 {
+		updated.Replicas = existing.Replicas
+	} else {
+		mergedReplicas, err := mergeReplicasOnUpdate(existing, updated.Replicas, now)
+		if err != nil {
+			return nil, err
+		}
+		if updated.GetFailoverReservationId() != "" && (len(mergedReplicas) < 2 || droppedAnyExistingReplica(existing.Replicas, mergedReplicas)) {
+			return nil, status.Errorf(codes.InvalidArgument, "cannot drop replicas while failover_reservation_id %q is associated; disassociate it first", updated.GetFailoverReservationId())
+		}
+		updated.Replicas = mergedReplicas
+	}
+
+	if updated.GetFailoverReservationId() != "" && len(updated.Replicas) < 2 {
+		return nil, status.Errorf(codes.InvalidArgument, "failover_reservation_id requires at least 2 replicas")
+	}
+	if err := applyFailoverReservationURIs(updated.Replicas, updated.GetFailoverReservationId()); err != nil {
+		return nil, err
 	}
 
 	sortAccess(updated)
@@ -303,6 +385,20 @@ func (s *datasetsServer) DeleteDataset(ctx context.Context, req *pb.DeleteDatase
 
 	fqn := name.String()
 
+	existing := &pb.Dataset{}
+	if err := s.storage.Get(ctx, fqn, existing); err != nil {
+		if status.Code(err) == codes.NotFound {
+			return nil, status.Errorf(codes.NotFound, "Not found: Dataset %s:%s", name.Project.ID, name.DatasetID)
+		}
+		return nil, err
+	}
+	if existing.GetFailoverReservationId() != "" {
+		return nil, status.Errorf(codes.FailedPrecondition, "cannot delete dataset %s while failover_reservation_id %q is associated", name.DatasetID, existing.GetFailoverReservationId())
+	}
+	if len(existing.Replicas) > 1 {
+		return nil, status.Errorf(codes.FailedPrecondition, "cannot delete dataset %s while secondary replicas exist; drop secondary replicas first", name.DatasetID)
+	}
+
 	deleted := &pb.Dataset{}
 	if err := s.storage.Delete(ctx, fqn, deleted); err != nil {
 		return nil, err
@@ -311,6 +407,239 @@ func (s *datasetsServer) DeleteDataset(ctx context.Context, req *pb.DeleteDatase
 	httpmux.SetStatusCode(ctx, http.StatusNoContent)
 
 	return &empty.Empty{}, nil
+}
+
+func canonicalReplicaLocation(loc string) string {
+	switch strings.ToUpper(loc) {
+	case "US":
+		return "US"
+	case "EU":
+		return "EU"
+	default:
+		return strings.ToLower(loc)
+	}
+}
+
+func computeFailoverReservationURI(failoverReservationID, replicaLocation string) (string, error) {
+	adminProject, reservation, ok := strings.Cut(failoverReservationID, ".")
+	if !ok || adminProject == "" || reservation == "" {
+		return "", status.Errorf(codes.InvalidArgument, "invalid failover_reservation_id %q: expected format {admin_project}.{failover_reservation}", failoverReservationID)
+	}
+	return fmt.Sprintf("projects/%s/locations/%s/reservations/%s", adminProject, canonicalReplicaLocation(replicaLocation), reservation), nil
+}
+
+func findPrimaryReplica(ds *pb.Dataset) *pb.Replica {
+	if ds == nil {
+		return nil
+	}
+	for _, r := range ds.Replicas {
+		if r.GetReplicaState() == "PRIMARY" {
+			return r
+		}
+	}
+	for _, r := range ds.Replicas {
+		if r.GetReplicaState() == "ASSIGNED_PRIMARY" {
+			return r
+		}
+	}
+	for _, r := range ds.Replicas {
+		if strings.EqualFold(r.GetLocation(), ds.GetLocation()) {
+			return r
+		}
+	}
+	return nil
+}
+
+func sortReplicas(replicas []*pb.Replica) {
+	sort.SliceStable(replicas, func(i, j int) bool {
+		li, lj := replicas[i], replicas[j]
+		iPrimary := li.GetReplicaState() == "PRIMARY" || li.GetReplicaState() == "ASSIGNED_PRIMARY"
+		jPrimary := lj.GetReplicaState() == "PRIMARY" || lj.GetReplicaState() == "ASSIGNED_PRIMARY"
+		if iPrimary != jPrimary {
+			return iPrimary
+		}
+		if li.GetId() != lj.GetId() {
+			return li.GetId() < lj.GetId()
+		}
+		return strings.ToLower(li.GetLocation()) < strings.ToLower(lj.GetLocation())
+	})
+}
+
+func populateReplicasOnCreate(datasetLocation string, hasCMEK bool, replicas []*pb.Replica, now time.Time) ([]*pb.Replica, error) {
+	seenIDs := make(map[string]bool, len(replicas))
+	seenLocs := make(map[string]bool, len(replicas))
+	hasPrimary := false
+	ts := timestamppb.New(now)
+
+	out := make([]*pb.Replica, 0, len(replicas))
+	for _, r := range replicas {
+		id := r.GetId()
+		loc := r.GetLocation()
+		if id == "" {
+			return nil, status.Errorf(codes.InvalidArgument, "replica id is required")
+		}
+		if loc == "" {
+			return nil, status.Errorf(codes.InvalidArgument, "replica location is required for replica %q", id)
+		}
+		if seenIDs[id] {
+			return nil, status.Errorf(codes.InvalidArgument, "duplicate replica id %q", id)
+		}
+		seenIDs[id] = true
+
+		lowerLoc := strings.ToLower(loc)
+		if seenLocs[lowerLoc] {
+			return nil, status.Errorf(codes.InvalidArgument, "duplicate replica location %q", loc)
+		}
+		seenLocs[lowerLoc] = true
+
+		if hasCMEK && len(replicas) > 1 && r.GetReplicaOptions().GetDefaultKmsKeyName() == "" {
+			return nil, status.Errorf(codes.InvalidArgument, "replica %q requires replicaOptions.defaultKmsKeyName when dataset has defaultEncryptionConfiguration", id)
+		}
+
+		canonLoc := canonicalReplicaLocation(loc)
+		clone := &pb.Replica{
+			Id:           PtrTo(id),
+			Location:     PtrTo(canonLoc),
+			CreationTime: ts,
+		}
+		if strings.EqualFold(canonLoc, datasetLocation) {
+			hasPrimary = true
+			clone.ReplicaState = PtrTo("PRIMARY")
+			clone.PrimaryAssignmentTime = ts
+			clone.PrimaryAssignmentCompletionTime = ts
+		} else {
+			clone.ReplicaState = PtrTo("SECONDARY")
+			clone.BackfillCompletionTime = ts
+		}
+		out = append(out, clone)
+	}
+
+	if !hasPrimary {
+		return nil, status.Errorf(codes.InvalidArgument, "replicas must include the primary replica matching dataset location %q", datasetLocation)
+	}
+
+	sortReplicas(out)
+	return out, nil
+}
+
+func mergeReplicasOnUpdate(existing *pb.Dataset, incoming []*pb.Replica, now time.Time) ([]*pb.Replica, error) {
+	seenIDs := make(map[string]bool, len(incoming))
+	seenLocs := make(map[string]bool, len(incoming))
+
+	primary := findPrimaryReplica(existing)
+	existingByLoc := make(map[string]*pb.Replica, len(existing.Replicas))
+	for _, r := range existing.Replicas {
+		existingByLoc[strings.ToLower(r.GetLocation())] = r
+	}
+
+	ts := timestamppb.New(now)
+	hasCMEK := existing.DefaultEncryptionConfiguration != nil
+	foundPrimary := false
+
+	out := make([]*pb.Replica, 0, len(incoming))
+	for _, r := range incoming {
+		id := r.GetId()
+		loc := r.GetLocation()
+		if id == "" {
+			return nil, status.Errorf(codes.InvalidArgument, "replica id is required")
+		}
+		if loc == "" {
+			return nil, status.Errorf(codes.InvalidArgument, "replica location is required for replica %q", id)
+		}
+		if seenIDs[id] {
+			return nil, status.Errorf(codes.InvalidArgument, "duplicate replica id %q", id)
+		}
+		seenIDs[id] = true
+
+		lowerLoc := strings.ToLower(loc)
+		if seenLocs[lowerLoc] {
+			return nil, status.Errorf(codes.InvalidArgument, "duplicate replica location %q", loc)
+		}
+		seenLocs[lowerLoc] = true
+
+		canonLoc := canonicalReplicaLocation(loc)
+		if primary != nil && strings.EqualFold(canonLoc, primary.GetLocation()) {
+			if id != primary.GetId() {
+				return nil, status.Errorf(codes.InvalidArgument, "cannot change primary replica id from %q to %q", primary.GetId(), id)
+			}
+			foundPrimary = true
+		} else if primary == nil && strings.EqualFold(canonLoc, existing.GetLocation()) {
+			foundPrimary = true
+		}
+
+		if prev, ok := existingByLoc[lowerLoc]; ok && prev.GetId() == id {
+			preserved := proto.CloneOf(prev)
+			preserved.ReplicaOptions = nil
+			out = append(out, preserved)
+			continue
+		}
+
+		// Newly added replica.
+		if len(existing.Replicas) == 0 && strings.EqualFold(canonLoc, existing.GetLocation()) {
+			creationTS := ts
+			if existing.CreationTime != nil {
+				creationTS = timestamppb.New(time.UnixMilli(existing.GetCreationTime()))
+			}
+			out = append(out, &pb.Replica{
+				Id:                              PtrTo(id),
+				Location:                        PtrTo(canonLoc),
+				ReplicaState:                    PtrTo("PRIMARY"),
+				CreationTime:                    creationTS,
+				PrimaryAssignmentTime:           creationTS,
+				PrimaryAssignmentCompletionTime: creationTS,
+			})
+			continue
+		}
+
+		if hasCMEK && r.GetReplicaOptions().GetDefaultKmsKeyName() == "" {
+			return nil, status.Errorf(codes.InvalidArgument, "new replica %q requires replicaOptions.defaultKmsKeyName when dataset has defaultEncryptionConfiguration", id)
+		}
+		out = append(out, &pb.Replica{
+			Id:                     PtrTo(id),
+			Location:               PtrTo(canonLoc),
+			ReplicaState:           PtrTo("SECONDARY"),
+			CreationTime:           ts,
+			BackfillCompletionTime: ts,
+		})
+	}
+
+	if !foundPrimary {
+		if primary != nil {
+			return nil, status.Errorf(codes.InvalidArgument, "cannot drop primary replica %q in location %q", primary.GetId(), primary.GetLocation())
+		}
+		return nil, status.Errorf(codes.InvalidArgument, "replicas must include the primary replica matching dataset location %q", existing.GetLocation())
+	}
+
+	sortReplicas(out)
+	return out, nil
+}
+
+func droppedAnyExistingReplica(existing, merged []*pb.Replica) bool {
+	mergedKeys := make(map[string]bool, len(merged))
+	for _, r := range merged {
+		mergedKeys[r.GetId()+"|"+strings.ToLower(r.GetLocation())] = true
+	}
+	for _, r := range existing {
+		if !mergedKeys[r.GetId()+"|"+strings.ToLower(r.GetLocation())] {
+			return true
+		}
+	}
+	return false
+}
+
+func applyFailoverReservationURIs(replicas []*pb.Replica, failoverReservationID string) error {
+	for _, r := range replicas {
+		if failoverReservationID == "" {
+			r.FailoverReservationUri = nil
+			continue
+		}
+		uri, err := computeFailoverReservationURI(failoverReservationID, r.GetLocation())
+		if err != nil {
+			return err
+		}
+		r.FailoverReservationUri = PtrTo(uri)
+	}
+	return nil
 }
 
 type datasetName struct {
