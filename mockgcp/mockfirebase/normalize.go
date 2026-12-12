@@ -23,6 +23,10 @@ import (
 var _ mockgcpregistry.SupportsNormalization = &MockService{}
 
 func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.NormalizingVisitor) {
+	if !strings.Contains(url, "firebase.googleapis.com") {
+		return
+	}
+
 	replacements.ReplacePath(".expireTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".apiKeyId", "6d1ee53e-9817-4331-ac63-7fdfba6d5e07")
 	replacements.ReplacePath(".webId", "MGEzYWJkY2EtZDQ3OS00Y2VjLTgxNjktNzA1YTdhOTZjY2E4")

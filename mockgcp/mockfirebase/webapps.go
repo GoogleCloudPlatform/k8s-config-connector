@@ -37,30 +37,6 @@ type webAppsServer struct {
 	pb.UnimplementedProjectsWebAppsServerServer
 }
 
-type webAppName struct {
-	Project *projects.ProjectData
-	AppID   string
-}
-
-func (n *webAppName) String() string {
-	return fmt.Sprintf("projects/%s/webApps/%s", n.Project.ID, n.AppID)
-}
-
-func (s *MockService) parseWebAppName(name string) (*webAppName, error) {
-	tokens := strings.Split(name, "/")
-	if len(tokens) == 4 && tokens[0] == "projects" && tokens[2] == "webApps" {
-		project, err := s.Projects.GetProjectByIDOrNumber(tokens[1])
-		if err != nil {
-			return nil, err
-		}
-		return &webAppName{
-			Project: project,
-			AppID:   tokens[3],
-		}, nil
-	}
-	return nil, status.Errorf(codes.InvalidArgument, "invalid web app name %q", name)
-}
-
 func (s *webAppsServer) GetProjectsWebApp(ctx context.Context, req *pb.GetProjectsWebAppRequest) (*pb.WebApp, error) {
 	name, err := s.parseWebAppName(req.GetName())
 	if err != nil {
@@ -136,7 +112,21 @@ func (s *webAppsServer) PatchProjectsWebApp(ctx context.Context, req *pb.PatchPr
 	}
 
 	patch := req.GetProjectsWebApp()
-	if patch != nil {
+	if patch == nil {
+		patch = &pb.WebApp{}
+	}
+
+	var paths []string
+	if mask := req.GetUpdateMask(); mask != "" {
+		for _, p := range strings.Split(mask, ",") {
+			p = strings.TrimSpace(p)
+			if p != "" {
+				paths = append(paths, p)
+			}
+		}
+	}
+
+	if len(paths) == 0 {
 		if patch.DisplayName != nil {
 			obj.DisplayName = patch.DisplayName
 		}
@@ -145,6 +135,19 @@ func (s *webAppsServer) PatchProjectsWebApp(ctx context.Context, req *pb.PatchPr
 		}
 		if patch.ApiKeyId != nil {
 			obj.ApiKeyId = patch.ApiKeyId
+		}
+	} else {
+		for _, path := range paths {
+			switch path {
+			case "displayName", "display_name":
+				obj.DisplayName = patch.DisplayName
+			case "appUrls", "app_urls":
+				obj.AppUrls = patch.AppUrls
+			case "apiKeyId", "api_key_id":
+				obj.ApiKeyId = patch.ApiKeyId
+			default:
+				return nil, status.Errorf(codes.InvalidArgument, "field %q is not supported in update_mask", path)
+			}
 		}
 	}
 
@@ -177,4 +180,28 @@ func (s *webAppsServer) DeleteProjectsWebApp(ctx context.Context, req *pb.Delete
 		Done:     true,
 		Metadata: metadataAny,
 	}, nil
+}
+
+type webAppName struct {
+	Project *projects.ProjectData
+	AppID   string
+}
+
+func (n *webAppName) String() string {
+	return fmt.Sprintf("projects/%s/webApps/%s", n.Project.ID, n.AppID)
+}
+
+func (s *MockService) parseWebAppName(name string) (*webAppName, error) {
+	tokens := strings.Split(name, "/")
+	if len(tokens) == 4 && tokens[0] == "projects" && tokens[2] == "webApps" {
+		project, err := s.Projects.GetProjectByIDOrNumber(tokens[1])
+		if err != nil {
+			return nil, err
+		}
+		return &webAppName{
+			Project: project,
+			AppID:   tokens[3],
+		}, nil
+	}
+	return nil, status.Errorf(codes.InvalidArgument, "invalid web app name %q", name)
 }

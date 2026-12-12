@@ -37,30 +37,6 @@ type androidAppsServer struct {
 	pb.UnimplementedProjectsAndroidAppsServerServer
 }
 
-type androidAppName struct {
-	Project *projects.ProjectData
-	AppID   string
-}
-
-func (n *androidAppName) String() string {
-	return fmt.Sprintf("projects/%s/androidApps/%s", n.Project.ID, n.AppID)
-}
-
-func (s *MockService) parseAndroidAppName(name string) (*androidAppName, error) {
-	tokens := strings.Split(name, "/")
-	if len(tokens) == 4 && tokens[0] == "projects" && tokens[2] == "androidApps" {
-		project, err := s.Projects.GetProjectByIDOrNumber(tokens[1])
-		if err != nil {
-			return nil, err
-		}
-		return &androidAppName{
-			Project: project,
-			AppID:   tokens[3],
-		}, nil
-	}
-	return nil, status.Errorf(codes.InvalidArgument, "invalid android app name %q", name)
-}
-
 func (s *androidAppsServer) GetProjectsAndroidApp(ctx context.Context, req *pb.GetProjectsAndroidAppRequest) (*pb.AndroidApp, error) {
 	name, err := s.parseAndroidAppName(req.GetName())
 	if err != nil {
@@ -135,7 +111,21 @@ func (s *androidAppsServer) PatchProjectsAndroidApp(ctx context.Context, req *pb
 	}
 
 	patch := req.GetProjectsAndroidApp()
-	if patch != nil {
+	if patch == nil {
+		patch = &pb.AndroidApp{}
+	}
+
+	var paths []string
+	if mask := req.GetUpdateMask(); mask != "" {
+		for _, p := range strings.Split(mask, ",") {
+			p = strings.TrimSpace(p)
+			if p != "" {
+				paths = append(paths, p)
+			}
+		}
+	}
+
+	if len(paths) == 0 {
 		if patch.DisplayName != nil {
 			obj.DisplayName = patch.DisplayName
 		}
@@ -147,6 +137,21 @@ func (s *androidAppsServer) PatchProjectsAndroidApp(ctx context.Context, req *pb
 		}
 		if patch.ApiKeyId != nil {
 			obj.ApiKeyId = patch.ApiKeyId
+		}
+	} else {
+		for _, path := range paths {
+			switch path {
+			case "displayName", "display_name":
+				obj.DisplayName = patch.DisplayName
+			case "sha1Hashes", "sha1_hashes":
+				obj.Sha1Hashes = patch.Sha1Hashes
+			case "sha256Hashes", "sha256_hashes":
+				obj.Sha256Hashes = patch.Sha256Hashes
+			case "apiKeyId", "api_key_id":
+				obj.ApiKeyId = patch.ApiKeyId
+			default:
+				return nil, status.Errorf(codes.InvalidArgument, "field %q is not supported in update_mask", path)
+			}
 		}
 	}
 
@@ -179,4 +184,28 @@ func (s *androidAppsServer) DeleteProjectsAndroidApp(ctx context.Context, req *p
 		Done:     true,
 		Metadata: metadataAny,
 	}, nil
+}
+
+type androidAppName struct {
+	Project *projects.ProjectData
+	AppID   string
+}
+
+func (n *androidAppName) String() string {
+	return fmt.Sprintf("projects/%s/androidApps/%s", n.Project.ID, n.AppID)
+}
+
+func (s *MockService) parseAndroidAppName(name string) (*androidAppName, error) {
+	tokens := strings.Split(name, "/")
+	if len(tokens) == 4 && tokens[0] == "projects" && tokens[2] == "androidApps" {
+		project, err := s.Projects.GetProjectByIDOrNumber(tokens[1])
+		if err != nil {
+			return nil, err
+		}
+		return &androidAppName{
+			Project: project,
+			AppID:   tokens[3],
+		}, nil
+	}
+	return nil, status.Errorf(codes.InvalidArgument, "invalid android app name %q", name)
 }

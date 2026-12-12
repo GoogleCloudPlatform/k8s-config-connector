@@ -135,7 +135,7 @@ func (s *ProjectsLocationsInstancesServer) DeleteProjectsLocationsInstance(ctx c
 
 	fqn := name.String()
 	oldObj := &pb.DatabaseInstance{}
-	if err := s.storage.Delete(ctx, fqn, oldObj); err != nil {
+	if err := s.storage.Get(ctx, fqn, oldObj); err != nil {
 		if status.Code(err) == codes.NotFound {
 			return nil, status.Errorf(codes.NotFound, "Namespace does not exist.")
 		}
@@ -144,6 +144,10 @@ func (s *ProjectsLocationsInstancesServer) DeleteProjectsLocationsInstance(ctx c
 
 	deleted := "DELETED"
 	oldObj.State = &deleted
+
+	if err := s.storage.Update(ctx, fqn, oldObj); err != nil {
+		return nil, err
+	}
 
 	return oldObj, nil
 }
@@ -209,7 +213,12 @@ func (s *MockService) populateDefaultsForInstance(obj *pb.DatabaseInstance, name
 	}
 
 	if obj.DatabaseUrl == nil {
-		dbURL := fmt.Sprintf("https://%s.firebaseio.com", name.InstanceID)
+		var dbURL string
+		if name.Location == "us-central1" {
+			dbURL = fmt.Sprintf("https://%s.firebaseio.com", name.InstanceID)
+		} else {
+			dbURL = fmt.Sprintf("https://%s.%s.firebasedatabase.app", name.InstanceID, name.Location)
+		}
 		obj.DatabaseUrl = &dbURL
 	}
 

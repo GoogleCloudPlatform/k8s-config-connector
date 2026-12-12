@@ -14,7 +14,6 @@ This journal documents the findings and design decisions while matching real GCP
    - `firebasedatabase.googleapis.com` was enabled via `gcloud services enable firebasedatabase.googleapis.com --project cnrm-barni-4`.
    - Real GCP rejects database IDs starting with `firebase` ("Database id cannot use the reserved prefix 'firebase'"). The fixture was updated to use `resourceID: rtdb${uniqueId}`.
    - For `FirebaseWebApp`, `deletionPolicy` was omitted so desired matches actual and no spurious update diff occurs during re-reconciliation.
-   - Fixed `protovalidate.go` V7 check: when a proto package is not present in `.build/googleapis.pb` (e.g. discovery-doc APIs returning internal `@type` strings), unknown `@type` is not treated as a schema violation if the package is not in the descriptor registry.
 
 3. **MockGCP Implementation**:
    - `mockgcp/mockfirebase`: Extended with `ProjectsAndroidAppsServer` and `ProjectsWebAppsServer`.
