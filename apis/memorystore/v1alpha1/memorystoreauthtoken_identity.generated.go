@@ -24,6 +24,7 @@ package v1alpha1
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/identity"
@@ -80,35 +81,19 @@ func getIdentityFromMemorystoreAuthTokenSpec(ctx context.Context, reader client.
 		return nil, fmt.Errorf("cannot resolve resource ID: %w", err)
 	}
 
-	projectID, err := refs.ResolveProjectID(ctx, reader, obj)
-	if err != nil {
-		return nil, fmt.Errorf("cannot resolve project: %w", err)
+	if obj.Spec.ParentRef == nil {
+		return nil, fmt.Errorf("spec.parentRef is required")
 	}
-
-	location, err := refs.GetLocation(obj)
-	if err != nil {
-		return nil, fmt.Errorf("cannot resolve location: %w", err)
+	parentRef := *obj.Spec.ParentRef
+	if err := parentRef.Normalize(ctx, reader, obj.GetNamespace()); err != nil {
+		return nil, fmt.Errorf("resolving spec.parentRef: %w", err)
 	}
-
-	// +kcc:guess reason=identity-root-unknown
-	instance := ""
-	if instance == "" {
-		return nil, fmt.Errorf("cannot resolve instance for MemorystoreAuthToken")
+	parsed := &MemorystoreAuthTokenIdentity{}
+	if err := parsed.FromExternal(strings.TrimSuffix(parentRef.GetExternal(), "/") + "/authTokens" + "/" + resourceID); err != nil {
+		return nil, fmt.Errorf("parsing spec.parentRef external=%q: %w", parentRef.GetExternal(), err)
 	}
-
-	// +kcc:guess reason=identity-root-unknown
-	tokenAuthUser := ""
-	if tokenAuthUser == "" {
-		return nil, fmt.Errorf("cannot resolve token_auth_user for MemorystoreAuthToken")
-	}
-
-	return &MemorystoreAuthTokenIdentity{
-		Project:       projectID,
-		Location:      location,
-		Instance:      instance,
-		TokenAuthUser: tokenAuthUser,
-		AuthToken:     resourceID,
-	}, nil
+	parsed.AuthToken = resourceID
+	return parsed, nil
 }
 
 func (obj *MemorystoreAuthToken) GetIdentity(ctx context.Context, reader client.Reader) (identity.Identity, error) {
