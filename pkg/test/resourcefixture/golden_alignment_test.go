@@ -1005,8 +1005,16 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		}
 
 		// SpannerInstance specific fields to normalize alignment differences between mock and real GCP responses
-		delete(v, "resourceLocation")
-		delete(v, "freeInstanceMetadata")
+		isSpannerInstance := false
+		if cfg, ok := v["config"].(string); ok && strings.Contains(cfg, "/instanceConfigs/") {
+			isSpannerInstance = true
+		} else if _, hasReplicaCap := v["replicaComputeCapacity"]; hasReplicaCap {
+			isSpannerInstance = true
+		}
+		if isSpannerInstance {
+			delete(v, "resourceLocation")
+			delete(v, "freeInstanceMetadata")
+		}
 
 		// SQLInstance specific fields to normalize alignment differences between mock and real GCP responses
 		delete(v, "databaseInstalledVersion")
