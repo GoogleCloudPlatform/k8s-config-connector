@@ -41,6 +41,14 @@
   4. `RedisTokenAuthUser` has no mutable spec fields and no GCP update RPC. `Update` verifies no declared fields have changed via `common.CompareGreenfieldSpec` and updates `status.ExternalRef` and `status.ObservedState`.
   5. Added `"google.cloud.redis.cluster.v1.Cluster"` to the `discardUnknown` switch in `unmarshalDynamicJSON` in `pkg/test/httplogreport/validator/protovalidate.go` because Real GCP responses for RedisCluster return the field `effectiveMaintenanceVersion`, which is absent in vendored proto descriptors.
 
+### [2026-12-12] Prepopulating RedisAuthToken
+- **Context**: Prepopulating direct KRM types, identity, reference, and judgement queue for `RedisAuthToken` using `google.cloud.redis.cluster.v1` and `--prepopulate-resource`.
+- **Learnings & Observations**:
+  1. `AuthToken` in `google.cloud.redis.cluster.v1` is defined in `google/cloud/redis/cluster/v1/cloud_redis_cluster.proto` with resource pattern `projects/{project}/locations/{location}/clusters/{cluster}/tokenAuthUsers/{token_auth_user}/authTokens/{auth_token}`.
+  2. Because the API uses custom RPCs (`AddAuthToken`) rather than standard `CreateAuthToken`/`UpdateAuthToken`, `--allow-non-declarative` was passed to `generate-types` in `apis/redis/generate.sh`.
+  3. Added `RedisAuthToken` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  4. Synchronized `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+
 
 
 
