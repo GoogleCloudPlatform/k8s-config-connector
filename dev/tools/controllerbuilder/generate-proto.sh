@@ -189,11 +189,30 @@ if ! grep -q "autoscaling_target_total_cpu_utilization_percent" google/spanner/a
   sed -i '/int32 storage_utilization_percent = 2/,/;/ s/;/;\n    int32 total_cpu_utilization_percent = 4;/' google/spanner/admin/instance/v1/spanner_instance_admin.proto
   sed -i '/autoscaling_target_high_priority_cpu_utilization_percent = 2/,/;/ s/;/;\n      int32 autoscaling_target_total_cpu_utilization_percent = 4;\n      bool disable_high_priority_cpu_autoscaling = 5;\n      bool disable_total_cpu_autoscaling = 6;/' google/spanner/admin/instance/v1/spanner_instance_admin.proto
 fi
+if ! grep -q "enum ReplicaType" google/spanner/admin/instance/v1/common.proto; then
+cat >> google/spanner/admin/instance/v1/common.proto <<EOF
+
+// Indicates the type of replica.
+enum ReplicaType {
+  // Not specified.
+  REPLICA_TYPE_UNSPECIFIED = 0;
+
+  // Read-write replicas support both reads and writes.
+  READ_WRITE = 1;
+
+  // Read-only replicas only support reads (not writes).
+  READ_ONLY = 2;
+
+  // Witness replicas don't support reads but do participate in voting to commit writes.
+  WITNESS = 3;
+}
+EOF
+fi
 if ! grep -q "replica_type" google/spanner/admin/instance/v1/common.proto; then
-  sed -i '/string location = 1/a \ \ int32 replica_type = 2;' google/spanner/admin/instance/v1/common.proto
+  sed -i '/string location = 1/a \ \ ReplicaType replica_type = 2;' google/spanner/admin/instance/v1/common.proto
 fi
 if ! grep -q "resource_location" google/spanner/admin/instance/v1/spanner_instance_admin.proto; then
-  sed -i '/default_backup_schedule_type = 23/,/;/ s/;/;\n  string resource_location = 21;/' google/spanner/admin/instance/v1/spanner_instance_admin.proto
+  sed -i '/default_backup_schedule_type = 23/,/;/ s/;/;\n  string resource_location = 22;/' google/spanner/admin/instance/v1/spanner_instance_admin.proto
 fi
 
 # Patch compute v1 compute.proto to include SecurityPolicyAssociation (which exists in apiv1/computepb) if missing

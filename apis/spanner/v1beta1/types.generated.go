@@ -143,22 +143,28 @@ type IncrementalBackupSpec struct {
 
 // +kcc:proto=google.spanner.admin.instance.v1.AutoscalingConfig.AutoscalingTargets
 type AutoscalingConfig_AutoscalingTargets struct {
-	// Required. The target high priority cpu utilization percentage that the
+	// Optional. The target high priority cpu utilization percentage that the
 	//  autoscaler should be trying to achieve for the instance. This number is
 	//  on a scale from 0 (no utilization) to 100 (full utilization). The valid
-	//  range is [10, 90] inclusive.
+	//  range is [10, 90] inclusive. If not specified or set to 0, the autoscaler
+	//  skips scaling based on high priority CPU utilization.
 	HighPriorityCpuUtilizationPercent *int32 `json:"highPriorityCpuUtilizationPercent,omitempty"`
 
 	// Required. The target storage utilization percentage that the autoscaler
 	//  should be trying to achieve for the instance. This number is on a scale
 	//  from 0 (no utilization) to 100 (full utilization). The valid range is
-	//  [10, 100] inclusive.
+	//  [10, 99] inclusive.
 	StorageUtilizationPercent *int32 `json:"storageUtilizationPercent,omitempty"`
 
-	// Optional. The target total cpu utilization percentage that the autoscaler
+	// Optional. The target total CPU utilization percentage that the autoscaler
 	//  should be trying to achieve for the instance. This number is on a scale
 	//  from 0 (no utilization) to 100 (full utilization). The valid range is
-	//  [10, 90] inclusive.
+	//  [10, 90] inclusive. If not specified or set to 0, the autoscaler skips
+	//  scaling based on total CPU utilization. If both
+	//  `high_priority_cpu_utilization_percent` and
+	//  `total_cpu_utilization_percent` are specified, the autoscaler provisions
+	//  the larger of the two required compute capacities to satisfy both
+	//  targets.
 	TotalCPUUtilizationPercent *int32 `json:"totalCPUUtilizationPercent,omitempty"`
 }
 

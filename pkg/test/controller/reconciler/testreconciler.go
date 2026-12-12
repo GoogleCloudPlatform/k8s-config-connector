@@ -258,7 +258,7 @@ func ReconcilerTypeForObject(u *unstructured.Unstructured, c client.Client) (k8s
 			if err := runtime.DefaultUnstructuredConverter.FromUnstructured(u.Object, &obj); err != nil {
 				return "", fmt.Errorf("error converting to %T: %w", obj, err)
 			}
-			if obj.Spec.DefaultBackupScheduleType != nil || obj.Spec.Labels != nil || obj.Spec.Edition != nil || obj.Spec.AutoscalingConfig != nil {
+			if obj.Spec.DefaultBackupScheduleType != nil || obj.Spec.Labels != nil || obj.Spec.Edition != nil || obj.Spec.AutoscalingConfig != nil || obj.Spec.InstanceType != nil {
 				return k8s.ReconcilerTypeDirect, nil
 			}
 		}
