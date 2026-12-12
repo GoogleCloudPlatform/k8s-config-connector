@@ -87,6 +87,7 @@ func (s *generativeQuestionServer) UpdateGenerativeQuestionsFeatureConfig(ctx co
 			return nil, err
 		}
 	} else {
+		// TODO: proto3 zero-value gap: checking against non-zero values prevents resetting fields to proto3 zero values (e.g. featureEnabled: false, minimumProducts: 0)
 		if featureConfig.FeatureEnabled {
 			updated.FeatureEnabled = featureConfig.FeatureEnabled
 		}
