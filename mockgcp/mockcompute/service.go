@@ -162,6 +162,7 @@ func (s *MockService) Register(grpcServer *grpc.Server) {
 	pb.RegisterLicensesServer(grpcServer, &LicensesV1{MockService: s})
 	pb.RegisterInstanceSettingsServiceServer(grpcServer, &instanceSettingsV1{MockService: s})
 	pb.RegisterSnapshotSettingsServiceServer(grpcServer, &SnapshotSettingsV1{MockService: s})
+	pb.RegisterPreviewFeaturesServer(grpcServer, &PreviewFeaturesV1{MockService: s})
 }
 
 func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (http.Handler, error) {
@@ -424,6 +425,9 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 		return nil, err
 	}
 	if err := pb.RegisterSnapshotSettingsServiceHandler(ctx, mux.ServeMux, conn); err != nil {
+		return nil, err
+	}
+	if err := pb.RegisterPreviewFeaturesHandler(ctx, mux.ServeMux, conn); err != nil {
 		return nil, err
 	}
 	if err := RegisterZoneVmExtensionPoliciesHandler(ctx, mux.ServeMux, &ZoneVmExtensionPoliciesV1{MockService: s}); err != nil {

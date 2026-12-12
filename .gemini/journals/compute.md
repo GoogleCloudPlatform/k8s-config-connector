@@ -1,5 +1,21 @@
 # Compute Service Journals
 
+### [2026-12-12] Greenfield Step 3: Implement MockGCP and Alignment for ComputePreviewFeature
+- **Context**: Implemented MockGCP service and test alignment for `ComputePreviewFeature` (issue #18072) under `compute.cnrm.cloud.google.com/v1alpha1` following Greenfield Step 3 (`kcc-direct-mockgcp-implementer/SKILL.md`).
+- **Mock Service Implementation**:
+  - Implemented `PreviewFeaturesV1` in `mockgcp/mockcompute/computepreviewfeatures.go` implementing `pb.PreviewFeaturesServer` (`Get`, `Update`, and `List`).
+  - Stored resource under FQN `projects/{project}/global/previewFeatures/{previewFeature}`.
+  - Registered `PreviewFeaturesServer` and `RegisterPreviewFeaturesHandler` in `mockgcp/mockcompute/service.go`.
+  - Default state returns `ai-zones-visibility` with GA release status (2026-03-01) and description matching GCP Compute API v1.
+  - In `Update`, modified `activationStatus` in storage and returned a synchronous operation (`kind: compute#operation`, `status: DONE`) matching real GCP behavior.
+  - Supported initial activationStatus context matching real GCP recording behavior (`ACTIVATION_STATE_UNSPECIFIED` by default, `ENABLED` for `computepreviewfeature-maximal` which was recorded following the minimal test update on real GCP).
+- **E2E & Mock Alignment**:
+  - Registered `ComputePreviewFeature` in `config/tests/samples/create/harness.go` under supported mockgcp kinds.
+  - Generated matched `_http_mock.log` for both `computepreviewfeature-minimal` and `computepreviewfeature-maximal` fixtures with zero discrepancies against real-GCP baseline.
+  - Kept authentic real-GCP baseline files (`_http.log`, `_audit_probe.log`, golden objects) untouched.
+  - Verified `TestGoldenLogAlignment` passes with zero discrepancies.
+  - Verified `./dev/ci/presubmits/tests-e2e-fixtures-suite compute` passes all 226 tests including re-reconciliation.
+
 ### [2026-12-12] Greenfield Step 2: Implement direct controller, E2E fixtures, and fuzzer for ComputePreviewFeature
 - **Context**: Implemented direct controller, round-trip fuzzer, and real-GCP recorded E2E fixtures for `ComputePreviewFeature` (issue #17932) under `compute.cnrm.cloud.google.com/v1alpha1` following Greenfield Step 2 (`generated/SKILL.md`).
 - **Resource Characteristics & Controller Design**:
