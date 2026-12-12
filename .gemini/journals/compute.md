@@ -1,5 +1,19 @@
 # Compute Service Journals
 
+### [2026-12-12] Greenfield Step 3: Implement MockGCP and Alignment for ComputeSnapshotSetting
+- **Context**: Implemented MockGCP service and test alignment for `ComputeSnapshotSetting` (issue #17990) under `compute.cnrm.cloud.google.com/v1alpha1` following Greenfield Step 3 (`kcc-direct-mockgcp-implementer/SKILL.md`).
+- **Mock Service Implementation**:
+  - Implemented `SnapshotSettingsV1` in `mockgcp/mockcompute/computesnapshotsettings.go` implementing `pb.SnapshotSettingsServiceServer` (`Get` and `Patch`).
+  - Stored resource under FQN `projects/{project}/global/snapshotSettings`.
+  - Default state returns `storageLocation.policy = "NEAREST_MULTI_REGION"`.
+  - In `Patch`, cloned existing settings, applied `snapshotSettingsResource.storageLocation`, and triggered a global long-running operation (`startGlobalLRO`) with `operationType: "update"`.
+  - Handled `accessLocation: {}` returned by Compute Engine REST API via HTTP response capture in `mockgcp/mockcompute/service.go`.
+- **E2E & Mock Alignment**:
+  - Registered `ComputeSnapshotSetting` in `config/tests/samples/create/harness.go` under supported mockgcp kinds.
+  - Successfully generated matched `_http_mock.log` for both `computesnapshotsetting-minimal` and `computesnapshotsetting-maximal` fixtures.
+  - Kept authentic real-GCP baseline files (`_http.log`, golden objects) untouched.
+  - Verified `./dev/ci/presubmits/tests-e2e-fixtures-suite compute` passes all 222 tests including re-reconciliation.
+
 ### [2026-12-12] Greenfield Step 2: Implement direct controller, E2E fixtures, and fuzzer for ComputeInstanceSetting
 - **Context**: Implemented direct controller, round-trip fuzzer, and real-GCP recorded E2E fixtures for `ComputeInstanceSetting` (issue #17956) under `apis/compute/v1alpha1/` following Greenfield Step 2 (`generated/SKILL.md`).
 - **Implementation & Controller Design**:
