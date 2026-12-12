@@ -288,7 +288,7 @@ func (d *Data) IsNonDeletable() bool {
 		"BigQueryJob", "BigQueryReservationBIReservation", "BinaryAuthorizationPolicy",
 		"CCInsightsSetting",
 		"CloudBuildBuild", "CloudDeployRelease",
-		"ComputeProjectMetadata", "ComputeSharedVPCHostProject",
+		"ComputePreviewFeature", "ComputeProjectMetadata", "ComputeSharedVPCHostProject",
 		"ConfigAutoMigrationConfig",
 		"DataflowFlexTemplateJob", "DataflowJob",
 		"DataformConfig",
