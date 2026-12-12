@@ -319,6 +319,7 @@ func (d *Data) IsNonDeletable() bool {
 		"SpeechConfig",
 		"TasksCMEKConfig",
 		"TestingTestMatrix",
+		"ServiceManagementRollout",
 		"VMwareEngineDNSBindPermission":
 		return true
 	}

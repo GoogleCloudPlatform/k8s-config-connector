@@ -1650,6 +1650,20 @@ func TestGoldenIdentitiesYamlFiles(t *testing.T) {
 				}
 			}
 
+			// Inject status.externalRef for ServiceManagementManagedService to simulate a reconciled service in static unit tests.
+			if u.GetKind() == "ServiceManagementManagedService" && u.GroupVersionKind().Group == "servicemanagement.cnrm.cloud.google.com" {
+				if extRef, ok, _ := unstructured.NestedString(u.Object, "status", "externalRef"); !ok || extRef == "" {
+					serviceID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+					if serviceID == "" {
+						serviceID = u.GetName()
+					}
+					extRef := fmt.Sprintf("services/%s", serviceID)
+					if err := unstructured.SetNestedField(u.Object, extRef, "status", "externalRef"); err != nil {
+						t.Fatalf("failed to inject status.externalRef for ServiceManagementManagedService %s: %v", u.GetName(), err)
+					}
+				}
+			}
+
 			// If the identity is server-generated, and not specified, inject a spec.resourceID value.
 			gk := u.GroupVersionKind().GroupKind()
 			if obj, err := kccscheme.NewObject(gk); err == nil {

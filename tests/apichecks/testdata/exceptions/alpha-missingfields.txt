@@ -9041,8 +9041,6 @@
 [missing_field] crd=securityposturepostures.securityposture.cnrm.cloud.google.com version=v1alpha1: field ".spec.policySets[].policySetID" is not set in unstructured objects
 [missing_field] crd=securityposturepostures.securityposture.cnrm.cloud.google.com version=v1alpha1: field ".spec.state" is not set in unstructured objects
 [missing_field] crd=servicemanagementrollouts.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.deleteServiceStrategy" is not set in unstructured objects
-[missing_field] crd=servicemanagementrollouts.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.parentRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=servicemanagementrollouts.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.trafficPercentStrategy" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.apis[].methods[].name" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.apis[].methods[].options[].name" is not set in unstructured objects
 [missing_field] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.apis[].methods[].options[].value.typeURL" is not set in unstructured objects
