@@ -1,0 +1,49 @@
+[
+  {
+    "controller": "tf",
+    "isNewObject": true,
+    "resource": "DialogflowCXEntityType/dialogflowcxentitytype-minimal-${uniqueId}",
+    "fields": [
+      {
+        "id": "display_name",
+        "old": "",
+        "new": "entitytype-min-${uniqueId}"
+      },
+      {
+        "id": "entities.#",
+        "old": "",
+        "new": "1"
+      },
+      {
+        "id": "entities.0.synonyms.#",
+        "old": "",
+        "new": "1"
+      },
+      {
+        "id": "entities.0.synonyms.0",
+        "old": "",
+        "new": "synonym1"
+      },
+      {
+        "id": "entities.0.value",
+        "old": "",
+        "new": "value1"
+      },
+      {
+        "id": "kind",
+        "old": "",
+        "new": "KIND_MAP"
+      },
+      {
+        "id": "name",
+        "old": "",
+        "new": ""
+      },
+      {
+        "id": "parent",
+        "old": "",
+        "new": "projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf"
+      }
+    ]
+  }
+]
