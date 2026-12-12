@@ -133,6 +133,16 @@
   4. Parent `ManagedKafkaSchemaRegistry` naming: GCP `SchemaRegistry` IDs do not allow hyphens `-`. Ensured test dependency resource names use `managedkafkaschemaregistry${uniqueId}` without hyphens.
   5. Both minimal and maximal fixtures recorded against real GCP with `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`, passing 7/7 HTTP Lifecycle checks cleanly. Round-trip fuzzer verified.
 
+### [2026-12-12] ManagedKafkaSchemaMode MockGCP Implementation and Alignment
+- **Context**: Greenfield Step 3 implementation of MockGCP and alignment for `ManagedKafkaSchemaMode`.
+- **Details**:
+  1. Implemented `GetSchemaMode`, `UpdateSchemaMode`, and `DeleteSchemaMode` in `mockgcp/mockmanagedkafka/schemamode.go` on `managedKafkaSchemaRegistry`.
+  2. Implemented parent `SchemaRegistry` existence validation returning `codes.NotFound` when parent schema registry does not exist.
+  3. `GetSchemaMode`, `UpdateSchemaMode`, and `DeleteSchemaMode` store and retrieve `schemaregistrypb.SchemaMode`, returning exact GCP-aligned status codes and payloads.
+  4. Registered `ManagedKafkaSchemaMode` under `ShouldRunOnMockGCP` in `config/tests/samples/create/harness.go`.
+  5. Generated `_http_mock.log` files and confirmed zero discrepancies against real GCP golden logs in both minimal and maximal fixtures (`TestGoldenLogAlignment` and mock E2E fixtures presubmit pass with zero errors).
+
+
 
 
 
