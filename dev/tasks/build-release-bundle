@@ -152,6 +152,7 @@ BLOCKED_KINDS=(
     "ComputeHealthCheckService"
     "ComputeInstanceGroupManagerResizeRequest"
     "ComputeInstanceSetting"
+    "ComputeNamedSet"
     "ComputeNotificationEndpoint"
     "ComputePreviewFeature"
     "ComputePublicAdvertisedPrefix"

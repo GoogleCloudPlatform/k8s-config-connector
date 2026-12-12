@@ -42,6 +42,7 @@ func AcceleratorConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Acce
 	out.AcceleratorType = in.AcceleratorType
 	return out
 }
+
 func AcceleratorConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.AcceleratorConfig) *pb.AcceleratorConfig {
 	if in == nil {
 		return nil
@@ -51,6 +52,7 @@ func AcceleratorConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomput
 	out.AcceleratorType = in.AcceleratorType
 	return out
 }
+
 func AllocationAggregateReservation_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AllocationAggregateReservation) *krmcomputev1alpha1.AllocationAggregateReservation {
 	if in == nil {
 		return nil
@@ -62,6 +64,7 @@ func AllocationAggregateReservation_v1alpha1_FromProto(mapCtx *direct.MapContext
 	out.WorkloadType = in.WorkloadType
 	return out
 }
+
 func AllocationAggregateReservation_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.AllocationAggregateReservation) *pb.AllocationAggregateReservation {
 	if in == nil {
 		return nil
@@ -73,6 +76,7 @@ func AllocationAggregateReservation_v1alpha1_ToProto(mapCtx *direct.MapContext, 
 	out.WorkloadType = in.WorkloadType
 	return out
 }
+
 func AllocationAggregateReservationObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AllocationAggregateReservation) *krmcomputev1alpha1.AllocationAggregateReservationObservedState {
 	if in == nil {
 		return nil
@@ -84,6 +88,7 @@ func AllocationAggregateReservationObservedState_v1alpha1_FromProto(mapCtx *dire
 	// MISSING: WorkloadType
 	return out
 }
+
 func AllocationAggregateReservationObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.AllocationAggregateReservationObservedState) *pb.AllocationAggregateReservation {
 	if in == nil {
 		return nil
@@ -95,6 +100,7 @@ func AllocationAggregateReservationObservedState_v1alpha1_ToProto(mapCtx *direct
 	// MISSING: WorkloadType
 	return out
 }
+
 func AllocationAggregateReservationReservedResourceInfo_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AllocationAggregateReservationReservedResourceInfo) *krmcomputev1alpha1.AllocationAggregateReservationReservedResourceInfo {
 	if in == nil {
 		return nil
@@ -103,6 +109,7 @@ func AllocationAggregateReservationReservedResourceInfo_v1alpha1_FromProto(mapCt
 	out.Accelerator = AllocationAggregateReservationReservedResourceInfoAccelerator_v1alpha1_FromProto(mapCtx, in.GetAccelerator())
 	return out
 }
+
 func AllocationAggregateReservationReservedResourceInfo_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.AllocationAggregateReservationReservedResourceInfo) *pb.AllocationAggregateReservationReservedResourceInfo {
 	if in == nil {
 		return nil
@@ -111,6 +118,7 @@ func AllocationAggregateReservationReservedResourceInfo_v1alpha1_ToProto(mapCtx 
 	out.Accelerator = AllocationAggregateReservationReservedResourceInfoAccelerator_v1alpha1_ToProto(mapCtx, in.Accelerator)
 	return out
 }
+
 func AllocationAggregateReservationReservedResourceInfoAccelerator_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AllocationAggregateReservationReservedResourceInfoAccelerator) *krmcomputev1alpha1.AllocationAggregateReservationReservedResourceInfoAccelerator {
 	if in == nil {
 		return nil
@@ -120,6 +128,7 @@ func AllocationAggregateReservationReservedResourceInfoAccelerator_v1alpha1_From
 	out.AcceleratorType = in.AcceleratorType
 	return out
 }
+
 func AllocationAggregateReservationReservedResourceInfoAccelerator_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.AllocationAggregateReservationReservedResourceInfoAccelerator) *pb.AllocationAggregateReservationReservedResourceInfoAccelerator {
 	if in == nil {
 		return nil
@@ -129,6 +138,7 @@ func AllocationAggregateReservationReservedResourceInfoAccelerator_v1alpha1_ToPr
 	out.AcceleratorType = in.AcceleratorType
 	return out
 }
+
 func AllocationSpecificSkuAllocationAllocatedInstancePropertiesReservedDisk_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AllocationSpecificSKUAllocationAllocatedInstancePropertiesReservedDisk) *krmcomputev1alpha1.AllocationSpecificSkuAllocationAllocatedInstancePropertiesReservedDisk {
 	if in == nil {
 		return nil
@@ -138,6 +148,7 @@ func AllocationSpecificSkuAllocationAllocatedInstancePropertiesReservedDisk_v1al
 	out.Interface = in.Interface
 	return out
 }
+
 func AllocationSpecificSkuAllocationAllocatedInstancePropertiesReservedDisk_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.AllocationSpecificSkuAllocationAllocatedInstancePropertiesReservedDisk) *pb.AllocationSpecificSKUAllocationAllocatedInstancePropertiesReservedDisk {
 	if in == nil {
 		return nil
@@ -147,6 +158,7 @@ func AllocationSpecificSkuAllocationAllocatedInstancePropertiesReservedDisk_v1al
 	out.Interface = in.Interface
 	return out
 }
+
 func AllocationSpecificSkuAllocationReservedInstanceProperties_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AllocationSpecificSKUAllocationReservedInstanceProperties) *krmcomputev1alpha1.AllocationSpecificSkuAllocationReservedInstanceProperties {
 	if in == nil {
 		return nil
@@ -159,6 +171,7 @@ func AllocationSpecificSkuAllocationReservedInstanceProperties_v1alpha1_FromProt
 	out.MinCPUPlatform = in.MinCpuPlatform
 	return out
 }
+
 func AllocationSpecificSkuAllocationReservedInstanceProperties_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.AllocationSpecificSkuAllocationReservedInstanceProperties) *pb.AllocationSpecificSKUAllocationReservedInstanceProperties {
 	if in == nil {
 		return nil
@@ -171,6 +184,7 @@ func AllocationSpecificSkuAllocationReservedInstanceProperties_v1alpha1_ToProto(
 	out.MinCpuPlatform = in.MinCPUPlatform
 	return out
 }
+
 func AutoscalerStatusDetails_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AutoscalerStatusDetails) *krmcomputev1alpha1.AutoscalerStatusDetails {
 	if in == nil {
 		return nil
@@ -180,6 +194,7 @@ func AutoscalerStatusDetails_v1alpha1_FromProto(mapCtx *direct.MapContext, in *p
 	out.Type = in.Type
 	return out
 }
+
 func AutoscalerStatusDetails_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.AutoscalerStatusDetails) *pb.AutoscalerStatusDetails {
 	if in == nil {
 		return nil
@@ -214,31 +229,30 @@ func Backend_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Backend) *krmco
 }
 */
 
-/*
-found existing non-generated mapping function "Backend_v1beta1_ToProto", skipping
-
-	func Backend_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.Backend) *pb.Backend {
-		if in == nil {
-			return nil
-		}
-		out := &pb.Backend{}
-		out.BalancingMode = in.BalancingMode
-		out.CapacityScaler = in.CapacityScaler
-		// MISSING: CustomMetrics
-		out.Description = in.Description
-		out.Failover = in.Failover
-		out.Group = in.Group
-		out.MaxConnections = in.MaxConnections
-		out.MaxConnectionsPerEndpoint = in.MaxConnectionsPerEndpoint
-		out.MaxConnectionsPerInstance = in.MaxConnectionsPerInstance
-		out.MaxRate = in.MaxRate
-		out.MaxRatePerEndpoint = in.MaxRatePerEndpoint
-		out.MaxRatePerInstance = in.MaxRatePerInstance
-		out.MaxUtilization = in.MaxUtilization
-		// MISSING: Preference
-		return out
+/* found existing non-generated mapping function "Backend_v1beta1_ToProto", skipping
+func Backend_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.Backend) *pb.Backend {
+	if in == nil {
+		return nil
 	}
+	out := &pb.Backend{}
+	out.BalancingMode = in.BalancingMode
+	out.CapacityScaler = in.CapacityScaler
+	// MISSING: CustomMetrics
+	out.Description = in.Description
+	out.Failover = in.Failover
+	out.Group = in.Group
+	out.MaxConnections = in.MaxConnections
+	out.MaxConnectionsPerEndpoint = in.MaxConnectionsPerEndpoint
+	out.MaxConnectionsPerInstance = in.MaxConnectionsPerInstance
+	out.MaxRate = in.MaxRate
+	out.MaxRatePerEndpoint = in.MaxRatePerEndpoint
+	out.MaxRatePerInstance = in.MaxRatePerInstance
+	out.MaxUtilization = in.MaxUtilization
+	// MISSING: Preference
+	return out
+}
 */
+
 func BackendBucketCDNPolicy_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.BackendBucketCdnPolicy) *krmcomputev1beta1.BackendBucketCDNPolicy {
 	if in == nil {
 		return nil
@@ -258,6 +272,7 @@ func BackendBucketCDNPolicy_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.
 	// MISSING: SignedURLKeyNames
 	return out
 }
+
 func BackendBucketCDNPolicy_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.BackendBucketCDNPolicy) *pb.BackendBucketCdnPolicy {
 	if in == nil {
 		return nil
@@ -277,6 +292,7 @@ func BackendBucketCDNPolicy_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmco
 	// MISSING: SignedURLKeyNames
 	return out
 }
+
 func BackendBucketCDNPolicyBypassCacheOnRequestHeader_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.BackendBucketCdnPolicyBypassCacheOnRequestHeader) *krmcomputev1beta1.BackendBucketCDNPolicyBypassCacheOnRequestHeader {
 	if in == nil {
 		return nil
@@ -285,6 +301,7 @@ func BackendBucketCDNPolicyBypassCacheOnRequestHeader_v1beta1_FromProto(mapCtx *
 	out.HeaderName = in.HeaderName
 	return out
 }
+
 func BackendBucketCDNPolicyBypassCacheOnRequestHeader_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.BackendBucketCDNPolicyBypassCacheOnRequestHeader) *pb.BackendBucketCdnPolicyBypassCacheOnRequestHeader {
 	if in == nil {
 		return nil
@@ -293,6 +310,7 @@ func BackendBucketCDNPolicyBypassCacheOnRequestHeader_v1beta1_ToProto(mapCtx *di
 	out.HeaderName = in.HeaderName
 	return out
 }
+
 func BackendBucketCDNPolicyCacheKeyPolicy_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.BackendBucketCdnPolicyCacheKeyPolicy) *krmcomputev1beta1.BackendBucketCDNPolicyCacheKeyPolicy {
 	if in == nil {
 		return nil
@@ -302,6 +320,7 @@ func BackendBucketCDNPolicyCacheKeyPolicy_v1beta1_FromProto(mapCtx *direct.MapCo
 	out.QueryStringWhitelist = in.QueryStringWhitelist
 	return out
 }
+
 func BackendBucketCDNPolicyCacheKeyPolicy_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.BackendBucketCDNPolicyCacheKeyPolicy) *pb.BackendBucketCdnPolicyCacheKeyPolicy {
 	if in == nil {
 		return nil
@@ -311,6 +330,7 @@ func BackendBucketCDNPolicyCacheKeyPolicy_v1beta1_ToProto(mapCtx *direct.MapCont
 	out.QueryStringWhitelist = in.QueryStringWhitelist
 	return out
 }
+
 func BackendBucketCDNPolicyNegativeCachingPolicy_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.BackendBucketCdnPolicyNegativeCachingPolicy) *krmcomputev1beta1.BackendBucketCDNPolicyNegativeCachingPolicy {
 	if in == nil {
 		return nil
@@ -320,6 +340,7 @@ func BackendBucketCDNPolicyNegativeCachingPolicy_v1beta1_FromProto(mapCtx *direc
 	out.TTL = in.Ttl
 	return out
 }
+
 func BackendBucketCDNPolicyNegativeCachingPolicy_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.BackendBucketCDNPolicyNegativeCachingPolicy) *pb.BackendBucketCdnPolicyNegativeCachingPolicy {
 	if in == nil {
 		return nil
@@ -417,20 +438,19 @@ func BackendServiceCdnPolicyNegativeCachingPolicy_v1beta1_FromProto(mapCtx *dire
 }
 */
 
-/*
-found existing non-generated mapping function "BackendServiceCdnPolicyNegativeCachingPolicy_v1beta1_ToProto", skipping
-
-	func BackendServiceCdnPolicyNegativeCachingPolicy_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.BackendServiceCdnPolicyNegativeCachingPolicy) *pb.BackendServiceCdnPolicyNegativeCachingPolicy {
-		if in == nil {
-			return nil
-		}
-		out := &pb.BackendServiceCdnPolicyNegativeCachingPolicy{}
-		out.Code = in.Code
-		// MISSING: TTL
-		// (near miss): "TTL" vs "Ttl"
-		return out
+/* found existing non-generated mapping function "BackendServiceCdnPolicyNegativeCachingPolicy_v1beta1_ToProto", skipping
+func BackendServiceCdnPolicyNegativeCachingPolicy_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.BackendServiceCdnPolicyNegativeCachingPolicy) *pb.BackendServiceCdnPolicyNegativeCachingPolicy {
+	if in == nil {
+		return nil
 	}
+	out := &pb.BackendServiceCdnPolicyNegativeCachingPolicy{}
+	out.Code = in.Code
+	// MISSING: TTL
+	// (near miss): "TTL" vs "Ttl"
+	return out
+}
 */
+
 func BackendServiceConnectionTrackingPolicy_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.BackendServiceConnectionTrackingPolicy) *krmcomputev1beta1.BackendServiceConnectionTrackingPolicy {
 	if in == nil {
 		return nil
@@ -442,6 +462,7 @@ func BackendServiceConnectionTrackingPolicy_v1beta1_FromProto(mapCtx *direct.Map
 	out.TrackingMode = in.TrackingMode
 	return out
 }
+
 func BackendServiceConnectionTrackingPolicy_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.BackendServiceConnectionTrackingPolicy) *pb.BackendServiceConnectionTrackingPolicy {
 	if in == nil {
 		return nil
@@ -453,6 +474,7 @@ func BackendServiceConnectionTrackingPolicy_v1beta1_ToProto(mapCtx *direct.MapCo
 	out.TrackingMode = in.TrackingMode
 	return out
 }
+
 func BackendServiceFailoverPolicy_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.BackendServiceFailoverPolicy) *krmcomputev1beta1.BackendServiceFailoverPolicy {
 	if in == nil {
 		return nil
@@ -463,6 +485,7 @@ func BackendServiceFailoverPolicy_v1beta1_FromProto(mapCtx *direct.MapContext, i
 	out.FailoverRatio = in.FailoverRatio
 	return out
 }
+
 func BackendServiceFailoverPolicy_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.BackendServiceFailoverPolicy) *pb.BackendServiceFailoverPolicy {
 	if in == nil {
 		return nil
@@ -651,22 +674,21 @@ func CircuitBreakers_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Circuit
 }
 */
 
-/*
-found existing non-generated mapping function "CircuitBreakers_v1beta1_ToProto", skipping
-
-	func CircuitBreakers_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.CircuitBreakers) *pb.CircuitBreakers {
-		if in == nil {
-			return nil
-		}
-		out := &pb.CircuitBreakers{}
-		out.MaxConnections = in.MaxConnections
-		out.MaxPendingRequests = in.MaxPendingRequests
-		out.MaxRequests = in.MaxRequests
-		out.MaxRequestsPerConnection = in.MaxRequestsPerConnection
-		out.MaxRetries = in.MaxRetries
-		return out
+/* found existing non-generated mapping function "CircuitBreakers_v1beta1_ToProto", skipping
+func CircuitBreakers_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.CircuitBreakers) *pb.CircuitBreakers {
+	if in == nil {
+		return nil
 	}
+	out := &pb.CircuitBreakers{}
+	out.MaxConnections = in.MaxConnections
+	out.MaxPendingRequests = in.MaxPendingRequests
+	out.MaxRequests = in.MaxRequests
+	out.MaxRequestsPerConnection = in.MaxRequestsPerConnection
+	out.MaxRetries = in.MaxRetries
+	return out
+}
 */
+
 func ComputeAddressObservedState_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Address) *krmcomputev1beta1.ComputeAddressObservedState {
 	if in == nil {
 		return nil
@@ -685,6 +707,7 @@ func ComputeAddressObservedState_v1beta1_FromProto(mapCtx *direct.MapContext, in
 	// MISSING: Users
 	return out
 }
+
 func ComputeAddressObservedState_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeAddressObservedState) *pb.Address {
 	if in == nil {
 		return nil
@@ -738,41 +761,40 @@ func ComputeAddressSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Addr
 }
 */
 
-/*
-found existing non-generated mapping function "ComputeAddressSpec_v1beta1_ToProto", skipping
-
-	func ComputeAddressSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeAddressSpec) *pb.Address {
-		if in == nil {
-			return nil
-		}
-		out := &pb.Address{}
-		out.Address = in.Address
-		out.AddressType = in.AddressType
-		// MISSING: CreationTimestamp
-		out.Description = in.Description
-		// MISSING: ID
-		out.IpVersion = in.IPVersion
-		out.Ipv6EndpointType = in.IPV6EndpointType
-		// MISSING: Kind
-		// MISSING: LabelFingerprint
-		// MISSING: Labels
-		// MISSING: Name
-		if in.NetworkRef != nil {
-			out.Network = &in.NetworkRef.External
-		}
-		out.NetworkTier = in.NetworkTier
-		out.PrefixLength = in.PrefixLength
-		out.Purpose = in.Purpose
-		// MISSING: Region
-		// MISSING: SelfLink
-		// MISSING: Status
-		if in.SubnetworkRef != nil {
-			out.Subnetwork = &in.SubnetworkRef.External
-		}
-		// MISSING: Users
-		return out
+/* found existing non-generated mapping function "ComputeAddressSpec_v1beta1_ToProto", skipping
+func ComputeAddressSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeAddressSpec) *pb.Address {
+	if in == nil {
+		return nil
 	}
+	out := &pb.Address{}
+	out.Address = in.Address
+	out.AddressType = in.AddressType
+	// MISSING: CreationTimestamp
+	out.Description = in.Description
+	// MISSING: ID
+	out.IpVersion = in.IPVersion
+	out.Ipv6EndpointType = in.IPV6EndpointType
+	// MISSING: Kind
+	// MISSING: LabelFingerprint
+	// MISSING: Labels
+	// MISSING: Name
+	if in.NetworkRef != nil {
+		out.Network = &in.NetworkRef.External
+	}
+	out.NetworkTier = in.NetworkTier
+	out.PrefixLength = in.PrefixLength
+	out.Purpose = in.Purpose
+	// MISSING: Region
+	// MISSING: SelfLink
+	// MISSING: Status
+	if in.SubnetworkRef != nil {
+		out.Subnetwork = &in.SubnetworkRef.External
+	}
+	// MISSING: Users
+	return out
+}
 */
+
 func ComputeAddressStatus_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Address) *krmcomputev1beta1.ComputeAddressStatus {
 	if in == nil {
 		return nil
@@ -800,6 +822,7 @@ func ComputeAddressStatus_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Ad
 	out.Users = in.Users
 	return out
 }
+
 func ComputeAddressStatus_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeAddressStatus) *pb.Address {
 	if in == nil {
 		return nil
@@ -905,32 +928,31 @@ func ComputeBackendBucketSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *p
 }
 */
 
-/*
-found existing non-generated mapping function "ComputeBackendBucketSpec_v1beta1_ToProto", skipping
-
-	func ComputeBackendBucketSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeBackendBucketSpec) *pb.BackendBucket {
-		if in == nil {
-			return nil
-		}
-		out := &pb.BackendBucket{}
-		// MISSING: BucketName
-		out.CdnPolicy = BackendBucketCDNPolicy_v1beta1_ToProto(mapCtx, in.CDNPolicy)
-		out.CompressionMode = in.CompressionMode
-		// MISSING: CreationTimestamp
-		out.CustomResponseHeaders = in.CustomResponseHeaders
-		out.Description = in.Description
-		out.EdgeSecurityPolicy = in.EdgeSecurityPolicy
-		out.EnableCdn = in.EnableCDN
-		// MISSING: ID
-		// MISSING: Kind
-		// MISSING: LoadBalancingScheme
-		// MISSING: Name
-		// MISSING: Params
-		// MISSING: SelfLink
-		// MISSING: UsedBy
-		return out
+/* found existing non-generated mapping function "ComputeBackendBucketSpec_v1beta1_ToProto", skipping
+func ComputeBackendBucketSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeBackendBucketSpec) *pb.BackendBucket {
+	if in == nil {
+		return nil
 	}
+	out := &pb.BackendBucket{}
+	// MISSING: BucketName
+	out.CdnPolicy = BackendBucketCDNPolicy_v1beta1_ToProto(mapCtx, in.CDNPolicy)
+	out.CompressionMode = in.CompressionMode
+	// MISSING: CreationTimestamp
+	out.CustomResponseHeaders = in.CustomResponseHeaders
+	out.Description = in.Description
+	out.EdgeSecurityPolicy = in.EdgeSecurityPolicy
+	out.EnableCdn = in.EnableCDN
+	// MISSING: ID
+	// MISSING: Kind
+	// MISSING: LoadBalancingScheme
+	// MISSING: Name
+	// MISSING: Params
+	// MISSING: SelfLink
+	// MISSING: UsedBy
+	return out
+}
 */
+
 func ComputeBackendBucketStatus_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.BackendBucket) *krmcomputev1beta1.ComputeBackendBucketStatus {
 	if in == nil {
 		return nil
@@ -953,6 +975,7 @@ func ComputeBackendBucketStatus_v1beta1_FromProto(mapCtx *direct.MapContext, in 
 	// MISSING: UsedBy
 	return out
 }
+
 func ComputeBackendBucketStatus_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeBackendBucketStatus) *pb.BackendBucket {
 	if in == nil {
 		return nil
@@ -1067,74 +1090,73 @@ func ComputeBackendServiceSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *
 }
 */
 
-/*
-found existing non-generated mapping function "ComputeBackendServiceSpec_v1beta1_ToProto", skipping
-
-	func ComputeBackendServiceSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeBackendServiceSpec) *pb.BackendService {
-		if in == nil {
-			return nil
-		}
-		out := &pb.BackendService{}
-		// MISSING: AffinityCookieTTLSec
-		// (near miss): "AffinityCookieTTLSec" vs "AffinityCookieTtlSec"
-		// MISSING: Backends
-		out.CdnPolicy = BackendServiceCdnPolicy_v1beta1_ToProto(mapCtx, in.CDNPolicy)
-		out.CircuitBreakers = CircuitBreakers_v1beta1_ToProto(mapCtx, in.CircuitBreakers)
-		out.CompressionMode = in.CompressionMode
-		// MISSING: ConnectionDraining
-		out.ConnectionTrackingPolicy = BackendServiceConnectionTrackingPolicy_v1beta1_ToProto(mapCtx, in.ConnectionTrackingPolicy)
-		out.ConsistentHash = ConsistentHashLoadBalancerSettings_v1beta1_ToProto(mapCtx, in.ConsistentHash)
-		// MISSING: CreationTimestamp
-		// MISSING: CustomMetrics
-		out.CustomRequestHeaders = in.CustomRequestHeaders
-		out.CustomResponseHeaders = in.CustomResponseHeaders
-		out.Description = in.Description
-		if in.EdgeSecurityPolicyRef != nil {
-			out.EdgeSecurityPolicy = &in.EdgeSecurityPolicyRef.External
-		}
-		// MISSING: EnableCDN
-		// (near miss): "EnableCDN" vs "EnableCdn"
-		// MISSING: ExternalManagedMigrationState
-		// MISSING: ExternalManagedMigrationTestingPercentage
-		out.FailoverPolicy = BackendServiceFailoverPolicy_v1beta1_ToProto(mapCtx, in.FailoverPolicy)
-		// MISSING: Fingerprint
-		// MISSING: HaPolicy
-		out.HealthChecks = ComputeBackendServiceSpec_HealthChecks_ToProto(mapCtx, in.HealthChecks)
-		// MISSING: IAP
-		// (near miss): "IAP" vs "Iap"
-		// MISSING: ID
-		// MISSING: IPAddressSelectionPolicy
-		// MISSING: Kind
-		out.LoadBalancingScheme = in.LoadBalancingScheme
-		out.LocalityLbPolicies = direct.Slice_ToProto(mapCtx, in.LocalityLbPolicies, BackendServiceLocalityLoadBalancingPolicyConfig_v1beta1_ToProto)
-		out.LocalityLbPolicy = in.LocalityLbPolicy
-		out.LogConfig = BackendServiceLogConfig_v1beta1_ToProto(mapCtx, in.LogConfig)
-		// MISSING: MaxStreamDuration
-		// MISSING: Metadatas
-		// MISSING: Name
-		if in.NetworkRef != nil {
-			out.Network = &in.NetworkRef.External
-		}
-		out.OutlierDetection = OutlierDetection_v1beta1_ToProto(mapCtx, in.OutlierDetection)
-		// MISSING: Params
-		// MISSING: Port
-		out.PortName = in.PortName
-		out.Protocol = in.Protocol
-		// MISSING: Region
-		out.SecurityPolicy = in.SecurityPolicy
-		out.SecuritySettings = SecuritySettings_v1beta1_ToProto(mapCtx, in.SecuritySettings)
-		// MISSING: SelfLink
-		// MISSING: ServiceBindings
-		// MISSING: ServiceLbPolicy
-		out.SessionAffinity = in.SessionAffinity
-		out.StrongSessionAffinityCookie = BackendServiceHttpCookie_v1beta1_ToProto(mapCtx, in.StrongSessionAffinityCookie)
-		out.Subsetting = Subsetting_v1beta1_ToProto(mapCtx, in.Subsetting)
-		out.TimeoutSec = in.TimeoutSec
-		// MISSING: TLSSettings
-		// MISSING: UsedBy
-		return out
+/* found existing non-generated mapping function "ComputeBackendServiceSpec_v1beta1_ToProto", skipping
+func ComputeBackendServiceSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeBackendServiceSpec) *pb.BackendService {
+	if in == nil {
+		return nil
 	}
+	out := &pb.BackendService{}
+	// MISSING: AffinityCookieTTLSec
+	// (near miss): "AffinityCookieTTLSec" vs "AffinityCookieTtlSec"
+	// MISSING: Backends
+	out.CdnPolicy = BackendServiceCdnPolicy_v1beta1_ToProto(mapCtx, in.CDNPolicy)
+	out.CircuitBreakers = CircuitBreakers_v1beta1_ToProto(mapCtx, in.CircuitBreakers)
+	out.CompressionMode = in.CompressionMode
+	// MISSING: ConnectionDraining
+	out.ConnectionTrackingPolicy = BackendServiceConnectionTrackingPolicy_v1beta1_ToProto(mapCtx, in.ConnectionTrackingPolicy)
+	out.ConsistentHash = ConsistentHashLoadBalancerSettings_v1beta1_ToProto(mapCtx, in.ConsistentHash)
+	// MISSING: CreationTimestamp
+	// MISSING: CustomMetrics
+	out.CustomRequestHeaders = in.CustomRequestHeaders
+	out.CustomResponseHeaders = in.CustomResponseHeaders
+	out.Description = in.Description
+	if in.EdgeSecurityPolicyRef != nil {
+		out.EdgeSecurityPolicy = &in.EdgeSecurityPolicyRef.External
+	}
+	// MISSING: EnableCDN
+	// (near miss): "EnableCDN" vs "EnableCdn"
+	// MISSING: ExternalManagedMigrationState
+	// MISSING: ExternalManagedMigrationTestingPercentage
+	out.FailoverPolicy = BackendServiceFailoverPolicy_v1beta1_ToProto(mapCtx, in.FailoverPolicy)
+	// MISSING: Fingerprint
+	// MISSING: HaPolicy
+	out.HealthChecks = ComputeBackendServiceSpec_HealthChecks_ToProto(mapCtx, in.HealthChecks)
+	// MISSING: IAP
+	// (near miss): "IAP" vs "Iap"
+	// MISSING: ID
+	// MISSING: IPAddressSelectionPolicy
+	// MISSING: Kind
+	out.LoadBalancingScheme = in.LoadBalancingScheme
+	out.LocalityLbPolicies = direct.Slice_ToProto(mapCtx, in.LocalityLbPolicies, BackendServiceLocalityLoadBalancingPolicyConfig_v1beta1_ToProto)
+	out.LocalityLbPolicy = in.LocalityLbPolicy
+	out.LogConfig = BackendServiceLogConfig_v1beta1_ToProto(mapCtx, in.LogConfig)
+	// MISSING: MaxStreamDuration
+	// MISSING: Metadatas
+	// MISSING: Name
+	if in.NetworkRef != nil {
+		out.Network = &in.NetworkRef.External
+	}
+	out.OutlierDetection = OutlierDetection_v1beta1_ToProto(mapCtx, in.OutlierDetection)
+	// MISSING: Params
+	// MISSING: Port
+	out.PortName = in.PortName
+	out.Protocol = in.Protocol
+	// MISSING: Region
+	out.SecurityPolicy = in.SecurityPolicy
+	out.SecuritySettings = SecuritySettings_v1beta1_ToProto(mapCtx, in.SecuritySettings)
+	// MISSING: SelfLink
+	// MISSING: ServiceBindings
+	// MISSING: ServiceLbPolicy
+	out.SessionAffinity = in.SessionAffinity
+	out.StrongSessionAffinityCookie = BackendServiceHttpCookie_v1beta1_ToProto(mapCtx, in.StrongSessionAffinityCookie)
+	out.Subsetting = Subsetting_v1beta1_ToProto(mapCtx, in.Subsetting)
+	out.TimeoutSec = in.TimeoutSec
+	// MISSING: TLSSettings
+	// MISSING: UsedBy
+	return out
+}
 */
+
 func ComputeCompositeHealthCheckObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.CompositeHealthCheck) *krmcomputev1alpha1.ComputeCompositeHealthCheckObservedState {
 	if in == nil {
 		return nil
@@ -1150,6 +1172,7 @@ func ComputeCompositeHealthCheckObservedState_v1alpha1_FromProto(mapCtx *direct.
 	out.SelfLinkWithID = in.SelfLinkWithId
 	return out
 }
+
 func ComputeCompositeHealthCheckObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeCompositeHealthCheckObservedState) *pb.CompositeHealthCheck {
 	if in == nil {
 		return nil
@@ -1165,6 +1188,7 @@ func ComputeCompositeHealthCheckObservedState_v1alpha1_ToProto(mapCtx *direct.Ma
 	out.SelfLinkWithId = in.SelfLinkWithID
 	return out
 }
+
 func ComputeCompositeHealthCheckSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.CompositeHealthCheck) *krmcomputev1alpha1.ComputeCompositeHealthCheckSpec {
 	if in == nil {
 		return nil
@@ -1185,6 +1209,7 @@ func ComputeCompositeHealthCheckSpec_v1alpha1_FromProto(mapCtx *direct.MapContex
 	// MISSING: Name
 	return out
 }
+
 func ComputeCompositeHealthCheckSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeCompositeHealthCheckSpec) *pb.CompositeHealthCheck {
 	if in == nil {
 		return nil
@@ -1205,6 +1230,7 @@ func ComputeCompositeHealthCheckSpec_v1alpha1_ToProto(mapCtx *direct.MapContext,
 	// MISSING: Name
 	return out
 }
+
 func ComputeCrossSiteNetworkObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.CrossSiteNetwork) *krmcomputev1alpha1.ComputeCrossSiteNetworkObservedState {
 	if in == nil {
 		return nil
@@ -1217,6 +1243,7 @@ func ComputeCrossSiteNetworkObservedState_v1alpha1_FromProto(mapCtx *direct.MapC
 	out.SelfLink = in.SelfLink
 	return out
 }
+
 func ComputeCrossSiteNetworkObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeCrossSiteNetworkObservedState) *pb.CrossSiteNetwork {
 	if in == nil {
 		return nil
@@ -1229,6 +1256,7 @@ func ComputeCrossSiteNetworkObservedState_v1alpha1_ToProto(mapCtx *direct.MapCon
 	out.SelfLink = in.SelfLink
 	return out
 }
+
 func ComputeCrossSiteNetworkSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.CrossSiteNetwork) *krmcomputev1alpha1.ComputeCrossSiteNetworkSpec {
 	if in == nil {
 		return nil
@@ -1238,6 +1266,7 @@ func ComputeCrossSiteNetworkSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, i
 	// MISSING: Name
 	return out
 }
+
 func ComputeCrossSiteNetworkSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeCrossSiteNetworkSpec) *pb.CrossSiteNetwork {
 	if in == nil {
 		return nil
@@ -1247,6 +1276,7 @@ func ComputeCrossSiteNetworkSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in 
 	// MISSING: Name
 	return out
 }
+
 func ComputeDiskSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Disk) *krmcomputev1beta1.ComputeDiskSpec {
 	if in == nil {
 		return nil
@@ -1310,6 +1340,7 @@ func ComputeDiskSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Disk) *
 	// MISSING: Zone
 	return out
 }
+
 func ComputeDiskSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeDiskSpec) *pb.Disk {
 	if in == nil {
 		return nil
@@ -1373,6 +1404,7 @@ func ComputeDiskSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1
 	// MISSING: Zone
 	return out
 }
+
 func ComputeDiskStatus_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Disk) *krmcomputev1beta1.ComputeDiskStatus {
 	if in == nil {
 		return nil
@@ -1430,6 +1462,7 @@ func ComputeDiskStatus_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Disk)
 	// MISSING: Zone
 	return out
 }
+
 func ComputeDiskStatus_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeDiskStatus) *pb.Disk {
 	if in == nil {
 		return nil
@@ -1501,20 +1534,19 @@ func ComputeExternalVPNGatewayInterface_v1beta1_FromProto(mapCtx *direct.MapCont
 }
 */
 
-/*
-found existing non-generated mapping function "ComputeExternalVPNGatewayInterface_v1beta1_ToProto", skipping
-
-	func ComputeExternalVPNGatewayInterface_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeExternalVPNGatewayInterface) *pb.ExternalVpnGatewayInterface {
-		if in == nil {
-			return nil
-		}
-		out := &pb.ExternalVpnGatewayInterface{}
-		out.Id = in.ID
-		out.IpAddress = in.IPAddress
-		// MISSING: IPV6Address
-		return out
+/* found existing non-generated mapping function "ComputeExternalVPNGatewayInterface_v1beta1_ToProto", skipping
+func ComputeExternalVPNGatewayInterface_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeExternalVPNGatewayInterface) *pb.ExternalVpnGatewayInterface {
+	if in == nil {
+		return nil
 	}
+	out := &pb.ExternalVpnGatewayInterface{}
+	out.Id = in.ID
+	out.IpAddress = in.IPAddress
+	// MISSING: IPV6Address
+	return out
+}
 */
+
 func ComputeExternalVPNGatewaySpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.ExternalVpnGateway) *krmcomputev1beta1.ComputeExternalVPNGatewaySpec {
 	if in == nil {
 		return nil
@@ -1532,6 +1564,7 @@ func ComputeExternalVPNGatewaySpec_v1beta1_FromProto(mapCtx *direct.MapContext, 
 	// MISSING: SelfLink
 	return out
 }
+
 func ComputeExternalVPNGatewaySpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeExternalVPNGatewaySpec) *pb.ExternalVpnGateway {
 	if in == nil {
 		return nil
@@ -1570,27 +1603,26 @@ func ComputeExternalVPNGatewayStatus_v1beta1_FromProto(mapCtx *direct.MapContext
 }
 */
 
-/*
-found existing non-generated mapping function "ComputeExternalVPNGatewayStatus_v1beta1_ToProto", skipping
-
-	func ComputeExternalVPNGatewayStatus_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeExternalVPNGatewayStatus) *pb.ExternalVpnGateway {
-		if in == nil {
-			return nil
-		}
-		out := &pb.ExternalVpnGateway{}
-		// MISSING: CreationTimestamp
-		// MISSING: Description
-		// MISSING: ID
-		// MISSING: Interfaces
-		// MISSING: Kind
-		out.LabelFingerprint = in.LabelFingerprint
-		// MISSING: Labels
-		// MISSING: Name
-		// MISSING: RedundancyType
-		out.SelfLink = in.SelfLink
-		return out
+/* found existing non-generated mapping function "ComputeExternalVPNGatewayStatus_v1beta1_ToProto", skipping
+func ComputeExternalVPNGatewayStatus_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeExternalVPNGatewayStatus) *pb.ExternalVpnGateway {
+	if in == nil {
+		return nil
 	}
+	out := &pb.ExternalVpnGateway{}
+	// MISSING: CreationTimestamp
+	// MISSING: Description
+	// MISSING: ID
+	// MISSING: Interfaces
+	// MISSING: Kind
+	out.LabelFingerprint = in.LabelFingerprint
+	// MISSING: Labels
+	// MISSING: Name
+	// MISSING: RedundancyType
+	out.SelfLink = in.SelfLink
+	return out
+}
 */
+
 func ComputeFirewallPolicy_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.FirewallPolicy) *krmcomputev1beta1.ComputeFirewallPolicy {
 	if in == nil {
 		return nil
@@ -1614,6 +1646,7 @@ func ComputeFirewallPolicy_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.F
 	// MISSING: ShortName
 	return out
 }
+
 func ComputeFirewallPolicy_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeFirewallPolicy) *pb.FirewallPolicy {
 	if in == nil {
 		return nil
@@ -1856,39 +1889,38 @@ func ComputeFirewallSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Fir
 }
 */
 
-/*
-found existing non-generated mapping function "ComputeFirewallSpec_v1beta1_ToProto", skipping
-
-	func ComputeFirewallSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeFirewallSpec) *pb.Firewall {
-		if in == nil {
-			return nil
-		}
-		out := &pb.Firewall{}
-		// MISSING: Allowed
-		// MISSING: CreationTimestamp
-		// MISSING: Denied
-		out.Description = in.Description
-		out.DestinationRanges = in.DestinationRanges
-		out.Direction = in.Direction
-		out.Disabled = in.Disabled
-		// MISSING: ID
-		// MISSING: Kind
-		out.LogConfig = FirewallLogConfig_v1beta1_ToProto(mapCtx, in.LogConfig)
-		// MISSING: Name
-		if in.NetworkRef != nil {
-			out.Network = &in.NetworkRef.External
-		}
-		// MISSING: Params
-		out.Priority = in.Priority
-		// MISSING: SelfLink
-		out.SourceRanges = in.SourceRanges
-		out.SourceServiceAccounts = ComputeFirewallSpec_SourceServiceAccounts_ToProto(mapCtx, in.SourceServiceAccounts)
-		out.SourceTags = in.SourceTags
-		out.TargetServiceAccounts = ComputeFirewallSpec_TargetServiceAccounts_ToProto(mapCtx, in.TargetServiceAccounts)
-		out.TargetTags = in.TargetTags
-		return out
+/* found existing non-generated mapping function "ComputeFirewallSpec_v1beta1_ToProto", skipping
+func ComputeFirewallSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeFirewallSpec) *pb.Firewall {
+	if in == nil {
+		return nil
 	}
+	out := &pb.Firewall{}
+	// MISSING: Allowed
+	// MISSING: CreationTimestamp
+	// MISSING: Denied
+	out.Description = in.Description
+	out.DestinationRanges = in.DestinationRanges
+	out.Direction = in.Direction
+	out.Disabled = in.Disabled
+	// MISSING: ID
+	// MISSING: Kind
+	out.LogConfig = FirewallLogConfig_v1beta1_ToProto(mapCtx, in.LogConfig)
+	// MISSING: Name
+	if in.NetworkRef != nil {
+		out.Network = &in.NetworkRef.External
+	}
+	// MISSING: Params
+	out.Priority = in.Priority
+	// MISSING: SelfLink
+	out.SourceRanges = in.SourceRanges
+	out.SourceServiceAccounts = ComputeFirewallSpec_SourceServiceAccounts_ToProto(mapCtx, in.SourceServiceAccounts)
+	out.SourceTags = in.SourceTags
+	out.TargetServiceAccounts = ComputeFirewallSpec_TargetServiceAccounts_ToProto(mapCtx, in.TargetServiceAccounts)
+	out.TargetTags = in.TargetTags
+	return out
+}
 */
+
 func ComputeFirewallStatus_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Firewall) *krmcomputev1beta1.ComputeFirewallStatus {
 	if in == nil {
 		return nil
@@ -1916,6 +1948,7 @@ func ComputeFirewallStatus_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.F
 	// MISSING: TargetTags
 	return out
 }
+
 func ComputeFirewallStatus_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeFirewallStatus) *pb.Firewall {
 	if in == nil {
 		return nil
@@ -2374,37 +2407,36 @@ func ComputeHTTPSHealthCheckStatus_v1beta1_FromProto(mapCtx *direct.MapContext, 
 }
 */
 
-/*
-found existing non-generated mapping function "ComputeHTTPSHealthCheckStatus_v1beta1_ToProto", skipping
-
-	func ComputeHTTPSHealthCheckStatus_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeHTTPSHealthCheckStatus) *pb.HealthCheck {
-		if in == nil {
-			return nil
-		}
-		out := &pb.HealthCheck{}
-		// MISSING: CheckIntervalSec
-		out.CreationTimestamp = in.CreationTimestamp
-		// MISSING: Description
-		// MISSING: GrpcHealthCheck
-		// MISSING: HealthyThreshold
-		// MISSING: Http2HealthCheck
-		// MISSING: HTTPHealthCheck
-		// MISSING: HTTPSHealthCheck
-		// MISSING: ID
-		// MISSING: Kind
-		// MISSING: LogConfig
-		// MISSING: Name
-		// MISSING: Region
-		out.SelfLink = in.SelfLink
-		// MISSING: SourceRegions
-		// MISSING: SSLHealthCheck
-		// MISSING: TCPHealthCheck
-		// MISSING: TimeoutSec
-		// MISSING: Type
-		// MISSING: UnhealthyThreshold
-		return out
+/* found existing non-generated mapping function "ComputeHTTPSHealthCheckStatus_v1beta1_ToProto", skipping
+func ComputeHTTPSHealthCheckStatus_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeHTTPSHealthCheckStatus) *pb.HealthCheck {
+	if in == nil {
+		return nil
 	}
+	out := &pb.HealthCheck{}
+	// MISSING: CheckIntervalSec
+	out.CreationTimestamp = in.CreationTimestamp
+	// MISSING: Description
+	// MISSING: GrpcHealthCheck
+	// MISSING: HealthyThreshold
+	// MISSING: Http2HealthCheck
+	// MISSING: HTTPHealthCheck
+	// MISSING: HTTPSHealthCheck
+	// MISSING: ID
+	// MISSING: Kind
+	// MISSING: LogConfig
+	// MISSING: Name
+	// MISSING: Region
+	out.SelfLink = in.SelfLink
+	// MISSING: SourceRegions
+	// MISSING: SSLHealthCheck
+	// MISSING: TCPHealthCheck
+	// MISSING: TimeoutSec
+	// MISSING: Type
+	// MISSING: UnhealthyThreshold
+	return out
+}
 */
+
 func ComputeHealthAggregationPolicyObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.HealthAggregationPolicy) *krmcomputev1alpha1.ComputeHealthAggregationPolicyObservedState {
 	if in == nil {
 		return nil
@@ -2419,6 +2451,7 @@ func ComputeHealthAggregationPolicyObservedState_v1alpha1_FromProto(mapCtx *dire
 	out.SelfLinkWithID = in.SelfLinkWithId
 	return out
 }
+
 func ComputeHealthAggregationPolicyObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeHealthAggregationPolicyObservedState) *pb.HealthAggregationPolicy {
 	if in == nil {
 		return nil
@@ -2433,6 +2466,7 @@ func ComputeHealthAggregationPolicyObservedState_v1alpha1_ToProto(mapCtx *direct
 	out.SelfLinkWithId = in.SelfLinkWithID
 	return out
 }
+
 func ComputeHealthAggregationPolicySpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.HealthAggregationPolicy) *krmcomputev1alpha1.ComputeHealthAggregationPolicySpec {
 	if in == nil {
 		return nil
@@ -2446,6 +2480,7 @@ func ComputeHealthAggregationPolicySpec_v1alpha1_FromProto(mapCtx *direct.MapCon
 	out.PolicyType = in.PolicyType
 	return out
 }
+
 func ComputeHealthAggregationPolicySpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeHealthAggregationPolicySpec) *pb.HealthAggregationPolicy {
 	if in == nil {
 		return nil
@@ -2459,6 +2494,7 @@ func ComputeHealthAggregationPolicySpec_v1alpha1_ToProto(mapCtx *direct.MapConte
 	out.PolicyType = in.PolicyType
 	return out
 }
+
 func ComputeHealthCheckServiceObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.HealthCheckService) *krmcomputev1alpha1.ComputeHealthCheckServiceObservedState {
 	if in == nil {
 		return nil
@@ -2474,6 +2510,7 @@ func ComputeHealthCheckServiceObservedState_v1alpha1_FromProto(mapCtx *direct.Ma
 	out.SelfLink = in.SelfLink
 	return out
 }
+
 func ComputeHealthCheckServiceObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeHealthCheckServiceObservedState) *pb.HealthCheckService {
 	if in == nil {
 		return nil
@@ -2489,6 +2526,7 @@ func ComputeHealthCheckServiceObservedState_v1alpha1_ToProto(mapCtx *direct.MapC
 	out.SelfLink = in.SelfLink
 	return out
 }
+
 func ComputeHealthCheckServiceSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.HealthCheckService) *krmcomputev1alpha1.ComputeHealthCheckServiceSpec {
 	if in == nil {
 		return nil
@@ -2515,6 +2553,7 @@ func ComputeHealthCheckServiceSpec_v1alpha1_FromProto(mapCtx *direct.MapContext,
 	out.NotificationEndpoints = in.NotificationEndpoints
 	return out
 }
+
 func ComputeHealthCheckServiceSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeHealthCheckServiceSpec) *pb.HealthCheckService {
 	if in == nil {
 		return nil
@@ -2574,39 +2613,38 @@ func ComputeHealthCheckSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.
 }
 */
 
-/*
-found existing non-generated mapping function "ComputeHealthCheckSpec_v1beta1_ToProto", skipping
-
-	func ComputeHealthCheckSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeHealthCheckSpec) *pb.HealthCheck {
-		if in == nil {
-			return nil
-		}
-		out := &pb.HealthCheck{}
-		out.CheckIntervalSec = in.CheckIntervalSec
-		// MISSING: CreationTimestamp
-		out.Description = in.Description
-		// MISSING: GrpcHealthCheck
-		// (near miss): "GrpcHealthCheck" vs "GRPCHealthCheck"
-		out.HealthyThreshold = in.HealthyThreshold
-		// MISSING: Http2HealthCheck
-		// (near miss): "Http2HealthCheck" vs "HTTP2HealthCheck"
-		out.HttpHealthCheck = HealthCheckHTTPHealthCheck_v1beta1_ToProto(mapCtx, in.HTTPHealthCheck)
-		out.HttpsHealthCheck = HealthCheckHTTPSHealthCheck_v1beta1_ToProto(mapCtx, in.HTTPSHealthCheck)
-		// MISSING: ID
-		// MISSING: Kind
-		out.LogConfig = HealthCheckLogConfig_v1beta1_ToProto(mapCtx, in.LogConfig)
-		// MISSING: Name
-		// MISSING: Region
-		// MISSING: SelfLink
-		out.SourceRegions = in.SourceRegions
-		out.SslHealthCheck = HealthCheckSSLHealthCheck_v1beta1_ToProto(mapCtx, in.SSLHealthCheck)
-		out.TcpHealthCheck = HealthCheckTCPHealthCheck_v1beta1_ToProto(mapCtx, in.TCPHealthCheck)
-		out.TimeoutSec = in.TimeoutSec
-		// MISSING: Type
-		out.UnhealthyThreshold = in.UnhealthyThreshold
-		return out
+/* found existing non-generated mapping function "ComputeHealthCheckSpec_v1beta1_ToProto", skipping
+func ComputeHealthCheckSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeHealthCheckSpec) *pb.HealthCheck {
+	if in == nil {
+		return nil
 	}
+	out := &pb.HealthCheck{}
+	out.CheckIntervalSec = in.CheckIntervalSec
+	// MISSING: CreationTimestamp
+	out.Description = in.Description
+	// MISSING: GrpcHealthCheck
+	// (near miss): "GrpcHealthCheck" vs "GRPCHealthCheck"
+	out.HealthyThreshold = in.HealthyThreshold
+	// MISSING: Http2HealthCheck
+	// (near miss): "Http2HealthCheck" vs "HTTP2HealthCheck"
+	out.HttpHealthCheck = HealthCheckHTTPHealthCheck_v1beta1_ToProto(mapCtx, in.HTTPHealthCheck)
+	out.HttpsHealthCheck = HealthCheckHTTPSHealthCheck_v1beta1_ToProto(mapCtx, in.HTTPSHealthCheck)
+	// MISSING: ID
+	// MISSING: Kind
+	out.LogConfig = HealthCheckLogConfig_v1beta1_ToProto(mapCtx, in.LogConfig)
+	// MISSING: Name
+	// MISSING: Region
+	// MISSING: SelfLink
+	out.SourceRegions = in.SourceRegions
+	out.SslHealthCheck = HealthCheckSSLHealthCheck_v1beta1_ToProto(mapCtx, in.SSLHealthCheck)
+	out.TcpHealthCheck = HealthCheckTCPHealthCheck_v1beta1_ToProto(mapCtx, in.TCPHealthCheck)
+	out.TimeoutSec = in.TimeoutSec
+	// MISSING: Type
+	out.UnhealthyThreshold = in.UnhealthyThreshold
+	return out
+}
 */
+
 func ComputeHealthSourceObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.HealthSource) *krmcomputev1alpha1.ComputeHealthSourceObservedState {
 	if in == nil {
 		return nil
@@ -2621,6 +2659,7 @@ func ComputeHealthSourceObservedState_v1alpha1_FromProto(mapCtx *direct.MapConte
 	out.SelfLinkWithID = in.SelfLinkWithId
 	return out
 }
+
 func ComputeHealthSourceObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeHealthSourceObservedState) *pb.HealthSource {
 	if in == nil {
 		return nil
@@ -2635,6 +2674,7 @@ func ComputeHealthSourceObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext
 	out.SelfLinkWithId = in.SelfLinkWithID
 	return out
 }
+
 func ComputeHealthSourceSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.HealthSource) *krmcomputev1alpha1.ComputeHealthSourceSpec {
 	if in == nil {
 		return nil
@@ -2650,6 +2690,7 @@ func ComputeHealthSourceSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *p
 	out.Sources = ComputeHealthSourceSpec_Sources_FromProto(mapCtx, in.Sources)
 	return out
 }
+
 func ComputeHealthSourceSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeHealthSourceSpec) *pb.HealthSource {
 	if in == nil {
 		return nil
@@ -3051,32 +3092,31 @@ func ComputeInstanceGroupSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *p
 }
 */
 
-/*
-found existing non-generated mapping function "ComputeInstanceGroupSpec_v1beta1_ToProto", skipping
-
-	func ComputeInstanceGroupSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeInstanceGroupSpec) *pb.InstanceGroup {
-		if in == nil {
-			return nil
-		}
-		out := &pb.InstanceGroup{}
-		// MISSING: CreationTimestamp
-		out.Description = in.Description
-		// MISSING: Fingerprint
-		// MISSING: ID
-		// MISSING: Kind
-		// MISSING: Name
-		out.NamedPorts = direct.Slice_ToProto(mapCtx, in.NamedPorts, InstanceGroupNamedPort_v1beta1_ToProto)
-		if in.NetworkRef != nil {
-			out.Network = &in.NetworkRef.External
-		}
-		// MISSING: Region
-		// MISSING: SelfLink
-		// MISSING: Size
-		// MISSING: Subnetwork
-		out.Zone = in.Zone
-		return out
+/* found existing non-generated mapping function "ComputeInstanceGroupSpec_v1beta1_ToProto", skipping
+func ComputeInstanceGroupSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeInstanceGroupSpec) *pb.InstanceGroup {
+	if in == nil {
+		return nil
 	}
+	out := &pb.InstanceGroup{}
+	// MISSING: CreationTimestamp
+	out.Description = in.Description
+	// MISSING: Fingerprint
+	// MISSING: ID
+	// MISSING: Kind
+	// MISSING: Name
+	out.NamedPorts = direct.Slice_ToProto(mapCtx, in.NamedPorts, InstanceGroupNamedPort_v1beta1_ToProto)
+	if in.NetworkRef != nil {
+		out.Network = &in.NetworkRef.External
+	}
+	// MISSING: Region
+	// MISSING: SelfLink
+	// MISSING: Size
+	// MISSING: Subnetwork
+	out.Zone = in.Zone
+	return out
+}
 */
+
 func ComputeInstanceSettingObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InstanceSettings) *krmcomputev1alpha1.ComputeInstanceSettingObservedState {
 	if in == nil {
 		return nil
@@ -3085,6 +3125,7 @@ func ComputeInstanceSettingObservedState_v1alpha1_FromProto(mapCtx *direct.MapCo
 	out.Kind = in.Kind
 	return out
 }
+
 func ComputeInstanceSettingObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeInstanceSettingObservedState) *pb.InstanceSettings {
 	if in == nil {
 		return nil
@@ -3093,6 +3134,7 @@ func ComputeInstanceSettingObservedState_v1alpha1_ToProto(mapCtx *direct.MapCont
 	out.Kind = in.Kind
 	return out
 }
+
 func ComputeInstanceSettingSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InstanceSettings) *krmcomputev1alpha1.ComputeInstanceSettingSpec {
 	if in == nil {
 		return nil
@@ -3103,6 +3145,7 @@ func ComputeInstanceSettingSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in
 	out.Zone = in.Zone
 	return out
 }
+
 func ComputeInstanceSettingSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeInstanceSettingSpec) *pb.InstanceSettings {
 	if in == nil {
 		return nil
@@ -3295,64 +3338,63 @@ func ComputeInstanceStatus_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.I
 }
 */
 
-/*
-found existing non-generated mapping function "ComputeInstanceStatus_v1beta1_ToProto", skipping
-
-	func ComputeInstanceStatus_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeInstanceStatus) *pb.Instance {
-		if in == nil {
-			return nil
-		}
-		out := &pb.Instance{}
-		// MISSING: AdvancedMachineFeatures
-		// MISSING: CanIPForward
-		// MISSING: ConfidentialInstanceConfig
-		// MISSING: CPUPlatform
-		// (near miss): "CPUPlatform" vs "CpuPlatform"
-		// MISSING: CreationTimestamp
-		// MISSING: DeletionProtection
-		// MISSING: Description
-		// MISSING: Disks
-		// MISSING: DisplayDevice
-		// MISSING: Fingerprint
-		// MISSING: GuestAccelerators
-		// MISSING: Hostname
-		// MISSING: ID
-		// MISSING: InstanceEncryptionKey
-		// MISSING: KeyRevocationActionType
-		// MISSING: Kind
-		out.LabelFingerprint = in.LabelFingerprint
-		// MISSING: Labels
-		// MISSING: LastStartTimestamp
-		// MISSING: LastStopTimestamp
-		// MISSING: LastSuspendedTimestamp
-		// MISSING: MachineType
-		// MISSING: Metadata
-		// MISSING: MinCPUPlatform
-		// MISSING: Name
-		// MISSING: NetworkInterfaces
-		// MISSING: NetworkPerformanceConfig
-		// MISSING: Params
-		// MISSING: PrivateIPV6GoogleAccess
-		// MISSING: ReservationAffinity
-		// MISSING: ResourcePolicies
-		// MISSING: ResourceStatus
-		// MISSING: SatisfiesPzi
-		// MISSING: SatisfiesPzs
-		// MISSING: Scheduling
-		out.SelfLink = in.SelfLink
-		// MISSING: ServiceAccounts
-		// MISSING: ShieldedInstanceConfig
-		// MISSING: ShieldedInstanceIntegrityPolicy
-		// MISSING: SourceMachineImage
-		// MISSING: SourceMachineImageEncryptionKey
-		// MISSING: StartRestricted
-		// MISSING: Status
-		// MISSING: StatusMessage
-		// MISSING: Tags
-		// MISSING: Zone
-		return out
+/* found existing non-generated mapping function "ComputeInstanceStatus_v1beta1_ToProto", skipping
+func ComputeInstanceStatus_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeInstanceStatus) *pb.Instance {
+	if in == nil {
+		return nil
 	}
+	out := &pb.Instance{}
+	// MISSING: AdvancedMachineFeatures
+	// MISSING: CanIPForward
+	// MISSING: ConfidentialInstanceConfig
+	// MISSING: CPUPlatform
+	// (near miss): "CPUPlatform" vs "CpuPlatform"
+	// MISSING: CreationTimestamp
+	// MISSING: DeletionProtection
+	// MISSING: Description
+	// MISSING: Disks
+	// MISSING: DisplayDevice
+	// MISSING: Fingerprint
+	// MISSING: GuestAccelerators
+	// MISSING: Hostname
+	// MISSING: ID
+	// MISSING: InstanceEncryptionKey
+	// MISSING: KeyRevocationActionType
+	// MISSING: Kind
+	out.LabelFingerprint = in.LabelFingerprint
+	// MISSING: Labels
+	// MISSING: LastStartTimestamp
+	// MISSING: LastStopTimestamp
+	// MISSING: LastSuspendedTimestamp
+	// MISSING: MachineType
+	// MISSING: Metadata
+	// MISSING: MinCPUPlatform
+	// MISSING: Name
+	// MISSING: NetworkInterfaces
+	// MISSING: NetworkPerformanceConfig
+	// MISSING: Params
+	// MISSING: PrivateIPV6GoogleAccess
+	// MISSING: ReservationAffinity
+	// MISSING: ResourcePolicies
+	// MISSING: ResourceStatus
+	// MISSING: SatisfiesPzi
+	// MISSING: SatisfiesPzs
+	// MISSING: Scheduling
+	out.SelfLink = in.SelfLink
+	// MISSING: ServiceAccounts
+	// MISSING: ShieldedInstanceConfig
+	// MISSING: ShieldedInstanceIntegrityPolicy
+	// MISSING: SourceMachineImage
+	// MISSING: SourceMachineImageEncryptionKey
+	// MISSING: StartRestricted
+	// MISSING: Status
+	// MISSING: StatusMessage
+	// MISSING: Tags
+	// MISSING: Zone
+	return out
+}
 */
+
 func ComputeInstantSnapshotGroupObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InstantSnapshotGroup) *krmcomputev1alpha1.ComputeInstantSnapshotGroupObservedState {
 	if in == nil {
 		return nil
@@ -3370,6 +3412,7 @@ func ComputeInstantSnapshotGroupObservedState_v1alpha1_FromProto(mapCtx *direct.
 	out.Zone = in.Zone
 	return out
 }
+
 func ComputeInstantSnapshotGroupObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeInstantSnapshotGroupObservedState) *pb.InstantSnapshotGroup {
 	if in == nil {
 		return nil
@@ -3387,6 +3430,7 @@ func ComputeInstantSnapshotGroupObservedState_v1alpha1_ToProto(mapCtx *direct.Ma
 	out.Zone = in.Zone
 	return out
 }
+
 func ComputeInstantSnapshotGroupSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InstantSnapshotGroup) *krmcomputev1alpha1.ComputeInstantSnapshotGroupSpec {
 	if in == nil {
 		return nil
@@ -3399,6 +3443,7 @@ func ComputeInstantSnapshotGroupSpec_v1alpha1_FromProto(mapCtx *direct.MapContex
 	}
 	return out
 }
+
 func ComputeInstantSnapshotGroupSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeInstantSnapshotGroupSpec) *pb.InstantSnapshotGroup {
 	if in == nil {
 		return nil
@@ -3411,6 +3456,7 @@ func ComputeInstantSnapshotGroupSpec_v1alpha1_ToProto(mapCtx *direct.MapContext,
 	}
 	return out
 }
+
 func ComputeInstantSnapshotObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InstantSnapshot) *krmcomputev1alpha1.ComputeInstantSnapshotObservedState {
 	if in == nil {
 		return nil
@@ -3435,6 +3481,7 @@ func ComputeInstantSnapshotObservedState_v1alpha1_FromProto(mapCtx *direct.MapCo
 	out.Zone = in.Zone
 	return out
 }
+
 func ComputeInstantSnapshotObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeInstantSnapshotObservedState) *pb.InstantSnapshot {
 	if in == nil {
 		return nil
@@ -3459,6 +3506,7 @@ func ComputeInstantSnapshotObservedState_v1alpha1_ToProto(mapCtx *direct.MapCont
 	out.Zone = in.Zone
 	return out
 }
+
 func ComputeInstantSnapshotSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InstantSnapshot) *krmcomputev1alpha1.ComputeInstantSnapshotSpec {
 	if in == nil {
 		return nil
@@ -3472,6 +3520,7 @@ func ComputeInstantSnapshotSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in
 	}
 	return out
 }
+
 func ComputeInstantSnapshotSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeInstantSnapshotSpec) *pb.InstantSnapshot {
 	if in == nil {
 		return nil
@@ -3485,6 +3534,7 @@ func ComputeInstantSnapshotSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *
 	}
 	return out
 }
+
 func ComputeInterconnectAttachmentGroupObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InterconnectAttachmentGroup) *krmcomputev1alpha1.ComputeInterconnectAttachmentGroupObservedState {
 	if in == nil {
 		return nil
@@ -3500,6 +3550,7 @@ func ComputeInterconnectAttachmentGroupObservedState_v1alpha1_FromProto(mapCtx *
 	out.SelfLink = in.SelfLink
 	return out
 }
+
 func ComputeInterconnectAttachmentGroupObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeInterconnectAttachmentGroupObservedState) *pb.InterconnectAttachmentGroup {
 	if in == nil {
 		return nil
@@ -3515,6 +3566,7 @@ func ComputeInterconnectAttachmentGroupObservedState_v1alpha1_ToProto(mapCtx *di
 	out.SelfLink = in.SelfLink
 	return out
 }
+
 func ComputeInterconnectAttachmentGroupSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InterconnectAttachmentGroup) *krmcomputev1alpha1.ComputeInterconnectAttachmentGroupSpec {
 	if in == nil {
 		return nil
@@ -3536,6 +3588,7 @@ func ComputeInterconnectAttachmentGroupSpec_v1alpha1_FromProto(mapCtx *direct.Ma
 	// MISSING: Name
 	return out
 }
+
 func ComputeInterconnectAttachmentGroupSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeInterconnectAttachmentGroupSpec) *pb.InterconnectAttachmentGroup {
 	if in == nil {
 		return nil
@@ -3609,60 +3662,59 @@ func ComputeInterconnectAttachmentSpec_v1beta1_FromProto(mapCtx *direct.MapConte
 }
 */
 
-/*
-found existing non-generated mapping function "ComputeInterconnectAttachmentSpec_v1beta1_ToProto", skipping
-
-	func ComputeInterconnectAttachmentSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeInterconnectAttachmentSpec) *pb.InterconnectAttachment {
-		if in == nil {
-			return nil
-		}
-		out := &pb.InterconnectAttachment{}
-		out.AdminEnabled = in.AdminEnabled
-		// MISSING: AttachmentGroup
-		out.Bandwidth = in.Bandwidth
-		// MISSING: CandidateIPV6Subnets
-		out.CandidateSubnets = in.CandidateSubnets
-		// MISSING: CloudRouterIPAddress
-		// MISSING: CloudRouterIPV6Address
-		// MISSING: CloudRouterIPV6InterfaceID
-		// MISSING: ConfigurationConstraints
-		// MISSING: CreationTimestamp
-		// MISSING: CustomerRouterIPAddress
-		// MISSING: CustomerRouterIPV6Address
-		// MISSING: CustomerRouterIPV6InterfaceID
-		// MISSING: DataplaneVersion
-		out.Description = in.Description
-		out.EdgeAvailabilityDomain = in.EdgeAvailabilityDomain
-		out.Encryption = in.Encryption
-		// MISSING: GoogleReferenceID
-		// MISSING: ID
-		out.Interconnect = in.Interconnect
-		out.IpsecInternalAddresses = ComputeInterconnectAttachmentSpec_IpsecInternalAddresses_ToProto(mapCtx, in.IpsecInternalAddresses)
-		// MISSING: Kind
-		// MISSING: LabelFingerprint
-		// MISSING: Labels
-		out.Mtu = in.Mtu
-		// MISSING: Name
-		// MISSING: OperationalStatus
-		// MISSING: PairingKey
-		// MISSING: PartnerAsn
-		// MISSING: PartnerMetadata
-		// MISSING: PrivateInterconnectInfo
-		out.Region = in.Region
-		// MISSING: RemoteService
-		if in.RouterRef != nil {
-			out.Router = &in.RouterRef.External
-		}
-		// MISSING: SatisfiesPzs
-		// MISSING: SelfLink
-		// MISSING: StackType
-		// MISSING: State
-		// MISSING: SubnetLength
-		out.Type = in.Type
-		out.VlanTag8021q = in.VlanTag8021q
-		return out
+/* found existing non-generated mapping function "ComputeInterconnectAttachmentSpec_v1beta1_ToProto", skipping
+func ComputeInterconnectAttachmentSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeInterconnectAttachmentSpec) *pb.InterconnectAttachment {
+	if in == nil {
+		return nil
 	}
+	out := &pb.InterconnectAttachment{}
+	out.AdminEnabled = in.AdminEnabled
+	// MISSING: AttachmentGroup
+	out.Bandwidth = in.Bandwidth
+	// MISSING: CandidateIPV6Subnets
+	out.CandidateSubnets = in.CandidateSubnets
+	// MISSING: CloudRouterIPAddress
+	// MISSING: CloudRouterIPV6Address
+	// MISSING: CloudRouterIPV6InterfaceID
+	// MISSING: ConfigurationConstraints
+	// MISSING: CreationTimestamp
+	// MISSING: CustomerRouterIPAddress
+	// MISSING: CustomerRouterIPV6Address
+	// MISSING: CustomerRouterIPV6InterfaceID
+	// MISSING: DataplaneVersion
+	out.Description = in.Description
+	out.EdgeAvailabilityDomain = in.EdgeAvailabilityDomain
+	out.Encryption = in.Encryption
+	// MISSING: GoogleReferenceID
+	// MISSING: ID
+	out.Interconnect = in.Interconnect
+	out.IpsecInternalAddresses = ComputeInterconnectAttachmentSpec_IpsecInternalAddresses_ToProto(mapCtx, in.IpsecInternalAddresses)
+	// MISSING: Kind
+	// MISSING: LabelFingerprint
+	// MISSING: Labels
+	out.Mtu = in.Mtu
+	// MISSING: Name
+	// MISSING: OperationalStatus
+	// MISSING: PairingKey
+	// MISSING: PartnerAsn
+	// MISSING: PartnerMetadata
+	// MISSING: PrivateInterconnectInfo
+	out.Region = in.Region
+	// MISSING: RemoteService
+	if in.RouterRef != nil {
+		out.Router = &in.RouterRef.External
+	}
+	// MISSING: SatisfiesPzs
+	// MISSING: SelfLink
+	// MISSING: StackType
+	// MISSING: State
+	// MISSING: SubnetLength
+	out.Type = in.Type
+	out.VlanTag8021q = in.VlanTag8021q
+	return out
+}
 */
+
 func ComputeInterconnectGroupObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InterconnectGroup) *krmcomputev1alpha1.ComputeInterconnectGroupObservedState {
 	if in == nil {
 		return nil
@@ -3678,6 +3730,7 @@ func ComputeInterconnectGroupObservedState_v1alpha1_FromProto(mapCtx *direct.Map
 	out.SelfLink = in.SelfLink
 	return out
 }
+
 func ComputeInterconnectGroupObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeInterconnectGroupObservedState) *pb.InterconnectGroup {
 	if in == nil {
 		return nil
@@ -3693,6 +3746,7 @@ func ComputeInterconnectGroupObservedState_v1alpha1_ToProto(mapCtx *direct.MapCo
 	out.SelfLink = in.SelfLink
 	return out
 }
+
 func ComputeInterconnectGroupSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InterconnectGroup) *krmcomputev1alpha1.ComputeInterconnectGroupSpec {
 	if in == nil {
 		return nil
@@ -3711,6 +3765,7 @@ func ComputeInterconnectGroupSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, 
 	// MISSING: Name
 	return out
 }
+
 func ComputeInterconnectGroupSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeInterconnectGroupSpec) *pb.InterconnectGroup {
 	if in == nil {
 		return nil
@@ -3814,35 +3869,34 @@ func ComputeInterconnectSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *p
 }
 */
 
-/*
-found existing non-generated mapping function "ComputeInterconnectSpec_v1alpha1_ToProto", skipping
-
-	func ComputeInterconnectSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeInterconnectSpec) *pb.Interconnect {
-		if in == nil {
-			return nil
-		}
-		out := &pb.Interconnect{}
-		// MISSING: AaiEnabled
-		out.AdminEnabled = in.AdminEnabled
-		// MISSING: ApplicationAwareInterconnect
-		out.CustomerName = in.CustomerName
-		out.Description = in.Description
-		// MISSING: InterconnectGroups
-		out.InterconnectType = in.InterconnectType
-		out.LabelFingerprint = in.LabelFingerprint
-		out.Labels = in.Labels
-		out.LinkType = in.LinkType
-		out.Location = in.Location
-		out.Macsec = InterconnectMacsec_v1alpha1_ToProto(mapCtx, in.Macsec)
-		out.MacsecEnabled = in.MacsecEnabled
-		// MISSING: Name
-		out.NocContactEmail = in.NocContactEmail
-		out.RemoteLocation = in.RemoteLocation
-		out.RequestedFeatures = in.RequestedFeatures
-		out.RequestedLinkCount = in.RequestedLinkCount
-		return out
+/* found existing non-generated mapping function "ComputeInterconnectSpec_v1alpha1_ToProto", skipping
+func ComputeInterconnectSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeInterconnectSpec) *pb.Interconnect {
+	if in == nil {
+		return nil
 	}
+	out := &pb.Interconnect{}
+	// MISSING: AaiEnabled
+	out.AdminEnabled = in.AdminEnabled
+	// MISSING: ApplicationAwareInterconnect
+	out.CustomerName = in.CustomerName
+	out.Description = in.Description
+	// MISSING: InterconnectGroups
+	out.InterconnectType = in.InterconnectType
+	out.LabelFingerprint = in.LabelFingerprint
+	out.Labels = in.Labels
+	out.LinkType = in.LinkType
+	out.Location = in.Location
+	out.Macsec = InterconnectMacsec_v1alpha1_ToProto(mapCtx, in.Macsec)
+	out.MacsecEnabled = in.MacsecEnabled
+	// MISSING: Name
+	out.NocContactEmail = in.NocContactEmail
+	out.RemoteLocation = in.RemoteLocation
+	out.RequestedFeatures = in.RequestedFeatures
+	out.RequestedLinkCount = in.RequestedLinkCount
+	return out
+}
 */
+
 func ComputeLicenseObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.License) *krmcomputev1alpha1.ComputeLicenseObservedState {
 	if in == nil {
 		return nil
@@ -3859,6 +3913,7 @@ func ComputeLicenseObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, i
 	out.UpdateTimestamp = in.UpdateTimestamp
 	return out
 }
+
 func ComputeLicenseObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeLicenseObservedState) *pb.License {
 	if in == nil {
 		return nil
@@ -3875,6 +3930,7 @@ func ComputeLicenseObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in 
 	out.UpdateTimestamp = in.UpdateTimestamp
 	return out
 }
+
 func ComputeLicenseSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.License) *krmcomputev1alpha1.ComputeLicenseSpec {
 	if in == nil {
 		return nil
@@ -3895,6 +3951,7 @@ func ComputeLicenseSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Lic
 	out.Transferable = in.Transferable
 	return out
 }
+
 func ComputeLicenseSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeLicenseSpec) *pb.License {
 	if in == nil {
 		return nil
@@ -3915,6 +3972,7 @@ func ComputeLicenseSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcompu
 	out.Transferable = in.Transferable
 	return out
 }
+
 func ComputeMachineImageSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.MachineImage) *krmcomputev1alpha1.ComputeMachineImageSpec {
 	if in == nil {
 		return nil
@@ -3944,6 +4002,7 @@ func ComputeMachineImageSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *p
 	// MISSING: TotalStorageBytes
 	return out
 }
+
 func ComputeMachineImageSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeMachineImageSpec) *pb.MachineImage {
 	if in == nil {
 		return nil
@@ -3973,6 +4032,7 @@ func ComputeMachineImageSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krm
 	// MISSING: TotalStorageBytes
 	return out
 }
+
 func ComputeMachineImageStatus_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.MachineImage) *krmcomputev1alpha1.ComputeMachineImageStatus {
 	if in == nil {
 		return nil
@@ -4000,6 +4060,7 @@ func ComputeMachineImageStatus_v1alpha1_FromProto(mapCtx *direct.MapContext, in 
 	// MISSING: TotalStorageBytes
 	return out
 }
+
 func ComputeMachineImageStatus_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeMachineImageStatus) *pb.MachineImage {
 	if in == nil {
 		return nil
@@ -4027,6 +4088,7 @@ func ComputeMachineImageStatus_v1alpha1_ToProto(mapCtx *direct.MapContext, in *k
 	// MISSING: TotalStorageBytes
 	return out
 }
+
 func ComputeManagedSSLCertificateManaged_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.SslCertificateManagedSslCertificate) *krmcomputev1beta1.ComputeManagedSSLCertificateManaged {
 	if in == nil {
 		return nil
@@ -4037,6 +4099,7 @@ func ComputeManagedSSLCertificateManaged_v1beta1_FromProto(mapCtx *direct.MapCon
 	// MISSING: Status
 	return out
 }
+
 func ComputeManagedSSLCertificateManaged_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeManagedSSLCertificateManaged) *pb.SslCertificateManagedSslCertificate {
 	if in == nil {
 		return nil
@@ -4454,27 +4517,26 @@ func ComputeNetworkEndpointSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in
 }
 */
 
-/*
-found existing non-generated mapping function "ComputeNetworkEndpointSpec_v1alpha1_ToProto", skipping
-
-	func ComputeNetworkEndpointSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeNetworkEndpointSpec) *pb.NetworkEndpoint {
-		if in == nil {
-			return nil
-		}
-		out := &pb.NetworkEndpoint{}
-		// MISSING: Annotations
-		// MISSING: ClientDestinationPort
-		// MISSING: FQDN
-		if in.InstanceRef != nil {
-			out.Instance = &in.InstanceRef.External
-		}
-		// MISSING: IPAddress
-		// (near miss): "IPAddress" vs "IpAddress"
-		// MISSING: IPV6Address
-		// MISSING: Port
-		return out
+/* found existing non-generated mapping function "ComputeNetworkEndpointSpec_v1alpha1_ToProto", skipping
+func ComputeNetworkEndpointSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeNetworkEndpointSpec) *pb.NetworkEndpoint {
+	if in == nil {
+		return nil
 	}
+	out := &pb.NetworkEndpoint{}
+	// MISSING: Annotations
+	// MISSING: ClientDestinationPort
+	// MISSING: FQDN
+	if in.InstanceRef != nil {
+		out.Instance = &in.InstanceRef.External
+	}
+	// MISSING: IPAddress
+	// (near miss): "IPAddress" vs "IpAddress"
+	// MISSING: IPV6Address
+	// MISSING: Port
+	return out
+}
 */
+
 func ComputeNetworkFirewallPolicy_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.FirewallPolicy) *krmcomputev1beta1.ComputeNetworkFirewallPolicy {
 	if in == nil {
 		return nil
@@ -4498,6 +4560,7 @@ func ComputeNetworkFirewallPolicy_v1beta1_FromProto(mapCtx *direct.MapContext, i
 	// MISSING: ShortName
 	return out
 }
+
 func ComputeNetworkFirewallPolicy_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeNetworkFirewallPolicy) *pb.FirewallPolicy {
 	if in == nil {
 		return nil
@@ -4521,6 +4584,7 @@ func ComputeNetworkFirewallPolicy_v1beta1_ToProto(mapCtx *direct.MapContext, in 
 	// MISSING: ShortName
 	return out
 }
+
 func ComputeNetworkFirewallPolicySpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.FirewallPolicy) *krmcomputev1beta1.ComputeNetworkFirewallPolicySpec {
 	if in == nil {
 		return nil
@@ -4544,6 +4608,7 @@ func ComputeNetworkFirewallPolicySpec_v1beta1_FromProto(mapCtx *direct.MapContex
 	// MISSING: ShortName
 	return out
 }
+
 func ComputeNetworkFirewallPolicySpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeNetworkFirewallPolicySpec) *pb.FirewallPolicy {
 	if in == nil {
 		return nil
@@ -4709,36 +4774,35 @@ func ComputeNodeGroupSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.No
 }
 */
 
-/*
-found existing non-generated mapping function "ComputeNodeGroupSpec_v1beta1_ToProto", skipping
-
-	func ComputeNodeGroupSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeNodeGroupSpec) *pb.NodeGroup {
-		if in == nil {
-			return nil
-		}
-		out := &pb.NodeGroup{}
-		out.AutoscalingPolicy = NodeGroupAutoscalingPolicy_v1beta1_ToProto(mapCtx, in.AutoscalingPolicy)
-		// MISSING: CreationTimestamp
-		out.Description = in.Description
-		// MISSING: Fingerprint
-		// MISSING: ID
-		// MISSING: Kind
-		// MISSING: LocationHint
-		// MISSING: MaintenanceInterval
-		out.MaintenancePolicy = in.MaintenancePolicy
-		out.MaintenanceWindow = NodeGroupMaintenanceWindow_v1beta1_ToProto(mapCtx, in.MaintenanceWindow)
-		// MISSING: Name
-		if in.NodeTemplateRef != nil {
-			out.NodeTemplate = &in.NodeTemplateRef.External
-		}
-		// MISSING: SelfLink
-		out.ShareSettings = NodeGroupShareSettings_v1beta1_ToProto(mapCtx, in.ShareSettings)
-		out.Size = in.Size
-		// MISSING: Status
-		out.Zone = in.Zone
-		return out
+/* found existing non-generated mapping function "ComputeNodeGroupSpec_v1beta1_ToProto", skipping
+func ComputeNodeGroupSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeNodeGroupSpec) *pb.NodeGroup {
+	if in == nil {
+		return nil
 	}
+	out := &pb.NodeGroup{}
+	out.AutoscalingPolicy = NodeGroupAutoscalingPolicy_v1beta1_ToProto(mapCtx, in.AutoscalingPolicy)
+	// MISSING: CreationTimestamp
+	out.Description = in.Description
+	// MISSING: Fingerprint
+	// MISSING: ID
+	// MISSING: Kind
+	// MISSING: LocationHint
+	// MISSING: MaintenanceInterval
+	out.MaintenancePolicy = in.MaintenancePolicy
+	out.MaintenanceWindow = NodeGroupMaintenanceWindow_v1beta1_ToProto(mapCtx, in.MaintenanceWindow)
+	// MISSING: Name
+	if in.NodeTemplateRef != nil {
+		out.NodeTemplate = &in.NodeTemplateRef.External
+	}
+	// MISSING: SelfLink
+	out.ShareSettings = NodeGroupShareSettings_v1beta1_ToProto(mapCtx, in.ShareSettings)
+	out.Size = in.Size
+	// MISSING: Status
+	out.Zone = in.Zone
+	return out
+}
 */
+
 func ComputeNodeTemplateSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.NodeTemplate) *krmcomputev1beta1.ComputeNodeTemplateSpec {
 	if in == nil {
 		return nil
@@ -4762,6 +4826,7 @@ func ComputeNodeTemplateSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb
 	// MISSING: StatusMessage
 	return out
 }
+
 func ComputeNodeTemplateSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeNodeTemplateSpec) *pb.NodeTemplate {
 	if in == nil {
 		return nil
@@ -4785,6 +4850,7 @@ func ComputeNodeTemplateSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmc
 	// MISSING: StatusMessage
 	return out
 }
+
 func ComputeNodeTemplateStatus_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.NodeTemplate) *krmcomputev1beta1.ComputeNodeTemplateStatus {
 	if in == nil {
 		return nil
@@ -4808,6 +4874,7 @@ func ComputeNodeTemplateStatus_v1beta1_FromProto(mapCtx *direct.MapContext, in *
 	// MISSING: StatusMessage
 	return out
 }
+
 func ComputeNodeTemplateStatus_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeNodeTemplateStatus) *pb.NodeTemplate {
 	if in == nil {
 		return nil
@@ -4831,6 +4898,7 @@ func ComputeNodeTemplateStatus_v1beta1_ToProto(mapCtx *direct.MapContext, in *kr
 	// MISSING: StatusMessage
 	return out
 }
+
 func ComputeNotificationEndpointObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.NotificationEndpoint) *krmcomputev1alpha1.ComputeNotificationEndpointObservedState {
 	if in == nil {
 		return nil
@@ -4844,6 +4912,7 @@ func ComputeNotificationEndpointObservedState_v1alpha1_FromProto(mapCtx *direct.
 	out.SelfLink = in.SelfLink
 	return out
 }
+
 func ComputeNotificationEndpointObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeNotificationEndpointObservedState) *pb.NotificationEndpoint {
 	if in == nil {
 		return nil
@@ -4857,6 +4926,7 @@ func ComputeNotificationEndpointObservedState_v1alpha1_ToProto(mapCtx *direct.Ma
 	out.SelfLink = in.SelfLink
 	return out
 }
+
 func ComputeNotificationEndpointSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.NotificationEndpoint) *krmcomputev1alpha1.ComputeNotificationEndpointSpec {
 	if in == nil {
 		return nil
@@ -4867,6 +4937,7 @@ func ComputeNotificationEndpointSpec_v1alpha1_FromProto(mapCtx *direct.MapContex
 	// MISSING: Name
 	return out
 }
+
 func ComputeNotificationEndpointSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeNotificationEndpointSpec) *pb.NotificationEndpoint {
 	if in == nil {
 		return nil
@@ -4929,24 +5000,23 @@ func ComputeOrganizationSecurityPolicyAssociationStatus_v1alpha1_FromProto(mapCt
 }
 */
 
-/*
-found existing non-generated mapping function "ComputeOrganizationSecurityPolicyAssociationStatus_v1alpha1_ToProto", skipping
-
-	func ComputeOrganizationSecurityPolicyAssociationStatus_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeOrganizationSecurityPolicyAssociationStatus) *pb.SecurityPolicyAssociation {
-		if in == nil {
-			return nil
-		}
-		out := &pb.SecurityPolicyAssociation{}
-		// MISSING: AttachmentID
-		out.DisplayName = in.DisplayName
-		// MISSING: ExcludedFolders
-		// MISSING: ExcludedProjects
-		// MISSING: Name
-		// MISSING: SecurityPolicyID
-		// MISSING: ShortName
-		return out
+/* found existing non-generated mapping function "ComputeOrganizationSecurityPolicyAssociationStatus_v1alpha1_ToProto", skipping
+func ComputeOrganizationSecurityPolicyAssociationStatus_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeOrganizationSecurityPolicyAssociationStatus) *pb.SecurityPolicyAssociation {
+	if in == nil {
+		return nil
 	}
+	out := &pb.SecurityPolicyAssociation{}
+	// MISSING: AttachmentID
+	out.DisplayName = in.DisplayName
+	// MISSING: ExcludedFolders
+	// MISSING: ExcludedProjects
+	// MISSING: Name
+	// MISSING: SecurityPolicyID
+	// MISSING: ShortName
+	return out
+}
 */
+
 func ComputeOrganizationSecurityPolicyRuleObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.FirewallPolicyRule) *krmcomputev1alpha1.ComputeOrganizationSecurityPolicyRuleObservedState {
 	if in == nil {
 		return nil
@@ -4962,6 +5032,7 @@ func ComputeOrganizationSecurityPolicyRuleObservedState_v1alpha1_FromProto(mapCt
 	// MISSING: TLSInspect
 	return out
 }
+
 func ComputeOrganizationSecurityPolicyRuleObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeOrganizationSecurityPolicyRuleObservedState) *pb.FirewallPolicyRule {
 	if in == nil {
 		return nil
@@ -5152,31 +5223,30 @@ func ComputePacketMirroringStatus_v1beta1_FromProto(mapCtx *direct.MapContext, i
 }
 */
 
-/*
-found existing non-generated mapping function "ComputePacketMirroringStatus_v1beta1_ToProto", skipping
-
-	func ComputePacketMirroringStatus_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputePacketMirroringStatus) *pb.PacketMirroring {
-		if in == nil {
-			return nil
-		}
-		out := &pb.PacketMirroring{}
-		out.CollectorIlb = PacketmirroringCollectorIlbStatus_v1beta1_ToProto(mapCtx, in.CollectorIlb)
-		// MISSING: CreationTimestamp
-		// MISSING: Description
-		// MISSING: Enable
-		// MISSING: Filter
-		// MISSING: ID
-		// (near miss): "ID" vs "Id"
-		// MISSING: Kind
-		// MISSING: MirroredResources
-		// MISSING: Name
-		out.Network = PacketmirroringNetworkStatus_v1beta1_ToProto(mapCtx, in.Network)
-		// MISSING: Priority
-		out.Region = in.Region
-		out.SelfLink = in.SelfLink
-		return out
+/* found existing non-generated mapping function "ComputePacketMirroringStatus_v1beta1_ToProto", skipping
+func ComputePacketMirroringStatus_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputePacketMirroringStatus) *pb.PacketMirroring {
+	if in == nil {
+		return nil
 	}
+	out := &pb.PacketMirroring{}
+	out.CollectorIlb = PacketmirroringCollectorIlbStatus_v1beta1_ToProto(mapCtx, in.CollectorIlb)
+	// MISSING: CreationTimestamp
+	// MISSING: Description
+	// MISSING: Enable
+	// MISSING: Filter
+	// MISSING: ID
+	// (near miss): "ID" vs "Id"
+	// MISSING: Kind
+	// MISSING: MirroredResources
+	// MISSING: Name
+	out.Network = PacketmirroringNetworkStatus_v1beta1_ToProto(mapCtx, in.Network)
+	// MISSING: Priority
+	out.Region = in.Region
+	out.SelfLink = in.SelfLink
+	return out
+}
 */
+
 func ComputePreviewFeatureObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PreviewFeature) *krmcomputev1alpha1.ComputePreviewFeatureObservedState {
 	if in == nil {
 		return nil
@@ -5191,6 +5261,7 @@ func ComputePreviewFeatureObservedState_v1alpha1_FromProto(mapCtx *direct.MapCon
 	out.Status = PreviewFeatureStatus_v1alpha1_FromProto(mapCtx, in.GetStatus())
 	return out
 }
+
 func ComputePreviewFeatureObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputePreviewFeatureObservedState) *pb.PreviewFeature {
 	if in == nil {
 		return nil
@@ -5205,6 +5276,7 @@ func ComputePreviewFeatureObservedState_v1alpha1_ToProto(mapCtx *direct.MapConte
 	out.Status = PreviewFeatureStatus_v1alpha1_ToProto(mapCtx, in.Status)
 	return out
 }
+
 func ComputePreviewFeatureSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PreviewFeature) *krmcomputev1alpha1.ComputePreviewFeatureSpec {
 	if in == nil {
 		return nil
@@ -5215,6 +5287,7 @@ func ComputePreviewFeatureSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in 
 	out.RolloutOperation = PreviewFeatureRolloutOperation_v1alpha1_FromProto(mapCtx, in.GetRolloutOperation())
 	return out
 }
+
 func ComputePreviewFeatureSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputePreviewFeatureSpec) *pb.PreviewFeature {
 	if in == nil {
 		return nil
@@ -5225,6 +5298,7 @@ func ComputePreviewFeatureSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *k
 	out.RolloutOperation = PreviewFeatureRolloutOperation_v1alpha1_ToProto(mapCtx, in.RolloutOperation)
 	return out
 }
+
 func ComputePublicAdvertisedPrefixObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PublicAdvertisedPrefix) *krmcomputev1alpha1.ComputePublicAdvertisedPrefixObservedState {
 	if in == nil {
 		return nil
@@ -5241,6 +5315,7 @@ func ComputePublicAdvertisedPrefixObservedState_v1alpha1_FromProto(mapCtx *direc
 	out.Status = in.Status
 	return out
 }
+
 func ComputePublicAdvertisedPrefixObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputePublicAdvertisedPrefixObservedState) *pb.PublicAdvertisedPrefix {
 	if in == nil {
 		return nil
@@ -5257,6 +5332,7 @@ func ComputePublicAdvertisedPrefixObservedState_v1alpha1_ToProto(mapCtx *direct.
 	out.Status = in.Status
 	return out
 }
+
 func ComputePublicAdvertisedPrefixSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PublicAdvertisedPrefix) *krmcomputev1alpha1.ComputePublicAdvertisedPrefixSpec {
 	if in == nil {
 		return nil
@@ -5270,6 +5346,7 @@ func ComputePublicAdvertisedPrefixSpec_v1alpha1_FromProto(mapCtx *direct.MapCont
 	out.PdpScope = in.PdpScope
 	return out
 }
+
 func ComputePublicAdvertisedPrefixSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputePublicAdvertisedPrefixSpec) *pb.PublicAdvertisedPrefix {
 	if in == nil {
 		return nil
@@ -5308,31 +5385,30 @@ func ComputeRegionAutoscalerSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, i
 }
 */
 
-/*
-found existing non-generated mapping function "ComputeRegionAutoscalerSpec_v1alpha1_ToProto", skipping
-
-	func ComputeRegionAutoscalerSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeRegionAutoscalerSpec) *pb.Autoscaler {
-		if in == nil {
-			return nil
-		}
-		out := &pb.Autoscaler{}
-		out.AutoscalingPolicy = RegionautoscalerAutoscalingPolicy_v1alpha1_ToProto(mapCtx, in.AutoscalingPolicy)
-		// MISSING: CreationTimestamp
-		out.Description = in.Description
-		// MISSING: ID
-		// MISSING: Kind
-		// MISSING: Name
-		// MISSING: RecommendedSize
-		out.Region = in.Region
-		// MISSING: ScalingScheduleStatus
-		// MISSING: SelfLink
-		// MISSING: Status
-		// MISSING: StatusDetails
-		out.Target = in.Target
-		// MISSING: Zone
-		return out
+/* found existing non-generated mapping function "ComputeRegionAutoscalerSpec_v1alpha1_ToProto", skipping
+func ComputeRegionAutoscalerSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeRegionAutoscalerSpec) *pb.Autoscaler {
+	if in == nil {
+		return nil
 	}
+	out := &pb.Autoscaler{}
+	out.AutoscalingPolicy = RegionautoscalerAutoscalingPolicy_v1alpha1_ToProto(mapCtx, in.AutoscalingPolicy)
+	// MISSING: CreationTimestamp
+	out.Description = in.Description
+	// MISSING: ID
+	// MISSING: Kind
+	// MISSING: Name
+	// MISSING: RecommendedSize
+	out.Region = in.Region
+	// MISSING: ScalingScheduleStatus
+	// MISSING: SelfLink
+	// MISSING: Status
+	// MISSING: StatusDetails
+	out.Target = in.Target
+	// MISSING: Zone
+	return out
+}
 */
+
 func ComputeRegionPerInstanceConfigSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PerInstanceConfig) *krmcomputev1alpha1.ComputeRegionPerInstanceConfigSpec {
 	if in == nil {
 		return nil
@@ -5344,6 +5420,7 @@ func ComputeRegionPerInstanceConfigSpec_v1alpha1_FromProto(mapCtx *direct.MapCon
 	// MISSING: Status
 	return out
 }
+
 func ComputeRegionPerInstanceConfigSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeRegionPerInstanceConfigSpec) *pb.PerInstanceConfig {
 	if in == nil {
 		return nil
@@ -5379,30 +5456,29 @@ func ComputeRegionSSLPolicySpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in
 }
 */
 
-/*
-found existing non-generated mapping function "ComputeRegionSSLPolicySpec_v1alpha1_ToProto", skipping
-
-	func ComputeRegionSSLPolicySpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeRegionSSLPolicySpec) *pb.SslPolicy {
-		if in == nil {
-			return nil
-		}
-		out := &pb.SslPolicy{}
-		// MISSING: CreationTimestamp
-		out.CustomFeatures = in.CustomFeatures
-		out.Description = in.Description
-		// MISSING: EnabledFeatures
-		// MISSING: Fingerprint
-		// MISSING: ID
-		// MISSING: Kind
-		out.MinTlsVersion = in.MinTLSVersion
-		// MISSING: Name
-		out.Profile = in.Profile
-		out.Region = in.Region
-		// MISSING: SelfLink
-		// MISSING: Warnings
-		return out
+/* found existing non-generated mapping function "ComputeRegionSSLPolicySpec_v1alpha1_ToProto", skipping
+func ComputeRegionSSLPolicySpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeRegionSSLPolicySpec) *pb.SslPolicy {
+	if in == nil {
+		return nil
 	}
+	out := &pb.SslPolicy{}
+	// MISSING: CreationTimestamp
+	out.CustomFeatures = in.CustomFeatures
+	out.Description = in.Description
+	// MISSING: EnabledFeatures
+	// MISSING: Fingerprint
+	// MISSING: ID
+	// MISSING: Kind
+	out.MinTlsVersion = in.MinTLSVersion
+	// MISSING: Name
+	out.Profile = in.Profile
+	out.Region = in.Region
+	// MISSING: SelfLink
+	// MISSING: Warnings
+	return out
+}
 */
+
 func ComputeReservationSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Reservation) *krmcomputev1beta1.ComputeReservationSpec {
 	if in == nil {
 		return nil
@@ -5434,6 +5510,7 @@ func ComputeReservationSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.
 	out.Zone = in.Zone
 	return out
 }
+
 func ComputeReservationSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeReservationSpec) *pb.Reservation {
 	if in == nil {
 		return nil
@@ -5523,28 +5600,27 @@ func ComputeResourcePolicySpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *
 }
 */
 
-/*
-found existing non-generated mapping function "ComputeResourcePolicySpec_v1beta1_ToProto", skipping
-
-	func ComputeResourcePolicySpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeResourcePolicySpec) *pb.ResourcePolicy {
-		if in == nil {
-			return nil
-		}
-		out := &pb.ResourcePolicy{}
-		out.Description = in.Description
-		out.DiskConsistencyGroupPolicy = ResourcePolicyDiskConsistencyGroupPolicy_v1beta1_ToProto(mapCtx, in.DiskConsistencyGroupPolicy)
-		out.GroupPlacementPolicy = ResourcePolicyGroupPlacementPolicy_v1beta1_ToProto(mapCtx, in.GroupPlacementPolicy)
-		out.InstanceSchedulePolicy = ResourcePolicyInstanceSchedulePolicy_v1beta1_ToProto(mapCtx, in.InstanceSchedulePolicy)
-		// MISSING: Kind
-		// MISSING: Name
-		out.Region = in.Region
-		// MISSING: ResourceStatus
-		// MISSING: SelfLink
-		out.SnapshotSchedulePolicy = ResourcePolicySnapshotSchedulePolicy_v1beta1_ToProto(mapCtx, in.SnapshotSchedulePolicy)
-		// MISSING: WorkloadPolicy
-		return out
+/* found existing non-generated mapping function "ComputeResourcePolicySpec_v1beta1_ToProto", skipping
+func ComputeResourcePolicySpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeResourcePolicySpec) *pb.ResourcePolicy {
+	if in == nil {
+		return nil
 	}
+	out := &pb.ResourcePolicy{}
+	out.Description = in.Description
+	out.DiskConsistencyGroupPolicy = ResourcePolicyDiskConsistencyGroupPolicy_v1beta1_ToProto(mapCtx, in.DiskConsistencyGroupPolicy)
+	out.GroupPlacementPolicy = ResourcePolicyGroupPlacementPolicy_v1beta1_ToProto(mapCtx, in.GroupPlacementPolicy)
+	out.InstanceSchedulePolicy = ResourcePolicyInstanceSchedulePolicy_v1beta1_ToProto(mapCtx, in.InstanceSchedulePolicy)
+	// MISSING: Kind
+	// MISSING: Name
+	out.Region = in.Region
+	// MISSING: ResourceStatus
+	// MISSING: SelfLink
+	out.SnapshotSchedulePolicy = ResourcePolicySnapshotSchedulePolicy_v1beta1_ToProto(mapCtx, in.SnapshotSchedulePolicy)
+	// MISSING: WorkloadPolicy
+	return out
+}
 */
+
 func ComputeRolloutPlanObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.RolloutPlan) *krmcomputev1alpha1.ComputeRolloutPlanObservedState {
 	if in == nil {
 		return nil
@@ -5559,6 +5635,7 @@ func ComputeRolloutPlanObservedState_v1alpha1_FromProto(mapCtx *direct.MapContex
 	out.Waves = direct.Slice_FromProto(mapCtx, in.Waves, RolloutPlanWaveObservedState_v1alpha1_FromProto)
 	return out
 }
+
 func ComputeRolloutPlanObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeRolloutPlanObservedState) *pb.RolloutPlan {
 	if in == nil {
 		return nil
@@ -5573,6 +5650,7 @@ func ComputeRolloutPlanObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext,
 	out.Waves = direct.Slice_ToProto(mapCtx, in.Waves, RolloutPlanWaveObservedState_v1alpha1_ToProto)
 	return out
 }
+
 func ComputeRolloutPlanSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.RolloutPlan) *krmcomputev1alpha1.ComputeRolloutPlanSpec {
 	if in == nil {
 		return nil
@@ -5584,6 +5662,7 @@ func ComputeRolloutPlanSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb
 	out.Waves = direct.Slice_FromProto(mapCtx, in.Waves, RolloutPlanWave_v1alpha1_FromProto)
 	return out
 }
+
 func ComputeRolloutPlanSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeRolloutPlanSpec) *pb.RolloutPlan {
 	if in == nil {
 		return nil
@@ -5595,6 +5674,7 @@ func ComputeRolloutPlanSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmc
 	out.Waves = direct.Slice_ToProto(mapCtx, in.Waves, RolloutPlanWave_v1alpha1_ToProto)
 	return out
 }
+
 func ComputeRoutePolicySpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.RoutePolicy) *krmcomputev1alpha1.ComputeRoutePolicySpec {
 	if in == nil {
 		return nil
@@ -5607,6 +5687,7 @@ func ComputeRoutePolicySpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb
 	out.Type = in.Type
 	return out
 }
+
 func ComputeRoutePolicySpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeRoutePolicySpec) *pb.RoutePolicy {
 	if in == nil {
 		return nil
@@ -5864,33 +5945,32 @@ func ComputeRouterSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Route
 }
 */
 
-/*
-found existing non-generated mapping function "ComputeRouterSpec_v1beta1_ToProto", skipping
-
-	func ComputeRouterSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeRouterSpec) *pb.Router {
-		if in == nil {
-			return nil
-		}
-		out := &pb.Router{}
-		out.Bgp = RouterBGP_v1beta1_ToProto(mapCtx, in.BGP)
-		// MISSING: BGPPeers
-		// MISSING: CreationTimestamp
-		out.Description = in.Description
-		out.EncryptedInterconnectRouter = in.EncryptedInterconnectRouter
-		// MISSING: ID
-		// MISSING: Interfaces
-		// MISSING: Kind
-		// MISSING: Md5AuthenticationKeys
-		// MISSING: Name
-		// MISSING: Nats
-		if in.NetworkRef != nil {
-			out.Network = &in.NetworkRef.External
-		}
-		out.Region = in.Region
-		// MISSING: SelfLink
-		return out
+/* found existing non-generated mapping function "ComputeRouterSpec_v1beta1_ToProto", skipping
+func ComputeRouterSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeRouterSpec) *pb.Router {
+	if in == nil {
+		return nil
 	}
+	out := &pb.Router{}
+	out.Bgp = RouterBGP_v1beta1_ToProto(mapCtx, in.BGP)
+	// MISSING: BGPPeers
+	// MISSING: CreationTimestamp
+	out.Description = in.Description
+	out.EncryptedInterconnectRouter = in.EncryptedInterconnectRouter
+	// MISSING: ID
+	// MISSING: Interfaces
+	// MISSING: Kind
+	// MISSING: Md5AuthenticationKeys
+	// MISSING: Name
+	// MISSING: Nats
+	if in.NetworkRef != nil {
+		out.Network = &in.NetworkRef.External
+	}
+	out.Region = in.Region
+	// MISSING: SelfLink
+	return out
+}
 */
+
 func ComputeRouterStatus_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Router) *krmcomputev1beta1.ComputeRouterStatus {
 	if in == nil {
 		return nil
@@ -5912,6 +5992,7 @@ func ComputeRouterStatus_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Rou
 	out.SelfLink = in.SelfLink
 	return out
 }
+
 func ComputeRouterStatus_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeRouterStatus) *pb.Router {
 	if in == nil {
 		return nil
@@ -6053,30 +6134,29 @@ func ComputeSSLPolicyStatus_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.
 }
 */
 
-/*
-found existing non-generated mapping function "ComputeSSLPolicyStatus_v1beta1_ToProto", skipping
-
-	func ComputeSSLPolicyStatus_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeSSLPolicyStatus) *pb.SslPolicy {
-		if in == nil {
-			return nil
-		}
-		out := &pb.SslPolicy{}
-		out.CreationTimestamp = in.CreationTimestamp
-		// MISSING: CustomFeatures
-		// MISSING: Description
-		out.EnabledFeatures = in.EnabledFeatures
-		out.Fingerprint = in.Fingerprint
-		// MISSING: ID
-		// MISSING: Kind
-		// MISSING: MinTLSVersion
-		// MISSING: Name
-		// MISSING: Profile
-		// MISSING: Region
-		out.SelfLink = in.SelfLink
-		// MISSING: Warnings
-		return out
+/* found existing non-generated mapping function "ComputeSSLPolicyStatus_v1beta1_ToProto", skipping
+func ComputeSSLPolicyStatus_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeSSLPolicyStatus) *pb.SslPolicy {
+	if in == nil {
+		return nil
 	}
+	out := &pb.SslPolicy{}
+	out.CreationTimestamp = in.CreationTimestamp
+	// MISSING: CustomFeatures
+	// MISSING: Description
+	out.EnabledFeatures = in.EnabledFeatures
+	out.Fingerprint = in.Fingerprint
+	// MISSING: ID
+	// MISSING: Kind
+	// MISSING: MinTLSVersion
+	// MISSING: Name
+	// MISSING: Profile
+	// MISSING: Region
+	out.SelfLink = in.SelfLink
+	// MISSING: Warnings
+	return out
+}
 */
+
 func ComputeSecurityPolicyObservedState_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.SecurityPolicy) *krmcomputev1beta1.ComputeSecurityPolicyObservedState {
 	if in == nil {
 		return nil
@@ -6094,6 +6174,7 @@ func ComputeSecurityPolicyObservedState_v1beta1_FromProto(mapCtx *direct.MapCont
 	// MISSING: UserDefinedFields
 	return out
 }
+
 func ComputeSecurityPolicyObservedState_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeSecurityPolicyObservedState) *pb.SecurityPolicy {
 	if in == nil {
 		return nil
@@ -6111,6 +6192,7 @@ func ComputeSecurityPolicyObservedState_v1beta1_ToProto(mapCtx *direct.MapContex
 	// MISSING: UserDefinedFields
 	return out
 }
+
 func ComputeSecurityPolicySpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.SecurityPolicy) *krmcomputev1beta1.ComputeSecurityPolicySpec {
 	if in == nil {
 		return nil
@@ -6135,6 +6217,7 @@ func ComputeSecurityPolicySpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *
 	// MISSING: UserDefinedFields
 	return out
 }
+
 func ComputeSecurityPolicySpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeSecurityPolicySpec) *pb.SecurityPolicy {
 	if in == nil {
 		return nil
@@ -6261,40 +6344,39 @@ func ComputeServiceAttachmentStatus_v1beta1_FromProto(mapCtx *direct.MapContext,
 }
 */
 
-/*
-found existing non-generated mapping function "ComputeServiceAttachmentStatus_v1beta1_ToProto", skipping
-
-	func ComputeServiceAttachmentStatus_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeServiceAttachmentStatus) *pb.ServiceAttachment {
-		if in == nil {
-			return nil
-		}
-		out := &pb.ServiceAttachment{}
-		out.ConnectedEndpoints = direct.Slice_ToProto(mapCtx, in.ConnectedEndpoints, ServiceattachmentConnectedEndpointsStatus_v1beta1_ToProto)
-		// MISSING: ConnectionPreference
-		// MISSING: ConsumerAcceptLists
-		// MISSING: ConsumerRejectLists
-		// MISSING: CreationTimestamp
-		// MISSING: Description
-		// MISSING: DomainNames
-		// MISSING: EnableProxyProtocol
-		out.Fingerprint = in.Fingerprint
-		// MISSING: ID
-		// (near miss): "ID" vs "Id"
-		// MISSING: Kind
-		// MISSING: Metadata
-		// MISSING: Name
-		// MISSING: NATSubnets
-		// MISSING: ProducerForwardingRule
-		// MISSING: PropagatedConnectionLimit
-		// MISSING: PSCServiceAttachmentID
-		// (near miss): "PSCServiceAttachmentID" vs "PscServiceAttachmentId"
-		// MISSING: ReconcileConnections
-		out.Region = in.Region
-		out.SelfLink = in.SelfLink
-		// MISSING: TargetService
-		return out
+/* found existing non-generated mapping function "ComputeServiceAttachmentStatus_v1beta1_ToProto", skipping
+func ComputeServiceAttachmentStatus_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeServiceAttachmentStatus) *pb.ServiceAttachment {
+	if in == nil {
+		return nil
 	}
+	out := &pb.ServiceAttachment{}
+	out.ConnectedEndpoints = direct.Slice_ToProto(mapCtx, in.ConnectedEndpoints, ServiceattachmentConnectedEndpointsStatus_v1beta1_ToProto)
+	// MISSING: ConnectionPreference
+	// MISSING: ConsumerAcceptLists
+	// MISSING: ConsumerRejectLists
+	// MISSING: CreationTimestamp
+	// MISSING: Description
+	// MISSING: DomainNames
+	// MISSING: EnableProxyProtocol
+	out.Fingerprint = in.Fingerprint
+	// MISSING: ID
+	// (near miss): "ID" vs "Id"
+	// MISSING: Kind
+	// MISSING: Metadata
+	// MISSING: Name
+	// MISSING: NATSubnets
+	// MISSING: ProducerForwardingRule
+	// MISSING: PropagatedConnectionLimit
+	// MISSING: PSCServiceAttachmentID
+	// (near miss): "PSCServiceAttachmentID" vs "PscServiceAttachmentId"
+	// MISSING: ReconcileConnections
+	out.Region = in.Region
+	out.SelfLink = in.SelfLink
+	// MISSING: TargetService
+	return out
+}
 */
+
 func ComputeSnapshotSettingSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.SnapshotSettings) *krmcomputev1alpha1.ComputeSnapshotSettingSpec {
 	if in == nil {
 		return nil
@@ -6303,6 +6385,7 @@ func ComputeSnapshotSettingSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in
 	out.StorageLocation = SnapshotSettingsStorageLocationSettings_v1alpha1_FromProto(mapCtx, in.GetStorageLocation())
 	return out
 }
+
 func ComputeSnapshotSettingSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeSnapshotSettingSpec) *pb.SnapshotSettings {
 	if in == nil {
 		return nil
@@ -6311,6 +6394,7 @@ func ComputeSnapshotSettingSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *
 	out.StorageLocation = SnapshotSettingsStorageLocationSettings_v1alpha1_ToProto(mapCtx, in.StorageLocation)
 	return out
 }
+
 func ComputeSnapshotSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Snapshot) *krmcomputev1beta1.ComputeSnapshotSpec {
 	if in == nil {
 		return nil
@@ -6357,6 +6441,7 @@ func ComputeSnapshotSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Sna
 	out.StorageLocations = in.StorageLocations
 	return out
 }
+
 func ComputeSnapshotSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeSnapshotSpec) *pb.Snapshot {
 	if in == nil {
 		return nil
@@ -6403,6 +6488,7 @@ func ComputeSnapshotSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcompu
 	out.StorageLocations = in.StorageLocations
 	return out
 }
+
 func ComputeSnapshotStatus_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Snapshot) *krmcomputev1beta1.ComputeSnapshotStatus {
 	if in == nil {
 		return nil
@@ -6448,6 +6534,7 @@ func ComputeSnapshotStatus_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.S
 	// MISSING: StorageLocations
 	return out
 }
+
 func ComputeSnapshotStatus_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeSnapshotStatus) *pb.Snapshot {
 	if in == nil {
 		return nil
@@ -6493,6 +6580,7 @@ func ComputeSnapshotStatus_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcom
 	// MISSING: StorageLocations
 	return out
 }
+
 func ComputeStoragePoolObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.StoragePool) *krmcomputev1alpha1.ComputeStoragePoolObservedState {
 	if in == nil {
 		return nil
@@ -6512,6 +6600,7 @@ func ComputeStoragePoolObservedState_v1alpha1_FromProto(mapCtx *direct.MapContex
 	out.Zone = in.Zone
 	return out
 }
+
 func ComputeStoragePoolObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeStoragePoolObservedState) *pb.StoragePool {
 	if in == nil {
 		return nil
@@ -6531,6 +6620,7 @@ func ComputeStoragePoolObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext,
 	out.Zone = in.Zone
 	return out
 }
+
 func ComputeStoragePoolSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.StoragePool) *krmcomputev1alpha1.ComputeStoragePoolSpec {
 	if in == nil {
 		return nil
@@ -6547,6 +6637,7 @@ func ComputeStoragePoolSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb
 	out.StoragePoolType = in.StoragePoolType
 	return out
 }
+
 func ComputeStoragePoolSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeStoragePoolSpec) *pb.StoragePool {
 	if in == nil {
 		return nil
@@ -6563,6 +6654,7 @@ func ComputeStoragePoolSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmc
 	out.StoragePoolType = in.StoragePoolType
 	return out
 }
+
 func ComputeSubnetworkSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Subnetwork) *krmcomputev1beta1.ComputeSubnetworkSpec {
 	if in == nil {
 		return nil
@@ -6604,6 +6696,7 @@ func ComputeSubnetworkSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.S
 	// MISSING: SystemReservedInternalIPV6Ranges
 	return out
 }
+
 func ComputeSubnetworkSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeSubnetworkSpec) *pb.Subnetwork {
 	if in == nil {
 		return nil
@@ -6645,6 +6738,7 @@ func ComputeSubnetworkSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcom
 	// MISSING: SystemReservedInternalIPV6Ranges
 	return out
 }
+
 func ComputeSubnetworkStatus_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Subnetwork) *krmcomputev1beta1.ComputeSubnetworkStatus {
 	if in == nil {
 		return nil
@@ -6682,6 +6776,7 @@ func ComputeSubnetworkStatus_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb
 	// MISSING: SystemReservedInternalIPV6Ranges
 	return out
 }
+
 func ComputeSubnetworkStatus_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeSubnetworkStatus) *pb.Subnetwork {
 	if in == nil {
 		return nil
@@ -6983,34 +7078,33 @@ func ComputeTargetInstanceSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *
 }
 */
 
-/*
-found existing non-generated mapping function "ComputeTargetInstanceSpec_v1beta1_ToProto", skipping
-
-	func ComputeTargetInstanceSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeTargetInstanceSpec) *pb.TargetInstance {
-		if in == nil {
-			return nil
-		}
-		out := &pb.TargetInstance{}
-		// MISSING: CreationTimestamp
-		out.Description = in.Description
-		// MISSING: ID
-		if in.InstanceRef != nil {
-			out.Instance = &in.InstanceRef.External
-		}
-		// MISSING: Kind
-		// MISSING: Name
-		out.NatPolicy = in.NATPolicy
-		if in.NetworkRef != nil {
-			out.Network = &in.NetworkRef.External
-		}
-		if in.SecurityPolicyRef != nil {
-			out.SecurityPolicy = &in.SecurityPolicyRef.External
-		}
-		// MISSING: SelfLink
-		out.Zone = in.Zone
-		return out
+/* found existing non-generated mapping function "ComputeTargetInstanceSpec_v1beta1_ToProto", skipping
+func ComputeTargetInstanceSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeTargetInstanceSpec) *pb.TargetInstance {
+	if in == nil {
+		return nil
 	}
+	out := &pb.TargetInstance{}
+	// MISSING: CreationTimestamp
+	out.Description = in.Description
+	// MISSING: ID
+	if in.InstanceRef != nil {
+		out.Instance = &in.InstanceRef.External
+	}
+	// MISSING: Kind
+	// MISSING: Name
+	out.NatPolicy = in.NATPolicy
+	if in.NetworkRef != nil {
+		out.Network = &in.NetworkRef.External
+	}
+	if in.SecurityPolicyRef != nil {
+		out.SecurityPolicy = &in.SecurityPolicyRef.External
+	}
+	// MISSING: SelfLink
+	out.Zone = in.Zone
+	return out
+}
 */
+
 func ComputeTargetInstanceStatus_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.TargetInstance) *krmcomputev1beta1.ComputeTargetInstanceStatus {
 	if in == nil {
 		return nil
@@ -7029,6 +7123,7 @@ func ComputeTargetInstanceStatus_v1beta1_FromProto(mapCtx *direct.MapContext, in
 	// MISSING: Zone
 	return out
 }
+
 func ComputeTargetInstanceStatus_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeTargetInstanceStatus) *pb.TargetInstance {
 	if in == nil {
 		return nil
@@ -7248,27 +7343,26 @@ func ComputeTargetTCPProxyStatus_v1beta1_FromProto(mapCtx *direct.MapContext, in
 }
 */
 
-/*
-found existing non-generated mapping function "ComputeTargetTCPProxyStatus_v1beta1_ToProto", skipping
-
-	func ComputeTargetTCPProxyStatus_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeTargetTCPProxyStatus) *pb.TargetTcpProxy {
-		if in == nil {
-			return nil
-		}
-		out := &pb.TargetTcpProxy{}
-		out.CreationTimestamp = in.CreationTimestamp
-		// MISSING: Description
-		// MISSING: ID
-		// MISSING: Kind
-		// MISSING: Name
-		// MISSING: ProxyBind
-		// MISSING: ProxyHeader
-		// MISSING: Region
-		out.SelfLink = in.SelfLink
-		// MISSING: Service
-		return out
+/* found existing non-generated mapping function "ComputeTargetTCPProxyStatus_v1beta1_ToProto", skipping
+func ComputeTargetTCPProxyStatus_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeTargetTCPProxyStatus) *pb.TargetTcpProxy {
+	if in == nil {
+		return nil
 	}
+	out := &pb.TargetTcpProxy{}
+	out.CreationTimestamp = in.CreationTimestamp
+	// MISSING: Description
+	// MISSING: ID
+	// MISSING: Kind
+	// MISSING: Name
+	// MISSING: ProxyBind
+	// MISSING: ProxyHeader
+	// MISSING: Region
+	out.SelfLink = in.SelfLink
+	// MISSING: Service
+	return out
+}
 */
+
 func ComputeTargetVPNGatewaySpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.TargetVpnGateway) *krmcomputev1beta1.ComputeTargetVPNGatewaySpec {
 	if in == nil {
 		return nil
@@ -7291,6 +7385,7 @@ func ComputeTargetVPNGatewaySpec_v1beta1_FromProto(mapCtx *direct.MapContext, in
 	// MISSING: Tunnels
 	return out
 }
+
 func ComputeTargetVPNGatewaySpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeTargetVPNGatewaySpec) *pb.TargetVpnGateway {
 	if in == nil {
 		return nil
@@ -7313,6 +7408,7 @@ func ComputeTargetVPNGatewaySpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *
 	// MISSING: Tunnels
 	return out
 }
+
 func ComputeTargetVPNGatewayStatus_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.TargetVpnGateway) *krmcomputev1beta1.ComputeTargetVPNGatewayStatus {
 	if in == nil {
 		return nil
@@ -7333,6 +7429,7 @@ func ComputeTargetVPNGatewayStatus_v1beta1_FromProto(mapCtx *direct.MapContext, 
 	// MISSING: Tunnels
 	return out
 }
+
 func ComputeTargetVPNGatewayStatus_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeTargetVPNGatewayStatus) *pb.TargetVpnGateway {
 	if in == nil {
 		return nil
@@ -7381,34 +7478,33 @@ func ComputeURLMapSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.UrlMa
 }
 */
 
-/*
-found existing non-generated mapping function "ComputeURLMapSpec_v1beta1_ToProto", skipping
-
-	func ComputeURLMapSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeURLMapSpec) *pb.UrlMap {
-		if in == nil {
-			return nil
-		}
-		out := &pb.UrlMap{}
-		// MISSING: CreationTimestamp
-		out.DefaultCustomErrorResponsePolicy = UrlmapDefaultCustomErrorResponsePolicy_v1beta1_ToProto(mapCtx, in.DefaultCustomErrorResponsePolicy)
-		out.DefaultRouteAction = UrlmapDefaultRouteAction_v1beta1_ToProto(mapCtx, in.DefaultRouteAction)
-		out.DefaultService = in.DefaultService
-		// MISSING: DefaultURLRedirect
-		// (near miss): "DefaultURLRedirect" vs "DefaultUrlRedirect"
-		out.Description = in.Description
-		// MISSING: Fingerprint
-		out.HeaderAction = UrlmapHeaderAction_v1beta1_ToProto(mapCtx, in.HeaderAction)
-		// MISSING: HostRules
-		// MISSING: ID
-		// MISSING: Kind
-		// MISSING: Name
-		// MISSING: PathMatchers
-		// MISSING: Region
-		// MISSING: SelfLink
-		// MISSING: Tests
-		return out
+/* found existing non-generated mapping function "ComputeURLMapSpec_v1beta1_ToProto", skipping
+func ComputeURLMapSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeURLMapSpec) *pb.UrlMap {
+	if in == nil {
+		return nil
 	}
+	out := &pb.UrlMap{}
+	// MISSING: CreationTimestamp
+	out.DefaultCustomErrorResponsePolicy = UrlmapDefaultCustomErrorResponsePolicy_v1beta1_ToProto(mapCtx, in.DefaultCustomErrorResponsePolicy)
+	out.DefaultRouteAction = UrlmapDefaultRouteAction_v1beta1_ToProto(mapCtx, in.DefaultRouteAction)
+	out.DefaultService = in.DefaultService
+	// MISSING: DefaultURLRedirect
+	// (near miss): "DefaultURLRedirect" vs "DefaultUrlRedirect"
+	out.Description = in.Description
+	// MISSING: Fingerprint
+	out.HeaderAction = UrlmapHeaderAction_v1beta1_ToProto(mapCtx, in.HeaderAction)
+	// MISSING: HostRules
+	// MISSING: ID
+	// MISSING: Kind
+	// MISSING: Name
+	// MISSING: PathMatchers
+	// MISSING: Region
+	// MISSING: SelfLink
+	// MISSING: Tests
+	return out
+}
 */
+
 func ComputeVMExtensionPolicyObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.VmExtensionPolicy) *krmcomputev1alpha1.ComputeVMExtensionPolicyObservedState {
 	if in == nil {
 		return nil
@@ -7426,6 +7522,7 @@ func ComputeVMExtensionPolicyObservedState_v1alpha1_FromProto(mapCtx *direct.Map
 	out.UpdateTimestamp = in.UpdateTimestamp
 	return out
 }
+
 func ComputeVMExtensionPolicyObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeVMExtensionPolicyObservedState) *pb.VmExtensionPolicy {
 	if in == nil {
 		return nil
@@ -7578,49 +7675,48 @@ func ComputeVPNTunnelSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Vp
 }
 */
 
-/*
-found existing non-generated mapping function "ComputeVPNTunnelSpec_v1beta1_ToProto", skipping
-
-	func ComputeVPNTunnelSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeVPNTunnelSpec) *pb.VpnTunnel {
-		if in == nil {
-			return nil
-		}
-		out := &pb.VpnTunnel{}
-		// MISSING: CreationTimestamp
-		out.Description = in.Description
-		// MISSING: DetailedStatus
-		// MISSING: ID
-		out.IkeVersion = in.IkeVersion
-		// MISSING: Kind
-		// MISSING: LabelFingerprint
-		// MISSING: Labels
-		out.LocalTrafficSelector = in.LocalTrafficSelector
-		// MISSING: Name
-		if in.PeerExternalGatewayRef != nil {
-			out.PeerExternalGateway = &in.PeerExternalGatewayRef.External
-		}
-		out.PeerExternalGatewayInterface = in.PeerExternalGatewayInterface
-		// MISSING: PeerGcpGateway
-		// MISSING: PeerIP
-		// (near miss): "PeerIP" vs "PeerIp"
-		out.Region = in.Region
-		out.RemoteTrafficSelector = in.RemoteTrafficSelector
-		if in.RouterRef != nil {
-			out.Router = &in.RouterRef.External
-		}
-		// MISSING: SelfLink
-		out.SharedSecret = in.SharedSecret
-		// MISSING: SharedSecretHash
-		// MISSING: Status
-		if in.TargetVPNGatewayRef != nil {
-			out.TargetVpnGateway = &in.TargetVPNGatewayRef.External
-		}
-		// MISSING: VPNGateway
-		// MISSING: VPNGatewayInterface
-		// (near miss): "VPNGatewayInterface" vs "VpnGatewayInterface"
-		return out
+/* found existing non-generated mapping function "ComputeVPNTunnelSpec_v1beta1_ToProto", skipping
+func ComputeVPNTunnelSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeVPNTunnelSpec) *pb.VpnTunnel {
+	if in == nil {
+		return nil
 	}
+	out := &pb.VpnTunnel{}
+	// MISSING: CreationTimestamp
+	out.Description = in.Description
+	// MISSING: DetailedStatus
+	// MISSING: ID
+	out.IkeVersion = in.IkeVersion
+	// MISSING: Kind
+	// MISSING: LabelFingerprint
+	// MISSING: Labels
+	out.LocalTrafficSelector = in.LocalTrafficSelector
+	// MISSING: Name
+	if in.PeerExternalGatewayRef != nil {
+		out.PeerExternalGateway = &in.PeerExternalGatewayRef.External
+	}
+	out.PeerExternalGatewayInterface = in.PeerExternalGatewayInterface
+	// MISSING: PeerGcpGateway
+	// MISSING: PeerIP
+	// (near miss): "PeerIP" vs "PeerIp"
+	out.Region = in.Region
+	out.RemoteTrafficSelector = in.RemoteTrafficSelector
+	if in.RouterRef != nil {
+		out.Router = &in.RouterRef.External
+	}
+	// MISSING: SelfLink
+	out.SharedSecret = in.SharedSecret
+	// MISSING: SharedSecretHash
+	// MISSING: Status
+	if in.TargetVPNGatewayRef != nil {
+		out.TargetVpnGateway = &in.TargetVPNGatewayRef.External
+	}
+	// MISSING: VPNGateway
+	// MISSING: VPNGatewayInterface
+	// (near miss): "VPNGatewayInterface" vs "VpnGatewayInterface"
+	return out
+}
 */
+
 func ComputeWireGroupObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.WireGroup) *krmcomputev1alpha1.ComputeWireGroupObservedState {
 	if in == nil {
 		return nil
@@ -7636,6 +7732,7 @@ func ComputeWireGroupObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext,
 	out.Wires = direct.Slice_FromProto(mapCtx, in.Wires, Wire_v1alpha1_FromProto)
 	return out
 }
+
 func ComputeWireGroupObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeWireGroupObservedState) *pb.WireGroup {
 	if in == nil {
 		return nil
@@ -7651,6 +7748,7 @@ func ComputeWireGroupObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, i
 	out.Wires = direct.Slice_ToProto(mapCtx, in.Wires, Wire_v1alpha1_ToProto)
 	return out
 }
+
 func ComputeWireGroupSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.WireGroup) *krmcomputev1alpha1.ComputeWireGroupSpec {
 	if in == nil {
 		return nil
@@ -7670,6 +7768,7 @@ func ComputeWireGroupSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.W
 	out.WireProperties = WireProperties_v1alpha1_FromProto(mapCtx, in.GetWireProperties())
 	return out
 }
+
 func ComputeWireGroupSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeWireGroupSpec) *pb.WireGroup {
 	if in == nil {
 		return nil
@@ -7703,22 +7802,21 @@ func ConsistentHashLoadBalancerSettings_v1beta1_FromProto(mapCtx *direct.MapCont
 }
 */
 
-/*
-found existing non-generated mapping function "ConsistentHashLoadBalancerSettings_v1beta1_ToProto", skipping
-
-	func ConsistentHashLoadBalancerSettings_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ConsistentHashLoadBalancerSettings) *pb.ConsistentHashLoadBalancerSettings {
-		if in == nil {
-			return nil
-		}
-		out := &pb.ConsistentHashLoadBalancerSettings{}
-		// MISSING: HTTPCookie
-		// (near miss): "HTTPCookie" vs "HttpCookie"
-		// MISSING: HTTPHeaderName
-		// (near miss): "HTTPHeaderName" vs "HttpHeaderName"
-		out.MinimumRingSize = in.MinimumRingSize
-		return out
+/* found existing non-generated mapping function "ConsistentHashLoadBalancerSettings_v1beta1_ToProto", skipping
+func ConsistentHashLoadBalancerSettings_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ConsistentHashLoadBalancerSettings) *pb.ConsistentHashLoadBalancerSettings {
+	if in == nil {
+		return nil
 	}
+	out := &pb.ConsistentHashLoadBalancerSettings{}
+	// MISSING: HTTPCookie
+	// (near miss): "HTTPCookie" vs "HttpCookie"
+	// MISSING: HTTPHeaderName
+	// (near miss): "HTTPHeaderName" vs "HttpHeaderName"
+	out.MinimumRingSize = in.MinimumRingSize
+	return out
+}
 */
+
 func Date_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Date) *krmcomputev1alpha1.Date {
 	if in == nil {
 		return nil
@@ -7729,6 +7827,7 @@ func Date_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Date) *krmcompute
 	out.Year = in.Year
 	return out
 }
+
 func Date_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.Date) *pb.Date {
 	if in == nil {
 		return nil
@@ -7739,6 +7838,7 @@ func Date_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.Dat
 	out.Year = in.Year
 	return out
 }
+
 func Duration_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Duration) *krmcomputev1alpha1.Duration {
 	if in == nil {
 		return nil
@@ -7748,6 +7848,7 @@ func Duration_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Duration) *kr
 	out.Seconds = in.Seconds
 	return out
 }
+
 func Duration_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.Duration) *pb.Duration {
 	if in == nil {
 		return nil
@@ -7757,6 +7858,7 @@ func Duration_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1
 	out.Seconds = in.Seconds
 	return out
 }
+
 func Error_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Error) *krmcomputev1alpha1.Error {
 	if in == nil {
 		return nil
@@ -7765,6 +7867,7 @@ func Error_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Error) *krmcompu
 	out.Errors = direct.Slice_FromProto(mapCtx, in.Errors, Errors_v1alpha1_FromProto)
 	return out
 }
+
 func Error_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.Error) *pb.Error {
 	if in == nil {
 		return nil
@@ -7773,6 +7876,7 @@ func Error_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.Er
 	out.Errors = direct.Slice_ToProto(mapCtx, in.Errors, Errors_v1alpha1_ToProto)
 	return out
 }
+
 func ErrorDetails_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ErrorDetails) *krmcomputev1alpha1.ErrorDetails {
 	if in == nil {
 		return nil
@@ -7784,6 +7888,7 @@ func ErrorDetails_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ErrorDeta
 	out.QuotaInfo = QuotaExceededInfo_v1alpha1_FromProto(mapCtx, in.GetQuotaInfo())
 	return out
 }
+
 func ErrorDetails_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ErrorDetails) *pb.ErrorDetails {
 	if in == nil {
 		return nil
@@ -7795,6 +7900,7 @@ func ErrorDetails_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1al
 	out.QuotaInfo = QuotaExceededInfo_v1alpha1_ToProto(mapCtx, in.QuotaInfo)
 	return out
 }
+
 func ErrorInfo_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ErrorInfo) *krmcomputev1alpha1.ErrorInfo {
 	if in == nil {
 		return nil
@@ -7805,6 +7911,7 @@ func ErrorInfo_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ErrorInfo) *
 	out.Reason = in.Reason
 	return out
 }
+
 func ErrorInfo_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ErrorInfo) *pb.ErrorInfo {
 	if in == nil {
 		return nil
@@ -7815,6 +7922,7 @@ func ErrorInfo_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha
 	out.Reason = in.Reason
 	return out
 }
+
 func Errors_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Errors) *krmcomputev1alpha1.Errors {
 	if in == nil {
 		return nil
@@ -7826,6 +7934,7 @@ func Errors_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Errors) *krmcom
 	out.Message = in.Message
 	return out
 }
+
 func Errors_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.Errors) *pb.Errors {
 	if in == nil {
 		return nil
@@ -7837,6 +7946,7 @@ func Errors_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.E
 	out.Message = in.Message
 	return out
 }
+
 func Expr_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Expr) *krmcomputev1alpha1.Expr {
 	if in == nil {
 		return nil
@@ -7848,6 +7958,7 @@ func Expr_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Expr) *krmcompute
 	out.Title = in.Title
 	return out
 }
+
 func Expr_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.Expr) *pb.Expr {
 	if in == nil {
 		return nil
@@ -7920,19 +8031,18 @@ func FirewallLogConfig_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Firew
 }
 */
 
-/*
-found existing non-generated mapping function "FirewallLogConfig_v1beta1_ToProto", skipping
-
-	func FirewallLogConfig_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.FirewallLogConfig) *pb.FirewallLogConfig {
-		if in == nil {
-			return nil
-		}
-		out := &pb.FirewallLogConfig{}
-		// MISSING: Enable
-		out.Metadata = in.Metadata
-		return out
+/* found existing non-generated mapping function "FirewallLogConfig_v1beta1_ToProto", skipping
+func FirewallLogConfig_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.FirewallLogConfig) *pb.FirewallLogConfig {
+	if in == nil {
+		return nil
 	}
+	out := &pb.FirewallLogConfig{}
+	// MISSING: Enable
+	out.Metadata = in.Metadata
+	return out
+}
 */
+
 func FirewallPolicyRuleMatcher_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.FirewallPolicyRuleMatcher) *krmcomputev1beta1.FirewallPolicyRuleMatcher {
 	if in == nil {
 		return nil
@@ -7955,6 +8065,7 @@ func FirewallPolicyRuleMatcher_v1beta1_FromProto(mapCtx *direct.MapContext, in *
 	out.SrcThreatIntelligences = in.SrcThreatIntelligences
 	return out
 }
+
 func FirewallPolicyRuleMatcher_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.FirewallPolicyRuleMatcher) *pb.FirewallPolicyRuleMatcher {
 	if in == nil {
 		return nil
@@ -7990,19 +8101,18 @@ func FirewallPolicyRuleMatcherLayer4Config_v1beta1_FromProto(mapCtx *direct.MapC
 }
 */
 
-/*
-found existing non-generated mapping function "FirewallPolicyRuleMatcherLayer4Config_v1beta1_ToProto", skipping
-
-	func FirewallPolicyRuleMatcherLayer4Config_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.FirewallPolicyRuleMatcherLayer4Config) *pb.FirewallPolicyRuleMatcherLayer4Config {
-		if in == nil {
-			return nil
-		}
-		out := &pb.FirewallPolicyRuleMatcherLayer4Config{}
-		out.IpProtocol = in.IPProtocol
-		out.Ports = in.Ports
-		return out
+/* found existing non-generated mapping function "FirewallPolicyRuleMatcherLayer4Config_v1beta1_ToProto", skipping
+func FirewallPolicyRuleMatcherLayer4Config_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.FirewallPolicyRuleMatcherLayer4Config) *pb.FirewallPolicyRuleMatcherLayer4Config {
+	if in == nil {
+		return nil
 	}
+	out := &pb.FirewallPolicyRuleMatcherLayer4Config{}
+	out.IpProtocol = in.IPProtocol
+	out.Ports = in.Ports
+	return out
+}
 */
+
 func ForwardingruleServiceDirectoryRegistrations_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.ForwardingRuleServiceDirectoryRegistration) *krmcomputev1beta1.ForwardingruleServiceDirectoryRegistrations {
 	if in == nil {
 		return nil
@@ -8013,6 +8123,7 @@ func ForwardingruleServiceDirectoryRegistrations_v1beta1_FromProto(mapCtx *direc
 	// MISSING: ServiceDirectoryRegion
 	return out
 }
+
 func ForwardingruleServiceDirectoryRegistrations_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ForwardingruleServiceDirectoryRegistrations) *pb.ForwardingRuleServiceDirectoryRegistration {
 	if in == nil {
 		return nil
@@ -8139,24 +8250,23 @@ func HealthCheckHTTPSHealthCheck_v1beta1_FromProto(mapCtx *direct.MapContext, in
 }
 */
 
-/*
-found existing non-generated mapping function "HealthCheckHTTPSHealthCheck_v1beta1_ToProto", skipping
-
-	func HealthCheckHTTPSHealthCheck_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.HealthCheckHTTPSHealthCheck) *pb.HTTPSHealthCheck {
-		if in == nil {
-			return nil
-		}
-		out := &pb.HTTPSHealthCheck{}
-		out.Host = in.Host
-		out.Port = in.Port
-		out.PortName = in.PortName
-		out.PortSpecification = in.PortSpecification
-		out.ProxyHeader = in.ProxyHeader
-		out.RequestPath = in.RequestPath
-		out.Response = in.Response
-		return out
+/* found existing non-generated mapping function "HealthCheckHTTPSHealthCheck_v1beta1_ToProto", skipping
+func HealthCheckHTTPSHealthCheck_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.HealthCheckHTTPSHealthCheck) *pb.HTTPSHealthCheck {
+	if in == nil {
+		return nil
 	}
+	out := &pb.HTTPSHealthCheck{}
+	out.Host = in.Host
+	out.Port = in.Port
+	out.PortName = in.PortName
+	out.PortSpecification = in.PortSpecification
+	out.ProxyHeader = in.ProxyHeader
+	out.RequestPath = in.RequestPath
+	out.Response = in.Response
+	return out
+}
 */
+
 func HealthCheckLogConfig_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.HealthCheckLogConfig) *krmcomputev1beta1.HealthCheckLogConfig {
 	if in == nil {
 		return nil
@@ -8165,6 +8275,7 @@ func HealthCheckLogConfig_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.He
 	out.Enable = in.Enable
 	return out
 }
+
 func HealthCheckLogConfig_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.HealthCheckLogConfig) *pb.HealthCheckLogConfig {
 	if in == nil {
 		return nil
@@ -8222,23 +8333,22 @@ func HealthCheckTCPHealthCheck_v1beta1_FromProto(mapCtx *direct.MapContext, in *
 }
 */
 
-/*
-found existing non-generated mapping function "HealthCheckTCPHealthCheck_v1beta1_ToProto", skipping
-
-	func HealthCheckTCPHealthCheck_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.HealthCheckTCPHealthCheck) *pb.TCPHealthCheck {
-		if in == nil {
-			return nil
-		}
-		out := &pb.TCPHealthCheck{}
-		out.Port = in.Port
-		out.PortName = in.PortName
-		out.PortSpecification = in.PortSpecification
-		out.ProxyHeader = in.ProxyHeader
-		out.Request = in.Request
-		out.Response = in.Response
-		return out
+/* found existing non-generated mapping function "HealthCheckTCPHealthCheck_v1beta1_ToProto", skipping
+func HealthCheckTCPHealthCheck_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.HealthCheckTCPHealthCheck) *pb.TCPHealthCheck {
+	if in == nil {
+		return nil
 	}
+	out := &pb.TCPHealthCheck{}
+	out.Port = in.Port
+	out.PortName = in.PortName
+	out.PortSpecification = in.PortSpecification
+	out.ProxyHeader = in.ProxyHeader
+	out.Request = in.Request
+	out.Response = in.Response
+	return out
+}
 */
+
 func Help_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Help) *krmcomputev1alpha1.Help {
 	if in == nil {
 		return nil
@@ -8247,6 +8357,7 @@ func Help_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Help) *krmcompute
 	out.Links = direct.Slice_FromProto(mapCtx, in.Links, HelpLink_v1alpha1_FromProto)
 	return out
 }
+
 func Help_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.Help) *pb.Help {
 	if in == nil {
 		return nil
@@ -8255,6 +8366,7 @@ func Help_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.Hel
 	out.Links = direct.Slice_ToProto(mapCtx, in.Links, HelpLink_v1alpha1_ToProto)
 	return out
 }
+
 func HelpLink_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.HelpLink) *krmcomputev1alpha1.HelpLink {
 	if in == nil {
 		return nil
@@ -8264,6 +8376,7 @@ func HelpLink_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.HelpLink) *kr
 	out.URL = in.Url
 	return out
 }
+
 func HelpLink_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.HelpLink) *pb.HelpLink {
 	if in == nil {
 		return nil
@@ -8273,6 +8386,7 @@ func HelpLink_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1
 	out.Url = in.URL
 	return out
 }
+
 func InstanceGroupManagerResizeRequestStatus_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InstanceGroupManagerResizeRequestStatus) *krmcomputev1alpha1.InstanceGroupManagerResizeRequestStatus {
 	if in == nil {
 		return nil
@@ -8282,6 +8396,7 @@ func InstanceGroupManagerResizeRequestStatus_v1alpha1_FromProto(mapCtx *direct.M
 	out.LastAttempt = InstanceGroupManagerResizeRequestStatusLastAttempt_v1alpha1_FromProto(mapCtx, in.GetLastAttempt())
 	return out
 }
+
 func InstanceGroupManagerResizeRequestStatus_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.InstanceGroupManagerResizeRequestStatus) *pb.InstanceGroupManagerResizeRequestStatus {
 	if in == nil {
 		return nil
@@ -8291,6 +8406,7 @@ func InstanceGroupManagerResizeRequestStatus_v1alpha1_ToProto(mapCtx *direct.Map
 	out.LastAttempt = InstanceGroupManagerResizeRequestStatusLastAttempt_v1alpha1_ToProto(mapCtx, in.LastAttempt)
 	return out
 }
+
 func InstanceGroupManagerResizeRequestStatusLastAttempt_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InstanceGroupManagerResizeRequestStatusLastAttempt) *krmcomputev1alpha1.InstanceGroupManagerResizeRequestStatusLastAttempt {
 	if in == nil {
 		return nil
@@ -8299,6 +8415,7 @@ func InstanceGroupManagerResizeRequestStatusLastAttempt_v1alpha1_FromProto(mapCt
 	out.Error = Error_v1alpha1_FromProto(mapCtx, in.GetError())
 	return out
 }
+
 func InstanceGroupManagerResizeRequestStatusLastAttempt_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.InstanceGroupManagerResizeRequestStatusLastAttempt) *pb.InstanceGroupManagerResizeRequestStatusLastAttempt {
 	if in == nil {
 		return nil
@@ -8320,19 +8437,18 @@ func InstanceGroupNamedPort_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.
 }
 */
 
-/*
-found existing non-generated mapping function "InstanceGroupNamedPort_v1beta1_ToProto", skipping
-
-	func InstanceGroupNamedPort_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.InstanceGroupNamedPort) *pb.NamedPort {
-		if in == nil {
-			return nil
-		}
-		out := &pb.NamedPort{}
-		out.Name = in.Name
-		out.Port = in.Port
-		return out
+/* found existing non-generated mapping function "InstanceGroupNamedPort_v1beta1_ToProto", skipping
+func InstanceGroupNamedPort_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.InstanceGroupNamedPort) *pb.NamedPort {
+	if in == nil {
+		return nil
 	}
+	out := &pb.NamedPort{}
+	out.Name = in.Name
+	out.Port = in.Port
+	return out
+}
 */
+
 func InstanceSettingsMetadata_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InstanceSettingsMetadata) *krmcomputev1alpha1.InstanceSettingsMetadata {
 	if in == nil {
 		return nil
@@ -8342,6 +8458,7 @@ func InstanceSettingsMetadata_v1alpha1_FromProto(mapCtx *direct.MapContext, in *
 	out.Kind = in.Kind
 	return out
 }
+
 func InstanceSettingsMetadata_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.InstanceSettingsMetadata) *pb.InstanceSettingsMetadata {
 	if in == nil {
 		return nil
@@ -8351,6 +8468,7 @@ func InstanceSettingsMetadata_v1alpha1_ToProto(mapCtx *direct.MapContext, in *kr
 	out.Kind = in.Kind
 	return out
 }
+
 func InstantSnapshotGroupResourceStatus_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InstantSnapshotGroupResourceStatus) *krmcomputev1alpha1.InstantSnapshotGroupResourceStatus {
 	if in == nil {
 		return nil
@@ -8360,6 +8478,7 @@ func InstantSnapshotGroupResourceStatus_v1alpha1_FromProto(mapCtx *direct.MapCon
 	out.SourceInfo = InstantSnapshotGroupSourceInfo_v1alpha1_FromProto(mapCtx, in.GetSourceInfo())
 	return out
 }
+
 func InstantSnapshotGroupResourceStatus_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.InstantSnapshotGroupResourceStatus) *pb.InstantSnapshotGroupResourceStatus {
 	if in == nil {
 		return nil
@@ -8369,6 +8488,7 @@ func InstantSnapshotGroupResourceStatus_v1alpha1_ToProto(mapCtx *direct.MapConte
 	out.SourceInfo = InstantSnapshotGroupSourceInfo_v1alpha1_ToProto(mapCtx, in.SourceInfo)
 	return out
 }
+
 func InstantSnapshotGroupSourceInfo_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InstantSnapshotGroupSourceInfo) *krmcomputev1alpha1.InstantSnapshotGroupSourceInfo {
 	if in == nil {
 		return nil
@@ -8378,6 +8498,7 @@ func InstantSnapshotGroupSourceInfo_v1alpha1_FromProto(mapCtx *direct.MapContext
 	out.ConsistencyGroupID = in.ConsistencyGroupId
 	return out
 }
+
 func InstantSnapshotGroupSourceInfo_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.InstantSnapshotGroupSourceInfo) *pb.InstantSnapshotGroupSourceInfo {
 	if in == nil {
 		return nil
@@ -8387,6 +8508,7 @@ func InstantSnapshotGroupSourceInfo_v1alpha1_ToProto(mapCtx *direct.MapContext, 
 	out.ConsistencyGroupId = in.ConsistencyGroupID
 	return out
 }
+
 func InstantSnapshotResourceStatus_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InstantSnapshotResourceStatus) *krmcomputev1alpha1.InstantSnapshotResourceStatus {
 	if in == nil {
 		return nil
@@ -8395,6 +8517,7 @@ func InstantSnapshotResourceStatus_v1alpha1_FromProto(mapCtx *direct.MapContext,
 	out.StorageSizeBytes = in.StorageSizeBytes
 	return out
 }
+
 func InstantSnapshotResourceStatus_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.InstantSnapshotResourceStatus) *pb.InstantSnapshotResourceStatus {
 	if in == nil {
 		return nil
@@ -8403,6 +8526,7 @@ func InstantSnapshotResourceStatus_v1alpha1_ToProto(mapCtx *direct.MapContext, i
 	out.StorageSizeBytes = in.StorageSizeBytes
 	return out
 }
+
 func InterconnectAttachmentGroupAttachment_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InterconnectAttachmentGroupAttachment) *krmcomputev1alpha1.InterconnectAttachmentGroupAttachment {
 	if in == nil {
 		return nil
@@ -8413,6 +8537,7 @@ func InterconnectAttachmentGroupAttachment_v1alpha1_FromProto(mapCtx *direct.Map
 	}
 	return out
 }
+
 func InterconnectAttachmentGroupAttachment_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.InterconnectAttachmentGroupAttachment) *pb.InterconnectAttachmentGroupAttachment {
 	if in == nil {
 		return nil
@@ -8423,6 +8548,7 @@ func InterconnectAttachmentGroupAttachment_v1alpha1_ToProto(mapCtx *direct.MapCo
 	}
 	return out
 }
+
 func InterconnectAttachmentGroupConfigured_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InterconnectAttachmentGroupConfigured) *krmcomputev1alpha1.InterconnectAttachmentGroupConfigured {
 	if in == nil {
 		return nil
@@ -8431,6 +8557,7 @@ func InterconnectAttachmentGroupConfigured_v1alpha1_FromProto(mapCtx *direct.Map
 	out.AvailabilitySla = InterconnectAttachmentGroupConfiguredAvailabilitySla_v1alpha1_FromProto(mapCtx, in.GetAvailabilitySla())
 	return out
 }
+
 func InterconnectAttachmentGroupConfigured_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.InterconnectAttachmentGroupConfigured) *pb.InterconnectAttachmentGroupConfigured {
 	if in == nil {
 		return nil
@@ -8439,6 +8566,7 @@ func InterconnectAttachmentGroupConfigured_v1alpha1_ToProto(mapCtx *direct.MapCo
 	out.AvailabilitySla = InterconnectAttachmentGroupConfiguredAvailabilitySla_v1alpha1_ToProto(mapCtx, in.AvailabilitySla)
 	return out
 }
+
 func InterconnectAttachmentGroupConfiguredAvailabilitySla_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InterconnectAttachmentGroupConfiguredAvailabilitySLA) *krmcomputev1alpha1.InterconnectAttachmentGroupConfiguredAvailabilitySla {
 	if in == nil {
 		return nil
@@ -8448,6 +8576,7 @@ func InterconnectAttachmentGroupConfiguredAvailabilitySla_v1alpha1_FromProto(map
 	out.IntendedSlaBlockers = direct.Slice_FromProto(mapCtx, in.IntendedSlaBlockers, InterconnectAttachmentGroupConfiguredAvailabilitySlaIntendedSlaBlockers_v1alpha1_FromProto)
 	return out
 }
+
 func InterconnectAttachmentGroupConfiguredAvailabilitySla_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.InterconnectAttachmentGroupConfiguredAvailabilitySla) *pb.InterconnectAttachmentGroupConfiguredAvailabilitySLA {
 	if in == nil {
 		return nil
@@ -8457,6 +8586,7 @@ func InterconnectAttachmentGroupConfiguredAvailabilitySla_v1alpha1_ToProto(mapCt
 	out.IntendedSlaBlockers = direct.Slice_ToProto(mapCtx, in.IntendedSlaBlockers, InterconnectAttachmentGroupConfiguredAvailabilitySlaIntendedSlaBlockers_v1alpha1_ToProto)
 	return out
 }
+
 func InterconnectAttachmentGroupConfiguredAvailabilitySlaIntendedSlaBlockers_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InterconnectAttachmentGroupConfiguredAvailabilitySLAIntendedSlaBlockers) *krmcomputev1alpha1.InterconnectAttachmentGroupConfiguredAvailabilitySlaIntendedSlaBlockers {
 	if in == nil {
 		return nil
@@ -8471,6 +8601,7 @@ func InterconnectAttachmentGroupConfiguredAvailabilitySlaIntendedSlaBlockers_v1a
 	out.Zones = in.Zones
 	return out
 }
+
 func InterconnectAttachmentGroupConfiguredAvailabilitySlaIntendedSlaBlockers_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.InterconnectAttachmentGroupConfiguredAvailabilitySlaIntendedSlaBlockers) *pb.InterconnectAttachmentGroupConfiguredAvailabilitySLAIntendedSlaBlockers {
 	if in == nil {
 		return nil
@@ -8485,6 +8616,7 @@ func InterconnectAttachmentGroupConfiguredAvailabilitySlaIntendedSlaBlockers_v1a
 	out.Zones = in.Zones
 	return out
 }
+
 func InterconnectAttachmentGroupIntent_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InterconnectAttachmentGroupIntent) *krmcomputev1alpha1.InterconnectAttachmentGroupIntent {
 	if in == nil {
 		return nil
@@ -8493,6 +8625,7 @@ func InterconnectAttachmentGroupIntent_v1alpha1_FromProto(mapCtx *direct.MapCont
 	out.AvailabilitySla = in.AvailabilitySla
 	return out
 }
+
 func InterconnectAttachmentGroupIntent_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.InterconnectAttachmentGroupIntent) *pb.InterconnectAttachmentGroupIntent {
 	if in == nil {
 		return nil
@@ -8501,6 +8634,7 @@ func InterconnectAttachmentGroupIntent_v1alpha1_ToProto(mapCtx *direct.MapContex
 	out.AvailabilitySla = in.AvailabilitySla
 	return out
 }
+
 func InterconnectAttachmentGroupLogicalStructure_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InterconnectAttachmentGroupLogicalStructure) *krmcomputev1alpha1.InterconnectAttachmentGroupLogicalStructure {
 	if in == nil {
 		return nil
@@ -8509,6 +8643,7 @@ func InterconnectAttachmentGroupLogicalStructure_v1alpha1_FromProto(mapCtx *dire
 	out.Regions = direct.Slice_FromProto(mapCtx, in.Regions, InterconnectAttachmentGroupLogicalStructureRegion_v1alpha1_FromProto)
 	return out
 }
+
 func InterconnectAttachmentGroupLogicalStructure_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.InterconnectAttachmentGroupLogicalStructure) *pb.InterconnectAttachmentGroupLogicalStructure {
 	if in == nil {
 		return nil
@@ -8517,6 +8652,7 @@ func InterconnectAttachmentGroupLogicalStructure_v1alpha1_ToProto(mapCtx *direct
 	out.Regions = direct.Slice_ToProto(mapCtx, in.Regions, InterconnectAttachmentGroupLogicalStructureRegion_v1alpha1_ToProto)
 	return out
 }
+
 func InterconnectAttachmentGroupLogicalStructureRegion_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InterconnectAttachmentGroupLogicalStructureRegion) *krmcomputev1alpha1.InterconnectAttachmentGroupLogicalStructureRegion {
 	if in == nil {
 		return nil
@@ -8526,6 +8662,7 @@ func InterconnectAttachmentGroupLogicalStructureRegion_v1alpha1_FromProto(mapCtx
 	out.Region = in.Region
 	return out
 }
+
 func InterconnectAttachmentGroupLogicalStructureRegion_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.InterconnectAttachmentGroupLogicalStructureRegion) *pb.InterconnectAttachmentGroupLogicalStructureRegion {
 	if in == nil {
 		return nil
@@ -8535,6 +8672,7 @@ func InterconnectAttachmentGroupLogicalStructureRegion_v1alpha1_ToProto(mapCtx *
 	out.Region = in.Region
 	return out
 }
+
 func InterconnectAttachmentGroupLogicalStructureRegionMetro_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InterconnectAttachmentGroupLogicalStructureRegionMetro) *krmcomputev1alpha1.InterconnectAttachmentGroupLogicalStructureRegionMetro {
 	if in == nil {
 		return nil
@@ -8544,6 +8682,7 @@ func InterconnectAttachmentGroupLogicalStructureRegionMetro_v1alpha1_FromProto(m
 	out.Metro = in.Metro
 	return out
 }
+
 func InterconnectAttachmentGroupLogicalStructureRegionMetro_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.InterconnectAttachmentGroupLogicalStructureRegionMetro) *pb.InterconnectAttachmentGroupLogicalStructureRegionMetro {
 	if in == nil {
 		return nil
@@ -8553,6 +8692,7 @@ func InterconnectAttachmentGroupLogicalStructureRegionMetro_v1alpha1_ToProto(map
 	out.Metro = in.Metro
 	return out
 }
+
 func InterconnectAttachmentGroupLogicalStructureRegionMetroFacility_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InterconnectAttachmentGroupLogicalStructureRegionMetroFacility) *krmcomputev1alpha1.InterconnectAttachmentGroupLogicalStructureRegionMetroFacility {
 	if in == nil {
 		return nil
@@ -8562,6 +8702,7 @@ func InterconnectAttachmentGroupLogicalStructureRegionMetroFacility_v1alpha1_Fro
 	out.Zones = direct.Slice_FromProto(mapCtx, in.Zones, InterconnectAttachmentGroupLogicalStructureRegionMetroFacilityZone_v1alpha1_FromProto)
 	return out
 }
+
 func InterconnectAttachmentGroupLogicalStructureRegionMetroFacility_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.InterconnectAttachmentGroupLogicalStructureRegionMetroFacility) *pb.InterconnectAttachmentGroupLogicalStructureRegionMetroFacility {
 	if in == nil {
 		return nil
@@ -8571,6 +8712,7 @@ func InterconnectAttachmentGroupLogicalStructureRegionMetroFacility_v1alpha1_ToP
 	out.Zones = direct.Slice_ToProto(mapCtx, in.Zones, InterconnectAttachmentGroupLogicalStructureRegionMetroFacilityZone_v1alpha1_ToProto)
 	return out
 }
+
 func InterconnectAttachmentGroupLogicalStructureRegionMetroFacilityZone_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InterconnectAttachmentGroupLogicalStructureRegionMetroFacilityZone) *krmcomputev1alpha1.InterconnectAttachmentGroupLogicalStructureRegionMetroFacilityZone {
 	if in == nil {
 		return nil
@@ -8580,6 +8722,7 @@ func InterconnectAttachmentGroupLogicalStructureRegionMetroFacilityZone_v1alpha1
 	out.Zone = in.Zone
 	return out
 }
+
 func InterconnectAttachmentGroupLogicalStructureRegionMetroFacilityZone_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.InterconnectAttachmentGroupLogicalStructureRegionMetroFacilityZone) *pb.InterconnectAttachmentGroupLogicalStructureRegionMetroFacilityZone {
 	if in == nil {
 		return nil
@@ -8589,6 +8732,7 @@ func InterconnectAttachmentGroupLogicalStructureRegionMetroFacilityZone_v1alpha1
 	out.Zone = in.Zone
 	return out
 }
+
 func InterconnectCircuitInfo_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InterconnectCircuitInfo) *krmcomputev1alpha1.InterconnectCircuitInfo {
 	if in == nil {
 		return nil
@@ -8599,6 +8743,7 @@ func InterconnectCircuitInfo_v1alpha1_FromProto(mapCtx *direct.MapContext, in *p
 	out.GoogleDemarcID = in.GoogleDemarcId
 	return out
 }
+
 func InterconnectCircuitInfo_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.InterconnectCircuitInfo) *pb.InterconnectCircuitInfo {
 	if in == nil {
 		return nil
@@ -8609,6 +8754,7 @@ func InterconnectCircuitInfo_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krm
 	out.GoogleDemarcId = in.GoogleDemarcID
 	return out
 }
+
 func InterconnectGroupConfigured_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InterconnectGroupConfigured) *krmcomputev1alpha1.InterconnectGroupConfigured {
 	if in == nil {
 		return nil
@@ -8617,6 +8763,7 @@ func InterconnectGroupConfigured_v1alpha1_FromProto(mapCtx *direct.MapContext, i
 	out.TopologyCapability = InterconnectGroupConfiguredTopologyCapability_v1alpha1_FromProto(mapCtx, in.GetTopologyCapability())
 	return out
 }
+
 func InterconnectGroupConfigured_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.InterconnectGroupConfigured) *pb.InterconnectGroupConfigured {
 	if in == nil {
 		return nil
@@ -8625,6 +8772,7 @@ func InterconnectGroupConfigured_v1alpha1_ToProto(mapCtx *direct.MapContext, in 
 	out.TopologyCapability = InterconnectGroupConfiguredTopologyCapability_v1alpha1_ToProto(mapCtx, in.TopologyCapability)
 	return out
 }
+
 func InterconnectGroupConfiguredTopologyCapability_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InterconnectGroupConfiguredTopologyCapability) *krmcomputev1alpha1.InterconnectGroupConfiguredTopologyCapability {
 	if in == nil {
 		return nil
@@ -8634,6 +8782,7 @@ func InterconnectGroupConfiguredTopologyCapability_v1alpha1_FromProto(mapCtx *di
 	out.SupportedSla = in.SupportedSla
 	return out
 }
+
 func InterconnectGroupConfiguredTopologyCapability_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.InterconnectGroupConfiguredTopologyCapability) *pb.InterconnectGroupConfiguredTopologyCapability {
 	if in == nil {
 		return nil
@@ -8643,6 +8792,7 @@ func InterconnectGroupConfiguredTopologyCapability_v1alpha1_ToProto(mapCtx *dire
 	out.SupportedSla = in.SupportedSla
 	return out
 }
+
 func InterconnectGroupConfiguredTopologyCapabilityIntendedCapabilityBlockers_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InterconnectGroupConfiguredTopologyCapabilityIntendedCapabilityBlockers) *krmcomputev1alpha1.InterconnectGroupConfiguredTopologyCapabilityIntendedCapabilityBlockers {
 	if in == nil {
 		return nil
@@ -8657,6 +8807,7 @@ func InterconnectGroupConfiguredTopologyCapabilityIntendedCapabilityBlockers_v1a
 	out.Zones = in.Zones
 	return out
 }
+
 func InterconnectGroupConfiguredTopologyCapabilityIntendedCapabilityBlockers_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.InterconnectGroupConfiguredTopologyCapabilityIntendedCapabilityBlockers) *pb.InterconnectGroupConfiguredTopologyCapabilityIntendedCapabilityBlockers {
 	if in == nil {
 		return nil
@@ -8671,6 +8822,7 @@ func InterconnectGroupConfiguredTopologyCapabilityIntendedCapabilityBlockers_v1a
 	out.Zones = in.Zones
 	return out
 }
+
 func InterconnectGroupIntent_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InterconnectGroupIntent) *krmcomputev1alpha1.InterconnectGroupIntent {
 	if in == nil {
 		return nil
@@ -8679,6 +8831,7 @@ func InterconnectGroupIntent_v1alpha1_FromProto(mapCtx *direct.MapContext, in *p
 	out.TopologyCapability = in.TopologyCapability
 	return out
 }
+
 func InterconnectGroupIntent_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.InterconnectGroupIntent) *pb.InterconnectGroupIntent {
 	if in == nil {
 		return nil
@@ -8687,6 +8840,7 @@ func InterconnectGroupIntent_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krm
 	out.TopologyCapability = in.TopologyCapability
 	return out
 }
+
 func InterconnectGroupInterconnect_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InterconnectGroupInterconnect) *krmcomputev1alpha1.InterconnectGroupInterconnect {
 	if in == nil {
 		return nil
@@ -8697,6 +8851,7 @@ func InterconnectGroupInterconnect_v1alpha1_FromProto(mapCtx *direct.MapContext,
 	}
 	return out
 }
+
 func InterconnectGroupInterconnect_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.InterconnectGroupInterconnect) *pb.InterconnectGroupInterconnect {
 	if in == nil {
 		return nil
@@ -8707,6 +8862,7 @@ func InterconnectGroupInterconnect_v1alpha1_ToProto(mapCtx *direct.MapContext, i
 	}
 	return out
 }
+
 func InterconnectGroupPhysicalStructure_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InterconnectGroupPhysicalStructure) *krmcomputev1alpha1.InterconnectGroupPhysicalStructure {
 	if in == nil {
 		return nil
@@ -8715,6 +8871,7 @@ func InterconnectGroupPhysicalStructure_v1alpha1_FromProto(mapCtx *direct.MapCon
 	out.Metros = direct.Slice_FromProto(mapCtx, in.Metros, InterconnectGroupPhysicalStructureMetros_v1alpha1_FromProto)
 	return out
 }
+
 func InterconnectGroupPhysicalStructure_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.InterconnectGroupPhysicalStructure) *pb.InterconnectGroupPhysicalStructure {
 	if in == nil {
 		return nil
@@ -8723,6 +8880,7 @@ func InterconnectGroupPhysicalStructure_v1alpha1_ToProto(mapCtx *direct.MapConte
 	out.Metros = direct.Slice_ToProto(mapCtx, in.Metros, InterconnectGroupPhysicalStructureMetros_v1alpha1_ToProto)
 	return out
 }
+
 func InterconnectGroupPhysicalStructureMetros_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InterconnectGroupPhysicalStructureMetros) *krmcomputev1alpha1.InterconnectGroupPhysicalStructureMetros {
 	if in == nil {
 		return nil
@@ -8732,6 +8890,7 @@ func InterconnectGroupPhysicalStructureMetros_v1alpha1_FromProto(mapCtx *direct.
 	out.Metro = in.Metro
 	return out
 }
+
 func InterconnectGroupPhysicalStructureMetros_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.InterconnectGroupPhysicalStructureMetros) *pb.InterconnectGroupPhysicalStructureMetros {
 	if in == nil {
 		return nil
@@ -8741,6 +8900,7 @@ func InterconnectGroupPhysicalStructureMetros_v1alpha1_ToProto(mapCtx *direct.Ma
 	out.Metro = in.Metro
 	return out
 }
+
 func InterconnectGroupPhysicalStructureMetrosFacilities_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InterconnectGroupPhysicalStructureMetrosFacilities) *krmcomputev1alpha1.InterconnectGroupPhysicalStructureMetrosFacilities {
 	if in == nil {
 		return nil
@@ -8750,6 +8910,7 @@ func InterconnectGroupPhysicalStructureMetrosFacilities_v1alpha1_FromProto(mapCt
 	out.Zones = direct.Slice_FromProto(mapCtx, in.Zones, InterconnectGroupPhysicalStructureMetrosFacilitiesZones_v1alpha1_FromProto)
 	return out
 }
+
 func InterconnectGroupPhysicalStructureMetrosFacilities_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.InterconnectGroupPhysicalStructureMetrosFacilities) *pb.InterconnectGroupPhysicalStructureMetrosFacilities {
 	if in == nil {
 		return nil
@@ -8759,6 +8920,7 @@ func InterconnectGroupPhysicalStructureMetrosFacilities_v1alpha1_ToProto(mapCtx 
 	out.Zones = direct.Slice_ToProto(mapCtx, in.Zones, InterconnectGroupPhysicalStructureMetrosFacilitiesZones_v1alpha1_ToProto)
 	return out
 }
+
 func InterconnectGroupPhysicalStructureMetrosFacilitiesZones_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InterconnectGroupPhysicalStructureMetrosFacilitiesZones) *krmcomputev1alpha1.InterconnectGroupPhysicalStructureMetrosFacilitiesZones {
 	if in == nil {
 		return nil
@@ -8768,6 +8930,7 @@ func InterconnectGroupPhysicalStructureMetrosFacilitiesZones_v1alpha1_FromProto(
 	out.Zone = in.Zone
 	return out
 }
+
 func InterconnectGroupPhysicalStructureMetrosFacilitiesZones_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.InterconnectGroupPhysicalStructureMetrosFacilitiesZones) *pb.InterconnectGroupPhysicalStructureMetrosFacilitiesZones {
 	if in == nil {
 		return nil
@@ -8777,6 +8940,7 @@ func InterconnectGroupPhysicalStructureMetrosFacilitiesZones_v1alpha1_ToProto(ma
 	out.Zone = in.Zone
 	return out
 }
+
 func InterconnectMacsec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InterconnectMacsec) *krmcomputev1alpha1.InterconnectMacsec {
 	if in == nil {
 		return nil
@@ -8786,6 +8950,7 @@ func InterconnectMacsec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Int
 	out.PreSharedKeys = direct.Slice_FromProto(mapCtx, in.PreSharedKeys, InterconnectMacsecPreSharedKey_v1alpha1_FromProto)
 	return out
 }
+
 func InterconnectMacsec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.InterconnectMacsec) *pb.InterconnectMacsec {
 	if in == nil {
 		return nil
@@ -8795,6 +8960,7 @@ func InterconnectMacsec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcompu
 	out.PreSharedKeys = direct.Slice_ToProto(mapCtx, in.PreSharedKeys, InterconnectMacsecPreSharedKey_v1alpha1_ToProto)
 	return out
 }
+
 func InterconnectMacsecPreSharedKey_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InterconnectMacsecPreSharedKey) *krmcomputev1alpha1.InterconnectMacsecPreSharedKey {
 	if in == nil {
 		return nil
@@ -8804,6 +8970,7 @@ func InterconnectMacsecPreSharedKey_v1alpha1_FromProto(mapCtx *direct.MapContext
 	out.StartTime = in.StartTime
 	return out
 }
+
 func InterconnectMacsecPreSharedKey_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.InterconnectMacsecPreSharedKey) *pb.InterconnectMacsecPreSharedKey {
 	if in == nil {
 		return nil
@@ -8813,6 +8980,7 @@ func InterconnectMacsecPreSharedKey_v1alpha1_ToProto(mapCtx *direct.MapContext, 
 	out.StartTime = in.StartTime
 	return out
 }
+
 func InterconnectOutageNotification_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InterconnectOutageNotification) *krmcomputev1alpha1.InterconnectOutageNotification {
 	if in == nil {
 		return nil
@@ -8828,6 +8996,7 @@ func InterconnectOutageNotification_v1alpha1_FromProto(mapCtx *direct.MapContext
 	out.State = in.State
 	return out
 }
+
 func InterconnectOutageNotification_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.InterconnectOutageNotification) *pb.InterconnectOutageNotification {
 	if in == nil {
 		return nil
@@ -8843,6 +9012,7 @@ func InterconnectOutageNotification_v1alpha1_ToProto(mapCtx *direct.MapContext, 
 	out.State = in.State
 	return out
 }
+
 func LicenseResourceRequirements_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.LicenseResourceRequirements) *krmcomputev1alpha1.LicenseResourceRequirements {
 	if in == nil {
 		return nil
@@ -8852,6 +9022,7 @@ func LicenseResourceRequirements_v1alpha1_FromProto(mapCtx *direct.MapContext, i
 	out.MinMemoryMb = in.MinMemoryMb
 	return out
 }
+
 func LicenseResourceRequirements_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.LicenseResourceRequirements) *pb.LicenseResourceRequirements {
 	if in == nil {
 		return nil
@@ -8861,6 +9032,7 @@ func LicenseResourceRequirements_v1alpha1_ToProto(mapCtx *direct.MapContext, in 
 	out.MinMemoryMb = in.MinMemoryMb
 	return out
 }
+
 func LocalizedMessage_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.LocalizedMessage) *krmcomputev1alpha1.LocalizedMessage {
 	if in == nil {
 		return nil
@@ -8870,6 +9042,7 @@ func LocalizedMessage_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Local
 	out.Message = in.Message
 	return out
 }
+
 func LocalizedMessage_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.LocalizedMessage) *pb.LocalizedMessage {
 	if in == nil {
 		return nil
@@ -8879,6 +9052,7 @@ func LocalizedMessage_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcompute
 	out.Message = in.Message
 	return out
 }
+
 func MachineImageEncryptionKey_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.CustomerEncryptionKey) *krmcomputev1alpha1.MachineImageEncryptionKey {
 	if in == nil {
 		return nil
@@ -8891,6 +9065,7 @@ func MachineImageEncryptionKey_v1alpha1_FromProto(mapCtx *direct.MapContext, in 
 	out.Sha256 = in.Sha256
 	return out
 }
+
 func MachineImageEncryptionKey_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.MachineImageEncryptionKey) *pb.CustomerEncryptionKey {
 	if in == nil {
 		return nil
@@ -8903,6 +9078,7 @@ func MachineImageEncryptionKey_v1alpha1_ToProto(mapCtx *direct.MapContext, in *k
 	out.Sha256 = in.Sha256
 	return out
 }
+
 func MetadataFilter_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.MetadataFilter) *krmcomputev1beta1.MetadataFilter {
 	if in == nil {
 		return nil
@@ -8912,6 +9088,7 @@ func MetadataFilter_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Metadata
 	out.FilterMatchCriteria = in.FilterMatchCriteria
 	return out
 }
+
 func MetadataFilter_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.MetadataFilter) *pb.MetadataFilter {
 	if in == nil {
 		return nil
@@ -8921,6 +9098,7 @@ func MetadataFilter_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1b
 	out.FilterMatchCriteria = in.FilterMatchCriteria
 	return out
 }
+
 func MetadataFilterLabelMatch_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.MetadataFilterLabelMatch) *krmcomputev1beta1.MetadataFilterLabelMatch {
 	if in == nil {
 		return nil
@@ -8930,6 +9108,7 @@ func MetadataFilterLabelMatch_v1beta1_FromProto(mapCtx *direct.MapContext, in *p
 	out.Value = in.Value
 	return out
 }
+
 func MetadataFilterLabelMatch_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.MetadataFilterLabelMatch) *pb.MetadataFilterLabelMatch {
 	if in == nil {
 		return nil
@@ -8939,6 +9118,7 @@ func MetadataFilterLabelMatch_v1beta1_ToProto(mapCtx *direct.MapContext, in *krm
 	out.Value = in.Value
 	return out
 }
+
 func NetworkAttachmentConnectedEndpoint_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.NetworkAttachmentConnectedEndpoint) *krmcomputev1alpha1.NetworkAttachmentConnectedEndpoint {
 	if in == nil {
 		return nil
@@ -8953,6 +9133,7 @@ func NetworkAttachmentConnectedEndpoint_v1alpha1_FromProto(mapCtx *direct.MapCon
 	out.SubnetworkCIDRRange = in.SubnetworkCidrRange
 	return out
 }
+
 func NetworkAttachmentConnectedEndpoint_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.NetworkAttachmentConnectedEndpoint) *pb.NetworkAttachmentConnectedEndpoint {
 	if in == nil {
 		return nil
@@ -9030,19 +9211,18 @@ func NodeGroupShareSettings_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.
 }
 */
 
-/*
-found existing non-generated mapping function "NodeGroupShareSettings_v1beta1_ToProto", skipping
-
-	func NodeGroupShareSettings_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.NodeGroupShareSettings) *pb.ShareSettings {
-		if in == nil {
-			return nil
-		}
-		out := &pb.ShareSettings{}
-		out.ProjectMap = ProjectMap_ToProto(mapCtx, in.ProjectMap)
-		out.ShareType = in.ShareType
-		return out
+/* found existing non-generated mapping function "NodeGroupShareSettings_v1beta1_ToProto", skipping
+func NodeGroupShareSettings_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.NodeGroupShareSettings) *pb.ShareSettings {
+	if in == nil {
+		return nil
 	}
+	out := &pb.ShareSettings{}
+	out.ProjectMap = ProjectMap_ToProto(mapCtx, in.ProjectMap)
+	out.ShareType = in.ShareType
+	return out
+}
 */
+
 func NodeTemplateNodeTypeFlexibility_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.NodeTemplateNodeTypeFlexibility) *krmcomputev1beta1.NodeTemplateNodeTypeFlexibility {
 	if in == nil {
 		return nil
@@ -9053,6 +9233,7 @@ func NodeTemplateNodeTypeFlexibility_v1beta1_FromProto(mapCtx *direct.MapContext
 	out.Memory = in.Memory
 	return out
 }
+
 func NodeTemplateNodeTypeFlexibility_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.NodeTemplateNodeTypeFlexibility) *pb.NodeTemplateNodeTypeFlexibility {
 	if in == nil {
 		return nil
@@ -9063,6 +9244,7 @@ func NodeTemplateNodeTypeFlexibility_v1beta1_ToProto(mapCtx *direct.MapContext, 
 	out.Memory = in.Memory
 	return out
 }
+
 func NodeTemplateServerBinding_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.ServerBinding) *krmcomputev1beta1.NodeTemplateServerBinding {
 	if in == nil {
 		return nil
@@ -9071,6 +9253,7 @@ func NodeTemplateServerBinding_v1beta1_FromProto(mapCtx *direct.MapContext, in *
 	out.Type = in.Type
 	return out
 }
+
 func NodeTemplateServerBinding_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.NodeTemplateServerBinding) *pb.ServerBinding {
 	if in == nil {
 		return nil
@@ -9079,6 +9262,7 @@ func NodeTemplateServerBinding_v1beta1_ToProto(mapCtx *direct.MapContext, in *kr
 	out.Type = in.Type
 	return out
 }
+
 func NotificationEndpointGrpcSettings_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.NotificationEndpointGrpcSettings) *krmcomputev1alpha1.NotificationEndpointGrpcSettings {
 	if in == nil {
 		return nil
@@ -9091,6 +9275,7 @@ func NotificationEndpointGrpcSettings_v1alpha1_FromProto(mapCtx *direct.MapConte
 	out.RetryDurationSec = in.RetryDurationSec
 	return out
 }
+
 func NotificationEndpointGrpcSettings_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.NotificationEndpointGrpcSettings) *pb.NotificationEndpointGrpcSettings {
 	if in == nil {
 		return nil
@@ -9183,20 +9368,19 @@ func PacketmirroringCollectorIlbStatus_v1beta1_FromProto(mapCtx *direct.MapConte
 }
 */
 
-/*
-found existing non-generated mapping function "PacketmirroringCollectorIlbStatus_v1beta1_ToProto", skipping
-
-	func PacketmirroringCollectorIlbStatus_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.PacketmirroringCollectorIlbStatus) *pb.PacketMirroringForwardingRuleInfo {
-		if in == nil {
-			return nil
-		}
-		out := &pb.PacketMirroringForwardingRuleInfo{}
-		// MISSING: CanonicalURL
-		// (near miss): "CanonicalURL" vs "CanonicalUrl"
-		// MISSING: URL
-		return out
+/* found existing non-generated mapping function "PacketmirroringCollectorIlbStatus_v1beta1_ToProto", skipping
+func PacketmirroringCollectorIlbStatus_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.PacketmirroringCollectorIlbStatus) *pb.PacketMirroringForwardingRuleInfo {
+	if in == nil {
+		return nil
 	}
+	out := &pb.PacketMirroringForwardingRuleInfo{}
+	// MISSING: CanonicalURL
+	// (near miss): "CanonicalURL" vs "CanonicalUrl"
+	// MISSING: URL
+	return out
+}
 */
+
 func PacketmirroringFilter_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.PacketMirroringFilter) *krmcomputev1beta1.PacketmirroringFilter {
 	if in == nil {
 		return nil
@@ -9207,6 +9391,7 @@ func PacketmirroringFilter_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.P
 	out.Direction = in.Direction
 	return out
 }
+
 func PacketmirroringFilter_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.PacketmirroringFilter) *pb.PacketMirroringFilter {
 	if in == nil {
 		return nil
@@ -9231,20 +9416,19 @@ func PacketmirroringInstances_v1beta1_FromProto(mapCtx *direct.MapContext, in *p
 }
 */
 
-/*
-found existing non-generated mapping function "PacketmirroringInstances_v1beta1_ToProto", skipping
-
-	func PacketmirroringInstances_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.PacketmirroringInstances) *pb.PacketMirroringMirroredResourceInfoInstanceInfo {
-		if in == nil {
-			return nil
-		}
-		out := &pb.PacketMirroringMirroredResourceInfoInstanceInfo{}
-		// MISSING: CanonicalURL
-		// (near miss): "CanonicalURL" vs "CanonicalUrl"
-		// MISSING: URL
-		return out
+/* found existing non-generated mapping function "PacketmirroringInstances_v1beta1_ToProto", skipping
+func PacketmirroringInstances_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.PacketmirroringInstances) *pb.PacketMirroringMirroredResourceInfoInstanceInfo {
+	if in == nil {
+		return nil
 	}
+	out := &pb.PacketMirroringMirroredResourceInfoInstanceInfo{}
+	// MISSING: CanonicalURL
+	// (near miss): "CanonicalURL" vs "CanonicalUrl"
+	// MISSING: URL
+	return out
+}
 */
+
 func PacketmirroringMirroredResources_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.PacketMirroringMirroredResourceInfo) *krmcomputev1beta1.PacketmirroringMirroredResources {
 	if in == nil {
 		return nil
@@ -9255,6 +9439,7 @@ func PacketmirroringMirroredResources_v1beta1_FromProto(mapCtx *direct.MapContex
 	out.Tags = in.Tags
 	return out
 }
+
 func PacketmirroringMirroredResources_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.PacketmirroringMirroredResources) *pb.PacketMirroringMirroredResourceInfo {
 	if in == nil {
 		return nil
@@ -9329,20 +9514,19 @@ func PacketmirroringSubnetworks_v1beta1_FromProto(mapCtx *direct.MapContext, in 
 }
 */
 
-/*
-found existing non-generated mapping function "PacketmirroringSubnetworks_v1beta1_ToProto", skipping
-
-	func PacketmirroringSubnetworks_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.PacketmirroringSubnetworks) *pb.PacketMirroringMirroredResourceInfoSubnetInfo {
-		if in == nil {
-			return nil
-		}
-		out := &pb.PacketMirroringMirroredResourceInfoSubnetInfo{}
-		// MISSING: CanonicalURL
-		// (near miss): "CanonicalURL" vs "CanonicalUrl"
-		// MISSING: URL
-		return out
+/* found existing non-generated mapping function "PacketmirroringSubnetworks_v1beta1_ToProto", skipping
+func PacketmirroringSubnetworks_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.PacketmirroringSubnetworks) *pb.PacketMirroringMirroredResourceInfoSubnetInfo {
+	if in == nil {
+		return nil
 	}
+	out := &pb.PacketMirroringMirroredResourceInfoSubnetInfo{}
+	// MISSING: CanonicalURL
+	// (near miss): "CanonicalURL" vs "CanonicalUrl"
+	// MISSING: URL
+	return out
+}
 */
+
 func PreviewFeatureRolloutOperation_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PreviewFeatureRolloutOperation) *krmcomputev1alpha1.PreviewFeatureRolloutOperation {
 	if in == nil {
 		return nil
@@ -9351,6 +9535,7 @@ func PreviewFeatureRolloutOperation_v1alpha1_FromProto(mapCtx *direct.MapContext
 	out.RolloutInput = PreviewFeatureRolloutOperationRolloutInput_v1alpha1_FromProto(mapCtx, in.GetRolloutInput())
 	return out
 }
+
 func PreviewFeatureRolloutOperation_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.PreviewFeatureRolloutOperation) *pb.PreviewFeatureRolloutOperation {
 	if in == nil {
 		return nil
@@ -9372,19 +9557,18 @@ func PreviewFeatureRolloutOperationRolloutInput_v1alpha1_FromProto(mapCtx *direc
 }
 */
 
-/*
-found existing non-generated mapping function "PreviewFeatureRolloutOperationRolloutInput_v1alpha1_ToProto", skipping
-
-	func PreviewFeatureRolloutOperationRolloutInput_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.PreviewFeatureRolloutOperationRolloutInput) *pb.PreviewFeatureRolloutOperationRolloutInput {
-		if in == nil {
-			return nil
-		}
-		out := &pb.PreviewFeatureRolloutOperationRolloutInput{}
-		// MISSING: Name
-		out.PredefinedRolloutPlan = in.PredefinedRolloutPlan
-		return out
+/* found existing non-generated mapping function "PreviewFeatureRolloutOperationRolloutInput_v1alpha1_ToProto", skipping
+func PreviewFeatureRolloutOperationRolloutInput_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.PreviewFeatureRolloutOperationRolloutInput) *pb.PreviewFeatureRolloutOperationRolloutInput {
+	if in == nil {
+		return nil
 	}
+	out := &pb.PreviewFeatureRolloutOperationRolloutInput{}
+	// MISSING: Name
+	out.PredefinedRolloutPlan = in.PredefinedRolloutPlan
+	return out
+}
 */
+
 func PreviewFeatureStatus_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PreviewFeatureStatus) *krmcomputev1alpha1.PreviewFeatureStatus {
 	if in == nil {
 		return nil
@@ -9395,6 +9579,7 @@ func PreviewFeatureStatus_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.P
 	out.ReleaseStatus = PreviewFeatureStatusReleaseStatus_v1alpha1_FromProto(mapCtx, in.GetReleaseStatus())
 	return out
 }
+
 func PreviewFeatureStatus_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.PreviewFeatureStatus) *pb.PreviewFeatureStatus {
 	if in == nil {
 		return nil
@@ -9405,6 +9590,7 @@ func PreviewFeatureStatus_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcom
 	out.ReleaseStatus = PreviewFeatureStatusReleaseStatus_v1alpha1_ToProto(mapCtx, in.ReleaseStatus)
 	return out
 }
+
 func PreviewFeatureStatusReleaseStatus_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PreviewFeatureStatusReleaseStatus) *krmcomputev1alpha1.PreviewFeatureStatusReleaseStatus {
 	if in == nil {
 		return nil
@@ -9414,6 +9600,7 @@ func PreviewFeatureStatusReleaseStatus_v1alpha1_FromProto(mapCtx *direct.MapCont
 	out.UpdateDate = Date_v1alpha1_FromProto(mapCtx, in.GetUpdateDate())
 	return out
 }
+
 func PreviewFeatureStatusReleaseStatus_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.PreviewFeatureStatusReleaseStatus) *pb.PreviewFeatureStatusReleaseStatus {
 	if in == nil {
 		return nil
@@ -9423,6 +9610,7 @@ func PreviewFeatureStatusReleaseStatus_v1alpha1_ToProto(mapCtx *direct.MapContex
 	out.UpdateDate = Date_v1alpha1_ToProto(mapCtx, in.UpdateDate)
 	return out
 }
+
 func PublicAdvertisedPrefixPublicDelegatedPrefix_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PublicAdvertisedPrefixPublicDelegatedPrefix) *krmcomputev1alpha1.PublicAdvertisedPrefixPublicDelegatedPrefix {
 	if in == nil {
 		return nil
@@ -9435,6 +9623,7 @@ func PublicAdvertisedPrefixPublicDelegatedPrefix_v1alpha1_FromProto(mapCtx *dire
 	out.Status = in.Status
 	return out
 }
+
 func PublicAdvertisedPrefixPublicDelegatedPrefix_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.PublicAdvertisedPrefixPublicDelegatedPrefix) *pb.PublicAdvertisedPrefixPublicDelegatedPrefix {
 	if in == nil {
 		return nil
@@ -9447,6 +9636,7 @@ func PublicAdvertisedPrefixPublicDelegatedPrefix_v1alpha1_ToProto(mapCtx *direct
 	out.Status = in.Status
 	return out
 }
+
 func QuotaExceededInfo_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.QuotaExceededInfo) *krmcomputev1alpha1.QuotaExceededInfo {
 	if in == nil {
 		return nil
@@ -9460,6 +9650,7 @@ func QuotaExceededInfo_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Quot
 	out.RolloutStatus = in.RolloutStatus
 	return out
 }
+
 func QuotaExceededInfo_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.QuotaExceededInfo) *pb.QuotaExceededInfo {
 	if in == nil {
 		return nil
@@ -9656,23 +9847,22 @@ func RegionautoscalerScalingSchedules_v1alpha1_FromProto(mapCtx *direct.MapConte
 }
 */
 
-/*
-found existing non-generated mapping function "RegionautoscalerScalingSchedules_v1alpha1_ToProto", skipping
-
-	func RegionautoscalerScalingSchedules_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.RegionautoscalerScalingSchedules) *pb.AutoscalingPolicyScalingSchedule {
-		if in == nil {
-			return nil
-		}
-		out := &pb.AutoscalingPolicyScalingSchedule{}
-		out.Description = in.Description
-		out.Disabled = in.Disabled
-		out.DurationSec = in.DurationSec
-		out.MinRequiredReplicas = in.MinRequiredReplicas
-		out.Schedule = in.Schedule
-		out.TimeZone = in.TimeZone
-		return out
+/* found existing non-generated mapping function "RegionautoscalerScalingSchedules_v1alpha1_ToProto", skipping
+func RegionautoscalerScalingSchedules_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.RegionautoscalerScalingSchedules) *pb.AutoscalingPolicyScalingSchedule {
+	if in == nil {
+		return nil
 	}
+	out := &pb.AutoscalingPolicyScalingSchedule{}
+	out.Description = in.Description
+	out.Disabled = in.Disabled
+	out.DurationSec = in.DurationSec
+	out.MinRequiredReplicas = in.MinRequiredReplicas
+	out.Schedule = in.Schedule
+	out.TimeZone = in.TimeZone
+	return out
+}
 */
+
 func ReservationGuestAccelerators_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.AcceleratorConfig) *krmcomputev1beta1.ReservationGuestAccelerators {
 	if in == nil {
 		return nil
@@ -9682,6 +9872,7 @@ func ReservationGuestAccelerators_v1beta1_FromProto(mapCtx *direct.MapContext, i
 	out.AcceleratorType = in.AcceleratorType
 	return out
 }
+
 func ReservationGuestAccelerators_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ReservationGuestAccelerators) *pb.AcceleratorConfig {
 	if in == nil {
 		return nil
@@ -10025,18 +10216,17 @@ func ResourcePolicySnapshotSchedulePolicyScheduleWeeklySchedule_v1beta1_FromProt
 }
 */
 
-/*
-found existing non-generated mapping function "ResourcePolicySnapshotSchedulePolicyScheduleWeeklySchedule_v1beta1_ToProto", skipping
-
-	func ResourcePolicySnapshotSchedulePolicyScheduleWeeklySchedule_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ResourcePolicySnapshotSchedulePolicyScheduleWeeklySchedule) *pb.ResourcePolicyWeeklyCycle {
-		if in == nil {
-			return nil
-		}
-		out := &pb.ResourcePolicyWeeklyCycle{}
-		out.DayOfWeeks = direct.Slice_ToProto(mapCtx, in.DayOfWeeks, ResourcePolicySnapshotSchedulePolicyScheduleWeeklyScheduleDayOfWeek_v1beta1_ToProto)
-		return out
+/* found existing non-generated mapping function "ResourcePolicySnapshotSchedulePolicyScheduleWeeklySchedule_v1beta1_ToProto", skipping
+func ResourcePolicySnapshotSchedulePolicyScheduleWeeklySchedule_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ResourcePolicySnapshotSchedulePolicyScheduleWeeklySchedule) *pb.ResourcePolicyWeeklyCycle {
+	if in == nil {
+		return nil
 	}
+	out := &pb.ResourcePolicyWeeklyCycle{}
+	out.DayOfWeeks = direct.Slice_ToProto(mapCtx, in.DayOfWeeks, ResourcePolicySnapshotSchedulePolicyScheduleWeeklyScheduleDayOfWeek_v1beta1_ToProto)
+	return out
+}
 */
+
 func ResourcePolicySnapshotSchedulePolicyScheduleWeeklyScheduleDayOfWeek_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.ResourcePolicyWeeklyCycleDayOfWeek) *krmcomputev1beta1.ResourcePolicySnapshotSchedulePolicyScheduleWeeklyScheduleDayOfWeek {
 	if in == nil {
 		return nil
@@ -10047,6 +10237,7 @@ func ResourcePolicySnapshotSchedulePolicyScheduleWeeklyScheduleDayOfWeek_v1beta1
 	out.StartTime = in.StartTime
 	return out
 }
+
 func ResourcePolicySnapshotSchedulePolicyScheduleWeeklyScheduleDayOfWeek_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ResourcePolicySnapshotSchedulePolicyScheduleWeeklyScheduleDayOfWeek) *pb.ResourcePolicyWeeklyCycleDayOfWeek {
 	if in == nil {
 		return nil
@@ -10072,21 +10263,20 @@ func ResourcePolicySnapshotSchedulePolicySnapshotProperties_v1beta1_FromProto(ma
 }
 */
 
-/*
-found existing non-generated mapping function "ResourcePolicySnapshotSchedulePolicySnapshotProperties_v1beta1_ToProto", skipping
-
-	func ResourcePolicySnapshotSchedulePolicySnapshotProperties_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ResourcePolicySnapshotSchedulePolicySnapshotProperties) *pb.ResourcePolicySnapshotSchedulePolicySnapshotProperties {
-		if in == nil {
-			return nil
-		}
-		out := &pb.ResourcePolicySnapshotSchedulePolicySnapshotProperties{}
-		out.ChainName = in.ChainName
-		out.GuestFlush = in.GuestFlush
-		out.Labels = in.Labels
-		out.StorageLocations = in.StorageLocations
-		return out
+/* found existing non-generated mapping function "ResourcePolicySnapshotSchedulePolicySnapshotProperties_v1beta1_ToProto", skipping
+func ResourcePolicySnapshotSchedulePolicySnapshotProperties_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ResourcePolicySnapshotSchedulePolicySnapshotProperties) *pb.ResourcePolicySnapshotSchedulePolicySnapshotProperties {
+	if in == nil {
+		return nil
 	}
+	out := &pb.ResourcePolicySnapshotSchedulePolicySnapshotProperties{}
+	out.ChainName = in.ChainName
+	out.GuestFlush = in.GuestFlush
+	out.Labels = in.Labels
+	out.StorageLocations = in.StorageLocations
+	return out
+}
 */
+
 func RolloutPlanWave_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.RolloutPlanWave) *krmcomputev1alpha1.RolloutPlanWave {
 	if in == nil {
 		return nil
@@ -10099,6 +10289,7 @@ func RolloutPlanWave_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Rollou
 	out.Validation = RolloutPlanWaveValidation_v1alpha1_FromProto(mapCtx, in.GetValidation())
 	return out
 }
+
 func RolloutPlanWave_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.RolloutPlanWave) *pb.RolloutPlanWave {
 	if in == nil {
 		return nil
@@ -10111,6 +10302,7 @@ func RolloutPlanWave_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev
 	out.Validation = RolloutPlanWaveValidation_v1alpha1_ToProto(mapCtx, in.Validation)
 	return out
 }
+
 func RolloutPlanWaveObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.RolloutPlanWave) *krmcomputev1alpha1.RolloutPlanWaveObservedState {
 	if in == nil {
 		return nil
@@ -10123,6 +10315,7 @@ func RolloutPlanWaveObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, 
 	// MISSING: Validation
 	return out
 }
+
 func RolloutPlanWaveObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.RolloutPlanWaveObservedState) *pb.RolloutPlanWave {
 	if in == nil {
 		return nil
@@ -10135,6 +10328,7 @@ func RolloutPlanWaveObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in
 	// MISSING: Validation
 	return out
 }
+
 func RolloutPlanWaveOrchestrationOptions_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.RolloutPlanWaveOrchestrationOptions) *krmcomputev1alpha1.RolloutPlanWaveOrchestrationOptions {
 	if in == nil {
 		return nil
@@ -10145,6 +10339,7 @@ func RolloutPlanWaveOrchestrationOptions_v1alpha1_FromProto(mapCtx *direct.MapCo
 	out.MaxConcurrentResourcesPerLocation = in.MaxConcurrentResourcesPerLocation
 	return out
 }
+
 func RolloutPlanWaveOrchestrationOptions_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.RolloutPlanWaveOrchestrationOptions) *pb.RolloutPlanWaveOrchestrationOptions {
 	if in == nil {
 		return nil
@@ -10155,6 +10350,7 @@ func RolloutPlanWaveOrchestrationOptions_v1alpha1_ToProto(mapCtx *direct.MapCont
 	out.MaxConcurrentResourcesPerLocation = in.MaxConcurrentResourcesPerLocation
 	return out
 }
+
 func RolloutPlanWaveOrchestrationOptionsDelay_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.RolloutPlanWaveOrchestrationOptionsDelay) *krmcomputev1alpha1.RolloutPlanWaveOrchestrationOptionsDelay {
 	if in == nil {
 		return nil
@@ -10165,6 +10361,7 @@ func RolloutPlanWaveOrchestrationOptionsDelay_v1alpha1_FromProto(mapCtx *direct.
 	out.Type = in.Type
 	return out
 }
+
 func RolloutPlanWaveOrchestrationOptionsDelay_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.RolloutPlanWaveOrchestrationOptionsDelay) *pb.RolloutPlanWaveOrchestrationOptionsDelay {
 	if in == nil {
 		return nil
@@ -10175,6 +10372,7 @@ func RolloutPlanWaveOrchestrationOptionsDelay_v1alpha1_ToProto(mapCtx *direct.Ma
 	out.Type = in.Type
 	return out
 }
+
 func RolloutPlanWaveSelector_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.RolloutPlanWaveSelector) *krmcomputev1alpha1.RolloutPlanWaveSelector {
 	if in == nil {
 		return nil
@@ -10184,6 +10382,7 @@ func RolloutPlanWaveSelector_v1alpha1_FromProto(mapCtx *direct.MapContext, in *p
 	out.ResourceHierarchySelector = RolloutPlanWaveSelectorResourceHierarchySelector_v1alpha1_FromProto(mapCtx, in.GetResourceHierarchySelector())
 	return out
 }
+
 func RolloutPlanWaveSelector_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.RolloutPlanWaveSelector) *pb.RolloutPlanWaveSelector {
 	if in == nil {
 		return nil
@@ -10193,6 +10392,7 @@ func RolloutPlanWaveSelector_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krm
 	out.ResourceHierarchySelector = RolloutPlanWaveSelectorResourceHierarchySelector_v1alpha1_ToProto(mapCtx, in.ResourceHierarchySelector)
 	return out
 }
+
 func RolloutPlanWaveSelectorLocationSelector_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.RolloutPlanWaveSelectorLocationSelector) *krmcomputev1alpha1.RolloutPlanWaveSelectorLocationSelector {
 	if in == nil {
 		return nil
@@ -10201,6 +10401,7 @@ func RolloutPlanWaveSelectorLocationSelector_v1alpha1_FromProto(mapCtx *direct.M
 	out.IncludedLocations = in.IncludedLocations
 	return out
 }
+
 func RolloutPlanWaveSelectorLocationSelector_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.RolloutPlanWaveSelectorLocationSelector) *pb.RolloutPlanWaveSelectorLocationSelector {
 	if in == nil {
 		return nil
@@ -10209,6 +10410,7 @@ func RolloutPlanWaveSelectorLocationSelector_v1alpha1_ToProto(mapCtx *direct.Map
 	out.IncludedLocations = in.IncludedLocations
 	return out
 }
+
 func RolloutPlanWaveSelectorResourceHierarchySelector_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.RolloutPlanWaveSelectorResourceHierarchySelector) *krmcomputev1alpha1.RolloutPlanWaveSelectorResourceHierarchySelector {
 	if in == nil {
 		return nil
@@ -10235,6 +10437,7 @@ func RolloutPlanWaveSelectorResourceHierarchySelector_v1alpha1_FromProto(mapCtx 
 
 	return out
 }
+
 func RolloutPlanWaveSelectorResourceHierarchySelector_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.RolloutPlanWaveSelectorResourceHierarchySelector) *pb.RolloutPlanWaveSelectorResourceHierarchySelector {
 	if in == nil {
 		return nil
@@ -10261,6 +10464,7 @@ func RolloutPlanWaveSelectorResourceHierarchySelector_v1alpha1_ToProto(mapCtx *d
 
 	return out
 }
+
 func RolloutPlanWaveValidation_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.RolloutPlanWaveValidation) *krmcomputev1alpha1.RolloutPlanWaveValidation {
 	if in == nil {
 		return nil
@@ -10270,6 +10474,7 @@ func RolloutPlanWaveValidation_v1alpha1_FromProto(mapCtx *direct.MapContext, in 
 	out.Type = in.Type
 	return out
 }
+
 func RolloutPlanWaveValidation_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.RolloutPlanWaveValidation) *pb.RolloutPlanWaveValidation {
 	if in == nil {
 		return nil
@@ -10279,6 +10484,7 @@ func RolloutPlanWaveValidation_v1alpha1_ToProto(mapCtx *direct.MapContext, in *k
 	out.Type = in.Type
 	return out
 }
+
 func RoutePolicyPolicyTerm_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.RoutePolicyPolicyTerm) *krmcomputev1alpha1.RoutePolicyPolicyTerm {
 	if in == nil {
 		return nil
@@ -10289,6 +10495,7 @@ func RoutePolicyPolicyTerm_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.
 	out.Priority = in.Priority
 	return out
 }
+
 func RoutePolicyPolicyTerm_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.RoutePolicyPolicyTerm) *pb.RoutePolicyPolicyTerm {
 	if in == nil {
 		return nil
@@ -10340,23 +10547,22 @@ func RouterBGP_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.RouterBgp) *k
 }
 */
 
-/*
-found existing non-generated mapping function "RouterBGP_v1beta1_ToProto", skipping
-
-	func RouterBGP_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.RouterBGP) *pb.RouterBgp {
-		if in == nil {
-			return nil
-		}
-		out := &pb.RouterBgp{}
-		out.AdvertiseMode = in.AdvertiseMode
-		out.AdvertisedGroups = in.AdvertisedGroups
-		out.AdvertisedIpRanges = direct.Slice_ToProto(mapCtx, in.AdvertisedIPRanges, RouterAdvertisedIPRange_v1beta1_ToProto)
-		out.Asn = in.Asn
-		// MISSING: IdentifierRange
-		out.KeepaliveInterval = in.KeepaliveInterval
-		return out
+/* found existing non-generated mapping function "RouterBGP_v1beta1_ToProto", skipping
+func RouterBGP_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.RouterBGP) *pb.RouterBgp {
+	if in == nil {
+		return nil
 	}
+	out := &pb.RouterBgp{}
+	out.AdvertiseMode = in.AdvertiseMode
+	out.AdvertisedGroups = in.AdvertisedGroups
+	out.AdvertisedIpRanges = direct.Slice_ToProto(mapCtx, in.AdvertisedIPRanges, RouterAdvertisedIPRange_v1beta1_ToProto)
+	out.Asn = in.Asn
+	// MISSING: IdentifierRange
+	out.KeepaliveInterval = in.KeepaliveInterval
+	return out
+}
 */
+
 func ScalingScheduleStatus_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ScalingScheduleStatus) *krmcomputev1alpha1.ScalingScheduleStatus {
 	if in == nil {
 		return nil
@@ -10367,6 +10573,7 @@ func ScalingScheduleStatus_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.
 	out.State = in.State
 	return out
 }
+
 func ScalingScheduleStatus_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ScalingScheduleStatus) *pb.ScalingScheduleStatus {
 	if in == nil {
 		return nil
@@ -10377,6 +10584,7 @@ func ScalingScheduleStatus_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmco
 	out.State = in.State
 	return out
 }
+
 func SecurityPolicyAdvancedOptionsConfig_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.SecurityPolicyAdvancedOptionsConfig) *krmcomputev1beta1.SecurityPolicyAdvancedOptionsConfig {
 	if in == nil {
 		return nil
@@ -10388,6 +10596,7 @@ func SecurityPolicyAdvancedOptionsConfig_v1beta1_FromProto(mapCtx *direct.MapCon
 	out.UserIPRequestHeaders = in.UserIpRequestHeaders
 	return out
 }
+
 func SecurityPolicyAdvancedOptionsConfig_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.SecurityPolicyAdvancedOptionsConfig) *pb.SecurityPolicyAdvancedOptionsConfig {
 	if in == nil {
 		return nil
@@ -10399,6 +10608,7 @@ func SecurityPolicyAdvancedOptionsConfig_v1beta1_ToProto(mapCtx *direct.MapConte
 	out.UserIpRequestHeaders = in.UserIPRequestHeaders
 	return out
 }
+
 func SecurityPolicyAdvancedOptionsConfigJsonCustomConfig_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.SecurityPolicyAdvancedOptionsConfigJsonCustomConfig) *krmcomputev1beta1.SecurityPolicyAdvancedOptionsConfigJsonCustomConfig {
 	if in == nil {
 		return nil
@@ -10407,6 +10617,7 @@ func SecurityPolicyAdvancedOptionsConfigJsonCustomConfig_v1beta1_FromProto(mapCt
 	out.ContentTypes = in.ContentTypes
 	return out
 }
+
 func SecurityPolicyAdvancedOptionsConfigJsonCustomConfig_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.SecurityPolicyAdvancedOptionsConfigJsonCustomConfig) *pb.SecurityPolicyAdvancedOptionsConfigJsonCustomConfig {
 	if in == nil {
 		return nil
@@ -10415,6 +10626,7 @@ func SecurityPolicyAdvancedOptionsConfigJsonCustomConfig_v1beta1_ToProto(mapCtx 
 	out.ContentTypes = in.ContentTypes
 	return out
 }
+
 func SecurityPolicyRule_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.SecurityPolicyRule) *krmcomputev1beta1.SecurityPolicyRule {
 	if in == nil {
 		return nil
@@ -10433,6 +10645,7 @@ func SecurityPolicyRule_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Secu
 	out.RedirectOptions = SecurityPolicyRuleRedirectOptions_v1beta1_FromProto(mapCtx, in.GetRedirectOptions())
 	return out
 }
+
 func SecurityPolicyRule_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.SecurityPolicyRule) *pb.SecurityPolicyRule {
 	if in == nil {
 		return nil
@@ -10451,6 +10664,7 @@ func SecurityPolicyRule_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomput
 	out.RedirectOptions = SecurityPolicyRuleRedirectOptions_v1beta1_ToProto(mapCtx, in.RedirectOptions)
 	return out
 }
+
 func SecurityPolicyRuleHTTPHeaderAction_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.SecurityPolicyRuleHttpHeaderAction) *krmcomputev1beta1.SecurityPolicyRuleHTTPHeaderAction {
 	if in == nil {
 		return nil
@@ -10459,6 +10673,7 @@ func SecurityPolicyRuleHTTPHeaderAction_v1beta1_FromProto(mapCtx *direct.MapCont
 	out.RequestHeadersToAdds = direct.Slice_FromProto(mapCtx, in.RequestHeadersToAdds, SecurityPolicyRuleHTTPHeaderActionHTTPHeaderOption_v1beta1_FromProto)
 	return out
 }
+
 func SecurityPolicyRuleHTTPHeaderAction_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.SecurityPolicyRuleHTTPHeaderAction) *pb.SecurityPolicyRuleHttpHeaderAction {
 	if in == nil {
 		return nil
@@ -10467,6 +10682,7 @@ func SecurityPolicyRuleHTTPHeaderAction_v1beta1_ToProto(mapCtx *direct.MapContex
 	out.RequestHeadersToAdds = direct.Slice_ToProto(mapCtx, in.RequestHeadersToAdds, SecurityPolicyRuleHTTPHeaderActionHTTPHeaderOption_v1beta1_ToProto)
 	return out
 }
+
 func SecurityPolicyRuleHTTPHeaderActionHTTPHeaderOption_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.SecurityPolicyRuleHttpHeaderActionHttpHeaderOption) *krmcomputev1beta1.SecurityPolicyRuleHTTPHeaderActionHTTPHeaderOption {
 	if in == nil {
 		return nil
@@ -10476,6 +10692,7 @@ func SecurityPolicyRuleHTTPHeaderActionHTTPHeaderOption_v1beta1_FromProto(mapCtx
 	out.HeaderValue = in.HeaderValue
 	return out
 }
+
 func SecurityPolicyRuleHTTPHeaderActionHTTPHeaderOption_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.SecurityPolicyRuleHTTPHeaderActionHTTPHeaderOption) *pb.SecurityPolicyRuleHttpHeaderActionHttpHeaderOption {
 	if in == nil {
 		return nil
@@ -10485,6 +10702,7 @@ func SecurityPolicyRuleHTTPHeaderActionHTTPHeaderOption_v1beta1_ToProto(mapCtx *
 	out.HeaderValue = in.HeaderValue
 	return out
 }
+
 func SecurityPolicyRuleMatcher_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.SecurityPolicyRuleMatcher) *krmcomputev1beta1.SecurityPolicyRuleMatcher {
 	if in == nil {
 		return nil
@@ -10496,6 +10714,7 @@ func SecurityPolicyRuleMatcher_v1beta1_FromProto(mapCtx *direct.MapContext, in *
 	out.VersionedExpr = in.VersionedExpr
 	return out
 }
+
 func SecurityPolicyRuleMatcher_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.SecurityPolicyRuleMatcher) *pb.SecurityPolicyRuleMatcher {
 	if in == nil {
 		return nil
@@ -10507,6 +10726,7 @@ func SecurityPolicyRuleMatcher_v1beta1_ToProto(mapCtx *direct.MapContext, in *kr
 	out.VersionedExpr = in.VersionedExpr
 	return out
 }
+
 func SecurityPolicyRuleMatcherConfig_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.SecurityPolicyRuleMatcherConfig) *krmcomputev1beta1.SecurityPolicyRuleMatcherConfig {
 	if in == nil {
 		return nil
@@ -10515,6 +10735,7 @@ func SecurityPolicyRuleMatcherConfig_v1beta1_FromProto(mapCtx *direct.MapContext
 	out.SrcIPRanges = in.SrcIpRanges
 	return out
 }
+
 func SecurityPolicyRuleMatcherConfig_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.SecurityPolicyRuleMatcherConfig) *pb.SecurityPolicyRuleMatcherConfig {
 	if in == nil {
 		return nil
@@ -10523,6 +10744,7 @@ func SecurityPolicyRuleMatcherConfig_v1beta1_ToProto(mapCtx *direct.MapContext, 
 	out.SrcIpRanges = in.SrcIPRanges
 	return out
 }
+
 func SecurityPolicyRuleRateLimitOptions_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.SecurityPolicyRuleRateLimitOptions) *krmcomputev1beta1.SecurityPolicyRuleRateLimitOptions {
 	if in == nil {
 		return nil
@@ -10539,6 +10761,7 @@ func SecurityPolicyRuleRateLimitOptions_v1beta1_FromProto(mapCtx *direct.MapCont
 	out.RateLimitThreshold = SecurityPolicyRuleRateLimitOptionsThreshold_v1beta1_FromProto(mapCtx, in.GetRateLimitThreshold())
 	return out
 }
+
 func SecurityPolicyRuleRateLimitOptions_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.SecurityPolicyRuleRateLimitOptions) *pb.SecurityPolicyRuleRateLimitOptions {
 	if in == nil {
 		return nil
@@ -10555,6 +10778,7 @@ func SecurityPolicyRuleRateLimitOptions_v1beta1_ToProto(mapCtx *direct.MapContex
 	out.RateLimitThreshold = SecurityPolicyRuleRateLimitOptionsThreshold_v1beta1_ToProto(mapCtx, in.RateLimitThreshold)
 	return out
 }
+
 func SecurityPolicyRuleRateLimitOptionsEnforceOnKeyConfig_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.SecurityPolicyRuleRateLimitOptionsEnforceOnKeyConfig) *krmcomputev1beta1.SecurityPolicyRuleRateLimitOptionsEnforceOnKeyConfig {
 	if in == nil {
 		return nil
@@ -10564,6 +10788,7 @@ func SecurityPolicyRuleRateLimitOptionsEnforceOnKeyConfig_v1beta1_FromProto(mapC
 	out.EnforceOnKeyType = in.EnforceOnKeyType
 	return out
 }
+
 func SecurityPolicyRuleRateLimitOptionsEnforceOnKeyConfig_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.SecurityPolicyRuleRateLimitOptionsEnforceOnKeyConfig) *pb.SecurityPolicyRuleRateLimitOptionsEnforceOnKeyConfig {
 	if in == nil {
 		return nil
@@ -10573,6 +10798,7 @@ func SecurityPolicyRuleRateLimitOptionsEnforceOnKeyConfig_v1beta1_ToProto(mapCtx
 	out.EnforceOnKeyType = in.EnforceOnKeyType
 	return out
 }
+
 func SecurityPolicyRuleRateLimitOptionsThreshold_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.SecurityPolicyRuleRateLimitOptionsThreshold) *krmcomputev1beta1.SecurityPolicyRuleRateLimitOptionsThreshold {
 	if in == nil {
 		return nil
@@ -10582,6 +10808,7 @@ func SecurityPolicyRuleRateLimitOptionsThreshold_v1beta1_FromProto(mapCtx *direc
 	out.IntervalSec = in.IntervalSec
 	return out
 }
+
 func SecurityPolicyRuleRateLimitOptionsThreshold_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.SecurityPolicyRuleRateLimitOptionsThreshold) *pb.SecurityPolicyRuleRateLimitOptionsThreshold {
 	if in == nil {
 		return nil
@@ -10591,6 +10818,7 @@ func SecurityPolicyRuleRateLimitOptionsThreshold_v1beta1_ToProto(mapCtx *direct.
 	out.IntervalSec = in.IntervalSec
 	return out
 }
+
 func SecurityPolicyRuleRedirectOptions_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.SecurityPolicyRuleRedirectOptions) *krmcomputev1beta1.SecurityPolicyRuleRedirectOptions {
 	if in == nil {
 		return nil
@@ -10600,6 +10828,7 @@ func SecurityPolicyRuleRedirectOptions_v1beta1_FromProto(mapCtx *direct.MapConte
 	out.Type = in.Type
 	return out
 }
+
 func SecurityPolicyRuleRedirectOptions_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.SecurityPolicyRuleRedirectOptions) *pb.SecurityPolicyRuleRedirectOptions {
 	if in == nil {
 		return nil
@@ -10845,20 +11074,19 @@ func ShareSettingsProjectConfig_v1beta1_FromProto(mapCtx *direct.MapContext, in 
 }
 */
 
-/*
-found existing non-generated mapping function "ShareSettingsProjectConfig_v1beta1_ToProto", skipping
-
-	func ShareSettingsProjectConfig_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ShareSettingsProjectConfig) *pb.ShareSettingsProjectConfig {
-		if in == nil {
-			return nil
-		}
-		out := &pb.ShareSettingsProjectConfig{}
-		if in.ProjectIDRef != nil {
-			out.ProjectId = &in.ProjectIDRef.External
-		}
-		return out
+/* found existing non-generated mapping function "ShareSettingsProjectConfig_v1beta1_ToProto", skipping
+func ShareSettingsProjectConfig_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ShareSettingsProjectConfig) *pb.ShareSettingsProjectConfig {
+	if in == nil {
+		return nil
 	}
+	out := &pb.ShareSettingsProjectConfig{}
+	if in.ProjectIDRef != nil {
+		out.ProjectId = &in.ProjectIDRef.External
+	}
+	return out
+}
 */
+
 func ShareSettingsProjectConfigObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ShareSettingsProjectConfig) *krmcomputev1alpha1.ShareSettingsProjectConfigObservedState {
 	if in == nil {
 		return nil
@@ -10867,6 +11095,7 @@ func ShareSettingsProjectConfigObservedState_v1alpha1_FromProto(mapCtx *direct.M
 	out.ProjectID = in.ProjectId
 	return out
 }
+
 func ShareSettingsProjectConfigObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ShareSettingsProjectConfigObservedState) *pb.ShareSettingsProjectConfig {
 	if in == nil {
 		return nil
@@ -10875,6 +11104,7 @@ func ShareSettingsProjectConfigObservedState_v1alpha1_ToProto(mapCtx *direct.Map
 	out.ProjectId = in.ProjectID
 	return out
 }
+
 func SnapshotSettingsStorageLocationSettings_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.SnapshotSettingsStorageLocationSettings) *krmcomputev1alpha1.SnapshotSettingsStorageLocationSettings {
 	if in == nil {
 		return nil
@@ -10891,6 +11121,7 @@ func SnapshotSettingsStorageLocationSettings_v1alpha1_FromProto(mapCtx *direct.M
 	out.Policy = in.Policy
 	return out
 }
+
 func SnapshotSettingsStorageLocationSettings_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.SnapshotSettingsStorageLocationSettings) *pb.SnapshotSettingsStorageLocationSettings {
 	if in == nil {
 		return nil
@@ -10905,6 +11136,7 @@ func SnapshotSettingsStorageLocationSettings_v1alpha1_ToProto(mapCtx *direct.Map
 	out.Policy = in.Policy
 	return out
 }
+
 func SnapshotSettingsStorageLocationSettingsStorageLocationPreference_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.SnapshotSettingsStorageLocationSettingsStorageLocationPreference) *krmcomputev1alpha1.SnapshotSettingsStorageLocationSettingsStorageLocationPreference {
 	if in == nil {
 		return nil
@@ -10913,6 +11145,7 @@ func SnapshotSettingsStorageLocationSettingsStorageLocationPreference_v1alpha1_F
 	out.Name = in.Name
 	return out
 }
+
 func SnapshotSettingsStorageLocationSettingsStorageLocationPreference_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.SnapshotSettingsStorageLocationSettingsStorageLocationPreference) *pb.SnapshotSettingsStorageLocationSettingsStorageLocationPreference {
 	if in == nil {
 		return nil
@@ -10967,22 +11200,21 @@ func SnapshotSourceDiskEncryptionKey_v1beta1_FromProto(mapCtx *direct.MapContext
 }
 */
 
-/*
-found existing non-generated mapping function "SnapshotSourceDiskEncryptionKey_v1beta1_ToProto", skipping
-
-	func SnapshotSourceDiskEncryptionKey_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.SnapshotSourceDiskEncryptionKey) *pb.CustomerEncryptionKey {
-		if in == nil {
-			return nil
-		}
-		out := &pb.CustomerEncryptionKey{}
-		// MISSING: KMSKeyName
-		// MISSING: KMSKeyServiceAccount
-		out.RawKey = in.RawKey
-		// MISSING: RsaEncryptedKey
-		// MISSING: Sha256
-		return out
+/* found existing non-generated mapping function "SnapshotSourceDiskEncryptionKey_v1beta1_ToProto", skipping
+func SnapshotSourceDiskEncryptionKey_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.SnapshotSourceDiskEncryptionKey) *pb.CustomerEncryptionKey {
+	if in == nil {
+		return nil
 	}
+	out := &pb.CustomerEncryptionKey{}
+	// MISSING: KMSKeyName
+	// MISSING: KMSKeyServiceAccount
+	out.RawKey = in.RawKey
+	// MISSING: RsaEncryptedKey
+	// MISSING: Sha256
+	return out
+}
 */
+
 func StoragePoolResourceStatus_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.StoragePoolResourceStatus) *krmcomputev1alpha1.StoragePoolResourceStatus {
 	if in == nil {
 		return nil
@@ -11000,6 +11232,7 @@ func StoragePoolResourceStatus_v1alpha1_FromProto(mapCtx *direct.MapContext, in 
 	out.TotalProvisionedDiskThroughput = in.TotalProvisionedDiskThroughput
 	return out
 }
+
 func StoragePoolResourceStatus_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.StoragePoolResourceStatus) *pb.StoragePoolResourceStatus {
 	if in == nil {
 		return nil
@@ -11017,6 +11250,7 @@ func StoragePoolResourceStatus_v1alpha1_ToProto(mapCtx *direct.MapContext, in *k
 	out.TotalProvisionedDiskThroughput = in.TotalProvisionedDiskThroughput
 	return out
 }
+
 func SubnetworkLogConfig_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.SubnetworkLogConfig) *krmcomputev1beta1.SubnetworkLogConfig {
 	if in == nil {
 		return nil
@@ -11030,6 +11264,7 @@ func SubnetworkLogConfig_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Sub
 	out.MetadataFields = in.MetadataFields
 	return out
 }
+
 func SubnetworkLogConfig_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.SubnetworkLogConfig) *pb.SubnetworkLogConfig {
 	if in == nil {
 		return nil
@@ -11043,6 +11278,7 @@ func SubnetworkLogConfig_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcompu
 	out.MetadataFields = in.MetadataFields
 	return out
 }
+
 func SubnetworkSecondaryRange_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.SubnetworkSecondaryRange) *krmcomputev1beta1.SubnetworkSecondaryRange {
 	if in == nil {
 		return nil
@@ -11055,6 +11291,7 @@ func SubnetworkSecondaryRange_v1beta1_FromProto(mapCtx *direct.MapContext, in *p
 	}
 	return out
 }
+
 func SubnetworkSecondaryRange_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.SubnetworkSecondaryRange) *pb.SubnetworkSecondaryRange {
 	if in == nil {
 		return nil
@@ -11312,19 +11549,18 @@ func UrlmapFixedDelay_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Durati
 }
 */
 
-/*
-found existing non-generated mapping function "UrlmapFixedDelay_v1beta1_ToProto", skipping
-
-	func UrlmapFixedDelay_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.UrlmapFixedDelay) *pb.Duration {
-		if in == nil {
-			return nil
-		}
-		out := &pb.Duration{}
-		out.Nanos = in.Nanos
-		out.Seconds = in.Seconds
-		return out
+/* found existing non-generated mapping function "UrlmapFixedDelay_v1beta1_ToProto", skipping
+func UrlmapFixedDelay_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.UrlmapFixedDelay) *pb.Duration {
+	if in == nil {
+		return nil
 	}
+	out := &pb.Duration{}
+	out.Nanos = in.Nanos
+	out.Seconds = in.Seconds
+	return out
+}
 */
+
 func UrlmapHeaderAction_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.HttpHeaderAction) *krmcomputev1beta1.UrlmapHeaderAction {
 	if in == nil {
 		return nil
@@ -11336,6 +11572,7 @@ func UrlmapHeaderAction_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Http
 	out.ResponseHeadersToRemove = in.ResponseHeadersToRemove
 	return out
 }
+
 func UrlmapHeaderAction_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.UrlmapHeaderAction) *pb.HttpHeaderAction {
 	if in == nil {
 		return nil
@@ -11397,20 +11634,19 @@ func UrlmapHostRule_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.HostRule
 }
 */
 
-/*
-found existing non-generated mapping function "UrlmapHostRule_v1beta1_ToProto", skipping
-
-	func UrlmapHostRule_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.UrlmapHostRule) *pb.HostRule {
-		if in == nil {
-			return nil
-		}
-		out := &pb.HostRule{}
-		out.Description = in.Description
-		out.Hosts = in.Hosts
-		out.PathMatcher = in.PathMatcher
-		return out
+/* found existing non-generated mapping function "UrlmapHostRule_v1beta1_ToProto", skipping
+func UrlmapHostRule_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.UrlmapHostRule) *pb.HostRule {
+	if in == nil {
+		return nil
 	}
+	out := &pb.HostRule{}
+	out.Description = in.Description
+	out.Hosts = in.Hosts
+	out.PathMatcher = in.PathMatcher
+	return out
+}
 */
+
 func UrlmapMatchRules_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.HttpRouteRuleMatch) *krmcomputev1beta1.UrlmapMatchRules {
 	if in == nil {
 		return nil
@@ -11426,6 +11662,7 @@ func UrlmapMatchRules_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.HttpRo
 	out.RegexMatch = in.RegexMatch
 	return out
 }
+
 func UrlmapMatchRules_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.UrlmapMatchRules) *pb.HttpRouteRuleMatch {
 	if in == nil {
 		return nil
@@ -11627,20 +11864,19 @@ func UrlmapRequestHeadersToAdd_v1beta1_FromProto(mapCtx *direct.MapContext, in *
 }
 */
 
-/*
-found existing non-generated mapping function "UrlmapRequestHeadersToAdd_v1beta1_ToProto", skipping
-
-	func UrlmapRequestHeadersToAdd_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.UrlmapRequestHeadersToAdd) *pb.HttpHeaderOption {
-		if in == nil {
-			return nil
-		}
-		out := &pb.HttpHeaderOption{}
-		out.HeaderName = in.HeaderName
-		out.HeaderValue = in.HeaderValue
-		out.Replace = in.Replace
-		return out
+/* found existing non-generated mapping function "UrlmapRequestHeadersToAdd_v1beta1_ToProto", skipping
+func UrlmapRequestHeadersToAdd_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.UrlmapRequestHeadersToAdd) *pb.HttpHeaderOption {
+	if in == nil {
+		return nil
 	}
+	out := &pb.HttpHeaderOption{}
+	out.HeaderName = in.HeaderName
+	out.HeaderValue = in.HeaderValue
+	out.Replace = in.Replace
+	return out
+}
 */
+
 func UrlmapRequestMirrorPolicy_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.RequestMirrorPolicy) *krmcomputev1beta1.UrlmapRequestMirrorPolicy {
 	if in == nil {
 		return nil
@@ -11651,6 +11887,7 @@ func UrlmapRequestMirrorPolicy_v1beta1_FromProto(mapCtx *direct.MapContext, in *
 	}
 	return out
 }
+
 func UrlmapRequestMirrorPolicy_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.UrlmapRequestMirrorPolicy) *pb.RequestMirrorPolicy {
 	if in == nil {
 		return nil
@@ -11701,20 +11938,19 @@ func UrlmapRetryPolicy_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.HttpR
 }
 */
 
-/*
-found existing non-generated mapping function "UrlmapRetryPolicy_v1beta1_ToProto", skipping
-
-	func UrlmapRetryPolicy_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.UrlmapRetryPolicy) *pb.HttpRetryPolicy {
-		if in == nil {
-			return nil
-		}
-		out := &pb.HttpRetryPolicy{}
-		out.NumRetries = in.NumRetries
-		out.PerTryTimeout = UrlmapPerTryTimeout_v1beta1_ToProto(mapCtx, in.PerTryTimeout)
-		out.RetryConditions = in.RetryConditions
-		return out
+/* found existing non-generated mapping function "UrlmapRetryPolicy_v1beta1_ToProto", skipping
+func UrlmapRetryPolicy_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.UrlmapRetryPolicy) *pb.HttpRetryPolicy {
+	if in == nil {
+		return nil
 	}
+	out := &pb.HttpRetryPolicy{}
+	out.NumRetries = in.NumRetries
+	out.PerTryTimeout = UrlmapPerTryTimeout_v1beta1_ToProto(mapCtx, in.PerTryTimeout)
+	out.RetryConditions = in.RetryConditions
+	return out
+}
 */
+
 func UrlmapRouteAction_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.HttpRouteAction) *krmcomputev1beta1.UrlmapRouteAction {
 	if in == nil {
 		return nil
@@ -11731,6 +11967,7 @@ func UrlmapRouteAction_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.HttpR
 	out.WeightedBackendServices = direct.Slice_FromProto(mapCtx, in.WeightedBackendServices, UrlmapWeightedBackendServices_v1beta1_FromProto)
 	return out
 }
+
 func UrlmapRouteAction_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.UrlmapRouteAction) *pb.HttpRouteAction {
 	if in == nil {
 		return nil
@@ -11919,22 +12156,21 @@ func UrlmapWeightedBackendServices_v1beta1_FromProto(mapCtx *direct.MapContext, 
 }
 */
 
-/*
-found existing non-generated mapping function "UrlmapWeightedBackendServices_v1beta1_ToProto", skipping
-
-	func UrlmapWeightedBackendServices_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.UrlmapWeightedBackendServices) *pb.WeightedBackendService {
-		if in == nil {
-			return nil
-		}
-		out := &pb.WeightedBackendService{}
-		if in.BackendServiceRef != nil {
-			out.BackendService = &in.BackendServiceRef.External
-		}
-		out.HeaderAction = UrlmapHeaderActionOptional_v1beta1_ToProto(mapCtx, in.HeaderAction)
-		out.Weight = in.Weight
-		return out
+/* found existing non-generated mapping function "UrlmapWeightedBackendServices_v1beta1_ToProto", skipping
+func UrlmapWeightedBackendServices_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.UrlmapWeightedBackendServices) *pb.WeightedBackendService {
+	if in == nil {
+		return nil
 	}
+	out := &pb.WeightedBackendService{}
+	if in.BackendServiceRef != nil {
+		out.BackendService = &in.BackendServiceRef.External
+	}
+	out.HeaderAction = UrlmapHeaderActionOptional_v1beta1_ToProto(mapCtx, in.HeaderAction)
+	out.Weight = in.Weight
+	return out
+}
 */
+
 func VMExtensionPolicyExtensionPolicy_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.VmExtensionPolicyExtensionPolicy) *krmcomputev1alpha1.VMExtensionPolicyExtensionPolicy {
 	if in == nil {
 		return nil
@@ -11944,6 +12180,7 @@ func VMExtensionPolicyExtensionPolicy_v1alpha1_FromProto(mapCtx *direct.MapConte
 	out.StringConfig = in.StringConfig
 	return out
 }
+
 func VMExtensionPolicyExtensionPolicy_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.VMExtensionPolicyExtensionPolicy) *pb.VmExtensionPolicyExtensionPolicy {
 	if in == nil {
 		return nil
@@ -11953,6 +12190,7 @@ func VMExtensionPolicyExtensionPolicy_v1alpha1_ToProto(mapCtx *direct.MapContext
 	out.StringConfig = in.StringConfig
 	return out
 }
+
 func VMExtensionPolicyInstanceSelector_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.VmExtensionPolicyInstanceSelector) *krmcomputev1alpha1.VMExtensionPolicyInstanceSelector {
 	if in == nil {
 		return nil
@@ -11961,6 +12199,7 @@ func VMExtensionPolicyInstanceSelector_v1alpha1_FromProto(mapCtx *direct.MapCont
 	out.LabelSelector = VMExtensionPolicyLabelSelector_v1alpha1_FromProto(mapCtx, in.GetLabelSelector())
 	return out
 }
+
 func VMExtensionPolicyInstanceSelector_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.VMExtensionPolicyInstanceSelector) *pb.VmExtensionPolicyInstanceSelector {
 	if in == nil {
 		return nil
@@ -11969,6 +12208,7 @@ func VMExtensionPolicyInstanceSelector_v1alpha1_ToProto(mapCtx *direct.MapContex
 	out.LabelSelector = VMExtensionPolicyLabelSelector_v1alpha1_ToProto(mapCtx, in.LabelSelector)
 	return out
 }
+
 func VMExtensionPolicyLabelSelector_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.VmExtensionPolicyLabelSelector) *krmcomputev1alpha1.VMExtensionPolicyLabelSelector {
 	if in == nil {
 		return nil
@@ -11977,6 +12217,7 @@ func VMExtensionPolicyLabelSelector_v1alpha1_FromProto(mapCtx *direct.MapContext
 	out.InclusionLabels = in.InclusionLabels
 	return out
 }
+
 func VMExtensionPolicyLabelSelector_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.VMExtensionPolicyLabelSelector) *pb.VmExtensionPolicyLabelSelector {
 	if in == nil {
 		return nil
@@ -12002,23 +12243,22 @@ func VPNGatewayInterface_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Vpn
 }
 */
 
-/*
-found existing non-generated mapping function "VPNGatewayInterface_v1beta1_ToProto", skipping
-
-	func VPNGatewayInterface_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.VPNGatewayInterface) *pb.VpnGatewayVpnGatewayInterface {
-		if in == nil {
-			return nil
-		}
-		out := &pb.VpnGatewayVpnGatewayInterface{}
-		out.Id = in.ID
-		if in.InterconnectAttachmentRef != nil {
-			out.InterconnectAttachment = &in.InterconnectAttachmentRef.External
-		}
-		out.IpAddress = in.IPAddress
-		// MISSING: IPV6Address
-		return out
+/* found existing non-generated mapping function "VPNGatewayInterface_v1beta1_ToProto", skipping
+func VPNGatewayInterface_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.VPNGatewayInterface) *pb.VpnGatewayVpnGatewayInterface {
+	if in == nil {
+		return nil
 	}
+	out := &pb.VpnGatewayVpnGatewayInterface{}
+	out.Id = in.ID
+	if in.InterconnectAttachmentRef != nil {
+		out.InterconnectAttachment = &in.InterconnectAttachmentRef.External
+	}
+	out.IpAddress = in.IPAddress
+	// MISSING: IPV6Address
+	return out
+}
 */
+
 func Wire_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Wire) *krmcomputev1alpha1.Wire {
 	if in == nil {
 		return nil
@@ -12030,6 +12270,7 @@ func Wire_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Wire) *krmcompute
 	out.WireProperties = WireProperties_v1alpha1_FromProto(mapCtx, in.GetWireProperties())
 	return out
 }
+
 func Wire_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.Wire) *pb.Wire {
 	if in == nil {
 		return nil
@@ -12041,6 +12282,7 @@ func Wire_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.Wir
 	out.WireProperties = WireProperties_v1alpha1_ToProto(mapCtx, in.WireProperties)
 	return out
 }
+
 func WireEndpoint_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.WireEndpoint) *krmcomputev1alpha1.WireEndpoint {
 	if in == nil {
 		return nil
@@ -12050,6 +12292,7 @@ func WireEndpoint_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.WireEndpo
 	out.VlanTag = in.VlanTag
 	return out
 }
+
 func WireEndpoint_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.WireEndpoint) *pb.WireEndpoint {
 	if in == nil {
 		return nil
@@ -12059,6 +12302,7 @@ func WireEndpoint_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1al
 	out.VlanTag = in.VlanTag
 	return out
 }
+
 func WireGroupEndpoint_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.WireGroupEndpoint) *krmcomputev1alpha1.WireGroupEndpoint {
 	if in == nil {
 		return nil
@@ -12074,6 +12318,7 @@ func WireGroupEndpoint_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Wire
 	}
 	return out
 }
+
 func WireGroupEndpoint_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.WireGroupEndpoint) *pb.WireGroupEndpoint {
 	if in == nil {
 		return nil
@@ -12087,6 +12332,7 @@ func WireGroupEndpoint_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomput
 	}
 	return out
 }
+
 func WireGroupEndpointInterconnect_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.WireGroupEndpointInterconnect) *krmcomputev1alpha1.WireGroupEndpointInterconnect {
 	if in == nil {
 		return nil
@@ -12098,6 +12344,7 @@ func WireGroupEndpointInterconnect_v1alpha1_FromProto(mapCtx *direct.MapContext,
 	out.VlanTags = in.VlanTags
 	return out
 }
+
 func WireGroupEndpointInterconnect_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.WireGroupEndpointInterconnect) *pb.WireGroupEndpointInterconnect {
 	if in == nil {
 		return nil
@@ -12109,6 +12356,7 @@ func WireGroupEndpointInterconnect_v1alpha1_ToProto(mapCtx *direct.MapContext, i
 	out.VlanTags = in.VlanTags
 	return out
 }
+
 func WireGroupTopology_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.WireGroupTopology) *krmcomputev1alpha1.WireGroupTopology {
 	if in == nil {
 		return nil
@@ -12117,6 +12365,7 @@ func WireGroupTopology_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Wire
 	out.Endpoints = direct.Slice_FromProto(mapCtx, in.Endpoints, WireGroupTopologyEndpoint_v1alpha1_FromProto)
 	return out
 }
+
 func WireGroupTopology_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.WireGroupTopology) *pb.WireGroupTopology {
 	if in == nil {
 		return nil
@@ -12125,6 +12374,7 @@ func WireGroupTopology_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomput
 	out.Endpoints = direct.Slice_ToProto(mapCtx, in.Endpoints, WireGroupTopologyEndpoint_v1alpha1_ToProto)
 	return out
 }
+
 func WireGroupTopologyEndpoint_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.WireGroupTopologyEndpoint) *krmcomputev1alpha1.WireGroupTopologyEndpoint {
 	if in == nil {
 		return nil
@@ -12134,6 +12384,7 @@ func WireGroupTopologyEndpoint_v1alpha1_FromProto(mapCtx *direct.MapContext, in 
 	out.Label = in.Label
 	return out
 }
+
 func WireGroupTopologyEndpoint_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.WireGroupTopologyEndpoint) *pb.WireGroupTopologyEndpoint {
 	if in == nil {
 		return nil
@@ -12143,6 +12394,7 @@ func WireGroupTopologyEndpoint_v1alpha1_ToProto(mapCtx *direct.MapContext, in *k
 	out.Label = in.Label
 	return out
 }
+
 func WireProperties_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.WireProperties) *krmcomputev1alpha1.WireProperties {
 	if in == nil {
 		return nil
@@ -12153,6 +12405,7 @@ func WireProperties_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.WirePro
 	out.FaultResponse = in.FaultResponse
 	return out
 }
+
 func WireProperties_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.WireProperties) *pb.WireProperties {
 	if in == nil {
 		return nil
