@@ -21,7 +21,11 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockgcpregistry"
 )
 
-var _ mockgcpregistry.SupportsNormalization = &MockService{}
+var (
+	_ mockgcpregistry.SupportsNormalization = &MockService{}
+
+	stagingBucketRegex = regexp.MustCompile(`gs://dataproc-staging-[a-z0-9-]+-(?:[0-9]+|\$\{projectNumber\})-([a-z0-9]{8})/`)
+)
 
 func isDataprocAPI(url string) bool {
 	return strings.Contains(url, "dataproc.googleapis.com") || strings.Contains(url, "google.cloud.dataproc.")
@@ -59,6 +63,18 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 		replacements.ReplacePath(".status.observedState.runtimeInfo.version", "2.2.0")
 		replacements.ReplacePath(".status.runtimeInfo.version", "2.2.0")
 	}
+
+	// Batch
+	if strings.Contains(url, "/batches") {
+		replacements.ReplacePath(".creator", "${creatorID}")
+		replacements.ReplacePath(".response.creator", "${creatorID}")
+	}
+	replacements.RemovePath(".cohortInfo")
+	replacements.RemovePath(".response.cohortInfo")
+	replacements.RemovePath(".runtimeInfo.cohortInfo")
+	replacements.RemovePath(".response.runtimeInfo.cohortInfo")
+	replacements.RemovePath(".runtimeInfo.propertiesInfo")
+	replacements.RemovePath(".response.runtimeInfo.propertiesInfo")
 
 	// metrics are volatile and more "data plane"
 	for _, metric := range []string{
@@ -102,16 +118,27 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 		return
 	}
 
-	// We want to normalize the random session UUID to "00000000-0000-0000-0000-000000000001"
 	// Let's find any UUID-like string in the response and register a replacement for it!
 	uuidRegex := regexp.MustCompile(`[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}`)
-	opIDRegex := regexp.MustCompile(`operation-\d+-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}`)
 
-	event.VisitResponseStringValues(func(path string, value string) {
-		for _, match := range opIDRegex.FindAllString(value, -1) {
-			replacements.ReplaceStringValue(match, "00000000-0000-0000-0000-000000000001")
-		}
-	})
+	// For non-batch events (e.g. cluster operations), normalize operation IDs to 00000000-0000-0000-0000-000000000001
+	isBatch := strings.Contains(event.URL(), "/batches")
+	if !isBatch {
+		event.VisitResponseStringValues(func(path string, value string) {
+			if strings.Contains(value, "/batches/") || strings.Contains(value, ".Batch") {
+				isBatch = true
+			}
+		})
+	}
+
+	if !isBatch {
+		opIDRegex := regexp.MustCompile(`operation-\d+-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}`)
+		event.VisitResponseStringValues(func(path string, value string) {
+			for _, match := range opIDRegex.FindAllString(value, -1) {
+				replacements.ReplaceStringValue(match, "00000000-0000-0000-0000-000000000001")
+			}
+		})
+	}
 
 	// First find the cluster UUID if present in any of the clusterUuid fields
 	var clusterUUID string
@@ -126,10 +153,37 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 		replacements.ReplaceStringValue(clusterUUID, "${dataStoreClusterUUID}")
 	}
 
+	// Find operation IDs if present and skip them from uuid replacement so httplog can normalize to ${operationID}
+	var opIDs []string
+	event.VisitResponseStringValues(func(path string, value string) {
+		if strings.Contains(value, "/operations/") {
+			tokens := strings.Split(value, "/operations/")
+			if len(tokens) == 2 && tokens[1] != "" {
+				opIDs = append(opIDs, tokens[1])
+			}
+		}
+	})
+
+	event.VisitResponseStringValues(func(path string, value string) {
+		if match := stagingBucketRegex.FindStringSubmatch(value); len(match) == 2 {
+			replacements.ReplaceStringValue(match[1], "12345678")
+		}
+	})
+
 	event.VisitResponseStringValues(func(path string, value string) {
 		for _, match := range uuidRegex.FindAllString(value, -1) {
 			// Skip the cluster UUID since it is already mapped to ${dataStoreClusterUUID}
 			if match == clusterUUID {
+				continue
+			}
+			isOpID := false
+			for _, opID := range opIDs {
+				if match == opID || strings.Contains(opID, match) {
+					isOpID = true
+					break
+				}
+			}
+			if isOpID {
 				continue
 			}
 			replacements.ReplaceStringValue(match, "00000000-0000-0000-0000-000000000001")

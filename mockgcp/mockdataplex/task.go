@@ -75,8 +75,12 @@ func (s *DataplexService) CreateTask(ctx context.Context, req *pb.CreateTaskRequ
 	obj.UpdateTime = now
 	obj.Uid = uid
 	obj.State = pb.State_ACTIVE
+	latestJobLabels := make(map[string]string)
+	for k, v := range obj.Labels {
+		latestJobLabels[k] = v
+	}
 	obj.ExecutionStatus = &pb.Task_ExecutionStatus{
-		LatestJob:  &pb.Job{Name: fmt.Sprintf("projects/%d/locations/%s/lakes/%s/tasks/%s/jobs/%s", name.Project.Number, name.Location, name.LakeID, name.TaskID, uid), Uid: uid, Trigger: pb.Job_TASK_CONFIG},
+		LatestJob:  &pb.Job{Name: fmt.Sprintf("projects/%d/locations/%s/lakes/%s/tasks/%s/jobs/%s", name.Project.Number, name.Location, name.LakeID, name.TaskID, uid), Uid: uid, Trigger: pb.Job_TASK_CONFIG, Labels: latestJobLabels},
 		UpdateTime: now,
 	}
 
@@ -101,8 +105,10 @@ func (s *DataplexService) CreateTask(ctx context.Context, req *pb.CreateTaskRequ
 	return s.operations.StartLRO(ctx, name.lroPrefix(), lroMetadata, func() (proto.Message, error) {
 		// Simulate task becoming fully ready/active after creation
 		obj.State = pb.State_ACTIVE
-		obj.ExecutionStatus = &pb.Task_ExecutionStatus{}
 		lroMetadata.EndTime = timestamppb.New(time.Now())
+		if err := s.storage.Update(ctx, fqn, obj); err != nil {
+			return nil, err
+		}
 		return obj, nil
 	})
 }

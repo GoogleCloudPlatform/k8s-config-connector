@@ -474,6 +474,17 @@ func buildKRMNormalizer(t *testing.T, u *unstructured.Unstructured, project test
 		// rolloutOperation contains dynamic rollout timestamps and timing-dependent async zone rollout states in real GCP.
 		visitor.removePaths.Insert(".status.observedState.rolloutOperation")
 	}
+	if u.GetKind() == "DataprocBatch" {
+		visitor.stringTransforms = append(visitor.stringTransforms, func(path string, s string) string {
+			if path == ".status.observedState.operation" {
+				tokens := strings.Split(s, "/operations/")
+				if len(tokens) == 2 {
+					return tokens[0] + "/operations/00000000-0000-0000-0000-000000000001"
+				}
+			}
+			return s
+		})
+	}
 	if u.GetKind() == "CloudBuildBuild" {
 		visitor.replacePaths[".status.observedState.startTime"] = mockgcpregistry.PlaceholderTimestamp
 		visitor.replacePaths[".status.observedState.finishTime"] = mockgcpregistry.PlaceholderTimestamp

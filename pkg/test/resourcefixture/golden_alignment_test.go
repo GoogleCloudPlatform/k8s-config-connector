@@ -40,6 +40,8 @@ var mockGCPSkipFixtures = map[string]bool{
 	"container/v1beta1/containernodepool/containernodepool-windowsnodeconfig": true,
 	// AlloyDB restore continuous backup test relies on pre-existing resources in external project KCC_ALLOYDB_TEST_PROJECT
 	"alloydb/v1beta1/alloydbcluster/restorecontinuesbackupalloydbcluster": true,
+	// AlloyDB restore backup test relies on AlloyDBBackup which is not supported in MockGCP
+	"alloydb/v1beta1/alloydbcluster/restorebackupalloydbcluster": true,
 	// monitoringalertpolicy baseline _http.log was recorded without condition names on update; cannot re-record against real GCP until missing documentation.mimeType is resolved (see #17000)
 	"monitoring/v1beta1/monitoringalertpolicy/monitoringalertpolicy": true,
 	// RunJob baseline _http.log was recorded prior to GCP API returning observedGeneration; cannot re-record without real GCP credentials (see #17000)
@@ -786,6 +788,37 @@ func normalizeRepresentation(obj interface{}) interface{} {
 			}
 		}
 
+		// BatchJob: instances in allocationPolicy contains server-defaulted machineType/bootDisk
+		if strings.Contains(fmt.Sprint(v["name"]), "/jobs/") {
+			if ap, ok := v["allocationPolicy"].(map[string]interface{}); ok {
+				delete(ap, "instances")
+				if loc, ok := ap["location"].(map[string]interface{}); ok {
+					if allowed, ok := loc["allowedLocations"].([]interface{}); ok {
+						var filtered []interface{}
+						for _, a := range allowed {
+							if !strings.HasPrefix(fmt.Sprint(a), "regions/") {
+								filtered = append(filtered, a)
+							}
+						}
+						loc["allowedLocations"] = filtered
+					}
+				}
+				if net, ok := ap["network"].(map[string]interface{}); ok {
+					if nis, ok := net["networkInterfaces"].([]interface{}); ok {
+						for _, ni := range nis {
+							if nim, ok := ni.(map[string]interface{}); ok {
+								if n, ok := nim["network"].(string); ok && strings.Contains(n, "/networks/") {
+									nim["network"] = "projects/${projectId}/global/networks/${networkID}"
+								}
+								if sn, ok := nim["subnetwork"].(string); ok && strings.Contains(sn, "/subnetworks/") {
+									nim["subnetwork"] = "projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}"
+								}
+							}
+						}
+					}
+				}
+			}
+		}
 		// AccessContextManagerServicePerimeter: real GCP returns output-only "etag"
 		// which is not yet present in the vendored accesscontextmanagerpb.ServicePerimeter proto.
 		if name, ok := v["name"].(string); ok && strings.HasPrefix(name, "accessPolicies/") && strings.Contains(name, "/servicePerimeters/") {

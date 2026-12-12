@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://dataproc.googleapis.com/v1/projects/${projectId}/locations/us-central1/batches/dataprocbatch-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
@@ -17,7 +18,7 @@ X-Xss-Protection: 0
 {
   "error": {
     "code": 404,
-    "message": "batch \"projects/${projectId}/locations/us-central1/batches/dataprocbatch-minimal-${uniqueId}\" not found",
+    "message": "Not found: Batch projects/${projectId}/locations/us-central1/batches/dataprocbatch-minimal-${uniqueId}",
     "status": "NOT_FOUND"
   }
 }
@@ -54,14 +55,15 @@ X-Xss-Protection: 0
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.dataproc.v1.BatchOperationMetadata",
     "batch": "projects/${projectId}/locations/us-central1/batches/dataprocbatch-minimal-${uniqueId}",
+    "batchUuid": "00000000-0000-0000-0000-000000000001",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "description": "Batch",
     "doneTime": "2024-04-01T12:34:56.123456Z",
     "labels": {
       "cnrm-test": "true",
       "goog-dataproc-batch-id": "dataprocbatch-minimal-${uniqueId}",
-      "goog-dataproc-batch-uuid": "",
-      "goog-dataproc-drz-resource-uuid": "batch-",
+      "goog-dataproc-batch-uuid": "00000000-0000-0000-0000-000000000001",
+      "goog-dataproc-drz-resource-uuid": "batch-00000000-0000-0000-0000-000000000001",
       "goog-dataproc-location": "us-central1",
       "managed-by-cnrm": "true"
     },
@@ -70,7 +72,7 @@ X-Xss-Protection: 0
       "No runtime version specified. Using the default runtime version. It is recommended to select a specific major.minor runtime version in production, as the default runtime version may change at any time."
     ]
   },
-  "name": "projects/${projectId}/regions/us-central1/operations/00000000-0000-0000-0000-000000000001"
+  "name": "projects/${projectId}/regions/us-central1/operations/${operationID}"
 }
 
 ---
@@ -78,7 +80,7 @@ X-Xss-Protection: 0
 GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/operations/${operationID}
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
-X-Goog-Request-Params: name=projects%2F${projectId}%2Fregions%2Fus-central1%2Foperations%2F00000000-0000-0000-0000-000000000001
+X-Goog-Request-Params: name=projects%2F${projectId}%2Fregions%2Fus-central1%2Foperations%2F${operationID}
 X-Goog-User-Project: ${projectId}
 
 200 OK
@@ -96,14 +98,15 @@ X-Xss-Protection: 0
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.dataproc.v1.BatchOperationMetadata",
     "batch": "projects/${projectId}/locations/us-central1/batches/dataprocbatch-minimal-${uniqueId}",
+    "batchUuid": "00000000-0000-0000-0000-000000000001",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "description": "Batch",
     "doneTime": "2024-04-01T12:34:56.123456Z",
     "labels": {
       "cnrm-test": "true",
       "goog-dataproc-batch-id": "dataprocbatch-minimal-${uniqueId}",
-      "goog-dataproc-batch-uuid": "",
-      "goog-dataproc-drz-resource-uuid": "batch-",
+      "goog-dataproc-batch-uuid": "00000000-0000-0000-0000-000000000001",
+      "goog-dataproc-drz-resource-uuid": "batch-00000000-0000-0000-0000-000000000001",
       "goog-dataproc-location": "us-central1",
       "managed-by-cnrm": "true"
     },
@@ -112,13 +115,15 @@ X-Xss-Protection: 0
       "No runtime version specified. Using the default runtime version. It is recommended to select a specific major.minor runtime version in production, as the default runtime version may change at any time."
     ]
   },
-  "name": "projects/${projectId}/regions/us-central1/operations/00000000-0000-0000-0000-000000000001",
+  "name": "projects/${projectId}/regions/us-central1/operations/${operationID}",
   "response": {
     "@type": "type.googleapis.com/google.cloud.dataproc.v1.Batch",
     "createTime": "2024-04-01T12:34:56.123456Z",
+    "creator": "${creatorID}",
     "environmentConfig": {
       "executionConfig": {
         "authenticationConfig": {},
+        "serviceAccount": "${projectNumber}-compute@developer.gserviceaccount.com",
         "ttl": "14400s"
       },
       "peripheralsConfig": {
@@ -128,18 +133,22 @@ X-Xss-Protection: 0
     "labels": {
       "cnrm-test": "true",
       "goog-dataproc-batch-id": "dataprocbatch-minimal-${uniqueId}",
-      "goog-dataproc-batch-uuid": "",
-      "goog-dataproc-drz-resource-uuid": "batch-",
+      "goog-dataproc-batch-uuid": "00000000-0000-0000-0000-000000000001",
+      "goog-dataproc-drz-resource-uuid": "batch-00000000-0000-0000-0000-000000000001",
       "goog-dataproc-location": "us-central1",
       "managed-by-cnrm": "true"
     },
     "name": "projects/${projectId}/locations/us-central1/batches/dataprocbatch-minimal-${uniqueId}",
+    "operation": "projects/${projectId}/regions/us-central1/operations/${operationID}",
     "pysparkBatch": {
       "mainPythonFileUri": "gs://config-connector-samples/dataproc/spark.py"
     },
     "runtimeConfig": {
       "properties": {
         "spark:spark.app.name": "projects/${projectId}/locations/us-central1/batches/dataprocbatch-minimal-${uniqueId}",
+        "spark:spark.dataproc.autotuning.cohortId": "00000000-0000-0000-0000-000000000001",
+        "spark:spark.dataproc.engine": "default",
+        "spark:spark.dataproc.lightningEngine.runtime": "default",
         "spark:spark.dataproc.scaling.version": "2",
         "spark:spark.driver.cores": "4",
         "spark:spark.driver.memory": "9600m",
@@ -148,7 +157,7 @@ X-Xss-Protection: 0
         "spark:spark.executor.instances": "2",
         "spark:spark.executor.memory": "9600m"
       },
-      "version": "2.2.39"
+      "version": "2.2.92"
     },
     "runtimeInfo": {
       "approximateUsage": {
@@ -169,12 +178,14 @@ X-Xss-Protection: 0
         "stateStartTime": "2024-04-01T12:34:56.123456Z"
       }
     ],
-    "stateTime": "2024-04-01T12:34:56.123456Z"
+    "stateTime": "2024-04-01T12:34:56.123456Z",
+    "uuid": "00000000-0000-0000-0000-000000000001"
   }
 }
 
 ---
 
+# Phase: DELETE
 GET https://dataproc.googleapis.com/v1/projects/${projectId}/locations/us-central1/batches/dataprocbatch-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
@@ -193,9 +204,11 @@ X-Xss-Protection: 0
 
 {
   "createTime": "2024-04-01T12:34:56.123456Z",
+  "creator": "${creatorID}",
   "environmentConfig": {
     "executionConfig": {
       "authenticationConfig": {},
+      "serviceAccount": "${projectNumber}-compute@developer.gserviceaccount.com",
       "ttl": "14400s"
     },
     "peripheralsConfig": {
@@ -205,18 +218,22 @@ X-Xss-Protection: 0
   "labels": {
     "cnrm-test": "true",
     "goog-dataproc-batch-id": "dataprocbatch-minimal-${uniqueId}",
-    "goog-dataproc-batch-uuid": "",
-    "goog-dataproc-drz-resource-uuid": "batch-",
+    "goog-dataproc-batch-uuid": "00000000-0000-0000-0000-000000000001",
+    "goog-dataproc-drz-resource-uuid": "batch-00000000-0000-0000-0000-000000000001",
     "goog-dataproc-location": "us-central1",
     "managed-by-cnrm": "true"
   },
   "name": "projects/${projectId}/locations/us-central1/batches/dataprocbatch-minimal-${uniqueId}",
+  "operation": "projects/${projectId}/regions/us-central1/operations/${operationID}",
   "pysparkBatch": {
     "mainPythonFileUri": "gs://config-connector-samples/dataproc/spark.py"
   },
   "runtimeConfig": {
     "properties": {
       "spark:spark.app.name": "projects/${projectId}/locations/us-central1/batches/dataprocbatch-minimal-${uniqueId}",
+      "spark:spark.dataproc.autotuning.cohortId": "00000000-0000-0000-0000-000000000001",
+      "spark:spark.dataproc.engine": "default",
+      "spark:spark.dataproc.lightningEngine.runtime": "default",
       "spark:spark.dataproc.scaling.version": "2",
       "spark:spark.driver.cores": "4",
       "spark:spark.driver.memory": "9600m",
@@ -225,7 +242,7 @@ X-Xss-Protection: 0
       "spark:spark.executor.instances": "2",
       "spark:spark.executor.memory": "9600m"
     },
-    "version": "2.2.39"
+    "version": "2.2.92"
   },
   "runtimeInfo": {
     "approximateUsage": {
@@ -233,16 +250,21 @@ X-Xss-Protection: 0
       "milliDcuSeconds": "711000",
       "shuffleStorageGbSeconds": "72000"
     },
-    "outputUri": "gs://dataproc-staging-us-central1-${projectNumber}-hyktfe58/google-cloud-dataproc-metainfo/fffc30c2-/jobs/srvls-batch-27e5b2b4/driveroutput"
+    "outputUri": "gs://dataproc-staging-us-central1-${projectNumber}-12345678/google-cloud-dataproc-metainfo/00000000-0000-0000-0000-000000000001/jobs/srvls-batch-00000000-0000-0000-0000-000000000001/driveroutput"
   },
   "state": 5,
   "stateHistory": [
     {
       "state": 1,
       "stateStartTime": "2024-04-01T12:34:56.123456Z"
+    },
+    {
+      "state": 2,
+      "stateStartTime": "2024-04-01T12:34:56.123456Z"
     }
   ],
-  "stateTime": "2024-04-01T12:34:56.123456Z"
+  "stateTime": "2024-04-01T12:34:56.123456Z",
+  "uuid": "00000000-0000-0000-0000-000000000001"
 }
 
 ---

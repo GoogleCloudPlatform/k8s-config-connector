@@ -22,13 +22,11 @@ import (
 	"context"
 	"fmt"
 	"strings"
-	"time"
 
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/emptypb"
-	"google.golang.org/protobuf/types/known/timestamppb"
 
 	pb_v1beta "cloud.google.com/go/discoveryengine/apiv1beta/discoveryenginepb"
 
@@ -46,13 +44,10 @@ func (s *servingConfigService) CreateServingConfig(ctx context.Context, req *pb_
 	if err != nil {
 		return nil, err
 	}
-	now := time.Now()
 
 	fqn := name.String()
 	obj := proto.Clone(req.GetServingConfig()).(*pb_v1beta.ServingConfig)
 	obj.Name = fqn
-	obj.CreateTime = timestamppb.New(now)
-	obj.UpdateTime = timestamppb.New(now)
 
 	if err := s.storage.Create(ctx, fqn, obj); err != nil {
 		return nil, err
@@ -96,7 +91,6 @@ func (s *servingConfigService) UpdateServingConfig(ctx context.Context, req *pb_
 	// simple merge for now
 	proto.Merge(obj, req.GetServingConfig())
 	obj.Name = fqn
-	obj.UpdateTime = timestamppb.New(time.Now())
 
 	if err := s.storage.Update(ctx, fqn, obj); err != nil {
 		return nil, err
