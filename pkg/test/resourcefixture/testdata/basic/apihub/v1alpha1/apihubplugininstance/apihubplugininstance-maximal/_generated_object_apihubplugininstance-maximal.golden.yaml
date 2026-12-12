@@ -1,0 +1,40 @@
+apiVersion: apihub.cnrm.cloud.google.com/v1alpha1
+kind: APIHubPluginInstance
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: apihubplugininstance-max-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  actions:
+  - actionID: sync-api-observations
+    curationConfig:
+      curationType: DEFAULT_CURATION_FOR_API_METADATA
+  displayName: Maximal APIHubPluginInstance Updated
+  parentRef:
+    external: projects/${projectId}/locations/us-central1/plugins/system-apigee-api-observations
+  sourceProjectID: ${projectId}
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/us-central1/plugins/system-apigee-api-observations/instances/apihubplugininstance-max-${uniqueId}
+  observedGeneration: 2
+  observedState:
+    actions:
+    - hubInstanceAction:
+        currentExecutionState: NOT_RUNNING
+        lastExecution:
+          endTime: "0001-01-01T00:00:00Z"
+          startTime: "0001-01-01T00:00:00Z"
+      state: ENABLED
+    createTime: "1970-01-01T00:00:00Z"
+    state: ACTIVE
+    updateTime: "1970-01-01T00:00:00Z"

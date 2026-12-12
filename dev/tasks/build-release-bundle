@@ -98,7 +98,6 @@ BLOCKED_KINDS=(
     "ApigeeRegistryInstance"
     "ApiHubInstance"
     "ApiHubPlugin"
-    "APIHubPluginInstance"
     "ApiHubRuntimeProjectAttachment"
     "ApihubSpec"
     "AppEngineAuthorizedCertificate"

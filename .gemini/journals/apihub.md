@@ -48,6 +48,11 @@
 - **Solution**: Reused existing `APIHubVersionRef` for parent reference. Modeled parent as required immutable `spec.parentRef` (`*APIHubVersionRef`), replacing `projectRef`, `location`, and `versionRef`. Triaged all 9 entries for `ApihubSpec` in `apis/apihub/judgement_queue.yaml`. Added deferred reference entries in `refs_deferred.txt` for `.spec.attributes` and `.spec.specType`. Regenerated controller and fuzzer using `generate-controller` and `generate-fuzzer` with `--prepopulate-resource`. Verified with `TestMissingRefs`, `TestCRDFieldPresenceInTestsForAlpha`, fuzzer tests (`FOCUS=ApihubSpec`), and identity conformance tests.
 - **Impact**: Clean identity resolution conforming to `IdentityV2` and `refs.Ref`, passing all apichecks, unit tests, and round-trip mapper fuzz tests.
 
+### 2026-12-12 Greenfield Direct Controller and E2E Fixtures for APIHubPluginInstance
+- **Context**: Greenfield Step 2 implementation of direct controller, round-trip fuzzer, and minimal/maximal E2E fixtures for APIHubPluginInstance.
+- **Problem**: For `APIHubPluginInstance` created against Google-provided system plugins (e.g., `system-api-gateway` and `system-apigee-api-observations`), GCP requires `source_project_id` matching a runtime project attached via `APIHubRuntimeProjectAttachment` in the same location. In addition, within each plugin, GCP permits only one plugin instance per `source_project_id`.
+- **Solution**: Added `common.NormalizeGreenfieldReferences` in `AdapterForObject`. Attached the project `cnrm-barni-4` as an `APIHubRuntimeProjectAttachment` in `us-central1`. Configured `apihubplugininstance-minimal` using parent `system-api-gateway` and `apihubplugininstance-maximal` using parent `system-apigee-api-observations` (with `curationConfig: { curationType: DEFAULT_CURATION_FOR_API_METADATA }`), ensuring zero collision on `sourceProjectId`. Tested in-place mutation of `spec.displayName` in both fixtures. Recorded golden HTTP traffic (`_http.log`), audit probe logs, and generated object goldens using `hack/record-gcp` with `RECORD_AUDIT_PROBE=1`. Updated `alpha-missingfields.txt`.
+- **Impact**: Clean 7/7 HTTP lifecycle verification and successful round-trip fuzzing for `APIHubPluginInstance`.
 
 
 

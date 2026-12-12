@@ -1,0 +1,328 @@
+# Phase: CREATE
+GET https://apihub.googleapis.com/v1/projects/${projectId}/locations/us-central1/plugins/system-apigee-api-observations/instances/apihubplugininstance-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Fplugins%2Fsystem-apigee-api-observations%2Finstances%2Fapihubplugininstance-max-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Resource 'projects/${projectId}/locations/us-central1/plugins/system-apigee-api-observations/instances/apihubplugininstance-max-${uniqueId}' was not found",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://apihub.googleapis.com/v1/projects/${projectId}/locations/us-central1/plugins/system-apigee-api-observations/instances?%24alt=json%3Benum-encoding%3Dint&pluginInstanceId=apihubplugininstance-max-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-central1%2Fplugins%2Fsystem-apigee-api-observations
+
+{
+  "actions": [
+    {
+      "actionId": "sync-api-observations",
+      "curationConfig": {
+        "curationType": 1
+      }
+    }
+  ],
+  "displayName": "Maximal APIHubPluginInstance",
+  "sourceProjectId": "${projectId}"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": false,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.apihub.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "projects/${projectId}/locations/us-central1/plugins/system-apigee-api-observations/instances/apihubplugininstance-max-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
+}
+
+---
+
+GET https://apihub.googleapis.com/v1/projects/${projectId}/locations/us-central1/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.apihub.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "projects/${projectId}/locations/us-central1/plugins/system-apigee-api-observations/instances/apihubplugininstance-max-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.apihub.v1main.PluginInstance",
+    "actions": [
+      {
+        "actionId": "sync-api-observations",
+        "curationConfig": {
+          "curationType": "DEFAULT_CURATION_FOR_API_METADATA"
+        },
+        "hubInstanceAction": {
+          "currentExecutionState": "NOT_RUNNING",
+          "lastExecution": {
+            "endTime": "0001-01-01T00:00:00Z",
+            "startTime": "0001-01-01T00:00:00Z"
+          }
+        },
+        "state": "ENABLED"
+      }
+    ],
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "displayName": "Maximal APIHubPluginInstance",
+    "name": "projects/${projectId}/locations/us-central1/plugins/system-apigee-api-observations/instances/apihubplugininstance-max-${uniqueId}",
+    "sourceProjectId": "${projectId}",
+    "state": "ACTIVE",
+    "updateTime": "2024-04-01T12:34:56.123456Z"
+  }
+}
+
+---
+
+GET https://apihub.googleapis.com/v1/projects/${projectId}/locations/us-central1/plugins/system-apigee-api-observations/instances/apihubplugininstance-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Fplugins%2Fsystem-apigee-api-observations%2Finstances%2Fapihubplugininstance-max-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "actions": [
+    {
+      "actionId": "sync-api-observations",
+      "curationConfig": {
+        "curationType": 1
+      },
+      "hubInstanceAction": {
+        "currentExecutionState": 2,
+        "lastExecution": {
+          "endTime": "0001-01-01T00:00:00Z",
+          "startTime": "0001-01-01T00:00:00Z"
+        }
+      },
+      "state": 1
+    }
+  ],
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Maximal APIHubPluginInstance",
+  "name": "projects/${projectId}/locations/us-central1/plugins/system-apigee-api-observations/instances/apihubplugininstance-max-${uniqueId}",
+  "sourceProjectId": "${projectId}",
+  "state": 2,
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+# Phase: UPDATE
+PATCH https://apihub.googleapis.com/v1/projects/${projectId}/locations/us-central1/plugins/system-apigee-api-observations/instances/apihubplugininstance-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=displayName
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: plugin_instance.name=projects%2F${projectId}%2Flocations%2Fus-central1%2Fplugins%2Fsystem-apigee-api-observations%2Finstances%2Fapihubplugininstance-max-${uniqueId}
+
+{
+  "actions": [
+    {
+      "actionId": "sync-api-observations",
+      "curationConfig": {
+        "curationType": 1
+      }
+    }
+  ],
+  "displayName": "Maximal APIHubPluginInstance Updated",
+  "name": "projects/${projectId}/locations/us-central1/plugins/system-apigee-api-observations/instances/apihubplugininstance-max-${uniqueId}",
+  "sourceProjectId": "${projectId}"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "actions": [
+    {
+      "actionId": "sync-api-observations",
+      "curationConfig": {
+        "curationType": 1
+      },
+      "hubInstanceAction": {
+        "currentExecutionState": 2,
+        "lastExecution": {
+          "endTime": "0001-01-01T00:00:00Z",
+          "startTime": "0001-01-01T00:00:00Z"
+        }
+      },
+      "state": 1
+    }
+  ],
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Maximal APIHubPluginInstance Updated",
+  "name": "projects/${projectId}/locations/us-central1/plugins/system-apigee-api-observations/instances/apihubplugininstance-max-${uniqueId}",
+  "sourceProjectId": "${projectId}",
+  "state": 2,
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+# Phase: DELETE
+GET https://apihub.googleapis.com/v1/projects/${projectId}/locations/us-central1/plugins/system-apigee-api-observations/instances/apihubplugininstance-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Fplugins%2Fsystem-apigee-api-observations%2Finstances%2Fapihubplugininstance-max-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "actions": [
+    {
+      "actionId": "sync-api-observations",
+      "curationConfig": {
+        "curationType": 1
+      },
+      "hubInstanceAction": {
+        "currentExecutionState": 2,
+        "lastExecution": {
+          "endTime": "0001-01-01T00:00:00Z",
+          "startTime": "0001-01-01T00:00:00Z"
+        }
+      },
+      "state": 1
+    }
+  ],
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Maximal APIHubPluginInstance Updated",
+  "name": "projects/${projectId}/locations/us-central1/plugins/system-apigee-api-observations/instances/apihubplugininstance-max-${uniqueId}",
+  "sourceProjectId": "${projectId}",
+  "state": 2,
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+DELETE https://apihub.googleapis.com/v1/projects/${projectId}/locations/us-central1/plugins/system-apigee-api-observations/instances/apihubplugininstance-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Fplugins%2Fsystem-apigee-api-observations%2Finstances%2Fapihubplugininstance-max-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": false,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.apihub.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "projects/${projectId}/locations/us-central1/plugins/system-apigee-api-observations/instances/apihubplugininstance-max-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
+}
+
+---
+
+GET https://apihub.googleapis.com/v1/projects/${projectId}/locations/us-central1/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.apihub.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "projects/${projectId}/locations/us-central1/plugins/system-apigee-api-observations/instances/apihubplugininstance-max-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.protobuf.Empty"
+  }
+}
