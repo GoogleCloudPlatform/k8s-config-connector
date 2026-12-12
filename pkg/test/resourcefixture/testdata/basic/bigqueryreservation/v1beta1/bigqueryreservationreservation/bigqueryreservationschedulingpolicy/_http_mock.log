@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://bigqueryreservation.googleapis.com/v1/projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
@@ -34,6 +35,10 @@ X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-west2
   },
   "edition": 1,
   "ignoreIdleSlots": true,
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
   "schedulingPolicy": {
     "concurrency": "5",
     "maxSlots": "10"
@@ -57,6 +62,10 @@ X-Xss-Protection: 0
   "creationTime": "123456789",
   "edition": 1,
   "ignoreIdleSlots": true,
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
   "name": "projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}",
   "schedulingPolicy": {
     "concurrency": "5",
@@ -67,6 +76,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: UPDATE
 GET https://bigqueryreservation.googleapis.com/v1/projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
@@ -89,6 +99,10 @@ X-Xss-Protection: 0
   "creationTime": "123456789",
   "edition": 1,
   "ignoreIdleSlots": true,
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
   "name": "projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}",
   "schedulingPolicy": {
     "concurrency": "5",
@@ -110,6 +124,10 @@ X-Goog-Request-Params: reservation.name=projects%2F${projectId}%2Flocations%2Fus
   },
   "edition": 1,
   "ignoreIdleSlots": true,
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
   "name": "projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}",
   "schedulingPolicy": {
     "concurrency": "10",
@@ -134,6 +152,10 @@ X-Xss-Protection: 0
   "creationTime": "123456789",
   "edition": 1,
   "ignoreIdleSlots": true,
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
   "name": "projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}",
   "schedulingPolicy": {
     "concurrency": "10",
@@ -144,6 +166,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 GET https://bigqueryreservation.googleapis.com/v1/projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
@@ -166,6 +189,10 @@ X-Xss-Protection: 0
   "creationTime": "123456789",
   "edition": 1,
   "ignoreIdleSlots": true,
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
   "name": "projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}",
   "schedulingPolicy": {
     "concurrency": "10",
