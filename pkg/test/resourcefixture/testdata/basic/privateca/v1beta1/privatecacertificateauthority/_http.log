@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://privateca.googleapis.com/v1/projects/${projectId}/locations/us-central1/caPools/privatecacapool-${uniqueId}?alt=json
 Content-Type: application/json
 
@@ -146,6 +147,7 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "done": true,
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.security.privateca.v1.OperationMetadata",
     "apiVersion": "v1",
@@ -263,11 +265,6 @@ X-Xss-Protection: 0
           "BASE_KEY_USAGE"
         ]
       }
-    },
-    "labels": {
-      "cnrm-test": "true",
-      "label-two": "value-two",
-      "managed-by-cnrm": "true"
     },
     "name": "projects/${projectId}/locations/us-central1/caPools/privatecacapool-${uniqueId}",
     "tier": "ENTERPRISE"
@@ -458,6 +455,7 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "done": true,
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.security.privateca.v1.OperationMetadata",
     "apiVersion": "v1",
@@ -703,6 +701,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: UPDATE
 PATCH https://privateca.googleapis.com/v1/projects/${projectId}/locations/us-central1/caPools/privatecacapool-${uniqueId}/certificateAuthorities/privatecacertificateauthority-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=labels
 Content-Type: application/json
 
@@ -759,6 +758,7 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "done": true,
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.security.privateca.v1.OperationMetadata",
     "apiVersion": "v1",
@@ -851,7 +851,6 @@ X-Xss-Protection: 0
         },
         "subjectAltName": {
           "dnsNames": [
-            "example.com",
             "example.com"
           ]
         }
@@ -877,7 +876,6 @@ X-Xss-Protection: 0
     },
     "labels": {
       "cnrm-test": "true",
-      "label-one": "value-one",
       "label-two": "value-two",
       "managed-by-cnrm": "true"
     },
@@ -964,7 +962,6 @@ X-Xss-Protection: 0
       },
       "subjectAltName": {
         "dnsNames": [
-          "example.com",
           "example.com"
         ]
       }
@@ -1008,6 +1005,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 DELETE https://privateca.googleapis.com/v1/projects/${projectId}/locations/us-central1/caPools/privatecacapool-${uniqueId}/certificateAuthorities/privatecacertificateauthority-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&ignoreActiveCertificates=true
 Content-Type: application/json
 
@@ -1022,6 +1020,7 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "done": true,
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.security.privateca.v1.OperationMetadata",
     "apiVersion": "v1",
@@ -1114,7 +1113,6 @@ X-Xss-Protection: 0
         },
         "subjectAltName": {
           "dnsNames": [
-            "example.com",
             "example.com"
           ]
         }
@@ -1142,7 +1140,6 @@ X-Xss-Protection: 0
     },
     "labels": {
       "cnrm-test": "true",
-      "label-one": "value-one",
       "label-two": "value-two",
       "managed-by-cnrm": "true"
     },

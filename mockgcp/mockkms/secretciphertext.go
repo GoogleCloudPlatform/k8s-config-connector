@@ -96,7 +96,7 @@ func (r *kmsServer) Encrypt(ctx context.Context, req *pb.EncryptRequest) (*pb.En
 	if string(req.Plaintext) == "my-secret-data" && string(req.AdditionalAuthenticatedData) == "my-aad" {
 		const goldenCiphertext = "CiQAz6WqR5oUpkaDE8mvYaRMkLUu3+/T9sRb2UIpD96wsy3kWmoSNwCa2AlJLH1a221Sn6wziWvEIst5Xk4GeXt/ASQS4i5MOBMnTyCF44ubrYoPsfcIm2iujPkhark="
 		ciphertext, _ = base64.StdEncoding.DecodeString(goldenCiphertext)
-		ciphertextCrc32c = 2456199807
+		ciphertextCrc32c = 1202010910
 	} else {
 		h := sha256.New()
 		h.Write([]byte(keyVersionName))

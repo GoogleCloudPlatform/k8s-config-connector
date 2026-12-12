@@ -60,6 +60,11 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 		replacements.ReplacePath(prefix+".attestation.content", base64.StdEncoding.EncodeToString(dummyAttestationContent))
 		replacements.ReplacePath(prefix+".publicKey.pem", dummyPublicKeyPem)
 	}
+
+	// KMSSecretCiphertext
+	const dummyCiphertext = "CiQAz6WqR5oUpkaDE8mvYaRMkLUu3+/T9sRb2UIpD96wsy3kWmoSNwCa2AlJLH1a221Sn6wziWvEIst5Xk4GeXt/ASQS4i5MOBMnTyCF44ubrYoPsfcIm2iujPkhark="
+	replacements.ReplacePath(".ciphertext", dummyCiphertext)
+	replacements.ReplacePath(".ciphertextCrc32c", "1202010910")
 }
 
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {
@@ -68,5 +73,13 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 	}
 	if entry, ok := event.(*test.LogEntry); ok {
 		entry.Request.RemoveHeader("X-Allowed-Locations")
+	}
+	if strings.Contains(event.URL(), ":encrypt") {
+		const dummyCiphertext = "CiQAz6WqR5oUpkaDE8mvYaRMkLUu3+/T9sRb2UIpD96wsy3kWmoSNwCa2AlJLH1a221Sn6wziWvEIst5Xk4GeXt/ASQS4i5MOBMnTyCF44ubrYoPsfcIm2iujPkhark="
+		event.VisitResponseStringValues(func(path string, value string) {
+			if path == ".ciphertext" {
+				replacements.ReplaceStringValue(value, dummyCiphertext)
+			}
+		})
 	}
 }

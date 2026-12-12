@@ -27,6 +27,8 @@ var _ mockgcpregistry.SupportsNormalization = &MockService{}
 
 var reGreenHex = regexp.MustCompile(`-green-[0-9a-f]{8}\b`)
 
+const dummySha1Fingerprint = "0000000000000000000000000000000000000000"
+
 func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.NormalizingVisitor) {
 	if !strings.Contains(url, "sqladmin.googleapis.com") {
 		return
@@ -41,6 +43,12 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 
 	// SQLSSLCert
 	replacements.ReplacePath(".clientCert.certPrivateKey", dummyPrivateKey)
+	replacements.ReplacePath(".clientCert.certInfo.cert", dummyClientCert)
+	replacements.ReplacePath(".cert", dummyClientCert)
+	replacements.ReplacePath(".clientCert.certInfo.sha1Fingerprint", dummySha1Fingerprint)
+	replacements.ReplacePath(".sha1Fingerprint", dummySha1Fingerprint)
+	replacements.ReplacePath(".clientCert.certInfo.certSerialNumber", "0")
+	replacements.ReplacePath(".certSerialNumber", "0")
 	replacements.ReplacePath(".operation.insertTime", "2026-10-14T00:45:02.805Z")
 	replacements.ReplacePath(".operation.user", "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com")
 	replacements.ReplacePath(".clientCert.certInfo.createTime", "2026-10-14T00:44:02.750Z")
@@ -61,6 +69,22 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {
 	if !isSQLAPI(event) {
 		return
+	}
+
+	// SQLSSLCert normalization for dynamic client cert, fingerprint, and serial number
+	if u, err := url.Parse(event.URL()); err == nil {
+		tokens := strings.Split(strings.Trim(u.Path, "/"), "/")
+		for i := 0; i < len(tokens)-1; i++ {
+			if tokens[i] == "sslCerts" {
+				sha1 := tokens[i+1]
+				if idx := strings.Index(sha1, "?"); idx != -1 {
+					sha1 = sha1[:idx]
+				}
+				if len(sha1) == 40 && sha1 != "4465455dc1e21f3addca06cd586e6f7a9c146140" {
+					replacements.ReplaceStringValue(sha1, dummySha1Fingerprint)
+				}
+			}
+		}
 	}
 
 	// SQLAdminBackup normalization for dynamic backup IDs and timestamps
@@ -106,6 +130,18 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 			if value != "10.10.10.20" {
 				replacements.ReplaceStringValue(value, "10.10.10.20")
 			}
+		}
+		if path == ".clientCert.certInfo.sha1Fingerprint" || path == ".sha1Fingerprint" {
+			replacements.ReplaceStringValue(value, dummySha1Fingerprint)
+		}
+		if path == ".clientCert.certInfo.cert" || path == ".cert" {
+			replacements.ReplaceStringValue(value, dummyClientCert)
+		}
+		if path == ".clientCert.certInfo.certSerialNumber" || path == ".certSerialNumber" {
+			replacements.ReplaceStringValue(value, "0")
+		}
+		if path == ".clientCert.certPrivateKey" {
+			replacements.ReplaceStringValue(value, dummyPrivateKey)
 		}
 	})
 

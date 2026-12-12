@@ -1,0 +1,4 @@
+447c447
+<     "selfLink": "https://sqladmin.googleapis.com/sql/v1beta4/projects/${projectId}/instances/sqlinstance-${uniqueId}/sslCerts/a785f3eaa4e35d860c4386c588c7b7da7bea4113",
+---
+>     "selfLink": "https://sqladmin.googleapis.com/sql/v1beta4/projects/${projectId}/instances/sqlinstance-${uniqueId}/sslCerts/d30e89317c3723427b46258261d6a21d3afeefb6",

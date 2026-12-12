@@ -239,6 +239,87 @@ func buildKRMNormalizer(t *testing.T, u *unstructured.Unstructured, project test
 	visitor.replacePaths[".status.serverCaCert.expirationTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.serverCaCert.sha1Fingerprint"] = "12345678"
 	visitor.replacePaths[".status.serviceAccountEmailAddress"] = "p${projectNumber}-abcdef@gcp-sa-cloud-sql.iam.gserviceaccount.com"
+	if u.GroupVersionKind().Group == "sql.cnrm.cloud.google.com" && u.GroupVersionKind().Kind == "SQLSSLCert" {
+		const dummySqlPrivateKey = "-----BEGIN RSA PRIVATE KEY-----\n" +
+			"MIIEpQIBAAKCAQEA1i7zmSGopddoujVyKjrKVXKK5LktTZdGsq5dFbihwr4Xrp/7\n" +
+			"O5Sy4BH4n80bnmJUlLXRoOGrViMBCrGyBPgBfblE85Kv7esx8RQAFoFWev4Vuveo\n" +
+			"6nGV98lPiwrhzy0jdK7qg+mcoJ2A1XIg5mMMXutNcTXzjmEZZunRkcerk8Rg2bX7\n" +
+			"vM7GjSNFMU7oE6dseXCgeukm4HZSCb3Nh2+eGu6jrG/QiH/q6ytsVHSVI+LnlBCD\n" +
+			"MY52Nrvw3O9UoHwVZ/shXzfTBzXXE1j1xFApRBcXfzAd3Rp+4VWr18r8tzU+LVoQ\n" +
+			"YGAaYXxFLnQxXo+TJlaueiThENlLWkPiJrHLnQIDAQABAoIBAQDMo/WZlQBG3Cay\n" +
+			"64fV83AI7jTozkkLvoMNC+3iaBMeN3P3I+HuDmhOEL2lKVq/HKJFp+bPuW50EWPY\n" +
+			"bOlzN+Zs0kygEMJJJxQDjCF9XzxarVPj3OcmgTpRkqWOaupPgYhD3zAws080YuiK\n" +
+			"h84Jcg+KzXWjunGn0vxrSPI0QDueJR2i03tEDBAtMZ0pvAsJ0gmXRdzGOc2uRzDm\n" +
+			"fbS3y/JIufClO28OzjJ5AJkbc9XgRDeCDOFY2D375bCg2boPYmP7Iw0HVU3RQhcr\n" +
+			"t+US27VQBRJF4cQ2CCyr0ZbdaPn41v+/A/qxF6ZPguyy+KoyQjCqK8iFArRQ48hJ\n" +
+			"cR2pFx4hAoGBAP2uXIJAdAemrOunv2CWlUHI2iHj/kJ1AXRMpiT+eF0US9E6tipE\n" +
+			"mL63HkUhiAs2nJnPi3RDxP+kAO2Z3anqjm1KCeGj+IYYZMavnkC8EVybv9lDwORy\n" +
+			"e2O1bfRc/tGa341KmvXLbp8oVMIYIvKz2cZmHGJ4V4DTq8dTvmqoE4/VAoGBANgk\n" +
+			"KWY5MJToZJJ5bV0mc2stmGt/IAZZPlKjVmKOjDyzqHRLAhsmbMyUhhgZtyj0dzSW\n" +
+			"ILEeaEJknYRrOB48D6IqkB8VnFJyHUG8l+Za41adqRQNid0S5n50/+eYbjZpYCrA\n" +
+			"SGmC2dhPZvRD6tOyEEJF5PZMvqxDcNRilc627HipAoGBAKzqrSQbyvtsIXKAZXLx\n" +
+			"McwlnIp9XlLubo9Xr+iHjIPl0chMvN8S4wscxwVYVeNO1nABiI03pJCcugU7XFz2\n" +
+			"BR952EJ2AnFlL0w/aR+3Eh6OC7eM927Amlrc0JZAzXESoE8vC3F/uWfDlgK3cRr+\n" +
+			"fPM/pxl37i1iGzVDYAhTiQIBAoGAPW25nmXumsOZoc+E945wCywAP7z3mxZOEip9\n" +
+			"6LDexnnBDJws0w6OqW4k1kCov6kLIBTy4aPkucniwrm+T0l+n/Y807jOntfz3LT+\n" +
+			"7ucx6XIRlbNrVTuD6rjR6j52RFyaikvvyJz50PJwLkgHO3dGC6/VrPKO1mKsdJA4\n" +
+			"R3HRr1ECgYEAobNQbQSLrSWZ1cozJbmNgRqqvxDNSEDi8LpXukOAw4pz1km7o3ob\n" +
+			"hCy1ksfFzsp5glYqwZd/Bahk64u3mII+rKoYwYLrH2l2aFDmMbdTfQUycpQZyi3+\n" +
+			"VtGS1PFoKx9fSFDNHhR5ZhfasQcuKHYfeFfO2/DoOxQkNCI1y4I2huo=\n" +
+			"-----END RSA PRIVATE KEY-----"
+
+		const dummySqlServerCaCert = "-----BEGIN CERTIFICATE-----\n" +
+			"MIIDcTCCAlmgAwIBAgIBADANBgkqhkiG9w0BAQsFADBwMS0wKwYDVQQuEyQ1Yzcw\n" +
+			"MmI0ZS1jMzExLTRjZGQtYWVjOS00N2MzOWM3ZDRhODYxHDAaBgNVBAMTE0Nsb3Vk\n" +
+			"IFNRTCBTZXJ2ZXIgQ0ExFDASBgNVBAoTC0dvb2dsZSwgSW5jMQswCQYDVQQGEwJV\n" +
+			"UzAeFw0yNjEwMTQwMDQyMzBaFw0zNjEwMTEwMDQzMzBaMHAxLTArBgNVBC4TJDVj\n" +
+			"NzAyYjRlLWMzMTEtNGNkZC1hZWM5LTQ3YzM5YzdkNGE4NjEcMBoGA1UEAxMTQ2xv\n" +
+			"dWQgU1FMIFNlcnZlciBDQTEUMBIGA1UEChMLR29vZ2xlLCBJbmMxCzAJBgNVBAYT\n" +
+			"AlVTMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA2YOdMjrFrkDS9vfx\n" +
+			"lC88iuxMuaqRaWkZL9iVRXg4MHQ2RnvmtbKjVTOzJQV+adnazBU2jBPGDUl4X2xb\n" +
+			"PeTiKTWIAovBg48ilL2zUaHzvjlgphUe3/IRiqXkgMcqDcG3j8iCi61sfEFVx5lL\n" +
+			"1cD5Ud9OIMuOZ+kbWT6t9PTN+9Y6LPOmjRGClCieWYc4Rtwh6cIrCHXKTOqJfXRi\n" +
+			"RaFfGWaJJxQUfMfULxbBVpuoKKhEQBxvKmC6YzyGPSupSzG3Nhwyz6Amz4xCtOOn\n" +
+			"pwq9+8pS0AEfpVEpMZIfm61wzJtwJ2qyiWvxE40KuO/gocJo0Nqw6Go+PL45L3k5\n" +
+			"aga+fwIDAQABoxYwFDASBgNVHRMBAf8ECDAGAQH/AgEAMA0GCSqGSIb3DQEBCwUA\n" +
+			"A4IBAQAHlNisEnlUqwkqQ9VOaHJ6YqhKMgf3re6JY//gCi9CIA+l9T5h3FGu29DN\n" +
+			"Uq+Hw0ohMOZrBER4vbzk3CnemJ26RJfVnIYa8kKKLst25LoDKnqTIi4K2wG/clvN\n" +
+			"TYpO2SxZXhIy1i0PeLbFii4Sh44CCvsggSWtO+d5NuCsdbjpTrwvjIJzX3K65IP/\n" +
+			"yKIlWs8cDJdB4xCC/IWuvXlDZJ2cOpXw/o4tUfQU4OVXEm6zwNAHSextY3NJGVUY\n" +
+			"47LkmvpoAKzt1+AUj3FSE3cC6Z5YGmrqXQJ/lAW2B1jRpXZVRx8P5UcQL/a1UX98\n" +
+			"UkHyCUyp43q6jU/hR0L6JNS3esPj\n" +
+			"-----END CERTIFICATE-----"
+
+		visitor.replacePaths[".status.certSerialNumber"] = "0"
+		visitor.replacePaths[".status.sha1Fingerprint"] = "0000000000000000000000000000000000000000"
+		visitor.replacePaths[".spec.resourceID"] = "0000000000000000000000000000000000000000"
+		visitor.replacePaths[".status.privateKey"] = dummySqlPrivateKey
+		visitor.replacePaths[".status.serverCaCert"] = dummySqlServerCaCert
+		visitor.replacePaths[".status.expirationTime"] = "2036-10-11T00:45:02.75Z"
+	}
+
+	// Specific to IAM
+	if u.GroupVersionKind().Group == "iam.cnrm.cloud.google.com" && u.GroupVersionKind().Kind == "IAMServiceAccountKey" {
+		visitor.replacePaths[".status.privateKey"] = "VGhpcyBzaG91bGQgcmVhbGx5IGJlIGEga2V5LCBidXQgaW5zdGVhZCB3ZSBqdXN0IHVzZSBhIHBsYWNlaG9sZGVyIHZhbHVlLiAgSSBkb24ndCB0aGluayBpdCBtYXR0ZXJzIGZvciBvdXIgdGVzdHMu"
+		visitor.replacePaths[".status.publicKey"] = "LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUMvRENDQWVTZ0F3SUJBZ0lJVGNoUi90aEtyU0V3RFFZSktvWklodmNOQVFFRkJRQXdJREVlTUJ3R0ExVUUKQXd3Vk1URXlNRGN3TmpRME56a3lNREk1TXpFM016RXpNQ0FYRFRJMk1USXdOekl4TURrME0xb1lEems1T1RreApNajMxTWpNMU9UVTVXakFnTVI0d0hBWURWUVFEREJVeE1USXdOekEyTkRRM09USXdNamt6TVRjek1UTXdnZ0VpCk1BMEdDU3FHU0liM0RRRUJBUVVBQTRJQkR3QXdnZ0VLQW9JQkFRRGR3QzZVMll3RzlidDZqMStxZ3Bycjc4VmoKRGdhcnJsU254S1VvZ295UysxdWlHV3hORWhsWGV3TC9RSTF3TGxjdzZOV0xMSjFibkh2UU13ZVA0amlKdkNabgpVWjBSRU1KN091RDFuWlNvLzkvZUthZU5BaFhiazJaVkRqc0k2dEF6QkZsZDk5REVJeW9sVkl4ampoZDYrdnY2CkpIcDZWVFlxcE90UHA3dDZLL2x0dm9kN25tL2dxYTlqa255NXZyT0krUlJhNDhDQ2ovWHh5MHd1L1ZiaXhLdkEKOEJsTExyZ0pqU3VJV0pSTi9BVjZidFBZRHA2bEpDL2svRFBja1YyanpJeTFkeWVkNituZ3psa0d0ayt2ZFY3agpvNmt1bFp1cUl0KzIzVkdLempBd3lhdHRPbHNhSVcwYU9pUHhtZUNzNEdza0hFdjE2d1lCODNJK0h0SmZBZ01CCkFBR2pPREEyTUF3R0ExVWRFd0VCL3dRQ01BQXdEZ1lEVlIwUEFRSC9CQVFEQWdlQU1CWUdBMVVkSlFFQi93UU0KTUFvR0NDc0dBUVVGQndNQ01BMEdDU3FHU0liM0RRRUJCUVVBQTRJQkFRQ3BMZUsxSDdrZmFDUWYzbmUwcTNTZwpDbzZ0bXR4K2djWEFSYUhXUXcyS3VuN0E0bmhpanJRQ2szTUVwRkExcHE3TnJxZHh3S0xaR0I2N0RGMDB2eXBnClVXTloyekhmYzVYblc4alZvV0s0YVR0NXBHcjZVTTB2R0llWk51Y2VwTWJ0UVFKVXhDTUlyRWhNQjdGNzViUGkKYUptQ1kwMXQ3QXJGcjVneGhTdjhBL0ZmbSs3Y2RNTHpDZTZ6M1FZT2lBcm5lUmFaa2V1WXpoUkJIa012SEt2TApDTllpcm1mOGJESkREL21Pb01KZTFEbzJSWHFnREdMY2NPUzdKRFdyRXhrV1JYK3R4WWRXNkN1eC81OFhEaUc0CjYxZlIwYUtkYVJ5MWJNQWYxWmNnc1Y1bUFJSlNmSk5qUnNaQW5Bd0lTK3pyaWhzWC9rZXFFK2NKT1pPYWhvNlQKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo="
+	}
+
+	// Specific to KMS
+	if u.GroupVersionKind().Group == "kms.cnrm.cloud.google.com" && u.GroupVersionKind().Kind == "KMSSecretCiphertext" {
+		const dummyCiphertext = "CiQAz6WqR5oUpkaDE8mvYaRMkLUu3+/T9sRb2UIpD96wsy3kWmoSNwCa2AlJLH1a221Sn6wziWvEIst5Xk4GeXt/ASQS4i5MOBMnTyCF44ubrYoPsfcIm2iujPkhark="
+		visitor.replacePaths[".status.ciphertext"] = dummyCiphertext
+		visitor.replacePaths[".spec.resourceID"] = dummyCiphertext
+	}
+
+	// Specific to PrivateCA
+	if u.GroupVersionKind().Group == "privateca.cnrm.cloud.google.com" && u.GroupVersionKind().Kind == "PrivateCACertificateAuthority" {
+		visitor.replacePaths[".status.caCertificateDescriptions[].authorityKeyId.keyId"] = "0123456789abcdef0123456789abcdef01234567"
+		visitor.replacePaths[".status.caCertificateDescriptions[].subjectKeyId.keyId"] = "0123456789abcdef0123456789abcdef01234567"
+		visitor.replacePaths[".status.caCertificateDescriptions[].certFingerprint.sha256Hash"] = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+		visitor.replacePaths[".status.caCertificateDescriptions[].tbsCertificateDigest"] = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+		visitor.replacePaths[".status.caCertificateDescriptions[].subjectDescription.hexSerialNumber"] = "0123456789abcdef"
+		visitor.replacePaths[".status.pemCaCertificates[]"] = "-----BEGIN CERTIFICATE-----\n-----END CERTIFICATE-----\n"
+	}
 
 	// Specific to VertexAI
 	visitor.replacePaths[".status.observedState.versionCreateTime"] = mockgcpregistry.PlaceholderTime

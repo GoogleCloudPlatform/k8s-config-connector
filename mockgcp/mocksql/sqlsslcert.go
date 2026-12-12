@@ -189,8 +189,8 @@ func (s *sqlSslCertsServer) Insert(ctx context.Context, req *pb.SqlSslCertsInser
 		commonName = req.GetBody().GetCommonName()
 	}
 
-	fingerprint := "760567766a057bb737d50ac1e5798bb9c039dea6"
-	serialNumber := "1133909210"
+	fingerprint := dummySha1Fingerprint
+	serialNumber := "0"
 
 	certName, err := s.buildSslCertName(req.GetProject(), req.GetInstance(), fingerprint)
 	if err != nil {

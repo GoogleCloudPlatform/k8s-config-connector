@@ -301,7 +301,7 @@ func (d *Data) IsNonDeletable() bool {
 		"IAPSettings",
 		"LiveStreamPool",
 		"Service", "ServiceIdentity",
-		"KMSAutokeyConfig", "KMSKeyRing", "KMSCryptoKey", "KMSCryptoKeyVersion", "KMSKeyRingImportJob",
+		"KMSAutokeyConfig", "KMSKeyRing", "KMSCryptoKey", "KMSCryptoKeyVersion", "KMSKeyRingImportJob", "KMSSecretCiphertext",
 		"FirebaseProject", "FirebaseWebApp", "FirebaseAndroidApp",
 		"LoggingCMEKSetting",
 		"LoggingLogBucket",
