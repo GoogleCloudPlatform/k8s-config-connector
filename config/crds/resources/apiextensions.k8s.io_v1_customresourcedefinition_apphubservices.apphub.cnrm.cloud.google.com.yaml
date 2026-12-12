@@ -135,19 +135,9 @@ spec:
                 description: Optional. User-defined description of a Service. Can
                   have a maximum length of 2048 characters.
                 type: string
-              discoveredService:
+              discoveredServiceRef:
                 description: Required. Immutable. The resource name of the original
                   discovered service.
-                type: string
-              displayName:
-                description: Optional. User-defined name for the Service. Can have
-                  a maximum length of 63 characters.
-                type: string
-              location:
-                description: The location of this resource.
-                type: string
-              projectRef:
-                description: The project that this resource belongs to.
                 oneOf:
                 - not:
                     required:
@@ -164,28 +154,61 @@ spec:
                   - external
                 properties:
                   external:
-                    description: The `projectID` field of a project, when not managed
-                      by Config Connector.
-                    type: string
-                  kind:
-                    description: The kind of the Project resource; optional but must
-                      be `Project` if provided.
+                    description: A reference to an externally managed AppHubDiscoveredService
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/discoveredservices/{{discoveredserviceID}}".
                     type: string
                   name:
-                    description: The `name` field of a `Project` resource.
+                    description: The name of an AppHubDiscoveredService resource.
                     type: string
                   namespace:
-                    description: The `namespace` field of a `Project` resource.
+                    description: The namespace of an AppHubDiscoveredService resource.
                     type: string
                 type: object
+                x-kubernetes-validations:
+                - message: discoveredServiceRef is immutable
+                  rule: self == oldSelf
+              displayName:
+                description: Optional. User-defined name for the Service. Can have
+                  a maximum length of 63 characters.
+                type: string
+              parentRef:
+                description: The AppHubApplication that this service belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: A reference to an externally managed AppHubApplication
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/applications/{{applicationID}}".
+                    type: string
+                  name:
+                    description: The name of an AppHubApplication resource.
+                    type: string
+                  namespace:
+                    description: The namespace of an AppHubApplication resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: parentRef is immutable
+                  rule: self == oldSelf
               resourceID:
                 description: The AppHubService name. If not given, the metadata.name
                   will be used.
                 type: string
             required:
-            - discoveredService
-            - location
-            - projectRef
+            - discoveredServiceRef
+            - parentRef
             type: object
           status:
             description: AppHubServiceStatus defines the config connector machine

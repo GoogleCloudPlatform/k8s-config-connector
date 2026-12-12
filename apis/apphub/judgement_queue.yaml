@@ -55,29 +55,39 @@ entries:
     group: apphub.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: triaged spec, references, identity, parentRef, and omissions
   - kind: AppHubService
     group: apphub.cnrm.cloud.google.com
     reason: identity-root-unknown
     detail: pattern "projects/{project}/locations/{location}/applications/{application}/services/{service}" contains ancestor segment(s) applications/{application} with no matching reference or field on AppHubServiceSpec
-    status: open
+    status: resolved
+    resolution: edited
+    note: resolved by modelling spec.parentRef pointing to AppHubApplication (ApplicationRef)
   - kind: AppHubService
     group: apphub.cnrm.cloud.google.com
     reason: parent-ref-not-modelled
     detail: the parent is projects/{project}/locations/{location}/applications/{application}, and no ApplicationRef type exists to point at; add the parent resource first, then model this as a reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: implemented refs.Ref on existing v1beta1.ApplicationRef and modelled spec.parentRef
   - kind: AppHubService
     group: apphub.cnrm.cloud.google.com
     field: .spec.discoveredService
     reason: authoritative-proto-reference
     detail: the proto marks this field as the parent of a apphub.googleapis.com/DiscoveredService (google.api.resource_reference child_type); confirm whether it should be a KCC reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled as DiscoveredServiceRef pointing to AppHubDiscoveredService
   - kind: AppHubService
     group: apphub.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: the parent is projects/{project}/locations/{location}/applications/{application}, which already names the location; a reference to it could replace location and the root reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: replaced projectRef and location with spec.parentRef pointing to AppHubApplication
   - kind: AppHubWorkload
     group: apphub.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
