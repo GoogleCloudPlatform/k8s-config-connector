@@ -52,3 +52,18 @@
   4. Created minimal and maximal E2E fixtures targeting `location: global`. In `apphubboundary-maximal`, exercised in-place mutation of `.spec.crmNodeRef` between project number (`projects/${projectNumber}`) and project ID (`projects/${projectId}`), verifying `UpdateBoundary` and LRO wait logic with `updateMask: crmNode` against real GCP via `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`, passing all 7/7 lifecycle validation checks.
 - **Impact**: Direct reconciliation, round-trip fuzz testing, and golden lifecycle fixtures for AppHubBoundary are fully operational and validated against real GCP.
 
+### 2026-12-12 AppHubWorkload Judgement Queue Triage & KRM Types Finalization
+- **Context**: Greenfield direct KRM types finalization and judgement queue triage for AppHubWorkload (GVK: `apphub.cnrm.cloud.google.com/v1alpha1`, Kind: `AppHubWorkload`, Issue #17939).
+- **Problem**:
+  1. `judgement_queue.yaml` flagged `identity-root-unknown`, `parent-ref-not-modelled`, and `location-or-parent-ref` for AppHubWorkload, whose parent is `projects/{project}/locations/{location}/applications/{application}`.
+  2. In `apis/apphub/v1beta1/apphubapplication_reference.go`, `ApplicationRef` only implemented `refsv1beta1.ExternalNormalizer` and lacked `refs.Ref` interface methods (`Normalize`, `GetExternal`, `SetExternal`, `GetNamespacedName`, `GetGVK`, `ValidateExternal`), preventing `controllerbuilder generate-identity` from resolving the parent reference identity cleanly.
+  3. `.spec.discoveredWorkload` was flagged with `authoritative-proto-reference` pointing to `apphub.googleapis.com/DiscoveredWorkload`.
+- **Solution**:
+  1. Replaced `ProjectRef` and `Location` in `AppHubWorkloadSpec` with a required, immutable `ParentRef *apphubv1beta1.ApplicationRef` (`json:"parentRef"`).
+  2. Implemented `refs.Ref` interface methods on `ApplicationRef` in `apis/apphub/v1beta1/apphubapplication_reference.go` delegating to `NormalizedExternal`, without changing the parent CRD schema.
+  3. Converted `DiscoveredWorkload *string` to `DiscoveredWorkloadRef *DiscoveredWorkloadRef` with `json:"discoveredWorkloadRef"` and immutability validation.
+  4. Regenerated identity via `controllerbuilder generate-identity`, which successfully resolved `spec.parentRef`.
+  5. Regenerated controller, mapper, and fuzzer using `generate-controller` and `generate-fuzzer` to stay in lockstep.
+  6. Resolved all 5 open entries for `AppHubWorkload` in `apis/apphub/judgement_queue.yaml` with `resolution: edited`.
+- **Impact**: AppHubWorkload types and CRD follow single-parent and reference conventions, fuzzer roundtrips cleanly, and all apichecks tests pass.
+

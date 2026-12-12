@@ -135,19 +135,9 @@ spec:
                 description: Optional. User-defined description of a Workload. Can
                   have a maximum length of 2048 characters.
                 type: string
-              discoveredWorkload:
-                description: Required. Immutable. The resource name of the original
-                  discovered workload.
-                type: string
-              displayName:
-                description: Optional. User-defined name for the Workload. Can have
-                  a maximum length of 63 characters.
-                type: string
-              location:
-                description: The location of this resource.
-                type: string
-              projectRef:
-                description: The project that this resource belongs to.
+              discoveredWorkloadRef:
+                description: Required. Immutable. The reference to the original discovered
+                  workload.
                 oneOf:
                 - not:
                     required:
@@ -164,28 +154,62 @@ spec:
                   - external
                 properties:
                   external:
-                    description: The `projectID` field of a project, when not managed
-                      by Config Connector.
-                    type: string
-                  kind:
-                    description: The kind of the Project resource; optional but must
-                      be `Project` if provided.
+                    description: A reference to an externally managed AppHubDiscoveredWorkload
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/discoveredworkloads/{{discoveredworkloadID}}".
                     type: string
                   name:
-                    description: The `name` field of a `Project` resource.
+                    description: The name of an AppHubDiscoveredWorkload resource.
                     type: string
                   namespace:
-                    description: The `namespace` field of a `Project` resource.
+                    description: The namespace of an AppHubDiscoveredWorkload resource.
                     type: string
                 type: object
+                x-kubernetes-validations:
+                - message: discoveredWorkloadRef is immutable
+                  rule: self == oldSelf
+              displayName:
+                description: Optional. User-defined name for the Workload. Can have
+                  a maximum length of 63 characters.
+                type: string
+              parentRef:
+                description: The AppHubApplication this AppHubWorkload is created
+                  under.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: A reference to an externally managed AppHubApplication
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/applications/{{applicationID}}".
+                    type: string
+                  name:
+                    description: The name of an AppHubApplication resource.
+                    type: string
+                  namespace:
+                    description: The namespace of an AppHubApplication resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: parentRef is immutable
+                  rule: self == oldSelf
               resourceID:
                 description: The AppHubWorkload name. If not given, the metadata.name
                   will be used.
                 type: string
             required:
-            - discoveredWorkload
-            - location
-            - projectRef
+            - discoveredWorkloadRef
+            - parentRef
             type: object
           status:
             description: AppHubWorkloadStatus defines the config connector machine
