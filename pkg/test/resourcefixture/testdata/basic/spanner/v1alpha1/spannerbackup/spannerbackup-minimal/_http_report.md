@@ -4,7 +4,7 @@
 - **Resource Name:** `spannerbackup-minimal-${uniqueId}`
 - **Source Log:** `_http.log` (20 total HTTP entries, 13 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:1344222e7c72be14`
+- **Integrity Hash:** `sha256:d2b68ea61c8c9aaa`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

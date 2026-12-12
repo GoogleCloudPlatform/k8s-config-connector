@@ -33,6 +33,6 @@ status:
     - encryptionType: GOOGLE_DEFAULT_ENCRYPTION
     instancePartitions:
     - instancePartition: projects/${projectId}/instances/spannerinstance-sample-${uniqueId}/instancePartitions/default
-    maxExpireTime: "2027-12-12T18:17:03.184668Z"
-    oldestVersionTime: "2026-12-11T18:17:03.184668Z"
+    maxExpireTime: "1970-01-01T00:00:00Z"
+    oldestVersionTime: "1970-01-01T00:00:00Z"
     state: READY

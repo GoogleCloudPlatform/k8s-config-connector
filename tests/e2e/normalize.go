@@ -123,6 +123,9 @@ func buildKRMNormalizer(t *testing.T, u *unstructured.Unstructured, project test
 	visitor.replacePaths[".status.observedState.pairingKey.expireTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.updateTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.expireTime"] = mockgcpregistry.PlaceholderTimestamp
+	visitor.replacePaths[".status.observedState.versionTime"] = mockgcpregistry.PlaceholderTime
+	visitor.replacePaths[".status.observedState.oldestVersionTime"] = mockgcpregistry.PlaceholderTime
+	visitor.replacePaths[".status.observedState.maxExpireTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.lastModifiedTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.etag"] = "abcdef123456"
 	visitor.replacePaths[".status.observedState.etag"] = "abcdef123456"
@@ -2044,6 +2047,13 @@ func normalizeHTTPResponses(t *testing.T, normalizer mockgcpregistry.Normalizer,
 	visitor.replacePaths[".metadata.instanceConfig.etag"] = "abcdef0123A"
 	visitor.replacePaths[".metadata.instancePartition.createTime"] = mockgcpregistry.PlaceholderTimestamp
 	visitor.replacePaths[".metadata.instancePartition.updateTime"] = mockgcpregistry.PlaceholderTimestamp
+	visitor.replacePaths[".versionTime"] = mockgcpregistry.PlaceholderTimestamp
+	visitor.replacePaths[".oldestVersionTime"] = mockgcpregistry.PlaceholderTimestamp
+	visitor.replacePaths[".maxExpireTime"] = mockgcpregistry.PlaceholderTimestamp
+	visitor.replacePaths[".response.versionTime"] = mockgcpregistry.PlaceholderTimestamp
+	visitor.replacePaths[".response.oldestVersionTime"] = mockgcpregistry.PlaceholderTimestamp
+	visitor.replacePaths[".response.maxExpireTime"] = mockgcpregistry.PlaceholderTimestamp
+	visitor.replacePaths[".backup.versionTime"] = mockgcpregistry.PlaceholderTimestamp
 
 	// vertexai
 	visitor.replacePaths[".versionCreateTime"] = mockgcpregistry.PlaceholderTimestamp
