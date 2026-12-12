@@ -121,7 +121,6 @@ BLOCKED_KINDS=(
     "BigtableSnapshot"
     "BinaryAuthorizationPlatformPolicy"
     "BlockchainNodeEngineBlockchainNode"
-    "CCInsightsEncryptionSpec"
     "CCInsightsIssueModel"
     "ChronicleDataAccessLabel"
     "ChronicleDataAccessScope"
