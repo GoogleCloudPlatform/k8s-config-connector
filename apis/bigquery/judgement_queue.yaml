@@ -35,6 +35,1095 @@ entries:
     status: resolved
     resolution: accepted
     note: Used --pattern BigQueryDatasetAccess=projects/{project}/datasets/{dataset}/access/{access}
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    reason: identity-root-unknown
+    detail: pattern "projects/{project}/datasets/{dataset}/models/{model}" contains ancestor segment(s) datasets/{dataset} with no matching reference or field on BigQueryModelSpec
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: the proto declares no google.api.resource pattern, so the page for this resource could not be derived; this is a guess at the API's REST reference, find the resource in it
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .spec.encryptionConfiguration.kmsKeyName
+    reason: possible-reference-by-name
+    detail: KMSCryptoKeyRef
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-parent-unknown
+    detail: the proto declares no google.api.resource, so the parent shape is unknown; drop location if the resource is not regional
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .spec.modelReference.datasetID
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .spec.modelReference.modelID
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .spec.modelReference.projectID
+    reason: possible-reference-by-name
+    detail: ProjectRef
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .spec.trainingRuns[].vertexAiModelID
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamSearchSpaces.colsampleBylevel.candidates.candidates
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamSearchSpaces.colsampleBylevel.range.max
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamSearchSpaces.colsampleBylevel.range.min
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamSearchSpaces.colsampleBynode.candidates.candidates
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamSearchSpaces.colsampleBynode.range.max
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamSearchSpaces.colsampleBynode.range.min
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamSearchSpaces.colsampleBytree.candidates.candidates
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamSearchSpaces.colsampleBytree.range.max
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamSearchSpaces.colsampleBytree.range.min
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamSearchSpaces.dropout.candidates.candidates
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamSearchSpaces.dropout.range.max
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamSearchSpaces.dropout.range.min
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamSearchSpaces.l1Reg.candidates.candidates
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamSearchSpaces.l1Reg.range.max
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamSearchSpaces.l1Reg.range.min
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamSearchSpaces.l2Reg.candidates.candidates
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamSearchSpaces.l2Reg.range.max
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamSearchSpaces.l2Reg.range.min
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamSearchSpaces.learnRate.candidates.candidates
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamSearchSpaces.learnRate.range.max
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamSearchSpaces.learnRate.range.min
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamSearchSpaces.minSplitLoss.candidates.candidates
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamSearchSpaces.minSplitLoss.range.max
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamSearchSpaces.minSplitLoss.range.min
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamSearchSpaces.subsample.candidates.candidates
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamSearchSpaces.subsample.range.max
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamSearchSpaces.subsample.range.min
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamSearchSpaces.walsAlpha.candidates.candidates
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamSearchSpaces.walsAlpha.range.max
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamSearchSpaces.walsAlpha.range.min
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].evalLoss
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].evaluationMetrics.arimaForecastingMetrics.arimaSingleModelForecastingMetrics[].arimaFittingMetrics.aic
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].evaluationMetrics.arimaForecastingMetrics.arimaSingleModelForecastingMetrics[].arimaFittingMetrics.logLikelihood
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].evaluationMetrics.arimaForecastingMetrics.arimaSingleModelForecastingMetrics[].arimaFittingMetrics.variance
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].evaluationMetrics.binaryClassificationMetrics.aggregateClassificationMetrics.accuracy
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].evaluationMetrics.binaryClassificationMetrics.aggregateClassificationMetrics.f1Score
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].evaluationMetrics.binaryClassificationMetrics.aggregateClassificationMetrics.logLoss
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].evaluationMetrics.binaryClassificationMetrics.aggregateClassificationMetrics.precision
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].evaluationMetrics.binaryClassificationMetrics.aggregateClassificationMetrics.recall
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].evaluationMetrics.binaryClassificationMetrics.aggregateClassificationMetrics.rocAuc
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].evaluationMetrics.binaryClassificationMetrics.aggregateClassificationMetrics.threshold
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].evaluationMetrics.binaryClassificationMetrics.binaryConfusionMatrixList[].accuracy
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].evaluationMetrics.binaryClassificationMetrics.binaryConfusionMatrixList[].f1Score
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].evaluationMetrics.binaryClassificationMetrics.binaryConfusionMatrixList[].positiveClassThreshold
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].evaluationMetrics.binaryClassificationMetrics.binaryConfusionMatrixList[].precision
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].evaluationMetrics.binaryClassificationMetrics.binaryConfusionMatrixList[].recall
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].evaluationMetrics.clusteringMetrics.clusters[].featureValues[].numericalValue
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].evaluationMetrics.clusteringMetrics.daviesBouldinIndex
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].evaluationMetrics.clusteringMetrics.meanSquaredDistance
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].evaluationMetrics.dimensionalityReductionMetrics.totalExplainedVarianceRatio
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].evaluationMetrics.multiClassClassificationMetrics.aggregateClassificationMetrics.accuracy
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].evaluationMetrics.multiClassClassificationMetrics.aggregateClassificationMetrics.f1Score
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].evaluationMetrics.multiClassClassificationMetrics.aggregateClassificationMetrics.logLoss
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].evaluationMetrics.multiClassClassificationMetrics.aggregateClassificationMetrics.precision
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].evaluationMetrics.multiClassClassificationMetrics.aggregateClassificationMetrics.recall
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].evaluationMetrics.multiClassClassificationMetrics.aggregateClassificationMetrics.rocAuc
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].evaluationMetrics.multiClassClassificationMetrics.aggregateClassificationMetrics.threshold
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].evaluationMetrics.multiClassClassificationMetrics.confusionMatrixList[].confidenceThreshold
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].evaluationMetrics.rankingMetrics.averageRank
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].evaluationMetrics.rankingMetrics.meanAveragePrecision
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].evaluationMetrics.rankingMetrics.meanSquaredError
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].evaluationMetrics.rankingMetrics.normalizedDiscountedCumulativeGain
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].evaluationMetrics.regressionMetrics.meanAbsoluteError
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].evaluationMetrics.regressionMetrics.meanSquaredError
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].evaluationMetrics.regressionMetrics.meanSquaredLogError
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].evaluationMetrics.regressionMetrics.medianAbsoluteError
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].evaluationMetrics.regressionMetrics.rSquared
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].hparamTuningEvaluationMetrics.arimaForecastingMetrics.arimaSingleModelForecastingMetrics[].arimaFittingMetrics.aic
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].hparamTuningEvaluationMetrics.arimaForecastingMetrics.arimaSingleModelForecastingMetrics[].arimaFittingMetrics.logLikelihood
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].hparamTuningEvaluationMetrics.arimaForecastingMetrics.arimaSingleModelForecastingMetrics[].arimaFittingMetrics.variance
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].hparamTuningEvaluationMetrics.binaryClassificationMetrics.aggregateClassificationMetrics.accuracy
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].hparamTuningEvaluationMetrics.binaryClassificationMetrics.aggregateClassificationMetrics.f1Score
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].hparamTuningEvaluationMetrics.binaryClassificationMetrics.aggregateClassificationMetrics.logLoss
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].hparamTuningEvaluationMetrics.binaryClassificationMetrics.aggregateClassificationMetrics.precision
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].hparamTuningEvaluationMetrics.binaryClassificationMetrics.aggregateClassificationMetrics.recall
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].hparamTuningEvaluationMetrics.binaryClassificationMetrics.aggregateClassificationMetrics.rocAuc
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].hparamTuningEvaluationMetrics.binaryClassificationMetrics.aggregateClassificationMetrics.threshold
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].hparamTuningEvaluationMetrics.binaryClassificationMetrics.binaryConfusionMatrixList[].accuracy
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].hparamTuningEvaluationMetrics.binaryClassificationMetrics.binaryConfusionMatrixList[].f1Score
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].hparamTuningEvaluationMetrics.binaryClassificationMetrics.binaryConfusionMatrixList[].positiveClassThreshold
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].hparamTuningEvaluationMetrics.binaryClassificationMetrics.binaryConfusionMatrixList[].precision
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].hparamTuningEvaluationMetrics.binaryClassificationMetrics.binaryConfusionMatrixList[].recall
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].hparamTuningEvaluationMetrics.clusteringMetrics.clusters[].featureValues[].numericalValue
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].hparamTuningEvaluationMetrics.clusteringMetrics.daviesBouldinIndex
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].hparamTuningEvaluationMetrics.clusteringMetrics.meanSquaredDistance
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].hparamTuningEvaluationMetrics.dimensionalityReductionMetrics.totalExplainedVarianceRatio
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].hparamTuningEvaluationMetrics.multiClassClassificationMetrics.aggregateClassificationMetrics.accuracy
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].hparamTuningEvaluationMetrics.multiClassClassificationMetrics.aggregateClassificationMetrics.f1Score
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].hparamTuningEvaluationMetrics.multiClassClassificationMetrics.aggregateClassificationMetrics.logLoss
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].hparamTuningEvaluationMetrics.multiClassClassificationMetrics.aggregateClassificationMetrics.precision
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].hparamTuningEvaluationMetrics.multiClassClassificationMetrics.aggregateClassificationMetrics.recall
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].hparamTuningEvaluationMetrics.multiClassClassificationMetrics.aggregateClassificationMetrics.rocAuc
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].hparamTuningEvaluationMetrics.multiClassClassificationMetrics.aggregateClassificationMetrics.threshold
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].hparamTuningEvaluationMetrics.multiClassClassificationMetrics.confusionMatrixList[].confidenceThreshold
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].hparamTuningEvaluationMetrics.rankingMetrics.averageRank
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].hparamTuningEvaluationMetrics.rankingMetrics.meanAveragePrecision
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].hparamTuningEvaluationMetrics.rankingMetrics.meanSquaredError
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].hparamTuningEvaluationMetrics.rankingMetrics.normalizedDiscountedCumulativeGain
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].hparamTuningEvaluationMetrics.regressionMetrics.meanAbsoluteError
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].hparamTuningEvaluationMetrics.regressionMetrics.meanSquaredError
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].hparamTuningEvaluationMetrics.regressionMetrics.meanSquaredLogError
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].hparamTuningEvaluationMetrics.regressionMetrics.medianAbsoluteError
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].hparamTuningEvaluationMetrics.regressionMetrics.rSquared
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].hparams.colsampleBylevel
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].hparams.colsampleBynode
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].hparams.colsampleBytree
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].hparams.dropout
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].hparams.l1Regularization
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].hparams.l2Regularization
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].hparams.labelClassWeights
+    reason: unsupported-field-type
+    detail: unsupported map type with key string and value double
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].hparams.minRelativeProgress
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].hparams.minSplitLoss
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].hparams.walsAlpha
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.hparamTrials[].trainingLoss
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].classLevelGlobalExplanations[].explanations[].attribution
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].evaluationMetrics.arimaForecastingMetrics.arimaSingleModelForecastingMetrics[].arimaFittingMetrics.aic
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].evaluationMetrics.arimaForecastingMetrics.arimaSingleModelForecastingMetrics[].arimaFittingMetrics.logLikelihood
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].evaluationMetrics.arimaForecastingMetrics.arimaSingleModelForecastingMetrics[].arimaFittingMetrics.variance
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].evaluationMetrics.binaryClassificationMetrics.aggregateClassificationMetrics.accuracy
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].evaluationMetrics.binaryClassificationMetrics.aggregateClassificationMetrics.f1Score
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].evaluationMetrics.binaryClassificationMetrics.aggregateClassificationMetrics.logLoss
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].evaluationMetrics.binaryClassificationMetrics.aggregateClassificationMetrics.precision
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].evaluationMetrics.binaryClassificationMetrics.aggregateClassificationMetrics.recall
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].evaluationMetrics.binaryClassificationMetrics.aggregateClassificationMetrics.rocAuc
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].evaluationMetrics.binaryClassificationMetrics.aggregateClassificationMetrics.threshold
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].evaluationMetrics.binaryClassificationMetrics.binaryConfusionMatrixList[].accuracy
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].evaluationMetrics.binaryClassificationMetrics.binaryConfusionMatrixList[].f1Score
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].evaluationMetrics.binaryClassificationMetrics.binaryConfusionMatrixList[].positiveClassThreshold
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].evaluationMetrics.binaryClassificationMetrics.binaryConfusionMatrixList[].precision
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].evaluationMetrics.binaryClassificationMetrics.binaryConfusionMatrixList[].recall
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].evaluationMetrics.clusteringMetrics.clusters[].featureValues[].numericalValue
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].evaluationMetrics.clusteringMetrics.daviesBouldinIndex
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].evaluationMetrics.clusteringMetrics.meanSquaredDistance
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].evaluationMetrics.dimensionalityReductionMetrics.totalExplainedVarianceRatio
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].evaluationMetrics.multiClassClassificationMetrics.aggregateClassificationMetrics.accuracy
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].evaluationMetrics.multiClassClassificationMetrics.aggregateClassificationMetrics.f1Score
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].evaluationMetrics.multiClassClassificationMetrics.aggregateClassificationMetrics.logLoss
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].evaluationMetrics.multiClassClassificationMetrics.aggregateClassificationMetrics.precision
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].evaluationMetrics.multiClassClassificationMetrics.aggregateClassificationMetrics.recall
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].evaluationMetrics.multiClassClassificationMetrics.aggregateClassificationMetrics.rocAuc
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].evaluationMetrics.multiClassClassificationMetrics.aggregateClassificationMetrics.threshold
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].evaluationMetrics.multiClassClassificationMetrics.confusionMatrixList[].confidenceThreshold
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].evaluationMetrics.rankingMetrics.averageRank
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].evaluationMetrics.rankingMetrics.meanAveragePrecision
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].evaluationMetrics.rankingMetrics.meanSquaredError
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].evaluationMetrics.rankingMetrics.normalizedDiscountedCumulativeGain
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].evaluationMetrics.regressionMetrics.meanAbsoluteError
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].evaluationMetrics.regressionMetrics.meanSquaredError
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].evaluationMetrics.regressionMetrics.meanSquaredLogError
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].evaluationMetrics.regressionMetrics.medianAbsoluteError
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].evaluationMetrics.regressionMetrics.rSquared
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].modelLevelGlobalExplanation.explanations[].attribution
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].results[].arimaResult.arimaModelInfo[].arimaCoefficients.interceptCoefficient
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].results[].arimaResult.arimaModelInfo[].arimaFittingMetrics.aic
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].results[].arimaResult.arimaModelInfo[].arimaFittingMetrics.logLikelihood
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].results[].arimaResult.arimaModelInfo[].arimaFittingMetrics.variance
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].results[].clusterInfos[].clusterRadius
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].results[].evalLoss
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].results[].index
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Int32Value, which was generated as struct Int32Value; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].results[].principalComponentInfos[].cumulativeExplainedVarianceRatio
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].results[].principalComponentInfos[].explainedVariance
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].results[].principalComponentInfos[].explainedVarianceRatio
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].results[].trainingLoss
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].trainingOptions.colsampleBylevel
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].trainingOptions.colsampleBynode
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].trainingOptions.colsampleBytree
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].trainingOptions.dropout
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].trainingOptions.l1Regularization
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].trainingOptions.l2Regularization
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].trainingOptions.labelClassWeights
+    reason: unsupported-field-type
+    detail: unsupported map type with key string and value double
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].trainingOptions.minRelativeProgress
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].trainingOptions.minSplitLoss
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
+  - kind: BigQueryModel
+    group: bigquery.cnrm.cloud.google.com
+    field: .status.observedState.trainingRuns[].trainingOptions.walsAlpha
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.DoubleValue, which was generated as struct DoubleValue; confirm KRM representation
+    status: open
   - kind: BigQueryRowAccessPolicy
     group: bigquery.cnrm.cloud.google.com
     reason: untriaged-bulk-generation

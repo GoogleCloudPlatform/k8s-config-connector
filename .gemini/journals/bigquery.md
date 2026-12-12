@@ -21,3 +21,12 @@
   - Fuzzer implemented using `fuzztesting.NewKRMTypedFuzzer_NoProto` with `FilterSpec` and `FilterStatus` clearing `RowAccessPolicyReference` (which is modeled as `parentRef` and `resourceID`).
   - E2E basic fixture verified and recorded against real GCP (`hack/record-gcp`), passing all 7 automated validation checks.
 
+### BigQueryModel
+- Proto: `google.cloud.bigquery.v2.Model` in `google/cloud/bigquery/v2/model.proto`.
+- Resource name pattern: `projects/{project}/datasets/{dataset}/models/{model}` (configured via `--pattern BigQueryModel=projects/{project}/datasets/{dataset}/models/{model}`).
+- Added to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+- Greenfield Step 1a (prepopulate):
+  - Configured `generate-types` and `generate-identity` in `apis/bigquery/generate.sh`. Note that BigQuery uses REST client `google.golang.org/api/bigquery/v2` with handwritten mappings rather than `generate-mapper`.
+  - Resolved recursive proto schema cycle for `StandardSQLDataTypeObservedState` (`ArrayElementType`, `StructType`, `RangeElementType`), `StandardSQLFieldObservedState`, and `TransformColumnObservedState` by adding `+kubebuilder:validation:Schemaless`, `+kubebuilder:validation:XPreserveUnknownFields`, and `+kubebuilder:validation:Type=object` on the cycle-edge fields in `bigquerymodel_types.go`.
+
+
