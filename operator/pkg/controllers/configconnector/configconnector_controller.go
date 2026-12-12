@@ -178,6 +178,7 @@ func newReconciler(mgr ctrl.Manager, opt *ReconcilerOptions) (*Reconciler, error
 }
 
 func (r *Reconciler) Reconcile(ctx context.Context, req reconcile.Request) (reconcile.Result, error) {
+	defer r.setExcludedCRDs(nil)
 	r.log.Info("reconciling the ConfigConnector object", "name", req.Name)
 	_, err := controllers.GetConfigConnector(ctx, r.client, req.NamespacedName)
 	if err != nil {

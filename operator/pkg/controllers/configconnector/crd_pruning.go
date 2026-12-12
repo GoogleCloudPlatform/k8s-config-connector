@@ -31,6 +31,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime/schema"
+	"k8s.io/apimachinery/pkg/types"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/event"
 	"sigs.k8s.io/controller-runtime/pkg/predicate"
@@ -117,6 +118,9 @@ func validateResourceSettingsModeValue(rs *corev1beta1.ResourceSettings) error {
 // Any mode conflict or unrecognized mode fails closed via skipPruningReason so
 // all CRDs remain preserved. Any ConfigConnectorContext list error returns an error.
 func computeActiveCRDFilter(ctx context.Context, c client.Client, cc *corev1beta1.ConfigConnector) (activeCRDFilter, error) {
+	if err := ctx.Err(); err != nil {
+		return activeCRDFilter{}, err
+	}
 	var ccSettings *corev1beta1.ResourceSettings
 	if cc != nil && cc.Spec.Experiments != nil {
 		ccSettings = cc.Spec.Experiments.ResourceSettings
@@ -165,6 +169,7 @@ func computeActiveCRDFilter(ctx context.Context, c client.Client, cc *corev1beta
 
 	var invalidReasons []string
 	var conflictNamespaces []string
+	seenConflictNamespaces := make(map[string]struct{})
 	for i := range cccList.Items {
 		ccc := &cccList.Items[i]
 		var cccRS *corev1beta1.ResourceSettings
@@ -176,7 +181,10 @@ func computeActiveCRDFilter(ctx context.Context, c client.Client, cc *corev1beta
 			continue
 		}
 		if err := preflight.ValidateResourceSettingsMode(cc, ccc); err != nil {
-			conflictNamespaces = append(conflictNamespaces, ccc.Namespace)
+			if _, seen := seenConflictNamespaces[ccc.Namespace]; !seen {
+				seenConflictNamespaces[ccc.Namespace] = struct{}{}
+				conflictNamespaces = append(conflictNamespaces, ccc.Namespace)
+			}
 		}
 	}
 
@@ -187,6 +195,7 @@ func computeActiveCRDFilter(ctx context.Context, c client.Client, cc *corev1beta
 		}, nil
 	}
 	if len(conflictNamespaces) > 0 {
+		sort.Strings(conflictNamespaces)
 		return activeCRDFilter{
 			skipPruningReason: fmt.Sprintf("resourceSettings mode conflict between ConfigConnector and ConfigConnectorContext in namespace(s): %s", strings.Join(conflictNamespaces, ", ")),
 			allowAll:          true,
@@ -422,26 +431,62 @@ func (r *Reconciler) pruneUnusedCRDsHook() declarative.Hook {
 
 func (h *pruneUnusedCRDsHook) AfterApply(ctx context.Context, op *declarative.ApplyOperation) error {
 	candidates := h.r.takeExcludedCRDs()
+	if op == nil {
+		return fmt.Errorf("apply operation is nil")
+	}
 	if len(candidates) == 0 {
 		return nil
 	}
 	cc, ok := op.Subject.(*corev1beta1.ConfigConnector)
-	if !ok {
-		return fmt.Errorf("expected the resource to be a ConfigConnector, but it was of type %T", op.Subject)
+	if !ok || cc == nil {
+		return fmt.Errorf("expected the resource to be a non-nil ConfigConnector, but it was of type %T", op.Subject)
 	}
 	if !cc.GetDeletionTimestamp().IsZero() || !cc.ShouldUninstallUnusedCRDs() {
 		return nil
 	}
-	return h.r.pruneExcludedCRDs(ctx, cc, candidates)
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	if h.r.client == nil {
+		msg := "Skipping unused CRD pruning: kubernetes client is nil; cannot re-fetch live ConfigConnector"
+		h.r.log.Info(msg, "ConfigConnector", cc.Name)
+		h.r.recordEvent(cc, corev1.EventTypeWarning, k8s.CRDPruningSkipped, msg)
+		return nil
+	}
+
+	// Re-fetch the live ConfigConnector from the API server so concurrent opt-out,
+	// resourceSettings updates, mode changes, or deletion during manifest apply
+	// are always honored before pruning any CRD.
+	liveCC, err := controllers.GetConfigConnector(ctx, h.r.client, types.NamespacedName{Name: cc.Name})
+	if err != nil {
+		if ctxErr := ctx.Err(); ctxErr != nil {
+			return ctxErr
+		}
+		if apierrors.IsNotFound(err) {
+			h.r.log.Info("ConfigConnector not found; skipping unused CRD pruning", "ConfigConnector", cc.Name)
+			return nil
+		}
+		msg := fmt.Sprintf("Skipping unused CRD pruning: failed to re-fetch live ConfigConnector %q: %v", cc.Name, err)
+		h.r.log.Error(err, "failed to re-fetch live ConfigConnector; skipping unused CRD pruning", "ConfigConnector", cc.Name)
+		h.r.recordEvent(cc, corev1.EventTypeWarning, k8s.CRDPruningSkipped, msg)
+		return nil
+	}
+	if !liveCC.GetDeletionTimestamp().IsZero() || !liveCC.ShouldUninstallUnusedCRDs() {
+		return nil
+	}
+	return h.r.pruneExcludedCRDs(ctx, liveCC, candidates)
 }
 
 func (r *Reconciler) pruneExcludedCRDs(ctx context.Context, cc *corev1beta1.ConfigConnector, candidates []crdPruningCandidate) error {
-	if len(candidates) == 0 || !cc.GetDeletionTimestamp().IsZero() || !cc.ShouldUninstallUnusedCRDs() {
+	if cc == nil || len(candidates) == 0 || !cc.GetDeletionTimestamp().IsZero() || !cc.ShouldUninstallUnusedCRDs() {
 		return nil
 	}
 
 	installedCRDs, err := listAllKCCCRDs(ctx, r.client)
 	if err != nil {
+		if ctxErr := ctx.Err(); ctxErr != nil {
+			return ctxErr
+		}
 		msg := fmt.Sprintf("Skipping unused CRD pruning: failed to list installed CRDs: %v", err)
 		r.log.Error(err, "failed to list installed CRDs; skipping unused CRD pruning")
 		r.recordEvent(cc, corev1.EventTypeWarning, k8s.CRDPruningSkipped, msg)
@@ -467,10 +512,17 @@ func (r *Reconciler) pruneExcludedCRDs(ctx context.Context, cc *corev1beta1.Conf
 		return matched[i].Name < matched[j].Name
 	})
 
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+
 	// Re-validate effective active filter right before deleting to account for concurrent
-	// ConfigConnectorContext changes during manifest apply.
+	// ConfigConnector or ConfigConnectorContext changes during manifest apply.
 	filter, err := computeActiveCRDFilter(ctx, r.client, cc)
 	if err != nil {
+		if ctxErr := ctx.Err(); ctxErr != nil {
+			return ctxErr
+		}
 		msg := fmt.Sprintf("Skipping unused CRD pruning: failed to re-validate active CRD filter: %v", err)
 		r.log.Error(err, "failed to re-validate active CRD filter; skipping unused CRD pruning")
 		r.recordEvent(cc, corev1.EventTypeWarning, k8s.CRDPruningSkipped, msg)
@@ -501,27 +553,33 @@ func (r *Reconciler) pruneExcludedCRDs(ctx context.Context, cc *corev1beta1.Conf
 			continue
 		}
 
-		r.pruneSingleCRD(ctx, cc, liveCRD)
+		if err := r.pruneSingleCRD(ctx, cc, liveCRD); err != nil {
+			return err
+		}
 	}
 
 	return nil
 }
 
-func (r *Reconciler) pruneSingleCRD(ctx context.Context, cc *corev1beta1.ConfigConnector, liveCRD *apiextensionsv1.CustomResourceDefinition) {
+// pruneSingleCRD runs pre-flight safety checks and deletes one unused CRD.
+// It returns a non-nil error only when ctx has been canceled or expired; all
+// per-CRD fail-closed skips emit Warning CRDPruningSkipped and return nil so
+// remaining candidates in the batch can still be evaluated.
+func (r *Reconciler) pruneSingleCRD(ctx context.Context, cc *corev1beta1.ConfigConnector, liveCRD *apiextensionsv1.CustomResourceDefinition) error {
 	gvkLabel := fmt.Sprintf("%s/%s", liveCRD.Spec.Group, liveCRD.Spec.Names.Kind)
 
 	if err := validateLiveCRDPrunable(liveCRD); err != nil {
 		msg := fmt.Sprintf("Skipped pruning CRD %s (%s): %v", liveCRD.Name, gvkLabel, err)
 		r.log.Info(msg, "crd", liveCRD.Name)
 		r.recordEvent(cc, corev1.EventTypeWarning, k8s.CRDPruningSkipped, msg)
-		return
+		return nil
 	}
 
 	if r.metadataClient == nil {
 		msg := fmt.Sprintf("Skipped pruning CRD %s (%s): metadata client is not initialized; cannot verify zero custom resource instances", liveCRD.Name, gvkLabel)
 		r.log.Info(msg, "crd", liveCRD.Name)
 		r.recordEvent(cc, corev1.EventTypeWarning, k8s.CRDPruningSkipped, msg)
-		return
+		return nil
 	}
 
 	versions, err := versionsToCheck(liveCRD)
@@ -529,10 +587,13 @@ func (r *Reconciler) pruneSingleCRD(ctx context.Context, cc *corev1beta1.ConfigC
 		msg := fmt.Sprintf("Skipped pruning CRD %s (%s): %v", liveCRD.Name, gvkLabel, err)
 		r.log.Info(msg, "crd", liveCRD.Name)
 		r.recordEvent(cc, corev1.EventTypeWarning, k8s.CRDPruningSkipped, msg)
-		return
+		return nil
 	}
 
 	for _, version := range versions {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
 		gvr := schema.GroupVersionResource{
 			Group:    liveCRD.Spec.Group,
 			Version:  version,
@@ -542,17 +603,24 @@ func (r *Reconciler) pruneSingleCRD(ctx context.Context, cc *corev1beta1.ConfigC
 
 		list, err := r.metadataClient.Resource(gvr).List(ctx, metav1.ListOptions{Limit: 1})
 		if err != nil {
+			if ctxErr := ctx.Err(); ctxErr != nil {
+				return ctxErr
+			}
 			msg := fmt.Sprintf("Skipped pruning CRD %s (%s): failed to verify zero custom resource instances: %v", liveCRD.Name, gvkVersioned, err)
 			r.log.Error(err, "pre-flight instance check failed; preserving CRD", "crd", liveCRD.Name, "gvr", gvr.String())
 			r.recordEvent(cc, corev1.EventTypeWarning, k8s.CRDPruningSkipped, msg)
-			return
+			return nil
 		}
 		if hasExistingInstances(list) {
 			msg := fmt.Sprintf("Skipped pruning CRD %s (%s): active custom resource instances still exist in cluster", liveCRD.Name, gvkVersioned)
 			r.log.Info("preserving excluded CRD because custom resource instances exist", "crd", liveCRD.Name, "gvr", gvr.String())
 			r.recordEvent(cc, corev1.EventTypeWarning, k8s.CRDPruningSkipped, msg)
-			return
+			return nil
 		}
+	}
+
+	if err := ctx.Err(); err != nil {
+		return err
 	}
 
 	var deleteOpts []client.DeleteOption
@@ -563,17 +631,21 @@ func (r *Reconciler) pruneSingleCRD(ctx context.Context, cc *corev1beta1.ConfigC
 	if err := r.client.Delete(ctx, liveCRD, deleteOpts...); err != nil {
 		if apierrors.IsNotFound(err) {
 			r.log.Info("excluded CRD already deleted", "crd", liveCRD.Name)
-			return
+			return nil
+		}
+		if ctxErr := ctx.Err(); ctxErr != nil {
+			return ctxErr
 		}
 		msg := fmt.Sprintf("Skipped pruning CRD %s (%s): failed to delete CRD: %v", liveCRD.Name, gvkLabel, err)
 		r.log.Error(err, "failed to delete unused CRD", "crd", liveCRD.Name)
 		r.recordEvent(cc, corev1.EventTypeWarning, k8s.CRDPruningSkipped, msg)
-		return
+		return nil
 	}
 
 	msg := fmt.Sprintf("Pruned unused CRD %s (%s) after verifying zero custom resource instances exist", liveCRD.Name, gvkLabel)
 	r.log.Info("pruned unused KCC CRD", "crd", liveCRD.Name, "group", liveCRD.Spec.Group, "kind", liveCRD.Spec.Names.Kind)
 	r.recordEvent(cc, corev1.EventTypeNormal, k8s.CRDPruned, msg)
+	return nil
 }
 
 func (r *Reconciler) enqueueConfigConnector(_ context.Context, _ client.Object) []reconcile.Request {

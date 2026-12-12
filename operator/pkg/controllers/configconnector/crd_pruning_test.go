@@ -267,6 +267,18 @@ func assertCRDExists(ctx context.Context, t *testing.T, c client.Client, crdName
 	}
 }
 
+func assertCRDExistsNotTerminating(ctx context.Context, t *testing.T, c client.Client, crdName string) {
+	t.Helper()
+	var crd apiextensionsv1.CustomResourceDefinition
+	if err := c.Get(ctx, types.NamespacedName{Name: crdName}, &crd); err != nil {
+		t.Errorf("expected CRD %s to exist, got error: %v", crdName, err)
+		return
+	}
+	if !crd.DeletionTimestamp.IsZero() {
+		t.Errorf("expected CRD %s to be active (not terminating), got DeletionTimestamp=%v", crdName, crd.DeletionTimestamp)
+	}
+}
+
 func startEnvTest(t *testing.T) (context.Context, manager.Manager) {
 	t.Helper()
 	mgr, stop := testmain.StartTestManagerFromNewTestEnv()
@@ -586,12 +598,13 @@ func TestComputeActiveCRDFilterTruthTable(t *testing.T) {
 	}
 
 	tests := []struct {
-		name           string
-		cc             *corev1beta1.ConfigConnector
-		cccs           []*corev1beta1.ConfigConnectorContext
-		wantSkipSubstr string
-		wantActive     []testCRDSpec
-		wantInactive   []testCRDSpec
+		name              string
+		cc                *corev1beta1.ConfigConnector
+		cccs              []*corev1beta1.ConfigConnectorContext
+		wantSkipSubstr    string
+		wantSkipNotSubstr string
+		wantActive        []testCRDSpec
+		wantInactive      []testCRDSpec
 	}{
 		{
 			name:       "Row 1: namespaced CC=nil, CCC=nil -> keep all",
@@ -736,6 +749,32 @@ func TestComputeActiveCRDFilterTruthTable(t *testing.T) {
 			wantSkipSubstr: "ns-bad",
 			wantActive:     []testCRDSpec{storageBucketSpec, pubsubTopicSpec, bigQueryDatasetSpec},
 		},
+		{
+			name: "duplicate conflict namespaces are deduplicated and sorted",
+			cc: buildSingletonCC(k8s.NamespacedMode, ptr.To(true), &corev1beta1.ResourceSettings{
+				Mode:      corev1beta1.ResourceSettingsModeInclude,
+				Resources: []corev1beta1.ResourceFilter{storageFilter},
+			}),
+			cccs: func() []*corev1beta1.ConfigConnectorContext {
+				ccc1 := buildCCC("ns-dup", &corev1beta1.ResourceSettings{
+					Mode:      corev1beta1.ResourceSettingsModeExclude,
+					Resources: []corev1beta1.ResourceFilter{pubsubFilter},
+				})
+				ccc2 := buildCCC("ns-dup", &corev1beta1.ResourceSettings{
+					Mode:      corev1beta1.ResourceSettingsModeExclude,
+					Resources: []corev1beta1.ResourceFilter{storageFilter},
+				})
+				ccc2.Name = "extra-ccc"
+				ccc3 := buildCCC("ns-other", &corev1beta1.ResourceSettings{
+					Mode:      corev1beta1.ResourceSettingsModeExclude,
+					Resources: []corev1beta1.ResourceFilter{pubsubFilter},
+				})
+				return []*corev1beta1.ConfigConnectorContext{ccc3, ccc2, ccc1}
+			}(),
+			wantSkipSubstr:    "ns-dup, ns-other",
+			wantSkipNotSubstr: "ns-dup, ns-dup",
+			wantActive:        []testCRDSpec{storageBucketSpec, pubsubTopicSpec, bigQueryDatasetSpec},
+		},
 	}
 
 	for _, tc := range tests {
@@ -756,6 +795,9 @@ func TestComputeActiveCRDFilterTruthTable(t *testing.T) {
 				}
 			} else if filter.skipPruningReason != "" {
 				t.Errorf("unexpected skipPruningReason: %q", filter.skipPruningReason)
+			}
+			if tc.wantSkipNotSubstr != "" && strings.Contains(filter.skipPruningReason, tc.wantSkipNotSubstr) {
+				t.Errorf("expected skipPruningReason not to contain %q, got %q", tc.wantSkipNotSubstr, filter.skipPruningReason)
 			}
 			for _, spec := range tc.wantActive {
 				if !filter.isActive(spec.Group, spec.Kind) {
@@ -1638,11 +1680,27 @@ type failingListClient struct {
 	failOnCCCList bool
 	failOnCRDList bool
 	listErr       error
+	failOnCCGet   bool
+	getErr        error
+	onCCCList     func(ctx context.Context) error
+	onCRDDelete   func(ctx context.Context) error
+}
+
+func (f *failingListClient) Get(ctx context.Context, key client.ObjectKey, obj client.Object, opts ...client.GetOption) error {
+	if f.failOnCCGet {
+		if _, ok := obj.(*corev1beta1.ConfigConnector); ok {
+			return f.getErr
+		}
+	}
+	return f.Client.Get(ctx, key, obj, opts...)
 }
 
 func (f *failingListClient) List(ctx context.Context, list client.ObjectList, opts ...client.ListOption) error {
-	if f.failOnCCCList {
-		if _, ok := list.(*corev1beta1.ConfigConnectorContextList); ok {
+	if _, ok := list.(*corev1beta1.ConfigConnectorContextList); ok {
+		if f.onCCCList != nil {
+			return f.onCCCList(ctx)
+		}
+		if f.failOnCCCList {
 			return f.listErr
 		}
 	}
@@ -1652,6 +1710,15 @@ func (f *failingListClient) List(ctx context.Context, list client.ObjectList, op
 		}
 	}
 	return f.Client.List(ctx, list, opts...)
+}
+
+func (f *failingListClient) Delete(ctx context.Context, obj client.Object, opts ...client.DeleteOption) error {
+	if f.onCRDDelete != nil {
+		if _, ok := obj.(*apiextensionsv1.CustomResourceDefinition); ok {
+			return f.onCRDDelete(ctx)
+		}
+	}
+	return f.Client.Delete(ctx, obj, opts...)
 }
 
 func TestCRDPruningFailClosedErrors(t *testing.T) {
@@ -1937,6 +2004,347 @@ func TestCRDPruningFailClosedErrors(t *testing.T) {
 			t.Errorf("expected all CRDs preserved on invalid mode, got %v", gotNames)
 		}
 		mockRecorder.AssertEventRecordedContaining("ConfigConnector", controllers.ValidConfigConnectorNamespacedName, corev1.EventTypeWarning, k8s.CRDPruningSkipped, "invalid")
+	})
+
+	t.Run("T5.9 AfterApply guards fail closed on Get error, nil client, nil op, and typed-nil subject", func(t *testing.T) {
+		t.Parallel()
+
+		t.Run("transient Get(ConfigConnector) error fails closed", func(t *testing.T) {
+			liveCRD := makeKCCCRD(pubsubTopicSpec)
+			baseClient := fake.NewClientBuilder().WithScheme(scheme).WithObjects(liveCRD).Build()
+			wrapped := &failingListClient{
+				Client:      baseClient,
+				failOnCCGet: true,
+				getErr:      apierrors.NewInternalError(errors.New("cc get unavailable")),
+			}
+			mockRecorder := testmocks.NewMockEventRecorder(t, scheme)
+			r := &Reconciler{
+				client:         wrapped,
+				metadataClient: metadatafake.NewSimpleMetadataClient(newMetaScheme(t)),
+				recorder:       mockRecorder,
+				log:            logr.Discard(),
+			}
+			r.setExcludedCRDs(candidate)
+
+			if err := (&pruneUnusedCRDsHook{r: r}).AfterApply(ctx, &declarative.ApplyOperation{Subject: cc}); err != nil {
+				t.Fatalf("expected non-fatal fail-closed return on Get(ConfigConnector) error, got: %v", err)
+			}
+			assertCRDExists(ctx, t, baseClient, pubsubTopicSpec.Name)
+			mockRecorder.AssertEventRecordedContaining("ConfigConnector", controllers.ValidConfigConnectorNamespacedName, corev1.EventTypeWarning, k8s.CRDPruningSkipped, "cc get unavailable")
+			mockRecorder.AssertNoEventWithReason("ConfigConnector", controllers.ValidConfigConnectorNamespacedName, k8s.CRDPruned)
+		})
+
+		t.Run("nil client fails closed without panic", func(t *testing.T) {
+			mockRecorder := testmocks.NewMockEventRecorder(t, scheme)
+			r := &Reconciler{
+				client:         nil,
+				metadataClient: metadatafake.NewSimpleMetadataClient(newMetaScheme(t)),
+				recorder:       mockRecorder,
+				log:            logr.Discard(),
+			}
+			r.setExcludedCRDs(candidate)
+
+			if err := (&pruneUnusedCRDsHook{r: r}).AfterApply(ctx, &declarative.ApplyOperation{Subject: cc}); err != nil {
+				t.Fatalf("expected non-fatal fail-closed return on nil client, got: %v", err)
+			}
+			mockRecorder.AssertEventRecordedContaining("ConfigConnector", controllers.ValidConfigConnectorNamespacedName, corev1.EventTypeWarning, k8s.CRDPruningSkipped, "kubernetes client is nil")
+			mockRecorder.AssertNoEventWithReason("ConfigConnector", controllers.ValidConfigConnectorNamespacedName, k8s.CRDPruned)
+		})
+
+		t.Run("nil ApplyOperation returns error and drains candidates", func(t *testing.T) {
+			r := &Reconciler{log: logr.Discard()}
+			r.setExcludedCRDs(candidate)
+
+			err := (&pruneUnusedCRDsHook{r: r}).AfterApply(ctx, nil)
+			if err == nil || !strings.Contains(err.Error(), "apply operation is nil") {
+				t.Fatalf("expected nil ApplyOperation error, got: %v", err)
+			}
+			if remaining := r.takeExcludedCRDs(); len(remaining) != 0 {
+				t.Errorf("expected candidates drained on nil ApplyOperation, got %d", len(remaining))
+			}
+		})
+
+		t.Run("typed-nil ConfigConnector subject returns error and drains candidates", func(t *testing.T) {
+			r := &Reconciler{log: logr.Discard()}
+			r.setExcludedCRDs(candidate)
+
+			var typedNilCC *corev1beta1.ConfigConnector
+			err := (&pruneUnusedCRDsHook{r: r}).AfterApply(ctx, &declarative.ApplyOperation{Subject: typedNilCC})
+			if err == nil || !strings.Contains(err.Error(), "non-nil ConfigConnector") {
+				t.Fatalf("expected typed-nil ConfigConnector error, got: %v", err)
+			}
+			if remaining := r.takeExcludedCRDs(); len(remaining) != 0 {
+				t.Errorf("expected candidates drained on typed-nil subject, got %d", len(remaining))
+			}
+		})
+	})
+
+	t.Run("T5.10 caller ctx cancellation propagates cleanly while live-ctx server timeouts fail closed", func(t *testing.T) {
+		t.Parallel()
+
+		t.Run("pre-canceled ctx on AfterApply before GetConfigConnector", func(t *testing.T) {
+			liveCRD := makeKCCCRD(pubsubTopicSpec)
+			fc := fake.NewClientBuilder().WithScheme(scheme).WithObjects(cc.DeepCopy(), liveCRD).Build()
+			mockRecorder := testmocks.NewMockEventRecorder(t, scheme)
+			r := &Reconciler{
+				client:         fc,
+				metadataClient: metadatafake.NewSimpleMetadataClient(newMetaScheme(t)),
+				recorder:       mockRecorder,
+				log:            logr.Discard(),
+			}
+			r.setExcludedCRDs(candidate)
+
+			canceledCtx, cancel := context.WithCancel(context.Background())
+			cancel()
+
+			err := (&pruneUnusedCRDsHook{r: r}).AfterApply(canceledCtx, &declarative.ApplyOperation{Subject: cc})
+			if !errors.Is(err, context.Canceled) {
+				t.Fatalf("expected context.Canceled from AfterApply, got: %v", err)
+			}
+			assertCRDExists(context.Background(), t, fc, pubsubTopicSpec.Name)
+			mockRecorder.AssertNoEventWithReason("ConfigConnector", controllers.ValidConfigConnectorNamespacedName, k8s.CRDPruned)
+			mockRecorder.AssertNoEventWithReason("ConfigConnector", controllers.ValidConfigConnectorNamespacedName, k8s.CRDPruningSkipped)
+		})
+
+		t.Run("pre-canceled ctx on pruneExcludedCRDs before listAllKCCCRDs", func(t *testing.T) {
+			liveCRD := makeKCCCRD(pubsubTopicSpec)
+			fc := fake.NewClientBuilder().WithScheme(scheme).WithObjects(liveCRD).Build()
+			metaCalls := 0
+			fakeMeta := metadatafake.NewSimpleMetadataClient(newMetaScheme(t))
+			fakeMeta.PrependReactor("list", "*", func(action k8stesting.Action) (bool, runtime.Object, error) {
+				metaCalls++
+				return true, &metav1.List{}, nil
+			})
+			mockRecorder := testmocks.NewMockEventRecorder(t, scheme)
+			r := &Reconciler{
+				client:         fc,
+				metadataClient: fakeMeta,
+				recorder:       mockRecorder,
+				log:            logr.Discard(),
+			}
+
+			canceledCtx, cancel := context.WithCancel(context.Background())
+			cancel()
+
+			err := r.pruneExcludedCRDs(canceledCtx, cc, candidate)
+			if !errors.Is(err, context.Canceled) {
+				t.Fatalf("expected context.Canceled from pruneExcludedCRDs, got: %v", err)
+			}
+			if metaCalls != 0 {
+				t.Errorf("expected 0 metadata list calls on pre-canceled ctx, got %d", metaCalls)
+			}
+			assertCRDExists(context.Background(), t, fc, pubsubTopicSpec.Name)
+			mockRecorder.AssertNoEventWithReason("ConfigConnector", controllers.ValidConfigConnectorNamespacedName, k8s.CRDPruned)
+			mockRecorder.AssertNoEventWithReason("ConfigConnector", controllers.ValidConfigConnectorNamespacedName, k8s.CRDPruningSkipped)
+		})
+
+		t.Run("ctx canceled during computeActiveCRDFilter via CCC list", func(t *testing.T) {
+			liveCRD := makeKCCCRD(pubsubTopicSpec)
+			baseClient := fake.NewClientBuilder().WithScheme(scheme).WithObjects(liveCRD).Build()
+			runCtx, cancel := context.WithCancel(context.Background())
+			defer cancel()
+
+			wrapped := &failingListClient{
+				Client: baseClient,
+				onCCCList: func(ctx context.Context) error {
+					cancel()
+					return ctx.Err()
+				},
+			}
+			metaCalls := 0
+			fakeMeta := metadatafake.NewSimpleMetadataClient(newMetaScheme(t))
+			fakeMeta.PrependReactor("list", "*", func(action k8stesting.Action) (bool, runtime.Object, error) {
+				metaCalls++
+				return true, &metav1.List{}, nil
+			})
+			mockRecorder := testmocks.NewMockEventRecorder(t, scheme)
+			r := &Reconciler{
+				client:         wrapped,
+				metadataClient: fakeMeta,
+				recorder:       mockRecorder,
+				log:            logr.Discard(),
+			}
+			nsCC := buildSingletonCC(k8s.NamespacedMode, ptr.To(true), &corev1beta1.ResourceSettings{
+				Mode: corev1beta1.ResourceSettingsModeExclude,
+				Resources: []corev1beta1.ResourceFilter{
+					{Group: ptr.To(pubsubTopicSpec.Group), Kind: ptr.To(pubsubTopicSpec.Kind)},
+				},
+			})
+
+			err := r.pruneExcludedCRDs(runCtx, nsCC, candidate)
+			if !errors.Is(err, context.Canceled) {
+				t.Fatalf("expected context.Canceled during computeActiveCRDFilter, got: %v", err)
+			}
+			if metaCalls != 0 {
+				t.Errorf("expected 0 metadata list calls when CCC list cancels ctx, got %d", metaCalls)
+			}
+			assertCRDExists(context.Background(), t, baseClient, pubsubTopicSpec.Name)
+			mockRecorder.AssertNoEventWithReason("ConfigConnector", controllers.ValidConfigConnectorNamespacedName, k8s.CRDPruned)
+			mockRecorder.AssertNoEventWithReason("ConfigConnector", controllers.ValidConfigConnectorNamespacedName, k8s.CRDPruningSkipped)
+		})
+
+		t.Run("ctx canceled during metadataClient.List", func(t *testing.T) {
+			liveCRD := makeKCCCRD(pubsubTopicSpec)
+			fc := fake.NewClientBuilder().WithScheme(scheme).WithObjects(liveCRD).Build()
+			runCtx, cancel := context.WithCancel(context.Background())
+			defer cancel()
+
+			metaCalls := 0
+			fakeMeta := metadatafake.NewSimpleMetadataClient(newMetaScheme(t))
+			fakeMeta.PrependReactor("list", "*", func(action k8stesting.Action) (bool, runtime.Object, error) {
+				metaCalls++
+				cancel()
+				return true, nil, context.Canceled
+			})
+			mockRecorder := testmocks.NewMockEventRecorder(t, scheme)
+			r := &Reconciler{
+				client:         fc,
+				metadataClient: fakeMeta,
+				recorder:       mockRecorder,
+				log:            logr.Discard(),
+			}
+
+			err := r.pruneExcludedCRDs(runCtx, cc, candidate)
+			if !errors.Is(err, context.Canceled) {
+				t.Fatalf("expected context.Canceled during metadataClient.List, got: %v", err)
+			}
+			if metaCalls != 1 {
+				t.Errorf("expected 1 metadata list call, got %d", metaCalls)
+			}
+			assertCRDExists(context.Background(), t, fc, pubsubTopicSpec.Name)
+			mockRecorder.AssertNoEventWithReason("ConfigConnector", controllers.ValidConfigConnectorNamespacedName, k8s.CRDPruned)
+			mockRecorder.AssertNoEventWithReason("ConfigConnector", controllers.ValidConfigConnectorNamespacedName, k8s.CRDPruningSkipped)
+		})
+
+		t.Run("ctx canceled right after metadataClient.List before client.Delete on fake client", func(t *testing.T) {
+			liveCRD := makeKCCCRD(pubsubTopicSpec)
+			fc := fake.NewClientBuilder().WithScheme(scheme).WithObjects(liveCRD).Build()
+			runCtx, cancel := context.WithCancel(context.Background())
+			defer cancel()
+
+			metaCalls := 0
+			fakeMeta := metadatafake.NewSimpleMetadataClient(newMetaScheme(t))
+			fakeMeta.PrependReactor("list", "*", func(action k8stesting.Action) (bool, runtime.Object, error) {
+				metaCalls++
+				cancel()
+				return true, &metav1.List{}, nil
+			})
+			mockRecorder := testmocks.NewMockEventRecorder(t, scheme)
+			r := &Reconciler{
+				client:         fc,
+				metadataClient: fakeMeta,
+				recorder:       mockRecorder,
+				log:            logr.Discard(),
+			}
+
+			err := r.pruneExcludedCRDs(runCtx, cc, candidate)
+			if !errors.Is(err, context.Canceled) {
+				t.Fatalf("expected context.Canceled before client.Delete, got: %v", err)
+			}
+			if metaCalls != 1 {
+				t.Errorf("expected 1 metadata list call, got %d", metaCalls)
+			}
+			assertCRDExists(context.Background(), t, fc, pubsubTopicSpec.Name)
+			mockRecorder.AssertNoEventWithReason("ConfigConnector", controllers.ValidConfigConnectorNamespacedName, k8s.CRDPruned)
+			mockRecorder.AssertNoEventWithReason("ConfigConnector", controllers.ValidConfigConnectorNamespacedName, k8s.CRDPruningSkipped)
+		})
+
+		t.Run("ctx canceled during client.Delete", func(t *testing.T) {
+			liveCRD := makeKCCCRD(pubsubTopicSpec)
+			baseClient := fake.NewClientBuilder().WithScheme(scheme).WithObjects(liveCRD).Build()
+			runCtx, cancel := context.WithCancel(context.Background())
+			defer cancel()
+
+			wrapped := &failingListClient{
+				Client: baseClient,
+				onCRDDelete: func(ctx context.Context) error {
+					cancel()
+					return context.Canceled
+				},
+			}
+			fakeMeta := metadatafake.NewSimpleMetadataClient(newMetaScheme(t))
+			fakeMeta.PrependReactor("list", "*", func(action k8stesting.Action) (bool, runtime.Object, error) {
+				return true, &metav1.List{}, nil
+			})
+			mockRecorder := testmocks.NewMockEventRecorder(t, scheme)
+			r := &Reconciler{
+				client:         wrapped,
+				metadataClient: fakeMeta,
+				recorder:       mockRecorder,
+				log:            logr.Discard(),
+			}
+
+			err := r.pruneExcludedCRDs(runCtx, cc, candidate)
+			if !errors.Is(err, context.Canceled) {
+				t.Fatalf("expected context.Canceled during client.Delete, got: %v", err)
+			}
+			assertCRDExists(context.Background(), t, baseClient, pubsubTopicSpec.Name)
+			mockRecorder.AssertNoEventWithReason("ConfigConnector", controllers.ValidConfigConnectorNamespacedName, k8s.CRDPruned)
+			mockRecorder.AssertNoEventWithReason("ConfigConnector", controllers.ValidConfigConnectorNamespacedName, k8s.CRDPruningSkipped)
+		})
+
+		t.Run("live ctx with server 504 or raw DeadlineExceeded fails closed with warning", func(t *testing.T) {
+			timeoutCases := []struct {
+				name       string
+				listErr    error
+				deleteErr  error
+				wantSubstr string
+			}{
+				{
+					name:       "metadata list 504 GatewayTimeout",
+					listErr:    apierrors.NewTimeoutError("apiserver gateway timeout", 5),
+					wantSubstr: "apiserver gateway timeout",
+				},
+				{
+					name:       "metadata list raw context.DeadlineExceeded on live ctx",
+					listErr:    context.DeadlineExceeded,
+					wantSubstr: context.DeadlineExceeded.Error(),
+				},
+				{
+					name:       "CRD delete raw context.DeadlineExceeded on live ctx",
+					deleteErr:  context.DeadlineExceeded,
+					wantSubstr: context.DeadlineExceeded.Error(),
+				},
+			}
+
+			for _, tc := range timeoutCases {
+				t.Run(tc.name, func(t *testing.T) {
+					liveCRD := makeKCCCRD(pubsubTopicSpec)
+					baseClient := fake.NewClientBuilder().WithScheme(scheme).WithObjects(liveCRD).Build()
+					var c client.Client = baseClient
+					if tc.deleteErr != nil {
+						c = &failingListClient{
+							Client: baseClient,
+							onCRDDelete: func(ctx context.Context) error {
+								return tc.deleteErr
+							},
+						}
+					}
+					fakeMeta := metadatafake.NewSimpleMetadataClient(newMetaScheme(t))
+					fakeMeta.PrependReactor("list", "*", func(action k8stesting.Action) (bool, runtime.Object, error) {
+						if tc.listErr != nil {
+							return true, nil, tc.listErr
+						}
+						return true, &metav1.List{}, nil
+					})
+					mockRecorder := testmocks.NewMockEventRecorder(t, scheme)
+					r := &Reconciler{
+						client:         c,
+						metadataClient: fakeMeta,
+						recorder:       mockRecorder,
+						log:            logr.Discard(),
+					}
+
+					// Caller ctx is live (ctx.Err() == nil): must fail closed with Warning, never return error.
+					if err := r.pruneExcludedCRDs(ctx, cc, candidate); err != nil {
+						t.Fatalf("expected nil return on live-ctx server timeout, got: %v", err)
+					}
+					assertCRDExists(ctx, t, baseClient, pubsubTopicSpec.Name)
+					mockRecorder.AssertEventRecordedContaining("ConfigConnector", controllers.ValidConfigConnectorNamespacedName, corev1.EventTypeWarning, k8s.CRDPruningSkipped, pubsubTopicSpec.Name, tc.wantSubstr)
+					mockRecorder.AssertNoEventWithReason("ConfigConnector", controllers.ValidConfigConnectorNamespacedName, k8s.CRDPruned)
+				})
+			}
+		})
 	})
 }
 
@@ -2272,11 +2680,64 @@ func TestCRDPruningCoreAndThirdPartyProtection(t *testing.T) {
 // ---------------------------------------------------------------------------
 
 type failingApplier struct {
-	err error
+	err     error
+	onApply func()
 }
 
 func (f *failingApplier) Apply(_ context.Context, _ applier.ApplierOptions) error {
+	if f.onApply != nil {
+		f.onApply()
+	}
 	return f.err
+}
+
+type mutatingApplier struct {
+	delegate applier.Applier
+	onApply  func(ctx context.Context) error
+}
+
+func (m *mutatingApplier) Apply(ctx context.Context, opt applier.ApplierOptions) error {
+	if err := m.delegate.Apply(ctx, opt); err != nil {
+		return err
+	}
+	if m.onApply != nil {
+		return m.onApply(ctx)
+	}
+	return nil
+}
+
+// newTestReconcilerWithApplier constructs a full Reconciler backed by a custom
+// declarative applier (e.g., failingApplier or mutatingApplier). It omits
+// declarative.WithStatus so stale pre-apply status writes inside KDP do not
+// conflict with intentional mid-apply ConfigConnector mutations; outer
+// Reconciler.Reconcile still reconciles status via handleReconcileSucceeded /
+// handleReconcileFailed.
+func newTestReconcilerWithApplier(t *testing.T, mgr manager.Manager, repoPath string, mockRecorder *testmocks.MockEventRecorder, customApplier applier.Applier) *Reconciler {
+	t.Helper()
+	r, err := newReconciler(mgr, &ReconcilerOptions{RepoPath: repoPath})
+	if err != nil {
+		t.Fatalf("newReconciler failed: %v", err)
+	}
+	r.recorder = mockRecorder
+
+	repo := cnrmmanifest.NewLocalRepository(repoPath)
+	manifestLoader := cnrmmanifest.NewLoader(repo)
+	r.reconciler = &declarative.Reconciler{}
+	if err := r.reconciler.Init(mgr, &corev1beta1.ConfigConnector{},
+		declarative.WithLabels(r.labelMaker),
+		declarative.WithPreserveNamespace(),
+		declarative.WithManifestController(manifestLoader),
+		declarative.WithOwner(declarative.SourceAsOwner),
+		declarative.WithObjectTransform(r.transformForClusterMode()),
+		declarative.WithObjectTransform(r.handleConfigConnectorLifecycle()),
+		declarative.WithObjectTransform(r.installV1Beta1CRDsOnly()),
+		declarative.WithObjectTransform(r.filterCRDsForResourceSettings()),
+		declarative.WithHook(r.pruneUnusedCRDsHook()),
+		declarative.WithApplier(customApplier),
+	); err != nil {
+		t.Fatalf("failed initializing custom declarative reconciler: %v", err)
+	}
+	return r
 }
 
 func TestCRDPruningLifecycleReinstallOrderingAndFinalization(t *testing.T) {
@@ -2408,7 +2869,7 @@ func TestCRDPruningLifecycleReinstallOrderingAndFinalization(t *testing.T) {
 		createUnstructuredCR(ctx, t, c, pubsubTopicSpec, "team-a", "watch-reinstalled-topic", nil)
 	})
 
-	t.Run("T8.3 apply-before-prune ordering aborts pruning when applier.Apply fails", func(t *testing.T) {
+	t.Run("T8.3 apply-before-prune ordering aborts pruning and clears excluded candidates when applier.Apply fails", func(t *testing.T) {
 		ctx, cancel := context.WithCancel(envCtx)
 		defer cancel()
 		resetEnvTestCluster(ctx, t, c, allTestCRDSpecs...)
@@ -2416,33 +2877,17 @@ func TestCRDPruningLifecycleReinstallOrderingAndFinalization(t *testing.T) {
 		createCRDAndWait(ctx, t, c, makeKCCCRD(pubsubTopicSpec))
 		repoPath := createTempChannelRepo(t, makeKCCCRD(storageBucketSpec), makeKCCCRD(pubsubTopicSpec))
 
-		metaClient, err := metadata.NewForConfig(mgr.GetConfig())
-		if err != nil {
-			t.Fatalf("failed creating metadata client: %v", err)
-		}
 		mockRecorder := testmocks.NewMockEventRecorder(t, mgr.GetScheme())
-		r := &Reconciler{
-			reconciler:     &declarative.Reconciler{},
-			client:         c,
-			metadataClient: metaClient,
-			recorder:       mockRecorder,
-			labelMaker:     declarative.SourceLabel(mgr.GetScheme()),
-			log:            logr.Discard(),
-		}
-
-		repo := cnrmmanifest.NewLocalRepository(repoPath)
-		manifestLoader := cnrmmanifest.NewLoader(repo)
-		if err := r.reconciler.Init(mgr, &corev1beta1.ConfigConnector{},
-			declarative.WithLabels(r.labelMaker),
-			declarative.WithPreserveNamespace(),
-			declarative.WithManifestController(manifestLoader),
-			declarative.WithObjectTransform(r.installV1Beta1CRDsOnly()),
-			declarative.WithObjectTransform(r.filterCRDsForResourceSettings()),
-			declarative.WithHook(r.pruneUnusedCRDsHook()),
-			declarative.WithApplier(&failingApplier{err: errors.New("injected apply failure")}),
-		); err != nil {
-			t.Fatalf("failed initializing declarative reconciler: %v", err)
-		}
+		var r *Reconciler
+		candidatesBeforeFail := 0
+		r = newTestReconcilerWithApplier(t, mgr, repoPath, mockRecorder, &failingApplier{
+			err: errors.New("injected apply failure"),
+			onApply: func() {
+				r.excludedCRDsMu.Lock()
+				candidatesBeforeFail = len(r.excludedCRDs)
+				r.excludedCRDsMu.Unlock()
+			},
+		})
 
 		cc := buildSingletonCC(k8s.ClusterMode, ptr.To(true), &corev1beta1.ResourceSettings{
 			Mode: corev1beta1.ResourceSettingsModeExclude,
@@ -2454,13 +2899,22 @@ func TestCRDPruningLifecycleReinstallOrderingAndFinalization(t *testing.T) {
 			t.Fatalf("failed creating CC: %v", err)
 		}
 
-		_, err = r.reconciler.Reconcile(ctx, reconcile.Request{NamespacedName: controllers.ValidConfigConnectorNamespacedName})
+		_, err := r.Reconcile(ctx, reconcile.Request{NamespacedName: controllers.ValidConfigConnectorNamespacedName})
 		if err == nil || !strings.Contains(err.Error(), "injected apply failure") {
 			t.Fatalf("expected injected apply failure from Reconcile, got: %v", err)
 		}
 
+		// Excluded candidates MUST have been populated before Apply failed, and cleared
+		// by defer r.setExcludedCRDs(nil) when Reconcile exited.
+		if candidatesBeforeFail != 1 {
+			t.Errorf("expected 1 excluded candidate populated before Apply failure, got %d", candidatesBeforeFail)
+		}
+		if remaining := r.takeExcludedCRDs(); len(remaining) != 0 {
+			t.Errorf("expected 0 excluded candidates lingering after failed Reconcile, got %d", len(remaining))
+		}
+
 		// AfterApply hook MUST NOT have run; excluded empty CRD MUST remain preserved.
-		assertCRDExists(ctx, t, c, pubsubTopicSpec.Name)
+		assertCRDExistsNotTerminating(ctx, t, c, pubsubTopicSpec.Name)
 		mockRecorder.AssertNoEventWithReason("ConfigConnector", controllers.ValidConfigConnectorNamespacedName, k8s.CRDPruned)
 	})
 
@@ -2539,5 +2993,301 @@ func TestCRDPruningLifecycleReinstallOrderingAndFinalization(t *testing.T) {
 		}
 		mockRecorder.AssertNoEventWithReason("ConfigConnector", controllers.ValidConfigConnectorNamespacedName, k8s.CRDPruned)
 		mockRecorder.AssertNoEventWithReason("ConfigConnector", controllers.ValidConfigConnectorNamespacedName, k8s.CRDPruningSkipped)
+	})
+
+	t.Run("T8.5a concurrent toggle uninstallUnusedCRDs true to false during Apply skips pruning", func(t *testing.T) {
+		ctx, cancel := context.WithCancel(envCtx)
+		defer cancel()
+		resetEnvTestCluster(ctx, t, c, allTestCRDSpecs...)
+
+		createCRDAndWait(ctx, t, c, makeKCCCRD(pubsubTopicSpec))
+		createCRDAndWait(ctx, t, c, makeKCCCRD(bigQueryDatasetSpec))
+		repoPath := createTempChannelRepo(t, makeKCCCRD(storageBucketSpec), makeKCCCRD(pubsubTopicSpec), makeKCCCRD(bigQueryDatasetSpec))
+
+		mockRecorder := testmocks.NewMockEventRecorder(t, mgr.GetScheme())
+		r := newTestReconcilerWithApplier(t, mgr, repoPath, mockRecorder, &mutatingApplier{
+			delegate: applier.DefaultApplier,
+			onApply: func(ctx context.Context) error {
+				var liveCC corev1beta1.ConfigConnector
+				if err := c.Get(ctx, controllers.ValidConfigConnectorNamespacedName, &liveCC); err != nil {
+					return err
+				}
+				liveCC.Spec.Experiments.UninstallUnusedCRDs = ptr.To(false)
+				return c.Update(ctx, &liveCC)
+			},
+		})
+
+		cc := buildSingletonCC(k8s.ClusterMode, ptr.To(true), &corev1beta1.ResourceSettings{
+			Mode: corev1beta1.ResourceSettingsModeInclude,
+			Resources: []corev1beta1.ResourceFilter{
+				{Group: ptr.To(storageBucketSpec.Group), Kind: ptr.To(storageBucketSpec.Kind)},
+			},
+		})
+		if err := c.Create(ctx, cc); err != nil {
+			t.Fatalf("failed creating CC: %v", err)
+		}
+
+		if _, err := r.Reconcile(ctx, reconcile.Request{NamespacedName: controllers.ValidConfigConnectorNamespacedName}); err != nil {
+			t.Fatalf("Reconcile failed: %v", err)
+		}
+
+		assertCRDExistsNotTerminating(ctx, t, c, storageBucketSpec.Name)
+		assertCRDExistsNotTerminating(ctx, t, c, pubsubTopicSpec.Name)
+		assertCRDExistsNotTerminating(ctx, t, c, bigQueryDatasetSpec.Name)
+		mockRecorder.AssertNoEventWithReason("ConfigConnector", controllers.ValidConfigConnectorNamespacedName, k8s.CRDPruned)
+		mockRecorder.AssertNoEventWithReason("ConfigConnector", controllers.ValidConfigConnectorNamespacedName, k8s.CRDPruningSkipped)
+	})
+
+	t.Run("T8.5b concurrent ConfigConnector resourceSettings update during Apply preserves re-enabled CRD", func(t *testing.T) {
+		ctx, cancel := context.WithCancel(envCtx)
+		defer cancel()
+		resetEnvTestCluster(ctx, t, c, allTestCRDSpecs...)
+
+		createCRDAndWait(ctx, t, c, makeKCCCRD(pubsubTopicSpec))
+		createCRDAndWait(ctx, t, c, makeKCCCRD(bigQueryDatasetSpec))
+		repoPath := createTempChannelRepo(t, makeKCCCRD(storageBucketSpec), makeKCCCRD(pubsubTopicSpec), makeKCCCRD(bigQueryDatasetSpec))
+
+		mockRecorder := testmocks.NewMockEventRecorder(t, mgr.GetScheme())
+		r := newTestReconcilerWithApplier(t, mgr, repoPath, mockRecorder, &mutatingApplier{
+			delegate: applier.DefaultApplier,
+			onApply: func(ctx context.Context) error {
+				var liveCC corev1beta1.ConfigConnector
+				if err := c.Get(ctx, controllers.ValidConfigConnectorNamespacedName, &liveCC); err != nil {
+					return err
+				}
+				liveCC.Spec.Experiments.ResourceSettings.Resources = append(
+					liveCC.Spec.Experiments.ResourceSettings.Resources,
+					corev1beta1.ResourceFilter{Group: ptr.To(pubsubTopicSpec.Group), Kind: ptr.To(pubsubTopicSpec.Kind)},
+				)
+				return c.Update(ctx, &liveCC)
+			},
+		})
+
+		cc := buildSingletonCC(k8s.ClusterMode, ptr.To(true), &corev1beta1.ResourceSettings{
+			Mode: corev1beta1.ResourceSettingsModeInclude,
+			Resources: []corev1beta1.ResourceFilter{
+				{Group: ptr.To(storageBucketSpec.Group), Kind: ptr.To(storageBucketSpec.Kind)},
+			},
+		})
+		if err := c.Create(ctx, cc); err != nil {
+			t.Fatalf("failed creating CC: %v", err)
+		}
+
+		if _, err := r.Reconcile(ctx, reconcile.Request{NamespacedName: controllers.ValidConfigConnectorNamespacedName}); err != nil {
+			t.Fatalf("Reconcile failed: %v", err)
+		}
+
+		assertCRDExistsNotTerminating(ctx, t, c, storageBucketSpec.Name)
+		assertCRDExistsNotTerminating(ctx, t, c, pubsubTopicSpec.Name)
+		assertCRDDeleted(ctx, t, c, bigQueryDatasetSpec.Name)
+		mockRecorder.AssertEventRecordedContaining("ConfigConnector", controllers.ValidConfigConnectorNamespacedName, corev1.EventTypeNormal, k8s.CRDPruned, bigQueryDatasetSpec.Name, bigQueryDatasetSpec.Kind)
+		if count := mockRecorder.EventCountWithReason("ConfigConnector", controllers.ValidConfigConnectorNamespacedName, k8s.CRDPruned); count != 1 {
+			t.Errorf("expected exactly 1 CRDPruned event (for BigQueryDataset only), got %d", count)
+		}
+	})
+
+	t.Run("T8.5c_terminating concurrent ConfigConnector deletion setting DeletionTimestamp during Apply skips pruning", func(t *testing.T) {
+		ctx, cancel := context.WithCancel(envCtx)
+		defer cancel()
+		resetEnvTestCluster(ctx, t, c, allTestCRDSpecs...)
+
+		createCRDAndWait(ctx, t, c, makeKCCCRD(pubsubTopicSpec))
+		repoPath := createTempChannelRepo(t, makeKCCCRD(storageBucketSpec), makeKCCCRD(pubsubTopicSpec))
+
+		mockRecorder := testmocks.NewMockEventRecorder(t, mgr.GetScheme())
+		r := newTestReconcilerWithApplier(t, mgr, repoPath, mockRecorder, &mutatingApplier{
+			delegate: applier.DefaultApplier,
+			onApply: func(ctx context.Context) error {
+				var liveCC corev1beta1.ConfigConnector
+				if err := c.Get(ctx, controllers.ValidConfigConnectorNamespacedName, &liveCC); err != nil {
+					return err
+				}
+				if len(liveCC.Finalizers) == 0 {
+					return errors.New("expected operator finalizer on live ConfigConnector before deletion")
+				}
+				if err := c.Delete(ctx, &liveCC); err != nil {
+					return err
+				}
+				var checkCC corev1beta1.ConfigConnector
+				if err := c.Get(ctx, controllers.ValidConfigConnectorNamespacedName, &checkCC); err != nil {
+					return err
+				}
+				if checkCC.DeletionTimestamp.IsZero() {
+					return errors.New("expected non-zero DeletionTimestamp on terminating ConfigConnector")
+				}
+				return nil
+			},
+		})
+
+		cc := buildSingletonCC(k8s.ClusterMode, ptr.To(true), &corev1beta1.ResourceSettings{
+			Mode: corev1beta1.ResourceSettingsModeExclude,
+			Resources: []corev1beta1.ResourceFilter{
+				{Group: ptr.To(pubsubTopicSpec.Group), Kind: ptr.To(pubsubTopicSpec.Kind)},
+			},
+		})
+		if err := c.Create(ctx, cc); err != nil {
+			t.Fatalf("failed creating CC: %v", err)
+		}
+
+		if _, err := r.Reconcile(ctx, reconcile.Request{NamespacedName: controllers.ValidConfigConnectorNamespacedName}); err != nil {
+			t.Fatalf("Reconcile failed: %v", err)
+		}
+
+		assertCRDExistsNotTerminating(ctx, t, c, pubsubTopicSpec.Name)
+		mockRecorder.AssertNoEventWithReason("ConfigConnector", controllers.ValidConfigConnectorNamespacedName, k8s.CRDPruned)
+		mockRecorder.AssertNoEventWithReason("ConfigConnector", controllers.ValidConfigConnectorNamespacedName, k8s.CRDPruningSkipped)
+	})
+
+	t.Run("T8.5c_not_found concurrent ConfigConnector removal during Apply skips pruning cleanly", func(t *testing.T) {
+		ctx, cancel := context.WithCancel(envCtx)
+		defer cancel()
+		resetEnvTestCluster(ctx, t, c, allTestCRDSpecs...)
+
+		createCRDAndWait(ctx, t, c, makeKCCCRD(pubsubTopicSpec))
+		repoPath := createTempChannelRepo(t, makeKCCCRD(storageBucketSpec), makeKCCCRD(pubsubTopicSpec))
+
+		mockRecorder := testmocks.NewMockEventRecorder(t, mgr.GetScheme())
+		r := newTestReconcilerWithApplier(t, mgr, repoPath, mockRecorder, &mutatingApplier{
+			delegate: applier.DefaultApplier,
+			onApply: func(ctx context.Context) error {
+				var liveCC corev1beta1.ConfigConnector
+				if err := c.Get(ctx, controllers.ValidConfigConnectorNamespacedName, &liveCC); err != nil {
+					return err
+				}
+				liveCC.Finalizers = nil
+				if err := c.Update(ctx, &liveCC); err != nil {
+					return err
+				}
+				if err := c.Delete(ctx, &liveCC); err != nil {
+					return err
+				}
+				return wait.PollUntilContextTimeout(ctx, 25*time.Millisecond, 10*time.Second, true, func(ctx context.Context) (bool, error) {
+					var checkCC corev1beta1.ConfigConnector
+					return apierrors.IsNotFound(c.Get(ctx, controllers.ValidConfigConnectorNamespacedName, &checkCC)), nil
+				})
+			},
+		})
+
+		cc := buildSingletonCC(k8s.ClusterMode, ptr.To(true), &corev1beta1.ResourceSettings{
+			Mode: corev1beta1.ResourceSettingsModeExclude,
+			Resources: []corev1beta1.ResourceFilter{
+				{Group: ptr.To(pubsubTopicSpec.Group), Kind: ptr.To(pubsubTopicSpec.Kind)},
+			},
+		})
+		if err := c.Create(ctx, cc); err != nil {
+			t.Fatalf("failed creating CC: %v", err)
+		}
+
+		if _, err := r.Reconcile(ctx, reconcile.Request{NamespacedName: controllers.ValidConfigConnectorNamespacedName}); err != nil {
+			t.Fatalf("Reconcile failed: %v", err)
+		}
+
+		assertCRDExistsNotTerminating(ctx, t, c, pubsubTopicSpec.Name)
+		mockRecorder.AssertNoEventWithReason("ConfigConnector", controllers.ValidConfigConnectorNamespacedName, k8s.CRDPruned)
+		mockRecorder.AssertNoEventWithReason("ConfigConnector", controllers.ValidConfigConnectorNamespacedName, k8s.CRDPruningSkipped)
+	})
+
+	t.Run("T8.5d concurrent ConfigConnector mode switch cluster to namespaced during Apply honors active CCC union", func(t *testing.T) {
+		ctx, cancel := context.WithCancel(envCtx)
+		defer cancel()
+		resetEnvTestCluster(ctx, t, c, allTestCRDSpecs...)
+
+		testcontroller.EnsureNamespaceExists(c, "ns-a")
+		ccc := buildCCC("ns-a", &corev1beta1.ResourceSettings{
+			Mode: corev1beta1.ResourceSettingsModeInclude,
+			Resources: []corev1beta1.ResourceFilter{
+				{Group: ptr.To(pubsubTopicSpec.Group), Kind: ptr.To(pubsubTopicSpec.Kind)},
+			},
+		})
+		if err := c.Create(ctx, ccc); err != nil {
+			t.Fatalf("failed creating CCC: %v", err)
+		}
+
+		createCRDAndWait(ctx, t, c, makeKCCCRD(pubsubTopicSpec))
+		createCRDAndWait(ctx, t, c, makeKCCCRD(bigQueryDatasetSpec))
+		repoPath := createTempChannelRepo(t, makeKCCCRD(storageBucketSpec), makeKCCCRD(pubsubTopicSpec), makeKCCCRD(bigQueryDatasetSpec))
+
+		mockRecorder := testmocks.NewMockEventRecorder(t, mgr.GetScheme())
+		r := newTestReconcilerWithApplier(t, mgr, repoPath, mockRecorder, &mutatingApplier{
+			delegate: applier.DefaultApplier,
+			onApply: func(ctx context.Context) error {
+				var liveCC corev1beta1.ConfigConnector
+				if err := c.Get(ctx, controllers.ValidConfigConnectorNamespacedName, &liveCC); err != nil {
+					return err
+				}
+				liveCC.Spec.Mode = k8s.NamespacedMode
+				liveCC.Spec.GoogleServiceAccount = ""
+				return c.Update(ctx, &liveCC)
+			},
+		})
+
+		cc := buildSingletonCC(k8s.ClusterMode, ptr.To(true), &corev1beta1.ResourceSettings{
+			Mode: corev1beta1.ResourceSettingsModeInclude,
+			Resources: []corev1beta1.ResourceFilter{
+				{Group: ptr.To(storageBucketSpec.Group), Kind: ptr.To(storageBucketSpec.Kind)},
+			},
+		})
+		if err := c.Create(ctx, cc); err != nil {
+			t.Fatalf("failed creating CC: %v", err)
+		}
+
+		if _, err := r.Reconcile(ctx, reconcile.Request{NamespacedName: controllers.ValidConfigConnectorNamespacedName}); err != nil {
+			t.Fatalf("Reconcile failed: %v", err)
+		}
+
+		assertCRDExistsNotTerminating(ctx, t, c, storageBucketSpec.Name)
+		assertCRDExistsNotTerminating(ctx, t, c, pubsubTopicSpec.Name)
+		assertCRDDeleted(ctx, t, c, bigQueryDatasetSpec.Name)
+		mockRecorder.AssertEventRecordedContaining("ConfigConnector", controllers.ValidConfigConnectorNamespacedName, corev1.EventTypeNormal, k8s.CRDPruned, bigQueryDatasetSpec.Name, bigQueryDatasetSpec.Kind)
+		if count := mockRecorder.EventCountWithReason("ConfigConnector", controllers.ValidConfigConnectorNamespacedName, k8s.CRDPruned); count != 1 {
+			t.Errorf("expected exactly 1 CRDPruned event (for BigQueryDataset only), got %d", count)
+		}
+	})
+
+	t.Run("T8.5e concurrent ConfigConnectorContext creation during Apply preserves newly included CRD", func(t *testing.T) {
+		ctx, cancel := context.WithCancel(envCtx)
+		defer cancel()
+		resetEnvTestCluster(ctx, t, c, allTestCRDSpecs...)
+
+		testcontroller.EnsureNamespaceExists(c, "ns-a")
+		createCRDAndWait(ctx, t, c, makeKCCCRD(pubsubTopicSpec))
+		createCRDAndWait(ctx, t, c, makeKCCCRD(bigQueryDatasetSpec))
+		repoPath := createTempChannelRepo(t, makeKCCCRD(storageBucketSpec), makeKCCCRD(pubsubTopicSpec), makeKCCCRD(bigQueryDatasetSpec))
+
+		mockRecorder := testmocks.NewMockEventRecorder(t, mgr.GetScheme())
+		r := newTestReconcilerWithApplier(t, mgr, repoPath, mockRecorder, &mutatingApplier{
+			delegate: applier.DefaultApplier,
+			onApply: func(ctx context.Context) error {
+				ccc := buildCCC("ns-a", &corev1beta1.ResourceSettings{
+					Mode: corev1beta1.ResourceSettingsModeInclude,
+					Resources: []corev1beta1.ResourceFilter{
+						{Group: ptr.To(pubsubTopicSpec.Group), Kind: ptr.To(pubsubTopicSpec.Kind)},
+					},
+				})
+				return c.Create(ctx, ccc)
+			},
+		})
+
+		cc := buildSingletonCC(k8s.NamespacedMode, ptr.To(true), &corev1beta1.ResourceSettings{
+			Mode: corev1beta1.ResourceSettingsModeInclude,
+			Resources: []corev1beta1.ResourceFilter{
+				{Group: ptr.To(storageBucketSpec.Group), Kind: ptr.To(storageBucketSpec.Kind)},
+			},
+		})
+		if err := c.Create(ctx, cc); err != nil {
+			t.Fatalf("failed creating CC: %v", err)
+		}
+
+		if _, err := r.Reconcile(ctx, reconcile.Request{NamespacedName: controllers.ValidConfigConnectorNamespacedName}); err != nil {
+			t.Fatalf("Reconcile failed: %v", err)
+		}
+
+		assertCRDExistsNotTerminating(ctx, t, c, storageBucketSpec.Name)
+		assertCRDExistsNotTerminating(ctx, t, c, pubsubTopicSpec.Name)
+		assertCRDDeleted(ctx, t, c, bigQueryDatasetSpec.Name)
+		mockRecorder.AssertEventRecordedContaining("ConfigConnector", controllers.ValidConfigConnectorNamespacedName, corev1.EventTypeNormal, k8s.CRDPruned, bigQueryDatasetSpec.Name, bigQueryDatasetSpec.Kind)
+		if count := mockRecorder.EventCountWithReason("ConfigConnector", controllers.ValidConfigConnectorNamespacedName, k8s.CRDPruned); count != 1 {
+			t.Errorf("expected exactly 1 CRDPruned event (for BigQueryDataset only), got %d", count)
+		}
 	})
 }
