@@ -5,6 +5,7 @@
 [recursive_type] package=apis/bigtable/v1alpha1: Type -> Type_Array -> Type
 [recursive_type] package=apis/bigtable/v1alpha1: Type -> Type_Map -> Type
 [recursive_type] package=apis/bigtable/v1alpha1: Type -> Type_Struct -> Type_Struct_Field -> Type
+[recursive_type] package=apis/bigtable/v1alpha1: TypeObservedState -> Type_AggregateObservedState -> TypeObservedState
 [recursive_type] package=apis/bigtable/v1alpha1: TypeObservedState -> Type_ArrayObservedState -> TypeObservedState
 [recursive_type] package=apis/bigtable/v1alpha1: TypeObservedState -> Type_MapObservedState -> TypeObservedState
 [recursive_type] package=apis/bigtable/v1alpha1: TypeObservedState -> Type_StructObservedState -> Type_Struct_FieldObservedState -> TypeObservedState

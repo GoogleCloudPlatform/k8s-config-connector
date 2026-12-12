@@ -24,6 +24,7 @@ package v1alpha1
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/identity"
@@ -79,29 +80,19 @@ func getIdentityFromBigtableSnapshotSpec(ctx context.Context, reader client.Read
 		return nil, fmt.Errorf("cannot resolve resource ID: %w", err)
 	}
 
-	projectID, err := refs.ResolveProjectID(ctx, reader, obj)
-	if err != nil {
-		return nil, fmt.Errorf("cannot resolve project: %w", err)
+	if obj.Spec.ParentRef == nil {
+		return nil, fmt.Errorf("spec.parentRef is required")
 	}
-
-	// +kcc:guess reason=identity-root-unknown
-	instance := ""
-	if instance == "" {
-		return nil, fmt.Errorf("cannot resolve instance for BigtableSnapshot")
+	parentRef := *obj.Spec.ParentRef
+	if err := parentRef.Normalize(ctx, reader, obj.GetNamespace()); err != nil {
+		return nil, fmt.Errorf("resolving spec.parentRef: %w", err)
 	}
-
-	// +kcc:guess reason=identity-root-unknown
-	cluster := ""
-	if cluster == "" {
-		return nil, fmt.Errorf("cannot resolve cluster for BigtableSnapshot")
+	parsed := &BigtableSnapshotIdentity{}
+	if err := parsed.FromExternal(strings.TrimSuffix(parentRef.GetExternal(), "/") + "/snapshots" + "/" + resourceID); err != nil {
+		return nil, fmt.Errorf("parsing spec.parentRef external=%q: %w", parentRef.GetExternal(), err)
 	}
-
-	return &BigtableSnapshotIdentity{
-		Project:  projectID,
-		Instance: instance,
-		Cluster:  cluster,
-		Snapshot: resourceID,
-	}, nil
+	parsed.Snapshot = resourceID
+	return parsed, nil
 }
 
 func (obj *BigtableSnapshot) GetIdentity(ctx context.Context, reader client.Reader) (identity.Identity, error) {

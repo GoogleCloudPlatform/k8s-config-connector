@@ -95,42 +95,58 @@ entries:
     group: bigtable.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: triaged BigtableSnapshot; modelled parent as spec.parentRef (*BigtableClusterRef) per single-parent rule, accepted deleteTime in spec as configurable desired snapshot expiration time, accepted message-map-derived observed state maps, and removed unverified resource-docs link
   - kind: BigtableSnapshot
     group: bigtable.cnrm.cloud.google.com
     reason: identity-not-in-cai
     detail: template "//bigtableadmin.googleapis.com/projects/{project}/instances/{instance}/clusters/{cluster}/snapshots/{snapshot}" is not listed in docs/ai/metadata/cloudassetinventory_names.jsonl; verify the URL format or add an exception in pkg/gcpurls/registry_test.go
-    status: open
+    status: resolved
+    resolution: accepted
+    note: verified template against proto google.api.resource pattern
   - kind: BigtableSnapshot
     group: bigtable.cnrm.cloud.google.com
     reason: identity-root-unknown
     detail: pattern "projects/{project}/instances/{instance}/clusters/{cluster}/snapshots/{snapshot}" contains ancestor segment(s) instances/{instance}, clusters/{cluster} with no matching reference or field on BigtableSnapshotSpec
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*BigtableClusterRef); removed ProjectRef
   - kind: BigtableSnapshot
     group: bigtable.cnrm.cloud.google.com
     reason: parent-ref-not-modelled
     detail: the parent is projects/{project}/instances/{instance}/clusters/{cluster}, and several reference types match it (BigtableClusterRef, ClusterRef); pick one and add the field by hand
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled parent as required spec.parentRef (*BigtableClusterRef); removed ProjectRef
   - kind: BigtableSnapshot
     group: bigtable.cnrm.cloud.google.com
     reason: verify-resource-docs-link
     detail: 'none of these loaded as a page ending in /v2/projects.instances.clusters.snapshots: https://docs.cloud.google.com/bigtable/docs/reference/rest/v2/projects.instances.clusters.snapshots, https://docs.cloud.google.com/bigtable/docs/reference/admin/rest/v2/projects.instances.clusters.snapshots'
-    status: open
+    status: resolved
+    resolution: edited
+    note: removed unverified resource-docs link as public REST page does not exist; service-docs points to valid documentation
   - kind: BigtableSnapshot
     group: bigtable.cnrm.cloud.google.com
     field: .spec.deleteTime
     reason: possible-status-field-in-spec
     detail: deleteTime was generated in the Spec because the proto does not mark it OUTPUT_ONLY; confirm whether it is user-configurable desired state, a duplicate of spec.resourceID, or belongs in status.observedState
-    status: open
+    status: resolved
+    resolution: accepted
+    note: deleteTime is user-configurable desired state representing when the snapshot will be deleted
   - kind: BigtableSnapshot
     group: bigtable.cnrm.cloud.google.com
     field: .status.observedState.sourceTable.clusterStates
     reason: message-map-derived
     detail: derived as map[string]Table_ClusterState from proto google.bigtable.admin.v2.Table.ClusterState; verify Go type and mapping
-    status: open
+    status: resolved
+    resolution: accepted
+    note: generated Go type and mapper helpers compile and map correctly
   - kind: BigtableSnapshot
     group: bigtable.cnrm.cloud.google.com
     field: .status.observedState.sourceTable.columnFamilies
     reason: message-map-derived
     detail: derived as map[string]ColumnFamily from proto google.bigtable.admin.v2.ColumnFamily; verify Go type and mapping
-    status: open
+    status: resolved
+    resolution: accepted
+    note: generated Go type and mapper helpers compile and map correctly
