@@ -2147,9 +2147,6 @@
 [missing_field] crd=cloudbuildconnections.cloudbuild.cnrm.cloud.google.com version=v1alpha1: field ".spec.gitlabConfig.serviceDirectoryConfig.serviceRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=cloudbuildconnections.cloudbuild.cnrm.cloud.google.com version=v1alpha1: field ".spec.gitlabConfig.sslCA" is not set in unstructured objects
 [missing_field] crd=cloudbuildconnections.cloudbuild.cnrm.cloud.google.com version=v1alpha1: field ".spec.gitlabConfig.webhookSecretSecretVersionRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=cloudbuildrepositories.cloudbuild.cnrm.cloud.google.com version=v1alpha1: field ".spec.annotations" is not set in unstructured objects
-[missing_field] crd=cloudbuildrepositories.cloudbuild.cnrm.cloud.google.com version=v1alpha1: field ".spec.parentRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=cloudbuildrepositories.cloudbuild.cnrm.cloud.google.com version=v1alpha1: field ".spec.remoteURI" is not set in unstructured objects
 [missing_field] crd=cloudchannelchannelpartnerlinks.cloudchannel.cnrm.cloud.google.com version=v1alpha1: field ".spec.linkState" is not set in unstructured objects
 [missing_field] crd=cloudchannelchannelpartnerlinks.cloudchannel.cnrm.cloud.google.com version=v1alpha1: field ".spec.resellerCloudIdentityID" is not set in unstructured objects
 [missing_field] crd=cloudchannelchannelpartnerrepricingconfigs.cloudchannel.cnrm.cloud.google.com version=v1alpha1: field ".spec.repricingConfig.adjustment.percentageAdjustment.percentage.value" is not set in unstructured objects
