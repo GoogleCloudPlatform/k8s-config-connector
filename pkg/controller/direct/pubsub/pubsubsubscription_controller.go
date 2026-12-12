@@ -23,6 +23,7 @@ package pubsub
 import (
 	"context"
 	"fmt"
+	"math"
 	"strings"
 	"time"
 
@@ -318,6 +319,17 @@ func compareSubscription(ctx context.Context, actual, desired *pb.Subscription) 
 		if obj.MessageRetentionDuration == nil {
 			obj.MessageRetentionDuration = &durationpb.Duration{
 				Seconds: 3600 * 24 * 7,
+			}
+		}
+		if obj.CloudStorageConfig != nil {
+			obj.CloudStorageConfig.State = pb.CloudStorageConfig_STATE_UNSPECIFIED
+			if obj.CloudStorageConfig.MaxDuration == nil {
+				obj.CloudStorageConfig.MaxDuration = &durationpb.Duration{
+					Seconds: 300,
+				}
+			}
+			if secs := obj.CloudStorageConfig.MaxDuration.Seconds; secs > 0 && secs <= math.MaxInt32 && int64(obj.AckDeadlineSeconds) < secs {
+				obj.AckDeadlineSeconds = int32(secs)
 			}
 		}
 	}

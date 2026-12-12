@@ -74,6 +74,9 @@ var realGCPSkipFixtures = map[string]bool{
 	"tags/v1beta1/tagstagkey/tagkeyprojectautogen":                     true,
 	"compute/v1beta1/computeurlmap/globalcomputeurlmapredirect":        true,
 	"compute/v1beta1/computeurlmap/globalcomputeurlmapredirect-direct": true,
+	// Existing _http.log predates the mockpubsub UpdateSubscription fix and recorded
+	// textConfig: {} instead of avroConfig: {}; re-record against real GCP to re-enable.
+	"pubsub/v1beta1/pubsubsubscription/pubsubsubscription-cloudstorage": true,
 }
 
 func TestGoldenLogAlignment(t *testing.T) {
