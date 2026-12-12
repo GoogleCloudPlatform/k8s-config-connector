@@ -15,13 +15,11 @@
 // API sources for RedisAuthToken, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/e7513c828b8db536fa12fc5493d541f323aedf90/google/cloud/redis/cluster/v1/cloud_redis_cluster.proto
 // +kcc:source:service-docs=https://cloud.google.com/memorystore/docs/redis/
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/memorystore/docs/redis/reference/rest/v1/projects.locations.clusters.tokenAuthUsers.authTokens
+// +kcc:source:resource-docs=https://cloud.google.com/memorystore/docs/cluster/reference/rest/v1/projects.locations.clusters.tokenAuthUsers.authTokens
 
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -32,15 +30,10 @@ var RedisAuthTokenGVK = GroupVersion.WithKind("RedisAuthToken")
 // +kcc:spec:proto=google.cloud.redis.cluster.v1.AuthToken
 // +kcc:required-from-proto
 type RedisAuthTokenSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
-
-	// A reference to the projects/{project}/locations/{location}/clusters/{cluster}/tokenAuthUsers/{token_auth_user} this resource belongs to.
-	// +kcc:guess
-	// TokenAuthUserRef *RedisTokenAuthUserRef `json:"tokenAuthUserRef,omitempty"`
+	// The RedisTokenAuthUser this RedisAuthToken is created under.
+	// +required
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="parentRef is immutable"
+	ParentRef *RedisTokenAuthUserRef `json:"parentRef"`
 
 	// The RedisAuthToken name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`

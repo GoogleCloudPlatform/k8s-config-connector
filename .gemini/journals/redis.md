@@ -51,6 +51,17 @@
   5. Added `RedisAuthToken` in alphabetical order to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
   6. Synchronized golden file `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
 
+### [2026-12-12] Triaging judgement queue and finalizing KRM types and identity for RedisAuthToken
+- **Context**: Triaged `apis/redis/judgement_queue.yaml` and finalized direct KRM types, identity, and references for `RedisAuthToken` (Step 1b).
+- **Learnings & Observations**:
+  1. `RedisAuthToken` is a child resource under `RedisTokenAuthUser` (`projects/{project}/locations/{location}/clusters/{cluster}/tokenAuthUsers/{token_auth_user}/authTokens/{auth_token}`).
+  2. Following `go/kcc-oneparent`, replaced `ProjectRef`, `Location`, and the guessed `TokenAuthUserRef` with a single immutable, required `ParentRef *RedisTokenAuthUserRef` with CEL rule `self == oldSelf`.
+  3. Re-ran `./apis/redis/generate.sh`, which automatically updated `redisauthtoken_identity.generated.go` to extract parent components from `spec.parentRef`, regenerated CRD schemas, and updated deepcopy code.
+  4. Verified working resource-docs URL: `https://cloud.google.com/memorystore/docs/cluster/reference/rest/v1/projects.locations.clusters.tokenAuthUsers.authTokens`.
+  5. Resolved all 5 entries in `apis/redis/judgement_queue.yaml` for `RedisAuthToken` (`untriaged-bulk-generation`, `identity-root-unknown`, `verify-resource-docs-link`, `location-or-parent-ref`, `parent-ref-guessed`).
+  6. Synchronized `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+
+
 
 
 

@@ -61,11 +61,9 @@ spec:
           spec:
             description: RedisAuthTokenSpec defines the desired state of RedisAuthToken
             properties:
-              location:
-                description: The location of this resource.
-                type: string
-              projectRef:
-                description: The project that this resource belongs to.
+              parentRef:
+                description: The RedisTokenAuthUser this RedisAuthToken is created
+                  under.
                 oneOf:
                 - not:
                     required:
@@ -82,27 +80,25 @@ spec:
                   - external
                 properties:
                   external:
-                    description: The `projectID` field of a project, when not managed
-                      by Config Connector.
-                    type: string
-                  kind:
-                    description: The kind of the Project resource; optional but must
-                      be `Project` if provided.
+                    description: A reference to an externally managed RedisTokenAuthUser
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/clusters/{{clusterID}}/tokenAuthUsers/{{tokenAuthUserID}}".
                     type: string
                   name:
-                    description: The `name` field of a `Project` resource.
+                    description: The name of a RedisTokenAuthUser resource.
                     type: string
                   namespace:
-                    description: The `namespace` field of a `Project` resource.
+                    description: The namespace of a RedisTokenAuthUser resource.
                     type: string
                 type: object
+                x-kubernetes-validations:
+                - message: parentRef is immutable
+                  rule: self == oldSelf
               resourceID:
                 description: The RedisAuthToken name. If not given, the metadata.name
                   will be used.
                 type: string
             required:
-            - location
-            - projectRef
+            - parentRef
             type: object
           status:
             description: RedisAuthTokenStatus defines the config connector machine
