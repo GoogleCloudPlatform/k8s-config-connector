@@ -53,6 +53,13 @@ func (s *AppHubV1Service) GetService(ctx context.Context, req *pb.GetServiceRequ
 }
 
 func (s *AppHubV1Service) CreateService(ctx context.Context, req *pb.CreateServiceRequest) (*longrunningpb.Operation, error) {
+	if req.ServiceId == "" {
+		return nil, status.Errorf(codes.InvalidArgument, "service_id is required")
+	}
+	if req.Service == nil {
+		return nil, status.Errorf(codes.InvalidArgument, "service is required")
+	}
+
 	reqName := req.Parent + "/services/" + req.ServiceId
 	name, err := s.parseServiceName(reqName)
 	if err != nil {
