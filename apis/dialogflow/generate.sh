@@ -106,6 +106,7 @@ ${CONTROLLERBUILDER} generate-identity \
   --api-version dialogflow.cnrm.cloud.google.com/v1alpha1 \
   --resource DialogflowConversationModel:ConversationModel \
   --resource DialogflowConversationProfile:ConversationProfile \
+  --pattern DialogflowConversationModel=projects/{project}/locations/{location}/conversationModels/{conversationModel} \
   --pattern DialogflowConversationProfile=projects/{project}/locations/{location}/conversationProfiles/{conversationProfile}
 
 ${CONTROLLERBUILDER} generate-types \

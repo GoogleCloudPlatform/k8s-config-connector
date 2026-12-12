@@ -1889,16 +1889,6 @@ type InputConfig struct {
 	GCSSource *GCSSources `json:"gcsSource,omitempty"`
 }
 
-// +kcc:proto=google.cloud.dialogflow.v2.InputDataset
-type InputDataset struct {
-	// Required. ConversationDataset resource name. Format:
-	//  `projects/<Project ID>/locations/<Location
-	//  ID>/conversationDatasets/<Conversation Dataset ID>`
-	// +kcc:proto:field=google.cloud.dialogflow.v2.InputDataset.dataset
-	// +required
-	Dataset *string `json:"dataset,omitempty"`
-}
-
 // +kcc:proto=google.cloud.dialogflow.v2.LoggingConfig
 type LoggingConfig struct {
 	// Whether to log conversation events like
