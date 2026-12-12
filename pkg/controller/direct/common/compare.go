@@ -113,6 +113,19 @@ func equalListOrMapIgnoringNonComparedFields(fd protoreflect.FieldDescriptor, aV
 		}
 		return true
 	}
+	if fd.IsList() {
+		aList := aVal.List()
+		bList := bVal.List()
+		if aList.Len() != bList.Len() {
+			return false
+		}
+		for i := 0; i < aList.Len(); i++ {
+			if !aList.Get(i).Equal(bList.Get(i)) {
+				return false
+			}
+		}
+		return true
+	}
 	if fd.IsMap() && fd.MapValue().Kind() == protoreflect.MessageKind {
 		aMap := aVal.Map()
 		bMap := bVal.Map()
@@ -130,6 +143,26 @@ func equalListOrMapIgnoringNonComparedFields(fd protoreflect.FieldDescriptor, aV
 			clearNonComparedProtoFields(aElem.ProtoReflect())
 			clearNonComparedProtoFields(bElem.ProtoReflect())
 			if !proto.Equal(aElem, bElem) {
+				equal = false
+				return false
+			}
+			return true
+		})
+		return equal
+	}
+	if fd.IsMap() {
+		aMap := aVal.Map()
+		bMap := bVal.Map()
+		if aMap.Len() != bMap.Len() {
+			return false
+		}
+		equal := true
+		aMap.Range(func(k protoreflect.MapKey, aElemVal protoreflect.Value) bool {
+			if !bMap.Has(k) {
+				equal = false
+				return false
+			}
+			if !aElemVal.Equal(bMap.Get(k)) {
 				equal = false
 				return false
 			}
@@ -311,10 +344,18 @@ func fieldHasChanged(ctx context.Context, fieldPath string, desired protoreflect
 		return nil
 	}
 	fd := actual.Descriptor().Fields().ByName(protoreflect.Name(fieldPath))
-	if fd != nil && fd.Kind() == protoreflect.MessageKind && !fd.IsMap() && !fd.IsList() {
-		if actualValue.IsValid() && desiredValue.IsValid() {
-			if proto.Equal(actualValue.Message().Interface(), desiredValue.Message().Interface()) {
-				return nil
+	if fd != nil {
+		if fd.IsList() || fd.IsMap() {
+			if actualValue.IsValid() && desiredValue.IsValid() {
+				if equalListOrMapIgnoringNonComparedFields(fd, desiredValue, actualValue) {
+					return nil
+				}
+			}
+		} else if fd.Kind() == protoreflect.MessageKind {
+			if actualValue.IsValid() && desiredValue.IsValid() {
+				if proto.Equal(actualValue.Message().Interface(), desiredValue.Message().Interface()) {
+					return nil
+				}
 			}
 		}
 	}
