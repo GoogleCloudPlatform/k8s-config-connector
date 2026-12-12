@@ -64,6 +64,7 @@ failover:
   secondaryLocation: string
 ignoreIdleSlots: boolean
 location: string
+maxSlots: integer
 projectRef:
   external: string
   kind: string
@@ -74,6 +75,7 @@ reservationGroupRef:
   name: string
   namespace: string
 resourceID: string
+scalingMode: string
 schedulingPolicy:
   concurrency: integer
   maxSlots: integer
@@ -177,6 +179,25 @@ Immutable.</p>
     </tr>
     <tr>
         <td>
+            <p><code>maxSlots</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">integer</code></p>
+            <p>Optional. The overall max slots for the reservation, covering slotCapacity
+(baseline), idle slots (if ignoreIdleSlots is false), and scaled slots.
+Capping a reservation's idle slot usage is best effort and its usage may
+exceed the maxSlots value; however, autoscale.currentSlots will never
+exceed maxSlots - slotCapacity.
+
+Must be set together with scalingMode, must be strictly greater than
+slotCapacity, and is mutually exclusive with autoscale.
+Setting maxSlots to 0 (or unsetting both maxSlots and scalingMode) disables
+the maxSlots feature.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
             <p><code>projectRef</code></p>
             <p><i>Required</i></p>
         </td>
@@ -273,6 +294,22 @@ Immutable.</p>
         <td>
             <p><code class="apitype">string</code></p>
             <p>Immutable. Optional. The BigQuery Reservation ID used for resource creation or acquisition. It must only contain lower case alphanumeric characters or dashes. It must start with a letter and must not end with a dash. Its maximum length is 64 characters. For creation: If specified, this value is used as the Reservation ID. If not provided, a UUID will be generated and assigned as the Reservation ID. For acquisition: This field must be provided to identify the Reservation resource to acquire.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>scalingMode</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Optional. The scaling mode for the reservation, which determines how the
+reservation scales up and down. Must be set together with maxSlots.
+
+Valid values:
+- AUTOSCALE_ONLY: scales up only using autoscaling (requires ignoreIdleSlots: true).
+- IDLE_SLOTS_ONLY: scales up only using idle slots (requires ignoreIdleSlots: false).
+- ALL_SLOTS: scales up using idle slots first, then autoscaling (requires ignoreIdleSlots: false).</p>
         </td>
     </tr>
     <tr>
