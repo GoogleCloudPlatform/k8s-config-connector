@@ -67,3 +67,21 @@
   6. Resolved all 5 open entries for `AppHubWorkload` in `apis/apphub/judgement_queue.yaml` with `resolution: edited`.
 - **Impact**: AppHubWorkload types and CRD follow single-parent and reference conventions, fuzzer roundtrips cleanly, and all apichecks tests pass.
 
+### 2026-12-12 AppHubService Judgement Queue Triage & KRM Types Finalization
+- **Context**: Greenfield direct KRM types finalization and judgement queue triage for AppHubService (GVK: `apphub.cnrm.cloud.google.com/v1alpha1`, Kind: `AppHubService`, Issue #17927).
+- **Problem**:
+  1. `AppHubService` is a child resource of `AppHubApplication` with URL pattern `projects/{project}/locations/{location}/applications/{application}/services/{service}`.
+  2. `judgement_queue.yaml` flagged `identity-root-unknown`, `parent-ref-not-modelled`, and `location-or-parent-ref`. Spec had separate `ProjectRef` and `Location` instead of a single `spec.parentRef`.
+  3. The parent resource `AppHubApplication` (`apphub.cnrm.cloud.google.com/v1beta1`) already has `ApplicationRef` in `apis/apphub/v1beta1/apphubapplication_reference.go`, but it lacked implementation of `refsv1beta1.Ref` methods (`GetGVK`, `GetNamespacedName`, `GetExternal`, `SetExternal`, `ValidateExternal`, `Normalize`) and registration with `refsv1beta1.Register`.
+  4. `.spec.discoveredService` was flagged as `authoritative-proto-reference` (referencing `AppHubDiscoveredService`). Modeling it as a reference requires field name ending in `Ref` (`discoveredServiceRef`) with `json:"discoveredServiceRef,omitempty"` to pass `TestMissingRefs`.
+  5. Changing `.spec.discoveredService` from a primitive string to a reference required custom mapper methods `AppHubServiceSpec_v1alpha1_FromProto` and `AppHubServiceSpec_v1alpha1_ToProto` to map between string in proto and `DiscoveredServiceRef.External`.
+- **Solution**:
+  1. Updated `ApplicationRef` in `apis/apphub/v1beta1/apphubapplication_reference.go` to implement `refsv1beta1.Ref` and registered it via `refsv1beta1.Register(&ApplicationRef{}, &AppHubApplication{})`.
+  2. Replaced `ProjectRef` and `Location` in `AppHubServiceSpec` with required, immutable `spec.parentRef` (`*apphubv1beta1.ApplicationRef`).
+  3. Modeled `DiscoveredService` on `AppHubServiceSpec` as `DiscoveredService *DiscoveredServiceRef` with JSON tag `discoveredServiceRef,omitempty`.
+  4. Implemented `AppHubServiceSpec_v1alpha1_FromProto` and `AppHubServiceSpec_v1alpha1_ToProto` in `pkg/controller/direct/apphub/apphubservice_mapper.go`.
+  5. Re-ran `./apis/apphub/generate.sh`, updating CRD and generating `apphubservice_identity.generated.go`.
+  6. Added comprehensive unit tests in `apis/apphub/v1alpha1/apphubservice_identity_test.go` covering `FromExternal`, `ParentString`, `Host`, and `GetIdentity` (including `status.externalRef` drift checking).
+  7. Resolved all 5 open entries for `AppHubService` in `apis/apphub/judgement_queue.yaml`.
+- **Impact**: `AppHubService` types conform cleanly to KCC direct standards with single parentRef and DiscoveredService reference; all unit tests, linters, and apichecks pass.
+

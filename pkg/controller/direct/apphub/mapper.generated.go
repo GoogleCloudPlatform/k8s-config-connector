@@ -300,6 +300,7 @@ func AppHubServiceProjectAttachmentSpec_v1alpha1_ToProto(mapCtx *direct.MapConte
 	return out
 }
 
+/* found existing non-generated mapping function "AppHubServiceSpec_v1alpha1_FromProto", skipping
 func AppHubServiceSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Service) *krmapphubv1alpha1.AppHubServiceSpec {
 	if in == nil {
 		return nil
@@ -312,7 +313,9 @@ func AppHubServiceSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Serv
 	out.DiscoveredService = direct.LazyPtr(in.GetDiscoveredService())
 	return out
 }
+*/
 
+/* found existing non-generated mapping function "AppHubServiceSpec_v1alpha1_ToProto", skipping
 func AppHubServiceSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmapphubv1alpha1.AppHubServiceSpec) *pb.Service {
 	if in == nil {
 		return nil
@@ -322,9 +325,10 @@ func AppHubServiceSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmapphub
 	out.DisplayName = direct.ValueOf(in.DisplayName)
 	out.Description = direct.ValueOf(in.Description)
 	out.Attributes = Attributes_v1alpha1_ToProto(mapCtx, in.Attributes)
-	out.DiscoveredService = direct.ValueOf(in.DiscoveredService)
+	out.DiscoveredService = AppHubServiceSpec_DiscoveredService_ToProto(mapCtx, in.DiscoveredService)
 	return out
 }
+*/
 
 func AppHubWorkloadObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Workload) *krmapphubv1alpha1.AppHubWorkloadObservedState {
 	if in == nil {
