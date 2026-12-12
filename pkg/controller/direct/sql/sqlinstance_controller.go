@@ -1127,6 +1127,17 @@ func (a *sqlInstanceAdapter) pollForLROCompletion(ctx context.Context, op *api.O
 		log.V(2).Info("polling", "op", op)
 
 		if op.Status == "DONE" {
+			if op.Error != nil && len(op.Error.Errors) > 0 {
+				var errMsgs []string
+				for _, opErr := range op.Error.Errors {
+					if opErr.Code != "" {
+						errMsgs = append(errMsgs, fmt.Sprintf("%s: %s", opErr.Code, opErr.Message))
+					} else {
+						errMsgs = append(errMsgs, opErr.Message)
+					}
+				}
+				return fmt.Errorf("SQLInstance %s %s operation %s failed: %s", a.resourceID, verb, opName, strings.Join(errMsgs, "; "))
+			}
 			break
 		}
 		if err := gax.Sleep(ctx, pollingBackoff.Pause()); err != nil {

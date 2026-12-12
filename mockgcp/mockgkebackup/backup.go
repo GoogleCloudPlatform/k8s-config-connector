@@ -52,6 +52,14 @@ func (s *BackupForGKEV1) GetBackup(ctx context.Context, req *pb.GetBackupRequest
 		return nil, err
 	}
 
+	if obj.State != pb.Backup_FAILED {
+		obj.State = pb.Backup_SUCCEEDED
+		obj.StateReason = "Backup succeeded."
+		if err := s.storage.Update(ctx, fqn, obj); err != nil {
+			return nil, err
+		}
+	}
+
 	return obj, nil
 }
 

@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
@@ -1435,6 +1436,50 @@ X-Xss-Protection: 0
 
 ---
 
+GET https://gkebackup.googleapis.com/v1/projects/${projectId}/locations/us-central1/backupPlans/gkebackupbackupplan-minimal-${uniqueId}/backups/gkebackupbackup-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FbackupPlans%2Fgkebackupbackupplan-minimal-${uniqueId}%2Fbackups%2Fgkebackupbackup-minimal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "allNamespaces": true,
+  "clusterMetadata": {
+    "backupCrdVersions": {
+      "backupjobs.gkebackup.gke.io": "v1",
+      "protectedapplicationgroups.gkebackup.gke.io": "v1",
+      "protectedapplications.gkebackup.gke.io": "v1",
+      "restorejobs.gkebackup.gke.io": "v1"
+    },
+    "cluster": "projects/${projectId}/locations/us-central1/clusters/containercluster-minimal-${uniqueId}",
+    "gkeVersion": "v1.31.6-gke.1020000",
+    "k8sVersion": "1.31"
+  },
+  "containsSecrets": true,
+  "containsVolumeData": true,
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "deleteLockExpireTime": "2024-04-01T12:34:56.123456Z",
+  "description": "test dependent backup",
+  "etag": "abcdef0123A=",
+  "manual": true,
+  "name": "projects/${projectId}/locations/us-central1/backupPlans/gkebackupbackupplan-minimal-${uniqueId}/backups/gkebackupbackup-minimal-${uniqueId}",
+  "state": 3,
+  "stateReason": "Backup succeeded.",
+  "uid": "111111111111111111111",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
 GET https://gkebackup.googleapis.com/v1/projects/${projectId}/locations/us-central1/restorePlans/gkebackuprestoreplan-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
@@ -1679,6 +1724,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: UPDATE
 GET https://gkebackup.googleapis.com/v1/projects/${projectId}/locations/us-central1/restorePlans/gkebackuprestoreplan-minimal-${uniqueId}/restores/gkebackuprestore-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
@@ -1804,6 +1850,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 GET https://gkebackup.googleapis.com/v1/projects/${projectId}/locations/us-central1/restorePlans/gkebackuprestoreplan-minimal-${uniqueId}/restores/gkebackuprestore-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
@@ -2040,8 +2087,8 @@ X-Xss-Protection: 0
   "etag": "abcdef0123A=",
   "manual": true,
   "name": "projects/${projectId}/locations/us-central1/backupPlans/gkebackupbackupplan-minimal-${uniqueId}/backups/gkebackupbackup-minimal-${uniqueId}",
-  "state": 2,
-  "stateReason": "Starting to back up Kubernetes resources",
+  "state": 3,
+  "stateReason": "Backup succeeded.",
   "uid": "111111111111111111111",
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }

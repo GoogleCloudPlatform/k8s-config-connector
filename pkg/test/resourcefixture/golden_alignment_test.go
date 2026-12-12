@@ -880,6 +880,12 @@ func normalizeRepresentation(obj interface{}) interface{} {
 			delete(v, "state")
 		}
 
+		// GKEBackup Backup state field normalization due to async state transitions in real GCP
+		if _, ok := v["deleteLockExpireTime"]; ok {
+			delete(v, "state")
+			delete(v, "stateReason")
+		}
+
 		// ContainerCluster workloadIdentityConfig: identityNamespace and identityProvider are computed
 		// output-only fields returned by live GKE APIs when workloadPool is set.
 		if wic, ok := v["workloadIdentityConfig"].(map[string]interface{}); ok {

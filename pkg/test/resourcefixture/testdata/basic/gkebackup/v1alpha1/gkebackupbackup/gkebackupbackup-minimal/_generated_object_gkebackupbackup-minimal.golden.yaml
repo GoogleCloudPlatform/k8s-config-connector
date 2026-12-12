@@ -39,7 +39,7 @@ status:
     deleteLockExpireTime: "1970-01-01T00:00:00Z"
     etag: abcdef123456
     manual: true
-    state: IN_PROGRESS
-    stateReason: Starting to back up Kubernetes resources
+    state: SUCCEEDED
+    stateReason: Backup succeeded.
     uid: 0123456789abcdef
     updateTime: "1970-01-01T00:00:00Z"

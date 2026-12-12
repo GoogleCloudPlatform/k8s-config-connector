@@ -82,3 +82,60 @@ func TestPollForLROCompletion_NoNilDerefOnGetError(t *testing.T) {
 		}
 	})
 }
+
+func TestPollForLROCompletion_DoneWithError(t *testing.T) {
+	t.Run("SQLInstance", func(t *testing.T) {
+		a := &sqlInstanceAdapter{
+			projectID:  "test-project",
+			resourceID: "test-instance",
+		}
+		op := &api.Operation{
+			Name:   "op-err-instance",
+			Status: "DONE",
+			Error: &api.OperationErrors{
+				Errors: []*api.OperationError{
+					{
+						Code:    "INVALID_CONFIGURATION",
+						Message: "the configuration is invalid",
+					},
+				},
+			},
+		}
+		err := a.pollForLROCompletion(context.Background(), op, "updating")
+		if err == nil {
+			t.Fatal("expected error when operation fails with error, got nil")
+		}
+		for _, sub := range []string{"test-instance", "updating", "op-err-instance", "INVALID_CONFIGURATION", "the configuration is invalid"} {
+			if !strings.Contains(err.Error(), sub) {
+				t.Errorf("expected error to contain %q, got: %v", sub, err)
+			}
+		}
+	})
+
+	t.Run("SQLSSLCert", func(t *testing.T) {
+		a := &sqlSSLCertAdapter{
+			id: &krm.SQLSSLCertIdentity{Project: "test-project", Instance: "test-instance", Sha1Fingerprint: "abc"},
+		}
+		op := &api.Operation{
+			Name:   "op-err-cert",
+			Status: "DONE",
+			Error: &api.OperationErrors{
+				Errors: []*api.OperationError{
+					{
+						Code:    "CERT_ERROR",
+						Message: "failed to create cert",
+					},
+				},
+			},
+		}
+		err := a.pollForLROCompletion(context.Background(), op, "creating")
+		if err == nil {
+			t.Fatal("expected error when operation fails with error, got nil")
+		}
+		for _, sub := range []string{"test-instance", "creating", "op-err-cert", "CERT_ERROR", "failed to create cert"} {
+			if !strings.Contains(err.Error(), sub) {
+				t.Errorf("expected error to contain %q, got: %v", sub, err)
+			}
+		}
+	})
+}
