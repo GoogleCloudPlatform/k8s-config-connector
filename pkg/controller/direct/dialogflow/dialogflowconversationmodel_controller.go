@@ -68,8 +68,12 @@ func (m *modelConversationModel) AdapterForObject(ctx context.Context, op *direc
 	}
 	id := i.(*krm.DialogflowConversationModelIdentity)
 
+	if err := common.NormalizeGreenfieldReferences(ctx, reader, obj, nil); err != nil {
+		return nil, fmt.Errorf("normalizing references: %w", err)
+	}
+
 	// Get dialogflow GCP client
-	gcpClient, err := m.client(ctx)
+	gcpClient, err := m.client(ctx, id.Location)
 	if err != nil {
 		return nil, err
 	}
@@ -88,7 +92,7 @@ func (m *modelConversationModel) AdapterForURL(ctx context.Context, url string) 
 	if err := id.FromExternal(url); err != nil {
 		return nil, nil
 	}
-	gcpClient, err := m.client(ctx)
+	gcpClient, err := m.client(ctx, id.Location)
 	if err != nil {
 		return nil, err
 	}
@@ -97,11 +101,14 @@ func (m *modelConversationModel) AdapterForURL(ctx context.Context, url string) 
 		gcpClient: gcpClient,
 	}, nil
 }
-func (m *modelConversationModel) client(ctx context.Context) (*gcp.ConversationModelsClient, error) {
+func (m *modelConversationModel) client(ctx context.Context, location string) (*gcp.ConversationModelsClient, error) {
 	var opts []option.ClientOption
 	opts, err := m.config.RESTClientOptions()
 	if err != nil {
 		return nil, err
+	}
+	if location != "" && location != "global" {
+		opts = append(opts, option.WithEndpoint(fmt.Sprintf("%s-dialogflow.googleapis.com:443", location)))
 	}
 	gcpClient, err := gcp.NewConversationModelsRESTClient(ctx, opts...)
 	if err != nil {

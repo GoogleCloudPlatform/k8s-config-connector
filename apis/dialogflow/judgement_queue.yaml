@@ -64,29 +64,39 @@ entries:
     group: dialogflow.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: triaged all findings; modelled parent as inlined *parent.ProjectAndLocationRef, converted dataset to datasetRef (*DialogflowConversationDatasetRef), verified server-generated ID
   - kind: DialogflowConversationModel
     group: dialogflow.cnrm.cloud.google.com
     reason: identity-multi-pattern
     detail: proto message google.cloud.dialogflow.v2.ConversationModel declares 2 resource name patterns (projects/{project}/locations/{location}/conversationModels/{conversation_model}, projects/{project}/conversationModels/{conversation_model}); generated identity uses "projects/{project}/locations/{location}/conversationModels/{conversation_model}" (pass --pattern DialogflowConversationModel=<pattern> to override)
-    status: open
+    status: resolved
+    resolution: edited
+    note: configured --pattern override in generate.sh matching projects/{project}/locations/{location}/conversationModels/{conversationModel}
   - kind: DialogflowConversationModel
     group: dialogflow.cnrm.cloud.google.com
     reason: identity-server-generated-id
     detail: generated DialogflowConversationModelIdentity implements identity.ServerGeneratedIdentity because the Create RPC has no *_id parameter; confirm whether the resource ID is truly server-generated or client-specified in .name
-    status: open
+    status: resolved
+    resolution: accepted
+    note: confirmed CreateConversationModelRequest has no *_id parameter and resource ID is assigned by the server
   - kind: DialogflowConversationModel
     group: dialogflow.cnrm.cloud.google.com
     field: .spec.datasets[].dataset
     reason: authoritative-proto-reference
     detail: the proto marks this field as a reference to dialogflow.googleapis.com/ConversationDataset (google.api.resource_reference); confirm whether it should be a KCC reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: converted to datasetRef (*DialogflowConversationDatasetRef)
   - kind: DialogflowConversationModel
     group: dialogflow.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
-    status: open
+    status: resolved
+    resolution: edited
+    note: replaced ProjectRef and Location with inlined *parent.ProjectAndLocationRef
   - kind: DialogflowConversationProfile
     group: dialogflow.cnrm.cloud.google.com
     reason: untriaged-bulk-generation

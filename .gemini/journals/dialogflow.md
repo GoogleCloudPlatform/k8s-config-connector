@@ -253,6 +253,17 @@
   9. Recorded minimal (`australia-southeast1`) and maximal (`europe-west3`) fixtures against real GCP (`cnrm-barni-4`) with `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`, passing all 7/7 validation checks and generating authentic audit probes.
 - **Impact**: Direct controller, fuzzer, and golden fixtures for DialogflowEncryptionSpec verified against real GCP.
 
+### [2026-12-12] DialogflowConversationModel Greenfield Step 1b Judgement Queue Triage
+- **Context**: Triaging judgement queue and finalizing KRM types and identity for `DialogflowConversationModel` under `dialogflow.cnrm.cloud.google.com/v1alpha1` (Issue #18080).
+- **Details**:
+  1. `DialogflowConversationModel` belongs to `google.cloud.dialogflow.v2` with regional resource name pattern `projects/{project}/locations/{location}/conversationModels/{conversationModel}`. Modelled parent as inlined `*parent.ProjectAndLocationRef`.
+  2. Verified that `CreateConversationModelRequest` does not have a `*_id` parameter; the ID is server-generated. Updated `ResourceID` comment to document server-generated ID semantics (`identity.ServerGeneratedIdentity`).
+  3. Configured explicit `--pattern DialogflowConversationModel=projects/{project}/locations/{location}/conversationModels/{conversationModel}` in `apis/dialogflow/generate.sh`.
+  4. Moved `InputDataset` struct exclusively used by `DialogflowConversationModel` into `dialogflowconversationmodel_types.go` and converted `dataset` to `datasetRef (*DialogflowConversationDatasetRef)`.
+  5. Updated mappers in `pkg/controller/direct/dialogflow/dialogflowconversationmodel_mapper.go` and regenerated direct controller and fuzzer in lockstep.
+- **Impact**: Finalized direct KRM types, identity, and controller/fuzzer synchronization for DialogflowConversationModel ready for Step 2 controller E2E fixture testing.
+
+
 
 
 

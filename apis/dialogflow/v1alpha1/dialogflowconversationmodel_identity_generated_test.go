@@ -29,14 +29,14 @@ import (
 
 func TestDialogflowConversationModelIdentity_Conformance(t *testing.T) {
 	identity.AssertConformance(t, identity.ConformanceCase[DialogflowConversationModelIdentity]{
-		SampleExternal:        "projects/my-project/locations/us-central1/conversationModels/my-conversation-model",
+		SampleExternal:        "projects/my-project/locations/us-central1/conversationModels/my-conversationmodel",
 		WantHost:              "dialogflow.googleapis.com",
 		WantParent:            "projects/my-project/locations/us-central1",
 		ExpectServerGenerated: true,
 		WantIdentity: &DialogflowConversationModelIdentity{
 			Project:           "my-project",
 			Location:          "us-central1",
-			ConversationModel: "my-conversation-model",
+			ConversationModel: "my-conversationmodel",
 		},
 		Ref: &DialogflowConversationModelRef{},
 	})
