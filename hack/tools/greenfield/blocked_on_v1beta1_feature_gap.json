@@ -1,0 +1,13 @@
+{
+  "description": "Unreleased Google Cloud resources classified as In-Scope (Tier 2) under flag 'blocked-on-v1beta1-feature-gap' because implementation or E2E testing requires new fields or features on an existing KCC v1beta1 dependency (#16072).",
+  "exclusions": [
+    {
+      "pattern": "^firestore\\.googleapis\\.com/UserCreds$",
+      "reason": "Blocked on FirestoreDatabase (v1beta1 Direct) lacking databaseEdition=ENTERPRISE required for UserCreds creation (#16072, #15331)."
+    },
+    {
+      "pattern": "^networksecurity\\.googleapis\\.com/SACAttachment$",
+      "reason": "Blocked on brownfield NetworkConnectivitySpoke (v1beta1 DCL) lacking NCC Gateway spoke fields such as linkedGateway (#16072, #15326)."
+    }
+  ]
+}

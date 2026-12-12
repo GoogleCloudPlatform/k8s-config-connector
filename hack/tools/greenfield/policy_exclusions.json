@@ -90,35 +90,11 @@
       "reason": "Datapath API"
     },
     {
-      "pattern": "^translate\\.googleapis\\.com/Dataset$",
-      "reason": "Datapath API"
-    },
-    {
-      "pattern": "^translate\\.googleapis\\.com/Glossary$",
-      "reason": "Datapath API"
-    },
-    {
       "pattern": "^translate\\.googleapis\\.com/GlossaryEntry$",
       "reason": "Datapath API"
     },
     {
-      "pattern": "^translate\\.googleapis\\.com/Model$",
-      "reason": "Datapath API"
-    },
-    {
-      "pattern": "^videostitcher\\.googleapis\\.com/LiveConfig$",
-      "reason": "Datapath API"
-    },
-    {
       "pattern": "^videostitcher\\.googleapis\\.com/LiveSession$",
-      "reason": "Datapath API"
-    },
-    {
-      "pattern": "^videostitcher\\.googleapis\\.com/Slate$",
-      "reason": "Datapath API"
-    },
-    {
-      "pattern": "^videostitcher\\.googleapis\\.com/VodConfig$",
       "reason": "Datapath API"
     },
     {
@@ -231,10 +207,6 @@
     },
     {
       "pattern": "^vmmigration\\.googleapis\\.com/Source$",
-      "reason": "Datapath API"
-    },
-    {
-      "pattern": "^vmmigration\\.googleapis\\.com/TargetProject$",
       "reason": "Datapath API"
     },
     {
