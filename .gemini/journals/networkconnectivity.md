@@ -170,3 +170,17 @@
   4. Registered `NetworkConnectivityGroup` as non-deletable in `pkg/test/httplogreport/fixture/loader.go` and added test case in `loader_test.go`.
   5. Created minimal and maximal fixtures with `dependencies.yaml` provisioning parent `NetworkConnectivityHub` and `spec.resourceID: default`. Recorded fixtures against real GCP in `cnrm-barni-4`, passing all 7/7 HTTP log validation checks and re-reconciliation testing.
 - **Impact**: Direct controller, fuzzer, and authentic golden logs for `NetworkConnectivityGroup` verified against real GCP and ready for Phase 3 MockGCP alignment.
+
+### [2026-12-11] NetworkConnectivityServiceClass lack of Create RPC in GCP API
+- **Context**: Greenfield Step 2 implementation of direct controller and fuzzer for `NetworkConnectivityServiceClass`.
+- **Problem**:
+  1. The GCP API (`google.cloud.networkconnectivity.v1`) and GAPIC SDK provide `ListServiceClasses`, `GetServiceClass`, `UpdateServiceClass`, and `DeleteServiceClass`, but no `CreateServiceClass` RPC (public REST create method returns 404 Method not found).
+  2. Service classes in GCP are provisioned out-of-band by service producers or Google rather than dynamically created via public API.
+- **Solution**:
+  1. Implemented direct controller with `Create` returning an error (`create not supported for ...`) matching other acquisition-only/unactuated resources (such as `DataplexEnvironment` and `DataplexContent`).
+  2. Implemented `Find`, `Update`, `Delete`, and `Export` to allow managing existing ServiceClass resources.
+  3. Isolated mapper functions in `networkconnectivityserviceclass_mapper.go` and verified round-trip fuzzing with `networkconnectivityserviceclass_fuzzer.generated.go`.
+  4. Registered direct reconciler in `static_config.go`. `NetworkConnectivityServiceClass` remains on `BLOCKED_KINDS` until MockGCP and release steps.
+  5. In `Export()`, populated `ProjectAndLocationRef` from `a.id` and used `a.id.ServiceClass` for the exported Kubernetes resource name.
+  6. Because the resource lacks a Create RPC, removed dummy basic test fixtures from `pkg/test/resourcefixture/testdata/basic/networkconnectivity/v1alpha1/networkconnectivityserviceclass/` and retained missing-field exceptions in `alpha-missingfields.txt` (consistent with `DataplexEnvironment`).
+- **Impact**: Full direct controller and fuzzer coverage for ServiceClass while accurately reflecting GCP API lifecycle capabilities.
