@@ -9818,10 +9818,6 @@
 [missing_field] crd=videostitcherliveconfigs.videostitcher.cnrm.cloud.google.com version=v1alpha1: field ".spec.sourceFetchOptions.headers" is not set in unstructured objects
 [missing_field] crd=videostitcherliveconfigs.videostitcher.cnrm.cloud.google.com version=v1alpha1: field ".spec.sourceURI" is not set in unstructured objects
 [missing_field] crd=videostitcherliveconfigs.videostitcher.cnrm.cloud.google.com version=v1alpha1: field ".spec.stitchingPolicy" is not set in unstructured objects
-[missing_field] crd=videostitcherslates.videostitcher.cnrm.cloud.google.com version=v1alpha1: field ".spec.gamSlate.networkCode" is not set in unstructured objects
-[missing_field] crd=videostitcherslates.videostitcher.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
-[missing_field] crd=videostitcherslates.videostitcher.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=videostitcherslates.videostitcher.cnrm.cloud.google.com version=v1alpha1: field ".spec.uri" is not set in unstructured objects
 [missing_field] crd=videostitchervodconfigs.videostitcher.cnrm.cloud.google.com version=v1alpha1: field ".spec.adTagURI" is not set in unstructured objects
 [missing_field] crd=videostitchervodconfigs.videostitcher.cnrm.cloud.google.com version=v1alpha1: field ".spec.gamVodConfig.networkCode" is not set in unstructured objects
 [missing_field] crd=videostitchervodconfigs.videostitcher.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects

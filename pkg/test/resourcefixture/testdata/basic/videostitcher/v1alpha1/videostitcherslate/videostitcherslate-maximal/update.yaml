@@ -1,0 +1,11 @@
+apiVersion: videostitcher.cnrm.cloud.google.com/v1alpha1
+kind: VideoStitcherSlate
+metadata:
+  name: videostitcherslate-${uniqueId}
+spec:
+  projectRef:
+    external: ${projectId}
+  location: us-central1
+  uri: https://storage.googleapis.com/cloud-samples-data/video/animals.mp4
+  gamSlate:
+    networkCode: "87654321"

@@ -18,3 +18,10 @@
 - **Documentation**: Service docs set to `https://cloud.google.com/video-stitcher/docs` and resource REST docs set to `https://cloud.google.com/video-stitcher/docs/reference/rest/v1/projects.locations.slates`.
 - **Fields & Structs**: `Slate_GamSlate` contains `networkCode` (required) and observed `gamSlateID`. `uri` is the media source URI. No other references or omittable fields required modification.
 
+### [2026-11-29] VideoStitcherSlate Direct Controller, Fixtures, and Fuzzer
+- **Context**: Greenfield Step 2 (Direct Controller, Fixtures, and Fuzzer) for `VideoStitcherSlate` (`videostitcher.cnrm.cloud.google.com/v1alpha1`).
+- **Controller & Fuzzer**: Verified deterministic direct controller (`pkg/controller/direct/videostitcher/videostitcherslate_controller.go`) and round-trip fuzzer (`pkg/controller/direct/videostitcher/videostitcherslate_fuzzer.generated.go`). Added `common.NormalizeGreenfieldReferences` in `AdapterForObject`.
+- **E2E Test Fixtures**: Created `videostitcherslate-minimal` and `videostitcherslate-maximal` test fixtures covering all spec fields (`uri`, `gamSlate.networkCode`, `location`, `projectRef`). Both create and update configurations are verified.
+- **API Access / Allowlist Observation**: `videostitcher.googleapis.com` (Video Stitcher API) is an allowlist-restricted Google Cloud service requiring `servicemanagement.services.bind` permissions to enable on GCP projects. Real GCP recording is blocked in non-allowlisted projects; E2E fixtures and golden files will be verified and aligned against MockGCP in Phase 3.
+
+
