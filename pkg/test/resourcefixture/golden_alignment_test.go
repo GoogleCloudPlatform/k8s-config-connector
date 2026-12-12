@@ -34,10 +34,9 @@ import (
 
 var mockGCPSkipFixtures = map[string]bool{
 	// TODO(https://github.com/GoogleCloudPlatform/k8s-config-connector/issues/12388): Align outdated ComposerEnvironment mock logs with real GCP
-	"composer/v1beta1/composerenvironment/composerenvironmentwithkms":         true,
-	"composer/v1beta1/composerenvironment/composerenvironmentwithrefs":        true,
-	"composer/v1beta1/composerenvironment/composerenvironmentnodeconfig":      true,
-	"container/v1beta1/containernodepool/containernodepool-windowsnodeconfig": true,
+	"composer/v1beta1/composerenvironment/composerenvironmentwithkms":    true,
+	"composer/v1beta1/composerenvironment/composerenvironmentwithrefs":   true,
+	"composer/v1beta1/composerenvironment/composerenvironmentnodeconfig": true,
 	// AlloyDB restore continuous backup test relies on pre-existing resources in external project KCC_ALLOYDB_TEST_PROJECT
 	"alloydb/v1beta1/alloydbcluster/restorecontinuesbackupalloydbcluster": true,
 	// monitoringalertpolicy baseline _http.log was recorded without condition names on update; cannot re-record against real GCP until missing documentation.mimeType is resolved (see #17000)

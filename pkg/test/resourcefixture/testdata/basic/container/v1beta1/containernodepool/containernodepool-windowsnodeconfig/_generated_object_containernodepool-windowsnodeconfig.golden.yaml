@@ -21,7 +21,7 @@ spec:
   nodeConfig:
     imageType: WINDOWS_LTSC_CONTAINERD
     windowsNodeConfig:
-      osVersion: OS_2022
+      osVersion: OS_VERSION_LTSC2022
 status:
   conditions:
   - lastTransitionTime: "1970-01-01T00:00:00Z"
