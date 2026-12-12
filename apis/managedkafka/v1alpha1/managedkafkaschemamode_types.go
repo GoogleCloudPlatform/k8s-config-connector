@@ -20,7 +20,6 @@
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -31,15 +30,10 @@ var ManagedKafkaSchemaModeGVK = GroupVersion.WithKind("ManagedKafkaSchemaMode")
 // +kcc:spec:proto=google.cloud.managedkafka.schemaregistry.v1.SchemaMode
 // +kcc:required-from-proto
 type ManagedKafkaSchemaModeSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
-
-	// A reference to the projects/{project}/locations/{location}/schemaRegistries/{schema_registry} this resource belongs to.
-	// +kcc:guess
-	// SchemaRegistryRef *ManagedKafkaSchemaRegistryRef `json:"schemaRegistryRef,omitempty"`
+	// The ManagedKafkaSchemaRegistry this ManagedKafkaSchemaMode is created under.
+	// +required
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="parentRef is immutable"
+	ParentRef *ManagedKafkaSchemaRegistryRef `json:"parentRef"`
 
 	// The ManagedKafkaSchemaMode name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
