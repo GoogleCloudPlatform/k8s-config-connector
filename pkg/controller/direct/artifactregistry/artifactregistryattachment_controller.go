@@ -25,6 +25,7 @@ import (
 	"strings"
 
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/artifactregistry/v1alpha1"
+	v1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/artifactregistry/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/config"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/common"
@@ -62,15 +63,16 @@ func (m *modelAttachment) AdapterForObject(ctx context.Context, op *directbase.A
 	if err := runtime.DefaultUnstructuredConverter.FromUnstructured(u.Object, &obj); err != nil {
 		return nil, fmt.Errorf("error converting to %T: %w", obj, err)
 	}
+
+	if err := common.NormalizeGreenfieldReferences(ctx, reader, obj, nil); err != nil {
+		return nil, fmt.Errorf("normalizing references: %w", err)
+	}
+
 	i, err := obj.GetIdentity(ctx, reader)
 	if err != nil {
 		return nil, err
 	}
 	id := i.(*krm.ArtifactRegistryAttachmentIdentity)
-
-	if err := common.NormalizeGreenfieldReferences(ctx, reader, obj, nil); err != nil {
-		return nil, fmt.Errorf("normalizing references: %w", err)
-	}
 
 	// Get artifactregistry GCP client
 	gcpClient, err := m.client(ctx)
@@ -193,7 +195,12 @@ func (a *AttachmentAdapter) Update(ctx context.Context, updateOp *directbase.Upd
 		a.actual,
 		ArtifactRegistryAttachmentSpec_v1alpha1_FromProto,
 		ArtifactRegistryAttachmentSpec_v1alpha1_ToProto,
-		nil,
+		func(ctx context.Context, p *artifactregistrypb.Attachment) error {
+			if p != nil && p.Annotations != nil {
+				delete(p.Annotations, "artifactregistry.attachment_namespace")
+			}
+			return nil
+		},
 	)
 	if err != nil {
 		return err
@@ -227,13 +234,16 @@ func (a *AttachmentAdapter) Export(ctx context.Context) (*unstructured.Unstructu
 	if mapCtx.Err() != nil {
 		return nil, mapCtx.Err()
 	}
+	obj.Spec.ParentRef = &v1beta1.ArtifactRegistryRepositoryRef{
+		External: a.id.ParentString(),
+	}
 	uObj, err := runtime.DefaultUnstructuredConverter.ToUnstructured(obj)
 	if err != nil {
 		return nil, err
 	}
 
 	u.Object = uObj
-	u.SetName(a.id.String())
+	u.SetName(a.id.Attachment)
 	u.SetGroupVersionKind(krm.ArtifactRegistryAttachmentGVK)
 
 	return u, nil
