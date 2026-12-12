@@ -17,6 +17,7 @@ package mockapihub
 import (
 	"context"
 	"fmt"
+	"strings"
 	"time"
 
 	pb "cloud.google.com/go/apihub/apiv1/apihubpb"
@@ -81,6 +82,8 @@ func (s *ApiHubServer) GetPluginInstance(ctx context.Context, req *pb.GetPluginI
 		}
 		return nil, err
 	}
+
+	s.populateDefaultsForPluginInstance(obj)
 
 	return obj, nil
 }
@@ -168,7 +171,8 @@ func (s *ApiHubServer) ListPluginInstances(ctx context.Context, req *pb.ListPlug
 	pluginInstanceKind := (&pb.PluginInstance{}).ProtoReflect().Descriptor()
 	if err := s.storage.List(ctx, pluginInstanceKind, storage.ListOptions{}, func(obj proto.Message) error {
 		item := obj.(*pb.PluginInstance)
-		if item.Name == findPrefix || len(item.Name) > len(findPrefix) && item.Name[:len(findPrefix)] == findPrefix {
+		if strings.HasPrefix(item.Name, findPrefix) {
+			s.populateDefaultsForPluginInstance(item)
 			response.PluginInstances = append(response.PluginInstances, item)
 		}
 		return nil
