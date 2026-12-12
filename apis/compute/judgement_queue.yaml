@@ -2110,29 +2110,38 @@ entries:
     group: compute.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: triaged spec and status fields; resolved location, docs link, output-only fields, and message map
   - kind: ComputeSnapshotSetting
     group: compute.cnrm.cloud.google.com
     reason: empty-observedstate
     detail: nothing was generated into status.observedState; the proto probably marks no field OUTPUT_ONLY, so output fields landed in the Spec. Decide what belongs in status
-    status: open
+    status: resolved
+    resolution: edited
+    note: proto SnapshotSettings has no output-only fields; kept ObservedState commented out
   - kind: ComputeSnapshotSetting
     group: compute.cnrm.cloud.google.com
     reason: verify-resource-docs-link
     detail: the proto declares no google.api.resource pattern, so the page for this resource could not be derived; this is a guess at the API's REST reference, find the resource in it
-    status: open
+    status: resolved
+    resolution: edited
+    note: set resource docs link to https://cloud.google.com/compute/docs/reference/rest/v1/snapshotSettings
   - kind: ComputeSnapshotSetting
     group: compute.cnrm.cloud.google.com
     field: .spec.location
     reason: location-parent-unknown
     detail: the proto declares no google.api.resource, so the parent shape is unknown; drop location if the resource is not regional
-    status: open
+    status: resolved
+    resolution: edited
+    note: removed spec.location as ComputeSnapshotSetting is a global singleton resource under projects/{project}
   - kind: ComputeSnapshotSetting
     group: compute.cnrm.cloud.google.com
     field: .spec.storageLocation.locations
     reason: message-map-derived
     detail: derived as map[string]SnapshotSettingsStorageLocationSettingsStorageLocationPreference from proto google.cloud.compute.v1.SnapshotSettingsStorageLocationSettingsStorageLocationPreference; verify Go type and mapping
-    status: open
+    status: resolved
+    resolution: accepted
   - kind: ComputeStoragePool
     group: compute.cnrm.cloud.google.com
     reason: untriaged-bulk-generation

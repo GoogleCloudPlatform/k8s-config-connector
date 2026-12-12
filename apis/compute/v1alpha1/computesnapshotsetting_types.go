@@ -15,8 +15,7 @@
 // API sources for ComputeSnapshotSetting, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/1765b559c42386788ff0c6412491277b4791107a/google/cloud/compute/v1/compute.proto
 // +kcc:source:service-docs=https://developers.google.com/compute/docs/reference/latest/
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/compute/docs/reference/rest
+// +kcc:source:resource-docs=https://cloud.google.com/compute/docs/reference/rest/v1/snapshotSettings
 
 package v1alpha1
 
@@ -33,13 +32,9 @@ var ComputeSnapshotSettingGVK = GroupVersion.WithKind("ComputeSnapshotSetting")
 // +kcc:required-from-proto
 type ComputeSnapshotSettingSpec struct {
 	// The project that this resource belongs to.
+	// +required
 	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
 
-	// The location of this resource.
-	Location *string `json:"location"`
-
-	// The ComputeSnapshotSetting name. If not given, the metadata.name will be used.
-	ResourceID *string `json:"resourceID,omitempty"`
 	// Policy of which storage location is going to be resolved, and additional data that particularizes how the policy is going to be carried out.
 	// +kcc:proto:field=google.cloud.compute.v1.SnapshotSettings.storage_location
 	StorageLocation *SnapshotSettingsStorageLocationSettings `json:"storageLocation,omitempty"`
