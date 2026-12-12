@@ -124,6 +124,16 @@
   6. Re-recorded `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` for the replacement of `location` and `projectRef` with `parentRef`.
   7. Verification tests in `tests/apichecks`, `pkg/gcpurls`, and `apis/managedkafka` all pass.
 
+### [2026-12-12] ManagedKafkaSchemaMode Direct Controller, E2E Fixtures, and Update RPC Mapping
+- **Context**: Greenfield Step 2 implementation of direct controller, fuzzer, and E2E fixtures recorded against real GCP for `ManagedKafkaSchemaMode`.
+- **Details**:
+  1. The GCP API for `SchemaMode` does not provide a separate `CreateSchemaMode` RPC; creation is performed via `UpdateSchemaMode` (PUT on the subject mode URL).
+  2. `UpdateSchemaModeRequest` takes `name` and `mode` directly at the top level of the request rather than embedding a `schema_mode` sub-message.
+  3. Controller implementation in `Create` and `Update` maps `a.id.String()` and `resource.Mode` to `UpdateSchemaModeRequest`.
+  4. Parent `ManagedKafkaSchemaRegistry` naming: GCP `SchemaRegistry` IDs do not allow hyphens `-`. Ensured test dependency resource names use `managedkafkaschemaregistry${uniqueId}` without hyphens.
+  5. Both minimal and maximal fixtures recorded against real GCP with `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`, passing 7/7 HTTP Lifecycle checks cleanly. Round-trip fuzzer verified.
+
+
 
 
 
