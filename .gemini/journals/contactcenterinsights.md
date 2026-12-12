@@ -193,3 +193,17 @@
   - Verified `TestGoldenLogAlignment` passes with zero errors.
   - Verified full contactcenterinsights presubmit test suite `./dev/ci/presubmits/tests-e2e-fixtures-suite contactcenterinsights` passes (16/16 tests passing).
 
+### [2026-12-11] CCInsightsEncryptionSpec Greenfield Types Prepopulation (Step 1a)
+- **Context**: Prepopulating direct KRM types, identity, reference, and `judgement_queue.yaml` for `CCInsightsEncryptionSpec` (proto `google.cloud.contactcenterinsights.v1.EncryptionSpec`, Issue #17872).
+- **Generator Flags & Non-Declarative Rejection**:
+  - Added `CCInsightsEncryptionSpec:EncryptionSpec` to `generate-types` and `generate-identity` in `apis/contactcenterinsights/generate.sh`.
+  - The proto service defines `InitializeEncryptionSpec` and `GetEncryptionSpec` instead of standard `Create`/`Update` RPCs, which caused `generate-types` to flag it as non-declarative. Passed `--allow-non-declarative` to `generate-types` in `apis/contactcenterinsights/generate.sh`.
+- **Scaffolding & Blocklist Registration**:
+  - Ran `generate.sh`, mechanically scaffolding `ccinsightsencryptionspec_types.go`, identity, reference, CRD, and entries in `apis/contactcenterinsights/judgement_queue.yaml`.
+  - Added `"CCInsightsEncryptionSpec"` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle` in strict alphabetical order.
+  - Recorded untriaged fields in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+- **Verification**:
+  - `generate.sh` runs cleanly and idempotently with zero drift.
+  - Unit tests in `apis/contactcenterinsights/...`, `pkg/controller/direct/contactcenterinsights/...`, and `tests/apichecks/...` pass cleanly.
+
+

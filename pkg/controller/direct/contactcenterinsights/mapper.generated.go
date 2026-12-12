@@ -428,6 +428,24 @@ func CCInsightsConversationSpec_ToProto(mapCtx *direct.MapContext, in *krm.CCIns
 	out.ObfuscatedUserId = direct.ValueOf(in.ObfuscatedUserID)
 	return out
 }
+func CCInsightsEncryptionSpecSpec_FromProto(mapCtx *direct.MapContext, in *pb.EncryptionSpec) *krm.CCInsightsEncryptionSpecSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.CCInsightsEncryptionSpecSpec{}
+	// MISSING: Name
+	out.KMSKey = direct.LazyPtr(in.GetKmsKey())
+	return out
+}
+func CCInsightsEncryptionSpecSpec_ToProto(mapCtx *direct.MapContext, in *krm.CCInsightsEncryptionSpecSpec) *pb.EncryptionSpec {
+	if in == nil {
+		return nil
+	}
+	out := &pb.EncryptionSpec{}
+	// MISSING: Name
+	out.KmsKey = direct.ValueOf(in.KMSKey)
+	return out
+}
 func CCInsightsIssueModelObservedState_FromProto(mapCtx *direct.MapContext, in *pb.IssueModel) *krm.CCInsightsIssueModelObservedState {
 	if in == nil {
 		return nil

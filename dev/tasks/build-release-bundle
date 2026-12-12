@@ -121,6 +121,7 @@ BLOCKED_KINDS=(
     "BigQueryMigrationWorkflow"
     "BinaryAuthorizationPlatformPolicy"
     "BlockchainNodeEngineBlockchainNode"
+    "CCInsightsEncryptionSpec"
     "CCInsightsIssueModel"
     "ChronicleDataAccessLabel"
     "ChronicleDataAccessScope"
