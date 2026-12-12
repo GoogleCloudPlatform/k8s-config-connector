@@ -437,6 +437,9 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 	if err := RegisterGlobalRolloutPlansHandler(ctx, mux.ServeMux, &GlobalRolloutPlansV1{MockService: s}); err != nil {
 		return nil, err
 	}
+	if err := RegisterNamedSetsHandler(ctx, mux.ServeMux, s); err != nil {
+		return nil, err
+	}
 
 	// Returns slightly non-standard errors
 	mux.RewriteError = func(ctx context.Context, error *httpmux.ErrorResponse) {
