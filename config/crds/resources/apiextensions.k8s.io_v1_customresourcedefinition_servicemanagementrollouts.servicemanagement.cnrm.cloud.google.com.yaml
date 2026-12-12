@@ -63,21 +63,13 @@ spec:
             description: ServiceManagementRolloutSpec defines the desired state of
               ServiceManagementRollout
             properties:
-              createTime:
-                description: Creation time of the rollout. Readonly.
-                type: string
-              createdBy:
-                description: The user who created the Rollout. Readonly.
-                type: string
               deleteServiceStrategy:
                 description: The strategy associated with a rollout to delete a `ManagedService`.
                   Readonly.
                 type: object
-              location:
-                description: The location of this resource.
-                type: string
-              projectRef:
-                description: The project that this resource belongs to.
+              parentRef:
+                description: The ServiceManagementManagedService that this Rollout
+                  belongs to.
                 oneOf:
                 - not:
                     required:
@@ -94,51 +86,30 @@ spec:
                   - external
                 properties:
                   external:
-                    description: The `projectID` field of a project, when not managed
-                      by Config Connector.
-                    type: string
-                  kind:
-                    description: The kind of the Project resource; optional but must
-                      be `Project` if provided.
+                    description: A reference to an externally managed ServiceManagementManagedService
+                      resource. Should be in the format "services/{{serviceID}}".
                     type: string
                   name:
-                    description: The `name` field of a `Project` resource.
+                    description: The name of a ServiceManagementManagedService resource.
                     type: string
                   namespace:
-                    description: The `namespace` field of a `Project` resource.
+                    description: The namespace of a ServiceManagementManagedService
+                      resource.
                     type: string
                 type: object
+                x-kubernetes-validations:
+                - message: parentRef is immutable
+                  rule: self == oldSelf
               resourceID:
                 description: The ServiceManagementRollout name. If not given, the
                   metadata.name will be used.
-                type: string
-              rolloutID:
-                description: |-
-                  Optional. Unique identifier of this Rollout. Must be no longer than 63
-                   characters and only lower case letters, digits, '.', '_' and '-' are
-                   allowed.
-
-                   If not specified by client, the server will generate one. The generated id
-                   will have the form of <date><revision number>, where "date" is the create
-                   date in ISO 8601 format.  "revision number" is a monotonically increasing
-                   positive number that is reset every day for each service.
-                   An example of the generated rollout_id is '2016-02-16r1'
-                type: string
-              serviceName:
-                description: The name of the service associated with this Rollout.
-                type: string
-              status:
-                description: The status of this rollout. Readonly. In case of a failed
-                  rollout, the system will automatically rollback to the current Rollout
-                  version. Readonly.
                 type: string
               trafficPercentStrategy:
                 description: Google Service Control selects service configurations
                   based on traffic percentage.
                 type: object
             required:
-            - location
-            - projectRef
+            - parentRef
             type: object
           status:
             description: ServiceManagementRolloutStatus defines the config connector
@@ -182,6 +153,22 @@ spec:
                   the resource.
                 format: int64
                 type: integer
+              observedState:
+                description: ObservedState is the state of the resource as most recently
+                  observed in GCP.
+                properties:
+                  createTime:
+                    description: Creation time of the rollout. Readonly.
+                    type: string
+                  createdBy:
+                    description: The user who created the Rollout. Readonly.
+                    type: string
+                  status:
+                    description: The status of this rollout. Readonly. In case of
+                      a failed rollout, the system will automatically rollback to
+                      the current Rollout version. Readonly.
+                    type: string
+                type: object
             type: object
         required:
         - spec

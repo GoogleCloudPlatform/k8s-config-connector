@@ -14,14 +14,12 @@
 
 // API sources for ServiceManagementRollout, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/1765b559c42386788ff0c6412491277b4791107a/google/api/servicemanagement/v1/resources.proto
-// +kcc:source:service-docs=https://cloud.google.com/service-management/
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/service-management/docs/reference/rest
+// +kcc:source:service-docs=https://cloud.google.com/service-infrastructure/docs/service-management/reference/rest
+// +kcc:source:resource-docs=https://cloud.google.com/service-infrastructure/docs/service-management/reference/rest/v1/services.rollouts
 
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -32,39 +30,13 @@ var ServiceManagementRolloutGVK = GroupVersion.WithKind("ServiceManagementRollou
 // +kcc:spec:proto=google.api.servicemanagement.v1.Rollout
 // +kcc:required-from-proto
 type ServiceManagementRolloutSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
+	// The ServiceManagementManagedService that this Rollout belongs to.
+	// +required
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="parentRef is immutable"
+	ParentRef *ServiceManagementManagedServiceRef `json:"parentRef"`
 
 	// The ServiceManagementRollout name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
-	// Optional. Unique identifier of this Rollout. Must be no longer than 63
-	//  characters and only lower case letters, digits, '.', '_' and '-' are
-	//  allowed.
-	//
-	//  If not specified by client, the server will generate one. The generated id
-	//  will have the form of <date><revision number>, where "date" is the create
-	//  date in ISO 8601 format.  "revision number" is a monotonically increasing
-	//  positive number that is reset every day for each service.
-	//  An example of the generated rollout_id is '2016-02-16r1'
-	// +kcc:proto:field=google.api.servicemanagement.v1.Rollout.rollout_id
-	RolloutID *string `json:"rolloutID,omitempty"`
-
-	// Creation time of the rollout. Readonly.
-	// +kcc:proto:field=google.api.servicemanagement.v1.Rollout.create_time
-	CreateTime *string `json:"createTime,omitempty"`
-
-	// The user who created the Rollout. Readonly.
-	// +kcc:proto:field=google.api.servicemanagement.v1.Rollout.created_by
-	CreatedBy *string `json:"createdBy,omitempty"`
-
-	// The status of this rollout. Readonly. In case of a failed rollout,
-	//  the system will automatically rollback to the current Rollout
-	//  version. Readonly.
-	// +kcc:proto:field=google.api.servicemanagement.v1.Rollout.status
-	Status *string `json:"status,omitempty"`
 
 	// Google Service Control selects service configurations based on
 	//  traffic percentage.
@@ -75,10 +47,6 @@ type ServiceManagementRolloutSpec struct {
 	//  Readonly.
 	// +kcc:proto:field=google.api.servicemanagement.v1.Rollout.delete_service_strategy
 	DeleteServiceStrategy *Rollout_DeleteServiceStrategy `json:"deleteServiceStrategy,omitempty"`
-
-	// The name of the service associated with this Rollout.
-	// +kcc:proto:field=google.api.servicemanagement.v1.Rollout.service_name
-	ServiceName *string `json:"serviceName,omitempty"`
 }
 
 // ServiceManagementRolloutStatus defines the config connector machine state of ServiceManagementRollout
@@ -94,13 +62,26 @@ type ServiceManagementRolloutStatus struct {
 	ExternalRef *string `json:"externalRef,omitempty"`
 
 	// ObservedState is the state of the resource as most recently observed in GCP.
-	// ObservedState *ServiceManagementRolloutObservedState `json:"observedState,omitempty"`
+	ObservedState *ServiceManagementRolloutObservedState `json:"observedState,omitempty"`
 }
 
 // ServiceManagementRolloutObservedState is the state of the ServiceManagementRollout resource as most recently observed in GCP.
 // +kcc:observedstate:proto=google.api.servicemanagement.v1.Rollout
-// type ServiceManagementRolloutObservedState struct {
-// }
+type ServiceManagementRolloutObservedState struct {
+	// Creation time of the rollout. Readonly.
+	// +kcc:proto:field=google.api.servicemanagement.v1.Rollout.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// The user who created the Rollout. Readonly.
+	// +kcc:proto:field=google.api.servicemanagement.v1.Rollout.created_by
+	CreatedBy *string `json:"createdBy,omitempty"`
+
+	// The status of this rollout. Readonly. In case of a failed rollout,
+	//  the system will automatically rollback to the current Rollout
+	//  version. Readonly.
+	// +kcc:proto:field=google.api.servicemanagement.v1.Rollout.status
+	Status *string `json:"status,omitempty"`
+}
 
 // +genclient
 // +k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object
