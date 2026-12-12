@@ -18,8 +18,8 @@ metadata:
   name: cloudbuildrepository-max-${uniqueId}
 spec:
   parentRef:
-    name: cloudbuildconnection-${uniqueId}
-  remoteURI: https://github.com/GoogleCloudPlatform/k8s-config-connector.git
+    external: projects/${projectId}/locations/us-central1/connections/kcc-e2e-test-conn
+  remoteURI: https://github.com/barney-s/kcc-e2e-cloudbuild-test.git
   annotations:
     key1: value1
     key2: value2
