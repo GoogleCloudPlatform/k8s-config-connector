@@ -1,0 +1,23 @@
+apiVersion: commerceproducer.cnrm.cloud.google.com/v1alpha1
+kind: CommerceProducerPrivateOffer
+metadata:
+  name: commerceproducerprivateoffer-${uniqueId}
+spec:
+  projectRef:
+    external: ${projectId}
+  location: global
+  title: Test Maximal Private Offer
+  internalNote: "Internal partner note for test offer"
+  customerNote: "Customer note for test offer"
+  offerDealType: NEW
+  partnerContact:
+    contact: "Partner Sales Contact"
+    email: "partner@example.com"
+  customer:
+    entityTitle: "Test Customer Org"
+    contact: "Customer Purchasing Contact"
+    email: "customer@example.com"
+  term:
+    startPolicy: IMMEDIATE_START_POLICY
+    endPolicy: MATCH_AMENDED_OFFER
+    durationMonths: 12

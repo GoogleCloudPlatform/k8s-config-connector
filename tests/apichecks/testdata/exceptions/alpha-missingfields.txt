@@ -2538,17 +2538,7 @@
 [missing_field] crd=commerceproducerprivateoffers.commerceproducer.cnrm.cloud.google.com version=v1alpha1: field ".spec.acceptDeadlineTime.timeZone.version" is not set in unstructured objects
 [missing_field] crd=commerceproducerprivateoffers.commerceproducer.cnrm.cloud.google.com version=v1alpha1: field ".spec.acceptDeadlineTime.utcOffset" is not set in unstructured objects
 [missing_field] crd=commerceproducerprivateoffers.commerceproducer.cnrm.cloud.google.com version=v1alpha1: field ".spec.acceptDeadlineTime.year" is not set in unstructured objects
-[missing_field] crd=commerceproducerprivateoffers.commerceproducer.cnrm.cloud.google.com version=v1alpha1: field ".spec.customer.contact" is not set in unstructured objects
-[missing_field] crd=commerceproducerprivateoffers.commerceproducer.cnrm.cloud.google.com version=v1alpha1: field ".spec.customer.email" is not set in unstructured objects
-[missing_field] crd=commerceproducerprivateoffers.commerceproducer.cnrm.cloud.google.com version=v1alpha1: field ".spec.customer.entityTitle" is not set in unstructured objects
 [missing_field] crd=commerceproducerprivateoffers.commerceproducer.cnrm.cloud.google.com version=v1alpha1: field ".spec.customer.targetBillingAccountRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=commerceproducerprivateoffers.commerceproducer.cnrm.cloud.google.com version=v1alpha1: field ".spec.customerNote" is not set in unstructured objects
-[missing_field] crd=commerceproducerprivateoffers.commerceproducer.cnrm.cloud.google.com version=v1alpha1: field ".spec.internalNote" is not set in unstructured objects
-[missing_field] crd=commerceproducerprivateoffers.commerceproducer.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
-[missing_field] crd=commerceproducerprivateoffers.commerceproducer.cnrm.cloud.google.com version=v1alpha1: field ".spec.offerDealType" is not set in unstructured objects
-[missing_field] crd=commerceproducerprivateoffers.commerceproducer.cnrm.cloud.google.com version=v1alpha1: field ".spec.partnerContact.contact" is not set in unstructured objects
-[missing_field] crd=commerceproducerprivateoffers.commerceproducer.cnrm.cloud.google.com version=v1alpha1: field ".spec.partnerContact.email" is not set in unstructured objects
-[missing_field] crd=commerceproducerprivateoffers.commerceproducer.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=commerceproducerprivateoffers.commerceproducer.cnrm.cloud.google.com version=v1alpha1: field ".spec.singleProductOffer.additionalContractValue.contractValue.currencyCode" is not set in unstructured objects
 [missing_field] crd=commerceproducerprivateoffers.commerceproducer.cnrm.cloud.google.com version=v1alpha1: field ".spec.singleProductOffer.additionalContractValue.contractValue.nanos" is not set in unstructured objects
 [missing_field] crd=commerceproducerprivateoffers.commerceproducer.cnrm.cloud.google.com version=v1alpha1: field ".spec.singleProductOffer.additionalContractValue.contractValue.units" is not set in unstructured objects
@@ -2599,8 +2589,6 @@
 [missing_field] crd=commerceproducerprivateoffers.commerceproducer.cnrm.cloud.google.com version=v1alpha1: field ".spec.singleProductOffer.standardIntervalPrice.priceModel.usage.skuDiscounts[].discountPercent.value" is not set in unstructured objects
 [missing_field] crd=commerceproducerprivateoffers.commerceproducer.cnrm.cloud.google.com version=v1alpha1: field ".spec.singleProductOffer.standardIntervalPrice.priceModel.usage.skuDiscounts[].skuRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=commerceproducerprivateoffers.commerceproducer.cnrm.cloud.google.com version=v1alpha1: field ".spec.singleProductOffer.standardIntervalPrice.standardInterval" is not set in unstructured objects
-[missing_field] crd=commerceproducerprivateoffers.commerceproducer.cnrm.cloud.google.com version=v1alpha1: field ".spec.term.durationMonths" is not set in unstructured objects
-[missing_field] crd=commerceproducerprivateoffers.commerceproducer.cnrm.cloud.google.com version=v1alpha1: field ".spec.term.endPolicy" is not set in unstructured objects
 [missing_field] crd=commerceproducerprivateoffers.commerceproducer.cnrm.cloud.google.com version=v1alpha1: field ".spec.term.maxRenewalCount" is not set in unstructured objects
 [missing_field] crd=commerceproducerprivateoffers.commerceproducer.cnrm.cloud.google.com version=v1alpha1: field ".spec.term.scheduledEndTime.day" is not set in unstructured objects
 [missing_field] crd=commerceproducerprivateoffers.commerceproducer.cnrm.cloud.google.com version=v1alpha1: field ".spec.term.scheduledEndTime.hours" is not set in unstructured objects
@@ -2622,8 +2610,6 @@
 [missing_field] crd=commerceproducerprivateoffers.commerceproducer.cnrm.cloud.google.com version=v1alpha1: field ".spec.term.scheduledStartTime.timeZone.version" is not set in unstructured objects
 [missing_field] crd=commerceproducerprivateoffers.commerceproducer.cnrm.cloud.google.com version=v1alpha1: field ".spec.term.scheduledStartTime.utcOffset" is not set in unstructured objects
 [missing_field] crd=commerceproducerprivateoffers.commerceproducer.cnrm.cloud.google.com version=v1alpha1: field ".spec.term.scheduledStartTime.year" is not set in unstructured objects
-[missing_field] crd=commerceproducerprivateoffers.commerceproducer.cnrm.cloud.google.com version=v1alpha1: field ".spec.term.startPolicy" is not set in unstructured objects
-[missing_field] crd=commerceproducerprivateoffers.commerceproducer.cnrm.cloud.google.com version=v1alpha1: field ".spec.title" is not set in unstructured objects
 [missing_field] crd=computeautoscalers.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.autoscalingPolicy.loadBalancingUtilization.target" is not set in unstructured objects
 [missing_field] crd=computeautoscalers.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.autoscalingPolicy.metric[].filter" is not set in unstructured objects
 [missing_field] crd=computeautoscalers.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.autoscalingPolicy.metric[].name" is not set in unstructured objects
