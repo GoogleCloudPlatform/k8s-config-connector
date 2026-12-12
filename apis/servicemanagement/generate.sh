@@ -56,8 +56,20 @@ ${CONTROLLERBUILDER} generate-identity \
   --api-version servicemanagement.cnrm.cloud.google.com/v1alpha1 \
   --resource ServiceManagementRollout:Rollout
 
-${CONTROLLERBUILDER} generate-mapper \
+${CONTROLLERBUILDER} generate-types \
   --service google.api.servicemanagement.v1 \
+  --api-version servicemanagement.cnrm.cloud.google.com/v1alpha1 \
+  --include-skipped-output \
+  --resource ServiceManagementService:google.api.Service \
+  --prepopulate-resource
+
+${CONTROLLERBUILDER} generate-identity \
+  --service google.api.servicemanagement.v1 \
+  --api-version servicemanagement.cnrm.cloud.google.com/v1alpha1 \
+  --resource ServiceManagementService:google.api.Service
+
+${CONTROLLERBUILDER} generate-mapper \
+  --service google.api.servicemanagement.v1,google.api,google.protobuf \
   --api-version servicemanagement.cnrm.cloud.google.com/v1alpha1 \
   --include-skipped-output \
   --prepopulate-resource
