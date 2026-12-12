@@ -1,0 +1,6 @@
+- caisURL: //compute.googleapis.com/projects/${projectId}/zones/us-central1-a/instanceSettings
+  group: compute.cnrm.cloud.google.com
+  kind: ComputeInstanceSetting
+  name: computeinstancesetting-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1
