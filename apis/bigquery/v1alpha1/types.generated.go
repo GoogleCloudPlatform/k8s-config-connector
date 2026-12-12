@@ -17,9 +17,1442 @@
 // krm.group: bigquery.cnrm.cloud.google.com
 // krm.version: v1alpha1
 // proto.service: google.cloud.bigquery.v2
+// resource: BigQueryModel:Model
+// resource: BigQueryDatasetAccess:Access
 // resource: BigQueryRowAccessPolicy:RowAccessPolicy
 
 package v1alpha1
+
+/* found existing non-generated go type with proto tag "google.cloud.bigquery.v2.Access", skipping
+
+// +kcc:proto=google.cloud.bigquery.v2.Access
+type Access struct {
+	// An IAM role ID that should be granted to the user, group,
+	//  or domain specified in this access entry.
+	//  The following legacy mappings will be applied:
+	//
+	//  * `OWNER`: `roles/bigquery.dataOwner`
+	//  * `WRITER`: `roles/bigquery.dataEditor`
+	//  * `READER`: `roles/bigquery.dataViewer`
+	//
+	//  This field will accept any of the above formats, but will return only
+	//  the legacy format. For example, if you set this field to
+	//  "roles/bigquery.dataOwner", it will be returned back as "OWNER".
+	// +kcc:proto:field=google.cloud.bigquery.v2.Access.role
+	Role *string `json:"role,omitempty"`
+
+	// [Pick one] An email address of a user to grant access to. For example:
+	//  fred@example.com. Maps to IAM policy member "user:EMAIL" or
+	//  "serviceAccount:EMAIL".
+	// +kcc:proto:field=google.cloud.bigquery.v2.Access.user_by_email
+	UserByEmail *string `json:"userByEmail,omitempty"`
+
+	// [Pick one] An email address of a Google Group to grant access to.
+	//  Maps to IAM policy member "group:GROUP".
+	// +kcc:proto:field=google.cloud.bigquery.v2.Access.group_by_email
+	GroupByEmail *string `json:"groupByEmail,omitempty"`
+
+	// [Pick one] A domain to grant access to. Any users signed in with the domain
+	//  specified will be granted the specified access. Example: "example.com".
+	//  Maps to IAM policy member "domain:DOMAIN".
+	// +kcc:proto:field=google.cloud.bigquery.v2.Access.domain
+	Domain *string `json:"domain,omitempty"`
+
+	// [Pick one] A special group to grant access to. Possible values include:
+	//
+	//    * projectOwners: Owners of the enclosing project.
+	//    * projectReaders: Readers of the enclosing project.
+	//    * projectWriters: Writers of the enclosing project.
+	//    * allAuthenticatedUsers: All authenticated BigQuery users.
+	//
+	//  Maps to similarly-named IAM members.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Access.special_group
+	SpecialGroup *string `json:"specialGroup,omitempty"`
+
+	// [Pick one] Some other type of member that appears in the IAM Policy but
+	//  isn't a user, group, domain, or special group.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Access.iam_member
+	IAMMember *string `json:"iamMember,omitempty"`
+
+	// [Pick one] A view from a different dataset to grant access to. Queries
+	//  executed against that view will have read access to views/tables/routines
+	//  in this dataset.
+	//  The role field is not required when this field is set. If that view is
+	//  updated by any user, access to the view needs to be granted again via an
+	//  update operation.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Access.view
+	View *TableReference `json:"view,omitempty"`
+
+	// [Pick one] A routine from a different dataset to grant access to. Queries
+	//  executed against that routine will have read access to
+	//  views/tables/routines in this dataset. Only UDF is supported for now.
+	//  The role field is not required when this field is set. If that routine is
+	//  updated by any user, access to the routine needs to be granted again via
+	//  an update operation.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Access.routine
+	Routine *RoutineReference `json:"routine,omitempty"`
+
+	// [Pick one] A grant authorizing all resources of a particular type in a
+	//  particular dataset access to this dataset. Only views are supported for
+	//  now. The role field is not required when this field is set. If that dataset
+	//  is deleted and re-created, its access needs to be granted again via an
+	//  update operation.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Access.dataset
+	Dataset *DatasetAccessEntry `json:"dataset,omitempty"`
+
+	// Optional. condition for the binding. If CEL expression in this field is
+	//  true, this access binding will be considered
+	// +kcc:proto:field=google.cloud.bigquery.v2.Access.condition
+	Condition *Expr `json:"condition,omitempty"`
+}
+*/
+
+/* unreachable type DatasetAccessEntry
+// +kcc:proto=google.cloud.bigquery.v2.DatasetAccessEntry
+type DatasetAccessEntry struct {
+	// The dataset this entry applies to
+	// +kcc:proto:field=google.cloud.bigquery.v2.DatasetAccessEntry.dataset
+	Dataset *DatasetReference `json:"dataset,omitempty"`
+
+	// Which resources in the dataset this entry applies to. Currently, only
+	//  views are supported, but additional target types may be added in the
+	//  future.
+	// +kcc:proto:field=google.cloud.bigquery.v2.DatasetAccessEntry.target_types
+	TargetTypes []string `json:"targetTypes,omitempty"`
+}
+*/
+
+/* unreachable type DatasetReference
+// +kcc:proto=google.cloud.bigquery.v2.DatasetReference
+type DatasetReference struct {
+	// Required. A unique ID for this dataset, without the project name. The ID
+	//  must contain only letters (a-z, A-Z), numbers (0-9), or underscores (_).
+	//  The maximum length is 1,024 characters.
+	// +kcc:proto:field=google.cloud.bigquery.v2.DatasetReference.dataset_id
+	DatasetID *string `json:"datasetID,omitempty"`
+
+	// Optional. The ID of the project containing this dataset.
+	// +kcc:proto:field=google.cloud.bigquery.v2.DatasetReference.project_id
+	ProjectID *string `json:"projectID,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.bigquery.v2.EncryptionConfiguration
+type EncryptionConfiguration struct {
+	// Optional. Describes the Cloud KMS encryption key that will be used to
+	//  protect destination BigQuery table. The BigQuery Service Account associated
+	//  with your project requires access to this encryption key.
+	// +kcc:proto:field=google.cloud.bigquery.v2.EncryptionConfiguration.kms_key_name
+	KMSKeyName *string `json:"kmsKeyName,omitempty"`
+}
+
+// +kcc:proto=google.cloud.bigquery.v2.Model.AggregateClassificationMetrics
+type Model_AggregateClassificationMetrics struct {
+	// Precision is the fraction of actual positive predictions that had
+	//  positive actual labels. For multiclass this is a macro-averaged
+	//  metric treating each class as a binary classifier.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.AggregateClassificationMetrics.precision
+	Precision *DoubleValue `json:"precision,omitempty"`
+
+	// Recall is the fraction of actual positive labels that were given a
+	//  positive prediction. For multiclass this is a macro-averaged metric.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.AggregateClassificationMetrics.recall
+	Recall *DoubleValue `json:"recall,omitempty"`
+
+	// Accuracy is the fraction of predictions given the correct label. For
+	//  multiclass this is a micro-averaged metric.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.AggregateClassificationMetrics.accuracy
+	Accuracy *DoubleValue `json:"accuracy,omitempty"`
+
+	// Threshold at which the metrics are computed. For binary
+	//  classification models this is the positive class threshold.
+	//  For multi-class classification models this is the confidence
+	//  threshold.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.AggregateClassificationMetrics.threshold
+	Threshold *DoubleValue `json:"threshold,omitempty"`
+
+	// The F1 score is an average of recall and precision. For multiclass
+	//  this is a macro-averaged metric.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.AggregateClassificationMetrics.f1_score
+	F1Score *DoubleValue `json:"f1Score,omitempty"`
+
+	// Logarithmic Loss. For multiclass this is a macro-averaged metric.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.AggregateClassificationMetrics.log_loss
+	LogLoss *DoubleValue `json:"logLoss,omitempty"`
+
+	// Area Under a ROC Curve. For multiclass this is a macro-averaged
+	//  metric.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.AggregateClassificationMetrics.roc_auc
+	RocAuc *DoubleValue `json:"rocAuc,omitempty"`
+}
+
+// +kcc:proto=google.cloud.bigquery.v2.Model.ArimaFittingMetrics
+type Model_ArimaFittingMetrics struct {
+	// Log-likelihood.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.ArimaFittingMetrics.log_likelihood
+	LogLikelihood *DoubleValue `json:"logLikelihood,omitempty"`
+
+	// AIC.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.ArimaFittingMetrics.aic
+	Aic *DoubleValue `json:"aic,omitempty"`
+
+	// Variance.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.ArimaFittingMetrics.variance
+	Variance *DoubleValue `json:"variance,omitempty"`
+}
+
+// +kcc:proto=google.cloud.bigquery.v2.Model.ArimaForecastingMetrics
+type Model_ArimaForecastingMetrics struct {
+	// Repeated as there can be many metric sets (one for each model) in
+	//  auto-arima and the large-scale case.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.ArimaForecastingMetrics.arima_single_model_forecasting_metrics
+	ArimaSingleModelForecastingMetrics []Model_ArimaForecastingMetrics_ArimaSingleModelForecastingMetrics `json:"arimaSingleModelForecastingMetrics,omitempty"`
+}
+
+// +kcc:proto=google.cloud.bigquery.v2.Model.ArimaForecastingMetrics.ArimaSingleModelForecastingMetrics
+type Model_ArimaForecastingMetrics_ArimaSingleModelForecastingMetrics struct {
+	// Non-seasonal order.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.ArimaForecastingMetrics.ArimaSingleModelForecastingMetrics.non_seasonal_order
+	NonSeasonalOrder *Model_ArimaOrder `json:"nonSeasonalOrder,omitempty"`
+
+	// Arima fitting metrics.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.ArimaForecastingMetrics.ArimaSingleModelForecastingMetrics.arima_fitting_metrics
+	ArimaFittingMetrics *Model_ArimaFittingMetrics `json:"arimaFittingMetrics,omitempty"`
+
+	// Is arima model fitted with drift or not. It is always false when d
+	//  is not 1.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.ArimaForecastingMetrics.ArimaSingleModelForecastingMetrics.has_drift
+	HasDrift *bool `json:"hasDrift,omitempty"`
+
+	// The time_series_id value for this time series. It will be one of
+	//  the unique values from the time_series_id_column specified during
+	//  ARIMA model training. Only present when time_series_id_column
+	//  training option was used.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.ArimaForecastingMetrics.ArimaSingleModelForecastingMetrics.time_series_id
+	TimeSeriesID *string `json:"timeSeriesID,omitempty"`
+
+	// The tuple of time_series_ids identifying this time series. It will
+	//  be one of the unique tuples of values present in the
+	//  time_series_id_columns specified during ARIMA model training. Only
+	//  present when time_series_id_columns training option was used and
+	//  the order of values here are same as the order of
+	//  time_series_id_columns.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.ArimaForecastingMetrics.ArimaSingleModelForecastingMetrics.time_series_ids
+	TimeSeriesIDs []string `json:"timeSeriesIDs,omitempty"`
+
+	// Seasonal periods. Repeated because multiple periods are supported
+	//  for one time series.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.ArimaForecastingMetrics.ArimaSingleModelForecastingMetrics.seasonal_periods
+	SeasonalPeriods []string `json:"seasonalPeriods,omitempty"`
+
+	// If true, holiday_effect is a part of time series decomposition result.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.ArimaForecastingMetrics.ArimaSingleModelForecastingMetrics.has_holiday_effect
+	HasHolidayEffect *bool `json:"hasHolidayEffect,omitempty"`
+
+	// If true, spikes_and_dips is a part of time series decomposition result.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.ArimaForecastingMetrics.ArimaSingleModelForecastingMetrics.has_spikes_and_dips
+	HasSpikesAndDips *bool `json:"hasSpikesAndDips,omitempty"`
+
+	// If true, step_changes is a part of time series decomposition result.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.ArimaForecastingMetrics.ArimaSingleModelForecastingMetrics.has_step_changes
+	HasStepChanges *bool `json:"hasStepChanges,omitempty"`
+}
+
+// +kcc:proto=google.cloud.bigquery.v2.Model.ArimaOrder
+type Model_ArimaOrder struct {
+	// Order of the autoregressive part.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.ArimaOrder.p
+	P *int64 `json:"p,omitempty"`
+
+	// Order of the differencing part.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.ArimaOrder.d
+	D *int64 `json:"d,omitempty"`
+
+	// Order of the moving-average part.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.ArimaOrder.q
+	Q *int64 `json:"q,omitempty"`
+}
+
+// +kcc:proto=google.cloud.bigquery.v2.Model.BinaryClassificationMetrics
+type Model_BinaryClassificationMetrics struct {
+	// Aggregate classification metrics.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.BinaryClassificationMetrics.aggregate_classification_metrics
+	AggregateClassificationMetrics *Model_AggregateClassificationMetrics `json:"aggregateClassificationMetrics,omitempty"`
+
+	// Binary confusion matrix at multiple thresholds.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.BinaryClassificationMetrics.binary_confusion_matrix_list
+	BinaryConfusionMatrixList []Model_BinaryClassificationMetrics_BinaryConfusionMatrix `json:"binaryConfusionMatrixList,omitempty"`
+
+	// Label representing the positive class.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.BinaryClassificationMetrics.positive_label
+	PositiveLabel *string `json:"positiveLabel,omitempty"`
+
+	// Label representing the negative class.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.BinaryClassificationMetrics.negative_label
+	NegativeLabel *string `json:"negativeLabel,omitempty"`
+}
+
+// +kcc:proto=google.cloud.bigquery.v2.Model.BinaryClassificationMetrics.BinaryConfusionMatrix
+type Model_BinaryClassificationMetrics_BinaryConfusionMatrix struct {
+	// Threshold value used when computing each of the following metric.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.BinaryClassificationMetrics.BinaryConfusionMatrix.positive_class_threshold
+	PositiveClassThreshold *DoubleValue `json:"positiveClassThreshold,omitempty"`
+
+	// Number of true samples predicted as true.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.BinaryClassificationMetrics.BinaryConfusionMatrix.true_positives
+	TruePositives *int64 `json:"truePositives,omitempty"`
+
+	// Number of false samples predicted as true.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.BinaryClassificationMetrics.BinaryConfusionMatrix.false_positives
+	FalsePositives *int64 `json:"falsePositives,omitempty"`
+
+	// Number of true samples predicted as false.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.BinaryClassificationMetrics.BinaryConfusionMatrix.true_negatives
+	TrueNegatives *int64 `json:"trueNegatives,omitempty"`
+
+	// Number of false samples predicted as false.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.BinaryClassificationMetrics.BinaryConfusionMatrix.false_negatives
+	FalseNegatives *int64 `json:"falseNegatives,omitempty"`
+
+	// The fraction of actual positive predictions that had positive actual
+	//  labels.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.BinaryClassificationMetrics.BinaryConfusionMatrix.precision
+	Precision *DoubleValue `json:"precision,omitempty"`
+
+	// The fraction of actual positive labels that were given a positive
+	//  prediction.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.BinaryClassificationMetrics.BinaryConfusionMatrix.recall
+	Recall *DoubleValue `json:"recall,omitempty"`
+
+	// The equally weighted average of recall and precision.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.BinaryClassificationMetrics.BinaryConfusionMatrix.f1_score
+	F1Score *DoubleValue `json:"f1Score,omitempty"`
+
+	// The fraction of predictions given the correct label.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.BinaryClassificationMetrics.BinaryConfusionMatrix.accuracy
+	Accuracy *DoubleValue `json:"accuracy,omitempty"`
+}
+
+// +kcc:proto=google.cloud.bigquery.v2.Model.ClusteringMetrics
+type Model_ClusteringMetrics struct {
+	// Davies-Bouldin index.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.ClusteringMetrics.davies_bouldin_index
+	DaviesBouldinIndex *DoubleValue `json:"daviesBouldinIndex,omitempty"`
+
+	// Mean of squared distances between each sample to its cluster centroid.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.ClusteringMetrics.mean_squared_distance
+	MeanSquaredDistance *DoubleValue `json:"meanSquaredDistance,omitempty"`
+
+	// Information for all clusters.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.ClusteringMetrics.clusters
+	Clusters []Model_ClusteringMetrics_Cluster `json:"clusters,omitempty"`
+}
+
+// +kcc:proto=google.cloud.bigquery.v2.Model.ClusteringMetrics.Cluster
+type Model_ClusteringMetrics_Cluster struct {
+	// Centroid id.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.ClusteringMetrics.Cluster.centroid_id
+	CentroidID *int64 `json:"centroidID,omitempty"`
+
+	// Values of highly variant features for this cluster.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.ClusteringMetrics.Cluster.feature_values
+	FeatureValues []Model_ClusteringMetrics_Cluster_FeatureValue `json:"featureValues,omitempty"`
+
+	// Count of training data rows that were assigned to this cluster.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.ClusteringMetrics.Cluster.count
+	Count *int64 `json:"count,omitempty"`
+}
+
+// +kcc:proto=google.cloud.bigquery.v2.Model.ClusteringMetrics.Cluster.FeatureValue
+type Model_ClusteringMetrics_Cluster_FeatureValue struct {
+	// The feature column name.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.ClusteringMetrics.Cluster.FeatureValue.feature_column
+	FeatureColumn *string `json:"featureColumn,omitempty"`
+
+	// The numerical feature value. This is the centroid value for this
+	//  feature.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.ClusteringMetrics.Cluster.FeatureValue.numerical_value
+	NumericalValue *DoubleValue `json:"numericalValue,omitempty"`
+
+	// The categorical feature value.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.ClusteringMetrics.Cluster.FeatureValue.categorical_value
+	CategoricalValue *Model_ClusteringMetrics_Cluster_FeatureValue_CategoricalValue `json:"categoricalValue,omitempty"`
+}
+
+// +kcc:proto=google.cloud.bigquery.v2.Model.ClusteringMetrics.Cluster.FeatureValue.CategoricalValue
+type Model_ClusteringMetrics_Cluster_FeatureValue_CategoricalValue struct {
+	// Counts of all categories for the categorical feature. If there are
+	//  more than ten categories, we return top ten (by count) and return
+	//  one more CategoryCount with category "_OTHER_" and count as
+	//  aggregate counts of remaining categories.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.ClusteringMetrics.Cluster.FeatureValue.CategoricalValue.category_counts
+	CategoryCounts []Model_ClusteringMetrics_Cluster_FeatureValue_CategoricalValue_CategoryCount `json:"categoryCounts,omitempty"`
+}
+
+// +kcc:proto=google.cloud.bigquery.v2.Model.ClusteringMetrics.Cluster.FeatureValue.CategoricalValue.CategoryCount
+type Model_ClusteringMetrics_Cluster_FeatureValue_CategoricalValue_CategoryCount struct {
+	// The name of category.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.ClusteringMetrics.Cluster.FeatureValue.CategoricalValue.CategoryCount.category
+	Category *string `json:"category,omitempty"`
+
+	// The count of training samples matching the category within the
+	//  cluster.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.ClusteringMetrics.Cluster.FeatureValue.CategoricalValue.CategoryCount.count
+	Count *int64 `json:"count,omitempty"`
+}
+
+/* unreachable type Model_DataSplitResult
+// +kcc:proto=google.cloud.bigquery.v2.Model.DataSplitResult
+type Model_DataSplitResult struct {
+	// Table reference of the training data after split.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.DataSplitResult.training_table
+	TrainingTable *TableReference `json:"trainingTable,omitempty"`
+
+	// Table reference of the evaluation data after split.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.DataSplitResult.evaluation_table
+	EvaluationTable *TableReference `json:"evaluationTable,omitempty"`
+
+	// Table reference of the test data after split.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.DataSplitResult.test_table
+	TestTable *TableReference `json:"testTable,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.bigquery.v2.Model.DimensionalityReductionMetrics
+type Model_DimensionalityReductionMetrics struct {
+	// Total percentage of variance explained by the selected principal
+	//  components.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.DimensionalityReductionMetrics.total_explained_variance_ratio
+	TotalExplainedVarianceRatio *DoubleValue `json:"totalExplainedVarianceRatio,omitempty"`
+}
+
+// +kcc:proto=google.cloud.bigquery.v2.Model.DoubleHparamSearchSpace
+type Model_DoubleHparamSearchSpace struct {
+	// Range of the double hyperparameter.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.DoubleHparamSearchSpace.range
+	Range *Model_DoubleHparamSearchSpace_DoubleRange `json:"range,omitempty"`
+
+	// Candidates of the double hyperparameter.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.DoubleHparamSearchSpace.candidates
+	Candidates *Model_DoubleHparamSearchSpace_DoubleCandidates `json:"candidates,omitempty"`
+}
+
+// +kcc:proto=google.cloud.bigquery.v2.Model.DoubleHparamSearchSpace.DoubleCandidates
+type Model_DoubleHparamSearchSpace_DoubleCandidates struct {
+	// Candidates for the double parameter in increasing order.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.DoubleHparamSearchSpace.DoubleCandidates.candidates
+	Candidates []DoubleValue `json:"candidates,omitempty"`
+}
+
+// +kcc:proto=google.cloud.bigquery.v2.Model.DoubleHparamSearchSpace.DoubleRange
+type Model_DoubleHparamSearchSpace_DoubleRange struct {
+	// Min value of the double parameter.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.DoubleHparamSearchSpace.DoubleRange.min
+	Min *DoubleValue `json:"min,omitempty"`
+
+	// Max value of the double parameter.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.DoubleHparamSearchSpace.DoubleRange.max
+	Max *DoubleValue `json:"max,omitempty"`
+}
+
+// +kcc:proto=google.cloud.bigquery.v2.Model.EvaluationMetrics
+type Model_EvaluationMetrics struct {
+	// Populated for regression models and explicit feedback type matrix
+	//  factorization models.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.EvaluationMetrics.regression_metrics
+	RegressionMetrics *Model_RegressionMetrics `json:"regressionMetrics,omitempty"`
+
+	// Populated for binary classification/classifier models.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.EvaluationMetrics.binary_classification_metrics
+	BinaryClassificationMetrics *Model_BinaryClassificationMetrics `json:"binaryClassificationMetrics,omitempty"`
+
+	// Populated for multi-class classification/classifier models.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.EvaluationMetrics.multi_class_classification_metrics
+	MultiClassClassificationMetrics *Model_MultiClassClassificationMetrics `json:"multiClassClassificationMetrics,omitempty"`
+
+	// Populated for clustering models.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.EvaluationMetrics.clustering_metrics
+	ClusteringMetrics *Model_ClusteringMetrics `json:"clusteringMetrics,omitempty"`
+
+	// Populated for implicit feedback type matrix factorization models.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.EvaluationMetrics.ranking_metrics
+	RankingMetrics *Model_RankingMetrics `json:"rankingMetrics,omitempty"`
+
+	// Populated for ARIMA models.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.EvaluationMetrics.arima_forecasting_metrics
+	ArimaForecastingMetrics *Model_ArimaForecastingMetrics `json:"arimaForecastingMetrics,omitempty"`
+
+	// Evaluation metrics when the model is a dimensionality reduction model,
+	//  which currently includes PCA.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.EvaluationMetrics.dimensionality_reduction_metrics
+	DimensionalityReductionMetrics *Model_DimensionalityReductionMetrics `json:"dimensionalityReductionMetrics,omitempty"`
+}
+
+// +kcc:proto=google.cloud.bigquery.v2.Model.GlobalExplanation
+type Model_GlobalExplanation struct {
+	// A list of the top global explanations. Sorted by absolute value of
+	//  attribution in descending order.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.GlobalExplanation.explanations
+	Explanations []Model_GlobalExplanation_Explanation `json:"explanations,omitempty"`
+
+	// Class label for this set of global explanations. Will be empty/null for
+	//  binary logistic and linear regression models. Sorted alphabetically in
+	//  descending order.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.GlobalExplanation.class_label
+	ClassLabel *string `json:"classLabel,omitempty"`
+}
+
+// +kcc:proto=google.cloud.bigquery.v2.Model.GlobalExplanation.Explanation
+type Model_GlobalExplanation_Explanation struct {
+	// The full feature name. For non-numerical features, will be formatted
+	//  like `<column_name>.<encoded_feature_name>`. Overall size of feature
+	//  name will always be truncated to first 120 characters.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.GlobalExplanation.Explanation.feature_name
+	FeatureName *string `json:"featureName,omitempty"`
+
+	// Attribution of feature.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.GlobalExplanation.Explanation.attribution
+	Attribution *DoubleValue `json:"attribution,omitempty"`
+}
+
+// +kcc:proto=google.cloud.bigquery.v2.Model.HparamSearchSpaces
+type Model_HparamSearchSpaces struct {
+	// Learning rate of training jobs.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.HparamSearchSpaces.learn_rate
+	LearnRate *Model_DoubleHparamSearchSpace `json:"learnRate,omitempty"`
+
+	// L1 regularization coefficient.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.HparamSearchSpaces.l1_reg
+	L1Reg *Model_DoubleHparamSearchSpace `json:"l1Reg,omitempty"`
+
+	// L2 regularization coefficient.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.HparamSearchSpaces.l2_reg
+	L2Reg *Model_DoubleHparamSearchSpace `json:"l2Reg,omitempty"`
+
+	// Number of clusters for k-means.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.HparamSearchSpaces.num_clusters
+	NumClusters *Model_IntHparamSearchSpace `json:"numClusters,omitempty"`
+
+	// Number of latent factors to train on.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.HparamSearchSpaces.num_factors
+	NumFactors *Model_IntHparamSearchSpace `json:"numFactors,omitempty"`
+
+	// Hidden units for neural network models.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.HparamSearchSpaces.hidden_units
+	HiddenUnits *Model_IntArrayHparamSearchSpace `json:"hiddenUnits,omitempty"`
+
+	// Mini batch sample size.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.HparamSearchSpaces.batch_size
+	BatchSize *Model_IntHparamSearchSpace `json:"batchSize,omitempty"`
+
+	// Dropout probability for dnn model training and boosted tree models
+	//  using dart booster.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.HparamSearchSpaces.dropout
+	Dropout *Model_DoubleHparamSearchSpace `json:"dropout,omitempty"`
+
+	// Maximum depth of a tree for boosted tree models.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.HparamSearchSpaces.max_tree_depth
+	MaxTreeDepth *Model_IntHparamSearchSpace `json:"maxTreeDepth,omitempty"`
+
+	// Subsample the training data to grow tree to prevent overfitting for
+	//  boosted tree models.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.HparamSearchSpaces.subsample
+	Subsample *Model_DoubleHparamSearchSpace `json:"subsample,omitempty"`
+
+	// Minimum split loss for boosted tree models.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.HparamSearchSpaces.min_split_loss
+	MinSplitLoss *Model_DoubleHparamSearchSpace `json:"minSplitLoss,omitempty"`
+
+	// Hyperparameter for matrix factoration when implicit feedback type is
+	//  specified.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.HparamSearchSpaces.wals_alpha
+	WalsAlpha *Model_DoubleHparamSearchSpace `json:"walsAlpha,omitempty"`
+
+	// Booster type for boosted tree models.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.HparamSearchSpaces.booster_type
+	BoosterType *Model_StringHparamSearchSpace `json:"boosterType,omitempty"`
+
+	// Number of parallel trees for boosted tree models.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.HparamSearchSpaces.num_parallel_tree
+	NumParallelTree *Model_IntHparamSearchSpace `json:"numParallelTree,omitempty"`
+
+	// Dart normalization type for boosted tree models.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.HparamSearchSpaces.dart_normalize_type
+	DartNormalizeType *Model_StringHparamSearchSpace `json:"dartNormalizeType,omitempty"`
+
+	// Tree construction algorithm for boosted tree models.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.HparamSearchSpaces.tree_method
+	TreeMethod *Model_StringHparamSearchSpace `json:"treeMethod,omitempty"`
+
+	// Minimum sum of instance weight needed in a child for boosted tree models.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.HparamSearchSpaces.min_tree_child_weight
+	MinTreeChildWeight *Model_IntHparamSearchSpace `json:"minTreeChildWeight,omitempty"`
+
+	// Subsample ratio of columns when constructing each tree for boosted tree
+	//  models.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.HparamSearchSpaces.colsample_bytree
+	ColsampleBytree *Model_DoubleHparamSearchSpace `json:"colsampleBytree,omitempty"`
+
+	// Subsample ratio of columns for each level for boosted tree models.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.HparamSearchSpaces.colsample_bylevel
+	ColsampleBylevel *Model_DoubleHparamSearchSpace `json:"colsampleBylevel,omitempty"`
+
+	// Subsample ratio of columns for each node(split) for boosted tree models.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.HparamSearchSpaces.colsample_bynode
+	ColsampleBynode *Model_DoubleHparamSearchSpace `json:"colsampleBynode,omitempty"`
+
+	// Activation functions of neural network models.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.HparamSearchSpaces.activation_fn
+	ActivationFn *Model_StringHparamSearchSpace `json:"activationFn,omitempty"`
+
+	// Optimizer of TF models.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.HparamSearchSpaces.optimizer
+	Optimizer *Model_StringHparamSearchSpace `json:"optimizer,omitempty"`
+}
+
+// +kcc:proto=google.cloud.bigquery.v2.Model.HparamTuningTrial
+type Model_HparamTuningTrial struct {
+	// 1-based index of the trial.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.HparamTuningTrial.trial_id
+	TrialID *int64 `json:"trialID,omitempty"`
+
+	// Starting time of the trial.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.HparamTuningTrial.start_time_ms
+	StartTimeMs *int64 `json:"startTimeMs,omitempty"`
+
+	// Ending time of the trial.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.HparamTuningTrial.end_time_ms
+	EndTimeMs *int64 `json:"endTimeMs,omitempty"`
+
+	// The hyperprameters selected for this trial.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.HparamTuningTrial.hparams
+	Hparams *Model_TrainingRun_TrainingOptions `json:"hparams,omitempty"`
+
+	// Evaluation metrics of this trial calculated on the test data.
+	//  Empty in Job API.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.HparamTuningTrial.evaluation_metrics
+	EvaluationMetrics *Model_EvaluationMetrics `json:"evaluationMetrics,omitempty"`
+
+	// The status of the trial.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.HparamTuningTrial.status
+	Status *string `json:"status,omitempty"`
+
+	// Error message for FAILED and INFEASIBLE trial.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.HparamTuningTrial.error_message
+	ErrorMessage *string `json:"errorMessage,omitempty"`
+
+	// Loss computed on the training data at the end of trial.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.HparamTuningTrial.training_loss
+	TrainingLoss *DoubleValue `json:"trainingLoss,omitempty"`
+
+	// Loss computed on the eval data at the end of trial.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.HparamTuningTrial.eval_loss
+	EvalLoss *DoubleValue `json:"evalLoss,omitempty"`
+
+	// Hyperparameter tuning evaluation metrics of this trial calculated on the
+	//  eval data. Unlike evaluation_metrics, only the fields corresponding to
+	//  the hparam_tuning_objectives are set.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.HparamTuningTrial.hparam_tuning_evaluation_metrics
+	HparamTuningEvaluationMetrics *Model_EvaluationMetrics `json:"hparamTuningEvaluationMetrics,omitempty"`
+}
+
+// +kcc:proto=google.cloud.bigquery.v2.Model.IntArrayHparamSearchSpace
+type Model_IntArrayHparamSearchSpace struct {
+	// Candidates for the int array parameter.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.IntArrayHparamSearchSpace.candidates
+	Candidates []Model_IntArrayHparamSearchSpace_IntArray `json:"candidates,omitempty"`
+}
+
+// +kcc:proto=google.cloud.bigquery.v2.Model.IntArrayHparamSearchSpace.IntArray
+type Model_IntArrayHparamSearchSpace_IntArray struct {
+	// Elements in the int array.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.IntArrayHparamSearchSpace.IntArray.elements
+	Elements []int64 `json:"elements,omitempty"`
+}
+
+// +kcc:proto=google.cloud.bigquery.v2.Model.IntHparamSearchSpace
+type Model_IntHparamSearchSpace struct {
+	// Range of the int hyperparameter.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.IntHparamSearchSpace.range
+	Range *Model_IntHparamSearchSpace_IntRange `json:"range,omitempty"`
+
+	// Candidates of the int hyperparameter.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.IntHparamSearchSpace.candidates
+	Candidates *Model_IntHparamSearchSpace_IntCandidates `json:"candidates,omitempty"`
+}
+
+// +kcc:proto=google.cloud.bigquery.v2.Model.IntHparamSearchSpace.IntCandidates
+type Model_IntHparamSearchSpace_IntCandidates struct {
+	// Candidates for the int parameter in increasing order.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.IntHparamSearchSpace.IntCandidates.candidates
+	Candidates []int64 `json:"candidates,omitempty"`
+}
+
+// +kcc:proto=google.cloud.bigquery.v2.Model.IntHparamSearchSpace.IntRange
+type Model_IntHparamSearchSpace_IntRange struct {
+	// Min value of the int parameter.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.IntHparamSearchSpace.IntRange.min
+	Min *int64 `json:"min,omitempty"`
+
+	// Max value of the int parameter.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.IntHparamSearchSpace.IntRange.max
+	Max *int64 `json:"max,omitempty"`
+}
+
+// +kcc:proto=google.cloud.bigquery.v2.Model.MultiClassClassificationMetrics
+type Model_MultiClassClassificationMetrics struct {
+	// Aggregate classification metrics.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.MultiClassClassificationMetrics.aggregate_classification_metrics
+	AggregateClassificationMetrics *Model_AggregateClassificationMetrics `json:"aggregateClassificationMetrics,omitempty"`
+
+	// Confusion matrix at different thresholds.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.MultiClassClassificationMetrics.confusion_matrix_list
+	ConfusionMatrixList []Model_MultiClassClassificationMetrics_ConfusionMatrix `json:"confusionMatrixList,omitempty"`
+}
+
+// +kcc:proto=google.cloud.bigquery.v2.Model.MultiClassClassificationMetrics.ConfusionMatrix
+type Model_MultiClassClassificationMetrics_ConfusionMatrix struct {
+	// Confidence threshold used when computing the entries of the
+	//  confusion matrix.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.MultiClassClassificationMetrics.ConfusionMatrix.confidence_threshold
+	ConfidenceThreshold *DoubleValue `json:"confidenceThreshold,omitempty"`
+
+	// One row per actual label.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.MultiClassClassificationMetrics.ConfusionMatrix.rows
+	Rows []Model_MultiClassClassificationMetrics_ConfusionMatrix_Row `json:"rows,omitempty"`
+}
+
+// +kcc:proto=google.cloud.bigquery.v2.Model.MultiClassClassificationMetrics.ConfusionMatrix.Entry
+type Model_MultiClassClassificationMetrics_ConfusionMatrix_Entry struct {
+	// The predicted label. For confidence_threshold > 0, we will
+	//  also add an entry indicating the number of items under the
+	//  confidence threshold.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.MultiClassClassificationMetrics.ConfusionMatrix.Entry.predicted_label
+	PredictedLabel *string `json:"predictedLabel,omitempty"`
+
+	// Number of items being predicted as this label.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.MultiClassClassificationMetrics.ConfusionMatrix.Entry.item_count
+	ItemCount *int64 `json:"itemCount,omitempty"`
+}
+
+// +kcc:proto=google.cloud.bigquery.v2.Model.MultiClassClassificationMetrics.ConfusionMatrix.Row
+type Model_MultiClassClassificationMetrics_ConfusionMatrix_Row struct {
+	// The original label of this row.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.MultiClassClassificationMetrics.ConfusionMatrix.Row.actual_label
+	ActualLabel *string `json:"actualLabel,omitempty"`
+
+	// Info describing predicted label distribution.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.MultiClassClassificationMetrics.ConfusionMatrix.Row.entries
+	Entries []Model_MultiClassClassificationMetrics_ConfusionMatrix_Entry `json:"entries,omitempty"`
+}
+
+// +kcc:proto=google.cloud.bigquery.v2.Model.RankingMetrics
+type Model_RankingMetrics struct {
+	// Calculates a precision per user for all the items by ranking them and
+	//  then averages all the precisions across all the users.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.RankingMetrics.mean_average_precision
+	MeanAveragePrecision *DoubleValue `json:"meanAveragePrecision,omitempty"`
+
+	// Similar to the mean squared error computed in regression and explicit
+	//  recommendation models except instead of computing the rating directly,
+	//  the output from evaluate is computed against a preference which is 1 or 0
+	//  depending on if the rating exists or not.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.RankingMetrics.mean_squared_error
+	MeanSquaredError *DoubleValue `json:"meanSquaredError,omitempty"`
+
+	// A metric to determine the goodness of a ranking calculated from the
+	//  predicted confidence by comparing it to an ideal rank measured by the
+	//  original ratings.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.RankingMetrics.normalized_discounted_cumulative_gain
+	NormalizedDiscountedCumulativeGain *DoubleValue `json:"normalizedDiscountedCumulativeGain,omitempty"`
+
+	// Determines the goodness of a ranking by computing the percentile rank
+	//  from the predicted confidence and dividing it by the original rank.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.RankingMetrics.average_rank
+	AverageRank *DoubleValue `json:"averageRank,omitempty"`
+}
+
+// +kcc:proto=google.cloud.bigquery.v2.Model.RegressionMetrics
+type Model_RegressionMetrics struct {
+	// Mean absolute error.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.RegressionMetrics.mean_absolute_error
+	MeanAbsoluteError *DoubleValue `json:"meanAbsoluteError,omitempty"`
+
+	// Mean squared error.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.RegressionMetrics.mean_squared_error
+	MeanSquaredError *DoubleValue `json:"meanSquaredError,omitempty"`
+
+	// Mean squared log error.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.RegressionMetrics.mean_squared_log_error
+	MeanSquaredLogError *DoubleValue `json:"meanSquaredLogError,omitempty"`
+
+	// Median absolute error.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.RegressionMetrics.median_absolute_error
+	MedianAbsoluteError *DoubleValue `json:"medianAbsoluteError,omitempty"`
+
+	// R^2 score. This corresponds to r2_score in ML.EVALUATE.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.RegressionMetrics.r_squared
+	RSquared *DoubleValue `json:"rSquared,omitempty"`
+}
+
+// +kcc:proto=google.cloud.bigquery.v2.Model.StringHparamSearchSpace
+type Model_StringHparamSearchSpace struct {
+	// Canididates for the string or enum parameter in lower case.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.StringHparamSearchSpace.candidates
+	Candidates []string `json:"candidates,omitempty"`
+}
+
+// +kcc:proto=google.cloud.bigquery.v2.Model.TrainingRun
+type Model_TrainingRun struct {
+
+	// The model id in the [Vertex AI Model
+	//  Registry](https://cloud.google.com/vertex-ai/docs/model-registry/introduction)
+	//  for this training run.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.vertex_ai_model_id
+	VertexAiModelID *string `json:"vertexAiModelID,omitempty"`
+}
+
+// +kcc:proto=google.cloud.bigquery.v2.Model.TrainingRun.IterationResult
+type Model_TrainingRun_IterationResult struct {
+	// Index of the iteration, 0 based.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.IterationResult.index
+	Index *Int32Value `json:"index,omitempty"`
+
+	// Time taken to run the iteration in milliseconds.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.IterationResult.duration_ms
+	DurationMs *int64 `json:"durationMs,omitempty"`
+
+	// Loss computed on the training data at the end of iteration.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.IterationResult.training_loss
+	TrainingLoss *DoubleValue `json:"trainingLoss,omitempty"`
+
+	// Loss computed on the eval data at the end of iteration.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.IterationResult.eval_loss
+	EvalLoss *DoubleValue `json:"evalLoss,omitempty"`
+
+	// Learn rate used for this iteration.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.IterationResult.learn_rate
+	LearnRate *float64 `json:"learnRate,omitempty"`
+
+	// Information about top clusters for clustering models.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.IterationResult.cluster_infos
+	ClusterInfos []Model_TrainingRun_IterationResult_ClusterInfo `json:"clusterInfos,omitempty"`
+
+	// Arima result.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.IterationResult.arima_result
+	ArimaResult *Model_TrainingRun_IterationResult_ArimaResult `json:"arimaResult,omitempty"`
+
+	// The information of the principal components.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.IterationResult.principal_component_infos
+	PrincipalComponentInfos []Model_TrainingRun_IterationResult_PrincipalComponentInfo `json:"principalComponentInfos,omitempty"`
+}
+
+// +kcc:proto=google.cloud.bigquery.v2.Model.TrainingRun.IterationResult.ArimaResult
+type Model_TrainingRun_IterationResult_ArimaResult struct {
+	// This message is repeated because there are multiple arima models
+	//  fitted in auto-arima. For non-auto-arima model, its size is one.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.IterationResult.ArimaResult.arima_model_info
+	ArimaModelInfo []Model_TrainingRun_IterationResult_ArimaResult_ArimaModelInfo `json:"arimaModelInfo,omitempty"`
+
+	// Seasonal periods. Repeated because multiple periods are supported for
+	//  one time series.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.IterationResult.ArimaResult.seasonal_periods
+	SeasonalPeriods []string `json:"seasonalPeriods,omitempty"`
+}
+
+// +kcc:proto=google.cloud.bigquery.v2.Model.TrainingRun.IterationResult.ArimaResult.ArimaCoefficients
+type Model_TrainingRun_IterationResult_ArimaResult_ArimaCoefficients struct {
+	// Auto-regressive coefficients, an array of double.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.IterationResult.ArimaResult.ArimaCoefficients.auto_regressive_coefficients
+	AutoRegressiveCoefficients []float64 `json:"autoRegressiveCoefficients,omitempty"`
+
+	// Moving-average coefficients, an array of double.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.IterationResult.ArimaResult.ArimaCoefficients.moving_average_coefficients
+	MovingAverageCoefficients []float64 `json:"movingAverageCoefficients,omitempty"`
+
+	// Intercept coefficient, just a double not an array.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.IterationResult.ArimaResult.ArimaCoefficients.intercept_coefficient
+	InterceptCoefficient *DoubleValue `json:"interceptCoefficient,omitempty"`
+}
+
+// +kcc:proto=google.cloud.bigquery.v2.Model.TrainingRun.IterationResult.ArimaResult.ArimaModelInfo
+type Model_TrainingRun_IterationResult_ArimaResult_ArimaModelInfo struct {
+	// Non-seasonal order.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.IterationResult.ArimaResult.ArimaModelInfo.non_seasonal_order
+	NonSeasonalOrder *Model_ArimaOrder `json:"nonSeasonalOrder,omitempty"`
+
+	// Arima coefficients.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.IterationResult.ArimaResult.ArimaModelInfo.arima_coefficients
+	ArimaCoefficients *Model_TrainingRun_IterationResult_ArimaResult_ArimaCoefficients `json:"arimaCoefficients,omitempty"`
+
+	// Arima fitting metrics.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.IterationResult.ArimaResult.ArimaModelInfo.arima_fitting_metrics
+	ArimaFittingMetrics *Model_ArimaFittingMetrics `json:"arimaFittingMetrics,omitempty"`
+
+	// Whether Arima model fitted with drift or not. It is always false
+	//  when d is not 1.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.IterationResult.ArimaResult.ArimaModelInfo.has_drift
+	HasDrift *bool `json:"hasDrift,omitempty"`
+
+	// The time_series_id value for this time series. It will be one of
+	//  the unique values from the time_series_id_column specified during
+	//  ARIMA model training. Only present when time_series_id_column
+	//  training option was used.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.IterationResult.ArimaResult.ArimaModelInfo.time_series_id
+	TimeSeriesID *string `json:"timeSeriesID,omitempty"`
+
+	// The tuple of time_series_ids identifying this time series. It will
+	//  be one of the unique tuples of values present in the
+	//  time_series_id_columns specified during ARIMA model training. Only
+	//  present when time_series_id_columns training option was used and
+	//  the order of values here are same as the order of
+	//  time_series_id_columns.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.IterationResult.ArimaResult.ArimaModelInfo.time_series_ids
+	TimeSeriesIDs []string `json:"timeSeriesIDs,omitempty"`
+
+	// Seasonal periods. Repeated because multiple periods are supported
+	//  for one time series.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.IterationResult.ArimaResult.ArimaModelInfo.seasonal_periods
+	SeasonalPeriods []string `json:"seasonalPeriods,omitempty"`
+
+	// If true, holiday_effect is a part of time series decomposition
+	//  result.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.IterationResult.ArimaResult.ArimaModelInfo.has_holiday_effect
+	HasHolidayEffect *bool `json:"hasHolidayEffect,omitempty"`
+
+	// If true, spikes_and_dips is a part of time series decomposition
+	//  result.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.IterationResult.ArimaResult.ArimaModelInfo.has_spikes_and_dips
+	HasSpikesAndDips *bool `json:"hasSpikesAndDips,omitempty"`
+
+	// If true, step_changes is a part of time series decomposition
+	//  result.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.IterationResult.ArimaResult.ArimaModelInfo.has_step_changes
+	HasStepChanges *bool `json:"hasStepChanges,omitempty"`
+}
+
+// +kcc:proto=google.cloud.bigquery.v2.Model.TrainingRun.IterationResult.ClusterInfo
+type Model_TrainingRun_IterationResult_ClusterInfo struct {
+	// Centroid id.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.IterationResult.ClusterInfo.centroid_id
+	CentroidID *int64 `json:"centroidID,omitempty"`
+
+	// Cluster radius, the average distance from centroid
+	//  to each point assigned to the cluster.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.IterationResult.ClusterInfo.cluster_radius
+	ClusterRadius *DoubleValue `json:"clusterRadius,omitempty"`
+
+	// Cluster size, the total number of points assigned to the cluster.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.IterationResult.ClusterInfo.cluster_size
+	ClusterSize *int64 `json:"clusterSize,omitempty"`
+}
+
+// +kcc:proto=google.cloud.bigquery.v2.Model.TrainingRun.IterationResult.PrincipalComponentInfo
+type Model_TrainingRun_IterationResult_PrincipalComponentInfo struct {
+	// Id of the principal component.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.IterationResult.PrincipalComponentInfo.principal_component_id
+	PrincipalComponentID *int64 `json:"principalComponentID,omitempty"`
+
+	// Explained variance by this principal component, which is simply the
+	//  eigenvalue.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.IterationResult.PrincipalComponentInfo.explained_variance
+	ExplainedVariance *DoubleValue `json:"explainedVariance,omitempty"`
+
+	// Explained_variance over the total explained variance.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.IterationResult.PrincipalComponentInfo.explained_variance_ratio
+	ExplainedVarianceRatio *DoubleValue `json:"explainedVarianceRatio,omitempty"`
+
+	// The explained_variance is pre-ordered in the descending order to
+	//  compute the cumulative explained variance ratio.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.IterationResult.PrincipalComponentInfo.cumulative_explained_variance_ratio
+	CumulativeExplainedVarianceRatio *DoubleValue `json:"cumulativeExplainedVarianceRatio,omitempty"`
+}
+
+// +kcc:proto=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions
+type Model_TrainingRun_TrainingOptions struct {
+	// The maximum number of iterations in training. Used only for iterative
+	//  training algorithms.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.max_iterations
+	MaxIterations *int64 `json:"maxIterations,omitempty"`
+
+	// Type of loss function used during training run.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.loss_type
+	LossType *string `json:"lossType,omitempty"`
+
+	// Learning rate in training. Used only for iterative training algorithms.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.learn_rate
+	LearnRate *float64 `json:"learnRate,omitempty"`
+
+	// L1 regularization coefficient.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.l1_regularization
+	L1Regularization *DoubleValue `json:"l1Regularization,omitempty"`
+
+	// L2 regularization coefficient.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.l2_regularization
+	L2Regularization *DoubleValue `json:"l2Regularization,omitempty"`
+
+	// When early_stop is true, stops training when accuracy improvement is
+	//  less than 'min_relative_progress'. Used only for iterative training
+	//  algorithms.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.min_relative_progress
+	MinRelativeProgress *DoubleValue `json:"minRelativeProgress,omitempty"`
+
+	// Whether to train a model from the last checkpoint.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.warm_start
+	WarmStart *bool `json:"warmStart,omitempty"`
+
+	// Whether to stop early when the loss doesn't improve significantly
+	//  any more (compared to min_relative_progress). Used only for iterative
+	//  training algorithms.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.early_stop
+	EarlyStop *bool `json:"earlyStop,omitempty"`
+
+	// Name of input label columns in training data.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.input_label_columns
+	InputLabelColumns []string `json:"inputLabelColumns,omitempty"`
+
+	// The data split type for training and evaluation, e.g. RANDOM.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.data_split_method
+	DataSplitMethod *string `json:"dataSplitMethod,omitempty"`
+
+	// The fraction of evaluation data over the whole input data. The rest
+	//  of data will be used as training data. The format should be double.
+	//  Accurate to two decimal places.
+	//  Default value is 0.2.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.data_split_eval_fraction
+	DataSplitEvalFraction *float64 `json:"dataSplitEvalFraction,omitempty"`
+
+	// The column to split data with. This column won't be used as a
+	//  feature.
+	//  1. When data_split_method is CUSTOM, the corresponding column should
+	//  be boolean. The rows with true value tag are eval data, and the false
+	//  are training data.
+	//  2. When data_split_method is SEQ, the first DATA_SPLIT_EVAL_FRACTION
+	//  rows (from smallest to largest) in the corresponding column are used
+	//  as training data, and the rest are eval data. It respects the order
+	//  in Orderable data types:
+	//  https://cloud.google.com/bigquery/docs/reference/standard-sql/data-types#data_type_properties
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.data_split_column
+	DataSplitColumn *string `json:"dataSplitColumn,omitempty"`
+
+	// The strategy to determine learn rate for the current iteration.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.learn_rate_strategy
+	LearnRateStrategy *string `json:"learnRateStrategy,omitempty"`
+
+	// Specifies the initial learning rate for the line search learn rate
+	//  strategy.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.initial_learn_rate
+	InitialLearnRate *float64 `json:"initialLearnRate,omitempty"`
+
+	// TODO: labelClassWeights: unsupported map type with key string and value double
+
+	// User column specified for matrix factorization models.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.user_column
+	UserColumn *string `json:"userColumn,omitempty"`
+
+	// Item column specified for matrix factorization models.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.item_column
+	ItemColumn *string `json:"itemColumn,omitempty"`
+
+	// Distance type for clustering models.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.distance_type
+	DistanceType *string `json:"distanceType,omitempty"`
+
+	// Number of clusters for clustering models.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.num_clusters
+	NumClusters *int64 `json:"numClusters,omitempty"`
+
+	// Google Cloud Storage URI from which the model was imported. Only
+	//  applicable for imported models.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.model_uri
+	ModelURI *string `json:"modelURI,omitempty"`
+
+	// Optimization strategy for training linear regression models.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.optimization_strategy
+	OptimizationStrategy *string `json:"optimizationStrategy,omitempty"`
+
+	// Hidden units for dnn models.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.hidden_units
+	HiddenUnits []int64 `json:"hiddenUnits,omitempty"`
+
+	// Batch size for dnn models.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.batch_size
+	BatchSize *int64 `json:"batchSize,omitempty"`
+
+	// Dropout probability for dnn models.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.dropout
+	Dropout *DoubleValue `json:"dropout,omitempty"`
+
+	// Maximum depth of a tree for boosted tree models.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.max_tree_depth
+	MaxTreeDepth *int64 `json:"maxTreeDepth,omitempty"`
+
+	// Subsample fraction of the training data to grow tree to prevent
+	//  overfitting for boosted tree models.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.subsample
+	Subsample *float64 `json:"subsample,omitempty"`
+
+	// Minimum split loss for boosted tree models.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.min_split_loss
+	MinSplitLoss *DoubleValue `json:"minSplitLoss,omitempty"`
+
+	// Booster type for boosted tree models.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.booster_type
+	BoosterType *string `json:"boosterType,omitempty"`
+
+	// Number of parallel trees constructed during each iteration for boosted
+	//  tree models.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.num_parallel_tree
+	NumParallelTree *int64 `json:"numParallelTree,omitempty"`
+
+	// Type of normalization algorithm for boosted tree models using
+	//  dart booster.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.dart_normalize_type
+	DartNormalizeType *string `json:"dartNormalizeType,omitempty"`
+
+	// Tree construction algorithm for boosted tree models.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.tree_method
+	TreeMethod *string `json:"treeMethod,omitempty"`
+
+	// Minimum sum of instance weight needed in a child for boosted tree
+	//  models.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.min_tree_child_weight
+	MinTreeChildWeight *int64 `json:"minTreeChildWeight,omitempty"`
+
+	// Subsample ratio of columns when constructing each tree for boosted tree
+	//  models.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.colsample_bytree
+	ColsampleBytree *DoubleValue `json:"colsampleBytree,omitempty"`
+
+	// Subsample ratio of columns for each level for boosted tree models.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.colsample_bylevel
+	ColsampleBylevel *DoubleValue `json:"colsampleBylevel,omitempty"`
+
+	// Subsample ratio of columns for each node(split) for boosted tree
+	//  models.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.colsample_bynode
+	ColsampleBynode *DoubleValue `json:"colsampleBynode,omitempty"`
+
+	// Num factors specified for matrix factorization models.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.num_factors
+	NumFactors *int64 `json:"numFactors,omitempty"`
+
+	// Feedback type that specifies which algorithm to run for matrix
+	//  factorization.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.feedback_type
+	FeedbackType *string `json:"feedbackType,omitempty"`
+
+	// Hyperparameter for matrix factoration when implicit feedback type is
+	//  specified.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.wals_alpha
+	WalsAlpha *DoubleValue `json:"walsAlpha,omitempty"`
+
+	// The method used to initialize the centroids for kmeans algorithm.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.kmeans_initialization_method
+	KmeansInitializationMethod *string `json:"kmeansInitializationMethod,omitempty"`
+
+	// The column used to provide the initial centroids for kmeans algorithm
+	//  when kmeans_initialization_method is CUSTOM.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.kmeans_initialization_column
+	KmeansInitializationColumn *string `json:"kmeansInitializationColumn,omitempty"`
+
+	// Column to be designated as time series timestamp for ARIMA model.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.time_series_timestamp_column
+	TimeSeriesTimestampColumn *string `json:"timeSeriesTimestampColumn,omitempty"`
+
+	// Column to be designated as time series data for ARIMA model.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.time_series_data_column
+	TimeSeriesDataColumn *string `json:"timeSeriesDataColumn,omitempty"`
+
+	// Whether to enable auto ARIMA or not.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.auto_arima
+	AutoArima *bool `json:"autoArima,omitempty"`
+
+	// A specification of the non-seasonal part of the ARIMA model: the three
+	//  components (p, d, q) are the AR order, the degree of differencing, and
+	//  the MA order.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.non_seasonal_order
+	NonSeasonalOrder *Model_ArimaOrder `json:"nonSeasonalOrder,omitempty"`
+
+	// The data frequency of a time series.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.data_frequency
+	DataFrequency *string `json:"dataFrequency,omitempty"`
+
+	// Whether or not p-value test should be computed for this model. Only
+	//  available for linear and logistic regression models.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.calculate_p_values
+	CalculatePValues *bool `json:"calculatePValues,omitempty"`
+
+	// Include drift when fitting an ARIMA model.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.include_drift
+	IncludeDrift *bool `json:"includeDrift,omitempty"`
+
+	// The geographical region based on which the holidays are considered in
+	//  time series modeling. If a valid value is specified, then holiday
+	//  effects modeling is enabled.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.holiday_region
+	HolidayRegion *string `json:"holidayRegion,omitempty"`
+
+	// A list of geographical regions that are used for time series modeling.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.holiday_regions
+	HolidayRegions []string `json:"holidayRegions,omitempty"`
+
+	// The time series id column that was used during ARIMA model training.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.time_series_id_column
+	TimeSeriesIDColumn *string `json:"timeSeriesIDColumn,omitempty"`
+
+	// The time series id columns that were used during ARIMA model training.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.time_series_id_columns
+	TimeSeriesIDColumns []string `json:"timeSeriesIDColumns,omitempty"`
+
+	// The forecast limit lower bound that was used during ARIMA model
+	//  training with limits. To see more details of the algorithm:
+	//  https://otexts.com/fpp2/limits.html
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.forecast_limit_lower_bound
+	ForecastLimitLowerBound *float64 `json:"forecastLimitLowerBound,omitempty"`
+
+	// The forecast limit upper bound that was used during ARIMA model
+	//  training with limits.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.forecast_limit_upper_bound
+	ForecastLimitUpperBound *float64 `json:"forecastLimitUpperBound,omitempty"`
+
+	// The number of periods ahead that need to be forecasted.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.horizon
+	Horizon *int64 `json:"horizon,omitempty"`
+
+	// The max value of the sum of non-seasonal p and q.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.auto_arima_max_order
+	AutoArimaMaxOrder *int64 `json:"autoArimaMaxOrder,omitempty"`
+
+	// The min value of the sum of non-seasonal p and q.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.auto_arima_min_order
+	AutoArimaMinOrder *int64 `json:"autoArimaMinOrder,omitempty"`
+
+	// Number of trials to run this hyperparameter tuning job.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.num_trials
+	NumTrials *int64 `json:"numTrials,omitempty"`
+
+	// Maximum number of trials to run in parallel.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.max_parallel_trials
+	MaxParallelTrials *int64 `json:"maxParallelTrials,omitempty"`
+
+	// The target evaluation metrics to optimize the hyperparameters for.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.hparam_tuning_objectives
+	HparamTuningObjectives []string `json:"hparamTuningObjectives,omitempty"`
+
+	// If true, perform decompose time series and save the results.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.decompose_time_series
+	DecomposeTimeSeries *bool `json:"decomposeTimeSeries,omitempty"`
+
+	// If true, clean spikes and dips in the input time series.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.clean_spikes_and_dips
+	CleanSpikesAndDips *bool `json:"cleanSpikesAndDips,omitempty"`
+
+	// If true, detect step changes and make data adjustment in the input time
+	//  series.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.adjust_step_changes
+	AdjustStepChanges *bool `json:"adjustStepChanges,omitempty"`
+
+	// If true, enable global explanation during training.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.enable_global_explain
+	EnableGlobalExplain *bool `json:"enableGlobalExplain,omitempty"`
+
+	// Number of paths for the sampled Shapley explain method.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.sampled_shapley_num_paths
+	SampledShapleyNumPaths *int64 `json:"sampledShapleyNumPaths,omitempty"`
+
+	// Number of integral steps for the integrated gradients explain method.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.integrated_gradients_num_steps
+	IntegratedGradientsNumSteps *int64 `json:"integratedGradientsNumSteps,omitempty"`
+
+	// Categorical feature encoding method.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.category_encoding_method
+	CategoryEncodingMethod *string `json:"categoryEncodingMethod,omitempty"`
+
+	// Based on the selected TF version, the corresponding docker image is
+	//  used to train external models.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.tf_version
+	TfVersion *string `json:"tfVersion,omitempty"`
+
+	// Enums for color space, used for processing images in Object Table.
+	//  See more details at
+	//  https://www.tensorflow.org/io/tutorials/colorspace.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.color_space
+	ColorSpace *string `json:"colorSpace,omitempty"`
+
+	// Name of the instance weight column for training data.
+	//  This column isn't be used as a feature.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.instance_weight_column
+	InstanceWeightColumn *string `json:"instanceWeightColumn,omitempty"`
+
+	// Smoothing window size for the trend component. When a positive value is
+	//  specified, a center moving average smoothing is applied on the history
+	//  trend. When the smoothing window is out of the boundary at the
+	//  beginning or the end of the trend, the first element or the last
+	//  element is padded to fill the smoothing window before the average is
+	//  applied.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.trend_smoothing_window_size
+	TrendSmoothingWindowSize *int64 `json:"trendSmoothingWindowSize,omitempty"`
+
+	// The fraction of the interpolated length of the time series that's used
+	//  to model the time series trend component. All of the time points of the
+	//  time series are used to model the non-trend component. This training
+	//  option accelerates modeling training without sacrificing much
+	//  forecasting accuracy. You can use this option with
+	//  `minTimeSeriesLength` but not with `maxTimeSeriesLength`.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.time_series_length_fraction
+	TimeSeriesLengthFraction *float64 `json:"timeSeriesLengthFraction,omitempty"`
+
+	// The minimum number of time points in a time series that are used in
+	//  modeling the trend component of the time series. If you use this option
+	//  you must also set the `timeSeriesLengthFraction` option. This training
+	//  option ensures that enough time points are available when you use
+	//  `timeSeriesLengthFraction` in trend modeling. This is particularly
+	//  important when forecasting multiple time series in a single query using
+	//  `timeSeriesIdColumn`. If the total number of time points is less than
+	//  the `minTimeSeriesLength` value, then the query uses all available time
+	//  points.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.min_time_series_length
+	MinTimeSeriesLength *int64 `json:"minTimeSeriesLength,omitempty"`
+
+	// The maximum number of time points in a time series that can be used in
+	//  modeling the trend component of the time series. Don't use this option
+	//  with the `timeSeriesLengthFraction` or `minTimeSeriesLength` options.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.max_time_series_length
+	MaxTimeSeriesLength *int64 `json:"maxTimeSeriesLength,omitempty"`
+
+	// User-selected XGBoost versions for training of XGBoost models.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.xgboost_version
+	XgboostVersion *string `json:"xgboostVersion,omitempty"`
+
+	// Whether to use approximate feature contribution method in XGBoost model
+	//  explanation for global explain.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.approx_global_feature_contrib
+	ApproxGlobalFeatureContrib *bool `json:"approxGlobalFeatureContrib,omitempty"`
+
+	// Whether the model should include intercept during model training.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.fit_intercept
+	FitIntercept *bool `json:"fitIntercept,omitempty"`
+
+	// Number of principal components to keep in the PCA model. Must be <= the
+	//  number of features.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.num_principal_components
+	NumPrincipalComponents *int64 `json:"numPrincipalComponents,omitempty"`
+
+	// The minimum ratio of cumulative explained variance that needs to be
+	//  given by the PCA model.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.pca_explained_variance_ratio
+	PcaExplainedVarianceRatio *float64 `json:"pcaExplainedVarianceRatio,omitempty"`
+
+	// If true, scale the feature values by dividing the feature standard
+	//  deviation. Currently only apply to PCA.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.scale_features
+	ScaleFeatures *bool `json:"scaleFeatures,omitempty"`
+
+	// The solver for PCA.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.pca_solver
+	PcaSolver *string `json:"pcaSolver,omitempty"`
+
+	// Whether to calculate class weights automatically based on the
+	//  popularity of each label.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.auto_class_weights
+	AutoClassWeights *bool `json:"autoClassWeights,omitempty"`
+
+	// Activation function of the neural nets.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.activation_fn
+	ActivationFn *string `json:"activationFn,omitempty"`
+
+	// Optimizer used for training the neural nets.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.optimizer
+	Optimizer *string `json:"optimizer,omitempty"`
+
+	// Budget in hours for AutoML training.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.budget_hours
+	BudgetHours *float64 `json:"budgetHours,omitempty"`
+
+	// Whether to standardize numerical features. Default to true.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.standardize_features
+	StandardizeFeatures *bool `json:"standardizeFeatures,omitempty"`
+
+	// L1 regularization coefficient to activations.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.l1_reg_activation
+	L1RegActivation *float64 `json:"l1RegActivation,omitempty"`
+
+	// The model registry.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.model_registry
+	ModelRegistry *string `json:"modelRegistry,omitempty"`
+
+	// The version aliases to apply in Vertex AI model registry. Always
+	//  overwrite if the version aliases exists in a existing model.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.vertex_ai_model_version_aliases
+	VertexAiModelVersionAliases []string `json:"vertexAiModelVersionAliases,omitempty"`
+
+	// Optional. Names of the columns to slice on. Applies to contribution
+	//  analysis models.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.dimension_id_columns
+	DimensionIDColumns []string `json:"dimensionIDColumns,omitempty"`
+
+	// The contribution metric. Applies to contribution analysis models.
+	//  Allowed formats supported are for summable and summable ratio
+	//  contribution metrics. These include expressions such as `SUM(x)` or
+	//  `SUM(x)/SUM(y)`, where x and y are column names from the base table.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.contribution_metric
+	ContributionMetric *string `json:"contributionMetric,omitempty"`
+
+	// Name of the column used to determine the rows corresponding to control
+	//  and test. Applies to contribution analysis models.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.is_test_column
+	IsTestColumn *string `json:"isTestColumn,omitempty"`
+
+	// The apriori support minimum. Applies to contribution analysis models.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.TrainingOptions.min_apriori_support
+	MinAprioriSupport *float64 `json:"minAprioriSupport,omitempty"`
+}
+
+// +kcc:proto=google.cloud.bigquery.v2.ModelReference
+type ModelReference struct {
+	// Required. The ID of the project containing this model.
+	// +kcc:proto:field=google.cloud.bigquery.v2.ModelReference.project_id
+	// +required
+	ProjectID *string `json:"projectID,omitempty"`
+
+	// Required. The ID of the dataset containing this model.
+	// +kcc:proto:field=google.cloud.bigquery.v2.ModelReference.dataset_id
+	// +required
+	DatasetID *string `json:"datasetID,omitempty"`
+
+	// Required. The ID of the model. The ID must contain only
+	//  letters (a-z, A-Z), numbers (0-9), or underscores (_). The maximum
+	//  length is 1,024 characters.
+	// +kcc:proto:field=google.cloud.bigquery.v2.ModelReference.model_id
+	// +required
+	ModelID *string `json:"modelID,omitempty"`
+}
+
+/* unreachable type RemoteModelInfo
+// +kcc:proto=google.cloud.bigquery.v2.RemoteModelInfo
+type RemoteModelInfo struct {
+}
+*/
+
+/* unreachable type RoutineReference
+// +kcc:proto=google.cloud.bigquery.v2.RoutineReference
+type RoutineReference struct {
+	// Required. The ID of the project containing this routine.
+	// +kcc:proto:field=google.cloud.bigquery.v2.RoutineReference.project_id
+	ProjectID *string `json:"projectID,omitempty"`
+
+	// Required. The ID of the dataset containing this routine.
+	// +kcc:proto:field=google.cloud.bigquery.v2.RoutineReference.dataset_id
+	DatasetID *string `json:"datasetID,omitempty"`
+
+	// Required. The ID of the routine. The ID must contain only
+	//  letters (a-z, A-Z), numbers (0-9), or underscores (_). The maximum
+	//  length is 256 characters.
+	// +kcc:proto:field=google.cloud.bigquery.v2.RoutineReference.routine_id
+	RoutineID *string `json:"routineID,omitempty"`
+}
+*/
 
 /* unreachable type RowAccessPolicyReference
 // +kcc:proto=google.cloud.bigquery.v2.RowAccessPolicyReference
@@ -43,3 +1476,240 @@ type RowAccessPolicyReference struct {
 	PolicyID *string `json:"policyID,omitempty"`
 }
 */
+
+/* unreachable type StandardSQLDataType
+// +kcc:proto=google.cloud.bigquery.v2.StandardSqlDataType
+type StandardSQLDataType struct {
+	// Required. The top level type of this field.
+	//  Can be any GoogleSQL data type (e.g., "INT64", "DATE", "ARRAY").
+	// +kcc:proto:field=google.cloud.bigquery.v2.StandardSqlDataType.type_kind
+	TypeKind *string `json:"typeKind,omitempty"`
+
+	// The type of the array's elements, if type_kind = "ARRAY".
+	// +kcc:proto:field=google.cloud.bigquery.v2.StandardSqlDataType.array_element_type
+	ArrayElementType *StandardSQLDataType `json:"arrayElementType,omitempty"`
+
+	// The fields of this struct, in order, if type_kind = "STRUCT".
+	// +kcc:proto:field=google.cloud.bigquery.v2.StandardSqlDataType.struct_type
+	StructType *StandardSQLStructType `json:"structType,omitempty"`
+
+	// The type of the range's elements, if type_kind = "RANGE".
+	// +kcc:proto:field=google.cloud.bigquery.v2.StandardSqlDataType.range_element_type
+	RangeElementType *StandardSQLDataType `json:"rangeElementType,omitempty"`
+}
+*/
+
+/* unreachable type StandardSQLField
+// +kcc:proto=google.cloud.bigquery.v2.StandardSqlField
+type StandardSQLField struct {
+	// Optional. The name of this field. Can be absent for struct fields.
+	// +kcc:proto:field=google.cloud.bigquery.v2.StandardSqlField.name
+	Name *string `json:"name,omitempty"`
+
+	// Optional. The type of this parameter. Absent if not explicitly
+	//  specified (e.g., CREATE FUNCTION statement can omit the return type;
+	//  in this case the output parameter does not have this "type" field).
+	// +kcc:proto:field=google.cloud.bigquery.v2.StandardSqlField.type
+	Type *StandardSQLDataType `json:"type,omitempty"`
+}
+*/
+
+/* unreachable type StandardSQLStructType
+// +kcc:proto=google.cloud.bigquery.v2.StandardSqlStructType
+type StandardSQLStructType struct {
+	// Fields within the struct.
+	// +kcc:proto:field=google.cloud.bigquery.v2.StandardSqlStructType.fields
+	Fields []StandardSQLField `json:"fields,omitempty"`
+}
+*/
+
+/* unreachable type TableReference
+// +kcc:proto=google.cloud.bigquery.v2.TableReference
+type TableReference struct {
+	// Required. The ID of the project containing this table.
+	// +kcc:proto:field=google.cloud.bigquery.v2.TableReference.project_id
+	ProjectID *string `json:"projectID,omitempty"`
+
+	// Required. The ID of the dataset containing this table.
+	// +kcc:proto:field=google.cloud.bigquery.v2.TableReference.dataset_id
+	DatasetID *string `json:"datasetID,omitempty"`
+
+	// Required. The ID of the table. The ID can contain Unicode characters in
+	//  category L (letter), M (mark), N (number), Pc (connector, including
+	//  underscore), Pd (dash), and Zs (space). For more information, see [General
+	//  Category](https://wikipedia.org/wiki/Unicode_character_property#General_Category).
+	//  The maximum length is 1,024 characters.  Certain operations allow suffixing
+	//  of the table ID with a partition decorator, such as
+	//  `sample_table$20190123`.
+	// +kcc:proto:field=google.cloud.bigquery.v2.TableReference.table_id
+	TableID *string `json:"tableID,omitempty"`
+}
+*/
+
+/* unreachable type TransformColumn
+// +kcc:proto=google.cloud.bigquery.v2.TransformColumn
+type TransformColumn struct {
+}
+*/
+
+// +kcc:proto=google.protobuf.DoubleValue
+type DoubleValue struct {
+	// The double value.
+	// +kcc:proto:field=google.protobuf.DoubleValue.value
+	Value *float64 `json:"value,omitempty"`
+}
+
+// +kcc:proto=google.protobuf.Int32Value
+type Int32Value struct {
+	// The int32 value.
+	// +kcc:proto:field=google.protobuf.Int32Value.value
+	Value *int32 `json:"value,omitempty"`
+}
+
+/* unreachable type Expr
+// +kcc:proto=google.type.Expr
+type Expr struct {
+	// Textual representation of an expression in Common Expression Language
+	//  syntax.
+	// +kcc:proto:field=google.type.Expr.expression
+	Expression *string `json:"expression,omitempty"`
+
+	// Optional. Title for the expression, i.e. a short string describing
+	//  its purpose. This can be used e.g. in UIs which allow to enter the
+	//  expression.
+	// +kcc:proto:field=google.type.Expr.title
+	Title *string `json:"title,omitempty"`
+
+	// Optional. Description of the expression. This is a longer text which
+	//  describes the expression, e.g. when hovered over it in a UI.
+	// +kcc:proto:field=google.type.Expr.description
+	Description *string `json:"description,omitempty"`
+
+	// Optional. String indicating the location of the expression for error
+	//  reporting, e.g. a file name and a position in the file.
+	// +kcc:proto:field=google.type.Expr.location
+	Location *string `json:"location,omitempty"`
+}
+*/
+
+// +kcc:observedstate:proto=google.cloud.bigquery.v2.Model.DataSplitResult
+type Model_DataSplitResultObservedState struct {
+	// Table reference of the training data after split.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.DataSplitResult.training_table
+	TrainingTable *TableReferenceObservedState `json:"trainingTable,omitempty"`
+
+	// Table reference of the evaluation data after split.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.DataSplitResult.evaluation_table
+	EvaluationTable *TableReferenceObservedState `json:"evaluationTable,omitempty"`
+
+	// Table reference of the test data after split.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.DataSplitResult.test_table
+	TestTable *TableReferenceObservedState `json:"testTable,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.bigquery.v2.Model.TrainingRun
+type Model_TrainingRunObservedState struct {
+	// Output only. Options that were used for this training run, includes
+	//  user specified and default options that were used.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.training_options
+	TrainingOptions *Model_TrainingRun_TrainingOptions `json:"trainingOptions,omitempty"`
+
+	// Output only. The start time of this training run.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.start_time
+	StartTime *string `json:"startTime,omitempty"`
+
+	// Output only. Output of each iteration run, results.size() <=
+	//  max_iterations.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.results
+	Results []Model_TrainingRun_IterationResult `json:"results,omitempty"`
+
+	// Output only. The evaluation metrics over training/eval data that were
+	//  computed at the end of training.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.evaluation_metrics
+	EvaluationMetrics *Model_EvaluationMetrics `json:"evaluationMetrics,omitempty"`
+
+	// Output only. Data split result of the training run. Only set when the
+	//  input data is actually split.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.data_split_result
+	DataSplitResult *Model_DataSplitResultObservedState `json:"dataSplitResult,omitempty"`
+
+	// Output only. Global explanation contains the explanation of top features
+	//  on the model level. Applies to both regression and classification models.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.model_level_global_explanation
+	ModelLevelGlobalExplanation *Model_GlobalExplanation `json:"modelLevelGlobalExplanation,omitempty"`
+
+	// Output only. Global explanation contains the explanation of top features
+	//  on the class level. Applies to classification models only.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.class_level_global_explanations
+	ClassLevelGlobalExplanations []Model_GlobalExplanation `json:"classLevelGlobalExplanations,omitempty"`
+
+	// Output only. The model version in the [Vertex AI Model
+	//  Registry](https://cloud.google.com/vertex-ai/docs/model-registry/introduction)
+	//  for this training run.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Model.TrainingRun.vertex_ai_model_version
+	VertexAiModelVersion *string `json:"vertexAiModelVersion,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.bigquery.v2.RemoteModelInfo
+type RemoteModelInfoObservedState struct {
+	// Output only. The endpoint for remote model.
+	// +kcc:proto:field=google.cloud.bigquery.v2.RemoteModelInfo.endpoint
+	Endpoint *string `json:"endpoint,omitempty"`
+
+	// Output only. The remote service type for remote model.
+	// +kcc:proto:field=google.cloud.bigquery.v2.RemoteModelInfo.remote_service_type
+	RemoteServiceType *string `json:"remoteServiceType,omitempty"`
+
+	// Output only. Fully qualified name of the user-provided connection object of
+	//  the remote model. Format:
+	//  ```"projects/{project_id}/locations/{location_id}/connections/{connection_id}"```
+	// +kcc:proto:field=google.cloud.bigquery.v2.RemoteModelInfo.connection
+	Connection *string `json:"connection,omitempty"`
+
+	// Output only. Max number of rows in each batch sent to the remote service.
+	//  If unset, the number of rows in each batch is set dynamically.
+	// +kcc:proto:field=google.cloud.bigquery.v2.RemoteModelInfo.max_batching_rows
+	MaxBatchingRows *int64 `json:"maxBatchingRows,omitempty"`
+
+	// Output only. The model version for LLM.
+	// +kcc:proto:field=google.cloud.bigquery.v2.RemoteModelInfo.remote_model_version
+	RemoteModelVersion *string `json:"remoteModelVersion,omitempty"`
+
+	// Output only. The name of the speech recognizer to use for speech
+	//  recognition. The expected format is
+	//  `projects/{project}/locations/{location}/recognizers/{recognizer}`.
+	//  Customers can specify this field at model creation. If not specified, a
+	//  default recognizer `projects/{model
+	//  project}/locations/global/recognizers/_` will be used. See more details at
+	//  [recognizers](https://cloud.google.com/speech-to-text/v2/docs/reference/rest/v2/projects.locations.recognizers)
+	// +kcc:proto:field=google.cloud.bigquery.v2.RemoteModelInfo.speech_recognizer
+	SpeechRecognizer *string `json:"speechRecognizer,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.bigquery.v2.StandardSqlStructType
+type StandardSQLStructTypeObservedState struct {
+	// Fields within the struct.
+	// +kcc:proto:field=google.cloud.bigquery.v2.StandardSqlStructType.fields
+	Fields []StandardSQLFieldObservedState `json:"fields,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.bigquery.v2.TableReference
+type TableReferenceObservedState struct {
+	// Required. The ID of the project containing this table.
+	// +kcc:proto:field=google.cloud.bigquery.v2.TableReference.project_id
+	ProjectID *string `json:"projectID,omitempty"`
+
+	// Required. The ID of the dataset containing this table.
+	// +kcc:proto:field=google.cloud.bigquery.v2.TableReference.dataset_id
+	DatasetID *string `json:"datasetID,omitempty"`
+
+	// Required. The ID of the table. The ID can contain Unicode characters in
+	//  category L (letter), M (mark), N (number), Pc (connector, including
+	//  underscore), Pd (dash), and Zs (space). For more information, see [General
+	//  Category](https://wikipedia.org/wiki/Unicode_character_property#General_Category).
+	//  The maximum length is 1,024 characters.  Certain operations allow suffixing
+	//  of the table ID with a partition decorator, such as
+	//  `sample_table$20190123`.
+	// +kcc:proto:field=google.cloud.bigquery.v2.TableReference.table_id
+	TableID *string `json:"tableID,omitempty"`
+}
