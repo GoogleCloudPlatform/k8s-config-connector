@@ -80,36 +80,59 @@ func (c *ControllerConfig) Init(ctx context.Context) error {
 	return nil
 }
 
-type RESTClientOption func(o *restClientOptions)
+type ClientOption func(*clientOptions)
 
-type restClientOptions struct {
+type clientOptions struct {
+	resourceProject     string
 	defaultQuotaProject string
 }
 
-func WithDefaultQuotaProject(project string) RESTClientOption {
-	return func(o *restClientOptions) {
+func WithResourceProject(project string) ClientOption {
+	return func(o *clientOptions) {
+		o.resourceProject = project
+	}
+}
+
+func WithDefaultQuotaProject(project string) ClientOption {
+	return func(o *clientOptions) {
 		o.defaultQuotaProject = project
 	}
 }
 
-func (c *ControllerConfig) RESTClientOptions(options ...RESTClientOption) ([]option.ClientOption, error) {
-	var restClientOptions restClientOptions
-	for _, option := range options {
-		option(&restClientOptions)
+// RESTClientOption is an alias for backwards compatibility.
+type RESTClientOption = ClientOption
+
+// ResolveQuotaProject determines the final quota project according to KCC requestProjectPolicy.
+func (c *ControllerConfig) ResolveQuotaProject(opts clientOptions) string {
+	// 1. SERVICE_ACCOUNT_PROJECT: --user-project-override is false; omit header (use caller GSA project)
+	if !c.UserProjectOverride {
+		return ""
 	}
 
-	quotaProject := ""
-	if c.UserProjectOverride && c.BillingProject != "" {
-		quotaProject = c.BillingProject
+	// 2. BILLING_PROJECT: --user-project-override is true and --billing-project is populated; use static CCC billing project
+	if c.BillingProject != "" {
+		return c.BillingProject
 	}
 
-	if restClientOptions.defaultQuotaProject != "" && quotaProject == "" {
-		quotaProject = restClientOptions.defaultQuotaProject
+	// 3. RESOURCE_PROJECT: --user-project-override is true and --billing-project is empty; use candidate from controller
+	if opts.resourceProject != "" {
+		return opts.resourceProject
 	}
 
-	var opts []option.ClientOption
+	return opts.defaultQuotaProject
+}
+
+func (c *ControllerConfig) RESTClientOptions(options ...ClientOption) ([]option.ClientOption, error) {
+	var opts clientOptions
+	for _, opt := range options {
+		opt(&opts)
+	}
+
+	quotaProject := c.ResolveQuotaProject(opts)
+
+	var clientOpts []option.ClientOption
 	if c.UserAgent != "" {
-		opts = append(opts, option.WithUserAgent(c.UserAgent))
+		clientOpts = append(clientOpts, option.WithUserAgent(c.UserAgent))
 	}
 
 	if c.HTTPClient != nil {
@@ -126,7 +149,7 @@ func (c *ControllerConfig) RESTClientOptions(options ...RESTClientOption) ([]opt
 			quotaProject: quotaProject,
 			inner:        transport,
 		}
-		opts = append(opts, option.WithHTTPClient(httpClient))
+		clientOpts = append(clientOpts, option.WithHTTPClient(httpClient))
 
 		// quotaProject is incompatible with http client
 		quotaProject = ""
@@ -135,12 +158,12 @@ func (c *ControllerConfig) RESTClientOptions(options ...RESTClientOption) ([]opt
 
 		// we cannot pass both a custom http client and a token source to the Google transport
 		if c.GCPTokenSource != nil {
-			opts = append(opts, option.WithTokenSource(c.GCPTokenSource))
+			clientOpts = append(clientOpts, option.WithTokenSource(c.GCPTokenSource))
 		}
 	}
 
 	if quotaProject != "" {
-		opts = append(opts, option.WithQuotaProject(quotaProject))
+		clientOpts = append(clientOpts, option.WithQuotaProject(quotaProject))
 	}
 
 	// TODO: support endpoints?
@@ -148,22 +171,29 @@ func (c *ControllerConfig) RESTClientOptions(options ...RESTClientOption) ([]opt
 	// 	opts = append(opts, option.WithEndpoint(m.config.Endpoint))
 	// }
 
-	return opts, nil
+	return clientOpts, nil
 }
 
-func (c *ControllerConfig) GRPCClientOptions() ([]option.ClientOption, error) {
-	var opts []option.ClientOption
-	if c.UserAgent != "" {
-		opts = append(opts, option.WithUserAgent(c.UserAgent))
+func (c *ControllerConfig) GRPCClientOptions(options ...ClientOption) ([]option.ClientOption, error) {
+	var opts clientOptions
+	for _, opt := range options {
+		opt(&opts)
 	}
-	if c.UserProjectOverride && c.BillingProject != "" {
-		opts = append(opts, option.WithQuotaProject(c.BillingProject))
+
+	quotaProject := c.ResolveQuotaProject(opts)
+
+	var clientOpts []option.ClientOption
+	if c.UserAgent != "" {
+		clientOpts = append(clientOpts, option.WithUserAgent(c.UserAgent))
+	}
+	if quotaProject != "" {
+		clientOpts = append(clientOpts, option.WithQuotaProject(quotaProject))
 	}
 	if c.GCPTokenSource != nil {
-		opts = append(opts, option.WithTokenSource(c.GCPTokenSource))
+		clientOpts = append(clientOpts, option.WithTokenSource(c.GCPTokenSource))
 	}
 	if c.GRPCUnaryClientInterceptor != nil {
-		opts = append(opts, option.WithGRPCDialOption(grpc.WithUnaryInterceptor(c.GRPCUnaryClientInterceptor)))
+		clientOpts = append(clientOpts, option.WithGRPCDialOption(grpc.WithUnaryInterceptor(c.GRPCUnaryClientInterceptor)))
 	}
 
 	// TODO: support endpoints?
@@ -171,7 +201,7 @@ func (c *ControllerConfig) GRPCClientOptions() ([]option.ClientOption, error) {
 	// 	opts = append(opts, option.WithEndpoint(m.config.Endpoint))
 	// }
 
-	return opts, nil
+	return clientOpts, nil
 }
 
 type optionsRoundTripper struct {
