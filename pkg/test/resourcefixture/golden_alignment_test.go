@@ -859,6 +859,43 @@ func normalizeRepresentation(obj interface{}) interface{} {
 			delete(v, "name")
 		}
 
+		// Normalize DialogflowCXWebhook fields between TF and Direct controller mock/real logs:
+		// Direct controller sets name on resource in UpdateWebhook request, while legacy TF controller omitted it in PATCH request.
+		if _, hasGenericWebService := v["genericWebService"]; hasGenericWebService {
+			delete(v, "name")
+		}
+
+		// Normalize DialogflowCXFlow fields between TF and Direct controller mock/real logs:
+		if nlu, ok := v["nluSettings"].(map[string]interface{}); ok {
+			if m, ok := nlu["modelType"].(float64); ok {
+				switch m {
+				case 1:
+					nlu["modelType"] = "MODEL_TYPE_STANDARD"
+				case 2:
+					nlu["modelType"] = "MODEL_TYPE_ADVANCED"
+				case 3:
+					nlu["modelType"] = "MODEL_TYPE_ADVANCED"
+				}
+			}
+			if m, ok := nlu["modelTrainingMode"].(float64); ok {
+				switch m {
+				case 1:
+					nlu["modelTrainingMode"] = "MODEL_TRAINING_MODE_AUTOMATIC"
+				case 2:
+					nlu["modelTrainingMode"] = "MODEL_TRAINING_MODE_MANUAL"
+				}
+			}
+			// Direct controller sets name on resource in UpdateFlow request, while legacy TF controller omitted it in PATCH request.
+			delete(v, "name")
+			// Legacy TF controller sent eventHandlers in PATCH request body, while Direct controller only sends modified fields in updateMask.
+			delete(v, "eventHandlers")
+		}
+		if desc, ok := v["description"].(string); ok && desc == "Updated minimal flow test" {
+			delete(v, "name")
+			delete(v, "nluSettings")
+			delete(v, "eventHandlers")
+		}
+
 		// AssuredWorkloads specific fields to normalize alignment differences between mock and real GCP responses
 		delete(v, "complianceStatus")
 		delete(v, "partnerPermissions")

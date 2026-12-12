@@ -19,10 +19,8 @@
 [recursive_type] package=apis/designcenter/v1alpha1: HelmChartInput -> HelmChartInput
 [recursive_type] package=apis/designcenter/v1alpha1: ListValue -> Value -> ListValue
 [recursive_type] package=apis/designcenter/v1alpha1: TerraformUiInputDisplayVariable -> TerraformUiInputDisplayVariable
-[recursive_type] package=apis/dialogflow/v1alpha1: Fulfillment_ConditionalCases -> Fulfillment_ConditionalCases_Case -> Fulfillment_ConditionalCases_Case_CaseContent -> Fulfillment_ConditionalCases
-[recursive_type] package=apis/dialogflow/v1alpha1: InlineSchema -> TypeSchema -> InlineSchema
-[recursive_type] package=apis/dialogflow/v1alpha1: ListValue -> Value -> ListValue
-[recursive_type] package=apis/dialogflow/v1alpha1: Playbook_Step -> Playbook_Step
+[recursive_type] package=apis/dialogflowcx/v1alpha1: InlineSchema -> TypeSchema -> InlineSchema
+[recursive_type] package=apis/dialogflowcx/v1alpha1: Playbook_Step -> Playbook_Step
 [recursive_type] package=apis/gsuiteaddons/v1alpha1: ListValue -> Value -> ListValue
 [recursive_type] package=apis/visionai/v1alpha1: AnnotationCustomizedStruct -> AnnotationValue -> AnnotationCustomizedStruct
 [recursive_type] package=apis/visionai/v1alpha1: AnnotationList -> AnnotationValue -> AnnotationList

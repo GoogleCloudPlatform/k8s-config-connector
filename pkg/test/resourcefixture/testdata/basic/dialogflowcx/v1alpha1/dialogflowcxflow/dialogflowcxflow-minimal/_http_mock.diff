@@ -1,0 +1,101 @@
+2c2
+< POST https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows?alt=json
+---
+> POST https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows?%24alt=json%3Benum-encoding%3Dint
+79c79
+<     "modelType": "MODEL_TYPE_ADVANCED"
+---
+>     "modelType": 3
+85c85,86
+< GET https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/23a423c3-e060-469a-92ad-db344e601c4c?alt=json
+---
+> # Phase: UPDATE
+> GET https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/23a423c3-e060-469a-92ad-db344e601c4c?%24alt=json%3Benum-encoding%3Dint
+157c158
+<     "modelType": "MODEL_TYPE_ADVANCED"
+---
+>     "modelType": 3
+163,164c164
+< # Phase: UPDATE
+< PATCH https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/23a423c3-e060-469a-92ad-db344e601c4c?alt=json&updateMask=description
+---
+> PATCH https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/23a423c3-e060-469a-92ad-db344e601c4c?%24alt=json%3Benum-encoding%3Dint&updateMask=description
+170,227c170
+<   "eventHandlers": [
+<     {
+<       "event": "sys.no-match-default",
+<       "name": "d38c5c1f-82fc-4e9f-bca2-297df0c95606",
+<       "triggerFulfillment": {
+<         "messages": [
+<           {
+<             "text": {
+<               "text": [
+<                 "I didn't get that. Can you say it again?",
+<                 "I missed what you said. What was that?",
+<                 "Sorry, could you say that again?",
+<                 "Sorry, can you say that again?",
+<                 "Can you say that again?",
+<                 "Sorry, I didn't get that. Can you rephrase?",
+<                 "Sorry, what was that?",
+<                 "One more time?",
+<                 "What was that?",
+<                 "Say that one more time?",
+<                 "I didn't get that. Can you repeat?",
+<                 "I missed that, say that again?"
+<               ]
+<             }
+<           }
+<         ]
+<       }
+<     },
+<     {
+<       "event": "sys.no-input-default",
+<       "name": "b28e4932-4e69-4b56-8155-7d5a2545e910",
+<       "triggerFulfillment": {
+<         "messages": [
+<           {
+<             "text": {
+<               "text": [
+<                 "I didn't get that. Can you say it again?",
+<                 "I missed what you said. What was that?",
+<                 "Sorry, could you say that again?",
+<                 "Sorry, can you say that again?",
+<                 "Can you say that again?",
+<                 "Sorry, I didn't get that. Can you rephrase?",
+<                 "Sorry, what was that?",
+<                 "One more time?",
+<                 "What was that?",
+<                 "Say that one more time?",
+<                 "I didn't get that. Can you repeat?",
+<                 "I missed that, say that again?"
+<               ]
+<             }
+<           }
+<         ]
+<       }
+<     }
+<   ],
+<   "nluSettings": {
+<     "classificationThreshold": 0.3,
+<     "modelType": "MODEL_TYPE_ADVANCED"
+<   }
+---
+>   "name": "projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/23a423c3-e060-469a-92ad-db344e601c4c"
+299c242
+<     "modelType": "MODEL_TYPE_ADVANCED"
+---
+>     "modelType": 3
+305c248,249
+< GET https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/23a423c3-e060-469a-92ad-db344e601c4c?alt=json
+---
+> # Phase: DELETE
+> GET https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/23a423c3-e060-469a-92ad-db344e601c4c?%24alt=json%3Benum-encoding%3Dint
+377c321
+<     "modelType": "MODEL_TYPE_ADVANCED"
+---
+>     "modelType": 3
+383,384c327
+< # Phase: DELETE
+< DELETE https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/23a423c3-e060-469a-92ad-db344e601c4c?alt=json
+---
+> DELETE https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/23a423c3-e060-469a-92ad-db344e601c4c?%24alt=json%3Benum-encoding%3Dint

@@ -52,6 +52,26 @@ type DialogflowCXGenerativeSettingSpec struct {
 	LanguageCode *string `json:"languageCode,omitempty"`
 }
 
+// +kcc:proto=google.cloud.dialogflow.cx.v3.SafetySettings
+type SafetySettings struct {
+	// Banned phrases for generated text.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.SafetySettings.banned_phrases
+	BannedPhrases []SafetySettings_Phrase `json:"bannedPhrases,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.SafetySettings.Phrase
+type SafetySettings_Phrase struct {
+	// Required. Text input which can be used for prompt or banned phrases.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.SafetySettings.Phrase.text
+	// +required
+	Text *string `json:"text,omitempty"`
+
+	// Required. Language code of the phrase.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.SafetySettings.Phrase.language_code
+	// +required
+	LanguageCode *string `json:"languageCode,omitempty"`
+}
+
 // DialogflowCXGenerativeSettingStatus defines the config connector machine state of DialogflowCXGenerativeSetting
 type DialogflowCXGenerativeSettingStatus struct {
 	/* Conditions represent the latest available observations of the

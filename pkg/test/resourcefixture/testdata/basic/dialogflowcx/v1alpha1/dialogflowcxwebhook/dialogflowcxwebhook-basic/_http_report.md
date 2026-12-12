@@ -4,7 +4,7 @@
 - **Resource Name:** `dialogflowcxwebhook-${uniqueId}`
 - **Source Log:** `_http.log` (5 total HTTP entries, 0 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:4583f5c1913ddbe7`
+- **Integrity Hash:** `sha256:ed1cc3332d7dbf77`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
