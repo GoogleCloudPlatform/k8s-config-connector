@@ -69,6 +69,7 @@ func (s *MockService) Register(grpcServer *grpc.Server) {
 	pb.RegisterApiHubServer(grpcServer, s.apiHubServer)
 	pb.RegisterApiHubDependenciesServer(grpcServer, s.apiHubServer)
 	pb.RegisterApiHubCurateServer(grpcServer, s.apiHubServer)
+	pb.RegisterApiHubPluginServer(grpcServer, s.apiHubServer)
 }
 
 func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (http.Handler, error) {
@@ -89,9 +90,10 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 		return nil, err
 	}
 	curateMux.AddService(pb.NewApiHubCurateClient(conn))
+	curateMux.AddService(pb.NewApiHubPluginClient(conn))
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if strings.Contains(r.URL.Path, "/curations") {
+		if strings.Contains(r.URL.Path, "/curations") || strings.Contains(r.URL.Path, "/plugins") {
 			curateMux.ServeHTTP(w, r)
 			return
 		}

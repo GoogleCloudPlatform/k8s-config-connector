@@ -30,6 +30,7 @@ type ApiHubServer struct {
 	pb.UnimplementedApiHubServer
 	pb.UnimplementedApiHubDependenciesServer
 	pb.UnimplementedApiHubCurateServer
+	pb.UnimplementedApiHubPluginServer
 }
 
 func populateApiAttributes(obj *pb.Api) {
