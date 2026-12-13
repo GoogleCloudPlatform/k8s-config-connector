@@ -256,6 +256,23 @@
   6. Verified `TestGoldenLogAlignment` and full fixtures test suite `./dev/ci/presubmits/tests-e2e-fixtures-suite dataplex`.
 - **Impact**: Fully functional MockGCP support and golden test alignment for DataplexEntryLink.
 
+### [2026-12-13] Triage Judgement Queue and Finalize Greenfield Types for DataplexEncryptionConfig
+- **Context**: Greenfield Step 1b implementation for `DataplexEncryptionConfig` (`dataplex.cnrm.cloud.google.com/v1alpha1`) under issue #18196.
+- **Problem**:
+  1. `DataplexEncryptionConfig` was prepopulated on `master` with open entries in `apis/dataplex/judgement_queue.yaml` for `untriaged-bulk-generation`, `etag-in-spec`, and `location-or-parent-ref`.
+  2. In `DataplexEncryptionConfigSpec`, `etag` was generated in the spec rather than observed state.
+  3. `key` in the proto was a plain string referencing a Cloud KMS CryptoKey (`projects/{project}/locations/{location}/keyRings/{keyRing}/cryptoKeys/{cryptoKey}`).
+  4. The resource is parented directly by `organizations/{organization}/locations/{location}` (not a child resource of another GCP resource), so keeping `OrganizationRef` and `Location` is canonical per `release-blocked-kind` and `PARENT_AND_IDENTITY.md`.
+- **Solution**:
+  1. Triaged `apis/dataplex/judgement_queue.yaml`: resolved `untriaged-bulk-generation`, `etag-in-spec` (moved to `observedState`), and `location-or-parent-ref` (accepted `organizationRef` + `location`).
+  2. Converted unflagged `key` field to `KeyRef *kmsv1beta1.KMSCryptoKeyRef` with `json:"keyRef,omitempty"` in `DataplexEncryptionConfigSpec`.
+  3. Moved `DataplexEncryptionConfig:EncryptionConfig` to the non-prepopulate `generate-types` block in `apis/dataplex/generate.sh`.
+  4. Regenerated CRDs, types, mapper, controller, and fuzzer using `./apis/dataplex/generate.sh`, `generate-controller`, and `generate-fuzzer`.
+  5. Added roundtrip fuzzer unit test `TestDataplexEncryptionConfigFuzzer` in `dataplexencryptionconfig_fuzzer_test.go` and verified 10,000 iterations pass.
+  6. Updated `alpha-missingfields.txt` and `spec_dislike_etag.txt` golden test files and confirmed all `apichecks` tests pass.
+- **Impact**: Cleanly triaged and finalized KRM types, identity, and fuzzer for DataplexEncryptionConfig.
+
+
 
 
 

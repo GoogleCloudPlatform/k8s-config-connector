@@ -66,14 +66,37 @@ spec:
               enableMetastoreEncryption:
                 description: Optional. Represent the state of CMEK opt-in for metastore.
                 type: boolean
-              etag:
-                description: Etag of the EncryptionConfig. This is a strong etag.
-                type: string
-              key:
-                description: Optional. If a key is chosen, it means that the customer
-                  is using CMEK. If a key is not chosen, it means that the customer
-                  is using Google managed encryption.
-                type: string
+              keyRef:
+                description: Optional. The Cloud KMS key to use for encryption. If
+                  a key is chosen, it means that the customer is using CMEK. If a
+                  key is not chosen, it means that the customer is using Google managed
+                  encryption.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: A reference to an externally managed KMSCryptoKey
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/keyRings/{{keyring}}/cryptoKeys/{{cryptokey}}".
+                    type: string
+                  name:
+                    description: The name of a KMSCryptoKey resource.
+                    type: string
+                  namespace:
+                    description: The namespace of a KMSCryptoKey resource.
+                    type: string
+                type: object
               location:
                 description: The location of this resource.
                 type: string
@@ -147,6 +170,9 @@ spec:
                     type: string
                   encryptionState:
                     description: Output only. The state of encryption of the databases.
+                    type: string
+                  etag:
+                    description: Etag of the EncryptionConfig. This is a strong etag.
                     type: string
                   failureDetails:
                     description: Output only. Details of the failure if anything related

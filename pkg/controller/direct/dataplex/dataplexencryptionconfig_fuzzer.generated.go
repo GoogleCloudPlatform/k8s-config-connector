@@ -41,12 +41,12 @@ func dataplexEncryptionConfigFuzzer() fuzztesting.KRMFuzzer {
 
 	// Spec fields
 	f.SpecField(".enable_metastore_encryption")
-	f.SpecField(".etag")
 	f.SpecField(".key")
 
 	// Status fields
 	f.StatusField(".create_time")
 	f.StatusField(".encryption_state")
+	f.StatusField(".etag")
 	f.StatusField(".failure_details")
 	f.StatusField(".update_time")
 

@@ -3241,8 +3241,7 @@
 [missing_field] crd=dataplexdatascans.dataplex.cnrm.cloud.google.com version=v1alpha1: field ".spec.executionSpec.trigger.schedule.cron" is not set in unstructured objects
 [missing_field] crd=dataplexdatascans.dataplex.cnrm.cloud.google.com version=v1alpha1: field ".spec.labels" is not set in unstructured objects
 [missing_field] crd=dataplexencryptionconfigs.dataplex.cnrm.cloud.google.com version=v1alpha1: field ".spec.enableMetastoreEncryption" is not set in unstructured objects
-[missing_field] crd=dataplexencryptionconfigs.dataplex.cnrm.cloud.google.com version=v1alpha1: field ".spec.etag" is not set in unstructured objects
-[missing_field] crd=dataplexencryptionconfigs.dataplex.cnrm.cloud.google.com version=v1alpha1: field ".spec.key" is not set in unstructured objects
+[missing_field] crd=dataplexencryptionconfigs.dataplex.cnrm.cloud.google.com version=v1alpha1: field ".spec.keyRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=dataplexencryptionconfigs.dataplex.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
 [missing_field] crd=dataplexencryptionconfigs.dataplex.cnrm.cloud.google.com version=v1alpha1: field ".spec.organizationRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=dataplexentities.dataplex.cnrm.cloud.google.com version=v1alpha1: field ".spec.format.compressionFormat" is not set in unstructured objects
