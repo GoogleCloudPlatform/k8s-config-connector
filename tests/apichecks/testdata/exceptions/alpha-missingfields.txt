@@ -8747,11 +8747,10 @@
 [missing_field] crd=retailcontrols.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.rule.replacementAction.term" is not set in unstructured objects
 [missing_field] crd=retailmodels.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.displayName" is not set in unstructured objects
 [missing_field] crd=retailmodels.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.filteringOption" is not set in unstructured objects
-[missing_field] crd=retailmodels.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
 [missing_field] crd=retailmodels.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.modelFeaturesConfig.frequentlyBoughtTogetherConfig.contextProductsType" is not set in unstructured objects
 [missing_field] crd=retailmodels.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.optimizationObjective" is not set in unstructured objects
+[missing_field] crd=retailmodels.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.parentRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=retailmodels.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.periodicTuningState" is not set in unstructured objects
-[missing_field] crd=retailmodels.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=retailmodels.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.trainingState" is not set in unstructured objects
 [missing_field] crd=retailmodels.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.type" is not set in unstructured objects
 [missing_field] crd=retailservingconfigs.retail.cnrm.cloud.google.com version=v1alpha1: field ".spec.diversityLevel" is not set in unstructured objects

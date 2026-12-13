@@ -98,6 +98,19 @@
 - Greenfield Step 2 direct controller, fuzzer, and E2E fixtures implemented:
   - Implemented custom mapper in `pkg/controller/direct/retail/retailservingconfig_mapper.go` to bidirectional-map `modelRef` to/from `model_id` and all 9 `*ControlRefs` to/from `*_control_ids`. Extracting short ID for API calls and constructing canonical external URLs from the serving config parent resource name.
   - The round-trip fuzzer (`retailservingconfig_fuzzer.generated.go`) automatically triaged all 10 reference fields as `f.SpecField` upon detecting the round-tripping mappers, passing 1000 fuzz seeds.
+
+## RetailModel
+- Resource URL pattern: `projects/{project}/locations/{location}/catalogs/{catalog}/models/{model}`.
+- Parent is `RetailCatalog` (`projects/{project}/locations/{location}/catalogs/{catalog}`).
+- Greenfield Step 1b triaged `judgement_queue.yaml` entries:
+  - Modelled parent hierarchy as child of `RetailCatalog` via single required immutable `spec.parentRef *RetailCatalogRef`, removing `spec.projectRef` and `spec.location`.
+  - Retained `spec.resourceID` for client-specified model ID.
+  - `RetailModelIdentity` implements `identity.ServerGeneratedIdentity` because `CreateModelRequest` has no `model_id` parameter; confirmed conformance tests and external reference parsing.
+  - Verified `RetailModelObservedState` correctly maps output-only fields (`servingState`, `createTime`, `updateTime`, `lastTuneTime`, `tuningOperation`, `dataState`, `servingConfigLists`).
+  - Regenerated direct controller and fuzzer in lockstep via `generate-controller` and `generate-fuzzer`.
+  - Fuzzer passed round-trip fuzz testing via `TestFocusedMappers`.
+  - Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+
   - In `retailservingconfig_controller.go`:
     - Moved `common.NormalizeGreenfieldReferences` before `obj.GetIdentity(ctx, reader)` in `AdapterForObject`.
     - In `Export`, populated `obj.Spec.ParentRef` using `a.id.ParentString()` and set resource short name.
