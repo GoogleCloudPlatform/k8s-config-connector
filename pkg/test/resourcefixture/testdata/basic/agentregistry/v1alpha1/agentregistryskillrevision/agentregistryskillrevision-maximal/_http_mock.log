@@ -1,0 +1,415 @@
+# Phase: CREATE
+GET https://agentregistry.googleapis.com/v1/projects/${projectId}/locations/global/skills/agentregistryskill-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fskills%2Fagentregistryskill-max-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Resource \"projects/${projectId}/locations/global/skills/agentregistryskill-max-${uniqueId}\" was not found",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://agentregistry.googleapis.com/v1/projects/${projectId}/locations/global/skills?%24alt=json%3Benum-encoding%3Dint&skillId=agentregistryskill-max-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fglobal
+
+{
+  "description": "A test skill for maximal revision testing",
+  "displayName": "Maximal Test Skill",
+  "scanningConfig": {
+    "policy": 1
+  },
+  "targetState": 1,
+  "type": 1
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.agentregistry.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/global/skills/private-agentregistryskill-max-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/global/operations/${operationID}"
+}
+
+---
+
+GET https://agentregistry.googleapis.com/v1/projects/${projectId}/locations/global/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.agentregistry.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/global/skills/private-agentregistryskill-max-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/global/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.agentregistry.v1.Skill",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "description": "A test skill for maximal revision testing",
+    "displayName": "Maximal Test Skill",
+    "name": "projects/${projectId}/locations/global/skills/private-agentregistryskill-max-${uniqueId}",
+    "scanningConfig": {
+      "policy": "DISABLED"
+    },
+    "skillId": "urn:skill:projects-${projectNumber}:locations:global:private-agentregistryskill-max-${uniqueId}",
+    "state": "STATE_DRAFT",
+    "targetState": "TARGET_STATE_DRAFT",
+    "type": "SIMPLE",
+    "uid": "111111111111111111111",
+    "updateTime": "2024-04-01T12:34:56.123456Z"
+  }
+}
+
+---
+
+GET https://agentregistry.googleapis.com/v1/projects/${projectId}/locations/global/skills/private-agentregistryskill-max-${uniqueId}/revisions/agentregistryskillrevision-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fskills%2Fprivate-agentregistryskill-max-${uniqueId}%2Frevisions%2Fagentregistryskillrevision-maximal-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Resource \"projects/${projectId}/locations/global/skills/private-agentregistryskill-max-${uniqueId}/revisions/agentregistryskillrevision-maximal-${uniqueId}\" was not found",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://agentregistry.googleapis.com/v1/projects/${projectId}/locations/global/skills/private-agentregistryskill-max-${uniqueId}/revisions?%24alt=json%3Benum-encoding%3Dint&skillRevisionId=agentregistryskillrevision-maximal-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fglobal%2Fskills%2Fprivate-agentregistryskill-max-${uniqueId}
+
+{
+  "archiveUploadSource": {
+    "archiveContent": "UEsDBBQAAAAIADGvjF34flXxrQAAAAgBAAAIAAAAU0tJTEwubWR9jj0OwjAMRvecwhJzqha2SCBxACa4gEldajV/SlygtycUwYjk6Xv256e1VgE9GfD4ZI9Ol4mdUz0VmzkJx2Dg9EEgVARWDgnthDeCB8sIWANPgj0KKseWQqmFx7ozkt42rbLRJxS+smNZDKRFxhgO+13Ttep7aBQAzhVkA5O1+v2sRnfKZZXomrY26eq7+QmdV9fLyAXq4F/BIccgHkUow8Dk+gIpptmhUN+oF1BLAQIUAxQAAAAIADGvjF34flXxrQAAAAgBAAAIAAAAAAAAAAAAAACAAQAAAABTS0lMTC5tZFBLBQYAAAAAAQABADYAAADTAAAAAAA="
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.agentregistry.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/global/skills/private-agentregistryskill-max-${uniqueId}/revisions/agentregistryskillrevision-maximal-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/global/operations/${operationID}"
+}
+
+---
+
+GET https://agentregistry.googleapis.com/v1/projects/${projectId}/locations/global/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.agentregistry.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/global/skills/private-agentregistryskill-max-${uniqueId}/revisions/agentregistryskillrevision-maximal-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/global/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.agentregistry.v1.SkillRevision",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "frontmatter": {
+      "compatibility": "python\u003e=3.10",
+      "description": "Maximal test skill package with all metadata",
+      "license": "Apache-2.0",
+      "metadata": {
+        "author": "kcc-test",
+        "version": "1.0.0"
+      },
+      "name": "maximal-skill"
+    },
+    "name": "projects/${projectId}/locations/global/skills/private-agentregistryskill-max-${uniqueId}/revisions/agentregistryskillrevision-maximal-${uniqueId}",
+    "scanResult": {
+      "scanState": "DISABLED",
+      "scanTime": "2024-04-01T12:34:56.123456Z"
+    },
+    "sha256Hash": "21f149c2e96c81efce3246e1a9e4551ea093447099f519b84e9cf2d0a9c280e1",
+    "sizeBytes": "287",
+    "state": "ACTIVE",
+    "uid": "111111111111111111111"
+  }
+}
+
+---
+
+# Phase: DELETE
+GET https://agentregistry.googleapis.com/v1/projects/${projectId}/locations/global/skills/private-agentregistryskill-max-${uniqueId}/revisions/agentregistryskillrevision-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fskills%2Fprivate-agentregistryskill-max-${uniqueId}%2Frevisions%2Fagentregistryskillrevision-maximal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "frontmatter": {
+    "compatibility": "python\u003e=3.10",
+    "description": "Maximal test skill package with all metadata",
+    "license": "Apache-2.0",
+    "metadata": {
+      "author": "kcc-test",
+      "version": "1.0.0"
+    },
+    "name": "maximal-skill"
+  },
+  "name": "projects/${projectId}/locations/global/skills/private-agentregistryskill-max-${uniqueId}/revisions/agentregistryskillrevision-maximal-${uniqueId}",
+  "scanResult": {
+    "scanState": 4,
+    "scanTime": "2024-04-01T12:34:56.123456Z"
+  },
+  "sha256Hash": "21f149c2e96c81efce3246e1a9e4551ea093447099f519b84e9cf2d0a9c280e1",
+  "sizeBytes": "287",
+  "state": 2,
+  "uid": "111111111111111111111"
+}
+
+---
+
+DELETE https://agentregistry.googleapis.com/v1/projects/${projectId}/locations/global/skills/private-agentregistryskill-max-${uniqueId}/revisions/agentregistryskillrevision-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fskills%2Fprivate-agentregistryskill-max-${uniqueId}%2Frevisions%2Fagentregistryskillrevision-maximal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.agentregistry.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/global/skills/private-agentregistryskill-max-${uniqueId}/revisions/agentregistryskillrevision-maximal-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/global/operations/${operationID}"
+}
+
+---
+
+GET https://agentregistry.googleapis.com/v1/projects/${projectId}/locations/global/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.agentregistry.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/global/skills/private-agentregistryskill-max-${uniqueId}/revisions/agentregistryskillrevision-maximal-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/global/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.protobuf.Empty"
+  }
+}
+
+---
+
+GET https://agentregistry.googleapis.com/v1/projects/${projectId}/locations/global/skills/private-agentregistryskill-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fskills%2Fprivate-agentregistryskill-max-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "A test skill for maximal revision testing",
+  "displayName": "Maximal Test Skill",
+  "name": "projects/${projectId}/locations/global/skills/private-agentregistryskill-max-${uniqueId}",
+  "scanningConfig": {
+    "policy": 1
+  },
+  "skillId": "urn:skill:projects-${projectNumber}:locations:global:private-agentregistryskill-max-${uniqueId}",
+  "state": 2,
+  "targetState": 1,
+  "type": 1,
+  "uid": "111111111111111111111",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+DELETE https://agentregistry.googleapis.com/v1/projects/${projectId}/locations/global/skills/private-agentregistryskill-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fskills%2Fprivate-agentregistryskill-max-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.agentregistry.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/global/skills/private-agentregistryskill-max-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/global/operations/${operationID}"
+}
+
+---
+
+GET https://agentregistry.googleapis.com/v1/projects/${projectId}/locations/global/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.agentregistry.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/global/skills/private-agentregistryskill-max-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/global/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.protobuf.Empty"
+  }
+}

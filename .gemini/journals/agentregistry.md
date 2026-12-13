@@ -139,6 +139,25 @@
   9. Verified all 5 verification suites pass cleanly (`direct/agentregistry`, `fuzztests TestFocusedMappers`, `apichecks`, `pkg/gcpurls`, and `tests/e2e`).
 - **Impact**: Establishes complete direct controller, fuzzer, and authentic real-GCP golden files for `AgentRegistrySkillRevision`.
 
+### [2026-12-13] Greenfield Step 3: Implement MockGCP and Alignment for AgentRegistrySkillRevision
+- **Context**: Implementing Phase 3 (MockGCP and Alignment) for `AgentRegistrySkillRevision` under `agentregistry.cnrm.cloud.google.com/v1alpha1` (Issue #18109).
+- **Details**:
+  1. Updated `mockgcp/apis/mockgcp/cloud/agentregistry/v1/agentregistry_service.proto` with `CreateSkillRevision`, `GetSkillRevision`, `DeleteSkillRevision`, and `ListSkillRevisions` RPC methods and request/response messages.
+  2. Regenerated protobuf stubs (`agentregistry_service.pb.go`, `agentregistry_service.pb.gw.go`, and `agentregistry_service_grpc.pb.go`) under `mockgcp/generated/mockgcp/cloud/agentregistry/v1/`.
+  3. Implemented MockGCP CRUD handler in `mockgcp/mockagentregistry/skillrevision.go`:
+     - Checks parent skill existence in storage and rejects non-existent parent with 404 NotFound.
+     - Parses `SKILL.md` frontmatter from zip archive in `archiveUploadSource.archiveContent`, extracting name, description, license, compatibility, and metadata.
+     - Computes SHA256 checksum and payload byte size from `archiveUploadSource.archiveContent`.
+     - Sets `archiveUploadSource` to nil on stored revision (write-only / input-only).
+     - Checks parent skill scanning config policy: if DISABLED, sets `scanResult.scanState = DISABLED` and sets `scanResult.scanTime`; otherwise sets `scanResult.scanState = RUNNING`.
+     - Supports LRO operation simulation for create and delete operations.
+  4. Added `.scanResult.scanTime` and `.response.scanResult.scanTime` to `ConfigureVisitor` in `mockgcp/mockagentregistry/normalize.go`.
+  5. Added `AgentRegistrySkillRevision` to `config/tests/samples/create/harness.go`.
+  6. Generated `_http_mock.log` files and golden yaml objects for both `agentregistryskillrevision-minimal` and `agentregistryskillrevision-maximal` fixtures using `hack/compare-mock`.
+  7. Verified 0-error Golden Log Alignment (`TestGoldenLogAlignment`) and ran `./dev/ci/presubmits/tests-e2e-fixtures-suite agentregistry` with all 10 tests passing.
+- **Impact**: `AgentRegistrySkillRevision` MockGCP and alignment are complete and verified.
+
+
 
 
 

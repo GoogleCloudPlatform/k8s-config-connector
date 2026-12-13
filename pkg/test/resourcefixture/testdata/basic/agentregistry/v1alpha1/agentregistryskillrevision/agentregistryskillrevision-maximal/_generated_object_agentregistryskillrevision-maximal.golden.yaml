@@ -35,6 +35,7 @@ status:
       name: maximal-skill
     scanResult:
       scanState: DISABLED
+      scanTime: "1970-01-01T00:00:00Z"
     sha256Hash: 21f149c2e96c81efce3246e1a9e4551ea093447099f519b84e9cf2d0a9c280e1
     sizeBytes: 287
     state: ACTIVE
