@@ -25,20 +25,28 @@ entries:
     group: dataproc.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: triaged fields, modelled parent as spec.parentRef (*dataprocv1beta1.DataprocClusterRef) and removed ProjectRef/Location from spec
   - kind: DataprocNodeGroup
     group: dataproc.cnrm.cloud.google.com
     reason: identity-root-unknown
     detail: pattern "projects/{project}/regions/{region}/clusters/{cluster}/nodeGroups/{node_group}" contains ancestor segment(s) clusters/{cluster} with no matching reference or field on DataprocNodeGroupSpec
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*dataprocv1beta1.DataprocClusterRef); removed ProjectRef and Location
   - kind: DataprocNodeGroup
     group: dataproc.cnrm.cloud.google.com
     reason: parent-ref-not-modelled
     detail: the parent is projects/{project}/regions/{region}/clusters/{cluster}, and no ClusterRef type exists to point at; add the parent resource first, then model this as a reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*dataprocv1beta1.DataprocClusterRef); removed ProjectRef and Location
   - kind: DataprocNodeGroup
     group: dataproc.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: the parent is projects/{project}/regions/{region}/clusters/{cluster}, which already names the location; a reference to it could replace location and the root reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*dataprocv1beta1.DataprocClusterRef); removed ProjectRef and Location

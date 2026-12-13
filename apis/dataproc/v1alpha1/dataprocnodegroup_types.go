@@ -20,7 +20,7 @@
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	dataprocv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/dataproc/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -31,14 +31,14 @@ var DataprocNodeGroupGVK = GroupVersion.WithKind("DataprocNodeGroup")
 // +kcc:spec:proto=google.cloud.dataproc.v1.NodeGroup
 // +kcc:required-from-proto
 type DataprocNodeGroupSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
+	// The DataprocCluster this DataprocNodeGroup is created under.
+	// +required
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="parentRef is immutable"
+	ParentRef *dataprocv1beta1.DataprocClusterRef `json:"parentRef"`
 
 	// The DataprocNodeGroup name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
+
 	// Required. Node group roles.
 	// +kcc:proto:field=google.cloud.dataproc.v1.NodeGroup.roles
 	// +required

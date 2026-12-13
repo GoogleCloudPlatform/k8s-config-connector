@@ -74,9 +74,6 @@ spec:
                      (https://www.ietf.org/rfc/rfc1035.txt).
                    * The node group must have no more than 32 labels.
                 type: object
-              location:
-                description: The location of this resource.
-                type: string
               nodeGroupConfig:
                 description: Optional. The node group instance group configuration.
                 properties:
@@ -308,8 +305,9 @@ spec:
                         type: number
                     type: object
                 type: object
-              projectRef:
-                description: The project that this resource belongs to.
+              parentRef:
+                description: The DataprocCluster this DataprocNodeGroup is created
+                  under.
                 oneOf:
                 - not:
                     required:
@@ -326,20 +324,19 @@ spec:
                   - external
                 properties:
                   external:
-                    description: The `projectID` field of a project, when not managed
-                      by Config Connector.
-                    type: string
-                  kind:
-                    description: The kind of the Project resource; optional but must
-                      be `Project` if provided.
+                    description: A reference to an externally managed DataprocCluster
+                      resource. Should be in the format "projects/{{projectID}}/regions/{{region}}/clusters/{{clusterName}}".
                     type: string
                   name:
-                    description: The `name` field of a `Project` resource.
+                    description: The name of a DataprocCluster resource.
                     type: string
                   namespace:
-                    description: The `namespace` field of a `Project` resource.
+                    description: The namespace of a DataprocCluster resource.
                     type: string
                 type: object
+                x-kubernetes-validations:
+                - message: parentRef is immutable
+                  rule: self == oldSelf
               resourceID:
                 description: The DataprocNodeGroup name. If not given, the metadata.name
                   will be used.
@@ -350,8 +347,7 @@ spec:
                   type: string
                 type: array
             required:
-            - location
-            - projectRef
+            - parentRef
             - roles
             type: object
           status:
