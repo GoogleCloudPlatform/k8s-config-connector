@@ -69,6 +69,14 @@ func TestDialogflowConversationDatasetIdentity_FromExternal(t *testing.T) {
 			if id.Project != tc.expected.Project || id.Location != tc.expected.Location || id.ConversationDataset != tc.expected.ConversationDataset {
 				t.Fatalf("expected %+v, got %+v", tc.expected, id)
 			}
+			if !id.HasIdentitySpecified() {
+				t.Errorf("HasIdentitySpecified() = false, want true")
+			}
 		})
+	}
+
+	emptyID := &DialogflowConversationDatasetIdentity{}
+	if emptyID.HasIdentitySpecified() {
+		t.Errorf("emptyID.HasIdentitySpecified() = true, want false")
 	}
 }
