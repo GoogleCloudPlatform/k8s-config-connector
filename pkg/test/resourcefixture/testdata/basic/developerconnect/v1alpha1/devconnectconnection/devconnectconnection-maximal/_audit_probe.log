@@ -1,0 +1,27 @@
+GET https://developerconnect.us-central1.rep.googleapis.com/v1/projects/${projectId}/locations/us-central1/connections/devconnectconnection-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: envoy
+
+{
+  "annotations": {
+    "annotation-one": "value-one-updated"
+  },
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "disabled": true,
+  "gitProxyConfig": {},
+  "githubConfig": {
+    "githubApp": 1
+  },
+  "installationState": {
+    "actionUri": "https://accounts.google.com/AccountChooser?continue=https%3A%2F%2Fconsole.cloud.google.com%2Fdeveloper-connect%2Ffinish-setup%3Fstate%3D%257B%2522connection%2522%253A%2B%2522projects%252F${projectId}%252Flocations%252Fus-central1%252Fconnections%252Fdevconnectconnection-${uniqueId}%2522%257D",
+    "message": "Please log in to https://github.com using a robot account and then follow this link to authorize Developer Connect to access that account. After authorization, your GitHub authorization token will be stored in Cloud Secret Manager.",
+    "stage": 2
+  },
+  "labels": {
+    "label-one": "value-one-updated"
+  },
+  "name": "projects/${projectId}/locations/us-central1/connections/devconnectconnection-${uniqueId}",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}

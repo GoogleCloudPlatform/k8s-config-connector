@@ -55,6 +55,58 @@ type GKEWorkload struct {
 	Cluster *string `json:"cluster,omitempty"`
 }
 
+/* unreachable type GenericHTTPEndpointConfig
+// +kcc:proto=google.cloud.developerconnect.v1.GenericHTTPEndpointConfig
+type GenericHTTPEndpointConfig struct {
+	// Optional. Basic authentication with username and password.
+	// +kcc:proto:field=google.cloud.developerconnect.v1.GenericHTTPEndpointConfig.basic_authentication
+	BasicAuthentication *GenericHTTPEndpointConfig_BasicAuthentication `json:"basicAuthentication,omitempty"`
+
+	// Optional. Bearer token authentication with a token.
+	// +kcc:proto:field=google.cloud.developerconnect.v1.GenericHTTPEndpointConfig.bearer_token_authentication
+	BearerTokenAuthentication *GenericHTTPEndpointConfig_BearerTokenAuthentication `json:"bearerTokenAuthentication,omitempty"`
+
+	// Required. Immutable. The service provider's https endpoint.
+	// +kcc:proto:field=google.cloud.developerconnect.v1.GenericHTTPEndpointConfig.host_uri
+	HostURI *string `json:"hostURI,omitempty"`
+
+	// Optional. Configuration for using Service Directory to privately connect to
+	//  a HTTP service provider. This should only be set if the Http service
+	//  provider is hosted on-premises and not reachable by public internet. If
+	//  this field is left empty, calls to the HTTP service provider will be made
+	//  over the public internet.
+	// +kcc:proto:field=google.cloud.developerconnect.v1.GenericHTTPEndpointConfig.service_directory_config
+	ServiceDirectoryConfig *ServiceDirectoryConfig `json:"serviceDirectoryConfig,omitempty"`
+
+	// Optional. The SSL certificate to use for requests to the HTTP service
+	//  provider.
+	// +kcc:proto:field=google.cloud.developerconnect.v1.GenericHTTPEndpointConfig.ssl_ca_certificate
+	SSLCACertificate *string `json:"sslCACertificate,omitempty"`
+}
+*/
+
+/* unreachable type GenericHTTPEndpointConfig_BasicAuthentication
+// +kcc:proto=google.cloud.developerconnect.v1.GenericHTTPEndpointConfig.BasicAuthentication
+type GenericHTTPEndpointConfig_BasicAuthentication struct {
+	// The password SecretManager secret version to authenticate as.
+	// +kcc:proto:field=google.cloud.developerconnect.v1.GenericHTTPEndpointConfig.BasicAuthentication.password_secret_version
+	PasswordSecretVersion *string `json:"passwordSecretVersion,omitempty"`
+
+	// Required. The username to authenticate as.
+	// +kcc:proto:field=google.cloud.developerconnect.v1.GenericHTTPEndpointConfig.BasicAuthentication.username
+	Username *string `json:"username,omitempty"`
+}
+*/
+
+/* unreachable type GenericHTTPEndpointConfig_BearerTokenAuthentication
+// +kcc:proto=google.cloud.developerconnect.v1.GenericHTTPEndpointConfig.BearerTokenAuthentication
+type GenericHTTPEndpointConfig_BearerTokenAuthentication struct {
+	// Optional. The token SecretManager secret version to authenticate as.
+	// +kcc:proto:field=google.cloud.developerconnect.v1.GenericHTTPEndpointConfig.BearerTokenAuthentication.token_secret_version
+	TokenSecretVersion *string `json:"tokenSecretVersion,omitempty"`
+}
+*/
+
 // +kcc:proto=google.cloud.developerconnect.v1.GoogleArtifactAnalysis
 type GoogleArtifactAnalysis struct {
 	// Required. The project id of the project where the provenance is stored.
@@ -86,6 +138,16 @@ type RuntimeConfig struct {
 	// +kcc:proto:field=google.cloud.developerconnect.v1.RuntimeConfig.uri
 	URI *string `json:"uri,omitempty"`
 }
+
+/* unreachable type SecureSourceManagerInstanceConfig
+// +kcc:proto=google.cloud.developerconnect.v1.SecureSourceManagerInstanceConfig
+type SecureSourceManagerInstanceConfig struct {
+	// Required. Immutable. Secure Source Manager instance resource, formatted as
+	//  `projects/-*-/locations/-*-/instances/-*`
+	// +kcc:proto:field=google.cloud.developerconnect.v1.SecureSourceManagerInstanceConfig.instance
+	Instance *string `json:"instance,omitempty"`
+}
+*/
 
 // +kcc:observedstate:proto=google.cloud.developerconnect.v1.AppHubWorkload
 type AppHubWorkloadObservedState struct {
@@ -222,6 +284,20 @@ type GitLabEnterpriseConfigObservedState struct {
 	// +kcc:proto:field=google.cloud.developerconnect.v1.GitLabEnterpriseConfig.server_version
 	ServerVersion *string `json:"serverVersion,omitempty"`
 }
+
+/* unreachable type GitProxyConfigObservedState
+// +kcc:observedstate:proto=google.cloud.developerconnect.v1.GitProxyConfig
+type GitProxyConfigObservedState struct {
+	// Output only. The base URI for the HTTP proxy endpoint. Has
+	//  the format
+	//  `https://{generatedID}-c-h-{shortRegion}.developerconnect.dev`
+	//  Populated only when enabled is set to true.
+	//  This endpoint is used by other Google services that integrate with
+	//  Developer Connect.
+	// +kcc:proto:field=google.cloud.developerconnect.v1.GitProxyConfig.http_proxy_base_uri
+	HTTPProxyBaseURI *string `json:"httpProxyBaseURI,omitempty"`
+}
+*/
 
 // +kcc:observedstate:proto=google.cloud.developerconnect.v1.InstallationState
 type InstallationStateObservedState struct {
