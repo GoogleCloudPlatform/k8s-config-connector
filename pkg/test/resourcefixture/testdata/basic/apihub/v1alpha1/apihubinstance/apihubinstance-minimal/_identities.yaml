@@ -1,0 +1,6 @@
+- caisURL: unknown
+  group: apihub.cnrm.cloud.google.com
+  kind: APIHubInstance
+  name: apihub-instance-1
+  namespace: ${uniqueId}
+  version: v1alpha1

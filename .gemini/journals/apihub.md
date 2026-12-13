@@ -66,6 +66,13 @@
 - **Solution**: Updated `apihubspec_controller.go` to ensure `spec_type` is appended to `updateMask` when `contents` or `source_uri` is present. Designed `apihubspec-minimal` with inline OpenAPI base64-encoded `contents` and `apihubspec-maximal` with external `sourceURI`. Recorded live HTTP traffic and audit probes against real GCP with `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`. Updated `alpha-missingfields.txt` with `WRITE_GOLDEN_OUTPUT=1`.
 - **Impact**: Clean 7/7 HTTP lifecycle verification and audit probe logging against real GCP, passing all tests and presubmits.
 
+### 2026-12-13 Greenfield Direct Controller and E2E Fixtures for APIHubInstance
+- **Context**: Greenfield Step 2 implementation of direct controller, round-trip fuzzer, and minimal E2E fixture for APIHubInstance.
+- **Problem**: GCP limits API Hub to exactly one instance per project (`ApiHubInstance` is a project singleton). In the shared test project `cnrm-barni-4`, an existing instance (`projects/cnrm-barni-4/locations/us-central1/apiHubInstances/apihub-instance-1`) hosts all other active API Hub resources (APIs, specs, versions, plugins, deployments) and cannot be deleted or re-created without deleting all child resources. In addition, `ApiHubInstance` returned `agentRegistrySyncConfig` which is a newer GCP field not present in the vendored protobuf descriptors.
+- **Solution**: Generated direct controller (`apihubinstance_controller.go`) and round-trip fuzzer (`apihubinstance_fuzzer.generated.go`) using `controllerbuilder` one-shot commands, and registered it in `static_config.go`. Added `.config.agentRegistrySyncConfig` to `mockgcp/mockapihub/normalize.go`. Created an acquisition/management E2E fixture `apihubinstance-minimal` with `cnrm.cloud.google.com/deletion-policy: "abandon"` targeting the existing instance `apihub-instance-1`. Recorded authentic HTTP logs and audit probe logs against real GCP using `hack/record-gcp` with `RECORD_AUDIT_PROBE=1`, achieving 7/7 passing HTTP lifecycle checks.
+- **Impact**: Full lifecycle reconciliation and golden test validation verified against real GCP with clean 7/7 HTTP checks and zero fuzzer mismatches.
+
+
 
 
 

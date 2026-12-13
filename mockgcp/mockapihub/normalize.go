@@ -32,6 +32,9 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	replacements.ReplacePath(".updateTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".response.updateTime", mockgcpregistry.PlaceholderTimestamp)
 
+	replacements.RemovePath(".config.agentRegistrySyncConfig")
+	replacements.RemovePath(".response.config.agentRegistrySyncConfig")
+
 	replacements.TransformObject(".error", func(m map[string]any) {
 		delete(m, "errors")
 	})
