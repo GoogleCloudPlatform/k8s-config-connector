@@ -67,6 +67,7 @@ func alloyDBClusterFuzzer() fuzztesting.KRMFuzzer {
 	f.SpecFields.Insert(".secondary_config")
 	f.SpecFields.Insert(".continuous_backup_config")
 	f.SpecFields.Insert(".psc_config")
+	f.SpecFields.Insert(".dataplex_config")
 
 	f.StatusFields.Insert(".name")
 	f.StatusFields.Insert(".database_version")
@@ -80,7 +81,6 @@ func alloyDBClusterFuzzer() fuzztesting.KRMFuzzer {
 	// Fields that we haven't implemented yet
 	f.Unimplemented_NotYetTriaged(".service_account_email")
 	f.Unimplemented_NotYetTriaged(".maintenance_update_policy.deny_maintenance_periods")
-	f.Unimplemented_NotYetTriaged(".dataplex_config")
 	f.Unimplemented_NotYetTriaged(".psc_config.service_owned_project_number")
 
 	return f

@@ -320,6 +320,10 @@ func (a *ClusterAdapter) buildDesiredForUpdate(ctx context.Context, u *unstructu
 
 	specCopy := a.desired.DeepCopy().Spec
 	common.MergeUnsetFields(reflect.ValueOf(&specCopy), reflect.ValueOf(actualKRM))
+	// Unset fields like dataplexConfig should not leak into PATCH payloads on existing resources.
+	if a.desired.Spec.DataplexConfig == nil {
+		specCopy.DataplexConfig = nil
+	}
 
 	desired := AlloyDBClusterSpec_ToProto(mapCtx, &specCopy)
 	if mapCtx.Err() != nil {

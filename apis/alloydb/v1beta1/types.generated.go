@@ -108,7 +108,6 @@ type CloudSQLBackupRunSource struct {
 }
 */
 
-/* unreachable type Cluster_DataplexConfig
 // +kcc:proto=google.cloud.alloydb.v1beta.Cluster.DataplexConfig
 type Cluster_DataplexConfig struct {
 	// Dataplex is enabled by default for resources such as clusters and
@@ -117,7 +116,6 @@ type Cluster_DataplexConfig struct {
 	// +kcc:proto:field=google.cloud.alloydb.v1beta.Cluster.DataplexConfig.enabled
 	Enabled *bool `json:"enabled,omitempty"`
 }
-*/
 
 /* unreachable type Cluster_PrimaryConfig
 // +kcc:proto=google.cloud.alloydb.v1beta.Cluster.PrimaryConfig
