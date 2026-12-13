@@ -31,6 +31,8 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	replacements.ReplacePath(".endTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".metadata.createTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".metadata.updateTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".updateTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".response.updateTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.RemovePath(".servingConfigDataStore")
 	replacements.RemovePath(".response.servingConfigDataStore")
 	replacements.ReplaceStringValue("type.googleapis.com/google.cloud.discoveryengine.v1.DataConnector", "type.googleapis.com/google.cloud.discoveryengine.v1main.DataConnector")

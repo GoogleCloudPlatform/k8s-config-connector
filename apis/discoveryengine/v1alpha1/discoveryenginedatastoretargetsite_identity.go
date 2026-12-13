@@ -17,78 +17,150 @@ package v1alpha1
 import (
 	"context"
 	"fmt"
-	"strings"
 
+	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/identity"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/gcpurls"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
 
-// TargetSiteIdentity defines the full identity for a DataStoreTargetSite
-//
+var (
+	_ identity.ServerGeneratedIdentity = &DiscoveryEngineDataStoreTargetSiteIdentity{}
+	_ identity.Resource                = &DiscoveryEngineDataStoreTargetSite{}
+)
+
+var DiscoveryEngineDataStoreTargetSiteIdentityFormat = gcpurls.Template[DiscoveryEngineDataStoreTargetSiteIdentity]("discoveryengine.googleapis.com", "projects/{project}/locations/{location}/collections/{collection}/dataStores/{dataStore}/siteSearchEngine/targetSites/{targetSite}")
+
+// DiscoveryEngineDataStoreTargetSiteIdentity is the identity of a GCP DiscoveryEngineDataStoreTargetSite resource.
 // +k8s:deepcopy-gen=false
-type TargetSiteIdentity struct {
-	*DiscoveryEngineDataStoreID
+type DiscoveryEngineDataStoreTargetSiteIdentity struct {
+	Project    string
+	Location   string
+	Collection string
+	DataStore  string
 	TargetSite string
 }
 
-func (l *TargetSiteIdentity) String() string {
-	return l.DiscoveryEngineDataStoreID.String() + "/siteSearchEngine/targetSites/" + l.TargetSite
+// TargetSiteIdentity is an alias for DiscoveryEngineDataStoreTargetSiteIdentity.
+type TargetSiteIdentity = DiscoveryEngineDataStoreTargetSiteIdentity
+
+func (i *DiscoveryEngineDataStoreTargetSiteIdentity) HasIdentitySpecified() bool {
+	return i.TargetSite != ""
+}
+
+func (i *DiscoveryEngineDataStoreTargetSiteIdentity) String() string {
+	return DiscoveryEngineDataStoreTargetSiteIdentityFormat.ToString(*i)
+}
+
+func (i *DiscoveryEngineDataStoreTargetSiteIdentity) ParentString() string {
+	return fmt.Sprintf("projects/%s/locations/%s/collections/%s/dataStores/%s/siteSearchEngine", i.Project, i.Location, i.Collection, i.DataStore)
+}
+
+func (i *DiscoveryEngineDataStoreTargetSiteIdentity) FromExternal(ref string) error {
+	parsed, match, err := DiscoveryEngineDataStoreTargetSiteIdentityFormat.Parse(ref)
+	if err != nil {
+		return fmt.Errorf("format of DiscoveryEngineDataStoreTargetSite external=%q was not known (use %s): %w", ref, DiscoveryEngineDataStoreTargetSiteIdentityFormat.CanonicalForm(), err)
+	}
+	if !match {
+		return fmt.Errorf("format of DiscoveryEngineDataStoreTargetSite external=%q was not known (use %s)", ref, DiscoveryEngineDataStoreTargetSiteIdentityFormat.CanonicalForm())
+	}
+
+	*i = *parsed
+	return nil
+}
+
+func (i *DiscoveryEngineDataStoreTargetSiteIdentity) Host() string {
+	return DiscoveryEngineDataStoreTargetSiteIdentityFormat.Host()
+}
+
+func getIdentityFromDiscoveryEngineDataStoreTargetSiteSpec(ctx context.Context, reader client.Reader, obj *DiscoveryEngineDataStoreTargetSite) (*DiscoveryEngineDataStoreTargetSiteIdentity, error) {
+	if obj.Spec.DataStoreRef == nil {
+		return nil, fmt.Errorf("spec.dataStoreRef is not set")
+	}
+
+	dataStoreRef := *obj.Spec.DataStoreRef
+	normalizedDataStore, err := dataStoreRef.NormalizedExternal(ctx, reader, obj.Namespace)
+	if err != nil {
+		return nil, fmt.Errorf("resolving spec.dataStoreRef: %w", err)
+	}
+
+	dataStoreLink, err := ParseDiscoveryEngineDataStoreExternal(normalizedDataStore)
+	if err != nil {
+		return nil, fmt.Errorf("parsing spec.dataStoreRef external: %w", err)
+	}
+
+	identity := &DiscoveryEngineDataStoreTargetSiteIdentity{
+		Project:    dataStoreLink.ProjectID,
+		Location:   dataStoreLink.Location,
+		Collection: dataStoreLink.Collection,
+		DataStore:  dataStoreLink.DataStore,
+		TargetSite: "",
+	}
+	return identity, nil
+}
+
+func (obj *DiscoveryEngineDataStoreTargetSite) GetIdentity(ctx context.Context, reader client.Reader) (identity.Identity, error) {
+	specIdentity, err := getIdentityFromDiscoveryEngineDataStoreTargetSiteSpec(ctx, reader, obj)
+	if err != nil {
+		return nil, err
+	}
+
+	// Cross-check the identity against the status value, if present.
+	externalRef := common.ValueOf(obj.Status.ExternalRef)
+	if externalRef != "" {
+		// Validate desired with actual
+		statusIdentity := &DiscoveryEngineDataStoreTargetSiteIdentity{}
+		if err := statusIdentity.FromExternal(externalRef); err != nil {
+			return nil, err
+		}
+
+		if !IsProjectIDMatch(statusIdentity.Project, specIdentity.Project) || statusIdentity.Location != specIdentity.Location || statusIdentity.Collection != specIdentity.Collection || statusIdentity.DataStore != specIdentity.DataStore {
+			return nil, fmt.Errorf("cannot change DiscoveryEngineDataStoreTargetSite parent identity (old=%q, new parent=%s/%s/%s/%s)", statusIdentity.String(), specIdentity.Project, specIdentity.Location, specIdentity.Collection, specIdentity.DataStore)
+		}
+
+		specIdentity.Project = statusIdentity.Project
+		specIdentity.TargetSite = statusIdentity.TargetSite
+	}
+
+	return specIdentity, nil
+}
+
+func NewTargetSiteIdentity(ctx context.Context, reader client.Reader, obj *DiscoveryEngineDataStoreTargetSite) (*DiscoveryEngineDataStoreTargetSiteIdentity, error) {
+	id, err := obj.GetIdentity(ctx, reader)
+	if err != nil {
+		return nil, err
+	}
+	return id.(*DiscoveryEngineDataStoreTargetSiteIdentity), nil
 }
 
 // NewTargetSiteIdentityFromObject builds a TargetSiteIdentity from the Config Connector object.
 func NewTargetSiteIdentityFromObject(ctx context.Context, reader client.Reader, obj *DiscoveryEngineDataStoreTargetSite) (*DiscoveryEngineDataStoreID, *TargetSiteIdentity, error) {
-	if obj.Spec.DataStoreRef == nil {
-		return nil, nil, fmt.Errorf("spec.dataStoreRef not set")
-	}
-	dataStoreRef := *obj.Spec.DataStoreRef
-	if _, err := dataStoreRef.NormalizedExternal(ctx, reader, obj.GetNamespace()); err != nil {
-		return nil, nil, fmt.Errorf("resolving spec.dataStoreRef: %w", err)
-	}
-	dataStoreLink, err := ParseDiscoveryEngineDataStoreExternal(dataStoreRef.External)
+	id, err := NewTargetSiteIdentity(ctx, reader, obj)
 	if err != nil {
-		return nil, nil, fmt.Errorf("parsing dataStoreRef.external=%q: %w", dataStoreRef.External, err)
+		return nil, nil, err
 	}
-
-	var link *TargetSiteIdentity
-
-	// Validate the status.externalRef, if set
-	externalRef := valueOf(obj.Status.ExternalRef)
-	if externalRef != "" {
-		// Validate desired with actual
-		externalLink, err := ParseTargetSiteExternal(externalRef)
-		if err != nil {
-			return nil, nil, err
-		}
-		if externalLink.DiscoveryEngineDataStoreID.String() != dataStoreLink.String() {
-			return nil, nil, fmt.Errorf("cannot change object key after creation; status=%q, new=%q",
-				externalLink.DiscoveryEngineDataStoreID.String(), dataStoreLink.String())
-		}
-		link = externalLink
+	dataStoreID := &DiscoveryEngineDataStoreID{
+		CollectionLink: &CollectionLink{
+			ProjectAndLocation: &ProjectAndLocation{
+				ProjectID: id.Project,
+				Location:  id.Location,
+			},
+			Collection: id.Collection,
+		},
+		DataStore: id.DataStore,
 	}
-	return dataStoreLink, link, nil
+	return dataStoreID, id, nil
 }
 
 func ParseTargetSiteExternal(external string) (*TargetSiteIdentity, error) {
-	s := strings.TrimPrefix(external, "//discoveryengine.googleapis.com/")
-	s = strings.TrimPrefix(s, "/")
-	tokens := strings.Split(s, "/")
-	if len(tokens) == 11 && tokens[0] == "projects" && tokens[2] == "locations" && tokens[4] == "collections" && tokens[6] == "dataStores" && tokens[8] == "siteSearchEngine" && tokens[9] == "targetSites" {
-		projectAndLocation := &ProjectAndLocation{
-			ProjectID: tokens[1],
-			Location:  tokens[3],
-		}
-		collection := &CollectionLink{
-			ProjectAndLocation: projectAndLocation,
-			Collection:         tokens[5],
-		}
-		dataStoreLink := &DiscoveryEngineDataStoreID{
-			CollectionLink: collection,
-			DataStore:      tokens[7],
-		}
-		targetStoreLink := &TargetSiteIdentity{
-			DiscoveryEngineDataStoreID: dataStoreLink,
-			TargetSite:                 tokens[10],
-		}
-		return targetStoreLink, nil
+	id := &DiscoveryEngineDataStoreTargetSiteIdentity{}
+	if err := id.FromExternal(external); err != nil {
+		return nil, err
 	}
-	return nil, fmt.Errorf("format of DiscoveryEngineDataStoreTargetSite external=%q was not known (use projects/{{projectId}}/locations/{{location}}/collections/{{collectionID}}/dataStores/{{dataStoreID}}/siteSearchEngine/targetSites/{{targetSiteID}})", external)
+	return id, nil
+}
+
+// ExternalIdentifier implements the identity.ExternalIdentifier interface.
+func (obj *DiscoveryEngineDataStoreTargetSite) ExternalIdentifier() *string {
+	return obj.Status.ExternalRef
 }
