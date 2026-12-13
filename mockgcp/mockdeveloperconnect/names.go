@@ -42,6 +42,16 @@ func (n *accountConnectorName) String() string {
 	return "projects/" + n.Project.ID + "/locations/" + n.Location + "/accountConnectors/" + n.AccountConnector
 }
 
+type connectionName struct {
+	Project    *projects.ProjectData
+	Location   string
+	Connection string
+}
+
+func (n *connectionName) String() string {
+	return "projects/" + n.Project.ID + "/locations/" + n.Location + "/connections/" + n.Connection
+}
+
 // parseInsightsConfigName parses a string into an insightsConfigName.
 // The expected form is projects/<projectID>/locations/<location>/insightsConfigs/<insightsConfig>
 func (s *MockService) parseInsightsConfigName(name string) (*insightsConfigName, error) {
@@ -78,6 +88,27 @@ func (s *MockService) parseAccountConnectorName(name string) (*accountConnectorN
 			Project:          project,
 			Location:         tokens[3],
 			AccountConnector: tokens[5],
+		}, nil
+	} else {
+		return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
+	}
+}
+
+// parseConnectionName parses a string into a connectionName.
+// The expected form is projects/<projectID>/locations/<location>/connections/<connection>
+func (s *MockService) parseConnectionName(name string) (*connectionName, error) {
+	tokens := strings.Split(name, "/")
+
+	if len(tokens) == 6 && tokens[0] == "projects" && tokens[2] == "locations" && tokens[4] == "connections" {
+		project, err := s.Projects.GetProjectByIDOrNumber(tokens[1])
+		if err != nil {
+			return nil, err
+		}
+
+		return &connectionName{
+			Project:    project,
+			Location:   tokens[3],
+			Connection: tokens[5],
 		}, nil
 	} else {
 		return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)

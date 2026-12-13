@@ -43,6 +43,8 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	replacements.RemovePath(".response.uid")
 	replacements.RemovePath(".accountConnectors[].uid")
 	replacements.RemovePath(".response.accountConnectors[].uid")
+	replacements.RemovePath(".connections[].uid")
+	replacements.RemovePath(".response.connections[].uid")
 
 	replacements.TransformObject(".error", func(m map[string]any) {
 		delete(m, "errors")
@@ -60,4 +62,12 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 }
 
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {
+	if !strings.Contains(event.URL(), "developerconnect") {
+		return
+	}
+	event.VisitResponseStringValues(func(path string, value string) {
+		if strings.HasSuffix(path, "httpProxyBaseUri") {
+			replacements.ReplaceStringValue(value, "https://6gagsmvhwnf25jqwkaebpmc7j4aaaael4uwidmi-c-h-us-c1.developerconnect.dev")
+		}
+	})
 }
