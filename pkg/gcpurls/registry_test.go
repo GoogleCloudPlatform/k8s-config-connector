@@ -208,6 +208,7 @@ func TestRegisteredTemplatesMatchCAI(t *testing.T) {
 
 		// Translate
 		"//translate.googleapis.com/projects/{}/locations/{}/adaptiveMtDatasets/{}": true,
+		"//translate.googleapis.com/projects/{}/locations/{}/glossaries/{}":         true,
 
 		// Vision AI
 		"//visionai.googleapis.com/projects/{}/locations/{}/applications/{}": true,
