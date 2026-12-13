@@ -356,7 +356,9 @@ func TranslateModelSpec_FromProto(mapCtx *direct.MapContext, in *pb.Model) *krm.
 	out := &krm.TranslateModelSpec{}
 	// MISSING: Name
 	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
-	out.Dataset = direct.LazyPtr(in.GetDataset())
+	if in.GetDataset() != "" {
+		out.DatasetRef = &krm.TranslateDatasetRef{External: in.GetDataset()}
+	}
 	return out
 }
 func TranslateModelSpec_ToProto(mapCtx *direct.MapContext, in *krm.TranslateModelSpec) *pb.Model {
@@ -366,6 +368,8 @@ func TranslateModelSpec_ToProto(mapCtx *direct.MapContext, in *krm.TranslateMode
 	out := &pb.Model{}
 	// MISSING: Name
 	out.DisplayName = direct.ValueOf(in.DisplayName)
-	out.Dataset = direct.ValueOf(in.Dataset)
+	if in.DatasetRef != nil {
+		out.Dataset = in.DatasetRef.External
+	}
 	return out
 }
