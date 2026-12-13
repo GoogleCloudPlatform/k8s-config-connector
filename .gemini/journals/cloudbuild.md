@@ -62,6 +62,16 @@
   4. **Export Support**: Implemented `Export()` by setting `parentRef` (`CloudBuildConnectionRef`) from the connection identity, setting `resourceID` to `a.id.Repository`, and naming the unstructured object `a.id.Repository`.
   5. **Real GCP Pre-Authenticated Connection & Golden Recording**: A parent `CloudBuildConnection` must reach `installation_state: COMPLETE` before a child `Repository` can be created. The E2E test fixtures reference a pre-authenticated GitHub connection (`projects/${projectId}/locations/us-central1/connections/kcc-e2e-test-conn`) in `installation_state: COMPLETE` with linkable repository `https://github.com/barney-s/kcc-e2e-cloudbuild-test.git` via `parentRef.external`. Both minimal and maximal fixtures record authentic real GCP traffic, audit probe markers (`_audit_probe.log`), and achieve `Ready: True` (`reason: UpToDate`).
 
+### [2026-12-13] MockGCP and Alignment for CloudBuildRepository
+- **Context**: Greenfield Step 3 MockGCP implementation and golden log alignment for `CloudBuildRepository:Repository` (`cloudbuild.cnrm.cloud.google.com/v1alpha1`).
+- **Learnings & Decisions**:
+  1. **Shared RepositoryManagerServer**: Cloud Build v2 `RepositoryManagerServer` was partially implemented in `mockgcp/mockcloudbuild/cloudbuildconnection.go` for `CloudBuildConnection`. Implemented `GetRepository`, `CreateRepository`, `DeleteRepository`, and `ListRepositories` in `mockgcp/mockcloudbuild/cloudbuildrepository.go` on `*CloudBuildConnectionServer`.
+  2. **Location Parent for Operations**: Cloud Build v2 long-running operations for repositories are namespaced under location parent (`projects/{project}/locations/{location}/operations/{operationId}`). Used `name.LocationParent()` as the LRO parent in `CreateRepository` and `DeleteRepository`.
+  3. **Weak Etag and Timestamps**: Populated `createTime`, `updateTime`, and computed weak etag using `fields.ComputeWeakEtag(obj)`.
+  4. **Harness Whitelist**: Added `CloudBuildRepository` to `config/tests/samples/create/harness.go` under MockGCP supported kinds.
+  5. **Zero Discrepancies**: Both `cloudbuildrepository-minimal` and `cloudbuildrepository-maximal` generated `_http_mock.log` matching authentic real GCP golden logs with 0 diff on `TestGoldenLogAlignment` and full re-reconciliation pass.
+
+
 
 
 
