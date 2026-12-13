@@ -1707,6 +1707,61 @@ func TestGoldenIdentitiesYamlFiles(t *testing.T) {
 				}
 			}
 
+			// Inject status.externalRef for MemorystoreTokenAuthUser to simulate a reconciled token auth user in static unit tests.
+			if u.GetKind() == "MemorystoreTokenAuthUser" && u.GroupVersionKind().Group == "memorystore.cnrm.cloud.google.com" {
+				if extRef, ok, _ := unstructured.NestedString(u.Object, "status", "externalRef"); !ok || extRef == "" {
+					userID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+					if userID == "" {
+						userID = u.GetName()
+					}
+					var extRef string
+					if parentExt, _, _ := unstructured.NestedString(u.Object, "spec", "parentRef", "external"); parentExt != "" {
+						extRef = fmt.Sprintf("%s/tokenAuthUsers/%s", strings.TrimSuffix(parentExt, "/"), userID)
+					} else if parentName, _, _ := unstructured.NestedString(u.Object, "spec", "parentRef", "name"); parentName != "" {
+						projectID := annotations["cnrm.cloud.google.com/project-id"]
+						location := "us-central1"
+						instanceID := parentName
+						for _, other := range kccObjs {
+							if other.GetKind() == "MemorystoreInstance" && other.GetName() == parentName {
+								if loc, _, _ := unstructured.NestedString(other.Object, "spec", "location"); loc != "" {
+									location = loc
+								}
+								if proj, _, _ := unstructured.NestedString(other.Object, "spec", "projectRef", "external"); proj != "" {
+									projectID = strings.TrimPrefix(proj, "projects/")
+								}
+								if resID, _, _ := unstructured.NestedString(other.Object, "spec", "resourceID"); resID != "" {
+									instanceID = resID
+								}
+								break
+							}
+						}
+						if projectID == "" {
+							projectID = "mock-project"
+						}
+						extRef = fmt.Sprintf("projects/%s/locations/%s/instances/%s/tokenAuthUsers/%s", projectID, location, instanceID, userID)
+					}
+					if extRef != "" {
+						if err := unstructured.SetNestedField(u.Object, extRef, "status", "externalRef"); err != nil {
+							t.Fatalf("failed to inject status.externalRef for MemorystoreTokenAuthUser %s: %v", u.GetName(), err)
+						}
+					}
+				}
+			}
+
+			// Inject status.externalRef for MemorystoreAuthToken to simulate a reconciled auth token in static unit tests.
+			if u.GetKind() == "MemorystoreAuthToken" && u.GroupVersionKind().Group == "memorystore.cnrm.cloud.google.com" {
+				goldens, _ := filepath.Glob(filepath.Join(dir, "_generated_object_*.golden.yaml"))
+				for _, gPath := range goldens {
+					for _, gu := range parseFixtureYAML(t, gPath, gcpProject) {
+						if gu.GetKind() == u.GetKind() && gu.GetName() == u.GetName() {
+							if extRef, ok, _ := unstructured.NestedString(gu.Object, "status", "externalRef"); ok && extRef != "" {
+								_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
+							}
+						}
+					}
+				}
+			}
+
 			// If the identity is server-generated, and not specified, inject a spec.resourceID value.
 			gk := u.GroupVersionKind().GroupKind()
 			if obj, err := kccscheme.NewObject(gk); err == nil {

@@ -170,6 +170,9 @@ func buildKRMNormalizer(t *testing.T, u *unstructured.Unstructured, project test
 	visitor.replacePaths[".status.observedState.createdAt"] = time.Date(2024, 4, 1, 12, 34, 56, 123456, time.UTC).Unix()
 	visitor.replacePaths[".status.observedState.lastModifiedAt"] = time.Date(2024, 4, 1, 12, 34, 56, 123456, time.UTC).Unix()
 
+	// Specific to Memorystore
+	visitor.replacePaths[".status.observedState.token"] = "00000000-0000-0000-0000-000000000001"
+
 	// Specific to AlloyDB
 	visitor.replacePaths[".status.continuousBackupInfo[].enabledTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.ipAddress"] = "10.1.2.3"
@@ -2088,6 +2091,11 @@ func normalizeHTTPResponses(t *testing.T, normalizer mockgcpregistry.Normalizer,
 	// clouddms / datamigration
 	visitor.replacePaths[".latestCommitTime"] = mockgcpregistry.PlaceholderTimestamp
 	visitor.replacePaths[".response.latestCommitTime"] = mockgcpregistry.PlaceholderTimestamp
+
+	// memorystore
+	visitor.replacePaths[".authTokens[].createTime"] = mockgcpregistry.PlaceholderTimestamp
+	visitor.replacePaths[".authTokens[].token"] = "00000000-0000-0000-0000-000000000001"
+	visitor.replacePaths[".token"] = "00000000-0000-0000-0000-000000000001"
 
 	// metastore
 	visitor.replacePaths[".serviceRevision.uid"] = "111111111111111111111"

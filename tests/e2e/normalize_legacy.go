@@ -286,6 +286,11 @@ func LegacyNormalize(t *testing.T, h *create.Harness, project testgcp.GCPProject
 	addReplacement("reservedIpRange", "10.1.2.0/24")
 	addReplacement("metadata.endTime", "2024-04-01T12:34:56.123456Z")
 
+	// Specific to Memorystore
+	addSetStringReplacement(".authTokens[].createTime", "2024-04-01T12:34:56.123456Z")
+	addSetStringReplacement(".authTokens[].token", "00000000-0000-0000-0000-000000000001")
+	addReplacement("token", "00000000-0000-0000-0000-000000000001")
+
 	// Specific to Compute
 	addReplacement("natIP", "192.0.0.10")
 	addReplacement("fingerprint", "abcdef0123A=")

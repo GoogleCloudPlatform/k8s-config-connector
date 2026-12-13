@@ -187,7 +187,15 @@ func (a *AuthTokenAdapter) Create(ctx context.Context, createOp *directbase.Crea
 		if err != nil {
 			return fmt.Errorf("listing AuthTokens for %s: %w", a.id.ParentString(), err)
 		}
-		if created == nil || (token.GetCreateTime() != nil && created.GetCreateTime() != nil && token.GetCreateTime().AsTime().After(created.GetCreateTime().AsTime())) {
+		if created == nil {
+			created = token
+			continue
+		}
+		tokenTime := token.GetCreateTime()
+		createdTime := created.GetCreateTime()
+		if createdTime == nil && tokenTime != nil {
+			created = token
+		} else if createdTime != nil && tokenTime != nil && tokenTime.AsTime().After(createdTime.AsTime()) {
 			created = token
 		}
 	}
@@ -200,11 +208,6 @@ func (a *AuthTokenAdapter) Create(ctx context.Context, createOp *directbase.Crea
 		return fmt.Errorf("parsing created resource name %q: %w", created.GetName(), err)
 	}
 	resourceID := createdID.AuthToken
-	if a.desired.Spec.ResourceID == nil || *a.desired.Spec.ResourceID == "" {
-		if err := createOp.SetSpecResourceID(ctx, resourceID); err != nil {
-			return err
-		}
-	}
 	a.id.AuthToken = resourceID
 	a.actual = created
 
@@ -243,7 +246,7 @@ func (a *AuthTokenAdapter) setStatus(ctx context.Context, op directbase.Operatio
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
-	status.ExternalRef = direct.LazyPtr(actual.GetName())
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return op.UpdateStatus(ctx, status, nil)
 }
 

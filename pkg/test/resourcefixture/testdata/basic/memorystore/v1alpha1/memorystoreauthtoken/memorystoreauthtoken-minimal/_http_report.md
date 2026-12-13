@@ -4,7 +4,7 @@
 - **Resource Name:** `memorystoreauthtoken-${uniqueId}`
 - **Source Log:** `_http.log` (43 total HTTP entries, 39 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:3bfeec6a72be7bc4`
+- **Integrity Hash:** `sha256:9686dd62eb208ff9`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

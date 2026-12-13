@@ -205,16 +205,16 @@ X-Gfe-Server: ESF
 {
   "authTokens": [
     {
-      "createTime": "2026-12-13T01:10:36.778975347Z",
+      "createTime": "2024-04-01T12:34:56.123456Z",
       "name": "projects/${projectId}/locations/us-central1/instances/memorystoreinstance-${uniqueId}/tokenAuthUsers/memorystoretokenauthuser-${uniqueId}/authTokens/version-1",
       "state": 1,
-      "token": "b787a5b9-2c74-4251-bf3b-d8d63aa5f5f3"
+      "token": "00000000-0000-0000-0000-000000000001"
     },
     {
-      "createTime": "2026-12-13T01:10:58.798278404Z",
+      "createTime": "2024-04-01T12:34:56.123456Z",
       "name": "projects/${projectId}/locations/us-central1/instances/memorystoreinstance-${uniqueId}/tokenAuthUsers/memorystoretokenauthuser-${uniqueId}/authTokens/version-2",
       "state": 1,
-      "token": "a6214a63-cc62-4e8c-8ae4-31ea82332ddc"
+      "token": "00000000-0000-0000-0000-000000000001"
     }
   ]
 }
@@ -231,5 +231,5 @@ X-Gfe-Server: ESF
   "createTime": "2024-04-01T12:34:56.123456Z",
   "name": "projects/${projectId}/locations/us-central1/instances/memorystoreinstance-${uniqueId}/tokenAuthUsers/memorystoretokenauthuser-${uniqueId}/authTokens/version-2",
   "state": 1,
-  "token": "a6214a63-cc62-4e8c-8ae4-31ea82332ddc"
+  "token": "00000000-0000-0000-0000-000000000001"
 }

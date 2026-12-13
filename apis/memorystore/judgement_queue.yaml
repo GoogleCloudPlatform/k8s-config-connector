@@ -66,6 +66,13 @@ entries:
     note: modelled as spec.parentRef (*MemorystoreTokenAuthUserRef); removed ProjectRef and Location
   - kind: MemorystoreAuthToken
     group: memorystore.cnrm.cloud.google.com
+    reason: identity-server-generated-id
+    detail: generated MemorystoreAuthTokenIdentity implements identity.ServerGeneratedIdentity because the Create RPC has no *_id parameter; confirm whether the resource ID is truly server-generated or client-specified in .name
+    status: resolved
+    resolution: accepted
+    note: confirmed server-generated ID; AddAuthTokenRequest takes no auth_token_id parameter and AuthToken.name is server-generated
+  - kind: MemorystoreAuthToken
+    group: memorystore.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: the parent is projects/{project}/locations/{location}/instances/{instance}/tokenAuthUsers/{token_auth_user}, which already names the location; a reference to it could replace location and the root reference

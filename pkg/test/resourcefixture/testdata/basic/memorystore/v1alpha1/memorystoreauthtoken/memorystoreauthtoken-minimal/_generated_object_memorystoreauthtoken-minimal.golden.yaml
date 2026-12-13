@@ -12,7 +12,6 @@ metadata:
 spec:
   parentRef:
     name: memorystoretokenauthuser-${uniqueId}
-  resourceID: version-2
 status:
   conditions:
   - lastTransitionTime: "1970-01-01T00:00:00Z"
@@ -25,4 +24,4 @@ status:
   observedState:
     createTime: "1970-01-01T00:00:00Z"
     state: ACTIVE
-    token: a6214a63-cc62-4e8c-8ae4-31ea82332ddc
+    token: 00000000-0000-0000-0000-000000000001
