@@ -161,6 +161,17 @@ spec:
                       the agent. Currently supported values: "google-adk", "langchain",
                       "langgraph", "ag2", "llama-index", "custom".'
                     type: string
+                  containerSpec:
+                    description: Optional. Specification for deploying from a container
+                      image.
+                    properties:
+                      imageURI:
+                        description: Required. The Artifact Registry Docker image
+                          URI (e.g., us-central1-docker.pkg.dev/my-project/my-repo/my-image:tag)
+                          of the container image that is to be run on each worker
+                          replica.
+                        type: string
+                    type: object
                   deploymentSpec:
                     description: Optional. The specification of a Reasoning Engine
                       deployment.

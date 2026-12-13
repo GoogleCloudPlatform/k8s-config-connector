@@ -71,6 +71,10 @@ type ReasoningEngineSpec struct {
 	// +kcc:proto:field=google.cloud.aiplatform.v1.ReasoningEngineSpec.service_account
 	ServiceAccountRef *refsv1beta1.IAMServiceAccountRef `json:"serviceAccountRef,omitempty"`
 
+	// Optional. Specification for deploying from a container image.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ReasoningEngineSpec.container_spec
+	ContainerSpec *ReasoningEngineSpec_ContainerSpec `json:"containerSpec,omitempty"`
+
 	// Optional. User provided package spec of the ReasoningEngine.
 	//  Ignored when users directly specify a deployment image through
 	//  `deployment_spec.first_party_image_override`, but keeping the
@@ -91,6 +95,15 @@ type ReasoningEngineSpec struct {
 	//  "llama-index", "custom".
 	// +kcc:proto:field=google.cloud.aiplatform.v1.ReasoningEngineSpec.agent_framework
 	AgentFramework *string `json:"agentFramework,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.ReasoningEngineSpec.ContainerSpec
+type ReasoningEngineSpec_ContainerSpec struct {
+	// Required. The Artifact Registry Docker image URI (e.g.,
+	// us-central1-docker.pkg.dev/my-project/my-repo/my-image:tag) of the
+	// container image that is to be run on each worker replica.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ReasoningEngineSpec.ContainerSpec.image_uri
+	ImageURI *string `json:"imageURI,omitempty"`
 }
 
 // +kcc:proto=google.cloud.aiplatform.v1.ReasoningEngineSpec.PackageSpec
