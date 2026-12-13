@@ -173,7 +173,7 @@ func (r *ReconcileIAMPartialPolicy) Reconcile(ctx context.Context, request recon
 	ctx, cancel := context.WithTimeout(ctx, k8s.ReconcileDeadline)
 	defer cancel()
 	r.RecordReconcileWorkers(ctx, iamv1beta1.IAMPartialPolicyGVK)
-	defer r.AfterReconcile()
+	defer r.AfterReconcile(ctx, iamv1beta1.IAMPartialPolicyGVK)
 	defer r.RecordReconcileMetrics(ctx, iamv1beta1.IAMPartialPolicyGVK, request.Namespace, request.Name, startTime, &err)
 
 	policy := &iamv1beta1.IAMPartialPolicy{}

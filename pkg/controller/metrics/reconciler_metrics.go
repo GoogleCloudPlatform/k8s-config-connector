@@ -17,7 +17,7 @@ package metrics
 import (
 	"context"
 	"log"
-	"sync/atomic"
+	"sync"
 	"time"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/errors"
@@ -30,22 +30,52 @@ import (
 
 var ResourceNameLabel bool
 
+type occupiedWorkerCounter struct {
+	mu    sync.Mutex
+	count int64
+}
+
+var (
+	occupiedWorkersMu sync.Mutex
+	occupiedWorkers   = map[schema.GroupKind]*occupiedWorkerCounter{}
+)
+
+func getOccupiedWorkerCounter(gk schema.GroupKind) *occupiedWorkerCounter {
+	occupiedWorkersMu.Lock()
+	defer occupiedWorkersMu.Unlock()
+	c, ok := occupiedWorkers[gk]
+	if !ok {
+		c = &occupiedWorkerCounter{}
+		occupiedWorkers[gk] = c
+	}
+	return c
+}
+
 type ReconcilerMetrics struct {
-	// atomic counter for occupied workers
-	occupiedWorkers         int64
 	MaxConcurrentReconciles int64
 	ResourceNameLabel       bool
 }
 
+func (r *ReconcilerMetrics) recordOccupiedWorkers(ctx context.Context, gvk schema.GroupVersionKind, delta int64) {
+	c := getOccupiedWorkerCounter(gvk.GroupKind())
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.count += delta
+	if c.count < 0 {
+		c.count = 0
+	}
+	openCensusContext, _ := tag.New(ctx, tag.Insert(metrics.KindTag, gvk.GroupKind().String()))
+	stats.Record(openCensusContext, metrics.MReconcileOccupiedWorkers.M(c.count))
+}
+
 func (r *ReconcilerMetrics) RecordReconcileWorkers(ctx context.Context, gvk schema.GroupVersionKind) {
-	atomic.AddInt64(&r.occupiedWorkers, 1)
 	openCensusContext, _ := tag.New(ctx, tag.Insert(metrics.KindTag, gvk.GroupKind().String()))
 	totalWorkers := r.MaxConcurrentReconciles
 	if totalWorkers <= 0 {
 		totalWorkers = k8s.ControllerMaxConcurrentReconciles
 	}
 	stats.Record(openCensusContext, metrics.MReconcileTotalWorkers.M(totalWorkers))
-	stats.Record(openCensusContext, metrics.MReconcileOccupiedWorkers.M(atomic.LoadInt64(&r.occupiedWorkers)))
+	r.recordOccupiedWorkers(ctx, gvk, 1)
 }
 
 func (r *ReconcilerMetrics) RecordReconcileMetrics(ctx context.Context, gvk schema.GroupVersionKind, ns, name string, startTime time.Time, reconcileErr *error) {
@@ -81,6 +111,6 @@ func (r *ReconcilerMetrics) RecordInternalErrors(ctx context.Context, gvk schema
 	stats.Record(openCensusContext, metrics.MInternalErrors.M(1))
 }
 
-func (r *ReconcilerMetrics) AfterReconcile() {
-	atomic.AddInt64(&r.occupiedWorkers, -1)
+func (r *ReconcilerMetrics) AfterReconcile(ctx context.Context, gvk schema.GroupVersionKind) {
+	r.recordOccupiedWorkers(ctx, gvk, -1)
 }

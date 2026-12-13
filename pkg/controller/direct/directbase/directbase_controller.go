@@ -230,7 +230,7 @@ func (r *DirectReconciler) Reconcile(ctx context.Context, request reconcile.Requ
 	ctx, cancel := context.WithTimeout(ctx, k8s.ReconcileDeadline)
 	defer cancel()
 	r.RecordReconcileWorkers(ctx, r.gvk)
-	defer r.AfterReconcile()
+	defer r.AfterReconcile(ctx, r.gvk)
 	var reconcileErr error
 	defer r.RecordReconcileMetrics(ctx, r.gvk, request.Namespace, request.Name, startTime, &reconcileErr)
 

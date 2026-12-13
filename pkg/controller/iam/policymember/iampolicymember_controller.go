@@ -168,7 +168,7 @@ func (r *Reconciler) Reconcile(ctx context.Context, request reconcile.Request) (
 	ctx, cancel := context.WithTimeout(ctx, k8s.ReconcileDeadline)
 	defer cancel()
 	r.RecordReconcileWorkers(ctx, iamv1beta1.IAMPolicyMemberGVK)
-	defer r.AfterReconcile()
+	defer r.AfterReconcile(ctx, iamv1beta1.IAMPolicyMemberGVK)
 	defer r.RecordReconcileMetrics(ctx, iamv1beta1.IAMPolicyMemberGVK, request.Namespace, request.Name, startTime, &err)
 
 	var memberPolicy iamv1beta1.IAMPolicyMember
