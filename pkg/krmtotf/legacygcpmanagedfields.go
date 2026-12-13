@@ -187,11 +187,59 @@ func topLevelObjectFieldExistsInStateMap(state map[string]interface{}, field str
 		return false, fmt.Errorf("field '%v' is not an object field", field)
 	}
 	// An object field should be considered non-existent if no sub-field is specified.
-	if len(listVal) == 0 {
+	if len(listVal) == 0 || listVal[0] == nil {
 		return false, nil
 	}
 	// The response returned by terraform may insert a list of size 1 for nested fields.
-	return listVal[0] != nil, nil
+	// If every field in the object is nil, "", 0, false, or an empty slice/map, treat the object as non-existent.
+	if isStateValueEmpty(listVal[0]) {
+		return false, nil
+	}
+	return true, nil
+}
+
+func isStateValueEmpty(v interface{}) bool {
+	if v == nil {
+		return true
+	}
+	switch val := v.(type) {
+	case string:
+		return val == ""
+	case bool:
+		return !val
+	case int:
+		return val == 0
+	case int32:
+		return val == 0
+	case int64:
+		return val == 0
+	case float32:
+		return val == 0
+	case float64:
+		return val == 0
+	case []interface{}:
+		if len(val) == 0 {
+			return true
+		}
+		for _, item := range val {
+			if !isStateValueEmpty(item) {
+				return false
+			}
+		}
+		return true
+	case map[string]interface{}:
+		if len(val) == 0 {
+			return true
+		}
+		for _, item := range val {
+			if !isStateValueEmpty(item) {
+				return false
+			}
+		}
+		return true
+	default:
+		return false
+	}
 }
 
 func resolveContainerNodePoolInitialNodeCount(r *Resource, config map[string]interface{}) error {

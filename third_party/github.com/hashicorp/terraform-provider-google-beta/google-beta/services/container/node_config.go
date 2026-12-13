@@ -1351,7 +1351,7 @@ func flattenNodeConfigDefaults(c *container.NodeConfigDefaults) []map[string]int
 func flattenNodeConfig(c *container.NodeConfig, v interface{}) []map[string]interface{} {
 	config := make([]map[string]interface{}, 0, 1)
 
-	if c == nil {
+	if c == nil || isNodeConfigEmpty(c) {
 		return config
 	}
 
@@ -1412,9 +1412,36 @@ func flattenNodeConfig(c *container.NodeConfig, v interface{}) []map[string]inte
 	return config
 }
 
+func isNodeConfigEmpty(c *container.NodeConfig) bool {
+	if c == nil {
+		return true
+	}
+	if c.MachineType != "" ||
+		c.DiskSizeGb != 0 ||
+		c.DiskType != "" ||
+		c.ImageType != "" ||
+		c.ServiceAccount != "" ||
+		len(c.OauthScopes) > 0 ||
+		len(c.Accelerators) > 0 ||
+		len(c.Labels) > 0 ||
+		len(c.Tags) > 0 ||
+		len(c.Metadata) > 0 {
+		return false
+	}
+	if len(flattenAdvancedMachineFeaturesConfig(c.AdvancedMachineFeatures)) > 0 ||
+		len(flattenLinuxNodeConfig(c.LinuxNodeConfig)) > 0 ||
+		len(flattenWindowsNodeConfig(c.WindowsNodeConfig)) > 0 ||
+		len(flattenKubeletConfig(c.KubeletConfig)) > 0 ||
+		len(flattenContainerdConfig(c.ContainerdConfig)) > 0 ||
+		len(flattenShieldedInstanceConfig(c.ShieldedInstanceConfig)) > 0 {
+		return false
+	}
+	return true
+}
+
 func flattenAdvancedMachineFeaturesConfig(c *container.AdvancedMachineFeatures) []map[string]interface{} {
 	result := []map[string]interface{}{}
-	if c != nil {
+	if c != nil && (c.ThreadsPerCore != 0 || c.EnableNestedVirtualization) {
 		result = append(result, map[string]interface{}{
 			"threads_per_core":             c.ThreadsPerCore,
 			"enable_nested_virtualization": c.EnableNestedVirtualization,

@@ -22,6 +22,7 @@ import (
 	. "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/krmtotf"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/test"
 
+	tfschema "github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 )
@@ -32,6 +33,9 @@ func TestResolveGCPManagedFields(t *testing.T) {
 	tests := []struct {
 		name              string
 		kind              string
+		annotations       map[string]string
+		tfResource        *tfschema.Resource
+		liveState         *terraform.InstanceState
 		lastAppliedConfig map[string]interface{}
 		resourceExists    bool
 		inputConfig       map[string]interface{}
@@ -587,20 +591,154 @@ func TestResolveGCPManagedFields(t *testing.T) {
 				},
 			},
 		},
+		{
+			name: "ContainerCluster removes nodeConfig when remove-default-node-pool is true and liveState contains empty node_config map",
+			kind: "ContainerCluster",
+			annotations: map[string]string{
+				"cnrm.cloud.google.com/remove-default-node-pool": "true",
+			},
+			tfResource: &tfschema.Resource{
+				Schema: map[string]*tfschema.Schema{
+					"node_config": {
+						Type:     tfschema.TypeList,
+						MaxItems: 1,
+						Optional: true,
+						Elem: &tfschema.Resource{
+							Schema: map[string]*tfschema.Schema{
+								"machine_type": {
+									Type:     tfschema.TypeString,
+									Optional: true,
+								},
+								"disk_size_gb": {
+									Type:     tfschema.TypeInt,
+									Optional: true,
+								},
+								"advanced_machine_features": {
+									Type:     tfschema.TypeList,
+									MaxItems: 1,
+									Optional: true,
+									Elem: &tfschema.Resource{
+										Schema: map[string]*tfschema.Schema{
+											"threads_per_core": {
+												Type:     tfschema.TypeInt,
+												Optional: true,
+											},
+											"enable_nested_virtualization": {
+												Type:     tfschema.TypeBool,
+												Optional: true,
+											},
+										},
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+			liveState: &terraform.InstanceState{
+				ID: "foo",
+				Attributes: map[string]string{
+					"node_config.#":                                                          "1",
+					"node_config.0.machine_type":                                             "",
+					"node_config.0.disk_size_gb":                                             "0",
+					"node_config.0.advanced_machine_features.#":                              "1",
+					"node_config.0.advanced_machine_features.0.threads_per_core":             "0",
+					"node_config.0.advanced_machine_features.0.enable_nested_virtualization": "false",
+				},
+			},
+			resourceExists: true,
+			lastAppliedConfig: map[string]interface{}{
+				"spec": map[string]interface{}{
+					"location": "us-central1-a",
+				},
+			},
+			inputConfig: map[string]interface{}{
+				"location": "us-central1-a",
+				"nodeConfig": map[string]interface{}{
+					"machineType": "e2-medium",
+				},
+			},
+			expectedConfig: map[string]interface{}{
+				"location": "us-central1-a",
+			},
+		},
+		{
+			name: "ContainerCluster preserves nodeConfig when remove-default-node-pool is true and liveState contains populated node_config",
+			kind: "ContainerCluster",
+			annotations: map[string]string{
+				"cnrm.cloud.google.com/remove-default-node-pool": "true",
+			},
+			tfResource: &tfschema.Resource{
+				Schema: map[string]*tfschema.Schema{
+					"node_config": {
+						Type:     tfschema.TypeList,
+						MaxItems: 1,
+						Optional: true,
+						Elem: &tfschema.Resource{
+							Schema: map[string]*tfschema.Schema{
+								"machine_type": {
+									Type:     tfschema.TypeString,
+									Optional: true,
+								},
+								"disk_size_gb": {
+									Type:     tfschema.TypeInt,
+									Optional: true,
+								},
+							},
+						},
+					},
+				},
+			},
+			liveState: &terraform.InstanceState{
+				ID: "foo",
+				Attributes: map[string]string{
+					"node_config.#":              "1",
+					"node_config.0.machine_type": "e2-medium",
+					"node_config.0.disk_size_gb": "100",
+				},
+			},
+			resourceExists: true,
+			lastAppliedConfig: map[string]interface{}{
+				"spec": map[string]interface{}{
+					"location": "us-central1-a",
+				},
+			},
+			inputConfig: map[string]interface{}{
+				"location": "us-central1-a",
+				"nodeConfig": map[string]interface{}{
+					"machineType": "e2-medium",
+				},
+			},
+			expectedConfig: map[string]interface{}{
+				"location": "us-central1-a",
+				"nodeConfig": map[string]interface{}{
+					"machineType": "e2-medium",
+				},
+			},
+		},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			r := resourceSkeleton()
+			if tc.tfResource != nil {
+				r.TFResource = tc.tfResource
+			}
 			r.SetGroupVersionKind(schema.GroupVersionKind{Kind: tc.kind})
 			lastAppliedConfigJSON, err := json.Marshal(tc.lastAppliedConfig)
 			if err != nil {
 				t.Fatalf("error marshaling last applied config: %v", err)
 			}
-			r.SetAnnotations(map[string]string{
+			annotations := map[string]string{
 				k8s.LastAppliedConfigurationAnnotation: string(lastAppliedConfigJSON),
-			})
+			}
+			for k, v := range tc.annotations {
+				annotations[k] = v
+			}
+			r.SetAnnotations(annotations)
 			var liveState *terraform.InstanceState
-			if tc.resourceExists {
+			if tc.liveState != nil {
+				liveState = tc.liveState
+			} else if tc.resourceExists {
 				// The content of the instance state does not matter here,
 				// as the diff function later handles the merge. We just
 				// need to supply *something* to mark this resource
