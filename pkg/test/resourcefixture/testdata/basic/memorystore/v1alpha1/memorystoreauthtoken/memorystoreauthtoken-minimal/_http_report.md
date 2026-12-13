@@ -4,7 +4,7 @@
 - **Resource Name:** `memorystoreauthtoken-${uniqueId}`
 - **Source Log:** `_http.log` (43 total HTTP entries, 39 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:9686dd62eb208ff9`
+- **Integrity Hash:** `sha256:d44c50dfb16218d4`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
@@ -25,7 +25,7 @@ _No `update.yaml` in this fixture._
 | # | Phase | Method / Status | Endpoint | Details / LRO / Mask |
 | :--- | :--- | :--- | :--- | :--- |
 | 25 | `CREATE` | `GET` `200` | `.../locations/us-central1/instances/memorystoreinstance-${uniqueId}/tokenAuthUsers/memorystoretokenauthuser-${uniqueId}/`<br>`authTokens` | Pre-create read |
-| 26 | `CREATE` | `GET` `200` | `.../locations/us-central1/instances/memorystoreinstance-${uniqueId}/tokenAuthUsers/memorystoretokenauthuser-${uniqueId}/authTokens/`<br>`version-2` | Pre-create read |
+| 26 | `DELETE` | `GET` `200` | `.../locations/us-central1/instances/memorystoreinstance-${uniqueId}/tokenAuthUsers/memorystoretokenauthuser-${uniqueId}/authTokens/`<br>`version-2` | Pre-delete read |
 | 27 | `DELETE` | `DELETE` `200` | `.../locations/us-central1/instances/memorystoreinstance-${uniqueId}/tokenAuthUsers/memorystoretokenauthuser-${uniqueId}/authTokens/`<br>`version-2` | LRO: delete -> done (#28)<br>Deleted resource |
 
 ## 3. Automated Validation Checks

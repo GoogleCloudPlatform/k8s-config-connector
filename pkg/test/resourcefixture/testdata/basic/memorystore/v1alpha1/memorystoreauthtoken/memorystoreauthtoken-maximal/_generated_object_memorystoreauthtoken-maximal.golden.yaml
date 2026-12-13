@@ -4,7 +4,7 @@ metadata:
   finalizers:
   - cnrm.cloud.google.com/finalizer
   - cnrm.cloud.google.com/deletion-defender
-  generation: 2
+  generation: 1
   labels:
     cnrm-test: "true"
   name: memorystoreauthtoken-${uniqueId}
@@ -12,7 +12,6 @@ metadata:
 spec:
   parentRef:
     name: memorystoretokenauthuser-${uniqueId}
-  resourceID: version-2
 status:
   conditions:
   - lastTransitionTime: "1970-01-01T00:00:00Z"
@@ -21,8 +20,8 @@ status:
     status: "True"
     type: Ready
   externalRef: projects/${projectId}/locations/us-central1/instances/memorystoreinstance-${uniqueId}/tokenAuthUsers/memorystoretokenauthuser-${uniqueId}/authTokens/version-2
-  observedGeneration: 2
+  observedGeneration: 1
   observedState:
     createTime: "1970-01-01T00:00:00Z"
     state: ACTIVE
-    token: 38511423-f32a-40cf-9c4b-83975bd1db40
+    token: 00000000-0000-0000-0000-000000000001

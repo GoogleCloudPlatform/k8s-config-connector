@@ -84,7 +84,7 @@
   2. **Identity Implementation**: Following `kcc-direct-service-generated-id`, updated `MemorystoreAuthTokenIdentity` to implement `identity.ServerGeneratedIdentity` and `HasIdentitySpecified()`, returning an empty `AuthToken` when `spec.resourceID` is omitted, and resolving identity from `status.externalRef` on subsequent reconciliations.
   3. **Controller Logic**:
      - `Find()` includes the pre-check guard `if a.id.AuthToken == "" { return false, nil }`.
-     - `Create()` issues `AddAuthToken` with an empty `AuthToken{}`, waits on the LRO, then calls `ListAuthTokens` on the parent `tokenAuthUser` to retrieve the newest token, updates `spec.resourceID` via `createOp.SetSpecResourceID()`, and sets `status.externalRef`.
+     - `Create()` issues `AddAuthToken` with an empty `AuthToken{}`, waits on the LRO, then calls `ListAuthTokens` on the parent `tokenAuthUser` to retrieve the newest token, assigns the resource ID to adapter identity and sets `status.externalRef` (without mutating `spec.resourceID`).
      - `Delete()` checks `if a.id.AuthToken == "" { return true, nil }` and calls `DeleteAuthToken`.
      - Resource is immutable (no Update RPC); `Update()` checks for diffs using `common.CompareGreenfieldSpec` and updates status in-place.
   4. **E2E Recording**: Recorded `memorystoreauthtoken-minimal` and `memorystoreauthtoken-maximal` against real GCP using `hack/record-gcp` with `RECORD_AUDIT_PROBE=1`. Both fixtures completed create, re-reconcile, and delete lifecycle, passing all automated validations V1-V7.

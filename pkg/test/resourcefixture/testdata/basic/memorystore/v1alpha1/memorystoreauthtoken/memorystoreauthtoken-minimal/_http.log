@@ -616,7 +616,7 @@ X-Xss-Protection: 0
             "pscAutoConnection": {
               "connectionType": "CONNECTION_TYPE_DISCOVERY",
               "forwardingRule": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRule}",
-              "ipAddress": "${ipAddress}-2",
+              "ipAddress": "${ipAddress}",
               "ipVersion": "IPV4",
               "network": "projects/${projectId}/global/networks/${networkID}",
               "port": 6379,
@@ -628,7 +628,7 @@ X-Xss-Protection: 0
           {
             "pscAutoConnection": {
               "forwardingRule": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRule}",
-              "ipAddress": "${ipAddress}",
+              "ipAddress": "${ipAddress}-2",
               "ipVersion": "IPV4",
               "network": "projects/${projectId}/global/networks/${networkID}",
               "projectId": "${projectId}",
@@ -659,6 +659,7 @@ X-Xss-Protection: 0
       }
     ],
     "replicaCount": 0,
+    "satisfiesPzi": false,
     "serverCaMode": "GOOGLE_MANAGED_PER_INSTANCE_CA",
     "shardCount": 3,
     "state": "ACTIVE",
@@ -668,6 +669,7 @@ X-Xss-Protection: 0
     "zoneDistributionConfig": {
       "activeZones": [
         "us-central1-b",
+        "us-central1-c",
         "us-central1-f"
       ],
       "mode": "MULTI_ZONE"
@@ -783,7 +785,7 @@ X-Xss-Protection: 0
             "pscAutoConnection": {
               "connectionType": "CONNECTION_TYPE_DISCOVERY",
               "forwardingRule": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRule}",
-              "ipAddress": "${ipAddress}-2",
+              "ipAddress": "${ipAddress}",
               "ipVersion": "IPV4",
               "network": "projects/${projectId}/global/networks/${networkID}",
               "port": 6379,
@@ -795,7 +797,7 @@ X-Xss-Protection: 0
           {
             "pscAutoConnection": {
               "forwardingRule": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRule}",
-              "ipAddress": "${ipAddress}",
+              "ipAddress": "${ipAddress}-2",
               "ipVersion": "IPV4",
               "network": "projects/${projectId}/global/networks/${networkID}",
               "projectId": "${projectId}",
@@ -826,7 +828,7 @@ X-Xss-Protection: 0
       }
     ],
     "replicaCount": 0,
-    "satisfiesPzi": true,
+    "satisfiesPzi": false,
     "serverCaMode": "GOOGLE_MANAGED_PER_INSTANCE_CA",
     "shardCount": 3,
     "state": "ACTIVE",
@@ -836,6 +838,7 @@ X-Xss-Protection: 0
     "zoneDistributionConfig": {
       "activeZones": [
         "us-central1-b",
+        "us-central1-c",
         "us-central1-f"
       ],
       "mode": "MULTI_ZONE"
@@ -971,6 +974,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 GET https://memorystore.googleapis.com/v1/projects/${projectId}/locations/us-central1/instances/memorystoreinstance-${uniqueId}/tokenAuthUsers/memorystoretokenauthuser-${uniqueId}/authTokens/version-2?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
@@ -995,7 +999,6 @@ X-Xss-Protection: 0
 
 ---
 
-# Phase: DELETE
 DELETE https://memorystore.googleapis.com/v1/projects/${projectId}/locations/us-central1/instances/memorystoreinstance-${uniqueId}/tokenAuthUsers/memorystoretokenauthuser-${uniqueId}/authTokens/version-2?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
@@ -1179,7 +1182,7 @@ X-Xss-Protection: 0
           "pscAutoConnection": {
             "connectionType": 1,
             "forwardingRule": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRule}",
-            "ipAddress": "${ipAddress}-2",
+            "ipAddress": "${ipAddress}",
             "ipVersion": 1,
             "network": "projects/${projectId}/global/networks/${networkID}",
             "port": 6379,
@@ -1191,7 +1194,7 @@ X-Xss-Protection: 0
         {
           "pscAutoConnection": {
             "forwardingRule": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRule}",
-            "ipAddress": "${ipAddress}",
+            "ipAddress": "${ipAddress}-2",
             "ipVersion": 1,
             "network": "projects/${projectId}/global/networks/${networkID}",
             "projectId": "${projectId}",
@@ -1222,7 +1225,7 @@ X-Xss-Protection: 0
     }
   ],
   "replicaCount": 0,
-  "satisfiesPzi": true,
+  "satisfiesPzi": false,
   "serverCaMode": 1,
   "shardCount": 3,
   "state": 2,
@@ -1232,6 +1235,7 @@ X-Xss-Protection: 0
   "zoneDistributionConfig": {
     "activeZones": [
       "us-central1-b",
+      "us-central1-c",
       "us-central1-f"
     ],
     "mode": 1

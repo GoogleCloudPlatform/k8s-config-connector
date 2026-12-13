@@ -283,7 +283,14 @@ func (x *Normalizer) Render(events test.LogEntries) string {
 	// Specific to Memorystore
 	addSetStringReplacement(".authTokens[].createTime", "2024-04-01T12:34:56.123456Z")
 	addSetStringReplacement(".authTokens[].token", "00000000-0000-0000-0000-000000000001")
-	addReplacement("token", "00000000-0000-0000-0000-000000000001")
+
+	jsonMutators = append(jsonMutators, func(requestURL string, obj map[string]any) {
+		if strings.Contains(requestURL, "memorystore.googleapis.com") && strings.Contains(requestURL, "/authTokens") {
+			if _, found := obj["token"]; found {
+				obj["token"] = "00000000-0000-0000-0000-000000000001"
+			}
+		}
+	})
 
 	// Replace any empty values in LROs; this is surprisingly difficult to fix in mockgcp
 	//

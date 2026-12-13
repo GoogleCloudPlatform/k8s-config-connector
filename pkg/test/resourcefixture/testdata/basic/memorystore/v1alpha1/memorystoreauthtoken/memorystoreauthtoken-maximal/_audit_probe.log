@@ -70,10 +70,10 @@ X-Gfe-Server: ESF
   },
   "pscConnections": [
     {
-      "consumerAddress": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/addresses/sca-auto-addr-6600f8f9-7db1-4a12-9f78-b22a70fe7de7",
+      "consumerAddress": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/addresses/sca-auto-addr-ef3f6c37-9060-4109-b6b8-f128b6a35429",
       "consumerForwardingRule": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRule}",
       "consumerTargetProject": "${projectId}",
-      "gceOperation": "operation-1797125572076-66279e75724a3-94fb8157-d3cf63fa",
+      "gceOperation": "operation-1797150508040-6627fb5a3c0e2-39305d71-e2d670dc",
       "ipVersion": "IPV4",
       "pscConnectionId": "${pscConnectionId}",
       "selectedSubnetwork": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/computesubnetwork-${uniqueId}",
@@ -81,10 +81,10 @@ X-Gfe-Server: ESF
       "state": "ACTIVE"
     },
     {
-      "consumerAddress": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/addresses/sca-auto-addr-5e304235-fe74-400a-88d1-b59db4d2935d",
+      "consumerAddress": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/addresses/sca-auto-addr-9db5fb7d-2ed5-4b85-b2d4-dc0a842b4994",
       "consumerForwardingRule": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRule}",
       "consumerTargetProject": "${projectId}",
-      "gceOperation": "operation-1797125571936-66279e75500d1-08b97563-75a5fe38",
+      "gceOperation": "operation-1797150507672-6627fb59e245d-eadaedaf-15cfac54",
       "ipVersion": "IPV4",
       "pscConnectionId": "${pscConnectionId}",
       "selectedSubnetwork": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/computesubnetwork-${uniqueId}",
@@ -122,7 +122,7 @@ X-Gfe-Server: ESF
           "pscAutoConnection": {
             "connectionType": 1,
             "forwardingRule": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRule}",
-            "ipAddress": "${ipAddress}-2",
+            "ipAddress": "${ipAddress}",
             "ipVersion": 1,
             "network": "projects/${projectId}/global/networks/computenetwork-${uniqueId}",
             "port": 6379,
@@ -134,7 +134,7 @@ X-Gfe-Server: ESF
         {
           "pscAutoConnection": {
             "forwardingRule": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRule}",
-            "ipAddress": "${ipAddress}",
+            "ipAddress": "${ipAddress}-2",
             "ipVersion": 1,
             "network": "projects/${projectId}/global/networks/computenetwork-${uniqueId}",
             "projectId": "${projectId}",
@@ -174,9 +174,9 @@ X-Gfe-Server: ESF
   "updateTime": "2024-04-01T12:34:56.123456Z",
   "zoneDistributionConfig": {
     "activeZones": [
+      "us-central1-a",
       "us-central1-b",
-      "us-central1-c",
-      "us-central1-f"
+      "us-central1-c"
     ],
     "mode": 1
   }
@@ -206,31 +206,16 @@ X-Gfe-Server: ESF
 {
   "authTokens": [
     {
-      "createTime": "2026-12-13T01:36:23.184314380Z",
+      "createTime": "2024-04-01T12:34:56.123456Z",
       "name": "projects/${projectId}/locations/us-central1/instances/memorystoreinstance-${uniqueId}/tokenAuthUsers/memorystoretokenauthuser-${uniqueId}/authTokens/version-1",
       "state": 1,
-      "token": "b6724ab3-6eea-47da-8bf7-e99e1ed7918e"
+      "token": "00000000-0000-0000-0000-000000000001"
     },
     {
-      "createTime": "2026-12-13T01:36:38.162494975Z",
+      "createTime": "2024-04-01T12:34:56.123456Z",
       "name": "projects/${projectId}/locations/us-central1/instances/memorystoreinstance-${uniqueId}/tokenAuthUsers/memorystoretokenauthuser-${uniqueId}/authTokens/version-2",
       "state": 1,
-      "token": "38511423-f32a-40cf-9c4b-83975bd1db40"
+      "token": "00000000-0000-0000-0000-000000000001"
     }
   ]
-}
-
----
-
-GET https://memorystore.googleapis.com/v1/projects/${projectId}/locations/us-central1/instances/memorystoreinstance-${uniqueId}/tokenAuthUsers/memorystoretokenauthuser-${uniqueId}/authTokens/version-2?%24alt=json%3Benum-encoding%3Dint
-X-Audit-Probe: true
-
-200 OK
-X-Gfe-Server: ESF
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "name": "projects/${projectId}/locations/us-central1/instances/memorystoreinstance-${uniqueId}/tokenAuthUsers/memorystoretokenauthuser-${uniqueId}/authTokens/version-2",
-  "state": 1,
-  "token": "38511423-f32a-40cf-9c4b-83975bd1db40"
 }
