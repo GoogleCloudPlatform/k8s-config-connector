@@ -1,0 +1,9 @@
+apiVersion: agentregistry.cnrm.cloud.google.com/v1alpha1
+kind: AgentRegistrySkillRevision
+metadata:
+  name: agentregistryskillrevision-maximal-${uniqueId}
+spec:
+  parentRef:
+    name: agentregistryskill-max-${uniqueId}
+  archiveUploadSource:
+    archiveContent: UEsDBBQAAAAIADGvjF34flXxrQAAAAgBAAAIAAAAU0tJTEwubWR9jj0OwjAMRvecwhJzqha2SCBxACa4gEldajV/SlygtycUwYjk6Xv256e1VgE9GfD4ZI9Ol4mdUz0VmzkJx2Dg9EEgVARWDgnthDeCB8sIWANPgj0KKseWQqmFx7ozkt42rbLRJxS+smNZDKRFxhgO+13Ttep7aBQAzhVkA5O1+v2sRnfKZZXomrY26eq7+QmdV9fLyAXq4F/BIccgHkUow8Dk+gIpptmhUN+oF1BLAQIUAxQAAAAIADGvjF34flXxrQAAAAgBAAAIAAAAAAAAAAAAAACAAQAAAABTS0lMTC5tZFBLBQYAAAAAAQABADYAAADTAAAAAAA=

@@ -260,6 +260,13 @@ func TestGoldenIdentitiesYamlFiles(t *testing.T) {
 								_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
 							}
 						}
+						if parentName, _, _ := unstructured.NestedString(gu.Object, "spec", "parentRef", "name"); parentName == u.GetName() {
+							if childExtRef, ok, _ := unstructured.NestedString(gu.Object, "status", "externalRef"); ok && childExtRef != "" {
+								if parts := strings.Split(childExtRef, "/revisions/"); len(parts) == 2 {
+									_ = unstructured.SetNestedField(u.Object, parts[0], "status", "externalRef")
+								}
+							}
+						}
 					}
 				}
 			}
@@ -2501,6 +2508,36 @@ func normalizeFixtureKCCObjects(allObjs []*unstructured.Unstructured) []*unstruc
 				if extRef != "" {
 					_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
 				}
+			}
+		}
+		if u.GetKind() == "AgentRegistrySkill" && group == "agentregistry.cnrm.cloud.google.com" {
+			if extRef, ok, _ := unstructured.NestedString(u.Object, "status", "externalRef"); !ok || extRef == "" {
+				projectID := ann["cnrm.cloud.google.com/project-id"]
+				if proj, _, _ := unstructured.NestedString(u.Object, "spec", "projectRef", "external"); proj != "" {
+					projectID = strings.TrimPrefix(proj, "projects/")
+				}
+				if projectID == "" {
+					projectID = "mock-project"
+				}
+				location, _, _ := unstructured.NestedString(u.Object, "spec", "location")
+				if location == "" {
+					location = "global"
+				}
+				skillID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+				if skillID == "" {
+					skillID = u.GetName()
+				}
+				prefix := ""
+				for _, other := range allObjs {
+					if other.GetKind() == "AgentRegistrySkillRevision" {
+						if parentName, _, _ := unstructured.NestedString(other.Object, "spec", "parentRef", "name"); parentName == u.GetName() {
+							prefix = "private-"
+							break
+						}
+					}
+				}
+				extRef := fmt.Sprintf("projects/%s/locations/%s/skills/%s%s", projectID, location, prefix, skillID)
+				_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
 			}
 		}
 		kccObjs = append(kccObjs, u)

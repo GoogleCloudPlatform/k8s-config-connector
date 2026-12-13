@@ -1,0 +1,21 @@
+GET https://agentregistry.googleapis.com/v1/projects/${projectId}/locations/global/skills/private-agentregistryskill-${uniqueId}/revisions/agentregistryskillrevision-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "frontmatter": {
+    "description": "Minimal test skill package",
+    "name": "minimal-skill"
+  },
+  "name": "projects/${projectId}/locations/global/skills/private-agentregistryskill-${uniqueId}/revisions/agentregistryskillrevision-minimal-${uniqueId}",
+  "scanResult": {
+    "scanState": 5
+  },
+  "sha256Hash": "b5544d3e8c8e502c39be20ea402dc4c5b638b0595e624a06a84bdb7fe8558835",
+  "sizeBytes": "181",
+  "state": 2,
+  "uid": "111111111111111111111"
+}

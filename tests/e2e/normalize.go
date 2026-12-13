@@ -138,6 +138,7 @@ func buildKRMNormalizer(t *testing.T, u *unstructured.Unstructured, project test
 	visitor.replacePaths[".status.observedState.deleteLockExpireTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.observedState.resources[].resourceID"] = int64(12345678)
 	visitor.replacePaths[".status.observedState.networkCookie"] = 12345678
+	visitor.replacePaths[".status.observedState.scanResult.scanTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.observedState.latestCommitTime"] = mockgcpregistry.PlaceholderTime
 
 	// CloudDeployRelease snapshots
@@ -2030,6 +2031,10 @@ func normalizeHTTPResponses(t *testing.T, normalizer mockgcpregistry.Normalizer,
 	// Connectors
 	visitor.replacePaths[".connectionRevision"] = "1234567890"
 	visitor.replacePaths[".response.connectionRevision"] = "1234567890"
+
+	// AgentRegistry
+	visitor.replacePaths[".scanResult.scanTime"] = mockgcpregistry.PlaceholderTimestamp
+	visitor.replacePaths[".response.scanResult.scanTime"] = mockgcpregistry.PlaceholderTimestamp
 
 	// Dataplex
 	visitor.replacePaths[".response.status.updateTime"] = mockgcpregistry.PlaceholderTimestamp
