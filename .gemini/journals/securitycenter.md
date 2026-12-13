@@ -1,27 +1,51 @@
 ### [2026-05-27] SecurityCenterMuteConfig Greenfield Types
 - **Context**: Implementing Greenfield types for `SecurityCenterMuteConfig`.
-- **Problem**: Identity required parent-level references to `OrganizationRef` and mapping to the exact GCP resource name format `organizations/{org}/muteConfigs/{id}`.
-- **Solution**: Handcrafted types, CRD, and reference mappings adhering to Greenfield conventions and tested with `apis/securitycenter/v1alpha1` test suite.
+- **Problem**: Identity required parent-level references to `OrganizationRef` and mapping to the exact Identity template `organizations/{organization}/muteConfigs/{mute_config}`.
+- **Solution**: We implemented `IdentityV2` matching this template, using `refs.ResolveOrganization(ctx, reader, obj, obj.Spec.OrganizationRef)` to acquire the `OrganizationID`. We explicitly removed `ProjectRef` and `Location` which are scaffolded by default because the required identity template strictly expects an organization parent. 
+- **Impact**: Demonstrates handling organizational hierarchies in IdentityV2 over the more common project/location template.
 
-### [2026-10-15] SecuritycenterEventThreatDetectionCustomModule Types
-- **Context**: Greenfield Step 1b types for `SecuritycenterEventThreatDetectionCustomModule`.
-- **Problem**: Multi-parent patterns supported (organization, folder, project).
-- **Solution**: Modeled projectRef, folderRef, and organizationRef on Spec and generated multi-parent identity supporting all three scopes.
+### [2026-05-27] generate-types quirk for SecurityCenterBigQueryExport
+- **Context**: Implementing Greenfield Step 1 types for `SecurityCenterBigQueryExport`.
+- **Problem**: The KCC `generate-types` tool created an empty `types.generated.go` and omitted the primitive scalar fields (like `Description`, `Filter`, `Dataset`) from `SecurityCenterBigQueryExportSpec`. Additionally, it defaulted to scaffolding `ProjectRef` instead of `OrganizationRef`.
+- **Solution**: Manually populated `SecurityCenterBigQueryExportSpec` and `SecurityCenterBigQueryExportObservedState` in `bigqueryexport_types.go` from the proto definition, replacing `ProjectRef` with `OrganizationRef` and mapping `Dataset` to `DatasetRef`.
+- **Impact**: When bootstrapping types for resources with primitive top-level fields, agents must be prepared to manually transcribe fields from the protobuf into the generated `_types.go` file.
 
-### [2026-10-20] SecuritycenterSecurityHealthAnalyticsCustomModule Types
-- **Context**: Greenfield Step 1b types for `SecuritycenterSecurityHealthAnalyticsCustomModule`.
-- **Problem**: Multi-parent patterns and ServerGeneratedIdentity semantics.
-- **Solution**: Modeled projectRef, folderRef, and organizationRef on Spec with CEL validation, reworded spec.resourceID as acquire-only server-generated ID, and generated identity.
+### [2026-11-30] SecuritycenterEventThreatDetectionCustomModule Multi-Parent and Server-Generated ID
+- **Context**: Triaging judgement queue for `SecuritycenterEventThreatDetectionCustomModule` in Greenfield Step 1b.
+- **Problem**: Proto `google.cloud.securitycenter.v1.EventThreatDetectionCustomModule` supports three parent patterns (`projects/{project}/...`, `folders/{folder}/...`, `organizations/{organization}/...`), and its Create RPC has no client-specified ID parameter (IDs are server-generated). Initial bulk generation only scaffolded `OrganizationRef`.
+- **Solution**: Added optional `ProjectRef`, `FolderRef`, and `OrganizationRef` with a CEL validation rule requiring exactly one parent. Ran `generate.sh` which deterministically produced multi-parent `IdentityV2` and `ServerGeneratedIdentity` implementation, triaged all judgement queue entries, added unit tests, and integrated `NormalizeGreenfieldReferences` in the controller.
+- **Impact**: When a resource can be scoped to organization, folder, or project levels, modeling all three roots on Spec allows `controllerbuilder generate-identity` to generate complete multi-parent identity resolution out of the box.
 
-### [2026-11-05] SecuritycenterEventThreatDetectionCustomModule Controller
-- **Context**: Greenfield Step 2 direct controller, fuzzer, and fixtures for `SecuritycenterEventThreatDetectionCustomModule`.
-- **Problem**: Cloud Audit Log probes and E2E recording.
-- **Solution**: Implemented direct controller with custom mapper and round-trip fuzzer, recorded E2E fixtures against real GCP.
+### [2026-11-30] SecuritycenterEventThreatDetectionCustomModule E2E Recording & API Quirks
+- **Context**: Implementing direct controller, E2E fixtures, and fuzzer in Greenfield Step 2.
+- **Problem**:
+  1. The v1 Security Center API returns an unvendored field `cloudProvider` in the response JSON, causing V7 protobuf schema verification to fail in `httplogreport`.
+  2. The upstream v1 Security Center API (`securitycenter.googleapis.com/v1`) returns a `500 Internal Server Error` ("Internal error encountered.") when `enablementState` is included in the `updateMask` during PATCH requests on custom modules.
+- **Solution**:
+  1. Added `google.cloud.securitycenter.v1.EventThreatDetectionCustomModule` to `unmarshalDynamicJSON`'s `discardUnknown` list in `pkg/test/httplogreport/validator/protovalidate.go`.
+  2. Kept `enablementState: ENABLED` in `update.yaml` to avoid triggering the upstream API crash while exercising in-place updates for `displayName`, `description`, and `config` (`ips`, `metadata.severity`, `metadata.description`).
+- **Impact**: Documented real GCP API quirks for Security Center ETD custom modules.
 
-### [2026-11-12] SecuritycenterSecurityHealthAnalyticsCustomModule Controller
-- **Context**: Greenfield Step 2 direct controller, fuzzer, and fixtures for `SecuritycenterSecurityHealthAnalyticsCustomModule`.
-- **Problem**: Cloud Audit Log probes and E2E recording.
-- **Solution**: Implemented direct controller with custom mapper and round-trip fuzzer, recorded E2E fixtures against real GCP.
+### [2026-12-02] SecuritycenterSecurityHealthAnalyticsCustomModule E2E Recording & API Quirks
+- **Context**: Implementing direct controller, E2E fixtures, and fuzzer in Greenfield Step 2.
+- **Problem**:
+  1. The v1 Security Center API (`securitycenter.googleapis.com/v1`) returns a `400 Bad Request` ("Request contains an invalid argument.") when creating a project-scoped custom module if `description` or `recommendation` fields are missing from `customConfig`, even though they are marked as optional in the protobuf definition.
+  2. Similar to ETD custom modules, the response JSON includes an undocumented output-only field `cloudProvider`, which causes `V7` protobuf schema verification failures in E2E tests.
+- **Solution**:
+  1. Updated E2E fixtures to always include non-empty `description` and `recommendation` in `customConfig`.
+  2. Added a normalizer in `mockgcp/mocksecuritycenter/normalize.go` to strip the `.cloudProvider` field from golden HTTP logs, ensuring they align with the current vendored protobuf schema.
+- **Impact**: Enables successful E2E recording and verification against real GCP for project-scoped SHA custom modules.
+
+### [2026-12-12] SecurityCenterResourceValueConfig Greenfield Step 1a Prepopulation
+- **Context**: Greenfield Step 1a prepopulation for `SecurityCenterResourceValueConfig` (`google.cloud.securitycenter.v1.ResourceValueConfig`).
+- **Problem**:
+  1. `generate-types` detected `BatchCreateResourceValueConfigs` in the proto service and flagged the resource as non-declarative, requiring `--allow-non-declarative`.
+  2. Prepopulating generated initial KRM types, identity, reference, deepcopy, CRD manifest, and an open `untriaged-bulk-generation` entry in `apis/securitycenter/judgement_queue.yaml` for Step 1b triage.
+- **Solution**:
+  - Configured `apis/securitycenter/generate.sh` with `generate-types` (using `--include-skipped-output`, `--allow-non-declarative`, and `--prepopulate-resource`), `generate-identity`, and `generate-mapper` (using `--include-skipped-output` and `--prepopulate-resource`).
+  - Added `SecurityCenterResourceValueConfig` in alphabetical order to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  - Synchronized `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+- **Impact**: Established clean mechanical scaffolding and open judgement queue entry for `SecurityCenterResourceValueConfig` to be triaged in Step 1b.
 
 ### [2026-12-12] SecurityCenterResourceValueConfig Greenfield Step 1b Types and Identity Finalization
 - **Context**: Triaging judgement queue and finalizing KRM types and identity for `SecurityCenterResourceValueConfig`.
@@ -57,4 +81,4 @@
   7. Created minimal and maximal test fixtures under `pkg/test/resourcefixture/testdata/basic/securitycenter/v1alpha1/securitycenterresourcevalueconfig/` with project-scoped `TagsTagKey` and `TagsTagValue` dependencies.
   8. Verified 200-seed round-trip fuzzer (`FOCUS=SecurityCenterResourceValueConfig go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers -tags=fuzztests`) and all repository linter and apichecks tests.
 - **Real-GCP Execution**:
-  - Live execution against real GCP recorded with `RECORD_AUDIT_PROBE=1 ./hack/record-gcp` using project-scoped tag dependencies and `roles/securitycenter.resourceValueConfigsEditor`.
+  - Live execution against real GCP recorded with `RECORD_AUDIT_PROBE=1 ./hack/record-gcp` using project-scoped tag dependencies and `roles/securitycenter.resourceValueConfigsEditor`. Both fixtures passed all 7 validation checks in `_http_report.md`.
