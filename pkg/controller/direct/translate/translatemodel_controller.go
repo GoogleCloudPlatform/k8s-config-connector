@@ -62,15 +62,14 @@ func (m *modelModel) AdapterForObject(ctx context.Context, op *directbase.Adapte
 	if err := runtime.DefaultUnstructuredConverter.FromUnstructured(u.Object, &obj); err != nil {
 		return nil, fmt.Errorf("error converting to %T: %w", obj, err)
 	}
+	if err := common.NormalizeGreenfieldReferences(ctx, reader, obj, nil); err != nil {
+		return nil, fmt.Errorf("normalizing references: %w", err)
+	}
 	i, err := obj.GetIdentity(ctx, reader)
 	if err != nil {
 		return nil, err
 	}
 	id := i.(*krm.TranslateModelIdentity)
-
-	if err := common.NormalizeGreenfieldReferences(ctx, reader, obj, nil); err != nil {
-		return nil, fmt.Errorf("normalizing references: %w", err)
-	}
 
 	// Get translate GCP client
 	gcpClient, err := m.client(ctx)
@@ -175,16 +174,24 @@ func (a *ModelAdapter) Create(ctx context.Context, createOp *directbase.CreateOp
 	}
 	log.V(2).Info("successfully created Model", "name", a.id)
 
-	status := &krm.TranslateModelStatus{}
-	status.ObservedState = TranslateModelObservedState_FromProto(mapCtx, created)
-	if mapCtx.Err() != nil {
-		return mapCtx.Err()
-	}
 	parsedID := &krm.TranslateModelIdentity{}
 	if err := parsedID.FromExternal(created.Name); err != nil {
 		return err
 	}
 	a.id.Model = parsedID.Model
+
+	// Fetch fully-populated resource after creation
+	refetched, err := a.gcpClient.GetModel(ctx, &translatepb.GetModelRequest{Name: a.id.String()})
+	if err != nil {
+		refetched = created
+	}
+	a.actual = refetched
+
+	status := &krm.TranslateModelStatus{}
+	status.ObservedState = TranslateModelObservedState_FromProto(mapCtx, refetched)
+	if mapCtx.Err() != nil {
+		return mapCtx.Err()
+	}
 	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return createOp.UpdateStatus(ctx, status, nil)
 }

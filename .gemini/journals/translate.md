@@ -1,3 +1,18 @@
+### [2026-12-13] Greenfield Step 2: Implement direct controller, E2E fixtures, and fuzzer for TranslateModel
+- **Context**: Greenfield direct controller, fuzzer, and E2E test fixtures for `TranslateModel` (`translate.cnrm.cloud.google.com/v1alpha1`, Issue #18136).
+- **Controller & Fuzzer**:
+  - Direct controller (`pkg/controller/direct/translate/translatemodel_controller.go`) and round-trip fuzzer (`pkg/controller/direct/translate/translatemodel_fuzzer.generated.go`) verified with `// +generated:controller` and `// +generated:fuzzer` markers.
+  - In `AdapterForObject`, placed `common.NormalizeGreenfieldReferences` first before identity retrieval.
+  - In `Create`, fetched fully-populated model after LRO completion and assigned `a.actual = refetched`.
+  - In `Update`, verified immutability enforcement via `common.CompareGreenfieldSpec` with `structuredreporting.ReportDiff`. Cloud Translation API has no `UpdateModel` RPC, rejecting any spec diff and refreshing status.
+  - In `Delete`, handled delete LRO wait and recognized empty response / 404.
+  - In `static_config.go`, verified `TranslateModel` mapping to direct controller.
+- **Fixtures & GCP Behavior**:
+  - Created minimal (`translatemodel-minimal`) and maximal (`translatemodel-maximal`) fixtures with `TranslateDataset` in `dependencies.yaml` and `datasetRef` in `create.yaml`.
+  - `update.yaml` omitted per Greenfield controller standards because `TranslateModel` has no mutable fields or `Update*` RPC.
+  - Real GCP behavior note: During `CreateModel`, GCP starts an AutoML Translation training job on the referenced dataset. If the dataset has no data items, the LRO completes with `OPERATION_STATE_FAILED: Dataset has no data item`. Full model training in live GCP requires importing at least 1,000 sentence pairs and takes 2–6 hours, so golden logs will be aligned with MockGCP in Phase 3.
+- **Validation**: 200-seed round-trip fuzzer (`TestFocusedMappers/TranslateModel`), `TestGenerateScripts`, `TestDirectResourceFileNaming`, CAI templates, re-recorded `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`, and `translate` package compilation pass cleanly.
+
 ### [2026-12-13] Greenfield Step 3: Implement MockGCP and Alignment for TranslateGlossary
 - **Context**: Greenfield Step 3 MockGCP implementation and golden log alignment for `TranslateGlossary` (`translate.cnrm.cloud.google.com/v1alpha1`).
 - **Mock Service**: Extended `mocktranslate` (`mockgcp/mocktranslate/glossary.go` and `names.go`) to implement `CreateGlossary`, `GetGlossary`, `UpdateGlossary`, `DeleteGlossary`, and `ListGlossaries` using `translatepb`.
