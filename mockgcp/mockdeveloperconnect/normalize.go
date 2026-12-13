@@ -62,7 +62,7 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 }
 
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {
-	if !strings.Contains(event.URL(), "developerconnect") {
+	if !strings.Contains(event.URL(), "developerconnect.") {
 		return
 	}
 	event.VisitResponseStringValues(func(path string, value string) {

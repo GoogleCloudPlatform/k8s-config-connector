@@ -155,10 +155,8 @@ func (s *DeveloperConnectServer) UpdateConnection(ctx context.Context, req *pb.U
 		obj.Disabled = req.GetConnection().GetDisabled()
 		obj.GitProxyConfig = req.GetConnection().GetGitProxyConfig()
 		obj.CryptoKeyConfig = req.GetConnection().GetCryptoKeyConfig()
-		if req.GetConnection().GetGithubConfig() != nil {
-			obj.ConnectionConfig = &pb.Connection_GithubConfig{
-				GithubConfig: req.GetConnection().GetGithubConfig(),
-			}
+		if req.GetConnection().GetConnectionConfig() != nil {
+			obj.ConnectionConfig = req.GetConnection().GetConnectionConfig()
 		}
 	}
 
