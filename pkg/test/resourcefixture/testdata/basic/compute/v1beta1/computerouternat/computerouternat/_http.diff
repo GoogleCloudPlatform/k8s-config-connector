@@ -1,0 +1,64 @@
+1009c1009
+< GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/routers/${routerID}?alt=json
+---
+> GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/routers/${routerID}
+1026d1025
+<   "etag": "abcdef0123A=",
+1037c1036
+< PATCH https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/routers/${routerID}?alt=json
+---
+> PATCH https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/routers/${routerID}
+1043d1041
+<       "drainNatIps": [],
+1046d1043
+<       "logConfig": null,
+1111c1108,1109
+< GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}?alt=json&prettyPrint=false
+---
+> GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}
+> Content-Type: application/json
+1142c1140
+< GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/routers/${routerID}?alt=json
+---
+> GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/routers/${routerID}
+1159d1156
+<   "etag": "abcdef0123A=",
+1174c1171
+<         "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/addresses/${addressID}"
+---
+>         "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/addresses/${addressID}"
+1180,1181c1177,1178
+<               "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/addresses/${addressID}",
+<               "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/addresses/${addressID}"
+---
+>               "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/addresses/${addressID}",
+>               "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/addresses/${addressID}"
+1212c1209
+< PATCH https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/routers/${routerID}?alt=json
+---
+> PUT https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/routers/${routerID}
+1216c1213,1221
+<   "nats": []
+---
+>   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+>   "description": "example router description",
+>   "encryptedInterconnectRouter": false,
+>   "id": "000000000000000000000",
+>   "kind": "compute#router",
+>   "name": "${routerID}",
+>   "network": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
+>   "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
+>   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/routers/${routerID}"
+1234c1239
+<   "operationType": "patch",
+---
+>   "operationType": "update",
+1247c1252,1253
+< GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}?alt=json&prettyPrint=false
+---
+> GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}
+> Content-Type: application/json
+1265c1271
+<   "operationType": "patch",
+---
+>   "operationType": "update",

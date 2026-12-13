@@ -678,6 +678,115 @@ func TestResolveResourceReferenceToTFResource(t *testing.T) {
 	}
 }
 
+func TestResolveRouterRefExternalForComputeRouterNAT(t *testing.T) {
+	testID := testvariable.NewUniqueID()
+	c := mgr.GetClient()
+	ns := testID
+	testcontroller.EnsureNamespaceExistsT(t, c, ns)
+	smLoader := testservicemappingloader.NewForUnitTest()
+
+	tests := []struct {
+		name                string
+		kind                string
+		external            string
+		expectedFinalConfig map[string]interface{}
+	}{
+		{
+			name:     "ComputeRouterNAT with short name",
+			kind:     "ComputeRouterNAT",
+			external: "my-router",
+			expectedFinalConfig: map[string]interface{}{
+				"router": "my-router",
+			},
+		},
+		{
+			name:     "ComputeRouterNAT with full canonical path",
+			kind:     "ComputeRouterNAT",
+			external: "projects/p/regions/r/routers/my-router",
+			expectedFinalConfig: map[string]interface{}{
+				"router": "my-router",
+			},
+		},
+		{
+			name:     "ComputeRouterNAT with full URI",
+			kind:     "ComputeRouterNAT",
+			external: "https://www.googleapis.com/compute/v1/projects/p/regions/r/routers/my-router",
+			expectedFinalConfig: map[string]interface{}{
+				"router": "my-router",
+			},
+		},
+		{
+			name:     "ComputeRouterNAT with trailing slash",
+			kind:     "ComputeRouterNAT",
+			external: "projects/p/regions/r/routers/my-router/",
+			expectedFinalConfig: map[string]interface{}{
+				"router": "my-router",
+			},
+		},
+		{
+			name:     "ComputeRouterInterface with full path",
+			kind:     "ComputeRouterInterface",
+			external: "projects/p/regions/r/routers/my-router",
+			expectedFinalConfig: map[string]interface{}{
+				"router": "my-router",
+			},
+		},
+		{
+			name:     "ComputeRouterPeer with full path",
+			kind:     "ComputeRouterPeer",
+			external: "projects/p/regions/r/routers/my-router",
+			expectedFinalConfig: map[string]interface{}{
+				"router": "my-router",
+			},
+		},
+		{
+			name:     "Other resource retains full path",
+			kind:     "Foo",
+			external: "projects/p/regions/r/routers/my-router",
+			expectedFinalConfig: map[string]interface{}{
+				"router": "projects/p/regions/r/routers/my-router",
+			},
+		},
+	}
+
+	for _, tc := range tests {
+		tc := tc
+		t.Run(tc.name, func(t *testing.T) {
+			resource := &Resource{}
+			resource.SetGroupVersionKind(schema.GroupVersionKind{
+				Group:   "compute.cnrm.cloud.google.com",
+				Version: "v1beta1",
+				Kind:    tc.kind,
+			})
+			resource.SetNamespace(ns)
+
+			refConfig := v1alpha1.ReferenceConfig{
+				TFField: "router",
+				TypeConfig: v1alpha1.TypeConfig{
+					Key: "routerRef",
+					GVK: schema.GroupVersionKind{
+						Group:   "compute.cnrm.cloud.google.com",
+						Version: "v1beta1",
+						Kind:    "ComputeRouter",
+					},
+				},
+			}
+			config := map[string]interface{}{
+				"routerRef": map[string]interface{}{
+					"external": tc.external,
+				},
+			}
+			path := strings.Split(refConfig.TFField, ".")
+			if err := ResolveResourceReference(path, config, refConfig, resource, c, smLoader); err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+			if !reflect.DeepEqual(tc.expectedFinalConfig, config) {
+				t.Errorf("expected config: %v, actual config: %v", tc.expectedFinalConfig, config)
+			}
+		})
+	}
+}
+
 func TestResolveResourceReferenceToTFResource_deleting(t *testing.T) {
 	testID := testvariable.NewUniqueID()
 	c := mgr.GetClient()

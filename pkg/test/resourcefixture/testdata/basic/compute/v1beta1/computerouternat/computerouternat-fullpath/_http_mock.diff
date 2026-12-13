@@ -1,0 +1,117 @@
+255c255
+< PATCH https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-west1/routers/${routerID}?alt=json
+---
+> GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-west1/routers/${routerID}
+256a257,284
+> X-Goog-Api-Version: 2026-11-01
+> 
+> 200 OK
+> Content-Type: application/json; charset=UTF-8
+> Server: ESF
+> Vary: Origin
+> Vary: X-Origin
+> Vary: Referer
+> X-Content-Type-Options: nosniff
+> X-Frame-Options: SAMEORIGIN
+> X-Xss-Protection: 0
+> 
+> {
+>   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+>   "description": "example router description",
+>   "id": "000000000000000000000",
+>   "kind": "compute#router",
+>   "name": "${routerID}",
+>   "network": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
+>   "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-west1",
+>   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-west1/routers/${routerID}"
+> }
+> 
+> ---
+> 
+> PATCH https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-west1/routers/${routerID}
+> Content-Type: application/json
+> X-Goog-Api-Version: 2026-11-01
+261d288
+<       "drainNatIps": [],
+264d290
+<       "logConfig": null,
+267,268d292
+<       "natIps": [],
+<       "rules": [],
+270d293
+<       "subnetworks": [],
+308c331,333
+< GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-west1/operations/${operationID}?alt=json&prettyPrint=false
+---
+> GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-west1/operations/${operationID}
+> Content-Type: application/json
+> X-Goog-Api-Version: 2026-11-01
+339c364
+< GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-west1/routers/${routerID}?alt=json
+---
+> GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-west1/routers/${routerID}
+340a366
+> X-Goog-Api-Version: 2026-11-01
+385c411
+< PATCH https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-west1/routers/${routerID}?alt=json
+---
+> PATCH https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-west1/routers/${routerID}
+386a413
+> X-Goog-Api-Version: 2026-11-01
+391,394d417
+<       "autoNetworkTier": "PREMIUM",
+<       "drainNatIps": [],
+<       "effectiveTcpTimeWaitTimeoutSec": 120,
+<       "enableDynamicPortAllocation": false,
+400d422
+<       "logConfig": null,
+403,404d424
+<       "natIps": [],
+<       "rules": [],
+406d425
+<       "subnetworks": [],
+444c463,465
+< GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-west1/operations/${operationID}?alt=json&prettyPrint=false
+---
+> GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-west1/operations/${operationID}
+> Content-Type: application/json
+> X-Goog-Api-Version: 2026-11-01
+475c496
+< GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-west1/routers/${routerID}?alt=json
+---
+> GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-west1/routers/${routerID}
+476a498
+> X-Goog-Api-Version: 2026-11-01
+498d519
+<       "enableDynamicPortAllocation": false,
+522c543
+< PATCH https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-west1/routers/${routerID}?alt=json
+---
+> PUT https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-west1/routers/${routerID}
+523a545
+> X-Goog-Api-Version: 2026-11-01
+526c548,555
+<   "nats": []
+---
+>   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+>   "description": "example router description",
+>   "id": "000000000000000000000",
+>   "kind": "compute#router",
+>   "name": "${routerID}",
+>   "network": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
+>   "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-west1",
+>   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-west1/routers/${routerID}"
+544c573
+<   "operationType": "patch",
+---
+>   "operationType": "update",
+557c586,588
+< GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-west1/operations/${operationID}?alt=json&prettyPrint=false
+---
+> GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-west1/operations/${operationID}
+> Content-Type: application/json
+> X-Goog-Api-Version: 2026-11-01
+575c606
+<   "operationType": "patch",
+---
+>   "operationType": "update",

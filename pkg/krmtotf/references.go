@@ -173,6 +173,11 @@ func ResolveReferenceObject(resourceRefValRaw map[string]interface{},
 	// external resource reference, the 'external' field is used to specify a
 	// string identifier for the referenced resource.
 	if resourceRef.External != "" {
+		if r != nil && (r.GroupVersionKind().Kind == "ComputeRouterNAT" || r.GroupVersionKind().Kind == "ComputeRouterInterface" || r.GroupVersionKind().Kind == "ComputeRouterPeer") && (refConfig.Key == "routerRef" || refConfig.TFField == "router") {
+			s := strings.TrimSuffix(resourceRef.External, "/")
+			tokens := strings.Split(s, "/")
+			return tokens[len(tokens)-1], nil
+		}
 		return resourceRef.External, nil
 	}
 

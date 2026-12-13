@@ -7,12 +7,13 @@ metadata:
   finalizers:
   - cnrm.cloud.google.com/finalizer
   - cnrm.cloud.google.com/deletion-defender
-  generation: 1
+  generation: 2
   labels:
     cnrm-test: "true"
   name: computerouternat-${uniqueId}
   namespace: ${uniqueId}
 spec:
+  icmpIdleTimeoutSec: 40
   natIpAllocateOption: AUTO_ONLY
   region: us-west1
   routerRef:
@@ -25,4 +26,4 @@ status:
     reason: UpToDate
     status: "True"
     type: Ready
-  observedGeneration: 1
+  observedGeneration: 2
