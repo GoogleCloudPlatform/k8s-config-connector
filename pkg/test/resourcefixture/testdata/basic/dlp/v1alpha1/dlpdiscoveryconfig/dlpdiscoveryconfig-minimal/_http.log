@@ -1,0 +1,382 @@
+# Phase: CREATE
+POST https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-central1/inspectTemplates?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+
+{
+  "inspectTemplate": {
+    "displayName": "Sample Template",
+    "inspectConfig": {
+      "infoTypes": [
+        {
+          "name": "EMAIL_ADDRESS"
+        }
+      ]
+    }
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Sample Template",
+  "inspectConfig": {
+    "infoTypes": [
+      {
+        "name": "EMAIL_ADDRESS"
+      }
+    ],
+    "limits": {}
+  },
+  "name": "projects/${projectId}/locations/us-central1/inspectTemplates/1914425203723160274",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GET https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-central1/inspectTemplates/1914425203723160274?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Sample Template",
+  "inspectConfig": {
+    "infoTypes": [
+      {
+        "name": "EMAIL_ADDRESS"
+      }
+    ],
+    "limits": {}
+  },
+  "name": "projects/${projectId}/locations/us-central1/inspectTemplates/1914425203723160274",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GET https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-central1/discoveryConfigs/dlpdiscoveryconfig-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FdiscoveryConfigs%2Fdlpdiscoveryconfig-minimal-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Unknown DiscoveryConfig \"projects/${projectId}/locations/us-central1/discoveryConfigs/dlpdiscoveryconfig-minimal-${uniqueId}\".",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-central1/discoveryConfigs?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-central1
+
+{
+  "configId": "dlpdiscoveryconfig-minimal-${uniqueId}",
+  "discoveryConfig": {
+    "inspectTemplates": [
+      "projects/${projectId}/locations/us-central1/inspectTemplates/1914425203723160274"
+    ],
+    "status": 1,
+    "targets": [
+      {
+        "bigQueryTarget": {
+          "filter": {
+            "otherTables": {}
+          }
+        }
+      }
+    ]
+  },
+  "parent": "projects/${projectId}/locations/us-central1"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "inspectTemplates": [
+    "projects/${projectId}/locations/us-central1/inspectTemplates/1914425203723160274"
+  ],
+  "name": "projects/${projectId}/locations/us-central1/discoveryConfigs/dlpdiscoveryconfig-minimal-${uniqueId}",
+  "status": 1,
+  "targets": [
+    {
+      "bigQueryTarget": {
+        "filter": {
+          "otherTables": {}
+        }
+      }
+    }
+  ],
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+# Phase: UPDATE
+GET https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-central1/discoveryConfigs/dlpdiscoveryconfig-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FdiscoveryConfigs%2Fdlpdiscoveryconfig-minimal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "inspectTemplates": [
+    "projects/${projectId}/locations/us-central1/inspectTemplates/1914425203723160274"
+  ],
+  "name": "projects/${projectId}/locations/us-central1/discoveryConfigs/dlpdiscoveryconfig-minimal-${uniqueId}",
+  "status": 1,
+  "targets": [
+    {
+      "bigQueryTarget": {
+        "filter": {
+          "otherTables": {}
+        }
+      }
+    }
+  ],
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+PATCH https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-central1/discoveryConfigs/dlpdiscoveryconfig-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FdiscoveryConfigs%2Fdlpdiscoveryconfig-minimal-${uniqueId}
+
+{
+  "discoveryConfig": {
+    "displayName": "Minimal DLP Discovery Config Updated",
+    "inspectTemplates": [
+      "projects/${projectId}/locations/us-central1/inspectTemplates/1914425203723160274"
+    ],
+    "name": "projects/${projectId}/locations/us-central1/discoveryConfigs/dlpdiscoveryconfig-minimal-${uniqueId}",
+    "status": 2,
+    "targets": [
+      {
+        "bigQueryTarget": {
+          "filter": {
+            "otherTables": {}
+          }
+        }
+      }
+    ]
+  },
+  "name": "projects/${projectId}/locations/us-central1/discoveryConfigs/dlpdiscoveryconfig-minimal-${uniqueId}",
+  "updateMask": "displayName,status"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Minimal DLP Discovery Config Updated",
+  "inspectTemplates": [
+    "projects/${projectId}/locations/us-central1/inspectTemplates/1914425203723160274"
+  ],
+  "lastRunTime": "2026-12-13T22:21:20.412915Z",
+  "name": "projects/${projectId}/locations/us-central1/discoveryConfigs/dlpdiscoveryconfig-minimal-${uniqueId}",
+  "status": 2,
+  "targets": [
+    {
+      "bigQueryTarget": {
+        "filter": {
+          "otherTables": {}
+        }
+      }
+    }
+  ],
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+# Phase: DELETE
+GET https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-central1/discoveryConfigs/dlpdiscoveryconfig-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FdiscoveryConfigs%2Fdlpdiscoveryconfig-minimal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Minimal DLP Discovery Config Updated",
+  "inspectTemplates": [
+    "projects/${projectId}/locations/us-central1/inspectTemplates/1914425203723160274"
+  ],
+  "lastRunTime": "2026-12-13T22:21:20.412915Z",
+  "name": "projects/${projectId}/locations/us-central1/discoveryConfigs/dlpdiscoveryconfig-minimal-${uniqueId}",
+  "status": 2,
+  "targets": [
+    {
+      "bigQueryTarget": {
+        "filter": {
+          "otherTables": {}
+        }
+      }
+    }
+  ],
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+DELETE https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-central1/discoveryConfigs/dlpdiscoveryconfig-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FdiscoveryConfigs%2Fdlpdiscoveryconfig-minimal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}
+
+---
+
+GET https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-central1/inspectTemplates/1914425203723160274?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Sample Template",
+  "inspectConfig": {
+    "infoTypes": [
+      {
+        "name": "EMAIL_ADDRESS"
+      }
+    ],
+    "limits": {}
+  },
+  "name": "projects/${projectId}/locations/us-central1/inspectTemplates/1914425203723160274",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+DELETE https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-central1/inspectTemplates/1914425203723160274?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}
+
+---
+
+GET https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-central1/inspectTemplates/1914425203723160274?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Unknown template \"projects/${projectId}/locations/us-central1/inspectTemplates/1914425203723160274\".",
+    "status": "NOT_FOUND"
+  }
+}

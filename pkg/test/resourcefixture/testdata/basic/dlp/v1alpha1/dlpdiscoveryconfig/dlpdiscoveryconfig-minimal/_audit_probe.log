@@ -1,0 +1,49 @@
+GET https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-central1/inspectTemplates/1914425203723160274?alt=json
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Sample Template",
+  "inspectConfig": {
+    "infoTypes": [
+      {
+        "name": "EMAIL_ADDRESS"
+      }
+    ],
+    "limits": {}
+  },
+  "name": "projects/${projectId}/locations/us-central1/inspectTemplates/1914425203723160274",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GET https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-central1/discoveryConfigs/dlpdiscoveryconfig-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Minimal DLP Discovery Config Updated",
+  "inspectTemplates": [
+    "projects/${projectId}/locations/us-central1/inspectTemplates/1914425203723160274"
+  ],
+  "lastRunTime": "2026-12-13T22:21:20.412915Z",
+  "name": "projects/${projectId}/locations/us-central1/discoveryConfigs/dlpdiscoveryconfig-minimal-${uniqueId}",
+  "status": 2,
+  "targets": [
+    {
+      "bigQueryTarget": {
+        "filter": {
+          "otherTables": {}
+        }
+      }
+    }
+  ],
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
