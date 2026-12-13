@@ -19,3 +19,25 @@ metadata:
 spec:
   producerProjectRef:
     external: projects/${projectId}
+---
+apiVersion: servicemanagement.cnrm.cloud.google.com/v1alpha1
+kind: ServiceManagementService
+metadata:
+  name: servicemanagementservice-max-1-${uniqueId}
+spec:
+  parentRef:
+    name: test-rollout-max-${uniqueId}.endpoints.${projectId}.cloud.goog
+  producerProjectRef:
+    external: projects/${projectId}
+  title: Test Service Config 1
+---
+apiVersion: servicemanagement.cnrm.cloud.google.com/v1alpha1
+kind: ServiceManagementService
+metadata:
+  name: servicemanagementservice-max-2-${uniqueId}
+spec:
+  parentRef:
+    name: test-rollout-max-${uniqueId}.endpoints.${projectId}.cloud.goog
+  producerProjectRef:
+    external: projects/${projectId}
+  title: Test Service Config 2

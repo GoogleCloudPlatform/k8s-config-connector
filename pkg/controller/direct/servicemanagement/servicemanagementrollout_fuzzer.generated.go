@@ -40,17 +40,17 @@ func serviceManagementRolloutFuzzer() fuzztesting.KRMFuzzer {
 	)
 
 	// Spec fields
-	f.SpecField(".delete_service_strategy")
+	f.SpecField(".traffic_percent_strategy")
 
 	// Status fields
 	f.StatusField(".create_time")
 	f.StatusField(".created_by")
+	f.StatusField(".delete_service_strategy")
 	f.StatusField(".status")
 
 	// Unimplemented / Not Yet Triaged fields
 	f.Unimplemented_NotYetTriaged(".rollout_id")
 	f.Unimplemented_NotYetTriaged(".service_name")
-	f.Unimplemented_NotYetTriaged(".traffic_percent_strategy")
 
 	return f
 }

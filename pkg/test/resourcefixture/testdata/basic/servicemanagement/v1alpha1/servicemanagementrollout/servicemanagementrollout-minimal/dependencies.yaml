@@ -19,3 +19,14 @@ metadata:
 spec:
   producerProjectRef:
     external: projects/${projectId}
+---
+apiVersion: servicemanagement.cnrm.cloud.google.com/v1alpha1
+kind: ServiceManagementService
+metadata:
+  name: servicemanagementservice-${uniqueId}
+spec:
+  parentRef:
+    name: test-rollout-${uniqueId}.endpoints.${projectId}.cloud.goog
+  producerProjectRef:
+    external: projects/${projectId}
+  title: Test Service Config

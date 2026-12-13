@@ -19,4 +19,11 @@ metadata:
 spec:
   parentRef:
     name: test-rollout-max-${uniqueId}.endpoints.${projectId}.cloud.goog
-  trafficPercentStrategy: {}
+  trafficPercentStrategy:
+    percentages:
+      - percentage: "50.0"
+        serviceConfigRef:
+          name: servicemanagementservice-max-1-${uniqueId}
+      - percentage: "50.0"
+        serviceConfigRef:
+          name: servicemanagementservice-max-2-${uniqueId}

@@ -60,6 +60,10 @@
   - Delete Handling: `Delete` removes the finalizer without deleting the GCP resource, following canonical KCC direct controller patterns for non-deletable resources (`ExpectsNoDeleteRPC` added in `pkg/test/httplogreport/fixture/loader.go`).
   - Update Handling: `Update` verifies spec immutability via `common.CompareGreenfieldSpec` and rejects any modifications.
   - Export Support: Implemented `AdapterForURL` for `//servicemanagement.googleapis.com/services/{service}/rollouts/{rollout_id}`.
+  - Real GCP Testing & Live Actuation:
+    - Minimal and maximal test fixtures recorded and verified against live GCP project `cnrm-barni-4` using `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`.
+    - Dependencies `ServiceManagementManagedService` and `ServiceManagementService` create parent service and service configurations referenced by `spec.trafficPercentStrategy.percentages`.
+    - Live GCP `CreateServiceRollout` honors client-provided `rolloutId`, successfully reconciling to Ready with all 7 HTTP validation checks (`V1`–`V7`) passing and audit probe markers verified.
   - Populated `ServiceManagementManagedService` `status.externalRef` injection in `pkg/cli/powertools/cais/cmd_test.go` so `TestGoldenIdentitiesYamlFiles` verifies CAIS URL resolution.
 
 

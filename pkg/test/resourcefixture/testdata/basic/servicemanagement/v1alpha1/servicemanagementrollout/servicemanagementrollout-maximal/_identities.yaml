@@ -4,6 +4,18 @@
   name: test-rollout-max-${uniqueId}.endpoints.${projectId}.cloud.goog
   namespace: ${uniqueId}
   version: v1alpha1
+- caisURL: //servicemanagement.googleapis.com/services/test-rollout-max-${uniqueId}.endpoints.${projectId}.cloud.goog/configs/servicemanagementservice-max-1-${uniqueId}
+  group: servicemanagement.cnrm.cloud.google.com
+  kind: ServiceManagementService
+  name: servicemanagementservice-max-1-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1
+- caisURL: //servicemanagement.googleapis.com/services/test-rollout-max-${uniqueId}.endpoints.${projectId}.cloud.goog/configs/servicemanagementservice-max-2-${uniqueId}
+  group: servicemanagement.cnrm.cloud.google.com
+  kind: ServiceManagementService
+  name: servicemanagementservice-max-2-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1
 - caisURL: //servicemanagement.googleapis.com/services/test-rollout-max-${uniqueId}.endpoints.${projectId}.cloud.goog/rollouts/servicemanagementrollout-max-${uniqueId}
   group: servicemanagement.cnrm.cloud.google.com
   kind: ServiceManagementRollout
