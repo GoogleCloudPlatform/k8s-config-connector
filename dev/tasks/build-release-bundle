@@ -163,6 +163,7 @@ BLOCKED_KINDS=(
     "FinancialServicesInstance"
     "FinancialServicesModel"
     "FinancialServicesPredictionResult"
+    "FirestoreUserCred"
     "GDCHardwareManagementHardware"
     "GKEMulticloudAttachedCluster"
     "GKEMultiCloudAWSNodePool"

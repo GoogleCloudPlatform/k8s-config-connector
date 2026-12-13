@@ -7151,6 +7151,7 @@
 [missing_field] crd=firestorefields.firestore.cnrm.cloud.google.com version=v1alpha1: field ".spec.indexConfig.indexes[].fields[].vectorConfig.flat" is not set in unstructured objects
 [missing_field] crd=firestorefields.firestore.cnrm.cloud.google.com version=v1alpha1: field ".spec.indexConfig.indexes[].multikey" is not set in unstructured objects
 [missing_field] crd=firestorefields.firestore.cnrm.cloud.google.com version=v1alpha1: field ".spec.indexConfig.indexes[].shardCount" is not set in unstructured objects
+[missing_field] crd=firestoreusercreds.firestore.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=geminidataanalyticsdataagents.geminidataanalytics.cnrm.cloud.google.com version=v1alpha1: field ".spec.bigqueryAgentAnalyticsEnabled" is not set in unstructured objects
 [missing_field] crd=geminidataanalyticsdataagents.geminidataanalytics.cnrm.cloud.google.com version=v1alpha1: field ".spec.bigqueryAgentAnalyticsTable.datasetID" is not set in unstructured objects
 [missing_field] crd=geminidataanalyticsdataagents.geminidataanalytics.cnrm.cloud.google.com version=v1alpha1: field ".spec.bigqueryAgentAnalyticsTable.projectID" is not set in unstructured objects
