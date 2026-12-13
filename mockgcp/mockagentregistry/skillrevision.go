@@ -84,6 +84,11 @@ func (s *AgentRegistryServer) GetSkillRevision(ctx context.Context, req *pb.GetS
 		return nil, err
 	}
 
+	// On subsequent reads, if scanning policy is disabled, real GCP populates scanTime.
+	if obj.GetScanResult() != nil && obj.GetScanResult().GetScanState() == pb.SkillRevision_ScanResult_DISABLED && obj.GetScanResult().GetScanTime() == nil {
+		obj.ScanResult.ScanTime = obj.GetCreateTime()
+	}
+
 	return obj, nil
 }
 
@@ -141,7 +146,6 @@ func (s *AgentRegistryServer) CreateSkillRevision(ctx context.Context, req *pb.C
 	obj.ScanResult = &pb.SkillRevision_ScanResult{}
 	if parentSkillObj.GetScanningConfig().GetPolicy() == pb.ScanningConfig_DISABLED {
 		obj.ScanResult.ScanState = pb.SkillRevision_ScanResult_DISABLED
-		obj.ScanResult.ScanTime = timestamppb.New(now)
 	} else {
 		obj.ScanResult.ScanState = pb.SkillRevision_ScanResult_RUNNING
 	}
