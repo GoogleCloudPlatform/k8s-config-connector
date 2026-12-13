@@ -3732,11 +3732,24 @@ func ComputeInterconnectObservedState_v1alpha1_FromProto(mapCtx *direct.MapConte
 		return nil
 	}
 	out := &krmcomputev1alpha1.ComputeInterconnectObservedState{}
+	out.AvailableFeatures = in.AvailableFeatures
+	out.CircuitInfos = direct.Slice_FromProto(mapCtx, in.CircuitInfos, InterconnectCircuitInfo_v1alpha1_FromProto)
 	out.CreationTimestamp = in.CreationTimestamp
+	out.ExpectedOutages = direct.Slice_FromProto(mapCtx, in.ExpectedOutages, InterconnectOutageNotification_v1alpha1_FromProto)
+	out.GoogleIPAddress = in.GoogleIpAddress
+	out.GoogleReferenceID = in.GoogleReferenceId
 	out.ID = in.Id
+	out.InterconnectAttachments = in.InterconnectAttachments
+	out.InterconnectGroups = in.InterconnectGroups
 	out.Kind = in.Kind
+	out.LabelFingerprint = in.LabelFingerprint
 	// MISSING: Name
+	out.OperationalStatus = in.OperationalStatus
+	out.PeerIPAddress = in.PeerIpAddress
+	out.ProvisionedLinkCount = in.ProvisionedLinkCount
+	out.SatisfiesPzs = in.SatisfiesPzs
 	out.SelfLink = in.SelfLink
+	out.State = in.State
 	return out
 }
 func ComputeInterconnectObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeInterconnectObservedState) *pb.Interconnect {
@@ -3744,11 +3757,24 @@ func ComputeInterconnectObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext
 		return nil
 	}
 	out := &pb.Interconnect{}
+	out.AvailableFeatures = in.AvailableFeatures
+	out.CircuitInfos = direct.Slice_ToProto(mapCtx, in.CircuitInfos, InterconnectCircuitInfo_v1alpha1_ToProto)
 	out.CreationTimestamp = in.CreationTimestamp
+	out.ExpectedOutages = direct.Slice_ToProto(mapCtx, in.ExpectedOutages, InterconnectOutageNotification_v1alpha1_ToProto)
+	out.GoogleIpAddress = in.GoogleIPAddress
+	out.GoogleReferenceId = in.GoogleReferenceID
 	out.Id = in.ID
+	out.InterconnectAttachments = in.InterconnectAttachments
+	out.InterconnectGroups = in.InterconnectGroups
 	out.Kind = in.Kind
+	out.LabelFingerprint = in.LabelFingerprint
 	// MISSING: Name
+	out.OperationalStatus = in.OperationalStatus
+	out.PeerIpAddress = in.PeerIPAddress
+	out.ProvisionedLinkCount = in.ProvisionedLinkCount
+	out.SatisfiesPzs = in.SatisfiesPzs
 	out.SelfLink = in.SelfLink
+	out.State = in.State
 	return out
 }
 func ComputeInterconnectSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Interconnect) *krmcomputev1alpha1.ComputeInterconnectSpec {
@@ -3759,17 +3785,9 @@ func ComputeInterconnectSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *p
 	out.AaiEnabled = in.AaiEnabled
 	out.AdminEnabled = in.AdminEnabled
 	out.ApplicationAwareInterconnect = InterconnectApplicationAwareInterconnect_v1alpha1_FromProto(mapCtx, in.GetApplicationAwareInterconnect())
-	out.AvailableFeatures = in.AvailableFeatures
-	out.CircuitInfos = direct.Slice_FromProto(mapCtx, in.CircuitInfos, InterconnectCircuitInfo_v1alpha1_FromProto)
 	out.CustomerName = in.CustomerName
 	out.Description = in.Description
-	out.ExpectedOutages = direct.Slice_FromProto(mapCtx, in.ExpectedOutages, InterconnectOutageNotification_v1alpha1_FromProto)
-	out.GoogleIPAddress = in.GoogleIpAddress
-	out.GoogleReferenceID = in.GoogleReferenceId
-	out.InterconnectAttachments = in.InterconnectAttachments
-	out.InterconnectGroups = in.InterconnectGroups
 	out.InterconnectType = in.InterconnectType
-	out.LabelFingerprint = in.LabelFingerprint
 	out.Labels = in.Labels
 	out.LinkType = in.LinkType
 	out.Location = in.Location
@@ -3777,14 +3795,9 @@ func ComputeInterconnectSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *p
 	out.MacsecEnabled = in.MacsecEnabled
 	// MISSING: Name
 	out.NocContactEmail = in.NocContactEmail
-	out.OperationalStatus = in.OperationalStatus
-	out.PeerIPAddress = in.PeerIpAddress
-	out.ProvisionedLinkCount = in.ProvisionedLinkCount
 	out.RemoteLocation = in.RemoteLocation
 	out.RequestedFeatures = in.RequestedFeatures
 	out.RequestedLinkCount = in.RequestedLinkCount
-	out.SatisfiesPzs = in.SatisfiesPzs
-	out.State = in.State
 	return out
 }
 func ComputeInterconnectSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeInterconnectSpec) *pb.Interconnect {
@@ -3795,17 +3808,9 @@ func ComputeInterconnectSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krm
 	out.AaiEnabled = in.AaiEnabled
 	out.AdminEnabled = in.AdminEnabled
 	out.ApplicationAwareInterconnect = InterconnectApplicationAwareInterconnect_v1alpha1_ToProto(mapCtx, in.ApplicationAwareInterconnect)
-	out.AvailableFeatures = in.AvailableFeatures
-	out.CircuitInfos = direct.Slice_ToProto(mapCtx, in.CircuitInfos, InterconnectCircuitInfo_v1alpha1_ToProto)
 	out.CustomerName = in.CustomerName
 	out.Description = in.Description
-	out.ExpectedOutages = direct.Slice_ToProto(mapCtx, in.ExpectedOutages, InterconnectOutageNotification_v1alpha1_ToProto)
-	out.GoogleIpAddress = in.GoogleIPAddress
-	out.GoogleReferenceId = in.GoogleReferenceID
-	out.InterconnectAttachments = in.InterconnectAttachments
-	out.InterconnectGroups = in.InterconnectGroups
 	out.InterconnectType = in.InterconnectType
-	out.LabelFingerprint = in.LabelFingerprint
 	out.Labels = in.Labels
 	out.LinkType = in.LinkType
 	out.Location = in.Location
@@ -3813,14 +3818,9 @@ func ComputeInterconnectSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krm
 	out.MacsecEnabled = in.MacsecEnabled
 	// MISSING: Name
 	out.NocContactEmail = in.NocContactEmail
-	out.OperationalStatus = in.OperationalStatus
-	out.PeerIpAddress = in.PeerIPAddress
-	out.ProvisionedLinkCount = in.ProvisionedLinkCount
 	out.RemoteLocation = in.RemoteLocation
 	out.RequestedFeatures = in.RequestedFeatures
 	out.RequestedLinkCount = in.RequestedLinkCount
-	out.SatisfiesPzs = in.SatisfiesPzs
-	out.State = in.State
 	return out
 }
 func ComputeLicenseObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.License) *krmcomputev1alpha1.ComputeLicenseObservedState {

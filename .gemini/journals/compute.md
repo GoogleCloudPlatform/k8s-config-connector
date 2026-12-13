@@ -1,8 +1,27 @@
 # Compute Service Journals
 
+### [2026-12-13] Greenfield Step 1b: Triage judgement queue and finalize direct KRM types and identity for ComputeInterconnect
+- **Context**: Triaged and finalized direct KRM types, identity, and references for `ComputeInterconnect` (issue #18236) under `compute.cnrm.cloud.google.com/v1alpha1` following Greenfield Step 1b (`judgement/SKILL.md`).
+- **Hierarchy, Pattern & Identity**:
+  - `Interconnect` is a global resource parented by project in Compute Engine API v1 (`compute.googleapis.com`), accessed via `projects/{project}/global/interconnects/{interconnect}`.
+  - Kept required `spec.projectRef` (`// +required`).
+  - `spec.location` is a string URL/name representing the `InterconnectLocation` where the physical connection is provisioned (e.g. `iad-zone1-1` or full URL), retained as a plain string parameter in `spec`.
+  - Reused existing generated `computeinterconnect_identity.generated.go` and verified `TestComputeInterconnectIdentity_Conformance`.
+- **Field & Struct Adjustments**:
+  - Moved output-only fields from `ComputeInterconnectSpec` to `ComputeInterconnectObservedState`: `availableFeatures`, `circuitInfos`, `expectedOutages`, `googleIPAddress`, `googleReferenceID`, `interconnectAttachments`, `interconnectGroups`, `operationalStatus`, `peerIPAddress`, `provisionedLinkCount`, `satisfiesPzs`, `state`.
+  - Moved `labelFingerprint` to `ComputeInterconnectObservedState`.
+  - Retained `labels` map in `ComputeInterconnectSpec` matching proto definition.
+  - Cleaned up all `+kcc:guess` annotations and updated resource docs link to `https://cloud.google.com/compute/docs/reference/rest/v1/interconnects`.
+- **Judgement Queue Resolutions**:
+  - Resolved all 27 entries for `ComputeInterconnect` in `apis/compute/judgement_queue.yaml`.
+- **Verification**:
+  - Ran `./apis/compute/generate.sh` and updated CRDs and mappers.
+  - Regenerated `computeinterconnect_fuzzer.generated.go` and verified roundtrip fuzzer passes with `FUZZ_SERVICES=compute go test -v ./pkg/fuzztesting/fuzztests -run TestSomeMappers`.
+  - Passed `make resource-docs`.
+  - Updated golden exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+  - Passed all unit tests in `apis/compute/...`, `tests/apichecks/...`, `pkg/gcpurls`, and `pkg/test/resourcefixture/...`.
+
 ### [2026-12-12] Greenfield Step 3: Implement MockGCP and Alignment for ComputePreviewFeature
-- **Context**: Implemented MockGCP service and test alignment for `ComputePreviewFeature` (issue #18072) under `compute.cnrm.cloud.google.com/v1alpha1` following Greenfield Step 3 (`kcc-direct-mockgcp-implementer/SKILL.md`).
-- **Mock Service Implementation**:
   - Implemented `PreviewFeaturesV1` in `mockgcp/mockcompute/computepreviewfeatures.go` implementing `pb.PreviewFeaturesServer` (`Get`, `Update`, and `List`).
   - Stored resource under FQN `projects/{project}/global/previewFeatures/{previewFeature}`.
   - Registered `PreviewFeaturesServer` and `RegisterPreviewFeaturesHandler` in `mockgcp/mockcompute/service.go`.
